@@ -1,46 +1,6 @@
 import { explained, reasonedChoice } from "./activity-checks";
 
 export const societyReasoningActivities = {
-  argumentBuilder: {
-    check: explained(
-      "“Too rash, too unadvised, too sudden” names the speed, and Juliet saying it herself ties the quote to the claim.",
-    ),
-    fields: {
-      claim: "Romeo's love is impulsive.",
-      evidence: [
-        {
-          citation: "Act 2, Scene 2",
-          id: "e1",
-          isStrong: true,
-          quote: "It is too rash, too unadvised, too sudden.",
-          why: "It names the speed.",
-        },
-        {
-          citation: "Act 1, Scene 1",
-          id: "e2",
-          isStrong: false,
-          quote: "O brawling love!",
-          why: "It is about Rosaline.",
-        },
-      ],
-      reasoning: [
-        {
-          id: "r1",
-          isStrong: true,
-          text: "Juliet herself sees the rush.",
-          why: "It ties the quote to the claim.",
-        },
-        {
-          id: "r2",
-          isStrong: false,
-          text: "Love is common in plays.",
-          why: "It says nothing about Romeo.",
-        },
-      ],
-    },
-    prompt: "Build the argument.",
-    template: "argumentBuilder",
-  },
   categorize: {
     check: explained(
       "Burning and rusting make something new: ash and gas, iron oxide. Melted ice is still water.",
@@ -59,24 +19,6 @@ export const societyReasoningActivities = {
     },
     prompt: "Sort each change.",
     template: "categorize",
-  },
-  causeEffectChain: {
-    check: explained(
-      "Plowing left the soil bare and the drought dried it out, so the wind could lift it into dust storms.",
-    ),
-    fields: {
-      links: [
-        { from: "plow", to: "dust", why: "Bare soil blew away." },
-        { from: "drought", to: "dust", why: "Dry soil lifted." },
-      ],
-      nodes: [
-        { id: "plow", label: "Prairie plowed for wheat", year: 1920 },
-        { id: "drought", label: "Years of drought", year: 1931 },
-        { id: "dust", label: "Dust storms", year: 1934 },
-      ],
-    },
-    prompt: "Link each cause to its effect.",
-    template: "causeEffectChain",
   },
   findError: {
     check: explained(
@@ -141,38 +83,6 @@ export const societyReasoningActivities = {
     prompt: "Tap the map to find clues.",
     template: "mapExplorer",
   },
-  markText: {
-    check: explained("The two places sound different even though the birds are the same."),
-    fields: {
-      excerpt: "Here the birds whisper.\nThere the birds sing.",
-      passages: [
-        {
-          id: "a",
-          target: { reason: "The birds are quiet nearby.", side: "Nearby" },
-          text: "Here",
-        },
-        { id: "b", text: "whisper" },
-        {
-          id: "c",
-          target: { reason: "Far away their voices carry.", side: "Far away" },
-          text: "There",
-        },
-        { id: "d", text: "sing" },
-      ],
-    },
-    practice: {
-      bridge: {
-        text: "The speaker compares two places. Find the words that tell you where each sound comes from.",
-        title: "Listen to the birds.",
-      },
-      hints: [
-        { text: "Tap a word to mark it. Tap again to undo." },
-        { text: "Look for a word in each line that tells you where." },
-      ],
-    },
-    prompt: "Mark the two words that point to places.",
-    template: "markText",
-  },
   matchPairs: {
     check: explained(
       "Embarazada, éxito and librería look like embarrassed, exit and library, but they mean pregnant, success and bookstore.",
@@ -186,40 +96,6 @@ export const societyReasoningActivities = {
     },
     prompt: "Match each word to its meaning.",
     template: "matchPairs",
-  },
-  sourceComparison: {
-    check: explained(
-      "Each writer says the other side fired first: the captain blames the regulars, the officer the rebels.",
-    ),
-    fields: {
-      markPrompt: "Mark one phrase in each account.",
-      sources: [
-        {
-          author: "A colonial captain",
-          citation: { title: "Deposition of John Parker", year: 1775 },
-          date: "April 1775",
-          excerpt: "The regulars fired on us without any provocation.",
-          id: "parker",
-          passages: [
-            { id: "p1", isTarget: true, text: "The regulars fired on us" },
-            { id: "p1b", isTarget: false, text: "without any provocation." },
-          ],
-        },
-        {
-          author: "A British officer",
-          citation: { title: "Report of John Pitcairn", year: 1775 },
-          date: "April 1775",
-          excerpt: "Some of the rebels fired first from behind a wall.",
-          id: "pitcairn",
-          passages: [
-            { id: "p2", isTarget: true, text: "the rebels fired first" },
-            { id: "p2b", isTarget: false, text: "from behind a wall." },
-          ],
-        },
-      ],
-    },
-    prompt: "Mark who each eyewitness says fired first.",
-    template: "sourceComparison",
   },
   timeline: {
     check: explained(

@@ -1,6 +1,5 @@
 import "server-only";
 import { z } from "zod";
-import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { formatCast } from "../_utils/cast";
@@ -25,25 +24,21 @@ import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
 import activityRules from "./activities.prompt.md";
 import { findDroppedSkills, findSharedLooks, findUntaughtParts } from "./lesson-coverage";
 import {
-  LESSON_SCREEN_KINDS,
-  type LessonSpec,
-  getDeepeningTitleProblem,
-  getLessonSpecIssues,
-} from "./lesson-spec-rules";
+  LESSON_KIND_RULES,
+  type LessonKindParams,
+  formatLessonKind,
+  formatList,
+  getKindTitleProblem,
+  getLessonKindVariants,
+  keepKindSize,
+} from "./lesson-kinds";
+import { LESSON_SCREEN_KINDS, type LessonSpec, getLessonSpecIssues } from "./lesson-spec-rules";
 import specTemplate from "./lesson-spec.prompt.md";
 import { LESSON_VISUAL_KINDS } from "./lesson-visuals";
 import { normalizeLessonSpec } from "./normalize-lesson-spec";
 import { practiceFitSchema } from "./practice-gap";
-import quickLessonPrompt from "./quick-lesson.prompt.md";
-import {
-  SECOND_TAKE_SCREENS,
-  type SecondTakeInput,
-  formatSecondTake,
-  getSecondTakeIssues,
-} from "./second-take-rules";
-import secondTakePrompt from "./second-take.prompt.md";
 
-const systemPrompt = specTemplate.replace("{{ACTIVITIES}}", () => activityRules.trimEnd());
+const systemPrompt = `${specTemplate.replace("{{ACTIVITIES}}", () => activityRules.trimEnd())}${LESSON_KIND_RULES}`;
 
 /**
  * A shared plan is read by many learners, so it takes the planner that keeps the visual a screen needs: on
@@ -88,8 +83,6 @@ const lessonSchema = z.object({
 
 const schema = z.object({ lessons: z.array(lessonSchema) });
 
-const deepeningSchema = z.object({ lessons: z.array(lessonSchema).length(1) });
-
 const screenNumbers = z.array(z.number().int());
 
 const partCoverageSchema = z.object({
@@ -106,13 +99,9 @@ const curriculumLessonSchema = lessonSchema.extend({
 
 const curriculumSchema = z.object({ lessons: z.array(curriculumLessonSchema).length(1) });
 
-const secondTakeSchema = z.object({
-  lessons: z.array(z.object({ opensOn: z.number().int(), ...lessonSchema.shape })),
-});
-
 type ActivityTemplateOption = { id: string; description: string; explore: boolean };
 
-export type LessonSpecParams = {
+export type LessonSpecParams = LessonKindParams & {
   practitioner?: boolean;
   /** The age the lesson is for; without one, teens and adults. */
   stage?: ContentStage | null;
@@ -131,10 +120,6 @@ export type LessonSpecParams = {
   lessonTitle: string;
   lessonDescription: string;
   lessonCanDo?: string;
-  deepening?: {
-    anchor: { title: string; description: string; canDo?: string; ideas: string[] };
-    objective: string;
-  };
   skills?: string[];
   chapterLessons?: ChapterLesson[];
   activityTemplates: ActivityTemplateOption[];
@@ -151,10 +136,6 @@ export type LessonSpecParams = {
   lens?: LessonLens;
   /** Otherwise the lesson plans only checks learners answer by picking. */
   shortAnswers?: boolean;
-  /** One short lesson summing up a skill's core ideas, which is never split. */
-  quick?: boolean;
-  /** The skill taught again another way, for learners who keep missing it after its lesson. */
-  secondTake?: SecondTakeInput;
   model?: string;
   fallbackModels?: readonly string[];
   serviceTier?: ServiceTier;
@@ -163,12 +144,8 @@ export type LessonSpecParams = {
   analytics?: AiGenerationContext;
 };
 
-/** Several when the planner split a lesson that didn't fit; a quick one or a second take never is. */
+/** Several when the planner split a lesson that didn't fit. */
 type LessonSpecResult = { lessons: LessonSpec[] };
-
-function formatList(items: readonly string[]): string {
-  return items.length === 0 ? "none" : items.map((item) => `\n- ${item}`).join("");
-}
 
 function buildSystemPrompt(params: LessonSpecParams): string {
   return fillPromptLanguages({
@@ -179,13 +156,13 @@ function buildSystemPrompt(params: LessonSpecParams): string {
 }
 
 function selectSystemPrompt(params: LessonSpecParams): string {
-  const prompt = selectPromptVariants({
-    template: params.secondTake ? `${systemPrompt}\n${secondTakePrompt}` : systemPrompt,
+  return selectPromptVariants({
+    template: systemPrompt,
     variants: {
+      ...getLessonKindVariants(params),
       ...getNoviceVariants(params),
       curriculum: Boolean(params.curriculum),
       data: Boolean(params.data?.length),
-      deepening: Boolean(params.deepening),
       exams: (params.exams?.length ?? 0) > 0,
       languageCourse: Boolean(params.targetLanguage),
       material: Boolean(params.material),
@@ -201,13 +178,6 @@ function selectSystemPrompt(params: LessonSpecParams): string {
       team: Boolean(params.team),
     },
   });
-
-  if (params.secondTake) {
-    const screens = `${SECOND_TAKE_SCREENS.min} to ${SECOND_TAKE_SCREENS.max}`;
-    return prompt.replaceAll("{{SECOND_TAKE_SCREENS}}", screens);
-  }
-
-  return params.quick ? `${prompt}\n${quickLessonPrompt}` : prompt;
 }
 
 function buildUserPrompt(params: LessonSpecParams): string {
@@ -238,19 +208,7 @@ ${formatLessonLens(params.lens)}${formatLessonCurriculum(params.curriculum)}    
     OUTLINE_SKILLS: ${formatList(params.skills ?? [])}
     CHAPTER_LESSONS: ${formatChapterLessons(params.chapterLessons)}
     ACTIVITY_TEMPLATES: ${formatList(templates)}
-${formatLessonDocuments({ data: formatDataTables(params.data ?? []), material: params.material, sources: params.sources })}${params.secondTake ? formatSecondTake(params.secondTake) : ""}${params.deepening ? `\n${formatUntrustedInput({ ALREADY_TAUGHT: JSON.stringify(params.deepening.anchor), OBJECTIVE: params.deepening.objective })}` : ""}  `;
-}
-
-function getOutputSchema(params: LessonSpecParams) {
-  if (params.curriculum) {
-    return curriculumSchema;
-  }
-
-  if (params.deepening) {
-    return deepeningSchema;
-  }
-
-  return params.secondTake ? secondTakeSchema : schema;
+${formatLessonDocuments({ data: formatDataTables(params.data ?? []), material: params.material, sources: params.sources })}${formatLessonKind(params)}  `;
 }
 
 async function planLesson(params: LessonSpecParams) {
@@ -272,15 +230,13 @@ async function planLesson(params: LessonSpecParams) {
     params.activityTemplates.flatMap((template) => (template.explore ? [template.id] : [])),
   );
 
-  const outputSchema = getOutputSchema(params);
-
   const { provenance, result } = await runObjectTask({
     analytics,
     fallbackModels,
     libraryInput: !params.deepening && !params.lens?.length,
     model,
     reasoning,
-    schema: outputSchema,
+    schema: params.curriculum ? curriculumSchema : schema,
     serviceTier,
     systemPrompt: instructions,
     task: "lesson-spec",
@@ -292,10 +248,7 @@ async function planLesson(params: LessonSpecParams) {
     normalizeLessonSpec({ curriculum: params.curriculum, exploreIds, raw, templateIds }),
   );
 
-  // A quick lesson or a second take is a single short lesson, so a plan split in two keeps the first.
-  const lessons = params.quick || params.secondTake ? specs.slice(0, 1) : specs;
-
-  const data: LessonSpecResult = { lessons };
+  const data: LessonSpecResult = { lessons: keepKindSize(params, specs) };
 
   const trace = result.output.lessons.map(({ practiceFit }) => practiceFit);
   return { data, provenance, systemPrompt: instructions, trace, usage: result.usage, userPrompt };
@@ -308,32 +261,19 @@ async function planLesson(params: LessonSpecParams) {
  * and applications.
  */
 export async function generateLessonSpec(params: LessonSpecParams) {
-  const { deepening, secondTake } = params;
-
-  function titleProblem({ lessons }: LessonSpecResult) {
-    const [lesson] = lessons;
-
-    return deepening && lesson
-      ? getDeepeningTitleProblem({ anchorTitle: deepening.anchor.title, title: lesson.title })
-      : null;
-  }
-
   const findLost = (spec: LessonSpec) => [
     ...findUntaughtParts(spec),
     ...findDroppedSkills({ asked: params.skills ?? [], spec }),
   ];
 
   const result = await draftAgainWhenFlawed({
-    countProblems: ({ data }) =>
-      titleProblem(data)
+    countProblems: ({ data: { lessons } }) =>
+      getKindTitleProblem(params, lessons)
         ? Infinity
-        : data.lessons.flatMap((spec) => [
+        : lessons.flatMap((spec) => [
             ...getLessonSpecIssues(spec),
             ...findLost(spec),
             ...findSharedLooks(spec),
-            ...(secondTake
-              ? getSecondTakeIssues({ language: params.language, secondTake, spec })
-              : []),
           ]).length,
     draft: () => planLesson(params),
   });
@@ -345,7 +285,7 @@ export async function generateLessonSpec(params: LessonSpecParams) {
     throw new Error(`The lesson plan leaves out part of the curriculum: ${lost.join("; ")}`);
   }
 
-  const problem = titleProblem(result.data);
+  const problem = getKindTitleProblem(params, result.data.lessons);
 
   if (problem) {
     throw new Error(problem);

@@ -16,12 +16,6 @@ import {
 } from "@zoonk/core/library/activities/activity-templates";
 import { getBaseMapView } from "@zoonk/core/library/activities/base-maps/base-map-view";
 import { exploreActivitySchema } from "@zoonk/core/library/activities/explore-activity-schema";
-import {
-  sceneLabels,
-  sceneResult,
-  sceneSolution,
-  sceneView,
-} from "@zoonk/core/library/activities/templates/scene";
 import { missedActivity } from "@zoonk/player/preview/activity-answers";
 import {
   activityContentFixtures,
@@ -79,7 +73,7 @@ export async function activityFixtures() {
           missed &&
           gradeStepAnswer({
             answer: { answer: missed, kind: "activity" },
-            language: content.template === "fillTable" ? "pt" : "en",
+            language: "en",
             step: {
               citation: null,
               content,
@@ -94,11 +88,6 @@ export async function activityFixtures() {
             },
           });
 
-        const scene =
-          content.template === "scene" ? { ...content.fields, labels: sceneLabels("pt") } : null;
-
-        const right = scene && sceneSolution(scene);
-
         const baseMap =
           content.template === "mapExplorer" ? await getBaseMapView(content.fields) : null;
 
@@ -106,14 +95,7 @@ export async function activityFixtures() {
           name,
           {
             baseMap,
-            ...(scene && right && { readings: sceneResult(scene, right)?.readings, right }),
-            content: scene
-              ? {
-                  ...content,
-                  check: { explanation: " ", kind: "interaction" },
-                  fields: sceneView(scene),
-                }
-              : showAssignment(content, "pt"),
+            content: showAssignment(content),
             expected: getActivityExpected(content),
             explore: explore && {
               content: explore,

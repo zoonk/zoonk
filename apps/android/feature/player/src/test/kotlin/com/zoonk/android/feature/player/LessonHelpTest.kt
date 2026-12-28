@@ -3,7 +3,6 @@ package com.zoonk.android.feature.player
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -37,19 +36,6 @@ class LessonHelpTest {
     private val harness = LessonPlayerHarness(rule) { folder.newFolder() }
     private val steps = listOf(explanationStep("idea"), checkStep("quiz"))
     private val api get() = harness.tutorApi
-
-    @Test
-    fun askingForASimplerExplanationSendsOnceThroughRecreation() {
-        val restore = StateRestorationTester(rule)
-        harness.play(steps, restoration = restore, withTutor = true)
-        harness.tap(appString(R.string.player_didnt_get_it))
-        rule.waitForIdle()
-        restore.emulateSavedInstanceStateRestore()
-        rule.waitForIdle()
-        rule.onNode(hasSetTextAction()).assertExists()
-        assertEquals(listOf("simpler"), api.asked.map { it.suggestion })
-        assertEquals(TutorScope.Step(LESSON_ID, "idea", 1), api.asked.single().scope)
-    }
 
     @Test
     fun aSecondMissOffersASimplerDraftAboutTheCheckedAnswer() {

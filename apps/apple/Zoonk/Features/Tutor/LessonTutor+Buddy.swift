@@ -7,8 +7,7 @@ extension LessonTutor {
         scope: TutorScope(scope), quote: scope.quote, isPane: isBeside,
         draft: scope.startingOffer.map { offer in
           TutorDraft(
-            suggestion: TutorSuggestion(offer.suggestion), offer: offer.id,
-            sendsAtOnce: offer.sendsAtOnce)
+            suggestion: TutorSuggestion(offer.suggestion), offer: offer.id)
         }))
   }
 }

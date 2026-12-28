@@ -1,4 +1,6 @@
 import { parseArgs } from "node:util";
+import { DRAWING_COMMANDS } from "./drawing-commands.ts";
+import { type DrawingsCommand } from "./drawings.ts";
 import { describeParseError, usageError } from "./errors.ts";
 import { exampleMindMapsCommand } from "./example-mind-maps.ts";
 import { fixTarget, readJsonObject, requireReason } from "./fix-arguments.ts";
@@ -32,6 +34,7 @@ export type Command =
   | { name: "logout" }
   | { name: "disputedTakes" }
   | { name: "repair"; apply: boolean; body?: Record<string, unknown>; path: string }
+  | DrawingsCommand
   | LessonActivitiesCommand
   | LoadSchoolsCommand
   | {
@@ -45,7 +48,7 @@ type RequestCommand = Extract<Command, { name: "request" }>;
 
 export type Options = Omit<ReturnType<typeof parseCommandLine>["values"], "api" | "help">;
 
-type CommandSpec = {
+export type CommandSpec = {
   arguments: number | "any" | "at least one";
   build: (args: string[], options: Options) => Command;
   options: (keyof Options)[];
@@ -140,6 +143,7 @@ const COMMANDS = new Map<string, CommandSpec>([
       options: [],
     },
   ],
+  ...DRAWING_COMMANDS,
   [
     "staff get",
     {

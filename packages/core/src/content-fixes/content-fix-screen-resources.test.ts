@@ -1,5 +1,4 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { libraryStepFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { describe, expect, it } from "vitest";
@@ -37,8 +36,6 @@ import {
   storeFixPicture,
 } from "./prepare-content-fix-media";
 import { proposeContentFix } from "./propose-content-fix";
-
-const heart = activityContentFixtures.labeledDiagram;
 
 async function recordPicture(fixId: string, need: ContentFixMediaNeed | undefined) {
   if (!need) {
@@ -242,75 +239,6 @@ describe("resources reviewed with a screen list", () => {
         { check: true },
       ),
     ).resolves.not.toMatchObject({ status: "invalid" });
-  });
-
-  it.each([
-    { content: heart, kind: "activity" },
-    {
-      content: { ...intro, explore: { fields: heart.fields, template: "labeledDiagram" } },
-      kind: "explanation",
-    },
-  ] as const)("redraws a labeled diagram's picture in its own fields ($kind)", async (diagram) => {
-    const { lesson } = await publishedLesson();
-    const previous = await mediaAssetFixture({ checkOwedAt: null });
-    const picture = { alt: "A heart from the front", prompt: "A human heart seen from the front" };
-
-    const step = await libraryStepFixture({
-      content: diagram.content,
-      kind: diagram.kind,
-      lessonId: lesson.id,
-      mediaAssetId: previous.id,
-      position: 2,
-    });
-
-    const change = (entry: object) => ({
-      changes: [
-        {
-          id: lesson.id,
-          model: "Lesson",
-          setScreens: { screens: [{ id: step.id, ...entry }], version: 1 },
-        },
-      ],
-      reason: "Redraw the heart.",
-    });
-
-    await signInProposer();
-
-    await expect(
-      proposeContentFix(change({ picture: { ...picture, parts: ["aorta", "left atrium"] } }), {
-        check: true,
-      }),
-    ).resolves.toMatchObject({
-      message: expect.stringContaining("screens[0].picture.parts"),
-      status: "invalid",
-    });
-
-    const fix = await proposeFix(change({ picture }));
-    const [need] = await listPendingFixMedia(fix.id);
-
-    expect(need).toMatchObject({
-      kind: "picture",
-      numberedParts: heart.fields.parts.map(({ part }) => part),
-      request: picture.prompt,
-    });
-
-    const asset = await recordPicture(fix.id, need);
-
-    await applyFix(fix.id);
-
-    const redrawn = foundRow(
-      await db.query.steps.findFirst({
-        where: { lessonId: lesson.id, mediaAssetId: asset.id, ...CURRENT_STEPS },
-      }),
-    );
-
-    const fields = { ...heart.fields, picture };
-
-    expect(redrawn.content).toStrictEqual(
-      diagram.kind === "activity"
-        ? { ...heart, fields }
-        : { ...intro, explore: { fields, template: "labeledDiagram" } },
-    );
   });
 
   it("refuses a proposal before storing work when its new icons and alphabet clips exceed ten units", async () => {

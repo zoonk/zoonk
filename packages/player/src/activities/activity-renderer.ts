@@ -11,15 +11,29 @@ import { type ComponentType } from "react";
 
 export type ActivityPhase = "answering" | "checked" | "explore";
 
+/** What a lesson says once a tool has done its thing by itself, in place of the tool's own words. */
+export type ShownWords = {
+  /** The learner already watched it, so it opens as it ended. */
+  isDone: boolean;
+  line: string;
+  onDone: () => void;
+  word: string;
+};
+
 type ActivityRendererSharedProps = {
   readings?: ActivityReadings;
   answer: ActivityAnswer | null;
   expected: ActivityExpected | null;
   isCorrect?: boolean | null;
   labelId: string;
+  /** The answer on the tool was just tried and didn't work: the tool shows where, until it changes. */
+  missed?: boolean;
   onAnswerChange: (answer: ActivityAnswer | null) => void;
   phase: ActivityPhase;
+  /** The screen before the work, where the learner watches or hears the tool do something. */
   preview?: boolean;
+  /** Set only with `preview`, on a screen of the lesson's own. */
+  shown?: ShownWords;
   /** Set only for `play`: core draws and times it, so a renderer holds no music theory. */
   score?: PlayScore;
   showsDebrief?: boolean;
@@ -60,6 +74,7 @@ export type ActivityStepProps = {
   recap?: React.ReactNode;
   isCorrect: boolean | null;
   isLocked?: boolean;
+  missed?: boolean;
   score?: PlayScore;
   onAnswerChange: (answer: ActivityAnswer | null) => void;
   phase: Exclude<ActivityPhase, "explore">;

@@ -7,45 +7,6 @@ import { Cast, Piece, Prop } from "../poster-art";
 /** What a page tells about one tool: its headline, a line under it and the tool at work. */
 export type ToolIdea = Pick<Idea, "headline" | "lead" | "scene">;
 
-/** Under the drawing of the lesson on holding a guitar, over the words that explain it. */
-const HOLD_PICTURE_END = 315;
-
-/** The learner's own instrument, in front of the screen: how to hold it, then a tune the lesson hears. */
-export async function getInstrumentIdea(): Promise<ToolIdea> {
-  const t = await getExtracted("marketing");
-
-  return {
-    headline: t.rich({
-      description:
-        "On the Hands-on practice page, over a lesson that hears the learner's own guitar through the microphone. <em> marks the part on its own line.",
-      message: "Pick up your guitar. <em>The lesson hears you.</em>",
-      values: { em },
-    }),
-    lead: t(
-      "Play the note on the screen, and the next one comes up. It works with a piano, a violin, a trumpet or your voice too.",
-    ),
-    scene: (
-      <Scene height={990} phone={750}>
-        <Piece
-          alt={t(
-            "A tune in a guitar lesson: the notes already played are checked off, and the next one shows where your finger goes.",
-          )}
-          at={[195, 290, 380, 3]}
-          name="lessonGuitar"
-          phone={[80, 186, 290, 2]}
-        />
-        <Piece
-          at={[0, 40, 320, -6]}
-          cut={HOLD_PICTURE_END}
-          layer={3}
-          name="lessonGuitarHold"
-          phone={[8, 14, 210, -5]}
-        />
-      </Scene>
-    ),
-  };
-}
-
 export async function getSpeechIdea(): Promise<ToolIdea> {
   const t = await getExtracted("marketing");
 
@@ -73,28 +34,57 @@ export async function getSpeechIdea(): Promise<ToolIdea> {
   };
 }
 
-export async function getExperimentIdea(): Promise<ToolIdea> {
+/** Two sounds that cancel out: the learner slides one wave along the other. */
+export async function getWavesIdea(): Promise<ToolIdea> {
   const t = await getExtracted("marketing");
 
   return {
     headline: t.rich({
       description:
-        "Over a physics experiment in a lesson: two rods, one of them charged, near strips of paper. <em> marks the part on its own line.",
-      message: "Which rod <em>attracts the paper?</em>",
+        "Over a lesson on sound waves: two equal sounds, one half a wave later, cancel out. <em> marks the part on its own line.",
+      message: "Add two sounds. <em>Get silence.</em>",
       values: { em },
     }),
     lead: t(
-      "The fan moves the paper too. Turn it off, bring the rods closer and compare the two strips.",
+      "Slide one wave along the other until they cancel out. It’s what noise-canceling headphones do.",
     ),
     scene: (
-      <Scene height={980} phone={730}>
+      <Scene height={900} phone={640}>
         <Piece
-          alt={t("An experiment with the fan off and two rods held close to strips of paper.")}
-          at={[90, 90, 440, -3]}
-          name="lessonRods"
-          phone={[25, 30, 320, -2]}
+          alt={t("A lesson on sound waves: two waves that cancel out, and why nothing is left.")}
+          at={[80, 80, 430, 3]}
+          name="lessonWaves"
+          phone={[28, 30, 320, 2]}
         />
-        <Cast at={[470, 640, 230, 7]} layer={4} name="beep-wow" phone={[262, 590, 125, 7]} />
+        <Cast at={[400, 0, 200, 8]} layer={1} name="zu-wow" phone={[262, -52, 124, 8]} />
+      </Scene>
+    ),
+  };
+}
+
+/** Word of mouth, round after round: how many people pass it on decides how far it goes. */
+export async function getWordOfMouthIdea(): Promise<ToolIdea> {
+  const t = await getExtracted("marketing");
+
+  return {
+    headline: t.rich({
+      description:
+        "Over a business lesson about word of mouth, on a drawing of customers who tell others. <em> marks the part on its own line.",
+      message: "Will people <em>tell their friends?</em>",
+      values: { em },
+    }),
+    lead: t(
+      "Choose how many customers pass it on, then watch the word spread or die out, round after round.",
+    ),
+    scene: (
+      <Scene height={900} phone={640}>
+        <Piece
+          alt={t("A lesson on word of mouth: columns of people that double with every round.")}
+          at={[50, 80, 430, -3]}
+          name="lessonWordOfMouth"
+          phone={[28, 30, 320, -2]}
+        />
+        <Prop at={[420, 330, 220, 8]} layer={4} name="economics" phone={[286, -34, 104, 8]} />
       </Scene>
     ),
   };
@@ -122,33 +112,6 @@ export async function getDrawingIdea(): Promise<ToolIdea> {
           phone={[22, 40, 340, -2]}
         />
         <Prop at={[400, 450, 250, 8]} layer={4} name="drawing" phone={[238, 352, 140, 8]} />
-      </Scene>
-    ),
-  };
-}
-
-export async function getBudgetIdea(): Promise<ToolIdea> {
-  const t = await getExtracted("marketing");
-
-  return {
-    headline: t.rich({
-      description:
-        "Over a lesson where a small business splits a budget between a stall at a fair and ads. <em> marks the part on its own line.",
-      message: "Plan what to spend <em>at a fair.</em>",
-      values: { em },
-    }),
-    lead: t(
-      "How much would you spend on a stall at a local fair? Try a few amounts and see what’s left for ads.",
-    ),
-    scene: (
-      <Scene height={760} phone={500}>
-        <Piece
-          alt={t("A budget with amounts you can change for a market stall and ads.")}
-          at={[40, 130, 460, -3]}
-          name="lessonBudget"
-          phone={[22, 40, 340, -2]}
-        />
-        <Prop at={[400, 440, 240, 8]} layer={4} name="economics" phone={[238, 330, 140, 8]} />
       </Scene>
     ),
   };

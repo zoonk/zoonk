@@ -14,6 +14,7 @@ import { writtenFractionDigits } from "@zoonk/utils/localized-number";
 import { useExtracted } from "next-intl";
 import { ActivityCanvas } from "../_components/activity-canvas";
 import { type ActivityPractice } from "../_utils/define-activity-renderer";
+import { useAnswerOnTouch } from "../_utils/use-answer-on-touch";
 import { type ActivityRendererProps } from "../activity-renderer";
 import { useBaseMapLabels, useRegionPositions } from "./use-base-map-words";
 
@@ -98,13 +99,16 @@ function RegionResult({
   );
 }
 
+/** The same answer from a keyboard. With one area to find, it shows only when it's reached. */
 function RegionPicker({
+  className,
   picked,
   regions,
   count,
   change,
   disabled,
 }: {
+  className?: string;
   disabled: boolean;
   picked: string[];
   regions: (Region & { option: string; accessibleName: string })[];
@@ -116,7 +120,7 @@ function RegionPicker({
   const slots = Array.from({ length: count }, (_, i) => i);
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className={cn("flex flex-col gap-2", className)}>
       {slots.map((index) => {
         const id = picked[index] ?? "";
 
@@ -189,9 +193,9 @@ export function RegionPractice({
   content,
   drawing,
   labelId,
+  missed = false,
   onAnswerChange,
   phase,
-  preview,
   showsDebrief,
   target,
 }: Props & { drawing: BaseMapDrawing; target: Target }) {
@@ -200,7 +204,8 @@ export function RegionPractice({
   const checked = phase === "checked";
   const positions = useRegionPositions();
   const format = useFormatNumber();
-  const editable = !preview && phase === "answering";
+  const editable = phase === "answering";
+  const answerOnTouch = useAnswerOnTouch({ answer, content, onAnswerChange });
 
   const {
     readings: { picked, correct },
@@ -210,7 +215,7 @@ export function RegionPractice({
   const marked = new Set(checked ? [...correct, ...picked] : picked);
 
   function change(ids: string[]) {
-    onAnswerChange(ids.length > 0 ? { ids, kind: "selection" } : null);
+    answerOnTouch(ids.length > 0 ? { ids, kind: "selection" } : null);
   }
 
   function tap(svg: SVGSVGElement, point: MapPoint) {
@@ -220,7 +225,7 @@ export function RegionPractice({
       return;
     }
 
-    if (picked.includes(id)) {
+    if (picked.includes(id) && target.count > 1) {
       change(picked.filter((item) => item !== id));
     } else {
       change([...picked.slice(0, target.count - 1), id]);
@@ -233,7 +238,9 @@ export function RegionPractice({
     }
 
     if (!checked) {
-      return picked.includes(id) ? "fill-viz-accent" : "fill-foreground/10";
+      const isWrong = missed && !correct.includes(id);
+      const tone = isWrong ? "fill-destructive/40" : "fill-viz-accent";
+      return picked.includes(id) ? tone : "fill-foreground/15";
     }
 
     const tone = legend.get(id)?.tone;
@@ -253,12 +260,12 @@ export function RegionPractice({
     <ActivityCanvas
       labelId={labelId}
       data-bar-anchor={showsDebrief ? "" : undefined}
-      className="@container gap-4 bg-transparent p-0"
+      className="@container gap-4"
     >
       <MapSurface
         className={cn(
           "w-full",
-          !preview && (showsDebrief && legend.size > 0 ? "max-h-56 @md:max-h-64" : "max-h-72"),
+          showsDebrief && legend.size > 0 ? "max-h-56 @md:max-h-64" : "max-h-96",
         )}
         crop={{ height: drawing.height, width: drawing.width, x: 0, y: 0 }}
         tap={editable ? tap : undefined}
@@ -277,7 +284,7 @@ export function RegionPractice({
                 d={path}
                 className={cn(
                   "pointer-events-none fill-none",
-                  !checked && "stroke-viz-accent",
+                  !checked && (missed ? "stroke-destructive-text" : "stroke-viz-accent"),
                   checked &&
                     (correct.includes(id) ? "stroke-success-text" : "stroke-destructive-text"),
                 )}
@@ -289,8 +296,9 @@ export function RegionPractice({
             ))}
         </MapShapes>
       </MapSurface>
-      {!preview && !showsDebrief && (
+      {!showsDebrief && (
         <RegionPicker
+          className={target.count === 1 ? "sr-only focus-within:not-sr-only" : undefined}
           disabled={!editable}
           count={target.count}
           picked={picked}
@@ -309,7 +317,7 @@ export function RegionPractice({
           change={change}
         />
       )}
-      {showsDebrief && (
+      {showsDebrief && (legend.size > 0 || picked.some((id) => !correct.includes(id))) && (
         <RegionResult names={names} picked={picked} correct={correct} legend={legend} />
       )}
     </ActivityCanvas>

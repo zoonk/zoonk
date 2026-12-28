@@ -32,6 +32,7 @@ import { itemSetReplace, itemSetRestore } from "./item-set";
 import { lessonIconRedraw, lessonIconRestoreDrawing, lessonIconSet } from "./lesson-icons";
 import { lessonPlanSet } from "./lesson-plan";
 import { lessonRewrite } from "./lesson-rewrite";
+import { lessonSetDrawing } from "./lesson-screens/drawing-handler";
 import { lessonSetScreens } from "./lesson-screens/handler";
 import { lessonSentenceSet, lessonWordSet } from "./lesson-vocabulary";
 import { levelTestSet } from "./level-test";
@@ -101,6 +102,7 @@ export const FIX_HANDLERS = [
   lessonSet,
   lessonPlanSet,
   lessonSetScreens,
+  lessonSetDrawing,
   stepSet,
   stepDetachPicture,
   stepAttachPicture,

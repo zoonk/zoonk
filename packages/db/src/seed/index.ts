@@ -12,6 +12,7 @@ import { enemCourse } from "./library/enem/enem-course";
 import { writeEnemCourseGraph } from "./library/enem/enem-course-graph";
 import { writeEnemDataTables } from "./library/enem/enem-data-tables";
 import { getEnemEdition, getPlannedEnemEdition } from "./library/enem/enem-edition";
+import { writeEnemPage } from "./library/enem/enem-page";
 import { englishCourse } from "./library/english/english-course";
 import { kanbanCourse } from "./library/kanban-course";
 import { libraryIds } from "./library/library-ids";
@@ -20,7 +21,7 @@ import { ratiosCourse } from "./library/ratios-course";
 import { serbianCourse } from "./library/serbian/serbian-course";
 import { stockMarketCourse } from "./library/stock-market/stock-market-course";
 import { trainingCourses } from "./library/training-courses";
-import { writeLibraryCourse } from "./library/write-course";
+import { SEEDED_COURSES_CREATED_AT, writeLibraryCourse } from "./library/write-course";
 import { writeCourseFollowers } from "./library/write-course-followers";
 
 export { writeSeedCompany } from "./company/write-company";
@@ -58,6 +59,11 @@ export async function writeSeedLibrary(db: TransactionClient): Promise<Date> {
       writeLibraryCourse({ course, db, organizationId: organization.id }),
     ),
   );
+
+  await writeEnemPage(db, {
+    createdAt: SEEDED_COURSES_CREATED_AT,
+    organizationId: organization.id,
+  });
 
   await writeCourseFollowers({ courses: LIBRARY_COURSES, db, now });
   await writeEnemCourseGraph(db);

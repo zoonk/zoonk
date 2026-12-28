@@ -200,12 +200,10 @@ export const LESSON_SPECS = {
         visualKind: "picture",
       }),
       screen({
-        activityTemplate: "guessReveal",
         brief:
-          "A stock falls 20%, from $100 to $80. Learner commits to an estimate of the percent rise needed to get back to $100, then sees the real answer: $20 ÷ $80 = 25%. Many will guess 20%; show how far off they were and why.",
-        kind: "activity",
+          "A stock falls 20%, from $100 to $80. What percent rise brings it back to $100? $20 ÷ $80 = 25%. Tempting wrong answer: 20%, from using the old starting value.",
+        kind: "check",
         skills: [0, 1],
-        visualKind: "template",
       }),
       screen({
         brief:

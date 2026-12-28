@@ -55,9 +55,6 @@ extension LessonStepResult {
     if case .SetupReadings(let result) = payload.activityReadings {
       setupReadings = try? JSONValue(encoding: result)
     }
-    if case .SceneReadings(let result) = payload.activityReadings {
-      sceneOutcomes = try? JSONValue(encoding: result.outcomes)
-    }
     if case .SketchReadings(let drawing) = payload.activityReadings,
       let value = try? JSONValue(encoding: drawing)
     {

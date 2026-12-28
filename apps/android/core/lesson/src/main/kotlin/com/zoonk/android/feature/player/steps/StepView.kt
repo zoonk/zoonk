@@ -2,7 +2,6 @@ package com.zoonk.android.feature.player.steps
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
@@ -12,16 +11,20 @@ import androidx.compose.ui.unit.Dp
 import com.zoonk.android.data.Resource
 import com.zoonk.android.feature.activities.LocalContentLocale
 import com.zoonk.android.feature.activities.choiceAnswer
+import com.zoonk.android.feature.activities.isDrawn
 import com.zoonk.android.feature.audio.GradeOutcome
 import com.zoonk.android.feature.audio.VoiceRecording
+import com.zoonk.android.feature.player.drawing.BoardProgress
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.LessonScreen
+import com.zoonk.android.feature.player.engine.isDrawn
 import com.zoonk.android.feature.player.engine.isLanguageStep
 import com.zoonk.android.feature.player.engine.isOwnPictureDrawing
 import com.zoonk.android.feature.player.engine.isRequiredPictureDrawing
 import com.zoonk.android.feature.player.engine.lessonMap
 import com.zoonk.android.feature.player.engine.practice
+import com.zoonk.android.feature.player.engine.waitsForDrawing
 import com.zoonk.android.feature.player.language.ExerciseContent
 import com.zoonk.android.feature.player.language.LanguageStepView
 import com.zoonk.android.feature.player.language.LessonLanguage
@@ -62,18 +65,7 @@ val LocalScreenArrival = compositionLocalOf { false }
 /** How tall a screen's one column shows at once; null where the screen isn't in one column. */
 val LocalStepViewHeight = compositionLocalOf<Dp?> { null }
 
-/**
- * "I didn't get this" on a knowledge lesson's explanation, beside the buddy's face ([look], null
- * until the learner's buddy is known): opens the buddy on the screen, already asking it to explain
- * it more simply; null where the buddy can't be asked.
- */
-@Immutable
-class AskSimpler(
-    val look: BuddyLook?,
-    val ask: () -> Unit,
-)
-
-val LocalAskSimpler = compositionLocalOf<AskSimpler?> { null }
+val LocalBuddyLook = compositionLocalOf<BuddyLook?> { null }
 
 /** What a screen's view can ask the player to do. */
 @Stable
@@ -97,6 +89,9 @@ interface StepActions {
 
     fun deferPractice(stepId: String) = Unit
 
+    /** The tool on a screen of the lesson's own has done its thing. */
+    fun finishShown(stepId: String) = Unit
+
     fun select(answer: LessonAnswer?)
 
     fun restoreAnswer(answer: LessonAnswer) = select(answer)
@@ -109,6 +104,9 @@ interface StepActions {
 
     /** The action bar's main action, for a field's Enter key. */
     fun runPrimary()
+
+    /** Checks the answer on screen, for a tool whose last move is the answer while the bar's main action is its own. */
+    fun check() = runPrimary()
 
     fun dontKnow(stepId: String)
 
@@ -149,7 +147,7 @@ fun StepView(
     val result = state.results[step.id]
     val locked = state.phase != LessonPhase.Playing || step.isRequiredPictureDrawing
     // Language lessons keep their look; a knowledge lesson's screens read the map its strip and opening draw.
-    val marking = if (language.languages.isLanguageLesson) null else LessonMarking(state.lessonMap?.map)
+    val marking = if (language.languages.isLanguageLesson) null else LessonMarking(state.lessonMap?.map, state.isDrawn)
 
     if (step.isHeard) {
         if (part.showsScreen) HeardView(step, state, locked, actions, language)
@@ -171,7 +169,7 @@ fun StepView(
             }
 
             is StepContent.Explanation -> {
-                ExplanationView(step, content, actions, navigator, part, marking)
+                ExplanationView(step, content, wasShown = !state.waitsForDrawing(step), actions, navigator, part, marking)
             }
 
             is StepContent.WorkedExample -> {
@@ -210,7 +208,23 @@ fun StepView(
             }
 
             is StepContent.Activity -> {
-                ActivityView(step, content, answer, result, state, actions, navigator, part)
+                val endings = content.drawn
+                if (endings == null) {
+                    ActivityView(step, content, answer, result, state, actions, navigator, part)
+                } else {
+                    EndingsView(
+                        step,
+                        content,
+                        endings,
+                        state.practiceWork[BoardProgress.KEY],
+                        isAnswered = answer != null,
+                        isChecked = result != null,
+                        locked,
+                        actions,
+                        part,
+                        marking,
+                    )
+                }
             }
 
             is StepContent.Language -> {
@@ -273,11 +287,11 @@ private val LessonStep.lookedAt: Boolean
                 }
 
                 is StepContent.Fact -> {
-                    part.content.visual != null
+                    part.content.visual != null || part.drawn != null
                 }
 
                 is StepContent.Explanation -> {
-                    part.content.visual != null || part.explore != null
+                    part.content.visual != null || part.explore != null || part.drawn != null
                 }
 
                 is StepContent.WorkedExample -> {
@@ -293,7 +307,7 @@ private val LessonStep.lookedAt: Boolean
                 }
 
                 is StepContent.Activity -> {
-                    part.frame.asksAboutCanvas
+                    part.frame.asksAboutCanvas || part.drawn != null
                 }
 
                 is StepContent.Language -> {
@@ -326,11 +340,11 @@ private val LessonStep.hasTurn: Boolean
             }
 
             is StepContent.Explanation -> {
-                image != null || isOwnPictureDrawing || content.content.visual != null || content.explore != null
+                image != null || isOwnPictureDrawing || content.content.visual != null || content.explore != null || content.drawn != null
             }
 
             is StepContent.Fact -> {
-                image != null || isOwnPictureDrawing || content.content.visual != null
+                image != null || isOwnPictureDrawing || content.content.visual != null || content.drawn != null
             }
 
             is StepContent.Language -> {

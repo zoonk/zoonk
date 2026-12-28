@@ -18,6 +18,8 @@ typeOverrides:
     # doesn't decode is skipped instead of failing the catalog.
     CodeLanguageCatalog: ZoonkWire.CodeLanguageCatalog
     LessonMap: ZoonkWire.LessonSummary
+    # A drawing with a shape or a move this build doesn't know is none, and its lesson plays in words.
+    LessonDrawing: ZoonkWire.IfKnown<ZoonkWire.LessonDrawing>
     LessonPlace: ZoonkWire.LessonPlace
     LessonPlaceExample: ZoonkWire.LessonPlace.Example
     LessonPlaceGuess: ZoonkWire.LessonPlace.Guess

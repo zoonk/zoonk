@@ -941,29 +941,6 @@ describe("tutor history", () => {
   });
 });
 
-describe("the learner's buddy", () => {
-  beforeEach(showDrawerSize);
-
-  it('explains the screen more simply in one tap on "I didn\'t get this"', async () => {
-    const reading = teachingStep("explanation");
-    const { api, lesson } = lessonWithTutor({ steps: [reading] });
-    api.next("answer", () => Promise.resolve(tutorAnswerResponse(TUTOR_ANSWER)));
-    playLesson({ lesson });
-
-    await page.getByRole("button", { name: "I didn’t get this" }).click();
-
-    await expect.element(page.getByRole("dialog").getByText(TUTOR_ANSWER)).toBeVisible();
-
-    expect(api.inputs).toStrictEqual([
-      expect.objectContaining({
-        context: expect.objectContaining({ kind: "step", stepId: reading.id }),
-        question: "Explain it more simply",
-        suggestion: "simpler",
-      }),
-    ]);
-  });
-});
-
 function lessonAside() {
   return page.getByRole("complementary", { name: "Help with this screen" });
 }
@@ -1143,24 +1120,5 @@ describe("docked beside the lesson", () => {
     await page.getByRole("button", { name: "Expand sidebar" }).click();
 
     await expect.element(offer).not.toBeInTheDocument();
-  });
-
-  it('fills in the simpler suggestion when "I didn\'t get this" is tapped while a question is on its way', async () => {
-    const { api, lesson } = lessonWithTutor({ steps: [teachingStep("explanation")] });
-    const saveQuestion = api.hold("create");
-    playLesson({ lesson });
-
-    const didntGetIt = page.getByRole("button", { name: "I didn’t get this" });
-    await didntGetIt.click();
-
-    await expect.element(dockedConversation().getByText("Explain it more simply")).toBeVisible();
-
-    await didntGetIt.click();
-
-    await expect.element(asideComposer()).toHaveValue("Explain it more simply");
-
-    await saveQuestion();
-
-    expect(api.requests.create).toBe(1);
   });
 });

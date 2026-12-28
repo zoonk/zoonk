@@ -10952,6 +10952,11 @@ msgid "Ava, Ben, Camila, Daniel, Ella, Felix, Grace, Hugo, Iris, Jonah, Lily, Ma
 msgstr "Ada, Baran, Ceren, Deniz, Elif, Emir, Gizem, Kaan, Leyla, Mert, Selin, Yusuf"
 
 #: src/components/setup/bring-people.tsx
+msgctxt "-pSenm"
+msgid "Try it with an example class"
+msgstr "Örnek bir sınıfla dene"
+
+#: src/components/setup/bring-people.tsx
 msgctxt "4VuwTd"
 msgid "Names, one on each line"
 msgstr "Her satıra bir ad"
@@ -10966,11 +10971,6 @@ msgstr "Ayşe\nBora\nCem"
 msgctxt "J-TQQI"
 msgid "Use these names"
 msgstr "Bu adları kullan"
-
-#: src/components/setup/bring-people.tsx
-msgctxt "-pSenm"
-msgid "Try it with an example class"
-msgstr "Örnek bir sınıfla dene"
 
 #: src/components/setup/bring-people.tsx
 msgctxt "yZ0yrB"

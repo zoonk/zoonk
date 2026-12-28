@@ -125,13 +125,11 @@ async function ChapterRows({
   );
 }
 
-/** The chapters in the course's groups: an exam's own sections, else its levels when it has several. */
+/** The chapters in the course's groups: its levels, when it has several. */
 async function getOutlineGroups({
-  areas,
   format,
   outline,
 }: {
-  areas: ReadonlyMap<string, string> | null;
   format: CourseFormat;
   outline: LibraryOutline;
 }): Promise<OutlineGroup[]> {
@@ -141,21 +139,6 @@ async function getOutlineGroups({
 
   const numbered = (list: readonly OutlineChapter[]) =>
     list.map((chapter) => ({ chapter, number: numbers.get(chapter.id) ?? 0 }));
-
-  if (areas) {
-    const order = [...new Set(areas.values())];
-    const grouped = Map.groupBy(chapters, (chapter) => areas.get(chapter.id) ?? null);
-
-    if (order.filter((area) => grouped.has(area)).length > 1) {
-      return order.flatMap((area) => {
-        const list = grouped.get(area);
-
-        return list
-          ? [{ chapters: numbered(list), key: area, label: area, level: null, waiting: false }]
-          : [];
-      });
-    }
-  }
 
   const levels = listCourseLevels({ format, written: outline.levels.map((band) => band.level) });
 
@@ -178,17 +161,12 @@ async function getOutlineGroups({
 
 /** Every chapter and lesson, in its groups, every name in the page's HTML for search. */
 export async function CourseOutline({
-  areas,
   format,
   outline,
   ...params
-}: RowParams & {
-  areas: ReadonlyMap<string, string> | null;
-  format: CourseFormat;
-  outline: LibraryOutline;
-}) {
+}: RowParams & { format: CourseFormat; outline: LibraryOutline }) {
   const t = await getExtracted();
-  const groups = await getOutlineGroups({ areas, format, outline });
+  const groups = await getOutlineGroups({ format, outline });
 
   return (
     <div className="st-outline">

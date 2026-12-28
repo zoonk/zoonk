@@ -10952,6 +10952,11 @@ msgid "Ava, Ben, Camila, Daniel, Ella, Felix, Grace, Hugo, Iris, Jonah, Lily, Ma
 msgstr "서연, 민준, 지우, 도윤, 하은, 시우, 수아, 예준, 지민, 주원, 채원, 건우"
 
 #: src/components/setup/bring-people.tsx
+msgctxt "-pSenm"
+msgid "Try it with an example class"
+msgstr "예시 반으로 써 보기"
+
+#: src/components/setup/bring-people.tsx
 msgctxt "4VuwTd"
 msgid "Names, one on each line"
 msgstr "이름(한 줄에 한 명씩)"
@@ -10966,11 +10971,6 @@ msgstr "서연\n민준\n지우"
 msgctxt "J-TQQI"
 msgid "Use these names"
 msgstr "이 이름 쓰기"
-
-#: src/components/setup/bring-people.tsx
-msgctxt "-pSenm"
-msgid "Try it with an example class"
-msgstr "예시 반으로 써 보기"
 
 #: src/components/setup/bring-people.tsx
 msgctxt "yZ0yrB"

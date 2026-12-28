@@ -1,9 +1,10 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import { activityContentFixtures, playedAnswers } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { republishLesson } from "../_test-utils/publish-lesson-version";
 import { signInLearner } from "../_test-utils/sign-in-learner";
+import { activityAnswerSchema } from "../library/activities/activity-answer-schema";
 import { lessonPlace } from "./_test-utils/lesson-place";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
 import { startRun } from "./_test-utils/start-run";
@@ -23,7 +24,7 @@ async function playedStepIds(lessonId: string) {
 describe("a lesson replaced by its background fix while the learner plays it", () => {
   it("reopens an ungraded practice submitted before the first place save", async () => {
     const { lesson, steps } = await setupPlayableLesson({
-      steps: [{ content: activityContentFixtures.sheet, kind: "activity" }],
+      steps: [{ content: activityContentFixtures.play, kind: "activity" }],
     });
 
     const lessonId = lesson.id;
@@ -31,13 +32,7 @@ describe("a lesson replaced by its background fix while the learner plays it", (
     const stepId = stepOfKind(steps, "activity").id;
 
     const answer = {
-      answer: {
-        inputs: [
-          { name: "leisure", value: 100 },
-          { name: "savings", value: 200 },
-        ],
-        kind: "inputs" as const,
-      },
+      answer: activityAnswerSchema.parse(playedAnswers.byEar),
       kind: "activity" as const,
     };
 
@@ -47,11 +42,7 @@ describe("a lesson replaced by its background fix while the learner plays it", (
 
     await republishLesson({ language: lesson.language, lessonId, steps });
 
-    const saved = {
-      answer,
-      result: { checked: false, readings: { derived: [{ value: 1200 }] } },
-      stepId,
-    };
+    const saved = { answer, result: { checked: false }, stepId };
 
     await expect(getLessonVisit({ lessonId })).resolves.toMatchObject({ resume: [saved] });
     await expect(startRun(lessonId)).resolves.toMatchObject({ answers: [saved], runId });

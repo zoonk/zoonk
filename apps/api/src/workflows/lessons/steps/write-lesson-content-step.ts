@@ -42,6 +42,8 @@ export type LessonWriteOutcome =
       /** For children who don't read yet, so it opens only with its pictures and its voice. */
       isHeard?: boolean;
       isLanguage: boolean;
+      /** Its screens and its map were saved with their ideas and icons, so only pictures are left. */
+      isMarked?: true;
       status: "published";
     }
   | { redraft: boolean; status: "heldBack" }

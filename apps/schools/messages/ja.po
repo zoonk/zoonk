@@ -10952,6 +10952,11 @@ msgid "Ava, Ben, Camila, Daniel, Ella, Felix, Grace, Hugo, Iris, Jonah, Lily, Ma
 msgstr "葵, 陽翔, 凛, 蓮, 結衣, 湊, 咲良, 悠真, 美月, 大和, 陽菜, 颯太"
 
 #: src/components/setup/bring-people.tsx
+msgctxt "-pSenm"
+msgid "Try it with an example class"
+msgstr "サンプルのクラスで試す"
+
+#: src/components/setup/bring-people.tsx
 msgctxt "4VuwTd"
 msgid "Names, one on each line"
 msgstr "名前（1行に1人）"
@@ -10966,11 +10971,6 @@ msgstr "あおい\nゆうと\nさくら"
 msgctxt "J-TQQI"
 msgid "Use these names"
 msgstr "この名前を使う"
-
-#: src/components/setup/bring-people.tsx
-msgctxt "-pSenm"
-msgid "Try it with an example class"
-msgstr "サンプルのクラスで試す"
 
 #: src/components/setup/bring-people.tsx
 msgctxt "yZ0yrB"

@@ -32,6 +32,8 @@ struct MistakeLessonQuestionView: View {
   @State private var speechChecking = false
   /// A spoken question's Record takes Check's place in the bar, as in the lesson.
   @State private var recordInBar = RecordInBar()
+  /// The same for a tool's own action, such as Run.
+  @State private var toolInBar = ToolInBar()
   @State private var showsSaveReport = false
   @State private var grade: MistakePracticeGrade?
   @State private var failures = 0
@@ -103,6 +105,12 @@ struct MistakeLessonQuestionView: View {
   }
 
   private var band: BarBand? {
+    if state.phase == .playing, let said = toolInBar.said {
+      return BarBand(tone: said.tone, arrives: true) {
+        ToolResult(said: said, replay: toolInBar.canReplay ? toolInBar.replayed : nil)
+      }
+    }
+
     guard let shown = ShownVerdict(state) else { return nil }
 
     let tone = dispute?.tone(otherwise: shown.verdict.tone) ?? shown.verdict.tone
@@ -224,10 +232,11 @@ struct MistakeLessonQuestionView: View {
     }
     .environment(\.replyLine, ReplyLine(step: replay.step, language: replay.targetLanguage))
     .environment(recordInBar)
+    .environment(toolInBar)
     .trackQuestionTime($shownAt)
     .environment(prompt)
     .environment(\.lessonAudio, sounds)
-    .announcesStatus(announcement)
+    .announcesStatus(announcement ?? toolInBar.said?.spoken)
     .answerSounds(
       answer: state.currentAnswer,
       verdict: state.countedVerdict(replay.step.id).map(SoundCue.verdict)
@@ -299,10 +308,12 @@ struct MistakeLessonQuestionView: View {
           action: goOn
         )
         .practiceFocus(.next)
-      } else if let next = state.practiceAdvance {
-        PracticeMainButton(title: next.title) {
-          state.select(.activity(next.answer), for: replay.step.id)
-        }.practiceFocus(.check)
+      } else if state.phase == .playing, let action = toolInBar.action {
+        PracticeMainButton(
+          title: action.title, isBusy: action.isBusy, isDisabled: action.isDisabled,
+          action: toolInBar.pressed
+        )
+        .practiceFocus(.check)
       } else if let record = recordInBar.button, !speechChecking {
         recordInBar.resendButton
         record

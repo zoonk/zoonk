@@ -37,9 +37,9 @@ Make two previews each for iPhone and iPad. Leave Duo previews empty. Use [app f
 
 Run `pnpm --filter studio store:fixtures en-US` for the market. Match the app language. Point debug builds at `http://localhost:47638` (Apple `ZOONK_API_BASE_URL`, Android `apiBaseUrl` in `local-development.properties` with port 47638 reversed). Sign in with `alex@zoonk.test` and `123456`. Open printed paths via `-ZOONK_DEBUG_LINK` or Android links on www.zoonk.com. The [server](../../../../scripts/marketing/store/preview/server.mts) grades locally. Open the prewritten tutor answer without sending prompts. Restore settings and stop the server afterward.
 
-- Algebra — `plan` reveal, `balance` both sides, `check` 3 kg, `tutor` explanation. Posters at 14 s on iPhone and iPad.
-- Practice — `lesson` change C major to minor, `earth` label layers, `chem` build CO₂, `exam` local lesson check. Posters at 9 / 13 s.
-- Play — `lesson`, `plan`, `earth`, `chem`, `exam` (28 s, 1080 × 1920).
+- Algebra — `plan` reveal, `balance` slide x to 3 kg, `check` 3 kg, `tutor` explanation. Posters at 14 s on iPhone and iPad.
+- Practice — `lesson` change C major to minor, `earth` match numbers to layers, `exam` local lesson check. Posters at 9 / 13 s.
+- Play — `lesson`, `plan`, `earth`, `exam` (21 s, 1080 × 1920).
 
 Beside the recordings, extend `{"market":"en-US","device":"ipad","shots":{"lesson":["take.mp4",0.462,6.388]}}` with every shot for that device. Use in/out seconds or a hold like `["plan.png",0,1]`. Start iPad `check` after the keyboard closes. Check the [crops](../../../../scripts/marketing/store/preview/layout.mts) remove only blank space above feedback.
 

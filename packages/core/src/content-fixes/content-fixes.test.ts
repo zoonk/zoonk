@@ -42,11 +42,11 @@ import {
   signInProposer,
 } from "./_test-utils/content-fix-steps";
 import { approveContentFixes } from "./decide-content-fix";
+import { proposeContentFix } from "./propose-content-fix";
 import {
-  proposeContentFix,
   proposeContentFixRevert,
   proposeContentFixRevertInAdmin,
-} from "./propose-content-fix";
+} from "./propose-content-fix-revert";
 import { rejectContentFix } from "./reject-content-fix";
 
 describe(proposeContentFix, () => {

@@ -61,7 +61,3 @@ export async function testRegex(
     status: "tested",
   };
 }
-
-export function countPassing(results: readonly { passes: boolean }[]): number {
-  return results.filter((result) => result.passes).length;
-}

@@ -2,201 +2,208 @@ import { type PieceName } from "@/lib/public/pieces";
 import { Play, Scene, StillPoster } from "@zoonk/ui/components/poster";
 import { Field, Headline, type Tone, em } from "@zoonk/ui/components/poster-field";
 import { getExtracted } from "next-intl/server";
-import { PlayableCurve } from "../playables/playable-curve";
 import { PlayablePiano } from "../playables/playable-piano";
+import { PlayableTides } from "../playables/playable-tides";
 import { Cast, Piece } from "../poster-art";
 import { CenterIdea } from "./center-idea";
 
-/** A piano to play right under the first words, between two other tools. */
-export async function InstrumentScene() {
-  const t = await getExtracted("marketing");
-
+/** A piece of a real lesson right under the first words, with Zu looking at it from its edge. */
+export function LessonScene() {
   return (
-    <Scene height={704} phone={716} width={1440}>
-      <Piece
-        alt={t("Brazil selected on a map of the Americas.")}
-        at={[40, 190, 330, -8]}
-        eager
-        name="lessonMap"
-        phone={[-24, 322, 210, -7]}
-      />
-      <Piece
-        alt={t("An experiment with the fan off and two rods held close to strips of paper.")}
-        at={[1070, 160, 330, 8]}
-        eager
-        name="lessonRods"
-        phone={[206, 330, 210, 7]}
-      />
-      <Cast at={[610, 4, 210, 0]} layer={2} name="zu-cheer" phone={[232, -4, 124, 6]} />
-      <Play
-        at={[350, 152, 740, 0]}
-        phone={[16, 96, 358, -1]}
-        title={t({
-          description: "Over piano keys the visitor can press.",
-          message: "Turn C major into C minor.",
-        })}
-      >
-        <PlayablePiano />
-      </Play>
-    </Scene>
+    <div className="st-wrap st-playable-stage" data-hero="">
+      <Scene height={0} phone={0} width={1200}>
+        <Cast at={[850, -166, 190, 6]} eager layer={2} name="zu-cheer" phone={[250, -92, 110, 6]} />
+      </Scene>
+      <PlayableTides />
+    </div>
   );
 }
 
-/** Models the learner changes to see what follows; the curve in the middle works on the page too. */
-export async function SimulationsSection() {
+/** Under the drawing of the lesson on holding a guitar, over the words that explain it. */
+const HOLD_PICTURE_END = 315;
+
+/** A piano to play on the page, between two screens of a lesson that hears the learner's own guitar. */
+export async function InstrumentSection() {
   const t = await getExtracted("marketing");
 
   return (
     <CenterIdea
       headline={t.rich({
         description:
-          "On the Hands-on practice page, over simulations: the learner changes one value and sees the result. <em> marks the part on its own line.",
-        message: "Change one thing. <em>See what happens.</em>",
+          "On the Hands-on practice page, over a lesson that hears the learner's own guitar through the microphone. <em> marks the part on its own line.",
+        message: "Pick up your guitar. <em>The lesson hears you.</em>",
         values: { em },
       })}
-      lead={t({
-        description:
-          "On the Hands-on practice page, over a curve with a slider: the angle of a throw decides how far it goes. The visitor can move it.",
-        message: "Which angle throws a ball the farthest? Move the slider and find out.",
-      })}
-      tone="violet"
+      lead={t(
+        "Play the note on the screen, and the next one comes up. It works with a piano, a violin, a trumpet or your voice too.",
+      )}
+      tone="sky"
     >
-      <Scene height={700} phone={690} width={1440}>
+      <Scene height={820} phone={800} width={1440}>
         <Piece
-          alt={t("A slider changes the discount and shows the bike’s new price.")}
-          at={[40, 120, 360, -6]}
-          name="lessonTry"
-          phone={[-20, 300, 230, -6]}
+          at={[60, 170, 330, -7]}
+          cut={HOLD_PICTURE_END}
+          name="lessonGuitarHold"
+          phone={[-16, 300, 210, -6]}
         />
         <Piece
-          alt={t("A budget with amounts you can change for a market stall and ads.")}
-          at={[1040, 110, 360, 6]}
-          name="lessonBudget"
-          phone={[190, 316, 230, 6]}
+          alt={t(
+            "A tune in a guitar lesson: the notes already played are checked off, and the next one shows where your finger goes.",
+          )}
+          at={[1050, 90, 330, 6]}
+          name="lessonGuitar"
+          phone={[170, 330, 230, 5]}
         />
-        <Play at={[425, 70, 590, 0]} phone={[16, 34, 358, 1]}>
-          <PlayableCurve />
+        <Play
+          at={[350, 70, 740, 0]}
+          phone={[16, 40, 358, -1]}
+          title={t({
+            description: "Over piano keys the visitor can press.",
+            message: "Turn C major into C minor.",
+          })}
+        >
+          <PlayablePiano />
         </Play>
-        <Cast at={[610, 440, 240, 0]} layer={4} name="zu-wow" phone={[120, 530, 150, 0]} />
       </Scene>
     </CenterIdea>
   );
 }
 
-/** Where a screen as tall as its card starts, and how much higher a phone's shorter card starts it. */
-const TALL_TOP = 160;
-const PHONE_LIFT = 25;
+/** Where a drawing lies in its card on a laptop, and how a phone's smaller card moves it. */
+const WIDE = { top: 158, width: 340 };
+const FLAT = { top: 195, width: 340 };
+const TALL = { top: 132, width: 290 };
+const CARD = { phone: 350, wide: 387 };
+const PHONE = { lift: 30, narrower: 20 };
 
-type Tool = {
-  alt?: string;
+type Subject = {
   line: string;
   name: string;
   piece: PieceName;
+  place: { top: number; width: number };
   tone: Exclude<Tone, "paper">;
-  /** Where its picture starts, lower for one too short to reach the card's foot. */
-  top?: number;
 };
 
-async function getOtherTools(): Promise<readonly Tool[]> {
+async function getSubjects(): Promise<readonly Subject[]> {
   const t = await getExtracted("marketing");
 
   return [
     {
-      alt: t("Brazil selected on a map of the Americas."),
-      line: t("Find a country by its coast"),
-      name: t({ description: "A lesson tool: maps to explore.", message: "Maps" }),
-      piece: "lessonMap",
+      line: t("When a player is offside"),
+      name: t({
+        description:
+          "A subject of a lesson: the sport with a goalkeeper. “Football” in most languages.",
+        message: "Soccer",
+      }),
+      piece: "drawingOffside",
+      place: WIDE,
       tone: "mint",
     },
     {
-      alt: t("A lesson’s screen on SQL: a query and the table it answers with."),
-      line: t("Write it, run it, fix it"),
-      name: t({ description: "A lesson tool: writing and running code.", message: "Code" }),
-      piece: "lessonSql",
-      tone: "blue",
-    },
-    {
-      alt: t("A hand-drawn mug beside the lesson’s rectangle, oval and curved handle."),
-      line: t("Draw on the screen or on paper"),
-      name: t({
-        description: "The subject of a lesson on drawing by hand.",
-        message: "Freehand drawing",
-      }),
-      piece: "lessonSketch",
-      tone: "peach",
-    },
-    {
-      line: t("Build a molecule, atom by atom"),
-      name: t({ description: "A lesson tool: building molecules.", message: "Chemistry" }),
-      piece: "molecule",
+      line: t("How two sounds cancel out"),
+      name: t({ description: "A school subject.", message: "Physics" }),
+      piece: "drawingWaves",
+      place: TALL,
       tone: "violet",
-      top: 225,
     },
     {
-      line: t("Drag a corner and its angles follow"),
-      name: t({ description: "A lesson tool: shapes to move.", message: "Geometry" }),
-      piece: "triangle",
+      line: t("Why far trees look smaller"),
+      name: t({
+        description: "The subject of a lesson: drawing things that look near or far.",
+        message: "Perspective drawing",
+      }),
+      piece: "drawingPerspective",
+      place: WIDE,
       tone: "sky",
     },
     {
-      line: t("Keep both sides level"),
-      name: t({
-        description: "A lesson tool: a scale that balances an equation.",
-        message: "Algebra",
-      }),
-      piece: "balance",
-      tone: "mint",
-      top: 200,
-    },
-    {
-      line: t("See the notes as you hear them"),
-      name: t({ description: "A lesson tool: sheet music that plays.", message: "Sheet music" }),
-      piece: "notation",
+      line: t("Why bread rises"),
+      name: t({ description: "The subject of a lesson: making bread.", message: "Baking" }),
+      piece: "drawingBread",
+      place: FLAT,
       tone: "peach",
-      top: 210,
     },
     {
-      alt: t("A lesson on the layers of Earth, with names to place on a diagram."),
-      line: t("Put each name in its place"),
-      name: t({ description: "A lesson tool: pictures with parts to name.", message: "Diagrams" }),
-      piece: "earth",
+      line: t("What an average tells you"),
+      name: t({ description: "A school subject.", message: "Math" }),
+      piece: "drawingAverage",
+      place: WIDE,
       tone: "blue",
     },
     {
-      alt: t("A budget with amounts you can change for a market stall and ads."),
-      line: t("Split your money and see what’s left"),
-      name: t({ description: "A lesson tool: a budget to split.", message: "Budgets" }),
-      piece: "lessonBudget",
+      line: t("Why someone has to clean the drain"),
+      name: t({
+        description: "The subject of a lesson: what happens when nobody does their part.",
+        message: "Living together",
+      }),
+      piece: "drawingDrain",
+      place: WIDE,
+      tone: "mint",
+    },
+    {
+      line: t("How a key opens a lock"),
+      name: t({
+        description: "The subject of a lesson: how the things around us work.",
+        message: "Everyday things",
+      }),
+      piece: "drawingLock",
+      place: WIDE,
       tone: "violet",
+    },
+    {
+      line: t("Why it’s night there and day here"),
+      name: t({ description: "The subject of a lesson.", message: "Time zones" }),
+      piece: "drawingTimeZones",
+      place: TALL,
+      tone: "sky",
+    },
+    {
+      line: t("How a vaccine gets your body ready"),
+      name: t({ description: "The subject of a lesson: the human body.", message: "Health" }),
+      piece: "drawingVaccine",
+      place: FLAT,
+      tone: "peach",
     },
   ];
 }
 
-export async function OtherTools() {
-  const [t, tools] = await Promise.all([getExtracted("marketing"), getOtherTools()]);
+/** Real lessons' drawings, one a subject, so a visitor sees how far they go. */
+export async function SubjectsWall() {
+  const [t, subjects] = await Promise.all([getExtracted("marketing"), getSubjects()]);
 
   return (
-    <Field aria-labelledby="other-tools" tone="paper">
+    <Field aria-labelledby="subjects" tone="paper">
       <div className="st-wrap st-room">
-        <Headline id="other-tools">
+        <Headline id="subjects">
           {t.rich({
             description:
-              "On the Hands-on practice page, over cards of other tools lessons use, such as maps and code. <em> marks the part on its own line.",
-            message: "A tool for <em>every subject.</em>",
+              "On the Hands-on practice page, over drawings from lessons on many subjects, such as soccer and physics. <em> marks the part on its own line.",
+            message: "From soccer <em>to physics.</em>",
             values: { em },
           })}
         </Headline>
-        <ul className="st-wall st-tools">
-          {tools.map(({ alt, line, name, piece, tone, top = TALL_TOP }, index) => (
-            <StillPoster key={name} name={name} note={line} tone={tone}>
-              <Piece
-                alt={alt}
-                at={[44, top, 300, index % 2 === 0 ? -3 : 3]}
-                name={piece}
-                phone={[25, top - PHONE_LIFT, 300, index % 2 === 0 ? -3 : 3]}
-              />
-            </StillPoster>
-          ))}
+        <p className="st-lead">
+          {t({
+            description:
+              "On the Hands-on practice page, over drawings from lessons on many subjects. The learner presses and moves each one in its lesson.",
+            message: "In a lesson, each idea has its own drawing for you to press and move.",
+          })}
+        </p>
+        <ul className="st-wall st-subjects">
+          {subjects.map(({ line, name, piece, place: { top, width }, tone }, index) => {
+            const tilt = index % 2 === 0 ? -2 : 2;
+            const phoneWidth = width - PHONE.narrower;
+
+            return (
+              <StillPoster key={name} name={name} note={line} tone={tone}>
+                <Piece
+                  at={[(CARD.wide - width) / 2, top, width, tilt]}
+                  name={piece}
+                  phone={[(CARD.phone - phoneWidth) / 2, top - PHONE.lift, phoneWidth, tilt]}
+                />
+              </StillPoster>
+            );
+          })}
         </ul>
       </div>
     </Field>

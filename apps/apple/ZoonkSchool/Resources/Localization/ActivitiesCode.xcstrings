@@ -1,60 +1,12 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@ →" : {
-      "comment" : "A variable's value before it changed"
-    },
     "%@ didn’t load. Check your connection and try again." : {},
-    "%@, %@" : {
-      "comment" : "VoiceOver: a SQL table's name, then how many rows it has",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@, %2$@"
-          }
-        }
-      }
-    },
     "%@, missing from your result" : {
       "comment" : "VoiceOver: an expected row the learner's result doesn't have"
     },
     "%@, not expected" : {
       "comment" : "VoiceOver: a result row the answer shouldn't have"
-    },
-    "%lld of %lld input lines read." : {
-      "comment" : "VoiceOver: how many of its input lines a traced program has read so far",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld of %2$lld input lines read."
-          }
-        }
-      }
-    },
-    "%lld rows" : {
-      "comment" : "How many rows a SQL table has",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld row"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld rows"
-                }
-              }
-            }
-          }
-        }
-      }
     },
     "A %@ program of %lld lines. Edit your lines, run it, and compare its output with the expected output: %@" : {
       "localizations" : {
@@ -125,15 +77,9 @@
     "Compiling…" : {
       "comment" : "In a code exercise's output box while the program is being compiled."
     },
-    "Doesn’t match the expected output" : {
-      "comment" : "VoiceOver: the program printed something else"
-    },
-    "Edit line %@" : {},
-    "Edit lines %@" : {},
     "Empty line" : {
       "comment" : "VoiceOver: an input line with nothing typed on it"
     },
-    "Expected" : {},
     "Expected result" : {},
     "Expected result, in this order" : {},
     "Hint" : {
@@ -175,12 +121,8 @@
         }
       }
     },
-    "Matches the expected output" : {
-      "comment" : "VoiceOver: the program printed what it should"
-    },
     "not set" : {},
     "Nothing printed" : {},
-    "Output" : {},
     "Output line %lld is `%@`, but `%@` is expected." : {
       "comment" : "Hint: the first printed line that differs from the expected one",
       "localizations" : {
@@ -293,17 +235,13 @@
     "Read on this step" : {
       "comment" : "VoiceOver: the trace's current line read this input line"
     },
-    "Reset input" : {},
     "Run" : {},
     "Run again" : {},
-    "Run the code to see it" : {},
     "Running %@ code needs a connection." : {},
     "Running…" : {
       "comment" : "In a code exercise's output box while the program runs."
     },
     "Select fewer columns or give them shorter names." : {},
-    "Show working code" : {},
-    "Show your code" : {},
     "Solution" : {
       "comment" : "Reveal the working code\nWorked solution to a practice"
     },
@@ -312,29 +250,6 @@
     "Starting…" : {
       "comment" : "In a code exercise's output box while the program is being started."
     },
-    "Step %lld of %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Step %1$lld of %2$lld"
-          }
-        }
-      }
-    },
-    "Step %lld of %lld. Line %lld ran." : {
-      "comment" : "VoiceOver: where a code trace is after a step",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Step %1$lld of %2$lld. Line %3$lld ran."
-          }
-        }
-      }
-    },
-    "Step back" : {},
-    "Step forward" : {},
     "Stopped after %lld seconds. Is there a loop that never ends?" : {
       "comment" : "A program ran out of time",
       "localizations" : {
@@ -386,7 +301,6 @@
         }
       }
     },
-    "This output is for your input. Reset the input to check your answer." : {},
     "This program is too long to run. Shorten it and try again." : {},
     "Try again" : {},
     "Variables" : {},
@@ -394,20 +308,6 @@
       "comment" : "The hint request failed or was already sent"
     },
     "We couldn’t run your code." : {},
-    "You changed the code. Run it again to see the new output." : {},
-    "You changed the input. Run it again to see the new output." : {},
-    "You changed the query. Run it again to see the new result." : {},
-    "You said %@, and it was." : {},
-    "You said %@; it was %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "You said %1$@; it was %2$@."
-          }
-        }
-      }
-    },
     "Your program never read the Input. Read it in your code instead of typing the value yourself." : {
       "comment" : "Hint after a run that ignored the activity's Input"
     },
@@ -448,7 +348,37 @@
           }
         }
       }
-    }
+    },
+    "%@ is %@" : {
+      "comment" : "VoiceOver: a variable of a program and its value now",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ is %2$@"
+          }
+        }
+      }
+    },
+    "Expected: %@" : {
+      "comment" : "VoiceOver: a line the program still has to print"
+    },
+    "It printed" : {
+      "comment" : "Over the lines a learner's program just printed."
+    },
+    "It should print" : {
+      "comment" : "Over the lines a learner's program has to print, before they run it."
+    },
+    "Line %lld ran." : {
+      "comment" : "VoiceOver: the line of a program that just ran"
+    },
+    "Next line" : {
+      "comment" : "Runs the next line of a program the learner follows one line at a time."
+    },
+    "The query can’t find a column called %@. Check its name and FROM." : {},
+    "The query isn’t finished yet." : {},
+    "The query stops making sense at %@." : {},
+    "There’s no table called %@." : {}
   },
   "version" : "1.1"
 }

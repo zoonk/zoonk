@@ -9,6 +9,7 @@ import com.zoonk.android.data.Resource
 import com.zoonk.android.feature.maps.BaseMaps
 import com.zoonk.android.feature.maps.prepareFor
 import com.zoonk.android.feature.player.LessonPlaceSaves
+import com.zoonk.android.feature.player.drawing.Drawing
 import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.android.feature.player.model.toLessonSteps
 import com.zoonk.android.feature.player.model.withIdeas
@@ -227,21 +228,24 @@ class LiveGivenLessonApi(
     }
 }
 
-private fun com.zoonk.schools.api.models.PlayableLesson.playable(run: GivenLessonRun?) =
-    PlayableLesson(
+private fun com.zoonk.schools.api.models.PlayableLesson.playable(run: GivenLessonRun?): PlayableLesson {
+    val drawn = drawing?.let(Drawing::read)
+    return PlayableLesson(
         id = id.toString(),
         title = title,
         description = description,
         language = language,
         targetLanguage = targetLanguage,
         chapterId = chapter?.id?.toString(),
-        steps = steps.toLessonSteps(),
+        steps = steps.toLessonSteps(title, drawn, drawn?.icons ?: icons.orEmpty()),
         map = summary.withIdeas(),
         tutorSuggestions = emptyList(),
         resume = run?.answers.orEmpty(),
         appliedFigures = appliedFigures.orEmpty(),
         place = run?.place,
+        drawing = drawn,
     )
+}
 
 /** A student's lessons, by their assignment, and where they stopped in each. */
 class GivenLessonStore(

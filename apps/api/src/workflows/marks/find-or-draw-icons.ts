@@ -1,10 +1,30 @@
 import { type AiGenerationContext } from "@zoonk/ai/provenance/ai-generation-event";
 import { type CallWait } from "@zoonk/ai/provider-options";
+import { type IconNeed } from "@zoonk/ai/tasks/icons/icon-need";
 import { type LessonIconRequest } from "@zoonk/core/library/marks/tag-lesson-marks";
 import { type PrivateTo } from "@zoonk/core/library/private-to";
 import { uniqueBy } from "@zoonk/utils/unique-by";
 import { drawIcon } from "../icons/draw-icon";
 import { claimLessonIconsStep, pickLessonIconsStep } from "./steps/lesson-marks-steps";
+
+/** Draws the names the library lacks, for a lesson that names its icons itself. */
+export async function drawMissingIcons({
+  analytics,
+  needs,
+  readers,
+  runId,
+}: {
+  analytics?: AiGenerationContext;
+  needs: IconNeed[];
+  readers: PrivateTo;
+  runId: string;
+}): Promise<void> {
+  const claims = await claimLessonIconsStep({ needs, readers, runId });
+
+  await Promise.all(
+    claims.filter((claim) => claim.claimed).map((claim) => drawIcon({ analytics, claim })),
+  );
+}
 
 /**
  * An icon for each name asked for: one the library has, one another run is drawing, or one drawn

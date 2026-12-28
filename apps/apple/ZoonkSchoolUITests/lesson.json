@@ -9,7 +9,6 @@
           "accountId": null,
           "email": null,
           "buddy": null,
-          "email": null,
           "kind": "student",
           "name": "Amara Osei",
           "schools": [
@@ -61,8 +60,11 @@
             "checked": true,
             "correctAnswer": null,
             "corrections": [],
-            "expected": { "kind": "numeric", "value": 9 },
-            "feedback": "6 is three times 2, so yellow takes three jumps of 3: 9 cups.",
+            "expected": {
+              "kind": "assignment",
+              "pairs": { "four": "four", "six": "six", "ten": "ten" }
+            },
+            "feedback": "4, 6 and 10 are two, three and five times 2, so yellow is two, three and five times 3.",
             "isCorrect": true,
             "keyPoints": null,
             "savedMistake": false,
@@ -206,24 +208,19 @@
                 {
                   "content": {
                     "check": {
-                      "answer": 9,
-                      "explanation": "6 is three times 2, so yellow takes three jumps of 3: 9 cups.",
-                      "kind": "numeric",
-                      "question": "How much yellow is that?",
-                      "tolerance": { "kind": "absolute", "value": 0.01 },
-                      "unit": "cups"
+                      "explanation": "4, 6 and 10 are two, three and five times 2, so yellow is two, three and five times 3.",
+                      "kind": "interaction"
                     },
                     "fields": {
-                      "label": "Cups of yellow",
-                      "max": 12,
-                      "min": 0,
-                      "moves": [{ "by": 3 }, { "by": 3 }, { "by": 3 }],
-                      "start": 0,
-                      "step": 1,
-                      "unit": "cups"
+                      "distractors": [],
+                      "pairs": [
+                        { "id": "four", "left": "4 cups of blue", "right": "6 cups of yellow" },
+                        { "id": "six", "left": "6 cups of blue", "right": "9 cups of yellow" },
+                        { "id": "ten", "left": "10 cups of blue", "right": "15 cups of yellow" }
+                      ]
                     },
-                    "prompt": "Every 2 cups of blue need 3 of yellow. You pour 6 cups of blue.",
-                    "template": "numberLine"
+                    "prompt": "Match each blue with the yellow that keeps the same green.",
+                    "template": "matchPairs"
                   },
                   "image": null,
                   "imagePending": false,

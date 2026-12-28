@@ -25,6 +25,8 @@ enum LessonWritingOutcome: Hashable, Sendable {
   case failed
 }
 
+extension Components.Schemas.PlayableLibraryLessonResponseReady.LessonPayload: SentLesson {}
+
 struct LessonPlayerAPI: Sendable {
   private let clients: APIClientFactory
 
@@ -49,27 +51,27 @@ struct LessonPlayerAPI: Sendable {
       switch try response.body.json {
       case .PlayableLibraryLessonResponseUnknown: throw APIError.updateNeeded
       case .PlayableLibraryLessonResponseReady(let ready):
-        let lesson = ready.lesson
-        return .ready(
-          PlayableLesson(
-            id: lesson.id, title: lesson.title, language: lesson.language,
-            targetLanguage: lesson.targetLanguage, chapterTitle: lesson.chapter?.title,
-            chapterID: lesson.chapter?.id, steps: lesson.steps,
-            summary: lesson.summary?.value1,
-            tutorSuggestions: ready.tutorSuggestions,
-            guestRuns: Dictionary(
-              (ready.guestRuns ?? []).map { ($0.runId, $0.guestId) },
-              uniquingKeysWith: { first, _ in first }),
-            resume: (ready.resume ?? []).map(LessonRunAnswer.init), place: ready.place?.value1,
-            saved: ready.saved,
-            scripts: ReadingScripts(
-              language: lesson.targetLanguage, current: lesson.readingScript?.value1,
-              choices: lesson.scriptChoices),
-            tutorAsksWhy: ready.goalConnection != nil, appliedFigures: lesson.appliedFigures ?? [],
-            pendingChangeId: lesson.pendingChangeId,
-            deferredPractice: lesson.deferredPractice.map {
-              .init(runId: $0.runId, stepId: $0.stepId)
-            }))
+        let sent = ready.lesson
+        var lesson = PlayableLesson(
+          sent, chapter: sent.chapter.map { ($0.id, $0.title) },
+          drawing: sent.drawing?.value1.wrappedValue, icons: sent.icons?.additionalProperties,
+          summary: sent.summary?.value1)
+        lesson.tutorSuggestions = ready.tutorSuggestions
+        lesson.guestRuns = Dictionary(
+          (ready.guestRuns ?? []).map { ($0.runId, $0.guestId) },
+          uniquingKeysWith: { first, _ in first })
+        lesson.resume = (ready.resume ?? []).map(LessonRunAnswer.init)
+        lesson.place = ready.place?.value1
+        lesson.saved = ready.saved
+        lesson.scripts = ReadingScripts(
+          language: sent.targetLanguage, current: sent.readingScript?.value1,
+          choices: sent.scriptChoices)
+        lesson.tutorAsksWhy = ready.goalConnection != nil
+        lesson.pendingChangeId = sent.pendingChangeId
+        lesson.deferredPractice = sent.deferredPractice.map {
+          .init(runId: $0.runId, stepId: $0.stepId)
+        }
+        return .ready(lesson)
       case .PlayableLibraryLessonResponseNotGenerated(let outline):
         let lesson = outline.lesson
         return .notGenerated(

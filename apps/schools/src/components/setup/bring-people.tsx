@@ -1,7 +1,7 @@
 "use client";
 
 import { DropFile } from "@/components/app/drop-file";
-import { bringListAction } from "@/lib/setup-actions";
+import { bringListAction, saveImportAction } from "@/lib/setup-actions";
 import { getFoundPath } from "@/lib/setup-paths";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
 import { LearnLink } from "@zoonk/learn/learn-link";
@@ -16,6 +16,7 @@ import { ClipboardPasteIcon, FileSpreadsheetIcon, FileTextIcon, UploadIcon } fro
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
 import { StepPage, type StepSchool } from "./step-page";
+import { useImportChange } from "./use-import-change";
 
 /** What one request to our servers can carry. */
 const MAX_BYTES = 4_000_000;
@@ -43,6 +44,48 @@ function useFailureWords() {
 
   const other = t("That didn’t go through. Try again.");
   return (status?: Answer["status"]): string => (status && words[status]) ?? other;
+}
+
+/** Our own list has nothing to ask about, so whoever is only trying goes straight in. */
+function ExampleClass({
+  disabled,
+  grade,
+  schoolId,
+}: {
+  disabled: boolean;
+  grade: string;
+  schoolId: string;
+}) {
+  const t = useExtracted();
+  const router = useRouter();
+  const { change, pending } = useImportChange();
+
+  function addExample() {
+    const names = t({
+      description:
+        "First names of an invented class, for whoever tries Zoonk before bringing their own students. Common ones where this language is spoken, girls and boys. Keep the commas.",
+      message: "Ava, Ben, Camila, Daniel, Ella, Felix, Grace, Hugo, Iris, Jonah, Lily, Marcus",
+    }).split(/[,、]/u);
+
+    const list = ["Name\tClass", ...names.map((name) => `${name.trim()}\t${grade}`)];
+
+    change(
+      async () => {
+        const brought = await bringListAction(schoolId, list.join("\n"));
+
+        return brought.status === "ready"
+          ? saveImportAction({ importId: brought.importId, schoolId })
+          : brought;
+      },
+      () => router.push("/today"),
+    );
+  }
+
+  return (
+    <Button busy={pending} disabled={disabled} onClick={addExample} size="xl" variant="outline">
+      {t("Try it with an example class")}
+    </Button>
+  );
 }
 
 export function BringPeople({
@@ -86,16 +129,6 @@ export function BringPeople({
         setFailure(toWords(data?.status));
       }
     });
-  }
-
-  function bringExample() {
-    const names = t({
-      description:
-        "First names of an invented class, for whoever tries Zoonk before bringing their own students. Common ones where this language is spoken, girls and boys. Keep the commas.",
-      message: "Ava, Ben, Camila, Daniel, Ella, Felix, Grace, Hugo, Iris, Jonah, Lily, Marcus",
-    }).split(/[,、]/u);
-
-    bring(["Name\tClass", ...names.map((name) => `${name.trim()}\t${exampleClass}`)].join("\n"));
   }
 
   const paste = (
@@ -146,9 +179,7 @@ export function BringPeople({
             }
             stackSecondary
           >
-            <Button disabled={isReading} onClick={bringExample} size="xl" variant="outline">
-              {t("Try it with an example class")}
-            </Button>
+            <ExampleClass disabled={isReading} grade={exampleClass} schoolId={schoolId} />
           </BottomBarActions>
         </BottomBar>
       }

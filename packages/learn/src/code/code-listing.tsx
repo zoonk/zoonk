@@ -78,10 +78,10 @@ export function CodeLineNumber({
 }
 
 /** The outline of code the learner types in, which their typing turns into a focus ring. */
-export const EDITABLE_CODE_CLASS =
+const EDITABLE_CODE_CLASS =
   "bg-background ring-viz-accent/40 contrast-more:ring-viz-accent ring-1 ring-inset focus-within:ring-ring focus-within:ring-2";
 
-export const CODE_FOCUS_CLASS =
+const CODE_FOCUS_CLASS =
   "bg-viz-highlight-soft forced-bar shadow-[inset_3px_0_0_var(--color-viz-highlight)] forced-colors:ps-0.5";
 
 export type CodeLineTone = "current" | "editable" | "error" | "plain";

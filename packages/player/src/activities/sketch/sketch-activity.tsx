@@ -8,22 +8,32 @@ import {
   pointCount,
 } from "@zoonk/core/library/activities/sketch-contract";
 import { Button } from "@zoonk/ui/components/button";
-import { Undo2Icon } from "lucide-react";
+import { Undo2Icon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import Image from "next/image";
 import { type PointerEvent, use, useRef, useState } from "react";
 import { LessonPicturePending, useOptionPicture } from "../../lesson/_components/lesson-pictures";
 import { LessonStepImage } from "../../lesson/_components/lesson-step-image";
 import { LessonQuestion } from "../../lesson/_components/lesson-step-text";
-import { LessonPlayerRuntimeContext } from "../../lesson/lesson-player-context";
+import {
+  LessonPlayerRuntimeContext,
+  useLessonPlayerConfig,
+} from "../../lesson/lesson-player-context";
 import { type PlayableLibraryStep } from "../../lesson/lesson-player-types";
 import { ActivityCanvas } from "../_components/activity-canvas";
+import { ToolHand } from "../_components/tool-hand";
 import { type ActivityPractice } from "../_utils/define-activity-renderer";
 import { type ActivityRendererProps } from "../activity-renderer";
+import { SketchPhotoButton } from "./sketch-photo-button";
 
 type Props = ActivityRendererProps<"sketch">;
 type Touch = PointerEvent<SVGSVGElement>;
 const PRECISION = 1000;
+/** A stroke around, as a pencil goes. */
+const HAND_WAY = [
+  { x: 90, y: 20 },
+  { x: 60, y: 90 },
+] as const;
 
 const norm = (value: number) => Math.round(Math.min(1, Math.max(0, value)) * PRECISION) / PRECISION;
 
@@ -92,12 +102,12 @@ function Pad({
   }
 
   return (
-    <div className="flex flex-col items-center">
+    <>
       <svg
         role="img"
         aria-label={t("Drawing pad")}
         viewBox="0 0 1 1"
-        className="text-foreground bg-background aspect-square w-full max-w-64 touch-none rounded-xl border select-none"
+        className="text-foreground bg-background aspect-square w-full touch-none rounded-xl border select-none"
         // oxlint-disable-next-line zoonk/held-press-control -- A stroke needs a live pointer and its path. A replayed click has neither.
         onPointerDown={(event) => {
           if (full || event.button !== 0 || pointer.current !== null) {
@@ -119,16 +129,23 @@ function Pad({
       >
         <Ink strokes={line.length > 0 ? [...strokes, line] : strokes} />
       </svg>
-      <Button
-        variant="ghost"
-        disabled={strokes.length === 0 || line.length > 0}
-        onClick={() => update(strokes.slice(0, -1))}
-      >
-        <Undo2Icon aria-hidden="true" />
-        {t("Undo")}
-      </Button>
+      {strokes.length === 0 && line.length === 0 && (
+        <ToolHand className="top-1/3 left-1/3" through={HAND_WAY} />
+      )}
+      {strokes.length > 0 && (
+        <Button
+          aria-label={t("Undo")}
+          className="absolute inset-e-1.5 bottom-1.5"
+          disabled={line.length > 0}
+          onClick={() => update(strokes.slice(0, -1))}
+          size="icon"
+          variant="ghost"
+        >
+          <Undo2Icon aria-hidden="true" />
+        </Button>
+      )}
       {full && <p role="status">{t("Drawing pad full. Undo a stroke to keep drawing.")}</p>}
-    </div>
+    </>
   );
 }
 
@@ -159,10 +176,11 @@ export function SketchCanvas({
   phase,
   labelId,
   onAnswerChange,
-  preview,
+  reopened,
   step,
-}: Props & { step?: PlayableLibraryStep }) {
+}: Props & { reopened?: string; step?: PlayableLibraryStep }) {
   const t = useExtracted();
+  const { adapters } = useLessonPlayerConfig();
   const current = use(LessonPlayerRuntimeContext)?.screen.step;
   const source = step ?? current;
   const drawing = readings?.kind === "sketch" ? readings : answer;
@@ -218,28 +236,39 @@ export function SketchCanvas({
 
   return (
     <ActivityCanvas labelId={labelId}>
-      <div
-        className={
-          preview
-            ? "flex min-h-40 items-center justify-center [&_img]:size-40"
-            : "flex min-h-32 items-center justify-center [&_img]:size-32"
-        }
-      >
+      <div className="flex min-h-28 items-center justify-center [&_img]:size-28">
         {picture("reference")}
       </div>
-      {!preview &&
-        (answer?.kind === "sketchPhoto" ? (
-          <Image
-            alt={t("Your drawing")}
-            className="mx-auto size-64 object-contain"
-            unoptimized
-            width={256}
-            height={256}
-            src={`/api/files/${answer.pathname}`}
-          />
+      <div className="relative mx-auto w-full max-w-80">
+        {answer?.kind === "sketchPhoto" ? (
+          <>
+            <Image
+              alt={t("Your drawing")}
+              className="aspect-square w-full object-contain"
+              height={320}
+              src={`/api/files/${answer.pathname}`}
+              unoptimized
+              width={320}
+            />
+            <Button
+              aria-label={t("Remove photo")}
+              className="absolute inset-e-1.5 bottom-1.5"
+              onClick={() => onAnswerChange(null)}
+              size="icon"
+              variant="outline"
+            >
+              <XIcon aria-hidden="true" />
+            </Button>
+          </>
         ) : (
-          <Pad strokes={strokes} onAnswerChange={onAnswerChange} />
-        ))}
+          <>
+            <Pad onAnswerChange={onAnswerChange} strokes={strokes} />
+            {adapters.uploadSketch && source && (
+              <SketchPhotoButton onPhoto={onAnswerChange} reopened={reopened} stepId={source.id} />
+            )}
+          </>
+        )}
+      </div>
     </ActivityCanvas>
   );
 }

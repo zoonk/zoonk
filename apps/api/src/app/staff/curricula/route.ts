@@ -9,7 +9,7 @@ import { releaseSchema } from "@zoonk/core/schools/curricula/official-curricula"
 import { LIBRARY_SOURCES, requestCurriculaLoad } from "@zoonk/core/staff/load-curricula";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { loginRefusal } from "../content-fixes/_utils/response";
+import { loginRefusal } from "../_utils/login-refusal";
 
 const inputSchema = z
   .strictObject({

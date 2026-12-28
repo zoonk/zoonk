@@ -331,7 +331,6 @@ internal fun rememberSandboxHints(
 @Composable
 internal fun SandboxHints(
     model: HintsModel?,
-    runHint: String?,
     isChecked: Boolean,
     navigator: LimitNavigator?,
     isRunning: Boolean,
@@ -339,14 +338,14 @@ internal fun SandboxHints(
     onSolution: () -> Unit,
 ) {
     val practice = LocalPracticeHelp.current
-    LaunchedEffect(practice, runHint) { practice?.runHint = runHint }
-    if ((practice != null && !practice.personal) || (model == null && runHint == null)) return
+    // A practice offers help only once it's needed; anywhere else it's always there.
+    if (model == null || (practice != null && !(practice.personal && practice.isStuck))) return
     Column(
         modifier = if (isChecked) Modifier.holdsRoomOnly() else Modifier,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        if (model != null) HintButton(model, isRunning || isChecked, { model.ask(work()) }, onSolution)
-        HintNote(model, practice?.hint ?: runHint, navigator)
+        HintButton(model, isRunning || isChecked, { model.ask(work()) }, onSolution)
+        HintNote(model, practice?.hint, navigator)
     }
 }
 

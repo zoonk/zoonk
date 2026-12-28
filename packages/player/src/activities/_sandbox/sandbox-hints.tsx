@@ -13,6 +13,17 @@ import { useHintOffer } from "./use-hint-offer";
 
 type Sandbox = ActivityRendererProps<"codeRunner" | "sqlPlayground">;
 
+type PracticeHints = React.ContextType<typeof PracticeHintsContext>;
+
+function practiceHint(practice: PracticeHints): string | null {
+  return practice?.hint ?? null;
+}
+
+/** A practice offers help only once it's needed. Anywhere else it's always there. */
+function isStuck(practice: PracticeHints): boolean {
+  return practice === null || practice.isStuck;
+}
+
 export function useSandboxHints({
   answer,
   phase,
@@ -20,12 +31,10 @@ export function useSandboxHints({
   template,
   isRunning,
   work,
-  authored = null,
 }: Pick<Sandbox, "answer" | "phase" | "onAnswerChange"> & {
   template: "codeRunner" | "sqlPlayground";
   isRunning: boolean;
   work: () => ActivityHintWorkInput;
-  authored?: string | null;
 }) {
   const practice = use(PracticeHintsContext);
   const { adapters, lesson, track } = useLessonPlayerConfig();
@@ -156,9 +165,9 @@ export function useSandboxHints({
   }
 
   const action = button();
+  const isOffered = hint !== null || isStuck(practice);
 
   return {
-    available: Boolean(action),
     change,
     finish: (run: Parameters<typeof finish>[0]) => {
       if (practice) {
@@ -168,12 +177,12 @@ export function useSandboxHints({
       }
     },
     focus: checked ? null : (hint?.focus ?? null),
-    note: (
+    note: isOffered && (
       <HintNote
         action={action}
         practice={Boolean(practice)}
         checked={checked}
-        hint={hint?.text ?? practice?.chooseHint(authored) ?? authored}
+        hint={hint?.text ?? practiceHint(practice)}
         problem={problem}
       />
     ),

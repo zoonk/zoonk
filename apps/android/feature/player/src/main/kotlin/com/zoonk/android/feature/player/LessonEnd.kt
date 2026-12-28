@@ -27,7 +27,7 @@ import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.LessonRefusal
-import com.zoonk.android.feature.player.engine.screen
+import com.zoonk.android.feature.player.engine.score
 import com.zoonk.android.feature.player.steps.LessonMessage
 import com.zoonk.android.feature.player.steps.count
 import com.zoonk.android.feature.story.momentBuddy
@@ -45,13 +45,11 @@ import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.MeterPart
 import com.zoonk.android.ui.components.MeterParts
 import com.zoonk.android.ui.components.MomentReadouts
-import com.zoonk.android.ui.components.MomentScore
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.freeLessonReady
 import com.zoonk.android.ui.components.limitWords
 import com.zoonk.android.ui.components.rememberSecondsLeft
@@ -260,13 +258,10 @@ private fun SlowDown(
 @Composable
 internal fun LessonReadouts(state: LessonPlayerState) {
     val result = state.completion?.result ?: return
-    val segments = state.screen().segments
-    val correct = segments.count { it == TaskSegment.Right }
-    val answered = correct + segments.count { it == TaskSegment.Wrong || it == TaskSegment.Almost }
     val block = result.studyBlock
     val brainPower = block?.brainPower ?: result.brainPower
 
-    MomentReadouts(brainPower, score = MomentScore(answered, correct))
+    MomentReadouts(brainPower, score = state.score())
 }
 
 /** Where a guest's lesson sits: its course and its place in its chapter (main's `GuestLessonFit`). */

@@ -29,6 +29,8 @@ struct SeenLesson: Hashable, Sendable {
   let facts: LessonFacts
 }
 
+extension ZoonkSchoolsAPI.Components.Schemas.PlayableLesson: SentLesson {}
+
 @MainActor
 struct SchoolLessonAPI {
   let client: SchoolsClient
@@ -58,13 +60,15 @@ struct SchoolLessonAPI {
     let lesson = shown.lesson
     let run = shown.run?.value1
 
+    var played = PlayableLesson(
+      lesson, chapter: lesson.chapter.map { ($0.id, $0.title) },
+      drawing: lesson.drawing?.value1.wrappedValue, icons: lesson.icons?.additionalProperties,
+      summary: lesson.summary?.value1)
+    played.resume = (run?.answers ?? []).map(LessonRunAnswer.init)
+    played.place = run?.place?.value1
+
     return SeenLesson(
-      lesson: PlayableLesson(
-        id: lesson.id, title: lesson.title, language: lesson.language,
-        targetLanguage: lesson.targetLanguage, chapterTitle: lesson.chapter?.title,
-        chapterID: lesson.chapter?.id, steps: lesson.steps, summary: lesson.summary?.value1,
-        tutorSuggestions: [], resume: (run?.answers ?? []).map(LessonRunAnswer.init),
-        place: run?.place?.value1, appliedFigures: lesson.appliedFigures ?? []),
+      lesson: played,
       facts: LessonFacts(
         isAIOn: shown.isAiOn, signing: (shown.signing?.value1).flatMap(SigningOffer.init)))
   }

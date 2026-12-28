@@ -1,9 +1,10 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { type ContentFix, type TransactionClient, db, tables } from "@zoonk/db";
+import { type ContentFix, type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
+import { saveDrawing } from "../../library/drawings/save-drawing";
 import { type ContentFixMedia, withoutMarks } from "../media-schema";
-import { type FixScope, ofScope, scopeOrganizationId } from "./fix-scope";
+import { type FixScope, ofScope, scopeOrganizationId, toWriter } from "./fix-scope";
 import {
   type ChangeResolver,
   type PreparedFix,
@@ -118,6 +119,49 @@ function toMedia(fix: PreparedFix, skipsMarks: boolean): ContentFixMedia {
 }
 
 /**
+ * Saves the drawings a batch's screens name. Whoever proposes a drawing has looked at the lesson, so
+ * neither the one it has now nor the new one comes back as one to look at.
+ */
+async function saveProposedDrawings(
+  tx: TransactionClient,
+  {
+    batch,
+    batchId,
+    now,
+    writer,
+  }: { batchId: string; now: Date } & { batch: readonly PreparedProposal[]; writer: string },
+): Promise<void> {
+  const redrawn = batch.filter(({ fix }) => fix.drawings.length > 0);
+
+  const provenance = {
+    generatedAt: now,
+    model: writer,
+    promptVersion: "setDrawing",
+    runId: batchId,
+  };
+
+  if (redrawn.length === 0) {
+    return;
+  }
+
+  await tx
+    .update(tables.lessonDrawings)
+    .set({ lookedAt: now })
+    .where(matching.lessonDrawings({ lessonId: { in: redrawn.map(({ fix }) => fix.unit.id) } }));
+
+  await Promise.all(
+    redrawn.flatMap(({ fix }) =>
+      fix.drawings.map((drawing) =>
+        saveDrawing(tx, {
+          drawing: { ...drawing, lookedAt: now, provenance },
+          lessonId: fix.unit.id,
+        }),
+      ),
+    ),
+  );
+}
+
+/**
  * Stores a prepared batch for review and owes the media it needs. A company's edited screen gets no
  * new example box, so a text edit never waits for a model or costs anything.
  */
@@ -177,6 +221,8 @@ export async function storeBatch<Refused = never>({
 
     const created =
       rows.length > 0 ? await tx.insert(tables.contentFixes).values(rows).returning() : [];
+
+    await saveProposedDrawings(tx, { batch, batchId, now, writer: toWriter(scope) });
 
     if (proposer.userId) {
       await oweFollowUps({

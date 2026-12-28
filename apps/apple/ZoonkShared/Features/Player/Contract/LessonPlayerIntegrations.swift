@@ -150,11 +150,10 @@ struct LessonTutorScope: Hashable, Sendable {
   var startingOffer: LessonTutorOffer?
 }
 
-/// Each tap that offers a suggestion is its own offer, so it's put in the composer, or asked, once.
+/// Each tap that offers a suggestion is its own offer, so it's put in the composer once.
 struct LessonTutorOffer: Hashable, Sendable {
   let suggestion: Components.Schemas.LessonTutorSuggestion
   let stepId: String?
-  var sendsAtOnce = false
   let id = UUID()
 }
 

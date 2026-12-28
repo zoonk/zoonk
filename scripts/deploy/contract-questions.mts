@@ -102,6 +102,27 @@ function nameAt({ change, contract, path }: { change: Difference; contract: Node
   ).name;
 }
 
+/** What a request no longer takes, or now needs, which only breaks an app that still sends it the old way. */
+function requestQuestion(change: Difference): string | null {
+  const { id } = change;
+  const [first = "", second = ""] = quoted(change);
+
+  if (id === "request-body-became-required") {
+    return "request body became required";
+  }
+
+  if (id === "request-property-max-items-set") {
+    return `request ${first.split("/").at(-1)} maxItems ${second}`;
+  }
+
+  if (id === "request-property-one-of-removed") {
+    const tags = first.replaceAll(/subschema #\d+: /gu, "");
+    return `request ${second.split("/").at(-1)} ${tags} removed`;
+  }
+
+  return id === "request-property-removed" ? `request ${first.split("/").at(-1)} removed` : null;
+}
+
 /**
  * What to look up in the release's code when the contract alone can't say what a change does there, or null when it
  * breaks the app. An iOS model with no fallback for a new value loses everything it's part of, up to the whole page.
@@ -133,12 +154,8 @@ export function question(change: Difference, contract: Node): string | null {
     return `${statusOf(change)} removed`;
   }
 
-  if (id === "request-body-became-required") {
-    return "request body became required";
-  }
-
-  if (id === "request-property-max-items-set") {
-    return `request ${first.split("/").at(-1)} maxItems ${second}`;
+  if (id.startsWith("request-")) {
+    return requestQuestion(change);
   }
 
   return /^api-(?:path-)?removed/u.test(id) ? REMOVED : null;

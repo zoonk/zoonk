@@ -6,5 +6,13 @@ export async function getCourse(id: string) {
   "use cache: private";
   await requireAdminRouteAccess();
 
-  return db.query.courses.findFirst({ where: { id } }).then((row) => row ?? null);
+  return db.query.courses
+    .findFirst({
+      where: { id },
+      with: {
+        examBlueprint: { columns: { id: true, name: true } },
+        organization: { columns: { slug: true } },
+      },
+    })
+    .then((row) => row ?? null);
 }

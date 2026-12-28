@@ -249,7 +249,6 @@
     "because" : {
       "comment" : "Screen reader words for a reason in a formula."
     },
-    "Before and after" : {},
     "Blank %lld" : {
       "comment" : "The numbered gap in a fill-in-the-blank sentence, read by screen readers."
     },
@@ -326,7 +325,6 @@
     "Each level sits inside the next one." : {
       "comment" : "Under a lesson map whose ideas are levels, the smallest first, such as an organism inside a population."
     },
-    "Ear training" : {},
     "Enlarge map" : {
       "comment" : "Opens a lesson's map full screen"
     },
@@ -384,9 +382,6 @@
     "I can talk now" : {},
     "I can’t listen now" : {},
     "I can’t talk now" : {},
-    "I didn’t get this" : {
-      "comment" : "Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply."
-    },
     "I didn’t hear anything" : {},
     "I don’t know yet" : {},
     "Idea %lld of %lld" : {
@@ -454,8 +449,6 @@
     "modulo" : {
       "comment" : "Screen reader words for a remainder operation in a formula."
     },
-    "Move a corner" : {},
-    "Move a line" : {},
     "Move earlier" : {
       "comment" : "VoiceOver action that moves a placed word one place earlier"
     },
@@ -501,7 +494,6 @@
         }
       }
     },
-    "Predict first" : {},
     "Previous screen" : {},
     "Pronunciation tip:" : {},
     "Quick check · %lld of %lld" : {
@@ -591,8 +583,6 @@
       "comment" : "[start-button] Opens the learner's own lesson 1\n[start-button] Starts a lesson from its wait screen.\n[start-button] Starts a practice\n[start-button] Starts the lesson once it is ready."
     },
     "Stated: %@" : {},
-    "Step by step" : {},
-    "Step through" : {},
     "Still checking. This is taking longer than usual." : {},
     "Stop" : {},
     "sub %@" : {
@@ -602,7 +592,6 @@
     "Take a short break" : {},
     "Taking your time? %@ can explain it another way." : {},
     "Taking your time? Your buddy can explain it another way." : {},
-    "Tap along" : {},
     "The conversation so far" : {
       "comment" : "VoiceOver: the conversation before a reply"
     },
@@ -641,7 +630,6 @@
       "comment" : "Button under a missed answer the learner gets to fix themselves: gives the answer back to change it.\nRepeat a completed practice without changing the original answer"
     },
     "Turn back on" : {},
-    "Turn it" : {},
     "Undo" : {},
     "unknown symbol" : {
       "comment" : "Screen reader words for an unsupported math command in a formula."
@@ -685,15 +673,9 @@
     "Your answer" : {},
     "Your answer hasn’t been checked, so it won’t be kept." : {},
     "Your answer here didn’t save. Answer it again to finish the lesson." : {},
-    "Your buddy explains this screen more simply" : {
-      "comment" : "VoiceOver hint of the \"I didn't get this\" button under an explanation"
-    },
     "Your drawing" : {},
     "Your example: %@" : {
       "comment" : "VoiceOver label of the learner's personal example"
-    },
-    "Your guess counts" : {
-      "comment" : "A tag on an activity that asks for a guess: the guess is checked and scored like an answer, unlike a guess that doesn't count."
     },
     "Your lesson isn’t saved yet" : {
       "comment" : "Title at a lesson's end when saving it failed"
@@ -723,6 +705,12 @@
     },
     "up to %@" : {
       "comment" : "Screen reader words for the upper limit of a sum or an integral that has no lower one, said after its symbol: \"∑ up to n\"."
+    },
+    "See it again" : {
+      "comment" : "VoiceOver name of the replay icon beside what came out of a lesson's drawing: it moves once more, slower."
+    },
+    "Everything’s in place" : {
+      "comment" : "Once the learner has put every situation on the drawing it goes with, whatever they missed along the way."
     }
   },
   "version" : "1.0"

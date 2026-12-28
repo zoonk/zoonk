@@ -1,5 +1,5 @@
 import "server-only";
-import { type PlanContext } from "../_utils/plan-context";
+import { type PathContext } from "../_utils/plan-context";
 import { hashKeyed } from "../_utils/plan-inputs-key";
 import { LEARN_KINDS } from "../path/plan-item-rules";
 import { type PlanState } from "../path/plan-state";
@@ -50,7 +50,7 @@ export function getPathEffect({
   previousPath,
 }: {
   built: BuiltPath;
-  context: PlanContext;
+  context: PathContext;
   previousPath?: BuiltPath["items"];
 }) {
   const before =
@@ -84,7 +84,7 @@ export function pathInputsKey({
   items,
   state,
 }: {
-  goal: Pick<PlanContext["goal"], "kind">;
+  goal: Pick<PathContext["goal"], "kind">;
   items: BuiltPath["items"];
   state: PlanState;
 }) {
@@ -106,7 +106,7 @@ export async function computePath({
   relearnSkillIds,
   state = context.state,
 }: {
-  context: PlanContext;
+  context: PathContext;
   now?: Date;
   /** A change's preview, which counts the quick lessons its save creates before they exist. */
   preview?: boolean;

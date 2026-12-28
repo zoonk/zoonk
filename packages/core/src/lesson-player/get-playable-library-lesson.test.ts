@@ -242,8 +242,12 @@ describe(getPlayableLibraryLesson, () => {
   });
 
   it("lays out an activity's choice check for the sitting", async () => {
+    const { notationPlayer } = activityContentFixtures;
+    const { options } = FIVE_OPTION_CHECK;
+    const content = { ...notationPlayer, check: { ...notationPlayer.check, options } };
+
     const { lesson } = await setupPlayableLesson({
-      steps: [{ content: activityContentFixtures.areaModel, kind: "activity" }, "summary"],
+      steps: [{ content, kind: "activity" }, "summary"],
     });
 
     const readOrder = async () => {
@@ -253,11 +257,10 @@ describe(getPlayableLibraryLesson, () => {
       return check?.kind === "choice" ? check.options.map((option) => option.id) : [];
     };
 
-    const stored = activityContentFixtures.areaModel.check.options.map((option) => option.id);
     const shown = await readOrder();
 
-    expect(shown.toSorted()).toStrictEqual(stored.toSorted());
-    expect(shown).not.toStrictEqual(stored);
+    expect(shown.toSorted()).toStrictEqual(STORED_CHECK_ORDER.toSorted());
+    expect(shown).not.toStrictEqual(STORED_CHECK_ORDER);
     await expect(readOrder()).resolves.toStrictEqual(shown);
   });
 
@@ -405,26 +408,14 @@ describe(getPlayableLibraryLesson, () => {
     ).toStrictEqual([null, null]);
   });
 
-  it("sends each activity's tolerance floor from its template, so apps grade a guess as core does", async () => {
-    const { lesson } = await playableLessonFixture({
-      steps: [{ content: activityContentFixtures.guessReveal, kind: "activity" }, "activity"],
-    });
-
-    const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
-    const steps = result?.status === "ready" ? result.lesson.steps : [];
-
-    expect(
-      steps.map((step) => (step.kind === "activity" ? step.minTolerance : undefined)),
-    ).toStrictEqual([{ kind: "relative", value: 0.1 }, null]);
-  });
-
-  it("offers a worked solution for a setup but keeps the private boards closed after the last hint", async () => {
-    const { scene, fillTable, categorize, sheet } = activityContentFixtures;
+  it("offers a worked solution for a setup but keeps a private board closed after the last hint", async () => {
+    const { categorize, play } = activityContentFixtures;
 
     const { lesson } = await playableLessonFixture({
-      steps: [scene, fillTable, categorize, sheet, engineModeFixtures.formulaModel.repotting].map(
-        (content) => ({ content, kind: "activity" as const }),
-      ),
+      steps: [categorize, play, engineModeFixtures.formulaModel.repotting].map((content) => ({
+        content,
+        kind: "activity" as const,
+      })),
     });
 
     const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
@@ -433,15 +424,16 @@ describe(getPlayableLibraryLesson, () => {
     expect(steps.map((step) => step.kind === "activity" && step.offersSolution)).toStrictEqual([
       false,
       false,
-      false,
-      false,
       true,
     ]);
   });
 
-  it("sends each numeric activity's answer as it's written, a scale guess with its picture's places, so every app writes it alike", async () => {
+  it("sends each numeric activity's answer as it's written, so every app writes it alike", async () => {
     const { lesson } = await playableLessonFixture({
-      steps: [{ content: activityContentFixtures.guessReveal, kind: "activity" }, "activity"],
+      steps: [
+        { content: engineModeFixtures.formulaModel.calculator, kind: "activity" },
+        { content: activityContentFixtures.categorize, kind: "activity" },
+      ],
     });
 
     const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
@@ -449,10 +441,7 @@ describe(getPlayableLibraryLesson, () => {
 
     expect(
       steps.map((step) => (step.kind === "activity" ? step.roundedAnswer : undefined)),
-    ).toStrictEqual([
-      { places: 1, value: 11.6 },
-      { places: null, value: 5 },
-    ]);
+    ).toStrictEqual([{ places: 0, value: 252 }, null]);
   });
 
   it("sends an explanation's explore with its solved end state only when its template checks the end state", async () => {

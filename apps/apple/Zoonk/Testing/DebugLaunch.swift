@@ -29,7 +29,7 @@
         .onChange(of: signInFinished && session.state != .restoring, initial: true) {
           _, isReady in
           if isReady, !didOpen,
-            let path = debugLaunchValue("ZOONK_DEBUG_LINK"),
+            let path = debugLaunchValue("ZOONK_DEBUG_LINK") ?? DebugLesson.link,
             let url = URL(string: "https://zoonk.com\(path)")
           {
             didOpen = true

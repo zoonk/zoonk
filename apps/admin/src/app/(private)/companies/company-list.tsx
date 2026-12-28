@@ -6,7 +6,9 @@ import {
 } from "@/components/admin-table-columns";
 import { AdminTableRow, AdminTableRowLink } from "@/components/admin-table-row";
 import { CompanyLogo } from "@/components/company-logo";
+import { CopyLinkButton } from "@/components/copy-link-button";
 import { AdminPagination } from "@/components/pagination";
+import { RefreshWhileMaking } from "@/components/refresh-while-making";
 import { StateMark } from "@/components/state-mark";
 import { listCompanies } from "@/data/companies/list-companies";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
@@ -16,8 +18,6 @@ import { parseSearchParams } from "@/lib/parse-search-params";
 import { type StaffBrandPage } from "@zoonk/core/brands/pages/manage";
 import { TableCell } from "@zoonk/ui/components/table";
 import { CompanyMenu } from "./company-menu";
-import { CopyLinkButton } from "./copy-link-button";
-import { RefreshWhileMaking } from "./refresh-while-making";
 
 const COLUMNS: AdminTableColumn[] = [
   { label: "Website", twoLines: true },
@@ -105,7 +105,7 @@ function CompanyRow({ page, timeZone }: { page: StaffBrandPage; timeZone: string
       </TableCell>
       <TableCell className="text-right">
         <div className="flex justify-end gap-2 max-md:justify-start md:pe-2">
-          {link && <CopyLinkButton link={link} website={website} />}
+          {link && <CopyLinkButton link={link} name={website} />}
           {!removedAt && (
             <CompanyMenu
               organizationId={organizationId}

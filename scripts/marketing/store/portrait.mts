@@ -14,8 +14,7 @@ function phoneEdges(
 
   if (scene === "work") {
     return (
-      piece("numberLine", -73, 235, 190, -16, 15) +
-      piece("unitCircle", 298, spanHeight - 254, 201, 12)
+      piece("vaccine", -73, 235, 190, -16, 15) + piece("waves", 298, spanHeight - 254, 201, 12)
     );
   }
 
@@ -24,11 +23,11 @@ function phoneEdges(
   }
 
   if (scene === "earth") {
-    return piece("unitCircle", -86, 200, 167, -8);
+    return piece("waves", -86, 200, 167, -8);
   }
 
   return (
-    piece("geometryBoard", -114, 258, 222, -16, 25) +
+    piece("perspective", -114, 258, 222, -16, 25) +
     piece("balance", 312, spanHeight - 286, 218, 12, 24)
   );
 }
@@ -52,7 +51,7 @@ function phoneContent(req: Request, parts: Parts, spanHeight: number, y: number)
     const width = Math.min(368, (spanHeight - top - 12) * 0.95);
 
     return (
-      piece("moleculeBuilder", (402 - size) / 2, top - size * 0.42, size * 0.72, -9, 18) +
+      piece("molecule", (402 - size) / 2, top - size * 0.42, size * 0.72, -9, 18) +
       buddy("kind", 201 + size * 0.01, top - size * 0.7, size * 0.66, 9) +
       piece("tutor", (402 - width) / 2, top, width)
     );
@@ -69,8 +68,7 @@ function phoneContent(req: Request, parts: Parts, spanHeight: number, y: number)
 
   if (scene === "motion") {
     return (
-      piece("triangle", 23, y + 18, 354, -3) +
-      piece("curve", 13, y + (spanHeight - y) * 0.53, 377, 3)
+      piece("scale", 23, y + 18, 354, -3) + piece("curve", 13, y + (spanHeight - y) * 0.53, 377, 3)
     );
   }
 

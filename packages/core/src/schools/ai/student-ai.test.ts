@@ -12,7 +12,6 @@ import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_HOUR } from "@zoonk/utils/date";
 import { beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { typedGrade } from "../../lesson-player/_test-utils/typed-grade";
-import { assignScene } from "../../lesson-player/_utils/shown-step-options";
 import { recordAiExits } from "../_test-utils/record-ai-exits";
 import { type SchoolWorld, makeSchoolWorld } from "../_test-utils/school-world";
 import { setSettings } from "../_test-utils/set-settings";
@@ -22,7 +21,6 @@ import { type AiHelp } from "../places/place-schema";
 import { answerScreen } from "../work/_test-utils/answer-screen";
 import { openClassLesson } from "../work/give-lesson";
 import { loadGivenLesson } from "../work/given-lesson";
-import { getWorkSeed } from "../work/hold-work";
 import { startLesson } from "../work/play-lesson";
 import { checkStudentAnswer, finishStudentLesson, getStudentLesson } from "../work/student-lesson";
 import { explainGivenAnswer, readWaitingAnswer } from "./help-with-answer";
@@ -102,7 +100,7 @@ function answer(
 
 /** Gives the class a lesson and has the student get right every screen a right answer can be made up for. */
 async function answerRight(lessonId: string) {
-  const { classId, classSubjectId, enrollmentId } = world.home;
+  const { classId, classSubjectId } = world.home;
   const lesson = await loadGivenLesson({ lessonId, version: 1 });
 
   if (!lesson) {
@@ -133,12 +131,9 @@ async function answerRight(lessonId: string) {
   }
 
   const { runId: workId } = started.data.run;
-  const seed = getWorkSeed({ enrollmentId, lessonId, round: 1 });
 
   const answers = lesson.steps.flatMap((step) => {
-    const { right } = answerScreen(
-      assignScene({ language: lesson.language, seed: `${seed}:${step.id}`, step }),
-    );
+    const { right } = answerScreen(step);
 
     const screen = step.kind === "activity" ? step.content.template : step.kind;
 

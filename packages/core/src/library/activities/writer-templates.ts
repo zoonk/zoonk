@@ -11,7 +11,6 @@ function describeRules(template: ActivityTemplate): string {
     template.description,
     `Exercise: ${template.presentation.exercise} Only after answering: ${template.presentation.result}`,
     `Check kinds this template supports: ${template.checks.join(", ")}.`,
-    template.choicesNeedValues(null) && "Every choice option needs the `value` it stands for.",
     template.dataInstructions ??
       (template.mayShowData &&
         (template.drawsData

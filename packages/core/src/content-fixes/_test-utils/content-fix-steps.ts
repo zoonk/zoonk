@@ -1,6 +1,6 @@
 import { STAFF_PROPOSE_SCOPE, STAFF_READ_SCOPE } from "@zoonk/auth/cli-login-contract";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
-import { type Step, db, foundRow } from "@zoonk/db";
+import { type Step, db, foundRow, matching, tables } from "@zoonk/db";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { languageLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
@@ -14,16 +14,17 @@ import {
   signApproval,
 } from "../../../../auth/src/passkeys/_test-utils/passkey-authenticator";
 import { signInStaffWithPasskey } from "../../_test-utils/staff-approval";
+import { deleteRetiredSteps } from "../../library/lessons/lesson-versions";
 import {
   type ContentFixDecision,
   approveContentFixes,
   getContentFixApprovalOptions,
 } from "../decide-content-fix";
+import { proposeContentFix } from "../propose-content-fix";
 import {
-  proposeContentFix,
   proposeContentFixRevert,
   proposeContentFixRevertInAdmin,
-} from "../propose-content-fix";
+} from "../propose-content-fix-revert";
 import { rejectContentFix } from "../reject-content-fix";
 
 export const PROPOSE_SCOPES = [STAFF_READ_SCOPE, STAFF_PROPOSE_SCOPE, "offline_access"];
@@ -62,6 +63,16 @@ export async function skilledLanguageLesson(options?: Parameters<typeof language
   const [created, skill] = await Promise.all([languageLessonFixture(options), skillFixture()]);
   await lessonSkillFixture({ lessonId: created.lesson.id, skillId: skill.id });
   return { ...created, skill };
+}
+
+/** Days after a fix: the screens it replaced are gone, for whoever undoes it then. */
+export async function sweepFirstVersion(lessonId: string) {
+  await db
+    .update(tables.steps)
+    .set({ retiredAt: new Date(0) })
+    .where(matching.steps({ lessonId, version: 1 }));
+
+  await deleteRetiredSteps();
 }
 
 export function fixedQuestion(step: Pick<Step, "id">) {

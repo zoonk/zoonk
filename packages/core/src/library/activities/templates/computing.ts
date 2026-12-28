@@ -9,7 +9,7 @@ import {
   promptSchema,
   uniqueIdsSchema,
 } from "../../steps/contract/content-schemas";
-import { aimForItems, codeSchema, identifierSchema } from "../activity-schemas";
+import { CODE_TARGET, aimForItems, codeSchema, identifierSchema } from "../activity-schemas";
 import { defineActivityTemplate } from "../define-activity-template";
 import { PROGRAM_LANGUAGES, PROGRAM_LANGUAGE_IDS } from "../programs/program-languages";
 import {
@@ -62,7 +62,8 @@ const codeRunnerFields = z
       )
       .describe(aimForItems(MISTAKES_TARGET)),
     solution: codeSchema,
-    starterCode: codeSchema,
+    /** Empty when the learner writes a program of one line. */
+    starterCode: aimForCharacters(z.string(), CODE_TARGET),
   })
   .strict();
 
@@ -75,7 +76,7 @@ export const codeRunnerTemplate = defineActivityTemplate({
   needsData: false,
   presentation: {
     exercise:
-      "Starter code with editable lines, input, expected output and actual output on Run. Mistake feedback can appear after a run.",
+      "First the starter code runs as it is, to be watched. Then the same code with its editable lines, and the lines it should print. On Run what it prints lands on those lines, and a miss says its mistake feedback.",
     result: "Submitted run and explanation. A solution reveal ends the attempt.",
   },
   verify: (fields) => [
@@ -194,7 +195,7 @@ export const codeTracerTemplate = defineActivityTemplate({
   needsData: false,
   presentation: {
     exercise:
-      "Code and input. Execution reveals trace values progressively, pausing for predictions before revealing those values.",
+      "Code, input and the watched values. Each press runs the next line. At a pause that line is lit and its question waits: a wrong option can be changed, the right one runs the line.",
     result: "Prediction results and explanation.",
   },
   verify: (fields) => tracerIssues(fields),
@@ -305,7 +306,8 @@ export const sqlPlaygroundTemplate = defineActivityTemplate({
   id: "sqlPlayground",
   needsData: true,
   presentation: {
-    exercise: "Tables, blank query editor, expected rows and results on Run.",
+    exercise:
+      "Tables, a blank query editor and the words this query takes, one press away. On Run the result shows, with the rows that shouldn't be there marked.",
     result: "Query feedback and solution.",
   },
   verify: (fields) => sqlIssues(fields),

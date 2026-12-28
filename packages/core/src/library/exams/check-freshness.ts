@@ -23,6 +23,7 @@ import {
   countActiveSourceGoals,
   countNextEditionGoals,
   hasActiveProductGoals,
+  hasExamPage,
 } from "./exam-learners";
 import { readBlueprintContent } from "./save-exam-blueprint";
 
@@ -50,7 +51,8 @@ export type FreshnessCheck =
       status: "scheduled";
     };
 
-const NEXT_NOTICE_SEARCH_DAYS = 7;
+/** Less often for an exam with only a page, which nobody is waiting on. */
+const NEXT_NOTICE_SEARCH_DAYS = { page: 30, waiting: 7 } as const;
 
 async function refreshSafely({ sourceId, readScan }: { sourceId: string; readScan?: ReadScan }) {
   const { data, error } = await safeAsync(() => refreshWebSource(sourceId, readScan));
@@ -126,8 +128,13 @@ async function searchNextNotice({
   examDate: Date;
   now: Date;
 }): Promise<FreshnessCheck> {
-  const waiting = await countNextEditionGoals({ after: examDate, examBlueprintId });
-  const nextCheckAt = waiting > 0 ? addDays(now, NEXT_NOTICE_SEARCH_DAYS) : null;
+  const [waiting, hasPage] = await Promise.all([
+    countNextEditionGoals({ after: examDate, examBlueprintId }),
+    hasExamPage(examBlueprintId),
+  ]);
+
+  const days = NEXT_NOTICE_SEARCH_DAYS[waiting > 0 ? "waiting" : "page"];
+  const nextCheckAt = waiting > 0 || hasPage ? addDays(now, days) : null;
 
   foundRow(
     await db
@@ -186,8 +193,13 @@ async function checkExam({
     return searchNextNotice({ examBlueprintId: blueprint.id, examDate: blueprint.examDate, now });
   }
 
-  const learners = await countActiveExamGoals(blueprint.id);
-  const reason = getExamStopReason({ learners, stop: schedule.stop, url: blueprint.source?.url });
+  const [learners, hasPage] = await Promise.all([
+    countActiveExamGoals(blueprint.id),
+    hasExamPage(blueprint.id),
+  ]);
+
+  const inUse = learners > 0 || hasPage;
+  const reason = getExamStopReason({ inUse, stop: schedule.stop, url: blueprint.source?.url });
 
   if (reason || !blueprint.source || !schedule.nextCheckAt) {
     foundRow(

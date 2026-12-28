@@ -13,10 +13,9 @@ const MAX_GRAPH_WEIGHT = 5;
 // PlanItem.lessons is stored as PostgreSQL smallint.
 const MAX_GRAPH_LESSONS = 32_767;
 
-const graphSchema = z.strictObject({
-  graph: planGraphSchema.strict(),
-  primaryCourseId: idSchema.nullable().optional(),
-});
+const examGraphSchema = z.strictObject({ graph: planGraphSchema.strict() });
+
+const graphSchema = examGraphSchema.extend({ primaryCourseId: idSchema.nullable().optional() });
 
 async function graphProblem(
   db: TransactionClient,
@@ -189,12 +188,12 @@ async function outlineProblem(
   return undefined;
 }
 
-const GRAPH_RULES =
-  "setGraph: { graph, primaryCourseId? }, the whole plan graph. Its skills and courses are public, unmerged and in its language; each skill's round, weights (1-5 or null) and option and extra skills are checked.";
+const GRAPH_CHECKS =
+  "the whole plan graph. Its skills and courses are public, unmerged and in its language; each skill's round, weights (1-5 or null) and option and extra skills are checked.";
 
 export const examGraph = collectionHandler({
   load: async (db, id, value) => {
-    const next = graphSchema.parse(value);
+    const next = examGraphSchema.parse(value);
 
     const row = await db.query.examSkillGraphs.findFirst({
       where: { id },
@@ -205,15 +204,12 @@ export const examGraph = collectionHandler({
       return;
     }
 
-    const primaryCourseId =
-      next.primaryCourseId === undefined ? row.primaryCourseId : next.primaryCourseId;
-
     const { language } = row;
     const blueprint = await toLearnerBlueprint({ blueprint: row.examBlueprint, language }, db);
     const isShared = blueprint.ownerId === null && blueprint.visibility === "public";
 
     const problem = isShared
-      ? await graphProblem(db, next.graph, primaryCourseId, language, toJson(row.graph))
+      ? await graphProblem(db, next.graph, null, language, toJson(row.graph))
       : "The exam blueprint must be public with no owner.";
 
     const pruned = problem
@@ -225,10 +221,7 @@ export const examGraph = collectionHandler({
         });
 
     return {
-      before: toJson({
-        graph: row.graph,
-        ...(next.primaryCourseId === undefined ? {} : { primaryCourseId: row.primaryCourseId }),
-      }),
+      before: toJson({ graph: row.graph }),
       effects: [{ kind: examGraphEffect.kind }],
       problem: pruned?.dropped.length
         ? "The graph includes skills outside the notice. Put exam strategy in extraSkills."
@@ -239,11 +232,11 @@ export const examGraph = collectionHandler({
   },
   model: "ExamSkillGraph",
   op: "setGraph",
-  rules: `${GRAPH_RULES} ${examGraphEffect.text}`,
-  schema: graphSchema,
+  rules: `setGraph: { graph }, ${GRAPH_CHECKS} ${examGraphEffect.text}`,
+  schema: examGraphSchema,
   table: "localized_exam_skill_graphs",
   write: async (tx, id, value) => {
-    const next = graphSchema.parse(value);
+    const next = examGraphSchema.parse(value);
 
     foundRow(
       await tx
@@ -280,7 +273,7 @@ export const languageGraph = collectionHandler({
   },
   model: "LanguageSkillGraph",
   op: "setGraph",
-  rules: `${GRAPH_RULES} ${languageGraphEffect.text}`,
+  rules: `setGraph: { graph, primaryCourseId? }, ${GRAPH_CHECKS} ${languageGraphEffect.text}`,
   schema: graphSchema,
   table: "language_skill_graphs",
   write: async (tx, id, value) => {

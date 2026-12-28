@@ -28,4 +28,13 @@ val playSets =
         .file("../../packages/core/fixtures/play-sets.json")
         .asFile
 
-tasks.withType<Test>().configureEach { fixturePath("zoonk.playSets", playSets) }
+// Two drawn lessons, as the API sends them.
+val drawnLessons =
+    isolated.rootProject.projectDirectory
+        .file("../../packages/core/fixtures/drawn-lessons")
+        .asFile
+
+tasks.withType<Test>().configureEach {
+    fixturePath("zoonk.drawnLessons", drawnLessons)
+    fixturePath("zoonk.playSets", playSets)
+}

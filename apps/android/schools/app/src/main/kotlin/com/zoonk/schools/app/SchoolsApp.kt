@@ -20,6 +20,8 @@ import com.zoonk.android.app.LocalSnackbarLayer
 import com.zoonk.android.app.OpenWork
 import com.zoonk.android.app.SnackbarLayer
 import com.zoonk.android.app.rememberWindowSnackbars
+import com.zoonk.android.feature.audio.LessonSounds
+import com.zoonk.android.feature.audio.LocalLessonSounds
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PrivatePictures
@@ -80,6 +82,7 @@ fun SchoolsApp(
         LocalSnackbarHostState provides rememberWindowSnackbars(app.snackbars),
         LocalSnackbarLayer provides remember { SnackbarLayer() },
         LocalOpenWork provides remember { OpenWork() },
+        LocalLessonSounds provides remember(app) { LessonSounds(app.sounds) },
         LocalPrivatePictures provides remember(signedIn?.person?.session) { PrivatePictures(app.images, signedIn?.person?.session) },
     ) {
         Surface(Modifier.fillMaxSize()) {

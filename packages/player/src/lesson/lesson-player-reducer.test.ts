@@ -1,6 +1,8 @@
+import { activityAnswerSchema } from "@zoonk/core/library/activities/activity-answer-schema";
 import { activityContentSchema } from "@zoonk/core/library/activities/activity-templates";
 import { type SpokenDispute } from "@zoonk/learn/speech/spoken-dispute";
-import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import { activityContentFixtures, playedAnswers } from "@zoonk/testing/fixtures/activity-contents";
+import { samplePractice } from "@zoonk/testing/fixtures/activity-contents/activity-checks";
 import { describe, expect, it } from "vitest";
 import { recordLessonScenarios } from "./_test-utils/lesson-scenarios";
 import {
@@ -18,8 +20,9 @@ import {
 } from "./_test-utils/lesson-steps";
 import { showAttemptInView } from "./_utils/lesson-attempts";
 import { revealGuess } from "./_utils/lesson-results";
+import { countLessonAnswers } from "./_utils/lesson-score";
 import { lessonPlayerReducer } from "./lesson-player-reducer";
-import { countLessonAnswers, getLessonScreen } from "./lesson-player-screen";
+import { getLessonScreen } from "./lesson-player-screen";
 import {
   type LessonPlayerAction,
   type LessonPlayerState,
@@ -178,7 +181,7 @@ describe(lessonPlayerReducer, () => {
       ...checkStep("rate"),
       content: activityContentSchema.parse({
         ...activityContentFixtures.formulaModel,
-        practice: activityContentFixtures.sheet.practice,
+        practice: samplePractice,
       }),
       kind: "activity" as const,
       minTolerance: null,
@@ -256,10 +259,7 @@ describe(lessonPlayerReducer, () => {
     expect(debrief.phase).toBe("feedback");
     expect(getLessonScreen(debrief).practice).toStrictEqual({ round: 1, view: "debrief" });
 
-    expect(countLessonAnswers(getLessonScreen(debrief).segments)).toStrictEqual({
-      correctCount: 1,
-      incorrectCount: 1,
-    });
+    expect(countLessonAnswers(debrief)).toStrictEqual({ correctCount: 1, incorrectCount: 1 });
 
     expect(debrief.position).toBe(2);
 
@@ -288,7 +288,7 @@ describe(lessonPlayerReducer, () => {
   it("resumes the exercise, then its unscored debrief until Continue without assigning a retry", () => {
     const step = {
       ...checkStep("budget"),
-      content: activityContentSchema.parse(activityContentFixtures.sheet),
+      content: activityContentSchema.parse(activityContentFixtures.play),
       kind: "activity" as const,
       minTolerance: null,
       offersSolution: false,
@@ -307,16 +307,7 @@ describe(lessonPlayerReducer, () => {
 
     const saved: LessonRunAnswers[number] = {
       ...runAnswer(step.id, false),
-      answer: {
-        answer: {
-          inputs: [
-            { name: "savings", value: 300 },
-            { name: "leisure", value: 0 },
-          ],
-          kind: "inputs",
-        },
-        kind: "activity",
-      },
+      answer: { answer: activityAnswerSchema.parse(playedAnswers.byEar), kind: "activity" },
       result: { ...stepResult(false), checked: false },
     };
 
@@ -1116,10 +1107,7 @@ describe(lessonPlayerReducer, () => {
 
     expect(getLessonScreen(state).segments).toStrictEqual(["almost", "ahead"]);
 
-    expect(countLessonAnswers(getLessonScreen(state).segments)).toStrictEqual({
-      correctCount: 0,
-      incorrectCount: 1,
-    });
+    expect(countLessonAnswers(state)).toStrictEqual({ correctCount: 0, incorrectCount: 1 });
   });
 
   it("reveals a hook's guess without counting it", () => {

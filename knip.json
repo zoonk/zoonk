@@ -113,7 +113,8 @@
         "scripts/school-viewer.ts!",
         "scripts/prune-sandbox-bases.ts!",
         "scripts/base-maps/build-base-maps.ts",
-        "scripts/geography/build-map-data.ts"
+        "scripts/geography/build-map-data.ts",
+        "src/library/drawings/page/scripts/*.ts!"
       ],
       "project": [
         "src/**/*.{ts,tsx}!",

@@ -170,6 +170,57 @@
         ]
       },
       "why": "Each app sends one entry per choice on screen: a level test question has five options, and no matching or ordering question comes near 50."
+    },
+    {
+      "builds": ["ios-v2.14.0", "ios-v2.13.0", "android-v2.13.0"],
+      "changes": {
+        "request answer kind=scene, kind=curveShift, kind=grid, kind=molecule removed": [
+          "POST /chapters/{chapterId}/questions",
+          "POST /goals/{goalId}/buddy/conversations/{conversationId}/questions",
+          "POST /goals/{goalId}/subjects/{subjectKey}/questions",
+          "POST /items/{itemId}/questions",
+          "POST /language-conversations/{conversationId}/questions",
+          "POST /lessons/{lessonId}/questions",
+          "POST /library/lessons/{lessonId}/place",
+          "POST /me/mistake-practice/place",
+          "POST /me/mistakes/{mistakeId}/answers",
+          "POST /mocks/{blockId}/questions",
+          "POST /steps/{stepId}/checks",
+          "POST /study-sessions/{sessionId}/blocks/{blockId}/say-it-answers"
+        ]
+      },
+      "why": "Only a deleted lesson tool's own screen sends one (Scene, LineCrossing, CombinationGrid and MoleculeBuilder in both apps), and the API no longer sends a lesson with one."
+    },
+    {
+      "builds": ["ios-v2.14.0", "ios-v2.13.0", "android-v2.13.0"],
+      "changes": {
+        "request operations removed": [
+          "POST /chapters/{chapterId}/questions",
+          "POST /goals/{goalId}/buddy/conversations/{conversationId}/questions",
+          "POST /goals/{goalId}/subjects/{subjectKey}/questions",
+          "POST /items/{itemId}/questions",
+          "POST /language-conversations/{conversationId}/questions",
+          "POST /lessons/{lessonId}/questions",
+          "POST /library/lessons/{lessonId}/place",
+          "POST /me/mistake-practice/place",
+          "POST /me/mistakes/{mistakeId}/answers",
+          "POST /mocks/{blockId}/questions",
+          "POST /steps/{stepId}/checks",
+          "POST /study-sessions/{sessionId}/blocks/{blockId}/say-it-answers"
+        ]
+      },
+      "why": "Only StepSolver writes it, a deleted lesson tool no lesson has any more."
+    },
+    {
+      "builds": ["ios-v2.14.0", "ios-v2.13.0", "android-v2.13.0"],
+      "changes": {
+        "LessonStepAnswerActivityAnswerNumeric.operations removed": [
+          "GET /library/lessons/{lessonId}",
+          "POST /library/lessons/{lessonId}/starts",
+          "GET /me/mistake-practice"
+        ]
+      },
+      "why": "Only StepSolver reads it, a deleted lesson tool no lesson has any more, and both apps read a missing one as no picks."
     }
   ]
 }

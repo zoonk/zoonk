@@ -188,7 +188,7 @@ private struct LearnerLessonEnd: View {
     let next = store.lesson.flatMap { chapter?.value?.nextPlannedLesson(after: $0.id) }
 
     LessonCompletionView(
-      completion: completion, correct: state.correctCount, answered: state.answeredCount,
+      completion: completion, correct: state.score.correct, answered: state.score.answered,
       soundsEnabled: store.soundsEnabled,
       guestEnding: guestEnding, triedGoalID: visit.tried?.goalID,
       chapterRoute: chapter?.value.map(chapterRoute),

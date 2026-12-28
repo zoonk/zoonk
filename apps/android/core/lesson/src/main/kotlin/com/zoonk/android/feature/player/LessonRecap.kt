@@ -19,6 +19,7 @@ import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.LessonScreen
 import com.zoonk.android.feature.player.engine.explanationsAfter
+import com.zoonk.android.feature.player.engine.isDrawnBoard
 import com.zoonk.android.feature.player.engine.recap
 import com.zoonk.android.feature.player.engine.recapMark
 import com.zoonk.android.feature.player.model.LessonStep
@@ -42,7 +43,9 @@ import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.readWholeCodeFence
 
-internal fun LessonPlayerState.screenRecap(): LessonStep? = recap()?.takeIf { explanationsAfter().isEmpty() }
+/** A drawn board has the lesson's own endings on it, so it needs no other way back to them. */
+internal fun LessonPlayerState.screenRecap(): LessonStep? =
+    recap()?.takeIf { explanationsAfter().isEmpty() && currentStep?.isDrawnBoard != true }
 
 /**
  * Main's "From the lesson" under a question: the explanation it sits next to, folded, until the question is checked; then

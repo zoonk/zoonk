@@ -1,6 +1,7 @@
-import { isAnswerableStep, isRetryStep } from "@zoonk/core/lesson-player/lesson-run";
+import { isAnswerableStep } from "@zoonk/core/lesson-player/lesson-run";
 import { type LessonPlayerState, getCurrentStep } from "../lesson-player-state";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
+import { comesBackAfterMiss, isDrawnDone } from "./drawn-steps";
 import { hasAttemptAt } from "./lesson-attempts";
 import { finishScreens, isAtEnd } from "./lesson-end";
 import { restorePractice } from "./lesson-place";
@@ -51,7 +52,7 @@ function getEntryNotice(state: LessonPlayerState, id: string): LessonPlayerState
 export function showPosition(state: LessonPlayerState, position: number): LessonPlayerState {
   const id = state.queue[position] ?? "";
   const answered = hasAttemptAt(state, position);
-  const reviewing = answered;
+  const reviewing = answered || isDrawnDone(state, id);
 
   return {
     ...state,
@@ -284,7 +285,7 @@ export function resolveCheck(
     isMiss &&
     !state.quickCheck &&
     step &&
-    isRetryStep(step) &&
+    comesBackAfterMiss(step) &&
     ![...state.retried, ...state.unavailableStepIds].includes(stepId);
 
   return {

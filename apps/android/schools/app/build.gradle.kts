@@ -57,6 +57,7 @@ packageLocalApi()
 
 dependencies {
     implementation(project(":core:designsystem"))
+    implementation(project(":core:question"))
     implementation(project(":core:runtime"))
     implementation(project(":schools:attendance"))
     implementation(project(":schools:classes"))

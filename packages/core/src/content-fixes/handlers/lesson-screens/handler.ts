@@ -1,21 +1,18 @@
-import { randomUUID } from "node:crypto";
-import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, eq, max, tables } from "@zoonk/db";
 import { z } from "zod";
 import { type FixScope } from "../../_utils/fix-scope";
 import { lessonProblem } from "../../_utils/lesson-problem";
-import { toOriginId } from "../../_utils/origin-id";
 import { type Resolution, refuse } from "../../_utils/resolved-change";
 import { defineFixHandler, idSchema } from "../fix-handler";
 import { applyLessonScreens } from "./apply";
-import { listPlaces, readLaterAnswers } from "./later-answers";
 import { resolvePublishedScreens } from "./link-media";
 import { sharedRowsLinkedSince } from "./linked-since";
-import { checkScreenReferences, screenItemIds } from "./references";
+import { type Redrawn, resolveRedrawn } from "./redrawn";
+import { screenItemIds } from "./references";
 import { type Written, resolveScreenList, toStoredScreens } from "./resolve-screens";
+import { resolveRestore } from "./restore";
 import {
   type ScreenList,
-  type ScreenSnapshot,
   type StoredScreens,
   rowsNamedIn,
   setScreensSchema,
@@ -24,101 +21,38 @@ import {
 import { type ScreenLesson, readLessonScreens } from "./snapshot";
 
 type Proposal =
+  | { id: string; redrawn: Redrawn }
   | { id: string; setScreens: ScreenList }
   | { id: string; restore: StoredScreens; allocated?: StoredScreens };
 
-/**
- * What a lesson says, whichever version says it: undoing a later change puts the same screens back
- * as new rows, and the change before it can still be undone.
- */
-function whatItSays({ version: _version, screens, ...lesson }: ScreenSnapshot) {
-  return {
-    ...lesson,
-    screens: screens.map(
-      ({ id: _id, originId: _originId, provenance: _provenance, ...screen }) => screen,
-    ),
-  };
-}
+type NewVersion = {
+  id: string;
+  lesson: ScreenLesson & { teamOnly: boolean };
+  proposed: Proposal;
+  scope: FixScope;
+  version: number;
+  allocated?: StoredScreens;
+};
 
-/** Puts back the screens a change replaced; none, when it wrote a lesson nobody had written. */
-async function resolveRestore(
+function resolveProposal(
   db: TransactionClient,
-  {
-    allocated,
-    lesson,
-    proposed: { id, restore },
-    scope,
-    version,
-  }: {
-    allocated?: StoredScreens;
-    lesson: ScreenLesson & { teamOnly: boolean };
-    proposed: Extract<Proposal, { restore: StoredScreens }>;
-    scope: FixScope;
-    version: number;
-  },
+  { proposed, ...place }: NewVersion,
 ): Promise<{ problems: string[]; written: Written }> {
-  const { before } = lesson;
+  if ("restore" in proposed) {
+    return resolveRestore(db, { ...place, proposed });
+  }
 
-  const isSame = isDeepStrictEqual(whatItSays(before), whatItSays(restore.after));
-
-  const restores = allocated?.restores ?? {
-    dropped: restore.droppedDrawings ?? [],
-    ids: restore.before.screens.map((screen) => screen.id),
-    places: listPlaces(restore),
-    said: (restore.said ?? []).map(({ after, asked, screenId }) => ({
-      after,
-      asked,
-      place: restore.after.screens.findIndex((screen) => screen.id === screenId),
-    })),
-  };
-
-  const screens = restore.before.screens.map((row, index) => ({
-    ...row,
-    id: allocated?.after.screens[index]?.id ?? randomUUID(),
-    originId: toOriginId(row),
-  }));
-
-  const later = isSame
-    ? await readLaterAnswers(db, { before, restores, screens })
-    : { dropped: [], isLost: false, said: [] };
-
-  const problems = [
-    !isSame &&
-      "version: the lesson changed after approval. Review its current screens before reverting.",
-    later.isLost && "screens: someone wrote what people get back on a screen this takes away.",
-  ].filter((problem) => problem !== false);
-
-  const written: Written = {
-    after: {
-      ...restore.before,
-      screens,
-      // Without screens it's a lesson nobody wrote, as it's read back.
-      version: restore.before.screens.length > 0 ? version : 0,
-    },
-    effects: [],
-    id,
-    media: [],
-    model: "Lesson",
-    newItems: [],
-    op: "setScreens",
-    proposal: null,
-    restores,
-    ...(later.dropped.length > 0 && { droppedDrawings: later.dropped }),
-    ...(later.said.length > 0 && { said: later.said }),
-  };
-
-  await checkScreenReferences(db, {
-    ...written,
-    before,
-    problems,
-    scope,
-    teamOnly: lesson.teamOnly,
-  });
-
-  return { problems, written };
+  return "redrawn" in proposed
+    ? resolveRedrawn(db, { ...place, redrawn: proposed.redrawn })
+    : resolveScreenList(db, {
+        ...place,
+        list: proposed.setScreens,
+        teamOnly: place.lesson.teamOnly,
+      });
 }
 
-async function resolve(
+/** A lesson's next version, whichever way it was proposed. */
+export async function resolveVersion(
   db: TransactionClient,
   {
     allocated,
@@ -148,24 +82,23 @@ async function resolve(
 
   const version = (latest?.version ?? 0) + 1;
 
-  const { problems, written } =
-    "restore" in proposed
-      ? await resolveRestore(db, { allocated, lesson, proposed, scope, version })
-      : await resolveScreenList(db, {
-          allocated,
-          id,
-          lesson,
-          list: proposed.setScreens,
-          scope,
-          teamOnly: lesson.teamOnly,
-          version,
-        });
+  const { problems, written } = await resolveProposal(db, {
+    allocated,
+    id,
+    lesson,
+    proposed,
+    scope,
+    version,
+  });
 
   if (problems.length > 0) {
     return refuse(problems.map((problem) => `setScreens.${problem}`).join("\n"));
   }
 
+  const drawing = "redrawn" in proposed ? proposed.redrawn.drawing : undefined;
+
   return {
+    ...(drawing && { drawing }),
     effects: written.effects,
     media: written.media,
     ok: true,
@@ -242,11 +175,11 @@ export const lessonSetScreens = defineFixHandler({
       },
     },
     rules:
-      "version is the lesson's current version from pnpm zoonk staff lesson. screens is the final ordered list: {id} keeps a screen, an id with content, citation, mediaAssetId or idea edits it, {kind, …} adds one, and a screen left out is removed. vocabulary and translation screens take word; reading, listening, reply and a linked spokenAnswer take sentence: a lesson word or sentence id, or a declared key. words, sentences and ideas, when sent, are the final lists. A word or sentence entry is {id} to keep, {id, …fields} to edit, or {key, word or sentence, …all fields} to declare; a new shared word or sentence may declare romanization, and a sentence declares its reviewed otherSentenceOrders and otherTranslationOrders ([] when none). A word's distractors are the wrong options on its translation screen: words in the word's own language that a learner could confuse with it, never a translation. Every row needs a screen. An idea is {from} to keep, {from, text, label} to reword, or {text, label} to add; a screen's idea is an index in the final list. An added screen trains the skillId it names, a skill linked to the lesson, or else the lesson's first skill; a question needs one. A numeric check is {kind: check, numeric: {context, question, math, correctReason}}, its question showing each math variable as {name}. picture: {prompt, alt} draws a new screen picture, once for every screen given the same picture, and a redraw goes on every screen that shows it; a labeled diagram's picture is the one its fields ask for, numbered by its parts. New ideas' icons, new pictures and declared words or sentences without audio are produced at proposal; an alphabet card with audioUrl null gets a clip. An explanation or worked example whose text changes gets the example box and underline it lacks marked at proposal; {id, remark: true} marks a kept explanation's example box anew, replacing the one it has (one that frames the wrong part, or none), keeping it when the new marking frames nothing, and fills an underline it lacks. A kept question's basis.position follows its quoted screen; a new one counts in the final list.",
+      "version is the lesson's current version from pnpm zoonk staff lesson. screens is the final ordered list: {id} keeps a screen, an id with content, citation, mediaAssetId or idea edits it, {kind, …} adds one, and a screen left out is removed. vocabulary and translation screens take word; reading, listening, reply and a linked spokenAnswer take sentence: a lesson word or sentence id, or a declared key. words, sentences and ideas, when sent, are the final lists. A word or sentence entry is {id} to keep, {id, …fields} to edit, or {key, word or sentence, …all fields} to declare; a new shared word or sentence may declare romanization, and a sentence declares its reviewed otherSentenceOrders and otherTranslationOrders ([] when none). A word's distractors are the wrong options on its translation screen: words in the word's own language that a learner could confuse with it, never a translation. Every row needs a screen. An idea is {from} to keep, {from, text, label} to reword, or {text, label} to add; a screen's idea is an index in the final list. An added screen trains the skillId it names, a skill linked to the lesson, or else the lesson's first skill; a question needs one. A numeric check is {kind: check, numeric: {context, question, math, correctReason}}, its question showing each math variable as {name}. picture: {prompt, alt} draws a new screen picture, once for every screen given the same picture, and a redraw goes on every screen that shows it. New ideas' icons, new pictures and declared words or sentences without audio are produced at proposal; an alphabet card with audioUrl null gets a clip. An explanation or worked example whose text changes gets the example box and underline it lacks marked at proposal; {id, remark: true} marks a kept explanation's example box anew, replacing the one it has (one that frames the wrong part, or none), keeping it when the new marking frames nothing, and fills an underline it lacks. A kept question's basis.position follows its quoted screen; a new one counts in the final list.",
     schema: proposal,
   },
   resolve: (db, input: Proposal & { allocated?: StoredScreens }, scope) =>
-    resolve(db, { allocated: input.allocated, proposed: input, scope }),
+    resolveVersion(db, { allocated: input.allocated, proposed: input, scope }),
   revert: (db, stored, context, scope) => {
     const after = resolvePublishedScreens(stored, context);
 
@@ -262,7 +195,7 @@ export const lessonSetScreens = defineFixHandler({
       })),
     };
 
-    return resolve(db, {
+    return resolveVersion(db, {
       proposed: { id: stored.id, restore: { ...stored, after, before } },
       scope,
     });
@@ -298,12 +231,15 @@ export const lessonSetScreens = defineFixHandler({
       })),
     ),
   ],
-  toProposed: (stored): Proposal & { allocated?: StoredScreens } =>
-    stored.proposal
-      ? { allocated: stored, id: stored.id, setScreens: stored.proposal }
-      : {
-          allocated: stored,
-          id: stored.id,
-          restore: { ...stored, after: stored.before, before: stored.after },
-        },
+  toProposed: (stored): Proposal & { allocated?: StoredScreens } => {
+    const { after, before, from, id, proposal: list } = stored;
+
+    if (list) {
+      return { allocated: stored, id, setScreens: list };
+    }
+
+    return from
+      ? { id, redrawn: { after, base: before.version, from } }
+      : { allocated: stored, id, restore: { ...stored, after: before, before: after } };
+  },
 });

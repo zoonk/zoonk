@@ -1,3 +1,4 @@
+import { LESSON_MAKINGS } from "@zoonk/ai/tasks/drawn-lesson/lesson-brief";
 import {
   LESSON_SCREEN_KINDS,
   type LessonScreen,
@@ -48,13 +49,23 @@ const plannedCurriculumSchema = z.object({
 });
 
 /** `Lesson.spec` holds the normalized spec `generateLessonSpec` returns: skill indexes are 0-based. */
-const storedLessonSpecSchema: z.ZodType<LessonSpec> = z.object({
-  canDo: z.string(),
-  curriculum: plannedCurriculumSchema.optional(),
-  description: z.string(),
-  estimatedMinutes: z.number(),
-  screens: z
-    .array(
+const storedLessonSpecSchema: z.ZodType<LessonSpec> = z
+  .object({
+    brief: z
+      .object({
+        facts: z.array(z.string()),
+        goal: z.string(),
+        learner: z.string(),
+        made: z.enum(LESSON_MAKINGS),
+        needs: z.array(z.string()).optional(),
+        practice: z.object({ does: z.string(), tool: z.string().nullable() }),
+      })
+      .optional(),
+    canDo: z.string(),
+    curriculum: plannedCurriculumSchema.optional(),
+    description: z.string(),
+    estimatedMinutes: z.number(),
+    screens: z.array(
       z
         .object({
           activityTemplate: z.string().nullable(),
@@ -68,22 +79,24 @@ const storedLessonSpecSchema: z.ZodType<LessonSpec> = z.object({
           ...screen,
           visualKind: visualKind ?? savedVisualKind(screen),
         })),
-    )
-    .min(1),
-  skills: z
-    .array(
-      z.object({
-        description: z.string(),
-        example: z.string(),
-        hard: z.boolean(),
-        name: z.string(),
-        topic: z.string(),
-        useCase: z.string(),
-      }),
-    )
-    .min(1),
-  title: z.string(),
-});
+    ),
+    skills: z
+      .array(
+        z.object({
+          description: z.string(),
+          example: z.string(),
+          hard: z.boolean(),
+          name: z.string(),
+          topic: z.string(),
+          useCase: z.string(),
+        }),
+      )
+      .min(1),
+    title: z.string(),
+  })
+  .refine((spec) => spec.brief !== undefined || spec.screens.length > 0, {
+    error: "A plan without a brief needs its screens",
+  });
 
 export function parseStoredLessonSpec(spec: unknown): LessonSpec | null {
   const parsed = storedLessonSpecSchema.safeParse(spec);

@@ -85,7 +85,8 @@ val LessonStep.hasWordBank: Boolean get() = isLanguageStep && kind in WORD_BANK_
 fun LessonStep.canSelfCorrect(answer: LessonAnswer?): Boolean =
     hasWordBank || isHeard || (answer is LessonAnswer.Listening && (content as? StepContent.SpokenAnswer)?.listening != null)
 
-val LessonStep.isRetryStep: Boolean get() = kind in RETRY_KINDS
+/** A drawn board never comes back: the learner already put it right. */
+val LessonStep.isRetryStep: Boolean get() = kind in RETRY_KINDS && !isDrawnBoard
 
 val LessonStep.isQuestionStep: Boolean get() = kind in QUESTION_KINDS
 

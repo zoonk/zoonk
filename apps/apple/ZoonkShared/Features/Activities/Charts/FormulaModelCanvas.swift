@@ -95,7 +95,8 @@ struct FormulaModelCanvas: View {
       .filter { fields.setup == nil && (entry == nil || !$0.isPrimary) }
 
     return ChartsCanvas {
-      if let title = fields.title {
+      // In a practice the problem is right above, and it already says what this is.
+      if let title = fields.title, !context.isPractice {
         ChartsCaption(title)
       }
 
@@ -202,7 +203,17 @@ struct FormulaModelCanvas: View {
     .accessibilityHidden(true)
   }
 
+  /// The value to reach on the chart, when moving the controls there is the whole answer.
+  private var goal: Double? {
+    guard context.isPractice, context.phase == .answering, entry == nil, fields.shapes == nil,
+      case .numeric(_, let answer, _, _, _, let inputs, let output) = context.check,
+      inputs != nil, (output ?? charted?.id) == charted?.id
+    else { return nil }
+    return answer
+  }
+
   private func chart(_ view: FormulaModelView) -> some View {
+    let goal = goal
     let current = view.curve(view.now)
     let baseline = view.baseline.map { view.curve($0.values) } ?? []
     let expected = context.isPractice ? practiceTarget(view) : expectedPoint(view)
@@ -243,6 +254,12 @@ struct FormulaModelCanvas: View {
         )
         .foregroundStyle(.vizAccent)
         .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+      }
+
+      if let goal {
+        RuleMark(y: .value(verbatim: "y", goal))
+          .foregroundStyle(.vizHighlight)
+          .lineStyle(StrokeStyle(lineWidth: 2, dash: [6, 4]))
       }
 
       if let compared = view.compared {
@@ -293,7 +310,7 @@ struct FormulaModelCanvas: View {
     .chartOverlay { proxy in
       GeometryReader { geometry in
         if let frame = proxy.plotFrame,
-          expected != nil || change?.label != nil || view.compared != nil
+          expected != nil || change?.label != nil || view.compared != nil || goal != nil
         {
           let plot = geometry[frame].offsetBy(dx: 0, dy: ChartsPlot.topRoom)
           Canvas { canvas, _ in
@@ -304,6 +321,11 @@ struct FormulaModelCanvas: View {
             }
             let curves = [current, baseline].map { $0.map { point($0.x, $0.y) } }
             var labels = FormulaLabels(plot: plot, curves: curves)
+            if let goal {
+              labels.draw(
+                formattedOutput(goal, view: view), at: point(view.axis.min, goal),
+                color: .vizHighlightText, in: canvas)
+            }
             if let expected {
               labels.draw(
                 expected.label, at: point(expected.x, expected.y), color: .successText, in: canvas)
@@ -381,7 +403,7 @@ struct FormulaModelCanvas: View {
         verdict: verdict,
         accepts: {
           LessonGrading.acceptsReading(
-            $0, expected: answer, tolerance: tolerance, minTolerance: context.minTolerance,
+            $0, expected: answer, tolerance: tolerance,
             places: context.roundedAnswer?.places)
         }),
       let label = answerLabel(target.y)
@@ -480,7 +502,8 @@ struct FormulaModelCanvas: View {
   private func slider(_ variable: FormulaModelFields.Variable, view: FormulaModelView) -> some View
   {
     let value = sliders[variable.name] ?? variable.initial
-    let baseline = view.readoutBaseline?.values[variable.name] ?? value
+    let baseline =
+      context.isPractice ? value : view.readoutBaseline?.values[variable.name] ?? value
     let start = ActivityNumberFormat.format(baseline, unit: variable.unit)
     let current = ActivityNumberFormat.format(value, unit: variable.unit)
     let reading = start == current ? current : "\(start) → \(current)"
@@ -506,6 +529,23 @@ struct FormulaModelCanvas: View {
           max: ActivityNumberFormat.format(variable.max, unit: variable.unit))
       }
     }
+    .overlay {
+      if goal != nil, variable.name == sliderNames.first, value == variable.initial {
+        GeometryReader { box in
+          // On the first slider's thumb until the learner moves it: along the track and back.
+          let start = isPlotted ? axisStart : ChartsPlot.thumbOverhang
+          let track = box.size.width - start - ChartsPlot.thumbOverhang
+          let share = (value - variable.min) / (variable.max - variable.min)
+          ToolHand(through: [CGPoint(x: 32, y: 0), CGPoint(x: 60, y: 0)])
+            .offset(
+              x: start + track * share, y: box.size.height - (isPlotted ? 14 : 36))
+        }
+      }
+    }
+  }
+
+  private var sliderNames: [String] {
+    fields.variables.filter { $0.control == nil && $0.choices == nil }.map(\.name)
   }
 
   private func update(_ nextSliders: [String: Double], _ nextEvents: [String: Double]) {
@@ -587,7 +627,7 @@ private struct FormulaLabels {
       let padded = box.insetBy(dx: -gap, dy: -gap)
       let touches = curves.contains { points in
         zip(points, points.dropFirst()).contains { from, to in
-          LineCrossingLabelLayout.touches(padded, .init(from: from, to: to))
+          padded.isCrossed(from: from, to: to)
         }
       }
       if !touches && placed?.intersects(box.insetBy(dx: -4, dy: -4)) != true { break }
@@ -599,5 +639,21 @@ private struct FormulaLabels {
     }
     canvas.drawChartsLabel(text, at: CGPoint(x: box.midX, y: box.midY))
     placed = box
+  }
+}
+
+extension CGRect {
+  /// Whether the segment passes through it.
+  fileprivate func isCrossed(from: CGPoint, to: CGPoint) -> Bool {
+    let low = max(minY, min(from.y, to.y))
+    let high = min(maxY, max(from.y, to.y))
+    guard low <= high else { return false }
+    if from.y == to.y {
+      return max(from.x, to.x) >= minX && min(from.x, to.x) <= maxX
+    }
+    let slope = (to.x - from.x) / (to.y - from.y)
+    let first = from.x + (low - from.y) * slope
+    let last = from.x + (high - from.y) * slope
+    return max(first, last) >= minX && min(first, last) <= maxX
   }
 }

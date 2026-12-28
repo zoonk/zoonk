@@ -255,7 +255,7 @@ extension ShownVerdict {
       case .activity(let answer) = answer,
       let reason = content.renderer?.mistakeReason?(content, answer, result)
     {
-      if content.template == "labeledDiagram" || content.template == "categorize" {
+      if content.template == "categorize" {
         return (reason, false)
       }
       return VerdictReason.of(reason, language: language)

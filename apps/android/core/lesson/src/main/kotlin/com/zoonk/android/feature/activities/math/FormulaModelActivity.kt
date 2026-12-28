@@ -36,6 +36,7 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivityCanvas
 import com.zoonk.android.feature.activities.ActivityCanvasLabel
 import com.zoonk.android.feature.activities.ActivityLegendItem
+import com.zoonk.android.feature.activities.ActivityPhase
 import com.zoonk.android.feature.activities.ActivityPlot
 import com.zoonk.android.feature.activities.ActivityProps
 import com.zoonk.android.feature.activities.ActivityReadout
@@ -44,6 +45,7 @@ import com.zoonk.android.feature.activities.ActivitySelectGrid
 import com.zoonk.android.feature.activities.ActivitySlider
 import com.zoonk.android.feature.activities.ActivityStepper
 import com.zoonk.android.feature.activities.ActivityTile
+import com.zoonk.android.feature.activities.LocalShowsHand
 import com.zoonk.android.feature.activities.PLOT_RIGHT
 import com.zoonk.android.feature.activities.PracticeTool
 import com.zoonk.android.feature.activities.ReportWork
@@ -100,7 +102,6 @@ val formulaModelRenderer =
                 },
             ),
         numericQuestionAsTitle = { (it as FormulaModelContent).value.fields.entry != null },
-        badge = { null },
         canvas = { FormulaModelActivity(it) },
     )
 
@@ -204,8 +205,14 @@ private fun FormulaModelBoard(
     val compared = view.compared?.let { (x, y) -> formatX(x) to formatOutput(charted, y) }
 
     val shapes = fields.shapes
+    // The value to reach, when moving the controls there is the whole answer.
+    val goal =
+        numeric?.answer?.takeIf {
+            controlled && entry == null && props.phase == ActivityPhase.Answering && numeric.inputs != null && askedOutput == charted.id
+        }
     ActivityCanvas(description = description(fields, axis, charted, view, readouts, compared)) {
-        fields.title?.let { ActivityCanvasLabel(it) }
+        // In a practice the problem is right above, and it already says what this is.
+        fields.title?.takeIf { content.practice == null }?.let { ActivityCanvasLabel(it) }
         if (!fields.events.isNullOrEmpty()) {
             ModelEvents(fields, events, disabled = props.isLocked) { name ->
                 update(sliders, events + (name to if (events[name] == 1.0) 0.0 else 1.0))
@@ -258,6 +265,7 @@ private fun FormulaModelBoard(
                             }
                         },
                     formatX = formatX,
+                    goal = goal?.let { it to formatOutput(charted, it) },
                 )
                 inset
             }
@@ -311,7 +319,16 @@ private fun FormulaModelBoard(
                     }
                     return@forEach
                 }
-                val start = formatInput(if (view.baseline?.kind == BaselineKind.WhatIf) value else variable.initial)
+                val start =
+                    formatInput(
+                        if (view.baseline?.kind == BaselineKind.WhatIf ||
+                            content.practice != null
+                        ) {
+                            value
+                        } else {
+                            variable.initial
+                        },
+                    )
                 val current = formatInput(value)
                 val reading = if (start == current) current else "$start → $current"
                 ActivitySlider(
@@ -336,6 +353,7 @@ private fun FormulaModelBoard(
                         },
                     onValueChange = change,
                     disabled = props.isLocked,
+                    showsHand = LocalShowsHand.current && goal != null && variable == fields.variables.firstOrNull(),
                 ) {
                     if (left == null || variable.name != axis.name) {
                         Row(Modifier.fillMaxWidth()) {
@@ -532,6 +550,7 @@ private fun FormulaChart(
     view: ModelView,
     expected: AnswerPoint?,
     formatX: (Double) -> String,
+    goal: Pair<Double, String>?,
 ) {
     val locale = currentLocale()
     val accent = MaterialTheme.zoonk.vizAccent
@@ -559,6 +578,7 @@ private fun FormulaChart(
     ) {
         // The earlier curve stays in sight over the filled area under the current one.
         if (view.yDomain.start >= 0) area(view.current, soft)
+        goal?.let { (value, label) -> goal(label, value, highlight, deltaText, halo = ring) }
         view.baselineCurve?.let { line(it, muted, width = 2.dp, dash = BASELINE_DASH) }
         line(view.current, accent)
         val curves = listOfNotNull(view.current, view.baselineCurve)

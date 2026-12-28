@@ -1,4 +1,5 @@
 import "server-only";
+import { listExamPageLessons } from "../exams/page/get-exam-page";
 import { type PublicFirstScreen } from "../library/lessons/_utils/public-first-screen";
 import { getPublicLibraryLessons } from "../library/lessons/get-public-library-lesson";
 import { getCatalogChapterPlacement } from "./_utils/catalog-chapter";
@@ -41,7 +42,21 @@ async function pickTryLesson(chapters: readonly OutlineChapter[]): Promise<TryLe
 
 export async function getCourseTryLesson({ courseId }: { courseId: string }) {
   const catalog = await getCatalogCourse(courseId);
-  return catalog ? pickTryLesson(catalog.placements.map((placement) => placement.chapter)) : null;
+
+  if (!catalog) {
+    return null;
+  }
+
+  // An exam's page has no chapters: its lessons are the ones its subject courses open with.
+  const chapters =
+    catalog.course.format === "exam"
+      ? (await listExamPageLessons(catalog.course)).map((lesson) => ({
+          lessons: [lesson],
+          title: lesson.chapterTitle,
+        }))
+      : catalog.placements.map((placement) => placement.chapter);
+
+  return pickTryLesson(chapters);
 }
 
 export async function getChapterTryLesson(input: { chapterId: string; courseId?: string }) {

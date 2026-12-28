@@ -23,10 +23,13 @@ struct SpeakPractice: View {
   @State private var opened = false
   @State private var saved: LessonStepResult?
   @State private var hint = 0
+  @State private var isStuck = false
 
   private var result: LessonStepResult? { reopened == nil ? state.results[step.id] : saved }
   private var returning: Bool { reopened != nil && !opened }
-  private var bridge: Bool { reopened == nil && state.practiceView == .bridge }
+  private var canPractice: Bool {
+    !returning && result == nil && !busy && !recorder.isRecording && !deferred
+  }
   private var busy: Bool {
     result == nil && (status == "preparing" || status == "sending" || recorder.status == .acquiring)
   }
@@ -54,67 +57,26 @@ struct SpeakPractice: View {
           }
         } else if let result {
           Text("Your recording", tableName: "Player").typeStyle(.question)
-          VStack(alignment: .leading, spacing: 16) {
-            playback
-            Text(marked(result)).typeStyle(.reading).fontWeight(.medium)
-          }.frame(maxWidth: .infinity, alignment: .leading).padding().background(
-            .muted, in: .rect(cornerRadius: Radius.lg))
-          if let note = result.practiceFeedback {
-            Text(verbatim: note.explanation).typeStyle(.lessonText).foregroundStyle(.primary)
-          } else {
-            Text("Example from the lesson", tableName: "Player").foregroundStyle(.mutedForeground)
-            Text(verbatim: fields.sample)
-          }
+          playback
+          Text(result.markedWords(result.answerText ?? ""))
+            .typeStyle(.lessonText).fontWeight(.medium)
         } else {
-          if bridge, let line = step.practice?.bridge {
-            Text("In practice", tableName: "Player").foregroundStyle(.mutedForeground)
-            Text(verbatim: line.title).typeStyle(.lessonText).bold()
-            Text(verbatim: line.text)
-          } else {
-            Text(verbatim: content.prompt).typeStyle(.lessonText).bold()
-            Text(verbatim: fields.situation)
+          VStack(alignment: .leading, spacing: 12) {
+            LessonContextText(fields.situation)
+            QuestionTitle(text: content.prompt).fixedSize(horizontal: false, vertical: true)
           }
-          VStack(spacing: 12) {
-            if status == "sending" {
-              ProgressView()
-              Text("Transcribing…", tableName: "Player")
-            } else if status == "noSpeech" {
-              Capsule().fill(.mutedForeground).frame(width: 160, height: 2)
-              Text("I didn’t hear anything", tableName: "Player")
-            } else if deferred {
-              playback
-              Text("Feedback is unavailable right now.", tableName: "Player")
-            } else {
-              clock
-            }
-          }.frame(maxWidth: .infinity, minHeight: 240).background(
-            .muted, in: .rect(cornerRadius: Radius.lg))
+          stage
           if recorder.microphoneProblem != nil {
             Text("Microphone unavailable", tableName: "Player")
           }
-          if !bridge && !busy && !recorder.isRecording && !deferred,
-            let hints = step.practice?.hints
-          {
-            if hint > 0 { Text(verbatim: hints[hint - 1].text) }
-            if hint < hints.count {
-              Button {
-                hint += 1
-              } label: {
-                Label {
-                  Text("Hint", tableName: "Player")
-                } icon: {
-                  Image(systemName: "lightbulb")
-                }
-              }
-              .buttonStyle(.ghost.onEdge(.leading))
-              .controlSize(.small)
-            }
+          if canPractice, isStuck, let hints = step.practice?.hints {
+            hintLadder(hints)
           }
         }
         if status == "failed" { Text("Something went wrong. Try again.", tableName: "Player") }
       }
     }
-    .bottomBar {
+    .bottomBar(band: band) {
       StepBackButton(label: Text("Previous screen", tableName: "Player")) {
         if let review { review() } else { store.goBack() }
       }.disabled(busy || recorder.isRecording || (!state.canGoBack && reopened == nil))
@@ -128,23 +90,10 @@ struct SpeakPractice: View {
         PracticeRetryButton {
           clip = nil
           hint = 0
+          isStuck = false
           status = "preparing"
           store.repeatPractice()
         }
-      } else if !bridge && !returning && result == nil && !busy && !recorder.isRecording
-        && !deferred
-      {
-        Button {
-          if let review {
-            review()
-          } else if state.practicingAgain {
-            store.goBack()
-          } else {
-            Task { await send(._defer) }
-          }
-        } label: {
-          Text("Not now", tableName: "Player")
-        }.buttonStyle(.outline)
       }
       BusyButton(isBusy: busy, action: press) { label }
         .keyboardShortcut(.defaultAction)
@@ -154,6 +103,17 @@ struct SpeakPractice: View {
     }
     .lonePage()
     .onAppear { store.isSpread = false }
+    // Off the way to the work, so it waits in the menu, as on every screen answered out loud.
+    .lessonAnswerOption(canPractice ? .stopTalking(listenInstead: false) : nil, choose: leave)
+    // The first hint offers itself once they've stopped for a while, or a take wasn't heard.
+    .task(id: canPractice) {
+      guard canPractice, !isStuck else { return }
+      try? await Task.sleep(for: .seconds(CodeHintProgress.seconds))
+      if !Task.isCancelled { isStuck = true }
+    }
+    .onChange(of: status) { _, status in
+      if status == "noSpeech" { isStuck = true }
+    }
     .task(id: state.practicingAgain) { if result == nil { await send(.prepare) } }
     .onDisappear {
       recorder.cancel()
@@ -166,7 +126,6 @@ struct SpeakPractice: View {
     if result != nil || deferred { return Text("Continue", tableName: "Player") }
     if status == "failed" { return Text("Try again", tableName: "Player") }
     if returning { return Text("Open practice", tableName: "Player") }
-    if bridge { return Text("Start", tableName: "Player") }
     if recorder.isRecording { return Text("Stop", tableName: "Player") }
     if status == "noSpeech" { return Text("Record again", tableName: "Player") }
     return Text("Record", tableName: "Player")
@@ -184,8 +143,6 @@ struct SpeakPractice: View {
       Task { await send(clip == nil ? .prepare : .record) }
     } else if returning {
       opened = true
-    } else if bridge {
-      store.continueLesson()
     } else if recorder.isRecording {
       recorder.stop()
     } else {
@@ -212,13 +169,23 @@ struct SpeakPractice: View {
     status = response.practiceStatus ?? "ready"
     if response.answerText != nil { saved = response }
   }
-  private func marked(_ result: LessonStepResult) -> AttributedString {
-    var line = AttributedString(result.answerText ?? "")
-    if let quote = result.practiceFeedback?.quote, let range = line.range(of: quote) {
-      line[range].underlineStyle = .single
+  private func leave() {
+    if let review {
+      review()
+    } else if state.practicingAgain {
+      store.goBack()
+    } else {
+      Task { await send(._defer) }
     }
-    return line
   }
+
+  /// The feedback on what they said, up from the bar.
+  private var band: BarBand? {
+    guard !returning, let result else { return nil }
+    let said = ToolInBar.Said.feedback(result.practiceFeedback, sample: fields.sample)
+    return BarBand(tone: said.tone, arrives: !state.reviewing) { ToolResult(said: said) }
+  }
+
   @ViewBuilder private var playback: some View {
     // A result plays the take that got it, never a later one that couldn't be checked.
     let isRestored = result != nil && reopened == nil
@@ -226,23 +193,93 @@ struct SpeakPractice: View {
       TakePlayback(take: take)
     }
   }
-  private var clock: some View {
-    TimelineView(.periodic(from: .now, by: 0.25)) { time in
+
+  @ViewBuilder
+  private func hintLadder(_ hints: [ActivityStepContent.Practice.Hint]) -> some View {
+    VStack(alignment: .leading, spacing: 4) {
+      if hint < hints.count {
+        Button {
+          hint += 1
+        } label: {
+          Label {
+            Text("Hint", tableName: "Player")
+          } icon: {
+            Image(systemName: "lightbulb")
+          }
+        }
+        .buttonStyle(.ghost.onEdge(.leading))
+        .controlSize(.small)
+      }
+      if hint > 0 { CodeHintNote(authored: hints[hint - 1].text) }
+    }
+  }
+
+  /// One microphone to press, and then the learner's voice in its place.
+  private var stage: some View {
+    VStack(spacing: 12) {
+      if deferred {
+        playback
+        Text("Feedback is unavailable right now.", tableName: "Player")
+      } else if recorder.isRecording {
+        voice
+      } else {
+        // The bar's button does the same, so VoiceOver reads only that one.
+        Button(action: press) {
+          Group {
+            if status == "sending" {
+              ProgressView()
+            } else {
+              Image(systemName: "mic").font(.system(size: 44))
+            }
+          }
+          .foregroundStyle(Color(.foreground))
+          .frame(width: Self.stageSize, height: Self.stageSize)
+          .background(.boxBackground, in: .circle)
+          .overlay { Circle().strokeBorder(Color(.border)) }
+          .contentShape(.circle)
+        }
+        .buttonStyle(.plain)
+        .disabled(busy)
+        .accessibilityHidden(true)
+
+        if status == "noSpeech" {
+          Text("I didn’t hear anything", tableName: "Player").typeStyle(.body)
+        }
+      }
+    }
+    .frame(maxWidth: .infinity, minHeight: 192)
+    .announcesStatus(
+      status == "sending"
+        ? String(localized: "Transcribing…", table: "Player")
+        : status == "noSpeech"
+          ? String(localized: "I didn’t hear anything", table: "Player") : nil
+    )
+    .activityPanel()
+  }
+
+  private static let stageSize: CGFloat = 128
+
+  /// The learner's voice as it comes in, inside the time left, which empties around it.
+  private var voice: some View {
+    TimelineView(.periodic(from: .now, by: 0.1)) { time in
       let elapsed: Double =
         if case .recording(let start) = recorder.status { time.date.timeIntervalSince(start) } else
         { 0 }
       let left = max(0, recorder.maxDuration - elapsed)
       ZStack {
-        Circle().stroke(.quaternary, lineWidth: 5)
-        Circle().trim(from: 0, to: left / recorder.maxDuration).stroke(
-          recorder.isRecording ? Color.teal : Color.secondary, lineWidth: 4
-        ).rotationEffect(.degrees(-90))
-        VStack {
-          if recorder.isRecording { RecordCue(recorder: recorder, prompt: nil) }
-          Text(verbatim: PlanDate.clock(seconds: Int(ceil(left))))
-            .monospacedDigit().font(.title)
-        }.padding()
-      }.frame(width: 168, height: 168)
+        Circle().stroke(Color(.foreground).opacity(0.1), lineWidth: 6)
+        Circle().trim(from: 0, to: left / recorder.maxDuration)
+          .stroke(Color.vizAccent, style: StrokeStyle(lineWidth: 6, lineCap: .round))
+          .rotationEffect(.degrees(-90))
+        LevelBars(levels: recorder.recentLevels, color: Color(.foreground))
+          .frame(width: 76, height: 32)
+      }
+      .frame(width: Self.stageSize - 6, height: Self.stageSize - 6)
+      .accessibilityElement()
+      .accessibilityLabel(Text(verbatim: PlanDate.clock(seconds: Int(ceil(left)))))
+      .accessibilityAddTraits(.updatesFrequently)
     }
+    .frame(height: Self.stageSize)
+    .sensoryFeedback(.impact(weight: .light), trigger: recorder.isRecording) { _, isLive in isLive }
   }
 }

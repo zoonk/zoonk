@@ -23,7 +23,7 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
   private enum CodingKeys: String, CodingKey {
     case baseMap, citation, codeLanguage, content, exercise, id, image, imagePending, kind,
       listening, marks
-    case minTolerance, offersSolution, optionPictures, picture, pictureWaitStartedAt, position,
+    case offersSolution, optionPictures, picture, pictureWaitStartedAt, position,
       roundedAnswer, score
     case skillId, voice, wordHints
   }
@@ -120,8 +120,6 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
       var activity = try container.decode(ActivityStepContent.self, forKey: .content)
       activity.offersSolution =
         try container.decodeIfPresent(Bool.self, forKey: .offersSolution) ?? false
-      activity.minTolerance = try container.decodeIfPresent(
-        ActivityCheck.Tolerance.self, forKey: .minTolerance)
       activity.roundedAnswer = try container.decodeIfPresent(
         ActivityRoundedAnswer.self, forKey: .roundedAnswer)
       activity.baseMap = Self.baseMap(in: container)
@@ -199,7 +197,6 @@ public struct LessonStep: Codable, Hashable, Sendable, Identifiable {
     case .activity(let value):
       try container.encode(value, forKey: .content)
       try container.encode(value.offersSolution, forKey: .offersSolution)
-      try container.encode(value.minTolerance, forKey: .minTolerance)
       try container.encode(value.roundedAnswer, forKey: .roundedAnswer)
       try container.encode(value.baseMap, forKey: .baseMap)
       try container.encodeIfPresent(value.codeLanguage, forKey: .codeLanguage)
@@ -256,11 +253,37 @@ extension LessonStep {
   public var withoutExplore: LessonStep {
     guard case .explanation(var explanation) = content else { return self }
     explanation.explore = nil
-    return LessonStep(
+    // A tool to watch is the one left out, unless it's a rhythm, which is written beside the words.
+    if case .tool(let tool) = explanation.drawn, tool.rhythm == nil { explanation.drawn = nil }
+    return showing(.explanation(explanation))
+  }
+
+  public var withoutDrawn: LessonStep {
+    var content = content
+
+    switch content {
+    case .hook(var hook):
+      hook.drawn = nil
+      content = .hook(hook)
+    case .explanation(var explanation):
+      explanation.drawn = nil
+      content = .explanation(explanation)
+    case .activity(var activity):
+      activity.drawn = nil
+      content = .activity(activity)
+    default: return self
+    }
+
+    return showing(content)
+  }
+
+  /// The same screen with other content.
+  private func showing(_ content: LessonStepContent) -> LessonStep {
+    LessonStep(
       id: id, position: position, skillId: skillId, citation: citation, image: image,
       imagePending: imagePending, picture: picture, optionPictures: optionPictures,
       pictureWaitStartedAt: pictureWaitStartedAt, marks: marks, voice: voice,
-      content: .explanation(explanation))
+      content: content)
   }
 
   public var withoutPendingPictures: LessonStep {
@@ -602,6 +625,7 @@ public struct HookContent: Codable, Hashable, Sendable {
   public let options: [Option]?
   public let reveal: String?
   public internal(set) var visual: LessonVisual?
+  @IfKnown public package(set) var drawn: DrawnOpening?
 }
 
 public struct ExplanationContent: Codable, Hashable, Sendable {
@@ -619,6 +643,7 @@ public struct ExplanationContent: Codable, Hashable, Sendable {
   /// Drawn in place of `text` when present.
   public let tip: GrammarTip?
   public let heard: HeardWriting?
+  @IfKnown public package(set) var drawn: DrawnExplanation?
 }
 
 /// A grammar tip's steps: each one point in the learner's language with a sentence in `language`.

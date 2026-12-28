@@ -8,8 +8,12 @@ struct PlayableLesson: Hashable, Sendable {
   let chapterTitle: String?
   var chapterID: String?
   let steps: [LessonStep]
+  var drawing: LessonDrawing? = nil
+  /// By the name its screens give them, where there's no drawing to keep them. Nil while one isn't
+  /// drawn.
+  var icons: [String: LessonIcon?]? = nil
   let summary: LessonSummary?
-  let tutorSuggestions: [Components.Schemas.LessonTutorSuggestion]
+  var tutorSuggestions: [Components.Schemas.LessonTutorSuggestion] = []
   var guestRuns: [String: String] = [:]
   var resume: [LessonRunAnswer] = []
   var place: LessonPlace?
@@ -27,6 +31,35 @@ struct PlayableLesson: Hashable, Sendable {
   struct DeferredPractice: Hashable, Sendable {
     let runId: String
     let stepId: String
+  }
+}
+
+/// A lesson as either API sends it.
+protocol SentLesson {
+  var id: String { get }
+  var title: String { get }
+  var language: String { get }
+  var targetLanguage: String? { get }
+  var steps: [LessonStep] { get }
+  var appliedFigures: [Components.Schemas.AppliedFigure]? { get }
+}
+
+extension PlayableLesson {
+  init(
+    _ sent: some SentLesson, chapter: (id: String, title: String)?, drawing: LessonDrawing?,
+    icons: [String: Components.Schemas.LessonIcon?]?, summary: LessonSummary?
+  ) {
+    self.init(
+      id: sent.id, title: sent.title, language: sent.language,
+      targetLanguage: sent.targetLanguage, chapterTitle: chapter?.title, chapterID: chapter?.id,
+      steps: sent.steps, drawing: drawing, icons: icons?.lessonIcons, summary: summary,
+      appliedFigures: sent.appliedFigures ?? [])
+  }
+}
+
+extension [String: Components.Schemas.LessonIcon?] {
+  fileprivate var lessonIcons: [String: LessonIcon?] {
+    mapValues { $0.map { LessonIcon(url: $0.url, smallUrl: $0.smallUrl) } }
   }
 }
 

@@ -3,6 +3,7 @@ import { lessonVisualSchema } from "@zoonk/ai/tasks/visuals/visual-schema";
 import { aimForCharacters } from "@zoonk/utils/character-target";
 import { z } from "zod";
 import { exploreActivitySchema } from "../../activities/explore-activity-schema";
+import { drawnExplanationSchema, drawnOpeningSchema } from "../../drawings/drawn-contract";
 import { MAX_HEARD_OPTIONS } from "./choice-limits";
 import {
   choiceOptionSchema,
@@ -45,6 +46,7 @@ export const hookContentSchema = z.discriminatedUnion("variant", [
     .strict(),
   z
     .object({
+      drawn: drawnOpeningSchema.optional(),
       image: stepImageRequestSchema.optional(),
       text: richTextSchema,
       variant: z.literal("text"),
@@ -69,6 +71,7 @@ const exampleLineSlotSchema = z
  */
 export const explanationContentSchema = z
   .object({
+    drawn: drawnExplanationSchema.optional(),
     exampleLineSlot: exampleLineSlotSchema.optional(),
     explore: exploreActivitySchema.optional(),
     heard: heardSchema.optional(),
@@ -198,6 +201,9 @@ export const typedAnswerContentSchema = z
     context: richTextSchema.optional(),
     keyPoints: z.array(explanationSchema).min(1),
     question: promptSchema,
+    reason: explanationSchema
+      .optional()
+      .meta({ description: "Why it's the answer, when nobody has to write that too" }),
     sampleAnswer: richTextSchema,
     visual: visualSchema,
   })

@@ -135,7 +135,7 @@ describe(repairWrittenLesson, () => {
     const activity: WrittenScreen = {
       content: JSON.stringify({ fields: { max: 10, min: 0 }, prompt: "Move the dot to 10^{1}." }),
       kind: "activity",
-      template: "numberLine",
+      template: "formulaModel",
     };
 
     const repaired = repairWrittenLesson({

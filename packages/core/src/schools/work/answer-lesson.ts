@@ -19,7 +19,6 @@ import { getAnsweredKind } from "../../lesson-player/_utils/lesson-mistake-snaps
 import { findGivenStepRow, getAnswerSkillId } from "../../lesson-player/_utils/lesson-rows";
 import { needsPrivateCheck } from "../../lesson-player/_utils/private-check";
 import { EXPECTED_ANSWER_MS } from "../../lesson-player/_utils/record-lesson-check";
-import { assignScene } from "../../lesson-player/_utils/shown-step-options";
 import { toStoredAnswer } from "../../lesson-player/_utils/stored-answer";
 import {
   type LessonStepAnswer,
@@ -58,8 +57,6 @@ export type LessonTry = {
   keepSitting: (sitting: WorkPlace) => Promise<void>;
   lesson: { id: string; version: number };
   readsNext: ReadsNext;
-  /** Names the try, so its scenes and the order of its choices stay put until it ends. */
-  seed: string;
   sitting: WorkPlace;
 };
 
@@ -250,23 +247,17 @@ export type AnswerSubmission = {
 
 /** The screen as this try shows it. Null for one that isn't there to answer, or not a second time. */
 function findStep({
-  held: { seed },
   input,
   saved,
-  screen: { loaded, row },
-}: AnswerSubmission & {
-  held: LessonTry;
+  screen: { loaded },
+}: Pick<AnswerSubmission, "input" | "screen"> & {
   saved: LessonAnswerRow | undefined;
 }): PlayableLibraryStep | null {
   if ("outcome" in loaded) {
     return null;
   }
 
-  const step = assignScene({
-    language: row.lesson.language,
-    seed: `${seed}:${row.id}`,
-    step: loaded.step,
-  });
+  const { step } = loaded;
 
   const mayAnswer =
     input.retryRound === undefined ||
@@ -335,7 +326,7 @@ export async function answerLessonTry({
     return loaded.outcome;
   }
 
-  const step = findStep({ held, input, receivedAt, saved, screen });
+  const step = findStep({ input, saved, screen });
 
   if (!step) {
     return { status: "invalid" };

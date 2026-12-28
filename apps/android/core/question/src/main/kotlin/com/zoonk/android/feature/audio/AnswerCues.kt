@@ -1,12 +1,23 @@
 package com.zoonk.android.feature.audio
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalView
+
+/** What a lesson's own drawings and tools play through, and whether the learner keeps sounds on. Silent where no app gives one. */
+@Immutable
+class LessonSounds(
+    val sounds: Sounds? = null,
+    val soundsOn: @Composable () -> Boolean = { true },
+)
+
+val LocalLessonSounds = staticCompositionLocalOf { LessonSounds() }
 
 private fun answerSound(
     isCorrect: Boolean,

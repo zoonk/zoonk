@@ -2,10 +2,7 @@ import { type ExamResearchPlan } from "@zoonk/ai/tasks/research/research-plan";
 import { formatExamName } from "@zoonk/core/exams/exam-name";
 import { type ExamIdentity } from "@zoonk/core/library/exams/exam-identity";
 import { type ResearchGoal } from "@zoonk/core/library/sources/plan-research";
-import {
-  type ResearchAnalytics,
-  toPlanAnalytics,
-} from "@zoonk/core/library/sources/research-analytics";
+import { type ResearchAnalytics } from "@zoonk/core/library/sources/research-analytics";
 import { createHook, getWorkflowMetadata } from "workflow";
 import { type Run } from "workflow/api";
 import { asGoalLearner } from "../_shared/as-goal-learner";
@@ -14,7 +11,6 @@ import { waitForAnswer } from "../_shared/wait-for-answer";
 import { scheduleFreshnessChecksStep } from "../freshness/steps/schedule-freshness-checks-step";
 import { getGoalContentToken, goalContentWorkflow } from "../goals/goal-content-workflow";
 import { toResearchAnalytics } from "./_utils/research-analytics";
-import { lookUpExamDays } from "./exam-days";
 import {
   type SavedBlueprint,
   readExamBlueprint,
@@ -22,9 +18,9 @@ import {
 } from "./read-exam-blueprint";
 import { researchProduct } from "./research-product";
 import { type ResearchResult, researchResultSchema } from "./research-result";
-import { type ResearchContext, findAndStoreSources, researchSources } from "./research-sources";
+import { type ResearchContext, researchSources } from "./research-sources";
 import { detectResearchTopic } from "./research-topic";
-import { lookUpChoiceOptionsStep } from "./steps/choice-options-step";
+import { findSharedExamSources, getSharedExamToken, lookUpSharedExamFacts } from "./shared-exam";
 import { lookUpCourseWeightsStep } from "./steps/course-weights-step";
 import { ensureExamWords } from "./steps/exam-words-steps";
 import { findExamBlueprintStep } from "./steps/find-exam-blueprint-step";
@@ -35,16 +31,10 @@ import {
 } from "./steps/link-goal-step";
 import { loadResearchGoalStep } from "./steps/load-research-goal-step";
 import { recordNoticeFormatsStep } from "./steps/notice-formats-step";
-import {
-  planExamResearchStep,
-  planSharedExamSearchStep,
-  planSourceResearchStep,
-} from "./steps/plan-research-step";
+import { planExamResearchStep, planSourceResearchStep } from "./steps/plan-research-step";
 import { recordResearchOutcomeStep } from "./steps/record-research-outcome-step";
 import { recordResearchRunStep } from "./steps/record-research-run-step";
-import { lookUpSubjectQuestionsStep } from "./steps/subject-questions-step";
 import { lookUpTargetCutoffStep } from "./steps/target-cutoff-step";
-import { lookUpTopicFrequencyStep } from "./steps/topic-frequency-step";
 import { waitForMaterialReading } from "./wait-for-material-reading";
 
 export function getGoalResearchToken(goalId: string): string {
@@ -120,10 +110,7 @@ async function finishExam({
     await Promise.all([
       // oxlint-disable-next-line zoonk/no-silent-catch -- The lookups only add to the notice and the plan, and the next research or freshness check runs a failed one again.
       Promise.allSettled([
-        lookUpChoiceOptionsStep({ analytics, examBlueprintId }),
-        lookUpExamDays({ analytics, examBlueprintId, exceptGoalId: goal.id, weekly: false }),
-        lookUpSubjectQuestionsStep({ analytics, examBlueprintId }),
-        lookUpTopicFrequencyStep({ analytics, examBlueprintId }),
+        ...lookUpSharedExamFacts({ analytics, examBlueprintId, exceptGoalId: goal.id }),
         lookUpCourseWeightsStep({ analytics, goalId: goal.id }),
         lookUpTargetCutoffStep({ analytics, goalId: goal.id }),
       ]),
@@ -177,9 +164,6 @@ async function joinRunningResearch({
   return { lookup, result: await finishExam({ analytics, examBlueprintId, goal, isShared }) };
 }
 
-/** An edition's year and number ("47º Exame", "1º semestre de 2026"), never the words around them. */
-const EDITION_NUMBERS = /\b\d{1,4}(?:[./]\d{1,4})?\b/gu;
-
 async function findExamSources({
   context: { analytics, goal, plan, uploads },
   identity,
@@ -191,20 +175,7 @@ async function findExamSources({
     return { board: null, notDownloaded: [], sourceIds: uploads };
   }
 
-  const search = await planSharedExamSearchStep({
-    analytics: toPlanAnalytics({ analytics, personal: goal.planPersonal }),
-    edition: plan.edition?.match(EDITION_NUMBERS)?.join(" ") ?? null,
-    identity,
-    wait: "learner",
-  });
-
-  return findAndStoreSources({
-    analytics,
-    personalPlan: goal.planPersonal,
-    plan: search,
-    requireOfficial: true,
-    topic: "exam",
-  });
+  return findSharedExamSources({ analytics, identity, personalPlan: goal.planPersonal, plan });
 }
 
 async function researchExam(context: ResearchContext<ExamResearchPlan>): Promise<ResearchResult> {
@@ -246,7 +217,7 @@ async function researchExam(context: ResearchContext<ExamResearchPlan>): Promise
     return finishExam({ analytics, examBlueprintId: blueprintId, goal, isShared });
   }
 
-  using claim = await claimRunToken(`research:${identity.language}:${identityKey}`);
+  using claim = await claimRunToken(getSharedExamToken({ identity, identityKey }));
 
   if (!claim.conflict) {
     return await readExam({ context, lookup });

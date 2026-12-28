@@ -90,21 +90,11 @@ interface LessonQuestion {
         onClick: () -> Unit,
     )
 
-    /** [first] is asked as it opens. Without [onDismiss] it stays beside the screen's text. */
+    /** With [asksSimpler], "Explain it more simply" is asked as it opens. Without [onDismiss] it stays beside the screen's text. */
     @Composable
     fun Conversation(
-        first: FirstAsk?,
-        onFirstTaken: () -> Unit,
-        /** The text beside it already has "Explain it more simply". */
-        asksSimplerBeside: Boolean,
+        asksSimpler: Boolean,
+        onAsked: () -> Unit,
         onDismiss: (() -> Unit)?,
     )
-}
-
-enum class FirstAsk {
-    /** "Explain it more simply", taken from an offer. */
-    OfferedSimpler,
-
-    /** The same, asked by the learner. */
-    Simpler,
 }

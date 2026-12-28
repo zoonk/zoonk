@@ -34,6 +34,8 @@ describe(generateCourseDetails, () => {
           "Spot a misleading vaccine headline",
           "Explain why outbreaks stop",
         ],
+        searchDescription: " Follow vaccine news. ",
+        searchTitle: " Immunology Course Online. ",
         valueProposition: " Make sense of vaccine news. ",
       }),
     );
@@ -59,6 +61,7 @@ describe(generateCourseDetails, () => {
           "Explain how a vaccine trains memory cells",
           "Spot a misleading vaccine headline",
         ],
+        search: { description: "Follow vaccine news.", title: "Immunology Course Online" },
         valueProposition: "Make sense of vaccine news.",
       },
     });
@@ -76,6 +79,8 @@ describe(generateCourseDetails, () => {
         description: "",
         foreignLanguage: code,
         outcomes: [],
+        searchDescription: "",
+        searchTitle: "",
         valueProposition: "",
       }),
     );

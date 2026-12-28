@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { engineModeFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
@@ -11,7 +10,6 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { asSchool, schoolClassFixture } from "../../_test-utils/school-class";
 import { appliedFixFixture } from "../../content-fixes/_test-utils/applied-fix";
 import { lessonPlace } from "../../lesson-player/_test-utils/lesson-place";
-import { toRodAnswer } from "../../lesson-player/_test-utils/rod-answer";
 import { type LessonStepAnswer } from "../../lesson-player/contract";
 import { deleteRetiredSteps } from "../../library/lessons/lesson-versions";
 import {
@@ -27,7 +25,6 @@ import { pinLesson } from "./give-lesson";
 import { saveLessonPlace } from "./move-in-lesson";
 import { openWords } from "./own-words";
 import { decideAnswer } from "./record-answers";
-import { showGivenLesson } from "./start-lesson";
 
 const RIGHT: LessonStepAnswer = { kind: "check", optionId: "likely" };
 const WRONG: LessonStepAnswer = { kind: "check", optionId: "size" };
@@ -458,39 +455,6 @@ describe("a lesson given to a student", () => {
     await expect(finishAs(schoolClass, given, { workId: work.id })).resolves.toMatchObject({
       status: "finished",
     });
-  });
-
-  it("picks a scene from the student's own work, and grades the one they saw", async () => {
-    const { lesson, rows, schoolClass } = await setUpLesson(
-      [{ content: engineModeFixtures.scene.rods, kind: "activity" }],
-      { students: 2 },
-    );
-
-    const given = await giveLesson(schoolClass, { lessonId: lesson.id });
-    const { lesson: loaded } = await loadGiven(given);
-    const stepId = rows[0]?.id ?? "";
-
-    await Promise.all(
-      schoolClass.enrollments.map(async ({ id: enrollmentId }, student) => {
-        const { work } = await startAs(schoolClass, given, { student });
-        const shown = showGivenLesson({ enrollmentId, lesson: loaded, round: work.try });
-        const { answer } = toRodAnswer(shown.steps[0]);
-
-        await expect(
-          answerAs(schoolClass, { answer, stepId, workId: work.id }),
-        ).resolves.toMatchObject({ result: { checked: true, isCorrect: true } });
-      }),
-    );
-
-    // Two students can draw the same scene, so the whole of a large class never should.
-    const scenes = Array.from({ length: 60 }, () => {
-      const enrollmentId = randomUUID();
-
-      return toRodAnswer(showGivenLesson({ enrollmentId, lesson: loaded, round: 1 }).steps[0])
-        .moved;
-    });
-
-    expect(new Set(scenes).size).toBeGreaterThan(1);
   });
 
   it("never opens a lesson that isn't written", async () => {

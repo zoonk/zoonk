@@ -14,7 +14,6 @@ import com.zoonk.android.feature.activities.assignmentReasons
 import com.zoonk.android.feature.activities.choiceId
 import com.zoonk.android.feature.activities.code.isRevealed
 import com.zoonk.android.feature.activities.links
-import com.zoonk.android.feature.activities.sorting.mistakeReason
 import com.zoonk.android.feature.audio.DisputedVerdict
 import com.zoonk.android.feature.audio.SaidItRight
 import com.zoonk.android.feature.audio.TakeDispute
@@ -55,9 +54,7 @@ import com.zoonk.android.ui.components.placeCorrections
 import com.zoonk.android.ui.components.verdictReason
 import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheckValue
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentCategorizeValue as CategorizeContent
-import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentLabeledDiagramValue as LabeledDiagramContent
 import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentMatchPairsValue as MatchPairsContent
-import com.zoonk.api.models.PlayableLibraryStepActivityContent.PlayableLibraryStepActivityContentStepSolverValue as StepSolverContent
 
 enum class Verdict(
     val label: Int,
@@ -119,6 +116,8 @@ fun LessonPlayerState.shownVerdict(
 ): ShownVerdict? {
     val step = currentStep ?: return null
     if (phase == LessonPhase.Completed) return null
+    // A tool says what its own try did.
+    if (missedTry != null && step.practice != null) return null
     val result = missedTry ?: results[step.id]?.takeIf { phase == LessonPhase.Feedback } ?: return null
     if (step.practice != null && !result.checked) return null
     val shown = shownStep(step, cantTalk, cantListen)
@@ -219,10 +218,7 @@ fun ShownVerdict.unplacedCorrections(): List<AnswerCorrection> =
     if (barAnswer() is BarAnswer.Diff && placedCorrections() != null) emptyList() else result.corrections
 
 private val ShownVerdict.countsFirstTries: Boolean
-    get() {
-        val board = (step.content as? StepContent.Activity)?.content
-        return board is MatchPairsContent || board is StepSolverContent
-    }
+    get() = (step.content as? StepContent.Activity)?.content is MatchPairsContent
 
 fun ShownVerdict.verdictCount(): Pair<Int, Int>? {
     if (fixing || !result.checked || result.isCorrect || result.disputed) return null
@@ -303,10 +299,6 @@ internal fun ShownVerdict.rightReason(): String? {
 
 private fun ShownVerdict.barReason(language: String): VerdictReasonText {
     val board = (step.content as? StepContent.Activity)?.content
-    if (!fixing && result.checked && !result.isCorrect && board is LabeledDiagramContent) {
-        val placed = (answer as? LessonAnswer.Activity)?.answer.assignmentPairs.orEmpty()
-        return VerdictReasonText(more = false, reason = board.mistakeReason(placed) ?: result.feedback)
-    }
     if (!fixing && result.checked && !result.isCorrect && board is CategorizeContent) {
         val placed = (answer as? LessonAnswer.Activity)?.answer.assignmentPairs
         val expected = result.expected.assignmentPairs
@@ -384,13 +376,15 @@ data class ResultNext(
     val willReturn: Boolean,
 )
 
+internal val StepResult.save: VerdictSave? get() = VerdictSave.Saved.takeIf { savedMistake && !isCorrect && !disputed }
+
 fun resultNext(
     state: LessonPlayerState,
     stepId: String,
     result: StepResult,
 ): ResultNext =
     ResultNext(
-        save = VerdictSave.Saved.takeIf { result.savedMistake && !result.isCorrect && !result.disputed },
+        save = result.save,
         willReturn = !result.isCorrect && !result.disputed && state.queue.drop(state.position + 1).contains(stepId),
     )
 

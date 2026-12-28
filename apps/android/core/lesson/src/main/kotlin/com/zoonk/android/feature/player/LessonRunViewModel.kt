@@ -20,6 +20,7 @@ import com.zoonk.android.data.SessionSource
 import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.data.ShownFailures
 import com.zoonk.android.data.Visit
+import com.zoonk.android.feature.activities.isMissedTry
 import com.zoonk.android.feature.activities.savedJson
 import com.zoonk.android.feature.audio.GradeOutcome
 import com.zoonk.android.feature.audio.PendingTakeDisputes
@@ -32,6 +33,7 @@ import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.android.feature.player.engine.CheckIssue
 import com.zoonk.android.feature.player.engine.CompletionStatus
 import com.zoonk.android.feature.player.engine.DaySkill
+import com.zoonk.android.feature.player.engine.DrawnWork
 import com.zoonk.android.feature.player.engine.HyperdriveStart
 import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonNotice
@@ -41,6 +43,7 @@ import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.engine.RunAnswer
 import com.zoonk.android.feature.player.engine.abandonEvent
+import com.zoonk.android.feature.player.engine.answersOnTouch
 import com.zoonk.android.feature.player.engine.bridge
 import com.zoonk.android.feature.player.engine.enterPosition
 import com.zoonk.android.feature.player.engine.gradeOnDevice
@@ -66,6 +69,7 @@ import com.zoonk.android.feature.player.model.PlayableLesson
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepImage
 import com.zoonk.android.feature.player.model.StepKind
+import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.model.toApi
 import com.zoonk.android.feature.player.model.toLessonAnswer
 import com.zoonk.android.feature.player.model.toStepResult
@@ -107,6 +111,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
@@ -496,6 +502,7 @@ abstract class LessonRunViewModel(
         saved.remove<Any>(ROUNDS)
         saved.remove<Any>(REVEALED)
         saved.remove<Any>(ANSWERS)
+        saved.remove<Any>(DRAWN)
         acted = false
         workedHere.clear()
         unverdicted.clear()
@@ -618,7 +625,7 @@ abstract class LessonRunViewModel(
 
             is LessonAction.SelectAnswer -> activate()
 
-            is LessonAction.PracticeEdit, is LessonAction.PracticeHint -> act()
+            is LessonAction.PracticeEdit, is LessonAction.PracticeHint, is LessonAction.DrawnWorked -> act()
 
             else -> Unit
         }
@@ -668,9 +675,12 @@ abstract class LessonRunViewModel(
         // Until a run starts it holds none of the saved work, so what's saved waits for the run that restores it.
         if (state.run !is LessonRun.Started) return
         val checked = state.results.keys
+        val touched = state.answers.keys.filterTo(mutableSetOf()) { state.steps[it]?.answersOnTouch == true }
         saved[ROUNDS] = HashMap(state.rounds + checked.associateWith { state.round(it) + 1 })
         saved[REVEALED] = HashMap(state.revealed - checked)
-        saved[ANSWERS] = HashMap((state.answers - checked).mapNotNull { (id, answer) -> answerJson(id, answer)?.let { id to it } }.toMap())
+        saved[DRAWN] = savedJson(ApiJson, DRAWN_WORK, state.drawnWork)
+        saved[ANSWERS] =
+            HashMap((state.answers - checked - touched).mapNotNull { (id, answer) -> answerJson(id, answer)?.let { id to it } }.toMap())
     }
 
     /** An answer's saved JSON, encoded again only when the answer changes: a slider dispatches on every step it moves. */
@@ -998,6 +1008,11 @@ abstract class LessonRunViewModel(
             return
         }
 
+        if (step.isMissedTry(answer)) {
+            dispatch(LessonAction.TryMissed(step.id, StepResult(isCorrect = false)))
+            return
+        }
+
         val apiAnswer = answer.toApi() ?: return
         val attemptId = answer.photoAttempt() ?: unverdicted[step.id]?.takeIf { it.first == answer }?.second ?: UUID.randomUUID()
         val durationMs = state.answerDurationMs()
@@ -1255,6 +1270,7 @@ abstract class LessonRunViewModel(
             answers = resumed.answers + answers.filterKeys(unanswered),
             missedTry = resumed.missedTry.takeUnless { edited },
             revealed = shown + resumed.revealed,
+            drawnWork = saved.get<String>(DRAWN)?.let { ApiJson.decodeFromString(DRAWN_WORK, it) }.orEmpty() + resumed.drawnWork,
             rounds = resumed.rounds + savedRounds + runAnswered.associateWith { (rounds[it] ?: 0) + 1 },
         )
     }
@@ -1581,6 +1597,8 @@ abstract class LessonRunViewModel(
         const val ROUNDS = "rounds"
         const val REVEALED = "revealed"
         const val ANSWERS = "answers"
+        const val DRAWN = "drawn"
+        val DRAWN_WORK = MapSerializer(String.serializer(), DrawnWork.serializer())
         const val SHOWN_SCRIPT = "shownScript"
     }
 }

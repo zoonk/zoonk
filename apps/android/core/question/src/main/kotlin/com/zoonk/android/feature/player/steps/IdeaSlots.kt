@@ -8,6 +8,8 @@ package com.zoonk.android.feature.player.steps
 data class IdeaSlot(
     val column: Int,
     val row: Int,
+    /** Across both columns. */
+    val isWide: Boolean = false,
 )
 
 /**
@@ -25,6 +27,21 @@ fun ideaSlots(count: Int): List<IdeaSlot> {
             index < above -> IdeaSlot(if (index == 0) -1 else 1, -1)
             at == below - 1 && below % 2 == 1 -> IdeaSlot(0, 1 + at / 2)
             else -> IdeaSlot(if (at % 2 == 0) -1 else 1, 1 + at / 2)
+        }
+    }
+}
+
+/** A drawn lesson's map: what comes before its cases sits above the center, in pairs, and the cases and what follows below, each across. */
+internal fun slotsAroundCases(
+    count: Int,
+    casesAt: Int,
+): List<IdeaSlot> {
+    val rowsAbove = (casesAt + 1) / 2
+    return List(count) { index ->
+        when {
+            index >= casesAt -> IdeaSlot(0, index - casesAt + 1, isWide = true)
+            index == casesAt - 1 && casesAt % 2 == 1 -> IdeaSlot(0, -1, isWide = true)
+            else -> IdeaSlot(if (index % 2 == 0) -1 else 1, index / 2 - rowsAbove)
         }
     }
 }

@@ -19,29 +19,27 @@ vi.mock("next-intl", async (importOriginal) => ({
 
 describe("numeric answer precision", () => {
   it("keeps a canvas-produced close miss distinct in the Portuguese input and feedback", async () => {
-    const { numberLine } = activityContentFixtures;
+    const { formulaModel } = activityContentFixtures;
 
     const content = {
-      ...numberLine,
+      ...formulaModel,
       check: {
-        ...numberLine.check,
+        ...formulaModel.check,
         answer: 0.125,
+        inputs: undefined,
         tolerance: { kind: "absolute" as const, value: 0.0001 },
         unit: undefined,
       },
       fields: {
-        ...numberLine.fields,
-        max: 0.126,
-        min: 0.124,
-        moves: [{ by: 0.0004 }],
-        start: 0.125,
-        step: 0.0001,
-        unit: undefined,
+        outputs: [{ formula: "x", id: "reading", label: "Reading" }],
+        variables: [
+          { initial: 0.125, label: "Dial", max: 0.126, min: 0.124, name: "x", step: 0.0001 },
+        ],
       },
     };
 
     renderLessonPlayer({ lesson: buildLesson([activityStep({ content })], { language: "pt" }) });
-    await pressOnSlider("Your answer on the number line", "ArrowRight", 4);
+    await pressOnSlider("Dial", "ArrowRight", 4);
 
     await expect.element(valueInput()).toHaveValue("0,1254");
 

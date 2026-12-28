@@ -41,6 +41,21 @@ export function startableLessonWhere(userId: string | null) {
   } satisfies Filter<"lessons">;
 }
 
+/** A lesson that isn't written yet opens too: opening it is what writes it. */
+export function openableLessonWhere(userId: string | null) {
+  return {
+    AND: [
+      libraryRowsVisibleTo(userId),
+      {
+        OR: [
+          startableLessonWhere(userId),
+          { contentStatus: { ne: "completed" as const }, setAsideAt: { isNull: true as const } },
+        ],
+      },
+    ],
+  } satisfies Filter<"lessons">;
+}
+
 export function findStartableLesson({ lessonId, userId }: { lessonId: string; userId: string }) {
   return db.query.lessons
     .findFirst({

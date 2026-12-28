@@ -22,6 +22,7 @@ import {
   libraryVisibility,
 } from "./enums";
 import { productReleases, products } from "./products";
+import { examBlueprints } from "./sources";
 
 export const courses = pgTable(
   "courses",
@@ -41,6 +42,11 @@ export const courses = pgTable(
     detailsModel: text("details_model"),
     detailsPromptVersion: text("details_prompt_version"),
     detailsRunId: text("details_run_id"),
+    /**
+     * The exam this page is for, on a course with format `exam` and on no other. It has no chapters:
+     * what's on the test is read from the exam's notice, and its lessons from its subject courses.
+     */
+    examBlueprintId: uuid("exam_blueprint_id"),
     familyId: uuid("family_id"),
     format: courseFormat().default("core").notNull(),
     generatedAt: timestamp("generated_at", { precision: 3 }),
@@ -104,6 +110,14 @@ export const courses = pgTable(
     visibility: libraryVisibility().default("public").notNull(),
   },
   (t) => [
+    // Deleting an exam would leave its shared page about nothing.
+    foreignKey({
+      columns: [t.examBlueprintId],
+      foreignColumns: [examBlueprints.id],
+      name: "courses_exam_blueprint_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("restrict"),
     foreignKey({
       columns: [t.familyId],
       foreignColumns: [courseFamilies.id],
@@ -145,6 +159,7 @@ export const courses = pgTable(
     index("courses_curriculum_idx")
       .on(t.curriculumId, t.gradeKey, t.subjectKey, t.language)
       .where(sql`(curriculum_id IS NOT NULL)`),
+    uniqueIndex("courses_exam_blueprint_id_language_key").on(t.examBlueprintId, t.language),
     index("courses_family_id_language_idx").on(t.familyId, t.language),
     uniqueIndex("courses_instrument_language_key").on(t.instrument, t.language),
     index("courses_is_published_language_created_at_id_idx").on(
@@ -170,6 +185,10 @@ export const courses = pgTable(
     ),
     index("courses_user_id_format_idx").on(t.userId, t.format),
     uniqueIndex("courses_user_id_slug_key").on(t.userId, t.slug),
+    check(
+      "courses_exam_page_has_exam",
+      sql`((format = 'exam'::"CourseFormat") = (exam_blueprint_id IS NOT NULL))`,
+    ),
     check(
       "courses_team_teaches_no_language",
       sql`((visibility = 'public'::"LibraryVisibility") OR (user_id IS NOT NULL) OR (target_language IS NULL))`,

@@ -15,8 +15,10 @@
     <string name="player_example">Example</string>
     <!-- Heading above the ideas on a lesson's opening screen. -->
     <string name="player_opening_map_title">What you’ll learn in this lesson</string>
-    <!-- Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply. -->
-    <string name="player_didnt_get_it">I didn’t get this</string>
+    <!-- Icon button beside what came out of a drawing that moved: plays it once more, slower. Read by screen readers. -->
+    <string name="player_see_again">See it again</string>
+    <!-- Once the learner has put every situation on the drawing it goes with, whatever they missed along the way. -->
+    <string name="player_all_in_place">Everything’s in place</string>
     <string name="player_progress">Lesson progress</string>
     <string name="player_leave_title">Leave for now?</string>
     <string name="player_leave_description">Your answer hasn’t been checked, so it won’t be kept.</string>
@@ -185,23 +187,6 @@ Marks the learner's answer as wrong. -->
     <string name="player_in_practice">In practice</string>
     <string name="player_see_result">See result</string>
     <string name="player_show_solution">Show solution</string>
-    <string name="player_decrease">Decrease %1$s</string>
-    <string name="player_increase">Increase %1$s</string>
-    <string name="player_total">Total</string>
-    <string name="player_left">Left to allocate</string>
-    <string name="player_allocated">%1$s of %2$s allocated</string>
-    <string name="player_remaining">%1$s left to allocate.</string>
-    <string name="player_over">You’re %1$s over the total.</string>
-    <string name="player_full">You’ve allocated the full amount.</string>
-    <string name="player_board_unlimited">No limit</string>
-    <string name="player_board_limit">Limit of %1$d</string>
-    <string name="player_board_day">Day %1$d of %2$d</string>
-    <string name="player_board_cap">Limit in “%1$s”</string>
-    <string name="player_board_advance">Advance one day</string>
-    <plurals name="player_board_finished">
-        <item quantity="one">Finished in %1$d day</item>
-        <item quantity="other">Finished in %1$d days</item>
-    </plurals>
     <string name="player_open_practice">Open practice</string>
     <string name="player_review_lesson_action">Review lesson</string>
     <string name="player_not_now_action">Not now</string>
@@ -224,4 +209,10 @@ Marks the learner's answer as wrong. -->
     <string name="player_sketch_add">Add photo</string>
     <string name="player_sketch_remove">Remove photo</string>
     <string name="player_sketch_yours">Your drawing</string>
+    <string name="player_decrease">Decrease %1$s</string>
+    <string name="player_increase">Increase %1$s</string>
+    <!-- Over what works well in a text the learner wrote or said. -->
+    <string name="player_this_works">This works</string>
+    <!-- Over the one thing to improve in a text the learner wrote or said. -->
+    <string name="player_one_thing_to_change">One thing to change</string>
 </resources>

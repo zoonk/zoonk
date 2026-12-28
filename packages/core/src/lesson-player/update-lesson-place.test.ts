@@ -1,5 +1,6 @@
 import { db, eq, tables } from "@zoonk/db";
 import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import { samplePractice } from "@zoonk/testing/fixtures/activity-contents/activity-checks";
 import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { MS_PER_DAY, MS_PER_WEEK } from "@zoonk/utils/date";
 import { describe, expect, it } from "vitest";
@@ -11,6 +12,7 @@ import { checkLessonStep } from "./check-lesson-step";
 import { completeLibraryLesson } from "./complete-library-lesson";
 import { getLessonVisit, hasStartedLesson } from "./get-lesson-progress";
 import { getPlayableLibraryLesson } from "./get-playable-library-lesson";
+import { type LessonPlace } from "./lesson-place-contract";
 import { startLibraryLesson } from "./start-library-lesson";
 import { updateLessonPlace } from "./update-lesson-place";
 
@@ -23,10 +25,7 @@ const draft = (revision: number) => ({
 
 describe(updateLessonPlace, () => {
   it("reopens the submitted practice after publication replaces every step", async () => {
-    const content = {
-      ...activityContentFixtures.categorize,
-      practice: activityContentFixtures.sheet.practice,
-    };
+    const content = { ...activityContentFixtures.categorize, practice: samplePractice };
 
     const { lesson, user, steps } = await setupPlayableLesson({
       steps: [{ content, kind: "activity" }, "check"],
@@ -78,7 +77,7 @@ describe(updateLessonPlace, () => {
 
   it("keeps a practice exercise ahead of a late bridge, without treating a place as an answer", async () => {
     const { lesson, user, steps } = await setupPlayableLesson({
-      steps: [{ content: activityContentFixtures.sheet, kind: "activity" }],
+      steps: [{ content: activityContentFixtures.play, kind: "activity" }],
     });
 
     const lessonId = lesson.id;
@@ -138,6 +137,74 @@ describe(updateLessonPlace, () => {
     await expect(
       completeLibraryLesson({ input: { runId, timeZone: "UTC" }, lessonId }),
     ).resolves.toMatchObject({ status: "invalid" });
+  });
+
+  it("keeps a drawing that was played and what was tapped on the lesson's endings", async () => {
+    const drawing = "0199d000-0000-7000-8000-0000000000aa";
+    const { categorize } = activityContentFixtures;
+    const part = { height: 60, width: 80, x: 0, y: 0 };
+
+    const watch = {
+      after: "It fell.",
+      afterMarks: [],
+      drawing,
+      kind: "watch" as const,
+      marks: [],
+      place: 1,
+      press: "Let go",
+      start: 0,
+      text: "The ball is in the air.",
+      word: "Down",
+    };
+
+    const board = {
+      ...categorize,
+      fields: {
+        ...categorize.fields,
+        drawn: {
+          asks: categorize.fields.items.map(({ id }) => ({
+            ask: "Where does it go?",
+            icon: "ball",
+            itemId: id,
+          })),
+          drawing,
+          endings: categorize.fields.groups.map(({ id }, place) => ({ groupId: id, part, place })),
+          kind: "endings" as const,
+        },
+      },
+    };
+
+    const { lesson, user, steps } = await setupPlayableLesson({
+      steps: [
+        { content: { drawn: watch, text: watch.text, title: "A ball" }, kind: "explanation" },
+        { content: board, kind: "activity" },
+      ],
+    });
+
+    const lessonId = lesson.id;
+    const { id: runId } = await lessonRunFixture({ lessonId, userId: user.id });
+    const examples = [{ shown: 1, stepId: stepOfKind(steps, "explanation").id }];
+    const played = { ...lessonPlace(examples[0]?.stepId ?? ""), examples };
+
+    const save = (place: LessonPlace) => updateLessonPlace({ input: { place, runId }, lessonId });
+
+    await expect(save(played)).resolves.toStrictEqual({ status: "updated" });
+
+    const place = {
+      ...lessonPlace(stepOfKind(steps, "activity").id),
+      draft: {
+        answer: null,
+        revision: 1,
+        shown: 0,
+        work: { board: JSON.stringify({ firstTaps: { i1: "chemical" }, landed: 0, tried: [] }) },
+      },
+      examples,
+      round: 0,
+      view: "exercise" as const,
+    };
+
+    await expect(save(place)).resolves.toStrictEqual({ status: "updated" });
+    await expect(getLessonVisit({ lessonId })).resolves.toMatchObject({ place });
   });
 
   it("keeps the guess and reading across concurrent saves and a new sitting without claiming a grade", async () => {

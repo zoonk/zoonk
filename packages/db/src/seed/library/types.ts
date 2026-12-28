@@ -4,6 +4,7 @@ import {
   type ContentStage,
   type CourseFormat,
   type CourseLevel,
+  type GoalKind,
   type ItemFormat,
   type StepKind,
 } from "../../index";
@@ -113,6 +114,8 @@ export type SeedCourse = {
   title: Localized;
   description: Localized;
   format: CourseFormat;
+  /** The goals that follow it, when its format doesn't say: an exam is taught in subject courses. */
+  goalKind?: GoalKind;
   category: CourseCategory;
   languages: readonly SeedLanguage[];
   /** Whose age it's written for. Null is anyone's, from 15 on. */

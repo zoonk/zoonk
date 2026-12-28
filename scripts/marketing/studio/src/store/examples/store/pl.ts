@@ -17,7 +17,7 @@ export const pl: StoreSample = {
   },
   earth: {
     goal: "poznać wnętrze Ziemi",
-    labels: ["Skorupa", "Płaszcz", "Jądro", "Atmosfera"],
+    labels: ["Skorupa", "Płaszcz", "Jądro"],
     prompt: "Nazwij warstwy Ziemi.",
     title: "Wnętrze Ziemi",
   },

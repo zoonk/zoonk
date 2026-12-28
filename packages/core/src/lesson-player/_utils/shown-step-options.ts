@@ -1,6 +1,4 @@
 import { showAssignment } from "../../library/activities/activity-templates";
-import { sceneView } from "../../library/activities/templates/scene";
-import { sceneLabels } from "../../library/activities/templates/scene-kit";
 import { withLearnerVisual } from "../../library/quality/learner-visual";
 import { hideMatchPairs } from "../../player/contracts/match-order";
 import { withTileWords } from "../../player/contracts/prepare-lesson-data";
@@ -67,32 +65,6 @@ function showExercise({
   };
 }
 
-export function assignScene({
-  step,
-  seed,
-  language,
-}: {
-  step: PlayableLibraryStep;
-  seed: string;
-  language: string;
-}): PlayableLibraryStep {
-  if (step.kind !== "activity" || step.content.template !== "scene") {
-    return step;
-  }
-
-  const { fields } = step.content;
-
-  const rounds = fields.rounds.map(({ variants, start }, index) => ({
-    start,
-    variants: showInOrder({ items: variants, seed: `${seed}:scene:${index}` }).slice(0, 1),
-  }));
-
-  return {
-    ...step,
-    content: { ...step.content, fields: { ...fields, labels: sceneLabels(language), rounds } },
-  };
-}
-
 /** One sitting of a lesson runs until the learner's next finish, so a replay after finishing gets new orders. */
 export function lessonSeed(userId: string, lessonId: string, finishedAt: Date | null) {
   return `lesson:${userId}:${lessonId}:${finishedAt?.getTime() ?? "first"}`;
@@ -107,23 +79,8 @@ function showActivity({
   language: string;
   step: PlayableActivityStep;
 }): PlayableActivityStep {
-  if (step.content.template === "fillTable" || step.content.template === "categorize") {
-    return { ...step, content: showAssignment(step.content, language) };
-  }
-
-  if (step.content.template === "scene") {
-    const assigned = assignScene({ language, seed, step });
-
-    if (assigned.kind === "activity" && assigned.content.template === "scene") {
-      return {
-        ...assigned,
-        content: {
-          ...assigned.content,
-          check: { explanation: " ", kind: "interaction" },
-          fields: sceneView(assigned.content.fields, sceneLabels(language)),
-        },
-      };
-    }
+  if (step.content.template === "categorize") {
+    return { ...step, content: showAssignment(step.content) };
   }
 
   const { check } = step.content;
@@ -133,7 +90,7 @@ function showActivity({
     step.content.fields.setup &&
     check.kind === "numeric"
   ) {
-    return { ...step, content: showAssignment(step.content, language), roundedAnswer: null };
+    return { ...step, content: showAssignment(step.content), roundedAnswer: null };
   }
 
   const content =

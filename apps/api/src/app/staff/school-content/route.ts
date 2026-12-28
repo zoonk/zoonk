@@ -6,8 +6,8 @@ import { findSchoolContent } from "@zoonk/core/staff/find-school-content";
 import { requestSchoolContent } from "@zoonk/core/staff/write-school-content";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { loginRefusal } from "../_utils/login-refusal";
 import { staffResponse } from "../_utils/response";
-import { loginRefusal } from "../content-fixes/_utils/response";
 
 const name = z.string().trim().min(1);
 

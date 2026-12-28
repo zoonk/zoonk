@@ -1,0 +1,93 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a3cb4489-a03a-4501-be32-e934f79a2667",
+  "prevIds": [
+    "89858a4d-2b40-4340-b182-a340febde312",
+    "a1ec27a3-e9a9-4659-aa72-b765af42d7d8",
+    "454d4e18-c284-4481-a8f6-9c1b2c40efcc"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "lesson_drawings", "looked_at"],
+      "writes": [
+        "s|col|public.lesson_drawings.looked_at",
+        "n|col|public.lesson_drawings.looked_at",
+        "e|col|public.lesson_drawings.looked_at"
+      ],
+      "reads": ["n|tbl|public.lesson_drawings", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "lesson_drawings", "parts"],
+      "writes": [
+        "s|col|public.lesson_drawings.parts",
+        "n|col|public.lesson_drawings.parts",
+        "e|col|public.lesson_drawings.parts"
+      ],
+      "reads": ["n|tbl|public.lesson_drawings", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "lesson_drawings", "words"],
+      "writes": [
+        "s|col|public.lesson_drawings.words",
+        "n|col|public.lesson_drawings.words",
+        "e|col|public.lesson_drawings.words"
+      ],
+      "reads": ["n|tbl|public.lesson_drawings", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_drawings",
+        "name": "looked_at",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_drawings",
+        "name": "parts",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "lesson_drawings",
+        "name": "words",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

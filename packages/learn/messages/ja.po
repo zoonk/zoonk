@@ -1447,6 +1447,47 @@ msgctxt "m9CrfE"
 msgid "{done, plural, =0 {# of {total, number} done} one {# of {total, number} done} other {# of {total, number} done}}"
 msgstr "{done, plural, =0 {#件完了（全{total, number}件）} other {#件完了（全{total, number}件）}}"
 
+#: src/_components/verdict-bar-save.tsx
+#: src/mistakes/practice-notes.tsx
+#: src/session/story/story-done.tsx
+msgctxt "_GkpAM"
+msgid "{count, plural, one {# mistake fixed} other {# mistakes fixed}}"
+msgstr "{count, plural, other {#件のミスを修正}}"
+
+#. [mistake-status] One word at a verdict's end: this mistake is fixed.
+#: src/_components/verdict-bar-save.tsx
+msgctxt "jzcSPW"
+msgid "Fixed"
+msgstr "克服済み"
+
+#. After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day.
+#: src/_components/verdict-bar-save.tsx
+#: src/mistakes/practice-notes.tsx
+msgctxt "rOJjcd"
+msgid "This question comes back another day to make sure."
+msgstr "定着を確認するため、この問題は別の日にもう一度出てきます。"
+
+#: src/_components/verdict-bar-save.tsx
+#: src/exam/exam-hero.tsx
+#: src/mock/mock-chooser.tsx
+msgctxt "MtrTNy"
+msgid "Tomorrow"
+msgstr "明日"
+
+#. “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English.
+#: src/_components/verdict-bar-save.tsx
+msgctxt "GHR6FB"
+msgid "Saved to your mistakes"
+msgstr "間違いノートに保存しました"
+
+#. [item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook.
+#. [item-status] An answer the learner saved, without showing it.
+#: src/_components/verdict-bar-save.tsx
+#: src/profile-questions/about-you-question-row.tsx
+msgctxt "fsB_4p"
+msgid "Saved"
+msgstr "保存済み"
+
 #. [answer-verdict] Verdict on an answer that is almost right.
 #: src/_components/verdict-bar.tsx
 msgctxt "answerAlmostThere"
@@ -1479,6 +1520,12 @@ msgctxt "WbwDD5"
 msgid "Good guess!"
 msgstr "予想が当たりました！"
 
+#. Once the learner has put every situation on the drawing it goes with, whatever they missed along the way.
+#: src/_components/verdict-bar.tsx
+msgctxt "xZQpJt"
+msgid "Everything’s in place"
+msgstr "すべて正しく配置されています"
+
 #. Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.
 #. Marks the learner's answer as wrong.
 #: src/_components/verdict-bar.tsx
@@ -1507,47 +1554,6 @@ msgstr "正解です。つづりを確認しましょう"
 msgctxt "GVY4V5"
 msgid "{count} right in a row"
 msgstr "{count}問連続正解"
-
-#: src/_components/verdict-bar.tsx
-#: src/mistakes/practice-notes.tsx
-#: src/session/story/story-done.tsx
-msgctxt "_GkpAM"
-msgid "{count, plural, one {# mistake fixed} other {# mistakes fixed}}"
-msgstr "{count, plural, other {#件のミスを修正}}"
-
-#. [mistake-status] One word at a verdict's end: this mistake is fixed.
-#: src/_components/verdict-bar.tsx
-msgctxt "jzcSPW"
-msgid "Fixed"
-msgstr "克服済み"
-
-#. After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day.
-#: src/_components/verdict-bar.tsx
-#: src/mistakes/practice-notes.tsx
-msgctxt "rOJjcd"
-msgid "This question comes back another day to make sure."
-msgstr "定着を確認するため、この問題は別の日にもう一度出てきます。"
-
-#: src/_components/verdict-bar.tsx
-#: src/exam/exam-hero.tsx
-#: src/mock/mock-chooser.tsx
-msgctxt "MtrTNy"
-msgid "Tomorrow"
-msgstr "明日"
-
-#. “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English.
-#: src/_components/verdict-bar.tsx
-msgctxt "GHR6FB"
-msgid "Saved to your mistakes"
-msgstr "間違いノートに保存しました"
-
-#. [item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook.
-#. [item-status] An answer the learner saved, without showing it.
-#: src/_components/verdict-bar.tsx
-#: src/profile-questions/about-you-question-row.tsx
-msgctxt "fsB_4p"
-msgid "Saved"
-msgstr "保存済み"
 
 #. A row under a checked answer that opens the full explanation of that answer.
 #. Title of the panel that explains a checked answer in full.

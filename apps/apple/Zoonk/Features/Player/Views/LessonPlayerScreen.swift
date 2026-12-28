@@ -58,7 +58,8 @@ final class LessonPlayerDependencies {
           PlayableLesson(
             id: lesson.id, title: host.title, language: lesson.language,
             targetLanguage: lesson.targetLanguage, chapterTitle: lesson.chapterTitle,
-            steps: host.steps, summary: lesson.summary, tutorSuggestions: lesson.tutorSuggestions,
+            steps: host.steps, drawing: host.drawing, icons: host.icons, summary: lesson.summary,
+            tutorSuggestions: lesson.tutorSuggestions,
             appliedFigures: lesson.appliedFigures, pendingChangeId: lesson.pendingChangeId))
       }
     }
@@ -70,6 +71,8 @@ final class LessonPlayerDependencies {
 struct LessonHost: Sendable {
   let title: String
   let steps: [LessonStep]
+  var drawing: LessonDrawing?
+  var icons: [String: LessonIcon?]?
 }
 
 extension EnvironmentValues {

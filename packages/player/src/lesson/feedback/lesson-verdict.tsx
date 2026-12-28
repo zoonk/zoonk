@@ -9,13 +9,12 @@ import {
   VerdictBarCount,
   VerdictBarHeader,
   VerdictBarReason,
-  VerdictBarSave,
   VerdictBarStreak,
   VerdictBarVerdict,
-  type VerdictSave,
   type VerdictTone,
 } from "@zoonk/learn/_components/verdict-bar";
 import { VerdictBarEnd } from "@zoonk/learn/_components/verdict-bar-end";
+import { VerdictBarSave, type VerdictSave } from "@zoonk/learn/_components/verdict-bar-save";
 import { VerdictExplainRow } from "@zoonk/learn/_components/verdict-explain";
 import { useCountOf } from "@zoonk/learn/_utils/count-of";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
@@ -26,6 +25,7 @@ import {
 } from "@zoonk/learn/speech/spoken-dispute";
 import { useExtracted } from "next-intl";
 import { usePromptAudio } from "../../player-audio-context";
+import { isDrawnBoard } from "../_utils/drawn-steps";
 import { isSolution } from "../_utils/lesson-steps";
 import { getVerdictCount } from "../_utils/verdict-count";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
@@ -43,6 +43,7 @@ import {
   revealsGuess,
   useVisibleCorrection,
 } from "./lesson-correction";
+import { useUncheckedReason } from "./use-unchecked-reason";
 
 /**
  * A check's verdict on the screen in view. `fixing` is a first miss the learner fixes themselves:
@@ -66,6 +67,11 @@ export function useShownVerdict(): ShownVerdict | null {
   const answer = state.answers[step.id];
 
   if (state.missedTry) {
+    // A tool says what came out of a try itself, beside where it happened.
+    if (step.kind === "activity") {
+      return null;
+    }
+
     return { answer, fixing: true, result: state.missedTry, step };
   }
 
@@ -91,6 +97,10 @@ export function getVerdict({ result, step }: Pick<ShownVerdict, "result" | "step
     return "forTeacher";
   }
 
+  if (isDrawnBoard(step)) {
+    return "inPlace";
+  }
+
   if (!result.checked) {
     return result.answerText === null ? "sampleAnswer" : "unchecked";
   }
@@ -104,42 +114,6 @@ export function getVerdict({ result, step }: Pick<ShownVerdict, "result" | "step
 
 export function getVerdictTone(shown: ShownVerdict): VerdictTone {
   return isSolution(shown.answer) ? "neutral" : VERDICT_TONE[getVerdict(shown)];
-}
-
-/**
- * Why an answer wasn't checked: a question checked a few times today, or a screen a fix changed
- * after the learner started, which has no answer to show since they may still see the old screen.
- * A reply shows its right reply alone: the learner just goes on.
- */
-function useUncheckedReason({ result, step }: Pick<ShownVerdict, "result" | "step">) {
-  const t = useExtracted();
-  const { slots } = useLessonPlayerConfig();
-
-  if (result.checked || result.answerText === null || result.waitsForTeacher) {
-    return null;
-  }
-
-  if (step.kind === "reply" && result.correctAnswer) {
-    return null;
-  }
-
-  if (slots.uncheckedReason) {
-    return slots.uncheckedReason;
-  }
-
-  if (!result.correctAnswer) {
-    return t({
-      description:
-        "Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way.",
-      message: "This question was updated after you started, so this answer doesn’t count.",
-    });
-  }
-
-  return t({
-    description:
-      "Under “Not checked this time”, over a sample answer the learner can compare theirs with.",
-    message: "This question was already checked a few times today, so this answer doesn’t count.",
-  });
 }
 
 function getSave({
@@ -168,7 +142,7 @@ function VerdictEnd({ end, shown }: { end?: React.ReactNode; shown: ShownVerdict
   const save = shown.fixing ? null : getSave({ result: shown.result, state });
   const template = shown.step.kind === "activity" ? shown.step.content.template : null;
 
-  const firstTry = template === "matchPairs" || template === "stepSolver";
+  const firstTry = template === "matchPairs";
 
   const count =
     shown.fixing || !shown.result.checked ? null : getVerdictCount({ ...shown, firstTry });
@@ -182,7 +156,7 @@ function VerdictEnd({ end, shown }: { end?: React.ReactNode; shown: ShownVerdict
               <span className="sr-only">
                 {t({
                   description:
-                    "Label beside a fraction like 2 of 3 showing how many pairs or steps were correct on the first attempt, before any corrections.",
+                    "Label beside a fraction like 2 of 3 showing how many pairs were correct on the first attempt, before any corrections.",
                   message: "First try",
                 })}{" "}
               </span>

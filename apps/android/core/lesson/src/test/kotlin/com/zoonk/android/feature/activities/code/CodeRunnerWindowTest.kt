@@ -57,7 +57,7 @@ class CodeRunnerWindowTest {
         setWindowQualifiers("w411dp-h891dp")
         scenario.recreate()
         held.complete(Unit)
-        rule.waitForIdle()
+        rule.waitForPrint()
 
         assertEquals(ScriptedCodeRuns.RUN_ID, CodeRunnerWindow.answer.runId)
         assertEquals(1, CodeRunnerWindow.runs.requests.size)
@@ -70,11 +70,11 @@ class CodeRunnerWindowTest {
         CodeRunnerWindow.visible = false
         rule.waitForIdle()
         held.complete(Unit)
-        rule.waitForIdle()
+        rule.waitForPrint()
         CodeRunnerWindow.visible = true
         rule.waitForIdle()
 
-        rule.onNodeWithText(appString(R.string.activities_code_run_to_see)).assertExists()
+        rule.onNodeWithText(appString(R.string.activities_code_it_should_print)).assertExists()
         rule.onNodeWithText(appString(R.string.activities_code_run)).assertIsEnabled()
         assertNull(CodeRunnerWindow.answer)
     }
@@ -86,9 +86,8 @@ class CodeRunnerWindowTest {
         editLine(LOOP.replace("n < 100", "n <= 100"))
         editLine(LOOP)
         held.complete(Unit)
-        rule.waitForIdle()
+        rule.waitForPrint()
 
-        rule.onNodeWithText(CHANGED_CODE).assertDoesNotExist()
         assertEquals(ScriptedCodeRuns.RUN_ID, CodeRunnerWindow.answer.runId)
     }
 
@@ -98,9 +97,9 @@ class CodeRunnerWindowTest {
 
         editLine(LOOP.replace("n < 100", "n <= 100"))
         held.complete(Unit)
-        rule.waitForIdle()
+        rule.waitForPrint()
 
-        rule.onNodeWithText(CHANGED_CODE).assertExists()
+        rule.onNodeWithText(appString(R.string.activities_code_it_should_print)).assertExists()
         assertNull(CodeRunnerWindow.answer)
     }
 
@@ -124,7 +123,6 @@ class CodeRunnerWindowTest {
 
     private companion object {
         const val LOOP = "        for (int n = 1; n < 100; n++) total += n;"
-        val CHANGED_CODE get() = appString(R.string.activities_code_changed_code)
     }
 
     private val ActivityAnswer?.runId: String?

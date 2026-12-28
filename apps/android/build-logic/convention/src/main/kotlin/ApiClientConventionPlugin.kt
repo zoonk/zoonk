@@ -172,6 +172,8 @@ class ApiClientConventionPlugin : Plugin<Project> {
             listOf(
                 "AppliedFigure",
                 "LessonClockInput",
+                "LessonDrawing",
+                "LessonIcon",
                 "LessonMap",
                 "LessonPlace",
                 "LessonStepAnswer",

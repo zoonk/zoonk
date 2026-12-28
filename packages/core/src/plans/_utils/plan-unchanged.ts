@@ -2,7 +2,7 @@ import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { withLanguageAim } from "../../language/aims/language-aims";
 import { readLanguageFocus } from "../../language/aims/language-focus";
 import { type PlanState } from "../path/plan-state";
-import { type PlanContext } from "./plan-context";
+import { type PathContext } from "./plan-context";
 
 /** The aim lives in the goal's details, where the language level pages read it too. */
 function getAimDetails({ details, state }: { details: JsonObject; state: PlanState }) {
@@ -24,7 +24,7 @@ export function getLanguageDetails({
   goal,
   state,
 }: {
-  goal: PlanContext["goal"];
+  goal: PathContext["goal"];
   state: PlanState;
 }) {
   if (goal.kind !== "language") {

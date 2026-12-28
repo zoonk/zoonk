@@ -25,28 +25,7 @@ describe("sketch pictures", () => {
   });
 });
 
-const heart = activityContentFixtures.labeledDiagram;
-
 describe(getStepImageRequest, () => {
-  it("asks a labeled diagram for one picture numbered from its parts, in order", () => {
-    expect(getStepImageRequest({ content: heart, kind: "activity" })).toMatchObject({
-      alt: heart.fields.picture.alt,
-      parts: ["right atrium", "left atrium", "right ventricle", "left ventricle", "aorta"],
-      prompt: heart.fields.picture.prompt,
-    });
-  });
-
-  it("asks an explanation for the numbered picture of the diagram it shows to explore", () => {
-    const explanation = {
-      explore: { fields: heart.fields, template: "labeledDiagram" },
-      text: "The heart has four chambers.",
-    };
-
-    expect(getStepImageRequest({ content: explanation, kind: "explanation" })?.parts).toHaveLength(
-      5,
-    );
-  });
-
   it("keeps a question's numbered parts, and no numbers on a picture that has none", () => {
     const plain = { ...numberedCheckContent, image: { alt: "A flower", prompt: "A flower" } };
 

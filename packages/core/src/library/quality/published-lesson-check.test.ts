@@ -150,7 +150,11 @@ describe(checkPublishedLesson, () => {
 
     mockFix({
       changedScreens: [5],
-      lesson: withScreen(original, 5, { content: "{}", kind: "activity", template: "numberLine" }),
+      lesson: withScreen(original, 5, {
+        content: "{}",
+        kind: "activity",
+        template: "formulaModel",
+      }),
     });
 
     mockReview();
@@ -181,7 +185,7 @@ describe(checkPublishedLesson, () => {
         where: { lessonId: lesson.id, phase: "practiceLoss" },
       }),
     ).resolves.toMatchObject([
-      { blocking: [{ screen: 5, stage: "repair", template: "numberLine" }] },
+      { blocking: [{ screen: 5, stage: "repair", template: "formulaModel" }] },
     ]);
   });
 

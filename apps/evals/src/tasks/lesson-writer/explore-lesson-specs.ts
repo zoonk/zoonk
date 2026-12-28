@@ -46,51 +46,6 @@ export const EXPLORE_LESSON_SPECS = {
     ],
     title: "How the rate changes compound growth",
   },
-  "en-heart-chambers-explore": {
-    canDo: "Name the four chambers of the heart and what each one does",
-    description: "Find the heart's chambers and follow which side sends blood where.",
-    estimatedMinutes: 3,
-    screens: [
-      screen({
-        brief:
-          "Guess first: how many chambers does a human heart have: 2, 3 or 4? Reveal 4 at once.",
-        kind: "hook",
-        skills: [],
-      }),
-      screen({
-        activityTemplate: "labeledDiagram",
-        brief:
-          "Show a picture of the heart seen from the front with the right atrium, left atrium, right ventricle, left ventricle and septum numbered and named. The two atria on top receive blood; the two ventricles below pump it out; the septum is the wall between the two sides. The heart is seen from the front, so its right side is on the viewer's left.",
-        kind: "explanation",
-        skills: [0],
-        visualKind: "template",
-      }),
-      screen({
-        brief:
-          "Ask which chamber pumps blood out to the whole body. Answer: the left ventricle. Tempting wrong answer: the right ventricle, because it's drawn on the viewer's left.",
-        kind: "check",
-        skills: [0],
-      }),
-      screen({
-        brief:
-          "A doctor hears a hole in the wall between the two ventricles. Ask what that wall is called and why a hole there mixes blood from the two sides: the septum. Tempting wrong answer: the atrium.",
-        kind: "application",
-        skills: [0],
-      }),
-    ],
-    skills: [
-      {
-        description:
-          "The heart has two atria on top that receive blood and two ventricles below that pump it.",
-        example: "The left ventricle pumps blood to the whole body.",
-        hard: false,
-        name: "Name the chambers of the heart",
-        topic: "Chambers of the heart",
-        useCase: "Understanding a heart exam or a diagnosis.",
-      },
-    ],
-    title: "The chambers of the heart",
-  },
   "pt-fotossintese-explore": {
     canDo: "Explicar em ordem as etapas da fotossíntese",
     description: "Siga a luz, a água e o gás carbônico até o açúcar que a planta guarda.",

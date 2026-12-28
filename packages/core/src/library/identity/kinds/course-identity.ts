@@ -14,7 +14,10 @@ type CourseTitleRequest = Pick<
   "audience" | "country" | "format" | "language" | "ownerId" | "targetLanguage" | "title"
 >;
 
-/** A language's own course never holds an exam's prep for it, so neither is found for the other. */
+/**
+ * A language's own course never holds an exam's prep for it, so neither is found for the other. An
+ * exam's page has no chapters and is found by its exam, never by a title.
+ */
 export async function findCourseByTitle(
   request: CourseTitleRequest,
   client: TransactionClient = db,
@@ -28,7 +31,7 @@ export async function findCourseByTitle(
           : { organization: { slug: AI_ORG_SLUG }, visibility: "public" }),
         audience: sameAs(request.audience ?? null),
         country: sameAs(getContentCountryScope(request)),
-        format: request.format === "language" ? "language" : { ne: "language" },
+        format: request.format === "language" ? "language" : { notIn: ["exam", "language"] },
         instrument: { isNull: true },
         language: request.language,
         normalizedTitle: normalizeString(request.title),
@@ -66,6 +69,7 @@ async function findCourseCandidateIds({
       AND c.visibility = 'public'
       AND c.instrument IS NULL
       AND c.stage IS NULL
+      AND c.format <> 'exam'
       AND (c.format = 'language') = ${request.format === "language"}
       AND c.target_language IS NOT DISTINCT FROM ${request.targetLanguage}`,
     search,

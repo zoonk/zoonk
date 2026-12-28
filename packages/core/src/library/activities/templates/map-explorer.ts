@@ -188,7 +188,8 @@ export const mapExplorerTemplate = defineActivityTemplate({
   id: "mapExplorer",
   needsData: (fields) => !fields.target || Boolean(fields.target.legend),
   presentation: {
-    exercise: "Unlabeled regions to select, or place markers revealing facts on tap.",
+    exercise:
+      "Unlabeled regions, where tapping one answers, or numbered places to open one by one before the question shows.",
     result: "Target regions or choice feedback.",
   },
   readAnswer: ({ baseMapId, target }, answer) =>

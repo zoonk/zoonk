@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { explanationSchema, labelSchema } from "../../steps/contract/content-schemas";
 import { expressionSchema, identifierSchema } from "../activity-schemas";
-import { sceneLayer } from "../scene-contract";
+import { vectorLayerSchema } from "../vector-layer";
 import { spectralColor } from "./_utils/spectral-color";
 import { evaluateOrNull } from "./_utils/template-helpers";
 
@@ -43,7 +43,7 @@ const primitive = z.discriminatedUnion("kind", [
   z.strictObject({
     ...common,
     kind: z.literal("part"),
-    layers: z.array(sceneLayer),
+    layers: z.array(vectorLayerSchema),
     part: z.enum(["pot", "soilBelow", "rootBall", "soilAround", "crown"]),
   }),
 ]);

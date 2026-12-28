@@ -10,53 +10,6 @@ enum ChartsActivities {
       ChartReaderCanvas(context: context, fields: fields)
     },
     ActivityRenderer(
-      template: "distributionExplorer", reading: distributionExplorer
-    ) { context, fields in
-      DistributionExplorerCanvas(context: context, fields: fields)
-    },
-    ActivityRenderer(
-      template: "randomSimulation",
-      badge: .by { content in
-        if case .chance = try? content.fields(as: RandomSimulationFields.self) {
-          return .predictFirst
-        }
-        return nil
-      },
-      // Chance mode asks for a guess first, then runs.
-      showsCheckFirst: { content in
-        if case .chance = try? content.fields(as: RandomSimulationFields.self) { return true }
-        return false
-      },
-      explain: { (_: ActivityChecked, fields: RandomSimulationFields) in
-        guard case .sampling(let sampling) = fields else {
-          return nil
-        }
-
-        return AnyView(SamplingExplain(fields: sampling))
-      },
-      canvas: { context, fields in
-        RandomSimulationCanvas(context: context, fields: fields)
-      }
-    ),
-    ActivityRenderer(template: "numberLine") { context, fields in
-      NumberLineCanvas(context: context, fields: fields)
-    },
-    ActivityRenderer(
-      template: "lineCrossing", badge: .always(.moveLine),
-      grade: { content, answer in
-        (try? content.fields(as: LineCrossingFields.self)).map {
-          LineCrossingModel.grade($0, answer)
-        } ?? false
-      },
-      explain: { (checked: ActivityChecked, fields: LineCrossingFields) in
-        checked.isCorrect
-          ? nil : AnyView(LineCrossingExplain(fields: fields, checked: checked))
-      },
-      canvas: { context, fields in
-        LineCrossingCanvas(context: context, fields: fields)
-      }
-    ),
-    ActivityRenderer(
       template: "formulaModel", reading: formulaModel,
       numericQuestionAsTitle: { $0.entry != nil }, readingText: modelReadingText,
       canvas: { context, fields in
@@ -79,63 +32,6 @@ enum ChartsActivities {
       },
       canvas: { context, fields in
         PatternTesterCanvas(context: context, fields: fields)
-      }
-    ),
-    ActivityRenderer(template: "areaModel") { context, fields in
-      AreaModelCanvas(context: context, fields: fields)
-    },
-    ActivityRenderer(
-      template: "balance",
-      explain: { (_: ActivityChecked, fields: BalanceFields) in
-        AnyView(BalanceExplain(fields: fields))
-      },
-      canvas: { context, fields in
-        BalanceCanvas(context: context, fields: fields)
-      }
-    ),
-    ActivityRenderer(
-      template: "unitCircle", badge: .always(.turnIt), reading: unitCircle
-    ) { context, fields in
-      UnitCircleCanvas(context: context, fields: fields)
-    },
-    ActivityRenderer(
-      template: "geometryBoard", badge: .always(.dragCorner),
-      explain: { (_: ActivityChecked, fields: GeometryBoardFields) in
-        AnyView(
-          LessonRichText(fields.invariant)
-            .typeStyle(.body)
-            .frame(maxWidth: .infinity, alignment: .leading))
-      },
-      canvas: { context, fields in
-        GeometryBoardCanvas(context: context, fields: fields)
-      }
-    ),
-    ActivityRenderer(
-      template: "moleculeBuilder",
-      grade: { content, answer in
-        guard let fields = try? content.fields(as: MoleculeBuilderFields.self),
-          let target = MoleculeModel.parse(fields.formula),
-          let build = try? answer.decode(as: MoleculeBuild.self), build.kind == "molecule"
-        else {
-          return false
-        }
-
-        return MoleculeModel.isComplete(build, target)
-      },
-      // The board keeps the learner's own build, so one complete build is drawn here.
-      explain: { (checked: ActivityChecked, fields: MoleculeBuilderFields) in
-        if case .interaction = checked.content.check, checked.isCorrect {
-          return nil
-        }
-
-        return AnyView(
-          MoleculeExample(
-            fields: fields,
-            title: Text(
-              "One correct build", tableName: "ActivitiesCharts")))
-      },
-      canvas: { context, fields in
-        MoleculeBuilderCanvas(context: context, fields: fields)
       }
     ),
   ]
@@ -178,51 +74,5 @@ extension ChartsActivities {
     else { return nil }
     if let entry = model.entry { return positions?[entry.name] }
     return model.value(output: output, inputs: values)
-  }
-  fileprivate static func unitCircle(_ content: ActivityStepContent, _ answer: ActivityAnswer?)
-    -> Double?
-  {
-    let positions = answer?.positions
-    if answer != nil && positions == nil { return nil }
-    guard case .numeric(_, _, _, _, _, _, let output) = content.check else { return nil }
-    guard let circle = try? content.fields(as: UnitCircleFields.self),
-      let trig = circle.show.first(where: { $0.rawValue == output }) ?? circle.show.first,
-      let angle = positions?["angle"] ?? (answer == nil ? circle.startAngle : nil)
-    else { return nil }
-    if let positions {
-      guard positions.count == 1, case .numeric(_, _, _, _, _, let inputs, _) = content.check else {
-        return nil
-      }
-      let target = inputs?.first { $0.name == "angle" }?.value ?? circle.startAngle
-      let step = UnitCircleAngle.step([circle.degrees(circle.startAngle), circle.degrees(target)])
-      let degrees = circle.degrees(angle)
-      guard abs(UnitCircleAngle.snap(degrees, step: step) - degrees) < 0.001 else { return nil }
-    }
-    return circle.value(trig, degrees: circle.degrees(angle))
-  }
-  fileprivate static func distributionExplorer(
-    _ content: ActivityStepContent, _ answer: ActivityAnswer?
-  )
-    -> Double?
-  {
-    let positions = answer?.positions
-    if answer != nil && positions == nil { return nil }
-    guard case .numeric(_, _, _, _, _, _, _) = content.check else { return nil }
-    guard let distribution = try? content.fields(as: DistributionExplorerFields.self) else {
-      return nil
-    }
-    if answer == nil {
-      return DistributionModel.percent(distribution.distribution, distribution.handles)
-    }
-    guard positions?.count == 2, let from = positions?["from"], let to = positions?["to"],
-      from < to
-    else { return nil }
-    let range = DistributionModel.domain(distribution)
-    let step = DistributionModel.step(distribution, domain: range)
-    let domain = DistributionModel.snapped(range, step: step)
-    guard domain.contains(from), domain.contains(to), ChartsMath.isMultiple(from, of: step),
-      ChartsMath.isMultiple(to, of: step)
-    else { return nil }
-    return DistributionModel.percent(distribution.distribution, .init(from: from, to: to))
   }
 }

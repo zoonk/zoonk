@@ -1,5 +1,6 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { getSessionCookieName } from "@zoonk/auth/cookies";
+import { DRAWING_FILES, DRAWING_PACKAGES } from "@zoonk/core/library/drawings/next-config";
 import { DOCUMENT_READERS, DOCUMENT_READER_FILES } from "@zoonk/core/library/sources/next-config";
 import { getPublicAppSecurityHeaders } from "@zoonk/core/security/headers";
 import { databaseUrlAlias } from "@zoonk/db/next-config";
@@ -142,6 +143,14 @@ const PAPER_FILES = [
   "../../packages/ui/src/styles/math.css",
 ];
 
+/** What running and laying out a lesson's drawing loads from disk. */
+const DRAWING_RUNTIME = [
+  ...DRAWING_FILES,
+  "../../packages/core/src/images/fonts/**/*",
+  "../../packages/core/node_modules/quickjs-wasi/package.json",
+  "../../node_modules/.pnpm/quickjs-wasi@*/node_modules/quickjs-wasi/**",
+];
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   cacheLife: appCatalogCacheLife,
@@ -170,17 +179,16 @@ const nextConfig: NextConfig = {
     ...localNextBuildExperimental(),
   },
   headers: async () => [...(await getPublicAppSecurityHeaders()), ...authLocaleCookies],
-  // The PDF renderer and lesson code checks load native and WebAssembly assets from disk, and lesson
-  // diagrams their fonts, which fontconfig finds through fonts.conf.
+  // The PDF renderer, lesson code checks and lesson drawings load native and WebAssembly assets from
+  // disk, and lesson diagrams their fonts, which fontconfig finds through fonts.conf.
   outputFileTracingIncludes: {
-    "/.well-known/workflow/**": [
-      ...DOCUMENT_READER_FILES,
-      "../../packages/core/src/images/fonts/**/*",
-      ...PROGRAM_RUNTIMES,
-    ],
+    "/.well-known/workflow/**": [...DOCUMENT_READER_FILES, ...DRAWING_RUNTIME, ...PROGRAM_RUNTIMES],
     // Report cards and class diaries are printed by a browser of our own.
     "/internal/school-diaries": PAPER_FILES,
     "/internal/school-papers": PAPER_FILES,
+    // A staff person's edited drawing runs and is laid out as they check and propose it.
+    "/staff/content-fixes/**": DRAWING_RUNTIME,
+    "/staff/drawn-lessons/**": DRAWING_RUNTIME,
   },
   partialPrefetching: true,
   reactCompiler: true,
@@ -196,7 +204,7 @@ const nextConfig: NextConfig = {
     ],
     fallback: [],
   }),
-  serverExternalPackages: DOCUMENT_READERS,
+  serverExternalPackages: [...DOCUMENT_READERS, ...DRAWING_PACKAGES],
   turbopack: {
     resolveAlias: {
       ...databaseUrlAlias(),

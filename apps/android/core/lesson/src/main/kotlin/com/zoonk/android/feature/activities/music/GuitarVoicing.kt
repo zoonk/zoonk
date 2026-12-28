@@ -15,6 +15,9 @@ object Guitar {
 
     val unplayed: GuitarVoicing = tuning.map { null }
 
+    /** Every string played without a finger on it, which is how a guitar rests. */
+    val loose: GuitarVoicing = tuning.map { 0 }
+
     private const val HAND_SPAN = 4
     private const val MAX_FINGERS = 4
     private const val HIGHEST_POSITION = 10

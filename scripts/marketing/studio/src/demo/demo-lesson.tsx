@@ -185,6 +185,7 @@ function DemoLessonPlayer({ answered, back, language, lesson, tutor }: DemoLesso
       canDo: null,
       chapter: null,
       description: lesson.title,
+      drawing: lesson.drawing,
       id: DEMO_LESSON_ID,
       language,
       level: "beginner",

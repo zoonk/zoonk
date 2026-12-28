@@ -8,7 +8,6 @@ import { z } from "zod";
 import { DARK_PIECE_SURFACE, type Theme, blurFocus, loadCapture } from "../still-capture.mts";
 import { type StoreMarket } from "../studio/src/store/store-frames.ts";
 import { MARKET_SAMPLES } from "../studio/src/store/store-markets.ts";
-import { pick } from "./capture-demos.mts";
 import { SCALE, captureLayouts, spreadOnly } from "./capture-layouts.mts";
 
 const samples = [
@@ -61,8 +60,11 @@ export async function nameTwoLayers(page: Page) {
     .length(2)
     .parse(JSON.parse(layers ?? "[]"));
 
-  for (const label of labels) {
-    await pick(page, label);
+  const card = (name: string) => page.getByRole("button", { exact: true, name });
+
+  for (const [index, label] of labels.entries()) {
+    await card(String(index + 1)).click();
+    await card(label).click();
   }
 }
 
@@ -145,15 +147,48 @@ async function saveSection(page: Page, image: Buffer, out: string) {
   const box = await page.locator("[data-slot=activity-canvas]").boundingBox();
 
   if (!box) {
-    throw new Error("Missing diagram labels");
+    throw new Error("Missing layer names");
   }
 
-  const top = Math.floor(box.y + box.height - 168);
-
   await sharp(image)
-    .extract({ height: SCALE * 155, left: SCALE * 28, top: top * SCALE, width: SCALE * 304 })
+    .extract({
+      height: Math.floor(box.height) * SCALE,
+      left: Math.ceil(box.x) * SCALE,
+      top: Math.ceil(box.y) * SCALE,
+      width: Math.floor(box.width) * SCALE,
+    })
     .toFile(join(out, "layers.png"));
 }
+/** The piano alone, cut from the lesson it's in. */
+async function saveKeys({
+  clip,
+  image,
+  out,
+  page,
+}: {
+  clip: { x: number; y: number };
+  image: Buffer;
+  out: string;
+  page: Page;
+}) {
+  const keys = await page.locator("[data-slot=piano-keyboard]").boundingBox();
+
+  if (!keys) {
+    throw new Error("No piano");
+  }
+
+  await mkdir(join(out, "..", "art"), { recursive: true });
+
+  await sharp(image)
+    .extract({
+      height: Math.round(keys.height * SCALE),
+      left: Math.round((keys.x - clip.x) * SCALE),
+      top: Math.round((keys.y - clip.y) * SCALE),
+      width: Math.round(keys.width * SCALE),
+    })
+    .toFile(join(out, "..", "art", "keys.png"));
+}
+
 export async function captureScenes({
   base,
   browser,
@@ -228,26 +263,15 @@ export async function captureScenes({
       }
 
       if (!spreadOnly(name)) {
-        const image = await screenshot({
-          clip: await crop(page, name, height),
-          path: join(out, `${name}.png`),
-        });
+        const clip = await crop(page, name, height);
+        const image = await screenshot({ clip, path: join(out, `${name}.png`) });
 
         if (name === "earth") {
           await saveSection(page, image, out);
         }
 
         if (name === "lesson" && locale === "en") {
-          await mkdir(join(out, "..", "art"), { recursive: true });
-
-          await sharp(image)
-            .extract({
-              height: 144 * SCALE,
-              left: 32 * SCALE,
-              top: 284 * SCALE,
-              width: 296 * SCALE,
-            })
-            .toFile(join(out, "..", "art", "keys.png"));
+          await saveKeys({ clip, image, out, page });
         }
       }
 

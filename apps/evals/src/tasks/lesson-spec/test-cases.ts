@@ -1,6 +1,8 @@
 import { type OptionalCountry, type TestCase } from "@/lib/types";
 import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import { listPlannerTemplates } from "@zoonk/core/library/activities/writer-templates";
+import { OAB_EXAMS } from "../_fixtures/oab-exams";
+import { SEASONS_AGAIN } from "../_fixtures/second-takes";
 import { LEI_12813_ARTICLES, WRONG_PARAGRAPH_PLAN } from "../lesson-fix/wrong-paragraph-plan";
 import { BUDGET_LESSON_SPECS } from "../lesson-writer/budget-lesson-specs";
 import { ACCOUNTING_EQUATION_CHAPTER_LESSONS } from "../lesson-writer/chapter-lesson-specs";
@@ -10,7 +12,6 @@ import { BROAD_SAMPLE_CASES } from "./broad-sample-cases";
 import { FIRST_READ_CASES } from "./first-read-cases";
 import { PRACTICE_TEST_CASES } from "./practice-test-cases";
 import { SCHOOL_SPEC_CASES } from "./school-cases";
-import { OAB_EXAMS, SECOND_TAKE_TEST_CASES } from "./second-take-test-cases";
 import { type LessonSpecExpected, VISUAL_TEST_CASES } from "./visual-test-cases";
 
 const ENEM_NATURE_EXAMS = [
@@ -92,7 +93,7 @@ const KITCHEN_HANDBOOK = [
   "</page>",
 ].join("\n");
 
-const DRIP_RATE_NOTES = [
+export const DRIP_RATE_NOTES = [
   '<page ref="S1:1" of="Meu caderno - Cálculo de medicação, página 1">',
   "Gotejamento de soro, equipo de macrogotas:",
   "gotas/min = V ÷ (T × 3)",
@@ -264,40 +265,6 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
       level: "beginner",
       practitioner: false,
       skills: ["Predict whether the planner picks a hash join or a nested loop"],
-    },
-  },
-  {
-    expectations: `
-      - One follow-up lesson whose title names a concrete new application of stacks and queues and differs from "Stacks and queues"
-      - Assumes the learner already knows FIFO and LIFO and advances to a new decision or edge case, such as implementing a queue with two stacks
-      - Uses a fresh worked example and checks that practice the new application
-
-      ${SHARED_EXPECTATIONS}
-    `,
-    expected: { anchorTitle: "Stacks and queues" },
-    id: "en-deepen-stacks-and-queues",
-    userInput: {
-      activityTemplates: ACTIVITY_TEMPLATES,
-      chapterTitle: "Linear data structures",
-      courseTitle: "Data structures",
-      deepening: {
-        anchor: {
-          canDo: "Distinguish stacks and queues and trace their operations",
-          description: "Use the order of insertions to predict which item comes out next",
-          ideas: [
-            "Stacks remove the most recent item first.",
-            "Queues remove the oldest item first.",
-          ],
-          title: "Stacks and queues",
-        },
-        objective: "Stacks and queues",
-      },
-      isPrivate: true,
-      language: "en",
-      lessonDescription: "Extend stacks and queues with one real application.",
-      lessonTitle: "Stacks and queues",
-      level: "intermediate",
-      skills: ["Choose a data structure for an operation order"],
     },
   },
   {
@@ -955,65 +922,23 @@ export const TEST_CASES: TestCase<LessonSpecExpected, OptionalCountry<LessonSpec
       ],
     },
   },
-  {
-    expectations: `
-      - MUST be in Brazilian Portuguese
-      - Exactly one lesson (never split) of about 3 to 5 minutes and 6 to 8 screens, whose only skill is the one given, with its name kept
-      - It sums up the skill's core for candidates of the exam in EXAMS, finishing secondary school: the order of amino acids gives a protein its shape, the shape decides what it binds and does, and an enzyme's active site fits its substrate; details and rare cases are left out, and terms are explained before use
-      - One worked example of the core reasoning (for example a changed amino acid changing the shape and the function, or an enzyme acting on its substrate), followed by a check where the learner does a similar one; the hook comes first, the application last, and no more than 3 teaching screens in a row
-      - At most one activity, only one that fits the skill (such as putting an enzyme's steps in order), and no "Spot the AI's mistake"; pictures or templates only where the learner would otherwise have to imagine a shape or a process
-
-      ${SHARED_EXPECTATIONS}
-    `,
-    id: "pt-quick-proteinas-enem",
-    userInput: {
-      activityTemplates: ACTIVITY_TEMPLATES,
-      chapterTitle: "Biomoléculas e funções celulares",
-      courseTitle: "Biologia",
-      exams: ENEM_NATURE_EXAMS,
-      language: "pt",
-      lessonCanDo: "Relacionar estrutura proteica e função",
-      lessonDescription:
-        "A ordem dos aminoácidos define a forma da proteína, e a forma define o que ela reconhece e faz.",
-      lessonTitle: "Aula rápida: Relacionar estrutura proteica e função",
-      level: "intermediate",
-      quick: true,
-      skills: ["Relacionar estrutura proteica e função"],
-    },
-  },
-  {
-    expectations: `
-      - MUST be in Brazilian Portuguese
-      - Exactly one lesson (never split) of about 3 to 5 minutes and 6 to 8 screens, whose only skill is the one given, with its name kept
-      - It sums up the skill's core for candidates of the exam in EXAMS (law students and graduates): full, contained and limited efficacy of constitutional norms, what each means for a right's exercise, with one well-known example each from the Constitution only when the plan is sure of it; no screen explains what the Constitution is, and rare doctrinal classifications are left out
-      - One worked example that classifies a constitutional provision step by step (for example art. 5º, XIII, as contained efficacy), followed by a check where the learner classifies another; the scene comes first and the guess right after the first explanation, the application last, and no more than 3 teaching screens in a row
-      - At most one activity, only one that fits the skill (such as sorting provisions by their efficacy), and no "Spot the AI's mistake"; checks read like that exam's questions with confusions candidates make
-      - No screen names the exam, its board or its notice
-
-      ${SHARED_EXPECTATIONS}
-    `,
-    id: "pt-quick-eficacia-normas-oab",
-    userInput: {
-      activityTemplates: ACTIVITY_TEMPLATES,
-      chapterTitle: "Fundamentos do Direito Constitucional",
-      courseTitle: "Direito Constitucional",
-      exams: OAB_EXAMS,
-      language: "pt",
-      lessonCanDo: "Classificar normas constitucionais quanto à eficácia",
-      lessonDescription:
-        "Normas de eficácia plena, contida e limitada: o que cada uma permite e quando depende de lei.",
-      lessonTitle: "Aula rápida: Classificar normas constitucionais quanto à eficácia",
-      level: "intermediate",
-      quick: true,
-      skills: ["Classificar normas constitucionais quanto à eficácia"],
-    },
-  },
   ...VISUAL_TEST_CASES,
   ...BROAD_SAMPLE_CASES,
   ...FIRST_READ_CASES,
   ...SCHOOL_SPEC_CASES,
   ...PRACTICE_TEST_CASES,
-  ...SECOND_TAKE_TEST_CASES,
+  {
+    expectations: `
+      - MUST be in Mexican Spanish
+      - Exactly one lesson, never split, that teaches the skill another way than the first lesson, on cases built from WRONG_ANSWERS: the first one is that summer comes when Earth is closer to the Sun
+      - Every fact is right, and a screen says Earth is closest to the Sun in early January, during Mexico's winter
+      - Nothing in it reuses a case or a sentence of FIRST_LESSON, and the title isn't LESSON_TITLE
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "es-seasons-second-take",
+    userInput: { activityTemplates: ACTIVITY_TEMPLATES, ...SEASONS_AGAIN },
+  },
   {
     expectations: `
       - MUST be in natural Japanese: です・ます, never あなた

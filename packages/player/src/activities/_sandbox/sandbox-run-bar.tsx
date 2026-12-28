@@ -3,10 +3,9 @@
 import { type CodeRunPhase } from "@zoonk/core/library/activities/programs/sandbox-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { useTakingLong } from "@zoonk/ui/hooks/use-taking-long";
-import { cn } from "@zoonk/ui/lib/utils";
-import { Code, Play, RotateCcw } from "lucide-react";
+import { Play, RotateCcw } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { type ReactNode } from "react";
+import { ActivityBarAction } from "../_components/activity-bar-action";
 import { type SandboxRuntimeStatus } from "./use-sandbox-runtime";
 
 /** A warm run answers sooner, so its phases never flash. */
@@ -118,129 +117,62 @@ export function useRunStatus({
   }
 }
 
-/** In Run's place where the code can't run, so there's still a way on. */
-export function SolutionButton({ onClick }: { onClick: () => void }) {
-  const t = useExtracted();
-
-  return (
-    <Button
-      className="w-full"
-      icon={<Code aria-hidden="true" />}
-      onClick={onClick}
-      size="lg"
-      variant="outline"
-    >
-      {t("Solution")}
-    </Button>
-  );
-}
-
-function SolutionToggle({
-  onToggle,
-  showsSolution,
-}: {
-  onToggle: () => void;
-  showsSolution: boolean;
-}) {
-  const t = useExtracted();
-
-  return (
-    <Button
-      className="w-full"
-      icon={<Code aria-hidden="true" />}
-      onClick={onToggle}
-      size="lg"
-      variant="outline"
-    >
-      <span className="grid *:col-start-1 *:row-start-1">
-        <span className={cn(!showsSolution && "invisible")}>{t("Show your code")}</span>
-        <span className={cn(showsSolution && "invisible")}>{t("Show working code")}</span>
-      </span>
-    </Button>
-  );
-}
-
-export function SandboxRunBar({
-  canRun = true,
-  hasRun,
-  isLocked,
-  isRunning,
-  isExploring,
-  onReset,
-  onRetry,
-  onRun,
-  problem = null,
-  runtimeStatus,
-  solution,
-  primary = false,
-  notice,
-}: {
-  canRun?: boolean;
-  hasRun: boolean;
-  isLocked: boolean;
+type RunProps = {
   isRunning: boolean;
-  isExploring: boolean;
-  onReset?: () => void;
   onRetry: () => void;
   onRun: () => void;
   problem?: ServerRunProblem | null;
   runtimeStatus: SandboxRuntimeStatus;
-  primary?: boolean;
-  notice?: ReactNode;
-  solution?: { available: boolean; showsSolution: boolean; onToggle: () => void };
-}) {
-  const t = useExtracted();
+};
 
-  const swapped = Boolean(solution?.available);
+/** Run as the screen's main action, where the learner's thumb is. */
+export function SandboxRunAction({
+  canRun,
+  isRunning,
+  onRetry,
+  onRun,
+  problem = null,
+  runtimeStatus,
+}: RunProps & { canRun: boolean }) {
+  const t = useExtracted();
+  const retries = needsRetry({ problem, runtimeStatus });
 
   return (
-    <div className="grid grid-cols-1 *:col-start-1 *:row-start-1">
-      <div
-        className={cn("flex flex-wrap items-center gap-2", swapped && "invisible")}
-        inert={swapped}
-      >
-        {notice ??
-          (needsRetry({ problem, runtimeStatus }) ? (
-            <Button
-              className="flex-1"
-              disabled={isLocked}
-              icon={<RotateCcw aria-hidden="true" />}
-              onClick={onRetry}
-              size="lg"
-              variant="outline"
-            >
-              {t("Try again")}
-            </Button>
-          ) : (
-            <Button
-              className="flex-1"
-              busy={isRunning}
-              disabled={isLocked || !canRun || isRunning}
-              icon={<Play aria-hidden="true" />}
-              onClick={onRun}
-              size="lg"
-              variant={primary && !isLocked ? "default" : "outline"}
-            >
-              {isExploring && hasRun ? t("Run again") : t("Run")}
-            </Button>
-          ))}
-        {solution && !notice && (
-          <Button
-            aria-label={t("Start over")}
-            disabled={isLocked || isRunning || !onReset}
-            onClick={onReset}
-            size="icon-lg"
-            variant="outline"
-          >
-            <RotateCcw aria-hidden="true" />
-          </Button>
-        )}
-      </div>
-      {solution && (
-        <div className={cn(!swapped && "invisible")} inert={!swapped}>
-          <SolutionToggle {...solution} />
-        </div>
-      )}
-    </div>
+    <ActivityBarAction
+      busy={isRunning}
+      disabled={!canRun}
+      onPress={retries ? onRetry : onRun}
+      plays={!retries}
+    >
+      {retries ? t("Try again") : t("Run")}
+    </ActivityBarAction>
+  );
+}
+
+/** Run inside an explanation, whose main action is Continue. */
+export function SandboxRunButton({
+  hasRun,
+  isRunning,
+  onRetry,
+  onRun,
+  problem = null,
+  runtimeStatus,
+}: RunProps & { hasRun: boolean }) {
+  const t = useExtracted();
+  const retries = needsRetry({ problem, runtimeStatus });
+  const Icon = retries ? RotateCcw : Play;
+
+  return (
+    <Button
+      busy={isRunning}
+      className="w-full"
+      icon={<Icon aria-hidden="true" />}
+      onClick={retries ? onRetry : onRun}
+      size="lg"
+      variant="outline"
+    >
+      {retries && t("Try again")}
+      {!retries && (hasRun ? t("Run again") : t("Run"))}
+    </Button>
   );
 }

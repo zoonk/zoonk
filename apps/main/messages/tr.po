@@ -1368,6 +1368,18 @@ msgctxt "marketing.bKXldE"
 msgid "Three minutes in, <em>you’re doing it.</em>"
 msgstr "Üç dakika sonra, <em>öğrenmeye başladın bile.</em>"
 
+#. A course page's description in search results. {description} is one or two whole sentences on what the course teaches.
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/page.tsx
+msgctxt "tDQzCI"
+msgid "{description} Start free."
+msgstr "{description} Ücretsiz başla."
+
+#. [exam-year] An exam page's title in search results: {title} is a whole phrase such as “SAT Prep Course Online”, and {year} the next exam's, such as 2027. Put the year where people in your country type it.
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/page.tsx
+msgctxt "a-DceQ"
+msgid "{title} {year}"
+msgstr "{title} {year}"
+
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/page.tsx
 msgctxt "ZgXJH0"
 msgid "{description} An online course in short lessons, with a study plan that starts from what you already know. Start free."
@@ -2648,11 +2660,6 @@ msgid "The whole course"
 msgstr "Kursun tamamı"
 
 #: src/components/catalog-site/course-outline-section.tsx
-msgctxt "marketing.QDqjHG"
-msgid "What’s on the test"
-msgstr "Sınavda neler var"
-
-#: src/components/catalog-site/course-outline-section.tsx
 msgctxt "marketing.PllRqz"
 msgid "What it covers"
 msgstr "Kapsamı"
@@ -2804,6 +2811,61 @@ msgstr "İlk dersin"
 msgctxt "marketing.g7SO0E"
 msgid "Written for <em>where you are.</em>"
 msgstr "Tam da bulunduğun <em>seviyeye göre.</em>"
+
+#: src/components/catalog-site/exam-facts.tsx
+msgctxt "marketing.xuAlmp"
+msgid "Exam date"
+msgstr "Sınav tarihi"
+
+#. An exam's probable date, which its organizer can still move.
+#: src/components/catalog-site/exam-facts.tsx
+msgctxt "marketing.ggLQ85"
+msgid "Expected {date}"
+msgstr "Beklenen tarih: {date}"
+
+#. Before the name of the organization that runs an exam.
+#: src/components/catalog-site/exam-facts.tsx
+msgctxt "marketing.BiCRDT"
+msgid "Run by"
+msgstr "Düzenleyen"
+
+#. [assessment-count] How many questions a part or subject has on the exam.
+#: src/components/catalog-site/exam-syllabus.tsx
+msgctxt "marketing.UIUcbm"
+msgid "{count, plural, one {# question} other {# questions}}"
+msgstr "{count, plural, other {# soru}}"
+
+#. Under an exam subject that only the candidates for some jobs or specialties sit. {options} lists them.
+#: src/components/catalog-site/exam-syllabus.tsx
+msgctxt "marketing.CH8UER"
+msgid "Only for {options}"
+msgstr "Yalnızca {options} için"
+
+#: src/components/catalog-site/exam-syllabus.tsx
+msgctxt "marketing.I9qdpO"
+msgid "Pick up to {count, number}"
+msgstr "En fazla {count, number} seç"
+
+#: src/components/catalog-site/exam-syllabus.tsx
+msgctxt "marketing.RkaeEV"
+msgid "Pick {count, number}"
+msgstr "{count, number} seç"
+
+#: src/components/catalog-site/exam-syllabus.tsx
+msgctxt "marketing.R9RxR-"
+msgid "{count, plural, one {Show # more} other {Show # more}}"
+msgstr "{count, plural, one {# tane daha göster} other {# tane daha göster}}"
+
+#: src/components/catalog-site/exam-syllabus.tsx
+msgctxt "marketing.4xVQux"
+msgid "What’s on the exam"
+msgstr "Sınavda neler var"
+
+#. Link to the official document that announces an exam and says what's on it (in Brazil, the “edital”). Use the word candidates use for it.
+#: src/components/catalog-site/exam-syllabus.tsx
+msgctxt "marketing.-8fX-k"
+msgid "Official guide"
+msgstr "İlan"
 
 #: src/components/catalog-site/lesson-opening.tsx
 msgctxt "4NMpnC"
@@ -3384,9 +3446,9 @@ msgid "Type a goal, get a study plan and learn with short lessons."
 msgstr "Bir hedef belirle, çalışma planı al ve kısa derslerle öğren."
 
 #: src/components/marketing/app-download/download-page.tsx
-msgctxt "marketing.AlFQiL"
-msgid "A lesson about the layers of Earth in the iPhone app."
-msgstr "iPhone uygulamasında Dünya’nın katmanlarıyla ilgili bir ders."
+msgctxt "marketing.uWk1si"
+msgid "A lesson on sound waves in the iPhone app, with two waves that cancel out."
+msgstr "iPhone uygulamasında ses dalgaları dersi: iki dalga birbirini yok ediyor."
 
 #: src/components/marketing/app-download/download-page.tsx
 msgctxt "marketing.RRgO4I"
@@ -3515,11 +3577,10 @@ msgid "Lessons you’ll actually finish."
 msgstr "Gerçekten tamamlayacağın dersler."
 
 #: src/components/marketing/features-wall.tsx
-#: src/components/marketing/pages/hands-on-tools.tsx
 #: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.3gPL0I"
-msgid "A lesson on the layers of Earth, with names to place on a diagram."
-msgstr "Dünya’nın katmanlarını ve şemaya yerleştirilecek adları anlatan bir ders."
+msgctxt "marketing.dxRYMT"
+msgid "A lesson on the layers of Earth: match each number on the picture to its name."
+msgstr "Dünya’nın katmanlarıyla ilgili bir ders: görseldeki her sayıyı doğru katman adıyla eşleştir."
 
 #: src/components/marketing/features-wall.tsx
 msgctxt "marketing.h_s6L2"
@@ -3548,10 +3609,11 @@ msgid "See if you’re ready before it counts."
 msgstr "İş ciddiye binmeden hazır olup olmadığını gör."
 
 #: src/components/marketing/features-wall.tsx
-#: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.PU33TV"
-msgid "Brazil selected on a map of the Americas."
-msgstr "Amerika kıtalarının haritasında seçili Brezilya."
+#: src/components/marketing/pages/hands-on-ideas.tsx
+#: src/components/marketing/solutions-index.tsx
+msgctxt "marketing.i_-3Nh"
+msgid "A lesson on sound waves: two waves that cancel out, and why nothing is left."
+msgstr "Ses dalgaları dersi: iki dalga birbirini yok ediyor ve neden geriye bir şey kalmadığı görülüyor."
 
 #: src/components/marketing/features-wall.tsx
 #: src/components/marketing/pages/short-lessons.tsx
@@ -3561,6 +3623,7 @@ msgstr "Piyanoda tek bir notayı değiştirerek Do majörü Do minöre dönüşt
 
 #: src/components/marketing/features-wall.tsx
 #: src/components/marketing/pages/hands-on-ideas.tsx
+#: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.gnog4v"
 msgid "A recorded request with the last question underlined and its effect explained."
 msgstr "Son sorusu altı çizili, kaydedilmiş bir rica ve etkisinin açıklaması."
@@ -3630,25 +3693,17 @@ msgctxt "SFqn9B"
 msgid "Try a lesson"
 msgstr "Bir ders dene"
 
-#. The home page, over lesson tools the visitor can play with. <em> marks the part on its own line.
+#. Over a drawing from a lesson that the visitor plays with: first they press and watch it move, then they move a part of it. <em> marks the part on its own line.
 #: src/components/marketing/home-play.tsx
-msgctxt "marketing.x_sx2t"
-msgid "Learn <em>by doing.</em>"
-msgstr "Yaparak <em>öğren.</em>"
+msgctxt "marketing.FfiUPx"
+msgid "See it move. <em>Then move it.</em>"
+msgstr "Hareketini izle. <em>Sonra sen oynat.</em>"
 
-#. The home page, over a piano, a triangle and a curve that respond to the visitor. “Go on” invites them to try.
+#. The home page, over a drawing from a lesson that the visitor can press and move. The lesson isn't named: it's right below.
 #: src/components/marketing/home-play.tsx
-msgctxt "marketing.L8w3JR"
-msgid "Play a chord. Drag a corner. Lessons give you things to move, and so does this page. Go on."
-msgstr "Bir akor çal. Bir köşeyi sürükle. Derslerde hareket ettireceğin şeyler var, bu sayfada da. Hadi dene."
-
-#. Over piano keys the visitor can press on the home page.
-#. Over piano keys the visitor can press.
-#: src/components/marketing/home-play.tsx
-#: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.CKswDk"
-msgid "Turn C major into C minor."
-msgstr "Do majör akoru do minöre çevir."
+msgctxt "marketing.0vA0tK"
+msgid "A page describes it and a video shows it once. In your lessons, you change one thing and see what happens. Try this one."
+msgstr "Bir sayfa anlatır, bir video bir kez gösterir. Derslerinde ise bir şeyi değiştirir ve ne olduğunu görürsün. Bunu dene."
 
 #. The home page, over a picture of a plan: the visitor says the goal, Zoonk makes the plan. <em> marks the part on its own line.
 #: src/components/marketing/home-posters.tsx
@@ -4002,9 +4057,9 @@ msgid "Conversation practice"
 msgstr "Konuşma pratiği"
 
 #: src/components/marketing/marketing-names.ts
-msgctxt "marketing.xl_2J1"
-msgid "Try it in the lesson and see how you did"
-msgstr "Derste dene, nasıl yaptığını gör"
+msgctxt "marketing.HRRpR1"
+msgid "Watch it move, then move it yourself"
+msgstr "Hareketini izle, sonra kendin oynat"
 
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.tfYhLX"
@@ -4377,22 +4432,6 @@ msgctxt "marketing.dDDp0-"
 msgid "Conversation practice out loud, before the real one | Zoonk"
 msgstr "Gerçek konuşmadan önce sesli konuşma pratiği | Zoonk"
 
-#. On the Hands-on practice page, over a lesson that hears the learner's own guitar through the microphone. <em> marks the part on its own line.
-#: src/components/marketing/pages/hands-on-ideas.tsx
-msgctxt "marketing.iXVXA8"
-msgid "Pick up your guitar. <em>The lesson hears you.</em>"
-msgstr "Gitarını eline al. <em>Ders seni dinliyor.</em>"
-
-#: src/components/marketing/pages/hands-on-ideas.tsx
-msgctxt "marketing.1iV6BZ"
-msgid "Play the note on the screen, and the next one comes up. It works with a piano, a violin, a trumpet or your voice too."
-msgstr "Ekrandaki notayı çal, sıradaki gelsin. Piyano, keman, trompet ya da kendi sesinle de olur."
-
-#: src/components/marketing/pages/hands-on-ideas.tsx
-msgctxt "marketing.2F6gp1"
-msgid "A tune in a guitar lesson: the notes already played are checked off, and the next one shows where your finger goes."
-msgstr "Bir gitar dersindeki ezgi: çalınan notalar işaretlenmiş, sıradaki nota parmağını nereye koyacağını gösteriyor."
-
 #. Over a lesson where the learner records a short speech and gets feedback on it. <em> marks the part on its own line.
 #: src/components/marketing/pages/hands-on-ideas.tsx
 msgctxt "marketing._rbT-7"
@@ -4404,22 +4443,33 @@ msgctxt "marketing.gj1HXR"
 msgid "Record what you’d say to your team. See which words made it clear how someone could help."
 msgstr "Ekibine ne söyleyeceğini kaydet. Birinin nasıl yardımcı olabileceğini hangi kelimelerin açıkça anlattığını gör."
 
-#. Over a physics experiment in a lesson: two rods, one of them charged, near strips of paper. <em> marks the part on its own line.
+#. Over a lesson on sound waves: two equal sounds, one half a wave later, cancel out. <em> marks the part on its own line.
 #: src/components/marketing/pages/hands-on-ideas.tsx
-msgctxt "marketing.OXCiFA"
-msgid "Which rod <em>attracts the paper?</em>"
-msgstr "Hangi çubuk <em>kâğıdı çeker?</em>"
+msgctxt "marketing.ip_77f"
+msgid "Add two sounds. <em>Get silence.</em>"
+msgstr "İki sesi topla. <em>Sessizlik olsun.</em>"
 
 #: src/components/marketing/pages/hands-on-ideas.tsx
-msgctxt "marketing.iGxfKC"
-msgid "The fan moves the paper too. Turn it off, bring the rods closer and compare the two strips."
-msgstr "Vantilatör kağıdı da hareket ettiriyor. Kapat, çubukları birbirine yaklaştır ve iki kağıt şeridini karşılaştır."
+msgctxt "marketing.sOnYlN"
+msgid "Slide one wave along the other until they cancel out. It’s what noise-canceling headphones do."
+msgstr "Bir dalgayı diğerinin yanında kaydır, birbirlerini yok etsinler. Gürültü engelleyici kulaklıklar da bunu yapar."
+
+#. Over a business lesson about word of mouth, on a drawing of customers who tell others. <em> marks the part on its own line.
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.ZxPGs4"
+msgid "Will people <em>tell their friends?</em>"
+msgstr "İnsanlar bunu <em>arkadaşlarına anlatır mı?</em>"
 
 #: src/components/marketing/pages/hands-on-ideas.tsx
-#: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.DUuLRu"
-msgid "An experiment with the fan off and two rods held close to strips of paper."
-msgstr "Vantilatör kapalıyken iki çubuğun kağıt şeritlerine yaklaştırıldığı bir deney."
+msgctxt "marketing.aI_Tmz"
+msgid "Choose how many customers pass it on, then watch the word spread or die out, round after round."
+msgstr "Kaç müşterinin anlatacağını seç, sonra haberin tur tur yayılmasını ya da sönmesini izle."
+
+#: src/components/marketing/pages/hands-on-ideas.tsx
+#: src/components/marketing/solutions-index.tsx
+msgctxt "marketing.2Rtn_R"
+msgid "A lesson on word of mouth: columns of people that double with every round."
+msgstr "Ağızdan ağıza yayılma dersi: her turda iki katına çıkan insan sütunları."
 
 #. Over a drawing lesson: a mug drawn from a rectangle, an oval and a handle. <em> marks the part on its own line.
 #: src/components/marketing/pages/hands-on-ideas.tsx
@@ -4433,27 +4483,9 @@ msgid "Sketch on the screen or take a photo of your drawing. Compare it with the
 msgstr "Ekranda çiz ya da çiziminin fotoğrafını çek. Örnekle karşılaştır ve kulpun kupayla nerede birleştiğini gör."
 
 #: src/components/marketing/pages/hands-on-ideas.tsx
-#: src/components/marketing/pages/hands-on-tools.tsx
 msgctxt "marketing.P-S6dQ"
 msgid "A hand-drawn mug beside the lesson’s rectangle, oval and curved handle."
 msgstr "Ders örneğindeki dikdörtgen, oval ve kıvrımlı kulpun yanında elle çizilmiş bir kupa."
-
-#. Over a lesson where a small business splits a budget between a stall at a fair and ads. <em> marks the part on its own line.
-#: src/components/marketing/pages/hands-on-ideas.tsx
-msgctxt "marketing._cnggi"
-msgid "Plan what to spend <em>at a fair.</em>"
-msgstr "Panayır için plan yap. <em>Harcamalarını belirle.</em>"
-
-#: src/components/marketing/pages/hands-on-ideas.tsx
-msgctxt "marketing.tcSHiH"
-msgid "How much would you spend on a stall at a local fair? Try a few amounts and see what’s left for ads."
-msgstr "Yerel bir panayırda tezgâha ne kadar harcardın? Birkaç farklı tutar dene ve reklama ne kadar kaldığını gör."
-
-#: src/components/marketing/pages/hands-on-ideas.tsx
-#: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.-D-UU-"
-msgid "A budget with amounts you can change for a market stall and ads."
-msgstr "Tutarlarını değiştirebileceğin bir pazar tezgâhı ve reklam bütçesi."
 
 #. On the Hands-on practice page, over a creative writing lesson that marks the learner's best line. <em> marks the part on its own line.
 #: src/components/marketing/pages/hands-on-ideas.tsx
@@ -4489,15 +4521,15 @@ msgid "practice public speaking"
 msgstr "Topluluk önünde konuşma pratiği yapmak"
 
 #: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.BDzQtj"
-msgid "Play your own guitar or piano and the lesson listens. Practice public speaking, write a story, run an experiment or have a conversation. Start free."
-msgstr "Kendi gitarını ya da piyanonu çal, ders seni dinlesin. Topluluk önünde konuşma pratiği yap, hikâye yaz, deney yap ya da sohbet et. Ücretsiz başla."
+msgctxt "marketing.pMvkyL"
+msgid "See how things work on a drawing that moves, then move it yourself. Play your own guitar or piano, practice public speaking, write a story or have a conversation. Start free."
+msgstr "Bir şeyin nasıl işlediğini hareketli bir çizimde gör, sonra kendin oynat. Kendi gitarını ya da piyanonu çal, topluluk önünde konuşma pratiği yap, hikâye yaz ya da sohbet et. Ücretsiz başla."
 
-#. Under the Hands-on practice page's headline “Try it yourself”, over a piano the visitor can play.
+#. Under the Hands-on practice page's headline “Try it yourself”, over a drawing from a lesson on tides that the visitor can press and move.
 #: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.dCY-Dn"
-msgid "Play a chord, run an experiment or give a speech, right in the lesson."
-msgstr "Dersin içinde bir akor çal, deney yap ya da konuşma yap."
+msgctxt "marketing.uw3ksD"
+msgid "Lessons show you how things work, then let you move them. Start with the tides."
+msgstr "Dersler bir şeyin nasıl işlediğini gösterir, sonra onu sen oynatırsın. Gelgitle başla."
 
 #. Headline about practicing what the lesson just taught. End with a short highlighted phrase that fits a phone.
 #: src/components/marketing/pages/hands-on-practice.tsx
@@ -4505,16 +4537,10 @@ msgctxt "marketing.L1qmJA"
 msgid "Try it <em>yourself.</em>"
 msgstr "Dersi <em>kendin dene.</em>"
 
-#. Example goal after “I want to”.
 #: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.f3PWfc"
-msgid "learn to play the piano"
-msgstr "piyano çalmayı öğrenmek"
-
-#: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.u_vUlq"
-msgid "A hint shows you where to start. Ask for another if you need it, then try again."
-msgstr "Bir ipucu nereden başlayacağını gösterir. İhtiyacın olursa bir tane daha iste, sonra tekrar dene."
+msgctxt "marketing.t66d8T"
+msgid "The lesson tells you what to change, and you try again as often as you like. You can also ask your personal tutor."
+msgstr "Ders neyi değiştireceğini söyler ve istediğin kadar tekrar denersin. Kişisel öğretmenine de sorabilirsin."
 
 #: src/components/marketing/pages/hands-on-practice.tsx
 msgctxt "marketing.4WU9I8"
@@ -4522,14 +4548,14 @@ msgid "What if I get stuck?"
 msgstr "Takılırsam ne olur?"
 
 #: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.2sFVjl"
-msgid "The lesson picks the tool that fits what you’re learning: a piano for chords, a map for geography, a code editor for programming."
-msgstr "Ders, öğrendiğin konuya uygun aracı seçer: akorlar için piyano, coğrafya için harita, programlama için kod düzenleyici."
+msgctxt "marketing.eKJsS7"
+msgid "Most lessons teach one idea on a drawing you press and move. Some things you learn only by doing them, so in those lessons you play an instrument, write code, write a text or talk out loud."
+msgstr "Derslerin çoğu tek bir kavramı, başlatıp oynattığın bir çizimle öğretir. Bazı şeyler ancak yaparak öğrenilir; o derslerde enstrüman çalar, kod yazar, metin yazar ya da sesli konuşursun."
 
 #: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.NjHH3o"
-msgid "Which tools will I use?"
-msgstr "Hangi araçları kullanacağım?"
+msgctxt "marketing.t5EJF8"
+msgid "What will I do in a lesson?"
+msgstr "Bir derste ne yapacağım?"
 
 #: src/components/marketing/pages/hands-on-practice.tsx
 msgctxt "marketing.33kUsr"
@@ -4541,146 +4567,149 @@ msgctxt "marketing.Upq1zR"
 msgid "Which instruments can I learn?"
 msgstr "Hangi enstrümanları öğrenebilirim?"
 
-#. The Hands-on practice page's problem, then what lessons do. <back> marks the first sentence, drawn lighter.
+#. The Hands-on practice page: how a page and a video teach, then what lessons do. <back> marks the first sentence, drawn lighter.
 #: src/components/marketing/pages/hands-on-practice.tsx
-msgctxt "marketing.QzuMVs"
-msgid "<back>You don’t learn the piano by reading about it.</back> So in your lessons, you play."
-msgstr "<back>Piyano çalmayı okuyarak öğrenemezsin.</back> Bu yüzden derslerinde çalarsın."
+msgctxt "marketing.7paEIA"
+msgid "<back>A page tells you. A video shows you.</back> In a lesson, you make it happen."
+msgstr "<back>Bir sayfa anlatır. Bir video gösterir.</back> Derste ise bunu sen yaparsın."
 
 #: src/components/marketing/pages/hands-on-practice.tsx
 msgctxt "marketing.T4DJCn"
 msgid "Hands-on practice in your lessons | Zoonk"
 msgstr "Derslerinde uygulamalı pratik | Zoonk"
 
-#. On the Hands-on practice page, over simulations: the learner changes one value and sees the result. <em> marks the part on its own line.
+#. On the Hands-on practice page, over a lesson that hears the learner's own guitar through the microphone. <em> marks the part on its own line.
 #: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.UIm1nv"
-msgid "Change one thing. <em>See what happens.</em>"
-msgstr "Bir şeyi değiştir. <em>Sonucunu gör.</em>"
-
-#. On the Hands-on practice page, over a curve with a slider: the angle of a throw decides how far it goes. The visitor can move it.
-#: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.lAHHZB"
-msgid "Which angle throws a ball the farthest? Move the slider and find out."
-msgstr "Topu en uzağa hangi açı fırlatır? Kaydırıcıyı hareket ettirip sonucu gör."
+msgctxt "marketing.iXVXA8"
+msgid "Pick up your guitar. <em>The lesson hears you.</em>"
+msgstr "Gitarını eline al. <em>Ders seni dinliyor.</em>"
 
 #: src/components/marketing/pages/hands-on-tools.tsx
-#: src/components/marketing/pages/short-lessons.tsx
-#: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.WNQ21J"
-msgid "A slider changes the discount and shows the bike’s new price."
-msgstr "Kaydırıcı indirimi değiştirir ve bisikletin yeni fiyatını gösterir."
+msgctxt "marketing.1iV6BZ"
+msgid "Play the note on the screen, and the next one comes up. It works with a piano, a violin, a trumpet or your voice too."
+msgstr "Ekrandaki notayı çal, sıradaki gelsin. Piyano, keman, trompet ya da kendi sesinle de olur."
 
 #: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.1gqHHQ"
-msgid "Find a country by its coast"
-msgstr "Kıyı çizgisinden ülkeyi bul"
+msgctxt "marketing.2F6gp1"
+msgid "A tune in a guitar lesson: the notes already played are checked off, and the next one shows where your finger goes."
+msgstr "Bir gitar dersindeki ezgi: çalınan notalar işaretlenmiş, sıradaki nota parmağını nereye koyacağını gösteriyor."
 
-#. A lesson tool: maps to explore.
+#. Over piano keys the visitor can press.
 #: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.EFWGgA"
-msgid "Maps"
-msgstr "Haritalar"
-
-#: src/components/marketing/pages/hands-on-tools.tsx
-#: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.2OUEbB"
-msgid "A lesson’s screen on SQL: a query and the table it answers with."
-msgstr "SQL dersi ekranı: bir sorgu ve sorgunun cevapladığı tablo."
+msgctxt "marketing.CKswDk"
+msgid "Turn C major into C minor."
+msgstr "Do majör akoru do minöre çevir."
 
 #: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.GRjP2b"
-msgid "Write it, run it, fix it"
-msgstr "Yaz, çalıştır, düzelt"
+msgctxt "marketing.jNOQ6B"
+msgid "When a player is offside"
+msgstr "Bir oyuncu ne zaman ofsayttır"
 
-#. A lesson tool: writing and running code.
+#. A subject of a lesson: the sport with a goalkeeper. “Football” in most languages.
 #: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.h2vipu"
-msgid "Code"
-msgstr "Kod"
-
-#: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.EsbW2l"
-msgid "Draw on the screen or on paper"
-msgstr "Ekrana ya da kâğıda çiz"
-
-#. The subject of a lesson on drawing by hand.
-#: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.i9b7yO"
-msgid "Freehand drawing"
-msgstr "Elle çizim"
+msgctxt "marketing.HRVP4e"
+msgid "Soccer"
+msgstr "Futbol"
 
 #: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.mgeizN"
-msgid "Build a molecule, atom by atom"
-msgstr "Bir molekül oluştur, atom atom"
+msgctxt "marketing.ua7yz_"
+msgid "How two sounds cancel out"
+msgstr "İki ses birbirini nasıl yok eder"
 
-#. A lesson tool: building molecules.
+#. A school subject.
 #: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.y-PaiN"
-msgid "Chemistry"
-msgstr "Kimya"
-
-#: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.bxwJct"
-msgid "Drag a corner and its angles follow"
-msgstr "Bir köşeyi sürükle, açıları da değişsin"
-
-#. A lesson tool: shapes to move.
-#: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.LVl0kv"
-msgid "Geometry"
-msgstr "Geometri"
+msgctxt "marketing.KBaoR9"
+msgid "Physics"
+msgstr "Fizik"
 
 #: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.v7uipz"
-msgid "Keep both sides level"
-msgstr "İki tarafı da dengede tut"
+msgctxt "marketing.SR-ftr"
+msgid "Why far trees look smaller"
+msgstr "Uzaktaki ağaçlar neden küçük görünür"
 
-#. A lesson tool: a scale that balances an equation.
+#. The subject of a lesson: drawing things that look near or far.
 #: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.QSGqAa"
-msgid "Algebra"
-msgstr "Cebir"
-
-#: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.FZSPne"
-msgid "See the notes as you hear them"
-msgstr "Notaları duyarken gör"
-
-#. A lesson tool: sheet music that plays.
-#: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.JG-BXO"
-msgid "Sheet music"
-msgstr "Nota kâğıdı"
+msgctxt "marketing.gkp-tX"
+msgid "Perspective drawing"
+msgstr "Perspektif çizim"
 
 #: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.-qygnO"
-msgid "Put each name in its place"
-msgstr "Her ismi yerine koy"
+msgctxt "marketing.TQypyI"
+msgid "Why bread rises"
+msgstr "Ekmek neden kabarır"
 
-#. A lesson tool: pictures with parts to name.
+#. The subject of a lesson: making bread.
 #: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.7-XI7z"
-msgid "Diagrams"
-msgstr "Diyagramlar"
+msgctxt "marketing.64Ks9j"
+msgid "Baking"
+msgstr "Ekmek yapımı"
 
 #: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.NwNGe9"
-msgid "Split your money and see what’s left"
-msgstr "Paranı bölüştür, kalanı gör"
+msgctxt "marketing.dvWDfh"
+msgid "What an average tells you"
+msgstr "Ortalama ne söyler"
 
-#. A lesson tool: a budget to split.
+#. A school subject.
 #: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.mJeXSX"
-msgid "Budgets"
-msgstr "Bütçeler"
+msgctxt "marketing.dPgwrL"
+msgid "Math"
+msgstr "Matematik"
 
-#. On the Hands-on practice page, over cards of other tools lessons use, such as maps and code. <em> marks the part on its own line.
 #: src/components/marketing/pages/hands-on-tools.tsx
-msgctxt "marketing.sD1SYB"
-msgid "A tool for <em>every subject.</em>"
-msgstr "<em>Her konuya</em> uygun bir araç."
+msgctxt "marketing.GF3DYH"
+msgid "Why someone has to clean the drain"
+msgstr "Neden birinin gideri temizlemesi gerekir"
+
+#. The subject of a lesson: what happens when nobody does their part.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.vAy8xU"
+msgid "Living together"
+msgstr "Birlikte yaşamak"
+
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.eqfm7u"
+msgid "How a key opens a lock"
+msgstr "Bir anahtar kilidi nasıl açar"
+
+#. The subject of a lesson: how the things around us work.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.ScbMAT"
+msgid "Everyday things"
+msgstr "Günlük eşyalar"
+
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.0jVms6"
+msgid "Why it’s night there and day here"
+msgstr "Neden orada gece, burada gündüz"
+
+#. The subject of a lesson.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.zA1BWg"
+msgid "Time zones"
+msgstr "Saat dilimleri"
+
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.Jt_0tQ"
+msgid "How a vaccine gets your body ready"
+msgstr "Aşı vücudunu nasıl hazırlar"
+
+#. The subject of a lesson: the human body.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.hlmkcL"
+msgid "Health"
+msgstr "Sağlık"
+
+#. On the Hands-on practice page, over drawings from lessons on many subjects, such as soccer and physics. <em> marks the part on its own line.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.ZkbR0m"
+msgid "From soccer <em>to physics.</em>"
+msgstr "Futboldan <em>fiziğe.</em>"
+
+#. On the Hands-on practice page, over drawings from lessons on many subjects. The learner presses and moves each one in its lesson.
+#: src/components/marketing/pages/hands-on-tools.tsx
+msgctxt "marketing.A5ypM6"
+msgid "In a lesson, each idea has its own drawing for you to press and move."
+msgstr "Bir derste her kavramın üzerine basıp hareket ettirebileceğin kendine ait bir çizimi var."
 
 #. The closing goal box's example on the Mind map maker page, after “I want to”.
 #: src/components/marketing/pages/mind-maps.tsx
@@ -5156,6 +5185,11 @@ msgid "Is it free?"
 msgstr "Ücretsiz mi?"
 
 #: src/components/marketing/pages/short-lessons.tsx
+msgctxt "marketing.2OUEbB"
+msgid "A lesson’s screen on SQL: a query and the table it answers with."
+msgstr "SQL dersi ekranı: bir sorgu ve sorgunun cevapladığı tablo."
+
+#: src/components/marketing/pages/short-lessons.tsx
 msgctxt "marketing.lh3zun"
 msgid "A lesson screen with a bar chart of sales by month."
 msgstr "Aylara göre satışları gösteren çubuk grafik içeren bir ders ekranı."
@@ -5175,6 +5209,11 @@ msgstr "Sonra <em>sıra sende.</em>"
 msgctxt "marketing.dzszI2"
 msgid "After the example, it’s your turn. Change the discount and watch the price of the bike change. If you get stuck, a hint appears."
 msgstr "Örnekten sonra sıra sende. İndirimi değiştir ve bisikletin fiyatının nasıl değiştiğini gör. Takılırsan bir ipucu belirir."
+
+#: src/components/marketing/pages/short-lessons.tsx
+msgctxt "marketing.WNQ21J"
+msgid "A slider changes the discount and shows the bike’s new price."
+msgstr "Kaydırıcı indirimi değiştirir ve bisikletin yeni fiyatını gösterir."
 
 #. The closing goal box's example on the Ask a question page, after “I want to”.
 #: src/components/marketing/pages/short-lessons.tsx
@@ -5311,6 +5350,7 @@ msgstr "Planının ilerleyen kısımlarından birini zaten biliyor musun? O kıs
 
 #: src/components/marketing/pages/skip-what-you-know.tsx
 #: src/components/marketing/pages/study-plan.tsx
+#: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.8V8vGH"
 msgid "A test passed, and the lessons it lets the plan skip."
 msgstr "Test geçildi; böylece planın atladığı dersler."
@@ -5857,26 +5897,129 @@ msgctxt "marketing.tyem9A"
 msgid "Your own material: a study plan from your PDFs and notes | Zoonk"
 msgstr "Kendi materyallerin: PDF’lerinden ve notlarından çalışma planı | Zoonk"
 
-#. Names a slider on the home page that changes the angle of a throw and draws how far it goes.
-#: src/components/marketing/playables/playable-curve.tsx
-msgctxt "homePlay.9VByZi"
-msgid "Angle of the throw"
-msgstr "Atış açısı"
-
 #: src/components/marketing/playables/playable-piano.tsx
 msgctxt "homePlay.msIqcc"
 msgid "Piano keys you can play"
 msgstr "Çalabileceğin piyano tuşları"
 
-#: src/components/marketing/playables/playable-triangle.tsx
-msgctxt "homePlay.fha8NW"
-msgid "A triangle whose corners you can move"
-msgstr "Köşelerini hareket ettirebileceğin bir üçgen"
+#. On a small drawing of the Earth and the Moon in a lesson on tides, beside a beach umbrella. As short as it can be.
+#: src/components/marketing/playables/playable-tides.tsx
+msgctxt "homePlay.x_g7re"
+msgid "your beach"
+msgstr "senin plajın"
 
-#: src/components/marketing/playables/playable-triangle.tsx
-msgctxt "homePlay.YXktON"
-msgid "Corner {number}"
-msgstr "{number} köşesi"
+#. The planet's name inside a small circle, in a lesson on tides.
+#: src/components/marketing/playables/playable-tides.tsx
+msgctxt "homePlay.QFn4TQ"
+msgid "Earth"
+msgstr "Dünya"
+
+#. Stamped on a small drawing in a lesson on tides. As short as it can be.
+#: src/components/marketing/playables/playable-tides.tsx
+msgctxt "homePlay.U3c1Yr"
+msgid "high tide"
+msgstr "yüksek gelgit"
+
+#. Stamped on a small drawing in a lesson on tides. As short as it can be.
+#: src/components/marketing/playables/playable-tides.tsx
+msgctxt "homePlay.ToM8mU"
+msgid "low tide"
+msgstr "alçak gelgit"
+
+#. The Moon's name under it, on a small drawing in a lesson on tides.
+#: src/components/marketing/playables/playable-tides.tsx
+msgctxt "homePlay.I5M0-X"
+msgid "Moon"
+msgstr "Ay"
+
+#. On a small drawing in a lesson on tides: the time it starts at, before “1 h later”, “2 h later”.
+#: src/components/marketing/playables/playable-tides.tsx
+msgctxt "homePlay.kaaf1E"
+msgid "now"
+msgstr "şimdi"
+
+#. On a small drawing in a lesson on tides: hours since it started. “h” is the symbol for hours.
+#: src/components/marketing/playables/playable-tides.tsx
+msgctxt "homePlay.stewoi"
+msgid "{hours} h later"
+msgstr "{hours} sa. sonra"
+
+#. What to do on a drawing of the Earth and the Moon, in a lesson on tides.
+#: src/components/marketing/playables/playable-tides.tsx
+msgctxt "homePlay.39-wRy"
+msgid "Now drag the beach around the Earth to find low tide."
+msgstr "Şimdi plajı Dünya’nın çevresinde sürükle ve alçak gelgiti bul."
+
+#. What to do on a drawing of the Earth and the Moon, over the button “Pull the water”.
+#: src/components/marketing/playables/playable-tides.tsx
+msgctxt "homePlay.yVxmB5"
+msgid "Press the button and watch the water."
+msgstr "Düğmeye bas ve suyu izle."
+
+#. Under a drawing of a beach on the Earth, in a lesson on tides.
+#: src/components/marketing/playables/playable-tides.tsx
+msgctxt "homePlay.1QiD0i"
+msgid "Your beach is facing the Moon."
+msgstr "Plajın Ay’a bakıyor."
+
+#. What to do next on a drawing of the tides, once low tide was found.
+#: src/components/marketing/playables/playable-tides.tsx
+msgctxt "homePlay.pj7wDy"
+msgid "Keep going. Can you find another high tide?"
+msgstr "Devam et. Bir yüksek gelgit daha bulabilir misin?"
+
+#: src/components/marketing/playables/playable-tides.tsx
+msgctxt "homePlay.YtZ9Y6"
+msgid "The Earth turned and carried your beach out of the deep water."
+msgstr "Dünya döndü ve plajını derin sudan çıkardı."
+
+#: src/components/marketing/playables/playable-tides.tsx
+msgctxt "homePlay.a-7B1O"
+msgid "Low tide"
+msgstr "Alçak gelgit"
+
+#: src/components/marketing/playables/playable-tides.tsx
+msgctxt "homePlay.UlHNse"
+msgid "The Earth is turning, and your beach goes with it."
+msgstr "Dünya dönüyor, plajın da onunla birlikte dönüyor."
+
+#: src/components/marketing/playables/playable-tides.tsx
+msgctxt "homePlay.uRmpsI"
+msgid "The sea is deeper on the far side too. That’s why most beaches get two high tides a day."
+msgstr "Deniz öbür tarafta da daha derin. Bu yüzden çoğu plajda günde iki yüksek gelgit olur."
+
+#: src/components/marketing/playables/playable-tides.tsx
+msgctxt "homePlay.DFItpZ"
+msgid "High tide again"
+msgstr "Yine yüksek gelgit"
+
+#: src/components/marketing/playables/playable-tides.tsx
+msgctxt "homePlay.5SYJ9W"
+msgid "The Moon pulls the sea toward it, so the water rises on your beach."
+msgstr "Ay denizi kendine doğru çeker, bu yüzden plajında su yükselir."
+
+#: src/components/marketing/playables/playable-tides.tsx
+msgctxt "homePlay.hsTWaf"
+msgid "High tide"
+msgstr "Yüksek gelgit"
+
+#. The title of a lesson a visitor can try on the home page.
+#: src/components/marketing/playables/playable-tides.tsx
+msgctxt "homePlay.yglbBD"
+msgid "Why the tide rises and falls"
+msgstr "Gelgit neden yükselir ve alçalır"
+
+#. A button that plays a lesson's drawing from its start once more.
+#: src/components/marketing/playables/playable-tides.tsx
+msgctxt "homePlay.Gtv9C1"
+msgid "See it again"
+msgstr "Tekrar izle"
+
+#. A button in a lesson on tides: the visitor makes the Moon pull the sea. A verb.
+#: src/components/marketing/playables/playable-tides.tsx
+msgctxt "homePlay.wf5DYT"
+msgid "Pull the water"
+msgstr "Suyu çek"
 
 #. Heading over a solution page's last features: more of what a study plan includes.
 #: src/components/marketing/solution-page.tsx
@@ -5913,20 +6056,15 @@ msgstr "Sınavındaki her şey tek bir planda; neleri tekrar etmen gerektiğini 
 
 #: src/components/marketing/solutions-index.tsx
 #: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.ZvRCLy"
-msgid "A chart in a lesson on percent change."
-msgstr "Yüzde değişim konulu bir derste grafik."
+msgctxt "marketing.wV4ien"
+msgid "A lesson on averages: three friends share their stickers equally."
+msgstr "Ortalama dersi: üç arkadaş çıkartmalarını eşit paylaşıyor."
 
 #: src/components/marketing/solutions-index.tsx
 #: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.CDA89z"
 msgid "One step at a time, with examples from businesses like yours."
 msgstr "İşletmeninkilere benzer örneklerle, adım adım."
-
-#: src/components/marketing/solutions-index.tsx
-msgctxt "marketing.8epieL"
-msgid "A lesson step with a chart of where a business’s first customers came from."
-msgstr "Bir işletmenin ilk müşterilerini nereden bulduğunu gösteren grafiğin yer aldığı ders adımı."
 
 #: src/components/marketing/solutions-index.tsx
 msgctxt "marketing.QrixiC"
@@ -5943,12 +6081,6 @@ msgstr "Bir ev sahibiyle kiralık daire hakkında pratik konuşması ve öğrenc
 msgctxt "marketing._p78yx"
 msgid "Start from what you’d wonder about and learn it a few minutes at a time."
 msgstr "Merak ettiğin şeyden yola çık, her seferinde birkaç dakika öğren."
-
-#: src/components/marketing/solutions-index.tsx
-#: src/components/marketing/solutions/any-subject.tsx
-msgctxt "marketing.yY_mZT"
-msgid "A short lesson’s question: is light a wave or a particle?"
-msgstr "Kısa bir derste şu soru soruluyor: Işık bir dalga mı, parçacık mı?"
 
 #: src/components/marketing/solutions-index.tsx
 #: src/components/marketing/solutions/school-and-college.tsx
@@ -5969,9 +6101,9 @@ msgid "So, what’s <em>yours?</em>"
 msgstr "Peki, <em>senin hedefin ne?</em>"
 
 #: src/components/marketing/solutions/any-subject.tsx
-msgctxt "marketing.RrXV8n"
-msgid "Try music, physics, history, public speaking or a subject of your own. You can play your own guitar in one lesson and run an experiment in another."
-msgstr "Müzik, fizik, tarih, topluluk önünde konuşma ya da kendi seçtiğin bir konuyu dene. Bir derste kendi gitarını çalabilir, başka bir derste deney yapabilirsin."
+msgctxt "marketing.8Q4JuX"
+msgid "Try music, physics, history, public speaking or a subject of your own. You can play your own guitar in one lesson and turn the Earth in another."
+msgstr "Müzik, fizik, tarih, topluluk önünde konuşma ya da kendi seçtiğin bir konuyu dene. Bir derste kendi gitarını çalabilir, başka bir derste Dünya’yı döndürebilirsin."
 
 #: src/components/marketing/solutions/any-subject.tsx
 #: src/components/marketing/solutions/grow-your-business.tsx
@@ -6029,6 +6161,11 @@ msgstr "<em>Tek bir soruyla</em> başla."
 msgctxt "marketing.mT4_ys"
 msgid "Ask one question and get it explained as a short lesson, no account needed."
 msgstr "Bir soru sor, kısa bir dersle açıklamasını al; hesap açman gerekmez."
+
+#: src/components/marketing/solutions/any-subject.tsx
+msgctxt "marketing.yY_mZT"
+msgid "A short lesson’s question: is light a wave or a particle?"
+msgstr "Kısa bir derste şu soru soruluyor: Işık bir dalga mı, parçacık mı?"
 
 #. On the Any subject page, over today's lessons in a plan. <em> marks the part on its own line.
 #: src/components/marketing/solutions/any-subject.tsx
@@ -6273,21 +6410,26 @@ msgctxt "marketing.ixSmKo"
 msgid "Today’s lessons in a study plan for {exam}."
 msgstr "{exam} için çalışma planındaki bugünün dersleri."
 
-#. On the Exam prep page, over a worked example and a practice question. <em> marks the part on its own line.
+#. On the Exam prep page, over a lesson the learner tries and a question like the exam's. <em> marks the part on its own line.
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.IgMLwf"
 msgid "Questions like <em>the ones you’ll get.</em>"
 msgstr "Sınavda çıkacak <em>sorular gibi.</em>"
 
 #: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.f65V8g"
-msgid "Work through an example, then try a question like one on your exam."
-msgstr "Bir örnek üzerinde çalış, sonra sınavındakine benzer bir soruyu dene."
+msgctxt "marketing.WYD9os"
+msgid "See how it works and try it yourself, then answer a question like one on your exam."
+msgstr "Nasıl işlediğini gör, kendin dene, sonra sınavındakine benzer bir soruyu cevapla."
 
 #: src/components/marketing/solutions/exam-prep.tsx
-msgctxt "marketing.L74rlu"
-msgid "A worked example that finds a percent change in three steps."
-msgstr "Yüzde değişimini üç adımda bulan çözümlü bir örnek."
+msgctxt "marketing.LmrWeH"
+msgid "A lesson on averages: drag a pile of stickers until everyone gets 8."
+msgstr "Ortalama dersi: herkese 8 düşene kadar bir çıkartma yığınını sürükle."
+
+#: src/components/marketing/solutions/exam-prep.tsx
+msgctxt "marketing.CC0usC"
+msgid "An exam question on averages, answered right."
+msgstr "Ortalama konulu bir sınav sorusu doğru cevaplanmış."
 
 #. On the Exam prep page, over the notebook of mistakes the learner fixed. <em> marks the part on its own line.
 #: src/components/marketing/solutions/exam-prep.tsx
@@ -6312,19 +6454,9 @@ msgid "Exam prep: a study plan for everything on your exam | Zoonk"
 msgstr "Sınava hazırlık: Sınavındaki her şeyi kapsayan bir çalışma planı | Zoonk"
 
 #: src/components/marketing/solutions/grow-your-business.tsx
-msgctxt "marketing.4Nezf1"
-msgid "A lesson that works out how much a price dropped."
-msgstr "Bir fiyatın ne kadar düştüğünü hesaplayan ders."
-
-#: src/components/marketing/solutions/grow-your-business.tsx
 msgctxt "marketing.jnQfxN"
 msgid "Today’s lessons in a plan about a restaurant’s costs and prices."
 msgstr "Bir restoranın maliyet ve fiyatlarını konu alan plandaki bugünün dersleri."
-
-#: src/components/marketing/solutions/grow-your-business.tsx
-msgctxt "marketing.wtlQCU"
-msgid "A lesson step with a chart of a business’s sales by month."
-msgstr "Bir işletmenin aylık satışlarını gösteren grafikli ders adımı."
 
 #. The Grow your business page's headline. <em> marks the part on its own line.
 #: src/components/marketing/solutions/grow-your-business.tsx

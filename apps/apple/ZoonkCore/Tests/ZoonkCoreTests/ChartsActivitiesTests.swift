@@ -57,14 +57,6 @@ final class ChartsActivitiesTests: XCTestCase {
     XCTAssertFalse(undefined[0].passes)
   }
 
-  func testGuessMoneyRetainsItsCurrencyWhileWordCountsStayBare() {
-    XCTAssertEqual(ActivityNumberFormat.currencyUnit("R$"), "R$")
-    XCTAssertNil(ActivityNumberFormat.currencyUnit("days"))
-    XCTAssertEqual(
-      ActivityNumberFormat.guess(1200, unit: "R$", locale: Locale(identifier: "pt_BR")),
-      "R$\u{00A0}1.200")
-  }
-
   func testMoneyKeepsTheSignItsUnitWrites() {
     let amounts: [(Double, String, String, String)] = [
       (12.5, "zł", "pl", "12,50\u{00A0}zł"),
@@ -87,26 +79,6 @@ final class ChartsActivitiesTests: XCTestCase {
 
     XCTAssertTrue(ActivityNumberFormat.unitLeads("₺", locale: Locale(identifier: "tr")))
     XCTAssertFalse(ActivityNumberFormat.unitLeads("zł", locale: Locale(identifier: "pl")))
-  }
-
-  /// Postgres stores the fields shorter keys first, but main hashes them after core's schema parse,
-  /// which writes keys alphabetically, as the app encodes them.
-  func testSeedsARealSimulationLikeMain() throws {
-    let stored = try JSONDecoder().decode(
-      JSONValue.self,
-      from: Data(
-        #"""
-        {"mode": "chance", "runs": 200, "model": {"hit": {"value": 1, "comparison": "exactly"},
-         "kind": "binomial", "trials": 1, "probability": 0.1}, "hitLabel": "Cartão premiado",
-         "trialLabel": "Retirada"}
-        """#.utf8))
-    let json = ChartsRandom.json(stored)
-
-    XCTAssertEqual(
-      json,
-      #"{"hitLabel":"Cartão premiado","mode":"chance","model":{"hit":{"comparison":"exactly","value":1},"kind":"binomial","probability":0.1,"trials":1},"runs":200,"trialLabel":"Retirada"}"#
-    )
-    XCTAssertEqual(SeededShuffle.hashSeed(json), 1_483_884_420)
   }
 
   func testSnapsLikeMainsHandles() {
@@ -137,143 +109,6 @@ final class ChartsActivitiesTests: XCTestCase {
     XCTAssertEqual(ActivityNumberFormat.format(1_200_000, compact: true, locale: english), "1.2M")
     XCTAssertEqual(
       ActivityNumberFormat.format(1_200_000, digits: 1, compact: true, locale: english), "1.2M")
-  }
-
-  func testChanceRunsAreSeededLikeMain() {
-    let binomial = RandomSimulationFields.Model.binomial(
-      trials: 10, probability: 0.5, hit: .init(comparison: .exactly, value: 5))
-    XCTAssertEqual(ChanceModel.run(binomial, runs: 5, seed: 123), [4, 8, 5, 7, 2])
-    XCTAssertEqual(ChanceModel.exactChance(binomial), 0.24609375, accuracy: 1e-12)
-
-    let dice = RandomSimulationFields.Model.diceSum(
-      count: 2, sides: 6, hit: .init(comparison: .atLeast, value: 10))
-    XCTAssertEqual(ChanceModel.run(dice, runs: 5, seed: 9), [7, 7, 11, 7, 7])
-    XCTAssertEqual(ChanceModel.exactChance(dice), 6.0 / 36, accuracy: 1e-12)
-
-    XCTAssertEqual(
-      ChanceModel.exactChance(.sharedBirthday(people: 23, days: 365)), 0.5072972343239854,
-      accuracy: 1e-12)
-  }
-
-  func testSamplingRunsAreSeededLikeMain() {
-    let poll = SamplingModel.simulate(.proportion(0.5), runs: 200, seed: 11, size: 400)
-    XCTAssertEqual(Array(poll.prefix(3)), [0.47, 0.475, 0.5])
-    XCTAssertEqual(SamplingModel.middleRange(poll), 0.45...0.545)
-
-    let heights = SamplingModel.simulate(.mean(170, sd: 10), runs: 3, seed: 5, size: 25)
-    XCTAssertEqual(heights[0], 169.96721907913445, accuracy: 1e-9)
-    XCTAssertEqual(heights[2], 172.3476576542692, accuracy: 1e-9)
-
-    XCTAssertEqual(
-      SamplingModel.simulate(.proportion(0.3), runs: 3, seed: 5, size: 5000),
-      [0.2998, 0.2948, 0.3076])
-    XCTAssertEqual(SamplingModel.digits(margin: 0.049, population: .proportion(0.5)), 0)
-    XCTAssertEqual(SamplingModel.digits(margin: 0.005, population: .proportion(0.5)), 1)
-  }
-
-  func testLineCrossingHandleFitsMeasuredPlotIncludingFlatLines() throws {
-    let fields: LineCrossingFields = try decode(
-      """
-      {"change":"","feedback":{"wrongDirection":"","wrongLine":""},
-       "lines":[{"id":"cost","intercept":50,"label":"Cost","slope":0},
-                {"id":"revenue","intercept":0,"label":"Revenue","slope":7}],
-       "shift":{"amount":20,"direction":"up","line":"cost"},"xLabel":"Cups","yLabel":"Dollars"}
-      """)
-    let domain = LineCrossingModel.domain(fields)
-    for plot in [LineCrossingModel.Point(x: 128, y: 130), .init(x: 300, y: 172)] {
-      let slides = LineCrossingModel.slides(fields, plot: plot)
-      XCTAssertEqual(slides.count, 2)
-      for slide in slides {
-        XCTAssertTrue(slide.offsets.contains(0))
-        for offset in slide.offsets {
-          let point = slide.at(offset)
-          let x = (point.x - domain.min.x) / domain.size.x * plot.x
-          let y = (point.y - domain.min.y) / domain.size.y * plot.y
-          XCTAssertGreaterThanOrEqual(min(x, plot.x - x, y, plot.y - y), 16 - 1e-9)
-        }
-      }
-    }
-  }
-
-  /// The handles rest where main's `chartSlides` puts them, so a learner on the web and on an
-  /// iPhone grabs the same spot on each line. Main's numbers for the same lines and plot.
-  func testLineCrossingHandlesRestWhereMainPutsThem() throws {
-    let eggs: LineCrossingFields = try decode(
-      """
-      {"change":"","feedback":{"wrongDirection":"","wrongLine":""},
-       "lines":[{"id":"supply","intercept":1,"label":"Supply","slope":0.5},
-                {"id":"demand","intercept":10,"label":"Demand","slope":-1}],
-       "shift":{"amount":2,"direction":"left","line":"supply"},"xLabel":"Eggs","yLabel":"Price"}
-      """)
-    let breakEven: LineCrossingFields = try decode(
-      """
-      {"change":"","feedback":{"wrongDirection":"","wrongLine":""},
-       "lines":[{"id":"cost","intercept":50,"label":"Cost","slope":2},
-                {"id":"revenue","intercept":0,"label":"Revenue","slope":7}],
-       "shift":{"amount":20,"direction":"up","line":"cost"},"xLabel":"Cups","yLabel":"Dollars"}
-      """)
-
-    for (fields, plot, rests, real) in [
-      (
-        eggs, LineCrossingModel.Point(x: 300, y: 200),
-        [(10.255555555555555, 6.127777777777777), (3.5, 6.5)],
-        (8.255555555555555, 6.127777777777777)
-      ),
-      (
-        breakEven, .init(x: 260, y: 192),
-        [(21.115384615384617, 92.23076923076923), (2.25, 15.75)],
-        (21.115384615384617, 112.23076923076923)
-      ),
-    ] {
-      let slides = LineCrossingModel.slides(fields, plot: plot)
-      XCTAssertEqual(slides.count, 2)
-      let first = try XCTUnwrap(slides.first)
-      XCTAssertEqual(first.offsets.count, 17)
-
-      for (slide, rest) in zip(slides, rests) {
-        XCTAssertEqual(slide.at(0).x, rest.0, accuracy: 1e-9)
-        XCTAssertEqual(slide.at(0).y, rest.1, accuracy: 1e-9)
-      }
-
-      XCTAssertEqual(first.at(fields.realOffset).x, real.0, accuracy: 1e-9)
-      XCTAssertEqual(first.at(fields.realOffset).y, real.1, accuracy: 1e-9)
-    }
-  }
-
-  func testLineCrossingMovesGradesAndPutsASavedMoveBack() throws {
-    let fields: LineCrossingFields = try decode(
-      """
-      {"change":"Bird flu cut the number of laying hens.",
-       "feedback":{"wrongDirection":"Fewer hens.","wrongLine":"Not demand."},
-       "lines":[{"id":"supply","intercept":1,"label":"Supply","slope":0.5},
-                {"id":"demand","intercept":10,"label":"Demand","slope":-1}],
-       "shift":{"amount":2,"direction":"left","line":"supply"},"xLabel":"Eggs sold","yLabel":"Price"}
-      """)
-
-    let supply = LineCrossingModel.line(fields.lines[0])
-    let demand = LineCrossingModel.line(fields.lines[1])
-    XCTAssertEqual(LineCrossingModel.crossing(supply, demand), .init(x: 6, y: 4))
-
-    // Left moves each price to 2 fewer eggs: y = 1 + 0.5 (x + 2).
-    let moved = LineCrossingModel.moved(supply, by: -2, axis: .horizontal)
-    XCTAssertEqual(moved.intercept, 2)
-    XCTAssertEqual(LineCrossingModel.crossing(moved, demand).x, 16.0 / 3, accuracy: 1e-12)
-
-    let right = try ActivityAnswer(encoding: LineShiftAnswer(curve: "supply", direction: .left))
-    let wrongWay = try ActivityAnswer(encoding: LineShiftAnswer(curve: "supply", direction: .right))
-    let wrongLine = try ActivityAnswer(encoding: LineShiftAnswer(curve: "demand", direction: .left))
-    XCTAssertTrue(LineCrossingModel.grade(fields, right))
-    XCTAssertFalse(LineCrossingModel.grade(fields, wrongWay))
-    XCTAssertFalse(LineCrossingModel.grade(fields, wrongLine))
-
-    XCTAssertEqual(LineCrossingModel.restoredOffsets(fields, answer: right), ["supply": -2])
-    XCTAssertEqual(LineCrossingModel.restoredOffsets(fields, answer: wrongWay), ["supply": 2])
-    XCTAssertEqual(LineCrossingModel.restoredOffsets(fields, answer: .numeric(4)), [:])
-    XCTAssertEqual(
-      LineCrossingModel.restoredOffsets(fields, answer: .numeric(14.0 / 3)), ["supply": -2])
-    XCTAssertEqual(
-      LineCrossingModel.restoredOffsets(fields, answer: .numeric(16.0 / 3), readsX: true),
-      ["supply": -2])
   }
 
   func testDrawingFollowsTheControlsAndDropsAnInvalidFrame() throws {
@@ -366,7 +201,7 @@ final class ChartsActivitiesTests: XCTestCase {
         sliders: ["R": learner], events: [:])
       return view.practiceTarget(verdict: verdict) {
         LessonGrading.acceptsReading(
-          $0, expected: answer, tolerance: .init(kind: .absolute, value: 0), minTolerance: nil,
+          $0, expected: answer, tolerance: .init(kind: .absolute, value: 0),
           places: places)
       }
     }
@@ -443,129 +278,6 @@ final class ChartsActivitiesTests: XCTestCase {
       XCTAssertEqual(
         PatternFormula.test(source, formula: formula).map(\.value), [nil, nil], source)
     }
-  }
-
-  func testBalanceMovesLikeMain() throws {
-    let start = try XCTUnwrap(BalanceModel.parse(left: "4*x + 1", right: "2*x + 7", variable: "x"))
-    XCTAssertEqual(start.left, .init(units: 1, x: 4))
-    XCTAssertEqual(BalanceModel.solve(start), 3)
-    XCTAssertTrue(BalanceModel.canDrawBlocks(start, solution: 3))
-    XCTAssertEqual(BalanceModel.tilt(start, solution: 3), 0)
-
-    let oneSided = BalanceModel.apply(.takeX(.left), to: start)
-    XCTAssertGreaterThan(BalanceModel.tilt(oneSided, solution: 3), 0, "The right pan is heavier")
-
-    var state = start
-    for move in [BalanceModel.Move.takeX(.left), .takeX(.right), .takeX(.left), .takeX(.right)] {
-      state = BalanceModel.apply(move, to: state)
-    }
-    state = BalanceModel.apply(.takeUnit(.left), to: state)
-    state = BalanceModel.apply(.takeUnit(.right), to: state)
-    XCTAssertEqual(BalanceModel.splitGroups(state), 2)
-    state = BalanceModel.apply(.split(2), to: state)
-    XCTAssertEqual(BalanceModel.isolatedValue(state), 3)
-
-    let steps = [
-      BalanceModel.parse(left: "2*x + 1", right: "7", variable: "x"),
-      BalanceModel.parse(left: "2*x", right: "6", variable: "x"),
-      BalanceModel.parse(left: "x", right: "3", variable: "x"),
-    ]
-    XCTAssertEqual(
-      BalanceModel.reachedSteps(current: state, history: [], solution: 3, steps: steps), 3)
-    XCTAssertEqual(
-      BalanceModel.reachedSteps(current: start, history: [], solution: 3, steps: steps), 0)
-
-    let symbolic = try XCTUnwrap(BalanceModel.parse(left: "2*x - 3", right: "7", variable: "x"))
-    XCTAssertFalse(
-      BalanceModel.canDrawBlocks(symbolic, solution: 5), "Negative blocks are solved in symbols")
-    XCTAssertEqual(BalanceModel.text(.init(units: 1, x: 2), symbol: "x") { "\(Int($0))" }, "2x + 1")
-    XCTAssertEqual(BalanceModel.text(.init(units: 0, x: 1), symbol: "x") { "\(Int($0))" }, "x")
-    XCTAssertEqual(
-      BalanceModel.text(.init(units: -3, x: 2), symbol: "x") { "\(Int($0))" }, "2x − 3")
-    XCTAssertEqual(
-      BalanceModel.text(.init(units: 5, x: -1), symbol: "x") { "\(Int($0))" }, "−x + 5")
-    XCTAssertEqual(
-      BalanceModel.moveChoices(next: "B", wrongMoves: ["A", "B", "C"], index: 1), ["A", "C", "B"])
-  }
-
-  func testGeometryBoardReadsAndMovesLikeMain() throws {
-    let fields: GeometryBoardFields = try decode(
-      """
-      {"invariant":"180°.","measure":"angleSum","points":[{"id":"a","movable":true,"x":0,"y":0},
-       {"id":"b","movable":false,"x":4,"y":0},{"id":"c","movable":true,"x":1,"y":3}]}
-      """)
-
-    let reading = GeometryBoardModel.read(fields.points, measure: .angleSum)
-    XCTAssertEqual(reading.parts.reduce(0, +), 180)
-    XCTAssertEqual(reading.total, 180)
-    XCTAssertEqual(GeometryBoardModel.roundParts([33.4, 33.3, 33.3], digits: 0), [34, 33, 33])
-
-    let step = GeometryBoardModel.gridStep(fields.points)
-    XCTAssertEqual(step, 1)
-    let bounds = GeometryBoardModel.bounds(fields.points, measure: .angleSum, step: step)
-    let minArea = GeometryBoardModel.area(fields.points) * 0.05
-    let moved = GeometryBoardModel.move(
-      fields.points, index: 2, to: (2.2, 4.4), bounds: bounds, measure: .angleSum, minArea: minArea,
-      step: step)
-    XCTAssertEqual(moved?[2].x, 2)
-    XCTAssertEqual(moved?[2].y, 4)
-    XCTAssertNil(
-      GeometryBoardModel.move(
-        fields.points, index: 1, to: (5, 0), bounds: bounds, measure: .angleSum, minArea: minArea,
-        step: step), "A fixed corner never moves")
-    XCTAssertNil(
-      GeometryBoardModel.move(
-        fields.points, index: 2, to: (2, 0), bounds: bounds, measure: .angleSum, minArea: minArea,
-        step: step), "A flattened shape is refused")
-
-    let right: GeometryBoardFields = try decode(
-      """
-      {"invariant":"a² + b² = c²","measure":"pythagoras","points":[{"id":"a","movable":false,"x":0,"y":0},
-       {"id":"b","movable":true,"track":"horizontal","x":3,"y":0},{"id":"c","movable":true,"track":"vertical","x":0,"y":4}]}
-      """)
-    let squares = GeometryBoardModel.read(right.points, measure: .pythagoras)
-    XCTAssertEqual(squares.parts.sorted(), [9, 16])
-    XCTAssertEqual(squares.total, 25)
-  }
-
-  func testMoleculeBuildsLikeCore() throws {
-    let target = try XCTUnwrap(MoleculeModel.parse("CO2"))
-    XCTAssertEqual(target.map(\.element), ["C", "O"])
-    XCTAssertEqual(target.map(\.count), [1, 2])
-    XCTAssertNil(MoleculeModel.parse("C2x"))
-    XCTAssertEqual(MoleculeModel.formulaText(target), "CO₂")
-
-    // The browser test builds carbon dioxide from a selected carbon.
-    let (withCarbon, carbon) = MoleculeModel.add("C", to: .empty, bondTo: nil)
-    let (withOne, firstOxygen) = MoleculeModel.add("O", to: withCarbon, bondTo: carbon)
-    let (withTwo, secondOxygen) = MoleculeModel.add("O", to: withOne, bondTo: carbon)
-    var build = withTwo
-    XCTAssertEqual([carbon, firstOxygen, secondOxygen], ["c1", "o1", "o2"])
-    XCTAssertFalse(MoleculeModel.isComplete(build, target), "Single bonds leave bonds open")
-    XCTAssertEqual(
-      build.atoms.filter {
-        MoleculeModel.bondsUsed(build, $0.id) < MoleculeModel.valence(of: $0.element)
-      }.count, 3)
-
-    build = MoleculeModel.stepBond(build, carbon, firstOxygen)
-    build = MoleculeModel.stepBond(build, carbon, secondOxygen)
-    XCTAssertTrue(MoleculeModel.isComplete(build, target))
-
-    for _ in 0..<3 {
-      build = MoleculeModel.stepBond(build, carbon, firstOxygen)
-    }
-    XCTAssertEqual(
-      MoleculeModel.bondOrder(build, carbon, firstOxygen), 1, "Triple wraps to none, then single")
-
-    let removed = MoleculeModel.remove("o1", from: build)
-    XCTAssertEqual(MoleculeModel.add("O", to: removed, bondTo: nil).1, "o1", "A free id is reused")
-
-    let ethanol = try XCTUnwrap(
-      MoleculeModel.findStructure(XCTUnwrap(MoleculeModel.parse("C2H6O"))))
-    XCTAssertTrue(MoleculeModel.isComplete(ethanol, try XCTUnwrap(MoleculeModel.parse("C2H6O"))))
-    let dioxide = try XCTUnwrap(MoleculeModel.findStructure(target))
-    XCTAssertEqual(dioxide.bondTotal, 4)
-    XCTAssertEqual(Set(dioxide.bonds.map(\.order)), [2])
   }
 
   private func decode<Value: Decodable>(_ json: String) throws -> Value {

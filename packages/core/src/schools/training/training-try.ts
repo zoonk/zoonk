@@ -116,6 +116,5 @@ export async function holdTraining({
     lesson: { id: row.lessonId, version: row.version },
     readsNext: "nobody",
     row,
-    seed: getTrainingSeed(row),
   };
 }

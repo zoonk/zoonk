@@ -11,6 +11,7 @@ type Asked = {
     | "follow-ups"
     | "mind-map-run"
     | "outline-run"
+    | "page-requests"
     | "school-asks"
     | "school-billing"
     | "school-content"

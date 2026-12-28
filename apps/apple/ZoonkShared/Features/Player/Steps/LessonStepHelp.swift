@@ -84,7 +84,7 @@ struct LessonScreenHelp: View {
       .foregroundStyle(.mutedForeground)
 
       TapChips {
-        ForEach(store.suggestionsBeside.prefix(2), id: \.id) { suggestion in
+        ForEach((store.lesson?.tutorSuggestions ?? []).prefix(2), id: \.id) { suggestion in
           Button {
             store.ask(suggestionId: suggestion.id.rawValue)
           } label: {
@@ -258,47 +258,5 @@ extension LessonStep {
     let words = WordCount.count(text)
     let readingSeconds = Double(words) / 150 * 60
     return .seconds(max(45, readingSeconds * 3))
-  }
-}
-
-extension PlayableLesson {
-  /// Every explanation and worked example of a knowledge lesson.
-  func offersDidntGetIt(on step: LessonStep) -> Bool {
-    step.isExplaining && targetLanguage == nil
-  }
-}
-
-/// Learners who don't follow a screen rarely think to ask the buddy, so one tap asks for them: the
-/// buddy's face beside their own words, as main's.
-struct LessonDidntGetIt: View {
-  @Environment(\.lessonTutor) private var tutor
-  @Environment(\.lessonBuddy) private var buddy
-
-  let store: LessonPlayerStore
-
-  var body: some View {
-    // A guest can't talk with the buddy yet: the tap would ask them to sign up instead.
-    if tutor.panel != nil, buddy?.answers != false {
-      Button {
-        store.ask(suggestionId: "simpler", sendsAtOnce: true)
-      } label: {
-        Label {
-          Text(
-            "I didn’t get this", tableName: "Player",
-            comment:
-              "Quiet button under a lesson's explanation, in the learner's own words when they didn't understand it, as short as they'd say it (Portuguese: 'Não entendi'). Tapping it asks their study buddy to explain the screen more simply."
-          )
-          .underline()
-        } icon: {
-          LessonBuddyFace()
-        }
-      }
-      .buttonStyle(.borderless)
-      .typeStyle(.smallButton)
-      .accessibilityHint(
-        Text(
-          "Your buddy explains this screen more simply", tableName: "Player",
-          comment: "VoiceOver hint of the \"I didn't get this\" button under an explanation"))
-    }
   }
 }

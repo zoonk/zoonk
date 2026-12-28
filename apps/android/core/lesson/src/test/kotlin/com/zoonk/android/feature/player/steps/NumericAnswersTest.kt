@@ -63,7 +63,6 @@ class NumericAnswersTest {
 
     @Test
     fun aCheckedAnswerShowsTheFewestDigitsThatKeepItsGrade() {
-        val dice = activity("combinationGrid.dice")
         val shown = { check: NumericCheck, rounded: ActivityRoundedAnswer, value: Double, isCorrect: Boolean ->
             formatAmount(
                 value,
@@ -72,9 +71,10 @@ class NumericAnswersTest {
             )
         }
         val distance = check(activity("formulaModel.simulation")).copy(answer = 40.7747, tolerance = absolute(0.01))
+        val dice = distance.copy(answer = 1.0 / 6, tolerance = absolute(0.0))
         val months = check(activity("formulaModel.calculator")).copy(answer = 251.5421, tolerance = absolute(0.05))
 
-        assertEquals("0.17", shown(check(dice), dice.roundedAnswer!!, 0.1667, true))
+        assertEquals("0.17", shown(dice, ActivityRoundedAnswer(places = 2, `value` = 0.17), 0.1667, true))
         // Just outside the tolerance: 41 would read as right, so the miss keeps the digit that shows it's off.
         assertEquals("40.785", shown(distance, ActivityRoundedAnswer(places = 0, `value` = 41.0), 40.7849, false))
         // Just inside it: 251 would read as wrong, so the hit keeps the digits that show it's close.

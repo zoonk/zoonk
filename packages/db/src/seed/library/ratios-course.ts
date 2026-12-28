@@ -61,24 +61,47 @@ const matchingPaint: SeedLesson = {
     {
       content: {
         check: {
-          answer: 9,
-          explanation: en("6 is three times 2, so yellow takes three jumps of 3: 9 cups."),
-          kind: "numeric",
-          question: en("How much yellow is that?"),
-          tolerance: { kind: "absolute", value: 0.01 },
-          unit: en("cups"),
+          explanation: en("Multiply both by the same number and the green stays the same."),
+          kind: "interaction",
         },
         fields: {
-          label: en("Cups of yellow"),
-          max: 12,
-          min: 0,
-          moves: [{ by: 3 }, { by: 3 }, { by: 3 }],
-          start: 0,
-          step: 1,
-          unit: en("cups"),
+          groups: [
+            { id: "same", label: en("Same green"), rule: en("Both grew as many times.") },
+            { id: "other", label: en("Another green"), rule: en("One grew more.") },
+          ],
+          items: [
+            {
+              groupId: "same",
+              id: "double",
+              text: en("4 cups of blue, 6 of yellow"),
+              why: en("Both doubled."),
+            },
+            {
+              groupId: "other",
+              id: "plus-two",
+              text: en("4 cups of blue, 5 of yellow"),
+              why: en("Two more of each: the blue doubled and the yellow didn’t."),
+            },
+            {
+              groupId: "same",
+              id: "triple",
+              text: en("6 cups of blue, 9 of yellow"),
+              why: en("Both are three times as much."),
+            },
+          ],
         },
-        prompt: en("Every 2 cups of blue need 3 of yellow. You pour 6 cups of blue."),
-        template: "numberLine",
+        practice: {
+          bridge: {
+            text: en("Your green is 2 cups of blue to 3 of yellow. Three friends mixed their own."),
+            title: en("Whose green matches?"),
+          },
+          hints: [
+            { text: en("Look at how many times the blue grew.") },
+            { text: en("Did the yellow grow as many times as the blue?") },
+          ],
+        },
+        prompt: en("Sort each mix."),
+        template: "categorize",
       },
       kind: "activity",
     },

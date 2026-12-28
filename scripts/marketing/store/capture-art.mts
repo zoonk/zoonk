@@ -9,14 +9,13 @@ import { settle } from "./capture-scenes.mts";
 
 /** Each crop from its drawing's top left corner, so text the player adds or drops above it moves nothing. */
 const pieces = [
-  ["moleculeBuilder", 26, 66, 274, 112],
-  ["geometryBoard", 6, 6, 314, 266],
-  ["balance", 0, 0, 326, 177],
-  ["unitCircle", 2, 0, 322, 298],
-  ["notationPlayer", 1, 1, 324, 162],
-  ["numberLine", 2, 0, 322, 155],
-  ["formulaModel-simulation", 1, 0, 324, 121],
+  ["balance", "balance", 0, 10, 326, 190],
+  ["notationPlayer", "tool.notationPlayer", 1, 1, 324, 162],
+  ["formulaModel-simulation", "tool.formulaModel-simulation", 1, 0, 324, 121],
 ] as const;
+
+/** Real lessons' drawings without their words (`/demo/drawing-<name>`). */
+const drawings = ["molecule", "perspective", "vaccine", "waves"] as const;
 
 /** The first drawing on the tool's canvas, past the icons on its buttons. */
 async function drawingOrigin(page: Page) {
@@ -64,8 +63,19 @@ export async function captureArt({
     await loadCapture(page, `${url}#art`);
     await savePoses(page, out);
 
-    for (const [name, left, top, width, height] of pieces) {
-      const shot = await loadCapture(page, `${url}?piece=${name}#tool.${name}`);
+    for (const name of drawings) {
+      const shot = await loadCapture(page, `${base}/en/demo/drawing-${name}`);
+      const clip = await page.locator("[data-drawing-piece]").boundingBox();
+
+      if (!clip) {
+        throw new Error(`No drawing for ${name}`);
+      }
+
+      await shot({ clip, path: join(out, `${name}.png`) });
+    }
+
+    for (const [name, scene, left, top, width, height] of pieces) {
+      const shot = await loadCapture(page, `${url}?piece=${name}#${scene}`);
       await page.locator("[data-slot=activity-canvas] svg").first().waitFor({ state: "attached" });
       await settle(page);
       const origin = await drawingOrigin(page);
@@ -76,32 +86,33 @@ export async function captureArt({
     await page.close();
   }
 }
-async function dragVertex(page: Page, url: string, out: string, wide: boolean) {
-  const triangle = await loadCapture(page, `${url}board#move.geometryBoard`);
-  const point = page.getByRole("slider").last();
-  await point.waitFor();
-  await settle(page);
-  const target = await point.boundingBox();
 
-  if (!target) {
-    throw new Error("No movable vertex");
+/** The scale from the store's algebra lesson, a step before it levels out. */
+async function moveScale(page: Page, url: string, out: string, wide: boolean) {
+  const scale = await loadCapture(page, `${url}scale#balance`);
+  const weight = page.getByRole("slider").first();
+  await weight.waitFor();
+  await settle(page);
+  await weight.focus();
+  await page.keyboard.press("ArrowRight");
+  await weight.blur();
+  const origin = await drawingOrigin(page);
+  const track = await page.locator("[data-slot=slider]").first().boundingBox();
+
+  if (!track) {
+    throw new Error("No slider");
   }
 
-  const x = target.x + target.width / 2;
-  const y = target.y + target.height / 2;
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x + 84, y + 24, { steps: 15 });
+  const clip = {
+    height: track.y + track.height - origin.y + 12,
+    width: track.width + 24,
+    x: track.x - 12,
+    y: origin.y,
+  };
 
-  await triangle({
-    clip: wide
-      ? { height: 340, width: 576, x: 72, y: 144 }
-      : { height: 276, width: 322, x: 34, y: 144 },
-    path: join(out, wide ? "wideTriangle.png" : "triangle.png"),
-  });
-
-  await page.mouse.up();
+  await scale({ clip, path: join(out, wide ? "wideScale.png" : "scale.png") });
 }
+
 export async function captureMotion({
   wide = false,
   base,
@@ -127,7 +138,7 @@ export async function captureMotion({
   const url = `${base}/en/demo/store?drag=`;
 
   try {
-    await dragVertex(page, url, out, wide);
+    await moveScale(page, url, out, wide);
     const curve = await loadCapture(page, `${url}plot#move.formulaModel-simulation`);
     const angle = page.getByRole("slider").first();
     await angle.waitFor();

@@ -171,23 +171,25 @@ enum class GenerationKind(
             listOf(
                 GenerationPhase(
                     "plan",
-                    40,
+                    30,
                     R.string.player_phase_plan,
                 ),
                 GenerationPhase(
+                    "draw",
+                    90,
+                    R.string.player_phase_draw,
+                ),
+                GenerationPhase(
                     "write",
-                    50,
+                    60,
                     R.string.player_phase_write,
+                    alongside = true,
                 ),
                 GenerationPhase(
                     "mark",
                     10,
                     R.string.player_phase_mark,
-                ),
-                GenerationPhase(
-                    "draw",
-                    45,
-                    R.string.player_phase_draw,
+                    optional = true,
                     alongside = true,
                 ),
             ),
@@ -402,10 +404,17 @@ fun GenerationKind.progress(run: GenerationRun): RunProgress {
     val progress =
         stages.flatMapIndexed { index, stage ->
             val startedAt = passedAt(stageTimes, index - 1, doneAt)
+            val begun = stage.map { phase -> stepsOf(phase.id).any(run.steps::containsKey) }
             stage.mapIndexed { at, phase ->
                 val times = reported[index][at]
-                val reported = stepsOf(phase.id).any(run.steps::containsKey)
-                when (val status = status(index, activeIndex, stage.size > 1 && finishedShare(phase.id, run) == 1f, reported, run)) {
+                val step =
+                    when {
+                        stage.size > 1 && finishedShare(phase.id, run) == 1f -> Reported.Done
+                        begun[at] -> Reported.Begun
+                        begun.any { it } -> Reported.OnlyOthers
+                        else -> Reported.Nothing
+                    }
+                when (val status = status(index, activeIndex, step, run)) {
                     PhaseStatus.Pending -> {
                         PhaseProgress(phase, status, null, null)
                     }
@@ -456,24 +465,27 @@ private fun stages(phases: List<GenerationPhase>): List<List<GenerationPhase>> =
         if (phase.alongside && stages.isNotEmpty()) stages.dropLast(1) + listOf(stages.last() + phase) else stages + listOf(listOf(phase))
     }
 
+/** What a run said of a phase in the stage it's on. */
+private enum class Reported { Nothing, OnlyOthers, Begun, Done }
+
 /**
- * A phase running alongside others is done once its own steps are, while they go on. A failed run marks where it
+ * A phase running alongside others starts and ends with its own steps, while they go on. A failed run marks where it
  * stopped only on a phase it reported starting: the API never names the phase that failed, so a run read as failed
  * with nothing reported marks none, and a run that never started stopped at its first phase (main's `getStatus`).
  */
 private fun status(
     index: Int,
     activeIndex: Int,
-    isDoneAlongside: Boolean,
-    isReported: Boolean,
+    reported: Reported,
     run: GenerationRun,
 ): PhaseStatus =
     when {
         index < activeIndex -> PhaseStatus.Completed
         index > activeIndex -> PhaseStatus.Pending
-        isDoneAlongside -> PhaseStatus.Completed
-        run.failure == GenerationFailure.Generation -> if (isReported) PhaseStatus.Failed else PhaseStatus.Pending
+        reported == Reported.Done -> PhaseStatus.Completed
+        run.failure == GenerationFailure.Generation -> if (reported == Reported.Begun) PhaseStatus.Failed else PhaseStatus.Pending
         run.failure == GenerationFailure.NotStarted -> PhaseStatus.Failed
+        reported == Reported.OnlyOthers -> PhaseStatus.Pending
         else -> PhaseStatus.Active
     }
 

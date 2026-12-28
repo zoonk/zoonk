@@ -1,16 +1,5 @@
-import {
-  type ContentAudience,
-  type Course,
-  type CourseFormat,
-  type CourseLevel,
-  type Goal,
-} from "@zoonk/db";
-import { uniqueBy } from "@zoonk/utils/unique-by";
-import { matchAreasToSubjects } from "../../exams/_utils/match-areas";
-import { type CourseOutlineChapter, toCoursePlanGraph } from "../../goals/_utils/course-plan-graph";
-import { getExamCourseSkills } from "../../goals/_utils/exam-course-skills";
+import { type ContentAudience, type Course, type CourseLevel, type Goal } from "@zoonk/db";
 import { readCourseStart } from "../../goals/course-start-details";
-import { type PlanGraph } from "../../plans/path/plan-state";
 import { type CourseReaders, toCourseReaders } from "../private-to";
 import { type CurriculumScope } from "./curriculum-scope";
 import { type GoalSkillGraph } from "./save-goal-skills";
@@ -49,81 +38,6 @@ export function pinGraphToCourse({
       extraSkills: graph.extraSkills.map((skill) => ({ ...skill, course: key })),
     }),
     skills: graph.skills.map((skill) => ({ ...skill, course: key })),
-  };
-}
-
-export function pinPlanGraphToCourse({
-  chapters = [],
-  course,
-  graph,
-}: {
-  chapters?: readonly CourseOutlineChapter[];
-  course: Pick<StartedCourse, "id" | "title"> & { format: CourseFormat };
-  graph: PlanGraph;
-}): PlanGraph {
-  const skills = getExamCourseSkills({ course, examGraph: graph });
-
-  const roundIndexes = [...new Set(skills.map((skill) => skill.round))].toSorted((a, b) => a - b);
-
-  const pinned = uniqueBy(skills, (skill) => skill.skillId).map(
-    ({ area, lessons, name, outcome, round, skillId, topics, weight }) => ({
-      area: area || course.title,
-      courseIds: [course.id],
-      lessons,
-      name,
-      ...(outcome ? { outcome } : {}),
-      round: roundIndexes.indexOf(round),
-      skillId,
-      ...(topics ? { topics } : {}),
-      weight,
-    }),
-  );
-
-  const outlined = toCoursePlanGraph({
-    chapters,
-    course: { ...course, language: "en" },
-    examGraph: graph,
-    startChapterId: null,
-  });
-
-  const present = new Set(pinned.map((skill) => skill.skillId));
-  const areas = [...new Set(pinned.flatMap((skill) => skill.area ?? []))];
-
-  const matches = matchAreasToSubjects({
-    areas: outlined.skills.flatMap((skill) => skill.area ?? []),
-    subjects: areas.map((name) => ({ name })),
-  });
-
-  const additions = outlined.skills.flatMap((skill) => {
-    const area = areas[matches.get(skill.area ?? "") ?? -1];
-    const anchor = pinned.find((item) => item.area === area);
-
-    return !present.has(skill.skillId) && area && anchor
-      ? [{ ...skill, area, round: anchor.round, weight: skill.weight ?? anchor.weight }]
-      : [];
-  });
-
-  const firstInArea = new Set<string>();
-
-  const withOutline = pinned.flatMap((skill) => {
-    const area = skill.area ?? "";
-
-    if (firstInArea.has(area)) {
-      return [skill];
-    }
-
-    firstInArea.add(area);
-    return [...additions.filter((item) => item.area === area), skill];
-  });
-
-  return {
-    ...(graph.extraSkills && {
-      extraSkills: graph.extraSkills.map((skill) => ({
-        ...skill,
-        round: Math.max(0, roundIndexes.length - 1),
-      })),
-    }),
-    skills: withOutline,
   };
 }
 

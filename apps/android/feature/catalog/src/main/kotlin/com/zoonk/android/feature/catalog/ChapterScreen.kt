@@ -76,6 +76,7 @@ fun ChapterScreen(
         detail,
         shown,
         place?.chapter?.title,
+        AppRoute.CourseStart(route.courseId, place?.startChapterId),
         report,
         shareUrl = place?.let { state.value?.course?.shareUrl(it.chapter.slug) },
         alsoShown = listOf(chapter),
@@ -91,7 +92,10 @@ internal data class ChapterPlace(
     val chapter: CourseChapter,
     val number: Int,
     val total: Int,
-)
+) {
+    /** The chapter a plan from this chapter's page starts at; null for the whole course. */
+    val startChapterId: String? get() = chapter.id.toString().takeIf { chapter.lessons.isNotEmpty() && number > 1 }
+}
 
 internal fun placeOf(
     detail: CourseDetail,
@@ -114,7 +118,7 @@ private fun chapterBlocks(
     val courseId = detail.course.id.toString()
     val hasLesson = chapter.lessons.isNotEmpty()
     val lessonTitle = tryLesson?.let { preview -> chapter.lessons.firstOrNull { it.id == preview.lessonId }?.title }
-    val startChapterId = chapter.id.toString().takeIf { hasLesson && place.number > 1 }
+    val startChapterId = place.startChapterId
 
     return buildList {
         add(
@@ -285,12 +289,7 @@ private fun ChapterStrip(
     place: ChapterPlace,
 ) {
     val locale = currentLocale()
-    val area =
-        detail.course.examplePlan
-            ?.chapterAreas
-            ?.firstOrNull { it.chapterId == place.chapter.id }
-            ?.area
-    val label = area ?: place.chapter.level.label(detail.course.audience?.value)
+    val label = place.chapter.level.label(detail.course.audience?.value)
     val start = (place.number - 1).coerceAtMost((place.total - VISIBLE_CHAPTERS).coerceAtLeast(0))
 
     Column(Modifier.widthIn(max = COLUMN_WIDTH), verticalArrangement = Arrangement.spacedBy(12.dp)) {

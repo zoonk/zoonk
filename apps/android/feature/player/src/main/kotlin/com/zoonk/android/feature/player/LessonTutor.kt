@@ -29,7 +29,6 @@ import com.zoonk.android.feature.player.steps.splitQuestionData
 import com.zoonk.android.feature.tutor.TutorAskButton
 import com.zoonk.android.feature.tutor.TutorAvatar
 import com.zoonk.android.feature.tutor.TutorIdentity
-import com.zoonk.android.feature.tutor.TutorOffer
 import com.zoonk.android.feature.tutor.TutorQuote
 import com.zoonk.android.feature.tutor.TutorScope
 import com.zoonk.android.feature.tutor.TutorSuggestion
@@ -47,7 +46,7 @@ class LessonTutor(
     val conversation: @Composable (
         context: LessonTutorContext,
         suggestions: List<TutorSuggestion>,
-        offer: TutorOffer?,
+        offer: TutorSuggestion?,
         onOfferTaken: () -> Unit,
         onDismiss: (() -> Unit)?,
     ) -> Unit,
@@ -88,17 +87,10 @@ class LessonTutor(
 
         @Composable
         override fun Conversation(
-            first: FirstAsk?,
-            onFirstTaken: () -> Unit,
-            asksSimplerBeside: Boolean,
+            asksSimpler: Boolean,
+            onAsked: () -> Unit,
             onDismiss: (() -> Unit)?,
-        ) = conversation(
-            context,
-            if (asksSimplerBeside) suggestions.filterNot { it == simpler } else suggestions,
-            first?.let { ask -> simpler?.let { TutorOffer(it, asked = ask == FirstAsk.Simpler) } },
-            onFirstTaken,
-            onDismiss,
-        )
+        ) = conversation(context, suggestions, simpler.takeIf { asksSimpler }, onAsked, onDismiss)
     }
 }
 

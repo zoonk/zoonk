@@ -1,6 +1,5 @@
 "use client";
 
-import { MainActionSlotProvider } from "@zoonk/learn/_components/main-action-slot";
 import { QuestionOptionProvider } from "@zoonk/learn/_components/question-option";
 import { getTaskAsideRootProps } from "@zoonk/learn/_components/task-layout";
 import { type SaveLesson, useLessonSaves } from "@zoonk/learn/saved-lessons/use-lesson-saves";
@@ -14,7 +13,6 @@ import { type PlayStep, getPlayStep } from "../activities/play/play-progress";
 import { SpeakScreen } from "../activities/speak/speak-activity";
 import { type ScreenTurn } from "../components/screen-turn";
 import { LESSON_CONTENT_ID } from "./_utils/lesson-focus";
-import { isReadStep } from "./_utils/lesson-steps";
 import { LessonAccessScreen } from "./access/lesson-access-screen";
 import { LessonCompletionReady } from "./completion/lesson-completion-ready";
 import { useCompletionProps } from "./completion/use-completion-props";
@@ -33,7 +31,9 @@ import { type PlayableLibraryStep } from "./lesson-player-types";
 import { LessonPrompt } from "./lesson-prompt";
 import { LessonSounds } from "./lesson-sounds";
 import { LessonStage } from "./lesson-stage";
+import { ScreenBarSlots } from "./screen-bar-slots";
 import { getScreenRef, useKeptScreens } from "./use-kept-screens";
+import { useDotPaper, useStoryHeader } from "./use-lesson-frame";
 import { useLessonKeyboard } from "./use-lesson-keyboard";
 import { useScreenTurn, useScreenTurns } from "./use-screen-turns";
 import { useSkipUnanswerableSteps } from "./use-skip-unanswerable-steps";
@@ -74,16 +74,6 @@ function LessonCompletion() {
 
 const cannotSave: SaveLesson = async () => null;
 
-/** A saved lesson's end tells its story, which draws the header with the story's dots. */
-function useStoryHeader(): boolean {
-  const { slots } = useLessonPlayerConfig();
-  const props = useCompletionProps();
-
-  return Boolean(
-    !slots.completionKeepsHeader && props?.completion.status === "saved" && props.completion.result,
-  );
-}
-
 function PlayedLessonScreen(props: PlayStep) {
   const { PlayScreen } = playScreen.useRequiredModule();
   return <PlayScreen {...props} />;
@@ -111,7 +101,9 @@ function LessonContent() {
 
   if (screen.step?.kind === "activity" && screen.step.content.template === "speak") {
     return (
-      <SpeakScreen key={screen.step.id} stepId={screen.step.id} content={screen.step.content} />
+      <ScreenBarSlots key={screen.step.id}>
+        <SpeakScreen stepId={screen.step.id} content={screen.step.content} />
+      </ScreenBarSlots>
     );
   }
 
@@ -175,7 +167,7 @@ function LessonScreen({
     <Activity mode={isShown ? "visible" : "hidden"}>
       <LessonPlayerRuntimeContext value={isShown ? runtime : left}>
         <LessonPrompt step={step}>
-          <MainActionSlotProvider>
+          <ScreenBarSlots>
             <div
               className="flex flex-1 flex-col"
               data-screen={screenKey}
@@ -189,7 +181,7 @@ function LessonScreen({
               />
             </div>
             {isShown && <LessonActionBar boardMisses={boardMisses} />}
-          </MainActionSlotProvider>
+          </ScreenBarSlots>
         </LessonPrompt>
       </LessonPlayerRuntimeContext>
     </Activity>
@@ -227,12 +219,14 @@ export function LessonPlayerShell() {
             </Suspense>
           ) : (
             <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-              <SpeakScreen
-                content={step.content}
-                stepId={step.id}
-                reopened={deferred.runId}
-                dismiss={deferred.dismiss}
-              />
+              <ScreenBarSlots>
+                <SpeakScreen
+                  content={step.content}
+                  stepId={step.id}
+                  reopened={deferred.runId}
+                  dismiss={deferred.dismiss}
+                />
+              </ScreenBarSlots>
             </main>
           )}
           <BuddyAside />
@@ -247,29 +241,6 @@ export function LessonPlayerShell() {
         <LessonPlayerFrame />
       </HeardClipsProvider>
     </QuestionOptionProvider>
-  );
-}
-
-/**
- * Reading screens and the map sit on a teacher's dotted paper; questions keep a plain ground for
- * their answers. A language lesson's screens are plain too, except its summary, which looks the
- * same in every lesson.
- */
-function useDotPaper(): boolean {
-  const { lesson } = useLessonPlayerConfig();
-  const { screen, state } = useLessonPlayer();
-
-  if (state.run.status === "refused" || state.phase === "completed") {
-    return false;
-  }
-
-  if (lesson.targetLanguage) {
-    return state.phase !== "map" && screen.step?.kind === "summary";
-  }
-
-  return (
-    state.phase === "map" ||
-    Boolean(screen.step && isReadStep(screen.step) && !isHeardStep(screen.step))
   );
 }
 

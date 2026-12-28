@@ -88,6 +88,8 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.account.AccountMenu
 import com.zoonk.android.feature.account.VisitorBarLinks
+import com.zoonk.android.feature.audio.LessonSounds
+import com.zoonk.android.feature.audio.LocalLessonSounds
 import com.zoonk.android.feature.buddy.BuddyTabIcon
 import com.zoonk.android.feature.buddy.buddyTabMissions
 import com.zoonk.android.feature.country.LocalCountryCatalog
@@ -207,6 +209,8 @@ fun ZoonkApp(
             }
         }
 
+    val story = rememberStoryHost(app, navigator)
+
     CompositionLocalProvider(
         LocalTutorDrawing provides { drawing, id -> LessonFigure(drawing, id, navigator) },
         LocalSnackbarHostState provides snackbars,
@@ -220,7 +224,8 @@ fun ZoonkApp(
         LocalAppUpdates provides app.updates,
         LocalCountryCatalog provides app.countries.catalog,
         LocalCodeLanguages provides app.codeLanguages,
-        LocalStoryHost provides rememberStoryHost(app, navigator),
+        LocalStoryHost provides story,
+        LocalLessonSounds provides remember(story) { LessonSounds(story.sounds, story.soundsOn) },
     ) {
         UpdateGate(app, navigator, isAwaitingResult) {
             AsksForRating(app, navigator)

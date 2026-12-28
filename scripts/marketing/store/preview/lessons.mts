@@ -1,10 +1,6 @@
 /* oxlint-disable no-magic-numbers -- Sample IDs, answer choices and activity values. */
 import { toAppSteps } from "../../../../apps/api/src/lib/app-steps.ts";
-import {
-  activityStep,
-  contentStep,
-} from "../../../../packages/player/src/preview/preview-steps.ts";
-import { activityContentFixtures } from "../../../../packages/testing/src/fixtures/activity-contents.ts";
+import { contentStep } from "../../../../packages/player/src/preview/preview-steps.ts";
 import { balanceStep, earthStep, musicStep } from "../../studio/src/store/store-activities.ts";
 import { getStoreExamples } from "../../studio/src/store/store-examples.ts";
 import { selected } from "../../studio/src/store/store-question.ts";
@@ -76,9 +72,6 @@ export function sample(market: Market) {
 
   const t = samples[lang];
   const examples = getStoreExamples(lang);
-  const chem = structuredClone(activityContentFixtures.moleculeBuilder);
-  chem.prompt = t.build;
-  chem.check.explanation = t.bonds;
   const diagram = earthStep(examples);
 
   if (!diagram.image) {
@@ -95,7 +88,6 @@ export function sample(market: Market) {
     ["balance", t.scale, balanceStep(lang)],
     ["lesson", examples.music.title, musicStep(examples)],
     ["earth", examples.earth.title, diagram],
-    ["chem", t.chem, activityStep({ content: chem })],
     ["exam", exam.title, check(exam)],
     ["work", work.title, work.step],
     ["chart", chart.title, chart.step],

@@ -1,5 +1,6 @@
 import {
   planExamResearch,
+  planRequestedExam,
   planSharedExamSearch,
   planSharedSourceSearch,
   planSourceResearch,
@@ -8,6 +9,11 @@ import {
 export async function planExamResearchStep(input: Parameters<typeof planExamResearch>[0]) {
   "use step";
   return planExamResearch(input);
+}
+
+export async function planRequestedExamStep(input: Parameters<typeof planRequestedExam>[0]) {
+  "use step";
+  return planRequestedExam(input);
 }
 
 export async function planSharedExamSearchStep(input: Parameters<typeof planSharedExamSearch>[0]) {

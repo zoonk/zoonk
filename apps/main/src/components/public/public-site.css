@@ -360,137 +360,138 @@
   display: none;
 }
 
-.st-play-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  background: var(--st-fill);
-  touch-action: pan-y;
-  user-select: none;
+/* A piece of a real lesson to play with: its drawing, and beside it (under it on a phone) what to do. */
+.st-playable {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template: "drawing title" auto "drawing words" 1fr / minmax(0, 1.4fr) minmax(0, 1fr);
+  width: min(calc(1080 * var(--u)), 100%);
+  margin-inline: auto;
+  padding: calc(20 * var(--u));
+  border-radius: calc(36 * var(--u));
+  background: var(--st-surface);
+  color: var(--st-ink);
+  box-shadow: var(--st-lift);
+  text-align: start;
 
-  & text {
-    font-size: 19px;
-    font-weight: 650;
-    fill: var(--st-ink);
-    stroke: var(--st-fill);
-    stroke-width: 5;
-    paint-order: stroke;
-  }
-
-  & .st-play-axis {
-    font-size: 14px;
-    font-weight: 450;
-    fill: var(--st-muted);
-    stroke: none;
-  }
-
-  & .st-play-value {
-    fill: var(--st-accent);
+  @media (width < 64rem) {
+    grid-template: "title" "drawing" "words" / minmax(0, 1fr);
+    padding: calc(12 * var(--u));
+    border-radius: calc(28 * var(--u));
   }
 }
 
-.st-play-grid {
-  fill: none;
-  stroke: var(--st-line);
-}
+.st-playable-stage {
+  padding-block: calc(64 * var(--u)) calc(96 * var(--u));
 
-.st-play-shape {
-  fill: color-mix(in oklch, var(--st-ink) 5%, transparent);
-  stroke: var(--st-ink);
-  stroke-width: 3;
-  stroke-linejoin: round;
-}
+  /* Under a first screen's goal box, with room for who stands on the card. */
+  &[data-hero] {
+    padding-top: calc(140 * var(--u));
 
-[data-corner] {
-  --corner: #00857a;
-
-  &[data-corner="1"] {
-    --corner: #b035b5;
-  }
-
-  &[data-corner="2"] {
-    --corner: #b96a10;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    --corner: #4fd1c1;
-
-    &[data-corner="1"] {
-      --corner: #e58ae9;
-    }
-
-    &[data-corner="2"] {
-      --corner: #f0ad5a;
+    @media (width < 64rem) {
+      padding-top: calc(84 * var(--u));
     }
   }
 
-  & text {
-    fill: var(--corner);
+  @media (width < 64rem) {
+    padding-block: calc(32 * var(--u)) calc(56 * var(--u));
   }
 }
 
-.st-play-arc {
-  fill: color-mix(in oklch, var(--corner) 16%, transparent);
-  stroke: var(--corner);
-  stroke-width: 2.5;
-}
+.st-playable-title {
+  grid-area: title;
+  padding: calc(20 * var(--u)) calc(20 * var(--u)) 0 calc(36 * var(--u));
+  font-size: max(20px, calc(34 * var(--u)));
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
 
-.st-play-corner {
-  fill: var(--st-ink);
-}
-
-/* What a finger holds: larger than the corner it moves. */
-.st-play-halo {
-  fill: color-mix(in oklch, var(--st-ink) 13%, transparent);
-  cursor: grab;
-  outline: none;
-  touch-action: none;
-
-  &:active {
-    cursor: grabbing;
-  }
-
-  &:focus-visible {
-    stroke: var(--st-accent);
-    stroke-width: 3;
+  @media (width < 64rem) {
+    padding: 10px 8px 14px;
+    font-size: calc(24 * var(--u));
   }
 }
 
-.st-play-curve {
+/* Its room is there before the drawing is. */
+.st-playable-drawing {
+  grid-area: drawing;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 329 / 262;
+  padding: calc(24 * var(--u));
+  border-radius: calc(22 * var(--u));
   background: var(--st-fill);
-  padding-bottom: calc(26 * var(--u));
-}
 
-.st-play-area {
-  fill: #ccfcf1;
+  & > * {
+    max-width: none;
+  }
 
-  @media (prefers-color-scheme: dark) {
-    fill: #0b4a45;
+  @media (width < 64rem) {
+    padding: calc(14 * var(--u));
   }
 }
 
-.st-play-line {
-  fill: none;
-  stroke: #00857a;
-  stroke-width: 4;
+.st-playable-words {
+  grid-area: words;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  /* The longest step in any language, so no press moves the card. */
+  min-height: 306px;
+  padding: calc(18 * var(--u)) calc(20 * var(--u)) calc(20 * var(--u)) calc(36 * var(--u));
+  font-size: 18px;
+  line-height: 27px;
+  letter-spacing: -0.015em;
+  color: var(--st-muted);
+
+  & svg {
+    width: 18px;
+    height: 18px;
+    margin-inline-end: 10px;
+  }
+
+  @media (width < 64rem) {
+    min-height: 268px;
+    padding: 16px 8px 8px;
+    font-size: 17px;
+    line-height: 25px;
+
+    & .st-button {
+      width: 100%;
+    }
+  }
+
+  @media (width < 22rem) {
+    min-height: 292px;
+  }
+
+  & .st-playable-again {
+    width: 52px;
+    padding: 0;
+
+    & svg {
+      margin: 0;
+    }
+  }
 }
 
-.st-play-guide {
-  fill: none;
-  stroke: #00857a;
-  stroke-dasharray: 4 4;
-  opacity: 0.6;
+.st-playable-word {
+  margin-bottom: 4px;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 680;
+  letter-spacing: -0.03em;
+  color: var(--st-accent);
 }
 
-.st-play-spot {
-  fill: var(--st-accent);
-  stroke: var(--st-fill);
-  stroke-width: 3;
-}
-
-.st-play-range {
-  width: 82%;
-  margin: -6px 5% 0 auto;
+.st-playable-ask {
+  margin-top: 12px;
+  font-weight: 620;
+  color: var(--st-ink);
 }
 
 .st-play-keys {

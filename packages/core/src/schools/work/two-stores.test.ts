@@ -10,7 +10,6 @@ import { forbidAi } from "@zoonk/testing/forbid-ai";
 import { beforeEach, describe, expect, it } from "vitest";
 import { mockSession } from "../../_test-utils/mock-session";
 import { schoolClassFixture } from "../../_test-utils/school-class";
-import { assignScene, lessonSeed } from "../../lesson-player/_utils/shown-step-options";
 import { checkLessonStep } from "../../lesson-player/check-lesson-step";
 import { completeLibraryLesson } from "../../lesson-player/complete-library-lesson";
 import { type LibraryLessonRun } from "../../lesson-player/contract";
@@ -25,7 +24,6 @@ import {
   loadGiven,
   startAs,
 } from "./_test-utils/play-given-lesson";
-import { getWorkSeed } from "./hold-work";
 
 /** Whoever keeps it, a resumed lesson shows the same answers with the same results, in the same place. */
 function toNextScreen(run: Pick<LibraryLessonRun, "answers" | "optionalStepIds" | "place">) {
@@ -66,25 +64,11 @@ async function setUp(create: () => Promise<{ lesson: { id: string } }>) {
   const school = await startAs(schoolClass, given);
   const { lesson: loaded } = await loadGiven(given);
 
-  /** The same press on the same screen, in both. A scene is each store's own, so each gets its own answer. */
+  /** The same press on the same screen, in both. */
   const answerBoth = async (step: PlayableLibraryStep, side: keyof AnswerPair) => {
-    const seeds = {
-      school: getWorkSeed({
-        enrollmentId: school.work.enrollmentId,
-        lessonId: lesson.id,
-        round: school.work.try,
-      }),
-      zoonk: lessonSeed(user.id, lesson.id, null),
-    };
+    const press = answerScreen(step)[side];
 
-    const [ofZoonk, ofSchool] = [seeds.zoonk, seeds.school].map(
-      (seed) =>
-        answerScreen(assignScene({ language: loaded.language, seed: `${seed}:${step.id}`, step }))[
-          side
-        ],
-    );
-
-    if (!ofZoonk || !ofSchool) {
+    if (!press) {
       return null;
     }
 
@@ -92,12 +76,12 @@ async function setUp(create: () => Promise<{ lesson: { id: string } }>) {
     const stepId = step.id;
 
     const fromZoonk = await checkLessonStep({
-      input: { answer: ofZoonk, attemptId, durationMs: 8000, runId: zoonk.runId, timeZone: "UTC" },
+      input: { answer: press, attemptId, durationMs: 8000, runId: zoonk.runId, timeZone: "UTC" },
       stepId,
     });
 
     const fromSchool = await answerAs(schoolClass, {
-      answer: ofSchool,
+      answer: press,
       attemptId,
       stepId,
       workId: school.work.id,
@@ -141,7 +125,7 @@ const KINDS: PlayableStepKind[] = [
 
 type Template = keyof typeof activityContentFixtures;
 
-const GROUP = 6;
+const GROUP = 7;
 
 const TEMPLATES = Object.keys(activityContentFixtures) as Template[];
 

@@ -49,9 +49,9 @@ export const COVERS = {
   },
   github: {
     draw: ({ art, zu }) =>
-      art("geometryBoard", { turn: 8, width: 190, x: 656, y: -40 }) +
+      art("perspective", { turn: 8, width: 190, x: 656, y: -40 }) +
       art("notationPlayer", { turn: -6, width: 210, x: 458, y: 166 }) +
-      art("moleculeBuilder", { turn: -7, width: 190, x: 464, y: 10 }) +
+      art("molecule", { turn: -7, width: 190, x: 464, y: 10 }) +
       art("balance", { turn: 6, width: 210, x: 648, y: 138 }) +
       zu("cheer", { turn: 4, width: 168, x: 556, y: 52 }),
     ground: "blue",
@@ -63,8 +63,8 @@ export const COVERS = {
   /** The card a link to the repository unfolds into. */
   "github-link": {
     draw: ({ art, zu }) =>
-      art("geometryBoard", { turn: 8, width: 170, x: 390, y: 150 }) +
-      art("moleculeBuilder", { turn: -6, width: 200, x: 168, y: 184 }) +
+      art("perspective", { turn: 8, width: 170, x: 390, y: 150 }) +
+      art("molecule", { turn: -6, width: 200, x: 168, y: 184 }) +
       art("balance", { turn: -7, width: 190, x: -44, y: 168 }) +
       zu("cheer", { turn: 4, width: 146, x: 300, y: 112 }),
     ground: "blue",
@@ -136,12 +136,12 @@ export const COVERS = {
   youtube: {
     draw: ({ art, piece, zu }) =>
       art("world", { turn: -8, width: 250, x: -60, y: 180 }) +
-      art("geometryBoard", { turn: 7, width: 240, x: 60, y: -50 }) +
+      art("perspective", { turn: 7, width: 240, x: 60, y: -50 }) +
       art("notationPlayer", { turn: -5, width: 280, x: 120, y: 410 }) +
       art("balance", { turn: -5, width: 270, x: 400, y: -30 }) +
-      art("moleculeBuilder", { turn: 6, width: 270, x: 720, y: 30 }) +
+      art("molecule", { turn: 6, width: 270, x: 720, y: 30 }) +
       art("curve", { turn: 8, width: 250, x: 836, y: 210 }) +
-      art("numberLine", { turn: 5, width: 280, x: 480, y: 430 }) +
+      art("vaccine", { turn: 5, width: 280, x: 480, y: 430 }) +
       piece("keys", { turn: -6, width: 280, x: 760, y: 420 }) +
       zu("cheer", { turn: 5, width: 148, x: 632, y: 198 }),
     ground: "peach",

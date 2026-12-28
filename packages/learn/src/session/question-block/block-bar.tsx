@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { QuestionMainAction } from "../../_components/question-actions";
 import { TaskActionBar } from "../../_components/task-layout";
-import { VerdictBarSave, VerdictBarStreak } from "../../_components/verdict-bar";
+import { VerdictBarStreak } from "../../_components/verdict-bar";
+import { VerdictBarSave } from "../../_components/verdict-bar-save";
 import {
   VerdictExplain,
   VerdictExplainActions,

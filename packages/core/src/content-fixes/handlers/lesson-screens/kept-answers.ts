@@ -3,10 +3,13 @@ import { COMPANY_WRITER } from "../../../library/courses/whole-course";
 import { type StoredScreens } from "./schema";
 
 /** Which screen each kept or restored one was, and whether it still says the same. */
-function listKeptScreens({ after, proposal, restores }: StoredScreens) {
+function listKeptScreens({ after, from: redrawn, proposal, restores }: StoredScreens) {
   return after.screens.flatMap(({ id: to, provenance }, position) => {
     const entry = proposal?.screens[position];
-    const from = entry && "id" in entry ? entry.id : restores?.ids[position];
+
+    const from =
+      entry && "id" in entry ? entry.id : (redrawn?.[position] ?? restores?.ids[position]);
+
     return from ? [{ from, isSame: provenance !== null, to }] : [];
   });
 }

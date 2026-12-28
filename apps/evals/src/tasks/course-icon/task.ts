@@ -63,6 +63,7 @@ const scoreCourseIcon: TaskScorer = async ({ output, testCase }) => {
 
 async function generate({
   description,
+  language,
   model,
   runId,
   title,
@@ -71,6 +72,7 @@ async function generate({
   const { data, prompt, provenance } = await generateCourseIcon({
     analytics: SHARED_LIBRARY_IMAGE,
     description,
+    language,
     model,
     title,
     useFallback,

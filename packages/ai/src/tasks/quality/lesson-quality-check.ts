@@ -140,11 +140,8 @@ export async function checkLessonQuality(params: CheckLessonQualityParams) {
           isJsonObject(content.fields) &&
           Boolean(content.fields.shapes),
       ),
-      fillTable: hasTemplate("fillTable"),
-      markText: hasTemplate("markText"),
       practice,
       practitioner: Boolean(params.practitioner),
-      scene: hasTemplate("scene"),
       speak: hasTemplate("speak"),
       stage: Boolean(params.stage),
     },

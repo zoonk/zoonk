@@ -17,7 +17,6 @@ const presses = (lang: Lang) => [
   BEATS.build,
   BEATS.start,
   ...BEATS.scale.taps,
-  BEATS.scale.split,
   ...BEATS.talk.taps[lang],
   BEATS.exam.slide[0],
   BEATS.end,

@@ -61,7 +61,6 @@ fun partSegments(
 /** An explanation's new note or chord, on the instrument. A set is played on a screen of its own ([PlaySetView]). */
 val playRenderer =
     ActivityRenderer(
-        badge = { null },
         canvas = { props ->
             val set = remember(props.score) { props.score?.toPlaySet() }
             if (set != null) NewThing(set)

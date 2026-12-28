@@ -10952,6 +10952,11 @@ msgid "Ava, Ben, Camila, Daniel, Ella, Felix, Grace, Hugo, Iris, Jonah, Lily, Ma
 msgstr "Alice, Bruno, Chiara, Davide, Elena, Filippo, Giulia, Leonardo, Marta, Matteo, Sofia, Tommaso"
 
 #: src/components/setup/bring-people.tsx
+msgctxt "-pSenm"
+msgid "Try it with an example class"
+msgstr "Prova con una classe di esempio"
+
+#: src/components/setup/bring-people.tsx
 msgctxt "4VuwTd"
 msgid "Names, one on each line"
 msgstr "Nomi, uno per riga"
@@ -10966,11 +10971,6 @@ msgstr "Anna\nBruno\nCamilla"
 msgctxt "J-TQQI"
 msgid "Use these names"
 msgstr "Usa questi nomi"
-
-#: src/components/setup/bring-people.tsx
-msgctxt "-pSenm"
-msgid "Try it with an example class"
-msgstr "Prova con una classe di esempio"
 
 #: src/components/setup/bring-people.tsx
 msgctxt "yZ0yrB"

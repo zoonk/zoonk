@@ -1,7 +1,8 @@
 import { type LessonPlace } from "@zoonk/core/lesson-player/lesson-place-contract";
-import { isAnswerableStep, isRetryStep } from "@zoonk/core/lesson-player/lesson-run";
+import { isAnswerableStep } from "@zoonk/core/lesson-player/lesson-run";
 import { type LessonPlayerState } from "../lesson-player-state";
 import { type LessonRunAnswers, type PlayableLibraryStep } from "../lesson-player-types";
+import { comesBackAfterMiss } from "./drawn-steps";
 import { finishScreens, isAtEnd } from "./lesson-end";
 import { enterPosition } from "./lesson-flow";
 import { restorePlace } from "./lesson-place";
@@ -72,7 +73,7 @@ function getMissedOnce({
 
     return (
       step &&
-      isRetryStep(step) &&
+      comesBackAfterMiss(step) &&
       tries.length === 1 &&
       (tries[0]?.counted ?? tries[0]?.result.checked) &&
       !tries[0].isCorrect &&

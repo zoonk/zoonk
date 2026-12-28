@@ -129,6 +129,12 @@ struct ReadFor: View {
   }
 }
 
+extension TypeStyle {
+  /// A text whose marked words are pressed: its lines a thumb's reach apart, as the web's `leading-9`.
+  fileprivate static let markedPassage = TypeStyle(
+    size: 18, relativeTo: .body, weight: .regular, lineHeight: 2)
+}
+
 /// What a teacher made of a text, for the student who wrote it: what works first, beside their own
 /// words. Blue does what was asked, amber is where to look again, and pressing one opens its point,
 /// so color never says it alone.

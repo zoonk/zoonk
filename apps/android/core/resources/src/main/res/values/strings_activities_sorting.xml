@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
     <!-- Progress while sorting: how many of the cards already have a group, like "1 of 3 sorted". The form follows the first number, the cards sorted so far. -->
     <plurals name="activities_sorting_sorted_count">
         <item quantity="one">%1$d of %2$d sorted</item>
@@ -36,45 +35,25 @@
     <!-- A misplaced item's group, like "Burning wood belongs in New substance." -->
     <string name="activities_sorting_belongs_in">%1$s belongs in %2$s.</string>
 
+    <!-- Said when the learner picked a step of a process too early: other steps come before it. -->
+    <string name="activities_sorting_something_first">Something comes first</string>
+    <!-- For TalkBack: how many steps of a process still have no place. -->
+    <plurals name="activities_sorting_steps_left">
+        <item quantity="one">%1$d step to put in order.</item>
+        <item quantity="other">%1$d steps to put in order.</item>
+    </plurals>
     <string name="activities_sorting_steps_in_your_order">Steps, in your order</string>
-    <string name="activities_sorting_drag_steps">Put the steps in order.</string>
     <string name="activities_sorting_right_order">The right order</string>
-    <string name="activities_sorting_you_had_it_at">You had it at %1$d</string>
     <string name="activities_sorting_step_where_you_had_it">Step %1$d, where you had it:</string>
     <!-- For TalkBack, before a checked step the learner had in another place, like "Step 1, you had it at 5:". -->
     <string name="activities_sorting_step_you_had_it_at">Step %1$d, you had it at %2$d:</string>
 
     <string name="activities_sorting_cards_to_match">Cards to match</string>
 
-    <string name="activities_sorting_pick_cause">Pick a cause, then pick what it led to.</string>
-    <string name="activities_sorting_cause">Cause</string>
-    <string name="activities_sorting_not_straight">%1$s didn’t lead straight to %2$s here. Try another link.</string>
-    <string name="activities_sorting_removed">Removed: %1$s led to %2$s.</string>
-    <string name="activities_sorting_linked">Linked: %1$s led to %2$s.</string>
-    <string name="activities_sorting_cause_picked">%1$s picked. Now pick what it led to.</string>
-    <string name="activities_sorting_causes_and_effects">Causes and effects</string>
-    <string name="activities_sorting_your_links">Your links</string>
-    <!-- Names the list of an explained cause-and-effect chain's links, which the lesson drew. -->
-    <string name="activities_sorting_how_they_connect">How they connect</string>
-    <string name="activities_sorting_led_to">led to</string>
-    <!-- Marks a cause-and-effect link the learner made that isn't part of the story. -->
-    <string name="activities_sorting_not_a_link">Not a link in this story</string>
-    <string name="activities_sorting_missed_link">Missed link</string>
-    <string name="activities_sorting_remove_link">Remove the link from %1$s to %2$s</string>
-
     <!-- A year before the common era, like "51 BCE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
     <string name="activities_sorting_year_bce">%1$s BCE</string>
     <!-- A year of the common era, on a timeline that also has BCE years, like "1969 CE". Keep the no-break space (U+00A0) between the year and its era, so they stay on one line. -->
     <string name="activities_sorting_year_ce">%1$s CE</string>
-    <string name="activities_sorting_year_and_guess">%1$s. Your guess: %2$s</string>
-    <string name="activities_sorting_your_guess">Your guess: %1$s</string>
-    <!-- How many of a timeline's events the learner placed, of all of them, like "2 of 5 events placed". -->
-    <plurals name="activities_sorting_events_placed">
-        <item quantity="one">%1$d of %2$d event placed</item>
-        <item quantity="other">%1$d of %2$d events placed</item>
-    </plurals>
-    <string name="activities_sorting_place_on_timeline">Place %1$s on the timeline</string>
-    <string name="activities_sorting_show_real_dates">Show the real dates</string>
     <string name="activities_sorting_time_between">Time between the dates</string>
     <!-- An exact gap in years, like "66 years". -->
     <plurals name="activities_sorting_years">
@@ -88,17 +67,11 @@
     </plurals>
     <!-- After a gap in years: the two events and their years, like "from Cleopatra rules Egypt (51 BCE) to Moon landing (1969 CE)". -->
     <string name="activities_sorting_gap_between">from %1$s (%2$s) to %3$s (%4$s)</string>
+    <!-- The main button of a timeline: it drops an event where the learner moved it. -->
+    <string name="activities_sorting_put_it_here">Put it here</string>
+    <!-- The learner placed an event too early on a timeline. -->
+    <string name="activities_sorting_happened_later">It happened later</string>
+    <!-- The learner placed an event too late on a timeline. -->
+    <string name="activities_sorting_happened_earlier">It happened earlier</string>
     <string name="activities_sorting_timeline_from">A timeline from %1$s to %2$s.</string>
-
-    <string name="activities_sorting_name_on_spot">%1$s on spot %2$s.</string>
-    <string name="activities_sorting_name_taken_off">%1$s taken off.</string>
-    <string name="activities_sorting_names">Names</string>
-    <string name="activities_sorting_names_left_over">Names left over</string>
-    <string name="activities_sorting_put_on_spot">Put %1$s on spot %2$d</string>
-    <string name="activities_sorting_spots_to_label">Spots to label</string>
-    <string name="activities_sorting_what_each_number_shows">What each number shows</string>
-    <string name="activities_sorting_spot_empty">Spot %1$d: empty</string>
-    <!-- A numbered spot and its name, for TalkBack, like "Spot 3: Right ventricle". -->
-    <string name="activities_sorting_spot_named">Spot %1$d: %2$s</string>
-    <string name="activities_sorting_pick_a_name">Pick a name</string>
 </resources>

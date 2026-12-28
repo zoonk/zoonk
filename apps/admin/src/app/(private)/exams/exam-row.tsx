@@ -8,6 +8,7 @@ import { languageName } from "@/lib/language-filter";
 import { TableCell } from "@zoonk/ui/components/table";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { formatExamDate } from "./_utils/format-exam-date";
+import { ExamPageAction } from "./exam-page-action";
 
 export function ExamRow({ exam }: { exam: ListedExam }) {
   return (
@@ -24,6 +25,9 @@ export function ExamRow({ exam }: { exam: ListedExam }) {
       <AdminTableCount count={exam.totals.goals} one="goal" />
       <TableCell>
         <AdminCheckDate date={exam.nextCheckAt} emptyLabel="—" kind="next-check" />
+      </TableCell>
+      <TableCell>
+        <ExamPageAction exam={exam} />
       </TableCell>
     </AdminTableRow>
   );

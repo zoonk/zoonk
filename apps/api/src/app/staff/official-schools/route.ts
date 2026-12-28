@@ -4,7 +4,7 @@ import { readBody } from "@/lib/request-input";
 import { officialListStepSchema } from "@zoonk/core/schools/official-schools/keep-official-list";
 import { loadSchools } from "@zoonk/core/staff/load-schools";
 import { NextResponse } from "next/server";
-import { loginRefusal } from "../content-fixes/_utils/response";
+import { loginRefusal } from "../_utils/login-refusal";
 
 export const POST = withApiErrorBoundary("/staff/official-schools", async (request: Request) => {
   const result = await loadSchools(await readBody(request, officialListStepSchema));

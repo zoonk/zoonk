@@ -7,7 +7,7 @@ import {
   inLearnerScript,
 } from "../language/reading-script/_utils/learner-script";
 import { getOwnedGoal } from "../learner/get-owned-goal";
-import { startableLessonWhere } from "../lesson-player/_utils/lesson-rows";
+import { openableLessonWhere } from "../lesson-player/_utils/lesson-rows";
 import { savedLessonsForGoal } from "./_utils/saved-lessons-for-goal";
 import { type SavedLesson } from "./contract";
 
@@ -44,13 +44,13 @@ export async function listCurrentUserSavedLessons({
     return { lessons: [], status: "ready" };
   }
 
-  const startable = await db.query.lessons.findMany({
+  const openable = await db.query.lessons.findMany({
     columns: { id: true, title: true },
-    where: { ...startableLessonWhere(userId), id: { in: saved.map((row) => row.lessonId) } },
+    where: { ...openableLessonWhere(userId), id: { in: saved.map((row) => row.lessonId) } },
     with: { homeChapter: { columns: { title: true } } },
   });
 
-  const byId = new Map(startable.map((lesson) => [lesson.id, lesson]));
+  const byId = new Map(openable.map((lesson) => [lesson.id, lesson]));
 
   return inLearnerScript(
     {

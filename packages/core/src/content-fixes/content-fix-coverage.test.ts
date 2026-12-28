@@ -15,6 +15,7 @@ const FIXED_THROUGH: Record<string, string> = {
   ChapterSkill: "Chapter setSkills",
   CourseCategory: "Course setCategories",
   CourseChapter: "Course setChapters",
+  LessonDrawing: "Lesson setDrawing",
   LessonSkill: "Lesson setSkills",
   SkillPrerequisite: "Skill setPrerequisites",
   StepOptionPicture: "Step setOptions",
@@ -148,6 +149,7 @@ const NOT_FIXED: Record<string, string> = {
   "Organization: an account's organization":
     "Better Auth owns organizations research didn't write.",
   OrganizationContract: SIGN_IN,
+  PageRequest: "What staff asked for; the course or exam it made is fixed as one.",
   Passkey: SIGN_IN,
   Plan: ONE_LEARNERS,
   PlanChange: ONE_LEARNERS,

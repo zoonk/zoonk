@@ -21,13 +21,21 @@ private struct HardwareKeyboardPresence: ViewModifier {
 }
 
 struct TaskActionLabel: View {
-  let title: LocalizedStringResource
+  let title: Text
+
+  init(title: LocalizedStringResource) {
+    self.title = Text(title)
+  }
+
+  init(_ title: Text) {
+    self.title = title
+  }
 
   @Environment(\.hasHardwareKeyboard) private var hasKeyboard
 
   var body: some View {
     HStack(spacing: 8) {
-      Text(title)
+      title
       if hasKeyboard {
         Image(systemName: "return")
           .imageScale(.small)

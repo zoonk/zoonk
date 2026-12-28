@@ -4,6 +4,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { z } from "zod";
 import { readDatabaseFacts } from "../_utils/read-database-facts";
 import { readRecordedMath } from "../learner/_utils/math-items";
+import { withoutDrawing } from "../lesson-player/_utils/drawn-board";
 import { findPlayableStepRows } from "../lesson-player/_utils/lesson-rows";
 import { loadPlayableSteps } from "../lesson-player/_utils/load-playable-steps";
 import { isAnswerableStep } from "../lesson-player/lesson-run";
@@ -95,7 +96,7 @@ export async function loadLessonReplays(
           language: first.lesson.language,
           lessonId,
           level: first.lesson.level,
-          step,
+          step: withoutDrawing(step),
           targetLanguage: first.lesson.targetLanguage,
         }));
     }),

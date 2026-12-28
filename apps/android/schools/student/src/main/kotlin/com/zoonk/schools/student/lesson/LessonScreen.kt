@@ -19,6 +19,8 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.feature.activities.code.LocalCodeRuns
 import com.zoonk.android.feature.activities.code.LocalCodeSandbox
 import com.zoonk.android.feature.activities.code.isRevealed
+import com.zoonk.android.feature.audio.LessonSounds
+import com.zoonk.android.feature.audio.LocalLessonSounds
 import com.zoonk.android.feature.audio.rememberAnswerCues
 import com.zoonk.android.feature.player.LessonColumnBeforeFold
 import com.zoonk.android.feature.player.LessonMenu
@@ -28,6 +30,7 @@ import com.zoonk.android.feature.player.LocalLessonSpeech
 import com.zoonk.android.feature.player.SoundsItem
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonRefusal
+import com.zoonk.android.feature.player.engine.isDrawnBoard
 import com.zoonk.android.feature.player.engine.round
 import com.zoonk.android.feature.player.engine.showAttemptInView
 import com.zoonk.android.feature.player.model.LessonAnswer
@@ -122,12 +125,14 @@ private fun PlayedLesson(
     val result = active?.missedTry ?: stepId?.takeIf { active.phase == LessonPhase.Feedback }?.let(active.results::get)
     // The Solution a student asked for is no miss to hear.
     val isRevealed = (stepId?.let(active.answers::get) as? LessonAnswer.Activity)?.answer.isRevealed
+    // A drawn board says right or wrong at each tap, so the answer they add up to makes no sound of its own.
+    val heardAlready = active?.currentStep?.isDrawnBoard == true
     var sounds by rememberSaveable { mutableStateOf(true) }
     val pick =
         rememberAnswerCues(
             app.sounds,
             silent = !sounds,
-            isCorrect = result?.isCorrect?.takeUnless { isRevealed || !result.checked },
+            isCorrect = result?.isCorrect?.takeUnless { isRevealed || heardAlready || !result.checked },
             checkKey = result?.attemptId ?: stepId?.let { Triple(it, active.round(it), active.missedTry != null) },
         )
 
@@ -139,6 +144,7 @@ private fun PlayedLesson(
         LocalCodeSandbox provides app.codeSandbox,
         LocalCodeRuns provides app.codeRuns,
         LocalAnswerPick provides pick,
+        LocalLessonSounds provides remember(app, sounds) { LessonSounds(app.sounds) { sounds } },
     ) {
         Signed(signing, words) {
             LessonRunScreen(

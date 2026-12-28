@@ -2,15 +2,21 @@ import { CatalogHero, type Crumb } from "@/components/catalog-site/catalog-hero"
 import { CourseClosing, CourseStart } from "@/components/catalog-site/course-bar";
 import { CourseFacts, CourseFit, ExamTitle } from "@/components/catalog-site/course-intro";
 import { getCourseKind } from "@/components/catalog-site/course-kind";
-import { CourseOutlineSection } from "@/components/catalog-site/course-outline-section";
+import {
+  CourseOutlineSection,
+  getOwnDescription,
+} from "@/components/catalog-site/course-outline-section";
 import { CourseQuestions } from "@/components/catalog-site/course-questions";
 import { CourseScene } from "@/components/catalog-site/course-scene";
 import { CourseKindSection } from "@/components/catalog-site/course-scenes";
 import { getCourseTone } from "@/components/catalog-site/course-tone";
+import { ExamFacts } from "@/components/catalog-site/exam-facts";
+import { ExamSyllabus } from "@/components/catalog-site/exam-syllabus";
 import { LessonRail } from "@/components/catalog-site/lesson-rail";
 import {
   pickSample,
   placeLessons,
+  readExamLessons,
   readShownLessons,
 } from "@/components/catalog-site/library-lessons";
 import { PublicPage } from "@/components/public/public-page";
@@ -22,11 +28,11 @@ import { getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { getCourseUrl } from "@/lib/public/public-canonical";
 import { getLevelLabels } from "@/lib/public/public-labels";
 import { breadcrumbJsonLd, courseJsonLd } from "@/lib/public/structured-data";
-import { getExamChapterAreas } from "@zoonk/core/catalog/course-plan-example";
 import {
   getCoursePromise,
   parseCourseLandingPageContent,
 } from "@zoonk/core/courses/course-landing-page";
+import { getExamPage } from "@zoonk/core/exams/page/get-exam-page";
 import { getSubject } from "@zoonk/learn/_components/subject-label";
 import { CourseReleaseLabel } from "@zoonk/learn/course/course-release-label";
 import { getCourseHref } from "@zoonk/learner-web/data/courses/course-href";
@@ -60,20 +66,22 @@ export async function LibraryCoursePage({
   const tone = getCourseTone({ subject, title: course.title });
   const landingPage = parseCourseLandingPageContent(course.landingPage);
 
-  const [t, tMarketing, levelLabels, subjectNames, areas, firstLessons] = await Promise.all([
+  const [t, tMarketing, levelLabels, subjectNames, exam, firstLessons] = await Promise.all([
     getExtracted(),
     getExtracted("marketing"),
     getLevelLabels({ audience: course.audience }),
     getCategoryNames(),
-    getExamChapterAreas(course),
-    readShownLessons({
-      params,
-      placements: outline.levels
-        .flatMap((band) => band.chapters)
-        .flatMap((chapter) => placeLessons(chapter))
-        .slice(0, FIRST_LESSONS)
-        .map((placement, index) => ({ ...placement, number: index + 1 })),
-    }),
+    getExamPage(course),
+    kind === "exam"
+      ? readExamLessons(course)
+      : readShownLessons({
+          params,
+          placements: outline.levels
+            .flatMap((band) => band.chapters)
+            .flatMap((chapter) => placeLessons(chapter))
+            .slice(0, FIRST_LESSONS)
+            .map((placement, index) => ({ ...placement, number: index + 1 })),
+        }),
   ]);
 
   const { rail, sample } = pickSample(firstLessons);
@@ -143,10 +151,10 @@ export async function LibraryCoursePage({
           name={course.title}
           notice={isOtherLanguage && <EditionNotice courseId={course.id} locale={locale} />}
           scene={<CourseScene cast="zu-wow" course={course} lesson={sample} subject={subject} />}
-          title={course.format === "exam" && <ExamTitle name={course.title} />}
+          title={kind === "exam" && <ExamTitle name={course.title} />}
           tone={tone}
         >
-          <CourseFacts course={course} outline={outline} />
+          {exam ? <ExamFacts exam={exam} /> : <CourseFacts course={course} outline={outline} />}
           <CourseStart courseId={course.id} />
           <p className="st-note st-cstart-note">
             <StartFreeNote />
@@ -165,14 +173,16 @@ export async function LibraryCoursePage({
         />
         <CourseKindSection instrument={course.instrument} kind={kind} />
         <CourseFit course={course} kind={kind} />
-        <CourseOutlineSection
-          areas={areas}
-          course={course}
-          kind={kind}
-          outline={outline}
-          params={params}
-          tone={tone}
-        />
+        {exam && <ExamSyllabus description={getOwnDescription(course)} exam={exam} />}
+        {kind !== "exam" && (
+          <CourseOutlineSection
+            course={course}
+            kind={kind}
+            outline={outline}
+            params={params}
+            tone={tone}
+          />
+        )}
         <CourseQuestions kind={kind} />
       </>
     </PublicPage>

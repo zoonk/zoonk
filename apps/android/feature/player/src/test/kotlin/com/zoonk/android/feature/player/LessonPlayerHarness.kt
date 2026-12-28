@@ -124,8 +124,27 @@ internal class LessonPlayerHarness(
         heldAnswer: LessonAnswer? = null,
         place: LessonPlace? = null,
         configure: FakeLessonPlayerApi.() -> Unit = {},
+    ) = play(
+        playable(steps).copy(targetLanguage = targetLanguage, readingScript = readingScript, place = place),
+        restoration,
+        pictures,
+        layoutDirection,
+        withTutor,
+        speech,
+        heldAnswer,
+        configure,
+    )
+
+    fun play(
+        lesson: PlayableLesson,
+        restoration: StateRestorationTester? = null,
+        pictures: PrivatePictures? = null,
+        layoutDirection: LayoutDirection? = null,
+        withTutor: Boolean = false,
+        speech: SpeechPlayer? = null,
+        heldAnswer: LessonAnswer? = null,
+        configure: FakeLessonPlayerApi.() -> Unit = {},
     ) {
-        val lesson = playable(steps).copy(targetLanguage = targetLanguage, readingScript = readingScript, place = place)
         api = FakeLessonPlayerApi(LessonLoad.Ready(lesson)).apply(configure)
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         cache = AppCache(session, scope)

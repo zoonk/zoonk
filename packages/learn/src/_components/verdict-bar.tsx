@@ -2,7 +2,7 @@
 
 import { type BottomBarTone } from "@zoonk/ui/components/bottom-bar";
 import { cn } from "@zoonk/ui/lib/utils";
-import { CalendarIcon, CheckIcon, MinusIcon, NotebookPenIcon, XIcon, ZapIcon } from "lucide-react";
+import { CheckIcon, MinusIcon, XIcon, ZapIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { createContext, use, useRef } from "react";
 import { FeedbackLine } from "./feedback-line";
@@ -18,6 +18,7 @@ export type Verdict =
   | "forTeacher"
   | "guess"
   | "guessRight"
+  | "inPlace"
   | "incorrect"
   | "notCounted"
   | "notSure"
@@ -32,6 +33,7 @@ export const VERDICT_TONE: Readonly<Record<Verdict, VerdictTone>> = {
   forTeacher: "neutral",
   guess: "neutral",
   guessRight: "right",
+  inPlace: "right",
   incorrect: "wrong",
   notCounted: "neutral",
   notSure: "neutral",
@@ -58,6 +60,11 @@ function useVerdictWord(verdict: Verdict): string {
     }),
     guess: t("Here’s the answer"),
     guessRight: t("Good guess!"),
+    inPlace: t({
+      description:
+        "Once the learner has put every situation on the drawing it goes with, whatever they missed along the way.",
+      message: "Everything’s in place",
+    }),
     incorrect: t({
       description:
         "Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.",
@@ -241,81 +248,6 @@ export function VerdictBarStreak({ count }: { count: number }) {
       <ZapIcon aria-hidden="true" className="size-4" />
       <span aria-hidden="true">{count}</span>
       <span className="sr-only">{t("{count} right in a row", { count: String(count) })}</span>
-    </p>
-  );
-}
-
-export type VerdictSave = "fixed" | "later" | "pending" | "saved";
-
-const SAVE_ICON: Readonly<Record<VerdictSave, typeof CheckIcon>> = {
-  fixed: CheckIcon,
-  later: CalendarIcon,
-  pending: NotebookPenIcon,
-  saved: NotebookPenIcon,
-};
-
-function useSaveWords(save: VerdictSave): { name: string; word: string } {
-  const t = useExtracted();
-
-  if (save === "fixed") {
-    return {
-      name: t("{count, plural, one {# mistake fixed} other {# mistakes fixed}}", { count: 1 }),
-      word: t({
-        description: "[mistake-status] One word at a verdict's end: this mistake is fixed.",
-        message: "Fixed",
-      }),
-    };
-  }
-
-  if (save === "later") {
-    return {
-      name: t({
-        description:
-          "After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day.",
-        message: "This question comes back another day to make sure.",
-      }),
-      word: t("Tomorrow"),
-    };
-  }
-
-  return {
-    name: t({
-      description:
-        "“your mistakes” is the learner's Mistakes notebook, in lowercase as in the English.",
-      message: "Saved to your mistakes",
-    }),
-    word: t({
-      description:
-        "[item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook.",
-      message: "Saved",
-    }),
-  };
-}
-
-/**
- * What the answer did to the notebook, as its mark and one word: a miss is saved, a right answer
- * fixes it, and one on the day of the miss waits for another day. `pending` keeps the mark's room
- * empty until the save is known, so its arrival moves nothing and is never read out on its own.
- * Beside a long verdict the word gives way and the glyph stays.
- */
-export function VerdictBarSave({ save }: { save: VerdictSave }) {
-  const { name, word } = useSaveWords(save);
-  const Icon = SAVE_ICON[save];
-
-  return (
-    <p
-      aria-live="off"
-      className={cn(
-        VERDICT_END_CLASS,
-        "flex h-4 min-w-4 flex-[0_1000_auto] flex-wrap justify-end gap-x-1.5 gap-y-4 overflow-hidden leading-4",
-        save === "pending" && "invisible",
-      )}
-      data-slot="verdict-save"
-      data-verdict-end=""
-    >
-      <Icon aria-hidden="true" className="size-4 shrink-0" />
-      <span aria-hidden="true">{word}</span>
-      {save !== "pending" && <span className="sr-only">{name}</span>}
     </p>
   );
 }

@@ -43,26 +43,10 @@ public enum Rhythm {
   /// Once the device's delay was measured, only a small steady drift is still excused.
   private static let maxCalibratedShiftMs = 60.0
 
-  /// The range a measured device delay can take: a little ahead of the click to half a second
-  /// late.
-  public static let deviceDelayRange = -100.0...500.0
-
-  /// A reading from fewer taps than this is a guess, so the learner is asked to tap along again.
-  private static let minCalibrationTaps = 4
-
   /// A tap more than half a beat from every hit isn't aimed at any of them.
   private static let matchWindowShare = 0.5
 
-  /// Clicks counted in before measuring, so the learner has the pulse before tapping along.
-  public static let calibrationCountIn = 3
-
-  /// Clicks the learner taps along with; the delay is the middle of their taps' distances.
-  public static let calibrationClicks = 6
-
-  /// 60 bpm: a tap half a second late still sits nearer its own click than the next one.
-  public static let calibrationIntervalMs = 1000.0
-
-  public static func median(_ values: [Double]) -> Double {
+  private static func median(_ values: [Double]) -> Double {
     let sorted = values.sorted()
 
     guard !sorted.isEmpty else {
@@ -81,24 +65,6 @@ public enum Rhythm {
     let late = calibrated ? maxCalibratedShiftMs : maxLateShiftMs
 
     return min(max(median(rawOffsetsMs), -early), late)
-  }
-
-  /// How late a device plays sound, from tapping along with steady clicks: the median distance
-  /// from each click to its nearest tap within half an interval. Nil when too few taps matched a
-  /// click, or the reading is too far off to be a delay.
-  public static func estimateDeviceDelay(clicksMs: [Double], intervalMs: Double, tapsMs: [Double])
-    -> Double?
-  {
-    let offsets = clicksMs.compactMap { click in
-      tapsMs.map { $0 - click }.filter { abs($0) <= intervalMs / 2 }.min { abs($0) < abs($1) }
-    }
-
-    guard offsets.count >= minCalibrationTaps else {
-      return nil
-    }
-
-    let delay = ChartsMath.jsRound(median(offsets))
-    return deviceDelayRange.contains(delay) ? delay : nil
   }
 
   /// How early (negative) or late each tap was, once the device's steady delay is out: the
@@ -195,18 +161,12 @@ public enum Rhythm {
 }
 
 extension ActivityAnswer {
-  /// A rhythm: the taps in milliseconds from the first step, with the device's measured delay
-  /// when there is one, which core takes out before grading.
-  public static func rhythm(tapTimesMs: [Double], deviceDelayMs: Double?) -> ActivityAnswer {
-    var object: [String: JSONValue] = [
-      "kind": .string("rhythm"), "tapTimesMs": .array(tapTimesMs.map(JSONValue.number)),
-    ]
-
-    if let deviceDelayMs {
-      object["deviceDelayMs"] = .number(deviceDelayMs)
-    }
-
-    return ActivityAnswer(value: .object(object))
+  /// A rhythm: the taps in milliseconds from the first step.
+  public static func rhythm(tapTimesMs: [Double]) -> ActivityAnswer {
+    ActivityAnswer(
+      value: .object([
+        "kind": .string("rhythm"), "tapTimesMs": .array(tapTimesMs.map(JSONValue.number)),
+      ]))
   }
 
   public var tapTimesMs: [Double]? {
@@ -217,6 +177,7 @@ extension ActivityAnswer {
     return items.compactMap { if case .number(let number) = $0 { number } else { nil } }
   }
 
+  /// The device's measured delay, in an answer from when it was measured before a rhythm.
   public var deviceDelayMs: Double? {
     guard case .number(let number) = value["deviceDelayMs"] else {
       return nil

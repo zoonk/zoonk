@@ -220,8 +220,10 @@ struct ZoonkSchoolUITests {
     look("2-question")
     try press("Continue")
 
-    try placeDot(at: 9, of: 12)
-    try press("Check")
+    for (blue, yellow) in [(4, 6), (6, 9), (10, 15)] {
+      try pick("\(blue)?cups of blue")
+      try pick("\(yellow)?cups of yellow")
+    }
     try verdict("Correct!")
     look("3-activity")
     try press("Continue")
@@ -439,24 +441,11 @@ struct ZoonkSchoolUITests {
     button.tap()
   }
 
-  /// Drags the number line's dot from 0, then again by what it's still off, since the line's end
-  /// isn't known to the test.
-  private func placeDot(at answer: Int, of end: Int) throws {
-    let dot = app.otherElements["Your answer on the number line"].firstMatch
-    try #require(dot.waitForExistence(timeout: 10))
-    let step = (app.windows.firstMatch.frame.width - 2 * dot.frame.midX) / CGFloat(end)
-
-    for _ in 0..<3 {
-      try #require(dot.exists, "The number line went away, or the app did")
-      let placed = Int((dot.value as? String ?? "").prefix { $0.isNumber }) ?? 0
-      if placed == answer { return }
-      let center = dot.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-      center.press(
-        forDuration: 0.1,
-        thenDragTo: center.withOffset(CGVector(dx: step * CGFloat(answer - placed), dy: 0)))
-    }
-
-    #expect((dot.value as? String ?? "").hasPrefix("\(answer)"))
+  /// A card to match. `?` stands for the space beside a number, which may be a no-break one.
+  private func pick(_ card: String) throws {
+    let button = app.buttons.matching(NSPredicate(format: "label LIKE %@", card)).firstMatch
+    try #require(button.waitForExistence(timeout: 10), "Expected a “\(card)” card")
+    button.tap()
   }
 
   private func write(_ words: String) throws {

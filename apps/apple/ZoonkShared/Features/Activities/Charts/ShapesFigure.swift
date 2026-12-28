@@ -147,3 +147,23 @@ struct ShapesFigure: View {
     }
   }
 }
+
+extension GraphicsContext {
+  fileprivate mutating func drawLayer(svg: String, paint: String, stroke: Double) {
+    let path = Path(svg: svg)
+    let color = layerColor(paint)
+    if stroke == 0 {
+      fill(path, with: .color(color))
+    } else {
+      self.stroke(
+        path, with: .color(color),
+        style: StrokeStyle(lineWidth: stroke, lineCap: .round, lineJoin: .round))
+    }
+  }
+  private func layerColor(_ text: String) -> Color {
+    guard let rgb = Int(text.dropFirst(), radix: 16) else { return .primary }
+    return Color(
+      red: Double(rgb >> 16) / 255, green: Double((rgb >> 8) & 255) / 255,
+      blue: Double(rgb & 255) / 255)
+  }
+}

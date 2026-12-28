@@ -1,7 +1,7 @@
 import "server-only";
 import { eq, foundRow, tables } from "@zoonk/db";
 import { type AnswerSubmission, type LessonAnswerOutcome, answerLessonTry } from "./answer-lesson";
-import { getWorkSeed, holdLessonWork } from "./hold-work";
+import { holdLessonWork } from "./hold-work";
 import { recordAnswers } from "./record-answers";
 import { toJson } from "./to-json";
 import { readWorkPlace, toSavedPlace } from "./work-place";
@@ -26,7 +26,7 @@ export async function answerLesson({
   }
 
   const { answers, assignment, work } = held;
-  const { enrollmentId, id, personId, try: round } = work;
+  const { id, personId } = work;
 
   return answerLessonTry({
     ...submission,
@@ -60,7 +60,6 @@ export async function answerLesson({
       },
       lesson: { id: assignment.lessonId, version: assignment.version },
       readsNext: "teacher",
-      seed: getWorkSeed({ enrollmentId, lessonId: assignment.lessonId, round }),
       sitting: readWorkPlace(work),
     },
   });

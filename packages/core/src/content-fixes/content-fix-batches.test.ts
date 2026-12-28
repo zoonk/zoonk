@@ -20,7 +20,8 @@ import {
   getContentFixApprovalOptions,
   resumeContentFixes,
 } from "./decide-content-fix";
-import { proposeContentFix, proposeContentFixRevert } from "./propose-content-fix";
+import { proposeContentFix } from "./propose-content-fix";
+import { proposeContentFixRevert } from "./propose-content-fix-revert";
 import { rejectContentFix } from "./reject-content-fix";
 
 async function threeLessons() {

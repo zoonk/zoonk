@@ -1447,6 +1447,47 @@ msgctxt "m9CrfE"
 msgid "{done, plural, =0 {# of {total, number} done} one {# of {total, number} done} other {# of {total, number} done}}"
 msgstr "{done, plural, =0 {Ukończono # z {total, number}} other {Ukończono # z {total, number}}}"
 
+#: src/_components/verdict-bar-save.tsx
+#: src/mistakes/practice-notes.tsx
+#: src/session/story/story-done.tsx
+msgctxt "_GkpAM"
+msgid "{count, plural, one {# mistake fixed} other {# mistakes fixed}}"
+msgstr "{count, plural, one {# poprawiony błąd} few {# poprawione błędy} many {# poprawionych błędów} other {# poprawionego błędu}}"
+
+#. [mistake-status] One word at a verdict's end: this mistake is fixed.
+#: src/_components/verdict-bar-save.tsx
+msgctxt "jzcSPW"
+msgid "Fixed"
+msgstr "Poprawiony"
+
+#. After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day.
+#: src/_components/verdict-bar-save.tsx
+#: src/mistakes/practice-notes.tsx
+msgctxt "rOJjcd"
+msgid "This question comes back another day to make sure."
+msgstr "Wrócimy do tego pytania innego dnia, żeby sprawdzić, czy nadal pamiętasz odpowiedź."
+
+#: src/_components/verdict-bar-save.tsx
+#: src/exam/exam-hero.tsx
+#: src/mock/mock-chooser.tsx
+msgctxt "MtrTNy"
+msgid "Tomorrow"
+msgstr "Jutro"
+
+#. “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English.
+#: src/_components/verdict-bar-save.tsx
+msgctxt "GHR6FB"
+msgid "Saved to your mistakes"
+msgstr "Zapisano w zeszycie błędów"
+
+#. [item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook.
+#. [item-status] An answer the learner saved, without showing it.
+#: src/_components/verdict-bar-save.tsx
+#: src/profile-questions/about-you-question-row.tsx
+msgctxt "fsB_4p"
+msgid "Saved"
+msgstr "Zapisano"
+
 #. [answer-verdict] Verdict on an answer that is almost right.
 #: src/_components/verdict-bar.tsx
 msgctxt "answerAlmostThere"
@@ -1479,6 +1520,12 @@ msgctxt "WbwDD5"
 msgid "Good guess!"
 msgstr "Dobry strzał!"
 
+#. Once the learner has put every situation on the drawing it goes with, whatever they missed along the way.
+#: src/_components/verdict-bar.tsx
+msgctxt "xZQpJt"
+msgid "Everything’s in place"
+msgstr "Wszystko na swoim miejscu"
+
 #. Verdict on a wrong answer, said gently: not “almost right”, which is a separate verdict, and not “not this time”.
 #. Marks the learner's answer as wrong.
 #: src/_components/verdict-bar.tsx
@@ -1507,47 +1554,6 @@ msgstr "Dobrze, zwróć uwagę na pisownię"
 msgctxt "GVY4V5"
 msgid "{count} right in a row"
 msgstr "{count} z rzędu bez błędu"
-
-#: src/_components/verdict-bar.tsx
-#: src/mistakes/practice-notes.tsx
-#: src/session/story/story-done.tsx
-msgctxt "_GkpAM"
-msgid "{count, plural, one {# mistake fixed} other {# mistakes fixed}}"
-msgstr "{count, plural, one {# poprawiony błąd} few {# poprawione błędy} many {# poprawionych błędów} other {# poprawionego błędu}}"
-
-#. [mistake-status] One word at a verdict's end: this mistake is fixed.
-#: src/_components/verdict-bar.tsx
-msgctxt "jzcSPW"
-msgid "Fixed"
-msgstr "Poprawiony"
-
-#. After a right answer to a question the learner missed earlier the same day. A mistake is fixed only by a right answer on a later day.
-#: src/_components/verdict-bar.tsx
-#: src/mistakes/practice-notes.tsx
-msgctxt "rOJjcd"
-msgid "This question comes back another day to make sure."
-msgstr "Wrócimy do tego pytania innego dnia, żeby sprawdzić, czy nadal pamiętasz odpowiedź."
-
-#: src/_components/verdict-bar.tsx
-#: src/exam/exam-hero.tsx
-#: src/mock/mock-chooser.tsx
-msgctxt "MtrTNy"
-msgid "Tomorrow"
-msgstr "Jutro"
-
-#. “your mistakes” is the learner's Mistakes notebook, in lowercase as in the English.
-#: src/_components/verdict-bar.tsx
-msgctxt "GHR6FB"
-msgid "Saved to your mistakes"
-msgstr "Zapisano w zeszycie błędów"
-
-#. [item-status] One word at a verdict's end: this miss was saved to the Mistakes notebook.
-#. [item-status] An answer the learner saved, without showing it.
-#: src/_components/verdict-bar.tsx
-#: src/profile-questions/about-you-question-row.tsx
-msgctxt "fsB_4p"
-msgid "Saved"
-msgstr "Zapisano"
 
 #. A row under a checked answer that opens the full explanation of that answer.
 #. Title of the panel that explains a checked answer in full.
