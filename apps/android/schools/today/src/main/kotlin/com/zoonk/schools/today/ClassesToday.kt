@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.lineHeight
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
@@ -122,8 +123,10 @@ private fun Missing(
     onOpenStudent: (id: String, name: String) -> Unit,
 ) {
     val notHere = stringResource(R.string.school_today_not_here)
+    val style = MaterialTheme.typography.bodyMedium
+    val height = lineHeight(style) + NAME_REACH * 2
     Row(Modifier.tuckedIn(NAME_REACH), Arrangement.spacedBy(8.dp)) {
-        Box(Modifier.heightIn(min = NAME_HEIGHT), Alignment.Center) {
+        Box(Modifier.heightIn(min = height), Alignment.Center) {
             MarkIcon(R.drawable.ic_person_cancel, Modifier.semantics { contentDescription = notHere }, size = 18.dp)
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -132,10 +135,10 @@ private fun Missing(
                     Modifier
                         .clip(MaterialTheme.shapes.small)
                         .clickable(role = Role.Button) { onOpenStudent(student.id, student.name) }
-                        .heightIn(min = NAME_HEIGHT),
+                        .heightIn(min = height),
                     Alignment.CenterStart,
                 ) {
-                    Text(student.name, color = MaterialTheme.colorScheme.onSurface, style = MaterialTheme.typography.bodyMedium)
+                    Text(student.name, color = MaterialTheme.colorScheme.onSurface, style = style)
                 }
             }
         }
@@ -149,6 +152,5 @@ private fun Modifier.tuckedIn(reach: Dp) =
         layout(placeable.width, placeable.height - 2 * reach.roundToPx()) { placeable.place(0, -reach.roundToPx()) }
     }
 
-/** A finger reaches past it, to whichever name is nearest. */
-private val NAME_HEIGHT = 36.dp
+/** What a name's tap has over and under its line. A finger reaches past that too, to whichever name is nearest. */
 private val NAME_REACH = 8.dp
