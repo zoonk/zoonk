@@ -23,6 +23,8 @@ export const TASK_WAITS = {
   "check-clip-reading": "soon",
   "check-exam-reading": "learner",
   "check-level-test-questions": "soon",
+  "check-page-picture": "learner",
+  "check-page-words": "learner",
   "check-recall-overlap": "soon",
   "check-screen-figure": "learner",
   "check-sentence-orders": "soon",
@@ -135,6 +137,7 @@ export const TASK_WAITS = {
   "practitioner-audience": "learner",
   "question-generality": "learner",
   "quick-explanation": "learner",
+  "read-cv": "learner",
   "read-data-table": "soon",
   "read-drawn-lesson": "learner",
   /** Read when a company's jobs page changes, with nobody waiting. */

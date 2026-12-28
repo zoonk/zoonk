@@ -23,6 +23,8 @@ export type StaffWrite = {
     | "redraftSetAsideLesson"
     | "regenerateLessons"
     | "renameCourse"
+    | "restorePersonPage"
+    | "takeDownPersonPage"
     | "resetExamSkillGraph"
     | "revokeCliLogins"
     | "revokeSessions"

@@ -3,11 +3,18 @@
 import { getAuthError } from "@zoonk/auth/errors";
 import { NAME_TOO_LONG_ERROR_CODE } from "@zoonk/auth/name-rules";
 import { updateCurrentUser } from "@zoonk/core/users/current-user";
+import { NameRefusedError } from "@zoonk/core/users/name-refused-error";
 import { safeAsync } from "@zoonk/utils/error";
 import { parseFormField } from "@zoonk/utils/form";
 import { reportFailure } from "@zoonk/utils/logger";
 
-export type ProfileFormStatus = "error" | "idle" | "nameTooLong" | "success" | "usernameTaken";
+export type ProfileFormStatus =
+  | "error"
+  | "idle"
+  | "nameRefused"
+  | "nameTooLong"
+  | "success"
+  | "usernameTaken";
 
 export async function profileFormAction(_prevState: unknown, formData: FormData) {
   const name = parseFormField(formData, "name");
@@ -20,6 +27,10 @@ export async function profileFormAction(_prevState: unknown, formData: FormData)
   const { data: result, error } = await safeAsync(() =>
     updateCurrentUser({ input: { name, username } }),
   );
+
+  if (error instanceof NameRefusedError) {
+    return { status: "nameRefused" as ProfileFormStatus, username };
+  }
 
   const errorCode = getAuthError(error)?.code;
 

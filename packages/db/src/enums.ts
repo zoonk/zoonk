@@ -251,6 +251,7 @@ export const FollowUpKind = {
   askToCancelSecondStorePlus: "askToCancelSecondStorePlus",
   settleSessionDay: "settleSessionDay",
   settleTestOutPlans: "settleTestOutPlans",
+  expirePersonPage: "expirePersonPage",
   makeChapterMindMap: "makeChapterMindMap",
   makeMindMap: "makeMindMap",
   prepareContentFixMedia: "prepareContentFixMedia",

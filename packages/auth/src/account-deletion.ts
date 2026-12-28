@@ -150,12 +150,21 @@ async function cancelStripeSubscriptions(userId: string) {
   );
 }
 
+/** Nobody reads their page while its pictures and rows go. */
+async function closePage(userId: string): Promise<void> {
+  await db
+    .update(tables.profiles)
+    .set({ publishedAt: null })
+    .where(eq(tables.profiles.userId, userId));
+}
+
 export async function deleteUserDependenciesBeforeAuthDelete(user: DeletedUser) {
-  const { deleteUserBlobs } = await import("./user-blobs");
+  const { deletePagePictures, deleteUserBlobs } = await import("./user-blobs");
   const cleanup = accountDeletionCleanup.getStore();
 
   // First, before anything that can't be undone, so a failure stops the deletion and a retry finishes it.
-  await deleteUserBlobs(user.id);
+  await closePage(user.id);
+  await Promise.all([deleteUserBlobs(user.id), deletePagePictures(user.id)]);
 
   const appleAuthorizationRevoked = await revokeAppleAuthorizations(user.id);
   cleanup?.reportAppleAuthorizationRevocation(appleAuthorizationRevoked);

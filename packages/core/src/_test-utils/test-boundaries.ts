@@ -162,6 +162,16 @@ export const boundaries = {
   "@zoonk/ai/tasks/mind-maps/mind-map-request": { readMindMapRequest: vi.fn() },
   "@zoonk/ai/tasks/mind-maps/mind-map-structure": { generateMindMapStructure: vi.fn() },
   "@zoonk/ai/tasks/mistakes/mistake-cause": { classifyMistakeCause: vi.fn() },
+  // Words and pictures that may be on a public page, unless a test says otherwise.
+  "@zoonk/ai/tasks/people/check-page-picture": {
+    checkPagePicture: vi.fn(async () => ({ refused: false })),
+  },
+  "@zoonk/ai/tasks/people/check-page-words": {
+    checkPageWordRows: vi.fn(async ({ rows }: { rows: readonly string[] }) => ({
+      refused: rows.map(() => false),
+    })),
+  },
+  "@zoonk/ai/tasks/people/read-cv": { readCv: vi.fn() },
   "@zoonk/ai/tasks/plans/plan-edit-intent": { interpretPlanEdit: vi.fn() },
   "@zoonk/ai/tasks/plans/topic-skill-names": { nameTopicSkills: vi.fn() },
   "@zoonk/ai/tasks/profile/background-placement": { judgeBackgroundPlacement: vi.fn() },

@@ -8,7 +8,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { getPublicPerson } from "../public/get-public-person";
-import { checkShownWords } from "./_utils/public-edits";
+import { checkPageWords } from "../safety/check-page";
 import { getInterestSuggestions } from "./get-interest-suggestions";
 import { getOwnPage } from "./get-own-page";
 import { type RoleInput } from "./inputs";
@@ -24,7 +24,7 @@ import { setPageVisibility } from "./visibility";
 import { type OwnPageWriteResult } from "./write-result";
 
 /** What checks words is a model, which these tests don't run. */
-vi.mock("./_utils/public-edits", () => ({ checkShownWords: vi.fn() }));
+vi.mock("../safety/check-page", () => ({ checkPageWords: vi.fn() }));
 
 const JOB: RoleInput = {
   ended: null,
@@ -63,7 +63,7 @@ function findRole(where: Filter<"profileRoles">) {
 
 describe("one's own page", () => {
   beforeEach(() => {
-    vi.mocked(checkShownWords).mockReset().mockResolvedValue({ status: "passed" });
+    vi.mocked(checkPageWords).mockReset().mockResolvedValue({ status: "passed" });
   });
 
   it("is empty and private before the first edit, and lists what they learned, off", async () => {
@@ -307,24 +307,24 @@ async function hiddenRoleFixture() {
 
 describe("a public page", () => {
   beforeEach(() => {
-    vi.mocked(checkShownWords).mockReset().mockResolvedValue({ status: "passed" });
+    vi.mocked(checkPageWords).mockReset().mockResolvedValue({ status: "passed" });
   });
 
   it("checks only the words that would show, and saves nothing it refuses", async () => {
     const { id, person } = await hiddenRoleFixture();
-    vi.mocked(checkShownWords).mockClear();
+    vi.mocked(checkPageWords).mockClear();
 
     await savePageRole({ id, input: { ...JOB, title: "Hidden words" } });
 
-    expect(checkShownWords).not.toHaveBeenCalled();
+    expect(checkPageWords).not.toHaveBeenCalled();
 
-    vi.mocked(checkShownWords).mockResolvedValue({ ids: [id], status: "refused" });
+    vi.mocked(checkPageWords).mockResolvedValue({ ids: [id], status: "refused" });
 
     await expect(setPageVisibility({ id, isShown: true, section: "roles" })).resolves.toStrictEqual(
       { ids: [id], status: "refused" },
     );
 
-    expect(checkShownWords).toHaveBeenCalledExactlyOnceWith({
+    expect(checkPageWords).toHaveBeenCalledExactlyOnceWith({
       userId: person.id,
       words: [
         { id, text: "Hidden words" },
@@ -348,7 +348,7 @@ describe("a public page", () => {
     const id = randomUUID();
     await addPageRole({ ...JOB, id });
 
-    vi.mocked(checkShownWords).mockImplementationOnce(async () => {
+    vi.mocked(checkPageWords).mockImplementationOnce(async () => {
       await setPageVisibility({ id, isShown: false, section: "roles" });
       return { status: "passed" };
     });
@@ -361,7 +361,7 @@ describe("a public page", () => {
   it("checks words that changed while they were hidden before they show", async () => {
     const { id, person } = await hiddenRoleFixture();
 
-    vi.mocked(checkShownWords)
+    vi.mocked(checkPageWords)
       .mockImplementationOnce(async () => {
         await savePageRole({ id, input: { ...JOB, title: "Slipped in" } });
         return { status: "passed" };
@@ -372,7 +372,7 @@ describe("a public page", () => {
       { status: "refused" },
     );
 
-    expect(checkShownWords).toHaveBeenLastCalledWith({
+    expect(checkPageWords).toHaveBeenLastCalledWith({
       userId: person.id,
       words: [{ id, text: "Slipped in" }],
     });

@@ -1,0 +1,208 @@
+import { randomUUID } from "node:crypto";
+import { del } from "@vercel/blob";
+import { type CvReading, readCv } from "@zoonk/ai/tasks/people/read-cv";
+import { db, eq, foundRow, tables } from "@zoonk/db";
+import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { certificateFixture } from "@zoonk/testing/fixtures/certificates";
+import { personFixture } from "@zoonk/testing/fixtures/people";
+import { userFixture } from "@zoonk/testing/fixtures/users";
+import { getSourceUploadPathname } from "@zoonk/utils/user-blobs";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { mockUploadedFile } from "../../_test-utils/blob-uploads";
+import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
+import { PDF_CONTENT_TYPE } from "../../library/sources/source-limits";
+import { getOwnPage } from "../profile/get-own-page";
+import { getPublicPerson } from "../public/get-public-person";
+import { admitCvImport, endCvReading, holdCvReading, importCv } from "./import-cv";
+import { openCv } from "./open-cv";
+
+/** What a file says is read by the parser's own tests; here each CV is what the model returns. */
+vi.mock("./open-cv", () => ({ openCv: vi.fn() }));
+
+const JOB = {
+  endedMonth: null,
+  endedYear: null,
+  isCurrent: true,
+  kind: "work",
+  line: "Nights in intensive care",
+  placeName: "Real Hospital Português",
+  startedMonth: 2,
+  startedYear: 2024,
+  title: "Nursing technician",
+} satisfies CvReading["roles"][number];
+
+const READING: CvReading = {
+  links: ["https://www.linkedin.com/in/ana-souza?trk=cv"],
+  projects: [
+    { line: null, placeName: JOB.placeName, title: "Ward guide", url: "https://ward.example" },
+  ],
+  roles: [JOB],
+  skills: ["Triage", "Human Biology"],
+};
+
+function mockReading(data: CvReading) {
+  vi.mocked(openCv).mockResolvedValue("The CV's words");
+
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The import reads only the rows.
+  vi.mocked(readCv).mockResolvedValue({ data } as Awaited<ReturnType<typeof readCv>>);
+}
+
+function cvOf(userId: string) {
+  const pathname = getSourceUploadPathname({ fileName: "cv.pdf", userId });
+  mockUploadedFile({ bytes: new Uint8Array([1]), contentType: PDF_CONTENT_TYPE, pathname });
+  return { pathname, userId };
+}
+
+const onStep = async () => {};
+
+async function ownPage(userId: string) {
+  mockSession(userId);
+  const result = await getOwnPage();
+
+  if (result.status !== "ready") {
+    throw new Error(`No page: ${result.status}`);
+  }
+
+  return result.page;
+}
+
+describe(importCv, () => {
+  beforeEach(() => {
+    vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_test");
+    mockReading(READING);
+  });
+
+  it("fills a private page, tied together, and adds nothing the second time", async () => {
+    const user = await userFixture();
+    await certificateFixture({ title: "Human biology", userId: user.id });
+
+    await expect(importCv({ cv: cvOf(user.id), onStep })).resolves.toStrictEqual({
+      added: { links: 1, projects: 1, roles: 1, skills: 1 },
+      status: "filled",
+    });
+
+    const page = await ownPage(user.id);
+    const role = page.experience[0]?.roles[0];
+
+    expect(page).toMatchObject({
+      experience: [{ name: JOB.placeName, roles: [{ isShown: true, title: JOB.title }] }],
+      links: [{ isShown: true, network: "linkedin" }],
+      projects: [{ isShown: true, roleId: role?.id, title: "Ward guide" }],
+      state: "private",
+    });
+
+    expect(page.skills.map(({ isTyped, name }) => [name, isTyped])).toStrictEqual([
+      ["Triage", true],
+      ["Human biology", false],
+    ]);
+
+    await expect(importCv({ cv: cvOf(user.id), onStep })).resolves.toMatchObject({
+      added: { links: 0, projects: 0, roles: 0, skills: 0 },
+    });
+  });
+
+  it("publishes nothing on a page others read, and changes nothing that's there", async () => {
+    const person = await personFixture();
+
+    const kept = await db
+      .insert(tables.profileRoles)
+      .values({
+        isCurrent: true,
+        isShown: true,
+        kind: "work",
+        line: "My own words",
+        placeName: JOB.placeName.toUpperCase(),
+        title: JOB.title,
+        userId: person.id,
+      })
+      .returning()
+      .then(foundRow);
+
+    mockReading({ ...READING, roles: [JOB, { ...JOB, title: "Intern" }] });
+    const before = await getPublicPerson(person.username);
+    await importCv({ cv: cvOf(person.id), onStep });
+
+    await expect(getPublicPerson(person.username)).resolves.toStrictEqual(before);
+
+    const roles = await db.query.profileRoles.findMany({ where: { userId: person.id } });
+
+    expect(roles.find(({ id }) => id === kept.id)).toStrictEqual(kept);
+
+    expect(roles.filter(({ id }) => id !== kept.id)).toMatchObject([
+      { isShown: false, title: "Intern" },
+    ]);
+  });
+
+  it("ties a job to the one company with that name, which nobody sees until it's proved", async () => {
+    const name = `Harbor ${randomUUID()}`;
+    const [person, company] = await Promise.all([personFixture(), brandSiteFixture({ name })]);
+    mockReading({ ...READING, roles: [{ ...JOB, placeName: name.toUpperCase() }] });
+    await importCv({ cv: cvOf(person.id), onStep });
+
+    await db
+      .update(tables.profileRoles)
+      .set({ isShown: true })
+      .where(eq(tables.profileRoles.userId, person.id));
+
+    const page = await ownPage(person.id);
+
+    expect(page.experience[0]?.roles[0]?.organizationId).toBe(company.organization.id);
+
+    await expect(getPublicPerson(person.username)).resolves.toMatchObject({
+      experience: [{ brand: null }],
+    });
+  });
+
+  it("adds nothing from a file with no words, or one that isn't a CV", async () => {
+    const user = await userFixture();
+    vi.mocked(openCv).mockResolvedValueOnce(null);
+
+    await expect(importCv({ cv: cvOf(user.id), onStep })).resolves.toStrictEqual({
+      status: "nothing",
+    });
+
+    mockReading({ links: [], projects: [], roles: [], skills: [] });
+
+    await expect(importCv({ cv: cvOf(user.id), onStep })).resolves.toStrictEqual({
+      status: "nothing",
+    });
+  });
+});
+
+describe("a CV being read", () => {
+  beforeEach(() => {
+    vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_test");
+    vi.mocked(del).mockClear();
+  });
+
+  it("shows on its owner's page until the run ends, which deletes the file", async () => {
+    const user = await userFixture();
+    const cv = cvOf(user.id);
+    await holdCvReading({ runId: "run-1", userId: user.id });
+
+    await expect(ownPage(user.id)).resolves.toMatchObject({ cvGenerationId: "run-1" });
+
+    await endCvReading({ cv, runId: "run-1" });
+
+    await expect(ownPage(user.id)).resolves.toMatchObject({ cvGenerationId: null });
+
+    expect(del).toHaveBeenCalledWith(expect.stringContaining(cv.pathname), expect.anything());
+  });
+
+  it("is only ever one's own upload", async () => {
+    const [user, other] = await Promise.all([userFixture(), userFixture()]);
+    const { pathname } = cvOf(other.id);
+
+    mockSession(user.id);
+
+    await expect(admitCvImport(pathname)).resolves.toStrictEqual({ status: "notFound" });
+
+    mockSession(null);
+
+    await expect(admitCvImport(pathname)).resolves.toStrictEqual({ status: "unauthorized" });
+
+    mockGuestSession(other.id);
+
+    await expect(admitCvImport(pathname)).resolves.toStrictEqual({ status: "accountNeeded" });
+  });
+});

@@ -7,8 +7,11 @@ import { db } from "@zoonk/db";
 import { cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
-import { getPersonCacheTag, getPersonNameCacheTag, getUserSessionCacheTag } from "../cache/tags";
+import { getUserSessionCacheTag } from "../cache/tags";
+import { expirePage, owePageNotice, recordPageNotice } from "../people/publish/page-notice";
+import { checkPageWords } from "../people/safety/check-page";
 import { getSession } from "./get-session";
+import { NameRefusedError } from "./name-refused-error";
 
 async function findCurrentUser(userId: string) {
   const user = await db.query.users.findFirst({
@@ -69,7 +72,31 @@ function hasSessionUserUpdate(input: ProfileUpdate): boolean {
   return Object.keys(input).length > 0;
 }
 
-/** Requires sign-in; updates through Better Auth and returns the fresh account after cache invalidation. */
+/**
+ * The name and the username of someone with a public page are on it, so they pass the check its other
+ * words do. Whether there is one.
+ */
+async function checkPublicName({ update, userId }: { update: ProfileUpdate; userId: string }) {
+  const profile = await db.query.profiles.findFirst({
+    columns: { userId: true },
+    where: { publishedAt: { isNotNull: true }, userId },
+  });
+
+  if (!profile) {
+    return false;
+  }
+
+  const words = Object.entries(update).flatMap(([id, text]) => (text ? [{ id, text }] : []));
+  const { status } = await checkPageWords({ userId, words });
+
+  if (status !== "passed") {
+    throw new NameRefusedError();
+  }
+
+  return true;
+}
+
+/** Requires sign-in; throws `NameRefusedError` for a name a public page can't have. Updates through Better Auth and returns the fresh account after cache invalidation. */
 export async function updateCurrentUser({ input }: { input: ProfileUpdate }) {
   const session = await getSession();
 
@@ -89,7 +116,17 @@ export async function updateCurrentUser({ input }: { input: ProfileUpdate }) {
     return currentUser;
   }
 
+  const isPublic = await checkPublicName({ update, userId: currentUser.id });
+
+  if (isPublic) {
+    await recordPageNotice(currentUser.id);
+  }
+
   await auth.api.updateUser({ body: update, headers: await headers() });
+
+  if (isPublic) {
+    await db.transaction((tx) => owePageNotice(tx, { userId: currentUser.id }));
+  }
 
   const user = await findCurrentUser(session.user.id);
 
@@ -97,11 +134,8 @@ export async function updateCurrentUser({ input }: { input: ProfileUpdate }) {
     return null;
   }
 
-  revalidateCacheTags([
-    getUserSessionCacheTag(user.id),
-    getPersonCacheTag(user.id),
-    ...(user.username ? [getPersonNameCacheTag(user.username)] : []),
-  ]);
+  revalidateCacheTags([getUserSessionCacheTag(user.id)]);
+  await expirePage({ userId: user.id });
 
   return user;
 }

@@ -1,9 +1,9 @@
 import "server-only";
 import { type Profile, eq, tables } from "@zoonk/db";
 import { isUploadedPicture } from "../_utils/uploaded-picture";
+import { type PageWord } from "../safety/check-page";
 import { type PageWriter, changeOwnPage } from "./_utils/change-own-page";
 import { differs } from "./_utils/page-writes";
-import { type PageWord } from "./_utils/public-edits";
 import { type PageDetailsInput } from "./inputs";
 
 type Details = Partial<
