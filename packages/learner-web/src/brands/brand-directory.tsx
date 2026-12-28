@@ -66,7 +66,7 @@ function BrandCard({
       <span className="flex min-w-0 flex-col">
         <span className="flex min-w-0 items-center gap-1.5">
           <span className={PROFILE_CARD_TITLE_CLASS}>{name}</span>
-          {isVerified && <VerifiedMark className="size-4.5" />}
+          {isVerified && <VerifiedMark className="size-4" />}
           {end}
         </span>
         {line && (
