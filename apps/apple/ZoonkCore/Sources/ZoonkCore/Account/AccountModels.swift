@@ -196,6 +196,8 @@ public enum AccountFailure: Equatable, Sendable {
   case accountMismatch
   case disposableEmail
   case expiredCode
+  /// Google's sign-in page doesn't open until the learner turns Guided Access off.
+  case guidedAccess
   case invalidCode
   case lockedCode
   case invalidEmail
