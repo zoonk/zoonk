@@ -230,10 +230,10 @@ export async function takeDownPersonPage({
     return { status: "notFound" };
   }
 
-  const removedAt = new Date();
-
   await db.transaction(async (tx) => {
     await lockLearner(tx, { userId: personId });
+    // Under the lock, so it's after every picture already saved.
+    const removedAt = new Date();
 
     await tx
       .update(tables.profiles)
