@@ -62,6 +62,14 @@ internal class PracticeViewModel(
         clock.restart()
     }
 
+    /** Once more from the start, in a try of its own that the first answer opens. The one that ended stays as it was. */
+    fun again() {
+        val ended = played?.takeIf { finished != null } ?: return
+        finished = null
+        workId = null
+        play(ended.copy(workId = null, questions = ended.questions.map { it.copy(answered = null) }))
+    }
+
     /** No question of a class's practice brings back an old mistake. */
     override fun startDrill() = Unit
 

@@ -31,6 +31,7 @@ import com.zoonk.android.feature.practice.segments
 import com.zoonk.android.feature.questions.TrackQuestionTime
 import com.zoonk.android.feature.questions.TrueFalseWords
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.focusOnShow
 import com.zoonk.schools.app.SchoolsContainer
@@ -62,9 +63,22 @@ internal fun PracticeScreen(
     TrackQuestionTime(model.clock)
 
     when {
-        finished != null -> StudyEnd(played?.title.orEmpty(), finished, navigator, close)
-        played == null || run == null -> NotRead(state, model.practice, navigator, close)
-        else -> PlayedPractice(played, run, model, app, navigator, close)
+        finished != null -> {
+            StudyEnd(played?.title.orEmpty(), finished, navigator, close) { main ->
+                if (finished.wrong > 0) {
+                    OutlinedButton(onClick = model::again) { Text(stringResource(ZoonkR.string.practice_try_again)) }
+                }
+                Button(onClick = close, modifier = main) { Text(stringResource(ZoonkR.string.player_done)) }
+            }
+        }
+
+        played == null || run == null -> {
+            NotRead(state, model.practice, navigator, close)
+        }
+
+        else -> {
+            PlayedPractice(played, run, model, app, navigator, close)
+        }
     }
 }
 
