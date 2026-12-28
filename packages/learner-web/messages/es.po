@@ -2490,11 +2490,11 @@ msgctxt "5ZwYlU"
 msgid "That code isn’t right."
 msgstr "Ese código no es correcto."
 
-#. Over how somebody proves they work at {company}: its logo then shows on their page.
+#. Over the field for a work email: once it's proved, they're among the people on {company}'s page.
 #: src/people/own/role-proof.tsx
-msgctxt "msHPod"
-msgid "Add {company}’s logo and link"
-msgstr "Agrega el logo y el enlace de {company}"
+msgctxt "ZdogJh"
+msgid "Appear on {company}’s page"
+msgstr ""
 
 #: src/people/own/role-proof.tsx
 msgctxt "zTpKYz"
