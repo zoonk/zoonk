@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import "server-only";
 import { type OptionSelect } from "@zoonk/ai/tasks/items/item-schemas";
-import { type Goal, db, matching, tables } from "@zoonk/db";
+import { type Goal, count, db, matching, tables } from "@zoonk/db";
 import { type AnalyticsPlatform } from "../analytics/shared-properties";
 import { claimUsageFor } from "../entitlements/claim-usage";
 import { loadListeningSkillIds } from "../exams/listening/listening-skills";
@@ -277,26 +277,28 @@ export async function planReviewQuestions({
     return { status: "ready" };
   }
 
-  const items = await db.query.items.findMany({
-    columns: { skillId: true },
-    where: {
-      ...getItemAudienceFilter({
-        bank,
-        examBlueprintId: goal.examBlueprintId,
-        field: getGoalField(goal.details),
-        picks,
-        userId: goal.userId,
+  const rows = await db
+    .select({ skillId: tables.items.skillId, total: count() })
+    .from(tables.items)
+    .where(
+      matching.items({
+        ...getItemAudienceFilter({
+          bank,
+          examBlueprintId: goal.examBlueprintId,
+          field: getGoalField(goal.details),
+          picks,
+          userId: goal.userId,
+        }),
+        format: { in: [...RAPID_FIRE_ITEM_FORMATS] },
+        skillId: { in: written },
       }),
-      format: { in: [...RAPID_FIRE_ITEM_FORMATS] },
-      skillId: { in: written },
-    },
-  });
+    )
+    .groupBy(tables.items.skillId);
+
+  const totals = new Map(rows.map((row) => [row.skillId, row.total]));
 
   const missing = Map.groupBy(written, (skillId) =>
-    Math.max(
-      0,
-      REVIEW_QUESTIONS_PER_SKILL - items.filter((item) => item.skillId === skillId).length,
-    ),
+    Math.max(0, REVIEW_QUESTIONS_PER_SKILL - (totals.get(skillId) ?? 0)),
   );
 
   const writes = [...missing].flatMap(([questionsPerSkill, own]) =>
