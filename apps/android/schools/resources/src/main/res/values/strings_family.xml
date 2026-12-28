@@ -33,7 +33,6 @@
     <string name="school_family_points">%1$s of %2$s</string>
     <!-- [button] Says ahead that a child won't come to school, or comes later. -->
     <string name="school_family_away">Away or late</string>
-    <string name="school_family_away_why">Why</string>
     <!-- Why a child won't be at school. -->
     <string name="school_family_away_sick">Sick</string>
     <!-- A family said their child comes later. -->

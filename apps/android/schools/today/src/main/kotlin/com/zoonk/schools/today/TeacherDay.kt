@@ -62,6 +62,7 @@ import com.zoonk.schools.navigation.ClassPage
 import com.zoonk.schools.navigation.SchoolNavigator
 import com.zoonk.schools.ui.DayDetail
 import com.zoonk.schools.ui.DayRow
+import com.zoonk.schools.ui.DayRows
 import com.zoonk.schools.ui.DaySection
 import com.zoonk.schools.ui.SavedOnPhone
 import com.zoonk.schools.ui.SchoolCrest
@@ -174,11 +175,15 @@ internal fun TeacherDay(
     }
 
     if (shown.isEmpty() && next == null && day.later.isEmpty() && toCheck == 0 && firstTest == null && !hasMore) {
-        Text(
-            stringResource(if (today.hasClasses) R.string.school_today_no_classes else R.string.school_today_nothing_waiting),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyLarge,
-        )
+        if (today.hasClasses || isOffline) {
+            Text(
+                stringResource(R.string.school_today_no_classes),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        } else {
+            WholeSchool()
+        }
     }
 
     DaySection(stringResource(R.string.school_today_later), day.later) { meeting ->
@@ -194,6 +199,15 @@ internal fun TeacherDay(
 
     ToCheck(today, untaken, waitingTests, isAlone = firstTest == null, dayAt) {
         navigator.open(AttendancePage(it.classId, it.day.toString(), it.slot))
+    }
+}
+
+/** Whoever runs a school without teaching has its day on the web, which the phone can't read, so it never says nothing waits. */
+@Composable
+private fun WholeSchool() {
+    val openSchoolPage = rememberOpenSchoolPage()
+    DayRows(listOf(stringResource(R.string.school_today_whole_school))) {
+        DayRow(it, ZoonkR.drawable.ic_school, inBrowser = true, onOpen = { openSchoolPage("today") })
     }
 }
 

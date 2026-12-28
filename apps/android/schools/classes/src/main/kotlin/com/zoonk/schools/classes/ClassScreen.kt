@@ -3,6 +3,7 @@ package com.zoonk.schools.classes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -201,6 +202,7 @@ private fun nameNeeds(learned: Collection<SeeClassLearningOutput>): Map<String, 
         .mapValues { (_, own) -> own.flatten() }
 
 /** What a teacher does with the class most. An empty one has nobody to give anything to. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ClassActions(
     seen: SeeClassOutput,
@@ -213,7 +215,7 @@ private fun ClassActions(
         if (seen.may.askRoom) {
             OutlinedButton(
                 onAsk,
-                Modifier.weight(1f),
+                Modifier.weight(1f).fillMaxRowHeight(),
                 leadingIcon = { ButtonIcon(ZoonkR.drawable.ic_back_hand) },
                 size = ButtonSize.Large,
             ) {
@@ -223,7 +225,7 @@ private fun ClassActions(
         if (gives) {
             OutlinedButton(
                 { openSchoolPage("classes/${seen.id}/give") },
-                Modifier.weight(1f),
+                Modifier.weight(1f).fillMaxRowHeight(),
                 trailingIcon = { ButtonIcon(ZoonkR.drawable.ic_open_in_new) },
                 size = ButtonSize.Large,
             ) { Text(stringResource(if (seen.hasLessons) R.string.school_class_give else R.string.school_class_new_test)) }
