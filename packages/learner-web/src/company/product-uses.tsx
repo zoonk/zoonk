@@ -1,6 +1,7 @@
 import { type BrandCourse, type BrandProduct } from "@zoonk/core/brands/directory/contract";
 import { getExtracted } from "next-intl/server";
 import { CourseCard, getCourseHref } from "./course-card";
+import { NoCourses } from "./profile-empties";
 
 type Place = { color: string | null; home: string };
 
@@ -63,6 +64,15 @@ export async function ProductUses({
 
   const placed = new Set([...howTo, ...uses.flatMap(({ courseIds }) => courseIds)]);
   const others = courses.filter(({ id }) => !placed.has(id));
+
+  // Written in another language only, or just added.
+  if (!about && uses.length === 0 && courses.length === 0) {
+    return (
+      <div>
+        <NoCourses />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-8 lg:gap-10">

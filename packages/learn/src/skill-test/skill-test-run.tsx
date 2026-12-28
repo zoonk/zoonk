@@ -1,21 +1,31 @@
 "use client";
 
 import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
+import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { useState } from "react";
 import { useOnReturn } from "../_utils/use-on-return";
 import { useTimeLeft } from "../_utils/use-time-left";
-import { SkillTestEnd } from "./skill-test-end";
-import { SkillTestChecking, SkillTestTimeUp } from "./skill-test-finish";
+import { createOnDemandTaskScreen } from "../shell/on-demand-task-screen";
+import { SkillTestTimeUp } from "./skill-test-finish";
 import { SkillTestPaused } from "./skill-test-paused";
 import { SkillTestQuestion } from "./skill-test-question";
-import { SkillTestTalkScreen } from "./skill-test-talk";
 import {
   type SkillTestActions,
   type SkillTestPerson,
   type SkillTestView,
 } from "./skill-test-types";
-import { SkillTestWriting } from "./skill-test-writing";
 import { forgetTextDraft } from "./use-text-draft";
+
+/** The questions come first, so what's after them loads after the page and is in before they end. */
+const endScreen = createOnDemand(() => import("./skill-test-end"));
+const checkingScreen = createOnDemand(() => import("./skill-test-checking"));
+const talkScreen = createOnDemand(() => import("./skill-test-talk"));
+const writingScreen = createOnDemand(() => import("./skill-test-writing"));
+
+const EndWhenLoaded = createOnDemandTaskScreen(endScreen);
+const CheckingWhenLoaded = createOnDemandTaskScreen(checkingScreen);
+const TalkWhenLoaded = createOnDemandTaskScreen(talkScreen);
+const WritingWhenLoaded = createOnDemandTaskScreen(writingScreen);
 
 const GRADING_POLL_MS = 3000;
 const GRADING_POLLS = 30;
@@ -180,23 +190,42 @@ export function SkillTestRun({
   const screen = { deadline, exitHref, onOver: test.onOver, view };
   const isLanguage = view.target.kind === "languageLevel";
 
-  if (view.result) {
+  endScreen.useLoadAfterPage();
+  checkingScreen.useLoadAfterPage({ enabled: isLanguage });
+  talkScreen.useLoadAfterPage({ enabled: isLanguage });
+  writingScreen.useLoadAfterPage({ enabled: isLanguage });
+
+  const { conversation, result, writing } = view;
+
+  if (result) {
     return (
       <CelebrationScope play={!initial.result}>
-        <SkillTestEnd
+        <EndWhenLoaded
           exitHref={exitHref}
-          onLearn={onLearn}
-          onShow={onShow}
-          person={person}
-          result={view.result}
-          view={view}
+          render={({ SkillTestEnd }) => (
+            <SkillTestEnd
+              exitHref={exitHref}
+              onLearn={onLearn}
+              onShow={onShow}
+              person={person}
+              result={result}
+              view={view}
+            />
+          )}
         />
       </CelebrationScope>
     );
   }
 
   if (test.hasTalked || (isLanguage && finishing)) {
-    return <SkillTestChecking exitHref={exitHref} failures={failures} onRetry={test.retryFinish} />;
+    return (
+      <CheckingWhenLoaded
+        exitHref={exitHref}
+        render={({ SkillTestChecking }) => (
+          <SkillTestChecking exitHref={exitHref} failures={failures} onRetry={test.retryFinish} />
+        )}
+      />
+    );
   }
 
   if (test.waitsForResult) {
@@ -216,29 +245,39 @@ export function SkillTestRun({
     return <SkillTestPaused exitHref={exitHref} onResume={test.resume} view={view} />;
   }
 
-  if (view.stage === "writing" && view.writing) {
+  if (view.stage === "writing" && writing) {
     return (
-      <SkillTestWriting
-        {...screen}
-        onSave={actions.saveText}
-        onSend={test.sendText}
-        writing={view.writing}
+      <WritingWhenLoaded
+        exitHref={exitHref}
+        render={({ SkillTestWriting }) => (
+          <SkillTestWriting
+            {...screen}
+            onSave={actions.saveText}
+            onSend={test.sendText}
+            writing={writing}
+          />
+        )}
       />
     );
   }
 
-  if ((view.stage === "speaking" || test.isTalking) && view.conversation) {
+  if ((view.stage === "speaking" || test.isTalking) && conversation) {
     return (
-      <SkillTestTalkScreen
-        actions={actions.call}
-        conversation={view.conversation}
-        deadline={deadline}
+      <TalkWhenLoaded
         exitHref={exitHref}
-        isSilent={test.isSilent}
-        onEnded={(wasLive) => void test.endTalk(wasLive)}
-        onStart={test.onTalk}
-        onStopped={test.readAgain}
-        view={{ ...view, stage: "speaking" }}
+        render={({ SkillTestTalkScreen }) => (
+          <SkillTestTalkScreen
+            actions={actions.call}
+            conversation={conversation}
+            deadline={deadline}
+            exitHref={exitHref}
+            isSilent={test.isSilent}
+            onEnded={(wasLive) => void test.endTalk(wasLive)}
+            onStart={test.onTalk}
+            onStopped={test.readAgain}
+            view={{ ...view, stage: "speaking" }}
+          />
+        )}
       />
     );
   }

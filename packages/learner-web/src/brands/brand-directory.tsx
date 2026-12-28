@@ -1,184 +1,20 @@
 "use client";
 
 import { getBrandWords } from "@zoonk/core/brands/directory/brand-words";
-import {
-  type BrandSummary,
-  type FollowedBrand,
-  type FollowedProduct,
-} from "@zoonk/core/brands/directory/contract";
-import { type FollowedPerson } from "@zoonk/core/people/following/contract";
+import { type BrandSummary } from "@zoonk/core/brands/directory/contract";
 import { PageSectionTitle } from "@zoonk/learn/_components/page";
 import { buttonVariants } from "@zoonk/ui/components/button";
-import { ProductMark } from "@zoonk/ui/components/company-mark";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@zoonk/ui/components/input-group";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { cn } from "@zoonk/ui/lib/utils";
 import { normalizeString } from "@zoonk/utils/string";
 import { SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { type ReactNode, createContext, use, useDeferredValue, useState } from "react";
-import { PROFILE_CARD_LINK_CLASS, PROFILE_CARD_TITLE_CLASS } from "../company/course-card";
+import { type ReactNode, useDeferredValue, useState } from "react";
 import { Link } from "../i18n/navigation";
-import { FollowedPersonCard } from "../people/followed-person-card";
-import { VerifiedMark } from "../profile/verified-mark";
+import { BRAND_GRID_CLASS, BRAND_MARK_CLASS, BrandCard } from "./brand-card";
 import { BrandMark } from "./brand-mark";
-import { NewMark, getNewsHref, useNewsTitle } from "./brand-newness";
-import { type FollowTarget, sendNewsSeen } from "./follow-request";
+import { BrandSearchContext } from "./brand-search-context";
 
 type ListedBrand = BrandSummary & { isListed: boolean; productNames: string[] };
-
-const GRID_CLASS = "grid items-center gap-x-10 gap-y-7 sm:grid-cols-2 xl:grid-cols-3";
-const MARK_CLASS = "size-12";
-const PENDING_ROWS = ["one", "two", "three", "four", "five", "six"];
-
-const SearchContext = createContext("");
-
-/** Each word someone types has to be in the name of the brand or of something it makes. */
-function useIsFound() {
-  const words = normalizeString(use(SearchContext));
-
-  return (brand: { name: string; productNames: readonly string[] }) =>
-    getBrandWords(brand).includes(words);
-}
-
-function BrandCard({
-  end,
-  href,
-  isVerified = false,
-  line,
-  mark,
-  name,
-  onClick,
-}: {
-  end?: ReactNode;
-  href: string;
-  isVerified?: boolean;
-  line: string | null;
-  mark: ReactNode;
-  name: string;
-  onClick?: () => void;
-}) {
-  return (
-    <Link
-      className={cn(PROFILE_CARD_LINK_CLASS, "items-center gap-4")}
-      href={href}
-      onClick={onClick}
-    >
-      {mark}
-      <span className="flex min-w-0 flex-col">
-        <span className="flex min-w-0 items-center gap-1.5">
-          <span className={PROFILE_CARD_TITLE_CLASS}>{name}</span>
-          {isVerified && <VerifiedMark className="size-4" />}
-          {end}
-        </span>
-        {line && (
-          <span className="text-muted-foreground text-compact line-clamp-2 text-pretty">
-            {line}
-          </span>
-        )}
-      </span>
-    </Link>
-  );
-}
-
-/**
- * What someone follows, people after companies and the newest news first, each with that news in the
- * place of its line. It comes apart from the list of every brand, which is the same for everyone.
- */
-export function FollowedBrands({
-  brands,
-  people,
-  products,
-}: {
-  brands: readonly FollowedBrand[];
-  people: readonly FollowedPerson[];
-  products: readonly FollowedProduct[];
-}) {
-  const t = useExtracted();
-  const toNewsTitle = useNewsTitle();
-  const isFound = useIsFound();
-  const metPeople = people.filter(({ name }) => isFound({ name, productNames: [] }));
-
-  const cards = [
-    ...brands
-      .filter((brand) => isFound(brand))
-      .map((brand) => ({
-        ...brand,
-        href: getNewsHref(brand),
-        isVerified: brand.isVerified,
-        mark: <BrandMark brand={brand} className={MARK_CLASS} />,
-        target: { id: brand.id, kind: "brand" } satisfies FollowTarget,
-      })),
-    ...products
-      .filter(({ brand, name }) => isFound({ name: brand.name, productNames: [name] }))
-      .map((product) => ({
-        ...product,
-        href: product.isNew
-          ? getNewsHref({ ...product, slug: product.brand.slug })
-          : `/b/${product.brand.slug}/products/${product.slug}`,
-        isVerified: false,
-        mark: <ProductMark className={MARK_CLASS} image={product.imageUrl} name={product.name} />,
-        target: { id: product.id, kind: "product" } satisfies FollowTarget,
-      })),
-  ];
-
-  return (
-    (cards.length > 0 || metPeople.length > 0) && (
-      <section className="flex flex-col gap-5" data-followed="">
-        <PageSectionTitle>
-          {t({
-            description: "Over the brands, products and people the person follows.",
-            message: "Following",
-          })}
-        </PageSectionTitle>
-        <ul className={GRID_CLASS}>
-          {cards.map(({ href, id, isNew, isVerified, line, mark, name, news, target }) => (
-            <li key={id}>
-              <BrandCard
-                end={isNew && <NewMark />}
-                href={href}
-                isVerified={isVerified}
-                line={news ? toNewsTitle(news) : line}
-                mark={mark}
-                name={name}
-                onClick={isNew ? () => sendNewsSeen(target) : undefined}
-              />
-            </li>
-          ))}
-          {metPeople.map((person) => (
-            <li key={person.username}>
-              <FollowedPersonCard person={person} />
-            </li>
-          ))}
-        </ul>
-      </section>
-    )
-  );
-}
-
-/**
- * Holds the list back for whoever has a session until it's known what goes over it, so nothing moves
- * down under a press. Anyone else sees the list from the first paint.
- */
-export function FollowedBrandsPending() {
-  return (
-    <div
-      aria-hidden="true"
-      className={cn(GRID_CLASS, "signed-in:grid hidden")}
-      data-follows-pending=""
-    >
-      {PENDING_ROWS.map((row) => (
-        <div className="flex items-center gap-4" key={row}>
-          <Skeleton className="size-12 shrink-0 rounded-[22%]" />
-          <div className="flex w-full flex-col gap-2">
-            <Skeleton className="h-4 w-28 rounded-sm" />
-            <Skeleton className="h-3.5 w-4/5 rounded-sm" />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 function NoBrand({ query }: { query: string }) {
   const t = useExtracted();
@@ -220,7 +56,7 @@ export function BrandDirectory({
   );
 
   return (
-    <SearchContext value={query}>
+    <BrandSearchContext value={query}>
       <InputGroup className="lg:w-96">
         <InputGroupAddon>
           <SearchIcon aria-hidden="true" />
@@ -250,14 +86,14 @@ export function BrandDirectory({
           })}
         </PageSectionTitle>
         {shown.length > 0 ? (
-          <ul className={GRID_CLASS}>
+          <ul className={BRAND_GRID_CLASS}>
             {shown.map((brand) => (
               <li key={brand.id}>
                 <BrandCard
                   href={`/b/${brand.slug}`}
                   isVerified={brand.isVerified}
                   line={brand.line}
-                  mark={<BrandMark brand={brand} className={MARK_CLASS} />}
+                  mark={<BrandMark brand={brand} className={BRAND_MARK_CLASS} />}
                   name={brand.name}
                 />
               </li>
@@ -267,6 +103,6 @@ export function BrandDirectory({
           <NoBrand query={query} />
         )}
       </section>
-    </SearchContext>
+    </BrandSearchContext>
   );
 }

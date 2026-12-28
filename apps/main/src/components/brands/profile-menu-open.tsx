@@ -1,22 +1,28 @@
 "use client";
 
-import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header-menu";
+import { type MenuPress, TaskHeaderMenu } from "@zoonk/learn/_components/task-header-menu";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useShareLink } from "@zoonk/learn/_utils/use-share-link";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { GraduationCapIcon, Share2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { type ProfileMenuProps } from "./profile-menu";
+
+export type ProfileMenuProps = { name: string; path: string; site: string | null };
 
 /** The menu from its first press on, which opens it. */
-export function ProfileMenuOpen({ name, path, site }: ProfileMenuProps) {
+export function ProfileMenuOpen({
+  name,
+  opensWith,
+  path,
+  site,
+}: ProfileMenuProps & { opensWith: MenuPress }) {
   const t = useExtracted();
   const locale = useAppLocale();
   const share = useShareLink();
 
   return (
-    <TaskHeaderMenu defaultOpen>
+    <TaskHeaderMenu opensWith={opensWith}>
       <DropdownMenuItem
         onClick={() => {
           const url = new URL(getPathname({ href: path, locale }), globalThis.location.href);

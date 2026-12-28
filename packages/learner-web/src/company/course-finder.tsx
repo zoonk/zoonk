@@ -12,14 +12,13 @@ import { type ToolBoxState, useToolBox } from "@zoonk/learn/tools/use-tool-box";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { COURSE_GRID_CLASS } from "@zoonk/ui/patterns/company-page/company-page";
-import { BookOpenIcon, SearchIcon } from "lucide-react";
+import { SearchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useParams } from "next/navigation";
 import { useDeferredValue, useMemo, useState } from "react";
 import { useSignUpHref } from "../components/learn/use-sign-up-href";
 import { GUEST_ATTACH_ACTIONS } from "../lib/goals/guest-attach-actions";
 import { useSendGoal } from "../lib/goals/use-send-goal";
-import { ProfileEmpty } from "../profile/profile-empty";
 import { CourseCard, getCourseHref } from "./course-card";
 import { CourseTopics } from "./course-topics";
 import {
@@ -31,6 +30,7 @@ import {
   numberSteps,
 } from "./find-courses";
 import { FinderField } from "./finder-field";
+import { NoCourses } from "./profile-empties";
 import { useProblemBox } from "./use-problem-box";
 
 type Page = {
@@ -103,13 +103,7 @@ function Nothing({ hasWords }: { hasWords: boolean }) {
       })}
     </p>
   ) : (
-    <ProfileEmpty
-      icon={BookOpenIcon}
-      title={t({
-        description: "On the page of a company that has no courses yet.",
-        message: "No courses yet",
-      })}
-    />
+    <NoCourses />
   );
 }
 

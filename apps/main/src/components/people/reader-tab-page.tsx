@@ -1,19 +1,23 @@
 import { openPersonTab } from "@/lib/people/read-person";
 import { readProfile } from "@/lib/people/read-profile";
-import { OwnTabContent } from "@zoonk/learner-web/people/own/own-tabs";
 import { PersonTabContent } from "@zoonk/learner-web/people/person-tab-content";
 import { type PersonTab } from "@zoonk/learner-web/people/person-tab-list";
 import { Suspense } from "react";
 import { TabSkeleton } from "./profile-skeleton";
 
-type Props = { params: Promise<{ lang: string; username: string }>; tab: PersonTab | null };
+type Props = {
+  /** The tab as its owner sees it, given by its page so each one loads only its own. */
+  own: React.ReactNode;
+  params: Promise<{ lang: string; username: string }>;
+  tab: PersonTab | null;
+};
 
-async function ReaderTab({ params, tab: asked }: Props) {
+async function ReaderTab({ own, params, tab: asked }: Props) {
   const { lang, username } = await params;
   const profile = await readProfile(username);
 
   if (profile.kind === "own") {
-    return <OwnTabContent tab={asked ?? "experience"} />;
+    return own;
   }
 
   if (profile.kind !== "person") {

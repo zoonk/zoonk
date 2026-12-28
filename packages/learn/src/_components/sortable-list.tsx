@@ -166,24 +166,44 @@ export function SortableRows({
   );
 }
 
-/** Goes on what holds the rows: the drag code replaces every one, the one in focus included. */
+const CONTROLS = "button, input, textarea, select";
+
+function hasCaret(element: Element | null | undefined) {
+  return element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement;
+}
+
+/**
+ * Goes on what holds the rows: the drag code replaces every one, the one in focus included, with the
+ * field someone is typing in and where they are in it.
+ */
 export function useKeptRow() {
-  const focusedRow = useRef(-1);
+  const kept = useRef<{ caret: [number, number] | null; index: number } | null>(null);
 
   return useCallback((rows: HTMLElement | null) => {
     if (!rows) {
       return;
     }
 
-    focusWhenLost(rows.querySelectorAll("button")[focusedRow.current] ?? null);
+    if (kept.current) {
+      const { caret, index } = kept.current;
+      const control = rows.querySelectorAll<HTMLElement>(CONTROLS)[index] ?? null;
+      focusWhenLost(control);
+
+      if (caret && hasCaret(control) && control === document.activeElement) {
+        control.setSelectionRange(...caret);
+      }
+    }
 
     return () => {
       const active = document.activeElement;
+      const index = active ? [...rows.querySelectorAll(CONTROLS)].indexOf(active) : -1;
 
-      focusedRow.current =
-        active instanceof HTMLButtonElement
-          ? [...rows.querySelectorAll("button")].indexOf(active)
-          : -1;
+      const caret =
+        hasCaret(active) && active.selectionStart !== null && active.selectionEnd !== null
+          ? ([active.selectionStart, active.selectionEnd] satisfies [number, number])
+          : null;
+
+      kept.current = index === -1 ? null : { caret, index };
     };
   }, []);
 }

@@ -1,3 +1,4 @@
+import { afterPageLoad } from "@zoonk/utils/after-page-load";
 import { createContext, use, useEffect, useSyncExternalStore } from "react";
 import { useIsMounted } from "../hooks/use-is-mounted";
 
@@ -8,6 +9,8 @@ export type OnDemand<T> = {
   getLoaded: () => T | null;
   /** Settles as null when its chunk can't load (offline, a stale deploy). */
   load: () => Promise<T | null>;
+  /** Asks for it once the page's own scripts are here, so a tap finds it loaded. */
+  useLoadAfterPage: (options?: { enabled?: boolean }) => void;
   /**
    * Server rendering, hydration, `wait` and an `OnDemandWaitContext` suspend until it's here;
    * elsewhere it's null while it loads.
@@ -102,6 +105,14 @@ export function createOnDemand<T>(importer: () => Promise<T>): OnDemand<T> {
     return enabled ? loaded : null;
   }
 
+  function useLoadAfterPage({ enabled = true }: { enabled?: boolean } = {}) {
+    useEffect(() => {
+      if (enabled) {
+        void afterPageLoad().then(load);
+      }
+    }, [enabled]);
+  }
+
   async function waitForLoad() {
     if (!(await load())) {
       state.waitedFailure = state.failure;
@@ -123,5 +134,5 @@ export function createOnDemand<T>(importer: () => Promise<T>): OnDemand<T> {
     throw waitForLoad();
   }
 
-  return { getLoaded, load, useModule, useModuleOnceLoaded, useRequiredModule };
+  return { getLoaded, load, useLoadAfterPage, useModule, useModuleOnceLoaded, useRequiredModule };
 }

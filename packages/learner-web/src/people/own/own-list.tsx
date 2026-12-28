@@ -9,9 +9,12 @@ import {
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-export function AddRow({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
+export function AddRow({
+  children,
+  ...props
+}: Omit<React.ComponentProps<typeof ListRowButton>, "chevron">) {
   return (
-    <ListRowButton chevron={false} onClick={onClick}>
+    <ListRowButton chevron={false} {...props}>
       <ListRowLeading className="text-muted-foreground w-5">
         <PlusIcon aria-hidden="true" className="size-4" />
       </ListRowLeading>

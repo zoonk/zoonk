@@ -9,7 +9,6 @@ import { getString } from "@zoonk/utils/json";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useState, useTransition } from "react";
 import { postFromBrowser } from "../../lib/api/browser-api";
-import { uploadForPage } from "../../lib/goals/goal-uploads";
 import { useWorkflowRun } from "../../lib/workflow/use-workflow-run";
 import { useOwnPage } from "./own-page-context";
 import { showPageAgainAction } from "./show-page-again-action";
@@ -21,7 +20,10 @@ export const CV_TYPES =
 type Started = { generationId: string } | { problem: "failed" | "limited" };
 
 async function startImport(file: File): Promise<Started> {
-  const { data: pathname } = await safeAsync(() => uploadForPage(file));
+  const { data: pathname } = await safeAsync(async () => {
+    const { uploadForPage } = await import("../../lib/goals/goal-uploads");
+    return uploadForPage(file);
+  });
 
   if (!pathname) {
     return { problem: "failed" };

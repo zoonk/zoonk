@@ -64,7 +64,7 @@ describe(listBrands, () => {
       { id: other.organization.id, isClaimed: true, isVerified: false },
       { id: claimed.organization.id, isClaimed: true, isVerified: false },
       {
-        color: null,
+        color: "#ebebe9",
         id: zoonk.brand.id,
         isClaimed: false,
         isVerified: false,

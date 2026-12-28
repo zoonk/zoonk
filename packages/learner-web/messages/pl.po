@@ -6,16 +6,6 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
-#. Over the brands, products and people the person follows.
-#. On a button beside one brand, once the person follows it: the same words as “Following (brand)”, without the name.
-#. The button beside somebody the person follows. Pressing it stops that.
-#: src/brands/brand-directory.tsx
-#: src/brands/follow-button.tsx
-#: src/people/person-follow.tsx
-msgctxt "cPIKU2"
-msgid "Following"
-msgstr "Obserwujesz"
-
 #. Shown when no brand on the list matches what the visitor typed in its search. {query} is what they typed.
 #: src/brands/brand-directory.tsx
 msgctxt "bKArji"
@@ -105,6 +95,16 @@ msgstr "Obserwujesz {brand}"
 msgctxt "pzsUJc"
 msgid "Follow {brand}"
 msgstr "Obserwuj {brand}"
+
+#. On a button beside one brand, once the person follows it: the same words as “Following (brand)”, without the name.
+#. Over the brands, products and people the person follows.
+#. The button beside somebody the person follows. Pressing it stops that.
+#: src/brands/follow-button.tsx
+#: src/brands/followed-brands-list.tsx
+#: src/people/person-follow.tsx
+msgctxt "cPIKU2"
+msgid "Following"
+msgstr "Obserwujesz"
 
 #: src/brands/review-words.ts
 msgctxt "Jf6UtZ"
@@ -907,12 +907,6 @@ msgctxt "HO9CY2"
 msgid "No course on this yet."
 msgstr "Nie ma jeszcze kursu na ten temat."
 
-#. On the page of a company that has no courses yet.
-#: src/company/course-finder.tsx
-msgctxt "BDHWkf"
-msgid "No courses yet"
-msgstr "Nie ma jeszcze kursów"
-
 #. The first topic over a company's courses, for someone who just got its product: the courses that teach how to use it, in order.
 #: src/company/course-finder.tsx
 msgctxt "xmtnm9"
@@ -1124,6 +1118,12 @@ msgstr "Więcej kursów"
 msgctxt "TJ_eKs"
 msgid "How to use {product}"
 msgstr "Jak używać produktu: {product}"
+
+#. On the page of a company that has no courses yet.
+#: src/company/profile-empties.tsx
+msgctxt "BDHWkf"
+msgid "No courses yet"
+msgstr "Nie ma jeszcze kursów"
 
 #: src/company/profile-empties.tsx
 msgctxt "gnWW4l"
@@ -1472,6 +1472,11 @@ msgstr "Odrzuć"
 msgctxt "publicFrame.sjzLbX"
 msgid "Accept"
 msgstr "Zaakceptuj"
+
+#: src/components/use-load-failed.ts
+msgctxt "hjea_j"
+msgid "That didn’t load. Try again."
+msgstr "Nie udało się wczytać. Spróbuj ponownie."
 
 #: src/essay/answer-page.tsx
 msgctxt "1nJY2_"
@@ -1939,7 +1944,7 @@ msgstr "Nie będziecie się widzieć na Zoonku. Nie powiemy o tym tej osobie."
 
 #. Keeps the reader and somebody else from seeing each other.
 #: src/people/block-dialog.tsx
-#: src/people/person-menu.tsx
+#: src/people/person-menu-open.tsx
 msgctxt "Up5U7K"
 msgid "Block"
 msgstr "Zablokuj"
@@ -2031,7 +2036,7 @@ msgstr "Twoje CV"
 
 #. Fills somebody's page from their CV. A button.
 #: src/people/own/cv-sheet.tsx
-#: src/people/own/own-menu.tsx
+#: src/people/own/own-menu-open.tsx
 #: src/people/own/own-profile.tsx
 msgctxt "WrXqn8"
 msgid "Add your CV"
@@ -2151,7 +2156,7 @@ msgstr "Na stronie {product}"
 
 #. Over a list somebody puts in the order they want.
 #: src/people/own/order-sheet.tsx
-#: src/people/own/own-menu.tsx
+#: src/people/own/own-menu-open.tsx
 msgctxt "EWFB2Q"
 msgid "Change the order"
 msgstr "Zmień kolejność"
@@ -2206,20 +2211,20 @@ msgid "What you like to read, watch and do"
 msgstr "Co lubisz czytać, oglądać i robić"
 
 #. Opens the settings where somebody changes both.
-#: src/people/own/own-menu.tsx
+#: src/people/own/own-menu-open.tsx
 msgctxt "Xpyb1b"
 msgid "Name and username"
 msgstr "Imię i nazwa użytkownika"
 
 #. Opens, and is over, everything on somebody's own public page.
-#: src/people/own/own-menu.tsx
+#: src/people/own/own-menu-open.tsx
 #: src/people/own/publish-sheet.tsx
 msgctxt "lfhu6B"
 msgid "What people see"
 msgstr "Co widzą inni"
 
 #. Takes somebody's own page back from others.
-#: src/people/own/own-menu.tsx
+#: src/people/own/own-menu-open.tsx
 #: src/people/own/unpublish-dialog.tsx
 msgctxt "hIbP7A"
 msgid "Make it private"
@@ -2265,7 +2270,7 @@ msgstr "Edytuj"
 
 #: src/people/own/own-profile.tsx
 #: src/people/own/share-sheet.tsx
-#: src/people/person-menu.tsx
+#: src/people/person-menu-open.tsx
 msgctxt "OKhRC6"
 msgid "Share"
 msgstr "Udostępnij"
@@ -2759,11 +2764,6 @@ msgctxt "KVAf3a"
 msgid "Name or job"
 msgstr "Imię lub stanowisko"
 
-#: src/people/people-list.tsx
-msgctxt "hjea_j"
-msgid "That didn’t load. Try again."
-msgstr "Nie udało się wczytać. Spróbuj ponownie."
-
 #. When nobody at a company has the name or the job somebody searched for.
 #: src/people/people-list.tsx
 msgctxt "9qlqHq"
@@ -2794,7 +2794,7 @@ msgid "{title} at <place>{placeName}</place>"
 msgstr "{title} w <place>{placeName}</place>"
 
 #. A button, as on a social network: denounces somebody's page for breaking the rules.
-#: src/people/person-menu.tsx
+#: src/people/person-menu-open.tsx
 #: src/people/report-sheet.tsx
 msgctxt "x5Tz6M"
 msgid "Report"
@@ -3125,7 +3125,7 @@ msgid "Calls in the language you’re learning, at your level."
 msgstr "Rozmowy w języku, którego się uczysz, na twoim poziomie."
 
 #. [step-kind] A test-out page's title in the browser.
-#: src/test-out/test-out-page.tsx
+#: src/test-out/test-out-metadata.ts
 msgctxt "stepKinds.xu6eM8"
 msgid "Test"
 msgstr "Test"
