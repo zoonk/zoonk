@@ -1,0 +1,37 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "eecc4767-c476-4e05-abd6-e5f4feb7e256",
+  "prevIds": ["d617cc21-8523-4057-b3c0-0c1842064a96"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "users", "store_reviewer"],
+      "writes": [
+        "s|col|public.users.store_reviewer",
+        "n|col|public.users.store_reviewer",
+        "e|col|public.users.store_reviewer"
+      ],
+      "reads": ["n|tbl|public.users", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "users",
+        "name": "store_reviewer",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}
