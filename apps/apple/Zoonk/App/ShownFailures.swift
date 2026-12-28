@@ -56,6 +56,7 @@ enum FailureScreen: String, Sendable {
   case pronunciation
   case score, search,
     session, settings, speaking, start, stats, subscription, support
+  case skillTest = "skill-test"
   case testOut = "test-out"
   case today
 }
@@ -161,6 +162,7 @@ extension AppRoute {
     case .session, .questionBlock: .session
     case .collection: .collection
     case .lesson: .learn
+    case .skillTest: .skillTest
     case .testOut: .testOut
     case .focusTest: .focusTest
     case .placementTest: .placementTest

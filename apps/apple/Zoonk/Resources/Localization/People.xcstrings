@@ -196,7 +196,7 @@
       "comment" : "Your page stays private until you turn 18."
     },
     "Learn %@" : {
-      "comment" : "The new goal names the skill."
+      "comment" : "The new goal names the skill.\nWhat the learner wants to study."
     },
     "Learn this" : {
       "comment" : "Start learning from what someone made or can do."

@@ -1,0 +1,272 @@
+import AVFAudio
+import SwiftUI
+
+struct SkillTestScreen: View {
+  @Environment(SkillTestStore.self) private var store
+  @Environment(SessionStore.self) private var session
+  @Environment(AppRouter.self) private var router
+  let route: SkillTestRoute
+  @State private var opened: SkillSitting?
+
+  var body: some View {
+    NavigationStack { screen.navigationBarTitleDisplayMode(.inline) }.id(
+      session.authenticatedSession)
+  }
+
+  private var screen: some View {
+    Group {
+      if let opened {
+        SkillTestRun(initial: opened)
+      } else {
+        switch route {
+        case .sitting(let id): read(store.sitting(id)) { SkillTestRun(initial: $0) }
+        case .start(let key, let level, let replacing, let generation):
+          read(store.options(key)) { options in
+            if let option = options.options.first(where: { $0.target.level == level }) {
+              if let id = option.openId {
+                read(store.sitting(id)) { SkillTestRun(initial: $0) }
+              } else {
+                SkillTestStart(
+                  option: option, options: options, replacing: replacing, generation: generation
+                ) { opened = $0 }
+              }
+            } else {
+              unavailable
+            }
+          }
+        }
+      }
+    }
+  }
+
+  private var unavailable: some View {
+    BrandPageFailure { router.dismissTask() }.toolbar {
+      ToolbarItem(placement: .cancellationAction) {
+        PracticeCloseButton(action: router.dismissTask)
+      }
+    }
+  }
+
+  private func read<T: Equatable & Sendable, Content: View>(
+    _ resource: Resource<T>, @ViewBuilder content: (T) -> Content
+  ) -> some View {
+    Group {
+      switch resource.state {
+      case .loaded(let value): content(value)
+      case .failed, .empty:
+        BrandPageFailure { await resource.refresh() }.toolbar {
+          ToolbarItem(placement: .cancellationAction) {
+            PracticeCloseButton(action: router.dismissTask)
+          }
+        }
+      default: PageLoading()
+      }
+    }.loads(resource)
+  }
+}
+
+private struct SkillTestStart: View {
+  @Environment(SkillTestStore.self) private var store
+  @Environment(AppRouter.self) private var router
+  @State private var starting = VisitRequest<SkillOpening>()
+  @State private var moreTime: Bool
+  @State private var writing: String?
+  @State private var failed = false
+  let option: SkillOption
+  let options: SkillOptions
+  let replacing: String?
+  let open: (SkillSitting) -> Void
+
+  init(
+    option: SkillOption, options: SkillOptions, replacing: String?, generation: String?,
+    open: @escaping (SkillSitting) -> Void
+  ) {
+    self.option = option
+    self.options = options
+    self.replacing = replacing
+    self.open = open
+    _moreTime = State(initialValue: options.moreTime)
+    _writing = State(initialValue: generation)
+  }
+
+  var body: some View {
+    let title = option.target.name(option.title)
+    let rules = options.passRules
+    let day = option.testedAt ?? option.retryAt
+    Group {
+      if writing != nil {
+        PracticeQuestionsPreparingView(
+          topic: title, isStarting: false, isWriting: true, start: start)
+      } else {
+        ScrollView {
+          VStack(alignment: .leading, spacing: 32) {
+            VStack(alignment: .leading, spacing: 8) {
+              SkillTestHeading(target: option.target, title: option.title)
+              if day == nil {
+                Text(
+                  "On your own. Once you start, the clock runs.", tableName: "SkillTest",
+                  comment: "Take the test without help. The clock runs from Start."
+                ).foregroundStyle(.mutedForeground)
+              }
+            }
+            if let day {
+              HStack(spacing: 16) {
+                DateLeaf(isoDate: PlanDate.today(day))
+                if option.testedAt != nil {
+                  Text("You passed", tableName: "SkillTest")
+                } else {
+                  Text("Your next try", tableName: "SkillTest")
+                }
+              }
+            } else {
+              BigQuantity(
+                testMinutes(moreTime ? rules.extendedMinutes : rules.minutes), style: .poster(72))
+              VStack(spacing: 14) {
+                if option.target.isLanguage {
+                  part(
+                    "book", Text("Read and listen", tableName: "SkillTest"),
+                    Text(verbatim: MockLabels.questionCount(rules.questionsPerSkill * 2)))
+                  if let words = option.writingWords {
+                    part(
+                      "pencil",
+                      Text(
+                        "Write", tableName: "SkillTest", comment: "Writing part of a language test."
+                      ),
+                      Text("\(words) words", tableName: "Essay", comment: "An answer's word count"))
+                  }
+                  part(
+                    "mic",
+                    Text(
+                      "Talk", tableName: "SkillTest", comment: "Spoken part of a language test."),
+                    Text(verbatim: studyDuration(minutes: rules.callSeconds / 60)))
+                } else {
+                  MeterParts(
+                    parts: Array(repeating: .init(fill: .track), count: rules.courseQuestions),
+                    height: 12
+                  )
+                  .overlay {
+                    MeterTick(share: Double(rules.course) / Double(max(1, rules.courseQuestions)))
+                  }
+                  HStack {
+                    Text(verbatim: MockLabels.questionCount(rules.courseQuestions))
+                    Spacer()
+                    Text(
+                      "\(rules.course) to pass", tableName: "SkillTest",
+                      comment: "How many correct answers pass a test."
+                    ).foregroundStyle(.mutedForeground)
+                  }
+                  Divider()
+                }
+                Toggle(isOn: $moreTime) {
+                  HStack {
+                    if option.target.isLanguage {
+                      Image(systemName: "timer").accessibilityHidden(true)
+                    }
+                    Text(
+                      "More time", tableName: "SkillTest",
+                      comment: "Switch to double the test time.")
+                    Spacer()
+                    Text(verbatim: testMinutes(rules.extendedMinutes)).typeStyle(.meta)
+                      .foregroundStyle(.mutedForeground)
+                  }
+                }.disabled(starting.isRunning)
+              }
+            }
+          }.frame(maxWidth: .infinity, alignment: .leading).scenePadding().readableColumn(600)
+        }.bottomBar {
+          if day != nil {
+            PracticeMainButton(
+              title: LocalizedStringResource("Back", table: "SkillTest"), action: router.dismissTask
+            )
+          } else {
+            actions
+          }
+        }
+      }
+    }.toolbar {
+      ToolbarItem(placement: .cancellationAction) {
+        PracticeCloseButton(action: router.dismissTask)
+      }
+    }.task(id: writing) {
+      guard let writing else { return }
+      do { try await store.wait(writing) } catch { if !Task.isCancelled { failed = true } }
+      if !Task.isCancelled { self.writing = nil }
+    }.onVisitEnd { starting.leave() }
+  }
+
+  @ViewBuilder private var actions: some View {
+    if case .refused(let refusal) = starting.outcome, let limit = refusal.limit {
+      if refusal.resource == "callSeconds" {
+        LimitNotice(limit: limit, kind: .callTime)
+      } else {
+        LimitNotice(limit: limit)
+      }
+    } else {
+      if case .microphone = starting.outcome {
+        Text("Allow the microphone. The test ends with a call.", tableName: "SkillTest")
+          .foregroundStyle(.mutedForeground)
+      }
+      if case .refused(let refusal) = starting.outcome, refusal.status == 503 {
+        CallGate(paused: true, limit: nil, lock: nil)
+      } else if failed {
+        Text("That didn’t go through. Try again in a moment.", tableName: "SkillTest")
+      }
+      PracticeMainButton(
+        title: failed
+          ? LocalizedStringResource("Try again", table: "Practice")
+          : LocalizedStringResource(
+            "Start", table: "SkillTest", comment: "[start-button] Start the test."),
+        isBusy: starting.isRunning, action: start)
+    }
+  }
+
+  @ViewBuilder private func part(_ icon: String, _ label: Text, _ value: Text) -> some View {
+    HStack(spacing: 12) {
+      Image(systemName: icon).frame(width: 22).accessibilityHidden(true)
+      label
+      Spacer()
+      value.typeStyle(.meta).foregroundStyle(.mutedForeground)
+    }
+    Divider()
+  }
+
+  private func start() {
+    failed = false
+    starting.run {
+      if option.target.isLanguage, !(await AVAudioApplication.requestRecordPermission()) {
+        return .microphone
+      }
+      guard !Task.isCancelled else { return nil }
+      let result = await store.open(option, extra: moreTime, replacing: replacing)
+      if case .later = result, let choice = option.target.choice {
+        await store.options(choice).refresh()
+      }
+      return result
+    } then: { result in
+      switch result {
+      case .opened(let test): open(test)
+      case .writing(let id): writing = id
+      case .refused(let refusal): failed = refusal.limit == nil
+      case .failed: failed = true
+      default: break
+      }
+    }
+  }
+}
+
+func testMinutes(_ minutes: Int) -> String {
+  String(
+    localized: "\(minutes) min", table: "Voice", locale: .appLanguage, comment: "A task's length")
+}
+
+struct SkillTestHeading: View {
+  let target: SkillTarget
+  let title: String?
+  var body: some View {
+    Text(
+      "\(Text(verbatim:target.name(title))) \(Text(verbatim:target.levelName).foregroundStyle(.mutedForeground))"
+    )
+    .typeStyle(.pageTitle).lineLimit(nil).fixedSize(horizontal: false, vertical: true)
+    .accessibilityAddTraits(.isHeader)
+  }
+}

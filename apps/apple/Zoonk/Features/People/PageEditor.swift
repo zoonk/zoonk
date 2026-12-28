@@ -36,6 +36,7 @@ struct PageIssueNote: View {
 }
 
 struct PageEditor: View {
+  @State private var editing = false
   @Environment(PeopleStore.self) private var store
   let form: PageForm
   let published: () -> Void
@@ -48,7 +49,12 @@ struct PageEditor: View {
       case .publish: PagePublication(page: page, published: published)
       case .job(let id): RoleEditor(page: page, school: false, id: id)
       case .school(let id): RoleEditor(page: page, school: true, id: id)
-      case .skill(let id): SkillEditor(page: page, id: id)
+      case .skill(let id):
+        if !editing, let skill = page.skills.first(where: { $0.id == id }), skill.test == nil {
+          SkillTestOffer(skill: skill) { editing = true }
+        } else {
+          SkillEditor(page: page, id: id)
+        }
       case .project(let id): ProjectEditor(page: page, id: id)
       case .interest(let id): InterestEditor(page: page, id: id)
       case .order(let tab): PageOrder(page: page, tab: tab)

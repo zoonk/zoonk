@@ -380,7 +380,7 @@ private struct CallControls: View {
   }
 }
 
-private struct CallHeader: View {
+struct CallHeader: View {
   let call: LiveCall
 
   var body: some View {

@@ -107,7 +107,7 @@ struct TestOffer: View {
 
 /// An offer's card: its mark, its name over one quiet line, its minutes as a readout and, where
 /// there's a choice, its ring. The picked one sits on the pick's tint; the others are outlined.
-private struct TestOfferCardView: View {
+struct TestOfferCardView: View {
   let card: TestOfferCard
   let isPicked: Bool
   let picks: Bool

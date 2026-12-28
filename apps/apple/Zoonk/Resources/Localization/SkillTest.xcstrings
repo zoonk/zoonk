@@ -1,0 +1,91 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ test" : {
+      "comment" : "Test of the named skill."
+    },
+    "%lld of %lld words" : {
+      "comment" : "Words written and the number needed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld words"
+          }
+        }
+      }
+    },
+    "%lld to pass" : {
+      "comment" : "How many correct answers pass a test."
+    },
+    "Allow the microphone. The test ends with a call." : {},
+    "Back" : {},
+    "Checking your writing and speaking" : {},
+    "Connection lost" : {},
+    "End the call now?" : {},
+    "Go on" : {},
+    "Keep going" : {},
+    "Keep talking" : {},
+    "Leave the test?" : {},
+    "Listening" : {},
+    "More time" : {
+      "comment" : "Switch to double the test time."
+    },
+    "New questions" : {},
+    "Not now" : {},
+    "On your own. Once you start, the clock runs." : {
+      "comment" : "Take the test without help. The clock runs from Start."
+    },
+    "Part %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Part %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Pass for a ✓ on your page" : {},
+    "Pick a level to test" : {},
+    "Read and listen" : {},
+    "Reading" : {},
+    "See result" : {},
+    "Show on my page" : {},
+    "Show where you used it" : {},
+    "skill to go" : {},
+    "skills to go" : {},
+    "Speaking" : {},
+    "Start" : {
+      "comment" : "[start-button] Start the test."
+    },
+    "Start learning" : {},
+    "Take the test" : {
+      "comment" : "Opens the test of someone’s skill."
+    },
+    "Talk" : {
+      "comment" : "Spoken part of a language test."
+    },
+    "That didn’t go through. Try again in a moment." : {},
+    "That’s everything" : {},
+    "The call didn’t connect" : {},
+    "The call dropped" : {},
+    "The clock keeps running. Come back before it ends to go on." : {},
+    "Time’s up" : {},
+    "topic to go" : {},
+    "topics to go" : {},
+    "We didn’t hear you. Check your microphone, then call again." : {},
+    "We had a problem, so your time stopped." : {},
+    "Write" : {
+      "comment" : "Writing part of a language test."
+    },
+    "Writing" : {},
+    "You can’t call again, and there’s still time to talk." : {},
+    "You passed" : {},
+    "Your answers are saved." : {},
+    "Your next try" : {},
+    "Your text is kept on this device." : {},
+    "Your time is stopped. Come back any time to finish it." : {}
+  },
+  "version" : "1.0"
+}

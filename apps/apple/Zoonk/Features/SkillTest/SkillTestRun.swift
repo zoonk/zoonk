@@ -1,0 +1,356 @@
+import SwiftUI
+
+extension SkillSitting {
+  var deadline: Date? { dueAt.map { Date.now.addingTimeInterval($0.timeIntervalSince(now)) } }
+
+  var progress: TaskSegments {
+    let parts = target.isLanguage ? total + 2 : total
+    let done = answered + (stage == .speaking ? 1 : 0)
+    var bar = TestQuestionTop(
+      title: "", answered: done, total: parts, hasFixedLength: true,
+      groups: target.isLanguage ? [total, 1, 1] : []
+    ).segments
+    if target.isLanguage {
+      bar = TaskSegments(
+        segments: bar.segments, groups: bar.groups,
+        label: Text("Part \(min(done + 1,parts)) of \(parts)", tableName: "SkillTest"))
+    }
+    return bar
+  }
+}
+
+struct SkillTestRun: View {
+  @Environment(SkillTestStore.self) private var store
+  @Environment(AppRouter.self) private var router
+  @Environment(\.scenePhase) private var scene
+  @State private var test: SkillSitting
+  @State private var deadline: Date?
+  @State private var request = VisitRequest<SkillSitting>()
+  @State private var saving = VisitRequest<SkillSitting>()
+  @State private var failure: SkillAction?
+  @State private var failureCount = 0
+  @State private var draft: PracticeAnswer?
+  @State private var text: String
+  @State private var textFailed = false
+  @State private var shown = Date.now
+  @State private var overtime = false
+  @State private var sendingPass = false
+  @State private var leaving = false
+  @State private var checking = false
+  @State private var talking = false
+  @State private var silent = false
+  @State private var report: FeedbackContext?
+  let initial: SkillSitting
+
+  init(initial: SkillSitting) {
+    self.initial = initial
+    _test = State(initialValue: initial)
+    _deadline = State(initialValue: initial.deadline)
+    _text = State(initialValue: initial.unsentText ?? initial.writing?.text ?? "")
+  }
+
+  private var stopped: Bool { test.stage == .paused }
+  private var over: Bool { overtime || test.stage == .finish }
+  private var asking: Bool { !checking && !over && test.result == nil }
+  private var locked: Bool { request.isRunning || failure != nil }
+  private var item: String? { test.next?.value1.itemId }
+  private var feedback: FeedbackContext {
+    item.map { FeedbackContext(contentID: $0, contentKind: .item, screen: "skill-test") }
+      ?? FeedbackContext(screen: "skill-test")
+  }
+
+  var body: some View {
+    content
+      .toolbar {
+        if !talking {
+          ToolbarItem(placement: .cancellationAction) {
+            PracticeCloseButton {
+              if asking { leaving = true } else { router.dismissTask() }
+            }
+          }
+        }
+        if !talking && !stopped && (asking || over) {
+          ToolbarItem(placement: .principal) {
+            if let deadline { MockClock(deadline: deadline) }
+          }
+          if item != nil || test.stage == .writing {
+            ToolbarItem(placement: .primaryAction) {
+              ReportProblemMenu(label: Text("Question options", tableName: "Practice")) {
+                report = feedback
+              }
+            }
+          }
+        }
+      }
+      .reportProblemSheet($report)
+      .safeAreaInset(edge: .top, spacing: 0) {
+        if !talking && !stopped && (asking || over) {
+          test.progress.listMarginsPadding().padding(.vertical, 8)
+        }
+      }
+      .alert(Text("Leave the test?", tableName: "SkillTest"), isPresented: $leaving) {
+        Button(role: .cancel) {
+        } label: {
+          Text("Keep going", tableName: "SkillTest")
+        }
+        Button(role: .destructive) {
+          router.dismissTask()
+        } label: {
+          Text("Leave", tableName: "Practice")
+        }
+      } message: {
+        if stopped {
+          Text("Your time is stopped. Come back any time to finish it.", tableName: "SkillTest")
+        } else {
+          Text(
+            "The clock keeps running. Come back before it ends to go on.", tableName: "SkillTest")
+        }
+      }
+      .task(id: asking && !talking && !locked ? deadline : nil) {
+        guard asking, !talking, !locked, let deadline else { return }
+        try? await Task.sleep(for: .seconds(max(0, deadline.timeIntervalSinceNow)))
+        guard !Task.isCancelled, !talking, !locked else { return }
+        if let answer = draft?.complete, let item {
+          answerWith(answer, item: item)
+        } else if test.stage == .writing, !text.pageWords.isEmpty {
+          send(.text(text, done: true))
+        } else {
+          overtime = true
+        }
+      }
+      .task(id: text) {
+        guard test.stage == .writing, text != test.writing?.text else { return }
+        try? await Task.sleep(for: .milliseconds(1500))
+        if !Task.isCancelled { saveText() }
+      }
+      .onChange(of: scene) { _, phase in
+        if phase == .active, !locked, !talking, !checking, test.result == nil { send(.read) }
+        if phase == .background { saveText() }
+      }
+      .onVisitEnd {
+        if test.stage == .writing, !request.isRunning, let unsent = test.unsentText {
+          let id = test.id
+          Task { _ = await store.send(.text(unsent, done: false), id: id) }
+        }
+        saving.leave()
+        request.leave()
+      }
+  }
+
+  @ViewBuilder private var content: some View {
+    if let result = test.result?.value1 {
+      SkillTestEnd(test: test, result: result)
+    } else if checking {
+      VStack(alignment: .leading, spacing: 24) {
+        Text("Checking your writing and speaking", tableName: "SkillTest").typeStyle(.pageTitle)
+        if failure == nil { ProgressView().frame(maxWidth: .infinity) }
+      }.scenePadding().frame(maxHeight: .infinity, alignment: .top).bottomBar { retry }
+    } else if over || stopped {
+      pauseOrFinish
+    } else if let next = test.next?.value1, next.format != .unrecognized,
+      let question = try? PracticeJSON.recode(next, as: PracticeQuestion.self)
+    {
+      questionPage(question)
+    } else if let writing = test.writing {
+      writingPage(writing)
+    } else if let conversation = test.conversation?.value1 {
+      SkillTestTalk(conversation: conversation, talking: $talking, silent: $silent) { live in
+        send(live ? .talk : .read)
+      }.disabled(request.isRunning)
+    } else {
+      BrandPageFailure { send(.read) }
+    }
+  }
+
+  private var pauseOrFinish: some View {
+    VStack(alignment: .leading, spacing: 20) {
+      if stopped {
+        VStack(alignment: .leading, spacing: 8) {
+          SkillTestHeading(target: test.target, title: test.title)
+          Text("We had a problem, so your time stopped.", tableName: "SkillTest").foregroundStyle(
+            .mutedForeground)
+        }
+        VStack(alignment: .leading, spacing: 8) {
+          BigQuantity(
+            testMinutes(Int(ceil(Double(test.secondsLeft ?? 0) / 60))), style: .poster(72))
+          Text("time left", tableName: "Mock").foregroundStyle(.mutedForeground)
+        }
+      } else {
+        if overtime || (deadline?.timeIntervalSinceNow ?? 1) <= 0 {
+          Text("Time’s up", tableName: "SkillTest").typeStyle(.pageTitle)
+        } else {
+          Text("That’s everything", tableName: "SkillTest").typeStyle(.pageTitle)
+        }
+        Text("Your answers are saved.", tableName: "SkillTest").foregroundStyle(.mutedForeground)
+      }
+    }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).scenePadding()
+      .readableColumn(600)
+      .bottomBar {
+        retry
+        PracticeMainButton(
+          title: stopped
+            ? LocalizedStringResource("Go on", table: "SkillTest")
+            : LocalizedStringResource("See result", table: "SkillTest"), isBusy: request.isRunning,
+          isDisabled: failure != nil
+        ) {
+          send(stopped ? .resume : .finish)
+        }
+      }
+  }
+
+  private func questionPage(_ question: PracticeQuestion) -> some View {
+    let asked = PracticeQuestionView(
+      question: question, labels: .trueFalse, isLocked: locked,
+      askedIn: "\(test.id):\(question.itemId)", draft: $draft)
+    let last = !test.target.isLanguage && test.answered + 1 == test.total
+    return PracticeTaskLayout(reading: question.reading) {
+      asked.stimulus
+    } response: {
+      asked.response
+    } actions: {
+      retry
+      PracticeActionRow {
+        QuestionDontKnowButton(
+          title: LocalizedStringResource("I don’t know yet", table: "Practice"),
+          isBusy: request.isRunning && sendingPass, isDisabled: locked
+        ) {
+          sendingPass = true
+          answerWith(.dontKnow, item: question.itemId)
+        }.practiceFocus(.notSure)
+        PracticeMainButton(
+          title: last
+            ? LocalizedStringResource(
+              "Finish", table: "Practice",
+              comment: "[finish-button] Sends a test's answers to be graded.")
+            : LocalizedStringResource(
+              "Next", table: "Practice",
+              comment: "[navigation-action] Moves to a test's next question."),
+          isBusy: request.isRunning && !sendingPass, isDisabled: locked || draft?.complete == nil
+        ) {
+          if let answer = draft?.complete { answerWith(answer, item: question.itemId) }
+        }.practiceFocus(.check)
+      }
+    }.id(question.itemId).trackQuestionTime($shown)
+      .practiceFlow(failure == nil ? .answer : .retry, question: question)
+  }
+
+  @State private var focused = false
+
+  private func writingPage(_ writing: Components.Schemas.SkillTestWriting) -> some View {
+    let count = WordCount.count(text)
+    return VStack(alignment: .leading, spacing: 12) {
+      Text(verbatim: writing.prompt).typeStyle(.question).fixedSize(
+        horizontal: false, vertical: true)
+      FittedTextInput(
+        text: Binding(
+          get: { text },
+          set: { value in
+            text = value
+            test.storeText(value)
+          }), limit: 4000, axis: .vertical
+      ) { text, selection in
+        ScrollingTextField(text: text, selection: selection, isFocused: $focused, style: .writing)
+          .disabled(locked).accessibilityLabel(Text("Your answer", tableName: "Essay"))
+      }.fieldBorder(isFocused: focused, holdsFocus: true).frame(maxHeight: .infinity)
+      Text(
+        "\(count) of \(writing.words) words", tableName: "SkillTest",
+        comment: "Words written and the number needed."
+      ).typeStyle(.data).foregroundStyle(.mutedForeground)
+    }.listMarginsPadding().readableColumn(640).bottomBar {
+      retry
+      PracticeMainButton(
+        title: LocalizedStringResource(
+          "Next", table: "Practice", comment: "[navigation-action] Moves to a test's next question."
+        ), isBusy: request.isRunning, isDisabled: locked || count < writing.words
+      ) {
+        send(.text(text, done: true))
+      }
+    }
+  }
+
+  @ViewBuilder private var retry: some View {
+    if let failure {
+      PracticeSaveError(
+        failures: failureCount, onReport: { report = feedback }, retry: { send(failure) })
+    } else if !DeviceConnection.shared.online || textFailed {
+      if test.stage == .writing {
+        Text("Your text is kept on this device.", tableName: "SkillTest")
+      } else {
+        Text("Connection lost", tableName: "SkillTest")
+      }
+    }
+  }
+
+  private func answerWith(_ answer: PracticeAnswer, item: String) {
+    send(.answer(item, answer, max(0, Int(Date.now.timeIntervalSince(shown) * 1000))))
+  }
+
+  private func saveText() {
+    guard !locked, test.stage == .writing, let unsent = test.unsentText else { return }
+    saving.run {
+      await store.send(.text(unsent, done: false), id: test.id)
+    } then: { next in
+      textFailed = next == nil
+      if let next {
+        test.forgetText(unsent)
+        apply(next)
+      }
+    }
+  }
+
+  private func apply(_ next: SkillSitting) {
+    if next.dueAt != test.dueAt {
+      deadline = next.deadline
+      overtime = false
+    }
+    if item != next.next?.value1.itemId {
+      draft = nil
+      shown = .now
+      sendingPass = false
+    }
+    if let writing = next.writing { text = next.unsentText ?? writing.text }
+    test = next
+  }
+
+  private func send(_ action: SkillAction) {
+    guard !request.isRunning else { return }
+    failure = nil
+    saving.leave()
+    if case .talk = action { checking = true }
+    if case .finish = action { checking = test.target.isLanguage }
+    let id = test.id
+    let expired = (deadline?.timeIntervalSinceNow ?? 1) <= 0
+    request.run {
+      await store.send(action, id: id)
+    } then: { next in
+      guard let next else {
+        if case .read = action { return }
+        failureCount += 1
+        failure = action
+        return
+      }
+      failureCount = 0
+      if case .text(let sent, _) = action { test.forgetText(sent) }
+      apply(next)
+      checking = false
+      switch action {
+      case .answer where next.stage == .finish && !expired: send(.finish)
+      case .talk:
+        silent = next.stage == .speaking
+        if next.stage == .finish { send(.finish) }
+      case .answer, .text: overtime = expired && !stopped
+      case .finish where next.stage == .finish: failure = .finish
+      default: break
+      }
+    }
+  }
+}
+
+extension SkillSitting {
+  fileprivate var draftKey: String { "skillTest.unsent.\(id)" }
+  fileprivate var unsentText: String? { UserDefaults.standard.string(forKey: draftKey) }
+  fileprivate func storeText(_ text: String) { UserDefaults.standard.set(text, forKey: draftKey) }
+  fileprivate func forgetText(_ text: String) {
+    if unsentText == text { UserDefaults.standard.removeObject(forKey: draftKey) }
+  }
+}
