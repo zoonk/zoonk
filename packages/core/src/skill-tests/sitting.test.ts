@@ -32,8 +32,13 @@ async function setup() {
 
   const fill = () =>
     Promise.all(
-      Array.from({ length: 48 }, () =>
-        itemFixture({ content: choiceItemContent(), field, heldFor: "test", skillId: skill.id }),
+      Array.from({ length: 48 }, (_, index) =>
+        itemFixture({
+          content: choiceItemContent(),
+          field: index < 16 ? field : `${field}:fallback`,
+          heldFor: "test",
+          skillId: skill.id,
+        }),
       ),
     );
 

@@ -1,6 +1,12 @@
 import "server-only";
 import { randomInt, randomUUID } from "node:crypto";
-import { type CourseLevel, type SkillTest, type TransactionClient, foundRow } from "@zoonk/db";
+import {
+  type CourseLevel,
+  type Item,
+  type SkillTest,
+  type TransactionClient,
+  foundRow,
+} from "@zoonk/db";
 import { getHashedUuid } from "@zoonk/utils/hashed-uuid";
 import { seededShuffle } from "@zoonk/utils/seeded-random";
 import { type Topic, courseTopics, levelKey } from "./levels";
@@ -17,7 +23,7 @@ export type LanguageBatch = {
   language: string;
   targetLanguage: string;
 };
-export type CourseBatch = { skillId: string; count: number; level: CourseLevel };
+export type CourseBatch = { skillId: string; count: number; choices: number; level: CourseLevel };
 export type BankRequest = {
   batches: CourseBatch[];
   languageBatches: LanguageBatch[];
@@ -64,6 +70,81 @@ function languageSkills({ language, target }: SkillTestStart) {
   }));
 }
 
+type Row = Pick<Item, "skillId" | "id" | "field" | "format">;
+const TASKS = 2;
+const BANK_COPIES = 2;
+
+function courseQuestions({
+  topics,
+  request,
+  level,
+  fresh,
+  stored,
+}: {
+  topics: Topic[];
+  request: BankRequest;
+  level: CourseLevel;
+  fresh: Map<string, Row[]>;
+  stored: Map<string, Row[]>;
+}) {
+  const { scope } = request;
+  const questions: Row[] = [];
+  const choice = (row: Row) => row.format === "multipleChoice" && row.field === scope;
+
+  const pool = (skillId: string) => {
+    const available = fresh.get(skillId) ?? [];
+    const choices = available.filter((row) => choice(row));
+    const tasks = available.filter((row) => row.format !== "multipleChoice");
+
+    const fallback = available.filter(
+      (row) => row.format === "multipleChoice" && row.field !== scope,
+    );
+
+    const bank = stored.get(skillId) ?? [];
+    const bankChoices = bank.filter((row) => choice(row)).length;
+    return { bankChoices, bankTasks: bank.length - bankChoices, choices, fallback, tasks };
+  };
+
+  const pools = new Map(topics.map((topic) => [topic.skillId, pool(topic.skillId)]));
+
+  const stock = (topic: Topic) => {
+    const { choices, tasks, fallback } = foundRow(pools.get(topic.skillId));
+    return Math.min(choices.length, (tasks.length + fallback.length) / TASKS);
+  };
+
+  const ready = topics.filter((topic) => stock(topic) >= 1);
+
+  const skills = shuffled(spread(ready.length >= SKILLS ? ready : topics)).toSorted(
+    (first, second) => stock(second) - stock(first),
+  );
+
+  for (const [index, topic] of skills.entries()) {
+    const { skillId } = topic;
+    const groups = Math.floor(SKILLS / skills.length) + Number(index < SKILLS % skills.length);
+    const { choices, tasks, fallback, bankChoices, bankTasks } = foundRow(pools.get(skillId));
+    const neededChoices = Math.max(0, BANK_COPIES * groups - bankChoices, groups - choices.length);
+
+    const neededTasks = Math.max(
+      0,
+      BANK_COPIES * TASKS * groups - bankTasks,
+      TASKS * groups - tasks.length - fallback.length,
+    );
+
+    const count = neededChoices + neededTasks;
+
+    if (count > 0) {
+      request.batches.push({ choices: neededChoices, count, level, skillId });
+    }
+
+    questions.push(
+      ...shuffled(choices).slice(0, groups),
+      ...[...shuffled(tasks), ...shuffled(fallback)].slice(0, groups * TASKS),
+    );
+  }
+
+  return shuffled(questions);
+}
+
 export async function pickBank(
   tx: TransactionClient,
   input: SkillTestStart,
@@ -80,10 +161,15 @@ export async function pickBank(
   }
 
   const rows = await tx.query.items.findMany({
-    columns: { id: true, skillId: true },
+    columns: { field: true, format: true, id: true, skillId: true },
     where: {
-      field: scope,
-      format: "multipleChoice",
+      field: { in: modes.length > 0 ? [scope] : [scope, `${scope}:fallback`] },
+      format: {
+        in:
+          modes.length > 0
+            ? ["multipleChoice"]
+            : ["multipleChoice", "typed", "numeric", "order", "matchPairs"],
+      },
       heldFor: "test",
       language,
       organizationId: { isNull: true },
@@ -94,6 +180,8 @@ export async function pickBank(
   });
 
   const seen = new Set(history.flatMap((row) => row.questions.map((question) => question.id)));
+  const request: BankRequest = { batches: [], languageBatches: [], scope };
+  const questions: SkillTest["questions"] = [];
   const stored = Map.groupBy(rows, (row) => row.skillId);
 
   const fresh = Map.groupBy(
@@ -101,46 +189,26 @@ export async function pickBank(
     (row) => row.skillId,
   );
 
-  const request: BankRequest = { batches: [], languageBatches: [], scope };
-  const questions: SkillTest["questions"] = [];
+  if (target.kind === "languageLevel") {
+    for (const mode of modes) {
+      const available = fresh.get(mode.skillId) ?? [];
 
-  const total =
-    modes.length > 0 ? passRules.questionsPerSkill * modes.length : passRules.courseQuestions;
+      const count = Math.max(
+        MIN_BANK / modes.length - (stored.get(mode.skillId)?.length ?? 0),
+        passRules.questionsPerSkill - available.length,
+      );
 
-  const size = Math.min(SKILLS, ids.length);
-
-  const ready = topics.filter(
-    (topic) => (fresh.get(topic.skillId)?.length ?? 0) >= Math.ceil(total / size),
-  );
-
-  const stocked = (topic: Topic) => fresh.get(topic.skillId)?.length ?? 0;
-
-  const skills =
-    modes.length > 0
-      ? modes
-      : shuffled(spread(ready.length >= size ? ready : topics)).toSorted(
-          (a, b) => stocked(b) - stocked(a),
-        );
-
-  for (const [index, { skillId }] of skills.entries()) {
-    const needed = Math.floor(total / size) + Number(index < total % size);
-    const available = fresh.get(skillId) ?? [];
-
-    const count = Math.max(
-      Math.ceil(MIN_BANK / size) - (stored.get(skillId)?.length ?? 0),
-      needed - available.length,
-    );
-
-    if (count > 0) {
-      if (target.kind === "course") {
-        request.batches.push({ count, level: target.courseLevel, skillId });
-      } else {
-        request.languageBatches.push({ ...foundRow(modes[index]), count });
+      if (count > 0) {
+        request.languageBatches.push({ ...mode, count });
       }
-    }
 
-    questions.push(...shuffled(available).slice(0, needed));
+      questions.push(...shuffled(available).slice(0, passRules.questionsPerSkill));
+    }
+  } else {
+    questions.push(
+      ...courseQuestions({ fresh, level: target.courseLevel, request, stored, topics }),
+    );
   }
 
-  return { questions: modes.length > 0 ? questions : shuffled(questions), request };
+  return { questions: questions.map(({ id, skillId }) => ({ id, skillId })), request };
 }

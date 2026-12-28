@@ -1,6 +1,7 @@
 import { storePlainItems } from "@zoonk/core/library/items/create-items";
 import { writeTestItems } from "@zoonk/core/library/items/write-skill-items";
 import { type BankRequest, type CourseBatch } from "@zoonk/core/skill-tests/question-bank";
+import { checkTestTasks, saveTestTasks, writeTestTasks } from "@zoonk/core/skill-tests/test-tasks";
 import { getWorkflowMetadata } from "workflow";
 import { writeItemsWithDrawings } from "./item-drawings";
 import { fillLanguageBatch } from "./language-test-questions";
@@ -60,9 +61,15 @@ async function fillPart({
   });
 }
 
-async function fillBatch(input: Parameters<typeof fillPart>[0]): Promise<number> {
+type Part = Parameters<typeof fillPart>[0];
+
+async function fillChoices(input: Part): Promise<number> {
   const size = 10;
   const { count } = input.batch;
+
+  if (count <= 0) {
+    return 0;
+  }
 
   const saved = await fillPart({
     ...input,
@@ -73,8 +80,69 @@ async function fillBatch(input: Parameters<typeof fillPart>[0]): Promise<number>
     return saved;
   }
 
-  return saved + (await fillBatch({ ...input, batch: { ...input.batch, count: count - size } }));
+  return saved + (await fillChoices({ ...input, batch: { ...input.batch, count: count - size } }));
 }
+
+async function writeTasksStep(input: Parameters<typeof writeTestTasks>[0]) {
+  "use step";
+  return writeTestTasks(input);
+}
+
+async function checkTasksStep(input: Parameters<typeof checkTestTasks>[0]) {
+  "use step";
+  return checkTestTasks(input);
+}
+
+async function saveTasksStep(input: Parameters<typeof saveTestTasks>[0]) {
+  "use step";
+  return saveTestTasks(input);
+}
+
+async function fillTasks(input: Part, count: number): Promise<number> {
+  if (count <= 0) {
+    return 0;
+  }
+
+  const { batch, scope, userId, workflowRunId } = input;
+  const { level, skillId } = batch;
+  const analytics = { contentScope: "shared" as const, distinctId: userId, traceId: workflowRunId };
+  const size = Math.min(count, 10);
+
+  const { items, language, provenance } = await writeTasksStep({
+    analytics,
+    count: size + 2,
+    level,
+    skillId,
+  });
+
+  const checked = await checkTasksStep({ analytics, items, language });
+
+  const saved = await saveTasksStep({
+    items: checked.slice(0, size),
+    language,
+    provenance,
+    scope,
+    skillId,
+  });
+
+  return saved + (await fillTasks(input, count - size));
+}
+
+async function fillBatch(input: Part) {
+  const { batch, scope } = input;
+  const needed = batch.count - batch.choices;
+  const tasks = await fillTasks(input, needed);
+  const choices = await fillChoices({ ...input, batch: { ...batch, count: batch.choices } });
+
+  const fallback = await fillChoices({
+    ...input,
+    batch: { ...batch, count: needed - tasks },
+    scope: `${scope}:fallback`,
+  });
+
+  return tasks + choices + fallback;
+}
+
 export async function skillTestBankWorkflow({ batches, languageBatches, scope, userId }: Input) {
   "use workflow";
   const { workflowRunId } = getWorkflowMetadata();
