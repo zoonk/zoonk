@@ -1,6 +1,6 @@
 # The study loop
 
-What a learner meets in every task, on web, iOS and Android: a check's verdict, the story a finished task tells, what's next, and the Trickster's fight. Every piece and state is live in the playground (`/kit`; one alone at `/kit/show?piece=<id>&state=<state>`), and [what holds each rule](#what-holds-these) lists the checks.
+What a learner meets in every task, on web, iOS and Android: a check's verdict, the story a finished task tells, what's next, and the Trickster's fight. Every piece and state is live in the playground (`/kit`; one alone at `/kit/show?piece=<id>&state=<state>`).
 
 ## After a check
 
@@ -48,17 +48,3 @@ His fights come where [the path](plan-and-progress.md#the-path-and-its-stages) s
 - **A step's second choice is the bar's outline button** (`QuestionSecondAction`), before the main action. Never a text link under the bar.
 - **One button with words per row.** On a phone the bar's row holds the main action and icons (the way back, replay, the buddy). Any other button with words takes its own line above that row, so it never narrows the main action. Only a bar of exactly two buttons and no icon puts both words in one row. An action off the main path (such as "Skip") goes in the header's ⋯ menu instead.
 - **A control used over and over stays in the thumb's reach.** A listening or speaking step keeps replay in the bar on a phone, after Check too, beside the controls at the top. Before moving or removing a control, ask what a learner holding a phone in one hand loses.
-
-## What holds these
-
-| Rule                                            | Held by                                                                  |
-| ----------------------------------------------- | ------------------------------------------------------------------------ |
-| The word under the answer; the bar's lines      | `lesson-verdict-bar` browser test; `VerdictBarWord` takes no `className` |
-| Nothing moves at a check; a board holds its box | `check-keeps-place` browser test                                         |
-| Every option stays                              | `question-block-options` browser test                                    |
-| The stage's one object, title and line          | lint `zoonk/one-stage`                                                   |
-| No dialog for what a task earned                | lint `zoonk/story-not-dialog`                                            |
-| The buddy through `ask`                         | lint `zoonk/buddy-in-ask`                                                |
-| The beats' order, on every platform             | core's `completion-stories.json` fixtures, decoded by each app's tests   |
-
-A verdict drawn outside the band, a result off the stage and a drawing that contradicts its fact can't be read from one file: `pnpm verify:diff` asks about each where a change touches them.

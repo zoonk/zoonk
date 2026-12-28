@@ -10,7 +10,3 @@ Reusable UI elements for our applications. We follow the standards set by [compo
 ## Adding new elements
 
 When adding new elements to this package, prefer using [shadcn/ui](https://ui.shadcn.com/) or [Kibo UI](https://www.kibo-ui.com/), if what we need is available there. If not, we can build our own custom elements.
-
-## CSS
-
-Always use [Tailwind CSS](https://tailwindcss.com/) for styling and make sure to use our [design tokens](https://www.components.build/design-tokens) from our [globals.css file](./src/styles/globals.css).

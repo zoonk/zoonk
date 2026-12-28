@@ -34,4 +34,4 @@ A course (a variable to black holes), a language (a taxi) and an exam (a curve t
 
 ## Making one
 
-`scripts/marketing/film/start-anywhere/` has the sky (`sky.mts`), the camera (`camera.mts`: places to be at on a beat, and the flight between them), the constellations (`figures.mts`) and the window (`lens.mts`). `films/start-anywhere/` has this film's map, path and lessons, with every moment in `beats.mts`.
+`scripts/marketing/film/start-anywhere/` has what any film in this style draws. `films/start-anywhere/` has this film's map, path and lessons, with every moment in `beats.mts`.

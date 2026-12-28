@@ -39,7 +39,7 @@ From the repository root, add `-C apps/apple`, for example `make -C apps/apple c
 
 To check a Release build, run `make build CONFIGURATION=Release`.
 
-`make test` and `make ui-test` compile against `generic/platform=iOS Simulator` before leasing a slimmed `Zoonk Lease Test` simulator, then run `test-without-building`, on CI too. Local Debug builds share an Xcode compilation cache in `~/.cache/zoonk/xcode-cas` (`ZOONK_XCODE_CAS=0` to disable, `ZOONK_XCODE_CAS_LIMIT_MB` to resize) and cap compiler `-jobs` (`ZOONK_XCODE_JOBS` to override). Cold simulator boots disable non-essential background daemons while keeping StoreKit, Sign in with Apple, push notifications, Universal Links, accessibility, Photos, and Keychain intact (`ZOONK_SLIM_SIMULATOR=0` restores stock; `node scripts/slim-simulator.mts status|apply|restore [udid]` manages shut-down simulators directly). To test on a specific simulator, close its agent-device session or release its manual hold first, then pass its UDID:
+`make test` and `make ui-test` compile against `generic/platform=iOS Simulator` before leasing a slimmed `Zoonk Lease Test` simulator, then run `test-without-building`, on CI too. Local Debug builds share an Xcode compilation cache in `~/.cache/zoonk/xcode-cas` (`ZOONK_XCODE_CAS=0` to disable, `ZOONK_XCODE_CAS_LIMIT_MB` to resize) and cap compiler `-jobs` (`ZOONK_XCODE_JOBS` to override). Cold simulator boots disable non-essential background daemons (`ZOONK_SLIM_SIMULATOR=0` restores stock; `node scripts/slim-simulator.mts status|apply|restore [udid]` manages shut-down simulators directly). To test on a specific simulator, close its agent-device session or release its manual hold first, then pass its UDID:
 
 ```sh
 make test TEST_DESTINATION='platform=iOS Simulator,id=<udid>'
@@ -73,7 +73,7 @@ The `ZoonkCore` package holds the hand-written wire models (`ZoonkWire`) and fra
 
 `make`, `pnpm iphone`, `pnpm ipad`, worktree setup and the Xcode schemes generate the client on their own, from a cache in `~/.cache/zoonk/api-client`. Run `make -C apps/apple api-client` to populate or refresh it directly.
 
-Xcode lists a package's source files when it opens the project, before a scheme's pre-action runs, so files the pre-action writes into an empty `Generated/` would compile only on the next build. `ZoonkAPI`'s `GeneratedClient` build plugin therefore copies `Generated/*.swift` into the build folder when Xcode plans the build, after the pre-action, and the first build of a fresh checkout or `DerivedData` compiles the client. Xcode asks once to trust the plugin; command-line builds pass `-skipPackagePluginValidation`.
+`ZoonkAPI`'s `GeneratedClient` build plugin compiles those files into the first build. Xcode asks once to trust the plugin; command-line builds pass `-skipPackagePluginValidation`.
 
 The committed `apps/api/contract/openapi.json` file is an OpenAPI 3.0 version of the public OpenAPI 3.1 contract, generated from the same schemas, and Android's client is generated from it too. `apps/api/contract/project.mts` adds the hints each client's generator needs as the app builds. It must not be edited by hand. After changing the contract, run one command from the repository root:
 
