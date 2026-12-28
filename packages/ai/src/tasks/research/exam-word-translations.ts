@@ -1,5 +1,6 @@
+import { replaceEmDashes } from "@zoonk/utils/em-dashes";
 import { groupingMark, joinDigitGroups } from "@zoonk/utils/localized-number";
-import { ITEM_NUMBER, replaceEmDashes } from "@zoonk/utils/string";
+import { ITEM_NUMBER } from "@zoonk/utils/string";
 
 /** `asks` is what a written section asks, so a name that only numbers the section can say it. */
 export type ExamWordLine = { kind: string; text: string; asks?: readonly string[] };
