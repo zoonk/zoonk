@@ -1,0 +1,532 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ – now" : {
+      "comment" : "A current job’s start year."
+    },
+    "%@ at %@" : {
+      "comment" : "Current job title and company or school.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ at %2$@"
+          }
+        }
+      }
+    },
+    "A line about you" : {
+      "comment" : "Short introduction."
+    },
+    "Add" : {
+      "comment" : "Add a link."
+    },
+    "Add a job" : {
+      "comment" : "Add work experience."
+    },
+    "Add a line about you" : {
+      "comment" : "Write a short introduction."
+    },
+    "Add a photo" : {
+      "comment" : "Put a photo on your page."
+    },
+    "Add a project" : {
+      "comment" : "Add something you made."
+    },
+    "Add a school" : {
+      "comment" : "Add education."
+    },
+    "Add a skill" : {
+      "comment" : "Add something you can do."
+    },
+    "Add an interest" : {
+      "comment" : "Add something you like."
+    },
+    "Add your CV" : {
+      "comment" : "Fill your page from a document."
+    },
+    "Add your work" : {
+      "comment" : "Add a job to your page."
+    },
+    "And which month?" : {
+      "comment" : "Month of birth if the year alone cannot establish eligibility."
+    },
+    "Ask for a review" : {
+      "comment" : "Ask staff to reconsider removing your page."
+    },
+    "Asked for a review" : {
+      "comment" : "A review is pending."
+    },
+    "Beside your name" : {
+      "comment" : "Details in your public heading."
+    },
+    "Block" : {
+      "comment" : "Hide each person from the other."
+    },
+    "Block %@?" : {
+      "comment" : "Confirm blocking this person."
+    },
+    "Blocked people" : {
+      "comment" : "People you have blocked."
+    },
+    "Change photo" : {
+      "comment" : "Pick a different photo."
+    },
+    "Change the order" : {
+      "comment" : "Reorder this list."
+    },
+    "Check your records" : {
+      "comment" : "The DNS records stopped working."
+    },
+    "Choose a file" : {
+      "comment" : "Open the system’s document picker."
+    },
+    "Choose a photo" : {
+      "comment" : "Pick a photo from this device."
+    },
+    "Choose a picture" : {
+      "comment" : "A picture of the project."
+    },
+    "Choose your address" : {
+      "comment" : "Pick a username before publishing."
+    },
+    "Code" : {
+      "comment" : "Email verification code."
+    },
+    "Code for %@" : {
+      "comment" : "Scanning opens this address."
+    },
+    "Company" : {
+      "comment" : "Name of your workplace."
+    },
+    "Confirmed by %@" : {
+      "comment" : "This company confirmed the job."
+    },
+    "Connect a domain" : {
+      "comment" : "Connect your own address on the web."
+    },
+    "Connected" : {
+      "comment" : "Your own address works."
+    },
+    "Contact" : {
+      "comment" : "Your email or website."
+    },
+    "Continue" : {
+      "comment" : "Save your username and review the page."
+    },
+    "Copied" : {
+      "comment" : "The address is on the clipboard."
+    },
+    "Copy" : {
+      "comment" : "Copy this address."
+    },
+    "Couldn’t save. Try again." : {
+      "comment" : "An edit didn’t save."
+    },
+    "Do" : {
+      "comment" : "Activities you do."
+    },
+    "Edit" : {
+      "comment" : "Edit your page."
+    },
+    "Edit interest" : {
+      "comment" : "Update an interest."
+    },
+    "Edit job" : {
+      "comment" : "Change a job on your page."
+    },
+    "Edit project" : {
+      "comment" : "Update a project."
+    },
+    "Edit school" : {
+      "comment" : "Change your education."
+    },
+    "Edit skill" : {
+      "comment" : "Update a skill."
+    },
+    "Edit your page" : {
+      "comment" : "Edit your details and links."
+    },
+    "End" : {
+      "comment" : "When you finished."
+    },
+    "Enter the code we sent to %@" : {
+      "comment" : "Verify your work email."
+    },
+    "Experience" : {
+      "comment" : "Jobs and schools on a page."
+    },
+    "Follow" : {
+      "comment" : "Follow this person."
+    },
+    "Following" : {
+      "comment" : "Stop following this person."
+    },
+    "From what you told Zoonk" : {
+      "comment" : "Personal suggestions for interests."
+    },
+    "Get your own address" : {
+      "comment" : "Set up a personal site address."
+    },
+    "Got it" : {
+      "comment" : "Close the age notice."
+    },
+    "Hints" : {
+      "comment" : "No hints on the test."
+    },
+    "I study here now" : {
+      "comment" : "An ongoing education."
+    },
+    "I work here now" : {
+      "comment" : "Your current job."
+    },
+    "In one line" : {
+      "comment" : "Short project summary."
+    },
+    "Interest" : {
+      "comment" : "What you do with it."
+    },
+    "Interests" : {
+      "comment" : "Things someone likes."
+    },
+    "It looks like it’s about someone else." : {
+      "comment" : "Reason for a review."
+    },
+    "It looks like spam." : {
+      "comment" : "Reason for a review."
+    },
+    "Jobs you used it in" : {
+      "comment" : "Jobs that show a skill."
+    },
+    "Just for you, for now" : {
+      "comment" : "Your page stays private until you turn 18."
+    },
+    "Learn %@" : {
+      "comment" : "The new goal names the skill."
+    },
+    "Learn this" : {
+      "comment" : "Start learning from what someone made or can do."
+    },
+    "Learn to do something like “%@”" : {
+      "comment" : "A goal based on a project."
+    },
+    "Learn to do something like “%@”: %@" : {
+      "comment" : "A goal based on a project and its summary.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Learn to do something like “%1$@”: %2$@"
+          }
+        }
+      }
+    },
+    "Link" : {
+      "comment" : "Web address."
+    },
+    "Links" : {
+      "comment" : "Web addresses on a page."
+    },
+    "Listen" : {
+      "comment" : "What you listen to."
+    },
+    "Made at" : {
+      "comment" : "Job or school where the project was made."
+    },
+    "Make it private" : {
+      "comment" : "Stop sharing your page."
+    },
+    "Make your page private?" : {
+      "comment" : "Confirm unpublishing."
+    },
+    "Manage domain" : {
+      "comment" : "Manage your site address on the web."
+    },
+    "Month" : {
+      "comment" : "A month not yet chosen."
+    },
+    "More" : {
+      "comment" : "More page actions."
+    },
+    "More about it" : {
+      "comment" : "Additional details."
+    },
+    "Name" : {
+      "comment" : "Name of an interest."
+    },
+    "Name and username" : {
+      "comment" : "Edit your account name and username."
+    },
+    "Name or job" : {
+      "comment" : "Find someone at a company."
+    },
+    "Never shown" : {
+      "comment" : "Your answer stays private."
+    },
+    "Nobody by that name or job." : {
+      "comment" : "No matching people here."
+    },
+    "Nobody else will see it. Everything on it stays here for you." : {
+      "comment" : "Making a page private keeps all your work."
+    },
+    "Not this company" : {
+      "comment" : "Unlink a company and keep the entered name."
+    },
+    "Not this school" : {
+      "comment" : "Unlink a school and keep the entered name."
+    },
+    "Offensive" : {
+      "comment" : "Report something offensive."
+    },
+    "On %@’s page" : {
+      "comment" : "Show that you use a product."
+    },
+    "On Google and other searches" : {
+      "comment" : "Allow search engines to find your page."
+    },
+    "On my own" : {
+      "comment" : "A project made independently."
+    },
+    "On your page" : {
+      "comment" : "Items visitors will see."
+    },
+    "Only you see this" : {
+      "comment" : "The page is private.\nThis item is hidden from visitors."
+    },
+    "Passed the %@ test" : {
+      "comment" : "Someone you follow passed a test."
+    },
+    "People" : {
+      "comment" : "People found by name.\nPeople you follow."
+    },
+    "People who do it" : {
+      "comment" : "People already doing this job."
+    },
+    "Play" : {
+      "comment" : "What you play."
+    },
+    "Pretending to be someone" : {
+      "comment" : "Report impersonation."
+    },
+    "Projects" : {
+      "comment" : "Things someone has made."
+    },
+    "Projects you used it in" : {
+      "comment" : "Projects that show a skill."
+    },
+    "Proved with your work email" : {
+      "comment" : "A work email confirmed this job."
+    },
+    "Public pages are for people 18 and over. You can publish yours from this day." : {
+      "comment" : "The date is shown beside this message."
+    },
+    "Publish" : {
+      "comment" : "Review what will be public."
+    },
+    "Questions" : {
+      "comment" : "Number of questions on a test."
+    },
+    "Read" : {
+      "comment" : "[read-interest] A kind of interest: books."
+    },
+    "Reading your CV…" : {
+      "comment" : "Your document is being read."
+    },
+    "Reason" : {
+      "comment" : "Why you are reporting this."
+    },
+    "Remove" : {
+      "comment" : "Remove a row from your page."
+    },
+    "Remove %@" : {
+      "comment" : "Remove this web address."
+    },
+    "Remove photo" : {
+      "comment" : "Take your picture off your page."
+    },
+    "Remove picture" : {
+      "comment" : "Remove the picture from a project."
+    },
+    "Removing…" : {
+      "comment" : "Your domain is being disconnected."
+    },
+    "Report" : {
+      "comment" : "Report a page to staff."
+    },
+    "Report %@" : {
+      "comment" : "Report a person or a project."
+    },
+    "Save" : {
+      "comment" : "Save changes to your page."
+    },
+    "Say what you do" : {
+      "comment" : "Introduce yourself in a sentence."
+    },
+    "School" : {
+      "comment" : "Name of your school."
+    },
+    "Send code" : {
+      "comment" : "Send a verification code."
+    },
+    "Share" : {
+      "comment" : "Show your page code."
+    },
+    "Show more" : {
+      "comment" : "Show more people."
+    },
+    "Skills" : {
+      "comment" : "What someone can do."
+    },
+    "Skills in it" : {
+      "comment" : "Skills used on this project.\nSkills used to make this project."
+    },
+    "Skip" : {
+      "comment" : "Dismiss the steps for filling your page."
+    },
+    "Something else" : {
+      "comment" : "A different reason to report a page."
+    },
+    "Something on it breaks our rules." : {
+      "comment" : "Reason for a review."
+    },
+    "Something on it is offensive." : {
+      "comment" : "Reason for a review."
+    },
+    "Spam" : {
+      "comment" : "Report spam."
+    },
+    "Start" : {
+      "comment" : "When you started."
+    },
+    "Tested" : {
+      "comment" : "A skill backed by a passed test."
+    },
+    "Tested on %@" : {
+      "comment" : "The date a person passed a test."
+    },
+    "Thanks. We’ll take a look." : {
+      "comment" : "Your report arrived."
+    },
+    "That code expired. Send a new one." : {
+      "comment" : "Expired work email code."
+    },
+    "That code isn’t right." : {
+      "comment" : "Incorrect work email code."
+    },
+    "There’s no room for another one." : {
+      "comment" : "This list is full."
+    },
+    "This ends before it starts." : {
+      "comment" : "Invalid dates for a job."
+    },
+    "Those words can’t go on a public page. Try different ones." : {
+      "comment" : "Some words in this edit can’t be public."
+    },
+    "Title" : {
+      "comment" : "Your job title."
+    },
+    "Try a different picture." : {
+      "comment" : "This image couldn’t be used."
+    },
+    "Try again later." : {
+      "comment" : "Too many requests for now."
+    },
+    "Unblock" : {
+      "comment" : "Remove from the blocked list."
+    },
+    "Undo" : {
+      "comment" : "Unblock this person."
+    },
+    "Use" : {
+      "comment" : "Things you use."
+    },
+    "Use another address" : {
+      "comment" : "Change the work email."
+    },
+    "Use your work email." : {
+      "comment" : "This email must belong to your workplace."
+    },
+    "Waiting for your records" : {
+      "comment" : "The address needs DNS records."
+    },
+    "Watch" : {
+      "comment" : "What you watch."
+    },
+    "We couldn’t find your jobs in that file. Try another one, or add them here." : {
+      "comment" : "No jobs were found in the file."
+    },
+    "We took your page down" : {
+      "comment" : "Staff removed this page."
+    },
+    "We’ll email a code to your work address." : {
+      "comment" : "Confirm your job by email."
+    },
+    "What it covered" : {
+      "comment" : "Topics in this skill."
+    },
+    "What people will see" : {
+      "comment" : "Review the items you are about to publish."
+    },
+    "What year were you born?" : {
+      "comment" : "Year of birth for publishing."
+    },
+    "What you can do" : {
+      "comment" : "The skill you’re adding."
+    },
+    "What you do there" : {
+      "comment" : "What your work involves."
+    },
+    "What you studied" : {
+      "comment" : "A course or degree."
+    },
+    "What’s wrong" : {
+      "comment" : "What should staff check?"
+    },
+    "Where %@ did it" : {
+      "comment" : "Where someone used a skill."
+    },
+    "Where you live" : {
+      "comment" : "Your city or country."
+    },
+    "Who can find it" : {
+      "comment" : "Search visibility."
+    },
+    "Who it’s by" : {
+      "comment" : "The creator of something you like."
+    },
+    "Work email" : {
+      "comment" : "Your address at the company."
+    },
+    "Wrong year?" : {
+      "comment" : "Ask for help correcting a birth year."
+    },
+    "Year" : {
+      "comment" : "A four-digit year."
+    },
+    "You blocked %@" : {
+      "comment" : "You blocked this person."
+    },
+    "You won’t see each other on Zoonk. We don’t tell them." : {
+      "comment" : "What blocking someone does."
+    },
+    "Your belt" : {
+      "comment" : "Show your level on your page."
+    },
+    "Your CV, or your LinkedIn page saved as a PDF" : {
+      "comment" : "Files you can use to fill your page."
+    },
+    "Your own address" : {
+      "comment" : "The web address of your own page."
+    },
+    "Your page" : {
+      "comment" : "Opens your own public or private page."
+    },
+    "Your photo" : {
+      "comment" : "Opens the photo editor."
+    },
+    "YYYY" : {
+      "comment" : "Four digits of your birth year."
+    }
+  },
+  "version" : "1.0"
+}
