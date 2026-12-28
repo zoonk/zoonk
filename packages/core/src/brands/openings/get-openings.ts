@@ -34,7 +34,14 @@ function listOpen(organizationId: string) {
   return db.query.brandOpenings.findMany({
     orderBy: { id: "asc" },
     where: { organizationId, status: "open" },
-    with: { products: true },
+    with: {
+      lines: {
+        orderBy: { position: "asc" },
+        where: { position: { isNotNull: true } },
+        with: { words: true },
+      },
+      products: true,
+    },
   });
 }
 
