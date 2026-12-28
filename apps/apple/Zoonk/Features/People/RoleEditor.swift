@@ -261,6 +261,11 @@ private struct WorkProof: View {
           comment: "A work email confirmed this job.")
       }
       if !role.isConfirmed && !role.isEmailProved, let domain = role.companyDomain {
+        Text(
+          "Appear on \(company)’s page", tableName: "People",
+          comment: "A work email lets someone appear on the company’s page."
+        )
+        .typeStyle(.rowTitle)
         if let sent {
           Text(
             "Enter the code we sent to \(email)", tableName: "People",
@@ -271,13 +276,17 @@ private struct WorkProof: View {
           .keyboardType(.numberPad).textContentType(.oneTimeCode)
           .onChange(of: code) {
             if code.count == 6 {
-              request.run {
-                await store.save(.prove(role.id, .init(code: code, email: email, id: sent)))
+              request.visit.run {
+                await store.save(
+                  .prove(role.id, .init(code: code, email: email.pageWords, id: sent)))
+              } then: { issue in
+                if issue != nil { code = "" }
               }
             }
           }
           Button {
             self.sent = nil
+            request.visit.outcome = nil
             code = ""
           } label: {
             Text("Use another address", tableName: "People", comment: "Change the work email.")

@@ -547,6 +547,12 @@
     },
     "Where you used it" : {
       "comment" : "Jobs and schools that show a skill."
+    },
+    "Appear on %@’s page" : {
+      "comment" : "A work email lets someone appear on the company’s page."
+    },
+    "This username can’t be a web address" : {
+      "comment" : "Unavailable address under a username."
     }
   },
   "version" : "1.0"

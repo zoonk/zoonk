@@ -101,9 +101,14 @@ struct PageFields<Content: View>: View {
 
   var body: some View {
     NavigationStack {
-      Form {
-        content
-        if let issue = request.issue { PageIssueNote(issue: issue) }
+      ScrollViewReader { scroll in
+        Form {
+          content
+          if let issue = request.issue { PageIssueNote(issue: issue).id("pageIssue") }
+        }
+        .onChange(of: request.issue) { _, issue in
+          if issue != nil { scroll.scrollTo("pageIssue", anchor: .bottom) }
+        }
       }.disabled(request.busy)
         .navigationTitle(title).toolbarTitleDisplayMode(.inline)
         .sheetClose(isDisabled: request.busy) { dismiss() }

@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct UsernameAddresses: View {
+  @Environment(LearnerSummaryStore.self) private var learner
   let name: String
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
@@ -9,12 +10,25 @@ struct UsernameAddresses: View {
       } icon: {
         Image(systemName: "at")
       }
-      if !name.hasPrefix("_"), !name.hasSuffix("_"), !name.hasPrefix("xn__") {
-        Label {
-          Text(verbatim: name.replacing("_", with: "-") + ".zoonk.me")
-        } icon: {
-          Image(systemName: "globe")
+      Label {
+        if name.hasPrefix("_") || name.hasSuffix("_") || name.hasPrefix("xn__") {
+          Text(
+            "This username can’t be a web address", tableName: "People",
+            comment: "Unavailable address under a username.")
+        } else {
+          AccessibilityStack(spacing: 8) {
+            Text(verbatim: name.replacing("_", with: "-") + ".zoonk.me")
+            if learner.summary.value?.tier != .plus {
+              Text(
+                "With a subscription", tableName: "People",
+                comment: "The second address requires a subscription."
+              )
+              .typeStyle(.small)
+            }
+          }
         }
+      } icon: {
+        Image(systemName: "globe")
       }
     }.typeStyle(.meta).foregroundStyle(.mutedForeground)
   }
@@ -76,7 +90,9 @@ struct PagePublication: View {
           .textInputAutocapitalization(.never).autocorrectionDisabled().textContentType(.username)
       } footer: {
         UsernameHint(normalizedUsername: candidate, usernameStatus: status)
-        if UsernameStatus.isWellFormed(candidate) { UsernameAddresses(name: candidate) }
+        if UsernameStatus.isWellFormed(candidate), status != .taken {
+          UsernameAddresses(name: candidate)
+        }
       }
       if let issue = request.issue { PageIssueNote(issue: issue) }
     }
