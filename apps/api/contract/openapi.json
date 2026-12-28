@@ -31091,7 +31091,7 @@
     },
     "/brands/{brandSlug}/openings": {
       "get": {
-        "description": "The jobs a company takes applications for now, by title.",
+        "description": "The jobs a company takes applications for now, by title. One job in several places is one entry, with an opening for each place.",
         "operationId": "listBrandOpenings",
         "security": [],
         "summary": "List a company's jobs",
@@ -32000,6 +32000,90 @@
           },
           "401": {
             "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/openings/{openingId}/known-lines": {
+      "get": {
+        "description": "What a company's job asks for that the person already learned, in any of their plans. The company never sees it.",
+        "operationId": "getKnownOpeningLines",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Get what someone already knows of a job",
+        "tags": [
+          "Brands"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "openingId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "The job's `id`"
+            },
+            "required": true,
+            "description": "The job's `id`"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The lines they have",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnownOpeningLines"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
             "content": {
               "application/json": {
                 "schema": {
@@ -104129,11 +104213,6 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
-          "place": {
-            "nullable": true,
-            "description": "Where the job is, or where a remote one takes people from, as the company writes it",
-            "type": "string"
-          },
           "slug": {
             "type": "string"
           },
@@ -104154,7 +104233,26 @@
             "items": {
               "type": "string"
             },
-            "description": "What the posting asks for, in the language asked for, or empty until it's been read in it"
+            "deprecated": true,
+            "description": "The words of the `asks` section's lines"
+          },
+          "closesOn": {
+            "nullable": true,
+            "description": "The last day to apply",
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "employment": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "fullTime",
+              "partTime",
+              "contract",
+              "internship",
+              "temporary"
+            ]
           },
           "isOpen": {
             "type": "boolean",
@@ -104163,18 +104261,205 @@
           "isPaidByCompany": {
             "type": "boolean",
             "description": "The company pays for everyone who prepares for its jobs. Otherwise it takes the person's own Plus"
+          },
+          "language": {
+            "nullable": true,
+            "description": "The language `sections` are in: the one asked for when they're translated into it, else `writtenIn`. Null while there are none",
+            "type": "string"
+          },
+          "pay": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BrandOpeningPay"
+              }
+            ]
+          },
+          "place": {
+            "nullable": true,
+            "description": "Where the job is, or where a remote one takes people from, as the company writes it",
+            "type": "string"
+          },
+          "places": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrandOpeningPlace"
+            },
+            "description": "Every place the company takes applications for this same job in, each a job of its own. One entry when there's only this one"
+          },
+          "postedOn": {
+            "nullable": true,
+            "description": "The day the company published it",
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrandOpeningSection"
+            },
+            "description": "What the company's posting says, line by line, in the order to read it. A section the posting doesn't have is left out, and all of them are until it's been read"
+          },
+          "workMode": {
+            "nullable": true,
+            "type": "string",
+            "enum": [
+              "onSite",
+              "hybrid",
+              "remote"
+            ]
+          },
+          "writtenIn": {
+            "nullable": true,
+            "description": "The language the company wrote it in, or null when unknown",
+            "type": "string"
           }
         },
         "required": [
           "id",
-          "place",
           "slug",
           "team",
           "title",
           "applyUrl",
           "asks",
+          "closesOn",
+          "employment",
           "isOpen",
-          "isPaidByCompany"
+          "isPaidByCompany",
+          "language",
+          "pay",
+          "place",
+          "places",
+          "postedOn",
+          "sections",
+          "workMode",
+          "writtenIn"
+        ],
+        "additionalProperties": false
+      },
+      "BrandOpeningPay": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "nullable": true,
+            "description": "ISO 4217, such as `EUR`",
+            "type": "string"
+          },
+          "max": {
+            "nullable": true,
+            "type": "number"
+          },
+          "min": {
+            "nullable": true,
+            "type": "number"
+          },
+          "period": {
+            "nullable": true,
+            "description": "What `min` and `max` are for",
+            "type": "string",
+            "enum": [
+              "hour",
+              "month",
+              "year"
+            ]
+          },
+          "words": {
+            "nullable": true,
+            "description": "How the company words it, in `writtenIn`, or null when it gives numbers only",
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency",
+          "max",
+          "min",
+          "period",
+          "words"
+        ],
+        "additionalProperties": false,
+        "description": "`min` and `max` are both set or both null, equal for one amount"
+      },
+      "BrandOpeningPlace": {
+        "type": "object",
+        "properties": {
+          "applyUrl": {
+            "type": "string",
+            "description": "The company's own page to apply on"
+          },
+          "place": {
+            "nullable": true,
+            "description": "Where the job is, or where a remote one takes people from, as the company writes it",
+            "type": "string"
+          },
+          "slug": {
+            "type": "string",
+            "description": "The job in this place, which a plan is started for"
+          }
+        },
+        "required": [
+          "applyUrl",
+          "place",
+          "slug"
+        ],
+        "additionalProperties": false
+      },
+      "BrandOpeningSection": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "about",
+              "does",
+              "asks",
+              "plus",
+              "offers",
+              "steps",
+              "company"
+            ],
+            "description": "about: this job in short. does: the work. asks: what someone has to bring. plus: what helps and isn't required. offers: what the company gives. steps: how it hires, in order. company: what the company says of itself"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrandOpeningLine"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "lines"
+        ],
+        "additionalProperties": false
+      },
+      "BrandOpeningLine": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "isListItem": {
+            "type": "boolean",
+            "description": "In `about` and `company`: one of a list, such as a team's tools, rather than a paragraph. Always true in the other sections"
+          },
+          "lessons": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "How many of the job's lessons teach it. 0 for what no lesson can give, such as years of experience, and until the job's lessons are written"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "isListItem",
+          "lessons",
+          "text"
         ],
         "additionalProperties": false
       },
@@ -105645,11 +105930,6 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
-          "place": {
-            "nullable": true,
-            "description": "Where the job is, or where a remote one takes people from, as the company writes it",
-            "type": "string"
-          },
           "slug": {
             "type": "string"
           },
@@ -105660,16 +105940,41 @@
           "title": {
             "type": "string",
             "description": "The job's title, as the company writes it"
+          },
+          "place": {
+            "nullable": true,
+            "deprecated": true,
+            "description": "The places in one line. Read `places`",
+            "type": "string"
+          },
+          "places": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BrandOpeningPlace"
+            },
+            "description": "Every place the company takes applications for this same job in, each a job of its own. One entry when there's only this one"
+          },
+          "productIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "description": "The company's products it works on, or empty when it names none"
           }
         },
         "required": [
           "id",
-          "place",
           "slug",
           "team",
-          "title"
+          "title",
+          "place",
+          "places",
+          "productIds"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "One job, however many places it's in"
       },
       "FollowedBrandList": {
         "type": "object",
@@ -105750,7 +106055,7 @@
           },
           "news": {
             "nullable": true,
-            "description": "The brand's newest course or release",
+            "description": "The brand's newest course, release or job",
             "allOf": [
               {
                 "$ref": "#/components/schemas/BrandNews"
@@ -105796,7 +106101,7 @@
         "properties": {
           "courseId": {
             "nullable": true,
-            "description": "The course that teaches it, which its row opens, or null for a release no course teaches yet: the row then opens the brand",
+            "description": "The course that teaches it, which its row opens, or null for a job, and for a release no course teaches yet, whose row opens the brand",
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
@@ -105804,6 +106109,11 @@
           "courseSlug": {
             "nullable": true,
             "description": "Its course's address, under the brand's `slug`",
+            "type": "string"
+          },
+          "openingSlug": {
+            "nullable": true,
+            "description": "The address of the job it's about, under the brand's `slug`, or null when it isn't a job",
             "type": "string"
           },
           "publishedAt": {
@@ -105818,6 +106128,7 @@
         "required": [
           "courseId",
           "courseSlug",
+          "openingSlug",
           "publishedAt",
           "title"
         ],
@@ -105934,7 +106245,7 @@
           },
           "news": {
             "nullable": true,
-            "description": "The product's newest course or release",
+            "description": "The product's newest course, release or job",
             "allOf": [
               {
                 "$ref": "#/components/schemas/BrandNews"
@@ -106044,6 +106355,24 @@
         "required": [
           "following",
           "needsAgreement"
+        ],
+        "additionalProperties": false
+      },
+      "KnownOpeningLines": {
+        "type": "object",
+        "properties": {
+          "lineIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "description": "Which of the job's `asks` and `plus` lines the person already learned, in any of their plans"
+          }
+        },
+        "required": [
+          "lineIds"
         ],
         "additionalProperties": false
       },

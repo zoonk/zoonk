@@ -28,6 +28,7 @@ export const MODEL_LABELS: Record<StoredChange["model"], string> = {
   LessonWord: "Lesson word",
   MediaAsset: "Media asset",
   MindMap: "Topic mind map",
+  OpeningLine: "Line of a job",
   Organization: "Brand",
   Product: "Product",
   ProductRelease: "Product release",

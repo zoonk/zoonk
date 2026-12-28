@@ -106,6 +106,7 @@ import { librarySearchTermsTask } from "./library-search-terms/task";
 import { liveConversationTask } from "./live-conversation/task";
 import { matchBrandProblemsTask } from "./match-brand-problems/task";
 import { matchClipReadingTask } from "./match-clip-reading/task";
+import { matchOpeningSkillsTask } from "./match-opening-skills/task";
 import { memberCoverageTask } from "./member-coverage/task";
 import { memoryExtractionTask } from "./memory-extraction/task";
 import { memoryGateTask } from "./memory-gate/task";
@@ -154,6 +155,7 @@ import { transcribeMaterialTask } from "./transcribe-material/task";
 import { transcribeSpeechTask } from "./transcribe-speech/task";
 import { translateAcademyTask } from "./translate-academy/task";
 import { translateExamWordsTask } from "./translate-exam-words/task";
+import { translateJobPostingTask } from "./translate-job-posting/task";
 import { understandBrandNeedTask } from "./understand-brand-need/task";
 import { understandGoalTask } from "./understand-goal/task";
 import { unsafePromptTask } from "./unsafe-prompt/task";
@@ -205,6 +207,8 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       writeOpeningPathTask,
       writeTeamPathTask,
       readJobPostingTask,
+      matchOpeningSkillsTask,
+      translateJobPostingTask,
       changingFactsTask,
       goalSpecificityTask,
       goalOpeningTask,

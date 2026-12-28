@@ -1,3 +1,4 @@
+import { type OpeningSection } from "@zoonk/db/enums";
 import { type ReviewPicture } from "./review-names";
 import { type ReviewLine } from "./screen-lines";
 
@@ -8,10 +9,12 @@ export const FIELD_PARTS = [
   "brandTopic",
   "canDo",
   "chapter",
+  "closesOn",
   "color",
   "course",
   "customersKnow",
   "description",
+  "employment",
   "example",
   "explorer",
   "highlight",
@@ -20,7 +23,13 @@ export const FIELD_PARTS = [
   "line",
   "name",
   "origin",
+  "pay",
+  "payCurrency",
+  "payMax",
+  "payMin",
+  "payPeriod",
   "place",
+  "postedOn",
   "problem",
   "product",
   "question",
@@ -31,6 +40,7 @@ export const FIELD_PARTS = [
   "title",
   "topic",
   "website",
+  "workMode",
 ] as const;
 
 /** What a changed text is, for a screen to name in the reader's language. */
@@ -46,6 +56,7 @@ export type ReviewItem =
       before: string[];
       kind: "list";
       of:
+        | OpeningSection
         | "chapters"
         | "courses"
         | "languages"

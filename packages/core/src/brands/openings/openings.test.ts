@@ -2,11 +2,18 @@ import { randomUUID } from "node:crypto";
 import { db, eq, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { Response as PageResponse, fetch } from "undici";
 import { describe, expect, it, vi } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { getBrandOpening, listBrandOpenings } from "./get-openings";
-import { closeMissingOpenings, listDueJobsPages, readJobsPage, saveJobsPage } from "./jobs-page";
+import {
+  closeMissingOpenings,
+  closePastOpenings,
+  listDueJobs,
+  readJobsPage,
+  saveJobsPage,
+} from "./jobs-page";
 import { readPosting } from "./read-posting";
 
 const PAGE = { headers: { "content-type": "text/html" } };
@@ -25,14 +32,18 @@ function serve(pages: Record<string, string>) {
 function job({
   text = "You answer riders.",
   title = "Support Mechanic",
-  validThrough,
-}: { text?: string; title?: string; validThrough?: string } = {}) {
-  const data = { "@type": "JobPosting", description: text, title, validThrough };
+  ...declared
+}: { employmentType?: string; text?: string; title?: string; validThrough?: string } = {}) {
+  const data = { "@type": "JobPosting", ...declared, description: text, title };
   return `<script type="application/ld+json">${JSON.stringify(data)}</script>`;
 }
 
 function list(...urls: string[]) {
   return urls.map((url) => `<a href="${url}">Job</a>`).join("");
+}
+
+function day(days: number) {
+  return new Date(Date.now() + days * MS_PER_DAY).toISOString().slice(0, 10);
 }
 
 async function hiringCompany() {
@@ -71,16 +82,38 @@ describe("Openings from a company's jobs page", () => {
       { applyUrl: mechanic, slug: "support-mechanic", status: "open", title: "Support Mechanic" },
     ]);
 
+    // Its lines were never read, and older saved text may run them all into one.
+
+    await expect(readJobsPage(organizationId)).resolves.toMatchObject({ due: [mechanic] });
+
+    await db
+      .update(tables.brandOpenings)
+      .set({ linesSourceHash: "read", workMode: "hybrid" })
+      .where(eq(tables.brandOpenings.organizationId, organizationId));
+
     await expect(readJobsPage(organizationId)).resolves.toStrictEqual({
       due: [],
       listed: [mechanic],
     });
 
+    serve({ [mechanic]: job({ employmentType: "PART_TIME" }) });
+    await readPosting({ organizationId, url: mechanic });
+
+    await expect(readOpenings(organizationId)).resolves.toMatchObject([
+      { employment: "partTime", workMode: "hybrid" },
+    ]);
+
     serve({ [mechanic]: job({ text: "You lead a team.", title: "Lead Mechanic" }) });
     await readPosting({ organizationId, url: mechanic });
 
     await expect(readOpenings(organizationId)).resolves.toMatchObject([
-      { slug: "support-mechanic", status: "open", title: "Lead Mechanic" },
+      {
+        employment: null,
+        slug: "support-mechanic",
+        status: "open",
+        title: "Lead Mechanic",
+        workMode: null,
+      },
     ]);
 
     serve({});
@@ -211,10 +244,35 @@ describe("Openings from a company's jobs page", () => {
 
     await subscriptionFixture({ plan: "brand", referenceId: paying.organizationId });
 
-    const due = await listDueJobsPages();
+    const due = await listDueJobs();
 
     expect(due).toContain(paying.organizationId);
     expect(due).not.toContain(free.organizationId);
+  });
+
+  it("closes a job whose last day is over everywhere, and no other", async () => {
+    const { organizationId } = await hiringCompany();
+
+    await db
+      .insert(tables.brandOpenings)
+      .values(
+        [
+          { closesOn: day(-2), slug: "a-past" },
+          { closesOn: day(0), slug: "b-today" },
+          { slug: "c-no-day" },
+        ].map((opening) => ({
+          ...opening,
+          applyUrl: "https://apply.example",
+          organizationId,
+          title: "Mechanic",
+        })),
+      );
+
+    await closePastOpenings();
+
+    const after = await readOpenings(organizationId);
+
+    expect(after.map(({ status }) => status)).toStrictEqual(["closed", "open", "open"]);
   });
 
   it("shows open jobs on a public page, still finds a closed one, and nothing of a private page", async () => {
@@ -225,7 +283,7 @@ describe("Openings from a company's jobs page", () => {
 
     await db.insert(tables.brandOpenings).values(
       [
-        { asks: { en: ["Clear writing"] }, organizationId: open.organization.id, slug: "a" },
+        { organizationId: open.organization.id, slug: "a" },
         { organizationId: open.organization.id, slug: "b", status: "closed" as const },
         { organizationId: hidden.organization.id, slug: "c" },
       ].map((opening) => ({ ...opening, applyUrl: "https://apply.example", title: "Mechanic" })),
@@ -237,15 +295,42 @@ describe("Openings from a company's jobs page", () => {
     await expect(listBrandOpenings(hidden.organization.slug)).resolves.toBeNull();
 
     await expect(
-      getBrandOpening({ brandSlug, language: "en", openingSlug: "a" }),
-    ).resolves.toMatchObject({ asks: ["Clear writing"], isOpen: true });
-
-    await expect(
-      getBrandOpening({ brandSlug, language: "pt", openingSlug: "a" }),
-    ).resolves.toMatchObject({ asks: [] });
-
-    await expect(
       getBrandOpening({ brandSlug, language: "en", openingSlug: "b" }),
-    ).resolves.toMatchObject({ isOpen: false });
+    ).resolves.toMatchObject({ isOpen: false, places: [{ slug: "b" }] });
+  });
+
+  it("lists a job once with all its places, and never joins two that don't say how they differ", async () => {
+    const { organization } = await brandSiteFixture();
+
+    await db.insert(tables.brandOpenings).values(
+      [
+        { place: "Chicago", slug: "chicago", title: "Field technician" },
+        { place: "Houston", slug: "houston", title: "Field Technician" },
+        { place: "Houston", slug: "sales", team: "Sales", title: "Field technician" },
+        { slug: "one", title: "Trainer" },
+        { slug: "two", title: "Trainer" },
+      ].map((opening) => ({
+        ...opening,
+        applyUrl: `https://apply.example/${opening.slug}`,
+        organizationId: organization.id,
+      })),
+    );
+
+    const brandSlug = organization.slug;
+    const listed = (await listBrandOpenings(brandSlug)) ?? [];
+
+    expect(
+      listed.map(({ places }) => places.map(({ slug }) => slug).join(" ")).toSorted(),
+    ).toStrictEqual(["chicago houston", "one", "sales", "two"]);
+
+    await expect(
+      getBrandOpening({ brandSlug, language: "en", openingSlug: "houston" }),
+    ).resolves.toMatchObject({
+      place: "Houston",
+      places: [
+        { applyUrl: "https://apply.example/chicago", slug: "chicago" },
+        { applyUrl: "https://apply.example/houston", slug: "houston" },
+      ],
+    });
   });
 });

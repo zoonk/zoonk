@@ -159,6 +159,10 @@
   "Decides what the thing is, its words and where it leads.": [
     "ActivityWeekBeat.kind",
     "ActivityWeekBeat.reminder.channel",
+    "BrandOpening.employment",
+    "BrandOpening.workMode",
+    "BrandOpeningPay.period",
+    "BrandOpeningSection.kind",
     "CatalogLesson.firstScreen",
     "Challenge.kind",
     "ChapterCloser.kind",

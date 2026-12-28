@@ -19,11 +19,27 @@ export function NewMark() {
 }
 
 /**
- * What a followed brand's newest thing opens: the course that teaches it while it's new, and the
- * brand's page after that, where someone unfollows.
+ * What a followed brand's newest thing opens: its course or its job while it's new, and the brand's
+ * page after that, where someone unfollows.
  */
 export function getNewsHref({ isNew, news, slug }: Pick<FollowedBrand, "isNew" | "news" | "slug">) {
-  return isNew && news?.courseSlug
-    ? getCourseHref({ brandSlug: slug, courseSlug: news.courseSlug })
-    : `/b/${slug}`;
+  if (isNew && news?.courseSlug) {
+    return getCourseHref({ brandSlug: slug, courseSlug: news.courseSlug });
+  }
+
+  return isNew && news?.openingSlug ? `/b/${slug}/jobs/${news.openingSlug}` : `/b/${slug}`;
+}
+
+/** What a brand's newest thing is called. A job says it's one, since its title alone doesn't. */
+export function useNewsTitle() {
+  const t = useExtracted();
+
+  return ({ openingSlug, title }: NonNullable<FollowedBrand["news"]>) =>
+    openingSlug
+      ? t({
+          description: "Under a company someone follows: a job it just posted. {job} is its title.",
+          message: "New job: {job}",
+          values: { job: title },
+        })
+      : title;
 }

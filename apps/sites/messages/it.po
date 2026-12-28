@@ -12,12 +12,12 @@ msgid "Stop sharing with {brand}"
 msgstr "Smetti di condividere con {brand}"
 
 #: src/app/[host]/[lang]/(site)/(company)/jobs/page.tsx
-#: src/app/[host]/[lang]/dashboard/jobs/[jobId]/edit/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/new/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/page/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
+#: src/components/dashboard/jobs/job-editor.tsx
 msgctxt "9AcATF"
 msgid "Jobs"
 msgstr "Offerte di lavoro"
@@ -169,15 +169,10 @@ msgctxt "CYxjGC"
 msgid "Pages of courses"
 msgstr "Pagine dei corsi"
 
-#: src/app/[host]/[lang]/dashboard/jobs/[jobId]/edit/page.tsx
-msgctxt "i_wj7z"
-msgid "Edit job"
-msgstr "Modifica l’offerta"
-
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
-msgctxt "wudLpU"
-msgid "{count, plural, one {# person is preparing} other {# people are preparing}}"
-msgstr "{count, plural, one {# persona si sta preparando} other {# persone si stanno preparando}}"
+msgctxt "aE2rmH"
+msgid "People preparing"
+msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/people/[personId]/page.tsx
@@ -189,6 +184,7 @@ msgid "People"
 msgstr "Persone"
 
 #: src/app/[host]/[lang]/dashboard/jobs/new/page.tsx
+#: src/components/dashboard/jobs/job-editor.tsx
 #: src/components/dashboard/jobs/no-jobs.tsx
 msgctxt "vXYeQn"
 msgid "Add a job"
@@ -444,8 +440,10 @@ msgctxt "Tgo-3c"
 msgid "Your page"
 msgstr "La tua pagina"
 
+#. The team a job is in, such as Support.
 #. The people who manage a company's page.
 #: src/app/[host]/[lang]/dashboard/settings/team/page.tsx
+#: src/components/dashboard/jobs/job-fact-rows.tsx
 #: src/components/dashboard/settings/settings-list.tsx
 msgctxt "wsUmh9"
 msgid "Team"
@@ -1162,7 +1160,7 @@ msgstr "Cosa dice"
 #: src/components/dashboard/courses/chapter-map.tsx
 #: src/components/dashboard/courses/course-words.tsx
 #: src/components/dashboard/courses/edit-part.tsx
-#: src/components/dashboard/jobs/job-form.tsx
+#: src/components/dashboard/jobs/job-editor.tsx
 #: src/components/dashboard/products/product-screen.tsx
 #: src/components/dashboard/products/use-drawer.tsx
 #: src/components/dashboard/your-page/page-form.tsx
@@ -1403,7 +1401,6 @@ msgid "Have your own AI write it"
 msgstr "Fai scrivere il corso alla tua IA"
 
 #: src/components/dashboard/courses/page-course-row.tsx
-#: src/components/dashboard/jobs/job-actions.tsx
 #: src/components/private-bar.tsx
 #: src/components/setup/is-this-you.tsx
 msgctxt "wEQDC6"
@@ -1417,6 +1414,7 @@ msgid "Topic"
 msgstr ""
 
 #: src/components/dashboard/courses/page-course-row.tsx
+#: src/components/dashboard/jobs/job-lines.tsx
 #: src/components/dashboard/products/product-rows.tsx
 #: src/components/dashboard/products/product-uses.tsx
 #: src/components/dashboard/your-page/links-field.tsx
@@ -1662,6 +1660,7 @@ msgid "Send it to your customers"
 msgstr "Inviarla ai clienti"
 
 #: src/components/dashboard/fresh-home.tsx
+#: src/components/dashboard/jobs/job-actions.tsx
 msgctxt "OKhRC6"
 msgid "Share"
 msgstr "Condividi"
@@ -1739,6 +1738,12 @@ msgctxt "uUSyIN"
 msgid "Hide {title}"
 msgstr "Nascondi {title}"
 
+#. In a list of choices, when a company doesn't say.
+#: src/components/dashboard/jobs/fact-row.tsx
+msgctxt "p5ubmC"
+msgid "Not said"
+msgstr ""
+
 #: src/components/dashboard/jobs/job-actions.tsx
 msgctxt "71mwon"
 msgid "The job is closed"
@@ -1759,60 +1764,172 @@ msgctxt "FMkGJo"
 msgid "Open again"
 msgstr "Riapri"
 
-#: src/components/dashboard/jobs/job-facts.tsx
-msgctxt "FU7UiP"
-msgid "Link to share"
-msgstr "Link da condividere"
+#: src/components/dashboard/jobs/job-actions.tsx
+msgctxt "1VZVgJ"
+msgid "See on your page"
+msgstr ""
 
-#: src/components/dashboard/jobs/job-facts.tsx
-msgctxt "6-jz3N"
-msgid "Apply at"
-msgstr "Candidati su"
+#: src/components/dashboard/jobs/job-editor.tsx
+msgctxt "xvKlMX"
+msgid "About the job"
+msgstr ""
 
-#. A job that no longer takes applications.
-#: src/components/dashboard/jobs/job-facts.tsx
-#: src/components/dashboard/jobs/job-rows.tsx
-msgctxt "Fv1ZSz"
-msgid "Closed"
-msgstr "Chiusa"
+#. [job-asks-company] Over what a company asks of whoever takes its job, read by the company.
+#: src/components/dashboard/jobs/job-editor.tsx
+msgctxt "jobAsksCompany"
+msgid "You ask for"
+msgstr ""
 
-#: src/components/dashboard/jobs/job-form.tsx
+#. Over what a company says of itself, at the end of its job.
+#: src/components/dashboard/jobs/job-editor.tsx
+msgctxt "44aBGX"
+msgid "About the company"
+msgstr ""
+
+#: src/components/dashboard/jobs/job-editor.tsx
+msgctxt "ZvzB0J"
+msgid "What you’ll do"
+msgstr ""
+
+#. Over what a company gives whoever takes its job, read by the company.
+#: src/components/dashboard/jobs/job-editor.tsx
+msgctxt "yno5EH"
+msgid "What they get"
+msgstr ""
+
+#. Over what helps to get a job and isn't required.
+#: src/components/dashboard/jobs/job-editor.tsx
+msgctxt "rJ4fmQ"
+msgid "Nice to have"
+msgstr ""
+
+#. Over the steps a company takes to hire someone, in order.
+#: src/components/dashboard/jobs/job-editor.tsx
+msgctxt "b3hUio"
+msgid "How hiring works"
+msgstr ""
+
+#: src/components/dashboard/jobs/job-editor.tsx
 msgctxt "ryqytZ"
 msgid "The job is updated"
 msgstr "L’offerta è aggiornata"
 
-#: src/components/dashboard/jobs/job-form.tsx
+#: src/components/dashboard/jobs/job-editor.tsx
 msgctxt "N1El6x"
 msgid "The job is on your page"
 msgstr "L’offerta è sulla tua pagina"
 
+#: src/components/dashboard/jobs/job-editor.tsx
+msgctxt "PJNEWi"
+msgid "Add job"
+msgstr "Aggiungi offerta"
+
+#. Adds what a job pays.
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "e6IHxb"
+msgid "Add the pay"
+msgstr ""
+
+#. What a job pays.
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "lD3-8a"
+msgid "Pay"
+msgstr ""
+
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "BfgPvD"
+msgid "Last day to apply"
+msgstr ""
+
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "WpSK5m"
+msgid "Add a date"
+msgstr ""
+
+#. Adds a job's hours or where it's done from.
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "TuQ18m"
+msgid "Choose"
+msgstr ""
+
+#. Whether a job is at the company's place, from home or both.
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "CRsjEl"
+msgid "On site or remote"
+msgstr ""
+
+#. Whether a job is full time or part time.
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "j9Y9nu"
+msgid "Hours"
+msgstr ""
+
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "mw9jVA"
+msgid "Add a title"
+msgstr ""
+
 #. The name of a job, such as “Designer”.
-#: src/components/dashboard/jobs/job-form.tsx
+#: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "HsQ3BK"
 msgid "Job title"
 msgstr "Titolo dell’offerta"
 
-#: src/components/dashboard/jobs/job-form.tsx
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "D6w2LC"
+msgid "Add a place"
+msgstr ""
+
+#. Where a job is, such as a city.
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "VfktxJ"
+msgid "Place"
+msgstr ""
+
+#. Adds the team a job is in, such as Support.
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "QYwZK4"
+msgid "Add a team"
+msgstr ""
+
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "ipADu4"
+msgid "Add an address"
+msgstr ""
+
+#: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "9Bc4py"
 msgid "Where people apply"
 msgstr "Dove candidarsi"
 
-#. A field a person can leave empty: where a job is.
-#: src/components/dashboard/jobs/job-form.tsx
-msgctxt "hCs4Bp"
-msgid "Place (optional)"
-msgstr "Luogo (facoltativo)"
+#. [company-content] Takes one line out of a job.
+#. [company-content] Takes a website or a file out of a company's sources.
+#. [company-content] Takes a company's logo off its page.
+#: src/components/dashboard/jobs/job-lines.tsx
+#: src/components/dashboard/sources/document-actions.tsx
+#: src/components/dashboard/your-page/logo-field.tsx
+#: src/components/setup/source-sheet.tsx
+msgctxt "removeCompanyContent"
+msgid "Remove"
+msgstr "Rimuovi"
 
-#. A field a person can leave empty: the team a job is in.
-#: src/components/dashboard/jobs/job-form.tsx
-msgctxt "tQVZ96"
-msgid "Team (optional)"
-msgstr "Team (facoltativo)"
+#: src/components/dashboard/jobs/job-lines.tsx
+#: src/components/dashboard/people-list.tsx
+msgctxt "n7xPkB"
+msgid "{count, plural, one {# lesson} other {# lessons}}"
+msgstr "{count, plural, one {# lezione} other {# lezioni}}"
 
-#: src/components/dashboard/jobs/job-form.tsx
-msgctxt "PJNEWi"
-msgid "Add job"
-msgstr "Aggiungi offerta"
+#. Adds a line to a part of a job, such as a benefit.
+#: src/components/dashboard/jobs/job-lines.tsx
+msgctxt "wG3DMI"
+msgid "Add a line"
+msgstr ""
+
+#. A job that no longer takes applications.
+#: src/components/dashboard/jobs/job-rows.tsx
+msgctxt "Fv1ZSz"
+msgid "Closed"
+msgstr "Chiusa"
 
 #. How many people are getting ready for a job.
 #: src/components/dashboard/jobs/job-rows.tsx
@@ -1918,6 +2035,61 @@ msgstr "Aggiungi la pagina che le elenca. Le offerte compariranno qui."
 msgctxt "TJFyAm"
 msgid "Add one job yourself"
 msgstr "Aggiungi un’offerta di lavoro"
+
+#. The least a job pays.
+#: src/components/dashboard/jobs/pay-fields.tsx
+msgctxt "TNrydW"
+msgid "Pay, from"
+msgstr ""
+
+#. The most a job pays.
+#: src/components/dashboard/jobs/pay-fields.tsx
+msgctxt "pEgH6o"
+msgid "Pay, up to"
+msgstr ""
+
+#: src/components/dashboard/jobs/pay-fields.tsx
+msgctxt "55hdQy"
+msgid "Currency"
+msgstr ""
+
+#. What a job's pay is for: an hour, a month or a year.
+#: src/components/dashboard/jobs/pay-fields.tsx
+msgctxt "xv8edp"
+msgid "Paid by"
+msgstr ""
+
+#: src/components/dashboard/jobs/pay-fields.tsx
+msgctxt "b11WUZ"
+msgid "Hour"
+msgstr ""
+
+#: src/components/dashboard/jobs/pay-fields.tsx
+msgctxt "TBovrx"
+msgid "Month"
+msgstr ""
+
+#: src/components/dashboard/jobs/pay-fields.tsx
+msgctxt "IFo1oo"
+msgid "Year"
+msgstr ""
+
+#. Before the names of the courses that teach what a job asks for.
+#: src/components/dashboard/jobs/taught-in.tsx
+msgctxt "3rTMRY"
+msgid "Taught in"
+msgstr ""
+
+#: src/components/dashboard/jobs/taught-in.tsx
+msgctxt "zIrg-X"
+msgid "Remove “{title}”"
+msgstr ""
+
+#. [lesson-course] A company's course of lessons.
+#: src/components/dashboard/jobs/taught-in.tsx
+msgctxt "lessonCourse"
+msgid "Course"
+msgstr ""
 
 #: src/components/dashboard/list-pages.tsx
 msgctxt "shDN4n"
@@ -2046,11 +2218,6 @@ msgstr ""
 msgctxt "4oqkt-"
 msgid "A personal plan"
 msgstr "Un piano personale"
-
-#: src/components/dashboard/people-list.tsx
-msgctxt "n7xPkB"
-msgid "{count, plural, one {# lesson} other {# lessons}}"
-msgstr "{count, plural, one {# lezione} other {# lezioni}}"
 
 #: src/components/dashboard/people-views.tsx
 msgctxt "2XDuH4"
@@ -2459,15 +2626,6 @@ msgstr "È per chi si candida o per il nostro team"
 msgctxt "Hvp-_6"
 msgid "Replace"
 msgstr "Sostituisci"
-
-#. [company-content] Takes a website or a file out of a company's sources.
-#. [company-content] Takes a company's logo off its page.
-#: src/components/dashboard/sources/document-actions.tsx
-#: src/components/dashboard/your-page/logo-field.tsx
-#: src/components/setup/source-sheet.tsx
-msgctxt "removeCompanyContent"
-msgid "Remove"
-msgstr "Rimuovi"
 
 #. Before a company takes out one of its websites: the products it brought, and their courses, go too. {products} is one name or a list.
 #: src/components/dashboard/sources/document-actions.tsx

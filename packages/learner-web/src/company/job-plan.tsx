@@ -1,13 +1,6 @@
 "use client";
 
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { GateWords } from "@zoonk/learn/_components/subscribe-gate";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { GoalErrorMessage } from "@zoonk/learn/onboarding/entry/goal-error";
@@ -39,7 +32,8 @@ export function useStartPlan({ companySlug, jobSlug }: { companySlug: string; jo
   const [asking, startTransition] = useTransition();
   const { leave, leaving } = useLeavePage();
 
-  const start = () =>
+  /** `chosen` is the opening in the place someone picked, for a job in several. */
+  const start = (chosen = jobSlug) =>
     startTransition(async () => {
       setStop(null);
 
@@ -47,7 +41,7 @@ export function useStartPlan({ companySlug, jobSlug }: { companySlug: string; jo
         noteAppWrite(
           prepareForJobAction({
             companySlug,
-            jobSlug,
+            jobSlug: chosen,
             language: locale,
             timeZone: getLocalTimeZone(),
           }),
@@ -61,7 +55,7 @@ export function useStartPlan({ companySlug, jobSlug }: { companySlug: string; jo
           router.push("/today");
           return;
         case "consentNeeded": {
-          const next = `/b/${companySlug}/jobs/${jobSlug}`;
+          const next = `/b/${companySlug}/jobs/${chosen}`;
           leave(getConsentPath({ companySlug, locale, next }));
           return;
         }
@@ -125,78 +119,28 @@ export function PrepareAction({
   }
 
   return (
-    <EnterButton busy={busy} className={className} onClick={onPrepare} size="lg">
+    <EnterButton busy={busy} className={className} onClick={() => onPrepare()} size="lg">
       {children}
     </EnterButton>
   );
 }
 
-/** Over a job's actions: what starting means for the person, or what stopped it. */
-export function JobNote({
-  companyName,
-  isPaidByCompany,
-  stop,
-}: {
-  companyName: string;
-  isPaidByCompany: boolean;
-  stop: Stop | null;
-}) {
+/** Over a job's actions: what stopped the plan. */
+export function JobNote({ stop }: { stop: Exclude<Stop, { kind: "closed" }> }) {
   const t = useExtracted();
 
-  if (stop?.kind === "error") {
-    return <GoalErrorMessage error={stop.error} />;
-  }
-
-  if (stop?.kind === "subscribe") {
-    return (
-      <div role="alert">
-        <GateWords
-          line={t({
-            description:
-              "Under a company's job, when preparing for it takes the person's own subscription. Never name the plan: only the verb subscribe.",
-            message: "Subscribe to prepare for this job.",
-          })}
-        />
-      </div>
-    );
-  }
-
-  return (
-    <p className="text-muted-foreground text-sm">
-      {isPaidByCompany
-        ? t({
-            description:
-              "Over the button that makes a plan to get ready for a company's job, when the company pays for the lessons. {company} is its name.",
-            message: "{company} pays for your lessons and will see that you’re preparing.",
-            values: { company: companyName },
-          })
-        : t({
-            description:
-              "Over the button that makes a plan to get ready for a company's job. {company} is its name.",
-            message: "{company} will see that you’re preparing.",
-            values: { company: companyName },
-          })}
-    </p>
-  );
-}
-
-/** What the job asks for, under the words that fit where it shows. */
-export function JobWork({ asks, title }: { asks: readonly string[]; title: string }) {
-  return (
-    asks.length > 0 && (
-      <PageSection>
-        <PageSectionTitle className="text-base">{title}</PageSectionTitle>
-        <ListGroup>
-          {asks.map((ask) => (
-            <ListRow key={ask}>
-              <ListRowContent>
-                <ListRowTitle>{ask}</ListRowTitle>
-              </ListRowContent>
-            </ListRow>
-          ))}
-        </ListGroup>
-      </PageSection>
-    )
+  return stop.kind === "error" ? (
+    <GoalErrorMessage error={stop.error} />
+  ) : (
+    <div role="alert">
+      <GateWords
+        line={t({
+          description:
+            "Under a company's job, when preparing for it takes the person's own subscription. Never name the plan: only the verb subscribe.",
+          message: "Subscribe to prepare for this job.",
+        })}
+      />
+    </div>
   );
 }
 

@@ -1,13 +1,15 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { type TransactionClient, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { lockBrandProducts } from "../../library/products/brand-lock";
-import { readHtmlText } from "../../library/products/page-tags";
+import { readHtmlLines } from "../../library/products/page-tags";
 import { decodePage } from "../../library/sources/decode-page";
 import { PermanentDocumentError, fetchDocument } from "../../library/sources/fetch-document";
 import { sitePageTags } from "../sites/get-site";
 import { type JobPosting, MAX_POSTING_TEXT, readJobPosting } from "./_utils/job-posting";
+import { NO_FACTS, fillFacts } from "./_utils/opening-facts";
 import { MAX_JOBS_PAGE_BYTES, isCompanyJobsAddress } from "./_utils/posting-links";
 import {
   createOpening,
@@ -76,8 +78,8 @@ async function savePage(page: Omit<Page, "readState">): Promise<"unchanged" | "u
 
 /**
  * Saves what a posting says now. The company's own edit keeps its words and its closing; the
- * posting's text is still read, since lessons are written from it. Words that changed drop what was
- * read from the old ones.
+ * posting's text is still saved, since lessons are written from it. Facts read from words that changed
+ * go with them.
  */
 async function savePosting(input: Posting): Promise<"closed" | "saved" | "unchanged"> {
   const { organizationId, posting, url } = input;
@@ -102,7 +104,7 @@ async function savePosting(input: Posting): Promise<"closed" | "saved" | "unchan
     });
 
     if (!opening) {
-      await createOpening(tx, { ...input, source });
+      await createOpening(tx, { ...input, facts: posting.facts, source });
       return "saved";
     }
 
@@ -110,20 +112,27 @@ async function savePosting(input: Posting): Promise<"closed" | "saved" | "unchan
     const sourceHash = hash(text);
     const isSameText = opening.sourceHash === sourceHash;
 
+    const data = {
+      ...fillFacts({ facts: posting.facts, known: isSameText ? opening : NO_FACTS }),
+      place,
+      status: "open" as const,
+      title,
+    };
+
     const isShown =
-      opening.editedAt !== null || (opening.place === place && opening.title === title);
+      opening.editedAt !== null || isDeepStrictEqual({ ...opening, ...data }, opening);
 
     foundRow(
       await tx
         .update(tables.brandOpenings)
-        .set({ sourceHash, sourceId: source.id, ...(!isSameText && { asks: [] }) })
+        .set({ sourceHash, sourceId: source.id })
         .where(eq(tables.brandOpenings.id, opening.id))
         .returning({ id: tables.brandOpenings.id }),
     );
 
-    await writeUneditedOpening(tx, { data: { place, status: "open", title }, id: opening.id });
+    await writeUneditedOpening(tx, { data, id: opening.id });
 
-    return isSameText && isShown && opening.status === "open" ? "unchanged" : "saved";
+    return isSameText && isShown ? "unchanged" : "saved";
   });
 }
 
@@ -178,7 +187,7 @@ export async function readPosting({
   const address = { language: site.languages[0] ?? "en", organizationId, url };
 
   if (!posting) {
-    const text = readHtmlText({ html, limit: MAX_POSTING_TEXT });
+    const text = readHtmlLines({ html, limit: MAX_POSTING_TEXT });
     return { status: text ? await savePage({ ...address, text, title: url }) : "notAJob" };
   }
 

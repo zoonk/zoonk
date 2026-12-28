@@ -33,7 +33,9 @@ export async function GET() {
     "/",
     ...(products.length > 0 ? ["/products"] : []),
     ...products.map((product) => `/products/${product.slug}`),
-    ...(jobs?.length ? ["/jobs", ...jobs.map((job) => `/jobs/${job.slug}`)] : []),
+    ...(jobs?.length
+      ? ["/jobs", ...jobs.flatMap(({ places }) => places.map(({ slug }) => `/jobs/${slug}`))]
+      : []),
   ];
 
   // A course's address is its own in each language.

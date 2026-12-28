@@ -1,5 +1,15 @@
 import { randomUUID } from "node:crypto";
-import { type BrandSite, type Course, type Lesson, db, eq, foundRow, tables } from "@zoonk/db";
+import {
+  type BrandOpening,
+  type BrandSite,
+  type Course,
+  type Lesson,
+  db,
+  eq,
+  foundRow,
+  tables,
+} from "@zoonk/db";
+import { OpeningSection } from "@zoonk/db/enums";
 import { normalizeString } from "@zoonk/utils/string";
 import { type FixtureAttrs, fixtureProvenance } from "./_utils/fixture-attrs";
 import { courseFixture } from "./courses";
@@ -79,6 +89,51 @@ export async function companyCourseFixture({
   );
 
   return { chapter, course, lessons: created };
+}
+
+/** A company's job with what its posting says, in the language its lines are in. */
+export async function openingFixture({
+  language = "en",
+  lines = {},
+  ...attrs
+}: Omit<FixtureAttrs<BrandOpening>, "language"> &
+  Pick<BrandOpening, "organizationId"> & {
+    language?: string;
+    lines?: Partial<Record<OpeningSection, readonly string[]>>;
+  }) {
+  const slug = attrs.slug ?? `job-${randomUUID()}`;
+
+  const opening = foundRow(
+    await db
+      .insert(tables.brandOpenings)
+      .values({
+        applyUrl: `https://apply.example/${slug}`,
+        title: "Workshop Mechanic",
+        ...attrs,
+        language,
+        slug,
+      })
+      .returning(),
+  );
+
+  const said = Object.values(OpeningSection).flatMap((section) =>
+    (lines[section] ?? []).map((text, position) => ({ position, section, text })),
+  );
+
+  await Promise.all(
+    said.map(async ({ position, section, text }) => {
+      const line = foundRow(
+        await db
+          .insert(tables.openingLines)
+          .values({ openingId: opening.id, position, section })
+          .returning(),
+      );
+
+      await db.insert(tables.openingLineWords).values({ language, lineId: line.id, text });
+    }),
+  );
+
+  return opening;
 }
 
 /** An invented company with its page, one product, a problem its short course answers and one owner. */

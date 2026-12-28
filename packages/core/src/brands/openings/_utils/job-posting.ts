@@ -1,6 +1,8 @@
+import { type OpeningEmployment } from "@zoonk/db/enums";
 import { parseJsonOrNull } from "@zoonk/utils/json";
 import { z } from "zod";
-import { readHtmlText, readStructuredData } from "../../../library/products/page-tags";
+import { readHtmlLines, readStructuredData } from "../../../library/products/page-tags";
+import { NO_FACTS, type OpeningFacts, isPastDay } from "./opening-facts";
 
 const REMOTE = "TELECOMMUTE";
 const MAX_TITLE = 160;
@@ -11,6 +13,19 @@ export const MAX_POSTING_TEXT = 30_000;
 const MAX_MARKUP = 200_000;
 
 const text = z.string().trim().min(1);
+/** A page fills in what it leaves open with an empty text or a zero. */
+const amountOrNone = z
+  .unknown()
+  .optional()
+  .transform((value) => {
+    const amount = z.coerce
+      .number()
+      .positive()
+      .safeParse(value ?? 0);
+
+    return amount.data;
+  });
+
 const named = z.union([text, z.object({ name: text }).transform(({ name }) => name)]);
 
 const postingSchema = z.looseObject({ description: text, title: text.max(MAX_TITLE) });
@@ -32,6 +47,8 @@ function readAll<Value>(schema: z.ZodType<Value>, value: unknown): Value[] {
 }
 
 export type JobPosting = {
+  /** Null for each one its data doesn't say. */
+  facts: OpeningFacts;
   /** Past the last day the company takes applications. */
   isExpired: boolean;
   /** Where the job is, or where a remote one takes people from. */
@@ -70,17 +87,84 @@ function toPlace({ isRemote, posting }: { isRemote: boolean; posting: Declared }
   return joined && joined.length <= MAX_PLACE ? joined : null;
 }
 
-function isPast({ day, now }: { day: string | undefined; now: Date }): boolean {
-  const time = day ? Date.parse(day) : Number.NaN;
-  return !Number.isNaN(time) && time < now.getTime();
+const EMPLOYMENT: Readonly<Record<string, OpeningEmployment>> = {
+  CONTRACT: "contract",
+  CONTRACTOR: "contract",
+  FULLTIME: "fullTime",
+  INTERN: "internship",
+  INTERNSHIP: "internship",
+  PARTTIME: "partTime",
+  TEMPORARY: "temporary",
+};
+
+const PAY_PERIOD = { HOUR: "hour", MONTH: "month", YEAR: "year" } as const;
+
+/** One the company offers either way, such as full or part time, is neither. */
+function readEmployment(posting: Declared): OpeningEmployment | null {
+  const [only, ...others] = new Set(
+    readAll(text, posting.employmentType).map((name) =>
+      name.toUpperCase().replaceAll(/[^A-Z]/gu, ""),
+    ),
+  );
+
+  return (only && others.length === 0 && EMPLOYMENT[only]) || null;
 }
 
-/** Some sites escape the description's own markup, so its words are still tags after one reading. */
+const paySchema = z
+  .object({
+    currency: z.string().regex(/^[A-Za-z]{3}$/u),
+    value: z.object({
+      maxValue: amountOrNone,
+      minValue: amountOrNone,
+      unitText: z
+        .string()
+        .toUpperCase()
+        .pipe(z.enum(["HOUR", "MONTH", "YEAR"])),
+      value: amountOrNone,
+    }),
+  })
+  .transform(({ currency, value }) => {
+    const min = value.minValue ?? value.value ?? value.maxValue ?? null;
+    const max = value.maxValue ?? value.value ?? value.minValue ?? null;
+
+    return min !== null && max !== null && min <= max
+      ? {
+          payCurrency: currency.toUpperCase(),
+          payMax: max,
+          payMin: min,
+          payPeriod: PAY_PERIOD[value.unitText],
+        }
+      : {};
+  });
+
+function readDay(value: unknown): string | null {
+  const [written] = readAll(text, value);
+  const day = written && /^\d{4}-\d{2}-\d{2}/u.exec(written)?.[0];
+  return day && !Number.isNaN(Date.parse(day)) ? day : null;
+}
+
+function readFacts(posting: Declared): OpeningFacts {
+  return {
+    ...NO_FACTS,
+    ...readAll(paySchema, posting.baseSalary)[0],
+    closesOn: readDay(posting.validThrough),
+    employment: readEmployment(posting),
+    postedOn: readDay(posting.datePosted),
+    workMode: posting.jobLocationType === REMOTE ? "remote" : null,
+  };
+}
+
+/** Some sites escape the description's own markup, and some write it with no markup at all. */
 function toWords(description: string): string {
-  const words = readHtmlText({ html: description.slice(0, MAX_MARKUP), limit: MAX_MARKUP });
+  const html = description.slice(0, MAX_MARKUP);
+
+  const words = readHtmlLines({
+    html: html.includes("<") ? html : html.replaceAll("\n", "<br>"),
+    limit: MAX_MARKUP,
+  });
 
   return words.includes("</")
-    ? readHtmlText({ html: words, limit: MAX_POSTING_TEXT })
+    ? readHtmlLines({ html: words, limit: MAX_POSTING_TEXT })
     : words.slice(0, MAX_POSTING_TEXT);
 }
 
@@ -102,12 +186,12 @@ export function readJobPosting({ html, now }: { html: string; now: Date }): JobP
     return null;
   }
 
-  const isRemote = posting.jobLocationType === REMOTE;
-  const [lastDay] = readAll(text, posting.validThrough);
+  const facts = readFacts(posting);
 
   return {
-    isExpired: isPast({ day: lastDay, now }),
-    place: toPlace({ isRemote, posting }),
+    facts,
+    isExpired: isPastDay({ day: facts.closesOn, now }),
+    place: toPlace({ isRemote: facts.workMode === "remote", posting }),
     text: toWords(posting.description),
     title: posting.title,
   };

@@ -26,6 +26,7 @@ import com.zoonk.android.feature.brands.FactList
 import com.zoonk.android.feature.brands.JobAsks
 import com.zoonk.android.feature.brands.OpenJobsButton
 import com.zoonk.android.feature.brands.jobPlanNote
+import com.zoonk.android.feature.brands.linesOf
 import com.zoonk.android.feature.brands.mark
 import com.zoonk.android.feature.brands.otherJobs
 import com.zoonk.android.navigation.AppNavigator
@@ -35,6 +36,7 @@ import com.zoonk.android.ui.components.QuietAction
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.companyMarkSize
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.api.models.BrandOpeningSection
 import com.zoonk.api.models.NamedOpening
 import com.zoonk.api.models.NamedOpeningCompany
 
@@ -76,7 +78,7 @@ internal fun ColumnScope.JobUnderstood(
             { Fact(stringResource(R.string.brands_company)) { JobCompany(named.company) } },
         ),
     )
-    JobAsks(stringResource(R.string.brands_job_asks), opening.asks)
+    JobAsks(stringResource(R.string.brands_job_asks), opening.linesOf(BrandOpeningSection.Kind.ASKS))
     if (!isOpen) ClosedJobNote()
 
     OnboardingActions(note = if (isOpen) jobPlanNote(plan, named.company.name, opening.isPaidByCompany) else null) {

@@ -1,5 +1,7 @@
 import { getProductMetadata } from "@/lib/brands/brand-metadata";
 import { readProduct } from "@/lib/brands/read-brand";
+import { listBrandOpenings } from "@zoonk/core/brands/openings/get-openings";
+import { JobRows } from "@zoonk/learner-web/company/job-rows";
 import { NoJobs } from "@zoonk/learner-web/company/profile-empties";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -32,5 +34,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductJobsPage({ params }: Props) {
   const { product } = await readProduct(params);
-  return product && <NoJobs name={product.name} />;
+
+  if (!product) {
+    return null;
+  }
+
+  const { id, name } = product;
+  const open = (await listBrandOpenings(product.brand.slug)) ?? [];
+  const jobs = open.filter(({ productIds }) => productIds.includes(id));
+
+  return jobs.length > 0 ? (
+    <JobRows home={`/b/${product.brand.slug}`} jobs={jobs} />
+  ) : (
+    <NoJobs name={name} />
+  );
 }

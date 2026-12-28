@@ -1,6 +1,6 @@
 import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
 import { JobActions } from "@/components/dashboard/jobs/job-actions";
-import { JobFacts, JobSummary } from "@/components/dashboard/jobs/job-facts";
+import { JobEditor } from "@/components/dashboard/jobs/job-editor";
 import { ListPages } from "@/components/dashboard/list-pages";
 import { PeopleRows } from "@/components/dashboard/people-list";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
@@ -23,37 +23,40 @@ async function Job({ params, searchParams }: Props) {
     getBrandDashboard().then(readyOrMissing),
   ]);
 
-  const { job, page, pages, people, preparing, subscribed } = answer;
+  const { courses, job, page, pages, people, preparing, subscribed } = answer;
+  const isOwner = person.role === "owner";
+
+  if (!subscribed) {
+    return (
+      <DashboardChildPage
+        back={{ href: "/dashboard/jobs", label: t("Jobs") }}
+        measure="column"
+        title={job.title}
+      >
+        <SubscribeInvite isMain isOwner={isOwner} reason="jobs" />
+      </DashboardChildPage>
+    );
+  }
 
   return (
-    <DashboardChildPage
-      actions={subscribed && <JobActions job={job} />}
-      back={{ href: "/dashboard/jobs", label: t("Jobs") }}
-      subtitle={(!job.isOpen || job.place || job.team) && <JobSummary job={job} />}
-      title={job.title}
+    <JobEditor
+      actions={<JobActions address={company.address} job={job} />}
+      courses={courses}
+      job={job}
     >
-      <JobFacts address={company.address} job={job} />
       {preparing > 0 && (
-        <PageSection>
-          <PageSectionTitle>
-            {t("{count, plural, one {# person is preparing} other {# people are preparing}}", {
-              count: preparing,
-            })}
-          </PageSectionTitle>
-          {subscribed ? (
-            <PeopleRows people={people} showLearning={false} />
-          ) : (
-            <SubscribeInvite isOwner={person.role === "owner"} />
-          )}
+        <PageSection className="gap-4 lg:pt-2.5">
+          <PageSectionTitle>{t("People preparing")}</PageSectionTitle>
+          <PeopleRows people={people} showLearning={false} />
           <ListPages
             label={t("People")}
             page={page}
-            pages={subscribed ? pages : 1}
+            pages={pages}
             toHref={(number) => `/dashboard/jobs/${job.id}?page=${number}`}
           />
         </PageSection>
       )}
-    </DashboardChildPage>
+    </JobEditor>
   );
 }
 

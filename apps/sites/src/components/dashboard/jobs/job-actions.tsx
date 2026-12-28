@@ -2,15 +2,20 @@
 
 import { publishEditAction } from "@/lib/dashboard/change-actions";
 import { type CompanyJobDetail } from "@zoonk/core/brands/openings/get-company-job";
-import { LearnLink } from "@zoonk/learn/learn-link";
-import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
+import { useShareLink } from "@zoonk/learn/_utils/use-share-link";
+import { Button } from "@zoonk/ui/components/button";
+import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
+import { ExternalLinkIcon, Share2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { usePublish } from "../use-publish";
 
 /** Closing takes a job off every list. The plans people started for it stay. */
-export function JobActions({ job }: { job: CompanyJobDetail }) {
+export function JobActions({ address, job }: { address: string; job: CompanyJobDetail }) {
   const t = useExtracted();
+  const share = useShareLink();
   const { publish, publishing } = usePublish();
+  const url = `https://${address}/jobs/${job.slug}`;
 
   return (
     <>
@@ -33,12 +38,18 @@ export function JobActions({ job }: { job: CompanyJobDetail }) {
       >
         {job.isOpen ? t("Close job") : t("Open again")}
       </Button>
-      <LearnLink
-        className={buttonVariants({ size: "bar", variant: "outline" })}
-        href={`/dashboard/jobs/${job.id}/edit`}
-      >
-        {t("Edit")}
-      </LearnLink>
+      {job.isOpen && (
+        <TaskHeaderMenu>
+          <DropdownMenuItem onClick={() => void share({ title: job.title, url })}>
+            <Share2Icon aria-hidden="true" />
+            {t("Share")}
+          </DropdownMenuItem>
+          <DropdownMenuItem render={<a href={url} rel="noreferrer" target="_blank" />}>
+            <ExternalLinkIcon aria-hidden="true" />
+            {t("See on your page")}
+          </DropdownMenuItem>
+        </TaskHeaderMenu>
+      )}
     </>
   );
 }

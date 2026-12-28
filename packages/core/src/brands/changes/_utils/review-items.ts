@@ -4,55 +4,11 @@ import { z } from "zod";
 import { type StoredChange } from "../../../content-fixes/contract";
 import { createdItems } from "./created-items";
 import { createdPart } from "./created-parts";
-import { FIELD_PARTS, type ReviewItem, type ReviewPart } from "./review-item";
+import { toFieldItem } from "./field-item";
+import { type ReviewItem, type ReviewPart } from "./review-item";
 import { type ReviewNames } from "./review-names";
 import { lessonScreenItems, questionItems, screenItem } from "./review-screens";
 import { archivedProducts, foundLines } from "./review-websites";
-import { changesLine, readScreen } from "./screen-lines";
-
-const PARTS: ReadonlySet<string> = new Set(FIELD_PARTS);
-
-function isPart(field: string): field is ReviewPart {
-  return PARTS.has(field);
-}
-
-function isPlain(value: unknown): value is string | null {
-  return value === null || typeof value === "string";
-}
-
-function toFieldItem(field: string, before: unknown, after: unknown): ReviewItem[] {
-  const part = isPart(field) ? field : null;
-
-  if (field === "languages" || field === "links") {
-    const listed = z.array(z.string()).nullable();
-
-    return [
-      {
-        after: listed.parse(after) ?? [],
-        before: listed.parse(before) ?? [],
-        kind: "list",
-        of: field,
-      },
-    ];
-  }
-
-  if (isPlain(before) && isPlain(after)) {
-    return [{ after, before, kind: "field", part }];
-  }
-
-  const { drawing, hasUnseen, lines } = readScreen({ after, before });
-  const changed = lines.filter((line) => changesLine(line));
-
-  return [
-    ...changed.map((line) => ({
-      after: line.after,
-      before: line.before,
-      kind: "field" as const,
-      part,
-    })),
-    ...(drawing || hasUnseen || changed.length === 0 ? [{ kind: "unseen" as const }] : []),
-  ];
-}
 
 const saidSchema = z
   .object({ about: z.string().nullish(), line: z.string().nullish(), title: z.string().nullish() })
@@ -330,6 +286,19 @@ function fieldItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
         typeof id === "string" ? (names.titles.get(id) ?? "") : null;
 
       return [{ into: nameOf(field.after), kind: "merge", was: nameOf(field.before) }];
+    }
+
+    if (field.field === "productIds") {
+      const nameAll = (ids: unknown) => idsOf(ids).flatMap((id) => names.titles.get(id) ?? []);
+
+      return [
+        {
+          after: nameAll(field.after),
+          before: nameAll(field.before),
+          kind: "list",
+          of: "products",
+        },
+      ];
     }
 
     if (field.field === "topicId") {

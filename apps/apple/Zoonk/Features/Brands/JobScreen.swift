@@ -92,7 +92,7 @@ private struct JobPage: View {
     }
 
     JobAsks(
-      asks: job.asks,
+      asks: job.work,
       title: Text(
         "What you’d do", tableName: "Brands",
         comment: "Over the main things someone would do in a company's job."))

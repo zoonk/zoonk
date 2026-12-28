@@ -282,7 +282,7 @@ private fun Jobs(
     ListRow(
         headline = { Text(job.title) },
         onClick = { navigate(AppRoute.Job(brandSlug, job.slug)) },
-        supporting = listRowDescription(job.place),
+        supporting = listRowDescription(job.places.mapNotNull { it.place }.joinToString(" · ").ifEmpty { null }),
     )
 }
 

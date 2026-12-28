@@ -1,7 +1,7 @@
 import { CompanyScreen } from "@/components/brands/company-screen";
+import { ProfileMenu } from "@/components/brands/profile-menu";
 import { ProfileNotFound } from "@/components/brands/profile-page";
 import { getOpeningStaticParams } from "@/data/catalog/catalog-static-params";
-import { getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { getBrandProfile } from "@zoonk/core/brands/directory/get-brand-profile";
 import { getBrandOpening, listBrandOpenings } from "@zoonk/core/brands/openings/get-openings";
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
@@ -38,8 +38,9 @@ async function readJob(params: Props["params"]) {
   return { brand, hasOpenJobs: Boolean(open?.length), job, language };
 }
 
+/** The company's own page is the one search engines show: this is the same job again. */
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { brand, job, language } = await readJob(params);
+  const { brand, job } = await readJob(params);
 
   if (!brand || !job) {
     return getNotFoundMetadata();
@@ -48,14 +49,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = await getExtracted();
 
   return {
-    alternates: {
-      canonical: getLocalizedUrl({ href: `/b/${brand.slug}/jobs/${job.slug}`, language }),
-    },
     description: t(
       "Get ready for this job at {brand} with a short plan of lessons and a practice interview.",
       { brand: brand.name },
     ),
-    robots: { follow: true, index: job.isOpen },
+    robots: { follow: true, index: false },
     title: t({
       description:
         "[job-at-company] A search result's title for a company's job. {job} is its title.",
@@ -74,7 +72,9 @@ export default async function JobPage({ params }: Props) {
 
   return (
     <CompanyScreen company={brand}>
-      <LearnPageBar back={{ href: `/b/${brand.slug}/jobs`, label: brand.name }} title={job.title} />
+      <LearnPageBar back={{ href: `/b/${brand.slug}/jobs`, label: brand.name }} title={job.title}>
+        <ProfileMenu name={job.title} path={`/b/${brand.slug}/jobs/${job.slug}`} site={null} />
+      </LearnPageBar>
       <JobClient
         companySlug={brand.slug}
         isInApp

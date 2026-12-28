@@ -1,3 +1,4 @@
+import { cn } from "@zoonk/ui/lib/utils";
 import { VerifiedMark } from "./verified-mark";
 
 /** The mark's size, with its corner, for a mark that has a shape of its own. */
@@ -18,18 +19,26 @@ export function ProfileHeader({
   facts?: React.ReactNode;
   isVerified?: boolean;
   line?: string | null;
-  mark: React.ReactNode;
+  /** Left out where the page's own bar already has it. */
+  mark?: React.ReactNode;
   name: string;
 }) {
   return (
-    <header className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 pt-2 sm:items-start sm:gap-x-5 sm:gap-y-1">
-      <div className="sm:row-span-2">{mark}</div>
+    <header
+      className={cn(
+        "grid items-center gap-y-3 pt-2 sm:items-start sm:gap-y-1",
+        mark ? "grid-cols-[auto_minmax(0,1fr)] gap-x-4 sm:gap-x-5" : "grid-cols-1",
+      )}
+    >
+      {mark && <div className="sm:row-span-2">{mark}</div>}
       <h1 className="text-title flex min-w-0 items-center gap-2">
         <span className="min-w-0 wrap-anywhere">{name}</span>
         {isVerified && <VerifiedMark />}
       </h1>
       {(line || facts) && (
-        <div className="col-span-2 flex flex-col gap-1 sm:col-span-1 sm:col-start-2">
+        <div
+          className={cn("flex flex-col gap-1", mark && "col-span-2 sm:col-span-1 sm:col-start-2")}
+        >
           {line && <p className="text-muted-foreground max-w-2xl text-base text-pretty">{line}</p>}
           {facts && (
             <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-sm">

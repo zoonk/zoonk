@@ -148,6 +148,7 @@ function siteRoute(path: string) {
       "brands/[brandSlug]/requests",
       "me/brands/[brandId]/follow",
       "me/products/[productId]/follow",
+      "me/openings/[openingId]/known-lines",
       "me/completed-lessons",
       "me/summary",
       "me/learning-profile",

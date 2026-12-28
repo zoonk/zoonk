@@ -1,5 +1,5 @@
 import { brandCourseSchema, followBrandInputSchema } from "@zoonk/core/brands/directory/contract";
-import { brandOpeningSchema } from "@zoonk/core/brands/openings/contract";
+import { brandOpeningSchema, knownOpeningLinesSchema } from "@zoonk/core/brands/openings/contract";
 import {
   academyCoursePathParamsSchema,
   academyCoursePlanInputSchema,
@@ -15,6 +15,7 @@ import {
   brandOpeningPathParamsSchema,
   brandProfileSchema,
   followedBrandListSchema,
+  openingIdPathParamsSchema,
   openingPlanInputSchema,
   sharedCompanyListSchema,
 } from "../schemas/brands";
@@ -100,7 +101,8 @@ export const brandPaths = {
   },
   "/brands/{brandSlug}/openings": {
     get: {
-      description: "The jobs a company takes applications for now, by title.",
+      description:
+        "The jobs a company takes applications for now, by title. One job in several places is one entry, with an opening for each place.",
       operationId: "listBrandOpenings",
       requestParams: { path: brandPathParamsSchema },
       responses: {
@@ -240,6 +242,19 @@ export const brandPaths = {
       requestParams: { path: brandIdPathParamsSchema },
       responses: { "204": { description: "No longer shared" }, ...authenticatedErrors },
       summary: "Stop sharing with a company",
+    },
+  },
+  "/me/openings/{openingId}/known-lines": {
+    get: {
+      description:
+        "What a company's job asks for that the person already learned, in any of their plans. The company never sees it.",
+      operationId: "getKnownOpeningLines",
+      requestParams: { path: openingIdPathParamsSchema },
+      responses: {
+        "200": jsonResponse(knownOpeningLinesSchema, "The lines they have"),
+        ...authenticatedResourceErrors,
+      },
+      summary: "Get what someone already knows of a job",
     },
   },
 };

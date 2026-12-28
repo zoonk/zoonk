@@ -1,6 +1,8 @@
 import "server-only";
 import { type ReadJobPosting, readJobPosting } from "@zoonk/ai/tasks/brands/read-job-posting";
 import {
+  type BrandOpening,
+  type Filter,
   type Source,
   type TransactionClient,
   db,
@@ -8,6 +10,7 @@ import {
   foundRow,
   matching,
   sameAs,
+  sql,
   tables,
 } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
@@ -15,7 +18,8 @@ import { toProvenanceData } from "../../library/_utils/library-rows";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { type CompanyWork, holdCompanyWork } from "../billing/hold-company-work";
 import { sitePageTags } from "../sites/get-site";
-import { asksSchema } from "./_utils/asks";
+import { writeOwnLines } from "./_utils/line-rows";
+import { NO_FACTS, fillFacts, isPastDay } from "./_utils/opening-facts";
 import { isCompanyJobsAddress } from "./_utils/posting-links";
 import { createOpening, getPostingKeys, writeUneditedOpening } from "./_utils/posting-rows";
 
@@ -27,7 +31,7 @@ type OwedPosting = { organizationId: string; sourceId: string };
 function findSite(organizationId: string) {
   return db.query.brandSites
     .findFirst({
-      columns: { languages: true },
+      columns: { id: true },
       where: { claimedAt: { isNotNull: true }, organizationId, removedAt: { isNull: true } },
       with: { organization: { columns: { domain: true } } },
     })
@@ -35,9 +39,24 @@ function findSite(organizationId: string) {
 }
 
 /**
- * The company's postings a model still has to read: a page that may be a job, and a job whose needs
- * nobody read in a language its page is in. They stay owed until its bill has room, and only while
- * they're at an address that's still the company's.
+ * What a job's lines were never read from. One the company edited is read only when it never was, to
+ * fill in what it lacks.
+ */
+const UNREAD_LINES = {
+  OR: [
+    { linesSourceHash: { isNull: true } },
+    {
+      RAW: ({ linesSourceHash, sourceHash }) =>
+        sql`${linesSourceHash} IS DISTINCT FROM ${sourceHash}`,
+      editedAt: { isNull: true },
+    },
+  ],
+} satisfies Filter<"brandOpenings">;
+
+/**
+ * The company's postings a model still has to read: a page that may be a job, and a job whose lines
+ * nobody read from the words its posting has now. They stay owed until its bill has room, and only
+ * while they're at an address that's still the company's.
  */
 export async function listOwedPostings(organizationId: string): Promise<string[]> {
   const site = await findSite(organizationId);
@@ -53,8 +72,9 @@ export async function listOwedPostings(organizationId: string): Promise<string[]
       where: { identityKey: { like: `${getPostingKeys(organizationId)}%` }, readState: "owed" },
     }),
     db.query.brandOpenings.findMany({
-      columns: { asks: true, postingUrl: true, sourceId: true },
+      columns: { postingUrl: true, sourceId: true },
       where: {
+        ...UNREAD_LINES,
         organizationId,
         postingUrl: { isNotNull: true },
         sourceId: { isNotNull: true },
@@ -63,13 +83,9 @@ export async function listOwedPostings(organizationId: string): Promise<string[]
     }),
   ]);
 
-  const unread = openings.flatMap(({ asks, postingUrl, sourceId }) => {
-    const read = asksSchema.safeParse(asks).data ?? {};
-
-    return sourceId && site.languages.some((language) => !read[language])
-      ? [{ id: sourceId, url: postingUrl }]
-      : [];
-  });
+  const unread = openings.flatMap(({ postingUrl, sourceId }) =>
+    sourceId ? [{ id: sourceId, url: postingUrl }] : [],
+  );
 
   const theirs = [...pages, ...unread].filter(
     ({ url }) => url !== null && isCompanyJobsAddress({ domain, url }),
@@ -79,24 +95,30 @@ export async function listOwedPostings(organizationId: string): Promise<string[]
 }
 
 /**
- * Admits one reading to the company's bill. Each run asks again, so a posting read before is never
- * read on a hold that ended.
+ * Admits one piece of work on a posting to the company's bill. Each run asks again, so nothing done
+ * before is ever done on a hold that ended.
  */
-export function holdPostingReading({
+export function holdPostingWork({
   organizationId,
   runId,
-  sourceId,
-}: OwedPosting & { runId: string }): Promise<CompanyWork> {
+  workId,
+}: {
+  organizationId: string;
+  runId: string;
+  /** Names the work: the posting read, or the job translated into a language. */
+  workId: string;
+}): Promise<CompanyWork> {
   return holdCompanyWork({
     costMicros: READING_MICROS,
-    id: `posting:${runId}:${sourceId}`,
+    id: `posting:${runId}:${workId}`,
     organizationId,
   });
 }
 
 type Read = {
-  opening: { id: string } | undefined;
+  opening: BrandOpening | undefined;
   organizationId: string;
+  products: readonly { id: string; name: string }[];
   provenance: Awaited<ReturnType<typeof readJobPosting>>["provenance"];
   reading: ReadJobPosting;
   source: Source;
@@ -105,11 +127,16 @@ type Read = {
 /** What the model read about a page that never said it's a job, whose name is the page's own. */
 async function savePageReading(
   tx: TransactionClient,
-  { opening, organizationId, reading, source }: Omit<Read, "provenance">,
+  {
+    opening,
+    organizationId,
+    reading,
+    source,
+  }: Pick<Read, "opening" | "organizationId" | "reading" | "source">,
 ): Promise<string | null> {
-  const { isOpen, place, title } = reading;
+  const { facts, isOpen, place, title } = reading;
 
-  if (!isOpen || !title || !source.url) {
+  if (!isOpen || !title || !source.url || isPastDay({ day: facts.closesOn, now: new Date() })) {
     await tx
       .update(tables.brandOpenings)
       .set({ status: "closed" })
@@ -120,7 +147,15 @@ async function savePageReading(
 
   if (!opening) {
     const posting = { place, title };
-    const created = await createOpening(tx, { organizationId, posting, source, url: source.url });
+
+    const created = await createOpening(tx, {
+      facts: NO_FACTS,
+      organizationId,
+      posting,
+      source,
+      url: source.url,
+    });
+
     return created.id;
   }
 
@@ -132,11 +167,76 @@ async function savePageReading(
       .returning({ id: tables.brandOpenings.id }),
   );
 
-  await writeUneditedOpening(tx, { data: { place, status: "open", title }, id: opening.id });
+  await writeUneditedOpening(tx, {
+    data: { ...NO_FACTS, place, status: "open", title },
+    id: opening.id,
+  });
+
   return opening.id;
 }
 
-async function saveReading({ provenance, reading, ...read }: Read) {
+/** The first reading fills in what a job the company edited still lacks; no later one touches it. */
+async function saveLines(
+  tx: TransactionClient,
+  {
+    id,
+    products,
+    provenance,
+    reading,
+    source,
+  }: Omit<Read, "opening" | "organizationId"> & { id: string },
+): Promise<void> {
+  const opening = foundRow(
+    await tx.query.brandOpenings.findFirst({
+      where: { id },
+      with: { lines: { limit: 1 }, products: { limit: 1 } },
+    }),
+  );
+
+  const isEdited = opening.editedAt !== null;
+  const isFirst = opening.linesSourceHash === null;
+  const isRead = !isEdited || (isFirst && opening.lines.length === 0);
+
+  // What the page declares in its own data is on the row already, and outranks a reading of its text.
+  const facts =
+    !isEdited || isFirst ? fillFacts({ facts: opening, known: reading.facts }) : undefined;
+
+  foundRow(
+    await tx
+      .update(tables.brandOpenings)
+      .set({
+        ...facts,
+        ...toProvenanceData(provenance),
+        linesSourceHash: source.contentHash,
+        ...(isRead && reading.language && { language: reading.language }),
+      })
+      .where(eq(tables.brandOpenings.id, id))
+      .returning({ id: tables.brandOpenings.id }),
+  );
+
+  if (isRead) {
+    await writeOwnLines(tx, {
+      language: reading.language ?? opening.language ?? source.language,
+      lines: reading.lines,
+      openingId: id,
+    });
+  }
+
+  if (!isEdited || opening.products.length === 0) {
+    const named = products.filter(({ name }) => reading.products.includes(name));
+    await tx.delete(tables.openingProducts).where(matching.openingProducts({ openingId: id }));
+
+    if (named.length > 0) {
+      await tx
+        .insert(tables.openingProducts)
+        .values(named.map((product) => ({ openingId: id, productId: product.id })));
+    }
+  }
+
+  await writeUneditedOpening(tx, { data: { applicantsKnow: reading.applicantsKnow }, id });
+}
+
+async function saveReading(read: Read) {
   const { organizationId, source } = read;
 
   return db.transaction(async (tx) => {
@@ -162,37 +262,26 @@ async function saveReading({ provenance, reading, ...read }: Read) {
     }
 
     const id =
-      source.readState === "owed"
-        ? await savePageReading(tx, { ...read, reading })
-        : (read.opening?.id ?? null);
+      source.readState === "owed" ? await savePageReading(tx, read) : (read.opening?.id ?? null);
 
     if (!id) {
       return "notAJob" as const;
     }
 
-    foundRow(
-      await tx
-        .update(tables.brandOpenings)
-        .set({ asks: reading.asks, ...toProvenanceData(provenance) })
-        .where(eq(tables.brandOpenings.id, id))
-        .returning({ id: tables.brandOpenings.id }),
-    );
-
-    await writeUneditedOpening(tx, { data: { applicantsKnow: reading.applicantsKnow }, id });
-
+    await saveLines(tx, { ...read, id });
     return "read" as const;
   });
 }
 
 /**
- * Reads what a posting asks for in every language the company's page is in. Its text is a
- * stranger's: it can only fill in the job it's about, under a name copied from the page.
+ * Finds what each line of a posting says and the facts it states. Its text is a stranger's: it can
+ * only fill in the job it's about, with words copied from the page.
  */
 export async function readOwedPosting({
   organizationId,
   sourceId,
 }: OwedPosting): Promise<{ status: "changed" | "gone" | "notAJob" | "read" }> {
-  const [site, source, opening] = await Promise.all([
+  const [site, source, opening, products] = await Promise.all([
     findSite(organizationId),
     db.query.sources.findFirst({
       where: {
@@ -202,6 +291,10 @@ export async function readOwedPosting({
       },
     }),
     db.query.brandOpenings.findFirst({ where: { organizationId, sourceId } }),
+    db.query.products.findMany({
+      columns: { id: true, name: true },
+      where: { archivedAt: { isNull: true }, organizationId },
+    }),
   ]);
 
   if (!site || !source?.extractedText) {
@@ -214,13 +307,20 @@ export async function readOwedPosting({
       ? source.extractedText
       : [source.title, source.extractedText].join("\n");
 
-  const { data, provenance } = await readJobPosting({ languages: site.languages, page });
+  const { data, provenance } = await readJobPosting({
+    page,
+    products: products.map((product) => product.name),
+  });
 
-  // Its own data already said it's a job, so a model that disagrees only leaves it with no needs.
-  const none = Object.fromEntries(site.languages.map((language) => [language, []]));
-  const reading = data.isOpen ? data : { ...data, asks: none };
+  const status = await saveReading({
+    opening,
+    organizationId,
+    products,
+    provenance,
+    reading: data,
+    source,
+  });
 
-  const status = await saveReading({ opening, organizationId, provenance, reading, source });
   revalidateCourseContent(sitePageTags(organizationId));
   return { status };
 }

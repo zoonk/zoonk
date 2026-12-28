@@ -59,6 +59,12 @@ msgctxt "bW7B87"
 msgid "New"
 msgstr "Novo"
 
+#. Under a company someone follows: a job it just posted. {job} is its title.
+#: src/brands/brand-newness.tsx
+msgctxt "FZVmD6"
+msgid "New job: {job}"
+msgstr ""
+
 #: src/brands/follow-agreement.tsx
 msgctxt "DoRoGn"
 msgid "Follow {brand}?"
@@ -129,6 +135,11 @@ msgid "Chapter"
 msgstr "Capítulo"
 
 #: src/brands/review-words.ts
+msgctxt "BfgPvD"
+msgid "Last day to apply"
+msgstr ""
+
+#: src/brands/review-words.ts
 msgctxt "uMhpKe"
 msgid "Color"
 msgstr "Cor"
@@ -154,6 +165,12 @@ msgstr "Descrição"
 msgctxt "DGAGhT"
 msgid "What the picture was asked to show"
 msgstr "O que foi pedido para a imagem mostrar"
+
+#. Whether a job is full time or part time.
+#: src/brands/review-words.ts
+msgctxt "j9Y9nu"
+msgid "Hours"
+msgstr ""
 
 #: src/brands/review-words.ts
 msgctxt "j0Wbhq"
@@ -203,11 +220,46 @@ msgctxt "dM-p3_"
 msgid "From"
 msgstr "Fonte"
 
+#. What a job pays.
+#: src/brands/review-words.ts
+msgctxt "lD3-8a"
+msgid "Pay"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "55hdQy"
+msgid "Currency"
+msgstr ""
+
+#. The most a job pays.
+#: src/brands/review-words.ts
+msgctxt "pEgH6o"
+msgid "Pay, up to"
+msgstr ""
+
+#. The least a job pays.
+#: src/brands/review-words.ts
+msgctxt "TNrydW"
+msgid "Pay, from"
+msgstr ""
+
+#. What a job's pay is for: an hour, a month or a year.
+#: src/brands/review-words.ts
+msgctxt "xv8edp"
+msgid "Paid by"
+msgstr ""
+
 #. Where a job is, such as a city.
 #: src/brands/review-words.ts
 msgctxt "VfktxJ"
 msgid "Place"
 msgstr "Local"
+
+#. The day a company published a job.
+#: src/brands/review-words.ts
+msgctxt "KT-fHU"
+msgid "Posted on"
+msgstr ""
 
 #. In a change that adds a course: what customers struggle with that it answers.
 #: src/brands/review-words.ts
@@ -245,9 +297,7 @@ msgid "When someone taps"
 msgstr "Quando alguém seleciona"
 
 #. The team a job is in, such as Support.
-#. Over the team of a company that a job is in, such as “Support”.
 #: src/brands/review-words.ts
-#: src/company/job-client.tsx
 msgctxt "wsUmh9"
 msgid "Team"
 msgstr "Equipe"
@@ -261,6 +311,12 @@ msgstr "Título"
 msgctxt "JkLHGw"
 msgid "Website"
 msgstr "Site"
+
+#. Whether a job is at the company's place, from home or both.
+#: src/brands/review-words.ts
+msgctxt "CRsjEl"
+msgid "On site or remote"
+msgstr ""
 
 #: src/brands/review-words.ts
 msgctxt "fa5n3n"
@@ -298,9 +354,28 @@ msgid "Ideas in this lesson"
 msgstr "Ideias desta aula"
 
 #: src/brands/review-words.ts
+#: src/company/job-sections.tsx
+msgctxt "xvKlMX"
+msgid "About the job"
+msgstr ""
+
+#. [job-asks-company] Over what a company asks of whoever takes its job, read by the company.
+#: src/brands/review-words.ts
+msgctxt "jobAsksCompany"
+msgid "You ask for"
+msgstr ""
+
+#: src/brands/review-words.ts
 msgctxt "Do1Pfd"
 msgid "Chapters"
 msgstr "Capítulos"
+
+#. Over what a company says of itself, at the end of its job.
+#: src/brands/review-words.ts
+#: src/company/job-sections.tsx
+msgctxt "44aBGX"
+msgid "About the company"
+msgstr ""
 
 #. Names a company's list of courses.
 #: src/brands/review-words.ts
@@ -310,6 +385,12 @@ msgstr "Capítulos"
 msgctxt "R85gsW"
 msgid "Courses"
 msgstr "Cursos"
+
+#: src/brands/review-words.ts
+#: src/company/job-sections.tsx
+msgctxt "ZvzB0J"
+msgid "What you’ll do"
+msgstr ""
 
 #. [language-list] The languages a company's page is in.
 #: src/brands/review-words.ts
@@ -328,11 +409,31 @@ msgctxt "lNx5yt"
 msgid "Social links"
 msgstr ""
 
+#. Over what a company gives whoever takes its job, read by the company.
+#: src/brands/review-words.ts
+msgctxt "yno5EH"
+msgid "What they get"
+msgstr ""
+
+#. Over what helps to get a job and isn't required.
+#: src/brands/review-words.ts
+#: src/company/job-sections.tsx
+msgctxt "rJ4fmQ"
+msgid "Nice to have"
+msgstr ""
+
 #: src/brands/review-words.ts
 #: src/frame/company-links.tsx
 msgctxt "7NFfmz"
 msgid "Products"
 msgstr "Produtos"
+
+#. Over the steps a company takes to hire someone, in order.
+#: src/brands/review-words.ts
+#: src/company/job-sections.tsx
+msgctxt "b3hUio"
+msgid "How hiring works"
+msgstr ""
 
 #. In a change to a company's page: what its courses are grouped by.
 #. Names the row of topics a company's courses can be narrowed to.
@@ -511,6 +612,56 @@ msgctxt "pgShkF"
 msgid "Only your team"
 msgstr "Só sua equipe"
 
+#. [employment] A job for a freelancer.
+#: src/brands/review-words.ts
+#: src/company/job-facts.tsx
+msgctxt "nV7Cv-"
+msgid "Contract"
+msgstr ""
+
+#. [employment] A job's hours.
+#: src/brands/review-words.ts
+#: src/company/job-facts.tsx
+msgctxt "Lxd1L6"
+msgid "Full time"
+msgstr ""
+
+#. [employment] A kind of job.
+#: src/brands/review-words.ts
+#: src/company/job-facts.tsx
+msgctxt "RRu1ll"
+msgid "Internship"
+msgstr ""
+
+#. [employment] A job's hours.
+#: src/brands/review-words.ts
+#: src/company/job-facts.tsx
+msgctxt "7TBrAO"
+msgid "Part time"
+msgstr ""
+
+#. [employment] A job that ends.
+#: src/brands/review-words.ts
+#: src/company/job-facts.tsx
+msgctxt "ahBCor"
+msgid "Temporary"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "b11WUZ"
+msgid "Hour"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "TBovrx"
+msgid "Month"
+msgstr ""
+
+#: src/brands/review-words.ts
+msgctxt "IFo1oo"
+msgid "Year"
+msgstr ""
+
 #: src/brands/review-words.ts
 msgctxt "Fv1ZSz"
 msgid "Closed"
@@ -531,6 +682,27 @@ msgstr "Como vocês trabalham"
 msgctxt "ohq57F"
 msgid "Help with your products"
 msgstr "Ajuda com seus produtos"
+
+#. [work-mode] Some days at home.
+#: src/brands/review-words.ts
+#: src/company/job-facts.tsx
+msgctxt "P9wcwt"
+msgid "Hybrid"
+msgstr ""
+
+#. [work-mode] At the company's place.
+#: src/brands/review-words.ts
+#: src/company/job-facts.tsx
+msgctxt "bC-TWQ"
+msgid "On site"
+msgstr ""
+
+#. [work-mode] From home.
+#: src/brands/review-words.ts
+#: src/company/job-facts.tsx
+msgctxt "JJBzhX"
+msgid "Remote"
+msgstr ""
 
 #: src/brands/review-words.ts
 msgctxt "FjohA5"
@@ -707,6 +879,7 @@ msgid "Today"
 msgstr "Hoje"
 
 #: src/company/course-card.tsx
+#: src/company/job-sections.tsx
 msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
 msgstr ""
@@ -781,12 +954,6 @@ msgctxt "UTU-oM"
 msgid "Build my plan"
 msgstr "Montar meu plano"
 
-#. Over the place a job is in.
-#: src/company/job-client.tsx
-msgctxt "ujaB7H"
-msgid "Where"
-msgstr "Onde"
-
 #. [job] The button that opens a company's own page to apply for a job.
 #: src/company/job-client.tsx
 msgctxt "applyForJob"
@@ -795,15 +962,33 @@ msgstr "Candidatar-se"
 
 #. The button on a company's job that makes a short plan to get ready for it.
 #: src/company/job-client.tsx
-msgctxt "7L8f4X"
-msgid "Prepare for it"
-msgstr "Se preparar para a vaga"
+msgctxt "EFQqvm"
+msgid "Get ready"
+msgstr ""
 
-#. Over the main things someone would do in a company's job.
-#: src/company/job-client.tsx
-msgctxt "x6gKF7"
-msgid "What you’d do"
-msgstr "O que você faria"
+#. What a job pays. {amounts} is money, one amount or from one to another.
+#: src/company/job-facts.tsx
+msgctxt "PlRdRn"
+msgid "{amounts} an hour"
+msgstr ""
+
+#. What a job pays. {amounts} is money, one amount or from one to another.
+#: src/company/job-facts.tsx
+msgctxt "O4dKQ9"
+msgid "{amounts} a month"
+msgstr ""
+
+#. What a job pays. {amounts} is money, one amount or from one to another.
+#: src/company/job-facts.tsx
+msgctxt "wAzSH0"
+msgid "{amounts} a year"
+msgstr ""
+
+#. On a company's job shown in the reader's language: opens it as the company wrote it. {language} is a language's name.
+#: src/company/job-facts.tsx
+msgctxt "tTbhbJ"
+msgid "Posted in {language}"
+msgstr ""
 
 #: src/company/job-plan.tsx
 #: src/company/start-academy-course.ts
@@ -832,18 +1017,6 @@ msgctxt "WxKZm2"
 msgid "Subscribe to prepare for this job."
 msgstr "Assine para se preparar para esta vaga."
 
-#. Over the button that makes a plan to get ready for a company's job, when the company pays for the lessons. {company} is its name.
-#: src/company/job-plan.tsx
-msgctxt "KJhwyu"
-msgid "{company} pays for your lessons and will see that you’re preparing."
-msgstr "{company} paga pelas suas aulas e vai ver que você está se preparando."
-
-#. Over the button that makes a plan to get ready for a company's job. {company} is its name.
-#: src/company/job-plan.tsx
-msgctxt "t5-Gua"
-msgid "{company} will see that you’re preparing."
-msgstr "{company} vai ver que você está se preparando."
-
 #. In a company's job that no longer takes applications.
 #: src/company/job-plan.tsx
 msgctxt "FErtWN"
@@ -855,6 +1028,37 @@ msgstr "Esta vaga está fechada."
 msgctxt "Ee4XGh"
 msgid "See open jobs"
 msgstr "Ver vagas abertas"
+
+#. Over the main things a company's job asks someone to do or know.
+#: src/company/job-sections.tsx
+#: src/company/job-understood.tsx
+msgctxt "fmgx_f"
+msgid "They ask for"
+msgstr "O que pedem"
+
+#. Over what a company gives whoever takes its job: pay, vacation and so on.
+#: src/company/job-sections.tsx
+msgctxt "AVXjrv"
+msgid "What you get"
+msgstr ""
+
+#. Beside a check: marks what a job asks for that the person learned on Zoonk.
+#: src/company/job-sections.tsx
+msgctxt "6-_dOC"
+msgid "Learned here"
+msgstr ""
+
+#. Over the button that makes a plan to get ready for a company's job, when the company pays for the lessons. {company} is its name.
+#: src/company/job-understood.tsx
+msgctxt "KJhwyu"
+msgid "{company} pays for your lessons and will see that you’re preparing."
+msgstr "{company} paga pelas suas aulas e vai ver que você está se preparando."
+
+#. Over the button that makes a plan to get ready for a company's job. {company} is its name.
+#: src/company/job-understood.tsx
+msgctxt "t5-Gua"
+msgid "{company} will see that you’re preparing."
+msgstr "{company} vai ver que você está se preparando."
 
 #. The button beside “Build my plan”, for a person to correct what we understood of what they want.
 #: src/company/job-understood.tsx
@@ -881,12 +1085,6 @@ msgstr "Vaga"
 msgctxt "9YazHG"
 msgid "Company"
 msgstr "Empresa"
-
-#. Over the main things a company's job asks someone to do or know.
-#: src/company/job-understood.tsx
-msgctxt "fmgx_f"
-msgid "They ask for"
-msgstr "O que pedem"
 
 #. Title when a company paid for as many lessons as it wanted to this month. {company} is its name and {date} the day it pays for lessons again, like “January 1”.
 #: src/company/lessons-back.tsx

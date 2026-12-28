@@ -1,0 +1,220 @@
+"use client";
+
+import {
+  ListGroup,
+  ListRow,
+  ListRowContent,
+  ListRowTitle,
+  ListRowTrailing,
+} from "@zoonk/learn/_components/list-group";
+import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { SortableGrip, SortableList } from "@zoonk/learn/_components/sortable-list";
+import { Button } from "@zoonk/ui/components/button";
+import { Textarea } from "@zoonk/ui/components/textarea";
+import { cn } from "@zoonk/ui/lib/utils";
+import { PlusIcon, Trash2Icon } from "lucide-react";
+import { useExtracted } from "next-intl";
+
+const MAX_LINE = 4000;
+const MAX_LINES = 60;
+
+const LINE_BUTTON_CLASS =
+  "focus-visible:ring-ring/50 flex min-w-0 flex-1 items-center gap-3 rounded-md text-left outline-none focus-visible:ring-[3px]";
+
+function OpenLine({
+  children,
+  label,
+  onChange,
+  onDone,
+  onRemove,
+  value,
+}: {
+  children?: React.ReactNode;
+  label: string;
+  onChange: (value: string) => void;
+  /** Goes on to a new line, as Enter does in a list. */
+  onDone: () => void;
+  onRemove: () => void;
+  value: string;
+}) {
+  const t = useExtracted();
+
+  return (
+    <div className="bg-muted/50 -mx-bleed flex flex-col gap-3 rounded-xl p-3">
+      <div className="flex items-center gap-2">
+        <Textarea
+          aria-label={label}
+          autoFocus
+          className="bg-background min-h-control flex-1"
+          maxLength={MAX_LINE}
+          onChange={(event) => onChange(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              onDone();
+            }
+          }}
+          rows={1}
+          value={value}
+        />
+        <Button
+          aria-label={t({
+            description: "[company-content] Takes one line out of a job.",
+            id: "removeCompanyContent",
+            message: "Remove",
+          })}
+          onClick={onRemove}
+          size="icon"
+          variant="ghost"
+        >
+          <Trash2Icon aria-hidden="true" />
+        </Button>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function ClosedLine({
+  canMove,
+  isParagraph,
+  lessons,
+  onOpen,
+  text,
+}: {
+  canMove: boolean;
+  isParagraph: boolean;
+  lessons: number;
+  onOpen: () => void;
+  text: string;
+}) {
+  const t = useExtracted();
+
+  if (isParagraph) {
+    return (
+      <button className={cn(LINE_BUTTON_CLASS, "py-1")} onClick={onOpen} type="button">
+        <span className="text-sm leading-6 text-pretty wrap-anywhere">{text}</span>
+      </button>
+    );
+  }
+
+  return (
+    <ListRow className="items-center">
+      {canMove && (
+        <span className="-ms-2.5 -me-2.5 flex shrink-0">
+          <SortableGrip label={t("Move “{title}”", { title: text })} />
+        </span>
+      )}
+      <button className={LINE_BUTTON_CLASS} onClick={onOpen} type="button">
+        <ListRowContent>
+          <ListRowTitle className="font-normal text-pretty wrap-anywhere">{text}</ListRowTitle>
+        </ListRowContent>
+        {lessons > 0 && (
+          <ListRowTrailing>
+            {t("{count, plural, one {# lesson} other {# lessons}}", { count: lessons })}
+          </ListRowTrailing>
+        )}
+      </button>
+    </ListRow>
+  );
+}
+
+/** One part of a posting, in the order people read it: each line opens, moves and goes on its own. */
+export function JobLines({
+  countLessons,
+  isParagraph = false,
+  lines,
+  note,
+  onChange,
+  onOpen,
+  open,
+  renderOpen,
+  title,
+}: {
+  countLessons?: (line: string) => number;
+  isParagraph?: boolean;
+  lines: readonly string[];
+  /** Under the lines, such as what a teammate changed meanwhile. */
+  note?: React.ReactNode;
+  onChange: (lines: string[]) => void;
+  /** Null once none is open. */
+  onOpen: (line: number | null) => void;
+  open: number | null;
+  /** What an open line has beside its words. */
+  renderOpen?: (line: string) => React.ReactNode;
+  title: string;
+}) {
+  const t = useExtracted();
+  const canMove = !isParagraph && lines.length > 1;
+
+  const replace = (index: number, value: string) =>
+    onChange(lines.map((line, at) => (at === index ? value : line)));
+
+  const addAfter = (index: number) => {
+    const kept = lines.filter((line, at) => at > index || line.trim() !== "");
+    const place = kept.length - (lines.length - index - 1);
+    onChange([...kept.slice(0, place), "", ...kept.slice(place)]);
+    onOpen(place);
+  };
+
+  return (
+    <PageSection className="gap-1">
+      <PageSectionTitle>{title}</PageSectionTitle>
+      <ListGroup className={cn(isParagraph && "divide-y-0")}>
+        {lines.length > 0 && (
+          <SortableList
+            items={lines.map((label, index) => ({ id: String(index), label }))}
+            label={title}
+            onReorder={(ids) => {
+              onOpen(null);
+              onChange(ids.flatMap((id) => lines[Number(id)] ?? []));
+            }}
+            renderItem={(item) => {
+              const index = Number(item.id);
+
+              return index === open ? (
+                <OpenLine
+                  label={title}
+                  onChange={(value) => replace(index, value)}
+                  onDone={() => addAfter(index)}
+                  onRemove={() => {
+                    onChange(lines.filter((_line, at) => at !== index));
+                    onOpen(null);
+                  }}
+                  value={item.label}
+                >
+                  {renderOpen?.(item.label)}
+                </OpenLine>
+              ) : (
+                <ClosedLine
+                  canMove={canMove}
+                  isParagraph={isParagraph}
+                  lessons={countLessons?.(item.label) ?? 0}
+                  onOpen={() => onOpen(index)}
+                  text={item.label}
+                />
+              );
+            }}
+            variant="rows"
+          />
+        )}
+        {lines.length < MAX_LINES && (!isParagraph || lines.length === 0) && (
+          <div>
+            <button
+              className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 flex min-h-11 w-full items-center gap-3 rounded-md text-sm font-medium transition-colors outline-none focus-visible:ring-[3px]"
+              onClick={() => addAfter(lines.length - 1)}
+              type="button"
+            >
+              <PlusIcon aria-hidden="true" className="size-4" />
+              {t({
+                description: "Adds a line to a part of a job, such as a benefit.",
+                message: "Add a line",
+              })}
+            </button>
+          </div>
+        )}
+      </ListGroup>
+      {note}
+    </PageSection>
+  );
+}
