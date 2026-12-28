@@ -347,15 +347,16 @@ private struct LessonMapCases: View {
 
   let cases: [LessonSummary.Case]
 
-  private static let room = CGSize(width: 148, height: 84)
-
   var body: some View {
+    let isLong = cases.map(\.part).areLong
+    let isOver = isLong || isStacked
+    let room = CGSize(width: isLong ? 288 : 148, height: 84)
     let sizes = cases.map { shown in
-      let scale = min(Self.room.width / shown.part.width, Self.room.height / shown.part.height)
+      let scale = min(room.width / shown.part.width, room.height / shown.part.height)
       return CGSize(width: shown.part.width * scale, height: shown.part.height * scale)
     }
     let layout =
-      isStacked
+      isOver
       ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
       : AnyLayout(HStackLayout(spacing: 12))
 
@@ -367,9 +368,9 @@ private struct LessonMapCases: View {
 
         layout {
           if let stage, stage.book.places.indices.contains(shown.place) {
-            SmallDrawing(stage: stage, place: shown.place, part: shown.part)
-              .frame(width: size.width, height: size.height)
-              .frame(width: isStacked ? nil : Self.room.width)
+            SmallDrawing(stage: stage, place: shown.place, part: shown.part, room: room)
+              .frame(maxWidth: size.width, maxHeight: size.height)
+              .frame(width: isOver ? nil : room.width)
           }
 
           VStack(alignment: .leading, spacing: 0) {
@@ -390,7 +391,7 @@ private struct LessonMapCases: View {
           .fixedSize(horizontal: false, vertical: true)
           .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, isLong ? 12 : 6)
         .frame(minHeight: 56)
       }
     }
