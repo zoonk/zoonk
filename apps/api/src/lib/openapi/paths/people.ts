@@ -3,6 +3,7 @@ import {
   publicProjectSchema,
   publicSkillSchema,
 } from "@zoonk/core/people/public/contract";
+import { blockedPeopleSchema, reportInputSchema } from "@zoonk/core/people/safety/contract";
 import { brandOpeningPathParamsSchema } from "../schemas/brands";
 import { brandPathParamsSchema } from "../schemas/paths";
 import {
@@ -12,6 +13,7 @@ import {
   peoplePageSchema,
   peopleSchema,
   peopleSearchQuerySchema,
+  personBlockSchema,
   personFollowSchema,
   personPathParamsSchema,
   personProjectPathParamsSchema,
@@ -21,6 +23,7 @@ import {
 } from "../schemas/people";
 import {
   authenticatedResourceErrors,
+  jsonBody,
   jsonResponse,
   notFoundResponse,
   unauthorizedResponse,
@@ -29,6 +32,14 @@ import {
 import { PUBLIC_SECURITY } from "../security";
 
 const publicErrors = { "400": validationErrorResponse, "404": notFoundResponse } as const;
+
+/** Signed in or not. */
+const reportResponses = {
+  "204": {
+    description: "Reported. One person's later report about the same thing replaces theirs",
+  },
+  ...publicErrors,
+} as const;
 
 export const peoplePaths = {
   "/brands/{brandSlug}/openings/{openingSlug}/people": {
@@ -72,6 +83,28 @@ export const peoplePaths = {
       summary: "List people who use a product",
     },
   },
+  "/brands/{brandSlug}/reports": {
+    post: {
+      description: "Tells Zoonk what's wrong with a company's page. Nobody else learns who did.",
+      operationId: "reportBrand",
+      requestBody: jsonBody(reportInputSchema),
+      requestParams: { path: brandPathParamsSchema },
+      responses: reportResponses,
+      security: PUBLIC_SECURITY,
+      summary: "Report a company's page",
+    },
+  },
+  "/me/blocked-people": {
+    get: {
+      description: "Whom the person blocked, by name.",
+      operationId: "listBlockedPeople",
+      responses: {
+        "200": jsonResponse(blockedPeopleSchema, "The people they blocked"),
+        "401": unauthorizedResponse,
+      },
+      summary: "List the people someone blocked",
+    },
+  },
   "/me/people": {
     get: {
       description: "The people someone follows, the newest news first.",
@@ -105,6 +138,29 @@ export const peoplePaths = {
       responses: { "200": jsonResponse(publicPersonSchema, "The page"), ...publicErrors },
       security: PUBLIC_SECURITY,
       summary: "Get somebody's page",
+    },
+  },
+  "/people/{username}/block": {
+    delete: {
+      description: "Lets the two see each other again. Safe to repeat.",
+      operationId: "unblockPerson",
+      requestParams: { path: personPathParamsSchema },
+      responses: {
+        "200": jsonResponse(personBlockSchema, "Not blocked"),
+        ...authenticatedResourceErrors,
+      },
+      summary: "Unblock somebody",
+    },
+    put: {
+      description:
+        "Hides the two from each other wherever people are shown, and ends any follow between them. The other isn't told.",
+      operationId: "blockPerson",
+      requestParams: { path: personPathParamsSchema },
+      responses: {
+        "200": jsonResponse(personBlockSchema, "Blocked"),
+        ...authenticatedResourceErrors,
+      },
+      summary: "Block somebody",
     },
   },
   "/people/{username}/follow": {
@@ -156,6 +212,28 @@ export const peoplePaths = {
       responses: { "200": jsonResponse(publicProjectSchema, "The project"), ...publicErrors },
       security: PUBLIC_SECURITY,
       summary: "Get somebody's project",
+    },
+  },
+  "/people/{username}/projects/{projectId}/reports": {
+    post: {
+      description: "Tells Zoonk what's wrong with a project somebody shows. They aren't told.",
+      operationId: "reportPersonProject",
+      requestBody: jsonBody(reportInputSchema),
+      requestParams: { path: personProjectPathParamsSchema },
+      responses: reportResponses,
+      security: PUBLIC_SECURITY,
+      summary: "Report somebody's project",
+    },
+  },
+  "/people/{username}/reports": {
+    post: {
+      description: "Tells Zoonk what's wrong with somebody's page. They aren't told.",
+      operationId: "reportPerson",
+      requestBody: jsonBody(reportInputSchema),
+      requestParams: { path: personPathParamsSchema },
+      responses: reportResponses,
+      security: PUBLIC_SECURITY,
+      summary: "Report somebody's page",
     },
   },
   "/people/{username}/skills/{skillId}": {
