@@ -1,6 +1,6 @@
 import "server-only";
 import { getActiveSubscriptionQuery } from "@zoonk/auth/active-subscription";
-import { normalizeUsername } from "@zoonk/auth/username-rules";
+import { isUsernameSyntaxValid, normalizeUsername } from "@zoonk/auth/username-rules";
 import { type Filter, db } from "@zoonk/db";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
 import { cacheTag, io } from "next/cache";
@@ -146,5 +146,5 @@ async function readPublicPage(username: string): Promise<PublicPage | null> {
  * asks `isHiddenFrom` too.
  */
 export async function loadPublicPage(username: string): Promise<PublicPage | null> {
-  return readPublicPage(normalizeUsername(username));
+  return isUsernameSyntaxValid(username) ? readPublicPage(normalizeUsername(username)) : null;
 }

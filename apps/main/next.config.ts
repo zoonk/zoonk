@@ -37,6 +37,7 @@ const movedPageRedirects = localePrefixes.flatMap((prefix) => [
     source: `${prefix}/settings/${page}`,
   })),
   { destination: `${prefix}/buddy`, permanent: true, source: `${prefix}/buddy/earlier-questions` },
+  { destination: `${prefix}/brands`, permanent: true, source: `${prefix}/following` },
   { destination: `${prefix}/lessons`, permanent: true, source: `${prefix}/completed-lessons` },
   { destination: `${prefix}/today`, permanent: true, source: `${prefix}/logbook` },
   { destination: `${prefix}/mistakes`, permanent: true, source: `${prefix}/pattern/:pattern` },

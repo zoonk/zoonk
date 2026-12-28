@@ -9,10 +9,10 @@ import { digest } from "../../brands/pages/claim-code";
 import { eligibleAddress } from "../../brands/pages/company-email";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { siteTag } from "../../cache/tags";
-import { getSession } from "../../users/get-session";
 import { isOpenCompany } from "../_utils/experience";
 import { ROLE_COMPANY } from "../_utils/page-rows";
 import { loadOwnPage } from "../profile/_utils/own-page";
+import { readPageOwner } from "../profile/_utils/page-owner";
 import { type OwnPageRefusal, type OwnPageWriteResult } from "../profile/write-result";
 import { expirePage, owePageNotice } from "../publish/page-notice";
 import { WORK_CODE_LENGTH, type WorkEmailProofInput } from "./contract";
@@ -69,18 +69,6 @@ function newCode(): string {
   return String(randomInt(10 ** WORK_CODE_LENGTH)).padStart(WORK_CODE_LENGTH, "0");
 }
 
-async function getOwner() {
-  const session = await getSession();
-
-  if (!session) {
-    return { status: "unauthorized" as const };
-  }
-
-  return session.user.isAnonymous
-    ? { status: "accountNeeded" as const }
-    : { status: "ready" as const, userId: session.user.id };
-}
-
 export async function requestWorkEmailCode({
   email: typed,
   roleId,
@@ -88,7 +76,7 @@ export async function requestWorkEmailCode({
   email: string;
   roleId: string;
 }): Promise<WorkEmailCodeResult> {
-  const owner = await getOwner();
+  const owner = await readPageOwner();
 
   if (owner.status !== "ready") {
     return owner;
@@ -194,7 +182,7 @@ export async function proveWorkEmail({
   id,
   roleId,
 }: WorkEmailProofInput & { roleId: string }): Promise<WorkEmailProofResult> {
-  const owner = await getOwner();
+  const owner = await readPageOwner();
 
   if (owner.status !== "ready") {
     return owner;

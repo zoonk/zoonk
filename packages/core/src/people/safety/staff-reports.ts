@@ -167,8 +167,6 @@ export async function listOpenReports() {
   };
 }
 
-export type OpenReports = Extract<Awaited<ReturnType<typeof listOpenReports>>, { status: "ready" }>;
-
 /** Every open report about their page or anything on it. */
 async function resolveReports(
   tx: TransactionClient,

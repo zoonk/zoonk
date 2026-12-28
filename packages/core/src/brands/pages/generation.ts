@@ -11,6 +11,7 @@ import { writeProductLines } from "../products/product-lines";
 import { placeProducts, putFirst } from "../products/product-order";
 import { sitePageTags } from "../sites/get-site";
 import { saveMainWebsite } from "../websites/main-website";
+import { saveFoundLinks } from "../words/save-found-links";
 import { isTrueLine, keepProductClaims } from "./brand-page-claims";
 import { decideBrandPage } from "./brand-page-policy";
 import { type BrandSite, readBrandSite, searchForBrandSite } from "./read-brand-site";
@@ -75,6 +76,7 @@ export async function beginPage(run: PageRun) {
       site: {
         domain,
         linked: [],
+        links: null,
         pages: described.extractedText,
         siteName: null,
         url: `https://${domain}/`,
@@ -258,6 +260,10 @@ export async function publishPage(input: PageToPublish): Promise<boolean> {
         .where(eq(tables.organizations.id, organizationId))
         .returning({ id: tables.organizations.id }),
     );
+
+    if (site.links) {
+      await saveFoundLinks(tx, { links: site.links, organizationId });
+    }
 
     foundRow(
       await tx

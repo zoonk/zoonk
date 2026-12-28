@@ -147,6 +147,11 @@ describe("publishing one's own page", () => {
       status: "incomplete",
     });
 
+    await expect(publishOwnPage(ADULT)).resolves.toStrictEqual({
+      needs: "birthMonth",
+      status: "incomplete",
+    });
+
     const answer = { birthMonth: 5, birthYear: 2008, language: "en" } as const;
 
     await expect(publishOwnPage(answer)).resolves.toMatchObject({ status: "saved" });

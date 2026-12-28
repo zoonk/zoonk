@@ -445,6 +445,12 @@ msgctxt "6wZNAY"
 msgid "Allow the microphone in Settings, then press Record."
 msgstr "Permita o acesso ao microfone em Configurações e depois pressione Gravar."
 
+#. The question on a brand's page. The value is the brand or something it makes, like “Lumen One”.
+#. The question on a brand's page. %1$s is the brand or something it makes, like “Lumen One”.
+msgctxt "7-jK46"
+msgid "What do you want to do with {arg1}?"
+msgstr "O que você quer fazer com {arg1}?"
+
 msgctxt "72POJ7"
 msgid "{count, plural, one {Fit it in # line} other {Fit it in # lines}}"
 msgstr "{count, plural, one {Faça caber em # linha} many {Faça caber em # linhas} other {Faça caber em # linhas}}"
@@ -1904,6 +1910,11 @@ msgctxt "Z3bV8z"
 msgid "Previous week"
 msgstr "Semana anterior"
 
+#. Under the name of a brand whose courses Zoonk wrote on its own. “Zoonk” is our name.
+msgctxt "Z4sNSK"
+msgid "Made by Zoonk"
+msgstr "Feito pelo Zoonk"
+
 msgctxt "Z77HOL"
 msgid "Ask {arg1} about this mock exam"
 msgstr "Pergunte para {arg1} sobre este simulado"
@@ -2592,6 +2603,11 @@ msgctxt "jrnLMe"
 msgid "{arg1} needs {arg2} and isn’t in this mock exam."
 msgstr "{arg1} exige {arg2} e não está neste simulado."
 
+#. Under a company's courses, over a box where someone writes what they want to do instead.
+msgctxt "k4yFjo"
+msgid "Something else in mind?"
+msgstr "Tem outra coisa em mente?"
+
 #. Accessibility status while the course catalog loads.
 msgctxt "kC7jRA"
 msgid "Loading courses"
@@ -2911,6 +2927,12 @@ msgstr "Atualize o Zoonk. <em>Continue aprendendo.</em>"
 msgctxt "tQRtf8"
 msgid "Current"
 msgstr "Atual"
+
+#. The gray example after “I want to” in the box on a brand's page. The value is something it makes, like “Lumen One”.
+#. The gray example after “I want to” in the box on a brand's page. %1$s is something it makes, like “Lumen One”.
+msgctxt "tZGaqw"
+msgid "get started with {arg1}"
+msgstr "começar a usar {arg1}"
 
 #. Under "Not made yet", while chapter maps are being made. %1$s is how many.
 msgctxt "tiUXwY"

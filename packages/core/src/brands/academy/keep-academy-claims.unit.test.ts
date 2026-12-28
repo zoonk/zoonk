@@ -15,23 +15,18 @@ function draft(title: string, quote: string): BrandAcademyCourse {
 
 describe(keepAcademyClaims, () => {
   it("keeps only what the company published, with the page or file that says it", () => {
-    const { shelves } = keepAcademyClaims({
+    const { ideas } = keepAcademyClaims({
       academy: {
         customers: [],
         example: "",
         howTo: [],
+        ideas: [
+          draft("Climb", "logs every ride"),
+          draft("Brake", "stops in the rain"),
+          draft("Fly", "takes off on its own"),
+        ],
         operated: ["Model 3"],
         promise: "",
-        shelves: [
-          {
-            courses: [
-              draft("Climb", "logs every ride"),
-              draft("Brake", "stops in the rain"),
-              draft("Fly", "takes off on its own"),
-            ],
-            for: "Riders",
-          },
-        ],
       },
       sources: [
         { sourceId: "website", text: "The Model 3 logs every ride and shows your climbs." },
@@ -39,9 +34,11 @@ describe(keepAcademyClaims, () => {
       ],
     });
 
-    expect(
-      shelves[0]?.courses.map(({ lessons }) => lessons[0]?.does?.sourceId ?? null),
-    ).toStrictEqual(["website", "manual", null]);
+    expect(ideas.map(({ lessons }) => lessons[0]?.does?.sourceId ?? null)).toStrictEqual([
+      "website",
+      "manual",
+      null,
+    ]);
   });
 });
 

@@ -40,6 +40,7 @@
     "@zoonk/auth": "workspace:*",
     "@zoonk/core": "workspace:*",
     "@zoonk/db": "workspace:*",
+    "@zoonk/learn": "workspace:*",
     "@zoonk/mailer": "workspace:*",
     "@zoonk/player": "workspace:*",
     "@zoonk/ui": "workspace:*",

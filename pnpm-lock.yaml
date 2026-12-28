@@ -566,6 +566,9 @@ importers:
       '@zoonk/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@zoonk/learn':
+        specifier: workspace:*
+        version: link:../../packages/learn
       '@zoonk/mailer':
         specifier: workspace:*
         version: link:../../packages/mailer

@@ -40,7 +40,7 @@ export type SiteCompany = {
 };
 
 /** A company's own pages, each shown only when it has something on it. */
-export type CompanyPage = "jobs" | "news" | "products";
+export type CompanyPage = "jobs" | "products";
 
 /** What the learner's screens need from the app that serves them. */
 export type LearnerSite = {

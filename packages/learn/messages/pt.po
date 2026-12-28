@@ -1079,10 +1079,31 @@ msgctxt "limits.m_DHa2"
 msgid "Take a short break. You can try again in {minutes, plural, one {# minute} other {# minutes}}."
 msgstr "Faça uma pausa rápida. Você pode tentar de novo em {minutes, plural, one {# minuto} other {# minutos}}."
 
+#: src/_components/sortable-groups-drag.tsx
 #: src/_components/sortable-list-drag.tsx
 msgctxt "TkDZ5b"
 msgid "Stopped moving {item}. It stays where it was."
 msgstr "Você parou de mover {item}. Continua onde estava."
+
+#: src/_components/sortable-groups-drag.tsx
+msgctxt "a3yMk6"
+msgid "{item} dropped at position {position} of {group}."
+msgstr ""
+
+#: src/_components/sortable-groups-drag.tsx
+msgctxt "InmULr"
+msgid "{item} is over position {position} of {group}."
+msgstr ""
+
+#: src/_components/sortable-groups-drag.tsx
+msgctxt "m9PwVR"
+msgid "Picked up {item} at position {position} of {group}."
+msgstr ""
+
+#: src/_components/sortable-list-drag.tsx
+msgctxt "NNTjVW"
+msgid "To move an item, press Space or Enter, use the arrow keys to move it, then press Space or Enter again to drop it. Press Escape to cancel."
+msgstr "Para mover um item, pressione a barra de espaço ou Enter, mova com as setas e pressione a barra de espaço ou Enter de novo para soltar. Pressione Escape para cancelar."
 
 #: src/_components/sortable-list-drag.tsx
 msgctxt "wTHLxD"
@@ -1098,11 +1119,6 @@ msgstr "{item} está sobre a posição {position}."
 msgctxt "hTsP3H"
 msgid "Picked up {item} at position {position}."
 msgstr "Você pegou {item} na posição {position}."
-
-#: src/_components/sortable-list-drag.tsx
-msgctxt "NNTjVW"
-msgid "To move an item, press Space or Enter, use the arrow keys to move it, then press Space or Enter again to drop it. Press Escape to cancel."
-msgstr "Para mover um item, pressione a barra de espaço ou Enter, mova com as setas e pressione a barra de espaço ou Enter de novo para soltar. Pressione Escape para cancelar."
 
 #. {date} is a month and year, like "May 2026".
 #: src/_components/sources-chip.tsx
@@ -1158,6 +1174,7 @@ msgstr "A gente não conseguiu abrir este passo. Tente de novo."
 #: src/language/level-test/level-test-questions.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/missions/onboarding-mission-steps.tsx
+#: src/missions/page-mission-row.tsx
 #: src/onboarding/steps/placement-waiting.tsx
 #: src/onboarding/steps/step-form.tsx
 #: src/plan/plan-bases-choices.tsx
@@ -1744,6 +1761,36 @@ msgstr "Firme"
 msgctxt "V8VdhC"
 msgid "Mastered"
 msgstr "Dominado"
+
+#: src/account/username-field.tsx
+msgctxt "_uOlza"
+msgid "This username can’t be a web address"
+msgstr ""
+
+#: src/account/username-field.tsx
+msgctxt "vpxZRA"
+msgid "With a subscription"
+msgstr ""
+
+#: src/account/username-field.tsx
+msgctxt "JCIgkj"
+msgid "Username"
+msgstr ""
+
+#: src/account/username-field.tsx
+msgctxt "R76cpj"
+msgid "{username} is already taken"
+msgstr ""
+
+#: src/account/username-field.tsx
+msgctxt "dJOFyo"
+msgid "3–30 characters. Letters a–z, numbers, and underscores only."
+msgstr ""
+
+#: src/account/username-field.tsx
+msgctxt "9N4_rz"
+msgid "{username} is available"
+msgstr ""
 
 #: src/appearance/appearance-screen.tsx
 msgctxt "DPBZhR"
@@ -7521,6 +7568,11 @@ msgctxt "inl5xi"
 msgid "Mission done"
 msgstr "Missão concluída"
 
+#: src/missions/mission-sheet-row.tsx
+msgctxt "QwQ2nI"
+msgid "Next: {step}"
+msgstr "A seguir: {step}"
+
 #: src/missions/missions-row.tsx
 #: src/missions/missions-section.tsx
 #: src/missions/onboarding-missions-row.tsx
@@ -7701,11 +7753,6 @@ msgid "After a few lessons"
 msgstr "Depois de algumas aulas"
 
 #: src/missions/onboarding-missions-row.tsx
-msgctxt "QwQ2nI"
-msgid "Next: {step}"
-msgstr "A seguir: {step}"
-
-#: src/missions/onboarding-missions-row.tsx
 msgctxt "g5pc3a"
 msgid "Daily missions start tomorrow."
 msgstr "As missões diárias começam amanhã."
@@ -7747,6 +7794,31 @@ msgstr "Pular todas as missões?"
 msgctxt "v8enB4"
 msgid "Daily missions start tomorrow instead."
 msgstr "As missões diárias começam amanhã."
+
+#: src/missions/page-mission-row.tsx
+msgctxt "cf6TJW"
+msgid "Say what you do"
+msgstr ""
+
+#: src/missions/page-mission-row.tsx
+msgctxt "XoZsd5"
+msgid "Add a photo"
+msgstr ""
+
+#: src/missions/page-mission-row.tsx
+msgctxt "syEQFE"
+msgid "Publish"
+msgstr ""
+
+#: src/missions/page-mission-row.tsx
+msgctxt "ljLu0h"
+msgid "Add your work"
+msgstr ""
+
+#: src/missions/page-mission-row.tsx
+msgctxt "Tgo-3c"
+msgid "Your page"
+msgstr ""
 
 #: src/mistakes/drill/drill-answer-notes.tsx
 msgctxt "EAPzKr"

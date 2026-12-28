@@ -138,6 +138,15 @@ export const ownPagePaths = {
       summary: "Change a link on one's own page",
     },
   },
+  "/me/page/mission/skips": {
+    post: {
+      description:
+        "Stops offering to fill one's own page, for good: Today's `pageMission` is null from then on. The page stays as it is. Safe to repeat.",
+      operationId: "skipPageMission",
+      responses: { "204": { description: "Skipped" }, ...readErrors },
+      summary: "Skip filling one's own page",
+    },
+  },
   "/me/page/order": {
     put: {
       description:

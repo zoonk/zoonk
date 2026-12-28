@@ -218,6 +218,11 @@ msgctxt "2uPZr-"
 msgid "{arg1} wins"
 msgstr "{arg1} wins"
 
+#. Over the list of brands when the person follows none yet.
+msgctxt "2w5QJU"
+msgid "Brands to follow"
+msgstr "Brands to follow"
+
 #. A badge's ceremony
 msgctxt "2xPnu0"
 msgid "A new badge!"
@@ -444,6 +449,12 @@ msgstr "Sure: {arg1}. Not sure: {arg2}."
 msgctxt "6wZNAY"
 msgid "Allow the microphone in Settings, then press Record."
 msgstr "Allow the microphone in Settings, then press Record."
+
+#. The question on a brand's page. The value is the brand or something it makes, like “Lumen One”.
+#. The question on a brand's page. %1$s is the brand or something it makes, like “Lumen One”.
+msgctxt "7-jK46"
+msgid "What do you want to do with {arg1}?"
+msgstr "What do you want to do with {arg1}?"
 
 msgctxt "72POJ7"
 msgid "{count, plural, one {Fit it in # line} other {Fit it in # lines}}"
@@ -1261,6 +1272,11 @@ msgctxt "N37KRv"
 msgid "Continue with email"
 msgstr "Continue with email"
 
+#. Over the list of brands the person follows.
+msgctxt "N3aGKL"
+msgid "Brands you follow"
+msgstr "Brands you follow"
+
 #. Text the learner can post with their certificate. %1$s is the course's title, %2$s the lessons they studied, such as "12 lessons", and %3$d about how many minutes they studied, under an hour.
 msgctxt "N6RGzd"
 msgid "{count, plural, one {I just finished {arg1} on Zoonk: {arg2} and about # minute of study.} other {I just finished {arg1} on Zoonk: {arg2} and about # minutes of study.}}"
@@ -1904,6 +1920,11 @@ msgctxt "Z3bV8z"
 msgid "Previous week"
 msgstr "Previous week"
 
+#. Under the name of a brand whose courses Zoonk wrote on its own. “Zoonk” is our name.
+msgctxt "Z4sNSK"
+msgid "Made by Zoonk"
+msgstr "Made by Zoonk"
+
 msgctxt "Z77HOL"
 msgid "Ask {arg1} about this mock exam"
 msgstr "Ask {arg1} about this mock exam"
@@ -2213,6 +2234,11 @@ msgstr "{count, plural, one {{arg1} pair of glasses} other {{arg1} pairs of glas
 msgctxt "c9VWAw"
 msgid "Practice stays in each exam’s style."
 msgstr "Practice stays in each exam’s style."
+
+#. Over the first courses for people who just got one of a company's products, one card for each.
+msgctxt "cEG6yN"
+msgid "Get started"
+msgstr "Get started"
 
 #. Stops a listening question's message while it loads or plays
 msgctxt "cFa008"
@@ -2592,6 +2618,11 @@ msgctxt "jrnLMe"
 msgid "{arg1} needs {arg2} and isn’t in this mock exam."
 msgstr "{arg1} needs {arg2} and isn’t in this mock exam."
 
+#. Under a company's courses, over a box where someone writes what they want to do instead.
+msgctxt "k4yFjo"
+msgid "Something else in mind?"
+msgstr "Something else in mind?"
+
 #. Accessibility status while the course catalog loads.
 msgctxt "kC7jRA"
 msgid "Loading courses"
@@ -2787,6 +2818,11 @@ msgctxt "paezBO"
 msgid "We couldn’t find the official notice"
 msgstr "We couldn’t find the official notice"
 
+#. Over the brands the person doesn't follow yet, under the ones they do.
+msgctxt "pdQHQi"
+msgid "More to follow"
+msgstr "More to follow"
+
 #. The buddy, under the question of which country the lessons are about
 msgctxt "phIYTU"
 msgid "I’ll use it for examples, money and units in your lessons."
@@ -2911,6 +2947,12 @@ msgstr "Update Zoonk, <em>keep learning.</em>"
 msgctxt "tQRtf8"
 msgid "Current"
 msgstr "Current"
+
+#. The gray example after “I want to” in the box on a brand's page. The value is something it makes, like “Lumen One”.
+#. The gray example after “I want to” in the box on a brand's page. %1$s is something it makes, like “Lumen One”.
+msgctxt "tZGaqw"
+msgid "get started with {arg1}"
+msgstr "get started with {arg1}"
 
 #. Under "Not made yet", while chapter maps are being made. %1$s is how many.
 msgctxt "tiUXwY"

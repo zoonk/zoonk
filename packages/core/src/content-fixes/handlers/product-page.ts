@@ -20,11 +20,20 @@ const wordsSchema = saidSchema.partial();
 const byLanguage = <Schema extends z.ZodType>(schema: Schema) =>
   Object.fromEntries(SUPPORTED_LOCALES.map((language) => [language, schema]));
 
-function mergeLanguages(row: Record<string, Json>, values: Record<string, Json>) {
+/** `blank` is what a language not written yet may leave unsaid. */
+function mergeLanguages(
+  blank: Record<string, Json>,
+  row: Record<string, Json>,
+  values: Record<string, Json>,
+) {
   return Object.fromEntries(
     Object.entries(values).map(([field, value]) => {
       const had = row[field];
-      return [field, isJsonObject(value) && isJsonObject(had) ? { ...had, ...value } : value];
+
+      return [
+        field,
+        isJsonObject(value) ? { ...(isJsonObject(had) ? had : blank), ...value } : value,
+      ];
     }),
   );
 }
@@ -48,17 +57,7 @@ function languageProblem(
 /** A product's words by the product, since they have no id of their own. */
 export const productWordSet = sharedRowHandler({
   audience: "everyone",
-  complete: (row, values) => {
-    // A language it isn't written in yet has no text about it, unless this says one.
-    const written = Object.fromEntries(
-      Object.entries(values).map(([language, value]) => [
-        language,
-        isJsonObject(value) && !row[language] ? { about: null, ...value } : value,
-      ]),
-    );
-
-    return Promise.resolve(mergeLanguages(row, written));
-  },
+  complete: (row, values) => Promise.resolve(mergeLanguages({ about: null }, row, values)),
   fields: byLanguage(wordsSchema.nullable()),
   load: async (db, id) => {
     const product = await db.query.products.findFirst({
@@ -104,11 +103,14 @@ export const productWordSet = sharedRowHandler({
 });
 
 const useSchema = z.strictObject({
-  line: line.nullable().default(null),
+  line: line.nullable(),
   title: z.string().trim().min(1).max(PAGE_LIMITS.label),
 });
 
-const useWordsSchema = z.partialRecord(languages, useSchema);
+const useWordsSchema = z.partialRecord(
+  languages,
+  useSchema.extend({ line: useSchema.shape.line.default(null) }),
+);
 
 async function saveUseWords(
   tx: TransactionClient,
@@ -157,7 +159,7 @@ const topicId = idSchema
 
 export const productUseSet = sharedRowHandler({
   audience: "company",
-  complete: (row, values) => Promise.resolve(mergeLanguages(row, values)),
+  complete: (row, values) => Promise.resolve(mergeLanguages({ line: null }, row, values)),
   fields: { ...byLanguage(useSchema.partial().nullable()), topicId },
   load: async (db, id) => {
     const use = await findUse(db, id);
@@ -222,7 +224,7 @@ export const productUseRemoval = pageRowRemoval({
     await tx.insert(tables.productUses).values({ ...state, id, topicId: topic ? topic.id : null });
     await saveUseWords(tx, { useId: id, words: fields });
   },
-  remove: async (tx, id) => {
+  remove: async (tx, { id }) => {
     foundRow(
       await tx
         .delete(tables.productUses)
@@ -255,7 +257,7 @@ export const productUseCreate = createHandler({
     'create: { productId, words, topicId? } adds something people do with a product, last on its page, such as { "en": { "title": "Get paid on time", "line": null } }.',
   table: "product_uses",
   toFields: (row) => row,
-  undo: productUseRemoval.undoCreate,
+  undo: (db, id) => productUseRemoval.undoCreate(db, { id }),
   unit: (_id, { productId }) => ({ id: productId, kind: "product" }),
   write: async (tx, { id, row: { productId, topicId: picked, words } }) => {
     const [last] = await tx

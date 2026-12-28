@@ -24,6 +24,17 @@ msgid "Explore courses"
 msgstr "Explorer les cours"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
+#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/layout.tsx
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/layout.tsx
+#: src/app/[lang]/(app)/(directory)/brands/page.tsx
+#: src/components/brands/profile-page.tsx
+#: src/components/public/public-footer.tsx
+msgctxt "jWfWEA"
+msgid "Brands"
+msgstr "Marques"
+
+#: src/app/[lang]/(app)/(catalog)/_components/command-palette-groups.ts
 msgctxt "ng8fsM"
 msgid "Start a goal"
 msgstr "Commencer un objectif"
@@ -240,15 +251,6 @@ msgid "Mind maps"
 msgstr "Cartes mentales"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/components/brands/brand-profile-page.tsx
-#: src/components/brands/brand-search.tsx
-#: src/components/brands/brands-page.tsx
-#: src/components/public/public-footer.tsx
-msgctxt "jWfWEA"
-msgid "Brands"
-msgstr "Marques"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 #: src/app/[lang]/(app)/(stats)/layout.tsx
 #: src/app/[lang]/(app)/(stats)/stats/page.tsx
 msgctxt "H3eDAS"
@@ -390,6 +392,109 @@ msgctxt "-9qP4Y"
 msgid "open"
 msgstr "ouvrir"
 
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/(courses)/page.tsx
+msgctxt "he1P6q"
+msgid "Say what you want to do with {brand}, and get a short plan of lessons for it. Start free."
+msgstr "Dis ce que tu veux faire avec {brand} et obtiens un plan de leçons court pour y arriver. Commence gratuitement."
+
+#. A search result's title for a brand's page. {brand} is its name.
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/(courses)/page.tsx
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/(courses)/topics/[topic]/page.tsx
+msgctxt "vLm1QY"
+msgid "Learn to use {brand}"
+msgstr "Apprendre à utiliser {brand}"
+
+#. A search result's title for a company's open jobs. {brand} is its name.
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/jobs/page.tsx
+msgctxt "xTKK7D"
+msgid "Jobs at {brand}"
+msgstr ""
+
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/layout.tsx
+#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
+#: src/components/catalog-site/catalog-index.tsx
+#: src/components/catalog-site/catalog-list.tsx
+#: src/components/public/public-footer.tsx
+#: src/components/public/visitor-bar-links.tsx
+msgctxt "R85gsW"
+msgid "Courses"
+msgstr "Cours"
+
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/layout.tsx
+msgctxt "7NFfmz"
+msgid "Products"
+msgstr ""
+
+#. A page's title in its tab: who works at a company. {brand} is its name.
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/people/page.tsx
+msgctxt "Brdcfj"
+msgid "People at {brand}"
+msgstr ""
+
+#. A search result's title for the list of what a company makes.
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/products/page.tsx
+msgctxt "QduwIo"
+msgid "Products from {brand}"
+msgstr ""
+
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/jobs/[openingSlug]/page.tsx
+msgctxt "s1e4Tz"
+msgid "Get ready for this job at {brand} with a short plan of lessons and a practice interview."
+msgstr "Prépare-toi à ce poste chez {brand} avec un plan court de leçons et un entretien d’entraînement."
+
+#. [job-at-company] A search result's title for a company's job. {job} is its title.
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/jobs/[openingSlug]/page.tsx
+msgctxt "mMDwKL"
+msgid "{job} at {brand}"
+msgstr "{job} chez {brand}"
+
+#. A page's title in its tab: the jobs of the team that makes a product. {product} is its name.
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/jobs/page.tsx
+msgctxt "falxcB"
+msgid "Jobs on {product}"
+msgstr ""
+
+#. A tab on a product's page: what it is and what people do with it.
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/layout.tsx
+msgctxt "g5pX-a"
+msgid "About"
+msgstr ""
+
+#. A tab on a product's page: what's new in it.
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/layout.tsx
+msgctxt "recCg9"
+msgid "Updates"
+msgstr ""
+
+#. A search result's title for a product's page. {product} is its name.
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/page.tsx
+msgctxt "gBGqT7"
+msgid "Learn to use {product}"
+msgstr ""
+
+#. A page's title in its tab: who works on a product. {product} is its name.
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/people/page.tsx
+msgctxt "R7GKfZ"
+msgid "People who make {product}"
+msgstr ""
+
+#. A search result's title for what's new in a product. {product} is its name.
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/updates/page.tsx
+msgctxt "Lik5I_"
+msgid "What’s new in {product}"
+msgstr ""
+
+#. A search result's title for the page that lists brands.
+#: src/app/[lang]/(app)/(directory)/brands/page.tsx
+msgctxt "lSz0BT"
+msgid "Learn to use what you have, from who makes it"
+msgstr "Apprends à utiliser ce que tu as, directement auprès de ses fabricants"
+
+#: src/app/[lang]/(app)/(directory)/brands/page.tsx
+msgctxt "zd5WC5"
+msgid "Find the brands you use and follow them. Say what you want to do, and get a short plan of lessons for it."
+msgstr "Trouve les marques que tu utilises et suis-les. Dis ce que tu veux faire et obtiens un plan de leçons court pour y arriver."
+
 #: src/app/[lang]/(app)/(learn)/collection/page.tsx
 msgctxt "uK806n"
 msgid "Glasses for your buddy and a medal each time you beat the Trickster."
@@ -402,7 +507,6 @@ msgid "learn about “{title}”"
 msgstr "en apprendre plus sur « {title} »"
 
 #: src/app/[lang]/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
-#: src/components/brands/company-box.tsx
 #: src/components/marketing/marketing-sheet.tsx
 #: src/components/marketing/poster-art.tsx
 #: src/components/public/goal-form.tsx
@@ -411,7 +515,6 @@ msgid "I want to"
 msgstr "Je veux"
 
 #: src/app/[lang]/(app)/(learn)/mind-maps/[id]/own-mind-map-client.tsx
-#: src/components/brands/company-box.tsx
 #: src/components/public/goal-form.tsx
 msgctxt "publicGoal.UTU-oM"
 msgid "Build my plan"
@@ -515,7 +618,6 @@ msgid "Name"
 msgstr "Nom"
 
 #: src/app/[lang]/(app)/(settings)/profile/page.tsx
-#: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "JCIgkj"
 msgid "Username"
 msgstr "Nom d’utilisateur"
@@ -629,29 +731,14 @@ msgid "You approve changes with a passkey."
 msgstr "Tu approuves les modifications avec une clé d’accès."
 
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
-msgctxt "1SvspN"
-msgid "Checking..."
-msgstr "Vérification…"
-
-#: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
-msgctxt "9N4_rz"
-msgid "{username} is available"
-msgstr "{username} est disponible"
+msgctxt "GrnZDN"
+msgid "Saved."
+msgstr "Enregistré."
 
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "R76cpj"
 msgid "{username} is already taken"
 msgstr "{username} est déjà pris"
-
-#: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
-msgctxt "dJOFyo"
-msgid "3–30 characters. Letters a–z, numbers, and underscores only."
-msgstr "3 à 30 caractères. Lettres de a à z, chiffres et tirets bas uniquement."
-
-#: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
-msgctxt "GrnZDN"
-msgid "Saved."
-msgstr "Enregistré."
 
 #: src/app/[lang]/(app)/(settings)/profile/profile-form.tsx
 msgctxt "mwoyaZ"
@@ -1392,16 +1479,6 @@ msgctxt "mHs85k"
 msgid "This course is also in {language}."
 msgstr "Ce cours est aussi disponible en {language}."
 
-#: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
-#: src/components/brands/brand-profile-page.tsx
-#: src/components/catalog-site/catalog-index.tsx
-#: src/components/catalog-site/catalog-list.tsx
-#: src/components/public/public-footer.tsx
-#: src/components/public/visitor-bar-links.tsx
-msgctxt "R85gsW"
-msgid "Courses"
-msgstr "Cours"
-
 #. On a course's page, over its first lessons: a few minutes after starting, the learner is already doing something. <em> marks the part on its own line.
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/library-course-page.tsx
 msgctxt "marketing.bKXldE"
@@ -1441,28 +1518,6 @@ msgstr "Préparation {course} : plan de révision et leçons"
 msgctxt "_qSEiw"
 msgid "Learn {course}: online course"
 msgstr "Apprendre {course} : cours en ligne"
-
-#: src/app/[lang]/(courses)/b/[brandSlug]/page.tsx
-msgctxt "he1P6q"
-msgid "Say what you want to do with {brand}, and get a short plan of lessons for it. Start free."
-msgstr "Dis ce que tu veux faire avec {brand} et obtiens un plan de leçons court pour y arriver. Commence gratuitement."
-
-#. A search result's title for a brand's page. {brand} is its name.
-#: src/app/[lang]/(courses)/b/[brandSlug]/page.tsx
-msgctxt "vLm1QY"
-msgid "Learn to use {brand}"
-msgstr "Apprendre à utiliser {brand}"
-
-#. A search result's title for the page that lists brands.
-#: src/app/[lang]/(courses)/brands/page.tsx
-msgctxt "lSz0BT"
-msgid "Learn to use what you have, from who makes it"
-msgstr "Apprends à utiliser ce que tu as, directement auprès de ses fabricants"
-
-#: src/app/[lang]/(courses)/brands/page.tsx
-msgctxt "zd5WC5"
-msgid "Find the brands you use and follow them. Say what you want to do, and get a short plan of lessons for it."
-msgstr "Trouve les marques que tu utilises et suis-les. Dis ce que tu veux faire et obtiens un plan de leçons court pour y arriver."
 
 #: src/app/[lang]/(courses)/courses/page.tsx
 msgctxt "eaiDoo"
@@ -1914,17 +1969,6 @@ msgstr "Ta limite mensuelle est atteinte. Les images attendent qu’elle augment
 msgctxt "JXdbo8"
 msgid "Done"
 msgstr "Terminé"
-
-#: src/app/[lang]/b/[brandSlug]/jobs/[openingSlug]/page.tsx
-msgctxt "s1e4Tz"
-msgid "Get ready for this job at {brand} with a short plan of lessons and a practice interview."
-msgstr "Prépare-toi à ce poste chez {brand} avec un plan court de leçons et un entretien d’entraînement."
-
-#. [job-at-company] A search result's title for a company's job. {job} is its title.
-#: src/app/[lang]/b/[brandSlug]/jobs/[openingSlug]/page.tsx
-msgctxt "mMDwKL"
-msgid "{job} at {brand}"
-msgstr "{job} chez {brand}"
 
 #: src/app/[lang]/c/[code]/certificate-not-found.tsx
 #: src/app/[lang]/c/[code]/page.tsx
@@ -2463,128 +2507,44 @@ msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Réessayer"
 
-#: src/components/brands/brand-profile-page.tsx
+#. On the page of a brand that has no part in it: Zoonk wrote the courses. “Zoonk” is our name.
+#: src/components/brands/brand-header.tsx
+msgctxt "DedT4t"
+msgid "Courses by Zoonk"
+msgstr ""
+
+#. On the page of a brand nobody claimed, to someone who works there. It opens how to take the page over.
+#: src/components/brands/brand-header.tsx
+msgctxt "le8UtS"
+msgid "Is this your company?"
+msgstr ""
+
+#. On the page of a company nobody runs yet, to someone who works there.
+#: src/components/brands/claim-link.tsx
+msgctxt "4obLf1"
+msgid "Claim this page"
+msgstr ""
+
+#: src/components/brands/profile-menu.tsx
+msgctxt "OKhRC6"
+msgid "Share"
+msgstr ""
+
+#. Opens the site where a company teaches its customers, at its own address.
+#: src/components/brands/profile-menu.tsx
+msgctxt "SRKiHC"
+msgid "Go to its own site"
+msgstr ""
+
+#: src/components/brands/profile-page.tsx
 msgctxt "9AcATF"
 msgid "Jobs"
 msgstr "Offres d’emploi"
 
-#. On the page of a brand Zoonk wrote about, to someone who works at that company. {brand} is its name. <em> marks the part on its own line.
-#: src/components/brands/brand-profile-page.tsx
-msgctxt "hFM_Ly"
-msgid "Work at {brand}? <em>Make this page yours.</em>"
-msgstr "Tu travailles chez {brand} ? <em>Fais de cette page la tienne.</em>"
-
-#. The gray example after “I want to” in the box on a brand's page. {product} is something it makes, like “Lumen One”.
-#: src/components/brands/brand-profile-page.tsx
-msgctxt "ye9pTv"
-msgid "get started with {product}"
-msgstr "commencer avec {product}"
-
-#. The question on a brand's page. {product} is something it makes, like “Lumen One”. <em> marks the part on its own line.
-#: src/components/brands/brand-profile-page.tsx
-msgctxt "QnTVn9"
-msgid "What do you want to do <em>with {product}?</em>"
-msgstr "Que veux-tu faire <em>avec {product} ?</em>"
-
-#. Under the box on the page of a brand that didn't make it. {brand} is the company's name.
-#: src/components/brands/brand-profile-page.tsx
-msgctxt "W6aCkZ"
-msgid "Made by Zoonk, not by {brand}."
-msgstr "Créé par Zoonk, pas par {brand}."
-
-#. Under a company's courses, over a box where someone writes what they want to do instead.
-#: src/components/brands/brand-profile-page.tsx
-msgctxt "L-7uUM"
-msgid "Something else in mind?"
-msgstr "Tu pensais à autre chose ?"
-
-#. A link to the company's own learning site. {brand} is its name.
-#: src/components/brands/brand-profile-page.tsx
-msgctxt "frqbfM"
-msgid "Go to {brand}’s own page"
-msgstr "Aller sur la page créée par {brand}"
-
-#. Starts the sentence a visitor finishes in the search box on the page that lists brands, such as “I use my camera”.
-#: src/components/brands/brand-search.tsx
-msgctxt "uZ_MNg"
-msgid "I use"
-msgstr "J’utilise"
-
-#. The gray example after “I use” in the search box on the page that lists brands.
-#: src/components/brands/brand-search.tsx
-msgctxt "KY22Yg"
-msgid "my camera, my booking app…"
-msgstr "mon appareil photo, mon appli de réservation…"
-
-#. The button that searches the list of brands.
-#: src/components/brands/brand-search.tsx
-msgctxt "qbwJ1I"
-msgid "Find it"
-msgstr "Trouver"
-
-#: src/components/brands/brand-search.tsx
-msgctxt "UaRGHD"
-msgid "Made by Zoonk"
-msgstr "Créé par Zoonk"
-
-#. Shown when no brand on the list matches what the visitor typed in its search. {query} is what they typed.
-#: src/components/brands/brand-search.tsx
-msgctxt "bKArji"
-msgid "“{query}” isn’t here yet."
-msgstr "« {query} » n’est pas encore ici."
-
-#: src/components/brands/brand-search.tsx
-msgctxt "WO0oNx"
-msgid "Say what you want to do with it, and we’ll build your plan."
-msgstr "Dis ce que tu veux faire avec, et on préparera ton plan."
-
-#. Opens Zoonk's site for companies that want a page where their customers learn. “Zoonk” is our name.
-#: src/components/brands/brands-link.tsx
-msgctxt "-l-zqQ"
-msgid "Zoonk for Brands"
-msgstr "Zoonk pour les entreprises"
-
-#. The headline of the page that lists brands: learn to use a thing from the company that makes it. <em> marks the part on its own line.
-#: src/components/brands/brands-page.tsx
-#: src/lib/metadata/page-opengraph-image.tsx
-msgctxt "ggjU2f"
-msgid "Learn it from <em>who makes it.</em>"
-msgstr "Apprends à l’utiliser <em>avec ceux qui l’ont créé.</em>"
-
-#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”). It is about a camera, pictured beside the box.
-#: src/components/brands/brands-page.tsx
-msgctxt "oSyKzH"
-msgid "take sharper photos"
-msgstr "prendre des photos plus nettes"
-
-#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”). It is about a pour-over coffee maker, pictured beside the box.
-#: src/components/brands/brands-page.tsx
-msgctxt "fXwzGK"
-msgid "brew better coffee"
-msgstr "préparer un meilleur café"
-
-#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”). It is about a laptop with charts, pictured beside the box.
-#: src/components/brands/brands-page.tsx
-msgctxt "S2MbzO"
-msgid "turn my sales into charts"
-msgstr "transformer mes ventes en graphiques"
-
-#. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”). It is about a musical instrument, pictured beside the box.
-#: src/components/brands/brands-page.tsx
-msgctxt "3J-RCR"
-msgid "play my first song"
-msgstr "jouer ma première chanson"
-
-#. At the end of the page that lists brands, to a company that makes a product. <em> marks the part on its own line.
-#: src/components/brands/brands-page.tsx
-msgctxt "mk4aIR"
-msgid "Make something? <em>Teach people to use it.</em>"
-msgstr "Tu fabriques quelque chose ? <em>Apprends aux gens à l’utiliser.</em>"
-
-#: src/components/brands/company-box.tsx
-msgctxt "publicGoal.mibtMa"
-msgid "Add a file or link"
-msgstr "Fichier ou lien"
+#: src/components/brands/profile-page.tsx
+msgctxt "Tpy00S"
+msgid "People"
+msgstr ""
 
 #. Explore courses' headline: there is a course for whatever the visitor wants to learn. <em> marks the part on its own line.
 #: src/components/catalog-site/catalog-index.tsx
@@ -6967,6 +6927,12 @@ msgctxt "CRK05Z"
 msgid "Mock exams, timed like the real one"
 msgstr "Des examens blancs chronométrés comme le vrai"
 
+#. A benefit of Plus: a page about them at an address of their own. “name” stands for the person’s name in the address; “.zoonk.me” never changes.
+#: src/components/pricing/plus-benefits.tsx
+msgctxt "BO-YFZ"
+msgid "Your own page at name.zoonk.me"
+msgstr ""
+
 #: src/components/pricing/plus-benefits.tsx
 msgctxt "J84WfZ"
 msgid "Your whole study plan, with no monthly limit on lessons"
@@ -7630,6 +7596,12 @@ msgstr "Décerné pour avoir terminé toutes les leçons et tous les quiz de ce 
 msgctxt "0PhPb4"
 msgid "Awarded for finishing every lesson and quiz of a study plan on Zoonk."
 msgstr "Décerné pour avoir terminé toutes les leçons et tous les quiz d’un plan d’étude sur Zoonk."
+
+#. The headline of the page that lists brands: learn to use a thing from the company that makes it. <em> marks the part on its own line.
+#: src/lib/metadata/page-opengraph-image.tsx
+msgctxt "ggjU2f"
+msgid "Learn it from <em>who makes it.</em>"
+msgstr "Apprends à l’utiliser <em>avec ceux qui l’ont créé.</em>"
 
 #: src/lib/public/public-labels.ts
 msgctxt "3Rx6Qo"

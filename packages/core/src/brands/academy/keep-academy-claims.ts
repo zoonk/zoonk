@@ -10,13 +10,9 @@ type Source = { sourceId: string; text: string };
 
 export type ClaimedCourse = Omit<BrandAcademyCourse, "lessons"> & { lessons: AcademyPlan };
 
-type ClaimedGroup<Group extends { courses: BrandAcademyCourse[] }> = Omit<Group, "courses"> & {
-  courses: ClaimedCourse[];
-};
-
-export type ClaimedAcademy = Omit<BrandAcademy, "howTo" | "shelves"> & {
-  howTo: ClaimedGroup<BrandAcademy["howTo"][number]>[];
-  shelves: ClaimedGroup<BrandAcademy["shelves"][number]>[];
+export type ClaimedAcademy = Omit<BrandAcademy, "howTo" | "ideas"> & {
+  howTo: (Omit<BrandAcademy["howTo"][number], "courses"> & { courses: ClaimedCourse[] })[];
+  ideas: ClaimedCourse[];
 };
 
 /** A product's step nobody published stays a lesson, without what it claimed. */
@@ -56,10 +52,7 @@ export function keepAcademyClaims({
       ...group,
       courses: group.courses.map((course) => claim(course)),
     })),
-    shelves: academy.shelves.map((group) => ({
-      ...group,
-      courses: group.courses.map((course) => claim(course)),
-    })),
+    ideas: academy.ideas.map((course) => claim(course)),
   };
 }
 

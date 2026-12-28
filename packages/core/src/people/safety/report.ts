@@ -2,6 +2,7 @@ import "server-only";
 import { type Filter, db, getAddressWhere, matching, sql, tables } from "@zoonk/db";
 import { getPublicBrandWhere } from "../../brands/directory/list-brands";
 import { getSession } from "../../users/get-session";
+import { readPageOwner } from "../profile/_utils/page-owner";
 import { type OwnPageRefusal } from "../profile/write-result";
 import { loadPublicPage } from "../public/_utils/public-page";
 import { type ReportInput } from "./contract";
@@ -119,17 +120,13 @@ export async function reportPage({
 export async function askForPageReview(
   words: string,
 ): Promise<OwnPageRefusal | { status: "notFound" } | { status: "reported" }> {
-  const session = await getSession();
+  const owner = await readPageOwner();
 
-  if (!session) {
-    return { status: "unauthorized" };
+  if (owner.status !== "ready") {
+    return owner;
   }
 
-  if (session.user.isAnonymous) {
-    return { status: "accountNeeded" };
-  }
-
-  const userId = session.user.id;
+  const { userId } = owner;
 
   const profile = await db.query.profiles.findFirst({
     columns: { userId: true },

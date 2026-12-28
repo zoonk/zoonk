@@ -9,6 +9,7 @@ import { checkOwedDocuments, readDueDocuments } from "../brands/documents/start-
 import { startDueOpenings } from "../brands/openings/start-openings";
 import { findOwedLogos } from "../brands/pages/logo-sweep";
 import { startOwedBrandPages } from "../brands/pages/page-sweep";
+import { writeOwedBrandWords } from "../brands/words/start-brand-words";
 import { writeOwedSearchTexts } from "../courses/course-details-workflow";
 import { writeOwedCourseLevels } from "../courses/course-outline-workflow";
 import { checkOwnDomains } from "../domains/domain-sweep";
@@ -242,6 +243,7 @@ function sweep() {
     brandLogos: findOwedLogos(),
     brandOpenings: startDueOpenings(),
     brandPages: startOwedBrandPages(),
+    brandWords: writeOwedBrandWords(),
     checks: checkFreshness(),
     courseLevels: writeOwedCourseLevels(),
     courseReleases: updateCoursesBehind(),

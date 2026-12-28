@@ -14,7 +14,7 @@ type Props = PageProps<"/[host]/[lang]/dashboard/settings/page">;
 async function YourPage({ searchParams }: Pick<Props, "searchParams">) {
   const { language } = await searchParams;
 
-  const { company, courses, languages, page, role, topics } = readyOrMissing(
+  const { company, courses, languages, links, page, role, topics } = readyOrMissing(
     await getBrandPage({ language: toSearchText(language) }),
   );
 
@@ -29,6 +29,7 @@ async function YourPage({ searchParams }: Pick<Props, "searchParams">) {
       courses={courses}
       key={page.language}
       languages={languages}
+      links={links}
       page={page}
       title={await getAcademyName({ company: company.name, locale: await getAppLocale() })}
       topics={topics}

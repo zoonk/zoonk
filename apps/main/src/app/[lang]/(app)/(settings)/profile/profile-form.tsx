@@ -1,24 +1,15 @@
 "use client";
 
 import { isNameChangeTooLong } from "@zoonk/auth/name-rules";
-import { USERNAME_MAX_LENGTH, USERNAME_MIN_LENGTH } from "@zoonk/auth/username-rules";
-import {
-  type UsernameStatus as UsernameStatusType,
-  useUsernameAvailability,
-} from "@zoonk/core/auth/hooks/use-username-availability";
+import { useUsernameAvailability } from "@zoonk/core/auth/hooks/use-username-availability";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
+import { UsernameField } from "@zoonk/learn/account/username-field";
+import { useFrameLearner } from "@zoonk/learner-web/components/learner/learner-seed-provider";
 import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-  InputGroupText,
-} from "@zoonk/ui/components/input-group";
-import { Spinner } from "@zoonk/ui/components/spinner";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { parseFormField } from "@zoonk/utils/form";
@@ -27,77 +18,6 @@ import { useExtracted } from "next-intl";
 import { useActionState, useId, useState } from "react";
 import { type ProfileFormStatus, profileFormAction } from "./actions";
 import { CertificateNamePreview, PROFILE_FORM_CLASS } from "./certificate-name-preview";
-
-/** Nothing while the username is fine as it is; its rules only once it breaks one. */
-function UsernameHint({ status, username }: { status: UsernameStatusType; username: string }) {
-  const t = useExtracted();
-
-  if (status === "idle") {
-    return null;
-  }
-
-  if (status === "checking") {
-    return (
-      <span className="inline-flex items-center gap-1">
-        <Spinner aria-hidden="true" className="size-3" />
-        {t("Checking...")}
-      </span>
-    );
-  }
-
-  if (status === "available") {
-    return <span className="text-success-text">{t("{username} is available", { username })}</span>;
-  }
-
-  if (status === "taken") {
-    return (
-      <span className="text-destructive-text">
-        {t("{username} is already taken", { username })}
-      </span>
-    );
-  }
-
-  return (
-    <span className="text-destructive-text">
-      {t("3–30 characters. Letters a–z, numbers, and underscores only.")}
-    </span>
-  );
-}
-
-function UsernameInput({
-  describedBy,
-  invalid,
-  onChange,
-  value,
-}: {
-  describedBy: string;
-  invalid: boolean;
-  onChange: (value: string) => void;
-  value: string;
-}) {
-  return (
-    <InputGroup>
-      <InputGroupAddon>
-        <InputGroupText>@</InputGroupText>
-      </InputGroupAddon>
-      <InputGroupInput
-        aria-describedby={describedBy}
-        aria-invalid={invalid}
-        autoCapitalize="none"
-        autoComplete="username"
-        autoCorrect="off"
-        id="username"
-        maxLength={USERNAME_MAX_LENGTH}
-        minLength={USERNAME_MIN_LENGTH}
-        name="username"
-        onChange={(event) => onChange(event.target.value)}
-        required
-        spellCheck={false}
-        value={value}
-      />
-    </InputGroup>
-  );
-}
 
 const initialState = { status: "idle" as ProfileFormStatus, username: "" };
 
@@ -114,7 +34,7 @@ export function ProfileForm({
   const t = useExtracted();
   const formId = useId();
   const nameHintId = useId();
-  const usernameHintId = useId();
+  const learner = useFrameLearner();
 
   const saveFailed = useChangeSaveFailed();
 
@@ -203,18 +123,13 @@ export function ProfileForm({
             )}
           </Field>
 
-          <Field>
-            <FieldLabel htmlFor="username">{t("Username")}</FieldLabel>
-            <UsernameInput
-              describedBy={usernameHintId}
-              invalid={status === "invalid" || status === "taken"}
-              onChange={setUsername}
-              value={username}
-            />
-            <FieldDescription className="empty:hidden" id={usernameHintId}>
-              <UsernameHint status={status} username={username} />
-            </FieldDescription>
-          </Field>
+          <UsernameField
+            hasPlus={learner.status === "ready" && learner.summary.tier === "plus"}
+            onChange={setUsername}
+            savedUsername={defaultUsername}
+            status={status}
+            username={username}
+          />
         </FieldGroup>
       </form>
 

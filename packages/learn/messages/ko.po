@@ -1079,10 +1079,31 @@ msgctxt "limits.m_DHa2"
 msgid "Take a short break. You can try again in {minutes, plural, one {# minute} other {# minutes}}."
 msgstr "잠깐 쉬어 보세요. {minutes, plural, other {#분}} 후에 다시 시도해 보세요."
 
+#: src/_components/sortable-groups-drag.tsx
 #: src/_components/sortable-list-drag.tsx
 msgctxt "TkDZ5b"
 msgid "Stopped moving {item}. It stays where it was."
 msgstr "{item} 항목의 이동을 취소했어요. 원래 위치에 그대로 있어요."
+
+#: src/_components/sortable-groups-drag.tsx
+msgctxt "a3yMk6"
+msgid "{item} dropped at position {position} of {group}."
+msgstr ""
+
+#: src/_components/sortable-groups-drag.tsx
+msgctxt "InmULr"
+msgid "{item} is over position {position} of {group}."
+msgstr ""
+
+#: src/_components/sortable-groups-drag.tsx
+msgctxt "m9PwVR"
+msgid "Picked up {item} at position {position} of {group}."
+msgstr ""
+
+#: src/_components/sortable-list-drag.tsx
+msgctxt "NNTjVW"
+msgid "To move an item, press Space or Enter, use the arrow keys to move it, then press Space or Enter again to drop it. Press Escape to cancel."
+msgstr "항목을 옮기려면 Space 또는 Enter를 누르고, 방향키로 위치를 정한 뒤 Space 또는 Enter를 다시 눌러 놓으세요. 취소하려면 Escape를 누르세요."
 
 #: src/_components/sortable-list-drag.tsx
 msgctxt "wTHLxD"
@@ -1098,11 +1119,6 @@ msgstr "{item} 항목이 {position}번째 위치 위에 있어요."
 msgctxt "hTsP3H"
 msgid "Picked up {item} at position {position}."
 msgstr "{item} 항목을 {position}번째 위치에서 집어 들었어요."
-
-#: src/_components/sortable-list-drag.tsx
-msgctxt "NNTjVW"
-msgid "To move an item, press Space or Enter, use the arrow keys to move it, then press Space or Enter again to drop it. Press Escape to cancel."
-msgstr "항목을 옮기려면 Space 또는 Enter를 누르고, 방향키로 위치를 정한 뒤 Space 또는 Enter를 다시 눌러 놓으세요. 취소하려면 Escape를 누르세요."
 
 #. {date} is a month and year, like "May 2026".
 #: src/_components/sources-chip.tsx
@@ -1158,6 +1174,7 @@ msgstr "이 단계를 열지 못했어요. 다시 시도해 보세요."
 #: src/language/level-test/level-test-questions.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/missions/onboarding-mission-steps.tsx
+#: src/missions/page-mission-row.tsx
 #: src/onboarding/steps/placement-waiting.tsx
 #: src/onboarding/steps/step-form.tsx
 #: src/plan/plan-bases-choices.tsx
@@ -1744,6 +1761,36 @@ msgstr "안정"
 msgctxt "V8VdhC"
 msgid "Mastered"
 msgstr "마스터"
+
+#: src/account/username-field.tsx
+msgctxt "_uOlza"
+msgid "This username can’t be a web address"
+msgstr ""
+
+#: src/account/username-field.tsx
+msgctxt "vpxZRA"
+msgid "With a subscription"
+msgstr ""
+
+#: src/account/username-field.tsx
+msgctxt "JCIgkj"
+msgid "Username"
+msgstr ""
+
+#: src/account/username-field.tsx
+msgctxt "R76cpj"
+msgid "{username} is already taken"
+msgstr ""
+
+#: src/account/username-field.tsx
+msgctxt "dJOFyo"
+msgid "3–30 characters. Letters a–z, numbers, and underscores only."
+msgstr ""
+
+#: src/account/username-field.tsx
+msgctxt "9N4_rz"
+msgid "{username} is available"
+msgstr ""
 
 #: src/appearance/appearance-screen.tsx
 msgctxt "DPBZhR"
@@ -7521,6 +7568,11 @@ msgctxt "inl5xi"
 msgid "Mission done"
 msgstr "미션 완료"
 
+#: src/missions/mission-sheet-row.tsx
+msgctxt "QwQ2nI"
+msgid "Next: {step}"
+msgstr "다음: {step}"
+
 #: src/missions/missions-row.tsx
 #: src/missions/missions-section.tsx
 #: src/missions/onboarding-missions-row.tsx
@@ -7701,11 +7753,6 @@ msgid "After a few lessons"
 msgstr "레슨 몇 개를 마친 후"
 
 #: src/missions/onboarding-missions-row.tsx
-msgctxt "QwQ2nI"
-msgid "Next: {step}"
-msgstr "다음: {step}"
-
-#: src/missions/onboarding-missions-row.tsx
 msgctxt "g5pc3a"
 msgid "Daily missions start tomorrow."
 msgstr "일일 미션은 내일부터 시작해요."
@@ -7747,6 +7794,31 @@ msgstr "모든 미션을 건너뛸까요?"
 msgctxt "v8enB4"
 msgid "Daily missions start tomorrow instead."
 msgstr "대신 일일 미션은 내일부터 시작해요."
+
+#: src/missions/page-mission-row.tsx
+msgctxt "cf6TJW"
+msgid "Say what you do"
+msgstr ""
+
+#: src/missions/page-mission-row.tsx
+msgctxt "XoZsd5"
+msgid "Add a photo"
+msgstr ""
+
+#: src/missions/page-mission-row.tsx
+msgctxt "syEQFE"
+msgid "Publish"
+msgstr ""
+
+#: src/missions/page-mission-row.tsx
+msgctxt "ljLu0h"
+msgid "Add your work"
+msgstr ""
+
+#: src/missions/page-mission-row.tsx
+msgctxt "Tgo-3c"
+msgid "Your page"
+msgstr ""
 
 #: src/mistakes/drill/drill-answer-notes.tsx
 msgctxt "EAPzKr"

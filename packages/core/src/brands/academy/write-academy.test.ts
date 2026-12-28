@@ -56,9 +56,9 @@ function mockWriter(courses: ReturnType<typeof course>[]) {
       customers: [],
       example: "get paid sooner",
       howTo: [],
+      ideas: courses,
       operated: [],
       promise: "Invoices, and how to get them paid.",
-      shelves: [{ courses, for: "Freelancers" }],
     }),
   );
 

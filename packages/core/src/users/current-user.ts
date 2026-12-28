@@ -3,7 +3,8 @@ import { auth } from "@zoonk/auth";
 import { findAvailableUsername } from "@zoonk/auth/available-username";
 import { type ProfileUpdate } from "@zoonk/auth/profile-update";
 import { normalizeUsername } from "@zoonk/auth/username-rules";
-import { db } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
+import { lockLearner } from "@zoonk/db/learner-writes";
 import { cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
@@ -96,6 +97,25 @@ async function checkPublicName({ update, userId }: { update: ProfileUpdate; user
   return true;
 }
 
+/**
+ * After the new name is saved. A page published while it was being saved shows a name nothing
+ * checked, so it goes private again, and its owner's next Publish checks them together.
+ */
+async function settlePublicName({ isChecked, userId }: { isChecked: boolean; userId: string }) {
+  await db.transaction(async (tx) => {
+    await lockLearner(tx, { userId });
+
+    if (!isChecked) {
+      await tx
+        .update(tables.profiles)
+        .set({ publishedAt: null })
+        .where(matching.profiles({ publishedAt: { isNotNull: true }, userId }));
+    }
+
+    await owePageNotice(tx, { userId });
+  });
+}
+
 /** Requires sign-in; throws `NameRefusedError` for a name a public page can't have. Updates through Better Auth and returns the fresh account after cache invalidation. */
 export async function updateCurrentUser({ input }: { input: ProfileUpdate }) {
   const session = await getSession();
@@ -124,9 +144,7 @@ export async function updateCurrentUser({ input }: { input: ProfileUpdate }) {
 
   await auth.api.updateUser({ body: update, headers: await headers() });
 
-  if (isPublic) {
-    await db.transaction((tx) => owePageNotice(tx, { userId: currentUser.id }));
-  }
+  await settlePublicName({ isChecked: isPublic, userId: currentUser.id });
 
   const user = await findCurrentUser(session.user.id);
 

@@ -1,6 +1,7 @@
 import "server-only";
 import { type TransactionClient, db } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
+import { settlePageMission } from "../../mission/settle-page-mission";
 import { expirePage, owePageNotice } from "../../publish/page-notice";
 import { type PageWord, checkPageWords } from "../../safety/check-page";
 import { type OwnPageWriteResult } from "../write-result";
@@ -64,19 +65,23 @@ async function runWrite({
       throw new RolledBackWriteError(result);
     }
 
-    if (!result.changed || !(await isPublic({ tx, userId }))) {
+    if (!result.changed) {
       return result;
     }
 
-    const unchecked = (result.shows ?? []).filter(
-      (word) => word.text && !checked.has(getKey(word)),
-    );
+    if (await isPublic({ tx, userId })) {
+      const unchecked = (result.shows ?? []).filter(
+        (word) => word.text && !checked.has(getKey(word)),
+      );
 
-    if (unchecked.length > 0) {
-      throw new RolledBackWriteError({ status: "unchecked", words: unchecked });
+      if (unchecked.length > 0) {
+        throw new RolledBackWriteError({ status: "unchecked", words: unchecked });
+      }
+
+      await owePageNotice(tx, { userId });
     }
 
-    await owePageNotice(tx, { userId });
+    await settlePageMission(tx, { userId });
     return result;
   });
 }

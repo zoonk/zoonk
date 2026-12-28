@@ -22894,6 +22894,59 @@
         }
       }
     },
+    "/me/page/mission/skips": {
+      "post": {
+        "description": "Stops offering to fill one's own page, for good: Today's `pageMission` is null from then on. The page stays as it is. Safe to repeat.",
+        "operationId": "skipPageMission",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Skip filling one's own page",
+        "tags": [
+          "People"
+        ],
+        "responses": {
+          "204": {
+            "description": "Skipped"
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`ACCOUNT_REQUIRED`: a guest has no page until they create an account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/page/order": {
       "put": {
         "description": "Orders one part of the page. Jobs and schools have no order of their own: their dates give it.",
@@ -25972,7 +26025,8 @@
             "name": "username",
             "schema": {
               "type": "string",
-              "minLength": 1,
+              "maxLength": 30,
+              "pattern": "^[a-z0-9_]+$",
               "description": "Without its `@`"
             },
             "required": true,
@@ -26045,7 +26099,8 @@
             "name": "username",
             "schema": {
               "type": "string",
-              "minLength": 1,
+              "maxLength": 30,
+              "pattern": "^[a-z0-9_]+$",
               "description": "Without its `@`"
             },
             "required": true,
@@ -26126,7 +26181,8 @@
             "name": "username",
             "schema": {
               "type": "string",
-              "minLength": 1,
+              "maxLength": 30,
+              "pattern": "^[a-z0-9_]+$",
               "description": "Without its `@`"
             },
             "required": true,
@@ -26209,7 +26265,8 @@
             "name": "username",
             "schema": {
               "type": "string",
-              "minLength": 1,
+              "maxLength": 30,
+              "pattern": "^[a-z0-9_]+$",
               "description": "Without its `@`"
             },
             "required": true,
@@ -26290,7 +26347,8 @@
             "name": "username",
             "schema": {
               "type": "string",
-              "minLength": 1,
+              "maxLength": 30,
+              "pattern": "^[a-z0-9_]+$",
               "description": "Without its `@`"
             },
             "required": true,
@@ -26371,7 +26429,8 @@
             "name": "username",
             "schema": {
               "type": "string",
-              "minLength": 1,
+              "maxLength": 30,
+              "pattern": "^[a-z0-9_]+$",
               "description": "Without its `@`"
             },
             "required": true,
@@ -26454,7 +26513,8 @@
             "name": "username",
             "schema": {
               "type": "string",
-              "minLength": 1,
+              "maxLength": 30,
+              "pattern": "^[a-z0-9_]+$",
               "description": "Without its `@`"
             },
             "required": true,
@@ -26523,7 +26583,8 @@
             "name": "username",
             "schema": {
               "type": "string",
-              "minLength": 1,
+              "maxLength": 30,
+              "pattern": "^[a-z0-9_]+$",
               "description": "Without its `@`"
             },
             "required": true,
@@ -26599,7 +26660,8 @@
             "name": "username",
             "schema": {
               "type": "string",
-              "minLength": 1,
+              "maxLength": 30,
+              "pattern": "^[a-z0-9_]+$",
               "description": "Without its `@`"
             },
             "required": true,
@@ -26678,7 +26740,8 @@
             "name": "username",
             "schema": {
               "type": "string",
-              "minLength": 1,
+              "maxLength": 30,
+              "pattern": "^[a-z0-9_]+$",
               "description": "Without its `@`"
             },
             "required": true,
@@ -26747,7 +26810,8 @@
             "name": "username",
             "schema": {
               "type": "string",
-              "minLength": 1,
+              "maxLength": 30,
+              "pattern": "^[a-z0-9_]+$",
               "description": "Without its `@`"
             },
             "required": true,
@@ -107422,6 +107486,15 @@
               }
             ]
           },
+          "pageMission": {
+            "nullable": true,
+            "description": "Offered from the first finished lesson, whatever the goal, until every step is done or it's skipped, and never again after. Null for a guest",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PageMission"
+              }
+            ]
+          },
           "progress": {
             "nullable": true,
             "description": "The goal's measure. Null for a quick explanation",
@@ -107627,6 +107700,7 @@
           "next",
           "notice",
           "onboardingMissions",
+          "pageMission",
           "progress",
           "rebuild",
           "sourceChange",
@@ -107651,6 +107725,47 @@
         },
         "required": [
           "minutes"
+        ],
+        "additionalProperties": false
+      },
+      "PageMission": {
+        "type": "object",
+        "properties": {
+          "steps": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PageMissionStep"
+            },
+            "description": "In order: a job or a school, the line under their name, a photo of theirs, and publishing, which someone who isn't an adult yet doesn't have"
+          }
+        },
+        "required": [
+          "steps"
+        ],
+        "additionalProperties": false,
+        "description": "Filling one's own page, step by step"
+      },
+      "PageMissionStep": {
+        "type": "object",
+        "properties": {
+          "isDone": {
+            "type": "boolean",
+            "description": "Their page has it now"
+          },
+          "key": {
+            "type": "string",
+            "enum": [
+              "work",
+              "line",
+              "photo",
+              "publish"
+            ]
+          }
+        },
+        "required": [
+          "isDone",
+          "key"
         ],
         "additionalProperties": false
       },

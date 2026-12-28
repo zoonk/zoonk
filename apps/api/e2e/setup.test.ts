@@ -132,6 +132,50 @@ test.describe("Profile Setup Flow", () => {
     await cleanupVerifications(email);
   });
 
+  test("a username somebody has can't be chosen, and a free one is saved as typed", async ({
+    page,
+  }) => {
+    const prefix = `e2echosen${Date.now()}`;
+    const email = `${prefix}@zoonk.test`;
+    const taken = `${prefix}_taken`;
+
+    await db
+      .insert(tables.users)
+      .values({ email: `other-${email}`, emailVerified: true, name: "Other", username: taken });
+
+    await signInToSetup({ email, page });
+
+    const username = page.getByRole("textbox", { name: "Username" });
+    const submit = page.getByRole("button", { name: /^continue$/iu });
+
+    await expect(username).toHaveValue(prefix);
+
+    await expectHydrated(username);
+    await page.getByRole("textbox", { exact: true, name: "Name" }).fill("Ana Souza");
+    await username.fill(taken);
+
+    await expect(page.getByText(`${taken} is already taken`)).toBeVisible();
+    await expect(submit).toBeDisabled();
+
+    await username.fill(`${prefix}_ana`);
+
+    await expect(page.getByText(`${prefix.replaceAll("_", "-")}-ana.zoonk.me`)).toBeVisible();
+
+    const handoff = page.waitForRequest((req) => {
+      const url = req.url();
+      return url.startsWith(REDIRECT_URL) && new URL(url).searchParams.has("token");
+    });
+
+    await submit.click();
+    await handoff;
+
+    const saved = foundRow(await db.query.users.findFirst({ where: { email } }));
+
+    expect(saved.username).toBe(`${prefix}_ana`);
+
+    await cleanupVerifications(email);
+  });
+
   test("a page the browser translates keeps working when React replaces the translated text", async ({
     page,
   }) => {

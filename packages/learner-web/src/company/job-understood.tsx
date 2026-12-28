@@ -55,7 +55,7 @@ export function JobUnderstood({
             {t("Fix something")}
           </OnboardingSecondaryButton>
           {closed ? (
-            closed.hasOpenJobs && <OpenJobsLink href={`/b/${company.slug}#jobs`} />
+            closed.hasOpenJobs && <OpenJobsLink href={`/b/${company.slug}/jobs`} />
           ) : (
             <PrepareAction
               busy={busy}

@@ -20,6 +20,33 @@ export function breadcrumbJsonLd(items: Named[]): JsonLdObject {
   };
 }
 
+/** Who the company is, and its own pages elsewhere. */
+export function brandJsonLd({
+  brand: { domain, line, links, logo, name },
+  url,
+}: {
+  brand: {
+    domain: string | null;
+    line: string | null;
+    links: readonly string[];
+    logo: string | null;
+    name: string;
+  };
+  url: string;
+}): JsonLdObject {
+  const pages = [...(domain ? [`https://${domain}`] : []), ...links];
+
+  return {
+    "@context": SCHEMA_CONTEXT,
+    "@type": "Organization",
+    description: line ?? undefined,
+    logo: logo ?? undefined,
+    name,
+    sameAs: pages.length > 0 ? pages : undefined,
+    url,
+  };
+}
+
 export function courseJsonLd({
   description,
   language,
