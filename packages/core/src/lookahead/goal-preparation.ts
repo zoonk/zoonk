@@ -2,7 +2,7 @@ import "server-only";
 import { db } from "@zoonk/db";
 import { getLessonGenerationStates } from "../library/generation/lesson-generation-state";
 import { type PathItem } from "../plans/path/path-item";
-import { type PathBlock, listPathStages } from "../plans/path/path-stages";
+import { type PathBlock, isPathLesson, listPathStages } from "../plans/path/path-stages";
 import { findBlockPlace, findCurrentBlock } from "../stops/_utils/current-block";
 import { getDueLongTask } from "../stops/_utils/due-long-task";
 import { type PathFacts, countStudied, loadPathFacts } from "../stops/_utils/path-facts";
@@ -14,7 +14,14 @@ import {
   hasPersonalLayer,
 } from "./session-preparation";
 
-const BLOCKS_AHEAD = 2;
+/**
+ * Written past the one being studied. A lesson takes about 2.4 minutes to write and 3.5 to finish
+ * (medians, 28 Dec 2026), so two are ready in time, and one further ahead is paid for whether or not
+ * the learner gets there.
+ */
+const LESSONS_AHEAD = 2;
+
+const OUTLINED_BLOCKS_AHEAD = 2;
 
 /** The one being studied and the one after it. */
 const COMPANY_LESSONS = 2;
@@ -40,6 +47,16 @@ function listUnoutlinedSkills(lessons: readonly PathItem[]): string[] {
   return lessons.flatMap((item) =>
     isTodo(item) && !item.lessonId && item.skillId ? [item.skillId] : [],
   );
+}
+
+/** Every lesson start asks for the next ones, so before the first start only two are written. */
+function listNextLessons(facts: PathFacts): PathItem[] {
+  const isStudying =
+    countStudied(facts.items) > 0 || facts.active.some((block) => block.startedAt !== null);
+
+  return facts.items
+    .filter((item) => isPathLesson(item) && isTodo(item))
+    .slice(0, LESSONS_AHEAD + Number(isStudying));
 }
 
 function isMockAhead({ block, facts }: { block: PathBlock<PathItem>; facts: PathFacts }): boolean {
@@ -80,10 +97,9 @@ async function prepareCompanyPlan({
 }
 
 /**
- * What a goal needs written so that finishing a block rarely meets a wait: the current block's
- * lessons now, the first lesson of each of the next two blocks in the background, the topics to
- * outline for those blocks, and a mock's paper when one comes next. A guest gets the one lesson
- * they're about to start. Workflow bridge: ids must come from preparation access.
+ * What a goal needs written so that finishing a lesson rarely meets a wait: the next lessons, the
+ * topics to outline for this block and the next two, and a mock's paper when one comes next. A guest
+ * gets the one lesson they're about to start. Workflow bridge: ids must come from preparation access.
  */
 export async function listGoalPreparation({
   goalId,
@@ -110,24 +126,15 @@ export async function listGoalPreparation({
   }
 
   const [current, ...following] = listBlocksLeft(facts);
-  const ahead = guest ? [] : following.slice(0, BLOCKS_AHEAD);
-  const open = current?.lessons.filter(isTodo) ?? [];
-  const soonLessons = (guest ? open.slice(0, 1) : open).flatMap((item) => item.lessonId ?? []);
-
-  const laterLessons = ahead.flatMap(
-    ({ lessons }) => lessons.find((item) => isTodo(item))?.lessonId ?? [],
-  );
-
-  const soon = [...new Set(soonLessons)];
-  const later = laterLessons.filter((lessonId) => !soon.includes(lessonId));
-  const plannedLessonIds = [...soon, ...later];
+  const ahead = guest ? [] : following.slice(0, OUTLINED_BLOCKS_AHEAD);
+  const next = guest ? listNextLessons(facts).slice(0, 1) : listNextLessons(facts);
+  const plannedLessonIds = [...new Set(next.flatMap((item) => item.lessonId ?? []))];
   const states = await getLessonGenerationStates(plannedLessonIds);
 
   return {
     forExam: goal.kind === "exam",
-    laterLessonIds: filterUnwritten({ lessonIds: later, states }),
     // A guest's next lesson goes through its request, which can also retry a failed run.
-    lessonIds: guest ? soon : filterUnwritten({ lessonIds: soon, states }),
+    lessonIds: guest ? plannedLessonIds : filterUnwritten({ lessonIds: plannedLessonIds, states }),
     mockAhead: !guest && current !== undefined && isMockAhead({ block: current, facts }),
     personalized:
       !guest && plannedLessonIds.length > 0 && (await hasPersonalLayer({ goal, userId })),
