@@ -51,7 +51,7 @@ struct SkillTestTalk: View {
               Text(verbatim: character.name).typeStyle(.section)
               Text(verbatim: character.role).typeStyle(.meta).foregroundStyle(.mutedForeground)
             }.frame(maxWidth: .infinity).padding(.vertical, 36)
-          }.scenePadding().readableColumn(600)
+          }.frame(maxWidth: 600).scenePadding()
         }
       }
     }.bottomBar {

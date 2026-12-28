@@ -166,39 +166,40 @@ struct SkillTestRun: View {
   }
 
   private var pauseOrFinish: some View {
-    VStack(alignment: .leading, spacing: 20) {
-      if stopped {
-        VStack(alignment: .leading, spacing: 8) {
-          SkillTestHeading(target: test.target, title: test.title)
-          Text("We had a problem, so your time stopped.", tableName: "SkillTest").foregroundStyle(
-            .mutedForeground)
-        }
-        VStack(alignment: .leading, spacing: 8) {
-          BigQuantity(
-            testMinutes(Int(ceil(Double(test.secondsLeft ?? 0) / 60))), style: .poster(72))
-          Text("time left", tableName: "Mock").foregroundStyle(.mutedForeground)
-        }
-      } else {
-        if overtime || (deadline?.timeIntervalSinceNow ?? 1) <= 0 {
-          Text("Time’s up", tableName: "SkillTest").typeStyle(.pageTitle)
+    ScrollView {
+      VStack(alignment: .leading, spacing: 20) {
+        if stopped {
+          VStack(alignment: .leading, spacing: 8) {
+            SkillTestHeading(target: test.target, title: test.title)
+            Text("We had a problem, so your time stopped.", tableName: "SkillTest").foregroundStyle(
+              .mutedForeground)
+          }
+          VStack(alignment: .leading, spacing: 8) {
+            BigQuantity(
+              testMinutes(Int(ceil(Double(test.secondsLeft ?? 0) / 60))), style: .poster(72))
+            Text("time left", tableName: "Mock").foregroundStyle(.mutedForeground)
+          }
         } else {
-          Text("That’s everything", tableName: "SkillTest").typeStyle(.pageTitle)
+          if overtime || (deadline?.timeIntervalSinceNow ?? 1) <= 0 {
+            Text("Time’s up", tableName: "SkillTest").typeStyle(.pageTitle)
+          } else {
+            Text("That’s everything", tableName: "SkillTest").typeStyle(.pageTitle)
+          }
+          Text("Your answers are saved.", tableName: "SkillTest").foregroundStyle(.mutedForeground)
         }
-        Text("Your answers are saved.", tableName: "SkillTest").foregroundStyle(.mutedForeground)
+      }.frame(maxWidth: 600, alignment: .leading).scenePadding()
+    }
+    .bottomBar {
+      retry
+      PracticeMainButton(
+        title: stopped
+          ? LocalizedStringResource("Go on", table: "SkillTest")
+          : LocalizedStringResource("See result", table: "SkillTest"), isBusy: request.isRunning,
+        isDisabled: failure != nil
+      ) {
+        send(stopped ? .resume : .finish)
       }
-    }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).scenePadding()
-      .readableColumn(600)
-      .bottomBar {
-        retry
-        PracticeMainButton(
-          title: stopped
-            ? LocalizedStringResource("Go on", table: "SkillTest")
-            : LocalizedStringResource("See result", table: "SkillTest"), isBusy: request.isRunning,
-          isDisabled: failure != nil
-        ) {
-          send(stopped ? .resume : .finish)
-        }
-      }
+    }
   }
 
   private func questionPage(_ question: PracticeQuestion) -> some View {

@@ -172,7 +172,7 @@ private struct SkillTestStart: View {
                 }.disabled(starting.isRunning)
               }
             }
-          }.frame(maxWidth: .infinity, alignment: .leading).scenePadding().readableColumn(600)
+          }.frame(maxWidth: 600, alignment: .leading).scenePadding()
         }.bottomBar {
           if day != nil {
             PracticeMainButton(

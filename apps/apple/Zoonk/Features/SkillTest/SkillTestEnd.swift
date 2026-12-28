@@ -51,7 +51,7 @@ struct SkillTestEnd: View {
         Text("You passed", tableName: "SkillTest")
           .stageTitle(String(localized: "You passed", table: "SkillTest"), alignment: .center)
           .multilineTextAlignment(.center)
-      }.scenePadding().readableColumn(448)
+      }.frame(maxWidth: 416).scenePadding()
     }.bottomBar {
       if let issue = showing.outcome { PageIssueNote(issue: issue) }
       PracticeActionRow {
@@ -125,7 +125,7 @@ struct SkillTestEnd: View {
             }
           }
         }
-      }.frame(maxWidth: .infinity, alignment: .leading).scenePadding().readableColumn(600)
+      }.frame(maxWidth: 600, alignment: .leading).scenePadding()
     }.bottomBar {
       PracticeMainButton(title: LocalizedStringResource("Start learning", table: "SkillTest")) {
         if let lesson = result.topics.compactMap(\.lessonId).first {
