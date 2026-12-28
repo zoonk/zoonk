@@ -13,19 +13,32 @@ const COURSES_SHOWN = 6;
 /** The page shows its topics once it has this many courses, as `listCourseTopics` does. */
 const COURSES_WITH_TOPICS = 8;
 
-type Topics = EditableBrandPage["topics"];
-
 /** What narrows the courses: one field, then the page's topics. */
-function PreviewFinder({ topics }: { topics: Topics }) {
+function PreviewFinder({ courses, topics }: Pick<EditableBrandPage, "courses" | "topics">) {
   const t = useExtracted();
 
-  const all = {
-    id: "all",
-    name: t({
-      description: "The first in a row of topics over a company's courses: shows every course.",
-      message: "All",
-    }),
-  };
+  const chips = [
+    {
+      id: "all",
+      name: t({
+        description: "The first in a row of topics over a company's courses: shows every course.",
+        message: "All",
+      }),
+    },
+    ...(courses.some(({ kind }) => kind === "howTo")
+      ? [
+          {
+            id: "start",
+            name: t({
+              description:
+                "The first topic of a company's courses, which teach how to use its products, in order.",
+              message: "Start here",
+            }),
+          },
+        ]
+      : []),
+    ...topics,
+  ];
 
   return (
     <span className="flex flex-col gap-3">
@@ -40,9 +53,9 @@ function PreviewFinder({ topics }: { topics: Topics }) {
         </span>
         <PaperclipIcon className="size-4 shrink-0" />
       </span>
-      {topics.length > 0 && (
+      {courses.length >= COURSES_WITH_TOPICS && (
         <span className="flex gap-1.5 overflow-hidden">
-          {[all, ...topics].map(({ id, name }, index) => (
+          {chips.map(({ id, name }, index) => (
             <span
               className={cn(
                 "text-muted-foreground shrink-0 rounded-md border px-2 py-1 text-xs",
@@ -108,7 +121,7 @@ export function PagePreview({
         </span>
         <PreviewLinks links={links} />
       </span>
-      <PreviewFinder topics={courses.length < COURSES_WITH_TOPICS ? [] : topics} />
+      <PreviewFinder courses={courses} topics={topics} />
       <span className="grid grid-cols-3 gap-x-4 gap-y-6">
         {courses.slice(0, COURSES_SHOWN).map((course) => (
           <span className="flex min-w-0 flex-col gap-1.5" key={course.id}>

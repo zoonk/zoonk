@@ -174,6 +174,7 @@ export function UseDrawer({
         value={words.title ?? ""}
       />
       <TextField
+        isLong
         label={t({
           description:
             "A field a person can leave empty: one sentence on how a product helps with this.",
