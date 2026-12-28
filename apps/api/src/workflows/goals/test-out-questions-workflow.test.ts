@@ -8,7 +8,6 @@ import { assert, beforeEach, describe, expect, it, onTestFinished, vi } from "vi
 import {
   acceptCompany,
   payingCompany,
-  setAiPrice,
 } from "../../../../../packages/core/src/_test-utils/company-learner";
 import { mockSession } from "../../../../../packages/core/src/_test-utils/mock-session";
 import { learnerGoalFixture } from "../../../../../packages/core/src/learner/_test-utils/learner-goal";
@@ -260,8 +259,6 @@ describe(testOutQuestionsWorkflow, () => {
   });
 
   it("puts a company's learner's questions on its hold, and ends it even when none is written", async () => {
-    setAiPrice();
-
     onTestFinished(() => {
       vi.unstubAllEnvs();
     });

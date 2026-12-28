@@ -3,7 +3,7 @@ import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { after } from "next/server";
 import { beforeEach, describe, expect, it } from "vitest";
-import { payingCompany, setAiPrice } from "../../_test-utils/company-learner";
+import { payingCompany } from "../../_test-utils/company-learner";
 import { MICROS_PER_DOLLAR, SUBSCRIPTION_MICROS } from "../billing/_utils/bill-amounts";
 import { academyCompany, academyCourseFixture } from "./_test-utils/academy-course";
 import { mockVisitor } from "./_test-utils/company-requests";
@@ -118,9 +118,7 @@ async function expectOneStarted(place: Place, users: readonly User[], refused: s
 }
 
 describe("a start nobody can pay for", () => {
-  beforeEach(() => {
-    setAiPrice();
-  });
+  beforeEach(() => {});
 
   it.each([
     [

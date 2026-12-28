@@ -2820,11 +2820,6 @@ msgctxt "Poq8aW"
 msgid "Make someone else an owner first."
 msgstr "먼저 다른 사람을 소유자로 지정하세요."
 
-#: src/components/dashboard/use-brand-action.ts
-msgctxt "e5Lw9y"
-msgid "Subscribing isn’t open yet. Try again soon."
-msgstr "아직 구독을 시작할 수 없어요. 잠시 후 다시 시도해 보세요."
-
 #: src/components/dashboard/weekly-finishers.tsx
 msgctxt "irFBKn"
 msgid "Last 7 days"

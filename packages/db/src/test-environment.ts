@@ -53,8 +53,6 @@ export function getTestEnvironment(mode: "test" | "e2e"): TestEnvironment {
     DATABASE_URL: url,
     DATABASE_URL_UNPOOLED: url,
     MAIN_APP_URL: NO_APP_URL,
-    // An invented price, so a company can pay in the browser suites. Other tests set their own.
-    ...(mode === "e2e" && { BRAND_AI_PRICE: "2" }),
     ...readEnvironment(resolve(directory, `.env.${mode}`)),
   };
 

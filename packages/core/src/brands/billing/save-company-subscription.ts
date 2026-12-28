@@ -7,6 +7,7 @@ import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { sitePageTags } from "../sites/get-site";
 import { COMPANY_PLAN } from "./_utils/company-plan";
+import { fetchAiPriceMicros } from "./_utils/company-price";
 import { lockBill, lockPlan } from "./_utils/lock-bill";
 import { openPeriod } from "./_utils/period";
 import type Stripe from "stripe";
@@ -90,16 +91,20 @@ async function saveRead(tx: TransactionClient, subscription: Stripe.Subscription
     return null;
   }
 
-  await lockBill(tx, organizationId);
-
   const saved = await tx.query.subscriptions.findFirst({
     where: { provider: "stripe", stripeSubscriptionId: subscription.id },
   });
 
+  // Kept for the plan's life, so a new price in Stripe is only for plans that start after it. Asked
+  // before the bill's lock, which learners' starts wait for.
+  const aiPriceMicros = saved?.aiPriceMicros ?? (await fetchAiPriceMicros(subscription));
+
+  await lockBill(tx, organizationId);
+
   await (saved
     ? tx
         .update(tables.subscriptions)
-        .set(row)
+        .set({ ...row, aiPriceMicros })
         .where(eq(tables.subscriptions.id, saved.id))
         .returning()
         .then(foundRow)
@@ -107,6 +112,7 @@ async function saveRead(tx: TransactionClient, subscription: Stripe.Subscription
         .insert(tables.subscriptions)
         .values({
           ...row,
+          aiPriceMicros,
           billingInterval: "month",
           plan: COMPANY_PLAN.name,
           provider: "stripe",

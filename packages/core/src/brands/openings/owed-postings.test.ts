@@ -2,9 +2,9 @@ import { randomUUID } from "node:crypto";
 import { type ReadJobPosting, readJobPosting } from "@zoonk/ai/tasks/brands/read-job-posting";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { taskResult } from "@zoonk/testing/task-result";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
-import { payingCompany, setAiPrice } from "../../_test-utils/company-learner";
+import { payingCompany } from "../../_test-utils/company-learner";
 import { servePage } from "../../_test-utils/served-pages";
 import { publishBrandChanges } from "../changes/publish-brand-changes";
 import { getBrandOpening } from "./get-openings";
@@ -69,8 +69,6 @@ function listOpenings(organizationId: string) {
 }
 
 describe("Postings a model still has to read", () => {
-  beforeEach(() => setAiPrice());
-
   it("makes a job of a page that never said it's one, once for the same words", async () => {
     const { organizationId, url } = await hiringCompany();
     servePage("<body>Workshop Mechanic. Copperhill. You repair brakes.</body>", "text/html");

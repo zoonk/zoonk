@@ -1,6 +1,5 @@
 import "server-only";
 import { db, foundRow, jsonAt } from "@zoonk/db";
-import { readAiPrice } from "./_utils/ai-price";
 import { LESSON_HOLD_MICROS, toWorkKey } from "./_utils/bill-amounts";
 import { type CompanyWork, holdCompanyWork } from "./hold-company-work";
 
@@ -10,8 +9,7 @@ function toRewriteWork(fixId: string): string {
 
 /**
  * Before a lesson an admin approved to be written again is opened. The company agreed to pay for
- * it, so with a full limit, or once its plan ended, the lesson stays as it is. `holdId` is null
- * only where AI usage has no price.
+ * it, so with a full limit, or once its plan ended, the lesson stays as it is.
  */
 export async function holdApprovedRewrite({
   fixId,
@@ -19,13 +17,7 @@ export async function holdApprovedRewrite({
 }: {
   fixId: string;
   lessonId: string;
-}): Promise<{ holdId: string | null; status: "ready" } | { status: "waiting" }> {
-  const price = readAiPrice();
-
-  if (price === null) {
-    return { holdId: null, status: "ready" };
-  }
-
+}): Promise<{ holdId: string; status: "ready" } | { status: "waiting" }> {
   const { organizationId } = foundRow(
     await db.query.contentFixes.findFirst({
       columns: { organizationId: true },
@@ -35,9 +27,9 @@ export async function holdApprovedRewrite({
 
   const work: CompanyWork = organizationId
     ? await holdCompanyWork({
-        costMicros: Math.ceil(LESSON_HOLD_MICROS / price),
         id: toRewriteWork(fixId),
         lessonId,
+        micros: LESSON_HOLD_MICROS,
         organizationId,
       })
     : { status: "unpaid" };

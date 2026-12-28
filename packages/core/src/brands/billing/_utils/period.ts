@@ -47,6 +47,21 @@ export async function findNextPeriod(
   return next?.subscriptionId === period.subscriptionId ? next : null;
 }
 
+/** What the month's plan pays for a dollar of our AI, in micros. Null until Stripe was asked for it. */
+export async function readAiPrice(
+  tx: TransactionClient,
+  { subscriptionId }: Pick<BrandPeriod, "subscriptionId">,
+): Promise<number | null> {
+  const plan = foundRow(
+    await tx.query.subscriptions.findFirst({
+      columns: { aiPriceMicros: true },
+      where: { id: subscriptionId },
+    }),
+  );
+
+  return plan.aiPriceMicros;
+}
+
 export async function readLimit(
   tx: TransactionClient,
   organizationId: string,
