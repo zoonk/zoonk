@@ -1,6 +1,6 @@
 "use client";
 
-import { showComingDay } from "@/lib/school-clock";
+import { showNearDay } from "@/lib/school-clock";
 import { getGivenPath, getTestPath } from "@/lib/school-paths";
 import { getSchoolSubject } from "@/lib/school-subject";
 import { readName } from "@zoonk/core/schools/places/read-name";
@@ -39,7 +39,7 @@ export function ClassWorkList({
       : t({
           description: "When work is due. {day} is a weekday or a date.",
           message: "By {day}",
-          values: { day: showComingDay({ day: dueOn, locale, today }) },
+          values: { day: showNearDay({ day: dueOn, locale, today }) },
         });
 
   if (work.length === 0) {
@@ -83,10 +83,8 @@ export function ClassWorkList({
               <span className="sr-only">
                 {t("{done, number} of {all, number} did it", { all: of, done })}
               </span>
-              <span aria-hidden="true" className="hidden sm:inline">
-                {`${done}/${of}`}
-              </span>
-              <Meter as="span" className="w-14 sm:w-32">
+              <span aria-hidden="true">{`${done}/${of}`}</span>
+              <Meter as="span" className="w-32 max-sm:hidden">
                 <MeterFill as="span" className="bg-success" share={of > 0 ? done / of : 0} />
               </Meter>
             </ListRowTrailing>

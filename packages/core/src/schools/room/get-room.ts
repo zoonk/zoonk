@@ -86,9 +86,24 @@ async function listLessonsNow(room: Seen): Promise<string[]> {
   return [...new Set([...room.lessonIds.slice(-RECENT_LESSONS).toReversed(), ...next])];
 }
 
-async function listSkills({ age, lessonIds }: { age: number; lessonIds: string[] }) {
+/** What the class can be asked about: the skill its teacher came for, and then those of its latest lessons. */
+async function listSkills({
+  age,
+  askedId,
+  lessonIds,
+}: {
+  age: number;
+  askedId: string | undefined;
+  lessonIds: string[];
+}) {
   const taught = await getLessonSkillRows(toIdKey(lessonIds));
-  const skillIds = toIdKey(taught.map(({ skillId }) => skillId));
+
+  const newest = taught.toSorted(
+    (a, b) => lessonIds.indexOf(a.lessonId) - lessonIds.indexOf(b.lessonId),
+  );
+
+  const inOrder = [...new Set(newest.map(({ skillId }) => skillId))];
+  const skillIds = toIdKey([...inOrder, ...(askedId ? [askedId] : [])]);
 
   const [names, askable] = await Promise.all([
     getSkillNameRows(skillIds),
@@ -99,14 +114,13 @@ async function listSkills({ age, lessonIds }: { age: number; lessonIds: string[]
     }),
   ]);
 
-  const newest = taught.toSorted(
-    (a, b) => lessonIds.indexOf(a.lessonId) - lessonIds.indexOf(b.lessonId),
-  );
+  const latest = inOrder.filter((id) => askable.has(id)).slice(0, MOST_SKILLS);
+  const isNew = askedId !== undefined && askable.has(askedId) && !latest.includes(askedId);
 
-  return [...new Set(newest.map(({ skillId }) => skillId))]
-    .filter((id) => askable.has(id))
-    .slice(0, MOST_SKILLS)
-    .map((id) => ({ id, name: names.find((row) => row.id === id)?.name ?? "" }));
+  return (isNew ? [askedId, ...latest] : latest).map((id) => ({
+    id,
+    name: names.find((row) => row.id === id)?.name ?? "",
+  }));
 }
 
 /** Questions sealed for the phone. The order of the choices is this set's own, and saved with it. */
@@ -271,7 +285,7 @@ export async function getRoom({
 
       const [names, skills] = await Promise.all([
         getLessonNameRows(toIdKey(lessonIds)),
-        age === null ? [] : listSkills({ age, lessonIds }),
+        age === null ? [] : listSkills({ age, askedId: skillId, lessonIds }),
       ]);
 
       const skill = skills.find(({ id }) => id === skillId) ?? skills[0];

@@ -60,6 +60,8 @@ export const assignmentSchema = givenSchema.extend({
   mayCheck: z.boolean(),
   /** What a student can be handed in for. */
   mayHandInFor: z.boolean(),
+  /** A lesson the whole class was given, which this person can go through with it on its board. */
+  mayShow: z.boolean(),
   prompt: z.string().nullable(),
   /** The questions most missed at first, each with who. */
   stuck: z.array(z.object({ id: z.string(), personIds: z.array(z.string()), text: z.string() })),

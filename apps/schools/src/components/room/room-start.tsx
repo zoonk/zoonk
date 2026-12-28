@@ -83,8 +83,8 @@ function LessonsToShow({ room: { classId, classSubjectId, lessons } }: { room: R
               <SchoolLink
                 className="flex min-h-12 items-center gap-3 py-2 text-base"
                 href={getShowLessonPath({
-                  asking: true,
                   classId,
+                  from: "asking",
                   lessonId: id,
                   subjectId: classSubjectId,
                 })}

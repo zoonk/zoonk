@@ -1,6 +1,6 @@
 "use client";
 
-import { showComingDay } from "@/lib/school-clock";
+import { showNearDay } from "@/lib/school-clock";
 import { type ToGive } from "@zoonk/core/schools/work/get-to-give";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Toggle } from "@zoonk/ui/components/toggle";
@@ -47,7 +47,13 @@ function OtherDay({
         size="lg"
         variant="outline"
       >
-        {picked ? showComingDay({ day: picked, locale, today }) : <CalendarDaysIcon />}
+        {picked ? (
+          <span className="block first-letter:uppercase">
+            {showNearDay({ day: picked, locale, today })}
+          </span>
+        ) : (
+          <CalendarDaysIcon />
+        )}
       </Toggle>
     </span>
   );
@@ -77,7 +83,9 @@ export function DueChoices({
           size="lg"
           variant="outline"
         >
-          {showComingDay({ day, locale, today })}
+          <span className="block first-letter:uppercase">
+            {showNearDay({ day, locale, today })}
+          </span>
         </Toggle>
       ))}
       <Toggle
