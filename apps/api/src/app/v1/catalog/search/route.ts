@@ -1,6 +1,6 @@
 import { withApiErrorBoundary } from "@/lib/api-handler";
 import { toCatalogSearchResponse } from "@/lib/catalog-responses";
-import { catalogSearchQuerySchema } from "@/lib/openapi/schemas/catalog-resources";
+import { catalogSearchQuerySchema } from "@/lib/openapi/schemas/catalog-search";
 import { readQueryParams } from "@/lib/request-input";
 import { searchBrandsAndProducts } from "@zoonk/core/brands/directory/list-brands";
 import { searchCatalog } from "@zoonk/core/catalog/search-catalog";
