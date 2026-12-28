@@ -7,7 +7,7 @@ import { IS_PUBLIC_PERSON } from "../_utils/page-rows";
 
 /** The name somebody goes by now, for one they left. Null unless their page is public. */
 export async function findMovedPage(username: string): Promise<string | null> {
-  "use cache: remote";
+  "use cache";
 
   const name = normalizeUsername(username);
   cacheTag(getPersonNameCacheTag(name));

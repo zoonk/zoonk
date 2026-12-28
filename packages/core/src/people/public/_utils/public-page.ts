@@ -142,7 +142,7 @@ export async function findPublicPage(where: Filter<"users">): Promise<PublicPage
 }
 
 async function readPublicPage(username: string): Promise<PublicPage | null> {
-  "use cache: remote";
+  "use cache";
   cacheTag(getPersonNameCacheTag(username));
   return findPublicPage({ username });
 }
