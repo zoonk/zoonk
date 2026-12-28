@@ -21,7 +21,7 @@ export async function loadReminderWords(locale: string) {
     lesson: t({ description: "A lesson, named in a reminder.", message: "Lesson" }),
     mistakes: t({
       description:
-        "Questions the learner got wrong on earlier days, asked again at the start of a stage, named in a reminder.",
+        "Questions the learner got wrong on earlier days, asked again, named in a reminder.",
       message: "Mistakes",
     }),
     mock: t({

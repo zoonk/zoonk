@@ -270,6 +270,7 @@ describe(getGoalNext, () => {
         datedMock: null,
         exam: null,
         fights: [],
+        mistakes: null,
         offer: null,
         returning: null,
         status: "finished",

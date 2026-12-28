@@ -1,5 +1,13 @@
 import "server-only";
-import { type Filter, type Goal, type TransactionClient, db, foundRow, tables } from "@zoonk/db";
+import {
+  type Filter,
+  type Goal,
+  type TransactionClient,
+  db,
+  eq,
+  foundRow,
+  tables,
+} from "@zoonk/db";
 import { loadPreparationInputs } from "../../preparation/_utils/load-preparation-inputs";
 import { type StudySessionRow } from "../../sessions/_utils/study-session-access";
 import { type MissionDocument } from "../../sessions/missions/catalog";
@@ -76,6 +84,27 @@ export async function ensureDayRecord(
   );
 
   return { ...record, goal };
+}
+
+/**
+ * Claims what a goal offers once a local day, on its first start or skip, so the day doesn't offer
+ * it again. Caller must hold the learner's lock.
+ */
+export async function claimForDay(
+  tx: TransactionClient,
+  {
+    claim,
+    day,
+    now,
+  }: { claim: "mistakesClaimedAt" | "reviewClaimedAt"; day: StudySessionRow; now: Date },
+) {
+  foundRow(
+    await tx
+      .update(tables.studySessions)
+      .set({ [claim]: day[claim] ?? now })
+      .where(eq(tables.studySessions.id, day.id))
+      .returning({ id: tables.studySessions.id }),
+  );
 }
 
 /**
