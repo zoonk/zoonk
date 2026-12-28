@@ -112,7 +112,7 @@ describe("a company that hasn't gone live", () => {
     const host = `learn-${randomUUID()}.example.com`;
 
     await db
-      .insert(tables.brandDomains)
+      .insert(tables.siteDomains)
       .values({ challenge: "test", hostname: host, organizationId, verifiedAt: new Date() });
 
     visitAs(stranger, { authorization: "Bearer anything", host });

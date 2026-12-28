@@ -419,7 +419,7 @@ test("a claimed page is found at the company's own address, in the languages it 
     addCourse(company),
     subscribeCompany(company.organizationId),
     db
-      .insert(tables.brandDomains)
+      .insert(tables.siteDomains)
       .values({
         challenge: randomUUID(),
         hostname,
@@ -564,7 +564,7 @@ test("a plan someone built before signing up is the paying company's, not one of
   const [subscription, domain, { cookies, userId }] = await Promise.all([
     subscribeCompany(organizationId),
     db
-      .insert(tables.brandDomains)
+      .insert(tables.siteDomains)
       .values({ challenge: randomUUID(), hostname, organizationId, verifiedAt })
       .returning()
       .then(foundRow),

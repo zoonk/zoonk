@@ -3,19 +3,28 @@ import { resolveTxt } from "node:dns/promises";
 import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
+import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
-import { pressAsOwner } from "../../_test-utils/brand-member";
-import { customHostname } from "../pages/address";
-import { findLiveSite } from "../sites/get-site";
-import { getBrandDomain } from "./actions";
-import { domainProof, refreshDomain } from "./lifecycle";
+import { pressAsOwner, signInAs } from "../_test-utils/brand-member";
+import { getBrandDomain } from "../brands/domains/actions";
+import { customHostname } from "../brands/pages/address";
+import { findLiveSite } from "../brands/sites/get-site";
+import {
+  checkOwnDomain,
+  connectOwnDomain,
+  disconnectOwnDomain,
+  getOwnDomain,
+} from "../people/addresses/own-domain";
+import { domainProof, dueDomains, refreshDomain } from "./lifecycle";
 
 vi.mock("node:dns/promises", () => ({ resolveTxt: vi.fn() }));
 
 function fakeVercel(hostname: string) {
   vi.stubEnv("BRAND_DOMAINS_TOKEN", "fake");
   vi.stubEnv("VERCEL_PROJECT_ID_SITES", "sites");
+  vi.stubEnv("PEOPLE_DOMAINS_TOKEN", "fake");
+  vi.stubEnv("VERCEL_PROJECT_ID_PEOPLE", "people");
   vi.stubEnv("VERCEL_ORG_ID", "team");
   const changes: string[] = [];
   const state = { attached: false, down: false, verified: false };
@@ -87,15 +96,15 @@ describe("Custom domains", () => {
 
     await expect(connect()).resolves.toStrictEqual({ status: "done" });
 
-    const where = { organizationId } satisfies Filter<"brandDomains">;
-    const row = foundRow(await db.query.brandDomains.findFirst({ where }));
+    const where = { organizationId } satisfies Filter<"siteDomains">;
+    const row = foundRow(await db.query.siteDomains.findFirst({ where }));
     const { id } = row;
 
     const due = () =>
       db
-        .update(tables.brandDomains)
+        .update(tables.siteDomains)
         .set({ checkedAt: null })
-        .where(matching.brandDomains(where))
+        .where(matching.siteDomains(where))
         .returning()
         .then(foundRow);
 
@@ -140,9 +149,9 @@ describe("Custom domains", () => {
     await expect(refreshDomain(id)).resolves.toBe("failing");
 
     await db
-      .update(tables.brandDomains)
+      .update(tables.siteDomains)
       .set({ checkedAt: null, failingSince: new Date(Date.now() - 3 * MS_PER_DAY) })
-      .where(matching.brandDomains(where));
+      .where(matching.siteDomains(where));
 
     await expect(refreshDomain(id)).resolves.toBe("removed");
     await expect(findLiveSite(hostname)).resolves.toBeNull();
@@ -164,7 +173,7 @@ describe("Custom domains", () => {
         await subscriptionFixture({ plan: "brand", referenceId: organization.id });
 
         return db
-          .insert(tables.brandDomains)
+          .insert(tables.siteDomains)
           .values({ challenge: randomUUID(), hostname, organizationId: organization.id })
           .returning()
           .then(foundRow);
@@ -202,11 +211,89 @@ describe("Custom domains", () => {
     expect(changes.at(-1)).toBe(`DELETE /v9/projects/sites/domains/${hostname}`);
 
     await db
-      .update(tables.brandDomains)
+      .update(tables.siteDomains)
       .set({ checkedAt: null })
-      .where(eq(tables.brandDomains.id, theirs.id));
+      .where(eq(tables.siteDomains.id, theirs.id));
 
     await expect(refreshDomain(theirs.id)).resolves.toBe("live");
+  });
+
+  it("connects a subscriber's domain to the people's project, never one a company proved", async () => {
+    const hostname = `me.${randomUUID()}.com`;
+    const { changes } = fakeVercel(hostname);
+    const [{ organization }, user] = await Promise.all([brandSiteFixture(), userFixture()]);
+    const userId = user.id;
+    await signInAs(user);
+
+    await expect(connectOwnDomain(hostname)).resolves.toStrictEqual({ status: "gone" });
+
+    const subscription = await subscriptionFixture({ plan: "plus", referenceId: userId });
+
+    const [company] = await db
+      .insert(tables.siteDomains)
+      .values({
+        challenge: randomUUID(),
+        hostname,
+        organizationId: organization.id,
+        provedAt: new Date(),
+      })
+      .returning();
+
+    await expect(connectOwnDomain(hostname)).resolves.toStrictEqual({ status: "gone" });
+
+    await db.delete(tables.siteDomains).where(eq(tables.siteDomains.id, foundRow([company]).id));
+
+    const asked = await Promise.all([connectOwnDomain(hostname), connectOwnDomain(hostname)]);
+
+    expect(asked.map(({ status }) => status).toSorted()).toStrictEqual(["done", "gone"]);
+
+    const row = foundRow(await db.query.siteDomains.findFirst({ where: { userId } }));
+
+    vi.mocked(resolveTxt).mockResolvedValue([[domainProof(row).value], ["provider-proof"]]);
+
+    await expect(checkOwnDomain()).resolves.toStrictEqual({ status: "live" });
+
+    expect(changes).toStrictEqual([
+      "POST /v10/projects/people/domains",
+      `POST /v9/projects/people/domains/${hostname}/verify`,
+    ]);
+
+    await signInAs(await userFixture());
+
+    await expect(disconnectOwnDomain(row.id)).resolves.toStrictEqual({ status: "gone" });
+
+    await signInAs(user);
+
+    await expect(getOwnDomain()).resolves.toMatchObject({ hostname, verifiedAt: expect.any(Date) });
+
+    await db.delete(tables.subscriptions).where(eq(tables.subscriptions.id, subscription.id));
+
+    await expect(checkOwnDomain()).resolves.toStrictEqual({ status: "removed" });
+    await expect(getOwnDomain()).resolves.toStrictEqual({ status: "empty" });
+
+    expect(changes.at(-1)).toBe(`DELETE /v9/projects/people/domains/${hostname}`);
+  });
+
+  it("detaches a closed account's domain after its owner is gone", async () => {
+    const hostname = `me.${randomUUID()}.com`;
+    const { changes } = fakeVercel(hostname);
+
+    const row = foundRow(
+      await db
+        .insert(tables.siteDomains)
+        .values({
+          challenge: randomUUID(),
+          hostname,
+          provedAt: new Date(),
+          removeOwedAt: new Date(),
+        })
+        .returning(),
+    );
+
+    await expect(dueDomains()).resolves.toContainEqual({ id: row.id });
+    await expect(refreshDomain(row.id)).resolves.toBe("removed");
+
+    expect(changes).toStrictEqual([`DELETE /v9/projects/people/domains/${hostname}`]);
   });
 
   it("never delegates platform names, public suffixes, credentials or wildcards", () => {
@@ -215,6 +302,7 @@ describe("Custom domains", () => {
       "zoonk.com",
       "a.zoonk.com",
       "a.zoonk.dev",
+      "ana.zoonk.me",
       "other.vercel.app",
       "co.uk",
       "*.elmpond.com",

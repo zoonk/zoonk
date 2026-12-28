@@ -143,6 +143,7 @@ const MODEL_NAMES = {
   sentences: "Sentence",
   sessions: "Session",
   sharedGrades: "SharedGrade",
+  siteDomains: "SiteDomain",
   skillOutlineAsks: "SkillOutlineAsk",
   skillPrerequisites: "SkillPrerequisite",
   skills: "Skill",

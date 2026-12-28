@@ -801,7 +801,7 @@ describe("a page given to someone else", () => {
         .returning()
         .then(foundRow),
       db
-        .insert(tables.brandDomains)
+        .insert(tables.siteDomains)
         .values({ challenge: "c", hostname: `learn.${organization.slug}.com`, organizationId })
         .returning()
         .then(foundRow),
@@ -878,7 +878,7 @@ describe("a page given to someone else", () => {
     await expect(
       Promise.all([
         db.$count(tables.oauthConsents, eq(tables.oauthConsents.referenceId, organizationId)),
-        db.$count(tables.brandDomains, eq(tables.brandDomains.organizationId, organizationId)),
+        db.$count(tables.siteDomains, eq(tables.siteDomains.organizationId, organizationId)),
         db.query.members.findMany({ columns: { userId: true }, where: { organizationId } }),
       ]),
     ).resolves.toStrictEqual([0, 0, [{ userId: winner.id }]]);

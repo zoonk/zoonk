@@ -1,4 +1,4 @@
-import { type DomainRecord } from "@zoonk/core/brands/domains/actions";
+import { type DomainRecord } from "@zoonk/core/domains/connect";
 import { Surface } from "@zoonk/learn/_components/surface";
 import { useExtracted } from "next-intl";
 import { CopyButton } from "../copy-button";

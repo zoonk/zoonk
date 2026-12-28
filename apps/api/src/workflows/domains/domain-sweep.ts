@@ -1,7 +1,7 @@
-import { dueDomains, refreshDomain } from "@zoonk/core/brands/domains/lifecycle";
 import { collectCourseContentTags } from "@zoonk/core/cache/revalidate-course-content";
-import { deliverCourseContent } from "../../_shared/course-content-notification";
-import { settle } from "../../_shared/workflow-report";
+import { dueDomains, refreshDomain } from "@zoonk/core/domains/lifecycle";
+import { deliverCourseContent } from "../_shared/course-content-notification";
+import { settle } from "../_shared/workflow-report";
 
 async function dueDomainsStep() {
   "use step";
@@ -13,11 +13,11 @@ async function checkDomainStep(id: string) {
   return collectCourseContentTags(() => refreshDomain(id));
 }
 
-export async function checkBrandDomains() {
+export async function checkOwnDomains() {
   const domains = await dueDomainsStep();
 
   await settle(
-    "brandDomains",
+    "ownDomains",
     domains.map(({ id }) => deliverCourseContent(checkDomainStep(id))),
   );
 }

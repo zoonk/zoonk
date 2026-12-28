@@ -1,7 +1,7 @@
 "use client";
 
 import { checkDomainAction } from "@/lib/dashboard/settings-actions";
-import { type DomainRecord } from "@zoonk/core/brands/domains/actions";
+import { type DomainRecord } from "@zoonk/core/domains/connect";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { Button } from "@zoonk/ui/components/button";
 import { Field, FieldLabel } from "@zoonk/ui/components/field";

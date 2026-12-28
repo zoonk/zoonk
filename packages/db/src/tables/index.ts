@@ -33,6 +33,7 @@ export * from "./profile-answers";
 export * from "./progress";
 export * from "./saved-lessons";
 export * from "./saved-mind-maps";
+export * from "./site-domains";
 export * from "./skills";
 export * from "./sources";
 export * from "./staff-jobs";

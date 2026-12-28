@@ -1,6 +1,6 @@
 import "server-only";
 import {
-  type BrandDomain,
+  type SiteDomain,
   type TransactionClient,
   db,
   eq,
@@ -13,10 +13,9 @@ import {
 import { MS_PER_DAY, MS_PER_MINUTE, MS_PER_WEEK } from "@zoonk/utils/date";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
-import { revalidateCourseContent } from "../../cache/revalidate-course-content";
-import { siteHostTag, siteTag } from "../../cache/tags";
-import { hasTxt } from "../pages/proofs";
-import { findBrandSubscription } from "../sites/subscription";
+import { hasTxt } from "../brands/pages/proofs";
+import { revalidateCourseContent } from "../cache/revalidate-course-content";
+import { type DomainOwner, getDomainApp, getDomainTags, isDomainPaid } from "./owner";
 import { detach, inspectDomain } from "./vercel";
 
 const GRACE = 2 * MS_PER_DAY;
@@ -25,7 +24,7 @@ const CHECK_WINDOW = MS_PER_DAY - POLL_INTERVAL;
 const SETUP_TTL = MS_PER_WEEK;
 const PROVIDER_TIMEOUT = 30_000;
 
-export function domainProof(row: BrandDomain) {
+export function domainProof(row: SiteDomain) {
   return {
     name: `_zoonk-challenge.${row.hostname}`,
     type: "TXT",
@@ -33,34 +32,34 @@ export function domainProof(row: BrandDomain) {
   };
 }
 
-/** In the write that takes a page from its company. `finishDomain` then lets go of the address. */
+/** In the write that takes a page from its owner. `finishDomain` then lets go of the address. */
 export async function oweDomain(
   tx: TransactionClient,
-  organizationId: string,
-): Promise<BrandDomain | null> {
+  owner: DomainOwner,
+): Promise<SiteDomain | null> {
   const [row] = await tx
-    .update(tables.brandDomains)
+    .update(tables.siteDomains)
     .set({ removeOwedAt: new Date(), verifiedAt: null })
-    .where(eq(tables.brandDomains.organizationId, organizationId))
+    .where(matching.siteDomains(owner))
     .returning();
 
   return row ?? null;
 }
 
-export async function finishDomain(row: BrandDomain): Promise<void> {
+export async function finishDomain(row: SiteDomain): Promise<void> {
   expireDomain(row);
   await tryRemoval(row.id);
 }
 
-function expireDomain(row: BrandDomain) {
-  revalidateCourseContent([siteTag(row.organizationId), siteHostTag(row.hostname)]);
+function expireDomain(row: SiteDomain) {
+  revalidateCourseContent(getDomainTags(row));
 }
 
-async function removeDomain(row: BrandDomain) {
+async function removeDomain(row: SiteDomain) {
   const removed = await db
-    .update(tables.brandDomains)
+    .update(tables.siteDomains)
     .set({ removeOwedAt: new Date(), verifiedAt: null })
-    .where(matching.brandDomains({ id: row.id, removeOwedAt: { isNull: true } }));
+    .where(matching.siteDomains({ id: row.id, removeOwedAt: { isNull: true } }));
 
   if (removed.rowCount ?? 0) {
     expireDomain(row);
@@ -72,9 +71,9 @@ async function removeDomain(row: BrandDomain) {
 async function finishRemoval(id: string) {
   await db.transaction(
     async (tx) => {
-      await tx.execute(sql`SELECT id FROM brand_domains WHERE id=${id}::uuid FOR UPDATE`);
+      await tx.execute(sql`SELECT id FROM site_domains WHERE id=${id}::uuid FOR UPDATE`);
 
-      const row = await tx.query.brandDomains.findFirst({
+      const row = await tx.query.siteDomains.findFirst({
         where: { id, removeOwedAt: { isNotNull: true } },
       });
 
@@ -83,14 +82,14 @@ async function finishRemoval(id: string) {
       }
 
       if (row.provedAt) {
-        await detach(row.hostname);
+        await detach({ app: getDomainApp(row), hostname: row.hostname });
       }
 
       foundRow(
         await tx
-          .delete(tables.brandDomains)
-          .where(eq(tables.brandDomains.id, id))
-          .returning({ id: tables.brandDomains.id }),
+          .delete(tables.siteDomains)
+          .where(eq(tables.siteDomains.id, id))
+          .returning({ id: tables.siteDomains.id }),
       );
     },
     { timeoutMs: PROVIDER_TIMEOUT },
@@ -105,11 +104,11 @@ async function tryRemoval(id: string) {
   const { error } = await safeAsync(() => finishRemoval(id));
 
   if (error) {
-    logWarning("A company's own address couldn't be detached yet:", error);
+    logWarning("Somebody's own address couldn't be detached yet:", error);
   }
 }
 
-async function checkAddress(row: BrandDomain, now: Date) {
+async function checkAddress(row: SiteDomain, now: Date) {
   const { id, hostname } = row;
   const ours = await hasTxt(domainProof(row));
 
@@ -120,10 +119,10 @@ async function checkAddress(row: BrandDomain, now: Date) {
   if (!row.provedAt) {
     const proved = await safeAsync(() =>
       db
-        .update(tables.brandDomains)
+        .update(tables.siteDomains)
         .set({ provedAt: now })
         .where(
-          matching.brandDomains({ id, provedAt: { isNull: true }, removeOwedAt: { isNull: true } }),
+          matching.siteDomains({ id, provedAt: { isNull: true }, removeOwedAt: { isNull: true } }),
         ),
     );
 
@@ -142,9 +141,9 @@ async function checkAddress(row: BrandDomain, now: Date) {
 
   const status = await db.transaction(
     async (tx) => {
-      await tx.execute(sql`SELECT id FROM brand_domains WHERE id=${id}::uuid FOR UPDATE`);
+      await tx.execute(sql`SELECT id FROM site_domains WHERE id=${id}::uuid FOR UPDATE`);
 
-      const fresh = await tx.query.brandDomains.findFirst({
+      const fresh = await tx.query.siteDomains.findFirst({
         where: { id, removeOwedAt: { isNull: true } },
       });
 
@@ -153,7 +152,11 @@ async function checkAddress(row: BrandDomain, now: Date) {
       }
 
       const provider = ours
-        ? await inspectDomain(hostname, fresh.verifiedAt ? "check" : "add")
+        ? await inspectDomain({
+            app: getDomainApp(row),
+            hostname,
+            mode: fresh.verifiedAt ? "check" : "add",
+          })
         : null;
 
       const live = provider?.live;
@@ -161,10 +164,10 @@ async function checkAddress(row: BrandDomain, now: Date) {
       if (live) {
         foundRow(
           await tx
-            .update(tables.brandDomains)
+            .update(tables.siteDomains)
             .set({ failingSince: null, verifiedAt: fresh.verifiedAt ?? now })
-            .where(eq(tables.brandDomains.id, id))
-            .returning({ id: tables.brandDomains.id }),
+            .where(eq(tables.siteDomains.id, id))
+            .returning({ id: tables.siteDomains.id }),
         );
 
         return "live";
@@ -179,14 +182,14 @@ async function checkAddress(row: BrandDomain, now: Date) {
 
       foundRow(
         await tx
-          .update(tables.brandDomains)
+          .update(tables.siteDomains)
           .set({
             failingSince,
             removeOwedAt: suspend ? now : null,
             verifiedAt: suspend ? null : fresh.verifiedAt,
           })
-          .where(eq(tables.brandDomains.id, id))
-          .returning({ id: tables.brandDomains.id }),
+          .where(eq(tables.siteDomains.id, id))
+          .returning({ id: tables.siteDomains.id }),
       );
 
       return suspend ? "removed" : "failing";
@@ -206,7 +209,7 @@ async function checkAddress(row: BrandDomain, now: Date) {
 }
 
 export async function refreshDomain(id: string) {
-  const row = await db.query.brandDomains.findFirst({
+  const row = await db.query.siteDomains.findFirst({
     where: { id },
     with: { organization: { columns: {}, with: { brandSite: { columns: { removedAt: true } } } } },
   });
@@ -220,9 +223,9 @@ export async function refreshDomain(id: string) {
 
   if (
     row.removeOwedAt ||
-    row.organization.brandSite?.removedAt ||
+    row.organization?.brandSite?.removedAt ||
     expired ||
-    !(await findBrandSubscription({ organizationId: row.organizationId }))
+    !(await isDomainPaid(row))
   ) {
     await removeDomain(row);
     return "removed";
@@ -231,10 +234,10 @@ export async function refreshDomain(id: string) {
   const after = new Date(now.getTime() - (row.verifiedAt ? CHECK_WINDOW : POLL_INTERVAL));
 
   const lease = await db
-    .update(tables.brandDomains)
+    .update(tables.siteDomains)
     .set({ checkedAt: now })
     .where(
-      matching.brandDomains({
+      matching.siteDomains({
         OR: [{ checkedAt: { isNull: true } }, { checkedAt: { lte: after } }],
         id,
         removeOwedAt: { isNull: true },
@@ -251,7 +254,7 @@ export async function refreshDomain(id: string) {
 export async function dueDomains() {
   const due = new Date(Date.now() - CHECK_WINDOW);
 
-  return db.query.brandDomains.findMany({
+  return db.query.siteDomains.findMany({
     columns: { id: true },
     where: {
       OR: [

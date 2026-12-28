@@ -1,7 +1,8 @@
 import "server-only";
 import { z } from "zod";
-import { toRegistrableDomain } from "../../library/products/registrable-domain";
-import { hasTxt } from "../pages/proofs";
+import { hasTxt } from "../brands/pages/proofs";
+import { toRegistrableDomain } from "../library/products/registrable-domain";
+import { type DomainApp } from "./owner";
 
 const TIMEOUT = 5000;
 const MISSING = 404;
@@ -21,22 +22,40 @@ const config = z.object({
   recommendedIPv4: z.array(z.object({ rank: z.number(), value: z.array(z.string()) })),
 });
 
-function connection() {
+/** Each project's token reaches that project alone. */
+function connection(app: DomainApp) {
   const {
-    BRAND_DOMAINS_TOKEN: token,
-    VERCEL_PROJECT_ID_SITES: project,
+    BRAND_DOMAINS_TOKEN,
+    PEOPLE_DOMAINS_TOKEN,
     VERCEL_ORG_ID: team,
+    VERCEL_PROJECT_ID_PEOPLE,
+    VERCEL_PROJECT_ID_SITES,
   } = process.env;
 
+  const { project, token } = {
+    people: { project: VERCEL_PROJECT_ID_PEOPLE, token: PEOPLE_DOMAINS_TOKEN },
+    sites: { project: VERCEL_PROJECT_ID_SITES, token: BRAND_DOMAINS_TOKEN },
+  }[app];
+
   if (!project || !token || !team) {
-    throw new Error("Missing Sites project, team or domain token");
+    throw new Error(`Missing the ${app} project, its team or its domain token`);
   }
 
   return { project: encodeURIComponent(project), team, token };
 }
 
-async function request(path: string, method = "GET", name?: string) {
-  const { team, token } = connection();
+async function request({
+  app,
+  method = "GET",
+  name,
+  path,
+}: {
+  app: DomainApp;
+  method?: "DELETE" | "GET" | "POST";
+  name?: string;
+  path: string;
+}) {
+  const { team, token } = connection(app);
   const url = new URL(path, "https://api.vercel.com");
   url.searchParams.set("teamId", team);
 
@@ -63,24 +82,36 @@ async function request(path: string, method = "GET", name?: string) {
   return method === "DELETE" ? null : (response.json() as Promise<unknown>);
 }
 
-function projectPath(hostname: string) {
-  return `/v9/projects/${connection().project}/domains/${hostname}`;
+type Address = { app: DomainApp; hostname: string };
+
+/** `add` attaches it when it isn't yet, `check` also asks to verify it, and `show` only reads. */
+type Mode = "add" | "check" | "show";
+
+function projectPath({ app, hostname }: Address) {
+  return `/v9/projects/${connection(app).project}/domains/${hostname}`;
 }
 
-export async function detach(hostname: string) {
-  await request(projectPath(hostname), "DELETE");
+export async function detach(address: Address) {
+  await request({ app: address.app, method: "DELETE", path: projectPath(address) });
 }
 
-async function readProvider(hostname: string, mode: "add" | "check" | "show") {
-  const path = projectPath(hostname);
-  const current = await request(path);
+async function readProvider({ mode, ...address }: Address & { mode: Mode }) {
+  const { app, hostname } = address;
+  const path = projectPath(address);
+  const current = await request({ app, path });
 
   if (!current && mode !== "add") {
     return null;
   }
 
   const row = projectDomain.parse(
-    current ?? (await request(`/v10/projects/${connection().project}/domains`, "POST", hostname)),
+    current ??
+      (await request({
+        app,
+        method: "POST",
+        name: hostname,
+        path: `/v10/projects/${connection(app).project}/domains`,
+      })),
   );
 
   if (row.name !== hostname) {
@@ -97,21 +128,23 @@ async function readProvider(hostname: string, mode: "add" | "check" | "show") {
     return row;
   }
 
-  const confirmed = await request(`${path}/verify`, "POST");
+  const confirmed = await request({ app, method: "POST", path: `${path}/verify` });
   return confirmed ? projectDomain.parse(confirmed) : row;
 }
 
-export async function inspectDomain(hostname: string, mode: "add" | "check" | "show") {
-  const domain = await readProvider(hostname, mode);
+export async function inspectDomain(input: Address & { mode: Mode }) {
+  const { app, hostname } = input;
+  const domain = await readProvider(input);
 
   if (!domain) {
     return { live: false, records: [] };
   }
 
   const dns = config.parse(
-    await request(
-      `/v6/domains/${hostname}/config?projectIdOrName=${connection().project}&strict=true`,
-    ),
+    await request({
+      app,
+      path: `/v6/domains/${hostname}/config?projectIdOrName=${connection(app).project}&strict=true`,
+    }),
   );
 
   const apex = toRegistrableDomain(hostname) === hostname;

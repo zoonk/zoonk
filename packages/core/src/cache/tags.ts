@@ -129,3 +129,8 @@ export function siteHostTag(hostname: string): string {
 export function companyNameTag(slug: string): string {
   return siteHostTag(`${slug}.zoonk.app`);
 }
+
+/** What others see of someone, wherever they appear. */
+export function getPersonCacheTag(userId: string): string {
+  return `person:${userId}`;
+}

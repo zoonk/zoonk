@@ -197,7 +197,7 @@ export const brandClaimDisputes = pgTable(
 );
 export type BrandClaimDispute = typeof brandClaimDisputes.$inferSelect;
 
-/** Only a verified address is exclusive, so asking for one nobody proved never blocks its owner. */
+/** Unused. Its rows moved to `site_domains`. */
 export const brandDomains = pgTable(
   "brand_domains",
   {
@@ -240,7 +240,6 @@ export const brandDomains = pgTable(
       .where(sql`(verified_at IS NOT NULL)`),
   ],
 );
-export type BrandDomain = typeof brandDomains.$inferSelect;
 
 /**
  * A name before `.zoonk.app` that a company's page had before the one in `Organization.slug`. It still

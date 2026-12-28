@@ -82,7 +82,7 @@ export async function stopSharingWithCompany({
       .set({ consentedAt: null, followAgreedAt: null, followedAt: null, newsSeenAt: null })
       .where(matching.brandPeople({ organizationId: brandId, userId }));
 
-    const domain = await tx.query.brandDomains.findFirst({
+    const domain = await tx.query.siteDomains.findFirst({
       columns: { hostname: true, verifiedAt: true },
       where: { organizationId: brandId },
     });

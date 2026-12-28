@@ -139,6 +139,7 @@ const NOT_FIXED: Record<string, string> = {
   "Skill: creating, deleting or merging": "Structure fixes rearrange existing rows only.",
   SkillOutlineAsk: ONE_LEARNERS,
   SourceLookup: "A cached search result; the Source it found is fixable.",
+  SiteDomain: "A company's or a person's own address, which they change.",
   SourceRedirect: ONE_LEARNERS,
   SourceUpload: ONE_LEARNERS,
   SpokenTake: ONE_LEARNERS,
