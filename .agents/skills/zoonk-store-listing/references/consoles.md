@@ -5,18 +5,16 @@ Use an agent with computer use in the owner's signed-in Chrome. Browser extensio
 ## App Store Connect
 
 - In **App Information**, select or add the localization and save the name and subtitle. A “name already used” warning can refer to a name shared with another of Zoonk's localizations. Reload and check both names and subtitles against the files. If both persisted and the warning cleared, keep them. Report a persistent conflict to the owner without renaming the app or filing a claim.
-- In the editable **iOS version**, save promotional text, description and keywords for each localization. When there's none, add one with the next patch number: the release renames it to its own.
+- In the editable **iOS version**, save promotional text, description and keywords for each localization. When there's none, add one with the next patch number: the app release renames it to its own.
 - Under **App Privacy**, the Privacy Policy URL has a separate editor for each language. Check it independently of the description links. Leave privacy responses and the optional privacy choices URL alone.
 
 ## App Store pictures
 
-Once you've looked at every picture of a set, store it from the capture script's `<folder>`:
+`apps/apple/store-listing/<locale>/pictures` holds what the page shows: ten screenshots each for `iphone`, `ipad` and `duo`, `header.png` and `search.png`, from the capture script's `<folder>/apple/<locale>/default/`. Clones keep them as pointers: `git lfs pull --include apps/apple/store-listing --exclude ""`.
 
-```sh
-pnpm store:pictures <folder>/apple --from <first version with these screens>
-```
-
-The command refuses a set with a missing picture or a wrong size. The next app release that has those screens uploads what changed, waits until Apple has every file, and submits. When Apple doesn't take one, the release goes out with the current pictures and its run says why.
+1. Replace the files in the pull request that changes them. Look at every one.
+2. Once a release has them, run `gh workflow run apps-pictures.yml --ref <tag>` and give the owner its link to approve. It uploads what Apple lacks and submits nothing. When Apple doesn't take some, run the failed job again.
+3. The next app release that has them puts them on the page, and takes videos off it.
 
 ## Google Play Console
 

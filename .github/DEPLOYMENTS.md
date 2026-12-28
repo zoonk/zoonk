@@ -93,7 +93,7 @@ The workflow deploys only the apps the PR changes. A change under `apps/blog` de
 
 When both deploy, the blog and API share a random newsletter signup secret for that run. The blog gets the API’s PR address at build time and sends its OIDC token with each signup. In the API project’s Trusted Sources, allow the blog’s Preview environment to call Preview. A blog-only preview has no signup form.
 
-Every preview gets its own authentication and follow-up secrets, made from its database's address and shared by the four database-connected apps, and an invented `BRAND_AI_PRICE`, so a company can subscribe with a Stripe test card. Main is told its PR address as its own, because a passkey is bound to the address it was made at.
+Every preview gets its own authentication and follow-up secrets, made from its database's address and shared by the four database-connected apps. A company can subscribe there with a Stripe test card. Main is told its PR address as its own, because a passkey is bound to the address it was made at.
 
 A preview has no `*.zoonk.app`, so one address serves every company, one at a time: `https://zoonk-sites-pr-<number>-zoonk.vercel.app/?site=<slug>` opens that company's page and `/dashboard?site=<slug>` its dashboard. The choice stays in a cookie until another `?site=`. Links from the other apps already carry it, and production ignores it. A company's own domain can't be connected in a preview, Stripe's events don't reach one, and no schedule runs there.
 
@@ -124,8 +124,10 @@ Two workflows of their own ship the apps, so neither can hold back or fail a web
 **`apps-submit.yml`** runs by hand on a tag:
 
 - `protect` holds no store key. It cancels a submission still waiting for approval, checks the notes (`store-notes.mts`), tags the release's commit `ios-v*` and `android-v*`, and only then checks that the builds can read the API at production and on `main` (`check-candidate.mts`). In that order a contract change can't slip between: one merged before is on `main` when the check runs, and one merged later has CI that sees the tags.
-- `ios` and `android` wait for the owner in the `app-stores` environment, then send the build testers have to review with [fastlane](../scripts/deploy/fastlane/Fastfile). They build nothing, hold no signing key, and do nothing when the build was already sent, so a failed one can be re-run. `ios` also uploads the newest finished pictures (`store-pictures.mts`, kept on the `store-pictures` prerelease), and falls back to the live ones when Apple doesn't take them.
+- `ios` and `android` wait for the owner in the `app-stores` environment, then send the build testers have to review with [fastlane](../scripts/deploy/fastlane/Fastfile). They build nothing, hold no signing key, and do nothing when the build was already sent, so a failed one can be re-run.
 - `clean` deletes the tag of a build whose store job never started (`store-tags.mts`), since nobody has it. The next submission's `protect` does the same for a run that ended without it.
+
+**`apps-pictures.yml`** runs by hand on a tag and uploads that release's new App Store pictures to Apple's library after the owner approves. `ios` above points the page at the ones already there ([store_pictures.rb](../scripts/deploy/fastlane/store_pictures.rb)), so pictures never delay a submission.
 
 The approval is a convention for agents, not a lock: they use the owner's GitHub login, so `scripts/agents/guard-command.mts` blocks the commands that approve a deployment or change an environment.
 

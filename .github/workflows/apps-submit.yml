@@ -3,8 +3,8 @@ name: Submit Apps
 run-name: Submit ${{ github.ref_name }} to the stores
 
 # Sends the builds apps-build.yml made of a release to review, once the owner approves:
-# `gh workflow run apps-submit.yml --ref v2.14.0 -f notes="$(cat notes.json)"`. It builds nothing. The iPhone
-# app takes the newest finished pictures with it (scripts/deploy/store-pictures.mts), and never waits for new ones.
+# `gh workflow run apps-submit.yml --ref v2.14.0 -f notes="$(cat notes.json)"`. It builds and
+# uploads nothing. The App Store page gets the release's pictures that Apple already has (apps-pictures.yml).
 on:
   workflow_dispatch:
     inputs:
@@ -110,17 +110,8 @@ jobs:
             { echo "::error::$tag is gone, because this submission was refused, expired or replaced. Start a new one."; exit 1; }
       - name: Set up fastlane
         uses: ./.github/actions/setup-fastlane
-      # No finished pictures yet, or GitHub not answering, leaves the page as it is.
-      - name: Download the newest finished pictures
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p "$RUNNER_TEMP/pictures"
-          gh release download store-pictures --pattern apple.tar --output - | tar -x -C "$RUNNER_TEMP/pictures" ||
-            { echo "::warning::No finished pictures to upload."; rm -rf "$RUNNER_TEMP/pictures"; }
       - name: Submit the tested build to the App Store
         env:
-          PICTURES: ${{ runner.temp }}/pictures
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
