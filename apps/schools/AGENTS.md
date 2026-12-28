@@ -41,7 +41,7 @@ Everyone in a school. Its public pages are static; the rest is signed in.
 - **Say what a school gets, never how it's made,** such as content written on demand.
 - **The pages' pictures** are the studio's `school-*` screens, listed in `src/lib/pieces.ts`. After changing one, or translating its words, run `pnpm --filter studio studio` and `pnpm --filter studio marketing:site-stills --site schools --base http://127.0.0.1:5199`.
 - **Read the session inside a `Suspense`,** never in a layout or at a page's top. A page nobody signed in to shows `SignInGate` under its title. A cookie, header or parameter a page reads is named in the root layout's `instant` sample.
-- **A class as faces, skills or days is drawn once,** in `components/class`: `FaceGrid` (faces to tap, by thumb or by typing a name), `SkillCells`, `DayCells`, `Face`.
+- **A class as faces or days is drawn once,** in `components/class`: `FaceGrid` (tapped or typed), `DayCells`, `Face`. Students are named (`StudentNames`), never initials.
 - **A device keeps four things for later,** sealed and two days at most: attendance, a class's questions, tests read from paper and a student's own test ([what it keeps](src/offline/AGENTS.md)). A change that joins them goes to a route, never a Server Action.
 - **The camera is `src/camera`** for whatever a phone reads, cards and paper, and nothing keeps, draws or sends a frame ([the camera](src/camera/AGENTS.md)).
 - **A test's sheet is printed and read by `getSheetPages`** (`src/lib/tests`). Its measures never change: old sheets still get read.

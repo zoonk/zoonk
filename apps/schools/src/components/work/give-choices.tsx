@@ -166,7 +166,7 @@ export function WhoChoices({
           }))}
         />
       </Choices>
-      {kind === "picked" && (
+      {kind !== "all" && (
         <p className="text-sm" role="status">
           {format.list(
             students

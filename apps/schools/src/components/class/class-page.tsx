@@ -19,12 +19,51 @@ import { getExtracted } from "next-intl/server";
 import { nameTaught } from "../classes/to-class-groups";
 import { ClassMenu } from "./class-menu";
 
+/** What a teacher does with the class most. An empty one has nobody to give anything to. */
+async function ClassActions({
+  className,
+  seen: { hasLessons, id, may, students },
+}: {
+  className: string;
+  seen: Pick<SeenClass, "hasLessons" | "id" | "may" | "students">;
+}) {
+  const t = await getExtracted();
+
+  return (
+    <div className={className}>
+      {may.askRoom && (
+        <LearnLink
+          className={buttonVariants({ size: "lg", variant: "outline" })}
+          href={getAskPath({ classId: id })}
+        >
+          <HandIcon aria-hidden="true" data-icon="inline-start" />
+          {t({ description: "A teacher asks the whole class at once.", message: "Ask everyone" })}
+        </LearnLink>
+      )}
+      {may.giveWork && students.length > 0 && (
+        <LearnLink
+          className={buttonVariants({ size: "lg", variant: "outline" })}
+          href={getGivePath({ classId: id })}
+        >
+          <PlusIcon aria-hidden="true" data-icon="inline-start" />
+          {hasLessons
+            ? t({
+                description: "[button] A teacher gives a class something to do.",
+                message: "Give work",
+              })
+            : t("New test")}
+        </LearnLink>
+      )}
+    </div>
+  );
+}
+
 /** The top of every page about one class. */
 export async function ClassPage({
   action,
   bar,
   children,
-  seen: { hasLessons, id, languages, may, name, schoolId, students, subjects, taught },
+  seen,
   tab,
 }: {
   /** What ends the title's row, in place of attendance and giving work. */
@@ -46,6 +85,7 @@ export async function ClassPage({
     | "taught"
   >;
 }) {
+  const { hasLessons, id, languages, may, name, schoolId, students, subjects, taught } = seen;
   const [t, language] = await Promise.all([getExtracted(), getAppLocale()]);
   const words = await getSchoolWords({ language, schoolId });
 
@@ -61,36 +101,7 @@ export async function ClassPage({
       }),
   ];
 
-  // An empty class has nobody to give anything to.
-  const mayGive = may.giveWork && students.length > 0;
-
-  const actions = (may.askRoom || mayGive) && (
-    <>
-      {may.askRoom && (
-        <LearnLink
-          className={buttonVariants({ size: "lg", variant: "outline" })}
-          href={getAskPath({ classId: id })}
-        >
-          <HandIcon aria-hidden="true" data-icon="inline-start" />
-          {t({ description: "A teacher asks the whole class at once.", message: "Ask everyone" })}
-        </LearnLink>
-      )}
-      {mayGive && (
-        <LearnLink
-          className={buttonVariants({ size: "lg", variant: "outline" })}
-          href={getGivePath({ classId: id })}
-        >
-          <PlusIcon aria-hidden="true" data-icon="inline-start" />
-          {hasLessons
-            ? t({
-                description: "[button] A teacher gives a class something to do.",
-                message: "Give work",
-              })
-            : t("New test")}
-        </LearnLink>
-      )}
-    </>
-  );
+  const hasActions = !action && (may.askRoom || (may.giveWork && students.length > 0));
 
   return (
     <PlaceChildPage
@@ -101,12 +112,13 @@ export async function ClassPage({
       }}
       bar={bar}
       action={
-        action ?? (actions && <div className="flex shrink-0 gap-2 max-sm:hidden">{actions}</div>)
+        action ??
+        (hasActions && <ClassActions className="flex shrink-0 gap-2 max-sm:hidden" seen={seen} />)
       }
       subtitle={subtitle.filter(Boolean).join(" · ")}
       title={name}
     >
-      {actions && !action && <div className="flex gap-2 *:flex-1 sm:hidden">{actions}</div>}
+      {hasActions && <ClassActions className="flex gap-2 *:flex-1 sm:hidden" seen={seen} />}
       {(may.plan || may.seeWork || may.seeMarks) && (
         <PageTabs label={t({ description: "A page about one class.", message: "Class" })}>
           <PageTab current={tab === "students"} href={getClassPath(id)}>

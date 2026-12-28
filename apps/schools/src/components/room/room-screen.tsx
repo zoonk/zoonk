@@ -8,6 +8,7 @@ import {
   type RoomQuestion,
   type RoomRun,
   type RoomSet,
+  countAnswered,
   countBars,
   findQuestion,
   getCurrent,
@@ -19,7 +20,6 @@ import { getClassPath } from "@/lib/school-paths";
 import { type PhoneRoom, moveRoom, putRoom } from "@/offline/phone-rooms";
 import { type RoomToAsk } from "@zoonk/core/schools/room/get-room";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
-import { type TaskSegment } from "@zoonk/learn/_components/task-header";
 import { TaskActionLabel, TaskActions } from "@zoonk/learn/_components/task-layout";
 import { TaskFrame } from "@zoonk/learn/shell/task-frame";
 import { Button } from "@zoonk/ui/components/button";
@@ -34,6 +34,7 @@ import { RoomCardsScreen } from "./room-cards-screen";
 import { RoomEnd } from "./room-end";
 import { RoomQuestionSheet } from "./room-question-sheet";
 import { RoomStart } from "./room-start";
+import { toSegments } from "./to-segments";
 import { useBoardSender, useOpenRoom, useSendRooms } from "./use-room-sync";
 
 type Playing = {
@@ -45,16 +46,6 @@ type Playing = {
   run: RoomRun;
   set: RoomSet;
 };
-
-function toSegments({ asked, length }: RoomRun): TaskSegment[] {
-  return Array.from({ length }, (_, index) => {
-    if (index === asked.length - 1) {
-      return "current";
-    }
-
-    return index < asked.length ? "done" : "ahead";
-  });
-}
 
 /** In a race by hands, how many of each table got it. */
 function TableHands({ asked, onMove, room, run }: Playing) {
@@ -100,6 +91,7 @@ function QuestionScreen({ onRead, ...playing }: Playing & { onRead: () => void }
   const isHands = run.way === "hands";
   const here = room.students.filter(({ isAway }) => !isAway).length;
   const isTableRace = run.isRace && isHands;
+  const hasBars = !isTableRace && countAnswered(asked) > 0;
 
   const next = (
     <EnterButton onClick={() => onMove({ kind: "next" })}>
@@ -148,7 +140,7 @@ function QuestionScreen({ onRead, ...playing }: Playing & { onRead: () => void }
       }}
     >
       <RoomQuestionSheet
-        answer={isShown ? { bars: isTableRace ? null : countBars({ asked, question }) } : null}
+        answer={isShown ? { bars: hasBars ? countBars({ asked, question }) : null } : null}
         hands={
           isHands && !run.isRace
             ? {
