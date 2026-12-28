@@ -86,6 +86,7 @@ struct DrawnUsesRows: View {
       if let own {
         HStack(spacing: 12) {
           Image(systemName: "person")
+            .imageScale(.large)
             .foregroundStyle(.mutedForeground)
             .frame(width: 44, height: 44)
             .background(Color(.muted), in: .circle)
