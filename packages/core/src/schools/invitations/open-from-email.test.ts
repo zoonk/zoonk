@@ -115,7 +115,12 @@ describe("an invitation opened from its email", () => {
 
     signOutOfSchool();
 
-    await expect(seeInvitation(proof)).resolves.toMatchObject({ status: "ready" });
+    // Whoever the email was forwarded to since learns nothing about them.
+    await expect(seeInvitation(proof)).resolves.toMatchObject({
+      invitation: { children: [], isIn: false, jobs: [], person: null },
+      status: "ready",
+    });
+
     await expect(joinSchool(proof)).resolves.toStrictEqual(needed);
 
     await expect(joinSchool(proof, readLastMail().code)).resolves.toMatchObject({

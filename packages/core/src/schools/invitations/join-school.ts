@@ -35,7 +35,8 @@ export type SeenInvitation = {
   isIn: boolean;
   /** Nothing says whose account joins: nobody is signed in, and it wasn't opened from the email it went in. */
   needsLogin: boolean;
-  person: string;
+  /** Null for a link somebody joined with before: until they're back in, it says whose school it is and no more. */
+  person: string | null;
   jobs: SchoolJob[];
   school: { color: string | null; crestUrl: string | null; name: string };
 };
@@ -89,17 +90,25 @@ export async function seeInvitation(
       }),
     );
 
-    return {
-      children: person.children.map(({ child, relation }) => ({
-        name: getFirstName(child),
-        relation,
-      })),
-      isIn: adult?.places.some((place) => place.personId === personId) ?? false,
-      jobs: nameJobs(person.roles, school).get(personId) ?? [],
+    const isIn = adult?.places.some((place) => place.personId === personId) ?? false;
+
+    const about = {
+      isIn,
       needsLogin: adult === null && mailbox === null,
-      person: getFullName(person),
       school: { color: school.color, crestUrl: school.crestUrl, name: school.name },
     };
+
+    return found.isUsed && !isIn
+      ? { ...about, children: [], jobs: [], person: null }
+      : {
+          ...about,
+          children: person.children.map(({ child, relation }) => ({
+            name: getFirstName(child),
+            relation,
+          })),
+          jobs: nameJobs(person.roles, school).get(personId) ?? [],
+          person: getFullName(person),
+        };
   });
 
   return typeof invitation === "object" && invitation

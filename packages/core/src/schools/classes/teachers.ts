@@ -2,6 +2,7 @@ import "server-only";
 import { asc, desc, matching, sql, tables } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { refuseClosedClasses } from "../access/closed-year";
 import {
   type SchoolActor,
   defineSchoolChange,
@@ -189,12 +190,26 @@ export const setTeaching = defineSchoolChange({
   name: "setTeaching",
   output: z.object({}),
   run: async ({ actor, db, now, school }, { personId: teacherId, places }) => {
+    await refuseClosedClasses({ classIds: places.map(({ classId }) => classId), db });
     await mustBeAbleToTeach({ actor, db, now, personId: teacherId, school });
     const wanted = await findPlaces({ db, places });
 
+    // What they taught in another year stays theirs to see.
     const had = await db.query.schoolRoles.findMany({
       columns: { classId: true, classSubjectId: true, id: true },
-      where: { ...liveRole(now), personId: teacherId, role: TEACHER },
+      where: {
+        AND: [
+          {
+            OR: [
+              { schoolClass: { year: { state: "open" } } },
+              { classSubject: { schoolClass: { year: { state: "open" } } } },
+            ],
+          },
+        ],
+        ...liveRole(now),
+        personId: teacherId,
+        role: TEACHER,
+      },
     });
 
     const next = new Set(wanted.map((place) => toKey(place)));

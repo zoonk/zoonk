@@ -2,6 +2,7 @@ import { type Filter, eq, foundRow, matching, tables } from "@zoonk/db";
 import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { refuseClosedClasses } from "../access/closed-year";
 import { defineSchoolChange, refuse } from "../access/define-school-capability";
 import { type SchoolsDb } from "../access/in-schools";
 import { getSchoolDay } from "../access/school-day";
@@ -82,6 +83,8 @@ export async function giveRoleTo(
   if (endsOn && endsOn < getIsoDay({ now, timeZone: school.timeZone })) {
     return refuse("pastDay");
   }
+
+  await refuseClosedClasses({ classIds: places.map(({ classId }) => classId), db });
 
   const held = await holdRoles({ db, school });
   const shape = listSchoolRoles(held).find((known) => known.role === role);
