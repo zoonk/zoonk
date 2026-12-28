@@ -3,6 +3,7 @@ package com.zoonk.android.ui.scaffold
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -114,7 +115,8 @@ fun BottomBar(
             }.onPageSpan { span = it },
     ) {
         BoxWithConstraints {
-            val foldEnd = screenSplit(maxWidth, span)?.end ?: 0.dp
+            val split = screenSplit(maxWidth, span)
+            val foldEnd = split?.end ?: 0.dp
 
             // Placed before the bar, so Tab reaches the note's action before the buttons under it, as on the web, and drawn over the
             // bar's hairline.
@@ -148,26 +150,30 @@ fun BottomBar(
                     }
                 }
             }
-            Surface(color = tone?.barColor() ?: MaterialTheme.colorScheme.surface) {
-                Column {
-                    if (tone == null) {
-                        BarHairline(edge)
-                    } else {
-                        HorizontalDivider(thickness = TONE_LINE, color = tone.markColor())
-                    }
-                    BarBand(band, arrives, bandColumnWidth, columnAtStart, columnMargin, foldEnd)
-                    CompositionLocalProvider(LocalButtonSize provides ButtonSize.Large, LocalBarRoom provides columnMargin) {
-                        BarRow(
-                            insets =
-                                WindowInsets.safeDrawing
-                                    .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
-                                    .union(WindowInsets.ime),
-                            foldEnd = foldEnd,
-                            columnWidth = columnWidth,
-                            columnAtStart = columnAtStart,
-                            padding = PaddingValues(columnMargin),
-                            content = content,
-                        )
+            Surface {
+                Box {
+                    // The verdict is the answer's, so across two pages only the answer's page takes its color, as on the web.
+                    val answerPage = Modifier.padding(start = split?.start ?: 0.dp)
+                    tone?.let { Box(Modifier.matchParentSize().then(answerPage).background(it.barColor())) }
+                    Column {
+                        Box {
+                            BarHairline(edge)
+                            tone?.let { HorizontalDivider(answerPage, thickness = TONE_LINE, color = it.markColor()) }
+                        }
+                        BarBand(band, arrives, bandColumnWidth, columnAtStart, columnMargin, foldEnd)
+                        CompositionLocalProvider(LocalButtonSize provides ButtonSize.Large, LocalBarRoom provides columnMargin) {
+                            BarRow(
+                                insets =
+                                    WindowInsets.safeDrawing
+                                        .only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)
+                                        .union(WindowInsets.ime),
+                                foldEnd = foldEnd,
+                                columnWidth = columnWidth,
+                                columnAtStart = columnAtStart,
+                                padding = PaddingValues(columnMargin),
+                                content = content,
+                            )
+                        }
                     }
                 }
             }
