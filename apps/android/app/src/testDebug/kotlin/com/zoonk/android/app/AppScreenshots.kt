@@ -1,6 +1,7 @@
 package com.zoonk.android.app
 
 import android.content.Intent
+import android.graphics.Bitmap
 import android.net.Uri
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -49,6 +50,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowLooper
 import java.io.File
+import java.nio.ByteBuffer
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
@@ -86,6 +88,7 @@ class AppScreenshots(
 
     @Test
     fun draws() {
+        readyNativePictures()
         setWindowQualifiers(screen.qualifiers)
         RuntimeEnvironment.setFontScale(screen.fontScale)
         requested["token"]?.jsonPrimitive?.contentOrNull?.let { token ->
@@ -115,6 +118,10 @@ class AppScreenshots(
             write("${screen.name}-${index + 1}-${screen.look}", taps = index + 1)
         }
     }
+
+    /** The JVM crashes when its first pictures decode at once, unless one call has set up Android's native code: https://github.com/robolectric/robolectric/issues/12044 */
+    private fun readyNativePictures() =
+        Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888).copyPixelsToBuffer(ByteBuffer.allocate(Int.SIZE_BYTES))
 
     private fun act(tap: String) {
         if ('=' in tap) {
