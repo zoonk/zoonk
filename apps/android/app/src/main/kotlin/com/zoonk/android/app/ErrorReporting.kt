@@ -6,6 +6,7 @@ import android.net.NetworkCapabilities
 import com.zoonk.android.data.ShownFailureReport
 import com.zoonk.android.data.ShownFailures
 import com.zoonk.android.data.isAutomatedTestDevice
+import com.zoonk.android.data.isEmulator
 import io.sentry.Breadcrumb
 import io.sentry.Sentry
 import io.sentry.SentryEvent
@@ -18,13 +19,17 @@ import io.sentry.protocol.SentrySpan
 import java.util.regex.Pattern
 
 /**
- * Starts Sentry in release builds, the only ones that name a DSN, and never on a pre-launch robot: its network
- * refuses API calls and its device is too slow to draw, which says nothing about a learner's app.
+ * Starts Sentry in release builds, the only ones that name a DSN. An emulator runs a release being tested, by us or by
+ * Play's Pixel robots, so it reports as "release-test"; everything else keeps Sentry's default, "production". Play's
+ * other robot reports nothing: its network refuses API calls and its device is too slow to draw, which says nothing
+ * about a learner's app.
  */
 internal fun startErrorReporting(context: Context) {
-    if (BuildConfig.SENTRY_DSN.isEmpty() || context.isAutomatedTestDevice()) return
+    val emulator = isEmulator()
+    if (BuildConfig.SENTRY_DSN.isEmpty() || (context.isAutomatedTestDevice() && !emulator)) return
     SentryAndroid.init(context) { options ->
         options.dsn = BuildConfig.SENTRY_DSN
+        if (emulator) options.environment = "release-test"
         options.configureReporting(apiBaseUrl = BuildConfig.API_BASE_URL)
         // Also reports a hang the app recovers from, on Android 11 and later; iOS uses the same bar.
         options.nonFatalAnrSampleRate = 1.0

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { WORKBOOK_TYPE, makeWorkbook } from "../../_test-utils/make-workbook";
 import { readFileRows, readPastedRows } from "../../joining/list/read-rows";
+import { readEnd } from "./read-cell";
 import { readPast } from "./read-past";
 
 const TODAY = "2026-12-24";
@@ -390,6 +391,15 @@ describe("a list with a line for each training", () => {
       unclear: ["Nina Park | First aid", "Leo Martins | First aid | 3/14/62"],
       unread: [],
     });
+  });
+
+  it.each([
+    ["2027-02-29", null],
+    ["31/04/2026", null],
+    ["2027-02-28", "2027-02-28"],
+    ["06/2026", "2026-06-30"],
+  ])("reads the end %s as %s, and never as another day", (written, end) => {
+    expect(readEnd(written, "dayFirst")).toBe(end);
   });
 
   // As the empty field shows it in each language (`apps/teams/messages`).
