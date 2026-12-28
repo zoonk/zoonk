@@ -211,7 +211,11 @@ internal fun DrawnExplanationView(
                     IdeaStrip(marking, step.marks)
                     TeachingText(title, screen.text, marks = null, marksTerms = true)
                 }
-                if (part.showsTurn) key(step.id) { UseRows(screen.rows, own = actions.exampleLine(step.id).takeIf { step.hasExampleLineSlot }) }
+                if (part.showsTurn) {
+                    key(
+                        step.id,
+                    ) { UseRows(screen.rows, own = actions.exampleLine(step.id).takeIf { step.hasExampleLineSlot }) }
+                }
             }
         }
 
@@ -355,7 +359,12 @@ private fun UseRows(
         line?.let {
             ListDivider()
             ListRow(
-                headline = { RichInlineText(it, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Normal)) },
+                headline = {
+                    RichInlineText(
+                        it,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Normal, lineBreak = LineBreak.Paragraph),
+                    )
+                },
                 leading = { OwnUseMark() },
                 leadingIsGlyph = false,
             )
