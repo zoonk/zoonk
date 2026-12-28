@@ -123,7 +123,7 @@ class DrawnLessonTest {
                 .count { it == board.id },
         )
         val state = harness.viewModel.state.value!!
-        assertEquals(TaskSegment.Almost, state.screen().segments.first())
+        assertEquals(listOf(TaskSegment.Wrong) + fields.items.drop(1).map { TaskSegment.Right } + MAP, state.screen().segments)
         assertEquals(MomentScore(answered = fields.items.size, correct = fields.items.size - 1), state.score())
     }
 
@@ -137,6 +137,12 @@ class DrawnLessonTest {
         val (second, rest) = fields.items.drop(1).let { it.first() to it.drop(1) }
         val miss = fields.groups.first { it.id != second.groupId }
         rule.onNodeWithText(miss.label).performScrollTo().performClick()
+        assertEquals(
+            listOf(TaskSegment.Wrong, TaskSegment.Current) + rest.map { TaskSegment.Ahead } + MAP,
+            harness.viewModel.state.value!!
+                .screen()
+                .segments,
+        )
         assertEquals(
             """{"firstTaps":{"${opener.id}":"${wrong.id}","${second.id}":"${miss.id}"},"landed":1,"tried":["${miss.id}"]}""",
             harness.viewModel.state.value!!
@@ -186,5 +192,8 @@ class DrawnLessonTest {
 
     private companion object {
         const val FILM = 10_000L
+
+        /** The lesson's map comes after its last question. */
+        val MAP = TaskSegment.Ahead
     }
 }
