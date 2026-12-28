@@ -148,10 +148,14 @@ export function readFullTest(facts: FullTestFacts) {
   const ahead = new Set(test.topics.filter((topic) => topic.lessons > 0).map((topic) => topic.id));
 
   const isOpen = facts.turn.progress.sitting?.kind === "continuation";
+  const takesAnswers = isOpen && (facts.turn.progress.sitting?.left ?? 0) > 0;
+  const answerable = new Set(takesAnswers ? listAnswerableTopicIds(test) : []);
 
   return {
-    /** Topics an answer to the open sitting still counts for. */
-    answerableSkillIds: isOpen ? listAnswerableTopicIds(test) : [],
+    /** Questions the open sitting still takes an answer to, whichever it would ask now. */
+    answerableItemIds: facts.items
+      .filter((item) => answerable.has(item.skillId) && !item.seen && isLowGuessTap(item))
+      .map((item) => item.id),
     questions,
     shares,
     /** The topics the open sitting showed, whose lessons its end leaves out. */

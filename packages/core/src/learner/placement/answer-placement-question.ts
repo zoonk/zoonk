@@ -207,7 +207,7 @@ async function recordPlacementAnswer({
     const current =
       attempt || sitting ? await loadPlacementWithSummary({ goalId, tx, userId }) : null;
 
-    if (current && !isQuestionAsked({ current, item })) {
+    if (current && !isQuestionAsked({ current, itemId })) {
       return unchanged(null);
     }
 

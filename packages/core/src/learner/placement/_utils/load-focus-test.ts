@@ -19,8 +19,8 @@ import { type TestTurn } from "./focus-test-setup";
 import { type readFullTest } from "./full-focus-test";
 
 type FocusTestLoad = {
-  /** Topics an answer to the open full test still counts for. */
-  answerableSkillIds: string[];
+  /** Questions the open full test still takes an answer to. */
+  answerableItemIds: string[];
   colorFor: ExamAreaColor;
   focusChoiceId: string | null;
   planId: string;
@@ -126,7 +126,7 @@ async function loadTurnFocusTest({
   };
 
   return {
-    answerableSkillIds: full?.answerableSkillIds ?? [],
+    answerableItemIds: full?.answerableItemIds ?? [],
     colorFor: setup.colorFor,
     dueFocus: focusPlan.due,
     focusChoiceId: ownership.choiceId,

@@ -673,7 +673,7 @@ struct OnboardingAPI: Sendable {
         path: .init(goalId: goalID),
         body: .json(
           .init(
-            length: length.flatMap { .init(rawValue: $0.rawValue) },
+            length: length.map { .init(value1: $0 == .quick ? .quick : .wholeCourse) },
             timeZone: TimeZone.current.identifier)))
     }
 

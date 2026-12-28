@@ -158,7 +158,7 @@ private fun focusOf() =
 
 fun focusCheckpointOf() = """{"fromEarlierAnswers":false,"lessonsSkipped":14,"focus":${focusOf()}}"""
 
-private fun quickOffer(offer: String) = offer.trim().replaceFirst("{", """{"length":"quick",""")
+private fun quickOffer(offer: String?) = offer?.trim()?.replaceFirst("{", """{"length":"quick",""").orEmpty()
 
 fun focusTestOf(
     asked: Int = 0,
@@ -167,7 +167,7 @@ fun focusTestOf(
     checkpoint: String? = null,
 ) = """
     {"suggestsFocus":true,"subjects":[${focusSubjects(asked).joinToString(",")}],
-     "sitting":${sitting ?: "null"},"offer":${offer ?: "null"},"offers":[${offer?.let(::quickOffer).orEmpty()}],"checkpoint":${checkpoint ?: "null"}}
+     "sitting":${sitting ?: "null"},"offer":${offer ?: "null"},"offers":[${quickOffer(offer)}],"checkpoint":${checkpoint ?: "null"}}
     """.trimIndent()
 
 private fun stageOf(

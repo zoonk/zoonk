@@ -1,20 +1,18 @@
-import { isLowGuessTap } from "../../_utils/placement-guess-rate";
 import { type PlacementLoad } from "./load-placement-state";
-import { type PlacementItem } from "./placement-items";
 
 /**
  * The question to ask now. In a full Focus test, questions written since the learner's was shown may
- * have put another first, so an answer counts for any topic still open in it.
+ * have put another first, so it takes an answer to any question it could still ask.
  */
 export function isQuestionAsked({
   current,
-  item,
+  itemId,
 }: {
   current: PlacementLoad;
-  item: PlacementItem;
+  itemId: string;
 }): boolean {
   return (
-    current.state.next?.itemId === item.id ||
-    (isLowGuessTap(item) && current.focusTest?.answerableSkillIds.includes(item.skillId) === true)
+    current.state.next?.itemId === itemId ||
+    current.focusTest?.answerableItemIds.includes(itemId) === true
   );
 }

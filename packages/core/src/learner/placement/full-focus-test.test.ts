@@ -94,7 +94,14 @@ async function fullTestGoal({ written = true } = {}) {
     return items.map((item) => subjectOf(item.skillId ?? undefined));
   };
 
-  return { ...fixture, answerAll, bank, skippedAreas, start };
+  /** The topic asked once questions on `skillId` land. */
+  const askedAfterWriting = async (skillId: string) => {
+    await lowGuessTapItems(skillId);
+    const read = await getGoalPlacement({ goalId: goal.id });
+    return read.status === "ready" ? read.placement.next?.skillId : null;
+  };
+
+  return { ...fixture, answerAll, askedAfterWriting, bank, skippedAreas, start };
 }
 
 describe("an exam goal's full Focus test", () => {
@@ -166,7 +173,7 @@ describe("an exam goal's full Focus test", () => {
   });
 
   it("takes the answer to a question that others written meanwhile have put second", async () => {
-    const { goal, skills, start } = await fullTestGoal({ written: false });
+    const { askedAfterWriting, goal, skills, start } = await fullTestGoal({ written: false });
     await start();
 
     const [tap] = await lowGuessTapItems(skills[7]!.id);
@@ -174,11 +181,7 @@ describe("an exam goal's full Focus test", () => {
 
     expect(shown).toMatchObject({ placement: { next: { skillId: skills[7]!.id } } });
 
-    await lowGuessTapItems(skills[3]!.id);
-
-    await expect(getGoalPlacement({ goalId: goal.id })).resolves.toMatchObject({
-      placement: { next: { skillId: skills[3]!.id } },
-    });
+    await expect(askedAfterWriting(skills[3]!.id)).resolves.toBe(skills[3]!.id);
 
     await expect(
       answerPlacementQuestion({
@@ -186,6 +189,27 @@ describe("an exam goal's full Focus test", () => {
         input: { answer: tap!.answer, durationMs: 10_000, itemId: tap!.item.id },
       }),
     ).resolves.toMatchObject({ isCorrect: true, status: "ready" });
+  });
+
+  it("refuses a question answered in an earlier test, which would prove nothing new", async () => {
+    const { bank, goal, skills, start, user } = await fullTestGoal();
+    const old = bank.find(({ item }) => item.skillId === skills[3]!.id);
+
+    await attemptFixture({
+      isCorrect: true,
+      itemId: old!.item.id,
+      skillId: old!.item.skillId,
+      userId: user.id,
+    });
+
+    await start();
+
+    await expect(
+      answerPlacementQuestion({
+        goalId: goal.id,
+        input: { answer: old!.answer, durationMs: 10_000, itemId: old!.item.id },
+      }),
+    ).resolves.toStrictEqual({ status: "invalidItem" });
   });
 
   it("has new questions written on a topic whose stored ones the learner already answered", async () => {
@@ -212,7 +236,9 @@ describe("an exam goal's full Focus test", () => {
   });
 
   it("has its missing questions written when it starts, and waits for the first", async () => {
-    const { goal, plan, skills, start, user } = await fullTestGoal({ written: false });
+    const { askedAfterWriting, goal, plan, skills, start, user } = await fullTestGoal({
+      written: false,
+    });
 
     await expect(start()).resolves.toMatchObject({ next: null, status: "waitingForQuestions" });
 
@@ -221,11 +247,7 @@ describe("an exam goal's full Focus test", () => {
 
     expect(input).toMatchObject({ goalId: goal.id, skillIds: expect.any(Array) });
 
-    await lowGuessTapItems(skills[3]!.id);
-
-    await expect(getGoalPlacement({ goalId: goal.id })).resolves.toMatchObject({
-      placement: { next: { skillId: skills[3]!.id }, status: "asking" },
-    });
+    await expect(askedAfterWriting(skills[3]!.id)).resolves.toBe(skills[3]!.id);
 
     await db
       .update(tables.plans)
