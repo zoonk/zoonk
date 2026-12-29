@@ -203,7 +203,8 @@ test.describe("Placement and the plan", () => {
 
   test("a guest who signs up from the reminder keeps the time they picked", async ({ page }) => {
     const userId = await ensureGuest(page);
-    const { lesson } = await createStudySet({ goal: { userId } });
+    const { goal, lesson } = await createStudySet();
+    await db.update(tables.goals).set({ userId }).where(eq(tables.goals.id, goal.id));
 
     await page.goto(`/learn/${lesson.id}`);
     await playStudyLesson(page);
