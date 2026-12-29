@@ -10,7 +10,8 @@ import { getAnsweredKind, lessonMistakeSnapshot } from "./lesson-mistake-snapsho
 
 /**
  * What an answer to a screen brought back records: one on its own, never its lesson's, which moves
- * the words it recalled and fixes the screen's open mistake.
+ * the words it recalled and fixes the screen's open mistake. Null when nobody could check it, since
+ * it says nothing about what the learner knows: it's never saved, and they go on.
  */
 export async function toReturningAnswer({
   answer,
@@ -35,7 +36,11 @@ export async function toReturningAnswer({
   timeZone: string;
   usedHelp?: boolean;
   verdict: LessonAnswerVerdict;
-}): Promise<LearnerAnswer> {
+}): Promise<LearnerAnswer | null> {
+  if (!verdict.checked) {
+    return null;
+  }
+
   const { language, targetLanguage } = lesson;
   const { isCorrect, score, spelling } = verdict;
 

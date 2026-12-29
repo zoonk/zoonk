@@ -13,7 +13,7 @@ import { studyAnswerConflictResponse } from "../schemas/study-answer-responses";
 export const studyScreenAnswerOperations = {
   post: {
     description:
-      "Answers a question of an active block on the lesson screen that takes its place (`screen`). It is the question's one answer, recorded as learning, and moves the learned words the screen has the learner come up with. A recording of a speaking screen goes to `POST /steps/{stepId}/spoken-answers` with `blockId` and `studySessionId` instead.",
+      "Answers a question of an active block on the lesson screen that takes its place (`screen`). It is the question's one answer, recorded as learning, and moves the learned words the screen has the learner come up with. One nobody could check (`checked` false) counts neither way: nothing is saved, the question stays unanswered, and the learner goes on to the next. A recording of a speaking screen goes to `POST /steps/{stepId}/spoken-answers` with `blockId` and `studySessionId` instead.",
     operationId: "createStudyScreenAnswer",
     requestBody: jsonBody(blockScreenAnswerInputSchema),
     requestParams: { path: studyBlockPathParamsSchema },

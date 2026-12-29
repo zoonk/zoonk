@@ -37,7 +37,7 @@ export function useQuestionBlock({
   const total = detail.questions.length;
 
   const [state, dispatch] = useReducer(
-    questionBlockReducer(total),
+    questionBlockReducer(detail),
     detail,
     createQuestionBlockState,
   );
@@ -118,9 +118,9 @@ export function useQuestionBlock({
       }
     },
     retryFinish: () => dispatch({ type: "finish" }),
-    screenAnswered: ({ isCorrect }: { isCorrect: boolean }) => {
+    screenAnswered: (answer: { blank: boolean; isCorrect: boolean }) => {
       if (question) {
-        dispatch({ isCorrect, itemId: question.itemId, type: "screenAnswered" });
+        dispatch({ ...answer, itemId: question.itemId, type: "screenAnswered" });
       }
     },
     screenUnplayable: () => {

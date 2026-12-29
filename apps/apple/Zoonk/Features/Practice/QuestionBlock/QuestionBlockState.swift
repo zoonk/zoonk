@@ -107,14 +107,16 @@ struct QuestionBlockState: Equatable {
     phase = .alreadyAnswered
   }
 
+  /// A block opened again can hold answers past the first question without one.
   mutating func next() {
-    index += 1
-    phase = index >= questions.count ? .finishing : .answering
+    let next = questions.indices.first { $0 > index && questions[$0].answered == nil }
+    index = next ?? questions.count
+    phase = next == nil ? .finishing : .answering
   }
 
-  mutating func screenAnswered(isCorrect: Bool) {
+  mutating func screenAnswered(_ mark: PracticeAnsweredMark) {
     guard let question else { return }
-    answers[question.itemId] = PracticeAnsweredMark(blank: false, isCorrect: isCorrect)
+    answers[question.itemId] = mark
   }
 
   mutating func screenUnplayable() {

@@ -128,6 +128,31 @@ describe("a block that plays its questions on lesson screens", () => {
     await expect.poll(() => finish.mock.calls.length).toBe(1);
   });
 
+  it("marks an answer nobody could check neither right nor wrong, and goes on", async () => {
+    const { result } = runAnswer({ stepId: "build" });
+
+    screenBlock({
+      answer: async () => ({
+        result: {
+          ...result,
+          checked: false,
+          correctAnswer: "How much is the rent?",
+          isCorrect: false,
+        },
+        status: "answered",
+      }),
+    });
+
+    await buildTheLine();
+
+    await expect.poll(() => getSegments()).toStrictEqual(["done", "ahead"]);
+    await expect.element(page.getByText("Not checked this time")).toBeVisible();
+
+    await goOn();
+
+    await expect.poll(() => getSegments()).toStrictEqual(["done", "current"]);
+  });
+
   it("lets a learner past their help limit build the line they were to say", async () => {
     allowMicrophone();
 

@@ -88,29 +88,28 @@ export async function checkOpener({
     };
   }
 
-  const excused = await excuseFixedAnswer({ run, screen: row, verdict });
+  const judged = (await excuseFixedAnswer({ run, screen: row, verdict })) ?? verdict;
 
-  if (excused || !verdict.checked) {
-    return {
-      result: toCheckResult({ savedMistake: false, verdict: excused ?? verdict }),
-      status: "checked",
-    };
+  const returning = await toReturningAnswer({
+    answer,
+    attemptId,
+    broughtBackBy: opened.lessonId,
+    durationMs,
+    learner,
+    receivedAt,
+    replay: { ...lesson, lessonId: row.lessonId, step },
+    skillId: getAnswerSkillId(row),
+    timeZone: await getLearnerTimeZone({ timeZone: input.timeZone, userId }),
+    usedHelp: input.usedHelp,
+    verdict: judged,
+  });
+
+  if (!returning) {
+    return { result: toCheckResult({ savedMistake: false, verdict: judged }), status: "checked" };
   }
 
   const outcome = await recordAnswerOnce({
-    answer: await toReturningAnswer({
-      answer,
-      attemptId,
-      broughtBackBy: opened.lessonId,
-      durationMs,
-      learner,
-      receivedAt,
-      replay: { ...lesson, lessonId: row.lessonId, step },
-      skillId: getAnswerSkillId(row),
-      timeZone: await getLearnerTimeZone({ timeZone: input.timeZone, userId }),
-      usedHelp: input.usedHelp,
-      verdict,
-    }),
+    answer: returning,
     refuse: async (tx: TransactionClient) =>
       (await lockOpenRun(tx, run.id))
         ? findClosingOpenerAnswer({ client: tx, opened, stepId: row.id, userId })
@@ -128,6 +127,11 @@ export async function checkOpener({
     };
   }
 
-  const savedMistake = outcome.status === "recorded" && outcome.recorded.mistake !== null;
-  return { result: toCheckResult({ savedMistake, verdict }), status: "checked" };
+  return {
+    result: toCheckResult({
+      savedMistake: outcome.status === "recorded" && outcome.recorded.mistake !== null,
+      verdict,
+    }),
+    status: "checked",
+  };
 }

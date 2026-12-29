@@ -332,7 +332,7 @@ class QuestionBlockViewModel(
                 take = take,
             )
         }
-        run.update { it?.copy(answers = it.answers + (it.index to Graded(result.isCorrect, blank = false))) }
+        run.update { it?.copy(answers = it.answers + (it.index to Graded(result.isCorrect, blank = !result.checked))) }
     }
 
     /** Answered elsewhere, or the block isn't open: read the block again. A recording says its own problem. */
