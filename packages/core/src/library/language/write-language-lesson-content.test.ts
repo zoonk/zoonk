@@ -990,6 +990,7 @@ describe(writeLanguageLessonDraft, () => {
 
     await expect(writeInChapter(second.id, 0, uniqueDraft())).resolves.toMatchObject({
       chapterWords: [],
+      earlyChapter: true,
       firstLesson: null,
       knownWords: expect.arrayContaining(words),
     });

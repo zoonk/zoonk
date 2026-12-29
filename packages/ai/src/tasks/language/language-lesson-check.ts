@@ -112,7 +112,12 @@ export async function checkLanguageLesson(params: CheckLanguageLessonParams) {
       learnerLanguage: params.learnerLanguage,
       template: selectPromptVariants({
         template: promptTemplate,
-        variants: { first: stage === "first", unshownForms: Boolean(params.unshownLines?.length) },
+        variants: {
+          first: stage === "first",
+          proficient: stage === "proficient",
+          shortTurns: maxTheirWords !== null,
+          unshownForms: Boolean(params.unshownLines?.length),
+        },
       }).replaceAll("{{MAX_THEIR_WORDS}}", String(maxTheirWords)),
     }),
   });

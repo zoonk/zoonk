@@ -15,14 +15,18 @@ import {
   listBareSignProblems,
   listFirstLessonProblems,
   listLearnerNameProblems,
-  listLongCueProblems,
-  listLongLineProblems,
   listNameProblems,
   listRomanizationProblems,
-  listTheirLongLineProblems,
   listUnshownLines,
   listUnusedWordProblems,
 } from "./_utils/lesson-footing";
+import {
+  listHardToSayProblems,
+  listLongCueProblems,
+  listLongLineProblems,
+  listLongMeaningProblems,
+  listTheirLongLineProblems,
+} from "./_utils/lesson-lengths";
 import { listLessonScriptProblems } from "./_utils/lesson-script";
 import { listRepeatedTurnProblems } from "./_utils/repeated-turns";
 import { listRespelledLines } from "./_utils/tile-romanizations";
@@ -105,6 +109,8 @@ function findShapeProblems({ inputs, lesson }: LanguageLessonDraft): LessonProbl
     ...listTaughtAgainProblems({ content: lesson, place: readLessonPlace(inputs) }),
     ...listLongCueProblems(lesson),
     ...listLongLineProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
+    ...listHardToSayProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
+    ...listLongMeaningProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
     ...listTheirLongLineProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
     ...listRepeatedTurnProblems(lesson),
     ...listChatProblems({ content: lesson, targetLanguage: inputs.targetLanguage }),

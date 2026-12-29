@@ -36,10 +36,6 @@ const FIRST_USES = ["build", "hear", "answer"] as const;
 
 type FirstUse = (typeof FIRST_USES)[number];
 
-function canHear(line: Sentence): boolean {
-  return segmentLearnerWords(line.translation).length > 1;
-}
-
 class LessonOrder {
   readonly screens: LessonScreen[] = [];
   private readonly input: OrderInput;
@@ -89,10 +85,17 @@ class LessonOrder {
     return !isSameLanguage(this.input.place) && tiles > 1 && tiles <= this.rules.maxTiles;
   }
 
+  /** A scene's lines to hear are the other person's, so only a lesson hears a shorter one instead. */
+  private canHear(line: Sentence): boolean {
+    const { maxMeaningTiles, scene } = this.rules;
+    const tiles = segmentLearnerWords(line.translation).length;
+    return tiles > 1 && (scene || maxMeaningTiles === null || tiles <= maxMeaningTiles);
+  }
+
   /** Builds or hears a line, never what the screen before did when the other way works. */
   private use(line: Sentence, wanted: "build" | "hear"): void {
     const other = wanted === "build" ? "hear" : "build";
-    const works = { build: this.canBuild(line), hear: canHear(line) };
+    const works = { build: this.canBuild(line), hear: this.canHear(line) };
     const kind = works[wanted] || !works[other] ? wanted : other;
 
     this.unused.splice(this.unused.indexOf(line), 1);

@@ -114,6 +114,21 @@ describe(orderLessonScreens, () => {
     expect(new Set(said)).toStrictEqual(new Set([true]));
   });
 
+  it("has a beginner build a line whose meaning would be more to put together", () => {
+    const [first, second, ...rest] = SENTENCES;
+    const translation = "Um chá sem açúcar e bem quente, por favor";
+    const long = { ...second!, translation };
+
+    const screens = order({ content: { sentences: [first!, long, ...rest] } });
+
+    const uses = screens.flatMap((screen) =>
+      "line" in screen && screen.line === long ? screen.kind : [],
+    );
+
+    expect(uses).toContain("build");
+    expect(uses).not.toContain("hear");
+  });
+
   it("plays a chapter's last lesson as two chats around what goes wrong", () => {
     const screens = order({
       chats: { conversation: CHATS.conversation, secondConversation: CHATS.answer },

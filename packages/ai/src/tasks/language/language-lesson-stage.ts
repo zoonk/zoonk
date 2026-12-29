@@ -8,6 +8,11 @@ import { getReadingScripts } from "@zoonk/utils/reading-script";
 type LanguageLessonStage = "basic" | "first" | "independent" | "proficient";
 
 export type LanguageLessonPlace = {
+  /**
+   * One of the chapters that open a beginner course. Any of them can be a newcomer's first after
+   * the greetings, since learners move chapters.
+   */
+  earlyChapter?: boolean;
   /** 1 to 5 for the lessons that open a beginner course; null for every other lesson. */
   firstLesson?: number | null;
   learnerLanguage: string;
@@ -19,6 +24,9 @@ export type LanguageLessonPlace = {
 
 /** A course opens with its first chapter's five lessons, which assume nothing. */
 export const FIRST_LESSONS = 5;
+
+/** How many chapters open a beginner course. */
+export const EARLY_CHAPTERS = 4;
 
 const FIRST_WRITING_LESSON = 3;
 
@@ -37,14 +45,37 @@ const LINE_LENGTHS: Record<LanguageLessonStage, { said: number; tiles: number }>
 const OPENING_LINE = { said: 5, tiles: 5 };
 
 /**
- * A newcomer reads every word the other person says, so a course's first lessons keep each turn to
+ * How much a beginner says in one go, in syllables, since a tile can hold one or seven. In lessons
+ * walked end to end, the lines that stayed easy took at most 11. The hard ones took more, or had a
+ * word past 5.
+ */
+const MAX_SYLLABLES = { earlyLine: 11, line: 14, phrase: 9, word: 5 };
+
+/** Japanese counts in beats, shorter than syllables: "konnichiwa" is five. */
+const BEATS_PER_SYLLABLE = 1.5;
+
+/** What a listening screen has a beginner build in their own language. */
+const MAX_MEANING_TILES = 7;
+
+/**
+ * A newcomer reads every word the other person says, so a course's first chapters keep each turn to
  * a line they can take in, whatever it takes to end the chat.
  */
 const MAX_THEIR_WORDS = 6;
 
 const MAX_SCREENS = 17;
 
+/** The most a learner says in one line, one phrase taught and one word, in `unit`. */
+export type SpokenLimits = {
+  line: number;
+  phrase: number;
+  unit: "beats" | "syllables";
+  word: number;
+};
+
 export type LanguageLessonStageRules = {
+  /** The most tiles a line only heard has in the learner's language; null above beginner. */
+  maxMeaningTiles: number | null;
   maxSaidWords: number;
   /** How long a lesson may grow when code repeats a line, so every new word is made three times. */
   maxScreens: number;
@@ -55,6 +86,8 @@ export type LanguageLessonStageRules = {
   maxTheirWords: number | null;
   /** The most tiles a line built has, counted without the wrong ones. */
   maxTiles: number;
+  /** Null above beginner. */
+  maxSpoken: SpokenLimits | null;
   /** Code picks every wrong option and extra tile, from what the lesson and its chapter show. */
   picksWrongOptions: boolean;
   /**
@@ -91,7 +124,28 @@ function readStage({
   return level.startsWith("B") ? "independent" : "basic";
 }
 
+function readSpokenLimits({
+  early,
+  targetLanguage,
+}: {
+  early: boolean;
+  targetLanguage: string;
+}): SpokenLimits {
+  const inBeats = getBaseLanguage(targetLanguage) === "ja";
+
+  const toUnit = (syllables: number) =>
+    inBeats ? Math.floor(syllables * BEATS_PER_SYLLABLE) : syllables;
+
+  return {
+    line: toUnit(early ? MAX_SYLLABLES.earlyLine : MAX_SYLLABLES.line),
+    phrase: toUnit(MAX_SYLLABLES.phrase),
+    unit: inBeats ? "beats" : "syllables",
+    word: toUnit(MAX_SYLLABLES.word),
+  };
+}
+
 export function readStageRules({
+  earlyChapter = false,
   firstLesson,
   learnerLanguage,
   level,
@@ -101,6 +155,7 @@ export function readStageRules({
   const stage = readStage({ firstLesson, level });
   const lesson = firstLesson ?? FIRST_LESSONS;
   const picksWrongOptions = stage === "first" || stage === "basic";
+  const early = stage === "first" || (stage === "basic" && earlyChapter);
   const { said, tiles } = firstLesson === 1 ? OPENING_LINE : LINE_LENGTHS[stage];
 
   const romanize =
@@ -109,9 +164,11 @@ export function readStageRules({
   const typesNewScript = romanize && !isSameLanguage({ learnerLanguage, targetLanguage });
 
   return {
+    maxMeaningTiles: picksWrongOptions ? MAX_MEANING_TILES : null,
     maxSaidWords: said,
     maxScreens: MAX_SCREENS,
-    maxTheirWords: stage === "first" ? MAX_THEIR_WORDS : null,
+    maxSpoken: picksWrongOptions ? readSpokenLimits({ early, targetLanguage }) : null,
+    maxTheirWords: early ? MAX_THEIR_WORDS : null,
     maxTiles: tiles,
     picksWrongOptions,
     romanize,

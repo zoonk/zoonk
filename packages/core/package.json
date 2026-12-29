@@ -767,6 +767,7 @@
     "./library/language/_utils/language-review-screens": "./src/library/language/_utils/language-review-screens.ts",
     "./library/language/_utils/lesson-chats": "./src/library/language/_utils/lesson-chats.ts",
     "./library/language/_utils/lesson-footing": "./src/library/language/_utils/lesson-footing.ts",
+    "./library/language/_utils/lesson-lengths": "./src/library/language/_utils/lesson-lengths.ts",
     "./library/language/_utils/lesson-script": "./src/library/language/_utils/lesson-script.ts",
     "./library/language/_utils/wording-problems": "./src/library/language/_utils/wording-problems.ts",
     "./library/language/chapter-lesson-order": "./src/library/language/chapter-lesson-order.ts",

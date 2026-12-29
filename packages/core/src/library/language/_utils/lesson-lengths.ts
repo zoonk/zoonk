@@ -1,0 +1,139 @@
+import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
+import { readStageRules } from "@zoonk/ai/tasks/language/language-lesson-stage";
+import { segmentLearnerWords } from "@zoonk/utils/string";
+import { uniqueBy } from "@zoonk/utils/unique-by";
+import { isSameText } from "./grammar-tip";
+import { listChatTurns } from "./lesson-chats";
+import { type FootingParams, listBuiltSentences, listReplies } from "./lesson-footing";
+import { listNames, listUnshownForms, splitPhrases } from "./shown-forms";
+import { countSpoken } from "./spoken-length";
+import { countTiles } from "./tile-romanizations";
+
+const MOST_CUE_WORDS = 12;
+
+/** A cue that takes longer to read than its reply takes to build is a puzzle. */
+export function listLongCueProblems(content: LanguageLessonContent): string[] {
+  return listChatTurns(content)
+    .filter(({ cue }) => segmentLearnerWords(cue).length > MOST_CUE_WORDS)
+    .map(
+      ({ cue, reply }) =>
+        `The cue “${cue}” is long. Fix: say what to say in about eight words, and leave out of “${reply.sentence}” what the cue doesn't ask for.`,
+    );
+}
+
+/**
+ * The phrases of a line with a form nobody has shown, "I have to go" in "I have to go. Bye, Ana".
+ */
+function listNewPhrases({ content, inputs, line }: FootingParams & { line: string }): string[] {
+  const { chapterLines = [], chapterWords = [], theirLines = [] } = inputs;
+  const taught = content.words.map(({ word }) => word);
+  const shown = [...taught, ...chapterWords, ...chapterLines, ...theirLines];
+
+  return splitPhrases(line).filter(
+    (phrase) => listUnshownForms({ line: phrase, names: listNames(content), shown }).length > 0,
+  );
+}
+
+/** What the other person says in one turn, when it's more than a newcomer takes in. */
+export function listTheirLongLineProblems({ content, inputs }: FootingParams): string[] {
+  const { maxTheirWords, stage } = readStageRules(inputs);
+
+  if (maxTheirWords === null) {
+    return [];
+  }
+
+  return [...new Set(listChatTurns(content).map(({ them }) => them.text))]
+    .filter(
+      (line) =>
+        countTiles(line) > maxTheirWords ||
+        (stage === "first" && listNewPhrases({ content, inputs, line }).length > 1),
+    )
+    .map(
+      (line) =>
+        `The other person says “${line}”, which is too much for a newcomer to read. Fix: say it in at most ${maxTheirWords} words, with one short phrase nobody taught at most, such as “I have to go. Goodbye, Ana”.`,
+    );
+}
+
+/**
+ * What a beginner can't say in one go, whatever its tiles: a phrase taught, a word in it or a line,
+ * but for one they've made before. The writer is asked for shorter ones once.
+ */
+export function listHardToSayProblems({ content, inputs }: FootingParams): string[] {
+  const { maxSpoken } = readStageRules(inputs);
+  const { chapterLines = [] } = inputs;
+
+  if (!maxSpoken) {
+    return [];
+  }
+
+  const { unit } = maxSpoken;
+  const fix = "Fix: say the shorter thing people there say as often, or leave a part of it out";
+
+  const phrases = content.words.flatMap(({ romanization, word }) => {
+    const said = romanization ?? word;
+    const length = countSpoken({ text: said, unit });
+
+    const long = said
+      .split(/\s+/u)
+      .find((part) => countSpoken({ text: part, unit }) > maxSpoken.word);
+
+    if (length > maxSpoken.phrase) {
+      return `“${word}” takes ${length} ${unit} to say, and a phrase to learn here at most ${maxSpoken.phrase}. ${fix}.`;
+    }
+
+    return long
+      ? `“${word}” has the word “${long}”, too long for a beginner to remember: ${maxSpoken.word} ${unit} at most. ${fix}.`
+      : [];
+  });
+
+  const built = new Set(listBuiltSentences({ content, inputs }));
+
+  const lines = uniqueBy(
+    [
+      ...content.sentences.filter(({ sentence }) => built.has(sentence)),
+      ...listChatTurns(content).map(({ reply }) => reply),
+    ],
+    ({ sentence }) => sentence,
+  ).flatMap(({ romanization, sentence }) => {
+    const length = countSpoken({ text: romanization ?? sentence, unit });
+
+    return length > maxSpoken.line && !chapterLines.some((shown) => isSameText(shown, sentence))
+      ? `“${sentence}” takes ${length} ${unit} to say, and a line here at most ${maxSpoken.line}. ${fix}.`
+      : [];
+  });
+
+  return [...phrases, ...lines];
+}
+
+/** A line only heard, whose meaning is more to put together than the line itself. */
+export function listLongMeaningProblems({ content, inputs }: FootingParams): string[] {
+  const { maxMeaningTiles } = readStageRules(inputs);
+
+  return maxMeaningTiles === null
+    ? []
+    : content.sentences
+        .filter(({ translation }) => segmentLearnerWords(translation).length > maxMeaningTiles)
+        .map(
+          ({ sentence, translation }) =>
+            `“${translation}” has ${segmentLearnerWords(translation).length} words to put together for “${sentence}”, and at most ${maxMeaningTiles} fit here. Fix: a shorter meaning that's as exact, or a shorter line.`,
+        );
+}
+
+/**
+ * Lines longer than a learner holds in their head, but for one they've made before. The writer is
+ * asked for shorter ones once.
+ */
+export function listLongLineProblems(params: FootingParams): string[] {
+  const { maxTiles } = readStageRules(params.inputs);
+  const { chapterLines = [] } = params.inputs;
+
+  return [...new Set([...listBuiltSentences(params), ...listReplies(params.content)])]
+    .filter(
+      (line) =>
+        countTiles(line) > maxTiles && !chapterLines.some((shown) => isSameText(shown, line)),
+    )
+    .map(
+      (line) =>
+        `“${line}” has ${countTiles(line)} words, and a line to build or say here has at most ${maxTiles}. Fix: say it in fewer, or split the thought over two turns.`,
+    );
+}
