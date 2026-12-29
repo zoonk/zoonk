@@ -113,7 +113,7 @@ fun LoginScreen(
     TaskScaffold(
         onClose = navigator::closeTask,
         bottomBar = offered?.let { { PasskeyOfferActions(signUp, it) } },
-        note = if (signUp.hasFailed) ({ BarError(stringResource(R.string.account_passkey_offer_failed)) }) else null,
+        note = if (signUp.hasFailed) ({ BarError(stringResource(R.string.account_failure_passkey_change)) }) else null,
         lonePage = true,
     ) { padding ->
         AuthColumn(padding, centered = offered != null) {

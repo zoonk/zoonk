@@ -36,9 +36,7 @@ export function CreatePasskey({ redirectTo }: { redirectTo: string | null }) {
     <AuthBar
       note={
         status === "failed" && (
-          <InputError role="alert">
-            {t("That didn’t work. Try again, or add one later in your settings.")}
-          </InputError>
+          <InputError role="alert">{t("That didn’t work. Try again in a moment.")}</InputError>
         )
       }
     >

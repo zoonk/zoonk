@@ -236,9 +236,9 @@ msgid "Enter the code we sent to <address>{email}</address>."
 msgstr "Digite o código que a gente enviou para <address>{email}</address>."
 
 #: src/app/auth/[locale]/passkey/create-passkey.tsx
-msgctxt "CCbD4T"
-msgid "That didn’t work. Try again, or add one later in your settings."
-msgstr "Isso não deu certo. Tente de novo ou adicione uma depois nas configurações."
+msgctxt "TzDg9w"
+msgid "That didn’t work. Try again in a moment."
+msgstr "Não deu certo. Tente de novo em instantes."
 
 #: src/app/auth/[locale]/passkey/create-passkey.tsx
 msgctxt "_4tOwT"

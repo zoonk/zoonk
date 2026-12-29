@@ -46,7 +46,6 @@
     <string name="account_passkey_offer_description">Use your face, fingerprint or screen lock.</string>
     <string name="account_create_passkey">Create passkey</string>
     <string name="account_skip_passkey">Skip</string>
-    <string name="account_passkey_offer_failed">That didn’t work. Try again, or add one later in your settings.</string>
     <string name="account_setup_title">What should we call you?</string>
     <!-- [profile-or-buddy-name] The label of the profile name field. -->
     <string name="account_name">Name</string>

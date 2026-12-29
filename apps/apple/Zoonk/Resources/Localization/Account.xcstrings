@@ -267,7 +267,6 @@
     "That didn’t work. Try again in a moment." : {
       "comment" : "A passkey couldn't be added or deleted"
     },
-    "That didn’t work. Try again, or add one later in your settings." : {},
     "That passkey was deleted. Log in another way." : {},
     "That wasn’t confirmed with one of your passkeys." : {},
     "That wasn’t confirmed with one of your passkeys. Try again." : {},

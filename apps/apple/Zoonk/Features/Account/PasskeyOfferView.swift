@@ -59,7 +59,7 @@ struct PasskeyOfferView: View {
     case .codeNeeded, .failed, .unconfirmed:
       BarNote(
         LocalizedStringResource(
-          "That didn’t work. Try again, or add one later in your settings.", table: "Account"),
+          "That didn’t work. Try again in a moment.", table: "Account"),
         reports: .change)
     }
   }
