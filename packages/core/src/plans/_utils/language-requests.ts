@@ -8,7 +8,7 @@ import { type PlanOperation } from "../plan-contract";
 import {
   type PlanChapter,
   findPlanChapter,
-  listLevelBelow,
+  listPassedBeforeStart,
   listPlanChapters,
 } from "./plan-chapters";
 import { type Facts, type Resolved } from "./plan-request-settings";
@@ -76,11 +76,18 @@ async function resolveEasierLevel({ context }: Facts): Promise<Resolved> {
     return { operation: { areas: pastBasicsAreas, kind: "setAreaStart", start: "basics" } };
   }
 
-  const below = await listLevelBelow(await listPlanChapters(context));
+  const passed = await listPassedBeforeStart(context.state.graph);
 
-  return below.length > 0
+  return passed.length > 0
     ? {
-        operation: { kind: "moveChapters", moves: below.map((chapter) => toMove(chapter, "next")) },
+        operation: {
+          kind: "moveChapters",
+          moves: passed.map(({ name, skillId }) => ({
+            skillIds: [skillId],
+            title: name,
+            to: "next" as const,
+          })),
+        },
       }
     : { reason: "alreadySet" };
 }

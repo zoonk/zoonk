@@ -75,7 +75,8 @@ export function shapePlannerInputs<
   Loaded extends Pick<
     Awaited<ReturnType<typeof loadPlannerInputs>>,
     | "bands"
-    | "currentLanguageLevel"
+    | "cefrLevels"
+    | "languageStart"
     | "lessonOrders"
     | "lessons"
     | "missedSkillIds"
@@ -114,7 +115,7 @@ export function shapePlannerInputs<
 
   const { graph: fullGraph, planned } = sizeLanguageGraph({
     bands: loaded.bands,
-    currentLevel: loaded.currentLanguageLevel,
+    cefrLevels: loaded.cefrLevels,
     goal: context.goal,
     graph: sized,
     keepSkillIds: new Set([
@@ -124,6 +125,7 @@ export function shapePlannerInputs<
       ...listMovedSkills({ moves: state.settings.chapterMoves ?? [], to: "next" }),
     ]),
     settledSkillIds,
+    start: loaded.languageStart,
     state,
   });
 

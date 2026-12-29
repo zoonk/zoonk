@@ -1,3 +1,4 @@
+import { type CefrLevel, parseCefrScore, toCefrLevel } from "@zoonk/utils/cefr";
 import { isCountryCode } from "@zoonk/utils/countries";
 import { isCalendarDate } from "@zoonk/utils/date";
 import { splitTargetLanguage } from "@zoonk/utils/language-regions";
@@ -186,6 +187,25 @@ function learnBreadth({ kind, purpose, breadth }: RawUnderstoodGoal) {
   return breadth ?? undefined;
 }
 
+const CEFR_OWN_LEVELS = {
+  A1: "basic",
+  A2: "conversational",
+  B1: "intermediate",
+  B2: "intermediate",
+  C1: "advanced",
+  C2: "advanced",
+} as const satisfies Record<CefrLevel, UnderstoodGoal["ownLevel"]>;
+
+/** A CEFR level the learner gives for a language says it all, whatever the reading made of it. */
+function cleanOwnLevel({ kind, level, ownLevel }: RawUnderstoodGoal): UnderstoodGoal["ownLevel"] {
+  if (kind !== "language") {
+    return ownLevel === "conversational" ? "basic" : (ownLevel ?? undefined);
+  }
+
+  const score = parseCefrScore(level);
+  return score === null ? (ownLevel ?? undefined) : CEFR_OWN_LEVELS[toCefrLevel(score)];
+}
+
 function normalizeGoal({
   goal: read,
   today,
@@ -220,7 +240,7 @@ function normalizeGoal({
     languageFocus: goal.kind === "language" ? (goal.languageFocus ?? undefined) : undefined,
     level: cleanText(goal.level),
     nativeLanguage: goal.kind === "language" ? cleanNativeLanguage(goal.nativeLanguage) : undefined,
-    ownLevel: goal.ownLevel ?? undefined,
+    ownLevel: cleanOwnLevel(goal),
     purpose: goal.kind === "learn" ? (goal.purpose ?? undefined) : undefined,
     reason: cleanText(goal.reason),
     role: cleanText(goal.role),

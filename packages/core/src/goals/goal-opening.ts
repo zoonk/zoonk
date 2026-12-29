@@ -1,5 +1,6 @@
 import "server-only";
 import { type Course, type CourseLevel, asc, db, matching, sameAs, tables } from "@zoonk/db";
+import { loadLanguageStart } from "../language/levels/current-language-level";
 import {
   COURSE_ORGANIZATION_SELECT,
   getCourseContentOwner,
@@ -11,7 +12,7 @@ import { isInRequestScope } from "../library/identity/_utils/exact-match-scope";
 import { findChapterStart } from "./_utils/chapter-start";
 import { OPENING_LESSON, type OpeningLesson, toOpeningLesson } from "./_utils/opening-lesson";
 import { isOpeningStarted } from "./_utils/ready-opening";
-import { findOpening, hasLanguageBand } from "./find-opening";
+import { findOpening, opensOnPlan } from "./find-opening";
 
 export type SavedGoalOpening = { lesson: OpeningLesson; skill: GoalOpeningSkill };
 
@@ -331,10 +332,20 @@ export async function findGoalOpening(goalId: string): Promise<OpeningStart | nu
 }
 
 /** Internal workflow bridge: `goalId` must come from the goal's own run. */
-export async function hasGoalLanguageBand(goalId: string): Promise<boolean> {
+export async function opensGoalOnPlan(goalId: string): Promise<boolean> {
   const goal = await readOpeningGoal(goalId);
 
-  return Boolean(goal && (await hasLanguageBand(goal)));
+  return Boolean(goal && (await opensOnPlan(goal)));
+}
+
+/**
+ * Internal workflow bridge: whether the goal's plan starts inside its band, at the first situation
+ * tagged A2. `goalId` must come from the goal's own run.
+ */
+export async function startsInsideBand(goalId: string): Promise<boolean> {
+  const goal = await readOpeningGoal(goalId);
+
+  return goal?.kind === "language" && (await loadLanguageStart(goal)) === "A2";
 }
 
 /** Internal workflow bridge: `goalId` must come from the goal's own run. */

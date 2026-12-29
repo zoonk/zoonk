@@ -16,13 +16,14 @@ import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
 import { getLanguageName } from "@zoonk/utils/languages";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { normalizeString, toSlug } from "@zoonk/utils/string";
-import { loadCurrentLanguageLevel } from "../language/levels/current-language-level";
+import { AIM_BANDS } from "../language/aims/language-bands";
+import { loadLanguageStart } from "../language/levels/current-language-level";
 import { getOwnLevel } from "../learner/placement/placement-contract";
 import { startableLessonWhere } from "../lesson-player/_utils/lesson-rows";
 import { getContentCountryScope } from "../library/content-country";
 import { getGoalStartLevel } from "../library/curriculum/goal-course-level";
 import { type GoalOpeningSkill } from "../library/curriculum/opening-graph";
-import { findBandOpening, findChapterStart } from "./_utils/chapter-start";
+import { findChapterStart, findLanguageOpening } from "./_utils/chapter-start";
 import { readCourseStart } from "./course-start-details";
 import { readBreadth } from "./goal-breadth";
 import { countKnownChapters } from "./instrument-level";
@@ -147,7 +148,7 @@ async function findOpeningCourse(
     : findSubjectCourse(goal, details, client);
 }
 
-/** The band the learner starts in: a language's level, once placed, outranks the one they gave. */
+/** The band the learner starts in: a language's follows its plan's start. */
 export async function readGoalStartBand({
   client = db,
   details,
@@ -157,12 +158,9 @@ export async function readGoalStartBand({
   details: JsonObject;
   goal: Pick<Goal, "details" | "kind" | "targetLanguage" | "userId">;
 }): Promise<CourseLevel> {
-  const currentLevel = await loadCurrentLanguageLevel(goal, { db: client });
-
-  return getGoalStartLevel({
-    details: { ...details, ...(currentLevel && { level: currentLevel }) },
-    kind: goal.kind,
-  });
+  return goal.kind === "language"
+    ? AIM_BANDS[await loadLanguageStart({ ...goal, details }, { db: client })]
+    : getGoalStartLevel({ details, kind: goal.kind });
 }
 
 async function findCourseStart({
@@ -194,19 +192,19 @@ async function findCourseStart({
     return findChapterStart({ ...from, where: { courseId: course.id, position } });
   }
 
-  const level = await readGoalStartBand({ client, details, goal });
+  if (goal.kind === "language") {
+    const start = await loadLanguageStart({ ...goal, details }, { db: client });
+    return findLanguageOpening({ ...from, courseId: course.id, start });
+  }
+
+  const level = getGoalStartLevel({ details, kind: goal.kind });
 
   // A course started whole opens on its own first chapter, whatever band that is.
-  if (started && goal.kind === "learn" && level === "beginner") {
+  if (started && level === "beginner") {
     return findChapterStart({ ...from, where: { courseId: course.id } });
   }
 
-  return findBandOpening({
-    ...from,
-    courseId: course.id,
-    isLanguage: goal.kind === "language",
-    level,
-  });
+  return findChapterStart({ ...from, where: { courseId: course.id, level } });
 }
 
 /**
@@ -257,10 +255,11 @@ export async function findOpening(
 }
 
 /**
- * Internal: whether the Library already outlined the band a language learner starts in, even when
- * this learner finished its first chapter. Such a band is never opened with a chapter written beside it.
+ * Internal: whether a language learner with no opening to play starts on their plan's own first
+ * lesson, so none is written beside it: the Library already outlined their band and they finished its
+ * first chapter, or they start past the first chapter, which every learner of the band opens on.
  */
-export async function hasLanguageBand(
+export async function opensOnPlan(
   goal: OpeningGoal,
   client: TransactionClient = db,
 ): Promise<boolean> {
@@ -269,6 +268,11 @@ export async function hasLanguageBand(
   }
 
   const details = isJsonObject(goal.details) ? goal.details : {};
+
+  if ((await loadLanguageStart({ ...goal, details }, { db: client })) === "A2") {
+    return true;
+  }
+
   const course = await findOpeningCourse(goal, details, client);
 
   return Boolean(

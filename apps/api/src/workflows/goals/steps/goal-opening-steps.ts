@@ -7,7 +7,7 @@ import {
   type SavedGoalOpening,
   findGoalOpening,
   findOpeningStart,
-  hasGoalLanguageBand,
+  opensGoalOnPlan,
   readOpeningLesson,
   readSavedGoalOpening,
   readStartedGoalOpening,
@@ -54,10 +54,10 @@ export async function findGoalOpeningStep(goalId: string): Promise<OpeningStart 
   return findGoalOpening(goalId);
 }
 
-export async function hasGoalLanguageBandStep(goalId: string): Promise<boolean> {
+export async function opensGoalOnPlanStep(goalId: string): Promise<boolean> {
   "use step";
 
-  return hasGoalLanguageBand(goalId);
+  return opensGoalOnPlan(goalId);
 }
 
 export async function readStartedGoalOpeningStep(goalId: string): Promise<OpeningStart | null> {

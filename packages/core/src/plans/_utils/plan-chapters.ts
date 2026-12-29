@@ -5,6 +5,7 @@ import { getBandRank } from "../../learner/placement/placement-graph";
 import { IS_READING_LESSON } from "../../library/language/reading/reading-lesson-identity";
 import { chapterKey } from "../path/chapter-turns";
 import { LEARN_KINDS } from "../path/plan-item-rules";
+import { type PlanGraph } from "../path/plan-state";
 import { type PlanContext } from "./plan-context";
 import { loadChapterTitles } from "./plan-view";
 
@@ -97,23 +98,32 @@ export function findPlanChapter({
   return chapters.find((chapter) => normalizeString(chapter.title) === name);
 }
 
-/** The whole level below the one the learner started at, in its own order; empty without one. */
-export async function listLevelBelow(chapters: readonly PlanChapter[]): Promise<PlanChapter[]> {
-  const easier = chapters.filter((chapter) => chapter.place === "easier");
+/**
+ * What a language plan passed over right before the learner's start, in its own order: the rest of
+ * the band they start inside, or else the whole band below; empty for a plan from zero.
+ */
+export async function listPassedBeforeStart(
+  graph: Pick<PlanGraph, "skills">,
+): Promise<PlanGraph["skills"]> {
+  const passed = graph.skills.filter((skill) => skill.pastLevel);
+
+  if (passed.length === 0) {
+    return [];
+  }
 
   const skills = await db.query.skills.findMany({
     columns: { id: true, level: true },
-    where: { id: { in: easier.flatMap((chapter) => chapter.skillIds) } },
+    where: { id: { in: passed.map((skill) => skill.skillId) } },
   });
 
   const levels = new Map(skills.map((skill) => [skill.id, skill.level]));
 
-  const ranks = easier.map((chapter) => {
-    const level = levels.get(chapter.skillIds[0] ?? "");
+  const rankOf = ({ skillId }: PlanGraph["skills"][number]) => {
+    const level = levels.get(skillId);
     return level ? getBandRank(level) : -1;
-  });
+  };
 
-  const highest = Math.max(...ranks);
+  const highest = Math.max(...passed.map((skill) => rankOf(skill)));
 
-  return easier.filter((_, index) => ranks[index] === highest);
+  return passed.filter((skill) => rankOf(skill) === highest);
 }

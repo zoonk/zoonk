@@ -15,7 +15,8 @@ export type AddBack =
   | { itemKeys: string[]; kind: "items" }
   | { area: string; kind: "area" }
   | { area: string; kind: "basics" }
-  | { kind: "base"; skillId: string };
+  | { kind: "base"; skillId: string }
+  | { kind: "chapter"; skillId: string; title: string };
 
 export type SkippedEntry = { addBack: AddBack; row: SkippedRow };
 
@@ -175,19 +176,29 @@ function listBasicEntries({
   ];
 }
 
+/** The chapters before a language learner's start, each coming back as the next one to study. */
+function listBeforeStartEntries(passed: PlanState["graph"]["skills"]): SkippedEntry[] {
+  return passed.map(({ lessons, name, skillId }) => ({
+    addBack: { kind: "chapter", skillId, title: name },
+    row: { items: [], key: `start:${skillId}`, kind: "basic", lessons, number: null, title: name },
+  }));
+}
+
 /**
- * What the learner isn't studying: lessons they skipped, lessons a test found known, and the
- * subjects and basics left out. One row for the largest thing left out whole.
+ * What the learner isn't studying: lessons they skipped, lessons a test found known, the
+ * subjects and basics left out, and what a language plan passed over before their start. One row for the largest thing left out whole.
  */
 export function listSkipped({
   chapterTitles,
   graph,
   items,
+  passedBeforeStart,
   prerequisites,
   settings,
 }: Pick<PlanState, "graph" | "settings"> & {
   chapterTitles: Titles;
   items: readonly PathItem[];
+  passedBeforeStart: PlanState["graph"]["skills"];
   /** Needed only where a subject starts past its basics. */
   prerequisites: ReadonlyMap<string, readonly string[]>;
 }): SkippedEntry[] {
@@ -220,5 +231,6 @@ export function listSkipped({
     }),
     ...listSubjectEntries({ graph, settings }),
     ...listBasicEntries({ graph, prerequisites, settings }),
+    ...listBeforeStartEntries(passedBeforeStart),
   ];
 }

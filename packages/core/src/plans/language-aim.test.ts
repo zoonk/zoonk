@@ -3,6 +3,7 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
+import { addBackToPlan } from "./add-back-to-plan";
 import { changeGoalPath } from "./change-goal-plan";
 import { createGoalPath } from "./create-goal-plan";
 import { getGoalPath } from "./get-goal-plan";
@@ -119,6 +120,40 @@ describe("a language goal's aim", () => {
 
     expect(planned).toContain(skills.trip);
     expect(planned).toContain(skills.everyday);
+  });
+
+  it("starts a learner who holds a simple conversation at the band's A2 situations, and brings one back when they ask", async () => {
+    const { goal, plan, skills } = await setup(
+      { level: "conversational", targetScore: "B1" },
+      NEW_PLAN,
+    );
+
+    await expect(plannedSkills(plan.id)).resolves.toStrictEqual(
+      new Set([skills.everyday, skills.work]),
+    );
+
+    const view = await getGoalPath(goal.id);
+
+    const [passed] = view.status === "ready" ? view.plan.skipped.rows : [];
+
+    expect(passed).toMatchObject({ kind: "basic", lessons: 4 });
+
+    await addBackToPlan({ goalId: goal.id, key: passed?.key ?? "" });
+
+    const [first] = await db.query.planItems.findMany({
+      orderBy: { position: "asc" },
+      where: { kind: "lesson", planId: plan.id },
+    });
+
+    expect(first?.skillId).toBe(skills.trip);
+  });
+
+  it("starts at the learner's level before they say what they aim for", async () => {
+    const { plan, skills } = await setup({ level: "intermediate" }, NEW_PLAN);
+
+    await expect(plannedSkills(plan.id)).resolves.toStrictEqual(
+      new Set([skills.work, skills.fluent]),
+    );
   });
 
   it("puts the aim back when the learner undoes its change", async () => {

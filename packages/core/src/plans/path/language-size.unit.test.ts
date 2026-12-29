@@ -1,5 +1,7 @@
 import { type CourseLevel } from "@zoonk/db";
+import { type CefrLevel } from "@zoonk/utils/cefr";
 import { describe, expect, it } from "vitest";
+import { type LanguageStart } from "../../language/aims/language-aims";
 import { sizeLanguageGraph } from "./language-size";
 import { type PlanGraph } from "./plan-state";
 
@@ -27,11 +29,30 @@ const GRAPH: PlanGraph = {
 
 const BANDS = new Map(SITUATIONS.map(([, band], index) => [`s${index + 1}`, band]));
 
-function size({ aim, graph = GRAPH, level }: { aim: string; graph?: PlanGraph; level: string }) {
+/** The second situation is one of A1's set phrases, the third one where the learner tells something. */
+const CEFR = new Map<string, CefrLevel>([
+  ["s1", "A2"],
+  ["s2", "A1"],
+  ["s3", "A2"],
+]);
+
+function size({
+  aim,
+  cefrLevels = CEFR,
+  graph = GRAPH,
+  start,
+}: {
+  aim: string | null;
+  cefrLevels?: ReadonlyMap<string, CefrLevel>;
+  graph?: PlanGraph;
+  start: LanguageStart;
+}) {
   return sizeLanguageGraph({
     bands: BANDS,
-    goal: { details: { level }, kind: "language" },
+    cefrLevels,
+    goal: { kind: "language" },
     graph,
+    start,
     state: { goal: { aim }, settings: { stopsAtAim: true } },
   });
 }
@@ -41,13 +62,13 @@ function lessonsOf(graph: PlanGraph): Record<string, number> {
 }
 
 describe(sizeLanguageGraph, () => {
-  const levels = ["none", "basic", "A1", "A2", "A2+", "intermediate", "B1", "B1+", "B2"];
+  const starts = ["A1", "A2", "B1", "C1"] as const;
   const aims = ["A2", "A2+", "B1", "B1+", "B2", "B2+", "C1"];
 
-  it.each(levels.flatMap((level) => aims.map((aim) => [level, aim] as const)))(
+  it.each(starts.flatMap((start) => aims.map((aim) => [start, aim] as const)))(
     "never plans a situation past its graph's size, from %s aiming at %s",
-    (level, aim) => {
-      const { graph, planned } = size({ aim, level });
+    (start, aim) => {
+      const { graph, planned } = size({ aim, start });
       const graphSizes = lessonsOf(GRAPH);
 
       for (const skill of [...planned.skills, ...graph.skills]) {
@@ -57,7 +78,31 @@ describe(sizeLanguageGraph, () => {
   );
 
   it("plans a beginner aiming at C1 at the graph's sizes", () => {
-    expect(lessonsOf(size({ aim: "C1", level: "none" }).planned)).toStrictEqual(lessonsOf(GRAPH));
+    expect(lessonsOf(size({ aim: "C1", start: "A1" }).planned)).toStrictEqual(lessonsOf(GRAPH));
+  });
+
+  it.each([
+    { aim: "B1", kept: ["s3", "s4", "s5", "s6"], start: "A2" },
+    { aim: "A2", kept: ["s3"], start: "A2" },
+    { aim: null, kept: ["s4", "s5", "s6", "s7", "s8"], start: "B1" },
+  ] as const)(
+    "starts at $start aiming at $aim past what comes before it",
+    ({ aim, kept, start }) => {
+      const { graph, planned } = size({ aim, start });
+      const planning = planned.skills.map((skill) => skill.skillId);
+
+      expect(planning).toStrictEqual(kept);
+
+      expect(
+        graph.skills.filter((skill) => skill.pastLevel).map((skill) => skill.skillId),
+      ).toStrictEqual(["s1", "s2", "s3"].filter((id) => !planning.includes(id)));
+    },
+  );
+
+  it("passes over only the first meeting while nobody has tagged the band", () => {
+    const { planned } = size({ aim: "A2", cefrLevels: new Map(), start: "A2" });
+
+    expect(planned.skills.map((skill) => skill.skillId)).toStrictEqual(["s2", "s3"]);
   });
 
   it("caps a situation an older graph gave weeks of lessons, but not a course's own chapter", () => {
@@ -70,7 +115,7 @@ describe(sizeLanguageGraph, () => {
       })),
     };
 
-    expect(lessonsOf(size({ aim: "A2", graph: wideGraph, level: "none" }).planned)).toStrictEqual({
+    expect(lessonsOf(size({ aim: "A2", graph: wideGraph, start: "A1" }).planned)).toStrictEqual({
       s1: 25,
       s2: 8,
       s3: 8,

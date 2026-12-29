@@ -1,6 +1,6 @@
 import { type CourseLevel } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
-import { LANGUAGE_AIMS } from "./language-aims";
+import { LANGUAGE_AIMS, type LanguageStart } from "./language-aims";
 
 /** A language graph files A1 and A2 situations as beginner, B1 and B2 intermediate, C1 and C2 advanced. */
 export const AIM_BANDS: Readonly<Record<CefrLevel, CourseLevel>> = {
@@ -11,6 +11,22 @@ export const AIM_BANDS: Readonly<Record<CefrLevel, CourseLevel>> = {
   C1: "advanced",
   C2: "advanced",
 };
+
+/**
+ * A learner who starts at A2 passes over its band's A1 situations: the first one, a meeting, and
+ * every one tagged A1. A situation nobody tagged yet stays, since it could be either.
+ */
+export function isBelowStart({
+  isBandFirst,
+  level,
+  start,
+}: {
+  isBandFirst: boolean;
+  level: CefrLevel | null | undefined;
+  start: LanguageStart;
+}): boolean {
+  return start === "A2" && (isBandFirst || level === "A1");
+}
 
 const AIMED_BANDS = [...new Set(LANGUAGE_AIMS.map((aim) => AIM_BANDS[aim]))];
 

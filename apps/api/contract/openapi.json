@@ -30196,15 +30196,16 @@
           }
         ]
       },
-      "OwnLevel": {
+      "StatedLevel": {
         "type": "string",
         "enum": [
           "none",
           "basic",
+          "conversational",
           "intermediate",
           "advanced"
         ],
-        "description": "The learner's own level (nothing yet, basic, intermediate or advanced): where placement starts"
+        "description": "The level the learner says they have. `conversational` is for a language only: they get through a simple conversation, so their plan starts past greetings and set phrases"
       },
       "CoursePathStartInput": {
         "type": "object",
@@ -30230,7 +30231,7 @@
             "nullable": true,
             "allOf": [
               {
-                "$ref": "#/components/schemas/OwnLevel"
+                "$ref": "#/components/schemas/StatedLevel"
               }
             ]
           },
@@ -33534,6 +33535,16 @@
         ],
         "additionalProperties": false
       },
+      "OwnLevel": {
+        "type": "string",
+        "enum": [
+          "none",
+          "basic",
+          "intermediate",
+          "advanced"
+        ],
+        "description": "The learner's own level (nothing yet, basic, intermediate or advanced): where placement starts"
+      },
       "PlacementCompletionInput": {
         "type": "object",
         "properties": {
@@ -36177,6 +36188,7 @@
                 "enum": [
                   "none",
                   "basic",
+                  "conversational",
                   "intermediate",
                   "advanced"
                 ]

@@ -15,6 +15,7 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { normalizeString } from "@zoonk/utils/string";
 
 type ChapterAttrs = {
+  cefrLevel?: Skill["cefrLevel"];
   lessons?: number;
   level?: CourseLevel;
   mainMode?: Skill["mainMode"];
@@ -24,6 +25,7 @@ type ChapterAttrs = {
 type CourseAttrs = NonNullable<Parameters<typeof courseFixture>[0]>;
 
 async function openingChapter({
+  cefrLevel = null,
   course,
   lessons: count = 2,
   level = "beginner",
@@ -38,7 +40,7 @@ async function openingChapter({
 
   const [chapter, skill, lessons] = await Promise.all([
     libraryChapterFixture({ homeCourseId: course.id, outlineStatus: "completed" }),
-    skillFixture({ language, level, mainMode, targetLanguage }),
+    skillFixture({ cefrLevel, language, level, mainMode, targetLanguage }),
     Promise.all(
       Array.from({ length: count }, () =>
         libraryLessonFixture({

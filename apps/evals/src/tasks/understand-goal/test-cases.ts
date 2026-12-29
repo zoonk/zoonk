@@ -433,10 +433,57 @@ export const TEST_CASES: UnderstandGoalCase[] = [
   }),
   testCase("en-language-moving-us", {
     expected: {
-      goals: [{ kind: "language", nativeLanguage: "es", ownLevel: "basic", targetLanguage: "en" }],
+      goals: [
+        {
+          kind: "language",
+          nativeLanguage: "es",
+          ownLevel: "conversational",
+          targetLanguage: "en",
+        },
+      ],
       route: "goals",
     },
     goal: "i want to speak english from spanish because I'm moving to the US. my current level is A2. i need to become fluent in the next 6 months",
+    language: "en",
+  }),
+  testCase("en-language-few-words", {
+    expected: {
+      goals: [{ kind: "language", ownLevel: "basic", targetLanguage: "ja" }],
+      route: "goals",
+    },
+    goal: "i can count to ten in japanese and say hello, that's about it. want to learn it properly",
+    language: "en",
+  }),
+  testCase("en-language-simple-conversation", {
+    expected: {
+      goals: [{ kind: "language", ownLevel: "conversational", targetLanguage: "pt" }],
+      route: "goals",
+    },
+    goal: "i can small-talk with my in-laws in portuguese, short stuff, but i want to follow the whole table",
+    language: "en",
+  }),
+  testCase("pt-language-simple-conversation", {
+    expected: {
+      goals: [{ kind: "language", ownLevel: "conversational", targetLanguage: "de" }],
+      route: "goals",
+    },
+    goal: "consigo pedir comida e perguntar o caminho em alemão, quero mais que isso",
+    language: "pt",
+  }),
+  testCase("pt-language-most-things", {
+    expected: {
+      goals: [{ kind: "language", ownLevel: "intermediate", targetLanguage: "es" }],
+      route: "goals",
+    },
+    goal: "discuto notícias em espanhol com meus colegas, mas erro muito e me falta vocabulário",
+    language: "pt",
+  }),
+  testCase("en-language-only-improve", {
+    expected: {
+      goals: [{ kind: "language", noLevel: true, targetLanguage: "en" }],
+      route: "goals",
+    },
+    goal: "improve my english for work",
     language: "en",
   }),
   testCase("pt-language-interview-toronto", {

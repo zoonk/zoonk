@@ -1,13 +1,8 @@
 import { MAX_SITUATION_LESSONS } from "@zoonk/ai/tasks/curriculum/_utils/skill-lessons";
 import { type CourseLevel, type GoalKind } from "@zoonk/db";
-import { CEFR_LEVELS, parseCefrScore } from "@zoonk/utils/cefr";
-import { isJsonObject } from "@zoonk/utils/json";
-import {
-  getCefrHours,
-  getLanguageStartBand,
-  getStartHours,
-} from "../../language/aims/language-aims";
-import { AIM_BANDS } from "../../language/aims/language-bands";
+import { CEFR_LEVELS, type CefrLevel, parseCefrScore } from "@zoonk/utils/cefr";
+import { type LanguageStart, getCefrHours } from "../../language/aims/language-aims";
+import { AIM_BANDS, isBelowStart } from "../../language/aims/language-bands";
 import { getBandRank } from "../../learner/placement/placement-graph";
 import {
   type PlanGraph,
@@ -28,12 +23,13 @@ function getBandAt(hours: number): CourseLevel {
 
 /**
  * Situations the plan sets aside: those in bands above the aim's, so a trip course never reaches
- * C1 conversations, and those in bands the learner's level already covers when a later band has
- * situations to plan. A situation without a band counts in the aim's.
+ * C1 conversations, and those before the learner's start when there's something past them to plan. A
+ * situation without a band counts in the aim's.
  */
 function listLeftOut({
   aim,
   bandOf,
+  cefrLevels,
   coveredKept,
   graph,
   settledSkillIds,
@@ -42,33 +38,42 @@ function listLeftOut({
 }: {
   aim: number;
   bandOf: (skill: PlanGraphSkill) => CourseLevel;
-  /** Situations a covered band keeps, such as ones the learner started. */
+  cefrLevels: ReadonlyMap<string, CefrLevel>;
+  /** Situations kept before the start, such as ones the learner began. */
   coveredKept: ReadonlySet<string>;
   graph: PlanGraph;
   settledSkillIds: ReadonlySet<string>;
-  start: number | null;
+  start: LanguageStart;
   stopsAtAim: boolean;
 }): { aboveAim: Set<string>; covered: Set<string> } {
   const ceiling = getBandRank(getBandAt(aim));
-  const ranks = graph.skills.map((skill) => getBandRank(bandOf(skill)));
-  const hasLaterBand = (rank: number) => ranks.some((each) => each > rank && each <= ceiling);
 
   const isAboveAim = (skill: PlanGraphSkill) =>
     stopsAtAim && getBandRank(bandOf(skill)) > ceiling && !settledSkillIds.has(skill.skillId);
 
-  const startBand = start === null ? null : AIM_BANDS[getLanguageStartBand(start)];
+  const startBand = AIM_BANDS[start];
+  const bandFirst = graph.skills.find((skill) => bandOf(skill) === startBand);
 
-  const isCovered = (skill: PlanGraphSkill) => {
+  const isBeforeStart = (skill: PlanGraphSkill) => {
     const band = bandOf(skill);
 
-    return (
-      startBand !== null &&
-      band !== "overview" &&
-      getBandRank(band) < getBandRank(startBand) &&
-      hasLaterBand(getBandRank(band)) &&
-      !coveredKept.has(skill.skillId)
-    );
+    if (band === startBand) {
+      const level = cefrLevels.get(skill.skillId);
+      return isBelowStart({ isBandFirst: skill === bandFirst, level, start });
+    }
+
+    return band !== "overview" && getBandRank(band) < getBandRank(startBand);
   };
+
+  const hasLater = graph.skills.some(
+    (skill) =>
+      bandOf(skill) !== "overview" &&
+      getBandRank(bandOf(skill)) <= ceiling &&
+      !isBeforeStart(skill),
+  );
+
+  const isCovered = (skill: PlanGraphSkill) =>
+    hasLater && isBeforeStart(skill) && !coveredKept.has(skill.skillId);
 
   const idsWhere = (test: (skill: PlanGraphSkill) => boolean) =>
     new Set(graph.skills.filter((skill) => test(skill)).map((skill) => skill.skillId));
@@ -112,55 +117,48 @@ function markPastLevel({ covered, graph }: { covered: ReadonlySet<string>; graph
 }
 
 /**
- * A language goal with an aim studies the situations from the learner's level up to the aim's
- * band, each at most the size its skill graph gives it (see `capSituations`). `graph` keeps every
+ * A language goal studies the situations from the learner's start up to its aim's band, each at most the size its skill graph gives it (see `capSituations`). `graph` keeps every
  * situation for the plan to save, so a higher aim or a lower level later brings the rest back;
  * `planned` is what the plan lays out.
  */
 export function sizeLanguageGraph({
   bands,
-  currentLevel,
+  cefrLevels = new Map(),
   goal,
   graph: given,
   keepSkillIds = new Set(),
   settledSkillIds = new Set(),
+  start,
   state,
 }: {
   bands: ReadonlyMap<string, CourseLevel | null>;
-  currentLevel?: string | null;
-  /** Its details hold the level the learner starts from. */
-  goal: { details: unknown; kind: GoalKind };
+  cefrLevels?: ReadonlyMap<string, CefrLevel>;
+  goal: { kind: GoalKind };
   graph: PlanGraph;
   /** Situations that stay planned below the learner's level, such as ones they started. */
   keepSkillIds?: ReadonlySet<string>;
   settledSkillIds?: ReadonlySet<string>;
+  /** Null for a goal that isn't a language. */
+  start: LanguageStart | null;
   /** The aim is a CEFR label, half bands included ("B1+"). */
   state: { goal: Pick<PlanState["goal"], "aim">; settings: Pick<PlanSettings, "stopsAtAim"> };
 }): { graph: PlanGraph; planned: PlanGraph } {
-  const aimScore = parseCefrScore(state.goal.aim);
-
-  const start = getStartHours(
-    currentLevel ?? (isJsonObject(goal.details) ? goal.details.level : null),
-  );
-
-  if (goal.kind !== "language") {
+  if (goal.kind !== "language" || start === null) {
     return { graph: given, planned: given };
   }
 
   const graph = capSituations({ graph: given, settledSkillIds });
 
-  if (aimScore === null) {
-    const unmarked = markPastLevel({ covered: new Set(), graph });
-    return { graph: unmarked, planned: unmarked };
-  }
-
-  const aim = getCefrHours(aimScore);
+  // Without an aim, every band from the learner's start on is planned.
+  const aimScore = parseCefrScore(state.goal.aim);
+  const aim = aimScore === null ? Infinity : getCefrHours(aimScore);
   const aimBand = getBandAt(aim);
   const bandOf = (skill: PlanGraphSkill) => bands.get(skill.skillId) ?? aimBand;
 
   const { aboveAim, covered } = listLeftOut({
     aim,
     bandOf,
+    cefrLevels,
     coveredKept: new Set([...settledSkillIds, ...keepSkillIds]),
     graph,
     settledSkillIds,
