@@ -9,6 +9,7 @@ import { QuestionBlock } from "@zoonk/learn/session/question-block/question-bloc
 import { type StudyBlockDetail } from "@zoonk/learn/session/session-types";
 import { GoalStory } from "@zoonk/learn/session/story/session-story";
 import { type StoryEnd } from "@zoonk/learn/session/story/story";
+import { getShownBeats } from "@zoonk/learn/session/story/story-beats";
 import { useBlockTitle } from "@zoonk/learn/session/use-block-copy";
 import { useCanSayIt } from "@zoonk/player/lesson/can-say-it";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
@@ -171,7 +172,7 @@ export function SessionNextClient({
 
   return (
     <GoalStory
-      beats={story.beats}
+      beats={getShownBeats(story.beats)}
       buddy={buddy}
       exitHref={SESSION_EXIT_HREF}
       live={handed !== null}

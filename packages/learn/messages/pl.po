@@ -1347,7 +1347,6 @@ msgstr "Potem: {title}"
 #: src/_components/stop-row.tsx
 #: src/focus-test/focus-test-result.tsx
 #: src/questions/test-out-aside.tsx
-#: src/session/story/story-stage-won.tsx
 #: src/syllabus/subject-aside.tsx
 #: src/topic-outline/use-far-topic-line.ts
 msgctxt "n7xPkB"
@@ -1488,23 +1487,11 @@ msgctxt "BwID7H"
 msgid "{entry}, matched with {other}"
 msgstr "{entry}, połączono z: {other}"
 
-#. Read aloud for one of the numbered parts of a learning plan, each about ten lessons long: its number and how many of its lessons are done.
+#. Read aloud for one of the numbered parts of a learning plan, each a few lessons long: its number and how many of its lessons are done.
 #: src/_components/use-path-stage-text.ts
 msgctxt "OuUTML"
 msgid "{total, plural, one {Stage {number, number}, {done, number} of # lesson} other {Stage {number, number}, {done, number} of # lessons}}"
 msgstr "{total, plural, one {Etap {number, number}, {done, number} z # lekcji} few {Etap {number, number}, {done, number} z # lekcji łącznie} many {Etap {number, number}, {done, number} spośród # lekcji} other {Etap {number, number}, {done, number} na # lekcji}}"
-
-#. After a finished lesson: how many lessons are left before the quiz duel against the Trickster that ends this part of the plan.
-#: src/_components/use-path-stage-text.ts
-msgctxt "rzJH1j"
-msgid "{count, plural, one {# lesson to the Trickster} other {# lessons to the Trickster}}"
-msgstr "{count, plural, one {# lekcja do pojedynku ze Spryciarzem} few {# lekcje do pojedynku ze Spryciarzem} other {# lekcji do pojedynku ze Spryciarzem}}"
-
-#. After a finished lesson: how many lessons are left in this part of the plan.
-#: src/_components/use-path-stage-text.ts
-msgctxt "FvhRwo"
-msgid "{count, plural, one {# lesson left} other {# lessons left}}"
-msgstr "{count, plural, one {jeszcze # lekcja do końca etapu} few {jeszcze # lekcje do końca etapu} other {jeszcze # lekcji do końca etapu}}"
 
 #. [session-progress] Read aloud for a line of study steps: how many of them are done, such as “1 of 4 done”.
 #: src/_components/use-set-progress-text.ts
@@ -12028,6 +12015,12 @@ msgctxt "uPG65F"
 msgid "Saving your progress…"
 msgstr "Zapisujemy twoje postępy…"
 
+#. Button that starts the fight with the Trickster.
+#: src/session/next-stop-bar.tsx
+msgctxt "9MbMKM"
+msgid "Fight"
+msgstr ""
+
 #. [button] Moves a mock exam the learner asked for on a day to their next day.
 #: src/session/next-stop-screen.tsx
 msgctxt "putOffMock"
@@ -12290,19 +12283,23 @@ msgctxt "uDl5mF"
 msgid "{count, plural, one {lesson done} other {lessons done}}"
 msgstr "{count, plural, one {ukończona lekcja} few {ukończone lekcje} many {ukończonych lekcji} other {ukończonej lekcji}}"
 
-#. The learner finished one of the numbered parts of their plan.
-#. The learner finished one of the numbered parts of their plan, each about ten lessons long.
+#. Under a finished stage's title: how much of what the exam asks the learner has studied, such as “14.5% of ENEM 2027 studied”. It isn't a score. <percent></percent> is the number, drawn large.
 #: src/session/story/story-stage-end.tsx
-#: src/session/story/story-stage-won.tsx
-msgctxt "8VQwBR"
-msgid "Stage {number, number} complete"
-msgstr "Etap {number, number} ukończony"
+msgctxt "0cqDhG"
+msgid "<percent></percent> of {goal} studied"
+msgstr ""
 
 #. Under a finished stage's title: how much of the goal the learner has done, such as “43% of Photography” or “26% of A1”. <percent></percent> is the number, drawn large.
 #: src/session/story/story-stage-end.tsx
 msgctxt "EKW7KW"
 msgid "<percent></percent> of {goal}"
 msgstr ""
+
+#. The learner finished one of the numbered parts of their plan.
+#: src/session/story/story-stage-end.tsx
+msgctxt "8VQwBR"
+msgid "Stage {number, number} complete"
+msgstr "Etap {number, number} ukończony"
 
 #: src/session/story/story-stage-lesson.tsx
 msgctxt "0aYVey"

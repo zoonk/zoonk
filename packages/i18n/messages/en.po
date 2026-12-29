@@ -671,6 +671,11 @@ msgctxt "A7pdgR"
 msgid "This plan follows the exam’s usual structure while we finish reading its official documents. If they change your plan, you’ll decide on Today."
 msgstr "This plan follows the exam’s usual structure while we finish reading its official documents. If they change your plan, you’ll decide on Today."
 
+#. After a finished lesson: how many lessons are left in this part of the plan.
+msgctxt "ALZhQc"
+msgid "{count, plural, one {# lesson left} other {# lessons left}}"
+msgstr "{count, plural, one {# lesson left} other {# lessons left}}"
+
 #. A goal whose target date is today
 msgctxt "AOl4BN"
 msgid "The day is here"
@@ -2219,6 +2224,11 @@ msgctxt "c9VWAw"
 msgid "Practice stays in each exam’s style."
 msgstr "Practice stays in each exam’s style."
 
+#. After a finished lesson: how many lessons are left before the quiz duel against the Trickster that ends this part of the plan.
+msgctxt "cB36-l"
+msgid "{count, plural, one {# lesson to the Trickster} other {# lessons to the Trickster}}"
+msgstr "{count, plural, one {# lesson to the Trickster} other {# lessons to the Trickster}}"
+
 #. Stops a listening question's message while it loads or plays
 msgctxt "cFa008"
 msgid "Stop the message"
@@ -2811,6 +2821,10 @@ msgctxt "qCrLet"
 msgid "{count, plural, one {{arg1} of {arg2} missions today} other {{arg1} of {arg2} missions today}}"
 msgstr "{count, plural, one {{arg1} of {arg2} missions today} other {{arg1} of {arg2} missions today}}"
 
+msgctxt "qRQtMA"
+msgid "{count, plural, one {{arg1} lesson done} other {{arg1} lessons done}}"
+msgstr "{count, plural, one {{arg1} lesson done} other {{arg1} lessons done}}"
+
 #. Undoing a test-out's skip failed.
 msgctxt "qW7mXy"
 msgid "We couldn’t put the lessons back. Try again."
@@ -3235,6 +3249,10 @@ msgstr "show the answer"
 msgctxt "xiT8Ef"
 msgid "Restore Purchases"
 msgstr "Restore Purchases"
+
+msgctxt "xr4thd"
+msgid "{arg1} of {arg2} studied"
+msgstr "{arg1} of {arg2} studied"
 
 #. The right answer in words, under a wrong answer's verdict.
 msgctxt "xxStM1"
