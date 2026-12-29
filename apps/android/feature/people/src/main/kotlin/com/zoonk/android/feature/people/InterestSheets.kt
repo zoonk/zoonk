@@ -229,7 +229,7 @@ internal fun AddInterestSheet(
         }
     }
 
-    TitledSheet(stringResource(R.string.people_add_to_page), onDismiss = pages::close) {
+    TitledSheet(stringResource(R.string.people_add_interest), onDismiss = pages::close) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             KindPicker(kind) { kind = it }
             AddField(isReady = typed.words.isNotEmpty(), isBusy = false, onAdd = addTyped) { modifier ->

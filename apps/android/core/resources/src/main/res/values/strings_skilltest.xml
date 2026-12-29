@@ -63,7 +63,7 @@
     <string name="skilltest_see_result">See result</string>
     <!-- The field somebody writes their text in. -->
     <string name="skilltest_your_answer">Your answer</string>
-    <!-- Under a text somebody writes in a test: how many words it has, of how many it needs. -->
+    <!-- Under a text somebody writes in a test: how many words it has so far, and the fewest it needs. -->
     <plurals name="skilltest_word_count">
         <item quantity="one">%1$s of at least %2$d word</item>
         <item quantity="other">%1$s of at least %2$d words</item>
@@ -107,8 +107,6 @@
     </plurals>
     <!-- After a test somebody didn't pass: opens the first lesson on what's left. -->
     <string name="skilltest_start_learning">Start learning</string>
-    <!-- The test of somebody's skill, such as “Chemistry test”. %1$s is the skill. -->
-    <string name="skilltest_name">%1$s test</string>
     <!-- Under a test: what passing it gives, where %1$s is a drawn check mark. -->
     <string name="skilltest_pass_for">Pass for a %1$s on your page</string>
     <!-- Under a skill somebody typed, over the levels its test comes in. -->

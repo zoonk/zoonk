@@ -244,9 +244,7 @@
     <string name="people_skill_name">What you can do</string>
     <!-- Over the fields of something somebody can do. -->
     <string name="people_edit_skill">Edit skill</string>
-    <!-- Over somebody's projects, to pick the ones a skill was used in. -->
-    <string name="people_skill_projects">Projects you used it in</string>
-    <!-- On somebody's own skill, and over their jobs and schools to pick from: where they used it. -->
+    <!-- On somebody's own skill: opens the jobs, schools and projects they used it in. -->
     <string name="people_skill_used">Where you used it</string>
     <!-- Over the fields of something somebody likes, on their own page. -->
     <string name="people_edit_interest">Edit interest</string>
@@ -256,8 +254,6 @@
     <string name="people_interest_by">Who it’s by</string>
     <!-- A switch: whether the page of a product somebody uses names them there. %1$s is the product. -->
     <string name="people_on_product_page">On %1$s’s page</string>
-    <!-- Over the ways to add an interest to one's own page. -->
-    <string name="people_add_to_page">Add to your page</string>
     <!-- In the empty field for something somebody does for fun. -->
     <string name="people_example_do">A sport or a hobby</string>
     <!-- In the empty field for something somebody listens to. -->

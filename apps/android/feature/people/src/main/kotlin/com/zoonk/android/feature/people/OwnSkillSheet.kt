@@ -9,6 +9,8 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +21,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.Placeholder
@@ -112,6 +115,16 @@ private fun SkillToTest(
         name,
         onDismiss = pages::close,
         line = if (ready.size > 1) stringResource(R.string.skilltest_pick_level) else skill.facts.detail().ifEmpty { null },
+        menu =
+            if (skill.isTyped) {
+                {
+                    IconButton(onClick = onEdit) {
+                        Icon(painterResource(R.drawable.ic_edit), contentDescription = stringResource(R.string.people_edit_skill))
+                    }
+                }
+            } else {
+                null
+            },
         footer =
             if (picked == null && !skill.isTyped) {
                 null
@@ -142,7 +155,7 @@ private fun SkillToTest(
     ) {
         when {
             !isRead -> Skeleton(Modifier.fillMaxWidth().height(88.dp), RoundedCornerShape(ZoonkRadius.xl))
-            tests != null -> Offers(tests, ready, picked, name) { chosen = it }
+            tests != null -> Offers(tests, ready, picked) { chosen = it }
         }
         val isUsed = skill.projectIds.isNotEmpty() || skill.roleIds.isNotEmpty()
         ListRow(
@@ -167,7 +180,6 @@ private fun Offers(
     tests: SkillTestOptions,
     ready: List<SkillTestOption>,
     picked: SkillTestOption?,
-    name: String,
     onPick: (String) -> Unit,
 ) {
     val waits = tests.options.firstNotNullOfOrNull { it.retryAt }
@@ -184,10 +196,9 @@ private fun Offers(
         ready.size == 1 -> {
             val rules = tests.passRules
             TestOfferCard(
-                label = stringResource(R.string.skilltest_name, name),
+                label = passForCheck(),
                 picked = false,
                 onPick = null,
-                line = passForCheck(),
                 drawn =
                     mapOf(
                         CHECK to
@@ -205,7 +216,7 @@ private fun Offers(
             Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 ready.forEach { option ->
                     TestOfferCard(
-                        label = option.label(isTitled = !hasOneTitle),
+                        label = AnnotatedString(option.label(isTitled = !hasOneTitle)),
                         picked = option.key == picked?.key,
                         onPick = { onPick(option.key) },
                         line = option.line()?.let(::AnnotatedString),

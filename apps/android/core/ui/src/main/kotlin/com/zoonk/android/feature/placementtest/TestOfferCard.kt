@@ -39,7 +39,7 @@ import com.zoonk.android.ui.theme.zoonkType
  */
 @Composable
 fun TestOfferCard(
-    label: String,
+    label: AnnotatedString,
     picked: Boolean,
     onPick: (() -> Unit)?,
     line: AnnotatedString? = null,
@@ -75,7 +75,7 @@ fun TestOfferCard(
         ) {
             kind?.let { KindMark(it) }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(label, style = MaterialTheme.zoonkType.shortReading.copy(fontWeight = FontWeight.Medium))
+                Text(label, inlineContent = drawn, style = MaterialTheme.zoonkType.shortReading.copy(fontWeight = FontWeight.Medium))
                 line?.let {
                     Text(
                         it,
