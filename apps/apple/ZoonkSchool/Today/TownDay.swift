@@ -182,9 +182,10 @@ func students(_ count: Int?) -> String {
 
 /// Something only the town's office can move, with the mark every such thing has.
 func needLine(_ words: String) -> Text {
-  Text(
-    "\(Text(Image(systemName: "exclamationmark.circle")).foregroundStyle(Color(.warning))) \(Text(verbatim: words).foregroundStyle(Color(.foreground)))"
-  )
+  let mark = Text(Image(systemName: "exclamationmark.circle"))
+    .foregroundStyle(Color(.warning))
+    .accessibilityLabel(Text(verbatim: ""))
+  return Text("\(mark) \(Text(verbatim: words).foregroundStyle(Color(.foreground)))")
 }
 
 /// The one thing a school needs its town's office for now, the one that holds back the others first.

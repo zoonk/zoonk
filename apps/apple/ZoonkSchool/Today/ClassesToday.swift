@@ -33,8 +33,6 @@ struct ClassesToday: View {
     let now = dependencies.clock.now
 
     return Section {
-      title(of: school, on: day).listBlock()
-
       DayList(
         items: school.classes, id: \.id,
         words: DayListWords(
@@ -46,6 +44,8 @@ struct ClassesToday: View {
       ) {
         ClassRow(one: $0, day: day, late: $0.late(at: now), mayTake: mayTake)
       }
+    } header: {
+      title(of: school, on: day)
     }
   }
 
@@ -131,7 +131,7 @@ private struct ClassRow: View {
 /// Who's away, by name, each a way to their own page.
 private struct Missing: View {
   /// What a name's tap has over and under its line, over the row's own space.
-  private static let reach: CGFloat = 10
+  private static let reach: CGFloat = 8
 
   @Environment(SchoolRouter.self) private var router
 
@@ -139,11 +139,9 @@ private struct Missing: View {
 
   var body: some View {
     HStack(alignment: .firstTextBaseline, spacing: 8) {
-      Image(systemName: "person.crop.circle.badge.xmark")
+      Image(systemName: "person.slash")
         .foregroundStyle(.mutedForeground)
-        .accessibilityLabel(
-          Text(
-            "Not here", tableName: "Today", comment: "Students who aren't at school today."))
+        .accessibilityHidden(true)
 
       FlowLayout(spacing: 16, rowSpacing: 0) {
         ForEach(students, id: \.id) { student in
@@ -160,5 +158,8 @@ private struct Missing: View {
     }
     .typeStyle(.body)
     .padding(.bottom, -Self.reach)
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel(
+      Text("Not here", tableName: "Today", comment: "Students who aren't at school today."))
   }
 }
