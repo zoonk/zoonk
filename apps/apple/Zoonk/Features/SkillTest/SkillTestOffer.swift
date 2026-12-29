@@ -15,7 +15,13 @@ struct SkillTestOffer: View {
     let ready = tests.value?.options.filter { $0.testedAt == nil && $0.retryAt == nil } ?? []
     let picked =
       ready.first { $0.target == selected } ?? ready.first(where: \.isSuggested) ?? ready.first
-    DetailsSheet(title: Text(verbatim: name)) {
+    DetailsSheet(
+      title: Text(verbatim: name),
+      action: skill.isTyped
+        ? SheetAction(
+          label: Text("Edit skill", tableName: "People", comment: "Update a skill."),
+          symbol: "pencil", perform: edit) : nil
+    ) {
       if let options = tests.value {
         if ready.count > 1 {
           Text("Pick a level to test", tableName: "SkillTest").foregroundStyle(.mutedForeground)
@@ -38,7 +44,7 @@ struct SkillTestOffer: View {
           }
         } else {
           ForEach(ready, id: \.target) { option in
-            let card = card(option, ready: ready, name: name, options: options)
+            let card = card(option, ready: ready, options: options)
             if ready.count == 1 {
               TestOfferCardView(card: card, isPicked: false, picks: false)
             } else {
@@ -101,14 +107,12 @@ struct SkillTestOffer: View {
   }
 
   private func card(
-    _ option: SkillOption, ready: [SkillOption], name: String, options: SkillOptions
+    _ option: SkillOption, ready: [SkillOption], options: SkillOptions
   ) -> TestOfferCard {
     if ready.count == 1 {
       return TestOfferCard(
         id: .testOut,
-        label: String(
-          localized: "\(name) test", table: "SkillTest", comment: "Test of the named skill."),
-        line: String(localized: "Pass for a ✓ on your page", table: "SkillTest"),
+        label: String(localized: "Pass for a ✓ on your page", table: "SkillTest"),
         minutes: options.moreTime ? options.passRules.extendedMinutes : options.passRules.minutes)
     }
     let level = option.target.levelName

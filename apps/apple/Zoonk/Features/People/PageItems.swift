@@ -185,12 +185,10 @@ struct SkillEditor: View {
           value: $title, limit: 80, issue: request.issue)
       }
       Picks(
-        title: Text(
-          "Projects you used it in", tableName: "People", comment: "Projects that show a skill."),
+        title: PersonTab.projects.title,
         rows: page.rows(.projects), selection: $projects)
       Picks(
-        title: Text(
-          "Where you used it", tableName: "People", comment: "Jobs and schools that show a skill."),
+        title: PersonTab.experience.title,
         rows: page.rows(.experience), selection: $roles)
       if let skill {
         PageSwitch(skill.id, shown: skill.isShown, section: .skills, switches: request.switches)
