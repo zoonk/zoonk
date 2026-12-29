@@ -16,7 +16,7 @@ const ANSWERED_BY_CHOICE = [
 ].join("|");
 
 const OBJECTIVE_TEST_NAME = new RegExp(
-  String.raw`^(?:${TEST} (?:(?:a|de) )?)?(?:${ANSWERED_BY_CHOICE})(?: ${TEST})?(?: \(p?\d+\))?$`,
+  String.raw`^(?:${TEST} (?:(?:a|de) )?)?(?:${ANSWERED_BY_CHOICE})(?:[ -]${TEST})?(?: \(p?\d+\))?$`,
   "u",
 );
 
@@ -24,7 +24,10 @@ const OBJECTIVE_TEST_NAME = new RegExp(
 export function namesOnlyObjectiveTest({
   name,
   topics,
-}: Pick<BlueprintContent["structure"]["subjects"][number], "name" | "topics">): boolean {
+}: {
+  name: string;
+  topics: readonly string[];
+}): boolean {
   return topics.length === 0 && OBJECTIVE_TEST_NAME.test(normalizeString(name));
 }
 
@@ -44,7 +47,11 @@ export function isObjectiveTestUnread(content: BlueprintContent): boolean {
 
   return (
     subjects.length > 0 &&
-    !subjects.some((subject) => isQuestionSubject({ structure: content.structure, subject })) &&
+    !subjects.some(
+      (subject) =>
+        !namesOnlyObjectiveTest(subject) &&
+        isQuestionSubject({ structure: content.structure, subject }),
+    ) &&
     statesObjectiveQuestions(content)
   );
 }

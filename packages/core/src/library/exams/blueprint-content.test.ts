@@ -807,15 +807,10 @@ describe(toBlueprintContent, () => {
   });
 
   it.each(["Prova Objetiva", "Multiple-choice test", "Prueba de opción múltiple (P1)"])(
-    "doesn't take %s, which says only how it's answered, as what the exam asks",
+    "doesn't share a reading whose only question subject is %s, which says nothing it asks",
     (name) => {
       const content = readNewsPage({ subjects: [{ name, passage: NEWS_TOTAL, questions: 70 }] });
 
-      expect(content.structure.subjects.map((subject) => subject.name)).toStrictEqual([
-        "Discursiva (redação)",
-      ]);
-
-      expect(content.edition.questionCount).toBe(70);
       expect(isUsableBlueprint({ content, shared: true })).toBe(false);
     },
   );
