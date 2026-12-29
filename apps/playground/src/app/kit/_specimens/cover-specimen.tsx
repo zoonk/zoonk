@@ -105,7 +105,7 @@ const SHOTS: Readonly<Record<string, Shot>> = {
   },
   trickster: {
     action: "Fight",
-    line: "“Think you know light? Show me.”",
+    line: "“Think you know it? Show me.”",
     subject: { kind: "challenge" },
     title: "The Trickster",
   },

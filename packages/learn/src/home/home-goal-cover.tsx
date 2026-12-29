@@ -12,7 +12,6 @@ import {
 } from "@zoonk/ui/components/drawer";
 import { useExtracted } from "next-intl";
 import { EnterButton, EnterLink } from "../_components/enter-button";
-import { ChangeSaveError } from "../_components/save-error";
 import { SheetHeader } from "../_components/sheet-header";
 import { useOptimisticSave } from "../_utils/use-optimistic-save";
 import { ExamChecklist } from "../exam/exam-checklist";
@@ -20,9 +19,6 @@ import { useExamDayText } from "../exam/exam-labels";
 import { useExamMomentCopy } from "../exam/exam-moment";
 import { LearnLink } from "../learn-link";
 import { StoppedRebuildAction, useRebuildWords } from "../plan/plan-rebuild-notice";
-import { type NextLevel, useNextLevelTitle } from "../session/story/story-next-level";
-import { useSessionAction } from "../session/use-session-action";
-import { RelatedCourses } from "../stages/related-courses";
 import { useHome } from "./home-context";
 import { CoverFrame } from "./home-cover";
 
@@ -128,57 +124,5 @@ export function RebuildCover() {
         />
       )}
     </CoverFrame>
-  );
-}
-
-function NextLevelCover({ offer }: { offer: NextLevel }) {
-  const t = useExtracted();
-  const { actions } = useHome();
-  const title = useNextLevelTitle();
-
-  const { failed, isPending, run } = useSessionAction({
-    action: () => actions.acceptNextLevel(offer),
-  });
-
-  return (
-    <CoverFrame
-      line={t({
-        description:
-          "Under the name of a plan's next level, which a learner who just finished the plan can go on to.",
-        message: "The next level starts where you finished.",
-      })}
-      note={failed && <ChangeSaveError />}
-      subject={{ kind: "goalEnd" }}
-      title={title(offer)}
-    >
-      <EnterButton busy={isPending} onClick={run} size="lg">
-        {t({
-          description: "Button that starts the next level of a plan the learner just finished.",
-          message: "Keep going",
-        })}
-      </EnterButton>
-    </CoverFrame>
-  );
-}
-
-/** A finished goal: its next level, or where to go from it. */
-export function FinishedCover() {
-  const t = useExtracted();
-  const { actions, learn } = useHome();
-  const offer = learn.finished?.offer ?? null;
-
-  return (
-    <>
-      {offer && offer.kind !== "related" ? (
-        <NextLevelCover offer={offer} />
-      ) : (
-        <CoverFrame subject={{ kind: "goalEnd" }} title={t("You finished your plan.")}>
-          <EnterLink href={actions.newGoalHref} size="lg">
-            {t("New goal")}
-          </EnterLink>
-        </CoverFrame>
-      )}
-      <RelatedCourses courseHref={actions.courseHref} offer={offer} />
-    </>
   );
 }

@@ -5,14 +5,10 @@ import { type GoalLearnView } from "@zoonk/core/view-models/learn/get-learn";
 import { useExtracted } from "next-intl";
 import { useEffect } from "react";
 import { Page } from "../_components/page";
-import { StageLesson, StageLessons } from "../_components/stage-lessons";
-import { useStopTitle } from "../_components/stop-copy";
 import { usePoll } from "../_utils/use-poll";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useLearnAnalytics } from "../learn-context";
-import { getStopKind } from "../session/set-stops";
 import { PageWithAside } from "../shell/learn-shell";
-import { usePathStageName } from "../stages/stage-name";
 import {
   type HomeActions,
   HomeContext,
@@ -21,7 +17,8 @@ import {
   useHome,
 } from "./home-context";
 import { NextCover } from "./home-cover";
-import { ExamDayCover, ExamOverCover, FinishedCover, RebuildCover } from "./home-goal-cover";
+import { HomeFinished } from "./home-finished";
+import { ExamDayCover, ExamOverCover, RebuildCover } from "./home-goal-cover";
 import { HOME_COLUMN_CLASS } from "./home-layout";
 import { HomeAside, HomeList } from "./home-list";
 import { PickedStageView } from "./home-picked-stage";
@@ -96,7 +93,7 @@ function HomeCover() {
     case "examOver":
       return <ExamOverCover resultReported={exam?.resultReported ?? false} />;
     case "finished":
-      return <FinishedCover />;
+      return <HomeFinished />;
     case "rebuild":
       return <RebuildCover />;
     case "stop":
@@ -104,32 +101,6 @@ function HomeCover() {
     default:
       return cover satisfies never;
   }
-}
-
-/** The fights a finished goal still has to win, each by the stage it follows. */
-function FightsLeft() {
-  const { actions, learn } = useHome();
-  const title = useStopTitle();
-  const stageName = usePathStageName();
-  const fights = learn.finished?.fights ?? [];
-
-  return (
-    fights.length > 0 && (
-      <StageLessons>
-        {fights.map((stop) => (
-          <StageLesson
-            detail={stop.stage ? stageName(stop.stage) : undefined}
-            key={stop.key}
-            kind={getStopKind(stop)}
-            // A fight that was lost or put off is as free to start as the rest.
-            open={actions.open({ ...stop, status: stop.status === "active" ? "active" : "todo" })}
-            picture={null}
-            title={title(stop)}
-          />
-        ))}
-      </StageLessons>
-    )
-  );
 }
 
 function HomeStage() {
@@ -144,7 +115,6 @@ function HomeStage() {
       />
       <HomeCover />
       {stage && <StageRows except={cover === "stop" ? next?.key : undefined} stage={stage} />}
-      <FightsLeft />
     </>
   );
 }

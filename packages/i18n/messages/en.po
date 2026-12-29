@@ -2321,10 +2321,6 @@ msgctxt "cpE1e0"
 msgid "{arg1} isn’t in your plan."
 msgstr "{arg1} isn’t in your plan."
 
-msgctxt "cqN-vh"
-msgid "“Think you know it? Show me.”"
-msgstr "“Think you know it? Show me.”"
-
 #. Explains how to recover a purchase after the Zoonk session expires
 msgctxt "ctPPZR"
 msgid "Your purchase is safe. Log in, then restore purchases."
