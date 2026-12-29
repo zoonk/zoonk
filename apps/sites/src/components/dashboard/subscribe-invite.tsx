@@ -2,13 +2,15 @@ import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { buttonVariants } from "@zoonk/ui/components/button";
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@zoonk/ui/components/empty";
+import { LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 const BILLING = "/dashboard/settings/billing";
 
 /** On a computer an offer that is the page's whole content is centered in its bar's width, as a login gate is. */
 const LONE_OFFER_CLASS =
-  "lg:has-[+[data-slot=bottom-bar]:last-child]:grid lg:has-[+[data-slot=bottom-bar]:last-child]:flex-1 lg:has-[+[data-slot=bottom-bar]:last-child]:place-items-center lg:has-[+[data-slot=bottom-bar]:last-child]:[--page-measure:100%]";
+  "lg:has-[+[data-slot=bottom-bar]:last-child]:**:data-[slot=empty-header]:items-center lg:has-[+[data-slot=bottom-bar]:last-child]:**:data-[slot=empty]:text-center lg:has-[+[data-slot=bottom-bar]:last-child]:grid lg:has-[+[data-slot=bottom-bar]:last-child]:flex-1 lg:has-[+[data-slot=bottom-bar]:last-child]:place-items-center lg:has-[+[data-slot=bottom-bar]:last-child]:[--page-measure:100%]";
 
 /**
  * What paying adds, where it would be; with `isMain`, subscribing is the page's one way on, in its
@@ -49,7 +51,14 @@ export function SubscribeInvite({
     return (
       <>
         <div className={LONE_OFFER_CLASS}>
-          <p className="text-sm">{offers[reason]}</p>
+          <Empty className="w-auto">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <LockIcon aria-hidden="true" />
+              </EmptyMedia>
+              <EmptyTitle>{offers[reason]}</EmptyTitle>
+            </EmptyHeader>
+          </Empty>
         </div>
         <BottomBar>
           <BottomBarActions>

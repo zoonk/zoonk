@@ -189,7 +189,6 @@ msgid "Start a new goal"
 msgstr "Inizia un nuovo obiettivo"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(stats)/_components/progress-empty-state.tsx
 #: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
 msgctxt "zWgbGg"
 msgid "Today"
