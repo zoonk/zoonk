@@ -63,6 +63,10 @@ internal class PasskeysViewModel(
     val failed = visit.outcome<PasskeyResult>()
     private val renameFailure = visit.outcome<AccountFailure>()
     val renameFailed get() = renameFailure.value
+    private val codeFailure = visit.outcome<AccountFailure>()
+
+    /** Why [emailCode] sent nothing: said beside its button, which a snackbar would cover. */
+    val codeFailed get() = codeFailure.value
     var isRenaming by mutableStateOf(false)
         private set
 
@@ -118,6 +122,7 @@ internal class PasskeysViewModel(
 
     fun emailCode() {
         val unconfirmed = open.unconfirmed ?: return
+        codeFailure.clear()
         run(unconfirmed) { started -> sendCode(unconfirmed, started) }
     }
 
@@ -129,6 +134,7 @@ internal class PasskeysViewModel(
     private fun make(change: PasskeyChange) =
         run(change) { started ->
             open = open.copy(unconfirmed = null)
+            codeFailure.clear()
             settle(change, passkeys.carryOn(passkeys.start(change, session), session, window::shown), started)
         }
 
@@ -173,7 +179,9 @@ internal class PasskeysViewModel(
     ) {
         val unsent = account.sendConfirmationCode(session, email)
         if (started != visit.number) return
-        if (unsent != null) return failed.send(started, PasskeyResult.Failed(unsent))
+        if (unsent != null) {
+            return if (open.unconfirmed == null) failed.send(started, PasskeyResult.Failed(unsent)) else codeFailure.send(started, unsent)
+        }
         code.reset()
         open = open.copy(coding = change)
     }

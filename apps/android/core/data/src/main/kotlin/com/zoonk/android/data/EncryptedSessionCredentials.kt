@@ -72,7 +72,7 @@ class EncryptedSessionCredentials(
 
     override suspend fun lastLogin(): LoginMethod? = withContext(Dispatchers.IO) { keystoreFailuresAsIO { store.data.first().lastLogin } }
 
-    override suspend fun writeLastLogin(method: LoginMethod) {
+    override suspend fun writeLastLogin(method: LoginMethod?) {
         withContext(Dispatchers.IO) { keystoreFailuresAsIO { store.updateData { it.copy(lastLogin = method) } } }
     }
 

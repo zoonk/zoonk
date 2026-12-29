@@ -158,6 +158,7 @@ class SignInViewModel(
         started: Int,
     ) = run(SignInWork.Passkey) {
         val refused = failure(passkeys.signIn(passkey))
+        if (refused == AccountFailure.PasskeyDeleted) lastLogin = sessions.lastLogin()
         if (started == visit.number) failure = refused
     }
 

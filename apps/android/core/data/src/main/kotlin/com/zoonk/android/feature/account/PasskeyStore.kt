@@ -213,6 +213,7 @@ class PasskeyStore(
                 api.signIn(passkey.attempt.attemptToken, passkey.responseJson, current)
             }
         if (result is SignInResult.Failed && result.code == PASSKEY_NOT_FOUND) {
+            sessions.forgetPasskeyLogin()
             passkey.deletedPasskey()?.let { device.forget(it) }
         }
         return result

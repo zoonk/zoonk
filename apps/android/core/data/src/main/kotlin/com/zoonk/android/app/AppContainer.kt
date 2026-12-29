@@ -607,5 +607,5 @@ private object NoStoredSession : SessionCredentials {
 
     override suspend fun lastLogin(): com.zoonk.android.data.LoginMethod? = null
 
-    override suspend fun writeLastLogin(method: com.zoonk.android.data.LoginMethod) = Unit
+    override suspend fun writeLastLogin(method: com.zoonk.android.data.LoginMethod?) = Unit
 }

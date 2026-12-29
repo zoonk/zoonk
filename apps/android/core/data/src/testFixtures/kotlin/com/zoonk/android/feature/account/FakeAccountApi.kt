@@ -18,6 +18,7 @@ class FakeAccountApi : AccountApi {
     var saveGate: CompletableDeferred<Unit>? = null
     val saved = mutableListOf<Pair<String?, String?>>()
     val confirmationCodesSent = mutableListOf<String>()
+    var confirmationFailure: ApiException? = null
     val deletions = mutableListOf<String?>()
     var deletionFailures = mutableListOf<ApiException>()
     var appleAuthorizationRevoked: Boolean? = null
@@ -70,6 +71,7 @@ class FakeAccountApi : AccountApi {
         session: AuthenticatedSession,
         email: String,
     ) {
+        confirmationFailure?.let { throw it }
         confirmationCodesSent += email
     }
 

@@ -228,7 +228,7 @@ private fun DeletionDialogs(
                             Text(stringResource(R.string.account_send_new_code))
                         }
                     } else {
-                        DeleteButton(R.string.settings_delete_verify, data.isDeleting, data::delete, enabled = !code.isRejected)
+                        DeleteButton(R.string.settings_delete_verify, data.isDeleting, data::delete, enabled = code.canSubmit)
                     }
                 },
                 dismissButton = {

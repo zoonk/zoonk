@@ -2,8 +2,6 @@ package com.zoonk.android.feature.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -11,7 +9,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -112,7 +109,13 @@ internal fun PasskeyList(
             val label = stringResource(R.string.passkeys_add_label)
             ListRow(
                 headline = { Text(label) },
-                supporting = listRowDescription(stringResource(R.string.passkeys_add_confirm).takeIf { passkeys.isNotEmpty() }),
+                supporting =
+                    listRowDescription(
+                        stringResource(R.string.passkeys_add_confirm).takeIf {
+                            passkeys.isNotEmpty() &&
+                                unconfirmed == null
+                        },
+                    ),
                 trailing = {
                     OutlinedButton(
                         onClick = changes::add,
@@ -125,14 +128,17 @@ internal fun PasskeyList(
                 },
             )
         }
-        if (unconfirmed != null) UnconfirmedChange(isSending = changes.running != null, onEmail = changes::emailCode)
-        if (canAdd) {
-            Text(
-                stringResource(R.string.passkeys_description),
-                Modifier.padding(horizontal = LIST_ITEM_INSET, vertical = 4.dp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
+        // Together, so the scroll never leaves the last line cut by the bar.
+        Column(if (unconfirmed == null) Modifier else Modifier.revealWhenShown(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (unconfirmed != null) UnconfirmedChange(changes)
+            if (canAdd) {
+                Text(
+                    stringResource(R.string.passkeys_description),
+                    Modifier.padding(horizontal = LIST_ITEM_INSET, vertical = 4.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
         }
     }
 }
@@ -167,23 +173,15 @@ private fun PasskeyRow(
 
 /** Stays until it's settled, so someone who lost the phone with their passkey has time to reach it. */
 @Composable
-private fun UnconfirmedChange(
-    isSending: Boolean,
-    onEmail: () -> Unit,
-) {
-    FlowRow(
-        Modifier.revealWhenShown().fillMaxWidth().padding(horizontal = LIST_ITEM_INSET, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
+private fun UnconfirmedChange(changes: PasskeysViewModel) {
+    Column(Modifier.padding(horizontal = LIST_ITEM_INSET, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            stringResource(R.string.passkeys_unconfirmed),
+            changes.codeFailed?.let { failureMessage(it) } ?: stringResource(R.string.passkeys_unconfirmed),
             Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             color = MaterialTheme.colorScheme.error,
             style = MaterialTheme.typography.bodyMedium,
         )
-        OutlinedButton(onClick = onEmail, busy = isSending, size = ButtonSize.Small) {
+        OutlinedButton(onClick = changes::emailCode, busy = changes.running != null, size = ButtonSize.Small) {
             Text(stringResource(R.string.passkeys_email_code))
         }
     }

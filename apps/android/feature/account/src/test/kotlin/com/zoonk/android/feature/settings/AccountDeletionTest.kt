@@ -101,6 +101,26 @@ class AccountDeletionTest {
         }
 
     @Test
+    fun aDeletionCodeThatNeverWentOutCanBeAskedForAgain() =
+        runTest {
+            val (_, profile) = signedIn()
+            api.deletionFailures += ApiException(ApiError.Unavailable, "FORBIDDEN", 403)
+            api.confirmationFailure = ApiException(ApiError.Network)
+
+            profile.askToDelete()
+            profile.delete()
+            advanceUntilIdle()
+            assertEquals(AccountFailure.CodeNotSent, profile.code.failure)
+            assertTrue(profile.code.needsNewCode)
+
+            api.confirmationFailure = null
+            profile.code.sendAgain()
+            advanceUntilIdle()
+            assertEquals(listOf("ana@zoonk.test"), api.confirmationCodesSent)
+            assertFalse(profile.code.needsNewCode)
+        }
+
+    @Test
     fun anAppleAuthorizationLeftInPlaceIsExplainedBeforeLeaving() =
         runTest {
             val (sessions, profile) = signedIn()
