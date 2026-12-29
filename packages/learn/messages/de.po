@@ -3738,6 +3738,7 @@ msgstr "Noch nicht gespeichert. Die Antwort bleibt auf diesem Gerät."
 
 #: src/essay/essay-word-count.tsx
 #: src/skill-test/skill-test-start.tsx
+#: src/skill-test/skill-test-writing.tsx
 #: src/writing/writing-editor.tsx
 msgctxt "-8LNI4"
 msgid "{count, plural, one {# word} other {# words}}"

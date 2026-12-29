@@ -1822,7 +1822,7 @@ msgstr "O firmie"
 #: src/components/dashboard/jobs/job-editor.tsx
 msgctxt "dF7FOV"
 msgid "What they’ll do"
-msgstr ""
+msgstr "Zakres obowiązków"
 
 #. Over what a company gives whoever takes its job, read by the company.
 #: src/components/dashboard/jobs/job-editor.tsx
@@ -1911,7 +1911,7 @@ msgstr "Nazwa stanowiska"
 #: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "pauNwo"
 msgid "Give the job a title."
-msgstr ""
+msgstr "Podaj nazwę stanowiska."
 
 #: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "D6w2LC"
@@ -1944,7 +1944,7 @@ msgstr "Gdzie aplikować"
 #: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "txQ74s"
 msgid "Add a web address, such as example.com/careers."
-msgstr ""
+msgstr "Dodaj adres strony, np. example.com/careers."
 
 #: src/components/dashboard/jobs/job-lines.tsx
 #: src/components/dashboard/jobs/taught-in.tsx
@@ -2483,7 +2483,7 @@ msgstr "Administrator"
 #: src/components/dashboard/settings/role-words.ts
 msgctxt "HbKfCy"
 msgid "Sees people, and edits the page, products, courses and jobs"
-msgstr ""
+msgstr "Widzieć osoby i edytować stronę, produkty, kursy i oferty pracy"
 
 #. A role on a company's team.
 #: src/components/dashboard/settings/role-words.ts
@@ -3079,7 +3079,7 @@ msgstr "Najpierw wyznacz kogoś innego na właściciela."
 #: src/components/dashboard/use-removal.tsx
 msgctxt "DIk9QX"
 msgid "“{name}” removed"
-msgstr ""
+msgstr "„{name}” usunięto"
 
 #: src/components/dashboard/weekly-finishers.tsx
 msgctxt "irFBKn"

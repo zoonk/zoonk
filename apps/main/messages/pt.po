@@ -2029,7 +2029,7 @@ msgstr "O que você pede para {brand}"
 #: src/app/[lang]/continue/page.tsx
 msgctxt "yE9Ib9"
 msgid "The jobs you prepare for"
-msgstr ""
+msgstr "Vagas para as quais você está se preparando"
 
 #: src/app/[lang]/continue/page.tsx
 msgctxt "l4DAyZ"
