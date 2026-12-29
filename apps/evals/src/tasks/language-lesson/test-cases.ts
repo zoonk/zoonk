@@ -682,7 +682,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     },
   },
   {
-    expectations: `Brazilian Portuguese speaker learning US English, A1, checking on the street that they are going the right way. Each summary line reads as one correct Portuguese sentence: the quoted phrase is its subject and a verb says what it means or does (“Is that right?” pergunta se você entendeu). Score at most 5 for accuracy when a line sets the phrase apart from its meaning with a dash or a comma, or turns into an order (“Is that right?”, pergunte se…).`,
+    expectations: `Brazilian Portuguese speaker learning US English, A1, checking on the street that they are going the right way. Each word's \`use\` says in a few correct Portuguese words what the learner now says it for ("Checar o caminho com alguém"), never a second translation. Score at most 5 for accuracy when one is false or only repeats the translation.`,
     id: "pt-en-a1-check-route",
     origin: "production",
     userInput: {
@@ -701,7 +701,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     },
   },
   {
-    expectations: `Brazilian Portuguese speaker learning Italian, B1, commenting on a film's acting, photography, soundtrack and pace. Each summary line reads as one correct Portuguese sentence: the quoted phrase is its subject and a verb says what it means or does (“Is that right?” pergunta se você entendeu). Score at most 5 for accuracy when a line sets the phrase apart from its meaning with a dash or a comma, or turns into an order (“Is that right?”, pergunte se…).`,
+    expectations: `Brazilian Portuguese speaker learning Italian, B1, commenting on a film's acting, photography, soundtrack and pace. Each word's \`use\` says in a few correct Portuguese words what the learner now says it for ("Checar o caminho com alguém"), never a second translation. Score at most 5 for accuracy when one is false or only repeats the translation.`,
     id: "pt-it-b1-film-elements",
     origin: "production",
     userInput: {

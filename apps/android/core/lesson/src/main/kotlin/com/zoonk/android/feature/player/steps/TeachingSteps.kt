@@ -6,12 +6,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -24,6 +26,7 @@ import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
@@ -90,6 +93,7 @@ import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.LessonScreen
 import com.zoonk.android.feature.player.engine.SpokenMode
+import com.zoonk.android.feature.player.engine.coveredWords
 import com.zoonk.android.feature.player.engine.isNumberAnswer
 import com.zoonk.android.feature.player.engine.shownStep
 import com.zoonk.android.feature.player.engine.spokenMode
@@ -772,13 +776,25 @@ internal fun SpokenAnswerView(
             part,
             spokenFallback = true,
         )
+        if (mode == SpokenMode.Build && part.showsTurn && !locked) {
+            StepMenuOption(R.drawable.ic_mic, stringResource(R.string.player_can_talk_now)) { switchTo(false) }
+        }
         return
     }
 
     QuestionScene {
         if (part.showsScreen) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                TargetText(spoken)
+                if (content.fromMemory == null) {
+                    TargetText(spoken)
+                } else {
+                    LineFromMemory(
+                        spoken,
+                        words = content.coveredWords,
+                        covered = state.phase == LessonPhase.Playing && step.id !in state.helped,
+                        onShow = { actions.showLine(step.id) },
+                    )
+                }
                 if (mode == SpokenMode.Speak && (!locked || state.phase == LessonPhase.Checking)) {
                     SpeakCue(voice, checking = state.phase == LessonPhase.Checking)
                 }
@@ -797,12 +813,15 @@ internal fun SpokenAnswerView(
                         StepMenuOption(
                             R.drawable.ic_mic_off,
                             stringResource(R.string.player_cant_talk_now),
-                            leadsTo = stringResource(R.string.player_listen).takeIf { content.listening != null && !actions.cantListen },
+                            leadsTo =
+                                stringResource(R.string.player_listen).takeIf {
+                                    content.fromMemory == null && content.listening != null && !actions.cantListen
+                                },
                         ) { switchTo(true) }
                     }
                 }
 
-                SpokenMode.Listen, null -> {
+                SpokenMode.Listen, SpokenMode.Build, null -> {
                     if (!locked) StepMenuOption(R.drawable.ic_mic, stringResource(R.string.player_can_talk_now)) { switchTo(false) }
                 }
             }
@@ -881,6 +900,47 @@ private fun TargetText(spoken: SpokenAnswerStepContent) {
         }
     }
 }
+
+/**
+ * A line the learner already met, asked for by its meaning, with a bar over each of its words. Shown, it takes the bars' place.
+ */
+@Composable
+private fun LineFromMemory(
+    spoken: SpokenAnswerStepContent,
+    words: List<String>,
+    covered: Boolean,
+    onShow: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        QuestionText(spoken.translation ?: spoken.prompt)
+
+        if (covered) {
+            val show = stringResource(R.string.player_show_sentence)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+                words.forEach { word ->
+                    Box(
+                        Modifier
+                            .size(width = coverWidth(word), height = 24.dp)
+                            .background(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.shapes.small),
+                    )
+                }
+                IconButton(onClick = onShow, modifier = Modifier.semantics { contentDescription = show }) {
+                    Icon(painterResource(R.drawable.ic_visibility), contentDescription = null)
+                }
+            }
+        } else {
+            Column(Modifier.heightIn(min = 48.dp), verticalArrangement = Arrangement.Center) {
+                Text(spoken.targetText, style = MaterialTheme.typography.bodyLarge.copy(localeList = LocaleList(spoken.language)))
+                spoken.romanization?.let {
+                    Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+    }
+}
+
+/** Wide enough to tell a short word from a long one, never which word it is. */
+private fun coverWidth(word: String) = (16 * (((word.length + 2) / 3).coerceIn(1, 4) + 1)).dp
 
 /**
  * A number's single line already turns Enter into Done, so only a written answer catches Enter

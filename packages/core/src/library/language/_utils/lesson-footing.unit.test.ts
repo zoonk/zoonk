@@ -35,7 +35,7 @@ function line({
   };
 }
 
-function tipStep(sentence: string): LanguageLessonContent["tip"]["steps"][number] {
+function tipStep(sentence: string): NonNullable<LanguageLessonContent["tip"]>["steps"][number] {
   return {
     marks: [],
     mistake: null,
@@ -90,7 +90,6 @@ function thirdLesson(overrides: Partial<LanguageLessonContent> = {}): LanguageLe
       line({ sentence: "Wie geht’s, Lena?", translation: "Tudo bem, Lena?" }),
       line({ sentence: "Danke, Lena", translation: "Obrigado, Lena" }),
     ],
-    summary: ["“Wie geht’s?” pergunta se está tudo bem."],
     tip: { steps: [tipStep("Guten Morgen"), tipStep("Wie geht’s?")], title: "Bom dia e tudo bem" },
     words: [
       card("Guten Morgen", "bom dia"),
@@ -140,14 +139,14 @@ describe(listFirstLessonProblems, () => {
           line({ sentence: "Danke", translation: "Obrigado" }),
           ...content.sentences.slice(1),
         ],
-        writing: { answers: ["Danke, Lena"], keyPoints: ["Agradece"], prompt: "Agradeça a Lena." },
+        writing: { answers: ["Danke, gut"], keyPoints: ["Agradece"], prompt: "Agradeça a Lena." },
       },
       inputs: THIRD,
     });
 
     expect(problems).toStrictEqual([
       expect.stringContaining("“Danke” is built from a single tile"),
-      expect.stringContaining("“Danke, Lena”, which the learner hasn't built"),
+      expect.stringContaining("“Danke, gut”, which the learner hasn't built"),
     ]);
   });
 });
@@ -159,12 +158,24 @@ describe(listUnshownLines, () => {
       sentences: [
         line({ sentence: "Ich gehe nach Hause", translation: "Vou para casa" }),
         line({ sentence: "Du gehst nach Hause", translation: "Você vai para casa" }),
-        line({ sentence: "Wir laufen", translation: "Nós corremos" }),
       ],
     });
 
     const lines = listUnshownLines({
-      content: { ...content, conversation: null, writing: null },
+      content: {
+        ...content,
+        conversation: {
+          partner: "Lena",
+          turns: [
+            {
+              cue: "Diga aonde você vai.",
+              reply: line({ sentence: "Ich gehe nach Hause", translation: "Vou para casa" }),
+              them: { romanization: null, text: "Was machst du?", translation: "O que vai fazer?" },
+            },
+          ],
+        },
+        writing: null,
+      },
       inputs: { ...PLACE, chapterLines: ["Ich gehe nach Hause"], chapterWords: ["nach Hause"] },
     });
 

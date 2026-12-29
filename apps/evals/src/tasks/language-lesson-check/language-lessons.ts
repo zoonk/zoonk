@@ -46,10 +46,6 @@ const italianGreetings: LanguageLessonCheckInput = {
         translationDistractors: ["noite", "bom"],
       },
     ],
-    summary: [
-      "“Buongiorno” cumprimenta de manhã e até o meio da tarde.",
-      "“Buonasera, come sta?” cumprimenta à noite e pergunta, com educação, como a pessoa está.",
-    ],
     tip: {
       steps: [
         {
@@ -161,10 +157,6 @@ const spanishSlowly: LanguageLessonCheckInput = {
         translation: "Again, please",
         translationDistractors: ["tomorrow", "thanks"],
       },
-    ],
-    summary: [
-      "“¿Puede hablar más despacio?” politely asks someone to slow down.",
-      "“¿Puede repetir?” and “Otra vez, por favor” ask someone to say it again.",
     ],
     tip: {
       steps: [
@@ -279,11 +271,6 @@ const englishIntroductions: LanguageLessonCheckInput = {
         translation: "Eu sou do Brasil",
         translationDistractors: ["no", "para"],
       },
-    ],
-    summary: [
-      "“My name is Ana” diz o seu nome.",
-      "“I'm from Brazil” diz de onde você é.",
-      "“Nice to meet you” responde quando alguém se apresenta.",
     ],
     tip: {
       steps: [
@@ -401,11 +388,6 @@ const italianPastWeather: LanguageLessonCheckInput = {
         translationDistractors: ["neva", "praia"],
       },
     ],
-    summary: [
-      "“Pioveva” diz que chovia.",
-      "“Faceva freddo” diz que fazia frio.",
-      "“C'era il sole” diz que fazia sol.",
-    ],
     tip: {
       steps: [
         {
@@ -518,10 +500,6 @@ const italianFurniture: LanguageLessonCheckInput = {
         translationDistractors: ["embaixo", "cama"],
       },
     ],
-    summary: [
-      "“La lampada è sopra il tavolo” diz que a luminária está em cima da mesa.",
-      "“Il gatto è sotto il letto” diz que o gato está embaixo da cama.",
-    ],
     tip: {
       steps: [
         {
@@ -632,10 +610,6 @@ const swedishNames: LanguageLessonCheckInput = {
         translation: "His name is Erik",
         translationDistractors: ["her", "lives"],
       },
-    ],
-    summary: [
-      "“Jag heter Anna” says your name is Anna.",
-      "“Vad heter du?” asks someone their name.",
     ],
     tip: {
       steps: [

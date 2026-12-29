@@ -2,17 +2,25 @@ import {
   type LanguageLessonActivities,
   type LanguageLessonContent,
 } from "@zoonk/ai/tasks/language/language-lesson";
+import {
+  type LanguageLessonPlace,
+  readStageRules,
+} from "@zoonk/ai/tasks/language/language-lesson-stage";
 import { normalizeDistractorKey } from "@zoonk/utils/distractors";
-import { segmentLearnerWords, segmentWords, trimPunctuation } from "@zoonk/utils/string";
+import {
+  NO_SPACE_SCRIPT,
+  segmentLearnerWords,
+  segmentWords,
+  trimPunctuation,
+} from "@zoonk/utils/string";
 import { uniqueBy } from "@zoonk/utils/unique-by";
 import { isSameText } from "./grammar-tip";
 import { type ChapterForms } from "./shown-forms";
+import { isSameStem } from "./word-uses";
 
 const BLANK = "[BLANK]";
 const MAX_WRONG_OPTIONS = 3;
 const MAX_EXTRA_TILES = 3;
-const MIN_SHARED_STEM = 4;
-const MIN_STEM = 2;
 
 type Conversation = LanguageLessonActivities["conversation"];
 type Texts = readonly string[];
@@ -27,20 +35,17 @@ function toTiles(text: string): string[] {
     .filter(Boolean);
 }
 
+/** A word taught in a script without spaces is one tile, as it is in the lesson's lines. */
+function toWordTiles(word: string): string[] {
+  return NO_SPACE_SCRIPT.test(word) && !word.includes(" ")
+    ? [trimPunctuation(word)].filter(Boolean)
+    : toTiles(word);
+}
+
 function toLearnerTiles(text: string): string[] {
   return segmentLearnerWords(text.replaceAll(/\([^)]*\)/gu, " "))
     .map((word) => trimPunctuation(word))
     .filter(Boolean);
-}
-
-/** Two forms of one word ("heiße" and "heißen"), which a beginner can't be asked to tell apart. */
-function isSameStem(one: string, other: string): boolean {
-  const [short = "", long = ""] = [one, other]
-    .map((word) => normalizeDistractorKey(word))
-    .toSorted((first, second) => first.length - second.length);
-
-  const stem = Math.min(short.length, MIN_SHARED_STEM);
-  return stem >= MIN_STEM && long.startsWith(short.slice(0, stem));
 }
 
 /** Starts each screen's search at another shown word, so its extra tiles aren't the same every time. */
@@ -68,9 +73,17 @@ function pickTiles({
   return uniqueBy(candidates, (tile) => normalizeDistractorKey(tile))
     .filter(
       (tile) =>
-        !leftOut.has(normalizeDistractorKey(tile)) && !words.some((word) => isSameStem(word, tile)),
+        !leftOut.has(normalizeDistractorKey(tile)) &&
+        !words.some((word) =>
+          isSameStem(normalizeDistractorKey(word), normalizeDistractorKey(tile)),
+        ),
     )
     .slice(0, MAX_EXTRA_TILES);
+}
+
+function isPartOf(phrase: string, whole: string): boolean {
+  const [part, line] = [phrase, whole].map((text) => ` ${normalizeDistractorKey(text)} `);
+  return Boolean(part && line?.includes(part));
 }
 
 function pickPhrases({
@@ -103,13 +116,13 @@ function pickBlankOptions({
   phrases: Texts;
 }): string[] {
   const { length } = toTiles(item.answer);
-  const marks = content.tip.steps.flatMap((step) => step.marks);
+  const marks = content.tip?.steps.flatMap((step) => step.marks) ?? [];
   const answers = content.practice.map(({ answer }) => answer);
   const pieces = length === 1 ? [...marks, ...phrases].flatMap((text) => toTiles(text)) : [];
 
   const right = [
     ...content.sentences.map(({ sentence }) => sentence),
-    ...content.tip.steps.map(({ sentence }) => sentence),
+    ...(content.tip?.steps.map(({ sentence }) => sentence) ?? []),
   ];
 
   const candidates = [...answers, ...marks, ...phrases, ...pieces].filter(
@@ -151,7 +164,7 @@ function pickReplies({
 
 function listTiles({ lines, words }: { lines: Texts; words: Texts }): string[] {
   return uniqueBy(
-    [...words, ...lines].flatMap((text) => toTiles(text)),
+    [...words.flatMap((word) => toWordTiles(word)), ...lines.flatMap((line) => toTiles(line))],
     (tile) => normalizeDistractorKey(tile),
   );
 }
@@ -173,7 +186,7 @@ export function withPickedReplies({
  * Every wrong option and extra tile of a beginner's lesson, picked from the words it and its chapter
  * have shown, so nothing on a screen is a word they never met. A screen has fewer when fewer fit.
  */
-export function withPickedOptions({
+function withPickedOptions({
   chapterLines = [],
   chapterWords = [],
   content,
@@ -190,17 +203,28 @@ export function withPickedOptions({
     toLearnerTiles(translation),
   );
 
+  const withTiles = (chat: Conversation) =>
+    pickReplies({ conversation: chat, shown: { names, tiles } });
+
   return {
     ...content,
-    conversation: pickReplies({ conversation: content.conversation, shown: { names, tiles } }),
+    answer: withTiles(content.answer ?? null),
+    conversation: withTiles(content.conversation),
     moments: content.moments?.map((moment) => ({
       ...moment,
-      distractors: pickPhrases({ ...moment, candidates: [...phrases, ...chapterWords] }),
+      // "Danke" is as right as "Danke, Ben".
+      distractors: pickPhrases({
+        ...moment,
+        candidates: [...phrases, ...chapterWords].filter(
+          (word) => !isPartOf(word, moment.answer) && !isPartOf(moment.answer, word),
+        ),
+      }),
     })),
     practice: content.practice.map((item) => ({
       ...item,
       distractors: pickBlankOptions({ content, item, phrases: [...phrases, ...chapterWords] }),
     })),
+    secondConversation: withTiles(content.secondConversation ?? null),
     sentences: content.sentences.map((sentence, index) => ({
       ...sentence,
       distractors: pickTiles({
@@ -216,13 +240,39 @@ export function withPickedOptions({
         split: toLearnerTiles,
       }),
     })),
+  };
+}
+
+/** The wrong choices beside a word, where a question asks for it: the lesson's other words, then its chapter's. */
+function withPickedChoices({
+  chapterWords = [],
+  content,
+}: ChapterForms & { content: LanguageLessonContent }): LanguageLessonContent {
+  const phrases = content.words.map(({ word }) => word);
+
+  return {
+    ...content,
     words: content.words.map((word, index) => ({
       ...word,
       distractors: pickPhrases({
-        alsoRight: word.alsoRight,
         answer: word.word,
         candidates: [...startAt(phrases, index), ...chapterWords],
       }),
     })),
   };
+}
+
+/** Every wrong option code picks at a lesson's stage: above a beginner's, only the ones beside a word. */
+export function withWrongOptions({
+  content,
+  place,
+}: {
+  content: LanguageLessonContent;
+  place: ChapterForms & LanguageLessonPlace;
+}): LanguageLessonContent {
+  const picked = readStageRules(place).picksWrongOptions
+    ? withPickedOptions({ ...place, content })
+    : content;
+
+  return withPickedChoices({ ...place, content: picked });
 }

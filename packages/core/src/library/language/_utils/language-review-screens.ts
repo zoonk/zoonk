@@ -3,7 +3,6 @@ import { writesNumberInDigits } from "@zoonk/ai/tasks/language/language-lesson-r
 import { type LanguageLessonPlace } from "@zoonk/ai/tasks/language/language-lesson-stage";
 import { getArrangeBankWords } from "../../../player/contracts/arrange-bank-words";
 import { parseStepContent } from "../../steps/contract/step-contract";
-import { buildLanguageActivities } from "./language-lesson-activities";
 import {
   type LanguageStepToSave,
   buildLanguageLessonSteps,
@@ -142,12 +141,7 @@ type ReviewScreensParams = { content: LanguageLessonContent; place: LanguageLess
 
 /** Steps point at words and sentences by position here instead of stored ids. */
 function listScreenSteps({ content, place }: ReviewScreensParams) {
-  const { targetLanguage } = place;
-
-  const sentences = listLessonSentences(
-    content,
-    buildLanguageActivities({ content, targetLanguage }).conversation,
-  );
+  const sentences = listLessonSentences({ content, targetLanguage: place.targetLanguage });
 
   const steps = buildLanguageLessonSteps({
     content,

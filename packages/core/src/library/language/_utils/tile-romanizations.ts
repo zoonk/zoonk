@@ -20,7 +20,7 @@ function alignLine({ line, romanization }: RomanizedLine): [string, string][] | 
 
 type RomanizedContent = Pick<
   LanguageLessonContent,
-  "conversation" | "practice" | "sentences" | "words"
+  "answer" | "conversation" | "practice" | "secondConversation" | "sentences" | "words"
 >;
 
 /** The lines a learner builds from tiles or fills in, and the words that turn up among their tiles. */
@@ -28,10 +28,9 @@ function listTileLines(content: RomanizedContent): RomanizedLine[] {
   const lines = [
     ...content.words.map(({ romanization, word }) => ({ line: word, romanization })),
     ...content.sentences.map(({ romanization, sentence }) => ({ line: sentence, romanization })),
-    ...(content.conversation?.turns.map(({ reply }) => ({
-      line: reply.sentence,
-      romanization: reply.romanization,
-    })) ?? []),
+    ...[content.answer, content.conversation, content.secondConversation]
+      .flatMap((chat) => chat?.turns ?? [])
+      .map(({ reply }) => ({ line: reply.sentence, romanization: reply.romanization })),
     ...content.practice.map(({ answer, romanization, template }) => ({
       line: template.replace("[BLANK]", answer),
       romanization: romanization ?? null,

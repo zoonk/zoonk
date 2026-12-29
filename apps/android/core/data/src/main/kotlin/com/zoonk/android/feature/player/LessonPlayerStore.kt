@@ -90,12 +90,13 @@ interface LessonPlayerApi {
         answer: String,
     ): String
 
-    /** A spoken screen's take, graded by the server. */
+    /** A spoken screen's take, graded by the server. [usedHelp]: whether a line from memory was shown first; null for any other. */
     suspend fun speak(
         session: AuthenticatedSession,
         stepId: String,
         recording: VoiceRecording,
         studySessionId: String?,
+        usedHelp: Boolean? = null,
     ): SpokenAnswerGrade
 
     /** [unplayableStepIds]: the screens this app couldn't show, which the learner passed with Continue. */
@@ -217,6 +218,7 @@ class LiveLessonPlayerApi(
         stepId: String,
         recording: VoiceRecording,
         studySessionId: String?,
+        usedHelp: Boolean?,
     ) = perform {
         api.streamingClients(session).language.createSpokenAnswer(
             stepId = UUID.fromString(stepId),
@@ -226,6 +228,7 @@ class LiveLessonPlayerApi(
             attemptId = recording.attemptId,
             studySessionId = studySessionId?.let(UUID::fromString),
             timeZone = timeZone(),
+            usedHelp = usedHelp?.toString(),
         )
     }
 

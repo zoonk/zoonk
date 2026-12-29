@@ -2597,6 +2597,12 @@ msgctxt "YAXwBl"
 msgid "Write your answer"
 msgstr "Napisz odpowiedź"
 
+#. Button beside a sentence the learner has to say from memory. It shows the hidden sentence.
+#: src/lesson/steps/spoken-answer-step.tsx
+msgctxt "kPYFKc"
+msgid "Show the sentence"
+msgstr ""
+
 #. The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "3FmuTv"

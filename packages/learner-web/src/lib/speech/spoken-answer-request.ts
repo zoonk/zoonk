@@ -83,6 +83,10 @@ export async function requestSpokenGrade({
     form.set("micStartupMs", String(Math.round(micStartupMs)));
   }
 
+  if (usedHelp !== undefined) {
+    form.set("usedHelp", String(usedHelp));
+  }
+
   if (practice) {
     form.set("mistakeId", practice.mistakeId);
     form.set("practiceDurationMs", String(Math.round(practice.practiceDurationMs)));

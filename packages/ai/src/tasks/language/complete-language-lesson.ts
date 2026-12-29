@@ -1,11 +1,11 @@
 import {
   type LanguageLessonContent,
   type LessonShape,
+  type LessonTip,
   type WrittenConversation,
   type WrittenLanguageLesson,
   type WrittenPatternTable,
   type WrittenTip,
-  buildPatternTableSchema,
 } from "./language-lesson-schema";
 
 export function completeConversation(
@@ -41,7 +41,7 @@ export function completePatternTable(
   );
 }
 
-export function completeTip(tip: WrittenTip): LanguageLessonContent["tip"] {
+export function completeTip(tip: WrittenTip): LessonTip {
   return {
     ...tip,
     steps: tip.steps.map((step) => ({
@@ -64,27 +64,39 @@ export function completeLesson(written: WrittenLanguageLesson): LanguageLessonCo
   const { passage } = written;
 
   return {
+    answer: completeConversation(written.answer ?? null),
     conversation: completeConversation(written.conversation ?? null),
     description: written.description,
+    keyLine: written.keyLine,
+    keyLines: written.keyLines ?? [],
     moments: (written.moments ?? []).map((moment) => withWrongOptions(moment)),
     names: written.names ?? [],
     passage: passage ? { ...passage, translation: passage.translation ?? passage.text } : null,
-    patternTable: completePatternTable(written.patternTable ?? null),
+    patternTable: null,
     practice: (written.practice ?? []).map((item) => withWrongOptions(item)),
+    rewrites: written.rewrites ?? [],
+    secondConversation: completeConversation(written.secondConversation ?? null),
     sentences: written.sentences.map((sentence) => ({
       ...withWrongOptions(sentence),
       romanization: sentence.romanization ?? null,
+      speakingPrompt: sentence.speakingPrompt ?? null,
       translation: sentence.translation ?? sentence.sentence,
       translationDistractors: sentence.translationDistractors ?? sentence.distractors ?? [],
     })),
-    summary: written.summary,
-    tip: completeTip(written.tip),
-    words: written.words.map((word) => ({
+    tip: written.tip ? completeTip(written.tip) : null,
+    words: (written.words ?? []).map((word) => ({
       ...withWrongOptions(word),
       romanization: word.romanization ?? null,
     })),
     writing: written.writing ?? null,
   };
+}
+
+type Conversation = LanguageLessonContent["conversation"];
+
+/** Leaves out what's empty, which a call at the lesson's stage was never asked for. */
+function listed<TItem>(items: readonly TItem[] | undefined): readonly TItem[] | undefined {
+  return items?.length ? items : undefined;
 }
 
 /** The lesson as the call writes it, so a fix reads it in its own output format. */
@@ -103,39 +115,51 @@ export function toWrittenShape({
     ? { distractors: undefined, translationDistractors: undefined }
     : { alsoRight: undefined };
 
+  const toWrittenChat = (chat: Conversation | undefined) =>
+    chat
+      ? {
+          ...chat,
+          turns: chat.turns.map((turn) => ({
+            ...turn,
+            reply: { ...turn.reply, ...ownReading, ...ownMeaning, ...ownOptions },
+            them: { ...turn.them, ...ownReading },
+          })),
+        }
+      : undefined;
+
   return {
     ...lesson,
-    conversation: lesson.conversation && {
-      ...lesson.conversation,
-      turns: lesson.conversation.turns.map((turn) => ({
-        ...turn,
-        reply: { ...turn.reply, ...ownReading, ...ownMeaning, ...ownOptions },
-        them: { ...turn.them, ...ownReading },
-      })),
-    },
-    moments: lesson.moments?.length
-      ? lesson.moments.map((moment) => ({ ...moment, ...ownOptions }))
-      : undefined,
+    answer: toWrittenChat(lesson.answer),
+    conversation: toWrittenChat(lesson.conversation),
+    keyLines: listed(lesson.keyLines),
+    moments: listed(lesson.moments?.map((moment) => ({ ...moment, ...ownOptions }))),
     names: picksWrongOptions ? (lesson.names ?? []) : undefined,
     passage: lesson.passage ? { ...lesson.passage, ...ownMeaning } : undefined,
-    patternTable: lesson.patternTable && buildPatternTableSchema(shape).parse(lesson.patternTable),
-    practice: lesson.practice.map((item) => ({ ...item, ...ownReading, ...ownOptions })),
+    patternTable: undefined,
+    practice: listed(lesson.practice.map((item) => ({ ...item, ...ownReading, ...ownOptions }))),
+    rewrites: listed(lesson.rewrites),
+    secondConversation: toWrittenChat(lesson.secondConversation),
     sentences: lesson.sentences.map((sentence) => ({
       ...sentence,
       ...ownReading,
       ...ownMeaning,
       ...ownOptions,
-      ...(sameLanguage ? { translationDistractors: undefined } : {}),
+      ...(sameLanguage ? { translationDistractors: undefined } : { speakingPrompt: undefined }),
     })),
-    tip: {
-      ...lesson.tip,
-      steps: lesson.tip.steps.map((step) => ({ ...step, ...ownReading, ...ownMeaning })),
-    },
-    words: lesson.words.map((word) => ({
-      ...word,
-      ...(romanize ? {} : { romanization: undefined }),
-      ...ownOptions,
-    })),
+    tip: lesson.tip
+      ? {
+          ...lesson.tip,
+          steps: lesson.tip.steps.map((step) => ({ ...step, ...ownReading, ...ownMeaning })),
+        }
+      : undefined,
+    words: listed(
+      lesson.words.map((word) => ({
+        ...word,
+        alsoRight: undefined,
+        distractors: undefined,
+        ...(romanize ? {} : { romanization: undefined }),
+      })),
+    ),
     writing: lesson.writing ?? undefined,
   };
 }

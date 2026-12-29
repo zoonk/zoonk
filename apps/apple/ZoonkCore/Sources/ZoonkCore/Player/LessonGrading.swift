@@ -41,6 +41,10 @@ public enum LessonGrading {
         readingText: readingText, gradeInteraction: gradeActivity)
     case (.spokenAnswer(_, let listening?), .listening):
       return gradeExercise(listening, answer: answer)
+    case (.spokenAnswer(let content, let listening?), .reading):
+      return content.fromMemory.flatMap {
+        gradeExercise(listening.building($0), answer: answer)
+      }
     case (.language(let exercise, _), _):
       return gradeExercise(exercise, answer: answer)
     default:

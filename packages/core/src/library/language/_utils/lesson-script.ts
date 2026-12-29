@@ -32,7 +32,9 @@ function listConversationGroups(
   );
 }
 
-function tipScriptGroup(tip: LanguageLessonContent["tip"]): ScriptGroup {
+type LessonTip = NonNullable<LanguageLessonContent["tip"]>;
+
+function tipScriptGroup(tip: LessonTip): ScriptGroup {
   return {
     texts: tip.steps.flatMap(({ sentence, mistake }) =>
       mistake ? [sentence, mistake] : [sentence],
@@ -45,7 +47,7 @@ export function languageTipScriptProblem({
   tip,
 }: {
   targetLanguage: string;
-  tip: LanguageLessonContent["tip"];
+  tip: LessonTip;
 }): string | null {
   return scriptProblem({ language: targetLanguage, ...tipScriptGroup(tip) });
 }
@@ -64,13 +66,18 @@ function listScriptGroups(content: LanguageLessonContent): ScriptGroup[] {
       const choices = [item.answer, ...item.distractors];
       return { texts: [item.template.replace("[BLANK]", " "), ...choices], tiles: choices };
     }),
-    tipScriptGroup(content.tip),
+    ...(content.tip ? [tipScriptGroup(content.tip)] : []),
     ...(content.moments ?? []).map(({ answer, distractors }) => {
       const choices = [answer, ...distractors];
       return { texts: choices, tiles: choices };
     }),
     { texts: content.passage ? [content.passage.text] : [] },
-    { texts: content.writing?.answers ?? [] },
+    {
+      texts: [
+        ...(content.writing?.answers ?? []),
+        ...(content.rewrites ?? []).flatMap(({ answers }) => answers),
+      ],
+    },
     ...listPatternTableGroups(content.patternTable),
   ];
 }

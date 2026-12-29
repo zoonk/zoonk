@@ -1,11 +1,13 @@
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import { type LanguageLessonPlace } from "@zoonk/ai/tasks/language/language-lesson-stage";
 import { type StepKind } from "@zoonk/db";
+import { normalizeDistractorKey } from "@zoonk/utils/distractors";
+import { uniqueBy } from "@zoonk/utils/unique-by";
 import { type MultipleChoiceStepContent } from "../../steps/contract/language-exercises";
 import { safeParseStepContent } from "../../steps/contract/step-contract";
 import { grammarTipText, isSameText, toStoredGrammarTip } from "./grammar-tip";
-import { buildLanguageActivities } from "./language-lesson-activities";
-import { listSentenceUses } from "./sentence-uses";
+import { buildLessonChats } from "./language-lesson-activities";
+import { type ChatName, type LessonScreen, orderLessonScreens } from "./lesson-order";
 
 export type LanguageStepToSave = {
   kind: StepKind;
@@ -27,10 +29,6 @@ function step(kind: StepKind, content: object, ids: Partial<LanguageStepToSave> 
   return { content, kind, sentenceId: ids.sentenceId ?? null, wordId: ids.wordId ?? null };
 }
 
-function rotate<TItem>(items: readonly TItem[]): TItem[] {
-  return [...items.slice(1), ...items.slice(0, 1)];
-}
-
 /** What a spoken screen copies from its sentence, so it reads and grades without a join. */
 export function copySpokenSentence(sentence: {
   romanization?: string | null;
@@ -46,33 +44,30 @@ export function copySpokenSentence(sentence: {
   };
 }
 
-function getTipStep({ content, place }: LanguageLessonStepsInput) {
-  const tip = toStoredGrammarTip({ language: place.targetLanguage, tip: content.tip });
-  return step("explanation", { text: grammarTipText(tip), tip, title: content.tip.title });
+function getTipStep({ content: { tip: written }, place }: LanguageLessonStepsInput) {
+  if (!written) {
+    return [];
+  }
+
+  const tip = toStoredGrammarTip({ language: place.targetLanguage, tip: written });
+  return [step("explanation", { text: grammarTipText(tip), tip, title: written.title })];
 }
 
-function getSentenceSteps({ content, place, sentenceIds }: LanguageLessonStepsInput) {
-  const { built, heard, said } = listSentenceUses({ content, place });
-
-  const idOf = ({ sentence }: { sentence: string }) => ({
-    sentenceId:
-      sentenceIds[content.sentences.findIndex((row) => row.sentence === sentence)] ?? null,
-  });
-
+/** Said from memory, a line is asked for by its meaning; in the learner's own language, by a prompt. */
+function toSpokenContent({
+  inView,
+  language,
+  sentence,
+}: {
+  inView: boolean;
+  language: string;
+  sentence: LanguageLessonContent["sentences"][number];
+}) {
   return {
-    listening: heard.map((sentence) => step("listening", {}, idOf(sentence))),
-    reading: built.map((sentence) => step("reading", {}, idOf(sentence))),
-    speaking: said.map((sentence) =>
-      step(
-        "spokenAnswer",
-        {
-          language: place.targetLanguage,
-          prompt: sentence.speakingPrompt,
-          ...copySpokenSentence(sentence),
-        },
-        idOf(sentence),
-      ),
-    ),
+    inView,
+    language,
+    prompt: sentence.speakingPrompt ?? sentence.translation,
+    ...copySpokenSentence(sentence),
   };
 }
 
@@ -119,48 +114,54 @@ function toChoices({
   });
 }
 
-function getPassageStep({ content, sentenceIds }: LanguageLessonStepsInput, position: number) {
-  const { passage } = content;
-
+function getPassageStep(passage: LanguageLessonContent["passage"], sentenceId: string | null) {
   return passage
     ? [
         step(
           "multipleChoice",
           { context: passage.text, options: toChoices(passage), question: passage.question },
-          { sentenceId: sentenceIds[position] ?? null },
+          { sentenceId },
         ),
       ]
     : [];
 }
 
-function getMomentSteps({ content, romanizationOf }: LanguageLessonStepsInput) {
-  return (content.moments ?? [])
-    .filter(({ distractors }) => distractors.length > 0)
-    .map((item) =>
-      step("multipleChoice", {
-        options: toChoices({ ...item, romanizationOf }),
-        question: item.moment,
-      }),
-    );
+function getMomentStep({
+  item,
+  romanizationOf,
+}: {
+  item?: NonNullable<LanguageLessonContent["moments"]>[number];
+  romanizationOf?: (text: string) => string | null;
+}) {
+  return item && item.distractors.length > 0
+    ? [
+        step("multipleChoice", {
+          options: toChoices({ ...item, romanizationOf }),
+          question: item.moment,
+        }),
+      ]
+    : [];
 }
 
-/** A right answer may be typed in the language's romanization; the script's own is what it's shown. */
-function getWritingStep({ writing }: LanguageLessonContent) {
-  const [sampleAnswer] = writing?.answers ?? [];
+type WrittenTask = Pick<
+  NonNullable<LanguageLessonContent["writing"]>,
+  "answers" | "keyPoints" | "prompt" | "romanization"
+>;
 
-  if (!writing || !sampleAnswer) {
+/** A right answer may be typed in the language's romanization; the script's own is what it's shown. */
+function getTypedStep(task: WrittenTask | null | undefined) {
+  const [sampleAnswer] = task?.answers ?? [];
+
+  if (!task || !sampleAnswer) {
     return [];
   }
 
   return [
     step("typedAnswer", {
-      acceptedAnswers: [
-        ...writing.answers,
-        ...(writing.romanization ? [writing.romanization] : []),
-      ],
+      acceptedAnswers: [...task.answers, ...(task.romanization ? [task.romanization] : [])],
       basis: null,
-      keyPoints: writing.keyPoints,
-      question: writing.prompt,
+      keyPoints: task.keyPoints,
+      question: task.prompt,
       sampleAnswer,
     }),
   ];
@@ -181,75 +182,109 @@ function getBlankRomanizations({
     : {};
 }
 
-function getPracticeSteps({ content, romanizationOf }: LanguageLessonStepsInput) {
-  return content.practice.map((item) =>
-    step("fillBlank", {
-      answers: [item.answer],
-      distractors: item.distractors,
-      feedback: item.feedback,
-      ...getBlankRomanizations({ item, romanizationOf }),
-      template: item.template,
-      ...(item.question ? { question: item.question } : {}),
-    }),
+function getBlankStep({
+  item,
+  romanizationOf,
+}: {
+  item?: LanguageLessonContent["practice"][number];
+  romanizationOf?: (text: string) => string | null;
+}) {
+  return item
+    ? [
+        step("fillBlank", {
+          answers: [item.answer],
+          distractors: item.distractors,
+          feedback: item.feedback,
+          ...getBlankRomanizations({ item, romanizationOf }),
+          template: item.template,
+          ...(item.question ? { question: item.question } : {}),
+        }),
+      ]
+    : [];
+}
+
+/** Every line the lesson shows, once each: its sentences, its replies and the text it reads. */
+export function listLessonSentences({
+  content,
+  targetLanguage,
+}: {
+  content: LanguageLessonContent;
+  targetLanguage: string;
+}): LanguageLessonContent["sentences"] {
+  const replies = Object.values(buildLessonChats({ content, targetLanguage })).flatMap(
+    (chat) => chat.content?.map(({ sentence }) => sentence) ?? [],
+  );
+
+  return uniqueBy(
+    [...content.sentences, ...replies, ...toPassageSentence(content)],
+    ({ sentence }) => normalizeDistractorKey(sentence),
   );
 }
 
-export function listLessonSentences(
-  content: LanguageLessonContent,
-  conversation: ReturnType<typeof buildLanguageActivities>["conversation"],
-) {
-  const extra =
-    conversation.content?.flatMap(({ sentence }) =>
-      content.sentences.includes(sentence) ? [] : [sentence],
-    ) ?? [];
-
-  return [...content.sentences, ...extra, ...toPassageSentence(content)];
-}
-
-function activityStep(content: object | null) {
-  return content ? [step("activity", content)] : [];
-}
-
-/**
- * The pattern table follows the tip it practices, and the conversation comes once the learner has heard
- * the lesson's sentences, before they say any.
- */
+/** The lesson's screens, in the order the learner needs them. */
 export function buildLanguageLessonSteps(input: LanguageLessonStepsInput): LanguageStepToSave[] {
-  const { content, wordIds } = input;
-  const wordStepIds = wordIds.map((wordId) => ({ wordId }));
-  const sentenceSteps = getSentenceSteps(input);
+  const { content, place, romanizationOf, sentenceIds, wordIds } = input;
+  const { targetLanguage } = place;
+  const sentences = listLessonSentences({ content, targetLanguage });
+  const built = buildLessonChats({ content, targetLanguage });
 
-  const { conversation, patternTable } = buildLanguageActivities({
-    content,
-    targetLanguage: input.place.targetLanguage,
-  });
+  const idOf = (text: string) => {
+    const index = sentences.findIndex((row) => isSameText(row.sentence, text));
+    return { sentenceId: sentenceIds[index] ?? null };
+  };
 
-  const sentences = listLessonSentences(content, conversation);
+  const linesOf = (chat: ChatName) => built[chat].content?.map(({ sentence }) => sentence);
 
-  const replies =
-    conversation.content?.flatMap(({ content: turn, sentence }) => {
-      const sentenceId = input.sentenceIds[sentences.indexOf(sentence)];
-      return sentenceId ? [step("reply", turn, { sentenceId })] : [];
-    }) ?? [];
+  const chats = {
+    answer: linesOf("answer"),
+    conversation: linesOf("conversation"),
+    secondConversation: linesOf("secondConversation"),
+  };
 
-  const steps = [
-    ...wordStepIds.map((ids) => step("vocabulary", {}, ids)),
-    ...rotate(wordStepIds).map((ids) => step("translation", {}, ids)),
-    ...getPassageStep(input, sentences.length - 1),
-    getTipStep(input),
-    ...activityStep(patternTable.content),
-    ...getMomentSteps(input),
-    ...getPracticeSteps(input),
-    ...sentenceSteps.reading,
-    ...sentenceSteps.listening,
-    ...(replies.length === conversation.content?.length ? replies : []),
-    ...sentenceSteps.speaking,
-    ...getWritingStep(content),
-    step("summary", { ideas: content.summary.map((text) => ({ text })) }),
-  ];
+  function toSteps(screen: LessonScreen): LanguageStepToSave[] {
+    switch (screen.kind) {
+      case "card":
+        return [step("vocabulary", {}, { wordId: wordIds[screen.index] ?? null })];
+      case "build":
+        return [step("reading", {}, idOf(screen.line.sentence))];
+      case "hear":
+        return [step("listening", {}, idOf(screen.line.sentence))];
+      case "reply": {
+        const turn = built[screen.chat].content?.[screen.turn];
+        return turn ? [step("reply", turn.content, idOf(screen.line.sentence))] : [];
+      }
+      case "say": {
+        const { inView, line: sentence } = screen;
 
-  return steps.flatMap((candidate) => {
-    const parsed = safeParseStepContent(candidate.kind, candidate.content);
-    return parsed.success ? [{ ...candidate, content: parsed.data }] : [];
-  });
+        return [
+          step(
+            "spokenAnswer",
+            toSpokenContent({ inView, language: targetLanguage, sentence }),
+            idOf(sentence.sentence),
+          ),
+        ];
+      }
+      case "text":
+        return getPassageStep(content.passage, idOf(content.passage?.text ?? "").sentenceId);
+      case "tip":
+        return getTipStep(input);
+      case "moment":
+        return getMomentStep({ item: content.moments?.[screen.index], romanizationOf });
+      case "blank":
+        return getBlankStep({ item: content.practice[screen.index], romanizationOf });
+      case "rewrite":
+        return getTypedStep(content.rewrites?.[screen.index]);
+      case "write":
+        return getTypedStep(content.writing);
+      default:
+        return [];
+    }
+  }
+
+  return orderLessonScreens({ chats, content, place }).flatMap((screen) =>
+    toSteps(screen).flatMap((candidate) => {
+      const parsed = safeParseStepContent(candidate.kind, candidate.content);
+      return parsed.success ? [{ ...candidate, content: parsed.data }] : [];
+    }),
+  );
 }

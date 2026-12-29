@@ -109,11 +109,6 @@ const askingToRepeat: LanguageLessonCheckInput = {
         translationDistractors: ["you", "forgot", "ask"],
       },
     ],
-    summary: [
-      "“Kunt u dat herhalen?” means “Can you repeat that?”",
-      "“Kunt u dat nog eens zeggen?” means “Can you say that once more?”",
-      "“Kunt u langzamer spreken?” asks someone to speak more slowly.",
-    ],
     tip: {
       steps: [
         {
@@ -262,11 +257,6 @@ const sayingOrigin: LanguageLessonCheckInput = {
         translation: "Are you from Belgium?",
         translationDistractors: ["where", "Netherlands", "live"],
       },
-    ],
-    summary: [
-      "“Waar komt u vandaan?” asks someone politely where they are from.",
-      "“Ik kom uit Nederland” means “I’m from the Netherlands.”",
-      "“Komt u uit België?” asks politely whether someone is from Belgium.",
     ],
     tip: {
       steps: [

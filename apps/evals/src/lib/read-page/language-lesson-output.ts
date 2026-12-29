@@ -2,7 +2,7 @@ import { languageName } from "@/lib/comparisons/labels";
 import { parseSavedLanguageLesson } from "@/lib/saved-language-lesson";
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import { toStoredGrammarTip } from "@zoonk/core/library/language/_utils/grammar-tip";
-import { buildLanguageActivities } from "@zoonk/core/library/language/_utils/language-lesson-activities";
+import { buildLessonChats } from "@zoonk/core/library/language/_utils/language-lesson-activities";
 import { replyBank } from "@zoonk/core/library/language/_utils/language-review-screens";
 import { cleanWrittenLanguageLesson } from "@zoonk/core/library/language/write-language-lesson-content";
 import { type Html, html } from "./html";
@@ -36,6 +36,7 @@ function words(lesson: Lesson): Html {
         <p class="title">
           ${word.word}${word.romanization && html` <span class="meta">${word.romanization}</span>`}
         </p>
+        ${word.use && html`<p class="meta">For: ${word.use}</p>`}
         <p>${word.translation} · <span class="meta">sounds like</span> ${word.pronunciation}</p>
         ${word.tip && html`<p class="why">${richLine(word.tip)}</p>`}${word.note && html`<p class="why">${richLine(word.note)}</p>`}${wrongChoices(word.distractors)}
       </div>`,
@@ -55,10 +56,10 @@ function sentences(lesson: Lesson): Html {
   )}`;
 }
 
-function tip(lesson: Lesson): Html {
-  const { steps } = toStoredGrammarTip({ language: "und", tip: lesson.tip });
+function tip(written: NonNullable<Lesson["tip"]>): Html {
+  const { steps } = toStoredGrammarTip({ language: "und", tip: written });
 
-  return html`<h4>${lesson.tip.title}</h4>
+  return html`<h4>${written.title}</h4>
     <ol>
       ${steps.map(
         (step) =>
@@ -157,17 +158,22 @@ function patternTable(table: NonNullable<Lesson["patternTable"]>): Html {
     <p class="why">${richLine(table.explanation)}</p>`;
 }
 
-function conversation(lesson: Lesson, targetLanguage: string): Html {
-  const { content, issues } = buildLanguageActivities({
-    content: lesson,
-    targetLanguage,
-  }).conversation;
+function conversation({
+  lesson,
+  name,
+  targetLanguage,
+}: {
+  lesson: Lesson;
+  name: "answer" | "conversation" | "secondConversation";
+  targetLanguage: string;
+}): Html {
+  const { content, issues } = buildLessonChats({ content: lesson, targetLanguage })[name];
 
   if (!content) {
     return html`<p class="rejected">${issues.join(" ")}</p>`;
   }
 
-  return html`<p class="meta">${lesson.conversation?.partner}</p>
+  return html`<p class="meta">${lesson[name]?.partner}</p>
     ${content.map(({ content: turn, sentence }) => {
       const them = turn.thread.at(-1);
       const { answerTiles, extraTiles } = replyBank({ language: targetLanguage, sentence });
@@ -187,7 +193,9 @@ function conversation(lesson: Lesson, targetLanguage: string): Html {
     })}`;
 }
 
-function writing(content: NonNullable<Lesson["writing"]>): Html {
+function writing(
+  content: Pick<NonNullable<Lesson["writing"]>, "answers" | "keyPoints" | "prompt">,
+): Html {
   return html`<p class="question">${content.prompt}</p>
     <p class="label">Accepted answers</p>
     <ul>
@@ -208,24 +216,46 @@ function lessonSections(lesson: Lesson, targetLanguage: string): Section[] {
     lesson.description
       ? section("description", "Description", html`<p>${lesson.description}</p>`)
       : null,
-    section("words", `Words · ${lesson.words.length}`, words(lesson)),
+    lesson.words.length > 0
+      ? section("words", `Words · ${lesson.words.length}`, words(lesson))
+      : null,
     lesson.passage && section("passage", "Text", passage(lesson.passage)),
     section("sentences", `Sentences · ${lesson.sentences.length}`, sentences(lesson)),
-    section("tip", "Tip", tip(lesson)),
-    lesson.moments?.length
-      ? section("moments", "Moments", moments(lesson.moments))
-      : section("practice", "Practice", practice(lesson)),
+    lesson.answer &&
+      section("answer", "First answer", conversation({ lesson, name: "answer", targetLanguage })),
+    lesson.tip && section("tip", "Tip", tip(lesson.tip)),
+    lesson.moments?.length ? section("moments", "Moments", moments(lesson.moments)) : null,
+    lesson.practice.length > 0 ? section("practice", "Practice", practice(lesson)) : null,
+    lesson.rewrites?.length
+      ? section(
+          "rewrites",
+          "Say it another way",
+          html`${lesson.rewrites.map((item) => writing(item))}`,
+        )
+      : null,
     lesson.patternTable && section("pattern", "Pattern table", patternTable(lesson.patternTable)),
     lesson.conversation &&
-      section("conversation", "Conversation", conversation(lesson, targetLanguage)),
+      section(
+        "conversation",
+        "Conversation",
+        conversation({ lesson, name: "conversation", targetLanguage }),
+      ),
+    lesson.secondConversation &&
+      section(
+        "secondConversation",
+        "Second conversation",
+        conversation({ lesson, name: "secondConversation", targetLanguage }),
+      ),
     lesson.writing && section("writing", "Writing", writing(lesson.writing)),
-    section(
-      "summary",
-      "Summary",
-      html`<ul class="ideas">
-        ${lesson.summary.map((line) => html`<li>${richLine(line)}</li>`)}
-      </ul>`,
-    ),
+    lesson.keyLines?.length
+      ? section(
+          "keyLines",
+          "Lines to keep",
+          html`<ul class="ideas">
+            ${lesson.keyLines.map(({ line, use }) => html`<li><b>${line}</b> ${use}</li>`)}
+          </ul>`,
+        )
+      : null,
   ].filter((entry): entry is Section => Boolean(entry));
 }
 

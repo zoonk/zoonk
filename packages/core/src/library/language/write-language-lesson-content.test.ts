@@ -173,7 +173,9 @@ describe(writeLanguageLessonDraft, () => {
     await lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id });
 
     const writerRunId = crypto.randomUUID();
-    mockDraft(uniqueDraft(key), writerRunId);
+    const draft = uniqueDraft(key);
+    draft.words[0]!.use = "Perguntar quanto custa morar ali";
+    mockDraft(draft, writerRunId);
     mockClipVoice();
 
     const result = await writeAndPublishLanguageLesson({
@@ -214,13 +216,14 @@ describe(writeLanguageLessonDraft, () => {
 
     expect(saved.summary).toStrictEqual({
       ideas: [
-        { text: "'How much is the rent?' pergunta o valor do aluguel." },
-        { text: "'Deposit' é a caução." },
+        { label: `the rent ${key}`, text: "Perguntar quanto custa morar ali" },
+        { label: `the deposit ${key}`, text: "a caução" },
+        { label: `the utilities ${key}`, text: "as contas da casa" },
       ],
     });
 
     expect(saved.words[0]).toMatchObject({
-      distractors: [`income ${key}`, `salary ${key}`],
+      distractors: [`the deposit ${key}`, `the utilities ${key}`],
       model: "openai/gpt-6-sol",
       note: "Em português, 'renda' é o que você ganha; 'rent' é o aluguel.",
       translation: "o aluguel",
@@ -259,19 +262,13 @@ describe(writeLanguageLessonDraft, () => {
       [`Utilities are included ${key}`, "As contas estão incluídas"],
     ]);
 
-    expect(saved.steps).toHaveLength(15);
+    expect(saved.steps).toHaveLength(11);
     expect(saved.steps.every((step) => step.skillId === skill.id)).toBe(true);
 
     for (const { content, contractVersion, kind } of saved.steps) {
       expect(() => parseStepContent(kind, content)).not.toThrow();
       expect(contractVersion).toBe(STEP_CONTRACT_VERSION);
     }
-
-    const distractorWord = foundRow(
-      await db.query.words.findFirst({ where: { word: `income ${key}` } }),
-    );
-
-    expect(distractorWord.audioUrl).toContain("blob.test");
   });
 
   it("writes at its own plan skills' level inside a unit that spans levels, past its untagged finer skills", async () => {
@@ -848,7 +845,7 @@ describe(writeLanguageLessonDraft, () => {
     const readingTiles = tilesOf("reading");
 
     expect(readingTiles.map((tile) => tile.word)).toStrictEqual(
-      expect.arrayContaining(["How", "much", key, "many", "there", "the", "rent?"]),
+      expect.arrayContaining(["How", "much", key, "many", "Utilities", "the", "rent?"]),
     );
 
     expect(
@@ -903,10 +900,7 @@ describe(writeLanguageLessonDraft, () => {
 
     mockDraft({
       ...draft,
-      sentences: [
-        { ...firstSentence!, sentence: `${bankTile} ${firstSentence!.sentence}` },
-        ...otherSentences,
-      ],
+      sentences: [{ ...firstSentence!, sentence: `${bankTile} is the rent?` }, ...otherSentences],
       words: [{ ...firstWord!, word: taught }, ...otherWords],
     });
 

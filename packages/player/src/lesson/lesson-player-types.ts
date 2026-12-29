@@ -217,6 +217,8 @@ export type LessonPlayerAdapters = {
     /** Only for a screen of an earlier lesson that opens this one. */
     runId?: string;
     stepId: string;
+    /** Whether a line to say from memory was shown first; absent for any other line. */
+    usedHelp?: boolean;
   }) => Promise<SpokenAnswerOutcome>;
   hint?: (input: ActivityHintInput & { stepId: string }) => Promise<ActivityHintOutcome>;
   runCode?: RunCode;

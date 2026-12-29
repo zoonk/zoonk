@@ -8,12 +8,14 @@ import com.zoonk.android.feature.player.engine.spokenMode
 import com.zoonk.android.feature.player.model.LanguageExercise
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
+import com.zoonk.android.feature.player.model.SpokenAnswerFromMemory
 import com.zoonk.android.feature.player.model.SpokenAnswerStepContent
 import com.zoonk.android.feature.player.model.SpokenHeard
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.WordTile
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -51,6 +53,18 @@ class CantListenTest {
 
     private val unanswered =
         LessonPlayerState("lesson", mapOf(listeningStep.id to listeningStep, spokenStep.id to spokenStep), listOf("say"))
+
+    @Test
+    fun aLineFromMemoryIsBuiltByALearnerWhoCantTalk() {
+        val tile = WordTile(audioUrl = null, romanization = null, translation = null, word = "Tengo")
+        val step = LessonStep("say", null, spoken.copy(fromMemory = SpokenAnswerFromMemory(listOf(tile))))
+        val built = unanswered.shownStep(step, cantTalk = true, cantListen = true).content as StepContent.Language
+
+        assertEquals(SpokenMode.Speak, unanswered.spokenMode(step, cantTalk = false, cantListen = false))
+        assertEquals(SpokenMode.Build, unanswered.spokenMode(step, cantTalk = true, cantListen = false))
+        assertEquals(StepKind.Reading, built.kind)
+        assertEquals(listOf(tile), built.exercise.toExercise()?.wordBankOptions)
+    }
 
     @Test
     fun aSentenceToHearPlaysUntilTheLearnerCantListen() {

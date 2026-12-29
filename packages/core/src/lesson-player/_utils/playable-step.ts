@@ -1,5 +1,5 @@
 import { definitionNamesWord } from "@zoonk/ai/tasks/language/language-lesson-rules";
-import { type Step, type StepKind } from "@zoonk/db";
+import { type CourseLevel, type Step, type StepKind } from "@zoonk/db";
 import { getActivityAnswerRules } from "../../library/activities/activity-answers";
 import { getExploreExpected } from "../../library/activities/activity-expected";
 import { withExampleLineSlot } from "../../library/example-lines/_utils/example-line-slot";
@@ -319,12 +319,14 @@ function toSpokenFallbacks({
 /** Omits unservable screens; reads, checks, and completion must share this selection. */
 export function toPlayableSteps({
   languages,
+  level,
   metBefore = false,
   resources,
   rows,
   sameLanguage,
 }: {
   languages: LessonLanguages;
+  level: CourseLevel;
   metBefore?: boolean;
   resources: LessonPairResources;
   rows: PlayableStepRow[];
@@ -346,6 +348,7 @@ export function toPlayableSteps({
     rows,
     steps: withLinesFromMemory({
       building: toSpokenFallbacks({ ...spoken, kind: "reading" }),
+      level,
       metBefore,
       steps,
     }),

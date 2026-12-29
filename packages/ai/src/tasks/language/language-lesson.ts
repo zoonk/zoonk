@@ -48,7 +48,10 @@ export function getSystemPrompt({
   targetLanguage,
   wholeLesson = true,
   ...place
-}: Pick<LanguageLessonParams, "firstLesson" | "learnerLanguage" | "level" | "targetLanguage"> & {
+}: Pick<
+  LanguageLessonParams,
+  "firstLesson" | "learnerLanguage" | "level" | "scene" | "targetLanguage"
+> & {
   addendum?: string;
   patternTable?: boolean;
   /** Whether the call plans the lesson too, writing its exchange first. */
@@ -56,33 +59,44 @@ export function getSystemPrompt({
   wholeLesson?: boolean;
 }): string {
   const shape = readLessonShape({ learnerLanguage, targetLanguage, ...place });
-  const { builds, picksWrongOptions, romanize, romanizeLines, sameLanguage, stage, writes } = shape;
+
+  const { picksWrongOptions, romanize, romanizeLines, sameLanguage, scene, stage, usesTiles } =
+    shape;
+
+  // The rules for one lesson's own screens, which a scene and additions to a published one don't have.
+  const teaches = wholeLesson && !scene;
+
+  const template = selectPromptVariants({
+    template: basePrompt,
+    variants: {
+      basic: stage === "basic",
+      bilingual: !sameLanguage,
+      chats: !wholeLesson || usesTiles,
+      first: stage === "first",
+      independent: stage === "independent",
+      kana: stage === "first" && getBaseLanguage(targetLanguage) === "ja",
+      opening: place.firstLesson === 1,
+      patternTable: patternTable && !wholeLesson,
+      picksWrongOptions,
+      planned: planned && (picksWrongOptions || scene),
+      proficient: stage === "proficient",
+      reads: teaches && !picksWrongOptions,
+      romanize,
+      romanizeLines,
+      sameLanguage,
+      scene: wholeLesson && scene,
+      spacedOut: picksWrongOptions && isWrittenWithoutSpaces(targetLanguage),
+      teaches,
+      wholeLesson,
+      writes: shape.writes,
+    },
+  });
 
   const writerPrompt = fillRespellingRules({
     learnerLanguage,
-    template: selectPromptVariants({
-      template: basePrompt,
-      variants: {
-        basic: stage === "basic",
-        bilingual: !sameLanguage,
-        builds,
-        conversation: !wholeLesson || (builds && stage !== "proficient"),
-        first: stage === "first",
-        independent: stage === "independent",
-        kana: stage === "first" && getBaseLanguage(targetLanguage) === "ja",
-        patternTable:
-          patternTable && (!wholeLesson || stage === "basic" || stage === "independent"),
-        picksWrongOptions,
-        planned: planned && picksWrongOptions,
-        proficient: stage === "proficient",
-        romanize,
-        romanizeLines,
-        sameLanguage,
-        spacedOut: picksWrongOptions && isWrittenWithoutSpaces(targetLanguage),
-        wholeLesson,
-        writes,
-      },
-    }),
+    template: template
+      .replaceAll("{{MAX_TILES}}", String(shape.maxTiles))
+      .replaceAll("{{MAX_SAID_WORDS}}", String(shape.maxSaidWords)),
   });
 
   const fullAddendum = addendum
@@ -120,6 +134,10 @@ export type LanguageLessonInputs = {
    */
   chapterLines?: string[];
   chapterWords?: string[];
+  /** The new words of the lesson just before it in the chapter, which this one brings back. */
+  lastWords?: string[];
+  /** The lesson that closes its chapter: its whole situation, with nothing new. */
+  scene?: boolean;
   /** Words the level's earlier chapters taught: another reading can still be new. */
   knownWords?: string[];
 };
@@ -133,25 +151,31 @@ export type LanguageLessonParams = LanguageLessonInputs & {
   analytics?: AiGenerationContext;
 };
 
+function formatList(name: string, values: readonly string[]): string {
+  return `    ${name}:\n${toBullets(values)}`;
+}
+
 function formatTaughtBefore(params: LanguageLessonInputs): string {
   const { picksWrongOptions, stage } = readStageRules(params);
-  const { chapterLines = [], chapterWords = [], knownWords = [] } = params;
 
-  if (!picksWrongOptions) {
-    return `    KNOWN_WORDS:
-${toBullets([...knownWords, ...chapterWords])}`;
-  }
+  const {
+    chapterLines = [],
+    chapterWords = [],
+    firstLesson,
+    knownWords = [],
+    lastWords = [],
+    scene,
+  } = params;
 
-  return `${params.firstLesson ? `    LESSON_NUMBER: ${params.firstLesson}\n` : ""}    CHAPTER_WORDS:
-${toBullets(chapterWords)}
-    CHAPTER_LINES:
-${toBullets(chapterLines)}${
-    stage === "first"
-      ? ""
-      : `
-    KNOWN_WORDS:
-${toBullets(knownWords)}`
-  }`;
+  const older = scene ? chapterWords : chapterWords.filter((word) => !lastWords.includes(word));
+
+  return [
+    ...(firstLesson ? [`    LESSON_NUMBER: ${firstLesson}`] : []),
+    ...(scene ? [] : [formatList("LAST_LESSON_WORDS", lastWords)]),
+    formatList("CHAPTER_WORDS", older),
+    ...(picksWrongOptions || scene ? [formatList("CHAPTER_LINES", chapterLines)] : []),
+    ...(stage === "first" ? [] : [formatList("KNOWN_WORDS", knownWords)]),
+  ].join("\n");
 }
 
 export function formatLanguageLessonInputs(params: LanguageLessonInputs): string {
@@ -286,10 +310,12 @@ export type LanguageLessonActivitiesParams = LanguageLessonParams & {
 
 /**
  * A published lesson's conversation and, when it has none, its pattern table, each null where it
- * doesn't fit. A course's opening lessons take both by the rules of the rest of their level.
+ * doesn't fit. A course's opening
+ * lessons and a chapter's scene take both by the rules of the rest of their level.
  */
 export async function generateLanguageLessonActivities({
   firstLesson: _opening,
+  scene: _scene,
   ...params
 }: LanguageLessonActivitiesParams) {
   const patternTable = !params.hasPatternTable;

@@ -52417,6 +52417,9 @@
               "content": {
                 "type": "object",
                 "properties": {
+                  "inView": {
+                    "type": "boolean"
+                  },
                   "language": {
                     "type": "string",
                     "pattern": "^[a-zA-Z]{2,3}(?:-[a-zA-Z]{4})?(?:-(?:[a-zA-Z]{2}|\\d{3}))?$"
@@ -52558,35 +52561,7 @@
                   "tiles": {
                     "type": "array",
                     "items": {
-                      "type": "object",
-                      "properties": {
-                        "audioUrl": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "romanization": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "tileWord": {
-                          "description": "The word outside its sentence, when its spelling differs from the original word.",
-                          "type": "string"
-                        },
-                        "translation": {
-                          "nullable": true,
-                          "type": "string"
-                        },
-                        "word": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "audioUrl",
-                        "romanization",
-                        "translation",
-                        "word"
-                      ],
-                      "additionalProperties": false
+                      "$ref": "#/components/schemas/WordTile"
                     },
                     "description": "\"I can't talk now\": the bank to build the same line from instead; answer it with a `reading` answer"
                   }
@@ -56750,6 +56725,37 @@
         ],
         "additionalProperties": false
       },
+      "WordTile": {
+        "type": "object",
+        "properties": {
+          "audioUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "romanization": {
+            "nullable": true,
+            "type": "string"
+          },
+          "tileWord": {
+            "description": "The word outside its sentence, when its spelling differs from the original word.",
+            "type": "string"
+          },
+          "translation": {
+            "nullable": true,
+            "type": "string"
+          },
+          "word": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "audioUrl",
+          "romanization",
+          "translation",
+          "word"
+        ],
+        "additionalProperties": false
+      },
       "LessonExercise": {
         "oneOf": [
           {
@@ -56758,35 +56764,7 @@
               "fillBlankOptions": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "audioUrl": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "romanization": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "tileWord": {
-                      "description": "The word outside its sentence, when its spelling differs from the original word.",
-                      "type": "string"
-                    },
-                    "translation": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "word": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "audioUrl",
-                    "romanization",
-                    "translation",
-                    "word"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/WordTile"
                 },
                 "description": "A fill-in-the-blank's tiles. Their audioUrl is always null: the wrong options are near-misses a voice can say as the answer."
               },
@@ -56909,35 +56887,7 @@
               "sentenceWordOptions": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "audioUrl": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "romanization": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "tileWord": {
-                      "description": "The word outside its sentence, when its spelling differs from the original word.",
-                      "type": "string"
-                    },
-                    "translation": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "word": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "audioUrl",
-                    "romanization",
-                    "translation",
-                    "word"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/WordTile"
                 }
               },
               "translationOptions": {
@@ -57060,35 +57010,7 @@
               "wordBankOptions": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "audioUrl": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "romanization": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "tileWord": {
-                      "description": "The word outside its sentence, when its spelling differs from the original word.",
-                      "type": "string"
-                    },
-                    "translation": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "word": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "audioUrl",
-                    "romanization",
-                    "translation",
-                    "word"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/WordTile"
                 }
               },
               "content": {
@@ -57170,35 +57092,7 @@
               "fillBlankOptions": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "audioUrl": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "romanization": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "tileWord": {
-                      "description": "The word outside its sentence, when its spelling differs from the original word.",
-                      "type": "string"
-                    },
-                    "translation": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "word": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "audioUrl",
-                    "romanization",
-                    "translation",
-                    "word"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/WordTile"
                 },
                 "description": "A fill-in-the-blank's tiles. Their audioUrl is always null: the wrong options are near-misses a voice can say as the answer."
               },
@@ -57321,35 +57215,7 @@
               "sentenceWordOptions": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "audioUrl": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "romanization": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "tileWord": {
-                      "description": "The word outside its sentence, when its spelling differs from the original word.",
-                      "type": "string"
-                    },
-                    "translation": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "word": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "audioUrl",
-                    "romanization",
-                    "translation",
-                    "word"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/WordTile"
                 }
               },
               "translationOptions": {
@@ -57472,35 +57338,7 @@
               "wordBankOptions": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "audioUrl": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "romanization": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "tileWord": {
-                      "description": "The word outside its sentence, when its spelling differs from the original word.",
-                      "type": "string"
-                    },
-                    "translation": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "word": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "audioUrl",
-                    "romanization",
-                    "translation",
-                    "word"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/WordTile"
                 }
               },
               "content": {
@@ -57574,35 +57412,7 @@
               "fillBlankOptions": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "audioUrl": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "romanization": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "tileWord": {
-                      "description": "The word outside its sentence, when its spelling differs from the original word.",
-                      "type": "string"
-                    },
-                    "translation": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "word": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "audioUrl",
-                    "romanization",
-                    "translation",
-                    "word"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/WordTile"
                 },
                 "description": "A fill-in-the-blank's tiles. Their audioUrl is always null: the wrong options are near-misses a voice can say as the answer."
               },
@@ -57725,35 +57535,7 @@
               "sentenceWordOptions": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "audioUrl": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "romanization": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "tileWord": {
-                      "description": "The word outside its sentence, when its spelling differs from the original word.",
-                      "type": "string"
-                    },
-                    "translation": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "word": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "audioUrl",
-                    "romanization",
-                    "translation",
-                    "word"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/WordTile"
                 }
               },
               "translationOptions": {
@@ -57876,35 +57658,7 @@
               "wordBankOptions": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "audioUrl": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "romanization": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "tileWord": {
-                      "description": "The word outside its sentence, when its spelling differs from the original word.",
-                      "type": "string"
-                    },
-                    "translation": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "word": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "audioUrl",
-                    "romanization",
-                    "translation",
-                    "word"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/WordTile"
                 }
               },
               "content": {
@@ -57942,35 +57696,7 @@
               "fillBlankOptions": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "audioUrl": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "romanization": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "tileWord": {
-                      "description": "The word outside its sentence, when its spelling differs from the original word.",
-                      "type": "string"
-                    },
-                    "translation": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "word": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "audioUrl",
-                    "romanization",
-                    "translation",
-                    "word"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/WordTile"
                 },
                 "description": "A fill-in-the-blank's tiles. Their audioUrl is always null: the wrong options are near-misses a voice can say as the answer."
               },
@@ -58093,35 +57819,7 @@
               "sentenceWordOptions": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "audioUrl": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "romanization": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "tileWord": {
-                      "description": "The word outside its sentence, when its spelling differs from the original word.",
-                      "type": "string"
-                    },
-                    "translation": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "word": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "audioUrl",
-                    "romanization",
-                    "translation",
-                    "word"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/WordTile"
                 }
               },
               "translationOptions": {
@@ -58244,35 +57942,7 @@
               "wordBankOptions": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "audioUrl": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "romanization": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "tileWord": {
-                      "description": "The word outside its sentence, when its spelling differs from the original word.",
-                      "type": "string"
-                    },
-                    "translation": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "word": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "audioUrl",
-                    "romanization",
-                    "translation",
-                    "word"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/WordTile"
                 }
               },
               "content": {
@@ -58337,35 +58007,7 @@
               "fillBlankOptions": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "audioUrl": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "romanization": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "tileWord": {
-                      "description": "The word outside its sentence, when its spelling differs from the original word.",
-                      "type": "string"
-                    },
-                    "translation": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "word": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "audioUrl",
-                    "romanization",
-                    "translation",
-                    "word"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/WordTile"
                 },
                 "description": "A fill-in-the-blank's tiles. Their audioUrl is always null: the wrong options are near-misses a voice can say as the answer."
               },
@@ -58488,35 +58130,7 @@
               "sentenceWordOptions": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "audioUrl": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "romanization": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "tileWord": {
-                      "description": "The word outside its sentence, when its spelling differs from the original word.",
-                      "type": "string"
-                    },
-                    "translation": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "word": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "audioUrl",
-                    "romanization",
-                    "translation",
-                    "word"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/WordTile"
                 }
               },
               "translationOptions": {
@@ -58639,35 +58253,7 @@
               "wordBankOptions": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "audioUrl": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "romanization": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "tileWord": {
-                      "description": "The word outside its sentence, when its spelling differs from the original word.",
-                      "type": "string"
-                    },
-                    "translation": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "word": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "audioUrl",
-                    "romanization",
-                    "translation",
-                    "word"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/WordTile"
                 }
               },
               "content": {
@@ -58761,35 +58347,7 @@
               "fillBlankOptions": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "audioUrl": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "romanization": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "tileWord": {
-                      "description": "The word outside its sentence, when its spelling differs from the original word.",
-                      "type": "string"
-                    },
-                    "translation": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "word": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "audioUrl",
-                    "romanization",
-                    "translation",
-                    "word"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/WordTile"
                 },
                 "description": "A fill-in-the-blank's tiles. Their audioUrl is always null: the wrong options are near-misses a voice can say as the answer."
               },
@@ -58912,35 +58470,7 @@
               "sentenceWordOptions": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "audioUrl": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "romanization": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "tileWord": {
-                      "description": "The word outside its sentence, when its spelling differs from the original word.",
-                      "type": "string"
-                    },
-                    "translation": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "word": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "audioUrl",
-                    "romanization",
-                    "translation",
-                    "word"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/WordTile"
                 }
               },
               "translationOptions": {
@@ -59063,35 +58593,7 @@
               "wordBankOptions": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "audioUrl": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "romanization": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "tileWord": {
-                      "description": "The word outside its sentence, when its spelling differs from the original word.",
-                      "type": "string"
-                    },
-                    "translation": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "word": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "audioUrl",
-                    "romanization",
-                    "translation",
-                    "word"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/WordTile"
                 }
               },
               "content": {
@@ -59129,35 +58631,7 @@
               "fillBlankOptions": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "audioUrl": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "romanization": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "tileWord": {
-                      "description": "The word outside its sentence, when its spelling differs from the original word.",
-                      "type": "string"
-                    },
-                    "translation": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "word": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "audioUrl",
-                    "romanization",
-                    "translation",
-                    "word"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/WordTile"
                 },
                 "description": "A fill-in-the-blank's tiles. Their audioUrl is always null: the wrong options are near-misses a voice can say as the answer."
               },
@@ -59280,35 +58754,7 @@
               "sentenceWordOptions": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "audioUrl": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "romanization": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "tileWord": {
-                      "description": "The word outside its sentence, when its spelling differs from the original word.",
-                      "type": "string"
-                    },
-                    "translation": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "word": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "audioUrl",
-                    "romanization",
-                    "translation",
-                    "word"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/WordTile"
                 }
               },
               "translationOptions": {
@@ -59431,35 +58877,7 @@
               "wordBankOptions": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "audioUrl": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "romanization": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "tileWord": {
-                      "description": "The word outside its sentence, when its spelling differs from the original word.",
-                      "type": "string"
-                    },
-                    "translation": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "word": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "audioUrl",
-                    "romanization",
-                    "translation",
-                    "word"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/WordTile"
                 }
               },
               "content": {
@@ -59543,35 +58961,7 @@
               "fillBlankOptions": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "audioUrl": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "romanization": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "tileWord": {
-                      "description": "The word outside its sentence, when its spelling differs from the original word.",
-                      "type": "string"
-                    },
-                    "translation": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "word": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "audioUrl",
-                    "romanization",
-                    "translation",
-                    "word"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/WordTile"
                 },
                 "description": "A fill-in-the-blank's tiles. Their audioUrl is always null: the wrong options are near-misses a voice can say as the answer."
               },
@@ -59694,35 +59084,7 @@
               "sentenceWordOptions": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "audioUrl": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "romanization": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "tileWord": {
-                      "description": "The word outside its sentence, when its spelling differs from the original word.",
-                      "type": "string"
-                    },
-                    "translation": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "word": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "audioUrl",
-                    "romanization",
-                    "translation",
-                    "word"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/WordTile"
                 }
               },
               "translationOptions": {
@@ -59845,35 +59207,7 @@
               "wordBankOptions": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "audioUrl": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "romanization": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "tileWord": {
-                      "description": "The word outside its sentence, when its spelling differs from the original word.",
-                      "type": "string"
-                    },
-                    "translation": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "word": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "audioUrl",
-                    "romanization",
-                    "translation",
-                    "word"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/WordTile"
                 }
               },
               "content": {
@@ -59911,35 +59245,7 @@
               "fillBlankOptions": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "audioUrl": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "romanization": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "tileWord": {
-                      "description": "The word outside its sentence, when its spelling differs from the original word.",
-                      "type": "string"
-                    },
-                    "translation": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "word": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "audioUrl",
-                    "romanization",
-                    "translation",
-                    "word"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/WordTile"
                 },
                 "description": "A fill-in-the-blank's tiles. Their audioUrl is always null: the wrong options are near-misses a voice can say as the answer."
               },
@@ -60062,35 +59368,7 @@
               "sentenceWordOptions": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "audioUrl": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "romanization": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "tileWord": {
-                      "description": "The word outside its sentence, when its spelling differs from the original word.",
-                      "type": "string"
-                    },
-                    "translation": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "word": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "audioUrl",
-                    "romanization",
-                    "translation",
-                    "word"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/WordTile"
                 }
               },
               "translationOptions": {
@@ -60213,35 +59491,7 @@
               "wordBankOptions": {
                 "type": "array",
                 "items": {
-                  "type": "object",
-                  "properties": {
-                    "audioUrl": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "romanization": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "tileWord": {
-                      "description": "The word outside its sentence, when its spelling differs from the original word.",
-                      "type": "string"
-                    },
-                    "translation": {
-                      "nullable": true,
-                      "type": "string"
-                    },
-                    "word": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "audioUrl",
-                    "romanization",
-                    "translation",
-                    "word"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/WordTile"
                 }
               },
               "content": {

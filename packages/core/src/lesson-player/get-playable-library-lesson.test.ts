@@ -25,6 +25,7 @@ import { MAX_SENTENCE_ORDERS_ATTEMPTS } from "../library/language/sentence-order
 import { getPublicLibraryLesson } from "../library/lessons/get-public-library-lesson";
 import { readSavedStepMarks } from "../library/marks/step-marks";
 import { PPTX_CONTENT_TYPE } from "../library/sources/source-limits";
+import { parseStepContent } from "../library/steps/contract/step-contract";
 import { setupPlayableLesson, stepOfKind } from "./_test-utils/playable-lesson-setup";
 import { checkLessonStep } from "./check-lesson-step";
 import { completeLibraryLesson } from "./complete-library-lesson";
@@ -524,11 +525,6 @@ describe(getPlayableLibraryLesson, () => {
 
     const said = steps[4];
 
-    // The reading screen already showed the whole line, so it's said from memory.
-    expect(
-      said?.kind === "spokenAnswer" ? said.fromMemory?.tiles.map((tile) => tile.word) : null,
-    ).toStrictEqual(expect.arrayContaining(["How", "much", "is", "the", "rent?"]));
-
     expect(said).toMatchObject({
       kind: "spokenAnswer",
       listening: {
@@ -542,6 +538,39 @@ describe(getPlayableLibraryLesson, () => {
       },
     });
   });
+
+  it.each([
+    { hidden: true, inView: false, level: "beginner" },
+    { hidden: false, inView: true, level: "beginner" },
+    { hidden: true, inView: undefined, level: "intermediate" },
+    { hidden: false, inView: undefined, level: "beginner" },
+  ] as const)(
+    "keeps the line in view as its lesson decided, or when it's long for the level: %o",
+    async ({ hidden, inView, level }) => {
+      const { lesson, steps } = await languageLessonFixture();
+      const spoken = foundRow(steps.find((step) => step.kind === "spokenAnswer"));
+
+      await Promise.all([
+        db.update(tables.lessons).set({ level }).where(eq(tables.lessons.id, lesson.id)),
+        db
+          .update(tables.steps)
+          .set({ content: { ...parseStepContent("spokenAnswer", spoken.content), inView } })
+          .where(eq(tables.steps.id, spoken.id)),
+      ]);
+
+      const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
+      const said = result?.status === "ready" ? result.lesson.steps.at(-1) : undefined;
+
+      expect(said?.kind).toBe("spokenAnswer");
+
+      const tiles =
+        said?.kind === "spokenAnswer" ? said.fromMemory?.tiles.map((tile) => tile.word) : null;
+
+      expect(tiles?.filter((word) => word === "How" || word === "rent?").toSorted()).toStrictEqual(
+        hidden ? ["How", "rent?"] : undefined,
+      );
+    },
+  );
 
   it("shows a line the lesson never showed before asking the learner to say it", async () => {
     const { lesson } = await languageLessonFixture();
