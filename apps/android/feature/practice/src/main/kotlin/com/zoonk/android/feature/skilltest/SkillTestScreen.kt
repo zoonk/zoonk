@@ -126,6 +126,7 @@ private fun Sitting(
             SkillTestViewModel(
                 id,
                 app.skillTests,
+                app.ownPage,
                 app.drafts.open(signedIn.session, "skilltest.text.$id", String.serializer()),
                 createSavedStateHandle(),
             )
@@ -159,7 +160,7 @@ private fun SittingBody(
     val isSpeaking = sitting.stage == SkillTest.Stage.SPEAKING
     when {
         result != null -> {
-            CelebrationScope(play = test.isNews) { SkillTestEnd(sitting, result, app, navigator) }
+            CelebrationScope(play = test.isNews) { SkillTestEnd(sitting, result, test, app, navigator) }
         }
 
         test.hasTalked || (sitting.isLanguage && isGrading) -> {

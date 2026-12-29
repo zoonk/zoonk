@@ -10,6 +10,8 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.MainDispatcherRule
 import com.zoonk.android.data.Written
 import com.zoonk.android.data.knownValue
+import com.zoonk.android.feature.people.FakeOwnPageApi
+import com.zoonk.android.feature.people.OwnPageStore
 import com.zoonk.android.feature.practice.AnswerSender
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.api.models.SkillTest
@@ -164,7 +166,15 @@ class SkillTestViewModelTest {
         server = sitting
         val cache = AppCache(FakeSession(signedIn), CoroutineScope(SupervisorJob() + dispatcher))
         val test =
-            SkillTestViewModel(sitting.id, SkillTestStore(api, cache), draft = null, SavedStateHandle()) { testScheduler.currentTime }
+            SkillTestViewModel(
+                sitting.id,
+                SkillTestStore(api, cache),
+                OwnPageStore(FakeOwnPageApi(), cache),
+                draft = null,
+                SavedStateHandle(),
+            ) {
+                testScheduler.currentTime
+            }
         runCurrent()
         return test
     }

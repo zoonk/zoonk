@@ -12,10 +12,15 @@ import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.DraftHandle
+import com.zoonk.android.data.Visit
+import com.zoonk.android.feature.people.OwnPageStore
+import com.zoonk.android.feature.people.PageChange
+import com.zoonk.android.feature.people.PageOutcome
 import com.zoonk.android.feature.practice.AnswerSender
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.QuestionClock
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.PageVisibilityInput
 import com.zoonk.api.models.SkillTest
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -41,6 +46,7 @@ internal enum class SittingPart { Opening, Question, Writing, Talk, Pause, Resul
 internal class SkillTestViewModel(
     private val id: UUID,
     private val store: SkillTestStore,
+    private val page: OwnPageStore,
     private val draft: DraftHandle<String>?,
     handle: SavedStateHandle,
     private val now: () -> Long = SystemClock::elapsedRealtime,
@@ -123,6 +129,18 @@ internal class SkillTestViewModel(
         get() =
             sitting?.stage == SkillTest.Stage.FINISH || isTimeUp ||
                 (isOver && sitting?.stage == SkillTest.Stage.SPEAKING && !isTalking)
+
+    val visit = Visit()
+
+    var isShowing by mutableStateOf(false)
+        private set
+
+    /** Their page has the skill now. */
+    val shown = visit.outcome<Unit>()
+
+    private val notShown = visit.outcome<Unit>()
+
+    val hasNotShown get() = notShown.value != null
 
     init {
         open()
@@ -393,6 +411,31 @@ internal class SkillTestViewModel(
             sitting?.stage == SkillTest.Stage.PAUSED -> resume()
             owesText -> sendText()
             else -> finish()
+        }
+    }
+
+    /** Their page takes the check in place of the words they had typed for it. */
+    fun showOnPage() {
+        val skillId = sitting?.result?.skillId
+        if (isShowing) return
+        isShowing = true
+        notShown.clear()
+        val started = visit.number
+        val change =
+            skillId?.let {
+                PageChange.Visibility(
+                    PageVisibilityInput(
+                        id = it,
+                        isShown = true,
+                        section = PageVisibilityInput.Section.SKILLS,
+                        replacesId = sitting?.profileSkillId,
+                    ),
+                )
+            }
+        viewModelScope.launch {
+            val isShown = change != null && page.change(change) == PageOutcome.Saved
+            isShowing = false
+            if (isShown) shown.send(started, Unit) else notShown.send(started, Unit)
         }
     }
 
