@@ -157,38 +157,6 @@ export function listLongCueProblems(content: LanguageLessonContent): string[] {
     );
 }
 
-const FEWEST_LINES = 2;
-
-/** What the writer is asked for once: new words in more than one line, and the last lesson's back. */
-export function listThinWordProblems({ content, inputs }: FootingParams): string[] {
-  const names = listNames(content);
-  const made = listMadeLines(content);
-  const met = [...made, ...listTurns(content).map(({ them }) => them.text)];
-
-  const thin = content.words
-    .map(({ word }) => ({
-      lines: made.filter((line) => usesWord({ line, names, word })).length,
-      word,
-    }))
-    .filter(({ lines }) => lines > 0 && lines < FEWEST_LINES)
-    .map(
-      ({ word }) =>
-        `The learner builds, answers, says or writes “${word}” only once. Fix: put it in another line or reply where people would say it.`,
-    );
-
-  const gone = (inputs.lastWords ?? []).filter(
-    (word) => !met.some((line) => usesWord({ line, names, word })),
-  );
-
-  // One may have no place in this scene: nobody gives their name again to someone they met yesterday.
-  return gone.length > 1
-    ? [
-        ...thin,
-        `Nothing in this lesson brings back “${gone.join("”, “")}”, from the lesson before it. Fix: use the ones that have a natural place in this scene, in a line, a reply or what the other person says, and never add a turn only for them.`,
-      ]
-    : thin;
-}
-
 /** Lines longer than a learner holds in their head. The writer is asked for shorter ones once. */
 export function listLongLineProblems(params: FootingParams): string[] {
   const { maxTiles } = readStageRules(params.inputs);

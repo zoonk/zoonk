@@ -89,7 +89,7 @@ export type WrittenLessonInputs = Pick<LanguageLessonInputs, "knownReadings"> & 
   targetLanguage: string;
   writerInput: Pick<
     LanguageLessonInputs["writerInput"],
-    "chapterLines" | "chapterWords" | "firstLesson" | "lastWords" | "level" | "scene"
+    "chapterLines" | "chapterWords" | "firstLesson" | "level" | "scene"
   >;
 };
 
@@ -99,18 +99,9 @@ export function readLessonPlace({
   targetLanguage,
   writerInput,
 }: Pick<WrittenLessonInputs, "learnerLanguage" | "targetLanguage" | "writerInput">) {
-  const { chapterLines, chapterWords, firstLesson, lastWords, level, scene } = writerInput;
+  const { chapterLines, chapterWords, firstLesson, level, scene } = writerInput;
 
-  return {
-    chapterLines,
-    chapterWords,
-    firstLesson,
-    lastWords,
-    learnerLanguage,
-    level,
-    scene,
-    targetLanguage,
-  };
+  return { chapterLines, chapterWords, firstLesson, learnerLanguage, level, scene, targetLanguage };
 }
 
 function cleanAndPick({

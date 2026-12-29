@@ -2,12 +2,7 @@ import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-le
 import { NO_SPACE_SCRIPT, segmentWords, stripPunctuation } from "@zoonk/utils/string";
 
 /** What the chapter's earlier lessons showed, given to the writer and checked against its lines. */
-export type ChapterForms = {
-  chapterLines?: readonly string[];
-  chapterWords?: readonly string[];
-  /** What the lesson before this one taught, which this one brings back. */
-  lastWords?: readonly string[];
-};
+export type ChapterForms = { chapterLines?: readonly string[]; chapterWords?: readonly string[] };
 
 /** "Gut, danke. Und Ihnen?" shows three things people also say apart. */
 const PHRASE_END = /(?<=[.,;!?。、，；！？؟،؛।])\s*/u;

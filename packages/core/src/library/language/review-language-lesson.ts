@@ -17,7 +17,6 @@ import {
   listLongLineProblems,
   listNameProblems,
   listRomanizationProblems,
-  listThinWordProblems,
   listUnshownLines,
   listUnusedWordProblems,
 } from "./_utils/lesson-footing";
@@ -89,7 +88,6 @@ function findShapeProblems({ inputs, lesson }: LanguageLessonDraft): LessonProbl
     ...listNameProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
     ...listLongCueProblems(lesson),
     ...listLongLineProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
-    ...listThinWordProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
     ...listChatProblems({ content: lesson, targetLanguage: inputs.targetLanguage }),
   ].map((problem) => ({ problem, screen: null, source: "check" }));
 }
