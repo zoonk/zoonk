@@ -249,7 +249,7 @@ private fun SkillTestOption.line(): String? =
     }
 
 private const val CHECK = "check"
-private val CHECK_ROOM = Placeholder(20.sp, 16.sp, PlaceholderVerticalAlign.TextCenter)
+private val CHECK_ROOM = Placeholder(16.sp, 16.sp, PlaceholderVerticalAlign.TextCenter)
 
 /** "Pass for a ✓ on your page": the check itself, where the words leave its place. */
 @Composable
