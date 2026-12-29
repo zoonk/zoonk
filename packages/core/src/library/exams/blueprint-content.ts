@@ -18,7 +18,7 @@ import {
   isObjectiveFormat,
   toFormatDetails,
 } from "./format-shares";
-import { isObjectiveTestUnread } from "./objective-test";
+import { isObjectiveTestUnread, namesOnlyObjectiveTest } from "./objective-test";
 
 type Extraction = BlueprintExtraction;
 
@@ -161,9 +161,11 @@ function toStructure({
 
   const { choiceGroups, subjects } = keepRealChoices({
     choiceGroups: counted,
-    subjects: keepItems({ items: extraction.subjects, kept, prefix: "subjects" }).map(
-      ({ found, id, item }) => toSubject({ choices, documents, found, groups, id, item, kept }),
-    ),
+    subjects: keepItems({ items: extraction.subjects, kept, prefix: "subjects" })
+      .map(({ found, id, item }) =>
+        toSubject({ choices, documents, found, groups, id, item, kept }),
+      )
+      .filter((subject) => !namesOnlyObjectiveTest(subject)),
   });
 
   const mock = toMock({
