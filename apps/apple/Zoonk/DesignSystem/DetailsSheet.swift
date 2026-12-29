@@ -13,22 +13,18 @@ struct DetailsSheet<Content: View, Footer: View>: View {
 
   @Environment(\.dismiss) private var dismiss
   @State private var listHeight: CGFloat?
-  @State private var footerRoom: CGFloat = 0
-  @State private var homeIndicator: CGFloat = 0
+  @State private var footerHeight: CGFloat = 0
 
   var body: some View {
     NavigationStack {
       ZoonkList {
         content
       }
-      // The footer's bar is in the list's bottom inset.
       .sheetListHeight($listHeight)
-      .onScrollGeometryChange(for: CGFloat.self) {
-        $0.contentInsets.bottom
-      } action: { _, inset in
-        footerRoom = inset
-      }
       .modifier(DetailsFooter(note: note, footer: footer))
+      // The bar's own height, never the list's inset under it: a short sheet squeezes that inset, so
+      // a height made from it shrinks the sheet again, without end.
+      .onPreferenceChange(BarHeightKey.self) { footerHeight = $0 }
       .navigationTitle(title)
       .toolbarTitleDisplayMode(.inline)
       .sheetClose { dismiss() }
@@ -46,11 +42,6 @@ struct DetailsSheet<Content: View, Footer: View>: View {
         }
       }
     }
-    .onGeometryChange(for: CGFloat.self) {
-      $0.safeAreaInsets.bottom
-    } action: {
-      homeIndicator = $0
-    }
     // The home indicator's room the sheet adds itself.
     .presentationDetents([contentHeight.map { .height($0) } ?? .large])
     .presentationSizing(FormFittingContent(height: contentHeight))
@@ -58,7 +49,7 @@ struct DetailsSheet<Content: View, Footer: View>: View {
   }
 
   private var contentHeight: CGFloat? {
-    listHeight.map { $0 + max(0, footerRoom - homeIndicator) }
+    listHeight.map { $0 + footerHeight }
   }
 }
 
