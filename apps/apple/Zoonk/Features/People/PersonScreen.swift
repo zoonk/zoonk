@@ -61,7 +61,7 @@ private struct VisitorPage: View {
         PersonHeader(
           name: person.name, photo: person.photoUrl, headline: person.now?.value1,
           line: person.line, place: person.place, belt: person.belt?.value1,
-          links: person.links.map(\.url))
+          links: person.links.map(\.url), site: person.addresses.site?.value1)
         if tabs.count > 1 {
           ProfileTabs(name: person.name, tab: Binding(get: { tab }, set: { selected = $0 })) {
             ForEach(tabs, id: \.self) { item in item.title.tag(item) }

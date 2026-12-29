@@ -43,6 +43,8 @@ struct PersonHeader: View {
   let place: String?
   let belt: PeopleSchema.ProfileBelt?
   let links: [String]
+  /// Their own address, where the way to reach them is.
+  var site: PeopleSchema.PageAddress?
   var own: OwnPage?
   var edit: ((PageForm) -> Void)?
   @Environment(AppRouter.self) private var router
@@ -97,7 +99,18 @@ struct PersonHeader: View {
             Text(verbatim: "\(String(localized: color.shortTitle)) \(belt.level)")
           }.accessibilityElement(children: .combine)
         }
-        SocialLinks(links: links.compactMap(URL.init(string:)), inline: true)
+        if let site, let url = URL(string: site.url) {
+          Link(destination: url) {
+            Label {
+              Text(verbatim: site.label)
+            } icon: {
+              Image(systemName: "globe")
+            }.contentShape(.rect.inset(by: -10))
+          }
+        }
+        SocialLinks(
+          links: links.filter { $0.webAddress != site?.url.webAddress }
+            .compactMap(URL.init(string:)), inline: true)
         if let addresses = own?.addresses {
           Label {
             Text(verbatim: addresses.page.label)
