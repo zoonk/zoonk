@@ -2,10 +2,15 @@
 import { mkdir } from "node:fs/promises";
 import { join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { waitForTurn } from "../dev/queue.mts";
 import { baseCheckoutOf, lockBase, prepareBase, removeBase } from "./prove-base.mts";
 import { OUT, PROOF, ProveError, REPOSITORY, git, runLogged, shortSha } from "./prove-shell.mts";
-import { type Measure, type Pictures, captureEachSide, picturesDiffer } from "./prove-sides.mts";
+import {
+  type Measure,
+  type Pictures,
+  captureEachSide,
+  picturesDiffer,
+  saveComparison,
+} from "./prove-sides.mts";
 import { writeSection } from "./section.mts";
 
 const USAGE = `Usage: pnpm pr:prove <path...> | --steps <file> [capture options]
@@ -98,15 +103,12 @@ async function requireCommitted(): Promise<void> {
   }
 }
 
-/** The queue can hold a run for minutes, and the proof names the commit it read at the start. */
+/** Both sides take minutes, and the proof names the commit it read at the start. */
 async function requireUnmoved(headCommit: string): Promise<void> {
   const head = await git(REPOSITORY, ["rev-parse", "HEAD"]);
 
   if (head !== headCommit) {
-    throw new ProveError(
-      2,
-      `This branch moved to ${shortSha(head)} while the run waited: run it again.`,
-    );
+    throw new ProveError(2, `This branch moved to ${shortSha(head)} during the run: run it again.`);
   }
 
   await requireCommitted();
@@ -132,25 +134,22 @@ function picturesOf(values: Values, paths: string[]): Pictures | undefined {
   };
 }
 
-function setUpWith(environment: NodeJS.ProcessEnv) {
-  return async (path: string) => {
-    console.log(`Setting up the base checkout in ${path}; the first run takes a few minutes…`);
-    const log = join(PROOF, "base-setup.log");
+async function setUp(path: string): Promise<void> {
+  console.log(`Setting up the base checkout in ${path}; the first run takes a few minutes…`);
+  const log = join(PROOF, "base-setup.log");
 
-    const code = await runLogged({
-      args: ["exec", "node", "scripts/worktree/setup.mts"],
-      checkout: path,
-      environment,
-      log,
-    });
+  const code = await runLogged({
+    args: ["exec", "node", "scripts/worktree/setup.mts"],
+    checkout: path,
+    log,
+  });
 
-    if (code !== 0) {
-      throw new ProveError(
-        2,
-        `Setting up the base checkout failed. Its output: ${relative(REPOSITORY, log)}`,
-      );
-    }
-  };
+  if (code !== 0) {
+    throw new ProveError(
+      2,
+      `Setting up the base checkout failed. Its output: ${relative(REPOSITORY, log)}`,
+    );
+  }
 }
 
 type Request = { measure?: Measure; pictures?: Pictures; printBase: boolean };
@@ -197,36 +196,23 @@ async function runRequest({
 }): Promise<number> {
   const { measure, pictures } = request;
   const base = baseCheckoutOf(REPOSITORY);
-  const turn = await waitForTurn();
-  const environment = { ...process.env, ...turn?.environment };
   const release = lockBase(base);
-  const setUp = setUpWith(environment);
-  const prepare = async () => prepareBase({ base, commit: baseCommit, owner: REPOSITORY, setUp });
 
   try {
     await mkdir(PROOF, { recursive: true });
-
-    if (!request.printBase) {
-      await requireUnmoved(headCommit);
-    }
+    await prepareBase({ base, commit: baseCommit, owner: REPOSITORY, setUp });
 
     if (request.printBase) {
-      await prepare();
       console.log(base.path);
       return 0;
     }
 
-    await prepare();
+    await captureEachSide({ base, baseCommit, measure, pictures });
+    await requireUnmoved(headCommit);
 
-    await captureEachSide({
-      base,
-      baseCommit,
-      baseLabel,
-      environment,
-      headCommit,
-      measure,
-      pictures,
-    });
+    if (measure) {
+      await saveComparison({ baseLabel, head: headCommit });
+    }
 
     console.log(await writeSection({ out: OUT, repository: REPOSITORY }));
 
@@ -238,7 +224,6 @@ async function runRequest({
     return 0;
   } finally {
     release();
-    turn?.release();
   }
 }
 
