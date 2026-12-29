@@ -1,30 +1,9 @@
-import { PrivatePageScript } from "@/components/private-page-script";
-import { SiteMessages } from "@/i18n/site-messages/site-messages";
+import { SiteBody, SiteDocument } from "@/app/site-document";
 import { toCompany } from "@/lib/site";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
-import { InPageLinkHistory } from "@zoonk/learner-web/components/in-page-link-history";
-import { AuthChangeReload } from "@zoonk/learner-web/components/learner/auth-change-reload";
-import { LearnerSummarySync } from "@zoonk/learner-web/components/learner/learner-summary-sync";
-import { SignedInHintScript } from "@zoonk/learner-web/components/learner/signed-in-hint-script";
-import { UsageNoticeScript } from "@zoonk/learner-web/components/usage-data/usage-notice-script";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { routing } from "@zoonk/learner-web/i18n/routing";
-import {
-  HeldPressScript,
-  KeepTypingScript,
-  PendingLinkScript,
-} from "@zoonk/ui/components/head-scripts";
-import { HeldPressCommit } from "@zoonk/ui/components/held-press-commit";
-import { InlineScript } from "@zoonk/ui/components/inline-script";
-import { SidebarStateScript } from "@zoonk/ui/components/sidebar";
-import { Toaster } from "@zoonk/ui/components/toast";
-import { FONT_VARIABLES } from "@zoonk/ui/fonts";
-import { timeZoneCookieScript } from "@zoonk/utils/time-zone-cookie-script";
 import { type Metadata, type Viewport } from "next";
-import { getExtracted } from "next-intl/server";
-import { Suspense } from "react";
-import "../../base.css";
-import "../../site.css";
 
 export const ensureStatic = "shell";
 
@@ -52,39 +31,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: LayoutProps<"/[host]/[lang]">) {
   // A file this app lacks (`/sounds/x.wav`) skips the proxy and reads as a host and a language, which this refuses.
   const locale = await getAppLocale();
-  const t = await getExtracted();
 
   return (
-    // The hint and sidebar scripts mark `<html>` before React hydrates it.
-    <html className={FONT_VARIABLES} lang={locale} suppressHydrationWarning>
-      <head>
-        <SignedInHintScript />
-        <UsageNoticeScript />
-        <InlineScript script={timeZoneCookieScript(["/today", "/session"])} />
-        <SidebarStateScript />
-        <KeepTypingScript />
-        <PendingLinkScript />
-        <PrivatePageScript />
-        <HeldPressScript />
-      </head>
-      <body className="font-sans antialiased">
-        <Toaster
-          closeLabel={t("Close")}
-          label={t({
-            description:
-              "What a screen reader calls the place on every page where short messages show, such as “Saved.”",
-            message: "Notifications",
-          })}
-        />
-        <SiteMessages locale={locale}>{children}</SiteMessages>
-        <HeldPressCommit />
-        <AuthChangeReload />
-        <InPageLinkHistory />
-        <Suspense fallback={null}>
-          <LearnerSummarySync />
-        </Suspense>
-      </body>
-    </html>
+    <SiteDocument locale={locale}>
+      <SiteBody locale={locale}>{children}</SiteBody>
+    </SiteDocument>
   );
 }
 

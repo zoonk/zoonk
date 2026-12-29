@@ -492,18 +492,6 @@ msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Spróbuj ponownie"
 
-#: src/app/[host]/[lang]/layout.tsx
-#: src/components/dashboard/more-tab.tsx
-msgctxt "rbrahO"
-msgid "Close"
-msgstr "Zamknij"
-
-#. What a screen reader calls the place on every page where short messages show, such as “Saved.”
-#: src/app/[host]/[lang]/layout.tsx
-msgctxt "NAidKb"
-msgid "Notifications"
-msgstr "Powiadomienia"
-
 #: src/app/[host]/[lang]/setup/layout.tsx
 #: src/components/private-bar.tsx
 msgctxt "TaW_Jm"
@@ -522,6 +510,18 @@ msgstr "Czym zajmuje się {company}?"
 msgctxt "LfcwYK"
 msgid "We can’t build an academy for {website}"
 msgstr "Nie możemy stworzyć akademii dla {website}"
+
+#: src/app/site-document.tsx
+#: src/components/dashboard/more-tab.tsx
+msgctxt "rbrahO"
+msgid "Close"
+msgstr "Zamknij"
+
+#. What a screen reader calls the place on every page where short messages show, such as “Saved.”
+#: src/app/site-document.tsx
+msgctxt "NAidKb"
+msgid "Notifications"
+msgstr "Powiadomienia"
 
 #. Under the address someone picks for their company's page, when another company has it, had it, or is known by that name.
 #: src/components/address-field.tsx
