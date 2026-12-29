@@ -159,12 +159,14 @@ describe("a language goal's aim", () => {
 
     const context = foundRow((await loadPlanContext({ goal })) ?? undefined);
     const resolve = findLanguageResolver({ goalKind: "language", kind: "startLevelBelow" });
+
     const facts = {
       context,
       movedPapers: [],
       paperDays: () => Promise.resolve([]),
       targetDate: null,
     };
+
     const resolved = await resolve?.(facts, planRequest({ kind: "startLevelBelow" }));
 
     const operations = resolved && "operation" in resolved ? [resolved.operation] : [];
