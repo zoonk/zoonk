@@ -405,7 +405,7 @@
   font-weight: 680;
   line-height: 1.08;
   letter-spacing: -0.048em;
-  text-wrap: pretty;
+  text-wrap: balance;
 
   &:is(:lang(de), :lang(ja), :lang(ko)) {
     font-size: calc(48 * var(--u));

@@ -6679,7 +6679,7 @@ msgstr "Osobisty korepetytor wyjaśniający, dlaczego można zamienić miejscami
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.8eZVyC"
 msgid "A plan that follows <em>your class.</em>"
-msgstr "Plan dopasowany do <em>twoich zajęć.</em>"
+msgstr "Plan dopasowany <em>do zajęć.</em>"
 
 #. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”).
 #: src/components/marketing/solutions/school-and-college.tsx
