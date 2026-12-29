@@ -33,6 +33,10 @@ test("a class goes from what's next to paper in four taps, and is there to teach
 
   await page.goto("/today");
   await page.getByRole("link", { name: "Library" }).click();
+
+  // Today may list the same topic, when the class meets tomorrow.
+  await expect(page.getByRole("heading", { level: 1, name: "Library" })).toBeVisible();
+
   await page.getByRole("link", { name: /Item 1/u }).click();
 
   await expect(page.getByRole("heading", { name: "Item 1" })).toBeVisible();
