@@ -62,8 +62,10 @@ struct PasskeysSection: View {
     case unconfirmed
   }
 
+  /// The latest: a code that couldn't be sent says so over what it was for.
   private var notice: Notice? {
-    visit.changes.unconfirmed == nil ? visit.changes.failure.map(Notice.failed) : .unconfirmed
+    visit.changes.failure.map(Notice.failed)
+      ?? (visit.changes.unconfirmed == nil ? nil : .unconfirmed)
   }
 
   private var running: PasskeyChange? {
@@ -119,7 +121,7 @@ struct PasskeysSection: View {
       }
       .typeStyle(.note)
 
-      if notice == .unconfirmed {
+      if visit.changes.unconfirmed != nil {
         BusyButton(isBusy: running != nil) {
           visit.changes.emailCode(in: store, with: visit.prompt)
         } label: {
