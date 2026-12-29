@@ -23,10 +23,11 @@ describe(keepSpacedMarks, () => {
 });
 
 describe("a beginner's line in a script without spaces", () => {
-  it("breaks between its words, never inside one", () => {
-    expect(keepSpacedMarks("わたしは アンナです").replaceAll("\u2060", "|")).toBe(
-      "わ|た|し|は ア|ン|ナ|で|す",
-    );
+  it.each([
+    ["わたしは アンナです", "わ|た|し|は ア|ン|ナ|で|す"],
+    ["In こんにちは (konnichiwa)", "In こ|ん|に|ち|は (konnichiwa)"],
+  ])("breaks between its words, never inside one: %s", (text, whole) => {
+    expect(keepSpacedMarks(text).replaceAll("\u2060", "|")).toBe(whole);
   });
 
   it.each([

@@ -10,7 +10,7 @@ export const SPACED_MARK_GAP = new RegExp(
 );
 
 const UNSPACED_LETTER = String.raw`[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー々]`;
-const SPACED_WORDS = new RegExp(`${UNSPACED_LETTER}[、，。]?\\s+${UNSPACED_LETTER}`, "u");
+const HAS_SPACES = /\S\s+\S/u;
 const MAX_WORD_LENGTH = 12;
 
 /** Longer than a word, it's a clause nobody spaced, which has to wrap inside. */
@@ -23,11 +23,12 @@ const INSIDE_WORD = new RegExp(`(?<=${UNSPACED_LETTER})(?=${UNSPACED_LETTER})`, 
 const WORD_JOINER = "\u2060";
 
 /**
- * A beginner's Japanese or Chinese line has spaces between its words, and a line still breaks inside
- * them ("アンナで / す"), since both languages allow it anywhere.
+ * A beginner's Japanese or Chinese line has spaces between its words, and so has text that quotes a
+ * word of theirs ("こんにちは (konnichiwa)"). A line still breaks inside those words, since both
+ * languages allow it anywhere.
  */
 function keepWordsWhole(text: string): string {
-  return SPACED_WORDS.test(text)
+  return HAS_SPACES.test(text)
     ? text.replaceAll(SHORT_RUN, (word) => word.replaceAll(INSIDE_WORD, WORD_JOINER))
     : text;
 }
@@ -35,8 +36,8 @@ function keepWordsWhole(text: string): string {
 /**
  * French writes a space before ":", ";", "?", "!" and "»" and after "«", and a plain one lets the
  * mark start a line alone. This keeps the spaces a text already has on the mark's line and adds
- * none, since France, Canada and Switzerland don't space the same marks. A line's spaced Japanese or
- * Chinese words stay whole too.
+ * none, since France, Canada and Switzerland don't space the same marks. Japanese or Chinese words set
+ * apart by spaces stay whole too.
  */
 export function keepSpacedMarks(text: string): string {
   return keepWordsWhole(text.replaceAll(SPACED_MARK_GAP, "\u00A0"));
