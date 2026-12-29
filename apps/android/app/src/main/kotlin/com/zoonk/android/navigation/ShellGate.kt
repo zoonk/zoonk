@@ -58,7 +58,7 @@ fun ShellGate(
                     ask = if (access == LearnerAccess.SessionEnded) GateAsk.LogInAgain else GateAsk.LogIn,
                     navigator,
                     padding,
-                    page = gatePage(route).takeUnless { route.gatesWholeScreen },
+                    page = gatePage(route),
                     intro = if (route == AppRoute.Certificates) ({ CertificateRequirements() }) else null,
                 )
             }
@@ -87,7 +87,14 @@ private fun StartGoalGate(
     padding: PaddingValues,
 ) {
     GateMessage(
-        title = stringResource(gatePage(route).title),
+        title =
+            stringResource(
+                when (route) {
+                    is AppRoute.TestOut -> R.string.placementtest_test
+                    is AppRoute.MindMapStudy -> R.string.navigation_mind_maps
+                    else -> gatePage(route)?.title ?: R.string.navigation_plan
+                },
+            ),
         description = stringResource(R.string.gate_start_goal_description),
         padding = padding,
         action = { main ->
@@ -109,19 +116,9 @@ private fun StartGoalGate(
     }
 }
 
-/** Main's `AuthGateScreen`: a task whose page has no title of its own to keep over the gate. */
-private val AppRoute.gatesWholeScreen: Boolean
-    get() =
-        presentation == Presentation.Task && this !is AppRoute.FocusTest && this !is AppRoute.PlacementTest &&
-            this !is AppRoute.LevelTest && this !is AppRoute.MindMap
-
-/** The title and line main shows over [route]'s gate. */
-private fun gatePage(route: AppRoute): GatePage =
+/** The title and line main keeps over [route]'s gate; none where the gate is a task's whole screen (`AuthGateScreen`). */
+private fun gatePage(route: AppRoute): GatePage? =
     when (route) {
-        is AppRoute.TestOut -> {
-            GatePage(R.string.placementtest_test)
-        }
-
         is AppRoute.FocusTest -> {
             GatePage(R.string.focustest_title, R.string.gate_focus_test_description)
         }
@@ -134,7 +131,7 @@ private fun gatePage(route: AppRoute): GatePage =
             GatePage(R.string.placementtest_any_language_level_title, R.string.gate_level_test_description)
         }
 
-        is AppRoute.MindMap, is AppRoute.MindMapStudy, is AppRoute.MindMaps -> {
+        is AppRoute.MindMap, is AppRoute.MindMaps -> {
             GatePage(R.string.navigation_mind_maps, R.string.gate_mind_maps_description)
         }
 
@@ -168,6 +165,10 @@ private fun gatePage(route: AppRoute): GatePage =
 
         is AppRoute.Buddy -> {
             GatePage(R.string.gate_buddy_title, R.string.gate_buddy_description)
+        }
+
+        is AppRoute.Person, is AppRoute.PersonProject -> {
+            GatePage(R.string.people_your_page, R.string.people_gate)
         }
 
         AppRoute.Collection -> {
@@ -222,7 +223,11 @@ private fun gatePage(route: AppRoute): GatePage =
             GatePage(R.string.certificates_title)
         }
 
-        else -> {
+        is AppRoute.Plan, is AppRoute.Subject -> {
             GatePage(R.string.navigation_plan, R.string.gate_plan_description)
+        }
+
+        else -> {
+            null
         }
     }

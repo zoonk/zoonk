@@ -41,8 +41,6 @@ struct AccountDeletionView: View {
             localized: "Delete account", table: "Account",
             comment: "Account deletion navigation title")
       )
-      // Nothing is left to go back to.
-      .navigationBarBackButtonHidden(isDeleted)
       .confirmationDialog(
         Text(
           "Delete your account?",
