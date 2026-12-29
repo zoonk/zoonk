@@ -101,6 +101,7 @@ internal fun DetailsSheet(
                 SwitchLine(
                     stringResource(R.string.people_on_your_page),
                     page.showsPlace,
+                    problem = pages.rowProblems[PageRow.PLACE],
                 ) { pages.showPlace(it, typed = listOf(page.place)) }
             }
         }
@@ -168,6 +169,15 @@ private fun LinksField(
 private fun LinkRow(
     link: OwnLink,
     pages: OwnPageViewModel,
+) = Column {
+    LinkLine(link, pages)
+    RowProblem(pages.rowProblems[link.id.toString()])
+}
+
+@Composable
+private fun LinkLine(
+    link: OwnLink,
+    pages: OwnPageViewModel,
 ) = Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
     val name = linkName(link.url)
     MarkIcon(linkIcon(link.url), tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -187,6 +197,7 @@ private fun LinkRow(
             pages.change(
                 PageChange.Remove(link.id, PageSection.Links),
                 edit = { current -> current.copy(links = current.links.filter { it.id != link.id }) },
+                row = link.id.toString(),
             )
         },
     ) {
@@ -240,7 +251,8 @@ internal fun PhotoSheet(
             SwitchLine(
                 stringResource(R.string.people_on_your_page),
                 page.photoState == OwnPage.PhotoState.SHOWN,
-                pages::showPhoto,
+                problem = pages.rowProblems[PageRow.PHOTO],
+                onChange = pages::showPhoto,
             )
         }
     }

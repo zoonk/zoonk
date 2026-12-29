@@ -115,7 +115,9 @@ internal fun ProjectSheet(
             skillIds,
         ) { skillIds = it }
         if (project != null) {
-            SwitchLine(stringResource(R.string.people_on_your_page), project.isShown) { pages.show(PageSection.Projects, id, it, typed) }
+            SwitchLine(stringResource(R.string.people_on_your_page), project.isShown, pages.rowProblems[sheet.id]) {
+                pages.show(PageSection.Projects, id, it, typed)
+            }
         }
     }
 }
@@ -235,7 +237,9 @@ internal fun EditSkillSheet(
         Picks(stringResource(R.string.people_skill_projects), page.projects.map { it.id to it.title }, projectIds) { projectIds = it }
         Picks(stringResource(R.string.people_skill_used), page.jobs(), roleIds) { roleIds = it }
         if (skill != null) {
-            SwitchLine(stringResource(R.string.people_on_your_page), skill.isShown) { pages.show(PageSection.Skills, id, it, typed) }
+            SwitchLine(stringResource(R.string.people_on_your_page), skill.isShown, pages.rowProblems[sheet.id]) {
+                pages.show(PageSection.Skills, id, it, typed)
+            }
         }
     }
 }

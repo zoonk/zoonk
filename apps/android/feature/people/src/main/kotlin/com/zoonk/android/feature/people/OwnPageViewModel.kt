@@ -4,7 +4,6 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.core.graphics.get
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -26,9 +25,6 @@ import com.zoonk.api.models.PagePublicationInput
 import com.zoonk.api.models.PageVisibilityInput
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.serialization.builtins.serializer
-import kotlinx.serialization.decodeFromString
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.util.UUID
 
@@ -43,13 +39,13 @@ internal class OwnPageViewModel(
 
     val sheet: PageSheet? by derivedStateOf { opened?.let { Json.decodeFromString(PageSheet.serializer(), it) } }
 
-    val visit = Visit()
+    val visit = Visit(onEnd = ::leave)
 
     /** What didn't save where no sheet can say it: a switch in a list. */
     val refusal = visit.outcome<PageOutcome>()
 
-    /** What was typed as an interest and refused, which comes back to its field to be changed. */
-    val refusedInterest = visit.outcome<String>()
+    /** What was typed as an interest and didn't save, which comes back to its field. */
+    val unsavedInterest = visit.outcome<String>()
 
     /** Zoonk has their request to look again at the page. */
     val reviewAsked = visit.outcome<Unit>()
@@ -65,8 +61,8 @@ internal class OwnPageViewModel(
     var refusedWords by mutableStateOf<Set<String>>(emptySet())
         private set
 
-    /** The rows whose words kept the page from going public. */
-    var refusedIds by mutableStateOf<Set<String>>(emptySet())
+    /** Why each row's last change didn't save, or what keeps it from being public, said on the row until it's changed again. */
+    var rowProblems by mutableStateOf<Map<String, PageOutcome>>(emptyMap())
         private set
 
     /** The year they gave is the one that alone doesn't say whether they're 18. */
@@ -97,46 +93,60 @@ internal class OwnPageViewModel(
     val cvFollower = GenerationFollower(GenerationKind.CvImport, viewModelScope, generations)
 
     fun open(sheet: PageSheet) {
-        problem = null
-        if (sheet == PageSheet.Publish || sheet == PageSheet.Seen) refusedIds = emptySet()
-        opened = Json.encodeToString(PageSheet.serializer(), sheet)
+        rowProblems = emptyMap()
+        show(sheet)
     }
 
     /** A save on its way keeps its sheet: what they typed is only there. */
     fun close() {
         if (saving != null) return
+        show(null)
+    }
+
+    private fun show(sheet: PageSheet?) {
         problem = null
-        opened = null
+        opened = sheet?.let { Json.encodeToString(PageSheet.serializer(), it) }
+    }
+
+    private fun leave() {
+        problem = null
+        rowProblems = emptyMap()
     }
 
     /**
-     * Saves what the open sheet holds, which closes it, or goes on to [next]. [typed] is what its fields say: refused words
-     * among them are marked there, and any other refusal is said over the action.
+     * Saves what the open sheet holds, which closes it. [typed] is what its fields say: refused words among them are marked
+     * there, and any other refusal is said over the action.
      */
     fun save(
         change: PageChange,
         typed: List<String?> = emptyList(),
         work: PageWork = PageWork.Save,
-        next: PageSheet? = null,
         closes: Boolean = true,
         /** Goes once the first saved, and keeps the sheet open on what it says: a picture for something just added. */
         andThen: PageChange? = null,
+    ) = send(typed, work, closes) {
+        val saved = store.change(change)
+        if (saved == PageOutcome.Saved && andThen != null) store.change(andThen) else saved
+    }
+
+    private fun send(
+        typed: List<String?> = emptyList(),
+        work: PageWork = PageWork.Save,
+        closes: Boolean,
+        change: suspend () -> PageOutcome,
     ) {
         if (saving != null) return
+        val started = visit.number
         saving = work
         problem = null
         viewModelScope.launch {
-            val saved = store.change(change)
-            val outcome = if (saved == PageOutcome.Saved && andThen != null) store.change(andThen) else saved
+            val outcome = change()
             saving = null
             if (outcome == PageOutcome.Saved) {
                 refusedWords = emptySet()
-                if (next != null) {
-                    open(next)
-                } else if (closes) {
-                    close()
-                }
-            } else {
+                rowProblems = emptyMap()
+                if (closes) close()
+            } else if (started == visit.number) {
                 tell(outcome, typed)
             }
         }
@@ -145,41 +155,35 @@ internal class OwnPageViewModel(
     private fun tell(
         outcome: PageOutcome,
         typed: List<String?>,
+        row: String? = null,
     ) {
         if (outcome is PageOutcome.Refused) {
             refusedWords = outcome.texts
-            refusedIds = outcome.ids
             // The field says it.
             if (outcome.texts.any { it in typed }) return
         }
-        problem = outcome
+        if (row != null) rowProblems += row to outcome else problem = outcome
     }
 
-    /** A switch or a row in a list, shown as it's pressed; [sheetSays] when a sheet is over the list. */
+    /** A switch or a row in a list, shown as it's pressed. A sheet says on its [row] what didn't save; a list has a snackbar. */
     fun change(
         change: PageChange,
         edit: PageEdit,
         typed: List<String?> = emptyList(),
-        /** The row that says its own refusal, until its switch moves again. */
         row: String? = null,
     ) {
         val started = visit.number
-        problem = null
-        if (row != null) refusedIds -= row
+        val asker = sheet
+        if (row == null) problem = null else rowProblems -= row
         viewModelScope.launch {
             val outcome = store.change(change, edit)
-            if (outcome == PageOutcome.Saved) return@launch
-            if (outcome is PageOutcome.Refused && row != null && row in outcome.ids) {
-                refusedIds += row
+            if (outcome == PageOutcome.Saved) {
+                if (row != null) rowProblems -= row
                 return@launch
             }
-            if (outcome is PageOutcome.Refused && change is PageChange.Interest &&
-                change.isNew
-            ) {
-                refusedInterest.send(started, change.input.title)
-            }
-            if (opened != null) tell(outcome, typed) else refusal.send(started, outcome)
-            if (outcome is PageOutcome.Refused) refusedWords = outcome.texts
+            if (started != visit.number) return@launch
+            if (change is PageChange.Interest && change.input.title in typed) unsavedInterest.send(started, change.input.title)
+            if (asker != null && asker == sheet) tell(outcome, typed, row) else refusal.send(started, outcome)
         }
     }
 
@@ -188,26 +192,30 @@ internal class OwnPageViewModel(
         id: UUID,
         isShown: Boolean,
         typed: List<String?> = emptyList(),
-        row: String? = null,
     ) = change(
         PageChange.Visibility(PageVisibilityInput(id = id, isShown = isShown, section = section.visibility)),
         showRow(section, id, isShown),
         typed,
-        row,
+        row = id.toString(),
     )
 
     fun showPhoto(isShown: Boolean) =
         change(
             PageChange.Details(PageDetailsInput(showsPhoto = isShown)),
             edit = { it.copy(photoState = if (isShown) OwnPage.PhotoState.SHOWN else OwnPage.PhotoState.HIDDEN) },
+            row = PageRow.PHOTO,
         )
 
     /** Hidden, their city stays theirs. */
     fun showPlace(
         isShown: Boolean,
         typed: List<String?> = emptyList(),
-        row: String? = null,
-    ) = change(PageChange.Details(PageDetailsInput(showsPlace = isShown)), edit = { it.copy(showsPlace = isShown) }, typed, row)
+    ) = change(
+        PageChange.Details(PageDetailsInput(showsPlace = isShown)),
+        edit = { it.copy(showsPlace = isShown) },
+        typed,
+        row = PageRow.PLACE,
+    )
 
     /** Goes public, or says what's in the way: the fields of a line or a contact, or the row. */
     fun publish(
@@ -216,6 +224,7 @@ internal class OwnPageViewModel(
         language: String,
     ) {
         if (saving != null) return
+        val started = visit.number
         saving = PageWork.Save
         problem = null
         viewModelScope.launch {
@@ -227,32 +236,38 @@ internal class OwnPageViewModel(
                 )
             val outcome = store.change(PageChange.Publish(input))
             saving = null
-            when (outcome) {
-                PageOutcome.Saved -> {
-                    refusedIds = emptySet()
-                    refusedWords = emptySet()
-                    open(PageSheet.Share)
-                }
+            when {
+                started == visit.number -> published(outcome)
+                outcome == PageOutcome.Saved -> show(null)
+            }
+        }
+    }
 
-                PageOutcome.NeedsMonth -> {
-                    asksMonth = true
-                }
+    private fun published(outcome: PageOutcome) {
+        when (outcome) {
+            PageOutcome.Saved -> {
+                refusedWords = emptySet()
+                open(PageSheet.Share)
+            }
 
-                is PageOutcome.TooYoung -> {
-                    adultOn = outcome.adultOn.toString()
-                }
+            PageOutcome.NeedsMonth -> {
+                asksMonth = true
+            }
 
-                is PageOutcome.Refused -> {
-                    refusedIds = outcome.ids
-                    refusedWords = outcome.texts
-                    // Neither has a row here, so it opens their fields; their name and username are changed elsewhere.
-                    if (outcome.ids.any { it in TOP_WORDS }) open(PageSheet.Details)
-                    if (outcome.ids.any { it in ACCOUNT_WORDS }) problem = outcome
-                }
+            is PageOutcome.TooYoung -> {
+                adultOn = outcome.adultOn.toString()
+            }
 
-                else -> {
-                    problem = outcome
-                }
+            is PageOutcome.Refused -> {
+                rowProblems = outcome.ids.associateWith { outcome }
+                refusedWords = outcome.texts
+                // Neither has a row here, so it opens their fields; their name and username are changed elsewhere.
+                if (outcome.ids.any { it in TOP_WORDS }) open(PageSheet.Details)
+                if (outcome.ids.any { it in ACCOUNT_WORDS }) problem = outcome
+            }
+
+            else -> {
+                problem = outcome
             }
         }
     }
@@ -260,7 +275,7 @@ internal class OwnPageViewModel(
     /** Fills the page from a file. */
     fun readCv(file: PickedFile) {
         if (isSendingCv) return
-        opened = null
+        show(null)
         cvName = file.name
         isSendingCv = true
         val started = visit.number
@@ -319,6 +334,14 @@ internal class OwnPageViewModel(
     }
 }
 
+/** What a row that isn't in a list goes by. The API names the city so among refused words. */
+internal object PageRow {
+    const val BELT = "belt"
+    const val PHOTO = "photo"
+    const val PLACE = "place"
+    const val SEARCH = "search"
+}
+
 /** Which of a sheet's buttons works. */
 internal enum class PageWork { Save, Remove }
 
@@ -335,3 +358,7 @@ internal val PageOutcome.words: Int
             PageOutcome.PictureUnreadable -> R.string.people_picture_unreadable
             else -> R.string.people_save_failed
         }
+
+/** The same on the row it's about. */
+internal val PageOutcome.rowWords: Int
+    get() = if (this is PageOutcome.Refused) R.string.people_words_refused else words

@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -15,6 +17,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
@@ -311,8 +313,12 @@ private fun WhatPeopleSee(
     )
     BesideName(page, pages)
     SeenGroup(stringResource(R.string.people_who_finds)) {
-        SeenRow(stringResource(R.string.people_on_google), null, page.isSearchable) { isSearchable ->
-            pages.change(PageChange.Details(PageDetailsInput(isSearchable = isSearchable)), edit = { it.copy(isSearchable = isSearchable) })
+        SeenRow(stringResource(R.string.people_on_google), null, page.isSearchable, pages, PageRow.SEARCH) { isSearchable ->
+            pages.change(
+                PageChange.Details(PageDetailsInput(isSearchable = isSearchable)),
+                edit = { it.copy(isSearchable = isSearchable) },
+                row = PageRow.SEARCH,
+            )
         }
     }
 }
@@ -335,10 +341,7 @@ private fun Shown(
     SeenGroup(title) {
         items.forEachIndexed { index, item ->
             if (index > 0) ListDivider()
-            val row = item.id.toString()
-            SeenRow(item.title, item.detail, item.isShown, isRefused = row in pages.refusedIds) {
-                pages.show(section, item.id, it, row = row)
-            }
+            SeenRow(item.title, item.detail, item.isShown, pages, row = item.id.toString()) { pages.show(section, item.id, it) }
         }
     }
 }
@@ -360,23 +363,24 @@ private fun BesideName(
                 stringResource(R.string.people_your_photo),
                 null,
                 page.photoState == OwnPage.PhotoState.SHOWN,
+                pages,
+                PageRow.PHOTO,
                 onChange = pages::showPhoto,
             )
         }
         if (belt != null) {
             if (hasPhoto) ListDivider()
-            SeenRow(stringResource(R.string.people_your_belt), beltName(belt), page.showsBelt) { showsBelt ->
-                pages.change(PageChange.Details(PageDetailsInput(showsBelt = showsBelt)), edit = { it.copy(showsBelt = showsBelt) })
+            SeenRow(stringResource(R.string.people_your_belt), beltName(belt), page.showsBelt, pages, PageRow.BELT) { showsBelt ->
+                pages.change(
+                    PageChange.Details(PageDetailsInput(showsBelt = showsBelt)),
+                    edit = { it.copy(showsBelt = showsBelt) },
+                    row = PageRow.BELT,
+                )
             }
         }
         if (place != null) {
             if (hasPhoto || belt != null) ListDivider()
-            SeenRow(
-                stringResource(R.string.people_lives),
-                place,
-                page.showsPlace,
-                isRefused = PLACE_ROW in pages.refusedIds,
-            ) { pages.showPlace(it, row = PLACE_ROW) }
+            SeenRow(stringResource(R.string.people_lives), place, page.showsPlace, pages, PageRow.PLACE) { pages.showPlace(it) }
         }
     }
 }
@@ -396,28 +400,37 @@ private fun SeenRow(
     title: String,
     detail: String?,
     isOn: Boolean,
-    /** Its words can't be public, so it's changed or switched off. */
-    isRefused: Boolean = false,
+    pages: OwnPageViewModel,
+    row: String,
     onChange: (Boolean) -> Unit,
-) = ListRow(
-    headline = { Text(title, color = if (isOn) Color.Unspecified else MaterialTheme.colorScheme.onSurfaceVariant) },
-    modifier = Modifier.toggleable(value = isOn, role = Role.Switch, onValueChange = onChange),
-    supporting =
-        if (detail == null && !isRefused) {
-            null
-        } else {
-            {
-                Column {
-                    detail?.let { Text(it) }
-                    if (isRefused) Text(stringResource(R.string.people_words_refused), color = MaterialTheme.colorScheme.error)
-                }
-            }
-        },
-    trailing = { Switch(checked = isOn, onCheckedChange = null) },
-)
+) {
+    val problem = pages.rowProblems[row]
+    val intoView = remember { BringIntoViewRequester() }
+    // Publish may stop on one that's out of sight in a long sheet.
+    val isFirst = problem != null && row == pages.rowProblems.keys.first()
+    LaunchedEffect(isFirst) { if (isFirst) intoView.bringIntoView() }
 
-/** The API's own name for the city among refused words. */
-private const val PLACE_ROW = "place"
+    ListRow(
+        headline = { Text(title, color = if (isOn) Color.Unspecified else MaterialTheme.colorScheme.onSurfaceVariant) },
+        modifier =
+            Modifier
+                .bringIntoViewRequester(intoView)
+                // What's going public is what they saw as they pressed Publish.
+                .toggleable(value = isOn, enabled = pages.saving == null, role = Role.Switch, onValueChange = onChange),
+        supporting =
+            if (detail == null && problem == null) {
+                null
+            } else {
+                {
+                    Column {
+                        detail?.let { Text(it) }
+                        RowProblem(problem)
+                    }
+                }
+            },
+        trailing = { Switch(checked = isOn, onCheckedChange = null) },
+    )
+}
 
 private val YEAR_WIDTH = 104.dp
 private val MONTH_WIDTH = 152.dp

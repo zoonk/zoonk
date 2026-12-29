@@ -5,16 +5,8 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
-import com.zoonk.android.data.knownValue
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.onboarding.PickedFile
-import com.zoonk.api.models.InterestSuggestion
-import com.zoonk.api.models.OwnPage
-import com.zoonk.api.models.OwnPageChange
-import com.zoonk.api.models.OwnShare
 import com.zoonk.api.models.PageDetailsInput
-import com.zoonk.api.models.PageMission
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
@@ -28,7 +20,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.util.UUID
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class OwnPageStoreTest {
@@ -117,55 +108,6 @@ class OwnPageStoreTest {
             assertEquals(emptyList<Any>(), store.edits.value)
             reading.cancel()
         }
-}
 
-private class FakeOwnPageApi : OwnPageApi {
-    private var page = knownValue<OwnPage>("OwnPage.state").copy(line = "Before")
-    private var gate = CompletableDeferred<Unit>()
-
-    /** What reached the server, in order. */
-    val lines = mutableListOf<String?>()
-
-    fun answer() = gate.complete(Unit)
-
-    fun refuse(error: ApiException) = gate.completeExceptionally(error)
-
-    override suspend fun page(session: AuthenticatedSession) = page
-
-    override suspend fun change(
-        session: AuthenticatedSession,
-        change: PageChange,
-    ): OwnPageChange {
-        val line = (change as PageChange.Details).input.line
-        lines += line
-        val answer = gate
-        try {
-            answer.await()
-        } finally {
-            gate = CompletableDeferred()
-        }
-        page = page.copy(line = line)
-        return OwnPageChange(changed = true, id = null, page = page)
-    }
-
-    override suspend fun share(session: AuthenticatedSession): OwnShare = error("Not read here")
-
-    override suspend fun interestSuggestions(session: AuthenticatedSession): List<InterestSuggestion> = emptyList()
-
-    override suspend fun mission(session: AuthenticatedSession): PageMission? = null
-
-    override suspend fun skipMission(session: AuthenticatedSession) = Unit
-
-    override suspend fun importCv(
-        session: AuthenticatedSession,
-        file: PickedFile,
-    ) = error("Not sent here")
-
-    override suspend fun askWorkCode(
-        session: AuthenticatedSession,
-        roleId: UUID,
-        email: String,
-    ) = error("Not sent here")
-
-    override suspend fun askForReview(session: AuthenticatedSession) = Unit
+    private val FakeOwnPageApi.lines get() = changes.map { (it as PageChange.Details).input.line }
 }
