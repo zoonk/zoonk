@@ -10,65 +10,57 @@ struct PasskeyOfferView: View {
   let finish: () -> Void
 
   var body: some View {
-    ScrollView {
-      VStack(spacing: 24) {
-        AccountHero(
-          title: title, symbol: symbol,
-          description: Text(
-            "Use your face, fingerprint or screen lock.", tableName: "Account",
-            comment:
-              "Under “Log in faster next time”, telling the learner how: with a passkey, right after signing up. A sentence that addresses them."
-          ))
-
-        VStack(spacing: 8) {
-          BusyButton(isBusy: creating.isRunning) {
-            creating.run { [passkeys, prompt] in
-              await passkeys.make(.add, with: prompt)
-            } then: { end in
-              if end == .done {
-                finish()
-              }
-            }
-          } label: {
-            Text("Create passkey", tableName: "Account")
-          }
-          .buttonStyle(.mainAction)
-          .keyboardShortcut(.defaultAction)
-
-          Button(action: finish) {
-            Text("Skip", tableName: "Account")
-          }
-          .buttonStyle(.ghost)
-
-          if didFail {
-            FailureLine(
-              message: LocalizedStringResource(
-                "That didn’t work. Try again, or add one later in your settings.",
-                table: "Account"),
-              reports: .change
-            )
-            .typeStyle(.note)
-            .multilineTextAlignment(.center)
-          }
-        }
-        .controlSize(.large)
-        .buttonSizing(.flexible)
-        .frame(maxWidth: authenticationButtonMaximumWidth)
-      }
+    CenteredPage(hasNote: failure != nil) {
+      AccountHero(
+        title: title, symbol: symbol,
+        description: Text(
+          "Use your face, fingerprint or screen lock.", tableName: "Account",
+          comment:
+            "Under “Log in faster next time”, telling the learner how: with a passkey, right after signing up. A sentence that addresses them."
+        )
+      )
       .frame(maxWidth: 480)
       .listRowEdges()
       .padding(.vertical, 24)
-      .frame(maxWidth: .infinity)
     }
     .barTitleAfterHero(title)
+    .lonePage()
+    .bottomBar(note: failure) {
+      Button(action: finish) {
+        Text("Skip", tableName: "Account")
+      }
+      .quietAction()
+
+      BusyButton(isBusy: creating.isRunning, action: create) {
+        Text("Create passkey", tableName: "Account")
+      }
+      .buttonStyle(.mainAction)
+      .keyboardShortcut(.defaultAction)
+    }
+    // A step of signing up fills its sheet, so its bar is a page's: Skip over the main action.
+    .environment(\.isInSheet, false)
     .presents(from: prompt.presenter)
     .onVisitEnd { creating.leave() }
   }
 
-  private var didFail: Bool {
+  private func create() {
+    creating.run { [passkeys, prompt] in
+      await passkeys.make(.add, with: prompt)
+    } then: { end in
+      if end == .done {
+        finish()
+      }
+    }
+  }
+
+  private var failure: BarNote? {
     switch creating.outcome {
-    case .done, .dropped, nil: false
-    case .codeNeeded, .failed, .unconfirmed: true
+    case .done, .dropped, nil: nil
+    case .codeNeeded, .failed, .unconfirmed:
+      BarNote(
+        LocalizedStringResource(
+          "That didn’t work. Try again, or add one later in your settings.", table: "Account"),
+        reports: .change)
     }
   }
 
