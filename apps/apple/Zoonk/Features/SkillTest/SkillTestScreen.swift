@@ -10,7 +10,17 @@ struct SkillTestScreen: View {
 
   var body: some View {
     NavigationStack { screen.lineLimit(nil).navigationBarTitleDisplayMode(.inline) }.id(
-      session.authenticatedSession)
+      session.authenticatedSession
+    ).reopensAfterRelaunch(sitting.map { "/skill-test/\($0)" })
+  }
+
+  private var sitting: String? {
+    if let opened { return opened.id }
+    switch route {
+    case .sitting(let id): return id
+    case .start(let key, let level, _, _):
+      return store.options(key).value?.option(at: level)?.openId
+    }
   }
 
   private var screen: some View {
@@ -22,7 +32,7 @@ struct SkillTestScreen: View {
         case .sitting(let id): read(store.sitting(id)) { SkillTestRun(initial: $0) }
         case .start(let key, let level, let replacing, let generation):
           read(store.options(key)) { options in
-            if let option = options.options.first(where: { $0.target.level == level }) {
+            if let option = options.option(at: level) {
               if let id = option.openId {
                 read(store.sitting(id)) { SkillTestRun(initial: $0) }
               } else {

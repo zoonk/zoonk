@@ -62,6 +62,10 @@ extension SkillTarget {
   }
 }
 
+extension SkillOptions {
+  func option(at level: String) -> SkillOption? { options.first { $0.target.level == level } }
+}
+
 extension SkillOption {
   func route(replacing: String?) -> SkillTestRoute? {
     if let openId { return .sitting(openId) }
