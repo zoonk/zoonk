@@ -1,5 +1,5 @@
 import "server-only";
-import { del } from "@vercel/blob";
+import { del, put } from "@vercel/blob";
 import { type TransactionClient, db, eq, foundRow, tables } from "@zoonk/db";
 import { after } from "next/server";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
@@ -8,6 +8,12 @@ import { getPersonCacheTag } from "../../cache/tags";
 import { startPageRemoval } from "../../follow-ups/follow-up-starter";
 import { isUploadedPicture } from "../_utils/uploaded-picture";
 import { readPageTags } from "./page-notice";
+
+/** One white pixel. */
+const BLANK_PICTURE = Buffer.from(
+  "UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAUAmJaQAA3AA/vz0AAA=",
+  "base64",
+);
 
 /** Every picture we store that their page has, shown or not. */
 export async function readPagePictures(tx: TransactionClient, userId: string): Promise<string[]> {
@@ -38,7 +44,7 @@ async function owe(
 }
 
 /**
- * Call it in the transaction that takes pictures off a page. Their files are deleted, then the copies
+ * Call it in the transaction that takes pictures off a page. Their files are blanked, then the copies
  * each app resized for a phone, which would otherwise answer for weeks at the address people saw.
  */
 export async function owePictureRemoval(
@@ -70,8 +76,22 @@ function findRemoval(id: string) {
   return db.query.pageRemovals.findFirst({ where: { id } });
 }
 
-/** Internal, for the removal's workflow. Throws until the files are gone and every app answers. */
-export async function deleteRemovedPictures(id: string): Promise<void> {
+/**
+ * A blank picture at the same address. Vercel's image resizer keeps a dropped copy until it has made
+ * a new one, and gives the old one to whoever asks at the same moment. From a deleted file it never
+ * makes one.
+ */
+async function blankPicture(url: string): Promise<void> {
+  await put(decodeURIComponent(new URL(url).pathname.slice(1)), BLANK_PICTURE, {
+    access: "public",
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    contentType: "image/webp",
+  });
+}
+
+/** Internal, for the removal's workflow. Throws until the files are blank and every app answers. */
+export async function blankRemovedPictures(id: string): Promise<void> {
   const removal = await findRemoval(id);
 
   if (!removal) {
@@ -79,17 +99,27 @@ export async function deleteRemovedPictures(id: string): Promise<void> {
   }
 
   const { pictures, tags } = removal;
-  await Promise.all([notifyPersonTags({ tags }), pictures.length > 0 && del(pictures)]);
+  await Promise.all([notifyPersonTags({ tags }), ...pictures.map((url) => blankPicture(url))]);
 }
 
-/** Internal, for the removal's workflow, once the files can't be read anymore. Ends what's owed. */
+/** Internal, for the removal's workflow. Throws until every app dropped its copies. */
 export async function dropPictureCopies(id: string): Promise<void> {
   const removal = await findRemoval(id);
 
   if (removal) {
     await notifyPersonTags(removal);
-    await db.delete(tables.pageRemovals).where(eq(tables.pageRemovals.id, id));
   }
+}
+
+/** Internal, for the removal's workflow, once every copy left is a blank one. */
+export async function endPageRemoval(id: string): Promise<void> {
+  const removal = await findRemoval(id);
+
+  if (removal && removal.pictures.length > 0) {
+    await del(removal.pictures);
+  }
+
+  await db.delete(tables.pageRemovals).where(eq(tables.pageRemovals.id, id));
 }
 
 /** Internal, for the daily sweep: those whose run never started or failed. */
