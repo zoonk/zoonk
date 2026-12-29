@@ -113,6 +113,50 @@ export function listUnusedWordProblems(content: LanguageLessonContent): string[]
     );
 }
 
+/**
+ * A newcomer's chapter is about two people, each with one name that stays as it's written: a form
+ * that changes when somebody's called is one they'd meet before the name itself.
+ */
+export function listNameProblems({ content, inputs }: FootingParams): string[] {
+  const { firstLesson, chapterLines = [] } = inputs;
+  const { forms = [], learner, other } = content.names ?? {};
+
+  if (!firstLesson) {
+    return [];
+  }
+
+  const people = [learner, other].flatMap((name) => name ?? []);
+
+  const changed = forms.filter((form) => !people.some((name) => form.startsWith(name)));
+
+  const strangers = people.filter(
+    (name) => chapterLines.length > 0 && !chapterLines.some((line) => line.includes(name)),
+  );
+
+  return [
+    ...changed.map(
+      (form) =>
+        `“${form}” is neither of the lesson's two names as they're written. Fix: use only the learner's name and the other person's, both names that keep their form when somebody calls them, in every field that has one.`,
+    ),
+    ...strangers.map(
+      (name) =>
+        `“${name}” is nobody the chapter's earlier lessons showed. Fix: the learner and the other person keep the names \`CHAPTER_LINES\` gives them, in every field that has one.`,
+    ),
+  ];
+}
+
+const MOST_CUE_WORDS = 12;
+
+/** A cue that takes longer to read than its reply takes to build is a puzzle. */
+export function listLongCueProblems(content: LanguageLessonContent): string[] {
+  return listTurns(content)
+    .filter(({ cue }) => segmentLearnerWords(cue).length > MOST_CUE_WORDS)
+    .map(
+      ({ cue, reply }) =>
+        `The cue “${cue}” is long. Fix: say what to say in about eight words, and leave out of “${reply.sentence}” what the cue doesn't ask for.`,
+    );
+}
+
 const FEWEST_LINES = 2;
 
 /** What the writer is asked for once: new words in more than one line, and the last lesson's back. */
@@ -136,7 +180,8 @@ export function listThinWordProblems({ content, inputs }: FootingParams): string
     (word) => !met.some((line) => usesWord({ line, names, word })),
   );
 
-  return gone.length > 0
+  // One may have no place in this scene: nobody gives their name again to someone they met yesterday.
+  return gone.length > 1
     ? [
         ...thin,
         `Nothing in this lesson brings back “${gone.join("”, “")}”, from the lesson before it. Fix: put each one the scene can use in a line, a reply or what the other person says.`,

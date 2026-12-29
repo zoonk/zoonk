@@ -164,10 +164,6 @@ function buildConversation({
       );
     }
 
-    if (distractors.length === 0) {
-      notes.push(`“${text}” is built with no extra tile, so every tile is right.`);
-    }
-
     if (normalizeDistractorKey(cue).includes(normalizeDistractorKey(text))) {
       issues.push(`The cue for “${text}” has the reply in it.`);
     }
@@ -239,12 +235,17 @@ export function buildLanguageActivities({
         .length > MAX_WORDS,
   );
 
+  const bare = built.content?.some(({ sentence }) => sentence.distractors.length === 0);
+
+  const faults = [
+    ...built.notes,
+    ...(longest ? ["A reply is too long."] : []),
+    ...(bare ? ["A reply has no extra tile, so every tile is right."] : []),
+  ];
+
   return {
     // One added to a published lesson has no writer left to better it.
-    conversation:
-      built.notes.length > 0 || longest
-        ? { content: null, issues: [...built.notes, ...(longest ? ["A reply is too long."] : [])] }
-        : built,
+    conversation: faults.length > 0 ? { content: null, issues: faults } : built,
     patternTable: build(
       content.patternTable && toPatternTableContent(content.patternTable),
       issues("patternTable"),
@@ -293,6 +294,18 @@ export function buildLessonChats({
   };
 }
 
+/** The learner's lines in each chat the lesson shows, as its screens order them. */
+export function listChatLines(input: Parameters<typeof buildLessonChats>[0]) {
+  const chats = buildLessonChats(input);
+  const linesOf = (name: ChatName) => chats[name].content?.map(({ sentence }) => sentence);
+
+  return {
+    answer: linesOf("answer"),
+    conversation: linesOf("conversation"),
+    secondConversation: linesOf("secondConversation"),
+  };
+}
+
 const CHAT_NAMES: Record<ChatName, string> = {
   answer: "one-turn chat",
   conversation: "conversation",
@@ -315,20 +328,20 @@ export function listDroppedChats(input: Parameters<typeof buildLessonChats>[0]):
 export function listChatProblems(input: Parameters<typeof buildLessonChats>[0]): string[] {
   const chats = buildLessonChats(input);
 
-  const replies = CHAT_ORDER.flatMap(
-    (name) => chats[name].content?.map(({ sentence }) => sentence.sentence) ?? [],
-  );
+  const twice = CHAT_ORDER.flatMap((name) => {
+    const replies = chats[name].content?.map(({ sentence }) => sentence.sentence) ?? [];
 
-  const twice = replies.filter(
-    (line, index) => replies.findIndex((other) => isSameText(line, other)) < index,
-  );
+    return replies.filter(
+      (line, index) => replies.findIndex((other) => isSameText(line, other)) < index,
+    );
+  });
 
   return [
     ...listDroppedChats(input),
     ...CHAT_ORDER.flatMap((name) => chats[name].notes),
     ...[...new Set(twice)].map(
       (line) =>
-        `The learner answers “${line}” twice in this lesson's chats. Fix: give one of the two turns another reply, and something else to answer.`,
+        `The learner answers “${line}” twice in one chat. Fix: give one of the two turns another reply, and something else to answer.`,
     ),
   ];
 }

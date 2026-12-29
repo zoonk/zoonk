@@ -133,8 +133,9 @@ export function listUnshownForms({
 const LONGEST_UNSPACED_NAME = 7;
 
 /** The first names a lesson's lines use. A name is one word, so a phrase can't pass as one. */
-export function listNames(content: Pick<LanguageLessonContent, "names">): string[] {
-  return (content.names ?? [])
+export function listNames({ names }: Pick<LanguageLessonContent, "names">): string[] {
+  return [names?.learner, names?.other, ...(names?.forms ?? [])]
+    .flatMap((name) => name ?? [])
     .filter((name) =>
       NO_SPACE_SCRIPT.test(name)
         ? !name.includes(" ") && name.length <= LONGEST_UNSPACED_NAME

@@ -76,7 +76,7 @@ function thirdLesson(overrides: Partial<LanguageLessonContent> = {}): LanguageLe
         moment: "São oito da manhã. O que você diz?",
       },
     ],
-    names: ["Lena"],
+    names: { forms: [], learner: null, other: "Lena" },
     passage: null,
     patternTable: null,
     practice: [],
@@ -154,7 +154,7 @@ describe(listFirstLessonProblems, () => {
 describe(listUnshownLines, () => {
   it("reads a form only as it was shown, and only in what a later beginner has to produce", () => {
     const content = thirdLesson({
-      names: [],
+      names: null,
       sentences: [
         line({ sentence: "Ich gehe nach Hause", translation: "Vou para casa" }),
         line({ sentence: "Du gehst nach Hause", translation: "Você vai para casa" }),
