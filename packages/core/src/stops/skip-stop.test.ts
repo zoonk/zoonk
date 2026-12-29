@@ -252,7 +252,7 @@ describe(skipStop, () => {
       skippedStop({ goalId: goal.id, stopKey: `boss:${fight.stage}` }),
     ).resolves.toMatchObject({
       next: { fights: [{ planItemId: fight.id }], status: "finished" },
-      story: { beats: [{ kind: "block", nextKind: null }] },
+      story: null,
     });
   });
 });

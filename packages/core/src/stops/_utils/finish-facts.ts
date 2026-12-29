@@ -1,24 +1,17 @@
 import "server-only";
-import { type Goal, type TransactionClient, eq, foundRow, matching, sql, tables } from "@zoonk/db";
+import { type TransactionClient, eq, foundRow, matching, tables } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
-import { NOT_A_CAPSULE, lessonRunsWhere } from "../../lesson-player/_utils/lesson-runs";
-import { countLessonProgress } from "../../plans/_utils/work-progress";
-import { type PathItem, isCloser } from "../../plans/path/path-item";
-import {
-  getCloserKind,
-  isPathFinished,
-  listPathStages,
-  toPathStage,
-} from "../../plans/path/path-stages";
+import { measureLessons } from "../../plans/_utils/goal-number";
+import { isPathFinished, toPathStage } from "../../plans/path/path-stages";
+import { listStages } from "../../plans/path/stages";
 import { listPlayedLessons } from "../../playing/_utils/list-played-lessons";
 import { type StoryFacts } from "../../sessions/story-facts";
-import { type StopKind } from "../goal-next-contract";
-import { loadBlockTitle } from "./block-title";
-import { type BlockPlace, findBlockPlace, findCurrentBlock, listBlockItems } from "./current-block";
+import { type BlockPlace, findBlockPlace, listBlockItems } from "./current-block";
 import { oweAnotherPreparation, owePreparation } from "./owe-preparation";
-import { type PathFacts, loadPathFacts } from "./path-facts";
+import { loadPathFacts } from "./path-facts";
 import { getPlanInstrument } from "./plan-instrument";
 import { listSecondTakesOwed } from "./returning-lesson";
+import { type EndedStop, isOver, listStageRows, toStageBeat, toWonStages } from "./stage-end";
 
 export type FinishedStop = {
   itemId: string;
@@ -29,146 +22,14 @@ export type FinishedStop = {
   wasTodo: boolean;
 };
 
-export type FinishFacts = Pick<StoryFacts, "finishedBlock" | "finishedGoalId" | "stageWon"> & {
+export type FinishFacts = Pick<StoryFacts, "finishedBlock" | "finishedGoalId"> & {
   completes: Extract<StoryFacts["opening"], { kind: "duelOutcome" }>["completes"];
   stage: Extract<StoryFacts["opening"], { kind: "done" }>["stage"];
 };
 
 const NOTHING_FINISHED: FinishFacts = { completes: null, stage: null };
 
-/** Lesson 1 played before its plan existed counts in its block, though no stop of the path ran it. */
-async function findOpeningBrainPower({
-  counted,
-  goal,
-  items,
-  tx,
-}: {
-  counted: ReadonlySet<string>;
-  goal: Pick<Goal, "openingLessonId" | "userId">;
-  items: readonly PathItem[];
-  tx: TransactionClient;
-}): Promise<number> {
-  const opening = items.find(
-    (item) =>
-      item.lessonId !== null &&
-      item.lessonId === goal.openingLessonId &&
-      item.status === "done" &&
-      !(item.id && counted.has(item.id)),
-  );
-
-  const run = opening?.lessonId
-    ? await tx.query.learningEvents.findFirst({
-        columns: { brainPower: true },
-        orderBy: { endedAt: "asc" },
-        where: {
-          ...lessonRunsWhere({ lessonId: opening.lessonId, userId: goal.userId }),
-          ...NOT_A_CAPSULE,
-          endedAt: { isNotNull: true },
-        },
-      })
-    : null;
-
-  return run?.brainPower ?? 0;
-}
-
-async function sumBrainPower({
-  goal,
-  items,
-  tx,
-}: {
-  goal: Pick<Goal, "id" | "openingLessonId" | "userId">;
-  items: readonly PathItem[];
-  tx: TransactionClient;
-}): Promise<number> {
-  const ids = items.flatMap((item) => item.id ?? []);
-
-  const { rows } = await tx.execute<{ id: string; total: number }>(sql`
-    SELECT b.payload ->> 'planItemId' AS id, COALESCE(sum(b.brain_power), 0)::int AS total
-    FROM study_session_blocks b JOIN study_sessions s ON s.id = b.session_id
-    WHERE s.goal_id = ${goal.id}::uuid AND b.status = 'completed'
-      AND b.payload ->> 'planItemId' = ANY(${sql.param(ids)}::text[])
-    GROUP BY 1
-  `);
-
-  const counted = new Set(rows.map((row) => row.id));
-  const opening = await findOpeningBrainPower({ counted, goal, items, tx });
-
-  return rows.reduce((total, row) => total + row.total, opening);
-}
-
-function countStudiedLessons(items: readonly PathItem[]): number {
-  return countLessonProgress(items.filter((item) => item.kind === "lesson")).studied;
-}
-
-function toStopKind(item: PathItem): StopKind {
-  return isCloser(item) ? getCloserKind(item.kind) : "lesson";
-}
-
-function getNextKind(facts: PathFacts): StopKind | null {
-  const current = findCurrentBlock(facts);
-
-  switch (current.kind) {
-    case "finished":
-      return null;
-    case "longTask":
-      return current.longTask.task.kind;
-    case "preparing":
-      return "lesson";
-    case "lessons":
-      return toStopKind(current.next);
-    default:
-      return current satisfies never;
-  }
-}
-
-type Ended = {
-  facts: PathFacts;
-  goal: Goal;
-  item: PathItem;
-  place: BlockPlace;
-  tx: TransactionClient;
-};
-
-const OVER = { done: "done", skipped: "skipped", testedOut: "known" } as const;
-
-async function toBlockBeat({
-  facts,
-  goal,
-  item,
-  place,
-  tx,
-}: Ended): Promise<NonNullable<FinishFacts["finishedBlock"]>> {
-  const rows = listBlockItems(place.block);
-
-  return {
-    brainPower: await sumBrainPower({ goal, items: rows, tx }),
-    id: `block:${item.id}`,
-    kind: "block",
-    lessonsDone: countStudiedLessons(rows),
-    nextKind: getNextKind(facts),
-    stops: rows.flatMap((row) =>
-      row.status === "todo" ? [] : [{ kind: toStopKind(row), status: OVER[row.status] }],
-    ),
-    title: await loadBlockTitle({ block: place.block, client: tx, facts }),
-  };
-}
-
-async function toWonStage({ facts, goal, place: { stage }, tx }: Ended) {
-  const stages = listPathStages(facts.items).filter((other) => other.number !== null);
-  const next = stages.find((_, index) => stages[index - 1]?.id === stage.id);
-  const open = next?.blocks.find(({ lessons }) => lessons.some((item) => item.status === "todo"));
-  const title = open && (await loadBlockTitle({ block: open, client: tx, facts }));
-
-  return {
-    brainPower: await sumBrainPower({ goal, items: stage.items, tx }),
-    lessonsDone: countStudiedLessons(stage.items),
-    next:
-      title && next && next.number !== null
-        ? { lessons: next.lessonsTotal, number: next.number, title }
-        : null,
-    number: stage.number ?? 1,
-  };
-}
+type Ended = EndedStop & { place: BlockPlace };
 
 async function oweBlockEnd({ facts, goal, now, tx }: Ended & { now: Date }): Promise<void> {
   await owePreparation(tx, { facts, goal, now });
@@ -187,41 +48,6 @@ async function oweBlockEnd({ facts, goal, now, tx }: Ended & { now: Date }): Pro
   });
 
   await oweFollowUps({ db: tx, followUps: secondTakes, userId: goal.userId });
-}
-
-async function toEndBeats({
-  blockOver,
-  duel,
-  ended,
-  ends,
-  outcome,
-  stageOver,
-}: Pick<FinishedStop, "outcome"> & {
-  blockOver: boolean;
-  duel: boolean;
-  ended: Ended;
-  ends: boolean;
-  stageOver: boolean;
-}): Promise<Pick<FinishFacts, "completes" | "finishedBlock" | "finishedGoalId" | "stageWon">> {
-  const { facts, goal, item } = ended;
-  const won = stageOver ? await toWonStage(ended) : null;
-  const kind = toStopKind(item);
-  const goalOver = ends && outcome !== "lost" && isPathFinished(facts.items);
-
-  return {
-    completes: duel ? won : null,
-    ...(blockOver && !won && outcome !== "lost" && { finishedBlock: await toBlockBeat(ended) }),
-    ...(goalOver && { finishedGoalId: goal.id }),
-    ...(won &&
-      !duel && {
-        stageWon: {
-          ...won,
-          by: kind === "lesson" || kind === "call" ? kind : ("practice" as const),
-          id: `stageWon:${item.id}`,
-          kind: "stageWon" as const,
-        },
-      }),
-  };
 }
 
 /**
@@ -277,14 +103,46 @@ async function loadEnded(
   const facts = goal ? await loadPathFacts({ client: tx, goal, now }) : null;
   const item = facts?.items.find(({ id }) => id === itemId);
   const place = facts && item ? findBlockPlace(facts.items, item.key) : null;
+  const stages = facts ? listStages(facts.items) : [];
 
-  return goal && facts && item && place ? { facts, goal, item, place, tx } : null;
+  const stage =
+    item && stages.find((other) => [...listStageRows(other), other.closer].includes(item));
+
+  return goal && facts && item && place && stage
+    ? { facts, goal, item, place, stage, stages, tx }
+    : null;
+}
+
+/**
+ * What the stop ended. A stage ends with its last lesson, once: the fight or the call after it shows
+ * its own result.
+ */
+async function toEnding(
+  ended: Ended,
+  { duel, outcome, wasTodo }: Pick<FinishedStop, "outcome" | "wasTodo"> & { duel: boolean },
+): Promise<Omit<FinishFacts, "stage">> {
+  const { facts, goal, item, stage } = ended;
+  const rows = listStageRows(stage);
+
+  if (outcome === "lost") {
+    return { completes: null };
+  }
+
+  // A lost or put-off fight left the path's to-do list without telling what it ended; its win does.
+  const ends = wasTodo || (duel && outcome === "done");
+  const stageOver = wasTodo && rows.includes(item) && isOver(rows);
+
+  return {
+    completes: duel && outcome === "done" ? await toWonStages(ended) : null,
+    ...(stageOver && { finishedBlock: await toStageBeat(ended) }),
+    ...(ends && isPathFinished(facts.items) && { finishedGoalId: goal.id }),
+  };
 }
 
 /**
  * Call in the transaction that finished, lost or skipped a stop, once its plan item and its block's
  * Brain Power are saved: what it ended for its story, with the work that end owes recorded.
- * `duel` is a fight's own showdown, which celebrates the stage it completes.
+ * `duel` is a fight's own showdown.
  */
 export async function settleFinishedStop(
   tx: TransactionClient,
@@ -301,8 +159,7 @@ export async function settleFinishedStop(
     return NOTHING_FINISHED;
   }
 
-  const { facts, goal, item, place } = ended;
-  const { block, stage } = place;
+  const { facts, goal, item, place, stage } = ended;
 
   if (facts.passedCallIds.length > 0) {
     await tx
@@ -311,23 +168,22 @@ export async function settleFinishedStop(
       .where(matching.planItems({ id: { in: facts.passedCallIds }, status: "todo" }));
   }
 
-  const blockOver = wasTodo && listBlockItems(block).every((row) => row.status !== "todo");
-  // A lost or put-off fight left the path's to-do list without telling what it ended; its win does.
-  const ends = wasTodo || (duel && outcome === "done");
-  const stageOver = ends && stage.complete && stage.number !== null && outcome === "done";
-
-  if (blockOver) {
+  if (wasTodo && isOver(listBlockItems(place.block))) {
     await oweBlockEnd({ ...ended, now });
   } else if (goal.status === "active") {
     // A learner may stop for the day after any lesson, and their next Review asks about it.
     await oweAnotherPreparation(tx, goal);
   }
 
-  const view = toPathStage(stage);
+  const view = toPathStage({ ...stage, end: stage.closer ?? stage.practice });
   const added = Number(item.kind === "lesson" && outcome === "done");
 
   return {
-    ...(await toEndBeats({ blockOver, duel, ended, ends, outcome, stageOver })),
-    stage: view && { ...view, before: view.lessonsDone - added },
+    ...(await toEnding(ended, { duel, outcome, wasTodo })),
+    stage: view && {
+      ...view,
+      before: view.lessonsDone - added,
+      goalLessonsDone: measureLessons(facts.items).done,
+    },
   };
 }

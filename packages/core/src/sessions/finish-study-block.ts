@@ -161,7 +161,7 @@ function readCompletion(completion: StudyBlockCompletion, { session, userId }: L
     {
       fresh: true,
       language: getGoalContentLanguage(session.goal),
-      learnerText: ["givenAnswer"],
+      learnerText: ["displayName", "givenAnswer"],
       userId,
     },
   );

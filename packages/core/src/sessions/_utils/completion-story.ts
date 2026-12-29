@@ -62,7 +62,7 @@ export async function assembleStory(
     completionId: string;
     facts: Pick<
       StoryFacts,
-      "certificateCodes" | "eventId" | "finishedBlock" | "glasses" | "opening" | "stageWon"
+      "certificateCodes" | "eventId" | "finishedBlock" | "glasses" | "opening"
     >;
     missions?: MissionFacts;
     offer?: NextLevelOffer | null;

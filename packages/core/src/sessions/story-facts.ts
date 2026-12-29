@@ -6,7 +6,6 @@ import {
   blockBeatSchema,
   doneBeatSchema,
   duelOutcomeBeatSchema,
-  stageWonBeatSchema,
 } from "./completion-story-contract";
 
 export const storyProgressSchema = z.object({
@@ -18,13 +17,12 @@ export const storyFactsSchema = storyProgressSchema.extend({
   certificateCodes: z.array(z.string()).optional(),
   /** The finish's row in the ledger, when that row keeps neither its block's id nor its run's. */
   eventId: uuidSchema().optional(),
-  /** The block this finish left with no stop to do, unless it completed the stage too. */
+  /** The stage this finish left with no lesson to do, or the quick explanation it ended. */
   finishedBlock: blockBeatSchema.optional(),
   finishedGoalId: uuidSchema().optional(),
   glasses: z.array(z.string()).optional(),
   opening: z.union([doneBeatSchema, duelOutcomeBeatSchema]),
   progress: z.array(storyProgressSchema).optional(),
-  stageWon: stageWonBeatSchema.optional(),
 });
 
 export type StoryFacts = z.infer<typeof storyFactsSchema>;
