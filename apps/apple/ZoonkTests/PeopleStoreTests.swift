@@ -49,6 +49,32 @@ struct PeopleStoreTests {
     }
   }
 
+  @Test func aSwitchThatSavedThoughItsAnswerWasLostStaysMoved() async throws {
+    let (server, store) = try await openPage()
+    await server.loseSwitchAnswers()
+    let saving = store.move(hiding("a"))
+    try await server.held.waitUntilHeld()
+    server.held.release()
+    #expect(await saving.value == nil)
+    #expect(shown(store) == ["refused", "b"])
+  }
+
+  @Test func theCodeOfAUsernameSomebodyLeftIsNeverHeldUp() async throws {
+    for (username, isShown) in [("ana", true), ("nora", false)] {
+      let (server, store) = try await openPage()
+      await store.share.load()
+      #expect(store.openShare != nil)
+
+      await server.rename(username)
+      store.share.invalidate()
+      await store.share.refresh()
+      store.own.invalidate()
+      await store.own.refresh()
+      #expect(store.share.lastReadFailed)
+      #expect((store.openShare != nil) == isShown)
+    }
+  }
+
   @Test func leavingWhileASwitchSavesPublishesNothing() async throws {
     let (server, store) = try await openPage()
     let saving = store.move(hiding("a"))
@@ -94,8 +120,16 @@ private actor PageSwitchServer: ClientTransport {
   private var isFirst = true
   private(set) var isPublished = false
   private var losesAnswer: Bool?
+  private var losesSwitchAnswers = false
+  private var username = "ana"
+  private var readsShare = true
 
   func failPublishing(afterSaving: Bool) { losesAnswer = afterSaving }
+  func loseSwitchAnswers() { losesSwitchAnswers = true }
+  func rename(_ name: String) {
+    username = name
+    readsShare = false
+  }
 
   func send(
     _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
@@ -103,11 +137,15 @@ private actor PageSwitchServer: ClientTransport {
     if operationID == "publishOwnPage" {
       if let losesAnswer {
         isPublished = losesAnswer
-        return jsonResponse(
-          #"{"error":{"code":"INTERNAL","message":"No"}}"#, status: .internalServerError)
+        return failed
       }
       isPublished = true
       return jsonResponse(#"{"changed":true,"id":null,"page":\#(page)}"#)
+    }
+
+    if operationID == "getOwnShare" {
+      return readsShare
+        ? jsonResponse(#"{"address":\#(address),"code":["1"]}"#) : failed
     }
 
     guard operationID == "setPageVisibility", let body else { return jsonResponse(page) }
@@ -128,7 +166,16 @@ private actor PageSwitchServer: ClientTransport {
     }
 
     hidden.insert(id)
+    guard !losesSwitchAnswers else { return failed }
     return jsonResponse(#"{"changed":true,"id":"\#(id)","page":\#(page)}"#)
+  }
+
+  private var failed: (HTTPResponse, HTTPBody?) {
+    jsonResponse(#"{"error":{"code":"INTERNAL","message":"No"}}"#, status: .internalServerError)
+  }
+
+  private var address: String {
+    #"{"label":"zoonk.com/@\#(username)","url":"https://zoonk.com/@\#(username)"}"#
   }
 
   private var page: String {
@@ -138,11 +185,11 @@ private actor PageSwitchServer: ClientTransport {
     let now = #"{"brand":null,"placeName":"Bread","title":"Baker"}"#
 
     return #"""
-      {"addresses":null,"adultOn":null,"ageNeeded":null,"belt":null,"contact":null,
+      {"addresses":{"page":\#(address),"site":null,"siteState":"needsPlus"},"adultOn":null,"ageNeeded":null,"belt":null,"contact":null,
       "cvGenerationId":null,"interests":[],"isReviewAsked":false,"isSearchable":true,"line":null,
       "links":[\#(links)],"name":"Ana Souza","now":\#(now),"photoState":"hidden","photoUrl":null,
       "place":null,"projects":[],"removedReason":null,"showsBelt":true,"showsPlace":true,
-      "skills":[],"state":"\#(losesAnswer != nil && !isPublished ? "private" : "public")","username":"ana",
+      "skills":[],"state":"\#(losesAnswer != nil && !isPublished ? "private" : "public")","username":"\#(username)",
       "experience":[\#(place("work", "Bread", "Baker", isShown: false)),
       \#(place("school", "Clay", "Pottery", isShown: true))]}
       """#

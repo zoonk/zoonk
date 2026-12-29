@@ -9,7 +9,7 @@ struct PageShare: View {
   var body: some View {
     NavigationStack {
       Group {
-        if let page = store.page, page.state == ._public, let share = store.share.value,
+        if let page = store.page, page.state == ._public, let share = store.openShare,
           let url = URL(string: share.address.value1.url)
         {
           let address = share.address.value1.label

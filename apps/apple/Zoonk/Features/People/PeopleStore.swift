@@ -138,6 +138,15 @@ final class PeopleStore {
     }
   }
 
+  /// The code to hold up, unless it may lead to a username they left: one that couldn't be read again
+  /// since a change counts only while it's still where the page opens.
+  var openShare: PeopleSchema.OwnShare? {
+    if let share = share.freshValue { return share }
+    guard let share = share.value, let addresses = own.freshValue?.addresses else { return nil }
+    let open = addresses.siteState == .ready ? addresses.site?.value1 : addresses.page
+    return share.address.value1.url == open?.url ? share : nil
+  }
+
   var isMoving: Bool { !saving.isEmpty }
 
   private var saving: [Move] {
