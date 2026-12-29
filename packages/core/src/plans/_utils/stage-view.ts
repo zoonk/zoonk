@@ -105,6 +105,17 @@ export function getStageTitle({
     : (cards.covers.get(first.lessonId ?? "")?.setTitle ?? chapter);
 }
 
+/** The name of each of `shown`, in order, with `stages` the whole path's. */
+export async function loadStageTitles({
+  client,
+  graph,
+  shown,
+  stages,
+}: Parameters<typeof loadStageCards>[0]): Promise<string[]> {
+  const cards = await loadStageCards({ client, graph, shown, stages });
+  return shown.map(({ lessons }) => getStageTitle({ cards, lessons }));
+}
+
 function getItemSubject({
   item,
   subjects,
@@ -201,12 +212,27 @@ export function toRoad({
       };
 }
 
-type ListedStage = { isUntouched: boolean; row: GoalStageRow };
+type ListedStage = { isSettled: boolean; row: GoalStageRow };
+
+/** Over, or not begun: a stage with a lesson done or under way keeps a row of its own. */
+function isSettled({
+  stage: { lessons, state },
+  startedItemIds,
+}: {
+  stage: Stage<PathItem>;
+  startedItemIds: ReadonlySet<string>;
+}): boolean {
+  return (
+    !lessons.some((item) => startedItemIds.has(item.id ?? "")) &&
+    (state === "done" || (state === "todo" && lessons.every((item) => item.status === "todo")))
+  );
+}
 
 function isSameRun(last: ListedStage, stage: ListedStage): boolean {
   return (
-    last.isUntouched &&
-    stage.isUntouched &&
+    last.isSettled &&
+    stage.isSettled &&
+    last.row.state === stage.row.state &&
     last.row.closer === null &&
     last.row.subject === stage.row.subject &&
     last.row.title === stage.row.title
@@ -214,8 +240,8 @@ function isSameRun(last: ListedStage, stage: ListedStage): boolean {
 }
 
 /**
- * Every stage as a row. The ones ahead that share a title and no closer parts are one, so a list never
- * says the same name over and over.
+ * Every stage as a row. Neighbors all over, or all ahead, that share a title and no closer parts are
+ * one, so a list never says the same name over and over.
  */
 export function toStageRows({
   cards,
@@ -238,9 +264,7 @@ export function toStageRows({
     const view = toStageView({ cards, isExam: hasSubjects, next, stage });
 
     const added = {
-      isUntouched:
-        stage.state === "todo" &&
-        stage.lessons.every((item) => item.status === "todo" && !startedItemIds.has(item.id ?? "")),
+      isSettled: isSettled({ stage, startedItemIds }),
       row: { ...view, id, lastNumber: number, number },
     };
 
@@ -251,6 +275,7 @@ export function toStageRows({
         ...last.row,
         closer: added.row.closer,
         lastNumber: number,
+        lessonsDone: last.row.lessonsDone + added.row.lessonsDone,
         lessonsTotal: last.row.lessonsTotal + added.row.lessonsTotal,
       };
     } else {

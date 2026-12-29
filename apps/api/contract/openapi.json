@@ -85884,7 +85884,7 @@
           },
           "title": {
             "nullable": true,
-            "description": "The chapter or topic it teaches. Null for a long task",
+            "description": "Its stage's name, as `GET /learn` gives it. Null for a long task",
             "type": "string"
           }
         },
@@ -95483,7 +95483,7 @@
             "minimum": 0,
             "exclusiveMinimum": true,
             "maximum": 9007199254740991,
-            "description": "Its own `number`, or the last stage's of a run: neighbors still untouched that share a title, with nothing closing one before the next, are one row"
+            "description": "Its own `number`, or the last stage's of a run: neighbors all done or all untouched that share a title, with nothing closing one before the next, are one row"
           },
           "number": {
             "type": "integer",

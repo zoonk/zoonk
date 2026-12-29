@@ -169,7 +169,7 @@ const studyBlockViewSchema = z
     title: z
       .string()
       .nullable()
-      .meta({ description: "The chapter or topic it teaches. Null for a long task" }),
+      .meta({ description: "Its stage's name, as `GET /learn` gives it. Null for a long task" }),
   })
   .meta({ id: "GoalBlock" });
 

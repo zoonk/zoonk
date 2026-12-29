@@ -9,10 +9,10 @@ import { type GoalPlan } from "../../learner/_utils/goal-skill-graph";
 import { loadLearnerBlueprint } from "../../library/exams/words/learner-exam";
 import { isNextOutlinePending } from "../../lookahead/_utils/next-outline";
 import { readSkillCourses } from "../../lookahead/plan-outline-needs";
+import { loadStageTitles } from "../../plans/_utils/stage-view";
 import { type PathItem } from "../../plans/path/path-item";
 import { type Stage, listNumberedStages, listStages, toPathStage } from "../../plans/path/stages";
 import { type GoalAgenda, type GoalNext, type GoalStop } from "../goal-next-contract";
-import { findShownLesson, loadBlockTitle } from "./block-title";
 import { type CurrentBlock, findCurrentBlock, findFollowingStage } from "./current-block";
 import { loadDailyMistakes } from "./daily-mistakes";
 import { type DailyReview } from "./daily-review";
@@ -44,7 +44,7 @@ function getStageSubject({
   goal,
   stage,
 }: Pick<NextContext, "facts" | "goal"> & { stage: Stage<PathItem> }): string | null {
-  const first = findShownLesson(stage);
+  const [first] = stage.lessons;
 
   const area =
     first?.facts?.subject?.area ??
@@ -67,13 +67,34 @@ export function isBeingOutlined({
   });
 }
 
-async function loadFollowing({
+/** What the learner's stage and the one after it are named; a long task stands before its stage. */
+async function loadBlockNames({
   client,
   facts,
-  stage,
-}: Pick<NextContext, "client" | "facts"> & { stage: Stage<PathItem> | null }) {
-  const title = stage && (await loadBlockTitle({ block: stage, client, facts }));
-  return title && stage.lessonsTotal > 0 ? { lessons: stage.lessonsTotal, title } : null;
+  longTask,
+  place,
+}: Pick<NextContext, "client" | "facts"> & { longTask: boolean; place: Stage<PathItem> }) {
+  const after = longTask ? place : findFollowingStage({ items: facts.items, stage: place });
+  const shown = longTask ? [] : [place];
+
+  const titles = await loadStageTitles({
+    client,
+    graph: facts.graph,
+    shown: after ? [...shown, after] : shown,
+    stages: listStages(facts.items),
+  });
+
+  const title = longTask ? null : titles[0] || null;
+  const next = after && titles.at(-1);
+
+  return {
+    // Two stages in a row with one name would read as the same lessons again.
+    following:
+      next && next !== title && after.lessonsTotal > 0
+        ? { lessons: after.lessonsTotal, title: next }
+        : null,
+    title,
+  };
 }
 
 export async function loadExamLine({
@@ -240,14 +261,9 @@ export async function completeGoalNext(
 
   const longTask = agenda.current.kind === "longTask";
 
-  const [following, returning, title] = await Promise.all([
-    loadFollowing({
-      client,
-      facts,
-      stage: longTask ? place : findFollowingStage({ items: facts.items, stage: place }),
-    }),
+  const [{ following, title }, returning] = await Promise.all([
+    loadBlockNames({ client, facts, longTask, place }),
     loadReturningStop(context),
-    longTask ? null : loadBlockTitle({ block: place, client, facts }),
   ]);
 
   return {
@@ -259,8 +275,7 @@ export async function completeGoalNext(
     },
     datedMock: agenda.datedMock,
     exam,
-    // A chapter's next stage has the name of this one, which would read as the same lessons again.
-    following: following?.title === title ? null : following,
+    following,
     mistakes: agenda.mistakes,
     nextKey: agenda.nextKey,
     returning,

@@ -119,7 +119,7 @@ const stageRowSchema = z
     id: stageIdSchema,
     lastNumber: stageNumberSchema.meta({
       description:
-        "Its own `number`, or the last stage's of a run: neighbors still untouched that share a title, with nothing closing one before the next, are one row",
+        "Its own `number`, or the last stage's of a run: neighbors all done or all untouched that share a title, with nothing closing one before the next, are one row",
     }),
     number: stageNumberSchema,
     state: stageStateSchema,

@@ -20,7 +20,7 @@ The home, where a learner starts their next lesson, and the whole plan behind it
 
 - **Its title is in its bar** (`LearnPageBar`'s `heading`): the way back as a chevron, the goal's name and its number, "Adjust plan" and "…". Nothing goes between the bar and the line, so the page starts at the stages.
 - **It opens at the learner's row,** before the first paint and on every new visit; going back finds the list where they left it (`useOpensHere`).
-- **A stage opens on Learn**, a fight its intro. Neighbors ahead that share a name are one row, with one long mark from the first number to the last (core's `toStageRows`), so a name never shows twice in a row. A fight or a call splits them, and a stage the learner began keeps its own row.
+- **A stage opens on Learn**, a fight its intro. Neighbors that share a name and are all ahead or all done are one row, with one long mark from the first number to the last (core's `toStageRows`), so a name never shows twice in a row. A fight or a call splits them, and a stage under way keeps its own row.
 - **An exam's subjects, or a plan's modules, are tabs that stay under the bar,** each with its share. One shows only its stages; pressed again, it leads on to its own page, which its chevron says. A subject the plan leaves out leads straight to its page.
 - **What the plan asks or tells the learner now sits on the line, over their row** (new lessons on their way, a choice the exam leaves open, a change to undo). Past the flag, it's the next level and the certificate.
 - **Everything else about the plan is behind the "…":** its chapters or units, the exam and its date, skipped lessons, the tests that skip what they know, certificates, sharing, and what acts on the goal. The number opens what it counts.
