@@ -1,6 +1,6 @@
 import "server-only";
 import { getLocaleExampleSet } from "@/lib/public/examples/locale-example-sets";
-import { cutLevel } from "@zoonk/core/plans/path/cut-path-stages";
+import { cutLevel } from "@zoonk/core/plans/path/cut-level";
 import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 

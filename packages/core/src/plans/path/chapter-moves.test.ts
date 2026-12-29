@@ -3,6 +3,7 @@ import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { beforeEach, describe, expect, it } from "vitest";
 import { addEnglishChapter } from "../../library/curriculum/_test-utils/english-chapter";
+import { loadMilestoneCounts } from "../../milestones/award-milestones";
 import { languagePlanFixture } from "../_test-utils/language-plan";
 import { loadPlanChangeView } from "../_utils/owned-plan";
 import { addBackToPlan } from "../add-back-to-plan";
@@ -78,7 +79,7 @@ async function setup() {
     to,
   });
 
-  return { goalId: goal.id, move, planId: plan.id };
+  return { goalId: goal.id, move, planId: plan.id, userId: goal.userId };
 }
 
 /** The chapters of the lessons still to do, one entry a visit. */
@@ -168,6 +169,28 @@ describe("the learner's own order of chapters", () => {
     await refreshGoalPath({ goalId });
 
     await expect(readAhead(planId)).resolves.toStrictEqual(asked);
+  });
+
+  it("keeps the learner in the stage they're in, which moving its other chapters never beats", async () => {
+    const { goalId, move, planId, userId } = plan;
+
+    await apply({ goalId, moves: [move("Order a drink", "next")] });
+    await refreshGoalPath({ goalId });
+
+    const items = await db.query.planItems.findMany({
+      orderBy: { position: "asc" },
+      where: { kind: "lesson", planId },
+    });
+
+    const [studied, ...ahead] = items;
+
+    expect(studied?.status).toBe("done");
+
+    expect(ahead.slice(0, 5).map((item) => item.stage)).toStrictEqual(
+      ahead.slice(0, 5).map(() => studied?.stage),
+    );
+
+    await expect(loadMilestoneCounts(userId)).resolves.toMatchObject({ stages: 0 });
   });
 
   it("puts a chapter off to the end of its level, never past it", async () => {

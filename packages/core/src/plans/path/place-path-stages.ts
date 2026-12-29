@@ -66,6 +66,24 @@ function toSavedStops({
   });
 }
 
+/** The last stage the learner began and hadn't finished. */
+function findOpenStage({
+  saved,
+  startedItemIds,
+}: {
+  saved: readonly PathItem[];
+  startedItemIds: ReadonlySet<string>;
+}): number | null {
+  const lessons = saved.filter((item) => !isCloser(item));
+
+  const began = lessons.findLast(
+    ({ id, status }) => status === "done" || (id !== null && startedItemIds.has(id)),
+  );
+
+  const stage = began?.stage ?? null;
+  return lessons.some((item) => item.stage === stage && item.status === "todo") ? stage : null;
+}
+
 function findAnchor({
   index,
   placed,
@@ -263,6 +281,7 @@ export function placePathStages({
     items: lessons.map((lesson) => toCutLesson(lesson)),
     maxStage: lastStage,
     oneStage,
+    openStage: releasesStages ? findOpenStage({ saved, startedItemIds }) : null,
     openingKey,
     order,
     prerequisites,

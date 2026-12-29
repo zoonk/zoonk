@@ -1,31 +1,11 @@
-import { chunk } from "@zoonk/utils/chunk";
 import { type ChapterMoves, moveChapters } from "./chapter-moves";
 import { type ChapterLesson, type ChapterOrder, chapterKey } from "./chapter-turns";
+import { BLOCKS_PER_STAGE, cutLevel, fillStage } from "./cut-level";
 import { type CutPathStage, type LessonBlock, isReached, keepStages } from "./keep-stages";
 import { type Slice, lessonBlocks, runsOf } from "./lesson-blocks";
 import { type Closer, type SavedStop, listOpeningChapters } from "./opening-chapters";
 import { orderStageChapters } from "./order-stage-chapters";
 import { isAllSkipped } from "./path-stages";
-
-const BLOCKS_PER_STAGE = 3;
-
-/** Lessons of one course level, in path order, cut into blocks and the blocks into stages. */
-export function cutLevel<Item extends ChapterLesson>(items: Slice<Item>[]): CutPathStage<Item>[] {
-  const stages = chunk(lessonBlocks(items), BLOCKS_PER_STAGE);
-  const tail = stages.pop();
-  const previous = stages.at(-1);
-
-  if (previous && tail?.length === 1) {
-    previous.push(...tail);
-  } else if (tail) {
-    stages.push(tail);
-  }
-
-  return stages.map((blocks) => ({
-    blocks: blocks.map((lessons) => ({ items: lessons })),
-    id: null,
-  }));
-}
 
 /**
  * A closer is to do while a lesson it covers is, and never asked for when a test found them all
@@ -146,6 +126,8 @@ type StageInput<Item> = {
   oneStage?: boolean;
   /** The goal's lesson 1, which the learner may already be playing: it opens the path. */
   openingKey?: string | null;
+  /** A stage the learner is in that gave up its other lessons, which the next ones take the place of. */
+  openStage?: number | null;
   saved: readonly SavedStop[];
   prerequisites: ReadonlyMap<string, readonly string[]>;
   order: ChapterOrder;
@@ -226,6 +208,7 @@ function buildStages<Item extends ChapterLesson>({
   items,
   oneStage = false,
   openingKey,
+  openStage = null,
   order,
   prerequisites,
   saved,
@@ -267,9 +250,20 @@ function buildStages<Item extends ChapterLesson>({
     studiedSkillIds,
   });
 
-  return sections.flatMap(
-    ({ items: rows, stage }) => stage ?? levels(rows).flatMap((level) => cutLevel(level)),
-  );
+  const open = sections.findIndex(({ stage }) => stage !== null && stage.id === openStage);
+
+  return sections.flatMap(({ items: rows, stage }, index) => {
+    const next = sections[index + 1];
+    const previous = sections[index - 1]?.stage;
+
+    if (stage) {
+      return index === open && next?.stage === null
+        ? fillStage({ items: next.items, stage })
+        : stage;
+    }
+
+    return previous && index - 1 === open ? [] : levels(rows).flatMap((level) => cutLevel(level));
+  });
 }
 
 /**
@@ -309,6 +303,7 @@ export function cutPathStages<Item extends ChapterLesson>({
   items,
   oneStage,
   openingKey,
+  openStage,
   saved,
   prerequisites,
   order,
@@ -328,6 +323,7 @@ export function cutPathStages<Item extends ChapterLesson>({
     chapterMoves,
     items,
     oneStage,
+    openStage,
     openingKey,
     order,
     prerequisites,

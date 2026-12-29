@@ -2,7 +2,7 @@ import "server-only";
 import { type GoalKind, asc, db } from "@zoonk/db";
 import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
 import { mixSubjects } from "../path/chapter-order";
-import { cutLevel } from "../path/cut-path-stages";
+import { cutLevel } from "../path/cut-level";
 import { type CutPathStage } from "../path/keep-stages";
 import { runsOf } from "../path/lesson-blocks";
 import { orderStageChapters } from "../path/order-stage-chapters";
