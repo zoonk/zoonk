@@ -367,6 +367,11 @@ export const planItems = pgTable(
      * on screen is its place among the stages that hold a lesson. Null outside a stage.
      */
     stage: smallint(),
+    /**
+     * The stage a lesson is in or a closer follows: up to four lessons of one visit to a chapter. Its
+     * id comes from `plans.last_stage`, as `stage` does. Required once released.
+     */
+    stageId: smallint("stage_id"),
     status: planItemStatus()
       .default(sql`'todo'`)
       .notNull(),

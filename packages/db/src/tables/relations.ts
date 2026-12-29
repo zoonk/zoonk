@@ -744,6 +744,7 @@ export const relations = defineRelations(tables, (r) => ({
     drawings: r.many.lessonDrawings({ from: r.lessons.id, to: r.lessonDrawings.lessonId }),
     goFurtherCourse: r.one.courses({ from: r.lessons.goFurtherCourseId, to: r.courses.id }),
     homeChapter: r.one.chapters({ from: r.lessons.homeChapterId, to: r.chapters.id }),
+    icon: r.one.lessonIcons({ from: r.lessons.iconId, to: r.lessonIcons.id }),
     openingGoals: r.many.goals({ from: r.lessons.id, to: r.goals.openingLessonId }),
     organization: r.one.organizations({ from: r.lessons.organizationId, to: r.organizations.id }),
     owner: r.one.users({ from: r.lessons.ownerId, to: r.users.id }),
