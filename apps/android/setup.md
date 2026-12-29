@@ -49,7 +49,7 @@ Several agents share one machine (a Play Store AVD takes more of its memory than
 - Use existing AVDs (`emulator -list-avds`); don't create AVDs per task. `ZOONK_EMULATOR_GPU` overrides the GPU mode the launchers set. For an agent, boot with `-- --headless`, then attach the device tool to that serial. Shut yours down when done; the sweep reclaims orphaned `zoonk-test-*` emulators and idle ones unused for 2 hours.
 - Never sign an account into or set a screen lock on any AVD but `Play_Billing`: a PIN keeps every app but Android's own from starting, and the launch scripts stop on it. Play Billing checks that need the owner's license-tester Google account boot `Play_Billing` by name; its PIN is `1111` because the account's Workspace requires a screen lock.
 - Boot windowed only for TalkBack gestures; on macOS, run `pnpm dev:close-device-crash-alerts` before ending that task. If an emulator exits without `~/.cache/zoonk/sweep.log` listing it, run `pnpm dev:queue` before rebooting.
-- Run at most 2 emulators and at most 2 Gradle builds at once. Never run `./gradlew --stop`.
+- Run at most 2 emulators at once. The [build queue](../../.agents/guides/shared-machine.md#heavy-jobs-take-turns) decides how many Gradle builds go at once, so a bare `./gradlew` needs `pnpm dev:queue` too. Never run `./gradlew --stop`.
 
 ## Local API
 

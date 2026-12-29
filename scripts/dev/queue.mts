@@ -221,9 +221,9 @@ export async function waitForTurn({
     if (state.grantedAt !== undefined) {
       recordQueueEvent({
         at: new Date().toISOString(),
-        beside: state.beside,
         command,
         ranSec: roundTenth((performance.now() - state.grantedAt) / 1000),
+        startedBeside: state.beside,
         waitedSec: roundTenth(state.waited),
       });
     }
