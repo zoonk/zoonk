@@ -333,7 +333,10 @@ export function buildPath(input: BuildPathInput): BuiltPath {
 
   return {
     graph: input.graph,
-    heldKeys: listHeldKeys(input.lessons),
+    heldKeys: new Set([
+      ...listHeldKeys(input.lessons),
+      ...saved.flatMap((item) => (item.id && input.startedItemIds?.has(item.id) ? [item.key] : [])),
+    ]),
     items,
     lastStage,
     settings: input.settings,

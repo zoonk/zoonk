@@ -29,6 +29,10 @@ export function getEasyRoundKey({ id }: Pick<EasyRound, "id">): string {
   return `${EASY_ROUND_KEY}${id}`;
 }
 
+export function isEasyRoundKey(key: string): boolean {
+  return key.startsWith(EASY_ROUND_KEY);
+}
+
 /** The round a stop key names, while it's the one the learner's plan holds. */
 export function findEasyRound({
   settings,

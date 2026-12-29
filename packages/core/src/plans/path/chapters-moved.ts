@@ -10,23 +10,17 @@ type PathRow = Pick<PathItem, "chapterId" | "key" | "kind" | "skillId" | "status
 
 type MovedPath = { heldKeys: ReadonlySet<string>; items: readonly PathRow[] };
 
-/** The chapters with lessons to do, in path order: each once, however often the path returns to it. */
-function listOpenChapters({ heldKeys, items }: MovedPath): Map<string, PathRow> {
-  const open = items.filter(
-    (item) => LEARN_KINDS.has(item.kind) && item.status === "todo" && !heldKeys.has(item.key),
+/**
+ * The lessons of each chapter that can still move, in path order. A lesson the learner has open
+ * goes on first whatever moves, so it says nothing about what comes next.
+ */
+function listOpenChapters({ heldKeys, items }: MovedPath): Map<string, PathRow[]> {
+  return Map.groupBy(
+    items.filter(
+      (item) => LEARN_KINDS.has(item.kind) && item.status === "todo" && !heldKeys.has(item.key),
+    ),
+    chapterKey,
   );
-
-  const chapters = new Map<string, PathRow>();
-
-  for (const item of open) {
-    const key = chapterKey(item);
-
-    if (!chapters.has(key)) {
-      chapters.set(key, item);
-    }
-  }
-
-  return chapters;
 }
 
 /**
@@ -52,33 +46,37 @@ export async function readChaptersMoved({
 
   const [was, now] = [listOpenChapters(before), listOpenChapters(after)];
   const [wasNext] = was.keys();
-  const [isNext] = now.keys();
 
-  const isMovedTo = (to: (typeof moves)[number]["to"]) => {
-    const skillIds = new Set(moves.flatMap((move) => (move.to === to ? move.skillIds : [])));
-    return ({ skillId }: PathRow) => skillIds.has(skillId ?? "");
-  };
+  const listTopics = (chapters: ReadonlyMap<string, PathRow[]>) =>
+    new Set([...chapters.values()].flat().map((row) => row.skillId));
 
-  const [isAsked, isPutOff] = [isMovedTo("next"), isMovedTo("later")];
-  const asked = [...now].filter(([, row]) => isAsked(row));
-  const next = asked.length > 0 ? asked : [...now].filter(([key]) => key === isNext);
+  const [topicsBefore, topicsNow] = [listTopics(was), listTopics(now)];
 
-  const waiting = [...now].filter(
-    ([key, row]) => (key === wasNext && key !== isNext) || isPutOff(row),
-  );
+  /** The chapters asked to go one way that did, as the learner knows them. */
+  const listMoved = (to: (typeof moves)[number]["to"]) =>
+    moves.filter(({ skillIds, to: place }) => {
+      const leaves = skillIds.some((id) => topicsBefore.has(id) && !topicsNow.has(id));
+      return place === to && (to === "out" ? leaves : skillIds.some((id) => topicsNow.has(id)));
+    });
 
-  const out = [...was].filter(([key]) => !now.has(key));
+  const [asked, later, out] = [listMoved("next"), listMoved("later"), listMoved("out")];
+  const moved = new Set([...asked, ...later, ...out].flatMap((move) => move.skillIds));
+  const staying = [...now].filter(([, rows]) => rows.some((row) => !moved.has(row.skillId ?? "")));
+  const [isNext] = staying;
+  const interrupted = asked.length > 0 ? staying.filter(([key]) => key === wasNext) : [];
 
   const titles = await loadChapterTitles(
-    [...next, ...waiting, ...out].flatMap(([, { chapterId }]) => chapterId ?? []),
+    [...(isNext ? [isNext] : []), ...interrupted].flatMap(([, rows]) => rows[0]?.chapterId ?? []),
   );
 
-  const nameOf = ([, { chapterId, title }]: [string, PathRow]) =>
-    titles.get(chapterId ?? "") ?? title;
+  const nameOf = ([, [row]]: [string, PathRow[]]) =>
+    row ? [titles.get(row.chapterId ?? "") ?? row.title] : [];
+
+  const toTitles = (named: typeof moves) => [...new Set(named.map((move) => move.title))];
 
   return {
-    next: next.map((row) => nameOf(row)),
-    out: out.map((row) => nameOf(row)),
-    waiting: waiting.map((row) => nameOf(row)),
+    next: asked.length > 0 ? toTitles(asked) : staying.slice(0, 1).flatMap(nameOf),
+    out: toTitles(out),
+    waiting: [...interrupted.flatMap(nameOf), ...toTitles(later)],
   };
 }
