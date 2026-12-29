@@ -41,18 +41,19 @@ struct DayList<Item, Row: View>: View {
     }
 
     if items.count > Self.easyToSee {
-      SearchField(prompt: words.find, typed: $typed)
+      SearchField(prompt: words.find, typed: $typed).followsBlock()
       if !needs.isEmpty {
         FilterChips(groups: [Only.needs], selection: $only, name: words.title) { group in
           if group == nil {
             words.all
-            Text(items.count, format: .number)
+            Text(items.count, format: .number).fixedSize()
           } else {
             words.needs
-            Text(needs.count, format: .number)
+            Text(needs.count, format: .number).fixedSize()
           }
         }
         .listBlock()
+        .followsBlock()
       }
     }
 

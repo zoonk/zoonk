@@ -131,7 +131,7 @@ private struct ClassRow: View {
 /// Who's away, by name, each a way to their own page.
 private struct Missing: View {
   /// What a name's tap has over and under its line, over the row's own space.
-  private static let reach: CGFloat = 10
+  private static let reach: CGFloat = 8
 
   @Environment(SchoolRouter.self) private var router
 
