@@ -5027,7 +5027,7 @@ msgstr "Geçilmiş bir SQL sınavı: tarih, 20 soru, ipucu yok ve sınavın kaps
 #: src/components/marketing/pages/personal-page-ideas.tsx
 msgctxt "marketing.Dt02ZV"
 msgid "More than <em>a job title.</em>"
-msgstr "<em>Bir iş unvanından fazlası.</em>"
+msgstr "Bir unvandan <em>çok daha fazlası.</em>"
 
 #. Under “More than a job title.”
 #: src/components/marketing/pages/personal-page-ideas.tsx
