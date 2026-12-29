@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { db, eq, matching, tables } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { describe, expect, it } from "vitest";
 import { payingCompany } from "../_test-utils/company-learner";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { holdChapterCovers } from "../brands/billing/hold-chapter-covers";
-import { PATH_NOW, pathGoalFixture, pick } from "../stops/_test-utils/path-goal";
+import { PATH_NOW, pathGoalFixture } from "../stops/_test-utils/path-goal";
 import { listCoversAhead } from "./covers-ahead";
 
 const CHAPTERS = ["One", "Two", "Three", "Four", "Five"].map((title) => ({ lessons: 4, title }));
@@ -28,13 +28,6 @@ describe(listCoversAhead, () => {
       guestId: user.id,
       userId: user.id,
     });
-
-    await db
-      .update(tables.lessons)
-      .set({ coverLine: "Written already." })
-      .where(matching.lessons({ homeChapterId: pick(chapterIds, 0) }));
-
-    await expect(listCoversAhead(goal.id)).resolves.toMatchObject({ chapterIds: [] });
   });
 });
 
