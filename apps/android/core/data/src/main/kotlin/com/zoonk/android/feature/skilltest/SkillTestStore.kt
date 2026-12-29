@@ -23,6 +23,8 @@ import com.zoonk.api.models.SkillTestOptions
 import com.zoonk.api.models.SkillTestStart
 import com.zoonk.api.models.SkillTestText
 import com.zoonk.api.models.TrueFalseLabels
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -243,12 +245,35 @@ class SkillTestStore(
     ): SittingAnswer =
         save(id) { api.answer(it, id, SkillTestAnswer(answer.recode<Answer, QuestionAnswer>(), durationMs, UUID.fromString(itemId))) }
 
-    /** Saves the text so far, so it opens on another device; [isDone] hands it in. */
-    suspend fun text(
+    private val keeping = Mutex()
+    private var newest = 0
+
+    /**
+     * Saves the text so far, so it opens on another device. One save at a time, since each replaces the last whichever lands
+     * last; false for one that didn't save, or that newer words waiting behind it replaced.
+     */
+    suspend fun keepText(
         id: UUID,
         text: String,
-        isDone: Boolean,
-    ): SittingAnswer = save(id) { api.text(it, id, SkillTestText(isDone, text)) }
+    ): Boolean =
+        cache.save {
+            val session = cache.session.current
+            val asked = ++newest
+            keeping.withLock {
+                asked == newest && cache.session.current == session &&
+                    save(id) { api.text(it, id, SkillTestText(isDone = false, text)) } is SittingAnswer.Read
+            }
+        }
+
+    /** Hands the text in, without waiting for a save on its way: the server lets none replace it. */
+    suspend fun handInText(
+        id: UUID,
+        text: String,
+    ): SittingAnswer =
+        cache.save {
+            newest++
+            save(id) { api.text(it, id, SkillTestText(isDone = true, text)) }
+        }
 
     suspend fun talk(id: UUID): SittingAnswer = save(id) { api.talk(it, id) }
 

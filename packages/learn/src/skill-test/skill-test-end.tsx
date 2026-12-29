@@ -30,6 +30,7 @@ import { useSkillName } from "../language/_utils/use-skill-name";
 import { LearnLink } from "../learn-link";
 import { DoneSound } from "../session/story/result-story";
 import { TaskFrame, TaskMainButton, TaskMainLink } from "../shell/task-frame";
+import { QuestionMeter } from "./question-meter";
 import { useSkillTestName } from "./skill-test-names";
 import { type SkillTestPerson, type SkillTestView } from "./skill-test-types";
 import { toLocalDay } from "./to-local-day";
@@ -226,7 +227,7 @@ function NextTry({ retryAt }: { retryAt: string }) {
   );
 }
 
-/** What's left to learn, each a way in, and the day the next try opens. Never a mark. */
+/** What's left to learn, each a way in, how far a pass was, and the day the next try opens. */
 function SkillTestNotYet({
   exitHref,
   onLearn,
@@ -238,7 +239,7 @@ function SkillTestNotYet({
   result: SkillTestResult;
 }) {
   const t = useExtracted();
-  const { retryAt, skills, topics } = result;
+  const { retryAt, score, skills, topics } = result;
   const count = topics.length + skills.length;
   const first = topics.find((topic) => topic.lessonId !== null);
 
@@ -280,6 +281,7 @@ function SkillTestNotYet({
                 })}
           </span>
         </h1>
+        {score && <QuestionMeter {...score} />}
         {topics.length > 0 ? <TopicsToGo topics={topics} /> : <SkillsToGo skills={skills} />}
         {retryAt && <NextTry retryAt={retryAt} />}
       </StepCard>

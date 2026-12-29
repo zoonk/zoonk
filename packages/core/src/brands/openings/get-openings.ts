@@ -108,20 +108,13 @@ function findLines(openingId: string) {
 
 const PARAGRAPHS: ReadonlySet<string> = new Set(["about", "company"]);
 
-/** In the language asked for, or in the company's own while nobody translated it. */
-function readWord(
-  { words }: Awaited<ReturnType<typeof findLines>>[number],
-  { language, writtenIn }: { language: string | null; writtenIn: string | null },
-): string {
-  const word =
-    words.find((entry) => entry.language === language) ??
-    words.find((entry) => entry.language === writtenIn) ??
-    words[0];
+type ShownLine = Awaited<ReturnType<typeof findLines>>[number];
 
-  return word?.text ?? "";
+/** In whichever language there is, when nobody knows the one it was written in. */
+function readWord({ words }: ShownLine, language: string | null): string {
+  return (words.find((word) => word.language === language) ?? words[0])?.text ?? "";
 }
 
-/** Each line in the language asked for, or in the company's own while nobody translated it. */
 function toSections({
   language,
   lessons,
@@ -130,16 +123,16 @@ function toSections({
 }: {
   language: string | null;
   lessons: ReadonlyMap<string, number>;
-  lines: Awaited<ReturnType<typeof findLines>>;
+  lines: readonly ShownLine[];
   writtenIn: string | null;
 }): BrandOpeningSection[] {
   return OPENING_SECTIONS.flatMap((kind) => {
     const own = lines.filter(({ section }) => section === kind);
-    const listed = listItems(own.map((line) => readWord(line, { language: writtenIn, writtenIn })));
+    const listed = listItems(own.map((line) => readWord(line, writtenIn)));
 
     const shown = own.flatMap((line, index) => {
       const { id } = line;
-      const text = readWord(line, { language, writtenIn });
+      const text = readWord(line, language);
 
       return text
         ? [
@@ -201,8 +194,12 @@ export async function getBrandOpening({
     organizationId,
   });
 
-  const isTranslated = lines.some(({ words }) => words.some((word) => word.language === read));
-  const sections = toSections({ language: read, lessons, lines, writtenIn: opening.language });
+  // A line added since the last translation keeps the whole job in the company's own words.
+  const isTranslated =
+    lines.length > 0 && lines.every(({ words }) => words.some((word) => word.language === read));
+
+  const shownIn = isTranslated ? read : opening.language;
+  const sections = toSections({ language: shownIn, lessons, lines, writtenIn: opening.language });
   const job = groupByJob(open).find((group) => group.some(({ id }) => id === opening.id));
 
   return {
@@ -214,7 +211,7 @@ export async function getBrandOpening({
     isOpen: opening.status === "open",
     isPaidByCompany: Boolean(company.brandSite?.paysJobPrep && subscription),
     isSharedWithCompany: subscription !== null,
-    language: isTranslated ? read : opening.language,
+    language: shownIn,
     pay: toPay(opening),
     place: opening.place,
     places: toPlaces(job ?? [opening]),

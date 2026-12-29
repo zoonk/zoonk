@@ -91,7 +91,7 @@ fun JobScreen(
             }
         val known by app.brands.knownLines[shown.id].collectShown()
         val people by app.people.list[PeopleList.Job(job.brandSlug, job.slug)].collectShown()
-        CompanyPlanVisit(plan, company, app, navigator)
+        CompanyPlanVisit(plan, company, isHiring = true, app, navigator)
         val isOpen = shown.isOpen && plan.stop != CompanyPlanStop.Closed
         JobPage(
             job = shown,
@@ -142,7 +142,7 @@ internal fun JobPage(
             if (isOpen) {
                 BottomBar(
                     columnWidth = BRAND_COLUMN_WIDTH,
-                    note = companyPlanNote(plan.stop.takeIf { !plan.asksConsent }),
+                    note = jobPlanNote(plan, company.name, job),
                     noteRoom = room,
                 ) {
                     TaskActions { main -> JobActions(job, plan, onApply, navigate, main) }

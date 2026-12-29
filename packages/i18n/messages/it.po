@@ -191,6 +191,11 @@ msgctxt "2L0HS4"
 msgid "Go to today’s practice"
 msgstr "Vai all’esercitazione di oggi"
 
+#. How to describe a project.
+msgctxt "2R8o7j"
+msgid "A photo and a sentence are enough."
+msgstr "Bastano una foto e una frase."
+
 msgctxt "2SkYI9"
 msgid "More speaking practice calls"
 msgstr "Più conversazioni di allenamento"
@@ -1077,6 +1082,11 @@ msgctxt "JCFRn7"
 msgid "They say: {arg1}"
 msgstr "Dice: {arg1}"
 
+#. Projects that show a skill.
+msgctxt "JE00YD"
+msgid "Projects you used it in"
+msgstr "Progetti in cui hai usato questa competenza"
+
 #. A belt's color and the level reached on it, beside the belt itself.
 msgctxt "JIXAyw"
 msgid "Purple {arg1}"
@@ -1534,6 +1544,11 @@ msgstr "Ci vorrà un minuto o due. Le tue prime lezioni appariranno qui appena s
 msgctxt "R9pUqj"
 msgid "Choose a mock exam"
 msgstr "Scegli una simulazione d’esame"
+
+#. Test of the named skill.
+msgctxt "RNELxm"
+msgid "{arg1} test"
+msgstr "Test di {arg1}"
 
 #. Recovery guidance when catalog content is temporarily unavailable.
 msgctxt "Ra9Wzu"
@@ -2594,7 +2609,6 @@ msgid "The answer didn’t load"
 msgstr "La risposta non si è caricata"
 
 #. Opens the site where a company can claim its page.
-#. On the page of a company nobody runs yet, to someone who works there.
 msgctxt "h39cio"
 msgid "Claim this page"
 msgstr "Rivendica questa pagina"
@@ -2613,6 +2627,11 @@ msgstr "{count, plural, one {Fai una breve pausa. Puoi riprovare tra {arg1} minu
 msgctxt "hQgTIk"
 msgid "{count, plural, one {about {arg1} of {arg2} line · the end won’t be read} other {about {arg1} of {arg2} lines · the end won’t be read}}"
 msgstr "{count, plural, one {circa {arg1} righe su {arg2} · la parte finale non verrà letta} many {circa {arg1} righe su {arg2} · la parte finale non verrà letta} other {circa {arg1} righe su {arg2} · la parte finale non verrà letta}}"
+
+#. A project on an empty page.
+msgctxt "hQkKZf"
+msgid "Something you made or did"
+msgstr "Qualcosa che hai fatto o realizzato"
 
 #. The reader opened on a tab without maps that open
 msgctxt "h_Amyt"
@@ -3474,6 +3493,11 @@ msgstr "Non siamo riusciti a farti accedere. Riprova o scrivi a hello@zoonk.com.
 msgctxt "yqmoOq"
 msgid "We’ll make a new plan for {arg1}. Finished lessons stay done."
 msgstr "Creeremo un nuovo piano con {arg1} come paese. Le lezioni già completate restano tali."
+
+#. An empty list of interests.
+msgctxt "yub-rt"
+msgid "What you like to read, watch and do"
+msgstr "Cosa ti piace leggere, guardare e fare"
 
 #. On a written task the learner skipped, opened again from a link.
 msgctxt "yzLzip"

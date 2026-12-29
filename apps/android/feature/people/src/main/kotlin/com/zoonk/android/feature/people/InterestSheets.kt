@@ -90,6 +90,7 @@ internal fun InterestSheet(
     fun show(
         isShown: Boolean,
         isOnProductPage: Boolean,
+        row: String,
     ) = pages.change(
         PageChange.Visibility(
             PageVisibilityInput(
@@ -106,6 +107,7 @@ internal fun InterestSheet(
             )
         },
         typed,
+        row,
     )
 
     EditSheet(
@@ -132,18 +134,16 @@ internal fun InterestSheet(
         PageField(title, pages, PageLimits.INTEREST, label = stringResource(R.string.people_interest_name))
         PageField(line, pages, PageLimits.INTEREST_LINE, label = stringResource(R.string.people_interest_by))
         Column {
-            SwitchLine(stringResource(R.string.people_on_your_page), interest.isShown) {
-                show(
-                    it,
-                    isOnProductPage =
-                        it && interest.isOnProductPage,
-                )
+            SwitchLine(stringResource(R.string.people_on_your_page), interest.isShown, pages.rowProblems[sheet.id]) {
+                show(it, isOnProductPage = it && interest.isOnProductPage, row = sheet.id)
             }
             if (product != null && interest.isShown) {
+                val row = "${sheet.id}:product"
                 SwitchLine(
                     stringResource(R.string.people_on_product_page, product.name),
                     interest.isOnProductPage,
-                ) { show(isShown = true, it) }
+                    pages.rowProblems[row],
+                ) { show(isShown = true, it, row) }
             }
         }
     }
@@ -200,6 +200,7 @@ internal fun AddInterestSheet(
         kind: InterestKind,
         line: String? = null,
         productId: UUID? = null,
+        isTyped: Boolean = false,
     ) {
         val id = UUID.randomUUID()
         pages.change(
@@ -214,21 +215,21 @@ internal fun AddInterestSheet(
                     )
                 }
             },
-            typed = listOf(title),
+            typed = if (isTyped) listOf(title) else emptyList(),
         )
     }
-    // What was refused comes back to be changed, unless they're typing the next one.
-    ActOn(pages.refusedInterest) { if (typed.words.isEmpty()) typed.setTextAndPlaceCursorAtEnd(it) }
+    // What didn't save comes back to its field, unless they're typing the next one.
+    ActOn(pages.unsavedInterest) { if (typed.words.isEmpty()) typed.setTextAndPlaceCursorAtEnd(it) }
 
     val addTyped = {
         val title = typed.words
         if (title.isNotEmpty()) {
             typed.clearText()
-            add(title, kind)
+            add(title, kind, isTyped = true)
         }
     }
 
-    TitledSheet(stringResource(R.string.people_add_to_page), onDismiss = pages::close) {
+    TitledSheet(stringResource(R.string.people_add_interest), onDismiss = pages::close) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             KindPicker(kind) { kind = it }
             AddField(isReady = typed.words.isNotEmpty(), isBusy = false, onAdd = addTyped) { modifier ->

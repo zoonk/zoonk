@@ -176,12 +176,12 @@ describe(importCv, () => {
     );
   });
 
-  it("adds nothing from a file with no words, or one that isn't a CV", async () => {
+  it("tells a file it couldn't read from one with nothing to add", async () => {
     const user = await userFixture();
     vi.mocked(openCv).mockResolvedValueOnce(null);
 
     await expect(importCv({ cv: cvOf(user.id), onStep })).resolves.toStrictEqual({
-      status: "nothing",
+      status: "unreadable",
     });
 
     mockReading({ links: [], projects: [], roles: [], skills: [] });

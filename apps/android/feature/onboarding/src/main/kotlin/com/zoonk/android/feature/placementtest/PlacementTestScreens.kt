@@ -123,7 +123,7 @@ internal fun ColumnScope.TestOffer(
         ) {
             cards.forEach { option ->
                 TestOfferCard(
-                    label = option.label,
+                    label = AnnotatedString(option.label),
                     line = option.line?.let(::AnnotatedString),
                     kind = option.kind,
                     minutes = option.minutes,

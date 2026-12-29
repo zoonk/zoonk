@@ -39,6 +39,7 @@ import com.zoonk.android.data.recode
 import com.zoonk.android.feature.audio.MicrophoneOffNote
 import com.zoonk.android.feature.livecall.CallSoFar
 import com.zoonk.android.feature.livecall.LiveCall
+import com.zoonk.android.feature.livecall.LiveCallClient
 import com.zoonk.android.feature.livecall.LiveCallFailure
 import com.zoonk.android.feature.livecall.LiveCallPhase
 import com.zoonk.android.feature.livecall.LiveCallState
@@ -54,12 +55,25 @@ import com.zoonk.android.ui.components.ICON_BUTTON_SHAPE
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.scaffold.TaskExitConfirmation
 import com.zoonk.api.models.LanguageConversation
 import com.zoonk.api.models.LanguageConversationIntro
+import com.zoonk.api.models.LanguageConversationTurn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import java.util.UUID
+
+/** Nothing is checked while they talk: a test's call is graded whole, once it's handed in. */
+private class SkillTestCalls(
+    calls: LiveCallClient,
+) : LiveCallClient by calls {
+    override suspend fun checkObjectives(
+        connectionId: UUID,
+        turns: List<LanguageConversationTurn>,
+    ) = null
+}
 
 /** The call of a language's test. Nothing of it is saved from here: our server hears it for itself. */
 internal class SkillTestTalkViewModel(
@@ -138,7 +152,7 @@ fun SkillTestTalk(
                 newCall = { task, soFar ->
                     LiveCall(
                         task,
-                        LiveConversationCalls(conversation.id, app.api, app.cache),
+                        SkillTestCalls(LiveConversationCalls(conversation.id, app.api, app.cache)),
                         app.callTransports,
                         app.scope,
                         app.analytics,
@@ -183,10 +197,7 @@ private fun Caller(
     val character = conversation.character
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         CharacterAvatar(character.name, talking = isTalking, side = 112.dp)
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(character.name, style = MaterialTheme.typography.titleLarge)
-            Text(character.role, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-        }
+        Text(character.name, style = MaterialTheme.typography.titleLarge)
     }
 }
 
@@ -233,7 +244,7 @@ private fun Live(
 ) {
     val left = (test.conversation.talkSeconds - state.elapsedSeconds).coerceAtLeast(0)
     val asks =
-        if (ringsFirst(state.phase, call.continuing) || left <= NEARLY_OVER_SECONDS) {
+        if (!state.isOpen || ringsFirst(state.phase, call.continuing) || left <= NEARLY_OVER_SECONDS) {
             null
         } else {
             TaskExitConfirmation(
@@ -280,21 +291,27 @@ private fun LiveBar(
 ) = Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
     Column(Modifier.weight(1f)) { CallTurn(state, conversation.character.name, parts = emptyList()) }
     val isRinging = state.phase == LiveCallPhase.Connecting && !state.reconnecting
-    if (state.phase == LiveCallPhase.Live) {
-        FilledTonalIconToggleButton(
-            checked = state.muted,
-            onCheckedChange = { onMute() },
-            modifier = Modifier.size(CONTROL_SIZE),
-            shape = ICON_BUTTON_SHAPE,
-            colors = muteColors(),
-        ) {
-            Icon(
-                painterResource(if (state.muted) R.drawable.ic_mic_off else R.drawable.ic_mic),
-                contentDescription = stringResource(R.string.conversation_mute),
-            )
-        }
+    val isLive = state.phase == LiveCallPhase.Live
+    // Both hold their room from the first ring to the end, so the words beside them wrap alike and nothing on the page moves.
+    FilledTonalIconToggleButton(
+        checked = state.muted,
+        onCheckedChange = { onMute() },
+        modifier = Modifier.size(CONTROL_SIZE).then(if (isLive) Modifier else Modifier.reservesRoom()),
+        enabled = isLive,
+        shape = ICON_BUTTON_SHAPE,
+        colors = muteColors(),
+    ) {
+        Icon(
+            painterResource(if (state.muted) R.drawable.ic_mic_off else R.drawable.ic_mic),
+            contentDescription = stringResource(R.string.conversation_mute),
+        )
     }
-    OutlinedButton(onClick = onEnd, leadingIcon = { ButtonIcon(R.drawable.ic_call_end) }) {
+    OutlinedButton(
+        onClick = onEnd,
+        modifier = if (state.isOpen) Modifier else Modifier.reservesRoom(),
+        enabled = state.isOpen,
+        leadingIcon = { ButtonIcon(R.drawable.ic_call_end) },
+    ) {
         Text(stringResource(if (isRinging) R.string.conversation_cancel else R.string.conversation_end))
     }
 }

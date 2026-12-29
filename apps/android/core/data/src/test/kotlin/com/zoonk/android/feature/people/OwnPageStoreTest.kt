@@ -4,17 +4,13 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.FakeSession
-import com.zoonk.android.data.knownValue
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.onboarding.PickedFile
-import com.zoonk.api.models.InterestSuggestion
-import com.zoonk.api.models.OwnPage
-import com.zoonk.api.models.OwnPageChange
+import com.zoonk.api.models.OwnAddresses
 import com.zoonk.api.models.OwnShare
+import com.zoonk.api.models.PageAddress
 import com.zoonk.api.models.PageDetailsInput
-import com.zoonk.api.models.PageMission
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
@@ -27,8 +23,9 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.UUID
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class OwnPageStoreTest {
@@ -98,6 +95,22 @@ class OwnPageStoreTest {
         }
 
     @Test
+    fun aChangeThatSavedThoughItsAnswerWasLostIsShown() =
+        runTest(dispatcher) {
+            val reading = launch { store.page.shown.collect {} }
+            advanceUntilIdle()
+            val change = async { store.change(line("One"), showing("One")) }
+            advanceUntilIdle()
+            api.page = api.page.copy(line = "One")
+            api.refuse(ApiException(ApiError.Network))
+            advanceUntilIdle()
+
+            assertEquals(PageOutcome.Failed, change.await())
+            assertEquals("One", shown.line)
+            reading.cancel()
+        }
+
+    @Test
     fun aChangeStillWaitingItsTurnNeverReachesTheNextAccountsPage() =
         runTest(dispatcher) {
             val reading = launch { store.page.shown.collect {} }
@@ -117,55 +130,56 @@ class OwnPageStoreTest {
             assertEquals(emptyList<Any>(), store.edits.value)
             reading.cancel()
         }
-}
 
-private class FakeOwnPageApi : OwnPageApi {
-    private var page = knownValue<OwnPage>("OwnPage.state").copy(line = "Before")
-    private var gate = CompletableDeferred<Unit>()
+    @Test
+    fun waitingForWhatIsOnItsWaySaysWhetherAllOfItSavedOneMadeMeanwhileToo() =
+        runTest(dispatcher) {
+            assertTrue(store.untilSaved())
+            launch { store.change(line("One"), showing("One")) }
+            val all = async { store.untilSaved() }
+            advanceUntilIdle()
+            launch { store.change(line("Two"), showing("Two")) }
+            advanceUntilIdle()
 
-    /** What reached the server, in order. */
-    val lines = mutableListOf<String?>()
-
-    fun answer() = gate.complete(Unit)
-
-    fun refuse(error: ApiException) = gate.completeExceptionally(error)
-
-    override suspend fun page(session: AuthenticatedSession) = page
-
-    override suspend fun change(
-        session: AuthenticatedSession,
-        change: PageChange,
-    ): OwnPageChange {
-        val line = (change as PageChange.Details).input.line
-        lines += line
-        val answer = gate
-        try {
-            answer.await()
-        } finally {
-            gate = CompletableDeferred()
+            api.answer()
+            advanceUntilIdle()
+            assertFalse(all.isCompleted)
+            api.refuse(ApiException(ApiError.Network))
+            advanceUntilIdle()
+            assertFalse(all.await())
         }
-        page = page.copy(line = line)
-        return OwnPageChange(changed = true, id = null, page = page)
-    }
 
-    override suspend fun share(session: AuthenticatedSession): OwnShare = error("Not read here")
+    @Test
+    fun theCodeOfANameTheyLeftIsNotOfTheirPageWhileTheNewOneCannotBeRead() =
+        runTest(dispatcher) {
+            fun address(name: String) = PageAddress(label = "zoonk.com/@$name", url = "https://zoonk.com/@$name")
 
-    override suspend fun interestSuggestions(session: AuthenticatedSession): List<InterestSuggestion> = emptyList()
+            fun named(name: String) =
+                api.page.copy(addresses = OwnAddresses(address(name), site = null, siteState = OwnAddresses.SiteState.NEEDS_PLUS))
+            api.page = named("ana")
+            api.share = { OwnShare(address("ana"), code = emptyList()) }
+            val reading = launch { store.page.shown.collect {} }
+            val sharing = launch { store.share.shown.collect {} }
+            advanceUntilIdle()
 
-    override suspend fun mission(session: AuthenticatedSession): PageMission? = null
+            fun isTheirs() =
+                store.share.state.value.value!!
+                    .isFor(store.page.state.value.value!!, store.share.freshState.value)
+            assertTrue(isTheirs())
 
-    override suspend fun skipMission(session: AuthenticatedSession) = Unit
+            api.page = named("ana_maria")
+            api.share = { throw ApiException(ApiError.Network) }
+            cache.invalidate(setOf(DataDomain.UserSession))
+            advanceUntilIdle()
+            assertFalse(isTheirs())
 
-    override suspend fun importCv(
-        session: AuthenticatedSession,
-        file: PickedFile,
-    ) = error("Not sent here")
+            api.share = { OwnShare(address("ana_maria"), code = emptyList()) }
+            store.share.refresh()
+            advanceUntilIdle()
+            assertTrue(isTheirs())
+            reading.cancel()
+            sharing.cancel()
+        }
 
-    override suspend fun askWorkCode(
-        session: AuthenticatedSession,
-        roleId: UUID,
-        email: String,
-    ) = error("Not sent here")
-
-    override suspend fun askForReview(session: AuthenticatedSession) = Unit
+    private val FakeOwnPageApi.lines get() = changes.map { (it as PageChange.Details).input.line }
 }

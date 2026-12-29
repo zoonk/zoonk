@@ -458,6 +458,36 @@ SELECT kept.user_id, handover.organization_id, handover.id, kept.followed_at, ke
 FROM brand_handover_agreements kept JOIN brand_handovers handover ON handover.id = kept.handover_id
 WHERE kept.followed_at IS NOT NULL;
 
+-- Only an open job's posting is read again, so any other keeps the requirements it showed, line by line.
+WITH kept AS MATERIALIZED (
+  SELECT uuidv7() AS line_id, opening.id AS opening_id, opening.asks, own.language, said.place
+  FROM brand_openings opening
+  LEFT JOIN sources source ON source.id = opening.source_id
+  LEFT JOIN brand_sites site ON site.organization_id = opening.organization_id
+  CROSS JOIN LATERAL (
+    SELECT entry.key AS language, entry.value AS texts
+    FROM jsonb_each(CASE jsonb_typeof(opening.asks) WHEN 'object' THEN opening.asks ELSE '{}' END) entry
+    WHERE entry.value <> '[]'
+    ORDER BY entry.key IS NOT DISTINCT FROM source.language DESC,
+      entry.key IS NOT DISTINCT FROM site.languages[1] DESC, entry.key
+    LIMIT 1
+  ) own
+  CROSS JOIN LATERAL jsonb_array_elements_text(own.texts) WITH ORDINALITY said (text, place)
+  WHERE opening.status <> 'open' OR opening.source_id IS NULL OR opening.posting_url IS NULL
+), written_in AS (
+  UPDATE brand_openings opening SET language = kept.language
+  FROM kept WHERE kept.opening_id = opening.id
+), lines AS (
+  INSERT INTO opening_lines (id, opening_id, section, position)
+  SELECT line_id, opening_id, 'asks', place - 1 FROM kept
+)
+INSERT INTO opening_line_words (line_id, language, text)
+SELECT kept.line_id, entry.key, said.text
+FROM kept
+CROSS JOIN LATERAL jsonb_each(kept.asks) entry
+CROSS JOIN LATERAL jsonb_array_elements_text(entry.value) WITH ORDINALITY said (text, place)
+WHERE said.place = kept.place;
+
 -- The page's history says the same in the new shapes, so an old change can still be read and undone.
 UPDATE content_fixes fix SET changes = moved.changes
 FROM (

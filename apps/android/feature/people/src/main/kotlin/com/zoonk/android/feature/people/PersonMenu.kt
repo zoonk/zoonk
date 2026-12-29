@@ -162,7 +162,7 @@ private fun ReportSheet(
 ) {
     val report =
         viewModel(key = "report-${target.path}") { ReportViewModel(app.people, ReportedPage(target.username, target.projectId)) }
-    var reason by rememberSaveable { mutableStateOf(ReportInput.Reason.IMPERSONATION) }
+    var reason by rememberSaveable { mutableStateOf<ReportInput.Reason?>(null) }
     val words = rememberTextFieldState()
     val isOther = reason == ReportInput.Reason.OTHER
     VisitOf(report.visit)
@@ -177,9 +177,9 @@ private fun ReportSheet(
         footer = {
             SheetFooter(failure = stringResource(R.string.people_save_failed).takeIf { report.failed }) {
                 Button(
-                    onClick = { report.send(reason, if (isOther) words.text.trim().toString() else "") },
+                    onClick = { reason?.let { report.send(it, if (isOther) words.text.trim().toString() else "") } },
                     modifier = Modifier.fillMaxWidth(),
-                    enabled = !isOther || words.text.isNotBlank(),
+                    enabled = reason != null && (!isOther || words.text.isNotBlank()),
                     busy = report.isSending,
                     size = ButtonSize.Large,
                 ) { Text(stringResource(R.string.people_report)) }

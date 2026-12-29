@@ -144,8 +144,8 @@ private fun Requirements(
             ListRow(
                 headline = { ReadingText(line.text, style = style) },
                 headlineStyle = style,
-                // Kept where nothing's learned, so every line starts on one edge and a check moves none when it arrives.
-                leading = { if (isKnown) StatusMark(MarkStatus.Done, contentDescription = learned) else Box(Modifier) },
+                // The other lists' dot until the learner's check takes its place, which moves no line.
+                leading = { if (isKnown) StatusMark(MarkStatus.Done, contentDescription = learned) else Dot() },
                 meta = if (!isKnown && line.lessons > 0) ({ Text(lessonCount(line.lessons.toInt())) }) else null,
             )
         }

@@ -3,6 +3,7 @@
 import { type TrueFalseLabels } from "@zoonk/core/library/exams/true-false-labels";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { usePreloadSorting } from "../_components/sortable-list";
 import { TaskHeaderTitle } from "../_components/task-header";
 import { TestWaysOut } from "../_components/test-ways-out";
 import { useQuestionClock } from "../_utils/use-activity-clock";
@@ -74,6 +75,7 @@ export function ChoiceQuestionsRun<Question extends ChoiceQuestionView>({
   const itemId = question?.itemId ?? null;
   const saves = useAnswerSaves(onAnswer);
   usePreloadMath(questions);
+  usePreloadSorting(questions);
 
   useScreenAtTop(itemId);
 

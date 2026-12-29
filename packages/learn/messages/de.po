@@ -1743,6 +1743,12 @@ msgctxt "hAInJW"
 msgid "{title}, page {page}"
 msgstr "{title}, Seite {page}"
 
+#. When the browser refuses to copy something that's on screen, such as an address.
+#: src/_utils/use-copy.ts
+msgctxt "EDoR8j"
+msgid "That didn’t copy. Select it instead."
+msgstr "Das ließ sich nicht kopieren. Markiere es stattdessen."
+
 #: src/_utils/use-format-number.ts
 msgctxt "SryZKb"
 msgid "{count, plural, =0 {seconds} one {second} other {seconds}}"
@@ -1768,6 +1774,12 @@ msgstr "Bandwert {score}"
 msgctxt "zU_q1N"
 msgid "Link copied"
 msgstr "Link kopiert"
+
+#: src/_utils/use-share-link.ts
+#: src/mind-maps/own-map-controls.tsx
+msgctxt "q5ea5K"
+msgid "We couldn’t copy the link."
+msgstr "Der Link konnte nicht kopiert werden."
 
 #. [skill-status] A status indicating that the learner is currently acquiring the skill.
 #: src/_utils/use-state-label.ts
@@ -3737,7 +3749,6 @@ msgid "Not saved yet. It’s kept on this device."
 msgstr "Noch nicht gespeichert. Die Antwort bleibt auf diesem Gerät."
 
 #: src/essay/essay-word-count.tsx
-#: src/skill-test/skill-test-start.tsx
 #: src/skill-test/skill-test-writing.tsx
 #: src/writing/writing-editor.tsx
 msgctxt "-8LNI4"
@@ -12641,6 +12652,12 @@ msgctxt "goalSwitcher.o1VjoE"
 msgid "We couldn’t switch goals. Try again."
 msgstr "Wir konnten das Ziel nicht wechseln. Versuch es noch einmal."
 
+#. Read by screen readers for a bar with a part for each question of a test, its right ones filled.
+#: src/skill-test/question-meter.tsx
+msgctxt "9dlw6A"
+msgid "{right, number} of {total, number} right"
+msgstr "{right, number} von {total, number} richtig"
+
 #. Under “Calls are paused”, in a speaking test: a problem on our side, and the test waits for its call.
 #. Under “Leave the test?”, in a test whose clock is stopped.
 #: src/skill-test/skill-test-call-stopped.tsx
@@ -12710,7 +12727,6 @@ msgstr "Du hast bestanden"
 
 #. Beside a date: when somebody can take a test again.
 #: src/skill-test/skill-test-end.tsx
-#: src/skill-test/skill-test-start.tsx
 msgctxt "17e32E"
 msgid "Your next try"
 msgstr "Dein nächster Versuch"
@@ -12803,6 +12819,12 @@ msgctxt "eF6aGp"
 msgid "Read and listen"
 msgstr "Lesen und Hören"
 
+#. Beside “Write”, before a test: how long the text has to be.
+#: src/skill-test/skill-test-start.tsx
+msgctxt "s95Pa5"
+msgid "At least {count, plural, one {# word} other {# words}}"
+msgstr "Mindestens {count, plural, one {# Wort} other {# Wörter}}"
+
 #: src/skill-test/skill-test-start.tsx
 msgctxt "zEYkgY"
 msgid "Talk"
@@ -12826,11 +12848,11 @@ msgctxt "0UObG8"
 msgid "Your text is kept on this device."
 msgstr "Dein Text bleibt auf diesem Gerät gespeichert."
 
-#. Under a text somebody writes in a test: how many words it has, of how many it needs.
+#. Under a text somebody writes in a test: how many words it has so far, and the fewest it needs.
 #: src/skill-test/skill-test-writing.tsx
-msgctxt "P4LysG"
-msgid "{count, number} of {total, plural, one {# word} other {# words}}"
-msgstr "{count, number} von {total, plural, one {# Wort} other {# Wörtern}}"
+msgctxt "wFhS3A"
+msgid "{count, number} of at least {total, plural, one {# word} other {# words}}"
+msgstr "{count, number} von mindestens {total, plural, one {# Wort} other {# Wörtern}}"
 
 #: src/speech/heard-word.tsx
 msgctxt "xdf2SR"

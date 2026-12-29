@@ -10,3 +10,8 @@ export function toWebAddress(typed: string): string | null {
   const { hostname, href } = new URL(address);
   return hostname.includes(".") && !/\s/u.test(text) ? href : null;
 }
+
+/** A saved web address as people read it. */
+export function toAddressLabel(url: string): string {
+  return url.replace(/^https:\/\/(?:www\.)?/u, "").replace(/\/$/u, "");
+}

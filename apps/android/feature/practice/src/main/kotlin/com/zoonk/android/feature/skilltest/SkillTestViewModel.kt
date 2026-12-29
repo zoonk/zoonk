@@ -12,10 +12,15 @@ import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.DraftHandle
+import com.zoonk.android.data.Visit
+import com.zoonk.android.feature.people.OwnPageStore
+import com.zoonk.android.feature.people.PageChange
+import com.zoonk.android.feature.people.PageOutcome
 import com.zoonk.android.feature.practice.AnswerSender
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.QuestionClock
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.PageVisibilityInput
 import com.zoonk.api.models.SkillTest
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -41,6 +46,7 @@ internal enum class SittingPart { Opening, Question, Writing, Talk, Pause, Resul
 internal class SkillTestViewModel(
     private val id: UUID,
     private val store: SkillTestStore,
+    private val page: OwnPageStore,
     private val draft: DraftHandle<String>?,
     handle: SavedStateHandle,
     private val now: () -> Long = SystemClock::elapsedRealtime,
@@ -103,11 +109,38 @@ internal class SkillTestViewModel(
     var text by mutableStateOf<String?>(null)
         private set
 
-    private var unsent: SentAnswer? = null
+    private var unsent by mutableStateOf<SentAnswer?>(null)
+    private var owesText by mutableStateOf(false)
+
+    /** The answer or the text they last sent hasn't been taken yet, so nothing is graded without it. */
+    val owesAnswer get() = unsent != null || owesText
+
     private var unsaved = false
+
+    /** Which edit the text is at, so only the save that has its last one lets go of what this device keeps. */
+    private var edits = 0
+    private var reading: Job? = null
     private var saving: Job? = null
     private var clock: Job? = null
     val questionClock = QuestionClock(now)
+
+    /** The time is up, or everything is in, and nothing on screen goes on. A call is heard out, whatever the clock says. */
+    val waitsForResult
+        get() =
+            sitting?.stage == SkillTest.Stage.FINISH || isTimeUp ||
+                (isOver && sitting?.stage == SkillTest.Stage.SPEAKING && !isTalking)
+
+    val visit = Visit()
+
+    var isShowing by mutableStateOf(false)
+        private set
+
+    /** Their page has the skill now. */
+    val shown = visit.outcome<Unit>()
+
+    private val notShown = visit.outcome<Unit>()
+
+    val hasNotShown get() = notShown.value != null
 
     init {
         open()
@@ -131,6 +164,12 @@ internal class SkillTestViewModel(
         val next = (answer as? SittingAnswer.Read)?.sitting ?: return false
         show(next)
         return true
+    }
+
+    /** A read still on its way is from before this, so it never takes the test back. */
+    private fun begin(part: SittingPart) {
+        reading?.cancel()
+        busy = part
     }
 
     private suspend fun show(next: SkillTest) {
@@ -183,7 +222,10 @@ internal class SkillTestViewModel(
                 if (!text.isNullOrBlank() && busy == null) sendWords()
             }
 
-            else -> {}
+            // A call that's on ends by itself, and its last words are handed in then.
+            else -> {
+                return
+            }
         }
         isTimeUp = true
     }
@@ -214,7 +256,7 @@ internal class SkillTestViewModel(
     /** The last answer opens the result with it, on the button that sent it. */
     private suspend fun sendUnsent() {
         val sent = unsent ?: return
-        busy = SittingPart.Question
+        begin(SittingPart.Question)
         val answered = store.answer(id, sent.itemId, sent.answer, sent.durationMs)
         val isLast = (answered as? SittingAnswer.Read)?.sitting?.stage == SkillTest.Stage.FINISH && !isOver
         val finished = if (isLast) finishSitting() as? SittingAnswer.Read else null
@@ -229,6 +271,7 @@ internal class SkillTestViewModel(
     fun write(words: String) {
         if (words == text) return
         text = words
+        edits++
         unsaved = true
         saveSoon()
     }
@@ -253,19 +296,22 @@ internal class SkillTestViewModel(
             }
     }
 
-    /** Never while the clock is stopped, which a save would start again. */
-    private suspend fun saveText() {
-        val words = text ?: return
-        if (!unsaved || sitting?.stage != SkillTest.Stage.WRITING || busy != null) return
-        if (store.text(id, words, isDone = false) is SittingAnswer.Read && text == words) {
-            unsaved = false
-            draft?.remove()
-        }
-    }
-
     fun saveNow() {
         saving?.cancel()
-        saving = viewModelScope.launch { saveText() }
+        saveText()
+    }
+
+    /** Never while the clock is stopped, which a save would start again. */
+    private fun saveText() {
+        val words = text ?: return
+        val edit = edits
+        if (!unsaved || sitting?.stage != SkillTest.Stage.WRITING || busy != null) return
+        viewModelScope.launch { if (store.keepText(id, words) && edit == edits) settleText() }
+    }
+
+    private suspend fun settleText() {
+        unsaved = false
+        draft?.remove()
     }
 
     fun sendText() {
@@ -276,16 +322,18 @@ internal class SkillTestViewModel(
     private suspend fun sendWords() {
         val words = text ?: return
         saving?.cancel()
-        busy = SittingPart.Writing
-        val isSent = keep(store.text(id, words, isDone = true))
-        if (isSent) {
-            unsaved = false
-            draft?.remove()
+        owesText = true
+        begin(SittingPart.Writing)
+        val isTaken = keep(store.handInText(id, words)) && sitting?.stage != SkillTest.Stage.WRITING
+        if (isTaken) {
+            owesText = false
+            settleText()
         }
-        done(isSent)
+        done(isTaken)
     }
 
     fun onTalk() {
+        reading?.cancel()
         isSilent = false
         isTalking = true
     }
@@ -299,7 +347,7 @@ internal class SkillTestViewModel(
     private fun sendTalk() {
         if (busy != null) return
         hasTalked = true
-        busy = SittingPart.Talk
+        begin(SittingPart.Talk)
         viewModelScope.launch {
             val answer = store.talk(id)
             val next = (answer as? SittingAnswer.Read)?.sitting
@@ -317,16 +365,19 @@ internal class SkillTestViewModel(
 
     /** The call failed or dropped, which stops the sitting's clock when it was our doing. */
     fun readAgain() {
-        viewModelScope.launch { keep(store.read(id)) }
+        reading?.cancel()
+        reading = viewModelScope.launch { keep(store.read(id)) }
     }
 
+    /** What's owed goes first: a read would only say the time is up. */
     fun onReturn() {
-        if (sitting != null && !isTalking && busy == null && sitting?.result == null) readAgain()
+        if (sitting == null || isTalking || busy != null || sitting?.result != null) return
+        if (isTimeUp && owesAnswer) retry() else readAgain()
     }
 
     fun resume() {
         if (busy != null) return
-        busy = SittingPart.Pause
+        begin(SittingPart.Pause)
         viewModelScope.launch { done(keep(store.resume(id))) }
     }
 
@@ -336,7 +387,7 @@ internal class SkillTestViewModel(
     }
 
     private suspend fun grade() {
-        busy = SittingPart.Result
+        begin(SittingPart.Result)
         done(keep(finishSitting()))
     }
 
@@ -358,8 +409,33 @@ internal class SkillTestViewModel(
             hasTalked -> sendTalk()
             unsent != null -> viewModelScope.launch { sendUnsent() }
             sitting?.stage == SkillTest.Stage.PAUSED -> resume()
-            sitting?.stage == SkillTest.Stage.WRITING && !isTimeUp -> sendText()
+            owesText -> sendText()
             else -> finish()
+        }
+    }
+
+    /** Their page takes the check in place of the words they had typed for it. */
+    fun showOnPage() {
+        val skillId = sitting?.result?.skillId
+        if (isShowing) return
+        isShowing = true
+        notShown.clear()
+        val started = visit.number
+        val change =
+            skillId?.let {
+                PageChange.Visibility(
+                    PageVisibilityInput(
+                        id = it,
+                        isShown = true,
+                        section = PageVisibilityInput.Section.SKILLS,
+                        replacesId = sitting?.profileSkillId,
+                    ),
+                )
+            }
+        viewModelScope.launch {
+            val isShown = change != null && page.change(change) == PageOutcome.Saved
+            isShowing = false
+            if (isShown) shown.send(started, Unit) else notShown.send(started, Unit)
         }
     }
 

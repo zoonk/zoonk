@@ -31,6 +31,7 @@ import com.zoonk.android.feature.people.PeopleList
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
+import com.zoonk.android.navigation.BrandTab
 import com.zoonk.android.navigation.ProductTab
 import com.zoonk.android.ui.components.CountTab
 import com.zoonk.android.ui.components.EmptyState
@@ -121,12 +122,13 @@ private fun ProductPage(
             }
 
             ProductTab.Jobs -> {
-                jobs(jobs, brand.slug, product.name, navigator::open) { product.id in it.productIds }
+                val others = CompanyJobs(brand.name) { navigator.open(AppRoute.Brand(brand.slug, BrandTab.Jobs)) }
+                jobs(jobs, brand.slug, product.name, navigator::open, others) { product.id in it.productIds }
             }
 
             ProductTab.People -> {
                 people(people, peopleColumns(width), onOpen = { navigator.open(AppRoute.Person(it.username)) }) {
-                    NoPeople(brand.name, brand.isClaimed, product.name)
+                    NoPeople(brand.name, brand.isClaimed, onOwnPage = { navigator.open(AppRoute.Person()) }, product.name)
                 }
             }
         }
@@ -161,7 +163,7 @@ private fun ProductHeader(product: BrandProduct) =
         product.helpUrl?.let { PageFact(it, stringResource(R.string.brands_help)) }
     }
 
-/** What a product is, each thing people do with it, then how to use it, in order. */
+/** What a product is, each thing people do with it, how to use it, in order, then the rest. */
 private fun LazyGridScope.uses(
     product: BrandProduct,
     width: Dp,
@@ -212,13 +214,13 @@ private fun LazyGridScope.uses(
         }
     }
     product.uses.forEach { use -> band(use.id.toString(), use.courseIds, line = use.line) { use.title } }
+    if (product.howTo.isNotEmpty()) {
+        band("howTo", product.howTo, isSteps = true) { stringResource(R.string.brands_how_to_use, product.name) }
+    }
     if (others.isNotEmpty()) {
         band("others", others.map { it.id }) {
             stringResource(if (product.uses.isEmpty()) R.string.brands_courses else R.string.brands_more_courses)
         }
-    }
-    if (product.howTo.isNotEmpty()) {
-        band("howTo", product.howTo, isSteps = true) { stringResource(R.string.brands_how_to_use, product.name) }
     }
 }
 

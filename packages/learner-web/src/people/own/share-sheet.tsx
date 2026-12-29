@@ -2,6 +2,7 @@
 
 import { type OwnShare } from "@zoonk/core/people/share/contract";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
+import { useCopy } from "@zoonk/learn/_utils/use-copy";
 import { useShareLink } from "@zoonk/learn/_utils/use-share-link";
 import { Button } from "@zoonk/ui/components/button";
 import {
@@ -12,7 +13,6 @@ import {
   DrawerPopup,
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
-import { useClipboard } from "@zoonk/ui/hooks/use-clipboard";
 import { PersonPhoto } from "@zoonk/ui/patterns/person-page/person-photo";
 import { ScanCode } from "@zoonk/ui/patterns/person-page/scan-code";
 import { CheckIcon, CopyIcon, ShareIcon } from "lucide-react";
@@ -24,13 +24,13 @@ import { useOwnPage } from "./own-page-context";
 export function ShareSheet({ onClose, share }: { onClose: () => void; share: OwnShare }) {
   const t = useExtracted();
   const { page } = useOwnPage();
-  const { copy, isCopied } = useClipboard();
+  const { copy, isCopied } = useCopy();
   const openShare = useShareLink();
   const { address, code } = share;
 
   return (
     <Drawer onOpenChange={(open) => !open && onClose()} open>
-      <DrawerPopup className="max-h-[92dvh] sm:max-w-sm" initialFocus={false}>
+      <DrawerPopup className="max-h-[92dvh] sm:max-w-sm" opensOnField={false}>
         <SheetHeader>
           <DrawerTitle className="text-xl">{page.name}</DrawerTitle>
           {page.now && (
@@ -55,7 +55,7 @@ export function ShareSheet({ onClose, share }: { onClose: () => void; share: Own
               photo={page.photoState === "shown" ? page.photoUrl : null}
             />
           </ScanCode>
-          <span className="max-w-full text-base font-semibold tracking-tight wrap-anywhere">
+          <span className="max-w-full text-base font-semibold tracking-tight wrap-anywhere select-all">
             {address.label}
           </span>
         </DrawerContent>

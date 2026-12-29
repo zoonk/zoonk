@@ -5,7 +5,7 @@ import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { useShareLink } from "@zoonk/learn/_utils/use-share-link";
 import { getPathname } from "@zoonk/learner-web/i18n/navigation";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
-import { GraduationCapIcon, Share2Icon } from "lucide-react";
+import { GraduationCapIcon, ShareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 export type ProfileMenuProps = { name: string; path: string; site: string | null };
@@ -29,7 +29,7 @@ export function ProfileMenuOpen({
           void share({ title: name, url: url.toString() });
         }}
       >
-        <Share2Icon aria-hidden="true" />
+        <ShareIcon aria-hidden="true" />
         {t("Share")}
       </DropdownMenuItem>
       {site && (

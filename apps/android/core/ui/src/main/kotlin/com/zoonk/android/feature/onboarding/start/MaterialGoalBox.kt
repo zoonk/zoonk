@@ -14,7 +14,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.serialization.saved
@@ -219,10 +218,10 @@ fun MaterialField(
 ) {
     val language = currentLocale().language
     val composer = box.composer
-    val resolver = LocalContext.current.contentResolver
     val uploads = composer.shownUploads(allowance)
     // At the upload limit the paperclip leaves the box: the limit shows under it, untapped.
     val canUpload = composer.canUpload(uploads)
+    val receive = rememberPickedFiles { box.receivePictures(it, canUpload, language, guest) }
     var openText by rememberSaveable { mutableStateOf<String?>(null) }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -253,9 +252,7 @@ fun MaterialField(
                         null
                     },
                 paste = { box.paste(it, canUpload, language) },
-                receive = { uris ->
-                    box.receivePictures(uris.map { resolver.picked(it) to it.toString() }, canUpload, language, guest)
-                },
+                receive = receive,
             ),
         )
 

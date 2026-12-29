@@ -10,11 +10,11 @@ import {
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
-import { useClipboard } from "@zoonk/ui/hooks/use-clipboard";
 import { type CertificateLinks } from "@zoonk/utils/certificate-links";
 import { useExtracted } from "next-intl";
 import { useRef } from "react";
 import { SheetHeader } from "../_components/sheet-header";
+import { useCopy } from "../_utils/use-copy";
 import { useLanguageNameInSentence } from "../_utils/use-language-name";
 import { CopyButton } from "./certificate-copy-button";
 import { CertificateLinkRow } from "./certificate-details";
@@ -186,7 +186,7 @@ function getNetworkUrl({
 /** LinkedIn and Facebook drop prefilled text, so their buttons copy it to paste. */
 function NetworkLinks({ text, url }: { text: string; url: string }) {
   const t = useExtracted();
-  const { copy } = useClipboard();
+  const { copy } = useCopy();
 
   const networks: { copied?: string; label: string; network: Network }[] = [
     {
@@ -213,7 +213,7 @@ function NetworkLinks({ text, url }: { text: string; url: string }) {
           // oxlint-disable-next-line zoonk/held-press-control -- The mounted dialog uses native links to open a share destination, with clipboard access in the original gesture.
           onClick={() => {
             if (copied) {
-              void copy(text).then(() => showSuccessToast(copied));
+              void copy(text).then((isDone) => isDone && showSuccessToast(copied));
             }
           }}
           rel="noopener noreferrer"

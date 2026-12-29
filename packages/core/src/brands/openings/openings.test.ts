@@ -366,7 +366,7 @@ describe("Openings from a company's jobs page", () => {
     });
   });
 
-  it("shows each place on its own once its pay, hours or requirements differ", async () => {
+  it("shows each place on its own once its pay, hours, requirements or paragraphs differ", async () => {
     const { organization } = await brandSiteFixture();
     const brandSlug = organization.slug;
 
@@ -376,8 +376,9 @@ describe("Openings from a company's jobs page", () => {
         [
           { pay: "$24 per hour", place: "Houston", slug: "houston", workMode: "onSite" as const },
           { pay: "$35 per hour", place: "Chicago", slug: "chicago", workMode: "remote" as const },
-          { pay: "$35 per hour", place: "Dallas", slug: "dallas", workMode: "remote" as const },
+          { pay: "$35 per hour", place: "Dallas, TX", slug: "dallas", workMode: "remote" as const },
           { pay: "$35 per hour", place: "Austin", slug: "austin", workMode: "remote" as const },
+          { pay: "$35 per hour", place: "Boston", slug: "boston", workMode: "remote" as const },
         ].map((opening) => ({
           ...opening,
           applyUrl: `https://apply.example/${opening.slug}`,
@@ -394,7 +395,10 @@ describe("Openings from a company's jobs page", () => {
         await writeOwnLines(tx, {
           language: "en",
           lines: [
-            { section: "about", text: `Join our shop in ${slug}` },
+            {
+              section: "about",
+              text: `Join our shop in ${slug}${slug === "boston" ? ", nights only" : ""}`,
+            },
             { section: "asks", text: slug === "austin" ? "A pilot's license" : "Weld steel" },
           ],
           openingId,
@@ -404,6 +408,7 @@ describe("Openings from a company's jobs page", () => {
 
     await expect(listRows(brandSlug)).resolves.toStrictEqual([
       "austin",
+      "boston",
       "chicago dallas",
       "houston",
     ]);
