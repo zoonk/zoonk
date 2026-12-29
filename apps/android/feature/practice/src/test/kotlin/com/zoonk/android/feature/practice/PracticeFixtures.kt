@@ -12,8 +12,8 @@ import com.zoonk.android.feature.practice.block.QuestionBlockStore
 import com.zoonk.android.feature.practice.block.QuestionBlockViewModel
 import com.zoonk.android.feature.session.fixture
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.BlockScreenAnswerInput
 import com.zoonk.api.models.LessonStepCheckResult
-import com.zoonk.api.models.SayItListeningInput
 import com.zoonk.api.models.SpokenAnswerGrade
 import com.zoonk.api.models.StudyAnswerFeedback
 import com.zoonk.api.models.StudyAnswerInput
@@ -100,7 +100,8 @@ internal fun practiceStore(
     block: () -> StudyBlockDetail,
     feedback: (StudyAnswerInput) -> StudyAnswerFeedback = { studyFeedback(isCorrect = true) },
     finish: suspend () -> StudyBlockCompletion = { error("Not used") },
-    speak: suspend () -> SpokenAnswerGrade = { error("Not used") },
+    screen: suspend (BlockScreenAnswerInput) -> LessonStepCheckResult = { error("Not used") },
+    speak: suspend (VoiceRecording, usedHelp: Boolean?) -> SpokenAnswerGrade = { _, _ -> error("Not used") },
 ): QuestionBlockStore {
     val api =
         object : QuestionBlockApi {
@@ -121,20 +122,20 @@ internal fun practiceStore(
                 input: StudyBlockCompletionInput,
             ): StudyBlockCompletion = finish()
 
-            override suspend fun speakSayIt(
+            override suspend fun answerScreen(
+                session: AuthenticatedSession,
+                key: BlockKey,
+                input: BlockScreenAnswerInput,
+            ): LessonStepCheckResult = screen(input)
+
+            override suspend fun speakScreen(
                 session: AuthenticatedSession,
                 key: BlockKey,
                 stepId: UUID,
                 recording: VoiceRecording,
-                attemptId: UUID,
+                usedHelp: Boolean?,
                 timeZone: String,
-            ): SpokenAnswerGrade = speak()
-
-            override suspend fun listenSayIt(
-                session: AuthenticatedSession,
-                key: BlockKey,
-                input: SayItListeningInput,
-            ): LessonStepCheckResult = error("Not used")
+            ): SpokenAnswerGrade = speak(recording, usedHelp)
         }
     return QuestionBlockStore(api, cache) { "UTC" }
 }

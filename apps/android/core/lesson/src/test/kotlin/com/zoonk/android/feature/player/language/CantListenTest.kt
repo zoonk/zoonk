@@ -64,6 +64,7 @@ class CantListenTest {
         assertEquals(SpokenMode.Build, unanswered.spokenMode(step, cantTalk = true, cantListen = false))
         assertEquals(StepKind.Reading, built.kind)
         assertEquals(listOf(tile), built.exercise.toExercise()?.wordBankOptions)
+        assertEquals(listOf(ReadingPromptWord(translation = null, word = "I'm hungry.")), built.exercise.toExercise()?.readingPromptWords)
     }
 
     @Test

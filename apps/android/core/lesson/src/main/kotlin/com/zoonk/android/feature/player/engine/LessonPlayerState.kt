@@ -168,6 +168,11 @@ data class LessonPlayerState(
     val drawnWork: Map<String, DrawnWork> = emptyMap(),
     val notebook: Boolean = false,
     val original: LessonPlayerState? = null,
+    /**
+     * The screens of earlier lessons this one opens with. The learner plays them like any other, and they count for nothing
+     * here: no score, streak, place or progress.
+     */
+    val openerIds: Set<String> = emptySet(),
 ) {
     val currentStep: LessonStep? get() = queue.getOrNull(position)?.let(steps::get)
 
@@ -176,9 +181,11 @@ data class LessonPlayerState(
             lessonId: String,
             steps: List<LessonStep>,
             now: Long,
+            openers: List<LessonStep> = emptyList(),
         ): LessonPlayerState {
-            val byId = steps.associateBy(LessonStep::id)
-            val queue = steps.filterNot { it.kind == StepKind.Map }.map(LessonStep::id)
+            val played = openers + steps
+            val byId = played.associateBy(LessonStep::id)
+            val queue = played.filterNot { it.kind == StepKind.Map }.map(LessonStep::id)
             val isEmpty = queue.isEmpty()
 
             return LessonPlayerState(
@@ -188,6 +195,7 @@ data class LessonPlayerState(
                 phase = if (isEmpty) LessonPhase.Completed else LessonPhase.Playing,
                 completion = if (isEmpty) LessonCompletion(CompletionStatus.Ready) else null,
                 stepStartedAt = now,
+                openerIds = openers.map(LessonStep::id).toSet(),
             )
         }
     }

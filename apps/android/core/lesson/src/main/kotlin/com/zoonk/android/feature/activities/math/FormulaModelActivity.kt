@@ -71,7 +71,7 @@ import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.ActivityReadings
 import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModel
-import com.zoonk.api.models.TutorActivityFormulaModelFieldsVariablesInner.Control
+import com.zoonk.api.models.PlayableLibraryStepActivityContentFormulaModelFieldsVariablesInner.Control
 import java.util.Locale
 import kotlin.math.abs
 import com.zoonk.api.models.ActivityCheck.ActivityCheckChoiceValue as ChoiceCheckValue

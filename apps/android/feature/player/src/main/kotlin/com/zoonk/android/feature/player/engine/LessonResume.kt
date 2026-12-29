@@ -42,6 +42,10 @@ private fun LessonPlayerState.answeredAs(saved: List<RunAnswer>): LessonPlayerSt
     return copy(answers = answers + picks, results = results + last.mapValues { it.value.result })
 }
 
+/** A lesson already under way goes on from its own screens. */
+private fun LessonPlayerState.withoutOpeners(): LessonPlayerState =
+    copy(steps = steps - openerIds, queue = queue.filterNot(openerIds::contains), openerIds = emptySet())
+
 /**
  * A run the learner comes back to shows each answered screen as they left it and continues at the first screen still
  * to answer; a check missed once comes back at the end.
@@ -51,6 +55,9 @@ internal fun LessonPlayerState.resume(
     now: Long,
     place: LessonPlace? = null,
 ): LessonPlayerState {
+    val isUnderWay = place != null || answers.any { it.stepId in steps && it.stepId !in openerIds }
+    if (isUnderWay && openerIds.isNotEmpty()) return withoutOpeners().resume(answers, now, place)
+
     val known = answers.filter { it.stepId in steps }
 
     if (known.isEmpty() && place == null) return this

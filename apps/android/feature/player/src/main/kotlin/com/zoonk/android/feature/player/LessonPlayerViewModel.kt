@@ -55,6 +55,7 @@ import com.zoonk.android.feature.player.engine.gradeOnDevice
 import com.zoonk.android.feature.player.engine.hasExampleLineSlot
 import com.zoonk.android.feature.player.engine.isWaitingForPicture
 import com.zoonk.android.feature.player.engine.lessonStepIds
+import com.zoonk.android.feature.player.engine.playedOpeners
 import com.zoonk.android.feature.player.engine.playedSteps
 import com.zoonk.android.feature.player.engine.practice
 import com.zoonk.android.feature.player.engine.practiceReady
@@ -172,10 +173,13 @@ private data class PendingCheck(
         lesson: PlayableLesson,
         now: Instant,
     ): Boolean {
-        val shown = held(lesson.steps.find { it.id == stepId }) ?: return false
+        val shown = held(lesson.answerable.find { it.id == stepId }) ?: return false
         return shown.result.isCorrect == isCorrect && now - shown.answeredAt < 7.days
     }
 }
+
+/** Every screen the learner can answer here: the lesson's own and the ones it opens with. */
+private val PlayableLesson.answerable: List<LessonStep> get() = openers + steps
 
 private data class HeldTake(
     val stepId: String,
@@ -469,10 +473,29 @@ class LessonPlayerViewModel(
         val place = lesson.place.withPendingPractice(keptPlace, order).adding(unstartedPlace, order)
         this.lesson = lesson
         mutableState.value =
-            LessonPlayerState
-                .initial(lesson.id, lesson.playedSteps, now = openedAt)
+            openingState(lesson)
                 .resume(withHeld(lesson.resume.map(LibraryLessonRunAnswer::toRunAnswer), heldAnswers(lesson)), openedAt, place)
                 .withFirstAnswer(openedAt)
+    }
+
+    /** The lesson from its start: the screens that bring words back come first, unless the learner arrives having answered its first question. */
+    private fun openingState(
+        lesson: PlayableLesson,
+        now: Long = openedAt,
+    ) = LessonPlayerState.initial(
+        lesson.id,
+        lesson.playedSteps,
+        now,
+        lesson.playedOpeners.takeUnless { lesson.playedSteps.firstOrNull()?.takesFirstAnswer() == true }.orEmpty(),
+    )
+
+    private fun LessonStep.takesFirstAnswer(): Boolean {
+        val optionId = firstAnswer ?: return false
+        return when (val content = content) {
+            is StepContent.Check -> content.content.options.any { it.id == optionId }
+            is StepContent.Guess -> content.content.options.any { it.id == optionId }
+            else -> false
+        }
     }
 
     /**
@@ -495,7 +518,7 @@ class LessonPlayerViewModel(
             val previous = mutableState.value
             forgetScreenWork()
             this@LessonPlayerViewModel.lesson = lesson
-            val fresh = LessonPlayerState.initial(lesson.id, lesson.playedSteps, now = openedAt)
+            val fresh = openingState(lesson)
             mutableState.value = previous?.run?.let { fresh.copy(run = it) } ?: fresh
             runClock(restarted.run)
             mutableState.value = playFrom(lesson, restarted.run).onScreen(shown)
@@ -696,7 +719,7 @@ class LessonPlayerViewModel(
     }
 
     private fun heldAnswers(lesson: PlayableLesson): List<RunAnswer> {
-        val steps = lesson.steps.associateBy(LessonStep::id)
+        val steps = lesson.answerable.associateBy(LessonStep::id)
         return unsaved.values.flatten().mapNotNull { it.held(steps[it.stepId]) }
     }
 
@@ -866,6 +889,7 @@ class LessonPlayerViewModel(
         if (spoken == null || sessions.current != owner) return GradeOutcome.Obsolete
         val opened = work
         val usedHelp = spoken.fromMemory?.let { stepId in mutableState.value?.helped.orEmpty() }
+        val isOpener = stepId in mutableState.value?.openerIds.orEmpty()
         firstAnswer()
         activate()
         dispatch(LessonAction.CheckStarted(stepId))
@@ -883,12 +907,13 @@ class LessonPlayerViewModel(
                         shows = ShownFailure.AnswersNotSent,
                         explained = { it.isRecordingProblem },
                     ) { session ->
-                        store.api.speak(session, stepId, recording, studySessionId, usedHelp)
+                        store.api.speak(session, stepId, recording, studySessionId, usedHelp, admittedRunId.takeIf { isOpener })
                     }.toGradeOutcome()
             } ?: GradeOutcome.Failed
 
         return when (outcome) {
             is GradeOutcome.Graded -> {
+                if (isOpener) store.openerAnswered(lessonId, stepId)
                 heldTake =
                     outcome.value.disputeId
                         ?.takeIf { takes != null }
@@ -1263,7 +1288,7 @@ class LessonPlayerViewModel(
                     }
 
                     is StartOutcome.Refused -> {
-                        val current = mutableState.value ?: LessonPlayerState.initial(opened.id, opened.playedSteps, now = now())
+                        val current = mutableState.value ?: openingState(opened, now())
                         mutableState.value = reduce(current, LessonAction.RunRefused(outcome.refusal), now())
                     }
                 }
@@ -1310,15 +1335,15 @@ class LessonPlayerViewModel(
     ): LessonPlayerState {
         val started = openedAt
         val cantWrite = owner?.let { choices.isChosen(it, TodayChoice.CantWrite) } == true
+        val opening = openingState(lesson, started)
+        val order = lesson.playedSteps.map(LessonStep::id)
         var state =
             mutableState.value?.takeUnless {
-                it.run is LessonRun.Refused || it.steps.keys.toList() !=
-                    lesson.playedSteps.map(
-                        LessonStep::id,
-                    )
+                it.run is LessonRun.Refused || it.steps.keys.filterNot(it.openerIds::contains) != order ||
+                    // The words due can have changed since this copy was read; a learner already answering keeps their screen.
+                    (!acted && it.openerIds.toList() != opening.openerIds.toList())
             }
-                ?: LessonPlayerState.initial(lesson.id, lesson.playedSteps, now = started)
-        val order = lesson.playedSteps.map(LessonStep::id)
+                ?: opening
         val action = run.toStartedAction(heldAnswers(lesson), keepsScreen = acted)
         val place = run.place.withPendingPractice(pending, order).adding(unstarted, order)
         state = reduce(state, action.copy(workedStepIds = workedHere.toSet(), place = place), started)
@@ -1589,7 +1614,7 @@ class LessonPlayerViewModel(
             }
         val written = kept.filter { !it.isStarted && it.isCorrect == null }
         kept -= written.toSet()
-        written.filter { check -> opened.steps.any { it.id == check.stepId } }.forEach { ungraded.putIfAbsent(it.stepId, it) }
+        written.filter { check -> opened.answerable.any { it.id == check.stepId } }.forEach { ungraded.putIfAbsent(it.stepId, it) }
         saved[ANSWERS] =
             HashMap(
                 saved.get<Map<String, String>>(ANSWERS).orEmpty() +
@@ -1635,7 +1660,11 @@ class LessonPlayerViewModel(
                 }
             }
 
-        return (result as? MutationResult.Done)?.value ?: CheckOutcome.Failed
+        val outcome = (result as? MutationResult.Done)?.value ?: CheckOutcome.Failed
+        if (outcome is CheckOutcome.Checked && pending.stepId in mutableState.value?.openerIds.orEmpty()) {
+            store.openerAnswered(lessonId, pending.stepId)
+        }
+        return outcome
     }
 
     /** This visit to the lesson: "Not now" on its end's offer that fails says so only on it. */
@@ -1744,7 +1773,13 @@ class LessonPlayerViewModel(
                 if (session != owner) return@mutate null
                 try {
                     CompletionOutcome.Completed(
-                        store.api.complete(session, lessonId, runId, state.skippedWritingStepIds, state.unplayableStepIds),
+                        store.api.complete(
+                            session,
+                            lessonId,
+                            runId,
+                            state.skippedWritingStepIds.filterNot(state.openerIds::contains),
+                            state.unplayableStepIds,
+                        ),
                     )
                 } catch (e: ApiException) {
                     if (e.status == UNPROCESSABLE) CompletionOutcome.Incomplete else throw e
