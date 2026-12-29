@@ -1,1 +1,0 @@
-{ "mcpServers": { "knip": { "command": "pnpm", "args": ["dlx", "@knip/mcp"] } } }
