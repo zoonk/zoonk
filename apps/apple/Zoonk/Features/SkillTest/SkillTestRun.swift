@@ -161,7 +161,8 @@ struct SkillTestRun: View {
       VStack(alignment: .leading, spacing: 24) {
         Text("Checking your writing and speaking", tableName: "SkillTest").typeStyle(.pageTitle)
         if failure == nil { ProgressView().frame(maxWidth: .infinity) }
-      }.scenePadding().frame(maxHeight: .infinity, alignment: .top).bottomBar { retry }
+      }.scenePadding().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .bottomBar { retry }
     } else if over || stopped {
       pauseOrFinish
     } else if let next = test.next?.value1, next.format != .unrecognized,
