@@ -84,6 +84,7 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.OwnAddresses
 import com.zoonk.api.models.OwnPage
 import com.zoonk.api.models.Today
@@ -210,7 +211,7 @@ private fun OwnPageContent(
         onBack = { navigator.back() },
         follow = { OwnActions(isPublic, pages) },
         menu = { OwnMenu(page, tab, pages, navigator) },
-        header = { OwnHeader(page, pages, navigator) },
+        header = { OwnHeader(page, pages, app, navigator) },
         columns = { if (tab == PersonTab.Projects && page.projects.isNotEmpty()) projectColumns(it) else 1 },
         bottomBar =
             if (isPublic || isReadingCv) {
@@ -323,6 +324,7 @@ private fun OwnBarAction(
 private fun OwnHeader(
     page: OwnPage,
     pages: OwnPageViewModel,
+    app: AppContainer,
     navigator: AppNavigator,
 ) = Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
     val isPublic = page.state == OwnPage.State.PUBLIC
@@ -346,7 +348,7 @@ private fun OwnHeader(
         page.place?.takeIf { page.showsPlace }?.let { PlainFact(it) }
         page.belt?.takeIf { page.showsBelt }?.let { BeltFact(it) }
         PersonLinks(page.links.filter { it.isShown }.map { it.url })
-        page.addresses?.let { Addresses(it, navigator) }
+        page.addresses?.let { Addresses(it, app, navigator) }
     }
 }
 
@@ -377,19 +379,28 @@ internal val OwnPage.ownPhoto: String? get() = photoUrl.takeUnless { photoState 
 @Composable
 private fun Addresses(
     addresses: OwnAddresses,
+    app: AppContainer,
     navigator: AppNavigator,
 ) = FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
     PlainFact(addresses.page.label, R.drawable.ic_stat_zoonk)
     val label = addresses.site?.label ?: stringResource(R.string.people_own_address)
     val context = LocalContext.current
     val language = currentLocale().language
-    val open: () -> Unit =
+    val summary by app.learnerSummary.summary.collectShown()
+    val needsPlus =
         when (addresses.siteState) {
-            OwnAddresses.SiteState.READY -> ({ openWebPage(context, AppLink.webUrl(OWN_DOMAIN_PATH, language)) })
-            OwnAddresses.SiteState.NEEDS_PLUS -> ({ navigator.open(AppRoute.Subscription) })
-            OwnAddresses.SiteState.NEEDS_ANOTHER_USERNAME -> ({ navigator.open(AppRoute.Profile) })
+            OwnAddresses.SiteState.READY -> false
+
+            OwnAddresses.SiteState.NEEDS_PLUS -> true
+
+            // A username that can't be an address of ours still leaves them a domain of their own, which takes a subscription too.
+            OwnAddresses.SiteState.NEEDS_ANOTHER_USERNAME -> summary.value?.let { it.tier != LearnerSummary.Tier.PLUS } == true
+
             OwnAddresses.SiteState.UNKNOWN_DEFAULT_OPEN_API -> return@FlowRow
         }
+    val open: () -> Unit = {
+        if (needsPlus) navigator.open(AppRoute.Subscription) else openWebPage(context, AppLink.webUrl(OWN_DOMAIN_PATH, language))
+    }
     Row(
         Modifier
             .clip(RoundedCornerShape(ZoonkRadius.sm))
@@ -400,7 +411,7 @@ private fun Addresses(
     ) {
         MarkIcon(R.drawable.ic_language, size = FACT_ICON)
         Text(label, Modifier.weight(1f, fill = false))
-        if (addresses.siteState == OwnAddresses.SiteState.NEEDS_PLUS) {
+        if (needsPlus) {
             Text(stringResource(R.string.account_with_subscription), style = MaterialTheme.typography.bodySmall)
         }
     }
