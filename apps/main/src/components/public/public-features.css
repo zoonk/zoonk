@@ -10,6 +10,13 @@
     --fit: 0.62;
   }
 
+  /* "Sconfiggi il", "Pegadinha." and "Spryciarza." fit on one line. */
+  &:is(:lang(it), :lang(pl), :lang(pt)) {
+    @media (width >= 64rem) {
+      --fit: 0.82;
+    }
+  }
+
   @media (width < 64rem) {
     --size: 74;
   }
@@ -141,6 +148,11 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: calc(12 * var(--u));
     margin-top: calc(32 * var(--u));
+
+    /* "Caboche" and "Makówka" stay whole. */
+    & .st-headline:is(:lang(fr), :lang(pl)) {
+      --fit: 0.7;
+    }
 
     & > li {
       height: calc(250 * var(--u));

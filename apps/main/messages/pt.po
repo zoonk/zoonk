@@ -5658,7 +5658,7 @@ msgstr "Depois de algumas aulas, ele aparece e pergunta sobre o que você acabou
 #: src/components/marketing/pages/trickster.tsx
 msgctxt "marketing.sgw0LQ"
 msgid "Beat the <em>Trickster.</em>"
-msgstr "Derrote <em>o Pegadinha.</em>"
+msgstr "Derrote o <em>Pegadinha.</em>"
 
 #. On the Trickster page: the rival hides behind a shield that right answers break. <em> marks the part on its own line.
 #: src/components/marketing/pages/trickster.tsx
@@ -5838,7 +5838,7 @@ msgstr "Anexe suas anotações, um conteúdo programático ou um PDF, e o Zoonk 
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.LFnhwK"
 msgid "A plan from <em>your notes.</em>"
-msgstr "Um plano de estudos com <em>suas anotações.</em>"
+msgstr "Um plano de estudos com <em>seu material.</em>"
 
 #. On the Your own material page: the kinds of files a learner can attach. <em> marks the part on its own line.
 #: src/components/marketing/pages/your-own-material.tsx
