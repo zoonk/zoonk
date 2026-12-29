@@ -7,6 +7,15 @@ struct SkillTestScreen: View {
   @Environment(AppRouter.self) private var router
   let route: SkillTestRoute
   @State private var opened: SkillSitting?
+  @State private var visit = Visit()
+
+  private final class Visit {
+    var sittings: [String: Resource<SkillSitting>] = [:]
+  }
+
+  private func sitting(_ id: String) -> Resource<SkillSitting> {
+    visit.sittings.kept(id) { store.sitting(id) }
+  }
 
   var body: some View {
     NavigationStack { screen.lineLimit(nil).navigationBarTitleDisplayMode(.inline) }.id(
@@ -29,12 +38,12 @@ struct SkillTestScreen: View {
         SkillTestRun(initial: opened)
       } else {
         switch route {
-        case .sitting(let id): read(store.sitting(id)) { SkillTestRun(initial: $0) }
+        case .sitting(let id): read(sitting(id)) { SkillTestRun(initial: $0) }
         case .start(let key, let level, let replacing, let generation):
           read(store.options(key)) { options in
             if let option = options.option(at: level) {
               if let id = option.sittingID {
-                read(store.sitting(id)) { SkillTestRun(initial: $0) }
+                read(sitting(id)) { SkillTestRun(initial: $0) }
               } else {
                 SkillTestStart(
                   option: option, options: options, replacing: replacing, generation: generation

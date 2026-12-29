@@ -165,7 +165,6 @@ extension SkillSitting {
   private let cache: AppCache
   private let saves: LearnerSaves
   @ObservationIgnored private var choices: [SkillChoice: Resource<SkillOptions>] = [:]
-  @ObservationIgnored private var tests: [String: Resource<SkillSitting>] = [:]
 
   init(clients: APIClientFactory, cache: AppCache) {
     self.clients = clients
@@ -183,13 +182,13 @@ extension SkillSitting {
     }
   }
 
+  /// For one visit, whose screen keeps it: the next one opening on this one's would show questions
+  /// already answered.
   func sitting(_ id: String) -> Resource<SkillSitting> {
-    tests.kept(id) {
-      cache.resource(audience: .signedIn, domains: [.userSession], maxAge: .zero) {
-        [clients] session in
-        guard let token = session?.bearerToken else { return nil }
-        return try await clients.skillTest(id, token: token)
-      }
+    cache.resource(audience: .signedIn, domains: [.userSession], maxAge: .zero) {
+      [clients] session in
+      guard let token = session?.bearerToken else { return nil }
+      return try await clients.skillTest(id, token: token)
     }
   }
 
