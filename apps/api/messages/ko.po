@@ -133,11 +133,9 @@ msgid "Temporary emails don’t work. Use another."
 msgstr "임시 이메일은 사용할 수 없어요. 다른 이메일을 사용해 주세요."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
-#: src/app/auth/[locale]/login/passkey-login.tsx
-#: src/app/auth/[locale]/login/social-login.tsx
-msgctxt "MRfZ5L"
-msgid "We couldn’t log you in. Try again."
-msgstr "로그인하지 못했어요. 다시 시도해 보세요."
+msgctxt "cKqq4z"
+msgid "We couldn’t send a code. Try again."
+msgstr "코드를 보내지 못했어요. 다시 시도해 보세요."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 msgctxt "TBZNYA"
@@ -210,6 +208,12 @@ msgstr "계속 진행하면 <terms>이용약관</terms>과 <privacy>개인정보
 msgctxt "c4g19v"
 msgid "That passkey was deleted. Log in another way."
 msgstr "해당 패스키가 삭제됐어요. 다른 방법으로 로그인해 보세요."
+
+#: src/app/auth/[locale]/login/passkey-login.tsx
+#: src/app/auth/[locale]/login/social-login.tsx
+msgctxt "MRfZ5L"
+msgid "We couldn’t log you in. Try again."
+msgstr "로그인하지 못했어요. 다시 시도해 보세요."
 
 #: src/app/auth/[locale]/login/passkey-login.tsx
 msgctxt "HqSoDC"

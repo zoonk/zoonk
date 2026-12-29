@@ -133,11 +133,9 @@ msgid "Temporary emails don’t work. Use another."
 msgstr "E-mails temporários não funcionam. Use outro."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
-#: src/app/auth/[locale]/login/passkey-login.tsx
-#: src/app/auth/[locale]/login/social-login.tsx
-msgctxt "MRfZ5L"
-msgid "We couldn’t log you in. Try again."
-msgstr "Não deu para entrar. Tente de novo."
+msgctxt "cKqq4z"
+msgid "We couldn’t send a code. Try again."
+msgstr "Não foi possível enviar um código. Tente de novo."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 msgctxt "TBZNYA"
@@ -210,6 +208,12 @@ msgstr "Ao continuar, você concorda com nossos <terms>Termos de Serviço</terms
 msgctxt "c4g19v"
 msgid "That passkey was deleted. Log in another way."
 msgstr "Essa chave de acesso foi excluída. Entre de outro jeito."
+
+#: src/app/auth/[locale]/login/passkey-login.tsx
+#: src/app/auth/[locale]/login/social-login.tsx
+msgctxt "MRfZ5L"
+msgid "We couldn’t log you in. Try again."
+msgstr "Não deu para entrar. Tente de novo."
 
 #: src/app/auth/[locale]/login/passkey-login.tsx
 msgctxt "HqSoDC"

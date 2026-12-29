@@ -133,11 +133,9 @@ msgid "Temporary emails don’t work. Use another."
 msgstr "使い捨てのメールアドレスは使えません。別のメールアドレスを使ってください。"
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
-#: src/app/auth/[locale]/login/passkey-login.tsx
-#: src/app/auth/[locale]/login/social-login.tsx
-msgctxt "MRfZ5L"
-msgid "We couldn’t log you in. Try again."
-msgstr "ログインできませんでした。もう一度お試しください。"
+msgctxt "cKqq4z"
+msgid "We couldn’t send a code. Try again."
+msgstr "コードを送信できませんでした。もう一度お試しください。"
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 msgctxt "TBZNYA"
@@ -210,6 +208,12 @@ msgstr "続けると、<terms>利用規約</terms>と<privacy>プライバシー
 msgctxt "c4g19v"
 msgid "That passkey was deleted. Log in another way."
 msgstr "そのパスキーは削除されています。別の方法でログインしてください。"
+
+#: src/app/auth/[locale]/login/passkey-login.tsx
+#: src/app/auth/[locale]/login/social-login.tsx
+msgctxt "MRfZ5L"
+msgid "We couldn’t log you in. Try again."
+msgstr "ログインできませんでした。もう一度お試しください。"
 
 #: src/app/auth/[locale]/login/passkey-login.tsx
 msgctxt "HqSoDC"

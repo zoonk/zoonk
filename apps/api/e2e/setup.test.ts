@@ -194,12 +194,29 @@ test.describe("Profile Setup Flow", () => {
     const user = foundRow(await db.query.users.findFirst({ where: { email } }));
     await db.delete(tables.passkeys).where(eq(tables.passkeys.userId, user.id));
     await context.clearCookies({ name: /session/u });
+
+    const offer = Promise.withResolvers<null>();
+
+    await page.route("**/passkey/generate-authenticate-options", async (route) => {
+      await offer.promise;
+      await route.continue();
+    });
+
     await page.goto(login);
+
+    await expect(lastUsed).toHaveCount(1);
+
+    offer.resolve(null);
 
     const notifications = page.getByRole("region", { name: "Notifications" });
 
     await expect(notifications.getByText("That passkey was deleted")).toBeVisible();
-    await expect(lastUsed).toHaveCount(1);
+    await expect(lastUsed).toHaveCount(0);
+
+    await page.reload();
+
+    await expect(page.getByLabel(/email/iu)).toBeVisible();
+    await expect(lastUsed).toHaveCount(0);
 
     await cleanupVerifications(email);
   });
