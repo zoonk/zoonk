@@ -2,7 +2,7 @@ import { en } from "../../_utils/localize";
 import { serbianCourse } from "../../library/serbian/serbian-course";
 import { type SeedLearner } from "../types";
 
-/** An English speaker starting Serbian, which lessons write in Cyrillic, one lesson in. */
+/** An English speaker starting Serbian who never chose a script, one lesson in. */
 export const ninaSerbian: SeedLearner = {
   attempts: [],
   brainPower: 40,

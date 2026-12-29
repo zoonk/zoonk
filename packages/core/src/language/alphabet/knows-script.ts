@@ -1,7 +1,7 @@
 import "server-only";
 import { type Goal, db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
-import { getBaseLanguage, usesNonLatinScript } from "@zoonk/utils/languages";
+import { usesNonLatinScript } from "@zoonk/utils/languages";
 import { hasNewScript } from "@zoonk/utils/reading-lessons";
 import { getStoredScript } from "@zoonk/utils/reading-script";
 import {
@@ -46,19 +46,11 @@ export function meetsNewScript({
 }
 
 /**
- * A reading score says the learner reads the script, unless they ever chose a script for a
- * language read in two: their score may have been earned reading the other one.
+ * A reading score says the learner reads the script, except in a language read in two: it may have
+ * been earned reading the other one.
  */
-async function scoredReading({
-  language,
-  scripts,
-  userId,
-}: {
-  language: string;
-  scripts: ReadingScripts;
-  userId: string;
-}) {
-  if (getStoredScript(language) && scripts[getBaseLanguage(language)]) {
+async function scoredReading({ language, userId }: { language: string; userId: string }) {
+  if (getStoredScript(language)) {
     return false;
   }
 
@@ -93,6 +85,6 @@ export async function knowsScript({
 
   return (
     (isJsonObject(goal.details) && goal.details[ALPHABET_INTRO_DETAIL] === "skipped") ||
-    scoredReading({ language: targetLanguage, scripts, userId })
+    scoredReading({ language: targetLanguage, userId })
   );
 }

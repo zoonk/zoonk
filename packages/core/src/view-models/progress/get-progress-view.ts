@@ -1,5 +1,9 @@
 import "server-only";
 import { type Goal } from "@zoonk/db";
+import {
+  getGoalContentLanguage,
+  inLearnerScript,
+} from "../../language/reading-script/_utils/learner-script";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { listCurrentUserSkills } from "../../learner/list-current-user-skills";
 import { countGoalMistakes } from "../../mistakes/count-goal-mistakes";
@@ -36,7 +40,7 @@ async function loadStanding(goal: Goal): Promise<PathStanding | null> {
 
   const graph = parsePlanGraph(saved?.graph);
 
-  return {
+  const standing = {
     preparation: preparation?.status === "ready" ? preparation.preparation : null,
     stillNeeded: buildPathStillNeeded({
       goalKind: goal.kind,
@@ -44,6 +48,8 @@ async function loadStanding(goal: Goal): Promise<PathStanding | null> {
       weights: new Map(graph.skills.map((skill) => [skill.skillId, skill.weight])),
     }),
   };
+
+  return inLearnerScript(standing, { language: getGoalContentLanguage(goal), userId: goal.userId });
 }
 
 export async function getPathStanding(): Promise<

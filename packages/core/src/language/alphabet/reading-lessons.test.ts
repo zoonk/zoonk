@@ -258,8 +258,6 @@ describe("reading lessons", () => {
   it("follow the script a learner of Serbian reads", async () => {
     const { goal, plan } = await readingGoal("sr");
 
-    await readSerbianIn("Latn");
-
     await expect(readPath(plan.id)).resolves.toStrictEqual(SPOKEN.flat());
     await expect(readingLink(goal.id)).resolves.toBeNull();
     await expect(skipAlphabetIntro(goal.id)).resolves.toStrictEqual({ status: "notLanguage" });
@@ -268,6 +266,10 @@ describe("reading lessons", () => {
 
     await expect(readPath(plan.id)).resolves.toContain("Leitura 1");
     await expect(readingLink(goal.id)).resolves.toMatchObject({ pending: true });
+
+    await readSerbianIn("Latn");
+
+    await expect(readPath(plan.id)).resolves.toStrictEqual(SPOKEN.flat());
   });
 
   it("are skipped only in the learner's own goals in a script that's new to them", async () => {

@@ -1,5 +1,9 @@
 import "server-only";
 import { type Goal, type StudySessionBlock, db } from "@zoonk/db";
+import {
+  getGoalContentLanguage,
+  inLearnerScript,
+} from "../../language/reading-script/_utils/learner-script";
 import { type GoalNext, type GoalStop } from "../goal-next-contract";
 import {
   type OpenStopResult,
@@ -48,7 +52,11 @@ async function findStartedStop({
   const target = findStopTarget({ facts, stopKey });
 
   return target.kind === "path"
-    ? toPathStopView({ ...target, client: db, facts, goal, now })
+    ? inLearnerScript(await toPathStopView({ ...target, client: db, facts, goal, now }), {
+        fresh: true,
+        language: getGoalContentLanguage(goal),
+        userId: goal.userId,
+      })
     : null;
 }
 

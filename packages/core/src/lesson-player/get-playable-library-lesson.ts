@@ -12,6 +12,7 @@ import { loadSkippedActivities } from "../language/activities/skipped-activities
 import { inReaderScript } from "../language/reading-script/_utils/in-reader-script";
 import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
 import { getReaderScriptView } from "../language/reading-script/_utils/reader-script";
+import { inDefaultScript } from "../language/reading-script/in-default-script";
 import { type ReaderScriptView } from "../language/reading-script/reading-script-contract";
 import { toLearnerScope } from "../learner/_utils/learner-scope";
 import { readAdmittedActiveGoal } from "../learner/facts/learning-profile";
@@ -269,11 +270,14 @@ export async function getPlayableLibraryLesson({
   if (cached.result.status !== "ready") {
     return session
       ? inLearnerScript(cached.result, { language: cached.targetLanguage, userId: session.user.id })
-      : cached.result;
+      : inDefaultScript(cached.result, cached.targetLanguage);
   }
 
   if (!session) {
-    return { lesson: toOutline(cached.result.lesson), status: "sessionRequired" };
+    return {
+      lesson: inDefaultScript(toOutline(cached.result.lesson), cached.targetLanguage),
+      status: "sessionRequired",
+    };
   }
 
   const learner = toLearnerScope(session);

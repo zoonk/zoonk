@@ -4,6 +4,11 @@ import { getContentLocale } from "@zoonk/utils/locale";
 import { getCountryDetails } from "../../../goals/_utils/goal-content-country";
 import { findOpening } from "../../../goals/find-opening";
 import { NO_PLACEMENT } from "../../../goals/instrument-level";
+import { inReaderScript } from "../../../language/reading-script/_utils/in-reader-script";
+import {
+  getReaderScript,
+  loadReadingScripts,
+} from "../../../language/reading-script/_utils/reader-script";
 import { readLearningProfile } from "../../../learner/facts/learning-profile";
 import { readProfileQuestionState } from "../../../learner/facts/profile-questions";
 import { buildInstrumentCourse } from "../../../library/instruments/instrument-course-content";
@@ -119,6 +124,17 @@ async function readDraftGuide({
   });
 }
 
+/** The script the card names, which confirming it saves, or else the learner's own. */
+async function readDraftScript(
+  { readingScript, targetLanguage }: UnderstoodGoalView["draft"],
+  userId: string,
+) {
+  return (
+    readingScript ??
+    getReaderScript({ language: targetLanguage ?? null, scripts: await loadReadingScripts(userId) })
+  );
+}
+
 /** Null for a card with several goals, and once the goal exists, whose own setup says it. */
 export async function readDraftOpening({
   draft: { sourceIds, userId },
@@ -150,7 +166,7 @@ export async function readDraftOpening({
     ...(start && { courseStart: { chapterId: null }, ...NO_PLACEMENT }),
   };
 
-  const found = await findOpening({
+  const stored = await findOpening({
     audience: null,
     contentCountry: goal.contentCountry?.code ?? draft.contentCountry ?? null,
     details,
@@ -162,6 +178,11 @@ export async function readDraftOpening({
     targetLanguage: draft.targetLanguage ?? null,
     title: draft.title,
     userId,
+  });
+
+  const found = inReaderScript(stored, {
+    language: draft.targetLanguage ?? null,
+    script: await readDraftScript(draft, userId),
   });
 
   const guide = await readDraftGuide({

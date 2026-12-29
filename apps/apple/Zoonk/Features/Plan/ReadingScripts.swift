@@ -15,12 +15,12 @@ struct ReadingScripts: Hashable, Sendable {
   init?(
     language: String?, current: ReadingScript?, choices: [Components.Schemas.ScriptChoice]
   ) {
-    guard let language, let first = choices.first else {
+    guard let language, let current, !choices.isEmpty else {
       return nil
     }
 
     self.language = language
-    self.current = current ?? first.code
+    self.current = current
     self.choices = choices
   }
 
