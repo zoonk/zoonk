@@ -1095,7 +1095,7 @@ msgstr "Posizione"
 #. Over the name of a company.
 #. The field for where a job is.
 #: src/company/job-understood.tsx
-#: src/people/own/role-sheet.tsx
+#: src/people/own/use-role-words.ts
 msgctxt "9YazHG"
 msgid "Company"
 msgstr "Azienda"
@@ -2177,14 +2177,14 @@ msgstr "Modifica l’ordine"
 
 #. Over the fields of a job somebody has or had, on their own page.
 #: src/people/own/own-experience.tsx
-#: src/people/own/role-sheet.tsx
+#: src/people/own/use-role-words.ts
 msgctxt "ljLu0h"
 msgid "Add your work"
 msgstr "Aggiungi la tua esperienza lavorativa"
 
 #. Over the fields of a school or course, on one's own page.
 #: src/people/own/own-experience.tsx
-#: src/people/own/role-sheet.tsx
+#: src/people/own/use-role-words.ts
 msgctxt "Tr1V9V"
 msgid "Add a school"
 msgstr "Aggiungi una scuola"
@@ -2314,7 +2314,7 @@ msgstr "In una riga"
 #. The field for the whole story of a project.
 #. The field for one line about what somebody studied.
 #: src/people/own/project-fields.tsx
-#: src/people/own/role-sheet.tsx
+#: src/people/own/use-role-words.ts
 msgctxt "Xzo5uj"
 msgid "More about it"
 msgstr "Altre informazioni"
@@ -2530,66 +2530,19 @@ msgctxt "jDDdzJ"
 msgid "Confirmed by {company}"
 msgstr "Confermato da {company}"
 
-#. A switch in a job's fields: the person still has it.
-#: src/people/own/role-sheet.tsx
-msgctxt "a-5hfv"
-msgid "I work here now"
-msgstr "Lavoro ancora qui"
-
-#. Over the fields of a job, on one's own page.
-#: src/people/own/role-sheet.tsx
-msgctxt "i_wj7z"
-msgid "Edit job"
-msgstr "Modifica lavoro"
-
-#. The field for a job's one line, on one's own page.
-#: src/people/own/role-sheet.tsx
-msgctxt "cgZ1SZ"
-msgid "What you do there"
-msgstr "Cosa fai lì"
-
-#. The field for the one line of a job somebody left, on one's own page.
-#: src/people/own/role-sheet.tsx
-msgctxt "SQ9Wfa"
-msgid "What you did there"
-msgstr "Cosa hai fatto lì"
-
-#. [job-title] The field for a job's title.
-#: src/people/own/role-sheet.tsx
-msgctxt "jobTitle"
-msgid "Title"
-msgstr "Ruolo"
-
-#. A switch in a school's fields: the person still studies there.
-#: src/people/own/role-sheet.tsx
-msgctxt "bFIPof"
-msgid "I study here now"
-msgstr "Studio ancora qui"
-
-#. Over the fields of a school or course, on one's own page.
-#: src/people/own/role-sheet.tsx
-msgctxt "AQ9i33"
-msgid "Edit school"
-msgstr "Modifica scuola"
-
-#. The field for where somebody studied.
-#. One of two kinds of thing to add: somewhere they studied.
-#: src/people/own/role-sheet.tsx
-msgctxt "c9n6Sh"
-msgid "School"
-msgstr "Scuola"
-
-#. The field for a course, a degree or a subject somebody studied.
-#: src/people/own/role-sheet.tsx
-msgctxt "OjNboG"
-msgid "What you studied"
-msgstr "Cosa hai studiato"
-
 #. One of two kinds of thing to add: somewhere they worked.
 #: src/people/own/role-sheet.tsx
 msgctxt "GcPFLS"
 msgid "Work"
 msgstr "Lavoro"
+
+#. One of two kinds of thing to add: somewhere they studied.
+#. The field for where somebody studied.
+#: src/people/own/role-sheet.tsx
+#: src/people/own/use-role-words.ts
+msgctxt "c9n6Sh"
+msgid "School"
+msgstr "Scuola"
 
 #. When a job or a course started.
 #: src/people/own/role-sheet.tsx
@@ -2711,6 +2664,54 @@ msgstr "Questa foto non può essere pubblicata su una pagina pubblica. Prova con
 msgctxt "E-828k"
 msgid "We couldn’t open that file. Use a JPEG, PNG or WebP picture."
 msgstr "Non siamo riusciti ad aprire quel file. Usa un’immagine JPEG, PNG o WebP."
+
+#. A switch in a job's fields: the person still has it.
+#: src/people/own/use-role-words.ts
+msgctxt "a-5hfv"
+msgid "I work here now"
+msgstr "Lavoro ancora qui"
+
+#. Over the fields of a job, on one's own page.
+#: src/people/own/use-role-words.ts
+msgctxt "i_wj7z"
+msgid "Edit job"
+msgstr "Modifica lavoro"
+
+#. The field for a job's one line, on one's own page.
+#: src/people/own/use-role-words.ts
+msgctxt "cgZ1SZ"
+msgid "What you do there"
+msgstr "Cosa fai lì"
+
+#. The field for the one line of a job somebody left, on one's own page.
+#: src/people/own/use-role-words.ts
+msgctxt "SQ9Wfa"
+msgid "What you did there"
+msgstr "Cosa hai fatto lì"
+
+#. [job-title] The field for a job's title.
+#: src/people/own/use-role-words.ts
+msgctxt "jobTitle"
+msgid "Title"
+msgstr "Ruolo"
+
+#. A switch in a school's fields: the person still studies there.
+#: src/people/own/use-role-words.ts
+msgctxt "bFIPof"
+msgid "I study here now"
+msgstr "Studio ancora qui"
+
+#. Over the fields of a school or course, on one's own page.
+#: src/people/own/use-role-words.ts
+msgctxt "AQ9i33"
+msgid "Edit school"
+msgstr "Modifica scuola"
+
+#. The field for a course, a degree or a subject somebody studied.
+#: src/people/own/use-role-words.ts
+msgctxt "OjNboG"
+msgid "What you studied"
+msgstr "Cosa hai studiato"
 
 #: src/people/own/username-step.tsx
 msgctxt "R76cpj"
