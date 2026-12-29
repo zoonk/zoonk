@@ -135,6 +135,22 @@ describe("checking a line built before its other right orders are written", () =
 
     await expect(tutorReads(UNLISTED)).resolves.toMatchObject({ isCorrect: null });
   });
+
+  it("reaches the judge with its tiles' own spaces when the line heard has none", async () => {
+    const { build } = await setupOwedLine({
+      language: "en",
+      sentenceText: "你好，安娜",
+      sentenceTranslation: "Hello, Anna",
+    });
+
+    vi.mocked(gradeReply).mockResolvedValueOnce(replyGrade(true));
+
+    await expect(build(["Anna", "Hello,"], "listening")).resolves.toMatchObject({
+      result: { isCorrect: true },
+    });
+
+    expect(vi.mocked(gradeReply).mock.lastCall?.[0].reply.split(" ")).toHaveLength(2);
+  });
 });
 
 describe("checking a conversation reply no listed answer matches", () => {
