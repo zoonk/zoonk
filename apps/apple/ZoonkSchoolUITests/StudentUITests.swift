@@ -52,6 +52,51 @@ struct StudentUITests {
     #expect(app.buttons["Hand it in"].waitForExistence(timeout: 10))
   }
 
+  /// Each try has work of its own, so the first stays as their teacher reads it.
+  @Test func aPracticeWithAMistakeIsTriedAgainFromTheStart() throws {
+    let theirs = try #require(try study()["answers"] as? [[String: Any]])
+    let said = { (operation: String) in theirs.first { $0["operation"] as? String == operation } }
+    var practice = try #require(said("seePractice"))
+    var body = try #require(practice["body"] as? [String: Any])
+    var data = try #require(body["data"] as? [String: Any])
+    data["questions"] = Array(try #require(data["questions"] as? [Any]).prefix(1))
+    body["data"] = data
+    practice["body"] = body
+
+    var answer = try #require(said("answerPractice"))
+    let first = "00000000-0000-4000-8000-000000000001"
+    let second = "00000000-0000-4000-8000-000000000002"
+    let started = { (id: String) in
+      ["operation": "startPractice", "body": ["data": ["workId": id]]] as [String: Any]
+    }
+    let finished = { (id: String, wrong: Int) in
+      [
+        "operation": "finishPractice", "sent": ["workId": id],
+        "body": ["data": ["finished": ["right": 1 - wrong, "waiting": 0, "wrong": wrong]]],
+      ] as [String: Any]
+    }
+    answer["sent"] = ["workId": first]
+    var again = answer
+    again["sent"] = ["workId": second]
+
+    try start(first: [
+      practice, started(second).merging(["after": "finishPractice"]) { $1 }, started(first), answer,
+      again, finished(first, 1), finished(second, 0),
+    ])
+    defer { app.terminate() }
+    try press("Find equal ratios", within: 30)
+
+    for _ in 1...2 {
+      try press("3 lemons in 2 cups")
+      try press("Check")
+      try press("Continue")
+      try #require(app.buttons["Done"].waitForExistence(timeout: 10))
+      if app.buttons["Try again"].exists { try press("Try again") }
+    }
+    #expect(app.buttons["Done"].exists)
+    #expect(!app.buttons["Try again"].exists)
+  }
+
   private static func noLine(for operations: [String]) -> [[String: Any]] {
     operations.map { ["operation": $0, "status": 0] }
   }
