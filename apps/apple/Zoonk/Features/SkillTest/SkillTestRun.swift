@@ -258,10 +258,15 @@ struct SkillTestRun: View {
         ScrollingTextField(text: text, selection: selection, isFocused: $focused, style: .writing)
           .disabled(locked).accessibilityLabel(Text("Your answer", tableName: "Essay"))
       }.fieldBorder(isFocused: focused, holdsFocus: true).frame(maxHeight: .infinity)
-      Text(
-        "\(count) of \(writing.words) words", tableName: "SkillTest",
-        comment: "Words written and the number needed."
-      ).typeStyle(.data).foregroundStyle(.mutedForeground)
+      Group {
+        if count >= writing.words {
+          Text("\(count) words", tableName: "Essay", comment: "An answer's word count")
+        } else {
+          Text(
+            "\(count) of \(writing.words) words", tableName: "SkillTest",
+            comment: "Words written and the number needed.")
+        }
+      }.typeStyle(.data).foregroundStyle(.mutedForeground)
     }.listMarginsPadding().readableColumn(640).bottomBar {
       retry
       PracticeMainButton(
