@@ -4,12 +4,18 @@ import ZoonkSchoolsAPI
 /// Whoever is signed in opens on their own day, and only theirs is asked for.
 struct TodayScreen: View {
   @Environment(SchoolDependencies.self) private var dependencies
+  @Environment(SchoolSessions.self) private var sessions
 
   let person: SchoolPerson
 
   @State private var visit = ChildVisit()
 
   private var worksHere: Bool { person.schools.contains { !$0.roles.isEmpty } }
+
+  /// The school their menu shows, where its day may be theirs to see.
+  private var school: SchoolHere? {
+    sessions.here.school.flatMap { $0.isTown || $0.areas["attendance"] == nil ? nil : $0 }
+  }
 
   var body: some View {
     let store = dependencies.today
@@ -35,13 +41,20 @@ struct TodayScreen: View {
       }
     case .adult where worksHere:
       // A teacher's own children come under their day, from whichever school they go to.
+      let classes = school.map { store.schools[$0.id] }
       let others: [any CachedResource] =
-        (person.hasTown ? [store.town] : []) + (person.hasFamily ? [store.family] : [])
+        (person.hasTown ? [store.town] : []) + (classes.map { [$0] } ?? [])
+        + (person.hasFamily ? [store.family] : [])
       DayPage(store.teacher, beside: others, action: weekLink) { day in
         TeacherDay(
           read: day, isOffline: store.teacher.lastReadFailed,
-          hasMore: person.hasTown && store.mayHaveTown)
+          hasMore: (person.hasTown && store.mayHaveTown) || classes?.mayHaveClasses == true)
         if person.hasTown { TownDay(read: store.town) }
+        if let classes {
+          ClassesToday(
+            read: classes, mayTake: school?.areas["attendance"] == .change,
+            showsWait: !day.hasClasses)
+        }
         if person.hasFamily { FamilyUnderDay(schools: person.schools) }
       }
     // A kind of person newer than this build has no day here to show either.

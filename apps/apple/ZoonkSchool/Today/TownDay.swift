@@ -59,63 +59,35 @@ struct TownTestRow: View {
 }
 
 private struct TownSchools: View {
-  /// As many as somebody goes through at once. With more, they look for one by its name.
-  private static let easyToSee = 12
-
-  private enum Only: Hashable { case needs }
-
   @Environment(SchoolDependencies.self) private var dependencies
-  @State private var typed = ""
-  @State private var only: Only?
 
   let schools: [TownSchool]
 
   var body: some View {
     let now = dependencies.clock.now
-    let needs = schools.filter { $0.need(at: now) != nil }
-    let words = typed.trimmingCharacters(in: .whitespaces)
-    let shown = (only == .needs ? needs : schools).filter {
-      words.isEmpty || $0.name.localizedStandardContains(words)
-    }
 
     Section {
       everyoneHere.listBlock()
 
-      if schools.count > Self.easyToSee {
-        SearchField(prompt: Text("School name", tableName: "Today"), typed: $typed)
-        if !needs.isEmpty {
-          FilterChips(
-            groups: [Only.needs], selection: $only, name: Text("Schools", tableName: "Today")
-          ) { group in
-            if group == nil {
-              Text(
-                "All", tableName: "Today",
-                comment:
-                  "[town-schools-filter] Every school of a town, beside only those that need its office."
-              )
-              Text(schools.count, format: .number)
-            } else {
-              Text(
-                "To look at", tableName: "Today",
-                comment: "Only the schools that need something from their town's office.")
-              Text(needs.count, format: .number)
-            }
-          }
-          .listBlock()
-        }
-      }
-
-      ForEach(shown, id: \.id) { school in
+      DayList(
+        items: schools, id: \.id,
+        words: DayListWords(
+          title: Text("Schools", tableName: "Today"),
+          all: Text(
+            "All", tableName: "Today",
+            comment:
+              "[town-schools-filter] Every school of a town, beside only those that need its office."
+          ),
+          find: Text("School name", tableName: "Today"),
+          needs: Text(
+            "To look at", tableName: "Today",
+            comment: "Only the schools that need something from their town's office."),
+          nothing: Text("No school by that name", tableName: "Today")),
+        name: \.name, hasNeed: { $0.need(at: now) != nil }
+      ) { school in
         RowLink(value: AnySchoolPage(TownSchoolPage(schoolID: school.id, name: school.name))) {
           TownSchoolRow(school: school, need: school.need(at: now))
         }
-      }
-
-      if shown.isEmpty {
-        Text("No school by that name", tableName: "Today")
-          .typeStyle(.body)
-          .foregroundStyle(.mutedForeground)
-          .listBlock()
       }
     }
   }
@@ -152,6 +124,25 @@ struct HereToday: View {
   }
 }
 
+/// How many came, at the end of a school's or a class's row, with a bar beside it where there's room.
+struct CameToday: View {
+  @Environment(\.horizontalSizeClass) private var width
+
+  let came: StudentsHere
+
+  var body: some View {
+    HStack(spacing: 16) {
+      if width == .regular {
+        Meter(value: Double(came.here), total: Double(max(came.of, 1)))
+          .frame(width: 192)
+          .accessibilityHidden(true)
+      }
+      DayDetail(words: came.words)
+        .frame(minWidth: width == .regular ? 80 : nil, alignment: .trailing)
+    }
+  }
+}
+
 private struct TownSchoolRow: View {
   let school: TownSchool
   let need: SchoolNeed?
@@ -178,7 +169,7 @@ private struct TownSchoolRow: View {
       SchoolCrest(
         name: school.name, color: school.color, url: school.crestUrl.flatMap(URL.init), size: 32)
     } trailing: {
-      if let came = school.here?.value1 { DayDetail(words: came.words) }
+      if let came = school.here?.value1 { CameToday(came: came) }
     }
   }
 }

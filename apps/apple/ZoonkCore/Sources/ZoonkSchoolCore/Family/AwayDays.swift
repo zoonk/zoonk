@@ -11,10 +11,11 @@ public struct AwayDays: Hashable, Sendable {
   public private(set) var starts: Date
   public private(set) var ends: Date
 
-  public init(today: Date) {
+  /// Starts on `firstDay`, the next one with class.
+  public init(today: Date, firstDay: Date) {
     self.today = today
-    starts = today
-    ends = today
+    starts = firstDay
+    ends = firstDay
   }
 
   public var startsWithin: ClosedRange<Date> { today...today.addingTimeInterval(365 * Self.day) }

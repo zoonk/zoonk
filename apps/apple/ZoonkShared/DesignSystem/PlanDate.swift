@@ -319,6 +319,14 @@ enum PlanDate {
     }.joined(separator: "–")
   }
 
+  /// "today" or "tomorrow", so many days from now, written for the middle of a line.
+  static func nearDay(_ days: Int) -> String {
+    let words = RelativeDateTimeFormatter()
+    words.locale = .appLanguage
+    words.dateTimeStyle = .named
+    return words.localizedString(from: DateComponents(day: days))
+  }
+
   /// "M": a weekday's letter, as a week row draws it.
   static func weekdayLetter(_ isoDate: String) -> String {
     date(isoDate)?.formatted(

@@ -29,7 +29,11 @@ private struct PracticeScreen: View {
       if let played {
         PlayedPractice(
           practice: played.practice, run: played.run, signing: signing, onReread: reread
-        )
+        ) {
+          var again = played.practice
+          again.startOver()
+          play(again)
+        }
         .id(ObjectIdentifier(played.run))
       } else {
         StudyNotRead(read: read)
@@ -75,6 +79,8 @@ private struct PlayedPractice: View {
   @Bindable var run: SchoolPracticeRun
   let signing: SigningChoice
   let onReread: () async -> Void
+  /// Once more from the start, in a try of its own that its first answer opens.
+  let onAgain: () -> Void
 
   private var question: PracticeQuestion? {
     practice.questions.indices.contains(run.index) ? practice.questions[run.index] : nil
@@ -86,13 +92,19 @@ private struct PlayedPractice: View {
         StudyEnd(title: practice.title, marks: marks)
           .toolbar(removing: .title)
           .bottomBar {
-            Button {
-              dismiss()
-            } label: {
-              DoneLabel()
+            BarLines(spacing: 8) {
+              if marks.wrong > 0 {
+                Button(action: onAgain) { Text(tryAgain) }
+                  .buttonStyle(.outline)
+              }
+              Button {
+                dismiss()
+              } label: {
+                DoneLabel()
+              }
+              .buttonStyle(.mainAction)
+              .keyboardShortcut(.defaultAction)
             }
-            .buttonStyle(.mainAction)
-            .keyboardShortcut(.defaultAction)
           }
       } else {
         questions

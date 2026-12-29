@@ -139,7 +139,7 @@ private struct SeenClassPage: View {
         }
       }
 
-      Section { if let work { TestsToRead(page: page, read: work) } }
+      Section { if let work { TestsToRead(seen: seen, page: page, read: work) } }
 
       // Whoever keeps the class came for who teaches it, and its teacher for the students.
       if seen.may.changeClass { ClassSubjects(seen: seen) }
@@ -201,6 +201,13 @@ private struct SeenClassPage: View {
         all[personID, default: []] += skills.compactMap { names[$0] }
       }
     }
+  }
+}
+
+extension SeenClass {
+  /// Somebody with two jobs here may give work in one subject and only see another's.
+  fileprivate func mayGiveWork(in subjectID: String) -> Bool {
+    subjects.contains { $0.id == subjectID && $0.mayGiveWork }
   }
 }
 
@@ -279,12 +286,14 @@ private struct ClassSubjects: View {
 private struct TestsToRead: View {
   @Environment(SchoolRouter.self) private var router
 
+  let seen: SeenClass
   let page: ClassPage
   let read: Resource<ClassWork>
 
   var body: some View {
-    let tests = (read.value?.mayGive == true ? read.value?.work ?? [] : []).filter {
-      $0.done < $0.of && ($0.way == .paper || $0.way == .cards)
+    let tests = (read.value?.work ?? []).filter {
+      seen.mayGiveWork(in: $0.classSubjectId) && $0.done < $0.of
+        && ($0.way == .paper || $0.way == .cards)
     }
 
     if case .failed = read.state { PartNotRead(read: read).listBlock() }
@@ -386,7 +395,7 @@ private struct Stuck: View {
 
   /// Whoever stands in for their teacher gives nothing to take home, and can ask it again in class.
   @ViewBuilder private var action: some View {
-    if seen.may.giveWork {
+    if seen.mayGiveWork(in: subjectID) {
       WebPageButton(
         words: Text("Give practice", tableName: "Teacher"),
         page: WebAddress.school(

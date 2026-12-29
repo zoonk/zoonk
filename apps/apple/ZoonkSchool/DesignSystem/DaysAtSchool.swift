@@ -11,12 +11,13 @@ struct DaysAtSchool<Ahead: View>: View {
   @State private var showsAll = false
 
   let read: StudentDays?
+  var hasAhead = true
   @ViewBuilder let ahead: Ahead
 
   var body: some View {
     let isTaken = read?.days.contains { ![.ahead, .notTaken, .unrecognized].contains($0.state) }
 
-    if Ahead.self != EmptyView.self || isTaken == true {
+    if hasAhead || isTaken == true {
       Section {
         ahead
         if let read, isTaken == true { missed(read) }
@@ -82,5 +83,5 @@ struct DaysAtSchool<Ahead: View>: View {
 }
 
 extension DaysAtSchool where Ahead == EmptyView {
-  init(read: StudentDays) { self.init(read: read) { EmptyView() } }
+  init(read: StudentDays) { self.init(read: read, hasAhead: false) { EmptyView() } }
 }

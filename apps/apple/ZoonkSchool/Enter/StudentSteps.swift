@@ -9,7 +9,7 @@ struct ClassCodeStep: View {
       CodeEntry(
         label: LocalizedStringResource("Your class’s code", table: "Enter"), kind: .letters,
         wrongWords: LocalizedStringResource(
-          "That code isn’t right. Look at the board again.", table: "Enter"), flow: flow)
+          "That code isn’t right. Check the board or your card.", table: "Enter"), flow: flow)
 
       WayRows {
         CardWay(flow: flow)

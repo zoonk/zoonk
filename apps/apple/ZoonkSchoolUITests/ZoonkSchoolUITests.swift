@@ -32,7 +32,7 @@ struct ZoonkSchoolUITests {
 
     #expect(app.staticTexts["Winter math test"].waitForExistence(timeout: 30))
     #expect(app.staticTexts["3 of 7 classes"].exists)
-    #expect(!app.staticTexts["Nothing waiting for you"].exists)
+    #expect(!app.staticTexts["The whole school"].exists)
     #expect(app.staticTexts["here, in the 2 schools counted so far"].exists)
     look("town-1-schools")
 
@@ -43,6 +43,23 @@ struct ZoonkSchoolUITests {
     #expect(app.staticTexts["here, in the 9 classes counted so far"].exists)
     #expect(app.buttons["Email Dana Whitlock"].exists)
     look("town-2-school")
+  }
+
+  @Test func whoeverLeadsASchoolReachesWhosMissingAndTheClassThatHasntSaid() throws {
+    try start(as: "principal")
+    defer { app.terminate() }
+    let student = app.buttons["Freya Holm"]
+    try #require(student.waitForExistence(timeout: 30))
+    look("principal")
+    student.tap()
+    try #require(app.navigationBars["Freya Holm"].waitForExistence(timeout: 10))
+    app.navigationBars.buttons.firstMatch.tap()
+
+    let late = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "June Abbott"))
+      .firstMatch
+    try #require(late.waitForExistence(timeout: 10))
+    late.tap()
+    #expect(app.staticTexts["Who’s missing?"].waitForExistence(timeout: 10))
   }
 
   @Test func aChildGetsInWithTheirClassesCodeAndPictures() throws {
