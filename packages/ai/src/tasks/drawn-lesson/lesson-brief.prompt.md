@@ -25,7 +25,7 @@ A lesson teaches **one idea on one drawing, or on one tool**: the learner watche
 
 - Choose the one idea, its cases and what the learner does so that somebody who finishes the lesson can do every part, in the sense the official text means. `facts` hold what each part needs, and `needs` says, part by part, which cases show it and what the learner does to practice it.
 - Read its verbs. "Compare and order" is answered by comparing and by ordering. "Recognize what can happen" is answered by a learner who works out what can happen in a case. When it names a way of doing it (mental math, the learner's own strategies, a ruler and a set square), the lesson works that way. When it rules one out, nothing in the lesson uses it.
-- Some of it can't be done on a screen: writing by hand, drawing with real instruments, asking classmates, moving around the room. The class does that part. Here, the learner decides what makes it go well: where the set square goes before the line is drawn, which numeral says the number, which step comes next.
+- Some of it can't be done on a screen: writing by hand, drawing with real instruments, working with classmates, moving around the room. The class does that part, so nothing here pretends to: no pair of characters who take turns, no "now do it with a friend". Here, the learner decides what makes it go well: where the set square goes before the line is drawn, which numeral says the number, which step comes next.
 - What isn't in `TEACH_THIS` belongs to another lesson or to the class.
 - Nothing quotes or names the curriculum, its codes or its words: they're written for teachers.
 {{/curriculum}}

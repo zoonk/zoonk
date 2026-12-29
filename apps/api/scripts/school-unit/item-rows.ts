@@ -7,7 +7,8 @@ import {
   type UnitLesson,
 } from "@zoonk/core/library/official-units/school-unit-contract";
 import { findMissingItems } from "@zoonk/core/library/official-units/unit-parts";
-import { db } from "@zoonk/db";
+import { db, tables } from "@zoonk/db";
+import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { z } from "zod";
 import { readSharedLibrary } from "../../../../packages/core/src/schools/access/shared-library";
 import { loadCurriculum } from "../../../../packages/core/src/schools/curricula/load-curriculum";
@@ -16,6 +17,33 @@ const CURRICULUM = "school-unit";
 
 /** The unit, with the keys a class of it would have in its place's file. */
 export type ItemInput = SchoolUnitInput & { gradeKey: string; subjectKey: string };
+
+export type LibraryIcon = Pick<
+  typeof tables.lessonIcons.$inferInsert,
+  "name" | "smallUrl" | "styleVersion" | "tags" | "url"
+>;
+
+/** What production's library has before any school asks: its owner, and the pictures lessons name. */
+export async function setUpLibrary(icons: readonly LibraryIcon[]): Promise<void> {
+  await db
+    .insert(tables.organizations)
+    .values({ name: "Library", slug: AI_ORG_SLUG })
+    .onConflictDoNothing();
+
+  if (icons.length > 0) {
+    await db
+      .insert(tables.lessonIcons)
+      .values(
+        icons.map((icon) => ({
+          ...icon,
+          description: icon.name,
+          generatedAt: new Date(),
+          runId: CURRICULUM,
+          status: "completed" as const,
+        })),
+      );
+  }
+}
 
 /** Loads the unit's items as a curriculum of their own and claims them, as a school's ask would. */
 export async function setUpItems(input: ItemInput): Promise<WritingKey[]> {

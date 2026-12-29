@@ -114,13 +114,16 @@ export async function writeWords(input: {
   return { ...checked, answer: written, provenance };
 }
 
-/** Internal workflow bridge: takes a repair only when it leaves fewer problems. */
+/** Internal workflow bridge: takes a repair only when it leaves fewer problems, or adds what was missing and still plays. */
 export async function repairWords({
   drawing,
+  missing = [],
   run,
   words,
 }: {
   drawing: MadeDrawing;
+  /** What the lesson still has to teach, which only its reader can tell. */
+  missing?: readonly string[];
   run: LessonRun;
   words: WrittenWords;
 }): Promise<WrittenWords> {
@@ -131,7 +134,7 @@ export async function repairWords({
 
   const { changes } = await repairDrawnLesson({
     ...(await toWriting({ drawing, run })),
-    problems: [...words.problems.broken, ...words.problems.weak],
+    problems: [...missing, ...words.problems.broken, ...words.problems.weak],
     written: words.answer,
   });
 
@@ -139,7 +142,12 @@ export async function repairWords({
   const checked = await checkWords({ answer, brief: run.brief, program: drawing.program });
   const repaired = { ...checked, answer, provenance: words.provenance };
 
-  return isNearerWhole(repaired.problems, words.problems) ? repaired : words;
+  const isBetter =
+    missing.length > 0
+      ? repaired.problems.broken.length <= words.problems.broken.length
+      : isNearerWhole(repaired.problems, words.problems);
+
+  return isBetter ? repaired : words;
 }
 
 export type ReadLesson = { drawing: MadeDrawing; words: WrittenWords };

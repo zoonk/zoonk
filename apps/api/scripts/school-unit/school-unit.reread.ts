@@ -2,7 +2,7 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { type checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
+import { type judgeTaughtParts } from "@zoonk/ai/tasks/schools/judge-taught-parts";
 import { type readAsStudent } from "@zoonk/ai/tasks/schools/read-as-student";
 import { type reviewSchoolClass } from "@zoonk/ai/tasks/schools/review-school-class";
 import { type planUnit } from "@zoonk/core/library/official-units/plan-unit";
@@ -13,7 +13,13 @@ import { start } from "workflow/api";
 import { z } from "zod";
 import { writeContentWorkflow } from "../../src/workflows/schools/write-content-workflow";
 import { spend } from "../_utils/model-spend";
-import { type ItemInput, readWritten, setUpItems } from "./item-rows";
+import {
+  type ItemInput,
+  type LibraryIcon,
+  readWritten,
+  setUpItems,
+  setUpLibrary,
+} from "./item-rows";
 import { saveAnswers } from "./saved-answers";
 
 const out = process.env.SCHOOL_UNIT_OUT ?? "";
@@ -43,9 +49,9 @@ const keepReading = vi.hoisted(
     },
 );
 
-vi.mock("@zoonk/ai/tasks/quality/lesson-quality-check", async (importOriginal) => {
-  const original = await importOriginal<{ checkLessonQuality: typeof checkLessonQuality }>();
-  return { checkLessonQuality: keepReading("lesson", original.checkLessonQuality) };
+vi.mock("@zoonk/ai/tasks/schools/judge-taught-parts", async (importOriginal) => {
+  const original = await importOriginal<{ judgeTaughtParts: typeof judgeTaughtParts }>();
+  return { judgeTaughtParts: keepReading("parts", original.judgeTaughtParts) };
 });
 
 vi.mock("@zoonk/ai/tasks/schools/read-as-student", async (importOriginal) => {
@@ -133,6 +139,10 @@ vi.mock("@zoonk/core/library/official-units/judge-class", async (importOriginal)
         readClassAsStudent: async () => [],
         readClassAsTeacher: async () => ({ findings: [], proofs: plan.proofs }),
         solveCheck: async () => [],
+        swapCheckedWords: ({ draft, findings }: { draft: unknown; findings: unknown[] }) => ({
+          draft,
+          left: findings,
+        }),
       }
     : original;
 });
@@ -214,6 +224,7 @@ const CONTENT_TABLES = [
   "library_chapters",
   "course_chapters",
   "library_lessons",
+  "lesson_drawings",
   "chapter_lessons",
   "lesson_skills",
   "library_lesson_sources",
@@ -251,6 +262,14 @@ test(
     const input = z
       .custom<ItemInput>()
       .parse(JSON.parse(readFileSync(process.env.SCHOOL_UNIT_INPUT ?? "", "utf8")));
+
+    const iconsFile = process.env.SCHOOL_UNIT_ICONS;
+
+    const icons = z
+      .array(z.custom<LibraryIcon>())
+      .parse(iconsFile ? JSON.parse(readFileSync(iconsFile, "utf8")) : []);
+
+    await setUpLibrary(icons);
 
     const startedAt = Date.now();
     const keys = await setUpItems(input);

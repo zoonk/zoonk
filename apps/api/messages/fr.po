@@ -133,11 +133,9 @@ msgid "Temporary emails don’t work. Use another."
 msgstr "Les adresses e-mail temporaires ne sont pas acceptées. Il en faut une autre."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
-#: src/app/auth/[locale]/login/passkey-login.tsx
-#: src/app/auth/[locale]/login/social-login.tsx
-msgctxt "MRfZ5L"
-msgid "We couldn’t log you in. Try again."
-msgstr "La connexion n’a pas marché. Il faut réessayer."
+msgctxt "cKqq4z"
+msgid "We couldn’t send a code. Try again."
+msgstr "Impossible d’envoyer un code. Réessaie."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 msgctxt "TBZNYA"
@@ -185,6 +183,12 @@ msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Réessayer"
 
+#. A small mark on one of the login buttons: the one this person logged in with last time.
+#: src/app/auth/[locale]/login/last-used.tsx
+msgctxt "iQhFxR"
+msgid "Last used"
+msgstr "Dernière utilisation"
+
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "B04QDm"
 msgid "Logging in took too long. Try again."
@@ -199,6 +203,22 @@ msgstr "Ou"
 msgctxt "V3Izs2"
 msgid "By continuing, you agree to our <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>."
 msgstr "Continuer, c’est accepter nos <terms>Conditions d’utilisation</terms> et notre <privacy>Politique de confidentialité</privacy>."
+
+#: src/app/auth/[locale]/login/passkey-login.tsx
+msgctxt "c4g19v"
+msgid "That passkey was deleted. Log in another way."
+msgstr "Cette clé d’accès a été supprimée. Connecte-toi autrement."
+
+#: src/app/auth/[locale]/login/passkey-login.tsx
+#: src/app/auth/[locale]/login/social-login.tsx
+msgctxt "MRfZ5L"
+msgid "We couldn’t log you in. Try again."
+msgstr "La connexion n’a pas marché. Il faut réessayer."
+
+#: src/app/auth/[locale]/login/passkey-login.tsx
+msgctxt "HqSoDC"
+msgid "Log in with passkey"
+msgstr "Se connecter avec une clé d’accès"
 
 #: src/app/auth/[locale]/login/school-ways.tsx
 msgctxt "Q9On5Y"
@@ -239,6 +259,33 @@ msgstr "Continuer avec Microsoft"
 msgctxt "xNDAQj"
 msgid "Enter the code we sent to <address>{email}</address>."
 msgstr "Le code a été envoyé à <address>{email}</address>."
+
+#: src/app/auth/[locale]/passkey/create-passkey.tsx
+msgctxt "TzDg9w"
+msgid "That didn’t work. Try again in a moment."
+msgstr "Ça n’a pas marché. Réessaie dans un instant."
+
+#: src/app/auth/[locale]/passkey/create-passkey.tsx
+msgctxt "_4tOwT"
+msgid "Skip"
+msgstr "Sauter"
+
+#: src/app/auth/[locale]/passkey/create-passkey.tsx
+msgctxt "M1PHRw"
+msgid "Create passkey"
+msgstr "Créer une clé d’accès"
+
+#. A title that invites the learner, right after signing up, to set up a passkey.
+#: src/app/auth/[locale]/passkey/passkey-screen.tsx
+msgctxt "gtIoJq"
+msgid "Log in faster next time"
+msgstr "Connecte-toi plus vite la prochaine fois"
+
+#. Under “Log in faster next time”, telling the learner how: with a passkey, right after signing up. A sentence that addresses them.
+#: src/app/auth/[locale]/passkey/passkey-screen.tsx
+msgctxt "2HSbwD"
+msgid "Use your face, fingerprint or screen lock."
+msgstr "Utilise ton visage, ton empreinte ou le verrouillage de l’écran."
 
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "3r-8pk"
@@ -1040,51 +1087,3 @@ msgstr "Voici tes statistiques."
 msgctxt "v3uUXk"
 msgid "Below you can choose that variety for your buddy and practice calls."
 msgstr "Tu peux choisir cette variante ci-dessous pour ton binôme et tes appels d’entraînement."
-
-#: src/app/auth/[locale]/login/email-login-form.tsx
-msgctxt "cKqq4z"
-msgid "We couldn’t send a code. Try again."
-msgstr "Impossible d’envoyer un code. Réessaie."
-
-#. A small mark on one of the login buttons: the one this person logged in with last time.
-#: src/app/auth/[locale]/login/last-used.tsx
-msgctxt "iQhFxR"
-msgid "Last used"
-msgstr "Dernière utilisation"
-
-#: src/app/auth/[locale]/login/passkey-login.tsx
-msgctxt "c4g19v"
-msgid "That passkey was deleted. Log in another way."
-msgstr "Cette clé d’accès a été supprimée. Connecte-toi autrement."
-
-#: src/app/auth/[locale]/login/passkey-login.tsx
-msgctxt "HqSoDC"
-msgid "Log in with passkey"
-msgstr "Se connecter avec une clé d’accès"
-
-#: src/app/auth/[locale]/passkey/create-passkey.tsx
-msgctxt "TzDg9w"
-msgid "That didn’t work. Try again in a moment."
-msgstr "Ça n’a pas marché. Réessaie dans un instant."
-
-#: src/app/auth/[locale]/passkey/create-passkey.tsx
-msgctxt "_4tOwT"
-msgid "Skip"
-msgstr "Sauter"
-
-#: src/app/auth/[locale]/passkey/create-passkey.tsx
-msgctxt "M1PHRw"
-msgid "Create passkey"
-msgstr "Créer une clé d’accès"
-
-#. A title that invites the learner, right after signing up, to set up a passkey.
-#: src/app/auth/[locale]/passkey/passkey-screen.tsx
-msgctxt "gtIoJq"
-msgid "Log in faster next time"
-msgstr "Connecte-toi plus vite la prochaine fois"
-
-#. Under “Log in faster next time”, telling the learner how: with a passkey, right after signing up. A sentence that addresses them.
-#: src/app/auth/[locale]/passkey/passkey-screen.tsx
-msgctxt "2HSbwD"
-msgid "Use your face, fingerprint or screen lock."
-msgstr "Utilise ton visage, ton empreinte ou le verrouillage de l’écran."

@@ -3,7 +3,6 @@ import { repeatUntil } from "../_shared/repeat-until";
 import { drawMissingIcons } from "../marks/find-or-draw-icons";
 import { proveTaught } from "./prove-taught";
 import { type BriefedRun } from "./steps/briefed-lesson-steps";
-import { holdBackUntaughtStep } from "./steps/taught-parts-steps";
 import {
   dropBrokenScreensStep,
   listToolPicturesStep,
@@ -55,19 +54,13 @@ export async function writeToolLesson(making: Making): Promise<LessonWriteOutcom
     throw new Error("The lesson's words didn't come out whole");
   }
 
-  const {
-    untaught,
-    verdicts,
-    words: read,
-  } = await proveTaught({
-    repair: (asked) => repairToolWordsStep({ run: run.writing, words: asked }),
-    run: run.writing,
-    words: await readToolWordsStep({ run: run.writing, words }),
-  });
+  const whole = await readToolWordsStep({ run: run.writing, words });
 
-  if (untaught.length > 0) {
-    return holdBackUntaughtStep({ input, model: read.provenance.model, untaught });
-  }
+  const { verdicts, words: read } = await proveTaught({
+    repair: (missing) => repairToolWordsStep({ missing, run: run.writing, words: whole }),
+    run: run.writing,
+    words: whole,
+  });
 
   const { lesson } = read;
 

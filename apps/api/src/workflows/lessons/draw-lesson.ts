@@ -18,7 +18,6 @@ import {
   startDrawingStep,
   writeWordsStep,
 } from "./steps/drawn-lesson-steps";
-import { holdBackUntaughtStep } from "./steps/taught-parts-steps";
 import { type LessonWriteOutcome, type WriteInput } from "./steps/write-lesson-content-step";
 
 const MAX_REPAIRS = 2;
@@ -184,23 +183,20 @@ export async function drawAndWriteLesson(
     crop(making, { drawing, words }),
   ]);
 
-  const {
-    untaught,
-    verdicts,
-    words: proven,
-  } = await proveTaught({
+  const { verdicts, words: proven } = await proveTaught({
     program: read.drawing.program,
-    repair: (asked) =>
-      repairWordsStep({ drawing: read.drawing, run: making.run.writing, words: asked }),
+    repair: (missing) =>
+      repairWordsStep({
+        drawing: read.drawing,
+        missing,
+        run: making.run.writing,
+        words: read.words,
+      }),
     run: making.run.writing,
     words: read.words,
   });
 
   const { lesson: written } = proven;
-
-  if (untaught.length > 0) {
-    return holdBackUntaughtStep({ input: making.input, model: proven.provenance.model, untaught });
-  }
 
   if (!written) {
     return null;

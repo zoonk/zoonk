@@ -66,6 +66,7 @@ export async function writeWordsStep(input: {
 
 export async function repairWordsStep(input: {
   drawing: MadeDrawing;
+  missing?: string[];
   run: LessonRun;
   words: WrittenWords;
 }): Promise<WrittenWords> {

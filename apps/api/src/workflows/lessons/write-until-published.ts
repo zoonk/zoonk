@@ -95,28 +95,19 @@ export function writeUntilPublished(input: WriteInput): Promise<LessonWriteOutco
   });
 }
 
-/** A draft that was held back starts over, while the lesson is still this run's to write. */
-export function redraftUntilPublished({
-  lessonId,
-  workflowRunId,
-  write,
-}: {
-  lessonId: string;
-  workflowRunId: string;
-  write: () => Promise<LessonWriteOutcome>;
-}): Promise<LessonWriteOutcome> {
+/** Planned and written in one call, so no plan comes before it. */
+export function writeHeardUntilPublished(input: HeardLessonInput): Promise<LessonWriteOutcome> {
+  const { lessonId, workflowRunId } = input;
+
   return repeatUntil<LessonWriteOutcome>({
     done: (outcome) => outcome.status !== "heldBack" || !outcome.redraft,
     run: async (previous) => {
       const claim = previous ? await claimLessonContentStep({ lessonId, workflowRunId }) : null;
 
-      return claim && claim.status !== "claimed" ? { redraft: false, status: "heldBack" } : write();
+      return claim && claim.status !== "claimed"
+        ? { redraft: false, status: "heldBack" }
+        : writeHeardLesson(input);
     },
     times: MAX_LESSON_DRAFTS,
   });
-}
-
-/** Planned and written in one call, so no plan comes before it. */
-export function writeHeardUntilPublished(input: HeardLessonInput): Promise<LessonWriteOutcome> {
-  return redraftUntilPublished({ ...input, write: () => writeHeardLesson(input) });
 }

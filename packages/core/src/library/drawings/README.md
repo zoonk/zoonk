@@ -25,6 +25,7 @@ A quick lesson, a second take, one that goes further, one in a learner's world a
 
 - **A second take** reads the facts, cases and misses of the lesson it teaches again. That lesson may not be written now, and then its facts and outline are enough (`findSecondTakeSource`).
 - **A learner's own lesson** gives the library nothing of its own: it asks only for pictures every lesson is offered (`ownPictures`), and its prompts never count as the library's (`libraryInput`). The last read checks it against the pages, and each screen cites its page as any lesson does.
+- **A school's lesson** is always one lesson, for its readers' age: `stage` puts their rules in every prompt (`tasks/_utils/stages`) and leaves less room for text on a screen (`getReadingShare`). For an official code, everyone who makes it reads the text and the parts of it the lesson owes (`curriculum`). Then somebody who didn't write it says whether a student who finishes can do each part (`judge-taught-parts`). What's missing goes back to the writer once, and the better of the two is published. The answers stay in `spec.curriculum.verdicts`: only a part they say is taught counts as taught, and the class's plan has the rest. Children of 6 and 7 [hear theirs](../lessons/heard/heard-lesson.ts).
 - **An exam with written answers** ends on `typedAnswer` steps (`written` in the writer's answer), graded like any other. `reason` is shown with the verdict.
 
 ## Fixing one

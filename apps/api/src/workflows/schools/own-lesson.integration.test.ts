@@ -1,12 +1,11 @@
 import { generateNamedData } from "@zoonk/ai/tasks/data-tables/name-data";
+import { briefLesson } from "@zoonk/ai/tasks/drawn-lesson/lesson-brief";
 import { generateLessonLaws } from "@zoonk/ai/tasks/lesson-laws/lesson-laws";
 import { tagLesson } from "@zoonk/ai/tasks/lesson-marks/lesson-marks";
-import { generateLessonSpec } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
-import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
-import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { findFileTopics } from "@zoonk/ai/tasks/schools/find-file-topics";
 import { matchFileLessons } from "@zoonk/ai/tasks/schools/match-file-lessons";
-import { readAsStudent } from "@zoonk/ai/tasks/schools/read-as-student";
+import { readToolLesson } from "@zoonk/ai/tasks/tool-lesson/read-tool-lesson";
+import { repairToolLesson, writeToolLesson } from "@zoonk/ai/tasks/tool-lesson/write-tool-lesson";
 import { changeSchool } from "@zoonk/core/schools/access/run-school-capability";
 import { claimOwedContent } from "@zoonk/core/schools/content/claim-owed-content";
 import { getLibraryHome } from "@zoonk/core/schools/library/get-library";
@@ -19,23 +18,22 @@ import { db, eq, tables } from "@zoonk/db";
 import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
+import { toolLesson } from "../../../../../packages/core/src/library/tool-lessons/_test-utils/tool-lesson";
 import { makeMathTeacher } from "../../../../../packages/core/src/schools/_test-utils/math-teacher";
 import { signInWithSchoolSession } from "../../../../../packages/core/src/schools/_test-utils/sign-in";
-import { recordedOutput } from "../_test-utils/recorded-outputs";
 import { writeContentWorkflow } from "./write-content-workflow";
 
 vi.mock("@zoonk/core/users/get-session", () => import("@/_test-utils/account-session"));
 vi.mock("next/headers", () => import("@/_test-utils/request-headers"));
 
 vi.mock("@zoonk/ai/tasks/data-tables/name-data", { spy: true });
+vi.mock("@zoonk/ai/tasks/drawn-lesson/lesson-brief", { spy: true });
 vi.mock("@zoonk/ai/tasks/lesson-laws/lesson-laws", { spy: true });
 vi.mock("@zoonk/ai/tasks/lesson-marks/lesson-marks", { spy: true });
-vi.mock("@zoonk/ai/tasks/lesson-spec/lesson-spec", { spy: true });
-vi.mock("@zoonk/ai/tasks/lesson-writer/lesson-writer", { spy: true });
-vi.mock("@zoonk/ai/tasks/quality/lesson-quality-check", { spy: true });
 vi.mock("@zoonk/ai/tasks/schools/find-file-topics", { spy: true });
 vi.mock("@zoonk/ai/tasks/schools/match-file-lessons", { spy: true });
-vi.mock("@zoonk/ai/tasks/schools/read-as-student", { spy: true });
+vi.mock("@zoonk/ai/tasks/tool-lesson/read-tool-lesson", { spy: true });
+vi.mock("@zoonk/ai/tasks/tool-lesson/write-tool-lesson", { spy: true });
 
 const NOTES = `Why a vaccine works
 
@@ -43,8 +41,26 @@ A vaccine shows the body a harmless piece of a germ. The body learns to know it,
 
 const TOPIC = { canDo: "Say how a vaccine prepares the body.", title: "How a vaccine works" };
 
-const draft = recordedOutput<Awaited<ReturnType<typeof writeLessonDraft>>["data"]>("lesson-draft");
-const spec = recordedOutput<Awaited<ReturnType<typeof generateLessonSpec>>["data"]>("lesson-spec");
+const BRIEF = {
+  ...TOPIC,
+  description: "What a vaccine shows the body, and what the body does with it.",
+  facts: ["The body answers a germ it knows faster."],
+  goal: "Tell what a vaccine does",
+  learner: "Someone who has had vaccines",
+  practice: { does: "Says what the body does next", tool: "codeRunner" },
+  skills: [
+    {
+      description: "The body learns to know a germ.",
+      example: "A flu vaccine",
+      hard: false,
+      name: TOPIC.title,
+      topic: "Vaccines",
+      useCase: "At the clinic",
+    },
+  ],
+};
+
+const written = () => ({ ...taskResult(null), written: toolLesson() });
 
 async function makeTeacher() {
   const teacher = await makeMathTeacher();
@@ -105,17 +121,19 @@ describe("a lesson from a teacher's own file, the whole way", () => {
         }) as never,
       );
 
-    vi.mocked(generateLessonSpec)
+    vi.mocked(briefLesson)
       .mockReset()
-      .mockResolvedValue(taskResult({ lessons: spec.lessons.slice(0, 1) }) as never);
+      .mockResolvedValue(taskResult({ lessons: [BRIEF], made: "tool" }) as never);
 
-    vi.mocked(writeLessonDraft)
+    vi.mocked(writeToolLesson)
       .mockReset()
-      .mockResolvedValue(taskResult(draft) as never);
+      .mockResolvedValue(written() as never);
 
-    vi.mocked(checkLessonQuality)
+    vi.mocked(repairToolLesson).mockResolvedValue({ ...taskResult(null), changes: [] } as never);
+
+    vi.mocked(readToolLesson)
       .mockReset()
-      .mockResolvedValue(taskResult({ issues: [] }) as never);
+      .mockResolvedValue({ ...taskResult(null), words: [] } as never);
 
     vi.mocked(matchFileLessons)
       .mockReset()
@@ -123,23 +141,9 @@ describe("a lesson from a teacher's own file, the whole way", () => {
         taskResult({ topics: [{ isGeneral: true, lessons: [], topic: 1 }] }) as never,
       );
 
-    vi.mocked(readAsStudent)
-      .mockReset()
-      .mockResolvedValue(taskResult({ problems: [] }) as never);
-
     vi.mocked(tagLesson)
       .mockReset()
-      .mockResolvedValue({
-        data: {
-          ideas: draft.summary.ideas.map(() => ({ about: null, icon: null })),
-          screens: draft.screens.map(() => ({
-            example: null,
-            icon: null,
-            ideaIndex: 0,
-            underline: null,
-          })),
-        },
-      } as never);
+      .mockResolvedValue({ data: { ideas: [], screens: [] } } as never);
   });
 
   it("goes from the file to a lesson its class does", async () => {
@@ -170,14 +174,14 @@ describe("a lesson from a teacher's own file, the whole way", () => {
     };
 
     // Its writer never answers, so the teacher sees it failed, and nothing tries again by itself.
-    vi.mocked(writeLessonDraft).mockRejectedValue(new Error("No answer"));
+    vi.mocked(writeToolLesson).mockRejectedValue(new Error("No answer"));
 
     await expect(readState()).resolves.toStrictEqual(["writing"]);
     await expect(write()).resolves.toBe(1);
     await expect(readState()).resolves.toStrictEqual(["stopped"]);
     await expect(write()).resolves.toBe(0);
 
-    vi.mocked(writeLessonDraft).mockResolvedValue(taskResult(draft) as never);
+    vi.mocked(writeToolLesson).mockResolvedValue(written() as never);
 
     const again = await changeSchool(askOwnLessonAgain, { classSubjectId, lessonId });
 
@@ -245,10 +249,10 @@ describe("a lesson from a teacher's own file, the whole way", () => {
     });
 
     const told = JSON.stringify([
-      vi.mocked(generateLessonSpec).mock.calls,
-      vi.mocked(writeLessonDraft).mock.calls,
+      vi.mocked(briefLesson).mock.calls,
+      vi.mocked(writeToolLesson).mock.calls,
       vi.mocked(generateLessonLaws).mock.calls,
-      vi.mocked(checkLessonQuality).mock.calls,
+      vi.mocked(readToolLesson).mock.calls,
     ]);
 
     expect(told).toContain(name);

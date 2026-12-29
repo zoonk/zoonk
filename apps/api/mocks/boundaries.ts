@@ -162,6 +162,7 @@ export const boundaries = {
     })),
   },
   "@zoonk/ai/tasks/research/upload-visibility": { classifyUploadVisibility: vi.fn() },
+  "@zoonk/ai/tasks/schools/judge-taught-parts": { judgeTaughtParts: vi.fn() },
   "@zoonk/ai/tasks/tool-lesson/read-tool-lesson": { readToolLesson: vi.fn() },
   // A repair changes nothing, unless a test says otherwise.
   "@zoonk/ai/tasks/tool-lesson/write-tool-lesson": {

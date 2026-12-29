@@ -2,13 +2,14 @@ import { type LessonRun } from "@zoonk/core/library/drawings/lesson-run";
 import { type TaughtParts } from "@zoonk/core/library/lessons/taught-parts";
 import { judgeLessonPartsStep } from "./steps/taught-parts-steps";
 
-type Written = { lesson: unknown; problems: { broken: string[]; weak: string[] } };
+type Proven<Words> = { verdicts?: TaughtParts["verdicts"]; words: Words };
 
 /**
- * A class counts on its lesson for what the curriculum asks, so somebody who didn't write it says
- * whether it teaches each part. What's missing goes back to its writer once, and it's read again.
+ * A class counts on its lesson for what the curriculum asks, so somebody who didn't write it says which
+ * parts it teaches. What's missing goes back to its writer once, and the better of the two is kept, with
+ * what was said of it: a part it doesn't teach is left to the class, and never shown as taught.
  */
-export async function proveTaught<Words extends Written>({
+export async function proveTaught<Words extends { lesson: unknown }>({
   program,
   repair,
   run,
@@ -16,29 +17,20 @@ export async function proveTaught<Words extends Written>({
 }: {
   /** The drawing's, when it's taught on one. */
   program?: string;
-  repair: (words: Words) => Promise<Words>;
+  repair: (missing: string[]) => Promise<Words>;
   run: LessonRun;
   words: Words;
-}): Promise<TaughtParts & { words: Words }> {
-  const judge = async (lesson: unknown) =>
-    (await judgeLessonPartsStep({ lesson, program, run })) ?? { untaught: [], verdicts: [] };
+}): Promise<Proven<Words>> {
+  const first = await judgeLessonPartsStep({ lesson: words.lesson, program, run });
 
-  if (!run.brief.curriculum) {
-    return { untaught: [], verdicts: [], words };
+  if (!first || first.untaught.length === 0) {
+    return { verdicts: first?.verdicts, words };
   }
 
-  const first = await judge(words.lesson);
+  const repaired = await repair(first.untaught);
+  const second = await judgeLessonPartsStep({ lesson: repaired.lesson, program, run });
 
-  if (first.untaught.length === 0) {
-    return { ...first, words };
-  }
-
-  const { broken, weak } = words.problems;
-
-  const repaired = await repair({
-    ...words,
-    problems: { broken, weak: [...weak, ...first.untaught] },
-  });
-
-  return { ...(await judge(repaired.lesson)), words: repaired };
+  return second && second.untaught.length < first.untaught.length
+    ? { verdicts: second.verdicts, words: repaired }
+    : { verdicts: first.verdicts, words };
 }

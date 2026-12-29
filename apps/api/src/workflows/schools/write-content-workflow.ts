@@ -115,9 +115,15 @@ async function writeLesson({
 }): Promise<WrittenLesson> {
   const { curriculum, lessonId } = lesson;
 
-  return (await isLessonWritten({ analytics, curriculum, lessonId }))
-    ? { ...lesson, proofs: await loadLessonProofsStep(lessonId), status: "ready" }
-    : { ...lesson, proofs: [], status: "stopped" };
+  const isWritten = await isLessonWritten({ analytics, curriculum, lessonId });
+  const proofs = isWritten ? await loadLessonProofsStep(lessonId) : [];
+
+  // One that teaches nothing the item asks is no lesson of it, whatever else it teaches.
+  return {
+    ...lesson,
+    proofs,
+    status: proofs.some(({ isTaught }) => isTaught) ? "ready" : "stopped",
+  };
 }
 
 function toStored({ planned: { skills, unit }, run }: { planned: Planned; run: Run }) {

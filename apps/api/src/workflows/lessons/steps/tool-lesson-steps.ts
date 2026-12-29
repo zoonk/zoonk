@@ -30,6 +30,7 @@ export async function writeToolWordsStep(input: {
 }
 
 export async function repairToolWordsStep(input: {
+  missing?: string[];
   run: LessonRun;
   words: ToolWords;
 }): Promise<ToolWords> {

@@ -133,11 +133,9 @@ msgid "Temporary emails don’t work. Use another."
 msgstr "使い捨てのメールアドレスは使えません。別のメールアドレスを使ってください。"
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
-#: src/app/auth/[locale]/login/passkey-login.tsx
-#: src/app/auth/[locale]/login/social-login.tsx
-msgctxt "MRfZ5L"
-msgid "We couldn’t log you in. Try again."
-msgstr "ログインできませんでした。もう一度お試しください。"
+msgctxt "cKqq4z"
+msgid "We couldn’t send a code. Try again."
+msgstr "コードを送信できませんでした。もう一度お試しください。"
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 msgctxt "TBZNYA"
@@ -185,6 +183,12 @@ msgctxt "FazwRl"
 msgid "Try again"
 msgstr "もう一度試す"
 
+#. A small mark on one of the login buttons: the one this person logged in with last time.
+#: src/app/auth/[locale]/login/last-used.tsx
+msgctxt "iQhFxR"
+msgid "Last used"
+msgstr "前回使用"
+
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "B04QDm"
 msgid "Logging in took too long. Try again."
@@ -199,6 +203,22 @@ msgstr "または"
 msgctxt "V3Izs2"
 msgid "By continuing, you agree to our <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>."
 msgstr "続けると、<terms>利用規約</terms>と<privacy>プライバシーポリシー</privacy>に同意したことになります。"
+
+#: src/app/auth/[locale]/login/passkey-login.tsx
+msgctxt "c4g19v"
+msgid "That passkey was deleted. Log in another way."
+msgstr "そのパスキーは削除されています。別の方法でログインしてください。"
+
+#: src/app/auth/[locale]/login/passkey-login.tsx
+#: src/app/auth/[locale]/login/social-login.tsx
+msgctxt "MRfZ5L"
+msgid "We couldn’t log you in. Try again."
+msgstr "ログインできませんでした。もう一度お試しください。"
+
+#: src/app/auth/[locale]/login/passkey-login.tsx
+msgctxt "HqSoDC"
+msgid "Log in with passkey"
+msgstr "パスキーでログイン"
 
 #: src/app/auth/[locale]/login/school-ways.tsx
 msgctxt "Q9On5Y"
@@ -239,6 +259,33 @@ msgstr "Microsoftで続行"
 msgctxt "xNDAQj"
 msgid "Enter the code we sent to <address>{email}</address>."
 msgstr "<address>{email}</address>に送信したコードを入力してください。"
+
+#: src/app/auth/[locale]/passkey/create-passkey.tsx
+msgctxt "TzDg9w"
+msgid "That didn’t work. Try again in a moment."
+msgstr "うまくいきませんでした。少し待ってからもう一度お試しください。"
+
+#: src/app/auth/[locale]/passkey/create-passkey.tsx
+msgctxt "_4tOwT"
+msgid "Skip"
+msgstr "スキップ"
+
+#: src/app/auth/[locale]/passkey/create-passkey.tsx
+msgctxt "M1PHRw"
+msgid "Create passkey"
+msgstr "パスキーを作成"
+
+#. A title that invites the learner, right after signing up, to set up a passkey.
+#: src/app/auth/[locale]/passkey/passkey-screen.tsx
+msgctxt "gtIoJq"
+msgid "Log in faster next time"
+msgstr "次回からすばやくログイン"
+
+#. Under “Log in faster next time”, telling the learner how: with a passkey, right after signing up. A sentence that addresses them.
+#: src/app/auth/[locale]/passkey/passkey-screen.tsx
+msgctxt "2HSbwD"
+msgid "Use your face, fingerprint or screen lock."
+msgstr "顔認証、指紋認証、または画面ロックを使います。"
 
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "3r-8pk"
@@ -1040,51 +1087,3 @@ msgstr "下で統計情報を確認できます。"
 msgctxt "v3uUXk"
 msgid "Below you can choose that variety for your buddy and practice calls."
 msgstr "下でそのバリエーションを選んで、相棒や会話練習で使えます。"
-
-#: src/app/auth/[locale]/login/email-login-form.tsx
-msgctxt "cKqq4z"
-msgid "We couldn’t send a code. Try again."
-msgstr "コードを送信できませんでした。もう一度お試しください。"
-
-#. A small mark on one of the login buttons: the one this person logged in with last time.
-#: src/app/auth/[locale]/login/last-used.tsx
-msgctxt "iQhFxR"
-msgid "Last used"
-msgstr "前回使用"
-
-#: src/app/auth/[locale]/login/passkey-login.tsx
-msgctxt "c4g19v"
-msgid "That passkey was deleted. Log in another way."
-msgstr "そのパスキーは削除されています。別の方法でログインしてください。"
-
-#: src/app/auth/[locale]/login/passkey-login.tsx
-msgctxt "HqSoDC"
-msgid "Log in with passkey"
-msgstr "パスキーでログイン"
-
-#: src/app/auth/[locale]/passkey/create-passkey.tsx
-msgctxt "TzDg9w"
-msgid "That didn’t work. Try again in a moment."
-msgstr "うまくいきませんでした。少し待ってからもう一度お試しください。"
-
-#: src/app/auth/[locale]/passkey/create-passkey.tsx
-msgctxt "_4tOwT"
-msgid "Skip"
-msgstr "スキップ"
-
-#: src/app/auth/[locale]/passkey/create-passkey.tsx
-msgctxt "M1PHRw"
-msgid "Create passkey"
-msgstr "パスキーを作成"
-
-#. A title that invites the learner, right after signing up, to set up a passkey.
-#: src/app/auth/[locale]/passkey/passkey-screen.tsx
-msgctxt "gtIoJq"
-msgid "Log in faster next time"
-msgstr "次回からすばやくログイン"
-
-#. Under “Log in faster next time”, telling the learner how: with a passkey, right after signing up. A sentence that addresses them.
-#: src/app/auth/[locale]/passkey/passkey-screen.tsx
-msgctxt "2HSbwD"
-msgid "Use your face, fingerprint or screen lock."
-msgstr "顔認証、指紋認証、または画面ロックを使います。"

@@ -37,11 +37,7 @@ import {
 } from "./steps/write-lesson-spec-step";
 import { drawAndVoice } from "./write-heard-lesson";
 import { writeToolLesson } from "./write-tool-lesson";
-import {
-  redraftUntilPublished,
-  writeHeardUntilPublished,
-  writeUntilPublished,
-} from "./write-until-published";
+import { writeHeardUntilPublished, writeUntilPublished } from "./write-until-published";
 
 export type LessonContentInput = {
   /** What a school's official curriculum expects of the lesson; its plan keeps it. */
@@ -167,14 +163,8 @@ async function writeFromBrief({
 
   const making = { input: writeInput, run };
 
-  return redraftUntilPublished({
-    lessonId: input.lessonId,
-    workflowRunId,
-    write: async () => {
-      const drawn = run.writing.brief.made === "drawing" ? await drawAndWriteLesson(making) : null;
-      return drawn ?? writeToolLesson(making);
-    },
-  });
+  const drawn = run.writing.brief.made === "drawing" ? await drawAndWriteLesson(making) : null;
+  return drawn ?? writeToolLesson(making);
 }
 
 async function planAndWrite({ input, workflowRunId }: LessonRun): Promise<LessonWriteOutcome> {

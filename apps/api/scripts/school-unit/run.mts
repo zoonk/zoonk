@@ -13,6 +13,8 @@ answer: started again on the same folder, a run pays only for what's new.
   --by-hand <maker>  Calls to its models (anthropic) wait in <folder>/answers: write the answer to
                      <name>.prompt.md in <name>.answer.txt beside it.
   --from <folder>    Keeps that run's plan of the unit and its class, and writes only the lessons.
+  --icons <file>     The picture library, as "pnpm zoonk staff list LessonIcon" prints its records, in
+                     one list. Without it, a drawn lesson pays to draw every picture it names.
   --lesson <number>  Writes that lesson of the unit alone, counted from 1.
 
  Each run prints
@@ -30,6 +32,7 @@ function readArguments() {
       forecast: { type: "string" },
       from: { type: "string" },
       help: { type: "boolean" },
+      icons: { type: "string" },
       lesson: { type: "string" },
       out: { type: "string" },
     },
@@ -43,6 +46,7 @@ function readArguments() {
         byHand: values["by-hand"] ?? "",
         forecast,
         from: values.from ? resolve(values.from) : "",
+        icons: values.icons ? resolve(values.icons) : "",
         input: resolve(input),
         lesson: values.lesson ?? "",
         out: resolve(values.out),
@@ -58,6 +62,7 @@ if (values) {
       MODEL_CALLS_FILE: join(values.out, "calls.jsonl"),
       SCHOOL_UNIT_BY_HAND: values.byHand,
       SCHOOL_UNIT_FROM: values.from,
+      SCHOOL_UNIT_ICONS: values.icons,
       SCHOOL_UNIT_INPUT: values.input,
       SCHOOL_UNIT_LESSON: values.lesson,
       SCHOOL_UNIT_OUT: values.out,

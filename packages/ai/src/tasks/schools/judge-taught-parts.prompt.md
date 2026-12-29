@@ -20,7 +20,7 @@ Go through the lesson as one of its students, then answer for each part of `TEAC
 - `isTaught`: true only when it's shown, it's done, and a student who finished could do it alone tomorrow.
 - `fix`: when it isn't taught, what to change on which screen so that it is, in the words and the tries, with the drawing as it is. Otherwise null.
 
-A part done with pencil and paper, with the body, with instruments or with other people is done in class. The lesson answers it with the choices that make it go well, such as where the set square goes before the line is drawn. That counts as doing it, so don't ask for more.
+What takes pencil and paper, the body, instruments or other people is done in class, and the class has a plan of its own for it. So when a part asks for one of those beside something a screen can do, such as telling a story out loud and in writing, judge only what a screen can do. When all of it is like that, the lesson answers with the choices that make it go well, such as where the set square goes before the line is drawn, and that counts as doing it. Never ask for a character who works with another, or for anything that only pretends the student did it.
 
 A method the official text rules out, used anywhere in the lesson, makes its part not taught. So does one it asks for that the lesson replaces with another.
 

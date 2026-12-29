@@ -5,8 +5,9 @@ import { judgePicture } from "@zoonk/ai/tasks/lesson-spec/picture-need";
 import { fixLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-fix";
 import { writeLessonDraft } from "@zoonk/ai/tasks/lesson-writer/lesson-writer";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
+import { judgeTaughtParts } from "@zoonk/ai/tasks/schools/judge-taught-parts";
 import { readToolLesson } from "@zoonk/ai/tasks/tool-lesson/read-tool-lesson";
-import { writeToolLesson } from "@zoonk/ai/tasks/tool-lesson/write-tool-lesson";
+import { repairToolLesson, writeToolLesson } from "@zoonk/ai/tasks/tool-lesson/write-tool-lesson";
 import { trackSystemEvent } from "@zoonk/core/analytics/server";
 import { getLessonGenerationState } from "@zoonk/core/library/generation/lesson-generation-state";
 import { ensureQuickLessons } from "@zoonk/core/library/quick-lessons/quick-lessons";
@@ -194,6 +195,108 @@ describe(lessonContentWorkflow, () => {
     expect(briefLesson).toHaveBeenCalledOnce();
     expect(generateLessonSpec).not.toHaveBeenCalled();
   });
+
+  it.each([
+    { taughtAfter: 1, which: "is put right once, and counts as teaching it" },
+    { taughtAfter: Infinity, which: "is published and never counts as teaching it" },
+  ])(
+    "a school's lesson that leaves out a part of its curriculum $which",
+    async ({ taughtAfter }) => {
+      const lesson = await recordedLessonFixture();
+      const part = { asks: "guardar um valor", code: "EF06CO01", example: null };
+
+      const curriculum = {
+        items: [{ code: part.code, examples: null, explanation: null, text: "Guardar um valor." }],
+        parts: [part],
+      };
+
+      const { provenance } = taskResult(null);
+
+      vi.mocked(briefLesson).mockResolvedValueOnce({
+        ...taskResult({
+          lessons: [
+            {
+              canDo: "Keep a value",
+              description: "A name that keeps a value",
+              facts: ["A name keeps one value."],
+              goal: "Keep a value",
+              learner: "Anyone",
+              practice: { does: "Changes a value and runs it", tool: "codeRunner" },
+              skills: [
+                {
+                  description: "A name keeps a value",
+                  example: "A price",
+                  hard: false,
+                  name: "Variables",
+                  topic: "Variables",
+                  useCase: "A shop's prices",
+                },
+              ],
+              title: lesson.title,
+            },
+          ],
+          made: "tool" as const,
+        }),
+        systemPrompt: "",
+        userPrompt: "",
+      });
+
+      const answered = {
+        provenance,
+        systemPrompt: "",
+        text: "",
+        usage: taskResult(null).usage,
+        userPrompt: "",
+      };
+
+      vi.mocked(writeToolLesson).mockResolvedValue({ ...answered, written: toolLesson() });
+      vi.mocked(readToolLesson).mockResolvedValue({ provenance, words: [] });
+      vi.mocked(repairToolLesson).mockResolvedValueOnce({
+        changes: [{ path: "title", value: "Put right" }],
+        provenance,
+      });
+
+      let readings = 0;
+
+      vi.mocked(judgeTaughtParts).mockImplementation(async () => {
+        readings += 1;
+
+        return {
+          ...taskResult({
+            parts: [
+              {
+                done: "",
+                fix: "Ask for it on a try.",
+                isTaught: readings > taughtAfter,
+                part: 1,
+                shown: "",
+              },
+            ],
+          }),
+          systemPrompt: "",
+          userPrompt: "",
+        };
+      });
+
+      const isTaught = taughtAfter === 1;
+
+      await expect(
+        lessonContentWorkflow({ curriculum, lessonId: lesson.id }),
+      ).resolves.toMatchObject({ status: "ready" });
+
+      expect(repairToolLesson).toHaveBeenCalledWith(
+        expect.objectContaining({
+          problems: expect.arrayContaining([expect.stringContaining("Ask for it on a try.")]),
+        }),
+      );
+
+      const saved = await db.query.lessons.findFirst({ where: { id: lesson.id } }).then(foundRow);
+
+      expect(saved.spec).toMatchObject({
+        curriculum: { ...curriculum, verdicts: [{ isTaught, part: 0 }] },
+      });
+    },
+  );
 
   it("puts a company's lesson on its hold, and a rewrite nobody asked for on nobody's", async () => {
     onTestFinished(() => {
