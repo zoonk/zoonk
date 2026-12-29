@@ -43,7 +43,7 @@ import com.zoonk.api.models.PlanPathStage
 import com.zoonk.api.models.PlanSkippedRow
 import com.zoonk.api.models.PlayableLibraryLessonResponse
 import com.zoonk.api.models.PlayableLibraryLessonResponseReady
-import com.zoonk.api.models.Today
+import com.zoonk.api.models.ResearchUploadRequest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -167,8 +167,18 @@ class StoresUnknownValuesTest {
 
     @Test
     fun todaySaysNothingAboutAnExamsNewStageOrANewReasonToAskForAFile() {
-        val asked = unknownValue<Today>("ResearchUploadRequest.reason").copy(exam = unknownValue<ExamMoment>("ExamMoment.stage"))
-        val known = knownValue<Today>("ResearchUploadRequest.reason").copy(exam = knownValue<ExamMoment>("ExamMoment.stage"))
+        val today = todayResponse("mid-block")
+
+        val asked =
+            today.copy(
+                exam = unknownValue<ExamMoment>("ExamMoment.stage"),
+                uploadRequest = unknownValue<ResearchUploadRequest>("ResearchUploadRequest.reason"),
+            )
+        val known =
+            today.copy(
+                exam = knownValue<ExamMoment>("ExamMoment.stage"),
+                uploadRequest = knownValue<ResearchUploadRequest>("ResearchUploadRequest.reason"),
+            )
 
         assertNull(asked.toRead().today.uploadRequest)
         assertNull(asked.toRead().today.exam)
