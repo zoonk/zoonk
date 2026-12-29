@@ -1,7 +1,6 @@
 import "server-only";
-import { withTaughtWordings } from "../../../language/words/taught-wordings";
 import { findPlayableStepRow, getAnswerSkillId } from "../../../lesson-player/_utils/lesson-rows";
-import { loadPlayableSteps } from "../../../lesson-player/_utils/load-playable-steps";
+import { loadAskedStep } from "../../../lesson-player/_utils/load-asked-step";
 import { type MistakeReplay } from "../../../mistakes/mistake-replay";
 
 export async function findSpokenStep({
@@ -20,12 +19,7 @@ export async function findSpokenStep({
     return null;
   }
 
-  const [step] = await withTaughtWordings({
-    languages: row.lesson,
-    lessonIds: [row.lessonId],
-    steps: await loadPlayableSteps({ lesson: row.lesson, metBefore: covered, rows: [row] }),
-    userId,
-  });
+  const step = await loadAskedStep({ covered, row, userId });
 
   if (step?.kind !== "spokenAnswer") {
     return null;
