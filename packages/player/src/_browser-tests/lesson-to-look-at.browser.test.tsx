@@ -1,13 +1,12 @@
 import bikeGears from "@zoonk/core/fixtures/drawn-lessons/marchas-da-bicicleta.json";
-import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { describe, expect, it } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "../_test-utils/render";
+import { watchedProgram } from "../_test-utils/watched-program";
 import { LessonScreenView } from "../lesson/lesson-screen-view";
 import { drawnLesson } from "../preview/preview-drawn-lessons";
 import { buildLesson } from "../preview/preview-lesson";
 import { PreviewLink } from "../preview/preview-link";
-import { explanationStep } from "../preview/preview-steps";
 
 const gears = drawnLesson(bikeGears);
 
@@ -15,33 +14,12 @@ const watched = gears.steps.find(
   (step) => step.kind === "explanation" && step.content.drawn?.kind === "watch",
 );
 
-const { fields, template } = activityContentFixtures.codeRunner;
-const program = "print('Bom dia')";
-
-const runs = explanationStep({
-  drawn: {
-    after: "The quotes only say where the text starts.",
-    kind: "tool",
-    text: "Watch what the screen shows.",
-    word: "it showed Bom dia",
-  },
-  explore: {
-    fields: {
-      ...fields,
-      editableLines: [1],
-      expectedOutput: "Bom dia",
-      mistakes: [],
-      solution: program,
-      starterCode: program,
-    },
-    template,
-  },
-  text: "Watch what the screen shows.",
-  title: "The program runs",
-});
-
 const showProgram = (beat: number) => (
-  <LessonScreenView beat={beat} lesson={buildLesson([runs])} linkComponent={PreviewLink} />
+  <LessonScreenView
+    beat={beat}
+    lesson={buildLesson([watchedProgram])}
+    linkComponent={PreviewLink}
+  />
 );
 
 const why = () => page.getByText("The quotes only say");
