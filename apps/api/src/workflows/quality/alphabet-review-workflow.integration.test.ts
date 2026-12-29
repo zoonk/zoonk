@@ -2,15 +2,13 @@ import { randomUUID } from "node:crypto";
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { fixAlphabetLesson } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
-import { db, eq, foundRow, tables } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { getRun, start } from "workflow/api";
+import { start } from "workflow/api";
 import { voicedClip } from "../../../../../packages/core/src/audio/_test-utils/clip-voice";
-import { startOnce } from "../_shared/run-token";
 import { publishCyrillic } from "../_test-utils/published-alphabet-lesson";
 import { serveStoredFiles } from "../_test-utils/stored-files";
-import { followUpsWorkflow, getFollowUpsToken } from "../follow-ups/follow-ups-workflow";
 import { alphabetReviewWorkflow } from "./alphabet-review-workflow";
 
 vi.mock("@zoonk/ai/tasks/audio/voice-clip-with-model", async (importOriginal) => ({
@@ -39,8 +37,6 @@ vi.mock("@vercel/blob", async (importOriginal) => ({
   })),
 }));
 
-const WAIT = { interval: 200, timeout: 10_000 };
-
 function review(screens: number[]) {
   return taskResult({
     issues: screens.map((screen) => ({
@@ -57,32 +53,6 @@ describe(alphabetReviewWorkflow, () => {
     vi.mocked(checkLessonQuality).mockReset();
     vi.mocked(fixAlphabetLesson).mockReset();
     vi.mocked(voiceClipWithModel).mockReset().mockResolvedValue(voicedClip());
-  });
-
-  it("runs the review a published lesson owes from its learner's follow-ups", async () => {
-    const { lessonId, userId } = await publishCyrillic();
-    vi.mocked(checkLessonQuality).mockResolvedValue(review([]));
-
-    const runId = await startOnce(followUpsWorkflow, [{ userId }], getFollowUpsToken(userId));
-    await getRun(runId).returnValue;
-
-    await vi.waitFor(() => {
-      expect(checkLessonQuality).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining({
-          alphabet: true,
-          analytics: expect.objectContaining({ contentScope: "shared", distinctId: userId }),
-          lesson: expect.objectContaining({
-            summary: { ideas: [{ text: "Leia uma letra por vez." }], shape: "hub" },
-          }),
-        }),
-      );
-    }, WAIT);
-
-    await expect(db.$count(tables.followUps, eq(tables.followUps.userId, userId))).resolves.toBe(0);
-
-    await expect(
-      db.query.lessons.findFirst({ where: { id: lessonId } }).then(foundRow),
-    ).resolves.toMatchObject({ contentStatus: "completed" });
   });
 
   it("voices each new clip of a fix on its own, giving a failed clip to the next voice", async () => {

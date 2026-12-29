@@ -30412,6 +30412,14 @@
             "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
           },
+          "usedHelp": {
+            "description": "Whether the learner uncovered the line of a screen that asks for it from memory (`fromMemory`) before saying it",
+            "type": "string",
+            "enum": [
+              "true",
+              "false"
+            ]
+          },
           "audio": {
             "type": "string",
             "format": "binary",
@@ -67938,6 +67946,51 @@
                 "minimum": -9007199254740991,
                 "maximum": 9007199254740991
               },
+              "fromMemory": {
+                "description": "Set when the learner has already met the whole line: the screen shows its `translation` and keeps `targetText`, `romanization` and the recording covered until they ask to see them, which the recording then says with `usedHelp`. Absent when the line is shown",
+                "type": "object",
+                "properties": {
+                  "tiles": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "audioUrl": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "romanization": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "tileWord": {
+                          "description": "The word outside its sentence, when its spelling differs from the original word.",
+                          "type": "string"
+                        },
+                        "translation": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "word": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "audioUrl",
+                        "romanization",
+                        "translation",
+                        "word"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "description": "\"I can't talk now\": the bank to build the same line from instead; answer it with a `reading` answer"
+                  }
+                },
+                "required": [
+                  "tiles"
+                ],
+                "additionalProperties": false
+              },
               "listening": {
                 "nullable": true,
                 "description": "\"I can't talk now\": the same sentence as a listening exercise to play instead; answer it with a `listening` answer. Null without a sentence behind the screen",
@@ -73454,6 +73507,9 @@
                         },
                         "isCorrect": {
                           "type": "boolean"
+                        },
+                        "romanization": {
+                          "type": "string"
                         },
                         "text": {
                           "type": "string"

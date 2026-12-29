@@ -50,6 +50,8 @@ export const spokenLessonAnswerSchema = z.object({
   studySessionId: z.string().nullable(),
   timeZone: z.string(),
   transcript: z.string(),
+  /** The learner uncovered the line before saying it, so it wasn't said from memory. */
+  usedHelp: z.boolean().optional(),
   wordsToPractice: z.array(z.string()),
 });
 
@@ -62,6 +64,7 @@ export async function toSpokenLessonAnswer({
   step,
   studySessionId,
   timeZone,
+  usedHelp,
   userId,
 }: {
   durationMs: number;
@@ -76,6 +79,7 @@ export async function toSpokenLessonAnswer({
   step: SpokenStep;
   studySessionId: string | null;
   timeZone: string;
+  usedHelp?: boolean;
   userId: string;
 }): Promise<SpokenLessonAnswer> {
   const run = await findOpenLessonRun({ lessonId: step.lessonId, userId });
@@ -101,6 +105,7 @@ export async function toSpokenLessonAnswer({
     studySessionId,
     timeZone,
     transcript: grade.transcript,
+    ...(usedHelp && { usedHelp }),
     wordsToPractice: grade.wordsToPractice.map((word) => word.text),
   };
 }
@@ -143,10 +148,19 @@ export async function recordSpokenLessonAnswer({
 
   return recordAnswerOnce({
     answer: {
-      answer: { kind: "spoken", transcript: answer.transcript },
+      answer: {
+        kind: "spoken",
+        transcript: answer.transcript,
+        ...(answer.usedHelp && { usedHelp: true }),
+      },
       answeredAt,
       attemptId,
-      graded: { durationMs: answer.durationMs, isCorrect: answer.isCorrect, score: answer.score },
+      graded: {
+        durationMs: answer.durationMs,
+        isCorrect: answer.isCorrect,
+        score: answer.score,
+        usedHint: answer.usedHelp ?? false,
+      },
       language: step.learnerLanguage,
       mistake: {
         questionText: question,

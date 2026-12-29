@@ -1166,6 +1166,21 @@ describe(checkLessonStep, () => {
     });
   });
 
+  it("grades a spoken screen's line built from tiles, for a learner who can't talk", async () => {
+    const [user, { lesson, steps }] = await Promise.all([userFixture(), languageLessonFixture()]);
+    const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
+    const stepId = foundRow(steps.find((step) => step.kind === "spokenAnswer")).id;
+    mockSession(user.id);
+
+    await expect(
+      check({
+        answer: { arrangedWords: ["How", "much", "is", "the", "rent?"], kind: "reading" },
+        runId: run.id,
+        stepId,
+      }),
+    ).resolves.toMatchObject({ result: { isCorrect: true }, status: "checked" });
+  });
+
   it("counts a spoken screen answered by typing as writing, not speaking", async () => {
     const [user, { lesson, steps }] = await Promise.all([userFixture(), languageLessonFixture()]);
     const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });

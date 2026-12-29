@@ -10,7 +10,9 @@ import { type CaseHeader, type OutputRenderer, type Section } from "./output-ren
 import { richLine } from "./rich-text";
 
 type LanguageInput = {
-  knownWords?: string[];
+  chapterLines?: string[];
+  chapterWords?: string[];
+  firstLesson?: number | null;
   learnerLanguage: string;
   lessonCanDo?: string;
   lessonTitle?: string;
@@ -75,25 +77,48 @@ function tip(lesson: Lesson): Html {
     </ol>`;
 }
 
+function answerOptions({ answer, distractors }: { answer: string; distractors: string[] }): Html {
+  return html`<ul class="options">
+    <li class="right">
+      <span class="mark">✓</span>
+      <div>${answer}</div>
+    </li>
+    ${distractors.map(
+      (choice) =>
+        html`<li class="wrong">
+          <span class="mark">✗</span>
+          <div>${choice}</div>
+        </li>`,
+    )}
+  </ul>`;
+}
+
+function passage(content: NonNullable<Lesson["passage"]>): Html {
+  return html`<p class="title">${content.text}</p>
+    <p class="meta">${content.translation}</p>
+    <p class="question">${content.question}</p>
+    ${answerOptions(content)}
+    <p class="why">${richLine(content.feedback)}</p>`;
+}
+
+function moments(items: NonNullable<Lesson["moments"]>): Html {
+  return html`${items.map(
+    (item) =>
+      html`<div class="item">
+        <p class="question">${item.moment}</p>
+        ${answerOptions(item)}
+        <p class="why">${richLine(item.feedback)}</p>
+      </div>`,
+  )}`;
+}
+
 function practice(lesson: Lesson): Html {
   return html`${lesson.practice.map(
     (item) =>
       html`<div class="item">
         ${item.question && html`<p class="question">${item.question}</p>`}
         <p>${item.template.replace("[BLANK]", "____")}</p>
-        <ul class="options">
-          <li class="right">
-            <span class="mark">✓</span>
-            <div>${item.answer}</div>
-          </li>
-          ${item.distractors.map(
-            (choice) =>
-              html`<li class="wrong">
-                <span class="mark">✗</span>
-                <div>${choice}</div>
-              </li>`,
-          )}
-        </ul>
+        ${answerOptions(item)}
         <p class="why">${richLine(item.feedback)}</p>
       </div>`,
   )}`;
@@ -162,15 +187,15 @@ function conversation(lesson: Lesson, targetLanguage: string): Html {
     })}`;
 }
 
-function writing(lesson: Lesson): Html {
-  return html`<p class="question">${lesson.writing.prompt}</p>
+function writing(content: NonNullable<Lesson["writing"]>): Html {
+  return html`<p class="question">${content.prompt}</p>
     <p class="label">Accepted answers</p>
     <ul>
-      ${lesson.writing.answers.map((answer) => html`<li>${answer}</li>`)}
+      ${content.answers.map((answer) => html`<li>${answer}</li>`)}
     </ul>
     <p class="label">What it checks</p>
     <ul>
-      ${lesson.writing.keyPoints.map((point) => html`<li>${richLine(point)}</li>`)}
+      ${content.keyPoints.map((point) => html`<li>${richLine(point)}</li>`)}
     </ul>`;
 }
 
@@ -184,13 +209,16 @@ function lessonSections(lesson: Lesson, targetLanguage: string): Section[] {
       ? section("description", "Description", html`<p>${lesson.description}</p>`)
       : null,
     section("words", `Words · ${lesson.words.length}`, words(lesson)),
+    lesson.passage && section("passage", "Text", passage(lesson.passage)),
     section("sentences", `Sentences · ${lesson.sentences.length}`, sentences(lesson)),
     section("tip", "Tip", tip(lesson)),
-    section("practice", "Practice", practice(lesson)),
+    lesson.moments?.length
+      ? section("moments", "Moments", moments(lesson.moments))
+      : section("practice", "Practice", practice(lesson)),
     lesson.patternTable && section("pattern", "Pattern table", patternTable(lesson.patternTable)),
     lesson.conversation &&
       section("conversation", "Conversation", conversation(lesson, targetLanguage)),
-    section("writing", "Writing", writing(lesson)),
+    lesson.writing && section("writing", "Writing", writing(lesson.writing)),
     section(
       "summary",
       "Summary",
@@ -209,7 +237,7 @@ function sections({
   input: Record<string, unknown>;
   output: string;
 }): Section[] {
-  const { knownWords = [], learnerLanguage, targetLanguage } = input as LanguageInput;
+  const { learnerLanguage, level = "A1", targetLanguage, ...place } = input as LanguageInput;
   const content = parseSavedLanguageLesson(output);
 
   if (!content) {
@@ -220,7 +248,7 @@ function sections({
 
   const cleaned = cleanWrittenLanguageLesson({
     content,
-    inputs: { learnerLanguage, targetLanguage, writerInput: { knownWords } },
+    inputs: { learnerLanguage, targetLanguage, writerInput: { ...place, level } },
   });
 
   if (!cleaned) {

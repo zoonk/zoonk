@@ -13,9 +13,8 @@ const SENTENCE_IDS = ["sentence-rent", "sentence-deposit", "sentence-utilities"]
 function build(content = languageLessonDraft(), learnerLanguage = "pt") {
   return buildLanguageLessonSteps({
     content,
-    learnerLanguage,
+    place: { learnerLanguage, level: "B1", targetLanguage: "en" },
     sentenceIds: [...SENTENCE_IDS, "sentence-reply"],
-    targetLanguage: "en",
     wordIds: WORD_IDS,
   });
 }
@@ -162,7 +161,7 @@ describe(buildLanguageLessonSteps, () => {
 
   it("drops the entire conversation when the last bank loses its extra tiles", () => {
     const conversation = languageConversation();
-    conversation.turns[1]!.reply.distractors = ["take", "them", "them"];
+    conversation.turns[1]!.reply.distractors = ["take", "it"];
 
     expect(build(languageLessonDraft({ conversation })).some((step) => step.kind === "reply")).toBe(
       false,

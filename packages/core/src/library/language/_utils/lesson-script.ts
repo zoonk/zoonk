@@ -65,7 +65,12 @@ function listScriptGroups(content: LanguageLessonContent): ScriptGroup[] {
       return { texts: [item.template.replace("[BLANK]", " "), ...choices], tiles: choices };
     }),
     tipScriptGroup(content.tip),
-    { texts: content.writing.answers },
+    ...(content.moments ?? []).map(({ answer, distractors }) => {
+      const choices = [answer, ...distractors];
+      return { texts: choices, tiles: choices };
+    }),
+    { texts: content.passage ? [content.passage.text] : [] },
+    { texts: content.writing?.answers ?? [] },
     ...listPatternTableGroups(content.patternTable),
   ];
 }

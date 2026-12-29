@@ -20,6 +20,7 @@ import { z } from "zod";
 import { activityDetails } from "./activity-details";
 import { checkContentViewSchema } from "./check-content";
 import { serializedStepSchema } from "./language-exercise";
+import { spokenAnswerShape } from "./spoken-answer-step";
 
 const stepBaseShape = {
   id: uuidSchema(),
@@ -171,22 +172,13 @@ const explanationStepSchema = teachingStepSchema("explanation").extend({
   exploreExpected: z.discriminatedUnion("kind", activityExpectedSchema.options).optional(),
 });
 
-const spokenAnswerStepSchema = teachingStepSchema("spokenAnswer").extend({
-  listening: serializedStepSchema
-    .nullable()
-    .meta({
-      description:
-        '"I can\'t talk now": the same sentence as a listening exercise to play instead; answer it with a `listening` answer. Null without a sentence behind the screen',
-    }),
-});
-
 export const playableStepSchema = z
   .union([
     activityStepSchema,
     teachingStepSchema("check").extend({ content: checkContentViewSchema }),
     explanationStepSchema,
     teachingStepSchema("hook"),
-    spokenAnswerStepSchema,
+    teachingStepSchema("spokenAnswer").extend(spokenAnswerShape),
     teachingStepSchema("summary"),
     teachingStepSchema("typedAnswer"),
     teachingStepSchema("workedExample"),

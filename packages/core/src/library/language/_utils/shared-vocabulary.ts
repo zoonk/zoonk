@@ -23,6 +23,8 @@ export type SharedVocabulary = {
 type BankWordsInput = {
   organizationId: string;
   provenance: LibraryProvenance;
+  /** How each word is read in the lesson's lines, by the word as a tile shows it. */
+  romanizations?: ReadonlyMap<string, string>;
   targetLanguage: string;
   texts: readonly string[];
 };
@@ -31,7 +33,7 @@ function findBankWords({
   organizationId,
   targetLanguage,
   texts,
-}: Omit<BankWordsInput, "provenance">) {
+}: Omit<BankWordsInput, "provenance" | "romanizations">) {
   return db.query.words.findMany({
     orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: { organizationId, readingKey: "", targetLanguage, ...spelledInAnyCase(texts) },
@@ -79,10 +81,21 @@ function inStoredScript({
 export async function saveBankWords({
   organizationId,
   provenance,
+  romanizations = new Map(),
   targetLanguage,
   texts,
 }: BankWordsInput): Promise<Map<string, string>> {
   const toKey = (word: string) => normalizeWordKey({ language: targetLanguage, word });
+
+  const readings = new Map([...romanizations].map(([word, read]) => [toKey(word), read]));
+
+  const romanizationOf = (word: string) =>
+    toStoredRomanization({
+      language: targetLanguage,
+      romanization: readings.get(toKey(word)) ?? null,
+      text: word,
+    });
+
   const existing = await findBankWords({ organizationId, targetLanguage, texts });
   const existingKeys = new Set(existing.map((row) => toKey(row.word)));
 
@@ -94,11 +107,7 @@ export async function saveBankWords({
     .map((word) => ({
       ...toProvenanceData(provenance),
       organizationId,
-      romanization: toStoredRomanization({
-        language: targetLanguage,
-        romanization: null,
-        text: word,
-      }),
+      romanization: romanizationOf(word),
       targetLanguage,
       word,
     }));
@@ -106,6 +115,21 @@ export async function saveBankWords({
   if (missing.length > 0) {
     await db.insert(tables.words).values(missing).onConflictDoNothing();
   }
+
+  await Promise.all(
+    existing.flatMap((row) => {
+      const romanization = row.romanization ? null : romanizationOf(row.word);
+
+      return romanization
+        ? [
+            db
+              .update(tables.words)
+              .set({ romanization })
+              .where(matching.words({ id: row.id, romanization: { isNull: true } })),
+          ]
+        : [];
+    }),
+  );
 
   const rows = pickRowByKey({
     language: targetLanguage,

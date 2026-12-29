@@ -19,6 +19,7 @@ import { drawAndWriteLesson } from "./draw-lesson";
 import { type LessonContentResult, getLessonContentHookToken } from "./lesson-content-result";
 import { drawMarkedLesson, markAndDraw } from "./mark-and-draw";
 import { publishLanguageDraft } from "./publish-language-draft";
+import { publishReadingLesson } from "./publish-reading-lesson";
 import { readLessonData } from "./read-lesson-data";
 import { readLessonLaws } from "./read-lesson-laws";
 import { startLanguageLessonRuns } from "./start-language-lesson-runs";
@@ -182,6 +183,10 @@ async function writeLesson(input: WriteInput): Promise<LessonWriteOutcome> {
 
   if (stage.status === "drafted") {
     return checkDraft({ input, stage });
+  }
+
+  if (stage.status === "readingDrafted") {
+    return publishReadingLesson({ input, stage });
   }
 
   return stage.status === "languageDrafted" ? reviewLanguageDraft({ input, stage }) : stage;

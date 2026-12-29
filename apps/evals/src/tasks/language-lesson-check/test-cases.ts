@@ -25,11 +25,7 @@ const {
 
 /** The 1-based number the reviewer gives the first screen of `kind` whose content shows `text`. */
 function screenOf(input: LanguageLessonCheckInput, kind: string, text: string): number {
-  const screens = listLanguageReviewScreens({
-    content: input.lesson,
-    learnerLanguage: input.writer.learnerLanguage,
-    targetLanguage: input.writer.targetLanguage,
-  });
+  const screens = listLanguageReviewScreens({ content: input.lesson, place: input.writer });
 
   const index = screens.findIndex(
     (screen) => screen.kind === kind && JSON.stringify(screen.content).includes(text),

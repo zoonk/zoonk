@@ -4,19 +4,21 @@ import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model"
 import {
   type AlphabetLessonContent,
   fixAlphabetLesson,
-  generateAlphabetLesson,
 } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { asc, db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
 import { safeAsync } from "@zoonk/utils/error";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockClipVoice } from "../../../../../packages/core/src/audio/_test-utils/clip-voice";
-import { CYRILLIC, publishCyrillic } from "../_test-utils/published-alphabet-lesson";
+import {
+  CYRILLIC,
+  publishCyrillic,
+  writtenCyrillic,
+} from "../_test-utils/published-alphabet-lesson";
 import { serveStoredFiles } from "../_test-utils/stored-files";
-import { writeAlphabetLesson as runAlphabetWrite } from "../language/alphabet-lesson";
 import * as initialSteps from "../language/steps/alphabet-lesson-steps";
+import { publishReadingLesson } from "../lessons/publish-reading-lesson";
 import { alphabetReviewWorkflow } from "./alphabet-review-workflow";
 import * as reviewSteps from "./steps/alphabet-review-steps";
 
@@ -79,9 +81,7 @@ describe(alphabetReviewWorkflow, () => {
   it.each(["lost", "failed", "committed"] as const)(
     "settles a %s first save against the cards that survived",
     async (outcome) => {
-      const user = await userFixture();
-      const workflowRunId = randomUUID();
-      vi.mocked(generateAlphabetLesson).mockResolvedValueOnce(taskResult(CYRILLIC));
+      const { lessonId, workflowRunId, written } = await writtenCyrillic();
       // Simulate the workflow losing a step result after commit or exhausting its save attempts.
       const publish = initialSteps.publishAlphabetLessonStep;
 
@@ -104,12 +104,9 @@ describe(alphabetReviewWorkflow, () => {
           return publish(input);
         });
 
-      const run = runAlphabetWrite({
-        analytics: {},
-        learnerLanguage: `x${randomUUID().slice(0, 8)}`,
-        targetLanguage: "ru",
-        userId: user.id,
-        workflowRunId,
+      const run = publishReadingLesson({
+        input: { lessonId, workflowRunId },
+        stage: { analytics: { contentScope: "shared" }, status: "readingDrafted", written },
       });
 
       const { error } = await safeAsync(() => run);

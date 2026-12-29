@@ -522,7 +522,14 @@ describe(getPlayableLibraryLesson, () => {
       wordHints: null,
     });
 
-    expect(steps[4]).toMatchObject({
+    const said = steps[4];
+
+    // The reading screen already showed the whole line, so it's said from memory.
+    expect(
+      said?.kind === "spokenAnswer" ? said.fromMemory?.tiles.map((tile) => tile.word) : null,
+    ).toStrictEqual(expect.arrayContaining(["How", "much", "is", "the", "rent?"]));
+
+    expect(said).toMatchObject({
       kind: "spokenAnswer",
       listening: {
         kind: "listening",
@@ -534,6 +541,20 @@ describe(getPlayableLibraryLesson, () => {
         },
       },
     });
+  });
+
+  it("shows a line the lesson never showed before asking the learner to say it", async () => {
+    const { lesson } = await languageLessonFixture();
+
+    await db
+      .delete(tables.steps)
+      .where(matching.steps({ kind: { ne: "spokenAnswer" }, lessonId: lesson.id }));
+
+    const result = await getPlayableLibraryLesson({ lessonId: lesson.id });
+    const [step] = result?.status === "ready" ? result.lesson.steps : [];
+
+    expect(step?.kind).toBe("spokenAnswer");
+    expect(step).not.toHaveProperty("fromMemory");
   });
 
   it.each([

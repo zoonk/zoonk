@@ -5,6 +5,9 @@
 {{#twoScripts}}
 - {{TARGET_LANGUAGE}} is written in Cyrillic and in Latin letters, and an answer is right in either one, even when it switches between them: never list the script as a mistake or ask for the other one.
 {{/twoScripts}}
+{{#romanized}}
+- {{TARGET_LANGUAGE}} isn't written in Latin letters, and an answer typed in its romanization, with or without tone marks, is right when what it says is: never list the script, a tone mark or a missing space as a mistake, and put the whole answer in {{TARGET_LANGUAGE}}'s own script in `spelling`.{{#kana}} Kana in place of kanji is right too.{{/kana}}
+{{/romanized}}
 - A message or a translation must say everything `QUESTION` asks it to say, so one that leaves out a part isn't right, and neither is an answer with a correction. In the feedback, never open with words that call the whole answer right when a correction is listed. When only the form was wrong, say so and name the right form: never call an idea missing because of how it was written.
 
 # Corrections

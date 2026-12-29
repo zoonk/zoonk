@@ -10,7 +10,7 @@ import { timelineOrder } from "../library/activities/templates/_utils/timeline";
 import { type SelectedAnswer } from "../player/contracts/_utils/selected-answer-schema";
 import { fillBlankSentence } from "../player/contracts/check-answer";
 import { checkStepAnswer } from "../player/contracts/check-step-answer";
-import { type SerializedStep } from "../player/contracts/prepare-lesson-data";
+import { type SerializedStep, type WordBankOption } from "../player/contracts/prepare-lesson-data";
 import { gradeDrawnBoard } from "./_utils/drawn-board";
 import { gradeNumericActivity } from "./_utils/grade-numeric-activity";
 import { gradeExploration, revealPractice } from "./_utils/grade-practice";
@@ -247,6 +247,25 @@ export function toListeningStep({
   };
 }
 
+/** The same line built from tiles: what a learner who can't talk answers when it's from memory. */
+export function toBuildingStep({
+  listening,
+  step,
+  tiles = [],
+}: {
+  listening: SerializedStep;
+  step: PlayableSpokenAnswerStep;
+  tiles?: WordBankOption[];
+}): PlayableLanguageStep {
+  return {
+    ...toListeningStep({
+      listening: { ...listening, kind: "reading", wordBankOptions: tiles },
+      step,
+    }),
+    kind: "reading",
+  };
+}
+
 /** Returns null for mismatched answers and for typed/spoken answers requiring server grading. */
 export function gradeStepAnswer({
   answer,
@@ -296,9 +315,9 @@ export function gradeStepAnswer({
   }
 
   if (step.kind === "spokenAnswer") {
-    return step.listening
-      ? gradeExercise({ answer, step: toListeningStep({ listening: step.listening, step }) })
-      : null;
+    const { listening } = step;
+    const toFallback = answer.kind === "reading" ? toBuildingStep : toListeningStep;
+    return listening && gradeExercise({ answer, step: toFallback({ listening, step }) });
   }
 
   if ("exercise" in step) {

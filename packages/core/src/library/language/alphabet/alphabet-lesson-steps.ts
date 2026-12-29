@@ -1,6 +1,7 @@
 import { type PublishedAlphabetLesson } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import { type StepKind } from "@zoonk/db";
 import { chunk } from "@zoonk/utils/chunk";
+import { type MultipleChoiceStepContent } from "../../steps/contract/language-exercises";
 import { safeParseStepContent } from "../../steps/contract/step-contract";
 
 export type AlphabetStepToSave = { content: object; kind: StepKind };
@@ -57,9 +58,12 @@ function toGroups(letters: readonly Letter[]): Letter[][] {
 export function buildAlphabetLessonSteps({
   audioUrls,
   content,
+  reading = [],
 }: {
   audioUrls: ReadonlyMap<string, string>;
   content: Pick<PublishedAlphabetLesson, "intro" | "letters" | "summary">;
+  /** The words the learner reads once they've met the signs. */
+  reading?: readonly MultipleChoiceStepContent[];
 }): AlphabetStepToSave[] {
   const letters = content.letters
     .map((letter) => ({
@@ -79,6 +83,7 @@ export function buildAlphabetLessonSteps({
       ...group.map((letter) => toCard({ audioUrls, letter })),
       ...toMatch(group),
     ]),
+    ...reading.map((word) => ({ content: word, kind: "multipleChoice" as const })),
     { content: { ideas: content.summary.map((text) => ({ text })) }, kind: "summary" },
   ];
 

@@ -14,7 +14,7 @@ describe(cleanLanguageLesson, () => {
         sameLanguage: false,
         targetLanguage: "en",
       }),
-    ).toStrictEqual({
+    ).toMatchObject({
       ...draft,
       tip: {
         ...draft.tip,
@@ -28,7 +28,7 @@ describe(cleanLanguageLesson, () => {
 
   it("repairs a translation before publication and holds back a word with raw HTML", () => {
     const content = languageLessonDraft();
-    const inputs = { learnerLanguage: "pt", targetLanguage: "en", writerInput: {} };
+    const inputs = { learnerLanguage: "pt", targetLanguage: "en", writerInput: { level: "B1" } };
     const [first] = content.words;
 
     if (!first) {
@@ -154,7 +154,7 @@ describe(cleanLanguageLesson, () => {
   it("drops practice without exactly one blank or whose wrong options are all the answer", () => {
     const [practice] = languageLessonDraft().practice;
 
-    const cleaned = cleanLanguageLesson({
+    const cleaned = cleanWrittenLanguageLesson({
       content: languageLessonDraft({
         practice: [
           { ...practice!, template: "How much is the rent?" },
@@ -163,12 +163,11 @@ describe(cleanLanguageLesson, () => {
           practice!,
         ],
       }),
-      knownWords: [],
-      sameLanguage: false,
-      targetLanguage: "en",
+      inputs: { learnerLanguage: "pt", targetLanguage: "en", writerInput: { level: "B1" } },
     });
 
-    expect(cleaned.practice).toStrictEqual([practice]);
+    expect(cleaned?.practice).toMatchObject([practice!]);
+    expect(cleaned?.practice).toHaveLength(1);
   });
 
   it("in the learner's own language, drops a word defined by itself", () => {

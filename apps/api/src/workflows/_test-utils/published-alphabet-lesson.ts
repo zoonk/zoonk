@@ -1,15 +1,10 @@
 import { randomUUID } from "node:crypto";
-import {
-  type AlphabetLessonContent,
-  generateAlphabetLesson,
-} from "@zoonk/ai/tasks/language/alphabet-lesson";
-import {
-  publishAlphabetLesson,
-  writeAlphabetLesson,
-} from "@zoonk/core/library/language/alphabet/write-alphabet-lesson";
-import { userFixture } from "@zoonk/testing/fixtures/users";
+import { type AlphabetLessonContent } from "@zoonk/ai/tasks/language/alphabet-lesson";
+import { claimLibraryGeneration } from "@zoonk/core/library/claims/generation-claim";
+import { publishAlphabetLesson } from "@zoonk/core/library/language/alphabet/write-alphabet-lesson";
+import { getReadingLessonKey } from "@zoonk/core/library/language/reading-lesson-identity";
+import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { taskResult } from "@zoonk/testing/task-result";
-import { vi } from "vitest";
 
 const CODE_LENGTH = 8;
 
@@ -35,30 +30,52 @@ export const CYRILLIC: AlphabetLessonContent = {
   title: "Primeiras letras russas",
 };
 
-export async function publishCyrillic() {
-  const user = await userFixture();
+const LETTERS = "ghijklmnop";
+
+/** A reader language nobody else's lesson has, which a locale still parses. */
+function freshReader(): string {
+  return randomUUID()
+    .replaceAll(/\d/gu, (digit) => LETTERS[Number(digit)] ?? "")
+    .replaceAll("-", "")
+    .slice(0, CODE_LENGTH);
+}
+
+const { letters } = CYRILLIC;
+
+/** The course's first reading lesson, written and waiting to be published by the run that holds it. */
+export async function writtenCyrillic() {
   const workflowRunId = randomUUID();
 
-  vi.mocked(generateAlphabetLesson).mockResolvedValueOnce(
-    taskResult(CYRILLIC, { model: "openai/gpt-6-luna" }),
-  );
-
-  const written = await writeAlphabetLesson({
-    learnerLanguage: `x${randomUUID().slice(0, CODE_LENGTH)}`,
+  const lesson = await libraryLessonFixture({
+    identityKey: getReadingLessonKey({ number: 1, targetLanguage: "ru" }),
+    language: freshReader(),
     targetLanguage: "ru",
-    workflowRunId,
   });
 
-  if (written.status !== "written") {
-    throw new Error(`The alphabet lesson wasn't written: ${written.status}`);
-  }
+  await claimLibraryGeneration({ id: lesson.id, target: "lessonContent", workflowRunId });
+
+  return {
+    lessonId: lesson.id,
+    workflowRunId,
+    written: {
+      clips: letters.map(({ audioText }) => audioText),
+      lesson: CYRILLIC,
+      provenance: taskResult(CYRILLIC, { model: "openai/gpt-6-luna" }).provenance,
+      reading: [],
+      targetLanguage: "ru",
+    },
+  };
+}
+
+export async function publishCyrillic() {
+  const { lessonId, workflowRunId, written } = await writtenCyrillic();
 
   await publishAlphabetLesson({
     ...written,
     audioUrls: Object.fromEntries(written.clips.map((text) => [text, `https://blob.test/${text}`])),
-    userId: user.id,
+    lessonId,
     workflowRunId,
   });
 
-  return { lessonId: written.lessonId, userId: user.id };
+  return { lessonId };
 }

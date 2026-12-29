@@ -8,6 +8,11 @@ import {
 } from "@zoonk/ai/tasks/language/language-lesson-rules";
 import { findLessonTextProblems } from "@zoonk/ai/tasks/language/learner-text";
 import { listDroppedLanguageActivities } from "@zoonk/core/library/language/_utils/language-lesson-activities";
+import {
+  listFirstLessonProblems,
+  listRomanizationProblems,
+  listUnshownLines,
+} from "@zoonk/core/library/language/_utils/lesson-footing";
 import { listLessonScriptProblems } from "@zoonk/core/library/language/_utils/lesson-script";
 import { cleanWrittenLanguageLesson } from "@zoonk/core/library/language/write-language-lesson-content";
 import { isSameLanguage } from "@zoonk/utils/languages";
@@ -57,6 +62,35 @@ function checkScript({
   const problems = listLessonScriptProblems({ content: lesson, targetLanguage });
 
   return { criteria: ["accuracy"], passed: problems.length === 0 ? 1 : 0, problems, total: 1 };
+}
+
+/**
+ * What production blocks a beginner's lesson over: a line of a first lesson with a form nobody
+ * showed, and one whose words can't each carry their romanization. Later in the band, an unshown
+ * form only goes to production's reviewer, so it's reported without failing the lesson.
+ */
+function checkFooting({
+  input,
+  lesson,
+}: {
+  input: LanguageLessonInput;
+  lesson: LanguageLessonContent;
+}): CodeCheckResult {
+  const params = { content: lesson, inputs: input };
+  const blocking = [...listFirstLessonProblems(params), ...listRomanizationProblems(params)];
+
+  const toReview = input.firstLesson
+    ? []
+    : listUnshownLines(params).map(
+        ({ forms, line }) => `“${line}” asks for “${forms.join("”, “")}”, which nothing showed.`,
+      );
+
+  return {
+    criteria: ["practiceDesign"],
+    passed: blocking.length + toReview.length === 0 ? 1 : 0,
+    problems: [...blocking, ...toReview],
+    total: 1,
+  };
 }
 
 const QUOTED = /[“"«„「](?<phrase>[^”"»“」]+)[”"»“」]/gu;
@@ -160,7 +194,10 @@ export const checkLanguageLessonOutput: TaskCodeChecks<LanguageLessonExpected> =
 
   const numbers = combineChecks(
     combineChecks(description, checkNumbers(lesson)),
-    checkScript({ lesson: cleaned, targetLanguage: input.targetLanguage }),
+    combineChecks(
+      checkScript({ lesson: cleaned, targetLanguage: input.targetLanguage }),
+      checkFooting({ input, lesson: cleaned }),
+    ),
   );
 
   const dropped = listDroppedLanguageActivities({
@@ -185,10 +222,12 @@ export const checkLanguageLessonOutput: TaskCodeChecks<LanguageLessonExpected> =
           label(turn, `conversation.turns[${index}]`),
         ),
       },
+      moments: cleaned.moments?.map((item, index) => label(item, `moments[${index}]`)),
+      passage: cleaned.passage && label(cleaned.passage, "passage"),
       practice: cleaned.practice.map((item, index) => label(item, `practice[${index}]`)),
       sentences: cleaned.sentences.map((sentence, index) => label(sentence, `sentences[${index}]`)),
       words: cleaned.words.map((word, index) => label(word, `words[${index}]`)),
-      writing: label(cleaned.writing, "writing"),
+      writing: cleaned.writing && label(cleaned.writing, "writing"),
     })),
   };
 };

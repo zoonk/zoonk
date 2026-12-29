@@ -136,7 +136,7 @@ describe(generateLanguageLesson, () => {
   });
 
   it("asks a bilingual lesson for each sentence's translation and its own wrong words", async () => {
-    await generateLanguageLesson(LESSON);
+    await generateLanguageLesson({ ...LESSON, level: "B1" });
     const schema = await readSchema();
 
     expect(schema).toContain('"translationDistractors"');
