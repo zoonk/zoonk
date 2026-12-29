@@ -193,7 +193,7 @@ internal val gallerySections =
         GallerySection("Loading") { PageLoading(Modifier.height(96.dp)) },
         GallerySection("Formatting") { Formatting() },
         GallerySection("Audio") { Audio() },
-    )
+    ) + learnPieces
 
 @Composable
 fun ComponentGallery() {

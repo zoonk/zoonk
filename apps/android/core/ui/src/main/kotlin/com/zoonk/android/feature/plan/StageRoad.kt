@@ -1,0 +1,374 @@
+package com.zoonk.android.feature.plan
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.zoonk.android.R
+import com.zoonk.android.ui.characters.ActReaction
+import com.zoonk.android.ui.characters.BuddyAct
+import com.zoonk.android.ui.characters.BuddyExpression
+import com.zoonk.android.ui.characters.BuddyLook
+import com.zoonk.android.ui.characters.StandingBuddy
+import com.zoonk.android.ui.characters.Trickster
+import com.zoonk.android.ui.components.LearnKind
+import com.zoonk.android.ui.components.color
+import com.zoonk.android.ui.components.keyboardRing
+import com.zoonk.android.ui.components.stageIsShort
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.scaffold.pageMargin
+import com.zoonk.android.ui.theme.isLargeText
+import com.zoonk.android.ui.theme.withTabularFigures
+import com.zoonk.android.ui.theme.zoonk
+
+enum class RoadCloser { Trickster, Call }
+
+data class RoadMark(
+    val stage: Long,
+    val title: String,
+    val closer: RoadCloser? = null,
+)
+
+data class Road(
+    val marks: List<RoadMark>,
+    /** Index among stages and closers, or marks.size at the flag. */
+    val current: Int,
+    val goal: String,
+    val reachesGoal: Boolean,
+    val days: String? = null,
+)
+
+@Composable
+fun StageRoad(
+    road: Road,
+    buddy: BuddyLook,
+    onMark: (RoadMark) -> Unit,
+    onGoal: () -> Unit,
+    modifier: Modifier = Modifier,
+    selectedStage: Long? = null,
+) {
+    RoadStrip(road, buddy, modifier, selectedStage, onMark, onGoal)
+}
+
+internal class RoadLayout(
+    private val road: Road,
+    width: Dp,
+    selectedStage: Long?,
+    large: Boolean,
+    story: Boolean = false,
+) {
+    val onRoad = road.marks.getOrNull(road.current)?.closer != null || (road.reachesGoal && road.current == road.marks.size)
+    val selected = road.marks.indexOfFirst { it.stage == selectedStage && it.closer == null }
+    private val focus = if (selected >= 0) place(selected) else road.current
+    private val anchor = if (selected >= 0 || width >= 640.dp || (story && !onRoad && !large)) width / 2 else width * 0.42f
+    private val step =
+        when {
+            large -> (width * 0.23f).coerceIn(72.dp, 86.dp)
+            story -> (width - anchor - 94.dp).coerceIn(56.dp, 82.dp)
+            else -> 66.dp
+        }
+
+    private fun place(index: Int) = if (onRoad && index >= road.current) index + 1 else index
+
+    fun x(index: Int): Dp = anchor + step * (place(index) - focus)
+
+    val here = anchor + step * (road.current - focus)
+    val target = if (large) 68.dp else 48.dp
+    val dots = !road.reachesGoal || x(road.marks.size) > width - target / 2
+    val flag = if (dots) width - target / 2 else x(road.marks.size)
+    val end = if (dots) flag - 40.dp else flag
+    val start = if (road.marks.firstOrNull()?.stage == 1L) x(0) else null
+
+    fun visible(travel: Dp) =
+        road.marks.indices.filter {
+            x(it) + travel >= target / 2 && x(it) <= end - target / 2 - 4.dp
+        }
+}
+
+@Composable
+internal fun RoadStrip(
+    road: Road,
+    buddy: BuddyLook,
+    modifier: Modifier = Modifier,
+    selectedStage: Long? = null,
+    onMark: ((RoadMark) -> Unit)? = null,
+    onGoal: (() -> Unit)? = null,
+    fromStage: Long? = null,
+    jump: () -> Float = { 1f },
+) {
+    val story = fromStage != null
+    val large = isLargeText()
+    val tall = story && !stageIsShort()
+    val colors = MaterialTheme.colorScheme
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val direction = if (rtl) -1f else 1f
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val width = maxWidth
+        val layout = remember(road, width, selectedStage, large, story) { RoadLayout(road, width, selectedStage, large, story) }
+        val half = layout.target / 2
+        val from = road.marks.indexOfFirst { it.stage == fromStage && it.closer == null }
+        val travel = if (from >= 0) layout.here - layout.x(from) else 0.dp
+        val landed by remember(jump) { derivedStateOf { jump() >= 1f } }
+        val feet = if (large) 32.dp else 24.dp
+        val below = half + 8.dp
+        val height =
+            (
+                if (tall) {
+                    288.dp
+                } else if (story) {
+                    188.dp
+                } else {
+                    132.dp
+                }
+            ) + (half - 24.dp) * 2
+        val marks = remember(layout, travel) { layout.visible(travel) }
+        val slide = { travel * (1f - jump()) }
+        Column {
+            Box(
+                Modifier.fillMaxWidth().height(height).clipToBounds(),
+            ) {
+                RoadTrack(layout, below, direction, slide)
+                marks.forEach { index ->
+                    val mark = road.marks[index]
+                    val chosen = index == layout.selected
+                    val current = index == road.current
+                    val name =
+                        when (mark.closer) {
+                            RoadCloser.Call -> stringResource(R.string.story_road_call, mark.stage)
+                            RoadCloser.Trickster -> stringResource(R.string.story_road_trickster, mark.stage)
+                            null -> stageName(mark.stage) + ", " + mark.title
+                        }
+                    val suffix =
+                        when {
+                            current -> stringResource(R.string.plan_you_are_here_suffix)
+                            index < road.current -> stringResource(R.string.plan_done_suffix)
+                            else -> ""
+                        }
+                    val position =
+                        Modifier
+                            .align(Alignment.BottomStart)
+                            .offset(x = layout.x(index) - half, y = half - below)
+                            .graphicsLayer {
+                                val shift = if (layout.onRoad && index >= road.current) 0.dp else slide()
+                                translationX = direction * shift.toPx()
+                                val x = layout.x(index) + shift
+                                val right = if (layout.dots || layout.onRoad) layout.end else layout.end + shift
+                                alpha = (minOf(x - half + 4.dp, right - half - x) / 4.dp).coerceIn(0f, 1f)
+                            }.size(layout.target)
+                    Box(
+                        position.roadTarget(name + suffix, chosen, onMark?.let { { it(mark) } }),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        RoadSymbol(mark, index < road.current, current && landed, chosen, large)
+                    }
+                }
+                Box(
+                    Modifier
+                        .align(Alignment.BottomStart)
+                        .offset(layout.flag - half, half - below)
+                        .size(layout.target)
+                        .graphicsLayer { if (!layout.dots && !layout.onRoad) translationX = direction * slide().toPx() }
+                        .roadTarget(listOfNotNull(road.goal, road.days).joinToString(", "), false, onGoal),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(painterResource(R.drawable.ic_flag), null, Modifier.size(24.dp), tint = colors.onSurface)
+                }
+                if (layout.here in half..(layout.end - half)) {
+                    Box(
+                        Modifier
+                            .align(Alignment.BottomStart)
+                            .offset(layout.here - width / 2, -below - feet)
+                            .fillMaxWidth()
+                            .graphicsLayer {
+                                translationY = if (layout.onRoad) feet.toPx() * jump() else 0f
+                            },
+                        contentAlignment = Alignment.BottomCenter,
+                    ) {
+                        StandingBuddy(
+                            buddy,
+                            if (tall) 144.dp else 84.dp,
+                            expression = BuddyExpression.Happy,
+                            reaction = if (story) ActReaction(BuddyAct.Hop) else null,
+                        )
+                    }
+                }
+            }
+            road.days?.let { days ->
+                val margin = pageMargin()
+                Text(
+                    days,
+                    Modifier
+                        .padding(horizontal = margin)
+                        .layout { text, constraints ->
+                            val label = text.measure(constraints.copy(minWidth = 0))
+                            val x = (layout.flag - margin).roundToPx() - label.width / 2
+                            layout(constraints.maxWidth, label.height) {
+                                label.placeRelative(x.coerceIn(0, constraints.maxWidth - label.width), 0)
+                            }
+                        }.clearAndSetSemantics {},
+                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RoadTrack(
+    layout: RoadLayout,
+    below: Dp,
+    direction: Float,
+    slide: () -> Dp,
+) {
+    val colors = MaterialTheme.colorScheme
+    Canvas(Modifier.fillMaxSize()) {
+        val shift = slide()
+        val y = size.height - below.toPx()
+        val start =
+            layout.start
+                ?.plus(shift)
+                ?.toPx()
+                ?.coerceAtLeast(0f) ?: 0f
+        val end = (if (layout.dots || layout.onRoad) layout.end else layout.end + shift).toPx()
+        val here = layout.here.toPx().coerceIn(0f, end)
+        val stroke = 3.dp.toPx()
+        scale(direction, 1f) {
+            drawLine(colors.surfaceContainerHighest, Offset(start, y), Offset(end, y), stroke)
+            if (here > start) {
+                val fade = if (start == 0f) colors.tertiary.copy(alpha = 0f) else colors.tertiary
+                drawLine(
+                    Brush.horizontalGradient(listOf(fade, colors.tertiary), endX = 40.dp.toPx()),
+                    Offset(start, y),
+                    Offset(here, y),
+                    stroke,
+                )
+            }
+            if (layout.dots) {
+                repeat(3) { i ->
+                    drawCircle(colors.onSurface.copy(alpha = 0.2f), (3.5f - i * 0.75f).dp.toPx(), Offset(end + (i * 12).dp.toPx(), y))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Modifier.roadTarget(
+    name: String,
+    chosen: Boolean,
+    click: (() -> Unit)?,
+): Modifier {
+    if (click == null) return clearAndSetSemantics {}
+    return keyboardRing(CircleShape).clickable(role = Role.Button, onClick = click).clearAndSetSemantics {
+        contentDescription = name
+        if (chosen) selected = true
+    }
+}
+
+@Composable
+private fun RoadSymbol(
+    mark: RoadMark,
+    done: Boolean,
+    current: Boolean,
+    chosen: Boolean,
+    large: Boolean,
+) {
+    val colors = MaterialTheme.colorScheme
+    val closer = mark.closer
+    val active = current || chosen
+    val size =
+        when {
+            closer != null -> if (current) 48.dp else 40.dp
+            active -> if (large) 64.dp else 44.dp
+            else -> if (large) 56.dp else 36.dp
+        }
+    val halo =
+        when (closer) {
+            RoadCloser.Trickster -> MaterialTheme.zoonk.trickster
+            RoadCloser.Call -> LearnKind.Conversation.color
+            null -> colors.tertiary
+        }
+    val filled = closer == null && (current || (done && !chosen))
+    val outline =
+        when {
+            chosen && !current -> Modifier.border(2.dp, colors.onSurface, CircleShape)
+            !filled && closer == null -> Modifier.border(1.dp, colors.onSurface.copy(alpha = 0.3f), CircleShape)
+            else -> Modifier
+        }
+    Box(
+        Modifier
+            .size(size)
+            .drawBehind { if (current) drawCircle(halo.copy(alpha = 0.25f), size.toPx() / 2 + 6.dp.toPx()) }
+            .background(if (filled) colors.tertiary else colors.background, CircleShape)
+            .then(outline),
+        contentAlignment = Alignment.Center,
+    ) {
+        val fade = Modifier.alpha(if (done) 0.4f else 1f)
+        when {
+            closer == RoadCloser.Trickster -> {
+                Trickster(fade.size(size - 4.dp), face = true)
+            }
+
+            closer == RoadCloser.Call -> {
+                Icon(painterResource(LearnKind.Conversation.icon), null, fade.size(20.dp), tint = halo)
+            }
+
+            done && !chosen -> {
+                Icon(painterResource(R.drawable.ic_check), null, Modifier.size(20.dp), tint = colors.background)
+            }
+
+            else -> {
+                val style = if (active) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall
+                Text(
+                    formatNumber(mark.stage.toDouble(), currentLocale()),
+                    Modifier.padding(horizontal = 2.dp),
+                    style = style.withTabularFigures().copy(fontWeight = FontWeight.SemiBold),
+                    color = if (current) colors.background else colors.onSurface,
+                    maxLines = 1,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = style.fontSize),
+                )
+            }
+        }
+    }
+}

@@ -117,10 +117,12 @@ fun formatPercent(
     share: Double,
     locale: Locale,
     maximumFractionDigits: Int = 0,
+    minimumFractionDigits: Int = 0,
 ): String {
     val format =
         NumberFormat.getPercentInstance(ULocale.forLocale(locale)).apply {
             this.maximumFractionDigits = maximumFractionDigits
+            this.minimumFractionDigits = minimumFractionDigits
             roundingMode = BigDecimal.ROUND_HALF_UP
         }
     return withSign(format.format(abs(share)), share, locale)

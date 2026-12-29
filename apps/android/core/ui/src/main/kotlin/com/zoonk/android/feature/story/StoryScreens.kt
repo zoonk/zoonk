@@ -133,6 +133,11 @@ private fun PathStageLessonDone(
         }
     }
     StageTitle(if (stage.lessonsDone < stage.lessonsTotal) lessonsToStageEnd(stage) else stringResource(R.string.player_lesson_complete))
+    LessonBrainPower(brainPower)
+}
+
+@Composable
+internal fun LessonBrainPower(brainPower: Long) {
     if (brainPower > 0) {
         StageReadouts(1) {
             StageReadout(stringResource(R.string.missions_brain_power), compact = true) {

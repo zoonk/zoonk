@@ -54,6 +54,15 @@
     <string name="story_reminder_day">reminder</string>
     <!-- The learner finished one of the numbered parts of their plan, each about ten lessons long. -->
     <string name="story_stage_complete" tools:ignore="PluralsCandidate">Stage %1$d complete</string>
+    <string name="story_road_call" tools:ignore="PluralsCandidate">Call, after Stage %1$d</string>
+    <string name="story_road_trickster" tools:ignore="PluralsCandidate">The Trickster, after Stage %1$d</string>
+    <string name="story_fight">Fight</string>
+    <string name="story_exam_share">%1$s of %2$s studied</string>
+    <string name="story_goal_share">%1$s of %2$s</string>
+    <plurals name="story_goal_lessons_done">
+        <item quantity="one">%1$s lesson done</item>
+        <item quantity="other">%1$s lessons done</item>
+    </plurals>
     <!-- Under a large number: how many lessons the learner finished in a group of lessons. The number isn't in this text. -->
     <plurals name="story_lessons_done" tools:ignore="ImpliedQuantity">
         <item quantity="one">lesson done</item>

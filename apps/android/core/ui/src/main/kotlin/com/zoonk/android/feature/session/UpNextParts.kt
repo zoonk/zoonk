@@ -15,6 +15,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -54,8 +55,23 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.format.formatMinutes
+import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
+
+@Composable
+fun UpNextStop(cover: Cover) {
+    val short = stageIsShort()
+    StageObject {
+        CoverArt(
+            cover,
+            Modifier.size(256.dp, if (short) 112.dp else 176.dp).clip(RoundedCornerShape(ZoonkRadius.xxl)),
+            size = if (short) 88.dp else 128.dp,
+        )
+    }
+    StageTitle(cover.title, readOnShow = false)
+    StageUnderTitle { StageText(cover.line) }
+}
 
 /**
  * Main's `NextStopScreen` object and words: the stop's tile, its title and one line of facts (how long, how many questions).

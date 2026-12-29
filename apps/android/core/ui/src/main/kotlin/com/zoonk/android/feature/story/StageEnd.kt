@@ -1,0 +1,151 @@
+package com.zoonk.android.feature.story
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.zoonk.android.R
+import com.zoonk.android.feature.plan.Road
+import com.zoonk.android.feature.plan.RoadStrip
+import com.zoonk.android.feature.plan.stageName
+import com.zoonk.android.feature.session.StopKind
+import com.zoonk.android.feature.session.StopStatus
+import com.zoonk.android.feature.session.lineStop
+import com.zoonk.android.feature.session.setProgressWords
+import com.zoonk.android.ui.characters.BuddyLook
+import com.zoonk.android.ui.components.CelebrationScope
+import com.zoonk.android.ui.components.StageLabel
+import com.zoonk.android.ui.components.StageObject
+import com.zoonk.android.ui.components.StageTitle
+import com.zoonk.android.ui.components.StopsLine
+import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.celebrates
+import com.zoonk.android.ui.components.stageIsShort
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.format.formatPercent
+import com.zoonk.android.ui.theme.ZoonkMotion
+import com.zoonk.android.ui.theme.animationsOff
+import com.zoonk.android.ui.theme.withTabularFigures
+import kotlin.math.roundToInt
+
+@Composable
+fun LessonDone(
+    stage: Long,
+    lessons: List<StopStatus>,
+    goalLessonsDone: Int,
+    brainPower: Long,
+) {
+    CelebrationScope(play = !animationsOff()) {
+        StageObject {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(if (stageIsShort()) 12.dp else 24.dp),
+            ) {
+                Text(stageName(stage), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                StopsLine(
+                    stops = lessons.map { lineStop(StopKind.Lesson, it) },
+                    next = -1,
+                    label = setProgressWords(lessons),
+                    large = true,
+                )
+            }
+        }
+        StageTitle(
+            pluralStringResource(
+                R.plurals.story_goal_lessons_done,
+                goalLessonsDone,
+                formatNumber(goalLessonsDone.toDouble(), currentLocale()),
+            ),
+            modifier = Modifier.bleed(8.dp),
+        )
+        LessonBrainPower(brainPower)
+    }
+}
+
+@Composable
+fun StageEnd(
+    stage: Long,
+    road: Road,
+    buddy: BuddyLook,
+    before: Double,
+    after: Double,
+    exam: Boolean = false,
+) {
+    val play = celebrates() && !animationsOff()
+    val jump = remember(stage, play) { Animatable(if (play) 0f else 1f) }
+    val count = remember(stage, play) { Animatable(if (play) 0f else 1f) }
+    LaunchedEffect(jump, count) {
+        if (play) {
+            // The rig leaves at frame 5 and lands at frame 15, at 24 frames per second.
+            jump.animateTo(1f, tween(417, delayMillis = 208, easing = ZoonkMotion.EaseSwing))
+            count.animateTo(1f, tween(ZoonkMotion.FILL_MILLIS, easing = ZoonkMotion.EaseOut))
+        }
+    }
+    CelebrationScope(play = play) {
+        StageObject {
+            RoadStrip(road, buddy, Modifier.bleed(24.dp), fromStage = stage, jump = { jump.value })
+        }
+    }
+    StageTitle(stringResource(R.string.story_stage_complete, stage))
+    StageLabel { GoalShare(road.goal, before, after, exam) { count.value } }
+}
+
+@Composable
+private fun GoalShare(
+    goal: String,
+    before: Double,
+    after: Double,
+    exam: Boolean,
+    progress: () -> Float,
+) {
+    val locale = currentLocale()
+    val digits = if (steps(before, 100) == steps(after, 100)) 1 else 0
+    val scale = if (digits == 1) 1000 else 100
+    val start = steps(before, scale)
+    val end = steps(after, scale)
+    val value by remember(start, end, progress) {
+        derivedStateOf { start + ((end - start) * progress()).roundToInt() }
+    }
+    val percent = formatPercent(value.toDouble() / scale, locale, digits, digits)
+    val label = if (exam) R.string.story_exam_share else R.string.story_goal_share
+    val final = stringResource(label, formatPercent(end.toDouble() / scale, locale, digits, digits), goal)
+    val words = stringResource(label, percent, goal)
+    val figure =
+        MaterialTheme.typography.headlineSmall
+            .withTabularFigures()
+            .copy(color = MaterialTheme.colorScheme.onTertiaryContainer)
+    Text(
+        buildAnnotatedString {
+            append(words)
+            val index = words.indexOf(percent)
+            if (index >= 0) addStyle(figure.toSpanStyle(), index, index + percent.length)
+        },
+        Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = final },
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyLarge,
+        textAlign = TextAlign.Center,
+    )
+}
+
+private fun steps(
+    share: Double,
+    scale: Int,
+) = if (share < 1.0) minOf(scale - 1, (share * scale).roundToInt()) else scale

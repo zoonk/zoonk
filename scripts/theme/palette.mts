@@ -32,6 +32,7 @@ export const PALETTE_TOKENS = [
   "kind-review",
   "kind-mock",
   "kind-conversation",
+  "trickster",
   "kind-mind-map",
   "belt-white",
   "belt-yellow",
