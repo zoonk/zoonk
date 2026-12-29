@@ -133,7 +133,7 @@ export const brandOpeningSchema = openingIdentitySchema
       .boolean()
       .meta({
         description:
-          "The company sees who prepares for it, which takes its subscription. Say so where someone decides to prepare",
+          "The company sees who prepares for it, as its subscription lets it",
       }),
     language: z
       .string()

@@ -104774,7 +104774,7 @@
           },
           "isSharedWithCompany": {
             "type": "boolean",
-            "description": "The company sees who prepares for it, which takes its subscription. Say so where someone decides to prepare"
+            "description": "The company sees who prepares for it, as its subscription lets it"
           },
           "language": {
             "nullable": true,
