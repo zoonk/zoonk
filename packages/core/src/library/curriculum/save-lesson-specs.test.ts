@@ -235,6 +235,43 @@ describe(saveLessonSpecs, () => {
     );
   });
 
+  it("keeps a lesson's cover when its plan only words it better, and owes a new one when it's renamed", async () => {
+    const { chapter, first } = await chapterWithLessons();
+
+    const planAs = async (title: string) => {
+      const workflowRunId = randomUUID();
+
+      await db
+        .update(tables.lessons)
+        .set({ coverLine: "The soup is still too hot.", specStatus: "pending" })
+        .where(eq(tables.lessons.id, first.id));
+
+      await claimLibraryGeneration({ id: first.id, target: "lessonSpec", workflowRunId });
+
+      await saveLessonSpecs({
+        homeChapterId: chapter.id,
+        lessonId: first.id,
+        provenance,
+        scope,
+        specs: [{ ...splitPart(title), description: "How hot a thing is.", title }],
+        workflowRunId,
+      });
+
+      return db.query.lessons.findFirst({
+        columns: { coverLine: true, description: true, title: true },
+        where: { id: first.id },
+      });
+    };
+
+    await expect(planAs("Temperatures")).resolves.toStrictEqual({
+      coverLine: "The soup is still too hot.",
+      description: "How hot a thing is.",
+      title: "Temperatures",
+    });
+
+    await expect(planAs("Reading a thermometer")).resolves.toMatchObject({ coverLine: null });
+  });
+
   it("batches the split parts’ skills and skips searching lessons whose skills are all new", async () => {
     const { chapter, first, planned } = await chapterWithLessons();
     const workflowRunId = randomUUID();

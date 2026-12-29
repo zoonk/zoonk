@@ -25,6 +25,7 @@ import {
 import { type LibraryProvenance } from "../_utils/library-rows";
 import { getChapterCacheTags, getLessonOutlineCacheTags } from "../chapters/chapter-cache-tags";
 import { type IdentityCourse } from "../identity/_utils/identity-requests";
+import { dropLessonCover } from "../lessons/owed-covers";
 import { lockChapterLessons } from "../lessons/place-chapter-lessons";
 import { type CurriculumAnalytics, type CurriculumScope } from "./curriculum-scope";
 import { resolveScopeLessons } from "./resolve-lesson-skills";
@@ -289,13 +290,26 @@ export async function storeLessonSpecs({
         await placeAfter({ chapterId: splitChapterId, lessonId, splitIds: placedIds, tx });
       }
 
+      const planned = toLessonData(first);
+
+      // Its cover stays true to the same lesson described in other words.
+      const isRenamed =
+        (await tx.$count(
+          tables.lessons,
+          matching.lessons({ ...claim, normalizedTitle: { ne: planned.normalizedTitle } }),
+        )) > 0;
+
       const updated = await tx
         .update(tables.lessons)
-        .set({ ...toLessonData(first), specStatus: "completed" })
+        .set({ ...planned, specStatus: "completed" })
         .where(matching.lessons(claim));
 
       if (!updated.rowCount) {
         throw new SpecClaimLostError();
+      }
+
+      if (isRenamed) {
+        await dropLessonCover(tx, lessonId);
       }
 
       await retitleLessonPlanItems(tx, { lessonId, title: first.title });
