@@ -863,17 +863,22 @@ public struct LanguageExercise: Codable, Hashable, Sendable {
   public let word: Word?
   public private(set) var wordBankOptions: [WordOption]
   public let sentenceWordOptions: [WordOption]
-  public let readingPromptWords: [ReadingPromptWord]
+  public private(set) var readingPromptWords: [ReadingPromptWord]
   public let fillBlankOptions: [WordOption]
   public let translationOptions: [TranslationOption]
   public let vocabularyOptions: [Word]
   public let matchColumnsRightItems: [String]
 
   /// The same line built from tiles: what a learner who can't talk answers when it's from memory.
+  /// Its meaning is one plain text, since a word that opened its translation would answer for them.
   public func building(_ memory: SpokenAnswerContent.FromMemory) -> LanguageExercise {
     var exercise = self
     exercise.kind = .reading
     exercise.wordBankOptions = memory.tiles
+    exercise.readingPromptWords =
+      sentence.map {
+        [ReadingPromptWord(word: $0.translation, translation: nil)]
+      } ?? []
     return exercise
   }
 }
