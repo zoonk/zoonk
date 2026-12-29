@@ -384,7 +384,9 @@ struct MockResultView: View {
       Text(label)
     }.buttonStyle(.outline)
     // An answer still waiting puts "Grade it" in the bar instead.
-    if let mockId = view.mistakesToPractice, !view.essays.contains(where: { $0.status == .pending }) {
+    if let mockId = view.mistakesToPractice,
+      !view.essays.contains(where: { $0.status == .pending })
+    {
       Button {
         router.open(.mistakePractice(.mock(mockId)))
       } label: {
