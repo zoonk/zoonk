@@ -1404,6 +1404,18 @@ final class LessonPlayerLoadingTests: XCTestCase {
     XCTAssertEqual(reads, 4)
   }
 
+  func testOnlyAnOpenersRecordingNamesTheRunItOpens() async throws {
+    var lesson = try dictationLesson()
+    lesson.openers = [try XCTUnwrap(try checkLesson(["opener"]).steps.first)]
+    let store = try openingPlayer(
+      lesson, transport: OpeningStartTransport(holds: false, clockIds: [nil]))
+    await store.load()
+
+    XCTAssertEqual(store.state?.currentStep?.id, "opener")
+    XCTAssertEqual(store.openedRun(on: "opener"), "run")
+    XCTAssertNil(store.openedRun(on: "dictation"))
+  }
+
   func testGenerationCompletionRefreshesTheCachedOutline() async {
     let cache = AppCache(session: SessionStore.preview(account: nil))
     var reads = 0
