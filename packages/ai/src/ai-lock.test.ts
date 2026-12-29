@@ -8,7 +8,7 @@ import { zoonkGateway } from "./gateway";
 import { assessPronunciation } from "./tasks/language/assess-pronunciation";
 import { transcribeWithAzureSpeech } from "./tasks/language/azure-speech-transcript";
 import { postGeminiLive } from "./tasks/language/gemini-live/gemini-live-api";
-import { callGptLive } from "./tasks/language/gpt-live/gpt-live-api";
+import { callGptLive, openGptLiveSideband } from "./tasks/language/gpt-live/gpt-live-api";
 import { TRANSCRIPTION_MODELS, transcribeSpeech } from "./tasks/language/transcribe-speech";
 
 vi.mock("server-only", () => ({}));
@@ -76,6 +76,7 @@ describe("the lock on a school's AI", () => {
     ["a direct provider", () => generateText({ ...call, model: directOpenAI("gpt-test") })],
     ["a Gemini call", () => postGeminiLive({ body: {}, signal })],
     ["a GPT call", () => callGptLive({ body: {}, signal })],
+    ["listening to a GPT call", async () => openGptLiveSideband("session")],
   ])("refuses %s while closed", async (_name, work) => {
     await expect(runWithAiClosed(work)).rejects.toThrow(REFUSED);
     expect(exits).toHaveLength(1);
