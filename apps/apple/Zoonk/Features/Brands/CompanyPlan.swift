@@ -104,6 +104,7 @@ extension View {
 private struct CompanyPlanStarting: ViewModifier {
   @Environment(AppRouter.self) private var router
   @Environment(BrandRequestsStore.self) private var store
+  @Environment(BrandsStore.self) private var brands
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
   @Bindable var start: CompanyPlanStart
@@ -112,6 +113,7 @@ private struct CompanyPlanStarting: ViewModifier {
 
   func body(content: Content) -> some View {
     content
+      .loads(company.map { [brands.profile(slug: $0.slug)] } ?? [], refreshable: false)
       .presentsSheet(item: $start.consent) { plan in
         if let company {
           ContinueToBrandSheet(

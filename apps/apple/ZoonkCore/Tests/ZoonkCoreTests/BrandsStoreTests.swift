@@ -242,7 +242,7 @@ private actor BrandsAPIStub: BrandsAPIClient {
   func profile(slug: String, language: String) async throws -> BrandProfile {
     BrandProfile(
       brand: Self.brands[0], site: nil, links: [], products: [],
-      finder: BrandCourseFinder(courses: held, topics: []))
+      finder: BrandCourseFinder(courses: held, topics: []), hasJobs: false)
   }
 
   func course(slug: String, brandSlug: String, language: String) async throws -> BrandCourse {

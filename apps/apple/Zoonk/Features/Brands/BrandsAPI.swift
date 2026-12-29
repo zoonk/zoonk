@@ -318,7 +318,8 @@ extension BrandProfile {
       products: profile.products.map(ProductSummary.init),
       finder: BrandCourseFinder(
         courses: profile.allCourses.map(BrandCourse.init),
-        topics: profile.topics.map { BrandTopic(id: $0.id, name: $0.name) }))
+        topics: profile.topics.map { BrandTopic(id: $0.id, name: $0.name) }),
+      hasJobs: profile.hasJobs)
   }
 }
 
@@ -378,7 +379,8 @@ extension BrandJob {
         return JobPay(
           currency: pay.currency, minimum: pay.min, maximum: pay.max,
           period: pay.period.flatMap { JobPay.Period(rawValue: $0.rawValue) }, words: pay.words)
-      }, isOpen: opening.isOpen, isPaidByCompany: opening.isPaidByCompany)
+      }, isOpen: opening.isOpen, isPaidByCompany: opening.isPaidByCompany,
+      isSharedWithCompany: opening.isSharedWithCompany)
   }
 }
 

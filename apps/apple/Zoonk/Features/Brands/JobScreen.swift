@@ -71,7 +71,7 @@ private struct JobPage: View {
         url: URL(string: "https://www.zoonk.com")?.appending(
           path: "b/\(company.slug)/jobs/\(job.slug)"))
     }
-    .bottomBar(note: isOpen ? start.jobNote : nil) {
+    .bottomBar(note: isOpen ? start.note(for: job, at: company) : nil) {
       if isOpen {
         JobActions(job: job, company: company, start: start)
       } else {

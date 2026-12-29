@@ -276,6 +276,9 @@
     },
     "About the company" : {
       "comment" : "What the company says about itself at the end of a job listing."
+    },
+    "The jobs you prepare for" : {
+      "comment" : "In the list of what a company sees about someone: which of its jobs they're getting ready for."
     }
   },
   "version" : "1.0"
