@@ -8,12 +8,15 @@ import com.zoonk.api.models.LessonPlace
 internal fun runVerdicts(answers: List<RunAnswer>): Map<String, Boolean> =
     answers.filterNot { it.result.disputed || !it.counted }.distinctBy(RunAnswer::stepId).associate { it.stepId to it.isCorrect }
 
-private fun LessonPlayerState.missedOnce(answers: List<RunAnswer>): List<String> =
-    queue.filter { stepId ->
-        val step = steps[stepId]
-        val tries = answers.filter { it.stepId == stepId }
-        step != null && step.isRetryStep && tries.size == 1 && tries.first().counted && !tries.first().isCorrect &&
-            (step.practice == null || !tries.first().result.isCorrect)
+private fun LessonPlayerState.owedReturns(answers: List<RunAnswer>): List<String> =
+    queue.filter { stepId -> steps[stepId]?.owesReturn(answers.filter { it.stepId == stepId }, targetLanguage) == true }
+
+/** Tiles the learner missed and left before putting them right. */
+private fun LessonPlayerState.unfinishedFix(answers: List<RunAnswer>): RunAnswer? =
+    answers.lastOrNull()?.takeIf { last ->
+        last.stepId in queue && last.answer != null && !last.isCorrect && last.counted && !last.result.disputed &&
+            answers.count { it.stepId == last.stepId && !it.result.disputed } == 1 &&
+            steps[last.stepId]?.canSelfCorrect(last.answer) == true
     }
 
 private fun retriedIn(answers: List<RunAnswer>): List<String> {
@@ -48,7 +51,7 @@ private fun LessonPlayerState.withoutOpeners(): LessonPlayerState =
 
 /**
  * A run the learner comes back to shows each answered screen as they left it and continues at the first screen still
- * to answer; a check missed once comes back at the end.
+ * to answer; a missed one comes back at the end.
  */
 internal fun LessonPlayerState.resume(
     answers: List<RunAnswer>,
@@ -62,19 +65,21 @@ internal fun LessonPlayerState.resume(
 
     if (known.isEmpty() && place == null) return this
 
-    val missed = missedOnce(known)
+    val fixing = unfinishedFix(known)
+    val missed = owedReturns(known.filter { it.stepId != fixing?.stepId })
     val resumedQueue = queue + missed
     val resumed =
-        copy(firstVerdicts = runVerdicts(known), queue = resumedQueue, retried = retriedIn(known) + missed)
+        copy(firstVerdicts = runVerdicts(known), queue = resumedQueue, retried = (retriedIn(known) + missed).distinct())
             .answeredAs(known)
             .restorePlace(place)
-    val last = known.lastOrNull()
-    val index = resumedQueue.indexOf(last?.stepId)
-    if (index >= 0 && last?.answer != null && !last.isCorrect && last.counted && !last.result.disputed &&
-        last.stepId !in resumed.retried && steps[last.stepId]?.canSelfCorrect(last.answer) == true
-    ) {
-        return resumed.copy(results = resumed.results - last.stepId).enterPosition(index, now).copy(missedTry = last.result)
+    if (fixing != null) {
+        return resumed
+            .copy(results = resumed.results - fixing.stepId)
+            .enterPosition(resumedQueue.indexOf(fixing.stepId), now)
+            .copy(missedTry = fixing.result, selfCorrected = setOf(fixing.stepId))
     }
+
+    val last = known.lastOrNull()
 
     val retryId = if (place?.round == 1L) place.stepId.toString() else last?.stepId?.takeIf { it in retriedIn(known) }
     if (place?.atMap != true && retryId != null && steps[retryId]?.practice != null) {
@@ -130,7 +135,7 @@ internal fun LessonPlayerState.fillUntouched(
     val kept = lesson.filterIndexed { index, id -> index <= lessonPosition || id !in untouched || lesson.indexOf(id) == index }
     val cleared =
         copy(answers = this.answers - untouched, results = results - untouched, queue = kept.distinct()).answeredAs(saved)
-    val missed = cleared.missedOnce(saved)
+    val missed = cleared.owedReturns(saved)
     val lessonQueue = kept + missed.filter { id -> kept.count { it == id } == 1 }
     val changed = untouched.filter { this.answers[it] != cleared.answers[it] || results[it] != cleared.results[it] }
     val filled =
@@ -190,7 +195,8 @@ internal fun LessonPlayerState.skipSkill(
             .drop(start)
             .filter(isLeftOut)
             .distinct()
-            .filterNot { it in leftOutBy(skill) }
+            // One that only came back after a miss is already answered.
+            .filterNot { it in leftOutBy(skill) || (skill == DaySkill.Writing && it in firstVerdicts) }
     val next =
         withLeftOut(skill, leftOutBy(skill) + leftOut)
             .leaveOutAhead(isLeftOut, if (opening) CompletionStatus.Ready else CompletionStatus.Saving, now)

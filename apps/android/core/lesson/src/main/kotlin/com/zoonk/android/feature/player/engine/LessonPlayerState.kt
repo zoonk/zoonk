@@ -173,6 +173,10 @@ data class LessonPlayerState(
      * here: no score, streak, place or progress.
      */
     val openerIds: Set<String> = emptySet(),
+    /** Null outside a language lesson, whose missed lines come back at its end. */
+    val targetLanguage: String? = null,
+    /** The screens whose first miss the learner was given back to put right, until the screen starts over. */
+    val selfCorrected: Set<String> = emptySet(),
 ) {
     val currentStep: LessonStep? get() = queue.getOrNull(position)?.let(steps::get)
 
@@ -182,6 +186,7 @@ data class LessonPlayerState(
             steps: List<LessonStep>,
             now: Long,
             openers: List<LessonStep> = emptyList(),
+            targetLanguage: String? = null,
         ): LessonPlayerState {
             val played = openers + steps
             val byId = played.associateBy(LessonStep::id)
@@ -196,6 +201,7 @@ data class LessonPlayerState(
                 completion = if (isEmpty) LessonCompletion(CompletionStatus.Ready) else null,
                 stepStartedAt = now,
                 openerIds = openers.map(LessonStep::id).toSet(),
+                targetLanguage = targetLanguage,
             )
         }
     }
