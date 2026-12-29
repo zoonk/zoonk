@@ -43,7 +43,9 @@ struct PagePublication: View {
   @State private var month = 0
   @State private var year = ""
   @ScaledMetric(relativeTo: .body) private var yearWidth = 106
+  @FocusState private var writesYear: Bool
   @State private var monthRequested = false
+  @State private var refused: String?
   private var asksMonth: Bool { page.ageNeeded == .birthMonth || monthRequested }
   @State private var name = ""
   @State private var username = ""
@@ -190,38 +192,42 @@ struct PagePublication: View {
   }
 
   private var review: some View {
-    Form {
-      if asksAge && asksInList { Section { age } }
-      ForEach(PersonTab.allCases, id: \.self) { tab in
-        let rows = page.rows(tab)
-        if !rows.isEmpty {
-          Section {
-            ForEach(rows) { row in PageSwitch(row: row, switches: request.switches) }
-          } header: {
-            tab.title
+    ScrollViewReader { scroll in
+      Form {
+        if asksAge && asksInList { Section { age } }
+        ForEach(PersonTab.allCases, id: \.self) { tab in
+          let rows = page.rows(tab)
+          if !rows.isEmpty {
+            Section {
+              ForEach(rows) { row in PageSwitch(row: row, switches: request.switches) }
+            } header: {
+              tab.title
+            }
           }
         }
-      }
-      if !page.links.isEmpty {
+        if !page.links.isEmpty {
+          Section {
+            ForEach(page.links, id: \.id) { link in
+              PageSwitch(
+                row: .init(id: link.id, title: link.url, shown: link.isShown, section: .links),
+                switches: request.switches)
+            }
+          } header: {
+            Text("Links", tableName: "People")
+          }
+        }
+        personal
         Section {
-          ForEach(page.links, id: \.id) { link in
-            PageSwitch(
-              row: .init(id: link.id, title: link.url, shown: link.isShown, section: .links),
-              switches: request.switches)
+          toggle("searchable", page.isSearchable, change: { .init(isSearchable: $0) }) {
+            Text(
+              "On Google and other searches", tableName: "People",
+              comment: "Allow search engines to find your page.")
           }
         } header: {
-          Text("Links", tableName: "People")
+          Text("Who can find it", tableName: "People", comment: "Search visibility.")
         }
-      }
-      personal
-      Section {
-        toggle("searchable", page.isSearchable, change: { .init(isSearchable: $0) }) {
-          Text(
-            "On Google and other searches", tableName: "People",
-            comment: "Allow search engines to find your page.")
-        }
-      } header: {
-        Text("Who can find it", tableName: "People", comment: "Search visibility.")
+      }.onChange(of: refused) {
+        if let refused { withAnimation { scroll.scrollTo(refused, anchor: .center) } }
       }
     }.disabled(request.busy)
       .navigationTitle(
@@ -236,6 +242,10 @@ struct PagePublication: View {
       .bottomBar {
         if page.state != ._public { publication }
       }
+  }
+
+  private var switchIDs: [String] {
+    PersonTab.allCases.flatMap(page.rows).map(\.id) + page.links.map(\.id) + ["place"]
   }
 
   private var asksAge: Bool {
@@ -267,6 +277,7 @@ struct PagePublication: View {
         TextField(text: $year) {
           Text("YYYY", tableName: "People", comment: "Four digits of your birth year.")
         }.keyboardType(.numberPad).textFieldStyle(.roundedBorder).frame(maxWidth: yearWidth)
+          .focused($writesYear)
       }
     }.frame(maxWidth: .infinity, alignment: .leading)
   }
@@ -274,7 +285,9 @@ struct PagePublication: View {
   private var publication: some View {
     VStack(spacing: 12) {
       if asksAge && !asksInList { age }
-      if let issue = request.issue, issue != .month { PageIssueNote(issue: issue) }
+      if let issue = request.issue, issue != .month, refused == nil {
+        PageIssueNote(issue: issue).frame(maxWidth: .infinity, alignment: .leading)
+      }
       BusyButton(isBusy: request.busy, action: publish) { Text("Publish", tableName: "People") }
         .buttonStyle(.mainAction)
         .disabled(
@@ -289,7 +302,8 @@ struct PagePublication: View {
     @ViewBuilder label: () -> some View
   ) -> some View {
     PageToggle(
-      id: id, isOn: isOn, switches: request.switches, edit: { .details(change($0)) }, label: label)
+      id: id, isOn: isOn, switches: request.switches, edit: { .details(change($0)) }, label: label
+    ).id(id)
   }
 
   @ViewBuilder private var personal: some View {
@@ -327,10 +341,15 @@ struct PagePublication: View {
       birthMonth: asksMonth ? month : nil,
       birthYear: !asksMonth && page.ageNeeded == .birthYear ? Int(year) : nil,
       language: .init(rawValue: OnboardingAPI.language) ?? .en)
+    writesYear = false
+    refused = nil
     request.visit.run {
       await store.save(.publish(input))
     } then: { issue in
-      if case .refused(let ids, _) = issue { request.switches.refuse(ids) }
+      if case .refused(let ids, _) = issue {
+        request.switches.refuse(ids)
+        refused = switchIDs.first(where: ids.contains)
+      }
       switch issue {
       case .month: monthRequested = true
       case .refused(let ids, _) where ids.contains("line") || ids.contains("contact"):
