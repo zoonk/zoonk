@@ -6101,7 +6101,7 @@ msgstr "Ce qu’on a compris des notes de cours d’algèbre linéaire d’un é
 #: src/components/marketing/solutions-index.tsx
 msgctxt "marketing.2dfGKO"
 msgid "So, what’s <em>yours?</em>"
-msgstr "Alors, qu’est-ce qui est <em>à toi ?</em>"
+msgstr "Alors, qu’est‑ce qui est <em>à toi ?</em>"
 
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.8Q4JuX"

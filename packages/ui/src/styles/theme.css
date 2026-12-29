@@ -718,16 +718,24 @@
 }
 
 /*
- * A big title's word can be wider than a phone's column in German, Polish or Turkish
- * ("Prüfungsvorbereitung"). Only long words hyphenate, by the page's `lang`, so a title that fits
- * keeps its words whole. A browser without the language's hyphenation (Turkish in some) still fits
- * the word because big titles step down a size on the narrowest phones; a word longer than that
- * breaks at the column rather than running off the screen.
+ * A title's word can be wider than a phone's column ("Prüfungsvorbereitung"). `hyphens: auto` alone
+ * splits any word at a line's end ("pla-no"), so only words too long for most lines may hyphenate, by
+ * the page's `lang`; any other word too wide for its line breaks at the column. Safari 26 reads only
+ * the `-webkit-` limits. Text enlarged to about 200% leaves a phone under 15rem, where far shorter
+ * words fill the line.
  */
 @utility long-words {
   hyphens: auto;
-  hyphenate-limit-chars: 14 6 5;
+  -webkit-hyphenate-limit-before: 7;
+  -webkit-hyphenate-limit-after: 7;
+  hyphenate-limit-chars: 17 7 7;
   overflow-wrap: break-word;
+
+  @media (width < 15rem) {
+    -webkit-hyphenate-limit-before: 4;
+    -webkit-hyphenate-limit-after: 4;
+    hyphenate-limit-chars: 10 4 4;
+  }
 }
 
 @utility text-display {

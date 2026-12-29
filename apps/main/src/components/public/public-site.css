@@ -114,14 +114,13 @@
   outline: none;
 
   & b {
+    @apply long-words;
     display: block;
     font-size: 15px;
     line-height: 18px;
     font-weight: 660;
     letter-spacing: -0.028em;
     text-wrap: balance;
-    overflow-wrap: break-word;
-    hyphens: auto;
   }
 
   & span {

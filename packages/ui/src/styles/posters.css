@@ -289,15 +289,13 @@
 
 /* ================= words ================= */
 .st-headline {
+  @apply long-words;
   --fit: 1;
   font-size: calc(var(--size) * var(--fit) * var(--u));
   font-weight: 730;
   line-height: 1.01;
   letter-spacing: -0.056em;
   text-wrap: balance;
-  overflow-wrap: break-word;
-  hyphens: auto;
-  hyphenate-limit-chars: 12 4 4;
 
   & em {
     display: block;

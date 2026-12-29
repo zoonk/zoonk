@@ -142,6 +142,11 @@
     gap: calc(12 * var(--u));
     margin-top: calc(32 * var(--u));
 
+    /* "Caboche" and "Makówka" stay whole. */
+    & .st-headline:is(:lang(fr), :lang(pl)) {
+      --fit: 0.7;
+    }
+
     & > li {
       height: calc(250 * var(--u));
       padding: calc(20 * var(--u));

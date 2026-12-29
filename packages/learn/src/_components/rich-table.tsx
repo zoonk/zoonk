@@ -21,7 +21,7 @@ function ColumnHeader({
   children: React.ReactNode;
 }) {
   return (
-    <th className={cn(getCellClass(align), "font-semibold hyphens-auto")} scope="col">
+    <th className={cn(getCellClass(align), "long-words font-semibold")} scope="col">
       <SpokenMath>{children}</SpokenMath>
     </th>
   );
