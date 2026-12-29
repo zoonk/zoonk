@@ -669,7 +669,8 @@ private struct SpokenAnswerStepView: View {
       if content.fromMemory != nil {
         LineFromMemory(
           content: content, words: listening?.sentenceWordOptions.map(\.word) ?? [],
-          isCovered: !context.isLocked && !context.isHelped, show: context.showLine)
+          isCovered: !context.isLocked && !context.isHelped, sound: sound,
+          isRecording: isRecording, show: context.showLine)
       } else {
         targetText
       }
@@ -680,11 +681,25 @@ private struct SpokenAnswerStepView: View {
     .lessonAnswerOption(answerOption, choose: switchTalking)
   }
 
+  /// It waits while the microphone is on, or it would be in the take.
+  private var isRecording: Bool {
+    guard let recorder = recordInBar?.recorder else { return false }
+    return recorder.status == .acquiring || recorder.isRecording
+  }
+
+  private var sound: URL? {
+    step.lineAudio(spokenMode: mode, isShown: context.result != nil || context.isHelped)
+  }
+
   private var targetText: some View {
     VStack(alignment: .leading, spacing: 4) {
-      Text(content.targetText)
-        .typeStyle(.spokenSentence)
-        .accessibilityAddTraits(.isHeader)
+      AccessibilityStack(spacing: 8) {
+        Text(content.targetText)
+          .typeStyle(.spokenSentence)
+          .accessibilityAddTraits(.isHeader)
+        LessonInlineAudio(url: sound, takesKey: true)
+          .disabled(isRecording)
+      }
       if let romanization = content.romanization {
         Text(romanization).foregroundStyle(.mutedForeground)
       }
@@ -754,6 +769,8 @@ private struct LineFromMemory: View {
   let content: SpokenAnswerContent
   let words: [String]
   let isCovered: Bool
+  let sound: URL?
+  let isRecording: Bool
   let show: @MainActor () -> Void
 
   var body: some View {
@@ -775,6 +792,8 @@ private struct LineFromMemory: View {
               .contentShape(.rect)
           }
           .buttonStyle(.plain)
+          // Shown, the line plays, so it can't be while the microphone is on.
+          .disabled(isRecording)
           .accessibilityLabel(
             Text(
               "Show the sentence", tableName: "Player",
@@ -784,7 +803,11 @@ private struct LineFromMemory: View {
         }
       } else {
         VStack(alignment: .leading, spacing: 4) {
-          Text(content.targetText).typeStyle(.lessonText)
+          AccessibilityStack(spacing: 8) {
+            Text(content.targetText).typeStyle(.lessonText)
+            LessonInlineAudio(url: sound, takesKey: true)
+              .disabled(isRecording)
+          }
           if let romanization = content.romanization {
             Text(romanization).typeStyle(.body).foregroundStyle(.mutedForeground)
           }

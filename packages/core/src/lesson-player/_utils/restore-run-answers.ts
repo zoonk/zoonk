@@ -21,7 +21,7 @@ type RestoringLesson = Pick<PlayableLibraryLesson, "language" | "steps" | "targe
   readingScript: ReadingScript | null;
 };
 
-/** A typed or spoken answer's `text` is the learner's own words. */
+/** A typed answer's `text` is the learner's own words. */
 const learnerText = ["text"];
 
 type RegradedAnswer = {

@@ -131,7 +131,8 @@ internal fun listeningAudioUrl(
  * The previous screen's sound stops, including when the lesson ends; this one's starts once per
  * visit, so going back plays it again while rotating or resizing doesn't. A spoken screen's listening exercise, shown when the
  * learner can't talk, plays each time they switch to it and stops when they switch back, as on main, and an answered one plays
- * only when it was answered by ear; a learner who can't listen today hears neither, and the sound plays again once they can.
+ * only when it was answered by ear; a learner who can't listen today hears neither, and the sound plays again once they can. A
+ * line to say plays before it's said; once it's judged, only when the learner asks.
  */
 @Composable
 fun PromptAudioEffect(
@@ -141,12 +142,52 @@ fun PromptAudioEffect(
     cantListen: Boolean,
     prompt: PromptAudio,
 ) {
-    val url = if (step == null || state == null) null else shownPromptUrl(step, state, cantTalk, cantListen)
+    val line = if (step == null || state == null) null else lineAudioUrl(step, state, cantTalk, cantListen)
+    val url = if (step == null || state == null) null else shownPromptUrl(step, state, cantTalk, cantListen) ?: line
+    val said = line != null && state?.results?.get(step?.id) != null
     LaunchedEffect(step?.id, url) {
         prompt.cancel()
         val id = step?.id ?: return@LaunchedEffect
-        if (url == null) prompt.forget() else prompt.autoplay(id, url)
+        if (url == null) {
+            prompt.forget()
+        } else if (!said) {
+            prompt.autoplay(id, url)
+        }
     }
+}
+
+/** The line asked aloud, as the learner hears it: from memory it stays silent until it's shown, by them or by the verdict. */
+internal fun lineAudioUrl(
+    step: LessonStep,
+    state: LessonPlayerState,
+    cantTalk: Boolean,
+    cantListen: Boolean,
+): String? {
+    val spoken = state.shownStep(step, cantTalk, cantListen).content as? StepContent.SpokenAnswer ?: return null
+    val covered = spoken.fromMemory != null && state.results[step.id] == null && step.id !in state.helped
+    return if (covered) {
+        null
+    } else {
+        spoken.listening
+            ?.toExercise()
+            ?.sentence
+            ?.audioUrl
+    }
+}
+
+/**
+ * A line to say with its sound after it, which P plays too. It waits while the microphone is on ([recording]), or it would be in
+ * the take.
+ */
+@Composable
+internal fun LineSound(
+    url: String,
+    prompt: PromptAudio,
+    recording: Boolean,
+) {
+    LaunchedEffect(recording) { if (recording) prompt.cancel() }
+    TakeTaskBarKey(TaskBarKey.Sound, { prompt.toggle(url) }.takeUnless { recording })
+    PromptAudioInlineButton(url, prompt, enabled = !recording)
 }
 
 internal fun shownPromptUrl(
@@ -247,14 +288,16 @@ private val PLAY_SIZE = 56.dp
 internal fun PromptAudioInlineButton(
     url: String,
     prompt: PromptAudio,
+    enabled: Boolean = true,
 ) {
     val normal = prompt.state.takeUnless { prompt.slow } ?: SpeechState.Idle
     val slow = prompt.state.takeIf { prompt.slow } ?: SpeechState.Idle
     val slowLabel = speechActionLabel(slow, stringResource(R.string.player_language_play_slowly))
-    PronunciationButton(normal) { prompt.toggle(url) }
+    PronunciationButton(normal, enabled) { prompt.toggle(url) }
     IconButton(
         onClick = { prompt.toggleSlow(url) },
         modifier = Modifier.semantics { contentDescription = slowLabel },
+        enabled = enabled,
         colors = IconButtonDefaults.iconButtonColors(contentColor = soundColor(slow)),
     ) {
         SpeechStatusIcon(slow) {
@@ -266,12 +309,14 @@ internal fun PromptAudioInlineButton(
 @Composable
 internal fun PronunciationButton(
     state: SpeechState,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     val label = pronunciationLabel(state)
     IconButton(
         onClick = onClick,
         modifier = Modifier.semantics { contentDescription = label },
+        enabled = enabled,
         colors = IconButtonDefaults.iconButtonColors(contentColor = soundColor(state)),
     ) {
         SpeechStatusIcon(state) { PlayIcon() }

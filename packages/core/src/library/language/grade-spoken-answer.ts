@@ -20,6 +20,7 @@ import {
   gradeSpokenRecording,
   readSpokenGrade,
 } from "./_utils/grade-spoken-recording";
+import { readFromMemory } from "./_utils/read-from-memory";
 import { type SpokenAudio, isValidSpokenAudio } from "./_utils/spoken-audio";
 import { TakeClips } from "./_utils/take-clips";
 import {
@@ -114,6 +115,7 @@ export async function gradeSpokenAnswer({
   }
 
   const screen = await findSpokenScreen({
+    covered: fields.usedHelp !== undefined,
     learner: toLearnerScope(session),
     runId: fields.runId,
     stepId,
@@ -138,7 +140,14 @@ export async function gradeSpokenAnswer({
     | (z.infer<typeof heardRecordingSchema> & { status: "heard" })
   > => {
     const [heard, studySessionId] = await Promise.all([
-      gradeSpokenRecording({ audio, clips, micStartupMs: fields.micStartupMs, step, userId }),
+      gradeSpokenRecording({
+        audio,
+        clips,
+        fromMemory: readFromMemory({ opened: opened !== null, step, usedHelp: fields.usedHelp }),
+        micStartupMs: fields.micStartupMs,
+        step,
+        userId,
+      }),
       opened ? null : findOwnStudySessionId({ studySessionId: fields.studySessionId, userId }),
     ]);
 

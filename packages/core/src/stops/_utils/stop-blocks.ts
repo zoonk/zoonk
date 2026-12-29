@@ -233,11 +233,12 @@ export function planStopBlock({
 }
 
 async function planEasyRound({
-  facts: { items },
+  facts: { items, settings },
   goal,
+  now,
   round,
 }: StopInput & { round: EasyRound }): Promise<StopBlockPlan> {
-  const content = await buildEasyRound({ goal, items, round });
+  const content = await buildEasyRound({ goal, items, now, round, settings });
 
   return content
     ? {

@@ -1,11 +1,21 @@
 import "server-only";
-import { type Goal, type Step, type StepKind, and, db, eq, matching, sql, tables } from "@zoonk/db";
+import {
+  type Goal,
+  type Step,
+  type StepKind,
+  and,
+  db,
+  eq,
+  matching,
+  ne,
+  sql,
+  tables,
+} from "@zoonk/db";
 import { countWords } from "@zoonk/utils/string";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
-import { LESSON_RUN_KINDS, findCountedGoals } from "../../lesson-player/_utils/lesson-runs";
+import { selectFinishedLessonIds } from "../../lesson-player/_utils/finished-lessons";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { safeParseStepContent } from "../../library/steps/contract/step-contract";
-import { CAPSULE_LEDGER_KIND } from "../../milestones/award-milestones";
 import { fillBlankSentence } from "../../player/contracts/check-answer";
 import { filterSkippedSteps } from "../activities/language-activities";
 import { loadSkippedActivities } from "../activities/skipped-activities";
@@ -105,21 +115,10 @@ export async function loadReturningLines({
     return [];
   }
 
-  const [goalIds, skipped] = await Promise.all([
-    findCountedGoals(db, { organizationId, userId }),
+  const [finished, skipped] = await Promise.all([
+    selectFinishedLessonIds({ before, organizationId, userId }),
     loadSkippedActivities({ activeGoal, targetLanguage, userId }),
   ]);
-
-  const counted = goalIds ? sql`AND run.goal_id = ANY(${sql.param(goalIds)}::uuid[])` : sql``;
-
-  const finished = sql`
-    SELECT (run.content_ids ->> 'lessonId')::uuid FROM learning_events AS run
-    WHERE run.user_id = ${userId}::uuid AND run.ended_at < ${before}
-      AND run.kind::text = ANY(${sql.param([...LESSON_RUN_KINDS])}::text[])
-      AND run.lesson_kind IS DISTINCT FROM ${CAPSULE_LEDGER_KIND}
-      AND run.content_ids ->> 'lessonId' <> ${exceptLessonId ?? ""}
-      ${counted}
-  `;
 
   const { lessons, sentences, steps, words: taught } = tables;
 
@@ -138,6 +137,7 @@ export async function loadReturningLines({
     .where(
       and(
         sql`${steps.lessonId} IN (${finished})`,
+        exceptLessonId ? ne(steps.lessonId, exceptLessonId) : undefined,
         matching.steps({ ...CURRENT_STEPS, kind: { in: [...LINE_KINDS] } }),
         matching.lessons({ language, setAsideAt: { isNull: true }, targetLanguage }),
       ),

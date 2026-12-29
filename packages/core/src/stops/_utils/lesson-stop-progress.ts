@@ -10,6 +10,7 @@ import { type LessonPlace } from "../../lesson-player/lesson-place-contract";
 import { isAnswerableStep, owesReturn } from "../../lesson-player/lesson-run";
 import { stepsOfVersion } from "../../library/lessons/lesson-versions";
 import { type NextContext } from "./goal-agenda";
+import { type PathFacts } from "./path-facts";
 import { type StopProgress } from "./stop-view";
 
 type Screen = Pick<Step, "id" | "kind">;
@@ -40,15 +41,33 @@ function passedScreens({
   ]);
 }
 
-export async function lessonStopProgress({
+type Progress = { answered: number; passedIds: ReadonlySet<string>; screens: number | null };
+
+/** The screens the learner has been past in a lesson they haven't finished. */
+export async function loadReachedScreenIds(
+  input: Parameters<typeof loadLessonProgress>[0],
+): Promise<ReadonlySet<string>> {
+  const { passedIds } = await loadLessonProgress(input);
+  return passedIds;
+}
+
+export async function lessonStopProgress(
+  input: Parameters<typeof loadLessonProgress>[0],
+): Promise<StopProgress> {
+  const { answered, screens } = await loadLessonProgress(input);
+  return { answered, screens };
+}
+
+async function loadLessonProgress({
   client,
   facts,
   goal,
   lessonId,
   now,
-}: Pick<NextContext, "client" | "facts" | "goal" | "now"> & {
+}: Pick<NextContext, "client" | "goal" | "now"> & {
+  facts: Pick<PathFacts, "settings">;
   lessonId: string;
-}): Promise<StopProgress> {
+}): Promise<Progress> {
   const userId = goal.userId;
 
   const runs = await loadProgressRuns({
@@ -62,7 +81,7 @@ export async function lessonStopProgress({
   const since = runs[0]?.startedAt;
 
   if (!since) {
-    return { answered: 0, screens: null };
+    return { answered: 0, passedIds: new Set(), screens: null };
   }
 
   const completions = practiceAnswers(runs);
@@ -138,5 +157,5 @@ export async function lessonStopProgress({
       }),
   );
 
-  return { answered: passed.size, screens: steps.length + retries.length };
+  return { answered: passed.size, passedIds: passed, screens: steps.length + retries.length };
 }

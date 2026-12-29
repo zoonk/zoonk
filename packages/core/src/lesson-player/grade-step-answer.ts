@@ -10,7 +10,8 @@ import { timelineOrder } from "../library/activities/templates/_utils/timeline";
 import { type SelectedAnswer } from "../player/contracts/_utils/selected-answer-schema";
 import { fillBlankSentence } from "../player/contracts/check-answer";
 import { checkStepAnswer } from "../player/contracts/check-step-answer";
-import { type SerializedStep, type WordBankOption } from "../player/contracts/prepare-lesson-data";
+import { type SerializedStep } from "../player/contracts/prepare-lesson-data";
+import { toAnsweredStep } from "./_utils/answered-step";
 import { gradeDrawnBoard } from "./_utils/drawn-board";
 import { gradeNumericActivity } from "./_utils/grade-numeric-activity";
 import { gradeExploration, revealPractice } from "./_utils/grade-practice";
@@ -18,11 +19,11 @@ import { type LessonStepAnswer } from "./contract";
 import {
   type PlayableLanguageStep,
   type PlayableLibraryStep,
-  type PlayableSpokenAnswerStep,
   type PlayableTeachingStepOf,
 } from "./playable-lesson";
 
 export { needsPrivateCheck } from "./_utils/private-check";
+export { toBuildingStep, toListeningStep, toPlainPrompt } from "./_utils/answered-step";
 export { getStepSampleAnswer } from "./_utils/step-sample-answer";
 
 export type GradedStepAnswer = {
@@ -230,61 +231,12 @@ function gradeExercise({
   };
 }
 
-export function toListeningStep({
-  listening,
-  step,
-}: {
-  listening: SerializedStep;
-  step: PlayableSpokenAnswerStep;
-}): PlayableLanguageStep {
-  return {
-    exercise: listening,
-    id: step.id,
-    kind: "listening",
-    position: step.position,
-    skillId: step.skillId,
-    wordHints: null,
-  };
-}
-
-/** The same line built from tiles: what a learner who can't talk answers when it's from memory. */
-export function toBuildingStep({
-  listening,
-  step,
-  tiles = [],
-}: {
-  listening: SerializedStep;
-  step: PlayableSpokenAnswerStep;
-  tiles?: WordBankOption[];
-}): PlayableLanguageStep {
-  return {
-    ...toListeningStep({
-      listening: {
-        ...listening,
-        kind: "reading",
-        readingPromptWords: toPlainPrompt(listening),
-        wordBankOptions: tiles,
-      },
-      step,
-    }),
-    kind: "reading",
-  };
-}
-
-/**
- * What a line means, without the translations its words open: one would hand over the word asked
- * for.
- */
-export function toPlainPrompt({ sentence }: SerializedStep): SerializedStep["readingPromptWords"] {
-  return sentence ? [{ translation: null, word: sentence.translation }] : [];
-}
-
 /** Returns null for mismatched answers and for typed/spoken answers requiring server grading. */
 export function gradeStepAnswer({
   answer,
   language,
   savedIsCorrect,
-  step,
+  step: asked,
 }: {
   answer: LessonStepAnswer;
   savedIsCorrect?: boolean;
@@ -292,6 +244,8 @@ export function gradeStepAnswer({
   language: string;
   step: PlayableLibraryStep;
 }): GradedStepAnswer | null {
+  const step = toAnsweredStep({ answer, step: asked });
+
   if (step.kind === "check") {
     return answer.kind === "check"
       ? gradeOption({ optionId: answer.optionId, options: step.content.options })
@@ -325,12 +279,6 @@ export function gradeStepAnswer({
     }
 
     return gradeActivity({ answer, language, step });
-  }
-
-  if (step.kind === "spokenAnswer") {
-    const { listening } = step;
-    const toFallback = answer.kind === "reading" ? toBuildingStep : toListeningStep;
-    return listening && gradeExercise({ answer, step: toFallback({ listening, step }) });
   }
 
   if ("exercise" in step) {

@@ -342,6 +342,20 @@ final class LessonPlayerStateTests: XCTestCase {
       [true, true, false])
   }
 
+  func testALineToSayIsHeardOnlyWhileItsShown() throws {
+    let sound = URL(string: "https://example.test/hello.mp3")
+    let shown = try step(spokenStep)
+    let memory = try step(
+      spokenStep.replacingOccurrences(
+        of: #""kind": "spokenAnswer","#,
+        with: #""kind": "spokenAnswer", "fromMemory": {"tiles": []},"#))
+
+    XCTAssertEqual(shown.lineAudio(spokenMode: .speak, isShown: false), sound)
+    XCTAssertNil(memory.lineAudio(spokenMode: .speak, isShown: false))
+    XCTAssertEqual(memory.lineAudio(spokenMode: .speak, isShown: true), sound)
+    XCTAssertNil(shown.lineAudio(spokenMode: .listen, isShown: true))
+  }
+
   func testSkippingAReplayShowsTheSampleInTheLanguageBeingAskedFor() throws {
     let spoken = try step(spokenStep)
     let mode = spoken.spokenAnswerMode(

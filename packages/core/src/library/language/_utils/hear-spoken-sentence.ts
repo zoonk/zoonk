@@ -2,10 +2,6 @@ import "server-only";
 import { waitUntil } from "@vercel/functions";
 import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import {
-  type AssessPronunciationSchema,
-  assessPronunciation,
-} from "@zoonk/ai/tasks/language/assess-pronunciation";
-import {
   type TimedWord,
   transcribeWithAzureSpeech,
 } from "@zoonk/ai/tasks/language/azure-speech-transcript";
@@ -14,26 +10,39 @@ import {
   type TranscriptionModelId,
   transcribeSpeech,
 } from "@zoonk/ai/tasks/language/transcribe-speech";
-import { safeAsync, toError, withoutPayload } from "@zoonk/utils/error";
-import { getBaseLanguage } from "@zoonk/utils/languages";
+import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { type SpokenAnswerMatch, matchSpokenAnswer, withWords } from "../spoken-answer-match";
-import { type SpokenAudio } from "./spoken-audio";
+import { type HearInput, type HeardSentence, assessWordByWord } from "./judge-recording";
 import { type TakeClips } from "./take-clips";
 import { needsSurnameCheck, transcriptReading } from "./transcript-reading";
-
-type HeardSentence = { match: SpokenAnswerMatch; transcript: string };
+import { findUnsaid } from "./unsaid-line";
 
 type SentenceCheck = "fast" | "thorough";
 
-type HearInput = {
-  audio: SpokenAudio;
-  expected: string;
-  language: string;
-  learnerLanguage?: string;
-  romanization?: string | null;
-  userId: string;
-};
+/** `onMiss` gets each transcript that isn't the line before the recording is judged word by word. */
+type OnMiss = (heard: HeardSentence) => void;
+
+/**
+ * The words heard, against the line. Another right line said from memory is right, and its words say
+ * which of the asked line's it left out.
+ */
+function matchLine({
+  expected,
+  fromMemory,
+  heard,
+  language,
+}: Pick<HearInput, "expected" | "fromMemory" | "language"> & { heard: string }): SpokenAnswerMatch {
+  const match = matchSpokenAnswer({ expected, heard, language });
+
+  const saysAnother =
+    !match.isCorrect &&
+    fromMemory?.otherLines.some(
+      (line) => matchSpokenAnswer({ expected: line, heard, language }).isCorrect,
+    );
+
+  return saysAnother ? { ...match, isCorrect: true, score: 1 } : match;
+}
 
 /** Null when the model failed, and "" when it heard no words. */
 async function transcribe(
@@ -67,6 +76,7 @@ async function transcribe(
 async function recognize({
   audio,
   expected,
+  fromMemory,
   language,
   userId,
 }: HearInput): Promise<(HeardSentence & { timings?: TimedWord[] }) | null> {
@@ -91,7 +101,7 @@ async function recognize({
   const transcript = recognized.data.text;
 
   return {
-    match: matchSpokenAnswer({ expected, heard: transcript, language }),
+    match: matchLine({ expected, fromMemory, heard: transcript, language }),
     timings: recognized.data.words,
     transcript,
   };
@@ -127,13 +137,14 @@ function isOneWord(input: HearInput): boolean {
 
 async function compareTranscript({
   expected,
+  fromMemory,
   language,
   romanization,
   transcript,
   verifyExactReading,
 }: HearInput & { transcript: string; verifyExactReading?: boolean }) {
   const input = { expected, heard: transcript, language };
-  const match = matchSpokenAnswer(input);
+  const match = matchLine({ ...input, fromMemory });
   const heard = { match, transcript };
 
   if (match.isCorrect) {
@@ -161,83 +172,6 @@ async function compareTranscript({
 }
 
 /**
- * A word is wrong only when both listens hear it wrong. A listen that fails leaves the other to
- * grade alone.
- */
-const JUDGE_LISTENS = 2;
-
-function countFlagged({ words }: AssessPronunciationSchema): number {
-  return words.filter((word) => word.status !== "correct").length;
-}
-
-/** Fewer flagged words, then a transcript with words, so silence never outranks heard speech. */
-function isKinder(listen: AssessPronunciationSchema, than: AssessPronunciationSchema): boolean {
-  const flagged = countFlagged(listen) - countFlagged(than);
-  return flagged < 0 || (flagged === 0 && !normalizeTypedAnswer(than.transcript));
-}
-
-async function listenTwice(input: HearInput & { transcriberHeard?: string }) {
-  // oxlint-disable-next-line zoonk/no-silent-catch -- Every rejection is read below: thrown when no listen answered, warned when another did.
-  const settled = await Promise.allSettled(
-    Array.from({ length: JUDGE_LISTENS }, async () => {
-      const { data } = await assessPronunciation({
-        analytics: { contentScope: "personal", distinctId: input.userId },
-        audio: input.audio.bytes,
-        expectedText: input.expected,
-        language: input.language,
-        learnerLanguage: input.learnerLanguage,
-        mediaType: input.audio.mediaType,
-        romanization: input.romanization,
-        transcriberHeard: input.transcriberHeard,
-      });
-
-      return data;
-    }),
-  );
-
-  const listens = settled.flatMap((listen) =>
-    listen.status === "fulfilled" ? [listen.value] : [],
-  );
-
-  const [failure] = settled.flatMap((listen) => (listen.status === "rejected" ? [listen] : []));
-
-  if (listens.length === 0 && failure) {
-    throw failure.reason;
-  }
-
-  if (failure) {
-    logWarning(
-      "A pronunciation listen failed; grading with the other",
-      toError(failure.reason).name,
-    );
-  }
-
-  return listens;
-}
-
-async function assessWordByWord(
-  input: HearInput & { transcriberHeard?: string },
-): Promise<HeardSentence> {
-  const listens = await listenTwice(input);
-
-  const kindest = listens.reduce((kinder, listen) => (isKinder(listen, kinder) ? listen : kinder));
-
-  const words = kindest.words.map(({ heard, status, text }, index) =>
-    listens.every((listen) => listen.words[index]?.status !== "correct")
-      ? { heard, status, text }
-      : { heard: null, status: "correct" as const, text },
-  );
-
-  return {
-    match: withWords(
-      words,
-      normalizeTypedAnswer(kindest.transcript, getBaseLanguage(input.language)),
-    ),
-    transcript: kindest.transcript,
-  };
-}
-
-/**
  * A word the models flagged counts as said right when Azure's recognizer, never told the sentence,
  * heard that word in its place: a listener understood it without the text to lean on.
  */
@@ -261,16 +195,48 @@ function clearRecognizedWords({
   return { ...heard, match: withWords(words, heard.match.normalizedHeard) };
 }
 
+/**
+ * A miss every listener's transcript settles, so the learner doesn't wait for the judge to hear
+ * that words weren't said. One listener alone can drop or rewrite words that were.
+ */
+async function hearUnsaid({
+  input: { expected, fromMemory, language },
+  noSpeechCheck,
+  recognized,
+  transcript,
+}: {
+  input: HearInput;
+  noSpeechCheck: Promise<string | null>;
+  recognized?: string;
+  transcript: string;
+}): Promise<HeardSentence | null> {
+  const read = (heard: string) =>
+    findUnsaid({ expected, fromMemory: fromMemory !== undefined, heard, language });
+
+  const match = read(transcript);
+
+  if (!match || (recognized && !read(recognized))) {
+    return null;
+  }
+
+  const second = await noSpeechCheck;
+  return second && read(second) ? { match, transcript } : null;
+}
+
 async function hearWithModels({
   check,
   input,
   noSpeechCheck,
+  onMiss,
+  recognized,
   transcript,
   verifyExactReading,
 }: {
   check: SentenceCheck;
   input: HearInput;
   noSpeechCheck: Promise<string | null>;
+  onMiss?: OnMiss;
+  recognized?: string;
   transcript: string | null;
   verifyExactReading: boolean;
 }): Promise<HeardSentence> {
@@ -286,6 +252,18 @@ async function hearWithModels({
 
   if (!listen && check === "fast" && !verifyExactReading) {
     return heard;
+  }
+
+  if (check === "fast" && !verifyExactReading) {
+    const unsaid = await hearUnsaid({ input, noSpeechCheck, recognized, transcript });
+
+    if (unsaid) {
+      return unsaid;
+    }
+  }
+
+  if (!heard.match.isCorrect) {
+    onMiss?.(heard);
   }
 
   if (heard.match.score === 0 && !(await spoke(noSpeechCheck))) {
@@ -321,8 +299,13 @@ async function hearWithModels({
 export async function hearSpokenSentence({
   check = "fast",
   clips,
+  onMiss,
   ...input
-}: HearInput & { check?: SentenceCheck; clips?: TakeClips }): Promise<HeardSentence> {
+}: HearInput & {
+  check?: SentenceCheck;
+  clips?: TakeClips;
+  onMiss?: OnMiss;
+}): Promise<HeardSentence> {
   const transcribing = transcribe(input);
   const noSpeechCheck = transcribe(input, NO_SPEECH_CHECK_MODEL);
 
@@ -342,11 +325,13 @@ export async function hearSpokenSentence({
     check,
     input,
     noSpeechCheck,
+    onMiss,
+    recognized: recognizer?.transcript,
     transcript: await transcribing,
     verifyExactReading,
   });
 
-  if (!recognizer || !heard.match.normalizedHeard) {
+  if (!recognizer || heard.match.isCorrect || !heard.match.normalizedHeard) {
     return heard;
   }
 

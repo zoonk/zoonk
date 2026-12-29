@@ -1,5 +1,6 @@
 import { answerWordSpans, normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import { getBaseLanguage } from "@zoonk/utils/languages";
+import { inReadingScript } from "@zoonk/utils/reading-script";
 import { countWords } from "@zoonk/utils/string";
 import {
   expandContractions,
@@ -41,8 +42,11 @@ function getUnspacedSegmenter(language: string): Intl.Segmenter | undefined {
   return UNSPACED_LANGUAGE_SEGMENTERS[getBaseLanguage(language)];
 }
 
+/** Transcribers and learners write a language of two scripts in either one. */
 function toComparableScript({ language, text }: { language: string; text: string }): string {
-  return CHINESE_SCRIPT_LANGUAGES.has(getBaseLanguage(language)) ? toSimplifiedChinese(text) : text;
+  return CHINESE_SCRIPT_LANGUAGES.has(getBaseLanguage(language))
+    ? toSimplifiedChinese(text)
+    : inReadingScript({ language, script: "Latn", text });
 }
 
 function splitSpelledOut(token: string): string[] {

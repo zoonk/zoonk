@@ -14,6 +14,7 @@ import {
   examTaskSnapshotSchema,
   examTaskViewSchema,
 } from "../exam-speaking/speaking-contract";
+import { readingScriptSchema } from "../reading-script/reading-script-contract";
 import { callEndingSchema } from "./_utils/call-ending";
 import { isWebRtcAudioOffer } from "./_utils/webrtc-offer";
 import { callFeedbackSchema, speakingMockFeedbackSchema } from "./call-feedback-contract";
@@ -197,6 +198,13 @@ export const languageConversationViewSchema = z
       .boolean()
       .optional()
       .meta({ description: "A practice call scheduled in a study block" }),
+    readingScript: readingScriptSchema
+      .nullable()
+      .optional()
+      .meta({
+        description:
+          "The script the learner reads the call's language in. The words a live call hears arrive in the script its transcriber writes, so the app shows them in this one. Null for a language written one way",
+      }),
     result: z
       .object({
         brainPower: activityBrainPowerSchema,

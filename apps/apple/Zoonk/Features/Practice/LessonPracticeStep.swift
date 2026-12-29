@@ -59,6 +59,11 @@ struct LessonPracticeStep<Lead: View, Hints: View, Second: View, Ask: View>: Vie
   @State private var openedAt = Date.now
   @State private var isExplaining = false
 
+  private struct Sound: Equatable {
+    let prompt: URL?
+    let line: URL?
+  }
+
   private var step: LessonStep { lesson.step }
 
   private var context: LessonStepContext {
@@ -93,6 +98,11 @@ struct LessonPracticeStep<Lead: View, Hints: View, Second: View, Ask: View>: Vie
 
   private var shownPrompt: URL? {
     step.shownPromptAudio(spokenMode: mode, cantListen: cantListen)
+  }
+
+  private var line: URL? {
+    step.lineAudio(
+      spokenMode: mode, isShown: state.currentResult != nil || state.helped.contains(step.id))
   }
 
   private var sounds: LessonAudio { audio.owned(by: soundOwner) }
@@ -145,7 +155,7 @@ struct LessonPracticeStep<Lead: View, Hints: View, Second: View, Ask: View>: Vie
   }
 
   var body: some View {
-    let promptURL = shownPrompt
+    let sound = Sound(prompt: shownPrompt, line: line)
 
     PracticeTaskLayout(
       reading: step.reading, segments: segments, index: index,
@@ -198,8 +208,10 @@ struct LessonPracticeStep<Lead: View, Hints: View, Second: View, Ask: View>: Vie
     .onChange(of: isUnplayable, initial: true) { _, isUnplayable in
       if isUnplayable { onUnplayable?() }
     }
-    .onChange(of: promptURL, initial: true) { _, url in
-      promptAudio.enter(prompt: url, audio: sounds)
+    .onChange(of: sound, initial: true) { _, sound in
+      promptAudio.enter(
+        prompt: sound.prompt, line: sound.line,
+        isSaid: sound.line != nil && state.currentResult != nil, audio: sounds)
     }
     // A question asked again, as a practice is, closes what explained its last answer.
     .onChange(of: sending.isDone) { _, isDone in

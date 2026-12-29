@@ -35,11 +35,9 @@ async function writeExplanation({
     heard,
     learnerLanguage: step.learnerLanguage,
     targetLanguage: step.targetLanguage,
-    words: words.map((word) => ({
-      expected: word.text,
-      heard: word.heard,
-      ...(word.respelling ? { respelling: word.respelling } : {}),
-    })),
+    words: words.flatMap(({ heard: said, respelling, text }) =>
+      said === null ? [] : [{ expected: text, heard: said, ...(respelling && { respelling }) }],
+    ),
   });
 }
 

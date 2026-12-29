@@ -256,7 +256,7 @@ export function spokenSentenceStep(options: StepOptions = {}): PlayableSpokenAns
       targetText: "How much is the rent?",
       translation: "Quanto é o aluguel?",
     }),
-    listening: languageStep("listening").exercise,
+    listening: languageStep("listening", {}, { sound: true }).exercise,
   };
 }
 

@@ -687,15 +687,15 @@ describe(gradeSpokenAnswer, () => {
       },
     ]);
 
-    expect(vi.mocked(explainSpokenAnswer).mock.calls.at(-1)?.[0]).toMatchObject({
-      words: [
+    expect(vi.mocked(explainSpokenAnswer).mock.calls.flatMap(([call]) => call.words)).toStrictEqual(
+      expect.arrayContaining([
         { expected: word, heard: "key", respelling: "kii" },
         { expected: "train?", heard: "rain" },
-      ],
-    });
+      ]),
+    );
   });
 
-  it("shares tips only across matching verdicts, keeping each recording's own evidence on retry", async () => {
+  it("shows a tip only for the words the judge heard wrong, and none for one not said", async () => {
     const step = await createSpokenStep();
     const transcript = "How much is a Hent?";
 
@@ -703,22 +703,19 @@ describe(gradeSpokenAnswer, () => {
       expected: TARGET_TEXT,
       heard: transcript,
       language: "en",
-    }).words;
+    }).words.map((word) => ({ ...word, issue: null }));
 
-    const agreed = words.map((word) => ({ ...word, issue: null }));
     const correct = { heard: null, issue: null, status: "correct" as const, text: "the" };
-    const rentOnly = agreed.with(3, correct);
-    const rent = { issue: null, status: "different" as const, text: "rent?" };
+    const missed = { heard: null, issue: null, status: "missed" as const, text: "rent?" };
 
-    async function take(verdict: typeof agreed, explanation?: string) {
+    vi.mocked(explainSpokenAnswer).mockImplementation(async ({ words: [word] }) =>
+      taskResult({ explanation: `Treine ${word?.expected}` }),
+    );
+
+    async function take(verdict: typeof words) {
       await signInLearner();
       mockTranscript(transcript);
       judgeHears({ transcript, words: verdict });
-
-      if (explanation) {
-        mockExplanation(explanation);
-      }
-
       const fields = { ...FIELDS, attemptId: crypto.randomUUID() };
       const send = () => gradeSpokenAnswer({ audio: AUDIO, fields, stepId: step.id });
       const result = await send();
@@ -728,33 +725,80 @@ describe(gradeSpokenAnswer, () => {
       return result;
     }
 
-    const both = await take(agreed, "Treine the e rent.");
-    const one = await take(rentOnly, "Treine rent.");
-    const other = await take(rentOnly.with(4, { ...rent, heard: "Hand" }), "Ouvimos Hand.");
-    const same = await take(rentOnly.with(4, { ...rent, heard: "HENT" }));
+    const both = await take(words);
+    const rentOnly = await take(words.with(3, correct));
+    const nothingSaid = await take(words.with(3, correct).with(4, missed));
 
-    const missed = await take(
-      rentOnly.with(4, { ...rent, heard: null, status: "missed" }),
-      "Faltou rent.",
+    expect(both).toMatchObject({ grade: { explanation: "Treine the Treine rent?" } });
+    expect(rentOnly).toMatchObject({ grade: { explanation: "Treine rent?" } });
+
+    expect(nothingSaid).toMatchObject({
+      grade: { explanation: null, wordsToPractice: [{ heard: null }] },
+    });
+
+    expect(explainSpokenAnswer).toHaveBeenCalledTimes(2);
+  });
+
+  it("takes another phrase the learner was taught with the same meaning, said from memory", async () => {
+    const [organization, lesson] = await Promise.all([
+      organizationFixture(),
+      libraryLessonFixture({ language: "en", targetLanguage: "sr" }),
+    ]);
+
+    const [asked, taught] = await Promise.all(
+      ["Хвала вам", "Добро, хвала. А Ви?"].map((sentence) =>
+        sentenceFixture({ organizationId: organization.id, sentence, targetLanguage: "sr" }),
+      ),
     );
 
-    expect(both).toMatchObject({ grade: { explanation: "Treine the e rent." } });
-    expect(one).toMatchObject({ grade: { explanation: "Treine rent." } });
-    expect(other).toMatchObject({ grade: { explanation: "Ouvimos Hand." } });
+    const provenance = { model: "test", promptVersion: "test", runId: crypto.randomUUID() };
 
-    expect(same).toMatchObject({
-      grade: { explanation: "Treine rent.", wordsToPractice: [{ heard: "HENT" }] },
+    await db.insert(tables.lessonSentences).values(
+      [
+        { sentence: asked, translation: "Thank you" },
+        { sentence: taught, translation: "Fine, thank you. And you?" },
+      ].flatMap(({ sentence, translation }, position) =>
+        sentence
+          ? [
+              {
+                explanation: "",
+                lessonId: lesson.id,
+                position,
+                sentenceId: sentence.id,
+                translation,
+                ...provenance,
+              },
+            ]
+          : [],
+      ),
+    );
+
+    const step = await libraryStepFixture({
+      content: {
+        language: "sr",
+        prompt: "Thank you",
+        targetText: "Хвала вам",
+        translation: "Thank you",
+      },
+      kind: "spokenAnswer",
+      lessonId: lesson.id,
+      sentenceId: asked?.id,
     });
 
-    expect(missed).toMatchObject({
-      grade: { explanation: "Faltou rent.", wordsToPractice: [{ heard: null }] },
-    });
-
-    expect(explainSpokenAnswer).toHaveBeenCalledTimes(4);
+    await signInLearner();
+    mockTranscript("Hvala.");
 
     await expect(
-      db.$count(tables.answerExplanations, eq(tables.answerExplanations.stepId, step.id)),
-    ).resolves.toBe(4);
+      gradeSpokenAnswer({ audio: AUDIO, fields: { ...FIELDS, usedHelp: false }, stepId: step.id }),
+    ).resolves.toMatchObject({ grade: { isCorrect: true, transcript: "Hvala." } });
+
+    mockTranscript("Vam.");
+
+    await expect(
+      gradeSpokenAnswer({ audio: AUDIO, fields: { ...FIELDS, usedHelp: false }, stepId: step.id }),
+    ).resolves.toMatchObject({
+      grade: { explanation: null, isCorrect: false, wordsToPractice: [] },
+    });
   });
 
   it("explains a mistake once and reuses it for the next learner who says the same thing", async () => {

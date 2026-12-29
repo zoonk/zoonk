@@ -112,6 +112,17 @@ extension LessonStep {
       == .cantAnswer
   }
 
+  /// The line asked aloud, as the learner hears it: from memory it stays silent until it's shown
+  /// (`isShown`), by them or by the verdict.
+  public func lineAudio(spokenMode: SpokenAnswerMode?, isShown: Bool) -> URL? {
+    guard case .spokenAnswer(let content, let listening?) = content,
+      spokenMode != .listen, spokenMode != .build,
+      content.fromMemory == nil || isShown
+    else { return nil }
+
+    return listening.promptAudio
+  }
+
   /// The prompt this screen plays: a spoken screen answered by listening is a listening screen.
   public func shownPromptAudio(spokenMode: SpokenAnswerMode?, cantListen: Bool) -> URL? {
     switch content {

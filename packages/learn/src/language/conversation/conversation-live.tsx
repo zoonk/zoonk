@@ -11,6 +11,7 @@ import {
 } from "@zoonk/ui/components/message-scroller";
 import { cn } from "@zoonk/ui/lib/utils";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
+import { inReadingScript } from "@zoonk/utils/reading-script";
 import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { ArrowDownIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -58,7 +59,13 @@ function Transcript({
             lang={conversation.targetLanguage}
           >
             <span className="sr-only">{t("You:")} </span>
-            {keepSpacedMarks(turn.text)}
+            {keepSpacedMarks(
+              inReadingScript({
+                language: conversation.targetLanguage,
+                script: conversation.readingScript ?? null,
+                text: turn.text,
+              }),
+            )}
           </LearnerBubble>
         ) : (
           <p

@@ -310,7 +310,7 @@ private fun LineSoundButton(
 ) {
     val toggle = { if (audio.isBusy) audio.cancel() else audio.speak(listOf(SpokenText(text))) }
     TakeTaskBarKey(TaskBarKey.Sound, toggle)
-    PronunciationButton(audio.state, toggle)
+    PronunciationButton(audio.state, onClick = toggle)
 }
 
 @Composable

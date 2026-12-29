@@ -65806,12 +65806,12 @@
           },
           "explanation": {
             "nullable": true,
-            "description": "What we heard and how to say the words that didn't match",
+            "description": "What we heard and how to say the words that came out as others. Null when the rest weren't said at all",
             "type": "string"
           },
           "isCorrect": {
             "type": "boolean",
-            "description": "Every word was heard as expected"
+            "description": "Every word was heard as expected, or a line said from memory was another right way to say it"
           },
           "practice": {
             "allOf": [
@@ -68636,6 +68636,15 @@
             "description": "A practice call scheduled in a study block",
             "type": "boolean"
           },
+          "readingScript": {
+            "description": "The script the learner reads the call's language in. The words a live call hears arrive in the script its transcriber writes, so the app shows them in this one. Null for a language written one way",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReadingScript"
+              }
+            ]
+          },
           "result": {
             "nullable": true,
             "description": "Null until the call ends. While `runningMockId` is set, `feedback` is null: a mock's tasks are graded once its sitting ends",
@@ -69589,6 +69598,15 @@
           "planned": {
             "description": "A practice call scheduled in a study block",
             "type": "boolean"
+          },
+          "readingScript": {
+            "description": "The script the learner reads the call's language in. The words a live call hears arrive in the script its transcriber writes, so the app shows them in this one. Null for a language written one way",
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReadingScript"
+              }
+            ]
           },
           "result": {
             "nullable": true,

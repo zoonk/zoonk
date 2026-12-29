@@ -52,7 +52,10 @@ export function judgeWords<TWord extends { text: string }>({
   ];
 }
 
-/** What a recording recalled: nothing without `usedHelp`, which only one of a covered line has. */
+/**
+ * What a recording recalled: nothing without `usedHelp`, which only one of a covered line has. A
+ * right one that said another line than the one asked recalled only the words it said.
+ */
 export function toSpokenRecall({
   grade: { isCorrect, transcript, words },
   language,
@@ -78,7 +81,7 @@ export function toSpokenRecall({
     asked: line,
     isRight: isCorrect,
     language,
-    made: isCorrect ? [line] : [transcript, heard.join(" ")],
+    made: isCorrect && heard.length === words.length ? [line] : [transcript, heard.join(" ")],
   };
 }
 

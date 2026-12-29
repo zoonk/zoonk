@@ -4,19 +4,42 @@ import { runMetered } from "../../../entitlements/run-metered";
 import { inLearnerScript } from "../../../language/reading-script/_utils/learner-script";
 import { type GradedRecording, toGradedRecording } from "../../../spoken-takes/_utils/held-takes";
 import { type GradeSpokenAnswerResult, type SpokenAnswerGrade } from "../spoken-answer-contract";
-import { hasMissedStart, pickWordsToExplain } from "../spoken-answer-match";
+import {
+  type SpokenAnswerMatch,
+  type SpokenWordResult,
+  hasMissedStart,
+  pickWordsToExplain,
+} from "../spoken-answer-match";
 import { hearSpokenSentence } from "./hear-spoken-sentence";
 import { loadPracticeWords } from "./practice-words";
-import { getSpokenAnswerExplanation } from "./spoken-answer-explanation";
 import { type SpokenAudio } from "./spoken-audio";
+import { SpokenTips } from "./spoken-tips";
 import { type TakeClips } from "./take-clips";
 
 export type RecordingRefusal = { refusal: Exclude<UsageDecision, { status: "allowed" }> };
+
+/** From memory, a word that wasn't said was forgotten: its sound isn't what went wrong. */
+function wordsToPracticeOf({
+  fromMemory,
+  match: { isCorrect, words },
+}: {
+  fromMemory: boolean;
+  match: SpokenAnswerMatch;
+}): SpokenWordResult[] {
+  if (isCorrect) {
+    return [];
+  }
+
+  return pickWordsToExplain(
+    fromMemory ? words.filter((word) => word.status === "different") : words,
+  );
+}
 
 export async function gradeSpokenRecording({
   audio,
   cacheExplanation = true,
   clips,
+  fromMemory,
   micStartupMs,
   step,
   userId,
@@ -24,6 +47,7 @@ export async function gradeSpokenRecording({
   audio: SpokenAudio;
   cacheExplanation?: boolean;
   clips: TakeClips;
+  fromMemory?: Parameters<typeof hearSpokenSentence>[0]["fromMemory"];
   micStartupMs?: number;
   step: {
     id: string;
@@ -44,6 +68,8 @@ export async function gradeSpokenRecording({
   | Extract<GradeSpokenAnswerResult, { status: "missedStart" | "noSpeech" }>
   | RecordingRefusal
 > {
+  const tips = new SpokenTips({ cache: cacheExplanation, step, userId });
+
   const heard = await runMetered({
     kind: "assist",
     run: () =>
@@ -51,8 +77,10 @@ export async function gradeSpokenRecording({
         audio,
         clips,
         expected: step.targetText,
+        fromMemory,
         language: step.targetLanguage,
         learnerLanguage: step.learnerLanguage,
+        onMiss: (miss) => tips.start(miss),
         romanization: step.romanization,
         userId,
       }),
@@ -82,23 +110,17 @@ export async function gradeSpokenRecording({
     return { status: "noSpeech" };
   }
 
-  const wordsToPractice = await loadPracticeWords({
-    learnerLanguage: step.learnerLanguage,
-    lessonId: step.lessonId,
-    targetLanguage: step.targetLanguage,
-    words: match.isCorrect ? [] : pickWordsToExplain(match.words),
-  });
+  const picked = wordsToPracticeOf({ fromMemory: fromMemory !== undefined, match });
 
-  const explanation = match.isCorrect
-    ? null
-    : await getSpokenAnswerExplanation({
-        cache: cacheExplanation,
-        heard: transcript,
-        normalizedHeard: match.normalizedHeard,
-        step,
-        userId,
-        words: wordsToPractice,
-      });
+  const [wordsToPractice, explanation] = await Promise.all([
+    loadPracticeWords({
+      learnerLanguage: step.learnerLanguage,
+      lessonId: step.lessonId,
+      targetLanguage: step.targetLanguage,
+      words: picked,
+    }),
+    tips.read({ transcript, words: picked }),
+  ]);
 
   return {
     grade: {
@@ -125,10 +147,5 @@ export function readSpokenGrade(
       ? { ...result, grade: { ...grade, wordsToPractice: clips.forWords(grade.wordsToPractice) } }
       : result;
 
-  return inLearnerScript(shown, {
-    fresh: true,
-    language,
-    learnerText: ["heard", "transcript"],
-    userId,
-  });
+  return inLearnerScript(shown, { fresh: true, language, userId });
 }

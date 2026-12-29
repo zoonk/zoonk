@@ -43,6 +43,7 @@ struct LessonStageView: View {
   private struct ShownPrompt: Equatable {
     let stepId: String
     let url: URL?
+    let line: URL?
   }
 
   private static let turnId = "turn"
@@ -183,7 +184,10 @@ struct LessonStageView: View {
         heard: state.currentResult?.heard)
       let prompt = ShownPrompt(
         stepId: step.id,
-        url: step.shownPromptAudio(spokenMode: spokenMode, cantListen: store.cantListenToday))
+        url: step.shownPromptAudio(spokenMode: spokenMode, cantListen: store.cantListenToday),
+        line: step.lineAudio(
+          spokenMode: spokenMode,
+          isShown: state.currentResult != nil || state.helped.contains(step.id)))
       let reply = ReplyLine(step: step, language: store.lesson?.targetLanguage)
       let shown = ShownVerdict(state)
       let sound = step.drawnBoard == nil ? state.countedVerdict(step.id) : nil
@@ -454,7 +458,9 @@ struct LessonStageView: View {
           : nil
       )
       .onChange(of: prompt, initial: true) { _, shown in
-        store.promptAudio.enter(prompt: shown.url, audio: audio)
+        store.promptAudio.enter(
+          prompt: shown.url, line: shown.line,
+          isSaid: shown.line != nil && state.currentResult != nil, audio: audio)
         if let reply {
           store.promptAudio.arrive(
             reply,

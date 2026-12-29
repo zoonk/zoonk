@@ -310,7 +310,6 @@ export async function answerPronunciationReview({
   return inLearnerScript(toReviewResult(result.result), {
     fresh: true,
     language: review.language,
-    learnerText: ["heard"],
     userId,
   });
 }

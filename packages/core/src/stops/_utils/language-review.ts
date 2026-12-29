@@ -17,12 +17,27 @@ import { type PathFacts } from "./path-facts";
 /** Enough lessons to fill a Review with room to vary it. */
 const REVIEWED_LESSONS = 6;
 
+/** A lesson the learner has open, which only taught them the screens they've been past. */
+export type ReachedScreens = { lessonId: string; stepIds: ReadonlySet<string> };
+
+export function isScreenMet({
+  reached,
+  step,
+}: {
+  reached: ReachedScreens | null;
+  step: { id: string; lessonId: string };
+}): boolean {
+  return step.lessonId !== reached?.lessonId || reached.stepIds.has(step.id);
+}
+
 async function loadTaughtSteps({
   goal: { language, targetLanguage, userId },
   lessonIds,
+  reached,
 }: {
   goal: Goal;
   lessonIds: readonly string[];
+  reached: ReachedScreens | null;
 }): Promise<TaughtStep[]> {
   const steps = await db.query.steps.findMany({
     columns: { id: true, lessonId: true },
@@ -35,9 +50,10 @@ async function loadTaughtSteps({
     },
   });
 
-  const screens = await loadLessonScreens({ stepIds: steps.map((step) => step.id), userId });
+  const met = steps.filter((step) => isScreenMet({ reached, step }));
+  const screens = await loadLessonScreens({ stepIds: met.map((step) => step.id), userId });
 
-  const taught = steps.flatMap(({ id, lessonId }) => {
+  const taught = met.flatMap(({ id, lessonId }) => {
     const { lesson, skillId } = screens.get(id) ?? {};
     const step = lesson?.step;
 
@@ -85,17 +101,20 @@ export async function loadLessonQuestions({
   exceptWordIds = new Set(),
   goal,
   lessonIds,
+  reached = null,
   seed,
 }: {
   count: number;
   exceptWordIds?: ReadonlySet<string>;
   goal: Goal;
   lessonIds: readonly string[];
+  /** Set when one of the lessons isn't finished. */
+  reached?: ReachedScreens | null;
   seed: string;
 }): Promise<LessonQuestion[]> {
-  const written = writeLanguageQuestions(await loadTaughtSteps({ goal, lessonIds })).filter(
-    ({ wordId }) => !wordId || !exceptWordIds.has(wordId),
-  );
+  const written = writeLanguageQuestions(
+    await loadTaughtSteps({ goal, lessonIds, reached }),
+  ).filter(({ wordId }) => !wordId || !exceptWordIds.has(wordId));
 
   return pickLanguageQuestions({ count, questions: seededShuffle(written, seed) }).map(
     ({ question }) => question,

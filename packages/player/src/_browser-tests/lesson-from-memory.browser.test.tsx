@@ -12,6 +12,10 @@ type GradeSpokenAnswer = NonNullable<LessonPlayerAdapters["gradeSpokenAnswer"]>;
 
 const LINE = "How much is the rent?";
 
+function sound() {
+  return page.getByRole("button", { name: /^(?:Play|Pause) pronunciation/u });
+}
+
 function openLesson() {
   allowMicrophone();
   const gradeSpokenAnswer = vi.fn<GradeSpokenAnswer>().mockResolvedValue({ status: "noSpeech" });
@@ -31,6 +35,7 @@ describe("a line said from memory", () => {
     await expect.element(page.getByRole("heading", { name: "Quanto é o aluguel?" })).toBeVisible();
 
     await expect.element(page.getByText(LINE)).not.toBeInTheDocument();
+    await expect.element(sound()).not.toBeInTheDocument();
 
     await sayIt();
 
@@ -39,8 +44,14 @@ describe("a line said from memory", () => {
     await page.getByRole("button", { name: "Show the sentence" }).click();
 
     await expect.element(page.getByText(LINE)).toBeVisible();
+    await expect.element(sound()).toBeEnabled();
 
-    await sayIt();
+    // The microphone would take the line's own sound for the learner's voice.
+    await page.getByRole("button", { name: "Record" }).click();
+
+    await expect.element(sound()).toBeDisabled();
+
+    await page.getByRole("button", { name: /^Stop/u }).click();
 
     await expect.poll(() => gradeSpokenAnswer.mock.calls[1]?.[0].usedHelp).toBe(true);
   });

@@ -68,6 +68,17 @@ class CantListenTest {
     }
 
     @Test
+    fun aLineToSayIsHeardOnlyWhileItsShown() {
+        val memory = LessonStep("say", null, spoken.copy(fromMemory = SpokenAnswerFromMemory(emptyList())))
+        val sound = { step: LessonStep, state: LessonPlayerState -> lineAudioUrl(step, state, cantTalk = false, cantListen = false) }
+
+        assertEquals(AUDIO, sound(spokenStep, unanswered))
+        assertNull(sound(memory, unanswered))
+        assertEquals(AUDIO, sound(memory, unanswered.copy(helped = listOf("say"))))
+        assertEquals(AUDIO, sound(memory, unanswered.copy(results = mapOf("say" to StepResult(isCorrect = false)))))
+    }
+
+    @Test
     fun aSentenceToHearPlaysUntilTheLearnerCantListen() {
         assertEquals(AUDIO, shownPromptUrl(listeningStep, unanswered, cantTalk = false, cantListen = false))
         assertNull(shownPromptUrl(listeningStep, unanswered, cantTalk = false, cantListen = true))

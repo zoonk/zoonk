@@ -76,6 +76,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.R
 import com.zoonk.android.data.Resource
@@ -86,6 +87,7 @@ import com.zoonk.android.feature.audio.SpeakCue
 import com.zoonk.android.feature.audio.VoiceAnswerButton
 import com.zoonk.android.feature.audio.VoiceAnswerLimit
 import com.zoonk.android.feature.audio.VoiceAnswerModel
+import com.zoonk.android.feature.audio.VoiceRecorder
 import com.zoonk.android.feature.audio.checkNote
 import com.zoonk.android.feature.audio.recordNote
 import com.zoonk.android.feature.audio.voiceAnswerModel
@@ -100,6 +102,9 @@ import com.zoonk.android.feature.player.engine.shownStep
 import com.zoonk.android.feature.player.engine.spokenMode
 import com.zoonk.android.feature.player.language.LanguageStepView
 import com.zoonk.android.feature.player.language.LessonLanguage
+import com.zoonk.android.feature.player.language.LineSound
+import com.zoonk.android.feature.player.language.SoundAfter
+import com.zoonk.android.feature.player.language.lineAudioUrl
 import com.zoonk.android.feature.player.model.CheckOption
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
@@ -783,16 +788,26 @@ internal fun SpokenAnswerView(
         return
     }
 
+    val recorder by voice.recorder.state.collectAsStateWithLifecycle()
+    val recording = recorder is VoiceRecorder.Status.Recording || recorder == VoiceRecorder.Status.Acquiring
+    val sound: (@Composable () -> Unit)? =
+        language.prompt?.let { prompt ->
+            lineAudioUrl(step, state, actions.cantTalk, actions.cantListen)?.let { url -> { LineSound(url, prompt, recording) } }
+        }
+
     QuestionScene {
         if (part.showsScreen) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 if (content.fromMemory == null) {
-                    TargetText(spoken)
+                    TargetText(spoken, sound)
                 } else {
                     LineFromMemory(
                         spoken,
                         words = content.coveredWords,
                         covered = state.phase == LessonPhase.Playing && step.id !in state.helped,
+                        // Shown, the line plays, so it can't be while the microphone is on.
+                        canShow = !recording,
+                        sound = sound,
                         onShow = { actions.showLine(step.id) },
                     )
                 }
@@ -887,15 +902,20 @@ fun recordsInBar(
         state.spokenMode(step, actions.cantTalk, actions.cantListen) == SpokenMode.Speak
 
 @Composable
-private fun TargetText(spoken: SpokenAnswerStepContent) {
+private fun TargetText(
+    spoken: SpokenAnswerStepContent,
+    sound: (@Composable () -> Unit)?,
+) {
     val translation = spoken.translation?.takeIf { it.isNotBlank() && it.trim() != spoken.targetText.trim() }
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            text = spoken.targetText,
-            modifier = Modifier.semantics { heading() },
-            style = MaterialTheme.typography.headlineSmall.copy(localeList = LocaleList(spoken.language)),
-        )
+        SoundAfter(sound) { modifier ->
+            Text(
+                text = spoken.targetText,
+                modifier = modifier.semantics { heading() },
+                style = MaterialTheme.typography.headlineSmall.copy(localeList = LocaleList(spoken.language)),
+            )
+        }
         listOfNotNull(spoken.romanization, translation).forEach {
             Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
         }
@@ -910,6 +930,8 @@ private fun LineFromMemory(
     spoken: SpokenAnswerStepContent,
     words: List<String>,
     covered: Boolean,
+    canShow: Boolean,
+    sound: (@Composable () -> Unit)?,
     onShow: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -925,13 +947,19 @@ private fun LineFromMemory(
                             .background(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.shapes.small),
                     )
                 }
-                IconButton(onClick = onShow, modifier = Modifier.semantics { contentDescription = show }) {
+                IconButton(onClick = onShow, modifier = Modifier.semantics { contentDescription = show }, enabled = canShow) {
                     Icon(painterResource(R.drawable.ic_visibility), contentDescription = null)
                 }
             }
         } else {
             Column(Modifier.heightIn(min = 48.dp), verticalArrangement = Arrangement.Center) {
-                Text(spoken.targetText, style = MaterialTheme.typography.bodyLarge.copy(localeList = LocaleList(spoken.language)))
+                SoundAfter(sound) { modifier ->
+                    Text(
+                        spoken.targetText,
+                        modifier = modifier,
+                        style = MaterialTheme.typography.bodyLarge.copy(localeList = LocaleList(spoken.language)),
+                    )
+                }
                 spoken.romanization?.let {
                     Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 }

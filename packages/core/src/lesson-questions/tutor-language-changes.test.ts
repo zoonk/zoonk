@@ -117,6 +117,14 @@ describe("a language learner's requests to their buddy", () => {
     expect(review?.questions).toBe(lessonQuestions.length);
     expect(lessonQuestions.length).toBeGreaterThanOrEqual(4);
 
+    const block = foundRow(
+      await db.query.studySessionBlocks.findFirst({ where: { id: ids.blockId } }),
+    );
+
+    // Lesson 3 is next, so nobody taught its word yet.
+    expect(JSON.stringify(block.payload)).toContain("desk");
+    expect(JSON.stringify(block.payload)).not.toContain("lamp");
+
     for (const question of lessonQuestions) {
       const shown = showChoiceInBlock({ blockId: ids.blockId, item: lessonQuestionItem(question) });
 

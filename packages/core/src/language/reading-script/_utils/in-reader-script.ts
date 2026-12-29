@@ -7,7 +7,7 @@ export type Reader = {
   language: string | null;
   script: ReadingScript | null;
   /**
-   * Values the learner typed or said, kept as they wrote them: their keys, or a test of a key in
+   * Values the learner typed, kept as they wrote them: their keys, or a test of a key in
    * the object holding it.
    */
   learnerText?: LearnerText;
@@ -165,7 +165,8 @@ function convertsFor(reader: Pick<Reader, "language" | "script">): boolean {
 /**
  * A read's result as one learner reads it: every stored text of the language is written in their
  * script, and a romanization that now repeats its text is dropped. Ids, links, alphabet screens
- * and what the learner typed or said keep their letters. Only per-learner reads convert, so shared
+ * and what the learner typed keep their letters: words they said are written by a transcriber, so they
+ * convert like any other. Only per-learner reads convert, so shared
  * caches hold the stored script. No language a learner studies in is read in two scripts (a
  * `reading-script` test holds that), so the learner's own language never converts.
  */

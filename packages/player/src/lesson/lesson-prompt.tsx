@@ -48,6 +48,26 @@ function spokenMode({
   );
 }
 
+/**
+ * The line asked aloud, as the learner hears it: from memory it stays silent until it's shown, by
+ * them or by the verdict.
+ */
+function getLineAudioUrl({
+  state,
+  step,
+}: {
+  state: LessonPlayerState;
+  step: PlayableLibraryStep;
+}): string | null {
+  if (step.kind !== "spokenAnswer") {
+    return null;
+  }
+
+  const covered = step.fromMemory && !state.results[step.id] && !state.helped.includes(step.id);
+
+  return covered ? null : (step.listening?.sentence?.audioUrl ?? null);
+}
+
 /** The screen a speaking screen turns into for a learner who can't talk. */
 function presentStep({
   mode,
@@ -114,17 +134,21 @@ export function LessonPrompt({
   const presented = presentStep({ mode, step });
   const hearing = !cantListen;
 
-  const audioUrl =
+  const promptUrl =
     isLanguageStep(presented) && (presented.kind !== "listening" || hearing)
       ? getPlayerStepAudioUrl(presented.exercise)
       : null;
+
+  const audioUrl = promptUrl ?? getLineAudioUrl({ state, step: presented });
+  // A line to say is heard before it's said: once it's judged, only when the learner asks.
+  const isSaid = presented.kind === "spokenAnswer" && Boolean(state.results[step.id]);
 
   return (
     <PromptContext value={{ canSpeak, hearing, mode, presented, setCantTalk }}>
       <PlayerAudioProvider
         audioUrl={audioUrl}
         // A text is read at the learner's own pace, and heard when they ask.
-        autoplays={presented.kind !== "multipleChoice"}
+        autoplays={presented.kind !== "multipleChoice" && !isSaid}
       >
         {children}
       </PlayerAudioProvider>

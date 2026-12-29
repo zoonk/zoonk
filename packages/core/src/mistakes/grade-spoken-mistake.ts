@@ -10,6 +10,7 @@ import {
   gradeSpokenRecording,
   readSpokenGrade,
 } from "../library/language/_utils/grade-spoken-recording";
+import { readFromMemory } from "../library/language/_utils/read-from-memory";
 import { type SpokenAudio, isValidSpokenAudio } from "../library/language/_utils/spoken-audio";
 import { TakeClips } from "../library/language/_utils/take-clips";
 import {
@@ -91,9 +92,8 @@ export async function gradeSpokenMistake({
     timeZone: scope.timeZone,
   };
 
-  const recorded = saved
-    ? await replaySpokenPractice({ attempt: saved, input, mistakeId: mistake.id })
-    : null;
+  const recorded =
+    saved && (await replaySpokenPractice({ attempt: saved, input, mistakeId: mistake.id }));
 
   if (recorded && saved) {
     return readSpokenGrade(recorded, { language: saved.targetLanguage, userId });
@@ -167,6 +167,7 @@ async function gradeOpenRecording({
         audio,
         cacheExplanation: false,
         clips,
+        fromMemory: readFromMemory({ step, usedHelp: fields.usedHelp }),
         micStartupMs: fields.micStartupMs,
         step: {
           id: step.id,

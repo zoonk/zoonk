@@ -1,12 +1,7 @@
 import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import { getBaseLanguage } from "@zoonk/utils/languages";
-import { toSerbianLatin } from "@zoonk/utils/reading-script";
 
-function inLessonScript(text: string, language: string): string {
-  if (language === "sr") {
-    return toSerbianLatin(text);
-  }
-
+function inHiragana(text: string, language: string): string {
   if (language === "ja") {
     const katakanaOffset = 0x60;
 
@@ -64,19 +59,12 @@ export async function transcriptReading({
     return mandarinReading({ expected, heard, romanization });
   }
 
-  const written = normalizeTypedAnswer(expected, base);
-  const recognized = normalizeTypedAnswer(heard, base);
-  const target = inLessonScript(written, base);
-  const transcript = inLessonScript(recognized, base);
+  const target = inHiragana(normalizeTypedAnswer(expected, base), base);
+  const transcript = inHiragana(normalizeTypedAnswer(heard, base), base);
 
   if (!target || !transcript) {
     return "different";
   }
 
-  if (target === transcript) {
-    // In Cyrillic нј and њ are distinct, but both can be written "nj" in Latin.
-    return base === "sr" && /нј|лј|дж/u.test(`${written} ${recognized}`) ? "listen" : "equivalent";
-  }
-
-  return "listen";
+  return target === transcript ? "equivalent" : "listen";
 }

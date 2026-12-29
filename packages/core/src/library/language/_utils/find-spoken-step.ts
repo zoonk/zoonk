@@ -1,16 +1,25 @@
 import "server-only";
 import { findPlayableStepRow, getAnswerSkillId } from "../../../lesson-player/_utils/lesson-rows";
-import { loadPlayableSteps } from "../../../lesson-player/_utils/load-playable-steps";
+import { loadAskedStep } from "../../../lesson-player/_utils/load-asked-step";
 import { type MistakeReplay } from "../../../mistakes/mistake-replay";
 
-export async function findSpokenStep({ stepId, userId }: { stepId: string; userId: string }) {
+export async function findSpokenStep({
+  covered,
+  stepId,
+  userId,
+}: {
+  /** The line was asked from memory, so a miss comes back in the notebook from memory too. */
+  covered: boolean;
+  stepId: string;
+  userId: string;
+}) {
   const row = await findPlayableStepRow({ stepId, userId });
 
   if (!row || row.kind !== "spokenAnswer") {
     return null;
   }
 
-  const [step] = await loadPlayableSteps({ lesson: row.lesson, rows: [row] });
+  const step = await loadAskedStep({ covered, row, userId });
 
   if (step?.kind !== "spokenAnswer") {
     return null;
@@ -35,6 +44,7 @@ export async function findSpokenStep({ stepId, userId }: { stepId: string; userI
     learnerLanguage: row.lesson.language,
     lessonId: row.lessonId,
     level: row.lesson.level,
+    listening: step.listening,
     replay,
     retiredAt: row.retiredAt,
     romanization: content.romanization,
