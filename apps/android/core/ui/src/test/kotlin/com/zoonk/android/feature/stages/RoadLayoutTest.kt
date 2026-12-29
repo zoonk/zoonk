@@ -19,6 +19,14 @@ class RoadLayoutTest {
     }
 
     @Test
+    fun finishingAheadShowsBothTheFinishedStageAndThePlaceToReturnTo() {
+        val road = Road((11L..19L).map { RoadMark(it, "") }, current = 0, goal = "Photography", reachesGoal = false)
+        val layout = RoadLayout(road, 390.dp, null, false, story = true)
+        val visible = layout.visible(layout.here - layout.x(3))
+        assertTrue(0 in visible && 3 in visible)
+    }
+
+    @Test
     fun resizingKeepsTheNextStageInReachAndItsTargetClearOfTheFlag() {
         val stages = (1L..12L).map { RoadMark(it, "") }
         for (large in listOf(false, true)) {

@@ -478,6 +478,8 @@
     "StudyBlockCompletion.reached.level.color",
     "StudyMissionMoment.completed",
     "StudyNext.nextLevel.level",
+    "StudyStoryGoalShare.kind",
+    "StudyStoryGoalShare.level",
     "TestOut.celebration.reached.level.color",
     "Today.progress",
     "UnitCalls.mock",

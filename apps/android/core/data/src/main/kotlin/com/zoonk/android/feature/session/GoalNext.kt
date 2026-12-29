@@ -2,8 +2,6 @@ package com.zoonk.android.feature.session
 
 import androidx.compose.runtime.Immutable
 import com.zoonk.android.data.recode
-import com.zoonk.android.feature.stages.PathStageView
-import com.zoonk.android.feature.stages.toView
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.reached
 import com.zoonk.api.models.GoalBlock
@@ -114,7 +112,7 @@ sealed interface NextLevel {
     ) : NextLevel
 }
 
-/** What comes next in a goal, as Today, Up next and onboarding's last screen draw it. */
+/** What comes next in a goal, as Learn, Up next and onboarding's last screen draw it. */
 @Immutable
 sealed interface GoalNextView {
     /** The goal's exam in its last 30 days, in every state; null outside them. */
@@ -132,9 +130,6 @@ sealed interface GoalNextView {
     /** The stop that comes next: without a block to study, a dated mock, then the day's mistakes. */
     val next: PathStop? get() = datedMock
 
-    /** The stage the next stop is in; null for a goal with no stages. */
-    val stage: PathStageView? get() = null
-
     data class Study(
         val block: StudyBlock,
         val nextKey: String?,
@@ -145,7 +140,6 @@ sealed interface GoalNextView {
         val reviewAfterKey: String?,
         val following: FollowingBlock?,
         override val exam: ExamSoon?,
-        override val stage: PathStageView? = null,
         override val datedMock: PathStop? = null,
         override val mistakes: PathStop? = null,
     ) : GoalNextView {
@@ -175,7 +169,6 @@ sealed interface GoalNextView {
     data class Preparing(
         val writing: Boolean,
         override val exam: ExamSoon? = null,
-        override val stage: PathStageView? = null,
         override val datedMock: PathStop? = null,
         override val mistakes: PathStop? = null,
     ) : GoalNextView
@@ -202,7 +195,6 @@ fun GoalNext.toView(): GoalNextView? =
             GoalNextView.Preparing(
                 value.writing,
                 value.exam?.let { ExamSoon(it.name, it.daysLeft.toInt(), it.estimated) },
-                value.stage?.toView(),
                 value.datedMock?.toPathStop(),
                 value.mistakes?.toPathStop(),
             )
@@ -237,7 +229,6 @@ private fun GoalNextStudy.toView(): GoalNextView.Study =
         reviewAfterKey = review?.afterKey,
         following = following?.let { FollowingBlock(it.title, it.lessons.toInt()) },
         exam = exam?.let { ExamSoon(it.name, it.daysLeft.toInt(), it.estimated) },
-        stage = stage?.toView(),
         datedMock = datedMock?.toPathStop(),
         mistakes = mistakes?.toPathStop(),
     )

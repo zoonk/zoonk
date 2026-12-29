@@ -462,10 +462,6 @@
     <!-- Over a far topic's chapters once they're written and can be opened. -->
     <string name="plan_ready_to_start">Ready to start</string>
     <!-- Read aloud for one of the numbered parts of a learning plan, each about ten lessons long: %1$s its number, %2$s its lessons done, %3$s its lessons. -->
-    <plurals name="plan_stage_spoken">
-        <item quantity="one">Stage %1$s, %2$s of %3$s lesson</item>
-        <item quantity="other">Stage %1$s, %2$s of %3$s lessons</item>
-    </plurals>
     <!-- Names a run of finished numbered parts of a learning plan, folded into one row, such as "Stages 1–3". -->
     <string name="plan_stages_range">Stages %1$s–%2$s</string>
     <!-- The row that folds the plan's later numbered parts, such as "12 more stages". -->

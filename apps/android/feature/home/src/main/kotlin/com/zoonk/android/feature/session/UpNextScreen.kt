@@ -113,12 +113,6 @@ internal fun LessonLimitAction(
 
 private enum class StopLesson { Ready, Writing, Failed }
 
-/**
- * Up next: the block as a line of stops with the next one large, its kind and minutes, its title and one sentence, and one Start.
- * The wait for a stop being written, a write that failed and a cap that holds the lesson are the same screen, shown before any
- * tap. A lesson written while the learner waited is offered, never opened: they may be reading, or guessing. It ends a task's
- * story ([story]) and stands on its own.
- */
 @Composable
 internal fun UpNextScreen(
     shown: ShownStop,

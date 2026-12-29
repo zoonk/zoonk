@@ -123,7 +123,7 @@ internal class RoadLayout(
 
     fun visible(travel: Dp) =
         road.marks.indices.filter {
-            x(it) + travel >= target / 2 && x(it) <= end - target / 2 - 4.dp
+            x(it) + maxOf(travel, 0.dp) >= target / 2 && x(it) + minOf(travel, 0.dp) <= end - target / 2 - 4.dp
         }
 }
 

@@ -23,7 +23,6 @@ import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.toLessonLoad
 import com.zoonk.android.feature.stages.LivePlanApi
 import com.zoonk.android.feature.stages.known
-import com.zoonk.android.feature.stages.toView
 import com.zoonk.api.models.AllowanceItem
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.ExamMoment
@@ -36,7 +35,6 @@ import com.zoonk.api.models.NextLevelOfferLevel
 import com.zoonk.api.models.PathChapter
 import com.zoonk.api.models.PathCloser
 import com.zoonk.api.models.PathNextLevelOffer
-import com.zoonk.api.models.PathStage
 import com.zoonk.api.models.PathStageEnd
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanPathStage
@@ -84,7 +82,6 @@ class StoresUnknownValuesTest {
                     .single()
                     .closers,
             )
-            assertNull(PathStage(end = end, lessonsDone = 1, lessonsTotal = 10, number = 1).toView().end)
         }
     }
 
