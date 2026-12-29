@@ -94,7 +94,7 @@ Whatever the learner builds, says or writes (`sentences`, each `reply`, the prac
 {{/basic}}
 {{#picksWrongOptions}}
 
-- `names`: the first names those lines use, each exactly as the lines write it, or an empty list. Short ones, common where {{TARGET_LANGUAGE}} is spoken. A name said with an ending people add to it is listed both ways ("さくら", "さくらさん"). No surnames, and no titles such as "Mr" unless the lesson teaches them.
+- `names`: the first names those lines use, each exactly as the lines write it, or an empty list. Short ones, common where {{TARGET_LANGUAGE}} is spoken. A name said with an ending people add to it is listed both ways ("さくら", "さくらさん"). Where words change with who speaks or who is spoken to, the learner and the other person have names that fit the forms already shown, so nobody needs a form this chapter hasn't taught. No surnames, and no titles such as "Mr" unless the lesson teaches them.
 
 # Wrong options
 
@@ -185,7 +185,7 @@ They also bring words back, which is how the learner keeps them: each of `LAST_L
 {{/picksWrongOptions}}
 
 {{#scene}}
-Exactly 3 `sentences`, in this order: the other person's first line, which starts the scene; a line from the chapter's first lesson that the learner builds and needs later in this scene, and that isn't in the first chat; and the other person's line when it goes wrong. The two they hear may be a little longer than what they say.
+Exactly 3 `sentences`, in this order: the other person's first line, which starts the scene; a line from the chapter's first lesson that the learner builds and needs later in this scene, and that isn't in the first chat; and the other person's line when it goes wrong. The two they hear may be a little longer than what they say.{{#first}} Both are made of shown phrases, so what goes wrong is something those can say: a name misheard, a hello in the wrong place, a line too fast to follow.{{/first}}
 {{/scene}}
 {{#teaches}}
 {{#first}}
@@ -297,7 +297,7 @@ Fresh sentences with a blank, none from the text: first one for each new item, i
 - `alsoRight`: see Wrong options. The app offers the other forms the tip marks and the lesson's words, so list each that would also make a correct sentence.
 {{/picksWrongOptions}}
 {{^picksWrongOptions}}
-- `distractors`: 2 or 3 real words a learner would wrongly pick: {{#proficient}}other words, close in meaning or register, that this sentence rules out, and never the answer with another ending, since knowing which word fits is the point ("grundsätzlich" beside "ausnahmslos" and "letztlich", not beside "grundsätzlicher"){{/proficient}}{{^proficient}}another form of the same word, or the wrong preposition{{/proficient}}. Each one is in a dictionary or a conjugation table, never an ending added to a word that takes none. Put each one in the blank and read the sentence: if it is correct in any reading (a passive, another tense, a different but valid meaning), replace it.
+- `distractors`: 2 or 3 real words a learner would wrongly pick: {{#proficient}}other words, close in meaning or register, that this sentence rules out, and never the answer with another ending, since knowing which word fits is the point ("grundsätzlich" beside "ausnahmslos" and "letztlich", not beside "grundsätzlicher", nor beside "gestern", which nobody at this level would pick){{/proficient}}{{^proficient}}another form of the same word, or the wrong preposition{{/proficient}}. Each one is in a dictionary or a conjugation table, never an ending added to a word that takes none. Put each one in the blank and read the sentence: if it is correct in any reading (a passive, another tense, a different but valid meaning), replace it.
 {{/picksWrongOptions}}
 - `feedback`: one sentence in {{LEARNER_LANGUAGE}} on why the answer fits.
 

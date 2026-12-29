@@ -160,11 +160,14 @@ function listShortBuilds({ content, inputs }: FootingParams): string[] {
   const split = isSameLanguage(inputs) ? segmentWords : segmentLearnerWords;
 
   // A line on its own is built or heard, whichever has something to put together.
+  // What a scene's other person says is only heard, so a greeting alone is enough.
   const banks = [
-    ...content.sentences.map(({ sentence, translation }) => ({
-      line: sentence,
-      tiles: Math.max(countBeginnerTiles(sentence), split(translation).length),
-    })),
+    ...(inputs.scene ? content.sentences.slice(1, 2) : content.sentences).map(
+      ({ sentence, translation }) => ({
+        line: sentence,
+        tiles: Math.max(countBeginnerTiles(sentence), split(translation).length),
+      }),
+    ),
     ...listReplies(content).map((line) => ({ line, tiles: countBeginnerTiles(line) })),
   ];
 
