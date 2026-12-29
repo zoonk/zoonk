@@ -136,6 +136,9 @@
     },
     "Pass for a <check></check> on your page" : {
       "comment" : "On the one test a skill has: what passing gives. <check></check> is a check mark."
+    },
+    "This test needs a subscription" : {
+      "comment" : "Over Subscribe, once a free learner pressed Start."
     }
   },
   "version" : "1.0"

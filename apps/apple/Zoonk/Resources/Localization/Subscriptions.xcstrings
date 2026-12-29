@@ -683,6 +683,9 @@
     "Your whole study plan, with no monthly limit on lessons" : {},
     "Your own page at name.zoonk.me" : {
       "comment" : "A benefit of Plus. Translate name, keep .zoonk.me."
+    },
+    "Skill tests, with a check on your page when you pass" : {
+      "comment" : "A benefit of Plus: tests of what somebody knows. Passing one puts a check mark beside that skill on their page."
     }
   },
   "version" : "1.0"
