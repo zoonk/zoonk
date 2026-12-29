@@ -3,10 +3,12 @@ import Foundation
 struct BrandsAPI: BrandsAPIClient {
   let clients: APIClientFactory
 
-  func list(language: String, query: String?, cursor: String?) async throws -> BrandListPage {
+  func list(
+    language: String, query: String?, cursor: String?, limit: Int
+  ) async throws -> BrandListPage {
     try await clients.perform(token: nil) { client in
       switch try await client.listBrands(
-        query: .init(language: language, cursor: cursor, limit: 100, query: query))
+        query: .init(language: language, cursor: cursor, limit: limit, query: query))
       {
       case .ok(let response):
         let page = try response.body.json

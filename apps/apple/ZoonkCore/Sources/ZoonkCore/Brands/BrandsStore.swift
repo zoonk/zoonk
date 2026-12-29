@@ -7,6 +7,9 @@ public final class BrandsStore {
   /// Public content changes rarely; pull to refresh fetches it sooner.
   private static let publicMaxAge = Duration.seconds(60 * 60)
 
+  private static let pageSize = 100
+  private static let suggested = 6
+
   public private(set) var isLoadingMore = false
   /// The page of `list` that didn't load.
   private var failedCursor: String?
@@ -32,6 +35,7 @@ public final class BrandsStore {
   @ObservationIgnored private var jobs: [PageKey: Resource<BrandJob>] = [:]
   @ObservationIgnored private var profiles: [String: Resource<BrandProfile>] = [:]
   @ObservationIgnored private var searches: [String: Resource<[Brand]>] = [:]
+  @ObservationIgnored private var suggestions: [String: Resource<[Brand]>] = [:]
 
   private struct PageKey: Hashable {
     let brandSlug: String
@@ -47,7 +51,8 @@ public final class BrandsStore {
     list = cache.resource(
       audience: .everyone, maxAge: Self.publicMaxAge, isEmpty: \.brands.isEmpty
     ) { _ in
-      try await api.list(language: language, query: nil, cursor: nil)
+      try await api.list(
+        language: language, query: nil, cursor: nil, limit: Self.pageSize)
     }
 
     followed = cache.resource(
@@ -83,7 +88,8 @@ public final class BrandsStore {
     defer { isLoadingMore = false }
 
     let failure = await list.addPage {
-      try await api.list(language: language, query: nil, cursor: cursor)
+      try await api.list(
+        language: language, query: nil, cursor: cursor, limit: Self.pageSize)
     } append: { current, next in
       var shown = Set(current.brands.map(\.id))
       current = BrandListPage(
@@ -195,11 +201,23 @@ public final class BrandsStore {
         var cursor: String?
         repeat {
           try Task.checkCancellation()
-          let page = try await api.list(language: language, query: words, cursor: cursor)
+          let page = try await api.list(
+            language: language, query: words, cursor: cursor, limit: Self.pageSize)
           results += page.brands.filter { seen.insert($0.id).inserted }
           cursor = page.nextCursor
         } while cursor != nil
         return results
+      }
+    }
+  }
+
+  /// The first few brands `words` finds, for a field that offers them as someone types.
+  public func suggestions(_ words: String) -> Resource<[Brand]> {
+    suggestions.kept(words) {
+      cache.resource(audience: .everyone, maxAge: Self.publicMaxAge) { [api, language] _ in
+        try await api.list(
+          language: language, query: words, cursor: nil, limit: Self.suggested
+        ).brands
       }
     }
   }

@@ -353,7 +353,7 @@ let contractReaders: [String: ContractReader] = [
   "getSharedMindMap": { try await OwnMindMapsAPI(clients: $0).sharedMap(code: "1") },
   "listOwnMindMaps": { try await OwnMindMapsAPI(clients: $0).list(token: "t") },
   "listBrands": {
-    try await BrandsAPI(clients: $0).list(language: "en", query: nil, cursor: nil)
+    try await BrandsAPI(clients: $0).list(language: "en", query: nil, cursor: nil, limit: 1)
   },
   "getBrand": { try await BrandsAPI(clients: $0).profile(slug: "1", language: "en") },
   "getBrandProduct": {

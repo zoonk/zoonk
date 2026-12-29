@@ -188,10 +188,10 @@ struct RoleEditor: View {
           let words = place.pageWords
           guard !words.isEmpty else { return }
           do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
-          await brands.search(words).load()
+          await brands.suggestions(words).load()
         }
-        if !place.pageWords.isEmpty, let matches = brands.search(place.pageWords).value {
-          ForEach(matches.prefix(6)) { match in
+        if !place.pageWords.isEmpty, let matches = brands.suggestions(place.pageWords).value {
+          ForEach(matches) { match in
             Button {
               place = match.name
               organization = match.id
