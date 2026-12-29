@@ -33,10 +33,11 @@ public final class PasskeysStore {
 
   var session: SessionStore { cache.session }
 
-  /// Whether a new account can be offered its first passkey with nothing more to prove.
+  /// Whether a new account can be offered its first passkey with nothing more to prove. It saves
+  /// nothing, so a caller that stops waiting ends it.
   public func mayOffer(with prompt: any PasskeyPrompting) async -> Bool {
     guard prompt.canCreate, let owner = session.authenticatedSession,
-      case .done(.attempt) = await ask(.add, as: owner, with: prompt)
+      case .attempt = try? await api.ask(.add, proof: nil, token: owner.bearerToken)
     else {
       return false
     }

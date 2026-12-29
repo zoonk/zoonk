@@ -67,9 +67,19 @@ private struct AccountDeletionDestination: Hashable {
 
 /// The passkey a new account is offered once its name is saved.
 private struct PasskeyOffer {
+  enum Step {
+    /// Finding out whether to offer it, with the name's page still on screen.
+    case deciding
+    case offered
+    /// A sheet that closes after signing in keeps the offer on screen while it goes.
+    case answered
+  }
+
+  /// A slow connection never keeps a new account from the app for an offer.
+  static let wait = Duration.seconds(5)
+
   let accountID: String
-  /// A sheet that closes after signing in keeps the offer on screen while it goes.
-  var isAnswered = false
+  var step = Step.deciding
 }
 
 /// Changing the view tree when the session ends would discard the deletion result.
@@ -327,8 +337,25 @@ struct AccountSheet: View {
       return false
     }
 
-    return account.needsProfileSetup
-      || (passkeyOffer?.accountID == account.user.id && passkeyOffer?.isAnswered == false)
+    let step = offerStep(for: account)
+    return account.needsProfileSetup || step == .deciding || step == .offered
+  }
+
+  private func offerStep(for account: CurrentAccount) -> PasskeyOffer.Step? {
+    passkeyOffer?.accountID == account.user.id ? passkeyOffer?.step : nil
+  }
+
+  private func decideOffer(for account: CurrentAccount) async {
+    passkeyOffer = PasskeyOffer(accountID: account.user.id)
+    let mayOffer = await within(PasskeyOffer.wait) { [passkeys] in
+      await passkeys.mayOffer(with: PasskeyPrompt())
+    }
+
+    if mayOffer == true {
+      passkeyOffer?.step = .offered
+    } else {
+      passkeyOffer = nil
+    }
   }
 
   @ViewBuilder
@@ -345,17 +372,15 @@ struct AccountSheet: View {
       settingsHub(account: nil, sectionOpen: sectionOpen)
     case .signedIn(let account):
       // A guest's anonymous account has no name to set up: the hub offers "Create a free account".
-      if account.needsProfileSetup, !isGuest {
+      let step = isGuest ? nil : offerStep(for: account)
+
+      if (account.needsProfileSetup && !isGuest) || step == .deciding {
         ProfileEditorView(account: account, isRequiredSetup: true) {
-          passkeyOffer =
-            await passkeys.mayOffer(with: PasskeyPrompt())
-            ? PasskeyOffer(accountID: account.user.id) : nil
+          await decideOffer(for: account)
         }
         .id(account.user.id)
-      } else if let passkeyOffer, passkeyOffer.accountID == account.user.id, !isGuest,
-        signsIn || !passkeyOffer.isAnswered
-      {
-        PasskeyOfferView { self.passkeyOffer?.isAnswered = true }
+      } else if step == .offered || (step == .answered && signsIn) {
+        PasskeyOfferView { passkeyOffer?.step = .answered }
       } else {
         settingsHub(account: account, sectionOpen: sectionOpen)
       }
