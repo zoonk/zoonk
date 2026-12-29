@@ -357,6 +357,7 @@ private fun MaterialWords(
  * line where there's room ([buttonBeside]).
  */
 @Composable
+@Suppress("MainActionInPage") // The field's own send.
 fun FinderField(
     state: TextFieldState,
     onSubmit: (String) -> Unit,
