@@ -431,6 +431,21 @@ val LocalBarNoteRoom = compositionLocalOf<BarNoteRoom?> { null }
 /** Marks the page's scrolling viewport for its bar's note: the note draws over the page only in the room between its top and the bar. */
 fun Modifier.barNoteViewport(room: BarNoteRoom?): Modifier = onGloballyPositioned { room?.top = it.positionInRoot().y }
 
+/**
+ * In the middle of a scrolling page over its bar, for a page with nothing to fill in. The bar's note takes its room from the blank
+ * under it, so this moves only when the note needs its place. The scrolling box around it passes its size on
+ * (`propagateMinConstraints`).
+ */
+fun Modifier.centeredOverBar(room: BarNoteRoom?): Modifier =
+    layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
+        val page = constraints.minHeight
+        val note = room?.height?.roundToPx() ?: 0
+        val top = minOf((page + note - placeable.height) / 2, page - placeable.height).coerceAtLeast(0)
+        val width = maxOf(placeable.width, constraints.minWidth)
+        layout(width, maxOf(top + placeable.height, page)) { placeable.place((width - placeable.width) / 2, top) }
+    }
+
 /** At the end of the page's scrolling content: the bar's note when it's too tall to draw over the page, scrolled into view as it comes. */
 @Composable
 fun BarNoteInPage(

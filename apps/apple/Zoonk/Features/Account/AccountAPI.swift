@@ -136,6 +136,43 @@ struct AccountAPI {
     }
   }
 
+  func startPasskeySignIn() async throws -> PasskeyAttempt {
+    let output = try await perform { client in
+      try await client.createPasskeySignInAttempt(.init())
+    }
+
+    switch output {
+    case .created(let response):
+      return PasskeyAttempt(try response.body.json)
+    case .tooManyRequests:
+      throw AccountAPIError.rateLimited
+    case .internalServerError, .undocumented:
+      throw AccountAPIError.invalidResponse
+    }
+  }
+
+  func signInWithPasskey(_ responseJson: String, attemptToken: String, guestToken: String?)
+    async throws -> String
+  {
+    let output = try await perform(token: guestToken) { client in
+      try await client.createPasskeySession(
+        .init(body: .json(.init(attemptToken: attemptToken, responseJson: responseJson))))
+    }
+
+    switch output {
+    case .ok(let response):
+      return try response.body.json.token
+    case .unauthorized:
+      throw AccountAPIError.passkeyDeleted
+    case .forbidden(let response):
+      throw getAPIError(statusCode: 403, payload: try response.body.json)
+    case .tooManyRequests:
+      throw AccountAPIError.rateLimited
+    case .badRequest, .internalServerError, .undocumented:
+      throw AccountAPIError.invalidResponse
+    }
+  }
+
   func updateProfile(token: String, name: String?, username: String?) async throws
     -> CurrentAccount
   {
@@ -292,14 +329,21 @@ struct AccountAPI {
     }
 
     switch code {
-    case "ACCOUNT_DELETION_OTP_EXPIRED", "EMAIL_SIGN_IN_CODE_EXPIRED":
+    case "ACCOUNT_DELETION_OTP_EXPIRED":
       return .expiredCode
-    case "ACCOUNT_DELETION_OTP_LOCKED", "EMAIL_SIGN_IN_CODE_LOCKED":
+    case "ACCOUNT_DELETION_OTP_LOCKED":
       return .lockedCode
-    case "ACCOUNT_DELETION_INVALID_OTP", "EMAIL_SIGN_IN_CODE_INVALID":
+    case "ACCOUNT_DELETION_INVALID_OTP":
       return .invalidCode
     default:
       break
+    }
+
+    switch EmailCodeRefusal(rawValue: code) {
+    case .expired: return .expiredCode
+    case .locked: return .lockedCode
+    case .invalid: return .invalidCode
+    case nil: break
     }
 
     if statusCode == 403, let forbiddenError {
@@ -398,3 +442,16 @@ struct AccountAPI {
 }
 
 extension AccountAPI: AccountAPIClient {}
+
+/// Why the server refused an emailed code.
+enum EmailCodeRefusal: String {
+  case expired = "EMAIL_SIGN_IN_CODE_EXPIRED"
+  case invalid = "EMAIL_SIGN_IN_CODE_INVALID"
+  case locked = "EMAIL_SIGN_IN_CODE_LOCKED"
+}
+
+extension PasskeyAttempt {
+  init(_ attempt: Components.Schemas.PasskeyAttempt) {
+    self.init(attemptToken: attempt.attemptToken, requestJson: attempt.requestJson)
+  }
+}

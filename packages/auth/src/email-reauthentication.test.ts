@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createEmailDeletionReauthentication } from "./email-deletion-reauthentication";
+import { createEmailReauthentication } from "./email-reauthentication";
 
 const mocks = vi.hoisted(() => ({
   betterAuth: vi.fn(),
@@ -14,7 +14,7 @@ vi.mock("./server", () => ({ baseAuthConfig: {}, baseAuthPlugins: [] }));
 
 const credentials = { email: "learner@example.com", otp: "123456" };
 
-describe(createEmailDeletionReauthentication, () => {
+describe(createEmailReauthentication, () => {
   beforeEach(() => {
     mocks.betterAuth.mockReturnValue({ api: { signInEmailOTP: mocks.signInEmailOTP } });
     mocks.emailOTP.mockImplementation((options) => ({ id: "email-otp", options }));
@@ -26,7 +26,7 @@ describe(createEmailDeletionReauthentication, () => {
   });
 
   it("uses Better Auth's atomic, non-signup OTP flow", async () => {
-    const reauthorize = createEmailDeletionReauthentication({
+    const reauthorize = createEmailReauthentication({
       rateLimit: { enabled: false },
       storeOTP: "plain",
     });

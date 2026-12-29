@@ -25,8 +25,12 @@ const REASONS: Record<string, string> = {
   "core/data DraftStore.launch(block)": "The store's own work on its scope, from other stores.",
   "core/data MindMapStore.watchReads(arrived)":
     "MindMapViewModel's own listener on its maps' state, held by the view model, never a frame.",
+  "core/data PasskeyStore.askToSignIn(host)":
+    "The view model's own window holder, asked for when the passkey prompt opens; no frame passes it.",
+  "core/data PasskeyStore.carryOn(host)":
+    "The view model's own window holder, asked for when the passkey prompt opens; no frame passes it.",
   "core/data SessionStore.signIn(obtain)":
-    "AccountStore's own token call (guest, email code, Google), awaited by its caller.",
+    "AccountStore's or PasskeyStore's own token call, awaited by its caller.",
   "core/data SubscriptionStore.buy(host)":
     "The Checkout view model's own window holder, asked for when Play's sheet opens; no frame passes it.",
   "core/data SubscriptionStore.change(host)":

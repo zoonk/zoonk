@@ -18,7 +18,7 @@
     },
     "3–30 characters. Letters a–z, numbers, and underscores only." : {},
     "6-digit code" : {
-      "comment" : "Placeholder for the account deletion verification code\nPlaceholder for the email sign-in code"
+      "comment" : "Placeholder for the code we emailed"
     },
     "A copy of your data" : {},
     "About you" : {
@@ -96,6 +96,9 @@
     "For your security, log in again, then delete your account." : {},
     "Help" : {
       "comment" : "[support] Settings row that opens the form to write to Zoonk"
+    },
+    "Last used" : {
+      "comment" : "A small mark on one of the login buttons: the one this person logged in with last time."
     },
     "Log in" : {
       "comment" : "Email login navigation title"
@@ -204,18 +207,12 @@
     "username" : {
       "comment" : "Placeholder for the username field"
     },
-    "Verification code" : {
-      "comment" : "Account deletion verification code field label"
-    },
     "Verify and delete" : {
       "comment" : "Verifies the email code and permanently deletes the account"
     },
     "We couldn’t delete your account. Try again or email hello@zoonk.com." : {},
     "We couldn’t log you in. Try again or email hello@zoonk.com." : {
       "comment" : "Generic sign-in failure message"
-    },
-    "We couldn’t send the code. Try again or email hello@zoonk.com." : {
-      "comment" : "Generic email verification code delivery failure"
     },
     "We emailed you again." : {},
     "What should we call you?" : {
@@ -246,7 +243,53 @@
     },
     "Turn off Guided Access to continue with Google." : {
       "comment" : "Tells the learner what to do when Google’s page can’t open because Guided Access, the iOS setting that keeps one app open, is on. Use Apple’s own name for it (Turkish: Denetimli Erişim)"
-    }
+    },
+    "Add a passkey" : {},
+    "Added %@" : {},
+    "Check your email" : {},
+    "Create passkey" : {},
+    "Delete" : {},
+    "Delete “%@”?" : {},
+    "Delete passkey" : {},
+    "Email me a code" : {},
+    "Log in faster next time" : {
+      "comment" : "A title that invites the learner, right after signing up, to set up a passkey."
+    },
+    "Log in with passkey" : {},
+    "Log in with your face, fingerprint or screen lock." : {},
+    "Options for “%@”" : {},
+    "Passkey name" : {},
+    "Passkeys" : {},
+    "Rename" : {},
+    "Rename passkey" : {},
+    "Skip" : {},
+    "Such as “MacBook” or “Phone”" : {},
+    "That didn’t work. Try again in a moment." : {
+      "comment" : "A passkey couldn't be added or deleted"
+    },
+    "That passkey was deleted. Log in another way." : {},
+    "That wasn’t confirmed with one of your passkeys." : {},
+    "That wasn’t confirmed with one of your passkeys. Try again." : {},
+    "This device already has a passkey for your account." : {},
+    "unnamedPasskey" : {
+      "comment" : "The name of a passkey the person hasn't named yet, in their list of passkeys.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Passkey"
+          }
+        }
+      }
+    },
+    "Use your face, fingerprint or screen lock." : {
+      "comment" : "Under “Log in faster next time”, telling the learner how: with a passkey, right after signing up. A sentence that addresses them."
+    },
+    "Verify" : {},
+    "You won’t be able to log in with it." : {},
+    "You’ll confirm with one of your passkeys first" : {},
+    "We couldn’t send a code. Try again." : {}
   },
   "version" : "1.0"
 }
