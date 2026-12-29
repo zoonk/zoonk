@@ -35,6 +35,23 @@ function time(day: Date | null): number {
   return day?.getTime() ?? 0;
 }
 
+function wasTaughtOn(today: Date, { dueOn, recalledOn }: ReturningWord): boolean {
+  return !recalledOn && time(dueOn) > today.getTime() + MS_PER_DAY - 1;
+}
+
+/** Words of the lessons finished today, the last lesson's first, which nothing brings back before tomorrow. */
+export function orderWordsTaughtToday<TWord extends ReturningWord>({
+  today,
+  words,
+}: {
+  today: Date;
+  words: readonly TWord[];
+}): TWord[] {
+  return words
+    .filter((word) => wasTaughtOn(today, word))
+    .toSorted((a, b) => time(b.learnedAt) - time(a.learnedAt));
+}
+
 /**
  * Due words in the order they come back: first returns, the newest first, so it opens on a likely
  * win; then the ones missed; then the most overdue.
@@ -76,11 +93,8 @@ export function orderReviewWords<TWord extends ReturningWord>({
     .filter((word) => !word.dueOn)
     .toSorted((a, b) => time(a.learnedAt) - time(b.learnedAt));
 
-  const wasTaughtToday = (word: TWord) =>
-    !word.recalledOn && time(word.dueOn) > today.getTime() + MS_PER_DAY - 1;
-
   const ahead = words
-    .filter((word) => word.dueOn && word.dueOn > today && !wasTaughtToday(word))
+    .filter((word) => word.dueOn && word.dueOn > today && !wasTaughtOn(today, word))
     .toSorted(
       (a, b) =>
         Number(time(a.recalledOn) === today.getTime()) -

@@ -92,9 +92,6 @@ describe("the words that open a language lesson", () => {
   it("brings yesterday's word back once, without changing either lesson's result", async () => {
     const { learner, next, readWord, taught } = await finishedLesson();
 
-    await expect(readWord()).resolves.toStrictEqual({ dueOn: day(1), recalledOn: null, stage: 0 });
-    await expect(openNext(next.lesson.id)).resolves.toStrictEqual([]);
-
     freezeClock(TOMORROW);
     const [opener, ...others] = await openNext(next.lesson.id);
 
@@ -143,6 +140,22 @@ describe("the words that open a language lesson", () => {
     await expect(
       completeLibraryLesson({ input: { runId, timeZone: "UTC" }, lessonId: next.lesson.id }),
     ).resolves.toStrictEqual({ status: "invalid" });
+  });
+
+  it("goes on from the lesson finished earlier the same day, which moves no word", async () => {
+    const { next, readWord } = await finishedLesson();
+    const [opener, ...others] = await openNext(next.lesson.id);
+
+    expect(others).toStrictEqual([]);
+    expect(opener).toMatchObject({ exercise: { sentence: { sentence: "How much is the rent?" } } });
+
+    const { runId } = await startRun(next.lesson.id);
+
+    await expect(
+      check({ answer: WITHOUT_THE_WORD, runId, stepId: opener?.id ?? "" }),
+    ).resolves.toMatchObject({ result: { isCorrect: false } });
+
+    await expect(readWord()).resolves.toStrictEqual({ dueOn: day(1), recalledOn: null, stage: 0 });
   });
 
   it("brings a missed word back the next day, whatever else the day held", async () => {

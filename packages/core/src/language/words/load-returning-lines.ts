@@ -89,8 +89,8 @@ function readLine({ content, kind, sentence, word }: LineRow): FoundLine | null 
 }
 
 /**
- * The lines of the lessons the learner finished before `before` that hold any of the words, one
- * entry for each way a screen can ask for one. Internal: `learner` comes from the session.
+ * The lines of the lessons the learner finished, before `before` when it's given, that hold any of
+ * the words, one entry for each way a screen can ask for one. Internal: `learner` comes from the session.
  */
 export async function loadReturningLines({
   activeGoal,
@@ -103,7 +103,7 @@ export async function loadReturningLines({
 }: {
   /** A GET path's goal, already loaded. */
   activeGoal?: Goal | null;
-  before: Date;
+  before?: Date;
   /** The lesson being played, whose own screens never bring its words back. */
   exceptLessonId?: string | null;
   language: string;
