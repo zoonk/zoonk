@@ -9,16 +9,15 @@ import { LearnLink } from "../learn-link";
 import { type HomePickedStage, useHome } from "./home-context";
 import { StageHeading, StageRows, StageRowsSkeleton } from "./home-stage";
 
-/** Leaves this button's place, so the keyboard goes on from the stage it went back to. */
-function focusOwnStage(home: Element | null) {
-  requestAnimationFrame(() =>
-    home
-      ?.querySelector<HTMLElement>("[data-slot=road] [aria-current=page]")
-      ?.focus({ preventScroll: true }),
-  );
+/** This button goes with the stage it leaves, so the keyboard goes on from the one it goes back to. */
+function focusStage(button: Element | null, id: number) {
+  button
+    ?.closest("[data-slot=home]")
+    ?.querySelector<HTMLElement>(`[data-stage="${id}"] a`)
+    ?.focus({ preventScroll: true });
 }
 
-function BackToStage({ number }: { number: number }) {
+function BackToStage({ id, number }: { id: number; number: number }) {
   const t = useExtracted();
   const { actions } = useHome();
   const link = useRef<HTMLAnchorElement>(null);
@@ -29,7 +28,7 @@ function BackToStage({ number }: { number: number }) {
       href={actions.stageHref(null)}
       onNavigate={(event) => {
         event.preventDefault();
-        focusOwnStage(link.current?.closest("[data-slot=home]") ?? null);
+        focusStage(link.current, id);
         actions.openStage(null);
       }}
       prefetch={false}
@@ -60,7 +59,7 @@ export function PickedStageView({
     <>
       <StageHeading hasStages subject={view?.stage.subject} title={title} />
       {view ? <StageRows stage={view.stage} /> : <StageRowsSkeleton />}
-      {road.current && <BackToStage number={road.current.number} />}
+      {road.current && <BackToStage {...road.current} />}
     </>
   );
 }

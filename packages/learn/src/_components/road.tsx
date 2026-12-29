@@ -85,8 +85,9 @@ function RoadEnd({
 }) {
   const t = useExtracted();
 
+  // It spans the road over its marks, which take the presses.
   return (
-    <span className="absolute inset-x-0 bottom-0 h-[4em]">
+    <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[4em]">
       <span
         aria-hidden="true"
         className={cn(
