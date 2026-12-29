@@ -512,6 +512,25 @@ msgctxt "XZKATH"
 msgid "This isn’t available here"
 msgstr "Indisponible ici"
 
+#. Beside a language goal's name: how much of its current level is done, such as “A1 27%”.
+#: src/_components/goal-percent.tsx
+msgctxt "cicA6O"
+msgid "{level} {percent}"
+msgstr ""
+
+#. Read aloud for how much of a language plan's level is done, such as “27% of A1 done”.
+#: src/_components/goal-percent.tsx
+msgctxt "Y4K8QI"
+msgid "{percent} of {level} done"
+msgstr ""
+
+#. How much of the plan is done. {percent} is like "3%".
+#: src/_components/goal-percent.tsx
+#: src/syllabus/subject-readouts.tsx
+msgctxt "ia4UQp"
+msgid "{percent} done"
+msgstr "{percent} terminé"
+
 #: src/_components/help-limit-notice.tsx
 #: src/speech/record-note.tsx
 #: src/writing/writing-rewrite.tsx
@@ -1317,31 +1336,11 @@ msgctxt "mDyVr-"
 msgid ", already known"
 msgstr ", déjà acquis"
 
-#: src/_components/stop-row.tsx
-msgctxt "PFPoFb"
-msgid ", counts toward a mission"
-msgstr ", compte pour une mission"
-
 #. A chip on a mock exam: it has the real exam's questions, length and clock.
 #: src/_components/stop-row.tsx
 msgctxt "TWsknG"
 msgid "The real paper"
 msgstr "Le vrai sujet"
-
-#. The last row of the learner's list of lessons: what they study after these. {title} names a chapter or a topic.
-#: src/_components/stop-row.tsx
-msgctxt "G8XUt3"
-msgid "Then: {title}"
-msgstr "Puis : {title}"
-
-#: src/_components/stop-row.tsx
-#: src/focus-test/focus-test-result.tsx
-#: src/questions/test-out-aside.tsx
-#: src/syllabus/subject-aside.tsx
-#: src/topic-outline/use-far-topic-line.ts
-msgctxt "n7xPkB"
-msgid "{count, plural, one {# lesson} other {# lessons}}"
-msgstr "{count, plural, one {# leçon} other {# leçons}}"
 
 #: src/_components/subscribe-gate.tsx
 #: src/conversation/tutor-feature-offers.tsx
@@ -2818,10 +2817,8 @@ msgid "Topics"
 msgstr "Sujets"
 
 #. [noun] Name of a practice section, phase, block, or study step.
-#. [practice-page] The page that lists what a learner can practice: mistakes, mock exams, calls, past lessons, mind maps.
 #: src/chapter/chapter-screen.tsx
 #: src/language/unit/language-unit-screen.tsx
-#: src/practice/practice-screen.tsx
 msgctxt "KV-O0y"
 msgid "Practice"
 msgstr "Entraînement"
@@ -3381,7 +3378,6 @@ msgstr "Ouvrir"
 
 #: src/conversation/tutor-feature-offers.tsx
 #: src/mistakes/mistakes-notebook.tsx
-#: src/mistakes/mistakes-row.tsx
 #: src/practice/practice-screen.tsx
 msgctxt "g3GlDw"
 msgid "Mistakes notebook"
@@ -4386,6 +4382,14 @@ msgstr "Nous avons utilisé tes réponses précédentes, tu n’as donc pas beso
 msgctxt "xozkVs"
 msgid "Your plan skips"
 msgstr "Ton plan saute"
+
+#: src/focus-test/focus-test-result.tsx
+#: src/questions/test-out-aside.tsx
+#: src/syllabus/subject-aside.tsx
+#: src/topic-outline/use-far-topic-line.ts
+msgctxt "n7xPkB"
+msgid "{count, plural, one {# lesson} other {# lessons}}"
+msgstr "{count, plural, one {# leçon} other {# leçons}}"
 
 #: src/focus-test/focus-test-screens.tsx
 #: src/onboarding/steps/placement-screens.tsx
@@ -6535,14 +6539,6 @@ msgctxt "PvuXWm"
 msgid "I can already read it"
 msgstr "Je sais déjà le lire"
 
-#: src/lessons/lessons-row.tsx
-#: src/lessons/lessons-screen.tsx
-#: src/practice/practice-screen.tsx
-#: src/topic-outline/far-topic-sheet.tsx
-msgctxt "cSY-ZN"
-msgid "Your lessons"
-msgstr "Tes leçons"
-
 #. [lessons-tab] A tab's name on Your lessons: the lessons the learner finished.
 #: src/lessons/lessons-screen.tsx
 msgctxt "lessonsCompletedTab"
@@ -6554,6 +6550,13 @@ msgstr "Terminées"
 msgctxt "lessonsSavedTab"
 msgid "Saved"
 msgstr "Enregistrées"
+
+#: src/lessons/lessons-screen.tsx
+#: src/practice/practice-screen.tsx
+#: src/topic-outline/far-topic-sheet.tsx
+msgctxt "cSY-ZN"
+msgid "Your lessons"
+msgstr "Tes leçons"
 
 #: src/listening/listening-player.tsx
 msgctxt "6BZTod"
@@ -12364,12 +12367,6 @@ msgctxt "goalSwitcher.OXDyuT"
 msgid "Your goals"
 msgstr "Tes objectifs"
 
-#. Beside a language goal's name: how much of its current level is done, such as “A1 27%”.
-#: src/shell/goal-switcher-trigger.tsx
-msgctxt "goalSwitcher.cicA6O"
-msgid "{level} {percent}"
-msgstr ""
-
 #: src/shell/goal-switcher-trigger.tsx
 msgctxt "goalSwitcher.GuLJJS"
 msgid ", current goal. Switch goal"
@@ -12743,25 +12740,6 @@ msgstr "Phase {number, number}"
 msgctxt "Mu2pW5"
 msgid "Stages {first, number}–{last, number}"
 msgstr "Phases {first, number}–{last, number}"
-
-#. Beside a language goal's name: how much of its current level is done, such as “A1 27%”.
-#: src/stages/stages-bar.tsx
-msgctxt "cicA6O"
-msgid "{level} {percent}"
-msgstr ""
-
-#. Read aloud for how much of a language plan's level is done, such as “27% of A1 done”.
-#: src/stages/stages-bar.tsx
-msgctxt "Y4K8QI"
-msgid "{percent} of {level} done"
-msgstr ""
-
-#. How much of the plan is done. {percent} is like "3%".
-#: src/stages/stages-bar.tsx
-#: src/syllabus/subject-readouts.tsx
-msgctxt "ia4UQp"
-msgid "{percent} done"
-msgstr "{percent} terminé"
 
 #: src/stages/stages-menu.tsx
 msgctxt "bH47Z4"

@@ -10,9 +10,19 @@ import { AuthGatePage } from "../components/auth-gate";
 import { LearnNotFound } from "../frame/learn-not-found";
 import { PracticeClient } from "./practice-client";
 
-export async function getPracticeMetadata(): Promise<Metadata> {
+async function getPageName() {
   const t = await getExtracted();
-  return { title: t("Practice") };
+
+  return t({
+    description:
+      "The name of the app's page that lists what to practice: mistakes, mock exams, calls and past lessons.",
+    id: "practicePage",
+    message: "Practice",
+  });
+}
+
+export async function getPracticeMetadata(): Promise<Metadata> {
+  return { title: await getPageName() };
 }
 
 async function PracticeContent() {
@@ -25,7 +35,7 @@ async function PracticeContent() {
       <AuthGatePage
         description={t("Your mistakes, past lessons and mind maps, to go back to anytime.")}
         next="/practice"
-        title={t("Practice")}
+        title={await getPageName()}
       />
     );
   }

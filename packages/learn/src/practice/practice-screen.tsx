@@ -8,6 +8,7 @@ import { ListGroup, ListRowIconLink } from "../_components/list-group";
 import { Page, PageHeader, PageHeaderContent, PageTitle } from "../_components/page";
 import { useFormatDuration } from "../_utils/time-format";
 import { useLearnAnalytics } from "../learn-context";
+import { usePageNames } from "../shell/use-page-names";
 
 export type PracticeHrefs = {
   calls: string;
@@ -19,18 +20,12 @@ export type PracticeHrefs = {
 };
 
 export function PracticeHeader() {
-  const t = useExtracted();
+  const { practice } = usePageNames();
 
   return (
     <PageHeader>
       <PageHeaderContent>
-        <PageTitle>
-          {t({
-            description:
-              "[practice-page] The page that lists what a learner can practice: mistakes, mock exams, calls, past lessons, mind maps.",
-            message: "Practice",
-          })}
-        </PageTitle>
+        <PageTitle>{practice}</PageTitle>
       </PageHeaderContent>
     </PageHeader>
   );

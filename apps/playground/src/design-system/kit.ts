@@ -145,40 +145,6 @@ export const KIT_PIECES = [
     title: "The bar's second choice",
   },
   {
-    file: "packages/learn/src/_components/path-stage-bar.tsx",
-    id: "set",
-    states: [
-      { id: "mid", label: "Mid-block" },
-      { id: "first", label: "A goal's first block" },
-      { id: "review", label: "The review next" },
-      { id: "active", label: "Under way" },
-      { id: "writing", label: "Being written" },
-      { id: "skipped", label: "One skipped" },
-      { id: "mock", label: "A mock next" },
-      { id: "test", label: "A test next" },
-      { id: "call", label: "Ends in a call" },
-      { id: "returning", label: "A lesson came back" },
-      { id: "mistakes", label: "Mistakes next" },
-      { id: "mistakesActive", label: "Mistakes under way" },
-    ],
-    summary:
-      "The learner's stage of the plan (its number, its count and a bar with a part per lesson, ending in what ends it), then their next few lessons: the next stop as the large tile, the rest as rows with their kind, and what comes after them. Then the missions and the week as rows.",
-    title: "A stage and its block",
-  },
-  {
-    file: "packages/learn/src/_components/week-days-row.tsx",
-    id: "week-row",
-    states: [
-      { id: "some", label: "Some days" },
-      { id: "first", label: "The first day" },
-      { id: "back", label: "None yet" },
-      { id: "every", label: "Every day" },
-    ],
-    summary:
-      "How many days the learner studied this week, with the week as seven rings: a day studied closes its ring, every other day is the same plain ring, and a dot marks today.",
-    title: "Week row",
-  },
-  {
     file: "packages/learn/src/stages/stage-list.tsx",
     id: "stage-list",
     states: [

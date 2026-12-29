@@ -12,7 +12,7 @@ const SEGMENT_STATE_CLASS: Record<DaySegmentState, string> = {
 };
 
 /** The track of a step ahead, dark enough to count the steps left. */
-export const AHEAD_STEP_CLASS = "bg-foreground/20 contrast-more:bg-foreground/50";
+const AHEAD_STEP_CLASS = "bg-foreground/20 contrast-more:bg-foreground/50";
 
 /**
  * `share` is 0 to 1, and `arrives` fills it in once. Server components draw it too (the public

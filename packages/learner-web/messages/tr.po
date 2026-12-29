@@ -1580,8 +1580,9 @@ msgctxt "u5_tO9"
 msgid "What you’ll study until your goal, and what it covers."
 msgstr "Hedefine ulaşana kadar neler çalışacağın ve hedefinin neleri kapsadığı."
 
+#. The name of the app's page that lists what to practice: mistakes, mock exams, calls and past lessons.
 #: src/practice/practice-page.tsx
-msgctxt "KV-O0y"
+msgctxt "practicePage"
 msgid "Practice"
 msgstr ""
 

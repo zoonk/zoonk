@@ -1165,6 +1165,12 @@ msgctxt "KaBSk2"
 msgid "Not quite: {arg1}"
 msgstr "Pek öyle değil: {arg1}"
 
+#. Last row of a short list of lessons: what comes after them. The argument is a chapter's or a topic's title, like "Then: Picking dividend payers".
+#. The last, quiet row of a list of lessons: %1$s names what the lessons after these teach.
+msgctxt "Kd5yQk"
+msgid "Then: {arg1}"
+msgstr "Sonra: {arg1}"
+
 #. How many handwritten lines the typed answer would take, of the question's limit, such as "about 23 of 30 lines".
 msgctxt "KiVjR7"
 msgid "{count, plural, one {about {arg1} of {arg2} line} other {about {arg1} of {arg2} lines}}"

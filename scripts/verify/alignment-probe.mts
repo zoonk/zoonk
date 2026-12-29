@@ -471,10 +471,7 @@ export function readAlignment({
 
         const visible = framed ? control : element;
 
-        const ink = inkOf(
-          visible,
-          (child) => part !== "value" || !child.matches("[data-slot=week-rings-today]"),
-        );
+        const ink = inkOf(visible);
 
         const isText = part !== "mark" && part !== "end";
 

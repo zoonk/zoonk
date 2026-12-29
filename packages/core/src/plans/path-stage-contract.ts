@@ -44,4 +44,3 @@ export const pathStageSchema = z
 
 export type PathCloser = z.infer<typeof pathCloserSchema>;
 export type PathStage = z.infer<typeof pathStageSchema>;
-export type PathStageEnd = z.infer<typeof pathStageEndSchema>;
