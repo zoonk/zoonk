@@ -50,6 +50,8 @@ function toChangedValue({
 
 type ShownChange = ContentValueChange & { about: string | null };
 
+const FIELD_LABELS: Partial<Record<string, string>> = { setTitle: "Stage name" };
+
 /** Where a value sits in a screen, in words: `content.options.2.reason` reads "Options › 3 › Reason". */
 function pathInWords(path: string): string {
   const keys = path.split(".");
@@ -209,7 +211,7 @@ export function FieldChanges({
             before={change.before}
             isAnswerKey={change.isAnswerKey}
             key={change.path}
-            label={pathInWords(change.path)}
+            label={FIELD_LABELS[change.path] ?? pathInWords(change.path)}
             names={names}
           />
         ))}
