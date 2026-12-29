@@ -71,7 +71,7 @@ private struct JobPage: View {
         url: URL(string: "https://www.zoonk.com")?.appending(
           path: "b/\(company.slug)/jobs/\(job.slug)"))
     }
-    .bottomBar(note: isOpen ? start.jobNote : nil) {
+    .bottomBar(note: isOpen ? start.note(for: job, at: company) : nil) {
       if isOpen {
         JobActions(job: job, company: company, start: start)
       } else {
@@ -164,6 +164,11 @@ private var learnedHere: Text {
 private struct JobLines: View {
   let section: JobSection
   let known: Set<String>
+
+  private var dot: some View {
+    Text(verbatim: "•").foregroundStyle(.mutedForeground).markColumn().accessibilityHidden(true)
+  }
+
   var body: some View {
     ForEach(Array(section.lines.enumerated()), id: \.element.id) { index, line in
       switch section.kind {
@@ -172,7 +177,7 @@ private struct JobLines: View {
           Text(verbatim: line.text).typeStyle(.reading).listRowSeparator(.hidden)
         } else {
           HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(verbatim: "•").foregroundStyle(.mutedForeground).accessibilityHidden(true)
+            dot
             Text(verbatim: line.text)
           }.typeStyle(.body).listRowSeparator(.hidden)
         }
@@ -182,7 +187,7 @@ private struct JobLines: View {
       case .asks, .plus:
         let done = known.contains(line.id)
         ListRow(line.text, titleStyle: .body) {
-          StatusMark(status: .done).opacity(done ? 1 : 0)
+          if done { StatusMark(status: .done) } else { dot }
         } trailing: {
           if !done && line.lessons > 0 { Text(verbatim: planLessonCount(line.lessons)) }
         }

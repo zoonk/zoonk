@@ -191,11 +191,6 @@ msgctxt "2L0HS4"
 msgid "Go to today’s practice"
 msgstr "Ir para a prática de hoje"
 
-#. How to describe a project.
-msgctxt "2R8o7j"
-msgid "A photo and a sentence are enough."
-msgstr "Uma foto e uma frase já bastam."
-
 msgctxt "2SkYI9"
 msgid "More speaking practice calls"
 msgstr "Mais conversas para praticar a fala"
@@ -402,11 +397,6 @@ msgstr "Ainda tem dúvidas? {arg1}."
 msgctxt "5coPPK"
 msgid "This certificate didn’t load."
 msgstr "Não foi possível carregar este certificado."
-
-#. The web address of your own page.
-msgctxt "5fWxiA"
-msgid "Your own address"
-msgstr "Seu próprio endereço"
 
 #. A free learner studies as many goals at once as their plan allows; it's about goals at the same time, not new goals started per day or month. Pausing a goal keeps its progress
 msgctxt "5nm9iw"
@@ -1082,11 +1072,6 @@ msgctxt "JCFRn7"
 msgid "They say: {arg1}"
 msgstr "A outra pessoa diz: {arg1}"
 
-#. Projects that show a skill.
-msgctxt "JE00YD"
-msgid "Projects you used it in"
-msgstr "Projetos em que você usou"
-
 #. A belt's color and the level reached on it, beside the belt itself.
 msgctxt "JIXAyw"
 msgid "Purple {arg1}"
@@ -1545,11 +1530,6 @@ msgctxt "R9pUqj"
 msgid "Choose a mock exam"
 msgstr "Escolher um simulado"
 
-#. Test of the named skill.
-msgctxt "RNELxm"
-msgid "{arg1} test"
-msgstr "Teste de {arg1}"
-
 #. Recovery guidance when catalog content is temporarily unavailable.
 msgctxt "Ra9Wzu"
 msgid "Please try again in a moment."
@@ -1838,11 +1818,6 @@ msgstr "Usar este aparelho"
 msgctxt "VgH7Fo"
 msgid "You know this"
 msgstr "Você já sabe"
-
-#. The value is the company name.
-msgctxt "Vg_n8x"
-msgid "People at {arg1} show up once they add it to their profile."
-msgstr "As pessoas da {arg1} aparecem aqui quando adicionam a empresa ao perfil."
 
 msgctxt "Vi3-Ts"
 msgid "Ask {arg1} about this call"
@@ -2550,10 +2525,6 @@ msgctxt "g64lG1"
 msgid "Upload the official notice so your plan follows the real exam."
 msgstr "Envie o edital oficial para que seu plano siga a prova real."
 
-msgctxt "gI-mxF"
-msgid "Pass for a ✓ on your page"
-msgstr "Passe para ter um ✓ na sua página"
-
 #. On one exam's plan. The names are the learner's other exams that test some of the same topics
 msgctxt "gKK_ze"
 msgid "Topics shared with {arg1} count for every exam that has them, so you study them once."
@@ -2608,11 +2579,6 @@ msgctxt "gxYLwH"
 msgid "The answer didn’t load"
 msgstr "A resposta não carregou"
 
-#. Opens the site where a company can claim its page.
-msgctxt "h39cio"
-msgid "Claim this page"
-msgstr "Assumir esta página"
-
 #. VoiceOver: a map activity's map, its number of places, then each place
 msgctxt "h81X5N"
 msgid "{arg1} with {count, plural, one {# place} other {# places}} to explore: {arg2}."
@@ -2627,11 +2593,6 @@ msgstr "{count, plural, one {Faça uma pausa rápida. Você pode tentar de novo 
 msgctxt "hQgTIk"
 msgid "{count, plural, one {about {arg1} of {arg2} line · the end won’t be read} other {about {arg1} of {arg2} lines · the end won’t be read}}"
 msgstr "{count, plural, one {cerca de {arg1} de {arg2} linha · o final não será lido} many {cerca de {arg1} de {arg2} linhas · o final não será lido} other {cerca de {arg1} de {arg2} linhas · o final não será lido}}"
-
-#. A project on an empty page.
-msgctxt "hQkKZf"
-msgid "Something you made or did"
-msgstr "Algo que você criou ou fez"
 
 #. The reader opened on a tab without maps that open
 msgctxt "h_Amyt"
@@ -2713,11 +2674,6 @@ msgstr "Abrir configurações"
 msgctxt "jMJex3"
 msgid "{arg1} to add a PDF, a photo of your notes or any text to your goal."
 msgstr "{arg1} para adicionar um PDF, uma foto das suas anotações ou qualquer texto ao seu objetivo."
-
-#. People tab of a brand nobody claimed.
-msgctxt "jZGA7n"
-msgid "If this is your company, your team can show up here."
-msgstr "Se esta é sua empresa, sua equipe pode aparecer aqui."
 
 #. On one exam's plan. The name is the learner's other exam that tests some of the same topics
 msgctxt "jf0uvm"
@@ -2894,11 +2850,6 @@ msgstr "Remover data"
 msgctxt "ocNYJ2"
 msgid "Managed on Google Play"
 msgstr "Gerenciada no Google Play"
-
-#. Your document is being read.
-msgctxt "ogiwLk"
-msgid "Reading your CV…"
-msgstr "Lendo seu currículo…"
 
 #. On one exam's plan. %1$s names the learner's other exams that test some of the same topics.
 msgctxt "orBXpL"
@@ -3419,11 +3370,6 @@ msgctxt "xiT8Ef"
 msgid "Restore Purchases"
 msgstr "Restaurar compras"
 
-#. Words written and the number needed.
-msgctxt "xm12eY"
-msgid "{arg1} of {arg2} words"
-msgstr "{arg1} de {arg2} palavras"
-
 #. The right answer in words, under a wrong answer's verdict.
 msgctxt "xxStM1"
 msgid "Right answer: {arg1}"
@@ -3493,11 +3439,6 @@ msgstr "Não deu para entrar na sua conta. Tente de novo ou envie um e-mail para
 msgctxt "yqmoOq"
 msgid "We’ll make a new plan for {arg1}. Finished lessons stay done."
 msgstr "A gente vai criar um novo plano para {arg1}. Você mantém as aulas já concluídas."
-
-#. An empty list of interests.
-msgctxt "yub-rt"
-msgid "What you like to read, watch and do"
-msgstr "O que você gosta de ler, assistir e fazer"
 
 #. On a written task the learner skipped, opened again from a link.
 msgctxt "yzLzip"

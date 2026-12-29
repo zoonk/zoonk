@@ -71,7 +71,7 @@ struct ProductScreen: View {
       case .about: about(product)
       case .updates: updates(product)
       case .jobs: CompanyJobs(brand: brand, product: summary)
-      case .people: CompanyPeople(visit: people, brand: brand, product: summary.slug)
+      case .people: CompanyPeople(visit: people, brand: brand, product: summary)
       }
     }
     .onVisitEnd { people.next.leave() }
@@ -80,6 +80,12 @@ struct ProductScreen: View {
   }
 
   @ViewBuilder private func about(_ product: BrandProduct) -> some View {
+    // Written in another language only, or just added.
+    if product.about == nil && product.uses.isEmpty && product.more.isEmpty
+      && product.howTo.isEmpty
+    {
+      NoCourses()
+    }
     if let about = product.about {
       Section { Text(verbatim: about).typeStyle(.reading).listRowSeparator(.hidden) }
     }
@@ -91,18 +97,6 @@ struct ProductScreen: View {
         if let line = use.line {
           Text(verbatim: line).typeStyle(.body).foregroundStyle(.mutedForeground)
         }
-      }
-    }
-    if !product.more.isEmpty {
-      Section {
-        ForEach(product.more) { course in BrandCourseRow(course: course, company: product.brand) }
-      } header: {
-        SectionTitle(
-          product.uses.isEmpty
-            ? Text("Courses", tableName: "Brands")
-            : Text(
-              "More courses", tableName: "Brands", comment: "Other courses about the product."),
-          role: .section)
       }
     }
     if !product.howTo.isEmpty {
@@ -117,6 +111,18 @@ struct ProductScreen: View {
             comment:
               "Over the numbered courses that teach one product to someone who has it. The value is its name."
           ), role: .section)
+      }
+    }
+    if !product.more.isEmpty {
+      Section {
+        ForEach(product.more) { course in BrandCourseRow(course: course, company: product.brand) }
+      } header: {
+        SectionTitle(
+          product.uses.isEmpty
+            ? Text("Courses", tableName: "Brands")
+            : Text(
+              "More courses", tableName: "Brands", comment: "Other courses about the product."),
+          role: .section)
       }
     }
   }

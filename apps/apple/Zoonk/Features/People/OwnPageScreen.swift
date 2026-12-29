@@ -9,10 +9,13 @@ struct OwnPageScreen: View {
 
   var body: some View {
     Group {
-      switch store.own.state {
-      case .loaded(let page): OwnPageView(page: page, tab: tab, step: step, skill: skill)
-      case .failed, .empty: BrandPageFailure { await store.own.refresh() }
-      default: PageLoading()
+      if let page = store.page {
+        OwnPageView(page: page, tab: tab, step: step, skill: skill)
+      } else {
+        switch store.own.state {
+        case .failed, .empty: BrandPageFailure { await store.own.refresh() }
+        default: PageLoading()
+        }
       }
     }.loads(store.own).id(session.authenticatedSession).barTitleAfterHero(
       store.own.value?.name ?? "")
@@ -25,7 +28,22 @@ extension OwnPage {
       && experience.isEmpty && interests.isEmpty && projects.isEmpty && photoState != .shown
       && !skills.contains { $0.isTyped || $0.isShown }
   }
+  var hasName: Bool { !name.pageWords.isEmpty }
+  /// Somebody who left before the end of signing up has no name or no username.
+  var isSignedUp: Bool { username != nil && hasName }
   var roles: [PeopleSchema.OwnRole] { experience.flatMap(\.roles) }
+
+  /// `now` without a job they hid, for what they hold up to somebody else.
+  var shownNow: PeopleSchema.ProfileHeadline? {
+    let current = experience.flatMap { place in
+      place.roles.filter { $0.isCurrent && $0.isShown }.map { (place: place, role: $0) }
+    }
+    return (current.first { $0.place.kind == .work } ?? current.first).map { place, role in
+      .init(
+        brand: place.brand.map { .init(value1: $0.value1) }, placeName: place.name,
+        title: role.title)
+    }
+  }
 
   func rolePlace(_ id: String) -> PeopleSchema.OwnPlace? {
     experience.first { place in place.roles.contains { $0.id == id } }
@@ -74,8 +92,10 @@ private struct OwnPageView: View {
   @State private var share = false
   @State private var justPublished = false
   @State private var review = VisitRequest<Bool>()
-  @State private var reading = VisitRequest<Bool>()
+  @State private var reading = VisitRequest<CVProblem>()
+  @State private var stoppedRun: String?
   @State private var request = VisitRequest<PageIssue>()
+  @State private var switches = PageSwitches()
   let page: OwnPage
 
   init(page: OwnPage, tab: PersonTab, step: PageStep?, skill: String?) {
@@ -93,6 +113,10 @@ private struct OwnPageView: View {
       initialValue: page.skills.first { $0.id == skill }.map { .skill($0.id) } ?? opened)
   }
 
+  private var readingRun: String? {
+    page.cvGenerationId == stoppedRun ? nil : page.cvGenerationId
+  }
+
   var body: some View {
     ProfileColumns {
       Section {
@@ -108,20 +132,15 @@ private struct OwnPageView: View {
         }.rowInsets(.top, 24)
       }.sectionSpacing(20)
     } details: {
-      if page.cvGenerationId != nil && reading.outcome != false {
+      if let run = readingRun {
         Section {
-          ProgressView {
-            Text("Reading your CV…", tableName: "People", comment: "Your document is being read.")
+          CVReading(run: run) {
+            reading.outcome = $0
+            stoppedRun = run
           }
-          .frame(maxWidth: .infinity).listRowSeparator(.hidden)
         }
       } else {
-        if reading.outcome == false {
-          Text(
-            "We couldn’t find your jobs in that file. Try another one, or add them here.",
-            tableName: "People", comment: "No jobs were found in the file."
-          ).foregroundStyle(.destructiveText)
-        }
+        if let problem = reading.outcome { problem.message.foregroundStyle(.destructiveText) }
         if let issue = request.outcome { PageIssueNote(issue: issue) }
         rows
       }
@@ -130,7 +149,7 @@ private struct OwnPageView: View {
     .bottomBar {
       if page.state == .removed {
         ReviewButton(request: review, asked: page.isReviewAsked || review.outcome == true)
-      } else if page.state == ._private && page.cvGenerationId == nil {
+      } else if page.state == ._private && readingRun == nil {
         Button {
           form = page.unbegun ? .cv : .publish
         } label: {
@@ -178,13 +197,14 @@ private struct OwnPageView: View {
         if store.own.lastReadFailed { return }
       }
     }
-    .onChange(of: page.cvGenerationId, initial: true) { _, id in
-      if let id { reading.run { await store.followCV(id) } }
+    .onChange(of: page.cvGenerationId) { _, run in
+      if run != nil { reading.outcome = nil }
     }
     .onVisitEnd {
       reading.leave()
       review.leave()
       request.leave()
+      switches.leave()
     }
   }
 
@@ -219,7 +239,7 @@ private struct OwnPageView: View {
           form = .cv
         } label: {
           Text("Add your CV", tableName: "People")
-        }.disabled(page.cvGenerationId != nil)
+        }.disabled(readingRun != nil)
         if tab != .experience && page.rows(tab).count > 1 {
           Button {
             form = .order(tab)
@@ -311,21 +331,7 @@ private struct OwnPageView: View {
         }
         let title = Text("Add a project", tableName: "People", comment: "Add something you made.")
         if page.projects.isEmpty {
-          StateMessage {
-            Label {
-              Text(
-                "Something you made or did", tableName: "People",
-                comment: "A project on an empty page.")
-            } icon: {
-              Image(systemName: "photo")
-            }
-          } description: {
-            Text(
-              "A photo and a sentence are enough.", tableName: "People",
-              comment: "How to describe a project.")
-          } actions: {
-            addButton(.project(nil), title)
-          }.listRowSeparator(.hidden)
+          add(.project(nil), "photo", title)
         } else {
           addButton(.project(nil), title).listRowSeparator(.hidden)
         }
@@ -339,7 +345,7 @@ private struct OwnPageView: View {
           }
         }
         add(
-          .skill(nil), "plus",
+          .skill(nil), page.skills.isEmpty ? "hammer" : "plus",
           Text("Add a skill", tableName: "People", comment: "Add something you can do."))
       case .interests:
         ForEach(page.interests, id: \.id) { item in
@@ -350,21 +356,7 @@ private struct OwnPageView: View {
           }
         }
         let title = Text("Add an interest", tableName: "People", comment: "Add something you like.")
-        if page.interests.isEmpty {
-          StateMessage {
-            Label {
-              Text(
-                "What you like to read, watch and do", tableName: "People",
-                comment: "An empty list of interests.")
-            } icon: {
-              Image(systemName: "heart")
-            }
-          } actions: {
-            addButton(.interest(nil), title)
-          }.listRowSeparator(.hidden)
-        } else {
-          add(.interest(nil), "plus", title)
-        }
+        add(.interest(nil), page.interests.isEmpty ? "heart" : "plus", title)
       }
     } header: {
       if (tab == .skills || tab == .interests) && !page.rows(tab).isEmpty {
@@ -381,15 +373,18 @@ private struct OwnPageView: View {
     action: @escaping () -> Void,
     @ViewBuilder label: () -> Content
   ) -> some View {
-    HStack(alignment: section == .projects ? .top : .center, spacing: 12) {
-      Button(action: action) {
-        label().foregroundStyle(shown ? Color(.foreground) : Color.mutedForeground).contentShape(
-          .rect)
-      }.buttonStyle(.plain)
-      Toggle(
-        isOn: Binding(
-          get: { shown }, set: { save(.visibility(.init(id: id, isShown: $0, section: section))) })
-      ) { Text(verbatim: name) }.labelsHidden().disabled(request.isRunning)
+    let row = PageRow(id: id, title: name, shown: shown, section: section)
+    return VStack(alignment: .leading, spacing: 4) {
+      HStack(alignment: section == .projects ? .top : .center, spacing: 12) {
+        Button(action: action) {
+          label().foregroundStyle(shown ? Color(.foreground) : Color.mutedForeground).contentShape(
+            .rect)
+        }.buttonStyle(.plain)
+        Toggle(
+          isOn: Binding(get: { shown }, set: { switches.move(id, row.showing($0), in: store) })
+        ) { Text(verbatim: name) }.labelsHidden()
+      }
+      if let issue = switches.issue(id) { PageIssueNote(issue: issue) }
     }
   }
 

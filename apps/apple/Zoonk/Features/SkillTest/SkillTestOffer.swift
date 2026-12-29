@@ -15,30 +15,39 @@ struct SkillTestOffer: View {
     let ready = tests.value?.options.filter { $0.testedAt == nil && $0.retryAt == nil } ?? []
     let picked =
       ready.first { $0.target == selected } ?? ready.first(where: \.isSuggested) ?? ready.first
-    DetailsSheet(title: Text(verbatim: name)) {
+    DetailsSheet(
+      title: Text(verbatim: name),
+      action: skill.isTyped
+        ? SheetAction(
+          label: Text("Edit skill", tableName: "People", comment: "Update a skill."),
+          symbol: "pencil", perform: edit) : nil
+    ) {
       if let options = tests.value {
-        if ready.count > 1 {
+        // One they passed at a level says so over the other levels.
+        if !skill.skillFacts.isEmpty {
+          Text(verbatim: skill.skillFacts.joinedFacts()).foregroundStyle(.mutedForeground)
+            .listRowSeparator(.hidden)
+        } else if ready.count > 1 {
           Text("Pick a level to test", tableName: "SkillTest").foregroundStyle(.mutedForeground)
             .listRowSeparator(.hidden)
-        } else if let lessons = skill.lessons {
-          let level = personSkillLevel(skill.level?.rawValue, skill.courseLevel?.rawValue)
-          let day = lessons.finishedOn
-          Text(
-            verbatim: [
-              level, planLessonCount(lessons.count),
-              PlanDate.format(day, .rowMonth, today: day, year: .always),
-            ].compactMap { $0 }
-              .joinedFacts()
-          ).foregroundStyle(.mutedForeground)
         }
-        if ready.isEmpty, let retry = options.options.compactMap(\.retryAt).first {
-          HStack(spacing: 16) {
-            DateLeaf(isoDate: PlanDate.today(retry))
-            Text("Your next try", tableName: "SkillTest")
-          }
+        if ready.isEmpty, let missed = options.options.first(where: { $0.retryAt != nil }),
+          let retry = missed.retryAt
+        {
+          Button {
+            guard let id = missed.failedId else { return }
+            dismiss()
+            router.open(.skillTest(.sitting(id)))
+          } label: {
+            HStack(spacing: 16) {
+              DateLeaf(isoDate: PlanDate.today(retry))
+              Text("Your next try", tableName: "SkillTest")
+              Spacer(minLength: 0)
+            }.disclosureChevron()
+          }.tint(.primary).listRowSeparator(.hidden)
         } else {
           ForEach(ready, id: \.target) { option in
-            let card = card(option, ready: ready, name: name, options: options)
+            let card = card(option, ready: ready, options: options)
             if ready.count == 1 {
               TestOfferCardView(card: card, isPicked: false, picks: false)
             } else {
@@ -100,15 +109,26 @@ struct SkillTestOffer: View {
     }.loads(tests)
   }
 
+  private static func pass(_ mark: String) -> String {
+    String(
+      localized: "Pass for a <check></check> on your page", table: "SkillTest",
+      comment: "On the one test a skill has: what passing gives. <check></check> is a check mark."
+    ).replacing("<check></check>", with: mark)
+  }
+
+  private static var markedPass: AttributedString {
+    var text = AttributedString(pass("✓"))
+    if let mark = text.range(of: "✓") { text[mark].foregroundColor = .success }
+    return text
+  }
+
   private func card(
-    _ option: SkillOption, ready: [SkillOption], name: String, options: SkillOptions
+    _ option: SkillOption, ready: [SkillOption], options: SkillOptions
   ) -> TestOfferCard {
     if ready.count == 1 {
       return TestOfferCard(
         id: .testOut,
-        label: String(
-          localized: "\(name) test", table: "SkillTest", comment: "Test of the named skill."),
-        line: String(localized: "Pass for a ✓ on your page", table: "SkillTest"),
+        label: Self.pass("✓"), title: Text(Self.markedPass),
         minutes: options.moreTime ? options.passRules.extendedMinutes : options.passRules.minutes)
     }
     let level = option.target.levelName

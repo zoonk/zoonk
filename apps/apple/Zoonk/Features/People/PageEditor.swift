@@ -30,6 +30,10 @@ struct PageIssueNote: View {
       Text(
         "Use your work email.", tableName: "People",
         comment: "This email must belong to your workplace.")
+    case .switchNotSaved, .stillPrivate:
+      Text(
+        "Your page is still private. Try again.", tableName: "People",
+        comment: "Over the button that makes somebody's page public, after a press that failed.")
     default: Text("Couldn’t save. Try again.", tableName: "People", comment: "An edit didn’t save.")
     }
   }
@@ -41,7 +45,7 @@ struct PageEditor: View {
   let form: PageForm
   let published: () -> Void
   var body: some View {
-    if let page = store.own.value {
+    if let page = store.page {
       switch form {
       case .details: PageDetailsEditor(page: page)
       case .photo: PagePhoto(page: page)
@@ -67,18 +71,7 @@ struct PageEditor: View {
   let visit = VisitRequest<PageIssue>()
   var issue: PageIssue? { visit.outcome }
   var busy: Bool { visit.isRunning }
-  var refusedRows = Set<String>()
-
-  func toggle(_ id: String?, work: @escaping @MainActor () async -> PageIssue?) {
-    guard !busy else { return }
-    if let id { refusedRows.remove(id) }
-    visit.run(work) { issue in
-      if let id, case .refused = issue {
-        self.refusedRows.insert(id)
-        self.visit.outcome = nil
-      }
-    }
-  }
+  let switches = PageSwitches()
 
   func run(
     _ work: @escaping @MainActor () async -> PageIssue?, then: @escaping @MainActor () -> Void = {}
@@ -86,12 +79,23 @@ struct PageEditor: View {
     guard !busy else { return }
     visit.run(work) { issue in if issue == nil { then() } }
   }
+
+  func leave() {
+    visit.leave()
+    switches.leave()
+  }
 }
+
+/// Where the name and the username change, pushed inside the sheet so what's typed in it stays.
+private struct ProfileSettings: Hashable {}
 
 struct PageFields<Content: View>: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(PeopleStore.self) private var store
+  @Environment(SessionStore.self) private var session
   let title: Text
+  /// What's known of it that can't be changed here, such as the level they passed.
+  var detail = ""
   let request: PageSave
   var ready = true
   var removal: PageEdit?
@@ -110,9 +114,14 @@ struct PageFields<Content: View>: View {
           if issue != nil { scroll.scrollTo("pageIssue", anchor: .bottom) }
         }
       }.disabled(request.busy)
-        .navigationTitle(title).toolbarTitleDisplayMode(.inline)
+        .navigationTitle(title).navigationSubtitle(detail).toolbarTitleDisplayMode(.inline)
         .sheetClose(isDisabled: request.busy) { dismiss() }
         .interactiveDismissDisabled(request.busy)
+        .navigationDestination(for: ProfileSettings.self) { _ in
+          if let account = session.account {
+            ProfileEditorView(account: account, isRequiredSetup: false)
+          }
+        }
         .toolbar {
           if removal != nil {
             ToolbarItem(placement: .topBarTrailing) {
@@ -150,7 +159,7 @@ struct PageFields<Content: View>: View {
             Text("Save", tableName: "People", comment: "Save changes to your page.")
           }
           .buttonStyle(.mainAction).disabled(!ready)
-        }.onVisitEnd { request.visit.leave() }
+        }.onVisitEnd { request.leave() }
     }
   }
 }
@@ -199,49 +208,13 @@ extension String {
 
   var pageContact: String? {
     let words = pageWords
-    if words.isEmpty || words.wholeMatch(of: /[^\s@]+@[^\s@]+\.[^\s@]+/) != nil { return words }
+    if words.isEmpty || words.isEmailAddress { return words }
     return pageURL
   }
-}
 
-struct PageSwitch: View {
-  @Environment(PeopleStore.self) private var store
-  let row: PageRow
-  let request: PageSave
-  var body: some View {
-    Toggle(
-      isOn: Binding(
-        get: { row.shown },
-        set: { on in
-          request.toggle(row.id) {
-            await store.save(.visibility(.init(id: row.id, isShown: on, section: row.section)))
-          }
-        })
-    ) {
-      VStack(alignment: .leading, spacing: 4) {
-        Text(verbatim: row.title).typeStyle(.rowTitle)
-          .foregroundStyle(row.shown ? Color.primary : Color.mutedForeground)
-        if let detail = row.detail {
-          Text(verbatim: detail).typeStyle(.meta).foregroundStyle(.mutedForeground)
-        }
-        if request.refusedRows.contains(row.id) {
-          PageIssueNote(issue: .refused(ids: [row.id], texts: []))
-        }
-      }.fixedSize(horizontal: false, vertical: true)
-    }.disabled(request.busy)
-  }
-
-  init(row: PageRow, request: PageSave) {
-    self.row = row
-    self.request = request
-  }
-
-  init(_ id: String, shown: Bool, section: VisibilitySection, request: PageSave) {
-    self.init(
-      row: PageRow(
-        id: id, title: String(localized: "On your page", table: "People"), shown: shown,
-        section: section), request: request)
-  }
+  var isEmailAddress: Bool { wholeMatch(of: /[^\s@]+@[^\s@]+\.[^\s@]+/) != nil }
+  /// A web address as people write it.
+  var webAddress: String { replacing(#/^https?:\/\/(www\.)?|\/$/#, with: "") }
 }
 
 struct PageDetailsEditor: View {
@@ -275,6 +248,18 @@ struct PageDetailsEditor: View {
       save: save
     ) {
       PhotoControls(page: page, request: request)
+      RowLink(value: ProfileSettings()) {
+        VStack(alignment: .leading, spacing: 4) {
+          if page.hasName {
+            Text(verbatim: page.name).typeStyle(.rowTitle)
+          } else {
+            Text("Name and username", tableName: "People").typeStyle(.rowTitle)
+          }
+          if let username = page.username {
+            Text(verbatim: "@\(username)").typeStyle(.meta).foregroundStyle(.mutedForeground)
+          }
+        }
+      }
       PageField(
         title: Text("A line about you", tableName: "People", comment: "Short introduction."),
         value: $line, limit: 160, issue: request.issue, long: true)
@@ -286,8 +271,8 @@ struct PageDetailsEditor: View {
           HStack {
             PageSwitch(
               row: PageRow(
-                id: item.id, title: item.url.replacing(#/^https?:\/\//#, with: ""),
-                shown: item.isShown, section: .links), request: request)
+                id: item.id, title: item.url.webAddress,
+                shown: item.isShown, section: .links), switches: request.switches)
             Button(role: .destructive) {
               request.run { await store.save(.removeLink(item.id)) }
             } label: {
@@ -347,7 +332,7 @@ private struct PagePhoto: View {
     DetailsSheet(title: Text("Your photo", tableName: "People")) {
       PhotoControls(page: page, request: request)
       if let issue = request.issue { PageIssueNote(issue: issue) }
-    }.onVisitEnd { request.visit.leave() }
+    }.onVisitEnd { request.leave() }
   }
 }
 
@@ -376,13 +361,15 @@ private struct PhotoControls: View {
           return await store.picture(data, project: nil)
         }
       }
-    }.disabled(request.busy)
+    }.disabled(request.busy).alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
     if page.photoState != .needsUpload {
-      Toggle(
-        isOn: Binding(
-          get: { page.photoState == .shown },
-          set: { value in request.run { await store.save(.details(.init(showsPhoto: value))) } })
-      ) { Text("On your page", tableName: "People") }
+      PageToggle(
+        id: "photo", isOn: page.photoState == .shown, switches: request.switches
+      ) {
+        .details(.init(showsPhoto: $0))
+      } label: {
+        Text("On your page", tableName: "People")
+      }
       Button(role: .destructive) {
         request.run { await store.save(.removePhoto) }
       } label: {
@@ -439,7 +426,7 @@ private struct PageFile: View {
         return
       }
       request.run({ await store.importCV(url) }) { dismiss() }
-    }.onVisitEnd { request.visit.leave() }
+    }.onVisitEnd { request.leave() }
   }
 }
 

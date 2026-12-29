@@ -83,6 +83,15 @@ final class BrandsStoreTests: XCTestCase {
     XCTAssertEqual(lookup.value?.map(\.id), ["bikes", "paper"])
   }
 
+  func testAFieldThatOffersBrandsReadsOnlyTheOnesItShows() async {
+    let api = BrandsAPIStub()
+    let offered = makeStore(api: api).suggestions("b")
+    await offered.load()
+    XCTAssertEqual(offered.value?.map(\.id), ["bikes"])
+    let sizes = await api.pageSizes
+    XCTAssertEqual(sizes, [6])
+  }
+
   func testACourseLinkInAnotherLanguageOpensTheCourseInsteadOfTheCompany() async throws {
     let chain = course("chain")
     // The page in the app's language holds one course, and one of the links names another edition.
@@ -199,6 +208,7 @@ private actor BrandsAPIStub: BrandsAPIClient {
 
   /// The addresses looked up.
   private(set) var asked: [String] = []
+  private(set) var pageSizes: [Int] = []
   private var following: Set<FollowTarget>
   /// The courses in the profile, and what an address answers.
   private let held: [BrandCourse]
@@ -218,7 +228,10 @@ private actor BrandsAPIStub: BrandsAPIClient {
     self.isOffline = isOffline
   }
 
-  func list(language: String, query: String?, cursor: String?) async throws -> BrandListPage {
+  func list(
+    language: String, query: String?, cursor: String?, limit: Int
+  ) async throws -> BrandListPage {
+    pageSizes.append(limit)
     guard !isOffline else { throw APIError.network }
 
     return cursor == nil
@@ -229,7 +242,7 @@ private actor BrandsAPIStub: BrandsAPIClient {
   func profile(slug: String, language: String) async throws -> BrandProfile {
     BrandProfile(
       brand: Self.brands[0], site: nil, links: [], products: [],
-      finder: BrandCourseFinder(courses: held, topics: []))
+      finder: BrandCourseFinder(courses: held, topics: []), hasJobs: false)
   }
 
   func course(slug: String, brandSlug: String, language: String) async throws -> BrandCourse {

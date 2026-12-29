@@ -106,6 +106,9 @@ struct SkillTestEnd: View {
             }
           }
         }.typeStyle(.pageTitle).accessibilityElement(children: .combine)
+        if let score = result.score {
+          QuestionMeter(questions: score.questions, right: score.right, toPass: score.toPass)
+        }
         VStack(alignment: .leading, spacing: 14) {
           ForEach(result.topics, id: \.skillId) { topic in
             if let id = topic.lessonId {
@@ -162,12 +165,14 @@ struct SkillTestEnd: View {
 
   private func topicRow(_ topic: Components.Schemas.SkillTestTopic) -> some View {
     HStack {
-      Text(verbatim: topic.name).typeStyle(.rowTitle)
-      Spacer()
-      if topic.lessonCount > 0 {
-        Text(verbatim: planLessonCount(topic.lessonCount)).typeStyle(.meta).foregroundStyle(
-          .mutedForeground)
-      }
+      AccessibilityStack(spacing: 8) {
+        Text(verbatim: topic.name).typeStyle(.rowTitle).multilineTextAlignment(.leading)
+        Spacer(minLength: 0)
+        if topic.lessonCount > 0 {
+          Text(verbatim: planLessonCount(topic.lessonCount)).typeStyle(.meta).foregroundStyle(
+            .mutedForeground)
+        }
+      }.frame(maxWidth: .infinity, alignment: .leading)
       if topic.lessonId != nil {
         Image(systemName: "chevron.forward").foregroundStyle(.mutedForeground)
       }

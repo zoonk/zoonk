@@ -32,6 +32,8 @@ struct SkillTestRun: View {
   @State private var draft: PracticeAnswer?
   @State private var text: String
   @State private var textFailed = false
+  /// Words the phone counted and the server didn't, once it refused a text as too short.
+  @State private var overcount = 0
   @State private var shown = Date.now
   @State private var overtime = false
   @State private var sendingPass = false
@@ -39,6 +41,7 @@ struct SkillTestRun: View {
   @State private var checking = false
   @State private var talking = false
   @State private var silent = false
+  @State private var unheard = false
   @State private var report: FeedbackContext?
   let initial: SkillSitting
 
@@ -53,6 +56,11 @@ struct SkillTestRun: View {
   private var over: Bool { overtime || test.stage == .finish }
   private var asking: Bool { !checking && !over && test.result == nil }
   private var locked: Bool { request.isRunning || failure != nil }
+  private var expired: Bool { (deadline?.timeIntervalSinceNow ?? 1) <= 0 }
+  /// Words no save took yet: nothing is graded, or called saved, before they go.
+  private var owed: String? {
+    test.unsentText.flatMap { $0.pageWords.isEmpty ? nil : $0 }
+  }
   private var item: String? { test.next?.value1.itemId }
   private var feedback: FeedbackContext {
     item.map { FeedbackContext(contentID: $0, contentKind: .item, screen: "skill-test") }
@@ -114,9 +122,14 @@ struct SkillTestRun: View {
           answerWith(answer, item: item)
         } else if test.stage == .writing, !text.pageWords.isEmpty {
           send(.text(text, done: true))
+        } else if test.stage == .speaking, unheard {
+          send(.talk)
         } else {
           overtime = true
         }
+      }
+      .task(id: over && !locked) {
+        if over, !locked, test.result == nil, let owed { send(.text(owed, done: true)) }
       }
       .task(id: test.stage == .writing ? text : nil) {
         guard test.stage == .writing, text != test.writing?.text else { return }
@@ -124,10 +137,11 @@ struct SkillTestRun: View {
         if !Task.isCancelled { saveText() }
       }
       .onChange(of: DeviceConnection.shared.online) { _, online in
-        if online { saveText() }
+        guard online else { return }
+        if owesLastWords { goOn() } else { saveText() }
       }
       .onChange(of: scene) { _, phase in
-        if phase == .active, !locked, !talking, !checking, test.result == nil { send(.read) }
+        if phase == .active, !talking, !checking, test.result == nil { goOn() }
         if phase == .background { saveText() }
       }
       .onVisitEnd {
@@ -147,7 +161,8 @@ struct SkillTestRun: View {
       VStack(alignment: .leading, spacing: 24) {
         Text("Checking your writing and speaking", tableName: "SkillTest").typeStyle(.pageTitle)
         if failure == nil { ProgressView().frame(maxWidth: .infinity) }
-      }.scenePadding().frame(maxHeight: .infinity, alignment: .top).bottomBar { retry }
+      }.scenePadding().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .bottomBar { retry }
     } else if over || stopped {
       pauseOrFinish
     } else if let next = test.next?.value1, next.format != .unrecognized,
@@ -157,7 +172,9 @@ struct SkillTestRun: View {
     } else if let writing = test.writing {
       writingPage(writing)
     } else if let conversation = test.conversation?.value1 {
-      SkillTestTalk(conversation: conversation, talking: $talking, silent: $silent) { live in
+      SkillTestTalk(
+        conversation: conversation, talking: $talking, silent: $silent, unheard: $unheard
+      ) { live in
         send(live ? .talk : .read)
       }.disabled(request.isRunning)
     } else {
@@ -185,7 +202,10 @@ struct SkillTestRun: View {
           } else {
             Text("That’s everything", tableName: "SkillTest").typeStyle(.pageTitle)
           }
-          Text("Your answers are saved.", tableName: "SkillTest").foregroundStyle(.mutedForeground)
+          if owed == nil {
+            Text("Your answers are saved.", tableName: "SkillTest").foregroundStyle(
+              .mutedForeground)
+          }
         }
       }.frame(maxWidth: 600, alignment: .leading).scenePadding()
     }
@@ -241,7 +261,7 @@ struct SkillTestRun: View {
   @State private var focused = false
 
   private func writingPage(_ writing: Components.Schemas.SkillTestWriting) -> some View {
-    let count = WordCount.count(text)
+    let count = max(0, WordCount.count(text) - overcount)
     return VStack(alignment: .leading, spacing: 12) {
       Text(verbatim: writing.prompt).typeStyle(.question).fixedSize(
         horizontal: false, vertical: true)
@@ -254,12 +274,24 @@ struct SkillTestRun: View {
           }), limit: 4000, axis: .vertical
       ) { text, selection in
         ScrollingTextField(text: text, selection: selection, isFocused: $focused, style: .writing)
-          .disabled(locked).accessibilityLabel(Text("Your answer", tableName: "Essay"))
+          .disabled(locked).autocorrectionDisabled()
+          .accessibilityLabel(Text("Your answer", tableName: "Essay"))
       }.fieldBorder(isFocused: focused, holdsFocus: true).frame(maxHeight: .infinity)
-      Text(
-        "\(count) of \(writing.words) words", tableName: "SkillTest",
-        comment: "Words written and the number needed."
-      ).typeStyle(.data).foregroundStyle(.mutedForeground)
+      Group {
+        if count >= writing.words {
+          Text("\(count) words", tableName: "Essay", comment: "An answer's word count")
+        } else {
+          FactSegments(
+            [
+              String(
+                localized: "\(count) of at least \(writing.words) words", table: "SkillTest",
+                comment:
+                  "Under a text somebody writes in a test: how many words it has so far, and the fewest it needs."
+              ),
+              test.target.isLanguage ? test.target.name(nil) : nil,
+            ].compactMap(\.self))
+        }
+      }.typeStyle(.data).foregroundStyle(.mutedForeground)
     }.listMarginsPadding().readableColumn(640).bottomBar {
       retry
       PracticeMainButton(
@@ -289,6 +321,19 @@ struct SkillTestRun: View {
     send(.answer(item, answer, max(0, Int(Date.now.timeIntervalSince(shown) * 1000))))
   }
 
+  private var owesLastWords: Bool {
+    if case .text(_, done: true) = failure { true } else { expired && owed != nil }
+  }
+
+  /// Back in the app or online: what's owed goes first, since a read would only say the time is up.
+  private func goOn() {
+    if case .text(_, done: true) = failure, let failure {
+      send(failure)
+    } else if !locked {
+      send(expired ? owed.map { .text($0, done: true) } ?? .read : .read)
+    }
+  }
+
   private func saveText() {
     guard !locked, test.stage == .writing, let unsent = test.unsentText else { return }
     saving.run {
@@ -316,6 +361,11 @@ struct SkillTestRun: View {
     test = next
   }
 
+  private func fail(_ action: SkillAction) {
+    failureCount += 1
+    failure = action
+  }
+
   private func send(_ action: SkillAction) {
     guard !request.isRunning else { return }
     failure = nil
@@ -323,18 +373,30 @@ struct SkillTestRun: View {
     if case .talk = action { checking = true }
     if case .finish = action { checking = test.target.isLanguage }
     let id = test.id
-    let expired = (deadline?.timeIntervalSinceNow ?? 1) <= 0
+    let expired = expired
+    if case .talk = action { unheard = false }
     request.run {
       await store.send(action, id: id)
     } then: { next in
       guard let next else {
         if case .read = action { return }
-        failureCount += 1
-        failure = action
+        fail(action)
+        return
+      }
+      // The server's clock hadn't ended yet, so it still counts the words.
+      if case .text(_, done: true) = action, expired, next.stage == .writing {
+        fail(action)
         return
       }
       failureCount = 0
-      if case .text(let sent, _) = action { test.forgetText(sent) }
+      if case .text(let sent, _) = action {
+        textFailed = false
+        if next.stage == .writing, let words = next.writing?.words {
+          overcount = max(0, WordCount.count(sent) - words + 1)
+        } else {
+          test.forgetText(sent)
+        }
+      }
       apply(next)
       checking = false
       switch action {

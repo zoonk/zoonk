@@ -77,7 +77,7 @@ private struct BrandPage: View {
               Text(
                 "Courses by Zoonk", tableName: "Brands",
                 comment: "The company has no part in these courses.")
-              if let url = ProfileEmpty.claimURL {
+              if let url = URL(string: "https://brands.zoonk.com") {
                 Link(destination: url) {
                   Text(
                     "Is this your company?", tableName: "Brands",
@@ -175,9 +175,7 @@ private struct BrandPage: View {
   @ViewBuilder private var courses: some View {
     let shown = finder.matches(filter, words: words, language: OnboardingAPI.language)
     if shown.isEmpty && words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-      ProfileEmpty(
-        icon: "book",
-        title: Text("No courses yet", tableName: "Brands", comment: "A brand without courses."))
+      NoCourses()
     } else {
       Section {
         ForEach(shown) { match in

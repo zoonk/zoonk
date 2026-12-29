@@ -272,14 +272,17 @@ public struct BrandProfile: Equatable, Sendable {
   public let links: [URL]
   public let products: [ProductSummary]
   public let finder: BrandCourseFinder
+  public let hasJobs: Bool
   public init(
-    brand: Brand, site: URL?, links: [URL], products: [ProductSummary], finder: BrandCourseFinder
+    brand: Brand, site: URL?, links: [URL], products: [ProductSummary], finder: BrandCourseFinder,
+    hasJobs: Bool
   ) {
     self.brand = brand
     self.site = site
     self.links = links
     self.products = products
     self.finder = finder
+    self.hasJobs = hasJobs
   }
 
 }
@@ -376,10 +379,13 @@ public struct BrandJob: Equatable, Identifiable, Sendable {
   public let pay: JobPay?
   public let isOpen: Bool
   public let isPaidByCompany: Bool
+  /// False for a company that doesn't subscribe, since it sees nobody.
+  public let isSharedWithCompany: Bool
   public init(
     id: String, slug: String, title: String, places: [JobPlace], applyURL: URL?,
     sections: [JobSection], language: String?, writtenIn: String?, workMode: WorkMode?,
-    employment: Employment?, pay: JobPay?, isOpen: Bool, isPaidByCompany: Bool
+    employment: Employment?, pay: JobPay?, isOpen: Bool, isPaidByCompany: Bool,
+    isSharedWithCompany: Bool
   ) {
     self.id = id
     self.slug = slug
@@ -394,6 +400,7 @@ public struct BrandJob: Equatable, Identifiable, Sendable {
     self.pay = pay
     self.isOpen = isOpen
     self.isPaidByCompany = isPaidByCompany
+    self.isSharedWithCompany = isSharedWithCompany
   }
   public enum WorkMode: String, Sendable { case hybrid, onSite, remote }
   public enum Employment: String, Sendable {

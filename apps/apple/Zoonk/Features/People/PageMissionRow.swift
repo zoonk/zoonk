@@ -35,7 +35,7 @@ extension PageStep {
 
 struct PageMissionRow: View {
   @Environment(SessionStore.self) private var session
-  @ScaledMetric(relativeTo: .body) private var size = 32.0
+  @ScaledMetric(relativeTo: .body) private var size = MarkColumnMetrics.width
   let mission: PageMission
   let open: () -> Void
   var body: some View {
@@ -47,7 +47,13 @@ struct PageMissionRow: View {
         }
       ) {
         MissionsRing(done: mission.done, total: mission.steps.count, lineWidth: size / 16) {
-          AccountAvatar(user: session.account?.user, size: size * 0.8)
+          // Initials don't read at this size.
+          if session.account?.user.image == nil {
+            Image(systemName: "person.fill").resizable().scaledToFit()
+              .foregroundStyle(.mutedForeground).frame(width: size * 0.5, height: size * 0.5)
+          } else {
+            AccountAvatar(user: session.account?.user, size: size * 0.8)
+          }
         }.frame(width: size, height: size).accessibilityHidden(true)
       } trailing: {
         Text("\(mission.done) of \(mission.steps.count)", tableName: "DesignSystem")

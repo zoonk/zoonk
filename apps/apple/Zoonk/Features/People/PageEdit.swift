@@ -5,7 +5,8 @@ typealias VisibilitySection = PeopleSchema.PageVisibilityInput.SectionPayload
 
 enum PageIssue: Error, Equatable {
   case refused(ids: [String], texts: [String])
-  case full, limited, month, picture, expired, wrongCode, email, failed
+  case full, limited, month, picture, expired, wrongCode, email, failed, switchNotSaved,
+    stillPrivate
   case tooYoung(String)
 
   init(_ error: PeopleSchema._Error) {
@@ -56,6 +57,42 @@ enum PageEdit: Sendable {
   case unpublish
   case publish(PeopleSchema.PagePublicationInput)
   case prove(String, PeopleSchema.WorkEmailProofInput)
+
+  /// The page with this switch moved, as the server answers once it takes it.
+  func moving(_ page: OwnPage) -> OwnPage {
+    var page = page
+    switch self {
+    case .details(let input):
+      if let shown = input.showsPhoto { page.photoState = shown ? .shown : .hidden }
+      page.showsBelt = input.showsBelt ?? page.showsBelt
+      page.showsPlace = input.showsPlace ?? page.showsPlace
+      page.isSearchable = input.isSearchable ?? page.isSearchable
+    case .visibility(let input):
+      func show<Row>(
+        _ rows: inout [Row], _ id: KeyPath<Row, String>, _ isShown: WritableKeyPath<Row, Bool>
+      ) {
+        for index in rows.indices where rows[index][keyPath: id] == input.id {
+          rows[index][keyPath: isShown] = input.isShown
+        }
+      }
+      switch input.section {
+      case .roles:
+        for place in page.experience.indices {
+          show(&page.experience[place].roles, \.id, \.isShown)
+        }
+      case .projects: show(&page.projects, \.id, \.isShown)
+      case .skills: show(&page.skills, \.id, \.isShown)
+      case .links: show(&page.links, \.id, \.isShown)
+      case .interests:
+        show(&page.interests, \.id, \.isShown)
+        for index in page.interests.indices where page.interests[index].id == input.id {
+          if let named = input.isOnProductPage { page.interests[index].isOnProductPage = named }
+        }
+      }
+    default: break
+    }
+    return page
+  }
 
   func send(_ clients: APIClientFactory, token: String) async throws -> OwnPage {
     let client = clients.makeClient(token: token) { status, error in

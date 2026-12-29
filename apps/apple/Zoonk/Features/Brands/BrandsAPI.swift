@@ -3,10 +3,12 @@ import Foundation
 struct BrandsAPI: BrandsAPIClient {
   let clients: APIClientFactory
 
-  func list(language: String, query: String?, cursor: String?) async throws -> BrandListPage {
+  func list(
+    language: String, query: String?, cursor: String?, limit: Int
+  ) async throws -> BrandListPage {
     try await clients.perform(token: nil) { client in
       switch try await client.listBrands(
-        query: .init(language: language, cursor: cursor, limit: 100, query: query))
+        query: .init(language: language, cursor: cursor, limit: limit, query: query))
       {
       case .ok(let response):
         let page = try response.body.json
@@ -316,7 +318,8 @@ extension BrandProfile {
       products: profile.products.map(ProductSummary.init),
       finder: BrandCourseFinder(
         courses: profile.allCourses.map(BrandCourse.init),
-        topics: profile.topics.map { BrandTopic(id: $0.id, name: $0.name) }))
+        topics: profile.topics.map { BrandTopic(id: $0.id, name: $0.name) }),
+      hasJobs: profile.hasJobs)
   }
 }
 
@@ -376,7 +379,8 @@ extension BrandJob {
         return JobPay(
           currency: pay.currency, minimum: pay.min, maximum: pay.max,
           period: pay.period.flatMap { JobPay.Period(rawValue: $0.rawValue) }, words: pay.words)
-      }, isOpen: opening.isOpen, isPaidByCompany: opening.isPaidByCompany)
+      }, isOpen: opening.isOpen, isPaidByCompany: opening.isPaidByCompany,
+      isSharedWithCompany: opening.isSharedWithCompany)
   }
 }
 

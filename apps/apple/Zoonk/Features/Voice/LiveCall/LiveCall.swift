@@ -60,6 +60,8 @@ final class LiveCall {
   }
 
   enum Turn: Equatable {
+    /// Over, while what was said is settled.
+    case ended
     case calling, reconnecting, goodbye, characterTalking, muted, typing, listening, yourTurn
   }
 
@@ -175,6 +177,10 @@ final class LiveCall {
   /// Whose turn the row shows, the first that applies. Until the character's first words the call
   /// still reads as calling: the intro said the character answers first.
   var turn: Turn {
+    if phase == .ended {
+      return .ended
+    }
+
     if reconnecting {
       return .reconnecting
     }
@@ -824,6 +830,8 @@ extension LiveCallClient {
         }
       },
       checkObjectives: { connectionId, turns in
+        // A test's goals are graded at its end, never during its call.
+        guard !skillTest else { return nil }
         let check = await voice.cache.mutate { identity in
           guard identity == owner else { throw APIError.unavailable }
           return try await api.checkObjectives(

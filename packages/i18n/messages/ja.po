@@ -191,11 +191,6 @@ msgctxt "2L0HS4"
 msgid "Go to today’s practice"
 msgstr "今日の練習に進む"
 
-#. How to describe a project.
-msgctxt "2R8o7j"
-msgid "A photo and a sentence are enough."
-msgstr "写真と一言があれば十分です。"
-
 msgctxt "2SkYI9"
 msgid "More speaking practice calls"
 msgstr "会話練習の回数が増えます"
@@ -402,11 +397,6 @@ msgstr "まだ迷っていますか？「{arg1}」からご相談ください。
 msgctxt "5coPPK"
 msgid "This certificate didn’t load."
 msgstr "この証明書を読み込めませんでした。"
-
-#. The web address of your own page.
-msgctxt "5fWxiA"
-msgid "Your own address"
-msgstr "独自のアドレス"
 
 #. A free learner studies as many goals at once as their plan allows; it's about goals at the same time, not new goals started per day or month. Pausing a goal keeps its progress
 msgctxt "5nm9iw"
@@ -1082,11 +1072,6 @@ msgctxt "JCFRn7"
 msgid "They say: {arg1}"
 msgstr "相手の発言：{arg1}"
 
-#. Projects that show a skill.
-msgctxt "JE00YD"
-msgid "Projects you used it in"
-msgstr "このスキルを使ったプロジェクト"
-
 #. A belt's color and the level reached on it, beside the belt itself.
 msgctxt "JIXAyw"
 msgid "Purple {arg1}"
@@ -1545,11 +1530,6 @@ msgctxt "R9pUqj"
 msgid "Choose a mock exam"
 msgstr "模試を選ぶ"
 
-#. Test of the named skill.
-msgctxt "RNELxm"
-msgid "{arg1} test"
-msgstr "{arg1}のテスト"
-
 #. Recovery guidance when catalog content is temporarily unavailable.
 msgctxt "Ra9Wzu"
 msgid "Please try again in a moment."
@@ -1838,11 +1818,6 @@ msgstr "このデバイスで受け取る"
 msgctxt "VgH7Fo"
 msgid "You know this"
 msgstr "すでに知っています"
-
-#. The value is the company name.
-msgctxt "Vg_n8x"
-msgid "People at {arg1} show up once they add it to their profile."
-msgstr "プロフィールに追加すると、{arg1}の利用者として表示されます。"
 
 msgctxt "Vi3-Ts"
 msgid "Ask {arg1} about this call"
@@ -2550,10 +2525,6 @@ msgctxt "g64lG1"
 msgid "Upload the official notice so your plan follows the real exam."
 msgstr "実際の試験に沿った学習計画にするために、公式の要項をアップロードしてください。"
 
-msgctxt "gI-mxF"
-msgid "Pass for a ✓ on your page"
-msgstr "ページに✓を付けるには合格する"
-
 #. On one exam's plan. The names are the learner's other exams that test some of the same topics
 msgctxt "gKK_ze"
 msgid "Topics shared with {arg1} count for every exam that has them, so you study them once."
@@ -2608,11 +2579,6 @@ msgctxt "gxYLwH"
 msgid "The answer didn’t load"
 msgstr "解答を読み込めませんでした"
 
-#. Opens the site where a company can claim its page.
-msgctxt "h39cio"
-msgid "Claim this page"
-msgstr "このページのオーナーとして登録する"
-
 #. VoiceOver: a map activity's map, its number of places, then each place
 msgctxt "h81X5N"
 msgid "{arg1} with {count, plural, one {# place} other {# places}} to explore: {arg2}."
@@ -2627,11 +2593,6 @@ msgstr "{count, plural, other {少し休憩してください。{arg1}分後に�
 msgctxt "hQgTIk"
 msgid "{count, plural, one {about {arg1} of {arg2} line · the end won’t be read} other {about {arg1} of {arg2} lines · the end won’t be read}}"
 msgstr "{count, plural, other {約{arg1}行／{arg2}行 · 末尾は読まれません}}"
-
-#. A project on an empty page.
-msgctxt "hQkKZf"
-msgid "Something you made or did"
-msgstr "作ったもの・取り組んだこと"
 
 #. The reader opened on a tab without maps that open
 msgctxt "h_Amyt"
@@ -2713,11 +2674,6 @@ msgstr "設定を開く"
 msgctxt "jMJex3"
 msgid "{arg1} to add a PDF, a photo of your notes or any text to your goal."
 msgstr "{arg1}すると、目標にPDFやノートの写真、テキストを追加できます。"
-
-#. People tab of a brand nobody claimed.
-msgctxt "jZGA7n"
-msgid "If this is your company, your team can show up here."
-msgstr "この企業の方なら、チームがここに表示されます。"
 
 #. On one exam's plan. The name is the learner's other exam that tests some of the same topics
 msgctxt "jf0uvm"
@@ -2894,11 +2850,6 @@ msgstr "日付を削除する"
 msgctxt "ocNYJ2"
 msgid "Managed on Google Play"
 msgstr "Google Playで管理"
-
-#. Your document is being read.
-msgctxt "ogiwLk"
-msgid "Reading your CV…"
-msgstr "履歴書を読み込んでいます…"
 
 #. On one exam's plan. %1$s names the learner's other exams that test some of the same topics.
 msgctxt "orBXpL"
@@ -3419,11 +3370,6 @@ msgctxt "xiT8Ef"
 msgid "Restore Purchases"
 msgstr "購入を復元する"
 
-#. Words written and the number needed.
-msgctxt "xm12eY"
-msgid "{arg1} of {arg2} words"
-msgstr "{arg2}語中{arg1}語"
-
 #. The right answer in words, under a wrong answer's verdict.
 msgctxt "xxStM1"
 msgid "Right answer: {arg1}"
@@ -3493,11 +3439,6 @@ msgstr "ログインできませんでした。もう一度試すか、hello@zoo
 msgctxt "yqmoOq"
 msgid "We’ll make a new plan for {arg1}. Finished lessons stay done."
 msgstr "{arg1}向けに新しい学習計画を作成します。完了したレッスンはそのまま引き継がれます。"
-
-#. An empty list of interests.
-msgctxt "yub-rt"
-msgid "What you like to read, watch and do"
-msgstr "読むもの、見るもの、すること"
 
 #. On a written task the learner skipped, opened again from a link.
 msgctxt "yzLzip"

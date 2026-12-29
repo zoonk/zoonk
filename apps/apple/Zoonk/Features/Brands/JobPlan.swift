@@ -1,8 +1,9 @@
 import SwiftUI
 
 extension CompanyPlanStart {
-  /// What a job's bar says over its actions: what stopped it.
-  var jobNote: BarNote? {
+  /// What a job's bar says over its actions: what stopped the plan, or who pays and what the company
+  /// learns if someone prepares.
+  func note(for job: BrandJob, at company: Brand) -> BarNote? {
     switch stop {
     case .subscribe:
       BarNote(
@@ -15,22 +16,18 @@ extension CompanyPlanStart {
       error.companyNote
     case .closed, .gone:
       nil
-    case nil: nil
-    }
-  }
-  func note(for job: BrandJob, at company: Brand) -> BarNote? {
-    if stop != nil { return jobNote }
-    if job.isPaidByCompany {
-      return
-        BarNote(
-          LocalizedStringResource(
-            "\(company.name) pays for your lessons and will see that you’re preparing.",
-            table: "Brands",
-            comment:
-              "Over the button that makes a plan to get ready for a company's job, when the company pays for the lessons. The value is its name. The company sees nothing until they press it: keep the future."
-          ), tone: .status, reports: nil)
-    } else {
-      return BarNote(
+    case nil where !job.isSharedWithCompany:
+      nil
+    case nil where job.isPaidByCompany:
+      BarNote(
+        LocalizedStringResource(
+          "\(company.name) pays for your lessons and will see that you’re preparing.",
+          table: "Brands",
+          comment:
+            "Over the button that makes a plan to get ready for a company's job, when the company pays for the lessons. The value is its name. The company sees nothing until they press it: keep the future."
+        ), tone: .status, reports: nil)
+    case nil:
+      BarNote(
         LocalizedStringResource(
           "\(company.name) will see that you’re preparing.", table: "Brands",
           comment:

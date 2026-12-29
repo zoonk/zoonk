@@ -299,9 +299,6 @@
     "Projects" : {
       "comment" : "Things someone has made."
     },
-    "Projects you used it in" : {
-      "comment" : "Projects that show a skill."
-    },
     "Proved with your work email" : {
       "comment" : "A work email confirmed this job."
     },
@@ -316,9 +313,6 @@
     },
     "Read" : {
       "comment" : "[read-interest] A kind of interest: books."
-    },
-    "Reading your CV…" : {
-      "comment" : "Your document is being read."
     },
     "Reason" : {
       "comment" : "Why you are reporting this."
@@ -374,9 +368,6 @@
     "Something else" : {
       "comment" : "A different reason to report a page."
     },
-    "Something on it breaks our rules." : {
-      "comment" : "Reason for a review."
-    },
     "Something on it is offensive." : {
       "comment" : "Reason for a review."
     },
@@ -408,7 +399,7 @@
       "comment" : "Some words in this edit can’t be public."
     },
     "Title" : {
-      "comment" : "Your job title."
+      "comment" : "The field for a project's name."
     },
     "Try a different picture." : {
       "comment" : "This image couldn’t be used."
@@ -503,9 +494,6 @@
     "Your CV, or your LinkedIn page saved as a PDF" : {
       "comment" : "Files you can use to fill your page."
     },
-    "Your own address" : {
-      "comment" : "The web address of your own page."
-    },
     "Your page" : {
       "comment" : "Opens your own public or private page."
     },
@@ -514,15 +502,6 @@
     },
     "YYYY" : {
       "comment" : "Four digits of your birth year."
-    },
-    "A photo and a sentence are enough." : {
-      "comment" : "How to describe a project."
-    },
-    "Something you made or did" : {
-      "comment" : "A project on an empty page."
-    },
-    "What you like to read, watch and do" : {
-      "comment" : "An empty list of interests."
     },
     "Add a job or school" : {
       "comment" : "Add another place to your experience."
@@ -553,6 +532,40 @@
     },
     "This username can’t be a web address" : {
       "comment" : "Unavailable address under a username."
+    },
+    "Filling your page" : {
+      "comment" : "While somebody's CV is read: what it said goes on their page."
+    },
+    "Finding your jobs and schools" : {
+      "comment" : "While somebody's CV is read to fill their page."
+    },
+    "Reading your CV" : {
+      "comment" : "While somebody's CV is read to fill their page."
+    },
+    "We couldn’t read your CV. Try again, or add your jobs here." : {
+      "comment" : "When something went wrong while reading the CV somebody gave. “Here” is their own page."
+    },
+    "Your CV" : {
+      "comment" : "Beside a CV that's being read, once its file's name isn't known."
+    },
+    "Open your page at a web address that’s yours." : {
+      "comment" : "Under “Your address”, to somebody who isn't logged in."
+    },
+    "Your address" : {},
+    "Your work, your skills and what you like, to show whoever you choose." : {
+      "comment" : "Under “Your page”, to somebody who has no account to keep one yet."
+    },
+    "Contact email" : {
+      "comment" : "Over the email people write to from somebody's own site. It opens where they change it."
+    },
+    "Something on it breaks <rules>our rules</rules>." : {
+      "comment" : "Why Zoonk took somebody's page down. <rules></rules> links to what a page can't have."
+    },
+    "Your page is still private. Try again." : {
+      "comment" : "Over the button that makes somebody's page public, after a press that failed."
+    },
+    "Job title" : {
+      "comment" : "[own-job] The field for the title of a job somebody has or had."
     }
   },
   "version" : "1.0"

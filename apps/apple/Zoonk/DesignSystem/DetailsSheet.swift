@@ -6,6 +6,8 @@ import SwiftUI
 struct DetailsSheet<Content: View, Footer: View>: View {
   let title: Text
   var note: BarNote?
+  /// Beside the close button, for what the sheet's title names.
+  var action: SheetAction?
   @ViewBuilder let content: Content
   @ViewBuilder var footer: Footer
 
@@ -30,6 +32,19 @@ struct DetailsSheet<Content: View, Footer: View>: View {
       .navigationTitle(title)
       .toolbarTitleDisplayMode(.inline)
       .sheetClose { dismiss() }
+      .toolbar {
+        if let action {
+          ToolbarItem(placement: .topBarTrailing) {
+            Button(action: action.perform) {
+              Label {
+                action.label
+              } icon: {
+                Image(systemName: action.symbol)
+              }
+            }
+          }
+        }
+      }
     }
     .onGeometryChange(for: CGFloat.self) {
       $0.safeAreaInsets.bottom
@@ -45,6 +60,12 @@ struct DetailsSheet<Content: View, Footer: View>: View {
   private var contentHeight: CGFloat? {
     listHeight.map { $0 + max(0, footerRoom - homeIndicator) }
   }
+}
+
+struct SheetAction {
+  let label: Text
+  let symbol: String
+  let perform: () -> Void
 }
 
 /// Where a sheet is a centered form (iPad), it grows to show every row, as main's dialog does,

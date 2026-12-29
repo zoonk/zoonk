@@ -117,7 +117,10 @@ struct RoleEditor: View {
       PageField(
         title: school
           ? Text("What you studied", tableName: "People", comment: "A course or degree.")
-          : Text("Title", tableName: "People", comment: "Your job title."), value: $title,
+          : Text(
+            "Job title", tableName: "People",
+            comment: "[own-job] The field for the title of a job somebody has or had."),
+        value: $title,
         limit: 100, issue: request.issue)
       company
       RoleDateField(
@@ -146,7 +149,7 @@ struct RoleEditor: View {
             : Text("What you did there", tableName: "People", comment: "What a past job involved."),
         value: $line, limit: 400, issue: request.issue, long: true)
       if let role {
-        PageSwitch(role.id, shown: role.isShown, section: .roles, request: request)
+        PageSwitch(role.id, shown: role.isShown, section: .roles, switches: request.switches)
         if organization == role.organizationId && !school {
           WorkProof(role: role, company: place, request: request)
         }
@@ -188,10 +191,10 @@ struct RoleEditor: View {
           let words = place.pageWords
           guard !words.isEmpty else { return }
           do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
-          await brands.search(words).load()
+          await brands.suggestions(words).load()
         }
-        if !place.pageWords.isEmpty, let matches = brands.search(place.pageWords).value {
-          ForEach(matches.prefix(6)) { match in
+        if !place.pageWords.isEmpty, let matches = brands.suggestions(place.pageWords).value {
+          ForEach(matches) { match in
             Button {
               place = match.name
               organization = match.id

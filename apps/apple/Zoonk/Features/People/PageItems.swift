@@ -101,7 +101,8 @@ struct ProjectEditor: View {
         }
       }
       PageField(
-        title: Text("Title", tableName: "People"), value: $title, limit: 100, issue: request.issue)
+        title: Text("Title", tableName: "People", comment: "The field for a project's name."),
+        value: $title, limit: 100, issue: request.issue)
       PageField(
         title: Text("In one line", tableName: "People", comment: "Short project summary."),
         value: $line, limit: 200, issue: request.issue)
@@ -126,7 +127,9 @@ struct ProjectEditor: View {
       Picks(
         title: Text("Skills in it", tableName: "People", comment: "Skills used on this project."),
         rows: page.rows(.skills), selection: $skills)
-      if let item { PageSwitch(item.id, shown: item.isShown, section: .projects, request: request) }
+      if let item {
+        PageSwitch(item.id, shown: item.isShown, section: .projects, switches: request.switches)
+      }
     }
   }
 
@@ -172,7 +175,7 @@ struct SkillEditor: View {
   }
   var body: some View {
     PageFields(
-      title: heading, request: request,
+      title: heading, detail: skill?.skillFacts.joinedFacts() ?? "", request: request,
       ready: !typed || (!title.pageWords.isEmpty && title.utf16.count <= 80),
       removal: typed ? id.map(PageEdit.removeSkill) : nil, save: save
     ) {
@@ -182,15 +185,13 @@ struct SkillEditor: View {
           value: $title, limit: 80, issue: request.issue)
       }
       Picks(
-        title: Text(
-          "Projects you used it in", tableName: "People", comment: "Projects that show a skill."),
+        title: PersonTab.projects.title,
         rows: page.rows(.projects), selection: $projects)
       Picks(
-        title: Text(
-          "Where you used it", tableName: "People", comment: "Jobs and schools that show a skill."),
+        title: PersonTab.experience.title,
         rows: page.rows(.experience), selection: $roles)
       if let skill {
-        PageSwitch(skill.id, shown: skill.isShown, section: .skills, request: request)
+        PageSwitch(skill.id, shown: skill.isShown, section: .skills, switches: request.switches)
       }
     }
   }
@@ -288,20 +289,13 @@ struct InterestEditor: View {
           "Who it’s by", tableName: "People", comment: "The creator of something you like."),
         value: $line, limit: 100, issue: request.issue)
       if let item {
-        PageSwitch(item.id, shown: item.isShown, section: .interests, request: request)
+        PageSwitch(item.id, shown: item.isShown, section: .interests, switches: request.switches)
         if let product = item.product, item.isShown {
-          Toggle(
-            isOn: Binding(
-              get: { item.isOnProductPage },
-              set: { value in
-                request.run {
-                  await store.save(
-                    .visibility(
-                      .init(id: item.id, isOnProductPage: value, isShown: true, section: .interests)
-                    ))
-                }
-              })
+          PageToggle(
+            id: item.id + ":product", isOn: item.isOnProductPage, switches: request.switches
           ) {
+            .visibility(.init(id: item.id, isOnProductPage: $0, isShown: true, section: .interests))
+          } label: {
             Text(
               "On \(product.name)’s page", tableName: "People",
               comment: "Show that you use a product.")

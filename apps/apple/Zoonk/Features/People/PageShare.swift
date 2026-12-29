@@ -9,7 +9,7 @@ struct PageShare: View {
   var body: some View {
     NavigationStack {
       Group {
-        if let page = store.own.value, page.state == ._public, let share = store.share.value,
+        if let page = store.page, page.state == ._public, let share = store.openShare,
           let url = URL(string: share.address.value1.url)
         {
           let address = share.address.value1.label
@@ -23,7 +23,7 @@ struct PageShare: View {
               "Code for \(address)", tableName: "People", comment: "Scanning opens this address."))
           let info = VStack(spacing: 4) {
             Text(verbatim: page.name).typeStyle(.section)
-            if let headline = page.now?.value1 {
+            if let headline = page.shownNow {
               PersonHeadline(value: headline, hasLink: false).foregroundStyle(.mutedForeground)
             }
           }
@@ -124,6 +124,7 @@ private struct PageCode: View {
             name: name, image: photo, size: min(frame.size.width, frame.size.height) * 0.14
           )
           .overlay { Circle().stroke(.white, lineWidth: 3) }
+          .environment(\.colorScheme, .light)
           .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
       }
@@ -191,7 +192,22 @@ struct PersonDomainScreen: View {
             }
           }
           if store.own.value?.addresses?.siteState == .needsPlus && result.domain == nil {
-            SubscribeGate(title: Text("Your own page at name.zoonk.me", tableName: "Subscriptions"))
+            HStack(spacing: 12) {
+              Image(systemName: "globe").foregroundStyle(.mutedForeground).markColumn()
+                .accessibilityHidden(true)
+              VStack(alignment: .leading, spacing: 2) {
+                Group {
+                  if let site = store.own.value?.addresses?.site?.value1 {
+                    Text(verbatim: site.label)
+                  } else {
+                    Text("Get your own address", tableName: "People")
+                  }
+                }.typeStyle(.rowTitle)
+                Text("With a subscription", tableName: "People").typeStyle(.meta)
+                  .foregroundStyle(.mutedForeground)
+              }
+            }.accessibilityElement(children: .combine).listRowSeparator(.hidden)
+            SubscribeGate(title: nil).listRowSeparator(.hidden)
           } else if let url = URL(string: result.manageUrl) {
             Link(destination: url) {
               if result.domain == nil {
@@ -212,6 +228,6 @@ struct PersonDomainScreen: View {
         MoreLoading()
       }
     }.loads(store.domain, store.own).navigationTitle(
-      Text("Your own address", tableName: "People", comment: "The web address of your own page."))
+      Text("Your address", tableName: "People"))
   }
 }

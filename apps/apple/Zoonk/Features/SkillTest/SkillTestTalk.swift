@@ -10,6 +10,8 @@ struct SkillTestTalk: View {
   let conversation: LanguageConversation
   @Binding var talking: Bool
   @Binding var silent: Bool
+  /// Something was said in a call that stopped before it was handed in.
+  @Binding var unheard: Bool
   let ended: (Bool) -> Void
 
   var body: some View {
@@ -50,7 +52,6 @@ struct SkillTestTalk: View {
               }
               .accessibilityHidden(true)
               Text(verbatim: character.name).typeStyle(.section)
-              Text(verbatim: character.role).typeStyle(.meta).foregroundStyle(.mutedForeground)
             }.frame(maxWidth: .infinity).multilineTextAlignment(.center)
             Spacer(minLength: 0)
           }.frame(maxWidth: 600).scenePadding()
@@ -88,10 +89,10 @@ struct SkillTestTalk: View {
         }
       } else {
         if silent {
-          VStack {
+          VStack(alignment: .leading, spacing: 4) {
             Text("We didn’t hear you", tableName: "SkillTest")
             Text("Check your microphone, then call again.", tableName: "SkillTest")
-          }.foregroundStyle(.destructiveText)
+          }.frame(maxWidth: .infinity, alignment: .leading).foregroundStyle(.destructiveText)
         }
         if call?.micBlocked == true {
           Text("Allow the microphone. The test ends with a call.", tableName: "SkillTest")
@@ -133,6 +134,7 @@ struct SkillTestTalk: View {
       UIApplication.shared.isIdleTimerDisabled = phase == .live
       if phase == .ended || phase == .failed {
         talking = false
+        if phase == .failed, call?.soFar != nil { unheard = true }
         let live = phase == .ended && call?.soFar != nil
         if live {
           call?.leave()
@@ -142,8 +144,10 @@ struct SkillTestTalk: View {
       }
     }
     .onChange(of: scene) { _, state in
-      if state == .background, talking, let call { end(call) }
+      if state == .background { interrupt() }
     }
+    // A phone call answered from its banner takes the audio and never covers the app.
+    .task { for await _ in SharedAudioSession.interruptions() { interrupt() } }
     .onVisitEnd {
       connecting.leave()
       call?.leave()
@@ -161,6 +165,17 @@ struct SkillTestTalk: View {
       talking = false
       ended(false)
     }
+  }
+
+  /// Something else took the call over, so it stops where it was, to go on with while there's time:
+  /// handed in, what was said so far would be all of it.
+  private func interrupt() {
+    guard talking else { return }
+    connecting.leave()
+    if call?.soFar != nil { unheard = true }
+    call?.leave()
+    talking = false
+    if call?.phase != .failed { call = nil }
   }
 
   private func connect() {

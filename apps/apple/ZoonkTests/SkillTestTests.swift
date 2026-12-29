@@ -1,4 +1,6 @@
 import Foundation
+import HTTPTypes
+import OpenAPIRuntime
 import XCTest
 
 @testable import Zoonk
@@ -45,13 +47,40 @@ final class SkillTestTests: XCTestCase {
     } catch let error as APIError { XCTAssertEqual(error, .unauthorized) }
   }
 
+  func testACallWhereNobodyWasHeardGoesBackToTheCallInsteadOfFailing() async throws {
+    let speaking = json(stage: "speaking", due: #""2026-02-03T11:08:00.000Z""#)
+    let store = SkillTestStore(
+      clients: .test(RefusingServer(refused: "submitSkillTestTalk", json: speaking)),
+      cache: AppCache(session: .preview(account: .planTestAccount)))
+    let next = await store.send(.talk, id: "a")
+    XCTAssertEqual(next?.stage, .speaking)
+  }
+
   private func sitting(stage: String, due: String) async throws -> SkillSitting {
-    let json = """
-      {"id":"a","stage":"\(stage)","now":"2026-02-03T11:00:00.000Z","dueAt":\(due),"secondsLeft":480,
-      "target":{"kind":"course","courseId":"c","courseLevel":"advanced"},"title":"Bread making",
-      "answered":1,"total":24,"conversation":null,"profileSkillId":null,"writing":null,"result":null,"next":null}
-      """
-    return try await APIClientFactory.test(ContractServer(json: Data(json.utf8), status: 200))
-      .skillTest("a", token: "t")
+    try await APIClientFactory.test(
+      ContractServer(json: Data(json(stage: stage, due: due).utf8), status: 200)
+    ).skillTest("a", token: "t")
+  }
+
+  private func json(stage: String, due: String) -> String {
+    """
+    {"id":"a","stage":"\(stage)","now":"2026-02-03T11:00:00.000Z","dueAt":\(due),"secondsLeft":480,
+    "target":{"kind":"course","courseId":"c","courseLevel":"advanced"},"title":"Bread making",
+    "answered":1,"total":24,"conversation":null,"profileSkillId":null,"writing":null,"result":null,"next":null}
+    """
+  }
+}
+
+private struct RefusingServer: ClientTransport {
+  let refused: String
+  let json: String
+
+  func send(
+    _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
+  ) async throws -> (HTTPResponse, HTTPBody?) {
+    operationID == refused
+      ? jsonResponse(
+        #"{"error":{"code":"VALIDATION_ERROR","message":"No"}}"#, status: .unprocessableContent)
+      : jsonResponse(json)
   }
 }

@@ -154,9 +154,6 @@
     "Brand or product" : {
       "comment" : "Placeholder when searching brands and their products."
     },
-    "Claim this page" : {
-      "comment" : "Opens the site where a company can claim its page."
-    },
     "Contract" : {
       "comment" : "[employment] A job for a freelancer."
     },
@@ -186,9 +183,6 @@
     },
     "Hybrid" : {
       "comment" : "[work-mode] Some days at home."
-    },
-    "If this is your company, your team can show up here." : {
-      "comment" : "People tab of a brand nobody claimed."
     },
     "Internship" : {
       "comment" : "[employment] A type of job."
@@ -238,9 +232,6 @@
     "People" : {
       "comment" : "People at a company."
     },
-    "People at %@ show up once they add it to their profile." : {
-      "comment" : "The value is the company name."
-    },
     "Posted in %@" : {
       "comment" : "Opens the job as the company posted it. The value is a language name."
     },
@@ -276,6 +267,24 @@
     },
     "About the company" : {
       "comment" : "What the company says about itself at the end of a job listing."
+    },
+    "Add it to your page" : {
+      "comment" : "Under “People at Acme show up once they add it to their page.”, to somebody who works there: opens the reader's own page."
+    },
+    "Jobs at %@" : {
+      "comment" : "Opens a company's open jobs. The value is its name."
+    },
+    "People at %@ show up once they add it to their page." : {
+      "comment" : "Under “Nobody here yet”, on the page of a company nobody runs yet. The value is its name."
+    },
+    "People at %@ show up once they prove they work here." : {
+      "comment" : "Under “Nobody here yet”, on a company's page. The value is the company's name."
+    },
+    "People who use %@ show up once they add it to their page." : {
+      "comment" : "Under “Nobody here yet”, on a product's page. The value is its name."
+    },
+    "The jobs you prepare for" : {
+      "comment" : "In the list of what a company sees about someone: which of its jobs they're getting ready for."
     }
   },
   "version" : "1.0"

@@ -61,7 +61,7 @@ private struct VisitorPage: View {
         PersonHeader(
           name: person.name, photo: person.photoUrl, headline: person.now?.value1,
           line: person.line, place: person.place, belt: person.belt?.value1,
-          links: person.links.map(\.url))
+          links: person.links.map(\.url), site: person.addresses.site?.value1)
         if tabs.count > 1 {
           ProfileTabs(name: person.name, tab: Binding(get: { tab }, set: { selected = $0 })) {
             ForEach(tabs, id: \.self) { item in item.title.tag(item) }
@@ -262,7 +262,7 @@ struct PersonReport: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(PeopleStore.self) private var store
   @State private var request = VisitRequest<Bool>()
-  @State private var reason = PeopleSchema.ReportInput.ReasonPayload.impersonation
+  @State private var reason: PeopleSchema.ReportInput.ReasonPayload?
   @State private var words = ""
   let name: String
   let username: String
@@ -272,14 +272,14 @@ struct PersonReport: View {
       Form {
         Picker(selection: $reason) {
           Text("Pretending to be someone", tableName: "People", comment: "Report impersonation.")
-            .tag(PeopleSchema.ReportInput.ReasonPayload.impersonation)
+            .tag(Optional(PeopleSchema.ReportInput.ReasonPayload.impersonation))
           Text("Offensive", tableName: "People", comment: "Report something offensive.").tag(
-            PeopleSchema.ReportInput.ReasonPayload.offensive)
+            Optional(PeopleSchema.ReportInput.ReasonPayload.offensive))
           Text("Spam", tableName: "People", comment: "Report spam.").tag(
-            PeopleSchema.ReportInput.ReasonPayload.spam)
+            Optional(PeopleSchema.ReportInput.ReasonPayload.spam))
           Text(
             "Something else", tableName: "People", comment: "A different reason to report a page."
-          ).tag(PeopleSchema.ReportInput.ReasonPayload.other)
+          ).tag(Optional(PeopleSchema.ReportInput.ReasonPayload.other))
         } label: {
           Text("Reason", tableName: "People", comment: "Why you are reporting this.")
         }.pickerStyle(.inline)
@@ -300,6 +300,7 @@ struct PersonReport: View {
         .bottomBar {
           if request.outcome != true {
             BusyButton(isBusy: request.isRunning) {
+              guard let reason else { return }
               request.run {
                 await store.report(
                   username, project: project,
@@ -308,7 +309,8 @@ struct PersonReport: View {
             } label: {
               Text("Report", tableName: "People")
             }.buttonStyle(.mainAction).disabled(
-              reason == .other && (words.pageWords.isEmpty || words.utf16.count > 1000))
+              reason == nil
+                || reason == .other && (words.pageWords.isEmpty || words.utf16.count > 1000))
           }
         }
     }.onVisitEnd { request.leave() }

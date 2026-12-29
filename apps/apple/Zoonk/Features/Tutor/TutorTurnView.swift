@@ -325,7 +325,7 @@ struct TutorAnswerText: View {
     }
 
     guard case .block(let blockID) = AppLink(url: page) else {
-      return router.open(url: page) ? .handled : .discarded
+      return router.open(url: page) ? .handled : .systemAction(page)
     }
 
     open(blockID: blockID)

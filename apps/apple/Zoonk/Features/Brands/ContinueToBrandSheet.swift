@@ -5,6 +5,7 @@ import SwiftUI
 struct ContinueToBrandSheet: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(\.openURL) private var openURL
+  @Environment(BrandsStore.self) private var brands
   @Environment(SessionStore.self) private var session
 
   /// The person's picture is wider than a symbol, so every row's words start after its width.
@@ -60,6 +61,19 @@ struct ContinueToBrandSheet: View {
             )
           ) {
             symbol("bubble.left")
+          }
+
+          // Whoever opens the sheet has loaded the profile, so the row doesn't arrive late.
+          if brands.profile(slug: company.slug).value?.hasJobs == true {
+            ListRow(
+              Text(
+                "The jobs you prepare for", tableName: "Brands",
+                comment:
+                  "In the list of what a company sees about someone: which of its jobs they're getting ready for."
+              )
+            ) {
+              symbol("briefcase")
+            }
           }
 
           ListRow(Text("Your progress here", tableName: "Brands")) {

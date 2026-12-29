@@ -7,10 +7,29 @@ struct SkillTestScreen: View {
   @Environment(AppRouter.self) private var router
   let route: SkillTestRoute
   @State private var opened: SkillSitting?
+  @State private var visit = Visit()
+
+  private final class Visit {
+    var sittings: [String: Resource<SkillSitting>] = [:]
+  }
+
+  private func sitting(_ id: String) -> Resource<SkillSitting> {
+    visit.sittings.kept(id) { store.sitting(id) }
+  }
 
   var body: some View {
     NavigationStack { screen.lineLimit(nil).navigationBarTitleDisplayMode(.inline) }.id(
-      session.authenticatedSession)
+      session.authenticatedSession
+    ).reopensAfterRelaunch(sitting.map { "/skill-test/\($0)" })
+  }
+
+  private var sitting: String? {
+    if let opened { return opened.id }
+    switch route {
+    case .sitting(let id): return id
+    case .start(let key, let level, _, _):
+      return store.options(key).value?.option(at: level)?.sittingID
+    }
   }
 
   private var screen: some View {
@@ -19,12 +38,12 @@ struct SkillTestScreen: View {
         SkillTestRun(initial: opened)
       } else {
         switch route {
-        case .sitting(let id): read(store.sitting(id)) { SkillTestRun(initial: $0) }
+        case .sitting(let id): read(sitting(id)) { SkillTestRun(initial: $0) }
         case .start(let key, let level, let replacing, let generation):
           read(store.options(key)) { options in
-            if let option = options.options.first(where: { $0.target.level == level }) {
-              if let id = option.openId {
-                read(store.sitting(id)) { SkillTestRun(initial: $0) }
+            if let option = options.option(at: level) {
+              if let id = option.sittingID {
+                read(sitting(id)) { SkillTestRun(initial: $0) }
               } else {
                 SkillTestStart(
                   option: option, options: options, replacing: replacing, generation: generation
@@ -92,7 +111,7 @@ private struct SkillTestStart: View {
   var body: some View {
     let title = option.target.name(option.title)
     let rules = options.passRules
-    let day = option.testedAt ?? option.retryAt
+    let day = option.testedAt
     Group {
       if writing != nil {
         PracticeQuestionsPreparingView(
@@ -112,11 +131,7 @@ private struct SkillTestStart: View {
             if let day {
               HStack(spacing: 16) {
                 DateLeaf(isoDate: PlanDate.today(day))
-                if option.testedAt != nil {
-                  Text("You passed", tableName: "SkillTest")
-                } else {
-                  Text("Your next try", tableName: "SkillTest")
-                }
+                Text("You passed", tableName: "SkillTest")
               }
             } else {
               BigQuantity(
@@ -132,7 +147,9 @@ private struct SkillTestStart: View {
                       Text(
                         "Write", tableName: "SkillTest", comment: "Writing part of a language test."
                       ),
-                      Text("\(words) words", tableName: "Essay", comment: "An answer's word count"))
+                      Text(
+                        "At least \(words) words", tableName: "SkillTest",
+                        comment: "Beside “Write”, before a test: how long the text has to be."))
                   }
                   part(
                     "mic",
@@ -140,13 +157,7 @@ private struct SkillTestStart: View {
                       "Talk", tableName: "SkillTest", comment: "Spoken part of a language test."),
                     Text(verbatim: studyDuration(minutes: rules.callSeconds / 60)))
                 } else {
-                  MeterParts(
-                    parts: Array(repeating: .init(fill: .track), count: rules.courseQuestions),
-                    height: 12
-                  )
-                  .overlay {
-                    MeterTick(share: Double(rules.course) / Double(max(1, rules.courseQuestions)))
-                  }
+                  QuestionMeter(questions: rules.courseQuestions, toPass: rules.course)
                   HStack {
                     Text(verbatim: MockLabels.questionCount(rules.courseQuestions))
                     Spacer()
@@ -158,9 +169,9 @@ private struct SkillTestStart: View {
                   Divider()
                 }
                 Toggle(isOn: $moreTime) {
-                  HStack {
+                  HStack(spacing: 12) {
                     if option.target.isLanguage {
-                      Image(systemName: "timer").accessibilityHidden(true)
+                      Image(systemName: "timer").frame(width: 22).accessibilityHidden(true)
                     }
                     Text(
                       "More time", tableName: "SkillTest",
@@ -258,6 +269,28 @@ private struct SkillTestStart: View {
 func testMinutes(_ minutes: Int) -> String {
   String(
     localized: "\(minutes) min", table: "Voice", locale: .appLanguage, comment: "A task's length")
+}
+
+/// Main's `QuestionMeter`: a part for every question, filled for each one right, and a notch where a
+/// pass is.
+struct QuestionMeter: View {
+  let questions: Int
+  /// Left out before the test, when nothing is done yet.
+  var right: Int?
+  let toPass: Int
+
+  var body: some View {
+    let meter = MeterParts(
+      parts: (0..<questions).map { .init(fill: $0 < right ?? 0 ? .color(.success) : .track) },
+      height: 12
+    ).overlay { MeterTick(share: Double(toPass) / Double(max(1, questions))) }
+    if let right {
+      meter.accessibilityElement(children: .ignore).accessibilityLabel(
+        Text("\(right) of \(questions) right", tableName: "Practice"))
+    } else {
+      meter.accessibilityHidden(true)
+    }
+  }
 }
 
 struct SkillTestHeading: View {

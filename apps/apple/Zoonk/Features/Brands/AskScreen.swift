@@ -57,6 +57,7 @@ struct AskScreen: View {
         .closesTask()
         .barName(Text(verbatim: company?.name ?? ""))
     }
+    .loads(company.map { [brands.profile(slug: $0.slug)] } ?? [], refreshable: false)
     .presentsSheet(isPresented: $asksConsent) {
       if let company {
         ContinueToBrandSheet(

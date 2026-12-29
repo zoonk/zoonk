@@ -4,6 +4,7 @@ enum AccountLinks {
   static let appleAccountAuthorizations = URL(string: "https://support.apple.com/102571")!
   static let blog = URL(string: "https://blog.zoonk.com")!
   static var fairUse: URL { mainPage("/terms#fair-use") }
+  static var pageRules: URL { mainPage("/terms#your-page") }
   static var privacy: URL { mainPage("/privacy") }
   static var privacyWithCompanies: URL { mainPage("/privacy#companies") }
   static var subscription: URL { mainPage("/subscription") }

@@ -29,16 +29,17 @@ public final class SessionStore {
 
       if let user = account?.user, oldValue.account?.user.id == user.id,
         oldValue.account?.user.name != user.name
+          || oldValue.account?.user.username != user.username
       {
-        nameChanged?()
+        profileChanged?()
       }
     }
   }
   /// A purchase, a restore, a web cancellation, StoreKit's updates and the account refresh all
   /// change it here, with or without a window open.
   @ObservationIgnored public var subscriptionChanged: (@MainActor () -> Void)?
-  /// The same learner's name changed, here or on another device.
-  @ObservationIgnored public var nameChanged: (@MainActor () -> Void)?
+  /// The same learner's name or username changed, here or on another device.
+  @ObservationIgnored public var profileChanged: (@MainActor () -> Void)?
 
   private let api: any AccountAPIClient
   private let credentialStore: any SessionCredentialStoring

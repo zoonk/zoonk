@@ -106,17 +106,17 @@ const OWNERS: Record<string, string> = {
     "The plan reveal, which holds its onboarding pane column; Start's request is its own.",
   "Features/Onboarding/UnderstoodView.swift: saving":
     "Leaving the draft's buddy question ends its retry and continuation. The store finishes the write.",
-  "Features/People/OwnPageScreen.swift: reading, request, review":
-    "The page above its split follows the import and shows the result of a save or a review request. LearnerSaves finishes the writes.",
-  "Features/People/PageEditor.swift: request.visit":
+  "Features/People/OwnPageScreen.swift: reading, request, review, switches":
+    "The page above its split follows the import and shows the result of a save, a switch or a review request. LearnerSaves finishes the writes.",
+  "Features/People/PageEditor.swift: request":
     "The edit form in its own sheet. LearnerSaves finishes its edits.",
-  "Features/People/PageEditor.swift: request.visit #2":
+  "Features/People/PageEditor.swift: request #2":
     "The photo sheet. LearnerSaves finishes a change to the photo.",
-  "Features/People/PageEditor.swift: request.visit #3":
+  "Features/People/PageEditor.swift: request #3":
     "The CV sheet starts the import. The page follows it after the sheet closes.",
   "Features/People/PageMissionRow.swift: request":
     "The checklist sheet above Today's panes. LearnerSaves finishes skipping the checklist.",
-  "Features/People/PagePublication.swift: request.visit":
+  "Features/People/PagePublication.swift: request":
     "The publication sheet above the page's split. LearnerSaves finishes the change.",
   "Features/People/PersonScreen.swift: blocking, following":
     "The visitor's page holds both actions above its split. LearnerSaves finishes them.",

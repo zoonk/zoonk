@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import OpenAPIRuntime
 
 typealias SkillSitting = Components.Schemas.SkillTest
 typealias SkillTarget = Components.Schemas.SkillTestTarget
@@ -61,9 +62,16 @@ extension SkillTarget {
   }
 }
 
+extension SkillOptions {
+  func option(at level: String) -> SkillOption? { options.first { $0.target.level == level } }
+}
+
 extension SkillOption {
+  /// The one with its clock running, or the one they didn't pass, which has what to learn first.
+  var sittingID: String? { openId ?? failedId }
+
   func route(replacing: String?) -> SkillTestRoute? {
-    if let openId { return .sitting(openId) }
+    if let sittingID { return .sitting(sittingID) }
     guard let choice = target.choice, let level = target.level else { return nil }
     return .start(choice, level: level, replacing: replacing)
   }
@@ -102,6 +110,46 @@ extension APIClientFactory {
   }
 }
 
+/// What the server wouldn't take is out of step with the sitting: a call where nobody was heard, or
+/// too few words. Reading it again shows where it stands.
+private struct OutOfStep: Error {}
+
+extension APIClientFactory {
+  fileprivate func saveSkillTest(
+    _ action: SkillAction, id: String, token: String
+  ) async throws -> SkillSitting {
+    let client = makeClient(token: token) { status, _ in
+      if status == 401 { throw APIError.unauthorized }
+      if status == 422 { throw OutOfStep() }
+    }
+    do {
+      let next: SkillSitting
+      switch action {
+      case .read, .finish: throw APIError.unavailable
+      case .resume:
+        next = try await client.resumeSkillTest(path: .init(skillTestId: id)).ok.body.json
+      case .talk:
+        next = try await client.submitSkillTestTalk(path: .init(skillTestId: id)).ok.body.json
+      case .text(let text, let done):
+        next = try await client.submitSkillTestText(
+          path: .init(skillTestId: id), body: .json(.init(isDone: done, text: text))
+        ).ok.body.json
+      case .answer(let item, let answer, let duration):
+        let input = Components.Schemas.SkillTestAnswer(
+          answer: try PracticeJSON.recode(answer), durationMs: duration, itemId: item)
+        next = try await client.answerSkillTest(
+          path: .init(skillTestId: id), body: .json(input)
+        ).ok.body.json
+      }
+      return try next.supported()
+    } catch let error as ClientError where error.underlyingError is OutOfStep {
+      throw error.underlyingError
+    } catch {
+      throw requestError(from: error)
+    }
+  }
+}
+
 extension SkillSitting {
   func supported() throws -> Self {
     guard target.level != nil, stage != .unrecognized, next?.value1.format != .unrecognized,
@@ -117,7 +165,6 @@ extension SkillSitting {
   private let cache: AppCache
   private let saves: LearnerSaves
   @ObservationIgnored private var choices: [SkillChoice: Resource<SkillOptions>] = [:]
-  @ObservationIgnored private var tests: [String: Resource<SkillSitting>] = [:]
 
   init(clients: APIClientFactory, cache: AppCache) {
     self.clients = clients
@@ -135,13 +182,13 @@ extension SkillSitting {
     }
   }
 
+  /// For one visit, whose screen keeps it: the next one opening on this one's would show questions
+  /// already answered.
   func sitting(_ id: String) -> Resource<SkillSitting> {
-    tests.kept(id) {
-      cache.resource(audience: .signedIn, domains: [.userSession], maxAge: .zero) {
-        [clients] session in
-        guard let token = session?.bearerToken else { return nil }
-        return try await clients.skillTest(id, token: token)
-      }
+    cache.resource(audience: .signedIn, domains: [.userSession], maxAge: .zero) {
+      [clients] session in
+      guard let token = session?.bearerToken else { return nil }
+      return try await clients.skillTest(id, token: token)
     }
   }
 
@@ -203,26 +250,10 @@ extension SkillSitting {
           }
           return next
         }
-        return try await clients.perform(token: token) { client in
-          let next: SkillSitting
-          switch action {
-          case .read, .finish: throw APIError.unavailable
-          case .resume:
-            next = try await client.resumeSkillTest(path: .init(skillTestId: id)).ok.body.json
-          case .talk:
-            next = try await client.submitSkillTestTalk(path: .init(skillTestId: id)).ok.body.json
-          case .text(let text, let done):
-            next = try await client.submitSkillTestText(
-              path: .init(skillTestId: id), body: .json(.init(isDone: done, text: text))
-            ).ok.body.json
-          case .answer(let item, let answer, let duration):
-            let input = Components.Schemas.SkillTestAnswer(
-              answer: try PracticeJSON.recode(answer), durationMs: duration, itemId: item)
-            next = try await client.answerSkillTest(
-              path: .init(skillTestId: id), body: .json(input)
-            ).ok.body.json
-          }
-          return try next.supported()
+        do {
+          return try await clients.saveSkillTest(action, id: id, token: token)
+        } catch is OutOfStep {
+          return try await clients.skillTest(id, token: token)
         }
       }
     }

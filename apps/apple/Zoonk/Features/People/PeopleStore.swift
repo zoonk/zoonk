@@ -14,6 +14,10 @@ final class PeopleStore {
   private let api: PeopleAPI
   private let cache: AppCache
   private let saves: LearnerSaves
+  /// The file each run reads, named on the page while it's read. One sent from elsewhere has no name.
+  private(set) var cvNames: [String: String] = [:]
+  /// The switches moved and not saved yet, in the order they were.
+  private var moved: [Move] = []
   @ObservationIgnored private var persons: [String: Resource<Person>] = [:]
   @ObservationIgnored private var lists: [PeopleList: Resource<PeopleBatch>] = [:]
   @ObservationIgnored private var ties: [String: Resource<PeopleSchema.PersonTie>] = [:]
@@ -23,6 +27,13 @@ final class PeopleStore {
   struct Item: Hashable, Identifiable {
     let name: String
     let id: String
+  }
+
+  private struct Move {
+    let id: UUID
+    let owner: AuthenticatedSession?
+    let edit: PageEdit
+    let saving: Task<PageIssue?, Never>
   }
 
   init(api: PeopleAPI, cache: AppCache) {
@@ -119,6 +130,62 @@ final class PeopleStore {
     await change { _, _ in edit }
   }
 
+  /// One's own page as last read, with each switch still saving where it was moved to. A read or
+  /// another save landing meanwhile never moves it back.
+  var page: OwnPage? {
+    own.value.map { page in
+      saving.reduce(page) { $1.edit.moving($0) }
+    }
+  }
+
+  /// The code to hold up, unless it may lead to a username they left: one that couldn't be read again
+  /// since a change counts only while it's still where the page opens.
+  var openShare: PeopleSchema.OwnShare? {
+    if let share = share.freshValue { return share }
+    guard let share = share.value, let addresses = own.freshValue?.addresses else { return nil }
+    let open = addresses.siteState == .ready ? addresses.site?.value1 : addresses.page
+    return share.address.value1.url == open?.url ? share : nil
+  }
+
+  var isMoving: Bool { !saving.isEmpty }
+
+  private var saving: [Move] {
+    moved.filter { $0.owner == cache.session.authenticatedSession }
+  }
+
+  /// Shows a switch where it was moved to at once and sends it after the changes made before it. It
+  /// goes on whoever stops waiting for it, and goes back when it isn't taken.
+  func move(_ edit: PageEdit) -> Task<PageIssue?, Never> {
+    let id = UUID()
+    let saving = Task {
+      var issue = await save(edit)
+      if issue == .failed {
+        await own.refresh()
+        if !own.lastReadFailed, let page = own.value, edit.moving(page) == page { issue = nil }
+      }
+      moved.removeAll { $0.id == id }
+      return issue
+    }
+    moved.append(
+      Move(id: id, owner: cache.session.authenticatedSession, edit: edit, saving: saving))
+    return saving
+  }
+
+  /// Waits for the switches still saving: one that hides something and fails would make it public.
+  /// Nothing is published then, nor for a caller that left meanwhile. An answer that got lost says
+  /// nothing of where the page stands, so it's read again.
+  func publish(_ input: PeopleSchema.PagePublicationInput) async -> PageIssue? {
+    var allSaved = true
+    for move in saving where await move.saving.value != nil { allSaved = false }
+    guard !Task.isCancelled else { return .failed }
+    guard allSaved else { return .switchNotSaved }
+    let issue = await save(.publish(input))
+    guard issue == .failed, !Task.isCancelled else { return issue }
+    await own.refresh()
+    if own.value?.state == ._public { return nil }
+    return own.lastReadFailed ? .failed : .stillPrivate
+  }
+
   private func change(_ prepare: @escaping (String, String) async throws -> PageEdit) async
     -> PageIssue?
   {
@@ -150,7 +217,11 @@ final class PeopleStore {
     }
     switch result {
     case .done(let issue): return issue
-    case .failed, .obsolete: return .failed
+    // It may have saved all the same, with only its answer lost.
+    case .failed:
+      own.invalidate()
+      return .failed
+    case .obsolete: return .failed
     }
   }
 
@@ -180,6 +251,7 @@ final class PeopleStore {
       return answer.map { result in
         switch result {
         case .success(let id):
+          cvNames[id] = url.lastPathComponent
           own.update { page in
             var updated = page
             updated.cvGenerationId = id
@@ -194,20 +266,11 @@ final class PeopleStore {
     return .failed
   }
 
-  func followCV(_ id: String) async -> Bool {
-    guard let identity = cache.session.authenticatedSession else { return false }
-    var success = true
-    do {
-      for try await _ in api.clients.generationEvents(id: id, token: identity.bearerToken) {
-        try Task.checkCancellation()
-      }
-    } catch { success = false }
-    guard !Task.isCancelled, cache.session.authenticatedSession == identity,
-      own.value?.cvGenerationId == id
-    else { return true }
+  /// The page again once the run reading its CV ended, filled or not.
+  func readAfterCV() async -> Bool {
     cache.invalidate([.pageMission, .publicPages])
     await own.refresh()
-    return success && !own.lastReadFailed
+    return !own.lastReadFailed
   }
 
   func sendCode(email: String, role: String) async -> Result<String, PageIssue> {
