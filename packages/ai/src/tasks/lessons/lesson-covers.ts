@@ -8,7 +8,7 @@ import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-lan
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { runObjectTask } from "../_utils/run-object-task";
 import pictures from "../drawn-lesson/pictures.prompt.md";
-import { normalizeLessonCovers } from "./_utils/normalize-lesson-covers";
+import { type CoverLesson, normalizeLessonCovers } from "./_utils/normalize-lesson-covers";
 import promptTemplate from "./lesson-covers.prompt.md";
 
 /**
@@ -35,9 +35,11 @@ export type LessonCoversParams = {
   courseTitle: string;
   /** The country the course is set in; null is the language's own. */
   country: string | null;
+  /** The pictures that can be shown; every name in the list without it. */
+  drawn?: ReadonlySet<string>;
   language: string;
   /** In the chapter's order. */
-  lessons: readonly { description: string; title: string }[];
+  lessons: readonly (CoverLesson & { description: string })[];
   practitioner?: boolean;
   targetLanguage?: string | null;
   analytics?: AiGenerationContext;
@@ -133,6 +135,7 @@ export async function generateLessonCovers(params: LessonCoversParams) {
 
   const data = normalizeLessonCovers({
     chapterTitle: params.chapterTitle,
+    drawn: params.drawn,
     lessons: params.lessons,
     raw: result.output,
   });

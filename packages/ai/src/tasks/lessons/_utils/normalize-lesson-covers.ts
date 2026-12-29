@@ -24,32 +24,49 @@ export type LessonCover = {
   setTitle: string | null;
 };
 
-type CoverLesson = { title: string };
+export type CoverLesson = {
+  /** What its cover already shows, which it keeps, so no other lesson of the chapter takes it. */
+  cover?: { picture: string | null; setTitle: string | null };
+  title: string;
+};
 
 const FINAL_PERIOD = /[.。]$/u;
 
 function takePicture({
+  drawn,
   names,
   taken,
 }: {
+  drawn: ReadonlySet<string>;
   names: readonly string[];
   taken: readonly (string | null)[];
 }): string | null {
-  const known = names
-    .map((name) => name.trim().toLowerCase())
-    .filter((name) => LIBRARY_PICTURES.has(name));
-
-  return known.find((name) => !taken.includes(name)) ?? null;
+  const shown = names.map((name) => name.trim().toLowerCase()).filter((name) => drawn.has(name));
+  return shown.find((name) => !taken.includes(name)) ?? null;
 }
 
 /** Every lesson's first choice is settled before any lesson falls back to its next one. */
-function pickPictures(choices: readonly (readonly string[])[]): (string | null)[] {
-  const first = choices.map((names) => takePicture({ names: names.slice(0, 1), taken: [] }));
-  const kept = first.map((name, index) => (first.indexOf(name) === index ? name : null));
+function pickPictures({
+  choices,
+  drawn,
+  lessons,
+}: {
+  choices: readonly (readonly string[])[];
+  drawn: ReadonlySet<string>;
+  lessons: readonly CoverLesson[];
+}): (string | null)[] {
+  const kept = lessons.map(({ cover }) => cover?.picture ?? null);
+  const firstOnly = choices.map((names) => names.slice(0, 1));
 
-  return choices.reduce(
-    (taken, names, index) =>
-      taken[index] ? taken : taken.with(index, takePicture({ names, taken })),
+  return [firstOnly, choices].reduce(
+    (pictures, round) =>
+      round.reduce(
+        (taken, names, index) =>
+          taken[index] || lessons[index]?.cover
+            ? taken
+            : taken.with(index, takePicture({ drawn, names, taken })),
+        pictures,
+      ),
     kept,
   );
 }
@@ -63,47 +80,62 @@ function nameSets({
   lessons: readonly CoverLesson[];
   sets: RawLessonCovers["sets"];
 }): (string | null)[] {
-  const titles = lessons.map((_, index) =>
-    toPlainLine(sets.find((set) => set.from === index + 1)?.title ?? "").replace(FINAL_PERIOD, ""),
+  const titles = lessons.map(({ cover }, index) =>
+    cover
+      ? cover.setTitle
+      : toPlainLine(sets.find((set) => set.from === index + 1)?.title ?? "").replace(
+          FINAL_PERIOD,
+          "",
+        ),
   );
 
-  const keys = titles.map((title) => normalizeString(title));
+  const keys = titles.map((title) => normalizeString(title ?? ""));
+  const kept = new Set(keys.filter((_, index) => lessons[index]?.cover));
   const chapterKey = normalizeString(chapterTitle);
 
   return titles.map((title, index) => {
+    if (lessons[index]?.cover) {
+      return title;
+    }
+
     const key = keys[index] ?? "";
 
     const isTaken =
       key === chapterKey ||
       key === normalizeString(lessons[index]?.title ?? "") ||
+      kept.has(key) ||
       keys.indexOf(key) !== index;
 
     return title && !isTaken ? title : null;
   });
 }
 
-/** Fails when a lesson got no line, which only another draft can write. */
+/** Fails when a lesson without a cover got no line, which only another draft can write. */
 export function normalizeLessonCovers({
   chapterTitle,
+  drawn = LIBRARY_PICTURES,
   lessons,
   raw,
 }: {
   chapterTitle: string;
+  /** The pictures that can be shown. */
+  drawn?: ReadonlySet<string>;
   lessons: readonly CoverLesson[];
   raw: RawLessonCovers;
 }): LessonCover[] {
-  const covers = lessons.map((_, index) => {
+  const covers = lessons.map((lesson, index) => {
     const cover = raw.covers.find((entry) => entry.lesson === index + 1);
     const line = toPlainLine(cover?.line ?? "");
 
-    if (!line) {
+    if (!line && !lesson.cover) {
       throw new Error(`No cover line for lesson ${index + 1} of ${lessons.length}`);
     }
 
     return { line, pictures: cover?.pictures ?? [] };
   });
 
-  const pictures = pickPictures(covers.map((cover) => cover.pictures));
+  const pictures = pickPictures({ choices: covers.map((cover) => cover.pictures), drawn, lessons });
+
   const setTitles = nameSets({ chapterTitle, lessons, sets: raw.sets });
 
   return covers.map(({ line }, index) => ({
