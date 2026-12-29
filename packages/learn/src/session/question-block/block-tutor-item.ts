@@ -1,8 +1,8 @@
 import { getIdeaTutorItem } from "../../mistakes/drill/drill-tutor-item";
 import { type TutorItem } from "../../questions/question-tutor";
 import { type StudyBlockDetail, type StudyQuestion } from "../session-types";
-import { type useBlockDrill } from "./block-question";
 import { type QuestionBlockPhase } from "./question-block-state";
+import { type useBlockDrill } from "./use-block-question-state";
 
 export function getBlockTutorItem({
   blockDrill,

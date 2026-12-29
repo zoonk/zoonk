@@ -66,6 +66,19 @@ function verdict(text: string, correct: boolean) {
   } as Awaited<ReturnType<typeof assessPronunciation>>);
 }
 
+function fromMemory(saysIt: boolean | Error, otherLines: string[] = []) {
+  return {
+    otherLines,
+    saysTheMeaning: vi.fn(async () => {
+      if (saysIt instanceof Error) {
+        throw saysIt;
+      }
+
+      return saysIt;
+    }),
+  };
+}
+
 describe(hearSpokenSentence, () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -346,7 +359,7 @@ describe(hearSpokenSentence, () => {
     const result = await hearSpokenSentence({
       ...recording,
       expected,
-      fromMemory: { otherLines: [] },
+      fromMemory: fromMemory(false),
       language: "sr",
     });
 
@@ -363,7 +376,7 @@ describe(hearSpokenSentence, () => {
     transcribe(heard);
     verdict(expected, true);
 
-    await hearSpokenSentence({ ...recording, expected, fromMemory: { otherLines: [] }, language });
+    await hearSpokenSentence({ ...recording, expected, fromMemory: fromMemory(false), language });
 
     expectJudgedWith(expect.objectContaining({ transcriberHeard: heard }));
   });
@@ -476,11 +489,58 @@ describe(hearSpokenSentence, () => {
     const line = { ...recording, expected: "Хвала вам", language: "sr" };
 
     await expect(
-      hearSpokenSentence({ ...line, fromMemory: { otherLines: ["Хвала"] } }),
+      hearSpokenSentence({ ...line, fromMemory: fromMemory(false, ["Хвала"]) }),
     ).resolves.toMatchObject({
       match: { isCorrect: true, words: [{ status: "correct" }, { status: "missed" }] },
     });
 
     await expect(hearSpokenSentence(line)).resolves.toMatchObject({ match: { isCorrect: false } });
   });
+
+  it("takes other words with the line's meaning from memory, judged once for all who heard them", async () => {
+    transcribers({ first: "Mi scusi, che ora è?", second: "Mi scusi, che ora è." });
+    const memory = fromMemory(true);
+
+    const result = await hearSpokenSentence({
+      ...recording,
+      expected: "Scusi, che ore sono?",
+      fromMemory: memory,
+      language: "it",
+    });
+
+    expect(result.match).toMatchObject({ isCorrect: true, score: 1 });
+    expect(result.match.words.some((word) => word.status !== "correct")).toBe(true);
+    expect(memory.saysTheMeaning).toHaveBeenCalledOnce();
+    expect(assessPronunciation).not.toHaveBeenCalled();
+  });
+
+  it("gives the learner the doubt when nobody could judge other words from memory", async () => {
+    transcribe("Mi scusi, che ora è?");
+
+    await expect(
+      hearSpokenSentence({
+        ...recording,
+        expected: "Scusi, che ore sono?",
+        fromMemory: fromMemory(new Error("no answer")),
+        language: "it",
+      }),
+    ).resolves.toMatchObject({ match: { isCorrect: true } });
+  });
+
+  it.each([
+    ["it", "Ciao, Marco", "Marco, ciao.", undefined],
+    ["ja", "たなかさん、 こんにちは", "こんにちは、田中さん。", "tanaka-san, konnichiwa"],
+  ])(
+    "takes a greeting and a name read in the other order as the line (%s)",
+    async (language, expected, heard, romanization) => {
+      transcribe(heard);
+      readsAloudAs("konnichiwa, tanaka-san");
+
+      const result = await hearSpokenSentence({ ...recording, expected, language, romanization });
+
+      expect(result.match).toMatchObject({ isCorrect: true, score: 1 });
+      expect(result.match.words.every((word) => word.status === "correct")).toBe(true);
+      expect(assessPronunciation).not.toHaveBeenCalled();
+    },
+  );
 });

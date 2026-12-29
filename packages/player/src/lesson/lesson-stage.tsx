@@ -21,12 +21,12 @@ import { LESSON_CONTENT_ID } from "./_utils/lesson-focus";
 import { hasWordBank, isLanguageStep } from "./_utils/lesson-steps";
 import { BoardMissesContext } from "./feedback/board-misses";
 import { LessonSpokenWords, localTake } from "./feedback/lesson-spoken-words";
-import { LessonRecapRow } from "./lesson-aside";
 import { LessonNotice } from "./lesson-notice";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
 import { type LessonPlayerState } from "./lesson-player-state";
 import { type PlayableLibraryStep } from "./lesson-player-types";
 import { usePresentedStep } from "./lesson-prompt";
+import { LessonRecapRow } from "./lesson-recap";
 import { ScreenArrivalContext, useArrivalOf, useScreenArrival } from "./screen-arrival";
 import { LessonStepView } from "./steps/lesson-step-view";
 
@@ -96,7 +96,7 @@ function getShownResult({
 /**
  * A check adds nothing under the question: its verdict is the bottom bar's. What the check judged
  * is marked where the learner answered: on a first miss they fix themselves too, and on the words
- * heard in an answer said out loud, until the learner disputes that take.
+ * heard in a miss said out loud, until the learner disputes that take.
  */
 export function LessonStage({
   isShown,
@@ -161,13 +161,12 @@ export function LessonStage({
         </LessonScreenFrame>
       </ScreenArrivalContext>
 
-      {result?.heard && step.kind === "spokenAnswer" && !result.disputed && (
-        <PlayerContentFrame className="pb-6">
+      {step.kind === "spokenAnswer" && (
+        <PlayerContentFrame className="pb-6 empty:hidden">
           <LessonSpokenWords
-            heard={result.heard}
-            key={result.dispute?.takeId}
+            result={result}
             step={step}
-            take={localTake(result.dispute, isFreshCheck)}
+            take={localTake(result?.dispute, isFreshCheck)}
           />
         </PlayerContentFrame>
       )}

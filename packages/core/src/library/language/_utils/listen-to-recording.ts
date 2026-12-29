@@ -12,19 +12,21 @@ import {
 } from "@zoonk/ai/tasks/language/transcribe-speech";
 import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
+import { toLineKey } from "../../../language/words/find-words";
 import { type SpokenAnswerMatch, matchSpokenAnswer } from "../spoken-answer-match";
 import { firstMatching } from "./first-matching";
 import { type HearInput } from "./judge-recording";
 import { type SoundOfSpeech } from "./sound-of-speech";
-import { compareTranscript } from "./transcript-reading";
+import { allSaid, compareTranscript, flipLine } from "./transcript-reading";
 import { isAnotherSentence } from "./unsaid-line";
 
 export type Listener = {
-  /** Another right way to say a line from memory: right, though not every word of this one. */
   isRight: boolean;
   /** Null when only the recording can tell whether this is the line. */
   match: SpokenAnswerMatch | null;
   saysAnother: boolean;
+  /** Whether it says what a line from memory means, once that's been judged. */
+  saysMeaning?: boolean;
   timings?: TimedWord[];
   transcript: string;
 };
@@ -88,20 +90,22 @@ async function toListener({
   timings?: TimedWord[];
   transcript: string;
 }): Promise<Listener> {
-  const compared = await compareTranscript({
-    expected,
-    heard: transcript,
-    language,
-    romanization,
-    sounds,
-  });
+  const line = { expected, language, romanization };
+  const compared = await compareTranscript({ ...line, heard: transcript, sounds });
+  const flipped = compared?.match.isCorrect ? null : flipLine(line);
 
-  const match = compared?.match ?? null;
+  const saysItFlipped =
+    flipped !== null &&
+    (await compareTranscript({ ...flipped, heard: transcript, sounds }))?.match.isCorrect === true;
+
+  const match = saysItFlipped
+    ? allSaid(matchSpokenAnswer({ expected, heard: transcript, language }))
+    : (compared?.match ?? null);
 
   const saysAnotherLine =
     !match?.isCorrect &&
     fromMemory?.otherLines.some(
-      (line) => matchSpokenAnswer({ expected: line, heard: transcript, language }).isCorrect,
+      (other) => matchSpokenAnswer({ expected: other, heard: transcript, language }).isCorrect,
     );
 
   return {
@@ -113,10 +117,45 @@ async function toListener({
   };
 }
 
+/** Listeners mostly write the same words, which are judged once. */
+class MeaningJudge {
+  private readonly judged = new Map<string, Promise<boolean | undefined>>();
+  private readonly input: HearInput;
+
+  constructor(input: HearInput) {
+    this.input = input;
+  }
+
+  /** Undefined for a line in view, and when nobody could tell. */
+  read({ transcript }: Listener): Promise<boolean | undefined> {
+    const key = toLineKey({ language: this.input.language, text: transcript });
+    const judging = this.judged.get(key) ?? this.judge(transcript);
+    this.judged.set(key, judging);
+    return judging;
+  }
+
+  private async judge(transcript: string): Promise<boolean | undefined> {
+    const { fromMemory } = this.input;
+
+    if (!fromMemory) {
+      return undefined;
+    }
+
+    const { data, error } = await safeAsync(() => fromMemory.saysTheMeaning(transcript));
+
+    if (error) {
+      logWarning("Couldn't judge what a line from memory said", withoutPayload(error));
+    }
+
+    return data ?? undefined;
+  }
+}
+
 /**
  * Three listeners write down the recording at once, none of them told the line, and the first to
- * hear it settles it. Otherwise it's every one that heard words by the time it's `up`, the default
- * transcriber first, whose own answer (`defaultHeard`) is "" for silence and null for a failure.
+ * hear it settles it, or to hear anything else that says what a line from memory means. Otherwise
+ * it's every one that heard words by the time it's `up`, the default transcriber first, whose own
+ * answer (`defaultHeard`) is "" for silence and null for a failure.
  */
 export async function listenToRecording({
   input,
@@ -130,6 +169,7 @@ export async function listenToRecording({
   up: Promise<void>;
 }): Promise<{ defaultHeard: string | null; listeners: Listener[]; right: Listener | null }> {
   const answers: { heard: HeardText | null; listener: Listener | null }[] = [];
+  const meaning = new MeaningJudge(input);
 
   const asked = [transcribe(input), transcribe(input, NO_SPEECH_CHECK_MODEL), recognize(input)];
 
@@ -146,7 +186,14 @@ export async function listenToRecording({
       onDefault(listener);
     }
 
-    return listener;
+    if (!listener || listener.isRight) {
+      return listener;
+    }
+
+    const saysMeaning = await meaning.read(listener);
+    const judged = { ...listener, isRight: saysMeaning === true, saysMeaning };
+    answers[index] = { heard, listener: judged };
+    return judged;
   });
 
   // Started calls are paid for, so they finish and their cost is recorded even when the grade

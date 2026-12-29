@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 import { registerAuthEventSink } from "./auth-events";
 import { reportSignInAfterSessionCreate } from "./db-hooks";
 import { AccountDeletionEmailMismatchError } from "./email-deletion-contract";
-import { createEmailDeletionReauthentication } from "./email-deletion-reauthentication";
 import { createEmailOTPPlugin } from "./email-otp-plugin";
+import { createEmailReauthentication } from "./email-reauthentication";
 import {
   createTestEmail,
   signInAsGuest,
@@ -26,7 +26,7 @@ const otpAuth = betterAuth({
   secret: "auth-events-test-secret-with-enough-entropy",
 });
 
-const reauthorizeEmailForAccountDeletion = createEmailDeletionReauthentication({
+const reauthorizeEmail = createEmailReauthentication({
   rateLimit: { enabled: false },
   storeOTP: "plain",
 });
@@ -130,13 +130,13 @@ describe("sign-in events", () => {
     const sink = vi.fn(() => Promise.resolve());
     registerAuthEventSink(sink);
 
-    await reauthorizeEmailForAccountDeletion({
+    await reauthorizeEmail({
       credentials: { email: deleting, otp: await createSignInCode(deleting) },
       expectedUserId: deletingId,
     });
 
     await expect(
-      reauthorizeEmailForAccountDeletion({
+      reauthorizeEmail({
         credentials: { email: other, otp: await createSignInCode(other) },
         expectedUserId: deletingId,
       }),

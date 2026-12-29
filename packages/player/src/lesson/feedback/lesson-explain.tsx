@@ -10,9 +10,9 @@ import { LessonCitationLine } from "../_components/lesson-citation";
 import { isDrawnBoard } from "../_utils/drawn-steps";
 import { splitQuestionData } from "../_utils/lesson-aside";
 import { isLanguageStep } from "../_utils/lesson-steps";
-import { LessonRecapSection, useHasRecap } from "../lesson-aside";
 import { useLessonPlayerConfig } from "../lesson-player-context";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
+import { LessonRecapSection, useHasRecap } from "../lesson-recap";
 import { WordHints } from "../steps/word-hints";
 import { ExplainAnswer } from "./explain-answer";
 import {

@@ -1925,21 +1925,6 @@ msgctxt "1UJq-y"
 msgid "{year} CE"
 msgstr "{year} d.C."
 
-#: src/components/alphabet-step.tsx
-msgctxt "V08Uj0"
-msgid "In Latin letters"
-msgstr "In caratteri latini"
-
-#: src/components/alphabet-step.tsx
-msgctxt "hd_Nz8"
-msgid "Hiragana"
-msgstr "Hiragana"
-
-#: src/components/alphabet-step.tsx
-msgctxt "74gN_v"
-msgid "Katakana"
-msgstr "Katakana"
-
 #. [alphabet-step] A lesson step that teaches one letter of an alphabet.
 #: src/components/alphabet-step.tsx
 msgctxt "alphabetStep"
@@ -2328,6 +2313,11 @@ msgctxt "7-wGfI"
 msgid "We couldn’t explain it right now. Try again in a moment."
 msgstr "Al momento non riusciamo a darti una spiegazione. Riprova tra poco."
 
+#: src/lesson/feedback/heard-transcript.tsx
+msgctxt "Jj2ROA"
+msgid "What we heard"
+msgstr "Cosa abbiamo sentito"
+
 #: src/lesson/feedback/lesson-key-points.tsx
 msgctxt "YO_0e_"
 msgid "{met} of {total, plural, =0 {# key points} one {# key point} other {# key points}}"
@@ -2337,11 +2327,6 @@ msgstr "{met} su {total, plural, =0 {# punti chiave} one {# punto chiave} other 
 msgctxt "D2EMZM"
 msgid "How to say {word}"
 msgstr "Come dire {word}"
-
-#: src/lesson/feedback/lesson-spoken-words.tsx
-msgctxt "Jj2ROA"
-msgid "What we heard"
-msgstr "Cosa abbiamo sentito"
 
 #. Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way.
 #: src/lesson/feedback/lesson-verdict.tsx
@@ -2423,25 +2408,6 @@ msgstr "Riprova a inviare"
 msgctxt "6LqE-z"
 msgid "Change your answer, then check it again."
 msgstr "Modifica la risposta, poi controllala di nuovo."
-
-#: src/lesson/lesson-aside.tsx
-#: src/lesson/steps/worked-example-content.tsx
-msgctxt "huCHmk"
-msgid "Steps"
-msgstr "Passaggi"
-
-#: src/lesson/lesson-aside.tsx
-#: src/lesson/steps/worked-example-content.tsx
-msgctxt "ZpQ6us"
-msgid "Result"
-msgstr "Risultato"
-
-#. Heading of the panel that recaps the lesson, not a button.
-#: src/lesson/lesson-aside.tsx
-#: src/questions/tutor-dock.tsx
-msgctxt "C9sbYe"
-msgid "From the lesson"
-msgstr "Dalla lezione"
 
 #: src/lesson/lesson-aside.tsx
 msgctxt "aEhjYg"
@@ -2544,6 +2510,25 @@ msgstr "Avanzamento della lezione"
 msgctxt "ZHEKO0"
 msgid "Lesson content"
 msgstr "Contenuto della lezione"
+
+#: src/lesson/lesson-recap.tsx
+#: src/lesson/steps/worked-example-content.tsx
+msgctxt "huCHmk"
+msgid "Steps"
+msgstr "Passaggi"
+
+#: src/lesson/lesson-recap.tsx
+#: src/lesson/steps/worked-example-content.tsx
+msgctxt "ZpQ6us"
+msgid "Result"
+msgstr "Risultato"
+
+#. Heading of the panel that recaps the lesson, not a button.
+#: src/lesson/lesson-recap.tsx
+#: src/questions/tutor-dock.tsx
+msgctxt "C9sbYe"
+msgid "From the lesson"
+msgstr "Dalla lezione"
 
 #: src/lesson/lesson-screen-menu.tsx
 msgctxt "_fpJc0"

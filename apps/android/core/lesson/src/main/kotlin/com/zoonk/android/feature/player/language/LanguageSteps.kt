@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
@@ -464,7 +465,7 @@ private fun AlphabetView(
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(content.readingAid, style = MaterialTheme.typography.titleLarge)
+                Text(content.readingAid, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Medium))
                 Text(
                     content.pronunciation,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

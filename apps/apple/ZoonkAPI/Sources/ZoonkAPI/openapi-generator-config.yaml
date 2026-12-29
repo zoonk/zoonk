@@ -93,6 +93,10 @@ filter:
     - createMistakePracticeAnswer
     - createMistakePracticeCompletion
     - createMockQuestion
+    - createPasskey
+    - createPasskeyAttempt
+    - createPasskeySession
+    - createPasskeySignInAttempt
     - createPlacementAnswer
     - createPlacementSitting
     - createPlanBasesAdvice
@@ -120,6 +124,7 @@ filter:
     - deleteCurrentUser
     - deleteMemoryFact
     - deleteOwnMindMap
+    - deletePasskey
     - deleteSaying
     - dismissGoalUploadRequest
     - disputeSpokenTake
@@ -238,6 +243,7 @@ filter:
     - listGoalMindMaps
     - listMocks
     - listOwnMindMaps
+    - listPasskeys
     - listPronunciationReviews
     - listReadyLessons
     - listSavedLessons
@@ -301,4 +307,5 @@ filter:
     - updateMistakePracticePlace
     - updateMemoryFact
     - updateOwnLevel
+    - updatePasskey
     - updateSaying

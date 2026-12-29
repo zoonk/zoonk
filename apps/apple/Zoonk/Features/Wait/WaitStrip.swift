@@ -18,16 +18,14 @@ struct WaitPanel<Content: View>: View {
 /// estimate is nearly spent, where another minute would be a promise.
 enum WaitEstimate {
   /// Main's `useMinutesLeft`: what's left of a wait that usually takes `seconds`, read from its
-  /// ring's share. The ring only eases toward its end, so once the usual time since the wait began
-  /// has passed by the clock, no time is shown.
+  /// ring's share and never under a minute. The ring only eases toward its end, so it's the clock
+  /// that says the usual time since the wait began has passed: nil from then on.
   static func minutesLeft(seconds: Double, share: Double, since: Date, at date: Date) -> Int? {
-    let left = seconds * (1 - share)
-
-    guard date < since.addingTimeInterval(seconds), left >= 15 else {
+    guard date < since.addingTimeInterval(seconds) else {
       return nil
     }
 
-    return Int((left / 60).rounded(.up))
+    return max(1, Int((seconds * (1 - share) / 60).rounded(.up)))
   }
 
   /// Main's `useAnimatedProgress`: toward almost done over the wait's usual time.

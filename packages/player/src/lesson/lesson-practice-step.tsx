@@ -4,7 +4,7 @@ import { VerdictExplain, VerdictExplainPanel } from "@zoonk/learn/_components/ve
 import { type LessonPracticeRenderer } from "@zoonk/learn/mistakes/mistake-practice-run";
 import { isDisputed } from "@zoonk/learn/speech/spoken-dispute";
 import { BottomBarBand } from "@zoonk/ui/components/bottom-bar-band";
-import { useMemo, useState } from "react";
+import { type ComponentType, useMemo, useState } from "react";
 import { LessonPicturesProvider } from "./_components/lesson-pictures";
 import { fromServerCheck, fromSpokenGrade } from "./_utils/lesson-results";
 import { hasWordBank } from "./_utils/lesson-steps";
@@ -29,26 +29,40 @@ import {
   type PlayableLibraryStep,
 } from "./lesson-player-types";
 import { LessonPrompt } from "./lesson-prompt";
-import { LessonStepView } from "./steps/lesson-step-view";
+import { type LessonStepViewProps } from "./steps/lesson-step-view-props";
 import { NO_EXAMPLE_LINES } from "./use-example-lines";
 import { useNotebookWork } from "./use-notebook-work";
-import { preloadActivityCanvas } from "./use-preload-activity-canvases";
 import { useUnplayable } from "./use-unplayable";
 
 type Props = Parameters<LessonPracticeRenderer>[0] &
   Pick<LessonPlayerAdapters, "runCode"> & {
+    /** Draws the screen, so a host whose steps are all of a few kinds loads only those. */
+    StepView: ComponentType<LessonStepViewProps>;
     /** Called where the learner can neither say nor hear what the screen asks today. */
     onUnplayable?: () => void;
     takeAudio?: Blob;
   };
 
-export function preloadLessonPractice(lesson: Props["lesson"]) {
-  preloadActivityCanvas(lesson.step);
-}
-
 function idle() {
   return null;
 }
+
+/** What only a whole lesson can do. */
+const NOT_HERE = {
+  engage: idle,
+  explainFirst: idle,
+  finishDrawnPlay: idle,
+  goBack: idle,
+  knowThis: idle,
+  restoreSkipped: idle,
+  retryCompletion: idle,
+  retryStart: idle,
+  skipSpeaking: idle,
+  skipSteps: idle,
+  startPractice: idle,
+  startRecording: idle,
+  tryAgain: idle,
+} satisfies Partial<LessonPlayerActions>;
 
 const NO_ADAPTERS: LessonPlayerAdapters = {
   checkStep: async () => ({ status: "refused" }),
@@ -127,6 +141,7 @@ function PracticeVerdict({
 }
 
 function PracticeStepScreen({
+  StepView,
   disabled,
   graded,
   notebook,
@@ -135,7 +150,7 @@ function PracticeStepScreen({
   selected,
   step,
   takeAudio,
-}: Pick<Props, "onUnplayable"> & {
+}: Pick<Props, "StepView" | "onUnplayable"> & {
   disabled: boolean;
   graded: LessonStepResult | null;
   notebook: Notebook;
@@ -152,7 +167,7 @@ function PracticeStepScreen({
   return (
     <>
       <BoardMissesContext value={setBoardMisses}>
-        <LessonStepView
+        <StepView
           answer={selected}
           isLocked={disabled || graded !== null}
           key={reveal ? "revealed" : "answer"}
@@ -161,14 +176,11 @@ function PracticeStepScreen({
           step={step}
         />
       </BoardMissesContext>
-      {graded?.heard && step.kind === "spokenAnswer" && !graded.disputed && (
-        <LessonSpokenWords
-          heard={graded.heard}
-          key={graded.dispute?.takeId ?? step.id}
-          step={step}
-          take={localTake(graded.dispute) ?? takeAudio}
-        />
-      )}
+      <LessonSpokenWords
+        result={graded}
+        step={step}
+        take={localTake(graded?.dispute) ?? takeAudio}
+      />
       {verdict && <PracticeVerdict {...notebook} boardMisses={boardMisses} shown={verdict} />}
     </>
   );
@@ -235,6 +247,7 @@ export function LessonPracticeStep(props: Props) {
   };
 
   const actions: LessonPlayerActions = {
+    ...NOT_HERE,
     check: () => {
       if (selected) {
         onCheck(selected);
@@ -250,10 +263,6 @@ export function LessonPracticeStep(props: Props) {
     disputeSpokenAnswer: onDispute,
     dontKnow: onDontKnow,
     editPractice: work.editPractice,
-    engage: idle,
-    explainFirst: idle,
-    finishDrawnPlay: idle,
-    goBack: idle,
     hintShown: (_, count) => {
       props.onHintShown?.();
       setHelped([step.id]);
@@ -263,18 +272,9 @@ export function LessonPracticeStep(props: Props) {
         setShown(count);
       }
     },
-    knowThis: idle,
-    restoreSkipped: idle,
-    retryCompletion: idle,
-    retryStart: idle,
     selectAnswer: (_id, next) => work.select(next),
-    skipSpeaking: idle,
-    skipSteps: idle,
     skipWriting: onDontKnow,
-    startPractice: idle,
-    startRecording: idle,
     submitSpokenAnswer: (input) => onRecord?.({ ...input, ...readMemoryHelp({ helped, step }) }),
-    tryAgain: idle,
   };
 
   return (
@@ -318,6 +318,7 @@ export function LessonPracticeStep(props: Props) {
           >
             <LessonPrompt step={step}>
               <PracticeStepScreen
+                StepView={props.StepView}
                 disabled={disabled}
                 graded={graded}
                 notebook={{ explainBar, notes, verdictEnd }}

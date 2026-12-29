@@ -25,7 +25,7 @@ import { LessonQuestionNavigationContext } from "./lesson-question-navigation";
 import { useLessonQuestionController } from "./lesson-question-provider";
 import { type OfferedSuggestion } from "./lesson-question-state";
 import { QuestionThread, TutorWelcome } from "./lesson-question-thread";
-import { type TutorBuddy, useTutorBuddy } from "./tutor-buddy";
+import { type TutorBuddy, useTutorBuddy } from "./tutor-buddy-context";
 import { TutorSuggestions, useOffersSuggestions } from "./tutor-suggestions";
 import { type LessonQuestionController } from "./use-lesson-questions";
 import { useTutorSuggestions } from "./use-tutor-suggestions";

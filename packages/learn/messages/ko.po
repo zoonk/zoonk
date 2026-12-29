@@ -263,6 +263,7 @@ msgstr "학습한 것"
 #: src/mind-maps/own-map-parts.tsx
 #: src/onboarding/guest-lesson-ending.tsx
 #: src/reminders/reminders-screen.tsx
+#: src/session/story/use-beat-choice.ts
 #: src/tools/tool-attachments.tsx
 msgctxt "d82w2J"
 msgid "Create a free account"
@@ -342,7 +343,8 @@ msgstr "{days, plural, other {약 #일 남았어요}}"
 #: src/questions/test-out-result.tsx
 #: src/session/lesson-moment.tsx
 #: src/session/next-stop-bar.tsx
-#: src/session/question-block/question-block.tsx
+#: src/session/question-block/question-block-frame.tsx
+#: src/session/story/late-session-story.tsx
 #: src/session/story/result-story.tsx
 #: src/syllabus/subject-write-bar.tsx
 #: src/today/today-action.tsx
@@ -953,7 +955,7 @@ msgstr "확인"
 
 #. [finish-button] Completes an activity, submits answers, or closes the summary.
 #: src/_components/question-actions.tsx
-#: src/session/question-block/block-finish-ready.tsx
+#: src/session/question-block/block-finish.tsx
 msgctxt "2O2sfp"
 msgid "Finish"
 msgstr "완료"
@@ -2844,7 +2846,7 @@ msgstr "트릭스터 승리"
 #: src/mistakes/mistake-practice-run.tsx
 #: src/mock/mock-review-row.tsx
 #: src/questions/choice-questions-run.tsx
-#: src/session/question-block/question-block.tsx
+#: src/session/question-block/question-block-frame.tsx
 #: src/writing/writing-feedback-menu.tsx
 msgctxt "xOcdty"
 msgid "Question options"
@@ -4189,6 +4191,7 @@ msgstr "아직 설명을 준비하고 있어요."
 
 #: src/explain/explain-waiting.tsx
 #: src/mock/mock-frame.tsx
+#: src/onboarding/steps/plan-wait.tsx
 msgctxt "fL_sD1"
 msgid "This is taking longer than usual."
 msgstr "평소보다 시간이 더 걸리고 있어요."
@@ -9387,6 +9390,18 @@ msgid "About {time} to prepare"
 msgstr "준비하는 데 약 {time}"
 
 #: src/onboarding/goal-overview.tsx
+#: src/onboarding/steps/plan-wait.tsx
+msgctxt "L8oQfC"
+msgid "Try your first lesson to see how it works."
+msgstr "첫 레슨을 해 보고 어떻게 진행되는지 알아보세요."
+
+#: src/onboarding/goal-overview.tsx
+#: src/onboarding/steps/plan-wait.tsx
+msgctxt "HgA9pO"
+msgid "Only your first lesson takes a while. I’ll get your next lessons ready while you study."
+msgstr "첫 레슨만 준비하는 데 시간이 조금 걸려요. 공부하는 동안 다음 레슨을 준비해 둘게요."
+
+#: src/onboarding/goal-overview.tsx
 msgctxt "wN6Jlw"
 msgid "I’m {name}, and I’ll use your answers to choose lessons that fit what you need to practice."
 msgstr "저는 {name}예요. 답변을 바탕으로 연습이 필요한 내용에 맞는 레슨을 고를게요."
@@ -9836,16 +9851,6 @@ msgstr "첫 레슨을 만들고 있어요"
 msgctxt "Rj4KjJ"
 msgid "Questions for later"
 msgstr "나중에 답할 질문"
-
-#: src/onboarding/steps/plan-wait.tsx
-msgctxt "HgA9pO"
-msgid "Only your first lesson takes a while. I’ll get your next lessons ready while you study."
-msgstr "첫 레슨만 준비하는 데 시간이 조금 걸려요. 공부하는 동안 다음 레슨을 준비해 둘게요."
-
-#: src/onboarding/steps/plan-wait.tsx
-msgctxt "L8oQfC"
-msgid "Try your first lesson to see how it works."
-msgstr "첫 레슨을 해 보고 어떻게 진행되는지 알아보세요."
 
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "G8fPIa"

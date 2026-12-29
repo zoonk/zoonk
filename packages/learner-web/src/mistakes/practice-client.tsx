@@ -23,21 +23,17 @@ import {
 } from "./practice-actions";
 
 function loadLessonPractice() {
-  return import("@zoonk/player/lesson/lesson-practice-step");
+  return import("@zoonk/player/lesson/notebook-step");
 }
 
-const LessonPracticeStep = dynamic(() =>
-  loadLessonPractice().then((module) => module.LessonPracticeStep),
-);
+const NotebookStep = dynamic(() => loadLessonPractice().then((module) => module.NotebookStep));
 
 function preloadLessons(practice: PracticeBatch["practice"]) {
   const lessons = practice.flatMap(({ lesson }) => (lesson ? [lesson] : []));
 
   if (lessons.length > 0) {
     void loadLessonPractice()
-      .then(({ preloadLessonPractice }) =>
-        lessons.forEach((lesson) => preloadLessonPractice(lesson)),
-      )
+      .then(({ preloadNotebookStep }) => lessons.forEach((lesson) => preloadNotebookStep(lesson)))
       .catch(() => null);
   }
 }
@@ -165,7 +161,7 @@ export function MistakePracticeClient({
       practice={practice}
       progress={progress}
       roundId={roundId}
-      renderLesson={(props) => <LessonPracticeStep {...props} runCode={requestCodeRun} />}
+      renderLesson={(props) => <NotebookStep {...props} runCode={requestCodeRun} />}
       trueFalseLabels={trueFalseLabels}
       tutor={questionTutor}
     />

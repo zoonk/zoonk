@@ -6,6 +6,7 @@ export type QueueRecord = {
   command: string;
   deferred?: string;
   ranSec?: number;
+  startedBeside?: number;
   waitedSec: number;
 };
 

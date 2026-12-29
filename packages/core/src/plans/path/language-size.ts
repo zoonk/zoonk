@@ -2,7 +2,7 @@ import { MAX_SITUATION_LESSONS } from "@zoonk/ai/tasks/curriculum/_utils/skill-l
 import { type CourseLevel, type GoalKind } from "@zoonk/db";
 import { CEFR_LEVELS, type CefrLevel, parseCefrScore } from "@zoonk/utils/cefr";
 import { type LanguageStart, getCefrHours } from "../../language/aims/language-aims";
-import { AIM_BANDS, isBelowStart } from "../../language/aims/language-bands";
+import { AIM_BANDS, countPassedChapters } from "../../language/aims/language-bands";
 import { getBandRank } from "../../learner/placement/placement-graph";
 import {
   type PlanGraph,
@@ -21,6 +21,38 @@ function getBandAt(hours: number): CourseLevel {
   return BAND_ORDER.find((band) => reaches(band)) ?? "advanced";
 }
 
+/** By situation, its place in the course, or null when it comes before a learner past A1 starts. */
+type CourseStart = ReadonlyMap<string, number | null>;
+
+/**
+ * The beginner situations a learner past A1 passes over. The course decides, so their plan and their
+ * first lesson start in one place, and a situation it has no chapter for yet goes by its own level.
+ * A course nobody has outlined leaves it to the order of the graph its chapters will be written from.
+ */
+function listPassedInBand({
+  cefrLevels,
+  courseStart,
+  skillIds,
+}: {
+  cefrLevels: ReadonlyMap<string, CefrLevel>;
+  courseStart: CourseStart;
+  skillIds: readonly string[];
+}): Set<string> {
+  if (courseStart.size > 0) {
+    const isPassed = (id: string) =>
+      courseStart.has(id) ? courseStart.get(id) === null : cefrLevels.get(id) === "A1";
+
+    return new Set(skillIds.filter((id) => isPassed(id)));
+  }
+
+  const levels = skillIds.map((id) => {
+    const level = cefrLevels.get(id);
+    return level ? [level] : [];
+  });
+
+  return new Set(skillIds.slice(0, countPassedChapters(levels)));
+}
+
 /**
  * Situations the plan sets aside: those in bands above the aim's, so a trip course never reaches
  * C1 conversations, and those before the learner's start when there's something past them to plan. A
@@ -30,6 +62,7 @@ function listLeftOut({
   aim,
   bandOf,
   cefrLevels,
+  courseStart,
   coveredKept,
   graph,
   settledSkillIds,
@@ -39,6 +72,7 @@ function listLeftOut({
   aim: number;
   bandOf: (skill: PlanGraphSkill) => CourseLevel;
   cefrLevels: ReadonlyMap<string, CefrLevel>;
+  courseStart: CourseStart;
   /** Situations kept before the start, such as ones the learner began. */
   coveredKept: ReadonlySet<string>;
   graph: PlanGraph;
@@ -52,14 +86,23 @@ function listLeftOut({
     stopsAtAim && getBandRank(bandOf(skill)) > ceiling && !settledSkillIds.has(skill.skillId);
 
   const startBand = AIM_BANDS[start];
-  const bandFirst = graph.skills.find((skill) => bandOf(skill) === startBand);
+
+  const passed =
+    start === "A2"
+      ? listPassedInBand({
+          cefrLevels,
+          courseStart,
+          skillIds: graph.skills.flatMap((skill) =>
+            bandOf(skill) === startBand ? [skill.skillId] : [],
+          ),
+        })
+      : new Set<string>();
 
   const isBeforeStart = (skill: PlanGraphSkill) => {
     const band = bandOf(skill);
 
     if (band === startBand) {
-      const level = cefrLevels.get(skill.skillId);
-      return isBelowStart({ isBandFirst: skill === bandFirst, level, start });
+      return passed.has(skill.skillId);
     }
 
     return band !== "overview" && getBandRank(band) < getBandRank(startBand);
@@ -107,6 +150,34 @@ function capSituations({
   };
 }
 
+/**
+ * The situations the course has chapters for, in its order: a learner who starts inside a band would
+ * otherwise get an easy errand from its end second, where their own graph lists it. Any other keeps
+ * its place among them.
+ */
+function followCourse({
+  courseStart,
+  graph,
+}: {
+  courseStart: CourseStart;
+  graph: PlanGraph;
+}): PlanGraph {
+  const placeOf = (skill: PlanGraphSkill) => courseStart.get(skill.skillId) ?? null;
+
+  const inOrder = graph.skills
+    .filter((skill) => placeOf(skill) !== null)
+    .toSorted((one, other) => (placeOf(one) ?? 0) - (placeOf(other) ?? 0))
+    .values();
+
+  return {
+    ...graph,
+    skills: graph.skills.map((skill) => {
+      const next = placeOf(skill) === null ? null : inOrder.next().value;
+      return next ? { ...next, round: skill.round } : skill;
+    }),
+  };
+}
+
 function markPastLevel({ covered, graph }: { covered: ReadonlySet<string>; graph: PlanGraph }) {
   return {
     ...graph,
@@ -124,6 +195,7 @@ function markPastLevel({ covered, graph }: { covered: ReadonlySet<string>; graph
 export function sizeLanguageGraph({
   bands,
   cefrLevels = new Map(),
+  courseStart = new Map(),
   goal,
   graph: given,
   keepSkillIds = new Set(),
@@ -133,6 +205,7 @@ export function sizeLanguageGraph({
 }: {
   bands: ReadonlyMap<string, CourseLevel | null>;
   cefrLevels?: ReadonlyMap<string, CefrLevel>;
+  courseStart?: CourseStart;
   goal: { kind: GoalKind };
   graph: PlanGraph;
   /** Situations that stay planned below the learner's level, such as ones they started. */
@@ -147,7 +220,10 @@ export function sizeLanguageGraph({
     return { graph: given, planned: given };
   }
 
-  const graph = capSituations({ graph: given, settledSkillIds });
+  const graph = followCourse({
+    courseStart,
+    graph: capSituations({ graph: given, settledSkillIds }),
+  });
 
   // Without an aim, every band from the learner's start on is planned.
   const aimScore = parseCefrScore(state.goal.aim);
@@ -159,6 +235,7 @@ export function sizeLanguageGraph({
     aim,
     bandOf,
     cefrLevels,
+    courseStart,
     coveredKept: new Set([...settledSkillIds, ...keepSkillIds]),
     graph,
     settledSkillIds,

@@ -168,12 +168,12 @@ struct LessonPracticeStep<Lead: View, Hints: View, Second: View, Ask: View>: Vie
       content(.turn)
       hints
 
-      if case .spokenAnswer(let content, _) = step.content, let heard = state.currentResult?.heard,
-        sending.dispute?.isDisputed != true
+      if case .spokenAnswer(let content, _) = step.content, let result = state.currentResult,
+        let heard = result.heard, !result.isCorrect, sending.dispute?.isDisputed != true
       {
         LessonSpokenWordsView(
           heard: heard, language: content.language, needsSound: content.romanization != nil,
-          transcript: state.currentResult?.answerText,
+          transcript: result.answerText,
           take: sending.dispute?.localTake ?? sending.take)
       }
     } actions: {

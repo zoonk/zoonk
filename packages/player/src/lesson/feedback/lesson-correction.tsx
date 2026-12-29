@@ -149,6 +149,8 @@ export function useVisibleCorrection({ result, step }: ShownVerdict) {
     result.correctAnswer &&
     (step.kind === "check" ||
       step.kind === "hook" ||
+      step.kind === "multipleChoice" ||
+      step.kind === "translation" ||
       (step.kind === "activity" && step.content.check.kind === "choice"));
 
   useEffect(() => {
@@ -169,7 +171,8 @@ export function useVisibleCorrection({ result, step }: ShownVerdict) {
       !content ||
       !bar ||
       !row ||
-      option?.textContent?.replaceAll("\u00A0", " ") !== result.correctAnswer
+      option?.textContent?.replaceAll("\u00A0", " ").replaceAll("\u2060", "") !==
+        result.correctAnswer
     ) {
       return;
     }

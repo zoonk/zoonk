@@ -1,14 +1,13 @@
 "use client";
 
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
-import { Button } from "@zoonk/ui/components/button";
+import { QUIET_ACTION_LINK_CLASS } from "@zoonk/ui/components/quiet-action";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ReactNode } from "react";
 import { EnterButton } from "../_components/enter-button";
 import { Eyebrow } from "../_components/eyebrow";
 import { CLEAR_OF_PINNED_ACTIONS_CLASS } from "../_components/pinned-actions";
 import { ChangeSaveError } from "../_components/save-error";
-import { OTHER_ACTION_CLASS, OTHER_ACTION_LINK_CLASS } from "../_components/task-action-class";
 import { TaskActionBar, TaskActions } from "../_components/task-layout";
 import { ignoreRepeatClick } from "../_utils/use-press-guard";
 import { OnboardingBarRow } from "./onboarding-bar";
@@ -159,10 +158,7 @@ export function OnboardingTitle({ children, className, ...props }: React.Compone
 
   return (
     <h1
-      className={cn(
-        "text-title wrap-break-word hyphens-auto outline-none [hyphenate-limit-chars:12]",
-        className,
-      )}
+      className={cn("text-title long-words outline-none", className)}
       data-slot="onboarding-title"
       tabIndex={-1}
       {...props}
@@ -289,20 +285,6 @@ export function OnboardingPrimaryButton({
   return <EnterButton {...props}>{children}</EnterButton>;
 }
 
-/** The other action, before the main one and quiet beside it: Skip, Later, Play lesson 1, See plan. Never outlined. */
-export function OnboardingSecondaryButton({
-  className,
-  ...props
-}: Omit<React.ComponentProps<typeof Button>, "size" | "variant">) {
-  return (
-    <Button
-      className={cn(OTHER_ACTION_CLASS, className)}
-      focusableWhenDisabled
-      size="xl"
-      variant="ghost"
-      {...props}
-    />
-  );
-}
+export { QuietAction as OnboardingSecondaryButton } from "@zoonk/ui/components/quiet-action";
 
-export const ONBOARDING_ACTION_LINK_CLASS = { other: OTHER_ACTION_LINK_CLASS } as const;
+export const ONBOARDING_ACTION_LINK_CLASS = { other: QUIET_ACTION_LINK_CLASS } as const;

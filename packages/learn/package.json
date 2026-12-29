@@ -316,6 +316,7 @@
     "./session/next-stop-words": "./src/session/next-stop-words.tsx",
     "./session/pending-moment": "./src/session/pending-moment.tsx",
     "./session/question-block/question-block": "./src/session/question-block/question-block.tsx",
+    "./session/question-block/screen-block": "./src/session/question-block/screen-block.tsx",
     "./session/session-shell": "./src/session/session-shell.tsx",
     "./session/session-types": "./src/session/session-types.ts",
     "./session/set-stops": "./src/session/set-stops.ts",

@@ -147,6 +147,7 @@ async function createChapterGuest(browser: Browser) {
     first: first.lesson,
     firstItemId: firstItem?.id ?? "",
     page,
+    userId,
   };
 }
 
@@ -215,10 +216,10 @@ test.describe("Library lesson player", () => {
       .toStrictEqual({ correctAnswers: 2 });
   });
 
-  test("a guest can sign up from the first lesson's reminder and return to reminders in Portuguese", async ({
+  test("a guest who signs up from the first lesson's reminder keeps the time they picked, in Portuguese", async ({
     browser,
   }) => {
-    const { context, first, page } = await createChapterGuest(browser);
+    const { context, first, page, userId } = await createChapterGuest(browser);
 
     try {
       await page.goto(`/pt/learn/${first.id}`);
@@ -227,9 +228,22 @@ test.describe("Library lesson player", () => {
       await expect(page.getByRole("heading", { name: "Aula concluída" })).toBeVisible();
 
       await primary(page, /^Continuar/u).click();
-      const signUp = page.getByRole("main").getByRole("link", { name: "Criar uma conta grátis" });
 
-      await expect(signUp).toHaveAttribute("href", "/pt/login?next=%2Fpt%2Fsettings%2Freminders");
+      const login = page.waitForRequest(
+        (request) => new URL(request.url()).pathname === "/pt/login",
+      );
+
+      await page.getByRole("main").getByRole("combobox").selectOption("06:45");
+
+      await primary(page, /^Criar uma conta grátis/u)
+        .last()
+        .click();
+
+      expect(new URL((await login).url()).searchParams.get("next")).toBe("/pt/today");
+
+      await expect(db.query.studyReminders.findFirst({ where: { userId } })).resolves.toMatchObject(
+        { emailOn: true, locale: "pt", time: "06:45" },
+      );
     } finally {
       await context.close();
     }

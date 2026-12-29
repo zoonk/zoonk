@@ -14,6 +14,7 @@ import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.BuildConfig
 import com.zoonk.android.data.ClientVersion
 import com.zoonk.android.data.ContentWritingWait
+import com.zoonk.android.data.DevicePasskeys
 import com.zoonk.android.data.DeviceRestoreKeys
 import com.zoonk.android.data.DraftStore
 import com.zoonk.android.data.EncryptedSessionCredentials
@@ -23,6 +24,7 @@ import com.zoonk.android.data.LiveGenerationSource
 import com.zoonk.android.data.LiveLearningProfileApi
 import com.zoonk.android.data.LiveSessionApi
 import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.Passkeys
 import com.zoonk.android.data.PrivateImages
 import com.zoonk.android.data.RestoreKeys
 import com.zoonk.android.data.SessionApi
@@ -41,6 +43,8 @@ import com.zoonk.android.data.shownLanguage
 import com.zoonk.android.data.shownLocale
 import com.zoonk.android.feature.account.AccountStore
 import com.zoonk.android.feature.account.LiveAccountApi
+import com.zoonk.android.feature.account.LivePasskeyApi
+import com.zoonk.android.feature.account.PasskeyStore
 import com.zoonk.android.feature.account.PlayIntegrity
 import com.zoonk.android.feature.activities.code.ActivityHints
 import com.zoonk.android.feature.activities.code.CodeLanguageStore
@@ -317,6 +321,7 @@ class AppContainer private constructor(
     val ownMindMaps = OwnMindMapStore(LiveOwnMindMapApi(api), cache)
 
     val account = AccountStore(LiveAccountApi(api), sessions, cache)
+    val passkeys = PasskeyStore(LivePasskeyApi(api), if (preview == null) DevicePasskeys(context) else Passkeys.None, sessions, cache)
     val memory = MemoryStore(LiveMemoryApi(api), cache)
     val profileQuestions = ProfileQuestionsStore(LiveProfileQuestionsApi(api), cache)
     val sayings = SayingsStore(api, cache)
@@ -599,4 +604,8 @@ private object NoStoredSession : SessionCredentials {
     override suspend fun restoreChecked() = true
 
     override suspend fun markRestoreChecked() = Unit
+
+    override suspend fun lastLogin(): com.zoonk.android.data.LoginMethod? = null
+
+    override suspend fun writeLastLogin(method: com.zoonk.android.data.LoginMethod?) = Unit
 }

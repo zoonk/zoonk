@@ -61,13 +61,11 @@ export async function runLogged({
   args,
   checkout,
   cwd = ".",
-  environment,
   log,
 }: {
   args: string[];
   checkout: string;
   cwd?: string;
-  environment: NodeJS.ProcessEnv;
   log: string;
 }): Promise<number> {
   const stream = createWriteStream(log, { flags: "a" });
@@ -78,7 +76,7 @@ export async function runLogged({
     args: [...pnpm.args, ...args],
     command: pnpm.command,
     currentDirectory: join(checkout, cwd),
-    environment,
+    environment: process.env,
     stdio: ["ignore", stream, stream],
   });
 

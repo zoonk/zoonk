@@ -110,6 +110,8 @@ Production and sandbox synchronization require `APPLE_IAP_APP_ID`, `APPLE_IAP_IS
 
 Start the repository with `pnpm dev`. The development launcher writes the printed clone-specific API URL to an ignored Xcode configuration file, so the next Debug build connects to the correct local API automatically. To try the web app on a physical device, open the [Vercel preview](../../.github/DEPLOYMENTS.md#preview-behavior) in its browser. Open the printed Mailbox URL after requesting an email code to read the local OTP. Debug builds fall back to `http://localhost:4000` when no generated configuration exists, which matches `pnpm dev:direct`; `ZOONK_API_BASE_URL` remains available as a one-off Xcode scheme override.
 
+A passkey needs a public address that names the app: [real passkeys on a local build](../../.agents/guides/real-passkeys.md).
+
 Real live calls on an iOS simulator can abort the app while its audio starts (`AURemoteIO::Initialize` RPC timeout). Check live calls on a physical iPhone, and screen states with a faked call.
 
 ## Localization

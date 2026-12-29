@@ -2,7 +2,7 @@
 
 import { createContext, use, useState } from "react";
 import { PlayerInteractionContext } from "../player-context";
-import { useTutorBuddy } from "../questions/tutor-buddy";
+import { useTutorBuddy } from "../questions/tutor-buddy-context";
 import { useLessonPlayer } from "./lesson-player-context";
 
 type LessonInteraction = {

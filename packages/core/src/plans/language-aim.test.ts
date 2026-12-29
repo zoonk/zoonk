@@ -1,7 +1,15 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
+import {
+  goalFixture,
+  plannedSkills as graphSkills,
+  planFixture,
+} from "@zoonk/testing/fixtures/goals";
+import { chapterSkillFixture } from "@zoonk/testing/fixtures/library-chapters";
+import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
+import { openingCourseFixture } from "../goals/_test-utils/opening-course";
 import { planRequest } from "../lesson-questions/_test-utils/plan-request";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { findLanguageResolver } from "./_utils/language-requests";
@@ -149,6 +157,65 @@ describe("a language goal's aim", () => {
     });
 
     expect(first?.skillId).toBe(skills.trip);
+  });
+
+  it("keeps the first lesson a learner past A1 was given, whatever their goal then adds to its chapter", async () => {
+    const pair = { language: "pt", targetLanguage: "it" };
+
+    const { chapters, course } = await openingCourseFixture({
+      ...pair,
+      chapters: (["A1", "A2", "A1", "A2", "A2", "A1"] as const).map((cefrLevel) => ({ cefrLevel })),
+      format: "language",
+      title: `Italiano ${crypto.randomUUID()}`,
+    });
+
+    const pharmacy = chapters[3];
+    const lessonId = pharmacy?.lessons[0]?.id ?? "";
+    const user = await userFixture();
+
+    // The first layout comes before the goal has its course, with the opening's topic leading.
+    const goal = await goalFixture({
+      ...pair,
+      details: { level: "conversational", targetScore: "B1" },
+      kind: "language",
+      openingLessonId: lessonId,
+      userId: user.id,
+    });
+
+    const ordered = [pharmacy, ...chapters.filter((chapter) => chapter !== pharmacy)];
+
+    const plan = await planFixture({
+      goalId: goal.id,
+      graph: {
+        skills: graphSkills(
+          ordered.flatMap((chapter) =>
+            chapter
+              ? [{ ...chapter.skill, area: "Italiano", courseIds: [course.id], lessons: 2 }]
+              : [],
+          ),
+        ),
+      },
+      inputsKey: null,
+    });
+
+    const readFirst = async () => {
+      await refreshGoalPath({ goalId: goal.id });
+
+      const items = await db.query.planItems.findMany({
+        orderBy: { position: "asc" },
+        where: { kind: "lesson", planId: plan.id },
+      });
+
+      return items[0]?.lessonId;
+    };
+
+    await expect(readFirst()).resolves.toBe(lessonId);
+
+    const easy = await skillFixture({ ...pair, cefrLevel: "A1", level: "beginner" });
+    await chapterSkillFixture({ chapterId: pharmacy?.chapter.id ?? "", skillId: easy.id });
+    await db.update(tables.plans).set({ inputsKey: null }).where(eq(tables.plans.id, plan.id));
+
+    await expect(readFirst()).resolves.toBe(lessonId);
   });
 
   it("puts everything before their start first when they'd rather begin there", async () => {

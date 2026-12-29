@@ -15,20 +15,7 @@ struct LessonSpokenWordsView: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
-      if let transcript = readable {
-        Text("What we heard", tableName: "Player")
-          .typeStyle(.body.weight(.medium))
-          .foregroundStyle(.mutedForeground)
-        VStack(alignment: .leading, spacing: 4) {
-          Text(verbatim: transcript.keepingWordsWhole)
-            .typeStyle(.section.weight(.regular))
-          if needsSound, !transcript.isWrittenInLatin, let sound = heard.transcriptRomanization {
-            Text(verbatim: sound)
-              .typeStyle(.body)
-              .foregroundStyle(.mutedForeground)
-          }
-        }
-      }
+      HeardTranscript(heard: heard, needsSound: needsSound, transcript: transcript)
 
       if heard.wordsToPractice.count > 1 || heard.wordsToPractice.first.map(canCompare) == true {
         FlowLayout(spacing: 6) {
@@ -36,18 +23,25 @@ struct LessonSpokenWordsView: View {
             Button {
               select(index)
             } label: {
-              Text(verbatim: word.text)
-                .padding(.horizontal, 4)
-                .background(
-                  .destructive.opacity(index == selected ? 0.2 : 0.1),
-                  in: .rect(cornerRadius: Radius.sm)
-                )
-                .overlay {
-                  if index == selected, contrast == .increased {
-                    RoundedRectangle(cornerRadius: Radius.sm).strokeBorder(
-                      .destructive, lineWidth: 2)
-                  }
+              VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: word.text)
+                if let romanization = word.romanization {
+                  Text(verbatim: romanization)
+                    .typeStyle(.body)
+                    .foregroundStyle(.mutedForeground)
                 }
+              }
+              .padding(.horizontal, 4)
+              .background(
+                .destructive.opacity(index == selected ? 0.2 : 0.1),
+                in: .rect(cornerRadius: Radius.sm)
+              )
+              .overlay {
+                if index == selected, contrast == .increased {
+                  RoundedRectangle(cornerRadius: Radius.sm).strokeBorder(
+                    .destructive, lineWidth: 2)
+                }
+              }
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(index == selected ? .isSelected : [])
@@ -62,14 +56,6 @@ struct LessonSpokenWordsView: View {
     }
     .onChange(of: take) { playback.leave(audio) }
     .onDisappear { playback.leave(audio) }
-  }
-
-  /// Nothing the learner can't read: another script needs its sound under it.
-  private var readable: String? {
-    guard let transcript, !transcript.isEmpty else { return nil }
-    let isUnread =
-      needsSound && !transcript.isWrittenInLatin && heard.transcriptRomanization == nil
-    return isUnread ? nil : transcript
   }
 
   private func practice(_ word: SpokenHeard.PracticeWord) -> some View {
@@ -107,7 +93,9 @@ struct LessonSpokenWordsView: View {
   }
 
   private func name(_ word: SpokenHeard.PracticeWord) -> some View {
-    SoundsLikeLine(word: word.text, respelling: word.respelling, language: language)
+    SoundsLikeLine(
+      word: word.text, respelling: word.respelling, romanization: word.romanization,
+      language: language)
   }
 
   private func canCompare(_ word: SpokenHeard.PracticeWord) -> Bool {
@@ -161,6 +149,37 @@ struct LessonSpokenWordsView: View {
     _ word: SpokenHeard.PracticeWord, paces: [ListenPace], compare: Bool = false
   ) {
     playback.play(word, audio: audio, language: language, paces: paces, take: compare ? take : nil)
+  }
+}
+
+/// What we heard, with its sound under it where the line has its own. Nothing the learner can't
+/// read.
+struct HeardTranscript: View {
+  let heard: SpokenHeard
+  let needsSound: Bool
+  let transcript: String?
+
+  var body: some View {
+    if let transcript, !transcript.isEmpty, !isUnread || heard.transcriptRomanization != nil {
+      VStack(alignment: .leading, spacing: 8) {
+        Text("What we heard", tableName: "Player")
+          .typeStyle(.body.weight(.medium))
+          .foregroundStyle(.mutedForeground)
+        VStack(alignment: .leading, spacing: 4) {
+          Text(verbatim: transcript.keepingWordsWhole)
+            .typeStyle(.section.weight(.regular))
+          if isUnread, let sound = heard.transcriptRomanization {
+            Text(verbatim: sound)
+              .typeStyle(.body)
+              .foregroundStyle(.mutedForeground)
+          }
+        }
+      }
+    }
+  }
+
+  private var isUnread: Bool {
+    needsSound && transcript?.isWrittenInLatin == false
   }
 }
 

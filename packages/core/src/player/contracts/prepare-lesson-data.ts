@@ -1,6 +1,7 @@
 import { normalizeDistractorKey } from "@zoonk/utils/distractors";
 import { segmentLearnerWords, segmentWords } from "@zoonk/utils/string";
 import { reportUnplayableStep } from "../../lesson-player/_utils/report-unplayable-step";
+import { readWordSounds } from "../../library/language/_utils/tile-romanizations";
 import {
   type StepContentByKind,
   parseStepContent,
@@ -251,6 +252,15 @@ export function serializeStep(step: StepDataInput): SerializedStep | null {
   }
 }
 
+/** How a lesson's lines read each of their words. */
+export function readLineSounds(
+  sentences: readonly Pick<SentenceDataInput, "romanization" | "sentence">[],
+): Map<string, string> {
+  return readWordSounds(
+    sentences.map(({ romanization, sentence }) => ({ line: sentence, romanization })),
+  );
+}
+
 export type ExerciseResources = {
   distractorWords: DistractorWord[];
   lessonSentences: SentenceDataInput[];
@@ -283,6 +293,7 @@ export function serializeExerciseSteps({
     distractorWords: resources.distractorWords,
     language: languages.targetLanguage,
     lessonWords: serializedLessonWords,
+    lineSounds: readLineSounds(resources.lessonSentences),
     sentenceWordMap,
   };
 
@@ -312,13 +323,7 @@ export function serializeExerciseSteps({
           word: step.word,
         }),
         vocabularyOptions: serializedLessonWords,
-        wordBankOptions: buildWordBankOptions(
-          step,
-          serializedLessonWords,
-          resources.distractorWords,
-          sentenceWordMap,
-          languages,
-        ),
+        wordBankOptions: buildWordBankOptions({ ...wordSources, languages, step }),
       },
     ];
   });

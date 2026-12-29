@@ -31,6 +31,8 @@ function openLesson() {
 describe("a line said from memory", () => {
   it("covers the line until the learner asks to see it, and says with each recording whether they did", async () => {
     const gradeSpokenAnswer = openLesson();
+    const heardNothing = Promise.withResolvers<{ status: "noSpeech" }>();
+    gradeSpokenAnswer.mockReturnValueOnce(heardNothing.promise);
 
     await expect.element(page.getByRole("heading", { name: "Quanto é o aluguel?" })).toBeVisible();
 
@@ -40,6 +42,11 @@ describe("a line said from memory", () => {
     await sayIt();
 
     await expect.poll(() => gradeSpokenAnswer.mock.calls[0]?.[0].usedHelp).toBe(false);
+
+    // Still covered while it's checked: silence leaves them to say it again.
+    await expect.element(page.getByText(LINE)).not.toBeInTheDocument();
+
+    heardNothing.resolve({ status: "noSpeech" });
 
     await page.getByRole("button", { name: "Show the sentence" }).click();
 
@@ -98,6 +105,37 @@ describe("a line said from memory", () => {
     ]);
 
     await expect.element(page.getByText("mōichido onegaishimasu")).toBeVisible();
+  });
+
+  it("shows other right words over the lesson's line, unmarked", async () => {
+    const gradeSpokenAnswer = openLesson();
+
+    gradeSpokenAnswer.mockResolvedValue({
+      grade: {
+        attemptId: crypto.randomUUID(),
+        disputeId: null,
+        explanation: null,
+        isCorrect: true,
+        score: 1,
+        transcript: "What does the rent cost?",
+        words: [
+          { heard: "What", status: "different", text: "How" },
+          { heard: null, status: "correct", text: "rent?" },
+        ],
+        wordsToPractice: [],
+      },
+      status: "graded",
+    });
+
+    await sayIt();
+
+    await expect.element(page.getByText("What does the rent cost?")).toBeVisible();
+    await expect.element(page.getByText("Also correct:")).toBeVisible();
+    await expect.element(page.getByText(LINE)).toBeVisible();
+
+    expect([...document.querySelectorAll("ins")].some((mark) => mark.checkVisibility())).toBe(
+      false,
+    );
   });
 
   it("asks a missed one again at the end, built from tiles", async () => {

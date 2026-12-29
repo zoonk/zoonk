@@ -137,16 +137,18 @@ struct GoalOverview: View {
       return asks ? [personalize, lesson] : [lesson]
     }
 
-    return [
-      .goal(guide, state: guide.state(.goal)),
-      asks ? personalize : .questionsLater,
-      lesson,
-      .plan(),
-    ]
+    let goal = GuideStep.goal(guide, state: guide.state(.goal))
+    return asks ? [goal, personalize, lesson, .plan()] : [goal, lesson, .plan()]
   }
 
-  /// "I'm Zu, and I'll use your answers to choose lessons that fit what you know."
+  /// "I'm Zu, and I'll use your answers to choose lessons that fit what you know." With nothing to
+  /// ask, what the wait for lesson 1 says.
   private var says: Text {
+    guard asks else {
+      return isLessonReady
+        ? Text(OnboardingCopy.tryLessonOne) : Text(OnboardingCopy.lessonOneTakesAWhile)
+    }
+
     let buddy = learner.buddyDisplayName
 
     return switch kind {

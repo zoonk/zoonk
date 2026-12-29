@@ -29,7 +29,8 @@ struct StudyReminderChange: Equatable, Sendable {
   func applied(to reminder: StudyReminder) -> StudyReminder {
     var next = reminder
     next.time = time ?? next.time
-    next.emailOn = emailOn ?? next.emailOn
+    // A guest's is saved for the account they make next, and reads as off until then.
+    next.emailOn = next.emailAddress == nil ? next.emailOn : emailOn ?? next.emailOn
     next.pushOn = pushOn ?? next.pushOn
     return next
   }

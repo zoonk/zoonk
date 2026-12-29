@@ -72,6 +72,54 @@ function sendReply({
   });
 }
 
+async function setupOwedLine() {
+  const [user, { lesson, sentence, steps }] = await Promise.all([
+    userFixture(),
+    languageLessonFixture(),
+  ]);
+
+  await db
+    .update(tables.lessonSentences)
+    .set({ ordersOwedAt: new Date() })
+    .where(matching.lessonSentences({ lessonId: lesson.id, sentenceId: sentence.id }));
+
+  const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
+  mockSession(user.id);
+
+  const build = (arrangedWords: string[]) =>
+    checkLessonStep({
+      input: {
+        answer: { arrangedWords, kind: "reading" },
+        durationMs: 6000,
+        runId: run.id,
+        timeZone: "UTC",
+      },
+      stepId: stepOfKind(steps, "reading").id,
+    });
+
+  return { build };
+}
+
+describe("checking a line built before its other right orders are written", () => {
+  it.each([true, false])("is right or wrong as the judge says (%s)", async (isCorrect) => {
+    const { build } = await setupOwedLine();
+    vi.mocked(gradeReply).mockResolvedValueOnce(replyGrade(isCorrect));
+
+    await expect(build(UNLISTED)).resolves.toMatchObject({
+      result: { checked: true, correctAnswer: MODEL_REPLY, isCorrect, savedMistake: !isCorrect },
+    });
+  });
+
+  it("is never wrong when nobody could judge it", async () => {
+    const { build } = await setupOwedLine();
+    vi.mocked(gradeReply).mockRejectedValueOnce(new Error("The model didn't answer"));
+
+    await expect(build(UNLISTED)).resolves.toMatchObject({
+      result: { checked: false, savedMistake: false },
+    });
+  });
+});
+
 describe("checking a conversation reply no listed answer matches", () => {
   it("accepts a right one the judge reads as the screen showed it, and keeps the model reply beside it after a reload and the verdict for the tutor", async () => {
     const { lesson, run, stepId, user } = await setupReplyRun();

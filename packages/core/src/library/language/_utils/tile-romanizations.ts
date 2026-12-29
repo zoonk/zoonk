@@ -34,6 +34,19 @@ export function alignLine({ line, romanization }: RomanizedLine): [string, strin
     : null;
 }
 
+/**
+ * The sound of each word of lines in another script, as the first line that has it writes it, by
+ * the word without the marks around it.
+ */
+export function readWordSounds(lines: readonly RomanizedLine[]): Map<string, string> {
+  return new Map(
+    lines
+      .filter(({ line }) => !isWrittenInLatin(line))
+      .flatMap((line) => alignLine(line) ?? [])
+      .toReversed(),
+  );
+}
+
 type RomanizedContent = Pick<
   LanguageLessonContent,
   "answer" | "conversation" | "practice" | "secondConversation" | "sentences" | "words"

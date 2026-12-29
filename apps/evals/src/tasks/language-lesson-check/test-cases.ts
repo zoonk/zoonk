@@ -223,6 +223,20 @@ export const TEST_CASES: TestCase<LessonQualityCheckExpected, LanguageLessonChec
     text: "durch die Blume",
   }),
   slip({
+    id: "pt-de-advanced-blank-defines-its-answer",
+    input: plantSlip(advancedLesson, (lesson) => ({
+      ...lesson,
+      practice: patchAt(lesson.practice, 2, {
+        distractors: ["keine Einwände", "nichts auszusetzen", "alles im Lot"],
+        question: null,
+        template:
+          "Die Abstimmung ist noch nicht gut und kann besser werden, da ist also noch [BLANK].",
+      }),
+    })),
+    kind: "fillBlank",
+    text: "kann besser werden",
+  }),
+  slip({
     id: "en-es-conversation-learner-says-own-name-to-clerk",
     input: plantSlip(spanishNamedPeople, (lesson) => ({
       ...lesson,

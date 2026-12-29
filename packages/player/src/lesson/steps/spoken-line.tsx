@@ -1,6 +1,7 @@
 "use client";
 
 import { AnswerDiffFix } from "@zoonk/learn/_components/answer-diff-parts";
+import { FeedbackLine } from "@zoonk/learn/_components/feedback-line";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
@@ -11,6 +12,7 @@ import { Fragment } from "react";
 import { PromptAudioAfterText } from "../../components/prompt-audio-button";
 import { QuestionText } from "../../components/question-text";
 import { usePromptAudio } from "../../player-audio-context";
+import { Transcript } from "../feedback/heard-transcript";
 import { type LessonStepResult } from "../lesson-player-types";
 import { type StepOf } from "./lesson-step-view-props";
 
@@ -63,13 +65,21 @@ function CoveredLine({
   );
 }
 
+/** From memory, right in words of the learner's own. */
+function saidAnother(result: LessonStepResult | undefined) {
+  return Boolean(
+    result?.isCorrect && result.heard?.words.some((word) => word.status !== "correct"),
+  );
+}
+
 /**
- * The line, with the words that came out as others marked once it's checked. A line with none of its
- * words said has nothing to tell apart.
+ * The line, with the words that came out as others marked on a miss. A line with none of its words
+ * said has nothing to tell apart.
  */
 function MarkedLine({ result, text }: { result: LessonStepResult | undefined; text: string }) {
   const line = keepSpacedMarks(text);
-  const words = result?.checked && !result.disputed ? (result.heard?.words ?? []) : [];
+  const isMiss = result?.checked && !result.isCorrect && !result.disputed;
+  const words = isMiss ? (result.heard?.words ?? []) : [];
 
   if (!words.some((word) => word.status === "correct")) {
     return line;
@@ -94,12 +104,15 @@ function MarkedLine({ result, text }: { result: LessonStepResult | undefined; te
  * The line and its sound. The sound waits while the microphone is on, or it would be in the take.
  */
 function SpokenLine({
+  alsoCorrect = false,
   as: Tag,
   className,
   recording,
   result,
   step,
 }: {
+  /** The learner said it another right way. */
+  alsoCorrect?: boolean;
   as: "h2" | "p";
   className: string;
   recording: boolean;
@@ -109,24 +122,42 @@ function SpokenLine({
   const audio = usePromptAudio();
   const { language, targetText } = step.content;
 
+  const line = (
+    <span lang={language}>
+      <MarkedLine result={result} text={targetText} />
+    </span>
+  );
+
   return (
     <div className={className}>
-      <Tag className="inline" lang={language}>
-        <MarkedLine result={result} text={targetText} />
+      <Tag className="inline">
+        {alsoCorrect ? (
+          <FeedbackLine kind="alsoCorrect" labelClassName="text-muted-foreground text-sm">
+            {line}
+          </FeedbackLine>
+        ) : (
+          line
+        )}
       </Tag>
       {audio && <PromptAudioAfterText audio={audio} disabled={recording} />}
     </div>
   );
 }
 
-/** A line the learner already met, asked for by its meaning. Shown, it takes the bars' place. */
+/**
+ * A line the learner already met, asked for by its meaning. Shown, it takes the bars' place, under
+ * what they said when that was another right way to say it.
+ */
 export function LineFromMemory({
+  busy,
   covered,
   onShow,
   recording,
   result,
   step,
 }: {
+  /** The answer is being said or checked, so the line stays as it is. */
+  busy: boolean;
   covered: boolean;
   onShow: () => void;
   recording: boolean;
@@ -135,17 +166,22 @@ export function LineFromMemory({
 }) {
   const { prompt, romanization, targetText, translation } = step.content;
 
+  const heard = saidAnother(result) ? result?.heard : null;
+
   return (
     <div className="flex flex-col gap-4">
       <QuestionText>{translation ?? prompt}</QuestionText>
 
+      {heard && <Transcript heard={heard} step={step} />}
+
       <div aria-live="polite" className="flex min-h-9 flex-wrap items-center gap-1.5">
         {covered ? (
           // Shown, the line plays, so it can't be while the microphone is on.
-          <CoveredLine disabled={recording} onShow={onShow} text={targetText} />
+          <CoveredLine disabled={busy} onShow={onShow} text={targetText} />
         ) : (
           <div>
             <SpokenLine
+              alsoCorrect={Boolean(heard)}
               as="p"
               className="text-lg"
               recording={recording}

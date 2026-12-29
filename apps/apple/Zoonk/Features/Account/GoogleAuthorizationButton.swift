@@ -3,7 +3,7 @@ import UIKit
 
 struct GoogleAuthorizationButton: View {
   @ScaledMetric(relativeTo: .body) private var logoSize: CGFloat = 20
-  @State private var presentationContext = GoogleAuthenticationPresentationContext()
+  @State private var presentationContext = PresentingContext()
 
   let isDisabled: Bool
   let action: (UIViewController) -> Void
@@ -33,33 +33,7 @@ struct GoogleAuthorizationButton: View {
     }
     .buttonStyle(AuthenticationButtonStyle())
     .disabled(isDisabled)
-    .background {
-      GoogleAuthenticationPresentationReader(presentationContext: presentationContext)
-        .frame(width: 0, height: 0)
-        .accessibilityHidden(true)
-    }
-  }
-}
-
-@MainActor
-private final class GoogleAuthenticationPresentationContext {
-  weak var viewController: UIViewController?
-}
-
-/// Attached to this button's window, so iPad multiwindow sign-in can't open from another scene.
-private struct GoogleAuthenticationPresentationReader: UIViewControllerRepresentable {
-  let presentationContext: GoogleAuthenticationPresentationContext
-
-  func makeUIViewController(context: Context) -> UIViewController {
-    let viewController = UIViewController()
-    viewController.view.backgroundColor = .clear
-    viewController.view.isUserInteractionEnabled = false
-    presentationContext.viewController = viewController
-    return viewController
-  }
-
-  func updateUIViewController(_ viewController: UIViewController, context: Context) {
-    presentationContext.viewController = viewController
+    .presents(from: presentationContext)
   }
 }
 

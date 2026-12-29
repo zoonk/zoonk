@@ -6,7 +6,18 @@ import {
 } from "@zoonk/testing/fixtures/library-chapters";
 import { describe, expect, it, vi } from "vitest";
 import { collectCourseContentTags } from "../../cache/revalidate-course-content";
+import { openingCourseFixture } from "../../goals/_test-utils/opening-course";
 import { placeChaptersAfter } from "./place-chapters-after";
+
+async function readOrder(courseId: string): Promise<string[]> {
+  const placements = await db.query.courseChapters.findMany({
+    columns: { chapterId: true },
+    orderBy: { position: "asc" },
+    where: { courseId },
+  });
+
+  return placements.map((placement) => placement.chapterId);
+}
 
 describe(placeChaptersAfter, () => {
   it("keeps the order of chapters placed after the same one", async () => {
@@ -35,15 +46,45 @@ describe(placeChaptersAfter, () => {
       ],
     });
 
-    const placements = await db.query.courseChapters.findMany({
-      columns: { chapterId: true },
-      orderBy: { position: "asc" },
-      where: { courseId: course.id },
-    });
-
-    expect(placements.map((placement) => placement.chapterId)).toStrictEqual(
+    await expect(readOrder(course.id)).resolves.toStrictEqual(
       [greetings, sounds, lodging, problems, checkout].map((chapter) => chapter?.id),
     );
+  });
+
+  it("keeps a new chapter on its own side of where a learner past A1 starts", async () => {
+    const pair = { language: "pt", targetLanguage: "it" };
+
+    const { chapters, course } = await openingCourseFixture({
+      ...pair,
+      chapters: (["A1", "A1", "A1", "A2", "A2", "A2", "A1"] as const).map((cefrLevel) => ({
+        cefrLevel,
+      })),
+      format: "language",
+      title: `Italiano ${crypto.randomUUID()}`,
+    });
+
+    const [first, second, third, fourth, fifth, story, errand] = chapters.map(
+      ({ chapter }) => chapter.id,
+    );
+
+    await placeChaptersAfter({
+      courseId: course.id,
+      level: "beginner",
+      moves: [
+        { afterChapterId: first ?? "", chapterId: story ?? "" },
+        { afterChapterId: fifth ?? "", chapterId: errand ?? "" },
+      ],
+    });
+
+    await expect(readOrder(course.id)).resolves.toStrictEqual([
+      first,
+      second,
+      third,
+      errand,
+      fourth,
+      story,
+      fifth,
+    ]);
   });
 
   it("asks Main to read the course again only when its order changed", async () => {

@@ -34,23 +34,68 @@ function listNewPhrases({ content, inputs, line }: FootingParams & { line: strin
   );
 }
 
-/** What the other person says in one turn, when it's more than a newcomer takes in. */
-export function listTheirLongLineProblems({ content, inputs }: FootingParams): string[] {
-  const { maxTheirWords, stage } = readStageRules(inputs);
+type HeardLine = { romanization?: string | null; text: string };
 
-  if (maxTheirWords === null) {
+/** Each phrase of a line with its part of the romanization, when the two split alike. */
+function readPhraseSounds({ romanization, text }: HeardLine): Map<string, string> {
+  const phrases = splitPhrases(text);
+  const sounds = romanization ? splitPhrases(romanization) : [];
+
+  return new Map(
+    phrases.length === sounds.length
+      ? phrases.map((phrase, index) => [phrase, sounds[index] ?? phrase])
+      : [],
+  );
+}
+
+/** What the other person says: their turns, and the lines that start and break a scene. */
+function listTheirLines({ content, inputs }: FootingParams): HeardLine[] {
+  const built = new Set(listBuiltSentences({ content, inputs }));
+
+  return uniqueBy(
+    [
+      ...content.sentences
+        .filter(({ sentence }) => !built.has(sentence))
+        .map(({ romanization, sentence }) => ({ romanization, text: sentence })),
+      ...listChatTurns(content).map(({ them }) => them),
+    ],
+    ({ text }) => text,
+  );
+}
+
+/**
+ * What the other person says in one turn, when it's more than a newcomer takes in: longer than a
+ * line of their own, or with more in it that nobody taught than one short phrase.
+ */
+export function listTheirLongLineProblems({ content, inputs }: FootingParams): string[] {
+  const { maxSpoken, maxTheirWords, stage } = readStageRules(inputs);
+
+  if (maxTheirWords === null || maxSpoken === null) {
     return [];
   }
 
-  return [...new Set(listChatTurns(content).map(({ them }) => them.text))]
+  const { line: maxLine, unit, untaught } = maxSpoken;
+
+  function hasTooMuchNew({ romanization, text }: HeardLine): boolean {
+    const phrases = listNewPhrases({ content, inputs, line: text });
+    const said = readPhraseSounds({ romanization, text });
+
+    return (
+      phrases.length > 1 ||
+      phrases.some((phrase) => countSpoken({ text: said.get(phrase) ?? phrase, unit }) > untaught)
+    );
+  }
+
+  return listTheirLines({ content, inputs })
     .filter(
       (line) =>
-        countTiles(line) > maxTheirWords ||
-        (stage === "first" && listNewPhrases({ content, inputs, line }).length > 1),
+        countTiles(line.text) > maxTheirWords ||
+        countSpoken({ text: line.romanization ?? line.text, unit }) > maxLine ||
+        (stage === "first" && hasTooMuchNew(line)),
     )
     .map(
-      (line) =>
-        `The other person says “${line}”, which is too much for a newcomer to read. Fix: say it in at most ${maxTheirWords} words, with one short phrase nobody taught at most, such as “I have to go. Goodbye, Ana”.`,
+      ({ text }) =>
+        `The other person says “${text}”, which is too much for a newcomer to take in. Fix: say it in at most ${maxTheirWords} words and ${maxLine} ${unit}, with one phrase nobody taught at most, of ${untaught} ${unit} at most, such as “I have to go. Goodbye, Ana”, or only with phrases they know.`,
     );
 }
 
@@ -124,16 +169,16 @@ export function listLongMeaningProblems({ content, inputs }: FootingParams): str
  * asked for shorter ones once.
  */
 export function listLongLineProblems(params: FootingParams): string[] {
-  const { maxTiles } = readStageRules(params.inputs);
+  const { maxSaidWords, maxTiles, usesTiles } = readStageRules(params.inputs);
+  const most = usesTiles ? maxTiles : maxSaidWords;
   const { chapterLines = [] } = params.inputs;
 
   return [...new Set([...listBuiltSentences(params), ...listReplies(params.content)])]
     .filter(
-      (line) =>
-        countTiles(line) > maxTiles && !chapterLines.some((shown) => isSameText(shown, line)),
+      (line) => countTiles(line) > most && !chapterLines.some((shown) => isSameText(shown, line)),
     )
     .map(
       (line) =>
-        `“${line}” has ${countTiles(line)} words, and a line to build or say here has at most ${maxTiles}. Fix: say it in fewer, or split the thought over two turns.`,
+        `“${line}” has ${countTiles(line)} words, and a line to build or say here has at most ${most}. Fix: say it in fewer, or split the thought over two turns.`,
     );
 }
