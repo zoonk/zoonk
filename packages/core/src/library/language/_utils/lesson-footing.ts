@@ -117,6 +117,39 @@ export function listUnusedWordProblems({ content, inputs }: FootingParams): stri
     );
 }
 
+const QUESTION = /[?？؟]/u;
+
+/**
+ * "You live here?" beside "You live here": on a line that's built or heard nothing shows it's a
+ * question, and the two are one line to every screen, with one of their explanations.
+ */
+export function listUnseenQuestionProblems({ content, inputs }: FootingParams): string[] {
+  const { chapterLines = [], chapterWords = [] } = inputs;
+  const { picksWrongOptions } = readStageRules(inputs);
+
+  if (!picksWrongOptions) {
+    return [];
+  }
+
+  const lines = [...content.sentences.map(({ sentence }) => sentence), ...listReplies(content)];
+
+  const statements = [
+    ...content.words.map(({ word }) => word),
+    ...lines,
+    ...chapterWords,
+    ...chapterLines,
+  ].filter((line) => !QUESTION.test(line));
+
+  return [...new Set(lines)]
+    .filter(
+      (line) => QUESTION.test(line) && statements.some((statement) => isSameText(statement, line)),
+    )
+    .map(
+      (line) =>
+        `“${line}” has the very words of a statement the learner knows, and nothing on a line they build or hear shows it's a question. Fix: ask it in words that only a question has, or make it the statement, with an explanation that fits. If those words are a question however they're said, write them with their question mark everywhere.`,
+    );
+}
+
 /** "Hello, Ana" calls somebody Ana; "Hello, I'm Ana" doesn't. */
 function callsByName({ line, name }: { line: string; name: string }): boolean {
   const phrases = splitPhrases(line);
