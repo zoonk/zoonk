@@ -191,6 +191,11 @@ msgctxt "2L0HS4"
 msgid "Go to today’s practice"
 msgstr "Przejdź do dzisiejszych ćwiczeń"
 
+#. How to describe a project.
+msgctxt "2R8o7j"
+msgid "A photo and a sentence are enough."
+msgstr "Wystarczy zdjęcie i jedno zdanie."
+
 msgctxt "2SkYI9"
 msgid "More speaking practice calls"
 msgstr "Więcej rozmów, by ćwiczyć mówienie"
@@ -1077,6 +1082,11 @@ msgctxt "JCFRn7"
 msgid "They say: {arg1}"
 msgstr "Druga osoba mówi: {arg1}"
 
+#. Projects that show a skill.
+msgctxt "JE00YD"
+msgid "Projects you used it in"
+msgstr "Projekty, w których użyto tej umiejętności"
+
 #. A belt's color and the level reached on it, beside the belt itself.
 msgctxt "JIXAyw"
 msgid "Purple {arg1}"
@@ -1534,6 +1544,11 @@ msgstr "To potrwa minutę lub dwie. Pierwsze lekcje pojawią się tutaj, gdy tyl
 msgctxt "R9pUqj"
 msgid "Choose a mock exam"
 msgstr "Wybierz egzamin próbny"
+
+#. Test of the named skill.
+msgctxt "RNELxm"
+msgid "{arg1} test"
+msgstr "Test: {arg1}"
 
 #. Recovery guidance when catalog content is temporarily unavailable.
 msgctxt "Ra9Wzu"
@@ -2613,6 +2628,11 @@ msgctxt "hQgTIk"
 msgid "{count, plural, one {about {arg1} of {arg2} line · the end won’t be read} other {about {arg1} of {arg2} lines · the end won’t be read}}"
 msgstr "{count, plural, one {około {arg1} z {arg2} wiersza · końcówka nie będzie sprawdzana} few {około {arg1} z {arg2} wierszy · końcówka nie będzie sprawdzana} many {około {arg1} z {arg2} wierszy · końcówka nie będzie sprawdzana} other {około {arg1} z {arg2} wiersza · końcówka nie będzie sprawdzana}}"
 
+#. A project on an empty page.
+msgctxt "hQkKZf"
+msgid "Something you made or did"
+msgstr "Coś, co udało ci się stworzyć lub zrobić"
+
 #. The reader opened on a tab without maps that open
 msgctxt "h_Amyt"
 msgid "No mind maps to study here yet."
@@ -3473,6 +3493,11 @@ msgstr "Nie udało się zalogować. Spróbuj ponownie lub napisz do nas na hello
 msgctxt "yqmoOq"
 msgid "We’ll make a new plan for {arg1}. Finished lessons stay done."
 msgstr "Przygotujemy nowy plan dla kraju: {arg1}. Ukończone lekcje nadal będą zaliczone."
+
+#. An empty list of interests.
+msgctxt "yub-rt"
+msgid "What you like to read, watch and do"
+msgstr "Co lubisz czytać, oglądać i robić"
 
 #. On a written task the learner skipped, opened again from a link.
 msgctxt "yzLzip"

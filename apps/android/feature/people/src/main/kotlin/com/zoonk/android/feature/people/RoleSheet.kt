@@ -171,7 +171,9 @@ internal fun RoleSheet(
             minLines = 3,
         )
         if (role != null) {
-            SwitchLine(stringResource(R.string.people_on_your_page), role.isShown) { pages.show(PageSection.Roles, id, it, typed) }
+            SwitchLine(stringResource(R.string.people_on_your_page), role.isShown, pages.rowProblems[sheet.id]) {
+                pages.show(PageSection.Roles, id, it, typed)
+            }
             if (!isSchool && role.organizationId == company?.id) RoleProof(place.name, role, app)
         }
     }

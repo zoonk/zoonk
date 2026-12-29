@@ -20,8 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -44,14 +42,14 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.audio.SoundCue
 import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
 import com.zoonk.android.feature.onboarding.start.SentGoalOpens
-import com.zoonk.android.feature.people.PageChange
-import com.zoonk.android.feature.people.PageOutcome
 import com.zoonk.android.feature.people.PersonPhoto
 import com.zoonk.android.feature.story.LocalStoryHost
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.navigation.PersonTab
+import com.zoonk.android.ui.ActOn
+import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.DateLeaf
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -78,15 +76,12 @@ import com.zoonk.android.ui.format.languageName
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
-import com.zoonk.api.models.PageVisibilityInput
 import com.zoonk.api.models.SkillTest
 import com.zoonk.api.models.SkillTestResult
 import com.zoonk.api.models.SkillTestTarget
 import com.zoonk.api.models.SkillTestTopic
-import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZoneId
-import java.util.UUID
 import kotlin.time.Instant
 import kotlin.time.toJavaInstant
 
@@ -96,12 +91,13 @@ internal fun Instant.localDay(): LocalDate = toJavaInstant().atZone(ZoneId.syste
 internal fun SkillTestEnd(
     sitting: SkillTest,
     result: SkillTestResult,
+    test: SkillTestViewModel,
     app: AppContainer,
     navigator: AppNavigator,
 ) {
     val testedAt = result.testedAt
     if (testedAt != null) {
-        Passed(sitting, result.skillId, testedAt.localDay(), app, navigator)
+        Passed(sitting, test, testedAt.localDay(), app, navigator)
     } else {
         NotYet(sitting, result, app, navigator)
     }
@@ -110,14 +106,11 @@ internal fun SkillTestEnd(
 @Composable
 private fun Passed(
     sitting: SkillTest,
-    skillId: UUID?,
+    test: SkillTestViewModel,
     testedOn: LocalDate,
     app: AppContainer,
     navigator: AppNavigator,
 ) {
-    val scope = rememberCoroutineScope()
-    var isSaving by remember { mutableStateOf(false) }
-    var hasFailed by remember { mutableStateOf(false) }
     val session by app.sessions.state.collectAsStateWithLifecycle()
     val name =
         (session as? SessionState.SignedIn)
@@ -127,34 +120,14 @@ private fun Passed(
             .orEmpty()
     val page by app.ownPage.page.collectShown()
 
-    // Their page takes the check in place of the words they had typed for it.
-    val show: () -> Unit = {
-        isSaving = true
-        hasFailed = false
-        scope.launch {
-            val shown =
-                skillId?.let {
-                    app.ownPage.change(
-                        PageChange.Visibility(
-                            PageVisibilityInput(
-                                id = it,
-                                isShown = true,
-                                section = PageVisibilityInput.Section.SKILLS,
-                                replacesId = sitting.profileSkillId,
-                            ),
-                        ),
-                    )
-                }
-            isSaving = false
-            if (shown == PageOutcome.Saved) navigator.open(AppRoute.Person(tab = PersonTab.Skills)) else hasFailed = true
-        }
-    }
+    VisitOf(test.visit)
+    ActOn(test.shown) { navigator.open(AppRoute.Person(tab = PersonTab.Skills)) }
 
     PlaysDone()
     TaskScaffold(
         onClose = navigator::closeTask,
         note =
-            if (hasFailed) {
+            if (test.hasNotShown) {
                 {
                     Text(
                         stringResource(R.string.skilltest_not_saved),
@@ -169,8 +142,15 @@ private fun Passed(
         bottomBar = {
             TaskActionBar {
                 TaskActions { width ->
-                    OutlinedButton(onClick = navigator::closeTask, enabled = !isSaving) { Text(stringResource(R.string.skilltest_not_now)) }
-                    Button(onClick = show, modifier = width, busy = isSaving) { Text(stringResource(R.string.skilltest_show)) }
+                    OutlinedButton(
+                        onClick = navigator::closeTask,
+                        enabled = !test.isShowing,
+                    ) { Text(stringResource(R.string.skilltest_not_now)) }
+                    Button(
+                        onClick = test::showOnPage,
+                        modifier = width,
+                        busy = test.isShowing,
+                    ) { Text(stringResource(R.string.skilltest_show)) }
                 }
             }
         },
@@ -236,7 +216,7 @@ private fun TestedCard(
     }
 }
 
-/** What's left to learn, each a way in, and the day the next try opens. Never a mark. */
+/** What's left to learn, each a way in, how far a pass was, and the day the next try opens. */
 @Composable
 private fun NotYet(
     sitting: SkillTest,
@@ -287,6 +267,7 @@ private fun NotYet(
                 ),
             )
         }
+        result.score?.let { QuestionMeter(it.questions.toInt(), it.toPass.toInt(), it.right.toInt()) }
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
             result.topics.forEachIndexed { index, topic ->
                 if (index > 0) ListDivider()

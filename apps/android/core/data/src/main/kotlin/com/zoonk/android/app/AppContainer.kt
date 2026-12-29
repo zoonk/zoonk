@@ -249,6 +249,7 @@ class AppContainer private constructor(
                 cache.followSession()
                 previous?.let {
                     images.forget(it)
+                    scope.launch { images.clearSaved() }
                     voiceFiles.forget(it)
                 }
             },

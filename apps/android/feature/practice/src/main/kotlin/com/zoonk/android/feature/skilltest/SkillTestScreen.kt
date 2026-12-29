@@ -72,11 +72,14 @@ import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.writingAreaColors
 import com.zoonk.android.ui.components.writingAreaFocusRing
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatWholeMinutes
+import com.zoonk.android.ui.format.languageName
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.api.models.SkillTest
 import com.zoonk.api.models.SkillTestQuestion
+import com.zoonk.api.models.SkillTestTarget
 import kotlinx.coroutines.delay
 import kotlinx.serialization.builtins.serializer
 import java.util.UUID
@@ -126,6 +129,7 @@ private fun Sitting(
             SkillTestViewModel(
                 id,
                 app.skillTests,
+                app.ownPage,
                 app.drafts.open(signedIn.session, "skilltest.text.$id", String.serializer()),
                 createSavedStateHandle(),
             )
@@ -159,14 +163,14 @@ private fun SittingBody(
     val isSpeaking = sitting.stage == SkillTest.Stage.SPEAKING
     when {
         result != null -> {
-            CelebrationScope(play = test.isNews) { SkillTestEnd(sitting, result, app, navigator) }
+            CelebrationScope(play = test.isNews) { SkillTestEnd(sitting, result, test, app, navigator) }
         }
 
         test.hasTalked || (sitting.isLanguage && isGrading) -> {
             Checking(test, app, onClose)
         }
 
-        sitting.stage == SkillTest.Stage.FINISH || test.isTimeUp || (test.isOver && isSpeaking && !test.isTalking) -> {
+        test.waitsForResult -> {
             TimeUp(sitting, test, app, onClose)
         }
 
@@ -346,7 +350,16 @@ private fun Writing(
             val field = rememberTextFieldState(text)
             field.ObserveEdits(test::write)
             val counted =
-                pluralStringResource(R.plurals.skilltest_word_count, needed, formatNumber(count.toDouble(), currentLocale()), needed)
+                if (isWritten) {
+                    pluralStringResource(R.plurals.skilltest_words, count, count)
+                } else {
+                    val locale = currentLocale()
+                    val language = (sitting.target as? SkillTestTarget.SkillTestTargetLanguageLevelValue)?.value?.targetLanguage
+                    factsLine(
+                        pluralStringResource(R.plurals.skilltest_word_count, needed, formatNumber(count.toDouble(), locale), needed),
+                        language?.let { languageName(it, locale) },
+                    )
+                }
             val answer = stringResource(R.string.skilltest_your_answer)
             // Most of the page is theirs to write on, however much of it the keyboard leaves.
             val room = ((LocalStepViewHeight.current ?: 0.dp) * WRITING_SHARE).coerceAtLeast(WRITING_HEIGHT)
@@ -461,6 +474,7 @@ private fun TimeUp(
             Button(
                 onClick = test::finish,
                 modifier = width,
+                enabled = !test.owesAnswer,
                 busy = test.busy != null,
             ) { Text(stringResource(R.string.skilltest_see_result)) }
         }
@@ -468,11 +482,13 @@ private fun TimeUp(
 ) {
     Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         StepTitle(stringResource(if (test.isOver) R.string.skilltest_time_up else R.string.skilltest_everything))
-        Text(
-            stringResource(R.string.skilltest_saved),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyLarge,
-        )
+        if (!test.owesAnswer) {
+            Text(
+                stringResource(R.string.skilltest_saved),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        }
     }
 }
 

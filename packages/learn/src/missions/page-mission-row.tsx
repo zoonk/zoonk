@@ -3,6 +3,7 @@
 import { type PageMission } from "@zoonk/core/people/mission/contract";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
+import { UserRoundIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { MissionSheetRow } from "./mission-sheet-row";
 import { type PageMissionLinks } from "./page-mission-links";
@@ -26,7 +27,13 @@ export function PageMissionRow({
 
   return (
     <MissionSheetRow
-      art={<PersonAvatar person={person} />}
+      art={
+        person?.image ? (
+          <PersonAvatar className="size-3" person={person} />
+        ) : (
+          <UserRoundIcon aria-hidden="true" className="text-muted-foreground size-2.5" />
+        )
+      }
       done={mission.steps.filter(({ isDone }) => isDone).length}
       next={next ? names[next] : null}
       sheet={pageMissionSheet}

@@ -188,12 +188,12 @@ export function AddInterestSheet({ onClose }: { onClose: () => void }) {
 
   return (
     <Drawer onOpenChange={(open) => !open && onClose()} open>
-      <DrawerPopup initialFocus={false}>
+      <DrawerPopup opensOnField={false}>
         <SheetHeader>
           <DrawerTitle>
             {t({
-              description: "Over the ways to add an interest to one's own page.",
-              message: "Add to your page",
+              description: "Adds something somebody likes to their page.",
+              message: "Add an interest",
             })}
           </DrawerTitle>
         </SheetHeader>

@@ -1,5 +1,6 @@
 "use client";
 
+import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Button } from "@zoonk/ui/components/button";
@@ -14,35 +15,45 @@ import { safeAsync } from "@zoonk/utils/error";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
-import { useOwnPage, useShowOutcome } from "./own-page-context";
+import { useOutcomeWords, useOwnPage } from "./own-page-context";
 import { type PublishOutcome, publishPageAction } from "./publish-actions";
 import { BirthFields, NotYet, YEAR_LENGTH } from "./publish-age";
+import { showPageAgainAction } from "./show-page-again-action";
 import { type RefusedRows, useRefusedRows } from "./use-refused-rows";
 import { UsernameStep } from "./username-step";
 import { WhatPeopleSee } from "./what-people-see";
 
-function Everything({ refused, title }: { refused: RefusedRows; title: string }) {
+function Everything({
+  onEdit,
+  refused,
+  title,
+}: {
+  onEdit: () => void;
+  refused: RefusedRows;
+  title: string;
+}) {
   return (
     <>
       <SheetHeader>
         <DrawerTitle>{title}</DrawerTitle>
       </SheetHeader>
       <DrawerContent className="flex flex-col gap-6 pt-2">
-        <WhatPeopleSee refused={refused} />
+        <WhatPeopleSee onEdit={onEdit} refused={refused} />
       </DrawerContent>
     </>
   );
 }
 
 /** The same over a page that's public already, where each switch counts as it moves. */
-export function SeenSheet({ onClose }: { onClose: () => void }) {
+export function SeenSheet({ onClose, onEdit }: { onClose: () => void; onEdit: () => void }) {
   const t = useExtracted();
   const refused = useRefusedRows();
 
   return (
     <Drawer onOpenChange={(open) => !open && onClose()} open>
-      <DrawerPopup initialFocus={false}>
+      <DrawerPopup opensOnField={false}>
         <Everything
+          onEdit={onEdit}
           refused={refused}
           title={t({
             description: "Opens, and is over, everything on somebody's own public page.",
@@ -56,24 +67,30 @@ export function SeenSheet({ onClose }: { onClose: () => void }) {
 
 /** Everything people will see, each with its switch, then the year only once. */
 function PublishStep({
-  onFix,
+  onEdit,
   onPublished,
   onTooYoung,
 }: {
-  onFix: () => void;
+  onEdit: () => void;
   onPublished: () => void;
   onTooYoung: (adultOn: string) => void;
 }) {
   const t = useExtracted();
   const language = useAppLocale();
   const { page, refuse, untilSaved } = useOwnPage();
-  const showOutcome = useShowOutcome();
+  const outcomeWords = useOutcomeWords();
   const [isPending, startTransition] = useTransition();
   const [year, setYear] = useState("");
   const [month, setMonth] = useState("");
   // A year they gave on another visit is asked about no more, only its month.
   const [ageNeeded, setAgeNeeded] = useState(page.ageNeeded);
   const refused = useRefusedRows();
+  const [problem, setProblem] = useState<string | null>(null);
+
+  const stillPrivate = t({
+    description: "Over the button that makes somebody's page public, after a press that failed.",
+    message: "Your page is still private. Try again.",
+  });
 
   const asksMonth = ageNeeded === "birthMonth";
   const isAnswered = !ageNeeded || (asksMonth ? Boolean(month) : year.length === YEAR_LENGTH);
@@ -90,25 +107,30 @@ function PublishStep({
       refused.mark(outcome.ids);
 
       if (outcome.ids.some((id) => id === "line" || id === "contact")) {
-        onFix();
+        onEdit();
       } else if (outcome.ids.some((id) => id === "name" || id === "username")) {
-        showOutcome(outcome);
+        setProblem(outcomeWords.refused);
       }
+    } else if (outcome.status === "saved") {
+      onPublished();
     } else {
-      showOutcome(outcome);
-
-      if (outcome.status === "saved") {
-        onPublished();
-      }
+      setProblem(outcomeWords[outcome.status] ?? stillPrivate);
     }
   };
 
-  const publish = () =>
+  const publish = () => {
+    setProblem(null);
+
     startTransition(async () => {
       // What they hid a moment ago has to be hidden first: one that didn't save is on again.
       const { data: isSaved } = await safeAsync(() => untilNavigation(untilSaved()));
 
-      if (isSaved !== true) {
+      if (isSaved === LEFT) {
+        return;
+      }
+
+      if (!isSaved) {
+        startTransition(() => setProblem(stillPrivate));
         return;
       }
 
@@ -122,14 +144,23 @@ function PublishStep({
         ),
       );
 
-      if (data !== LEFT) {
-        startTransition(() => settle(data ?? { status: "failed" }));
+      if (data === LEFT) {
+        return;
       }
+
+      // An answer lost on its way back may have published it all the same.
+      if (!data) {
+        await safeAsync(() => showPageAgainAction());
+      }
+
+      startTransition(() => settle(data ?? { status: "failed" }));
     });
+  };
 
   return (
     <>
       <Everything
+        onEdit={onEdit}
         refused={refused}
         title={t({
           description: "Over everything on somebody's page, before it's public.",
@@ -138,15 +169,18 @@ function PublishStep({
       />
       <DrawerFooter
         note={
-          ageNeeded && (
-            <BirthFields
-              asksMonth={asksMonth}
-              month={month}
-              onMonth={setMonth}
-              onYear={setYear}
-              year={year}
-            />
-          )
+          <>
+            {ageNeeded && (
+              <BirthFields
+                asksMonth={asksMonth}
+                month={month}
+                onMonth={setMonth}
+                onYear={setYear}
+                year={year}
+              />
+            )}
+            {problem && page.state === "private" && <ChangeSaveError>{problem}</ChangeSaveError>}
+          </>
         }
       >
         <Button busy={isPending} disabled={!isAnswered} onClick={publish} size="lg">
@@ -164,12 +198,12 @@ function isAhead(isoDate: string | null): boolean {
 /** What's between a page and its public: an address, a look at all of it, and an age. */
 export function PublishSheet({
   onClose,
-  onFix,
+  onEdit,
   onPublished,
 }: {
   onClose: () => void;
-  /** Their line or their contact can't be public: neither has a row here, so it opens their fields. */
-  onFix: () => void;
+  /** Opens the fields of what has no switch here: their line and their contact. */
+  onEdit: () => void;
   onPublished: () => void;
 }) {
   const { page } = useOwnPage();
@@ -179,11 +213,11 @@ export function PublishSheet({
 
   return (
     <Drawer onOpenChange={(open) => !open && onClose()} open>
-      <DrawerPopup initialFocus={false}>
+      <DrawerPopup opensOnField={false}>
         {adultOn && <NotYet adultOn={adultOn} onClose={onClose} />}
         {!adultOn && !isSignedUp && <UsernameStep />}
         {!adultOn && isSignedUp && (
-          <PublishStep onFix={onFix} onPublished={onPublished} onTooYoung={setAdultOn} />
+          <PublishStep onEdit={onEdit} onPublished={onPublished} onTooYoung={setAdultOn} />
         )}
       </DrawerPopup>
     </Drawer>

@@ -79,13 +79,34 @@ function isLate({ startedAt }: PageCheck): boolean {
   return Date.now() - startedAt.getTime() >= LATE_CHECK_MS;
 }
 
+/** Before the work that finds what to check, so a change sent after this one overtakes it already. */
+export async function claimChange(tx: TransactionClient, change: PageChange): Promise<void> {
+  const { about, key, userId } = change;
+  await overtakeWaiting(tx, change);
+
+  await tx
+    .insert(tables.pageChecks)
+    .values({
+      about: [...about],
+      checkId: randomUUID(),
+      key,
+      startedAt: new Date(),
+      subject: "",
+      userId,
+    })
+    .onConflictDoNothing();
+}
+
 /** `mine`: whoever asked runs it. `theirs`: the same change sent before is running it. */
 export type AskedCheck =
   | { checkId: string; status: "mine" }
   | { checkId: string; status: "theirs" }
   | { refused: boolean[]; status: "answered" };
 
-/** Under the owner's lock, so of the same change sent twice one pays for the check. */
+/**
+ * Under the owner's lock, so the same change sent twice is checked once. Whoever takes over a late
+ * check keeps its `checkId`, which is what the check is paid for by.
+ */
 export async function askForCheck(
   tx: TransactionClient,
   { change: { about, key, userId }, subject }: { change: PageChange; subject: unknown },
@@ -93,12 +114,17 @@ export async function askForCheck(
   const digest = toDigest(subject);
   const waiting = await tx.query.pageChecks.findFirst({ where: { key, userId } });
 
-  if (waiting?.subject === digest && !isLate(waiting)) {
-    const { checkId, refused } = waiting;
-    return refused ? { refused, status: "answered" } : { checkId, status: "theirs" };
+  const same = waiting?.subject === digest ? waiting : null;
+
+  if (same?.refused) {
+    return { refused: same.refused, status: "answered" };
   }
 
-  const checkId = randomUUID();
+  if (same && !isLate(same)) {
+    return { checkId: same.checkId, status: "theirs" };
+  }
+
+  const checkId = same?.checkId ?? randomUUID();
   const now = new Date();
   const asked = { about: [...about], checkId, refused: null, startedAt: now, subject: digest };
 

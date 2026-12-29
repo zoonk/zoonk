@@ -45,7 +45,7 @@ const afterUpload =
 export const ownPagePublicationPaths = {
   "/me/page/imports": {
     post: {
-      description: `Reads a CV and adds what's new in it to the person's own page. ${afterUpload} It's deleted once read, and nothing of it is kept but the rows. Rows that are there never change, and on a public page the new ones are added hidden. \`cvGenerationId\` on the page names the run until it ends. A second CV sent while one is read answers with the run that's going. The run's stream sends \`openCv\`, \`findWork\`, \`fillPage\` and \`cvReady\`, or \`workflowError\` with \`contentValidationFailed\` for a file with nothing to add from.`,
+      description: `Reads a CV and adds what's new in it to the person's own page. ${afterUpload} It's deleted once read, and nothing of it is kept but the rows. Rows that are there never change, and on a public page the new ones are added hidden. \`cvGenerationId\` on the page names the run until it ends. A second CV sent while one is read answers with the run that's going. The run's stream sends \`openCv\`, \`findWork\`, \`fillPage\` and \`cvReady\`, or \`workflowError\` with \`contentValidationFailed\` for a file it read to the end and found nothing to add from. Any other reason means the file couldn't be read.`,
       operationId: "importPageCv",
       requestBody: jsonBody(pageImportInputSchema),
       responses: {

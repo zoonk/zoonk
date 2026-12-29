@@ -55,6 +55,20 @@ function readImage(userId: string) {
     .then((user) => user?.image ?? null);
 }
 
+/** Reads the next upload as it is now, and answers once it's released. */
+function holdNextRead() {
+  const [read, held] = [Promise.withResolvers<null>(), Promise.withResolvers<null>()];
+
+  vi.mocked(get).mockImplementationOnce(async (pathname) => {
+    const file = uploads.get(pathname);
+    read.resolve(null);
+    await held.promise;
+    return file ? toGetResult({ ...file, pathname, url: `${PRIVATE_STORE}/${pathname}` }) : null;
+  });
+
+  return { read: read.promise, release: () => held.resolve(null) };
+}
+
 describe(savePagePicture, () => {
   beforeEach(() => {
     vi.stubEnv("PRIVATE_BLOB_STORE_ID", "store_test");
@@ -242,21 +256,48 @@ describe(savePagePicture, () => {
     const person = await personFixture();
     mockSession(person.id);
     const request = { pathname: await sendPicture(person.id), target: PHOTO };
-    const file = uploads.get(request.pathname);
-    const isPut = Promise.withResolvers<null>();
-
-    vi.mocked(get).mockImplementationOnce(async (pathname) => {
-      await isPut.promise;
-      return file ? toGetResult({ ...file, pathname, url: `${PRIVATE_STORE}/${pathname}` }) : null;
-    });
+    const { read, release } = holdNextRead();
 
     const late = savePagePicture(request);
-    await vi.waitFor(() => expect(get).toHaveBeenCalledWith(request.pathname, expect.anything()));
+    await read;
     await savePagePicture(request);
-    isPut.resolve(null);
+    release();
 
     await expect(late).resolves.toMatchObject({ status: "saved" });
     expect(checkPagePicture).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the photo chosen last when an earlier one was slow to read", async () => {
+    const person = await personFixture();
+    mockSession(person.id);
+    const [slow, chosen] = [await sendPicture(person.id), await sendPicture(person.id)];
+    const { read, release } = holdNextRead();
+
+    const late = savePagePicture({ pathname: slow, target: PHOTO });
+    await read;
+    await savePagePicture({ pathname: chosen, target: PHOTO });
+    const url = await readImage(person.id);
+    release();
+
+    await expect(late).resolves.toMatchObject({ change: { changed: false }, status: "saved" });
+    await expect(readImage(person.id)).resolves.toBe(url);
+    expect([...publicFiles.keys()]).toStrictEqual([url]);
+    expect(checkPagePicture).toHaveBeenCalledOnce();
+  });
+
+  it("checks and charges once for a photo the store failed to keep", async () => {
+    const person = await personFixture();
+    mockSession(person.id);
+    const request = { pathname: await sendPicture(person.id), target: PHOTO };
+    vi.mocked(put).mockRejectedValueOnce(new Error("store unavailable"));
+
+    await expect(savePagePicture(request)).rejects.toThrow("store unavailable");
+    await expect(savePagePicture(request)).resolves.toMatchObject({ status: "saved" });
+    expect(checkPagePicture).toHaveBeenCalledOnce();
+
+    await expect(
+      db.query.usageRecords.findMany({ where: { kind: "assist", userId: person.id } }),
+    ).resolves.toHaveLength(1);
   });
 
   it("keeps the photo off when its owner takes it off while a new one is checked", async () => {

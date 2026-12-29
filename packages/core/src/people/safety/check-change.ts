@@ -37,9 +37,11 @@ export async function settleWordsCheck({
     return { status: "followed" };
   }
 
+  const { checkId } = asked;
+
   return runOwnCheck({
-    check: () => checkPageWords({ userId, words }),
-    checkId: asked.checkId,
+    check: () => checkPageWords({ checkId, userId, words }),
+    checkId,
     toAnswer: (result) => {
       if (result.status === "passed") {
         return words.map(() => false);

@@ -119,6 +119,7 @@
     "./_utils/use-activity-clock": "./src/_utils/use-activity-clock.ts",
     "./_utils/use-answer-attempts": "./src/_utils/use-answer-attempts.ts",
     "./_utils/use-citation-label": "./src/_utils/use-citation-label.ts",
+    "./_utils/use-copy": "./src/_utils/use-copy.ts",
     "./_utils/use-format-number": "./src/_utils/use-format-number.ts",
     "./_utils/use-keep-focus": "./src/_utils/use-keep-focus.ts",
     "./_utils/use-optimistic-save": "./src/_utils/use-optimistic-save.ts",

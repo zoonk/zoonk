@@ -78,9 +78,9 @@ export async function claimUsageFor({
   });
 }
 
-/** Claim immediately before starting a small AI call. */
-export function claimAssist(): Promise<UsageDecision> {
-  return claimUsage({ kind: "assist", targetId: randomUUID() });
+/** Claim immediately before starting a small AI call. One tried again under its `targetId` is free. */
+export function claimAssist(targetId: string = randomUUID()): Promise<UsageDecision> {
+  return claimUsage({ kind: "assist", targetId });
 }
 
 /**

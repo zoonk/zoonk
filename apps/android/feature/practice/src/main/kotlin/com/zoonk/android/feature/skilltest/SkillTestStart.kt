@@ -80,6 +80,7 @@ import com.zoonk.api.models.SkillTestPassRules
 import com.zoonk.api.models.SkillTestStart
 import com.zoonk.api.models.SkillTestTarget
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import java.util.UUID
 
 internal val SkillTestTarget.levelValue: String?
@@ -158,19 +159,21 @@ internal fun SkillTestStart(
         is LoadState.Loaded -> {
             val tests = loaded.value
             val option = tests.options.firstOrNull { it.target.levelValue == route.level }
+            val sittingId = option?.let { it.openId ?: it.failedId }
+            val passed = option?.testedAt
             when {
                 option == null -> {
                     TaskNotFound(navigator)
                 }
 
-                // Its clock is already running, so there's nothing left to choose here.
-                option.openId != null -> {
-                    LaunchedEffect(Unit) { option.openId?.let(onStarted) }
+                // One whose clock is running has nothing left to choose, and one to try again later has what to learn first.
+                sittingId != null -> {
+                    LaunchedEffect(sittingId) { onStarted(sittingId) }
                     RunLoading(navigator::closeTask)
                 }
 
-                option.testedAt != null || option.retryAt != null -> {
-                    NotNow(option, navigator)
+                passed != null -> {
+                    AlreadyPassed(option, passed.localDay(), navigator)
                 }
 
                 else -> {
@@ -225,10 +228,11 @@ internal fun TestTitle(
     detail?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge) }
 }
 
-/** Already passed, or before the next try's day: the date, and nothing to start. */
+/** The date, and nothing to start. */
 @Composable
-private fun NotNow(
+private fun AlreadyPassed(
     option: SkillTestOption,
+    passedOn: LocalDate,
     navigator: AppNavigator,
 ) = StillPage(
     navigator::closeTask,
@@ -237,10 +241,7 @@ private fun NotNow(
     },
 ) {
     TestTitle(skillTestName(option.target, option.title))
-    val passed = option.testedAt
-    (passed ?: option.retryAt)?.let {
-        DayRow(it.localDay(), stringResource(if (passed != null) R.string.skilltest_passed else R.string.skilltest_next_try))
-    }
+    DayRow(passedOn, stringResource(R.string.skilltest_passed))
 }
 
 @Composable
@@ -290,7 +291,7 @@ private fun Ready(
                 PartRow(
                     R.drawable.ic_edit,
                     stringResource(R.string.skilltest_write),
-                    pluralStringResource(R.plurals.skilltest_words, words.toInt(), words.toInt()),
+                    pluralStringResource(R.plurals.skilltest_words_at_least, words.toInt(), words.toInt()),
                 )
                 ListDivider()
                 PartRow(R.drawable.ic_mic, stringResource(R.string.skilltest_talk), formatMinutes(rules.callSeconds / 60.0, locale))
@@ -307,16 +308,36 @@ private fun Ready(
     }
 }
 
-/** A part for every question, and a notch where a pass is. Nothing is done yet, so nothing is blue. */
+/** A part for every question, blue for each one [right], and a notch where a pass is. Before the test nothing is done yet. */
+@Composable
+internal fun QuestionMeter(
+    questions: Int,
+    toPass: Int,
+    right: Int? = null,
+) {
+    val locale = currentLocale()
+    val done = MaterialTheme.colorScheme.tertiary
+    val said =
+        right?.let {
+            stringResource(R.string.skilltest_right, formatNumber(it.toDouble(), locale), formatNumber(questions.toDouble(), locale))
+        }
+    Box {
+        MeterParts(
+            List(questions) { MeterPart(if (it < (right ?: 0)) MeterPart.Fill.Solid(done) else MeterPart.Fill.Track) },
+            height = 12.dp,
+            radius = 3.dp,
+            contentDescription = said,
+        )
+        MeterTick(toPass.toFloat() / questions, Modifier.fillMaxWidth().height(12.dp))
+    }
+}
+
 @Composable
 private fun CourseSize(
     questions: Int,
     toPass: Int,
 ) = Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    Box {
-        MeterParts(List(questions) { MeterPart(MeterPart.Fill.Track) }, height = 12.dp, radius = 3.dp)
-        MeterTick(toPass.toFloat() / questions, Modifier.fillMaxWidth().height(12.dp))
-    }
+    QuestionMeter(questions, toPass)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(pluralStringResource(R.plurals.skilltest_questions, questions, questions), style = MaterialTheme.typography.titleMedium)
         Text(

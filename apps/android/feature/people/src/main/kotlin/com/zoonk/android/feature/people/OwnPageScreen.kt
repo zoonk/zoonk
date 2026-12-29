@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -59,6 +60,7 @@ import com.zoonk.android.feature.brands.MenuItem
 import com.zoonk.android.feature.brands.ProfileHeader
 import com.zoonk.android.feature.brands.ProfilePage
 import com.zoonk.android.feature.brands.wide
+import com.zoonk.android.feature.onboarding.start.picked
 import com.zoonk.android.feature.plan.WhileShown
 import com.zoonk.android.navigation.AppLink
 import com.zoonk.android.navigation.AppNavigator
@@ -74,16 +76,19 @@ import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.CountTab
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.GenerationWait
+import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.OnFirstLine
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.companyMarkSize
+import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
+import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.OwnAddresses
 import com.zoonk.api.models.OwnPage
 import com.zoonk.api.models.Today
@@ -137,7 +142,11 @@ internal fun OwnPageFrame(
 /** Its sheets and saves, with what they say where no sheet can. */
 @Composable
 internal fun rememberOwnPage(app: AppContainer): OwnPageViewModel {
-    val pages = viewModel(key = "own-page") { OwnPageViewModel(app.ownPage, app.onboarding.generations, createSavedStateHandle()) }
+    val resolver = LocalContext.current.applicationContext.contentResolver
+    val pages =
+        viewModel(key = "own-page") {
+            OwnPageViewModel(app.ownPage, app.onboarding.generations, createSavedStateHandle()) { resolver.picked(it) }
+        }
     VisitOf(pages.visit)
     ActOn(pages.refusal) { app.snackbars.show(it.words) }
     ActOn(pages.reviewAsked) { app.snackbars.show(R.string.people_review_thanks) }
@@ -146,7 +155,7 @@ internal fun rememberOwnPage(app: AppContainer): OwnPageViewModel {
             when (it) {
                 CvProblem.Nothing -> R.string.people_cv_nothing
                 CvProblem.Limited -> R.string.people_cv_limited
-                CvProblem.Failed -> R.string.people_save_failed
+                CvProblem.Failed -> R.string.people_cv_failed
             },
         )
     }
@@ -199,7 +208,7 @@ private fun OwnPageContent(
     }
 
     ProfilePage(
-        name = page.name,
+        name = page.name.ifBlank { stringResource(R.string.people_your_page) },
         tabs =
             PersonTab.entries.map { each ->
                 // Where nobody would think to look: what they learned here is there already.
@@ -210,7 +219,7 @@ private fun OwnPageContent(
         onBack = { navigator.back() },
         follow = { OwnActions(isPublic, pages) },
         menu = { OwnMenu(page, tab, pages, navigator) },
-        header = { OwnHeader(page, pages, navigator) },
+        header = { OwnHeader(page, pages, app, navigator) },
         columns = { if (tab == PersonTab.Projects && page.projects.isNotEmpty()) projectColumns(it) else 1 },
         bottomBar =
             if (isPublic || isReadingCv) {
@@ -323,12 +332,13 @@ private fun OwnBarAction(
 private fun OwnHeader(
     page: OwnPage,
     pages: OwnPageViewModel,
+    app: AppContainer,
     navigator: AppNavigator,
 ) = Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
     val isPublic = page.state == OwnPage.State.PUBLIC
     if (page.state == OwnPage.State.REMOVED) RemovedNotice(page.removedReason)
     ProfileHeader(
-        name = page.name,
+        name = page.name.ifBlank { stringResource(R.string.people_your_page) },
         mark = { size -> OwnPhoto(page, size) { pages.open(PageSheet.Photo) } },
         line = page.line,
         headline = page.now?.let { now -> { PersonHeadline(now, onBrand = { navigator.open(AppRoute.Brand(it)) }) } },
@@ -346,7 +356,7 @@ private fun OwnHeader(
         page.place?.takeIf { page.showsPlace }?.let { PlainFact(it) }
         page.belt?.takeIf { page.showsBelt }?.let { BeltFact(it) }
         PersonLinks(page.links.filter { it.isShown }.map { it.url })
-        page.addresses?.let { Addresses(it, navigator) }
+        page.addresses?.let { Addresses(it, app, pages) }
     }
 }
 
@@ -377,19 +387,28 @@ internal val OwnPage.ownPhoto: String? get() = photoUrl.takeUnless { photoState 
 @Composable
 private fun Addresses(
     addresses: OwnAddresses,
-    navigator: AppNavigator,
+    app: AppContainer,
+    pages: OwnPageViewModel,
 ) = FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
     PlainFact(addresses.page.label, R.drawable.ic_stat_zoonk)
     val label = addresses.site?.label ?: stringResource(R.string.people_own_address)
     val context = LocalContext.current
     val language = currentLocale().language
-    val open: () -> Unit =
+    val summary by app.learnerSummary.summary.collectShown()
+    val needsPlus =
         when (addresses.siteState) {
-            OwnAddresses.SiteState.READY -> ({ openWebPage(context, AppLink.webUrl(OWN_DOMAIN_PATH, language)) })
-            OwnAddresses.SiteState.NEEDS_PLUS -> ({ navigator.open(AppRoute.Subscription) })
-            OwnAddresses.SiteState.NEEDS_ANOTHER_USERNAME -> ({ navigator.open(AppRoute.Profile) })
+            OwnAddresses.SiteState.READY -> false
+
+            OwnAddresses.SiteState.NEEDS_PLUS -> true
+
+            // A username that can't be an address of ours still leaves them a domain of their own, which takes a subscription too.
+            OwnAddresses.SiteState.NEEDS_ANOTHER_USERNAME -> summary.value?.let { it.tier != LearnerSummary.Tier.PLUS } == true
+
             OwnAddresses.SiteState.UNKNOWN_DEFAULT_OPEN_API -> return@FlowRow
         }
+    val open: () -> Unit = {
+        if (needsPlus) pages.open(PageSheet.Address) else openWebPage(context, AppLink.webUrl(OWN_DOMAIN_PATH, language))
+    }
     Row(
         Modifier
             .clip(RoundedCornerShape(ZoonkRadius.sm))
@@ -399,9 +418,9 @@ private fun Addresses(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         MarkIcon(R.drawable.ic_language, size = FACT_ICON)
-        Text(label, Modifier.weight(1f, fill = false))
-        if (addresses.siteState == OwnAddresses.SiteState.NEEDS_PLUS) {
-            Text(stringResource(R.string.account_with_subscription), style = MaterialTheme.typography.bodySmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+            Text(label)
+            if (needsPlus) Text(stringResource(R.string.account_with_subscription), style = MaterialTheme.typography.bodySmall)
         }
     }
 }
@@ -425,23 +444,33 @@ internal fun RemovedNotice(reason: OwnPage.RemovedReason?) =
                 Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
             )
-            Text(
-                stringResource(
-                    when (reason) {
-                        OwnPage.RemovedReason.IMPERSONATION -> R.string.people_removed_impersonation
-
-                        OwnPage.RemovedReason.OFFENSIVE -> R.string.people_removed_offensive
-
-                        OwnPage.RemovedReason.SPAM -> R.string.people_removed_spam
-
-                        OwnPage.RemovedReason.OTHER, OwnPage.RemovedReason.UNKNOWN_DEFAULT_OPEN_API, null,
-                        -> R.string.people_removed_other
-                    },
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            val why =
+                when (reason) {
+                    OwnPage.RemovedReason.IMPERSONATION -> R.string.people_removed_impersonation
+                    OwnPage.RemovedReason.OFFENSIVE -> R.string.people_removed_offensive
+                    OwnPage.RemovedReason.SPAM -> R.string.people_removed_spam
+                    OwnPage.RemovedReason.OTHER, OwnPage.RemovedReason.UNKNOWN_DEFAULT_OPEN_API, null -> null
+                }
+            if (why == null) BrokenRules() else Text(stringResource(why), style = MaterialTheme.typography.bodyMedium)
         }
     }
+
+@Composable
+private fun BrokenRules() {
+    val context = LocalContext.current
+    val language = currentLocale().language
+    val sentence = stringResource(R.string.people_removed_other)
+    val rules = sentence.substringAfter("<rules>", "").substringBefore("</rules>")
+    LinkText(
+        buildAnnotatedString {
+            append(sentence.substringBefore("<rules>"))
+            append(statusLink(rules) { openWebPage(context, AppLink.webUrl(AppRoute.PageRules, language)) })
+            append(sentence.substringAfter("</rules>"))
+        },
+        color = MaterialTheme.colorScheme.onSurface,
+        style = MaterialTheme.typography.bodyMedium,
+    )
+}
 
 /** The file and its bar, in the place its rows will take. */
 @Composable

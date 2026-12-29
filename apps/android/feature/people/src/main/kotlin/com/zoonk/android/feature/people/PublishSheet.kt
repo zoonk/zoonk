@@ -8,26 +8,37 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -53,14 +64,17 @@ import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.glyphScale
+import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.api.models.LearnerSummary
+import com.zoonk.api.models.OwnAddresses
 import com.zoonk.api.models.OwnPage
 import com.zoonk.api.models.PageDetailsInput
 import com.zoonk.api.models.ProfileBelt
@@ -82,18 +96,19 @@ internal fun PublishSheet(
     val day = pages.adultOn?.let(LocalDate::parse) ?: heard
     when {
         day != null -> NotYet(day, onDismiss = pages::close, onWrongYear)
-        page.username == null -> UsernameStep(app, pages)
+        page.username == null || page.name.isBlank() -> UsernameStep(page, app, pages)
         else -> PublishStep(page, pages)
     }
 }
 
-/** Before publishing, for whoever has no username: a public page's address needs one. */
+/** Before publishing, for whoever left before the end of signing up: it asks for the same two. */
 @Composable
 private fun UsernameStep(
+    page: OwnPage,
     app: AppContainer,
     pages: OwnPageViewModel,
 ) {
-    val step = viewModel(key = "publish-username") { UsernameStepViewModel(app.account, app.ownPage, createSavedStateHandle()) }
+    val step = viewModel(key = "publish-username") { UsernameStepViewModel(app.account, app.ownPage, page, createSavedStateHandle()) }
     val failure =
         when (step.failure) {
             null, AccountFailure.UsernameTaken -> null
@@ -108,7 +123,7 @@ private fun UsernameStep(
                 Button(
                     onClick = step::save,
                     modifier = Modifier.fillMaxWidth(),
-                    enabled = step.choice.canSave,
+                    enabled = step.canSave,
                     busy = step.isSaving,
                     size = ButtonSize.Large,
                 ) { Text(stringResource(R.string.people_continue)) }
@@ -116,6 +131,17 @@ private fun UsernameStep(
         },
     ) {
         val summary by app.learnerSummary.summary.collectShown()
+        if (page.name.isBlank()) {
+            OutlinedTextField(
+                state = step.name,
+                modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.PersonFullName },
+                label = stringResource(R.string.account_name),
+                maxLength = NAME_MAX_LENGTH,
+                lineLimits = TextFieldLineLimits.SingleLine,
+                readOnly = step.isSaving,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
+            )
+        }
         UsernameField(
             step.choice,
             hasPlus = summary.value?.tier == LearnerSummary.Tier.PLUS,
@@ -129,6 +155,7 @@ private fun UsernameStep(
 internal class UsernameStepViewModel(
     private val account: AccountStore,
     private val pages: OwnPageStore,
+    page: OwnPage,
     handle: SavedStateHandle,
 ) : ViewModel() {
     var failure by mutableStateOf<AccountFailure?>(null)
@@ -136,21 +163,26 @@ internal class UsernameStepViewModel(
     var isSaving by mutableStateOf(false)
         private set
 
+    val name = handle.saveable(key = "name", saver = TextFieldState.Saver) { TextFieldState(page.name) }
+
     val choice =
         UsernameChoice(
             account,
-            saved = "",
-            handle.saveable(key = "username", saver = TextFieldState.Saver) { TextFieldState() },
+            saved = page.username.orEmpty(),
+            handle.saveable(key = "username", saver = TextFieldState.Saver) { TextFieldState(page.username.orEmpty()) },
             viewModelScope,
         ) { failure = null }
 
+    val canSave get() = name.words.isNotEmpty() && choice.canSave
+
     /** The page is read again with its address, which goes on to the next step. */
     fun save() {
-        if (isSaving || !choice.canSave) return
+        if (isSaving || !canSave) return
         isSaving = true
+        failure = null
         val username = choice.username
         viewModelScope.launch {
-            val refused = account.saveProfile(name = null, username)
+            val refused = account.saveProfile(name.words, username)
             if (refused == AccountFailure.UsernameTaken) choice.taken()
             if (refused == null) pages.page.refresh()
             failure = refused
@@ -177,7 +209,20 @@ private fun PublishStep(
         stringResource(R.string.people_will_see),
         onDismiss = pages::close,
         footer = {
-            SheetFooter(failure = pages.problem?.let { stringResource(it.words) }) {
+            SheetFooter(
+                failure =
+                    pages.problem?.let {
+                        stringResource(
+                            if (it ==
+                                PageOutcome.Failed
+                            ) {
+                                R.string.people_still_private
+                            } else {
+                                it.words
+                            },
+                        )
+                    },
+            ) {
                 if (asksAge) BirthFields(asksMonth, year, month) { month = it }
                 Button(
                     onClick = {
@@ -189,7 +234,7 @@ private fun PublishStep(
                     },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = isAnswered,
-                    busy = pages.saving != null,
+                    busy = pages.isPublishing,
                     size = ButtonSize.Large,
                 ) { Text(stringResource(R.string.people_publish)) }
             }
@@ -279,6 +324,16 @@ private fun WhatPeopleSee(
     page: OwnPage,
     pages: OwnPageViewModel,
 ) {
+    SeenGroup(stringResource(R.string.people_who_finds)) {
+        SeenRow(stringResource(R.string.people_on_google), null, page.isSearchable, pages, PageRow.SEARCH) { isSearchable ->
+            pages.change(
+                PageChange.Details(PageDetailsInput(isSearchable = isSearchable)),
+                edit = { it.copy(isSearchable = isSearchable) },
+                row = PageRow.SEARCH,
+            )
+        }
+    }
+    BesideName(page, pages)
     Shown(
         stringResource(R.string.people_tab_experience),
         page.experience.flatMap { place -> place.roles.map { SeenItem(it.id, it.title, place.name, it.isShown) } },
@@ -305,16 +360,13 @@ private fun WhatPeopleSee(
     )
     Shown(
         stringResource(R.string.people_links),
-        page.links.map { SeenItem(it.id, linkName(it.url), null, it.isShown) },
+        page.links.map { link ->
+            val name = linkName(link.url)
+            SeenItem(link.id, name, addressLabel(link.url).takeIf { it != name }, link.isShown)
+        },
         pages,
         PageSection.Links,
     )
-    BesideName(page, pages)
-    SeenGroup(stringResource(R.string.people_who_finds)) {
-        SeenRow(stringResource(R.string.people_on_google), null, page.isSearchable) { isSearchable ->
-            pages.change(PageChange.Details(PageDetailsInput(isSearchable = isSearchable)), edit = { it.copy(isSearchable = isSearchable) })
-        }
-    }
 }
 
 private class SeenItem(
@@ -335,15 +387,12 @@ private fun Shown(
     SeenGroup(title) {
         items.forEachIndexed { index, item ->
             if (index > 0) ListDivider()
-            val row = item.id.toString()
-            SeenRow(item.title, item.detail, item.isShown, isRefused = row in pages.refusedIds) {
-                pages.show(section, item.id, it, row = row)
-            }
+            SeenRow(item.title, item.detail, item.isShown, pages, row = item.id.toString()) { pages.show(section, item.id, it) }
         }
     }
 }
 
-/** What's at the top: their photo, belt and city. */
+/** What's at the top: their photo, belt and city, and how people reach them on their own site. */
 @Composable
 private fun BesideName(
     page: OwnPage,
@@ -352,7 +401,9 @@ private fun BesideName(
     val place = page.place
     val hasPhoto = page.photoState != OwnPage.PhotoState.NEEDS_UPLOAD
     val belt = page.belt?.takeIf { it.color != ProfileBelt.Color.UNKNOWN_DEFAULT_OPEN_API }
-    if (!hasPhoto && belt == null && place == null) return
+    // Nobody sees it anywhere else.
+    val contact = page.contact?.takeIf { page.addresses?.siteState == OwnAddresses.SiteState.READY }
+    if (!hasPhoto && belt == null && place == null && contact == null) return
 
     SeenGroup(stringResource(R.string.people_beside_name)) {
         if (hasPhoto) {
@@ -360,23 +411,33 @@ private fun BesideName(
                 stringResource(R.string.people_your_photo),
                 null,
                 page.photoState == OwnPage.PhotoState.SHOWN,
+                pages,
+                PageRow.PHOTO,
                 onChange = pages::showPhoto,
             )
         }
         if (belt != null) {
             if (hasPhoto) ListDivider()
-            SeenRow(stringResource(R.string.people_your_belt), beltName(belt), page.showsBelt) { showsBelt ->
-                pages.change(PageChange.Details(PageDetailsInput(showsBelt = showsBelt)), edit = { it.copy(showsBelt = showsBelt) })
+            SeenRow(stringResource(R.string.people_your_belt), beltName(belt), page.showsBelt, pages, PageRow.BELT) { showsBelt ->
+                pages.change(
+                    PageChange.Details(PageDetailsInput(showsBelt = showsBelt)),
+                    edit = { it.copy(showsBelt = showsBelt) },
+                    row = PageRow.BELT,
+                )
             }
         }
         if (place != null) {
             if (hasPhoto || belt != null) ListDivider()
-            SeenRow(
-                stringResource(R.string.people_lives),
-                place,
-                page.showsPlace,
-                isRefused = PLACE_ROW in pages.refusedIds,
-            ) { pages.showPlace(it, row = PLACE_ROW) }
+            SeenRow(stringResource(R.string.people_lives), place, page.showsPlace, pages, PageRow.PLACE) { pages.showPlace(it) }
+        }
+        if (contact != null) {
+            if (hasPhoto || belt != null || place != null) ListDivider()
+            // It has no switch: it goes away where it's written.
+            ListRow(
+                headline = { Text(stringResource(if (isEmail(contact)) R.string.people_contact_email else R.string.people_contact)) },
+                onClick = { pages.openOver(PageSheet.Details) },
+                supporting = listRowDescription(addressLabel(contact)),
+            )
         }
     }
 }
@@ -396,28 +457,45 @@ private fun SeenRow(
     title: String,
     detail: String?,
     isOn: Boolean,
-    /** Its words can't be public, so it's changed or switched off. */
-    isRefused: Boolean = false,
+    pages: OwnPageViewModel,
+    row: String,
     onChange: (Boolean) -> Unit,
-) = ListRow(
-    headline = { Text(title, color = if (isOn) Color.Unspecified else MaterialTheme.colorScheme.onSurfaceVariant) },
-    modifier = Modifier.toggleable(value = isOn, role = Role.Switch, onValueChange = onChange),
-    supporting =
-        if (detail == null && !isRefused) {
-            null
-        } else {
-            {
-                Column {
-                    detail?.let { Text(it) }
-                    if (isRefused) Text(stringResource(R.string.people_words_refused), color = MaterialTheme.colorScheme.error)
-                }
-            }
-        },
-    trailing = { Switch(checked = isOn, onCheckedChange = null) },
-)
+) {
+    val problem = pages.rowProblems[row]
+    val intoView = remember { BringIntoViewRequester() }
+    // Publish may stop on one that's out of sight in a long sheet.
+    val isFirst = problem != null && row == pages.rowProblems.keys.first()
+    LaunchedEffect(isFirst, pages.problem) {
+        if (!isFirst) return@LaunchedEffect
+        // What's said over Publish takes its room first.
+        withFrameNanos {}
+        intoView.bringIntoView()
+    }
 
-/** The API's own name for the city among refused words. */
-private const val PLACE_ROW = "place"
+    ListRow(
+        headline = { Text(title, color = if (isOn) Color.Unspecified else MaterialTheme.colorScheme.onSurfaceVariant) },
+        modifier =
+            Modifier
+                .bringIntoViewRequester(intoView)
+                // What's going public is what they saw as they pressed Publish.
+                .toggleable(value = isOn, enabled = pages.saving == null, role = Role.Switch, onValueChange = onChange),
+        supporting =
+            if (detail == null && problem == null) {
+                null
+            } else {
+                {
+                    Column {
+                        detail?.let { Text(it) }
+                        RowProblem(problem, LocalTextStyle.current)
+                    }
+                }
+            },
+        trailing = { Switch(checked = isOn, onCheckedChange = null) },
+    )
+}
+
+/** `@zoonk/auth/name-rules`. */
+private const val NAME_MAX_LENGTH = 150
 
 private val YEAR_WIDTH = 104.dp
 private val MONTH_WIDTH = 152.dp

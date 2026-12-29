@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.LoadState
@@ -68,7 +69,9 @@ internal fun ShareSheet(
     val context = LocalContext.current
     val clipboard = LocalClipboard.current
     var isCopied by remember { mutableStateOf(false) }
-    val share = state.value
+    val read by app.ownPage.share.freshState
+        .collectAsStateWithLifecycle()
+    val share = state.value?.takeIf { it.isFor(page, read) }
     LaunchedEffect(isCopied) {
         if (isCopied) {
             delay(COPIED_FOR)
@@ -110,39 +113,38 @@ internal fun ShareSheet(
                 }
             },
     ) {
-        when (state) {
-            is LoadState.Loaded -> {
-                share?.let { (address, code) ->
-                    FullBrightness()
-                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        ScanCode(
-                            code,
-                            stringResource(R.string.people_code_for, address.label),
-                            Modifier.widthIn(max = CODE_WIDTH).fillMaxWidth().clip(RoundedCornerShape(ZoonkRadius.xl)),
-                        ) { size ->
-                            PersonPhoto(
-                                page.name,
-                                page.photoUrl.takeIf { page.photoState == OwnPage.PhotoState.SHOWN },
-                                size,
-                                fill = CODE_PHOTO_FILL,
-                                ink = CODE_PHOTO_INK,
-                            )
-                        }
-                        Text(
-                            address.label,
-                            Modifier.fillMaxWidth(),
-                            textAlign = TextAlign.Center,
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+        when {
+            share != null -> {
+                val (address, code) = share
+                FullBrightness()
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    ScanCode(
+                        code,
+                        stringResource(R.string.people_code_for, address.label),
+                        Modifier.widthIn(max = CODE_WIDTH).fillMaxWidth().clip(RoundedCornerShape(ZoonkRadius.xl)),
+                    ) { size ->
+                        PersonPhoto(
+                            page.name,
+                            page.photoUrl.takeIf { page.photoState == OwnPage.PhotoState.SHOWN },
+                            size,
+                            fill = CODE_PHOTO_FILL,
+                            ink = CODE_PHOTO_INK,
                         )
                     }
+                    Text(
+                        address.label,
+                        Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                    )
                 }
             }
 
-            is LoadState.Failed, LoadState.Empty -> {
+            read is LoadState.Failed || state is LoadState.Failed || state == LoadState.Empty -> {
                 LoadFailedMessage(onRetry = { scope.launch { app.ownPage.share.refresh() } }, inBar = false)
             }
 
-            LoadState.Idle, LoadState.Loading -> {
+            else -> {
                 Box(Modifier.fillMaxWidth().padding(vertical = 96.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             }
         }

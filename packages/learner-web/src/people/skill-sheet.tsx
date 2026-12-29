@@ -15,6 +15,7 @@ import {
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
 import { ProjectPicture } from "@zoonk/ui/patterns/person-page/project-picture";
+import { normalizeString } from "@zoonk/utils/string";
 import { useExtracted } from "next-intl";
 import { LearnThis } from "./learn-this";
 import { PersonLink } from "./person-link";
@@ -90,14 +91,16 @@ export function SkillSheet({
   const line = getLine(skill);
   const name = getName(skill);
 
-  const topics =
+  const covered =
     skill.topics.length === 0 && skill.test && skill.targetLanguage
       ? LANGUAGE_SKILLS.map((part) => getLanguageSkill(part))
       : skill.topics;
 
+  const repeatsName = covered.every((topic) => normalizeString(topic) === normalizeString(name));
+
   return (
     <Drawer onOpenChange={(open) => !open && close()} open={isOpen}>
-      <DrawerPopup initialFocus={false}>
+      <DrawerPopup opensOnField={false}>
         <SheetHeader>
           <DrawerTitle className="flex items-center gap-2">
             <span className="min-w-0 wrap-anywhere">{name}</span>
@@ -107,7 +110,7 @@ export function SkillSheet({
         </SheetHeader>
         <DrawerContent className="flex flex-col gap-7 pt-3">
           {skill.test?.questions && <TestFacts questions={skill.test.questions} />}
-          {topics.length > 0 && <SkillTopics topics={topics} />}
+          {!repeatsName && <SkillTopics topics={covered} />}
           <SkillWhere home={home} skill={skill} />
         </DrawerContent>
         <DrawerFooter>

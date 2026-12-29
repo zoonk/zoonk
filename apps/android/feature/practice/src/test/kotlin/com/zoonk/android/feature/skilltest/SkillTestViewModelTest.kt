@@ -10,6 +10,8 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.MainDispatcherRule
 import com.zoonk.android.data.Written
 import com.zoonk.android.data.knownValue
+import com.zoonk.android.feature.people.FakeOwnPageApi
+import com.zoonk.android.feature.people.OwnPageStore
 import com.zoonk.android.feature.practice.AnswerSender
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.api.models.SkillTest
@@ -22,6 +24,7 @@ import com.zoonk.api.models.SkillTestTarget
 import com.zoonk.api.models.SkillTestTargetLanguageLevel
 import com.zoonk.api.models.SkillTestText
 import com.zoonk.api.models.SkillTestWriting
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
@@ -55,6 +58,10 @@ class SkillTestViewModelTest {
     private val texts = mutableListOf<SkillTestText>()
     private var refusal: ApiException? = null
 
+    /** Holds a read, with what the server had as it was asked, or a save of the text. */
+    private var heldRead: CompletableDeferred<Unit>? = null
+    private var heldText: CompletableDeferred<Unit>? = null
+
     @get:Rule
     val mainDispatcher = MainDispatcherRule(dispatcher)
 
@@ -63,6 +70,7 @@ class SkillTestViewModelTest {
             goalId = null,
             passed = true,
             retryAt = null,
+            score = null,
             skillId = UUID.randomUUID(),
             skills = emptyList(),
             testedAt = start,
@@ -109,7 +117,11 @@ class SkillTestViewModelTest {
             override suspend fun sitting(
                 session: AuthenticatedSession,
                 id: UUID,
-            ) = server
+            ): SkillTest {
+                val asked = server
+                heldRead?.await()
+                return asked
+            }
 
             override suspend fun answer(
                 session: AuthenticatedSession,
@@ -127,6 +139,8 @@ class SkillTestViewModelTest {
                 input: SkillTestText,
             ): SkillTest {
                 texts += input
+                refusal?.let { throw it }
+                heldText?.await()
                 return server
             }
 
@@ -153,7 +167,15 @@ class SkillTestViewModelTest {
         server = sitting
         val cache = AppCache(FakeSession(signedIn), CoroutineScope(SupervisorJob() + dispatcher))
         val test =
-            SkillTestViewModel(sitting.id, SkillTestStore(api, cache), draft = null, SavedStateHandle()) { testScheduler.currentTime }
+            SkillTestViewModel(
+                sitting.id,
+                SkillTestStore(api, cache),
+                OwnPageStore(FakeOwnPageApi(), cache),
+                draft = null,
+                SavedStateHandle(),
+            ) {
+                testScheduler.currentTime
+            }
         runCurrent()
         return test
     }
@@ -248,5 +270,80 @@ class SkillTestViewModelTest {
             assertEquals(SkillTest.Stage.WRITING, test.sitting?.stage)
             assertEquals(0, test.failures)
             assertFalse(test.isTimeUp)
+        }
+
+    @Test
+    fun aCallIsHeardOutPastTheTimeThenHandedIn() =
+        runTest(dispatcher) {
+            val test = opened(sitting(SkillTest.Stage.SPEAKING, answered = 3, secondsLeft = 5))
+            test.onTalk()
+            advanceTimeBy(30.seconds)
+            assertTrue(test.isOver)
+            assertFalse(test.waitsForResult)
+
+            server = sitting(SkillTest.Stage.FINISHED, answered = 3).copy(result = result)
+            test.endTalk(wasLive = true)
+            runCurrent()
+            assertNotNull(test.sitting?.result)
+        }
+
+    @Test
+    fun theLastWordsThatDidNotSaveGoAgainBeforeAnythingIsGraded() =
+        runTest(dispatcher) {
+            val test = opened(sitting(SkillTest.Stage.WRITING, secondsLeft = 5))
+            advanceTimeBy(4.seconds)
+            test.write("Hola amiga mía")
+            refusal = ApiException(ApiError.Network)
+            advanceTimeBy(2.seconds)
+            assertTrue(test.waitsForResult)
+            assertTrue(test.owesAnswer)
+            assertEquals(1, test.failures)
+
+            refusal = null
+            server = sitting(SkillTest.Stage.FINISH)
+            test.onReturn()
+            runCurrent()
+            assertEquals(List(2) { SkillTestText(isDone = true, text = "Hola amiga mía") }, texts)
+            assertFalse(test.owesAnswer)
+            assertTrue(test.waitsForResult)
+        }
+
+    @Test
+    fun aSlowSaveNeverLandsOverNewerWords() =
+        runTest(dispatcher) {
+            val test = opened(sitting(SkillTest.Stage.WRITING))
+            val held = CompletableDeferred<Unit>()
+            heldText = held
+            test.write("Hola")
+            advanceTimeBy(2.seconds)
+            test.write("Hola amiga")
+            advanceTimeBy(2.seconds)
+            test.write("Hola amiga mía")
+            advanceTimeBy(2.seconds)
+            assertEquals(listOf("Hola"), texts.map { it.text })
+
+            heldText = null
+            held.complete(Unit)
+            runCurrent()
+            assertEquals(listOf("Hola", "Hola amiga mía"), texts.map { it.text })
+        }
+
+    @Test
+    fun aReadFromBeforeAnAnswerNeverTakesTheTestBack() =
+        runTest(dispatcher) {
+            val test = opened(sitting(SkillTest.Stage.QUESTION, question))
+            val held = CompletableDeferred<Unit>()
+            heldRead = held
+            test.onReturn()
+            runCurrent()
+
+            val next = question.copy(itemId = UUID.randomUUID())
+            server = sitting(SkillTest.Stage.QUESTION, next)
+            test.answer(Answer.Choice(0), AnswerSender.Check)
+            runCurrent()
+            held.complete(Unit)
+            runCurrent()
+            assertEquals(next.itemId, test.sitting?.next?.itemId)
+            assertEquals(1L, test.sitting?.answered)
         }
 }

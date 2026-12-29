@@ -1,14 +1,19 @@
 import "server-only";
-import { type TransactionClient, asc, db, eq, tables } from "@zoonk/db";
+import { type Filter, type TransactionClient, asc, db, eq, matching, tables } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { cacheTag } from "next/cache";
 import { type BrandRefusal, getBrandActor } from "../../brands/_utils/brand-actor";
+import { toListPage } from "../../brands/_utils/list-page";
+import { getPublicBrandWhere } from "../../brands/directory/list-brands";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
-import { brandTeamTag, siteTag } from "../../cache/tags";
+import { brandTeamTag, getCompanyPeopleTag, siteTag } from "../../cache/tags";
 import { getRoleDates } from "../_utils/experience";
 import { IS_PUBLIC_PERSON, ROLE_COMPANY, linkedTo } from "../_utils/page-rows";
 import { isUploadedPicture } from "../_utils/uploaded-picture";
+import { worksAt } from "../public/_utils/listed-people";
+import { type PersonSummary } from "../public/contract";
+import { PEOPLE_PAGE_SIZE, listCompanyPeople } from "../public/list-people";
 import { expirePage, owePageNotice } from "../publish/page-notice";
 import { findHiddenIds } from "../safety/hidden-people";
 import { type ClaimedJob, type ClaimedJobAnswer } from "./contract";
@@ -29,57 +34,111 @@ function waitingAt(organizationId: string) {
   } as const;
 }
 
-export async function listClaimedJobs({
+async function readClaimedJobs({
+  hidden,
   organizationId,
-}: { organizationId?: string } = {}): Promise<
-  BrandRefusal | { jobs: ClaimedJob[]; status: "ready" }
+}: {
+  hidden: ReadonlySet<string>;
+  organizationId: string;
+}): Promise<ClaimedJob[]> {
+  const roles = await db.query.profileRoles.findMany({
+    limit: LIST_LIMIT,
+    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+    where: waitingAt(organizationId),
+    with: {
+      organization: ROLE_COMPANY,
+      user: {
+        columns: { image: true, name: true, username: true },
+        with: { profile: { columns: { showsPhoto: true } } },
+      },
+    },
+  });
+
+  return roles.flatMap((role) => {
+    const { image, name, profile, username } = role.user;
+
+    if (!username || hidden.has(role.userId)) {
+      return [];
+    }
+
+    return [
+      {
+        ...getRoleDates(role),
+        id: role.id,
+        isCurrent: role.isCurrent,
+        name,
+        photoUrl: profile?.showsPhoto && isUploadedPicture(image) ? image : null,
+        title: role.title,
+        username,
+      },
+    ];
+  });
+}
+
+function countPeople(where: Filter<"users">[]): Promise<number> {
+  return db.$count(tables.users, matching.users({ AND: [IS_PUBLIC_PERSON, { OR: where }] }));
+}
+
+type PeopleAtWork = {
+  /** Everyone in either list, once. */
+  count: number;
+  /** Still to be answered, the oldest first. */
+  jobs: ClaimedJob[];
+  /** One page of those the company's own page lists. */
+  onPage: PersonSummary[];
+  page: number;
+  pages: number;
+};
+
+/** Who works at the company, or worked, by their own public pages. */
+export async function listPeopleAtWork({
+  organizationId: askedId,
+  page: askedPage,
+}: { organizationId?: string; page?: number } = {}): Promise<
+  BrandRefusal | (PeopleAtWork & { status: "ready" })
 > {
   "use cache: private";
 
-  const actor = await getBrandActor({ organizationId, role: "admin" });
+  const actor = await getBrandActor({ organizationId: askedId, role: "admin" });
 
   if (actor.status !== "ready") {
     return actor;
   }
 
-  cacheTag(brandTeamTag(actor.organizationId));
+  const { organizationId, userId } = actor;
 
-  const [roles, hidden] = await Promise.all([
-    db.query.profileRoles.findMany({
-      limit: LIST_LIMIT,
-      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
-      where: waitingAt(actor.organizationId),
-      with: {
-        organization: ROLE_COMPANY,
-        user: {
-          columns: { image: true, name: true, username: true },
-          with: { profile: { columns: { showsPhoto: true } } },
-        },
-      },
+  cacheTag(
+    brandTeamTag(organizationId),
+    siteTag(organizationId),
+    getCompanyPeopleTag(organizationId),
+  );
+
+  const [hidden, company] = await Promise.all([
+    findHiddenIds(userId),
+    db.query.organizations.findFirst({
+      columns: { id: true, slug: true },
+      where: { AND: [{ id: organizationId }, getPublicBrandWhere()] },
+      with: { brandSite: { columns: { claimedAt: true } } },
     }),
-    findHiddenIds(actor.userId),
+  ]);
+
+  const page = toListPage(askedPage);
+  const listed = company ? { profileRoles: worksAt(company) } : null;
+  const waiting = { id: { notIn: [...hidden] }, profileRoles: waitingAt(organizationId) };
+
+  const [jobs, onPage, count, countOnPage] = await Promise.all([
+    readClaimedJobs({ hidden, organizationId }),
+    company ? listCompanyPeople({ brandSlug: company.slug, page }) : [],
+    countPeople(listed ? [listed, waiting] : [waiting]),
+    listed ? countPeople([listed]) : 0,
   ]);
 
   return {
-    jobs: roles.flatMap((role) => {
-      const { image, name, profile, username } = role.user;
-
-      if (!username || hidden.has(role.userId)) {
-        return [];
-      }
-
-      return [
-        {
-          ...getRoleDates(role),
-          id: role.id,
-          isCurrent: role.isCurrent,
-          name,
-          photoUrl: profile?.showsPhoto && isUploadedPicture(image) ? image : null,
-          title: role.title,
-          username,
-        },
-      ];
-    }),
+    count,
+    jobs,
+    onPage,
+    page,
+    pages: Math.max(1, Math.ceil(countOnPage / PEOPLE_PAGE_SIZE)),
     status: "ready",
   };
 }

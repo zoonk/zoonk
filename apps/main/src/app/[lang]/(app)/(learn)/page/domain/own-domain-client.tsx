@@ -18,8 +18,6 @@ import { useExtracted } from "next-intl";
 import { useTransition } from "react";
 import { checkDomainAction, connectDomainAction, disconnectDomainAction } from "./actions";
 
-const EXAMPLE = "yourname.com";
-
 function ConnectOwnDomain() {
   const t = useExtracted();
   const [isPending, startTransition] = useTransition();
@@ -36,7 +34,11 @@ function ConnectOwnDomain() {
 
   return (
     <DomainField
-      example={EXAMPLE}
+      example={t({
+        description:
+          "In the empty field for a web address of somebody's own: an example, with “your name” as one word without accents.",
+        message: "yourname.com",
+      })}
       isBusy={isPending}
       onConnect={(hostname) => {
         startTransition(async () => {

@@ -35,6 +35,7 @@ import com.zoonk.android.feature.brands.FactLink
 import com.zoonk.android.feature.brands.FollowButton
 import com.zoonk.android.feature.brands.ProfileHeader
 import com.zoonk.android.feature.brands.ProfilePage
+import com.zoonk.android.feature.brands.WebsiteFact
 import com.zoonk.android.feature.social.SocialNetwork
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -150,6 +151,8 @@ private fun PersonHeader(
 ) {
     val place = person.place
     val belt = person.belt
+    val site = person.addresses.site
+    val links = person.links.map { it.url }.filter { site == null || it.removeSuffix("/") != site.url.removeSuffix("/") }
     ProfileHeader(
         name = person.name,
         mark = { PersonPhoto(person.name, person.photoUrl, it) },
@@ -157,13 +160,15 @@ private fun PersonHeader(
         headline = person.now?.let { now -> { PersonHeadline(now, onBrand = { navigate(AppRoute.Brand(it)) }) } },
         wideMark = WIDE_PHOTO,
         facts =
-            if (place == null && belt == null && person.links.isEmpty()) {
+            if (place == null && belt == null && site == null && links.isEmpty()) {
                 null
             } else {
                 {
                     place?.let { PlainFact(it) }
                     belt?.let { BeltFact(it) }
-                    PersonLinks(person.links.map { it.url })
+                    // How to reach them is there.
+                    site?.let { WebsiteFact(it.url, it.label) }
+                    PersonLinks(links)
                 }
             },
     )

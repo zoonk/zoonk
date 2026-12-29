@@ -2,14 +2,12 @@
 
 import { type OwnPage } from "@zoonk/core/people/profile/contract";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
-import { Button } from "@zoonk/ui/components/button";
 import { INTEREST_ICONS } from "@zoonk/ui/patterns/person-page/interests";
 import { PersonRowWords } from "@zoonk/ui/patterns/person-page/rows";
-import { HeartIcon, PlusIcon } from "lucide-react";
+import { HeartIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { ProfileEmpty } from "../../profile/profile-empty";
-import { AddRow, OnYourPage, ROW_BUTTON_CLASS } from "./own-list";
+import { AddRow, AddTile, OnYourPage, ROW_BUTTON_CLASS } from "./own-list";
 import { useOwnPage } from "./own-page-context";
 import { addInterestSheet, interestSheet } from "./own-sheets";
 import { RowSwitch } from "./row-switch";
@@ -70,23 +68,14 @@ export function OwnInterests() {
           </ListGroup>
         </div>
       ) : (
-        <ProfileEmpty
-          action={
-            <Button
-              {...addInterestSheet.opener}
-              icon={<PlusIcon aria-hidden="true" />}
-              onClick={() => setIsAdding(true)}
-              variant="outline"
-            >
-              {addInterest}
-            </Button>
-          }
-          icon={HeartIcon}
-          title={t({
-            description: "On one's own page with no interests yet.",
-            message: "What you like to read, watch and do",
-          })}
-        />
+        <div className="max-w-form w-full">
+          <AddTile
+            {...addInterestSheet.opener}
+            icon={HeartIcon}
+            onClick={() => setIsAdding(true)}
+            title={addInterest}
+          />
+        </div>
       )}
       {isAdding && <addInterestSheet.Sheet onClose={() => setIsAdding(false)} />}
       {edited && (

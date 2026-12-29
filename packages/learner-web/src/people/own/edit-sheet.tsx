@@ -65,7 +65,7 @@ export function EditSheet({
 
   return (
     <Drawer onOpenChange={(open) => !open && !isBusy && onClose()} open>
-      <DrawerPopup className="max-h-[92dvh]" initialFocus={startsTyping ? undefined : false}>
+      <DrawerPopup className="max-h-[92dvh]" opensOnField={startsTyping}>
         <form
           className="contents"
           onSubmit={(event) => {

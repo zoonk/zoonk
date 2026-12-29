@@ -156,8 +156,9 @@ class AppLinkTest {
             AppRoute.CatalogCourse::class.java,
             AppRoute.CatalogChapter::class.java,
             AppRoute.CatalogLesson::class.java,
-            // A section of the terms, which links open as the terms.
+            // Sections of the terms, which links open as the terms.
             AppRoute.FairUse::class.java,
+            AppRoute.PageRules::class.java,
             // Main credits its dependencies on the web; the app lists its own.
             AppRoute.Licenses::class.java,
             AppRoute.ClaimedCertificates::class.java,

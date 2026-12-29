@@ -33,12 +33,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.relocation.bringIntoView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -192,14 +195,34 @@ internal fun FieldGroup(
 internal fun SwitchLine(
     label: String,
     isOn: Boolean,
+    problem: PageOutcome? = null,
     onChange: (Boolean) -> Unit,
-) = Row(
-    Modifier.fillMaxWidth().toggleable(value = isOn, role = Role.Switch, onValueChange = onChange).heightIn(min = 48.dp),
-    horizontalArrangement = Arrangement.spacedBy(16.dp),
-    verticalAlignment = Alignment.CenterVertically,
+) = Column {
+    Row(
+        Modifier.fillMaxWidth().toggleable(value = isOn, role = Role.Switch, onValueChange = onChange).heightIn(min = 48.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium))
+        Switch(checked = isOn, onCheckedChange = null)
+    }
+    RowProblem(problem)
+}
+
+/** Why a row's last change didn't save, under it. */
+@Composable
+internal fun RowProblem(
+    problem: PageOutcome?,
+    style: TextStyle = MaterialTheme.typography.bodyMedium,
 ) {
-    Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium))
-    Switch(checked = isOn, onCheckedChange = null)
+    problem?.let {
+        Text(
+            stringResource(it.rowWords),
+            Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            color = MaterialTheme.colorScheme.error,
+            style = style,
+        )
+    }
 }
 
 /** Any of a few things of theirs, each on or off. */
@@ -231,6 +254,9 @@ internal fun webAddress(typed: String): String? {
     val uri = runCatching { URI("https://$rest") }.getOrNull() ?: return null
     return uri.toString().takeIf { uri.host?.contains('.') == true }
 }
+
+/** A saved web address as people read it. */
+internal fun addressLabel(url: String): String = url.removePrefix("https://").removePrefix("www.").removeSuffix("/")
 
 private val WEB_SCHEME = Regex("^https?://", RegexOption.IGNORE_CASE)
 

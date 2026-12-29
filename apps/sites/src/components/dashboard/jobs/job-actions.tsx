@@ -6,7 +6,7 @@ import { TaskHeaderMenu } from "@zoonk/learn/_components/task-header";
 import { useShareLink } from "@zoonk/learn/_utils/use-share-link";
 import { Button } from "@zoonk/ui/components/button";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
-import { ExternalLinkIcon, Share2Icon } from "lucide-react";
+import { ExternalLinkIcon, ShareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { usePublish } from "../use-publish";
 
@@ -41,7 +41,7 @@ export function JobActions({ address, job }: { address: string; job: CompanyJobD
       {job.isOpen && (
         <TaskHeaderMenu>
           <DropdownMenuItem onClick={() => void share({ title: job.title, url })}>
-            <Share2Icon aria-hidden="true" />
+            <ShareIcon aria-hidden="true" />
             {t("Share")}
           </DropdownMenuItem>
           <DropdownMenuItem render={<a href={url} rel="noreferrer" target="_blank" />}>

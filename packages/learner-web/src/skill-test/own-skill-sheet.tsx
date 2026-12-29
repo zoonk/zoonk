@@ -8,6 +8,7 @@ import {
   ListRowButton,
   ListRowContent,
   ListRowIcon,
+  ListRowLink,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
@@ -18,6 +19,7 @@ import { TestOfferCards } from "@zoonk/learn/placement-test/test-offer";
 import { useSkillTestName } from "@zoonk/learn/skill-test/skill-test-names";
 import { type SkillTestOption } from "@zoonk/learn/skill-test/skill-test-types";
 import { toLocalDay } from "@zoonk/learn/skill-test/to-local-day";
+import { Button } from "@zoonk/ui/components/button";
 import { DateLeaf } from "@zoonk/ui/components/date-leaf";
 import {
   Drawer,
@@ -29,11 +31,12 @@ import {
 } from "@zoonk/ui/components/drawer";
 import { RowChevron, RowPlus } from "@zoonk/ui/components/row-chevron";
 import { SkillWork } from "@zoonk/ui/patterns/person-page/skill-row";
-import { ImageIcon } from "lucide-react";
+import { ImageIcon, PencilIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { skillTestHref } from "../lib/skill-test/skill-test-href";
 import { LearnThis } from "../people/learn-this";
+import { editSkillSheet } from "../people/own/own-sheets";
 import { useSkillDetail, useSkillName } from "../people/use-skill-words";
 
 type OwnSkillRow = OwnPage["skills"][number];
@@ -68,7 +71,7 @@ function renderCheck() {
   return <DoneMark className="size-3.5" key="check" />;
 }
 
-/** The one test a skill has: how long it is and what passing gives. */
+/** The one test a skill has: how long it is and what passing gives. The sheet's title names it. */
 function OnlyTest({ minutes, name }: { minutes: number; name: string }) {
   const t = useExtracted();
 
@@ -76,12 +79,7 @@ function OnlyTest({ minutes, name }: { minutes: number; name: string }) {
     <TestOfferCards
       cards={[
         {
-          label: t({
-            description: "The test of somebody's skill, such as “Chemistry test”.",
-            message: "{skill} test",
-            values: { skill: name },
-          }),
-          line: (
+          label: (
             <span className="flex flex-wrap items-center gap-x-1">
               {t.rich("Pass for a <check></check> on your page", { check: renderCheck })}
             </span>
@@ -98,15 +96,16 @@ function OnlyTest({ minutes, name }: { minutes: number; name: string }) {
   );
 }
 
-function NextTry({ retryAt }: { retryAt: string }) {
+/** Opens what's left to learn until then. */
+function NextTry({ failedId, retryAt }: { failedId: string; retryAt: string }) {
   const t = useExtracted();
   const locale = useAppLocale();
 
   return (
-    <div className="flex items-center gap-4">
+    <ListRowLink className="items-center gap-4 py-2" href={`/skill-test/${failedId}`}>
       <DateLeaf isoDate={toLocalDay(retryAt)} locale={locale} />
-      <span className="text-base font-medium">{t("Your next try")}</span>
-    </div>
+      <span className="flex-1 text-base font-medium">{t("Your next try")}</span>
+    </ListRowLink>
   );
 }
 
@@ -127,7 +126,9 @@ function Offers({
   const waits = tests.options.find(({ retryAt }) => retryAt !== null);
 
   if (ready.length === 0) {
-    return waits?.retryAt ? <NextTry retryAt={waits.retryAt} /> : null;
+    return waits?.failedId && waits.retryAt ? (
+      <NextTry failedId={waits.failedId} retryAt={waits.retryAt} />
+    ) : null;
   }
 
   return ready.length === 1 ? (
@@ -215,9 +216,26 @@ export function OwnSkillSheet({
 
   return (
     <Drawer onOpenChange={(open) => !open && onClose()} open>
-      <DrawerPopup className="max-h-[92dvh]" initialFocus={false}>
+      <DrawerPopup className="max-h-[92dvh]" opensOnField={false}>
         <SheetHeader>
-          <DrawerTitle className="wrap-anywhere">{name}</DrawerTitle>
+          <div className="flex items-start justify-between gap-2">
+            <DrawerTitle className="wrap-anywhere">{name}</DrawerTitle>
+            {skill.isTyped && (
+              <Button
+                {...editSkillSheet.opener}
+                aria-label={t({
+                  description: "Over the fields of something somebody can do.",
+                  message: "Edit skill",
+                })}
+                className="-my-1 shrink-0"
+                onClick={onEdit}
+                size="icon-sm"
+                variant="ghost"
+              >
+                <PencilIcon aria-hidden="true" />
+              </Button>
+            )}
+          </div>
           {line && <DrawerDescription>{line}</DrawerDescription>}
         </SheetHeader>
         <DrawerContent className="flex flex-col gap-5 pt-3">

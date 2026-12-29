@@ -69,18 +69,14 @@ export function MissionSheetRow<Sheet>({
         onPointerEnter={() => void sheet.load()}
       >
         <ListRowLeading>
-          <MissionsRing className="size-9 shrink-0" missions={{ done, total }} moment={false}>
+          <MissionsRing className="size-4 shrink-0" missions={{ done, total }} moment={false}>
             {art}
           </MissionsRing>
         </ListRowLeading>
         <ListRowBody>
           <ListRowContent>
-            <ListRowTitle className="text-base">{title}</ListRowTitle>
-            {next && (
-              <ListRowDescription className="text-sm">
-                {t("Next: {step}", { step: next })}
-              </ListRowDescription>
-            )}
+            <ListRowTitle>{title}</ListRowTitle>
+            {next && <ListRowDescription>{t("Next: {step}", { step: next })}</ListRowDescription>}
           </ListRowContent>
           <ListRowTrailing className="font-mono tabular-nums">
             {countOf(done, total)}

@@ -46,17 +46,17 @@ export function ReportSheet({ onClose, target }: { onClose: () => void; target: 
   const names = useReasonNames();
   const saveFailed = useChangeSaveFailed();
   const { isPending, save } = useSave();
-  const [reason, setReason] = useState<ReportReason>("impersonation");
+  const [reason, setReason] = useState<ReportReason | null>(null);
   const [words, setWords] = useState("");
 
-  const send = () =>
+  const send = (picked: ReportReason) =>
     save(
       async () => {
         const isSent = await sendReport({
           projectId: target.kind === "project" ? target.id : undefined,
-          reason,
+          reason: picked,
           username: target.username,
-          words: reason === "other" ? words.trim() : "",
+          words: picked === "other" ? words.trim() : "",
         });
 
         if (!isSent) {
@@ -79,7 +79,7 @@ export function ReportSheet({ onClose, target }: { onClose: () => void; target: 
 
   return (
     <Drawer onOpenChange={(open) => !open && !isPending && onClose()} open>
-      <DrawerPopup initialFocus={false}>
+      <DrawerPopup opensOnField={false}>
         <SheetHeader>
           <DrawerTitle>
             {t({
@@ -136,8 +136,8 @@ export function ReportSheet({ onClose, target }: { onClose: () => void; target: 
         <DrawerFooter>
           <Button
             busy={isPending}
-            disabled={reason === "other" && !words.trim()}
-            onClick={send}
+            disabled={!reason || (reason === "other" && !words.trim())}
+            onClick={() => reason && send(reason)}
             size="lg"
           >
             {t({

@@ -22,14 +22,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.zoonk.android.R
 import com.zoonk.android.feature.activities.ActivitySortableList
 import com.zoonk.android.feature.activities.SortableItem
-import com.zoonk.android.feature.onboarding.start.picked
 import com.zoonk.android.navigation.PersonTab
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.ButtonSize
@@ -54,7 +52,6 @@ internal fun ProjectSheet(
     val id = UUID.fromString(sheet.id)
     // One keeps its first save when its picture then fails, so the next press changes it.
     val project = page.projects.firstOrNull { it.id == id }
-    val resolver = LocalContext.current.contentResolver
     var picture by rememberSaveable { mutableStateOf<String?>(null) }
     val title = rememberTextFieldState(project?.title.orEmpty())
     val line = rememberTextFieldState(project?.line.orEmpty())
@@ -85,12 +82,7 @@ internal fun ProjectSheet(
                     skillIds = skillIds,
                     url = url?.let(URI::create),
                 )
-            val file = picture?.let { resolver.picked(it.toUri()) }
-            pages.save(
-                PageChange.Project(id, isNew = project == null, input),
-                typed,
-                andThen = file?.let { PageChange.Picture(it, id) },
-            )
+            pages.save(PageChange.Project(id, isNew = project == null, input), typed, picture = picture?.toUri())
         },
         onRemove = project?.let { { pages.save(PageChange.Remove(id, PageSection.Projects), work = PageWork.Remove) } },
     ) {
@@ -115,7 +107,9 @@ internal fun ProjectSheet(
             skillIds,
         ) { skillIds = it }
         if (project != null) {
-            SwitchLine(stringResource(R.string.people_on_your_page), project.isShown) { pages.show(PageSection.Projects, id, it, typed) }
+            SwitchLine(stringResource(R.string.people_on_your_page), project.isShown, pages.rowProblems[sheet.id]) {
+                pages.show(PageSection.Projects, id, it, typed)
+            }
         }
     }
 }
@@ -232,10 +226,12 @@ internal fun EditSkillSheet(
             },
     ) {
         if (isTyped) PageField(name, pages, PageLimits.SKILL, label = stringResource(R.string.people_skill_name))
-        Picks(stringResource(R.string.people_skill_projects), page.projects.map { it.id to it.title }, projectIds) { projectIds = it }
-        Picks(stringResource(R.string.people_skill_used), page.jobs(), roleIds) { roleIds = it }
+        Picks(stringResource(R.string.people_tab_projects), page.projects.map { it.id to it.title }, projectIds) { projectIds = it }
+        Picks(stringResource(R.string.people_tab_experience), page.jobs(), roleIds) { roleIds = it }
         if (skill != null) {
-            SwitchLine(stringResource(R.string.people_on_your_page), skill.isShown) { pages.show(PageSection.Skills, id, it, typed) }
+            SwitchLine(stringResource(R.string.people_on_your_page), skill.isShown, pages.rowProblems[sheet.id]) {
+                pages.show(PageSection.Skills, id, it, typed)
+            }
         }
     }
 }

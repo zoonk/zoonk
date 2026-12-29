@@ -15,7 +15,16 @@ import { showSuccessToast } from "@zoonk/ui/components/toast";
 import { EyeOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { Link } from "../../i18n/navigation";
 import { askForReviewAction } from "./publish-actions";
+
+function renderRules(chunks: React.ReactNode) {
+  return (
+    <Link className="soft-link" href="/terms#your-page" key="rules">
+      {chunks}
+    </Link>
+  );
+}
 
 export function RemovedNotice({ reason }: { reason: OwnPage["removedReason"] }) {
   const t = useExtracted();
@@ -49,9 +58,11 @@ export function RemovedNotice({ reason }: { reason: OwnPage["removedReason"] }) 
               message: "It looks like spam.",
             })}
           {(reason === "other" || reason === null) &&
-            t({
-              description: "Why Zoonk took somebody's page down.",
-              message: "Something on it breaks our rules.",
+            t.rich({
+              description:
+                "Why Zoonk took somebody's page down. <rules></rules> links to what a page can't have.",
+              message: "Something on it breaks <rules>our rules</rules>.",
+              values: { rules: renderRules },
             })}
         </NoticeCardDescription>
       </NoticeCardContent>

@@ -33,14 +33,12 @@ import com.zoonk.android.R
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.brands.BRAND_COLUMN_WIDTH
 import com.zoonk.android.feature.brands.PRESS_ROOM
-import com.zoonk.android.feature.brands.empty
 import com.zoonk.android.feature.brands.opens
 import com.zoonk.android.feature.brands.rows
 import com.zoonk.android.feature.brands.wide
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.ButtonIcon
 import com.zoonk.android.ui.components.DoneMark
-import com.zoonk.android.ui.components.EmptyState
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
@@ -72,11 +70,11 @@ internal fun LazyGridScope.ownExperience(
     wide(key = "add-place") {
         if (page.experience.isEmpty()) {
             Column(Modifier.padding(top = 16.dp)) {
-                AddPlace(R.string.people_add_job, R.drawable.ic_work) { add(isSchool = false) }
-                AddPlace(R.string.people_add_school, R.drawable.ic_school) { add(isSchool = true) }
+                AddTile(R.string.people_add_job, R.drawable.ic_work) { add(isSchool = false) }
+                AddTile(R.string.people_add_school, R.drawable.ic_school) { add(isSchool = true) }
             }
         } else {
-            AddPlace(R.string.people_add_job_or_school, R.drawable.ic_add, Modifier.padding(top = 24.dp)) { add(isSchool = false) }
+            AddTile(R.string.people_add_job_or_school, R.drawable.ic_add, Modifier.padding(top = 24.dp)) { add(isSchool = false) }
         }
     }
 }
@@ -101,9 +99,12 @@ private fun OwnRole(
     OnFirstLine(MaterialTheme.typography.titleMedium) { ListRowChevron() }
 }
 
+/** The first of its kind, in the place a list of them starts. */
+private fun LazyGridScope.first(tile: @Composable () -> Unit) = wide(key = "add-first") { Box(Modifier.padding(top = 16.dp)) { tile() } }
+
 /** Something to add, in the shape it takes once it's there. */
 @Composable
-private fun AddPlace(
+private fun AddTile(
     @StringRes title: Int,
     @DrawableRes icon: Int,
     modifier: Modifier = Modifier,
@@ -128,21 +129,9 @@ internal fun LazyGridScope.ownProjects(
     pages: OwnPageViewModel,
     navigate: (AppRoute) -> Unit,
 ) {
-    val add: @Composable () -> Unit = {
-        OutlinedButton(
-            onClick = { pages.open(PageSheet.Project(PageSheet.newId(), isNew = true)) },
-            leadingIcon = { ButtonIcon(R.drawable.ic_add) },
-        ) { Text(stringResource(R.string.people_add_project)) }
-    }
+    fun add() = pages.open(PageSheet.Project(PageSheet.newId(), isNew = true))
     if (page.projects.isEmpty()) {
-        empty {
-            EmptyState(
-                stringResource(R.string.people_projects_empty),
-                stringResource(R.string.people_projects_empty_line),
-                R.drawable.ic_image,
-                action = add,
-            )
-        }
+        first { AddTile(R.string.people_add_project, R.drawable.ic_image, onClick = ::add) }
         return
     }
     projects(
@@ -150,14 +139,23 @@ internal fun LazyGridScope.ownProjects(
         across,
         end = { project -> RowSwitch(project.title, project.isShown) { pages.show(PageSection.Projects, project.id, it) } },
     ) { navigate(AppRoute.PersonProject(page.username, it.id.toString())) }
-    wide(key = "add-project") { Box(Modifier.padding(top = 28.dp)) { add() } }
+    wide(key = "add-project") {
+        OutlinedButton(onClick = ::add, modifier = Modifier.padding(top = 28.dp), leadingIcon = { ButtonIcon(R.drawable.ic_add) }) {
+            Text(stringResource(R.string.people_add_project))
+        }
+    }
 }
 
 internal fun LazyGridScope.ownSkills(
     page: OwnPage,
     pages: OwnPageViewModel,
 ) {
-    if (page.skills.isNotEmpty()) wide(key = "on-your-page") { OnYourPage() }
+    fun add() = pages.open(PageSheet.Skill(PageSheet.newId(), isNew = true))
+    if (page.skills.isEmpty()) {
+        first { AddTile(R.string.people_add_skill, R.drawable.ic_hardware, onClick = ::add) }
+        return
+    }
+    wide(key = "on-your-page") { OnYourPage() }
     rows(page.skills, key = { "skill-${it.id}" }) { skill ->
         val facts = skill.facts
         SwitchedRow(
@@ -168,9 +166,7 @@ internal fun LazyGridScope.ownSkills(
             leading = { if (facts.test != null) DoneMark() },
         ) { pages.open(PageSheet.Skill(skill.id.toString(), isNew = false)) }
     }
-    wide(key = "add-skill") {
-        AddRow(R.string.people_add_skill, isFirst = page.skills.isEmpty()) { pages.open(PageSheet.Skill(PageSheet.newId(), isNew = true)) }
-    }
+    wide(key = "add-skill") { AddRow(R.string.people_add_skill, onClick = ::add) }
 }
 
 internal fun LazyGridScope.ownInterests(
@@ -178,13 +174,7 @@ internal fun LazyGridScope.ownInterests(
     pages: OwnPageViewModel,
 ) {
     if (page.interests.isEmpty()) {
-        empty {
-            EmptyState(stringResource(R.string.people_interests_empty), description = null, R.drawable.ic_favorite) {
-                OutlinedButton(onClick = { pages.open(PageSheet.AddInterest) }, leadingIcon = { ButtonIcon(R.drawable.ic_add) }) {
-                    Text(stringResource(R.string.people_add_interest))
-                }
-            }
-        }
+        first { AddTile(R.string.people_add_interest, R.drawable.ic_favorite) { pages.open(PageSheet.AddInterest) } }
         return
     }
     wide(key = "on-your-page") { OnYourPage() }
@@ -202,7 +192,7 @@ internal fun LazyGridScope.ownInterests(
             },
         ) { pages.open(PageSheet.Interest(interest.id.toString())) }
     }
-    wide(key = "add-interest") { AddRow(R.string.people_add_interest, isFirst = false) { pages.open(PageSheet.AddInterest) } }
+    wide(key = "add-interest") { AddRow(R.string.people_add_interest) { pages.open(PageSheet.AddInterest) } }
 }
 
 /** What the switches under it decide. */
@@ -251,10 +241,9 @@ internal fun RowSwitch(
 @Composable
 private fun AddRow(
     @StringRes title: Int,
-    isFirst: Boolean,
     onClick: () -> Unit,
-) = Column(Modifier.padding(top = if (isFirst) 8.dp else 0.dp).widthIn(max = BRAND_COLUMN_WIDTH).bleed(LIST_ITEM_INSET)) {
-    if (!isFirst) ListDivider()
+) = Column(Modifier.widthIn(max = BRAND_COLUMN_WIDTH).bleed(LIST_ITEM_INSET)) {
+    ListDivider()
     ListRow(
         headline = { Text(stringResource(title)) },
         onClick = onClick,

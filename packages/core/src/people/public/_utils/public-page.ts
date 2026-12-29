@@ -128,14 +128,12 @@ export async function findPublicPage(where: Filter<"users">): Promise<PublicPage
   const page = await readPageRows({ rows: "shown", where: { AND: [IS_PUBLIC_PERSON, where] } });
 
   if (page) {
-    cacheTag(
-      getPersonCacheTag(page.id),
-      ...new Set(
-        page.profileRoles.flatMap(({ organizationId }) =>
-          organizationId ? [siteTag(organizationId)] : [],
-        ),
-      ),
-    );
+    const companies = [
+      ...page.profileRoles.map(({ organizationId }) => organizationId),
+      ...page.interests.map(({ product }) => product?.organizationId),
+    ].filter((id) => typeof id === "string");
+
+    cacheTag(getPersonCacheTag(page.id), ...new Set(companies.map((id) => siteTag(id))));
   }
 
   return page && toPublicPage(page);

@@ -1,6 +1,7 @@
 import {
   ListGroup,
   ListRow,
+  ListRowButton,
   ListRowContent,
   ListRowDescription,
   ListRowTitle,
@@ -34,6 +35,26 @@ export function SeenRow({
       </ListRowContent>
       {children}
     </ListRow>
+  );
+}
+
+/** Something others see that has no switch: it opens where it changes. */
+export function SeenButton({
+  detail,
+  onClick,
+  title,
+}: {
+  detail: string;
+  onClick: () => void;
+  title: string;
+}) {
+  return (
+    <ListRowButton onClick={onClick}>
+      <ListRowContent>
+        <ListRowTitle>{title}</ListRowTitle>
+        <ListRowDescription className="wrap-anywhere">{detail}</ListRowDescription>
+      </ListRowContent>
+    </ListRowButton>
   );
 }
 

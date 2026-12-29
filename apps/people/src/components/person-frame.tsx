@@ -1,6 +1,7 @@
 import { type TabName, listTabs } from "@/lib/tabs";
 import { type PublicPerson } from "@zoonk/core/people/public/contract";
 import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
+import { cn } from "@zoonk/ui/lib/utils";
 import { PersonPhoto } from "@zoonk/ui/patterns/person-page/person-photo";
 import { SocialLinks } from "@zoonk/ui/patterns/person-page/social-links";
 import { DEFAULT_LOCALE } from "@zoonk/utils/locale";
@@ -65,10 +66,13 @@ function Footer({ person }: { person: PublicPerson }) {
 export function PersonFrame({
   children,
   current,
+  hasNameUnder = false,
   person,
 }: {
   children: React.ReactNode;
   current: TabName | null;
+  /** The page's own title is their name, so the bar has the photo alone. */
+  hasNameUnder?: boolean;
   person: PublicPerson;
 }) {
   return (
@@ -79,7 +83,14 @@ export function PersonFrame({
           href="/"
         >
           <PersonPhoto name={person.name} photo={person.photoUrl} />
-          <span className="truncate text-sm font-semibold tracking-tight">{person.name}</span>
+          <span
+            className={cn(
+              "truncate text-sm font-semibold tracking-tight",
+              hasNameUnder && "sr-only",
+            )}
+          >
+            {person.name}
+          </span>
         </PageLink>
         <TabLinks
           className="hidden lg:block"
@@ -118,7 +129,7 @@ export function PersonTop({
   person: PublicPerson;
 }) {
   return (
-    <PersonFrame current={current} person={person}>
+    <PersonFrame current={current} hasNameUnder={!person.line} person={person}>
       <div className="flex flex-col gap-4 pt-5 pb-6 lg:gap-5 lg:pt-14 lg:pb-14">
         <h1 className="text-headline max-w-5xl">{person.line ?? person.name}</h1>
         {(person.place || person.links.length > 0) && (
