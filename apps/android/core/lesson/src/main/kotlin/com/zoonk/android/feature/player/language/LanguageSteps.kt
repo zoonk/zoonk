@@ -62,8 +62,10 @@ import com.zoonk.android.feature.player.steps.StepActions
 import com.zoonk.android.feature.player.steps.StepMenuOption
 import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.FirstLineIcon
 import com.zoonk.android.ui.richtext.RichInlineText
+import com.zoonk.android.ui.components.iconButtonEdge
 import com.zoonk.android.ui.richtext.keepWordsWhole
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonkType
@@ -541,7 +543,7 @@ private fun TextToRead(
         }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(inLanguage(text, language), style = style.copy(textDirection = TextDirection.Content))
-        sound?.let { Row { it() } }
+        sound?.let { Row(Modifier.iconButtonEdge(ButtonEdge.Start, glyph = buttonIconSize())) { it() } }
     }
 }
 
