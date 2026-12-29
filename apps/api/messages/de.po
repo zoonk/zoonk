@@ -212,9 +212,9 @@ msgid "That passkey was deleted. Log in another way."
 msgstr "Dieser Passkey wurde gelöscht. Melde dich anders an."
 
 #: src/app/auth/[locale]/login/passkey-login.tsx
-msgctxt "vVjHoV"
-msgid "Continue with passkey"
-msgstr "Mit Passkey fortfahren"
+msgctxt "HqSoDC"
+msgid "Log in with passkey"
+msgstr "Mit Passkey anmelden"
 
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "FJ6r9E"

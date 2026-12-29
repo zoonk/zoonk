@@ -212,9 +212,9 @@ msgid "That passkey was deleted. Log in another way."
 msgstr "そのパスキーは削除されています。別の方法でログインしてください。"
 
 #: src/app/auth/[locale]/login/passkey-login.tsx
-msgctxt "vVjHoV"
-msgid "Continue with passkey"
-msgstr "パスキーで続行"
+msgctxt "HqSoDC"
+msgid "Log in with passkey"
+msgstr "パスキーでログイン"
 
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "FJ6r9E"

@@ -212,9 +212,9 @@ msgid "That passkey was deleted. Log in another way."
 msgstr "Se eliminó esa llave de acceso. Inicia sesión de otra forma."
 
 #: src/app/auth/[locale]/login/passkey-login.tsx
-msgctxt "vVjHoV"
-msgid "Continue with passkey"
-msgstr "Continuar con llave de acceso"
+msgctxt "HqSoDC"
+msgid "Log in with passkey"
+msgstr "Iniciar sesión con llave de acceso"
 
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "FJ6r9E"

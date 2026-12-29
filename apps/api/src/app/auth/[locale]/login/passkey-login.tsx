@@ -31,7 +31,8 @@ function openApp() {
 
 /**
  * Someone with a passkey on this device finds it among the email field's suggestions. The button is
- * for one elsewhere, such as on their phone or a security key, or a browser that suggests none.
+ * for one elsewhere, such as on their phone or a security key, or a browser that suggests none. It
+ * says "Log in", since a passkey can't create an account as Google, Apple and an email do.
  */
 export function PasskeyLogin() {
   const t = useExtracted();
@@ -84,7 +85,7 @@ export function PasskeyLogin() {
     <div className="hidden in-data-passkeys:block">
       <LastUsed method="passkey">
         <LoginWithProvider icon={KeyRoundIcon} isLoading={isPending} onClick={press}>
-          {t("Continue with passkey")}
+          {t("Log in with passkey")}
         </LoginWithProvider>
       </LastUsed>
     </div>

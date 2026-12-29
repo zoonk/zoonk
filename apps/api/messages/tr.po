@@ -212,9 +212,9 @@ msgid "That passkey was deleted. Log in another way."
 msgstr "Bu geçiş anahtarı silinmiş. Başka bir yöntemle giriş yap."
 
 #: src/app/auth/[locale]/login/passkey-login.tsx
-msgctxt "vVjHoV"
-msgid "Continue with passkey"
-msgstr "Geçiş anahtarıyla devam et"
+msgctxt "HqSoDC"
+msgid "Log in with passkey"
+msgstr "Geçiş anahtarıyla giriş yap"
 
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "FJ6r9E"
