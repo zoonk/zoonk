@@ -345,10 +345,8 @@
     <string name="people_removed_offensive">Something on it is offensive.</string>
     <!-- Why Zoonk took somebody's page down. -->
     <string name="people_removed_spam">It looks like spam.</string>
-    <!-- Why Zoonk took somebody's page down. %1$s is “our rules”, which opens what a page can't have. -->
-    <string name="people_removed_other">Something on it breaks %1$s.</string>
-    <!-- Inside “Something on it breaks our rules.”: opens what a page can't have. -->
-    <string name="people_our_rules">our rules</string>
+    <!-- Why Zoonk took somebody's page down. <rules></rules> links to what a page can't have. -->
+    <string name="people_removed_other">Something on it breaks &lt;rules&gt;our rules&lt;/rules&gt;.</string>
     <!-- Asks Zoonk to look again at a page it took down. A button. -->
     <string name="people_review_ask">Ask for a review</string>
     <!-- In the place of a button somebody pressed to ask for another look. -->

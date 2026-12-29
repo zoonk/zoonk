@@ -192,7 +192,6 @@ msgid "Go to today’s practice"
 msgstr "오늘의 연습으로 이동"
 
 #. How to describe a project.
-#. Under “Something you made or did”, over the button that adds one.
 msgctxt "2R8o7j"
 msgid "A photo and a sentence are enough."
 msgstr "사진 한 장과 문장 하나면 충분해요."
@@ -432,11 +431,6 @@ msgstr "선택 질문"
 msgctxt "67793g"
 msgid "Purchase not completed"
 msgstr "구매를 완료하지 못했어요"
-
-#. Under a text somebody writes in a test: how many words it has, of how many it needs.
-msgctxt "6DKmoH"
-msgid "{count, plural, one {{arg1} of # word} other {{arg1} of # words}}"
-msgstr "전체 {count, plural, other {단어 #개}} 중 {arg1}개"
 
 #. VoiceOver: a level's chapters are hidden
 #. VoiceOver: a fold that is closed
@@ -1089,7 +1083,6 @@ msgid "They say: {arg1}"
 msgstr "상대방이 말해요: {arg1}"
 
 #. Projects that show a skill.
-#. Over somebody's projects, to pick the ones a skill was used in.
 msgctxt "JE00YD"
 msgid "Projects you used it in"
 msgstr "이 기술을 사용한 프로젝트"
@@ -1553,7 +1546,6 @@ msgid "Choose a mock exam"
 msgstr "모의고사 선택하기"
 
 #. Test of the named skill.
-#. The test of somebody's skill, such as “Chemistry test”. %1$s is the skill.
 msgctxt "RNELxm"
 msgid "{arg1} test"
 msgstr "{arg1} 테스트"
@@ -2637,7 +2629,6 @@ msgid "{count, plural, one {about {arg1} of {arg2} line · the end won’t be re
 msgstr "{count, plural, other {약 {arg1}/{arg2}줄 · 끝부분은 읽지 않아요}}"
 
 #. A project on an empty page.
-#. On one's own page with no projects yet: what a project can be.
 msgctxt "hQkKZf"
 msgid "Something you made or did"
 msgstr "직접 만든 것 또는 해 본 일"
@@ -3504,7 +3495,6 @@ msgid "We’ll make a new plan for {arg1}. Finished lessons stay done."
 msgstr "{arg1}에 맞춰 새 계획을 만들게요. 끝낸 레슨의 완료 기록은 그대로 남아요."
 
 #. An empty list of interests.
-#. On one's own page with no interests yet.
 msgctxt "yub-rt"
 msgid "What you like to read, watch and do"
 msgstr "좋아하는 책, 영상, 활동"

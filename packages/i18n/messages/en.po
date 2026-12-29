@@ -192,7 +192,6 @@ msgid "Go to today’s practice"
 msgstr "Go to today’s practice"
 
 #. How to describe a project.
-#. Under “Something you made or did”, over the button that adds one.
 msgctxt "2R8o7j"
 msgid "A photo and a sentence are enough."
 msgstr "A photo and a sentence are enough."
@@ -432,11 +431,6 @@ msgstr "optional question"
 msgctxt "67793g"
 msgid "Purchase not completed"
 msgstr "Purchase not completed"
-
-#. Under a text somebody writes in a test: how many words it has, of how many it needs.
-msgctxt "6DKmoH"
-msgid "{count, plural, one {{arg1} of # word} other {{arg1} of # words}}"
-msgstr "{count, plural, one {{arg1} of # word} other {{arg1} of # words}}"
 
 #. VoiceOver: a level's chapters are hidden
 #. VoiceOver: a fold that is closed
@@ -1089,7 +1083,6 @@ msgid "They say: {arg1}"
 msgstr "They say: {arg1}"
 
 #. Projects that show a skill.
-#. Over somebody's projects, to pick the ones a skill was used in.
 msgctxt "JE00YD"
 msgid "Projects you used it in"
 msgstr "Projects you used it in"
@@ -1553,7 +1546,6 @@ msgid "Choose a mock exam"
 msgstr "Choose a mock exam"
 
 #. Test of the named skill.
-#. The test of somebody's skill, such as “Chemistry test”. %1$s is the skill.
 msgctxt "RNELxm"
 msgid "{arg1} test"
 msgstr "{arg1} test"
@@ -2637,7 +2629,6 @@ msgid "{count, plural, one {about {arg1} of {arg2} line · the end won’t be re
 msgstr "{count, plural, one {about {arg1} of {arg2} line · the end won’t be read} other {about {arg1} of {arg2} lines · the end won’t be read}}"
 
 #. A project on an empty page.
-#. On one's own page with no projects yet: what a project can be.
 msgctxt "hQkKZf"
 msgid "Something you made or did"
 msgstr "Something you made or did"
@@ -3504,7 +3495,6 @@ msgid "We’ll make a new plan for {arg1}. Finished lessons stay done."
 msgstr "We’ll make a new plan for {arg1}. Finished lessons stay done."
 
 #. An empty list of interests.
-#. On one's own page with no interests yet.
 msgctxt "yub-rt"
 msgid "What you like to read, watch and do"
 msgstr "What you like to read, watch and do"

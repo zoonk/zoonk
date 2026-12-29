@@ -459,14 +459,13 @@ internal fun RemovedNotice(reason: OwnPage.RemovedReason?) =
 private fun BrokenRules() {
     val context = LocalContext.current
     val language = currentLocale().language
-    val rules = stringResource(R.string.people_our_rules)
-    val sentence = stringResource(R.string.people_removed_other, rules)
-    val at = sentence.lastIndexOf(rules)
+    val sentence = stringResource(R.string.people_removed_other)
+    val rules = sentence.substringAfter("<rules>", "").substringBefore("</rules>")
     LinkText(
         buildAnnotatedString {
-            append(sentence.take(at))
+            append(sentence.substringBefore("<rules>"))
             append(statusLink(rules) { openWebPage(context, AppLink.webUrl(AppRoute.PageRules, language)) })
-            append(sentence.drop(at + rules.length))
+            append(sentence.substringAfter("</rules>"))
         },
         color = MaterialTheme.colorScheme.onSurface,
         style = MaterialTheme.typography.bodyMedium,
