@@ -34,11 +34,12 @@ import com.zoonk.android.feature.player.drawing.ToolHand
 import com.zoonk.android.feature.player.model.CountedPlace
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
-import com.zoonk.android.ui.theme.zoonk
 import kotlin.math.roundToInt
 
-private const val TOUCHED_FILL = 0.4f
 private val RING = 3.dp
+
+/** The picture is white in the dark theme too, so what's drawn on it keeps one color. */
+private val ACCENT = Color(0xFF00786F)
 
 /** Of the thing's own height, so a number on a small one leaves it and the one below in sight. */
 private const val NUMBER_SHARE = 0.4f
@@ -62,8 +63,6 @@ internal fun CountedThings(
     modifier: Modifier = Modifier,
     onTouch: (touched: List<Int>, said: CountedPlace) -> Unit,
 ) {
-    val accent = MaterialTheme.zoonk.vizAccent
-    val fill = MaterialTheme.zoonk.vizAccentSoft.copy(alpha = TOUCHED_FILL)
     val shape = RoundedCornerShape(ZoonkRadius.xl)
 
     Box(modifier) {
@@ -74,7 +73,7 @@ internal fun CountedThings(
                 Modifier
                     .over(place)
                     .clip(shape)
-                    .then(if (at < 0) Modifier else Modifier.background(fill).border(RING, accent, shape))
+                    .then(if (at < 0) Modifier else Modifier.border(RING, ACCENT, shape))
                     .clickable(role = Role.Button) {
                         val order = if (at < 0) touched + thing else touched
                         onTouch(order, places[order.indexOf(thing)])
@@ -88,7 +87,7 @@ internal fun CountedThings(
         touched.forEachIndexed { at, thing ->
             BoxWithConstraints(Modifier.over(places[thing]), Alignment.BottomCenter) {
                 val size = (maxHeight * NUMBER_SHARE).coerceIn(SMALLEST_NUMBER, LARGEST_NUMBER)
-                NumberBadge(count(at + 1), size, accent, Modifier.offset(y = size / 2))
+                NumberBadge(count(at + 1), size, Modifier.offset(y = size / 2))
             }
         }
         if (showsHand) places.firstOrNull()?.let { Box(Modifier.over(it)) { ToolHand(Modifier.align(HAND_PLACE)) } }
@@ -99,15 +98,14 @@ internal fun CountedThings(
 private fun NumberBadge(
     number: String,
     size: Dp,
-    color: Color,
     modifier: Modifier,
-) = Box(modifier.size(size).background(color, CircleShape), Alignment.Center) {
+) = Box(modifier.size(size).background(ACCENT, CircleShape), Alignment.Center) {
     // Sized by its badge, which has no room to grow with the font over what's counted.
     val text = with(LocalDensity.current) { (size * NUMBER_TEXT_SHARE).toSp() }
     Text(
         number,
         Modifier.clearAndSetSemantics {},
-        color = MaterialTheme.colorScheme.background,
+        color = Color.White,
         softWrap = false,
         style =
             MaterialTheme.typography.titleMedium

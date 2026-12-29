@@ -2398,49 +2398,6 @@ msgid "My street, drawn"
 msgstr "Moja ulica na rysunku"
 
 #: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.DutNx0"
-msgid "Add yellow until each cup of blue has {amount} cups of yellow."
-msgstr "Dolewaj żółtej, aż na każdy kubek niebieskiej przypadnie tyle kubków żółtej: {amount}."
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.tp8Uro"
-msgid "2 cups of blue take 3 of yellow, so 8 take 12. Both grow by the same number of times."
-msgstr "Na 2 kubki niebieskiej przypadają 3 żółtej, więc na 8 przypada 12. Obie rosną tyle samo razy."
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.mgpWC_"
-msgid "Yellow for each cup of blue"
-msgstr "Żółta na każdy kubek niebieskiej"
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.8B-neQ"
-msgid "Cups of yellow"
-msgstr "Kubki żółtej"
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.sm45YH"
-msgid "A small mix has 2 cups of blue and 3 of yellow. Yours has 8 cups of blue. How much yellow keeps the same green?"
-msgstr "Mała mieszanka ma 2 kubki niebieskiej farby i 3 żółtej. Twoja ma 8 kubków niebieskiej. Ile żółtej da tę samą zieleń?"
-
-#: src/demo/school-lesson-story.ts
-#: src/demo/school-library.tsx
-#: src/demo/school-mixing-class.ts
-#: src/demo/school-student.tsx
-msgctxt "schoolDemo.Rkuz4_"
-msgid "Paint that matches"
-msgstr "Farba, która pasuje"
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.08hm0Z"
-msgid "Move the slider to add yellow."
-msgstr "Przesuń suwak, aby dodać żółtej."
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.qzCy9_"
-msgid "8 is four times 2."
-msgstr "8 to cztery razy 2."
-
-#: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.LjQ2Nj"
 msgid "one cookie"
 msgstr "jedno ciastko"
@@ -2495,6 +2452,13 @@ msgstr "Zamiana jednostek"
 msgctxt "schoolDemo.StcK67"
 msgid "Library"
 msgstr "Biblioteka"
+
+#: src/demo/school-library.tsx
+#: src/demo/school-mixing-class.ts
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.Rkuz4_"
+msgid "Paint that matches"
+msgstr "Farba, która pasuje"
 
 #: src/demo/school-library.tsx
 msgctxt "schoolDemo.EGyqZU"

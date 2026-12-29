@@ -665,5 +665,501 @@
       ],
       "explanation": "O que anda continua até uma força parar. Vale prender porque a parada leva mais tempo e a força diminui."
     }
+  },
+  "votes-in-a-spreadsheet": {
+    "map": {
+      "names": [
+        {
+          "case": "metade",
+          "line": "6, 4 e 2 votos: a fatia é metade da pizza",
+          "realName": "",
+          "word": "Música lidera"
+        },
+        {
+          "case": "troca",
+          "line": "2, 4 e 6 votos: o gráfico segue a tabela",
+          "realName": "",
+          "word": "Jogos lidera"
+        },
+        {
+          "case": "empate",
+          "line": "4 votos para cada: colunas iguais",
+          "realName": "",
+          "word": "Empate"
+        },
+        {
+          "case": "menos",
+          "line": "5, 4 e 3 votos: as outras somam mais",
+          "realName": "",
+          "word": "Lidera sem a metade"
+        },
+        {
+          "case": "corrige",
+          "line": "na célula B4, o 3 virou 2",
+          "realName": "",
+          "word": "Tabela corrigida"
+        }
+      ],
+      "what": "Uma tabela no computador que guarda dados e faz gráficos."
+    },
+    "uses": {
+      "rows": [
+        { "does": "Mostra a cor mais votada", "icon": "t-shirt", "name": "Camiseta da turma" },
+        { "does": "Conta quantos querem cada um", "icon": "sandwich", "name": "Lanche do passeio" },
+        { "does": "Compara os gols dos times", "icon": "soccer field", "name": "Campeonato" }
+      ],
+      "text": "Com respostas soltas, é fácil contar errado ou achar que todo mundo quer a mesma coisa. A planilha ajuda em casos assim:",
+      "title": "Para ver o que o grupo escolheu"
+    },
+    "cases": [
+      {
+        "after": "No **gráfico de colunas**, a altura é o número de votos. Na pizza, a fatia é a parte do total: 6 é metade de 12.",
+        "id": "metade",
+        "name": "música lidera",
+        "press": "Criar os gráficos",
+        "state": { "set": 0 },
+        "text": "A planilha vai marcar as colunas A e B, com os títulos, e criar dois gráficos. Compare música nos dois.",
+        "title": "Dos votos para os gráficos"
+      },
+      {
+        "after": "Os gráficos seguem os números da tabela. No **gráfico de pizza**, jogos agora ocupa metade, porque tem 6 dos 12 votos.",
+        "id": "troca",
+        "name": "jogos lidera",
+        "press": "Criar os gráficos",
+        "state": { "set": 1 },
+        "text": "Em outra votação, música caiu de 6 para 2, e jogos subiu de 2 para 6. Olhe a coluna mais alta.",
+        "title": "E se os votos trocarem?"
+      },
+      {
+        "after": "Votos iguais dão colunas da mesma altura e fatias do mesmo tamanho. Nenhuma atividade lidera.",
+        "id": "empate",
+        "name": "empate",
+        "press": "Criar os gráficos",
+        "state": { "set": 2 },
+        "text": "Agora são 4 votos para cada atividade. O total ainda é 12. Compare as alturas e as fatias.",
+        "title": "E se todas tiverem 4 votos?"
+      },
+      {
+        "after": "Para liderar, basta ter mais que cada uma das outras. Mas esportes e jogos somam 7, então música fica abaixo da metade.",
+        "id": "menos",
+        "name": "lidera sem a metade",
+        "press": "Criar os gráficos",
+        "state": { "set": 3 },
+        "text": "Nesta votação, música tem 5 votos, esportes tem 4 e jogos tem 3. Olhe a linha da metade nos dois gráficos.",
+        "title": "A coluna mais alta passa da metade?"
+      },
+      {
+        "after": "O 2 entrou na B4, no lugar do 3. A soma voltou a ser 12, e os dois gráficos saíram com o número corrigido.",
+        "id": "corrige",
+        "name": "tabela corrigida",
+        "press": "Trocar 3 por 2",
+        "start": { "mode": 1, "set": 4 },
+        "state": { "mode": 1, "set": 4, "cell": 3, "num": 2 },
+        "text": "Jogos teve 2 votos, mas a tabela diz 3. Jogos está na linha 4, e os votos, na coluna B. Olhe a célula B4.",
+        "title": "E se alguém digitar errado?"
+      }
+    ],
+    "first": [
+      {
+        "state": { "set": 0 },
+        "text": "O encontro de uma coluna com uma linha se chama **célula**. A letra diz a coluna, e o número diz a linha. Os títulos são a linha 1, então os votos de música ficam na B2.",
+        "title": "Cada número tem um lugar"
+      }
+    ],
+    "ideas": [
+      {
+        "about": "Para descobrir o que um grupo escolheu, sem se enganar.",
+        "icon": "magnifying glass",
+        "label": "Para que serve",
+        "text": "Junta as respostas de um grupo e deixa ver o que ele escolheu."
+      },
+      {
+        "about": "Onde cada voto fica escrito e como ele vira desenho.",
+        "icon": "grid",
+        "label": "A tabela e os gráficos",
+        "text": "Cada número fica numa célula, e os gráficos são feitos a partir dela."
+      },
+      {
+        "about": "O que muda nos gráficos quando os votos mudam.",
+        "icon": "bar chart",
+        "label": "Quem lidera e quanto",
+        "text": "As colunas comparam as atividades. A pizza compara cada uma com o total."
+      },
+      {
+        "about": "No fim, é você que arruma a tabela, cria o gráfico e conclui.",
+        "icon": "pencil",
+        "label": "Corrigir, criar e concluir",
+        "text": "Confira os números, marque a tabela inteira e conclua só sobre quem votou."
+      }
+    ],
+    "title": "O que os gráficos contam?",
+    "opening": {
+      "picture": [
+        { "icon": "person", "label": "12 alunos" },
+        { "icon": "bar chart", "label": "colunas" },
+        { "icon": "pie chart", "label": "pizza" }
+      ],
+      "text": "Doze alunos escolhem uma atividade para o recreio. Os mesmos votos podem parecer histórias diferentes sem mudar o resultado? Uma **planilha eletrônica** é uma tabela no computador que guarda os votos e faz gráficos com eles."
+    },
+    "practice": [
+      {
+        "ask": "Ache o número errado na tabela e toque na célula e no valor certos",
+        "misses": [
+          {
+            "line": "A célula está certa, mas com 1 a soma dá 11. Escolha um valor maior, igual aos votos certos dessa linha.",
+            "word": "Faltou um voto",
+            "when": { "cell": 3, "num": 1 }
+          },
+          {
+            "line": "A célula está certa, mas com 4 a soma dá 14. Escolha um valor menor, igual aos votos certos dessa linha.",
+            "word": "Votos demais",
+            "when": { "cell": 3, "num": 4 }
+          },
+          {
+            "line": "A célula está certa, mas ainda guarda 3. Toque também no valor igual aos votos certos dessa linha.",
+            "word": "Falta o valor",
+            "when": { "cell": 3, "num": 0 }
+          },
+          {
+            "line": "A B2 guarda os votos de música, e o 6 já estava certo. Desça pela coluna B até o número que não bate.",
+            "word": "Essa já estava certa",
+            "when": { "cell": 1 }
+          },
+          {
+            "line": "A B3 guarda os votos de esportes, e o 4 já estava certo. Compare as outras linhas com os votos certos.",
+            "word": "Essa já estava certa",
+            "when": { "cell": 2 }
+          }
+        ],
+        "other": {
+          "line": "Sem uma célula escolhida, o valor não tem onde entrar. Compare cada linha com os votos certos e toque na célula que não bate.",
+          "word": "Falta a célula"
+        },
+        "start": { "mode": 1, "set": 4 },
+        "text": "Agora é com você. Os votos certos são: música 6, esportes 4 e jogos 2.",
+        "works": {
+          "line": "Você comparou a tabela com os votos certos. Com 2 na B4, a soma volta a ser 12, um voto por aluno.",
+          "word": "Tabela corrigida",
+          "when": { "cell": 3, "num": 2 }
+        }
+      },
+      {
+        "ask": "Marque a tabela inteira e crie um gráfico de pizza",
+        "misses": [
+          {
+            "line": "A tabela está toda marcada, mas o comando criou colunas. Troque o comando para pizza.",
+            "word": "Saiu outro gráfico",
+            "when": { "a": true, "b": true, "cmd": "col" }
+          },
+          {
+            "line": "A tabela está toda marcada, mas a planilha não sabe qual gráfico criar. Toque em pizza.",
+            "word": "Falta o comando",
+            "when": { "a": true, "b": true, "cmd": "" }
+          },
+          {
+            "line": "Só a coluna A está marcada, então há nomes sem números. Marque também a B e use o comando pizza.",
+            "word": "Faltam os votos",
+            "when": { "a": true, "b": false }
+          },
+          {
+            "line": "Só a coluna B está marcada, então há números sem nomes. Marque também a A e use o comando pizza.",
+            "word": "Faltam os nomes",
+            "when": { "a": false, "b": true }
+          }
+        ],
+        "other": {
+          "line": "Sem as colunas marcadas, o gráfico não tem nomes nem votos. Toque na A e na B e use o comando pizza.",
+          "word": "Falta marcar a tabela"
+        },
+        "start": { "mode": 2, "set": 5 },
+        "text": "Nesta nova votação, a turma quer ver cada parte do total.",
+        "works": {
+          "line": "A coluna A deu os nomes, e a B deu os votos. Esportes passa da metade, porque tem 7 dos 12 votos.",
+          "word": "Gráfico criado",
+          "when": { "a": true, "b": true, "cmd": "pie" }
+        }
+      },
+      {
+        "ask": "Toque na conclusão que combina com os votos",
+        "misses": [
+          {
+            "line": "Essa frase diz que esportes tem mais de 6 votos, mas a coluna para no 5. Compare o topo dela com a linha da metade.",
+            "word": "Não passa de 6",
+            "when": { "pick": 1 }
+          },
+          {
+            "line": "Só 12 alunos responderam, e nem todos escolheram esportes. Escolha a frase que fala de quem lidera.",
+            "word": "A escola não votou",
+            "when": { "pick": 3 }
+          }
+        ],
+        "other": {
+          "line": "Nenhuma frase foi escolhida ainda. Compare a coluna de esportes com as outras e com a linha da metade.",
+          "word": "Falta a conclusão"
+        },
+        "start": { "mode": 3, "set": 6 },
+        "text": "Outra votação com 12 alunos. Falta escrever o que ela mostra.",
+        "works": {
+          "line": "Esportes tem 5 votos, mais que 4 e que 3, mas menos que 6. Uma boa conclusão diz só o que os números mostram.",
+          "word": "Os votos confirmam",
+          "when": { "pick": 2 }
+        }
+      }
+    ],
+    "question": {
+      "explanation": "Compare a opção com cada uma das outras para ver quem lidera, e com o total para ver se chega à metade.",
+      "places": [
+        { "case": "metade", "text": "Metade exata" },
+        { "case": "empate", "text": "Tudo igual" },
+        { "case": "menos", "text": "Menos da metade" }
+      ],
+      "put": [
+        {
+          "ask": "Como fica a comédia nesta votação?",
+          "at": 2,
+          "shows": { "icon": "popcorn", "text": "Filme: 8 na comédia, 7 no terror, 5 na ação" },
+          "why": "Junte os votos de terror e ação: são 12. Compare essa soma com os 8 da comédia."
+        },
+        {
+          "ask": "Como fica o misto nesta votação?",
+          "at": 0,
+          "shows": { "icon": "sandwich", "text": "Lanche: 10 no misto, 6 na torta, 4 no bolo" },
+          "why": "Junte os votos de torta e bolo: são 10. Compare essa soma com os 10 do misto."
+        },
+        {
+          "ask": "Como ficam os três nomes?",
+          "at": 1,
+          "shows": { "icon": "cat", "text": "Nome do gato: 15 votos, 5 no 1º e 5 no 2º" },
+          "why": "Os dois primeiros nomes somam 10 dos 15 votos. Sobram 5 para o terceiro."
+        }
+      ],
+      "text": "Em cada votação, cada pessoa votou uma vez, em uma de três opções."
+    }
+  },
+  "paint-that-matches": {
+    "map": {
+      "names": [
+        {
+          "case": "start",
+          "line": "2 blue to 3 yellow, in that order",
+          "realName": "ratio",
+          "word": "The mural's green"
+        },
+        {
+          "case": "double",
+          "line": "both amounts multiplied by 2",
+          "realName": "equivalent ratios",
+          "word": "Same green"
+        },
+        {
+          "case": "add",
+          "line": "2 scoops added to each amount",
+          "realName": "",
+          "word": "Too blue"
+        },
+        {
+          "case": "table",
+          "line": "3 groups: 6 blue goes with 9 yellow",
+          "realName": "",
+          "word": "All three match"
+        },
+        {
+          "case": "compare",
+          "line": "at 4 blue, 8 yellow beats 6",
+          "realName": "",
+          "word": "More yellow"
+        }
+      ],
+      "what": "Different amounts that make the same mix."
+    },
+    "uses": {
+      "rows": [
+        { "does": "A double batch tastes the same", "icon": "cookie", "name": "Cookies" },
+        { "does": "A new batch matches the wall", "icon": "paint bucket", "name": "Paint" },
+        { "does": "A big bowl tastes like a small one", "icon": "popcorn", "name": "Snack mix" }
+      ],
+      "text": "Without this, the second batch of paint is a different green, and the mural looks patched. The same idea works here:",
+      "title": "More of it, still the same"
+    },
+    "cases": [
+      {
+        "after": "2 blue and 3 yellow make the mural's green. This is one group, and every new mix gets checked against it.",
+        "id": "start",
+        "name": "the mural's green",
+        "press": "Mix the paint",
+        "state": { "mode": "mix", "b": 2, "y": 3, "pick": 0, "step": 0 },
+        "text": "Each circle is one scoop, all the same size. Watch the box named new mix.",
+        "title": "Friends mix a green for their mural"
+      },
+      {
+        "after": "Each group makes the mural's green, so together they do too. Both amounts were multiplied by 2.",
+        "id": "double",
+        "name": "same green",
+        "press": "Mix the paint",
+        "state": { "mode": "mix", "b": 4, "y": 6, "pick": 0, "step": 0 },
+        "text": "Now there are two groups, so 4 blue and 6 yellow. Compare the new mix with the mural.",
+        "title": "What if they need more paint?"
+      },
+      {
+        "after": "The second group is one yellow short. Blue to yellow, in that order, is a **ratio**: 4:5 isn't the same mix as 2:3.",
+        "id": "add",
+        "name": "too blue",
+        "press": "Mix the paint",
+        "state": { "mode": "mix", "b": 4, "y": 5, "pick": 0, "step": 0 },
+        "text": "Start with 2 blue and 3 yellow, then add 2 of each. Look at the second group.",
+        "title": "Why not just add 2 of each?"
+      },
+      {
+        "after": "Three groups is 3 × 2 blue and 3 × 3 yellow, so 9 is missing. 2:3, 4:6 and 6:9 are **equivalent ratios**: the same mix.",
+        "id": "table",
+        "name": "all three match",
+        "press": "Mix the paint",
+        "state": { "mode": "table", "pick": 0, "step": 0 },
+        "text": "The columns are one, two and three groups of 2 blue and 3 yellow. Watch the question mark.",
+        "title": "How do you build a table of matching mixes?"
+      },
+      {
+        "after": "B starts with fewer yellow scoops, but it has less blue too. With 4 blue in each, B has 8 yellow and A has 6.",
+        "id": "compare",
+        "name": "more yellow",
+        "press": "Mix the paint",
+        "state": { "mode": "compare", "pick": 0, "step": 0 },
+        "text": "Mix A starts at 2:3 and Mix B at 1:2. Watch for the columns where both have 4 blue.",
+        "title": "Which mix is more yellow?"
+      }
+    ],
+    "first": [],
+    "ideas": [
+      {
+        "about": "Why a bigger batch can come out the wrong color, and where that matters.",
+        "icon": "paint bucket",
+        "label": "Keeping a mix the same",
+        "text": "Make more paint, dough or juice, and it still comes out the same."
+      },
+      {
+        "about": "What keeps the color, what changes it, and how a table shows it.",
+        "icon": "paint palette",
+        "label": "Same mix or not",
+        "text": "In a table, compare two mixes where the blue amount is the same."
+      },
+      {
+        "about": "You find missing amounts, then tell two mixes apart.",
+        "icon": "paintbrush",
+        "label": "Fill in the table",
+        "text": "Missing amount? Find how many groups, then multiply both amounts."
+      }
+    ],
+    "title": "Equivalent ratios: paint that matches",
+    "opening": {
+      "picture": [
+        { "icon": "water glass", "label": "one glass" },
+        { "icon": "water jug", "label": "whole jug" }
+      ],
+      "text": "One glass of lemonade tastes right, so you make a jug with more of everything. **Equivalent ratios** are different amounts that make the same mix. Friends painting a mural use them to make more of the same green."
+    },
+    "practice": [
+      {
+        "ask": "Tap the number that completes the table, then mix",
+        "misses": [
+          {
+            "line": "From 4:6 to 8:9, the blue doubles but the yellow doesn't. Double the 6 too, so pick more yellow.",
+            "word": "Short on yellow",
+            "when": { "pick": 9 }
+          },
+          {
+            "line": "From 4:6 to 8:10, you add 4 to each, and that changes the mix. Double the 6 instead, so pick more yellow.",
+            "word": "Short on yellow",
+            "when": { "pick": 10 }
+          }
+        ],
+        "other": {
+          "line": "The yellow box is still empty. Tap one of the three numbers, then mix.",
+          "word": "No amount yet"
+        },
+        "start": { "mode": "fill", "pick": 0, "step": 0 },
+        "text": "Your turn. This table shows one group, two groups, then four groups of 2 blue and 3 yellow.",
+        "works": {
+          "line": "Four groups is 4 × 2 blue and 4 × 3 yellow. Your table is 2:3, 4:6, 8:12, and every column is the same mix.",
+          "word": "Same green",
+          "when": { "pick": 12 }
+        }
+      },
+      {
+        "ask": "Tap the blue amount that matches the mural, then mix",
+        "misses": [
+          {
+            "line": "8 blue is only 4 groups of 2, but 15 yellow is 5 groups of 3. Pick more blue.",
+            "word": "Short on blue",
+            "when": { "pick": 8 }
+          },
+          {
+            "line": "Going from 6:9 to 12:15 adds 6 to each, and that changes the mix. 15 yellow is 5 groups of 3, so pick less blue.",
+            "word": "Too much blue",
+            "when": { "pick": 12 }
+          }
+        ],
+        "other": {
+          "line": "The blue box is still empty. Tap one of the three numbers, then mix.",
+          "word": "No amount yet"
+        },
+        "start": { "mode": "find", "pick": 0, "step": 0 },
+        "text": "This time the yellow is known: 15 scoops. The blue is missing.",
+        "works": {
+          "line": "15 yellow is 5 groups of 3, so it takes 5 groups of 2 blue. You can start from either color.",
+          "word": "Same green",
+          "when": { "pick": 10 }
+        }
+      },
+      {
+        "ask": "Tap the mix that is more blue, then check it",
+        "misses": [
+          {
+            "line": "At 4 blue, B has 8 yellow and A has only 6. Pick the mix with less yellow for the same blue.",
+            "word": "Mix B is yellower",
+            "when": { "pick": 2 }
+          }
+        ],
+        "other": {
+          "line": "Find 4 blue in both tables and compare the yellow. Then tap Mix A or Mix B.",
+          "word": "No mix picked"
+        },
+        "start": { "mode": "choose", "pick": 0, "step": 0 },
+        "text": "The friends want the bluer paint for the sky.",
+        "works": {
+          "line": "With 4 blue in each, A has 6 yellow and B has 8. Less yellow for the same blue makes a bluer mix.",
+          "word": "Mix A is bluer",
+          "when": { "pick": 1 }
+        }
+      }
+    ],
+    "question": {
+      "explanation": "A mix stays the same only when both amounts are multiplied by the same number.",
+      "places": [
+        { "case": "double", "text": "Same mix" },
+        { "case": "add", "text": "Too much of the first" },
+        { "case": "compare", "text": "More of the second" }
+      ],
+      "put": [
+        {
+          "ask": "Nuts come first. How does this batch compare?",
+          "at": 1,
+          "shows": { "icon": "popcorn", "text": "2 cups of nuts, 4 cups of popcorn" },
+          "why": "2 cups of nuts is two first batches. Two batches would need 6 cups of popcorn, and this has 4."
+        },
+        {
+          "ask": "Nuts come first. How does this one compare?",
+          "at": 0,
+          "shows": { "icon": "popcorn", "text": "3 cups of nuts, 9 cups of popcorn" },
+          "why": "3 cups of nuts is three first batches. Three batches need 9 cups of popcorn, and this has 9."
+        },
+        {
+          "ask": "Nuts come first. And how about this batch?",
+          "at": 2,
+          "shows": { "icon": "popcorn", "text": "2 cups of nuts, 8 cups of popcorn" },
+          "why": "2 cups of nuts is two first batches. Two batches need only 6 cups of popcorn, and this has 8."
+        }
+      ],
+      "text": "The first batch of snack mix had 1 cup of nuts and 3 cups of popcorn."
+    }
   }
 }

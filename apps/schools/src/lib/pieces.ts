@@ -17,7 +17,6 @@ export const PIECES = {
   exams: "school-exams",
   family: "school-family",
   goal: "school-goal",
-  lesson: "school-lesson",
   lessonAverage: "lesson-average",
   lessonHeard: "school-lesson-heard",
   lessonWaves: "lesson-waves",

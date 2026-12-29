@@ -2398,49 +2398,6 @@ msgid "My street, drawn"
 msgstr "My street, drawn"
 
 #: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.DutNx0"
-msgid "Add yellow until each cup of blue has {amount} cups of yellow."
-msgstr "Add yellow until each cup of blue has {amount} cups of yellow."
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.tp8Uro"
-msgid "2 cups of blue take 3 of yellow, so 8 take 12. Both grow by the same number of times."
-msgstr "2 cups of blue take 3 of yellow, so 8 take 12. Both grow by the same number of times."
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.mgpWC_"
-msgid "Yellow for each cup of blue"
-msgstr "Yellow for each cup of blue"
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.8B-neQ"
-msgid "Cups of yellow"
-msgstr "Cups of yellow"
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.sm45YH"
-msgid "A small mix has 2 cups of blue and 3 of yellow. Yours has 8 cups of blue. How much yellow keeps the same green?"
-msgstr "A small mix has 2 cups of blue and 3 of yellow. Yours has 8 cups of blue. How much yellow keeps the same green?"
-
-#: src/demo/school-lesson-story.ts
-#: src/demo/school-library.tsx
-#: src/demo/school-mixing-class.ts
-#: src/demo/school-student.tsx
-msgctxt "schoolDemo.Rkuz4_"
-msgid "Paint that matches"
-msgstr "Paint that matches"
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.08hm0Z"
-msgid "Move the slider to add yellow."
-msgstr "Move the slider to add yellow."
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.qzCy9_"
-msgid "8 is four times 2."
-msgstr "8 is four times 2."
-
-#: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.LjQ2Nj"
 msgid "one cookie"
 msgstr "one cookie"
@@ -2495,6 +2452,13 @@ msgstr "Change one unit into another"
 msgctxt "schoolDemo.StcK67"
 msgid "Library"
 msgstr "Library"
+
+#: src/demo/school-library.tsx
+#: src/demo/school-mixing-class.ts
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.Rkuz4_"
+msgid "Paint that matches"
+msgstr "Paint that matches"
 
 #: src/demo/school-library.tsx
 msgctxt "schoolDemo.EGyqZU"

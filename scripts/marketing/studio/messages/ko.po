@@ -2398,49 +2398,6 @@ msgid "My street, drawn"
 msgstr "우리 동네 그리기"
 
 #: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.DutNx0"
-msgid "Add yellow until each cup of blue has {amount} cups of yellow."
-msgstr "파란색 한 컵마다 노란색이 {amount}컵이 될 때까지 노란색을 넣어 보세요."
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.tp8Uro"
-msgid "2 cups of blue take 3 of yellow, so 8 take 12. Both grow by the same number of times."
-msgstr "파란색 2컵에 노란색 3컵이니까, 8컵에는 12컵이에요. 둘 다 같은 배수로 늘어나요."
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.mgpWC_"
-msgid "Yellow for each cup of blue"
-msgstr "파란색 한 컵마다 노란색"
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.8B-neQ"
-msgid "Cups of yellow"
-msgstr "노란색 컵 수"
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.sm45YH"
-msgid "A small mix has 2 cups of blue and 3 of yellow. Yours has 8 cups of blue. How much yellow keeps the same green?"
-msgstr "작은 통에는 파란색 2컵과 노란색 3컵이 있어요. 내 통에는 파란색이 8컵 있어요. 노란색이 얼마나 있어야 같은 초록색이 될까요?"
-
-#: src/demo/school-lesson-story.ts
-#: src/demo/school-library.tsx
-#: src/demo/school-mixing-class.ts
-#: src/demo/school-student.tsx
-msgctxt "schoolDemo.Rkuz4_"
-msgid "Paint that matches"
-msgstr "똑같은 색 물감"
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.08hm0Z"
-msgid "Move the slider to add yellow."
-msgstr "슬라이더를 움직여 노란색을 넣어 보세요."
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.qzCy9_"
-msgid "8 is four times 2."
-msgstr "8은 2의 네 배예요."
-
-#: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.LjQ2Nj"
 msgid "one cookie"
 msgstr "쿠키 한 개"
@@ -2495,6 +2452,13 @@ msgstr "단위 바꾸기"
 msgctxt "schoolDemo.StcK67"
 msgid "Library"
 msgstr "자료실"
+
+#: src/demo/school-library.tsx
+#: src/demo/school-mixing-class.ts
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.Rkuz4_"
+msgid "Paint that matches"
+msgstr "똑같은 색 물감"
 
 #: src/demo/school-library.tsx
 msgctxt "schoolDemo.EGyqZU"

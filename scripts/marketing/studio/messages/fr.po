@@ -2398,49 +2398,6 @@ msgid "My street, drawn"
 msgstr "Ma rue en dessin"
 
 #: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.DutNx0"
-msgid "Add yellow until each cup of blue has {amount} cups of yellow."
-msgstr "Ajoute du jaune pour avoir {amount} pots de jaune par pot de bleu."
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.tp8Uro"
-msgid "2 cups of blue take 3 of yellow, so 8 take 12. Both grow by the same number of times."
-msgstr "Pour 2 pots de bleu, il en faut 3 de jaune. Pour 8, il en faut donc 12. Les deux sont multipliés par le même nombre."
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.mgpWC_"
-msgid "Yellow for each cup of blue"
-msgstr "Jaune par pot de bleu"
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.8B-neQ"
-msgid "Cups of yellow"
-msgstr "Pots de jaune"
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.sm45YH"
-msgid "A small mix has 2 cups of blue and 3 of yellow. Yours has 8 cups of blue. How much yellow keeps the same green?"
-msgstr "Un petit mélange contient 2 pots de bleu et 3 de jaune. Le tien a 8 pots de bleu. Combien de jaune faut-il pour garder le même vert ?"
-
-#: src/demo/school-lesson-story.ts
-#: src/demo/school-library.tsx
-#: src/demo/school-mixing-class.ts
-#: src/demo/school-student.tsx
-msgctxt "schoolDemo.Rkuz4_"
-msgid "Paint that matches"
-msgstr "Le même vert"
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.08hm0Z"
-msgid "Move the slider to add yellow."
-msgstr "Déplace le curseur pour ajouter du jaune."
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.qzCy9_"
-msgid "8 is four times 2."
-msgstr "8, c’est quatre fois 2."
-
-#: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.LjQ2Nj"
 msgid "one cookie"
 msgstr "un biscuit"
@@ -2495,6 +2452,13 @@ msgstr "Convertir des unités"
 msgctxt "schoolDemo.StcK67"
 msgid "Library"
 msgstr "Ressources"
+
+#: src/demo/school-library.tsx
+#: src/demo/school-mixing-class.ts
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.Rkuz4_"
+msgid "Paint that matches"
+msgstr "Le même vert"
 
 #: src/demo/school-library.tsx
 msgctxt "schoolDemo.EGyqZU"

@@ -165,6 +165,60 @@ function toDrawingRow({
   };
 }
 
+/** What each lesson of the unit shows: its drawing, its screens and its summary. */
+async function writeScreens({
+  lessonId,
+  stepId,
+  unit,
+}: {
+  lessonId: (index: number) => string;
+  stepId: (lesson: number, position: number) => string;
+  unit: SeedUnit;
+}) {
+  const { model, promptVersion, runId } = unit.unit;
+  const provenance = { generatedAt: new Date(), model, promptVersion, runId };
+  const iconIds = await seedIcons(unit);
+
+  const drawings = unit.lessons.flatMap(({ drawing }, index) =>
+    drawing ? [toDrawingRow({ drawing, iconIds, lessonId: lessonId(index), provenance })] : [],
+  );
+
+  if (drawings.length > 0) {
+    await db.insert(tables.lessonDrawings).values(drawings).onConflictDoNothing();
+  }
+
+  await db
+    .insert(tables.steps)
+    .values(
+      unit.lessons.flatMap(({ steps }, index) =>
+        steps.map(({ content, contractVersion, kind, marks }, position) => ({
+          ...provenance,
+          content: toJson(content),
+          contractVersion,
+          id: stepId(index, position),
+          kind: kind === "worked_example" ? ("workedExample" as const) : kind,
+          lessonId: lessonId(index),
+          position,
+          ...(marks && { marks: toJson(marks) }),
+        })),
+      ),
+    )
+    .onConflictDoNothing();
+
+  await Promise.all(
+    unit.lessons.map(({ summary }, index) =>
+      db
+        .update(tables.lessons)
+        .set({
+          contentStatus: "completed",
+          specStatus: "completed",
+          ...(summary && { summary: withIcons(summary, iconIds) }),
+        })
+        .where(eq(tables.lessons.id, lessonId(index))),
+    ),
+  );
+}
+
 export async function writeSeedLessons({
   course,
   file,
@@ -183,7 +237,6 @@ export async function writeSeedLessons({
   const chapterId = toId("chapter", file);
   const skillId = (index: number) => toId("skill", unit.skills[index] ?? "");
   const lessonId = (index: number) => toId("lesson", file, String(index));
-  const iconIds = await seedIcons(unit);
 
   const { id: organizationId } = foundRow(
     await db.query.organizations.findFirst({ where: { slug: AI_ORG_SLUG } }),
@@ -268,7 +321,6 @@ export async function writeSeedLessons({
         slug: toSlug(lesson.title),
         specStatus: "completed" as const,
         stage,
-        ...(lesson.summary && { summary: withIcons(lesson.summary, iconIds) }),
         title: lesson.title,
       })),
     )
@@ -290,39 +342,12 @@ export async function writeSeedLessons({
     )
     .onConflictDoNothing();
 
-  const drawings = unit.lessons.flatMap(({ drawing }, index) =>
-    drawing ? [toDrawingRow({ drawing, iconIds, lessonId: lessonId(index), provenance })] : [],
-  );
+  const stepId = (lesson: number, position: number) =>
+    toId("step", file, String(lesson), String(position));
 
-  if (drawings.length > 0) {
-    await db.insert(tables.lessonDrawings).values(drawings).onConflictDoNothing();
-  }
+  await writeScreens({ lessonId, stepId, unit });
 
-  await db
-    .insert(tables.steps)
-    .values(
-      unit.lessons.flatMap(({ steps }, index) =>
-        steps.map(({ content, contractVersion, kind, marks }, position) => ({
-          ...provenance,
-          content: toJson(content),
-          contractVersion,
-          id: toId("step", file, String(index), String(position)),
-          kind: kind === "worked_example" ? ("workedExample" as const) : kind,
-          lessonId: lessonId(index),
-          position,
-          ...(marks && { marks: toJson(marks) }),
-        })),
-      ),
-    )
-    .onConflictDoNothing();
-
-  return {
-    courseId,
-    lessonId,
-    skillId,
-    stepId: (lesson: number, position: number) =>
-      toId("step", file, String(lesson), String(position)),
-  };
+  return { courseId, lessonId, skillId, stepId };
 }
 
 async function readUnit(file: string): Promise<SeedUnit> {
@@ -413,11 +438,25 @@ async function nameRatios(): Promise<string> {
 
 const RATIO_TABLES = "6.RP.A.3.a";
 
+const RATIOS_FILE = "6rpa3a";
+
+/** What the first lesson of our own sample class shows. Its course says the rest. */
+export async function writeRatioScreens(lessonId: string): Promise<void> {
+  await writeScreens({
+    lessonId: () => lessonId,
+    stepId: (lesson, position) => toId("step", RATIOS_FILE, String(lesson), String(position)),
+    unit: await readUnit(RATIOS_FILE),
+  });
+}
+
 /** A class in English for the course our own sample class already follows, and its first lesson. */
 async function seedRatios({ courseId, lessonId }: { courseId: string; lessonId: string }) {
-  const { plans, unit } = await readUnit("6rpa3a");
+  const { lessons, plans, unit } = await readUnit(RATIOS_FILE);
   const skills = await db.query.lessonSkills.findMany({ where: { lessonId } });
-  const proofs = plans.flatMap((plan) => plan.proofs.map((proof) => ({ ...proof, lessonId })));
+
+  const proofs = lessons.flatMap((lesson) =>
+    lesson.proofs.map((proof) => ({ ...proof, lessonId })),
+  );
 
   const place = { curriculum: await nameRatios(), gradeKey: "6", subjectKey: "math" };
   await placeCourse({ ...place, courseId });

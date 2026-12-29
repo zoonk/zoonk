@@ -45,7 +45,6 @@ const screens = [
   "plan-school-and-college",
   "reminders",
   "review-question",
-  "school-lesson",
   "school-lesson-heard",
   "test-out",
   "tutor-another",

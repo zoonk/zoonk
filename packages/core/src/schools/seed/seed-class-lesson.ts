@@ -8,6 +8,7 @@ import { workInSchool } from "../access/work-in-school";
 import { listAskedQuestions } from "../work/asked-question";
 import { pinLesson } from "../work/give-lesson";
 import { toJson } from "../work/to-json";
+import { writeRatioScreens } from "./seed-units";
 import { seededClassId, seededId, seededPersonId, seededSubjectId } from "./seeded-ids";
 import { type SeededAdult, type SeededSchool } from "./write-school";
 
@@ -89,6 +90,7 @@ export async function seedClassLesson({
   teacher: SeededAdult["name"];
 }): Promise<{ courseId: string; itemIds: string[]; lessonId: string; skillName: string }> {
   const { courseId, lessonId, ...practice } = await writeSeedSchoolLibrary(db);
+  await writeRatioScreens(lessonId);
 
   await giveSeedLesson({
     className,

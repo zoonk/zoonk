@@ -2398,49 +2398,6 @@ msgid "My street, drawn"
 msgstr "Sokağımın resmi"
 
 #: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.DutNx0"
-msgid "Add yellow until each cup of blue has {amount} cups of yellow."
-msgstr "Her bardak maviye {amount} bardak sarı düşene kadar sarı ekle."
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.tp8Uro"
-msgid "2 cups of blue take 3 of yellow, so 8 take 12. Both grow by the same number of times."
-msgstr "2 bardak maviye 3 bardak sarı gerekir, öyleyse 8 bardağa 12 bardak. İkisi de aynı sayıyla çarpılır."
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.mgpWC_"
-msgid "Yellow for each cup of blue"
-msgstr "Her bardak maviye düşen sarı"
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.8B-neQ"
-msgid "Cups of yellow"
-msgstr "Sarı bardak sayısı"
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.sm45YH"
-msgid "A small mix has 2 cups of blue and 3 of yellow. Yours has 8 cups of blue. How much yellow keeps the same green?"
-msgstr "Küçük bir karışımda 2 bardak mavi ve 3 bardak sarı var. Seninkinde 8 bardak mavi var. Aynı yeşil için ne kadar sarı gerekir?"
-
-#: src/demo/school-lesson-story.ts
-#: src/demo/school-library.tsx
-#: src/demo/school-mixing-class.ts
-#: src/demo/school-student.tsx
-msgctxt "schoolDemo.Rkuz4_"
-msgid "Paint that matches"
-msgstr "Aynı rengi tutturmak"
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.08hm0Z"
-msgid "Move the slider to add yellow."
-msgstr "Sarı eklemek için çubuğu kaydır."
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.qzCy9_"
-msgid "8 is four times 2."
-msgstr "8, 2’nin dört katıdır."
-
-#: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.LjQ2Nj"
 msgid "one cookie"
 msgstr "bir kurabiye"
@@ -2495,6 +2452,13 @@ msgstr "Birimleri dönüştürme"
 msgctxt "schoolDemo.StcK67"
 msgid "Library"
 msgstr "Kütüphane"
+
+#: src/demo/school-library.tsx
+#: src/demo/school-mixing-class.ts
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.Rkuz4_"
+msgid "Paint that matches"
+msgstr "Aynı rengi tutturmak"
 
 #: src/demo/school-library.tsx
 msgctxt "schoolDemo.EGyqZU"

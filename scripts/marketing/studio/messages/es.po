@@ -2398,49 +2398,6 @@ msgid "My street, drawn"
 msgstr "Mi calle, dibujada"
 
 #: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.DutNx0"
-msgid "Add yellow until each cup of blue has {amount} cups of yellow."
-msgstr "Agrega amarillo hasta que cada taza de azul tenga {amount} tazas de amarillo."
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.tp8Uro"
-msgid "2 cups of blue take 3 of yellow, so 8 take 12. Both grow by the same number of times."
-msgstr "2 tazas de azul llevan 3 de amarillo, así que 8 llevan 12. Las dos crecen el mismo número de veces."
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.mgpWC_"
-msgid "Yellow for each cup of blue"
-msgstr "Amarillo por cada taza de azul"
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.8B-neQ"
-msgid "Cups of yellow"
-msgstr "Tazas de amarillo"
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.sm45YH"
-msgid "A small mix has 2 cups of blue and 3 of yellow. Yours has 8 cups of blue. How much yellow keeps the same green?"
-msgstr "Una mezcla pequeña tiene 2 tazas de azul y 3 de amarillo. La tuya tiene 8 tazas de azul. ¿Cuánto amarillo mantiene el mismo verde?"
-
-#: src/demo/school-lesson-story.ts
-#: src/demo/school-library.tsx
-#: src/demo/school-mixing-class.ts
-#: src/demo/school-student.tsx
-msgctxt "schoolDemo.Rkuz4_"
-msgid "Paint that matches"
-msgstr "Pintura del mismo color"
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.08hm0Z"
-msgid "Move the slider to add yellow."
-msgstr "Mueve el control para agregar amarillo."
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.qzCy9_"
-msgid "8 is four times 2."
-msgstr "8 es cuatro veces 2."
-
-#: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.LjQ2Nj"
 msgid "one cookie"
 msgstr "una galleta"
@@ -2495,6 +2452,13 @@ msgstr "Convertir una unidad en otra"
 msgctxt "schoolDemo.StcK67"
 msgid "Library"
 msgstr "Biblioteca"
+
+#: src/demo/school-library.tsx
+#: src/demo/school-mixing-class.ts
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.Rkuz4_"
+msgid "Paint that matches"
+msgstr "Pintura del mismo color"
 
 #: src/demo/school-library.tsx
 msgctxt "schoolDemo.EGyqZU"

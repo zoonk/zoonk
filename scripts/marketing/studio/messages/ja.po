@@ -2398,49 +2398,6 @@ msgid "My street, drawn"
 msgstr "わたしの家の前の道（絵）"
 
 #: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.DutNx0"
-msgid "Add yellow until each cup of blue has {amount} cups of yellow."
-msgstr "青1カップにつき黄色が{amount}カップになるまで、黄色を足そう。"
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.tp8Uro"
-msgid "2 cups of blue take 3 of yellow, so 8 take 12. Both grow by the same number of times."
-msgstr "青2カップに黄色3カップなので、青8カップには黄色12カップです。どちらも同じ倍数で増えます。"
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.mgpWC_"
-msgid "Yellow for each cup of blue"
-msgstr "青1カップあたりの黄色"
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.8B-neQ"
-msgid "Cups of yellow"
-msgstr "黄色のカップ数"
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.sm45YH"
-msgid "A small mix has 2 cups of blue and 3 of yellow. Yours has 8 cups of blue. How much yellow keeps the same green?"
-msgstr "少ないほうは、青2カップに黄色3カップです。きみのは青8カップ。同じ緑にするには、黄色は何カップ？"
-
-#: src/demo/school-lesson-story.ts
-#: src/demo/school-library.tsx
-#: src/demo/school-mixing-class.ts
-#: src/demo/school-student.tsx
-msgctxt "schoolDemo.Rkuz4_"
-msgid "Paint that matches"
-msgstr "同じ色の絵の具"
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.08hm0Z"
-msgid "Move the slider to add yellow."
-msgstr "スライダーを動かして、黄色を足そう。"
-
-#: src/demo/school-lesson-story.ts
-msgctxt "schoolDemo.qzCy9_"
-msgid "8 is four times 2."
-msgstr "8は2の4倍です。"
-
-#: src/demo/school-lesson-story.ts
 msgctxt "schoolDemo.LjQ2Nj"
 msgid "one cookie"
 msgstr "クッキー1まい"
@@ -2495,6 +2452,13 @@ msgstr "単位の換算"
 msgctxt "schoolDemo.StcK67"
 msgid "Library"
 msgstr "ライブラリ"
+
+#: src/demo/school-library.tsx
+#: src/demo/school-mixing-class.ts
+#: src/demo/school-student.tsx
+msgctxt "schoolDemo.Rkuz4_"
+msgid "Paint that matches"
+msgstr "同じ色の絵の具"
 
 #: src/demo/school-library.tsx
 msgctxt "schoolDemo.EGyqZU"
