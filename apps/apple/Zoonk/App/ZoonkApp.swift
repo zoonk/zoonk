@@ -97,7 +97,13 @@ private struct AppWindow: View {
       .environment(\.practiceHooks, .routed(by: router, voice: voice))
       .environment(\.tutorPlaces, .routed(by: router, onboarding: onboarding))
       .onOpenURL { url in
-        if !router.open(url: url) {
+        if router.open(url: url) { return }
+
+        // The system hands a link to the app alone, so one of ours without a place here would show
+        // nothing. A link the app opens itself goes to the browser, never back here.
+        if LinkOpening.isWebPage(url) {
+          UIApplication.shared.open(url)
+        } else {
           session.handleGoogleSignInURL(url)
         }
       }
