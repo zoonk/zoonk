@@ -9,9 +9,10 @@ import {
 } from "@zoonk/core/auth/hooks/use-email-code";
 import { BusyContent, Button } from "@zoonk/ui/components/button";
 import { CodeInput } from "@zoonk/ui/components/code-input";
+import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { SendIcon } from "@zoonk/ui/components/send-icon";
 import { useExtracted } from "next-intl";
-import { useRef } from "react";
+import { useId, useRef } from "react";
 
 const CODE_STATUS_ID = "code-status";
 
@@ -62,19 +63,25 @@ function CodeStatus({
   );
 }
 
-/** Entering a code we emailed, whatever it's for. `children` is the way to change the address. */
+/**
+ * Entering a code we emailed, whatever it's for. `children` is the way to change the address.
+ * `renderFrame` draws the screen of a step that isn't sign-in's own, with its main action in its bar.
+ */
 export function CodeEntryForm({
   children,
   codeLength,
   entry,
+  renderFrame,
   words,
 }: {
   children: React.ReactNode;
   codeLength: number;
   entry: ReturnType<typeof useCodeEntry>;
+  renderFrame?: (step: { action: React.ReactNode; form: React.ReactNode }) => React.ReactNode;
   words?: CodeWords;
 }) {
   const t = useExtracted();
+  const formId = useId();
   const formRef = useRef<HTMLFormElement>(null);
 
   const {
@@ -92,8 +99,8 @@ export function CodeEntryForm({
     status,
   } = entry;
 
-  return (
-    <AuthForm onSubmit={handleSubmit} ref={formRef}>
+  const form = (
+    <AuthForm id={formId} onSubmit={handleSubmit} ref={formRef}>
       <CodeInput
         aria-describedby={CODE_STATUS_ID}
         aria-label={t("Code from the email")}
@@ -106,27 +113,29 @@ export function CodeEntryForm({
         onComplete={() => formRef.current?.requestSubmit()}
       />
 
-      <OTPActions>
-        {isCodeGone ? (
-          // The code box turns off with the code, so focus moves on to what the learner does next.
-          <Button
-            aria-describedby={CODE_STATUS_ID}
-            autoFocus
-            busy={isSending}
-            className="w-full"
-            icon={<SendIcon aria-hidden="true" />}
-            onClick={sendNewCode}
-            size="lg"
-            type="button"
-          >
-            {t("Send a new code")}
-          </Button>
-        ) : (
-          <AuthSubmit disabled={!canSubmit} isLoading={isChecking}>
-            {t("Continue")}
-          </AuthSubmit>
-        )}
-      </OTPActions>
+      {!renderFrame && (
+        <OTPActions>
+          {isCodeGone ? (
+            // The code box turns off with the code, so focus moves on to what the learner does next.
+            <Button
+              aria-describedby={CODE_STATUS_ID}
+              autoFocus
+              busy={isSending}
+              className="w-full"
+              icon={<SendIcon aria-hidden="true" />}
+              onClick={sendNewCode}
+              size="lg"
+              type="button"
+            >
+              {t("Send a new code")}
+            </Button>
+          ) : (
+            <AuthSubmit disabled={!canSubmit} isLoading={isChecking}>
+              {t("Continue")}
+            </AuthSubmit>
+          )}
+        </OTPActions>
+      )}
 
       <CodeStatus resendStatus={sending} status={status} words={words} />
       <OTPLinks>
@@ -146,4 +155,37 @@ export function CodeEntryForm({
       </OTPLinks>
     </AuthForm>
   );
+
+  if (!renderFrame) {
+    return form;
+  }
+
+  return renderFrame({
+    action: isCodeGone ? (
+      <EnterButton
+        aria-describedby={CODE_STATUS_ID}
+        autoFocus
+        busy={isSending}
+        className="grow lg:grow-0"
+        key="resend"
+        onClick={sendNewCode}
+        type="button"
+      >
+        {t("Send a new code")}
+      </EnterButton>
+    ) : (
+      <EnterButton
+        busy={isChecking}
+        className="grow lg:grow-0"
+        disabled={!canSubmit}
+        enter="host"
+        form={formId}
+        key="check"
+        type="submit"
+      >
+        {t("Continue")}
+      </EnterButton>
+    ),
+    form,
+  });
 }

@@ -42,13 +42,19 @@ function OTPGroupSkeleton() {
   );
 }
 
+export function OTPCodeSkeleton() {
+  return (
+    <div aria-hidden="true" className="flex w-full gap-3">
+      <OTPGroupSkeleton />
+      <OTPGroupSkeleton />
+    </div>
+  );
+}
+
 export function OTPFormSkeleton() {
   return (
     <div aria-hidden="true" className="flex w-full flex-col items-center gap-2">
-      <div className="flex w-full gap-3">
-        <OTPGroupSkeleton />
-        <OTPGroupSkeleton />
-      </div>
+      <OTPCodeSkeleton />
 
       <Skeleton className="mt-2 h-11 w-full rounded-lg" />
       <div className="h-5" />
