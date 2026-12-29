@@ -112,7 +112,8 @@ async function spokenStep({
   return libraryStepFixture({ kind: "spokenAnswer", lessonId: lesson.id, sentenceId: row.id });
 }
 
-async function learnerWithWord(text = `rent${crypto.randomUUID().slice(0, 8)}`) {
+/** Its word always has a digit: with letters alone, "hent" is a plain miss that no judge hears. */
+async function learnerWithWord(text = `rent${crypto.randomUUID().slice(0, 7)}7`) {
   const [{ goal, user }, organization] = await Promise.all([
     languageGoalFixture(),
     aiOrganizationFixture(),
