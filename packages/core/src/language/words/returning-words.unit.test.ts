@@ -37,6 +37,9 @@ const judge = (
     }).map(({ isRight, word: { text } }) => [text, isRight]),
   );
 
+const recalls = (language: string, made: string, taught: string) =>
+  judge({ asked: made, isRight: true, language, made: [made] }, [taught]);
+
 describe(judgeWords, () => {
   it("judges each word by itself, in the form it was taught", () => {
     const words = ["un caffè", "per favore", "grazie", "vorrei", "favore del"];
@@ -55,6 +58,15 @@ describe(judgeWords, () => {
     expect(
       judge({ asked: "Un caffè", isRight: true, made: ["Un espresso, grazie"] }, words),
     ).toStrictEqual({ grazie: true });
+  });
+
+  it("finds a noun with another article or none, and never a word that only looks like it", () => {
+    expect(recalls("it", "Vorrei un caffè", "il caffè")).toStrictEqual({ "il caffè": true });
+    expect(recalls("de", "Kaffee, bitte", "der Kaffee")).toStrictEqual({ "der Kaffee": true });
+    expect(recalls("it", "Dell'acqua, grazie", "l'acqua")).toStrictEqual({ "l'acqua": true });
+    expect(recalls("de", "Wo ist er?", "das ist")).toStrictEqual({});
+    expect(recalls("it", "È comodo", "como")).toStrictEqual({});
+    expect(recalls("ja", "いいえ", "いい")).toStrictEqual({});
   });
 
   it("finds a word in a line without spaces", () => {

@@ -95,7 +95,7 @@ function checkFooting({
     ...listFirstLessonProblems(params),
     ...listLearnerNameProblems(params),
     ...listRomanizationProblems(params),
-    ...listUnusedWordProblems(lesson),
+    ...listUnusedWordProblems(params),
   ];
 
   const unshown = input.firstLesson

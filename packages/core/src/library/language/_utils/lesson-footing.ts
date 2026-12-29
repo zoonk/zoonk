@@ -7,12 +7,12 @@ import { getLearnerName } from "@zoonk/ai/tasks/language/learner-names";
 import { normalizeDistractorKey } from "@zoonk/utils/distractors";
 import { isSameLanguage, isWrittenInLatin, usesNonLatinScript } from "@zoonk/utils/languages";
 import { segmentLearnerWords, segmentWords } from "@zoonk/utils/string";
-import { fillBlankSentence } from "../../../player/contracts/check-answer";
+import { usesWord } from "../../../language/words/find-words";
+import { isLineToWrite } from "../../../language/words/line-recall";
 import { isSameText } from "./grammar-tip";
 import { listChatTurns } from "./lesson-chats";
 import { type ChapterForms, listNames, listUnshownForms, splitPhrases } from "./shown-forms";
 import { countBeginnerTiles, countTiles, listUnalignedLines } from "./tile-romanizations";
-import { usesWord } from "./word-uses";
 
 type FootingParams = { content: LanguageLessonContent; inputs: ChapterForms & LanguageLessonPlace };
 
@@ -86,27 +86,31 @@ export function listUnshownLines(params: FootingParams): UnshownLine[] {
   });
 }
 
-/** The lines the learner makes with each new word: builds, answers, says, writes or completes. */
+/** The lines the learner makes that can bring a word back: a blank asks only for what fills it. */
 function listMadeLines(content: LanguageLessonContent): string[] {
-  return [
-    ...content.sentences.map(({ sentence }) => sentence),
-    ...listReplies(content),
-    ...content.practice.map(({ answer, template }) => fillBlankSentence(template, [answer])),
+  const written = [
     ...(content.rewrites ?? []).flatMap(({ answers }) => answers.slice(0, 1)),
     ...(content.writing?.answers.slice(0, 1) ?? []),
   ];
+
+  return [
+    ...content.sentences.map(({ sentence }) => sentence),
+    ...listReplies(content),
+    ...content.practice.map(({ answer }) => answer),
+    ...written.filter((line) => isLineToWrite(line)),
+  ];
 }
 
-/** A word in no line the learner makes is one they only looked at, and forget. */
-export function listUnusedWordProblems(content: LanguageLessonContent): string[] {
+/** A word in no line the learner makes is one they only looked at, and nothing brings it back. */
+export function listUnusedWordProblems({ content, inputs }: FootingParams): string[] {
   const lines = listMadeLines(content);
-  const names = listNames(content);
+  const language = inputs.targetLanguage;
 
   return content.words
-    .filter(({ word }) => !lines.some((line) => usesWord({ line, names, word })))
+    .filter(({ word }) => !lines.some((line) => usesWord({ language, line, word })))
     .map(
       ({ word }) =>
-        `“${word}” is taught and then in no line the learner builds, answers, says or writes. Fix: use it in at least two of them, or teach a word the lines do use in its place.`,
+        `“${word}” is taught and then, in that form, in no short line the learner builds, answers, says or writes. Fix: use it exactly as it's taught in at least two of them, or teach the form or the word the lines do use in its place.`,
     );
 }
 

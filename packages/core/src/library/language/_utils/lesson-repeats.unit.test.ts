@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { usesWord } from "../../../language/words/find-words";
 import { languageLessonDraft } from "../_test-utils/language-lesson-draft";
 import { type LessonScreen, orderLessonScreens } from "./lesson-order";
-import { usesWord } from "./word-uses";
 
 const [WORD] = languageLessonDraft().words;
 const [SENTENCE] = languageLessonDraft().sentences;
@@ -39,7 +39,7 @@ function countMade(screens: readonly LessonScreen[], word: string) {
     (screen) =>
       "line" in screen &&
       screen.kind !== "hear" &&
-      usesWord({ line: screen.line.sentence, names: ["Mia", "Ben"], word }),
+      usesWord({ language: "de", line: screen.line.sentence, word }),
   ).length;
 }
 
