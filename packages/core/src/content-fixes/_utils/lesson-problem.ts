@@ -2,39 +2,46 @@ import { type TransactionClient } from "@zoonk/db";
 import { writesFromPlan } from "../../library/curriculum/lesson-needs-plan";
 import { readStagedLessonVersion } from "../../library/lessons/lesson-versions";
 import { type StoredChange } from "../contract";
+import { isCoverField } from "../handlers/lesson-cover-fields";
 import { type FixScope, isPrivateTo } from "./fix-scope";
 import { PRIVATE_CONTENT } from "./resolved-change";
 
 /** What a lesson's writer reads when it starts, so an unwritten lesson can still fix it. */
 const OUTLINE_FIELDS: ReadonlySet<string> = new Set(["title", "description", "canDo"]);
 
-/** Changes only a lesson's outline row: its title, description or can-do line. */
-export function changesLessonOutline(changes: readonly StoredChange[]): boolean {
-  return changes.every(
-    (change) =>
-      change.model === "Lesson" &&
-      change.op === "set" &&
-      change.fields.every(({ field }) => OUTLINE_FIELDS.has(field)),
-  );
-}
+/** All a fix changes, when it's one of the parts an unwritten lesson can take. */
+type LessonPart = "cover" | "outline" | "plan";
 
-/** Changes only a lesson's plan, which a set-aside lesson's next draft is written from. */
-export function changesLessonPlan(changes: readonly StoredChange[]): boolean {
-  return changes.every((change) => change.model === "Lesson" && change.op === "setPlan");
+export function findLessonPart(changes: readonly StoredChange[]): LessonPart | null {
+  if (changes.every((change) => change.model === "Lesson" && change.op === "setPlan")) {
+    return "plan";
+  }
+
+  const fields = changes.flatMap((change) =>
+    change.model === "Lesson" && change.op === "set"
+      ? change.fields.map(({ field }) => field)
+      : [null],
+  );
+
+  if (fields.every((field) => field && isCoverField(field))) {
+    return "cover";
+  }
+
+  return fields.every((field) => field && (OUTLINE_FIELDS.has(field) || isCoverField(field)))
+    ? "outline"
+    : null;
 }
 
 export async function lessonProblem(
   db: TransactionClient,
   {
     lessonId,
-    outline = false,
-    plan = false,
+    part = null,
     scope,
     whole = false,
   }: {
     lessonId: string;
-    outline?: boolean;
-    plan?: boolean;
+    part?: LessonPart | null;
     scope: FixScope;
     /** All of its screens at once, which a company may write before our AI does. */
     whole?: boolean;
@@ -70,15 +77,15 @@ export async function lessonProblem(
   }
 
   // A set-aside lesson waits for staff to write it again, and that draft follows its plan.
-  const unwritten = lesson.contentStatus !== "completed" && !(plan && lesson.setAsideAt);
+  const unwritten = lesson.contentStatus !== "completed" && !(part === "plan" && lesson.setAsideAt);
 
-  if (unwritten && !outline) {
-    return "This lesson isn't written yet: until it's published, a fix may set only its title, description and canDo, or the plan of a lesson that was set aside.";
+  if (unwritten && part !== "cover" && part !== "outline") {
+    return "This lesson isn't written yet: until it's published, a fix may set only its title, description, canDo and cover, or the plan of a lesson that was set aside.";
   }
 
   const planned = lesson.specStatus === "running" || lesson.specStatus === "completed";
 
-  if (unwritten && planned && writesFromPlan(lesson)) {
+  if (unwritten && part === "outline" && planned && writesFromPlan(lesson)) {
     return "This lesson's plan was already written from its outline, and its writer reads that plan: fix it once it's published.";
   }
 

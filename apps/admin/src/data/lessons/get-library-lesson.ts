@@ -24,6 +24,7 @@ const libraryLessonInclude = {
       columns: { id: true, title: true },
       with: { homeCourse: { columns: { id: true, title: true } } },
     },
+    icon: { columns: { name: true, url: true } },
     owner: { columns: { email: true, id: true, name: true } },
     sentences: {
       orderBy: { position: "asc" },
