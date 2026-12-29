@@ -6,7 +6,7 @@ struct GenerationWait: Equatable, Sendable {
   enum Kind: Sendable {
     case understanding
     case curriculum
-    /// Today's wait for a goal's plan: the goal's run until its plan saves the first lessons.
+    /// Learn's wait for a goal's plan: the goal's run until its plan saves the first lessons.
     case firstLesson
     /// The goal's run while placement waits for its questions.
     case placement
@@ -311,7 +311,7 @@ struct GenerationWait: Equatable, Sendable {
         startNextStage(after: stage, at: at)
       }
 
-      // Today builds the first day once the plan is saved, while the outlines go on.
+      // Learn builds the first day once the plan is saved, while the outlines go on.
       if event.status == "completed",
         ([.curriculum, .firstLesson].contains(kind) && event.step == "createPlan")
           || (kind == .explanation && event.step == "writeExplanation")
@@ -507,7 +507,7 @@ struct GenerationWait: Equatable, Sendable {
           id: "day",
           label: LocalizedStringResource(
             "Planning your first lessons", table: "Onboarding",
-            comment: "A step of the wait on Today while a goal's plan is built"),
+            comment: "A step of the wait on Learn while a goal's plan is built"),
           isOptional: false, seconds: 15)
       ]
     case .placement:

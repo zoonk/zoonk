@@ -38,7 +38,7 @@ struct NotFoundView: View {
           .buttonStyle(.plain)
 
           if !router.tasks.isEmpty {
-            today
+            home
           }
         }
         .frame(maxWidth: 448)
@@ -64,19 +64,17 @@ struct NotFoundView: View {
       .multilineTextAlignment(.leading)
       .frame(maxWidth: 384, alignment: .leading)
     } actions: {
-      today
+      home
         .padding(.top, 24)
     }
     .lonePage()
   }
 
-  private var today: some View {
+  private var home: some View {
     Button {
-      router.showRoot(of: .today)
+      router.showRoot(of: .learn)
     } label: {
-      Text(
-        "Today", tableName: "Navigation",
-        comment: "Opens Today from a link that leads to something that doesn't exist")
+      Text(AppTab.learn.title)
     }
     .buttonStyle(.mainAction)
     .controlSize(.large)

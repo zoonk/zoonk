@@ -12,7 +12,7 @@ enum AnalyticsEvent: Equatable {
   }
 
   enum StudySkipSurface: String {
-    case today, task, nextStop
+    case learn, task, nextStop
   }
 
   /// Main's `Onboarding Progressed` stages a client sees; the server sends the rest.
@@ -121,7 +121,7 @@ enum AnalyticsEvent: Equatable {
   case testOffered(TestContext, rows: [TestRow], preselected: TestRow)
   /// "Not now" outside onboarding; onboarding's skips are the server's.
   case testSkipped(TestContext)
-  case todayViewed
+  case learnViewed, stagesViewed, practiceViewed
   /// A written question's wait came on screen: `surface` is `practice` or `mock`.
   case writingPromptWaitViewed(generationID: String, surface: String)
 
@@ -152,7 +152,9 @@ enum AnalyticsEvent: Equatable {
     case .testLessonStarted: "Test Lesson Started"
     case .testOffered: "Test Offered"
     case .testSkipped: "Test Skipped"
-    case .todayViewed: "Today Viewed"
+    case .learnViewed: "Learn Viewed"
+    case .stagesViewed: "Stages Viewed"
+    case .practiceViewed: "Practice Viewed"
     case .writingPromptWaitViewed: "Writing Prompt Wait Viewed"
     }
   }
@@ -227,7 +229,7 @@ enum AnalyticsEvent: Equatable {
       test.properties.merging(["row": TestRow.notNow.rawValue]) { first, _ in first }
     case .writingPromptWaitViewed(let generationID, let surface):
       ["generation_id": generationID, "surface": surface]
-    case .homeViewed, .subscriptionGateShown, .todayViewed:
+    case .homeViewed, .subscriptionGateShown, .learnViewed, .stagesViewed, .practiceViewed:
       [:]
     }
   }

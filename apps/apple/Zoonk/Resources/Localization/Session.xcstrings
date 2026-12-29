@@ -105,52 +105,6 @@
         }
       }
     },
-    "%lld lessons left" : {
-      "comment" : "After a finished lesson: how many lessons are left in this part of the plan.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld lesson left"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld lessons left"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld lessons to the Trickster" : {
-      "comment" : "After a finished lesson: how many lessons are left before the quiz duel against the Trickster that ends this part of the plan.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld lesson to the Trickster"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "new",
-                  "value" : "%lld lessons to the Trickster"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld missions done" : {
       "localizations" : {
         "en" : {
@@ -550,7 +504,7 @@
       "comment" : "Glasses earned"
     },
     "Stage %lld complete" : {
-      "comment" : "The learner finished one of the numbered parts of their plan, each about ten lessons long."
+      "comment" : "The learner finished one of the numbered parts of their plan."
     },
     "Star glasses!" : {
       "comment" : "Glasses earned"
@@ -580,9 +534,6 @@
     },
     "The real paper" : {
       "comment" : "On a mock exam, beside its number of questions: it has as many questions, the same parts and the same time as the real exam."
-    },
-    "Then: %@" : {
-      "comment" : "Last row of a short list of lessons: what comes after them. The argument is a chapter's or a topic's title, like \"Then: Picking dividend payers\"."
     },
     "They come with your buddy." : {
       "comment" : "What earned the glasses"
@@ -664,7 +615,8 @@
     },
     "of %@ studied" : {
       "comment" : "After the percent of the exam plan studied, such as 14.5% of ENEM 2027 studied."
-    }
+    },
+    "Up next" : {}
   },
   "version" : "1.0"
 }

@@ -1,7 +1,7 @@
 import { globSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-export const FORMATTING_MODULE = "Features/Plan/PlanModels.swift";
+export const FORMATTING_MODULE = "Features/Stages/PlanModels.swift";
 
 const STYLE = "(?:dateTime|studyDay|relative|units|time|interval|components)";
 

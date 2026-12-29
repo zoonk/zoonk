@@ -3,13 +3,14 @@ import SwiftUI
 struct StudyCover {
   enum Art {
     case lesson(LessonPicture?, held: Bool = false)
+    case icon(String, held: Bool = false)
     case activity(LearnKind)
     case finish
 
     private var hue: Color {
       switch self {
-      case .lesson(_, true): Color(.foreground)
-      case .lesson, .finish: .success
+      case .lesson(_, true), .icon(_, true): Color(.foreground)
+      case .lesson, .icon, .finish: .success
       case .activity(.challenge): Color(.trickster)
       case .activity(let kind): kind.color
       }
@@ -17,15 +18,17 @@ struct StudyCover {
 
     private var tint: Color {
       switch self {
-      case .lesson(_, true): .muted
-      case .lesson, .finish: hue.opacity(0.14)
+      case .lesson(_, true), .icon(_, true): .muted
+      case .lesson, .icon, .finish: hue.opacity(0.14)
       case .activity(.challenge): hue.opacity(0.13)
       case .activity: hue.opacity(0.15)
       }
     }
 
-    @ViewBuilder func mark(side: CGFloat) -> some View {
+    @MainActor @ViewBuilder func mark(side: CGFloat) -> some View {
       switch self {
+      case .icon(let url, let held):
+        LessonArt(url: url, inColor: !held, side: side)
       case .lesson(let picture?, let held):
         picture.image(inColor: !held)
           .frame(width: side, height: side)
@@ -43,13 +46,15 @@ struct StudyCover {
 
     private var symbol: String {
       switch self {
-      case .lesson: LearnKind.lesson.systemImage
+      case .lesson, .icon: LearnKind.lesson.systemImage
       case .activity(let kind): kind.systemImage
       case .finish: "flag"
       }
     }
 
-    func tile(height: CGFloat, rounded: Bool, progress: Double? = nil, side: CGFloat = 112)
+    @MainActor func tile(
+      height: CGFloat, rounded: Bool, progress: Double? = nil, side: CGFloat = 112
+    )
       -> some View
     {
       tint
@@ -86,7 +91,7 @@ struct NextCover<Actions: View>: View {
           cover.art.tile(height: 208, rounded: true, progress: progress)
             .frame(width: 272)
           words(wide: true)
-            .frame(minWidth: 276, minHeight: 208)
+            .frame(minWidth: 276, idealWidth: 276, maxWidth: .infinity, minHeight: 208)
         }
       }
 
@@ -113,8 +118,8 @@ struct NextCover<Actions: View>: View {
       Text(verbatim: cover.line)
         .typeStyle(line)
         .foregroundStyle(.mutedForeground)
-        .fixedSize(horizontal: false, vertical: true)
         .frame(minHeight: 2 * line.rowHeight(size), alignment: .topLeading)
+        .fixedSize(horizontal: false, vertical: true)
 
       if wide { Spacer(minLength: 0) }
 
@@ -125,6 +130,7 @@ struct NextCover<Actions: View>: View {
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(.vertical, wide ? 6 : 0)
+    .fixedSize(horizontal: false, vertical: !wide)
   }
 }
 
@@ -170,6 +176,8 @@ struct StageLessons: View {
       Group {
         if case .lesson(let picture?, _) = lesson.art {
           picture.image(inColor: lesson.done)
+        } else if case .icon(let url, _) = lesson.art {
+          LessonArt(url: url, inColor: lesson.done, side: 32)
         } else {
           lesson.art.mark(side: 32)
         }
@@ -192,5 +200,35 @@ struct StageLessons: View {
     }
     .padding(.vertical, 8)
     .layoutRow(.listGroup)
+  }
+}
+
+struct LessonArt: View {
+  let url: String
+  let inColor: Bool
+  let side: CGFloat
+  @Environment(\.imageLoader) private var loader
+  @State private var loaded: (url: String, picture: LessonPicture)?
+
+  var body: some View {
+    Group {
+      if let picture = loaded?.url == url
+        ? loaded?.picture : loader?.lessonPictures.object(forKey: url as NSString)
+      {
+        picture.image(inColor: inColor)
+      } else {
+        Image(systemName: LearnKind.lesson.systemImage)
+          .resizable().scaledToFit().frame(width: side / 2, height: side / 2)
+          .foregroundStyle(.success).accessibilityHidden(true)
+      }
+    }
+    .frame(width: side, height: side)
+    .task(id: url) {
+      guard let loader else { return }
+      await loader.loadLessonPicture(url)
+      if !Task.isCancelled, let picture = loader.lessonPictures.object(forKey: url as NSString) {
+        loaded = (url, picture)
+      }
+    }
   }
 }

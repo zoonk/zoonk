@@ -480,13 +480,13 @@ actor PlanAPIStub: PlanAPIClient {
   func decide(
     token: String, goalId: String, changeId: String, decision: PlanChangeDecision,
     quote: PlanChangeQuote?
-  ) async throws -> TodayView.PlanChange? {
+  ) async throws -> LearnView.PlanChange? {
     calls.undone.append(changeId)
     guard undoes else {
       return nil
     }
 
-    return try JSONDecoder().decode(TodayView.PlanChange.self, from: Self.undoneChange)
+    return try JSONDecoder().decode(LearnView.PlanChange.self, from: Self.undoneChange)
   }
 
   private static let undoneChange = Data(

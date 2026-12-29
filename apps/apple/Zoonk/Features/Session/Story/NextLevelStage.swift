@@ -1,15 +1,13 @@
 import SwiftUI
 
 /// Where a finished goal can go on: its path runs from the finish flag to a new first stop, over the
-/// offer, or ends on the flag over the related courses. The story's last screen, and Today's page for a finished goal.
+/// offer, or ends on the flag over the related courses.
 struct NextLevelStage: View {
   @Environment(AppRouter.self) private var router
   @Environment(\.stagePage) private var page
 
   let offer: NextLevelOffer
   var arrives = false
-  /// On Today, under the page's title, the line needs no room of its own above it.
-  var isUnderTitle = false
 
   var body: some View {
     VStack(alignment: .leading, spacing: 24) {
@@ -17,7 +15,7 @@ struct NextLevelStage: View {
         line
           .frame(maxWidth: 480)
           .accessibilityHidden(true)
-          .modifier(StartRoom(isOn: !isUnderTitle))
+          .stageStartRoom()
       }
 
       if page != .object {
@@ -60,7 +58,7 @@ struct NextLevelStage: View {
     if offer.isOneStep {
       leveled(offer.title)
     } else {
-      StageStartWords(title: offer.title, isUnderTitle: isUnderTitle)
+      StageStartWords(title: offer.title)
     }
   }
 
@@ -70,7 +68,6 @@ struct NextLevelStage: View {
         "Next level", tableName: "Session",
         comment: "Over the title of an offer to study the next level of a finished goal."),
       title: title,
-      isUnderTitle: isUnderTitle,
       line: offer.courses.isEmpty
         ? String(
           localized: "Starts where you finished.", table: "Session",
@@ -113,7 +110,7 @@ extension NextLevelOffer {
     }
   }
 
-  /// What the offer is called wherever it shows: the story, Today and the Plan. The next level is
+  /// What the offer is called wherever it shows: the story, Learn and the Plan. The next level is
   /// called by the goal's own name, under the "Next level" chip.
   var title: String {
     switch self {

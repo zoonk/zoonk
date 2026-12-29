@@ -676,7 +676,7 @@
       "comment" : "An exam held several times a year whose sitting isn't picked yet"
     },
     "Planning your first lessons" : {
-      "comment" : "A step of the wait on Today while a goal's plan is built"
+      "comment" : "A step of the wait on Learn while a goal's plan is built"
     },
     "Play a lesson now" : {
       "comment" : "On a wait for the learner's own lesson: opens lessons that are ready to play at once"
@@ -861,7 +861,7 @@
 
     },
     "Start free, no account needed." : {
-      "comment" : "Under a course's level choices for a visitor\nUnder the goal box on a visitor's or a guest's Today"
+      "comment" : "Under a course's level choices for a visitor\nUnder the goal box on a visitor's or a guest's Learn"
     },
     "Start here" : {
       "comment" : "Over the first few lessons of a plan that was just made, the first one highlighted."
@@ -1004,9 +1004,6 @@
     },
     "This needs a free account." : {
       "comment" : "Guests' shared AI budget for the day is spent"
-    },
-    "This plan follows the exam’s usual structure while we finish reading its official documents. If they change your plan, you’ll decide on Today." : {
-      "comment" : "Under a plan revealed before its exam's official documents were read"
     },
     "This tells me how to pace your plan." : {
       "comment" : "The buddy, under the question of when the learner's exam is"
@@ -1398,6 +1395,9 @@
     },
     "Your plan and lessons will follow them." : {
       "comment" : "Under “Add your notes, slides or book”; them is that material"
+    },
+    "This plan follows the exam’s usual structure while we finish reading its official documents. If they change your plan, you’ll decide on Learn." : {
+      "comment" : "Under a plan revealed before its exam's official documents were read"
     }
   },
   "version" : "1.0"

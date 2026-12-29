@@ -9,7 +9,7 @@ struct SearchItem: Equatable, Identifiable {
     case open(AppRoute)
     case present(AppSheet)
     case select(AppTab)
-    /// The goal's next stop, started as a tap on Today starts it.
+    /// The goal's next stop, started as a tap on Learn starts it.
     case startStop(StopPlace)
     case switchGoal(String)
   }
@@ -147,8 +147,11 @@ private func actions(_ summary: LearnerSummary) -> SearchGroup {
 private func places(_ summary: LearnerSummary) -> SearchGroup {
   let places = summary.places
   var items = [
-    tab(.today),
-    tab(.plan),
+    tab(.learn),
+    tab(.practice),
+    SearchItem(
+      id: "stages", title: String(localized: StagesScreen.title), systemImage: "map",
+      action: .open(.stages())),
     SearchItem(
       id: "buddy", title: summary.buddyDisplayName, systemImage: AppTab.buddy.systemImage,
       keywords: String(

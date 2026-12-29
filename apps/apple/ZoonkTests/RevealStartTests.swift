@@ -3,7 +3,7 @@ import XCTest
 
 @testable import Zoonk
 
-/// The plan's reveal, in setup or on Today, has one way in: Start opens the first set's next stop.
+/// The plan's reveal, in setup or on Learn, has one way in: Start opens the first set's next stop.
 @MainActor
 final class RevealStartTests: XCTestCase {
   func testRevealKeepsItsPlanPaneBesideTheColumnWithTheSidebarOpen() {
@@ -22,7 +22,7 @@ final class RevealStartTests: XCTestCase {
   func testOnlySetupsRevealNamesTheGoalUnderItsTitle() async throws {
     try await readsWhatVoiceOverReads()
     let setup = try show(ZoonkList { RevealHeading(goalName: "Learn Spanish") }.zoonkStyles())
-    let today = try show(
+    let home = try show(
       ZoonkList { RevealHeading(goalName: "Learn Spanish") }
         .environment(\.revealStart, VisitRequest())
         .zoonkStyles())
@@ -30,10 +30,10 @@ final class RevealStartTests: XCTestCase {
     try await waitForTestCondition("Setup's reveal didn't name the goal") {
       self.spoken(in: setup).contains("Learn Spanish")
     }
-    try await waitForTestCondition("Today's reveal didn't draw its title") {
-      self.spoken(in: today).contains("Your plan is ready")
+    try await waitForTestCondition("Learn's reveal didn't draw its title") {
+      self.spoken(in: home).contains("Your plan is ready")
     }
-    XCTAssertFalse(spoken(in: today).contains("Learn Spanish"))
+    XCTAssertFalse(spoken(in: home).contains("Learn Spanish"))
   }
 
   func testStartEndsTheRevealThenOpensTheFirstLesson() async throws {
@@ -46,7 +46,7 @@ final class RevealStartTests: XCTestCase {
         done.append("revealed")
         return nil
       },
-      readToday: { done.append("today") },
+      readLearn: { done.append("home") },
       open: {
         done.append("opened")
         return .done(.lesson(lessonID: "l1", sessionID: "s1", blockID: "b0"))
@@ -54,7 +54,7 @@ final class RevealStartTests: XCTestCase {
     ).start(opens: true)
 
     XCTAssertNil(failure)
-    XCTAssertEqual(done, ["revealed", "today", "opened"])
+    XCTAssertEqual(done, ["revealed", "home", "opened"])
 
     // The lesson comes in over the session it goes on into, on the next turn.
     try await waitForTestCondition("Lesson 1 didn't open: \(router.tasks)") {
@@ -73,7 +73,7 @@ final class RevealStartTests: XCTestCase {
     let failure = await RevealStarter(
       router: router,
       markRevealed: { throw OnboardingError.failed(.network) },
-      readToday: {},
+      readLearn: {},
       open: {
         opened = true
         return .failed(.network)
@@ -85,16 +85,16 @@ final class RevealStartTests: XCTestCase {
     XCTAssertEqual(router.tasks, [])
   }
 
-  /// While the first lessons are chosen there's nothing to open: Start lands on Today.
-  func testStartWithNothingToOpenLandsOnToday() async throws {
+  /// While the first lessons are chosen there's nothing to open: Start lands on Learn.
+  func testStartWithNothingToOpenLandsOnLearn() async throws {
     let router = AppRouter()
     var opened = false
 
     let failure = await RevealStarter(
-      router: router, markRevealed: { nil }, readToday: {},
+      router: router, markRevealed: { nil }, readLearn: {},
       open: {
         opened = true
-        return .done(.today)
+        return .done(.learn)
       }
     ).start(opens: false)
 

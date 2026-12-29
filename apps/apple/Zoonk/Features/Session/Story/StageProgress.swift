@@ -67,7 +67,13 @@ struct StageEnd: View {
   @State private var finished = false
 
   private var plays: Bool { celebrates && !reduceMotion && !finished }
-  private var landing: TimeInterval { 2.5 * .beat }
+  private var ahead: Bool {
+    switch road.current {
+    case .stage(let current), .closer(let current): current < number
+    case .flag: false
+    }
+  }
+  private var landing: TimeInterval { ahead ? 0 : 2.5 * .beat }
   private var duration: TimeInterval { landing + .fill }
 
   var body: some View {
@@ -83,11 +89,14 @@ struct StageEnd: View {
         title: LocalizedStringResource(
           "Stage \(number) complete", table: "Session", locale: .appLanguage,
           comment:
-            "The learner finished one of the numbered parts of their plan, each about ten lessons long."
+            "The learner finished one of the numbered parts of their plan."
         )
       ) {
-        StageRoad(road: road, arrival: .init(from: number, progress: progress))
-          .padding(.horizontal, -gutter)
+        StageRoad(
+          road: road,
+          arrival: .init(from: number, progress: progress, landed: ahead ? count : nil)
+        )
+        .padding(.horizontal, -gutter)
       } readouts: {
         share(count)
       }

@@ -72,7 +72,12 @@ let contractReaders: [String: ContractReader] = [
       .plan(goalId: "1", conversationId: "1"), question: "Why?", suggestion: nil, requestId: "1",
       token: "t")
   },
-  "getToday": { try await StudyAPI(clients: $0).getToday(token: "t", timeZone: "UTC") },
+  "getPractice": { try await PracticeAPI(clients: $0).practice(token: "t", goalID: nil) },
+  "getGoalStages": { try await StudyAPI(clients: $0).getStages(token: "t", goalID: "1") },
+  "getGoalStage": {
+    try await StudyAPI(clients: $0).getStage(token: "t", goalID: "1", id: 1) as Any
+  },
+  "getLearn": { try await StudyAPI(clients: $0).getLearn(token: "t", timeZone: "UTC") },
   "getCurrentUserWeeklyRecap": {
     try await StudyAPI(clients: $0).getWeeklyRecap(token: "t", goalID: "1", day: "2026-01-01")
   },

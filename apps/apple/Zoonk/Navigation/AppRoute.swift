@@ -1,6 +1,8 @@
 import Foundation
 
 enum AppRoute: Hashable, Identifiable {
+  case stages(chapters: Bool = false)
+  case stage(Int)
   case subject(subjectKey: String)
   case chapter(chapterId: String)
   case languageUnit(chapterId: String)
@@ -33,7 +35,7 @@ enum AppRoute: Hashable, Identifiable {
   /// course or chapter), where main asks its first question. `stop`: a block's stop the lesson opens,
   /// started with its run, so the lesson opens before its block exists. `tried`: a lesson to try,
   /// and where it was opened, so it counts for that goal and its end leads back there. `goalId`: a
-  /// goal's lesson 1, opened from its setup or Today's wait for it, so it counts for that goal even
+  /// goal's lesson 1, opened from its setup or Learn's wait for it, so it counts for that goal even
   /// when another is active.
   case lesson(
     lessonId: String, sessionId: String? = nil, fromCatalog: Bool = false,
@@ -108,7 +110,8 @@ enum AppRoute: Hashable, Identifiable {
 
   var presentation: Presentation {
     switch self {
-    case .subject, .chapter, .languageUnit, .mindMaps, .exam, .mockChooser, .mistakes,
+    case .stage, .stages, .subject, .chapter, .languageUnit, .mindMaps, .exam, .mockChooser,
+      .mistakes,
       .lessons, .speaking, .statistics, .catalog, .course, .search, .collection, .brands, .brand,
       .brandCourse, .job:
       .push
@@ -125,7 +128,7 @@ enum AppRoute: Hashable, Identifiable {
       .resolvedSession
     case .mistakes, .lessons:
       .history
-    case .subject, .exam, .mockChooser, .speaking:
+    case .stage, .stages, .subject, .exam, .mockChooser, .speaking:
       .followedGoal
     // Every learner makes maps of their own, whatever their goal.
     case .chapter, .languageUnit, .mindMaps, .statistics, .collection, .ownMindMap:

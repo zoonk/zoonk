@@ -95,9 +95,9 @@ struct SuggestionResult: View {
   }
 }
 
-/// A Today notice's bordered card. Its border is its edge, so its row adds no space around it and
+/// A Learn notice's bordered card. Its border is its edge, so its row adds no space around it and
 /// the list's section gap alone sets it apart, as main's column gap does.
-struct TodaySuggestionCard<Content: View>: View {
+struct LearnSuggestionCard<Content: View>: View {
   var mark: SuggestionMark.Kind? = nil
   @ViewBuilder let content: Content
 

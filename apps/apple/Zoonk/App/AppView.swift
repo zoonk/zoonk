@@ -6,7 +6,7 @@ struct AppView: View {
   @Environment(BuddyStore.self) private var buddy
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(MessageLanguage.self) private var messageLanguage
-  @Environment(TodayStore.self) private var today
+  @Environment(LearnStore.self) private var home
   @Environment(PushNotifications.self) private var notifications
   @Environment(SessionStore.self) private var session
   @Environment(StudyRemindersStore.self) private var reminders
@@ -46,7 +46,7 @@ struct AppView: View {
         subscriptions.clearAlert()
       }
       .onChange(of: timeZone.identifier) {
-        today.today.invalidate()
+        home.learn.invalidate()
         learner.summary.invalidate()
         buddy.status.invalidate()
       }

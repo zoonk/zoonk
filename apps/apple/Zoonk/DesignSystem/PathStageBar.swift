@@ -7,7 +7,7 @@ import SwiftUI
 /// words beside it say it as one sentence (`PathStage.spoken`).
 struct PathStageBar: View {
   enum Size {
-    /// Today's and the Plan's: 10pt parts and a 20pt end mark.
+    /// Learn's and the Plan's: 10pt parts and a 20pt end mark.
     case page
     /// A story screen's object: 16pt parts and a 40pt end mark.
     case story

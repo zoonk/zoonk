@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The Focus test on a plan that's already there: from the plan's row, Today's suggestion, the
+/// The Focus test on a plan that's already there: from the plan's row, Learn's suggestion, the
 /// reveal's links and the tutor's offer. Every way in opens the same test. A goal that isn't an exam
 /// has none, so it chooses its focus on the plan.
 struct FocusTestScreen: View {

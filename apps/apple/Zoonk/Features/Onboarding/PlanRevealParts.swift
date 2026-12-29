@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// "Your plan is ready" with the goal's name under it, which Today and Plan leave out: the name is
+/// "Your plan is ready" with the goal's name under it, which Learn and Plan leave out: the name is
 /// already in their switcher. While its first lessons are chosen it says so. Under a page's own title
 /// (`isTitled`) it heads a section.
 struct RevealHeading: View {
@@ -54,7 +54,7 @@ extension GoalNext {
   /// Main's `keepShownStops`: the stops the reveal showed first, with each one's latest state. A
   /// block that gains stops while the learner looks keeps the ones they saw, so nothing moves under
   /// them. Start follows the latest next stop, so a lesson finished elsewhere meanwhile is never the
-  /// one it opens; with none of the shown stops left to start, the reveal continues to Today.
+  /// one it opens; with none of the shown stops left to start, the reveal continues to Learn.
   static func keepingShown(_ shown: GoalNext?, read: GoalNext?) -> GoalNext? {
     guard case .study(let was)? = shown else { return read }
 
@@ -127,7 +127,7 @@ struct RevealPathRow: View {
           } trailing: {
             Text(
               "\(plan.stages.count) stages", tableName: "Plan",
-              comment: "How many numbered parts a learning plan holds, each about ten lessons long")
+              comment: "How many numbered parts a learning plan holds")
           }
           .disclosureChevron()
           .contentShape(.rect)
@@ -145,7 +145,7 @@ enum RevealStartFailure {
 }
 
 extension EnvironmentValues {
-  /// Today and Plan keep the reveal's start above their states: ending the reveal swaps it for the
+  /// Learn and Plan keep the reveal's start above their states: ending the reveal swaps it for the
   /// tab's own page before the step opens.
   @Entry var revealStart: VisitRequest<RevealStartFailure>?
 }
@@ -174,16 +174,16 @@ private struct RevealStartHost: ViewModifier {
   }
 }
 
-/// The reveal's action: it opens the first set's next stop the way Today's does, so the learner
-/// comes back from it to Today; with none to open, Today. Either way the reveal ends first: until
-/// that's saved, Today brings the learner back to it, so a failed save stays there to try again.
+/// The reveal's action: it opens the first set's next stop the way Learn's does, so the learner
+/// comes back from it to Learn; with none to open, Learn. Either way the reveal ends first: until
+/// that's saved, Learn brings the learner back to it, so a failed save stays there to try again.
 @MainActor
 struct RevealStarter {
   let router: AppRouter
   /// Counts "See your plan" done; the missions it finished play their moment once Start lands.
   let markRevealed: () async throws -> OnboardingMissions?
-  /// The stop opens over Today, which reads what's next.
-  let readToday: () async -> Void
+  /// The stop opens over Learn, which reads what's next.
+  let readLearn: () async -> Void
   let open: () async -> MutationResult<StudyDestination>
 
   func start(opens: Bool) async -> RevealStartFailure? {
@@ -198,7 +198,7 @@ struct RevealStarter {
       return .save
     }
 
-    await readToday()
+    await readLearn()
 
     // A learner who left the reveal while it saved isn't taken anywhere.
     guard !Task.isCancelled, router.shown == shown else {
@@ -206,14 +206,14 @@ struct RevealStarter {
     }
 
     guard opens else {
-      router.showRoot(of: .today)
+      router.showRoot(of: .learn)
       router.celebrate(missions)
       return nil
     }
 
     switch await open() {
     case .done(let destination) where !Task.isCancelled && router.shown == shown:
-      router.showRoot(of: .today)
+      router.showRoot(of: .learn)
       router.openStudy(destination)
       router.celebrate(missions)
     case .failed:

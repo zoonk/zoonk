@@ -60,7 +60,7 @@ struct CompletedLessonsList: View {
       .lonePage()
       .bottomBar {
         Button {
-          router.showRoot(of: .today)
+          router.showRoot(of: .learn)
         } label: {
           Text("Continue learning", tableName: "Certificates")
         }

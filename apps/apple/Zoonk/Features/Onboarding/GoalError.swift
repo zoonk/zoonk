@@ -223,7 +223,7 @@ struct GoalLimitNoticeSection: View {
       Section {
         SubscribeGate(title: gate.title, line: gate.line) {
           Button {
-            router.showRoot(of: .plan)
+            router.showStages()
           } label: {
             Text(
               "See plan", tableName: "Onboarding",
@@ -283,7 +283,7 @@ struct GoalLimitActions: View {
   var body: some View {
     if limit == .activeGoals {
       Button {
-        router.showRoot(of: .plan)
+        router.showStages()
       } label: {
         Text(
           "See plan", tableName: "Onboarding",

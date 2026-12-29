@@ -496,7 +496,7 @@
       }
     },
     "%lld of %lld lessons done" : {
-      "comment" : "Spoken for a chapter's or a unit's lessons meter\nSpoken for the current chapter's cells: lessons done of its lessons\nSpoken on a started chapter, before its title\nSpoken with the plan's share done: lessons done of the plan's lessons",
+      "comment" : "Spoken for a chapter's or a unit's lessons meter\nSpoken for the current chapter's cells: lessons done of its lessons\nSpoken on a started chapter, before its title",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -641,7 +641,7 @@
       }
     },
     "%lld stages" : {
-      "comment" : "How many numbered parts a learning plan holds, each about ten lessons long",
+      "comment" : "How many numbered parts a learning plan holds",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -947,7 +947,6 @@
     },
     "Archive goal" : {},
     "Archive this goal?" : {},
-    "Archived goals leave Today and the Plan. What you learned stays in your progress." : {},
     "Ask %@" : {},
     "Asked a lot" : {
       "comment" : "A topic past exams asked often"
@@ -1084,7 +1083,7 @@
       }
     },
     "Chapters" : {
-      "comment" : "Section of a subject's chapters"
+      "comment" : "Opens the chapters of the plan\nSection of a subject's chapters"
     },
     "Check your connection and try again." : {
       "comment" : "Explains a failed load of the plan\nExplains a failed save"
@@ -1568,9 +1567,6 @@
     "Pick up to %lld." : {
       "comment" : "Over the options of an exam's choice whose candidates take several of them, like two of a course's modules"
     },
-    "Plan" : {
-      "comment" : "Title of the Plan tab"
-    },
     "Plan options" : {
       "comment" : "Spoken label of the Plan's … menu"
     },
@@ -1761,10 +1757,10 @@
       "comment" : "A language skill\nPractice activity"
     },
     "Stage %lld" : {
-      "comment" : "Names one of the numbered parts of a learning plan, each about ten lessons long"
+      "comment" : "Names one of the numbered parts of a learning plan"
     },
     "Stage %lld, %lld of %lld lessons" : {
-      "comment" : "Read aloud for one of the numbered parts of a learning plan, each about ten lessons long: its number and how many of its lessons are done.",
+      "comment" : "Read aloud for one of the numbered parts of a learning plan: its number and how many of its lessons are done.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2147,9 +2143,6 @@
     "Your plan already works that way." : {
       "comment" : "Says a change wasn't needed"
     },
-    "Your plan at a glance" : {
-      "comment" : "Spoken name of the Plan's top"
-    },
     "Your plan changed after this, so it can’t be undone. Adjust it again instead." : {
       "comment" : "In place of Undo, after the learner pressed it: their plan changed again after this change (on this device or another), so this change can't be undone on its own."
     },
@@ -2223,7 +2216,14 @@
     "Study the topics that count most" : {},
     "Take your first mock exam" : {},
     "Topics studied" : {},
-    "Topics you already knew" : {}
+    "Topics you already knew" : {},
+    "All" : {
+      "comment" : "All exam subjects"
+    },
+    "All stages" : {
+      "comment" : "All stages in a learning goal"
+    },
+    "Archived goals leave Learn and All stages. What you learned stays in your progress." : {}
   },
   "version" : "1.0"
 }

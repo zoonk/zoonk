@@ -371,7 +371,7 @@ struct PracticeBlock: Hashable, Sendable, Decodable {
 }
 
 extension PracticeBlock {
-  /// Named as the stop that opened it, so Today's row and the questions read one name.
+  /// Named as the stop that opened it, so Learn's row and the questions read one name.
   var displayTitle: String {
     if let checkpoint, checkpoint.kind != .weekly {
       return String(localized: CheckpointCopy.title)
@@ -387,12 +387,12 @@ extension PracticeBlock {
 
     if mistakesOnly {
       return String(
-        localized: "Practice mistakes", table: "Today", comment: "A block fixing mistakes")
+        localized: "Practice mistakes", table: "Home", comment: "A block fixing mistakes")
     }
 
     if let title {
       return String(
-        localized: "practiceSubject", defaultValue: "Practice: \(title)", table: "Today",
+        localized: "practiceSubject", defaultValue: "Practice: \(title)", table: "Home",
         comment:
           "A block practising one subject the learner chose. {subject} names it, like \"Percentages\"."
       )

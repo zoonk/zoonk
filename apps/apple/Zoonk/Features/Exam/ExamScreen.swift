@@ -1,15 +1,19 @@
 import SwiftUI
 
-/// How ready the learner is lives on the Plan, so it isn't repeated here.
 struct ExamScreen: View {
   @Environment(ExamStore.self) private var store
+  @Environment(PlanStore.self) private var plan
   var opensAtSpeaking = false
 
   var body: some View {
     ShownGoalPage { goal in
       ExamContent(
         exam: store.exam(goalId: goal.id), options: store.mockOptions(goalId: goal.id),
-        opensAtSpeaking: opensAtSpeaking)
+        opensAtSpeaking: opensAtSpeaking
+      )
+      .loads(
+        goal.kind == .exam ? [plan.standing(goalId: goal.id), plan.syllabus(goalId: goal.id)] : [],
+        refreshable: false)
     }
   }
 }
@@ -61,6 +65,7 @@ private struct ExamContent: View {
 }
 
 struct ExamList: View {
+  @Environment(PlanStore.self) private var plan
   @Environment(AppRouter.self) private var router
   @Environment(\.stacksContent) private var isStacked
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -84,6 +89,8 @@ struct ExamList: View {
       // Above the panes: the rows that open these move between them on a resize or a fold.
       .presentsSheet(item: $sheet, onDismiss: finishSheet) { sheet in
         switch sheet {
+        case .preparation:
+          PlanStandingSheet(goalID: exam.goalId, completed: nil)
         case .format:
           DetailsSheet(title: ExamFormatSection.title(days: exam.format.count)) {
             ExamFormatSection(exam: exam)
@@ -130,7 +137,11 @@ struct ExamList: View {
             switch part {
             case .moment: moment
             case .mocks: ExamMocksSection(exam: exam)
-            case .map: map
+            case .map:
+              if let syllabus = plan.syllabus(goalId: exam.goalId).value, syllabus.hasSubjectPages {
+                PlanSyllabusSection(goalKind: .exam, syllabus: syllabus)
+              }
+              map
             case .speaking:
               ExamSpeakingSection(
                 exam: exam,
@@ -232,8 +243,17 @@ struct ExamList: View {
     let mocksRow = exam.isLastDays && (MockColumns.has(exam) || offersMock)
     let formatRow = !exam.format.isEmpty && !exam.isLastDays
 
-    if mocksRow || formatRow || ExamScoringSheet.has(exam) {
+    let preparation = plan.standing(goalId: exam.goalId).value?.preparation
+    if preparation != nil || mocksRow || formatRow || ExamScoringSheet.has(exam) {
       Section {
+        if let preparation {
+          ExamSheetRow(
+            title: Text(
+              "Your preparation", tableName: "Plan", comment: "Title of the exam preparation sheet"),
+            systemImage: "gauge.with.needle",
+            trailing: Text(preparation.value, format: .share())
+          ) { sheet = .preparation }
+        }
         if mocksRow {
           ExamMocksRow(exam: exam) { sheet = .mocks }
         }
@@ -253,6 +273,7 @@ struct ExamList: View {
 }
 
 private enum ExamSheet: Identifiable {
+  case preparation
   case format
   case mocks
   case scoring
@@ -340,7 +361,7 @@ private struct ExamDays: View {
     }
   }
 
-  /// Main's `Countdown`: only in the last 30 days, as Today says it; before then the date is the
+  /// Main's `Countdown`: only in the last 30 days, as Learn says it; before then the date is the
   /// fact, never a count.
   @ViewBuilder
   private var countdown: some View {

@@ -85,7 +85,7 @@ private struct EssayLoader: View {
 /// the set no longer holds, which a re-read of the exam's notice removed. Nothing starts until the
 /// learner taps.
 private struct UnstartedWriting: View {
-  @Environment(TodayStore.self) private var today
+  @Environment(LearnStore.self) private var home
   @Environment(AppRouter.self) private var router
 
   let blockId: String
@@ -93,12 +93,12 @@ private struct UnstartedWriting: View {
 
   var body: some View {
     Group {
-      switch today.today.state {
+      switch home.learn.state {
       case .idle, .loading:
         PageLoading()
           .toolbar { close }
       case .loaded(.goal):
-        if let stop = today.stop(blockID: blockId)?.stop {
+        if let stop = home.stop(blockID: blockId)?.stop {
           WritingStartView(
             blockId: blockId, start: nil,
             task: .init(title: stop.title ?? WritingLabels.header, minutes: stop.minutes),
@@ -111,7 +111,7 @@ private struct UnstartedWriting: View {
           .toolbar { close }
       }
     }
-    .loads(today.today)
+    .loads(home.learn)
   }
 
   private var close: some ToolbarContent {
@@ -474,9 +474,9 @@ private struct EssayContent: View {
 
   private var todayButton: some View {
     Button {
-      router.showRoot(of: .today)
+      router.showRoot(of: .learn)
     } label: {
-      Text("Done", tableName: "Essay", comment: "[button] Leaves a finished written task for Today")
+      Text("Done", tableName: "Essay", comment: "[button] Leaves a finished written task for Learn")
     }
   }
 

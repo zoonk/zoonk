@@ -35,7 +35,7 @@ struct ZoonkApp: App {
 
   var body: some Scene {
     WindowGroup {
-      AppWindow(today: dependencies.todayStore)
+      AppWindow(home: dependencies.learnStore)
         #if DEBUG
           .modifier(UITestFixtureFailureCover(failure: uiTestFixtureFailure))
         #endif
@@ -72,8 +72,8 @@ private struct AppWindow: View {
   @SceneStorage(TestOutScreen.openSittingKey) private var openTestOut: URL?
   @State private var restoresTestOut = true
 
-  init(today: TodayStore) {
-    _router = State(initialValue: AppRouter(openBlock: AppRouter.openingTodayBlocks(today: today)))
+  init(home: LearnStore) {
+    _router = State(initialValue: AppRouter(openBlock: AppRouter.openingStudyBlocks(home: home)))
   }
 
   var body: some View {

@@ -613,10 +613,11 @@ final class MaterialComposerTests: XCTestCase {
   func testTodaysUploadKeepsTheDraftAndRetryWhenTheSheetResizes() async throws {
     let operation = "dismissGoalUploadRequest"
     var fixtures = try XCTUnwrap(
-      JSONSerialization.jsonObject(with: StudyFixtures.data("today")) as? [String: Any])
-    var view = try XCTUnwrap(fixtures.removeValue(forKey: "mid-block") as? [String: Any])
-    view["notice"] = "uploadRequest"
+      JSONSerialization.jsonObject(with: StudyFixtures.data("learn")) as? [String: Any])
+    var view = try XCTUnwrap(fixtures.removeValue(forKey: "mid-stage") as? [String: Any])
+    view["quiet"] = ["kind": "uploadRequest"]
     view["goal"] = [
+      "displayName": "Biology",
       "examDocument": "notice", "id": PageServer.goalID, "kind": "exam", "title": "ENEM",
     ]
     view["uploadRequest"] = [
@@ -624,20 +625,20 @@ final class MaterialComposerTests: XCTestCase {
       "language": "en", "reason": "unverified",
     ]
     let day = try JSONDecoder().decode(
-      TodayView.self, from: JSONSerialization.data(withJSONObject: view))
+      LearnView.self, from: JSONSerialization.data(withJSONObject: view))
     let visit = try await PageVisit(in: self, goal: .exam, holding: operation) {
-      TodayGoalView(view: day).pageGoalSwitch()
+      LearnGoalView(view: day).pageGoalSwitch()
     }
     visit.window.frame.size = CGSize(width: 420, height: 920)
 
-    try await visit.activate(String(localized: "Upload", table: "Today"))
+    try await visit.activate(String(localized: "Upload", table: "Home"))
     try await waitForTestCondition {
       !self.requestViews(PastingTextView.self, in: visit.window).isEmpty
     }
     let field = try XCTUnwrap(requestViews(PastingTextView.self, in: visit.window).first)
     field.becomeFirstResponder()
     field.insertText("Statistics")
-    let dismiss = String(localized: "Not now", table: "Today")
+    let dismiss = String(localized: "Not now", table: "Home")
     try await visit.activate(dismiss)
     try await visit.server.held.waitUntilHeld()
     visit.window.frame.size.width = 1200
@@ -662,17 +663,17 @@ final class MaterialComposerTests: XCTestCase {
     let dependencies = AppDependencies.hosted(transport: server)
     let composer = MaterialComposer(capacity: 1)
     composer.words = String(repeating: "Cell cycle. ", count: 200)
-    let request = TodayView.UploadRequest(
+    let request = LearnView.UploadRequest(
       examDocument: .guide, goalId: "goal", goalKind: .learn, language: "en",
       reason: .classMaterial, unreadableUpload: nil)
     let window = try show(
-      TodayUploadRequestSection(
+      LearnUploadRequestSection(
         request: request, answer: nil, composer: composer,
         dismissal: VisitRequest<Bool>(), open: {}, onAnswered: { _ in }, onRead: { _ in }
       )
       .paneSplit(true)
       .environment(
-        TodayStore(
+        LearnStore(
           api: StudyAPIStub(), cache: AppCache(session: dependencies.sessionStore))
       )
       .appDependencies(dependencies)

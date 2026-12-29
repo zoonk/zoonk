@@ -35,13 +35,13 @@ extension AppRoute {
     case .collection:
       CollectionCopy.title
     default:
-      studyTab?.title ?? AppTab.plan.title
+      studyTab?.title ?? StagesScreen.title
     }
   }
 
   private var gateDescription: LocalizedStringResource? {
     switch self {
-    case .subject:
+    case .stages, .stage, .subject:
       Self.planDescription
     case .chapter:
       LocalizedStringResource(
@@ -94,6 +94,10 @@ extension AppRoute {
   @ViewBuilder
   private var screen: some View {
     switch self {
+    case .stages(let chapters):
+      StagesScreen(chapters: chapters)
+    case .stage(let id):
+      LearnScreen(stageID: id)
     case .subject(let subjectKey):
       SubjectScreen(subjectKey: subjectKey)
         .detailLayout()
@@ -212,15 +216,10 @@ extension AppTab {
   @ViewBuilder
   var root: some View {
     switch self {
-    case .today:
-      TodayScreen()
-    case .plan:
-      ShellGate(
-        requirement: .followedGoal, title: title, description: AppRoute.planDescription,
-        startsGoalHere: true
-      ) {
-        PlanScreen()
-      }
+    case .learn:
+      LearnScreen()
+    case .practice:
+      PracticeScreen()
     case .buddy:
       ShellGate(
         requirement: .account, title: title,

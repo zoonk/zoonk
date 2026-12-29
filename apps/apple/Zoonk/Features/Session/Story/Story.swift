@@ -262,7 +262,7 @@ struct Story: View {
 
         PracticeMainButton(
           title: LocalizedStringResource(
-            "Rematch", table: "Today",
+            "Rematch", table: "Home",
             comment: "A second go at the Trickster, the character a stage's fight is against")
         ) {
           router.open(.challenge(planItemId: rematch))
@@ -351,7 +351,7 @@ struct Story: View {
       } then: { saved in
         if saved == true {
           router.popToRoots()
-          router.select(.today)
+          router.select(.learn)
         }
       }
     }
@@ -504,7 +504,7 @@ private struct StoryMenu: ViewModifier {
   func body(content: Content) -> some View {
     content.taskOptions(
       isShown: options != nil,
-      label: Text("More options", tableName: "Today")
+      label: Text("More options", tableName: "Home")
     ) {
       options
     }
