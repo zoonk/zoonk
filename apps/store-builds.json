@@ -299,12 +299,8 @@
         "android-v2.13.0"
       ],
       "changes": {
-        "StudyBlockDetail.sayIt removed": [
-          "GET /study-sessions/{sessionId}/blocks/{blockId}"
-        ],
-        "operation removed": [
-          "POST /study-sessions/{sessionId}/blocks/{blockId}/say-it-answers"
-        ]
+        "StudyBlockDetail.sayIt removed": ["GET /study-sessions/{sessionId}/blocks/{blockId}"],
+        "operation removed": ["POST /study-sessions/{sessionId}/blocks/{blockId}/say-it-answers"]
       },
       "why": "Optional, and no block has held one since #4038. Without it both apps ask every one of the block's questions, and only its screen sends the POST."
     }
