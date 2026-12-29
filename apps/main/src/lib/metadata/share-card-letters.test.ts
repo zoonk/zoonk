@@ -7,18 +7,21 @@ import { describe, expect, it, vi } from "vitest";
 
 const CATALOGS = resolve(import.meta.dirname, "../../../messages");
 
-async function readTranslatedLetters(): Promise<string> {
+/** A course's title and a company's name use letters our translations don't. */
+const NAMES_AND_TITLES = "髙﨑 𠮷野 ㈱ 頰 𠮟 塡 剝 数学Ⅱ ㈜ 수학Ⅱ ㎡";
+
+async function readLetters(): Promise<string> {
   const files = await readdir(CATALOGS);
 
   const catalogs = await Promise.all(
     files.map((file) => readFile(resolve(CATALOGS, file), "utf8")),
   );
 
-  return [...new Set(catalogs.join(""))].join("");
+  return [...new Set([NAMES_AND_TITLES, ...catalogs].join(""))].join("");
 }
 
 describe("share card fonts", () => {
-  it("draw every letter of our translations without a download", async () => {
+  it("draw every letter of our translations, and of names and titles, without a download", async () => {
     const load = fetch;
     const downloads: string[] = [];
 
@@ -32,7 +35,7 @@ describe("share card fonts", () => {
       return new Response("");
     });
 
-    const letters = createElement("div", {}, await readTranslatedLetters());
+    const letters = createElement("div", {}, await readLetters());
     await new ImageResponse(letters, { fonts: satoriFonts }).arrayBuffer();
 
     expect(

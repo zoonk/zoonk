@@ -8,5 +8,5 @@ Satori takes no variable fonts, so each weight is a static instance, and the Sat
 | ------------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `Geist-{400,500,640}.ttf` | google/fonts `ofl/geist/Geist[wght].ttf`            | `fonttools varLib.instancer … wght=<weight>`, then `GPOS` removed                                        |
 | `NotoSans-400.ttf`        | google/fonts `ofl/notosans/NotoSans[wdth,wght].ttf` | instanced at `wght=400 wdth=100`, subset to the characters Geist lacks (Greek, rarer Latin and Cyrillic) |
-| `NotoSansJP-400.ttf`      | google/fonts `ofl/notosansjp/NotoSansJP[wght].ttf`  | instanced at 400, subset to JIS X 0208, kana and punctuation                                             |
-| `NotoSansKR-400.ttf`      | google/fonts `ofl/notosanskr/NotoSansKR[wght].ttf`  | instanced at 400, subset to every Hangul syllable, jamo and punctuation                                  |
+| `NotoSansJP-400.ttf`      | google/fonts `ofl/notosansjp/NotoSansJP[wght].ttf`  | instanced at 400, whole: names and titles carry characters no standard set holds (髙﨑, 𠮷野)            |
+| `NotoSansKR-400.ttf`      | google/fonts `ofl/notosanskr/NotoSansKR[wght].ttf`  | instanced at 400, subset to every Hangul syllable, jamo and the signs a Korean keyboard writes (㈜, Ⅱ)   |
