@@ -17,7 +17,7 @@ class FakeAccountApi : AccountApi {
     var saveFailure: ApiException? = null
     var saveGate: CompletableDeferred<Unit>? = null
     val saved = mutableListOf<Pair<String?, String?>>()
-    val deletionCodesSent = mutableListOf<String>()
+    val confirmationCodesSent = mutableListOf<String>()
     val deletions = mutableListOf<String?>()
     var deletionFailures = mutableListOf<ApiException>()
     var appleAuthorizationRevoked: Boolean? = null
@@ -66,11 +66,11 @@ class FakeAccountApi : AccountApi {
 
     override suspend fun exportData(session: AuthenticatedSession): JsonElement = throw ApiException(ApiError.Unavailable)
 
-    override suspend fun sendDeletionCode(
+    override suspend fun sendConfirmationCode(
         session: AuthenticatedSession,
         email: String,
     ) {
-        deletionCodesSent += email
+        confirmationCodesSent += email
     }
 
     override suspend fun deleteAccount(

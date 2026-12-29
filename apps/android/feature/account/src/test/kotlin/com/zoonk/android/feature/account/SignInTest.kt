@@ -9,9 +9,12 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.BIA
 import com.zoonk.android.data.DraftStore
+import com.zoonk.android.data.FakePasskeys
 import com.zoonk.android.data.FakeSessionApi
 import com.zoonk.android.data.GUEST
+import com.zoonk.android.data.LoginMethod
 import com.zoonk.android.data.MemoryCredentials
+import com.zoonk.android.data.PasskeyAnswer
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.SessionStore
 import com.zoonk.android.data.SignInResult
@@ -45,6 +48,8 @@ class SignInTest {
 
     private val sessionApi = FakeSessionApi().apply { accounts += mapOf("token-a" to ANA, "token-b" to BIA, "token-guest" to GUEST) }
     private val api = FakeAccountApi()
+    private val passkeyApi = FakePasskeyApi()
+    private val device = FakePasskeys()
 
     @After
     fun reset() = Dispatchers.resetMain()
@@ -58,26 +63,39 @@ class SignInTest {
         return sessions to AccountStore(api, sessions, AppCache(sessions, main))
     }
 
+    private fun TestScope.signInScreen(
+        account: AccountStore,
+        sessions: SessionStore,
+    ) = SignInViewModel(account, passkeys(sessions), sessions, SavedStateHandle())
+
+    private fun TestScope.passkeys(sessions: SessionStore) =
+        PasskeyStore(
+            passkeyApi,
+            device,
+            sessions,
+            AppCache(sessions, CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))),
+        )
+
     @Test
     fun anEmailCodeSignsInOnceItsSixDigitsAreTyped() =
         runTest {
             val (sessions, account) = stores()
             sessions.restore()
-            val signIn = SignInViewModel(account, sessions, SavedStateHandle())
+            val signIn = signInScreen(account, sessions)
 
-            signIn.observeCode()
+            signIn.code.observe()
             signIn.emailField.setTextAndPlaceCursorAtEnd("  Ana@Zoonk.test ")
             signIn.sendCode()
             advanceUntilIdle()
             assertEquals(listOf("ana@zoonk.test"), api.codesSent)
             assertEquals("ana@zoonk.test", signIn.codeSentTo)
 
-            signIn.codeField.setTextAndPlaceCursorAtEnd("12345")
+            signIn.code.field.setTextAndPlaceCursorAtEnd("12345")
             Snapshot.sendApplyNotifications()
             advanceUntilIdle()
             assertTrue(sessions.state.value is SessionState.SignedOut)
 
-            signIn.codeField.setTextAndPlaceCursorAtEnd("123456")
+            signIn.code.field.setTextAndPlaceCursorAtEnd("123456")
             Snapshot.sendApplyNotifications()
             advanceUntilIdle()
             val state = sessions.state.value as SessionState.SignedIn
@@ -93,7 +111,7 @@ class SignInTest {
             assertEquals(SignInResult.SignedIn, account.startAsGuest())
             assertTrue((sessions.state.value as SessionState.SignedIn).isGuest)
 
-            val signIn = SignInViewModel(account, sessions, SavedStateHandle())
+            val signIn = signInScreen(account, sessions)
             signIn.startGoogle()
             signIn.finishGoogle(GoogleIdToken.Received("google-id-token"))
             advanceUntilIdle()
@@ -109,35 +127,35 @@ class SignInTest {
         runTest {
             val (sessions, account) = stores()
             sessions.restore()
-            val signIn = SignInViewModel(account, sessions, SavedStateHandle())
-            signIn.observeCode()
+            val signIn = signInScreen(account, sessions)
+            signIn.code.observe()
             signIn.emailField.setTextAndPlaceCursorAtEnd("ana@zoonk.test")
             signIn.sendCode()
             advanceUntilIdle()
 
             api.codeFailure = ApiException(ApiError.Unavailable, "EMAIL_SIGN_IN_CODE_INVALID")
-            signIn.codeField.setTextAndPlaceCursorAtEnd("111111")
+            signIn.code.field.setTextAndPlaceCursorAtEnd("111111")
             Snapshot.sendApplyNotifications()
             advanceUntilIdle()
-            assertEquals(AccountFailure.WrongCode, signIn.failure)
+            assertEquals(AccountFailure.WrongCode, signIn.code.failure)
 
             api.codeFailure = null
-            signIn.checkCode()
+            signIn.code.submit()
             advanceUntilIdle()
             assertTrue(api.signInBearers.isEmpty())
 
-            signIn.codeField.setTextAndPlaceCursorAtEnd("111111")
+            signIn.code.field.setTextAndPlaceCursorAtEnd("111111")
             Snapshot.sendApplyNotifications()
             advanceUntilIdle()
             assertTrue(api.signInBearers.isEmpty())
-            assertTrue(signIn.isCodeRejected)
-            assertEquals(AccountFailure.WrongCode, signIn.failure)
+            assertTrue(signIn.code.isRejected)
+            assertEquals(AccountFailure.WrongCode, signIn.code.failure)
 
-            signIn.resendCode()
+            signIn.code.sendAgain()
             advanceUntilIdle()
             Snapshot.sendApplyNotifications()
             runCurrent()
-            signIn.codeField.setTextAndPlaceCursorAtEnd("111111")
+            signIn.code.field.setTextAndPlaceCursorAtEnd("111111")
             Snapshot.sendApplyNotifications()
             advanceUntilIdle()
             assertEquals(listOf<String?>(null), api.signInBearers)
@@ -148,27 +166,27 @@ class SignInTest {
         runTest {
             val (sessions, account) = stores()
             sessions.restore()
-            val signIn = SignInViewModel(account, sessions, SavedStateHandle())
-            signIn.observeCode()
+            val signIn = signInScreen(account, sessions)
+            signIn.code.observe()
             signIn.emailField.setTextAndPlaceCursorAtEnd("ana@zoonk.test")
             signIn.sendCode()
             advanceUntilIdle()
 
             api.codeFailure = ApiException(ApiError.Unavailable, "EMAIL_SIGN_IN_CODE_INVALID")
-            signIn.codeField.setTextAndPlaceCursorAtEnd("111111")
+            signIn.code.field.setTextAndPlaceCursorAtEnd("111111")
             Snapshot.sendApplyNotifications()
             advanceUntilIdle()
-            assertEquals(AccountFailure.WrongCode, signIn.failure)
+            assertEquals(AccountFailure.WrongCode, signIn.code.failure)
 
             api.codeFailure = null
-            signIn.codeField.setTextAndPlaceCursorAtEnd("11111")
+            signIn.code.field.setTextAndPlaceCursorAtEnd("11111")
             Snapshot.sendApplyNotifications()
             advanceUntilIdle()
-            assertFalse(signIn.isCodeRejected)
-            assertNull(signIn.failure)
+            assertFalse(signIn.code.isRejected)
+            assertNull(signIn.code.failure)
             assertTrue(api.signInBearers.isEmpty())
 
-            signIn.codeField.setTextAndPlaceCursorAtEnd("111112")
+            signIn.code.field.setTextAndPlaceCursorAtEnd("111112")
             Snapshot.sendApplyNotifications()
             advanceUntilIdle()
             assertEquals(listOf<String?>(null), api.signInBearers)
@@ -180,22 +198,22 @@ class SignInTest {
         runTest {
             val (sessions, account) = stores()
             sessions.restore()
-            val signIn = SignInViewModel(account, sessions, SavedStateHandle())
+            val signIn = signInScreen(account, sessions)
             signIn.emailField.setTextAndPlaceCursorAtEnd("ana@zoonk.test")
             signIn.sendCode()
             advanceUntilIdle()
-            signIn.resendCode()
+            signIn.code.sendAgain()
             advanceUntilIdle()
-            assertEquals(ResendStatus.Sent, signIn.resend)
+            assertEquals(ResendStatus.Sent, signIn.code.resend)
 
             api.codeFailure = ApiException(ApiError.Unavailable, "EMAIL_SIGN_IN_CODE_EXPIRED")
-            signIn.codeField.setTextAndPlaceCursorAtEnd("123456")
-            signIn.checkCode()
+            signIn.code.field.setTextAndPlaceCursorAtEnd("123456")
+            signIn.code.submit()
             advanceUntilIdle()
 
-            assertNull(signIn.resend)
-            assertTrue(signIn.needsNewCode)
-            assertEquals(AccountFailure.CodeExpired, signIn.failure)
+            assertNull(signIn.code.resend)
+            assertTrue(signIn.code.needsNewCode)
+            assertEquals(AccountFailure.CodeExpired, signIn.code.failure)
         }
 
     @Test
@@ -203,26 +221,26 @@ class SignInTest {
         runTest {
             val (sessions, account) = stores()
             sessions.restore()
-            val signIn = SignInViewModel(account, sessions, SavedStateHandle())
+            val signIn = signInScreen(account, sessions)
             signIn.emailField.setTextAndPlaceCursorAtEnd("ana@zoonk.test")
             signIn.sendCode()
             advanceUntilIdle()
-            signIn.observeCode()
+            signIn.code.observe()
             val reply = CompletableDeferred<Unit>().also { api.codeGate = it }
             api.codeFailure = ApiException(ApiError.Unavailable, "EMAIL_SIGN_IN_CODE_INVALID")
-            signIn.codeField.setTextAndPlaceCursorAtEnd("111111")
+            signIn.code.field.setTextAndPlaceCursorAtEnd("111111")
             Snapshot.sendApplyNotifications()
             runCurrent()
-            assertEquals(SignInWork.CheckCode, signIn.work)
+            assertTrue(signIn.code.isChecking)
 
-            signIn.codeVisit.end()
-            signIn.observeCode()
+            signIn.code.visit.end()
+            signIn.code.observe()
             reply.complete(Unit)
             advanceUntilIdle()
 
-            assertNull(signIn.failure)
-            assertFalse(signIn.isCodeRejected)
-            assertEquals("", signIn.code)
+            assertNull(signIn.code.failure)
+            assertFalse(signIn.code.isRejected)
+            assertEquals("", signIn.code.typed)
         }
 
     @Test
@@ -230,7 +248,7 @@ class SignInTest {
         runTest {
             val (sessions, account) = stores()
             sessions.restore()
-            val signIn = SignInViewModel(account, sessions, SavedStateHandle())
+            val signIn = signInScreen(account, sessions)
 
             signIn.startGoogle()
             account.startAsGuest()
@@ -238,6 +256,71 @@ class SignInTest {
             advanceUntilIdle()
 
             assertTrue(api.signInBearers.isEmpty())
+            assertTrue((sessions.state.value as SessionState.SignedIn).isGuest)
+            assertNull(signIn.work)
+        }
+
+    @Test
+    fun aPasskeyIsAskedForOnceAndAnotherWayInTakesItsPlace() =
+        runTest {
+            val (sessions, account) = stores()
+            sessions.restore()
+            val signIn = signInScreen(account, sessions)
+
+            signIn.offerPasskey()
+            runCurrent()
+            assertEquals(listOf("sign-in options"), device.signed)
+            assertNull(signIn.work)
+
+            signIn.startGoogle()
+            runCurrent()
+            assertEquals(1, device.closed)
+            assertEquals(SignInWork.Google, signIn.work)
+
+            signIn.finishGoogle(GoogleIdToken.Canceled)
+            signIn.offerPasskey()
+            runCurrent()
+            assertEquals(1, device.signed.size)
+        }
+
+    @Test
+    fun aGuestsPasskeyMovesItsPlanAndOneDeletedFromItsAccountIsForgotten() =
+        runTest {
+            val (sessions, account) = stores()
+            sessions.restore()
+            account.startAsGuest()
+            val signIn = signInScreen(account, sessions)
+            device.signAnswer.complete(PasskeyAnswer.Signed("signed"))
+
+            passkeyApi.signInFailure = ApiException(ApiError.Unauthorized, "PASSKEY_NOT_FOUND", 401)
+            signIn.startPasskey()
+            advanceUntilIdle()
+            assertEquals(AccountFailure.PasskeyDeleted, signIn.failure)
+            assertEquals(listOf("signed"), device.forgotten)
+            assertTrue((sessions.state.value as SessionState.SignedIn).isGuest)
+
+            passkeyApi.signInFailure = null
+            signIn.startPasskey()
+            advanceUntilIdle()
+            assertEquals(listOf<String?>("token-guest", "token-guest"), passkeyApi.signInBearers)
+            assertEquals(BIA, (sessions.state.value as SessionState.SignedIn).session.accountId)
+            assertEquals(LoginMethod.Passkey, sessions.lastLogin())
+        }
+
+    @Test
+    fun aPasskeyAnsweredAfterAnotherSignInChangesNothing() =
+        runTest {
+            val (sessions, account) = stores()
+            sessions.restore()
+            val signIn = signInScreen(account, sessions)
+
+            signIn.startPasskey()
+            runCurrent()
+            account.startAsGuest()
+            device.signAnswer.complete(PasskeyAnswer.Signed("signed"))
+            advanceUntilIdle()
+
+            assertTrue(passkeyApi.signInBearers.isEmpty())
             assertTrue((sessions.state.value as SessionState.SignedIn).isGuest)
             assertNull(signIn.work)
         }

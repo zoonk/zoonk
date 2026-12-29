@@ -169,17 +169,23 @@ class AccountStore(
     }
 
     /** Null when the code went out. */
-    suspend fun sendDeletionCode(
+    suspend fun sendConfirmationCode(
         session: AuthenticatedSession,
         email: String,
     ): AccountFailure? =
         try {
-            api.sendDeletionCode(session, email)
+            api.sendConfirmationCode(session, email)
             null
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            accountFailure(e.toApiError(), (e as? ApiException)?.code, shows = ShownFailure.ChangeNotSaved, cause = e)
+            accountFailure(
+                e.toApiError(),
+                (e as? ApiException)?.code,
+                shows = ShownFailure.ChangeNotSaved,
+                cause = e,
+                generic = AccountFailure.CodeNotSent,
+            )
         }
 
     /** After deletion: the session belonged to an account that no longer exists. */
@@ -225,6 +231,9 @@ enum class AccountFailure {
     SignIn,
     CodeNotSent,
     Delete,
+    PasskeyDeleted,
+    NoPasskeyHere,
+    PasskeyChange,
 }
 
 /**
@@ -255,20 +264,12 @@ fun accountFailure(
             AccountFailure.RateLimited
         }
 
-        code == "EMAIL_SIGN_IN_CODE_INVALID" -> {
-            AccountFailure.WrongCode
-        }
-
-        code == "EMAIL_SIGN_IN_CODE_EXPIRED" -> {
-            AccountFailure.CodeExpired
-        }
-
-        code == "EMAIL_SIGN_IN_CODE_LOCKED" -> {
-            AccountFailure.CodeLocked
+        code == "PASSKEY_NOT_FOUND" -> {
+            AccountFailure.PasskeyDeleted
         }
 
         else -> {
-            generic.also {
+            emailCodeFailure(code) ?: generic.also {
                 if (cause !=
                     null
                 ) {
@@ -278,6 +279,14 @@ fun accountFailure(
                 }
             }
         }
+    }
+
+internal fun emailCodeFailure(code: String?): AccountFailure? =
+    when (code) {
+        "EMAIL_SIGN_IN_CODE_INVALID" -> AccountFailure.WrongCode
+        "EMAIL_SIGN_IN_CODE_EXPIRED" -> AccountFailure.CodeExpired
+        "EMAIL_SIGN_IN_CODE_LOCKED" -> AccountFailure.CodeLocked
+        else -> null
     }
 
 private const val USERNAME_TAKEN = "CONFLICT"

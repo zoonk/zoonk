@@ -5,8 +5,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -15,13 +13,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,9 +32,10 @@ import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.account.AccountFailure
 import com.zoonk.android.feature.account.AuthStatus
-import com.zoonk.android.feature.account.VerificationCodeInput
+import com.zoonk.android.feature.account.EmailCodeField
+import com.zoonk.android.feature.account.EmailCodeStatus
+import com.zoonk.android.feature.account.failureMessage
 import com.zoonk.android.feature.subscription.deletionPlusNotices
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppTab
@@ -53,7 +49,6 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.OutlinedButton
-import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.TextButton
 import kotlinx.coroutines.launch
@@ -189,7 +184,6 @@ private fun DeletionDialogs(
 ) {
     val email = signedIn.account.user.email
     val context = LocalContext.current
-    val failure = data.deletionFailure?.let { deletionFailureMessage(it) }
 
     when (data.deletionStep) {
         DeletionStep.None -> {}
@@ -202,7 +196,7 @@ private fun DeletionDialogs(
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(stringResource(R.string.settings_delete_confirm_description))
                         plusNotices.forEach { Text(it) }
-                        failure?.let { AuthStatus(it) }
+                        data.deletionFailure?.let { AuthStatus(failureMessage(it)) }
                     }
                 },
                 confirmButton = { DeleteButton(R.string.settings_delete_my_account, data.isDeleting, data::delete) },
@@ -216,7 +210,7 @@ private fun DeletionDialogs(
         }
 
         DeletionStep.Code -> {
-            val needsNewCode = data.deletionFailure == AccountFailure.CodeExpired || data.deletionFailure == AccountFailure.CodeLocked
+            val code = data.code
 
             AlertDialog(
                 onDismissRequest = data::dismissDeletion,
@@ -224,26 +218,17 @@ private fun DeletionDialogs(
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(stringResource(R.string.settings_delete_code_description, email))
-                        OutlinedTextField(
-                            state = data.codeField,
-                            inputTransformation = VerificationCodeInput,
-                            modifier = Modifier.semantics { contentType = ContentType.SmsOtpCode },
-                            label = stringResource(R.string.account_code_label),
-                            enabled = !needsNewCode,
-                            isError = failure != null,
-                            lineLimits = TextFieldLineLimits.SingleLine,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                        )
-                        failure?.let { AuthStatus(it) }
+                        EmailCodeField(code)
+                        if (code.failure != null || code.resend != null) EmailCodeStatus(code)
                     }
                 },
                 confirmButton = {
-                    if (needsNewCode) {
-                        TextButton(onClick = data::sendNewCode, enabled = !data.isDeleting) {
+                    if (code.needsNewCode) {
+                        TextButton(onClick = code::sendAgain, busy = code.isSending) {
                             Text(stringResource(R.string.account_send_new_code))
                         }
                     } else {
-                        DeleteButton(R.string.settings_delete_verify, data.isDeleting, data::delete, enabled = !data.isCodeRejected)
+                        DeleteButton(R.string.settings_delete_verify, data.isDeleting, data::delete, enabled = !code.isRejected)
                     }
                 },
                 dismissButton = {
@@ -297,19 +282,6 @@ private fun DeleteButton(
         enabled = enabled,
     ) { Text(stringResource(text)) }
 }
-
-@Composable
-private fun deletionFailureMessage(failure: AccountFailure): String =
-    stringResource(
-        when (failure) {
-            AccountFailure.WrongCode -> R.string.account_failure_wrong_code
-            AccountFailure.CodeExpired -> R.string.account_failure_code_expired
-            AccountFailure.CodeLocked -> R.string.account_failure_code_locked
-            AccountFailure.RateLimited -> R.string.account_failure_rate_limited
-            AccountFailure.Network -> R.string.account_failure_network
-            else -> R.string.settings_delete_failed
-        },
-    )
 
 private const val EXPORT_FILE_NAME = "zoonk-data.json"
 private const val APPLE_ID_MANAGE_URL = "https://account.apple.com/account/manage"
