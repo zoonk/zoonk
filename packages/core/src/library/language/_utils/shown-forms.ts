@@ -2,12 +2,7 @@ import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-le
 import { NO_SPACE_SCRIPT, segmentWords, stripPunctuation } from "@zoonk/utils/string";
 
 /** What the chapter's earlier lessons showed, given to the writer and checked against its lines. */
-export type ChapterForms = {
-  chapterLines?: readonly string[];
-  chapterWords?: readonly string[];
-  /** What the lesson before this one taught, which this one brings back. */
-  lastWords?: readonly string[];
-};
+export type ChapterForms = { chapterLines?: readonly string[]; chapterWords?: readonly string[] };
 
 /** "Gut, danke. Und Ihnen?" shows three things people also say apart. */
 const PHRASE_END = /(?<=[.,;!?。、，；！？؟،؛।])\s*/u;
@@ -133,8 +128,9 @@ export function listUnshownForms({
 const LONGEST_UNSPACED_NAME = 7;
 
 /** The first names a lesson's lines use. A name is one word, so a phrase can't pass as one. */
-export function listNames(content: Pick<LanguageLessonContent, "names">): string[] {
-  return (content.names ?? [])
+export function listNames({ names }: Pick<LanguageLessonContent, "names">): string[] {
+  return [names?.learner, names?.other, ...(names?.forms ?? [])]
+    .flatMap((name) => name ?? [])
     .filter((name) =>
       NO_SPACE_SCRIPT.test(name)
         ? !name.includes(" ") && name.length <= LONGEST_UNSPACED_NAME

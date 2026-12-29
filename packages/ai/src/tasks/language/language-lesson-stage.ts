@@ -31,12 +31,13 @@ const LINE_LENGTHS: Record<LanguageLessonStage, { said: number; tiles: number }>
   proficient: { said: 8, tiles: 6 },
 };
 
-/** The first screens of a language someone ever builds a line on. */
-const FIRST_LESSON_TILES = 3;
+const MAX_SCREENS = { first: 14, later: 17 };
 
 export type LanguageLessonStageRules = {
   /** The most words a line said out loud has. */
   maxSaidWords: number;
+  /** How long a lesson may grow when code repeats a line, so every new word is made three times. */
+  maxScreens: number;
   /** The most tiles a line built has, counted without the wrong ones. */
   maxTiles: number;
   /** Code picks every wrong option and extra tile, from what the lesson and its chapter show. */
@@ -92,7 +93,8 @@ export function readStageRules({
 
   return {
     maxSaidWords: said,
-    maxTiles: lesson === 1 ? FIRST_LESSON_TILES : tiles,
+    maxScreens: stage === "first" ? MAX_SCREENS.first : MAX_SCREENS.later,
+    maxTiles: tiles,
     picksWrongOptions,
     romanize,
     romanizeLines: romanize && (picksWrongOptions || getBaseLanguage(targetLanguage) === "ja"),

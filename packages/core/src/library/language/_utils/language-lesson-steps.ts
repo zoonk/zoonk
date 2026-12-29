@@ -6,8 +6,8 @@ import { uniqueBy } from "@zoonk/utils/unique-by";
 import { type MultipleChoiceStepContent } from "../../steps/contract/language-exercises";
 import { safeParseStepContent } from "../../steps/contract/step-contract";
 import { grammarTipText, isSameText, toStoredGrammarTip } from "./grammar-tip";
-import { buildLessonChats } from "./language-lesson-activities";
-import { type ChatName, type LessonScreen, orderLessonScreens } from "./lesson-order";
+import { buildLessonChats, listChatLines } from "./language-lesson-activities";
+import { type LessonScreen, orderLessonScreens } from "./lesson-order";
 
 export type LanguageStepToSave = {
   kind: StepKind;
@@ -233,14 +233,6 @@ export function buildLanguageLessonSteps(input: LanguageLessonStepsInput): Langu
     return { sentenceId: sentenceIds[index] ?? null };
   };
 
-  const linesOf = (chat: ChatName) => built[chat].content?.map(({ sentence }) => sentence);
-
-  const chats = {
-    answer: linesOf("answer"),
-    conversation: linesOf("conversation"),
-    secondConversation: linesOf("secondConversation"),
-  };
-
   function toSteps(screen: LessonScreen): LanguageStepToSave[] {
     switch (screen.kind) {
       case "card":
@@ -281,7 +273,11 @@ export function buildLanguageLessonSteps(input: LanguageLessonStepsInput): Langu
     }
   }
 
-  return orderLessonScreens({ chats, content, place }).flatMap((screen) =>
+  return orderLessonScreens({
+    chats: listChatLines({ content, targetLanguage }),
+    content,
+    place,
+  }).flatMap((screen) =>
     toSteps(screen).flatMap((candidate) => {
       const parsed = safeParseStepContent(candidate.kind, candidate.content);
       return parsed.success ? [{ ...candidate, content: parsed.data }] : [];

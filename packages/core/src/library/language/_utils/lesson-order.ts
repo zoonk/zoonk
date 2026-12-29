@@ -6,6 +6,9 @@ import {
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { segmentLearnerWords, segmentWords } from "@zoonk/utils/string";
 import { isSameText } from "./grammar-tip";
+import { listEnding } from "./lesson-ending";
+import { withRepeats } from "./lesson-repeats";
+import { listNames } from "./shown-forms";
 import { countBeginnerTiles } from "./tile-romanizations";
 import { usesWord } from "./word-uses";
 
@@ -30,9 +33,6 @@ type OrderInput = {
   content: LanguageLessonContent;
   place: LanguageLessonPlace;
 };
-
-/** A line only comes back once the learner has had time to lose sight of it. */
-const SCREENS_BETWEEN = 3;
 
 /** What a learner does first with each word they meet, taking turns. */
 const FIRST_USES = ["build", "hear", "answer"] as const;
@@ -62,12 +62,17 @@ class LessonOrder {
     this.unused = [...input.content.sentences];
   }
 
+  private get saysInView(): boolean {
+    return this.input.place.firstLesson === 1;
+  }
+
   private get last(): LessonScreen["kind"] | undefined {
     return this.screens.at(-1)?.kind;
   }
 
   private needs(line: string): number[] {
-    const { names, words } = this.input.content;
+    const names = listNames(this.input.content);
+    const { words } = this.input.content;
     return words.flatMap(({ word }, index) => (usesWord({ line, names, word }) ? [index] : []));
   }
 
@@ -166,11 +171,12 @@ class LessonOrder {
 
   /** From C1 up nothing is built from tiles: a line reworded, or a fresh sentence with a blank. */
   private advancedFirstUse(index: number): void {
-    const word = this.input.content.words[index]?.word ?? "";
-    const [rewrite] = this.input.content.rewrites ?? [];
-    const rewords = index === 1 && rewrite?.answers.some((line) => usesWord({ line, word }));
+    const [line = ""] = this.input.content.rewrites?.[0]?.answers ?? [];
+    const words = this.needs(line);
+    const reworded = this.screens.some(({ kind }) => kind === "rewrite");
+    const canReword = words.includes(index) && words.every((word) => this.met.has(word));
 
-    if (rewords) {
+    if (index > 0 && canReword && !reworded) {
       this.rewrite(0);
     } else {
       this.blank(index);
@@ -238,99 +244,20 @@ class LessonOrder {
     rest.forEach((line) => this.use(line, this.last === "build" ? "hear" : "build"));
   }
 
-  /** The lines short enough to say, by where the learner last saw each one whole. */
-  private listSayable(): { at: number; line: Sentence }[] {
-    const seen = this.screens.flatMap((screen, at) =>
-      "line" in screen && screen.kind !== "say" ? [{ at, line: screen.line }] : [],
-    );
-
-    const said = this.screens.flatMap((screen, at) =>
-      screen.kind === "say" ? [{ at, line: screen.line }] : [],
-    );
-
-    return [...seen, ...said]
-      .toReversed()
-      .filter(
-        ({ line }, index, all) =>
-          all.findIndex((other) => isSameText(other.line.sentence, line.sentence)) === index,
-      )
-      .filter(({ line }) => {
-        const words = segmentWords(line.sentence).length;
-        return words > 1 && words <= this.rules.maxSaidWords;
-      });
+  private canSay(line: Sentence): boolean {
+    const words = segmentWords(line.sentence).length;
+    return words > 1 && words <= this.rules.maxSaidWords;
   }
 
-  /** A line said from memory: the one asked for, else the one that has the most of `words`. */
-  private pickToSay({
-    at,
-    leaveOut = [],
-    wanted,
-    words,
-  }: {
-    at: number;
-    leaveOut?: readonly string[];
-    wanted?: string;
-    words: readonly number[];
-  }): Sentence | undefined {
-    const pool = this.listSayable().filter(
-      ({ line }) => !leaveOut.some((text) => isSameText(text, line.sentence)),
-    );
-
-    const rested = pool.filter((entry) => at - entry.at > SCREENS_BETWEEN);
-    const kept = rested.find(({ line }) => wanted && isSameText(line.sentence, wanted));
-
-    const has = ({ line }: { line: Sentence }) =>
-      this.needs(line.sentence).filter((word) => words.includes(word)).length;
-
-    return (
-      kept ??
-      rested.toSorted((one, other) => has(other) - has(one))[0] ??
-      pool.toSorted((one, other) => one.at - other.at)[0]
-    )?.line;
-  }
-
-  /** The lesson ends without help: a line said, one written, and the most useful one said. */
-  private endFromMemory(): void {
-    const { content, place } = this.input;
-    const { scene, stage, usesTiles, writes } = this.rules;
-    const written = writes ? content.writing?.answers[0] : undefined;
-    const saysTwice = written !== undefined && usesTiles && (scene || stage !== "first");
-    const all = content.words.map((_, index) => index);
-
-    const last = this.pickToSay({
-      at: this.screens.length + (written ? 1 : 0) + (saysTwice ? 1 : 0),
-      leaveOut: written ? [written] : [],
-      wanted: content.keyLine ?? content.keyLines?.at(-1)?.line,
-      words: all,
+  private endFromMemory(): LessonScreen[] {
+    return listEnding({
+      canSay: (line) => this.canSay(line),
+      content: this.input.content,
+      inView: this.saysInView,
+      needs: (line) => this.needs(line),
+      rules: this.rules,
+      screens: this.screens,
     });
-
-    if (saysTwice) {
-      this.sayWhatsLeft({ all, ends: [last?.sentence ?? "", written] });
-    }
-
-    if (written) {
-      this.screens.push({ kind: "write" });
-    }
-
-    if (last) {
-      this.say(last, place.firstLesson === 1);
-    }
-  }
-
-  /** A line with the words the lesson's last two screens leave out. */
-  private sayWhatsLeft({ all, ends }: { all: number[]; ends: string[] }): void {
-    const covered = new Set(ends.flatMap((line) => this.needs(line)));
-
-    const line = this.pickToSay({
-      at: this.screens.length,
-      leaveOut: ends,
-      wanted: this.input.content.keyLines?.[0]?.line,
-      words: all.filter((word) => !covered.has(word)),
-    });
-
-    if (line) {
-      this.say(line, false);
-    }
   }
 
   private play(): void {
@@ -358,18 +285,33 @@ class LessonOrder {
     this.meetWords();
     this.practiceTip();
     this.useTheRest();
-    this.chat("conversation");
   }
 
   build(): LessonScreen[] {
     if (this.rules.scene) {
       this.play();
-    } else {
-      this.teach();
+      return [...this.screens, ...this.endFromMemory()];
     }
 
-    this.endFromMemory();
-    return this.screens;
+    this.teach();
+    const chatAt = this.screens.length;
+    this.chat("conversation");
+
+    return withRepeats({
+      content: this.input.content,
+      parts: {
+        before: this.screens.slice(0, chatAt),
+        chat: this.screens.slice(chatAt),
+        ending: this.endFromMemory(),
+      },
+      rules: {
+        canBuild: (line) => this.rules.usesTiles && this.canBuild(line),
+        canSay: (line) => this.canSay(line),
+        inView: this.saysInView,
+        maxScreens: this.rules.maxScreens,
+        needs: (line) => this.needs(line),
+      },
+    });
   }
 }
 

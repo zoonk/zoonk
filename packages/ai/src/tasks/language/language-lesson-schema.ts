@@ -7,6 +7,7 @@ import {
   keyLineSchema,
   type lessonSchema,
   momentSchema,
+  namesSchema,
   passageSchema,
   patternTableSchema,
   practiceSchema,
@@ -196,12 +197,11 @@ function listUnwritten(shape: LessonShape, planned: boolean) {
   };
 }
 
-const MIN_CHAT_TURNS: Record<LessonShape["stage"], number> = {
-  basic: 3,
-  first: 2,
-  independent: 3,
-  proficient: 3,
-};
+/**
+ * A course's first lessons keep their chat to two turns, which leaves room to say its lines again. A
+ * fix may add a third to settle one left open.
+ */
+const FIRST_CHAT_TURNS = 2;
 
 /** A fix leaves out the exchange a lesson was planned from: its lines are already in the lesson. */
 export function buildLessonSchema(
@@ -209,12 +209,14 @@ export function buildLessonSchema(
   { planned = true }: { planned?: boolean } = {},
 ): z.ZodType<WrittenLanguageLesson> {
   const { romanize, sameLanguage, scene, stage } = shape;
-  const chat = buildConversationSchema(shape, { min: scene ? MAX_TURNS : MIN_CHAT_TURNS[stage] });
+  const turns = stage === "first" && !scene ? FIRST_CHAT_TURNS : MAX_TURNS;
+
+  const chat = buildConversationSchema(shape, { max: planned ? turns : MAX_TURNS, min: turns });
 
   return z
     .object({
       exchange: exchangeSchema,
-      names: z.array(z.string()),
+      names: namesSchema,
       passage: passageSchema.omit(sameLanguage ? { translation: true } : {}),
       words: buildWordsSchema(shape),
       sentences: buildSentencesSchema(shape),

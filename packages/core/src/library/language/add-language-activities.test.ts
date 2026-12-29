@@ -160,9 +160,12 @@ describe(checkLanguageDraft, () => {
     );
 
     // The table is only for lessons already published: a new one practices its tip with a blank.
-    expect(kinds).toStrictEqual(
-      newLesson.flatMap(({ kind }) => (kind === "explanation" ? [kind, "activity"] : [kind])),
-    );
+    // A new lesson also asks for lines again before its chat, which a published one keeps as it is.
+    const chat = newLesson.findIndex(({ kind }) => kind === "reply");
+    const ending = newLesson.slice(chat).map(({ kind }) => kind);
+
+    expect(kinds.slice(-ending.length)).toStrictEqual(ending);
+    expect(kinds.indexOf("activity")).toBe(kinds.indexOf("explanation") + 1);
 
     expect(result.added.map(({ template }) => template)).toStrictEqual([
       "patternTable",

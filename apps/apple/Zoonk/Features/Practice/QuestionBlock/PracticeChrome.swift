@@ -112,7 +112,7 @@ struct PracticeTaskLayout<Stimulus: View, Response: View, Actions: View>: View {
         }
       }
     }
-    .background(Color(.systemBackground))
+    .background(Color(.background))
     // As the bottom bar: a soft edge would fade the page above the bar's hairline.
     .scrollEdgeEffectStyle(.hard, for: .bottom)
   }

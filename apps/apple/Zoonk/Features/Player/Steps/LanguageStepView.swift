@@ -829,11 +829,8 @@ struct ArrangeWordsView: View {
           }
         } else {
           VStack(alignment: .leading, spacing: 8) {
-            Chip(
-              Text(
-                "Translate", tableName: "Player"
-              ))
             LessonQuestionText(text: sentence.sentence)
+              .accessibilityLabel(Self.toTranslate(sentence.sentence))
             if let romanization = sentence.romanization {
               Text(romanization).foregroundStyle(.mutedForeground)
             }
@@ -846,13 +843,15 @@ struct ArrangeWordsView: View {
         cantListen.toggle()
       }
     } else {
-      Chip(
-        Text(
-          "Translate", tableName: "Player"
-        ))
       ReadingPromptText(
         sentence: sentence.translation, words: exercise.readingPromptWords)
     }
+  }
+
+  /// The screen shows what to do without a word for it, so only VoiceOver says it.
+  fileprivate static func toTranslate(_ sentence: String) -> String {
+    let prompt = PromptText.stripWrappingQuotes(sentence)
+    return "\(String(localized: "Translate", table: "Player"))\n\(prompt)"
   }
 
   /// A checked row's marks; a verdict the server couldn't give leaves each tile plain, as main's.
@@ -868,13 +867,8 @@ struct ArrangeWordsView: View {
     let arranged = self.arranged
     let marks = self.marks
     let row = FlowLayout(spacing: 8) {
-      if arranged.isEmpty && !context.isLocked {
-        Text(
-          "Pick words to build your answer", tableName: "Player",
-          comment: "Hint in an empty answer made from word tiles"
-        )
-        .typeStyle(.body)
-        .foregroundStyle(.mutedForeground)
+      if arranged.isEmpty {
+        emptyTile
       }
       ForEach(shownTiles(slots), id: \.id) { tile in
         let position = tile.position
@@ -971,6 +965,25 @@ struct ArrangeWordsView: View {
         .accessibilityFocused($focus, equals: .tile(index))
       }
     }
+  }
+
+  /// A tile nobody sees, so the row is its full height before a word lands in it.
+  private var emptyTile: some View {
+    let romanized = exercise.wordBankOptions.contains { $0.romanization != nil }
+
+    return LessonWordLabel(word: " ", romanization: romanized ? " " : nil)
+      .wordChipFace()
+      .hidden()
+      .overlay {
+        if !context.isLocked {
+          Color.clear
+            .accessibilityElement()
+            .accessibilityLabel(
+              Text(
+                "Pick words to build your answer", tableName: "Player",
+                comment: "Hint in an empty answer made from word tiles"))
+        }
+      }
   }
 
   /// The placed words as they show: a held word's place moves to where it would land.
@@ -1134,7 +1147,7 @@ private struct ReadingPromptText: View {
     .typeStyle(.question)
     .dimsOnceChecked()
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(prompt)
+    .accessibilityLabel(ArrangeWordsView.toTranslate(sentence))
     .accessibilityAddTraits(.isHeader)
     .accessibilityActions {
       ForEach(hinted, id: \.self) { index in

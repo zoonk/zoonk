@@ -24,6 +24,16 @@ export function cleanMoments({
     .filter((item) => item.answer && item.feedback && item.moment);
 }
 
+export function cleanNames({ names }: LanguageLessonContent): LanguageLessonContent["names"] {
+  return (
+    names && {
+      forms: names.forms.map((form) => cleanText(form)).filter(Boolean),
+      learner: cleanOptional(names.learner),
+      other: cleanOptional(names.other),
+    }
+  );
+}
+
 export function cleanPassage({ passage }: LanguageLessonContent): LanguageLessonContent["passage"] {
   if (!passage) {
     return null;

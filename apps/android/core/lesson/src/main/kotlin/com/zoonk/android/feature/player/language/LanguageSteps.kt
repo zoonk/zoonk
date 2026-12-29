@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.player.language
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -26,7 +27,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextDirection
@@ -247,8 +250,16 @@ fun LanguageStepView(
                             if (url != null && prompt != null) PromptAudioControls(url, prompt)
                         } else {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Eyebrow(stringResource(R.string.player_language_translate))
-                                QuestionText(stripWrappingQuotes(sentence.sentence))
+                                val prompt = stripWrappingQuotes(sentence.sentence)
+                                val toTranslate = toTranslate(prompt)
+                                Box(
+                                    Modifier.clearAndSetSemantics {
+                                        contentDescription = toTranslate
+                                        heading()
+                                    },
+                                ) {
+                                    QuestionText(prompt)
+                                }
                                 Romanization(sentence.romanization)
                             }
                         }

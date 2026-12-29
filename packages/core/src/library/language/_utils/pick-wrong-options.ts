@@ -9,13 +9,16 @@ import {
 import { normalizeDistractorKey } from "@zoonk/utils/distractors";
 import {
   NO_SPACE_SCRIPT,
+  capitalizeFirst,
   segmentLearnerWords,
   segmentWords,
   trimPunctuation,
 } from "@zoonk/utils/string";
 import { uniqueBy } from "@zoonk/utils/unique-by";
 import { isSameText } from "./grammar-tip";
-import { type ChapterForms } from "./shown-forms";
+import { listChatLines } from "./language-lesson-activities";
+import { type LessonScreen, orderLessonScreens } from "./lesson-order";
+import { type ChapterForms, listNames } from "./shown-forms";
 import { isSameStem } from "./word-uses";
 
 const BLANK = "[BLANK]";
@@ -40,6 +43,14 @@ function toWordTiles(word: string): string[] {
   return NO_SPACE_SCRIPT.test(word) && !word.includes(" ")
     ? [trimPunctuation(word)].filter(Boolean)
     : toTiles(word);
+}
+
+/** A name and its ending ("さくらです") are one tile too: the ending alone is a word nobody taught. */
+const NAME_AND_ENDING = 2;
+
+function toLineTiles(line: string): string[] {
+  const tiles = toTiles(line);
+  return tiles.length <= NAME_AND_ENDING ? toWordTiles(line) : tiles;
 }
 
 function toLearnerTiles(text: string): string[] {
@@ -68,7 +79,7 @@ function pickTiles({
   split?: (text: string) => string[];
 }): string[] {
   const words = split(answer);
-  const leftOut = toKeys([...alsoRight.flatMap((text) => split(text)), ...names]);
+  const leftOut = toKeys([...words, ...alsoRight.flatMap((text) => split(text)), ...names]);
 
   return uniqueBy(candidates, (tile) => normalizeDistractorKey(tile))
     .filter(
@@ -131,17 +142,20 @@ function pickBlankOptions({
       !right.some((line) => isSameText(line, item.template.replace(BLANK, text))),
   );
 
-  return pickPhrases({ ...item, candidates });
-}
+  // A blank that opens the sentence has a capital, which would point at the answer on its own.
+  const opens = item.template.startsWith(BLANK);
 
-type ShownWords = { names: Texts; tiles: Texts };
+  return pickPhrases({ ...item, candidates }).map((text) => (opens ? capitalizeFirst(text) : text));
+}
 
 function pickReplies({
   conversation,
-  shown: { names, tiles },
+  names = [],
+  tilesFor,
 }: {
   conversation: Conversation;
-  shown: ShownWords;
+  names?: Texts;
+  tilesFor: (reply: string) => Texts;
 }): Conversation {
   return (
     conversation && {
@@ -153,7 +167,7 @@ function pickReplies({
           distractors: pickTiles({
             alsoRight: turn.reply.alsoRight,
             answer: turn.reply.sentence,
-            candidates: startAt(tiles, index),
+            candidates: startAt(tilesFor(turn.reply.sentence), index),
             names,
           }),
         },
@@ -164,7 +178,7 @@ function pickReplies({
 
 function listTiles({ lines, words }: { lines: Texts; words: Texts }): string[] {
   return uniqueBy(
-    [...words.flatMap((word) => toWordTiles(word)), ...lines.flatMap((line) => toTiles(line))],
+    [...words.flatMap((word) => toWordTiles(word)), ...lines.flatMap((line) => toLineTiles(line))],
     (tile) => normalizeDistractorKey(tile),
   );
 }
@@ -179,32 +193,77 @@ export function withPickedReplies({
   lines: Texts;
   words: Texts;
 }): Conversation {
-  return pickReplies({ conversation, shown: { names: [], tiles: listTiles({ lines, words }) } });
+  const tiles = listTiles({ lines, words });
+  return pickReplies({ conversation, tilesFor: () => tiles });
+}
+
+/** The screens before the first one that shows this line's tiles, or all of them when none does. */
+function listScreensBefore({
+  kinds,
+  line,
+  screens,
+}: {
+  kinds: readonly LessonScreen["kind"][];
+  line: string;
+  screens: readonly LessonScreen[];
+}): readonly LessonScreen[] {
+  const at = screens.findIndex(
+    (screen) =>
+      "line" in screen && kinds.includes(screen.kind) && isSameText(screen.line.sentence, line),
+  );
+
+  return at === -1 ? screens : screens.slice(0, at);
 }
 
 /**
- * Every wrong option and extra tile of a beginner's lesson, picked from the words it and its chapter
- * have shown, so nothing on a screen is a word they never met. A screen has fewer when fewer fit.
+ * Every wrong option and extra tile of a beginner's lesson, picked from what earlier screens and the
+ * chapter's earlier lessons have shown, so no tile is a word they haven't met yet. A screen has fewer
+ * when fewer fit.
  */
 function withPickedOptions({
-  chapterLines = [],
-  chapterWords = [],
   content,
-}: ChapterForms & { content: LanguageLessonContent }): LanguageLessonContent {
-  const names = content.names ?? [];
+  place,
+}: {
+  content: LanguageLessonContent;
+  place: ChapterForms & LanguageLessonPlace;
+}): LanguageLessonContent {
+  const { chapterLines = [], chapterWords = [], targetLanguage } = place;
+  const names = listNames(content);
   const phrases = content.words.map(({ word }) => word);
+  const chats = listChatLines({ content, targetLanguage });
+  const screens = orderLessonScreens({ chats, content, place });
 
-  const tiles = listTiles({
-    lines: [...content.sentences.map(({ sentence }) => sentence), ...chapterLines],
-    words: [...phrases, ...chapterWords],
-  });
+  // A scene is made of what earlier lessons taught, so all of it has been shown by its first screen.
+  const listShown = ({ kinds, line }: { kinds: readonly LessonScreen["kind"][]; line: string }) =>
+    place.scene ? screens : listScreensBefore({ kinds, line, screens });
 
-  const meanings = [...content.sentences, ...content.words].flatMap(({ translation }) =>
-    toLearnerTiles(translation),
-  );
+  const tilesFor = (line: string) => {
+    const before = listShown({ kinds: ["build", "reply"], line });
 
-  const withTiles = (chat: Conversation) =>
-    pickReplies({ conversation: chat, shown: { names, tiles } });
+    return listTiles({
+      lines: [
+        ...before.flatMap((screen) => ("line" in screen ? [screen.line.sentence] : [])),
+        ...chapterLines,
+      ],
+      words: [
+        ...before.flatMap((screen) =>
+          screen.kind === "card" ? (phrases[screen.index] ?? []) : [],
+        ),
+        ...chapterWords,
+      ],
+    });
+  };
+
+  const meaningsFor = (line: string) =>
+    listShown({ kinds: ["hear"], line }).flatMap((screen) => {
+      if (screen.kind === "card") {
+        return toLearnerTiles(content.words[screen.index]?.translation ?? "");
+      }
+
+      return "line" in screen ? toLearnerTiles(screen.line.translation) : [];
+    });
+
+  const withTiles = (chat: Conversation) => pickReplies({ conversation: chat, names, tilesFor });
 
   return {
     ...content,
@@ -230,12 +289,12 @@ function withPickedOptions({
       distractors: pickTiles({
         alsoRight: sentence.alsoRight,
         answer: sentence.sentence,
-        candidates: startAt(tiles, index),
+        candidates: startAt(tilesFor(sentence.sentence), index),
         names,
       }),
       translationDistractors: pickTiles({
         answer: sentence.translation,
-        candidates: startAt(meanings, index),
+        candidates: startAt(meaningsFor(sentence.sentence), index),
         names,
         split: toLearnerTiles,
       }),
@@ -271,7 +330,7 @@ export function withWrongOptions({
   place: ChapterForms & LanguageLessonPlace;
 }): LanguageLessonContent {
   const picked = readStageRules(place).picksWrongOptions
-    ? withPickedOptions({ ...place, content })
+    ? withPickedOptions({ content, place })
     : content;
 
   return withPickedChoices({ ...place, content: picked });

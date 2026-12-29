@@ -4,7 +4,6 @@ import {
   type ReadingPromptWord,
   type SerializedStep,
 } from "@zoonk/core/player/contracts/prepare-lesson-data";
-import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import {
   Popover,
   PopoverContent,
@@ -121,15 +120,13 @@ export function ReadingStep({
       tileLanguage={language}
       wordBankOptions={step.wordBankOptions}
     >
-      <div className="flex flex-col gap-2">
-        <Eyebrow>{t("Translate")}</Eyebrow>
-        <QuestionText>
-          <ReadingPromptText
-            promptWords={step.readingPromptWords}
-            sentence={step.sentence.translation}
-          />
-        </QuestionText>
-      </div>
+      <QuestionText>
+        <span className="sr-only">{t("Translate")} </span>
+        <ReadingPromptText
+          promptWords={step.readingPromptWords}
+          sentence={step.sentence.translation}
+        />
+      </QuestionText>
     </ArrangeWordsInteraction>
   );
 }

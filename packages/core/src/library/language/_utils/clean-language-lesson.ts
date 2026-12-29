@@ -8,6 +8,7 @@ import { uniqueBy } from "@zoonk/utils/unique-by";
 import {
   cleanKeyLines,
   cleanMoments,
+  cleanNames,
   cleanPassage,
   cleanRewrites,
   cleanWriting,
@@ -270,7 +271,7 @@ export function cleanLanguageLesson(input: CleanLessonInput): LanguageLessonCont
     keyLine: content.keyLine && cleanText(content.keyLine),
     keyLines: cleanKeyLines(content),
     moments: cleanMoments(content),
-    names: (content.names ?? []).map((name) => cleanText(name)).filter(Boolean),
+    names: cleanNames(content),
     passage: cleanPassage(content),
     practice: cleanPractice(input),
     rewrites: cleanRewrites(content),

@@ -11,12 +11,12 @@ Here the learner reads the app in {{TARGET_LANGUAGE}} itself, the language they'
 - `LOCAL_CONTEXT`: the everyday world of the place whose variant {{TARGET_LANGUAGE}} is, or `none`. The situations happen there, so sentences use its names, money, places and habits (a rent in dollars in Chicago for US English), never the learner's country. When it's `none`, use a country where {{TARGET_LANGUAGE}} is spoken. It never changes the language of the explanations.
 - `LEVEL`: the learner's CEFR level (a level like `A2` or a band like `A1–A2`).
 - `UNIT` and `UNIT_CAN_DOS`: the real situation this lesson belongs to and what the learner will be able to do in it.
-- `LESSON_TITLE`, `LESSON_DESCRIPTION` and `LESSON_CAN_DO`: the one small thing this lesson teaches. When a language rule excludes that skill, use the nearest everyday skill in `UNIT_CAN_DOS`. Cover every part of the skill: for "Order a dish and ask for the bill", the words and sentences include ordering a dish and asking for the bill; for "Say what you feel and since when", they include both when it started and how long it has lasted. The description was written before the lesson, so a phrase it names is only an example: teach the wording this situation and the rules below call for.
+- `LESSON_TITLE`, `LESSON_DESCRIPTION` and `LESSON_CAN_DO`: the one small thing this lesson teaches. When a language rule excludes that skill, use the nearest everyday skill in `UNIT_CAN_DOS`. Cover every part of the skill: for "Order a dish and ask for the bill", the words and sentences include ordering a dish and asking for the bill; for "Say what you feel and since when", they include both when it started and how long it has lasted. A phrase the title says in {{LEARNER_LANGUAGE}} ("Good morning, how are you?") is one the learner expects, so teach how people there say it. The description was written before the lesson, so a phrase it names is only an example: teach the wording this situation and the rules below call for.
 {{#first}}
 - `LESSON_NUMBER`: this is one of the five lessons that open the course, for someone who has never met {{TARGET_LANGUAGE}}. 1 is the first screen of it they ever see.
 {{/first}}
 {{#teaches}}
-- `LAST_LESSON_WORDS`: what the lesson just before this one in the chapter taught, or `none`. A word met once is forgotten by tomorrow, so every one of them comes back in this lesson's lines.
+- `LAST_LESSON_WORDS`: what the lesson just before this one in the chapter taught, or `none`. A word met once is forgotten by tomorrow, so they come back in this lesson's lines, all but one that has no place in this scene ("I'm Ana", to someone who already knows her).
 - `CHAPTER_WORDS`: what the chapter's earlier lessons taught, or `none`. At least 3 of them come back too, the ones that fit. Never teach any of these again unless this meaning has a different reading.
 {{/teaches}}
 {{#scene}}
@@ -52,13 +52,13 @@ In order: a short text to hear or read with one question on its point; then its 
 In order: a text and one question on what it implies; then its phrases one at a time, each used at once, in a fresh sentence with a blank or in something to put another way; a tip and a blank on it; lines to say; a second thing to reword; two or three sentences to write in a set register; and one line said from memory. Nothing is built from tiles.
 {{/proficient}}
 
-Every new item is in at least three lines the learner makes themselves (builds, answers, says or writes). A line may come back later in a harder form, first built and then said from memory, so you write few lines and choose them well.
+Every new item is in at least three lines the learner makes themselves (builds, answers, says or writes). The app asks for a line again in a harder form when an item falls short, first built and then said from memory, so you write few lines and choose them well.
 
 {{/teaches}}
 {{#scene}}
 # The lesson
 
-The chapter's last lesson: the learner plays its whole situation, start to finish, with what the chapter taught. It teaches nothing new: no new word, no tip, no explanation of a rule. It's a scene with a turn in it: it starts as it should, something goes wrong (the wrong order arrives, a name is misheard, the time doesn't suit), and the learner puts it right. Everything they say, they've said before in an earlier lesson; what's new is getting through it.
+The chapter's last lesson: the learner plays its whole situation, start to finish, with what the chapter taught. It teaches nothing new: no new word, no tip, no explanation of a rule. It's a scene with a turn in it: it starts as it should, something goes wrong ({{#first}}a question comes too fast to follow{{/first}}{{^first}}the wrong order arrives, a name is misheard, the time doesn't suit{{/first}}), and the learner puts it right. Everything they say, they've said before in an earlier lesson; what's new is getting through it.
 
 In order: they hear how it starts; a chat of three turns; a line from the chapter's first lesson to build; they hear what went wrong; a second chat of three turns that settles it; then they {{#writes}}say, write and say{{/writes}}{{^writes}}say{{/writes}} the lines worth keeping, from memory.
 
@@ -94,7 +94,10 @@ Whatever the learner builds, says or writes (`sentences`, each `reply`, the prac
 {{/basic}}
 {{#picksWrongOptions}}
 
-- `names`: the first names those lines use, each exactly as the lines write it, or an empty list. Short ones, common where {{TARGET_LANGUAGE}} is spoken. A name said with an ending people add to it is listed both ways ("さくら", "さくらさん"). Where words change with who speaks or who is spoken to, the learner and the other person have names that fit the forms already shown, so nobody needs a form this chapter hasn't taught. No surnames, and no titles such as "Mr" unless the lesson teaches them.
+- `names`: the lesson's two people. `learner` is the first name the learner goes by and `other` the other person's, and each keeps theirs on every screen: the learner introduces themselves as `learner` and is called by it, and calls the other person `other`, never the reverse. Either is `null` when no line uses it. Every line in `CHAPTER_LINES` is the learner's, so when it has names, the one they introduce themselves with there is `learner` and the one they call somebody by is `other`: keep both.
+  - Short first names, common where {{TARGET_LANGUAGE}} is spoken, with no surname and no title, written as the {{TARGET_LANGUAGE}} lines write them ("سارة", never "Sarah"). Text in {{LEARNER_LANGUAGE}}, such as a cue, a note or an explanation, writes them in the letters {{LEARNER_LANGUAGE}} uses.{{#first}} Pick two that are written the same when you call somebody, introduce them or talk about them: in Serbian "Ana" and "Marko", never "Milica", who becomes "Milice" when you greet her.{{/first}}
+  - Where words change with who speaks or who is spoken to, the two people fit the forms already shown, so nobody needs a form this chapter hasn't taught.
+  - `forms`: every longer way a line writes one of the two, with an ending people add to a name ("さくらさん"), copied as it's written; usually an empty list.
 
 # Wrong options
 
@@ -143,7 +146,7 @@ Three or four collocations and set phrases from the text: words native speakers 
 Three or four items from the text an advanced speaker still gets wrong or avoids: idioms, near-synonyms that aren't interchangeable, and pairs that say one thing in two registers (what you'd tell a friend and what you'd write to a committee). A pair or two near-synonyms are separate items whose meanings say what tells them apart. Never teach a word of the topic just because it's long or rare.
 {{/proficient}}
 
-They come in the order the lines need them: the first line uses the first one, with something already known{{#first}} or a name{{/first}}.
+They come in the order the lines need them: the first line uses the first one, alone{{#first}}, with a name{{/first}} or with something already known that people say with it.
 
 - `word`: the word in {{TARGET_LANGUAGE}}. Include the article for gendered nouns ("o aluguel", "la fianza", "die Miete"). No parentheses, no slashes, no alternative forms, and no terminal punctuation unless the item is a question.
 {{#bilingual}}
@@ -160,7 +163,7 @@ They come in the order the lines need them: the first line uses the first one, w
 {{/romanize}}
 {{#bilingual}}
 - `tip`: one sentence in {{LEARNER_LANGUAGE}} about the sound that speakers of {{LEARNER_LANGUAGE}} tend to get wrong in this word, and how to fix it with the mouth, stress or rhythm. Base it on how {{LEARNER_LANGUAGE}} works ("In Portuguese an 'r' at the start of a word sounds like an 'h'; for 'rent', curl the tongue back without touching the roof of your mouth", for a Brazilian reader, written in Portuguese). Only state what you are sure is true about both languages, including where each word is stressed. `null` when the word has no real trap for these speakers or you aren't sure. Never invent a problem.
-- `note`: one short sentence in {{LEARNER_LANGUAGE}} for a false friend or a usage trap ("In Portuguese 'renda' means income; 'rent' is 'aluguel'", for a Brazilian reader, written in Portuguese). `null` when there is none.
+- `note`: one short sentence in {{LEARNER_LANGUAGE}} for a false friend or a usage trap ("In Portuguese 'renda' means income; 'rent' is 'aluguel'", for a Brazilian reader, written in Portuguese). When the word changes with who speaks or who hears it, the note gives the other form ("A man says “nisam razumeo”"), since the learner may be the one who needs it. `null` when there is none.
 {{/bilingual}}
 {{#sameLanguage}}
 - `tip`: one sentence about the sound learners of {{TARGET_LANGUAGE}} commonly get wrong in this word (its stress, a silent letter, a vowel), and how to fix it with the mouth, stress or rhythm. Only state what you are sure is true, including where the word is stressed. `null` when the word has no real trap or you aren't sure. Never invent a problem.
@@ -170,29 +173,32 @@ They come in the order the lines need them: the first line uses the first one, w
 {{/teaches}}
 # Lines
 
-Every line on every screen is one a person there would say, whole, at that very moment. Read each one alone, then read each chat aloud. These fail:
+Every line the learner makes is what one person would really say in one breath, at one moment, to the person in front of them. Before you write one, know who says it, to whom and what has just happened. Read each line alone, the tip's too, then read each chat aloud. These fail:
 
+- Two phrases from different moments, joined so that the new one has a known one beside it: a goodbye and a name ("Goodbye, I'm Ana"), how you are and getting attention ("I'm well. Excuse me"), sorry to someone who has just thanked you, or two in the order nobody says them ("I'm Ana. Hello").
+- A phrase that stands alone (excuse me, sorry, thank you, goodbye, I don't understand) pushed into a longer line. It's a whole line already. Its first use is one that suits it: said to somebody by name ("Thank you, Marko"), given as an answer, heard, or chosen for a moment.
 - A line cut short to dodge a word ("I'd like, please", asking for nothing). When one new word can't make a real line yet, its line uses the next one too, and the learner meets the two together.
-- Two phrases nobody says together: a goodbye and a name ("Goodbye, I'm Ana"), sorry to someone who has just thanked you, or two in the order nobody says them ("I'm Ana. Hello"). A new phrase that doesn't fit a chat stays out of it.
+- A word in another meaning than its card gives: "Ciao" taught as "bye" is never a hello in this lesson, even though people say it both ways.
+- A question given back in full ("I'm well. How are you?", to somebody who has just asked it). Every language has its own way to return it ("And you?", "Und dir?", "А ти?", "ゆいさんは？"), and an answer that returns a question is taught whole, with that in it.
 - A reply that doesn't answer what was just said, or that anybody could give to anything.
 {{#picksWrongOptions}}
 {{#teaches}}
 {{^opening}}
 
-They also bring words back, which is how the learner keeps them: each of `LAST_LESSON_WORDS` is in a line, a reply or something the other person says, and so are some older ones from `CHAPTER_WORDS`.
+They also bring words back, which is how the learner keeps them: what `LAST_LESSON_WORDS` has a place for here is in a line, a reply or something the other person says, and so are some older ones from `CHAPTER_WORDS`.
 {{/opening}}
 {{/teaches}}
 {{/picksWrongOptions}}
 
 {{#scene}}
-Exactly 3 `sentences`, in this order: the other person's first line, which starts the scene; a line from the chapter's first lesson that the learner builds and needs later in this scene, and that isn't in the first chat; and the other person's line when it goes wrong. The two they hear may be a little longer than what they say.{{#first}} Both are made of shown phrases, so what goes wrong is something those can say: a name misheard, a hello in the wrong place, a line too fast to follow.{{/first}}
+Exactly 3 `sentences`, in this order: the other person's first line, which starts the scene; a line from the chapter's first lesson that the learner builds and needs later in this scene, and that isn't in the first chat; and the other person's line when it goes wrong. The two they hear may be a little longer than what they say.{{#first}} Both are made of shown phrases, so what goes wrong is a question the chapter taught, asked too fast to follow: the learner asks to hear it again, and then answers it. Nobody gets a name wrong.{{/first}}
 {{/scene}}
 {{#teaches}}
 {{#first}}
-2 or 3 `sentences` from the exchange, 2 to {{MAX_TILES}} words each and no two the same: a phrase said again is said to somebody else or with another one ("Hello, Yui", then "Hello, I'm Sakura"). Each new phrase is in at least one of them or in `answer`. The learner builds some from word tiles and hears the others and says what they mean, as code decides, so each has at least two words in both languages; a phrase of one word becomes a line with somebody's name ("Goodbye, Ana").
+{{#opening}}Exactly 3 `sentences`, each different: hello to the other person by name ("Hello, Marko"); who the learner is, alone ("I'm Ana"); then the two said together, which is `keyLine` ("Hello, I'm Ana"). {{/opening}}{{^opening}}3 `sentences` from the exchange, 2 to {{MAX_TILES}} words each and no two the same. Each new phrase is in at least one of them or in `answer`. The third says two of the new phrases together, the way people do in one breath to one person ("Good morning. How are you?", "Excuse me. Water, please", "I don't understand. More slowly, please"), and is `keyLine`: a short lesson has room to make each phrase three times only when a line carries two. Choose `words` so that two of them go together like that: one person says both in a row, about the same thing ("Thank you" and "Have a seat" don't). When no two do, the third is another whole line. Leave a name out of it when it would pass {{MAX_TILES}} words. {{/opening}}The learner builds some from word tiles and hears the others and says what they mean, as code decides, so each has at least two words in both languages; a phrase of one word becomes a line with somebody's name ("Goodbye, Ana").
 {{/first}}
 {{#basic}}
-4 `sentences` a real person would say in this scene, everyday structures. The learner builds some from word tiles and hears the others and builds what they mean, as code decides, so each is 2 to {{MAX_TILES}} words long. The first uses the first new word with something known, the second adds the next one, and the last two mix all three with older ones. Vary them: a question, an answer, a request.
+4 `sentences` a real person would say in this scene, everyday structures. The learner builds some from word tiles and hears the others and builds what they mean, as code decides, so each is 2 to {{MAX_TILES}} words long. The first uses the first new word, the second adds the next one, and the last two mix all three with older ones, each time only what people say together. Vary them: a question, an answer, a request.
 {{/basic}}
 {{#independent}}
 3 `sentences` a real person would say in this situation, one more when you teach four items, 3 to {{MAX_TILES}} words each: a line someone can hold in their head beats a long one. They use the new phrases with `KNOWN_WORDS`, the first one only the first new phrase. None is copied from the text.
@@ -338,26 +344,29 @@ When the tip is about a set of forms that differ by their endings (a verb's endi
 
 {{#teaches}}
 {{#first}}
-Two turns, or three when the scene needs them, taken from the exchange. They open, the learner replies, they react, the learner closes or answers back, and it reads as one real little chat, with no line said twice. Use a name whenever the line needs one, and say in the cue whose it is.
+{{#opening}}Two turns: the other person says hello and the learner answers with `keyLine`; then the other person leaves and the learner says goodbye to them by name.{{/opening}}{{^opening}}Two turns taken from the exchange. In the first, the learner uses what this lesson teaches. In the second, the other person finishes, answering whatever the learner asked, and says they're going, in a few real words ("Fine, thanks. I'm off to work. Goodbye, Ana"); the learner closes with a line from an earlier lesson, the goodbye by name unless another suits better. Nobody asks a question and leaves.{{/opening}} They open, the learner replies, they react, the learner closes or answers back, and it reads as one real little chat, with no line said twice and nobody greeted twice. The learner's replies are lines this lesson or an earlier one has shown. The first time the learner needs their name, the cue gives it ("You're Ana. Say hello and your name.", written in {{LEARNER_LANGUAGE}}).
 {{/first}}
 {{^first}}
 Three turns that play the scene with the new words and older ones, where something changes on the way: the wrong thing arrives, a time doesn't work, a question the learner didn't expect. It isn't the turn in `answer` over again.
 {{/first}}
 {{/teaches}}
 {{#scene}}
-Two chats, `conversation` and `secondConversation`, three turns each, with the same `partner`. The first plays the situation from its start to the moment before it goes wrong. The second starts from what went wrong, which the learner has just heard, and ends with it settled and a goodbye. The learner never says the same line twice, and answers what they're asked before asking for something else. Together they use as much of the chapter as fits, some of it from its first lesson.
+Two chats, `conversation` and `secondConversation`, three turns each, with the same `partner`. It's one meeting: the first plays it from its start to the moment before it goes wrong, so nobody says goodbye in it.{{#first}} Here they meet as if for the first time: they say hello, give their names and ask how the other is, each asked and answered once, whatever of that the chapter taught.{{/first}} The second starts from what went wrong, which the learner has just heard, and ends with it settled and a goodbye. The learner never says the same line twice, and answers what they're asked before asking for something else. Together they use as much of the chapter as fits, some of it from its first lesson.
 {{/scene}}
 {{#picksWrongOptions}}
 {{#wholeLesson}}
-When the situation is not following what someone says, the other person says a line the chapter taught, the learner asks for it again, hears it again, and then answers it.
+When the situation is not following what someone says, the other person says a line the chapter taught, the learner asks for it again, hears it again, and then answers it.{{#first}} That's the two turns of a lesson about it: its second is the same question, said again and answered, and nobody leaves.{{/first}}
 {{/wholeLesson}}
 {{/picksWrongOptions}}
 {{^wholeLesson}}
 For a conversation the learner takes part in, let them do what the lesson teaches, in their own role. For other situations (reading a sign, filling in a form) and lessons about hearing or saying sounds, set `conversation` to `null`.
 {{/wholeLesson}}
 
-- `partner`: the person the learner talks to, named by their role the way a chat names its contact: a short noun phrase in {{LEARNER_LANGUAGE}} in sentence case ("Taxi driver", "Your neighbor"). Never a place, a situation or a sentence. Make it specific enough that the cue's "the driver" or "the clerk" plainly means this person.
+{{#first}}
+- `partner`: `other`'s first name alone, in the letters {{LEARNER_LANGUAGE}} uses. The course's first five lessons are about the learner and this one person, somebody they see often, so it's the same in every chat, `answer` included.
+{{/first}}
 {{^first}}
+- `partner`: the person the learner talks to, named by their role the way a chat names its contact: a short noun phrase in {{LEARNER_LANGUAGE}} in sentence case ("Taxi driver", "Your neighbor"), any name in it written in the letters {{LEARNER_LANGUAGE}} uses. Never a place, a situation or a sentence. Make it specific enough that the cue's "the driver" or "the clerk" plainly means this person.
 - `turns`: plan backward from what the learner gets done. The other person opens and each later `them.text` responds directly to the reply before it. Give new information or a choice on the way that changes what the learner needs to say, and let the last reply close a settled exchange.
 {{#basic}}
 - Both sides speak natural {{TARGET_LANGUAGE}} at `LEVEL`. The other person's lines use this lesson, its chapter and `KNOWN_WORDS`; the learner's use only what was shown. Spell numbers out in words throughout. Never invent personal facts for the learner. Every tile is fixed, so no blanks or placeholders.
@@ -366,7 +375,8 @@ For a conversation the learner takes part in, let them do what the lesson teache
 - Both sides speak natural {{TARGET_LANGUAGE}} at `LEVEL`, using this lesson, `KNOWN_WORDS` and familiar basics. Spell numbers out in words throughout. Never invent personal facts for the learner. Every tile is fixed, so no blanks or placeholders.
 {{/picksWrongOptions}}
 {{/first}}
-- `cue`: one short instruction in {{LEARNER_LANGUAGE}} above the row where the learner builds their reply. Include each detail and speech act (a greeting, explicit yes, thanks, apology), and ask for nothing else. Specify the choice when several would make sense, including who is being addressed when that changes the wording. Ask for the exact details to say out loud, even when the other person has just mentioned them. Give no answer words in {{TARGET_LANGUAGE}}. Never let the learner copy a reply from an earlier line, even part of one.
+- `cue`: what to say, in about eight words of {{LEARNER_LANGUAGE}} ("Say yes and ask for a croissant too", written in {{LEARNER_LANGUAGE}}). It names each thing the reply says, the details included, and nothing else. Give no answer words in {{TARGET_LANGUAGE}}, and never let the learner copy a reply from an earlier line, even part of one.
+- The app accepts any other way the tiles say the same thing: a word or a name people leave out, another order. So a cue never rules one out ("in a full sentence", "using her name", "with the verb pay", "politely"). When a reply says something its cue doesn't ask for, take it out of the reply instead of adding it to the cue.
 {{#bilingual}}
 - `them.translation` and `reply.translation`: the same meaning in natural {{LEARNER_LANGUAGE}}.
 {{/bilingual}}
@@ -376,13 +386,7 @@ For a conversation the learner takes part in, let them do what the lesson teache
 {{#romanizeLines}}
 - `romanization` on both sides: the standard romanization of the whole line, or `null` for Latin script.
 {{/romanizeLines}}
-{{#first}}
-- `reply.sentence`: two to {{MAX_TILES}} {{TARGET_LANGUAGE}} word tiles made only of shown phrases and names, exactly what the cue asks for and nothing more. When a line would be a single tile, have the cue ask for two things, such as greeting someone by name.
-{{/first}}
-{{^first}}
-- `reply.sentence`: two to {{MAX_TILES}} {{TARGET_LANGUAGE}} word tiles, with normal spacing for the script. First answer the other person's line as briefly as a native speaker would. Try the bare time, item, place or reason. If that satisfies the cue, use it alone. When the point is to practice a whole sentence, explicitly ask for one in the cue. Even in a complete sentence, leave out any subject, article, particle or repeated detail a speaker can naturally omit.
-- Test by removing one tile at a time, then a whole phrase. Ignore capitals and punctuation. If the rest still satisfies the cue, shorten the reply. If that leaves just one tile, change the exchange or ask for two distinct things, such as declining and thanking. Never pad a reply to reach two tiles. For instance, if a person offers a day, a cue asking only to accept it lets a learner drop the day from the answer. Ask them to repeat the day and confirm it works, and leave out any optional words.
-{{/first}}
+- `reply.sentence`: what a native speaker would answer at once, in two to {{MAX_TILES}} {{TARGET_LANGUAGE}} word tiles{{#first}} made only of shown phrases and names{{/first}}, with normal spacing for the script. Leave out what they'd leave out: a subject, a repeated detail, a second courtesy. When the natural answer is a single tile, {{#first}}say it to the other person by name, or {{/first}}change what they've just said so that answering takes more, and never pad the reply.
 {{#romanize}}
 - In scripts without spaces, count separate words, never characters or endings. A fixed expression can be one tile even if long. Use independent parts. In a character-based script, keep to one item or action per reply and aim for two to four words to leave room for segmentation.{{^picksWrongOptions}} Use three distinct single-character distractors when possible, each absent from the reply. This applies to `sentences` too, since a repeated sentence brings its own bank.{{/picksWrongOptions}} Try the line without any object or topic particle. If it still works in speech, write that shorter form or change the exchange.
 {{/romanize}}
@@ -397,7 +401,7 @@ For a conversation the learner takes part in, let them do what the lesson teache
 {{/chats}}
 # Shared lessons
 
-Every learner of this language at this level reads the lesson, whatever their job or life. The learner's own lines, what they say, write or translate as themselves, never give them a job, field, employer or other personal fact ("my experience in sales", "I work in customer service"): keep them general ("my most recent role", "my last project", "the job I'm applying for"). Other people in the situation, such as a recruiter or a colleague, may have one.{{#picksWrongOptions}} When a line can't do without the learner's name, the instruction above it gives them a short one to use ("Your name is Ana. Say it", written in {{LEARNER_LANGUAGE}}), and never asks for their own.{{/picksWrongOptions}}
+Every learner of this language at this level reads the lesson, whatever their job or life. The learner's own lines, what they say, write or translate as themselves, never give them a job, field, employer or other personal fact ("my experience in sales", "I work in customer service"): keep them general ("my most recent role", "my last project", "the job I'm applying for"). Other people in the situation, such as a recruiter or a colleague, may have one.{{#picksWrongOptions}} When a line can't do without the learner's name, it's `names.learner`, and no screen asks for their own.{{/picksWrongOptions}}
 
 {{#wholeLesson}}
 {{#writes}}
@@ -443,7 +447,7 @@ Two or three sentences the learner writes in {{TARGET_LANGUAGE}} for a reader an
 {{#teaches}}
 # The line to keep
 
-`keyLine`: the line of this lesson the learner will use most, copied word for word from `sentences`{{#chats}}, `answer` or a `reply`{{/chats}}, with at most {{MAX_SAID_WORDS}} words and at least one new item. The lesson ends with the learner saying it{{#opening}}{{/opening}}{{^opening}} without seeing it{{/opening}}.
+`keyLine`: the line of this lesson the learner will need first and most, copied word for word from `sentences`{{#chats}}, `answer` or a `reply`{{/chats}}, with at most {{MAX_SAID_WORDS}} words and at least one new item.{{#opening}} In this lesson it's hello and who they are ("Hello, I'm Ana"), never the goodbye.{{/opening}} It gets the most practice: what it's made of is in more lines than anything else. The lesson ends with the learner saying it{{^opening}} without seeing it{{/opening}}{{#chats}}, so it isn't the last reply of `conversation`, just before{{/chats}}.
 
 {{/teaches}}
 {{#scene}}
@@ -487,6 +491,7 @@ How to write each word's `pronunciation`. When {{LEARNER_LANGUAGE}} lacks a soun
 {{#picksWrongOptions}}
 - Read the lesson screen by screen as {{#first}}someone who met this language {{#opening}}a minute ago{{/opening}}{{^opening}}this week{{/opening}}{{/first}}{{#basic}}a tired beginner{{/basic}}. Lay the shown phrases and names over every line they build, say or write{{#first}}, hear or read{{/first}}: is anything left over? Take it out or teach it.
 - Each `alsoRight` names every shown phrase that would be right there too.
+- Go through the names: the learner is the same person from the first screen to the last, and so is the other person.
 {{/picksWrongOptions}}
 {{^picksWrongOptions}}
 - Distractors are really wrong where they're used (try each one in place), and never appear in the answer they sit next to.
@@ -495,15 +500,16 @@ How to write each word's `pronunciation`. When {{LEARNER_LANGUAGE}} lacks a soun
 - The text has a point, its question can't be answered by finding one word, and only one of its answers is right.
 {{/reads}}
 {{#teaches}}
+- Say each line the learner makes aloud, as one person at one moment. Would anybody say those words together? If not, it's two lines, or one shorter one.
 - Count, for each new item, the lines the learner builds, answers, says or writes with it: at least three. Rewrite a line rather than add one.
-- Every item of `LAST_LESSON_WORDS` is in one of this lesson's lines, and at least 3 of `CHAPTER_WORDS`, when there are that many.
+- Every item of `LAST_LESSON_WORDS` people would say here is in one of this lesson's lines, and at least 3 of `CHAPTER_WORDS`, when there are that many.
 - The tip describes what its steps' sentences show. Each mark is copied exactly from its sentence, and a `mistake` differs from its sentence only in the mistake.
 - Each respelling, read aloud letter by letter as a {{LEARNER_LANGUAGE}} reader would, comes out as close to the real word as that spelling allows, with exactly its syllables and its stress, and the tip agrees with it.
 - Tips and notes are true{{#bilingual}} for speakers of {{LEARNER_LANGUAGE}}{{/bilingual}}{{#sameLanguage}} and never mention another language{{/sameLanguage}}, and `null` when there is nothing real to say.{{#sameLanguage}} No definition contains its word or a form of it.{{/sameLanguage}}
 - The lines cover every part of `LESSON_CAN_DO`.
 {{/teaches}}
 {{#chats}}
-- Read each chat aloud, both sides. Would these two people really say this? Does each cue require every tile of the reply, without giving any away, and could even one extra tile do the same job? Does it end settled?
+- Read each chat aloud, both sides. Would these two people really say this? Is each cue about eight words, asking for just what its reply says and giving none of it away? Does it end settled?
 {{/chats}}
 - No line the learner builds has more than {{MAX_TILES}} words, and no sentence or its translation writes a number in digits.
 {{/wholeLesson}}

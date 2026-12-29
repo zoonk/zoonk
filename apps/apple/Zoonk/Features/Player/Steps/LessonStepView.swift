@@ -118,7 +118,8 @@ struct LessonStepView: View {
         cantTalk: Binding(get: { store.cantTalkToday }, set: { store.cantTalkToday = $0 }),
         cantListen: Binding(get: { store.cantListenToday }, set: { store.cantListenToday = $0 }),
         waitForRun: { await store.ensureRunForAnswer() },
-        studySessionId: { store.studySessionId })
+        studySessionId: { store.studySessionId },
+        openedRunId: { store.openedRun(on: step.id) })
       if part == .turn, step.kind == .check || step.kind == .typedAnswer {
         ExplainFirstButton(state: state, store: store)
       }
@@ -179,6 +180,7 @@ struct LessonQuestionStepView: View {
   @Binding var cantListen: Bool
   var waitForRun: @MainActor () async -> Bool = { true }
   var studySessionId: @MainActor () -> String? = { nil }
+  var openedRunId: @MainActor () -> String? = { nil }
   var mistake: SpokenMistakeTarget? = nil
   var onPracticeGraded: (@MainActor (Components.Schemas.MistakePracticeFeedback) -> Void)? = nil
   var onCheckingChanged: (@MainActor (Bool) -> Void)? = nil
@@ -200,7 +202,8 @@ struct LessonQuestionStepView: View {
       SpokenAnswerStepView(
         step: step, content: content, listening: listening, context: context,
         cantTalk: $cantTalk, cantListen: $cantListen,
-        waitForRun: waitForRun, studySessionId: studySessionId, part: part, mistake: mistake,
+        waitForRun: waitForRun, studySessionId: studySessionId, openedRunId: openedRunId,
+        part: part, mistake: mistake,
         onPracticeGraded: onPracticeGraded, onCheckingChanged: onCheckingChanged)
     case .activity(let content):
       ActivityStepView(step: step, content: content, context: context, part: part)
@@ -626,6 +629,7 @@ private struct SpokenAnswerStepView: View {
   @Binding var cantListen: Bool
   let waitForRun: @MainActor () async -> Bool
   let studySessionId: @MainActor () -> String?
+  let openedRunId: @MainActor () -> String?
   let part: LessonStepPart
   var mistake: SpokenMistakeTarget? = nil
   var onPracticeGraded: (@MainActor (Components.Schemas.MistakePracticeFeedback) -> Void)? = nil
@@ -702,6 +706,7 @@ private struct SpokenAnswerStepView: View {
             isLocked: context.isLocked,
             waitForRun: waitForRun,
             studySessionId: studySessionId,
+            openedRunId: openedRunId,
             usedHelp: content.fromMemory.map { _ in context.isHelped },
             onGraded: context.resolveSpoken, mistake: mistake,
             onPracticeGraded: onPracticeGraded,
@@ -773,9 +778,9 @@ private struct LineFromMemory: View {
         }
       } else {
         VStack(alignment: .leading, spacing: 4) {
-          Text(content.targetText).typeStyle(.body)
+          Text(content.targetText).typeStyle(.lessonText)
           if let romanization = content.romanization {
-            Text(romanization).foregroundStyle(.mutedForeground)
+            Text(romanization).typeStyle(.body).foregroundStyle(.mutedForeground)
           }
         }
         .frame(minHeight: 44)

@@ -13,12 +13,13 @@ import fixPrompt from "./alphabet-lesson-fix.prompt.md";
 import promptTemplate from "./alphabet-lesson.prompt.md";
 
 /**
- * Written once per script and learner language and shared: in its eval, Luna scored close to Terra
- * for a fraction of the price, also at fixing a flagged lesson. No other family passed the
- * Portuguese floor, so Flash is only an outage route.
+ * Few of these lessons are ever written and every learner of the script reads them, so quality wins:
+ * readers from two makers preferred Terra's sounds and intros over Luna's
+ * (`alphabet-lesson/reading-lessons-terra`). No other family passed the Portuguese floor, so Flash is
+ * only an outage route.
  */
-const defaultModel = "openai/gpt-6-luna";
-const fallbackModels = ["openai/gpt-6.1-terra", "google/gemini-3.8-flash"] as const;
+const defaultModel = "openai/gpt-6.1-terra";
+const fallbackModels = ["openai/gpt-6-luna", "google/gemini-3.8-flash"] as const;
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: the script and what the lesson covers come before its screens, and a letter's sound and audio before the cue that describes them. */
 const letterSchema = z.object({

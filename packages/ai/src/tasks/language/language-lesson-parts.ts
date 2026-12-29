@@ -135,9 +135,15 @@ export const rewriteSchema = z.object({
 /** A line the chapter leaves the learner with, and what they say it for. */
 export const keyLineSchema = z.object({ line: z.string(), use: z.string() });
 
+/** Who the lines are about, each null when no line uses the name, and what else the lines write them as. */
+export const namesSchema = z.object({
+  learner: z.string().nullable(),
+  other: z.string().nullable(),
+  forms: z.array(z.string()),
+});
+
 export const lessonSchema = z.object({
-  /** The first names the lesson's lines use, which no phrase teaches. */
-  names: z.array(z.string()).optional(),
+  names: namesSchema.nullable().optional(),
   passage: passageSchema.nullable().optional(),
   words: z.array(wordSchema),
   sentences: z.array(sentenceSchema).min(1),
