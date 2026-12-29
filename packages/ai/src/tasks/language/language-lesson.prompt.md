@@ -159,10 +159,10 @@ Two or three phrases, in the exact form people say them out loud, taken from `ex
 Three words or fixed chunks the scene can't do without, in the exact form its lines use: "I'd like", "a croissant", "also". Three that work together, never a list of one kind (four colors, left and right), and never two that look alike. Don't spend one on a bare article or preposition; teach it inside a chunk ("with milk") or the tip.
 {{/basic}}
 {{#independent}}
-Three or four collocations and set phrases from the text: words native speakers put together that the learner, translating word by word, wouldn't ("make up your mind", "it turned out that"). The learner already says the basics of any situation (greetings, "my name is", numbers, "thank you") and knows its everyday nouns, so never teach those: teach what someone at `LEVEL` still needs there (in an interview's opening at B1, "Thanks for having me", "I've been working as", "walk you through"). Each is a whole phrase, with the verb or preposition that goes with it, in the form the lines say it and never a dictionary's ("auf den Zug gewartet", not "auf den Zug warten").
+Three collocations or set phrases from the text: words native speakers put together that the learner, translating word by word, wouldn't ("make up your mind", "it turned out that"). The learner already says the basics of any situation (greetings, "my name is", numbers, "thank you") and knows its everyday nouns, so never teach those: teach what someone at `LEVEL` still needs there (in an interview's opening at B1, "Thanks for having me", "I've been working as", "walk you through"). Each is a whole phrase, with the verb or preposition that goes with it, in the form the lines say it and never a dictionary's ("auf den Zug gewartet", not "auf den Zug warten").
 {{/independent}}
 {{#proficient}}
-Three or four items from the text an advanced speaker still gets wrong or avoids: idioms, near-synonyms that aren't interchangeable, and pairs that say one thing in two registers (what you'd tell a friend and what you'd write to a committee). A pair or two near-synonyms are separate items whose meanings say what tells them apart. Never teach a word of the topic just because it's long or rare.
+Three items from the text an advanced speaker still gets wrong or avoids: idioms, near-synonyms that aren't interchangeable, and pairs that say one thing in two registers (what you'd tell a friend and what you'd write to a committee). A pair or two near-synonyms are separate items whose meanings say what tells them apart. Each is two to five words that go inside a sentence, never a whole one, in the form the lines say them and never a dictionary's ("fällt mir schwer", not "schwerfallen"). Never teach what a B1 coursebook has, such as an everyday connector ("in addition", "because of that"), which the learner has said for years and the text may still use, or a word of the topic just because it's long or rare.
 {{/proficient}}
 
 {{#picksWrongOptions}}
@@ -178,7 +178,7 @@ They come in the order the lines need them: the first line uses the first one, a
 {{#sameLanguage}}
 - `translation`: a short definition of the word's meaning in this situation, the way a learner's dictionary writes it, in words easier than the word itself ("bat": "a stick used to hit a ball"). It never uses the word or a form of it ("need": "need", or "grow": "to keep growing", fails): the learner reads the definition and picks the word.
 {{/sameLanguage}}
-- `use`: what the learner says it for, as one short sentence in {{LEARNER_LANGUAGE}} that starts with the act ("Ask for something politely", "Add one more thing", written in {{LEARNER_LANGUAGE}}). It closes the lesson, on a map of what they can now say, so it's never a grammar note and never the meaning over again.
+- `use`: what the learner says it for, as one short sentence in {{LEARNER_LANGUAGE}} that starts with a plain word for speaking ("Ask for something politely", "Say you're running late", written in {{LEARNER_LANGUAGE}}). It closes the lesson, on a map of what they can now say, so it's never a grammar note and never the meaning over again.
 - `readingIpa`: when the spelling has different readings in {{TARGET_LANGUAGE}}, give the IPA for this meaning, including primary stress (ˈ immediately before the stressed syllable) and tones. Include both sides of noun and verb stress pairs such as "update" and "address", different vowels such as "lead" and different character readings such as 行. Use null when the spelling has only one reading. Use the same reading in the respelling, tip, romanization and sentences.
 {{#picksWrongOptions}}
 - `pronunciation`: a respelling that a speaker of {{LEARNER_LANGUAGE}} can read aloud with no training (see Respelling).
@@ -230,7 +230,7 @@ Exactly 3 `sentences`, in this order: the other person's first line, which start
 4 `sentences` a real person would say in this scene, everyday structures. The learner builds some from word tiles and hears the others and builds what they mean, as code decides, so each is 2 to {{MAX_TILES}} words long. The first uses the first new word, the second adds the next one, and the last two mix all three with older ones, each time only what people say together. Vary them: a question, an answer, a request.
 {{/basic}}
 {{#independent}}
-3 `sentences` a real person would say in this situation, one more when you teach four items, 3 to {{MAX_TILES}} words each: a line someone can hold in their head beats a long one. They use the new phrases with `KNOWN_WORDS`, the first one only the first new phrase. None is copied from the text.
+2 `sentences` a real person would say in this situation, 3 to {{MAX_TILES}} words each: a line someone can hold in their head beats a long one. The first uses the first new phrase and nothing else new; the second uses the next one, with the first again when people would say both. None is copied from the text. The lesson is one short sitting, so the chat and the writing use all three phrases again.
 {{/independent}}
 {{#proficient}}
 2 `sentences` the learner says out loud, up to {{MAX_SAID_WORDS}} words each, that carry two of the new items in natural speech. None is copied from the text.
@@ -319,10 +319,10 @@ One item in `moments`: a moment the learner will really be in, where they choose
 One fill-in-the-blank sentence on the tip, new and short, from the situation.
 {{/proficient}}
 {{#proficient}}
-Fresh sentences with a blank, none from the text: first one for each new item, in the order of `words`, whose blank takes that item in the form the sentence needs; then one on the tip. For each, choose the wrong words first: what someone at `LEVEL` might really say in the answer's place and shouldn't, such as a near-synonym or the same thing in another register. Then write a sentence whose own words rule them out.
+Fresh sentences with a blank, none from the text: first one for each new item, in the order of `words`, whose `answer` is that item word for word, all of it inside the blank; then one on the tip. For each, choose the wrong words first: what someone at `LEVEL` might really say in the answer's place and shouldn't, such as a near-synonym or the same thing in another register, never the answer's opposite, which nobody has to weigh. Then write what somebody would really say there, in two short sentences when it takes them, so that what happened rules the wrong ones out. It never explains the answer: no definition of it, no opposite, no word that means the same ("He never gives in: he's [BLANK]", for "stubborn").
 {{/proficient}}
 
-- `question`: a short instruction in {{LEARNER_LANGUAGE}}, or `null` when the template is clear on its own. It calls what the learner picks a word or a phrase, never a "chunk", which is a teacher's word.
+- `question`: a short instruction in {{LEARNER_LANGUAGE}}, or `null` when the template is clear on its own.{{#proficient}} It never says what the answer means or does ("Pick the word that shows doubt").{{/proficient}} It calls what the learner picks a word or a phrase, never a "chunk", which is a teacher's word.
 - `template`: a {{TARGET_LANGUAGE}} sentence with exactly one `[BLANK]`.
 - `answer`: the one right {{TARGET_LANGUAGE}} word or words for the blank.
 {{#romanizeLines}}
@@ -341,7 +341,7 @@ Fresh sentences with a blank, none from the text: first one for each new item, i
 
 Two items in `rewrites`: something said one way that the learner puts another way, because the person or the occasion changes.
 
-- `prompt`: in {{LEARNER_LANGUAGE}}, one short sentence on who it's for now, then the {{TARGET_LANGUAGE}} line to reword, in quotation marks.
+- `prompt`: in {{LEARNER_LANGUAGE}}, one short sentence on who it's for now, then the {{TARGET_LANGUAGE}} line to reword, in quotation marks. As it stands, that line is wrong for them (too blunt, too stiff), so copying it is no answer.
 - `answers`: 1 or 2 model answers in {{TARGET_LANGUAGE}}, one of them using a new item.
 - `keyPoints`: in {{LEARNER_LANGUAGE}}, 2 things any right answer does, whatever its words: what it still says, and the register it takes.
 

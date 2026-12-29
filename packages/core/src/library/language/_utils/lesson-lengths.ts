@@ -169,16 +169,16 @@ export function listLongMeaningProblems({ content, inputs }: FootingParams): str
  * asked for shorter ones once.
  */
 export function listLongLineProblems(params: FootingParams): string[] {
-  const { maxTiles } = readStageRules(params.inputs);
+  const { maxSaidWords, maxTiles, usesTiles } = readStageRules(params.inputs);
+  const most = usesTiles ? maxTiles : maxSaidWords;
   const { chapterLines = [] } = params.inputs;
 
   return [...new Set([...listBuiltSentences(params), ...listReplies(params.content)])]
     .filter(
-      (line) =>
-        countTiles(line) > maxTiles && !chapterLines.some((shown) => isSameText(shown, line)),
+      (line) => countTiles(line) > most && !chapterLines.some((shown) => isSameText(shown, line)),
     )
     .map(
       (line) =>
-        `“${line}” has ${countTiles(line)} words, and a line to build or say here has at most ${maxTiles}. Fix: say it in fewer, or split the thought over two turns.`,
+        `“${line}” has ${countTiles(line)} words, and a line to build or say here has at most ${most}. Fix: say it in fewer, or split the thought over two turns.`,
     );
 }

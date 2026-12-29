@@ -64,7 +64,16 @@ const MAX_MEANING_TILES = 7;
  */
 const MAX_THEIR_WORDS = 6;
 
-const MAX_SCREENS = 17;
+/**
+ * One sitting, before the map that closes a lesson. From B1 up a screen holds more to read and
+ * write, so fewer fit.
+ */
+const MAX_SCREENS: Record<LanguageLessonStage, number> = {
+  basic: 17,
+  first: 17,
+  independent: 15,
+  proficient: 15,
+};
 
 /**
  * The most a learner says in one line, one phrase taught and one word, in `unit`. Where the other
@@ -176,7 +185,7 @@ export function readStageRules({
   return {
     maxMeaningTiles: picksWrongOptions ? MAX_MEANING_TILES : null,
     maxSaidWords: said,
-    maxScreens: MAX_SCREENS,
+    maxScreens: MAX_SCREENS[stage],
     maxSpoken: picksWrongOptions ? readSpokenLimits({ early, first, targetLanguage }) : null,
     maxTheirWords: early ? MAX_THEIR_WORDS : null,
     maxTiles: tiles,
