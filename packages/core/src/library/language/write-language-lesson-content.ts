@@ -35,7 +35,8 @@ import { type SilentRow, listLessonSilentAudio } from "./silent-audio";
 
 type Analytics = Parameters<typeof generateLanguageLesson>[0]["analytics"];
 
-const MIN_SENTENCES = 2;
+/** On its own or in a chat: a first lesson's one line can be enough beside what its chat asks for. */
+const MIN_LINES = 2;
 
 export type LanguageLessonDraft = {
   inputs: LanguageLessonInputs;
@@ -146,8 +147,13 @@ function checkWrittenLanguageLesson({
   const teaches =
     inputs.writerInput.scene === true || (cleaned.words.length > 0 && Boolean(cleaned.tip?.title));
 
+  const lines = listLessonSentences({ content: cleaned, targetLanguage: inputs.targetLanguage });
+
   const usable =
-    teaches && cleaned.sentences.length >= MIN_SENTENCES && cleaned.tip?.steps.length !== 0;
+    teaches &&
+    cleaned.sentences.length > 0 &&
+    lines.length >= MIN_LINES &&
+    cleaned.tip?.steps.length !== 0;
 
   // Optional screens have their own checks and can be left out without losing the lesson.
   const problems = findLessonTextProblems({

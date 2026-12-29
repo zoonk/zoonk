@@ -189,7 +189,7 @@ Exactly 3 `sentences`, in this order: the other person's first line, which start
 {{/scene}}
 {{#teaches}}
 {{#first}}
-3 `sentences` from the exchange, 2 to {{MAX_TILES}} words each. Each new phrase is in at least one of them or in `answer`. The learner builds some from word tiles and hears the others and says what they mean, as code decides, so each has at least two words in both languages; a phrase of one word becomes a line with somebody's name ("Goodbye, Ana").
+2 or 3 `sentences` from the exchange, 2 to {{MAX_TILES}} words each and no two the same: a phrase said again is said to somebody else or with another one ("Hello, Yui", then "Hello, I'm Sakura"). Each new phrase is in at least one of them or in `answer`. The learner builds some from word tiles and hears the others and says what they mean, as code decides, so each has at least two words in both languages; a phrase of one word becomes a line with somebody's name ("Goodbye, Ana").
 {{/first}}
 {{#basic}}
 4 `sentences` a real person would say in this scene, everyday structures. The learner builds some from word tiles and hears the others and builds what they mean, as code decides, so each is 2 to {{MAX_TILES}} words long. The first uses the first new word with something known, the second adds the next one, and the last two mix all three with older ones. Vary them: a question, an answer, a request.
