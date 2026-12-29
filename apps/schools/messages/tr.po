@@ -175,7 +175,6 @@ msgstr "Sınıf ayarları"
 #: src/components/class/class-page.tsx
 #: src/components/search/use-class-tasks.ts
 #: src/components/tests/test-draft.tsx
-#: src/components/work/give-work.tsx
 msgctxt "2KSXxU"
 msgid "Give work"
 msgstr "Ödev ver"
@@ -603,6 +602,7 @@ msgid "My grades"
 msgstr "Notlarım"
 
 #: src/app/[lang]/(app)/not-found.tsx
+#: src/components/lesson/lesson-stops.tsx
 #: src/components/site/not-found-page.tsx
 msgctxt "QRccCM"
 msgid "Page not found"
@@ -3317,6 +3317,12 @@ msgstr "Üst üste iki yanlış cevap"
 msgctxt "U_dC4_"
 msgid "Give practice"
 msgstr "Alıştırma ver"
+
+#: src/components/class/stuck-group.tsx
+#: src/components/tests/test-steps.tsx
+msgctxt "n1Oje6"
+msgid "Teach it again"
+msgstr "Yeniden anlat"
 
 #. [button] Asks the whole class questions on a skill some students are missing.
 #: src/components/class/stuck-group.tsx
@@ -12895,11 +12901,6 @@ msgctxt "lJn7b1"
 msgid "{count, plural, one {Check #} other {Check #}}"
 msgstr "{count, plural, one {# tanesini değerlendir} other {# tanesini değerlendir}}"
 
-#: src/components/tests/test-steps.tsx
-msgctxt "n1Oje6"
-msgid "Teach it again"
-msgstr "Yeniden anlat"
-
 #. A student who began the work and hasn't ended it.
 #: src/components/tests/test-students.tsx
 #: src/components/work/given-students.tsx
@@ -14170,11 +14171,6 @@ msgstr "Kendi ödeviniz"
 msgctxt "oitVVR"
 msgid "Something to hand in"
 msgstr "Teslim edilecek bir şey"
-
-#: src/components/work/give-work.tsx
-msgctxt "434Gm9"
-msgid "Nothing to practice this with yet"
-msgstr "Bunun için henüz alıştırma yok"
 
 #: src/components/work/given-students.tsx
 msgctxt "Rr2D-n"

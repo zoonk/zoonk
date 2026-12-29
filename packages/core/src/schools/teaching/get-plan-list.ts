@@ -25,6 +25,7 @@ type PlanTrack = Pick<
   | "classSubjectId"
   | "gradeKey"
   | "isOneOfSeveral"
+  | "schoolId"
   | "subjectKey"
   | "subjectName"
 >;
@@ -35,7 +36,7 @@ type ListedPlan = { plan: PlannedClass; title: string; track: PlanTrack };
 export type DiaryLine = {
   plan: Pick<PlannedClass, "day" | "id" | "itemIds" | "state" | "taughtItemIds">;
   title: string;
-  track: Pick<PlanTrack, "className" | "subjectKey">;
+  track: Partial<Pick<PlanTrack, "schoolId">> & Pick<PlanTrack, "className" | "subjectKey">;
 };
 
 export type PlanList = {

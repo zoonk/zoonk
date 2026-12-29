@@ -3,6 +3,7 @@ import { z } from "zod";
 import { defineSchoolList } from "../access/define-school-capability";
 import { byClassName } from "../classes/class-order";
 import { getFullName } from "../day/shown-name";
+import { showAddress } from "../imports/read-contacts";
 import { localizedSchema } from "../places/place-schema";
 import { listShown } from "../results/small-groups";
 import { LEADER_ROLES } from "../roles/leaders";
@@ -45,6 +46,8 @@ export const oneSchoolSchema = townSchoolSchema.omit({ start: true }).extend({
         isIn: z.boolean(),
         name: z.string(),
         phone: z.string().nullable(),
+        /** The phone as people there write it. */
+        phoneShown: z.string().nullable(),
       }),
     )
     .nullable(),
@@ -146,13 +149,18 @@ export const seeTownSchool = defineSchoolList({
       languages: place.languages,
       lateAt: lateAt.get(insideId) ?? null,
       leaders:
-        leaders?.map((person) => ({
-          email: person.contacts.find(({ channel }) => channel === "email")?.address ?? null,
-          id: person.id,
-          isIn: person.logins.length > 0,
-          name: getFullName(person),
-          phone: person.contacts.find(({ channel }) => channel !== "email")?.address ?? null,
-        })) ?? null,
+        leaders?.map((person) => {
+          const phone = person.contacts.find(({ channel }) => channel !== "email")?.address ?? null;
+
+          return {
+            email: person.contacts.find(({ channel }) => channel === "email")?.address ?? null,
+            id: person.id,
+            isIn: person.logins.length > 0,
+            name: getFullName(person),
+            phone,
+            phoneShown: phone && showAddress({ address: phone, place: school.place }),
+          };
+        }) ?? null,
       name: school.name,
       students: hideFew(bySchool.get(insideId) ?? 0),
     };

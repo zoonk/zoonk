@@ -66,10 +66,15 @@ function Change({ after, before }: { after: string; before: string }) {
 }
 
 function Changes({
+  about,
   changes,
   languages,
   students,
-}: Pick<HistoryRow, "changes" | "students"> & { languages: string[] }) {
+}: Pick<HistoryRow, "changes" | "students"> & {
+  /** Whom the row is about, already named in it. */
+  about: string | null;
+  languages: string[];
+}) {
   const nameRole = useRoleName();
   const say = useSaid(languages);
   const [only, ...others] = students;
@@ -78,7 +83,9 @@ function Changes({
     return others.length === 0 && <Change after={say(only.after)} before={say(only.before)} />;
   }
 
-  return changes.map(({ after, before, isRole }) => {
+  const news = changes.filter(({ after, before }) => before !== "" || after !== about);
+
+  return news.map(({ after, before, isRole }) => {
     const [was = "", is = ""] = [before, after].map((value) =>
       isRole && typeof value === "string" ? nameRole(value) : say(value),
     );
@@ -140,7 +147,7 @@ function RowLine({ languages, timeZone, ...props }: RowProps & { timeZone: strin
   const t = useExtracted();
   const locale = useAppLocale();
   const title = useRowTitle(props);
-  const { action, actorName, at, changes, students } = props.row;
+  const { action, actorName, at, changes, personName, students } = props.row;
   const Icon = action === "change" ? PencilIcon : EyeIcon;
 
   return (
@@ -154,7 +161,7 @@ function RowLine({ languages, timeZone, ...props }: RowProps & { timeZone: strin
       <ListRowContent className="py-2.5">
         <ListRowTitle className="flex flex-wrap items-center gap-x-3">
           {title}
-          <Changes changes={changes} languages={languages} students={students} />
+          <Changes about={personName} changes={changes} languages={languages} students={students} />
         </ListRowTitle>
         <ListRowDescription>
           {actorName || t({ description: "Done by the app's own rules.", message: "By itself" })}

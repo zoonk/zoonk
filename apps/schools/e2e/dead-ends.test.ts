@@ -1,7 +1,9 @@
+import { randomUUID } from "node:crypto";
 import { type APIRequestContext } from "@playwright/test";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { signInNewPerson } from "./account";
 import { SIXTH_GRADE, makeSchool } from "./school";
+import { signInTeacher } from "./teacher";
 
 /** More than any of them has here, so a page that links to a new address of its own every time still ends. */
 const MOST_PAGES = 80;
@@ -89,3 +91,28 @@ for (const { is, jobs, name } of PEOPLE) {
     expect(opened).toBeGreaterThan(5);
   });
 }
+
+test("practice nobody has questions for opens what else a teacher can give those students", async ({
+  baseURL,
+  context,
+  page,
+}) => {
+  const { classId, classSubjectId, enrollments } = await signInTeacher({ baseURL, context });
+
+  const query = new URLSearchParams({
+    for: enrollments
+      .slice(0, 2)
+      .map(({ personId }) => personId)
+      .join(","),
+    skill: randomUUID(),
+    subject: classSubjectId,
+  });
+
+  await page.goto(`/classes/${classId}/give?${query.toString()}`);
+  await page.getByRole("link", { name: "Something to hand in" }).click();
+
+  await expect(page.getByRole("button", { name: "These 2" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});

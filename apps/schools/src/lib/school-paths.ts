@@ -22,7 +22,7 @@ export function getGivePracticePath({
   return `/classes/${classId}/give?${toSkillQuery({ classSubjectId, personIds, skillId })}` as const;
 }
 
-/** The class that would teach a skill again, or practice on it while nobody has written one. */
+/** The lesson that would teach a skill again, or practice on it while nobody has written one. */
 export function getSkillPlanPath({ classId, ...needs }: SkillNeed & { classId: string }) {
   return `/classes/${classId}/plan/skill?${toSkillQuery(needs)}` as const;
 }
@@ -176,6 +176,7 @@ export function getGivePath({
   classId,
   lessonId,
   make,
+  personIds = [],
   skillId,
   subjectId,
   taskId,
@@ -184,6 +185,8 @@ export function getGivePath({
   classId: string;
   lessonId?: string;
   make?: "file" | "readAloud" | "writing";
+  /** Whom the teacher has in mind. */
+  personIds?: readonly string[];
   skillId?: string;
   subjectId?: string;
   /** Something of the library's to write. */
@@ -193,6 +196,7 @@ export function getGivePath({
 }) {
   const query = new URLSearchParams(
     Object.entries({
+      for: personIds.length > 0 ? personIds.join(",") : undefined,
       lesson: lessonId,
       make,
       skill: skillId,

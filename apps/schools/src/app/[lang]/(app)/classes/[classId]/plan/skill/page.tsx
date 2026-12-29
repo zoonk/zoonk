@@ -3,6 +3,7 @@ import { ReadPage } from "@/components/library/page-skeleton";
 import { readId } from "@/lib/read-query";
 import { getGivePracticePath, getNewPlanPath } from "@/lib/school-paths";
 import { getPlanForSkill } from "@zoonk/core/schools/teaching/plan-for-skill";
+import { listSkillsToGive } from "@zoonk/core/schools/work/get-to-give";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type Metadata } from "next";
@@ -16,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Lesson plan") };
 }
 
-/** Goes to the class that teaches a skill, or to practice on it when nobody has written one. */
+/** Goes to the lesson that teaches a skill, to practice on it when nobody has written one, or to write it. */
 async function SkillPlan({ params, searchParams }: Props) {
   const [{ classId: asked }, query, locale] = await Promise.all([
     params,
@@ -28,17 +29,22 @@ async function SkillPlan({ params, searchParams }: Props) {
   const classSubjectId = readId(query.subject) ?? notFound();
   const skillId = readId(query.skill) ?? notFound();
   const personIds = typeof query.for === "string" ? query.for.split(",") : [];
-  const plan = await getPlanForSkill({ classSubjectId, skillId });
+
+  const [plan, [practice]] = await Promise.all([
+    getPlanForSkill({ classSubjectId, skillId }),
+    listSkillsToGive({ classSubjectId, personIds, skillIds: [skillId] }),
+  ]);
 
   return redirect({
-    href: plan?.isWritten
-      ? getNewPlanPath({
-          again: plan.wasTaught,
-          gradeKey: plan.gradeKey,
-          itemId: plan.itemId,
-          subjectId: classSubjectId,
-        })
-      : getGivePracticePath({ classId, classSubjectId, personIds, skillId }),
+    href:
+      plan && (plan.isWritten || !practice)
+        ? getNewPlanPath({
+            again: plan.wasTaught,
+            gradeKey: plan.gradeKey,
+            itemId: plan.itemId,
+            subjectId: classSubjectId,
+          })
+        : getGivePracticePath({ classId, classSubjectId, personIds, skillId }),
     locale,
   });
 }

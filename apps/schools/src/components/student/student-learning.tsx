@@ -87,7 +87,7 @@ async function listGivePaths({
 
       const skillIds = await listSkillsToGive({
         classSubjectId,
-        personId,
+        personIds: [personId],
         skillIds: toLearn.map(({ id }) => id),
       });
 

@@ -177,14 +177,6 @@ export function GiveWork({
   const work = toWork({ own, what });
   const isReady = work !== null && (receivers.kind === "all" || receivers.ids.length > 0);
 
-  if (!what && !own) {
-    return (
-      <PlaceChildPage back={back} title={t("Give work")}>
-        <p className="text-muted-foreground text-sm">{t("Nothing to practice this with yet")}</p>
-      </PlaceChildPage>
-    );
-  }
-
   const names = {
     file: t("Something to hand in"),
     writing: t({ description: "A text for students to write.", message: "Something to write" }),

@@ -19,6 +19,7 @@ import { SubjectGlyph } from "@zoonk/learn/_components/subject-label";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
+import { SchoolCrest } from "../class/school-crest";
 import { useTestDays } from "./use-test-days";
 
 const NEEDS = ["toFinish", "toGrade", "coming", "over"] as const satisfies ClassTest["needs"][];
@@ -42,8 +43,8 @@ function TestRow({ namesSubject, test }: { namesSubject: boolean; test: ClassTes
   const language = useAppLocale();
   const showDays = useTestDays();
 
-  const { className, day, done, id, needs, of, opensOn, subjectKey, subjectName, title, today } =
-    test;
+  const { className, day, done, id, needs, of, opensOn, school, subjectKey, subjectName } = test;
+  const { title, today } = test;
 
   const about = [
     className,
@@ -62,6 +63,7 @@ function TestRow({ namesSubject, test }: { namesSubject: boolean; test: ClassTes
             <ListRowDescription>{about.join(" · ")}</ListRowDescription>
           </ListRowContent>
           <ListRowTrailing className="font-sans">
+            {school && <SchoolCrest className="size-5" isNamed school={school} />}
             {done > 0 && needs !== "toFinish" && (
               <span>{t("{done, number} of {all, number} did it", { all: of, done })}</span>
             )}

@@ -1,4 +1,4 @@
-import { getAskPath, getGivePracticePath } from "@/lib/school-paths";
+import { getAskPath, getGivePracticePath, getSkillPlanPath } from "@/lib/school-paths";
 import { type ClassLearningView } from "@zoonk/core/schools/day/get-class-learning";
 import { type SeenClass } from "@zoonk/core/schools/day/see-class";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
@@ -9,16 +9,20 @@ import { StudentNames } from "./student-names";
 export function StuckGroup({
   classSubjectId,
   group: { choice, personIds, skillId },
+  hasPractice,
   seen: { id: classId, may, students },
   skills,
 }: {
   classSubjectId: string;
   group: NonNullable<ClassLearningView["group"]>;
+  /** Without any, what helps is teaching it again. */
+  hasPractice: boolean;
   seen: Pick<SeenClass, "id" | "may" | "students">;
   skills: ClassLearningView["skills"];
 }) {
   const t = useExtracted();
   const skill = skills.find(({ id }) => id === skillId)?.name ?? "";
+  const getPath = hasPractice ? getGivePracticePath : getSkillPlanPath;
 
   return (
     <section
@@ -46,11 +50,11 @@ export function StuckGroup({
       {may.giveWork && (
         <EnterLink
           className="shrink-0"
-          href={getGivePracticePath({ classId, classSubjectId, personIds, skillId })}
+          href={getPath({ classId, classSubjectId, personIds, skillId })}
           prefetch={false}
           size="lg"
         >
-          {t("Give practice")}
+          {hasPractice ? t("Give practice") : t("Teach it again")}
         </EnterLink>
       )}
       {/* Whoever stands in for their teacher gives nothing to take home, and can ask it again in class. */}

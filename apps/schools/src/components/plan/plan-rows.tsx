@@ -27,11 +27,17 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { formatIsoDate } from "@zoonk/utils/date-format";
 import { useExtracted } from "next-intl";
 import { BoardSheet } from "../board-photos/board-sheet";
+import { SchoolCrest } from "../class/school-crest";
+
+type School = PlanList["schools"][number];
+
+const ONE_SCHOOL: readonly School[] = [];
 
 function RowInside({
   day,
   end,
   note,
+  schools,
   showsClass,
   title,
   track,
@@ -40,10 +46,14 @@ function RowInside({
   day: string | null;
   end?: React.ReactNode;
   note?: string | null;
+  /** Empty for whoever teaches at one school. */
+  schools: readonly School[];
   showsClass: boolean;
   title: string;
   track: DiaryLine["track"];
 }) {
+  const school = schools.find(({ id }) => id === track.schoolId);
+
   return (
     <>
       <ListRowLeading>
@@ -59,6 +69,7 @@ function RowInside({
         <ListRowTrailing className="font-sans">
           {end}
           {showsClass && <span>{track.className}</span>}
+          {school && <SchoolCrest className="size-5" isNamed school={school} />}
           {day && <span className="inline-block first-letter:uppercase">{day}</span>}
         </ListRowTrailing>
       </ListRowBody>
@@ -79,9 +90,11 @@ function PlanRow({ href, ...row }: { href: string } & React.ComponentProps<typeo
 /** What's planned, and then what comes next where nothing is, which one tap opens. */
 export function ComingPlans({
   plans: { coming, suggested, today },
+  schools = ONE_SCHOOL,
   showsClass,
 }: {
   plans: Pick<PlanList, "coming" | "suggested" | "today">;
+  schools?: readonly School[];
   showsClass: boolean;
 }) {
   const t = useExtracted();
@@ -107,6 +120,7 @@ export function ComingPlans({
                 href={getPlanPath(plan.id)}
                 key={plan.id}
                 note={nameSubject(track)}
+                schools={schools}
                 showsClass={showsClass}
                 title={title}
                 track={track}
@@ -131,6 +145,7 @@ export function ComingPlans({
                 })}
                 key={`${track.classSubjectId}:${track.gradeKey}:${item.id}`}
                 note={nameSubject(track)}
+                schools={schools}
                 showsClass={showsClass}
                 title={item.title}
                 track={track}
@@ -149,12 +164,14 @@ const NO_BOARDS: readonly BoardPhotos[] = [];
 export function DiaryRows({
   boards = NO_BOARDS,
   past,
+  schools = ONE_SCHOOL,
   showsClass,
   today,
 }: Pick<PlanList, "today"> & {
   /** What was on the board, for whoever teaches the class or leads the school. */
   boards?: readonly BoardPhotos[];
   past: readonly DiaryLine[];
+  schools?: readonly School[];
   showsClass: boolean;
 }) {
   const t = useExtracted();
@@ -168,6 +185,7 @@ export function DiaryRows({
             day={formatIsoDate({ isoDate: plan.day, locale, today })}
             end={plan.state === "taught" && plan.taughtItemIds.length > 0 && <DoneMark />}
             note={plan.state === "skipped" ? t("No class that day") : null}
+            schools={schools}
             showsClass={showsClass}
             title={
               title ||
