@@ -2689,11 +2689,11 @@ msgctxt "SQ9Wfa"
 msgid "What you did there"
 msgstr "What you did there"
 
-#. [job-title] The field for a job's title.
+#. [own-job] The field for the title of a job somebody has or had.
 #: src/people/own/use-role-words.ts
-msgctxt "jobTitle"
-msgid "Title"
-msgstr "Title"
+msgctxt "ownJobTitle"
+msgid "Job title"
+msgstr "Job title"
 
 #. A switch in a school's fields: the person still studies there.
 #: src/people/own/use-role-words.ts

@@ -1902,7 +1902,7 @@ msgctxt "mw9jVA"
 msgid "Add a title"
 msgstr "Add a title"
 
-#. The name of a job, such as “Designer”.
+#. [opening] The name of a job a company hires for, such as “Designer”.
 #: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "HsQ3BK"
 msgid "Job title"
