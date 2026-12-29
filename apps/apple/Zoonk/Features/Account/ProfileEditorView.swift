@@ -12,6 +12,7 @@ struct ProfileEditorView: View {
   @State private var isSaved = false
   /// The save's failure, said while the learner is on the page.
   @State private var saving = VisitRequest<ProfileSave>()
+  @State private var passkeys = PasskeysVisit()
   @FocusState private var focusedField: Field?
 
   private enum Field {
@@ -21,10 +22,16 @@ struct ProfileEditorView: View {
 
   let account: CurrentAccount
   let isRequiredSetup: Bool
+  /// Runs before setup's name saves, which is what ends setup.
+  private let beforeSetupEnds: @MainActor () async -> Void
 
-  init(account: CurrentAccount, isRequiredSetup: Bool) {
+  init(
+    account: CurrentAccount, isRequiredSetup: Bool,
+    beforeSetupEnds: @escaping @MainActor () async -> Void = {}
+  ) {
     self.account = account
     self.isRequiredSetup = isRequiredSetup
+    self.beforeSetupEnds = beforeSetupEnds
     _name = State(initialValue: account.user.name)
     _username = State(initialValue: account.user.username ?? "")
   }
@@ -131,12 +138,12 @@ struct ProfileEditorView: View {
               }
             }
           }
-          .disabled(session.isWorking)
+          .disabled(isSaving)
           .listRowSeparator(isRequiredSetup ? .hidden : .automatic)
           if isRequiredSetup {
             VStack(alignment: .leading, spacing: 8) {
               StepButtons(canContinue: isValid, onContinue: save)
-                .environment(\.isSavingAnswer, session.isWorking)
+                .environment(\.isSavingAnswer, isSaving)
               if isNameTooLong {
                 FailureLine(
                   message: LocalizedStringResource(
@@ -171,15 +178,19 @@ struct ProfileEditorView: View {
             .foregroundStyle(.successText)
           }
         }
+
+        if !isRequiredSetup {
+          PasskeysSection(visit: passkeys)
+        }
       }
     }
     .bottomBar(note: failureNote) {
       if !isRequiredSetup {
-        BusyButton(isBusy: session.isWorking, action: save) {
+        BusyButton(isBusy: saving.isRunning, action: save) {
           Text("Save", tableName: "Account", comment: "Button that saves profile changes")
         }
         .buttonStyle(.mainAction)
-        .disabled(!isValid)
+        .disabled(!isValid || (session.isWorking && !saving.isRunning))
         .keyboardShortcut(.defaultAction)
       }
     }
@@ -209,6 +220,7 @@ struct ProfileEditorView: View {
         await suggestUsername()
       }
     }
+    .passkeysVisit(passkeys, isShown: !isRequiredSetup)
     .onDisappear { saving.leave() }
     .onChange(of: name) { isSaved = false }
     .onChange(of: username) {
@@ -311,8 +323,19 @@ struct ProfileEditorView: View {
   private func save() {
     isSaved = false
 
-    saving.run { [session, normalizedName, normalizedUsername] in
-      await session.updateProfile(name: normalizedName, username: normalizedUsername)
+    saving.run {
+      [
+        session, account, isRequiredSetup, beforeSetupEnds, normalizedName, normalizedUsername
+      ] in
+      if isRequiredSetup {
+        await beforeSetupEnds()
+
+        guard session.account?.user.id == account.user.id else {
+          return .dropped
+        }
+      }
+
+      return await session.updateProfile(name: normalizedName, username: normalizedUsername)
     } then: { outcome in
       switch outcome {
       case .saved? where isRequiredSetup:
@@ -327,6 +350,11 @@ struct ProfileEditorView: View {
         break
       }
     }
+  }
+
+  /// Setup is still saving while what comes after it is decided.
+  private var isSaving: Bool {
+    session.isWorking || (isRequiredSetup && saving.isRunning)
   }
 
   private var normalizedName: String {

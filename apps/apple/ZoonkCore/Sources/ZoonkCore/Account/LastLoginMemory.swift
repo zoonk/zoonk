@@ -4,6 +4,7 @@ public enum LoginMethod: String, Sendable {
   case apple
   case email
   case google
+  case passkey
 }
 
 /// How this device last logged in, kept past logging out for the login screen to mark.

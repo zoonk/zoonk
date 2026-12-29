@@ -258,7 +258,7 @@ public final class SessionStore {
     }
   }
 
-  public func sendAccountDeletionEmailCode() async -> EmailCodeDelivery {
+  public func sendAccountEmailCode() async -> EmailCodeDelivery {
     guard let authenticatedSession, let account else { return .dropped }
 
     markInteractiveOperationStarted()
@@ -329,6 +329,46 @@ public final class SessionStore {
       let identityToken = try await acquireToken()
       return try await api.signInWithGoogle(idToken: identityToken, guestToken: guestToken)
     }
+  }
+
+  /// `isOffer` when the page asks by itself: the prompt then shows only to someone with a passkey on
+  /// this device, no button waits for it, and it fails in silence until they pick one.
+  public func signInWithPasskey(
+    _ prompt: any PasskeyPrompting, isOffer: Bool = false
+  ) async -> AccountFailure? {
+    let workingRevision = isOffer ? nil : startWorkingOperation()
+    defer {
+      if let workingRevision {
+        finishWorkingOperation(workingRevision)
+      }
+    }
+
+    let attempt: PasskeyAttempt
+    let responseJson: String
+
+    do {
+      attempt = try await api.startPasskeySignIn()
+      responseJson = try await prompt.sign(requestJson: attempt.requestJson, onlyIfHere: isOffer)
+    } catch PasskeyPromptError.canceled {
+      return nil
+    } catch {
+      return isOffer ? nil : getFailure(error)
+    }
+
+    guard !Task.isCancelled else {
+      return nil
+    }
+
+    let failure = await signIn(.passkey) { [api] guestToken in
+      try await api.signInWithPasskey(
+        responseJson, attemptToken: attempt.attemptToken, guestToken: guestToken)
+    }
+
+    if failure == .passkeyDeleted {
+      prompt.forget(requestJson: attempt.requestJson, responseJson: responseJson)
+    }
+
+    return failure
   }
 
   /// Nil once they're signed in, or after a cancel. It finishes even when the page that asked goes
@@ -807,6 +847,8 @@ public final class SessionStore {
       return .invalidEmail
     case .network:
       return .network
+    case .passkeyDeleted:
+      return .passkeyDeleted
     case .rateLimited:
       return .rateLimited
     case .usernameTaken:

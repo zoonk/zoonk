@@ -22,7 +22,7 @@ struct TextItemRow: View {
         .foregroundStyle(isMuted ? Color(.mutedForeground) : Color(.foreground))
         .layoutPart(.label, text: Text(text))
     } value: {
-      Menu {
+      RowOptionsMenu(title: Text("Options for “\(text)”", tableName: "Settings")) {
         if let menuNote {
           Section {
             menuNote
@@ -42,20 +42,7 @@ struct TextItemRow: View {
         Button(role: .destructive, action: delete) {
           deleteLabel
         }
-      } label: {
-        Label {
-          Text("Options for “\(text)”", tableName: "Settings")
-        } icon: {
-          Image(systemName: "ellipsis")
-            .foregroundStyle(.mutedForeground)
-        }
-        .labelStyle(.iconOnly)
       }
-      .buttonStyle(.ghost.icon.endsRow)
-      .controlSize(.small)
-      // The button sits in the row's own room, so the row is as tall as the ones without one.
-      .padding(.vertical, -8)
-      .layoutPart(.end, words: false)
     }
     .swipeActions {
       Button(role: .destructive, action: delete) {
