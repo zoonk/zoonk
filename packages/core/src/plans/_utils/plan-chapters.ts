@@ -10,8 +10,8 @@ import { type PlanContext } from "./plan-context";
 import { loadChapterTitles } from "./plan-view";
 
 /**
- * `ahead`: with lessons to do, in path order. `easier`: from below the level the learner started
- * at, so not in their plan. `leftOut`: taken out by the learner.
+ * `ahead`: with lessons to do, in path order. `easier`: from before where the learner
+ * started, so not in their plan. `leftOut`: taken out by the learner.
  */
 export type PlanChapter = {
   chapterId: string | null;

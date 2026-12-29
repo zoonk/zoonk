@@ -66,8 +66,8 @@ async function resolveMoves(
 }
 
 /**
- * The level below the learner's start comes back whole and first, keeping its own order. One the
- * learner chose to start past comes back by taking that choice back.
+ * What's right before the learner's start comes back whole and first, keeping its own order. Basics
+ * the learner chose to start past come back by taking that choice back.
  */
 async function resolveEasierLevel({ context }: Facts): Promise<Resolved> {
   const { pastBasicsAreas } = context.state.settings;

@@ -3,6 +3,9 @@ import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
+import { planRequest } from "../lesson-questions/_test-utils/plan-request";
+import { findLanguageResolver } from "./_utils/language-requests";
+import { loadPlanContext } from "./_utils/plan-context";
 import { addBackToPlan } from "./add-back-to-plan";
 import { changeGoalPath } from "./change-goal-plan";
 import { createGoalPath } from "./create-goal-plan";
@@ -146,6 +149,32 @@ describe("a language goal's aim", () => {
     });
 
     expect(first?.skillId).toBe(skills.trip);
+  });
+
+  it("puts everything before their start first when they'd rather begin there", async () => {
+    const { goal, plan, skills } = await setup(
+      { level: "conversational", targetScore: "B1" },
+      NEW_PLAN,
+    );
+
+    const context = foundRow((await loadPlanContext({ goal })) ?? undefined);
+    const resolve = findLanguageResolver({ goalKind: "language", kind: "startLevelBelow" });
+    const facts = { context, movedPapers: [], paperDays: () => Promise.resolve([]), targetDate: null };
+    const resolved = await resolve?.(facts, planRequest({ kind: "startLevelBelow" }));
+
+    const operations = resolved && "operation" in resolved ? [resolved.operation] : [];
+    await changeGoalPath({ goalId: goal.id, input: { operations } });
+
+    const items = await db.query.planItems.findMany({
+      orderBy: { position: "asc" },
+      where: { kind: "lesson", planId: plan.id },
+    });
+
+    expect([...new Set(items.map((item) => item.skillId))]).toStrictEqual([
+      skills.trip,
+      skills.everyday,
+      skills.work,
+    ]);
   });
 
   it("starts at the learner's level before they say what they aim for", async () => {

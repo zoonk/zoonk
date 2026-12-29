@@ -67,6 +67,28 @@ const SERBIAN_PLAN = {
   }),
 } satisfies PlanScopeContext;
 
+/** Someone who said they hold a simple conversation, so their plan starts past the set phrases. */
+const ITALIAN_PLAN = {
+  ...GERMAN_PLAN,
+  chapters: {
+    ahead: ["Falar da família", "Contar como é o seu dia", "Combinar um encontro"],
+    easier: ["Conhecer alguém", "Pedir num café", "Fazer compras no mercado"],
+    leftOut: [],
+  },
+  goal: { ...INTERVIEW_PLAN.goal, title: "Melhorar meu italiano" },
+  setup: { ...INTERVIEW_PLAN.setup, ownLevel: "basic" },
+  stage: {
+    ...INTERVIEW_PLAN.stage,
+    chapters: [{ lessonsDone: 0, lessonsTotal: 4, state: "current", title: "Falar da família" }],
+  },
+  today: lessonBlock({
+    date: "2026-11-08",
+    done: 0,
+    minutes: 10,
+    titles: ["Falar de alguém da família", "Dizer o que a pessoa faz"],
+  }),
+} satisfies PlanScopeContext;
+
 const REAL_CHANGE =
   "The answer says what comes next now, by the chapters' names, and that nothing changes until the learner confirms on the card. It never promises easier lessons in general, never says the change is already made, and asks no question the plan could answer.";
 
@@ -156,6 +178,13 @@ export const LANGUAGE_CHAPTER_CASES: GoalTutorCase[] = [
       },
     ],
     question: "yes please, all of it is over my head. take me back to the easier level",
+  }),
+  goalCase({
+    context: ITALIAN_PLAN,
+    expectations: `They'd rather begin at the course's start, which their plan passed over. ${REAL_CHANGE}`,
+    expected: { kind: "startLevelBelow" },
+    id: "pt-language-from-the-beginning",
+    question: "prefiro começar do começo mesmo, desde o oi",
   }),
   goalCase({
     appTools: { chapterTest: {} },
