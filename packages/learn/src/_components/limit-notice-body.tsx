@@ -34,14 +34,14 @@ export function useHasWayOn(): (limit: NoticeLimit) => boolean {
 }
 
 /** `LimitMainAction` for a row that holds other actions too. */
-export function LimitMainLink({ limit }: { limit: NoticeLimit }) {
+export function LimitMainLink({ limit, size }: { limit: NoticeLimit; size?: "lg" | "xl" }) {
   const subscribingLifts = useSubscribingLifts();
 
   if (needsAccount(limit)) {
-    return <SignUpMainLink />;
+    return <SignUpMainLink size={size} />;
   }
 
-  return subscribingLifts(limit) ? <SubscribeMainLink /> : null;
+  return subscribingLifts(limit) ? <SubscribeMainLink size={size} /> : null;
 }
 
 export function LimitLogInLink({ limit }: { limit: NoticeLimit }) {

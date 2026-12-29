@@ -211,11 +211,7 @@ const PIECES: Piece[] = [
     },
   },
   // A row of marks, one a day: declared so it starts and ends on its column (`spanLeads`).
-  {
-    name: "week-rings",
-    relations: [],
-    web: { group: "[data-slot=week-rings]", parts: {}, rows: ":scope > *" },
-  },
+  { name: "week-rings", relations: [] },
   // Android's wait screens name these; the web's wait pieces aren't marked yet.
   { name: "wait-content", relations: ["gap"] },
   { name: "generation-wait", relations: ["gap"] },

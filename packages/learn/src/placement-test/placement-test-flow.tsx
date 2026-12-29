@@ -152,9 +152,9 @@ export function PlacementTestFlow({
   /** Where the test stood when the page was rendered, so a tap shows it at once. */
   initial?: PlacementOutcome | null;
   offer: CourseTestOffer;
-  /** Leaves the test: onboarding goes on with setup, the Plan is read again. False when it didn't. */
+  /** Leaves the test: onboarding goes on with setup, All stages is read again. False when it didn't. */
   onLeave: (attemptId?: string) => Promise<boolean>;
-  /** Opens a lesson from a result on the Plan. */
+  /** Opens a lesson from a result on All stages. */
   onStartLesson?: (lessonId: string) => Promise<boolean>;
   run?: GenerationRun | null;
   /** The goal's name, over a question whose chapter isn't known. */

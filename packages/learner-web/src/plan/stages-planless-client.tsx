@@ -45,7 +45,7 @@ export function PlanRevealClient({
       {...reveal}
       header={<PlanlessHeader goalStatus={status} goalTitle={goalTitle} />}
       titled
-      toToday={() => router.push("/today")}
+      toToday={() => router.push("/learn")}
     />
   );
 }

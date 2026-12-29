@@ -40,13 +40,13 @@ export function usePlacementTestEnd() {
   };
 }
 
-/** The test the Plan opens; null when there's nothing left to ask. */
+/** The test All stages opens; null when there's nothing left to ask. */
 export function usePlacementTestRow(): PlacementTestRow | null {
   const { placementTest: test } = usePlanScreen().plan;
   return test && (test.state !== "start" || test.estimatedMinutes > 0) ? test : null;
 }
 
-/** The Plan's way into the test of what the learner already knows, and its last result. */
+/** All stages' way into the test of what the learner already knows, and its last result. */
 export function PlanPlacementTest({
   levelTestHref,
   placementTestHref,

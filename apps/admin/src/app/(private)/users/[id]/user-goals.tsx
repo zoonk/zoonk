@@ -6,8 +6,8 @@ import { type UserGoal, listUserGoals } from "@/data/users/list-user-goals";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate, formatDay, toWords } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
+import { type DayMeterPart, DaySegment } from "@zoonk/learn/_components/day-segments";
 import { FactSegments } from "@zoonk/learn/_components/task-meta";
-import { type DayMeterPart, DaySegment } from "@zoonk/learn/today/day-segments";
 import { Meter, MeterFill, MeterParts } from "@zoonk/ui/components/meter";
 import {
   CalendarXIcon,

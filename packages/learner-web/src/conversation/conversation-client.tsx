@@ -72,7 +72,7 @@ function getHrefs({
   }
 
   if (conversation.kind === "checkpoint" || conversation.planned) {
-    return { exit: "/today", next: "/session" };
+    return { exit: "/learn", next: "/session" };
   }
 
   if (conversation.unit) {

@@ -41,7 +41,7 @@ const STOPS: Readonly<Record<string, NextStopView>> = {
   plain: { ...LESSON, picture: null },
   trickster: other({
     kind: "challenge",
-    line: "“Think you know light? Show me.”",
+    line: "“Think you know it? Show me.”",
     title: "The Trickster",
   }),
 };

@@ -689,14 +689,14 @@ msgctxt "2yz8Wb"
 msgid "The Trickster"
 msgstr "トリックスター"
 
+#. The name of the app's home, where the learner's next lesson is. A verb.
 #: src/checkpoint/checkpoint-page.tsx
 #: src/components/learn/not-found-words.tsx
+#: src/home/home-page.tsx
 #: src/session/session-page.tsx
-#: src/today/today-goal-paused.tsx
-#: src/today/today-page.tsx
-msgctxt "zWgbGg"
-msgid "Today"
-msgstr "今日"
+msgctxt "learnPage"
+msgid "Learn"
+msgstr ""
 
 #. Over the numbered courses that teach one product to someone who has it. {product} is its name, like “Halden Pump”.
 #: src/company/academy-parts.tsx
@@ -1201,8 +1201,8 @@ msgstr "目標を決めて始める"
 
 #. Under the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot.
 #: src/frame/learn-no-goal.tsx
+#: src/home/home-goal-paused.tsx
 #: src/onboarding/course-start-screen.tsx
-#: src/today/today-goal-paused.tsx
 msgctxt "Q25Oon"
 msgid "New goal"
 msgstr "新しい目標"
@@ -1236,11 +1236,6 @@ msgstr "スピーキング"
 msgctxt "cSY-ZN"
 msgid "Your lessons"
 msgstr "レッスン一覧"
-
-#: src/frame/learn-sidebar-learner.tsx
-msgctxt "UTFsoN"
-msgid "Study"
-msgstr "学習"
 
 #: src/frame/learn-sidebar-learner.tsx
 msgctxt "tKMlOc"
@@ -1313,6 +1308,75 @@ msgctxt "BCauSf"
 msgid "Patterns"
 msgstr "傾向"
 
+#: src/home/home-goal-paused.tsx
+msgctxt "PcSnMu"
+msgid "You finished your {goal} goal."
+msgstr "目標「{goal}」を達成しました。"
+
+#. [status] Learn's title while the learner's goal is paused.
+#: src/home/home-goal-paused.tsx
+msgctxt "C2iTEH"
+msgid "Paused"
+msgstr "一時停止中"
+
+#: src/home/home-page.tsx
+msgctxt "Iqgfb9"
+msgid "Quick explanation"
+msgstr "クイック解説"
+
+#: src/home/home-page.tsx
+#: src/home/home-setup.tsx
+#: src/lesson/wait-lesson-player.tsx
+#: src/onboarding/course-start-screen.tsx
+msgctxt "acrOoz"
+msgid "Continue"
+msgstr "続ける"
+
+#: src/home/home-page.tsx
+msgctxt "NXFDdl"
+msgid "Your next lessons, reviews and practice for your goal."
+msgstr "目標に向けた次のレッスン、復習、練習。"
+
+#: src/home/home-setup.tsx
+msgctxt "TZTNNl"
+msgid "See your result"
+msgstr "結果を見る"
+
+#: src/home/home-setup.tsx
+msgctxt "1OPoDO"
+msgid "Your test result is ready"
+msgstr "テスト結果が出ました"
+
+#: src/home/home-setup.tsx
+msgctxt "G9nQHt"
+msgid "Continue your test"
+msgstr "テストを続ける"
+
+#: src/home/reminder-goal-notice.tsx
+msgctxt "GdIZ3t"
+msgid "Your study reminder was for {goal}."
+msgstr "「{goal}」の学習リマインダーでした。"
+
+#: src/home/reminder-goal-notice.tsx
+msgctxt "n1Whvj"
+msgid "Switch"
+msgstr "切り替える"
+
+#: src/home/reminder-goal-notice.tsx
+msgctxt "o1VjoE"
+msgid "We couldn’t switch goals. Try again."
+msgstr "目標を切り替えられませんでした。もう一度試してください。"
+
+#: src/home/unfinished-goal-row.tsx
+msgctxt "_pSoTA"
+msgid "A goal you started"
+msgstr "設定を始めた目標"
+
+#: src/home/unfinished-goal-row.tsx
+msgctxt "NEmX0O"
+msgid "You didn’t finish setting this up."
+msgstr "この目標の設定がまだ終わっていません。"
+
 #: src/lesson/guest-lesson-player.tsx
 msgctxt "iRb1ZD"
 msgid "Learn something else"
@@ -1354,15 +1418,6 @@ msgstr "このレッスンについて"
 msgctxt "iCO2M8"
 msgid "Writing lesson 1"
 msgstr "レッスン1を作成しています…"
-
-#: src/lesson/wait-lesson-player.tsx
-#: src/onboarding/course-start-screen.tsx
-#: src/today/today-page.tsx
-#: src/today/today-setup.tsx
-#: src/today/unfinished-goal-link.tsx
-msgctxt "acrOoz"
-msgid "Continue"
-msgstr "続ける"
 
 #: src/lib/belt-label.ts
 msgctxt "_6Vlf7"
@@ -1524,8 +1579,9 @@ msgctxt "u5_tO9"
 msgid "What you’ll study until your goal, and what it covers."
 msgstr "目標に向けて学ぶことと、その範囲。"
 
+#. The name of the app's page that lists what to practice: mistakes, mock exams, calls and past lessons.
 #: src/practice/practice-page.tsx
-msgctxt "KV-O0y"
+msgctxt "practicePage"
 msgid "Practice"
 msgstr ""
 
@@ -1627,67 +1683,6 @@ msgstr "この章"
 msgctxt "ZP9lOu"
 msgid "{language} {level}"
 msgstr "{language} {level}"
-
-#: src/today/reminder-goal-notice.tsx
-msgctxt "GdIZ3t"
-msgid "Your study reminder was for {goal}."
-msgstr "「{goal}」の学習リマインダーでした。"
-
-#: src/today/reminder-goal-notice.tsx
-msgctxt "n1Whvj"
-msgid "Switch"
-msgstr "切り替える"
-
-#: src/today/reminder-goal-notice.tsx
-msgctxt "o1VjoE"
-msgid "We couldn’t switch goals. Try again."
-msgstr "目標を切り替えられませんでした。もう一度試してください。"
-
-#: src/today/today-goal-paused.tsx
-msgctxt "PcSnMu"
-msgid "You finished your {goal} goal."
-msgstr "目標「{goal}」を達成しました。"
-
-#. [status] Today's title while the learner's goal is paused.
-#: src/today/today-goal-paused.tsx
-msgctxt "C2iTEH"
-msgid "Paused"
-msgstr "一時停止中"
-
-#: src/today/today-page.tsx
-msgctxt "Iqgfb9"
-msgid "Quick explanation"
-msgstr "クイック解説"
-
-#: src/today/today-page.tsx
-msgctxt "NXFDdl"
-msgid "Your next lessons, reviews and practice for your goal."
-msgstr "目標に向けた次のレッスン、復習、練習。"
-
-#: src/today/today-setup.tsx
-msgctxt "TZTNNl"
-msgid "See your result"
-msgstr "結果を見る"
-
-#: src/today/today-setup.tsx
-msgctxt "1OPoDO"
-msgid "Your test result is ready"
-msgstr "テスト結果が出ました"
-
-#: src/today/today-setup.tsx
-msgctxt "G9nQHt"
-msgid "Continue your test"
-msgstr "テストを続ける"
-
-#: src/today/unfinished-goal-notice.tsx
-msgctxt "_pSoTA"
-msgid "A goal you started"
-msgstr "設定を始めた目標"
-
-#: src/today/unfinished-goal-notice.tsx
-msgctxt "NEmX0O"
-msgid "You didn’t finish setting this up."
-msgstr "この目標の設定がまだ終わっていません。"
 
 #: src/your-lessons/lessons-page.tsx
 msgctxt "6i9xFK"

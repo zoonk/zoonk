@@ -40,13 +40,13 @@ function useChoiceAction(choiceGroups: readonly string[]) {
   });
 }
 
-/** Today asks the exam's open choices ("which one will you take?"): the way there, as a bar's main action. */
+/** Learn asks the exam's open choices ("which one will you take?"): the way there, as a bar's main action. */
 export function ChooseOnTodayLink({ choiceGroups }: { choiceGroups: readonly string[] }) {
   const action = useChoiceAction(choiceGroups);
   const routes = useLearnRoutes();
 
   return (
-    <EnterLink className={DETAIL_PRIMARY_CLASS} href={routes.today} size="lg">
+    <EnterLink className={DETAIL_PRIMARY_CLASS} href={routes.learn} size="lg">
       {action}
     </EnterLink>
   );
@@ -54,7 +54,7 @@ export function ChooseOnTodayLink({ choiceGroups }: { choiceGroups: readonly str
 
 /**
  * A note over a bar whose main action still works: which task waits for a choice, and the way to
- * Today's question as a small button beside it.
+ * Learn's question as a small button beside it.
  */
 export function ChooseOnToday({
   choiceGroups,
@@ -73,7 +73,7 @@ export function ChooseOnToday({
       <p className="text-muted-foreground text-sm text-pretty">
         {sentence({ choiceGroups, task })}
       </p>
-      <LearnLink className={buttonVariants({ size: "sm", variant: "outline" })} href={routes.today}>
+      <LearnLink className={buttonVariants({ size: "sm", variant: "outline" })} href={routes.learn}>
         {action}
       </LearnLink>
     </div>

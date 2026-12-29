@@ -649,6 +649,12 @@ msgctxt "9kPajz"
 msgid "Create your free account to continue."
 msgstr "계속 이용하려면 무료 계정을 만드세요."
 
+#. Opens the words to say aloud again; "them" is the words
+#. Button that opens the words to say aloud again; "them" is those words.
+msgctxt "9oOLxm"
+msgid "Say them"
+msgstr "소리 내어 말하기"
+
 #. Row with an exam's dates over several days
 #. An exam's dates when it takes several days.
 msgctxt "9sBVj-"
@@ -919,6 +925,11 @@ msgctxt "Fg3nhH"
 msgid "{arg1} (not heard)"
 msgstr "{arg1} (들리지 않음)"
 
+#. Under Today's title once the exam's day passed, over the bar's two answers
+msgctxt "FhyeVO"
+msgid "Your exam is over."
+msgstr "시험이 끝났어요."
+
 #. A medal of the Fights won trophy not reached yet, with the wins it needs.
 msgctxt "Fx1U2c"
 msgid "{count, plural, one {{arg1} win} other {{arg1} wins}}"
@@ -1154,6 +1165,12 @@ msgctxt "KaBSk2"
 msgid "Not quite: {arg1}"
 msgstr "맞지 않아요: {arg1}"
 
+#. Last row of a short list of lessons: what comes after them. The argument is a chapter's or a topic's title, like "Then: Picking dividend payers".
+#. The last, quiet row of a list of lessons: %1$s names what the lessons after these teach.
+msgctxt "Kd5yQk"
+msgid "Then: {arg1}"
+msgstr "다음: {arg1}"
+
 #. How many handwritten lines the typed answer would take, of the question's limit, such as "about 23 of 30 lines".
 msgctxt "KiVjR7"
 msgid "{count, plural, one {about {arg1} of {arg2} line} other {about {arg1} of {arg2} lines}}"
@@ -1221,6 +1238,11 @@ msgstr "지금까지 말한 내용에 대한 피드백을 받을 수 있어요."
 msgctxt "Lly616"
 msgid "By continuing, you agree to our {arg1} and {arg2}."
 msgstr "계속하면 {arg1} 및 {arg2}에 동의하게 돼요."
+
+#. Opens the exam to add the official result
+msgctxt "LnZBoq"
+msgid "Add your result"
+msgstr "결과 입력하기"
 
 #. A rounded gap in years, like "about 2,000 years".
 msgctxt "MCjMuK"
@@ -1771,10 +1793,10 @@ msgctxt "VTT__O"
 msgid "Review: no more answers can change."
 msgstr "검토: 더 이상 답을 바꿀 수 없어요."
 
-#. TalkBack's state for a lesson the learner studied before, offered on Today to study again.
-msgctxt "VbiBi3"
-msgid "To study again"
-msgstr "다시 학습할 레슨"
+#. Pausing a goal keeps its progress
+msgctxt "VWGZn9"
+msgid "Pause one in your Plan, or subscribe to study more at once."
+msgstr "계획에서 목표 하나를 일시 중지하거나 구독해서 더 많은 목표를 동시에 공부해 보세요."
 
 #. Sends push reminders to this device instead of the one chosen before
 #. Push reminders go to another of the learner's devices; this one can take over.
@@ -1816,10 +1838,6 @@ msgstr "{arg1}:"
 msgctxt "Wah6a6"
 msgid "Day"
 msgstr "날짜"
-
-msgctxt "Wg-MWl"
-msgid "Go to the chapter’s next lesson"
-msgstr "챕터의 다음 레슨으로 이동"
 
 #. Guidance when a course or chapter cannot be found.
 msgctxt "WxGxua"
@@ -2418,11 +2436,6 @@ msgstr "로그인 상태는 그대로예요. 인터넷 연결을 확인하고 �
 msgctxt "fJC6-j"
 msgid "Phrases you can use"
 msgstr "쓸 수 있는 표현들"
-
-#. Read aloud for one of the numbered parts of a learning plan, each about ten lessons long: %1$s its number, %2$s its lessons done, %3$s its lessons.
-msgctxt "fOa1WF"
-msgid "{count, plural, one {Stage {arg1}, {arg2} of {arg3} lesson} other {Stage {arg1}, {arg2} of {arg3} lessons}}"
-msgstr "{count, plural, other {{arg3}개 레슨 중 {arg1}단계 {arg2}개 완료}}"
 
 #. How to say a sentence when the microphone is off
 msgctxt "fP0OvU"
@@ -3198,6 +3211,11 @@ msgstr "오늘 늦게"
 msgctxt "wl_bDZ"
 msgid "−{arg1} to −{arg2}"
 msgstr "−{arg1}에서 −{arg2}까지"
+
+#. Under Today's title in an exam's last weeks: the exam's name, like ENEM, and the days until it
+msgctxt "wp2p3T"
+msgid "{arg1} in {count, plural, one {# day} other {# days}}"
+msgstr "{arg1}까지 {count, plural, other {#일}}"
 
 msgctxt "wq4wgU"
 msgid "{count, plural, one {{arg1} across {arg2} answer} other {{arg1} across {arg2} answers}}"

@@ -61,7 +61,7 @@ export function FollowedBrandRow({ brand }: { brand: FollowedBrand }) {
   );
 }
 
-/** Today's one row from a followed brand. */
+/** Learn's one row from a followed brand. */
 export function BrandNews({ brand }: { brand: FollowedBrand }) {
   return (
     <ListGroup data-slot="brand-news">

@@ -21,7 +21,7 @@ import { useRightAnswers } from "./mock-columns";
 
 const PERCENT = 100;
 
-/** Drawn like the Plan's subject rows: a hue here would key nothing, since every bar is the same measure. */
+/** Drawn like All stages' subject rows: a hue here would key nothing, since every bar is the same measure. */
 function SubjectTrendRow({ name, percents }: { name: string; percents: number[] }) {
   const latest = percents.at(-1) ?? 0;
 

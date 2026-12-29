@@ -1227,7 +1227,6 @@
     "./view-models/syllabus/written-subject-page": "./src/view-models/syllabus/written-subject-page.ts",
     "./view-models/today/get-today": "./src/view-models/today/get-today.ts",
     "./view-models/today/today-contract": "./src/view-models/today/today-contract.ts",
-    "./view-models/today/today-notice": "./src/view-models/today/today-notice.ts",
     "./workflows/steps": "./src/workflows/steps.ts"
   },
   "scripts": {

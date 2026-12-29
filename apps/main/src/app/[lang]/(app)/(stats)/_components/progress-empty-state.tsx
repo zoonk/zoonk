@@ -38,7 +38,7 @@ export async function ProgressEmptyState({
       </Empty>
       <BottomBar>
         <BottomBarActions>
-          <EnterLink href={getMenu("today").url}>{t("Today")}</EnterLink>
+          <EnterLink href={getMenu("learn").url}>{t("Start a lesson")}</EnterLink>
         </BottomBarActions>
       </BottomBar>
     </>

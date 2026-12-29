@@ -88,6 +88,8 @@ const operations = new Map<string, string>([
   ["goals/:id/skills/:id/outline/generations", "POST"],
   ["goals/:id/skills/:id/outline", "GET"],
   ["goals/:id/speaking-paper", "GET"],
+  ["goals/:id/stages/:stageId", "GET"],
+  ["goals/:id/stages", "GET"],
   ["goals/:id/stop-skips", "POST"],
   ["goals/:id/stops", "POST"],
   ["goals/:id/subjects/:subjectKey/questions", "GET,POST"],
@@ -110,6 +112,7 @@ const operations = new Map<string, string>([
   ["language-conversations/:id", "GET"],
   ["language-conversations", "POST"],
   ["language-units/:id", "GET"],
+  ["learn", "GET"],
   ["lessons/:id/questions", "GET,POST"],
   ["library/lessons/:id/clock", "POST"],
   ["library/lessons/:id/completions", "POST"],
@@ -174,6 +177,10 @@ function segment(value: string, index: number, parts: string[]) {
 
   if (parent === "brands") {
     return ":brandSlug";
+  }
+
+  if (parent === "stages") {
+    return ":stageId";
   }
 
   if (parent === "subjects") {

@@ -22,7 +22,7 @@ type Finished = Extract<PlacementFinishOutcome, { status: "finished" }>;
 /**
  * Where the test starts the learner. `course` draws the course's bar and is null when the result
  * exists before the plan does; `changeId` is null when nothing was skipped, so there is no Undo.
- * `saved`: a past test's result opened from the Plan, whose main action only goes back.
+ * `saved`: a past test's result opened from All stages, whose main action only goes back.
  */
 export type PlacementResultPhase = Pick<PlacementResult, "course" | "nextLesson" | "stage"> & {
   attemptId: string;
@@ -154,7 +154,7 @@ function toClosedPhase({
 }
 
 /**
- * On the Plan, a learner who took a test and hasn't asked for another opens its result, where a
+ * On All stages, a learner who took a test and hasn't asked for another opens its result, where a
  * new test is offered while one can start.
  * `asked`: the learner already chose the test, so it's waited for instead of offered again.
  * `attemptId`: the test the learner was in. A read that finds it closed, such as after another

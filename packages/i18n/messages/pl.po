@@ -649,6 +649,12 @@ msgctxt "9kPajz"
 msgid "Create your free account to continue."
 msgstr "Załóż bezpłatne konto, by kontynuować."
 
+#. Opens the words to say aloud again; "them" is the words
+#. Button that opens the words to say aloud again; "them" is those words.
+msgctxt "9oOLxm"
+msgid "Say them"
+msgstr "Powiedz je"
+
 #. Row with an exam's dates over several days
 #. An exam's dates when it takes several days.
 msgctxt "9sBVj-"
@@ -919,6 +925,11 @@ msgctxt "Fg3nhH"
 msgid "{arg1} (not heard)"
 msgstr "{arg1} (nie usłyszano)"
 
+#. Under Today's title once the exam's day passed, over the bar's two answers
+msgctxt "FhyeVO"
+msgid "Your exam is over."
+msgstr "Twój egzamin już się skończył."
+
 #. A medal of the Fights won trophy not reached yet, with the wins it needs.
 msgctxt "Fx1U2c"
 msgid "{count, plural, one {{arg1} win} other {{arg1} wins}}"
@@ -1154,6 +1165,12 @@ msgctxt "KaBSk2"
 msgid "Not quite: {arg1}"
 msgstr "Niezupełnie: {arg1}"
 
+#. Last row of a short list of lessons: what comes after them. The argument is a chapter's or a topic's title, like "Then: Picking dividend payers".
+#. The last, quiet row of a list of lessons: %1$s names what the lessons after these teach.
+msgctxt "Kd5yQk"
+msgid "Then: {arg1}"
+msgstr "Potem: {arg1}"
+
 #. How many handwritten lines the typed answer would take, of the question's limit, such as "about 23 of 30 lines".
 msgctxt "KiVjR7"
 msgid "{count, plural, one {about {arg1} of {arg2} line} other {about {arg1} of {arg2} lines}}"
@@ -1221,6 +1238,11 @@ msgstr "Dowiesz się, jak ci poszło do tej pory."
 msgctxt "Lly616"
 msgid "By continuing, you agree to our {arg1} and {arg2}."
 msgstr "Kontynuując, akceptujesz nasze zasady: {arg1} i {arg2}."
+
+#. Opens the exam to add the official result
+msgctxt "LnZBoq"
+msgid "Add your result"
+msgstr "Dodaj swój wynik"
 
 #. A rounded gap in years, like "about 2,000 years".
 msgctxt "MCjMuK"
@@ -1771,10 +1793,10 @@ msgctxt "VTT__O"
 msgid "Review: no more answers can change."
 msgstr "Przegląd: nie możesz już zmieniać odpowiedzi."
 
-#. TalkBack's state for a lesson the learner studied before, offered on Today to study again.
-msgctxt "VbiBi3"
-msgid "To study again"
-msgstr "Do ponownej nauki"
+#. Pausing a goal keeps its progress
+msgctxt "VWGZn9"
+msgid "Pause one in your Plan, or subscribe to study more at once."
+msgstr "Wstrzymaj jeden cel w Planie lub wykup subskrypcję, żeby realizować więcej naraz."
 
 #. Sends push reminders to this device instead of the one chosen before
 #. Push reminders go to another of the learner's devices; this one can take over.
@@ -1816,10 +1838,6 @@ msgstr "{arg1}:"
 msgctxt "Wah6a6"
 msgid "Day"
 msgstr "Dzień"
-
-msgctxt "Wg-MWl"
-msgid "Go to the chapter’s next lesson"
-msgstr "Przejdź do następnej lekcji w rozdziale"
 
 #. Guidance when a course or chapter cannot be found.
 msgctxt "WxGxua"
@@ -2418,11 +2436,6 @@ msgstr "Twoja sesja nadal jest aktywna. Sprawdź połączenie z internetem i s
 msgctxt "fJC6-j"
 msgid "Phrases you can use"
 msgstr "2 zwroty do wykorzystania"
-
-#. Read aloud for one of the numbered parts of a learning plan, each about ten lessons long: %1$s its number, %2$s its lessons done, %3$s its lessons.
-msgctxt "fOa1WF"
-msgid "{count, plural, one {Stage {arg1}, {arg2} of {arg3} lesson} other {Stage {arg1}, {arg2} of {arg3} lessons}}"
-msgstr "{count, plural, one {Etap {arg1}, {arg2} z {arg3} lekcji} few {Etap {arg1}, {arg2} z {arg3} lekcji} many {Etap {arg1}, {arg2} z {arg3} lekcji} other {Etap {arg1}, {arg2} z {arg3} lekcji}}"
 
 #. How to say a sentence when the microphone is off
 msgctxt "fP0OvU"
@@ -3198,6 +3211,11 @@ msgstr "później dzisiaj"
 msgctxt "wl_bDZ"
 msgid "−{arg1} to −{arg2}"
 msgstr "−{arg1} do −{arg2}"
+
+#. Under Today's title in an exam's last weeks: the exam's name, like ENEM, and the days until it
+msgctxt "wp2p3T"
+msgid "{arg1} in {count, plural, one {# day} other {# days}}"
+msgstr "{arg1} za {count, plural, one {# dzień} other {# dni}}"
 
 msgctxt "wq4wgU"
 msgid "{count, plural, one {{arg1} across {arg2} answer} other {{arg1} across {arg2} answers}}"

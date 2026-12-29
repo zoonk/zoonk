@@ -44,7 +44,7 @@ async function MockChooserContent() {
   }
 
   if (result.status !== "ready") {
-    redirect({ href: "/today", locale });
+    redirect({ href: "/learn", locale });
     return null;
   }
 

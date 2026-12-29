@@ -53,7 +53,7 @@ export function GuestLessonPlayer({
 }) {
   const goal = fit?.course?.title ?? props.lesson.title;
   // Back on this page the finished lesson would start over, as if nothing had been saved.
-  const signUpHref = useSignUpHref("/today");
+  const signUpHref = useSignUpHref("/learn");
 
   const endingSlots = useMemo(
     () =>

@@ -172,18 +172,6 @@ msgid "Start a new goal"
 msgstr "Start a new goal"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(stats)/_components/progress-empty-state.tsx
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "zWgbGg"
-msgid "Today"
-msgstr "Today"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-msgctxt "fz0z4c"
-msgid "Plan"
-msgstr "Plan"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 msgctxt "1L2nnA"
 msgid "Buddy"
 msgstr "Buddy"
@@ -935,6 +923,12 @@ msgctxt "EpdL-z"
 msgid "They show up after your first lesson."
 msgstr "They show up after your first lesson."
 
+#: src/app/[lang]/(app)/(stats)/_components/progress-empty-state.tsx
+#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "mv7893"
+msgid "Start a lesson"
+msgstr "Start a lesson"
+
 #: src/app/[lang]/(app)/(stats)/_components/stats-nav.tsx
 #: src/lib/public/public-labels.ts
 msgctxt "9uOFF3"
@@ -1042,6 +1036,11 @@ msgstr "{count, plural, one {Full on # day} other {Full on # days}}"
 msgctxt "0i1UHO"
 msgid "Energy by day"
 msgstr "Energy by day"
+
+#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
+msgctxt "zWgbGg"
+msgid "Today"
+msgstr "Today"
 
 #. [energy-level] The buddy's Energy now, as a big number, such as “72% today”.
 #: src/app/[lang]/(app)/(stats)/energy/energy-today.tsx
@@ -1265,11 +1264,6 @@ msgstr "Your belt, Energy, days studied, right answers and when you do best."
 msgctxt "CjJYVQ"
 msgid "Days studied"
 msgstr "Days studied"
-
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "mv7893"
-msgid "Start a lesson"
-msgstr "Start a lesson"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/library-lesson-page.tsx
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx

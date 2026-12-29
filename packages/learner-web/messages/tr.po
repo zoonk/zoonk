@@ -689,14 +689,14 @@ msgctxt "2yz8Wb"
 msgid "The Trickster"
 msgstr "Hilebaz"
 
+#. The name of the app's home, where the learner's next lesson is. A verb.
 #: src/checkpoint/checkpoint-page.tsx
 #: src/components/learn/not-found-words.tsx
+#: src/home/home-page.tsx
 #: src/session/session-page.tsx
-#: src/today/today-goal-paused.tsx
-#: src/today/today-page.tsx
-msgctxt "zWgbGg"
-msgid "Today"
-msgstr "Bugün"
+msgctxt "learnPage"
+msgid "Learn"
+msgstr ""
 
 #. Over the numbered courses that teach one product to someone who has it. {product} is its name, like “Halden Pump”.
 #: src/company/academy-parts.tsx
@@ -1201,8 +1201,8 @@ msgstr "Bir hedefle başla"
 
 #. Under the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot.
 #: src/frame/learn-no-goal.tsx
+#: src/home/home-goal-paused.tsx
 #: src/onboarding/course-start-screen.tsx
-#: src/today/today-goal-paused.tsx
 msgctxt "Q25Oon"
 msgid "New goal"
 msgstr "Yeni hedef"
@@ -1236,11 +1236,6 @@ msgstr "Konuşma"
 msgctxt "cSY-ZN"
 msgid "Your lessons"
 msgstr "Derslerin"
-
-#: src/frame/learn-sidebar-learner.tsx
-msgctxt "UTFsoN"
-msgid "Study"
-msgstr "Çalışma"
 
 #: src/frame/learn-sidebar-learner.tsx
 msgctxt "tKMlOc"
@@ -1313,6 +1308,75 @@ msgctxt "BCauSf"
 msgid "Patterns"
 msgstr "Eğilimler"
 
+#: src/home/home-goal-paused.tsx
+msgctxt "PcSnMu"
+msgid "You finished your {goal} goal."
+msgstr "{goal} hedefini tamamladın."
+
+#. [status] Learn's title while the learner's goal is paused.
+#: src/home/home-goal-paused.tsx
+msgctxt "C2iTEH"
+msgid "Paused"
+msgstr "Duraklatıldı"
+
+#: src/home/home-page.tsx
+msgctxt "Iqgfb9"
+msgid "Quick explanation"
+msgstr "Kısa açıklama"
+
+#: src/home/home-page.tsx
+#: src/home/home-setup.tsx
+#: src/lesson/wait-lesson-player.tsx
+#: src/onboarding/course-start-screen.tsx
+msgctxt "acrOoz"
+msgid "Continue"
+msgstr "Devam et"
+
+#: src/home/home-page.tsx
+msgctxt "NXFDdl"
+msgid "Your next lessons, reviews and practice for your goal."
+msgstr "Hedefin için sıradaki derslerin, tekrarların ve alıştırmaların."
+
+#: src/home/home-setup.tsx
+msgctxt "TZTNNl"
+msgid "See your result"
+msgstr "Sonucunu gör"
+
+#: src/home/home-setup.tsx
+msgctxt "1OPoDO"
+msgid "Your test result is ready"
+msgstr "Test sonucun hazır"
+
+#: src/home/home-setup.tsx
+msgctxt "G9nQHt"
+msgid "Continue your test"
+msgstr "Testine devam et"
+
+#: src/home/reminder-goal-notice.tsx
+msgctxt "GdIZ3t"
+msgid "Your study reminder was for {goal}."
+msgstr "Çalışma hatırlatıcın {goal} hedefi içindi."
+
+#: src/home/reminder-goal-notice.tsx
+msgctxt "n1Whvj"
+msgid "Switch"
+msgstr "Değiştir"
+
+#: src/home/reminder-goal-notice.tsx
+msgctxt "o1VjoE"
+msgid "We couldn’t switch goals. Try again."
+msgstr "Hedefini değiştiremedik. Tekrar dene."
+
+#: src/home/unfinished-goal-row.tsx
+msgctxt "_pSoTA"
+msgid "A goal you started"
+msgstr "Başladığın bir hedef"
+
+#: src/home/unfinished-goal-row.tsx
+msgctxt "NEmX0O"
+msgid "You didn’t finish setting this up."
+msgstr "Bu hedefi oluşturmayı tamamlamadın."
+
 #: src/lesson/guest-lesson-player.tsx
 msgctxt "iRb1ZD"
 msgid "Learn something else"
@@ -1354,15 +1418,6 @@ msgstr "Bu ders hakkında"
 msgctxt "iCO2M8"
 msgid "Writing lesson 1"
 msgstr "1. ders hazırlanıyor"
-
-#: src/lesson/wait-lesson-player.tsx
-#: src/onboarding/course-start-screen.tsx
-#: src/today/today-page.tsx
-#: src/today/today-setup.tsx
-#: src/today/unfinished-goal-link.tsx
-msgctxt "acrOoz"
-msgid "Continue"
-msgstr "Devam et"
 
 #: src/lib/belt-label.ts
 msgctxt "_6Vlf7"
@@ -1524,8 +1579,9 @@ msgctxt "u5_tO9"
 msgid "What you’ll study until your goal, and what it covers."
 msgstr "Hedefine ulaşana kadar neler çalışacağın ve hedefinin neleri kapsadığı."
 
+#. The name of the app's page that lists what to practice: mistakes, mock exams, calls and past lessons.
 #: src/practice/practice-page.tsx
-msgctxt "KV-O0y"
+msgctxt "practicePage"
 msgid "Practice"
 msgstr ""
 
@@ -1627,67 +1683,6 @@ msgstr "Bu ünite"
 msgctxt "ZP9lOu"
 msgid "{language} {level}"
 msgstr "{language} {level}"
-
-#: src/today/reminder-goal-notice.tsx
-msgctxt "GdIZ3t"
-msgid "Your study reminder was for {goal}."
-msgstr "Çalışma hatırlatıcın {goal} hedefi içindi."
-
-#: src/today/reminder-goal-notice.tsx
-msgctxt "n1Whvj"
-msgid "Switch"
-msgstr "Değiştir"
-
-#: src/today/reminder-goal-notice.tsx
-msgctxt "o1VjoE"
-msgid "We couldn’t switch goals. Try again."
-msgstr "Hedefini değiştiremedik. Tekrar dene."
-
-#: src/today/today-goal-paused.tsx
-msgctxt "PcSnMu"
-msgid "You finished your {goal} goal."
-msgstr "{goal} hedefini tamamladın."
-
-#. [status] Today's title while the learner's goal is paused.
-#: src/today/today-goal-paused.tsx
-msgctxt "C2iTEH"
-msgid "Paused"
-msgstr "Duraklatıldı"
-
-#: src/today/today-page.tsx
-msgctxt "Iqgfb9"
-msgid "Quick explanation"
-msgstr "Kısa açıklama"
-
-#: src/today/today-page.tsx
-msgctxt "NXFDdl"
-msgid "Your next lessons, reviews and practice for your goal."
-msgstr "Hedefin için sıradaki derslerin, tekrarların ve alıştırmaların."
-
-#: src/today/today-setup.tsx
-msgctxt "TZTNNl"
-msgid "See your result"
-msgstr "Sonucunu gör"
-
-#: src/today/today-setup.tsx
-msgctxt "1OPoDO"
-msgid "Your test result is ready"
-msgstr "Test sonucun hazır"
-
-#: src/today/today-setup.tsx
-msgctxt "G9nQHt"
-msgid "Continue your test"
-msgstr "Testine devam et"
-
-#: src/today/unfinished-goal-notice.tsx
-msgctxt "_pSoTA"
-msgid "A goal you started"
-msgstr "Başladığın bir hedef"
-
-#: src/today/unfinished-goal-notice.tsx
-msgctxt "NEmX0O"
-msgid "You didn’t finish setting this up."
-msgstr "Bu hedefi oluşturmayı tamamlamadın."
 
 #: src/your-lessons/lessons-page.tsx
 msgctxt "6i9xFK"

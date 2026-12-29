@@ -60,7 +60,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[host]/[lan
       <head>
         <SignedInHintScript />
         <UsageNoticeScript />
-        <InlineScript script={timeZoneCookieScript(["/today", "/session"])} />
+        <InlineScript script={timeZoneCookieScript(["/learn", "/session"])} />
         <SidebarStateScript />
         <KeepTypingScript />
         <PendingLinkScript />

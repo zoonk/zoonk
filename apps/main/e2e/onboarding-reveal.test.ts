@@ -135,7 +135,7 @@ test.describe("Placement and the plan", () => {
 
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
-    await expect(page).toHaveURL(/\/today$/u);
+    await expect(page).toHaveURL(/\/learn$/u);
 
     const [attempts, saved] = await Promise.all([
       db.$count(

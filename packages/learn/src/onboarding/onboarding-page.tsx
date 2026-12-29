@@ -10,7 +10,7 @@ import { useOnboardingScreen } from "./onboarding-host";
 
 const RAIL_CLASS = "hidden min-[72rem]:flex";
 
-/** A screen inside another page, such as Today: that page's header over the screen, its rail beside. */
+/** A screen inside another page, such as Learn: that page's header over the screen, its rail beside. */
 export function OnboardingSectionPage({
   bottomBar,
   children,

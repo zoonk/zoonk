@@ -32,7 +32,7 @@ import { RelatedCourses } from "./related-courses";
 
 const START_FAILED = "startFailed";
 
-/** The same press as Today's and the story's: a course's next level is a new goal, a language's a higher aim. */
+/** The same press as Learn's and the story's: a course's next level is a new goal, a language's a higher aim. */
 function KeepGoingAction({
   offer,
   startNextLevel,
@@ -116,7 +116,7 @@ function StudyNextActions({
   );
 }
 
-/** A finished goal's way on, the offer Today leads with, beside the certificate it earned. */
+/** A finished goal's way on, the offer Learn leads with, beside the certificate it earned. */
 export function StudyNextSuggestion({
   certificates,
   courseHref,

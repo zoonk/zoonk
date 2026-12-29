@@ -22,6 +22,6 @@ export async function skipAlphabetAction(goalId: unknown): Promise<boolean> {
   }
 
   revalidatePath("/[lang]/plan", "page");
-  revalidatePath("/[lang]/today", "page");
+  revalidatePath("/[lang]/learn", "page");
   return true;
 }

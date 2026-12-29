@@ -139,7 +139,7 @@ export function StartClient({
   const menuStartsGoal = useMenuStartsGoal();
 
   const flow = (
-    <ReadyLessons firstPage={readyLessons} origin={embedded ? "/today" : "/start"}>
+    <ReadyLessons firstPage={readyLessons} origin={embedded ? "/learn" : "/start"}>
       <StartProviders allowance={allowance} learner={learner} refresh={refreshPages}>
         <GenerationFollowerProvider follower={WorkflowRunFollower}>
           <div className="contents" ref={page}>

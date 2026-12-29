@@ -4,7 +4,7 @@ import { type ChapterLessonView } from "@zoonk/core/view-models/chapter/chapter-
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useFormatDuration } from "../_utils/time-format";
-import { DayMeter, type DaySegmentState } from "../today/day-segments";
+import { DayMeter, type DaySegmentState } from "./day-segments";
 import { getPlanLessons } from "./lesson-list";
 import { DoneMark } from "./status-mark";
 

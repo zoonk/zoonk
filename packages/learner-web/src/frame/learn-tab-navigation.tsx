@@ -22,7 +22,7 @@ import { useTabMissions } from "../lib/learn/tab-missions-provider";
 import { type LearnerSummaryState } from "../lib/learner/learner-snapshot";
 import { VisitorSideLinks } from "./learn-sidebar-learner";
 
-const TAB_ROOTS = new Set<string>(["buddy", "jobs", "news", "practice", "products", "today"]);
+const TAB_ROOTS = new Set<string>(["buddy", "jobs", "learn", "news", "practice", "products"]);
 
 function useIsOnboarding(): boolean {
   return useSelectedLayoutSegments().includes("(onboarding)");
@@ -58,8 +58,8 @@ function useFrameTabs(learner: LearnerSummaryState): TabsProps {
 
 const UNREAD: LearnerSummaryState = { status: "not-loaded" };
 
-function CurrentSideTabs({ buddy, missions }: TabsProps) {
-  return <LearnSideNavigation activeTab={useActiveTab()} buddy={buddy} missions={missions} />;
+function CurrentSideTabs(tabs: TabsProps & { listsPractice: boolean }) {
+  return <LearnSideNavigation {...tabs} activeTab={useActiveTab()} />;
 }
 
 /** Onboarding has no tab bar: until the plan exists the tabs would only lead to a half-made one. */
@@ -87,11 +87,13 @@ const ONBOARDING_FIRST_PAINT_CLASS =
 
 /** A page with its own id has a path only known once it's open, so the tabs are unmarked until then. */
 function LearnerSideTabs({ learner }: { learner: LearnerSummaryState }) {
-  const { buddy, missions } = useFrameTabs(learner);
+  const { company } = useLearnerSite();
+  // A company's sidebar lists its own pages there instead.
+  const tabs = { ...useFrameTabs(learner), listsPractice: !company };
 
   return (
-    <Suspense fallback={<LearnSideNavigation activeTab={null} buddy={buddy} missions={missions} />}>
-      <CurrentSideTabs buddy={buddy} missions={missions} />
+    <Suspense fallback={<LearnSideNavigation {...tabs} activeTab={null} />}>
+      <CurrentSideTabs {...tabs} />
     </Suspense>
   );
 }

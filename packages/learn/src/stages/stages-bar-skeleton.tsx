@@ -10,7 +10,7 @@ export function StagesBarSkeleton() {
 
   return (
     <LearnPageBar
-      back={{ href: routes.today }}
+      back={{ href: routes.learn }}
       heading={<Skeleton className="h-4 w-36 max-w-full rounded-md" />}
     >
       <Skeleton className="h-9 w-24 rounded-lg" />

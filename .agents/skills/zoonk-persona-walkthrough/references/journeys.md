@@ -10,9 +10,9 @@ For each surface the change reaches, walk the main path and the unhappy paths th
 - The goal understanding or the plan takes long: can they tell it's working, and about how long?
 - A guest signs up in the middle: nothing typed is lost.
 
-## Today and blocks
+## Learn and its stages
 
-- Day one, then the next morning, then back after three days away: the same Today, with nothing owed.
+- Day one, then the next morning, then back after three days away: the same Learn, with nothing owed.
 - Leaves midway and comes back; studies on the phone after starting on the laptop.
 - Lessons not ready yet; a block's last lesson through a reload, then the next block; a mock or a test next, skipped; one 5-minute lesson and nothing else that day.
 - A device in a different time zone from the goal's.

@@ -1,58 +1,12 @@
 "use client";
 
 import { type GoalNumber } from "@zoonk/core/plans/goal-number-contract";
-import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { GoalRing } from "../_components/goal-ring";
-import { useFormatProgressShare } from "../_utils/percent";
+import { GoalPercent } from "../_components/goal-percent";
 import { useLearnRoutes } from "../learn-context";
 import { PLAN_TITLE_ID } from "../plan/plan-context";
 import { LearnPageBar } from "../shell/learn-bar";
 import { type GoalStanding, StandingSheet } from "./standing-sheet";
-
-const NUMBER_CLASS =
-  "text-success-text flex h-11 shrink-0 items-center gap-1.5 text-sm font-semibold tabular-nums";
-
-function NumberContent({ progress }: { progress: GoalNumber }) {
-  const t = useExtracted();
-  const share = useFormatProgressShare()(progress.value);
-  const { level } = progress;
-
-  return (
-    <>
-      {/* On a small phone the ring gives its room to the goal's name. */}
-      <GoalRing
-        className={level ? "@max-[23rem]/page-bar:hidden" : "@max-[22rem]/page-bar:hidden"}
-        share={progress.value}
-        size="key"
-      />
-      <span aria-hidden="true">
-        {level
-          ? t({
-              description:
-                "Beside a language goal's name: how much of its current level is done, such as “A1 27%”.",
-              message: "{level} {percent}",
-              values: { level, percent: share },
-            })
-          : share}
-      </span>
-      <span className="sr-only">
-        {level
-          ? t({
-              description:
-                "Read aloud for how much of a language plan's level is done, such as “27% of A1 done”.",
-              message: "{percent} of {level} done",
-              values: { level, percent: share },
-            })
-          : t({
-              description: 'How much of the plan is done. {percent} is like "3%".',
-              message: "{percent} done",
-              values: { percent: share },
-            })}
-      </span>
-    </>
-  );
-}
 
 /** How much of the goal is done. It opens what the number counts. */
 function StagesNumber({
@@ -66,24 +20,31 @@ function StagesNumber({
 }) {
   const [open, setOpen] = useState(false);
 
+  const percent = (
+    <GoalPercent
+      className="text-sm"
+      progress={progress}
+      // On a small phone the ring gives its room to the goal's name.
+      ringClassName={
+        progress.level ? "@max-[23rem]/page-bar:hidden" : "@max-[22rem]/page-bar:hidden"
+      }
+    />
+  );
+
   if (!standing) {
-    return (
-      <span className={NUMBER_CLASS}>
-        <NumberContent progress={progress} />
-      </span>
-    );
+    return percent;
   }
 
   return (
     <>
       <button
         aria-haspopup="dialog"
-        className={`${NUMBER_CLASS} hover:bg-muted/70 held-pressed:bg-muted focus-visible:ring-ring/50 -mx-2 rounded-lg px-2 transition-colors outline-none focus-visible:ring-[3px]`}
+        className="hover:bg-muted/70 held-pressed:bg-muted focus-visible:ring-ring/50 -mx-2 flex h-11 shrink-0 items-center rounded-lg px-2 transition-colors outline-none focus-visible:ring-[3px]"
         data-slot="stages-number"
         onClick={() => setOpen(true)}
         type="button"
       >
-        <NumberContent progress={progress} />
+        {percent}
       </button>
       <StandingSheet
         levelTest={levelTest}
@@ -117,7 +78,7 @@ export function StagesBar({
 
   return (
     <LearnPageBar
-      back={{ href: routes.today }}
+      back={{ href: routes.learn }}
       heading={
         <>
           <h1

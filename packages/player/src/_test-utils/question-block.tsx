@@ -106,7 +106,7 @@ export function openQuestionBlock({
         sayIt: null,
         trueFalseLabels: "trueFalse",
       }}
-      exitHref="/today"
+      exitHref="/learn"
     />,
   );
 
@@ -146,7 +146,7 @@ export function openSayItBlock({
         sayIt,
         trueFalseLabels: "trueFalse",
       }}
-      exitHref="/today"
+      exitHref="/learn"
       renderSayIt={(props) => <SayItStep {...props} actions={actions} runCode={vi.fn()} />}
     />,
   );

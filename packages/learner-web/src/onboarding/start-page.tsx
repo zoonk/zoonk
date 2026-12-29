@@ -108,7 +108,7 @@ async function StartContent({ searchParams }: RouteProps) {
 
   return (
     <OnboardingPage
-      backHref={hasSession ? "/today" : "/"}
+      backHref={hasSession ? "/learn" : "/"}
       barEnd={hasSession ? null : <LoginBarLink className="lg:hidden" edge="end" />}
     >
       <Client
@@ -136,7 +136,7 @@ export function StartPage(props: RouteProps) {
   return (
     <Suspense
       fallback={
-        <OnboardingPage backHref="/today">
+        <OnboardingPage backHref="/learn">
           <Suspense fallback={<StartEntrySkeleton />}>
             <StartSkeleton />
           </Suspense>

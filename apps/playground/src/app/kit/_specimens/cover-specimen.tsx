@@ -105,7 +105,7 @@ const SHOTS: Readonly<Record<string, Shot>> = {
   },
   trickster: {
     action: "Fight",
-    line: "“Think you know light? Show me.”",
+    line: "“Think you know it? Show me.”",
     subject: { kind: "challenge" },
     title: "The Trickster",
   },
@@ -166,7 +166,7 @@ export function CoverSpecimen({ state }: { state: string }) {
           <Shown shot={shot} />
           <StageLessons className="mt-4 lg:mt-6">
             {lessons.map((lesson) => (
-              <StageLesson href="#lesson" key={lesson.title} {...lesson} />
+              <StageLesson open={{ href: "#lesson" }} key={lesson.title} {...lesson} />
             ))}
           </StageLessons>
         </div>

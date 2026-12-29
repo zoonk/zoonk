@@ -229,10 +229,15 @@ export async function createStudySet({
   return { chapters, goal, lesson, plan, user };
 }
 
-export function findTodayStart(page: Page) {
-  const name = /^(?:Start|Continue)$/u;
+export function findLearnStart(page: Page) {
+  const name = /^(?:Start|Continue|Fight)$/u;
   const main = page.getByRole("main");
   return main.getByRole("button", { name }).or(main.getByRole("link", { name }));
+}
+
+/** What Learn puts first: the lesson, mock or fight its one button starts. */
+export function findLearnCover(page: Page, name: RegExp | string) {
+  return page.getByRole("main").getByRole("heading", { level: 2, name });
 }
 
 /** A daily review under way with every question answered: only Finish is left. */

@@ -112,6 +112,7 @@ export const instant = {
         scenarioId: null,
         session: null,
         skill: null,
+        stage: null,
         status: null,
         stop: null,
         stripe_checkout: null,
@@ -167,7 +168,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
     <html className={FONT_VARIABLES} lang={locale} suppressHydrationWarning>
       <head>
         <SignedInHintScript />
-        <InlineScript script={timeZoneCookieScript(["/today", "/session"])} />
+        <InlineScript script={timeZoneCookieScript(["/learn", "/session"])} />
         <UsageNoticeScript />
         <AppBannerScript />
         <SidebarStateScript />

@@ -52,7 +52,7 @@ async function createAsGuest(
 
 /**
  * See plan counts the plan seen as the reveal opens in place. The address says so first, so the
- * goal's page read again after the save keeps the reveal instead of sending a seen plan to Today.
+ * goal's page read again after the save keeps the reveal instead of sending a seen plan to Learn.
  */
 function keepRevealOpen(goalId: string) {
   const url = new URL(globalThis.location.href);
@@ -120,7 +120,7 @@ export const WEB_ONBOARDING_ACTIONS: OnboardingActions = {
 const WEB_ONBOARDING_ROUTES = {
   focusTest: getGoalFocusTestHref,
   lesson: ({ goalId, lessonId }) => getGoalLessonHref({ lessonId, place: { goalId } }),
-  today: "/today",
+  today: "/learn",
 } satisfies Omit<OnboardingRoutes, "signUp">;
 
 export function useWebOnboardingRoutes(): OnboardingRoutes {

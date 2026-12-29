@@ -6,7 +6,7 @@ import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 
 /**
- * Expires the learner's goal reads, so the Today the browser kept is read again before it opens.
+ * Expires the learner's goal reads, so the Learn the browser kept is read again before it opens.
  * Null when it wasn't saved; the first press can finish an onboarding mission.
  */
 export async function markPlanRevealedAction(

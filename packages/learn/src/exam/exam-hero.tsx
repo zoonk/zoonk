@@ -100,7 +100,7 @@ function DayLeaves() {
   );
 }
 
-/** Only in the last 30 days, as Today says it: before then the date is the fact, never a count. */
+/** Only in the last 30 days, as Learn says it: before then the date is the fact, never a count. */
 function Countdown() {
   const t = useExtracted();
   const { exam } = useExamScreen();

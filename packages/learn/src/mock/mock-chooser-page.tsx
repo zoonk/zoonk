@@ -130,7 +130,7 @@ function ChooserMainAction({
 
   if (preparing) {
     return (
-      <EnterLink className={DETAIL_PRIMARY_CLASS} href={routes.today} size="lg">
+      <EnterLink className={DETAIL_PRIMARY_CLASS} href={routes.learn} size="lg">
         {t("Keep studying")}
       </EnterLink>
     );
@@ -159,7 +159,7 @@ export function ChooserBar({
   onStart,
   ...props
 }: ChooserBarProps & {
-  /** The picked option waits for an exam choice, which its row names: the way on is Today's question. */
+  /** The picked option waits for an exam choice, which its row names: the way on is Learn's question. */
   choose?: readonly string[] | null;
   disabled: boolean;
   onStart: () => void;

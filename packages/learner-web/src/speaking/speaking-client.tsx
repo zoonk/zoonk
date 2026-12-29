@@ -22,7 +22,7 @@ export function SpeakingClient({
 
   return (
     <SpeakingPracticeScreen
-      backHref="/today"
+      backHref="/learn"
       calls={calls}
       history={history}
       more={(cursor) => loadCalls({ cursor, goalId: calls.goalId })}

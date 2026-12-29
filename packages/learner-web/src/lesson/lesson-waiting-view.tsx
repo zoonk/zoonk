@@ -29,7 +29,7 @@ export function LessonWaitingView({
         <LazyLessonWaiting
           goalId={goalId}
           alternative={state?.alternative ?? null}
-          exitHref={inSession ? "/today" : (origin ?? "/")}
+          exitHref={inSession ? "/learn" : (origin ?? "/")}
           lesson={lesson}
           saved={state?.status ?? null}
           setAside={state?.setAside ?? false}

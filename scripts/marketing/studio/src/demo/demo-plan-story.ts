@@ -4,59 +4,39 @@ import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { type ExampleLessons } from "@/lib/public/examples/example-set";
 import { getLocaleExampleSet } from "@/lib/public/examples/locale-example-sets";
 import { type SolutionSlug } from "@/lib/public/marketing-pages";
-import goalNextFixtures from "@zoonk/core/fixtures/goal-next.json";
-import todayFixtures from "@zoonk/core/fixtures/today.json";
-import { type GoalStop, goalNextSchema } from "@zoonk/core/stops/goal-next-contract";
-import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
-import { todayViewSchema } from "@zoonk/core/view-models/today/today-contract";
+import fixtures from "@zoonk/core/fixtures/learn.json";
+import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
+import { type GoalLearnView } from "@zoonk/core/view-models/learn/get-learn";
+import { learnViewSchema } from "@zoonk/core/view-models/learn/learn-contract";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getExtracted } from "next-intl/server";
 
-/** A plan's next lessons, as the learner's Today shows them: done, next, after. */
+/** A plan's next lessons, as the learner's Learn shows them: done, next, after. */
 type DemoPlan = { goal: string; lessons: ExampleLessons };
 
 type PlanSolution = Exclude<SolutionSlug, "exam-prep">;
 
-/** A unit's call, as long as the example call (`demo-call-story.ts`) lasts. */
-const CALL_MINUTES = 3;
-
 /** What ends the stage: its fight or a language unit's call. */
 type DemoStageEnd = "call" | "trickster";
 
-/** A long task Today serves alone, between blocks: a mock or an essay. */
+/** A long task that comes before the lessons: a mock or an essay. */
 type DemoLongTask = "essay" | "mock";
 
-/** What Today shows after the block's lessons, or alone. */
+/** What closes the stage after its lessons, or comes before them. */
 type DemoSetEnd = "call" | DemoLongTask;
-
-/** Lessons studied in the stage before a block that ends it, so its three lessons finish the stage. */
-const LESSONS_BEFORE_STAGE_END = 6;
-
-/** Lessons studied in the stage when a long task comes up, between its blocks. */
-const LESSONS_BEFORE_LONG_TASK = 5;
 
 function isLongTask(end: DemoSetEnd | undefined): end is DemoLongTask {
   return end === "essay" || end === "mock";
 }
 
-/** Lessons studied in the stage before Today's block: none before a block that only starts it. */
-function getLessonsBefore(end: DemoSetEnd | undefined): number {
-  if (isLongTask(end)) {
-    return LESSONS_BEFORE_LONG_TASK;
-  }
-
-  return end ? LESSONS_BEFORE_STAGE_END : 0;
-}
-
 /**
- * The Today every platform's tests draw (core's `today.json`, a learner partway through a block),
- * with this example's lessons in it: the stage it sits in, the first lesson done, the second next,
- * the third after it. `end` puts a unit's call after them, the block that ends the stage, or serves
- * a mock or an essay alone, as Today does a long task. `stageEnd` is what ends
- * the stage: a language plan's ends with a call. `mistakes` shows a stage's start instead (core's
- * `mistakes-waiting`): nothing done yet, the day's ten mistakes beside what's next.
+ * The Learn every platform's tests draw (core's `learn.json`, a learner partway through a stage),
+ * with this example's lessons in it: the first done, the second next, the third after it. `end`
+ * closes the stage with a unit's call, or puts a mock or an essay first, as Learn does once one is
+ * due. `stageEnd` is what closes a group: a language plan's ends with a call. `mistakes` offers the
+ * day's ten mistakes under the stage.
  */
-export function toToday(
+export function toLearn(
   { goal, lessons }: DemoPlan,
   {
     end,
@@ -70,86 +50,57 @@ export function toToday(
     mockQuestions?: number;
     stageEnd?: DemoStageEnd;
   } = {},
-): GoalTodayView {
-  const fixture = todayFixtures["mid-block"];
-  const base = todayViewSchema.parse(fixture);
-  const next = goalNextSchema.parse(mistakes ? goalNextFixtures["mistakes-waiting"] : fixture.next);
+): GoalLearnView {
+  const base = learnViewSchema.parse(fixtures[mistakes ? "mistakes-waiting" : "mid-stage"]);
+  const { road, stage } = base;
 
-  const stage = "stage" in next ? next.stage : null;
-  const stageFinish = stage?.end;
-
-  if (next.status !== "study" || !stage || !stageFinish) {
-    throw new Error("The Today fixture has no block in a stage");
+  if (!road || !stage) {
+    throw new Error("The Learn fixture has no stage on a road");
   }
 
-  const lessonStops = next.block.stops.map((stop, index) => ({
-    ...stop,
-    summary: null,
-    title: lessons.titles[index] ?? stop.title,
+  // An example's lessons have no pictures of their own, and the fixture's are another subject's.
+  const stops = stage.stops
+    .slice(0, lessons.titles.length)
+    .map((stop, index) => ({
+      ...stop,
+      line: null,
+      picture: null,
+      summary: null,
+      title: lessons.titles[index] ?? stop.title,
+    }));
+
+  const closers = road.stages.map((item) => ({
+    ...item,
+    closer: item.closer && { ...item.closer, kind: stageEnd },
+    title: item.id === stage.id ? lessons.title : item.title,
   }));
-
-  const [template] = lessonStops;
-
-  const stops: GoalStop[] =
-    end === "call" && template
-      ? [
-          ...lessonStops,
-          {
-            ...template,
-            closes: "stage",
-            key: `${end}:${stage.number}`,
-            kind: end,
-            lessonId: null,
-            minutes: CALL_MINUTES,
-            status: "todo",
-            title: null,
-          },
-        ]
-      : lessonStops;
-
-  const longTask = longTaskStop(end === "essay" ? "essay" : "mock", mockQuestions);
-
-  const lessonsBefore = getLessonsBefore(end);
 
   return {
     ...base,
     allowance: null,
     exam: null,
     goal: { ...base.goal, displayName: goal, title: goal },
-    next: {
-      ...next,
-      block: isLongTask(end)
-        ? { kind: "longTask", stops: [longTask], subject: null, title: null }
-        : { ...next.block, stops, title: lessons.title },
-      following: next.following && { ...next.following, title: lessons.next },
-      nextKey: isLongTask(end) ? longTask.key : next.nextKey,
-      review: isLongTask(end) ? null : next.review,
-      stage: {
-        ...stage,
-        end: { ...stageFinish, kind: stageEnd, stopKey: `${stageEnd}:${stage.number}` },
-        lessonsDone: Math.min(stage.lessonsDone + lessonsBefore, stage.lessonsTotal),
-      },
-    },
-    notice: null,
+    next: isLongTask(end)
+      ? longTaskStop(end, mockQuestions)
+      : (stops.find(({ key }) => key === base.next?.key) ?? null),
+    road: { ...road, stages: closers },
+    stage: { ...stage, stops, title: lessons.title },
     uploadRequest: null,
   };
 }
 
 /**
- * Today's long task as core's `mock-next` fixture serves it: a mock of the exam's whole paper, with
- * the questions the page's own mock result counts, or an essay.
+ * Learn's long task as core's fixtures serve it: a mock of the exam's whole paper, with the questions
+ * the page's own mock result counts, or an essay.
  */
 function longTaskStop(kind: DemoLongTask, questions = 0): GoalStop {
-  const next = goalNextSchema.parse(todayFixtures["mock-next"].next);
-  const [mock] = next.status === "study" ? next.block.stops : [];
+  const { next } = learnViewSchema.parse(fixtures[`${kind}-next`]);
 
-  if (!mock) {
-    throw new Error("The mock-next fixture has no long task");
+  if (!next) {
+    throw new Error(`The ${kind}-next fixture has nothing next`);
   }
 
-  return kind === "mock"
-    ? { ...mock, minutes: null, questions: questions || null }
-    : { ...mock, fullPaper: false, key: "essay:15", kind, minutes: null, questions: null };
+  return kind === "mock" ? { ...next, minutes: null, questions: questions || null } : next;
 }
 
 /** Each solution's example goal and the lessons its plan opens on, as examples in the page's language. */

@@ -33,7 +33,7 @@ export function SessionLessonMoment({
       answers={{ correct: end.correctCount, total: end.correctCount + end.incorrectCount }}
       buddy={buddy}
       completion={completion}
-      exitHref="/today"
+      exitHref="/learn"
       lessonId={lessonId}
       offer={
         offer && (

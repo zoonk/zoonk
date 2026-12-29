@@ -183,7 +183,7 @@ function NextLevelBeat({ arrives, beat }: { arrives: boolean; beat: Beat<"nextLe
   return (
     <NextLevelScreen
       arrives={arrives}
-      courseHref={(course) => host?.courseHref?.(course) ?? routes.today}
+      courseHref={(course) => host?.courseHref?.(course) ?? routes.learn}
       offer={beat.offer}
     />
   );

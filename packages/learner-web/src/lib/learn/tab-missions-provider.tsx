@@ -78,7 +78,7 @@ export function useReportTabMissions({
   }, [done, goalId, localDate, readAt, report, total, userId]);
 }
 
-/** A read at the same moment is the page's, which runs after Today builds the day's session. */
+/** A read at the same moment is the page's, which runs after Learn builds the day's session. */
 export function useTabMissions({
   missions,
   readAt,

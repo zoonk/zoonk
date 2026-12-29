@@ -101,12 +101,13 @@ describe(getUpNext, () => {
     },
   );
 
-  it("starts the day's mistakes while the next lessons are prepared", () => {
+  it("offers the day's mistakes while the next lessons are prepared, never as what's next", () => {
     const { mistakes } = read("mistakes-waiting");
     const preparing = goalNextSchema.parse(fixtures.preparing);
     assert(preparing.status === "preparing");
 
-    expect(getUpNext({ ...preparing, mistakes })).toStrictEqual(mistakes);
+    expect(getUpNext({ ...preparing, mistakes })).toBeNull();
+    expect(getNextStops({ ...preparing, mistakes })).toStrictEqual([mistakes]);
   });
 
   it("lists the day's mistakes on a finished plan without putting them before its way on", () => {

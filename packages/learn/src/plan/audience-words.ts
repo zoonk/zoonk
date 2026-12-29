@@ -4,7 +4,7 @@ import { useExtracted } from "next-intl";
 import { type LessonAudience } from "../_components/audience-mark";
 
 /**
- * One switch, one set of words wherever it's asked (Today's offer, Adjust plan's confirm): who the
+ * One switch, one set of words wherever it's asked (Learn's offer, Adjust plan's confirm): who the
  * lessons are written for, as the catalog names it.
  */
 export function useAudienceSwitchWords() {

@@ -55,7 +55,7 @@ function CheckpointVisit({ buddy, checkpoint, continueHref, soundsEnabled }: Che
   const hrefs = {
     challenge: (planItemId: string) => `/challenge/${planItemId}`,
     continue: continueHref,
-    exit: "/today",
+    exit: "/learn",
   };
 
   const waiting = useReadAgainAfterWrites(checkpoint);
