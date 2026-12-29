@@ -214,6 +214,7 @@ class FakeLessonPlayerApi(
         stepId: String,
         recording: VoiceRecording,
         studySessionId: String?,
+        usedHelp: Boolean?,
     ) = spokenGrade()
 
     override suspend fun complete(

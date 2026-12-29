@@ -75,6 +75,9 @@ interface StepActions {
 
     fun hint(stepId: String) = Unit
 
+    /** Shows the line the learner was to say from memory, which counts as help. */
+    fun showLine(stepId: String) = Unit
+
     fun editPractice(
         stepId: String,
         key: String,

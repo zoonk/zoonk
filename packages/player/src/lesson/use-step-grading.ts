@@ -82,6 +82,13 @@ function usePracticeRetry({ adapters, dispatch, ensureRun, resendUnsaved, state 
   };
 }
 
+/** Sent as false too: an app that shows the whole line sends nothing, so only false says it was from memory. */
+function readMemoryHelp({ helped, step }: { helped: string[]; step: PlayableLibraryStep }) {
+  return step.kind === "spokenAnswer" && step.fromMemory
+    ? { usedHelp: helped.includes(step.id) }
+    : {};
+}
+
 export function useStepGrading(options: Grading) {
   const { adapters, dispatch, ensureRun, hold, keepGrade, resendUnsaved, state } = options;
   const { startAttempt } = useAnswerAttempts();
@@ -198,6 +205,7 @@ export function useStepGrading(options: Grading) {
                 durationMs: spokenMs,
                 ...(measured && { micStartupMs }),
                 stepId,
+                ...readMemoryHelp({ helped: state.helped, step }),
               })
             : null,
         ),

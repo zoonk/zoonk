@@ -38,6 +38,7 @@ type SpokenInput = {
   micStartupMs?: number;
   stepId: string;
   studySessionId: string | null;
+  usedHelp?: boolean;
   practice?: {
     mistakeId: string;
     blockId?: string;
@@ -67,6 +68,7 @@ export async function requestSpokenGrade({
   studySessionId,
   practice,
   sayItBlockId,
+  usedHelp,
 }: SpokenInput): Promise<PracticeOutcome> {
   const form = new FormData();
   form.set("attemptId", attemptId);
@@ -76,6 +78,10 @@ export async function requestSpokenGrade({
 
   if (micStartupMs !== undefined) {
     form.set("micStartupMs", String(Math.round(micStartupMs)));
+  }
+
+  if (usedHelp !== undefined) {
+    form.set("usedHelp", String(usedHelp));
   }
 
   if (practice) {

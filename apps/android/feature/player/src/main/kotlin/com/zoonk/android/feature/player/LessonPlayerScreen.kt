@@ -331,6 +331,8 @@ fun LessonPlayer(
 
                 override fun hint(stepId: String) = viewModel.dispatch(LessonAction.PracticeHint(stepId))
 
+                override fun showLine(stepId: String) = viewModel.dispatch(LessonAction.Hinted(stepId))
+
                 override fun editPractice(
                     stepId: String,
                     key: String,

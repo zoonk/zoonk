@@ -45,7 +45,7 @@ private struct SpokenStepRecorder: View {
           }
           return await voice.gradeSpokenStep(
             stepId: context.stepId, studySessionId: context.studySessionId(), recording: recording,
-            mistake: held?.target)
+            usedHelp: context.usedHelp, mistake: held?.target)
         },
         onGraded: { grade, recording in
           if let practice = grade.practice { context.onPracticeGraded?(practice.value1) }

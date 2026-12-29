@@ -2,19 +2,22 @@ import { exerciseContentWith } from "@zoonk/core/player/contracts/exercise-conte
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
-export const wordBankOptionSchema = z.object({
-  audioUrl: z.string().nullable(),
-  romanization: z.string().nullable(),
-  tileWord: z
-    .string()
-    .optional()
-    .meta({
-      description:
-        "The word outside its sentence, when its spelling differs from the original word.",
-    }),
-  translation: z.string().nullable(),
-  word: z.string(),
-});
+/** Named, so a client keeps one type for a tile wherever it shows. */
+export const wordBankOptionSchema = z
+  .object({
+    audioUrl: z.string().nullable(),
+    romanization: z.string().nullable(),
+    tileWord: z
+      .string()
+      .optional()
+      .meta({
+        description:
+          "The word outside its sentence, when its spelling differs from the original word.",
+      }),
+    translation: z.string().nullable(),
+    word: z.string(),
+  })
+  .meta({ id: "WordTile" });
 
 const readingPromptWordSchema = z.object({
   translation: z
