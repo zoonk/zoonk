@@ -787,10 +787,10 @@ internal fun SpokenAnswerView(
             actions,
             part,
             spokenFallback = true,
+            talkOption =
+                StepMenuChoice(R.drawable.ic_mic, stringResource(R.string.player_can_talk_now)) { switchTo(false) }
+                    .takeUnless { state.isReturn },
         )
-        if (mode == SpokenMode.Build && part.showsTurn && !locked && !state.isReturn) {
-            StepMenuOption(R.drawable.ic_mic, stringResource(R.string.player_can_talk_now)) { switchTo(false) }
-        }
         return
     }
 

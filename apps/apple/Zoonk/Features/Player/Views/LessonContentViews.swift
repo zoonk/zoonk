@@ -175,8 +175,6 @@ struct LessonContextText: View {
 /// A question as a VoiceOver heading, with any table or code it asks about above it as a check's
 /// context.
 struct LessonQuestionText: View {
-  @Environment(\.isLessonStepChecked) private var isChecked
-
   let text: String
 
   var body: some View {
@@ -187,7 +185,7 @@ struct LessonQuestionText: View {
     }
 
     if !parts.question.isEmpty {
-      QuestionTitle(text: parts.question, isMuted: isChecked)
+      QuestionTitle(text: parts.question)
         .fixedSize(horizontal: false, vertical: true)
     }
   }
@@ -226,22 +224,6 @@ extension EnvironmentValues {
   @Entry var lessonScreenHeight: CGFloat = .infinity
   /// Between the lesson's bars: what a screen and its action bar share.
   @Entry var lessonPageHeight: CGFloat = .infinity
-  @Entry var isLessonStepChecked = false
-}
-
-extension View {
-  /// Main's question text: once checked, it steps back so the learner's eyes go to the verdict.
-  func dimsOnceChecked() -> some View {
-    modifier(DimsOnceChecked())
-  }
-}
-
-private struct DimsOnceChecked: ViewModifier {
-  @Environment(\.isLessonStepChecked) private var isChecked
-
-  func body(content: Content) -> some View {
-    content.foregroundStyle(isChecked ? Color.mutedForeground : Color(.foreground))
-  }
 }
 
 /// Main's caps on a lesson picture's height, as shares of the screen's: a read screen's lead

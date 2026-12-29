@@ -64,7 +64,7 @@ struct PlanEffectDiff: View {
   var title: String?
 
   var body: some View {
-    let moves = effect?.movesLessons == true && effect?.audience == nil
+    let moves = effect?.movesLessons == true && effect?.audience == nil && effect?.chapters == nil
     let topics = effect?.topics ?? []
 
     if repriced || effect?.audience != nil || moves || effect?.chapters != nil {
@@ -103,7 +103,7 @@ struct PlanEffectDiff: View {
           }
 
           let names = planTopicList(topics)
-          if effect.chapters == nil, !topics.isEmpty, title?.contains(names) != true {
+          if !topics.isEmpty, title?.contains(names) != true {
             Text(names)
               .typeStyle(.note)
               .foregroundStyle(.mutedForeground)

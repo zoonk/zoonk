@@ -48,9 +48,9 @@ export function applyLanguageOperation({
   }
 
   if (operation.kind === "addEasyRound") {
-    const { id, title } = operation;
+    const { id } = operation;
 
-    return { state: { ...state, settings: { ...state.settings, easyRound: { id, title } } } };
+    return { state: { ...state, settings: { ...state.settings, easyRound: { id } } } };
   }
 
   if (operation.kind === "moveChapters") {

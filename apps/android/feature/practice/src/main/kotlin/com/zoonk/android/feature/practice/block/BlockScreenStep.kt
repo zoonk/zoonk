@@ -21,6 +21,7 @@ import com.zoonk.android.feature.mistakes.LESSON_BANK_GAP
 import com.zoonk.android.feature.mistakes.practiceVerdict
 import com.zoonk.android.feature.player.HeardWords
 import com.zoonk.android.feature.player.LocalLessonSpeech
+import com.zoonk.android.feature.player.actionLabel
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.screen
 import com.zoonk.android.feature.player.language.PromptAudioBarButton
@@ -167,7 +168,8 @@ internal fun BlockScreenStep(
                         focusableWhenDisabled = checking,
                         trailingIcon = enterHint(),
                     ) {
-                        Text(stringResource(if (answered) R.string.practice_continue else R.string.practice_check))
+                        val label = screen.primary?.label?.actionLabel() ?: R.string.practice_check
+                        Text(stringResource(if (answered) R.string.practice_continue else label))
                     }
                 }
             }

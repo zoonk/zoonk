@@ -1,4 +1,4 @@
-import { db, eq, inArray, tables } from "@zoonk/db";
+import { db, eq, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -17,16 +17,6 @@ const READY = { readingNotice: false, ready: true };
 async function setup() {
   const user = await userFixture();
   const library = await planLibraryFixture({ skills: [{ lessons: 2 }, { lessons: 2 }] });
-
-  await db
-    .update(tables.lessons)
-    .set({ contentStatus: "completed" })
-    .where(
-      inArray(
-        tables.lessons.id,
-        library.lessons.map((lesson) => lesson.id),
-      ),
-    );
 
   const { goal } = await unplannedGoalFixture({ planRevealedAt: null, userId: user.id });
 
@@ -69,7 +59,7 @@ describe("the onboarding view's plan readiness", () => {
     await expect(getGoalPath(goal.id)).resolves.toMatchObject({ plan: { ready: false } });
   });
 
-  it("isn't ready until its first lesson is outlined and written, or nobody is writing it", async () => {
+  it("isn't ready until its first lesson is known, or nobody is outlining it", async () => {
     const user = await userFixture();
 
     const [course, library] = await Promise.all([
@@ -99,15 +89,10 @@ describe("the onboarding view's plan readiness", () => {
 
     await expect(isReady()).resolves.toStrictEqual([true, true]);
 
+    vi.stubGlobal("zoonkOutlineRunReader", async () => true);
+
     const { id: openingLessonId } = await libraryLessonFixture({ contentStatus: "running" });
     await db.update(tables.goals).set({ openingLessonId }).where(eq(tables.goals.id, goal.id));
-
-    await expect(isReady()).resolves.toStrictEqual([false, false]);
-
-    await db
-      .update(tables.lessons)
-      .set({ contentStatus: "completed" })
-      .where(eq(tables.lessons.id, openingLessonId));
 
     await expect(isReady()).resolves.toStrictEqual([true, true]);
   });

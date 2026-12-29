@@ -18,6 +18,7 @@ import {
 } from "@zoonk/learn/session/session-types";
 import { BottomBarBandSlot } from "@zoonk/ui/components/bottom-bar-band";
 import { useEffect, useRef, useState } from "react";
+import { getCheckLabel } from "./lesson-player-screen";
 import {
   type LessonPlayerAdapters,
   type PlayableLibraryStep,
@@ -54,10 +55,12 @@ function BlockScreenAction({
   onCheck,
   onDone,
   phase,
+  step,
 }: {
   onCheck: (answer: Answer) => void;
   onDone: () => void;
   phase: Phase;
+  step: PlayableLibraryStep;
 }) {
   if (phase.kind === "feedback") {
     return <QuestionMainAction action="continue" onPress={onDone} />;
@@ -67,7 +70,7 @@ function BlockScreenAction({
 
   return (
     <QuestionMainAction
-      action="check"
+      action={getCheckLabel(step)}
       busy={phase.kind === "checking"}
       disabled={!selected || phase.kind === "checking"}
       onPress={() => {
@@ -236,7 +239,12 @@ export function BlockScreen({
   const feedback = phase.kind === "feedback" ? phase : null;
 
   const mainAction = (
-    <BlockScreenAction onCheck={(answer) => void check(answer)} onDone={onDone} phase={phase} />
+    <BlockScreenAction
+      onCheck={(answer) => void check(answer)}
+      onDone={onDone}
+      phase={phase}
+      step={step}
+    />
   );
 
   return (

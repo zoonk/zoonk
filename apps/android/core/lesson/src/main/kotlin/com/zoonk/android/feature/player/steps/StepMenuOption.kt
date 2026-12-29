@@ -18,6 +18,14 @@ typealias StepMenuItem = @Composable (close: () -> Unit) -> Unit
 
 val LocalStepMenuItem = staticCompositionLocalOf<MutableState<StepMenuItem?>?> { null }
 
+/** [leadsTo] is what TalkBack says the press opens, where the label doesn't. */
+data class StepMenuChoice(
+    val icon: Int,
+    val label: String,
+    val leadsTo: String? = null,
+    val onClick: () -> Unit,
+)
+
 /** Only the question on screen knows which option applies, including whether its instrument can play. */
 @Composable
 internal fun StepMenuOption(
@@ -25,28 +33,36 @@ internal fun StepMenuOption(
     label: String,
     leadsTo: String? = null,
     onClick: () -> Unit,
-) {
+) = StepMenuOptions(listOf(StepMenuChoice(icon, label, leadsTo, onClick)))
+
+/** The screen's own choices in its menu, all from one call: a second would take the first's place. */
+@Composable
+internal fun StepMenuOptions(choices: List<StepMenuChoice>) {
     val menu = LocalStepMenuItem.current ?: return
-    val choose by rememberUpdatedState(onClick)
-    DisposableEffect(menu, icon, label, leadsTo) {
-        val item: StepMenuItem = { close ->
-            val select = {
-                close()
-                choose()
-            }
-            DropdownMenuItem(
-                text = { Text(label) },
-                leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
-                modifier =
-                    if (leadsTo == null) {
-                        Modifier
-                    } else {
-                        Modifier.semantics { onClick(label = leadsTo, action = null) }
-                    },
-                onClick = select,
-            )
-        }
+    val current by rememberUpdatedState(choices)
+    DisposableEffect(menu, choices.map { Triple(it.icon, it.label, it.leadsTo) }) {
+        if (choices.isEmpty()) return@DisposableEffect onDispose {}
+        val item: StepMenuItem = { close -> MenuChoices(choices, close) { current.getOrNull(it)?.onClick?.invoke() } }
         menu.value = item
         onDispose { if (menu.value === item) menu.value = null }
+    }
+}
+
+@Composable
+private fun MenuChoices(
+    choices: List<StepMenuChoice>,
+    close: () -> Unit,
+    choose: (Int) -> Unit,
+) {
+    choices.forEachIndexed { index, choice ->
+        DropdownMenuItem(
+            text = { Text(choice.label) },
+            leadingIcon = { Icon(painterResource(choice.icon), contentDescription = null) },
+            modifier = choice.leadsTo?.let { Modifier.semantics { onClick(label = it, action = null) } } ?: Modifier,
+            onClick = {
+                close()
+                choose(index)
+            },
+        )
     }
 }

@@ -109,7 +109,7 @@ describe("a language learner's requests to their buddy", () => {
     const request = { kind: "addEasyRound" } as const;
     const { change } = await accept({ goalId: goal.id, request });
 
-    expect(change.operations).toMatchObject([{ kind: "addEasyRound", title: CURRENT }]);
+    expect(change.operations).toMatchObject([{ kind: "addEasyRound" }]);
 
     const { ids, lessonQuestions, nextKey, review } = await openedNextBlock(goal.id);
 
@@ -142,6 +142,11 @@ describe("a language learner's requests to their buddy", () => {
     }
 
     await expect(finishStudyBlock({ ...ids, input: {} })).resolves.toMatchObject({
+      completion: {
+        story: {
+          beats: expect.arrayContaining([expect.objectContaining({ easier: true, kind: "done" })]),
+        },
+      },
       status: "ready",
     });
 

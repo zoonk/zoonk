@@ -74,7 +74,7 @@ function getReadLabel(state: LessonPlayerState, step: PlayableLibraryStep): Ques
 const SELF_CHECKING: ReadonlySet<string> = new Set(["codeRunner", "codeTracer", "processOrder"]);
 
 /** A reply is sent; a board checked pair by pair or code the learner runs checks itself, so its action waits as Continue. */
-function getCheckLabel(step: PlayableLibraryStep): QuestionAction {
+export function getCheckLabel(step: PlayableLibraryStep): QuestionAction {
   if (step.kind === "activity" && step.content.check.kind === "explore") {
     return "seeResult";
   }

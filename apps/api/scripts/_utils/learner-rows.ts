@@ -3,6 +3,7 @@ import { type JsonObject } from "@zoonk/utils/json";
 
 export const USERS_TABLE = "users";
 
+/** A trigger writes `tutor_question_activity` as each copied question goes in. */
 const NOT_LEARNING = new Set([
   "accounts",
   "evaluation_runs",
@@ -10,6 +11,7 @@ const NOT_LEARNING = new Set([
   "members",
   "sessions",
   "subscriptions",
+  "tutor_question_activity",
 ]);
 
 /**

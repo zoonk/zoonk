@@ -208,7 +208,13 @@ private struct StoryDoneScreen: View {
         : LocalizedStringResource(
           "Lesson complete", table: "Session", comment: "A lesson's end.")
     case .review:
-      LocalizedStringResource("Review complete", table: "Session", comment: "A review's end.")
+      done.easier == true
+        ? LocalizedStringResource(
+          "Easier round complete", table: "Session",
+          comment:
+            "The end of the short, easier review a learner asked for after saying their lessons are too hard."
+        )
+        : LocalizedStringResource("Review complete", table: "Session", comment: "A review's end.")
     case .practice:
       LocalizedStringResource(
         "Practice complete", table: "Session", comment: "A practice's end.")

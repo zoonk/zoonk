@@ -9,7 +9,10 @@ const chaptersMovedSchema = z
   .object({
     next: z
       .array(z.string())
-      .meta({ description: "The chapters the learner studies next, in order" }),
+      .meta({
+        description:
+          "The chapters that now come next, in order; empty when the one that was next still is",
+      }),
     out: z.array(z.string()).meta({ description: "The chapters that leave the plan" }),
     waiting: z
       .array(z.string())

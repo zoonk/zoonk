@@ -1,6 +1,6 @@
 package com.zoonk.android.ui.richtext
 
-private const val UNSPACED_LETTER = "[\\p{IsHan}\\p{IsHiragana}\\p{IsKatakana}ー々]"
+private const val UNSPACED_LETTER = "[\\p{script=Han}\\p{script=Hiragana}\\p{script=Katakana}ー々]"
 private const val MAX_WORD_LENGTH = 12
 
 private val SPACED_WORDS = Regex("$UNSPACED_LETTER[、，。]?\\s+$UNSPACED_LETTER")

@@ -10729,6 +10729,18 @@ msgctxt "VDuR1W"
 msgid "The official exam date is {date}."
 msgstr "La date officielle de l’examen est le {date}."
 
+#. Over the chapters from before where the learner started that a plan change brings back and puts first, for a learner who found lessons too hard
+#: src/plan/use-chapter-words.ts
+msgctxt "2IBQgY"
+msgid "Easier chapters first?"
+msgstr "Les chapitres plus faciles d’abord ?"
+
+#. Over the chapters from before where the learner started that a plan change brought back and put first, for a learner who found lessons too hard
+#: src/plan/use-chapter-words.ts
+msgctxt "2ALixV"
+msgid "Easier chapters come first now."
+msgstr "Les chapitres plus faciles passent en premier maintenant."
+
 #. Over the chapters a plan change moves to later in the course
 #: src/plan/use-chapter-words.ts
 msgctxt "xwGTOv"
@@ -10765,17 +10777,17 @@ msgctxt "rVX5HX"
 msgid "This is out of your plan."
 msgstr "Ça ne fait plus partie de ton plan."
 
-#. Asks a learner who found lessons too hard whether to go over a chapter again, only recognizing and repeating, before anything new. {chapter} is its title.
+#. Asks a learner who found lessons too hard whether to go over what they already met, only recognizing and repeating, before anything new.
 #: src/plan/use-chapter-words.ts
-msgctxt "1Q2D50"
-msgid "An easier round on “{chapter}” first?"
-msgstr "Faire d’abord une révision plus facile de « {chapter} » ?"
+msgctxt "fZnp7F"
+msgid "An easier round first?"
+msgstr "Une révision plus facile d’abord ?"
 
-#. After a learner asked for easier lessons: the round over this chapter now comes before anything new. {chapter} is its title.
+#. After a learner asked for easier lessons: a round over what they already met now comes before anything new.
 #: src/plan/use-chapter-words.ts
-msgctxt "8wI8nm"
-msgid "An easier round on “{chapter}” comes first."
-msgstr "Une révision plus facile de « {chapter} » passe en premier."
+msgctxt "XATTwy"
+msgid "An easier round comes first."
+msgstr "La révision plus facile vient d’abord."
 
 #. Asks whether to add topics to the learner's plan. {topics} lists their names, which are often actions themselves, such as “Memorize An-Nahl”, so they stay after the colon rather than inside the sentence.
 #: src/plan/use-operation-question.ts
@@ -12256,6 +12268,12 @@ msgstr "Tu savais déjà ça"
 msgctxt "_DUim9"
 msgid "Lesson complete"
 msgstr "Leçon terminée"
+
+#. The end of the short, easier review a learner asked for after saying their lessons are too hard.
+#: src/session/story/story-done.tsx
+msgctxt "qooJJd"
+msgid "Easier round complete"
+msgstr "Révision plus facile terminée"
 
 #: src/session/story/story-done.tsx
 msgctxt "dKe_N6"

@@ -20,6 +20,18 @@ export function useChapterWords() {
   const t = useExtracted();
 
   const moved = {
+    easier: {
+      question: t({
+        description:
+          "Over the chapters from before where the learner started that a plan change brings back and puts first, for a learner who found lessons too hard",
+        message: "Easier chapters first?",
+      }),
+      statement: t({
+        description:
+          "Over the chapters from before where the learner started that a plan change brought back and put first, for a learner who found lessons too hard",
+        message: "Easier chapters come first now.",
+      }),
+    },
     later: {
       question: t({
         description: "Over the chapters a plan change moves to later in the course",
@@ -53,7 +65,11 @@ export function useChapterWords() {
   };
 
   const wordsFor = (operation: PathOperation) => {
-    const to = operation.kind === "moveChapters" ? readMove(operation.moves) : null;
+    if (operation.kind !== "moveChapters") {
+      return null;
+    }
+
+    const to = operation.easier ? "easier" : readMove(operation.moves);
     return to && moved[to];
   };
 
@@ -61,9 +77,8 @@ export function useChapterWords() {
     if (operation.kind === "addEasyRound") {
       return t({
         description:
-          "Asks a learner who found lessons too hard whether to go over a chapter again, only recognizing and repeating, before anything new. {chapter} is its title.",
-        message: "An easier round on “{chapter}” first?",
-        values: { chapter: operation.title },
+          "Asks a learner who found lessons too hard whether to go over what they already met, only recognizing and repeating, before anything new.",
+        message: "An easier round first?",
       });
     }
 
@@ -74,9 +89,8 @@ export function useChapterWords() {
     if (operation.kind === "addEasyRound") {
       return t({
         description:
-          "After a learner asked for easier lessons: the round over this chapter now comes before anything new. {chapter} is its title.",
-        message: "An easier round on “{chapter}” comes first.",
-        values: { chapter: operation.title },
+          "After a learner asked for easier lessons: a round over what they already met now comes before anything new.",
+        message: "An easier round comes first.",
       });
     }
 

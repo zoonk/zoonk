@@ -83,7 +83,8 @@ fun HeardWords(
     )
 }
 
-private val OTHER_SCRIPT = Regex("[\\p{L}&&[^\\p{IsLatin}]]")
+private fun String.hasOtherScript(): Boolean =
+    codePoints().anyMatch { Character.isLetter(it) && Character.UnicodeScript.of(it) != Character.UnicodeScript.LATIN }
 
 /** What we heard, with its sound under it where the line has its own. Nothing the learner can't read. */
 @Composable
@@ -92,7 +93,7 @@ private fun Transcript(
     language: String,
     needsSound: Boolean,
 ) {
-    val isUnread = needsSound && OTHER_SCRIPT.containsMatchIn(heard.transcript)
+    val isUnread = needsSound && heard.transcript.hasOtherScript()
     if (heard.transcript.isBlank() || (isUnread && heard.transcriptRomanization == null)) return
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

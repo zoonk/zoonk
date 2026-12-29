@@ -46,7 +46,7 @@ export async function settleQuestionStoryOpening(
     userId: string;
   },
 ): Promise<{ badge?: Milestone; opening: StoryFacts["opening"] }> {
-  const { planItemId } = readBlockPayload(block);
+  const { easyRoundId, planItemId } = readBlockPayload(block);
 
   if (!checkpoint || !isTricksterDuel(checkpoint)) {
     return {
@@ -54,6 +54,7 @@ export async function settleQuestionStoryOpening(
         brainPower,
         completionId: block.id,
         correct,
+        easier: easyRoundId !== undefined,
         netScore,
         taskKind: block.kind,
         total,

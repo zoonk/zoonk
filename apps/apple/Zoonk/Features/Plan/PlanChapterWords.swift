@@ -6,13 +6,19 @@ enum PlanChapterWords {
   static func question(_ operation: PlanChangeOperation) -> String? {
     if operation.kind == "addEasyRound" {
       return String(
-        localized: "An easier round on “\(operation.title ?? "")” first?", table: "Plan",
+        localized: "An easier round first?", table: "Plan",
         comment:
-          "Asks a learner who found lessons too hard whether to go over a chapter again, only recognizing and repeating, before anything new. The argument is its title."
+          "Asks a learner who found lessons too hard whether to go over what they already met, only recognizing and repeating, before anything new."
       )
     }
 
     switch destination(operation) {
+    case "easier":
+      return String(
+        localized: "Easier chapters first?", table: "Plan",
+        comment:
+          "Over the chapters from before where the learner started that a plan change brings back and puts first, for a learner who found lessons too hard"
+      )
     case "next":
       return String(
         localized: "Change what comes next?", table: "Plan",
@@ -33,13 +39,19 @@ enum PlanChapterWords {
   static func statement(_ operation: PlanChangeOperation) -> String? {
     if operation.kind == "addEasyRound" {
       return String(
-        localized: "An easier round on “\(operation.title ?? "")” comes first.", table: "Plan",
+        localized: "An easier round comes first.", table: "Plan",
         comment:
-          "After a learner asked for easier lessons: the round over this chapter now comes before anything new. The argument is its title."
+          "After a learner asked for easier lessons: a round over what they already met now comes before anything new."
       )
     }
 
     switch destination(operation) {
+    case "easier":
+      return String(
+        localized: "Easier chapters come first now.", table: "Plan",
+        comment:
+          "Over the chapters from before where the learner started that a plan change brought back and put first, for a learner who found lessons too hard"
+      )
     case "next":
       return String(
         localized: "What comes next has changed.", table: "Plan",
@@ -57,9 +69,11 @@ enum PlanChapterWords {
     }
   }
 
-  /// Where the chapters go when all of them go one way; what comes next leads any other mix.
+  /// Where the chapters go when all of them go one way, or that they're easier ones; what comes
+  /// next leads any other mix.
   private static func destination(_ operation: PlanChangeOperation) -> String? {
     guard operation.kind == "moveChapters" else { return nil }
+    if operation.easier == true { return "easier" }
 
     let destinations = Set((operation.moves ?? []).map(\.to))
     if destinations.contains("next") { return "next" }

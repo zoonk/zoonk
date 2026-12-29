@@ -116,7 +116,7 @@ const USAGE_RULES: Record<EntitlementTier, Record<UsageKind, UsageRule>> = {
     conversation: { total: 0 },
     explanation: { day: 5, rolling30Days: 10 },
     goal: { total: 1 },
-    lessonStart: { generatedTotal: 1, total: 5 },
+    lessonStart: { generatedTotal: 40, total: 60 },
     mindMap: { total: 1 },
     outline: { total: 1 },
     tutorMessage: { total: 0 },
@@ -188,7 +188,7 @@ export const GUEST_START_OVERS = 2;
 
 const DAILY_SPEND_BUDGET_MICROS: Record<EntitlementTier, number> = {
   free: 10_500_000,
-  guest: 2_970_000,
+  guest: 40_000_000,
   plus: 30_000_000,
 };
 

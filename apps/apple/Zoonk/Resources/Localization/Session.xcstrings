@@ -658,6 +658,9 @@
     },
     "You beat the Trickster!" : {
       "comment" : "A won Trickster duel."
+    },
+    "Easier round complete" : {
+      "comment" : "The end of the short, easier review a learner asked for after saying their lessons are too hard."
     }
   },
   "version" : "1.0"

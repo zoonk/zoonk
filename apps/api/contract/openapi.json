@@ -64750,7 +64750,7 @@
             "items": {
               "type": "string"
             },
-            "description": "The chapters the learner studies next, in order"
+            "description": "The chapters that now come next, in order; empty when the one that was next still is"
           },
           "out": {
             "type": "array",
@@ -65336,19 +65336,14 @@
                 "enum": [
                   "addEasyRound"
                 ]
-              },
-              "title": {
-                "type": "string",
-                "description": "The chapter the learner is in"
               }
             },
             "required": [
               "id",
-              "kind",
-              "title"
+              "kind"
             ],
             "additionalProperties": false,
-            "description": "Language goals only: a short round comes before any other stop. It only asks to recognize and repeat what the learner has met: lessons they finished, back into earlier chapters when this one holds too little"
+            "description": "Language goals only: a short round comes before any other stop. It only asks to recognize and repeat what the learner has met: lessons they finished, the latest first, and the screens they passed in an open one"
           },
           {
             "type": "object",
@@ -65523,6 +65518,10 @@
           {
             "type": "object",
             "properties": {
+              "easier": {
+                "description": "Every chapter is from right before where the learner started, brought back because lessons felt too hard. Absent otherwise",
+                "type": "boolean"
+              },
               "kind": {
                 "type": "string",
                 "enum": [
@@ -75095,6 +75094,10 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
+              },
+              "easier": {
+                "description": "The review was one the learner asked for when lessons felt too hard, as its block's `easier`. Absent otherwise",
+                "type": "boolean"
               },
               "kind": {
                 "type": "string",
@@ -94923,7 +94926,7 @@
               "ready"
             ],
             "additionalProperties": false,
-            "description": "Whether the plan is ready, with its first lesson ready to open or no longer being written, and whether the exam notice is being read"
+            "description": "Whether the plan is ready, with the lesson it opens on known, and whether the exam notice is being read"
           },
           "planRevealed": {
             "type": "boolean",
