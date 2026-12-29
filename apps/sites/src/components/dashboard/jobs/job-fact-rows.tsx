@@ -148,7 +148,10 @@ export function JobFactRows({
         {...toRow("title")}
         add={t("Add a title")}
         field={{ ...TITLE_FIELD, id: ids.title }}
-        name={t({ description: "The name of a job, such as “Designer”.", message: "Job title" })}
+        name={t({
+          description: "[opening] The name of a job a company hires for, such as “Designer”.",
+          message: "Job title",
+        })}
         note={noteOf("title")}
         onChange={(title) => edit({ title })}
         problem={asked && words.title.trim() === "" && t("Give the job a title.")}

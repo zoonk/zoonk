@@ -175,8 +175,8 @@
     <string name="people_edit_job">Edit job</string>
     <!-- Over the fields of a school or course, on one's own page. -->
     <string name="people_edit_school">Edit school</string>
-    <!-- [job-title] The field for a job's title. -->
-    <string name="people_job_title">Title</string>
+    <!-- [own-job] The field for the title of a job somebody has or had. -->
+    <string name="people_job_title">Job title</string>
     <!-- The field for where a job is. -->
     <string name="people_company">Company</string>
     <!-- A switch in a job's fields: the person still has it. -->
