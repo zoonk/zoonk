@@ -31,10 +31,7 @@ function TalkBody({
         <span className="[&>span]:size-28 [&>span]:text-4xl">
           <CharacterAvatar name={character.name} talking={talking} />
         </span>
-        <span className="flex flex-col items-center gap-0.5 text-center">
-          <span className="text-lg font-semibold tracking-tight">{character.name}</span>
-          <span className="text-muted-foreground text-sm">{character.role}</span>
-        </span>
+        <span className="text-center text-lg font-semibold tracking-tight">{character.name}</span>
       </div>
     </>
   );
