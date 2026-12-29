@@ -57,7 +57,7 @@ function RowTitle({
     <ListRowTitle
       className={cn(
         "wrap-anywhere",
-        isHere && "translate-y-px text-base leading-snug font-semibold",
+        isHere && "translate-y-[0.5px] text-base leading-snug font-semibold",
       )}
     >
       {children}
