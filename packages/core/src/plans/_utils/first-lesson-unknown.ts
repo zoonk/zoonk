@@ -8,13 +8,13 @@ import { type OnboardingFirstLesson } from "../../view-models/onboarding/onboard
 import { LEARN_KINDS, isStandIn } from "../path/plan-item-rules";
 import { parsePlanGraph } from "../path/plan-state";
 
-type ComingGoal = Pick<
+type OpeningGoal = Pick<
   Goal,
   "generationRunId" | "id" | "planRevealedAt" | "primaryCourseId" | "userId"
 >;
 
 /** The goal's own run starts its outlines a little after it saves the plan. */
-async function isAboutToOutline(goal: ComingGoal, courseId: string | undefined): Promise<boolean> {
+async function isAboutToOutline(goal: OpeningGoal, courseId: string | undefined): Promise<boolean> {
   if (!courseId || !goal.generationRunId) {
     return false;
   }
@@ -31,23 +31,20 @@ async function isAboutToOutline(goal: ComingGoal, courseId: string | undefined):
 }
 
 /**
- * Whether the lesson a new plan opens on is still being written, or its chapter outlined. Until it
- * can be opened no screen calls the plan ready. False once nothing is writing it, so the plan shows
- * with its own way on. Internal: authorize the goal first.
+ * Whether nobody knows yet which lesson a new plan opens on, since its chapter is still being
+ * outlined. Until then no screen calls the plan ready; from then on they say how that lesson's
+ * writing goes. False once nothing is outlining it, so the plan shows with its own way on.
+ * Internal: authorize the goal first.
  */
-export async function isFirstLessonComing({
+export async function isFirstLessonUnknown({
   firstLesson,
   goal,
 }: {
-  firstLesson: Pick<OnboardingFirstLesson, "status"> | null;
-  goal: ComingGoal;
+  firstLesson: OnboardingFirstLesson | null;
+  goal: OpeningGoal;
 }): Promise<boolean> {
-  if (goal.planRevealedAt) {
+  if (goal.planRevealedAt || firstLesson) {
     return false;
-  }
-
-  if (firstLesson) {
-    return firstLesson.status === "writing";
   }
 
   const plan = await readSavedPlan(goal.userId, goal.id);

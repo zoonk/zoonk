@@ -15,7 +15,7 @@ import { readLearningProfile } from "../../learner/facts/learning-profile";
 import { readProfileQuestionState } from "../../learner/facts/profile-questions";
 import { readReadingScripts } from "../../learner/facts/reading-scripts";
 import { readRecentCountries } from "../../learner/facts/recent-countries";
-import { isFirstLessonComing } from "../../plans/_utils/first-lesson-coming";
+import { isFirstLessonUnknown } from "../../plans/_utils/first-lesson-unknown";
 import { readPlanReadiness } from "../../plans/_utils/plan-readiness";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { findLearningProfileView } from "../../profile/_utils/learning-profile-view";
@@ -159,13 +159,13 @@ async function readLessonWait({
       ? goal.kind === "language" && (await loadLanguageStart(goal)) === "A2"
       : opensOnUnwrittenPlan({ ...goal, hasMaterial: false });
 
-  const [coming, waitsForPlan] = await Promise.all([
-    planReadiness?.ready ? isFirstLessonComing({ firstLesson, goal }) : true,
+  const [isPending, waitsForPlan] = await Promise.all([
+    planReadiness?.ready ? isFirstLessonUnknown({ firstLesson, goal }) : true,
     goal.openingSkill === null && isPlanFirst(),
   ]);
 
   return {
-    readiness: { readingNotice: planReadiness?.readingNotice ?? false, ready: !coming },
+    readiness: { readingNotice: planReadiness?.readingNotice ?? false, ready: !isPending },
     waitsForPlan,
   };
 }
