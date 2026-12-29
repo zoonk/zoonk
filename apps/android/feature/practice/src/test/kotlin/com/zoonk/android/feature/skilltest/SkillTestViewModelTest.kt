@@ -70,6 +70,7 @@ class SkillTestViewModelTest {
             goalId = null,
             passed = true,
             retryAt = null,
+            score = null,
             skillId = UUID.randomUUID(),
             skills = emptyList(),
             testedAt = start,

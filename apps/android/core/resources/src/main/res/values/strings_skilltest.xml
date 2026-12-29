@@ -7,6 +7,8 @@
         <item quantity="one">%1$d question</item>
         <item quantity="other">%1$d questions</item>
     </plurals>
+    <!-- Read by screen readers for a bar with a part for each question of a test, its right ones filled. -->
+    <string name="skilltest_right">%1$s of %2$s right</string>
     <!-- Beside “24 questions”, before a test: how many right answers pass it. -->
     <string name="skilltest_to_pass">%1$s to pass</string>
     <!-- A part of a language's test, over how many questions it has. -->

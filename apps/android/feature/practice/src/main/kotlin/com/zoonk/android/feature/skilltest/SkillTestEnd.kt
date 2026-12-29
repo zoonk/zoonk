@@ -216,7 +216,7 @@ private fun TestedCard(
     }
 }
 
-/** What's left to learn, each a way in, and the day the next try opens. Never a mark. */
+/** What's left to learn, each a way in, how far a pass was, and the day the next try opens. */
 @Composable
 private fun NotYet(
     sitting: SkillTest,
@@ -267,6 +267,7 @@ private fun NotYet(
                 ),
             )
         }
+        result.score?.let { QuestionMeter(it.questions.toInt(), it.toPass.toInt(), it.right.toInt()) }
         Column(Modifier.bleed(LIST_ITEM_INSET)) {
             result.topics.forEachIndexed { index, topic ->
                 if (index > 0) ListDivider()
