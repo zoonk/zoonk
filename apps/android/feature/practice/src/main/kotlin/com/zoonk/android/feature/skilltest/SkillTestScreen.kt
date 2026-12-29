@@ -166,7 +166,7 @@ private fun SittingBody(
             Checking(test, app, onClose)
         }
 
-        sitting.stage == SkillTest.Stage.FINISH || test.isTimeUp || (test.isOver && isSpeaking && !test.isTalking) -> {
+        test.waitsForResult -> {
             TimeUp(sitting, test, app, onClose)
         }
 

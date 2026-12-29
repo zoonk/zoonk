@@ -109,6 +109,12 @@ internal class SkillTestViewModel(
     private var clock: Job? = null
     val questionClock = QuestionClock(now)
 
+    /** The time is up, or everything is in, and nothing on screen goes on. A call is heard out, whatever the clock says. */
+    val waitsForResult
+        get() =
+            sitting?.stage == SkillTest.Stage.FINISH || isTimeUp ||
+                (isOver && sitting?.stage == SkillTest.Stage.SPEAKING && !isTalking)
+
     init {
         open()
     }
@@ -183,7 +189,10 @@ internal class SkillTestViewModel(
                 if (!text.isNullOrBlank() && busy == null) sendWords()
             }
 
-            else -> {}
+            // A call that's on ends by itself, and its last words are handed in then.
+            else -> {
+                return
+            }
         }
         isTimeUp = true
     }

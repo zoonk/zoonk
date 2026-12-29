@@ -249,4 +249,19 @@ class SkillTestViewModelTest {
             assertEquals(0, test.failures)
             assertFalse(test.isTimeUp)
         }
+
+    @Test
+    fun aCallIsHeardOutPastTheTimeThenHandedIn() =
+        runTest(dispatcher) {
+            val test = opened(sitting(SkillTest.Stage.SPEAKING, answered = 3, secondsLeft = 5))
+            test.onTalk()
+            advanceTimeBy(30.seconds)
+            assertTrue(test.isOver)
+            assertFalse(test.waitsForResult)
+
+            server = sitting(SkillTest.Stage.FINISHED, answered = 3).copy(result = result)
+            test.endTalk(wasLive = true)
+            runCurrent()
+            assertNotNull(test.sitting?.result)
+        }
 }
