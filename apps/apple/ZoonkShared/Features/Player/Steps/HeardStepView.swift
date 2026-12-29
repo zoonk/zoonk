@@ -28,7 +28,9 @@ struct HeardStepView: View {
     switch part {
     case .screen:
       if let picture = HeardPicture(step.image, .screen) {
-        HeardPictureView(picture: picture, maxHeight: pictureHeight)
+        HeardPictureView(
+          picture: picture, maxHeight: pictureHeight, things: step.voice?.count ?? [],
+          cantListen: cantListen)
       }
     case .turn: turn
     }
@@ -91,9 +93,7 @@ struct HeardStepView: View {
   }
 
   private var ear: some View {
-    Button {
-      if let url = reasonURL ?? step.voice?.audioUrl { prompt.say(url, audio: audio) }
-    } label: {
+    Button(action: hearAgain) {
       Image(systemName: "speaker.wave.2.fill")
         .resizable()
         .scaledToFit()
@@ -104,13 +104,16 @@ struct HeardStepView: View {
         .contentShape(.circle)
     }
     .buttonStyle(.plain)
-    .shortcut(.audio) {
-      if let url = reasonURL ?? step.voice?.audioUrl { prompt.say(url, audio: audio) }
-    }
+    .shortcut(.audio, perform: hearAgain)
     .accessibilityLabel(
       Text(
         "Listen again", tableName: "Player",
         comment: "Hint on the first miss while arranging words by ear"))
+  }
+
+  private func hearAgain() {
+    prompt.counted.startOver()
+    if let url = reasonURL ?? step.voice?.audioUrl { prompt.say(url, audio: audio) }
   }
 
   private func pick(_ id: String) {
@@ -314,10 +317,15 @@ private struct HeardPictureView: View {
   let maxHeight: CGFloat
   var cornerRadius = Radius.xl
   var word: String?
+  /// To count with a finger, once the picture they're on is here.
+  var things: [StepVoice.Counted] = []
+  var cantListen = false
 
   var body: some View {
+    let image = loaded ?? images?.kept(picture)
+
     Group {
-      if let image = loaded ?? images?.kept(picture) {
+      if let image {
         Image(uiImage: image).resizable().scaledToFit()
       } else {
         LessonPicturePlaceholder(
@@ -330,6 +338,12 @@ private struct HeardPictureView: View {
     .accessibilityElement()
     .accessibilityLabel(Text(verbatim: picture.alt ?? ""))
     .accessibilityAddTraits(.isImage)
+    .overlay {
+      if image != nil, !things.isEmpty {
+        CountedThings(things: things, cantListen: cantListen)
+          .aspectRatio(picture.aspectRatio, contentMode: .fit)
+      }
+    }
     .task(id: picture) {
       loaded = await images?.keep(picture)
 
