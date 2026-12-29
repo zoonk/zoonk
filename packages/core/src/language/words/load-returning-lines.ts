@@ -17,7 +17,7 @@ import { selectFinishedLessonIds } from "../../lesson-player/_utils/finished-les
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { safeParseStepContent } from "../../library/steps/contract/step-contract";
 import { fillBlankSentence } from "../../player/contracts/check-answer";
-import { filterSkippedSteps } from "../activities/language-activities";
+import { withoutSkippedSteps } from "../activities/language-activities";
 import { loadSkippedActivities } from "../activities/skipped-activities";
 import { createWordFinder, toLineKey } from "./find-words";
 import { isLineToWrite } from "./line-recall";
@@ -147,7 +147,7 @@ export async function loadReturningLines({
 
   const played = rows.flatMap(({ kind, ...row }) => (isLineKind(kind) ? [{ ...row, kind }] : []));
 
-  return filterSkippedSteps({ activities: skipped ?? [], steps: played }).flatMap((row) => {
+  return withoutSkippedSteps({ activities: skipped ?? [], steps: played }).flatMap((row) => {
     const line = readLine(row);
     const held = line ? find(line.asked ?? line.text) : [];
 
