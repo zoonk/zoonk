@@ -1,9 +1,9 @@
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { SettingsPage } from "@/components/dashboard/settings/settings-page";
 import { PageForm } from "@/components/dashboard/your-page/page-form";
 import { getAcademyName } from "@/lib/academy-name";
 import { readyOrMissing, toSearchText } from "@/lib/dashboard-answer";
 import { getBrandPage } from "@zoonk/core/brands/pages/get-brand-page";
+import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -14,7 +14,7 @@ type Props = PageProps<"/[host]/[lang]/dashboard/settings/page">;
 async function YourPage({ searchParams }: Pick<Props, "searchParams">) {
   const { language } = await searchParams;
 
-  const { company, languages, page, role, shelves } = readyOrMissing(
+  const { company, courses, languages, links, page, role, topics } = readyOrMissing(
     await getBrandPage({ language: toSearchText(language) }),
   );
 
@@ -26,11 +26,13 @@ async function YourPage({ searchParams }: Pick<Props, "searchParams">) {
     <PageForm
       canManage={role !== "member"}
       company={company}
+      courses={courses}
       key={page.language}
       languages={languages}
+      links={links}
       page={page}
-      shelves={shelves}
       title={await getAcademyName({ company: company.name, locale: await getAppLocale() })}
+      topics={topics}
     />
   );
 }

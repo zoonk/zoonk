@@ -49,7 +49,6 @@ struct StatsContent<Value: Equatable & Sendable, Content: View>: View {
 }
 
 struct StatsEmpty: View {
-  @Environment(AppRouter.self) private var router
   @Environment(\.statsSection) private var section
 
   var body: some View {
@@ -59,17 +58,6 @@ struct StatsEmpty: View {
       ) {
         Text("They show up after your first lesson.", tableName: "Progress")
       }
-    }
-    .bottomBar {
-      Button {
-        router.showRoot(of: .today)
-      } label: {
-        Text(
-          "Today", tableName: "Progress"
-        )
-      }
-      .buttonStyle(.mainAction)
-      .keyboardShortcut(.defaultAction)
     }
     .background(Color(.systemBackground))
   }

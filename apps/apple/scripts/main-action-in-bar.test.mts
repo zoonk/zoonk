@@ -84,45 +84,58 @@ function callBefore(code: string, end: number): string {
   return "";
 }
 
-/** The property a main action is drawn alone in, for the page that uses it to place. */
+/** The property a main action is drawn in, for the page that uses it to place. */
 function helperAround(code: string, at: number): string | null {
   const declared = [...code.slice(0, at).matchAll(/\bvar\s+(?<name>\w+)\s*:\s*some\s+View\s*\{/gu)];
   return declared.at(-1)?.groups?.name ?? null;
 }
 
+function viewAround(code: string, at: number): string | null {
+  const declared = [...code.slice(0, at).matchAll(/\bstruct\s+(?<name>\w+)[^{]*:\s*View\b/gu)];
+  return declared.at(-1)?.groups?.name ?? null;
+}
+
+const isHeld = (openers: string[]) => openers.some((opener) => HOLDS_ACTIONS.test(opener));
+
+/** What opens each brace around every place `name` is drawn. */
+const usesOf = (name: string, codes: string[], ending: string) =>
+  codes.flatMap((code) =>
+    [...code.matchAll(new RegExp(`(?<![.\\w])${name}\\b${ending}`, "gu"))].map((use) =>
+      openersAround(code, use.index),
+    ),
+  );
+
+const isInPage = (openers: string[]) =>
+  openers.some((opener) => LAYOUT.test(opener)) && !isHeld(openers);
+
 /**
  * The lines that draw a main action straight among a page's content, itself or through a property of
- * its own. A view of its own is its caller's to place.
+ * its own. One in a property or a view that only a bar draws is in the bar, whatever else it holds;
+ * any other view of its own is its caller's to place.
  */
-function mainActionsInPage(source: string): number[] {
+function mainActionsInPage(source: string, app: string[] = []): number[] {
   const code = codeOnly(source);
   const lines = source.split("\n");
 
-  const isInPage = (at: number) => {
-    const openers = openersAround(code, at);
-
-    return (
-      openers.some((opener) => LAYOUT.test(opener)) &&
-      !openers.some((opener) => HOLDS_ACTIONS.test(opener))
-    );
-  };
-
   return [...code.matchAll(MAIN_ACTION)].flatMap((match) => {
-    const helper =
-      openersAround(code, match.index).length === 0 ? helperAround(code, match.index) : null;
+    const own = openersAround(code, match.index);
+    const property = helperAround(code, match.index);
+    const isProperty = property !== null && property !== "body";
+    const view = viewAround(code, match.index) ?? "";
 
-    const uses =
-      helper === null || helper === "body"
-        ? []
-        : [...code.matchAll(new RegExp(`(?<![.\\w])${helper}\\b(?!\\s*[:(=])`, "gu"))].map(
-            (use) => use.index,
-          );
+    const uses = isProperty
+      ? usesOf(property, [code], String.raw`(?!\s*[:(=])`)
+      : usesOf(view, app, String.raw`\s*\(`);
+
+    const isInBar = uses.length > 0 && uses.every((openers) => isHeld(openers));
+
+    const isPlacedInPage =
+      isProperty && own.length === 0 && uses.some((openers) => isInPage(openers));
 
     const line = code.slice(0, match.index).split("\n").length;
+    const isExcused = IN_PAGE.test(lines[line - 2] ?? "");
 
-    return [match.index, ...uses].some((at) => isInPage(at)) && !IN_PAGE.test(lines[line - 2] ?? "")
-      ? [line]
-      : [];
+    return !isInBar && !isExcused && (isInPage(own) || isPlacedInPage) ? [line] : [];
   });
 }
 
@@ -130,12 +143,15 @@ const BUTTON = 'Button("Save") { save() }\n.buttonStyle(.mainAction)';
 
 describe("a screen's main action", () => {
   it("is pinned in the bottom bar, never among the page's content", () => {
-    const loose = globSync("**/*.swift", { cwd: SOURCES })
+    const sources = globSync("**/*.swift", { cwd: SOURCES })
       .filter((file) => !file.startsWith(NOT_SCREENS))
-      .flatMap((file) =>
-        mainActionsInPage(readFileSync(path.join(SOURCES, file), "utf8")).map(
-          (line) => `${file}:${line}`,
-        ),
+      .map((file) => ({ file, source: readFileSync(path.join(SOURCES, file), "utf8") }));
+
+    const app = sources.map(({ source }) => codeOnly(source));
+
+    const loose = sources
+      .flatMap(({ file, source }) =>
+        mainActionsInPage(source, app).map((line) => `${file}:${line}`),
       )
       .toSorted();
 
@@ -157,9 +173,19 @@ describe("a screen's main action", () => {
   it.each([
     `var body: some View { ZoonkList { Section { Text("x") } }.bottomBar(note: note) { VStack {\n${BUTTON} } } }`,
     `var body: some View { ScrollView { Text("x") }.bottomBar { save } }\nprivate var save: some View {\n${BUTTON} }`,
+    `var body: some View { ScrollView { Text("x") }.bottomBar { if open { save } } }\nprivate var save: some View { VStack { Text("y")\n${BUTTON} } }`,
     `var body: some View { DetailsSheet { Section { Text("x") } } footer: {\n${BUTTON} } }`,
     'var body: some View { HStack { Button("Save") { save() }\n// main-action-in-page -- The field\'s own Save.\n.buttonStyle(.mainAction) } }',
   ])("is left alone where a bar or a caller places it", (source) => {
     expect(mainActionsInPage(source)).toStrictEqual([]);
+  });
+
+  it("follows a view of its own to where the page draws it", () => {
+    const view = `struct Save: View { var body: some View { VStack { Text("y")\n${BUTTON} } } }`;
+    const inBar = "struct Page: View { var body: some View { List { }.bottomBar { Save() } } }";
+    const inPage = "struct Page: View { var body: some View { List { Save() } } }";
+
+    expect(mainActionsInPage(view, [inBar])).toStrictEqual([]);
+    expect(mainActionsInPage(view, [inBar, inPage])).toHaveLength(1);
   });
 });

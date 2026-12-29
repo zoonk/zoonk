@@ -30,6 +30,10 @@
     <string name="gate_session_ended_title">You’ve been logged out</string>
     <!-- Under "You've been logged out". Their plan is still saved; logging in shows it again. -->
     <string name="gate_session_ended_description">Log in to get back to your plan.</string>
+    <!-- Title on a page that needs an account, for someone studying without one. -->
+    <string name="gate_create_account_title">Create an account to use this page</string>
+    <!-- Under the title: what they had before keeps going once they create an account. -->
+    <string name="gate_create_account_description">Your plan and progress come with you.</string>
     <string name="gate_log_in">Log in</string>
     <!-- What Today is for, under its title and above the way to log back in after a session ended. -->
     <string name="gate_today_description">Your next lessons, reviews and practice for your goal.</string>
@@ -61,6 +65,12 @@
     <string name="gate_mind_maps_description">Mind maps of any topic or your own notes, and of each chapter you study.</string>
     <!-- What the collection page shows, under its title until someone logs in. -->
     <string name="gate_collection_description">Glasses for your buddy and a medal each time you beat the Trickster.</string>
+    <!-- What the Focus test is, under its title until it can open. -->
+    <string name="gate_focus_test_description">Quick questions that find where your study time should go</string>
+    <!-- What a placement test is for, under its title until it can open. -->
+    <string name="gate_placement_test_description">Skip lessons you already know</string>
+    <!-- What a language level test is for, under its title until it can open. -->
+    <string name="gate_level_test_description">Find your level and skip what you know</string>
     <!-- Title of a new goal's setup, shown to someone logged out. -->
     <string name="gate_setup_title">Your plan</string>
     <!-- What the setup makes, under its title. -->

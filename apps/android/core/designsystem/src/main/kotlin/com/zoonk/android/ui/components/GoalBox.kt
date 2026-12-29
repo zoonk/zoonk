@@ -2,6 +2,7 @@ package com.zoonk.android.ui.components
 
 import android.net.Uri
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -74,6 +75,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -114,7 +116,6 @@ private class PasteAsMaterial(
  * accepts becomes material instead of words. [pinSubmit] gets the submit button for the page's bar. Submitting with
  * nothing typed focuses the words unless [canSubmitEmpty].
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 @Suppress("MainActionInPage") // The box's own send.
 fun GoalBox(
@@ -168,64 +169,34 @@ fun GoalBox(
     val label = hiddenLabel ?: label ?: stringResource(R.string.goal_box_label)
     val colors = MaterialTheme.colorScheme
     val words = (wordsStyle ?: MaterialTheme.zoonkType.lead.copy(lineHeight = GOAL_LINE_HEIGHT)).copy(color = colors.onSurface)
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
-    HoldsTypedWords(state, !isSubmitting)
-    val left = rememberCharactersLeft(state, maxLength)
-    val scroll = rememberScrollState()
-    val paste by rememberUpdatedState(onPasteMaterial.takeUnless { isSubmitting })
-    val input = remember(maxLength) { PasteAsMaterial { paste }.then(InputTransformation.fitTo(maxLength)) }
-    val files by rememberUpdatedState(onReceiveFiles.takeUnless { isSubmitting })
-    val receiver = remember(state) { MaterialReceiver(state, { paste }, { files }) }
+    val input = rememberMaterialInput(state, isSubmitting, maxLength, onPasteMaterial, onReceiveFiles)
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        GoalPanel(focused, Modifier.fillMaxWidth()) {
+        GoalPanel(input.focused, Modifier.fillMaxWidth()) {
             Column(Modifier.fillMaxWidth().padding(16.dp)) {
                 val textField: @Composable () -> Unit = {
-                    BasicTextField(
-                        state = state,
-                        inputTransformation = input,
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .contentReceiver(receiver)
-                                .focusRequester(focusRequester)
-                                .submitOnEnter(state, submit)
-                                .semantics {
-                                    contentDescription = label
-                                }.charactersLeftSemantics(left)
-                                .editorScrollSign(scroll),
-                        readOnly = isSubmitting,
-                        textStyle = words.forEditing(),
-                        cursorBrush = SolidColor(colors.primary),
-                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Go),
-                        onKeyboardAction = { submit() },
-                        scrollState = scroll,
-                        lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = maxLines),
-                        interactionSource = interaction,
-                        decorator = { field ->
-                            Box(Modifier.heightIn(min = 44.dp).padding(vertical = WORDS_PADDING)) {
-                                if (value.isEmpty()) {
-                                    val hint = placeholder ?: stringResource(R.string.goal_box_placeholder)
-                                    ReadingText(
-                                        AnnotatedString(hint),
-                                        color = colors.onSurfaceVariant,
-                                        style = words,
-                                        maxLines = if (buttonBeside) 1 else Int.MAX_VALUE,
-                                    )
-                                }
-                                // Build my plan, at the end of the words, ends with the field: the number centers on it.
-                                val row = if (hiddenLabel == null) 0.dp else largeButtonHeight() - WORDS_PADDING * 2
-                                CharactersLeftBeside(
-                                    left,
-                                    singleLine = false,
-                                    lineStyle = words,
-                                    row = row,
-                                    words = { EditorViewport(scroll, words.lineHeight, field) },
+                    MaterialWords(input, submit, label, words, maxLines, focusRequester) { field ->
+                        Box(Modifier.heightIn(min = 44.dp).padding(vertical = WORDS_PADDING)) {
+                            if (value.isEmpty()) {
+                                val hint = placeholder ?: stringResource(R.string.goal_box_placeholder)
+                                ReadingText(
+                                    AnnotatedString(hint),
+                                    color = colors.onSurfaceVariant,
+                                    style = words,
+                                    maxLines = if (buttonBeside) 1 else Int.MAX_VALUE,
                                 )
                             }
-                        },
-                    )
+                            // Build my plan, at the end of the words, ends with the field: the number centers on it.
+                            val row = if (hiddenLabel == null) 0.dp else largeButtonHeight() - WORDS_PADDING * 2
+                            CharactersLeftBeside(
+                                input.left,
+                                singleLine = false,
+                                lineStyle = words,
+                                row = row,
+                                words = { EditorViewport(input.scroll, words.lineHeight, field) },
+                            )
+                        }
+                    }
                 }
 
                 val submitButton: @Composable (Modifier) -> Unit = { width ->
@@ -305,6 +276,152 @@ fun GoalBox(
                 color = colors.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall,
             )
+        }
+    }
+}
+
+/** What a field that takes material beside its words keeps while it's drawn. */
+private class MaterialInput(
+    val state: TextFieldState,
+    val busy: Boolean,
+    val left: Int?,
+    val scroll: ScrollState,
+    val interaction: MutableInteractionSource,
+    val focused: Boolean,
+    val transformation: InputTransformation,
+    val receiver: MaterialReceiver,
+)
+
+@Composable
+private fun rememberMaterialInput(
+    state: TextFieldState,
+    busy: Boolean,
+    maxLength: Int,
+    onPasteMaterial: ((PastedMaterial) -> Boolean)?,
+    onReceiveFiles: ((List<Uri>) -> Unit)?,
+): MaterialInput {
+    HoldsTypedWords(state, !busy)
+    val interaction = remember { MutableInteractionSource() }
+    val focused by interaction.collectIsFocusedAsState()
+    val paste by rememberUpdatedState(onPasteMaterial.takeUnless { busy })
+    val files by rememberUpdatedState(onReceiveFiles.takeUnless { busy })
+    return MaterialInput(
+        state = state,
+        busy = busy,
+        left = rememberCharactersLeft(state, maxLength),
+        scroll = rememberScrollState(),
+        interaction = interaction,
+        focused = focused,
+        transformation = remember(maxLength) { PasteAsMaterial { paste }.then(InputTransformation.fitTo(maxLength)) },
+        receiver = remember(state) { MaterialReceiver(state, { paste }, { files }) },
+    )
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun MaterialWords(
+    input: MaterialInput,
+    onSubmit: () -> Unit,
+    label: String,
+    style: TextStyle,
+    maxLines: Int,
+    focusRequester: FocusRequester,
+    decorator: @Composable (field: @Composable () -> Unit) -> Unit,
+) = BasicTextField(
+    state = input.state,
+    inputTransformation = input.transformation,
+    modifier =
+        Modifier
+            .fillMaxWidth()
+            .contentReceiver(input.receiver)
+            .focusRequester(focusRequester)
+            .submitOnEnter(input.state, onSubmit)
+            .semantics {
+                contentDescription = label
+            }.charactersLeftSemantics(input.left)
+            .editorScrollSign(input.scroll),
+    readOnly = input.busy,
+    textStyle = style.forEditing(),
+    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Go),
+    onKeyboardAction = { onSubmit() },
+    scrollState = input.scroll,
+    lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = maxLines),
+    interactionSource = input.interaction,
+    decorator = { field -> decorator(field) },
+)
+
+/**
+ * Main's `FinderField`: one field that finds as someone types and asks with the same words. [leading] is the paperclip,
+ * and [submitLabel]'s button shows once there's something to send ([canSubmit]): under the field, or at the end of its
+ * line where there's room ([buttonBeside]).
+ */
+@Composable
+@Suppress("MainActionInPage") // The field's own send.
+fun FinderField(
+    state: TextFieldState,
+    onSubmit: (String) -> Unit,
+    placeholder: String,
+    submitLabel: String,
+    canSubmit: Boolean,
+    isSubmitting: Boolean,
+    buttonBeside: Boolean,
+    modifier: Modifier = Modifier,
+    focusRequester: FocusRequester = remember { FocusRequester() },
+    leading: (@Composable () -> Unit)? = null,
+    attachments: (@Composable () -> Unit)? = null,
+    onPasteMaterial: ((PastedMaterial) -> Boolean)? = null,
+    onReceiveFiles: ((List<Uri>) -> Unit)? = null,
+    maxLength: Int = MAX_GOAL_LENGTH,
+) {
+    val colors = MaterialTheme.colorScheme
+    val words = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface)
+    val input = rememberMaterialInput(state, isSubmitting, maxLength, onPasteMaterial, onReceiveFiles)
+    val submit = { if (canSubmit && !isSubmitting) onSubmit(state.text.trim().toString()) }
+
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        GoalPanel(input.focused, Modifier.fillMaxWidth()) {
+            Column {
+                Row(Modifier.heightIn(min = FINDER_HEIGHT).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    MarkIcon(R.drawable.ic_search, size = 20.dp, tint = colors.onSurfaceVariant)
+                    Box(Modifier.weight(1f).padding(horizontal = 8.dp, vertical = WORDS_PADDING)) {
+                        MaterialWords(input, submit, placeholder, words, FINDER_LINES, focusRequester) { field ->
+                            Box(contentAlignment = Alignment.CenterStart) {
+                                if (state.text.isEmpty()) {
+                                    Text(
+                                        placeholder,
+                                        color = colors.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        style = words,
+                                    )
+                                }
+                                CharactersLeftBeside(input.left, singleLine = false, lineStyle = words, words = {
+                                    EditorViewport(input.scroll, words.lineHeight, field)
+                                })
+                            }
+                        }
+                    }
+                    leading?.let {
+                        CompositionLocalProvider(
+                            LocalContentColor provides colors.onSurfaceVariant,
+                            LocalControlsBesideWords provides true,
+                        ) { it() }
+                    }
+                    if (buttonBeside && canSubmit) {
+                        Button(
+                            submit,
+                            Modifier.padding(end = PANEL_ROOM),
+                            busy = isSubmitting,
+                            size = ButtonSize.Small,
+                        ) { Text(submitLabel) }
+                    }
+                }
+                attachments?.let { Box(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) { it() } }
+            }
+        }
+        if (!buttonBeside && canSubmit) {
+            Button(submit, Modifier.fillMaxWidth(), busy = isSubmitting, size = ButtonSize.Large) { Text(submitLabel) }
         }
     }
 }
@@ -568,6 +685,10 @@ private val GOAL_LINE_HEIGHT = 24.sp
 private val WORDS_PADDING = 10.dp
 private val PANEL_ROOM = 6.dp
 private const val QUESTION_LINES = 6
+private const val FINDER_LINES = 4
+
+/** A field's height, as Material's own text field and this app's others. */
+private val FINDER_HEIGHT = 48.dp
 private val LABEL_GAP = 8.dp
 private val WORDS_END = 10.dp
 private const val INLINE_LABEL_SHARE = 0.4f

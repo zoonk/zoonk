@@ -12,33 +12,29 @@ msgid "Stop sharing with {brand}"
 msgstr "Parar de compartilhar com {brand}"
 
 #: src/app/[host]/[lang]/(site)/(company)/jobs/page.tsx
-#: src/app/[host]/[lang]/dashboard/jobs/[jobId]/edit/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/new/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/page/page.tsx
-#: src/components/company-home.tsx
 #: src/components/dashboard/dashboard-pages.ts
+#: src/components/dashboard/jobs/job-editor.tsx
 msgctxt "9AcATF"
 msgid "Jobs"
 msgstr "Vagas"
 
-#: src/app/[host]/[lang]/(site)/(company)/news/page.tsx
 #: src/app/[host]/[lang]/(site)/(company)/products/[productSlug]/page.tsx
-#: src/components/company-home.tsx
 msgctxt "m_7Y4k"
 msgid "What’s new"
 msgstr "Novidades"
 
-#. Opens the newest thing a company released, from its list of what's new.
-#: src/app/[host]/[lang]/(site)/(company)/news/page.tsx
-msgctxt "dHYx3w"
-msgid "Try the newest"
-msgstr "Experimentar o mais novo"
-
 #: src/app/[host]/[lang]/(site)/(company)/products/page.tsx
+#: src/app/[host]/[lang]/dashboard/products/[productId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/products/page.tsx
+#: src/components/dashboard/dashboard-pages.ts
+#: src/components/dashboard/products/product-rows.tsx
+#: src/components/dashboard/products/product-screen.tsx
 #: src/components/dashboard/sources/found-products.tsx
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "7NFfmz"
 msgid "Products"
 msgstr "Produtos"
@@ -119,7 +115,7 @@ msgstr "Mudanças anteriores"
 #: src/app/[host]/[lang]/dashboard/settings/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
 #: src/components/dashboard/settings/settings-page.tsx
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "D3idYv"
 msgid "Settings"
 msgstr "Configurações"
@@ -131,7 +127,8 @@ msgstr "Configurações"
 #: src/components/dashboard/courses/course-frame.tsx
 #: src/components/dashboard/courses/page-courses.tsx
 #: src/components/dashboard/dashboard-pages.ts
-#: src/components/site-palette.tsx
+#: src/components/site-menu.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "R85gsW"
 msgid "Courses"
 msgstr "Cursos"
@@ -172,15 +169,10 @@ msgctxt "CYxjGC"
 msgid "Pages of courses"
 msgstr "Páginas de cursos"
 
-#: src/app/[host]/[lang]/dashboard/jobs/[jobId]/edit/page.tsx
-msgctxt "i_wj7z"
-msgid "Edit job"
-msgstr "Editar vaga"
-
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
-msgctxt "wudLpU"
-msgid "{count, plural, one {# person is preparing} other {# people are preparing}}"
-msgstr "{count, plural, one {# pessoa está se preparando} other {# pessoas estão se preparando}}"
+msgctxt "aE2rmH"
+msgid "People preparing"
+msgstr "Pessoas se preparando"
 
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/people/[personId]/page.tsx
@@ -192,6 +184,7 @@ msgid "People"
 msgstr "Pessoas"
 
 #: src/app/[host]/[lang]/dashboard/jobs/new/page.tsx
+#: src/components/dashboard/jobs/job-editor.tsx
 #: src/components/dashboard/jobs/no-jobs.tsx
 msgctxt "vXYeQn"
 msgid "Add a job"
@@ -199,8 +192,14 @@ msgstr "Adicionar uma vaga"
 
 #. Adds a job to a company's jobs.
 #. Adds a website or a file to a company's sources.
+#. Adds a topic to a company's page.
+#. Adds something people do with a product to its page.
+#. Adds a link to a company's page.
 #: src/app/[host]/[lang]/dashboard/jobs/page.tsx
 #: src/app/[host]/[lang]/dashboard/sources/page.tsx
+#: src/components/dashboard/courses/topic-drawer.tsx
+#: src/components/dashboard/products/product-uses.tsx
+#: src/components/dashboard/your-page/links-field.tsx
 #: src/components/setup/add-questions.tsx
 #: src/components/setup/material-list.tsx
 msgctxt "2_2yg-"
@@ -440,8 +439,10 @@ msgctxt "Tgo-3c"
 msgid "Your page"
 msgstr "Sua página"
 
+#. The team a job is in, such as Support.
 #. The people who manage a company's page.
 #: src/app/[host]/[lang]/dashboard/settings/team/page.tsx
+#: src/components/dashboard/jobs/job-fact-rows.tsx
 #: src/components/dashboard/settings/settings-list.tsx
 msgctxt "wsUmh9"
 msgid "Team"
@@ -470,7 +471,7 @@ msgid "Show it’s yours"
 msgstr "Mostrar que o site é seu"
 
 #: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "CxfKLC"
 msgid "Pages"
 msgstr "Páginas"
@@ -615,9 +616,7 @@ msgid "Check your email"
 msgstr "Confira seu e-mail"
 
 #. Asks us to look on the person's website or domain now.
-#. Looks for the DNS records a company added.
 #: src/components/claim-client.tsx
-#: src/components/dashboard/settings/own-domain.tsx
 #: src/components/dashboard/sources/prove-website.tsx
 msgctxt "bXsKZ1"
 msgid "Check now"
@@ -781,12 +780,6 @@ msgstr "Enviar um arquivo"
 msgctxt "h3gBkU"
 msgid "Add a tag to your home page"
 msgstr "Adicionar uma tag à sua página inicial"
-
-#. Under a company's courses, over a box where someone writes what they want to do instead.
-#: src/components/company-home.tsx
-msgctxt "L-7uUM"
-msgid "Something else in mind?"
-msgstr "Tem outra coisa em mente?"
 
 #: src/components/dashboard/asked-count.tsx
 msgctxt "11DUhG"
@@ -966,6 +959,7 @@ msgid "Still open. Learners use their own Zoonk plan."
 msgstr "Ainda está aberta. Cada pessoa usa o próprio plano do Zoonk."
 
 #: src/components/dashboard/changes/change-decision.tsx
+#: src/components/dashboard/claimed-jobs.tsx
 #: src/components/dashboard/courses/study-course-bar.tsx
 #: src/components/dashboard/courses/use-write-course.ts
 #: src/components/dashboard/jobs/jobs-options.tsx
@@ -1044,30 +1038,29 @@ msgctxt "k4m7GM"
 msgid "Changes waiting"
 msgstr "Mudanças pendentes"
 
-#: src/components/dashboard/confirm-dialog.tsx
-#: src/components/dashboard/settings/team-list.tsx
-#: src/components/setup/edit-company.tsx
-#: src/components/site-palette.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr "Cancelar"
+#. [pass-option] A company's answer about somebody who says they had a job there: they didn't.
+#: src/components/dashboard/claimed-jobs.tsx
+msgctxt "oUWADl"
+msgid "No"
+msgstr "Não"
 
-#: src/components/dashboard/copy-button.tsx
-msgctxt "Hkv-rQ"
-msgid "Copy {what}"
-msgstr "Copiar {what}"
+#. A company's answer about somebody who says they had a job there: they did, with that title and those years.
+#: src/components/dashboard/claimed-jobs.tsx
+msgctxt "N2IrpM"
+msgid "Confirm"
+msgstr "Confirmar"
 
-#: src/components/dashboard/copy-button.tsx
-#: src/components/dashboard/courses/ask-your-ai.tsx
-msgctxt "4l6vz1"
-msgid "Copy"
-msgstr "Copiar"
+#: src/components/dashboard/claimed-jobs.tsx
+#: src/components/dashboard/use-brand-action.ts
+msgctxt "JbTbZy"
+msgid "This changed since you opened the page. Try again."
+msgstr "Isso mudou desde que você abriu a página. Tente de novo."
 
-#: src/components/dashboard/copy-button.tsx
-#: src/components/dashboard/courses/ask-your-ai.tsx
-msgctxt "p556q3"
-msgid "Copied"
-msgstr "Copiado"
+#. On a company's list, over people who say they had a job there.
+#: src/components/dashboard/claimed-jobs.tsx
+msgctxt "2-N4qB"
+msgid "Did they do this job?"
+msgstr "Essa pessoa trabalhou nessa vaga?"
 
 #: src/components/dashboard/counted-people.tsx
 msgctxt "DZjxti"
@@ -1132,6 +1125,16 @@ msgctxt "47BW_P"
 msgid "What the lesson covers"
 msgstr "O que a aula aborda"
 
+#: src/components/dashboard/courses/ask-your-ai.tsx
+msgctxt "p556q3"
+msgid "Copied"
+msgstr "Copiado"
+
+#: src/components/dashboard/courses/ask-your-ai.tsx
+msgctxt "4l6vz1"
+msgid "Copy"
+msgstr "Copiar"
+
 #. Under “Connect a tool”: title over the words to paste into it once it's there.
 #: src/components/dashboard/courses/ask-your-ai.tsx
 msgctxt "Eqa_mD"
@@ -1143,6 +1146,16 @@ msgstr "Depois, cole isto"
 msgctxt "Wy1Cm4"
 msgid "the request"
 msgstr "o pedido"
+
+#: src/components/dashboard/courses/change-menu.tsx
+msgctxt "wmFdws"
+msgid "Move up"
+msgstr "Mover para cima"
+
+#: src/components/dashboard/courses/change-menu.tsx
+msgctxt "H_r5m6"
+msgid "Move down"
+msgstr "Mover para baixo"
 
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "CH4Ec8"
@@ -1171,7 +1184,9 @@ msgstr "O que está escrito"
 #: src/components/dashboard/courses/chapter-map.tsx
 #: src/components/dashboard/courses/course-words.tsx
 #: src/components/dashboard/courses/edit-part.tsx
-#: src/components/dashboard/jobs/job-form.tsx
+#: src/components/dashboard/jobs/job-editor.tsx
+#: src/components/dashboard/products/product-screen.tsx
+#: src/components/dashboard/products/use-drawer.tsx
 #: src/components/dashboard/your-page/page-form.tsx
 msgctxt "syEQFE"
 msgid "Publish"
@@ -1190,6 +1205,9 @@ msgstr "Excluir o mapa mental"
 #: src/components/dashboard/courses/chapter-map.tsx
 #: src/components/dashboard/courses/course-words.tsx
 #: src/components/dashboard/courses/edit-part.tsx
+#: src/components/dashboard/courses/topic-drawer.tsx
+#: src/components/dashboard/products/product-screen.tsx
+#: src/components/dashboard/products/use-drawer.tsx
 msgctxt "xrk6zg"
 msgid "Updated"
 msgstr "Atualizado"
@@ -1227,11 +1245,10 @@ msgid "Column {number, number}"
 msgstr "Coluna {number, number}"
 
 #. [item-name] The name of a company or something it has.
-#. [item-name] A DNS record's name.
 #. [item-name] A company's name.
 #: src/components/dashboard/courses/chapter-map.tsx
 #: src/components/dashboard/courses/edit-part.tsx
-#: src/components/dashboard/settings/record-card.tsx
+#: src/components/dashboard/courses/topic-drawer.tsx
 #: src/components/dashboard/your-page/page-form.tsx
 #: src/components/setup/edit-company.tsx
 msgctxt "itemName"
@@ -1261,6 +1278,7 @@ msgstr "Ocultar"
 #: src/components/dashboard/courses/course-screen.tsx
 #: src/components/dashboard/courses/lesson-actions.tsx
 #: src/components/dashboard/courses/page-course-row.tsx
+#: src/components/dashboard/courses/topic-heading.tsx
 msgctxt "gipTS-"
 msgid "Change “{title}”"
 msgstr "Alterar “{title}”"
@@ -1282,7 +1300,6 @@ msgid "People will be able to"
 msgstr "As pessoas poderão"
 
 #: src/components/dashboard/courses/course-box.tsx
-#: src/components/dashboard/page-preview.tsx
 #: src/components/describe-page.tsx
 msgctxt "mibtMa"
 msgid "Add a file or link"
@@ -1372,6 +1389,7 @@ msgstr "Aula excluída"
 
 #. Saves the address of a company's own jobs page.
 #: src/components/dashboard/courses/order-drawer.tsx
+#: src/components/dashboard/courses/topic-drawer.tsx
 #: src/components/dashboard/jobs/jobs-page-form.tsx
 #: src/components/dashboard/settings/page-address.tsx
 #: src/components/setup/edit-company.tsx
@@ -1407,39 +1425,50 @@ msgid "Have your own AI write it"
 msgstr "Peça para sua própria IA criar o curso"
 
 #: src/components/dashboard/courses/page-course-row.tsx
-#: src/components/dashboard/jobs/job-actions.tsx
 #: src/components/private-bar.tsx
 #: src/components/setup/is-this-you.tsx
 msgctxt "wEQDC6"
 msgid "Edit"
 msgstr "Editar"
 
+#. Over the topics a course on a company's page can be on.
 #: src/components/dashboard/courses/page-course-row.tsx
-msgctxt "wmFdws"
-msgid "Move up"
-msgstr "Mover para cima"
+msgctxt "courseTopic"
+msgid "Topic"
+msgstr "Tópico"
 
 #: src/components/dashboard/courses/page-course-row.tsx
-msgctxt "H_r5m6"
-msgid "Move down"
-msgstr "Mover para baixo"
-
-#: src/components/dashboard/courses/page-course-row.tsx
+#: src/components/dashboard/jobs/job-lines.tsx
+#: src/components/dashboard/products/product-rows.tsx
+#: src/components/dashboard/products/product-uses.tsx
+#: src/components/dashboard/your-page/links-field.tsx
 msgctxt "rGhJSn"
 msgid "Move “{title}”"
 msgstr "Mover “{title}”"
 
-#. Over the numbered courses that teach one product to someone who has it. {product} is its name, like “Halden Pump”.
+#. Over the courses that teach how to use one of a company's products. {product} is its name.
 #: src/components/dashboard/courses/page-courses.tsx
-msgctxt "TJ_eKs"
-msgid "How to use {product}"
-msgstr "Como usar {product}"
+msgctxt "q3MMDe"
+msgid "Start here: {product}"
+msgstr "Comece por aqui: {product}"
 
-#. Over the first courses for people who just got one of a company's products, one card for each.
+#. The first topic of a company's courses, which teach how to use its products, in order.
 #: src/components/dashboard/courses/page-courses.tsx
-msgctxt "_aBLH2"
-msgid "Get started"
-msgstr "Primeiros passos"
+#: src/components/dashboard/page-preview.tsx
+msgctxt "xmtnm9"
+msgid "Start here"
+msgstr "Começar aqui"
+
+#. Over a company's courses that aren't on any of its page's topics.
+#: src/components/dashboard/courses/page-courses.tsx
+msgctxt "Rhenwx"
+msgid "No topic"
+msgstr "Sem tópico"
+
+#: src/components/dashboard/courses/page-courses.tsx
+msgctxt "xJmzNe"
+msgid "Add a topic"
+msgstr "Adicionar tópico"
 
 #: src/components/dashboard/courses/part-menu.tsx
 msgctxt "EWFB2Q"
@@ -1482,6 +1511,45 @@ msgctxt "UTFsoN"
 msgid "Study"
 msgstr "Estudar"
 
+#: src/components/dashboard/courses/topic-drawer.tsx
+msgctxt "X1JV3G"
+msgid "Topic added"
+msgstr "Tópico adicionado"
+
+#: src/components/dashboard/courses/topic-drawer.tsx
+msgctxt "ngaVsi"
+msgid "Rename topic"
+msgstr "Renomear tópico"
+
+#: src/components/dashboard/courses/topic-drawer.tsx
+msgctxt "6841ph"
+msgid "New topic"
+msgstr "Novo tópico"
+
+#: src/components/dashboard/courses/topic-drawer.tsx
+msgctxt "LZhyik"
+msgid "You already have this topic."
+msgstr "Você já tem esse tópico."
+
+#: src/components/dashboard/courses/topic-heading.tsx
+msgctxt "iXNbPf"
+msgid "Rename"
+msgstr "Renomear"
+
+#. [company-content] Takes something off a company's page.
+#. [company-content] Takes one line out of a job.
+#. [company-content] Takes a website or a file out of a company's sources.
+#. [company-content] Takes a company's logo off its page.
+#: src/components/dashboard/courses/topic-heading.tsx
+#: src/components/dashboard/jobs/job-lines.tsx
+#: src/components/dashboard/products/use-drawer.tsx
+#: src/components/dashboard/sources/document-actions.tsx
+#: src/components/dashboard/your-page/logo-field.tsx
+#: src/components/setup/source-sheet.tsx
+msgctxt "removeCompanyContent"
+msgid "Remove"
+msgstr "Remover"
+
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "wwN3zd"
 msgid "Chapter deleted"
@@ -1499,6 +1567,8 @@ msgstr "Um curso precisa ter uma aula. Exclua o curso em vez disso."
 
 #: src/components/dashboard/courses/use-course-edits.ts
 #: src/components/dashboard/courses/use-page-courses.ts
+#: src/components/dashboard/products/product-rows.tsx
+#: src/components/dashboard/products/product-uses.tsx
 msgctxt "3hIC51"
 msgid "New order saved"
 msgstr "Nova ordem salva"
@@ -1512,6 +1582,24 @@ msgstr "Nova ordem salva"
 msgctxt "qmok0Y"
 msgid "That didn’t go through. Try again."
 msgstr "Não deu certo. Tente de novo."
+
+#. Once a course moved to another topic of a company's page. {topic} is its name, like “Exams”.
+#: src/components/dashboard/courses/use-page-courses.ts
+msgctxt "prbqrl"
+msgid "Moved to {topic}"
+msgstr "Movido para {topic}"
+
+#. Once a course left its topic on a company's page.
+#: src/components/dashboard/courses/use-page-courses.ts
+msgctxt "tJD2B0"
+msgid "Moved"
+msgstr "Movido"
+
+#. Once someone took a topic off a company's page. Its courses are still there, on no topic.
+#: src/components/dashboard/courses/use-page-courses.ts
+msgctxt "9utLdp"
+msgid "Topic removed"
+msgstr "Tópico removido"
 
 #: src/components/dashboard/courses/use-write-course.ts
 msgctxt "W9ZMyB"
@@ -1603,6 +1691,7 @@ msgid "Send it to your customers"
 msgstr "Envie para seus clientes"
 
 #: src/components/dashboard/fresh-home.tsx
+#: src/components/dashboard/jobs/job-actions.tsx
 msgctxt "OKhRC6"
 msgid "Share"
 msgstr "Compartilhar"
@@ -1680,6 +1769,12 @@ msgctxt "uUSyIN"
 msgid "Hide {title}"
 msgstr "Ocultar {title}"
 
+#. In a list of choices, when a company doesn't say.
+#: src/components/dashboard/jobs/fact-row.tsx
+msgctxt "p5ubmC"
+msgid "Not said"
+msgstr "Não informado"
+
 #: src/components/dashboard/jobs/job-actions.tsx
 msgctxt "71mwon"
 msgid "The job is closed"
@@ -1700,60 +1795,179 @@ msgctxt "FMkGJo"
 msgid "Open again"
 msgstr "Reabrir"
 
-#: src/components/dashboard/jobs/job-facts.tsx
-msgctxt "FU7UiP"
-msgid "Link to share"
-msgstr "Link para compartilhar"
+#: src/components/dashboard/jobs/job-actions.tsx
+msgctxt "1VZVgJ"
+msgid "See on your page"
+msgstr "Ver na sua página"
 
-#: src/components/dashboard/jobs/job-facts.tsx
-msgctxt "6-jz3N"
-msgid "Apply at"
-msgstr "Candidatar-se em"
+#: src/components/dashboard/jobs/job-editor.tsx
+msgctxt "xvKlMX"
+msgid "About the job"
+msgstr "Sobre a vaga"
 
-#. A job that no longer takes applications.
-#: src/components/dashboard/jobs/job-facts.tsx
-#: src/components/dashboard/jobs/job-rows.tsx
-msgctxt "Fv1ZSz"
-msgid "Closed"
-msgstr "Fechada"
+#. [job-asks-company] Over what a company asks of whoever takes its job, read by the company.
+#: src/components/dashboard/jobs/job-editor.tsx
+msgctxt "jobAsksCompany"
+msgid "You ask for"
+msgstr "O que você pede"
 
-#: src/components/dashboard/jobs/job-form.tsx
+#. Over what a company says of itself, at the end of its job.
+#: src/components/dashboard/jobs/job-editor.tsx
+msgctxt "44aBGX"
+msgid "About the company"
+msgstr "Sobre a empresa"
+
+#. Over the work of a company's job, read by the company.
+#: src/components/dashboard/jobs/job-editor.tsx
+msgctxt "dF7FOV"
+msgid "What they’ll do"
+msgstr "O que a pessoa vai fazer"
+
+#. Over what a company gives whoever takes its job, read by the company.
+#: src/components/dashboard/jobs/job-editor.tsx
+msgctxt "yno5EH"
+msgid "What they get"
+msgstr "O que você oferece"
+
+#. Over what helps to get a job and isn't required.
+#: src/components/dashboard/jobs/job-editor.tsx
+msgctxt "rJ4fmQ"
+msgid "Nice to have"
+msgstr "Diferenciais"
+
+#. Over the steps a company takes to hire someone, in order.
+#: src/components/dashboard/jobs/job-editor.tsx
+msgctxt "b3hUio"
+msgid "How hiring works"
+msgstr "Como funciona a seleção"
+
+#: src/components/dashboard/jobs/job-editor.tsx
 msgctxt "ryqytZ"
 msgid "The job is updated"
 msgstr "A vaga foi atualizada"
 
-#: src/components/dashboard/jobs/job-form.tsx
+#: src/components/dashboard/jobs/job-editor.tsx
 msgctxt "N1El6x"
 msgid "The job is on your page"
 msgstr "A vaga está na sua página"
 
-#. The name of a job, such as “Designer”.
-#: src/components/dashboard/jobs/job-form.tsx
+#: src/components/dashboard/jobs/job-editor.tsx
+msgctxt "PJNEWi"
+msgid "Add job"
+msgstr "Adicionar vaga"
+
+#. Adds what a job pays.
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "e6IHxb"
+msgid "Add the pay"
+msgstr "Adicionar remuneração"
+
+#. What a job pays.
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "lD3-8a"
+msgid "Pay"
+msgstr "Remuneração"
+
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "BfgPvD"
+msgid "Last day to apply"
+msgstr "Último dia para se candidatar"
+
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "WpSK5m"
+msgid "Add a date"
+msgstr "Adicionar uma data"
+
+#. Adds a job's hours or where it's done from.
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "TuQ18m"
+msgid "Choose"
+msgstr "Escolher"
+
+#. Whether a job is at the company's place, from home or both.
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "CRsjEl"
+msgid "On site or remote"
+msgstr "Presencial ou remoto"
+
+#. Whether a job is full time or part time.
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "j9Y9nu"
+msgid "Hours"
+msgstr "Jornada"
+
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "mw9jVA"
+msgid "Add a title"
+msgstr "Adicionar um título"
+
+#. [opening] The name of a job a company hires for, such as “Designer”.
+#: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "HsQ3BK"
 msgid "Job title"
 msgstr "Título da vaga"
 
-#: src/components/dashboard/jobs/job-form.tsx
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "pauNwo"
+msgid "Give the job a title."
+msgstr "Dê um título à vaga."
+
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "D6w2LC"
+msgid "Add a place"
+msgstr "Adicionar um local"
+
+#. Where a job is, such as a city.
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "VfktxJ"
+msgid "Place"
+msgstr "Local"
+
+#. Adds the team a job is in, such as Support.
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "QYwZK4"
+msgid "Add a team"
+msgstr "Adicionar uma equipe"
+
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "ipADu4"
+msgid "Add an address"
+msgstr "Adicionar um endereço"
+
+#: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "9Bc4py"
 msgid "Where people apply"
 msgstr "Onde se candidatar"
 
-#. A field a person can leave empty: where a job is.
-#: src/components/dashboard/jobs/job-form.tsx
-msgctxt "hCs4Bp"
-msgid "Place (optional)"
-msgstr "Local (opcional)"
+#. Under the field for the web address where people apply for a job, when it's empty or isn't one. The example stays as it is.
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "txQ74s"
+msgid "Add a web address, such as example.com/careers."
+msgstr "Adicione um endereço, como example.com/careers."
 
-#. A field a person can leave empty: the team a job is in.
-#: src/components/dashboard/jobs/job-form.tsx
-msgctxt "tQVZ96"
-msgid "Team (optional)"
-msgstr "Equipe (opcional)"
+#: src/components/dashboard/jobs/job-lines.tsx
+#: src/components/dashboard/jobs/taught-in.tsx
+msgctxt "zIrg-X"
+msgid "Remove “{title}”"
+msgstr "Remover “{title}”"
 
-#: src/components/dashboard/jobs/job-form.tsx
-msgctxt "PJNEWi"
-msgid "Add job"
-msgstr "Adicionar vaga"
+#: src/components/dashboard/jobs/job-lines.tsx
+#: src/components/dashboard/people-list.tsx
+msgctxt "n7xPkB"
+msgid "{count, plural, one {# lesson} other {# lessons}}"
+msgstr "{count, plural, one {# aula} other {# aulas}}"
+
+#. Adds a line to a part of a job, such as a benefit.
+#: src/components/dashboard/jobs/job-lines.tsx
+msgctxt "wG3DMI"
+msgid "Add a line"
+msgstr "Adicionar uma linha"
+
+#. A job that no longer takes applications.
+#: src/components/dashboard/jobs/job-rows.tsx
+msgctxt "Fv1ZSz"
+msgid "Closed"
+msgstr "Fechada"
 
 #. How many people are getting ready for a job.
 #: src/components/dashboard/jobs/job-rows.tsx
@@ -1859,6 +2073,56 @@ msgstr "Adicione a página com a lista de vagas. Cada vaga aparece aqui."
 msgctxt "TJFyAm"
 msgid "Add one job yourself"
 msgstr "Adicionar uma vaga manualmente"
+
+#. The least a job pays.
+#: src/components/dashboard/jobs/pay-fields.tsx
+msgctxt "TNrydW"
+msgid "Pay, from"
+msgstr "Remuneração a partir de"
+
+#. The most a job pays.
+#: src/components/dashboard/jobs/pay-fields.tsx
+msgctxt "pEgH6o"
+msgid "Pay, up to"
+msgstr "Remuneração até"
+
+#: src/components/dashboard/jobs/pay-fields.tsx
+msgctxt "55hdQy"
+msgid "Currency"
+msgstr "Moeda"
+
+#. What a job's pay is for: an hour, a month or a year.
+#: src/components/dashboard/jobs/pay-fields.tsx
+msgctxt "xv8edp"
+msgid "Paid by"
+msgstr "Pago por"
+
+#: src/components/dashboard/jobs/pay-fields.tsx
+msgctxt "b11WUZ"
+msgid "Hour"
+msgstr "Hora"
+
+#: src/components/dashboard/jobs/pay-fields.tsx
+msgctxt "TBovrx"
+msgid "Month"
+msgstr "Mês"
+
+#: src/components/dashboard/jobs/pay-fields.tsx
+msgctxt "IFo1oo"
+msgid "Year"
+msgstr "Ano"
+
+#. Before the names of the courses that teach what a job asks for.
+#: src/components/dashboard/jobs/taught-in.tsx
+msgctxt "3rTMRY"
+msgid "Taught in"
+msgstr "Ensinado em"
+
+#. [lesson-course] A company's course of lessons.
+#: src/components/dashboard/jobs/taught-in.tsx
+msgctxt "lessonCourse"
+msgid "Course"
+msgstr "Curso"
 
 #: src/components/dashboard/list-pages.tsx
 msgctxt "shDN4n"
@@ -1970,10 +2234,17 @@ msgctxt "Ky0en1"
 msgid "Add tickets"
 msgstr "Adicionar chamados"
 
+#. [catalog-filter] The first in a row of topics over a company's courses: shows every course.
 #: src/components/dashboard/page-preview.tsx
-msgctxt "UTU-oM"
-msgid "Build my plan"
-msgstr "Montar meu plano"
+msgctxt "zQvVDJ"
+msgid "All"
+msgstr "Todos"
+
+#. In the empty field over a company's courses. What someone types there finds a course as they type, or is sent to have a plan made.
+#: src/components/dashboard/page-preview.tsx
+msgctxt "uS3qEu"
+msgid "What do you want to do?"
+msgstr "O que você quer fazer?"
 
 #: src/components/dashboard/people-list.tsx
 #: src/components/dashboard/person-learning.tsx
@@ -1981,10 +2252,12 @@ msgctxt "4oqkt-"
 msgid "A personal plan"
 msgstr "Plano pessoal"
 
-#: src/components/dashboard/people-list.tsx
-msgctxt "n7xPkB"
-msgid "{count, plural, one {# lesson} other {# lessons}}"
-msgstr "{count, plural, one {# aula} other {# aulas}}"
+#. On a company's list, over the people its public page shows work there.
+#: src/components/dashboard/people-on-page.tsx
+#: src/components/dashboard/sources/website-products.tsx
+msgctxt "fVnpDM"
+msgid "On your page"
+msgstr "Na sua página"
 
 #: src/components/dashboard/people-views.tsx
 msgctxt "2XDuH4"
@@ -2006,6 +2279,12 @@ msgstr "Sua equipe"
 msgctxt "uNejtk"
 msgid "Preparing for a job"
 msgstr "Se preparando para uma vaga"
+
+#. The tab with the people who say on their own page that they work, or worked, at the company.
+#: src/components/dashboard/people-views.tsx
+msgctxt "QPH1XJ"
+msgid "Work here"
+msgstr "Trabalham aqui"
 
 #: src/components/dashboard/person-facts.tsx
 msgctxt "JCIgkj"
@@ -2060,20 +2339,74 @@ msgctxt "JzQxyB"
 msgid "In their words"
 msgstr "Nas palavras das pessoas"
 
-#: src/components/dashboard/settings/address-list.tsx
-msgctxt "5vRdzM"
-msgid "We can’t find its DNS records anymore"
-msgstr "Não encontramos mais os registros DNS deste domínio"
+#: src/components/dashboard/products/no-products.tsx
+msgctxt "txkmSX"
+msgid "No products yet"
+msgstr "Nenhum produto ainda"
 
-#: src/components/dashboard/settings/address-list.tsx
-msgctxt "y46LUG"
-msgid "Being disconnected"
-msgstr "Sendo desconectado"
+#: src/components/dashboard/products/no-products.tsx
+msgctxt "83hYP9"
+msgid "We find them on your website."
+msgstr "A gente encontra os produtos no seu site."
 
-#: src/components/dashboard/settings/address-list.tsx
-msgctxt "uogIEz"
-msgid "Waiting for your DNS records"
-msgstr "Aguardando seus registros DNS"
+#: src/components/dashboard/products/no-products.tsx
+msgctxt "zUzlZG"
+msgid "Add a website"
+msgstr "Adicionar um site"
+
+#: src/components/dashboard/products/product-screen.tsx
+msgctxt "4JthKC"
+msgid "Line under its name"
+msgstr "Linha abaixo do nome"
+
+#. A short text on a product's page that says what the product is.
+#: src/components/dashboard/products/product-screen.tsx
+msgctxt "gy4m8V"
+msgid "What it is"
+msgstr "O que é"
+
+#: src/components/dashboard/products/product-uses.tsx
+#: src/components/dashboard/products/use-drawer.tsx
+msgctxt "85shNN"
+msgid "What people do with it"
+msgstr "O que as pessoas fazem com ele"
+
+#. Once something left a company's page.
+#: src/components/dashboard/products/product-uses.tsx
+#: src/components/dashboard/sources/document-actions.tsx
+#: src/components/setup/source-sheet.tsx
+msgctxt "KGzfLt"
+msgid "Removed"
+msgstr "Removido"
+
+#. Which topic's courses show beside something people do with a product, on its page.
+#: src/components/dashboard/products/use-drawer.tsx
+msgctxt "biF5su"
+msgid "Courses shown with it"
+msgstr "Cursos exibidos com isso"
+
+#. No course shows.
+#: src/components/dashboard/products/use-drawer.tsx
+msgctxt "450Fty"
+msgid "None"
+msgstr "Nenhum"
+
+#: src/components/dashboard/products/use-drawer.tsx
+msgctxt "rIAJlE"
+msgid "Added"
+msgstr "Adicionado"
+
+#. Something people do with a product, such as “Get paid on time”.
+#: src/components/dashboard/products/use-drawer.tsx
+msgctxt "FT4a4Y"
+msgid "What they do"
+msgstr "O que fazem"
+
+#. A field a person can leave empty: one sentence on how a product helps with this.
+#: src/components/dashboard/products/use-drawer.tsx
+msgctxt "5ue7iM"
+msgid "How it helps (optional)"
+msgstr "Como ajuda (opcional)"
 
 #: src/components/dashboard/settings/connected-tools.tsx
 msgctxt "ipTA5m"
@@ -2097,9 +2430,7 @@ msgid "Disconnect {name}"
 msgstr "Desconectar {name}"
 
 #. Stops an AI tool from reaching a company's page.
-#. Stops using a company's own web address.
 #: src/components/dashboard/settings/disconnect-tool.tsx
-#: src/components/dashboard/settings/own-domain.tsx
 msgctxt "qj1uhz"
 msgid "Disconnect"
 msgstr "Desconectar"
@@ -2137,64 +2468,6 @@ msgctxt "sqZ1KN"
 msgid "Opens in a new tab"
 msgstr "Abre em uma nova aba"
 
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "ayl9xI"
-msgid "Use your own domain"
-msgstr "Use seu próprio domínio"
-
-#. Connects a company's own web address.
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "-vVZ_G"
-msgid "Connect"
-msgstr "Conectar"
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "wQ6R2U"
-msgid "Another page already uses this address."
-msgstr "Outra página já usa este endereço."
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "-oF-cm"
-msgid "We can’t see the records yet. They can take an hour to show."
-msgstr "Ainda não conseguimos ver os registros. Eles podem levar até uma hora para aparecer."
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "_ia19C"
-msgid "Add this where you manage {domain}"
-msgstr "Adicione isto onde você gerencia {domain}"
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "09S4d7"
-msgid "We couldn’t load the other records. Come back in a few minutes."
-msgstr "Não conseguimos carregar os outros registros. Volte em alguns minutos."
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "SzUdRd"
-msgid "Disconnect {hostname}"
-msgstr "Desconectar {hostname}"
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "L1WmMM"
-msgid "Links to it stop working. Your zoonk.app address stays."
-msgstr "Os links para ele vão parar de funcionar. Seu endereço zoonk.app continua ativo."
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "6eX0Ms"
-msgid "Stop using this domain?"
-msgstr "Parar de usar este domínio?"
-
-#. A DNS record's type, such as CNAME.
-#: src/components/dashboard/settings/record-card.tsx
-msgctxt "-U6ozc"
-msgid "Type"
-msgstr "Tipo"
-
-#. A DNS record's value.
-#: src/components/dashboard/settings/record-card.tsx
-msgctxt "GufXy5"
-msgid "Value"
-msgstr "Valor"
-
 #: src/components/dashboard/settings/role-words.ts
 msgctxt "RGaFUy"
 msgid "Also approves changes and exports people"
@@ -2207,9 +2480,9 @@ msgid "Admin"
 msgstr "Administrador"
 
 #: src/components/dashboard/settings/role-words.ts
-msgctxt "j8PsWw"
-msgid "Reads everything and edits courses"
-msgstr "Acessa tudo e edita cursos"
+msgctxt "HbKfCy"
+msgid "Sees people, and edits the page, products, courses and jobs"
+msgstr "Vê pessoas e edita a página, produtos, cursos e vagas"
 
 #. A role on a company's team.
 #: src/components/dashboard/settings/role-words.ts
@@ -2296,6 +2569,13 @@ msgstr "Tornar {role}"
 msgctxt "x-ICEY"
 msgid "Cancel the invitation to {email}"
 msgstr "Cancelar o convite para {email}"
+
+#: src/components/dashboard/settings/team-list.tsx
+#: src/components/setup/edit-company.tsx
+#: src/components/site-palette-dialog.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "Cancelar"
 
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "qJje_s"
@@ -2393,21 +2673,6 @@ msgctxt "Hvp-_6"
 msgid "Replace"
 msgstr "Substituir"
 
-#: src/components/dashboard/sources/document-actions.tsx
-#: src/components/setup/source-sheet.tsx
-msgctxt "KGzfLt"
-msgid "Removed"
-msgstr "Removido"
-
-#. [company-content] Takes a website or a file out of a company's sources.
-#. [company-content] Takes a company's logo off its page.
-#: src/components/dashboard/sources/document-actions.tsx
-#: src/components/dashboard/your-page/logo-field.tsx
-#: src/components/setup/source-sheet.tsx
-msgctxt "removeCompanyContent"
-msgid "Remove"
-msgstr "Remover"
-
 #. Before a company takes out one of its websites: the products it brought, and their courses, go too. {products} is one name or a list.
 #: src/components/dashboard/sources/document-actions.tsx
 msgctxt "oolv48"
@@ -2441,7 +2706,7 @@ msgid "Last read"
 msgstr "Última leitura"
 
 #: src/components/dashboard/sources/document-facts.tsx
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "iqLF8D"
 msgid "Lessons"
 msgstr "Aulas"
@@ -2682,11 +2947,6 @@ msgctxt "-i7KS2"
 msgid "Nothing new here for your page."
 msgstr "Não encontramos nada novo para sua página."
 
-#: src/components/dashboard/sources/website-products.tsx
-msgctxt "fVnpDM"
-msgid "On your page"
-msgstr "Na sua página"
-
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "bDXVWK"
 msgid "Once an owner subscribes, you’ll see names and emails as new learners join."
@@ -2805,11 +3065,6 @@ msgid "You’re already subscribed."
 msgstr "Você já tem uma assinatura."
 
 #: src/components/dashboard/use-brand-action.ts
-msgctxt "JbTbZy"
-msgid "This changed since you opened the page. Try again."
-msgstr "Isso mudou desde que você abriu a página. Tente de novo."
-
-#: src/components/dashboard/use-brand-action.ts
 msgctxt "aE6NgL"
 msgid "Your page is already in this language."
 msgstr "Sua página já está neste idioma."
@@ -2818,6 +3073,12 @@ msgstr "Sua página já está neste idioma."
 msgctxt "Poq8aW"
 msgid "Make someone else an owner first."
 msgstr "Primeiro, escolha outra pessoa como proprietária."
+
+#. Read out once a line or a link is taken out of a list. {name} is what it said.
+#: src/components/dashboard/use-removal.tsx
+msgctxt "DIk9QX"
+msgid "“{name}” removed"
+msgstr "“{name}” removido"
 
 #: src/components/dashboard/weekly-finishers.tsx
 msgctxt "irFBKn"
@@ -2884,6 +3145,31 @@ msgctxt "iMM4hm"
 msgid "Another color"
 msgstr "Outra cor"
 
+#: src/components/dashboard/your-page/links-field.tsx
+msgctxt "T0e6Lh"
+msgid "Remove {name}"
+msgstr "Remover {name}"
+
+#: src/components/dashboard/your-page/links-field.tsx
+msgctxt "lNx5yt"
+msgid "Social links"
+msgstr "Links de redes sociais"
+
+#: src/components/dashboard/your-page/links-field.tsx
+msgctxt "gWgi63"
+msgid "That’s {network}’s own page. Add the address of yours."
+msgstr "Essa é a própria página de {network}. Adicione o endereço da sua."
+
+#: src/components/dashboard/your-page/links-field.tsx
+msgctxt "_zM2tU"
+msgid "You already have {network}. Remove it first."
+msgstr "Você já adicionou {network}. Remova antes."
+
+#: src/components/dashboard/your-page/links-field.tsx
+msgctxt "ZnD9vP"
+msgid "Add a page on a social network, such as LinkedIn or Instagram."
+msgstr "Adicione uma página em uma rede social, como LinkedIn ou Instagram."
+
 #: src/components/dashboard/your-page/logo-field.tsx
 msgctxt "gnPmty"
 msgid "That picture is over 4 MB. Choose a smaller one."
@@ -2919,22 +3205,6 @@ msgstr "Sua página foi atualizada"
 msgctxt "DAh-fj"
 msgid "Line under your name"
 msgstr "Descrição abaixo do nome"
-
-#: src/components/dashboard/your-page/page-form.tsx
-msgctxt "j0Wbhq"
-msgid "Example answer"
-msgstr "Resposta de exemplo"
-
-#. Over the names of the groups of courses on a company's page, one for each kind of customer.
-#: src/components/dashboard/your-page/page-form.tsx
-msgctxt "QX-gfi"
-msgid "Groups of courses"
-msgstr "Grupos de cursos"
-
-#: src/components/dashboard/your-page/page-form.tsx
-msgctxt "lM1Dyj"
-msgid "Group {number}"
-msgstr "Grupo {number}"
 
 #. [language-label] Label for choosing which language of a company's page to edit.
 #. [language-label] Label for choosing the app language.
@@ -3325,7 +3595,7 @@ msgid "Terms"
 msgstr "Termos"
 
 #: src/components/site-menu.tsx
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "zWgbGg"
 msgid "Today"
 msgstr "Hoje"
@@ -3335,47 +3605,47 @@ msgctxt "tKMlOc"
 msgid "Menu"
 msgstr "Menu"
 
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "fz0z4c"
 msgid "Plan"
 msgstr "Plano"
 
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "g3GlDw"
 msgid "Mistakes notebook"
 msgstr "Caderno de erros"
 
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "cSY-ZN"
 msgid "Your lessons"
 msgstr "Suas aulas"
 
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "60v8Pt"
 msgid "Search or ask"
 msgstr "Buscar ou perguntar"
 
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "z5av6z"
 msgid "Go to a page, run an action or ask a question."
 msgstr "Vá para uma página, execute uma ação ou faça uma pergunta."
 
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "qpMObd"
 msgid "Search or ask…"
 msgstr "Busque ou pergunte…"
 
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "BSij1a"
 msgid "close"
 msgstr "fechar"
 
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "3ATcmQ"
 msgid "move"
 msgstr "navegar"
 
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "-9qP4Y"
 msgid "open"
 msgstr "abrir"

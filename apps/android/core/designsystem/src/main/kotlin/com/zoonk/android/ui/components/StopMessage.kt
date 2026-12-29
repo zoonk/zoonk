@@ -24,6 +24,7 @@ fun StopMessage(
     title: String,
     description: String?,
     modifier: Modifier = Modifier,
+    titleModifier: Modifier = Modifier,
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(24.dp)) {
         Icon(
@@ -33,7 +34,7 @@ fun StopMessage(
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            StepTitle(title)
+            StepTitle(title, titleModifier)
             description?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
         }
     }

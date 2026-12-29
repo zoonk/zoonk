@@ -3,12 +3,17 @@ import { auth } from "@zoonk/auth";
 import { findAvailableUsername } from "@zoonk/auth/available-username";
 import { type ProfileUpdate } from "@zoonk/auth/profile-update";
 import { normalizeUsername } from "@zoonk/auth/username-rules";
-import { db } from "@zoonk/db";
+import { db, matching, tables } from "@zoonk/db";
+import { lockLearner } from "@zoonk/db/learner-writes";
 import { cacheTag } from "next/cache";
 import { headers } from "next/headers";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getUserSessionCacheTag } from "../cache/tags";
+import { expirePage, owePageNotice, recordPageNotice } from "../people/publish/page-notice";
+import { checkChangedWords } from "../people/safety/check-change";
+import { toPageChange } from "../people/safety/waiting-changes";
 import { getSession } from "./get-session";
+import { NameRefusedError } from "./name-refused-error";
 
 async function findCurrentUser(userId: string) {
   const user = await db.query.users.findFirst({
@@ -69,7 +74,58 @@ function hasSessionUserUpdate(input: ProfileUpdate): boolean {
   return Object.keys(input).length > 0;
 }
 
-/** Requires sign-in; updates through Better Auth and returns the fresh account after cache invalidation. */
+/**
+ * The name and the username of someone with a public page are on it, so they pass the check its other
+ * words do. `overtaken`: they chose others while these were being checked.
+ */
+async function checkPublicName({
+  update,
+  userId,
+}: {
+  update: ProfileUpdate;
+  userId: string;
+}): Promise<"overtaken" | "passed" | "private"> {
+  const profile = await db.query.profiles.findFirst({
+    columns: { userId: true },
+    where: { publishedAt: { isNotNull: true }, userId },
+  });
+
+  if (!profile) {
+    return "private";
+  }
+
+  const { status } = await checkChangedWords({
+    change: toPageChange({ about: Object.keys(update), input: update, userId }),
+    words: Object.entries(update).flatMap(([id, text]) => (text ? [{ id, text }] : [])),
+  });
+
+  if (status !== "passed" && status !== "overtaken") {
+    throw new NameRefusedError();
+  }
+
+  return status;
+}
+
+/**
+ * After the new name is saved. A page published while it was being saved shows a name nothing
+ * checked, so it goes private again, and its owner's next Publish checks them together.
+ */
+async function settlePublicName({ isChecked, userId }: { isChecked: boolean; userId: string }) {
+  await db.transaction(async (tx) => {
+    await lockLearner(tx, { userId });
+
+    if (!isChecked) {
+      await tx
+        .update(tables.profiles)
+        .set({ publishedAt: null })
+        .where(matching.profiles({ publishedAt: { isNotNull: true }, userId }));
+    }
+
+    await owePageNotice(tx, { userId });
+  });
+}
+
+/** Requires sign-in; throws `NameRefusedError` for a name a public page can't have. Updates through Better Auth and returns the fresh account after cache invalidation. */
 export async function updateCurrentUser({ input }: { input: ProfileUpdate }) {
   const session = await getSession();
 
@@ -89,7 +145,21 @@ export async function updateCurrentUser({ input }: { input: ProfileUpdate }) {
     return currentUser;
   }
 
+  const check = await checkPublicName({ update, userId: currentUser.id });
+
+  if (check === "overtaken") {
+    return findCurrentUser(currentUser.id);
+  }
+
+  const isPublic = check === "passed";
+
+  if (isPublic) {
+    await recordPageNotice(currentUser.id);
+  }
+
   await auth.api.updateUser({ body: update, headers: await headers() });
+
+  await settlePublicName({ isChecked: isPublic, userId: currentUser.id });
 
   const user = await findCurrentUser(session.user.id);
 
@@ -98,6 +168,7 @@ export async function updateCurrentUser({ input }: { input: ProfileUpdate }) {
   }
 
   revalidateCacheTags([getUserSessionCacheTag(user.id)]);
+  await expirePage({ userId: user.id });
 
   return user;
 }
@@ -106,7 +177,10 @@ export async function updateCurrentUser({ input }: { input: ProfileUpdate }) {
 export async function getUsernameAvailability(username: string) {
   const normalizedUsername = normalizeUsername(username);
 
-  const result = await auth.api.isUsernameAvailable({ body: { username: normalizedUsername } });
+  const result = await auth.api.isUsernameAvailable({
+    body: { username: normalizedUsername },
+    headers: await headers(),
+  });
 
   return { isAvailable: result.available, username: normalizedUsername };
 }

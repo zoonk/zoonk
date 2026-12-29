@@ -31,6 +31,7 @@ struct PrivacyView: View {
       SharedCompanies()
 
       if let deleteAccount {
+        BlockedPeopleSection()
         Section {
           DataExportRow(
             title: String(localized: "A copy of your data", table: "Account"),

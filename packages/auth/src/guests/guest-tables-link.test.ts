@@ -12,6 +12,7 @@ const NOT_MOVED = new Set([
   "brand_handover_people",
   "content_fixes",
   "instrument_waitlist_entries",
+  "interests",
   "invitations",
   "members",
   "newsletter_subscribers",
@@ -19,15 +20,102 @@ const NOT_MOVED = new Set([
   "oauth_clients",
   "oauth_consents",
   "oauth_refresh_tokens",
+  "page_checks",
   "page_requests",
   "passkeys",
+  "past_usernames",
+  "profile_links",
+  "profile_roles",
+  "profile_skills",
+  "profiles",
+  "projects",
   "sessions",
+  "site_domains",
   "subscriptions",
 ]);
 
 describe("guest tables", () => {
   afterEach(() => {
     globalThis.zoonkGuestLinkSink = undefined;
+  });
+
+  it("keeps the account's open sitting on a clash and moves the guest's other sittings with their clocks", async () => {
+    const account = await createLearner({ isAnonymous: false });
+    const guest = await createLearner({ isAnonymous: true });
+    const startedAt = new Date();
+    const dueAt = new Date(startedAt.getTime() + 45 * 60_000);
+
+    const shared = {
+      asked: 16,
+      dueAt,
+      key: "es:A2",
+      kind: "languageLevel" as const,
+      language: "en",
+      level: "A2",
+      minutes: 45,
+      questions: [],
+      startedAt,
+      targetLanguage: "es",
+    };
+
+    const conversation = foundRow(
+      await db
+        .insert(tables.languageConversations)
+        .values({
+          kind: "practice",
+          language: "en",
+          level: "A2",
+          minutes: 2,
+          scenario: {},
+          targetLanguage: "es",
+          titleSnapshot: "Talk",
+          userId: guest,
+        })
+        .returning(),
+    );
+
+    const [open, clash, done, other] = await db
+      .insert(tables.skillTests)
+      .values([
+        { ...shared, userId: account },
+        { ...shared, conversationId: conversation.id, userId: guest },
+        { ...shared, finishedAt: startedAt, passed: false, userId: guest },
+        { ...shared, key: "es:B1", level: "B1", userId: guest },
+      ])
+      .returning();
+
+    await db
+      .insert(tables.attempts)
+      .values(
+        [foundRow(clash), foundRow(other)].map(({ id }) => ({
+          answer: { dontKnow: true },
+          durationMs: 100,
+          focusTestId: id,
+          fromLesson: false,
+          hour: 12,
+          isCorrect: false,
+          isPlacement: true,
+          localDate: startedAt,
+          userId: guest,
+        })),
+      );
+
+    await linkGuestAccount({ account: { id: account }, guestUserId: guest });
+    const moved = await db.query.skillTests.findMany({ where: { userId: account } });
+
+    expect(moved).toHaveLength(3);
+
+    expect(moved).toStrictEqual(
+      expect.arrayContaining([open, { ...done, userId: account }, { ...other, userId: account }]),
+    );
+
+    await expect(
+      db.query.attempts.findMany({ columns: { focusTestId: true }, where: { userId: account } }),
+    ).resolves.toStrictEqual([{ focusTestId: foundRow(other).id }]);
+
+    await expect(
+      db.query.languageConversations.findFirst({ where: { id: conversation.id } }),
+    ).resolves.toBeUndefined();
   });
 
   it("writes every learner's table before the guest is deleted, so a new one isn't lost at sign-up", async () => {

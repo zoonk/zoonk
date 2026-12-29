@@ -13,7 +13,7 @@ import { stripeClient } from "./client";
 import { companyWebhook } from "./company-webhook";
 import { endWebPlusBesideStorePlus } from "./settle-web-plus";
 import { isPendingCancel, saveSubscription } from "./stop-web-plus";
-import { handlePlusGrant, reportSubscriptionChange } from "./subscription-events";
+import { handlePlusEnd, handlePlusGrant, reportSubscriptionChange } from "./subscription-events";
 import type Stripe from "stripe";
 
 const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET ?? "";
@@ -62,20 +62,26 @@ function issueOnGrant({ grantedAt, userId }: { grantedAt: Date; userId: string }
   });
 }
 
-async function findGrantedLearner(event: Stripe.Event): Promise<string | null> {
+/** Whose Plus an event is about, and whether it says they have it. */
+async function findPlusChange(
+  event: Stripe.Event,
+): Promise<{ hasPlus: boolean; userId: string } | null> {
   if (event.type === "checkout.session.completed") {
     const checkout = event.data.object;
 
-    return checkout.mode === "subscription" && PAID_CHECKOUT.has(checkout.payment_status)
-      ? getCheckoutLearner(checkout)
-      : null;
+    const userId =
+      checkout.mode === "subscription" && PAID_CHECKOUT.has(checkout.payment_status)
+        ? getCheckoutLearner(checkout)
+        : null;
+
+    return userId ? { hasPlus: true, userId } : null;
   }
 
-  const isSubscriptionSaved =
-    event.type === "customer.subscription.created" ||
-    event.type === "customer.subscription.updated";
-
-  if (!isSubscriptionSaved || !isGranting(event.data.object)) {
+  if (
+    event.type !== "customer.subscription.created" &&
+    event.type !== "customer.subscription.deleted" &&
+    event.type !== "customer.subscription.updated"
+  ) {
     return null;
   }
 
@@ -84,7 +90,7 @@ async function findGrantedLearner(event: Stripe.Event): Promise<string | null> {
     where: { stripeSubscriptionId: event.data.object.id },
   });
 
-  return row?.referenceId ?? null;
+  return row ? { hasPlus: isGranting(event.data.object), userId: row.referenceId } : null;
 }
 
 /**
@@ -175,12 +181,21 @@ async function settleSubscriptions(event: Stripe.Event) {
  */
 async function onStripeEvent(event: Stripe.Event) {
   await settleSubscriptions(event);
-  const granted = await findGrantedLearner(event);
+  const change = await findPlusChange(event);
 
-  if (granted) {
-    // Stripe dates an event to the second, so its grant covers everything earned in that second.
-    await issueOnGrant({ grantedAt: new Date((event.created + 1) * 1000 - 1), userId: granted });
+  if (!change) {
+    return;
   }
+
+  const { userId } = change;
+
+  if (change.hasPlus) {
+    // Stripe dates an event to the second, so its grant covers everything earned in that second.
+    await issueOnGrant({ grantedAt: new Date((event.created + 1) * 1000 - 1), userId });
+    return;
+  }
+
+  await db.transaction((tx) => handlePlusEnd(tx, userId));
 }
 
 /** Whose subscription a row is. Better Auth writes and reads only Stripe's (see `authDatabase`). */

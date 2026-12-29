@@ -15,9 +15,16 @@ enum AppRoute: Hashable, Identifiable {
   case speaking
   /// `section` opens that statistics page beside the overview where the window has room.
   case statistics(section: StatsSection? = nil)
-  /// The brands the learner follows, and more to follow.
+  case skillTest(SkillTestRoute)
+  case ownPage(tab: PersonTab = .experience, step: PageStep? = nil, skill: String? = nil)
+  case ownProject(String)
+  case person(String, tab: PersonTab? = nil)
+  case personProject(PeopleStore.Item)
+  case personSkill(PeopleStore.Item)
+  case ownDomain
   case brands
-  case brand(slug: String)
+  case brand(slug: String, tab: BrandTab = .courses, topic: String? = nil)
+  case product(slug: String, brandSlug: String, tab: ProductTab = .about)
   /// One of the courses on a company's page.
   case brandCourse(slug: String, brandSlug: String)
   case job(slug: String, brandSlug: String)
@@ -92,13 +99,16 @@ enum AppRoute: Hashable, Identifiable {
   enum Requirement {
     case none
     case resolvedSession
+    /// A session, a guest's included.
     case account
+    /// An account of their own: what it opens is kept for good or shown to others.
+    case ownAccount
     case history
     case followedGoal
 
     func isMet(by summary: LearnerSummary) -> Bool {
       switch self {
-      case .none, .resolvedSession, .account, .history: true
+      case .none, .resolvedSession, .account, .ownAccount, .history: true
       case .followedGoal: !summary.followedGoals.isEmpty
       }
     }
@@ -110,7 +120,8 @@ enum AppRoute: Hashable, Identifiable {
     switch self {
     case .subject, .chapter, .languageUnit, .mindMaps, .exam, .mockChooser, .mistakes,
       .lessons, .speaking, .statistics, .catalog, .course, .search, .collection, .brands, .brand,
-      .brandCourse, .job:
+      .brandCourse, .product, .job, .person, .personProject, .personSkill, .ownPage, .ownProject,
+      .ownDomain:
       .push
     default:
       .task
@@ -126,14 +137,17 @@ enum AppRoute: Hashable, Identifiable {
       .history
     case .subject, .exam, .mockChooser, .speaking:
       .followedGoal
+    case .ownPage, .ownProject, .ownDomain, .skillTest:
+      .ownAccount
     // Every learner makes maps of their own, whatever their goal.
     case .chapter, .languageUnit, .mindMaps, .statistics, .collection, .ownMindMap,
-      .session, .questionBlock, .mistakePractice, .testOut, .focusTest, .placementTest, .levelTest,
+      .session, .questionBlock, .mistakePractice,
+      .testOut, .focusTest, .placementTest, .levelTest,
       .challenge, .checkpoint, .essay, .writingAnswer, .mock, .mindMap, .mindMapStudy,
       .pronunciation, .call, .conversation, .goalSetup, .explain:
       .account
-    case .catalog, .course, .search, .brands, .brand, .brandCourse, .job, .publicMindMap,
-      .sharedMindMap, .ask, .missionDone:
+    case .catalog, .course, .search, .brands, .brand, .brandCourse, .product, .job, .person,
+      .personProject, .personSkill, .publicMindMap, .sharedMindMap, .ask, .missionDone:
       .none
     }
   }

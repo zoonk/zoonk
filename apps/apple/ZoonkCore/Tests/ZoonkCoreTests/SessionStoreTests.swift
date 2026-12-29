@@ -1113,29 +1113,28 @@ final class SessionStoreTests: XCTestCase {
   }
 
   @MainActor
-  func testOnlyARenameReadsAgainWhatSaysTheName() async {
-    let api = SessionStoreAPIStub(
-      currentAccountResult: .success(makeAccount()),
-      updateProfileResult: .success(makeAccount(name: "Ana Souza")))
+  func testANewNameOrUsernameReadsAgainWhatSaysIt() async {
+    let api = SessionStoreAPIStub(currentAccountResult: .success(makeAccount()))
     let session = makeSession(
       api: api, credentialStore: SessionCredentialStoreSpy(token: "stored-session"))
     await session.restore()
     let cache = AppCache(session: session)
     var reads = 0
-    let certificates: Resource<Int> = cache.resource(audience: .signedIn, domains: [.userSession]) {
-      _ in
+    let share: Resource<Int> = cache.resource(audience: .signedIn, domains: [.userSession]) { _ in
       reads += 1
       return reads
     }
-    await certificates.load()
+    await share.load()
 
-    _ = await session.updateProfile(name: "Ana Souza")
-    await certificates.load()
-    _ = await session.updateProfile(name: "Ana Souza", username: "ana_souza")
-    await certificates.load()
+    for (username, read) in [("learner", 2), ("ana_souza", 3), ("ana_souza", 3)] {
+      let saved = makeAccount(name: "Ana Souza", username: username)
+      api.updateProfileHandler = { _, _, _ in saved }
+      _ = await session.updateProfile(name: "Ana Souza", username: username)
+      await share.load()
+      XCTAssertEqual(share.state, .loaded(read))
+    }
 
-    XCTAssertEqual(api.profileUpdates.map(\.name), ["Ana Souza", nil])
-    XCTAssertEqual(certificates.state, .loaded(2))
+    XCTAssertEqual(api.profileUpdates.map(\.name), ["Ana Souza", nil, nil])
   }
 
   @MainActor
@@ -1244,7 +1243,8 @@ final class SessionStoreTests: XCTestCase {
   private func makeAccount(
     name: String = "Learner",
     subscription: AccountSubscription? = nil,
-    userID: String = "session-store-test-user"
+    userID: String = "session-store-test-user",
+    username: String = "learner"
   ) -> CurrentAccount {
     CurrentAccount(
       account: AccountAccess(
@@ -1255,7 +1255,7 @@ final class SessionStoreTests: XCTestCase {
         id: userID,
         image: nil,
         name: name,
-        username: "learner"))
+        username: username))
   }
 }
 

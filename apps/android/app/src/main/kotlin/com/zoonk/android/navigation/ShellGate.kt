@@ -14,6 +14,7 @@ import androidx.navigation3.runtime.NavKey
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.WithPageReads
+import com.zoonk.android.feature.certificates.CertificateRequirements
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.LineStop
@@ -54,10 +55,11 @@ fun ShellGate(
         when (access) {
             LearnerAccess.Visitor, LearnerAccess.SessionEnded -> {
                 SignInGate(
-                    ended = access == LearnerAccess.SessionEnded,
+                    ask = if (access == LearnerAccess.SessionEnded) GateAsk.LogInAgain else GateAsk.LogIn,
                     navigator,
                     padding,
-                    page = gatePage(route).takeUnless { route.presentation == Presentation.Task },
+                    page = gatePage(route).takeUnless { route.gatesWholeScreen },
+                    intro = if (route == AppRoute.Certificates) ({ CertificateRequirements() }) else null,
                 )
             }
 
@@ -107,6 +109,12 @@ private fun StartGoalGate(
     }
 }
 
+/** Main's `AuthGateScreen`: a task whose page has no title of its own to keep over the gate. */
+private val AppRoute.gatesWholeScreen: Boolean
+    get() =
+        presentation == Presentation.Task && this !is AppRoute.FocusTest && this !is AppRoute.PlacementTest &&
+            this !is AppRoute.LevelTest && this !is AppRoute.MindMap
+
 /** The title and line main shows over [route]'s gate. */
 private fun gatePage(route: AppRoute): GatePage =
     when (route) {
@@ -115,15 +123,15 @@ private fun gatePage(route: AppRoute): GatePage =
         }
 
         is AppRoute.FocusTest -> {
-            GatePage(R.string.focustest_title)
+            GatePage(R.string.focustest_title, R.string.gate_focus_test_description)
         }
 
         is AppRoute.PlacementTest -> {
-            GatePage(R.string.placementtest_title)
+            GatePage(R.string.placementtest_title, R.string.gate_placement_test_description)
         }
 
         is AppRoute.LevelTest -> {
-            GatePage(R.string.placementtest_any_language_level_title)
+            GatePage(R.string.placementtest_any_language_level_title, R.string.gate_level_test_description)
         }
 
         is AppRoute.MindMap, is AppRoute.MindMapStudy, is AppRoute.MindMaps -> {

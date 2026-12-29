@@ -13,7 +13,7 @@ import {
   isSourceUploadContentType,
 } from "@zoonk/core/library/sources/source-limits";
 import { isSourceReadStatus } from "@zoonk/core/library/sources/source-read-status";
-import { received } from "@zoonk/learn/_components/help-limit-notice";
+import { received } from "@zoonk/learn/_components/live-limit";
 import { type AttachOutcome } from "@zoonk/learn/onboarding/onboarding-actions";
 import { safeAsync } from "@zoonk/utils/error";
 import { httpStatus } from "@zoonk/utils/http-status";
@@ -209,10 +209,10 @@ async function putFile({
   return blob.pathname === pathname;
 }
 
-function signUpload(pathname: string, sketch?: SketchUpload) {
+function signUpload(pathname: string, use: { purpose?: "page"; sketch?: SketchUpload } = {}) {
   return postFromBrowser({
     body: {
-      payload: { clientPayload: null, multipart: false, pathname, sketch },
+      payload: { clientPayload: null, multipart: false, pathname, ...use },
       type: "blob.generate-presigned-url",
     },
     path: UPLOAD_TOKENS_PATH,
@@ -227,7 +227,23 @@ export async function uploadSketch({ file, ...sketch }: SketchUpload & { file: F
   }
 
   const pathname = `sources/${session.user.id}/sketch-${crypto.randomUUID()}.jpg`;
-  const response = await signUpload(pathname, sketch);
+  const response = await signUpload(pathname, { sketch });
+
+  return response?.ok && (await putFile({ file, material: false, pathname, response }))
+    ? pathname
+    : null;
+}
+
+/** A picture or a CV for one's own page, which takes none of the uploads their material counts. */
+export async function uploadForPage(file: File): Promise<string | null> {
+  const { data: session } = await readBrowserSession();
+
+  if (!session || file.size > MAX_SOURCE_UPLOAD_BYTES) {
+    return null;
+  }
+
+  const pathname = getSourceUploadPathname({ fileName: file.name, userId: session.user.id });
+  const response = await signUpload(pathname, { purpose: "page" });
 
   return response?.ok && (await putFile({ file, material: false, pathname, response }))
     ? pathname

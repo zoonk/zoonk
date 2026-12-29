@@ -1,4 +1,4 @@
-import { replaceEmDashes } from "@zoonk/utils/string";
+import { replaceEmDashes } from "@zoonk/utils/em-dashes";
 import { z } from "zod";
 import { type IconNeed, toIconNeed } from "../icons/icon-need";
 import { fitExampleQuote, isExampleQuote, isUnderlineQuote } from "./mark-quotes";

@@ -13,13 +13,13 @@ import {
 import { SwitchSettingRow } from "@zoonk/learn/_components/setting-rows";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { PlanPrices } from "@zoonk/learner-web/brands/plan-prices";
+import { ConfirmDialog } from "@zoonk/learner-web/components/confirm-dialog";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { TriangleAlertIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useOptimistic, useState, useTransition } from "react";
 import { BeingReadSpinner } from "../../being-read-spinner";
-import { ConfirmDialog } from "../confirm-dialog";
 import { useBrandAction } from "../use-brand-action";
 import { toShownAddress } from "./web-address";
 

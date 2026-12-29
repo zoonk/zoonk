@@ -101,7 +101,7 @@ function useExplanationCopy(): KindCopy<"explanation"> {
   };
 }
 
-function useTestOutQuestionsCopy(): KindCopy<"testOutQuestions"> {
+function useTestOutQuestionsCopy(): KindCopy<"skillTestQuestions" | "testOutQuestions"> {
   const t = useExtracted();
 
   return {
@@ -138,6 +138,37 @@ function useMockPaperCopy(): KindCopy<"mockPaper"> {
   };
 }
 
+function useCvImportCopy(): KindCopy<"cvImport"> {
+  const t = useExtracted();
+
+  return {
+    name: t({
+      description: "While somebody's CV is read to fill their page.",
+      message: "Reading your CV",
+    }),
+    phases: {
+      fill: {
+        label: t({
+          description: "While somebody's CV is read: what it said goes on their page.",
+          message: "Filling your page",
+        }),
+      },
+      find: {
+        label: t({
+          description: "While somebody's CV is read to fill their page.",
+          message: "Finding your jobs and schools",
+        }),
+      },
+      open: {
+        label: t({
+          description: "While somebody's CV is read to fill their page.",
+          message: "Reading your CV",
+        }),
+      },
+    },
+  };
+}
+
 function useWritingPromptCopy(): KindCopy<"writingPrompt"> {
   const t = useExtracted();
 
@@ -160,6 +191,7 @@ export function useGenerationCopy(kind: GenerationKind): {
     conversationCall: useConversationCallCopy(),
     courseOutline: useCourseOutlineCopy(),
     curriculum: useCurriculumCopy(),
+    cvImport: useCvImportCopy(),
     examSpeaking: useExamSpeakingCopy(),
     explanation: useExplanationCopy(),
     firstLesson: useFirstLessonCopy(),
@@ -168,6 +200,7 @@ export function useGenerationCopy(kind: GenerationKind): {
     mockPaper: useMockPaperCopy(),
     placement,
     placementQuestions: placement,
+    skillTestQuestions: useTestOutQuestionsCopy(),
     speakingMock: useSpeakingMockCopy(),
     speakingPaper: useSpeakingPaperCopy(),
     testOutQuestions: useTestOutQuestionsCopy(),

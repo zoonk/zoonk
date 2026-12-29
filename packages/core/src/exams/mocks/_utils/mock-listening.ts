@@ -34,8 +34,8 @@ export async function loadListeningCandidates({
   const picks = await pickListeningSets({
     client,
     examBlueprintId: exam.blueprintId,
+    heldFor: "mock",
     language: exam.language,
-    mockOnly: true,
     now,
     parts: exam.parts,
     reuse,

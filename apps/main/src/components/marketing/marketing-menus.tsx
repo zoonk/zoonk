@@ -19,7 +19,7 @@ const SOLUTIONS_MENU_ID = "solutions-menu";
 const FEATURES_MENU_ID = "features-menu";
 
 /** The columns each group's tiles take, so the three fill the panel's width in two rows. */
-const GROUP_COLUMNS: Readonly<Record<string, number>> = { learn: 3, plan: 2, practice: 3 };
+const GROUP_COLUMNS: Readonly<Record<string, number>> = { learn: 3, plan: 2, practice: 4 };
 
 const SOLUTION_TILES: CSSPropertiesWithVariables = { "--tiles": "6" };
 

@@ -3,6 +3,7 @@
 import { useBuddyName } from "@zoonk/learn/buddies/use-buddy-name";
 import { BLOG_LINK, getMenu } from "@zoonk/learner-web/lib/menu";
 import { useExtracted } from "next-intl";
+import { createBrandPaletteItems } from "./command-palette-brand-items";
 import { createChapterPaletteItem, createCoursePaletteItem } from "./command-palette-catalog-items";
 import {
   type PaletteGroup,
@@ -12,14 +13,14 @@ import {
   createLogoutPaletteItem,
   createMockPaletteItem,
   createNavigationPaletteItem,
+  createPersonPaletteItem,
   createPlanChapterPaletteItem,
   createStartGoalPaletteItem,
   createSubjectPaletteItem,
-  getVisiblePaletteGroups,
-  matchesPaletteSearch,
 } from "./command-palette-items";
 import { type LearnerPalette, useLearnerPaletteGroups } from "./command-palette-learner-groups";
 import { type PaletteSearchResults } from "./command-palette-plan";
+import { getVisiblePaletteGroups, matchesPaletteSearch } from "./command-palette-search";
 import { useSettingsPaletteItems } from "./command-palette-settings";
 
 const MAX_MOCK_RESULTS = 6;
@@ -53,6 +54,7 @@ export function usePaletteGroups({
         label: t("Explore courses"),
         menu: getMenu("courses"),
       }),
+      createNavigationPaletteItem({ id: "brands", label: t("Brands"), menu: getMenu("brands") }),
       createNavigationPaletteItem({
         id: "start",
         label: t("Start a goal"),
@@ -169,24 +171,43 @@ export function usePaletteGroups({
     query,
   }).map((group) => ({ ...group, items: group.items.slice(0, MAX_MOCK_RESULTS) }));
 
-  const catalogItems = [
-    ...results.catalog.courses.map((course) => createCoursePaletteItem(course)),
-    ...results.catalog.chapters.map((chapter) =>
-      createChapterPaletteItem({ chapter, showsCourse: results.catalog.showsCourse }),
+  const searched: PaletteGroup[] = [
+    plan,
+    ...mocks,
+    {
+      id: "people",
+      items: results.people.map((person) => createPersonPaletteItem(person)),
+      label: t("People"),
+    },
+    { id: "brands", items: createBrandPaletteItems(results.brands), label: t("Brands") },
+    {
+      id: "catalog",
+      items: listCatalogItems({ catalog: results.catalog, query }),
+      label: t("In the catalog"),
+    },
+  ].filter((group) => group.items.length > 0);
+
+  return [...placeSearched({ groups, searched }), ...(fallback ? [fallback] : [])];
+}
+
+/** The ones whose title says what was typed come first. */
+function listCatalogItems({
+  catalog,
+  query,
+}: {
+  catalog: PaletteSearchResults["catalog"];
+  query: string;
+}) {
+  return [
+    ...catalog.courses.map((course) => createCoursePaletteItem(course)),
+    ...catalog.chapters.map((chapter) =>
+      createChapterPaletteItem({ chapter, showsCourse: catalog.showsCourse }),
     ),
   ].toSorted(
     (left, right) =>
       Number(matchesPaletteSearch({ query, value: right.label })) -
       Number(matchesPaletteSearch({ query, value: left.label })),
   );
-
-  const searched: PaletteGroup[] = [
-    plan,
-    ...mocks,
-    { id: "catalog", items: catalogItems, label: t("In the catalog") },
-  ].filter((group) => group.items.length > 0);
-
-  return [...placeSearched({ groups, searched }), ...(fallback ? [fallback] : [])];
 }
 
 function placeSearched({

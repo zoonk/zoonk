@@ -10,6 +10,7 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { headers } from "next/headers";
+import { oweClosedPage } from "../people/publish/page-removal";
 import { getSession } from "./get-session";
 
 type AccountDeletionAuthorization = {
@@ -139,6 +140,7 @@ export async function deleteCurrentUser({
   if (!session) {
     const cleanup = await captureAccountDeletionCleanup({
       operation: () => auth.api.deleteUser({ body: {}, headers: requestHeaders }),
+      oweClosedPage,
     });
 
     return { appleAuthorizationRevoked: cleanup.appleAuthorizationRevoked };
@@ -154,6 +156,7 @@ export async function deleteCurrentUser({
   try {
     const cleanup = await captureAccountDeletionCleanup({
       operation: () => auth.api.deleteUser({ body: {}, headers: authorization.headers }),
+      oweClosedPage,
     });
 
     await logAccountDeletion(session.user.id);

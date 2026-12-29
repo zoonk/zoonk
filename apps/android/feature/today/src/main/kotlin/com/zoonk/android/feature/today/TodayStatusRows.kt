@@ -69,6 +69,7 @@ internal fun TodayStatusRows(
             LimitRow(it, aside.sheets.limit) { aside.navigate(AppRoute.Subscription) }
             HorizontalDivider()
         }
+        PageMissionStatus(model, aside, Modifier.bleed(LIST_ITEM_INSET)) { HorizontalDivider() }
         val onboarding = model.onboardingMissions
         if (onboarding != null && aside.missions != null) {
             OnboardingMissionsRow(onboarding, aside.buddy, aside.buddyName, Modifier.bleed(LIST_ITEM_INSET)) {
@@ -112,6 +113,7 @@ private fun TodayStatusFull(
     val locale = currentLocale()
     Column(modifier, verticalArrangement = Arrangement.spacedBy(36.dp)) {
         model.allowance?.let { LimitRow(it, aside.sheets.limit) { aside.navigate(AppRoute.Subscription) } }
+        PageMissionStatus(model, aside, Modifier.bleed(LIST_ITEM_INSET))
         val onboarding = model.onboardingMissions
         if (onboarding != null && aside.missions != null) {
             OnboardingMissionsRow(onboarding, aside.buddy, aside.buddyName, Modifier.bleed(LIST_ITEM_INSET)) {
@@ -159,6 +161,32 @@ internal fun TodayOnboardingMissionsSheet(
     val missions = model.onboardingMissions ?: return
     val actions = aside.missions ?: return
     if (open) OnboardingMissionsSheet(missions, aside.buddyName, actions, onDismiss = { open = false })
+}
+
+/** Filling one's own page, over the missions; [after] draws only under a row that shows. */
+@Composable
+private fun PageMissionStatus(
+    model: TodayModel,
+    aside: TodayAsideState,
+    modifier: Modifier,
+    after: @Composable () -> Unit = {},
+) {
+    val mission = model.pageMission ?: return
+    val offer = aside.page ?: return
+    PageMissionRow(mission, offer, modifier) { aside.sheets.page.value = true }
+    after()
+}
+
+/** The sheet of one's own page, above the panes as the missions' is. */
+@Composable
+internal fun TodayPageMissionSheet(
+    model: TodayModel,
+    aside: TodayAsideState,
+) {
+    var open by aside.sheets.page
+    val mission = model.pageMission ?: return
+    val offer = aside.page ?: return
+    if (open) PageMissionSheet(mission, offer, aside.navigate, onDismiss = { open = false })
 }
 
 /** The onboarding missions while one this app can show is still open. */

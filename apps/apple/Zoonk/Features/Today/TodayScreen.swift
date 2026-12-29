@@ -26,7 +26,7 @@ struct TodayScreen: View {
       // The plan is still in the account, so this leads back to it instead of a first goal built
       // again as a guest.
       SignInGate(
-        sessionEnded: true,
+        ask: .logInAgain,
         page: .init(
           TodayTitle.today,
           LocalizedStringResource(

@@ -13,6 +13,7 @@ export function useChangeKindWords(): Record<NonNullable<BrandChangeRow["kind"]>
       description: "A screen frames or underlines other words of its text.",
       message: "Frame or underline",
     }),
+    links: t("Social links"),
     merged: t({ description: "Two problems count as one now.", message: "Merged" }),
     order: t("New order"),
     picture: t({

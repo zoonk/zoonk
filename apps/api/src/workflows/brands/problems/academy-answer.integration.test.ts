@@ -16,10 +16,6 @@ async function startedCourse() {
   const { organization, product } = await brandSiteFixture();
   const organizationId = organization.id;
 
-  const shelf = foundRow(
-    await db.insert(tables.academyShelves).values({ organizationId, position: 0 }).returning(),
-  );
-
   const course = foundRow(
     await db
       .insert(tables.courses)
@@ -44,7 +40,6 @@ async function startedCourse() {
       plan: PROMISED.map((title) => ({ does: null, title })),
       position: 0,
       productId: product.id,
-      shelfId: shelf.id,
     });
 
   return course;

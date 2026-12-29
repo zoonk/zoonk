@@ -3,6 +3,7 @@
 import { type MockResult } from "@zoonk/core/exams/mocks/mock-contract";
 import { type MockScoreNotes } from "@zoonk/core/exams/mocks/mock-view-contract";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { TrendingUpIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import {
@@ -12,7 +13,6 @@ import {
   StepTitle,
   StepTitleNumber,
 } from "../_components/step-card";
-import { FactSegments } from "../_components/task-meta";
 import { BandScale } from "./band-scale";
 import { useMockNumber } from "./mock-labels";
 import { useMockRange } from "./mock-result-breakdown";

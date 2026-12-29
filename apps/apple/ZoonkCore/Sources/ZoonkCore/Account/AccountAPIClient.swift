@@ -16,6 +16,7 @@ public enum AccountAPIError: Error, Equatable, Sendable {
   case rateLimited
   case reauthenticationRequired
   case unauthorized
+  case nameRefused
   case usernameTaken
   case validation
 }

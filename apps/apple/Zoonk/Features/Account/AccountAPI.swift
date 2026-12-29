@@ -192,6 +192,8 @@ struct AccountAPI {
       throw getAPIError(statusCode: 403, payload: try response.body.json)
     case .conflict(let response):
       throw getAPIError(statusCode: 409, payload: try response.body.json)
+    case .unprocessableContent:
+      throw AccountAPIError.nameRefused
     case .internalServerError, .undocumented:
       throw AccountAPIError.invalidResponse
     }

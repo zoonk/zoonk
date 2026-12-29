@@ -30,6 +30,7 @@ import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.BottomBar
 import com.zoonk.android.ui.scaffold.PAGE_GAP
 import com.zoonk.android.ui.scaffold.pagePadding
+import com.zoonk.android.ui.scaffold.pageTitle
 import com.zoonk.android.ui.scaffold.rememberBarScrollState
 
 @Composable
@@ -73,30 +74,60 @@ data class GatePage(
     @param:StringRes val description: Int? = null,
 )
 
-/** Main's `AuthGate`: under the [page] it stands in, or, with none, main's `AuthGateScreen`, a task's whole screen. */
+/** Whom main's gate speaks to: a visitor, a learner whose session ended, or a guest, who has a plan but no account. */
+enum class GateAsk { LogIn, LogInAgain, CreateAccount }
+
+/**
+ * Main's `AuthGate`: under the [page] it stands in and what that page still says ([intro]), or, with no page, main's
+ * `AuthGateScreen`, a task's whole screen.
+ */
 @Composable
 fun SignInGate(
-    ended: Boolean,
+    ask: GateAsk,
     navigator: AppNavigator,
     padding: PaddingValues,
     page: GatePage?,
+    intro: (@Composable () -> Unit)? = null,
 ) {
-    val title = stringResource(if (ended) R.string.gate_session_ended_title else R.string.gate_sign_in_title)
-    val description = if (ended) stringResource(R.string.gate_session_ended_description) else null
-    val ways: @Composable (Modifier) -> Unit = { main ->
-        // A learner who was logged out still has a plan; a second start would make a new one.
-        if (!ended) {
-            QuietAction(onClick = { navigator.open(AppRoute.StartGoal()) }) { Text(stringResource(R.string.gate_build_plan)) }
+    val title =
+        when (ask) {
+            GateAsk.LogIn -> R.string.gate_sign_in_title
+            GateAsk.LogInAgain -> R.string.gate_session_ended_title
+            GateAsk.CreateAccount -> R.string.gate_create_account_title
+        }.let { stringResource(it) }
+    val description =
+        when (ask) {
+            GateAsk.LogIn -> null
+            GateAsk.LogInAgain -> stringResource(R.string.gate_session_ended_description)
+            GateAsk.CreateAccount -> stringResource(R.string.gate_create_account_description)
         }
-        Button(onClick = { navigator.open(AppRoute.Login) }, modifier = main) { Text(stringResource(R.string.gate_log_in)) }
+    val logIn = { navigator.open(AppRoute.Login) }
+    val ways: @Composable (Modifier) -> Unit = { main ->
+        when (ask) {
+            GateAsk.LogIn -> {
+                QuietAction(onClick = { navigator.open(AppRoute.StartGoal()) }) { Text(stringResource(R.string.gate_build_plan)) }
+                Button(onClick = logIn, modifier = main) { Text(stringResource(R.string.gate_log_in)) }
+            }
+
+            // A learner who was logged out still has a plan; a second start would make a new one.
+            GateAsk.LogInAgain -> {
+                Button(onClick = logIn, modifier = main) { Text(stringResource(R.string.gate_log_in)) }
+            }
+
+            GateAsk.CreateAccount -> {
+                QuietAction(onClick = logIn) { Text(stringResource(R.string.gate_log_in)) }
+                Button(onClick = logIn, modifier = main) { Text(stringResource(R.string.limit_create_account)) }
+            }
+        }
     }
 
     if (page == null) {
         GateFrame(padding, ways) {
-            StopMessage(R.drawable.ic_lock, title, description, Modifier.taskColumn().padding(vertical = 24.dp))
+            StopMessage(R.drawable.ic_lock, title, description, Modifier.taskColumn().padding(vertical = 24.dp), Modifier.pageTitle())
         }
     } else {
         GateMessage(stringResource(page.title), page.description?.let { stringResource(it) }, padding, ways) {
+            intro?.invoke()
             EmptyState(title = title, description = description, icon = R.drawable.ic_lock)
         }
     }

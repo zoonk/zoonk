@@ -3,10 +3,12 @@ import Foundation
 struct BrandsAPI: BrandsAPIClient {
   let clients: APIClientFactory
 
-  func list(language: String, query: String?, cursor: String?) async throws -> BrandListPage {
+  func list(
+    language: String, query: String?, cursor: String?, limit: Int
+  ) async throws -> BrandListPage {
     try await clients.perform(token: nil) { client in
       switch try await client.listBrands(
-        query: .init(language: language, cursor: cursor, limit: 100, query: query))
+        query: .init(language: language, cursor: cursor, limit: limit, query: query))
       {
       case .ok(let response):
         let page = try response.body.json
@@ -30,6 +32,29 @@ struct BrandsAPI: BrandsAPIClient {
     }
   }
 
+  func product(slug: String, brandSlug: String, language: String) async throws -> BrandProduct {
+    try await clients.perform(token: nil) { client in
+      switch try await client.getBrandProduct(
+        path: .init(brandSlug: brandSlug, productSlug: slug), query: .init(language: language))
+      {
+      case .ok(let response): return BrandProduct(try response.body.json)
+      case .notFound: throw APIError.notFound
+      default: throw APIError.unavailable
+      }
+    }
+  }
+
+  func knownLines(token: String, openingID: String) async throws -> Set<String> {
+    try await clients.perform(token: token) { client in
+      switch try await client.getKnownOpeningLines(path: .init(openingId: openingID)) {
+      case .ok(let response): return Set(try response.body.json.lineIds)
+      case .unauthorized: throw APIError.unauthorized
+      case .notFound: throw APIError.notFound
+      default: throw APIError.unavailable
+      }
+    }
+  }
+
   func course(slug: String, brandSlug: String, language: String) async throws -> BrandCourse {
     try await clients.perform(token: nil) { client in
       switch try await client.getBrandCourse(
@@ -47,7 +72,9 @@ struct BrandsAPI: BrandsAPIClient {
       switch try await client.listBrandOpenings(path: .init(brandSlug: slug)) {
       case .ok(let response):
         return try response.body.json.openings.map {
-          BrandJobSummary(id: $0.id, slug: $0.slug, title: $0.title, place: $0.place)
+          BrandJobSummary(
+            id: $0.id, slug: $0.slug, title: $0.title, places: $0.places.compactMap(\.place),
+            team: $0.team, productIDs: $0.productIds)
         }
       case .notFound: return []
       default: throw APIError.unavailable
@@ -73,11 +100,9 @@ struct BrandsAPI: BrandsAPIClient {
       case .ok(let response):
         let brands = try response.body.json
         return FollowedBrands(
-          following: brands.following.map(FollowedBrand.init),
-          more: brands.more.map {
-            FollowableBrand(
-              brand: Brand($0), productNames: $0.productNames, needsAgreement: $0.needsAgreement)
-          })
+          following: brands.following.map(FollowedBrand.init)
+            + brands.products.map(FollowedBrand.init),
+          others: brands.more.map { (Brand($0), $0.productNames) })
       case .unauthorized: throw APIError.unauthorized
       default: throw APIError.unavailable
       }
@@ -94,42 +119,81 @@ struct BrandsAPI: BrandsAPIClient {
     }
   }
 
-  func follow(token: String, brandID: Brand.ID) async throws -> BrandFollow {
+  func follow(token: String, target: FollowTarget) async throws -> BrandFollow {
     try await clients.perform(token: token) { client in
-      switch try await client.getBrandFollow(path: .init(brandId: brandID)) {
-      case .ok(let response):
-        let follow = try response.body.json
-        return BrandFollow(isFollowing: follow.following, needsAgreement: follow.needsAgreement)
-      case .unauthorized: throw APIError.unauthorized
-      case .notFound: throw APIError.notFound
-      default: throw APIError.unavailable
+      // copied-on-purpose: each operation answers with types of its own.
+      switch target {
+      case .brand(let id):
+        switch try await client.getBrandFollow(path: .init(brandId: id)) {
+        case .ok(let response):
+          let follow = try response.body.json
+          return BrandFollow(isFollowing: follow.following, needsAgreement: follow.needsAgreement)
+        case .unauthorized: throw APIError.unauthorized
+        case .notFound: throw APIError.notFound
+        default: throw APIError.unavailable
+        }
+      case .product(let id):
+        switch try await client.getProductFollow(path: .init(productId: id)) {
+        case .ok(let response):
+          let follow = try response.body.json
+          return BrandFollow(isFollowing: follow.following, needsAgreement: follow.needsAgreement)
+        case .unauthorized: throw APIError.unauthorized
+        case .notFound: throw APIError.notFound
+        default: throw APIError.unavailable
+        }
       }
     }
   }
 
-  func setFollow(token: String, brandID: Brand.ID, agreed: Bool) async throws -> FollowAnswer {
+  func setFollow(token: String, target: FollowTarget, agreed: Bool) async throws -> FollowAnswer {
     try await clients.perform(token: token) { client in
-      switch try await client.followBrand(
-        path: .init(brandId: brandID), body: .json(.init(agreed: agreed ? true : nil)))
-      {
-      case .ok: return .saved
-      case .conflict(let response)
-      where try response.body.json.error.code == "AGREEMENT_NEEDED":
-        return .agreementNeeded
-      case .unauthorized: throw APIError.unauthorized
-      case .notFound: throw APIError.notFound
-      default: throw APIError.unavailable
+      // copied-on-purpose: each operation answers with types of its own.
+      switch target {
+      case .brand(let id):
+        switch try await client.followBrand(
+          path: .init(brandId: id), body: .json(.init(agreed: agreed ? true : nil)))
+        {
+        case .ok: return .saved
+        case .conflict(let response)
+        where try response.body.json.error.code == "AGREEMENT_NEEDED":
+          return .agreementNeeded
+        case .unauthorized: throw APIError.unauthorized
+        case .notFound: throw APIError.notFound
+        default: throw APIError.unavailable
+        }
+      case .product(let id):
+        switch try await client.followProduct(
+          path: .init(productId: id), body: .json(.init(agreed: agreed ? true : nil)))
+        {
+        case .ok: return .saved
+        case .conflict(let response)
+        where try response.body.json.error.code == "AGREEMENT_NEEDED":
+          return .agreementNeeded
+        case .unauthorized: throw APIError.unauthorized
+        case .notFound: throw APIError.notFound
+        default: throw APIError.unavailable
+        }
       }
     }
   }
 
-  func unfollow(token: String, brandID: Brand.ID) async throws {
+  func unfollow(token: String, target: FollowTarget) async throws {
     try await clients.perform(token: token) { client in
-      switch try await client.unfollowBrand(path: .init(brandId: brandID)) {
-      case .ok: return
-      case .unauthorized: throw APIError.unauthorized
-      case .notFound: throw APIError.notFound
-      default: throw APIError.unavailable
+      switch target {
+      case .brand(let id):
+        switch try await client.unfollowBrand(path: .init(brandId: id)) {
+        case .ok: return
+        case .unauthorized: throw APIError.unauthorized
+        case .notFound: throw APIError.notFound
+        default: throw APIError.unavailable
+        }
+      case .product(let id):
+        switch try await client.unfollowProduct(path: .init(productId: id)) {
+        case .ok: return
+        case .unauthorized: throw APIError.unauthorized
+        case .notFound: throw APIError.notFound
+        default: throw APIError.unavailable
+        }
       }
     }
   }
@@ -160,13 +224,23 @@ struct BrandsAPI: BrandsAPIClient {
     }
   }
 
-  func markNewsSeen(token: String, brandID: Brand.ID) async throws {
+  func markNewsSeen(token: String, target: FollowTarget) async throws {
     try await clients.perform(token: token) { client in
-      switch try await client.createBrandNewsView(path: .init(brandId: brandID)) {
-      case .noContent: return
-      case .unauthorized: throw APIError.unauthorized
-      case .notFound: throw APIError.notFound
-      default: throw APIError.unavailable
+      switch target {
+      case .brand(let id):
+        switch try await client.createBrandNewsView(path: .init(brandId: id)) {
+        case .noContent: return
+        case .unauthorized: throw APIError.unauthorized
+        case .notFound: throw APIError.notFound
+        default: throw APIError.unavailable
+        }
+      case .product(let id):
+        switch try await client.createProductNewsView(path: .init(productId: id)) {
+        case .noContent: return
+        case .unauthorized: throw APIError.unauthorized
+        case .notFound: throw APIError.notFound
+        default: throw APIError.unavailable
+        }
       }
     }
   }
@@ -177,7 +251,8 @@ private protocol BrandFields {
   var color: String? { get }
   var domain: String? { get }
   var id: String { get }
-  var kind: Components.Schemas.BrandKind { get }
+  var isVerified: Bool { get }
+  var isClaimed: Bool { get }
   var line: String? { get }
   var logo: String? { get }
   var name: String { get }
@@ -193,50 +268,80 @@ extension Brand {
   fileprivate init(_ fields: some BrandFields) {
     self.init(
       id: fields.id, slug: fields.slug, name: fields.name,
-      kind: Kind(fields.kind), line: fields.line,
+      kind: fields.isClaimed ? .company : .zoonk, isVerified: fields.isVerified, line: fields.line,
       logoURL: fields.logo.flatMap(URL.init(string:)),
       color: fields.color.flatMap(BrandColor.init(hex:)), domain: fields.domain)
   }
 }
 
-extension Brand.Kind {
-  fileprivate init(_ kind: Components.Schemas.BrandKind) {
-    self =
-      switch kind {
-      case .company: .company
-      case .zoonk: .zoonk
-      case .unrecognized: .unrecognized
-      }
+extension FollowedBrand.News {
+  fileprivate init(_ item: Components.Schemas.BrandNews) {
+    self.init(title: item.title, courseID: item.courseId, openingSlug: item.openingSlug)
   }
 }
-
 extension FollowedBrand {
   fileprivate init(_ followed: Components.Schemas.FollowedBrand) {
     self.init(
       brand: Brand(followed), productNames: followed.productNames,
-      news: followed.news.map { News(title: $0.value1.title, courseID: $0.value1.courseId) },
-      isNew: followed.isNew)
+      news: followed.news.map { News($0.value1) }, isNew: followed.isNew)
+  }
+  fileprivate init(_ product: Components.Schemas.FollowedProduct) {
+    self.init(
+      brand: Brand(product.brand), product: ProductSummary(product), productNames: [product.name],
+      news: product.news.map { News($0.value1) }, isNew: product.isNew)
+  }
+}
+
+private protocol ProductFields {
+  var id: String { get }
+  var slug: String { get }
+  var name: String { get }
+  var imageUrl: String? { get }
+  var line: String? { get }
+}
+extension Components.Schemas.BrandProduct: ProductFields {}
+extension Components.Schemas.BrandProductSummary: ProductFields {}
+extension Components.Schemas.FollowedProduct: ProductFields {}
+extension ProductSummary {
+  fileprivate init(_ product: some ProductFields) {
+    self.init(
+      id: product.id, slug: product.slug, name: product.name, line: product.line,
+      imageURL: product.imageUrl.flatMap(URL.init(string:)))
   }
 }
 
 extension BrandProfile {
   fileprivate init(_ profile: Components.Schemas.BrandProfile) {
     self.init(
-      brand: Brand(profile), example: profile.example, productNames: profile.products.map(\.name),
-      shelves: profile.shelves.map(BrandShelf.init),
-      firstCourses: profile.firstCourses.map(BrandCourse.init),
-      courses: profile.courses.map { Course(id: $0.id, title: $0.title) })
+      brand: Brand(profile), site: profile.url.flatMap(URL.init(string:)),
+      links: profile.links.compactMap(URL.init(string:)),
+      products: profile.products.map(ProductSummary.init),
+      finder: BrandCourseFinder(
+        courses: profile.allCourses.map(BrandCourse.init),
+        topics: profile.topics.map { BrandTopic(id: $0.id, name: $0.name) }),
+      hasJobs: profile.hasJobs)
   }
 }
 
-extension BrandShelf {
-  fileprivate init(_ shelf: Components.Schemas.BrandShelf) {
+extension BrandProduct {
+  fileprivate init(_ product: Components.Schemas.BrandProduct) {
+    let courses = product.courses.map(BrandCourse.init)
+    let indexed = Dictionary(courses.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    let placed = Set(product.howTo + product.uses.flatMap(\.courseIds))
     self.init(
-      id: shelf.id, title: shelf.title, courses: shelf.courses.map(BrandCourse.init),
-      guides: shelf.guides.map {
-        Guide(
-          id: $0.product.id, productName: $0.product.name, courses: $0.courses.map(BrandCourse.init)
-        )
+      summary: ProductSummary(product), brand: Brand(product.brand),
+      website: URL(string: product.website), helpURL: product.helpUrl.flatMap(URL.init(string:)),
+      about: product.about,
+      uses: product.uses.map { use in
+        ProductUse(
+          id: use.id, title: use.title, line: use.line,
+          courses: use.courseIds.compactMap { indexed[$0] })
+      }, more: courses.filter { !placed.contains($0.id) },
+      howTo: product.howTo.compactMap { indexed[$0] },
+      updates: product.updates.map {
+        ProductUpdate(
+          id: $0.id, title: $0.title, publishedAt: $0.publishedAt, isMonthOnly: $0.isMonthOnly,
+          courseID: $0.courseId)
       })
   }
 }
@@ -246,16 +351,36 @@ extension BrandCourse {
     self.init(
       id: course.id, slug: course.slug, title: course.title, line: course.line,
       imageURL: course.imageUrl.flatMap(URL.init(string:)), lessons: course.lessons,
-      productName: course.product.name)
+      lessonCount: course.lessonCount, productID: course.product.id,
+      productName: course.product.name, topicID: course.topicId, isHowTo: course.isHowTo,
+      byZoonk: course.byZoonk)
   }
 }
 
 extension BrandJob {
   init(_ opening: Components.Schemas.BrandOpening) {
     self.init(
-      slug: opening.slug, title: opening.title, place: opening.place, team: opening.team,
-      applyURL: URL(string: opening.applyUrl), asks: opening.asks, isOpen: opening.isOpen,
-      isPaidByCompany: opening.isPaidByCompany)
+      id: opening.id, slug: opening.slug, title: opening.title,
+      places: opening.places.map {
+        JobPlace(slug: $0.slug, place: $0.place, applyURL: URL(string: $0.applyUrl))
+      }, applyURL: URL(string: opening.applyUrl),
+      sections: opening.sections.compactMap { section in
+        guard let kind = JobSection.Kind(rawValue: section.kind.rawValue) else { return nil }
+        return JobSection(
+          kind: kind,
+          lines: section.lines.map {
+            JobLine(id: $0.id, text: $0.text, lessons: $0.lessons, isListItem: $0.isListItem)
+          })
+      }, language: opening.language, writtenIn: opening.writtenIn,
+      workMode: opening.workMode.flatMap { WorkMode(rawValue: $0.rawValue) },
+      employment: opening.employment.flatMap { Employment(rawValue: $0.rawValue) },
+      pay: opening.pay.map {
+        let pay = $0.value1
+        return JobPay(
+          currency: pay.currency, minimum: pay.min, maximum: pay.max,
+          period: pay.period.flatMap { JobPay.Period(rawValue: $0.rawValue) }, words: pay.words)
+      }, isOpen: opening.isOpen, isPaidByCompany: opening.isPaidByCompany,
+      isSharedWithCompany: opening.isSharedWithCompany)
   }
 }
 

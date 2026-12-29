@@ -191,10 +191,13 @@ function checkVisuals(item: GeneratedItem, language: string): Problem[] {
   ];
 }
 
+const CONTROL_CHARACTER = /[^\P{Cc}\t\n\r]/u;
+
 function checkWriting(item: GeneratedItem): string[] {
   return getItemWriting(item).flatMap(({ layout, text }) => [
     ...findUnrenderedText({ layout, text }),
     ...findPlaceholderText(text),
+    ...(CONTROL_CHARACTER.test(text) ? ["A control character breaks the text."] : []),
   ]);
 }
 

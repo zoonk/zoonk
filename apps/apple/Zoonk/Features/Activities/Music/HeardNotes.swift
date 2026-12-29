@@ -56,7 +56,8 @@ extension ToolInBar.Action {
     .init(
       title: LocalizedStringResource(
         "Listen", table: "ActivitiesMusic",
-        comment: "Button that plays the sound, tune or rhythm the lesson's screen is about"),
+        comment:
+          "[play-sound] Button that plays the sound, tune or rhythm the lesson's screen is about"),
       plays: true, isBusy: isBusy)
   }
 }

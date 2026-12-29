@@ -6,60 +6,102 @@ import {
   type ReadJobPostingParams,
   readJobPosting,
 } from "@zoonk/ai/tasks/brands/read-job-posting";
-import { collectJsonStrings } from "@zoonk/utils/json";
+import { isSameList } from "@zoonk/utils/same-list";
 import { type ReadJobPostingExpected, TEST_CASES } from "./test-cases";
 
-const MIN_ASKS = 3;
+function checkLines({
+  expected,
+  reading,
+}: {
+  expected: ReadJobPostingExpected;
+  reading: ReadJobPosting;
+}) {
+  const words = reading.lines.map(({ text }) => text).join("\n");
 
-const checkReading: TaskCodeChecks<ReadJobPostingExpected> = ({ output, testCase }) => {
-  const reading = JSON.parse(output) as ReadJobPosting;
-  const asks = collectJsonStrings(reading.asks).join("\n");
-  const known = reading.applicantsKnow?.toLowerCase() ?? "";
-  const expected = testCase.expected;
-  const { languages } = testCase.userInput as ReadJobPostingParams;
+  return [
+    ...Object.entries(expected.lines ?? {}).flatMap(([section, starts]) =>
+      starts.map((start) => {
+        const line = reading.lines.find(({ text }) => text.includes(start));
 
-  const checks = [
-    {
-      passed: reading.title === (expected?.title ?? null),
-      problem: `Read the title as "${reading.title}"`,
-    },
-    ...(expected?.title
-      ? [
-          {
-            passed: reading.place === (expected.place ?? null),
-            problem: `Read the place as "${reading.place}"`,
-          },
+        return {
+          passed: line?.section === section,
+          problem: `"${start}" is ${line ? `in ${line.section}` : "missing"}, not in ${section}`,
+        };
+      }),
+    ),
+    ...(expected.absent ?? []).map((word) => ({
+      passed: !usesAny(words, [word]),
+      problem: `Shows "${word}"`,
+    })),
+  ];
+}
+
+function checkKnown({
+  expected,
+  reading,
+}: {
+  expected: ReadJobPostingExpected;
+  reading: ReadJobPosting;
+}) {
+  const known = reading.applicantsKnow ?? "";
+
+  return [
+    ...(expected.applicantsKnow === undefined
+      ? []
+      : [
           {
             passed: expected.applicantsKnow
               ? usesAny(known, expected.applicantsKnow)
               : known === "",
             problem: `Says applicants already know "${reading.applicantsKnow}"`,
           },
-          ...(expected.unknown ?? []).map((word) => ({
-            passed: !usesAny(known, [word]),
-            problem: `Says applicants already know "${word}"`,
-          })),
-          ...languages.map((language) => ({
-            passed: (reading.asks[language]?.length ?? 0) >= MIN_ASKS,
-            problem: `Has too few lines in ${language}`,
-          })),
-        ]
-      : []),
-    ...(expected?.absent ?? []).map((word) => ({
-      passed: !usesAny(asks, [word]),
-      problem: `Asks for "${word}"`,
+        ]),
+    ...(expected.unknown ?? []).map((word) => ({
+      passed: !usesAny(known, [word]),
+      problem: `Says applicants already know "${word}"`,
     })),
   ];
+}
 
-  return summarizeChecks(checks);
+const checkReading: TaskCodeChecks<ReadJobPostingExpected> = ({ output, testCase }) => {
+  const reading = JSON.parse(output) as ReadJobPosting;
+  const expected = testCase.expected ?? { title: null };
+
+  return summarizeChecks([
+    { passed: reading.title === expected.title, problem: `Read the title as "${reading.title}"` },
+    ...(["place", "language"] as const).flatMap((field) =>
+      expected[field] === undefined
+        ? []
+        : [
+            {
+              passed: reading[field] === expected[field],
+              problem: `Read the ${field} as "${reading[field]}"`,
+            },
+          ],
+    ),
+    ...(expected.products
+      ? [
+          {
+            passed: isSameList(reading.products, expected.products),
+            problem: `Read the products as "${reading.products.join(", ")}"`,
+          },
+        ]
+      : []),
+    ...Object.entries(expected.facts ?? {}).map(([fact, value]) => ({
+      passed: Object.entries(reading.facts).some(([name, read]) => name === fact && read === value),
+      problem: `Read ${fact} as "${Object.entries(reading.facts).find(([name]) => name === fact)?.[1]}"`,
+    })),
+    ...checkLines({ expected, reading }),
+    ...checkKnown({ expected, reading }),
+  ]);
 };
 
 const CRITERIA = [
   {
     expectations:
-      "Read only the lines in `asks`, as someone who wonders whether to get ready for this job. Notice a main part of the work that's missing, a line the page doesn't support, a stock phrase that says nothing about this job, one that asks for years, papers or who the person is, and a line in another language that says something else or sounds translated.",
-    id: "saysTheWork",
-    label: "Says what the job asks for",
+      "Read the page, then only the lines. Notice something the page says about the job that no line has, a line under a section where nobody would look for it, a heading or a piece of the website shown as a line, and a person's name or number.",
+    id: "saysEverything",
+    label: "Says everything the posting says",
   },
   {
     expectations:
@@ -76,7 +118,7 @@ export const readJobPostingTask: Task<
 > = {
   codeChecks: checkReading,
   criteria: CRITERIA,
-  description: "Say whether a company's page is one open job, and what the job asks for",
+  description: "Say whether a company's page is one open job, and sort its own lines and facts",
   generate: readJobPosting,
   id: "read-job-posting",
   name: "Read a job posting",

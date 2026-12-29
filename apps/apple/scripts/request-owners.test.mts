@@ -36,11 +36,15 @@ const OWNERS: Record<string, string> = {
   "Features/Brands/AskScreen.swift: composer, work":
     "What someone brought to a company, a task with no split; its notice is a sheet over it.",
   "Features/Brands/BrandScreen.swift: composer":
-    "A brand's page has no split; files on their way keep going under what the box opened.",
+    "The brand page holds its composer above the split. Its files keep going under what the box opened.",
+  "Features/Brands/BrandScreen.swift: people.next":
+    "The brand page holds the search and its next page above the split.",
   "Features/Brands/CompanyPlan.swift: start":
     "Starting a plan with a company (companyPlanStart), attached to a course's page, a job's page and the goal that names a job, none with a split.",
   "Features/Brands/FollowButton.swift: visit":
     "A page's visit for follows (followVisit), attached to Brands and a brand's page above their layouts; the store finishes a follow.",
+  "Features/Brands/ProductScreen.swift: people.next":
+    "The product screen keeps its list request above the split.",
   "Features/Buddy/BuddyScreen.swift: deletion, saving":
     "Buddy holds the split. Changing panes leaves the page in place, and leaving it ends both dialogs.",
   "Features/Certificates/CertificateScreen.swift: nameSave, printing":
@@ -106,6 +110,26 @@ const OWNERS: Record<string, string> = {
     "The plan reveal, which holds its onboarding pane column; Start's request is its own.",
   "Features/Onboarding/UnderstoodView.swift: saving":
     "Leaving the draft's buddy question ends its retry and continuation. The store finishes the write.",
+  "Features/People/OwnPageScreen.swift: reading, request, review, switches":
+    "The page above its split follows the import and shows the result of a save, a switch or a review request. LearnerSaves finishes the writes.",
+  "Features/People/PageEditor.swift: request":
+    "The edit form in its own sheet. LearnerSaves finishes its edits.",
+  "Features/People/PageEditor.swift: request #2":
+    "The photo sheet. LearnerSaves finishes a change to the photo.",
+  "Features/People/PageEditor.swift: request #3":
+    "The CV sheet starts the import. The page follows it after the sheet closes.",
+  "Features/People/PageMissionRow.swift: request":
+    "The checklist sheet above Today's panes. LearnerSaves finishes skipping the checklist.",
+  "Features/People/PagePublication.swift: request":
+    "The publication sheet above the page's split. LearnerSaves finishes the change.",
+  "Features/People/PersonScreen.swift: blocking, following":
+    "The visitor's page holds both actions above its split. LearnerSaves finishes them.",
+  "Features/People/PersonScreen.swift: request":
+    "The destination for a missing or blocked page has no split. LearnerSaves finishes unblocking.",
+  "Features/People/PersonScreen.swift: request #2":
+    "The privacy list keeps its identity in Settings. LearnerSaves finishes unblocking.",
+  "Features/People/PersonScreen.swift: request #3":
+    "The report sheet above the page, which closes on a successful send.",
   "Features/PlacementTest/LevelTestFlow.swift: tasks, undoRequest": "The level test has no split.",
   "Features/PlacementTest/PlacementTestFlow.swift: tasks, undoRequest":
     "The test taken from the plan has no split.",
@@ -163,6 +187,14 @@ const OWNERS: Record<string, string> = {
     "Privacy, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Settings/SharedCompanies.swift: stopping":
     "Privacy's companies, on the same page; the store finishes a stop.",
+  "Features/SkillTest/SkillTestEnd.swift: showing":
+    "The result holds the request to show a skill. Leaving it ends the jump to the page, while the learner’s edit still saves.",
+  "Features/SkillTest/SkillTestRun.swift: request, saving":
+    "The sitting owns answers and drafts above every question and split. Leaving it drops the responses, while LearnerSaves finishes the writes.",
+  "Features/SkillTest/SkillTestScreen.swift: starting":
+    "The offer owns the start. A reply after leaving it cannot open a sitting.",
+  "Features/SkillTest/SkillTestTalk.swift: call, connecting":
+    "Leaving the spoken part ends its connection and the use of the microphone, including a connection still starting.",
   "Features/Today/StudySkipOptions.swift: action":
     "A task's toolbar, above its panes or holding no split; the store finishes a submitted skip.",
   "Features/Today/TodayGoalView.swift: examChoice, examOver, focusTestDismissal, rebuildRetry, tapTask, undoSkip, uploadDismissal":

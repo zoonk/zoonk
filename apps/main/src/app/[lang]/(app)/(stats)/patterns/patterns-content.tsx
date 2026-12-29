@@ -5,7 +5,7 @@ import {
 } from "@zoonk/core/progress/get-score-patterns";
 import { MIN_PATTERN_ANSWERS, type ScorePerformance } from "@zoonk/core/progress/score-performance";
 import { getSession } from "@zoonk/core/users/get-session";
-import { getMenu } from "@zoonk/learner-web/lib/menu";
+import { MENU_URLS } from "@zoonk/learner-web/lib/menu-urls";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { CrownIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
@@ -61,7 +61,7 @@ export async function PatternsContent() {
   const patterns = resource?.patterns;
 
   if (!(patterns && session)) {
-    return <ProgressEmptyState isAuthenticated={Boolean(session)} next={getMenu("patterns").url} />;
+    return <ProgressEmptyState isAuthenticated={Boolean(session)} next={MENU_URLS.patterns} />;
   }
 
   const weekHasDash = patterns.weekdays.some(hasTooFewAnswers);

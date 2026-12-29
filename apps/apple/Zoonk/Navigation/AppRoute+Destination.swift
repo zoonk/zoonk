@@ -12,8 +12,21 @@ extension AppRoute {
     .failureScreen(failureScreen)
   }
 
-  private var gateTitle: LocalizedStringResource {
+  /// None where main's gate is a task's whole screen (`AuthGateScreen`).
+  private var gateTitle: LocalizedStringResource? {
     switch self {
+    case .subject:
+      AppTab.plan.title
+    case .mindMap:
+      AppTab.mindMaps.title
+    case .goalSetup:
+      LocalizedStringResource("Your plan", table: "Onboarding", comment: "Title of a new plan")
+    case .focusTest:
+      FocusTestCopy.name
+    case .placementTest:
+      LocalizedStringResource("Test what you know", table: "Onboarding")
+    case .levelTest:
+      LocalizedStringResource("Language level test", table: "Onboarding")
     case .chapter:
       LocalizedStringResource(
         "Chapter", table: "Navigation",
@@ -34,8 +47,12 @@ extension AppRoute {
       AppTab.speaking.title
     case .collection:
       CollectionCopy.title
+    case .ownPage, .ownProject:
+      LocalizedStringResource("Your page", table: "People")
+    case .ownDomain:
+      LocalizedStringResource("Your address", table: "People")
     default:
-      studyTab?.title ?? AppTab.plan.title
+      studyTab?.title
     }
   }
 
@@ -52,7 +69,23 @@ extension AppRoute {
         "A unit of your language plan, with its lessons and how far you are.",
         table: "Navigation",
         comment: "What a language unit page shows, under its title until it can open")
-    case .mindMaps:
+    case .goalSetup:
+      LocalizedStringResource(
+        "Your lessons in order, a few at a time.", table: "Navigation",
+        comment: "What a new goal's setup makes, under its title until it can open")
+    case .focusTest:
+      LocalizedStringResource(
+        "Quick questions that find where your study time should go", table: "Navigation",
+        comment: "What the Focus test is, under its title until it can open")
+    case .placementTest:
+      LocalizedStringResource(
+        "Skip lessons you already know", table: "Navigation",
+        comment: "What a placement test is for, under its title until it can open")
+    case .levelTest:
+      LocalizedStringResource(
+        "Find your level and skip what you know", table: "Navigation",
+        comment: "What a language level test is for, under its title until it can open")
+    case .mindMaps, .mindMap:
       LocalizedStringResource(
         "Mind maps of any topic or your own notes, and of each chapter you study.",
         table: "Navigation",
@@ -81,6 +114,14 @@ extension AppRoute {
       LocalizedStringResource(
         "Glasses for your buddy and a medal each time you beat the Trickster.", table: "Buddy",
         comment: "What the collection page shows, under its title until someone logs in")
+    case .ownPage, .ownProject:
+      LocalizedStringResource(
+        "Your work, your skills and what you like, to show whoever you choose.", table: "People",
+        comment: "Under “Your page”, to somebody who has no account to keep one yet.")
+    case .ownDomain:
+      LocalizedStringResource(
+        "Open your page at a web address that’s yours.", table: "People",
+        comment: "Under “Your address”, to somebody who isn't logged in.")
     default:
       nil
     }
@@ -121,10 +162,19 @@ extension AppRoute {
       SpeakingScreen()
     case .statistics(let section):
       StatisticsScreen(section: section)
+    case .skillTest(let route): SkillTestScreen(route: route)
+    case .ownPage(let tab, let step, let skill): OwnPageScreen(tab: tab, step: step, skill: skill)
+    case .ownProject(let id): OwnProjectScreen(id: id)
+    case .person(let name, let tab): PersonScreen(name: name, tab: tab)
+    case .personProject(let item): PersonProjectScreen(item: item)
+    case .personSkill(let item): PersonSkillScreen(item: item)
+    case .ownDomain: PersonDomainScreen()
     case .brands:
       BrandsScreen()
-    case .brand(let slug):
-      BrandScreen(slug: slug)
+    case .brand(let slug, let tab, let topic):
+      BrandScreen(slug: slug, tab: tab, topic: topic)
+    case .product(let slug, let brandSlug, let tab):
+      ProductScreen(slug: slug, brandSlug: brandSlug, tab: tab)
     case .brandCourse(let slug, let brandSlug):
       BrandCourseScreen(slug: slug, brandSlug: brandSlug)
     case .job(let slug, let brandSlug):

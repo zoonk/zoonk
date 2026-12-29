@@ -298,7 +298,9 @@
       }
     },
     "Last try: no estimate" : {},
-    "Listen" : {},
+    "Listen" : {
+      "comment" : "[play-sound] A button that plays a sound"
+    },
     "Listen, then answer." : {},
     "Listening…" : {
       "comment" : "Call status while Zoonk hears the learner speak."

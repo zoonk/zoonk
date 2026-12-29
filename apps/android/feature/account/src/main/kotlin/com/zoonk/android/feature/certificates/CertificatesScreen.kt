@@ -180,22 +180,28 @@ private fun Empty() {
             Modifier.semantics { heading() }.padding(bottom = 8.dp),
             style = MaterialTheme.typography.titleMedium,
         )
-        Column(Modifier.bleed(LIST_ITEM_INSET)) {
-            ListRow(
-                headline = { Text(stringResource(R.string.certificates_finish)) },
-                leading = { MarkIcon(R.drawable.ic_flag) },
-            )
-            ListDivider()
-            ListRow(
-                headline = { Text(stringResource(R.string.certificates_study)) },
-                leading = { MarkIcon(R.drawable.ic_contrast) },
-            )
-            ListDivider()
-            ListRow(
-                headline = { Text(stringResource(R.string.certificates_challenges)) },
-                leading = { MarkIcon(R.drawable.ic_crown) },
-            )
-        }
+        CertificateRequirements()
+    }
+}
+
+/** Main's `CertificateRequirements`: what earns a certificate, also over the gate of someone logged out. */
+@Composable
+fun CertificateRequirements() {
+    Column(Modifier.bleed(LIST_ITEM_INSET)) {
+        ListRow(
+            headline = { Text(stringResource(R.string.certificates_finish)) },
+            leading = { MarkIcon(R.drawable.ic_flag) },
+        )
+        ListDivider()
+        ListRow(
+            headline = { Text(stringResource(R.string.certificates_study)) },
+            leading = { MarkIcon(R.drawable.ic_contrast) },
+        )
+        ListDivider()
+        ListRow(
+            headline = { Text(stringResource(R.string.certificates_challenges)) },
+            leading = { MarkIcon(R.drawable.ic_crown) },
+        )
     }
 }
 

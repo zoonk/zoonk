@@ -21,7 +21,7 @@ extension AccountFailure {
     case .emailCodeDelivery, .passkeyChange, .profileSave, .accountDeletion, .signOut:
       .change
     case .accountMismatch, .appleAccountRequired, .disposableEmail, .expiredCode, .guidedAccess,
-      .invalidCode, .lockedCode, .invalidEmail, .network, .passkeyAlreadyAdded,
+      .invalidCode, .lockedCode, .invalidEmail, .nameRefused, .network, .passkeyAlreadyAdded,
       .passkeyDeleted, .passkeyUnconfirmed, .rateLimited, .usernameTaken, .validation:
       nil
     }
@@ -52,9 +52,11 @@ enum FailureScreen: String, Sendable {
   case
     plan
   case planLink = "plan-link"
+  case page
   case pronunciation
   case score, search,
     session, settings, speaking, start, stats, subscription, support
+  case skillTest = "skill-test"
   case testOut = "test-out"
   case today
 }
@@ -152,13 +154,15 @@ extension AppRoute {
     case .speaking: .speaking
     case .statistics(let section): section?.failureScreen ?? .stats
     case .ask: .ask
+    case .person, .personProject, .personSkill, .ownPage, .ownProject, .ownDomain: .page
     case .brands: .following
-    case .brand, .brandCourse, .job: .brand
+    case .brand, .brandCourse, .product, .job: .brand
     case .catalog, .course: .catalog
     case .search: .search
     case .session, .questionBlock: .session
     case .collection: .collection
     case .lesson: .learn
+    case .skillTest: .skillTest
     case .testOut: .testOut
     case .focusTest: .focusTest
     case .placementTest: .placementTest

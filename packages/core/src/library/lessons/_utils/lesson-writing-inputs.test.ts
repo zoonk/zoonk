@@ -57,7 +57,7 @@ describe(loadLessonWritingInputs, () => {
     await itemFixture({
       content: choiceItemContent("Which ice melts first?"),
       examBlueprintId: reserveExam.id,
-      mockOnly: true,
+      heldFor: "mock",
       skillId: matching.id,
     });
 

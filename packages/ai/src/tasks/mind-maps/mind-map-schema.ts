@@ -1,5 +1,5 @@
+import { replaceEmDashes } from "@zoonk/utils/em-dashes";
 import { type SupportedLocale, getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
-import { replaceEmDashes } from "@zoonk/utils/string";
 import { z } from "zod";
 
 /** A map stays readable on one square picture: at most six branches, three points each. */

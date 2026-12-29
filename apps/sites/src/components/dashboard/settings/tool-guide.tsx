@@ -3,10 +3,10 @@
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
 import { Surface } from "@zoonk/learn/_components/surface";
+import { CopyButton } from "@zoonk/learner-web/components/copy-button";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { AppWindowIcon, SquareTerminalIcon } from "lucide-react";
-import { CopyButton } from "../copy-button";
 import { OutsideToolRow } from "./outside-tool-row";
 
 type OutsideLink = { href: string; label: string };

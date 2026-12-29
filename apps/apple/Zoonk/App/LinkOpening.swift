@@ -14,6 +14,10 @@ enum LinkOpening {
     url.scheme.map { schemes.contains($0.lowercased()) } ?? false
   }
 
+  static func isWebPage(_ url: URL) -> Bool {
+    url.scheme.map { ["http", "https"].contains($0.lowercased()) } ?? false
+  }
+
   static func open(_ url: URL) -> OpenURLAction.Result {
     mayOpen(url) ? .systemAction : .discarded
   }

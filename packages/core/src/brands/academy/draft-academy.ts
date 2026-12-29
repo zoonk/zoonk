@@ -4,7 +4,6 @@ import { writeBrandAcademy } from "@zoonk/ai/tasks/brands/write-brand-academy";
 import { asc, db, foundRow } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { type LibraryProvenance } from "../../library/_utils/library-rows";
-import { getProductLines } from "../directory/_utils/page-line";
 import { isTrueLine } from "../pages/brand-page-claims";
 import { sitePageTags } from "../sites/get-site";
 import { formatAcademySources, gatherAcademyMaterial } from "./academy-material";
@@ -15,31 +14,18 @@ import { type AcademyGroup, type SavedCourse, openAcademy, saveAcademyGroup } fr
 type Run = { organizationId: string; runId: string };
 
 /** What the page has already, so nothing is written twice. A hidden course counts too. */
-async function listWritten({
-  language,
-  organizationId,
-}: {
-  language: string;
-  organizationId: string;
-}) {
-  const shelves = await db.query.academyShelves.findMany({
+async function listWritten(organizationId: string): Promise<string[]> {
+  const courses = await db.query.academyCourses.findMany({
     columns: {},
     orderBy: { position: "asc" },
-    where: { organizationId },
-    with: {
-      courses: {
-        columns: {},
-        orderBy: { position: "asc" },
-        where: { course: { archivedAt: { isNull: true } } },
-        with: { course: { columns: { title: true } } },
-      },
-      titles: { where: { language } },
+    where: {
+      course: { archivedAt: { isNull: true }, organizationId },
+      originalId: { isNull: true },
     },
+    with: { course: { columns: { title: true } } },
   });
 
-  return shelves.flatMap(({ courses, titles: [name] }) =>
-    name ? [{ for: name.title, titles: courses.map(({ course }) => course.title) }] : [],
-  );
+  return courses.map(({ course }) => course.title);
 }
 
 async function loadProducts({ language, productIds }: AcademyWork) {
@@ -47,18 +33,18 @@ async function loadProducts({ language, productIds }: AcademyWork) {
     columns: { description: true, id: true, name: true },
     orderBy: (row) => [asc(row.createdAt), asc(row.id)],
     where: { archivedAt: { isNull: true }, id: { in: [...productIds] } },
-    with: { organization: { columns: {}, with: { brandPages: { where: { language } } } } },
+    with: { words: { columns: { line: true }, where: { language } } },
   });
 
-  return products.map(({ description, id, name, organization }) => {
-    const lines = getProductLines(organization.brandPages[0]);
-    const line = lines.find((own) => own.productId === id)?.line ?? description;
-    return { id, line, name };
-  });
+  return products.map(({ description, id, name, words: [words] }) => ({
+    id,
+    line: words?.line ?? description,
+    name,
+  }));
 }
 
 export type DraftedAcademy = {
-  academy: Pick<ClaimedAcademy, "example" | "howTo" | "promise" | "shelves">;
+  academy: Pick<ClaimedAcademy, "example" | "howTo" | "ideas" | "promise">;
   products: { id: string; line: string; name: string }[];
   provenance: LibraryProvenance;
   questionIds: string[];
@@ -81,7 +67,7 @@ export async function draftAcademy({
       .then(foundRow),
     gatherAcademyMaterial(organizationId),
     loadProducts(work),
-    listWritten({ language, organizationId }),
+    listWritten(organizationId),
   ]);
 
   const { questions, sources } = material;
@@ -102,14 +88,14 @@ export async function draftAcademy({
     questions: questions.map(({ title }) => title),
   });
 
-  const { example, howTo, promise, shelves } = keepAcademyClaims({ academy: data, sources });
+  const { example, howTo, ideas, promise } = keepAcademyClaims({ academy: data, sources });
 
   return {
     academy: {
       example: isTrueLine({ line: example, pages }) ? example : "",
       howTo,
+      ideas,
       promise: isTrueLine({ line: promise, pages }) ? promise : "",
-      shelves,
     },
     products,
     provenance,
@@ -117,7 +103,7 @@ export async function draftAcademy({
   };
 }
 
-/** Internal workflow bridge: the page's line and shelves, and a place for each group. */
+/** Internal workflow bridge: the page's line, and a place for each group. */
 export async function placeAcademy({
   draft,
   language,
@@ -128,7 +114,12 @@ export async function placeAcademy({
   organizationId: string;
 }): Promise<AcademyGroup[]> {
   const groups = await db.transaction((tx) =>
-    openAcademy(tx, { academy: draft.academy, language, organizationId }),
+    openAcademy(tx, {
+      academy: draft.academy,
+      language,
+      organizationId,
+      products: new Map(draft.products.map(({ id, name }) => [name, id])),
+    }),
   );
 
   revalidateCourseContent(sitePageTags(organizationId));

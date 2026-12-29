@@ -24,9 +24,7 @@
         }
       }
     },
-    "Ask a question, report a problem or share an idea. We answer by email." : {
-
-    },
+    "Ask a question, report a problem or share an idea. We answer by email." : {},
     "Blog" : {
       "comment" : "Zoonk's blog, in the Follow Zoonk list"
     },
@@ -48,18 +46,12 @@
     "Help" : {
       "comment" : "[support] Title of the Help form in Settings"
     },
-    "How can we help you?" : {
-
-    },
-    "I couldn’t save my answers." : {
-
-    },
+    "How can we help you?" : {},
+    "I couldn’t save my answers." : {},
     "Idea" : {
       "comment" : "A kind of message on the Help page: an idea for Zoonk."
     },
-    "Message" : {
-
-    },
+    "Message" : {},
     "Problem" : {
       "comment" : "[feedback-topic] A kind of message on the Help page: something in Zoonk that went wrong."
     },
@@ -76,39 +68,21 @@
         }
       }
     },
-    "Send feedback" : {
-
-    },
-    "Send message" : {
-
-    },
-    "Thanks! We got your message." : {
-
-    },
-    "This screen is attached" : {
-
-    },
-    "We answer by email." : {
-
-    },
-    "We couldn’t send your message. Try again, or email us at hello@zoonk.com." : {
-
-    },
+    "Send feedback" : {},
+    "Send message" : {},
+    "Thanks! We got your message." : {},
+    "This screen is attached" : {},
+    "We answer by email." : {},
+    "We couldn’t send your message. Try again, or email us at hello@zoonk.com." : {},
     "We’ll use this email to contact you." : {
       "comment" : "Explains why the feedback form asks for an email address."
     },
-    "What went wrong, and what were you doing?" : {
-
-    },
-    "What would make Zoonk better for you?" : {
-
-    },
+    "What went wrong, and what were you doing?" : {},
+    "What would make Zoonk better for you?" : {},
     "What’s your message about?" : {
       "comment" : "Names the Question, Problem and Idea choices on the Help page."
     },
-    "Your email, if you’d like a reply" : {
-
-    },
+    "Your email, if you’d like a reply" : {},
     "reportProblemAction" : {
       "comment" : "Action that opens the form to report a problem. Use the imperative.",
       "extractionState" : "extracted_with_value",
@@ -120,6 +94,9 @@
           }
         }
       }
+    },
+    "I gave the wrong birth year. Can you clear it?" : {
+      "comment" : "A request for help, without the year itself."
     }
   },
   "version" : "1.0"

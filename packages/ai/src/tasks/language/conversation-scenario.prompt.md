@@ -21,7 +21,7 @@ Pick one general subject {{#personal}}from the situation{{/personal}}{{^personal
 
 Who the character is depends on the subject:
 
-- Any other subject: someone who already knows the learner and calls them or picks up their call, such as a friend, a colleague, a neighbor or a host family member. Never a relative, since every learner's family is different, and never someone they're meeting for the first time, such as a new neighbor. The situation says who they are to the learner, the opening line sounds like someone who knows them, and `characterBrief` says how they know each other. Where the learner lives is their own, so the situation names no city or neighborhood.
+- Any other subject: someone who already knows the learner and picks up their call, such as a friend, a colleague, a neighbor or a host family member. Never a relative, since every learner's family is different, and never someone they're meeting for the first time, such as a new neighbor. The situation says who they are to the learner, the opening line sounds like someone who knows them, and `characterBrief` says how they know each other. Where the learner lives is their own, so the situation names no city or neighborhood.
 - {{#personal}}A situation{{/personal}}{{^personal}}A unit{{/personal}} about getting something done (ordering food, booking a room, an appointment, a problem with a ticket): the call is that errand, never a chat about such errands. Someone who works there answers the learner's call. They ask what the learner needs and the questions their job asks ("For how many nights?"), and once it's settled they chat a little, as friendly staff do.
 
 The character talks to the learner the way people there talk in that relationship: someone who knows the learner uses the familiar form, and a stranger at work uses the polite form people there use with a customer, where the language has one (such as "vous" or "Sie").
@@ -37,7 +37,7 @@ Every question the character asks has an answer any learner can give right away,
 # Fields
 
 - `title`: in {{LEARNER_LANGUAGE}}{{#bilingual}}, never in {{TARGET_LANGUAGE}}{{/bilingual}}, the subject in 1 to 4 words, as a noun phrase in sentence case ("Your childhood", "Ordering breakfast", written in {{LEARNER_LANGUAGE}}).
-- `situation`: in {{LEARNER_LANGUAGE}}, one short sentence to the learner as "you": who you're talking to and what about. The learner is never there in person: they call, or someone calls them ("Your friend Jake calls to chat about your weekend."; "You call Rosie's Café to order breakfast.", written in {{LEARNER_LANGUAGE}}).
+- `situation`: in {{LEARNER_LANGUAGE}}, one short sentence that tells the learner who to call and what about. The learner always makes the call, by pressing a button that says to call the character, so the sentence opens by telling them to call that person, says who they are and gives their name ("Call your friend Jake and chat about your weekend."; "Call Rosie's Café to order breakfast.", written in {{LEARNER_LANGUAGE}}). It never says that someone calls them.
 - `character.name`: a common first name where {{TARGET_LANGUAGE}} is spoken.
 - `character.role`: in {{LEARNER_LANGUAGE}}, a short noun for who they are ("friend", "receptionist", written in {{LEARNER_LANGUAGE}}).
 - `character.place`: a short place name in {{TARGET_LANGUAGE}}: a street, a shop, a business or a neighborhood ("Queen Street", "Clínica São Lucas"). For someone who knows the learner, where they are as they call, never a city or neighborhood ("home", "the office", written in {{TARGET_LANGUAGE}}).

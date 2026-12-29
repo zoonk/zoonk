@@ -30,6 +30,7 @@ export async function connectTestCall(conversationId: string) {
   const redeemed = await redeemLiveCallSdp({
     connectionId: reserved.setup.connectionId,
     conversationId,
+    hearCall: null,
     input: { sdp: "test-offer" },
   });
 

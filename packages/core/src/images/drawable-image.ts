@@ -1,6 +1,7 @@
 import "server-only";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
+import { cacheLife } from "next/cache";
 import { optimizeImage } from "./optimize-image";
 
 export async function fetchImage(url: string): Promise<Buffer | null> {
@@ -40,4 +41,29 @@ export async function getPngDataUrl({
   }
 
   return `data:image/png;base64,${data.toString("base64")}`;
+}
+
+/**
+ * The same from where the picture is stored. Null when there's none, or it couldn't be read. Cached,
+ * since Next.js keeps a static picture and refuses a route that fetches while it's drawn.
+ */
+export async function readPngDataUrl({
+  maxEdge,
+  url,
+}: {
+  maxEdge?: number;
+  url: string | null;
+}): Promise<string | null> {
+  "use cache";
+
+  const image = url && (await fetchImage(url));
+
+  // A picture never changes at its address, but one that couldn't be read may be there soon.
+  if (url && !image) {
+    cacheLife("minutes");
+  } else {
+    cacheLife("max");
+  }
+
+  return image ? getPngDataUrl({ image, maxEdge }) : null;
 }

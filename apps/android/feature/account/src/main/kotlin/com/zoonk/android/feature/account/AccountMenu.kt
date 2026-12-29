@@ -85,6 +85,9 @@ fun AccountMenu(
                 HorizontalDivider()
             }
 
+            if (user != null) {
+                MenuItem(stringResource(R.string.people_your_page), R.drawable.ic_account_circle) { go(AppRoute.Person(user.username)) }
+            }
             if (signedIn != null) {
                 MenuItem(stringResource(R.string.navigation_statistics), PlaceIcon.Statistics.icon) { go(AppRoute.Statistics) }
                 MenuItem(stringResource(R.string.certificates_title), PlaceIcon.Certificates.icon) { go(AppRoute.Certificates) }

@@ -259,12 +259,12 @@ struct AccountDeletionView: View {
     GateScreen(title: Text(Self.deletedTitle), symbol: "checkmark.circle")
       .headsPage()
       .bottomBar {
-      Button(action: dismiss.callAsFunction) {
-        Text("Done", tableName: "Account", comment: "[button] Closes successful account deletion")
+        Button(action: dismiss.callAsFunction) {
+          Text("Done", tableName: "Account", comment: "[button] Closes successful account deletion")
+        }
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
       }
-      .buttonStyle(.mainAction)
-      .keyboardShortcut(.defaultAction)
-    }
   }
 
   private var manualAppleRevocationContent: some View {
@@ -307,9 +307,12 @@ struct AccountDeletionView: View {
       "For your security, log in again, then delete your account.", tableName: "Account")
   }
 
-  private var accountDeleted: Text {
-    Text(
-      "Your account was deleted.", tableName: "Account")
+  private static var deletedTitle: String {
+    String(localized: "Your account was deleted.", table: "Account")
+  }
+
+  private var isDeleted: Bool {
+    phase == .deleted || phase == .deletedWithManualAppleRevocation
   }
 
   private var storeSubscriptionProvider: StoreSubscriptionProvider? {

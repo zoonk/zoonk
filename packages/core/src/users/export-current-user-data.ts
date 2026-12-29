@@ -15,6 +15,7 @@ import {
   loadStudyExport,
   loadUsageExport,
 } from "./_utils/account-export-sections";
+import { loadPageExport } from "./_utils/page-export";
 import { getSession } from "./get-session";
 
 function loadGoals(userId: string) {
@@ -52,6 +53,11 @@ function loadLearnerModel(userId: string) {
     db.query.mistakePracticeRounds.findMany({ orderBy: byCreation, where: { userId } }),
     db.query.milestones.findMany({ orderBy: { earnedAt: "asc" }, where: { userId } }),
     db.query.certificates.findMany({ orderBy: byCreation, where: { userId } }),
+    db.query.skillTests.findMany({
+      columns: { questions: false, right: false },
+      orderBy: { startedAt: "asc" },
+      where: { userId },
+    }),
   ]);
 }
 
@@ -71,7 +77,7 @@ export async function exportCurrentUserData() {
     goals,
     [progress, dailyProgress, learningEvents],
     attempts,
-    [skills, mistakes, mistakePracticeRounds, milestones, certificates],
+    [skills, mistakes, mistakePracticeRounds, milestones, certificates, skillTests],
     memory,
     feedbackMessages,
     buddy,
@@ -83,7 +89,9 @@ export async function exportCurrentUserData() {
     conditions,
     learningProfile,
     brands,
+    follows,
     sayings,
+    page,
   ] = await Promise.all([
     db.query.users
       .findFirst({
@@ -126,7 +134,17 @@ export async function exportCurrentUserData() {
       where: { userId },
       with: { organization: { columns: { name: true, slug: true } } },
     }),
+    db.query.follows.findMany({
+      columns: { followedAt: true, seenAt: true },
+      orderBy: { followedAt: "asc" },
+      where: { handoverId: { isNull: true }, userId },
+      with: {
+        organization: { columns: { name: true, slug: true } },
+        product: { columns: { name: true, slug: true } },
+      },
+    }),
     db.query.learnerSayings.findMany({ orderBy: byCreation, where: { userId } }),
+    loadPageExport(userId),
   ]);
 
   const { emailVerified, ...accountFields } = account;
@@ -140,7 +158,11 @@ export async function exportCurrentUserData() {
   return {
     account: accountFields,
     addressForm: learningProfile?.addressForm ?? null,
-    answers: { attempts },
+    answers: {
+      attempts: attempts.filter(
+        (row) => !row.focusTestId || !skillTests.some((sitting) => sitting.id === row.focusTestId),
+      ),
+    },
     brands,
     buddy,
     conditions: conditions.map(({ condition, note, createdAt }) => ({
@@ -150,11 +172,13 @@ export async function exportCurrentUserData() {
     })),
     exportedAt: await getRequestInstant(),
     feedback: { messages: feedbackMessages },
+    follows,
     goals,
     language,
-    learnerModel: { certificates, milestones, mistakePracticeRounds, mistakes, skills },
+    learnerModel: { certificates, milestones, mistakePracticeRounds, mistakes, skillTests, skills },
     memory,
     newsletter: newsletter ?? null,
+    page,
     profile,
     profileAnswers: profileAnswers.map(({ question, outcome, version, answeredAt }) => ({
       answeredAt,

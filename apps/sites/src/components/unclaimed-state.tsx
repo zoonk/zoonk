@@ -9,8 +9,7 @@ import { StepScreen } from "@zoonk/ui/patterns/company-page/step-screen";
 import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { BRANDS_URL } from "@zoonk/utils/url";
 import { getExtracted } from "next-intl/server";
-import { IsThisYou } from "./setup/is-this-you";
-import { WebsiteArriving } from "./setup/website-arriving";
+import { IsThisYou, WebsiteArriving } from "./setup/setup-steps";
 
 /**
  * A website we couldn't read. Whoever shows it's theirs tells us about the company in its place;

@@ -43,6 +43,8 @@ enum class DataDomain {
     LearningProfile,
     Memory,
     Newsletter,
+    OwnPage,
+    People,
     SavedLessons,
     SavedMindMaps,
     StudyReminder,

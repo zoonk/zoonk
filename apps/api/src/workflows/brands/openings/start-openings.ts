@@ -1,4 +1,6 @@
-import { listDueJobsPages } from "@zoonk/core/brands/openings/jobs-page";
+import { closePastOpenings, listDueJobs } from "@zoonk/core/brands/openings/jobs-page";
+import { collectCourseContentTags } from "@zoonk/core/cache/revalidate-course-content";
+import { deliverCourseContent } from "../../_shared/course-content-notification";
 import { startOnce, waitForRun } from "../../_shared/run-token";
 import { openingsWorkflow } from "./openings-workflow";
 
@@ -11,12 +13,18 @@ export async function readOpenings(organizationId: string): Promise<void> {
   await waitForRun(await startOpenings(organizationId));
 }
 
-async function listDueJobsPagesStep() {
+async function closePastOpeningsStep() {
   "use step";
-  return listDueJobsPages();
+  return collectCourseContentTags(closePastOpenings);
+}
+
+async function listDueJobsStep() {
+  "use step";
+  return listDueJobs();
 }
 
 export async function startDueOpenings(): Promise<void> {
-  const organizationIds = await listDueJobsPagesStep();
+  await deliverCourseContent(closePastOpeningsStep());
+  const organizationIds = await listDueJobsStep();
   await Promise.all(organizationIds.map((organizationId) => startOpenings(organizationId)));
 }

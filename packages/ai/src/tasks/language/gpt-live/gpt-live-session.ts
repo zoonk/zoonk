@@ -6,7 +6,7 @@ import { type AiGenerationContext } from "../../../provenance/ai-generation-even
 import { captureAiGeneration } from "../../../provenance/ai-generation-sink";
 import { type ConversationTurn } from "../_utils/conversation-transcript";
 import { LIVE_CONVERSATION_PROMPT_VERSION } from "../live-conversation-instructions";
-import { type GptLiveAnswer, callGptLive } from "./gpt-live-api";
+import { GptLiveError, callGptLive } from "./gpt-live-api";
 import { GPT_LIVE_MODEL } from "./gpt-live-model";
 import { getGptLiveStartupInput } from "./gpt-live-startup-input";
 
@@ -42,12 +42,6 @@ const DATA_CHANNEL = {
     { type: "error" },
   ],
 };
-
-function toError(action: string, { body, status }: GptLiveAnswer) {
-  return new Error(
-    `OpenAI didn't ${action} a GPT-Live session (${status}): ${JSON.stringify(body)}`,
-  );
-}
 
 /**
  * Starts the session with the app's offer. `greeting` starts it as developer input, so the character
@@ -94,7 +88,7 @@ export async function createGptLiveSession({
   const answer = getString(transport, "sdp");
 
   if (!created.ok || !sessionId || !answer) {
-    throw toError("start", created);
+    throw new GptLiveError("start", created);
   }
 
   return { sdp: answer, sessionId };
@@ -115,7 +109,7 @@ export async function hangUpGptLiveSession(sessionId: string): Promise<"alreadyE
     return "alreadyEnded";
   }
 
-  throw toError("hang up", answer);
+  throw new GptLiveError("hang up", answer);
 }
 
 /**

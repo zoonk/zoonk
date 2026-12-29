@@ -2,90 +2,40 @@
 
 import { type BrandSummary } from "@zoonk/core/brands/directory/contract";
 import { useChangeSaveFailed } from "@zoonk/learn/_components/save-error";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@zoonk/ui/components/alert-dialog";
 import { Button } from "@zoonk/ui/components/button";
-import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { CheckIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
-import { sendFollow, sendUnfollow } from "./follow-request";
+import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
+import { type FollowTarget, sendFollow, sendUnfollow } from "./follow-request";
 
-type Brand = Pick<BrandSummary, "color" | "domain" | "id" | "logo" | "name">;
+export type FollowedCompany = Pick<BrandSummary, "color" | "domain" | "id" | "logo" | "name">;
 
-/** Shown once per company, before the first follow: the only thing it changes is what they see. */
-function FollowAgreement({
-  brand,
-  busy,
-  onAgree,
-  onClose,
-}: {
-  brand: Brand;
-  busy: boolean;
-  onAgree: () => void;
-  onClose: () => void;
-}) {
-  const t = useExtracted();
+/** Only someone about to share their name with a company sees it, so no visitor downloads it. */
+const FollowAgreement = dynamic(() => import("./follow-agreement"));
 
-  return (
-    <AlertDialog
-      onOpenChange={(open) => {
-        if (!open && !busy) {
-          onClose();
-        }
-      }}
-      open
-    >
-      <AlertDialogContent>
-        <AlertDialogHeader className="gap-3">
-          <div className="flex items-center gap-3">
-            <CompanyMark color={brand.color} logo={brand.logo} name={brand.name} />
-            <div className="min-w-0 wrap-anywhere">
-              <AlertDialogTitle>{t("Follow {brand}?", { brand: brand.name })}</AlertDialogTitle>
-              {brand.domain && <p className="text-muted-foreground text-sm">{brand.domain}</p>}
-            </div>
-          </div>
-          <AlertDialogDescription>
-            {t({
-              description:
-                "Asked once, before someone first follows a company: what the company will see about them.",
-              message: "{brand} sees your name and email.",
-              values: { brand: brand.name },
-            })}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={busy}>{t("Cancel")}</AlertDialogCancel>
-          <AlertDialogAction busy={busy} onClick={onAgree}>
-            {t({ description: "The button that follows a brand.", message: "Follow" })}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  );
-}
-
-/** Follows a brand and says so in place; pressed again, it stops. */
+/**
+ * Follows a company, or one of its products (`product`), and says so in place; pressed again, it
+ * stops. Either way the company is the one that sees who follows.
+ */
 export function FollowButton({
   brand,
-  className,
   isFollowing = false,
   needsAgreement = false,
+  product,
 }: {
-  brand: Brand;
-  className?: string;
+  brand: FollowedCompany;
   isFollowing?: boolean;
   needsAgreement?: boolean;
+  product?: { id: string; name: string };
 }) {
   const t = useExtracted();
+  const { name } = product ?? brand;
+
+  const target: FollowTarget = product
+    ? { id: product.id, kind: "product" }
+    : { id: brand.id, kind: "brand" };
+
   // `isFollowing` can arrive after a press, which must keep what the press opened.
   const [changed, setChanged] = useState<boolean | null>(null);
   const following = changed ?? isFollowing;
@@ -93,9 +43,16 @@ export function FollowButton({
   const [busy, setBusy] = useState(false);
   const failed = useChangeSaveFailed();
 
+  useEffect(() => {
+    // Ahead of the press; one that fails here is asked for again by the press.
+    if (needsAgreement) {
+      import("./follow-agreement").catch(() => null);
+    }
+  }, [needsAgreement]);
+
   const follow = async (agreed: boolean) => {
     setBusy(true);
-    const outcome = await sendFollow({ agreed, brandId: brand.id });
+    const outcome = await sendFollow({ agreed, target });
     setBusy(false);
 
     if (outcome === "agreementNeeded") {
@@ -114,7 +71,7 @@ export function FollowButton({
 
   const unfollow = async () => {
     setBusy(true);
-    const saved = await sendUnfollow(brand.id);
+    const saved = await sendUnfollow(target);
     setBusy(false);
 
     if (saved) {
@@ -138,16 +95,14 @@ export function FollowButton({
     <>
       <Button
         aria-label={
-          following
-            ? t("Following {brand}", { brand: brand.name })
-            : t("Follow {brand}", { brand: brand.name })
+          following ? t("Following {brand}", { brand: name }) : t("Follow {brand}", { brand: name })
         }
         aria-pressed={following}
         busy={busy && !asking}
-        className={className}
         icon={following ? <CheckIcon aria-hidden="true" /> : <PlusIcon aria-hidden="true" />}
         onClick={press}
-        variant="outline"
+        size="bar"
+        variant={following ? "outline" : "default"}
       >
         {following
           ? t({

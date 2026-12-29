@@ -37,7 +37,7 @@ struct CallTurnRow: View {
 
   @ViewBuilder private var mark: some View {
     switch state {
-    case .calling, .reconnecting:
+    case .calling, .reconnecting, .ended:
       ProgressView()
     case .goodbye, .characterTalking:
       Text(name.prefix(1).uppercased())
@@ -71,6 +71,8 @@ struct CallTurnRow: View {
     switch state {
     case .calling:
       Text("Calling \(name)…", tableName: "Voice")
+    case .ended:
+      Text("Call ended", tableName: "Voice")
     case .reconnecting:
       Text("Reconnecting…", tableName: "Voice")
     case .goodbye:
@@ -95,7 +97,7 @@ struct CallTurnRow: View {
     case .calling:
       return Text(
         "\(name) answers first.", tableName: "Voice")
-    case .reconnecting, .goodbye:
+    case .reconnecting, .goodbye, .ended:
       return nil
     default:
       break

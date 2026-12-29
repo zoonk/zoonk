@@ -67,22 +67,29 @@ export function findServicePort(hostname: string): number | undefined {
     .find((route) => route.hostname === hostname)?.port;
 }
 
-/** Sites serves companies, not an address of its own, so it opens at the seeded one. */
-const SEEDED_COMPANY = "marlowick";
+/** Sites and People serve somebody at each address and nobody at their own, so each opens at one we made up. */
+const EXAMPLES = new Map([
+  ["people", "nora-lindqvist"],
+  ["sites", "marlowick"],
+]);
 
-/** The address to open a checkout's app at. Throws when Sites isn't running, since its port changes. */
+/** The address to open a checkout's app at. Throws when Sites or People isn't running, since their ports change. */
 export function getAppUrl({ app, checkout }: { app: string; checkout: string }): string {
   const url = getServiceUrl({ currentDirectory: checkout, serviceName: app });
 
-  if (app !== "sites") {
+  const example = EXAMPLES.get(app);
+
+  if (!example) {
     return url;
   }
 
   const port = findServicePort(new URL(url).hostname);
 
   if (!port) {
-    throw new Error(`Sites isn't running from ${checkout}. Start it with pnpm start api sites.`);
+    throw new Error(
+      `${app} isn't running from ${checkout}. Start it with pnpm start ${app === "sites" ? "api sites" : app}.`,
+    );
   }
 
-  return `http://${SEEDED_COMPANY}.localhost:${port}`;
+  return `http://${example}.localhost:${port}`;
 }

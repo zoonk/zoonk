@@ -3,7 +3,7 @@ import { type UserMemoryFact, listUserMemoryFacts } from "@/data/users/list-user
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate, toWords } from "@/lib/format";
 import { type MemoryCategory } from "@zoonk/db/enums";
-import { FactSegments } from "@zoonk/learn/_components/task-meta";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import {
   CalendarClockIcon,
   EarIcon,

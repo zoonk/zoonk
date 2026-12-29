@@ -8,7 +8,8 @@ import {
   useLimitText,
   useLiveWords,
 } from "../_components/comes-back-words";
-import { type LimitWords, received } from "../_components/help-limit-notice";
+import { type LimitWords } from "../_components/help-limit-notice";
+import { received } from "../_components/live-limit";
 import { useOffersSubscription } from "../learn-context";
 import {
   type GoalLimit,
