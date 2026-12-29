@@ -136,14 +136,25 @@ export function listUnshownForms({
 /** "さくらさん", the longest a name is with the ending people add to it. */
 const LONGEST_UNSPACED_NAME = 7;
 
-/** The first names a lesson's lines use. A name is one word, so a phrase can't pass as one. */
+const HANGUL = /\p{Script=Hangul}/u;
+
+/**
+ * The first names a lesson's lines use. A name is one word, so a phrase can't pass as one, but for
+ * Korean's "수아 씨", which is how a stranger is called there.
+ */
 export function listNames({ names }: Pick<LanguageLessonContent, "names">): string[] {
-  return [names?.learner, names?.other, ...(names?.forms ?? [])]
+  const called = [names?.learner, names?.other]
+    .filter((name) => typeof name === "string")
+    .filter((name) => HANGUL.test(name))
+    .map((name) => `${name} 씨`);
+
+  const written = [names?.learner, names?.other, ...(names?.forms ?? [])]
     .flatMap((name) => name ?? [])
     .filter((name) =>
       NO_SPACE_SCRIPT.test(name)
         ? !name.includes(" ") && name.length <= LONGEST_UNSPACED_NAME
         : segmentWords(name).length === 1,
-    )
-    .toSorted((one, other) => other.length - one.length);
+    );
+
+  return [...written, ...called].toSorted((one, other) => other.length - one.length);
 }

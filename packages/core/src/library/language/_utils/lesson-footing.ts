@@ -250,7 +250,7 @@ function listShortBuilds({ content, inputs }: FootingParams): string[] {
     .filter(({ tiles }) => tiles < 2)
     .map(
       ({ line }) =>
-        `“${line}” is built from a single tile, so there's nothing to build. Fix: use a line with at least two words, such as one with somebody's name.`,
+        `“${line}” is built from a single tile, so there's nothing to build. Fix: use a line with at least two words, such as one with somebody's name, or teach the phrase with the small word people add to it (“Oh, sorry”).`,
     );
 }
 
