@@ -213,6 +213,14 @@ struct ProfileEmpty: View {
   }
 }
 
+struct NoCourses: View {
+  var body: some View {
+    ProfileEmpty(
+      icon: "book",
+      title: Text("No courses yet", tableName: "Brands", comment: "A brand without courses."))
+  }
+}
+
 struct CompanyJobs: View {
   @Environment(BrandsStore.self) private var store
   let brand: Brand

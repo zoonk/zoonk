@@ -175,9 +175,7 @@ private struct BrandPage: View {
   @ViewBuilder private var courses: some View {
     let shown = finder.matches(filter, words: words, language: OnboardingAPI.language)
     if shown.isEmpty && words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-      ProfileEmpty(
-        icon: "book",
-        title: Text("No courses yet", tableName: "Brands", comment: "A brand without courses."))
+      NoCourses()
     } else {
       Section {
         ForEach(shown) { match in
