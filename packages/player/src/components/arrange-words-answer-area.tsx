@@ -111,7 +111,21 @@ export type AnswerAreaProps = {
   onRemove: (index: number) => void;
   placedWords: PlacedWord[];
   result?: StepResult;
+  /** Whether the bank's tiles have a reading under their word, so the row is as tall before the first. */
+  romanized: boolean;
 };
+
+const BLANK_TEXT = "\u{A0}";
+
+/** A tile nobody sees, so the row is its full height before a word lands in it. */
+function EmptyTile({ romanized }: { romanized: boolean }) {
+  return (
+    <span aria-hidden className={cn(WORD_CHIP_CLASS, "invisible")}>
+      <span>{BLANK_TEXT}</span>
+      {romanized && <RomanizationText>{BLANK_TEXT}</RomanizationText>}
+    </span>
+  );
+}
 
 export function AnswerWords({
   correctWords,
@@ -120,6 +134,7 @@ export function AnswerWords({
   onRemove,
   placedWords,
   result,
+  romanized,
   tile: Tile = PlacedWordTile,
 }: AnswerAreaProps & { tile?: (props: TileProps) => React.ReactNode }) {
   const t = useExtracted();
@@ -140,7 +155,7 @@ export function AnswerWords({
 
   const empty = placedWords.length === 0;
 
-  // The hint is the interface's, so only placed words take the tiles' language and direction.
+  // The hint, read out only, is the interface's, so only placed words take the tiles' language and direction.
   return (
     <div
       aria-label={t("Your answer")}
@@ -153,9 +168,10 @@ export function AnswerWords({
       role="group"
     >
       {empty ? (
-        <p className={cn("text-muted-foreground text-sm", isLocked && "invisible")}>
-          {t("Pick words to build your answer")}
-        </p>
+        <>
+          <EmptyTile romanized={romanized} />
+          {!isLocked && <p className="sr-only">{t("Pick words to build your answer")}</p>}
+        </>
       ) : (
         placedWords.map((option, index) => (
           <Tile

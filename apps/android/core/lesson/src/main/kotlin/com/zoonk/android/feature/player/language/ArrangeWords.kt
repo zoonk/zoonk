@@ -85,7 +85,6 @@ import com.zoonk.android.feature.player.model.StepResult
 import com.zoonk.android.feature.player.steps.WordBankScene
 import com.zoonk.android.ui.components.AnswerDiffKind
 import com.zoonk.android.ui.components.AnswerResult
-import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.TooltipBox
 import com.zoonk.android.ui.components.diffWords
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -292,10 +291,15 @@ private fun AnswerArea(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         if (placed.isEmpty()) {
-                            Text(
-                                stringResource(R.string.player_language_pick_words),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodyMedium,
+                            // A tile nobody sees, so the row is its full height before a word lands in it.
+                            val pickWords = stringResource(R.string.player_language_pick_words)
+                            WordChip(
+                                word = " ",
+                                romanization = " ".takeIf { bank.any { it.romanization != null } },
+                                language = language,
+                                onClick = {},
+                                enabled = false,
+                                modifier = Modifier.alpha(0f).clearAndSetSemantics { contentDescription = pickWords },
                             )
                         }
                         order.forEach { index ->
@@ -397,6 +401,10 @@ private fun dropIndex(
     places: Map<Int, Rect>,
 ): Int? = places.minByOrNull { (it.value.center - point).getDistanceSquared() }?.key
 
+/** The screen shows what to do without a word for it, so only TalkBack says it. */
+@Composable
+internal fun toTranslate(prompt: String): String = "${stringResource(R.string.player_language_translate)}\n$prompt"
+
 /**
  * Reading's prompt: the sentence in the learner's language, each word or phrase that stands for
  * words of the answer showing them on a tap.
@@ -410,25 +418,24 @@ internal fun ReadingPrompt(
     val prompt = remember(sentence) { stripWrappingQuotes(sentence) }
     val style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold)
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Eyebrow(stringResource(R.string.player_language_translate))
-        // The words run in their own language's direction, so a mirrored screen doesn't reverse the sentence.
-        TargetDirection(language) {
-            FlowRow(
-                // One stop reads the whole sentence; each word or phrase with a translation is its own stop after it.
-                Modifier.semantics(mergeDescendants = true) {
-                    contentDescription = prompt
-                    heading()
-                },
-                horizontalArrangement = Arrangement.spacedBy(if (' ' in prompt) 6.dp else 0.dp),
-            ) {
-                words.forEach { promptWord ->
-                    val translation = promptWord.translation
-                    if (translation == null) {
-                        Text(promptWord.word, style = style, modifier = Modifier.clearAndSetSemantics {})
-                    } else {
-                        HintedWord(promptWord.word, translation, style)
-                    }
+    val toTranslate = toTranslate(prompt)
+
+    // The words run in their own language's direction, so a mirrored screen doesn't reverse the sentence.
+    TargetDirection(language) {
+        FlowRow(
+            // One stop reads the whole sentence; each word or phrase with a translation is its own stop after it.
+            Modifier.semantics(mergeDescendants = true) {
+                contentDescription = toTranslate
+                heading()
+            },
+            horizontalArrangement = Arrangement.spacedBy(if (' ' in prompt) 6.dp else 0.dp),
+        ) {
+            words.forEach { promptWord ->
+                val translation = promptWord.translation
+                if (translation == null) {
+                    Text(promptWord.word, style = style, modifier = Modifier.clearAndSetSemantics {})
+                } else {
+                    HintedWord(promptWord.word, translation, style)
                 }
             }
         }

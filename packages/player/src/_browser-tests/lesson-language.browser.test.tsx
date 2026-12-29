@@ -166,7 +166,6 @@ describe("language lesson screens", () => {
       lesson,
     });
 
-    await expect.element(page.getByText("Translate", { exact: true })).toBeVisible();
     await expect.element(page.getByRole("button", { name: /^Check/u })).toBeDisabled();
 
     await pickWords(["How"]);
