@@ -33,14 +33,6 @@ function getUpdateErrorResponse(status: Exclude<StudyReminderUpdateResult["statu
     });
   }
 
-  if (status === "accountRequired") {
-    return createErrorResponse({
-      code: accessErrorCodes.accountRequired,
-      message: "Email reminders need an account",
-      status: httpStatus.unprocessableEntity,
-    });
-  }
-
   return createErrorResponse({
     code: accessErrorCodes.phoneRequired,
     message: "Push reminders need a selected phone",

@@ -1,5 +1,6 @@
 import { BackLink, PageTopBar } from "@zoonk/ui/components/page-top";
 import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
+import { cn } from "@zoonk/ui/lib/utils";
 import { BRAND_NAME } from "@zoonk/utils/brand";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getExtracted } from "next-intl/server";
@@ -47,6 +48,7 @@ async function AuthBackLink({
 export function AuthFrame({
   appName,
   appUrl,
+  centered = false,
   children,
   footer,
   locale,
@@ -55,6 +57,8 @@ export function AuthFrame({
   /** Whose app that is, when it isn't Zoonk's own. */
   appName?: string;
   appUrl: string | Promise<string>;
+  /** The content in the middle of the screen, for one with nothing to fill in. */
+  centered?: boolean;
   children: React.ReactNode;
   footer?: React.ReactNode;
   locale?: SupportedLocale;
@@ -72,8 +76,15 @@ export function AuthFrame({
         />
       </div>
 
-      <div className="flex w-full max-w-[360px] flex-col items-center gap-6">
-        {!footer && (logo ?? <ZoonkLogo className="size-8" />)}
+      <div
+        className={cn(
+          "flex w-full max-w-[360px] flex-col items-center gap-6",
+          footer && "flex-1",
+          // By the screen's height alone, so a note over the bar moves nothing: `11rem` is the page's top room and half of a short content.
+          centered && "mt-[max(0px,calc(50dvh-11rem))]",
+        )}
+      >
+        {logo ?? (!footer && <ZoonkLogo className="size-8" />)}
         {children}
       </div>
 

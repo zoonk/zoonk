@@ -205,6 +205,7 @@
     "zoonk/caller-slot-wins": "error",
     "zoonk/disable-reason": "error",
     "zoonk/focus-visible-outline-style": "error",
+    "zoonk/no-bare-hyphens": "error",
     "zoonk/no-dynamic-translation-key": "error",
     "zoonk/no-effect-navigation": "error",
     "zoonk/no-get-extracted-in-promise": "error",

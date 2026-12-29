@@ -9,6 +9,7 @@ import androidx.credentials.exceptions.GetCredentialException
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
+import com.zoonk.android.data.askOnSheet
 
 sealed interface GoogleIdToken {
     data class Received(
@@ -37,7 +38,12 @@ suspend fun requestGoogleIdToken(
             .addCredentialOption(GetSignInWithGoogleOption.Builder(serverClientId).build())
             .build()
     return try {
-        val credential = CredentialManager.create(activityContext).getCredential(activityContext, request).credential
+        val manager = CredentialManager.create(activityContext)
+        val answer =
+            askOnSheet(activityContext) { sheet, cancellation, executor, callback ->
+                manager.getCredentialAsync(sheet, request, cancellation, executor, callback)
+            }
+        val credential = answer.credential
         if (credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
             GoogleIdToken.Received(GoogleIdTokenCredential.createFrom(credential.data).idToken)
         } else {

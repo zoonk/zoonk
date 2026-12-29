@@ -263,6 +263,7 @@ msgstr "학습한 것"
 #: src/mind-maps/own-map-parts.tsx
 #: src/onboarding/guest-lesson-ending.tsx
 #: src/reminders/reminders-screen.tsx
+#: src/session/story/use-beat-choice.ts
 #: src/tools/tool-attachments.tsx
 msgctxt "d82w2J"
 msgid "Create a free account"

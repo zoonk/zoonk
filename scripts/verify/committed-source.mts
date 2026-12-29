@@ -9,7 +9,6 @@ export const ROOT_ENTRIES = new Set([
   ".gitignore",
   ".ignore",
   ".lfsconfig",
-  ".mcp.json",
   ".oxfmtrc.json",
   ".oxlintrc.json",
   ".tool-versions",

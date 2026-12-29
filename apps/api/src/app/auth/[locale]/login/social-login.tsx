@@ -1,6 +1,6 @@
 "use client";
 
-import { LoginSocial, LoginWithProvider } from "@/components/login";
+import { LoginWithProvider } from "@/components/login";
 import { authClient } from "@zoonk/auth/client";
 import {
   AppleBrandIcon,
@@ -13,6 +13,7 @@ import { reportFailure } from "@zoonk/utils/logger";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { getCallbackHref } from "../../_utils/auth-redirect";
+import { LastUsed } from "./last-used";
 import { readPageRedirectTo } from "./page-url";
 
 type Provider = "apple" | "google" | "microsoft";
@@ -39,32 +40,38 @@ export function SocialLogin({ hasMicrosoft }: { hasMicrosoft: boolean }) {
   };
 
   return (
-    <LoginSocial>
-      <LoginWithProvider
-        icon={GoogleBrandIcon}
-        isLoading={opening === "google"}
-        onClick={() => signIn("google")}
-      >
-        {t("Continue with Google")}
-      </LoginWithProvider>
+    <>
+      <LastUsed method="google">
+        <LoginWithProvider
+          icon={GoogleBrandIcon}
+          isLoading={opening === "google"}
+          onClick={() => signIn("google")}
+        >
+          {t("Continue with Google")}
+        </LoginWithProvider>
+      </LastUsed>
 
-      <LoginWithProvider
-        icon={AppleBrandIcon}
-        isLoading={opening === "apple"}
-        onClick={() => signIn("apple")}
-      >
-        {t("Continue with Apple")}
-      </LoginWithProvider>
+      <LastUsed method="apple">
+        <LoginWithProvider
+          icon={AppleBrandIcon}
+          isLoading={opening === "apple"}
+          onClick={() => signIn("apple")}
+        >
+          {t("Continue with Apple")}
+        </LoginWithProvider>
+      </LastUsed>
 
       {hasMicrosoft && (
-        <LoginWithProvider
-          icon={MicrosoftBrandIcon}
-          isLoading={opening === "microsoft"}
-          onClick={() => signIn("microsoft")}
-        >
-          {t("Continue with Microsoft")}
-        </LoginWithProvider>
+        <LastUsed method="microsoft">
+          <LoginWithProvider
+            icon={MicrosoftBrandIcon}
+            isLoading={opening === "microsoft"}
+            onClick={() => signIn("microsoft")}
+          >
+            {t("Continue with Microsoft")}
+          </LoginWithProvider>
+        </LastUsed>
       )}
-    </LoginSocial>
+    </>
   );
 }

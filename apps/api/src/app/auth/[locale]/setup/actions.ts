@@ -1,5 +1,6 @@
 "use server";
 
+import { getBrowserLocale } from "@/i18n/locale";
 import { getAuthError } from "@zoonk/auth/errors";
 import { NAME_TOO_LONG_ERROR_CODE } from "@zoonk/auth/name-rules";
 import { suggestCurrentUsername, updateCurrentUser } from "@zoonk/core/users/current-user";
@@ -8,7 +9,8 @@ import { parseFormField } from "@zoonk/utils/form";
 import { reportFailure } from "@zoonk/utils/logger";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { redirect } from "next/navigation";
-import { getCallbackHref } from "../../_utils/auth-redirect";
+import { getCallbackHref, getPasskeyHref } from "../../_utils/auth-redirect";
+import { OFFER_PASSKEY_FIELD } from "./offer-passkey";
 
 export type SetupState = { status: "error" | "idle" | "nameTooLong" };
 
@@ -37,5 +39,11 @@ export async function setupProfileAction(
     return { status: "error" };
   }
 
-  redirect(getCallbackHref(typeof redirectTo === "string" ? redirectTo : null));
+  const returnTo = typeof redirectTo === "string" ? redirectTo : null;
+
+  redirect(
+    parseFormField(formData, OFFER_PASSKEY_FIELD)
+      ? getPasskeyHref({ locale: await getBrowserLocale(), redirectTo: returnTo })
+      : getCallbackHref(returnTo),
+  );
 }

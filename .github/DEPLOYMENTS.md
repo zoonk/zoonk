@@ -134,6 +134,8 @@ When both deploy, the blog and API share a random newsletter signup secret for t
 
 Every preview gets its own authentication and follow-up secrets, made from its database's address and shared by the four database-connected apps. A company can subscribe there with a Stripe test card. Main is told its PR address as its own, because a passkey is bound to the address it was made at.
 
+Previews and staging send email through production's account, so they send only to `@zoonk.com` addresses and skip every other one without an error. Test email on the [local app](../.agents/guides/local-app.md#sign-in), whose mailbox keeps every message.
+
 A preview has no `*.zoonk.app`, so one address serves every company, one at a time: `https://zoonk-sites-pr-<number>-zoonk.vercel.app/?site=<slug>` opens that company's page and `/dashboard?site=<slug>` its dashboard. The choice stays in a cookie until another `?site=`. Links from the other apps already carry it, and production ignores it. A company's own domain can't be connected in a preview, Stripe's events don't reach one, and no schedule runs there.
 
 The brands site is static and gets no database address. Its server asks the API for a company's page at `/internal/brand-pages` with `BRAND_PAGES_SECRET`: a preview's two projects get one made from its database's address, and staging and production need the same value set on both. In the API project's Trusted Sources, allow the brands project from the same environment, as for the blog. A release checks and moves only the database-connected apps' Skew Protection before migrating.

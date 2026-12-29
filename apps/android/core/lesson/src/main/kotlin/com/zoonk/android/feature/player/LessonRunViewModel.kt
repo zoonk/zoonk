@@ -78,6 +78,7 @@ import com.zoonk.android.feature.player.model.toLessonAnswer
 import com.zoonk.android.feature.player.model.toStepResult
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.api.ApiJson
+import com.zoonk.api.models.ExplanationLessonDeferredPractice
 import com.zoonk.api.models.LessonClockInput
 import com.zoonk.api.models.LessonClockResult
 import com.zoonk.api.models.LessonPlace
@@ -401,8 +402,20 @@ abstract class LessonRunViewModel(
     /** The answers this device kept, read before anything writes over them. */
     private var restoring: Job? = null
 
+    private var practiceVisit: Int? = null
+    var deferredPractice by mutableStateOf<ExplanationLessonDeferredPractice?>(null)
+        private set
+
+    fun reviewLesson() {
+        deferredPractice = null
+    }
+
     fun open(lesson: PlayableLesson) {
         val session = sessions.current
+        if (practiceVisit != visit.number || owner != session) {
+            practiceVisit = visit.number
+            deferredPractice = lesson.deferredPractice
+        }
 
         if (this.lesson?.id == lesson.id && owner == session && (mutableState.value != null || starting?.isActive == true)) {
             if (lesson.readingScript == scriptAsked) scriptAsked = null

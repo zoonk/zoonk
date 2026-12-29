@@ -22,8 +22,8 @@ vi.mock("@zoonk/auth", async () => {
   const { createEmailOTPPlugin } =
     await import("../../../../../../packages/auth/src/email-otp-plugin");
 
-  const { createEmailDeletionReauthentication } =
-    await import("../../../../../../packages/auth/src/email-deletion-reauthentication");
+  const { createEmailReauthentication } =
+    await import("../../../../../../packages/auth/src/email-reauthentication");
 
   return {
     auth: betterAuth({
@@ -38,7 +38,7 @@ vi.mock("@zoonk/auth", async () => {
       ],
       rateLimit: { enabled: true, storage: "database" },
     }),
-    reauthorizeEmailForAccountDeletion: createEmailDeletionReauthentication({
+    reauthorizeEmail: createEmailReauthentication({
       rateLimit: { enabled: true, storage: "database" },
       storeOTP: "encrypted",
     }),

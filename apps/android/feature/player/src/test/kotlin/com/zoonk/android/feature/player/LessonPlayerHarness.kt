@@ -70,6 +70,35 @@ import org.robolectric.util.ReflectionHelpers
 import java.io.File
 import java.util.UUID
 
+internal class LessonPlayerWindow(
+    api: LessonPlayerApi,
+    folder: TemporaryFolder,
+) {
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    val store: LessonPlayerStore
+    val viewModel: LessonPlayerViewModel
+
+    init {
+        val session = FakeSession(AuthenticatedSession(ANA, "token-a", "local-a"))
+        val cache = AppCache(session, scope)
+        val drafts = DraftStore(folder.newFolder(), scope, io = Dispatchers.Main.immediate)
+        runBlocking { drafts.follow { DraftsChange(ANA) } }
+        store = LessonPlayerStore(api, cache)
+        viewModel =
+            LessonPlayerViewModel(
+                lessonId = LESSON_ID,
+                studySessionId = null,
+                firstAnswer = null,
+                store = store,
+                cache = cache,
+                sessions = session,
+                choices = TodayChoices(drafts),
+                drafts = drafts,
+                saved = SavedStateHandle(),
+            )
+    }
+}
+
 /** Plays a lesson in the real player against [FakeLessonPlayerApi], recording where it leads. */
 internal class LessonPlayerHarness(
     private val rule: ComposeContentTestRule,

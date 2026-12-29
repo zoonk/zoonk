@@ -22,20 +22,21 @@ A profile's cover, bio and other fields follow [profiles](references/profiles.md
 5. **Choose the media.** The clip when the point is a change (a goal becoming a lesson and a plan); a picture when it's one idea or one answer; a numbers card when the point is a measured result (a faster build, a cheaper task). A launch's lead post gets a clip. Instagram gets the carousel, its second slide standing alone.
 6. **Make the media** as [pictures](references/pictures.md) says: post images, the carousel and the silent clip from the studio that draws the store screenshots, in one style. A detailed measured result is a [numbers card](../zoonk-video/references/numbers-cards.md), and a video with narration or music is a [film](../zoonk-video/SKILL.md).
 7. **Check.** Every claim against the code again; each post's first line said out loud on its own; lengths and link placement against [platforms](references/platforms.md); every image at full size and at 400 px wide, in both languages; alt text that says what the picture shows, including the words in it.
-8. **Store the campaign** in the private marketing repository (below). Its posts files are what the owner reviews and edits, from any device: each post as it will appear, per account and platform, with its media shown under it and one line on why it's built that way. Hand the owner the link. The owner posts; nothing goes out from an agent.
-9. **After posting,** record in the campaign what went out (link, date, account) and how it did (views, likes, reposts, saves, clicks) a few days later, so the next campaign starts from evidence.
+8. **Store the posts** in the private marketing repository (below), each in the file of the account it goes out from, with one line on why it's built that way. Those files are what the owner reviews, edits and copies from, on any device. Hand the owner their links. The owner posts; nothing goes out from an agent.
+9. **After posting,** record under the post what went out (link, date) and how it did (views, likes, reposts, saves, clicks) a few days later, so the next campaign starts from evidence.
 
 ## The marketing repository
 
-Finished assets live in the private `zoonk/marketing` repository, one folder per campaign, never in this one:
+Finished assets live in the private `zoonk/marketing` repository, never in this one. The owner posts everything for one account, then the next, so posts are filed by network and account, not by campaign:
 
 ```text
-<yyyy-mm>-<campaign>/              such as 2026-11-zoonk-2
-  README.md                        what it announces, what to check before posting, the Zoonk commit the media was rendered from
-  posts-en.md  posts-pt.md         every post per account and platform, its media under it; then what was posted, when, and how it did
-  en/  pt/                         final images and clips: <post>-<16x9|4x5>.png, carousel-<n>-4x5.png, <name>-<16x9|4x5|9x16>.mp4
-profiles/                          what every profile says today: its fields and covers, for Zoonk's accounts and the owner's
+<network>/<account>/         such as instagram/zoonkbr, x/zoonkcom, linkedin/ceolinwill
+  README.md                  its posts, then its profile's fields, with a link to its cover
+  <campaign>.md              that account's posts, ready to copy, and what happened to each
+media/<yyyy-mm>-<campaign>/  the pictures, stored once, and a README: what it announces, what to check before posting, the Zoonk commit they were rendered from
 ```
+
+Its `AGENTS.md` has the rules for a posts file; read it before writing one. The two that shape every post: each text goes in its own `text` code block, so it copies in one click, and pictures are links with their alt text beside them, never embedded, since embedded ones push the texts apart.
 
 The media is drawn again from the Zoonk commit its README names, so a post the studio can't draw yet is added there first.
 

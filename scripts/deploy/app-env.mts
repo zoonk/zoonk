@@ -55,20 +55,24 @@ export type AppUrls = {
 };
 
 /**
- * Empty lets a preview use the address of its own deployment. Main names the one people open it at:
- * a passkey is bound to that address, and a company's owners approve with one.
+ * Empty lets a preview use the address of its own deployment. Main and the API name the one
+ * people open them at: a passkey is bound to that address, and people log in and approve with one.
  */
 function getOwnDomain({
+  apiUrl,
   mainAppUrl,
   project,
   target,
 }: {
+  apiUrl: string;
   mainAppUrl: string;
   project: Project;
   target: Target;
 }): string {
   if (target === "preview") {
-    return project.app === "main" ? new URL(mainAppUrl).host : "";
+    const opened: Partial<Record<Project["app"], string>> = { api: apiUrl, main: mainAppUrl };
+    const url = opened[project.app];
+    return url ? new URL(url).host : "";
   }
 
   return target === "production" ? project.productionDomain : project.stagingDomain;
@@ -90,7 +94,7 @@ export function getAppEnv({
 
   const shared = {
     NEXT_PUBLIC_API_URL: target === "preview" && project.app === "api" ? "" : apiUrl,
-    NEXT_PUBLIC_APP_DOMAIN: getOwnDomain({ mainAppUrl, project, target }),
+    NEXT_PUBLIC_APP_DOMAIN: getOwnDomain({ apiUrl, mainAppUrl, project, target }),
     ...(access && makesBrandPages ? { BRAND_PAGES_SECRET: access.brandPagesSecret } : {}),
   };
 

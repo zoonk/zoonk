@@ -6,10 +6,11 @@ extension AccountFailure {
     switch self {
     case .signIn:
       .signIn
-    case .emailCodeDelivery, .profileSave, .accountDeletion, .signOut:
+    case .emailCodeDelivery, .passkeyChange, .profileSave, .accountDeletion, .signOut:
       .change
     case .accountMismatch, .appleAccountRequired, .disposableEmail, .expiredCode, .guidedAccess,
-      .invalidCode, .lockedCode, .invalidEmail, .network, .rateLimited, .usernameTaken, .validation:
+      .invalidCode, .lockedCode, .invalidEmail, .network, .passkeyAlreadyAdded,
+      .passkeyDeleted, .passkeyUnconfirmed, .rateLimited, .usernameTaken, .validation:
       nil
     }
   }

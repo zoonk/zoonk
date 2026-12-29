@@ -87,7 +87,13 @@ export const DATABASE_TEST_WORKERS = Math.min(
   process.env.CI ? CI_DATABASE_WORKERS : LOCAL_DATABASE_WORKERS,
   availableParallelism(),
 );
-export const DATABASE_TEST_TIMEOUT_MS = 15_000;
+
+const CI_DATABASE_TIMEOUT_MS = 15_000;
+/** While other agents build, a test can take ten times as long here. CI finds the stuck ones. */
+const LOCAL_DATABASE_TIMEOUT_MS = 120_000;
+export const DATABASE_TEST_TIMEOUT_MS = process.env.CI
+  ? CI_DATABASE_TIMEOUT_MS
+  : LOCAL_DATABASE_TIMEOUT_MS;
 
 /** Postgres cuts longer names short. */
 const MAX_DATABASE_NAME_LENGTH = 63;

@@ -41,8 +41,9 @@ describe("sendEmail", () => {
     expect(JSON.stringify(info.mock.calls)).not.toContain(otpBody);
   });
 
-  it("skips addresses on reserved domains that can never receive mail, and still sends the rest", async () => {
+  it("skips addresses that can never receive mail, and still sends the rest", async () => {
     vi.stubEnv("MAILER_API_KEY", "hello-key");
+    vi.stubEnv("STORE_REVIEW_EMAIL", "Store@zoonk.com");
 
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ ok: true }));
     const sendEmail = await getSendEmail();
@@ -54,17 +55,39 @@ describe("sendEmail", () => {
         "a@b.example",
         "a@b.invalid",
         "a@localhost",
+        "dana@example.com",
+        "robot@cloudtestlabaccounts.com",
+        "store@zoonk.com",
       ].map((to) => sendEmail({ htmlBody: otpBody, subject: "Your OTP code", to })),
     );
 
-    expect(skipped.map(({ error }) => error)).toStrictEqual([null, null, null, null, null]);
+    expect(skipped.every(({ error }) => error === null)).toBe(true);
     expect(fetchMock).not.toHaveBeenCalled();
 
-    await sendEmail({
-      htmlBody: otpBody,
-      subject: "Your OTP code",
-      to: "learner@zoonk.testing.com",
+    await Promise.all(
+      ["learner@zoonk.testing.com", "learner@myexample.com"].map((to) =>
+        sendEmail({ htmlBody: otpBody, subject: "Your OTP code", to }),
+      ),
+    );
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("emails only our own addresses from a preview", async () => {
+    vi.stubEnv("MAILER_API_KEY", "hello-key");
+    vi.stubEnv("VERCEL_ENV", "preview");
+
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ ok: true }));
+    const sendEmail = await getSendEmail();
+    const email = { htmlBody: otpBody, subject: "Your OTP code" };
+
+    await expect(sendEmail({ ...email, to: "nina@company.com" })).resolves.toMatchObject({
+      error: null,
     });
+
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    await sendEmail({ ...email, to: "staff+walk@zoonk.com" });
 
     expect(fetchMock).toHaveBeenCalledOnce();
   });
@@ -85,7 +108,7 @@ describe("sendEmail", () => {
       sender: "reminders",
       subject: "Study reminder",
       textBody: "Italian is next",
-      to: "user@example.com",
+      to: "learner@myexample.com",
     });
 
     expect(error).toStrictEqual(new MailerError({ retryAfter: "30", status: 429 }));

@@ -7,6 +7,7 @@ import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { streamTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { wholeAnswerAtOnce } from "../_utils/answer-pieces";
 import { choiceGroupSchema } from "./blueprint-choice-schema";
 import { readFollowUps } from "./blueprint-follow-ups";
 import { pointsScoringShape } from "./blueprint-points-schema";
@@ -335,6 +336,7 @@ async function readBlueprint({
     model,
     stream: () =>
       streamText({
+        experimental_transform: wholeAnswerAtOnce,
         instructions,
         model,
         onError: ({ error }) => {

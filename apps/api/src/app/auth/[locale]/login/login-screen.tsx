@@ -1,6 +1,6 @@
 import { AuthDescription, AuthHeader, AuthTitle } from "@/components/auth-form";
 import { AuthFrame } from "@/components/auth-frame";
-import { Login, LoginDivider, LoginFooter } from "@/components/login";
+import { Login, LoginDivider, LoginFooter, LoginSocial } from "@/components/login";
 import { getAuthPageLocale } from "@/i18n/page-locale";
 import { hasMicrosoft } from "@zoonk/auth/providers/microsoft";
 import { InlineScript } from "@zoonk/ui/components/inline-script";
@@ -10,6 +10,7 @@ import { type ReactNode, Suspense } from "react";
 import { readRedirectTo } from "../../_utils/auth-redirect";
 import { getWayBack } from "../../_utils/return-app";
 import { EmailLoginForm } from "./email-login-form";
+import { PasskeyLogin } from "./passkey-login";
 import { SchoolWays } from "./school-ways";
 import { SocialLogin } from "./social-login";
 import { USAGE_DATA_SCRIPT } from "./usage-data-script";
@@ -67,7 +68,10 @@ export async function LoginScreen({
           )}
         </AuthHeader>
 
-        <SocialLogin hasMicrosoft={hasMicrosoft} />
+        <LoginSocial>
+          <SocialLogin hasMicrosoft={hasMicrosoft} />
+          <PasskeyLogin />
+        </LoginSocial>
 
         <LoginDivider>{t("Or")}</LoginDivider>
 

@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { SHARE_CARD_TONES, type ShareCardTone } from "./share-card-tones";
 
-/** Read while the module loads, as `shareCardFonts` are. */
+/** Read while the module loads, as `satoriFonts` are. */
 const ICON = await readFile(join(process.cwd(), "src/app/icon.svg"), "utf8");
 const ICON_INK = "#171717";
 const ICON_BOLT = "#fff";

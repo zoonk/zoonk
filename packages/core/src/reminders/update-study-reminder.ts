@@ -15,7 +15,7 @@ import {
 
 export type StudyReminderUpdateResult =
   | { reminder: StudyReminderView; status: "updated" }
-  | { status: "accountRequired" | "phoneRequired" | "timeNotOnQuarterHour" | "unauthorized" };
+  | { status: "phoneRequired" | "timeNotOnQuarterHour" | "unauthorized" };
 
 function turnsChannelOn({
   current,
@@ -49,7 +49,10 @@ function changesNothing(input: StudyReminderUpdateInput): boolean {
   return input.time === undefined && input.emailOn === undefined && input.pushOn === undefined;
 }
 
-/** Omitted fields keep their saved value; only a field the learner changed is sent. */
+/**
+ * Omitted fields keep their saved value; only a field the learner changed is sent. A guest's email
+ * reminder is saved for the account they make next, and nothing is sent until then.
+ */
 export async function updateStudyReminder(
   input: StudyReminderUpdateInput,
 ): Promise<StudyReminderUpdateResult> {
@@ -61,10 +64,6 @@ export async function updateStudyReminder(
 
   if (input.time !== undefined && !isQuarterHour(input.time)) {
     return { status: "timeNotOnQuarterHour" };
-  }
-
-  if (input.emailOn && session.user.isAnonymous) {
-    return { status: "accountRequired" };
   }
 
   const userId = session.user.id;

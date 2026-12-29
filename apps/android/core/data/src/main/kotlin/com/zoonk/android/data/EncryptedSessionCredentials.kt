@@ -8,6 +8,7 @@ data class SessionFile(
     val session: StoredSession? = null,
     val pendingApple: PendingAppleSignIn? = null,
     val restoreChecked: Boolean = false,
+    val lastLogin: LoginMethod? = null,
 )
 
 /** Losing the file's key signs the learner out. */
@@ -40,4 +41,8 @@ class EncryptedSessionCredentials(
     override suspend fun restoreChecked(): Boolean = file.read().restoreChecked
 
     override suspend fun markRestoreChecked() = file.update { it.copy(restoreChecked = true) }
+
+    override suspend fun lastLogin(): LoginMethod? = file.read().lastLogin
+
+    override suspend fun writeLastLogin(method: LoginMethod?) = file.update { it.copy(lastLogin = method) }
 }

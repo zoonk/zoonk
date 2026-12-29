@@ -145,7 +145,17 @@
       throw AccountAPIError.network
     }
 
+    func signInWithPasskey(
+      _ responseJson: String, attemptToken: String, guestToken: String?
+    ) async throws -> String {
+      throw AccountAPIError.network
+    }
+
     func signOut(token: String) async throws {
+      throw AccountAPIError.network
+    }
+
+    func startPasskeySignIn() async throws -> PasskeyAttempt {
       throw AccountAPIError.network
     }
 
