@@ -86,8 +86,11 @@ class SketchPracticeWindowTest {
                 val request = shadowOf(it).nextStartedActivityForResult
                 it.activityResultRegistry.dispatchResult(request.requestCode, "content://pictures/sketch.jpg".toUri())
             }
-            // The picked photo is read off the main thread, which waitForIdle doesn't wait for.
-            rule.waitUntil(5_000) { requests == 1 }
+            // The picked photo is read off the main thread, and its upload starts back on it.
+            rule.waitUntil(5_000) {
+                rule.waitForIdle()
+                requests == 1
+            }
             setWindowQualifiers("w1280dp-h900dp-land")
             scenario.recreate()
             rule.waitForIdle()
