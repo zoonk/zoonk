@@ -144,6 +144,23 @@ describe(cutPathStages, () => {
       expect(called(["a", 30])).toStrictEqual(["8:a"]);
     });
 
+    it("calls after every third stage of a topic nobody outlined, then by its units once they're written", () => {
+      const start = chapter("a", 8);
+      const path = cut([...start, topic("t", 40)], [], LANGUAGE);
+
+      expect(groups(path)).toStrictEqual([3, 3, 3, 4]);
+
+      const units = [...chapter("u", 20), ...chapter("v", 8), ...chapter("w", 12)];
+      const outlined = cut([...start, ...units], save(path, "a:0:0"), LANGUAGE);
+
+      expect(closers(outlined).flatMap((key) => key ?? [])).toStrictEqual([
+        "checkpoint:a:0:5",
+        "checkpoint:u:0:8",
+        "checkpoint:v:0:0",
+        "checkpoint:w:0:8",
+      ]);
+    });
+
     it("has no second call for a unit that grew after its call", () => {
       const path = cut(chapter("a", 10), [], LANGUAGE);
       const done = save(path).map((stop) => ({ ...stop, status: "done" as const }));

@@ -1,9 +1,9 @@
-import { type ChapterLesson, type ChapterOrder, chapterKey } from "./chapter-turns";
+import { type ChapterLesson, type ChapterOrder } from "./chapter-turns";
 import { runsOf } from "./cut-visits";
 import { type CutStage, type PathSection } from "./keep-stages";
 import { type Closer } from "./opening-chapters";
 import { isAllSkipped } from "./path-stages";
-import { type SavedGroup } from "./saved-groups";
+import { type SavedGroup, isReached } from "./saved-groups";
 
 /** How many stages a fight or a call comes after. */
 const STAGES_PER_CLOSER = 3;
@@ -155,8 +155,9 @@ export function listGroups<Item extends ChapterLesson>({
     return [{ closes: true, saved, stages }];
   }
 
+  // A topic nobody outlined yet will be several units, so none of its stages is a visit to one.
   const visits = new Map(
-    runsOf(stages, ({ items: [first] }) => first && chapterKey(first)).flatMap((visit, index) =>
+    runsOf(stages, (stage) => stage.items[0]?.chapterId ?? stage).flatMap((visit, index) =>
       visit.map((stage) => [stage, index]),
     ),
   );
@@ -183,7 +184,7 @@ export function listGroups<Item extends ChapterLesson>({
       );
     } else if (group) {
       const repeats = once && last !== undefined && visits.get(last) === findClosedVisit();
-      const closes = group.closer !== null || !repeats;
+      const closes = !repeats || (group.closer !== null && isReached(group.closer));
       groups.push({ closes, saved: group.closer, stages: own });
     } else {
       for (const level of runsOf(own, ({ items: [first] }) => first?.courseLevel)) {
