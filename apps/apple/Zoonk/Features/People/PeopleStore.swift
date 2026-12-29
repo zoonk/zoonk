@@ -149,7 +149,11 @@ final class PeopleStore {
   func move(_ edit: PageEdit) -> Task<PageIssue?, Never> {
     let id = UUID()
     let saving = Task {
-      let issue = await save(edit)
+      var issue = await save(edit)
+      if issue == .failed {
+        await own.refresh()
+        if !own.lastReadFailed, let page = own.value, edit.moving(page) == page { issue = nil }
+      }
       moved.removeAll { $0.id == id }
       return issue
     }
@@ -204,7 +208,11 @@ final class PeopleStore {
     }
     switch result {
     case .done(let issue): return issue
-    case .failed, .obsolete: return .failed
+    // It may have saved all the same, with only its answer lost.
+    case .failed:
+      own.invalidate()
+      return .failed
+    case .obsolete: return .failed
     }
   }
 
