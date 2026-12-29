@@ -1,6 +1,5 @@
 import "server-only";
 import { isNetScored } from "../../exams/scoring/mock-scoring";
-import { type ReturningLine } from "../../language/words/pick-returning-lines";
 import { type GoalPlan, loadGoalPlan } from "../../learner/_utils/goal-skill-graph";
 import { loadSkillsToConfirm } from "../../learner/_utils/load-skill-claims";
 import { MINUTES_PER_REVIEW } from "../../learner/review-load";
@@ -18,8 +17,10 @@ import { toMinutes } from "../../sessions/block-minutes";
 import {
   type BlockCapsule,
   type BlockPayload,
+  type BlockScreen,
   type LessonQuestion,
   type WordBoard,
+  getBlockItemIds,
   toBlockPayload,
 } from "../../sessions/block-payload";
 import { QUESTION_CAP, takeWholeGroups } from "../../sessions/question-cap";
@@ -28,7 +29,7 @@ import { loadWordBoard } from "./load-word-board";
 import { type PathFacts } from "./path-facts";
 import { getPlanInstrument } from "./plan-instrument";
 import { buildPlayReview, toPlayPayload } from "./play-sets";
-import { pickReviewLines } from "./review-screens";
+import { loadReviewScreens, takePlaces } from "./review-screens";
 import { loadQuestionFacts } from "./topic-test";
 
 /** A day's Review, as its block holds it once started. */
@@ -36,8 +37,8 @@ export type DailyReview = {
   capsules: BlockCapsule[];
   /** A language Review's questions from the learner's own lessons. */
   lessonQuestions?: LessonQuestion[];
-  /** The lines whose screens take its questions' places, one each. */
-  lines?: ReturningLine[];
+  /** The lesson screens that take its questions' places, one each. */
+  screens?: Omit<BlockScreen, "itemId">[];
   /** An instrument's Review is a set to play, which asks no questions. */
   play?: BuiltPlaySet;
   questions: number | null;
@@ -92,21 +93,14 @@ async function loadReviewInputs(day: ReviewSources) {
 }
 
 /**
- * A language's Review is ten of its lessons' own screens, which bring back the learner's words. It
- * also holds ten questions, a word board and the same lessons' lines as choices, for the apps that
- * can't show a screen in a question's place.
+ * Ten questions on what the learner's lessons taught, a word board and their lines as choices, for
+ * the apps that can't show a screen in a question's place.
  */
-async function chooseLanguageReview({
+async function loadLanguageQuestions({
   facts,
   goal,
   readPlan,
-}: ReviewSources): Promise<DailyReview | null> {
-  const lines = await pickReviewLines({ count: QUESTION_CAP, facts, goal });
-
-  if (lines.length < QUESTION_CAP) {
-    return null;
-  }
-
+}: ReviewSources): Promise<DailyReview> {
   const [plan, wordBoard] = await Promise.all([
     readPlan ? readPlan() : loadGoalPlan(goal.id),
     loadWordBoard({ ...facts, goal }),
@@ -131,10 +125,21 @@ async function chooseLanguageReview({
   return {
     capsules,
     lessonQuestions,
-    lines,
     questions: capsules.length + lessonQuestions.length,
     ...(wordBoard && { wordBoard }),
   };
+}
+
+/** A language's Review is ten of its lessons' own screens, which bring back the learner's words. */
+async function chooseLanguageReview(day: ReviewSources): Promise<DailyReview | null> {
+  const [screens, asked] = await Promise.all([
+    loadReviewScreens({ count: QUESTION_CAP, facts: day.facts, goal: day.goal }),
+    loadLanguageQuestions(day),
+  ]);
+
+  return screens.length === QUESTION_CAP && asked.questions === QUESTION_CAP
+    ? { ...asked, screens }
+    : null;
 }
 
 function toBoardCapsule(wordBoard: WordBoard): BlockCapsule {
@@ -212,8 +217,7 @@ export async function buildDailyReview(day: ReviewSources): Promise<DailyReview 
   }
 
   if (day.goal.kind === "language") {
-    const review = await chooseLanguageReview(day);
-    return review?.questions === QUESTION_CAP ? review : null;
+    return chooseLanguageReview(day);
   }
 
   const inputs = await loadReviewInputs(day);
@@ -227,25 +231,26 @@ export function getReviewMinutes({ play, questions }: DailyReview): number {
   return play?.minutes ?? toMinutes((questions ?? 0) * MINUTES_PER_REVIEW);
 }
 
-/** Without the screens that take its questions' places, which are loaded only as it starts. */
 export function toReviewPayload(review: DailyReview): BlockPayload {
   if (review.play) {
     return { ...toPlayPayload(review.play), daily: true };
   }
 
-  const lessonQuestions = review.lessonQuestions ?? [];
+  const { capsules, lessonQuestions = [], screens, wordBoard } = review;
 
-  return toBlockPayload({
-    capsules: review.capsules,
+  const payload = toBlockPayload({
+    capsules,
     daily: true,
     itemIds: lessonQuestions.map(({ id }) => id),
     ...(lessonQuestions.length > 0 && { lessonQuestions }),
-    ...(review.wordBoard && { wordBoard: review.wordBoard }),
+    ...(wordBoard && { wordBoard }),
     skillIds: [
       ...new Set([
-        ...review.capsules.flatMap((capsule) => capsule.skillIds),
+        ...capsules.flatMap((capsule) => capsule.skillIds),
         ...lessonQuestions.map(({ skillId }) => skillId),
       ]),
     ],
   });
+
+  return screens ? { ...payload, screens: takePlaces(getBlockItemIds(payload), screens) } : payload;
 }

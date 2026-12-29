@@ -14,6 +14,7 @@ import {
 } from "../../sessions/block-payload";
 import { loadLessonQuestions } from "./language-review";
 import { type ActiveBlock, type PathFacts, type StopClient } from "./path-facts";
+import { takePlaces } from "./review-screens";
 
 const EASY_ROUND_KEY = "easyRound:";
 
@@ -205,10 +206,10 @@ export function toEasyRoundPayload({
     easyRoundId: round.id,
     itemIds: questions.map((question) => question.id),
     lessonQuestions: questions,
-    screens: questions.flatMap(({ id: itemId }, index) => {
-      const screen = screens[index];
-      return screen ? [{ itemId, lesson: screen.lesson, skillId: screen.skillId }] : [];
-    }),
+    screens: takePlaces(
+      questions.map((question) => question.id),
+      screens.map(({ lesson, skillId }) => ({ lesson, skillId })),
+    ),
     skillIds: [...new Set(questions.map((question) => question.skillId))],
     title: round.title,
   });

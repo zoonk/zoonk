@@ -9,7 +9,7 @@ import { BROUGHT_BACK_BY } from "../../mistakes/practice-answer";
 import { inLearnerScript } from "../reading-script/_utils/learner-script";
 import { loadReturningLines } from "./load-returning-lines";
 import { loadReturningScreens } from "./load-returning-screens";
-import { orderDueWords, pickReturningLines } from "./pick-returning-lines";
+import { orderDueWords } from "./pick-returning-lines";
 
 const MAX_OPENERS = 3;
 
@@ -85,9 +85,11 @@ export async function loadLessonOpeners({
   const seed = `openers:${userId}:${today.toISOString()}`;
 
   const screens = await loadReturningScreens({
-    lines: pickReturningLines({ count: MAX_OPENERS - answered, lines, seed, words }),
+    count: MAX_OPENERS - answered,
+    lines,
     seed,
     userId,
+    words,
   });
 
   return inLearnerScript(
