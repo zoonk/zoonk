@@ -199,7 +199,10 @@ describe("passkeys in the iPhone and Android apps", () => {
 
     const deleted = await app.remove(passkeyId, { emailCode: code });
 
-    await expect(deleted.json()).resolves.toStrictEqual({ confirmation: null });
+    await expect(deleted.json()).resolves.toStrictEqual({
+      confirmation: null,
+      deletedPasskey: { credentialId: first.id, rpId: new URL(iPhoneOrigin).hostname },
+    });
 
     const refused = await phone().logIn({ key: first, origin: iPhoneOrigin });
 

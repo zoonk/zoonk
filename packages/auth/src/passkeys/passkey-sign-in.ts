@@ -1,13 +1,10 @@
-import {
-  browserSupportsWebAuthnAutofill,
-  sendSignal,
-  startAuthentication,
-} from "@simplewebauthn/browser";
+import { browserSupportsWebAuthnAutofill, startAuthentication } from "@simplewebauthn/browser";
 import { safeAsync } from "@zoonk/utils/error";
 import { createAuthClient } from "better-auth/client";
 import { InferServerPlugin as inferServerPlugin } from "better-auth/client/plugins";
 import { type auth } from "../auth";
 import { BETTER_AUTH_BASE_PATH } from "../config";
+import { forgetPasskey } from "./forget-passkey";
 
 const client = createAuthClient({
   basePath: BETTER_AUTH_BASE_PATH,
@@ -77,12 +74,7 @@ export async function signInWithPasskey({
     return "failed";
   }
 
-  const { rpId } = options;
-
-  // Asks the device to stop offering it; not every browser can.
-  await safeAsync(() =>
-    sendSignal({ credentialID: response.id, rpID: rpId, signalName: "unknownCredential" }),
-  );
+  await forgetPasskey({ credentialId: response.id, rpId: options.rpId });
 
   return "gone";
 }

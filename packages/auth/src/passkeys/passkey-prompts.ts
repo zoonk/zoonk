@@ -3,6 +3,7 @@ import { getBrowserCapabilities } from "@simplewebauthn/browser";
 import { API_URL } from "@zoonk/utils/url";
 import { createAuthClient } from "better-auth/client";
 import { BETTER_AUTH_BASE_PATH } from "../config";
+import { forgetPasskey } from "./forget-passkey";
 import { signWithPasskey } from "./passkey-browser";
 
 const client = createAuthClient({ basePath: BETTER_AUTH_BASE_PATH, plugins: [passkeyClient()] });
@@ -21,6 +22,7 @@ async function canRegister(): Promise<boolean> {
 
 export const prompts = {
   canRegister,
+  forget: forgetPasskey,
   register: () => client.passkey.addPasskey(),
   sign: signWithPasskey,
 };

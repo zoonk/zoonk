@@ -13,15 +13,20 @@ import com.zoonk.android.data.Passkeys
 import com.zoonk.android.data.SessionStore
 import com.zoonk.android.data.SignInResult
 import com.zoonk.android.data.perform
+import com.zoonk.api.models.DeletedPasskey
 import com.zoonk.api.models.Passkey
 import com.zoonk.api.models.PasskeyAttempt
 import com.zoonk.api.models.PasskeyAttemptResponse
 import com.zoonk.api.models.PasskeyConfirmation
 import com.zoonk.api.models.PasskeyCreation
+import com.zoonk.api.models.PasskeyDeletionResponse
 import com.zoonk.api.models.PasskeyProof
 import com.zoonk.api.models.PasskeySessionRequest
 import com.zoonk.api.models.PasskeyUpdate
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -53,12 +58,12 @@ interface PasskeyApi {
         name: String,
     ): Passkey
 
-    /** Null once it's deleted, or how to prove it's them first. */
+    /** Deletes it, or says how to prove it's them first. */
     suspend fun delete(
         session: AuthenticatedSession,
         id: String,
         proof: PasskeyProof,
-    ): PasskeyConfirmation?
+    ): PasskeyDeletionResponse
 }
 
 class LivePasskeyApi(
@@ -94,7 +99,7 @@ class LivePasskeyApi(
         session: AuthenticatedSession,
         id: String,
         proof: PasskeyProof,
-    ) = perform { api.clients(session).passkeys.deletePasskey(UUID.fromString(id), proof) }.confirmation
+    ) = perform { api.clients(session).passkeys.deletePasskey(UUID.fromString(id), proof) }
 }
 
 sealed interface PasskeySignIn {
@@ -208,7 +213,7 @@ class PasskeyStore(
                 api.signIn(passkey.attempt.attemptToken, passkey.responseJson, current)
             }
         if (result is SignInResult.Failed && result.code == PASSKEY_NOT_FOUND) {
-            device.forget(passkey.attempt.requestJson, passkey.responseJson)
+            passkey.deletedPasskey()?.let { device.forget(it) }
         }
         return result
     }
@@ -315,15 +320,25 @@ class PasskeyStore(
         proof: PasskeyProof,
     ): MutationResult<PasskeyAttemptResponse> =
         cache.save {
-            val answer =
-                cache.mutate(explained = ::isExplained) {
-                    PasskeyAttemptResponse(attempt = null, confirmation = api.delete(it, id, proof))
-                }
+            val answer = cache.mutate(explained = ::isExplained) { api.delete(it, id, proof) }
             val isGone = answer is MutationResult.Failed && answer.error == ApiError.NotFound
             if (isGone || (answer is MutationResult.Done && answer.value.confirmation == null)) {
                 passkeys.update { all -> all.filterNot { it.id == id } }
             }
-            if (isGone) MutationResult.Done(PasskeyAttemptResponse(attempt = null, confirmation = null)) else answer
+            when (answer) {
+                is MutationResult.Done -> {
+                    answer.value.deletedPasskey?.let { device.forget(it) }
+                    MutationResult.Done(PasskeyAttemptResponse(attempt = null, confirmation = answer.value.confirmation))
+                }
+
+                is MutationResult.Failed -> {
+                    if (isGone) MutationResult.Done(PasskeyAttemptResponse(attempt = null, confirmation = null)) else answer
+                }
+
+                MutationResult.Obsolete -> {
+                    MutationResult.Obsolete
+                }
+            }
         }
 
     private suspend fun create(
@@ -350,6 +365,12 @@ class PasskeyStore(
             is MutationResult.Failed -> saved.result()
             MutationResult.Obsolete -> PasskeyResult.Obsolete
         }
+    }
+
+    private fun PasskeySignIn.Answered.deletedPasskey(): DeletedPasskey? {
+        val credentialId = Json.parseToJsonElement(responseJson).jsonObject["id"] ?: return null
+        val rpId = Json.parseToJsonElement(attempt.requestJson).jsonObject["rpId"] ?: return null
+        return DeletedPasskey(credentialId = credentialId.jsonPrimitive.content, rpId = rpId.jsonPrimitive.content)
     }
 
     private fun isExplained(failed: MutationResult.Failed) =

@@ -32,6 +32,8 @@ struct PasskeyChangesTests {
     #expect(page.changes.unconfirmed == nil)
     #expect(page.changes.failure == nil)
     #expect(page.store.passkeys.value?.map(\.id) == (change == .add ? ["phone", "new"] : []))
+    #expect(
+      page.prompt.forgotten.map(\.credentialId) == (change == .add ? [] : ["credential of phone"]))
   }
 
   @Test func aCodeIsAskedForAtOnceWithoutAPasskeyToConfirmWith() async throws {
@@ -149,6 +151,7 @@ private final class PasskeyPromptStub: PasskeyPrompting {
   var signing = Result<String, PasskeyPromptError>.success("signed")
   var beforeCreating: () async -> Void = {}
   var beforeSigning: () async -> Void = {}
+  private(set) var forgotten = [DeletedPasskey]()
   private(set) var isCreating = false
   private(set) var isSigning = false
 
@@ -164,7 +167,7 @@ private final class PasskeyPromptStub: PasskeyPrompting {
     return try signing.get()
   }
 
-  func forget(requestJson: String, responseJson: String) {}
+  func forget(_ passkey: DeletedPasskey) { forgotten.append(passkey) }
 }
 
 /// Asks for `confirmation` until a request carries `code`. Only the main actor uses it.
@@ -200,7 +203,7 @@ private final class PasskeysAPIStub: PasskeysAPIClient, @unchecked Sendable {
       return .attempt(PasskeyAttempt(attemptToken: "attempt", requestJson: "request"))
     case .delete(let id):
       passkeys.removeAll { $0.id == id }
-      return .deleted
+      return .deleted(DeletedPasskey(credentialId: "credential of \(id)", rpId: "zoonk.test"))
     }
   }
 

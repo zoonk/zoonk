@@ -96,7 +96,7 @@ public final class PasskeyChanges {
     codeEntry = EmailCodeEntry(email: email) {
       await session.sendAccountEmailCode().failure
     } verify: { [weak self] code in
-      let answer = await store.ask(change, proof: .emailCode(code), as: owner)
+      let answer = await store.ask(change, proof: .emailCode(code), as: owner, with: prompt)
 
       switch answer {
       case .done(.codeRefused(let failure)):

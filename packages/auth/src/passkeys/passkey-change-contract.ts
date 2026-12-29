@@ -14,6 +14,9 @@ export const passkeyChangeSchema = z.discriminatedUnion("action", [
 
 export const passkeyDeletionSchema = z.strictObject({ passkeyId: passkeyIdSchema });
 
+/** What a device needs to stop offering a passkey its account no longer has, as WebAuthn names it. */
+export type DeletedPasskey = { credentialId: string; rpId: string };
+
 export type PasskeyChange = z.infer<typeof passkeyChangeSchema>;
 
 export const passkeyChangeApprovalSchema = z.strictObject({

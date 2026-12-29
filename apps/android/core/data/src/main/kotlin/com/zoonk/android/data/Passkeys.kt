@@ -23,9 +23,8 @@ import androidx.credentials.exceptions.domerrors.NotAllowedError
 import androidx.credentials.exceptions.publickeycredential.CreatePublicKeyCredentialDomException
 import androidx.credentials.exceptions.publickeycredential.GetPublicKeyCredentialDomException
 import androidx.credentials.exceptions.publickeycredential.SignalCredentialStateException
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.jsonObject
+import com.zoonk.api.ApiRequestJson
+import com.zoonk.api.models.DeletedPasskey
 
 /**
  * Credential Manager's passkeys. Requests and answers are WebAuthn's own JSON, passed on unread. [host] is the window
@@ -50,11 +49,8 @@ interface Passkeys {
         requestJson: String,
     ): PasskeyAnswer
 
-    /** Stops the device offering the passkey that signed [responseJson], which its account no longer has. */
-    suspend fun forget(
-        requestJson: String,
-        responseJson: String,
-    )
+    /** Stops the device offering a passkey its account no longer has. */
+    suspend fun forget(passkey: DeletedPasskey)
 
     object None : Passkeys {
         override val isSupported = false
@@ -71,10 +67,7 @@ interface Passkeys {
             requestJson: String,
         ) = PasskeyAnswer.NoneHere
 
-        override suspend fun forget(
-            requestJson: String,
-            responseJson: String,
-        ) = Unit
+        override suspend fun forget(passkey: DeletedPasskey) = Unit
     }
 }
 
@@ -163,19 +156,9 @@ class DevicePasskeys(
             }
         }
 
-    override suspend fun forget(
-        requestJson: String,
-        responseJson: String,
-    ) {
-        val rpId = Json.parseToJsonElement(requestJson).jsonObject["rpId"] ?: return
-        val credentialId = Json.parseToJsonElement(responseJson).jsonObject["id"] ?: return
-        val unknown =
-            buildJsonObject {
-                put("rpId", rpId)
-                put("credentialId", credentialId)
-            }
+    override suspend fun forget(passkey: DeletedPasskey) {
         try {
-            manager.signalCredentialState(SignalUnknownCredentialRequest(unknown.toString()))
+            manager.signalCredentialState(SignalUnknownCredentialRequest(ApiRequestJson.encodeToString(passkey)))
         } catch (e: SignalCredentialStateException) {
             // Not every provider can be told; it then offers the passkey again.
         }

@@ -158,7 +158,6 @@ func withTestVoidContinuation(
 
 private struct UnimplementedAccountAPI: AccountAPIClient {}
 
-/// What a test's own account API leaves out.
 @MainActor
 extension AccountAPIClient {
   func deleteAccount(

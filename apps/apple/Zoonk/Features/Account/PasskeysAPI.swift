@@ -94,11 +94,15 @@ struct PasskeysAPI: PasskeysAPIClient {
 
       switch answer {
       case .ok(let response):
-        return try response.body.json.confirmation.map {
-          .proofNeeded(PasskeyConfirmation($0.value1))
-        } ?? .deleted
+        let ended = try response.body.json
+
+        if let confirmation = ended.confirmation?.value1 {
+          return .proofNeeded(PasskeyConfirmation(confirmation))
+        }
+
+        return .deleted(ended.deletedPasskey.map { DeletedPasskey($0.value1) })
       case .notFound:
-        return .deleted
+        return .deleted(nil)
       case .unauthorized:
         throw APIError.unauthorized
       default:
@@ -138,6 +142,12 @@ extension Components.Schemas.PasskeyProof {
 extension Passkey {
   fileprivate init(_ passkey: Components.Schemas.Passkey) {
     self.init(id: passkey.id, name: passkey.name, createdAt: passkey.createdAt)
+  }
+}
+
+extension DeletedPasskey {
+  fileprivate init(_ passkey: Components.Schemas.DeletedPasskey) {
+    self.init(credentialId: passkey.credentialId, rpId: passkey.rpId)
   }
 }
 

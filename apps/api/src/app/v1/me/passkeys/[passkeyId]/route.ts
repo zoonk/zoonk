@@ -37,11 +37,11 @@ async function deletePasskey(request: NextRequest, context: PasskeyContext) {
   }
 
   if (result.status === "deleted") {
-    return NextResponse.json({ confirmation: null });
+    return NextResponse.json({ confirmation: null, deletedPasskey: result.deletedPasskey });
   }
 
   return result.status === "proofNeeded"
-    ? NextResponse.json({ confirmation: result.confirmation })
+    ? NextResponse.json({ confirmation: result.confirmation, deletedPasskey: null })
     : getPasskeyRefusal(result.status);
 }
 

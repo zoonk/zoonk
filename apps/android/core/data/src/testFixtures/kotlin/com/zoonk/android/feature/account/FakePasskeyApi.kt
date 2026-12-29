@@ -3,11 +3,13 @@ package com.zoonk.android.feature.account
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.api.models.DeletedPasskey
 import com.zoonk.api.models.Passkey
 import com.zoonk.api.models.PasskeyAttempt
 import com.zoonk.api.models.PasskeyAttemptResponse
 import com.zoonk.api.models.PasskeyConfirmation
 import com.zoonk.api.models.PasskeyCreation
+import com.zoonk.api.models.PasskeyDeletionResponse
 import com.zoonk.api.models.PasskeyProof
 import kotlinx.coroutines.CompletableDeferred
 
@@ -20,7 +22,7 @@ class FakePasskeyApi : PasskeyApi {
     var signInFailure: ApiException? = null
     var startGate: CompletableDeferred<Unit>? = null
 
-    override suspend fun startSignIn() = PasskeyAttempt("sign-in", "sign-in options")
+    override suspend fun startSignIn() = PasskeyAttempt("sign-in", """{"rpId":"zoonk.test"}""")
 
     override suspend fun signIn(
         attemptToken: String,
@@ -58,7 +60,11 @@ class FakePasskeyApi : PasskeyApi {
         session: AuthenticatedSession,
         id: String,
         proof: PasskeyProof,
-    ): PasskeyConfirmation? = asked(proof).also { if (it == null) passkeys.removeAll { passkey -> passkey.id == id } }
+    ): PasskeyDeletionResponse {
+        val asked = asked(proof)
+        if (asked == null) passkeys.removeAll { it.id == id }
+        return PasskeyDeletionResponse(asked, DeletedPasskey("credential of $id", "zoonk.test").takeIf { asked == null })
+    }
 
     private fun asked(proof: PasskeyProof): PasskeyConfirmation? {
         if (proof.emailCode != null && proof.emailCode != code) throw ApiException(ApiError.Unavailable, "EMAIL_SIGN_IN_CODE_INVALID", 400)

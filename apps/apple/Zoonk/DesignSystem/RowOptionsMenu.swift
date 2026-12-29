@@ -27,7 +27,6 @@ struct RowOptionsMenu<Items: View>: View {
   }
 }
 
-/// Changes a row's words, from its options.
 struct RowEditButton: View {
   let title: Text
   let action: () -> Void
@@ -43,7 +42,6 @@ struct RowEditButton: View {
   }
 }
 
-/// Deletes a row, from its options and on a swipe.
 struct RowDeleteButton: View {
   let title: Text
   let action: () -> Void

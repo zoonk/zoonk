@@ -2,8 +2,8 @@ import { db, eq, matching, tables } from "@zoonk/db";
 import { approvesWithPasskey } from "./approver";
 import { createPasskeyApprovalOptions, verifyPasskeyApproval } from "./passkey-approval";
 import { type PasskeyApprovalOptions, type PasskeyAssertion } from "./passkey-approval-contract";
-import { type PasskeyChange } from "./passkey-change-contract";
-import { PASSKEY_LOGIN_ORIGINS } from "./relying-party";
+import { type DeletedPasskey, type PasskeyChange } from "./passkey-change-contract";
+import { PASSKEY_LOGIN_ORIGINS, PASSKEY_RP_ID } from "./relying-party";
 import { storeSingleUseValue, takeSingleUseValue } from "./single-use-values";
 
 /** Long enough to confirm with one passkey and then create the next one. */
@@ -179,14 +179,19 @@ export async function spendPasskeyConfirmation({
 export async function deleteConfirmedPasskey({
   passkeyId,
   ...owner
-}: Owner & { passkeyId: string }): Promise<"deleted" | "notFound" | "unconfirmed"> {
+}: Owner & { passkeyId: string }): Promise<
+  { deletedPasskey: DeletedPasskey; status: "deleted" } | { status: "notFound" | "unconfirmed" }
+> {
   if (!(await spendPasskeyConfirmation({ step: `delete:${passkeyId}`, ...owner }))) {
-    return "unconfirmed";
+    return { status: "unconfirmed" };
   }
 
-  const deleted = await db
+  const [deleted] = await db
     .delete(tables.passkeys)
-    .where(matching.passkeys({ id: passkeyId, userId: owner.userId }));
+    .where(matching.passkeys({ id: passkeyId, userId: owner.userId }))
+    .returning({ credentialId: tables.passkeys.credentialID });
 
-  return deleted.rowCount === 1 ? "deleted" : "notFound";
+  return deleted
+    ? { deletedPasskey: { ...deleted, rpId: PASSKEY_RP_ID }, status: "deleted" }
+    : { status: "notFound" };
 }

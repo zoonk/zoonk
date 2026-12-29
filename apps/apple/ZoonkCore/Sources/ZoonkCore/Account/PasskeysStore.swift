@@ -36,7 +36,7 @@ public final class PasskeysStore {
   /// Whether a new account can be offered its first passkey with nothing more to prove.
   public func mayOffer(with prompt: any PasskeyPrompting) async -> Bool {
     guard prompt.canCreate, let owner = session.authenticatedSession,
-      case .done(.attempt) = await ask(.add, as: owner)
+      case .done(.attempt) = await ask(.add, as: owner, with: prompt)
     else {
       return false
     }
@@ -51,7 +51,8 @@ public final class PasskeysStore {
       return .dropped
     }
 
-    return await finish(change, after: await ask(change, as: owner), as: owner, with: prompt)
+    return await finish(
+      change, after: await ask(change, as: owner, with: prompt), as: owner, with: prompt)
   }
 
   /// False when it didn't save.
@@ -71,13 +72,18 @@ public final class PasskeysStore {
   }
 
   func ask(
-    _ change: PasskeyChange, proof: PasskeyProof? = nil, as owner: AuthenticatedSession
+    _ change: PasskeyChange, proof: PasskeyProof? = nil, as owner: AuthenticatedSession,
+    with prompt: any PasskeyPrompting
   ) async -> MutationResult<PasskeyAnswer> {
     await send(as: owner) { [api] token in
       try await api.ask(change, proof: proof, token: token)
     } show: { [passkeys] answer in
-      if case .delete(let id) = change, answer == .deleted {
+      if case .delete(let id) = change, case .deleted(let passkey) = answer {
         passkeys.update { $0.filter { $0.id != id } }
+
+        if let passkey {
+          prompt.forget(passkey)
+        }
       }
     }
   }
@@ -119,7 +125,8 @@ public final class PasskeysStore {
     }
 
     if let responseJson {
-      let answer = await ask(change, proof: .passkey(responseJson: responseJson), as: owner)
+      let answer = await ask(
+        change, proof: .passkey(responseJson: responseJson), as: owner, with: prompt)
 
       guard case .done(.proofNeeded) = answer else {
         return await finish(change, after: answer, as: owner, with: prompt)
