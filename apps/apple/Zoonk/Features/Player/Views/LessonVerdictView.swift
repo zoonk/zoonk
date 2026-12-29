@@ -77,9 +77,7 @@ extension ShownVerdict {
 
   /// How the right answer sounds, for a learner who can't read its script yet.
   var answerRomanization: String? {
-    guard let correct = result?.correctAnswer, step.kind != .listening,
-      case .language(let exercise, _) = step.content
-    else { return nil }
+    guard let correct = result?.correctAnswer, let exercise = builtExercise else { return nil }
 
     if let option = exercise.content.options?.first(where: { $0.text == correct }) {
       return option.romanization
@@ -91,6 +89,15 @@ extension ShownVerdict {
 
     if let word = exercise.word, word.word == correct { return word.romanization }
     return exercise.content.romanizations?[correct]
+  }
+
+  /// The exercise whose right answer is in the language, a covered line built from tiles included.
+  private var builtExercise: LanguageExercise? {
+    switch (step.content, answer) {
+    case (.language(let exercise, _), _): exercise.kind == .listening ? nil : exercise
+    case (.spokenAnswer(_, let line), .reading): line
+    default: nil
+    }
   }
 
   var explainSampleAnswer: String? {
