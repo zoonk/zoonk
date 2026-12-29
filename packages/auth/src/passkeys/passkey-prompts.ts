@@ -5,6 +5,7 @@ import { createAuthClient } from "better-auth/client";
 import { InferServerPlugin as inferServerPlugin } from "better-auth/client/plugins";
 import { type auth } from "../auth";
 import { BETTER_AUTH_BASE_PATH } from "../config";
+import { forgetPasskey } from "./forget-passkey";
 import { signWithPasskey } from "./passkey-browser";
 
 const client = createAuthClient({
@@ -39,4 +40,4 @@ async function register({ name }: { name?: string }) {
   return refused ? { error: refused } : client.passkey.verifyRegistration({ name, response });
 }
 
-export const prompts = { canRegister, register, sign: signWithPasskey };
+export const prompts = { canRegister, forget: forgetPasskey, register, sign: signWithPasskey };

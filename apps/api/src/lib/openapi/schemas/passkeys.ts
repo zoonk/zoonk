@@ -104,6 +104,13 @@ export const passkeyUpdateSchema = z
   .strict()
   .meta({ id: "PasskeyUpdate" });
 
+const deletedPasskeySchema = z
+  .object({
+    credentialId: z.string().meta({ description: "The passkey's own WebAuthn credential ID" }),
+    rpId: z.string().meta({ description: "The address the passkey belongs to" }),
+  })
+  .meta({ id: "DeletedPasskey" });
+
 export const passkeyDeletionResponseSchema = z
   .object({
     confirmation: passkeyConfirmationSchema
@@ -111,6 +118,12 @@ export const passkeyDeletionResponseSchema = z
       .meta({
         description:
           "Null once the passkey is deleted. Set when the person has to prove it's them first, with nothing deleted yet. Send the same request again with the proof.",
+      }),
+    deletedPasskey: deletedPasskeySchema
+      .nullable()
+      .meta({
+        description:
+          "Set once the passkey is deleted. The device keeps its own copy, and these two values name it, as WebAuthn's `UnknownCredentialOptions`.",
       }),
   })
   .meta({ id: "PasskeyDeletionResponse" });

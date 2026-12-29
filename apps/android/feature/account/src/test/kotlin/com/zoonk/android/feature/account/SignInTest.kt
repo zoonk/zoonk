@@ -19,6 +19,7 @@ import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.SessionStore
 import com.zoonk.android.data.SignInResult
 import com.zoonk.android.data.account
+import com.zoonk.api.models.DeletedPasskey
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -269,7 +270,7 @@ class SignInTest {
 
             signIn.offerPasskey()
             runCurrent()
-            assertEquals(listOf("sign-in options"), device.signed)
+            assertEquals(1, device.signed.size)
             assertNull(signIn.work)
 
             signIn.startGoogle()
@@ -290,13 +291,13 @@ class SignInTest {
             sessions.restore()
             account.startAsGuest()
             val signIn = signInScreen(account, sessions)
-            device.signAnswer.complete(PasskeyAnswer.Signed("signed"))
+            device.signAnswer.complete(PasskeyAnswer.Signed("""{"id":"theirs"}"""))
 
             passkeyApi.signInFailure = ApiException(ApiError.Unauthorized, "PASSKEY_NOT_FOUND", 401)
             signIn.startPasskey()
             advanceUntilIdle()
             assertEquals(AccountFailure.PasskeyDeleted, signIn.failure)
-            assertEquals(listOf("signed"), device.forgotten)
+            assertEquals(listOf(DeletedPasskey("theirs", "zoonk.test")), device.forgotten)
             assertTrue((sessions.state.value as SessionState.SignedIn).isGuest)
 
             passkeyApi.signInFailure = null

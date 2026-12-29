@@ -81172,10 +81172,38 @@
                 "$ref": "#/components/schemas/PasskeyConfirmation"
               }
             ]
+          },
+          "deletedPasskey": {
+            "nullable": true,
+            "description": "Set once the passkey is deleted. The device keeps its own copy, and these two values name it, as WebAuthn's `UnknownCredentialOptions`.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DeletedPasskey"
+              }
+            ]
           }
         },
         "required": [
-          "confirmation"
+          "confirmation",
+          "deletedPasskey"
+        ],
+        "additionalProperties": false
+      },
+      "DeletedPasskey": {
+        "type": "object",
+        "properties": {
+          "credentialId": {
+            "type": "string",
+            "description": "The passkey's own WebAuthn credential ID"
+          },
+          "rpId": {
+            "type": "string",
+            "description": "The address the passkey belongs to"
+          }
+        },
+        "required": [
+          "credentialId",
+          "rpId"
         ],
         "additionalProperties": false
       },

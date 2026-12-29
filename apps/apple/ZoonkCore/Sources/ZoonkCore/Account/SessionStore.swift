@@ -364,8 +364,10 @@ public final class SessionStore {
         responseJson, attemptToken: attempt.attemptToken, guestToken: guestToken)
     }
 
-    if failure == .passkeyDeleted {
-      prompt.forget(requestJson: attempt.requestJson, responseJson: responseJson)
+    if failure == .passkeyDeleted,
+      let passkey = DeletedPasskey(requestJson: attempt.requestJson, responseJson: responseJson)
+    {
+      prompt.forget(passkey)
     }
 
     return failure

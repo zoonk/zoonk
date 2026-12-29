@@ -89,14 +89,24 @@ export async function addPasskey(): Promise<PasskeyChangeFailure | "added"> {
 }
 
 export async function deletePasskey(id: string): Promise<PasskeyChangeFailure | "deleted"> {
-  const { failure } = await confirmChange({ action: "delete", passkeyId: id });
+  const { failure, prompts } = await confirmChange({ action: "delete", passkeyId: id });
 
   if (failure) {
     return failure;
   }
 
   const deleted = await client.passkeyChange.delete({ passkeyId: id });
-  return deleted.data ? "deleted" : toFailure(deleted.error);
+
+  if (!deleted.data) {
+    return toFailure(deleted.error);
+  }
+
+  if (deleted.data.deletedPasskey) {
+    // Never waited for: a password manager that takes its time would keep the page busy.
+    void prompts.forget(deleted.data.deletedPasskey);
+  }
+
+  return "deleted";
 }
 
 export async function renamePasskey({

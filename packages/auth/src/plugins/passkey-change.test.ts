@@ -11,7 +11,7 @@ import {
   signRegistration,
 } from "../passkeys/_test-utils/passkey-authenticator";
 import { PASSKEY_ATTEMPT_HEADER } from "../passkeys/passkey-attempt-contract";
-import { PASSKEY_REGISTRATION_ORIGIN as ORIGIN } from "../passkeys/relying-party";
+import { PASSKEY_REGISTRATION_ORIGIN as ORIGIN, PASSKEY_RP_ID } from "../passkeys/relying-party";
 import {
   type RestoreKeyAuthenticator,
   makeRestoreKey,
@@ -361,7 +361,10 @@ describe("passkey changes", () => {
 
     await expect(
       browser.request("/passkey-change/delete", { passkeyId: deleted.id }),
-    ).resolves.toMatchObject({ status: 200 });
+    ).resolves.toMatchObject({
+      body: { deletedPasskey: { credentialId: deleted.credentialID, rpId: PASSKEY_RP_ID } },
+      status: 200,
+    });
 
     await expect(browser.passkeys()).resolves.toMatchObject([{ id: kept.id }]);
   });

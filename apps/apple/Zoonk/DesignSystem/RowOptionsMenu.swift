@@ -26,3 +26,33 @@ struct RowOptionsMenu<Items: View>: View {
     .layoutPart(.end, words: false)
   }
 }
+
+struct RowEditButton: View {
+  let title: Text
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      Label {
+        title
+      } icon: {
+        Image(systemName: "pencil")
+      }
+    }
+  }
+}
+
+struct RowDeleteButton: View {
+  let title: Text
+  let action: () -> Void
+
+  var body: some View {
+    Button(role: .destructive, action: action) {
+      Label {
+        title
+      } icon: {
+        Image(systemName: "trash")
+      }
+    }
+  }
+}

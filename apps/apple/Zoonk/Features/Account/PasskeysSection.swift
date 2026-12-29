@@ -62,8 +62,10 @@ struct PasskeysSection: View {
     case unconfirmed
   }
 
+  /// The latest: a code that couldn't be sent says so over what it was for.
   private var notice: Notice? {
-    visit.changes.unconfirmed == nil ? visit.changes.failure.map(Notice.failed) : .unconfirmed
+    visit.changes.failure.map(Notice.failed)
+      ?? (visit.changes.unconfirmed == nil ? nil : .unconfirmed)
   }
 
   private var running: PasskeyChange? {
@@ -119,7 +121,7 @@ struct PasskeysSection: View {
       }
       .typeStyle(.note)
 
-      if notice == .unconfirmed {
+      if visit.changes.unconfirmed != nil {
         BusyButton(isBusy: running != nil) {
           visit.changes.emailCode(in: store, with: visit.prompt)
         } label: {
@@ -153,23 +155,12 @@ private struct PasskeyRow: View {
         title: Text("Options for “\(passkey.displayName)”", tableName: "Account"),
         isBusy: isDeleting
       ) {
-        Button(action: rename) {
-          Label {
-            Text("Rename", tableName: "Account")
-          } icon: {
-            Image(systemName: "pencil")
-          }
-        }
-
-        Button(role: .destructive, action: delete) {
-          deleteLabel
-        }
+        RowEditButton(title: Text("Rename", tableName: "Account"), action: rename)
+        deleteButton
       }
     }
     .swipeActions {
-      Button(role: .destructive, action: delete) {
-        deleteLabel
-      }
+      deleteButton
     }
   }
 
@@ -179,12 +170,8 @@ private struct PasskeyRow: View {
     }
   }
 
-  private var deleteLabel: some View {
-    Label {
-      Text("Delete", tableName: "Account")
-    } icon: {
-      Image(systemName: "trash")
-    }
+  private var deleteButton: some View {
+    RowDeleteButton(title: Text("Delete", tableName: "Account"), action: delete)
   }
 }
 

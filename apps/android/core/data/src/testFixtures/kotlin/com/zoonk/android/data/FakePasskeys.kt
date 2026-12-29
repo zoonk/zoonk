@@ -1,6 +1,7 @@
 package com.zoonk.android.data
 
 import android.app.Activity
+import com.zoonk.api.models.DeletedPasskey
 import kotlinx.coroutines.CompletableDeferred
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -12,7 +13,7 @@ class FakePasskeys(
     val signed = mutableListOf<String>()
     val created = mutableListOf<String>()
     val hosts = mutableListOf<Activity>()
-    val forgotten = mutableListOf<String>()
+    val forgotten = mutableListOf<DeletedPasskey>()
     var closed = 0
 
     /** Off where a test has no window, which a real prompt needs. */
@@ -31,11 +32,8 @@ class FakePasskeys(
         requestJson: String,
     ) = prompt(host, created, requestJson, createAnswer)
 
-    override suspend fun forget(
-        requestJson: String,
-        responseJson: String,
-    ) {
-        forgotten += responseJson
+    override suspend fun forget(passkey: DeletedPasskey) {
+        forgotten += passkey
     }
 
     private suspend fun prompt(

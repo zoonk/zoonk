@@ -24,6 +24,33 @@ public struct PasskeyAttempt: Equatable, Sendable {
   }
 }
 
+/// A passkey its account no longer has, by what the device knows it as.
+public struct DeletedPasskey: Equatable, Sendable {
+  public let credentialId: String
+  /// The address it belongs to.
+  public let rpId: String
+
+  public init(credentialId: String, rpId: String) {
+    self.credentialId = credentialId
+    self.rpId = rpId
+  }
+
+  /// The one that answered a request to sign.
+  init?(requestJson: String, responseJson: String) {
+    struct Request: Decodable { let rpId: String }
+    struct Response: Decodable { let id: String }
+
+    guard
+      let request = try? JSONDecoder().decode(Request.self, from: Data(requestJson.utf8)),
+      let response = try? JSONDecoder().decode(Response.self, from: Data(responseJson.utf8))
+    else {
+      return nil
+    }
+
+    self.init(credentialId: response.id, rpId: request.rpId)
+  }
+}
+
 public enum PasskeyChange: Equatable, Sendable {
   case add
   case delete(id: String)
@@ -49,7 +76,8 @@ public struct PasskeyConfirmation: Equatable, Sendable {
 
 public enum PasskeyAnswer: Equatable, Sendable {
   case attempt(PasskeyAttempt)
-  case deleted
+  /// Nil when it was already gone.
+  case deleted(DeletedPasskey?)
   case proofNeeded(PasskeyConfirmation)
   case codeRefused(AccountFailure)
   /// The proof was spent or came too long ago.

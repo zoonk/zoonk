@@ -22,16 +22,16 @@ struct ProfileEditorView: View {
 
   let account: CurrentAccount
   let isRequiredSetup: Bool
-  /// Runs before setup's name saves, which is what ends setup.
-  private let beforeSetupEnds: @MainActor () async -> Void
+  /// Decides what follows setup, while its name saves.
+  private let decideNext: @MainActor () async -> Void
 
   init(
     account: CurrentAccount, isRequiredSetup: Bool,
-    beforeSetupEnds: @escaping @MainActor () async -> Void = {}
+    decideNext: @escaping @MainActor () async -> Void = {}
   ) {
     self.account = account
     self.isRequiredSetup = isRequiredSetup
-    self.beforeSetupEnds = beforeSetupEnds
+    self.decideNext = decideNext
     _name = State(initialValue: account.user.name)
     _username = State(initialValue: account.user.username ?? "")
   }
@@ -324,18 +324,16 @@ struct ProfileEditorView: View {
     isSaved = false
 
     saving.run {
-      [
-        session, account, isRequiredSetup, beforeSetupEnds, normalizedName, normalizedUsername
-      ] in
-      if isRequiredSetup {
-        await beforeSetupEnds()
+      [session, isRequiredSetup, decideNext, normalizedName, normalizedUsername] in
+      async let decided: Void = isRequiredSetup ? decideNext() : ()
+      let outcome = await session.updateProfile(
+        name: normalizedName, username: normalizedUsername)
 
-        guard session.account?.user.id == account.user.id else {
-          return .dropped
-        }
+      if outcome == .saved {
+        await decided
       }
 
-      return await session.updateProfile(name: normalizedName, username: normalizedUsername)
+      return outcome
     } then: { outcome in
       switch outcome {
       case .saved? where isRequiredSetup:

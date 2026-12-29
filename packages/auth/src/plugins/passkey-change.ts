@@ -81,11 +81,13 @@ export function passkeyChangePlugin() {
             userId: user.id,
           });
 
-          if (outcome === "unconfirmed") {
+          if (outcome.status === "unconfirmed") {
             throw confirmationRequired();
           }
 
-          return context.json({ deleted: outcome === "deleted" });
+          return context.json({
+            deletedPasskey: outcome.status === "deleted" ? outcome.deletedPasskey : null,
+          });
         },
       ),
       startPasskeyChange: createAuthEndpoint(

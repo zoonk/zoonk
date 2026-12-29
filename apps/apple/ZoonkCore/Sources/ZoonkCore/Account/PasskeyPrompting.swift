@@ -16,6 +16,5 @@ public protocol PasskeyPrompting {
   func create(requestJson: String) async throws(PasskeyPromptError) -> String
   /// `onlyIfHere` cancels without showing anything to someone with no passkey on this device.
   func sign(requestJson: String, onlyIfHere: Bool) async throws(PasskeyPromptError) -> String
-  /// Stops the device from offering the passkey that gave this answer.
-  func forget(requestJson: String, responseJson: String)
+  func forget(_ passkey: DeletedPasskey)
 }

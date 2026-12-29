@@ -8,7 +8,10 @@ import {
   rememberFreshLogin,
   startPasskeyChange,
 } from "@zoonk/auth/passkeys/passkey-change";
-import { type PasskeyChange } from "@zoonk/auth/passkeys/passkey-change-contract";
+import {
+  type DeletedPasskey,
+  type PasskeyChange,
+} from "@zoonk/auth/passkeys/passkey-change-contract";
 import { db, eq, matching, tables } from "@zoonk/db";
 import { parseJsonOrNull } from "@zoonk/utils/json";
 import { headers } from "next/headers";
@@ -187,7 +190,8 @@ export async function removePasskey({
 }): Promise<
   | NoAccount
   | { confirmation: PasskeyConfirmation; status: "proofNeeded" }
-  | { status: "deleted" | "notFound" | "unconfirmed" }
+  | { deletedPasskey: DeletedPasskey; status: "deleted" }
+  | { status: "notFound" | "unconfirmed" }
 > {
   const account = await getAccount();
 
@@ -209,5 +213,5 @@ export async function removePasskey({
 
   return confirmation
     ? { confirmation, status: "proofNeeded" }
-    : { status: await deleteConfirmedPasskey({ passkeyId: id, sessionId, userId }) };
+    : deleteConfirmedPasskey({ passkeyId: id, sessionId, userId });
 }

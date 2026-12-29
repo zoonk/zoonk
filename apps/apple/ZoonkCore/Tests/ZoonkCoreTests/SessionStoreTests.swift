@@ -1196,7 +1196,8 @@ final class SessionStoreTests: XCTestCase {
     api.passkeySignInResult = .failure(.passkeyDeleted)
     let deleted = await session.signInWithPasskey(prompt)
     XCTAssertEqual(deleted, .passkeyDeleted)
-    XCTAssertEqual(prompt.forgotten, ["signed"])
+    XCTAssertEqual(
+      prompt.forgotten, [DeletedPasskey(credentialId: "theirs", rpId: "zoonk.test")])
     XCTAssertEqual(session.authenticatedSession?.bearerToken, "guest-session")
 
     api.passkeySignInResult = .success("account-session")
@@ -1337,7 +1338,7 @@ private final class SessionStoreAPIStub: AccountAPIClient, @unchecked Sendable {
   }
 
   func startPasskeySignIn() async throws -> PasskeyAttempt {
-    PasskeyAttempt(attemptToken: "attempt", requestJson: "request")
+    PasskeyAttempt(attemptToken: "attempt", requestJson: #"{"rpId":"zoonk.test"}"#)
   }
 
   func signInWithPasskey(_ responseJson: String, attemptToken: String, guestToken: String?)
@@ -1410,33 +1411,11 @@ private final class RequestGate<Value: Sendable> {
 }
 
 @MainActor
-extension AccountAPIClient {
-  func signInWithApple(_ credentials: AppleSignInCredentials, guestToken: String?) async throws
-    -> String
-  {
-    throw AccountAPIError.invalidResponse
-  }
-
-  func signInWithGoogle(idToken: String, guestToken: String?) async throws -> String {
-    throw AccountAPIError.invalidResponse
-  }
-
-  func getUsernameSuggestion(token: String) async throws -> String? {
-    throw AccountAPIError.invalidResponse
-  }
-
-  func isUsernameAvailable(_ username: String) async throws -> Bool {
-    throw AccountAPIError.invalidResponse
-  }
-
-}
-
-@MainActor
 private final class PasskeySigningSpy: PasskeyPrompting {
   let canCreate = true
   let deviceName = "iPhone"
   var beforeSigning: () async -> Void = {}
-  private(set) var forgotten = [String]()
+  private(set) var forgotten = [DeletedPasskey]()
   private(set) var isSigning = false
 
   func create(requestJson: String) async throws(PasskeyPromptError) -> String { throw .failed }
@@ -1444,11 +1423,11 @@ private final class PasskeySigningSpy: PasskeyPrompting {
   func sign(requestJson: String, onlyIfHere: Bool) async throws(PasskeyPromptError) -> String {
     isSigning = true
     await beforeSigning()
-    return "signed"
+    return #"{"id":"theirs"}"#
   }
 
-  func forget(requestJson: String, responseJson: String) {
-    forgotten.append(responseJson)
+  func forget(_ passkey: DeletedPasskey) {
+    forgotten.append(passkey)
   }
 }
 

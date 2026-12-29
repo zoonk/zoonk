@@ -16,6 +16,7 @@ import com.zoonk.android.feature.account.FakePasskeyApi
 import com.zoonk.android.feature.account.PasskeyChange
 import com.zoonk.android.feature.account.PasskeyResult
 import com.zoonk.android.feature.account.PasskeyStore
+import com.zoonk.api.models.DeletedPasskey
 import com.zoonk.api.models.Passkey
 import com.zoonk.api.models.PasskeyConfirmation
 import kotlinx.coroutines.Dispatchers
@@ -92,6 +93,7 @@ class PasskeysViewModelTest {
             page.code.submit()
             advanceUntilIdle()
             assertTrue(api.passkeys.isEmpty())
+            assertEquals(listOf(DeletedPasskey("credential of $LOST", "zoonk.test")), device.forgotten)
             assertEquals(OpenPasskeys(), page.open)
         }
 

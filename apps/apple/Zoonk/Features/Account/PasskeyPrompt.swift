@@ -69,20 +69,18 @@ final class PasskeyPrompt: PasskeyPrompting {
           userHandle: passkey.userID.isEmpty ? nil : Base64URL(data: passkey.userID))))
   }
 
-  func forget(requestJson: String, responseJson: String) {
-    guard let options: SigningOptions = try? read(requestJson),
-      let passkey: Credential = try? read(responseJson)
-    else {
+  func forget(_ passkey: DeletedPasskey) {
+    guard let credentialID = Base64URL(passkey.credentialId)?.data else {
       return
     }
 
     Task {
       if #available(iOS 26.2, *) {
         try? await ASCredentialDataManager().reportUnknownPublicKeyCredential(
-          relyingPartyIdentifier: options.rpId, credentialID: passkey.id.data)
+          relyingPartyIdentifier: passkey.rpId, credentialID: credentialID)
       } else {
         try? await ASCredentialUpdater().reportUnknownPublicKeyCredential(
-          relyingPartyIdentifier: options.rpId, credentialID: passkey.id.data)
+          relyingPartyIdentifier: passkey.rpId, credentialID: credentialID)
       }
     }
   }
@@ -259,18 +257,25 @@ private struct Base64URL: Codable {
     self.data = data
   }
 
-  init(from decoder: any Decoder) throws {
-    let container = try decoder.singleValueContainer()
-    let base64 = try container.decode(String.self)
-      .replacing("-", with: "+")
-      .replacing("_", with: "/")
+  init?(_ text: String) {
+    let base64 = text.replacing("-", with: "+").replacing("_", with: "/")
     let padding = String(repeating: "=", count: (4 - base64.count % 4) % 4)
 
     guard let data = Data(base64Encoded: base64 + padding) else {
-      throw DecodingError.dataCorruptedError(in: container, debugDescription: "Not base64url")
+      return nil
     }
 
     self.data = data
+  }
+
+  init(from decoder: any Decoder) throws {
+    let container = try decoder.singleValueContainer()
+
+    guard let value = Self(try container.decode(String.self)) else {
+      throw DecodingError.dataCorruptedError(in: container, debugDescription: "Not base64url")
+    }
+
+    self = value
   }
 
   func encode(to encoder: any Encoder) throws {
