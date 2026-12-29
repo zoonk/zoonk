@@ -1,5 +1,5 @@
 import { hasSessionCookie } from "@zoonk/auth/cookies";
-import { getLearnerSession } from "@zoonk/core/users/get-session";
+import { getLearnerSession, needsSiteConsent } from "@zoonk/core/users/get-session";
 import { AccountAskMark } from "@zoonk/learn/_components/account-ask";
 import {
   Page,
@@ -27,8 +27,8 @@ import { LockIcon, LogInIcon, UserPlusIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { cookies } from "next/headers";
 import { getAppLocale } from "../i18n/locale";
-import { Link } from "../i18n/navigation";
-import { type AppHref, getLoginPath } from "../lib/auth/login-href";
+import { Link, redirect } from "../i18n/navigation";
+import { type AppHref, getLoginPath, loginHref } from "../lib/auth/login-href";
 import { LearnerProvider } from "./learn/learner-provider";
 import { LearnerDocumentLink } from "./learner-document-link";
 
@@ -38,11 +38,18 @@ type Gate = {
   login: string;
 };
 
-/** A guest is asked for an account; a browser whose session ended is told so, since its plan is still there. */
+/**
+ * A guest is asked for an account; a browser whose session ended is told so, since its plan is still
+ * there. Someone logged in who hasn't said yes to a company goes straight to where it's asked.
+ */
 async function readGate({ ended, next }: { ended?: boolean; next: AppHref }): Promise<Gate> {
   const session = await getLearnerSession();
   const locale = await getAppLocale();
   const login = getLoginPath({ locale, next });
+
+  if (!session && (await needsSiteConsent())) {
+    redirect({ href: loginHref({ locale, next }), locale });
+  }
 
   if (session?.user.isAnonymous) {
     return { kind: "account", login };

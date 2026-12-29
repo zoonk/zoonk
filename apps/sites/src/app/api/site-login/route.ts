@@ -1,10 +1,11 @@
 import { getSafeAppRelativePath } from "@zoonk/core/auth/ott-redirect";
 import { getSignInSite } from "@zoonk/core/brands/sites/get-site";
+import { getSiteUserId } from "@zoonk/core/users/get-session";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { type NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
-  const site = await getSignInSite();
+  const [site, userId] = await Promise.all([getSignInSite(), getSiteUserId()]);
 
   if (!site || site.custom) {
     return new Response(null, { status: 404 });
@@ -19,6 +20,7 @@ export async function GET(request: NextRequest) {
     host: site.hostname,
     next,
     origin: `${request.nextUrl.protocol}//${authority}`,
+    ...(userId && { user: userId }),
   }).toString();
 
   return NextResponse.redirect(destination);

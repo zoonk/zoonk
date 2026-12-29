@@ -19,16 +19,16 @@ async function finish(
   const hostname = params.get("host") ?? "";
   const state = params.get("state");
   const challenge = params.get("challenge");
-  const consent = await getSiteConsent(hostname);
+  const consent = await getSiteConsent(hostname, params.get("user"));
 
   if (!consent) {
     return new Response(null, { status: 404 });
   }
 
   if (consent.status === "login") {
-    return go(
-      `/login?next=${encodeURIComponent(request.nextUrl.pathname + request.nextUrl.search)}`,
-    );
+    // Asked once: whoever they log in as now is who answers, so two accounts can't send them in circles.
+    params.delete("user");
+    return go(`/login?next=${encodeURIComponent(`${request.nextUrl.pathname}?${params}`)}`);
   }
 
   if (consent.site.subscribed && !consent.consented && !confirmation) {
