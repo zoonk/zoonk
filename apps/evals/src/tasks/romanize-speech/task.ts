@@ -51,5 +51,9 @@ export const romanizeSpeechTask: Task<
     waits: "A learner waits in the request",
   },
   score: scoreSound,
+  skippedLanguages: {
+    en: "Written in Latin letters, so nothing is asked of it",
+    pt: "Written in Latin letters, so nothing is asked of it",
+  },
   testCases: TEST_CASES,
 };
