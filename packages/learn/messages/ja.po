@@ -3738,6 +3738,7 @@ msgstr "まだ保存されていません。この端末に保存されていま
 
 #: src/essay/essay-word-count.tsx
 #: src/skill-test/skill-test-start.tsx
+#: src/skill-test/skill-test-writing.tsx
 #: src/writing/writing-editor.tsx
 msgctxt "-8LNI4"
 msgid "{count, plural, one {# word} other {# words}}"
@@ -12726,17 +12727,17 @@ msgctxt "8Orgfi"
 msgid "Start learning"
 msgstr "学習を始める"
 
-#. Under a large number: how many topics somebody still has to learn to pass a test.
+#. [under-its-number] The number is drawn above and never repeated here: how many topics somebody still has to learn to pass a test.
 #: src/skill-test/skill-test-end.tsx
 msgctxt "y_mpv5"
 msgid "{count, plural, one {topic to go} other {topics to go}}"
-msgstr "残り{count}トピック"
+msgstr "{count, plural, other {残りのトピック}}"
 
-#. Under a large number: how many of reading, listening, writing and speaking somebody still has to reach a language level in.
+#. [under-its-number] The number is drawn above and never repeated here: how many of reading, listening, writing and speaking somebody still has to reach a language level in.
 #: src/skill-test/skill-test-end.tsx
 msgctxt "djSQ_-"
 msgid "{count, plural, one {skill to go} other {skills to go}}"
-msgstr "残り{count}スキル"
+msgstr "{count, plural, other {残りのスキル}}"
 
 #. Somebody answered everything in a test.
 #: src/skill-test/skill-test-finish.tsx

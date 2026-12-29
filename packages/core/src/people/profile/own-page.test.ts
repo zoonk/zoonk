@@ -289,6 +289,12 @@ describe("a public page", () => {
     vi.mocked(checkPageWords).mockReset().mockResolvedValue({ status: "passed" });
   });
 
+  it("leaves a hidden job out of what they do now, which others read over their code", async () => {
+    await hiddenJobFixture();
+
+    await expect(getOwnPage()).resolves.toMatchObject({ page: { now: null }, status: "ready" });
+  });
+
   it("checks only the words that would show, and saves nothing it refuses", async () => {
     const { id, person } = await hiddenJobFixture();
     vi.mocked(checkPageWords).mockClear();

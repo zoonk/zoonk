@@ -131,7 +131,7 @@ export const peoplePaths = {
   "/people/{username}": {
     get: {
       description:
-        "Somebody's public page, with only what they show. A private page, a removed one and a name nobody has are all not found.",
+        "Somebody's public page, with only what they show. A name somebody left answers with their page under the `username` they go by now. A private page, a removed one and a name nobody has are all not found.",
       operationId: "getPerson",
       requestParams: { path: personPathParamsSchema },
       responses: { "200": jsonResponse(publicPersonSchema, "The page"), ...publicErrors },

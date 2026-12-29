@@ -382,12 +382,12 @@
       "en": {
         "dark": {
           "height": 2340,
-          "src": "/marketing/stills/job/en-dark-9ccb4901.webp",
+          "src": "/marketing/stills/job/en-dark-88c0f08b.webp",
           "width": 1080
         },
         "light": {
           "height": 2340,
-          "src": "/marketing/stills/job/en-light-4d0853ec.webp",
+          "src": "/marketing/stills/job/en-light-e89c0a22.webp",
           "width": 1080
         }
       },
@@ -976,6 +976,20 @@
         }
       }
     },
+    "products": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/products/en-dark-e675f448.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/products/en-light-9ff7a9c6.webp",
+          "width": 1080
+        }
+      }
+    },
     "roastery": {
       "de": {
         "dark": {
@@ -1216,6 +1230,20 @@
         "light": {
           "height": 2340,
           "src": "/marketing/stills/robots/tr-light-8fa00c9a.webp",
+          "width": 1080
+        }
+      }
+    },
+    "team": {
+      "en": {
+        "dark": {
+          "height": 2340,
+          "src": "/marketing/stills/team/en-dark-27e8def2.webp",
+          "width": 1080
+        },
+        "light": {
+          "height": 2340,
+          "src": "/marketing/stills/team/en-light-c52eab11.webp",
           "width": 1080
         }
       }

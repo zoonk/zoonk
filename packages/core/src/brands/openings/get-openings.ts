@@ -213,6 +213,7 @@ export async function getBrandOpening({
     id: opening.id,
     isOpen: opening.status === "open",
     isPaidByCompany: Boolean(company.brandSite?.paysJobPrep && subscription),
+    isSharedWithCompany: subscription !== null,
     language: isTranslated ? read : opening.language,
     pay: toPay(opening),
     place: opening.place,

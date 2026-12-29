@@ -27,10 +27,12 @@ import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.people.PeopleList
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.navigation.ProductTab
+import com.zoonk.android.ui.components.CountTab
 import com.zoonk.android.ui.components.EmptyState
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
@@ -90,23 +92,43 @@ private fun ProductPage(
                 .toString()
         }
     val jobs = openJobs(brand.slug, company.value?.hasJobs == true, app)
+    val people = rememberPeople(PeopleList.Product(brand.slug, product.slug), isShown = tab == ProductTab.People, app)
 
     ProfilePage(
         name = product.name,
-        tabs = ProductTab.entries.map { it.label() },
+        tabs = ProductTab.entries.map { CountTab(it.label()) },
         tab = tab.ordinal,
         onTab = { tab = ProductTab.entries[it] },
         onBack = { navigator.back() },
         follow = { PageFollow(FollowTarget(product.id, FollowTarget.Kind.Product), product.name, brand.mark, app, navigator) },
         menu = { ProfileMenu(product.name, "/b/${brand.slug}/products/${product.slug}", site) },
         header = { ProductHeader(product) },
-        columns = { if (tab == ProductTab.About && it >= TITLES_BESIDE) COLUMNS_WITH_TITLES else courseColumns(it) },
+        columns = {
+            when {
+                tab == ProductTab.About && it >= TITLES_BESIDE -> COLUMNS_WITH_TITLES
+                tab == ProductTab.People -> peopleColumns(it)
+                else -> courseColumns(it)
+            }
+        },
     ) { width ->
         when (tab) {
-            ProductTab.About -> uses(product, width) { navigator.open(it.route(brand.slug)) }
-            ProductTab.Updates -> updates(product, navigator::open)
-            ProductTab.Jobs -> jobs(jobs, brand.slug, product.name, navigator::open) { product.id in it.productIds }
-            ProductTab.People -> empty { NoPeople(brand.name, brand.isClaimed) }
+            ProductTab.About -> {
+                uses(product, width) { navigator.open(it.route(brand.slug)) }
+            }
+
+            ProductTab.Updates -> {
+                updates(product, navigator::open)
+            }
+
+            ProductTab.Jobs -> {
+                jobs(jobs, brand.slug, product.name, navigator::open) { product.id in it.productIds }
+            }
+
+            ProductTab.People -> {
+                people(people, peopleColumns(width), onOpen = { navigator.open(AppRoute.Person(it.username)) }) {
+                    NoPeople(brand.name, brand.isClaimed, product.name)
+                }
+            }
         }
     }
 }

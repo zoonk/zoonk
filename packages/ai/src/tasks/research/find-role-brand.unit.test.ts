@@ -12,6 +12,7 @@ describe(findRoleBrand, () => {
       vi.mocked(runSearchTask, { partial: true }).mockResolvedValue({
         isSearched: () => true,
         output: { website },
+        steps: [],
       });
 
       const { data } = await findRoleBrand({

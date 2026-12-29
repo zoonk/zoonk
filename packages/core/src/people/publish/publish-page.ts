@@ -16,7 +16,10 @@ const PUBLICATION = ["publication"] as const;
 
 type PublishRefusal =
   | {
-      /** `birthMonth` and `birthYear`: the answer that's still missing. `username`: they have none. */
+      /**
+       * `birthMonth` and `birthYear`: the answer that's still missing. `username`: they never finished
+       * signing up, which asks for a name and a username.
+       */
       needs: "birthMonth" | "birthYear" | "username";
       status: "incomplete";
     }
@@ -74,7 +77,7 @@ async function findRefusal({
     await lockLearner(tx, { userId });
 
     const user = await tx.query.users.findFirst({
-      columns: { username: true },
+      columns: { name: true, username: true },
       where: { id: userId },
       with: { profile: { columns: { adultOn: true, publishedAt: true, removedAt: true } } },
     });
@@ -87,7 +90,7 @@ async function findRefusal({
       return null;
     }
 
-    if (!user?.username) {
+    if (!user?.username || !user.name.trim()) {
       return { needs: "username", status: "incomplete" };
     }
 

@@ -599,6 +599,11 @@ msgctxt "90jr5D"
 msgid "No mock exams for this goal"
 msgstr "No hay simulacros para este objetivo"
 
+#. A belt's color and the level reached on it, beside the belt itself: “Blue 8” is the eighth level of the blue belt.
+msgctxt "93mG-7"
+msgid "Blue {arg1}"
+msgstr "Azul {arg1}"
+
 #. Button that closes the lesson
 msgctxt "94UJYl"
 msgid "Close lesson"
@@ -923,6 +928,11 @@ msgctxt "FmX4kl"
 msgid "Work email"
 msgstr "Correo del trabajo"
 
+#. A belt's color and the level reached on it, beside the belt itself: “White 1” is the first level of the white belt.
+msgctxt "FvmJ9A"
+msgid "White {arg1}"
+msgstr "Blanco {arg1}"
+
 #. A medal of the Fights won trophy not reached yet, with the wins it needs.
 msgctxt "Fx1U2c"
 msgid "{count, plural, one {{arg1} win} other {{arg1} wins}}"
@@ -1066,6 +1076,11 @@ msgstr "{arg1} empiezan desde lo básico."
 msgctxt "JCFRn7"
 msgid "They say: {arg1}"
 msgstr "Dice: {arg1}"
+
+#. A belt's color and the level reached on it, beside the belt itself.
+msgctxt "JIXAyw"
+msgid "Purple {arg1}"
+msgstr "Morado {arg1}"
 
 #. [topic-list] Says several topics or subjects joined the plan, named as a list
 #. [topic-list] Says several topics or subjects joined the plan. %1$s lists them.
@@ -1256,6 +1271,11 @@ msgctxt "MZD3iY"
 msgid "Google Play couldn’t complete the purchase. Try again."
 msgstr "Google Play no pudo completar la compra. Inténtalo de nuevo."
 
+#. A belt's color and the level reached on it, beside the belt itself.
+msgctxt "Mc4tZn"
+msgid "Yellow {arg1}"
+msgstr "Amarillo {arg1}"
+
 #. [item-status] A step of the way to the plan the learner put off
 msgctxt "Mer-F0"
 msgid "Later"
@@ -1352,6 +1372,11 @@ msgstr "Esto no cargó"
 msgctxt "NxPfuP"
 msgid "You wrote {arg1} on “{arg2}”"
 msgstr "Escribiste {arg1} en “{arg2}”"
+
+#. When a change didn't save.
+msgctxt "NxTtRQ"
+msgid "That didn’t save. Try again in a moment."
+msgstr "No se guardó. Inténtalo de nuevo en un momento."
 
 #. Beside the cells of uploads a free learner has left, as in "2 uploads left".
 msgctxt "Nzq7pc"
@@ -1601,11 +1626,6 @@ msgctxt "SccJ1S"
 msgid "For normal study, yes. Lessons, goals and the AI study buddy only have limits that stop bots and automated tools. Speaking practice calls have daily and monthly limits, higher than on Free."
 msgstr "Para estudiar normalmente, sí. Las lecciones, los objetivos y el compa de estudio con IA solo tienen límites para evitar el uso de bots y herramientas automatizadas. Las llamadas de práctica de expresión oral tienen límites diarios y mensuales, más altos que en Gratis."
 
-#. A link on a product's page to its maker's help.
-msgctxt "Sj6ID3"
-msgid "Help"
-msgstr "Ayuda"
-
 msgctxt "SrttGO"
 msgid "{count, plural, one {# right in a row} other {# right in a row}}"
 msgstr "{count, plural, one {# acierto seguido} other {# aciertos seguidos}}"
@@ -1638,6 +1658,11 @@ msgstr "Mover a la posición anterior"
 msgctxt "TjmD-4"
 msgid "Not answered"
 msgstr "Sin responder"
+
+#. A belt's color and the level reached on it, beside the belt itself.
+msgctxt "TnxuI9"
+msgid "Brown {arg1}"
+msgstr "Café {arg1}"
 
 #. %1$s and %2$s are the lowest and highest scores, %3$s the step between two scores (10 for the SAT).
 msgctxt "TqsqNN"
@@ -1737,11 +1762,6 @@ msgctxt "UsEhJG"
 msgid "Check your connection."
 msgstr "Revisa tu conexión."
 
-#. The first in a row of topics over a company's courses: shows every course.
-msgctxt "UtD7AG"
-msgid "All"
-msgstr "Todos"
-
 #. A mock exam of every test of an exam
 #. The option that takes every test of an exam of several tests. %1$d is how many.
 msgctxt "UwkIrn"
@@ -1805,7 +1825,6 @@ msgid "You know this"
 msgstr "Ya lo sabes"
 
 #. The value is the company name.
-#. Under “Nobody here yet”, on a company's page or one of its products'. %1$s is the company's name.
 msgctxt "Vg_n8x"
 msgid "People at {arg1} show up once they add it to their profile."
 msgstr "Quienes trabajan en {arg1} aparecerán cuando agreguen la empresa a su perfil."
@@ -1929,6 +1948,11 @@ msgctxt "YPhK8J"
 msgid "{arg1} done."
 msgstr "Completaste {arg1}."
 
+#. Under a test: what passing it gives, where %1$s is a drawn check mark.
+msgctxt "YQztiS"
+msgid "Pass for a {arg1} on your page"
+msgstr "Aprobado en un {arg1} en tu página"
+
 #. Under Today's title in an exam's last weeks: the exam's name, like ENEM, and about how many days until its likely date
 msgctxt "YU4V2Y"
 msgid "{arg1} in ~{arg2} days"
@@ -2017,6 +2041,11 @@ msgstr "Certificado"
 msgctxt "Zw3GLd"
 msgid "Today didn’t load"
 msgstr "No pudimos cargar Hoy"
+
+#. A belt's color and the level reached on it, beside the belt itself.
+msgctxt "Zw8P99"
+msgid "Red {arg1}"
+msgstr "Rojo {arg1}"
 
 #. The learner’s displayed choice followed by the lesson question or prompt.
 #. %1$s is the displayed answer the learner picked. %2$s is the lesson question or prompt.
@@ -2564,6 +2593,12 @@ msgctxt "gxYLwH"
 msgid "The answer didn’t load"
 msgstr "La respuesta no se cargó"
 
+#. Opens the site where a company can claim its page.
+#. On the page of a company nobody runs yet, to someone who works there.
+msgctxt "h39cio"
+msgid "Claim this page"
+msgstr "Reclamar esta página"
+
 #. VoiceOver: a map activity's map, its number of places, then each place
 msgctxt "h81X5N"
 msgid "{arg1} with {count, plural, one {# place} other {# places}} to explore: {arg2}."
@@ -2661,7 +2696,6 @@ msgid "{arg1} to add a PDF, a photo of your notes or any text to your goal."
 msgstr "{arg1} para agregar un PDF, una foto de tus apuntes o cualquier texto a tu objetivo."
 
 #. People tab of a brand nobody claimed.
-#. Under “Nobody here yet”, on the page of a company nobody runs yet.
 msgctxt "jZGA7n"
 msgid "If this is your company, your team can show up here."
 msgstr "Si esta es tu empresa, tu equipo puede aparecer aquí."
@@ -2746,6 +2780,11 @@ msgstr "más el **{arg1}**"
 msgctxt "lXJoLG"
 msgid "That username is already taken."
 msgstr "Ese nombre de usuario ya está en uso."
+
+#. A belt's color and the level reached on it, beside the belt itself.
+msgctxt "lY7LU7"
+msgid "Gray {arg1}"
+msgstr "Gris {arg1}"
 
 msgctxt "lhVyqD"
 msgid "This map can’t be shown. Continue to the next screen."
@@ -2954,6 +2993,16 @@ msgctxt "rhcVj4"
 msgid "Move later"
 msgstr "Mover a la posición siguiente"
 
+#. A belt's color and the level reached on it, beside the belt itself.
+msgctxt "rjAtf7"
+msgid "Black {arg1}"
+msgstr "Negro {arg1}"
+
+#. A belt's color and the level reached on it, beside the belt itself.
+msgctxt "rv25w3"
+msgid "Orange {arg1}"
+msgstr "Naranja {arg1}"
+
 #. Remove the picture from a project.
 msgctxt "s9qSyk"
 msgid "Remove picture"
@@ -2983,6 +3032,11 @@ msgstr "Empezar desde este capítulo"
 msgctxt "sY5rHa"
 msgid "Practiced every {arg1} lessons in your plan, each draft graded."
 msgstr "Práctica cada {arg1} lecciones de tu plan, con cada borrador calificado."
+
+#. A belt's color and the level reached on it, beside the belt itself.
+msgctxt "sfxGYc"
+msgid "Green {arg1}"
+msgstr "Verde {arg1}"
 
 #. An edit didn’t save.
 msgctxt "smoTXn"

@@ -64,7 +64,7 @@ const PUBLISH_NEEDS = {
   birthYear: { code: ownPageErrorCodes.birthYearNeeded, message: "Send `birthYear`" },
   username: {
     code: ownPageErrorCodes.usernameNeeded,
-    message: "The page has no address until its owner chooses a username",
+    message: "A public page needs its owner's name and username",
   },
 } as const;
 

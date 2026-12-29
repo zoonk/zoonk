@@ -3738,6 +3738,7 @@ msgstr "아직 저장되지 않았어요. 이 기기에 보관되어 있어요."
 
 #: src/essay/essay-word-count.tsx
 #: src/skill-test/skill-test-start.tsx
+#: src/skill-test/skill-test-writing.tsx
 #: src/writing/writing-editor.tsx
 msgctxt "-8LNI4"
 msgid "{count, plural, one {# word} other {# words}}"
@@ -12726,17 +12727,17 @@ msgctxt "8Orgfi"
 msgid "Start learning"
 msgstr "학습 시작"
 
-#. Under a large number: how many topics somebody still has to learn to pass a test.
+#. [under-its-number] The number is drawn above and never repeated here: how many topics somebody still has to learn to pass a test.
 #: src/skill-test/skill-test-end.tsx
 msgctxt "y_mpv5"
 msgid "{count, plural, one {topic to go} other {topics to go}}"
-msgstr "{count, plural, other {남은 주제 #개}}"
+msgstr "{count, plural, other {남은 주제}}"
 
-#. Under a large number: how many of reading, listening, writing and speaking somebody still has to reach a language level in.
+#. [under-its-number] The number is drawn above and never repeated here: how many of reading, listening, writing and speaking somebody still has to reach a language level in.
 #: src/skill-test/skill-test-end.tsx
 msgctxt "djSQ_-"
 msgid "{count, plural, one {skill to go} other {skills to go}}"
-msgstr "{count, plural, other {남은 영역 #개}}"
+msgstr "{count, plural, other {남은 영역}}"
 
 #. Somebody answered everything in a test.
 #: src/skill-test/skill-test-finish.tsx

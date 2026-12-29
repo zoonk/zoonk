@@ -8,6 +8,7 @@ import java.util.Locale
 import java.util.UUID
 import kotlin.math.ln
 import kotlin.math.max
+import kotlin.math.min
 
 /*
  * Main's `find-courses.ts`: a company's topics, and finding its courses as someone types, with nothing asked of the server.
@@ -21,6 +22,8 @@ internal sealed interface CourseTopic {
     data class Named(
         val id: UUID,
         val name: String,
+        /** The last part of its address on the web: its name, numbered where two read alike. */
+        val slug: String,
     ) : CourseTopic
 }
 
@@ -32,16 +35,24 @@ internal fun courseTopics(
     topics: List<BrandTopic>,
 ): List<CourseTopic> {
     if (courses.size < COURSES_WITH_TOPICS) return emptyList()
-    val named = topics.filter { topic -> courses.any { it.topicId == topic.id } }.map { CourseTopic.Named(it.id, it.name) }
-    return if (courses.any { it.isHowTo }) listOf(CourseTopic.Start) + named else named
+    val hasStart = courses.any { it.isHowTo }
+    val taken = mutableSetOf<String>()
+    if (hasStart) taken += START_SLUG
+    val named =
+        topics.filter { topic -> courses.any { it.topicId == topic.id } }.map { topic ->
+            val base = slugOf(topic.name).ifEmpty { topic.id.toString() }
+            val slug = generateSequence(1, Int::inc).map { if (it == 1) base else "$base-$it" }.first(taken::add)
+            CourseTopic.Named(topic.id, topic.name, slug)
+        }
+    return if (hasStart) listOf(CourseTopic.Start) + named else named
 }
 
-/** The topic whose address on the web ends with [slug], which is its name's letters and digits; null for one that's gone. */
+/** The topic whose address on the web ends with [slug]; null for one that's gone. */
 internal fun List<CourseTopic>.at(slug: String): CourseTopic? =
     find {
         when (it) {
             CourseTopic.Start -> slug == START_SLUG
-            is CourseTopic.Named -> fold(it.name).filter(Char::isLetterOrDigit) == fold(slug).filter(Char::isLetterOrDigit)
+            is CourseTopic.Named -> slug == it.slug
         }
     }
 
@@ -73,52 +84,71 @@ internal class CourseIndex(
 ) {
     private class Entry(
         val course: BrandCourse,
+        val title: List<String>,
         val words: Set<String>,
     )
+
+    private val fillers = FILLER_WORDS[locale.language].orEmpty()
 
     private val entries =
         courses.map { course ->
             val topic = topics.find { it.id == course.topicId }?.name.orEmpty()
-            val said = listOf(course.title, course.line, topic, course.product.name) + course.lessons
-            Entry(course, words(said.joinToString("\n")).toSet())
+            val about = listOf(course.title, course.line, topic, course.product.name) + course.lessons
+            Entry(course, words(course.title), words(about.joinToString("\n")).toSet())
         }
 
-    private class Found(
-        val ids: Set<UUID>,
-        val isRare: Boolean,
-        val weight: Double,
-    )
-
     /**
-     * The courses about what someone typed, the closest first. A sentence is full of words any course has ("a", "for",
-     * "my"), so each word counts by how few courses have it, and a course shows only with one of the rare ones, or with all
-     * of them.
+     * The courses about what someone typed, the closest first. Each word counts by how few courses have it, so what every
+     * course of a page is about still finds them, under one that answers the rest too.
      */
     fun find(typed: String): List<BrandCourse> {
-        val asked = words(typed).distinct()
-        val found =
-            asked.mapIndexed { place, word ->
-                val isFinished = place < asked.lastIndex
-                val ids = entries.filter { entry -> entry.words.any { isSameWord(word, it, isFinished) } }.map { it.course.id }
-                Found(
-                    ids = ids.toSet(),
-                    isRare = ids.size <= max(3.0, entries.size / 3.0),
-                    weight = ln(1 + entries.size / max(ids.size, 1).toDouble()),
-                )
+        val asked = tellingWords(typed).distinct()
+        val scores = DoubleArray(entries.size)
+        asked.forEachIndexed { place, word ->
+            val isFinished = place < asked.lastIndex
+            val isFound = entries.map { entry -> entry.words.any { isSameWord(word, it, isFinished) } }
+            val weight = ln(1 + entries.size / max(isFound.count { it }, 1).toDouble())
+            entries.forEachIndexed { index, entry ->
+                scores[index] +=
+                    when {
+                        entry.title.any { isSameWord(word, it, isFinished) } -> weight * TITLE_WEIGHT
+                        isFound[index] -> weight
+                        else -> 0.0
+                    }
             }
-        val scored =
-            entries.mapNotNull { entry ->
-                val hits = found.filter { entry.course.id in it.ids }
-                val score = hits.sumOf { it.weight }
-                val isAbout = hits.size == asked.size || hits.any { it.isRare }
-                (entry.course to score).takeIf { isAbout && score > 0 }
-            }
-        val best = scored.maxOfOrNull { it.second } ?: return emptyList()
-        return scored.filter { it.second >= best / 2 }.sortedByDescending { it.second }.map { it.first }
+        }
+        val best = scores.maxOrNull()?.takeIf { it > 0 } ?: return emptyList()
+        return entries.indices
+            .filter { scores[it] >= best / 2 }
+            .sortedByDescending { scores[it] }
+            .map { entries[it].course }
+    }
+
+    /** The words of a sentence that say what it's about, or all of them when none does. */
+    private fun tellingWords(text: String): List<String> {
+        val words = words(text)
+        return words.filter { it !in fillers }.ifEmpty { words }
+    }
+
+    /**
+     * "pri" finds "price" while it's typed, "cakes" finds "cake", and "cartões" finds "cartão". A short word that's finished,
+     * such as "sol", finds only itself, never the start of "solution". A filler is found only as it's written, so "aftercare"
+     * isn't in every course that says "after".
+     */
+    private fun isSameWord(
+        typed: String,
+        written: String,
+        isFinished: Boolean,
+    ): Boolean {
+        if (written == typed || written in fillers) return written == typed
+        if (!isFinished && written.startsWith(typed)) return true
+        val stem = if (Character.UnicodeScript.of(typed.codePointAt(0)) == Character.UnicodeScript.HANGUL) HANGUL_STEM else LETTERS_STEM
+        val shared = typed.commonPrefixWith(written).length
+        return shared >= stem.shortest && shared >= min(typed.length, written.length) * stem.share
     }
 
     private fun words(text: String): List<String> {
-        val folded = fold(text)
+        val folded = joinSymbols(fold(text))
         val breaks = BreakIterator.getWordInstance(locale).apply { setText(folded) }
         return generateSequence(breaks.first() to breaks.next()) { (_, end) -> end to breaks.next() }
             .takeWhile { (_, end) -> end != BreakIterator.DONE }
@@ -129,26 +159,44 @@ internal class CourseIndex(
 }
 
 /**
- * "pri" finds "price" while it's typed, and "cakes" finds "cake". A short word that's finished, such as "or", finds only
- * itself, never the start of "order".
+ * How much of two words has to start them both alike for them to be one word's forms: a few letters, and most of the shorter
+ * one. A Korean syllable says more, and what a noun does is written onto it.
  */
-private fun isSameWord(
-    typed: String,
-    written: String,
-    isFinished: Boolean,
-): Boolean =
-    if (isFinished && typed.length < SHORTEST_STEM) {
-        written == typed
-    } else {
-        written.startsWith(typed) || (written.length >= SHORTEST_STEM && typed.startsWith(written))
-    }
+private class Stem(
+    val shortest: Int,
+    val share: Double,
+)
 
-private fun fold(text: String): String =
-    Normalizer
-        .normalize(text, Normalizer.Form.NFD)
-        .replace(COMBINING_ACCENTS, "")
+private val LETTERS_STEM = Stem(shortest = 4, share = 0.65)
+private val HANGUL_STEM = Stem(shortest = 2, share = 0.5)
+
+/** What a course is called says more of what it's about than anything else it holds. */
+private const val TITLE_WEIGHT = 2
+
+/** "C++" and "C#" are one word each, and neither is "C". */
+private fun joinSymbols(text: String): String = text.replace(SYMBOLS) { it.value.replace("+", "plus").replace("#", "sharp") }
+
+private val SYMBOLS = Regex("(?<=[\\p{L}\\p{N}])[#+]+(?![\\p{L}\\p{N}])")
+
+/** Main's `toSlug`. */
+private fun slugOf(name: String): String =
+    withoutAccents(name.trim())
+        .replace(Regex("(^|\\s)\\.(?=\\p{L})"), "$1dot ")
+        .replace("+", " plus ")
+        .replace(Regex("(?<=[\\p{L}\\p{N}])#"), " sharp ")
         .lowercase(Locale.ROOT)
-        .trim()
+        .replace(Regex("[^\\p{L}\\p{N}\\p{M}\\s-]"), "")
+        .replace(Regex("[\\s-]+"), "-")
+        .take(SLUG_LENGTH)
+        .removePrefix("-")
+        .removeSuffix("-")
 
-private const val SHORTEST_STEM = 4
+private const val SLUG_LENGTH = 50
+
+private fun fold(text: String): String = withoutAccents(text).lowercase(Locale.ROOT)
+
+/** Whole again after, so "が" and "한" stay one letter each. */
+private fun withoutAccents(text: String): String =
+    Normalizer.normalize(Normalizer.normalize(text, Normalizer.Form.NFD).replace(COMBINING_ACCENTS, ""), Normalizer.Form.NFC)
+
 private val COMBINING_ACCENTS = Regex("[\\u0300-\\u036f]")

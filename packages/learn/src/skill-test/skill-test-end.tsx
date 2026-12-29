@@ -268,13 +268,13 @@ function SkillTestNotYet({
             {topics.length > 0
               ? t({
                   description:
-                    "Under a large number: how many topics somebody still has to learn to pass a test.",
+                    "[under-its-number] The number is drawn above and never repeated here: how many topics somebody still has to learn to pass a test.",
                   message: "{count, plural, one {topic to go} other {topics to go}}",
                   values: { count },
                 })
               : t({
                   description:
-                    "Under a large number: how many of reading, listening, writing and speaking somebody still has to reach a language level in.",
+                    "[under-its-number] The number is drawn above and never repeated here: how many of reading, listening, writing and speaking somebody still has to reach a language level in.",
                   message: "{count, plural, one {skill to go} other {skills to go}}",
                   values: { count },
                 })}

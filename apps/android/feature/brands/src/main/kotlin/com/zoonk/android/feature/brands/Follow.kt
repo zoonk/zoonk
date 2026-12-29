@@ -3,7 +3,6 @@ package com.zoonk.android.feature.brands
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,8 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -40,10 +37,6 @@ import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.AlertDialog
-import com.zoonk.android.ui.components.Button
-import com.zoonk.android.ui.components.ButtonIcon
-import com.zoonk.android.ui.components.ButtonSize
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.format.currentLocale
 import kotlinx.coroutines.launch
@@ -176,26 +169,4 @@ internal fun FollowAgreement(
         confirmButton = { TextButton(onClick = onAgree, busy = busy) { Text(stringResource(R.string.brands_follow)) } },
         dismissButton = { TextButton(onClick = onDismiss, enabled = !busy) { Text(stringResource(R.string.brands_cancel)) } },
     )
-}
-
-/** Filled until pressed, since it's the one thing a page's bar asks for; followed, it stays as quiet as the rest. */
-@Composable
-private fun FollowButton(
-    name: String,
-    following: Boolean,
-    busy: Boolean,
-    onClick: () -> Unit,
-) {
-    val spoken = stringResource(if (following) R.string.brands_following_named else R.string.brands_follow_named, name)
-    val modifier = Modifier.semantics { contentDescription = spoken }
-    val icon: @Composable () -> Unit = { ButtonIcon(if (following) R.drawable.ic_check else R.drawable.ic_add) }
-    val words: @Composable RowScope.() -> Unit = {
-        Text(stringResource(if (following) R.string.brands_following else R.string.brands_follow), Modifier.clearAndSetSemantics {})
-    }
-
-    if (following) {
-        OutlinedButton(onClick, modifier, busy = busy, size = ButtonSize.Small, leadingIcon = icon, content = words)
-    } else {
-        Button(onClick, modifier, busy = busy, size = ButtonSize.Small, leadingIcon = icon, content = words)
-    }
 }

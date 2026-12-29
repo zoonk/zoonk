@@ -90,6 +90,8 @@ internal class TodayModel(
     /** The next lessons are being made ready now. */
     val preparing = (read.next as? GoalNextView.Preparing)?.writing == true && !waitEnded
 
+    val pageMission = today.pageMission?.known()
+
     /** The free lessons left, from three left; null for a learner with no cap to plan around. */
     val allowance = today.allowance.shownAllowance(AllowanceItem.Kind.LESSON_START)
 
@@ -147,6 +149,8 @@ fun TodayGoalPage(
     /** Something new from a brand the learner follows. */
     news: FollowedBrand? = null,
     onOpenNews: (FollowedBrand) -> Unit = {},
+    /** The page Today offers to fill; null without an account. */
+    page: PageOffer? = null,
 ) {
     val poll =
         pollWhile(
@@ -265,6 +269,7 @@ fun TodayGoalPage(
                 pending = { viewModel.pending },
                 failed = { viewModel.failed },
                 navigate = navigator::open,
+                page = page,
                 missions =
                     OnboardingMissionActions(
                         open = openStep,
@@ -278,6 +283,7 @@ fun TodayGoalPage(
             )
 
         TodayOnboardingMissionsSheet(model, aside)
+        TodayPageMissionSheet(model, aside)
 
         // While a switch is on its way the page still shows the previous goal; a tap would open its lesson.
         PageWithSupportingPane(

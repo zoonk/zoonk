@@ -48,6 +48,7 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.account.VisitorBarLinks
 import com.zoonk.android.feature.country.matchesName
+import com.zoonk.android.feature.people.FollowedPersonRow
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.CompanyMark
@@ -64,13 +65,14 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.api.models.BrandSummary
 import com.zoonk.api.models.FollowedBrand
+import com.zoonk.api.models.FollowedPerson
 import com.zoonk.api.models.FollowedProduct
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * Main's Brands: every brand with a page, under the brands and products the learner follows. Someone signed in waits for both,
+ * Main's Brands: every brand with a page, under the brands, products and people the learner follows. Someone signed in waits for all,
  * so nothing moves down under a press.
  */
 @Composable
@@ -94,28 +96,46 @@ fun BrandsScreen(
                 .collectShown()
                 .value
         }
+    val people =
+        if (visitor) {
+            LoadState.Empty
+        } else {
+            app.people.followed
+                .collectShown()
+                .value
+        }
     val found = searchedBrands(app.brands, query, language)
     val refreshing by list.isRefreshing.collectAsStateWithLifecycle()
 
     BrandsPage(
-        state = if (followed == LoadState.Idle || followed == LoadState.Loading) LoadState.Loading else state,
+        state = if (followed.isAwaited || people.isAwaited) LoadState.Loading else state,
         followed = followed.value,
+        people = people.value.orEmpty(),
         query = query,
         found = found,
         rest = restOf(app.brands, if (query.text.isBlank()) BrandList(language) else found.list),
         isRefreshing = refreshing,
         onRefresh = {
             scope.launch { list.refresh() }
-            if (!visitor) scope.launch { app.brands.followed[language].refresh() }
+            if (!visitor) {
+                scope.launch { app.brands.followed[language].refresh() }
+                scope.launch { app.people.followed.refresh() }
+            }
         },
         onOpen = { route, news ->
             if (news != null) app.scope.launch { app.brands.openNews(news) }
             navigator.open(route)
         },
+        onOpenPerson = { person ->
+            if (person.isNew) app.scope.launch { app.people.openNews(person.username) }
+            navigator.open(AppRoute.Person(person.username))
+        },
         onBack = { navigator.back() },
         actions = { VisitorBarLinks(app, navigator, beside = BAR_BESIDE) },
     )
 }
+
+private val LoadState<*>.isAwaited get() = this == LoadState.Idle || this == LoadState.Loading
 
 /** What someone's words find, by a product's name too; [settled] once it's known for the words typed now. */
 internal data class FoundBrands(
@@ -133,6 +153,21 @@ internal class RestOfList(
     val failed: Boolean,
     val load: () -> Unit,
 )
+
+/** The end of a list, which reads what's after it as it comes into sight. */
+internal fun LazyGridScope.moreRows(
+    rest: RestOfList,
+    @StringRes failedText: Int,
+) = wide(key = "rest") {
+    LaunchedEffect(rest.cursor) { if (!rest.isLoading && !rest.failed) rest.load() }
+    LoadMoreFooter(
+        isLoading = rest.isLoading,
+        failed = rest.failed,
+        loadingLabel = stringResource(R.string.brands_loading_more),
+        failedText = stringResource(failedText),
+        onRetry = rest.load,
+    )
+}
 
 /** Null when all of [list] is here, or its first read is on its way. */
 @Composable
@@ -193,6 +228,8 @@ internal fun BrandsPage(
     /** Opens a brand or a product, with what's new from it when that's what opens. */
     onOpen: (AppRoute, news: FollowTarget?) -> Unit,
     onBack: () -> Unit,
+    people: List<FollowedPerson> = emptyList(),
+    onOpenPerson: (FollowedPerson) -> Unit = {},
     actions: @Composable () -> Unit = {},
 ) {
     val title = stringResource(R.string.navigation_brands)
@@ -216,14 +253,14 @@ internal fun BrandsPage(
                         .consumeWindowInsets(padding)
                         .imePadding(),
                 ) {
-                    val shown = shownBrands(state.value?.brands.orEmpty(), followed, found, query.text.trim().toString())
+                    val shown = shownBrands(state.value?.brands.orEmpty(), followed, people, found, query.text.trim().toString())
                     FacingLists(
                         Modifier.fillMaxSize(),
                         columns = ::brandColumns,
                         top = { width ->
                             wide(key = "title") { PageTitleRow(title) }
                             wide(key = "search") { SearchBrands(query, Modifier.padding(top = 20.dp, bottom = 8.dp)) }
-                            followedRows(shown, isAmongOthers = brandColumns(width) > 1, onOpen)
+                            followedRows(shown, isAmongOthers = brandColumns(width) > 1, onOpen, onOpenPerson)
                         },
                     ) { width -> allRows(shown, found, rest, isAmongOthers = brandColumns(width) > 1, onOpen) }
                 }
@@ -237,14 +274,16 @@ private class ShownBrands(
     val words: String,
     val following: List<FollowedBrand>,
     val products: List<FollowedProduct>,
+    val people: List<FollowedPerson>,
     val all: List<BrandSummary>,
 ) {
-    val hasFollowed get() = following.isNotEmpty() || products.isNotEmpty()
+    val hasFollowed get() = following.isNotEmpty() || products.isNotEmpty() || people.isNotEmpty()
 }
 
 private fun shownBrands(
     listed: List<BrandSummary>,
     followed: FollowedBrands?,
+    people: List<FollowedPerson>,
     found: FoundBrands,
     words: String,
 ): ShownBrands {
@@ -255,12 +294,13 @@ private fun shownBrands(
         words = words,
         following = followed?.following.orEmpty().filter { isShown(it.productNames + it.name) },
         products = followed?.products.orEmpty().filter { isShown(listOf(it.name, it.brand.name)) },
+        people = people.filter { isShown(listOf(it.name)) },
         all = (listed + found.brands).distinctBy { it.id }.filter { isShown(listOf(it.name)) || it.id in foundIds },
     )
 }
 
 /** Main's grid: brands take less room than courses, so three fit where four of those do. */
-private fun brandColumns(width: Dp): Int =
+internal fun brandColumns(width: Dp): Int =
     when {
         width < CARDS_FROM -> 1
         width < 1000.dp -> 2
@@ -271,6 +311,7 @@ private fun LazyGridScope.followedRows(
     shown: ShownBrands,
     isAmongOthers: Boolean,
     onOpen: (AppRoute, FollowTarget?) -> Unit,
+    onOpenPerson: (FollowedPerson) -> Unit,
 ) {
     if (!shown.hasFollowed) return
     listTitle(key = "following", R.string.brands_followed)
@@ -291,6 +332,9 @@ private fun LazyGridScope.followedRows(
             mark = { ProductMark(product.name, product.imageUrl, size = companyMarkSize(ROW_MARK)) },
         ) { onOpen(product.route, FollowTarget(product.id, FollowTarget.Kind.Product).takeIf { product.isNew }) }
     }
+    brandItems(shown.people, key = {
+        "following-@${it.username}"
+    }) { person -> FollowedPersonRow(person, isAmongOthers) { onOpenPerson(person) } }
 }
 
 private fun LazyGridScope.allRows(
@@ -313,16 +357,7 @@ private fun LazyGridScope.allRows(
     }
 
     if (rest != null) {
-        wide(key = "rest") {
-            LaunchedEffect(rest.cursor) { if (!rest.isLoading && !rest.failed) rest.load() }
-            LoadMoreFooter(
-                isLoading = rest.isLoading,
-                failed = rest.failed,
-                loadingLabel = stringResource(R.string.brands_loading_more),
-                failedText = stringResource(R.string.country_load_failed),
-                onRetry = rest.load,
-            )
-        }
+        moreRows(rest, failedText = R.string.country_load_failed)
     } else if (shown.all.isEmpty() && !shown.hasFollowed) {
         wide(key = "no-match") {
             if (found.settled) {
@@ -416,6 +451,3 @@ private val SEARCH_WIDTH = 384.dp
 
 /** The room the bar's title needs beside a visitor's links. */
 private val BAR_BESIDE = 160.dp
-
-/** Main's `max-w-2xl` column. */
-internal val BRAND_COLUMN_WIDTH = 672.dp

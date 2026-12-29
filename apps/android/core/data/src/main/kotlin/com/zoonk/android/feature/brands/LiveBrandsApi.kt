@@ -15,8 +15,9 @@ class LiveBrandsApi(
     override suspend fun brands(
         list: BrandList,
         cursor: String?,
+        limit: Int?,
     ): BrandPage {
-        val page = perform { anonymous.listBrands(list.language, cursor, PAGE_SIZE, list.words.ifEmpty { null }) }
+        val page = perform { anonymous.listBrands(list.language, cursor, limit?.toLong() ?: PAGE_SIZE, list.words.ifEmpty { null }) }
         return BrandPage(page.data, page.pagination.nextCursor?.takeIf { page.pagination.hasMore })
     }
 

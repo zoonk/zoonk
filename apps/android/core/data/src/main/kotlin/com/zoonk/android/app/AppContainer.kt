@@ -129,6 +129,10 @@ import com.zoonk.android.feature.newsletter.NewsletterStore
 import com.zoonk.android.feature.onboarding.FileHeldTexts
 import com.zoonk.android.feature.onboarding.LiveOnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingStore
+import com.zoonk.android.feature.people.LiveOwnPageApi
+import com.zoonk.android.feature.people.LivePersonApi
+import com.zoonk.android.feature.people.OwnPageStore
+import com.zoonk.android.feature.people.PeopleStore
 import com.zoonk.android.feature.plan.LivePlanApi
 import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.player.LessonPlayerStore
@@ -151,6 +155,8 @@ import com.zoonk.android.feature.savedlessons.LiveSavedLessonsApi
 import com.zoonk.android.feature.savedlessons.SavedLessonsStore
 import com.zoonk.android.feature.session.GoalStopStore
 import com.zoonk.android.feature.session.LiveGoalStopApi
+import com.zoonk.android.feature.skilltest.LiveSkillTestApi
+import com.zoonk.android.feature.skilltest.SkillTestStore
 import com.zoonk.android.feature.speaking.LiveSpeakingApi
 import com.zoonk.android.feature.speaking.SpeakingStore
 import com.zoonk.android.feature.stats.LiveStatsApi
@@ -417,6 +423,8 @@ class AppContainer private constructor(
         )
 
     val brands = BrandsStore(LiveBrandsApi(api), cache)
+    val people = PeopleStore(LivePersonApi(api), cache, sessions)
+    val ownPage = OwnPageStore(LiveOwnPageApi(api), cache)
     val brandRequests = BrandRequestsStore(LiveBrandRequestsApi(api), cache, onboarding::startAsGuest)
 
     val questionBlocks = QuestionBlockStore(LiveQuestionBlockApi(api, baseMaps), cache, timeZone)
@@ -427,6 +435,7 @@ class AppContainer private constructor(
     val checkpoints = CheckpointStore(LiveCheckpointApi(api, baseMaps), cache, timeZone)
     val challenges = ChallengeStore(LiveChallengeApi(api), cache, timeZone)
     val testOuts = TestOutStore(LiveTestOutApi(api, baseMaps), cache, timeZone)
+    val skillTests = SkillTestStore(LiveSkillTestApi(api, baseMaps), cache)
     val focusTests = FocusTestStore(LiveFocusTestApi(api), cache)
     val essays = EssayStore(LiveEssayApi(api), cache, drafts, timeZone)
 

@@ -26165,7 +26165,7 @@
     },
     "/people/{username}": {
       "get": {
-        "description": "Somebody's public page, with only what they show. A private page, a removed one and a name nobody has are all not found.",
+        "description": "Somebody's public page, with only what they show. A name somebody left answers with their page under the `username` they go by now. A private page, a removed one and a name nobody has are all not found.",
         "operationId": "getPerson",
         "security": [],
         "summary": "Get somebody's page",
@@ -104772,6 +104772,10 @@
             "type": "boolean",
             "description": "The company pays for everyone who prepares for its jobs. Otherwise it takes the person's own Plus"
           },
+          "isSharedWithCompany": {
+            "type": "boolean",
+            "description": "The company sees who prepares for it, as its subscription lets it"
+          },
           "language": {
             "nullable": true,
             "description": "The language `sections` are in: the one asked for when they're translated into it, else `writtenIn`. Null while there are none",
@@ -104837,6 +104841,7 @@
           "employment",
           "isOpen",
           "isPaidByCompany",
+          "isSharedWithCompany",
           "language",
           "pay",
           "place",

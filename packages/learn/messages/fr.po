@@ -3738,6 +3738,7 @@ msgstr "Pas encore enregistré. C’est conservé sur cet appareil."
 
 #: src/essay/essay-word-count.tsx
 #: src/skill-test/skill-test-start.tsx
+#: src/skill-test/skill-test-writing.tsx
 #: src/writing/writing-editor.tsx
 msgctxt "-8LNI4"
 msgid "{count, plural, one {# word} other {# words}}"
@@ -12726,17 +12727,17 @@ msgctxt "8Orgfi"
 msgid "Start learning"
 msgstr "Commencer à apprendre"
 
-#. Under a large number: how many topics somebody still has to learn to pass a test.
+#. [under-its-number] The number is drawn above and never repeated here: how many topics somebody still has to learn to pass a test.
 #: src/skill-test/skill-test-end.tsx
 msgctxt "y_mpv5"
 msgid "{count, plural, one {topic to go} other {topics to go}}"
-msgstr "{count, plural, =1 {sujet à apprendre} one {# sujet à apprendre} other {# sujets à apprendre}}"
+msgstr "{count, plural, one {sujet à apprendre} other {sujets à apprendre}}"
 
-#. Under a large number: how many of reading, listening, writing and speaking somebody still has to reach a language level in.
+#. [under-its-number] The number is drawn above and never repeated here: how many of reading, listening, writing and speaking somebody still has to reach a language level in.
 #: src/skill-test/skill-test-end.tsx
 msgctxt "djSQ_-"
 msgid "{count, plural, one {skill to go} other {skills to go}}"
-msgstr "{count, plural, =1 {compétence à atteindre} one {# compétence à atteindre} other {# compétences à atteindre}}"
+msgstr "{count, plural, one {compétence à valider} other {compétences à valider}}"
 
 #. Somebody answered everything in a test.
 #: src/skill-test/skill-test-finish.tsx

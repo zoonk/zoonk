@@ -193,7 +193,8 @@ export async function loadOwnPage(userId: string): Promise<OwnPage> {
     line: profile.line,
     links: page.profileLinks.map(({ id, isShown, url }) => ({ ...toLink(url), id, isShown })),
     name: page.name,
-    now: findNow(page.profileRoles),
+    // As others read it: it's also over the code they hold up for somebody to scan.
+    now: findNow(page.profileRoles.filter(({ isShown }) => isShown)),
     photoState: getPhotoState({ image: page.image, showsPhoto: profile.showsPhoto }),
     photoUrl: page.image,
     place: profile.place,

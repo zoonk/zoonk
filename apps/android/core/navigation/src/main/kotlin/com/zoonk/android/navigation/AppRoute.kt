@@ -24,6 +24,26 @@ enum class ProductTab(
     People("people"),
 }
 
+/** The views of somebody's page, each at main's `/@{username}/{path}`. The first with something in it is the page itself. */
+enum class PersonTab(
+    val path: String,
+) {
+    Experience("experience"),
+    Projects("projects"),
+    Skills("skills"),
+    Interests("interests"),
+}
+
+/** What a step of the learner's somewhere else asks their own page to open, main's `/page?do={asked}`. */
+enum class PageStep(
+    val asked: String,
+) {
+    Work("work"),
+    Line("line"),
+    Photo("photo"),
+    Publish("publish"),
+}
+
 /**
  * Every page of main's app (`apps/main/src/app/[lang]`) as a typed route, plus the two screens
  * Android shows on their own where main draws them inside another page (a session's question
@@ -197,6 +217,25 @@ sealed interface AppRoute : NavKey {
         val slug: String,
     ) : AppRoute
 
+    /**
+     * Somebody's page, the learner's own included, which without a [username] is main's `/page`. [skillId] opens what's behind
+     * that skill, and [step] what a step of their own asks for.
+     */
+    @Serializable
+    data class Person(
+        val username: String? = null,
+        val tab: PersonTab? = null,
+        val skillId: String? = null,
+        val step: PageStep? = null,
+    ) : AppRoute
+
+    /** Something somebody made; without a [username], the learner. */
+    @Serializable
+    data class PersonProject(
+        val username: String?,
+        val projectId: String,
+    ) : AppRoute
+
     /** What the learner brought to a company from its page, answered with what it makes. */
     @Serializable
     data class Ask(
@@ -339,6 +378,21 @@ sealed interface AppRoute : NavKey {
         val blockId: String? = null,
         val mockId: String? = null,
         val sessionId: String? = null,
+    ) : AppRoute
+
+    /**
+     * `/skill-test/{skillTestId}`: the sitting of a skill's test, which gives it its check. `/skill-test` is what comes before
+     * its clock starts, by what it tests: a course's level, or a language's. [profileSkillId] is the skill they typed that it's
+     * for, and [run] writes its questions.
+     */
+    @Serializable
+    data class SkillTest(
+        val skillTestId: String? = null,
+        val courseId: String? = null,
+        val targetLanguage: String? = null,
+        val level: String? = null,
+        val profileSkillId: String? = null,
+        val run: String? = null,
     ) : AppRoute
 
     /**
@@ -566,6 +620,7 @@ val AppRoute.presentation: Presentation
             is AppRoute.Speaking, AppRoute.Collection,
             AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates,
             AppRoute.Brands, is AppRoute.Brand, is AppRoute.Product, is AppRoute.BrandCourse, is AppRoute.Job,
+            is AppRoute.Person, is AppRoute.PersonProject,
             -> Presentation.Push
 
             AppRoute.Settings, AppRoute.Preferences, AppRoute.Reminders, AppRoute.Profile, AppRoute.AboutYou,
@@ -585,7 +640,7 @@ val AppRoute.presentation: Presentation
             -> Presentation.Section(AppSection.Onboarding)
 
             is AppRoute.Session, is AppRoute.QuestionBlock, is AppRoute.Lesson,
-            is AppRoute.MistakePractice, is AppRoute.TestOut,
+            is AppRoute.MistakePractice, is AppRoute.TestOut, is AppRoute.SkillTest,
             is AppRoute.FocusTest, is AppRoute.PlacementTest, is AppRoute.LevelTest, is AppRoute.Challenge,
             is AppRoute.Checkpoint, is AppRoute.Essay, is AppRoute.WritingAnswer, is AppRoute.Mock, is AppRoute.MindMap,
             is AppRoute.MindMapStudy, is AppRoute.OwnMindMap, is AppRoute.PublicMindMap, is AppRoute.SharedMindMap,
@@ -621,8 +676,12 @@ val AppRoute.requirement: Requirement
             is AppRoute.Checkpoint, is AppRoute.Essay, is AppRoute.WritingAnswer, is AppRoute.Mock, is AppRoute.Pronunciation,
             is AppRoute.Call, is AppRoute.Conversation, is AppRoute.Explain,
             AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates, is AppRoute.MissionDone,
-            is AppRoute.Ask,
+            is AppRoute.Ask, is AppRoute.SkillTest,
             -> Requirement.Account
+
+            is AppRoute.Person -> if (username == null) Requirement.Account else Requirement.None
+
+            is AppRoute.PersonProject -> if (username == null) Requirement.Account else Requirement.None
 
             else -> Requirement.None
         }

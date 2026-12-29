@@ -4,6 +4,7 @@ import com.zoonk.android.data.AppleCallback
 import java.net.URI
 import java.net.URISyntaxException
 import java.net.URLDecoder
+import java.util.Locale
 import java.util.UUID
 
 /** Main's URLs as routes: App Links, and the paths the app's own content links (a buddy answer's `/session?block=…`). */
@@ -97,6 +98,11 @@ object AppLink {
         fragment: String?,
     ): AppRoute? {
         val session = query["session"]
+        if (path.firstOrNull() == "page") return personPage(null, path.drop(1), query["do"])
+        path.firstOrNull()?.takeIf { it.startsWith('@') && it.length > 1 }?.let { name ->
+            // A name is kept in small letters, whatever case a printed or typed address has.
+            return personPage(name.drop(1).lowercase(Locale.ROOT), path.drop(1), step = null)
+        }
 
         val (first, second, third) = path + List(maxOf(0, 3 - path.size)) { "" }
 
@@ -241,6 +247,16 @@ object AppLink {
                         AppRoute.PlacementTest(goalId = query["goal"])
                     }
 
+                    "skill-test" -> {
+                        AppRoute.SkillTest(
+                            courseId = query["course"],
+                            targetLanguage = query["language"],
+                            level = query["level"],
+                            profileSkillId = query["skill"],
+                            run = query["run"],
+                        )
+                    }
+
                     "level-test" -> {
                         AppRoute.LevelTest(goalId = query["goal"], testOut = query["testOut"] == "1")
                     }
@@ -329,6 +345,10 @@ object AppLink {
 
                     "pattern" -> {
                         AppRoute.Mistakes
+                    }
+
+                    "skill-test" -> {
+                        AppRoute.SkillTest(skillTestId = second)
                     }
 
                     "test-out" -> {
@@ -448,6 +468,23 @@ object AppLink {
             else -> {
                 null
             }
+        }
+    }
+
+    /** Main's `/@{username}` and what's under it, or the learner's own page at `/page`; its domain is set up on the web. */
+    private fun personPage(
+        username: String?,
+        rest: List<String>,
+        step: String?,
+    ): AppRoute? {
+        val tab = rest.firstOrNull()?.let { path -> PersonTab.entries.find { it.path == path } ?: return null }
+        val id = rest.getOrNull(1)
+        return when {
+            id == null -> AppRoute.Person(username, tab, step = PageStep.entries.find { it.asked == step })
+            rest.size > 2 || !uuid.matches(id) -> null
+            tab == PersonTab.Projects -> AppRoute.PersonProject(username, id.lowercase(Locale.ROOT))
+            tab == PersonTab.Skills -> AppRoute.Person(username, tab, skillId = id.lowercase(Locale.ROOT))
+            else -> null
         }
     }
 

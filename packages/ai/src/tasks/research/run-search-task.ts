@@ -77,14 +77,6 @@ export async function runSearchTask<T>({
     task,
   });
 
-  if (
-    result.steps.some((step) =>
-      step.content.some((part) => part.type === "tool-error" && part.toolName === "web_search"),
-    )
-  ) {
-    throw new Error("The web search failed");
-  }
-
   const hosts = collectSearchedHosts({
     sources: result.sources,
     toolOutputs: result.steps.flatMap((step): unknown[] =>
@@ -101,6 +93,7 @@ export async function runSearchTask<T>({
     searchCalls: result.steps
       .flatMap((step) => step.toolCalls)
       .filter((call) => call.providerExecuted).length,
+    steps: result.steps,
     usage: result.usage,
   };
 }

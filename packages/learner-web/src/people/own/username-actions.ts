@@ -23,13 +23,16 @@ export async function suggestUsernameAction(): Promise<string> {
 
 export async function saveUsernameAction(
   username: Unchecked<string>,
+  name?: Unchecked<string>,
 ): Promise<"failed" | "saved" | "taken"> {
-  if (typeof username !== "string") {
+  if (typeof username !== "string" || (name !== undefined && typeof name !== "string")) {
     await logRefusedInput("saveUsernameAction");
     return "failed";
   }
 
-  const { data: user, error } = await safeAsync(() => updateCurrentUser({ input: { username } }));
+  const { data: user, error } = await safeAsync(() =>
+    updateCurrentUser({ input: { name, username } }),
+  );
 
   if (getAuthError(error)?.code === "USERNAME_IS_ALREADY_TAKEN") {
     return "taken";

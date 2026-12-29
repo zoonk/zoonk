@@ -15,8 +15,9 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { MAX_PART_TEXT, MAX_PART_TITLE, PartDrawer } from "./part-drawer";
 import { useAddPart } from "./use-add-part";
+import { type SheetState, useSheets } from "./use-sheets";
 
-function StartCourseForm({ onClose }: { onClose: () => void }) {
+function StartCourseForm({ sheet }: { sheet: SheetState }) {
   const t = useExtracted();
   const language = useAppLocale();
   const { add, adding } = useAddPart();
@@ -46,7 +47,6 @@ function StartCourseForm({ onClose }: { onClose: () => void }) {
           </EnterButton>
         </div>
       }
-      onClose={onClose}
       onSubmit={() => {
         if (isComplete && !adding) {
           add({
@@ -57,6 +57,7 @@ function StartCourseForm({ onClose }: { onClose: () => void }) {
           });
         }
       }}
+      sheet={sheet}
       title={t("New course")}
     >
       <TextField
@@ -85,11 +86,11 @@ function StartCourseForm({ onClose }: { onClose: () => void }) {
 /** The quietest way to a new course: its first lesson opens empty, to write by hand. */
 export function StartCourseRow() {
   const t = useExtracted();
-  const [open, setOpen] = useState(false);
+  const { open, sheets } = useSheets();
 
   return (
     <>
-      <ListRowButton chevron onClick={() => setOpen(true)}>
+      <ListRowButton chevron aria-haspopup="dialog" onClick={() => open({})}>
         <ListRowIcon>
           <PencilIcon aria-hidden="true" />
         </ListRowIcon>
@@ -97,7 +98,9 @@ export function StartCourseRow() {
           <ListRowTitle>{t("Write it yourself")}</ListRowTitle>
         </ListRowContent>
       </ListRowButton>
-      {open && <StartCourseForm onClose={() => setOpen(false)} />}
+      {sheets.map(({ key, state }) => (
+        <StartCourseForm key={key} sheet={state} />
+      ))}
     </>
   );
 }

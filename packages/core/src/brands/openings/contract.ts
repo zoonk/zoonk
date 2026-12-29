@@ -129,6 +129,9 @@ export const brandOpeningSchema = openingIdentitySchema
         description:
           "The company pays for everyone who prepares for its jobs. Otherwise it takes the person's own Plus",
       }),
+    isSharedWithCompany: z
+      .boolean()
+      .meta({ description: "The company sees who prepares for it, as its subscription lets it" }),
     language: z
       .string()
       .nullable()

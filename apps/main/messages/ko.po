@@ -422,6 +422,7 @@ msgstr "{brand} 활용법 배우기"
 
 #. A search result's title for a company's open jobs. {brand} is its name.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/jobs/page.tsx
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/jobs/page.tsx
 msgctxt "xTKK7D"
 msgid "Jobs at {brand}"
 msgstr "{brand}의 채용 정보"
@@ -2024,6 +2025,12 @@ msgctxt "t84KFp"
 msgid "What you ask {brand} for"
 msgstr "{brand}에 요청한 내용"
 
+#. In the list of what a company sees about someone: which of its jobs they're getting ready for.
+#: src/app/[lang]/continue/page.tsx
+msgctxt "yE9Ib9"
+msgid "The jobs you prepare for"
+msgstr "준비 중인 모집 분야"
+
 #: src/app/[lang]/continue/page.tsx
 msgctxt "l4DAyZ"
 msgid "Your progress here"
@@ -2519,12 +2526,6 @@ msgstr "Zoonk에서 만든 코스"
 msgctxt "le8UtS"
 msgid "Is this your company?"
 msgstr "이 기업에서 일하시나요?"
-
-#. On the page of a company nobody runs yet, to someone who works there.
-#: src/components/brands/claim-link.tsx
-msgctxt "4obLf1"
-msgid "Claim this page"
-msgstr "페이지 소유자로 등록하기"
 
 #: src/components/brands/profile-menu-open.tsx
 msgctxt "OKhRC6"
@@ -3663,33 +3664,25 @@ msgctxt "marketing.3DMKvs"
 msgid "A passage from an essay and a suggestion for how to back up the argument."
 msgstr "에세이의 한 구절과 주장을 뒷받침하는 방법에 대한 제안."
 
+#. Describes a picture of an example person's page.
 #: src/components/marketing/features-wall.tsx
-#: src/components/marketing/solutions/career-change.tsx
+#: src/components/marketing/pages/personal-page-ideas.tsx
+#: src/components/marketing/solutions/career-show-it.tsx
+msgctxt "marketing.PsYnVi"
+msgid "A list of skills, with a check on the ones they passed a test for."
+msgstr "시험에 통과한 기술에 체크 표시가 있는 기술 목록"
+
+#. Describes a picture of an example person's page, with their jobs.
+#: src/components/marketing/features-wall.tsx
+#: src/components/marketing/pages/personal-page.tsx
+msgctxt "marketing.3oeb62"
+msgid "A data analyst’s page: where they worked and pictures of what they made."
+msgstr "데이터 분석가의 페이지: 일한 곳과 만든 것들의 이미지"
+
+#: src/components/marketing/features-wall.tsx
 msgctxt "marketing.kdu-Oo"
 msgid "A certificate of completion with the learner’s name."
 msgstr "학습자의 이름이 적힌 수료 인증서."
-
-#: src/components/marketing/features-wall.tsx
-msgctxt "marketing.fThFyt"
-msgid "Try one thing right now. No account needed."
-msgstr "지금 바로 하나 체험해 보세요. 계정은 필요 없어요."
-
-#: src/components/marketing/features-wall.tsx
-#: src/components/marketing/home-posters.tsx
-msgctxt "marketing.b7sKA3"
-msgid "A mind map of percent change, drawn on one page."
-msgstr "한 페이지에 담은 퍼센트 변화율 마인드맵."
-
-#: src/components/marketing/features-wall.tsx
-msgctxt "marketing.fWSnJE"
-msgid "A question explained step by step, as a short lesson."
-msgstr "문제를 단계별로 설명하는 짧은 레슨."
-
-#: src/components/marketing/features-wall.tsx
-#: src/components/marketing/solutions/career-change.tsx
-msgctxt "marketing.cXw8Th"
-msgid "The first lessons of a plan to become a data analyst."
-msgstr "데이터 분석가가 되기 위한 계획의 초반 레슨."
 
 #: src/components/marketing/hero-goal.tsx
 msgctxt "marketing.3GLH-d"
@@ -3808,6 +3801,12 @@ msgctxt "marketing.eC3oN0"
 msgid "percent change"
 msgstr "퍼센트 변화율"
 
+#: src/components/marketing/home-posters.tsx
+#: src/components/marketing/tools-wall.tsx
+msgctxt "marketing.b7sKA3"
+msgid "A mind map of percent change, drawn on one page."
+msgstr "한 페이지에 담은 퍼센트 변화율 마인드맵."
+
 #. The Career change page's headline, as a visitor changing careers would ask it.
 #: src/components/marketing/marketing-heroes.ts
 msgctxt "marketing.OWvbBp"
@@ -3868,6 +3867,12 @@ msgstr "오답이 해결될 때까지 복습하기"
 msgctxt "marketing.s-e5GB"
 msgid "Mock exams timed like the real one."
 msgstr "실제 시험처럼 시간을 재는 모의고사."
+
+#. The Personal page page's line on its share card: a page about the visitor, for other people to open.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.JTNKX_"
+msgid "Your own page: show what you can do."
+msgstr "내 페이지: 내가 할 수 있는 일을 보여 주세요."
 
 #. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
 #: src/components/marketing/marketing-heroes.ts
@@ -4106,6 +4111,18 @@ msgctxt "marketing.zP4GPk"
 msgid "Mock exams"
 msgstr "모의고사"
 
+#. The one line under Personal page in menus and cards: what somebody's own page shows other people.
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.2Iv4kV"
+msgid "Your work and what you can do"
+msgstr "내 일과 내가 할 수 있는 일"
+
+#. A feature's name, as people search for it: a page about one person, for others to open. A web page, not a settings profile.
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.KGbGs2"
+msgid "Personal page"
+msgstr "개인 페이지"
+
 #. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.2qzyma"
@@ -4288,9 +4305,7 @@ msgid "A beginner SQL certificate with the learner’s name and completion date.
 msgstr "학습자 이름과 완료 날짜가 적힌 초급 SQL 인증서."
 
 #. The Certificates page's headline: finish a course, then show its certificate. <em> marks the part on its own line.
-#. On the Career change page, over a certificate with the learner's name. <em> marks the part on its own line.
 #: src/components/marketing/pages/certificates.tsx
-#: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.TmFcAi"
 msgid "Finish it. <em>Show it.</em>"
 msgstr "끝내고. <em>보여 주세요.</em>"
@@ -4330,6 +4345,18 @@ msgstr "네. 각 인증서에 LinkedIn 프로필에 추가하는 버튼이 있�
 msgctxt "marketing.Tr436Y"
 msgid "Can I add it to LinkedIn?"
 msgstr "LinkedIn에 추가할 수 있나요?"
+
+#. Answers “Does it prove I know it?” on the Certificates page. “It” is the certificate, then the subject.
+#: src/components/marketing/pages/certificates.tsx
+msgctxt "marketing.bE4HTZ"
+msgid "It shows what you finished. To show you know it, take the test on your own, with no hints. Pass, and it has a check on your page."
+msgstr "완료한 내용을 보여 줘요. 내가 알고 있다는 걸 보여 주려면 힌트 없이 직접 테스트를 보세요. 통과하면 내 페이지에 체크 표시가 생겨요."
+
+#. On the Certificates page: whether a certificate proves somebody's knowledge.
+#: src/components/marketing/pages/certificates.tsx
+msgctxt "marketing.BId0cz"
+msgid "Does it prove I know it?"
+msgstr "이 인증서로 내가 아는 걸 증명할 수 있나요?"
 
 #. The Certificates page's problem, then what a certificate does. <back> marks the first sentence, drawn lighter.
 #: src/components/marketing/pages/certificates.tsx
@@ -4965,6 +4992,173 @@ msgstr "<back>실제 시험을 처음 치르는 날이</back> 그 시험을 처�
 msgctxt "marketing.NddFuf"
 msgid "Mock exams timed like the real exam | Zoonk"
 msgstr "실제 시험처럼 시간을 재는 모의고사 | Zoonk"
+
+#. On the Personal page page, over a skill with a check, which means the person passed a test of it. <em> marks the part on its own line.
+#: src/components/marketing/pages/personal-page-ideas.tsx
+msgctxt "marketing.0XBr2U"
+msgid "A check means <em>you passed.</em>"
+msgstr "체크 표시는 <em>통과했다는 뜻이에요.</em>"
+
+#. Under “A check means you passed.”
+#: src/components/marketing/pages/personal-page-ideas.tsx
+msgctxt "marketing.3BjfT7"
+msgid "Take a skill’s test on your own, with no hints. Pass, and anyone can open the check to see what it covered."
+msgstr "직접 힌트 없이 기술 테스트를 보세요. 통과하면 누구나 체크 표시를 열어 어떤 내용을 다뤘는지 볼 수 있어요."
+
+#. Describes a picture of the test behind a skill on somebody's page.
+#: src/components/marketing/pages/personal-page-ideas.tsx
+msgctxt "marketing.eJBoC1"
+msgid "A passed SQL test: the date, 20 questions, no hints and what it covered."
+msgstr "통과한 SQL 테스트: 날짜, 문제 20개, 힌트 없음, 테스트 범위"
+
+#. On the Personal page page, over somebody's projects and what they like. <em> marks the part on its own line.
+#: src/components/marketing/pages/personal-page-ideas.tsx
+msgctxt "marketing.Dt02ZV"
+msgid "More than <em>a job title.</em>"
+msgstr "직함을 넘어 <em>더 많은 것.</em>"
+
+#. Under “More than a job title.”
+#: src/components/marketing/pages/personal-page-ideas.tsx
+msgctxt "marketing.B52yvw"
+msgid "Show what you’ve made, with pictures, and what you like to read, watch, play and do."
+msgstr "만든 것을 사진과 함께 보여 주고, 읽고 보고 즐기고 하는 것도 알려 주세요."
+
+#. Describes a picture of an example person's page.
+#: src/components/marketing/pages/personal-page-ideas.tsx
+msgctxt "marketing.bMqdDw"
+msgid "Things they made, each with a picture and a line about it."
+msgstr "만든 것들, 각각 이미지와 설명 한 줄"
+
+#. Describes a picture of an example person's page.
+#: src/components/marketing/pages/personal-page-ideas.tsx
+msgctxt "marketing.CE4O35"
+msgid "What they like: novels, records, chess and baking."
+msgstr "좋아하는 것: 소설, 음반, 체스, 베이킹"
+
+#. On the Personal page page: over a list of what somebody shows on their page, each thing with a switch. <em> marks the part on its own line.
+#: src/components/marketing/pages/personal-page-ideas.tsx
+msgctxt "marketing.UMxexD"
+msgid "You choose <em>what shows.</em>"
+msgstr "무엇을 보여 줄지 <em>직접 선택해요.</em>"
+
+#. Under “You choose what shows.” The file is their CV.
+#: src/components/marketing/pages/personal-page-ideas.tsx
+msgctxt "marketing.4uWm45"
+msgid "Add your CV and we fill in your page, or write it yourself. Nobody sees it until you publish it."
+msgstr "이력서를 추가하면 페이지를 채워 드려요. 직접 작성해도 돼요. 페이지를 공개하기 전까지는 아무도 볼 수 없어요."
+
+#. Describes a picture of what somebody chooses to show on their page.
+#: src/components/marketing/pages/personal-page-ideas.tsx
+msgctxt "marketing.ygDy-4"
+msgid "Where they worked and what they can do, each with a switch, two of them off."
+msgstr "일한 곳과 할 수 있는 일, 각각 표시 여부를 바꾸는 스위치가 있고 두 개는 꺼져 있어요."
+
+#. On the Personal page page, over a code that opens the page when somebody scans it. <em> marks the part on its own line.
+#: src/components/marketing/pages/personal-page-ideas.tsx
+msgctxt "marketing.QmHB1p"
+msgid "Hand it over <em>in one scan.</em>"
+msgstr "한 번 스캔하면 <em>바로 보여 줄 수 있어요.</em>"
+
+#. Under “Hand it over in one scan.”: two ways to give somebody the page.
+#: src/components/marketing/pages/personal-page-ideas.tsx
+msgctxt "marketing.ZRUovb"
+msgid "Hold up the code when you meet someone, or send the link."
+msgstr "누군가를 만나면 코드를 보여 주거나 링크를 보내세요."
+
+#. Describes a picture: a code to scan with a phone's camera.
+#: src/components/marketing/pages/personal-page-ideas.tsx
+msgctxt "marketing.82LxrZ"
+msgid "A name, what they do for a living and a code that opens the page."
+msgstr "이름, 하는 일, 페이지를 여는 QR 코드"
+
+#. Answers “Can I use it as my resume?”
+#: src/components/marketing/pages/personal-page-questions.ts
+msgctxt "marketing.8Vo_vw"
+msgid "Yes. Send the link instead of a file. It opens on any phone or computer, no account needed, and shows your latest changes."
+msgstr "네. 파일 대신 링크를 보내세요. 계정이 없어도 어떤 휴대폰이나 컴퓨터에서든 열리고, 최근에 수정한 내용도 보여 줘요."
+
+#. On the Personal page page. Use your country's everyday word for a resume or CV.
+#: src/components/marketing/pages/personal-page-questions.ts
+msgctxt "marketing.CuMz21"
+msgid "Can I use it as my resume?"
+msgstr "이걸 이력서로 쓸 수 있나요?"
+
+#. Answers “Do I need a subscription?” on the Personal page page. Addresses: “zoonk.com/@” never changes; in “name.zoonk.me”, “name” stands for the person’s name and the rest never changes.
+#: src/components/marketing/pages/personal-page-questions.ts
+msgctxt "marketing.9FuVZA"
+msgid "No. Your page is at zoonk.com/@ and your username. With a subscription it also has an address of its own: name.zoonk.me, or a domain you own."
+msgstr "아니요. 내 페이지 주소는 zoonk.com/@와 사용자 이름이에요. 구독하면 name.zoonk.me 같은 전용 주소나 내가 소유한 도메인도 쓸 수 있어요."
+
+#. On the Personal page page: whether having a page takes paying.
+#: src/components/marketing/pages/personal-page-questions.ts
+msgctxt "marketing.5ZMNpn"
+msgid "Do I need a subscription?"
+msgstr "구독해야 하나요?"
+
+#. Answers “Can I take a test on something I learned elsewhere?” “It” is a skill.
+#: src/components/marketing/pages/personal-page-questions.ts
+msgctxt "marketing.rK7P5o"
+msgid "Yes, if we have a course on it. Add it to your page, pick your level and take the test."
+msgstr "네, 해당 기술을 다루는 코스가 있다면요. 페이지에 추가하고 레벨을 선택한 다음 테스트를 보세요."
+
+#. On the Personal page page: a skill learned outside Zoonk.
+#: src/components/marketing/pages/personal-page-questions.ts
+msgctxt "marketing.v6UG7R"
+msgid "Can I take a test on something I learned elsewhere?"
+msgstr "다른 곳에서 배운 기술도 테스트할 수 있나요?"
+
+#. Answers “Do you keep my CV?”
+#: src/components/marketing/pages/personal-page-questions.ts
+msgctxt "marketing.fWjij6"
+msgid "No. We read it once to fill in your page, and don’t keep the file."
+msgstr "아니요. 페이지를 채우려고 이력서를 한 번 읽고 파일은 보관하지 않아요."
+
+#: src/components/marketing/pages/personal-page-questions.ts
+msgctxt "marketing.qal0Ca"
+msgid "Do you keep my CV?"
+msgstr "제 이력서를 보관하나요?"
+
+#. [personal-page] The Personal page page's button: the visitor starts a page about themselves, for other people to open.
+#: src/components/marketing/pages/personal-page.tsx
+msgctxt "marketing.c2s1ik"
+msgid "Make your page"
+msgstr "페이지 만들기"
+
+#. Under “Show what you can do.”: what somebody's own page has, the page other people open at their address.
+#: src/components/marketing/pages/personal-page.tsx
+msgctxt "marketing.9tDPyD"
+msgid "One page with your work, what you’ve made, what you know and what you like."
+msgstr "내 일, 만든 것, 아는 것, 좋아하는 것을 한 페이지에 담아요."
+
+#. The Personal page page's headline: a page that shows other people what the visitor can do. <em> marks the part on its own line.
+#: src/components/marketing/pages/personal-page.tsx
+msgctxt "marketing.nxQ55W"
+msgid "Show what <em>you can do.</em>"
+msgstr "내가 할 수 있는 일을 <em>보여 주세요.</em>"
+
+#. The Personal page page's last question, over the box where a visitor types their goal: something new to learn, to show on their page. <em> marks the part on its own line.
+#: src/components/marketing/pages/personal-page.tsx
+msgctxt "marketing.49vJSY"
+msgid "What will you <em>add next?</em>"
+msgstr "다음엔 무엇을 <em>추가할까요?</em>"
+
+#. The Personal page page in search results. Use the words people search for in your country for a resume and a portfolio.
+#: src/components/marketing/pages/personal-page.tsx
+msgctxt "marketing.T2KW8w"
+msgid "An online resume and portfolio in one: your work, what you’ve made and what you can do. Pass a test and a skill gets a check. Fill it in from your CV. Start free."
+msgstr "온라인 이력서와 포트폴리오를 한곳에: 내 일, 만든 것, 할 수 있는 일. 테스트를 통과하면 기술에 체크 표시가 생겨요. 이력서로 페이지를 채워 보세요. 무료로 시작하세요."
+
+#. The Personal page page's problem, then its answer. <back> marks the first sentence, drawn lighter. “It” is the skill: a test shows they have it.
+#: src/components/marketing/pages/personal-page.tsx
+msgctxt "marketing.rZvCMC"
+msgid "<back>Anyone can type a skill into a list.</back> Here, you can prove it."
+msgstr "<back>누구나 기술을 목록에 적을 수 있어요.</back> 여기서는 실력을 증명할 수 있어요."
+
+#. The Personal page page's title in search results. “Tested” skills are ones the person passed a test for. Use the words people search for in your country for an online resume.
+#: src/components/marketing/pages/personal-page.tsx
+msgctxt "marketing.iYvpL9"
+msgid "Personal page: an online resume with tested skills | Zoonk"
+msgstr "개인 페이지: 테스트를 통과한 기술을 담은 온라인 이력서 | Zoonk"
 
 #. A learner's question to the tutor, in a big chat bubble on the Personal tutor page: a percent change is divided by the starting number.
 #: src/components/marketing/pages/personal-tutor.tsx
@@ -6236,6 +6430,12 @@ msgctxt "marketing.uRA1-p"
 msgid "become a project manager"
 msgstr "프로젝트 매니저 되기"
 
+#: src/components/marketing/solutions/career-change.tsx
+#: src/components/marketing/tools-wall.tsx
+msgctxt "marketing.cXw8Th"
+msgid "The first lessons of a plan to become a data analyst."
+msgstr "데이터 분석가가 되기 위한 계획의 초반 레슨."
+
 #. The Career change page's headline. <em> marks the part on its own line.
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.cx1Dtp"
@@ -6335,11 +6535,6 @@ msgid "A short test passed, and the lessons it lets you skip."
 msgstr "짧은 테스트에 통과해 건너뛸 수 있는 레슨."
 
 #: src/components/marketing/solutions/career-change.tsx
-msgctxt "marketing.jD9iFn"
-msgid "A certificate with your name on it, on a page you can share."
-msgstr "이름이 적힌 인증서를 받아 공유할 수 있어요."
-
-#: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.GZLc4o"
 msgid "Any career you can study toward, such as data analysis, design, programming, marketing or nursing. Tell us the job and we build the plan around what it asks for."
 msgstr "데이터 분석, 디자인, 프로그래밍, 마케팅, 간호처럼 공부해서 준비할 수 있는 직무라면 무엇이든 가능해요. 원하는 직무를 알려 주시면 필요한 내용에 맞춰 계획을 만들어요."
@@ -6363,6 +6558,24 @@ msgstr "이걸로 취업할 수 있을까요?"
 msgctxt "marketing.BRfbGK"
 msgid "Career change: a study plan for the job you want | Zoonk"
 msgstr "직무 전환: 원하는 직무를 위한 학습 계획 | Zoonk"
+
+#. On the Career change page, over a company's job and the skills of somebody who learned what it asks for. “It” is what the job asks for. <em> marks the part on its own line.
+#: src/components/marketing/solutions/career-show-it.tsx
+msgctxt "marketing.yKh4Xd"
+msgid "Learn it. <em>Then show it.</em>"
+msgstr "배운 뒤 <em>직접 보여 주세요.</em>"
+
+#. Under “Learn it. Then show it.” The job is a company's opening on Zoonk; the page is the visitor's own.
+#: src/components/marketing/solutions/career-show-it.tsx
+msgctxt "marketing.C4p3sZ"
+msgid "A company’s job on Zoonk shows which lessons teach what it asks for. Pass a skill’s test, and it gets a check on your page."
+msgstr "Zoonk의 기업 채용 공고에는 어떤 레슨에서 필요한 내용을 배우는지 나와요. 기술 테스트를 통과하면 내 페이지에 체크 표시가 생겨요."
+
+#. Describes a picture of a company's job opening.
+#: src/components/marketing/solutions/career-show-it.tsx
+msgctxt "marketing.mguJ8P"
+msgid "A data analyst job: what’s learned already has a check, and the rest says how many lessons teach it."
+msgstr "데이터 분석가 채용 공고: 이미 배운 내용에는 체크 표시가 있고, 나머지에는 가르쳐 주는 레슨 수가 표시돼요."
 
 #. {exams} lists exams people in the reader's country study for.
 #: src/components/marketing/solutions/exam-prep.tsx
@@ -6783,6 +6996,16 @@ msgctxt "marketing.6ynLKW"
 msgid "School and college: a study plan from your class material | Zoonk"
 msgstr "중고등학교와 대학: 내 수업 자료로 세우는 학습 계획 | Zoonk"
 
+#: src/components/marketing/tools-wall.tsx
+msgctxt "marketing.fThFyt"
+msgid "Try one thing right now. No account needed."
+msgstr "지금 바로 하나 체험해 보세요. 계정은 필요 없어요."
+
+#: src/components/marketing/tools-wall.tsx
+msgctxt "marketing.fWSnJE"
+msgid "A question explained step by step, as a short lesson."
+msgstr "문제를 단계별로 설명하는 짧은 레슨."
+
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.cKqq4z"
 msgid "We couldn’t send a code. Try again."
@@ -7035,6 +7258,12 @@ msgstr "{count, plural, other {내 학습 자료: 하루 파일 #개}}"
 msgctxt "E9_1-q"
 msgid "{feature}, with fewer calls than Plus"
 msgstr "Plus보다 이용 횟수가 적은 {feature}"
+
+#. What a learner without Plus gets: a page other people can open to read about their work. “zoonk.com/@” never changes; their username comes after it.
+#: src/components/pricing/plus-questions.tsx
+msgctxt "-sFUco"
+msgid "A page about you, at zoonk.com/@ and your username"
+msgstr "내 일을 소개하는 페이지, zoonk.com/@와 사용자 이름"
 
 #: src/components/pricing/plus-questions.tsx
 msgctxt "oR4oM-"

@@ -114,6 +114,7 @@ fun PrivacyScreen(
         }
 
         SharedCompanies(app)
+        BlockedPeople(app)
         signedIn?.let { YourData(app, navigator, it) }
     }
 }

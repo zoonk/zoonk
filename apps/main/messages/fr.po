@@ -422,6 +422,7 @@ msgstr "Apprendre à utiliser {brand}"
 
 #. A search result's title for a company's open jobs. {brand} is its name.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/jobs/page.tsx
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/jobs/page.tsx
 msgctxt "xTKK7D"
 msgid "Jobs at {brand}"
 msgstr "Offres d’emploi chez {brand}"
@@ -2024,6 +2025,12 @@ msgctxt "t84KFp"
 msgid "What you ask {brand} for"
 msgstr "Ce que tu demandes à {brand}"
 
+#. In the list of what a company sees about someone: which of its jobs they're getting ready for.
+#: src/app/[lang]/continue/page.tsx
+msgctxt "yE9Ib9"
+msgid "The jobs you prepare for"
+msgstr "Les offres d’emploi auxquelles tu te prépares"
+
 #: src/app/[lang]/continue/page.tsx
 msgctxt "l4DAyZ"
 msgid "Your progress here"
@@ -2519,12 +2526,6 @@ msgstr "Cours créés par Zoonk"
 msgctxt "le8UtS"
 msgid "Is this your company?"
 msgstr "Tu travailles pour cette entreprise ?"
-
-#. On the page of a company nobody runs yet, to someone who works there.
-#: src/components/brands/claim-link.tsx
-msgctxt "4obLf1"
-msgid "Claim this page"
-msgstr "Revendiquer cette page"
 
 #: src/components/brands/profile-menu-open.tsx
 msgctxt "OKhRC6"
@@ -3663,33 +3664,25 @@ msgctxt "marketing.3DMKvs"
 msgid "A passage from an essay and a suggestion for how to back up the argument."
 msgstr "Un extrait de rédaction et une suggestion pour étayer l’argument."
 
+#. Describes a picture of an example person's page.
 #: src/components/marketing/features-wall.tsx
-#: src/components/marketing/solutions/career-change.tsx
+#: src/components/marketing/pages/personal-page-ideas.tsx
+#: src/components/marketing/solutions/career-show-it.tsx
+msgctxt "marketing.PsYnVi"
+msgid "A list of skills, with a check on the ones they passed a test for."
+msgstr "Une liste de compétences, avec une coche à côté de celles pour lesquelles la personne a réussi un test."
+
+#. Describes a picture of an example person's page, with their jobs.
+#: src/components/marketing/features-wall.tsx
+#: src/components/marketing/pages/personal-page.tsx
+msgctxt "marketing.3oeb62"
+msgid "A data analyst’s page: where they worked and pictures of what they made."
+msgstr "La page d’un analyste de données : ses expériences professionnelles et des photos de ses réalisations."
+
+#: src/components/marketing/features-wall.tsx
 msgctxt "marketing.kdu-Oo"
 msgid "A certificate of completion with the learner’s name."
 msgstr "Un certificat de réussite avec le nom de la personne qui apprend."
-
-#: src/components/marketing/features-wall.tsx
-msgctxt "marketing.fThFyt"
-msgid "Try one thing right now. No account needed."
-msgstr "Essaie tout de suite. Pas besoin de compte."
-
-#: src/components/marketing/features-wall.tsx
-#: src/components/marketing/home-posters.tsx
-msgctxt "marketing.b7sKA3"
-msgid "A mind map of percent change, drawn on one page."
-msgstr "Une carte mentale sur la variation en pourcentage, sur une seule page."
-
-#: src/components/marketing/features-wall.tsx
-msgctxt "marketing.fWSnJE"
-msgid "A question explained step by step, as a short lesson."
-msgstr "Une question expliquée étape par étape dans une courte leçon."
-
-#: src/components/marketing/features-wall.tsx
-#: src/components/marketing/solutions/career-change.tsx
-msgctxt "marketing.cXw8Th"
-msgid "The first lessons of a plan to become a data analyst."
-msgstr "Les premières leçons d’un plan pour devenir analyste de données."
 
 #: src/components/marketing/hero-goal.tsx
 msgctxt "marketing.3GLH-d"
@@ -3808,6 +3801,12 @@ msgctxt "marketing.eC3oN0"
 msgid "percent change"
 msgstr "variation en pourcentage"
 
+#: src/components/marketing/home-posters.tsx
+#: src/components/marketing/tools-wall.tsx
+msgctxt "marketing.b7sKA3"
+msgid "A mind map of percent change, drawn on one page."
+msgstr "Une carte mentale sur la variation en pourcentage, sur une seule page."
+
 #. The Career change page's headline, as a visitor changing careers would ask it.
 #: src/components/marketing/marketing-heroes.ts
 msgctxt "marketing.OWvbBp"
@@ -3868,6 +3867,12 @@ msgstr "Révise chaque erreur jusqu’à ce qu’elle soit corrigée."
 msgctxt "marketing.s-e5GB"
 msgid "Mock exams timed like the real one."
 msgstr "Des examens blancs chronométrés comme le vrai examen."
+
+#. The Personal page page's line on its share card: a page about the visitor, for other people to open.
+#: src/components/marketing/marketing-heroes.ts
+msgctxt "marketing.JTNKX_"
+msgid "Your own page: show what you can do."
+msgstr "Ta page perso : montre ce que tu sais faire."
 
 #. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
 #: src/components/marketing/marketing-heroes.ts
@@ -4106,6 +4111,18 @@ msgctxt "marketing.zP4GPk"
 msgid "Mock exams"
 msgstr "Examens blancs"
 
+#. The one line under Personal page in menus and cards: what somebody's own page shows other people.
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.2Iv4kV"
+msgid "Your work and what you can do"
+msgstr "Ton travail et ce que tu sais faire"
+
+#. A feature's name, as people search for it: a page about one person, for others to open. A web page, not a settings profile.
+#: src/components/marketing/marketing-names.ts
+msgctxt "marketing.KGbGs2"
+msgid "Personal page"
+msgstr "Page personnelle"
+
 #. The personal tutor: in a lesson, the learner asks about the exercise on screen. “The question you're on” means that exercise, so don't write “ask a question about the question”: say “the exercise you're answering” or “where you're stuck”.
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.2qzyma"
@@ -4288,9 +4305,7 @@ msgid "A beginner SQL certificate with the learner’s name and completion date.
 msgstr "Un certificat SQL pour débutant avec le nom de l’élève et la date d’obtention."
 
 #. The Certificates page's headline: finish a course, then show its certificate. <em> marks the part on its own line.
-#. On the Career change page, over a certificate with the learner's name. <em> marks the part on its own line.
 #: src/components/marketing/pages/certificates.tsx
-#: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.TmFcAi"
 msgid "Finish it. <em>Show it.</em>"
 msgstr "Termine-le. <em>Montre-le.</em>"
@@ -4330,6 +4345,18 @@ msgstr "Oui. Chaque certificat comporte un bouton pour l’ajouter à ton profil
 msgctxt "marketing.Tr436Y"
 msgid "Can I add it to LinkedIn?"
 msgstr "Puis-je l’ajouter à LinkedIn ?"
+
+#. Answers “Does it prove I know it?” on the Certificates page. “It” is the certificate, then the subject.
+#: src/components/marketing/pages/certificates.tsx
+msgctxt "marketing.bE4HTZ"
+msgid "It shows what you finished. To show you know it, take the test on your own, with no hints. Pass, and it has a check on your page."
+msgstr "Elle montre ce que tu as terminé. Pour montrer que tu connais la matière, passe le test sans aide. Si tu le réussis, une coche apparaît sur ta page."
+
+#. On the Certificates page: whether a certificate proves somebody's knowledge.
+#: src/components/marketing/pages/certificates.tsx
+msgctxt "marketing.BId0cz"
+msgid "Does it prove I know it?"
+msgstr "Est-ce que ça prouve que je connais la matière ?"
 
 #. The Certificates page's problem, then what a certificate does. <back> marks the first sentence, drawn lighter.
 #: src/components/marketing/pages/certificates.tsx
@@ -4965,6 +4992,173 @@ msgstr "<back>La première fois que tu passes l’examen réel</back> ne devrait
 msgctxt "marketing.NddFuf"
 msgid "Mock exams timed like the real exam | Zoonk"
 msgstr "Des examens blancs chronométrés comme le vrai examen | Zoonk"
+
+#. On the Personal page page, over a skill with a check, which means the person passed a test of it. <em> marks the part on its own line.
+#: src/components/marketing/pages/personal-page-ideas.tsx
+msgctxt "marketing.0XBr2U"
+msgid "A check means <em>you passed.</em>"
+msgstr "Une coche signifie <em>que tu as réussi.</em>"
+
+#. Under “A check means you passed.”
+#: src/components/marketing/pages/personal-page-ideas.tsx
+msgctxt "marketing.3BjfT7"
+msgid "Take a skill’s test on your own, with no hints. Pass, and anyone can open the check to see what it covered."
+msgstr "Passe le test d’une compétence sans aide. Si tu le réussis, tout le monde peut ouvrir la coche pour voir ce qu’il évaluait."
+
+#. Describes a picture of the test behind a skill on somebody's page.
+#: src/components/marketing/pages/personal-page-ideas.tsx
+msgctxt "marketing.eJBoC1"
+msgid "A passed SQL test: the date, 20 questions, no hints and what it covered."
+msgstr "Un test SQL réussi : la date, 20 questions, aucune aide et les compétences évaluées."
+
+#. On the Personal page page, over somebody's projects and what they like. <em> marks the part on its own line.
+#: src/components/marketing/pages/personal-page-ideas.tsx
+msgctxt "marketing.Dt02ZV"
+msgid "More than <em>a job title.</em>"
+msgstr "Bien plus qu’<em>un intitulé de poste.</em>"
+
+#. Under “More than a job title.”
+#: src/components/marketing/pages/personal-page-ideas.tsx
+msgctxt "marketing.B52yvw"
+msgid "Show what you’ve made, with pictures, and what you like to read, watch, play and do."
+msgstr "Montre ce que tu as créé, avec des photos, et ce que tu aimes lire, regarder, écouter et faire."
+
+#. Describes a picture of an example person's page.
+#: src/components/marketing/pages/personal-page-ideas.tsx
+msgctxt "marketing.bMqdDw"
+msgid "Things they made, each with a picture and a line about it."
+msgstr "Des créations, chacune avec une photo et une phrase pour la présenter."
+
+#. Describes a picture of an example person's page.
+#: src/components/marketing/pages/personal-page-ideas.tsx
+msgctxt "marketing.CE4O35"
+msgid "What they like: novels, records, chess and baking."
+msgstr "Ses goûts : les romans, les vinyles, les échecs et la pâtisserie."
+
+#. On the Personal page page: over a list of what somebody shows on their page, each thing with a switch. <em> marks the part on its own line.
+#: src/components/marketing/pages/personal-page-ideas.tsx
+msgctxt "marketing.UMxexD"
+msgid "You choose <em>what shows.</em>"
+msgstr "Tu choisis <em>ce qui s’affiche.</em>"
+
+#. Under “You choose what shows.” The file is their CV.
+#: src/components/marketing/pages/personal-page-ideas.tsx
+msgctxt "marketing.4uWm45"
+msgid "Add your CV and we fill in your page, or write it yourself. Nobody sees it until you publish it."
+msgstr "Ajoute ton CV et on complète ta page, ou écris-la toi-même. Personne ne la voit avant que tu la publies."
+
+#. Describes a picture of what somebody chooses to show on their page.
+#: src/components/marketing/pages/personal-page-ideas.tsx
+msgctxt "marketing.ygDy-4"
+msgid "Where they worked and what they can do, each with a switch, two of them off."
+msgstr "Les postes occupés et les compétences, avec un interrupteur pour chacun, dont deux sont désactivés."
+
+#. On the Personal page page, over a code that opens the page when somebody scans it. <em> marks the part on its own line.
+#: src/components/marketing/pages/personal-page-ideas.tsx
+msgctxt "marketing.QmHB1p"
+msgid "Hand it over <em>in one scan.</em>"
+msgstr "Transmets-la <em>en un scan.</em>"
+
+#. Under “Hand it over in one scan.”: two ways to give somebody the page.
+#: src/components/marketing/pages/personal-page-ideas.tsx
+msgctxt "marketing.ZRUovb"
+msgid "Hold up the code when you meet someone, or send the link."
+msgstr "Présente le code quand tu rencontres quelqu’un, ou envoie le lien."
+
+#. Describes a picture: a code to scan with a phone's camera.
+#: src/components/marketing/pages/personal-page-ideas.tsx
+msgctxt "marketing.82LxrZ"
+msgid "A name, what they do for a living and a code that opens the page."
+msgstr "Un nom, le métier exercé et un code qui ouvre la page."
+
+#. Answers “Can I use it as my resume?”
+#: src/components/marketing/pages/personal-page-questions.ts
+msgctxt "marketing.8Vo_vw"
+msgid "Yes. Send the link instead of a file. It opens on any phone or computer, no account needed, and shows your latest changes."
+msgstr "Oui. Envoie le lien au lieu d’un fichier. La page s’ouvre sur n’importe quel téléphone ou ordinateur, sans compte, et affiche tes dernières modifications."
+
+#. On the Personal page page. Use your country's everyday word for a resume or CV.
+#: src/components/marketing/pages/personal-page-questions.ts
+msgctxt "marketing.CuMz21"
+msgid "Can I use it as my resume?"
+msgstr "Est-ce que je peux m’en servir comme CV ?"
+
+#. Answers “Do I need a subscription?” on the Personal page page. Addresses: “zoonk.com/@” never changes; in “name.zoonk.me”, “name” stands for the person’s name and the rest never changes.
+#: src/components/marketing/pages/personal-page-questions.ts
+msgctxt "marketing.9FuVZA"
+msgid "No. Your page is at zoonk.com/@ and your username. With a subscription it also has an address of its own: name.zoonk.me, or a domain you own."
+msgstr "Non. Ta page est accessible à zoonk.com/@ suivi de ton nom d’utilisateur. Avec une formule, elle a aussi sa propre adresse : name.zoonk.me, ou un domaine qui t’appartient."
+
+#. On the Personal page page: whether having a page takes paying.
+#: src/components/marketing/pages/personal-page-questions.ts
+msgctxt "marketing.5ZMNpn"
+msgid "Do I need a subscription?"
+msgstr "Est-ce que j’ai besoin d’une formule ?"
+
+#. Answers “Can I take a test on something I learned elsewhere?” “It” is a skill.
+#: src/components/marketing/pages/personal-page-questions.ts
+msgctxt "marketing.rK7P5o"
+msgid "Yes, if we have a course on it. Add it to your page, pick your level and take the test."
+msgstr "Oui, si on propose un cours sur cette compétence. Ajoute-la à ta page, choisis ton niveau et passe le test."
+
+#. On the Personal page page: a skill learned outside Zoonk.
+#: src/components/marketing/pages/personal-page-questions.ts
+msgctxt "marketing.v6UG7R"
+msgid "Can I take a test on something I learned elsewhere?"
+msgstr "Est-ce que je peux passer un test sur une compétence apprise ailleurs ?"
+
+#. Answers “Do you keep my CV?”
+#: src/components/marketing/pages/personal-page-questions.ts
+msgctxt "marketing.fWjij6"
+msgid "No. We read it once to fill in your page, and don’t keep the file."
+msgstr "Non. On le lit une fois pour remplir ta page, puis on ne garde pas le fichier."
+
+#: src/components/marketing/pages/personal-page-questions.ts
+msgctxt "marketing.qal0Ca"
+msgid "Do you keep my CV?"
+msgstr "Est-ce que vous gardez mon CV ?"
+
+#. [personal-page] The Personal page page's button: the visitor starts a page about themselves, for other people to open.
+#: src/components/marketing/pages/personal-page.tsx
+msgctxt "marketing.c2s1ik"
+msgid "Make your page"
+msgstr "Créer ta page"
+
+#. Under “Show what you can do.”: what somebody's own page has, the page other people open at their address.
+#: src/components/marketing/pages/personal-page.tsx
+msgctxt "marketing.9tDPyD"
+msgid "One page with your work, what you’ve made, what you know and what you like."
+msgstr "Une page avec ton travail, tes créations, tes connaissances et tes goûts."
+
+#. The Personal page page's headline: a page that shows other people what the visitor can do. <em> marks the part on its own line.
+#: src/components/marketing/pages/personal-page.tsx
+msgctxt "marketing.nxQ55W"
+msgid "Show what <em>you can do.</em>"
+msgstr "Montre <em>ce que tu sais faire.</em>"
+
+#. The Personal page page's last question, over the box where a visitor types their goal: something new to learn, to show on their page. <em> marks the part on its own line.
+#: src/components/marketing/pages/personal-page.tsx
+msgctxt "marketing.49vJSY"
+msgid "What will you <em>add next?</em>"
+msgstr "Qu’est-ce que tu vas <em>ajouter ensuite ?</em>"
+
+#. The Personal page page in search results. Use the words people search for in your country for a resume and a portfolio.
+#: src/components/marketing/pages/personal-page.tsx
+msgctxt "marketing.T2KW8w"
+msgid "An online resume and portfolio in one: your work, what you’ve made and what you can do. Pass a test and a skill gets a check. Fill it in from your CV. Start free."
+msgstr "Un CV et un portfolio en ligne : ton travail, tes créations et ce que tu sais faire. Réussis un test et une coche apparaît à côté de la compétence. Remplis ta page avec ton CV. Commence gratuitement."
+
+#. The Personal page page's problem, then its answer. <back> marks the first sentence, drawn lighter. “It” is the skill: a test shows they have it.
+#: src/components/marketing/pages/personal-page.tsx
+msgctxt "marketing.rZvCMC"
+msgid "<back>Anyone can type a skill into a list.</back> Here, you can prove it."
+msgstr "<back>Tout le monde peut ajouter une compétence à une liste.</back> Ici, tu peux le prouver."
+
+#. The Personal page page's title in search results. “Tested” skills are ones the person passed a test for. Use the words people search for in your country for an online resume.
+#: src/components/marketing/pages/personal-page.tsx
+msgctxt "marketing.iYvpL9"
+msgid "Personal page: an online resume with tested skills | Zoonk"
+msgstr "Page personnelle : un CV en ligne avec des compétences évaluées | Zoonk"
 
 #. A learner's question to the tutor, in a big chat bubble on the Personal tutor page: a percent change is divided by the starting number.
 #: src/components/marketing/pages/personal-tutor.tsx
@@ -6236,6 +6430,12 @@ msgctxt "marketing.uRA1-p"
 msgid "become a project manager"
 msgstr "devenir chef de projet"
 
+#: src/components/marketing/solutions/career-change.tsx
+#: src/components/marketing/tools-wall.tsx
+msgctxt "marketing.cXw8Th"
+msgid "The first lessons of a plan to become a data analyst."
+msgstr "Les premières leçons d’un plan pour devenir analyste de données."
+
 #. The Career change page's headline. <em> marks the part on its own line.
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.cx1Dtp"
@@ -6335,11 +6535,6 @@ msgid "A short test passed, and the lessons it lets you skip."
 msgstr "Un test rapide réussi et les leçons qu’il te permet de sauter."
 
 #: src/components/marketing/solutions/career-change.tsx
-msgctxt "marketing.jD9iFn"
-msgid "A certificate with your name on it, on a page you can share."
-msgstr "Un certificat à ton nom, sur une page que tu peux partager."
-
-#: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.GZLc4o"
 msgid "Any career you can study toward, such as data analysis, design, programming, marketing or nursing. Tell us the job and we build the plan around what it asks for."
 msgstr "Tu peux te former à n’importe quel métier, par exemple dans l’analyse de données, le design, la programmation, le marketing ou les soins infirmiers. Dis-nous quel métier tu vises et nous créons un plan adapté à ses exigences."
@@ -6363,6 +6558,24 @@ msgstr "Est-ce que ça peut m’aider à trouver un emploi ?"
 msgctxt "marketing.BRfbGK"
 msgid "Career change: a study plan for the job you want | Zoonk"
 msgstr "Reconversion professionnelle : un plan d’étude pour le métier que tu veux | Zoonk"
+
+#. On the Career change page, over a company's job and the skills of somebody who learned what it asks for. “It” is what the job asks for. <em> marks the part on its own line.
+#: src/components/marketing/solutions/career-show-it.tsx
+msgctxt "marketing.yKh4Xd"
+msgid "Learn it. <em>Then show it.</em>"
+msgstr "Apprends-le. <em>Puis montre-le.</em>"
+
+#. Under “Learn it. Then show it.” The job is a company's opening on Zoonk; the page is the visitor's own.
+#: src/components/marketing/solutions/career-show-it.tsx
+msgctxt "marketing.C4p3sZ"
+msgid "A company’s job on Zoonk shows which lessons teach what it asks for. Pass a skill’s test, and it gets a check on your page."
+msgstr "Une offre d’emploi sur Zoonk indique quelles leçons enseignent les compétences demandées. Réussis le test d’une compétence et une coche apparaît sur ta page."
+
+#. Describes a picture of a company's job opening.
+#: src/components/marketing/solutions/career-show-it.tsx
+msgctxt "marketing.mguJ8P"
+msgid "A data analyst job: what’s learned already has a check, and the rest says how many lessons teach it."
+msgstr "Une offre d’emploi d’analyste de données : les compétences déjà acquises ont une coche, et les autres indiquent combien de leçons les enseignent."
 
 #. {exams} lists exams people in the reader's country study for.
 #: src/components/marketing/solutions/exam-prep.tsx
@@ -6783,6 +6996,16 @@ msgctxt "marketing.6ynLKW"
 msgid "School and college: a study plan from your class material | Zoonk"
 msgstr "Collège, lycée et université : un plan à partir de tes supports de cours | Zoonk"
 
+#: src/components/marketing/tools-wall.tsx
+msgctxt "marketing.fThFyt"
+msgid "Try one thing right now. No account needed."
+msgstr "Essaie tout de suite. Pas besoin de compte."
+
+#: src/components/marketing/tools-wall.tsx
+msgctxt "marketing.fWSnJE"
+msgid "A question explained step by step, as a short lesson."
+msgstr "Une question expliquée étape par étape dans une courte leçon."
+
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.cKqq4z"
 msgid "We couldn’t send a code. Try again."
@@ -7035,6 +7258,12 @@ msgstr "Tes propres documents : {count, plural, one {# fichier} other {# fichie
 msgctxt "E9_1-q"
 msgid "{feature}, with fewer calls than Plus"
 msgstr "{feature}, avec moins d’appels que Plus"
+
+#. What a learner without Plus gets: a page other people can open to read about their work. “zoonk.com/@” never changes; their username comes after it.
+#: src/components/pricing/plus-questions.tsx
+msgctxt "-sFUco"
+msgid "A page about you, at zoonk.com/@ and your username"
+msgstr "Une page qui te présente, à zoonk.com/@ suivi de ton nom d’utilisateur"
 
 #: src/components/pricing/plus-questions.tsx
 msgctxt "oR4oM-"
