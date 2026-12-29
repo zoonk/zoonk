@@ -6,12 +6,13 @@ import { User } from "lucide-react";
 import { useFrameLearner } from "../learner/learner-seed-provider";
 
 /**
- * The account's own mark, filling the box it's put in. A guest has no name of their own (auth calls
+ * The account's own mark, filling the box it's put in. It's decoration: what it stands in or beside
+ * says the name. A guest has no name of their own (auth calls
  * them "Anonymous"), so they get the plain person icon.
  */
 export function UserAvatar({ image, name }: { image?: string | null; name?: string | null }) {
   return (
-    <Avatar className="@container size-full">
+    <Avatar aria-hidden="true" className="@container size-full">
       <AvatarImage src={image || undefined} />
       <AvatarFallback className="text-[max(36cqw,0.625rem)] font-medium">
         {name ? initialsOf(name) : <User size={16} />}

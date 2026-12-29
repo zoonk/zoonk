@@ -24,7 +24,7 @@ function AccountTrigger({
   return (
     <SidebarTooltip label={name}>
       <DropdownMenuTrigger className={SIDEBAR_ACCOUNT_CLASS}>
-        <span aria-hidden="true" className="flex size-6 shrink-0 overflow-hidden rounded-full">
+        <span className="flex size-6 shrink-0 overflow-hidden rounded-full">
           <LearnerAvatar />
         </span>
         <span className="min-w-0 flex-1 truncate">{name}</span>
