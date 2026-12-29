@@ -60,7 +60,7 @@ export async function owePlanStartLessons({
 /**
  * A block's end asks for the lessons after it. Lesson 1 ends no block when it's played before the
  * plan exists or on its own, so its goal's next lessons are asked for here, or the first block would
- * wait for Today to ask. Without `lessonId`, every active goal of these plans.
+ * wait for Learn to ask. Without `lessonId`, every active goal of these plans.
  */
 export async function oweOpeningLessons(
   client: TransactionClient,

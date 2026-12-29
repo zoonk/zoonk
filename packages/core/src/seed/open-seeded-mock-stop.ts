@@ -136,7 +136,7 @@ async function startMockStop({ goalId, now }: { goalId: string; now: Date }): Pr
 /**
  * Seed tooling only. Brings a persona to the named state: a mock next with its questions written
  * and waiting, the mock running, or every question answered and not handed in. `id` is the started
- * mock's block; a waiting one opens from Today.
+ * mock's block; a waiting one opens from Learn.
  */
 export async function openSeededMockStop({
   copy,

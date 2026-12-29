@@ -131,7 +131,7 @@ export async function listFollowedBrands({
   };
 }
 
-/** The one new thing Today shows: the newest from a followed brand, for a week or until it's opened. */
+/** The one new thing Learn shows: the newest from a followed brand, for a week or until it's opened. */
 export async function getTodayBrandNews({
   language,
 }: {

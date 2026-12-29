@@ -20,7 +20,7 @@ import { isPathLesson } from "./path/path-stages";
 import { refreshGoalPath } from "./refresh-goal-path";
 
 describe(changeChapterLessons, () => {
-  it("keeps the chosen lessons through a plan edit and takes only those out of Today on undo", async () => {
+  it("keeps the chosen lessons through a plan edit and takes only those out of Learn on undo", async () => {
     const { chapters, goal, plan, lessons } = await pathGoalFixture({
       chapters: [
         { lessons: 1, title: "Shares" },

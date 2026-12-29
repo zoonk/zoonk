@@ -79,7 +79,7 @@ const learnerSummaryGoalSchema = z
       .boolean()
       .meta({
         description:
-          "The goal's plan hasn't been shown yet, so continuing it opens its setup instead of Today",
+          "The goal's plan hasn't been shown yet, so continuing it opens its setup instead of Learn",
       }),
     kind: z.enum(GoalKind),
     language: z

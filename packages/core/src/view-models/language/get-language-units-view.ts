@@ -18,7 +18,7 @@ async function loadLanguageAlphabet({ goal, userId }: LanguageViewGoal) {
   return loadAlphabetIntro({ goal, scripts: await readReadingScripts(userId), userId });
 }
 
-/** The Plan links to the alphabet without reading the language units. */
+/** All stages links to the alphabet without reading the language units. */
 export async function getLanguageAlphabet(): Promise<AlphabetIntro | null> {
   "use cache: private";
 

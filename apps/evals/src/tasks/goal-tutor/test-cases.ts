@@ -2330,7 +2330,7 @@ export const TEST_CASES: GoalTutorCase[] = [
   }),
   goalCase({
     context: ANALYTICS_PLAN,
-    expectations: `${LOOKUP_EXPECTATIONS} Owen asks how his week went compared to the last one. lookUps has weekly, and the answer compares this week (3 days, 72 minutes, 41 questions so far) with last week (5 days, 130 minutes), kindly and without guilt, names his biggest step ("Conversion funnels": 55% → 80% right), and links his week on Today (/today). No invented numbers. proposedChange is null.`,
+    expectations: `${LOOKUP_EXPECTATIONS} Owen asks how his week went compared to the last one. lookUps has weekly, and the answer compares this week (3 days, 72 minutes, 41 questions so far) with last week (5 days, 130 minutes), kindly and without guilt, names his biggest step ("Conversion funnels": 55% → 80% right), and links his week on Learn (/today). No invented numbers. proposedChange is null.`,
     id: "en-lookup-weekly",
     lookUps: {
       weekly: {

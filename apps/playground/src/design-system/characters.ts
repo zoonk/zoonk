@@ -38,7 +38,7 @@ export const CHARACTER_RULES: readonly string[] = [
   "It acts with its parts, eyes first: the eyes lead (a blink, a glance), the brows and mouth follow, then the head and the arms, and the loose parts (each kind's own: Zu's and Beep's antennae, Noodle's folds, Otto's lower tentacles, the Trickster's tail and crown) last, swinging past their stop. Every buddy plays every act with its own parts.",
   "An expression swaps the whole face, as a 2D animator replaces a drawing, while the eyes are shut or a part is squashed, so the change reads as one motion. The arms never mirror each other: one starts a frame later and goes less far.",
   "It reacts where it appears because something happened (the learner's work earned something, a fight was decided, its answer came in): its act plays once, on the moment's beat (`reaction`, as `useCelebration` says). In the big celebrations its whole body reacts. A reload, a revisit or the way back draws the act's landing still, so the server draws the final pose and nothing flashes.",
-  "It holds still where it only illustrates a screen or is small: the sidebar and the tab bar, Today and its missions card, list rows and marks, pickers, empty states.",
+  "It holds still where it only illustrates a screen or is small: the sidebar and the tab bar, Learn and its missions card, list rows and marks, pickers, empty states.",
   "It's never in the way: Continue works from an act's first frame, and a press, ⏎ or Esc lands an act under way at once.",
   "What moves around it keeps moving: the number counting up, the check and the badge landing, the meter filling, the burst.",
   "With reduced motion an act draws its expression at once (the face, and the Trickster's pose), and nothing moves.",
@@ -308,7 +308,7 @@ export const CHARACTER_ACTS: readonly CharacterAct[] = [
 ];
 
 export const CHARACTER_IDLE_RULES: readonly string[] = [
-  "Everyday screens stay still: the buddy in the navigation, on Today and on its tab never idles.",
+  "Everyday screens stay still: the buddy in the navigation, on Learn and on its tab never idles.",
   "After a reaction it holds its pose; where its eyes are open, one blink about 2s later keeps it from looking frozen (a moving hold), then it rests, all within 5s (WCAG 2.2.2). A face with its eyes shut (cheering, proud, asleep) just holds.",
   "Where a character is the screen's subject and the learner works with it (the buddy's chat, a duel), it reacts to what happens (a glance at a message, a smile at its answer, a smirk at a miss), never on a timer.",
 ];

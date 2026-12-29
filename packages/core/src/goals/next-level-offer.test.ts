@@ -141,7 +141,7 @@ describe(loadNextLevelOffer, () => {
     });
   });
 
-  it("offers the whole field beside the question on Plan, Today and the last lesson", async () => {
+  it("offers the whole field beside the question on All stages, Learn and the last lesson", async () => {
     const { course, goal, organization } = await finishedGoal();
     const title = "Energy levels in an atom";
 

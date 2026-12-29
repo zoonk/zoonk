@@ -278,7 +278,7 @@ export const plans = pgTable(
      */
     lessonsAskedAt: timestamp("lessons_asked_at", { precision: 3 }),
     model: text(),
-    /** A notice recorded before then is the plan's own, so Today never shows it as news. */
+    /** A notice recorded before then is the plan's own, so Learn never shows it as news. */
     noticeWaitEndedAt: timestamp("notice_wait_ended_at", { precision: 3 }),
     /**
      * A plan built before research read the exam's notice waits for that reading until then; past

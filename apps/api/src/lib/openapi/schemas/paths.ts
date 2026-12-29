@@ -105,7 +105,7 @@ export const goalSkillPathParamsSchema = goalPathParamsSchema
   .extend({
     skillId: uuidSchema().meta({
       description:
-        "A skill of the goal's plan: a far topic's `skillId` on the Journey or the syllabus",
+        "A skill of the goal's plan: a far topic's `skillId` in the plan or the syllabus",
     }),
   })
   .meta({ id: "GoalSkillPathParams" });

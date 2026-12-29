@@ -192,7 +192,7 @@ async function writePlanChanges(
   }));
 
   // The persona's plan is the seed's: changes the app made to it since the last run go with it,
-  // or Today keeps announcing them.
+  // or Learn keeps announcing them.
   await scope.db
     .delete(tables.planChanges)
     .where(matching.planChanges({ id: { notIn: changes.map((entry) => entry.id) }, planId }));

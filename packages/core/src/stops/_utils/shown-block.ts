@@ -2,7 +2,7 @@ import { type PathItem } from "../../plans/path/path-item";
 import { isOnlyPathLesson } from "../../plans/path/path-stages";
 import { type Stage } from "../../plans/path/stages";
 
-/** What Today shows at once: a stage's lessons, without the skipped ones, and what closes them. */
+/** What Learn shows at once: a stage's lessons, without the skipped ones, and what closes them. */
 export function getShownBlock({
   closer,
   lessons,

@@ -41,7 +41,7 @@ type GoalScope = {
 
 const SECONDS_PER_MINUTE = 60;
 
-/** A stop's own start, as Today's row starts it; one that opens later is offered with no door. */
+/** A stop's own start, as Learn's row starts it; one that opens later is offered with no door. */
 function stopOffer({ goalId, stop }: { goalId: string; stop: GoalStop | undefined }): Offer {
   if (!stop || stop.status === "later") {
     return {};

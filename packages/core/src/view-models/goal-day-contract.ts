@@ -62,7 +62,7 @@ export const goalDaySchema = z.object({
     .nullable()
     .meta({
       description:
-        "An exam goal's Focus test, until the goal's first block is finished, the test is started or Today's suggestion is dismissed. Null otherwise",
+        "An exam goal's Focus test, until the goal's first block is finished, the test is started or Learn's suggestion is dismissed. Null otherwise",
     }),
   goal: z
     .object({

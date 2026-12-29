@@ -109,7 +109,7 @@ export type LearnerSummaryPlaces = {
   speaking: boolean;
 };
 
-/** The active goal's next stop as Today shows it, with what starting it takes. */
+/** The active goal's next stop as Learn shows it, with what starting it takes. */
 export type LearnerSummaryNext = Pick<GoalStop, "key" | "kind" | "minutes" | "number" | "title">;
 
 type LearnerSummaryAnalytics = {

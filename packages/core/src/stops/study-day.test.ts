@@ -31,7 +31,7 @@ async function readDay(goalId: string, timeZone: string) {
   return result.today;
 }
 
-describe("the day Today opens", () => {
+describe("the day Learn opens", () => {
   it("previews travel without saving, then keeps the day started even on a second device", async () => {
     freezeClock(new Date("2026-11-08T16:00:00Z"));
     const { goal, plan } = await pathGoalFixture({ goal: { timezone: HOME } });

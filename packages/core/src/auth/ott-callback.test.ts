@@ -86,7 +86,7 @@ describe("signed-in callback", () => {
     const response = await verifyOneTimeTokenCallback(signedInCallback(user.id));
     const setCookies = response.headers.getSetCookie();
 
-    expect(response.headers.get("location")).toBe("/today");
+    expect(response.headers.get("location")).toBe("/learn");
 
     expect(setCookies).toContainEqual(
       expect.stringContaining(`${getLoginStateCookieName(STATE)}=;`),
@@ -102,7 +102,7 @@ describe("signed-in callback", () => {
 
     const response = await verifyOneTimeTokenCallback(signedInCallback(user.id));
 
-    expect(response.headers.get("location")).toBe("/today");
+    expect(response.headers.get("location")).toBe("/learn");
     expect(response.headers.getSetCookie()).toContain("session=signed; Path=/");
     expect(trackServerEvent).not.toHaveBeenCalled();
 

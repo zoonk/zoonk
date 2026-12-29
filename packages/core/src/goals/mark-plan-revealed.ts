@@ -50,9 +50,9 @@ async function canReveal(owned: Extract<OwnedGoal, { status: "ready" }>): Promis
 }
 
 /**
- * Keeps the first time, and only for a plan the learner can see. Today reads the goal again, so it
+ * Keeps the first time, and only for a plan the learner can see. Learn reads the goal again, so it
  * stops answering `preparing`. The goal whose plan the learner starts becomes the one they study,
- * so the step it opens and Today are its.
+ * so the step it opens and Learn are its.
  */
 export async function markPlanRevealed(goalId: string): Promise<PlanRevealedResult> {
   const owned = await findOwnedGoal(goalId);

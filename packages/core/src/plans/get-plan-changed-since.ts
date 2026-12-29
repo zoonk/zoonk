@@ -52,7 +52,7 @@ async function hasOutlineChanged({
     return true;
   }
 
-  // Today polls while the next topic is being outlined. A cancelled run may leave every row untouched.
+  // Learn polls while the next topic is being outlined. A cancelled run may leave every row untouched.
   const next = plan?.items[0];
 
   if (!plan || next?.lessonId !== null) {

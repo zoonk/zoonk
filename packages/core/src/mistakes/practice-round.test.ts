@@ -223,7 +223,7 @@ describe("mistake practice round", () => {
     await expect(db.$count(tables.attempts, eq(tables.attempts.userId, user.id))).resolves.toBe(2);
   });
 
-  it("continues a Today block with one question left after another retired", async () => {
+  it("continues a Learn block with one question left after another retired", async () => {
     const { user } = await prepare();
     const notebook = await read();
     const session = await studySessionFixture({ userId: user.id });

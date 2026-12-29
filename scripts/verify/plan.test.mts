@@ -60,8 +60,8 @@ describe("planning the checks a diff needs", () => {
   });
 
   it("quotes paths a shell would read, so each planned command runs as printed", () => {
-    const route = "apps/main/src/app/[lang]/(app)/(learn)/plan/journey-client.tsx";
-    const test = "apps/main/src/app/[lang]/(app)/(learn)/plan/journey-client.test.tsx";
+    const route = "apps/main/src/app/[lang]/(app)/(learn)/plan/stages-client.tsx";
+    const test = "apps/main/src/app/[lang]/(app)/(learn)/plan/stages-client.test.tsx";
     const script = "scripts/verify/it's.mts";
 
     const result = plan([file(route), file(script)], {
@@ -69,7 +69,7 @@ describe("planning the checks a diff needs", () => {
     });
 
     assert.deepEqual(words(commands(result)["test:main"], "pnpm --filter main test "), [
-      "src/app/[lang]/(app)/(learn)/plan/journey-client.test.tsx",
+      "src/app/[lang]/(app)/(learn)/plan/stages-client.test.tsx",
     ]);
 
     assert.deepEqual(words(commands(result)["test:scripts"], "pnpm exec vitest run "), [

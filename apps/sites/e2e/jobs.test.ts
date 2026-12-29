@@ -178,7 +178,7 @@ test("a job in two places asks which one before it prepares anyone", async ({
   await row.click();
   await page.getByRole("button", { name: "Get ready" }).click();
   await page.getByRole("menuitem", { name: "Porto" }).click();
-  await page.waitForURL(`${origin}/today`);
+  await page.waitForURL(`${origin}/learn`);
 
   await expect(
     db.query.goals.findMany({

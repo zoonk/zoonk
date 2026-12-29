@@ -144,7 +144,7 @@ describe(studyReminderWorkflow, () => {
     vi.restoreAllMocks();
   });
 
-  it("emails and pushes the day's reminder once, opening Today on the goal with work", async () => {
+  it("emails and pushes the day's reminder once, opening Learn on the goal with work", async () => {
     const { fid, goal, user } = await dueLearner();
     const fetch = fakeProviders(() => Response.json({ name: "projects/zoonk-test/messages/1" }));
 

@@ -4986,7 +4986,7 @@
     },
     "/goals/{goalId}/language-today": {
       "get": {
-        "description": "What Today adds for a language goal: the level across skills with the target (shown instead of preparation), the mispronounced words due to be said again, and the speaking tasks of the exam the goal names in its language, if any.",
+        "description": "What Learn adds for a language goal: the level across skills with the target (shown instead of preparation), the mispronounced words due to be said again, and the speaking tasks of the exam the goal names in its language, if any.",
         "operationId": "getLanguageToday",
         "security": [
           {
@@ -4996,7 +4996,7 @@
             "cookieAuth": []
           }
         ],
-        "summary": "Get Today's language cards",
+        "summary": "Get Learn's language cards",
         "tags": [
           "Language"
         ],
@@ -5016,7 +5016,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Today's language cards",
+            "description": "Learn's language cards",
             "content": {
               "application/json": {
                 "schema": {
@@ -8609,7 +8609,7 @@
     },
     "/me/reading-scripts/{language}": {
       "put": {
-        "description": "The script the learner reads a language in, one of its `scriptChoices`. Every text of the language they receive afterwards, in lessons, goals, Today, reviews and calls, is written in it, and answers are accepted in either script. Reading Latin, a learner isn't offered the Cyrillic alphabet lesson, and the day's alphabet lesson leaves Today without counting as skipped; reading Cyrillic offers it again unless it was finished or skipped. Sending the saved script again changes nothing.",
+        "description": "The script the learner reads a language in, one of its `scriptChoices`. Every text of the language they receive afterwards, in lessons, goals, Learn, reviews and calls, is written in it, and answers are accepted in either script. Reading Latin, a learner isn't offered the Cyrillic alphabet lesson, and the day's alphabet lesson leaves Learn without counting as skipped; reading Cyrillic offers it again unless it was finished or skipped. Sending the saved script again changes nothing.",
         "operationId": "setCurrentUserReadingScript",
         "security": [
           {
@@ -15714,7 +15714,7 @@
         }
       },
       "patch": {
-        "description": "The learner's own switch on an exam goal's Focus test: `suggestion: dismissed` stops Today's suggestion of the test. 404 for a goal that isn't an exam.",
+        "description": "The learner's own switch on an exam goal's Focus test: `suggestion: dismissed` stops Learn's suggestion of the test. 404 for a goal that isn't an exam.",
         "operationId": "updateGoalFocusTest",
         "security": [
           {
@@ -20147,10 +20147,10 @@
               "type": "string",
               "format": "date-time",
               "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
-              "description": "When the client read the plan or Today, in the server's time (such as that response's Date header), not the device's. Writes up to two seconds before it still count, so none is missed"
+              "description": "When the client read the plan or Learn, in the server's time (such as that response's Date header), not the device's. Writes up to two seconds before it still count, so none is missed"
             },
             "required": true,
-            "description": "When the client read the plan or Today, in the server's time (such as that response's Date header), not the device's. Writes up to two seconds before it still count, so none is missed"
+            "description": "When the client read the plan or Learn, in the server's time (such as that response's Date header), not the device's. Writes up to two seconds before it still count, so none is missed"
           },
           {
             "in": "query",
@@ -28234,10 +28234,10 @@
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "A skill of the goal's plan: a far topic's `skillId` on the Journey or the syllabus"
+              "description": "A skill of the goal's plan: a far topic's `skillId` in the plan or the syllabus"
             },
             "required": true,
-            "description": "A skill of the goal's plan: a far topic's `skillId` on the Journey or the syllabus"
+            "description": "A skill of the goal's plan: a far topic's `skillId` in the plan or the syllabus"
           }
         ],
         "responses": {
@@ -28330,10 +28330,10 @@
               "type": "string",
               "format": "uuid",
               "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-              "description": "A skill of the goal's plan: a far topic's `skillId` on the Journey or the syllabus"
+              "description": "A skill of the goal's plan: a far topic's `skillId` in the plan or the syllabus"
             },
             "required": true,
-            "description": "A skill of the goal's plan: a far topic's `skillId` on the Journey or the syllabus"
+            "description": "A skill of the goal's plan: a far topic's `skillId` in the plan or the syllabus"
           }
         ],
         "responses": {
@@ -31506,7 +31506,7 @@
     },
     "/goals/{goalId}/plan-reveal/views": {
       "post": {
-        "description": "Records that the learner pressed the plan reveal's action (Start, or Continue after their first lesson), which ends the goal's onboarding: its `planRevealed` turns true, `GET /me/onboarding-resume` stops bringing it back and Today stops answering `preparing`. It also makes the goal the learner's active goal, so Today and a step opened from the reveal are this goal's. Send it before opening Today or a step. Pressing it again keeps the first time. It checks the onboarding step \"See your plan\".",
+        "description": "Records that the learner pressed the plan reveal's action (Start, or Continue after their first lesson), which ends the goal's onboarding: its `planRevealed` turns true, `GET /me/onboarding-resume` stops bringing it back and Learn stops answering `preparing`. It also makes the goal the learner's active goal, so Learn and a step opened from the reveal are this goal's. Send it before opening Learn or a step. Pressing it again keeps the first time. It checks the onboarding step \"See your plan\".",
         "operationId": "markPlanRevealed",
         "security": [
           {
@@ -34469,7 +34469,7 @@
     },
     "/goals/{goalId}/upload-request": {
       "delete": {
-        "description": "The learner doesn't have the document (the notice isn't out yet, the teacher shared nothing): the ask leaves Plan and Today, and the plan keeps following the goal as typed.",
+        "description": "The learner doesn't have the document (the notice isn't out yet, the teacher shared nothing): the ask leaves Learn, and the plan keeps following the goal as typed.",
         "operationId": "dismissGoalUploadRequest",
         "security": [
           {
@@ -36311,7 +36311,8 @@
     },
     "/today": {
       "get": {
-        "description": "What comes next, the goal's missions and the learner-local week. The active goal is used when no goal is specified. The read uses `timeZone` when supplied and makes no changes.",
+        "deprecated": true,
+        "description": "For apps built from v2.13.0; `GET /learn` replaces it. What comes next, the goal's missions and the learner-local week. The active goal is used when no goal is specified. The read uses `timeZone` when supplied and makes no changes.",
         "operationId": "getToday",
         "security": [
           {
@@ -40914,7 +40915,7 @@
             "enum": [
               "dismissed"
             ],
-            "description": "Today stops suggesting the test for this goal"
+            "description": "Learn stops suggesting the test for this goal"
           }
         },
         "required": [
@@ -42496,7 +42497,7 @@
           "plan",
           "today"
         ],
-        "description": "plan: the goal's plan, its items, their lessons and the courses they come from (an outline that ends), which the plan's screen shows; today: those and the learner's sessions from the last two days, their stops and the stops' lessons, which Today shows"
+        "description": "plan: the goal's plan, its items, their lessons and the courses they come from (an outline that ends), which the plan's screen shows; today: those and the learner's sessions from the last two days, their stops and the stops' lessons, which Learn shows"
       },
       "MemorySettingsUpdate": {
         "type": "object",
@@ -60619,7 +60620,7 @@
                     "planned",
                     "notPlanned"
                   ],
-                  "description": "Whether the lesson counts in the Plan's unit row."
+                  "description": "Whether the lesson counts in All stages' unit row."
                 },
                 "state": {
                   "type": "string",
@@ -60628,7 +60629,7 @@
                     "next",
                     "upcoming"
                   ],
-                  "description": "`next`: the one to open next, always a `planned` one: the lesson Today opens next when it's in this unit, else the plan's next"
+                  "description": "`next`: the one to open next, always a `planned` one: the lesson Learn opens next when it's in this unit, else the plan's next"
                 },
                 "title": {
                   "type": "string"
@@ -65100,7 +65101,7 @@
           },
           "isSettingUp": {
             "type": "boolean",
-            "description": "The goal's plan hasn't been shown yet, so continuing it opens its setup instead of Today"
+            "description": "The goal's plan hasn't been shown yet, so continuing it opens its setup instead of Learn"
           },
           "kind": {
             "type": "string",
@@ -93272,7 +93273,7 @@
               "planned",
               "notPlanned"
             ],
-            "description": "Whether the lesson counts in the Plan's chapter row. Every lesson counts when the goal has no plan or plans the whole chapter."
+            "description": "Whether the lesson counts in the plan's chapter row. Every lesson counts when the goal has no plan or plans the whole chapter."
           },
           "skillIds": {
             "type": "array",
@@ -95331,7 +95332,7 @@
           "kind"
         ],
         "additionalProperties": false,
-        "description": "Back to Today: the day is over or earlier work comes first"
+        "description": "Back to Learn: the day is over or earlier work comes first"
       },
       "StudyBlockOpeningChanged": {
         "type": "object",
@@ -95689,7 +95690,7 @@
           },
           "focusTest": {
             "nullable": true,
-            "description": "An exam goal's Focus test, until the goal's first block is finished, the test is started or Today's suggestion is dismissed. Null otherwise",
+            "description": "An exam goal's Focus test, until the goal's first block is finished, the test is started or Learn's suggestion is dismissed. Null otherwise",
             "allOf": [
               {
                 "$ref": "#/components/schemas/TodayFocusTest"
@@ -99009,7 +99010,7 @@
               "stopKey"
             ],
             "additionalProperties": false,
-            "description": "A stop of the goal's path or its review, started as Today starts it"
+            "description": "A stop of the goal's path or its review, started as Learn starts it"
           },
           {
             "type": "object",
@@ -107555,7 +107556,7 @@
           },
           "hasStudyGoal": {
             "type": "boolean",
-            "description": "Whether the learner has a goal with a plan besides quick explanations: they go back to Today after this one. Without one, Today has nothing to plan (`GET /v1/today` answers `NO_ACTIVE_GOAL`), so the next step is asking another question"
+            "description": "Whether the learner has a goal with a plan besides quick explanations: they go back to Learn after this one. Without one, Learn has nothing to plan (`GET /v1/learn` answers `NO_ACTIVE_GOAL`), so the next step is asking another question"
           },
           "lesson": {
             "nullable": true,
@@ -108139,7 +108140,7 @@
           },
           "planRevealed": {
             "type": "boolean",
-            "description": "The learner pressed the plan reveal's action (`POST /goals/{goalId}/plan-reveal/views`). While false, `GET /me/onboarding-resume` brings the goal back and Today answers `preparing`, and a reveal the learner's own tap opened plays its moment once; a reveal opened at launch, again or by Back shows its end state"
+            "description": "The learner pressed the plan reveal's action (`POST /goals/{goalId}/plan-reveal/views`). While false, `GET /me/onboarding-resume` brings the goal back and Learn answers `preparing`, and a reveal the learner's own tap opened plays its moment once; a reveal opened at launch, again or by Back shows its end state"
           },
           "profile": {
             "$ref": "#/components/schemas/ProfileQuestions"
@@ -110886,7 +110887,7 @@
           },
           "focusTest": {
             "nullable": true,
-            "description": "An exam goal's Focus test, until the goal's first block is finished, the test is started or Today's suggestion is dismissed. Null otherwise",
+            "description": "An exam goal's Focus test, until the goal's first block is finished, the test is started or Learn's suggestion is dismissed. Null otherwise",
             "allOf": [
               {
                 "$ref": "#/components/schemas/TodayFocusTest"
