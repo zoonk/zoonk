@@ -34,7 +34,7 @@ export const BUDDY_GLASSES: readonly { label: string; value: BuddyGlasses }[] = 
 ];
 
 export const CHARACTER_RULES: readonly string[] = [
-  "A character never moves as a single unit: no hop, pop, landing, tip, slide or fade of the whole buddy or the whole Trickster, its face in the navigation included. Inside an act its body may squash, stretch or lean on its feet, as long as it reads natural, while its face and loose parts do their own thing.",
+  "A character never moves as a single unit: no hop, pop, landing, tip, slide or fade of the whole buddy or the whole Trickster, its face in the navigation included. Inside an act its body may squash, stretch, lean on its feet or leave the ground, as long as it reads natural, while its face and loose parts do their own thing.",
   "It acts with its parts, eyes first: the eyes lead (a blink, a glance), the brows and mouth follow, then the head and the arms, and the loose parts (each kind's own: Zu's and Beep's antennae, Noodle's folds, Otto's lower tentacles, the Trickster's tail and crown) last, swinging past their stop. Every buddy plays every act with its own parts.",
   "An expression swaps the whole face, as a 2D animator replaces a drawing, while the eyes are shut or a part is squashed, so the change reads as one motion. The arms never mirror each other: one starts a frame later and goes less far.",
   "It reacts where it appears because something happened (the learner's work earned something, a fight was decided, its answer came in): its act plays once, on the moment's beat (`reaction`, as `useCelebration` says). In the big celebrations its whole body reacts. A reload, a revisit or the way back draws the act's landing still, so the server draws the final pose and nothing flashes.",
@@ -95,6 +95,12 @@ export const CHARACTER_MOMENTS: readonly CharacterMoment[] = [
     beat: "A beat after the learner puts them on. Until then the glasses show alone",
     character: "The buddy, large on its stage",
     moment: "New glasses",
+  },
+  {
+    act: "Hop",
+    beat: "As the screen opens. The road moves one place back under it while it's off the ground",
+    character: "The buddy, on the road",
+    moment: "The end of a stage",
   },
   {
     act: "Glance, then Smile",
@@ -232,6 +238,12 @@ export const CHARACTER_ACTS: readonly CharacterAct[] = [
     character: "buddy",
     does: "The pupils dart in 2 frames; the face slides and the head turns after them, the antennae lag, and a blink comes with the return.",
     name: "Glance",
+  },
+  {
+    act: "hop",
+    character: "buddy",
+    does: "One place on along a road: the eyes look ahead, the body dips and pushes off, the feet leave last and the shadow thins on the ground; it lands on a squash and a blink, and the loose parts swing past and settle.",
+    name: "Hop",
   },
   {
     act: "smile",

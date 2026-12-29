@@ -140,6 +140,7 @@
   --kind-mock: oklch(0.68 0.15 45);
   --kind-conversation: oklch(0.66 0.1 185);
   --kind-mind-map: oklch(0.65 0.2 325);
+  --trickster: oklch(0.6 0.22 290);
   --viz-accent: oklch(0.57 0.1 185);
   --viz-accent-soft: var(--color-teal-100);
   --viz-highlight: oklch(0.6 0.13 62);
@@ -209,6 +210,7 @@
     --kind-mock: var(--color-orange-800);
     --kind-conversation: var(--color-teal-800);
     --kind-mind-map: var(--color-fuchsia-800);
+    --trickster: var(--color-violet-800);
     --viz-accent: var(--color-teal-800);
     --viz-highlight: var(--color-amber-800);
     --viz-secondary: var(--color-fuchsia-800);
@@ -261,6 +263,7 @@
     --kind-mock: oklch(0.8 0.11 55);
     --kind-conversation: oklch(0.83 0.09 182);
     --kind-mind-map: oklch(0.8 0.13 325);
+    --trickster: oklch(0.72 0.17 292);
     --viz-accent: oklch(0.85 0.11 182);
     --viz-accent-soft: var(--color-teal-950);
     --viz-highlight: oklch(0.84 0.13 80);
@@ -319,6 +322,7 @@
       --kind-mock: var(--color-orange-300);
       --kind-conversation: var(--color-teal-300);
       --kind-mind-map: var(--color-fuchsia-300);
+      --trickster: var(--color-violet-300);
       --viz-accent: var(--color-teal-200);
       --viz-highlight: var(--color-amber-200);
       --viz-secondary: var(--color-fuchsia-200);
@@ -474,6 +478,7 @@
     --animate-spark: none;
     --animate-draw: none;
     --animate-dip: none;
+    --animate-travel: none;
     --press-scale: 1;
   }
 
@@ -683,6 +688,12 @@
 @keyframes dip {
   40% {
     scale: 0.98;
+  }
+}
+
+@keyframes travel {
+  from {
+    translate: var(--travel-x, 0) var(--travel-y, 0);
   }
 }
 

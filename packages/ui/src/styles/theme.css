@@ -265,6 +265,7 @@
   --color-kind-mock: var(--kind-mock);
   --color-kind-conversation: var(--kind-conversation);
   --color-kind-mind-map: var(--kind-mind-map);
+  --color-trickster: var(--trickster);
   --color-subject: var(--subject);
   --color-subject-text: var(--subject-text);
   --color-subject-tint: var(--subject-tint);
@@ -375,6 +376,9 @@
   --animate-spark: spark var(--transition-duration-burst) var(--ease-out) forwards;
   --animate-draw: draw var(--transition-duration-base) var(--ease-out) backwards;
   --animate-dip: dip var(--transition-duration-base) var(--ease-out);
+  /* The frames the buddy's hop is off the ground (`BUDDY_ACTS`): the road moves on under it. */
+  --animate-travel: travel calc(10 * var(--transition-duration-frame)) var(--ease-swing)
+    calc(5 * var(--transition-duration-frame)) both;
 }
 
 @utility task-header-row {
