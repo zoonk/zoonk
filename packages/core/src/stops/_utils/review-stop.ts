@@ -5,7 +5,13 @@ import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload"
 import { getReviewKey } from "../day-keys";
 import { type GoalNext, type GoalStop } from "../goal-next-contract";
 import { buildDailyReview } from "./daily-review";
-import { buildEasyRound, findEasyRoundBlock, getEasyRoundKey, isEasyRoundOver } from "./easy-round";
+import {
+  buildEasyRound,
+  findEasyRoundBlock,
+  getEasyRoundKey,
+  hadEasyRoundToday,
+  isEasyRoundOver,
+} from "./easy-round";
 import { type NextContext } from "./goal-agenda";
 import { toReviewFields } from "./stop-view";
 
@@ -105,7 +111,8 @@ async function loadEasyRound({
 }
 
 /**
- * The goal's one Review of its local day, or in its place the round they asked for. Before it's
+ * The goal's one Review of its local day, or in its place the round they asked for, which that day
+ * no Review follows. Before it's
  * claimed it's worked out from what's due; once started it reads from its block for the rest of the
  * day, and a skipped one is gone.
  */
@@ -162,7 +169,12 @@ export async function loadDayReview({
   // The Review follows the day's first finished lesson: a long task has no lesson to follow, and a
   // goal nobody has studied yet has nothing of its own to go back to. A learner who turned it off
   // gets none until they bring it back, while one they already started stays theirs to finish.
-  if (longTask || !studied || isReviewOff({ settings: facts.settings, today: facts.today })) {
+  if (
+    longTask ||
+    !studied ||
+    isReviewOff({ settings: facts.settings, today: facts.today }) ||
+    (await hadEasyRoundToday({ client, facts, goal }))
+  ) {
     return null;
   }
 
