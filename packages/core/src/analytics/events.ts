@@ -78,6 +78,8 @@ type DailyEvents = {
     seconds: number;
     session_id: string;
   };
+  "Practice Viewed": NoProperties;
+  "Stages Viewed": NoProperties;
   "Today Viewed": NoProperties;
 };
 

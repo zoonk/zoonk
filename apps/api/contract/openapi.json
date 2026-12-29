@@ -17649,6 +17649,89 @@
         }
       }
     },
+    "/practice": {
+      "get": {
+        "description": "What the learner can practice besides what comes next, each with how much its page holds: mistakes, a mock exam for an exam, calls for a language, past lessons and mind maps. The current goal is used when none is named. It only reads.",
+        "operationId": "getPractice",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Get Practice",
+        "tags": [
+          "Goal path"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "goalId",
+            "schema": {
+              "description": "One of the learner's goals; their current goal when left out",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "description": "One of the learner's goals; their current goal when left out"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Practice",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Practice"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/goals/{goalId}/plan": {
       "get": {
         "description": "The learning path by stage, including chapter progress, what closes each block, what the learner skipped, the next lesson, areas of study and changes awaiting a decision.",
@@ -86045,7 +86128,7 @@
             "items": {
               "$ref": "#/components/schemas/SubjectShare"
             },
-            "description": "An exam's subjects, as `stages` names them; empty for every other goal"
+            "description": "An exam's subjects, or the modules of a plan with several, as `stages` names them; empty for a plan about one thing"
           }
         },
         "required": [
@@ -86120,7 +86203,7 @@
           },
           "subject": {
             "nullable": true,
-            "description": "An exam's subject; null otherwise",
+            "description": "An exam's subject, or a module of a plan with several, only among all of a goal's stages; null otherwise",
             "type": "string"
           },
           "title": {
@@ -86415,7 +86498,7 @@
           },
           "subject": {
             "nullable": true,
-            "description": "An exam's subject; null otherwise",
+            "description": "An exam's subject, or a module of a plan with several, only among all of a goal's stages; null otherwise",
             "type": "string"
           },
           "title": {
@@ -87318,6 +87401,97 @@
           "language",
           "reason",
           "unreadableUpload"
+        ],
+        "additionalProperties": false
+      },
+      "Practice": {
+        "type": "object",
+        "properties": {
+          "calls": {
+            "nullable": true,
+            "description": "Finished calls. Null for a goal that isn't a language",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PracticeCount"
+              }
+            ]
+          },
+          "goalId": {
+            "nullable": true,
+            "description": "Null without a goal, when everything of the learner's is counted",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "lessons": {
+            "nullable": true,
+            "description": "Finished lessons. Null while none is finished or saved",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PracticeCount"
+              }
+            ]
+          },
+          "mindMaps": {
+            "description": "Maps ready to open, the learner's own included",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PracticeCount"
+              }
+            ]
+          },
+          "mistakes": {
+            "description": "Mistakes still open that can be practiced",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PracticeCount"
+              }
+            ]
+          },
+          "mock": {
+            "$ref": "#/components/schemas/PracticeMock"
+          }
+        },
+        "required": [
+          "calls",
+          "goalId",
+          "lessons",
+          "mindMaps",
+          "mistakes",
+          "mock"
+        ],
+        "additionalProperties": false
+      },
+      "PracticeCount": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "count"
+        ],
+        "additionalProperties": false,
+        "description": "How many its page lists"
+      },
+      "PracticeMock": {
+        "nullable": true,
+        "description": "Null when there's no mock exam to take",
+        "type": "object",
+        "properties": {
+          "minutes": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "How long the whole exam, or its day, takes"
+          }
+        },
+        "required": [
+          "minutes"
         ],
         "additionalProperties": false
       },

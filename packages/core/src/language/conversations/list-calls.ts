@@ -1,12 +1,12 @@
 import "server-only";
-import { type Filter, type LanguageConversation, db, desc } from "@zoonk/db";
-import { outsideRunningMock } from "../../exams/mocks/_utils/running-mock";
+import { type LanguageConversation, db, desc } from "@zoonk/db";
 import {
   type LanguageViewGoalResult,
   resolveLanguageViewGoal,
 } from "../../view-models/language/_utils/language-view-goal";
 import { inLearnerScript } from "../reading-script/_utils/learner-script";
 import { toConversationView } from "./_utils/conversation-view";
+import { finishedCalls } from "./_utils/finished-calls";
 import { type CallHistory, type PastCall } from "./call-page-contract";
 
 const PAGE_SIZE = 20;
@@ -54,14 +54,7 @@ export async function listCalls({
 
   const { goal, userId } = loaded.context;
 
-  const where = {
-    endedAt: { isNotNull: true },
-    goalId: goal.id,
-    startedAt: { isNotNull: true },
-    status: "completed",
-    userId,
-    ...(await outsideRunningMock(userId)),
-  } satisfies Filter<"languageConversations">;
+  const where = await finishedCalls({ goalId: goal.id, userId });
 
   const anchor = cursor
     ? await db.query.languageConversations.findFirst({

@@ -29,12 +29,12 @@ test.describe("Learn API", () => {
     const id = crypto.randomUUID();
 
     const statuses = await Promise.all(
-      ["/v1/learn", `/v1/goals/${id}/stages`, `/v1/goals/${id}/stages/1`].map(async (path) =>
-        (await api.get(path)).status(),
+      ["/v1/learn", "/v1/practice", `/v1/goals/${id}/stages`, `/v1/goals/${id}/stages/1`].map(
+        async (path) => (await api.get(path)).status(),
       ),
     );
 
-    expect(statuses).toStrictEqual([401, 401, 401]);
+    expect(statuses).toStrictEqual([401, 401, 401, 401]);
 
     await api.dispose();
   });
@@ -85,6 +85,32 @@ test.describe("Learn API", () => {
     await expect(read(`${mine.goal.id}/stages/first`)).resolves.toBe(400);
     await expect(read(`${other.goal.id}/stages`)).resolves.toBe(404);
     await expect(read(`${other.goal.id}/stages/1`)).resolves.toBe(404);
+
+    await Promise.all([mine.api.dispose(), other.api.dispose()]);
+  });
+
+  test("answers what there is to practice in the learner's own goal only", async () => {
+    const [mine, other] = await Promise.all([
+      studyingLearner("practice-mine"),
+      studyingLearner("practice-other"),
+    ]);
+
+    const practice = await mine.api.get("/v1/practice");
+
+    expect(practice.status(), await practice.text()).toBe(200);
+
+    await expect(practice.json()).resolves.toStrictEqual({
+      calls: null,
+      goalId: mine.goal.id,
+      lessons: null,
+      mindMaps: { count: 0 },
+      mistakes: { count: 0 },
+      mock: null,
+    });
+
+    const refused = await mine.api.get(`/v1/practice?goalId=${other.goal.id}`);
+
+    expect(refused.status()).toBe(404);
 
     await Promise.all([mine.api.dispose(), other.api.dispose()]);
   });
