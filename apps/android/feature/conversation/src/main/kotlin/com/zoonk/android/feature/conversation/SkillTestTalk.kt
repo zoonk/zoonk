@@ -183,10 +183,7 @@ private fun Caller(
     val character = conversation.character
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
         CharacterAvatar(character.name, talking = isTalking, side = 112.dp)
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(character.name, style = MaterialTheme.typography.titleLarge)
-            Text(character.role, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-        }
+        Text(character.name, style = MaterialTheme.typography.titleLarge)
     }
 }
 
