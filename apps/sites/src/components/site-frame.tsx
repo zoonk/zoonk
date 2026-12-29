@@ -32,7 +32,8 @@ export async function SiteFrame({ children }: { children: React.ReactNode }) {
 
   const site = visited ?? waiting;
 
-  if (segment !== "site") {
+  // A page no route matches has no segments.
+  if (segment && segment !== "site") {
     notFound();
   }
 

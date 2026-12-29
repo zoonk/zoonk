@@ -48,6 +48,8 @@ const nextConfig: NextConfig = {
   cacheLife: appCatalogCacheLife,
   experimental: {
     ...learner.nextConfig.experimental,
+    // The root layout sits under `[lang]`, so URLs no route matches need `app/global-not-found.tsx`.
+    globalNotFound: true,
     // A month of support tickets is one file. Vercel takes no larger request.
     serverActions: { bodySizeLimit: "4.5mb" },
   },
