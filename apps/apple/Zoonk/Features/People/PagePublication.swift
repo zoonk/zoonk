@@ -81,12 +81,18 @@ struct PagePublication: View {
     }
     .interactiveDismissDisabled(request.busy)
     .presentsSheet(
-      isPresented: $fixDetails, onDismiss: { request.visit.outcome = nil },
+      isPresented: $fixDetails,
+      onDismiss: { if refusal != nil { request.visit.outcome = nil } },
       content: {
-        PageDetailsEditor(page: page, issue: request.issue)
+        PageDetailsEditor(page: page, issue: refusal)
       }
     )
     .onVisitEnd { request.leave() }
+  }
+
+  /// What the words of a refused publication were, for the fields that hold them.
+  private var refusal: PageIssue? {
+    if case .refused = request.issue { request.issue } else { nil }
   }
 
   private var address: some View {
@@ -305,7 +311,7 @@ struct PagePublication: View {
   private var publication: some View {
     VStack(spacing: 12) {
       if asksAge && !asksInList { age }
-      if let issue = request.issue, issue != .month, refused == nil {
+      if let issue = request.issue, issue != .month, refused == nil || issue == .switchNotSaved {
         PageIssueNote(issue: issue).frame(maxWidth: .infinity, alignment: .leading)
       }
       BusyButton(isBusy: request.busy, action: publish) { Text("Publish", tableName: "People") }

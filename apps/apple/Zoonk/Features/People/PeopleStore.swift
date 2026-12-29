@@ -159,12 +159,18 @@ final class PeopleStore {
   }
 
   /// Waits for the switches still saving: one that hides something and fails would make it public.
-  /// Nothing is published then, nor for a caller that left meanwhile.
+  /// Nothing is published then, nor for a caller that left meanwhile. An answer that got lost says
+  /// nothing of where the page stands, so it's read again.
   func publish(_ input: PeopleSchema.PagePublicationInput) async -> PageIssue? {
     var allSaved = true
     for move in saving where await move.saving.value != nil { allSaved = false }
     guard !Task.isCancelled else { return .failed }
-    return allSaved ? await save(.publish(input)) : .switchNotSaved
+    guard allSaved else { return .switchNotSaved }
+    let issue = await save(.publish(input))
+    guard issue == .failed, !Task.isCancelled else { return issue }
+    await own.refresh()
+    if own.value?.state == ._public { return nil }
+    return own.lastReadFailed ? .failed : .stillPrivate
   }
 
   private func change(_ prepare: @escaping (String, String) async throws -> PageEdit) async

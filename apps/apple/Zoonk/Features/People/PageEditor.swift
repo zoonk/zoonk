@@ -30,6 +30,10 @@ struct PageIssueNote: View {
       Text(
         "Use your work email.", tableName: "People",
         comment: "This email must belong to your workplace.")
+    case .switchNotSaved, .stillPrivate:
+      Text(
+        "Your page is still private. Try again.", tableName: "People",
+        comment: "Over the button that makes somebody's page public, after a press that failed.")
     default: Text("Couldn’t save. Try again.", tableName: "People", comment: "An edit didn’t save.")
     }
   }

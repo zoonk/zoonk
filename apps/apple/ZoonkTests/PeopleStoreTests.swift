@@ -41,6 +41,14 @@ struct PeopleStoreTests {
     }
   }
 
+  @Test func aFailedPublicationSaysWhereThePageStands() async throws {
+    for (isLost, issue) in [(false, PageIssue.stillPrivate), (true, nil)] {
+      let (server, store) = try await openPage()
+      await server.failPublishing(afterSaving: isLost)
+      #expect(await store.publish(.init(language: .en)) == issue)
+    }
+  }
+
   @Test func leavingWhileASwitchSavesPublishesNothing() async throws {
     let (server, store) = try await openPage()
     let saving = store.move(hiding("a"))
@@ -85,11 +93,19 @@ private actor PageSwitchServer: ClientTransport {
   private var hidden: Set<String> = []
   private var isFirst = true
   private(set) var isPublished = false
+  private var losesAnswer: Bool?
+
+  func failPublishing(afterSaving: Bool) { losesAnswer = afterSaving }
 
   func send(
     _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
   ) async throws -> (HTTPResponse, HTTPBody?) {
     if operationID == "publishOwnPage" {
+      if let losesAnswer {
+        isPublished = losesAnswer
+        return jsonResponse(
+          #"{"error":{"code":"INTERNAL","message":"No"}}"#, status: .internalServerError)
+      }
       isPublished = true
       return jsonResponse(#"{"changed":true,"id":null,"page":\#(page)}"#)
     }
@@ -126,7 +142,7 @@ private actor PageSwitchServer: ClientTransport {
       "cvGenerationId":null,"interests":[],"isReviewAsked":false,"isSearchable":true,"line":null,
       "links":[\#(links)],"name":"Ana Souza","now":\#(now),"photoState":"hidden","photoUrl":null,
       "place":null,"projects":[],"removedReason":null,"showsBelt":true,"showsPlace":true,
-      "skills":[],"state":"public","username":"ana",
+      "skills":[],"state":"\#(losesAnswer != nil && !isPublished ? "private" : "public")","username":"ana",
       "experience":[\#(place("work", "Bread", "Baker", isShown: false)),
       \#(place("school", "Clay", "Pottery", isShown: true))]}
       """#

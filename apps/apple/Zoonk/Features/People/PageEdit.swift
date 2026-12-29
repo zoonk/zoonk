@@ -5,7 +5,8 @@ typealias VisibilitySection = PeopleSchema.PageVisibilityInput.SectionPayload
 
 enum PageIssue: Error, Equatable {
   case refused(ids: [String], texts: [String])
-  case full, limited, month, picture, expired, wrongCode, email, failed, switchNotSaved
+  case full, limited, month, picture, expired, wrongCode, email, failed, switchNotSaved,
+    stillPrivate
   case tooYoung(String)
 
   init(_ error: PeopleSchema._Error) {
