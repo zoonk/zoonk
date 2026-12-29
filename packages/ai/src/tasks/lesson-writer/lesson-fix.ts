@@ -7,8 +7,7 @@ import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
 import { getNoviceVariants } from "../_utils/novice-rules";
 import { selectPromptVariants } from "../_utils/prompt-variants";
-import { fillCharacterTargets } from "../_utils/screen-length";
-import { fillStageRules } from "../_utils/stage";
+import { getOptionCharacterTarget, getScreenCharacterTarget } from "../_utils/screen-length";
 import { asRetrievalCheck, isPlannedActivity } from "../lesson-spec/lesson-spec-rules";
 import activityRules from "./activity.prompt.md";
 import {
@@ -121,11 +120,10 @@ export async function fixLessonDraft(params: FixLessonDraftParams) {
   const checkInstead = params.checkInstead ?? [];
   const only = practiceIndexes(params);
 
-  const selected = selectPromptVariants({
+  const rules = selectPromptVariants({
     template: fixPrompt.replace("{{ACTIVITY}}", () => activityRules.trimEnd()),
     variants: {
       ...getNoviceVariants(params),
-      curriculum: Boolean(params.spec.curriculum),
       data: Boolean(params.data?.length),
       fallback: checkInstead.length > 0,
       noData: !params.data?.length,
@@ -137,17 +135,12 @@ export async function fixLessonDraft(params: FixLessonDraftParams) {
       readersKnow: Boolean(params.readersKnow),
       shortAnswers: Boolean(params.shortAnswers),
       ...getTemplateVariants(params.spec.screens),
-      stage: Boolean(params.stage),
       usedSituations: Boolean(params.usedSituations?.length),
       writesTemplate: true,
     },
-  });
-
-  const rules = fillCharacterTargets({
-    language: params.language,
-    stage: params.stage,
-    template: fillStageRules({ stage: params.stage, template: selected }),
-  });
+  })
+    .replaceAll("{{SCREEN_CHARACTERS}}", String(getScreenCharacterTarget(params.language)))
+    .replaceAll("{{OPTION_CHARACTERS}}", String(getOptionCharacterTarget(params.language)));
 
   const fixOutput = schemaInPrompt(fixSchemaOf(getWrittenLessonScope(params)), {
     repair: fitWrittenBounds,

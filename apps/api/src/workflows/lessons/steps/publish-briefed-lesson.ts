@@ -19,10 +19,12 @@ export async function publishBriefedLesson({
   input: { analytics, lessonId, planGoalId, workflowRunId },
   published,
   save,
+  verdicts,
 }: {
   input: WriteInput;
   published: Pick<Published, "imageScope" | "isMarked">;
   save: (lesson: LessonToSave) => Promise<LessonCheckPlan | null>;
+  verdicts?: LessonToSave["verdicts"];
 }): Promise<LessonWriteOutcome> {
   const outcome = { ...published, isLanguage: false, status: "published" } as const;
 
@@ -35,6 +37,7 @@ export async function publishBriefedLesson({
     directGoalId: analytics?.goalId,
     lessonId,
     planGoalId,
+    verdicts,
     workflowRunId,
   });
 

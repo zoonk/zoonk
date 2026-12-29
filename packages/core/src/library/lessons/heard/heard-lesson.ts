@@ -227,20 +227,6 @@ function toSpecScreen(screen: HeardScreen): LessonScreen {
   };
 }
 
-function listScreensOf({
-  kind,
-  part,
-  screens,
-}: {
-  kind: HeardScreen["kind"];
-  part: number;
-  screens: readonly HeardScreen[];
-}): number[] {
-  return screens.flatMap((screen, index) =>
-    screen.kind === kind && screen.parts.includes(part + 1) ? [index] : [],
-  );
-}
-
 function toSpec({
   context: { canDo, curriculum, description, title },
   screens,
@@ -254,17 +240,7 @@ function toSpec({
 
   return {
     canDo: canDo ?? title,
-    ...(curriculum && {
-      curriculum: {
-        ...curriculum,
-        coverage: curriculum.parts.map((_, part) => ({
-          part,
-          practicedOn: listScreensOf({ kind: "pick", part, screens }),
-          taughtOn: listScreensOf({ kind: "see", part, screens }),
-        })),
-        verdicts,
-      },
-    }),
+    ...(curriculum && { curriculum: { ...curriculum, verdicts } }),
     description,
     estimatedMinutes: estimateLessonMinutes(planned.map(({ kind }) => kind)),
     screens: planned,

@@ -30,8 +30,6 @@ export type LibraryImageRequest = PrivateTo & {
   stage?: ContentStage | null;
   category: string | null;
   textAllowed: boolean;
-  /** What the lesson's pictures share, each with its one look. */
-  things?: ImageSceneParams["things"];
   numberedParts?: readonly string[] | null;
   analytics?: ImageAnalytics;
 };
@@ -53,7 +51,6 @@ export async function prepareLibraryImage({
   stage,
   teamId,
   textAllowed,
-  things,
 }: LibraryImageRequest) {
   const readerId = getPrivateReaderId({ ownerId, teamId });
 
@@ -73,7 +70,6 @@ export async function prepareLibraryImage({
         screenText,
         stage,
         textAllowed,
-        things,
       });
 
   if (scene.kind === "standardSymbol") {

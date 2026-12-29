@@ -12,6 +12,7 @@ import {
 import { type LibraryProvenance } from "../_utils/library-rows";
 import { isNearerWhole } from "../drawings/drawn-lesson-notes";
 import { type LessonRun } from "../drawings/lesson-run";
+import { findCopiedProblems } from "../quality/_utils/copied-problems";
 import { tidyLesson } from "./_utils/tidy-lesson";
 import { type BuiltLesson, buildToolLesson } from "./build-tool-lesson";
 import { describeLessonTool } from "./lesson-tools";
@@ -51,10 +52,13 @@ export async function checkToolWords({
     icons: LIBRARY_PICTURES,
     language: brief.language,
     lesson,
+    stage: brief.stage,
     tool,
   });
 
-  return { ...built, lesson };
+  const { broken, weak } = built.problems;
+  const copied = findCopiedProblems({ curriculum: brief.curriculum, lesson });
+  return { ...built, lesson, problems: { broken, weak: [...weak, ...copied] } };
 }
 
 async function toWords({

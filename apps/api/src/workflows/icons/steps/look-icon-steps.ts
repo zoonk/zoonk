@@ -4,12 +4,12 @@ import {
   readIconUrls,
   toLookNeeds,
 } from "@zoonk/core/library/icons/icon-pictures";
-import { listLessonLooks } from "@zoonk/core/library/media/lesson-looks";
+import { listCountedLooks } from "@zoonk/core/library/media/lesson-looks";
 
-export async function listLessonLooksStep(lessonId: string): Promise<IconNeed[]> {
+export async function listCountedLooksStep(lessonId: string): Promise<IconNeed[]> {
   "use step";
 
-  return toLookNeeds(await listLessonLooks(lessonId));
+  return toLookNeeds(await listCountedLooks(lessonId));
 }
 
 /** The icons of a class's figures, in the order it shows them. */

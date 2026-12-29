@@ -10,6 +10,7 @@ import {
   writeDrawnLesson,
 } from "@zoonk/ai/tasks/drawn-lesson/write-drawn-lesson";
 import { type LibraryProvenance } from "../_utils/library-rows";
+import { findCopiedProblems } from "../quality/_utils/copied-problems";
 import { checkDrawnLesson, statesOf } from "./check-drawn-lesson";
 import { findPictures } from "./drawing-pictures";
 import { describeDrawing, photographDrawing } from "./drawing-sheet";
@@ -36,11 +37,13 @@ export async function readWords({
   ending,
   language,
   program,
+  stage,
 }: {
   answer: unknown;
   ending: LessonEnding;
   language: string;
   program: string;
+  stage?: LessonRun["brief"]["stage"];
 }): Promise<CheckedWords & { drawing: RecordedDrawing | null }> {
   const parsed = parseDrawnLesson(answer);
 
@@ -60,6 +63,7 @@ export async function readWords({
     icons: new Set([...LIBRARY_PICTURES, ...Object.keys(drawing.wanted)]),
     language,
     lesson,
+    stage,
   });
 
   return { drawing, lesson, problems: { broken: [...drawing.problems, ...broken], weak } };
@@ -80,9 +84,12 @@ export async function checkWords({
     ending: endingOf(brief),
     language: brief.language,
     program,
+    stage: brief.stage,
   });
 
-  return { lesson, problems };
+  const { broken, weak } = problems;
+  const copied = findCopiedProblems({ curriculum: brief.curriculum, lesson });
+  return { lesson, problems: { broken, weak: [...weak, ...copied] } };
 }
 
 async function toWriting({ drawing, run }: { drawing: MadeDrawing; run: LessonRun }) {

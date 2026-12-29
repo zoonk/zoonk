@@ -1,4 +1,4 @@
-- One idea, in one to three short sentences. Aim for 170 characters, and on a screen with a `press`, 120 before it and 150 after.
+- One idea, in one to three short sentences. Aim for {{SCREEN_CHARACTERS}} characters, and on a screen with a `press`, {{BEFORE_CHARACTERS}} before it and {{AFTER_CHARACTERS}} after.
 - **Only what this screen needs.** An exact definition, an exception or a second name that changes nothing they do or see here stays out, even when it's true. When two ways of saying it are both right, use the shorter one.
 - Show before asking. Never ask for a guess: what they need for the answer has been shown, or is on the screen.
 - Everyday words. Read each noun by itself: is it something they've seen, or did an earlier screen explain it?

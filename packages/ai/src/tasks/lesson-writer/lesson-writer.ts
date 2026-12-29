@@ -12,8 +12,7 @@ import {
 } from "../../provider-options";
 import { getNoviceVariants } from "../_utils/novice-rules";
 import { selectPromptVariants } from "../_utils/prompt-variants";
-import { fillCharacterTargets } from "../_utils/screen-length";
-import { fillStageRules } from "../_utils/stage";
+import { getOptionCharacterTarget, getScreenCharacterTarget } from "../_utils/screen-length";
 import { SHORT_WRITING_TEMPLATE } from "../lesson-spec/practice-gap";
 import activityRules from "./activity.prompt.md";
 import {
@@ -94,7 +93,6 @@ function buildSystemPrompt(params: WriteLessonDraftParams): string {
     variants: {
       ...getNoviceVariants(params),
       ...getTemplateVariants(params.spec.screens),
-      curriculum: Boolean(params.spec.curriculum),
       data: Boolean(params.data?.length),
       exams: (params.exams?.length ?? 0) > 0,
       material: Boolean(params.material),
@@ -103,18 +101,15 @@ function buildSystemPrompt(params: WriteLessonDraftParams): string {
       readersKnow: Boolean(params.readersKnow),
       shortAnswers: Boolean(params.shortAnswers),
       sources: Boolean(params.sources),
-      stage: Boolean(params.stage),
       team: Boolean(params.team),
       usedSituations: Boolean(params.usedSituations?.length),
       writesTemplate: true,
     },
   });
 
-  return fillCharacterTargets({
-    language: params.language,
-    stage: params.stage,
-    template: fillStageRules({ stage: params.stage, template: rules }),
-  });
+  return rules
+    .replaceAll("{{SCREEN_CHARACTERS}}", String(getScreenCharacterTarget(params.language)))
+    .replaceAll("{{OPTION_CHARACTERS}}", String(getOptionCharacterTarget(params.language)));
 }
 
 function formatWriterPrompt(params: WriteLessonDraftParams): string {

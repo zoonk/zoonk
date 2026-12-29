@@ -82,6 +82,7 @@ export const TASK_WAITS = {
   "image-choice": "soon",
   "image-input-safety-rewrite": "soon",
   "image-scene": "soon",
+  "judge-taught-parts": "soon",
   "language-audio": "soon",
   "language-lesson": "learner",
   "language-lesson-activities": "soon",

@@ -12,6 +12,7 @@ export async function loadLessonDataInput(lessonId: string): Promise<LessonDataI
       description: true,
       language: true,
       ownerId: true,
+      stage: true,
       title: true,
       visibility: true,
     },
@@ -19,7 +20,7 @@ export async function loadLessonDataInput(lessonId: string): Promise<LessonDataI
     with: {
       homeChapter: {
         columns: { title: true },
-        with: { homeCourse: { columns: { country: true, title: true } } },
+        with: { homeCourse: { columns: { country: true, curriculumId: true, title: true } } },
       },
       skills: {
         columns: {},
@@ -29,7 +30,8 @@ export async function loadLessonDataInput(lessonId: string): Promise<LessonDataI
     },
   });
 
-  if (!lesson) {
+  // A school's lesson is taught with amounts its students can work with, never on an official table.
+  if (!lesson || lesson.stage || lesson.homeChapter?.homeCourse?.curriculumId) {
     return null;
   }
 

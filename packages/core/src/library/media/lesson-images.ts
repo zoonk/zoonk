@@ -5,7 +5,6 @@ import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../cache/tags";
 import { MAIN_SUBJECT } from "../../courses/_utils/saved-subjects";
-import { parseStoredLessonSpec } from "../lessons/_utils/stored-lesson-spec";
 import { toPreparedSteps } from "../lessons/lesson-versions";
 import { toPrivateTo } from "../private-to";
 import { type ImageAnalytics, type LibraryPicture } from "./_utils/draw-library-image";
@@ -29,7 +28,6 @@ function findStepForImage(stepId: string) {
           language: true,
           organizationId: true,
           ownerId: true,
-          spec: true,
           stage: true,
           targetLanguage: true,
           title: true,
@@ -56,7 +54,6 @@ function getLessonPictureScope(lesson: StepForImage["lesson"]) {
     context: [chapter?.homeCourse?.title, chapter?.title, lesson.title].filter(Boolean).join(" › "),
     language: lesson.language,
     stage: lesson.stage,
-    things: parseStoredLessonSpec(lesson.spec)?.curriculum?.things,
     ...toPrivateTo(lesson),
   };
 }

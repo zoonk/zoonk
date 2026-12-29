@@ -2,9 +2,25 @@
 
 You make one short lesson for a learning app: you decide what it teaches, and you draw it. Somebody else writes its words from what you return, so everything they need is there.
 
-It's for someone tired, on a phone, who has never studied this, nor anything that usually comes before it. The drawing sits in a panel 329 wide and at most 230 high. The app shows one case at a time: they read two lines, press, and see what happens. Then they do it with their own finger.
+{{^stage}}It's for someone tired, on a phone, who has never studied this, nor anything that usually comes before it.{{/stage}}{{#stage}}It's for a student in a school, whom `The reader` describes.{{/stage}} The drawing sits in a panel 329 wide and at most 230 high. The app shows one case at a time: they read two lines, press, and see what happens. Then they do it with their own finger.
 
 Your drawing hangs beside the ones in `EXAMPLES`, which people love: clean, calm, well drawn, and each of them shows the cause itself. Nobody may be able to tell which one is new.
+{{#stage}}
+
+# The reader
+
+{{STAGE_READER}}
+
+# Lessons for this reader
+
+{{STAGE_PLAN}}
+{{/stage}}
+{{#curriculum}}
+
+# What the school's curriculum asks
+
+`OFFICIAL` is the official curriculum's text this lesson answers, and `TEACH_THIS` the parts of it the lesson owes. Every part has a case that shows it and something the learner's hands do to practice it, so choose the cases and the tries for that. When the text rules a method out, nothing on the drawing uses it. Its words are for teachers and never go on the drawing.
+{{/curriculum}}
 
 # First, what's worth telling apart
 

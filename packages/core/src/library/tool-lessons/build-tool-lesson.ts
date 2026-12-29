@@ -1,6 +1,7 @@
 import "server-only";
 import { type LessonEnding } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-prompt";
 import { type ToolCase, type ToolLesson } from "@zoonk/ai/tasks/tool-lesson/tool-lesson-schema";
+import { type ContentStage } from "@zoonk/db/enums";
 import { findMarkdownTables } from "@zoonk/utils/markdown-table";
 import { getActivityTemplate } from "../activities/activity-templates";
 import { verifyActivityPrograms } from "../activities/programs/verify-activity-programs";
@@ -215,16 +216,18 @@ export async function buildToolLesson({
   icons,
   language,
   lesson,
+  stage,
   tool,
 }: {
   ending: LessonEnding;
   icons: ReadonlySet<string>;
   language: string;
   lesson: ToolLesson;
+  stage?: ContentStage | null;
   /** Null when questions take its place. */
   tool: string | null;
 }): Promise<BuiltLesson> {
-  const notes = createNotes(language);
+  const notes = createNotes({ language, stage });
   const building = { icons, lesson, notes, tool };
 
   checkStart(lesson, { icons, notes });

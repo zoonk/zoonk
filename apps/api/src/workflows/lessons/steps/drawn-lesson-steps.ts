@@ -1,4 +1,5 @@
 import { createStepStream } from "@/workflows/_shared/stream-status";
+import { type PartVerdict } from "@zoonk/ai/tasks/_utils/lesson-curriculum";
 import { type DrawingParts } from "@zoonk/ai/tasks/drawn-lesson/crop-endings";
 import { type DrawnLesson } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
 import { type IconNeed } from "@zoonk/ai/tasks/icons/icon-need";
@@ -100,11 +101,13 @@ export async function saveDrawnLessonStep({
   drawing,
   input,
   lesson,
+  verdicts,
   words,
 }: {
   drawing: MadeDrawing;
   input: WriteInput;
   lesson: DrawnLesson;
+  verdicts?: PartVerdict[];
   crops: DrawingParts | null;
   words: WrittenWords;
 }): Promise<LessonWriteOutcome> {
@@ -114,5 +117,6 @@ export async function saveDrawnLessonStep({
     input,
     published: { imageScope: null },
     save: (saved) => saveDrawnLesson({ ...saved, crops, drawing, lesson, words }),
+    verdicts,
   });
 }

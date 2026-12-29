@@ -1,6 +1,7 @@
 import "server-only";
 import { type LessonEnding } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-prompt";
 import { type DrawnLesson } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-schema";
+import { type ContentStage } from "@zoonk/db/enums";
 import { checkTry } from "./check-drawn-try";
 import {
   checkExamQuestions,
@@ -168,14 +169,16 @@ export function checkDrawnLesson({
   ending,
   language,
   lesson,
+  stage,
 }: {
   drawing: RecordedDrawing;
   icons: ReadonlySet<string>;
   ending: LessonEnding;
   language: string;
   lesson: DrawnLesson;
+  stage?: ContentStage | null;
 }): DrawnLessonProblems {
-  const notes = createNotes(language);
+  const notes = createNotes({ language, stage });
   const canBeSet = Object.values(drawing.places).some(({ moves }) => moves.length > 0);
 
   checkStart(lesson, { icons, notes });

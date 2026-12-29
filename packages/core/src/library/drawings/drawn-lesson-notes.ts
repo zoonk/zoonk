@@ -1,5 +1,8 @@
 import "server-only";
 import { getScreenCharacterTarget } from "@zoonk/ai/tasks/_utils/screen-length";
+import { getReadingShare } from "@zoonk/ai/tasks/_utils/stage";
+import { type ContentStage } from "@zoonk/db/enums";
+import { findLongSentences } from "../quality/_utils/reading-level";
 import {
   type DrawingState,
   type RecordedDrawing,
@@ -38,7 +41,10 @@ const ROOM = {
   word: 30,
 } as const;
 
-const ENGLISH = getScreenCharacterTarget({ language: "en" });
+/** From here on a text is read, and a younger reader takes less of it. Below it's a name or a button. */
+const PROSE = 100;
+
+const ENGLISH = getScreenCharacterTarget("en");
 
 export type Note = (where: string, what: string) => void;
 
@@ -62,10 +68,17 @@ export function isNearerWhole(next: DrawnLessonProblems, now: DrawnLessonProblem
     : next.broken.length < now.broken.length;
 }
 
-export function createNotes(language: string) {
+export function createNotes({
+  language,
+  stage = null,
+}: {
+  language: string;
+  /** The age it's written for. Null for teens and adults. */
+  stage?: ContentStage | null;
+}) {
   const broken: string[] = [];
   const weak: string[] = [];
-  const scale = getScreenCharacterTarget({ language }) / ENGLISH;
+  const scale = getScreenCharacterTarget(language) / ENGLISH;
 
   const hint: Note = (where, what) => {
     weak.push(`${where}: ${what}`);
@@ -73,10 +86,17 @@ export function createNotes(language: string) {
 
   return {
     fits: (where: string, text: string, room: keyof typeof ROOM) => {
-      const most = Math.floor(ROOM[room] * scale);
+      const share = ROOM[room] >= PROSE ? getReadingShare(stage) : 1;
+      const most = Math.floor(ROOM[room] * scale * share);
 
       if (text.length > most) {
         hint(where, `${String(text.length)} characters, ${String(most)} at most`);
+      }
+
+      if (stage) {
+        for (const sentence of findLongSentences({ language, stage, text })) {
+          hint(where, `too long a sentence for this reader, split it in two: “${sentence}”`);
+        }
       }
     },
     hint,

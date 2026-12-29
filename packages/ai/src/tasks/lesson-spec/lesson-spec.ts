@@ -6,7 +6,6 @@ import { formatCast } from "../_utils/cast";
 import { type ChapterLesson, formatChapterLessons } from "../_utils/chapter-lessons";
 import { draftAgainWhenFlawed } from "../_utils/draft-again";
 import { formatLocalContext } from "../_utils/language-context";
-import { type LessonCurriculum, formatLessonCurriculum } from "../_utils/lesson-curriculum";
 import { formatDataTables } from "../_utils/lesson-data";
 import { formatLessonDocuments } from "../_utils/lesson-documents";
 import { type LessonExam, formatLessonExams } from "../_utils/lesson-exams";
@@ -17,12 +16,10 @@ import { fillPromptLanguages, getPromptLanguageName } from "../_utils/prompt-lan
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { formatReadersKnow } from "../_utils/readers-know";
 import { runObjectTask } from "../_utils/run-object-task";
-import { type ContentStage, fillStageRules } from "../_utils/stage";
 import { getVerbForm } from "../_utils/verb-form";
 import { type CourseLevel } from "../curriculum/_utils/course-levels";
 import { type ConfirmedDataTable } from "../data-tables/confirmed-data-table";
 import activityRules from "./activities.prompt.md";
-import { findDroppedSkills, findSharedLooks, findUntaughtParts } from "./lesson-coverage";
 import {
   LESSON_KIND_RULES,
   type LessonKindParams,
@@ -83,30 +80,10 @@ const lessonSchema = z.object({
 
 const schema = z.object({ lessons: z.array(lessonSchema) });
 
-const screenNumbers = z.array(z.number().int());
-
-const partCoverageSchema = z.object({
-  part: z.number().int(),
-  practicedOn: screenNumbers,
-  taughtOn: screenNumbers,
-});
-
-/** Both point at the planned screens, so they come once there are screens to point at. */
-const curriculumLessonSchema = lessonSchema.extend({
-  coverage: z.array(partCoverageSchema),
-  things: z.array(z.object({ look: z.string(), name: z.string() })),
-});
-
-const curriculumSchema = z.object({ lessons: z.array(curriculumLessonSchema).length(1) });
-
 type ActivityTemplateOption = { id: string; description: string; explore: boolean };
 
 export type LessonSpecParams = LessonKindParams & {
   practitioner?: boolean;
-  /** The age the lesson is for; without one, teens and adults. */
-  stage?: ContentStage | null;
-  /** What a school's official curriculum expects of the lesson, which is then never split. */
-  curriculum?: LessonCurriculum;
   /** What the people who take the lesson already have and can do, when it isn't nothing. */
   readersKnow?: string;
   language: string;
@@ -151,7 +128,7 @@ function buildSystemPrompt(params: LessonSpecParams): string {
   return fillPromptLanguages({
     learnerLanguage: params.language,
     targetLanguage: params.targetLanguage ?? undefined,
-    template: fillStageRules({ stage: params.stage, template: selectSystemPrompt(params) }),
+    template: selectSystemPrompt(params),
   });
 }
 
@@ -161,20 +138,17 @@ function selectSystemPrompt(params: LessonSpecParams): string {
     variants: {
       ...getLessonKindVariants(params),
       ...getNoviceVariants(params),
-      curriculum: Boolean(params.curriculum),
       data: Boolean(params.data?.length),
       exams: (params.exams?.length ?? 0) > 0,
       languageCourse: Boolean(params.targetLanguage),
       material: Boolean(params.material),
       noData: !params.data?.length,
-      pictured: params.stage === "children",
       practitioner: Boolean(params.practitioner),
       private: Boolean(params.isPrivate || params.material),
       product: Boolean(params.product),
       readersKnow: Boolean(params.readersKnow),
       shortAnswers: Boolean(params.shortAnswers),
       sources: Boolean(params.sources),
-      stage: Boolean(params.stage),
       team: Boolean(params.team),
     },
   });
@@ -196,12 +170,12 @@ function buildUserPrompt(params: LessonSpecParams): string {
   return `
     LANGUAGE: ${getPromptLanguageName({ language: params.language, region: params.country })}
     VERB_FORM: ${getVerbForm(params.language)}
-${formatLocalContext({ ...place, shared: !params.isPrivate && !params.material, stage: params.stage })}
+${formatLocalContext({ ...place, shared: !params.isPrivate && !params.material })}
     ${formatCast({ ...place, seed: `${params.courseTitle}:${params.lessonTitle}` })}
     LEVEL: ${params.level}
 ${formatReadersKnow(params.readersKnow)}    COURSE_TITLE: ${params.courseTitle}${params.product ? `\n    ${formatProduct(params.product)}` : ""}
     ${params.team ? `TEAM: ${params.team}\n    ` : ""}CHAPTER_TITLE: ${params.chapterTitle}
-${formatLessonLens(params.lens)}${formatLessonCurriculum(params.curriculum)}    LESSON_TITLE: ${params.lessonTitle}
+${formatLessonLens(params.lens)}    LESSON_TITLE: ${params.lessonTitle}
     LESSON_DESCRIPTION: ${params.lessonDescription}
     LESSON_CAN_DO: ${params.lessonCanDo ?? "none"}
     ${formatLessonExams(params.exams)}
@@ -236,7 +210,7 @@ async function planLesson(params: LessonSpecParams) {
     libraryInput: !params.deepening && !params.lens?.length,
     model,
     reasoning,
-    schema: params.curriculum ? curriculumSchema : schema,
+    schema,
     serviceTier,
     systemPrompt: instructions,
     task: "lesson-spec",
@@ -245,7 +219,7 @@ async function planLesson(params: LessonSpecParams) {
   });
 
   const specs = result.output.lessons.map((raw) =>
-    normalizeLessonSpec({ curriculum: params.curriculum, exploreIds, raw, templateIds }),
+    normalizeLessonSpec({ exploreIds, raw, templateIds }),
   );
 
   const data: LessonSpecResult = { lessons: keepKindSize(params, specs) };
@@ -261,29 +235,13 @@ async function planLesson(params: LessonSpecParams) {
  * and applications.
  */
 export async function generateLessonSpec(params: LessonSpecParams) {
-  const findLost = (spec: LessonSpec) => [
-    ...findUntaughtParts(spec),
-    ...findDroppedSkills({ asked: params.skills ?? [], spec }),
-  ];
-
   const result = await draftAgainWhenFlawed({
     countProblems: ({ data: { lessons } }) =>
       getKindTitleProblem(params, lessons)
         ? Infinity
-        : lessons.flatMap((spec) => [
-            ...getLessonSpecIssues(spec),
-            ...findLost(spec),
-            ...findSharedLooks(spec),
-          ]).length,
+        : lessons.flatMap((spec) => getLessonSpecIssues(spec)).length,
     draft: () => planLesson(params),
   });
-
-  // A part of the official text no screen answers is taught nowhere, so the plan is refused.
-  const lost = result.data.lessons.flatMap((spec) => findLost(spec));
-
-  if (lost.length > 0) {
-    throw new Error(`The lesson plan leaves out part of the curriculum: ${lost.join("; ")}`);
-  }
 
   const problem = getKindTitleProblem(params, result.data.lessons);
 

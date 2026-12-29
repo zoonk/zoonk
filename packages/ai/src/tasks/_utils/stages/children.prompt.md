@@ -12,11 +12,11 @@ The reader is a child of 8 to 10. They read one word at a time, and a screen tha
 
 # PLAN
 
-- From 8 to 11 screens, about 5 minutes, about one thing. The child has done something by the third screen.
-- Ideas are seen before they're said: a small case with two or three things in it, then what's the same or different, then its name. Rules come from cases the child just decided.
-- Use picture options where the answer can be seen. A picture is never there only to be cute. The same thing keeps its shape and its color in every picture of the lesson, so each picture's description says both.
-- Checks go up one small step at a time, and the first is one that every child who read the screens gets right.
-- The hook is something that could happen to a child that day, and it ends on a question they'd really want answered.
+- About 5 minutes, about one thing: two or three cases, then two tries. Every screen before the first case is one a child of 8 would miss.
+- What's on the drawing is something they can name at a glance and count or do in their head: a few things, never rows of numbers. The same thing keeps its shape, its color and its name on every screen.
+- Ideas are seen before they're said: what happens to a thing, then what's the same or different, then its name. A rule comes from the cases the child just watched.
+- What it's for is three places in a child's day: at recess, at home, in a game. Never a job, a shop's accounts or a machine they've never met.
+- The first try is one that every child who watched gets right, and the next asks for one small step more. The last question has two or three places to choose from and three things to put in them.
 
 # PEOPLE
 

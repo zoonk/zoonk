@@ -82,6 +82,7 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "image-choice": "Answers a picture question from the pictures alone",
   "image-prompt-safety-rewrite": "Rewrites a picture request the safety filter rejected",
   "image-scene": "Plans a lesson picture as a scene",
+  "judge-taught-parts": "Says whether a school's lesson teaches each part of the curriculum",
   "language-audio": "Reads a word or sentence aloud",
   "language-lesson": "Writes a language lesson",
   "language-lesson-activities": "Writes a language lesson's conversation and pattern table",

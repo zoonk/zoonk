@@ -19,6 +19,18 @@ export function isChild(stage: ContentStage | null | undefined): boolean {
   return stage === "children" || stage === "firstReaders";
 }
 
+/** A child reads a screen to the end only when it's shorter. */
+const READING_SHARE: Readonly<Record<ContentStage, number>> = {
+  children: 0.65,
+  firstReaders: 0.5,
+  youngTeens: 0.85,
+};
+
+/** How much of the text an adult gets on a screen fits a reader of this age. */
+export function getReadingShare(stage: ContentStage | null | undefined): number {
+  return stage ? READING_SHARE[stage] : 1;
+}
+
 const SECTIONS = ["READER", "PLAN", "PEOPLE"] as const;
 
 type StageSection = (typeof SECTIONS)[number];

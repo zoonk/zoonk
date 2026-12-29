@@ -1,5 +1,6 @@
 import "server-only";
 import { type Lesson, type LibraryVisibility, db } from "@zoonk/db";
+import { type PrivateTo, toPrivateTo } from "../private-to";
 import { type ImageScope, getImageScope } from "./image-scope";
 
 /** `heard`: for children who don't read yet, by a writer of its own. */
@@ -8,6 +9,8 @@ type LessonWriter = "heard" | "language" | "lesson";
 export type LessonWriteTarget = {
   imageScope: ImageScope;
   ownerId: string | null;
+  /** Who alone may read it, and so its icons. */
+  readers: PrivateTo;
   visibility: LibraryVisibility;
   writer: LessonWriter;
 };
@@ -26,7 +29,13 @@ function findWriter({
 /** Which writer a lesson's content needs, whose it is, and how its pictures are drawn. */
 export async function getLessonWriteTarget(lessonId: string): Promise<LessonWriteTarget | null> {
   const lesson = await db.query.lessons.findFirst({
-    columns: { ownerId: true, stage: true, targetLanguage: true, visibility: true },
+    columns: {
+      organizationId: true,
+      ownerId: true,
+      stage: true,
+      targetLanguage: true,
+      visibility: true,
+    },
     where: { id: lessonId },
     with: { owner: { columns: { isAnonymous: true } } },
   });
@@ -38,6 +47,7 @@ export async function getLessonWriteTarget(lessonId: string): Promise<LessonWrit
   return {
     imageScope: getImageScope(lesson),
     ownerId: lesson.ownerId,
+    readers: toPrivateTo(lesson),
     visibility: lesson.visibility,
     writer: findWriter(lesson),
   };

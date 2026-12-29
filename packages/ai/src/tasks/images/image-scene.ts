@@ -2,7 +2,6 @@ import "server-only";
 import { getLanguageName } from "@zoonk/utils/languages";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type Reasoning, taskServiceTier } from "../../provider-options";
-import { type LessonThing } from "../_utils/lesson-curriculum";
 import { selectPromptVariants } from "../_utils/prompt-variants";
 import { runObjectTask } from "../_utils/run-object-task";
 import { type ContentStage, fillStageRules } from "../_utils/stage";
@@ -23,8 +22,6 @@ export type ImageSceneInput = {
   stage?: ContentStage | null;
   /** False for language courses. */
   textAllowed: boolean;
-  /** What the lesson's pictures share, each with its one look. A board is drawn from them. */
-  things?: readonly LessonThing[];
   request: string;
   alt?: string | null;
   screenText?: string | null;
@@ -48,8 +45,6 @@ function buildUserPrompt(input: ImageSceneInput): string {
     `ALT: ${input.alt || "none"}`,
     `SCREEN_TEXT: ${input.screenText || "none"}`,
     `CONTEXT: ${input.context || "none"}`,
-    input.things?.length &&
-      `THINGS: ${input.things.map(({ look, name }) => `${name} = ${look}`).join("; ")}`,
     `FINDINGS: ${input.findings?.length ? input.findings.join("; ") : "none"}`,
   ];
 
@@ -71,11 +66,7 @@ export async function generateImageScene({
     stage: input.stage,
     template: selectPromptVariants({
       template: promptTemplate,
-      variants: {
-        stage: Boolean(input.stage),
-        text: input.textAllowed,
-        things: Boolean(input.things?.length),
-      },
+      variants: { stage: Boolean(input.stage), text: input.textAllowed },
     }),
   });
 
@@ -87,10 +78,7 @@ export async function generateImageScene({
     libraryInput: true,
     model,
     reasoning,
-    schema: imageSceneAnswerSchema({
-      hasThings: Boolean(input.things?.length),
-      textAllowed: input.textAllowed,
-    }),
+    schema: imageSceneAnswerSchema(input.textAllowed),
     serviceTier: taskServiceTier("image-scene"),
     systemPrompt,
     task: "image-scene",
@@ -98,7 +86,7 @@ export async function generateImageScene({
     userPrompt,
   });
 
-  const data: ImageScene = normalizeImageScene(result.output, input.things);
+  const data: ImageScene = normalizeImageScene(result.output);
 
   return { data, provenance, systemPrompt, usage: result.usage, userPrompt };
 }

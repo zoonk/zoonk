@@ -6,6 +6,7 @@ import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { normalizeString } from "@zoonk/utils/string";
 import { createSkill } from "../skills/create-skill";
 import { createLibraryLesson } from "./create-library-lesson";
+import { getFileLessonIdentityKey } from "./file-lesson-identity";
 
 const LESSON_MINUTES = 10;
 
@@ -110,7 +111,7 @@ export async function keepFileLessons({
         description: canDo || title,
         estimatedMinutes: LESSON_MINUTES,
         homeChapterId: null,
-        identityKey: `file-lesson:${sourceId}:${normalizeString(title)}`,
+        identityKey: getFileLessonIdentityKey({ sourceId, title }),
         language: file.language,
         level: "beginner",
         ownerId: null,

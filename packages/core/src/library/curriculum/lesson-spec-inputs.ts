@@ -1,6 +1,6 @@
 import { type LessonSpecParams } from "@zoonk/ai/tasks/lesson-spec/lesson-spec";
 import "server-only";
-import { db, sameAs } from "@zoonk/db";
+import { type ContentStage, db, sameAs } from "@zoonk/db";
 import { getContentOwner } from "../_utils/content-organization";
 import { libraryRowsFor } from "../_utils/library-visibility";
 import { listPlannerTemplates } from "../activities/writer-templates";
@@ -10,6 +10,7 @@ import { toLessonPromptContext } from "../lessons/_utils/lesson-prompt-context";
 import { getTeamName } from "../lessons/_utils/lesson-sources";
 import { parseStoredLessonSpec } from "../lessons/_utils/stored-lesson-spec";
 import { getDeepeningAnchorId } from "../lessons/deepening-lesson-identity";
+import { isFileLessonIdentityKey } from "../lessons/file-lesson-identity";
 import { readLessonMapSentences } from "../lessons/lesson-map";
 import { toPrivateTo } from "../private-to";
 import { COURSE_PRODUCT_SELECT, toPromptProduct } from "../products/course-product";
@@ -31,7 +32,17 @@ export type LessonSpecInputs = {
   prompt: SpecPrompt;
   homeChapterId: string | null;
   scope: CurriculumScope;
+  /** The age it's written for. Null for teens and adults. */
+  stage: ContentStage | null;
 };
+
+function isCompanyLesson(
+  lesson: Parameters<typeof getContentOwner>[0] & { identityKey: string },
+): boolean {
+  return (
+    getContentOwner(lesson).organizationId !== null && !isFileLessonIdentityKey(lesson.identityKey)
+  );
+}
 
 async function loadSecondTakeSpecInputs({
   lesson,
@@ -40,6 +51,7 @@ async function loadSecondTakeSpecInputs({
 }: {
   lesson: Parameters<typeof getContentOwner>[0] & {
     id: string;
+    identityKey: string;
     language: string;
     targetLanguage: string | null;
   };
@@ -86,7 +98,7 @@ async function loadSecondTakeSpecInputs({
   ]);
 
   return {
-    forCompany: getContentOwner(lesson).organizationId !== null,
+    forCompany: isCompanyLesson(lesson),
     homeChapterId: null,
     prompt: {
       ...surroundings,
@@ -109,11 +121,11 @@ async function loadSecondTakeSpecInputs({
         wrongAnswers,
       },
       skills: [skill.name],
-      stage: null,
       targetLanguage,
       team: getTeamName({ course: chapter?.homeCourse, lesson }),
     },
     scope: { audience, country, generalGoal: null, language, ownerId, targetLanguage, teamId },
+    stage: null,
   };
 }
 
@@ -200,7 +212,7 @@ async function loadDeepeningSpecInputs({
   ]);
 
   return {
-    forCompany: getContentOwner(lesson).organizationId !== null,
+    forCompany: isCompanyLesson(lesson),
     homeChapterId: null,
     prompt: {
       ...surroundings,
@@ -226,10 +238,10 @@ async function loadDeepeningSpecInputs({
       practitioner: audience === "practitioner",
       product: chapter?.homeCourse ? toPromptProduct(chapter.homeCourse) : null,
       skills,
-      stage: lesson.stage,
       targetLanguage,
     },
     scope: { audience, country, generalGoal: null, language, targetLanguage, ...readers },
+    stage: lesson.stage,
   };
 }
 
@@ -291,7 +303,7 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
   ]);
 
   return {
-    forCompany: getContentOwner(lesson).organizationId !== null,
+    forCompany: isCompanyLesson(lesson),
     homeChapterId: lesson.homeChapterId,
     prompt: {
       ...prompt,
@@ -304,7 +316,6 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
       practitioner: audience === "practitioner",
       product: chapter?.homeCourse ? toPromptProduct(chapter.homeCourse) : null,
       quick: isQuickLessonIdentityKey(lesson.identityKey),
-      stage: lesson.stage,
       targetLanguage: lesson.targetLanguage,
       team: getTeamName({ course: chapter?.homeCourse, lesson }),
     },
@@ -316,5 +327,6 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
       targetLanguage: lesson.targetLanguage,
       ...toPrivateTo(lesson),
     },
+    stage: lesson.stage,
   };
 }

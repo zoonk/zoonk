@@ -1,5 +1,3 @@
-import { type ContentStage } from "./stage";
-
 /**
  * A tweet: what a lesson screen or a practice question aims to ask the learner to read at once, at
  * every level. It's a target the prompts ask for, never a cut-off: a clear screen that runs over is
@@ -42,46 +40,10 @@ function getCharacterTarget({ characters, language }: { characters: number; lang
   return Math.floor(characters / weight);
 }
 
-/** A child reads a screen as long as a teen's to the end only when it's shorter. */
-const STAGE_CHARACTERS: Readonly<Record<ContentStage, { option: number; screen: number }>> = {
-  children: { option: 35, screen: 130 },
-  firstReaders: { option: 20, screen: 100 },
-  youngTeens: { option: 45, screen: 190 },
-};
-
-export function getScreenCharacterTarget({
-  language,
-  stage,
-}: {
-  language: string;
-  stage?: ContentStage | null;
-}): number {
-  const characters = stage ? STAGE_CHARACTERS[stage].screen : SCREEN_CHARACTERS;
-  return getCharacterTarget({ characters, language });
+export function getScreenCharacterTarget(language: string): number {
+  return getCharacterTarget({ characters: SCREEN_CHARACTERS, language });
 }
 
-export function getOptionCharacterTarget({
-  language,
-  stage,
-}: {
-  language: string;
-  stage?: ContentStage | null;
-}): number {
-  const characters = stage ? STAGE_CHARACTERS[stage].option : OPTION_CHARACTERS;
-  return getCharacterTarget({ characters, language });
-}
-
-/** Fills a prompt's `{{SCREEN_CHARACTERS}}` and `{{OPTION_CHARACTERS}}`. */
-export function fillCharacterTargets({
-  language,
-  stage,
-  template,
-}: {
-  language: string;
-  stage?: ContentStage | null;
-  template: string;
-}): string {
-  return template
-    .replaceAll("{{SCREEN_CHARACTERS}}", String(getScreenCharacterTarget({ language, stage })))
-    .replaceAll("{{OPTION_CHARACTERS}}", String(getOptionCharacterTarget({ language, stage })));
+export function getOptionCharacterTarget(language: string): number {
+  return getCharacterTarget({ characters: OPTION_CHARACTERS, language });
 }

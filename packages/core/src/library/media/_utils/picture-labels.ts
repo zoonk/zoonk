@@ -15,7 +15,7 @@ export type PlacedLabel = DiagramLabel & {
   pointer?: "dot" | "line";
 };
 
-export const PICTURE_FONT = "Geist";
+const FONT = "Geist";
 const FONT_WEIGHTS = { bold: 600, regular: 400 } as const;
 const COLORS = { dark: "#334155", white: "#ffffff" } as const;
 const PILL_BORDER = "#e2e8f0";
@@ -119,7 +119,7 @@ async function measureWidth({
   const { width } = await sharp({
     text: {
       dpi: 72,
-      font: `${PICTURE_FONT} ${String(size)}`,
+      font: `${FONT} ${String(size)}`,
       rgba: true,
       text: `<span font_weight="${String(FONT_WEIGHTS[weight])}">${escapeHtml(text)}</span>`,
     },
@@ -221,7 +221,7 @@ export function drawLabel({ language, label }: { label: PlacedLabel; language: s
     )
     .join("");
 
-  return `${pill}<text xml:lang="${language}" font-family="${PICTURE_FONT}" font-size="${String(fontSize)}" font-weight="${String(FONT_WEIGHTS[weight])}" fill="${fill}" text-anchor="${align === "left" ? "start" : "middle"}">${written}</text>`;
+  return `${pill}<text xml:lang="${language}" font-family="${FONT}" font-size="${String(fontSize)}" font-weight="${String(FONT_WEIGHTS[weight])}" fill="${fill}" text-anchor="${align === "left" ? "start" : "middle"}">${written}</text>`;
 }
 
 /** The same label with its center somewhere else. */

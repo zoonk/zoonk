@@ -1,7 +1,9 @@
 import { type ToolWords } from "@zoonk/core/library/tool-lessons/make-tool-lesson";
 import { repeatUntil } from "../_shared/repeat-until";
 import { drawMissingIcons } from "../marks/find-or-draw-icons";
+import { proveTaught } from "./prove-taught";
 import { type BriefedRun } from "./steps/briefed-lesson-steps";
+import { holdBackUntaughtStep } from "./steps/taught-parts-steps";
 import {
   dropBrokenScreensStep,
   listToolPicturesStep,
@@ -53,7 +55,20 @@ export async function writeToolLesson(making: Making): Promise<LessonWriteOutcom
     throw new Error("The lesson's words didn't come out whole");
   }
 
-  const read = await readToolWordsStep({ run: run.writing, words });
+  const {
+    untaught,
+    verdicts,
+    words: read,
+  } = await proveTaught({
+    repair: (asked) => repairToolWordsStep({ run: run.writing, words: asked }),
+    run: run.writing,
+    words: await readToolWordsStep({ run: run.writing, words }),
+  });
+
+  if (untaught.length > 0) {
+    return holdBackUntaughtStep({ input, model: read.provenance.model, untaught });
+  }
+
   const { lesson } = read;
 
   if (!lesson) {
@@ -67,5 +82,5 @@ export async function writeToolLesson(making: Making): Promise<LessonWriteOutcom
     runId: input.workflowRunId,
   });
 
-  return saveToolLessonStep({ imageScope: run.imageScope, input, lesson, words: read });
+  return saveToolLessonStep({ imageScope: run.imageScope, input, lesson, verdicts, words: read });
 }

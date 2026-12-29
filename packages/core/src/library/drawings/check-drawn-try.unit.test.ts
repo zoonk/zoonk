@@ -20,7 +20,7 @@ function doorsProgram(back: string): string {
 
 async function brokenIn({ back = "", ...one }: Partial<DrawnTry> & { back?: string }) {
   const drawing = await recordDrawing(doorsProgram(back));
-  const notes = createNotes("en");
+  const notes = createNotes({ language: "en" });
 
   const asked: DrawnTry = {
     ask: "Find the way out",

@@ -4,6 +4,7 @@ import { type WrittenWords } from "@zoonk/core/library/drawings/make-drawn-lesso
 import { repeatUntil } from "../_shared/repeat-until";
 import { reportFromWorkflow } from "../_shared/workflow-report";
 import { drawMissingIcons } from "../marks/find-or-draw-icons";
+import { proveTaught } from "./prove-taught";
 import { type BriefedRun } from "./steps/briefed-lesson-steps";
 import {
   cropLessonStep,
@@ -17,6 +18,7 @@ import {
   startDrawingStep,
   writeWordsStep,
 } from "./steps/drawn-lesson-steps";
+import { holdBackUntaughtStep } from "./steps/taught-parts-steps";
 import { type LessonWriteOutcome, type WriteInput } from "./steps/write-lesson-content-step";
 
 const MAX_REPAIRS = 2;
@@ -182,14 +184,32 @@ export async function drawAndWriteLesson(
     crop(making, { drawing, words }),
   ]);
 
-  const crops =
-    croppedFrom(read) === croppedFrom({ drawing, words }) ? cropped : await crop(making, read);
+  const {
+    untaught,
+    verdicts,
+    words: proven,
+  } = await proveTaught({
+    program: read.drawing.program,
+    repair: (asked) =>
+      repairWordsStep({ drawing: read.drawing, run: making.run.writing, words: asked }),
+    run: making.run.writing,
+    words: read.words,
+  });
 
-  const { lesson: written } = read.words;
+  const { lesson: written } = proven;
+
+  if (untaught.length > 0) {
+    return holdBackUntaughtStep({ input: making.input, model: proven.provenance.model, untaught });
+  }
 
   if (!written) {
     return null;
   }
+
+  const final = { drawing: read.drawing, words: proven };
+
+  const crops =
+    croppedFrom(final) === croppedFrom({ drawing, words }) ? cropped : await crop(making, final);
 
   await drawPictures(
     making,
@@ -202,7 +222,8 @@ export async function drawAndWriteLesson(
       drawing: read.drawing,
       input: making.input,
       lesson: written,
-      words: read.words,
+      verdicts,
+      words: proven,
     });
   } catch (error) {
     await reportFromWorkflow("A drawn lesson couldn't be saved", { error });

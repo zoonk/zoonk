@@ -11,6 +11,7 @@
   },
   "include": [
     "next-env.d.ts",
+    "../../../apps/schools/src/i18n/po.d.ts",
     "src/**/*.ts",
     "src/**/*.tsx",
     "next.config.ts",

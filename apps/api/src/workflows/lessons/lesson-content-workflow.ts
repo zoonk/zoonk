@@ -37,7 +37,11 @@ import {
 } from "./steps/write-lesson-spec-step";
 import { drawAndVoice } from "./write-heard-lesson";
 import { writeToolLesson } from "./write-tool-lesson";
-import { writeHeardUntilPublished, writeUntilPublished } from "./write-until-published";
+import {
+  redraftUntilPublished,
+  writeHeardUntilPublished,
+  writeUntilPublished,
+} from "./write-until-published";
 
 export type LessonContentInput = {
   /** What a school's official curriculum expects of the lesson; its plan keeps it. */
@@ -163,8 +167,14 @@ async function writeFromBrief({
 
   const making = { input: writeInput, run };
 
-  const drawn = run.writing.brief.made === "drawing" ? await drawAndWriteLesson(making) : null;
-  return drawn ?? writeToolLesson(making);
+  return redraftUntilPublished({
+    lessonId: input.lessonId,
+    workflowRunId,
+    write: async () => {
+      const drawn = run.writing.brief.made === "drawing" ? await drawAndWriteLesson(making) : null;
+      return drawn ?? writeToolLesson(making);
+    },
+  });
 }
 
 async function planAndWrite({ input, workflowRunId }: LessonRun): Promise<LessonWriteOutcome> {
@@ -186,13 +196,9 @@ async function planAndWrite({ input, workflowRunId }: LessonRun): Promise<Lesson
     return { status: "notWritten" };
   }
 
-  const briefed = await writeFromBrief({ input, workflowRunId });
-
-  if (briefed) {
-    return briefed;
-  }
-
-  const outcome = await writeUntilPublished({ ...input, workflowRunId });
+  const outcome =
+    (await writeFromBrief({ input, workflowRunId })) ??
+    (await writeUntilPublished({ ...input, workflowRunId }));
 
   if (outcome.status === "heldBack") {
     await trackGenerationFailedStep({ analytics, contentKind: "lesson", task: LESSON_TASK });

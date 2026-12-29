@@ -2,7 +2,7 @@ import "server-only";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import { type CountedThings } from "@zoonk/ai/tasks/images/counted-things";
 import { checkLessonImage } from "@zoonk/ai/tasks/images/image-check";
-import { type ImageBoard, type ImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
+import { type ImageScene } from "@zoonk/ai/tasks/images/image-scene-schema";
 import { type ImageCanvas } from "@zoonk/ai/tasks/images/image-style";
 import { generateLessonDiagram } from "@zoonk/ai/tasks/images/lesson-diagram";
 import { type LessonImageParams, generateLessonImage } from "@zoonk/ai/tasks/images/lesson-image";
@@ -14,7 +14,6 @@ import { isNearSolidImage } from "../../../images/image-quality";
 import { type LibraryProvenance } from "../../_utils/library-rows";
 import { readIconFiles } from "../../icons/icon-pictures";
 import { DiagramFlawError } from "./diagram-shapes";
-import { renderBoard } from "./render-board";
 import { renderCounted } from "./render-counted";
 import { renderDiagram } from "./render-diagram";
 import { renderMap } from "./render-map";
@@ -27,8 +26,6 @@ export type DrawnImage = { image: Uint8Array; provenance: LibraryProvenance; sce
 type ImageReview = { usable: boolean; problems: string[] };
 
 /** Our own code draws it, so no model or prompt is behind it. */
-const BOARD_MODEL = "zoonk/board";
-const BOARD_VERSION = "board-v1";
 const COUNTED_MODEL = "zoonk/counted";
 const COUNTED_VERSION = "counted-v2";
 const BLANK_FRAME = "the image was a blank frame";
@@ -81,28 +78,6 @@ export async function reviewImage({
 
 type DrawImageInput = Omit<LessonImageParams, "model" | "quality"> & { alt?: string | null };
 
-/** Nothing is generated: the same board always gives the same picture. */
-async function drawBoard({
-  accent,
-  board,
-}: {
-  accent: string;
-  board: ImageBoard;
-}): Promise<Omit<DrawnImage, "scene">> {
-  const looks = new Set(board.rows.flat().flatMap(({ thing }) => thing ?? []));
-  const icons = await readIconFiles([...looks]);
-
-  return {
-    image: await renderBoard({ accent, board, icons }),
-    provenance: {
-      generatedAt: new Date(),
-      model: BOARD_MODEL,
-      promptVersion: BOARD_VERSION,
-      runId: BOARD_MODEL,
-    },
-  };
-}
-
 async function drawCounted({
   canvas,
   counted,
@@ -129,10 +104,6 @@ async function drawCounted({
 
 async function drawScene({ alt, ...input }: DrawImageInput): Promise<DrawnImage> {
   const { canvas = "landscape", language, scene } = input;
-
-  if (scene.board) {
-    return { ...(await drawBoard({ accent: input.palette.accent, board: scene.board })), scene };
-  }
 
   if (scene.counted) {
     return { ...(await drawCounted({ canvas, counted: scene.counted })), scene };

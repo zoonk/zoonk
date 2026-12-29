@@ -17,7 +17,7 @@ import { loadLessonDataTables } from "../../data-tables/load-data-tables";
 import { type HeldBackDraft, parseHeldBackDrafts } from "../../generation/held-back-drafts";
 import { lessonBank } from "../../items/question-bank";
 import { loadUsedSituations } from "../../items/used-situations";
-import { toPrivateTo } from "../../private-to";
+import { isPrivateScope, toPrivateTo } from "../../private-to";
 import { type LessonWritingContext } from "../../quality/lesson-quality-gate";
 import { formatThematicMapIds } from "../../quality/map-visuals";
 import { getSiblingsChapterId } from "../../quick-lessons/quick-lesson-identity";
@@ -42,6 +42,8 @@ export type LessonWritingInputs = {
   data: NonNullable<LessonWritingContext["data"]>;
   exams: NonNullable<LessonWritingContext["exams"]>;
   heldBackDrafts: HeldBackDraft[];
+  /** Everyone's, so nothing in it is one learner's or one team's. */
+  isShared: boolean;
   language: string;
   level: CourseLevel;
   skillIds: (string | null)[];
@@ -151,6 +153,7 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
       data,
       exams: material.length > 0 ? [] : exams,
       heldBackDrafts: parseHeldBackDrafts(lesson.heldBackDrafts),
+      isShared: !isPrivateScope(lesson),
       language: lesson.language,
       lens,
       level: lesson.level,
@@ -210,7 +213,6 @@ export function toWritingContext(inputs: LessonWritingInputs): LessonWritingCont
     shortAnswers: inputs.shortAnswers,
     sources: inputs.sources.length > 0 ? formatMaterialPages(inputs.sources) : undefined,
     spec: inputs.spec,
-    stage: inputs.stage,
     team: inputs.team,
     thematicMaps: inputs.spec.screens.some(
       (screen) => screen.visualKind === "map" || screen.activityTemplate === "mapExplorer",

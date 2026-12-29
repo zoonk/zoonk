@@ -2,7 +2,7 @@ import { getWorkflowMetadata } from "workflow";
 import { waitForRunToken } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
 import { drawLooks } from "../icons/draw-looks";
-import { listLessonLooksStep } from "../icons/steps/look-icon-steps";
+import { listCountedLooksStep } from "../icons/steps/look-icon-steps";
 import {
   type ImageAnalytics,
   createOptionPictures,
@@ -44,10 +44,10 @@ export async function lessonImagesWorkflow({
   const [stepIds, options, looks] = await Promise.all([
     listLessonImageStepsStep(lessonId),
     listLessonOptionPicturesStep(lessonId),
-    listLessonLooksStep(lessonId),
+    listCountedLooksStep(lessonId),
   ]);
 
-  // A board is drawn from its lesson's icons, so they come first.
+  // Things to count are drawn from their icon, so it comes first.
   await drawLooks({ analytics: context, needs: looks, runId: workflowRunId });
 
   return countOutcomes(

@@ -12,10 +12,16 @@ import { isShownTool } from "./_utils/shown-tool";
  */
 const LEFT_OUT: ReadonlySet<string> = new Set(["categorize", "patternTable"]);
 
+/** A recording is scored in an account of its own, which a school's student doesn't have. */
+const NOT_IN_SCHOOL: ReadonlySet<string> = new Set(["speak"]);
+
 /** The tools a lesson can be practiced on, for the brief that picks one. */
-export function listLessonTools(): { description: string; id: string }[] {
+export function listLessonTools({ forSchool = false }: { forSchool?: boolean } = {}): {
+  description: string;
+  id: string;
+}[] {
   return listPlannerTemplates().flatMap(({ description, id }) =>
-    LEFT_OUT.has(id) ? [] : [{ description, id }],
+    LEFT_OUT.has(id) || (forSchool && NOT_IN_SCHOOL.has(id)) ? [] : [{ description, id }],
   );
 }
 

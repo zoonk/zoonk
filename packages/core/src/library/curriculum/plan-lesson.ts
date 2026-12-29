@@ -12,6 +12,7 @@ import {
   type LessonSpec,
 } from "@zoonk/ai/tasks/lesson-spec/lesson-spec-rules";
 import { type ContentAnalytics, toContentAnalytics } from "../generation/content-analytics";
+import { isPrivateScope } from "../private-to";
 import { recordPracticeLosses } from "../quality/lesson-quality-decision";
 import { QUICK_LESSON_MINUTES } from "../quick-lessons/quick-lesson-identity";
 import { listLessonTools } from "../tool-lessons/lesson-tools";
@@ -50,34 +51,24 @@ export type PlanResult =
 
 /**
  * A company changes its lessons line by line, a language is heard and said, a product is used on its
- * own screens and a data table is read as it is, so those are planned screen by screen. So is a
- * school's, whose every screen says which part of the curriculum it teaches, and one for a child, who
- * reads by the rules of their age.
+ * own screens and a data table is read as it is, so those are planned screen by screen.
  */
-function startsFromBrief({
-  curriculum,
-  inputs: { forCompany, prompt },
-}: {
-  curriculum: SpecInput["curriculum"];
-  inputs: LessonSpecInputs;
-}): boolean {
-  return !(
-    forCompany ||
-    curriculum ||
-    prompt.data ||
-    prompt.product ||
-    prompt.stage ||
-    prompt.targetLanguage
-  );
+function startsFromBrief({ forCompany, prompt }: LessonSpecInputs): boolean {
+  return !(forCompany || prompt.targetLanguage || prompt.product || prompt.data);
 }
 
 function toBriefedSpec(
   { facts, goal, learner, needs, practice, ...lesson }: BriefedLesson,
-  { made, quick }: { made: (typeof LESSON_MAKINGS)[number]; quick?: boolean },
+  {
+    curriculum,
+    made,
+    quick,
+  }: { curriculum?: LessonCurriculum; made: (typeof LESSON_MAKINGS)[number]; quick?: boolean },
 ): LessonSpec {
   return {
     ...lesson,
     brief: { facts, goal, learner, made, needs, practice },
+    ...(curriculum && { curriculum }),
     estimatedMinutes: quick ? QUICK_LESSON_MINUTES : BRIEFED_LESSON_MINUTES,
     screens: [],
   };
@@ -97,7 +88,7 @@ export async function planBriefedLesson({
     return { status: "missing" };
   }
 
-  if (!startsFromBrief({ curriculum, inputs })) {
+  if (!startsFromBrief(inputs)) {
     return null;
   }
 
@@ -106,9 +97,11 @@ export async function planBriefedLesson({
   const { data, provenance } = await briefLesson({
     ...inputs.prompt,
     analytics: context,
-    libraryInput: !inputs.scope.ownerId,
+    curriculum,
+    libraryInput: !isPrivateScope(inputs.scope),
     serviceTier: chooseServiceTier({ wait }),
-    tools: listLessonTools(),
+    stage: inputs.stage,
+    tools: listLessonTools({ forSchool: Boolean(curriculum ?? inputs.stage) }),
   });
 
   return {
@@ -119,7 +112,7 @@ export async function planBriefedLesson({
     provenance,
     scope: inputs.scope,
     specs: data.lessons.map((lesson) =>
-      toBriefedSpec(lesson, { made: data.made, quick: inputs.prompt.quick }),
+      toBriefedSpec(lesson, { curriculum, made: data.made, quick: inputs.prompt.quick }),
     ),
     status: "planned",
     workflowRunId,
@@ -128,7 +121,6 @@ export async function planBriefedLesson({
 
 export async function planLesson({
   analytics,
-  curriculum,
   lessonId,
   wait = "soon",
   workflowRunId,
@@ -144,7 +136,6 @@ export async function planLesson({
   const { data, provenance } = await generateLessonSpec({
     ...inputs.prompt,
     analytics: context,
-    curriculum,
     ...getLessonSpecModels(inputs.scope),
     serviceTier: chooseServiceTier({ wait }),
   });
@@ -161,8 +152,7 @@ export async function planLesson({
     analytics: context,
     homeChapterId: inputs.homeChapterId,
     lessonId,
-    // The judge drops a picture of what the words already say, and someone still in school looks first.
-    pictures: inputs.prompt.stage ? [] : listPlannedPictures({ specs: data.lessons }),
+    pictures: listPlannedPictures({ specs: data.lessons }),
     provenance,
     scope: inputs.scope,
     specs: data.lessons.map(({ practiceLosses: _losses, ...spec }) => spec),
