@@ -115,6 +115,7 @@ function stopForGitHub({ ahead, workflow }: { ahead: number; workflow: string })
 }
 
 const SHELL = /^(?:ba|da|z)?sh$/u;
+const SHELL_FILE = /\.(?:ba|da|z)?sh$/u;
 const INLINE_COMMAND = /^-\w*c/u;
 
 /** `bash round.sh` or `./round.sh`, but not `sh -c "…"`. */
@@ -122,7 +123,7 @@ function isScriptFile(command: string, args: string[]): boolean {
   const name = basename(command);
 
   return (
-    name.endsWith(".sh") || (SHELL.test(name) && !args.some((arg) => INLINE_COMMAND.test(arg)))
+    SHELL_FILE.test(name) || (SHELL.test(name) && !args.some((arg) => INLINE_COMMAND.test(arg)))
   );
 }
 
