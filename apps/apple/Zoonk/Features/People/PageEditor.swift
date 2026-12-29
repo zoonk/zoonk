@@ -86,9 +86,13 @@ struct PageEditor: View {
   }
 }
 
+/// Where the name and the username change, pushed inside the sheet so what's typed in it stays.
+private struct ProfileSettings: Hashable {}
+
 struct PageFields<Content: View>: View {
   @Environment(\.dismiss) private var dismiss
   @Environment(PeopleStore.self) private var store
+  @Environment(SessionStore.self) private var session
   let title: Text
   let request: PageSave
   var ready = true
@@ -111,6 +115,11 @@ struct PageFields<Content: View>: View {
         .navigationTitle(title).toolbarTitleDisplayMode(.inline)
         .sheetClose(isDisabled: request.busy) { dismiss() }
         .interactiveDismissDisabled(request.busy)
+        .navigationDestination(for: ProfileSettings.self) { _ in
+          if let account = session.account {
+            ProfileEditorView(account: account, isRequiredSetup: false)
+          }
+        }
         .toolbar {
           if removal != nil {
             ToolbarItem(placement: .topBarTrailing) {
@@ -208,7 +217,6 @@ extension String {
 
 struct PageDetailsEditor: View {
   @Environment(PeopleStore.self) private var store
-  @Environment(SessionStore.self) private var session
   @State private var request: PageSave
   @State private var line: String
   @State private var place: String
@@ -238,19 +246,15 @@ struct PageDetailsEditor: View {
       save: save
     ) {
       PhotoControls(page: page, request: request)
-      if let account = session.account {
-        NavigationLink {
-          ProfileEditorView(account: account, isRequiredSetup: false)
-        } label: {
-          VStack(alignment: .leading, spacing: 4) {
-            if page.hasName {
-              Text(verbatim: page.name).typeStyle(.rowTitle)
-            } else {
-              Text("Name and username", tableName: "People").typeStyle(.rowTitle)
-            }
-            if let username = page.username {
-              Text(verbatim: "@\(username)").typeStyle(.meta).foregroundStyle(.mutedForeground)
-            }
+      RowLink(value: ProfileSettings()) {
+        VStack(alignment: .leading, spacing: 4) {
+          if page.hasName {
+            Text(verbatim: page.name).typeStyle(.rowTitle)
+          } else {
+            Text("Name and username", tableName: "People").typeStyle(.rowTitle)
+          }
+          if let username = page.username {
+            Text(verbatim: "@\(username)").typeStyle(.meta).foregroundStyle(.mutedForeground)
           }
         }
       }
