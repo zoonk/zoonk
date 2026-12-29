@@ -95,6 +95,22 @@ class OwnPageStoreTest {
         }
 
     @Test
+    fun aChangeThatSavedThoughItsAnswerWasLostIsShown() =
+        runTest(dispatcher) {
+            val reading = launch { store.page.shown.collect {} }
+            advanceUntilIdle()
+            val change = async { store.change(line("One"), showing("One")) }
+            advanceUntilIdle()
+            api.page = api.page.copy(line = "One")
+            api.refuse(ApiException(ApiError.Network))
+            advanceUntilIdle()
+
+            assertEquals(PageOutcome.Failed, change.await())
+            assertEquals("One", shown.line)
+            reading.cancel()
+        }
+
+    @Test
     fun aChangeStillWaitingItsTurnNeverReachesTheNextAccountsPage() =
         runTest(dispatcher) {
             val reading = launch { store.page.shown.collect {} }

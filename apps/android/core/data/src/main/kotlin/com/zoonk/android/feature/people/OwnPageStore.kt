@@ -121,6 +121,8 @@ class OwnPageStore(
                 // The page saved with it already shows it, so nothing blinks between the two.
                 pending.update { edits -> edits.filter { it !== held } }
                 held?.isSaved?.complete(outcome == PageOutcome.Saved)
+                // One whose answer was lost may have saved all the same.
+                if (outcome == PageOutcome.Failed && cache.session.current == session) page.invalidate()
             }
         }
 
