@@ -1,8 +1,13 @@
 import "server-only";
 import { parseCefrScore } from "@zoonk/utils/cefr";
-import { getPlanLevelLabel, groupLevelItems } from "../../../language/levels/plan-levels";
+import {
+  getPlanLevelLabel,
+  groupLevelItems,
+  pickHigherLevel,
+} from "../../../language/levels/plan-levels";
 import { readSavedPlan } from "../../../learner/facts/saved-plan";
 import { getSkillLevelRows, toIdKey } from "../../../library/_utils/shared-rows";
+import { parsePlanSettings } from "../../../plans/path/plan-state";
 import { type LanguageProgressView } from "../language-view-contract";
 import { readLessonSkills } from "./lesson-skills";
 
@@ -56,5 +61,7 @@ export async function readPlanLevel({
     }),
   );
 
-  return label ? toPlanLevel({ label, target }) : null;
+  const shown = label && pickHigherLevel(label, parsePlanSettings(plan.settings).levelReached);
+
+  return shown ? toPlanLevel({ label: shown, target }) : null;
 }

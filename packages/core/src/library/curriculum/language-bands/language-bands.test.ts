@@ -11,6 +11,7 @@ import { loadPlanAtToken } from "../../../plans/_utils/plan-token";
 import { applyPathEdit } from "../../../plans/path/edit-path";
 import { type PlanSettings, parsePlanGraph } from "../../../plans/path/plan-state";
 import { refreshGoalPath } from "../../../plans/refresh-goal-path";
+import { readPlanLevel } from "../../../view-models/language/_utils/plan-level";
 import { addEnglishChapter } from "../_test-utils/english-chapter";
 import { type OutlineChapter } from "../save-outline-chapter";
 import { loadBandRewrite } from "./band-inputs";
@@ -163,11 +164,22 @@ describe("outlining a language band again", () => {
     });
 
     const finisher = await learner();
+    const graduate = await learner();
     const mover = await learner();
     const visitor = await learner({ titles: ["Food words"] });
     await finishLessons(finisher.plan.id, ["Letters and sounds 1", "Letters and sounds 2"]);
     await finishLessons(finisher.plan.id, ["Greetings 1", "Greetings 2"]);
     await finishLessons(mover.plan.id, ["Greetings 1"]);
+
+    await finishLessons(
+      graduate.plan.id,
+      OLD.flatMap((title) => [`${title} 1`, `${title} 2`]),
+    );
+
+    const readLevel = () =>
+      readPlanLevel({ goalId: graduate.goal.id, target: null, userId: graduate.user.id });
+
+    const levelBefore = await readLevel();
 
     for (const [{ goal, user }, to] of [
       [finisher, "out"],
@@ -218,7 +230,7 @@ describe("outlining a language band again", () => {
     await expect(listed()).resolves.toMatchObject({
       chapters: 4,
       forExam: false,
-      learners: 4,
+      learners: 5,
       level: "beginner",
     });
 
@@ -248,6 +260,11 @@ describe("outlining a language band again", () => {
     await placeBand(placing);
 
     const goalIds = [newcomer, finisher, mover, visitor].map(({ goal }) => goal.id);
+
+    // Through the whole level, so none of it comes back, under chapters nothing old matched included.
+    await expect(readAhead(graduate.plan.id)).resolves.toStrictEqual([]);
+    expect(levelBefore).not.toBeNull();
+    await expect(readLevel()).resolves.toStrictEqual(levelBefore);
 
     await expect(listed()).resolves.toBeUndefined();
     await expect(listPlansBehindCourse(course.id)).resolves.toStrictEqual(goalIds.toSorted());
