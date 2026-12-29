@@ -54,6 +54,20 @@ function getBlockSubject({
   return goal.kind === "exam" ? area || null : null;
 }
 
+/** Whether the lessons of the topic that comes next are being outlined now. */
+export function isBeingOutlined({
+  facts,
+  goal,
+  next,
+}: Pick<NextContext, "facts" | "goal"> & { next: PathItem }): Promise<boolean> {
+  return isNextOutlinePending({
+    courses: readSkillCourses({ graph: facts.graph, primaryCourseId: goal.primaryCourseId }),
+    goal,
+    lessonsAskedAt: facts.lessonsAskedAt,
+    skillId: next.skillId,
+  });
+}
+
 async function loadFollowing({
   block,
   client,
@@ -65,7 +79,7 @@ async function loadFollowing({
   return title && lessons > 0 ? { lessons, title } : null;
 }
 
-async function loadExamLine({
+export async function loadExamLine({
   facts,
   goal,
   readBlueprint,
@@ -95,7 +109,7 @@ type StudyBlock = Extract<CurrentBlock, { kind: "lessons" | "longTask" }>;
 
 type DatedMock = GoalStop | null;
 
-type PathAgenda =
+export type PathAgenda =
   | (Extract<GoalAgenda, { status: "study" }> & { current: StudyBlock })
   | { datedMock: DatedMock; mistakes: GoalStop | null; status: "finished" }
   | {
@@ -106,25 +120,24 @@ type PathAgenda =
     };
 
 /**
- * What's under way goes on first; otherwise the mock the learner dated, then the day's
- * mistakes, then its Review once it's due, before the rest.
+ * What's under way goes on first; otherwise the mock the learner dated, then the day's Review once
+ * it's due, before the rest. The day's mistakes never lead, a run under way included: they're
+ * offered beside what's next.
  */
 function pickNextKey({
   datedMock,
-  mistakes,
   nextIndex,
   review,
   stops,
 }: {
   datedMock: DatedMock;
-  mistakes: GoalStop | null;
   nextIndex: number;
   review: GoalStop | null;
   stops: readonly GoalStop[];
 }): string | null {
-  const shown = [datedMock, mistakes, ...stops, review].filter((stop) => stop !== null);
+  const shown = [datedMock, ...stops, review].filter((stop) => stop !== null);
   const active = shown.find((stop) => stop.status === "active");
-  const due = [datedMock, mistakes, review?.status === "todo" ? review : null];
+  const due = [datedMock, review?.status === "todo" ? review : null];
 
   return (active ?? due.find((stop) => stop !== null))?.key ?? stops[nextIndex]?.key ?? null;
 }
@@ -160,13 +173,13 @@ export async function loadPathAgenda(context: NextContext): Promise<PathAgenda> 
     current,
     datedMock,
     mistakes: shown,
-    nextKey: pickNextKey({ datedMock, mistakes: shown, nextIndex, review, stops }),
+    nextKey: pickNextKey({ datedMock, nextIndex, review, stops }),
     review,
     status: "study",
   };
 }
 
-async function loadFightsLeft(context: NextContext): Promise<GoalStop[]> {
+export async function loadFightsLeft(context: NextContext): Promise<GoalStop[]> {
   const stops = await Promise.all(
     listPathStages(context.facts.items).flatMap(({ end, ...stage }) =>
       end?.kind === "boss" && end.status === "skipped"
@@ -178,7 +191,7 @@ async function loadFightsLeft(context: NextContext): Promise<GoalStop[]> {
   return stops.filter((stop) => stop !== null);
 }
 
-async function loadReturningStop(context: NextContext): Promise<GoalStop | null> {
+export async function loadReturningStop(context: NextContext): Promise<GoalStop | null> {
   const stop = await loadReturningLesson({ ...context, userId: context.goal.userId });
   return stop && toReturningStop({ ...context, stop });
 }
@@ -216,12 +229,7 @@ export async function completeGoalNext(
   const stage = toPathStage(current.stage);
 
   if (agenda.status === "preparing") {
-    const writing = await isNextOutlinePending({
-      courses: readSkillCourses({ graph: facts.graph, primaryCourseId: goal.primaryCourseId }),
-      goal,
-      lessonsAskedAt: facts.lessonsAskedAt,
-      skillId: agenda.current.next.skillId,
-    });
+    const writing = await isBeingOutlined({ ...context, next: agenda.current.next });
 
     return {
       datedMock: agenda.datedMock,

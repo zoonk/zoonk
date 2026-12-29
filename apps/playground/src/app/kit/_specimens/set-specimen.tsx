@@ -20,7 +20,7 @@ const FIXTURE_BY_STATE: Readonly<Record<string, string>> = {
   call: "call-closes-the-unit",
   first: "first-block",
   mid: "mid-block-review-later",
-  mistakes: "mistakes-next",
+  mistakes: "mistakes-waiting",
   mistakesActive: "mistakes-under-way",
   mock: "mock-next",
   returning: "returning-lesson",

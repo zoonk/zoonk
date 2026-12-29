@@ -11,6 +11,7 @@ export type ExistingPlanItem = {
   position: number;
   skillId: string | null;
   stage: number | null;
+  stageId?: number | null;
   status: PlanItemStatus;
   titleSnapshot: string;
 };

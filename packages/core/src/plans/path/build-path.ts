@@ -64,6 +64,7 @@ export function readPathItem(item: ExistingPlanItem): PathItem | null {
         completedAt,
         key: getItemKey(identity),
         lessons: item.lessons ?? null,
+        stageId: item.stageId ?? null,
         status,
         title: item.titleSnapshot,
       };
@@ -85,6 +86,7 @@ function newItem(completedAt: Date | null) {
     id: null,
     lessons: null,
     stage: null,
+    stageId: null,
     status: completedAt ? ("done" as const) : ("todo" as const),
   };
 }
@@ -115,6 +117,7 @@ function toItem({
     lessons: (finished ? previous.lessons : unit.lessons) ?? null,
     skillId,
     stage: previous.stage,
+    stageId: previous.stageId,
     status: previous.status,
     title,
   };

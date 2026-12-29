@@ -1,5 +1,6 @@
 import "server-only";
 import { getAnswerTargets } from "../../checkpoints/_utils/checkpoint-answer-evidence";
+import { loadLessonCovers } from "../../library/lessons/lesson-covers";
 import { readPlanUnitCalls } from "../../plans/_utils/plan-unit-call-view";
 import { type PathItem, isCloser } from "../../plans/path/path-item";
 import { type PathBlock, type PathStageRows, getCloserKind } from "../../plans/path/path-stages";
@@ -12,49 +13,14 @@ import { type NextContext } from "./goal-agenda";
 import { lessonStopProgress } from "./lesson-stop-progress";
 import { canDeferMock, loadMockPaper } from "./long-task-size";
 import { loadLessonHolds } from "./next-hold";
-import { type ActiveBlock, type StopClient } from "./path-facts";
+import { type ActiveBlock } from "./path-facts";
 import { type ReturningStop } from "./returning-lesson";
 import { canSkipLesson, getShownBlock } from "./shown-block";
 import { findActiveBlock } from "./stop-target";
-import {
-  type StopLesson,
-  type StopProgress,
-  toCloserStop,
-  toLessonStop,
-  toLongTaskStop,
-} from "./stop-view";
+import { type StopProgress, toCloserStop, toLessonStop, toLongTaskStop } from "./stop-view";
 import { buildTopicTest } from "./topic-test";
 
 const NO_PROGRESS: StopProgress = { answered: 0, screens: null };
-
-async function loadLessons({
-  client,
-  lessonIds,
-}: {
-  client: StopClient;
-  lessonIds: readonly string[];
-}): Promise<Map<string, StopLesson>> {
-  const rows =
-    lessonIds.length > 0
-      ? await client.query.lessons.findMany({
-          columns: {
-            contentRunId: true,
-            contentStatus: true,
-            description: true,
-            id: true,
-            title: true,
-          },
-          where: { id: { in: [...lessonIds] } },
-        })
-      : [];
-
-  return new Map(
-    rows.map(({ contentRunId, contentStatus, id, ...lesson }) => [
-      id,
-      { ...lesson, writing: contentStatus === "running" && contentRunId !== null },
-    ]),
-  );
-}
 
 type Progress = Pick<NextContext, "client" | "facts" | "goal" | "lessonUsage" | "now">;
 
@@ -117,13 +83,16 @@ export async function toCloserStopView({
     kind === "call" ? readPlanUnitCalls({ calls, goal: context.goal, items: [item] }) : null,
   ]);
 
+  const call = unitCalls?.get(item.key);
+
   return toCloserStop({
     block,
     callMinutes: item.facts?.unitCall?.minutes ?? null,
-    characterName: unitCalls?.get(item.key)?.characterName ?? null,
+    characterName: call?.characterName ?? null,
     closes: stage.end === item ? "stage" : "block",
     item,
     kind,
+    line: call?.situation ?? null,
     progress,
   });
 }
@@ -135,7 +104,7 @@ async function toLessonStops({
   const { client, facts } = context;
 
   const [details, holds] = await Promise.all([
-    loadLessons({ client, lessonIds: lessons.flatMap((item) => item.lessonId ?? []) }),
+    loadLessonCovers({ client, lessonIds: lessons.flatMap((item) => item.lessonId ?? []) }),
     loadLessonHolds({
       ...context,
       lessonIds: lessons.flatMap((item) =>
@@ -198,7 +167,7 @@ export async function toReturningStop({
   ...context
 }: Progress & { stop: ReturningStop }): Promise<GoalStop> {
   const [lessons, holds] = await Promise.all([
-    loadLessons({ client: context.client, lessonIds: [lessonId] }),
+    loadLessonCovers({ client: context.client, lessonIds: [lessonId] }),
     loadLessonHolds({ ...context, lessonIds: [lessonId] }),
   ]);
 

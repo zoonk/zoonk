@@ -1,7 +1,6 @@
-import { type PathItem } from "./path-item";
-import { listPathStages } from "./path-stages";
+import { listStageGroups, listStages } from "./stages";
 
-type Row = Parameters<typeof listPathStages>[0][number] & Pick<PathItem, "id">;
+type Row = Parameters<typeof listStages>[0][number];
 
 /**
  * A unit ends in its call, which only a learner who has calls is offered: for anyone else it's off
@@ -30,15 +29,13 @@ export function leaveOutCalls<Item extends Row>({
     ),
   );
 
-  const passedIds = listPathStages(items).flatMap(({ blocks }) =>
-    blocks.flatMap(({ closer, lessons }) =>
-      closer?.id &&
-      left.has(closer) &&
-      closer.status === "todo" &&
-      lessons.every((lesson) => lesson.status !== "todo")
-        ? [closer.id]
-        : [],
-    ),
+  const passedIds = listStageGroups(listStages(items)).flatMap(({ closer, stages }) =>
+    closer?.id &&
+    left.has(closer) &&
+    closer.status === "todo" &&
+    stages.every(({ lessons }) => lessons.every((lesson) => lesson.status !== "todo"))
+      ? [closer.id]
+      : [],
   );
 
   return { items: items.filter((item) => !left.has(item)), passedIds };

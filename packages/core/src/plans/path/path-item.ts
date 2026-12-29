@@ -8,7 +8,7 @@ export type CloserKind = (typeof CLOSER_KINDS)[number];
 
 export type PathItem = Pick<
   PlanItem,
-  "chapterId" | "completedAt" | "lessonId" | "lessons" | "skillId" | "stage" | "status"
+  "chapterId" | "completedAt" | "lessonId" | "lessons" | "skillId" | "stage" | "stageId" | "status"
 > & {
   facts: PlanItemFacts | null;
   /** Null for an item worked out from the plan and not saved yet. */

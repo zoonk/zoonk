@@ -120,6 +120,7 @@ describe(cutPathStages, () => {
           skillId: null,
           ...row,
           stage,
+          stageId: null,
         })),
       );
 

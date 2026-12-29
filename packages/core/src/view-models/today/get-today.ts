@@ -1,42 +1,23 @@
 import "server-only";
-import { type Goal } from "@zoonk/db";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { type z } from "zod";
 import { type Allowance } from "../../entitlements/contract";
-import { getAllowance } from "../../entitlements/get-allowance";
-import { getExamDocument } from "../../exams/exam-document";
 import { type ExamMomentView } from "../../exams/view/exam-view-contract";
-import { loadTodayExam } from "../../exams/view/load-today-exam";
-import { loadGoalRebuild } from "../../goals/_utils/goal-country-views";
 import {
   getGoalContentLanguage,
   inLearnerScript,
 } from "../../language/reading-script/_utils/learner-script";
 import { getActivityDay } from "../../learner/_utils/activity-day";
-import { getNextMidnight } from "../../learner/_utils/local-time";
-import { readGoalMissionPicks, readGoalNext, readStudyZone } from "../../learner/facts/goal-next";
-import { readLessonStates } from "../../learner/facts/lesson-states";
+import { readGoalNext, readGoalStops, readStudiedGoal } from "../../learner/facts/goal-next";
 import { readPreparationInputs } from "../../learner/facts/preparation-inputs";
-import { getRequestInstant } from "../../learner/facts/request-instant";
-import { readTodayFocusTest } from "../../learner/placement/focus-test-summary";
-import {
-  type GoalUploadRequest,
-  toGoalUploadRequest,
-} from "../../library/sources/goal-upload-request";
-import { listGoalChangeNotices } from "../../library/sources/source-change-notices";
-import { loadOnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-view";
-import { countLessonProgress } from "../../plans/_utils/work-progress";
+import { type GoalUploadRequest } from "../../library/sources/goal-upload-request";
+import { measureLessons } from "../../plans/_utils/goal-number";
 import { readPathItems } from "../../plans/path/path-items";
-import { isPathLesson, listPathBlocks } from "../../plans/path/path-stages";
-import { getStartOfWeek, toIsoDate } from "../../plans/path/plan-date";
+import { getStartOfWeek } from "../../plans/path/plan-date";
 import { measurePreparation } from "../../preparation/section-preparation";
-import { readLearnerWeek } from "../../progress/_utils/learner-week";
 import { type TodayStudySessionInput } from "../../sessions/contract";
-import { endedOnboardingToday, toGoalMissions } from "../../sessions/missions/goal-missions";
-import { type GoalNext } from "../../stops/goal-next-contract";
-import { type TodayAdmission, admitToday } from "./_utils/admit-today";
-import { loadOpenExamChoice } from "./_utils/open-exam-choice";
-import { hasPronunciationDue } from "./_utils/today-pronunciation";
+import { type GoalDayAdmission, admitGoalDay, toPreparingGoal } from "../_utils/admit-goal-day";
+import { loadGoalDay, loadLessonStatus } from "../_utils/goal-day";
 import { type todayViewSchema } from "./today-contract";
 import { type GoalTodayNoticeKind, pickGoalTodayNotice } from "./today-notice";
 
@@ -54,10 +35,10 @@ export type GoalTodayView = Omit<TodayFields, "notice"> & {
 };
 
 export type GoalTodayResult =
-  | Exclude<TodayAdmission, { status: "admitted" }>
+  | Exclude<GoalDayAdmission, { status: "admitted" }>
   | { status: "ready"; today: GoalTodayView };
 
-type Admitted = Extract<TodayAdmission, { status: "admitted" }>["owned"];
+type Admitted = Extract<GoalDayAdmission, { status: "admitted" }>["owned"];
 
 /** Exam goals measure preparation; other goals the share of their path's lessons studied or known. */
 async function loadProgress({
@@ -83,59 +64,8 @@ async function loadProgress({
     return { measure: "preparation", value, weekGain: value - before };
   }
 
-  const items = (await readPathItems(userId, goal.id)) ?? [];
-  const { known, studied, total } = countLessonProgress(items.filter((item) => isPathLesson(item)));
-  const done = known + studied;
-
-  return { lessons: { done, total }, measure: "lessons", value: total > 0 ? done / total : 0 };
-}
-
-async function hasFinishedBlock(userId: string, goalId: string): Promise<boolean> {
-  return listPathBlocks((await readPathItems(userId, goalId)) ?? []).some(
-    ({ closer, lessons }) =>
-      closer?.status !== "todo" &&
-      lessons.some((item) => item.status === "done") &&
-      lessons.every((item) => item.status !== "todo"),
-  );
-}
-
-/** An empty message has nothing to say. */
-async function loadSourceChange(goalId: string): Promise<string | null> {
-  const result = await listGoalChangeNotices({ goalId });
-  const message = result.status === "ready" ? result.notices[0]?.message : null;
-  return message || null;
-}
-
-async function loadLessonStatus(next: GoalNext): Promise<TodayFields["lessonStatus"]> {
-  const lessonIds =
-    next.status === "study"
-      ? [...next.block.stops, next.returning].flatMap((stop) => stop?.lessonId ?? [])
-      : [];
-
-  const states = await readLessonStates(lessonIds);
-  return Object.fromEntries([...states].map(([lessonId, state]) => [lessonId, state.status]));
-}
-
-async function loadNotices({ goal, today }: { goal: Goal; today: Date }) {
-  const [
-    allowance,
-    { exam, examOver },
-    examChoice,
-    sourceChange,
-    practice,
-    uploadRequest,
-    rebuild,
-  ] = await Promise.all([
-    getAllowance(),
-    loadTodayExam({ goal, today }),
-    loadOpenExamChoice(goal),
-    loadSourceChange(goal.id),
-    hasPronunciationDue(goal),
-    toGoalUploadRequest(goal),
-    loadGoalRebuild(goal),
-  ]);
-
-  return { allowance, exam, examChoice, examOver, practice, rebuild, sourceChange, uploadRequest };
+  const { value, ...lessons } = measureLessons((await readPathItems(userId, goal.id)) ?? []);
+  return { lessons, measure: "lessons", value };
 }
 
 async function readAdmittedToday({
@@ -145,51 +75,31 @@ async function readAdmittedToday({
   owned: Admitted;
   timeZone?: string;
 }): Promise<GoalTodayResult> {
-  const { userId } = owned;
-  const { displayName, id, kind, title } = owned.goal;
-  const [zone, now] = await Promise.all([readStudyZone(userId, id, timeZone), getRequestInstant()]);
-  const goal = { ...owned.goal, timezone: zone };
-  const today = getActivityDay({ finishedAt: now, goal });
+  const { goal, now } = await readStudiedGoal(owned.goal, timeZone);
+  const { id, timezone: zone, userId } = goal;
 
-  const [next, picks, week, progress, notices, firstBlockFinished] = await Promise.all([
+  const [next, loaded, progress] = await Promise.all([
     readGoalNext(userId, id, zone),
-    readGoalMissionPicks(userId, id, zone),
-    readLearnerWeek(userId, id, toIsoDate(today)),
-    loadProgress({ now, owned, timeZone: zone, today }),
-    loadNotices({ goal, today }),
-    kind === "exam" ? hasFinishedBlock(userId, id) : true,
+    loadGoalDay({ goal, next: readGoalStops(userId, id, zone), now }),
+    loadProgress({ now, owned, timeZone: zone, today: getActivityDay({ finishedAt: now, goal }) }),
   ]);
 
-  if (!next) {
-    return { goal: { displayName, id, kind, title }, status: "preparing", userId };
+  if (!next || !loaded) {
+    return toPreparingGoal(goal);
   }
 
-  const [lessonStatus, onboardingMissions, dailyMissionsTomorrow] = await Promise.all([
-    loadLessonStatus(next),
-    loadOnboardingMissionsView({ goalId: id, stops: next, userId }),
-    endedOnboardingToday({ goal, now }),
-  ]);
-
-  const { practice, ...shown } = notices;
-  const focusTest = readTodayFocusTest({ firstBlockFinished, goal });
+  const { day, pronunciationDue } = loaded;
 
   return {
     status: "ready",
     today: {
-      ...shown,
-      dailyMissionsTomorrow,
-      dayEndsAt: getNextMidnight({ localDate: today, timeZone: zone }).getTime(),
-      examOver: notices.examOver && next.status !== "finished",
-      focusTest,
-      goal: { displayName, examDocument: getExamDocument(goal), id, kind, title },
-      lessonStatus,
-      missions: toGoalMissions({ goalId: id, next, picks }),
+      ...day,
+      lessonStatus: await loadLessonStatus(
+        next.status === "study" ? [...next.block.stops, next.returning] : [],
+      ),
       next,
-      notice: pickGoalTodayNotice({ ...shown, focusTest, practice }),
-      onboardingMissions,
+      notice: pickGoalTodayNotice({ ...day, practice: pronunciationDue }),
       progress,
-      userId,
-      week,
     },
   };
 }
@@ -201,7 +111,7 @@ async function readAdmittedToday({
 export async function getToday(input: TodayStudySessionInput): Promise<GoalTodayResult> {
   "use cache: private";
 
-  const admission = await admitToday(input.goalId);
+  const admission = await admitGoalDay(input.goalId);
 
   if (admission.status !== "admitted") {
     return admission;

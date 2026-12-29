@@ -7,7 +7,16 @@ import { LEARN_KINDS } from "./plan-item-rules";
 
 type Row = Pick<
   PathItem,
-  "chapterId" | "facts" | "id" | "key" | "kind" | "lessons" | "skillId" | "stage" | "status"
+  | "chapterId"
+  | "facts"
+  | "id"
+  | "key"
+  | "kind"
+  | "lessons"
+  | "skillId"
+  | "stage"
+  | "stageId"
+  | "status"
 >;
 
 /** What Today shows at once: a set of lessons, the skipped ones included, and what closes it. */
@@ -30,9 +39,17 @@ export function isPathLesson(item: Pick<PathItem, "kind" | "status">): boolean {
   return LEARN_KINDS.has(item.kind) && item.status !== "skipped";
 }
 
+/** Rows the release before `stage_id` wrote have none, so their sets are worked out as it did. */
+function listSets<Item extends Row>(lessons: readonly Item[]): Item[][] {
+  if (lessons.every((item) => item.stageId !== null)) {
+    return runsOf(lessons, (item) => item.stageId);
+  }
+
+  return lessons[0]?.stage === null ? [[...lessons]] : listRowBlocks(lessons);
+}
+
 function toBlocks<Item extends Row>(lessons: readonly Item[]): PathBlock<Item>[] {
-  const sets = lessons[0]?.stage === null ? [[...lessons]] : listRowBlocks(lessons);
-  return sets.map((set) => ({ closer: null, lessons: set }));
+  return listSets(lessons).map((set) => ({ closer: null, lessons: set }));
 }
 
 export function listPathBlocks<Item extends Row>(items: readonly Item[]): PathBlock<Item>[] {

@@ -54,7 +54,7 @@ function getLessonsBefore(end: DemoSetEnd | undefined): number {
  * the third after it. `end` puts a unit's call after them, the block that ends the stage, or serves
  * a mock or an essay alone, as Today does a long task. `stageEnd` is what ends
  * the stage: a language plan's ends with a call. `mistakes` shows a stage's start instead (core's
- * `mistakes-next`): nothing done yet, the day's ten mistakes first.
+ * `mistakes-waiting`): nothing done yet, the day's ten mistakes beside what's next.
  */
 export function toToday(
   { goal, lessons }: DemoPlan,
@@ -73,7 +73,7 @@ export function toToday(
 ): GoalTodayView {
   const fixture = todayFixtures["mid-block"];
   const base = todayViewSchema.parse(fixture);
-  const next = goalNextSchema.parse(mistakes ? goalNextFixtures["mistakes-next"] : fixture.next);
+  const next = goalNextSchema.parse(mistakes ? goalNextFixtures["mistakes-waiting"] : fixture.next);
 
   const stage = "stage" in next ? next.stage : null;
   const stageFinish = stage?.end;

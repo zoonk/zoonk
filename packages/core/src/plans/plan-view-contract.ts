@@ -34,6 +34,8 @@ export type PlanUnitCallView = {
   minutes: number;
   planItemId: string | null;
   scenarioTitle?: string;
+  /** What the call is about, for before it starts. */
+  situation?: string;
   state: "todo" | "done" | "skipped";
 };
 

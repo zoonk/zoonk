@@ -206,6 +206,7 @@ function toCloserItem({
     lessons: null,
     skillId: null,
     stage,
+    stageId: previous?.stageId ?? null,
     status: closer.status,
     title: "",
   };

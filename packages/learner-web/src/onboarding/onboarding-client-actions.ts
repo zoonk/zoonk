@@ -173,7 +173,9 @@ export function useStartActions({
         : Promise.resolve({
             firstLesson: confirmed.draft.opening && {
               id: confirmed.draft.opening.lessonId,
+              line: null,
               minutes: confirmed.draft.opening.minutes,
+              picture: null,
               status: "ready",
               title: confirmed.draft.opening.title,
             },

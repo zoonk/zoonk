@@ -82,8 +82,8 @@ function toSummaryNext(next: GoalAgenda | null): LearnerSummaryNext | null {
     return null;
   }
 
-  const { block, mistakes, nextKey, review } = next;
-  const stop = [mistakes, review, ...block.stops].find((shown) => shown?.key === nextKey);
+  const { block, nextKey, review } = next;
+  const stop = [review, ...block.stops].find((shown) => shown?.key === nextKey);
 
   return stop
     ? {

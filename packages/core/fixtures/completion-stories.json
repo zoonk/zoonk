@@ -655,8 +655,13 @@
             "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
             "kind": "lesson",
             "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+            "line": "A share is a small piece of a company, with a say and a part of its profit.",
             "minutes": 5,
             "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/pie-chart-96-f4e3olcLin2tqaCcqLZ7YJUGO5NLFA.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/pie-chart-256-DAceuUFTuEnw1Gx66mOm3dJJ26dlz9.webp"
+            },
             "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5201",
             "practiceKey": null,
             "questions": null,
@@ -678,8 +683,13 @@
             "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
             "kind": "lesson",
             "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
+            "line": "A price is what the last buyer and seller agreed on, which is why it moves all day.",
             "minutes": 6,
             "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/price-tag-96-X5TVOQGgkL5tRcOaf0KakUlrfAeVls.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/price-tag-256-SerSG80gRpoVAVWHnGFugppTBMsPbj.webp"
+            },
             "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5202",
             "practiceKey": null,
             "questions": null,
@@ -701,8 +711,13 @@
             "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
             "kind": "lesson",
             "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
+            "line": "A company that earns more than it can use well sends part of it to its owners.",
             "minutes": 5,
             "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/wallet-96-1DOJRputaqNCCYLCYa6dUFbva0r0YQ.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/wallet-256-HTPdnAhrQ4VA7UdIp6zYejdsOdl4zn.webp"
+            },
             "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5203",
             "practiceKey": null,
             "questions": null,
@@ -734,8 +749,10 @@
         "key": "review:2026-12-10",
         "kind": "review",
         "lessonId": null,
+        "line": null,
         "minutes": 3,
         "number": null,
+        "picture": null,
         "planItemId": null,
         "practiceKey": null,
         "questions": 8,
@@ -827,8 +844,13 @@
             "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
             "kind": "lesson",
             "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+            "line": "A share is a small piece of a company, with a say and a part of its profit.",
             "minutes": 5,
             "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/pie-chart-96-f4e3olcLin2tqaCcqLZ7YJUGO5NLFA.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/pie-chart-256-DAceuUFTuEnw1Gx66mOm3dJJ26dlz9.webp"
+            },
             "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5201",
             "practiceKey": null,
             "questions": null,
@@ -850,8 +872,13 @@
             "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
             "kind": "lesson",
             "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
+            "line": "A price is what the last buyer and seller agreed on, which is why it moves all day.",
             "minutes": 6,
             "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/price-tag-96-X5TVOQGgkL5tRcOaf0KakUlrfAeVls.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/price-tag-256-SerSG80gRpoVAVWHnGFugppTBMsPbj.webp"
+            },
             "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5202",
             "practiceKey": null,
             "questions": null,
@@ -873,8 +900,13 @@
             "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
             "kind": "lesson",
             "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
+            "line": "A company that earns more than it can use well sends part of it to its owners.",
             "minutes": 5,
             "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/wallet-96-1DOJRputaqNCCYLCYa6dUFbva0r0YQ.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/wallet-256-HTPdnAhrQ4VA7UdIp6zYejdsOdl4zn.webp"
+            },
             "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5203",
             "practiceKey": null,
             "questions": null,
@@ -974,8 +1006,13 @@
             "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
             "kind": "lesson",
             "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+            "line": "A share is a small piece of a company, with a say and a part of its profit.",
             "minutes": 5,
             "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/pie-chart-96-f4e3olcLin2tqaCcqLZ7YJUGO5NLFA.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/pie-chart-256-DAceuUFTuEnw1Gx66mOm3dJJ26dlz9.webp"
+            },
             "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5201",
             "practiceKey": null,
             "questions": null,
@@ -997,8 +1034,13 @@
             "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
             "kind": "lesson",
             "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
+            "line": "A price is what the last buyer and seller agreed on, which is why it moves all day.",
             "minutes": 6,
             "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/price-tag-96-X5TVOQGgkL5tRcOaf0KakUlrfAeVls.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/price-tag-256-SerSG80gRpoVAVWHnGFugppTBMsPbj.webp"
+            },
             "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5202",
             "practiceKey": null,
             "questions": null,
@@ -1020,8 +1062,13 @@
             "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
             "kind": "lesson",
             "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
+            "line": "A company that earns more than it can use well sends part of it to its owners.",
             "minutes": 5,
             "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/wallet-96-1DOJRputaqNCCYLCYa6dUFbva0r0YQ.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/wallet-256-HTPdnAhrQ4VA7UdIp6zYejdsOdl4zn.webp"
+            },
             "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5203",
             "practiceKey": null,
             "questions": null,

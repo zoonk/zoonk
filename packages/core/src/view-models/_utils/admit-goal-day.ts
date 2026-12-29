@@ -1,17 +1,17 @@
-import { hasStudyGoal } from "../../../goals/_utils/study-goal";
-import { type OwnedGoal } from "../../../learner/_utils/owned-goal";
-import { readCurrentGoal } from "../../../learner/facts/learning-profile";
-import { readSavedPlan } from "../../../learner/facts/saved-plan";
-import { getOwnedGoal } from "../../../learner/get-owned-goal";
-import { getLearnerSession } from "../../../users/get-session";
-import { isPlanRevealOwed } from "../../onboarding/onboarding-steps";
+import { hasStudyGoal } from "../../goals/_utils/study-goal";
+import { type OwnedGoal } from "../../learner/_utils/owned-goal";
+import { readCurrentGoal } from "../../learner/facts/learning-profile";
+import { readSavedPlan } from "../../learner/facts/saved-plan";
+import { getOwnedGoal } from "../../learner/get-owned-goal";
+import { getLearnerSession } from "../../users/get-session";
+import { isPlanRevealOwed } from "../onboarding/onboarding-steps";
 
 async function isPlanBuilt({ goalId, userId }: { goalId: string; userId: string }) {
   const plan = await readSavedPlan(userId, goalId);
   return (plan?.items.length ?? 0) > 0;
 }
 
-export type TodayAdmission =
+export type GoalDayAdmission =
   | { status: "unauthorized" | "notFound" }
   | { status: "noGoal"; userId: string }
   | { status: "goalNotActive"; userId: string }
@@ -26,8 +26,21 @@ export type TodayAdmission =
   | Exclude<OwnedGoal, { status: "ready" }>
   | { owned: Extract<OwnedGoal, { status: "ready" }>; status: "admitted" };
 
+export function toPreparingGoal({
+  displayName,
+  id,
+  kind,
+  title,
+  userId,
+}: Extract<OwnedGoal, { status: "ready" }>["goal"]): Extract<
+  GoalDayAdmission,
+  { status: "preparing" }
+> {
+  return { goal: { displayName, id, kind, title }, status: "preparing", userId };
+}
+
 /** Read-only; admits only an owned active goal with a built plan and a seen reveal. */
-export async function admitToday(requestedGoalId?: string): Promise<TodayAdmission> {
+export async function admitGoalDay(requestedGoalId?: string): Promise<GoalDayAdmission> {
   const session = await getLearnerSession();
 
   if (!session) {
@@ -66,14 +79,8 @@ export async function admitToday(requestedGoalId?: string): Promise<TodayAdmissi
     return { status: "noGoal", userId };
   }
 
-  const { id, kind, title } = owned.goal;
-
   if (!built || isPlanRevealOwed(owned.goal)) {
-    return {
-      goal: { displayName: owned.goal.displayName, id, kind, title },
-      status: "preparing",
-      userId,
-    };
+    return toPreparingGoal(owned.goal);
   }
 
   return { owned, status: "admitted" };

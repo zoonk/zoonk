@@ -1,0 +1,273 @@
+import "server-only";
+import { type LessonCover, loadLessonCovers } from "../../library/lessons/lesson-covers";
+import { chapterKey } from "../path/chapter-turns";
+import { type LessonSubject, subjectsBySkill } from "../path/lesson-subject";
+import { type PathItem, isCloser } from "../path/path-item";
+import { findNextItem, isPathLesson } from "../path/path-stages";
+import { type PlanGraph } from "../path/plan-state";
+import {
+  type NumberedStage,
+  type Stage,
+  listNumberedStages,
+  listOneStageChapters,
+} from "../path/stages";
+import {
+  type GoalStageRow,
+  type GoalStageView,
+  type Road,
+  type StageCloser,
+} from "../stage-contract";
+import { loadChapterTitles } from "./plan-view";
+
+/** A wide screen's road holds about this many, with the learner at two fifths of it. */
+const ROAD_STAGES = 20;
+const ROAD_STAGES_BEHIND = 8;
+
+const CLOSER_STATES = {
+  done: "done",
+  skipped: "skipped",
+  testedOut: "done",
+  todo: "todo",
+} as const;
+
+/** A closer over lessons a test found known has nothing to ask, so the road leaves it out. */
+function toStageCloser({
+  closer,
+  next,
+}: {
+  closer: PathItem | null;
+  next: PathItem | undefined;
+}): StageCloser | null {
+  if (!closer || !isCloser(closer) || closer.kind === "practice" || closer.status === "testedOut") {
+    return null;
+  }
+
+  return {
+    kind: closer.kind === "boss" ? "trickster" : "call",
+    planItemId: closer.id,
+    state: closer === next ? "current" : CLOSER_STATES[closer.status],
+    stopKey: closer.key,
+  };
+}
+
+export type StageCards = {
+  covers: ReadonlyMap<string, LessonCover>;
+  oneStage: ReadonlySet<string>;
+  subjects: ReadonlyMap<string, LessonSubject>;
+  titles: ReadonlyMap<string, string>;
+  topics: ReadonlyMap<string, string>;
+};
+
+/** What names and pictures `shown`, with `stages` the whole path's. */
+export async function loadStageCards({
+  graph,
+  shown,
+  stages,
+}: {
+  graph: PlanGraph;
+  shown: readonly Stage<PathItem>[];
+  stages: readonly Stage<PathItem>[];
+}): Promise<StageCards> {
+  const first = shown.flatMap(({ lessons }) => lessons[0] ?? []);
+
+  const [covers, titles] = await Promise.all([
+    loadLessonCovers({ lessonIds: first.flatMap((item) => item.lessonId ?? []) }),
+    loadChapterTitles([...new Set(first.flatMap((item) => item.chapterId ?? []))]),
+  ]);
+
+  return {
+    covers,
+    oneStage: listOneStageChapters(stages),
+    subjects: subjectsBySkill(graph),
+    titles,
+    topics: new Map(graph.skills.map((skill) => [skill.skillId, skill.name])),
+  };
+}
+
+function getTitle({ cards, first }: { cards: StageCards; first: PathItem | undefined }): string {
+  if (!first) {
+    return "";
+  }
+
+  const chapter =
+    cards.titles.get(first.chapterId ?? "") ?? cards.topics.get(first.skillId ?? "") ?? first.title;
+
+  return cards.oneStage.has(chapterKey(first))
+    ? chapter
+    : (cards.covers.get(first.lessonId ?? "")?.setTitle ?? chapter);
+}
+
+function getItemSubject({
+  item,
+  subjects,
+}: {
+  item: PathItem | undefined;
+  subjects: StageCards["subjects"];
+}): string | null {
+  return (item?.facts?.subject ?? subjects.get(item?.skillId ?? ""))?.area || null;
+}
+
+export function toStageView({
+  cards,
+  isExam,
+  next,
+  stage,
+}: {
+  cards: StageCards;
+  isExam: boolean;
+  next: PathItem | undefined;
+  stage: Stage<PathItem>;
+}): GoalStageView {
+  const [first] = stage.lessons;
+
+  return {
+    closer: toStageCloser({ closer: stage.closer, next }),
+    id: stage.id,
+    lessonsDone: stage.lessonsDone,
+    lessonsTotal: stage.lessonsTotal,
+    number: stage.number,
+    picture: cards.covers.get(first?.lessonId ?? "")?.picture ?? null,
+    state: stage.state,
+    subject: isExam ? getItemSubject({ item: first, subjects: cards.subjects }) : null,
+    title: getTitle({ cards, first }),
+  };
+}
+
+/** The stage the learner is in, or the one whose closer comes next. */
+export function findCurrentStage({
+  next,
+  stages,
+}: {
+  next: PathItem | undefined;
+  stages: readonly NumberedStage<PathItem>[];
+}): NumberedStage<PathItem> | undefined {
+  return stages.find(
+    ({ closer, state }) => state === "current" || (closer !== null && closer === next),
+  );
+}
+
+/** Up to `ROAD_STAGES` around `center`, and as many at either end of the path. */
+export function listRoadStages({
+  center,
+  stages,
+}: {
+  center: NumberedStage<PathItem> | undefined;
+  stages: readonly NumberedStage<PathItem>[];
+}): NumberedStage<PathItem>[] {
+  const place = center ? stages.indexOf(center) : stages.length - 1;
+  const last = Math.max(0, stages.length - ROAD_STAGES);
+  const start = Math.min(Math.max(0, place - ROAD_STAGES_BEHIND), last);
+
+  return stages.slice(start, start + ROAD_STAGES);
+}
+
+/** Null for a goal without stages, such as a quick explanation. */
+export function toRoad({
+  cards,
+  items,
+  shown,
+  stages,
+}: {
+  cards: StageCards;
+  items: readonly PathItem[];
+  shown: readonly NumberedStage<PathItem>[];
+  stages: readonly NumberedStage<PathItem>[];
+}): Road | null {
+  const next = findNextItem(items);
+  const current = findCurrentStage({ next, stages });
+
+  return shown.length === 0
+    ? null
+    : {
+        current: current ? { id: current.id, number: current.number } : null,
+        stages: shown.map(({ closer, id, lessons: [first], number, state }) => ({
+          closer: toStageCloser({ closer, next }),
+          id,
+          number,
+          state,
+          title: getTitle({ cards, first }),
+        })),
+        total: stages.length,
+      };
+}
+
+function isUnwritten({ lessons }: Stage<PathItem>): boolean {
+  return lessons.every((item) => !item.lessonId && item.status === "todo");
+}
+
+type ListedStage = { row: GoalStageRow; unwritten: boolean };
+
+function isSameRun(last: ListedStage, stage: ListedStage): boolean {
+  return (
+    last.unwritten &&
+    stage.unwritten &&
+    last.row.closer === null &&
+    last.row.state === stage.row.state &&
+    last.row.subject === stage.row.subject &&
+    last.row.title === stage.row.title
+  );
+}
+
+/** Every stage as a row, the ones not outlined yet that share a title and no closer parts as one. */
+export function toStageRows({
+  cards,
+  isExam,
+  items,
+  stages,
+}: {
+  cards: StageCards;
+  isExam: boolean;
+  items: readonly PathItem[];
+  stages: readonly Stage<PathItem>[];
+}): GoalStageRow[] {
+  const next = findNextItem(items);
+  const listed: ListedStage[] = [];
+
+  for (const stage of listNumberedStages(stages)) {
+    const { id, number } = stage;
+    const view = toStageView({ cards, isExam, next, stage });
+
+    const added = {
+      row: { ...view, id, lastNumber: number, number },
+      unwritten: isUnwritten(stage),
+    };
+
+    const last = listed.at(-1);
+
+    if (last && isSameRun(last, added)) {
+      last.row = {
+        ...last.row,
+        closer: added.row.closer,
+        lastNumber: number,
+        lessonsTotal: last.row.lessonsTotal + added.row.lessonsTotal,
+      };
+    } else {
+      listed.push(added);
+    }
+  }
+
+  return listed.map(({ row }) => row);
+}
+
+/** An exam's subjects in its own order, each with the path's lessons in it. */
+export function groupBySubject({
+  graph,
+  items,
+}: {
+  graph: PlanGraph;
+  items: readonly PathItem[];
+}): { items: PathItem[]; name: string }[] {
+  const subjects = subjectsBySkill(graph);
+  const lessons = items.filter((item) => isPathLesson(item));
+  const own = Map.groupBy(lessons, (item) => getItemSubject({ item, subjects }));
+
+  const names = new Set([
+    ...graph.skills.flatMap(({ skillId }) => subjects.get(skillId)?.area || []),
+    ...own.keys(),
+  ]);
+
+  return [...names].flatMap((name) => {
+    const rows = name ? own.get(name) : undefined;
+    return name && rows ? [{ items: rows, name }] : [];
+  });
+}

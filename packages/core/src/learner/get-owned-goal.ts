@@ -16,3 +16,14 @@ export async function getOwnedGoal(goalId: string): Promise<OwnedGoal> {
 
   return goal ? { goal, status: "ready", userId: session.user.id } : { status: "notFound" };
 }
+
+/** The same boundary for what only a goal being studied has. */
+export async function getActiveGoal(
+  goalId: string,
+): Promise<OwnedGoal | { status: "goalNotActive" }> {
+  const owned = await getOwnedGoal(goalId);
+
+  return owned.status === "ready" && owned.goal.status !== "active"
+    ? { status: "goalNotActive" }
+    : owned;
+}

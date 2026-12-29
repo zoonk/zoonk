@@ -1,9 +1,11 @@
 import "server-only";
 import { type PlanItem } from "@zoonk/db";
+import { groupLevelItems } from "../../../language/levels/plan-levels";
 import { type SavedPlan } from "../../../learner/facts/saved-plan";
 import {
   getChapterSkillRows,
   getLessonSkillRows,
+  getSkillLevelRows,
   toIdKey,
 } from "../../../library/_utils/shared-rows";
 import { type CountedLesson } from "../../../plans/_utils/half-studied";
@@ -48,5 +50,25 @@ export async function readLessonSkills(
     return item.lessonId && skillIds.length > 0
       ? { chapterId: item.chapterId, lessonId: item.lessonId, skillIds }
       : [];
+  });
+}
+
+/** The items' lessons by the CEFR level they count at in the plan. */
+export async function readLevelItems<
+  Item extends Pick<PlanItem, "chapterId" | "kind" | "lessonId" | "skillId">,
+>({ items, plan }: { items: readonly Item[]; plan: Pick<SavedPlan, "graph" | "settings"> }) {
+  const lessons = await readLessonSkills({ graph: plan.graph, items, settings: plan.settings });
+
+  const skills = await getSkillLevelRows(
+    toIdKey([
+      ...lessons.flatMap((lesson) => lesson.skillIds),
+      ...items.map((item) => (item.kind === "lesson" ? item.skillId : null)),
+    ]),
+  );
+
+  return groupLevelItems({
+    items,
+    scope: { lessons },
+    skills: new Map(skills.map((skill) => [skill.id, skill])),
   });
 }

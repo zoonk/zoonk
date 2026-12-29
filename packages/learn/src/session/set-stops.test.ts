@@ -91,17 +91,18 @@ describe(getUpNext, () => {
     expect(getUpNext({ ...dated, nextKey })?.key).toBe(nextKey);
   });
 
-  it.each(["mistakes-next", "mistakes-under-way"] as const)(
-    "starts the day's mistakes in %s",
+  it.each(["mistakes-waiting", "mistakes-under-way"] as const)(
+    "starts a lesson in %s, with the day's mistakes beside it",
     (name) => {
       const next = read(name);
 
-      expect(getUpNext(next)).toStrictEqual(next.mistakes);
+      expect(getUpNext(next)?.kind).toBe("lesson");
+      expect(getNextStops(next)).toContain(next.mistakes);
     },
   );
 
   it("starts the day's mistakes while the next lessons are prepared", () => {
-    const { mistakes } = read("mistakes-next");
+    const { mistakes } = read("mistakes-waiting");
     const preparing = goalNextSchema.parse(fixtures.preparing);
     assert(preparing.status === "preparing");
 

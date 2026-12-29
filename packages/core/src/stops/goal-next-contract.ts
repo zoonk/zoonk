@@ -1,6 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { nextLevelOfferSchema } from "../goals/next-level-offer-contract";
+import { lessonIconSchema } from "../library/icons/lesson-icon-contract";
 import { pathStageSchema } from "../plans/path-stage-contract";
 import { studyNextHoldSchema } from "../sessions/next-hold-contract";
 
@@ -55,6 +56,13 @@ export const stopSchema = z
       }),
     kind: stopKindSchema,
     lessonId: uuidSchema().nullable(),
+    line: z
+      .string()
+      .nullable()
+      .meta({
+        description:
+          "What a lesson is about or a call's situation, in a sentence that makes someone want to open it. Null for every other stop, and until its lesson or its situation is written",
+      }),
     minutes: z
       .int()
       .positive()
@@ -83,6 +91,7 @@ export const stopSchema = z
       })
       .meta({ id: "GoalStopPaper" })
       .optional(),
+    picture: lessonIconSchema,
     planItemId: uuidSchema()
       .nullable()
       .meta({
@@ -160,7 +169,7 @@ const studyBlockViewSchema = z
   })
   .meta({ id: "GoalBlock" });
 
-const examLineSchema = z
+export const examLineSchema = z
   .object({
     daysLeft: z
       .int()
@@ -212,7 +221,7 @@ export const goalNextSchema = z
           .nullable()
           .meta({
             description:
-              "The `key` of the stop that comes next: one under way, then the dated mock, then the day's mistakes, then its review once it's due, then the first one to do. A lesson that can't start now keeps its place and carries why in `hold` or `wait`",
+              "The `key` of the stop that comes next: one under way, then the dated mock, then the day's review once it's due, then the first one to do. The day's mistakes are never it. A lesson that can't start now keeps its place and carries why in `hold` or `wait`",
           }),
         returning: stopSchema
           .nullable()

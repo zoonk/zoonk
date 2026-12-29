@@ -55,6 +55,7 @@ function insertLessons({
     lessons: null,
     skillId: null,
     stage: null,
+    stageId: null,
     status: finishes.has(lesson.id) ? "done" : "todo",
     title: lesson.title,
   }));
