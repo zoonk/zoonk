@@ -94,32 +94,26 @@ async function resolveEasierLevel({ context }: Facts): Promise<Resolved> {
 
 async function resolveEasyRound({ context }: Facts): Promise<Resolved> {
   const { easyRound: asked } = context.state.settings;
+  const chapters = await listPlanChapters(context);
+  const current = chapters.find((chapter) => chapter.place === "ahead" && chapter.chapterId);
+
+  const content = await buildEasyRound({
+    goal: context.goal,
+    items: context.items.flatMap((item) => readPathItem(item) ?? []),
+    now: new Date(),
+    settings: context.state.settings,
+  });
+
+  if (!current || !content) {
+    return { reason: "unresolved" };
+  }
 
   // The one they asked for before still comes first.
   if (asked && !(await isEasyRoundOver({ client: db, goalId: context.goal.id, round: asked }))) {
     return { reason: "alreadySet" };
   }
 
-  const chapters = await listPlanChapters(context);
-  const current = chapters.find((chapter) => chapter.place === "ahead" && chapter.chapterId);
-
-  if (!current?.chapterId) {
-    return { reason: "unresolved" };
-  }
-
-  const { chapterId, title } = current;
-
-  const content = await buildEasyRound({
-    goal: context.goal,
-    items: context.items.flatMap((item) => readPathItem(item) ?? []),
-    now: new Date(),
-    round: { chapterId },
-    settings: context.state.settings,
-  });
-
-  return content
-    ? { operation: { chapterId, id: randomUUID(), kind: "addEasyRound", title } }
-    : { reason: "unresolved" };
+  return { operation: { id: randomUUID(), kind: "addEasyRound", title: current.title } };
 }
 
 const LANGUAGE_RESOLVERS: Partial<

@@ -179,31 +179,27 @@ async function fillRound({
 }
 
 /**
- * Only recognizing and repeating what the learner has met: the lessons they finished, up to the
- * round's chapter, and the screens they reached in the one they have open. No model call, and
- * nothing new. Null when that's too little.
+ * Only recognizing and repeating what the learner has met: the lessons they finished before the
+ * next one, and the screens they reached in that one. No model call, and nothing new. Null when
+ * that's too little.
  */
 export async function buildEasyRound({
   client = db,
   goal,
   items,
   now,
-  round,
   settings,
 }: Pick<PathFacts, "items" | "settings"> & {
   client?: StopClient;
   goal: Goal;
   now: Date;
-  round: Pick<EasyRound, "chapterId">;
 }): Promise<RoundContent | null> {
-  const end = items.findLastIndex((item) => item.chapterId === round.chapterId);
-  const path = items.slice(0, end + 1);
+  const next = items.find((item) => item.status === "todo" && item.lessonId);
+  const openId = next?.lessonId;
 
-  const finished = path.flatMap((item) =>
-    item.status === "done" && item.lessonId ? [item.lessonId] : [],
-  );
-
-  const openId = path.find((item) => item.status === "todo" && item.lessonId)?.lessonId;
+  const finished = items
+    .slice(0, next && items.indexOf(next))
+    .flatMap((item) => (item.status === "done" && item.lessonId ? [item.lessonId] : []));
 
   const stepIds = openId
     ? await loadReachedScreenIds({ client, facts: { settings }, goal, lessonId: openId, now })

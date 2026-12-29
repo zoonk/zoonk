@@ -98,7 +98,6 @@ async function loadEasyRound({
     goal,
     items: facts.items,
     now,
-    round,
     settings: facts.settings,
   });
 

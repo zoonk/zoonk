@@ -21,14 +21,13 @@ export const setLanguageFocusOperationSchema = z
 
 export const addEasyRoundOperationSchema = z
   .object({
-    chapterId: z.string(),
     id: z.string(),
     kind: z.literal("addEasyRound"),
-    title: z.string().meta({ description: "The chapter it goes back over" }),
+    title: z.string().meta({ description: "The chapter the learner is in" }),
   })
   .meta({
     description:
-      "Language goals only: a short round over the chapter the learner is in comes before any other stop. It only asks to recognize and repeat what the chapter's lessons already show",
+      "Language goals only: a short round comes before any other stop. It only asks to recognize and repeat what the learner has met: lessons they finished, back into earlier chapters when this one holds too little",
   });
 
 export const moveChaptersOperationSchema = z

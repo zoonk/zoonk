@@ -65328,9 +65328,6 @@
           {
             "type": "object",
             "properties": {
-              "chapterId": {
-                "type": "string"
-              },
               "id": {
                 "type": "string"
               },
@@ -65342,17 +65339,16 @@
               },
               "title": {
                 "type": "string",
-                "description": "The chapter it goes back over"
+                "description": "The chapter the learner is in"
               }
             },
             "required": [
-              "chapterId",
               "id",
               "kind",
               "title"
             ],
             "additionalProperties": false,
-            "description": "Language goals only: a short round over the chapter the learner is in comes before any other stop. It only asks to recognize and repeat what the chapter's lessons already show"
+            "description": "Language goals only: a short round comes before any other stop. It only asks to recognize and repeat what the learner has met: lessons they finished, back into earlier chapters when this one holds too little"
           },
           {
             "type": "object",
