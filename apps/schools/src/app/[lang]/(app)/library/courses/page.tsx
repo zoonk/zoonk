@@ -1,6 +1,7 @@
 import { CourseShelf, CourseShelfSkeleton } from "@/components/courses/course-shelf";
 import { LibraryListPage } from "@/components/library/library-list-page";
 import { canKeepClasses, canUseLibrary } from "@/lib/can-open";
+import { getCourseCover } from "@/lib/course-cover";
 import { readyOrMissing } from "@/lib/ready-or-missing";
 import { COURSES_PATH } from "@/lib/school-paths";
 import { getCourseShelf } from "@zoonk/core/schools/courses/get-course-shelf";
@@ -36,12 +37,13 @@ async function Shelf({
   return (
     <CourseShelf
       canGiveGrade={canGiveGrade}
-      courses={courses.map((course) => ({
+      courses={courses.map(({ imageUrl, ...course }) => ({
         ...course,
         classes: course.classes.map((one) => ({
           ...one,
           name: classes.find(({ id }) => id === one.classId)?.name ?? "",
         })),
+        cover: getCourseCover(imageUrl),
       }))}
       grade={grade}
       grades={grades.map(({ key, name }) => ({
