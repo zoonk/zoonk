@@ -422,6 +422,7 @@ describe(hearSpokenSentence, () => {
   });
 
   it.each([
+    ["only a tiny word is missing", "it", "Ho tempo.", "Tempo.", "Tempo."],
     ["only one listener misses it", "sr", "Где је апотека?", "Апотека.", "Gde je apoteka?"],
     [
       "it came out close to the line",

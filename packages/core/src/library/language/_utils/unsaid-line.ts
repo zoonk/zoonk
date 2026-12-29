@@ -6,6 +6,8 @@ import { type SpokenAnswerMatch, matchSpokenAnswer, withWords } from "../spoken-
 /** Real readings of a line that a transcriber got wrong still kept 79% of its letters or more. */
 const MAX_LETTERS_HEARD = 2 / 3;
 const MOST_WORDS = 0.5;
+/** Transcribers do drop a word this short that was said, most of all the first ("Ho tempo"). */
+const MAX_DROPPED_LETTERS = 2;
 const HAS_DIGIT = /\p{N}/u;
 
 function toLetters({ language, text }: { language: string; text: string }): string[] {
@@ -74,22 +76,23 @@ export function findUnsaid({
     return null;
   }
 
-  const lettersHeard = shareOfLettersHeard({
-    expected: toLetters({ language, text: expected }),
-    heard: toLetters({ language, text: heard }),
-  });
-
-  if (lettersHeard > MAX_LETTERS_HEARD) {
-    return null;
-  }
-
   const match = matchSpokenAnswer({ expected, heard, language });
+  const lettersOf = (text: string) => toLetters({ language, text });
 
   if (match.words.every((word) => word.status !== "different")) {
-    return match;
+    const missesMore = match.words.some(
+      ({ status, text }) => status === "missed" && lettersOf(text).length > MAX_DROPPED_LETTERS,
+    );
+
+    return missesMore ? match : null;
   }
 
-  return fromMemory && match.score < MOST_WORDS
+  const lettersHeard = shareOfLettersHeard({
+    expected: lettersOf(expected),
+    heard: lettersOf(heard),
+  });
+
+  return fromMemory && match.score < MOST_WORDS && lettersHeard <= MAX_LETTERS_HEARD
     ? withWords(
         match.words.map(({ text }) => ({ heard: null, status: "missed", text })),
         match.normalizedHeard,

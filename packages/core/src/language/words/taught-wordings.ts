@@ -133,12 +133,17 @@ export async function withTaughtWordings({
       return exercise;
     }
 
-    const own = toLineKey({ language: targetLanguage, text: sentence.sentence });
+    const own = new Set(
+      [sentence.sentence, ...sentence.otherSentenceOrders.map((order) => order.join(" "))].map(
+        (text) => toLineKey({ language: targetLanguage, text }),
+      ),
+    );
+
     const meaning = meaningKey(sentence.translation);
 
     const others = new Map(
       taught
-        .filter((line) => line.meaning === meaning && line.key !== own && line.key.trim())
+        .filter((line) => line.meaning === meaning && !own.has(line.key) && line.key.trim())
         .map((line) => [line.key, segmentWords(line.text)] as const),
     );
 
