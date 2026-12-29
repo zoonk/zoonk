@@ -56,7 +56,9 @@ struct SkillTestEnd: View {
           .scrollsIntoSightWhenShown()
       }.frame(maxWidth: 416).scenePadding()
     }.bottomBar {
-      if let issue = showing.outcome { PageIssueNote(issue: issue) }
+      if let issue = showing.outcome {
+        PageIssueNote(issue: issue).frame(maxWidth: .infinity, alignment: .leading)
+      }
       PracticeActionRow {
         PracticeSecondaryButton(
           title: LocalizedStringResource("Not now", table: "SkillTest"), icon: nil,

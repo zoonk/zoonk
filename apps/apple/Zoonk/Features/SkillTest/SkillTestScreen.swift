@@ -184,7 +184,7 @@ private struct SkillTestStart: View {
               }
             }
           }.frame(maxWidth: 600, alignment: .leading).scenePadding()
-        }.bottomBar {
+        }.bottomBar(note: day == nil ? barNote : nil) {
           if day != nil {
             PracticeMainButton(
               title: LocalizedStringResource("Back", table: "SkillTest"), action: router.dismissTask
@@ -212,12 +212,34 @@ private struct SkillTestStart: View {
     return refusal.isPlusRequired && options.access != .open
   }
 
+  /// Why Start didn't open the test, over it.
+  private var barNote: BarNote? {
+    if isGated {
+      return .gate(
+        LocalizedStringResource(
+          "This test needs a subscription", table: "SkillTest",
+          comment: "Over Subscribe, once a free learner pressed Start."))
+    }
+    if case .microphone = starting.outcome {
+      return BarNote {
+        VStack(alignment: .leading, spacing: 8) {
+          Text("Allow the microphone. The test ends with a call.", tableName: "SkillTest")
+            .foregroundStyle(.mutedForeground)
+          CallMicrophoneOff(onType: nil)
+        }
+      }
+    }
+    if case .refused(let refusal) = starting.outcome, refusal.status == 503 {
+      return BarNote { CallGate(paused: true, limit: nil, lock: nil) }
+    }
+    return failed
+      ? BarNote(
+        LocalizedStringResource(
+          "That didn’t go through. Try again in a moment.", table: "SkillTest")) : nil
+  }
+
   @ViewBuilder private var actions: some View {
     if isGated {
-      let title = LocalizedStringResource(
-        "This test needs a subscription", table: "SkillTest",
-        comment: "Over Subscribe, once a free learner pressed Start.")
-      GateWords(title: Text(title)).announcesAlert(String(localized: title))
       SubscribeButton().buttonStyle(.mainAction).keyboardShortcut(.defaultAction)
     } else if case .refused(let refusal) = starting.outcome, let limit = refusal.limit {
       if refusal.resource == "callSeconds" {
@@ -226,16 +248,6 @@ private struct SkillTestStart: View {
         LimitNotice(limit: limit)
       }
     } else {
-      if case .microphone = starting.outcome {
-        Text("Allow the microphone. The test ends with a call.", tableName: "SkillTest")
-          .foregroundStyle(.mutedForeground)
-        CallMicrophoneOff(onType: nil)
-      }
-      if case .refused(let refusal) = starting.outcome, refusal.status == 503 {
-        CallGate(paused: true, limit: nil, lock: nil)
-      } else if failed {
-        Text("That didn’t go through. Try again in a moment.", tableName: "SkillTest")
-      }
       PracticeMainButton(
         title: failed
           ? LocalizedStringResource("Try again", table: "Practice")

@@ -309,11 +309,13 @@ struct SkillTestRun: View {
       PracticeSaveError(
         failures: failureCount, onReport: { report = feedback }, retry: { send(failure) })
     } else if !DeviceConnection.shared.online || textFailed {
-      if test.stage == .writing {
-        Text("Your text is kept on this device.", tableName: "SkillTest")
-      } else {
-        Text("Connection lost", tableName: "SkillTest")
-      }
+      Group {
+        if test.stage == .writing {
+          Text("Your text is kept on this device.", tableName: "SkillTest")
+        } else {
+          Text("Connection lost", tableName: "SkillTest")
+        }
+      }.frame(maxWidth: .infinity, alignment: .leading)
     }
   }
 

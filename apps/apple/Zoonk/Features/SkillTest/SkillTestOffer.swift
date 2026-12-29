@@ -93,20 +93,31 @@ struct SkillTestOffer: View {
             }
           }
           if skill.isTyped {
-            Button {
-              dismiss()
-              router.startGoal(
-                SentGoal(
-                  words: String(
-                    localized: "Learn \(name)", table: "People",
-                    comment: "What the learner wants to study.")), onboarding: onboarding)
-            } label: {
-              Text("Learn this", tableName: "People").frame(maxWidth: .infinity)
-            }.buttonStyle(.outline).controlSize(.large)
+            // With no test to take, learning it is what's left to do.
+            if picked == nil, tests.value != nil {
+              PracticeMainButton(title: Self.learn) { learn(name) }
+            } else {
+              Button {
+                learn(name)
+              } label: {
+                Text(Self.learn).frame(maxWidth: .infinity)
+              }.buttonStyle(.outline).controlSize(.large)
+            }
           }
         }
       }
     }.loads(tests)
+  }
+
+  private static let learn = LocalizedStringResource("Learn this", table: "People")
+
+  private func learn(_ name: String) {
+    dismiss()
+    router.startGoal(
+      SentGoal(
+        words: String(
+          localized: "Learn \(name)", table: "People",
+          comment: "What the learner wants to study.")), onboarding: onboarding)
   }
 
   private static func pass(_ mark: String) -> String {
