@@ -105,6 +105,9 @@ internal class SkillTestViewModel(
 
     private var unsent: SentAnswer? = null
     private var unsaved = false
+
+    /** Which edit the text is at, so only the save that has its last one lets go of what this device keeps. */
+    private var edits = 0
     private var reading: Job? = null
     private var saving: Job? = null
     private var clock: Job? = null
@@ -245,6 +248,7 @@ internal class SkillTestViewModel(
     fun write(words: String) {
         if (words == text) return
         text = words
+        edits++
         unsaved = true
         saveSoon()
     }
@@ -269,19 +273,22 @@ internal class SkillTestViewModel(
             }
     }
 
-    /** Never while the clock is stopped, which a save would start again. */
-    private suspend fun saveText() {
-        val words = text ?: return
-        if (!unsaved || sitting?.stage != SkillTest.Stage.WRITING || busy != null) return
-        if (store.text(id, words, isDone = false) is SittingAnswer.Read && text == words) {
-            unsaved = false
-            draft?.remove()
-        }
-    }
-
     fun saveNow() {
         saving?.cancel()
-        saving = viewModelScope.launch { saveText() }
+        saveText()
+    }
+
+    /** Never while the clock is stopped, which a save would start again. */
+    private fun saveText() {
+        val words = text ?: return
+        val edit = edits
+        if (!unsaved || sitting?.stage != SkillTest.Stage.WRITING || busy != null) return
+        viewModelScope.launch { if (store.keepText(id, words) && edit == edits) settleText() }
+    }
+
+    private suspend fun settleText() {
+        unsaved = false
+        draft?.remove()
     }
 
     fun sendText() {
@@ -293,11 +300,8 @@ internal class SkillTestViewModel(
         val words = text ?: return
         saving?.cancel()
         begin(SittingPart.Writing)
-        val isSent = keep(store.text(id, words, isDone = true))
-        if (isSent) {
-            unsaved = false
-            draft?.remove()
-        }
+        val isSent = keep(store.handInText(id, words))
+        if (isSent) settleText()
         done(isSent)
     }
 

@@ -56,8 +56,9 @@ class SkillTestViewModelTest {
     private val texts = mutableListOf<SkillTestText>()
     private var refusal: ApiException? = null
 
-    /** Holds a read, with what the server had as it was asked. */
+    /** Holds a read, with what the server had as it was asked, or a save of the text. */
     private var heldRead: CompletableDeferred<Unit>? = null
+    private var heldText: CompletableDeferred<Unit>? = null
 
     @get:Rule
     val mainDispatcher = MainDispatcherRule(dispatcher)
@@ -135,6 +136,7 @@ class SkillTestViewModelTest {
                 input: SkillTestText,
             ): SkillTest {
                 texts += input
+                heldText?.await()
                 return server
             }
 
@@ -271,6 +273,26 @@ class SkillTestViewModelTest {
             test.endTalk(wasLive = true)
             runCurrent()
             assertNotNull(test.sitting?.result)
+        }
+
+    @Test
+    fun aSlowSaveNeverLandsOverNewerWords() =
+        runTest(dispatcher) {
+            val test = opened(sitting(SkillTest.Stage.WRITING))
+            val held = CompletableDeferred<Unit>()
+            heldText = held
+            test.write("Hola")
+            advanceTimeBy(2.seconds)
+            test.write("Hola amiga")
+            advanceTimeBy(2.seconds)
+            test.write("Hola amiga mía")
+            advanceTimeBy(2.seconds)
+            assertEquals(listOf("Hola"), texts.map { it.text })
+
+            heldText = null
+            held.complete(Unit)
+            runCurrent()
+            assertEquals(listOf("Hola", "Hola amiga mía"), texts.map { it.text })
         }
 
     @Test
