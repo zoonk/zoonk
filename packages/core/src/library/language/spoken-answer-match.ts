@@ -5,6 +5,7 @@ import { countWords } from "@zoonk/utils/string";
 import {
   expandContractions,
   isSameSpokenWord,
+  isSameWordOrNumber,
   joinContractions,
 } from "./_utils/english-contractions";
 import { toSimplifiedChinese } from "./_utils/simplified-chinese";
@@ -18,6 +19,7 @@ export type SpokenWordResult = { text: string; status: SpokenWordStatus; heard: 
 export type SpokenAnswerMatch = {
   words: SpokenWordResult[];
   score: number;
+  /** Every word of the line and no other, since one more can be the "not" that turns it around. */
   isCorrect: boolean;
   normalizedHeard: string;
 };
@@ -184,14 +186,20 @@ type TokenOutcome = { heardIndex: number | null; matched: boolean };
 function getTokenOutcomes({
   expected,
   heard,
+  numbersAgree,
 }: {
   expected: readonly string[];
   heard: readonly string[];
+  numbersAgree: boolean;
 }): TokenOutcome[] {
   const outcomes = new Map<number, TokenOutcome>();
   let heardIndex = 0;
 
-  for (const step of alignWords({ expected, heard, isSameWord: isSameSpokenWord })) {
+  const isSameWord = numbersAgree ? isSameWordOrNumber : isSameSpokenWord;
+
+  const steps = alignWords({ expected, heard, isSameWord, substitutes: !numbersAgree });
+
+  for (const step of steps) {
     if (step.kind === "match") {
       outcomes.set(step.expected, { heardIndex, matched: true });
       heardIndex += 1;
@@ -249,10 +257,12 @@ function alignTokens({
   expected,
   heard,
   language,
+  numbersAgree = false,
 }: {
   expected: string;
   heard: string;
   language: string;
+  numbersAgree?: boolean;
 }) {
   const matchEmail =
     getBaseLanguage(language) === "en" && (expected.includes("@") || heard.includes("@"));
@@ -270,9 +280,18 @@ function alignTokens({
   const outcomes = getTokenOutcomes({
     expected: expectedWords.flatMap((word) => word.tokens).map((token) => token.value),
     heard: heardValues,
+    numbersAgree,
   });
 
-  return { expectedWords, heardTokens, heardValues, outcomes };
+  const placed = new Set(outcomes.flatMap(({ heardIndex }) => heardIndex ?? []));
+
+  return {
+    addsWords: placed.size < heardTokens.length,
+    expectedWords,
+    heardTokens,
+    heardValues,
+    outcomes,
+  };
 }
 
 export function withWords(words: SpokenWordResult[], normalizedHeard: string): SpokenAnswerMatch {
@@ -286,20 +305,19 @@ export function withWords(words: SpokenWordResult[], normalizedHeard: string): S
   };
 }
 
-export function matchSpokenAnswer({
-  expected,
-  heard,
-  language,
-}: {
+export function saysEveryWord({ words }: Pick<SpokenAnswerMatch, "words">): boolean {
+  return words.length > 0 && words.every((word) => word.status === "correct");
+}
+
+/** `numbersAgree`: its digits are known to say the line's numbers. */
+export function matchSpokenAnswer(input: {
   expected: string;
   heard: string;
   language: string;
+  numbersAgree?: boolean;
 }): SpokenAnswerMatch {
-  const { expectedWords, heardTokens, heardValues, outcomes } = alignTokens({
-    expected,
-    heard,
-    language,
-  });
+  const { heard, language } = input;
+  const { addsWords, expectedWords, heardTokens, heardValues, outcomes } = alignTokens(input);
 
   const offsets = getTokenOffsets(expectedWords);
   const separator = getUnspacedSegmenter(language) ? "" : " ";
@@ -315,7 +333,8 @@ export function matchSpokenAnswer({
     });
   });
 
-  return withWords(words, joinContractions(heardValues.join(separator)));
+  const match = withWords(words, joinContractions(heardValues.join(separator)));
+  return { ...match, isCorrect: match.isCorrect && !addsWords };
 }
 
 /**

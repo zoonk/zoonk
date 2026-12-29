@@ -588,10 +588,9 @@ describe(getPlayableLibraryLesson, () => {
 
   it.each([
     { attempts: 0, expected: false, ordersOwedAt: null },
-    { attempts: MAX_SENTENCE_ORDERS_ATTEMPTS - 1, expected: true, ordersOwedAt: new Date() },
-    { attempts: MAX_SENTENCE_ORDERS_ATTEMPTS, expected: false, ordersOwedAt: new Date() },
+    { attempts: MAX_SENTENCE_ORDERS_ATTEMPTS, expected: true, ordersOwedAt: new Date() },
   ])(
-    "serves pending orders only while attempts remain (%s)",
+    "serves orders as pending until they're saved, however often they were tried (%s)",
     async ({ attempts, expected, ordersOwedAt }) => {
       const { lesson, sentence } = await languageLessonFixture();
 

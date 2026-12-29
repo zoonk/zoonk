@@ -1,19 +1,33 @@
 import "server-only";
 import { waitUntil } from "@vercel/functions";
-import { safeAsync } from "@zoonk/utils/error";
-import { toLineKey } from "../../../language/words/find-words";
+import { safeAsync, withoutPayload } from "@zoonk/utils/error";
+import { logWarning } from "@zoonk/utils/logger";
 import {
   type SpokenAnswerMatch,
   type SpokenWordResult,
   matchSpokenAnswer,
+  saysEveryWord,
   withWords,
 } from "../spoken-answer-match";
+import {
+  type HeardText,
+  agreeOnOtherWords,
+  findChanged,
+  pickTranscript,
+} from "./compare-listeners";
 import { type HearInput, type HeardSentence, RecordingJudge } from "./judge-recording";
 import { type Listener, listenToRecording } from "./listen-to-recording";
-import { type AgreedWord, agreeOnWords } from "./listeners-agree";
+import {
+  agreeOnWords,
+  isSettledMiss,
+  onlyFromOne,
+  toResult,
+  toSaid,
+  withJudgment,
+} from "./listeners-agree";
 import { SoundOfSpeech } from "./sound-of-speech";
 import { type TakeClips } from "./take-clips";
-import { allSaid, needsSurnameCheck } from "./transcript-reading";
+import { needsSurnameCheck } from "./transcript-reading";
 import { withNothingSaid } from "./unsaid-line";
 
 /**
@@ -60,71 +74,8 @@ function toLineMatch({
     : { ...spelled, isCorrect: false, score: verdict.score };
 }
 
-function countFlagged({ match }: Listener): number {
-  return match?.words.filter((word) => word.status !== "correct").length ?? 0;
-}
-
-/** What the learner sees we heard: the listener that heard the most of the line. */
-function pickTranscript(listeners: readonly Listener[]): string {
-  return (
-    listeners.toSorted((one, other) => countFlagged(one) - countFlagged(other))[0]?.transcript ?? ""
-  );
-}
-
 function isMatched(listener: Listener): listener is Listener & { match: SpokenAnswerMatch } {
   return listener.match !== null;
-}
-
-/**
- * From memory, two listeners who weren't told the line writing the same words, which don't say what
- * it means, leave no doubt that something else was said.
- */
-function agreeOnOtherWords({
-  language,
-  listeners,
-}: {
-  language: string;
-  listeners: readonly Listener[];
-}): boolean {
-  const others = listeners
-    .filter((listener) => listener.saysMeaning === false)
-    .map(({ transcript }) => toLineKey({ language, text: transcript }));
-
-  return new Set(others).size < others.length;
-}
-
-/** The words still flagged once the judge has heard the ones in doubt, each by itself where it can. */
-function withJudgment({
-  agreed,
-  judged,
-}: {
-  agreed: readonly AgreedWord[];
-  judged: readonly SpokenWordResult[];
-}): SpokenWordResult[] {
-  const isSaid = (index: number) =>
-    judged.length === agreed.length
-      ? judged[index]?.status === "correct"
-      : judged.every((word) => word.status === "correct");
-
-  return agreed.map((word, index) => (word.near && isSaid(index) ? toSaid(word) : toResult(word)));
-}
-
-/** A word they agree wasn't said, or was another one, so nobody has to listen again. */
-function isSettledMiss(word: AgreedWord): boolean {
-  return word.status !== "correct" && !word.near;
-}
-
-/** One listener alone can drop or rewrite words that were said. */
-function onlyFromOne(word: AgreedWord): AgreedWord {
-  return word.status === "correct" ? word : { ...word, near: true };
-}
-
-function toResult({ heard, status, text }: SpokenWordResult): SpokenWordResult {
-  return { heard, status, text };
-}
-
-function toSaid({ text }: { text: string }): SpokenWordResult {
-  return { heard: null, status: "correct", text };
 }
 
 function locateClips({
@@ -178,6 +129,13 @@ class Hearing {
     return this.judge;
   }
 
+  /** Whether words were said at all, which is quicker to hear than whether they came out right. */
+  private listenForWords(transcriberHeard: string): RecordingJudge {
+    const judge = new RecordingJudge({ ...this.input, asksIfSaid: true, transcriberHeard });
+    waitUntil(judge.done);
+    return judge;
+  }
+
   /**
    * Every word of the line judged from the recording, where no transcript can settle it. Nobody
    * answering in time leaves the doubt with the learner, whose answer is then right.
@@ -190,13 +148,16 @@ class Hearing {
       up: this.up,
     });
 
-    const said = heard?.transcript || transcript || expected;
-    const { normalizedHeard, words } = matchSpokenAnswer({ expected, heard: said, language });
+    if (!heard) {
+      return this.takeAsRight({ match: null, transcript: transcript || expected });
+    }
+
+    const said = heard.transcript || transcript || expected;
 
     return {
       match: withWords(
-        heard ? heard.words.map((word) => toResult(word)) : words.map((word) => toSaid(word)),
-        normalizedHeard,
+        heard.words.map((word) => toResult(word)),
+        matchSpokenAnswer({ expected, heard: said, language }).normalizedHeard,
       ),
       transcript: said,
     };
@@ -219,9 +180,9 @@ class Hearing {
 
     const words = agreeOnWords({ language: this.input.language, matches: [match] });
 
-    if (words.some((word) => word.near) && !words.some((word) => isSettledMiss(word))) {
+    if (words.some((word) => word.doubt) && !words.some((word) => isSettledMiss(word))) {
       const line = toLineMatch({ agreed: words, input: this.input, transcript }).words;
-      this.onDoubt?.(line.filter((_, index) => words[index]?.near));
+      this.onDoubt?.(line.filter((_, index) => words[index]?.doubt));
       this.listenClosely(transcript);
     }
   }
@@ -236,24 +197,54 @@ class Hearing {
   }
 
   /** Its words stay as they were heard, since another right line leaves out some of this one's. */
-  private takeAsRight({ match, transcript }: Listener): Promise<HeardSentence> {
+  private takeAsRight(said: HeardText): Promise<HeardSentence> {
+    const line = this.compareWords(said, { numbersAgree: true });
+    const match = { ...line, isCorrect: true, score: 1 };
+    return this.withSound({ match, transcript: said.transcript });
+  }
+
+  /** A line with all its words that still says something else has nothing to mark in it. */
+  private takeAsChanged(said: HeardText): HeardSentence {
+    const match = this.compareWords(said, { numbersAgree: false });
+
+    return {
+      match: { ...match, isCorrect: false, score: saysEveryWord(match) ? 0 : match.score },
+      transcript: said.transcript,
+    };
+  }
+
+  private compareWords(
+    { match, transcript }: HeardText,
+    { numbersAgree }: { numbersAgree: boolean },
+  ): SpokenAnswerMatch {
     const { input } = this;
 
-    const line = match
+    return match
       ? toLineMatch({ agreed: match.words, input, transcript })
-      : allSaid(matchSpokenAnswer({ ...input, heard: transcript }));
+      : matchSpokenAnswer({ ...input, heard: transcript, numbersAgree });
+  }
 
-    return this.withSound({ match: { ...line, isCorrect: true, score: 1 }, transcript });
+  /** With no word to compare, as in digits, only the recording can tell, and a doubt is the learner's. */
+  private async judgeUnmatched(first: Listener): Promise<HeardSentence> {
+    const { data, error } = await safeAsync(() => this.judgeLine(first.transcript));
+
+    if (error) {
+      logWarning("Took a line nobody could judge from its recording", withoutPayload(error));
+      return this.takeAsRight(first);
+    }
+
+    return data;
   }
 
   private async settle(listeners: readonly Listener[]): Promise<HeardSentence> {
     const { input } = this;
     const matched = listeners.filter((listener) => isMatched(listener));
     const transcript = pickTranscript(matched);
-    const [only] = listeners;
+    const changed = findChanged(listeners);
+    const [first] = listeners;
 
-    if (matched.length === 0) {
-      return this.judgeLine(only?.transcript);
+    if (first && matched.length === 0) {
+      return changed ? this.takeAsChanged(changed) : this.judgeUnmatched(first);
     }
 
     const compared = agreeOnWords({
@@ -276,16 +267,21 @@ class Hearing {
       return { match: withNothingSaid(match), transcript };
     }
 
-    const withoutDoubts = agreed.map((word) => (word.near ? toSaid(word) : toResult(word)));
+    if (changed && !agreed.some((word) => isSettledMiss(word))) {
+      return this.takeAsChanged(changed);
+    }
 
-    if (agreed.some((word) => isSettledMiss(word)) || !agreed.some((word) => word.near)) {
+    const withoutDoubts = agreed.map((word) => (word.doubt ? toSaid(word) : toResult(word)));
+
+    if (agreed.some((word) => isSettledMiss(word)) || !agreed.some((word) => word.doubt)) {
       return toHeard(withoutDoubts);
     }
 
     const judge = (judged: readonly SpokenWordResult[]) => withJudgment({ agreed, judged });
+    const asksIfSaid = agreed.some((word) => word.doubt === "said");
 
     const { data: listen, error } = await safeAsync(() =>
-      this.listenClosely(transcript).decide({
+      (asksIfSaid ? this.listenForWords(transcript) : this.listenClosely(transcript)).decide({
         clears: ({ words: judged }) => judge(judged).every((word) => word.status === "correct"),
         up: this.up,
       }),
@@ -322,7 +318,12 @@ class Hearing {
         return this.takeAsRight(right);
       }
 
-      return listeners.length === 0 ? noSpeech(input) : this.judgeLine();
+      if (listeners.length === 0) {
+        return noSpeech(input);
+      }
+
+      const changed = findChanged(listeners);
+      return changed ? this.withSound(this.takeAsChanged(changed)) : this.judgeLine();
     }
 
     const { defaultHeard, listeners, right } = await this.listen();
@@ -361,6 +362,7 @@ class Hearing {
     if (
       input.fromMemory &&
       heardFirst &&
+      !findChanged(listeners) &&
       listeners.every((item) => item.saysMeaning === undefined)
     ) {
       return this.takeAsRight(heardFirst);

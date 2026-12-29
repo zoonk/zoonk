@@ -97,13 +97,7 @@ export async function findCompletionLesson({
 
   return db.query.lessons
     .findFirst({
-      columns: {
-        id: true,
-        identityKey: true,
-        language: true,
-        sentenceOrdersAttempts: true,
-        targetLanguage: true,
-      },
+      columns: { id: true, identityKey: true, language: true, targetLanguage: true },
       where: query.where,
       with: {
         planItems: ownExplanationItems(userId),
@@ -240,13 +234,7 @@ export async function findPlayableStepRows({
     with: {
       ...playableStepInclude.with,
       lesson: {
-        columns: {
-          id: true,
-          language: true,
-          level: true,
-          sentenceOrdersAttempts: true,
-          targetLanguage: true,
-        },
+        columns: { id: true, language: true, level: true, targetLanguage: true },
         with: {
           planItems: ownExplanationItems(userId),
           skills: {

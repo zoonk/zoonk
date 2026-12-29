@@ -27,7 +27,8 @@ function moveChapters({
   }
 
   const chapterMoves = addChapterMoves({ added, moves: state.settings.chapterMoves ?? [] });
-  const out = listMovedSkills({ moves: chapterMoves, to: "out" });
+  // One from before their start leaves the plan as it was without it.
+  const out = listMovedSkills({ moves: chapterMoves.filter((move) => !move.chapterId), to: "out" });
 
   return topics.every((id) => out.has(id))
     ? { error: "nothingLeft" }

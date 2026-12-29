@@ -315,7 +315,11 @@ export function serializeExerciseSteps({
           vocabulary: serializedLessonWords,
         }),
         sentenceWordOptions: step.sentence
-          ? buildSentenceWordOptions({ ...wordSources, sentence: step.sentence.sentence })
+          ? buildSentenceWordOptions({
+              ...wordSources,
+              romanization: step.sentence.romanization,
+              sentence: step.sentence.sentence,
+            })
           : [],
         translationOptions: buildTranslationOptions({
           distractorLookup,

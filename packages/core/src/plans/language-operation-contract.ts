@@ -39,6 +39,13 @@ export const moveChaptersOperationSchema = z
     moves: z
       .array(
         z.object({
+          chapterId: z
+            .string()
+            .optional()
+            .meta({
+              description:
+                "A chapter from before where the learner started, which moves alone. Absent for any other, moved with every chapter that teaches its topics",
+            }),
           skillIds: z
             .array(z.string())
             .min(1)

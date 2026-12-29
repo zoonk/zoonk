@@ -14,7 +14,11 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
-import { wordFixture, wordPronunciationFixture } from "@zoonk/testing/fixtures/words";
+import {
+  sentenceFixture,
+  wordFixture,
+  wordPronunciationFixture,
+} from "@zoonk/testing/fixtures/words";
 import { taskResult } from "@zoonk/testing/task-result";
 import { toSerbianLatin } from "@zoonk/utils/reading-script";
 import { describe, expect, it, vi } from "vitest";
@@ -704,6 +708,56 @@ describe(writeLanguageLessonDraft, () => {
 
     expect(review?.rows).toMatchObject([{ id: savedRent.id }]);
     expect(link?.wordId).toBe(savedRent.id);
+  });
+
+  it("sounds out a wrong tile that came from an earlier lesson's line", async () => {
+    const organization = await aiOrganizationFixture();
+    const key = crypto.randomUUID().slice(0, 8);
+    const borrowed = `なん${key}`;
+
+    const [chapter, line] = await Promise.all([
+      libraryChapterFixture({ language: "pt", targetLanguage: "ja" }),
+      sentenceFixture({
+        organizationId: organization.id,
+        romanization: "namae nan",
+        sentence: `なまえ ${borrowed}`,
+        targetLanguage: "ja",
+      }),
+    ]);
+
+    const [earlier, { lesson, workflowRunId }] = await Promise.all([
+      libraryLessonFixture({ homeChapterId: chapter.id, language: "pt", targetLanguage: "ja" }),
+      claimLanguageLesson({ chapterId: chapter.id, language: "pt", targetLanguage: "ja" }),
+    ]);
+
+    await Promise.all([
+      ...[earlier.id, lesson.id].map((lessonId, position) =>
+        chapterLessonFixture({ chapterId: chapter.id, lessonId, position }),
+      ),
+      db
+        .insert(tables.lessonSentences)
+        .values({
+          explanation: "",
+          lessonId: earlier.id,
+          model: "test",
+          position: 0,
+          promptVersion: "test",
+          runId: workflowRunId,
+          sentenceId: line.id,
+          translation: "Qual é o nome?",
+        }),
+    ]);
+
+    const base = uniqueDraft(key);
+    const [question, ...others] = base.sentences;
+
+    mockDraft({ ...base, sentences: [{ ...question!, distractors: [borrowed] }, ...others] });
+    mockClipVoice();
+    await writeAndPublishLanguageLesson({ lessonId: lesson.id, workflowRunId });
+
+    await expect(db.query.words.findFirst({ where: { word: borrowed } })).resolves.toMatchObject({
+      romanization: "nan",
+    });
   });
 
   it("writes Serbian romanization from the Cyrillic text and never stores Serbian in Latin letters", async () => {

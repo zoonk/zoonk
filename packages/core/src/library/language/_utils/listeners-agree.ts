@@ -5,8 +5,11 @@ import { isMandarin } from "./mandarin";
 /** Transcribers do drop a word this short that was said, most of all the first ("Ho tempo"). */
 const MAX_DROPPED_LETTERS = 2;
 
-/** `near`: only the recording can tell, since what was written for the word is so close to it. */
-export type AgreedWord = SpokenWordResult & { near?: true };
+/**
+ * `doubt`: only the recording can tell. What was written for the word is so `close` to it that it can
+ * be the word, or nobody wrote it down in a line that was hard to make out, so was it `said` at all?
+ */
+export type AgreedWord = SpokenWordResult & { doubt?: "close" | "said" };
 
 type Read = { language: string; word: string; heard: readonly SpokenWordResult[] };
 
@@ -85,25 +88,64 @@ export function agreeOnWords({
   );
 
   const isLeftOut =
-    !has("unclear") &&
     unheard.reduce((total, { text }) => total + countLetters({ language, text }), 0) >
-      MAX_DROPPED_LETTERS;
+    MAX_DROPPED_LETTERS;
+
+  // Beside a word nobody could make out, as in an accent, one nobody wrote can be part of it.
+  const isHardToHear = has("unclear");
 
   return read.map((word): AgreedWord => {
     const { heard, text, verdict } = word;
     const said = heard.find((one) => one.heard !== null)?.heard ?? null;
 
-    const isFlagged =
-      verdict === "another" || verdict === "near" || (isLeftOut && unheard.includes(word));
+    const flagged: AgreedWord = {
+      heard: said,
+      status: said === null ? "missed" : "different",
+      text,
+    };
 
-    if (!isFlagged) {
-      return { heard: null, status: "correct", text };
+    if (verdict === "near") {
+      return { ...flagged, doubt: "close" };
     }
 
-    if (said === null) {
-      return { heard: null, status: "missed", text };
+    if (isLeftOut && unheard.includes(word)) {
+      return isHardToHear ? { ...flagged, doubt: "said" } : flagged;
     }
 
-    return { heard: said, status: "different", text, ...(verdict === "near" && { near: true }) };
+    return verdict === "another" ? flagged : { heard: null, status: "correct", text };
   });
+}
+
+/** The words still flagged once the judge has heard the ones in doubt, each by itself where it can. */
+export function withJudgment({
+  agreed,
+  judged,
+}: {
+  agreed: readonly AgreedWord[];
+  judged: readonly SpokenWordResult[];
+}): SpokenWordResult[] {
+  const isSaid = (index: number) =>
+    judged.length === agreed.length
+      ? judged[index]?.status === "correct"
+      : judged.every((word) => word.status === "correct");
+
+  return agreed.map((word, index) => (word.doubt && isSaid(index) ? toSaid(word) : toResult(word)));
+}
+
+/** A word they agree wasn't said, or was another one, so nobody has to listen again. */
+export function isSettledMiss(word: AgreedWord): boolean {
+  return word.status !== "correct" && !word.doubt;
+}
+
+/** One listener alone can drop or rewrite words that were said. */
+export function onlyFromOne(word: AgreedWord): AgreedWord {
+  return word.status === "correct" ? word : { ...word, doubt: word.doubt ?? "said" };
+}
+
+export function toResult({ heard, status, text }: SpokenWordResult): SpokenWordResult {
+  return { heard, status, text };
+}
+
+export function toSaid({ text }: { text: string }): SpokenWordResult {
+  return { heard: null, status: "correct", text };
 }

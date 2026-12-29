@@ -26,6 +26,29 @@ describe(cleanLanguageLesson, () => {
     });
   });
 
+  it("never leaves two words glued by a dash in one tile, and keeps the dash Russian needs", () => {
+    const content = languageLessonDraft();
+    const [first, second] = content.sentences;
+
+    const cleaned = cleanLanguageLesson({
+      content: {
+        ...content,
+        sentences: [
+          { ...first!, translation: "Hot tea—I'll have it here" },
+          { ...second!, sentence: "Это — чай" },
+        ],
+      },
+      knownWords: [],
+      sameLanguage: false,
+      targetLanguage: "ru",
+    });
+
+    expect(cleaned.sentences).toMatchObject([
+      { translation: "Hot tea, I'll have it here" },
+      { sentence: "Это — чай" },
+    ]);
+  });
+
   it("repairs a translation before publication and holds back a word with raw HTML", () => {
     const content = languageLessonDraft();
     const inputs = { learnerLanguage: "pt", targetLanguage: "en", writerInput: { level: "B1" } };

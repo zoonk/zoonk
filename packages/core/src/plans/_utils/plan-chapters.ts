@@ -1,11 +1,10 @@
 import "server-only";
 import { db } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
-import { getBandRank } from "../../learner/placement/placement-graph";
 import { IS_READING_LESSON } from "../../library/language/reading/reading-lesson-identity";
 import { chapterKey } from "../path/chapter-turns";
 import { LEARN_KINDS } from "../path/plan-item-rules";
-import { type PlanGraph } from "../path/plan-state";
+import { loadPassedChapters } from "./passed-chapters";
 import { type PlanContext } from "./plan-context";
 import { loadChapterTitles } from "./plan-view";
 
@@ -15,6 +14,8 @@ import { loadChapterTitles } from "./plan-view";
  */
 export type PlanChapter = {
   chapterId: string | null;
+  /** From before where the learner started, so a move names it: one ahead can teach its topics. */
+  passed: boolean;
   place: "ahead" | "easier" | "leftOut";
   skillIds: string[];
   title: string;
@@ -39,9 +40,10 @@ function groupChapters(items: readonly Item[]) {
 
 /** The chapters a language learner can name: what their buddy sees and what a move finds. */
 export async function listPlanChapters({
+  goal,
   items,
-  state,
-}: Pick<PlanContext, "items" | "state">): Promise<PlanChapter[]> {
+  state: { graph, settings },
+}: Pick<PlanContext, "goal" | "items" | "state">): Promise<PlanChapter[]> {
   const open = items.filter(
     (item) => LEARN_KINDS.has(item.kind) && (item.status === "todo" || item.status === "skipped"),
   );
@@ -49,11 +51,17 @@ export async function listPlanChapters({
   const lessons = await withoutReadingLessons(open);
   const ahead = groupChapters(lessons.filter((item) => item.status === "todo"));
   const skipped = groupChapters(lessons.filter((item) => item.status === "skipped"));
-  const leftOut = [...skipped].filter(([key]) => !ahead.has(key));
 
-  const titles = await loadChapterTitles([
-    ...new Set(lessons.flatMap((item) => item.chapterId ?? [])),
+  const [titles, { beforeIds, passed }] = await Promise.all([
+    loadChapterTitles([...new Set(lessons.flatMap((item) => item.chapterId ?? []))]),
+    loadPassedChapters({ goal, graph, items, settings }),
   ]);
+
+  const passedIds = new Set(passed.map((chapter) => chapter.chapterId));
+
+  const leftOut = [...skipped].filter(
+    ([key, [first]]) => !ahead.has(key) && !(first?.chapterId && passedIds.has(first.chapterId)),
+  );
 
   const toChapter =
     (place: "ahead" | "leftOut") =>
@@ -65,6 +73,7 @@ export async function listPlanChapters({
         ? [
             {
               chapterId: first.chapterId,
+              passed: beforeIds.has(first.chapterId ?? ""),
               place,
               skillIds,
               title: titles.get(first.chapterId ?? "") ?? first.titleSnapshot,
@@ -73,15 +82,15 @@ export async function listPlanChapters({
         : [];
     };
 
-  const easier = state.graph.skills.flatMap((skill): PlanChapter[] =>
-    skill.pastLevel
-      ? [{ chapterId: null, place: "easier", skillIds: [skill.skillId], title: skill.name }]
-      : [],
-  );
-
   return [
     ...[...ahead].flatMap(toChapter("ahead")),
-    ...easier,
+    ...passed.map(({ chapterId, skillIds, title }): PlanChapter => ({
+      chapterId,
+      passed: true,
+      place: "easier",
+      skillIds,
+      title,
+    })),
     ...leftOut.flatMap(toChapter("leftOut")),
   ];
 }
@@ -96,34 +105,4 @@ export function findPlanChapter({
 }): PlanChapter | undefined {
   const name = normalizeString(title);
   return chapters.find((chapter) => normalizeString(chapter.title) === name);
-}
-
-/**
- * What a language plan passed over right before the learner's start, in its own order: the rest of
- * the band they start inside, or else the whole band below; empty for a plan from zero.
- */
-export async function listPassedBeforeStart(
-  graph: Pick<PlanGraph, "skills">,
-): Promise<PlanGraph["skills"]> {
-  const passed = graph.skills.filter((skill) => skill.pastLevel);
-
-  if (passed.length === 0) {
-    return [];
-  }
-
-  const skills = await db.query.skills.findMany({
-    columns: { id: true, level: true },
-    where: { id: { in: passed.map((skill) => skill.skillId) } },
-  });
-
-  const levels = new Map(skills.map((skill) => [skill.id, skill.level]));
-
-  const rankOf = ({ skillId }: PlanGraph["skills"][number]) => {
-    const level = levels.get(skillId);
-    return level ? getBandRank(level) : -1;
-  };
-
-  const highest = Math.max(...passed.map((skill) => rankOf(skill)));
-
-  return passed.filter((skill) => rankOf(skill) === highest);
 }

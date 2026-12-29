@@ -6,12 +6,16 @@ import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
 import { BROUGHT_BACK_BY } from "../../mistakes/practice-answer";
+import { addDays } from "../../plans/path/plan-date";
 import { inLearnerScript } from "../reading-script/_utils/learner-script";
 import { loadReturningLines } from "./load-returning-lines";
 import { loadReturningScreens } from "./load-returning-screens";
-import { orderDueWords } from "./pick-returning-lines";
+import { orderDueWords, orderWordsTaughtToday } from "./pick-returning-lines";
 
 const MAX_OPENERS = 3;
+
+/** With nothing due, as on a first day, the next lesson goes on from the last with two of its lines. */
+const MAX_FROM_TODAY = 2;
 
 /** So a lesson opened again after its first openers were answered doesn't start with three more. */
 async function countAnsweredOpeners({
@@ -36,8 +40,8 @@ async function countAnsweredOpeners({
 }
 
 /**
- * The learner's own due words, as screens of lessons they finished, to play before this lesson's
- * first. Internal: `learner` comes from the session, and `goal` is the one they're on.
+ * The learner's own due words, or the ones they were taught earlier today when none is, as screens
+ * of lessons they finished, to play before this lesson's first. Internal: `learner` comes from the session, and `goal` is the one they're on.
  */
 export async function loadLessonOpeners({
   goal,
@@ -58,22 +62,25 @@ export async function loadLessonOpeners({
   const timeZone = getAnswerTimeZone({ goal });
   const today = getDateInTimeZone({ date: now, timeZone });
 
-  const due = await db.query.learnerWords.findMany({
-    where: { dueOn: { lte: today }, language: targetLanguage, userId },
+  const learned = await db.query.learnerWords.findMany({
+    where: { dueOn: { lte: addDays(today, 1) }, language: targetLanguage, userId },
   });
 
-  if (due.length === 0) {
+  const due = orderDueWords({ today, words: learned });
+  const isAnyDue = due.length > 0;
+  const words = isAnyDue ? due : orderWordsTaughtToday({ today, words: learned });
+
+  if (words.length === 0) {
     return [];
   }
 
   const since = getStartOfLocalDay({ localDate: today, timeZone });
-  const words = orderDueWords({ today, words: due });
 
   const [answered, lines] = await Promise.all([
     countAnsweredOpeners({ lessonId, since, userId }),
     loadReturningLines({
       activeGoal: goal,
-      before: since,
+      ...(isAnyDue && { before: since }),
       exceptLessonId: lessonId,
       language,
       learner,
@@ -85,7 +92,7 @@ export async function loadLessonOpeners({
   const seed = `openers:${userId}:${today.toISOString()}`;
 
   const screens = await loadReturningScreens({
-    count: MAX_OPENERS - answered,
+    count: (isAnyDue ? MAX_OPENERS : MAX_FROM_TODAY) - answered,
     lines,
     seed,
     userId,

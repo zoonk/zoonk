@@ -81,7 +81,8 @@ export function listOverfullTopics<Lesson extends PlannerLesson>({
  * the one the path assigns it to and is narrowed to it, so the path's own assignment of what's left
  * can't move it; a settled one counts for the topic the learner settled it under, even once it's
  * linked elsewhere, or another topic's credit would leave its own a lesson short. A topic a course
- * outlines is its chapter, so it stays whole.
+ * outlines is its chapter, so it stays whole, and so does every chapter from a language learner's
+ * start on (`whole`).
  */
 export function keepTopicLessons<Lesson extends PlannerLesson>({
   graph,
@@ -91,6 +92,7 @@ export function keepTopicLessons<Lesson extends PlannerLesson>({
   settings,
   spare = 0,
   startLessonId,
+  whole = false,
 }: {
   graph: PlanGraph;
   items: readonly Pick<ExistingPlanItem, "lessonId" | "skillId" | "status">[];
@@ -100,6 +102,7 @@ export function keepTopicLessons<Lesson extends PlannerLesson>({
   /** How far over its size a topic may run before the plan cuts it to its size. */
   spare?: number;
   startLessonId?: string | null;
+  whole?: boolean;
 }): Lesson[] {
   const settledUnder = new Map(
     items.flatMap((item) =>
@@ -130,7 +133,7 @@ export function keepTopicLessons<Lesson extends PlannerLesson>({
   const room = new Map(
     counted.map(({ lessons: size, skillId }) => [
       skillId,
-      countKept({ lessons: size, written: written.get(skillId)?.length ?? 0 }),
+      whole ? Infinity : countKept({ lessons: size, written: written.get(skillId)?.length ?? 0 }),
     ]),
   );
 

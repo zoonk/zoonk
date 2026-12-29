@@ -38,10 +38,17 @@ const JUDGE_LISTENS = 2;
 
 type Listen = { data: AssessPronunciationSchema | null };
 
-async function listenOnce(input: HearInput & { transcriberHeard?: string }): Promise<Listen> {
+type JudgeInput = HearInput & {
+  /** Whether the words were said at all, not how they came out. */
+  asksIfSaid?: boolean;
+  transcriberHeard?: string;
+};
+
+async function listenOnce(input: JudgeInput): Promise<Listen> {
   try {
     const { data } = await assessPronunciation({
       analytics: { contentScope: "personal", distinctId: input.userId },
+      asksIfSaid: input.asksIfSaid,
       audio: input.audio.bytes,
       expectedText: input.expected,
       language: input.language,
@@ -64,7 +71,7 @@ export class RecordingJudge {
   private readonly answered: Listen[] = [];
   private readonly listens: Promise<Listen>[];
 
-  constructor(input: HearInput & { transcriberHeard?: string }) {
+  constructor(input: JudgeInput) {
     this.listens = Array.from({ length: JUDGE_LISTENS }, async () => {
       const listen = await listenOnce(input);
       this.answered.push(listen);

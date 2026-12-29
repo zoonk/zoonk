@@ -6,7 +6,7 @@ import {
 } from "@zoonk/testing/fixtures/library-chapters";
 import { describe, expect, it, vi } from "vitest";
 import { collectCourseContentTags } from "../../cache/revalidate-course-content";
-import { openingCourseFixture } from "../../goals/_test-utils/opening-course";
+import { italianCourseFixture } from "../../goals/_test-utils/opening-course";
 import { placeChaptersAfter } from "./place-chapters-after";
 
 async function readOrder(courseId: string): Promise<string[]> {
@@ -52,15 +52,8 @@ describe(placeChaptersAfter, () => {
   });
 
   it("keeps a new chapter on its own side of where a learner past A1 starts", async () => {
-    const pair = { language: "pt", targetLanguage: "it" };
-
-    const { chapters, course } = await openingCourseFixture({
-      ...pair,
-      chapters: (["A1", "A1", "A1", "A2", "A2", "A2", "A1"] as const).map((cefrLevel) => ({
-        cefrLevel,
-      })),
-      format: "language",
-      title: `Italiano ${crypto.randomUUID()}`,
+    const { chapters, course } = await italianCourseFixture({
+      levels: ["A1", "A1", "A1", "A2", "A2", "A2", "A1"],
     });
 
     const [first, second, third, fourth, fifth, story, errand] = chapters.map(

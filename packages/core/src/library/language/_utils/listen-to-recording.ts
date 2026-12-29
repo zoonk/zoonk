@@ -1,5 +1,6 @@
 import "server-only";
 import { waitUntil } from "@vercel/functions";
+import { changesLine } from "@zoonk/ai/tasks/grading/changes-line";
 import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import {
   type TimedWord,
@@ -13,7 +14,7 @@ import {
 import { safeAsync, withoutPayload } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { toLineKey } from "../../../language/words/find-words";
-import { type SpokenAnswerMatch, matchSpokenAnswer } from "../spoken-answer-match";
+import { type SpokenAnswerMatch, matchSpokenAnswer, saysEveryWord } from "../spoken-answer-match";
 import { firstMatching } from "./first-matching";
 import { type HearInput } from "./judge-recording";
 import { type SoundOfSpeech } from "./sound-of-speech";
@@ -21,6 +22,8 @@ import { allSaid, compareTranscript, flipLine } from "./transcript-reading";
 import { isAnotherSentence } from "./unsaid-line";
 
 export type Listener = {
+  /** Whether it says the opposite, another number or another side, once that's been judged. */
+  changesLine?: boolean;
   isRight: boolean;
   /** Null when only the recording can tell whether this is the line. */
   match: SpokenAnswerMatch | null;
@@ -92,7 +95,8 @@ async function toListener({
 }): Promise<Listener> {
   const line = { expected, language, romanization };
   const compared = await compareTranscript({ ...line, heard: transcript, sounds });
-  const flipped = compared?.match.isCorrect ? null : flipLine(line);
+  const isLine = compared?.match.isCorrect === true;
+  const flipped = isLine ? null : flipLine(line);
 
   const saysItFlipped =
     flipped !== null &&
@@ -102,14 +106,12 @@ async function toListener({
     ? allSaid(matchSpokenAnswer({ expected, heard: transcript, language }))
     : (compared?.match ?? null);
 
-  const saysAnotherLine =
-    !match?.isCorrect &&
-    fromMemory?.otherLines.some(
-      (other) => matchSpokenAnswer({ expected: other, heard: transcript, language }).isCorrect,
-    );
+  const saysAnotherLine = fromMemory?.otherLines.some(
+    (other) => matchSpokenAnswer({ expected: other, heard: transcript, language }).isCorrect,
+  );
 
   return {
-    isRight: Boolean(match?.isCorrect || saysAnotherLine),
+    isRight: isLine || saysAnotherLine === true,
     match,
     saysAnother: compared !== null && isAnotherSentence({ ...compared, language }),
     timings,
@@ -117,34 +119,29 @@ async function toListener({
   };
 }
 
-/** Listeners mostly write the same words, which are judged once. */
-class MeaningJudge {
+/** Listeners mostly write the same words, which are judged once. Undefined when nobody could tell. */
+class TranscriptJudge {
+  private readonly ask: (transcript: string) => Promise<boolean>;
   private readonly judged = new Map<string, Promise<boolean | undefined>>();
-  private readonly input: HearInput;
+  private readonly language: string;
 
-  constructor(input: HearInput) {
-    this.input = input;
+  constructor(input: { ask: (transcript: string) => Promise<boolean>; language: string }) {
+    this.ask = input.ask;
+    this.language = input.language;
   }
 
-  /** Undefined for a line in view, and when nobody could tell. */
   read({ transcript }: Listener): Promise<boolean | undefined> {
-    const key = toLineKey({ language: this.input.language, text: transcript });
+    const key = toLineKey({ language: this.language, text: transcript });
     const judging = this.judged.get(key) ?? this.judge(transcript);
     this.judged.set(key, judging);
     return judging;
   }
 
   private async judge(transcript: string): Promise<boolean | undefined> {
-    const { fromMemory } = this.input;
-
-    if (!fromMemory) {
-      return undefined;
-    }
-
-    const { data, error } = await safeAsync(() => fromMemory.saysTheMeaning(transcript));
+    const { data, error } = await safeAsync(() => this.ask(transcript));
 
     if (error) {
-      logWarning("Couldn't judge what a line from memory said", withoutPayload(error));
+      logWarning("Couldn't judge what a recording said", withoutPayload(error));
     }
 
     return data ?? undefined;
@@ -153,7 +150,8 @@ class MeaningJudge {
 
 /**
  * Three listeners write down the recording at once, none of them told the line, and the first to
- * hear it settles it, or to hear anything else that says what a line from memory means. Otherwise
+ * hear it settles it, alone or with more words that don't turn it around, or to hear anything else
+ * that says what a line from memory means. Otherwise
  * it's every one that heard words by the time it's `up`, the default transcriber first, whose own
  * answer (`defaultHeard`) is "" for silence and null for a failure.
  */
@@ -169,7 +167,19 @@ export async function listenToRecording({
   up: Promise<void>;
 }): Promise<{ defaultHeard: string | null; listeners: Listener[]; right: Listener | null }> {
   const answers: { heard: HeardText | null; listener: Listener | null }[] = [];
-  const meaning = new MeaningJudge(input);
+  const { expected, fromMemory, language, userId } = input;
+
+  const changes = new TranscriptJudge({
+    ask: (heard) =>
+      changesLine({
+        analytics: { contentScope: "personal", distinctId: userId },
+        heard,
+        line: expected,
+      }),
+    language,
+  });
+
+  const meaning = fromMemory && new TranscriptJudge({ ask: fromMemory.saysTheMeaning, language });
 
   const asked = [transcribe(input), transcribe(input, NO_SPEECH_CHECK_MODEL), recognize(input)];
 
@@ -190,8 +200,18 @@ export async function listenToRecording({
       return listener;
     }
 
-    const saysMeaning = await meaning.read(listener);
-    const judged = { ...listener, isRight: saysMeaning === true, saysMeaning };
+    const readingMeaning = meaning?.read(listener);
+    const changed = await changes.read(listener);
+    const saysTheLine = listener.match !== null && saysEveryWord(listener.match);
+    const compared = { ...listener, changesLine: changed, isRight: saysTheLine && !changed };
+    answers[index] = { heard, listener: compared };
+
+    if (compared.isRight || !readingMeaning) {
+      return compared;
+    }
+
+    const saysMeaning = await readingMeaning;
+    const judged = { ...compared, isRight: saysMeaning === true, saysMeaning };
     answers[index] = { heard, listener: judged };
     return judged;
   });

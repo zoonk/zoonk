@@ -1,3 +1,4 @@
+import { type Goal } from "@zoonk/db";
 import { type PlanGraph, type PlanGraphSkill } from "../../plans/path/plan-state";
 import { type GoalSkillGraph } from "./save-goal-skills";
 
@@ -23,6 +24,17 @@ export function getSinglePlanCourseId({ skills, optionSkills = [] }: PlanGraph):
   return id && all.every(({ courseIds }) => courseIds?.length === 1 && courseIds[0] === id)
     ? id
     : null;
+}
+
+/** A new plan is laid out before its goal has its course, so the graph's own comes first. */
+export function getPlanCourseId({
+  goal,
+  graph,
+}: {
+  goal: Pick<Goal, "primaryCourseId">;
+  graph: PlanGraph;
+}): string | null {
+  return getSinglePlanCourseId(graph) ?? goal.primaryCourseId;
 }
 
 function mergeTopics(copies: readonly PlanGraphSkill[]): string[] | undefined {

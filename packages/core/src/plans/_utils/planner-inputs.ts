@@ -3,8 +3,7 @@ import { type CourseLevel, type Goal, db } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { type ExamPicks } from "../../exams/choices/exam-choices";
-import { loadStartChapters } from "../../language/aims/course-start";
-import { type LanguageStart } from "../../language/aims/language-aims";
+import { loadPlanStart } from "../../language/aims/course-start";
 import { AIM_BANDS } from "../../language/aims/language-bands";
 import { loadLanguageStart } from "../../language/levels/current-language-level";
 import { knowsScript } from "../../language/reading-lessons/knows-script";
@@ -13,7 +12,7 @@ import { type LibrarySource, readSurvivorOf } from "../../learner/_utils/plan-li
 import { type ClaimEvent, listClaimed } from "../../learner/_utils/skill-claims";
 import { getDayEndRecall } from "../../learner/fsrs-scheduler";
 import { getOwnLevel } from "../../learner/placement/placement-contract";
-import { getSinglePlanCourseId } from "../../library/curriculum/goal-plan-graph";
+import { getPlanCourseId } from "../../library/curriculum/goal-plan-graph";
 import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { loadSkillPrerequisites } from "../../library/skills/skill-prerequisites";
 import { getSkillArea } from "../path/graph-areas";
@@ -146,42 +145,6 @@ async function loadReadiness({
   );
 }
 
-/**
- * By topic, its place among the course's beginner chapters, or null when every one that teaches it
- * comes before the learner's start. A new plan is laid out before its goal has its course, so the
- * graph's own comes first. Null for any other start, and while no course says.
- */
-async function loadCourseStart({
-  goal,
-  graph,
-  start,
-}: {
-  goal: Pick<Goal, "primaryCourseId">;
-  graph: PlanGraph;
-  start: LanguageStart | null;
-}): Promise<Map<string, number | null> | null> {
-  if (start !== "A2") {
-    return null;
-  }
-
-  const courseId = getSinglePlanCourseId(graph) ?? goal.primaryCourseId;
-  const chapters = courseId ? await loadStartChapters({ courseId }) : [];
-
-  if (chapters.length === 0) {
-    return null;
-  }
-
-  const listPlaces = (passed: boolean) =>
-    chapters.flatMap((chapter, index) =>
-      chapter.passed === passed
-        ? chapter.skillIds.map((id) => [id, passed ? null : index] as const)
-        : [],
-    );
-
-  // The later of two entries wins: the first chapter ahead that teaches a topic gives its place.
-  return new Map<string, number | null>([...listPlaces(true), ...listPlaces(false).toReversed()]);
-}
-
 export async function loadPlannerInputs({
   difficultyBias,
   examPicks,
@@ -191,6 +154,7 @@ export async function loadPlannerInputs({
   mockReplan,
   now,
   sources,
+  startChapterId,
   timeZone,
   userId,
 }: {
@@ -207,6 +171,7 @@ export async function loadPlannerInputs({
     readPlanEvents: () => Promise<ClaimEvent[]>;
     prerequisites: Awaited<ReturnType<typeof loadSkillPrerequisites>>;
   };
+  startChapterId?: string;
   timeZone: string;
   userId: string;
 }) {
@@ -260,7 +225,12 @@ export async function loadPlannerInputs({
     goal.kind === "language" ? knowsScript({ goal, userId }) : false,
   ]);
 
-  const courseStart = await loadCourseStart({ goal, graph, start: languageStart });
+  const courseStart = await loadPlanStart({
+    courseId: getPlanCourseId({ goal, graph }),
+    keptChapterId: startChapterId,
+    openingLessonId: startLessonId,
+    start: languageStart,
+  });
 
   const lessons = readsScript ? planned.filter((lesson) => !lesson.reading) : planned;
 
@@ -282,8 +252,7 @@ export async function loadPlannerInputs({
     answeredWrongSkillIds: new Set([...answeredWrong].toSorted()),
     bands,
     cefrLevels,
-    // Absent rather than null, so a plan no course's start decides keeps the key it was saved with.
-    ...(courseStart && { courseStart }),
+    courseStart,
     knownSkillIds: new Set([...knownSkillIds].toSorted()),
     languageStart,
     lessonOrders,

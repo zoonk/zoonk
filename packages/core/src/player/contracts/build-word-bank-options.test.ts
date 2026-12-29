@@ -158,6 +158,40 @@ describe("a tile's sound", () => {
       anyOrder(["yoroshiku", "onegaishimasu"]),
     );
   });
+
+  it("is the one its own line has when another line reads the same character another way", () => {
+    const other = { romanization: "Wǒ hái yào", sentence: "我 还 要" };
+    const line = { romanization: "Qǐng huán shū", sentence: "请 还 书" };
+
+    const sources = {
+      ...NO_WORDS,
+      languages: { language: "en", targetLanguage: "zh" },
+      lineSounds: readLineSounds([other, line]),
+    };
+
+    const bank = buildWordBankOptions({
+      ...sources,
+      step: makeStep("reading", makeSentence(line)),
+    });
+
+    const words = buildSentenceWordOptions({ ...sources, language: "zh", ...line });
+
+    expect(bank.find(({ word }) => word === "还")?.romanization).toBe("huán");
+    expect(words.map(({ romanization }) => romanization)).toStrictEqual(["Qǐng", "huán", "shū"]);
+  });
+
+  it("is each of its own when a line says a character two ways", () => {
+    const line = { romanization: "tā hái méi huán", sentence: "他 还 没 还" };
+
+    const words = buildSentenceWordOptions({ ...NO_WORDS, language: "zh", ...line });
+
+    expect(words.map(({ romanization }) => romanization)).toStrictEqual([
+      "tā",
+      "hái",
+      "méi",
+      "huán",
+    ]);
+  });
 });
 
 describe("word bank order", () => {
@@ -198,6 +232,7 @@ describe(buildSentenceWordOptions, () => {
       lessonWords: [
         makeLessonWord({ romanization: "ohayou gozaimasu", word: "おはよう ございます" }),
       ],
+      romanization: null,
       sentence: "おはよう ございます",
       sentenceWordMap: new Map(),
     });
@@ -221,6 +256,7 @@ describe(buildSentenceWordOptions, () => {
           word: "Привет",
         }),
       ],
+      romanization: null,
       sentence: "Привет",
       sentenceWordMap: new Map([
         [

@@ -2,7 +2,7 @@ import "server-only";
 import { type PathContext } from "../_utils/plan-context";
 import { hashKeyed } from "../_utils/plan-inputs-key";
 import { LEARN_KINDS } from "../path/plan-item-rules";
-import { type PlanState } from "../path/plan-state";
+import { type ChapterMove, type PlanState } from "../path/plan-state";
 import { type BuiltPath, buildPath, readPathItem } from "./build-path";
 import { loadPathInputs } from "./load-path-inputs";
 
@@ -108,27 +108,27 @@ export function pathInputsKey({
 
 export async function computePath({
   context,
-  movingSkillIds,
+  moving,
   now = new Date(),
   preview,
   relearnSkillIds,
   state: asked = context.state,
 }: {
   context: PathContext;
-  movingSkillIds?: ReadonlySet<string>;
+  moving?: readonly ChapterMove[];
   now?: Date;
   /** A change's preview, which counts the quick lessons its save creates before they exist. */
   preview?: boolean;
   relearnSkillIds?: ReadonlySet<string>;
   state?: PlanState;
 }) {
-  const state = movingSkillIds
+  const state = moving
     ? { ...asked, settings: { ...asked.settings, chaptersMovedAt: now.toISOString() } }
     : asked;
 
   const loaded = await loadPathInputs({
     context,
-    movingSkillIds,
+    moving,
     now,
     quickLessonStandIns: preview,
     relearnSkillIds,

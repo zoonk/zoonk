@@ -7,16 +7,23 @@ import {
   normalizeDistractorKey,
   sanitizeDistractors,
 } from "@zoonk/utils/distractors";
-import { normalizePunctuation } from "@zoonk/utils/string";
+import { normalizePunctuation, replaceEmDashes } from "@zoonk/utils/string";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
 import { isRomanizationOf, toStoredRomanization } from "./romanization";
 
+const CYRILLIC = /\p{Script=Cyrillic}/u;
+
+/** Glued to a word, a dash makes one tile of two ("tea—I'll"). Russian writes "is" as one: "Это — чай". */
+function withoutDashes(text: string): string {
+  return CYRILLIC.test(text) ? text : replaceEmDashes(text);
+}
+
 export function cleanText(text: string): string {
-  return normalizePunctuation(repairPlainText(text)).trim();
+  return withoutDashes(normalizePunctuation(repairPlainText(text)).trim());
 }
 
 export function cleanProse(text: string): string {
-  return normalizePunctuation(decodeHtmlEntities(text)).trim();
+  return withoutDashes(normalizePunctuation(decodeHtmlEntities(text)).trim());
 }
 
 export function cleanOptional(text: string | null): string | null {

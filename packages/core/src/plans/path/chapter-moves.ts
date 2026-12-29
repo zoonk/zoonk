@@ -5,7 +5,7 @@ import { type ChapterLesson } from "./chapter-turns";
 import { type ChapterMove, type PlanSettings } from "./plan-state";
 import { type PlannerLesson, getLessonKey } from "./plan-units";
 
-type MovedLesson = Pick<ChapterLesson, "key" | "skillId" | "status">;
+type MovedLesson = Pick<ChapterLesson, "chapterId" | "key" | "skillId" | "status">;
 
 export type ChapterMoves = {
   bands: ReadonlyMap<string, CourseLevel>;
@@ -62,6 +62,19 @@ export function holdsPlace({
   return !chaptersMovedAt || (startedAt !== null && startedAt > new Date(chaptersMovedAt));
 }
 
+/**
+ * Whether a move takes a lesson. One that names its chapter takes only that one, which a move of the
+ * topics it teaches leaves alone.
+ */
+export function createMoveMatch(moves: readonly ChapterMove[]) {
+  const named = new Set(moves.flatMap((move) => move.chapterId ?? []));
+
+  return (move: ChapterMove, item: Pick<MovedLesson, "chapterId" | "skillId">): boolean =>
+    move.chapterId
+      ? item.chapterId === move.chapterId
+      : move.skillIds.includes(item.skillId ?? "") && !named.has(item.chapterId ?? "");
+}
+
 export function listMovedSkills({
   moves,
   to,
@@ -81,15 +94,14 @@ function orderMovedChapters<Item extends MovedLesson>({
   moves,
   started,
 }: ChapterMoves & { items: readonly Item[]; started: ReadonlySet<string> }): Item[] {
+  const takes = createMoveMatch(moves);
+
   const listMoved = (to: ChapterMove["to"]) =>
     moves
       .filter((move) => move.to === to)
-      .flatMap(({ skillIds }) =>
+      .flatMap((move) =>
         items.filter(
-          (item) =>
-            skillIds.includes(item.skillId ?? "") &&
-            !held.has(item.key) &&
-            isUntouched({ item, started }),
+          (item) => takes(move, item) && !held.has(item.key) && isUntouched({ item, started }),
         ),
       );
 
@@ -147,24 +159,27 @@ export function leaveOutChapters<Item extends MovedLesson>({
   items: readonly Item[];
   started: ReadonlySet<string>;
 }): Item[] {
-  const out = listMovedSkills({ moves, to: "out" });
+  const takes = createMoveMatch(moves);
+  const out = moves.filter((move) => move.to === "out");
 
   return items.map((item) =>
-    out.has(item.skillId ?? "") && !held.has(item.key) && isUntouched({ item, started })
+    out.some((move) => takes(move, item)) && !held.has(item.key) && isUntouched({ item, started })
       ? { ...item, status: "skipped" as const }
       : item,
   );
 }
 
 /** A chapter the learner left out and now moves has its lessons to do again. */
-export function bringBackMoved<Item extends Pick<MovedLesson, "skillId" | "status">>({
+export function bringBackMoved<Item extends Pick<MovedLesson, "chapterId" | "skillId" | "status">>({
   item,
-  movingSkillIds,
+  moving = [],
 }: {
   item: Item;
-  movingSkillIds?: ReadonlySet<string>;
+  moving?: readonly ChapterMove[];
 }): Item {
-  return item.status === "skipped" && movingSkillIds?.has(item.skillId ?? "")
+  const takes = createMoveMatch(moving);
+
+  return item.status === "skipped" && moving.some((move) => takes(move, item))
     ? { ...item, status: "todo" as const }
     : item;
 }
@@ -190,11 +205,21 @@ export function addChapterMoves({
   moves: readonly ChapterMove[];
 }): ChapterMove[] {
   return [
-    ...added.map(({ skillIds, to }) => ({ skillIds: [...skillIds], to })),
-    ...dropMovedSkills({ moves, skillIds: added.flatMap((move) => move.skillIds) }),
+    ...added.map(({ chapterId, skillIds, to }) => ({
+      ...(chapterId && { chapterId }),
+      skillIds: [...skillIds],
+      to,
+    })),
+    ...dropMovedSkills({
+      moves: moves.filter(
+        (move) => !move.chapterId || !added.some(({ chapterId }) => chapterId === move.chapterId),
+      ),
+      skillIds: added.flatMap((move) => (move.chapterId ? [] : move.skillIds)),
+    }),
   ];
 }
 
+/** A move that names its chapter stays: it isn't about every chapter that teaches those topics. */
 export function dropMovedSkills({
   moves,
   skillIds,
@@ -203,6 +228,10 @@ export function dropMovedSkills({
   skillIds: readonly string[];
 }): ChapterMove[] {
   return moves.flatMap((move) => {
+    if (move.chapterId) {
+      return [move];
+    }
+
     const kept = move.skillIds.filter((id) => !skillIds.includes(id));
     return kept.length > 0 ? [{ ...move, skillIds: kept }] : [];
   });
@@ -214,9 +243,10 @@ export function listAskedMoves(operations: readonly PlanOperation[]) {
   );
 }
 
-/** The topics a change moves, or undefined for a change that moves no chapter. */
-export function getMovingSkillIds(operations: readonly PlanOperation[]): Set<string> | undefined {
+/** What a change moves, or undefined for a change that moves no chapter. */
+export function getMovingChapters(
+  operations: readonly PlanOperation[],
+): readonly ChapterMove[] | undefined {
   const moves = listAskedMoves(operations);
-
-  return moves.length > 0 ? new Set(moves.flatMap((move) => move.skillIds)) : undefined;
+  return moves.length > 0 ? moves : undefined;
 }

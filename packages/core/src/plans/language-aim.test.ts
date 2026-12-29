@@ -9,7 +9,7 @@ import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { openingCourseFixture } from "../goals/_test-utils/opening-course";
+import { italianCourseFixture } from "../goals/_test-utils/opening-course";
 import { planRequest } from "../lesson-questions/_test-utils/plan-request";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { findLanguageResolver } from "./_utils/language-requests";
@@ -162,11 +162,8 @@ describe("a language goal's aim", () => {
   it("keeps the first lesson a learner past A1 was given, whatever their goal then adds to its chapter", async () => {
     const pair = { language: "pt", targetLanguage: "it" };
 
-    const { chapters, course } = await openingCourseFixture({
-      ...pair,
-      chapters: (["A1", "A2", "A1", "A2", "A2", "A1"] as const).map((cefrLevel) => ({ cefrLevel })),
-      format: "language",
-      title: `Italiano ${crypto.randomUUID()}`,
+    const { chapters, course } = await italianCourseFixture({
+      levels: ["A1", "A2", "A1", "A2", "A2", "A1"],
     });
 
     const pharmacy = chapters[3];
@@ -216,6 +213,89 @@ describe("a language goal's aim", () => {
     await db.update(tables.plans).set({ inputsKey: null }).where(eq(tables.plans.id, plan.id));
 
     await expect(readFirst()).resolves.toBe(lessonId);
+  });
+
+  it("gives a learner past A1 every chapter from their start on and none before it, whatever topics they share", async () => {
+    const pair = { language: "pt", targetLanguage: "it" };
+
+    const { chapters, course } = await italianCourseFixture({
+      lessons: 4,
+      levels: ["A1", "A1", "A1", "A2", "A2", "A2", "A2"],
+    });
+
+    const [meeting, cafe, street, weekend, bar, date, hotel] = chapters.map((entry) => ({
+      id: entry.chapter.id,
+      skill: entry.skill,
+    }));
+
+    // The café is taught before the start, and again twice after it.
+    await Promise.all(
+      [bar, hotel].map((chapter) =>
+        chapterSkillFixture({ chapterId: chapter?.id ?? "", skillId: cafe?.skill.id ?? "" }),
+      ),
+    );
+
+    const user = await userFixture();
+
+    const { goal, plan } = await unplannedGoalFixture({
+      ...pair,
+      details: { level: "conversational", targetScore: "A2" },
+      kind: "language",
+      primaryCourseId: course.id,
+      settings: NEW_PLAN,
+      userId: user.id,
+    });
+
+    await createGoalPath({
+      goalId: goal.id,
+      graph: {
+        skills: graphSkills(
+          [meeting, cafe, street, weekend, date].flatMap((chapter) =>
+            chapter
+              ? [{ ...chapter.skill, area: "Italiano", courseIds: [course.id], lessons: 4 }]
+              : [],
+          ),
+        ),
+      },
+    });
+
+    mockSession(user.id);
+
+    const readAhead = async () => {
+      const items = await db.query.planItems.findMany({
+        orderBy: { position: "asc" },
+        where: { kind: "lesson", planId: plan.id, status: "todo" },
+      });
+
+      return items.map((item) => item.chapterId);
+    };
+
+    const readSkipped = async () => {
+      const view = await getGoalPath(goal.id);
+      return view.status === "ready" ? view.plan.skipped.rows : [];
+    };
+
+    const whole = (...ahead: (typeof cafe)[]) =>
+      ahead.flatMap((chapter) => Array.from({ length: 4 }, () => chapter?.id));
+
+    await expect(readAhead()).resolves.toStrictEqual(whole(weekend, bar, date, hotel));
+
+    const skipped = await readSkipped();
+
+    expect(skipped.map((row) => row.key)).toStrictEqual(
+      [meeting, cafe, street].map((chapter) => `start:${chapter?.id}`),
+    );
+
+    await addBackToPlan({ goalId: goal.id, key: `start:${cafe?.id}` });
+    await refreshGoalPath({ goalId: goal.id });
+
+    await expect(readAhead()).resolves.toStrictEqual(whole(cafe, weekend, bar, date, hotel));
+
+    const left = await readSkipped();
+
+    expect(left.map((row) => row.key)).toStrictEqual(
+      [meeting, street].map((chapter) => `start:${chapter?.id}`),
+    );
   });
 
   it("puts everything before their start first when they'd rather begin there", async () => {
