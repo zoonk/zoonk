@@ -23,7 +23,7 @@ struct PageShare: View {
               "Code for \(address)", tableName: "People", comment: "Scanning opens this address."))
           let info = VStack(spacing: 4) {
             Text(verbatim: page.name).typeStyle(.section)
-            if let headline = page.now?.value1 {
+            if let headline = page.shownNow {
               PersonHeadline(value: headline, hasLink: false).foregroundStyle(.mutedForeground)
             }
           }

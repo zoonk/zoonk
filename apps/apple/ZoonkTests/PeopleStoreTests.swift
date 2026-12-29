@@ -33,6 +33,13 @@ struct PeopleStoreTests {
     #expect(switches.issue("b") == nil)
   }
 
+  @Test func aHiddenJobStaysOffWhatIsShownToSomebodyElse() async throws {
+    let server = PageSwitchServer()
+    let page = try await PeopleAPI(clients: .test(server)).page(token: "t")
+    #expect(page.now?.value1.title == "Baker")
+    #expect(page.shownNow?.title == "Pottery")
+  }
+
   private func hiding(_ id: String) -> PageEdit {
     .visibility(.init(id: id, isShown: false, section: .links))
   }

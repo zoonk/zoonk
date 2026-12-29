@@ -30,6 +30,18 @@ extension OwnPage {
   }
   var roles: [PeopleSchema.OwnRole] { experience.flatMap(\.roles) }
 
+  /// `now` without a job they hid, for what they hold up to somebody else.
+  var shownNow: PeopleSchema.ProfileHeadline? {
+    let current = experience.flatMap { place in
+      place.roles.filter { $0.isCurrent && $0.isShown }.map { (place: place, role: $0) }
+    }
+    return (current.first { $0.place.kind == .work } ?? current.first).map { place, role in
+      .init(
+        brand: place.brand.map { .init(value1: $0.value1) }, placeName: place.name,
+        title: role.title)
+    }
+  }
+
   func rolePlace(_ id: String) -> PeopleSchema.OwnPlace? {
     experience.first { place in place.roles.contains { $0.id == id } }
   }
