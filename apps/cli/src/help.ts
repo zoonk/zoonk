@@ -42,6 +42,16 @@ Release repairs
                                            With --apply, read it again with this release's
                                            instructions, as Admin's "Read notice again" does, and
                                            print the reading's workflow run. Spends about $2.
+  staff repair-language-courses [--apply]
+                                           List the bands of shared language courses an older
+                                           outline wrote, the ones learners are on first: their
+                                           chapters, written lessons, learners, and what
+                                           outlining them all again costs. With --apply, start
+                                           that and print its workflow run. A course changes only
+                                           once a band's new chapters are complete, and learners
+                                           keep what they finished and chose. Run it without
+                                           --apply to see what's left; one that stopped goes on
+                                           when applied again.
   staff repair-language-plan-sizes [--apply]
                                            List the language plans whose situations their sizing
                                            stretched past the skill graph's lessons; with --apply,
