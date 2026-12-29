@@ -54,7 +54,7 @@ class PlanOpTest {
                 PlanOp.Extras(listOf("s1")) to """{"kind":"setExtras","skillIds":["s1"]}""",
                 PlanOp.MoveChapters(listOf("next", "out")) to
                     """{"kind":"moveChapters","moves":[{"skillIds":["s1"],"title":"At a café","to":"next"},{"skillIds":["s2"],"title":"Hobbies","to":"out"}]}""",
-                PlanOp.EasyRound("At a café") to """{"kind":"addEasyRound","id":"r1","title":"At a café"}""",
+                PlanOp.EasyRound to """{"kind":"addEasyRound","id":"r1"}""",
             )
 
         saved.forEach { (op, json) -> assertEquals(op, PlanOp.of(Json.parseToJsonElement(json).jsonObject)) }

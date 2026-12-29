@@ -239,6 +239,5 @@ export function toEasyRoundPayload({
       screens.map(({ lesson, skillId }) => ({ lesson, skillId })),
     ),
     skillIds: [...new Set(questions.map((question) => question.skillId))],
-    title: round.title,
   });
 }

@@ -161,7 +161,7 @@ export function describePlanOperation(operation: PathOperation): string {
     case "setWrittenCadence":
       return `the written test practiced ${CADENCES[operation.cadence]}`;
     case "addEasyRound":
-      return `a short easy round over "${operation.title}" next, only recognizing and repeating`;
+      return "a short easy round next, only recognizing and repeating what they've met";
     case "moveChapters":
       return operation.moves
         .map(({ title, to }) => `"${title}" ${CHAPTER_PLACE_WORDS[to]}`)

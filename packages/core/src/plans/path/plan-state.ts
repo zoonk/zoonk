@@ -142,8 +142,8 @@ const chapterMoveSchema = z.object({
   to: z.enum(CHAPTER_PLACES),
 });
 
-/** Asked for when lessons felt too hard, in the chapter `title` names. */
-const easyRoundSchema = z.object({ id: z.string(), title: z.string() });
+/** Asked for when lessons felt too hard. */
+const easyRoundSchema = z.object({ id: z.string() });
 
 const planSettingsSchema = z.object({
   baseChoices: z.array(baseChoiceSchema).default([]),

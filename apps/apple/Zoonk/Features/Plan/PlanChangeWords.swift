@@ -38,6 +38,8 @@ struct PlanChangeOperation: Decodable, Equatable, Sendable {
   var bias: String?
   var cadence: String?
   var choices: [BaseChoiceEntry]?
+  /// The chapters moved come back from before where the learner started.
+  var easier: Bool?
   var estimated: Bool?
   /// `conversation` or `balanced`.
   var focus: String?
@@ -54,8 +56,6 @@ struct PlanChangeOperation: Decodable, Equatable, Sendable {
   var start: String?
   var subjects: [String]?
   var targetDate: String?
-  /// The chapter an easier round goes over.
-  var title: String?
   var turns: [MockTurn]?
   /// The last day a practice or review choice holds; nil while it holds until changed.
   var until: String?
