@@ -41,6 +41,7 @@ struct SkillTestRun: View {
   @State private var checking = false
   @State private var talking = false
   @State private var silent = false
+  @State private var unheard = false
   @State private var report: FeedbackContext?
   let initial: SkillSitting
 
@@ -121,6 +122,8 @@ struct SkillTestRun: View {
           answerWith(answer, item: item)
         } else if test.stage == .writing, !text.pageWords.isEmpty {
           send(.text(text, done: true))
+        } else if test.stage == .speaking, unheard {
+          send(.talk)
         } else {
           overtime = true
         }
@@ -168,7 +171,9 @@ struct SkillTestRun: View {
     } else if let writing = test.writing {
       writingPage(writing)
     } else if let conversation = test.conversation?.value1 {
-      SkillTestTalk(conversation: conversation, talking: $talking, silent: $silent) { live in
+      SkillTestTalk(
+        conversation: conversation, talking: $talking, silent: $silent, unheard: $unheard
+      ) { live in
         send(live ? .talk : .read)
       }.disabled(request.isRunning)
     } else {
@@ -367,7 +372,8 @@ struct SkillTestRun: View {
     if case .talk = action { checking = true }
     if case .finish = action { checking = test.target.isLanguage }
     let id = test.id
-    let expired = (deadline?.timeIntervalSinceNow ?? 1) <= 0
+    let expired = expired
+    if case .talk = action { unheard = false }
     request.run {
       await store.send(action, id: id)
     } then: { next in

@@ -10,6 +10,8 @@ struct SkillTestTalk: View {
   let conversation: LanguageConversation
   @Binding var talking: Bool
   @Binding var silent: Bool
+  /// Something was said in a call that stopped before it was handed in.
+  @Binding var unheard: Bool
   let ended: (Bool) -> Void
 
   var body: some View {
@@ -132,6 +134,7 @@ struct SkillTestTalk: View {
       UIApplication.shared.isIdleTimerDisabled = phase == .live
       if phase == .ended || phase == .failed {
         talking = false
+        if phase == .failed, call?.soFar != nil { unheard = true }
         let live = phase == .ended && call?.soFar != nil
         if live {
           call?.leave()
@@ -169,6 +172,7 @@ struct SkillTestTalk: View {
   private func interrupt() {
     guard talking else { return }
     connecting.leave()
+    if call?.soFar != nil { unheard = true }
     call?.leave()
     talking = false
     if call?.phase != .failed { call = nil }
