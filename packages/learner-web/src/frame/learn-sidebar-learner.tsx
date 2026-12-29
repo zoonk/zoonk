@@ -19,8 +19,7 @@ const UNREAD: LearnerSummaryState = { status: "not-loaded" };
 
 /** What the server draws for someone with a session until they're read. A visitor's stays as it came. */
 function UnreadSections() {
-  const { LearnerSections } = useDrawnLearnerParts();
-  return <LearnerSections learner={UNREAD} />;
+  return useDrawnLearnerParts()?.((parts) => <parts.LearnerSections learner={UNREAD} />);
 }
 
 function PendingSections() {
@@ -35,17 +34,17 @@ function PendingSections() {
 
 function FrameSections() {
   const learner = useFrameLearner();
-  const parts = useLearnerParts(learner);
+  const drawParts = useLearnerParts(learner);
 
   if (learner.status === "visitor") {
     return null;
   }
 
-  return learner.status === "ready" && parts ? (
-    <parts.LearnerSections learner={learner} />
-  ) : (
-    <PendingSections />
-  );
+  if (learner.status !== "ready" || !drawParts) {
+    return <PendingSections />;
+  }
+
+  return drawParts((parts) => <parts.LearnerSections learner={learner} />);
 }
 
 /** The sidebar's second place: a company's own pages, or what a learner studies and their numbers. */
@@ -114,17 +113,17 @@ function PendingSidebarAccount({ visitor }: { visitor: React.ReactNode }) {
 
 function FrameAccount({ visitor }: { visitor: React.ReactNode }) {
   const learner = useFrameLearner();
-  const parts = useLearnerParts(learner);
+  const drawParts = useLearnerParts(learner);
 
   if (learner.status === "visitor") {
     return visitor;
   }
 
-  if (learner.status !== "ready" || !parts) {
+  if (learner.status !== "ready" || !drawParts) {
     return <PendingSidebarAccount visitor={visitor} />;
   }
 
-  return <parts.LearnerAccountRow summary={learner.summary} />;
+  return drawParts((parts) => <parts.LearnerAccountRow summary={learner.summary} />);
 }
 
 export function SidebarAccount({ visitor }: { visitor: React.ReactNode }) {

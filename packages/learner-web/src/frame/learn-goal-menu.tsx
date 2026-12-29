@@ -43,7 +43,7 @@ type MenuProps = GoalMenuProps & { activeOnly?: boolean };
 
 function GoalMenu({ activeOnly, placement, visitor }: MenuProps) {
   const learner = useFrameLearner();
-  const parts = useLearnerParts(learner);
+  const drawParts = useLearnerParts(learner);
   const pathname = usePathname();
   const { company } = useLearnerSite();
   const startsGoal = useMenuStartsGoal();
@@ -60,17 +60,17 @@ function GoalMenu({ activeOnly, placement, visitor }: MenuProps) {
     return getVisitorStart({ placement, visitor });
   }
 
-  if (learner.status !== "ready" || !parts) {
+  if (learner.status !== "ready" || !drawParts) {
     return <PendingAppGoalMenu placement={placement} visitor={visitor} />;
   }
 
-  return (
+  return drawParts((parts) => (
     <parts.LearnerGoalMenu
       activeOnly={activeOnly}
       placement={placement}
       summary={learner.summary}
     />
-  );
+  ));
 }
 
 /** An explanation read to the end leaves the switcher: search finds it again. */

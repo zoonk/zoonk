@@ -20,13 +20,11 @@ const UNREAD: LearnerSummaryState = { status: "not-loaded" };
 
 /** What the server draws for someone with a session until they're read. A visitor's stays as it came. */
 function UnreadSideTabs() {
-  const { LearnerSideTabs } = useDrawnLearnerParts();
-  return <LearnerSideTabs learner={UNREAD} />;
+  return useDrawnLearnerParts()?.((parts) => <parts.LearnerSideTabs learner={UNREAD} />);
 }
 
 function UnreadBottomTabs() {
-  const { LearnerBottomTabs } = useDrawnLearnerParts();
-  return <LearnerBottomTabs learner={UNREAD} />;
+  return useDrawnLearnerParts()?.((parts) => <parts.LearnerBottomTabs learner={UNREAD} />);
 }
 
 /**
@@ -35,13 +33,13 @@ function UnreadBottomTabs() {
  * signed-in mark picks which to draw.
  */
 function SideTabs({ learner }: { learner: LearnerSummaryState }) {
-  const parts = useLearnerParts(learner);
+  const drawParts = useLearnerParts(learner);
 
   if (learner.status === "visitor") {
     return <VisitorSideLinks />;
   }
 
-  if (learner.status !== "ready" || !parts) {
+  if (learner.status !== "ready" || !drawParts) {
     return (
       <>
         <VisitorLook>
@@ -56,7 +54,7 @@ function SideTabs({ learner }: { learner: LearnerSummaryState }) {
     );
   }
 
-  return <parts.LearnerSideTabs learner={learner} />;
+  return drawParts((parts) => <parts.LearnerSideTabs learner={learner} />);
 }
 
 function FrameSideTabs() {
@@ -73,13 +71,13 @@ export function LearnSideTabs() {
 
 /** No tab bar for someone without a session: the top bar holds what they can use. */
 function BottomTabs({ learner }: { learner: LearnerSummaryState }) {
-  const parts = useLearnerParts(learner);
+  const drawParts = useLearnerParts(learner);
 
   if (learner.status === "visitor") {
     return null;
   }
 
-  if (learner.status !== "ready" || !parts) {
+  if (learner.status !== "ready" || !drawParts) {
     return (
       <SignedInOnly>
         <Suspense>
@@ -89,7 +87,7 @@ function BottomTabs({ learner }: { learner: LearnerSummaryState }) {
     );
   }
 
-  return <parts.LearnerBottomTabs learner={learner} />;
+  return drawParts((parts) => <parts.LearnerBottomTabs learner={learner} />);
 }
 
 function FrameBottomTabs() {
