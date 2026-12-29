@@ -11,7 +11,8 @@ export function isReadingLesson({ identityKey }: { identityKey: string }): boole
 
 /**
  * One per writing system and place, so `number` counts from 1 in course order, and simplified
- * (`zh`) and traditional (`zh-TW`) Chinese get their own.
+ * (`zh`) and traditional (`zh-TW`) Chinese get their own. The one lesson an earlier release wrote
+ * for each script has no number, so it never stands in for a chapter's: it has none of its words.
  */
 export function getReadingLessonKey({
   number,
