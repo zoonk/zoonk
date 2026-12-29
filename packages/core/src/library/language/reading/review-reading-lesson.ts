@@ -183,8 +183,9 @@ export async function reviewReadingLesson(context: ReviewContext): Promise<Readi
 
 /**
  * Internal workflow bridge: rewrites only the parts `problems` name in `version`. The writer may
- * leave the lesson unchanged when it finds them wrong, and its answer is final: a second full review
- * finds something new in most lessons. A fix that breaks what the lesson had right is `unfixed`.
+ * leave the lesson unchanged when it finds them wrong, and its answer is final: a second review can
+ * notice something new, and would take out a lesson that only got better. A fix that breaks what the
+ * lesson had right is `unfixed`.
  */
 export async function writeReadingFix({
   problems,
