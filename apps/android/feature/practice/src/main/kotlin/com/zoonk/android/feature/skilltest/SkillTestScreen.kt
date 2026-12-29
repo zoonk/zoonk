@@ -461,6 +461,7 @@ private fun TimeUp(
             Button(
                 onClick = test::finish,
                 modifier = width,
+                enabled = !test.owesAnswer,
                 busy = test.busy != null,
             ) { Text(stringResource(R.string.skilltest_see_result)) }
         }
@@ -468,11 +469,13 @@ private fun TimeUp(
 ) {
     Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         StepTitle(stringResource(if (test.isOver) R.string.skilltest_time_up else R.string.skilltest_everything))
-        Text(
-            stringResource(R.string.skilltest_saved),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyLarge,
-        )
+        if (!test.owesAnswer) {
+            Text(
+                stringResource(R.string.skilltest_saved),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyLarge,
+            )
+        }
     }
 }
 

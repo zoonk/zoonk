@@ -103,7 +103,12 @@ internal class SkillTestViewModel(
     var text by mutableStateOf<String?>(null)
         private set
 
-    private var unsent: SentAnswer? = null
+    private var unsent by mutableStateOf<SentAnswer?>(null)
+    private var owesText by mutableStateOf(false)
+
+    /** The answer or the text they last sent hasn't been taken yet, so nothing is graded without it. */
+    val owesAnswer get() = unsent != null || owesText
+
     private var unsaved = false
 
     /** Which edit the text is at, so only the save that has its last one lets go of what this device keeps. */
@@ -299,10 +304,14 @@ internal class SkillTestViewModel(
     private suspend fun sendWords() {
         val words = text ?: return
         saving?.cancel()
+        owesText = true
         begin(SittingPart.Writing)
-        val isSent = keep(store.handInText(id, words))
-        if (isSent) settleText()
-        done(isSent)
+        val isTaken = keep(store.handInText(id, words)) && sitting?.stage != SkillTest.Stage.WRITING
+        if (isTaken) {
+            owesText = false
+            settleText()
+        }
+        done(isTaken)
     }
 
     fun onTalk() {
@@ -342,8 +351,10 @@ internal class SkillTestViewModel(
         reading = viewModelScope.launch { keep(store.read(id)) }
     }
 
+    /** What's owed goes first: a read would only say the time is up. */
     fun onReturn() {
-        if (sitting != null && !isTalking && busy == null && sitting?.result == null) readAgain()
+        if (sitting == null || isTalking || busy != null || sitting?.result != null) return
+        if (isTimeUp && owesAnswer) retry() else readAgain()
     }
 
     fun resume() {
@@ -380,7 +391,7 @@ internal class SkillTestViewModel(
             hasTalked -> sendTalk()
             unsent != null -> viewModelScope.launch { sendUnsent() }
             sitting?.stage == SkillTest.Stage.PAUSED -> resume()
-            sitting?.stage == SkillTest.Stage.WRITING && !isTimeUp -> sendText()
+            owesText -> sendText()
             else -> finish()
         }
     }

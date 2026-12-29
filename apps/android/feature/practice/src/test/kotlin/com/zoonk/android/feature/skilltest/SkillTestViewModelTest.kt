@@ -136,6 +136,7 @@ class SkillTestViewModelTest {
                 input: SkillTestText,
             ): SkillTest {
                 texts += input
+                refusal?.let { throw it }
                 heldText?.await()
                 return server
             }
@@ -273,6 +274,27 @@ class SkillTestViewModelTest {
             test.endTalk(wasLive = true)
             runCurrent()
             assertNotNull(test.sitting?.result)
+        }
+
+    @Test
+    fun theLastWordsThatDidNotSaveGoAgainBeforeAnythingIsGraded() =
+        runTest(dispatcher) {
+            val test = opened(sitting(SkillTest.Stage.WRITING, secondsLeft = 5))
+            advanceTimeBy(4.seconds)
+            test.write("Hola amiga mía")
+            refusal = ApiException(ApiError.Network)
+            advanceTimeBy(2.seconds)
+            assertTrue(test.waitsForResult)
+            assertTrue(test.owesAnswer)
+            assertEquals(1, test.failures)
+
+            refusal = null
+            server = sitting(SkillTest.Stage.FINISH)
+            test.onReturn()
+            runCurrent()
+            assertEquals(List(2) { SkillTestText(isDone = true, text = "Hola amiga mía") }, texts)
+            assertFalse(test.owesAnswer)
+            assertTrue(test.waitsForResult)
         }
 
     @Test
