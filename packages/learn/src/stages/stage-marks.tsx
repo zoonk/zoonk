@@ -35,12 +35,12 @@ export function Line({
   );
 }
 
-/** Stages nobody outlined yet, as one long place on the road from the first to the last of them. */
+/** Neighbors ahead that share a name, as one long place on the road from the first to the last. */
 function RunDisc({ first, last }: { first: number; last: number }) {
   return (
     <span
       className={cn(
-        "bg-background ring-foreground/30 contrast-more:ring-foreground relative grid min-h-18 w-9 place-items-center content-between rounded-full py-2 font-semibold tabular-nums ring-1 ring-inset",
+        "bg-background ring-foreground/30 contrast-more:ring-foreground relative my-2.5 grid min-h-18 w-9 place-items-center content-between rounded-full py-2 font-semibold tabular-nums ring-1 ring-inset",
         last < WIDE_NUMBER ? "text-compact" : "text-xs tracking-tight",
       )}
       data-slot="list-row-leading"
