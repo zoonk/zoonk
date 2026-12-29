@@ -216,11 +216,19 @@ describe("what someone already has of what a job asks for", () => {
     answer([[0, 1], [0], []]);
     await matchOpeningLines({ language: "en", openingId: opening.id });
     const before = await readAsks(job);
-    const drawings = foundRow(before[1]);
+
+    const lines = await db.query.openingLines.findMany({
+      where: { openingId: opening.id },
+      with: { words: true },
+    });
 
     await db
       .insert(tables.openingLineWords)
-      .values({ language: "pt", lineId: drawings.id, text: "Ler desenhos" });
+      .values(
+        lines.flatMap(({ id, words }) =>
+          words.map(({ text }) => ({ language: "pt", lineId: id, text: `${text} (pt)` })),
+        ),
+      );
 
     await subscriptionFixture({ plan: "brand", referenceId: organizationId });
     await signInAs(owner);
@@ -251,7 +259,10 @@ describe("what someone already has of what a job asks for", () => {
     });
 
     await expect(readAsks(job)).resolves.toStrictEqual(before);
-    await expect(readAsks(job, "pt")).resolves.toMatchObject([{}, { text: "Ler desenhos" }, {}]);
+
+    await expect(readAsks(job, "pt")).resolves.toMatchObject(
+      before.map(({ text }) => ({ text: `${text} (pt)` })),
+    );
   });
 
   it("ties a line to what it was tied to once an edit of its courses is undone", async () => {

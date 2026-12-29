@@ -462,7 +462,7 @@ describe("Postings a model still has to read", () => {
     await expect(listOwedPostings(organizationId)).resolves.toStrictEqual([sourceId]);
   });
 
-  it("shows the posting's own words in a language the company turned off", async () => {
+  it("shows a posting in its own words in a language the company turned off, or that lacks a line", async () => {
     const { brandSlug, organizationId, url } = await hiringCompany();
 
     const offer = (languages: string[]) =>
@@ -498,6 +498,17 @@ describe("Postings a model still has to read", () => {
     await expect(read()).resolves.toMatchObject({
       language: "en",
       sections: [{ lines: [{ text: "Repair brakes" }] }],
+    });
+
+    await offer(["en", "pt"]);
+    servePage(declared("Repair brakes. Fit chains."), "text/html");
+    answer(does("Repair brakes", "Fit chains"));
+    await readPosting({ organizationId, url });
+    await readOwed(organizationId);
+
+    await expect(read()).resolves.toMatchObject({
+      language: "en",
+      sections: [{ lines: [{ text: "Repair brakes" }, { text: "Fit chains" }] }],
     });
   });
 });
