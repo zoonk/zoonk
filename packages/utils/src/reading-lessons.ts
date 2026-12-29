@@ -8,6 +8,7 @@ const LESSONS_BY_SCRIPT: Record<string, number> = {
   Arab: 6,
   Armn: 5,
   Cyrl: 4,
+  Ethi: 5,
   Geor: 5,
   Grek: 4,
   Hans: Infinity,
@@ -15,7 +16,9 @@ const LESSONS_BY_SCRIPT: Record<string, number> = {
   Hebr: 4,
   Jpan: Infinity,
   Kore: 5,
+  Olck: 5,
   Taml: 6,
+  Tibt: 5,
 };
 
 function getScript(language: string): string | undefined {
