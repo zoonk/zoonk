@@ -1409,7 +1409,7 @@ enum LevelChoices {
           Text(
             "About \(studyDuration(minutes: minutes))", tableName: "Onboarding",
             comment: "[duration] How long the onboarding test is expected to take.")
-        }),
+        })
     ]
   }
 
