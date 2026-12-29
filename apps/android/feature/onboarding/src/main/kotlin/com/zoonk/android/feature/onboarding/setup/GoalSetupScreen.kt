@@ -579,6 +579,7 @@ private fun ColumnScope.QuestionStep(
                     pending,
                     vm::answer,
                     view.instrument,
+                    isLanguage = view.goal.kind == PathGoal.Kind.LANGUAGE,
                 )
             }
         }

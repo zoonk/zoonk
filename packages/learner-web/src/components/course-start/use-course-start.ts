@@ -1,6 +1,6 @@
 "use client";
 
-import { type OnboardingOwnLevel } from "@zoonk/core/view-models/onboarding/onboarding-contract";
+import { type StatedLevel } from "@zoonk/core/learner/placement/placement-contract";
 import { received, useLiveLimit } from "@zoonk/learn/_components/help-limit-notice";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { usePlayMissionDone } from "@zoonk/learn/missions/mission-done-context";
@@ -38,7 +38,7 @@ export function useCourseStart({
   const [failure, setFailure] = useState<CourseStartFailure | null>(initialFailure);
   const [pending, startTransition] = useTransition();
 
-  const run = (level?: OnboardingOwnLevel | null) =>
+  const run = (level?: StatedLevel | null) =>
     startTransition(async () => {
       setFailure(null);
 
@@ -91,6 +91,6 @@ export function useCourseStart({
     failure: useLiveLimit(failure),
     pending,
     start: () => run(),
-    startWithLevel: (level: OnboardingOwnLevel | null) => run(level),
+    startWithLevel: (level: StatedLevel | null) => run(level),
   };
 }

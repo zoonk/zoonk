@@ -291,6 +291,14 @@
     <string name="onboarding_level_intermediate_description">Skip what I already know</string>
     <string name="onboarding_level_advanced">I know it well</string>
     <string name="onboarding_level_advanced_description">Only what’s new or hard</string>
+    <!-- [spoken-level] An answer to how much of a language the learner already knows: a few of its words, no conversation yet. -->
+    <string name="onboarding_level_spoken_words">A few words</string>
+    <!-- [spoken-level] An answer to how much of a language the learner already knows. More than a few words, less than talking about most things. -->
+    <string name="onboarding_level_spoken_simple">I can have a simple conversation</string>
+    <!-- [spoken-level] An answer to how much of a language the learner already knows. -->
+    <string name="onboarding_level_spoken_most">I can talk about most things</string>
+    <!-- [spoken-level] An answer to how much of a language the learner already knows: the highest one. -->
+    <string name="onboarding_level_spoken_well">I speak it well</string>
     <string name="onboarding_level_test">Not sure, give me a short test</string>
     <!-- [duration] %1$s is a duration, like "2 min". -->
     <string name="onboarding_level_test_description">About %1$s</string>

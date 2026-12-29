@@ -1422,12 +1422,12 @@ msgctxt "npIkqE"
 msgid "Start free, no account needed."
 msgstr "계정 없이 무료로 시작해 보세요."
 
-#: src/onboarding/course-start-screen.tsx
+#: src/onboarding/course-start-plan-preview.tsx
 msgctxt "8Dn3GJ"
 msgid "{chapters, plural, one {# chapter} other {# chapters}} · {lessons, plural, one {# lesson} other {# lessons}}"
 msgstr "{chapters, plural, other {챕터 #개}} · {lessons, plural, other {레슨 #개}}"
 
-#: src/onboarding/course-start-screen.tsx
+#: src/onboarding/course-start-plan-preview.tsx
 msgctxt "Cr5XrH"
 msgid "{count, plural, one {and # more chapter} other {and # more chapters}}"
 msgstr "{count, plural, other {외 챕터 #개}}"

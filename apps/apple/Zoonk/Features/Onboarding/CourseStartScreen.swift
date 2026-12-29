@@ -151,7 +151,8 @@ struct CourseStartScreen: View {
       ChoiceRows(
         choices: LevelChoices.all(
           testMinutes: course?.course.quickTestMinutes, locale: locale,
-          played: PlayedLevel(course?.course.instrument)),
+          played: PlayedLevel(course?.course.instrument),
+          isLanguage: course?.course.format == .language),
         picked: level
       ) { level = $0 }
     }
