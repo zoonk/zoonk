@@ -824,6 +824,8 @@ extension LiveCallClient {
         }
       },
       checkObjectives: { connectionId, turns in
+        // A test's goals are graded at its end, never during its call.
+        guard !skillTest else { return nil }
         let check = await voice.cache.mutate { identity in
           guard identity == owner else { throw APIError.unavailable }
           return try await api.checkObjectives(
