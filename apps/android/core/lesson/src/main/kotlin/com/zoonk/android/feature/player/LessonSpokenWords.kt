@@ -60,7 +60,7 @@ import com.zoonk.api.models.SpokenPracticeWord
 val LocalLessonSpeech = staticCompositionLocalOf<SpeechPlayer?> { null }
 
 /**
- * A spoken screen's take as it was heard, under the screen once its verdict shows, in a lesson and in a notebook replay alike;
+ * A spoken screen's missed take as it was heard, under the screen once its verdict shows, in a lesson and in a notebook replay alike;
  * nothing once the learner said they said it right, since the take no longer counts.
  */
 @Composable
@@ -71,7 +71,7 @@ fun HeardWords(
 ) {
     val heard =
         state.results[step.id]
-            ?.takeUnless { it.disputed }
+            ?.takeUnless { it.disputed || it.isCorrect }
             ?.heard
             ?.takeIf { state.phase == LessonPhase.Feedback } ?: return
     val spoken = step.content as? StepContent.SpokenAnswer ?: return
@@ -88,7 +88,7 @@ private fun String.hasOtherScript(): Boolean =
 
 /** What we heard, with its sound under it where the line has its own. Nothing the learner can't read. */
 @Composable
-private fun Transcript(
+internal fun Transcript(
     heard: SpokenHeard,
     language: String,
     needsSound: Boolean,
@@ -229,11 +229,12 @@ private fun PracticeWord(
             shape = shape,
             border = if (selected && LocalMoreContrast.current) BorderStroke(2.dp, MaterialTheme.colorScheme.error) else null,
         ) {
-            Text(
-                word.text,
-                Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                style = MaterialTheme.typography.titleMedium.copy(localeList = LocaleList(language)),
-            )
+            Column(Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
+                Text(word.text, style = MaterialTheme.typography.titleMedium.copy(localeList = LocaleList(language)))
+                word.romanization?.let {
+                    Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
         }
     }
 }
@@ -263,7 +264,7 @@ private fun PracticePanel(
             verticalArrangement = Arrangement.spacedBy(8.dp),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            SoundsLike(word.text, word.respelling, language, Modifier.padding(end = 8.dp))
+            SoundsLike(word.text, word.respelling, language, Modifier.padding(end = 8.dp), word.romanization)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { listen() }
         }
         word.tip?.let { RichText(text = it, style = MaterialTheme.typography.bodyMedium) }

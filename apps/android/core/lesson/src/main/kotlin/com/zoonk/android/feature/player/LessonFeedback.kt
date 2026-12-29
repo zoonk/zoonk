@@ -447,9 +447,12 @@ fun LessonVerdict(
     val unchecked =
         when {
             result.checked || result.answerText == null -> null
+
             // A line built from tiles shows the right one alone: the learner just goes on.
             shown.step.kind in BUILT_KINDS && result.correctAnswer != null -> null
+
             result.correctAnswer == null -> stringResource(R.string.player_unchecked_updated)
+
             else -> stringResource(R.string.player_unchecked_already_checked)
         }
     val feedback = shown.barReason(language)
