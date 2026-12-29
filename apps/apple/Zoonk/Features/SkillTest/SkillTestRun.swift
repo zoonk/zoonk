@@ -32,6 +32,8 @@ struct SkillTestRun: View {
   @State private var draft: PracticeAnswer?
   @State private var text: String
   @State private var textFailed = false
+  /// Words the phone counted and the server didn't, once it refused a text as too short.
+  @State private var overcount = 0
   @State private var shown = Date.now
   @State private var overtime = false
   @State private var sendingPass = false
@@ -241,7 +243,7 @@ struct SkillTestRun: View {
   @State private var focused = false
 
   private func writingPage(_ writing: Components.Schemas.SkillTestWriting) -> some View {
-    let count = WordCount.count(text)
+    let count = max(0, WordCount.count(text) - overcount)
     return VStack(alignment: .leading, spacing: 12) {
       Text(verbatim: writing.prompt).typeStyle(.question).fixedSize(
         horizontal: false, vertical: true)
@@ -334,7 +336,13 @@ struct SkillTestRun: View {
         return
       }
       failureCount = 0
-      if case .text(let sent, _) = action { test.forgetText(sent) }
+      if case .text(let sent, _) = action {
+        if next.stage == .writing, let words = next.writing?.words {
+          overcount = max(0, WordCount.count(sent) - words + 1)
+        } else {
+          test.forgetText(sent)
+        }
+      }
       apply(next)
       checking = false
       switch action {
