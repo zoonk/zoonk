@@ -5,7 +5,7 @@ import { QuestionPages } from "@zoonk/learn/_components/question-pages";
 import { useExtracted } from "next-intl";
 import { usePromptAudio } from "../player-audio-context";
 import { PlayerReadScene, PlayerReadSceneBody, PlayerReadSceneStack } from "./player-read-scene";
-import { PromptAudioInline } from "./prompt-audio-button";
+import { PromptAudioAfterText } from "./prompt-audio-button";
 import { RomanizationText } from "./romanization-text";
 
 export function VocabularyStep({
@@ -27,11 +27,7 @@ export function VocabularyStep({
     <PlayerReadSceneStack className="gap-2">
       <p className="text-title lg:text-[2.5rem] lg:leading-11">
         {word.word}
-        {audio && (
-          <span className="ms-2 inline-flex h-lh items-center align-top">
-            <PromptAudioInline audio={audio} />
-          </span>
-        )}
+        {audio && <PromptAudioAfterText audio={audio} />}
       </p>
 
       <RomanizationText>{word.romanization}</RomanizationText>

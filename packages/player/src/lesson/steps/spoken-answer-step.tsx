@@ -19,8 +19,10 @@ import { segmentWords } from "@zoonk/utils/string";
 import { EyeIcon, MicIcon, MicOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { PromptAudioAfterText } from "../../components/prompt-audio-button";
 import { QuestionText } from "../../components/question-text";
 import { InteractiveStepLayout } from "../../components/step-layouts";
+import { usePromptAudio } from "../../player-audio-context";
 import { LessonHelpLimitNotice } from "../_components/help-limit-notice";
 import { splitQuestionData } from "../_utils/lesson-aside";
 import { isLanguageStep } from "../_utils/lesson-steps";
@@ -41,7 +43,15 @@ function getWordWidth(word: string) {
 }
 
 /** One bar over each word of the line, and the button that shows it. */
-function CoveredLine({ onShow, text }: { onShow: () => void; text: string }) {
+function CoveredLine({
+  disabled,
+  onShow,
+  text,
+}: {
+  disabled: boolean;
+  onShow: () => void;
+  text: string;
+}) {
   const t = useExtracted();
 
   return (
@@ -61,6 +71,7 @@ function CoveredLine({ onShow, text }: { onShow: () => void; text: string }) {
             "Button beside a sentence the learner has to say from memory. It shows the hidden sentence.",
           message: "Show the sentence",
         })}
+        disabled={disabled}
         onClick={onShow}
         size="icon"
         variant="ghost"
@@ -71,17 +82,46 @@ function CoveredLine({ onShow, text }: { onShow: () => void; text: string }) {
   );
 }
 
+/**
+ * The line and its sound. The sound waits while the microphone is on, or it would be in the take.
+ */
+function SpokenLine({
+  as: Tag,
+  className,
+  recording,
+  step,
+}: {
+  as: "h2" | "p";
+  className: string;
+  recording: boolean;
+  step: StepOf<"spokenAnswer">;
+}) {
+  const audio = usePromptAudio();
+  const { language, targetText } = step.content;
+
+  return (
+    <div className={className}>
+      <Tag className="inline" lang={language}>
+        {keepSpacedMarks(targetText)}
+      </Tag>
+      {audio && <PromptAudioAfterText audio={audio} disabled={recording} />}
+    </div>
+  );
+}
+
 /** A line the learner already met, asked for by its meaning. Shown, it takes the bars' place. */
 function LineFromMemory({
   covered,
   onShow,
+  recording,
   step,
 }: {
   covered: boolean;
   onShow: () => void;
+  recording: boolean;
   step: StepOf<"spokenAnswer">;
 }) {
-  const { language, prompt, romanization, targetText, translation } = step.content;
+  const { prompt, romanization, targetText, translation } = step.content;
 
   return (
     <div className="flex flex-col gap-4">
@@ -89,12 +129,11 @@ function LineFromMemory({
 
       <div aria-live="polite" className="flex min-h-9 flex-wrap items-center gap-1.5">
         {covered ? (
-          <CoveredLine onShow={onShow} text={targetText} />
+          // Shown, the line plays, so it can't be while the microphone is on.
+          <CoveredLine disabled={recording} onShow={onShow} text={targetText} />
         ) : (
           <div>
-            <p className="text-lg" lang={language}>
-              {keepSpacedMarks(targetText)}
-            </p>
+            <SpokenLine as="p" className="text-lg" recording={recording} step={step} />
             {romanization && <p className="text-muted-foreground text-sm">{romanization}</p>}
           </div>
         )}
@@ -103,15 +142,13 @@ function LineFromMemory({
   );
 }
 
-function TargetText({ step }: { step: StepOf<"spokenAnswer"> }) {
+function TargetText({ recording, step }: { recording: boolean; step: StepOf<"spokenAnswer"> }) {
   const { romanization, targetText, translation } = step.content;
   const showsTranslation = translation && translation.trim() !== targetText.trim();
 
   return (
     <div className="flex flex-col gap-1">
-      <h2 className="text-spoken" lang={step.content.language}>
-        {keepSpacedMarks(targetText)}
-      </h2>
+      <SpokenLine as="h2" className="text-spoken" recording={recording} step={step} />
       {romanization && <p className="text-muted-foreground text-sm">{romanization}</p>}
       {showsTranslation && (
         <p className="text-muted-foreground text-sm">{keepSpacedMarks(translation)}</p>
@@ -128,17 +165,14 @@ function splitIssue(issue: LessonPlayerState["checkIssue"]) {
   return { limit: issue, problem: null };
 }
 
-/** Recording is this step's answer, so Record and Stop take the bar's place where Check is. */
-function RecordAnswer({ stepId }: { stepId: string }) {
-  const t = useExtracted();
-  const { actions, state } = useLessonPlayer();
+function useTake(stepId: string) {
+  const { actions } = useLessonPlayer();
   const [micProblem, setMicProblem] = useState<MicrophoneProblem | null>(null);
 
   const onRecorded = (recording: Recording) =>
     actions.submitSpokenAnswer({ ...recording, attemptId: crypto.randomUUID(), stepId });
 
   const recorder = useVoiceRecorder({ onRecorded });
-  const isRecording = recorder.status === "recording";
 
   const startRecording = async () => {
     setMicProblem(null);
@@ -151,6 +185,23 @@ function RecordAnswer({ stepId }: { stepId: string }) {
     }
   };
 
+  return {
+    isRecording: recorder.status === "acquiring" || recorder.status === "recording",
+    micProblem,
+    recorder,
+    startRecording,
+  };
+}
+
+/** Recording is this step's answer, so Record and Stop take the bar's place where Check is. */
+function RecordAnswer({
+  take: { micProblem, recorder, startRecording },
+}: {
+  take: ReturnType<typeof useTake>;
+}) {
+  const t = useExtracted();
+  const { state } = useLessonPlayer();
+  const isRecording = recorder.status === "recording";
   const { limit, problem } = splitIssue(isRecording ? null : state.checkIssue);
 
   const micLine =
@@ -231,31 +282,33 @@ function useAnswerMode({ isLocked, onAnswer, step }: LessonStepViewProps<StepOf<
   return { canSpeak, mode, presented };
 }
 
-export function SpokenAnswerStepView(props: LessonStepViewProps<StepOf<"spokenAnswer">>) {
+function SayLine({
+  answer,
+  answerMode: { canSpeak, mode },
+  isLocked,
+  onAnswer,
+  step,
+}: LessonStepViewProps<StepOf<"spokenAnswer">> & { answerMode: ReturnType<typeof useAnswerMode> }) {
   const t = useExtracted();
   const spoken = useSpokenText();
-  const { answer, isLocked, onAnswer, step } = props;
-  const answerMode = useAnswerMode(props);
   const { actions, state } = useLessonPlayer();
-
-  if (isLanguageStep(answerMode.presented)) {
-    return <ExerciseStepView {...props} step={answerMode.presented} />;
-  }
+  const take = useTake(step.id);
 
   const support = step.fromMemory ? (
     <LineFromMemory
       covered={!isLocked && !state.helped.includes(step.id)}
       onShow={() => actions.hintShown(step.id)}
+      recording={take.isRecording}
       step={step}
     />
   ) : (
-    <TargetText step={step} />
+    <TargetText recording={take.isRecording} step={step} />
   );
 
   return (
     <InteractiveStepLayout>
       <QuestionPages support={support}>
-        {answerMode.mode === "type" && (
+        {mode === "type" && (
           <LessonAnswerField
             isLocked
             label={spoken.blocks(splitQuestionData(step.content.prompt).question)}
@@ -264,15 +317,25 @@ export function SpokenAnswerStepView(props: LessonStepViewProps<StepOf<"spokenAn
           />
         )}
 
-        {answerMode.mode === "speak" && !isLocked && <RecordAnswer stepId={step.id} />}
+        {mode === "speak" && !isLocked && <RecordAnswer take={take} />}
 
         {/* Only where nothing leaves this screen out, such as the mistakes notebook. */}
-        {answerMode.mode === null && !answerMode.canSpeak && (
+        {mode === null && !canSpeak && (
           <p className="text-muted-foreground text-sm">
             {t("This device can’t record your voice.")}
           </p>
         )}
       </QuestionPages>
     </InteractiveStepLayout>
+  );
+}
+
+export function SpokenAnswerStepView(props: LessonStepViewProps<StepOf<"spokenAnswer">>) {
+  const answerMode = useAnswerMode(props);
+
+  return isLanguageStep(answerMode.presented) ? (
+    <ExerciseStepView {...props} step={answerMode.presented} />
+  ) : (
+    <SayLine {...props} answerMode={answerMode} />
   );
 }
