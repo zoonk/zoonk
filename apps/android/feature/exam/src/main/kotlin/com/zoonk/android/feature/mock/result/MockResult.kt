@@ -271,7 +271,7 @@ internal fun MockResult(
                                     onClick = advance,
                                     modifier = main,
                                 ) { Text(skip ?: stringResource(R.string.steps_continue)) }
-                                if (page.next == null && practice != null) {
+                                if (current.action == null && page.next == null && practice != null) {
                                     OutlinedButton(onClick = { navigator.open(practice) }) {
                                         Text(stringResource(R.string.mistakes_practice))
                                     }

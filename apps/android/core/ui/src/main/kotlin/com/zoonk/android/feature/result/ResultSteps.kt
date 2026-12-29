@@ -38,6 +38,8 @@ class ResultStep(
     val title: String? = null,
     val centered: Boolean = false,
     val skipLabel: String? = null,
+    /** The step's main action, beside the quiet way on [skipLabel] names. */
+    val action: (@Composable (main: Modifier) -> Unit)? = null,
     val inner: InnerSteps? = null,
     val content: @Composable () -> Unit,
 )
@@ -112,6 +114,7 @@ class ResultSteps internal constructor(
             onNext = if (index < steps.lastIndex || (innerIndex != null && !last)) ::next else null,
             nextLabel = if (innerIndex == null || last) steps.getOrNull(index + 1)?.title else null,
             skipLabel = current.skipLabel,
+            action = current.action,
             ask = ask,
             open =
                 outer.inner?.takeIf { opens }?.let { group ->
