@@ -4972,6 +4972,7 @@ msgstr "試験"
 
 #: src/journey/plan-sections.tsx
 #: src/mind-maps/not-made-yet.tsx
+#: src/plan-diff/moved-chapters.tsx
 #: src/syllabus/subject-chapters.tsx
 msgctxt "E7pYSQ"
 msgid "{count, plural, one {# more chapter} other {# more chapters}}"
@@ -10279,6 +10280,24 @@ msgctxt "v5V1P2"
 msgid "{names} and {count, plural, one {# more topic} other {# more topics}}"
 msgstr "{names}、ほか{count, plural, other {#トピック}}"
 
+#. Screen reader label of a chapter a plan change puts first
+#: src/plan-diff/moved-chapters.tsx
+msgctxt "6fSJDV"
+msgid "Comes next"
+msgstr ""
+
+#. Screen reader label of a chapter a plan change takes out
+#: src/plan-diff/moved-chapters.tsx
+msgctxt "sPaI7M"
+msgid "Leaves your plan"
+msgstr ""
+
+#. Screen reader label of a chapter a plan change puts after others
+#: src/plan-diff/moved-chapters.tsx
+msgctxt "wXqtdz"
+msgid "Comes later"
+msgstr ""
+
 #: src/plan-diff/plan-effect-diff.tsx
 msgctxt "LQ0aKb"
 msgid "Your plan changed since you saw this. Here’s what it does now."
@@ -10673,6 +10692,54 @@ msgstr "本番の日は{date}なので、その日より後になります。"
 msgctxt "VDuR1W"
 msgid "The official exam date is {date}."
 msgstr "正式な試験日は{date}です。"
+
+#. Over the chapters a plan change moves to later in the course
+#: src/plan/use-chapter-words.ts
+msgctxt "xwGTOv"
+msgid "Leave this for later?"
+msgstr ""
+
+#. Over the chapters a plan change moved to later in the course
+#: src/plan/use-chapter-words.ts
+msgctxt "ZNvk4u"
+msgid "This comes later now."
+msgstr ""
+
+#. Over a list of the chapters a plan change puts first and the ones that wait
+#: src/plan/use-chapter-words.ts
+msgctxt "_-1Edt"
+msgid "Change what comes next?"
+msgstr ""
+
+#. Over a list of the chapters a plan change put first and the ones that wait
+#: src/plan/use-chapter-words.ts
+msgctxt "3euaYO"
+msgid "What comes next has changed."
+msgstr ""
+
+#. Over the chapters a plan change takes out of the learner's plan
+#: src/plan/use-chapter-words.ts
+msgctxt "g1k3xa"
+msgid "Take this out of your plan?"
+msgstr ""
+
+#. Over the chapters a plan change took out of the learner's plan
+#: src/plan/use-chapter-words.ts
+msgctxt "rVX5HX"
+msgid "This is out of your plan."
+msgstr ""
+
+#. Asks a learner who found lessons too hard whether to go over a chapter again, only recognizing and repeating, before anything new. {chapter} is its title.
+#: src/plan/use-chapter-words.ts
+msgctxt "1Q2D50"
+msgid "An easier round on “{chapter}” first?"
+msgstr ""
+
+#. After a learner asked for easier lessons: the round over this chapter now comes before anything new. {chapter} is its title.
+#: src/plan/use-chapter-words.ts
+msgctxt "8wI8nm"
+msgid "An easier round on “{chapter}” comes first."
+msgstr ""
 
 #. Asks whether to add topics to the learner's plan. {topics} lists their names, which are often actions themselves, such as “Memorize An-Nahl”, so they stay after the colon rather than inside the sentence.
 #: src/plan/use-operation-question.ts

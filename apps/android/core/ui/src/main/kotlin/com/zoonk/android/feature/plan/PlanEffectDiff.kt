@@ -20,8 +20,8 @@ import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.PathEffect
 
 /**
- * Main's `PlanEffectDiff`: what a plan change does, the lessons it adds and takes out and the topics they're from, or
- * whom the lessons ahead are written for. [repriced] says the plan changed since the learner saw the card, to answer
+ * Main's `PlanEffectDiff`: what a plan change does, the chapters it moves, the lessons it adds and takes out and the
+ * topics they're from, or whom the lessons ahead are written for. [repriced] says the plan changed since the learner saw the card, to answer
  * again; [summary] false leaves the lesson counts to the screen's own sentence.
  */
 @Composable
@@ -36,7 +36,9 @@ fun PlanEffectDiff(
     val moves = effect != null && effect.lessonsAdded + effect.lessonsRemoved > 0
     val topics = effect?.topics.orEmpty()
 
-    if (!repriced && audience == null && !moves) return
+    val chapters = effect?.chapters
+
+    if (!repriced && audience == null && !moves && chapters == null) return
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (repriced) {
@@ -48,10 +50,11 @@ fun PlanEffectDiff(
             )
         }
         audience?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+        chapters?.let { MovedChapters(it) }
         if (moves && audience == null) {
             if (summary) LessonCounts(effect)
             val names = topicNames(topics)
-            if (topics.isNotEmpty() && title?.contains(names) != true) {
+            if (chapters == null && topics.isNotEmpty() && title?.contains(names) != true) {
                 Text(names, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
         }
