@@ -4,8 +4,12 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.value
+import com.zoonk.api.models.OwnAddresses
+import com.zoonk.api.models.OwnShare
+import com.zoonk.api.models.PageAddress
 import com.zoonk.api.models.PageDetailsInput
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -127,6 +131,38 @@ class OwnPageStoreTest {
             api.refuse(ApiException(ApiError.Network))
             advanceUntilIdle()
             assertFalse(all.await())
+        }
+
+    @Test
+    fun theCodeOfANameTheyLeftIsNotOfTheirPageWhileTheNewOneCannotBeRead() =
+        runTest(dispatcher) {
+            fun address(name: String) = PageAddress(label = "zoonk.com/@$name", url = "https://zoonk.com/@$name")
+
+            fun named(name: String) =
+                api.page.copy(addresses = OwnAddresses(address(name), site = null, siteState = OwnAddresses.SiteState.NEEDS_PLUS))
+            api.page = named("ana")
+            api.share = { OwnShare(address("ana"), code = emptyList()) }
+            val reading = launch { store.page.shown.collect {} }
+            val sharing = launch { store.share.shown.collect {} }
+            advanceUntilIdle()
+
+            fun isTheirs() =
+                store.share.state.value.value!!
+                    .isFor(store.page.state.value.value!!, store.share.freshState.value)
+            assertTrue(isTheirs())
+
+            api.page = named("ana_maria")
+            api.share = { throw ApiException(ApiError.Network) }
+            cache.invalidate(setOf(DataDomain.UserSession))
+            advanceUntilIdle()
+            assertFalse(isTheirs())
+
+            api.share = { OwnShare(address("ana_maria"), code = emptyList()) }
+            store.share.refresh()
+            advanceUntilIdle()
+            assertTrue(isTheirs())
+            reading.cancel()
+            sharing.cancel()
         }
 
     private val FakeOwnPageApi.lines get() = changes.map { (it as PageChange.Details).input.line }

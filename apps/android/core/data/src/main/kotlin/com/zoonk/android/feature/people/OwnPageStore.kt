@@ -4,11 +4,13 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.Audience
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
+import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Resource
 import com.zoonk.android.data.ShownFailure
 import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.api.models.InterestSuggestion
+import com.zoonk.api.models.OwnAddresses
 import com.zoonk.api.models.OwnPage
 import com.zoonk.api.models.OwnShare
 import com.zoonk.api.models.PageMission
@@ -44,6 +46,19 @@ sealed interface WorkCode {
     ) : WorkCode
 }
 
+/**
+ * Whether it's the code of where [page] opens now. A name that changed leaves the old code here while the new one can't be
+ * read; one read since says it better than a page that wasn't.
+ */
+fun OwnShare.isFor(
+    page: OwnPage,
+    read: LoadState<Unit>,
+): Boolean {
+    val addresses = page.addresses ?: return false
+    val open = if (addresses.siteState == OwnAddresses.SiteState.READY) addresses.site ?: addresses.page else addresses.page
+    return address.url == open.url || read is LoadState.Loaded
+}
+
 /** The learner's own page. Every change is saved in the order it was made, and answered with the whole page. */
 class OwnPageStore(
     private val api: OwnPageApi,
@@ -55,7 +70,9 @@ class OwnPageStore(
         }
 
     val share: Resource<OwnShare> =
-        cache.resource(Audience.SignedIn, setOf(DataDomain.OwnPage, DataDomain.UserSession)) { session -> session?.let { api.share(it) } }
+        cache.resource(Audience.SignedIn, setOf(DataDomain.OwnPage, DataDomain.UserSession, DataDomain.UserSubscription)) { session ->
+            session?.let { api.share(it) }
+        }
 
     val interestSuggestions: Resource<List<InterestSuggestion>> =
         cache.resource(Audience.SignedIn, setOf(DataDomain.OwnPage, DataDomain.LearningProfile), isEmpty = { it.isEmpty() }) { session ->
