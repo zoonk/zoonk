@@ -16,15 +16,17 @@ export function PersonBlocked({ name, username }: { name: string; username: stri
   return (
     <>
       <LearnPageBar back={{ href: "/today" }} />
-      <Page className="gap-4">
-        <BanIcon aria-hidden="true" className="text-muted-foreground size-6" />
-        <h1 className="text-xl font-semibold tracking-tight wrap-anywhere">
-          {t({
-            description: "In the place of the page of somebody the reader blocked.",
-            message: "You blocked {name}",
-            values: { name },
-          })}
-        </h1>
+      <Page>
+        <div className="flex flex-col gap-4 lg:flex-1 lg:items-center lg:justify-center lg:text-center">
+          <BanIcon aria-hidden="true" className="text-muted-foreground size-6" />
+          <h1 className="text-xl font-semibold tracking-tight wrap-anywhere">
+            {t({
+              description: "In the place of the page of somebody the reader blocked.",
+              message: "You blocked {name}",
+              values: { name },
+            })}
+          </h1>
+        </div>
         <BottomBar>
           <BottomBarActions>
             <EnterButton busy={isPending} enter="off" onClick={unblock} type="button">
