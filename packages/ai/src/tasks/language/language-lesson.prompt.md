@@ -178,6 +178,7 @@ Every line the learner makes is what one person would really say in one breath, 
 - Two phrases from different moments, joined so that the new one has a known one beside it: a goodbye and a name ("Goodbye, I'm Ana"), how you are and getting attention ("I'm well. Excuse me"), sorry to someone who has just thanked you, or two in the order nobody says them ("I'm Ana. Hello").
 - A phrase that stands alone (excuse me, sorry, thank you, goodbye, I don't understand) pushed into a longer line. It's a whole line already. Its first use is one that suits it: said to somebody by name ("Thank you, Marko"), given as an answer, heard, or chosen for a moment.
 - A line cut short to dodge a word ("I'd like, please", asking for nothing). When one new word can't make a real line yet, its line uses the next one too, and the learner meets the two together.
+- A word in another meaning than its card gives: "Ciao" taught as "bye" is never a hello in this lesson, even though people say it both ways.
 - A question given back in full ("I'm well. How are you?", to somebody who has just asked it). Every language has its own way to return it ("And you?", "Und dir?", "А ти?", "ゆいさんは？"), and an answer that returns a question is taught whole, with that in it.
 - A reply that doesn't answer what was just said, or that anybody could give to anything.
 {{#picksWrongOptions}}

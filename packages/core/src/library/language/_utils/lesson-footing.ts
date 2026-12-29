@@ -3,6 +3,7 @@ import {
   type LanguageLessonPlace,
   readStageRules,
 } from "@zoonk/ai/tasks/language/language-lesson-stage";
+import { normalizeDistractorKey } from "@zoonk/utils/distractors";
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { segmentLearnerWords, segmentWords } from "@zoonk/utils/string";
 import { isSameText } from "./grammar-tip";
@@ -133,7 +134,24 @@ export function listNameProblems({ content, inputs }: FootingParams): string[] {
     (name) => chapterLines.length > 0 && !chapterLines.some((line) => line.includes(name)),
   );
 
+  // From the second lesson on, the learner says their own name only the way the chapter introduced them.
+  const introductions = chapterLines.filter((line) => learner && line.includes(learner));
+
+  const called = [...listBuiltSentences({ content, inputs }), ...listReplies(content)].filter(
+    (line) =>
+      introductions.length > 0 &&
+      learner &&
+      line.includes(learner) &&
+      !introductions.some((shown) =>
+        normalizeDistractorKey(line).includes(normalizeDistractorKey(shown)),
+      ),
+  );
+
   return [
+    ...called.map(
+      (line) =>
+        `The learner says “${line}”, and “${learner}” is the learner. Fix: say it to the other person, by their name or without one.`,
+    ),
     ...changed.map(
       (form) =>
         `“${form}” is neither of the lesson's two names as they're written. Fix: use only the learner's name and the other person's, both names that keep their form when somebody calls them, in every field that has one.`,

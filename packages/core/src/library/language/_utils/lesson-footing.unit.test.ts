@@ -1,7 +1,7 @@
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import { describe, expect, it } from "vitest";
 import { cleanWrittenLanguageLesson } from "../write-language-lesson-content";
-import { listFirstLessonProblems, listUnshownLines } from "./lesson-footing";
+import { listFirstLessonProblems, listNameProblems, listUnshownLines } from "./lesson-footing";
 import { listUnshownForms } from "./shown-forms";
 
 function card(word: string, translation: string): LanguageLessonContent["words"][number] {
@@ -147,6 +147,36 @@ describe(listFirstLessonProblems, () => {
     expect(problems).toStrictEqual([
       expect.stringContaining("“Danke” is built from a single tile"),
       expect.stringContaining("“Danke, gut”, which the learner hasn't built"),
+    ]);
+  });
+});
+
+describe(listNameProblems, () => {
+  const inputs = { ...THIRD, chapterLines: ["Hallo, Lena", "Ich bin Mia", "Hallo, ich bin Mia"] };
+
+  it("keeps the learner and the other person who they were in the chapter's first lesson", () => {
+    const content = thirdLesson({ names: { forms: [], learner: "Mia", other: "Lena" } });
+    const [first, ...rest] = content.sentences;
+
+    expect(listNameProblems({ content, inputs })).toStrictEqual([]);
+
+    const swapped = listNameProblems({
+      content: {
+        ...content,
+        names: { forms: ["Lenas"], learner: "Mia", other: "Tom" },
+        sentences: [
+          line({ sentence: "Guten Morgen, Mia", translation: "Bom dia, Mia" }),
+          line({ sentence: "Tag, ich bin Mia", translation: first?.translation ?? "" }),
+          ...rest,
+        ],
+      },
+      inputs,
+    });
+
+    expect(swapped).toStrictEqual([
+      expect.stringContaining("The learner says “Guten Morgen, Mia”"),
+      expect.stringContaining("“Lenas” is neither"),
+      expect.stringContaining("“Tom” is nobody"),
     ]);
   });
 });
