@@ -101,11 +101,20 @@ class Resource<T : Any> internal constructor(
         if (rereadsWhileShown && isShown && canRequest) scope.launch { run() }
     }
 
-    /** Doesn't count as fresh, unlike [replace]. */
+    /**
+     * Doesn't count as fresh, unlike [replace]. A read on its way may predate the change and undo it, so another takes its
+     * place, for whoever waits for it too.
+     */
     fun update(transform: (T) -> T) {
-        val current = stored.value as? LoadState.Loaded ?: return
-        stored.value = shownState(transform(current.value))
-        revision++
+        val older = request
+        (stored.value as? LoadState.Loaded)?.let {
+            stored.value = shownState(transform(it.value))
+            revision++
+        }
+        if (older != null) {
+            start()
+            older.cancel()
+        }
     }
 
     /** For a response carrying the whole new value: it counts as fresh and an older read in flight can't land. */
@@ -151,7 +160,7 @@ class Resource<T : Any> internal constructor(
             // Only this caller's own cancellation propagates. A dropped request makes it wait for a new
             // read instead, unless a newer value (a replace, another session's) already settled it.
             currentCoroutineContext().ensureActive()
-            if (request !== pending && revision == shown) run()
+            if (request !== pending && (request != null || revision == shown)) run()
         }
     }
 
