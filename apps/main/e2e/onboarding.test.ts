@@ -1,3 +1,4 @@
+import { GUEST_START_OVERS } from "@zoonk/core/entitlements/limits";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { ensureGuest } from "@zoonk/e2e/fixtures/guests";
@@ -91,9 +92,19 @@ test.describe("Onboarding from a typed goal", () => {
 
     await expect(page).toHaveURL(GOAL_URL);
 
-    await expect(
-      db.query.goals.findFirst({ where: { prompt: goal } }).then(foundRow),
-    ).resolves.toMatchObject({ targetLanguage: "es", targetRegion: "ES" });
+    const { userId, ...stored } = await db.query.goals
+      .findFirst({ where: { prompt: goal } })
+      .then(foundRow);
+
+    expect(stored).toMatchObject({ targetLanguage: "es", targetRegion: "ES" });
+
+    // Out of start-overs, so what this guest corrects next would need an account.
+    await usageRecordsFixture({
+      count: GUEST_START_OVERS,
+      kind: "goal",
+      releasedAt: new Date(),
+      userId,
+    });
 
     const first = page.url();
     await page.goBack();
