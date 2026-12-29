@@ -87,12 +87,6 @@ function recordQueueEvent(event: QueueRecord): void {
 /** How long a ticket's command usually takes, which ends its name. */
 const secondsOf = ({ name }: Ticket) => Number(name.split("-")[2] ?? Infinity);
 
-/** One that waits takes all its memory from now on, and an older checkout's may have just started. */
-const toJob = (ticket: Ticket): Job => ({
-  startedAt: ticket.startedAt || Date.now(),
-  usualSeconds: secondsOf(ticket),
-});
-
 const roundTenth = (value: number) => Math.round(value * ROUND) / ROUND;
 
 function stopForGitHub({ ahead, workflow }: { ahead: number; workflow: string }): never {
@@ -199,6 +193,25 @@ export async function waitForTurn({
     released: false,
     waited: 0,
   };
+
+  const seenAt = new Map<string, number>();
+
+  /**
+   * One that waits takes all its memory from now on. An older checkout's doesn't say when it started,
+   * but it had by the time this job first saw it run.
+   */
+  function toJob(ticket: Ticket): Job {
+    const { name, startedAt } = ticket;
+
+    if (startedAt === undefined && !seenAt.has(name)) {
+      seenAt.set(name, Date.now());
+    }
+
+    return {
+      startedAt: startedAt || seenAt.get(name) || Date.now(),
+      usualSeconds: secondsOf(ticket),
+    };
+  }
 
   function canStart(place: Place): boolean {
     const neighbors = getNeighbors({ always: queueSlots, place });
