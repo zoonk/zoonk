@@ -244,21 +244,24 @@ extension ShownVerdict {
     return result.checked && !result.isCorrect && !result.isSampleAnswer && result.answerText != nil
   }
 
-  var alsoCorrect: String? {
-    guard let result, result.isCorrect, result.checked else { return nil }
-
+  private var isBuiltLine: Bool {
     switch answer {
-    case .reading, .reply, .listening: return result.correctAnswer
-    default: return nil
+    case .reading, .reply, .listening: true
+    default: false
     }
+  }
+
+  var alsoCorrect: String? {
+    guard let result, result.isCorrect, result.checked, isBuiltLine else { return nil }
+    return result.correctAnswer
   }
 
   /// Why an answer wasn't checked: a question checked a few times today, or a screen a fix changed
   /// after the learner started, which has no answer to show since they may still see the old one.
-  /// A reply shows its right reply alone: the learner just goes on.
+  /// A line built from tiles shows the right one alone: the learner just goes on.
   var uncheckedReason: LocalizedStringResource? {
     guard let result, !result.checked, !result.isSampleAnswer, !result.isDisputed,
-      step.kind != .reply || result.correctAnswer == nil
+      !isBuiltLine || result.correctAnswer == nil
     else {
       return nil
     }
@@ -606,13 +609,8 @@ struct LessonExplainView: View {
     }
 
     if let alsoCorrect = shown.alsoCorrect {
-      FeedbackLine(
-        message: LocalizedStringResource(
-          "Also correct: \(placeholder: .object)", table: "Player",
-          comment: "The lesson's version of a sentence the learner got right in another order."),
-        value: LessonRichText.typeset(alsoCorrect)
-      )
-      .typeStyle(.passage)
+      FeedbackLine.alsoCorrect(alsoCorrect)
+        .typeStyle(.passage)
     }
 
     if let correct = shown.explainSampleAnswer {

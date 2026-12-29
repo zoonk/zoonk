@@ -18,6 +18,14 @@ struct FeedbackLine: View {
     RichInlineText(line)
   }
 
+  static func alsoCorrect(_ answer: String) -> FeedbackLine {
+    FeedbackLine(
+      message: LocalizedStringResource(
+        "Also correct: \(placeholder: .object)", table: "Player",
+        comment: "The lesson's version of a sentence the learner got right in another order."),
+      value: LessonRichText.typeset(answer))
+  }
+
   static func notQuite(_ reason: String) -> FeedbackLine {
     FeedbackLine(
       message: LocalizedStringResource("Not quite: \(placeholder: .object)", table: "Activities"),

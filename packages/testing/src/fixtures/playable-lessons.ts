@@ -209,6 +209,7 @@ export async function languageLessonFixture({
         distractors: ["are", "many"],
         explanation: "How much vem antes do verbo, como quanto em português.",
         lessonId: lesson.id,
+        ordersOwedAt: null,
         position: 0,
         sentenceId: sentence.id,
         translation: sentenceTranslation,
