@@ -3,7 +3,7 @@ import { approvesWithPasskey } from "./approver";
 import { createPasskeyApprovalOptions, verifyPasskeyApproval } from "./passkey-approval";
 import { type PasskeyApprovalOptions, type PasskeyAssertion } from "./passkey-approval-contract";
 import { type PasskeyChange } from "./passkey-change-contract";
-import { PASSKEY_REGISTRATION_ORIGIN } from "./relying-party";
+import { PASSKEY_LOGIN_ORIGINS } from "./relying-party";
 import { storeSingleUseValue, takeSingleUseValue } from "./single-use-values";
 
 /** Long enough to confirm with one passkey and then create the next one. */
@@ -15,11 +15,8 @@ export const FRESH_LOGIN_MS = 600_000;
 /** The confirmation a fresh login gives, as its key's last part and its stored value. */
 const FRESH_LOGIN = "freshLogin";
 
-/**
- * What a confirmation allows, once: starting a registration, finishing the registration it
- * started, or deleting one passkey.
- */
-type ConfirmedStep = "add" | "register" | `delete:${string}`;
+/** What a confirmation allows, once: adding one passkey, or deleting the one it names. */
+type ConfirmedStep = "add" | `delete:${string}`;
 
 function toStep(change: PasskeyChange): ConfirmedStep {
   return change.action === "add" ? "add" : `delete:${change.passkeyId}`;
@@ -53,24 +50,27 @@ async function freshLoginConfirms(userId: string): Promise<boolean> {
   return passkeys === 0 || !approves;
 }
 
-/** Whether this session logged in with an emailed code just now and hasn't used it for a passkey yet. */
-async function hasFreshLogin(owner: Owner): Promise<boolean> {
-  const logins = await db.$count(
+/** Whether this session has a confirmation it hasn't used yet. */
+async function hasConfirmation(
+  owner: Owner,
+  step: ConfirmedStep | typeof FRESH_LOGIN,
+): Promise<boolean> {
+  const confirmations = await db.$count(
     tables.verifications,
     matching.verifications({
       expiresAt: { gt: new Date() },
-      identifier: confirmationKey(owner, FRESH_LOGIN),
+      identifier: confirmationKey(owner, step),
     }),
   );
 
-  return logins > 0;
+  return confirmations > 0;
 }
 
 /** Whether this session may make the account's first passkey with nothing more to confirm. */
 export async function mayAddFirstPasskey(owner: Owner): Promise<boolean> {
   const [passkeys, isFresh] = await Promise.all([
     db.$count(tables.passkeys, eq(tables.passkeys.userId, owner.userId)),
-    hasFreshLogin(owner),
+    hasConfirmation(owner, FRESH_LOGIN),
   ]);
 
   return isFresh && passkeys === 0;
@@ -90,12 +90,13 @@ export async function startPasskeyChange({
   codeWorks: boolean;
   options: PasskeyApprovalOptions | null;
 }> {
-  const [codeWorks, isFresh] = await Promise.all([
+  const [codeWorks, isFresh, isConfirmed] = await Promise.all([
     freshLoginConfirms(owner.userId),
-    hasFreshLogin(owner),
+    hasConfirmation(owner, FRESH_LOGIN),
+    hasConfirmation(owner, toStep(change)),
   ]);
 
-  if (codeWorks && isFresh) {
+  if (isConfirmed || (codeWorks && isFresh)) {
     return { codeNeeded: false, codeWorks, options: null };
   }
 
@@ -113,8 +114,8 @@ export async function startPasskeyChange({
 }
 
 /**
- * True once `assertion` is `userId`'s own passkey signing this change's challenge on this app's
- * page. The change may then go ahead once, within a few minutes.
+ * True once `assertion` is `userId`'s own passkey signing this change's challenge on this app's page
+ * or in our iPhone or Android app. The change may then go ahead once, within a few minutes.
  */
 export async function confirmPasskeyChange({
   assertion,
@@ -131,7 +132,7 @@ export async function confirmPasskeyChange({
   const verified = await verifyPasskeyApproval({
     assertion,
     expectedChallenge,
-    origin: PASSKEY_REGISTRATION_ORIGIN,
+    origin: PASSKEY_LOGIN_ORIGINS,
     userId: owner.userId,
   });
 
@@ -158,9 +159,8 @@ export async function rememberFreshLogin(owner: Owner): Promise<void> {
 /**
  * Whether `userId` may take `step` now. A session isn't enough, since whatever drives the signed-in
  * browser could add its own passkey and log in or approve with it: the step spends a confirmation.
- * One an existing passkey signed for starting a registration leaves another for finishing it. A
- * fresh login is spent only as a passkey is saved or deleted, so closing the device's prompt and
- * trying again works.
+ * Call it as the change is saved, with the session that makes it, so closing the device's prompt
+ * and trying again works.
  */
 export async function spendPasskeyConfirmation({
   step,
@@ -168,22 +168,25 @@ export async function spendPasskeyConfirmation({
 }: Owner & { step: ConfirmedStep }): Promise<boolean> {
   const signed = await takeSingleUseValue(confirmationKey(owner, step));
 
-  if (!signed) {
-    return (
-      (await freshLoginConfirms(owner.userId)) &&
-      (step === "add"
-        ? await hasFreshLogin(owner)
-        : (await takeSingleUseValue(confirmationKey(owner, FRESH_LOGIN))) !== null)
-    );
+  return (
+    signed !== null ||
+    ((await freshLoginConfirms(owner.userId)) &&
+      (await takeSingleUseValue(confirmationKey(owner, FRESH_LOGIN))) !== null)
+  );
+}
+
+/** Deletes `userId`'s own passkey, which takes a confirmation for that passkey. */
+export async function deleteConfirmedPasskey({
+  passkeyId,
+  ...owner
+}: Owner & { passkeyId: string }): Promise<"deleted" | "notFound" | "unconfirmed"> {
+  if (!(await spendPasskeyConfirmation({ step: `delete:${passkeyId}`, ...owner }))) {
+    return "unconfirmed";
   }
 
-  if (step === "add") {
-    await storeSingleUseValue({
-      identifier: confirmationKey(owner, "register"),
-      ttlMs: CONFIRMATION_MS,
-      value: signed,
-    });
-  }
+  const deleted = await db
+    .delete(tables.passkeys)
+    .where(matching.passkeys({ id: passkeyId, userId: owner.userId }));
 
-  return true;
+  return deleted.rowCount === 1 ? "deleted" : "notFound";
 }

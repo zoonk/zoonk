@@ -14,7 +14,7 @@ const client = createAuthClient({
 /**
  * `codeNeeded`: the change needs a login with an emailed code in the last few minutes.
  * `codeWorks`: an existing passkey didn't confirm it, and such a login would. `notConfirmed`: it
- * didn't, and nothing else can. `signInAgain`: adding one needs a session started in the last day.
+ * didn't, and nothing else can. `outdated`: this browser is too old to add one from this page.
  */
 export type PasskeyChangeFailure =
   | "alreadyAdded"
@@ -23,7 +23,7 @@ export type PasskeyChangeFailure =
   | "codeWorks"
   | "failed"
   | "notConfirmed"
-  | "signInAgain";
+  | "outdated";
 
 export type AddedPasskey = { createdAt: Date; id: string; name: string | null };
 
@@ -31,7 +31,6 @@ const FAILURES_BY_CODE: Partial<Record<string, PasskeyChangeFailure>> = {
   ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED: "alreadyAdded",
   ERROR_CEREMONY_ABORTED: "cancelled",
   PASSKEY_CONFIRMATION_REQUIRED: "notConfirmed",
-  SESSION_NOT_FRESH: "signInAgain",
 };
 
 function toFailure(error: unknown): PasskeyChangeFailure {
@@ -47,6 +46,10 @@ async function confirmChange(change: PasskeyChange) {
 
   if (!started.data) {
     return { failure: "failed" } as const;
+  }
+
+  if (change.action === "add" && !(await prompts.canRegister())) {
+    return { failure: "outdated" } as const;
   }
 
   const { codeNeeded, codeWorks, options } = started.data;
@@ -104,7 +107,7 @@ export async function deletePasskey(id: string): Promise<PasskeyChangeFailure | 
     return failure;
   }
 
-  const deleted = await client.passkey.deletePasskey({ id });
+  const deleted = await client.passkeyChange.delete({ passkeyId: id });
   return deleted.data ? "deleted" : toFailure(deleted.error);
 }
 

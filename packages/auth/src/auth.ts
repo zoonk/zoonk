@@ -1,6 +1,6 @@
 import { betterAuth } from "better-auth/minimal";
 import { SHARED_IP_SIGN_IN_RATE_LIMIT } from "./config";
-import { createEmailDeletionReauthentication } from "./email-deletion-reauthentication";
+import { createEmailReauthentication } from "./email-reauthentication";
 import {
   baseAuthConfig,
   baseAuthPlugins,
@@ -28,7 +28,7 @@ export const auth = betterAuth({
   socialProviders,
 });
 
-export const reauthorizeEmailForAccountDeletion = createEmailDeletionReauthentication({
+export const reauthorizeEmail = createEmailReauthentication({
   rateLimit: { enabled: true, storage: "database" },
   storeOTP: "encrypted",
 });

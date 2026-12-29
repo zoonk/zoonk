@@ -538,9 +538,9 @@ msgid "That wasn’t confirmed with one of your passkeys. Try again."
 msgstr "등록된 패스키로 인증되지 않았어요. 다시 시도해 보세요."
 
 #: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "QnlAGt"
-msgid "For your security, log in again, then add your passkey."
-msgstr "보안을 위해 다시 로그인한 다음 패스키를 추가해 주세요."
+msgctxt "rxUPP_"
+msgid "Update this browser to add a passkey."
+msgstr "패스키를 추가하려면 이 브라우저를 업데이트해 주세요."
 
 #: src/app/[lang]/(app)/(settings)/profile/passkey-rows.tsx
 msgctxt "jUqYir"
@@ -6865,6 +6865,11 @@ msgstr "취소"
 msgctxt "passkeys.4TJvmu"
 msgid "Wait a minute, then try again."
 msgstr "1분 후에 다시 시도해 보세요."
+
+#: src/components/passkeys/passkey-setup.tsx
+msgctxt "passkeys.rxUPP_"
+msgid "Update this browser to add a passkey."
+msgstr "패스키를 추가하려면 이 브라우저를 업데이트해 주세요."
 
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.S3Jskc"

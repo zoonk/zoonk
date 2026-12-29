@@ -61,7 +61,7 @@ export async function verifyPasskeyApproval({
 }: {
   assertion: PasskeyAssertion;
   expectedChallenge: string;
-  origin?: string;
+  origin?: string | string[];
   userId: string;
 }): Promise<boolean> {
   const passkey = await db.query.passkeys.findFirst({

@@ -538,9 +538,9 @@ msgid "That wasn’t confirmed with one of your passkeys. Try again."
 msgstr "登録済みのパスキーで本人確認ができませんでした。もう一度お試しください。"
 
 #: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "QnlAGt"
-msgid "For your security, log in again, then add your passkey."
-msgstr "セキュリティ保護のため、もう一度ログインしてからパスキーを追加してください。"
+msgctxt "rxUPP_"
+msgid "Update this browser to add a passkey."
+msgstr "パスキーを追加するには、このブラウザーを最新の状態にしてください。"
 
 #: src/app/[lang]/(app)/(settings)/profile/passkey-rows.tsx
 msgctxt "jUqYir"
@@ -6865,6 +6865,11 @@ msgstr "キャンセル"
 msgctxt "passkeys.4TJvmu"
 msgid "Wait a minute, then try again."
 msgstr "1分待ってから、もう一度お試しください。"
+
+#: src/components/passkeys/passkey-setup.tsx
+msgctxt "passkeys.rxUPP_"
+msgid "Update this browser to add a passkey."
+msgstr "パスキーを追加するには、このブラウザーを最新の状態にしてください。"
 
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.S3Jskc"

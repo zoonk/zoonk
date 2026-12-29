@@ -37,14 +37,16 @@ import {
 import { createEmailOTPPlugin, replaceEarlierEmailOTPs } from "./email-otp-plugin";
 import { assertSignUpEmailAllowed, validateEmailBeforeOTP } from "./email-signup-policy";
 import { LAST_LOGIN_COOKIE, LAST_LOGIN_SECONDS } from "./last-login";
-import { PASSKEY_REGISTRATION_ORIGIN, PASSKEY_RP_ID } from "./passkeys/relying-party";
+import { PASSKEY_CHALLENGE_COOKIE } from "./passkeys/passkey-attempt-contract";
+import { PASSKEY_LOGIN_ORIGINS, PASSKEY_RP_ID } from "./passkeys/relying-party";
 import { accessGuardsPlugin } from "./plugins/access-guards";
 import { appChallengePlugin } from "./plugins/app-challenge";
 import { failureReportsPlugin, reportAuthApiError } from "./plugins/failure-reports";
+import { freshLoginPlugin } from "./plugins/fresh-login";
 import { guestPlugin } from "./plugins/guest";
 import { nextCookiesPlugin } from "./plugins/next-cookies";
 import { oAuthPlugins } from "./plugins/oauth";
-import { passkeyChangePlugin } from "./plugins/passkey-change";
+import { confirmedRegistration, passkeyChangePlugin } from "./plugins/passkey-change";
 import { restoreKeyPlugin } from "./plugins/restore-key";
 import { sessionHintPlugin } from "./plugins/session-hint";
 import { trustedOriginPlugin } from "./plugins/trusted-origin";
@@ -119,6 +121,8 @@ export const baseAuthConfig: Omit<BetterAuthOptions, "rateLimit"> = {
   disabledPaths: [
     // Device authorization's own token endpoint would turn a CLI login into a full session.
     "/device/token",
+    // It asks for no confirmation; `/passkey-change/delete` does.
+    "/passkey/delete-passkey",
   ],
   hooks: { before: validateEmailBeforeOTP },
   onAPIError: { onError: reportAuthApiError },
@@ -153,6 +157,7 @@ export const signInDatabaseHooks = {
 
 export const baseAuthPlugins = [
   failureReportsPlugin(),
+  freshLoginPlugin(),
   adminPlugin(),
   username({
     displayUsername: false,
@@ -180,9 +185,11 @@ export const fullPlugins = [
   oneTimeToken({ storeToken: "hashed" }),
   bearer(),
   passkey({
+    advanced: { webAuthnChallengeCookie: PASSKEY_CHALLENGE_COOKIE },
     // The login page asks for no email first, so the device has to know whose passkey it is.
     authenticatorSelection: { residentKey: "required", userVerification: "required" },
-    origin: PASSKEY_REGISTRATION_ORIGIN,
+    origin: PASSKEY_LOGIN_ORIGINS,
+    registration: confirmedRegistration,
     rpID: PASSKEY_RP_ID,
     rpName: "Zoonk",
   }),

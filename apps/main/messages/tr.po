@@ -538,9 +538,9 @@ msgid "That wasn’t confirmed with one of your passkeys. Try again."
 msgstr "Bu işlem geçiş anahtarlarından biriyle onaylanmadı. Tekrar dene."
 
 #: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "QnlAGt"
-msgid "For your security, log in again, then add your passkey."
-msgstr "Güvenliğin için tekrar giriş yap, ardından geçiş anahtarını ekle."
+msgctxt "rxUPP_"
+msgid "Update this browser to add a passkey."
+msgstr "Geçiş anahtarı eklemek için bu tarayıcıyı güncelle."
 
 #: src/app/[lang]/(app)/(settings)/profile/passkey-rows.tsx
 msgctxt "jUqYir"
@@ -6865,6 +6865,11 @@ msgstr "İptal et"
 msgctxt "passkeys.4TJvmu"
 msgid "Wait a minute, then try again."
 msgstr "Bir dakika bekleyip tekrar dene."
+
+#: src/components/passkeys/passkey-setup.tsx
+msgctxt "passkeys.rxUPP_"
+msgid "Update this browser to add a passkey."
+msgstr "Geçiş anahtarı eklemek için bu tarayıcıyı güncelle."
 
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.S3Jskc"

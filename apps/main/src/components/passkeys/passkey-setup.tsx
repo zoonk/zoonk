@@ -178,7 +178,11 @@ function CreatePasskey({
           );
         }
       } else {
-        setProblem(t("That didn’t work. Try again."));
+        setProblem(
+          added?.status === "outdated"
+            ? t("Update this browser to add a passkey.")
+            : t("That didn’t work. Try again."),
+        );
       }
     });
   };

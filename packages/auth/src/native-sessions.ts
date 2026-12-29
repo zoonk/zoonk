@@ -1,7 +1,8 @@
 import { auth } from "@zoonk/auth";
 import { db, eq, tables } from "@zoonk/db";
-import { getString, isJsonObject } from "@zoonk/utils/json";
+import { getString, isJsonObject, parseJsonOrNull } from "@zoonk/utils/json";
 import { callNativeAuthHandler, sendNativeAuthRequest } from "./native-auth-handler";
+import { readPasskeyAttemptToken, withPasskeyAttempt } from "./passkeys/passkey-attempt";
 
 function getSessionToken(response: unknown) {
   const token = getString(response, "token");
@@ -89,6 +90,49 @@ export async function createGoogleSession({
   });
 
   return getSessionToken(response);
+}
+
+/** Starts a login with a passkey: what the device's prompt needs, and the token that names this try. */
+export async function createPasskeySignInAttempt({
+  headers,
+  requestURL,
+}: {
+  headers: Headers;
+  requestURL: string;
+}) {
+  const started = await sendNativeAuthRequest({
+    handler: auth.handler,
+    headers,
+    path: "/passkey/generate-authenticate-options",
+    requestURL,
+  });
+
+  return {
+    attemptToken: readPasskeyAttemptToken(started.headers),
+    requestJson: JSON.stringify(started.body),
+  };
+}
+
+export async function createPasskeySession({
+  attemptToken,
+  headers,
+  requestURL,
+  responseJson,
+}: {
+  attemptToken: string;
+  headers: Headers;
+  requestURL: string;
+  responseJson: string;
+}) {
+  const response = await callNativeAuthHandler({
+    body: { response: parseJsonOrNull(responseJson) },
+    handler: auth.handler,
+    headers: withPasskeyAttempt({ attemptToken, headers }),
+    path: "/passkey/verify-authentication",
+    requestURL,
+  });
+
+  return getSessionToken(isJsonObject(response) ? response.session : null);
 }
 
 export async function createRestoreKey({

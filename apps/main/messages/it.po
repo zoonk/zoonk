@@ -538,9 +538,9 @@ msgid "That wasn’t confirmed with one of your passkeys. Try again."
 msgstr "L’operazione non è stata confermata con una delle tue passkey. Riprova."
 
 #: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
-msgctxt "QnlAGt"
-msgid "For your security, log in again, then add your passkey."
-msgstr "Per la tua sicurezza, accedi di nuovo e poi aggiungi la tua passkey."
+msgctxt "rxUPP_"
+msgid "Update this browser to add a passkey."
+msgstr "Aggiorna questo browser per aggiungere una passkey."
 
 #: src/app/[lang]/(app)/(settings)/profile/passkey-rows.tsx
 msgctxt "jUqYir"
@@ -6865,6 +6865,11 @@ msgstr "Annulla"
 msgctxt "passkeys.4TJvmu"
 msgid "Wait a minute, then try again."
 msgstr "Aspetta un minuto, poi riprova."
+
+#: src/components/passkeys/passkey-setup.tsx
+msgctxt "passkeys.rxUPP_"
+msgid "Update this browser to add a passkey."
+msgstr "Aggiorna questo browser per aggiungere una passkey."
 
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.S3Jskc"

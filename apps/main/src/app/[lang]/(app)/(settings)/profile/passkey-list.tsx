@@ -17,7 +17,6 @@ import { LEFT, currentVisit, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import dynamic from "next/dynamic";
 import { Suspense, useState, useTransition } from "react";
-import { SignInAgainDialog } from "../_components/sign-in-again-dialog";
 import { DeleteDialog, RenameDialog } from "./passkey-dialogs";
 import { AddPasskeyRow, PasskeyRow, UnconfirmedChange } from "./passkey-rows";
 
@@ -25,10 +24,7 @@ const loadSheets = () => import("@/components/passkeys/passkey-sheets");
 const PasskeySetupSheet = dynamic(() => loadSheets().then((mod) => mod.PasskeySetupSheet));
 const PasskeyCodeSheet = dynamic(() => loadSheets().then((mod) => mod.PasskeyCodeSheet));
 
-type PlainFailure = Exclude<
-  PasskeyChangeFailure,
-  "cancelled" | "codeNeeded" | "codeWorks" | "signInAgain"
->;
+type PlainFailure = Exclude<PasskeyChangeFailure, "cancelled" | "codeNeeded" | "codeWorks">;
 
 /** Adding a passkey, or deleting the one with this id. */
 type Change = { action: "add" } | { action: "delete"; id: string };
@@ -40,6 +36,7 @@ function useFailureMessage(): (failure: PlainFailure) => string {
     alreadyAdded: t("This device already has a passkey for your account."),
     failed: t("That didn’t work. Try again in a moment."),
     notConfirmed: t("That wasn’t confirmed with one of your passkeys. Try again."),
+    outdated: t("Update this browser to add a passkey."),
   };
 
   return (failure) => messages[failure];
@@ -70,9 +67,7 @@ export function PasskeyList({
   passkeys: PasskeyView[];
   person: { email: string; image?: string | null; name: string };
 }) {
-  const t = useExtracted();
   const [isPending, startTransition] = useTransition();
-  const [asksLogin, setAsksLogin] = useState(false);
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
   const [running, setRunning] = useState<Change | null>(null);
   /** What none of their passkeys confirmed, and a code still can. */
@@ -94,10 +89,7 @@ export function PasskeyList({
       return false;
     }
 
-    if (failure === "signInAgain") {
-      setDialog(null);
-      setAsksLogin(true);
-    } else if (failure === "codeWorks" && change) {
+    if (failure === "codeWorks" && change) {
       setUnconfirmed(change);
     } else if (
       failure &&
@@ -187,12 +179,6 @@ export function PasskeyList({
           isPending={isPending}
           onEmail={() => start(unconfirmed, () => emailCode(unconfirmed))}
         />
-      )}
-
-      {asksLogin && (
-        <SignInAgainDialog onClose={() => setAsksLogin(false)}>
-          {t("For your security, log in again, then add your passkey.")}
-        </SignInAgainDialog>
       )}
 
       {/* Its code loads as it opens, which would hide the page around it, focus and all. */}

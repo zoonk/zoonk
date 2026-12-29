@@ -93,8 +93,8 @@ async function signUp({
     return register(key);
   }
 
-  async function register(key: RestoreKeyAuthenticator) {
-    const options = await request("/passkey/generate-register-options");
+  async function register(key: RestoreKeyAuthenticator, headers?: Record<string, string>) {
+    const options = await request("/passkey/generate-register-options", undefined, headers);
 
     if (options.status !== 200) {
       return options;
@@ -102,9 +102,11 @@ async function signUp({
 
     const { challenge } = options.body as { challenge: string };
 
-    return request("/passkey/verify-registration", {
-      response: signRegistration({ challenge, key, origin: ORIGIN }),
-    });
+    return request(
+      "/passkey/verify-registration",
+      { response: signRegistration({ challenge, key, origin: ORIGIN }) },
+      headers,
+    );
   }
 
   async function confirm(change: Change, key: RestoreKeyAuthenticator, userVerified = true) {
@@ -271,22 +273,26 @@ describe("passkey changes", () => {
     await expect(browser.passkeys()).resolves.toHaveLength(1);
   });
 
-  it("changes passkeys only for a web page's own session", async () => {
-    const [browser, stranger] = await Promise.all([signUpStaff(), signUpStaff()]);
-    await browser.registerFirst(makeRestoreKey());
-    const [passkey] = await browser.passkeys();
-    const authorization = `Bearer ${browser.token}`;
-    const refused = { body: { code: "UNAUTHORIZED" }, status: 401 };
+  it("asks the account it changes for the confirmation, not another login in the same request", async () => {
+    const [victim, thief] = await Promise.all([signUp(), signUp()]);
+    await victim.registerFirst(makeRestoreKey());
+    const [passkey] = await victim.passkeys();
+    const stolen = { authorization: `Bearer ${victim.token}` };
+    await thief.enterCode();
 
-    const change = (headers: Record<string, string>) =>
-      Promise.all([
-        stranger.request("/passkey/generate-register-options", undefined, headers),
-        stranger.request("/passkey/delete-passkey", { id: passkey?.id }, headers),
-      ]);
+    await expect(thief.register(makeRestoreKey(), stolen)).resolves.toMatchObject({ status: 403 });
 
-    await expect(change({ authorization })).resolves.toMatchObject([refused, refused]);
-    await expect(change({ authorization, cookie: "" })).resolves.toMatchObject([refused, refused]);
-    await expect(browser.passkeys()).resolves.toStrictEqual([passkey]);
+    await expect(
+      thief.request("/passkey-change/delete", { passkeyId: passkey?.id }, stolen),
+    ).resolves.toMatchObject({ status: 403 });
+
+    // Better Auth's own address asks for no confirmation at all.
+    await expect(
+      victim.request("/passkey/delete-passkey", { id: passkey?.id }),
+    ).resolves.toMatchObject({ status: 404 });
+
+    await expect(victim.passkeys()).resolves.toStrictEqual([passkey]);
+    await expect(thief.passkeys()).resolves.toHaveLength(0);
   });
 
   it("asks for the emailed code in a browser an app's session was handed to", async () => {
@@ -313,33 +319,6 @@ describe("passkey changes", () => {
     await expect(app.passkeys()).resolves.toHaveLength(0);
   });
 
-  it("finishes a confirmed registration only for the web page's own session", async () => {
-    const browser = await signUpStaff();
-    const first = makeRestoreKey();
-    await browser.registerFirst(first);
-    await browser.confirm({ action: "add" }, first);
-    const started = await browser.request("/passkey/generate-register-options");
-    const { challenge } = started.body as { challenge: string };
-
-    const finish = {
-      response: signRegistration({ challenge, key: makeRestoreKey(), origin: ORIGIN }),
-    };
-
-    await expect(
-      browser.request("/passkey/verify-registration", finish, {
-        authorization: `Bearer ${browser.token}`,
-      }),
-    ).resolves.toMatchObject({ body: { code: "UNAUTHORIZED" }, status: 401 });
-
-    await expect(browser.passkeys()).resolves.toHaveLength(1);
-
-    await expect(browser.request("/passkey/verify-registration", finish)).resolves.toMatchObject({
-      status: 200,
-    });
-
-    await expect(browser.passkeys()).resolves.toHaveLength(2);
-  });
-
   it("deletes only the passkey a confirmation names", async () => {
     const browser = await signUpStaff();
     const first = makeRestoreKey();
@@ -353,17 +332,17 @@ describe("passkey changes", () => {
     }
 
     await expect(
-      browser.request("/passkey/delete-passkey", { id: deleted.id }),
+      browser.request("/passkey-change/delete", { passkeyId: deleted.id }),
     ).resolves.toMatchObject({ body: { code: "PASSKEY_CONFIRMATION_REQUIRED" }, status: 403 });
 
     await browser.confirm({ action: "delete", passkeyId: deleted.id }, first);
 
     await expect(
-      browser.request("/passkey/delete-passkey", { id: kept.id }),
+      browser.request("/passkey-change/delete", { passkeyId: kept.id }),
     ).resolves.toMatchObject({ status: 403 });
 
     await expect(
-      browser.request("/passkey/delete-passkey", { id: deleted.id }),
+      browser.request("/passkey-change/delete", { passkeyId: deleted.id }),
     ).resolves.toMatchObject({ status: 200 });
 
     await expect(browser.passkeys()).resolves.toMatchObject([{ id: kept.id }]);
@@ -383,15 +362,15 @@ describe("passkey changes", () => {
 
     await expect(learner.register(makeRestoreKey())).resolves.toMatchObject({ status: 200 });
 
-    const deletion = { id: lost?.id };
+    const deletion = { passkeyId: lost?.id };
 
-    await expect(learner.request("/passkey/delete-passkey", deletion)).resolves.toMatchObject({
+    await expect(learner.request("/passkey-change/delete", deletion)).resolves.toMatchObject({
       status: 403,
     });
 
     await learner.enterCode();
 
-    await expect(learner.request("/passkey/delete-passkey", deletion)).resolves.toMatchObject({
+    await expect(learner.request("/passkey-change/delete", deletion)).resolves.toMatchObject({
       status: 200,
     });
 
