@@ -5838,7 +5838,7 @@ msgstr "Anexe suas anotações, um conteúdo programático ou um PDF, e o Zoonk 
 #: src/components/marketing/pages/your-own-material.tsx
 msgctxt "marketing.LFnhwK"
 msgid "A plan from <em>your notes.</em>"
-msgstr "Um plano de estudos com suas <em>anotações.</em>"
+msgstr "Um plano de estudos com <em>seu material.</em>"
 
 #. On the Your own material page: the kinds of files a learner can attach. <em> marks the part on its own line.
 #: src/components/marketing/pages/your-own-material.tsx
