@@ -186,6 +186,11 @@ msgctxt "2L0HS4"
 msgid "Go to today’s practice"
 msgstr "Accéder à l’entraînement du jour"
 
+#. Shown after someone taps “Log in with passkey” on a phone or tablet that holds none for Zoonk.
+msgctxt "2NvhO_"
+msgid "This device has no passkey for Zoonk. Log in another way."
+msgstr "Cet appareil n’a pas de clé d’accès pour Zoonk. Connecte-toi autrement."
+
 msgctxt "2SkYI9"
 msgid "More speaking practice calls"
 msgstr "Plus d’appels pour t’entraîner à l’oral"
@@ -2068,11 +2073,6 @@ msgctxt "aRqFWD"
 msgid "Create a free account to ask questions"
 msgstr "Crée un compte gratuit pour poser des questions"
 
-#. Account deletion verification code field label
-msgctxt "aXZVew"
-msgid "Verification code"
-msgstr "Code de vérification"
-
 #. A written part of the exam, such as the essay, that the Focus test can't ask about
 #. Parts of the exam the Focus test's questions can't ask about, such as the essay.
 msgctxt "a_ylNW"
@@ -2398,8 +2398,7 @@ msgctxt "fP0OvU"
 msgid "Allow the microphone in Settings."
 msgstr "Autorise l’accès au micro dans les réglages."
 
-#. Placeholder for the account deletion verification code
-#. Placeholder for the email sign-in code
+#. Placeholder for the code we emailed
 msgctxt "fUIFSX"
 msgid "6-digit code"
 msgstr "Code à 6 chiffres"
