@@ -6,6 +6,10 @@ import { useExtracted } from "next-intl";
 
 const BILLING = "/dashboard/settings/billing";
 
+/** On a computer an offer that is the page's whole content is centered in its bar's width, as a login gate is. */
+const LONE_OFFER_CLASS =
+  "lg:has-[+[data-slot=bottom-bar]:last-child]:grid lg:has-[+[data-slot=bottom-bar]:last-child]:flex-1 lg:has-[+[data-slot=bottom-bar]:last-child]:place-items-center lg:has-[+[data-slot=bottom-bar]:last-child]:[--page-measure:100%]";
+
 /**
  * What paying adds, where it would be; with `isMain`, subscribing is the page's one way on, in its
  * bar, whatever the page lists after it. Someone who learned before it stays a number until they accept
@@ -44,10 +48,9 @@ export function SubscribeInvite({
   if (isMain) {
     return (
       <>
-        {/* The page's whole content on a computer sits centered in the bar's width, as a login gate does. */}
-        <p className="text-sm lg:[&:has(+[data-slot=bottom-bar]:last-child)]:m-auto">
-          {offers[reason]}
-        </p>
+        <div className={LONE_OFFER_CLASS}>
+          <p className="text-sm">{offers[reason]}</p>
+        </div>
         <BottomBar>
           <BottomBarActions>
             <EnterLink href={BILLING} size="lg">
