@@ -318,7 +318,6 @@ struct GoalPlan: Decodable, Equatable, Sendable {
       let items: [Item]
       let key: String
       let kind: Kind
-      let lessons: Int
       /// A whole stage's number, which names it where it has no title.
       let number: Int?
       let title: String?

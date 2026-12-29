@@ -125,20 +125,14 @@ private struct SkippedRowView: View {
     }
   }
 
-  /// Its name and its lessons, which end on one edge, where a group's chevron stands.
   private func line(hasItems: Bool) -> some View {
     HStack(spacing: 12) {
       title
         .frame(maxWidth: .infinity, alignment: .leading)
 
-      if hasItems || row.lessons > 1 {
-        Text(verbatim: planLessonCount(row.lessons))
-          .layoutPart(.value)
-          .typeStyle(.data)
-          .foregroundStyle(.mutedForeground)
+      if hasItems {
+        DisclosureChevron(foldIsOpen: isOpen)
       }
-
-      DisclosureChevron(foldIsOpen: isOpen, holdsRoom: !hasItems)
     }
     .contentShape(.rect)
   }

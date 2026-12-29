@@ -106,7 +106,7 @@ export function PlanEffectDiff({
     return null;
   }
 
-  const showLessons = moves && !effect.audience;
+  const showLessons = moves && !effect.audience && !chapters;
 
   return (
     <div className="flex flex-col gap-1" data-slot="plan-change-effect">
@@ -114,7 +114,7 @@ export function PlanEffectDiff({
       {effect?.audience && <p className="text-sm">{audienceText(effect.audience)}</p>}
       {chapters && <MovedChapters chapters={chapters} />}
       {showLessons && summary && <LessonCounts effect={effect} />}
-      {showLessons && !chapters && <LessonTopics title={title} topics={effect.topics ?? []} />}
+      {showLessons && <LessonTopics title={title} topics={effect.topics ?? []} />}
     </div>
   );
 }

@@ -15,7 +15,6 @@ import {
   LIST_ROW_INTERACTIVE_CLASS,
   ListGroup,
   ListRowBody,
-  ListRowChevronSpace,
   ListRowContent,
   ListRowTitle,
   ListRowTrailing,
@@ -82,15 +81,12 @@ function SkippedLesson({ item }: { item: SkippedRow["items"][number] }) {
 }
 
 function SkippedGroup({ row, title }: { row: SkippedRow; title: string }) {
-  const lessonCount = useLessonCount();
-
   return (
     <Collapsible>
       <SkippedLine itemKey={row.key}>
         <CollapsibleTrigger className={GROUP_TRIGGER_CLASS}>
           <ListRowBody>
             <SkippedTitle>{title}</SkippedTitle>
-            <ListRowTrailing>{lessonCount(row.lessons)}</ListRowTrailing>
           </ListRowBody>
           <FoldChevron />
         </CollapsibleTrigger>
@@ -108,7 +104,6 @@ function SkippedGroup({ row, title }: { row: SkippedRow; title: string }) {
 }
 
 function SkippedItem({ row }: { row: SkippedRow }) {
-  const lessonCount = useLessonCount();
   const stageName = usePathStageName();
   const title = row.title ?? stageName(row.number ?? 0);
 
@@ -118,11 +113,7 @@ function SkippedItem({ row }: { row: SkippedRow }) {
 
   return (
     <SkippedLine itemKey={row.key}>
-      <ListRowBody>
-        <SkippedTitle>{title}</SkippedTitle>
-        {row.lessons > 1 && <ListRowTrailing>{lessonCount(row.lessons)}</ListRowTrailing>}
-      </ListRowBody>
-      <ListRowChevronSpace />
+      <SkippedTitle>{title}</SkippedTitle>
     </SkippedLine>
   );
 }

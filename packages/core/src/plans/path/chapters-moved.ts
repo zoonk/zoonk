@@ -46,24 +46,28 @@ export async function readChaptersMoved({
 
   const [was, now] = [listOpenChapters(before), listOpenChapters(after)];
   const [wasNext] = was.keys();
+  const [nowNext] = now.keys();
+  const nextStays = wasNext !== undefined && wasNext === nowNext;
+  const nextTopics = new Set(nextStays ? now.get(nowNext)?.map((row) => row.skillId) : []);
 
   const [topicsBefore, topicsNow] = [listTopics(was), listTopics(now)];
 
-  /** The chapters asked to go one way that did, as the learner knows them. */
+  /** The chapters asked to go one way that did: one that was next and still is moved nowhere. */
   const listMoved = (to: (typeof moves)[number]["to"]) =>
     moves.filter(({ skillIds, to: place }) => {
       const leaves = skillIds.some((id) => topicsBefore.has(id) && !topicsNow.has(id));
-      return place === to && (to === "out" ? leaves : skillIds.some((id) => topicsNow.has(id)));
+      const moved = skillIds.some((id) => topicsNow.has(id) && !nextTopics.has(id));
+      return place === to && (to === "out" ? leaves : moved);
     });
 
   const [asked, later, out] = [listMoved("next"), listMoved("later"), listMoved("out")];
   const moved = new Set([...asked, ...later, ...out].flatMap((move) => move.skillIds));
   const staying = [...now].filter(([, rows]) => rows.some((row) => !moved.has(row.skillId ?? "")));
-  const [isNext] = staying;
-  const interrupted = asked.length > 0 ? staying.filter(([key]) => key === wasNext) : [];
+  const newNext = asked.length > 0 || nextStays ? [] : staying.slice(0, 1);
+  const interrupted = nextStays ? [] : staying.filter(([key]) => key === wasNext);
 
   const titles = await loadChapterTitles(
-    [...(isNext ? [isNext] : []), ...interrupted].flatMap(([, rows]) => rows[0]?.chapterId ?? []),
+    [...newNext, ...interrupted].flatMap(([, rows]) => rows[0]?.chapterId ?? []),
   );
 
   const toNames = (chapters: typeof staying) =>
@@ -72,7 +76,7 @@ export async function readChaptersMoved({
   const toTitles = (named: typeof moves) => [...new Set(named.map((move) => move.title))];
 
   return {
-    next: asked.length > 0 ? toTitles(asked) : toNames(staying.slice(0, 1)),
+    next: [...toTitles(asked), ...toNames(newNext)],
     out: toTitles(out),
     waiting: [...toNames(interrupted), ...toTitles(later)],
   };

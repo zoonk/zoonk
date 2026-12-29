@@ -133,28 +133,22 @@ function useAnswerMode({ isLocked, onAnswer, step }: LessonStepViewProps<StepOf<
     }
   }
 
-  useQuestionOption(
-    !isLocked &&
-      canSpeak &&
-      !screen.secondTry &&
-      mode !== "type" &&
-      presented.kind !== "listening" && (
-        <DropdownMenuItem
-          aria-label={speaking && canListen ? `${label}. ${t("Listen")}` : label}
-          onClick={switchMode}
-        >
-          {speaking ? <MicOffIcon aria-hidden="true" /> : <MicIcon aria-hidden="true" />}
-          {label}
-        </DropdownMenuItem>
-      ),
+  const talkOption = !isLocked && canSpeak && !screen.secondTry && mode !== "type" && (
+    <DropdownMenuItem
+      aria-label={speaking && canListen ? `${label}. ${t("Listen")}` : label}
+      onClick={switchMode}
+    >
+      {speaking ? <MicOffIcon aria-hidden="true" /> : <MicIcon aria-hidden="true" />}
+      {label}
+    </DropdownMenuItem>
   );
 
-  return { canSpeak, mode, presented };
+  return { canSpeak, mode, presented, talkOption };
 }
 
 function SayLine({
   answer,
-  answerMode: { canSpeak, mode },
+  answerMode: { canSpeak, mode, talkOption },
   isLocked,
   onAnswer,
   result,
@@ -164,6 +158,7 @@ function SayLine({
   const spoken = useSpokenText();
   const { actions, state } = useLessonPlayer();
   const take = useTake(step.id);
+  useQuestionOption(talkOption);
 
   const support = step.fromMemory ? (
     <LineFromMemory
@@ -206,7 +201,7 @@ export function SpokenAnswerStepView(props: LessonStepViewProps<StepOf<"spokenAn
   const answerMode = useAnswerMode(props);
 
   return isLanguageStep(answerMode.presented) ? (
-    <ExerciseStepView {...props} step={answerMode.presented} />
+    <ExerciseStepView {...props} step={answerMode.presented} talkOption={answerMode.talkOption} />
   ) : (
     <SayLine {...props} answerMode={answerMode} />
   );

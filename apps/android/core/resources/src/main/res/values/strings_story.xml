@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="story_review_complete">Review complete</string>
+    <!-- The end of the short, easier review a learner asked for after saying their lessons are too hard. -->
+    <string name="story_easier_round_complete">Easier round complete</string>
     <string name="story_practice_complete">Practice complete</string>
     <string name="story_writing_complete">Writing complete</string>
     <!-- Under a row of answer marks: how many answers were right. %1$s and %2$s are formatted numbers. -->

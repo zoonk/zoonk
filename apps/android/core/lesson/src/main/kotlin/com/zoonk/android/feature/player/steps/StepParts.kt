@@ -13,7 +13,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -133,12 +132,8 @@ fun splitQuestionData(text: String): Pair<String?, String> {
     return data to lines.subList(start, end + 1).joinToString("\n")
 }
 
-/** Whether the lesson shows the current screen's verdict, as main's `data-phase="feedback"`. */
-internal val LocalStepChecked = compositionLocalOf { false }
-
 /**
  * A question as a TalkBack heading, with any table of data or code above it; a reveal scrolls it away whole.
- * Once checked it steps back, so the eye goes to the verdict.
  */
 @Composable
 fun QuestionText(text: String) {
@@ -146,7 +141,7 @@ fun QuestionText(text: String) {
 
     if (data != null) ContextText(data)
     if (question.isNotBlank()) {
-        QuestionTitle(text = question, graded = LocalStepChecked.current)
+        QuestionTitle(text = question)
     }
 }
 

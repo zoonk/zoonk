@@ -10729,6 +10729,18 @@ msgctxt "VDuR1W"
 msgid "The official exam date is {date}."
 msgstr "The official exam date is {date}."
 
+#. Over the chapters from before where the learner started that a plan change brings back and puts first, for a learner who found lessons too hard
+#: src/plan/use-chapter-words.ts
+msgctxt "2IBQgY"
+msgid "Easier chapters first?"
+msgstr "Easier chapters first?"
+
+#. Over the chapters from before where the learner started that a plan change brought back and put first, for a learner who found lessons too hard
+#: src/plan/use-chapter-words.ts
+msgctxt "2ALixV"
+msgid "Easier chapters come first now."
+msgstr "Easier chapters come first now."
+
 #. Over the chapters a plan change moves to later in the course
 #: src/plan/use-chapter-words.ts
 msgctxt "xwGTOv"
@@ -10765,17 +10777,17 @@ msgctxt "rVX5HX"
 msgid "This is out of your plan."
 msgstr "This is out of your plan."
 
-#. Asks a learner who found lessons too hard whether to go over a chapter again, only recognizing and repeating, before anything new. {chapter} is its title.
+#. Asks a learner who found lessons too hard whether to go over what they already met, only recognizing and repeating, before anything new.
 #: src/plan/use-chapter-words.ts
-msgctxt "1Q2D50"
-msgid "An easier round on “{chapter}” first?"
-msgstr "An easier round on “{chapter}” first?"
+msgctxt "fZnp7F"
+msgid "An easier round first?"
+msgstr "An easier round first?"
 
-#. After a learner asked for easier lessons: the round over this chapter now comes before anything new. {chapter} is its title.
+#. After a learner asked for easier lessons: a round over what they already met now comes before anything new.
 #: src/plan/use-chapter-words.ts
-msgctxt "8wI8nm"
-msgid "An easier round on “{chapter}” comes first."
-msgstr "An easier round on “{chapter}” comes first."
+msgctxt "XATTwy"
+msgid "An easier round comes first."
+msgstr "An easier round comes first."
 
 #. Asks whether to add topics to the learner's plan. {topics} lists their names, which are often actions themselves, such as “Memorize An-Nahl”, so they stay after the colon rather than inside the sentence.
 #: src/plan/use-operation-question.ts
@@ -12256,6 +12268,12 @@ msgstr "You already knew this"
 msgctxt "_DUim9"
 msgid "Lesson complete"
 msgstr "Lesson complete"
+
+#. The end of the short, easier review a learner asked for after saying their lessons are too hard.
+#: src/session/story/story-done.tsx
+msgctxt "qooJJd"
+msgid "Easier round complete"
+msgstr "Easier round complete"
 
 #: src/session/story/story-done.tsx
 msgctxt "dKe_N6"

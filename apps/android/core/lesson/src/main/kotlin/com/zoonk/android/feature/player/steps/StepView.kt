@@ -23,7 +23,6 @@ import com.zoonk.android.feature.player.engine.isLanguageStep
 import com.zoonk.android.feature.player.engine.isOwnPictureDrawing
 import com.zoonk.android.feature.player.engine.isRequiredPictureDrawing
 import com.zoonk.android.feature.player.engine.lessonMap
-import com.zoonk.android.feature.player.engine.practice
 import com.zoonk.android.feature.player.engine.waitsForDrawing
 import com.zoonk.android.feature.player.language.ExerciseContent
 import com.zoonk.android.feature.player.language.LanguageStepView
@@ -148,11 +147,7 @@ fun StepView(
     // Language lessons keep their look; a knowledge lesson's screens read the map its strip and opening draw.
     val marking = if (language.languages.isLanguageLesson) null else LessonMarking(state.lessonMap?.map, state.isDrawn)
 
-    val checked = state.phase == LessonPhase.Feedback
-    CompositionLocalProvider(
-        LocalStepChecked provides (checked && step.practice == null),
-        LocalContentLocale provides formattingLocale(language.languages.learner),
-    ) {
+    CompositionLocalProvider(LocalContentLocale provides formattingLocale(language.languages.learner)) {
         when (val content = step.content) {
             is StepContent.Guess -> {
                 GuessHookView(step, content, answer, result, locked, actions, part, marking)
@@ -240,7 +235,7 @@ fun StepView(
         }
     }
 
-    if (part.showsScreen && !checked && !step.isLanguageStep) step.citation?.let { LessonCitation(it) }
+    if (part.showsScreen && state.phase != LessonPhase.Feedback && !step.isLanguageStep) step.citation?.let { LessonCitation(it) }
 }
 
 val LessonStep.hasPassage: Boolean

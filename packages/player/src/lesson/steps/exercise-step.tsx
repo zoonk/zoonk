@@ -59,11 +59,13 @@ export function ExerciseStepView({
   onAnswer,
   result,
   step,
-}: LessonStepViewProps<PlayableLanguageStep>) {
+  talkOption,
+}: LessonStepViewProps<PlayableLanguageStep> & { talkOption?: React.ReactNode }) {
   const { exercise } = step;
 
   const cantListen = useListeningOption({
     asksByEar: step.kind === "listening" && !isLocked && getPlayerStepAudioUrl(exercise) !== null,
+    talkOption,
   });
 
   const selectedAnswer = toSelectedAnswer(answer);

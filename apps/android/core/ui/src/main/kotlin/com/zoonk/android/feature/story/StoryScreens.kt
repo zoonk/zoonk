@@ -101,7 +101,7 @@ internal fun ColumnScope.DoneScreen(
             reaction = ActReaction(BuddyAct.Cheer, 0).takeIf { arrives },
         )
     }
-    StageTitle(doneTitle(beat.task, testedOut))
+    StageTitle(doneTitle(beat, testedOut))
     val answers = beat.mistakesFixed > 0 || beat.netScore != null || beat.total > 0
     StageReadouts(listOf(beat.brainPower > 0, answers).count { it }) {
         if (beat.brainPower > 0) StageBrainPower(beat.brainPower)
@@ -149,13 +149,13 @@ private fun PathStageLessonDone(
 
 @Composable
 private fun doneTitle(
-    task: StoryTask,
+    beat: StoryBeat.Done,
     testedOut: Boolean,
 ): String =
     stringResource(
-        when (task) {
+        when (beat.task) {
             StoryTask.Learn -> if (testedOut) R.string.player_already_knew else R.string.player_lesson_complete
-            StoryTask.Review -> R.string.story_review_complete
+            StoryTask.Review -> if (beat.easier) R.string.story_easier_round_complete else R.string.story_review_complete
             StoryTask.Practice -> R.string.story_practice_complete
             StoryTask.Produce -> R.string.story_writing_complete
             StoryTask.Checkpoint -> R.string.checkpoint_beat

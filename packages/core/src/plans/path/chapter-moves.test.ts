@@ -220,7 +220,7 @@ describe("the learner's own order of chapters", () => {
     const { effect } = await apply({ goalId, moves: [move("Say your address", "out")] });
 
     expect(effect).toMatchObject({
-      chapters: { next: ["Meet someone"], out: ["Say your address"], waiting: [] },
+      chapters: { next: [], out: ["Say your address"], waiting: [] },
       lessonsRemoved: 3,
     });
 

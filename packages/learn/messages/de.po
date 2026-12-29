@@ -1183,7 +1183,7 @@ msgstr "Zurück"
 #: src/_components/stop-copy.ts
 msgctxt "stepKinds.JU86y9"
 msgid "Easier round"
-msgstr "Leichtere Runde"
+msgstr "Einfachere Wiederholung"
 
 #: src/_components/stop-copy.ts
 msgctxt "stepKinds.n1W87b"
@@ -10729,6 +10729,18 @@ msgctxt "VDuR1W"
 msgid "The official exam date is {date}."
 msgstr "Der offizielle Prüfungstermin ist am {date}."
 
+#. Over the chapters from before where the learner started that a plan change brings back and puts first, for a learner who found lessons too hard
+#: src/plan/use-chapter-words.ts
+msgctxt "2IBQgY"
+msgid "Easier chapters first?"
+msgstr "Einfachere Kapitel zuerst?"
+
+#. Over the chapters from before where the learner started that a plan change brought back and put first, for a learner who found lessons too hard
+#: src/plan/use-chapter-words.ts
+msgctxt "2ALixV"
+msgid "Easier chapters come first now."
+msgstr "Einfachere Kapitel kommen jetzt zuerst."
+
 #. Over the chapters a plan change moves to later in the course
 #: src/plan/use-chapter-words.ts
 msgctxt "xwGTOv"
@@ -10765,17 +10777,17 @@ msgctxt "rVX5HX"
 msgid "This is out of your plan."
 msgstr "Das ist nicht mehr in deinem Plan."
 
-#. Asks a learner who found lessons too hard whether to go over a chapter again, only recognizing and repeating, before anything new. {chapter} is its title.
+#. Asks a learner who found lessons too hard whether to go over what they already met, only recognizing and repeating, before anything new.
 #: src/plan/use-chapter-words.ts
-msgctxt "1Q2D50"
-msgid "An easier round on “{chapter}” first?"
-msgstr "Zuerst eine leichtere Runde zu „{chapter}“?"
+msgctxt "fZnp7F"
+msgid "An easier round first?"
+msgstr "Zuerst eine einfachere Wiederholung?"
 
-#. After a learner asked for easier lessons: the round over this chapter now comes before anything new. {chapter} is its title.
+#. After a learner asked for easier lessons: a round over what they already met now comes before anything new.
 #: src/plan/use-chapter-words.ts
-msgctxt "8wI8nm"
-msgid "An easier round on “{chapter}” comes first."
-msgstr "Eine leichtere Runde zu „{chapter}“ kommt zuerst."
+msgctxt "XATTwy"
+msgid "An easier round comes first."
+msgstr "Eine einfachere Wiederholung kommt zuerst."
 
 #. Asks whether to add topics to the learner's plan. {topics} lists their names, which are often actions themselves, such as “Memorize An-Nahl”, so they stay after the colon rather than inside the sentence.
 #: src/plan/use-operation-question.ts
@@ -12256,6 +12268,12 @@ msgstr "Das wusstest du schon"
 msgctxt "_DUim9"
 msgid "Lesson complete"
 msgstr "Lektion abgeschlossen"
+
+#. The end of the short, easier review a learner asked for after saying their lessons are too hard.
+#: src/session/story/story-done.tsx
+msgctxt "qooJJd"
+msgid "Easier round complete"
+msgstr "Einfachere Wiederholung abgeschlossen"
 
 #: src/session/story/story-done.tsx
 msgctxt "dKe_N6"

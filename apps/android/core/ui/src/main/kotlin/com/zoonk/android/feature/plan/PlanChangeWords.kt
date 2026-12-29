@@ -238,6 +238,7 @@ private fun operationQuestion(op: PlanOp): String? =
 
         is PlanOp.MoveChapters -> {
             when (destination(op)) {
+                "easier" -> stringResource(R.string.plan_ask_chapters_easier)
                 "next" -> stringResource(R.string.plan_ask_chapters_next)
                 "later" -> stringResource(R.string.plan_ask_chapters_later)
                 "out" -> stringResource(R.string.plan_ask_chapters_out)
@@ -245,8 +246,8 @@ private fun operationQuestion(op: PlanOp): String? =
             }
         }
 
-        is PlanOp.EasyRound -> {
-            stringResource(R.string.plan_ask_easy_round, op.chapter)
+        PlanOp.EasyRound -> {
+            stringResource(R.string.plan_ask_easy_round)
         }
 
         else -> {
@@ -407,6 +408,7 @@ private fun operationStatement(op: PlanOp): String =
         is PlanOp.MoveChapters -> {
             stringResource(
                 when (destination(op)) {
+                    "easier" -> R.string.plan_change_chapters_easier
                     "next" -> R.string.plan_change_chapters_next
                     "later" -> R.string.plan_change_chapters_later
                     "out" -> R.string.plan_change_chapters_out
@@ -415,8 +417,8 @@ private fun operationStatement(op: PlanOp): String =
             )
         }
 
-        is PlanOp.EasyRound -> {
-            stringResource(R.string.plan_change_easy_round, op.chapter)
+        PlanOp.EasyRound -> {
+            stringResource(R.string.plan_change_easy_round)
         }
 
         PlanOp.Unknown -> {
@@ -424,8 +426,9 @@ private fun operationStatement(op: PlanOp): String =
         }
     }
 
-/** Where the chapters go when all of them go one way; what comes next leads any other mix. */
-private fun destination(op: PlanOp.MoveChapters): String? = "next".takeIf { it in op.to } ?: op.to.distinct().singleOrNull()
+/** Where the chapters go when all of them go one way, or that they're easier ones; what comes next leads any other mix. */
+private fun destination(op: PlanOp.MoveChapters): String? =
+    "easier".takeIf { op.easier } ?: "next".takeIf { it in op.to } ?: op.to.distinct().singleOrNull()
 
 @Composable
 private fun activityList(activities: List<String>): String =

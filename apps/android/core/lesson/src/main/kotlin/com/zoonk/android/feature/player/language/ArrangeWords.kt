@@ -291,11 +291,13 @@ private fun AnswerArea(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         if (placed.isEmpty()) {
-                            // A tile nobody sees, so the row is its full height before a word lands in it.
+                            // A tile nobody sees, so the row is its full height before a word lands in it. It has one of the bank's
+                            // own words, since letters of another script are taller than a space.
                             val pickWords = stringResource(R.string.player_language_pick_words)
+                            val tile = bank.minWithOrNull(compareBy({ it.romanization == null }, { it.word.length }))
                             WordChip(
-                                word = " ",
-                                romanization = " ".takeIf { bank.any { it.romanization != null } },
+                                word = tile?.tileWord ?: " ",
+                                romanization = tile?.romanization,
                                 language = language,
                                 onClick = {},
                                 enabled = false,

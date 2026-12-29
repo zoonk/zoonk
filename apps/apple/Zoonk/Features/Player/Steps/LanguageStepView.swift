@@ -628,7 +628,6 @@ private struct FillBlankView: View {
   private func sentencePart(_ words: String) -> some View {
     Text(words.trimmingCharacters(in: .whitespaces))
       .typeStyle(.section.weight(.regular))
-      .dimsOnceChecked()
   }
 
   /// The closing punctuation right after a blank, which never starts a line without it.
@@ -1151,7 +1150,6 @@ private struct ReadingPromptText: View {
       }
     }
     .typeStyle(.question)
-    .dimsOnceChecked()
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(ArrangeWordsView.toTranslate(sentence))
     .accessibilityAddTraits(.isHeader)

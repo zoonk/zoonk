@@ -81,6 +81,7 @@ async function resolveEasierLevel({ context }: Facts): Promise<Resolved> {
   return passed.length > 0
     ? {
         operation: {
+          easier: true,
           kind: "moveChapters",
           moves: passed.map(({ name, skillId }) => ({
             skillIds: [skillId],
@@ -94,8 +95,6 @@ async function resolveEasierLevel({ context }: Facts): Promise<Resolved> {
 
 async function resolveEasyRound({ context }: Facts): Promise<Resolved> {
   const { easyRound: asked } = context.state.settings;
-  const chapters = await listPlanChapters(context);
-  const current = chapters.find((chapter) => chapter.place === "ahead" && chapter.chapterId);
 
   const content = await buildEasyRound({
     goal: context.goal,
@@ -104,7 +103,7 @@ async function resolveEasyRound({ context }: Facts): Promise<Resolved> {
     settings: context.state.settings,
   });
 
-  if (!current || !content) {
+  if (!content) {
     return { reason: "unresolved" };
   }
 
@@ -113,7 +112,7 @@ async function resolveEasyRound({ context }: Facts): Promise<Resolved> {
     return { reason: "alreadySet" };
   }
 
-  return { operation: { id: randomUUID(), kind: "addEasyRound", title: current.title } };
+  return { operation: { id: randomUUID(), kind: "addEasyRound" } };
 }
 
 const LANGUAGE_RESOLVERS: Partial<

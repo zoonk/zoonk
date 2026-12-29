@@ -51,10 +51,10 @@ fun PlanEffectDiff(
         }
         audience?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
         chapters?.let { MovedChapters(it) }
-        if (moves && audience == null) {
+        if (moves && audience == null && chapters == null) {
             if (summary) LessonCounts(effect)
             val names = topicNames(topics)
-            if (chapters == null && topics.isNotEmpty() && title?.contains(names) != true) {
+            if (topics.isNotEmpty() && title?.contains(names) != true) {
                 Text(names, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             }
         }

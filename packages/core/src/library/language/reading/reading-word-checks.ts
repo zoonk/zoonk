@@ -6,8 +6,6 @@ import { startAt } from "../_utils/start-at";
 const MAX_WORDS_TO_READ = 4;
 const MAX_WRONG_WORDS = 2;
 
-type ReadingWord = AlphabetLessonInputs["words"][number];
-
 /**
  * The chapter's words the learner can now read, each alone and with no romanization, to choose what
  * it says. The other choices are words they say too, so only reading the signs tells them apart.
@@ -29,8 +27,8 @@ export function buildReadingWordChecks({
         ? [
             {
               context: read.word,
-              options: [read, ...wrong].map((option: ReadingWord, position) => ({
-                feedback: read.romanization ? `${read.word} (${read.romanization})` : read.word,
+              options: [read, ...wrong].map((option, position) => ({
+                feedback: "",
                 id: String(position),
                 isCorrect: position === 0,
                 ...(option.romanization ? { romanization: option.romanization } : {}),
