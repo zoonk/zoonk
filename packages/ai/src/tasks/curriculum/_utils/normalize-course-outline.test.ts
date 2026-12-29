@@ -186,4 +186,26 @@ describe(normalizeCourseOutline, () => {
 
     expect(outline.uncoveredSkillKeys).toStrictEqual(["vectors"]);
   });
+
+  it("names a reading lesson the model left out after its own chapter, never the one before", () => {
+    const { chapters } = normalizeCourseOutline({
+      level: "beginner",
+      raw: {
+        chapters: [
+          rawChapter({
+            reading: { canDo: "", description: "", title: "Read a drink order" },
+            title: "Order a drink",
+          }),
+          rawChapter({ reading: null, title: "Find a restroom" }),
+        ],
+      },
+      readingChapters: 2,
+      requiredSkillKeys: [],
+    });
+
+    expect(chapters.map(({ lessons }) => lessons.at(-1)?.title)).toStrictEqual([
+      "Read a drink order",
+      "Find a restroom",
+    ]);
+  });
 });

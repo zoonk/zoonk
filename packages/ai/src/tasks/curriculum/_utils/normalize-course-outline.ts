@@ -94,8 +94,7 @@ function toClosingLesson({
 /**
  * What a language chapter ends with: a reading lesson while the script still has signs to teach,
  * then its whole scene. Which chapters teach reading is the script's to say, not the model's: one
- * it left without takes the words of the last reading lesson, or the chapter's own, until its
- * lesson is written.
+ * it left without goes by the chapter's own words until its lesson is written.
  */
 function listClosingLessons({
   chapters,
@@ -107,13 +106,10 @@ function listClosingLessons({
   readingChapters: number;
 }): OutlineLesson[] {
   const chapter = chapters[index];
-  const written = chapters.slice(0, index + 1).findLast((each) => each.reading?.title)?.reading;
 
-  const reading = written ?? {
-    canDo: "",
-    description: chapter?.description ?? "",
-    title: chapter?.title ?? "",
-  };
+  const reading = chapter?.reading?.title
+    ? chapter.reading
+    : { canDo: "", description: chapter?.description ?? "", title: chapter?.title ?? "" };
 
   return [
     ...(index < readingChapters
