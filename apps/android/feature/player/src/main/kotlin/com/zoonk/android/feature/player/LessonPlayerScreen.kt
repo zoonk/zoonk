@@ -101,6 +101,7 @@ import com.zoonk.android.feature.activities.missLine
 import com.zoonk.android.feature.activities.play.playSet
 import com.zoonk.android.feature.activities.rememberCanvasQuestion
 import com.zoonk.android.feature.activities.saysMiss
+import com.zoonk.android.feature.activities.sketchPhotoModel
 import com.zoonk.android.feature.audio.SpeechState
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.audio.disputeNote
@@ -313,7 +314,7 @@ fun LessonPlayer(
         viewModel.retryFailedFinish()
         onStopOrDispose { if (activity?.isChangingConfigurations != true) viewModel.leave() }
     }
-    var reviewed by remember(lesson.id) { mutableStateOf(false) }
+    var reviewed by rememberSaveable(lesson.id) { mutableStateOf(false) }
     val deferred = remember(lesson.id) { lesson.deferredPractice }?.takeUnless { reviewed }
     val exercise = if (deferred == null) screen?.step else lesson.steps.find { it.id == deferred.stepId }
     val sketch = (exercise?.content as? StepContent.Activity)?.content as? SketchContent
@@ -336,11 +337,6 @@ fun LessonPlayer(
                     key: String,
                     value: String,
                 ) = viewModel.dispatch(LessonAction.PracticeEdit(stepId, key, value))
-
-                override suspend fun uploadSketch(
-                    file: com.zoonk.android.feature.onboarding.PickedFile,
-                    stepId: String,
-                ) = viewModel.uploadSketch(file, stepId)
 
                 override fun deferPractice(stepId: String) = viewModel.deferPractice(stepId)
 
@@ -531,6 +527,7 @@ fun LessonPlayer(
                     lesson,
                     state.steps[exercise.id] ?: exercise,
                     sketch.value,
+                    deferred.runId,
                     {
                         answer,
                         attempt,
@@ -726,7 +723,7 @@ fun LessonPlayer(
                             screen.step
                                 ?.id
                                 ?.takeIf { sketch != null }
-                                ?.let { id -> { file -> actions.uploadSketch(file, id) } },
+                                ?.let { id -> sketchPhotoModel(id) { file -> viewModel.uploadSketch(file, id) } },
                         LocalOptionKeys provides true,
                         LocalStepMenuItem provides stepMenuItem,
                         LocalVisibleAnswer provides visibleAnswer,
