@@ -26,6 +26,23 @@ describe("a UI test leaves nothing for XCTest to wait for", () => {
     ).toStrictEqual([]);
   });
 
+  it("takes no pictures beside a test's own, which a slow machine is still at by then", () => {
+    const own = new Set(
+      filesWith("*UITests/**/*.swift", (source) => source.includes("Attachment.record(")).map(
+        (file) => file.split("UITests")[0],
+      ),
+    );
+
+    const doubled = filesWith(
+      "Zoonk.xcodeproj/xcshareddata/xcschemes/*.xcscheme",
+      (source) => !source.includes('systemAttachmentLifetime = "keepNever"'),
+    ).filter((file) => own.has(path.basename(file, ".xcscheme")));
+
+    expect(doubled, 'Set systemAttachmentLifetime = "keepNever" on its TestAction').toStrictEqual(
+      [],
+    );
+  });
+
   it("closes the app before it opens a link", () => {
     const opening = filesWith("*UITests/**/*.swift", (source) =>
       /(?<!app\.terminate\(\)\s*)\bapp\.open\(/u.test(source),
