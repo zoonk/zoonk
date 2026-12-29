@@ -44,7 +44,10 @@ export function SubscribeInvite({
   if (isMain) {
     return (
       <>
-        <p className="text-sm">{offers[reason]}</p>
+        {/* The page's whole content on a computer sits centered in the bar's width, as a login gate does. */}
+        <p className="text-sm lg:[&:has(+[data-slot=bottom-bar]:last-child)]:m-auto">
+          {offers[reason]}
+        </p>
         <BottomBar>
           <BottomBarActions>
             <EnterLink href={BILLING} size="lg">

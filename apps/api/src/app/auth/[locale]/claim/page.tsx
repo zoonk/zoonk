@@ -8,7 +8,7 @@ import { StepDots } from "@zoonk/ui/components/step-dots";
 import { StepScreen } from "@zoonk/ui/patterns/company-page/step-screen";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { isUuid } from "@zoonk/utils/uuid";
-import { type Metadata } from "next";
+import { type Metadata, type Viewport } from "next";
 import { getExtracted } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -17,6 +17,9 @@ import { CodeSentTo } from "../otp/otp-screen";
 import { ClaimCodeForm } from "./claim-code-form";
 
 type Props = PageProps<"/auth/[locale]/claim">;
+
+/** The on-screen keyboard shrinks the page, so the bar stays over it, as on the company's own site. */
+export const viewport: Viewport = { interactiveWidget: "resizes-content" };
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getExtracted();

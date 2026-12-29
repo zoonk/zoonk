@@ -1,4 +1,7 @@
-import { getNotFoundWords } from "@zoonk/learner-web/components/learn/not-found-words";
+import {
+  NOT_FOUND_ICON,
+  getNotFoundWords,
+} from "@zoonk/learner-web/components/learn/not-found-words";
 import { LearnerDocumentLink } from "@zoonk/learner-web/components/learner-document-link";
 import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
 import { StepScreen } from "@zoonk/ui/patterns/company-page/step-screen";
@@ -21,7 +24,12 @@ export async function NoCompany() {
         </LearnerDocumentLink>
       }
       mark={<ZoonkLogo className="size-7" />}
-      title={title}
+      title={
+        <span className="flex flex-col gap-4 *:[svg]:size-6">
+          {NOT_FOUND_ICON}
+          {title}
+        </span>
+      }
     />
   );
 }
