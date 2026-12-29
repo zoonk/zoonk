@@ -140,10 +140,12 @@ extension VoiceServices {
     openedRunId: String? = nil,
     usedHelp: Bool? = nil,
     mistake: SpokenMistakeTarget? = nil,
-    blockId: String? = nil
+    blockId: String? = nil,
+    onNotFound: (@MainActor () -> Void)? = nil
   ) async -> GradeOutcome<Components.Schemas.SpokenAnswerGrade> {
     await grade(
-      invalidating: [.learnerModel, .userProgress, .userSession], onNotFound: mistake?.onStale
+      invalidating: [.learnerModel, .userProgress, .userSession],
+      onNotFound: mistake?.onStale ?? onNotFound
     ) { [api] token in
       try await api.answerSpokenStep(
         stepId: stepId, studySessionId: studySessionId, recording: recording, token: token,

@@ -778,9 +778,9 @@ private struct LineFromMemory: View {
         }
       } else {
         VStack(alignment: .leading, spacing: 4) {
-          Text(content.targetText).typeStyle(.body)
+          Text(content.targetText).typeStyle(.lessonText)
           if let romanization = content.romanization {
-            Text(romanization).foregroundStyle(.mutedForeground)
+            Text(romanization).typeStyle(.body).foregroundStyle(.mutedForeground)
           }
         }
         .frame(minHeight: 44)

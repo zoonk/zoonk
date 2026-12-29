@@ -11,7 +11,7 @@ struct BlockScreenView: View {
   let segments: [TaskSegment]
   let index: Int
   /// Answered elsewhere, or its block isn't open: the block reads again.
-  let onRefresh: () -> Void
+  let onRefresh: @MainActor @Sendable () -> Void
   let onDone: (_ isCorrect: Bool) -> Void
 
   @Environment(PracticeStore.self) private var practice
@@ -27,7 +27,7 @@ struct BlockScreenView: View {
 
   init(
     lesson: MistakeLessonReplay, itemId: String, sessionId: String, blockId: String,
-    segments: [TaskSegment], index: Int, onRefresh: @escaping () -> Void,
+    segments: [TaskSegment], index: Int, onRefresh: @escaping @MainActor @Sendable () -> Void,
     onDone: @escaping (_ isCorrect: Bool) -> Void
   ) {
     self.lesson = lesson
@@ -47,9 +47,10 @@ struct BlockScreenView: View {
   private var blockRecording: SpokenAnswerRecording {
     guard recording.input != nil, !takes.areRefused else { return .typed }
 
-    let (blockId, takes) = (blockId, takes)
+    let (blockId, takes, onRefresh) = (blockId, takes, onRefresh)
     return SpokenAnswerRecording { context in
-      AnyView(BlockTakeRecorder(context: context, blockId: blockId, takes: takes))
+      AnyView(
+        BlockTakeRecorder(context: context, blockId: blockId, takes: takes, onStale: onRefresh))
     }
   }
 
@@ -125,6 +126,7 @@ private struct BlockTakeRecorder: View {
   let context: SpokenAnswerContext
   let blockId: String
   let takes: BlockTakes
+  let onStale: @MainActor @Sendable () -> Void
 
   var body: some View {
     if !context.isLocked {
@@ -132,14 +134,15 @@ private struct BlockTakeRecorder: View {
         grade: { voice, recording in
           let outcome = await voice.gradeSpokenStep(
             stepId: context.stepId, studySessionId: context.studySessionId(), recording: recording,
-            usedHelp: context.usedHelp, blockId: blockId)
+            usedHelp: context.usedHelp, blockId: blockId, onNotFound: onStale)
 
-          if case .limit = outcome {
-            takes.areRefused = true
-            return .obsolete
-          }
+          guard case .limit(let limit) = outcome else { return outcome }
 
-          return outcome
+          // A take still being graded asks for a short break: the same one is sent again.
+          if limit.isShortBreak { return .failed }
+
+          takes.areRefused = true
+          return .obsolete
         },
         onGraded: { grade, recording in
           guard !Task.isCancelled else { return }

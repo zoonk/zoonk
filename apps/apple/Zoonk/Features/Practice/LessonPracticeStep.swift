@@ -223,7 +223,7 @@ struct LessonPracticeStep<Lead: View, Hints: View, Second: View, Ask: View>: Vie
       if sending.isDone {
         PracticeMainButton(
           title: LocalizedStringResource(
-            "Continue", table: "Practice"),
+            "Continue", table: "Practice", comment: "Moves on after a grade."),
           action: goOn
         )
         .practiceFocus(.next)
@@ -247,7 +247,7 @@ struct LessonPracticeStep<Lead: View, Hints: View, Second: View, Ask: View>: Vie
               ? LocalizedStringResource(
                 "Continue", table: "Practice")
               : LocalizedStringResource(
-                "Check", table: "Practice"),
+                "Check", table: "Practice", comment: "Sends the answer to be graded."),
           isBusy: (state.phase == .checking && !sending.isNotSure) || speechChecking,
           isDisabled: !canCheck, action: check
         )
