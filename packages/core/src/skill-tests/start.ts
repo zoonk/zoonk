@@ -23,7 +23,7 @@ import { reserveTalk } from "./talk";
 const MINUTE_MS = 60_000;
 
 type StartResult =
-  | { status: "unauthorized" | "notFound" | "retryLater" | "paused" | "plusRequired" }
+  | { status: "unauthorized" | "notFound" | "retryLater" | "passed" | "paused" | "plusRequired" }
   | { status: "refused"; decision: RefusedUsage }
   | { status: "write"; request: BankRequest; userId: string }
   | { status: "ready"; id: string };
@@ -81,14 +81,14 @@ export async function startSkillTest(asked: SkillTestStart): Promise<StartResult
       where: { key, kind, userId },
     });
 
-    const { openId, retryAt } = progress(history, target);
+    const { openId, retryAt, testedAt } = progress(history, target);
 
     if (openId) {
       return unchanged({ id: openId, status: "ready" });
     }
 
-    if (retryAt) {
-      return unchanged({ status: "retryLater" });
+    if (testedAt || retryAt) {
+      return unchanged({ status: testedAt ? "passed" : "retryLater" });
     }
 
     const viewer = await getEntitlementViewerFor(userId, tx);

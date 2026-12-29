@@ -32,6 +32,8 @@ async function start(request: Request) {
       return usageDecisionError(opened.decision);
     case "plusRequired":
       return plusRequiredError();
+    case "passed":
+      return errors.conflict("This test is already passed");
     case "retryLater":
       return errors.conflict("The waiting period has not ended");
     case "paused":

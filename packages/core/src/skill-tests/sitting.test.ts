@@ -241,6 +241,8 @@ describe("skill tests", () => {
 
     expect(finished.result).toMatchObject({ passed: true, skills: [], topics: [] });
 
+    await expect(startSkillTest(input)).resolves.toStrictEqual({ status: "passed" });
+
     const certificate = foundRow(
       await db.query.certificates.findFirst({ where: { userId: user.id } }),
     );

@@ -16342,7 +16342,7 @@
             }
           },
           "409": {
-            "description": "A retry is not available yet",
+            "description": "Already passed, or a retry is not available yet",
             "content": {
               "application/json": {
                 "schema": {
