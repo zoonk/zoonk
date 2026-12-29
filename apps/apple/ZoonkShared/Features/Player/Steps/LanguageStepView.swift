@@ -194,6 +194,8 @@ final class LessonPromptAudio {
   private(set) var failed: URL?
   private(set) var isSlow = false
   private(set) var prompt: URL?
+  /// Starts over with each screen, and when the child hears it again.
+  var counted = CountedTouches()
   @ObservationIgnored private var followed: URL?
   @ObservationIgnored private var task: Task<Void, Never>?
 
@@ -202,6 +204,7 @@ final class LessonPromptAudio {
   func enter(prompt: URL?, audio: LessonAudio) {
     stop(audio: audio)
     self.prompt = prompt
+    counted = CountedTouches()
     failed = nil
     followed = nil
 

@@ -719,12 +719,25 @@ public struct StepVoice: Codable, Hashable, Sendable {
     public let reasonAudioUrl: URL?
   }
 
+  /// The box one thing has to itself, as shares of the picture, and the number it's said as.
+  public struct Counted: Codable, Hashable, Sendable {
+    public let audioUrl: URL?
+    public let text: String
+    public let left: Double
+    public let top: Double
+    public let width: Double
+    public let height: Double
+  }
+
   public let audioUrl: URL?
+  /// Things on the picture to count with a finger, in counting order.
+  public let count: [Counted]?
   /// By option id.
   public let options: [String: Option]?
 
   public var urls: [URL] {
-    ([audioUrl] + (options ?? [:]).values.flatMap { [$0.audioUrl, $0.reasonAudioUrl] })
+    ([audioUrl] + (count ?? []).map(\.audioUrl)
+      + (options ?? [:]).values.flatMap { [$0.audioUrl, $0.reasonAudioUrl] })
       .compactMap(\.self)
   }
 }
