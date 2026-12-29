@@ -14,25 +14,14 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
-import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.app.LocalSnackbarHostState
-import com.zoonk.android.data.ANA
-import com.zoonk.android.data.AppCache
-import com.zoonk.android.data.AuthenticatedSession
-import com.zoonk.android.data.DraftStore
-import com.zoonk.android.data.DraftsChange
-import com.zoonk.android.data.FakeSession
 import com.zoonk.android.feature.activities.code.CodeSandbox
 import com.zoonk.android.feature.activities.code.LocalCodeSandbox
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.components.LocalPrivatePictures
 import com.zoonk.android.ui.theme.ZoonkTheme
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -48,29 +37,13 @@ class LessonActivationTest {
     private val api = FakeLessonPlayerApi(LessonLoad.Ready(lesson))
 
     private fun show() {
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-        val session = FakeSession(AuthenticatedSession(ANA, "token-a", "local-a"))
-        val cache = AppCache(session, scope)
-        val drafts = DraftStore(folder.newFolder(), scope, io = Dispatchers.Main.immediate)
-        runBlocking { drafts.follow { DraftsChange(ANA) } }
-        val viewModel =
-            LessonPlayerViewModel(
-                lessonId = LESSON_ID,
-                studySessionId = null,
-                firstAnswer = null,
-                tapped = false,
-                store = LessonPlayerStore(api, cache),
-                cache = cache,
-                sessions = session,
-                choices = TodayChoices(drafts),
-                drafts = drafts,
-                saved = SavedStateHandle(),
-            )
+        val window = LessonPlayerWindow(api, folder)
+        val viewModel = window.viewModel
         rule.setContent {
             ZoonkTheme {
                 CompositionLocalProvider(
                     LocalSnackbarHostState provides SnackbarHostState(),
-                    LocalCodeSandbox provides CodeSandbox(openPage = { null }, scope = scope),
+                    LocalCodeSandbox provides CodeSandbox(openPage = { null }, scope = window.scope),
                     LocalPrivatePictures provides null,
                 ) {
                     val state by viewModel.state.collectAsState()
