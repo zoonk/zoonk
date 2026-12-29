@@ -12,10 +12,17 @@ import { pausedBlockTiming } from "./block-timing";
 import { keepBlockStory, withLiveAwards } from "./completion-story";
 import { type StudySessionRow } from "./study-session-access";
 
-function emptyStory({ id, kind }: Pick<StudySessionBlock, "id" | "kind">) {
+function emptyStory(block: StudySessionBlock) {
   return basicStory({
-    completionId: id,
-    opening: doneBeat({ brainPower: 0, completionId: id, correct: 0, taskKind: kind, total: 0 }),
+    completionId: block.id,
+    opening: doneBeat({
+      brainPower: 0,
+      completionId: block.id,
+      correct: 0,
+      easier: readBlockPayload(block).easyRoundId !== undefined,
+      taskKind: block.kind,
+      total: 0,
+    }),
   });
 }
 

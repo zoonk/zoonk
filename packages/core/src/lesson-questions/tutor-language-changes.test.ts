@@ -142,6 +142,11 @@ describe("a language learner's requests to their buddy", () => {
     }
 
     await expect(finishStudyBlock({ ...ids, input: {} })).resolves.toMatchObject({
+      completion: {
+        story: {
+          beats: expect.arrayContaining([expect.objectContaining({ easier: true, kind: "done" })]),
+        },
+      },
       status: "ready",
     });
 
