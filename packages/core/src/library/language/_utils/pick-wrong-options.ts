@@ -15,20 +15,30 @@ import {
   trimPunctuation,
 } from "@zoonk/utils/string";
 import { uniqueBy } from "@zoonk/utils/unique-by";
-import { createWordFinder } from "../../../language/words/find-words";
+import { usesWord } from "../../../language/words/find-words";
 import { fillBlankSentence } from "../../../player/contracts/check-answer";
 import { isSameText } from "./grammar-tip";
 import { listChatLines } from "./language-lesson-activities";
 import { type LessonScreen, orderLessonScreens } from "./lesson-order";
 import { type ChapterForms, listNames } from "./shown-forms";
 import { startAt } from "./start-at";
-import { isSameStem } from "./word-uses";
 
 const MAX_WRONG_OPTIONS = 3;
 const MAX_EXTRA_TILES = 3;
+const SHARED_STEM = 4;
 
 type Conversation = LanguageLessonActivities["conversation"];
 type Texts = readonly string[];
+
+/** Two forms of one word ("heiße" and "heißen"). */
+function isSameStem(one: string, other: string): boolean {
+  const [short = "", long = ""] = [one, other].toSorted(
+    (first, second) => first.length - second.length,
+  );
+
+  const stem = Math.min(short.length, SHARED_STEM);
+  return stem > 1 && long.startsWith(short.slice(0, stem));
+}
 
 function toKeys(texts: Texts): Set<string> {
   return new Set(texts.map((text) => normalizeDistractorKey(text)));
@@ -81,18 +91,6 @@ function pickTiles({
         ),
     )
     .slice(0, MAX_EXTRA_TILES);
-}
-
-function holds({
-  language,
-  line,
-  phrase,
-}: {
-  language: string;
-  line: string;
-  phrase: string;
-}): boolean {
-  return createWordFinder({ language, words: [{ text: phrase }] })(line).length > 0;
 }
 
 function pickPhrases({
@@ -274,8 +272,8 @@ function withPickedOptions({
         ...moment,
         candidates: [...phrases, ...chapterWords].filter(
           (word) =>
-            !holds({ language: targetLanguage, line: moment.answer, phrase: word }) &&
-            !holds({ language: targetLanguage, line: word, phrase: moment.answer }),
+            !usesWord({ language: targetLanguage, line: moment.answer, word }) &&
+            !usesWord({ language: targetLanguage, line: word, word: moment.answer }),
         ),
       }),
     })),

@@ -83,7 +83,7 @@ function findFootingProblems({ inputs, lesson }: LanguageLessonDraft): LessonPro
     ...listFirstLessonProblems(params),
     ...listLearnerNameProblems(params),
     ...listRomanizationProblems(params),
-    ...listUnusedWordProblems(lesson),
+    ...listUnusedWordProblems(params),
   ].map((problem) => ({ problem, screen: null, source: "check" }));
 }
 

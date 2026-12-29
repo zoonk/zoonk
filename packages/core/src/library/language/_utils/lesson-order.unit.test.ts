@@ -1,9 +1,9 @@
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import { type LanguageLessonPlace } from "@zoonk/ai/tasks/language/language-lesson-stage";
 import { describe, expect, it } from "vitest";
+import { usesWord } from "../../../language/words/find-words";
 import { languageLessonDraft } from "../_test-utils/language-lesson-draft";
 import { type LessonScreen, orderLessonScreens } from "./lesson-order";
-import { usesWord } from "./word-uses";
 
 const [WORD] = languageLessonDraft().words;
 const [SENTENCE] = languageLessonDraft().sentences;
@@ -92,7 +92,8 @@ describe(orderLessonScreens, () => {
 
       return "line" in screen
         ? WORDS.filter(
-            ({ word }, index) => usesWord({ line: screen.line.sentence, word }) && !met.has(index),
+            ({ word }, index) =>
+              usesWord({ language: "de", line: screen.line.sentence, word }) && !met.has(index),
           ).map(({ word }) => `${word} in ${screen.line.sentence}`)
         : [];
     });

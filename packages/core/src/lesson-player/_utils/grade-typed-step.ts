@@ -31,17 +31,21 @@ async function findTaughtForms(stepId: string): Promise<string[]> {
       lesson: {
         columns: {},
         with: {
-          sentences: { columns: {}, with: { sentence: { columns: { sentence: true } } } },
-          words: { columns: {}, with: { word: { columns: { word: true } } } },
+          sentences: {
+            columns: {},
+            with: { sentence: { columns: { romanization: true, sentence: true } } },
+          },
+          words: { columns: {}, with: { word: { columns: { romanization: true, word: true } } } },
         },
       },
     },
   });
 
   return [
-    ...(step?.lesson.sentences.map((row) => row.sentence.sentence) ?? []),
-    ...(step?.lesson.words.map((row) => row.word.word) ?? []),
-  ];
+    ...(step?.lesson.sentences.map(({ sentence }) => [sentence.sentence, sentence.romanization]) ??
+      []),
+    ...(step?.lesson.words.map(({ word }) => [word.word, word.romanization]) ?? []),
+  ].flatMap((forms) => forms.filter((form) => form !== null));
 }
 
 /**

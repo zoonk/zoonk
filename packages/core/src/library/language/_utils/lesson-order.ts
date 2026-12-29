@@ -5,13 +5,12 @@ import {
 } from "@zoonk/ai/tasks/language/language-lesson-stage";
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { segmentLearnerWords } from "@zoonk/utils/string";
+import { usesWord } from "../../../language/words/find-words";
 import { isSameText } from "./grammar-tip";
 import { type ChatName } from "./lesson-chats";
 import { listEnding } from "./lesson-ending";
 import { withRepeats } from "./lesson-repeats";
-import { listNames } from "./shown-forms";
 import { countBeginnerTiles, countTiles } from "./tile-romanizations";
-import { usesWord } from "./word-uses";
 
 type Sentence = LanguageLessonContent["sentences"][number];
 
@@ -65,9 +64,12 @@ class LessonOrder {
   }
 
   private needs(line: string): number[] {
-    const names = listNames(this.input.content);
-    const { words } = this.input.content;
-    return words.flatMap(({ word }, index) => (usesWord({ line, names, word }) ? [index] : []));
+    const { content, place } = this.input;
+    const language = place.targetLanguage;
+
+    return content.words.flatMap(({ word }, index) =>
+      usesWord({ language, line, word }) ? [index] : [],
+    );
   }
 
   private meet(index: number): void {

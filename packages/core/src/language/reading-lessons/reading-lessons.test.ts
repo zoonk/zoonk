@@ -243,12 +243,21 @@ describe("reading lessons", () => {
     ]);
   });
 
-  it("are never in the plan of someone whose level test showed they read the script", async () => {
+  it("leave the plan when a level test shows the learner reads the script, never for right answers in lessons", async () => {
     const { goal, plan, user } = await readingGoal("ru");
 
     await db
       .insert(tables.languageSkillLevels)
-      .values({ language: "ru", score: 1, skill: "reading", startScore: 1, userId: user.id });
+      .values({ language: "ru", score: 1, skill: "reading", startScore: 0, userId: user.id });
+
+    await refreshGoalPath({ goalId: goal.id });
+
+    await expect(readPath(plan.id)).resolves.toContain("Leitura 1");
+
+    await db
+      .update(tables.goals)
+      .set({ details: { ...(goal.details as object), skillLevels: { reading: "A2" } } })
+      .where(eq(tables.goals.id, goal.id));
 
     await refreshGoalPath({ goalId: goal.id });
 

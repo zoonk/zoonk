@@ -4,6 +4,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { usesNonLatinScript } from "@zoonk/utils/languages";
 import { hasNewScript } from "@zoonk/utils/reading-lessons";
 import { getStoredScript } from "@zoonk/utils/reading-script";
+import { getMeasuredSkillScore } from "../levels/skill-level-rules";
 import {
   type ReadingScripts,
   loadReadingScripts,
@@ -48,38 +49,41 @@ export function meetsNewScript({
 }
 
 /**
- * A reading score says the learner reads the script, except in a language read in two: it may have
- * been earned reading the other one.
+ * A level test shows its passages without their sounds, so one read at A2 or above says they read
+ * the script, whichever goal in the language it was for. Their reading score doesn't: lessons raise
+ * it with the sounds under every line, and it starts from what they said they can talk about. A
+ * language read in two scripts may have been tested in the other one.
  */
-async function scoredReading({ language, userId }: { language: string; userId: string }) {
+async function testShowedReading({ language, userId }: { language: string; userId: string }) {
   if (getStoredScript(language)) {
     return false;
   }
 
-  const reading = await db.query.languageSkillLevels.findFirst({
-    columns: { score: true },
-    where: { language, skill: "reading", userId },
+  const goals = await db.query.goals.findMany({
+    columns: { details: true },
+    where: { kind: "language", targetLanguage: language, userId },
   });
 
-  return (reading?.score ?? 0) >= READS_SCRIPT_SCORE;
+  return goals.some(
+    ({ details }) =>
+      isJsonObject(details) &&
+      (getMeasuredSkillScore(details, "reading") ?? 0) >= READS_SCRIPT_SCORE,
+  );
 }
 
 /**
  * Whether the learner reads the language as its lessons are written, so their plan has no reading
- * lessons: the script isn't new to them, they said they read it, or their level test showed it. GET
- * paths pass `scripts` from their cached fact; writes read them fresh.
+ * lessons: the script isn't new to them, they said they read it, or a level test showed it.
  */
 export async function knowsScript({
   goal,
-  scripts: known,
   userId,
 }: {
   goal: ScriptGoal;
-  scripts?: ReadingScripts;
   userId: string;
 }): Promise<boolean> {
   const { targetLanguage } = goal;
-  const scripts = known ?? (await loadReadingScripts(userId));
+  const scripts = await loadReadingScripts(userId);
 
   if (!targetLanguage || !meetsNewScript({ goal, scripts })) {
     return true;
@@ -87,6 +91,6 @@ export async function knowsScript({
 
   return (
     (isJsonObject(goal.details) && goal.details[READING_LESSONS_DETAIL] === "skipped") ||
-    scoredReading({ language: targetLanguage, userId })
+    testShowedReading({ language: targetLanguage, userId })
   );
 }
