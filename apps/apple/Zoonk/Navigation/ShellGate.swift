@@ -229,7 +229,7 @@ struct SignInGate: View {
             "Build my plan", tableName: "Navigation",
             comment: "Opens Today, where someone without an account starts a goal")
         }
-        .buttonStyle(.outline)
+        .quietAction()
       }
 
       Button {

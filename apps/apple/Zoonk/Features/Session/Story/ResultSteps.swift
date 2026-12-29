@@ -18,6 +18,8 @@ struct ResultStep: Identifiable {
   /// Drawn beside the steps where the screen has room for two panes (main's `beside`), so it isn't a
   /// step there.
   var beside = false
+  /// The step's main action, beside the quiet way on `skipLabel` names (main's `action`).
+  let action: Action?
   let skipLabel: LocalizedStringResource?
   /// The last step's own actions in place of the steps' final one while it asks something.
   var finalAction: AnyView?
@@ -32,15 +34,21 @@ struct ResultStep: Identifiable {
     let steps: [ResultStep]
   }
 
+  struct Action {
+    let label: LocalizedStringResource
+    let run: () -> Void
+  }
+
   init(
     id: String, title: LocalizedStringResource? = nil, beside: Bool = false,
-    layout: Layout = .list, skipLabel: LocalizedStringResource? = nil,
+    layout: Layout = .list, action: Action? = nil, skipLabel: LocalizedStringResource? = nil,
     finalAction: AnyView? = nil, inner: Inner? = nil,
     @ViewBuilder content: () -> some View
   ) {
     self.id = id
     self.title = title
     self.beside = beside
+    self.action = action
     self.skipLabel = skipLabel
     self.finalAction = finalAction
     self.inner = inner
@@ -413,6 +421,10 @@ struct ResultSteps<FinalAction: View, FinalOptions: View>: View {
           }
         } else {
           finalAction()
+        }
+
+        if let action = shown.action {
+          PracticeMainButton(title: action.label, action: action.run)
         }
       }
     }
