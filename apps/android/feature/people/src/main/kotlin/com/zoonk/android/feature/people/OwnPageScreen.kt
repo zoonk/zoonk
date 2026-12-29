@@ -152,7 +152,7 @@ internal fun rememberOwnPage(app: AppContainer): OwnPageViewModel {
             when (it) {
                 CvProblem.Nothing -> R.string.people_cv_nothing
                 CvProblem.Limited -> R.string.people_cv_limited
-                CvProblem.Failed -> R.string.people_save_failed
+                CvProblem.Failed -> R.string.people_cv_failed
             },
         )
     }

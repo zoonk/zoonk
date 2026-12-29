@@ -352,20 +352,20 @@ internal class OwnPageViewModel(
                 cvFollower.run.first {
                     it.status == GenerationRun.Status.Ready || it.failure == GenerationFailure.Generation || cvRun != generationId
                 }
-            if (cvRun == generationId) endCv(generationId, foundNothing = run.failure != null)
+            if (cvRun == generationId) endCv(generationId, run.cvProblem())
         }
     }
 
     /** The page keeps the wait on screen until what was read is drawn under it. */
     private suspend fun endCv(
         generationId: String,
-        foundNothing: Boolean,
+        problem: CvProblem?,
     ) {
         store.page.refresh()
         endedCv = generationId
         cvRun = null
         cvName = null
-        if (foundNothing) cvProblem.send(visit.number, CvProblem.Nothing)
+        problem?.let { cvProblem.send(visit.number, it) }
     }
 
     fun askForReview() {
@@ -398,6 +398,14 @@ internal object PageRow {
 internal enum class PageWork { Save, Remove }
 
 internal enum class CvProblem { Nothing, Limited, Failed }
+
+/** One read to its end with nothing in it says so; any other failure is ours. */
+private fun GenerationRun.cvProblem(): CvProblem? =
+    when {
+        failure == null -> null
+        failureReason == "contentValidationFailed" -> CvProblem.Nothing
+        else -> CvProblem.Failed
+    }
 
 /** What a refused change says, in the words of whatever was being changed. */
 internal val PageOutcome.words: Int

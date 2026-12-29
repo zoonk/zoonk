@@ -16,6 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -36,7 +37,9 @@ class OwnPageViewModelTest {
         AppCache(FakeSession(AuthenticatedSession("ana", "token", "local")), CoroutineScope(SupervisorJob() + dispatcher))
     private val generations =
         object : GenerationSource {
-            override fun events(id: String): Flow<GenerationEvent> = error("Not read here")
+            /** The run's own id says why it stopped. */
+            override fun events(id: String): Flow<GenerationEvent> =
+                flowOf(GenerationEvent(step = "workflowError", status = "error", reason = id))
 
             override suspend fun status(id: String) = error("Not read here")
         }
@@ -72,6 +75,7 @@ class OwnPageViewModelTest {
             assertEquals(0, published)
             assertFalse(pages.isPublishing)
             assertEquals(mapOf(PageRow.SEARCH to PageOutcome.Failed), pages.rowProblems)
+            assertEquals(PageOutcome.Failed, pages.problem)
             assertEquals(PageSheet.Publish, pages.sheet)
 
             publish()
@@ -176,5 +180,28 @@ class OwnPageViewModelTest {
             runCurrent()
             assertEquals(interest.title, pages.unsavedInterest.value)
             assertEquals(PageOutcome.Failed, pages.problem)
+        }
+
+    @Test
+    fun aPageThatWentPublicWhoseAnswerWasLostIsShared() =
+        runTest(dispatcher) {
+            pages.open(PageSheet.Publish)
+            publish()
+            runCurrent()
+            api.page = api.page.copy(state = OwnPage.State.PUBLIC)
+            api.refuse(ApiException(ApiError.Network))
+            runCurrent()
+            assertEquals(PageSheet.Share, pages.sheet)
+        }
+
+    @Test
+    fun aCvThatCouldNotBeReadIsNotAnEmptyOne() =
+        runTest(dispatcher) {
+            pages.followCv("contentValidationFailed")
+            runCurrent()
+            assertEquals(CvProblem.Nothing, pages.cvProblem.value)
+            pages.followCv("aiGenerationFailed")
+            runCurrent()
+            assertEquals(CvProblem.Failed, pages.cvProblem.value)
         }
 }
