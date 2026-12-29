@@ -85,12 +85,14 @@ fun setupWait(
     }
 }
 
-/** How long each kind's first lesson usually takes after its goal is made. */
-fun lessonOneSeconds(kind: PathGoal.Kind): Int =
-    when (kind) {
-        PathGoal.Kind.EXAM -> 240
-        else -> 120
-    }
+/** How long each kind's first lesson usually takes after its goal is made, or the guide's own estimate when that's longer. */
+fun lessonOneSeconds(
+    kind: PathGoal.Kind,
+    preparationMinutes: Long? = null,
+): Int {
+    val usual = if (kind == PathGoal.Kind.EXAM) 240 else 120
+    return maxOf(usual, (preparationMinutes ?: 0).toInt() * 60)
+}
 
 /** When the run began, on this device's clock; null until it reports its first step. */
 fun GenerationRun.startedAt(): Long? =

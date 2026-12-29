@@ -73,6 +73,38 @@ export async function isEasyRoundOver({
   return block !== undefined;
 }
 
+/**
+ * Whether the round was today's, finished or skipped: a learner who just said it's too hard is asked
+ * for nothing more that day.
+ */
+export async function hadEasyRoundToday({
+  client,
+  facts: { settings, today },
+  goal,
+}: {
+  client: StopClient;
+  facts: Pick<PathFacts, "settings" | "today">;
+  goal: Pick<Goal, "id">;
+}): Promise<boolean> {
+  const round = settings.easyRound;
+
+  if (!round) {
+    return false;
+  }
+
+  const block = await client.query.studySessionBlocks.findFirst({
+    columns: { id: true },
+    where: {
+      OR: [{ finishedOn: { eq: today } }, { session: { localDate: { eq: today } } }],
+      RAW: (row) => jsonAt(row.payload, ["easyRoundId"]).eq(round.id),
+      session: { goalId: goal.id },
+      status: { ne: "active" },
+    },
+  });
+
+  return block !== undefined;
+}
+
 /** The screens that only ask to recognize a line or to repeat one in view, the liveliest first. */
 const EASY_KINDS = ["listening", "spokenAnswer", "fillBlank", "translation"] as const;
 

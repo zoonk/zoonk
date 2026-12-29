@@ -169,6 +169,8 @@ const planSettingsSchema = z.object({
   focusParts: z.array(focusPartSchema).default([]),
   fullCourse: z.boolean().default(false),
   lessonRedos: z.array(lessonRedoSchema).optional(),
+  /** The level a language plan showed when its course's chapters were replaced, which it never shows less than. */
+  levelReached: z.string().optional(),
   mockReplan: z.object({ applied: z.boolean(), mockId: z.string() }).optional(),
   mocks: mocksSchema.prefault({}),
   /** A full mock put off until the stop `afterKey` names is over. */

@@ -60,7 +60,7 @@ function toNewSkills(band: BandReplacement, skillId: string): string[] {
  * Whether the graph taught the level, not a few of its chapters, such as a trip's: at least half of
  * the chapters the course had. A skill nobody had outlined was a chapter to come.
  */
-function teachesLevel(band: BandReplacement): boolean {
+export function teachesLevel(band: BandReplacement): boolean {
   const own = new Set([...band.oldChaptersBySkill.keys()].flatMap((id) => listKeys(band, id)));
   return own.size * 2 >= band.oldChapterIds.length;
 }
@@ -338,38 +338,4 @@ export function replaceBandInSettings({
     }),
     ...(deepenings && { deepenings: replaceDeepenings({ band, deepenings }) }),
   };
-}
-
-type Item = { chapterId: string | null; lessonId: string | null; status: string };
-
-const FINISHED = new Set(["done", "testedOut"]);
-
-/**
- * The new chapters a learner is past, since every old one they had in its place is over: known when
- * they finished any of it, and passed over when they had skipped it all.
- */
-export function listPassedChapters({
-  band,
-  items,
-}: {
-  band: BandReplacement;
-  items: readonly Item[];
-}): { chapter: NewBandChapter; status: "skipped" | "testedOut" }[] {
-  const byChapter = Map.groupBy(
-    items.filter((item) => item.lessonId),
-    (item) => item.chapterId,
-  );
-
-  return band.chapters.flatMap((chapter) => {
-    const own = [...band.replacedBy].flatMap(([key, chapterId]) =>
-      chapterId === chapter.chapterId ? (byChapter.get(key) ?? []) : [],
-    );
-
-    if (own.length === 0 || own.some((item) => item.status === "todo")) {
-      return [];
-    }
-
-    const status = own.some((item) => FINISHED.has(item.status)) ? "testedOut" : "skipped";
-    return [{ chapter, status }];
-  });
 }

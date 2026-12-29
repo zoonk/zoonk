@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import {
   studySessionBlockFixture,
@@ -10,6 +11,7 @@ import { freezeClock } from "../_test-utils/frozen-clock";
 import { lessonRunFixture } from "../lesson-player/_test-utils/lesson-run-fixture";
 import { type LessonStepAnswer } from "../lesson-player/contract";
 import { loadLessonScreens } from "../mistakes/load-lesson-screens";
+import { parsePlanSettings } from "../plans/path/plan-state";
 import { lessonQuestionItem } from "../sessions/_utils/lesson-question";
 import { showChoiceInBlock } from "../sessions/_utils/session-items";
 import { answerBlockScreen } from "../sessions/answer-block-screen";
@@ -272,6 +274,35 @@ describe("a language Review", () => {
     await expect(finishStudyBlock({ ...ids, input: {} })).resolves.toMatchObject({
       completion: { correct: 9, total: 9 },
     });
+  });
+
+  it("asks nothing more of a learner who had an easier round today", async () => {
+    freezeClock(PATH_NOW);
+    const { goal, plan } = await studiedLanguage(LESSONS);
+    const easyRound = { id: randomUUID(), title: "Renting a flat" };
+
+    const session = foundRow(
+      await db.query.studySessions.findFirst({ where: { goalId: goal.id } }),
+    );
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({ review: { questions: 10 } });
+
+    await Promise.all([
+      db
+        .update(tables.plans)
+        .set({ settings: { ...parsePlanSettings(plan.settings), easyRound } })
+        .where(eq(tables.plans.id, plan.id)),
+      studySessionBlockFixture({
+        completedAt: PATH_NOW,
+        finishedOn: PATH_TODAY,
+        kind: "review",
+        payload: { easyRoundId: easyRound.id },
+        sessionId: session.id,
+        status: "completed",
+      }),
+    ]);
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({ review: null });
   });
 
   it("waits while the lessons can't fill it", async () => {

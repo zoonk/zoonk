@@ -13,13 +13,14 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { revalidateCourseContent } from "../../../cache/revalidate-course-content";
 import { getCourseCacheTag, getCourseCurriculumCacheTag } from "../../../cache/tags";
 import { readCourseStart } from "../../../goals/course-start-details";
+import { readReachedLevel } from "../../../language/levels/reached-level";
 import { markPlansChanged } from "../../../learner/_utils/mark-learner-changed";
 import { type PlanGraph, parsePlanGraph, parsePlanSettings } from "../../../plans/path/plan-state";
 import { listCoursePlans, loadAddedSkills, loadOldChapters } from "./band-inputs";
+import { type PassedChapter, listPassedChapters } from "./passed-chapters";
 import {
   type BandReplacement,
   type NewBandChapter,
-  listPassedChapters,
   replaceBandInGraph,
   replaceBandInSettings,
   toNewEdge,
@@ -181,16 +182,18 @@ async function addPlanItems(
   }: {
     items: readonly { lessonId: string | null; position: number }[];
     planId: string;
-    rows: readonly { chapter: NewBandChapter; status: "skipped" | "testedOut" | "todo" }[];
+    rows: readonly (PassedChapter | { chapter: NewBandChapter; level?: never; status: "todo" })[];
   },
 ): Promise<void> {
   const planned = new Set(items.map((item) => item.lessonId));
   const last = Math.max(-1, ...items.map((item) => item.position));
 
   const added = rows
-    .flatMap(({ chapter, status }) => [
+    .flatMap(({ chapter, level, status }) => [
       ...chapter.lessons.map((lesson) => ({ chapter, lesson, status })),
-      ...(chapter.reading ? [{ chapter, lesson: chapter.reading, status: "todo" as const }] : []),
+      ...(chapter.reading
+        ? [{ chapter, lesson: chapter.reading, status: level ? status : ("todo" as const) }]
+        : []),
     ])
     .filter(({ lesson }) => !planned.has(lesson.id));
 
@@ -261,7 +264,10 @@ async function replaceInPlan(
     return;
   }
 
-  const next = replaceBandInSettings({ added, band, settings });
+  const next = {
+    ...replaceBandInSettings({ added, band, settings }),
+    levelReached: await readReachedLevel(tx, { graph: saved, planId: plan.id, settings }),
+  };
 
   const items = await tx.query.planItems.findMany({
     columns: { chapterId: true, lessonId: true, position: true, status: true },
