@@ -1,5 +1,5 @@
+import { MAX_SITUATION_LESSONS } from "@zoonk/ai/tasks/curriculum/_utils/skill-lessons";
 import { type CourseLevel, type GoalKind } from "@zoonk/db";
-import { apportion } from "@zoonk/utils/apportion";
 import { CEFR_LEVELS, parseCefrScore } from "@zoonk/utils/cefr";
 import { isJsonObject } from "@zoonk/utils/json";
 import {
@@ -15,36 +15,15 @@ import {
   type PlanSettings,
   type PlanState,
 } from "./plan-state";
-import { DEFAULT_LESSON_MINUTES } from "./plan-units";
-
-const MINUTES_PER_HOUR = 60;
-
-// About half of a level's study hours go to new lessons; practice and reviews take the rest.
-const LESSON_SHARE = 0.5;
-
-/** The most new lessons a band's hours could hold, which only a narrow gap to the aim ever reaches. */
-function getLessonCount(hours: number): number {
-  return Math.round((hours * MINUTES_PER_HOUR * LESSON_SHARE) / DEFAULT_LESSON_MINUTES);
-}
 
 const BAND_ORDER = [...new Set(Object.values(AIM_BANDS))];
 
-function getBandHours(band: CourseLevel): { from: number; to: number } {
-  const levels = CEFR_LEVELS.flatMap((level, score) => (AIM_BANDS[level] === band ? [score] : []));
-  const first = Math.min(...levels);
-
-  return { from: first > 0 ? getCefrHours(first - 1) : 0, to: getCefrHours(Math.max(...levels)) };
-}
-
 /** The band whose hours reach `hours`, so an aim of A2+ reaches into the intermediate band. */
 function getBandAt(hours: number): CourseLevel {
-  return BAND_ORDER.find((band) => getBandHours(band).to >= hours) ?? "advanced";
-}
+  const reaches = (band: CourseLevel) =>
+    CEFR_LEVELS.some((level, score) => AIM_BANDS[level] === band && getCefrHours(score) >= hours);
 
-/** The hours from the learner's level to the aim that fall in the band's own range. */
-function getStudiedHours({ aim, band, start }: { aim: number; band: CourseLevel; start: number }) {
-  const { from, to } = getBandHours(band);
-  return Math.max(0, Math.min(to, aim) - Math.max(from, start));
+  return BAND_ORDER.find((band) => reaches(band)) ?? "advanced";
 }
 
 /**
@@ -97,82 +76,28 @@ function listLeftOut({
   return { aboveAim: idsWhere(isAboveAim), covered: idsWhere(isCovered) };
 }
 
-function getGraphLessons(skill: PlanGraphSkill): number {
-  return skill.graphLessons ?? skill.lessons;
-}
-
 /**
- * A situation teaches what its skill graph says it takes, and a band's guided hours never stretch
- * it: those hours count practice, reviews and calls too, which every set already brings, and a
- * situation stretched to fill them gets padding lessons a learner doesn't need. The hours only
- * shrink a band when the learner's gap in it is narrower than its situations, such as A2+ to B1:
- * its open situations then share what the hours hold, by graph size, at least one apiece. A band
- * outside the learner's hours keeps its graph sizes.
+ * A situation teaches what its skill graph says it takes, up to a size a learner gets through before
+ * the next one: a graph written before that size could give one 25 lessons. A level's guided hours
+ * never stretch it, since they count practice, reviews and calls too. A topic a course outlines is
+ * its chapter, which stays whole.
  */
-function resize({
-  aim,
-  bandOf,
+function capSituations({
   graph,
-  leftOut,
   settledSkillIds,
-  start,
 }: {
-  aim: number;
-  bandOf: (skill: PlanGraphSkill) => CourseLevel;
   graph: PlanGraph;
-  leftOut: ReadonlySet<string>;
   settledSkillIds: ReadonlySet<string>;
-  start: number;
 }): PlanGraph {
-  const byBand = Map.groupBy(
-    graph.skills.filter((skill) => !leftOut.has(skill.skillId)),
-    bandOf,
-  );
-
-  const sized = new Map(
-    [...byBand].flatMap(([band, skills]) => {
-      const hours = getLessonCount(getStudiedHours({ aim, band, start }));
-
-      if (hours === 0) {
-        return [];
-      }
-
-      const open = skills.filter((skill) => !settledSkillIds.has(skill.skillId));
-      const own = open.map((skill) => getGraphLessons(skill));
-
-      const settled = skills.reduce(
-        (count, skill) => count + (settledSkillIds.has(skill.skillId) ? skill.lessons : 0),
-        0,
-      );
-
-      const sizes = apportion({
-        minimumOneIfPossible: true,
-        total: Math.max(
-          open.length,
-          Math.min(
-            hours - settled,
-            own.reduce((sum, lessons) => sum + lessons, 0),
-          ),
-        ),
-        weights: own,
-      });
-
-      return open.map((skill, index) => [skill.skillId, sizes[index] ?? 1] as const);
-    }),
-  );
-
   return {
     ...graph,
     skills: graph.skills.map((skill) => {
-      if (settledSkillIds.has(skill.skillId)) {
+      if (skill.outlined || settledSkillIds.has(skill.skillId)) {
         return skill;
       }
 
-      const { graphLessons: _graphLessons, ...rest } = skill;
-      const own = getGraphLessons(skill);
-      const lessons = sized.get(skill.skillId) ?? own;
-
-      return lessons === own ? { ...rest, lessons } : { ...rest, graphLessons: own, lessons };
+      const { graphLessons, ...rest } = skill;
+      return { ...rest, lessons: Math.min(graphLessons ?? skill.lessons, MAX_SITUATION_LESSONS) };
     }),
   };
 }
@@ -188,7 +113,7 @@ function markPastLevel({ covered, graph }: { covered: ReadonlySet<string>; graph
 
 /**
  * A language goal with an aim studies the situations from the learner's level up to the aim's
- * band, each at most the size its skill graph gives it (see `resize`). `graph` keeps every
+ * band, each at most the size its skill graph gives it (see `capSituations`). `graph` keeps every
  * situation for the plan to save, so a higher aim or a lower level later brings the rest back;
  * `planned` is what the plan lays out.
  */
@@ -196,7 +121,7 @@ export function sizeLanguageGraph({
   bands,
   currentLevel,
   goal,
-  graph,
+  graph: given,
   keepSkillIds = new Set(),
   settledSkillIds = new Set(),
   state,
@@ -219,8 +144,10 @@ export function sizeLanguageGraph({
   );
 
   if (goal.kind !== "language") {
-    return { graph, planned: graph };
+    return { graph: given, planned: given };
   }
+
+  const graph = capSituations({ graph: given, settledSkillIds });
 
   if (aimScore === null) {
     const unmarked = markPastLevel({ covered: new Set(), graph });
@@ -243,12 +170,7 @@ export function sizeLanguageGraph({
 
   const leftOut = new Set([...aboveAim, ...covered]);
 
-  const studied = start !== null && aim > start;
-
-  const sized = markPastLevel({
-    covered,
-    graph: studied ? resize({ aim, bandOf, graph, leftOut, settledSkillIds, start }) : graph,
-  });
+  const sized = markPastLevel({ covered, graph });
 
   return {
     graph: sized,

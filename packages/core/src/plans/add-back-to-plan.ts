@@ -5,6 +5,7 @@ import { withOnboardingMissions } from "../onboarding-missions/with-onboarding-m
 import { type OwnedPlan, findOwnedPlan } from "./_utils/owned-plan";
 import { type PlanContext } from "./_utils/plan-context";
 import { readPathItem } from "./path/build-path";
+import { dropMovedSkills } from "./path/chapter-moves";
 import { commitPath } from "./path/commit-path";
 import { computePath, hasSavedPath } from "./path/compute-path";
 import { applyPathEdit } from "./path/edit-path";
@@ -74,6 +75,29 @@ function includeLessons({
   };
 }
 
+/** A chapter the learner left out would leave the plan again on its next build. */
+function withoutLeftOutChapters({
+  skillIds,
+  state,
+}: {
+  skillIds: readonly string[];
+  state: PlanState;
+}): PlanState {
+  const { chapterMoves, ...settings } = state.settings;
+
+  return chapterMoves
+    ? {
+        ...state,
+        settings: {
+          ...settings,
+          chapterMoves: chapterMoves.flatMap((move) =>
+            move.to === "out" ? dropMovedSkills({ moves: [move], skillIds }) : [move],
+          ),
+        },
+      }
+    : state;
+}
+
 async function addItemsBack({
   context,
   itemKeys,
@@ -90,7 +114,15 @@ async function addItemsBack({
     ids.has(item.id) ? { ...item, completedAt: null, status: "todo" as const } : item,
   );
 
-  const restored = { ...context, items };
+  const restored = {
+    ...context,
+    items,
+    state: withoutLeftOutChapters({
+      skillIds: left.flatMap((item) => item.skillId ?? []),
+      state: context.state,
+    }),
+  };
+
   const planned = await computePath({ context: restored });
   const onPath = new Set(planned.built.items.map((item) => item.lessonId));
 
@@ -102,7 +134,7 @@ async function addItemsBack({
     leftOut.length > 0
       ? await computePath({
           context: restored,
-          state: includeLessons({ lessons: leftOut, state: context.state }),
+          state: includeLessons({ lessons: leftOut, state: restored.state }),
         })
       : planned;
 

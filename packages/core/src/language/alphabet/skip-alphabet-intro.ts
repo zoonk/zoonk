@@ -5,16 +5,15 @@ import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getGoalsCacheTag } from "../../cache/tags";
 import { findOwnedGoal } from "../../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
-import {
-  ALPHABET_INTRO_DETAIL,
-  readsNonLatinScript,
-} from "../../library/language/alphabet/alphabet-intro";
+import { refreshGoalPath } from "../../plans/refresh-goal-path";
 import { loadReadingScripts } from "../reading-script/_utils/reader-script";
+import { ALPHABET_INTRO_DETAIL, meetsNewScript } from "./knows-script";
 
 export type SkipAlphabetIntroResult = {
   status: "notFound" | "notLanguage" | "skipped" | "unauthorized";
 };
 
+/** The learner already reads the script, so the reading lessons they haven't done leave their plan. */
 export async function skipAlphabetIntro(goalId: string): Promise<SkipAlphabetIntroResult> {
   const owned = await findOwnedGoal(goalId);
 
@@ -39,11 +38,7 @@ export async function skipAlphabetIntro(goalId: string): Promise<SkipAlphabetInt
 
       if (
         current.kind !== "language" ||
-        !current.targetLanguage ||
-        !readsNonLatinScript({
-          language: current.targetLanguage,
-          scripts: await loadReadingScripts(userId, tx),
-        })
+        !meetsNewScript({ goal: current, scripts: await loadReadingScripts(userId, tx) })
       ) {
         return unchanged({ status: "notLanguage" } as const);
       }
@@ -65,6 +60,10 @@ export async function skipAlphabetIntro(goalId: string): Promise<SkipAlphabetInt
       return { status: "skipped" } as const;
     },
   );
+
+  if (result.status === "skipped") {
+    await refreshGoalPath({ goalId, keepsOpenUndo: true, onConflict: "yield" });
+  }
 
   revalidateCacheTags([getGoalsCacheTag(userId)]);
 

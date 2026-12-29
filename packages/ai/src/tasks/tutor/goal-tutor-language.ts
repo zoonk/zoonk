@@ -10,12 +10,15 @@ import { selectPromptVariants } from "../_utils/prompt-variants";
  */
 export function selectTutorLanguage({
   language,
+  languageGoal = false,
   practitioner = false,
   targetLanguage,
   template,
   variety,
 }: {
   language: string;
+  /** Its chapters are situations the learner can put in their own order. */
+  languageGoal?: boolean;
   practitioner?: boolean;
   targetLanguage?: string | null;
   template: string;
@@ -27,7 +30,7 @@ export function selectTutorLanguage({
 
   const selected = selectPromptVariants({
     template,
-    variants: { ...locales, general: !practitioner, practitioner, variety },
+    variants: { ...locales, general: !practitioner, language: languageGoal, practitioner, variety },
   });
 
   return fillPromptLanguages({

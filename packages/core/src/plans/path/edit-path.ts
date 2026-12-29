@@ -18,6 +18,8 @@ import { type PlanOperationError } from "../path/plan-operations";
 import { withPlanRetry } from "../plan-conflict";
 import { type PlanOperation } from "../plan-contract";
 import { type PathChangePreview, type PathChangeView } from "../plan-path-view-contract";
+import { getMovingSkillIds } from "./chapter-moves";
+import { readChaptersMoved } from "./chapters-moved";
 import { commitPath } from "./commit-path";
 import { computePath, getPathEffect } from "./compute-path";
 import { isVisiblePathChange, toPathChangeView } from "./path-change-view";
@@ -102,15 +104,31 @@ async function evaluatePathEdit({
     await ensureQuickBaseLessons({ goal: context.goal, state: applied.state });
   }
 
-  const computed = await computePath({ context, now, preview: !writes, state: applied.state });
+  const { operations: asked } = applied;
+
+  const computed = await computePath({
+    context,
+    movingSkillIds: getMovingSkillIds(asked),
+    now,
+    preview: !writes,
+    state: applied.state,
+  });
 
   const previousPath = before.built.items;
-  const { operations: asked } = applied;
+
+  const chapters = await readChaptersMoved({
+    after: computed.built,
+    before: before.built,
+    operations: asked,
+  });
 
   return {
     computed: {
       ...computed,
-      effect: getPathEffect({ built: computed.built, context, previousPath }),
+      effect: {
+        ...getPathEffect({ built: computed.built, context, previousPath }),
+        ...(chapters && { chapters }),
+      },
     },
     operations: asked,
     status: "evaluated" as const,

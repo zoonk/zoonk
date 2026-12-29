@@ -48498,6 +48498,14 @@
             ],
             "additionalProperties": false
           },
+          "chapters": {
+            "description": "For a change of the chapters' order: their titles. It can move no lesson in or out, so the lesson counts read zero",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PathChaptersMoved"
+              }
+            ]
+          },
           "lessonsAdded": {
             "type": "integer",
             "minimum": 0,
@@ -48519,6 +48527,38 @@
           "lessonsAdded",
           "lessonsRemoved",
           "topics"
+        ],
+        "additionalProperties": false
+      },
+      "PathChaptersMoved": {
+        "type": "object",
+        "properties": {
+          "next": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The chapters the learner studies next, in order"
+          },
+          "out": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The chapters that leave the plan"
+          },
+          "waiting": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The chapters that come later than they did: the one that was next, and those put off"
+          }
+        },
+        "required": [
+          "next",
+          "out",
+          "waiting"
         ],
         "additionalProperties": false
       },
@@ -49076,6 +49116,35 @@
           {
             "type": "object",
             "properties": {
+              "chapterId": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "addEasyRound"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "description": "The chapter it goes back over"
+              }
+            },
+            "required": [
+              "chapterId",
+              "id",
+              "kind",
+              "title"
+            ],
+            "additionalProperties": false,
+            "description": "Language goals only: a short round over the chapter the learner is in comes before any other stop. It only asks to recognize and repeat what the chapter's lessons already show"
+          },
+          {
+            "type": "object",
+            "properties": {
               "audience": {
                 "type": "string",
                 "enum": [
@@ -49242,6 +49311,58 @@
               "kind"
             ],
             "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "moveChapters"
+                ]
+              },
+              "moves": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "skillIds": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The plan's topics the chapter teaches"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "to": {
+                      "type": "string",
+                      "enum": [
+                        "next",
+                        "later",
+                        "out"
+                      ],
+                      "description": "next: before every other lesson to do. later: at the end of its level. out: not in the plan"
+                    }
+                  },
+                  "required": [
+                    "skillIds",
+                    "title",
+                    "to"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "moves"
+            ],
+            "additionalProperties": false,
+            "description": "Language goals only: moves whole chapters of the path, in the learner's order. Finished and started lessons stay where they are"
           },
           {
             "type": "object",
@@ -50894,7 +51015,7 @@
         "properties": {
           "alphabet": {
             "nullable": true,
-            "description": "The alphabet lesson of a language whose script isn't Latin, once written; null otherwise",
+            "description": "Where the learner is in the lessons that teach the language's script, which end the first chapters of a course from zero. Null when the script isn't new to them",
             "type": "object",
             "properties": {
               "canDo": {
@@ -50905,11 +51026,11 @@
                 "type": "string",
                 "format": "uuid",
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                "description": "Open it anytime to practice the letters"
+                "description": "The next reading lesson of the plan, or the last one studied when none is left"
               },
               "pending": {
                 "type": "boolean",
-                "description": "The learner's sessions still open with it: not finished, not skipped, and the level test didn't show they read the script"
+                "description": "The plan still has reading lessons to do. False for a learner who said they read the script or whose level test showed it, since their plan has none"
               },
               "title": {
                 "type": "string"

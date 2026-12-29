@@ -39,7 +39,13 @@ export function resolveRequestDay({ day, today }: { day: string; today: Date }):
 }
 
 export type Resolved =
-  | { dates?: string[]; datesLeftOut?: string[]; operation: PlanOperation }
+  | {
+      dates?: string[];
+      datesLeftOut?: string[];
+      /** Chapters the learner named that the plan doesn't have. */
+      leftOut?: string[];
+      operation: PlanOperation;
+    }
   | { reason: PlanChangeReason };
 
 export type Facts = {

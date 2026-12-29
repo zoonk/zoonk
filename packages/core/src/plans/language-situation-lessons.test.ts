@@ -1,6 +1,5 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
-import { plannedSkills } from "@zoonk/testing/fixtures/goals";
 import { lessonSkillFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
@@ -11,47 +10,13 @@ import { startCourseWithPlan } from "../goals/_test-utils/start-course-with-plan
 import { getPlanLevelLabel, listPlanLevels } from "../language/levels/plan-levels";
 import { addEnglishChapter } from "../library/curriculum/_test-utils/english-chapter";
 import { listSkillExtensions } from "../library/curriculum/skill-extensions";
-import { unplannedGoalFixture } from "./_test-utils/plan-library";
+import { languagePlanFixture } from "./_test-utils/language-plan";
 import { loadPlanScope } from "./_utils/plan-scope";
 import { changeGoalPath } from "./change-goal-plan";
-import { createGoalPath } from "./create-goal-plan";
 import { refreshGoalPath } from "./refresh-goal-path";
 
 function beginnerSkill() {
   return skillFixture({ cefrLevel: "A1", language: "pt", level: "beginner", targetLanguage: "en" });
-}
-
-async function aimedGoal({
-  courseId,
-  skills,
-}: {
-  courseId: string;
-  skills: { id: string; lessons: number; name: string }[];
-}) {
-  const user = await userFixture();
-
-  const { goal, plan } = await unplannedGoalFixture({
-    details: { level: "none", targetScore: "A2" },
-    kind: "language",
-    language: "pt",
-    primaryCourseId: courseId,
-    settings: { startDate: "2020-09-28", stopsAtAim: true },
-    targetLanguage: "en",
-    userId: user.id,
-  });
-
-  mockSession(user.id);
-
-  await createGoalPath({
-    goalId: goal.id,
-    graph: {
-      skills: plannedSkills(
-        skills.map((skill) => ({ ...skill, area: "English", courseIds: [courseId] })),
-      ),
-    },
-  });
-
-  return { goal, plan };
 }
 
 describe("a language situation's lessons, up to its size", () => {
@@ -63,14 +28,14 @@ describe("a language situation's lessons, up to its size", () => {
         { lessons: 6, teaches: [0] },
         { lessons: 6, teaches: [1] },
       ],
-      sizes: [12, 12],
+      sizes: [8, 8],
     },
     {
       chapters: [
-        { lessons: 14, teaches: [0] },
+        { lessons: 10, teaches: [0] },
         ...Array.from({ length: 4 }, () => ({ lessons: 4, teaches: [0, 1] })),
       ],
-      sizes: [10, 12],
+      sizes: [6, 8],
     },
   ])(
     "studies chapters two situations share without waiting on lessons nobody will write (sizes $sizes)",
@@ -95,7 +60,7 @@ describe("a language situation's lessons, up to its size", () => {
         name: skill.name,
       }));
 
-      const { goal, plan } = await aimedGoal({ courseId: course.id, skills });
+      const { goal, plan } = await languagePlanFixture({ courseId: course.id, situations: skills });
 
       const [items, extensions] = await Promise.all([
         db.query.planItems.findMany({ where: { kind: "lesson", planId: plan.id } }),
@@ -131,9 +96,9 @@ describe("a language situation's lessons, up to its size", () => {
       });
     }
 
-    const { goal, plan } = await aimedGoal({
+    const { goal, plan } = await languagePlanFixture({
       courseId: course.id,
-      skills: [{ id: skill.id, lessons: 10, name: skill.name }],
+      situations: [{ id: skill.id, lessons: 7, name: skill.name }],
     });
 
     await db
@@ -155,7 +120,7 @@ describe("a language situation's lessons, up to its size", () => {
 
     await db.transaction((tx) => awardLanguageLevelCertificates(tx, { finished: saved.items }));
 
-    expect(levels[0]).toMatchObject({ size: 10, studied: 10 });
+    expect(levels[0]).toMatchObject({ size: 7, studied: 7 });
     expect(getPlanLevelLabel(levels)).toBe("A1+");
 
     await expect(
@@ -170,23 +135,23 @@ describe("a language situation's lessons, up to its size", () => {
     const [first] = await Promise.all([
       addEnglishChapter({
         courseId: course.id,
-        lessons: 4,
+        lessons: 3,
         position: 0,
         skillIds: [skill.id],
         title: "A",
       }),
       addEnglishChapter({
         courseId: course.id,
-        lessons: 2,
+        lessons: 1,
         position: 1,
         skillIds: [skill.id],
         title: "B",
       }),
     ]);
 
-    const { goal, plan } = await aimedGoal({
+    const { goal, plan } = await languagePlanFixture({
       courseId: course.id,
-      skills: [{ id: skill.id, lessons: 12, name: skill.name }],
+      situations: [{ id: skill.id, lessons: 8, name: skill.name }],
     });
 
     const finished = await db.query.planItems.findMany({
@@ -213,7 +178,7 @@ describe("a language situation's lessons, up to its size", () => {
     const planned = items.reduce((sum, item) => sum + (item.lessonId ? 1 : (item.lessons ?? 0)), 0);
 
     expect(items.filter((item) => item.status === "done")).toHaveLength(2);
-    expect(planned).toBe(12);
+    expect(planned).toBe(8);
   });
 
   it("counts a lesson the learner finished after skipping the basics drops it", async () => {
@@ -235,7 +200,7 @@ describe("a language situation's lessons, up to its size", () => {
       }),
       addEnglishChapter({
         courseId: course.id,
-        lessons: 4,
+        lessons: 3,
         position: 1,
         skillIds: [skill.id],
         title: "B",
@@ -247,9 +212,9 @@ describe("a language situation's lessons, up to its size", () => {
       .set({ level: "intermediate" })
       .where(eq(tables.courseChapters.chapterId, next.id));
 
-    const { goal, plan } = await aimedGoal({
+    const { goal, plan } = await languagePlanFixture({
       courseId: course.id,
-      skills: [{ id: skill.id, lessons: 12, name: skill.name }],
+      situations: [{ id: skill.id, lessons: 8, name: skill.name }],
     });
 
     const first = foundRow(
@@ -266,7 +231,7 @@ describe("a language situation's lessons, up to its size", () => {
     await changeGoalPath({
       goalId: goal.id,
       input: {
-        operations: [{ areas: ["English"], kind: "setAreaStart", start: "pastBasics" }],
+        operations: [{ areas: ["Curso"], kind: "setAreaStart", start: "pastBasics" }],
         timeZone: "UTC",
       },
     });
@@ -275,7 +240,7 @@ describe("a language situation's lessons, up to its size", () => {
     const planned = items.reduce((sum, item) => sum + (item.lessonId ? 1 : (item.lessons ?? 0)), 0);
 
     expect(items.filter((item) => item.status === "done")).toHaveLength(1);
-    expect(planned).toBe(12);
+    expect(planned).toBe(8);
   });
 
   it("keeps a whole course chapter a learner starts from", async () => {

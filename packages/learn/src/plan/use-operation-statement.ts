@@ -7,6 +7,7 @@ import { useExtracted, useFormatter } from "next-intl";
 import { useFormatIsoDate } from "../_utils/iso-date";
 import { useTopicNames } from "../plan-diff/change-names";
 import { useAudienceSwitchWords } from "./audience-words";
+import { useChapterWords } from "./use-chapter-words";
 import { useActivityNames, useAreaNames } from "./use-operation-names";
 import { useStudyWords } from "./use-study-words";
 import { useWrittenCadenceWords } from "./written-cadence";
@@ -222,6 +223,7 @@ export function useOperationStatement() {
   const settingStatement = useSettingStatement();
   const followsGuide = useFollowsGuideSentence();
   const studyWords = useStudyWords();
+  const chapterWords = useChapterWords();
 
   return function operationStatement({
     document,
@@ -235,6 +237,7 @@ export function useOperationStatement() {
       dateStatement(operation) ??
       lessonsStatement(operation) ??
       settingStatement(operation) ??
+      chapterWords.statement(operation) ??
       studyWords.statement(operation) ??
       (operation.kind === "followNotice" ? followsGuide(document) : t("Your plan changed."))
     );

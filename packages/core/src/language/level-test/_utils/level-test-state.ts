@@ -8,8 +8,8 @@ import { type SpeechClip } from "../../../audio/speech-clip-contract";
 import { getSpeechClipKey } from "../../../audio/speech-clip-key";
 import { findRowsFixedSince } from "../../../content-fixes/fixed-since";
 import { findOwnedGoal } from "../../../learner/_utils/owned-goal";
-import { readsNonLatinScript } from "../../../library/language/alphabet/alphabet-intro";
 import { readGoalDetails } from "../../_utils/language-goal";
+import { readsNonLatinScript } from "../../alphabet/knows-script";
 import { inReaderScript } from "../../reading-script/_utils/in-reader-script";
 import { getReaderScript, loadReadingScripts } from "../../reading-script/_utils/reader-script";
 import {

@@ -236,6 +236,19 @@ private fun operationQuestion(op: PlanOp): String? =
             stringResource(if (op.skillIds.isEmpty()) R.string.plan_ask_remove_extras else R.string.plan_extra_offer_title)
         }
 
+        is PlanOp.MoveChapters -> {
+            when (destination(op)) {
+                "next" -> stringResource(R.string.plan_ask_chapters_next)
+                "later" -> stringResource(R.string.plan_ask_chapters_later)
+                "out" -> stringResource(R.string.plan_ask_chapters_out)
+                else -> null
+            }
+        }
+
+        is PlanOp.EasyRound -> {
+            stringResource(R.string.plan_ask_easy_round, op.chapter)
+        }
+
         else -> {
             null
         }
@@ -391,10 +404,28 @@ private fun operationStatement(op: PlanOp): String =
             )
         }
 
+        is PlanOp.MoveChapters -> {
+            stringResource(
+                when (destination(op)) {
+                    "next" -> R.string.plan_change_chapters_next
+                    "later" -> R.string.plan_change_chapters_later
+                    "out" -> R.string.plan_change_chapters_out
+                    else -> R.string.plan_change_changed
+                },
+            )
+        }
+
+        is PlanOp.EasyRound -> {
+            stringResource(R.string.plan_change_easy_round, op.chapter)
+        }
+
         PlanOp.Unknown -> {
             stringResource(R.string.plan_change_changed)
         }
     }
+
+/** Where the chapters go when all of them go one way; what comes next leads any other mix. */
+private fun destination(op: PlanOp.MoveChapters): String? = "next".takeIf { it in op.to } ?: op.to.distinct().singleOrNull()
 
 @Composable
 private fun activityList(activities: List<String>): String =

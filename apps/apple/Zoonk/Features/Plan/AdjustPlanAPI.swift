@@ -93,7 +93,14 @@ struct PlanEffect: Decodable, Equatable, Sendable {
     let before: String
   }
 
+  struct ChaptersMoved: Decodable, Equatable, Sendable {
+    let next: [String]
+    let out: [String]
+    let waiting: [String]
+  }
+
   var audience: AudienceMove?
+  var chapters: ChaptersMoved?
   let lessonsAdded: Int
   let lessonsRemoved: Int
   /// The topics the lessons are from.

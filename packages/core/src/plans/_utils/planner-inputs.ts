@@ -2,6 +2,7 @@ import "server-only";
 import { type CourseLevel, type Goal, db } from "@zoonk/db";
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { type ExamPicks } from "../../exams/choices/exam-choices";
+import { knowsScript } from "../../language/alphabet/knows-script";
 import { loadCurrentLanguageLevel } from "../../language/levels/current-language-level";
 import { loadSkillEvidence } from "../../learner/_utils/load-skill-claims";
 import { type LibrarySource, readSurvivorOf } from "../../learner/_utils/plan-library-rows";
@@ -167,7 +168,7 @@ export async function loadPlannerInputs({
     : loadPlannerExamFacts({ goal, graph, picks: examPicks });
 
   const [
-    lessons,
+    planned,
     prerequisites,
     readiness,
     exam,
@@ -177,9 +178,14 @@ export async function loadPlannerInputs({
     currentLanguageLevel,
     mockMisses,
     lessonOrders,
+    readsScript,
   ] = await Promise.all([
     loadGoalPlannerLessons({ blueprint: sources?.blueprint, goal, graph, userId }),
-    sources?.prerequisites ?? loadSkillPrerequisites(skillIds),
+    // A language's situations each stand on their own, so they follow the graph's order: an edge
+    // would hold one back behind every situation without any.
+    goal.kind === "language"
+      ? new Map<string, string[]>()
+      : (sources?.prerequisites ?? loadSkillPrerequisites(skillIds)),
     isExam ? loadReadiness({ now, skillIds, timeZone, userId }) : new Map<string, SkillReadiness>(),
     examFactsRead,
     examFactsRead.then(({ writtenSkillIds }) =>
@@ -201,7 +207,10 @@ export async function loadPlannerInputs({
     loadCurrentLanguageLevel({ ...goal, userId }, { forPlanning: true }),
     isExam ? loadPlanMockMisses({ goalId: goal.id, mockReplan, now }) : new Map<string, MockMiss>(),
     loadSkillLessonOrders(skillIds),
+    goal.kind === "language" ? knowsScript({ goal, userId }) : false,
   ]);
+
+  const lessons = readsScript ? planned.filter((lesson) => !lesson.reading) : planned;
 
   const { writtenSkillIds, ...examFacts } = exam;
 

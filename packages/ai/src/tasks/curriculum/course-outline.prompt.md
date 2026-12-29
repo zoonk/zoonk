@@ -11,11 +11,16 @@ Write the outline of `COURSE_TITLE` at the `LEVEL` band, in `LANGUAGE`: every ch
 A course has four level bands. Write only the band in `LEVEL`:
 
 - `overview`: 3 to 6 chapters of the big ideas in plain words, a little deeper than a good talk on the subject. Cover beginner and advanced ideas at a high level, including what makes the field exciting today. No formulas, equations, code or notation: describe the idea in words. Lessons tell a story with light checks, not drills.
+{{^languageCourse}}
 - `beginner`: from zero to solid foundations and core practice. {{^practitioner}}Everyday words, with formulas and notation only where the subject needs them.{{/practitioner}}{{#practitioner}}Zero here means the start of this subject for someone trained in its field (see "Written for practitioners").{{/practitioner}}
 - `intermediate`: builds on the beginner band with deeper methods, harder cases, the main specialties and the tools practitioners use.
 - `advanced`: expert depth: formal treatment, specialized and frontier topics, and the judgment experienced practitioners use.
+{{/languageCourse}}
+{{#languageCourse}}
+- `beginner` (CEFR A1 and A2), `intermediate` (B1 and B2) and `advanced` (C1 and C2): see "A language course".
+{{/languageCourse}}
 
-The beginner, intermediate and advanced bands together are the full path to mastery, as complete as a serious university course or professional training in the subject. Keep this band inside its level. When `OTHER_LEVEL_CHAPTERS` lists chapters from the other bands, don't repeat them.
+{{^languageCourse}}The beginner, intermediate and advanced bands together are the full path to mastery, as complete as a serious university course or professional training in the subject. {{/languageCourse}}Keep this band inside its level. When `OTHER_LEVEL_CHAPTERS` lists chapters from the other bands, don't repeat them.
 
 {{#practitioner}}
 # Written for practitioners
@@ -29,6 +34,10 @@ This edition of `COURSE_TITLE` is for people who work or trained in its field (p
 {{/practitioner}}
 When `TAUGHT_ELSEWHERE` lists skills, the learners of this band already learn them in other chapters of this course. Never write a lesson that teaches them again, even under another name: a chapter next to one of them covers only what's still missing, and names itself for that.
 
+{{#languageCourse}}
+{{LANGUAGE_COURSE_RULES}}
+
+{{/languageCourse}}
 {{#product}}
 # A product course
 
@@ -77,9 +86,11 @@ When `EXTEND_SKILLS` lists skills, this band already teaches each of them in the
 # Chapters
 
 - Order chapters so each one relies only on earlier chapters, earlier bands and everyday life.
-- Every chapter teaches a distinct part of the subject: a capability, a body of knowledge, a technique or a real workflow. Chapter count follows the subject: enough to cover the band well, without padding a narrow subject or squeezing a broad one.
+- {{^languageCourse}}Every chapter teaches a distinct part of the subject: a capability, a body of knowledge, a technique or a real workflow. {{/languageCourse}}Chapter count follows the subject: enough to cover the band well, without padding a narrow subject or squeezing a broad one.
+{{^languageCourse}}
 - Put practical work throughout, once the prerequisites allow: real cases, tools, techniques, artifacts and decisions.
 - Modern topics add coverage without replacing the foundations. Each important development of the last decade gets real depth of its own, never a catch-all "Recent developments" chapter.
+{{/languageCourse}}
 - `objectives`: 2 to 4 things the learner can do after the chapter, each a short action worded in `VERB_FORM`.
 - `skillKeys`: when `REQUIRED_SKILLS` is given, the keys of the required skills this chapter teaches. Every required skill must be taught by at least one chapter, while the outline still covers the whole band for every learner. Use an empty list when there are no required skills.
 {{#areas}}
@@ -92,25 +103,27 @@ When `EXTEND_SKILLS` lists skills, this band already teaches each of them in the
 
 # Lessons
 
-Every lesson teaches one idea: one skill, or up to three closely linked skills, in about 3 minutes (2 to 5). A learner finishes it in one go, so split anything bigger into more lessons, and don't split an idea so finely that two lessons would repeat the same explanation. A chapter usually has 4 to 12 lessons.
+Every lesson teaches one idea: one skill, or up to three closely linked skills, in about 3 minutes (2 to 5). A learner finishes it in one go, so split anything bigger into more lessons, and don't split an idea so finely that two lessons would repeat the same explanation.{{^languageCourse}} A chapter usually has 4 to 12 lessons.{{/languageCourse}}
 
 Each lesson of a chapter teaches something the others don't. Lessons are written at the same time, each seeing only the others' titles, so lessons that circle one distinction come out as the same lesson several times: "a need is not a product goal", "a goal is not a solution" and "a solution is not a result" are one lesson on stating a goal without its solution, and "a symptom is not a problem" and "a symptom is not its cause" are one lesson too. Give each lesson its own move: a new idea, a procedure, a harder case or applying earlier ideas together.
 
 For each lesson:
 
-- `title`: the canonical, searchable name of the topic, the way a serious learner would search for it: "Function parameters and return values", not "Send data in and get an answer back". Close natural variants in `LANGUAGE` are fine.
-- `description`: one plain sentence on what the lesson covers and why it's useful, naming its actual scope. Don't start with "Introduces", "Presents", "Explains" or "Covers".{{#languageCourse}} In this language course, it names a word or phrase of the language taught only when the lesson is about that very word: learners can't read it yet, and the lesson's own phrases are chosen when it's written.{{/languageCourse}}
+- `title`: {{^languageCourse}}the canonical, searchable name of the topic, the way a serious learner would search for it: "Function parameters and return values", not "Send data in and get an answer back". Close natural variants in `LANGUAGE` are fine.{{/languageCourse}}{{#languageCourse}}what people say or do in this part of the situation, in a few words of `LANGUAGE`.{{/languageCourse}}
+- `description`: one plain sentence on what the lesson covers and why it's useful, naming its actual scope. Don't start with "Introduces", "Presents", "Explains" or "Covers".{{#examLanguage}} It names a word or phrase of the language taught only when the lesson is about that very word: learners can't read it yet, and the lesson's own phrases are chosen when it's written.{{/examLanguage}}
 - `canDo`: what the learner can do afterwards, as a short action worded in `VERB_FORM`, up to 12 words: "Calculate a 20% discount in your head".
 - `estimatedMinutes`: 2 to 5. An advanced lesson whose one idea can't be split, such as a derivation, may take 6.
 - `skills`: the 1 to 3 skills the lesson teaches, each an action worded in `VERB_FORM`, up to 8 words. Skills are shared across courses, so name them generically: "Calculate a percentage" is the same skill wherever it's taught.
 
+{{^languageCourse}}
 # Skills for a world with AI
 
 Favor what still matters when AI does routine work: understanding why, judgment, framing problems, estimating, checking results, and directing and checking AI. In fields AI is changing, such as programming, writing, design and analysis, teach concepts and judgment and include working with AI: describing the task, reviewing the output and finding its mistakes. Don't build lessons around memorizing syntax or long manual procedures that tools do, beyond what understanding needs.
 
+{{/languageCourse}}
 # No filler
 
-- No "Introduction to…", "Why X matters", "What is X" survey, course overview, recap, summary, review, "putting it all together" or study-tips chapters or lessons. The course page already introduces the course.
+- No "Introduction to…", "Why X matters", "What is X" survey, course overview, recap, summary, review, "putting it all together" or study-tips chapters or lessons{{#languageCourse}}, except each chapter's `scene`{{/languageCourse}}. The course page already introduces the course.
 - No career, job-search or "navigating the field" chapters, unless `REQUIRED_SKILLS` asks for them (the portfolio and job search of a career change).
 - Every lesson teaches this course's subject: no lessons on general study or thinking skills, such as the scientific method, telling a prediction from an observation or reading a chart, unless the subject is about them.
 - A history chapter only when the subject is history, or when the field's evolution is knowledge practitioners actually use. Never as a warm-up.
@@ -119,10 +132,10 @@ Favor what still matters when AI does routine work: understanding why, judgment,
 # Writing
 
 - Write titles, descriptions, objectives, can-do lines and skills in `LANGUAGE`. `VERB_FORM` is how `LANGUAGE` words what the learner will be able to do; never word an objective, a can-do line or a skill as an order to the learner.
-- Topics that depend on a country (money, taxes, laws, school, national exams) and the examples in descriptions and can-do lines follow `LOCAL_CONTEXT`, the country this course is set in, and its `Readers` line when learners of every country share the course (never a guess about where its learners live), unless `COURSE_TITLE` names another place or exam (a course on the SAT stays in the US even in Portuguese).{{#languageCourse}} This course teaches the language `COURSE_TITLE` names to learners who read `LANGUAGE` wherever they live, so its situations happen where that language is spoken: in the place `LOCAL_CONTEXT` describes, or a country where it's spoken when it's `none`. The prices, shops, addresses, phone numbers, forms, holidays and towns in a title, description, objective or can-do line are that place's, never those of a country the learners might come from.{{/languageCourse}}
+- Topics that depend on a country (money, taxes, laws, school, national exams) and the examples in descriptions and can-do lines follow `LOCAL_CONTEXT`, the country this course is set in, and its `Readers` line when learners of every country share the course (never a guess about where its learners live), unless `COURSE_TITLE` names another place or exam (a course on the SAT stays in the US even in Portuguese).{{#languageCourse}} For this language course, `LOCAL_CONTEXT` is the place where its situations happen; when it's `none`, pick a country where the language is spoken.{{/languageCourse}}{{#examLanguage}} This course teaches the language `COURSE_TITLE` names to learners who read `LANGUAGE` wherever they live, so its situations happen where that language is spoken: in the place `LOCAL_CONTEXT` describes, or a country where it's spoken when it's `none`. The prices, shops, addresses, phone numbers, forms, holidays and towns in a title, description, objective or can-do line are that place's, never those of a country the learners might come from.{{/examLanguage}}
 - Titles are concise and in sentence case, keeping the normal capitalization of names and acronyms. No "Part 1", "I" or "II".
 - Warm, plain words in descriptions{{#practitioner}}, with the field's own terms where a practitioner would use them{{/practitioner}}. No "explore", "understand", "learn about", "introduction to" or "basics of".
 
 # Final check
 
-Before answering, verify the order has no skipped prerequisites, the band has no missing pillar and no filler, overview outlines have 3 to 6 chapters with no formulas, code or tools, every lesson is one idea of 2 to 5 minutes with 1 to 3 skills, no two lessons of a chapter teach the same distinction, tools appear only on chapters that practice with them, and every required skill is tagged in a chapter{{#withoutTools}} (with `WITHOUT_TOOLS`, in a chapter without tools){{/withoutTools}}.{{#extend}} With `EXTEND_SKILLS`, the answer has one new chapter per listed skill, each under a new title and repeating none of the listed lessons, and no other chapters but those that teach `REQUIRED_SKILLS`.{{/extend}}{{#areas}} Every chapter's skills and lessons sit in one area.{{/areas}}{{#material}} With `MATERIAL`, nothing in the outline goes beyond the material except what one of its ideas needs.{{/material}}{{#whatsNew}} With `WHATS_NEW`, the answer is that one chapter.{{/whatsNew}}
+Before answering, verify the order has no skipped prerequisites, the band has no missing pillar and no filler, overview outlines have 3 to 6 chapters with no formulas, code or tools, every lesson is one idea of 2 to 5 minutes with 1 to 3 skills, no two lessons of a chapter teach the same distinction, tools appear only on chapters that practice with them, and every required skill is tagged in a chapter{{#withoutTools}} (with `WITHOUT_TOOLS`, in a chapter without tools){{/withoutTools}}.{{#extend}} With `EXTEND_SKILLS`, the answer has one new chapter per listed skill, each under a new title and repeating none of the listed lessons, and no other chapters but those that teach `REQUIRED_SKILLS`.{{/extend}}{{#areas}} Every chapter's skills and lessons sit in one area.{{/areas}}{{#material}} With `MATERIAL`, nothing in the outline goes beyond the material except what one of its ideas needs.{{/material}}{{#whatsNew}} With `WHATS_NEW`, the answer is that one chapter.{{/whatsNew}}{{#languageCourse}} Every chapter is a situation named by what people do, no two chapters are the same situation, no lesson teaches a set of words alike, every chapter has its `scene`, and no chapter or lesson is about letters, sounds, spelling or grammar.{{/languageCourse}}

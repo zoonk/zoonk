@@ -84,6 +84,32 @@ function listReviewedLessons({
 }
 
 /**
+ * Lessons' own screens as choices, written by no one. `seed` decides which come first, so asking
+ * about the same lessons again brings others.
+ */
+export async function loadLessonQuestions({
+  count,
+  exceptWordIds = new Set(),
+  goal,
+  lessonIds,
+  seed,
+}: {
+  count: number;
+  exceptWordIds?: ReadonlySet<string>;
+  goal: Goal;
+  lessonIds: readonly string[];
+  seed: string;
+}): Promise<LessonQuestion[]> {
+  const written = writeLanguageQuestions(await loadTaughtSteps({ goal, lessonIds })).filter(
+    ({ wordId }) => !wordId || !exceptWordIds.has(wordId),
+  );
+
+  return pickLanguageQuestions({ count, questions: seededShuffle(written, seed) }).map(
+    ({ question }) => question,
+  );
+}
+
+/**
  * A language Review's questions, made of what the learner's finished lessons taught and written by
  * no one: their own sentences, blanks, words and letters as choices. The day decides which of a
  * lesson's come first, so the next Review of the same lesson asks others.
@@ -109,12 +135,11 @@ export async function loadLanguageReview({
     return [];
   }
 
-  const written = writeLanguageQuestions(await loadTaughtSteps({ goal, lessonIds })).filter(
-    ({ wordId }) => !wordId || !exceptWordIds.has(wordId),
-  );
-
-  return pickLanguageQuestions({
+  return loadLessonQuestions({
     count,
-    questions: seededShuffle(written, `${goal.id}:${facts.today.toISOString()}`),
-  }).map(({ question }) => question);
+    exceptWordIds,
+    goal,
+    lessonIds,
+    seed: `${goal.id}:${facts.today.toISOString()}`,
+  });
 }

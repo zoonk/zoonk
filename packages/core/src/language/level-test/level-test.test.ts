@@ -23,6 +23,7 @@ import {
 import { mockSession } from "../../_test-utils/mock-session";
 import { tapInLevelTest } from "../../_test-utils/shown-choice";
 import { analytics } from "../../_test-utils/test-boundaries";
+import { uniqueLanguage } from "../../_test-utils/unique-language";
 import * as ownedGoalFact from "../../learner/facts/owned-goal";
 import { decidePathChange } from "../../plans/path/decide-path-change";
 import { skipAlphabetIntro } from "../alphabet/skip-alphabet-intro";
@@ -564,7 +565,7 @@ describe("a post-start level test", () => {
   it("opens one attempt, seeds a retake from lessons, and preserves the prior result", async () => {
     const { goal, user } = await languageGoalFixture();
     const levels = { level: "none" };
-    const pair = { language: `x${crypto.randomUUID().slice(0, 8)}`, targetLanguage: "ja" };
+    const pair = { language: uniqueLanguage(), targetLanguage: "ja" };
 
     await Promise.all([
       db
@@ -774,7 +775,7 @@ describe("a post-start level test", () => {
 
   it("can confirm a missed level on a later day after its shared bank is replenished", async () => {
     const { goal, skills, user } = await languageGoalFixture();
-    const pair = { language: `x${crypto.randomUUID().slice(0, 8)}`, targetLanguage: "ja" };
+    const pair = { language: uniqueLanguage(), targetLanguage: "ja" };
 
     await Promise.all([
       db
@@ -875,7 +876,7 @@ describe("a post-start level test", () => {
   it("skips only fully tagged lessons and keeps both shown session blocks and Undo", async () => {
     const { goal, items, lessons, skills, user } = await languageGoalFixture();
 
-    const pair = { language: `x${crypto.randomUUID().slice(0, 8)}`, targetLanguage: "ja" };
+    const pair = { language: uniqueLanguage(), targetLanguage: "ja" };
 
     const [low, mixed, high] = skills;
     const [lowLesson, mixedLesson] = lessons;

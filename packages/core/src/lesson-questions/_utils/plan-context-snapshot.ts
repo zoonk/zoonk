@@ -11,6 +11,8 @@ import { getLibraryCourse } from "../../library/courses/get-library-course";
 import { notebookOf, visibleMistakeWhere } from "../../mistakes/_utils/visible-mistake";
 import { readMistakeSnapshot } from "../../mistakes/mistake-snapshot";
 import { loadNotebookSkillIds } from "../../mistakes/notebook-skills";
+import { type PlanChapter, listPlanChapters } from "../../plans/_utils/plan-chapters";
+import { loadPlanContext } from "../../plans/_utils/plan-context";
 import { getGoalPath } from "../../plans/get-goal-plan";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { type PlanPathView } from "../../plans/plan-path-view-contract";
@@ -81,6 +83,22 @@ async function loadCourse({
     },
     ownCourse: course.visibility === "private",
   };
+}
+
+/** Read as a move finds them, so every title the buddy sees is one it can pass on. */
+async function loadMovableChapters(goal: Goal): Promise<PlanScopeContext["chapters"]> {
+  const context = await loadPlanContext({ goal });
+
+  if (!context) {
+    return undefined;
+  }
+
+  const chapters = await listPlanChapters(context);
+
+  const titlesOf = (place: PlanChapter["place"]) =>
+    chapters.filter((chapter) => chapter.place === place).map((chapter) => chapter.title);
+
+  return { ahead: titlesOf("ahead"), easier: titlesOf("easier"), leftOut: titlesOf("leftOut") };
 }
 
 function toSetup(plan: PlanPathView): NonNullable<PlanScopeContext["setup"]> {
@@ -231,13 +249,14 @@ export async function buildPlanContextSnapshot(
 
   const scope = { activeGoal: activeGoalId === goal.id };
 
-  const [{ country: sourceCountry, course, ownCourse }, day, mistakes, exam, cutoff] =
+  const [{ country: sourceCountry, course, ownCourse }, day, mistakes, exam, cutoff, chapters] =
     await Promise.all([
       loadCourse({ goal, plan }),
       loadPlanDayContext({ goal, plan, scope }),
       loadRecentMistakes(goal),
       loadExamNoticeFacts(goal, { blueprint: countries.blueprint }),
       loadGoalCutoff(goal),
+      goal.kind === "language" ? loadMovableChapters(goal) : undefined,
     ]);
 
   const contentCountry = toContentCountryName({
@@ -247,6 +266,7 @@ export async function buildPlanContextSnapshot(
   });
 
   return {
+    ...(chapters && { chapters }),
     course,
     ...day,
     exam,
