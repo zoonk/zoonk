@@ -126,7 +126,9 @@ fun SignInGate(
             StopMessage(R.drawable.ic_lock, title, description, Modifier.taskColumn().padding(vertical = 24.dp), Modifier.pageTitle())
         }
     } else {
-        GateMessage(stringResource(page.title), page.description?.let { stringResource(it) }, padding, ways) {
+        // One line at most: the gate's own, or else the page's.
+        val line = if (description == null) page.description?.let { stringResource(it) } else null
+        GateMessage(stringResource(page.title), line, padding, ways) {
             intro?.invoke()
             EmptyState(title = title, description = description, icon = R.drawable.ic_lock)
         }

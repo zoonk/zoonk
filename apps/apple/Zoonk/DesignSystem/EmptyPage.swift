@@ -17,6 +17,7 @@ struct EmptyPage<Content: View>: View {
       Section {
         content
           .listRowSeparator(.hidden)
+          .listBlock()
       }
     }
     .lonePage()
@@ -32,15 +33,19 @@ struct EmptyMessage<Line: View>: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 4) {
-      Label {
-        title.accessibilityAddTraits(.isHeader)
-      } icon: {
-        Image(systemName: systemImage)
-      }
-      .labelStyle(StateLabelStyle())
+      Image(systemName: systemImage)
+        .typeStyle(.section)
+        .foregroundStyle(.mutedForeground)
+        .accessibilityHidden(true)
+        .padding(.bottom, 8)
+
+      title
+        .typeStyle(.sectionTitle)
+        .foregroundStyle(Color(.foreground))
+        .accessibilityAddTraits(.isHeader)
 
       line
-        .typeStyle(.body)
+        .typeStyle(.note)
         .foregroundStyle(.mutedForeground)
     }
     .frame(maxWidth: 384, alignment: .leading)

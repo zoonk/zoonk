@@ -3174,11 +3174,6 @@ msgctxt "Iqgfb9"
 msgid "Quick explanation"
 msgstr "クイック解説"
 
-#: src/today/today-page.tsx
-msgctxt "NXFDdl"
-msgid "Your next lessons, reviews and practice for your goal."
-msgstr "目標に向けた次のレッスン、復習、練習。"
-
 #: src/today/today-setup.tsx
 msgctxt "TZTNNl"
 msgid "See your result"

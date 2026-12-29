@@ -190,7 +190,7 @@ fun TodayScreen(
                         ask = GateAsk.LogInAgain,
                         navigator,
                         padding,
-                        page = GatePage(R.string.today_title, R.string.gate_today_description),
+                        page = GatePage(R.string.today_title),
                     )
                 }
 

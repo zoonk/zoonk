@@ -35,8 +35,6 @@
     <!-- Under the title: what they had before keeps going once they create an account. -->
     <string name="gate_create_account_description">Your plan and progress come with you.</string>
     <string name="gate_log_in">Log in</string>
-    <!-- What Today is for, under its title and above the way to log back in after a session ended. -->
-    <string name="gate_today_description">Your next lessons, reviews and practice for your goal.</string>
     <!-- What the plan shows, under its title until it can open. -->
     <string name="gate_plan_description">What you’ll study until your goal, and what it covers.</string>
     <!-- Title shown instead of the buddy's page to someone logged out. -->

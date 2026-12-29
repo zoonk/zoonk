@@ -25,13 +25,7 @@ struct TodayScreen: View {
     case .signedOut(sessionEnded: true):
       // The plan is still in the account, so this leads back to it instead of a first goal built
       // again as a guest.
-      SignInGate(
-        ask: .logInAgain,
-        page: .init(
-          TodayTitle.today,
-          LocalizedStringResource(
-            "Your next lessons, reviews and practice for your goal.", table: "Today",
-            comment: "What Today is for, above the way to log back in after a session ended")))
+      SignInGate(ask: .logInAgain, page: .init(TodayTitle.today))
     case .signedOut(sessionEnded: false):
       // Signed out, Today is the app's front door, as main's home page is the web's.
       TodayStartGoal(isVisitor: true)

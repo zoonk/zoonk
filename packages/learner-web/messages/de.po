@@ -3174,11 +3174,6 @@ msgctxt "Iqgfb9"
 msgid "Quick explanation"
 msgstr "Kurze Erklärung"
 
-#: src/today/today-page.tsx
-msgctxt "NXFDdl"
-msgid "Your next lessons, reviews and practice for your goal."
-msgstr "Deine nächsten Lektionen, Wiederholungen und Übungen für dein Ziel."
-
 #: src/today/today-setup.tsx
 msgctxt "TZTNNl"
 msgid "See your result"

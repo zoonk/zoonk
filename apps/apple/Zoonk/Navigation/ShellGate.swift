@@ -235,7 +235,7 @@ struct SignInGate: View {
     let title: LocalizedStringResource
     let description: LocalizedStringResource?
 
-    init(_ title: LocalizedStringResource, _ description: LocalizedStringResource?) {
+    init(_ title: LocalizedStringResource, _ description: LocalizedStringResource? = nil) {
       self.title = title
       self.description = description
     }
@@ -289,7 +289,10 @@ struct SignInGate: View {
   var body: some View {
     Group {
       if let page {
-        EmptyPage(title: page.title, description: page.description.map { Text($0) }) {
+        // One line at most: the gate's own, or else the page's.
+        EmptyPage(
+          title: page.title, description: ask == .logIn ? page.description.map { Text($0) } : nil
+        ) {
           EmptyMessage(title: title, systemImage: "lock") { line }
         }
       } else {

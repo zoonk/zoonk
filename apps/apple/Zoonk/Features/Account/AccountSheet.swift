@@ -241,7 +241,8 @@ struct AccountSheet: View {
       .toolbarTitleDisplayMode(.inline)
       // A deleted account leaves nothing to go back to: its page has Done.
       .navigationBarBackButtonHidden(
-        isBeside && isSection || destination.isDeletion && session.account == nil)
+        isBeside && isSection || destination.isDeletion && session.account == nil
+      )
       .toolbar {
         if isBeside, isSection {
           ToolbarItem(placement: .topBarTrailing) {

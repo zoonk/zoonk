@@ -37,7 +37,7 @@ extension StateMessage where Line == EmptyView {
 }
 
 /// The state's one mark over its title, in place of the system's larger pair.
-struct StateLabelStyle: LabelStyle {
+private struct StateLabelStyle: LabelStyle {
   func makeBody(configuration: Configuration) -> some View {
     VStack(alignment: .leading, spacing: 12) {
       configuration.icon
