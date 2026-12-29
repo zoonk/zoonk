@@ -188,7 +188,7 @@ test.describe("Course certificates", () => {
     }
   });
 
-  test("leaving Plan during a claim keeps Today open and the certificate unshown", async ({
+  test("leaving All stages during a claim keeps Today open and the certificate unshown", async ({
     noProgressUser,
     userWithoutProgress: page,
   }) => {
@@ -220,7 +220,7 @@ test.describe("Course certificates", () => {
   });
 });
 
-test("a finished goal offers its next level from Today and the Plan", async ({
+test("a finished goal offers its next level from Today and at the end of its stages", async ({
   browser,
   noProgressUser,
   userWithoutProgress: page,
@@ -249,7 +249,6 @@ test("a finished goal offers its next level from Today and the Plan", async ({
   ).toBeVisible();
 
   await expect(page.getByRole("button", { name: "Adjust plan" })).toBeHidden();
-  await expect(page.getByText("For professionals", { exact: true })).toBeHidden();
   await expect(other.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
 
   const keepGoing = other.getByRole("button", { exact: true, name: "Keep going" });

@@ -1,6 +1,6 @@
 import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
 import { cn } from "@zoonk/ui/lib/utils";
-import { useId } from "react";
+import { createContext, use, useId } from "react";
 
 const SMALL_WIDTH = 96;
 const LARGE_WIDTH = 256;
@@ -40,15 +40,55 @@ const INK_FROM_BRIGHTEST = {
   small: "0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.4 0 0 1.6 0",
 } as const;
 
+type DrawingSize = keyof typeof INK_FROM_BRIGHTEST;
+
+function LineFilter({ id, size }: { id: string; size: DrawingSize }) {
+  return (
+    <filter colorInterpolationFilters="sRGB" height="1" id={id} width="1" x="0" y="0">
+      <feColorMatrix in="SourceGraphic" result="red" values={CHANNELS.red} />
+      <feColorMatrix in="SourceGraphic" result="green" values={CHANNELS.green} />
+      <feColorMatrix in="SourceGraphic" result="blue" values={CHANNELS.blue} />
+      <feBlend in="red" in2="green" mode="lighten" result="red-green" />
+      <feBlend in="red-green" in2="blue" mode="lighten" />
+      <feColorMatrix result="ink" values={INK_FROM_BRIGHTEST[size]} />
+      <feFlood floodColor="currentColor" />
+      <feComposite in2="ink" operator="in" />
+    </filter>
+  );
+}
+
+/** The filter a long list's small drawings share, so each doesn't carry a copy. */
+const SharedLineFilter = createContext<string | null>(null);
+
+function useFilterId() {
+  return `line-${useId().replaceAll(/[^\w-]/gu, "")}`;
+}
+
+/** Around a long list of small line drawings, whose ink is the text color where this sits. */
+export function LineDrawings({ children }: { children: React.ReactNode }) {
+  const id = useFilterId();
+
+  return (
+    <SharedLineFilter value={id}>
+      <svg aria-hidden="true" className="absolute" focusable="false" height="0" width="0">
+        <LineFilter id={id} size="small" />
+      </svg>
+      {children}
+    </SharedLineFilter>
+  );
+}
+
 /**
  * The same picture as a line drawing in the text color. A browser filters a picture after shrinking
  * it, when each line has already mixed with the fill beside it; reading the brightest channel keeps
- * those lines whole at a row's size. The filter is in the picture's own `svg`, so the colored one
- * never shows first.
+ * those lines whole at a row's size. The filter comes before its picture in the page, so the colored
+ * one never shows first.
  */
 export function LessonIconDrawing({ className, icon, size }: IconProps) {
   const isLarge = size > SMALL_WIDTH / 2;
-  const id = `line-${useId().replaceAll(/[^\w-]/gu, "")}`;
+  const ownId = useFilterId();
+  const sharedId = use(SharedLineFilter);
+  const id = isLarge || !sharedId ? ownId : sharedId;
 
   return (
     <svg
@@ -60,16 +100,7 @@ export function LessonIconDrawing({ className, icon, size }: IconProps) {
       viewBox={`0 0 ${LARGE_WIDTH} ${LARGE_WIDTH}`}
       width={size}
     >
-      <filter colorInterpolationFilters="sRGB" height="1" id={id} width="1" x="0" y="0">
-        <feColorMatrix in="SourceGraphic" result="red" values={CHANNELS.red} />
-        <feColorMatrix in="SourceGraphic" result="green" values={CHANNELS.green} />
-        <feColorMatrix in="SourceGraphic" result="blue" values={CHANNELS.blue} />
-        <feBlend in="red" in2="green" mode="lighten" result="red-green" />
-        <feBlend in="red-green" in2="blue" mode="lighten" />
-        <feColorMatrix result="ink" values={INK_FROM_BRIGHTEST[isLarge ? "large" : "small"]} />
-        <feFlood floodColor="currentColor" />
-        <feComposite in2="ink" operator="in" />
-      </filter>
+      {id === ownId && <LineFilter id={id} size={isLarge ? "large" : "small"} />}
       <image
         filter={`url(#${id})`}
         height={LARGE_WIDTH}

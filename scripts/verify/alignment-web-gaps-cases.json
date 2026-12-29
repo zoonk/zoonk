@@ -107,21 +107,21 @@
         "text": "4 lessons"
       },
       {
-        "id": "journey-path.0.0.label0",
-        "piece": "journey-path",
+        "id": "stage-list.0.0.label0",
+        "piece": "stage-list",
         "part": "label",
-        "group": "journey-path.0",
-        "row": "journey-path.0.0",
+        "group": "stage-list.0",
+        "row": "stage-list.0.0",
         "bounds": [52, 229, 47.078125, 20],
         "ink": [52, 230, 47.078125, 18],
         "text": "Stage 1"
       },
       {
-        "id": "journey-path.0.0.value0",
-        "piece": "journey-path",
+        "id": "stage-list.0.0.value0",
+        "piece": "stage-list",
         "part": "value",
-        "group": "journey-path.0",
-        "row": "journey-path.0.0",
+        "group": "stage-list.0",
+        "row": "stage-list.0.0",
         "bounds": [296.265625, 231, 49.734375, 16],
         "ink": [296.265625, 231, 49.734375, 16],
         "text": "2 of 10"

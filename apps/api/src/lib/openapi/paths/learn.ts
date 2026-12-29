@@ -4,6 +4,10 @@ import {
   todayStudySessionInputSchema,
 } from "@zoonk/core/sessions/contract";
 import { pickedStageSchema } from "@zoonk/core/view-models/learn/learn-contract";
+import {
+  practiceInputSchema,
+  practiceViewSchema,
+} from "@zoonk/core/view-models/practice/practice-contract";
 import { studySessionErrorCodes } from "../../study-session-errors";
 import { todayErrorCodes } from "../../today-errors";
 import { learnResponseSchema } from "../schemas/learn";
@@ -70,6 +74,19 @@ export const learnPaths = {
         ),
       },
       summary: "Get Learn",
+    },
+  },
+  "/practice": {
+    get: {
+      description:
+        "What the learner can practice besides what comes next, each with how much its page holds: mistakes, a mock exam for an exam, calls for a language, past lessons and mind maps. The current goal is used when none is named. It only reads.",
+      operationId: "getPractice",
+      requestParams: { query: practiceInputSchema },
+      responses: {
+        "200": jsonResponse(practiceViewSchema, "Practice"),
+        ...authenticatedResourceErrors,
+      },
+      summary: "Get Practice",
     },
   },
 };

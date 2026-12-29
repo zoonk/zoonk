@@ -90,7 +90,13 @@ const stageFields = {
   lessonsDone: countSchema.meta({ description: "Lessons studied or known" }),
   lessonsTotal: countSchema.meta({ description: "Without the skipped ones" }),
   picture: lessonIconSchema,
-  subject: z.string().nullable().meta({ description: "An exam's subject; null otherwise" }),
+  subject: z
+    .string()
+    .nullable()
+    .meta({
+      description:
+        "An exam's subject, or a module of a plan with several, only among all of a goal's stages; null otherwise",
+    }),
   title: titleSchema,
 };
 
@@ -130,7 +136,8 @@ export const goalStagesSchema = z
         z.object({ name: z.string(), progress: lessonShareSchema }).meta({ id: "SubjectShare" }),
       )
       .meta({
-        description: "An exam's subjects, as `stages` names them; empty for every other goal",
+        description:
+          "An exam's subjects, or the modules of a plan with several, as `stages` names them; empty for a plan about one thing",
       }),
   })
   .meta({ id: "GoalStages" });

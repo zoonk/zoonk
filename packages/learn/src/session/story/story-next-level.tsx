@@ -4,7 +4,7 @@ import { type NextLevelOffer } from "@zoonk/core/goals/next-level-offer-contract
 import { useExtracted } from "next-intl";
 import { StageKicker, StageLabel, StageObject, StageTitle } from "../../_components/stage";
 import { type LineStop, StopsLine } from "../../_components/stops-line";
-import { RelatedCourses } from "../../journey/related-courses";
+import { RelatedCourses } from "../../stages/related-courses";
 
 type RelatedOffer = Extract<NextLevelOffer, { kind: "related" }>;
 

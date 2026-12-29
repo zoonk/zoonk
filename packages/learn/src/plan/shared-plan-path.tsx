@@ -1,132 +1,19 @@
 "use client";
 
 import { type PathLinkOutline } from "@zoonk/core/plans/plan-link-contract";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-  FoldChevron,
-} from "@zoonk/ui/components/collapsible";
-import { useExtracted } from "next-intl";
-import {
-  LIST_ROW_INTERACTIVE_CLASS,
-  ListGroup,
-  ListRow,
-  ListRowBody,
-  ListRowContent,
-  ListRowLeading,
-  ListRowTitle,
-  ListRowTrailing,
-  ROW_FOLD_CLASS,
-} from "../_components/list-group";
-import { StatusMark } from "../_components/status-mark";
-import { PathStageRowContent } from "../journey/path-stage-row";
-import { type PathStageRow, listPathStageRows } from "../journey/path-stages";
-import { useLessonCount } from "./use-bases-texts";
+import { FACT_SEPARATOR } from "@zoonk/utils/facts";
+import { StagesPreview } from "../stages/stages-preview";
 
-type SharedStage = PathLinkOutline["stages"][number] & { number: number; state: "upcoming" };
-
-function SharedTopicRow({ topic }: { topic: SharedStage["topics"][number] }) {
-  const lessonCount = useLessonCount();
-
-  return (
-    <li>
-      <ListRow>
-        <ListRowLeading>
-          <StatusMark status="todo" />
-        </ListRowLeading>
-        <ListRowBody>
-          <ListRowContent>
-            <ListRowTitle className="wrap-anywhere">{topic.name}</ListRowTitle>
-          </ListRowContent>
-          <ListRowTrailing>{lessonCount(topic.lessons)}</ListRowTrailing>
-        </ListRowBody>
-      </ListRow>
-    </li>
-  );
-}
-
-function SharedStageItem({ open, stage }: { open: boolean; stage: SharedStage }) {
-  return (
-    <li>
-      <Collapsible defaultOpen={open}>
-        <CollapsibleTrigger className={LIST_ROW_INTERACTIVE_CLASS}>
-          <PathStageRowContent stage={{ lessonsTotal: stage.lessons, number: stage.number }} />
-          <FoldChevron />
-        </CollapsibleTrigger>
-
-        <CollapsibleContent className={ROW_FOLD_CLASS}>
-          <ListGroup as="ol" className="nested-rows border-t">
-            {stage.topics.map((topic, index) => (
-              <SharedTopicRow
-                // oxlint-disable-next-line react/no-array-index-key -- A shared plan's topics are fixed; their order is their identity.
-                key={index}
-                topic={topic}
-              />
-            ))}
-          </ListGroup>
-        </CollapsibleContent>
-      </Collapsible>
-    </li>
-  );
-}
-
-function SharedRow({ row }: { row: PathStageRow<SharedStage> }) {
-  const t = useExtracted();
-
-  if (row.kind === "stage") {
-    return <SharedStageItem open={row.stage.number === 1} stage={row.stage} />;
-  }
-
-  return (
-    <li>
-      <Collapsible>
-        <CollapsibleTrigger className={LIST_ROW_INTERACTIVE_CLASS}>
-          <ListRowBody>
-            <ListRowContent>
-              <ListRowTitle className="text-muted-foreground">
-                {t("{count, plural, one {# more stage} other {# more stages}}", {
-                  count: row.stages.length,
-                })}
-              </ListRowTitle>
-            </ListRowContent>
-          </ListRowBody>
-          <FoldChevron />
-        </CollapsibleTrigger>
-
-        <CollapsibleContent className={ROW_FOLD_CLASS}>
-          <ListGroup as="ol" className="border-t">
-            {row.stages.map((stage) => (
-              <SharedStageItem key={stage.number} open={false} stage={stage} />
-            ))}
-          </ListGroup>
-        </CollapsibleContent>
-      </Collapsible>
-    </li>
-  );
-}
-
-/**
- * A shared plan as the numbered stages a new plan starts with, the first open on its topics, as the
- * Plan shows them every day. Nobody has walked it yet.
- */
+/** A shared plan as All stages draws the learner's own. Nobody has walked it yet. */
 export function SharedPlanPath({ stages }: { stages: PathLinkOutline["stages"] }) {
-  const t = useExtracted();
-
-  const numbered = stages.map((stage, index): SharedStage => ({
-    ...stage,
-    number: index + 1,
-    state: "upcoming",
-  }));
-
   return (
-    <ListGroup aria-label={t("Your path")} as="ol" data-slot="shared-plan-path">
-      {listPathStageRows(numbered).map((row) => (
-        <SharedRow
-          key={row.kind === "stage" ? row.stage.number : `far:${row.stages[0]?.number}`}
-          row={row}
-        />
-      ))}
-    </ListGroup>
+    <StagesPreview
+      stages={stages.map(({ lessons, topics }) => ({
+        closer: null,
+        lessonsTotal: lessons,
+        subject: null,
+        title: [...new Set(topics.map(({ name }) => name))].join(FACT_SEPARATOR),
+      }))}
+    />
   );
 }

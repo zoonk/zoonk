@@ -236,7 +236,7 @@ test.describe("Content country", () => {
       await page.keyboard.press("Escape");
 
       await expect(page.getByText("Getting your new plan ready")).toBeVisible();
-      await expect(page.locator('[data-slot="journey"]')).toBeVisible();
+      await expect(page.locator('[data-slot="stages"]')).toBeVisible();
 
       const where = {
         key: goal.id,
@@ -265,7 +265,7 @@ test.describe("Content country", () => {
 
   for (const screen of [
     { name: "Today", path: "/today" },
-    { name: "Plan", path: "/plan" },
+    { name: "All stages", path: "/plan" },
   ]) {
     test(`${screen.name} can retry again when a rebuild fails before its first refresh`, async ({
       browser,

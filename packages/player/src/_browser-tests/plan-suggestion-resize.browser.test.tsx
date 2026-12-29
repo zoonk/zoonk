@@ -38,7 +38,7 @@ function isSidePanelShown(): boolean {
   return document.querySelector("[data-slot='side-panel-content']") !== null;
 }
 
-/** The Plan draws its suggestion twice: in the column below 72rem, in the aside from there. */
+/** One suggestion, drawn as a line below 72rem and as a panel from there. */
 function renderPlanSlots() {
   const held = Promise.withResolvers<boolean>();
   const startNextLevel = vi.fn(() => held.promise);
@@ -49,8 +49,7 @@ function renderPlanSlots() {
       <PlanSuggestionProvider
         host={{ certificates: null, courseHref: () => "/course", startNextLevel }}
       >
-        <PlanSuggestionSlot className="hidden min-[72rem]:block" />
-        <PlanSuggestionSlot className="min-[72rem]:hidden" />
+        <PlanSuggestionSlot />
       </PlanSuggestionProvider>
     </PlanScreenProvider>
   );
