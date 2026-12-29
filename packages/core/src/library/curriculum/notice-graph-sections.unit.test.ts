@@ -54,7 +54,7 @@ function missingSkill({ area, topic }: { area: string; topic: string }) {
 }
 
 describe(listMissingNoticeSubjects, () => {
-  it("asks for a scored subject the notice gives no syllabus, but not for a name alone", () => {
+  it("asks for a scored subject the notice gives no syllabus, but not for a name alone or the test itself", () => {
     const outline: ExamOutline = {
       ...OUTLINE,
       subjects: [
@@ -62,6 +62,7 @@ describe(listMissingNoticeSubjects, () => {
         { group: null, name: "English", questions: 30, topics: [], weight: null },
         { group: null, name: "Latin", questions: null, topics: [], weight: 0.1 },
         { group: null, name: "History of dance", questions: null, topics: [], weight: null },
+        { group: null, name: "Objective test", questions: 70, topics: [], weight: null },
       ],
     };
 

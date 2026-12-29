@@ -3,10 +3,10 @@ import { OpenGraphLogo } from "@/lib/metadata/open-graph-logo";
 import { getOpenGraphTitleWeight } from "@/lib/metadata/open-graph-title-weight";
 import { PAPER_COLORS } from "@/lib/metadata/paper-palette";
 import { ShareCardFigure } from "@/lib/metadata/share-card-art";
-import { shareCardFonts } from "@/lib/metadata/share-card-fonts";
 import { OWN_PICTURES_RENDERER, SHARE_CARD_SIZE } from "@/lib/metadata/share-card-image";
 import { keepEm, splitMarkedTitle } from "@/lib/metadata/share-card-title";
 import { SHARE_CARD_TONES } from "@/lib/metadata/share-card-tones";
+import { satoriFonts } from "@zoonk/core/images/satori-fonts";
 import { routing } from "@zoonk/learner-web/i18n/routing";
 import { countEms } from "@zoonk/learner-web/lib/open-graph/text-size";
 import { DEFAULT_LOCALE, isValidLocale } from "@zoonk/utils/locale";
@@ -46,7 +46,7 @@ function GoalField({ action, example, lead }: { action: string; example: string;
         alignItems: "center",
         background: PAPER_COLORS.paper,
         borderRadius: 32,
-        bottom: 72,
+        bottom: 56,
         boxShadow: "0 24px 60px rgba(0, 16, 61, 0.26)",
         color: SHARE_CARD_TONES.sky.ink,
         display: "flex",
@@ -137,11 +137,13 @@ export async function GET(_request: Request, { params }: RouteContext<"/[lang]/s
           alignItems: "center",
           display: "flex",
           flexDirection: "column",
-          fontSize: 128,
+          fontSize: 112,
           fontWeight: getOpenGraphTitleWeight(`${question.lead}${question.accent ?? ""}`),
+          // Two lines end above the character, however wide a language makes them.
+          height: 338,
+          justifyContent: "center",
           letterSpacing: "-0.055em",
           lineHeight: 1.01,
-          paddingTop: 76,
           width: "100%",
         }}
       >
@@ -156,7 +158,7 @@ export async function GET(_request: Request, { params }: RouteContext<"/[lang]/s
         )}
       </div>
 
-      <ShareCardFigure art={{ cast: "zu-cheer" }} bottom={186} right={124} size={200} />
+      <ShareCardFigure art={{ cast: "zu-cheer" }} bottom={170} right={124} size={200} />
 
       <GoalField
         action={t("Build my plan")}
@@ -168,6 +170,6 @@ export async function GET(_request: Request, { params }: RouteContext<"/[lang]/s
         lead={t("I want to")}
       />
     </ShareCardField>,
-    { ...SHARE_CARD_SIZE, fonts: shareCardFonts, renderer: OWN_PICTURES_RENDERER },
+    { ...SHARE_CARD_SIZE, fonts: satoriFonts, renderer: OWN_PICTURES_RENDERER },
   );
 }

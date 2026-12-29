@@ -225,7 +225,7 @@ export function PublicMapView({
           </div>
 
           <div className="st-shared-map-words">
-            <Headline as="h1" className="long-words" size="small">
+            <Headline as="h1" size="small">
               {title}
             </Headline>
             <div className="mt-8 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">

@@ -22,8 +22,8 @@ export const TEXT = {
   smallestSize: 20,
 } as const;
 
-/** Satori's weights for the design's: kind and chips 560, readouts 620, titles 640. */
-export const FONT_WEIGHTS = { kind: 600, readout: 700, title: 800 } as const;
+/** Satori's weights for the design's: kind and chips 560, readouts 620. */
+export const FONT_WEIGHTS = { kind: 600, readout: 700 } as const;
 
 export const SHEET = {
   covered: { above: 34, labelSize: 12, listGap: 10, moreGap: 4, rowGap: 8 },

@@ -14,6 +14,8 @@ export type MinuteRecord = {
   at: string;
   cores: number;
   cpu: { idle: number; system: number; user: number };
+  heldGb?: Record<string, number>;
+  heldOthersGb?: Record<string, number>;
   kinds: Record<string, number>;
   load: number;
   memory: {
@@ -23,7 +25,6 @@ export type MinuteRecord = {
     swapGb?: number;
   };
   others: Record<string, number>;
-  residentGb: Record<string, number>;
   seconds: number;
   worktrees: Record<string, Record<string, number>>;
 };
@@ -44,13 +45,15 @@ export type LoadSummary = {
   concurrency: ConcurrencyBucket[];
   cores: number;
   expectedMinutes: number;
+  held: Ranked;
+  heldMinutes: number;
+  heldOthers: Ranked;
   hours: HourSummary[];
   kinds: Ranked;
   load: number;
   minutes: number;
   others: Ranked;
   queue?: QueueSummary;
-  resident: Ranked;
   shortLived: number;
   swapGb?: number;
   system: number;
@@ -63,7 +66,7 @@ const PERCENT_WIDTH = 4;
 const GIGABYTES_WIDTH = 5;
 const TOP_WORKTREES = 8;
 const TOP_OTHERS = 6;
-const TOP_RESIDENT = 8;
+const TOP_HELD = 8;
 const BAR_WIDTH = 20;
 const PERCENT = 100;
 const MIN_VISIBLE_SHARE = 0.005;
@@ -132,6 +135,18 @@ function summarizeWorktrees(records: MinuteRecord[]): LoadSummary["worktrees"] {
     .slice(0, TOP_WORKTREES);
 }
 
+/** Average over the minutes that measured it: recorders before December 29, 2026 left memory out. */
+function averageHeld(measured: (Record<string, number> | undefined)[]): Ranked {
+  const known = measured.filter((held) => held !== undefined);
+  const totals = new Map<string, number>();
+
+  for (const held of known) {
+    addAll(totals, held, 1 / known.length);
+  }
+
+  return rank(totals);
+}
+
 /** What the minutes since `since` say about where the machine's CPU and memory went. */
 export function summarizeLoad({
   queueRecords = [],
@@ -159,12 +174,10 @@ export function summarizeLoad({
   const capacity = user + system + sum(window.map(({ cpu }) => cpu.idle));
   const kinds = new Map<string, number>();
   const others = new Map<string, number>();
-  const resident = new Map<string, number>();
 
   for (const record of window) {
     addAll(kinds, record.kinds);
     addAll(others, record.others);
-    addAll(resident, record.residentGb, 1 / window.length);
   }
 
   return {
@@ -174,13 +187,15 @@ export function summarizeLoad({
     concurrency: summarizeConcurrency(window),
     cores: window.at(-1)?.cores ?? 0,
     expectedMinutes: Math.round((until.getTime() - since.getTime()) / MINUTE_MS),
+    held: averageHeld(window.map(({ heldGb }) => heldGb)).slice(0, TOP_HELD),
+    heldMinutes: window.filter(({ heldGb }) => heldGb).length,
+    heldOthers: averageHeld(window.map(({ heldOthersGb }) => heldOthersGb)).slice(0, TOP_OTHERS),
     hours: groupByHour(window),
     kinds: rank(kinds),
     load: average(window.map(({ load }) => load)) ?? 0,
     minutes: window.length,
     others: rank(others).slice(0, TOP_OTHERS),
     queue: summarizeQueue(queueWindow),
-    resident: rank(resident).slice(0, TOP_RESIDENT),
     shortLived: Math.max(0, user + system - sum([...kinds.values()])),
     swapGb: average(window.map(({ memory }) => memory.swapGb)),
     system,
@@ -225,6 +240,10 @@ function formatWorktree(
     );
 
   return `  ${percent(seconds / capacity)}  ${describe(worktree)}${parts.length > 0 ? `: ${parts.join(", ")}` : ""}`;
+}
+
+function formatHeld(name: string, gigabytes: number): string {
+  return `  ${gigabytes.toFixed(1).padStart(GIGABYTES_WIDTH)} GB  ${name}`;
 }
 
 function section(title: string, rows: string[]): string[] {
@@ -282,11 +301,13 @@ export function formatLoadReport({
       formatConcurrencyLines({ buckets: summary.concurrency, minutes: summary.minutes, percent }),
     ),
     ...section("Build queue", formatQueueLines(summary.queue)),
-    "",
-    "Memory held on average",
-    ...summary.resident.map(
-      ([kind, gigabytes]) =>
-        `  ${gigabytes.toFixed(1).padStart(GIGABYTES_WIDTH)} GB  ${labelOf(kind)}`,
+    ...section(
+      `Memory held on average over ${summary.heldMinutes} minutes, compressed and swapped memory included`,
+      summary.held.map(([kind, gigabytes]) => formatHeld(labelOf(kind), gigabytes)),
+    ),
+    ...section(
+      `Biggest commands in "${labelOf("other")}" and "${labelOf("agent-commands")}", by memory`,
+      summary.heldOthers.map(([name, gigabytes]) => formatHeld(name, gigabytes)),
     ),
   ].join("\n");
 }

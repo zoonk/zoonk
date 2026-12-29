@@ -6759,7 +6759,7 @@ msgstr "Yanlış cevaplanan sorudan başlayarak tekrar edilecek deneme sınavı 
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.mJ1RkV"
 msgid "Feedback on <em>your essays.</em>"
-msgstr "Kompozisyonlarına dair <em>geri bildirim.</em>"
+msgstr "Kompozisyonlarına <em>geri bildirim.</em>"
 
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.u6nhQt"

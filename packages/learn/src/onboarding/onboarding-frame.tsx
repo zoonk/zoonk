@@ -159,10 +159,7 @@ export function OnboardingTitle({ children, className, ...props }: React.Compone
 
   return (
     <h1
-      className={cn(
-        "text-title wrap-break-word hyphens-auto outline-none [hyphenate-limit-chars:12]",
-        className,
-      )}
+      className={cn("text-title long-words outline-none", className)}
       data-slot="onboarding-title"
       tabIndex={-1}
       {...props}

@@ -6116,7 +6116,7 @@ msgstr "Ce qu’on a compris des notes de cours d’algèbre linéaire d’un é
 #: src/components/marketing/solutions-index.tsx
 msgctxt "marketing.2dfGKO"
 msgid "So, what’s <em>yours?</em>"
-msgstr "Alors, qu’est-ce qui est <em>à toi ?</em>"
+msgstr "Alors, qu’est‑ce qui est <em>à toi ?</em>"
 
 #: src/components/marketing/solutions/any-subject.tsx
 msgctxt "marketing.8Q4JuX"
@@ -6432,7 +6432,7 @@ msgstr "Les leçons du jour dans un plan pour {exam}."
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.IgMLwf"
 msgid "Questions like <em>the ones you’ll get.</em>"
-msgstr "Des questions comme <em>celles qu’on te posera.</em>"
+msgstr "Des questions <em>comme celles qu’on te posera.</em>"
 
 #: src/components/marketing/solutions/exam-prep.tsx
 msgctxt "marketing.WYD9os"

@@ -4397,7 +4397,7 @@ msgstr "Wynik za zadanie ustne w podziale na kryteria: płynność, słownictwo
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.uLOcmU"
 msgid "Calls come <em>with your lessons.</em>"
-msgstr "Rozmowy <em>wśród twoich lekcji.</em>"
+msgstr "Rozmowy jako <em>część lekcji.</em>"
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.mmDd0K"
@@ -6694,7 +6694,7 @@ msgstr "Osobisty korepetytor wyjaśniający, dlaczego można zamienić miejscami
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.8eZVyC"
 msgid "A plan that follows <em>your class.</em>"
-msgstr "Plan dopasowany do <em>twoich zajęć.</em>"
+msgstr "Plan dopasowany <em>do zajęć.</em>"
 
 #. An example goal a visitor could type, shown on a public page after the lead “I want to”. It reads naturally after your language’s own “I want to”: the same verb form as the other example goals, lowercase where your language allows, in the visitor’s own voice (“my” where your language says it, never “your”).
 #: src/components/marketing/solutions/school-and-college.tsx
@@ -6743,7 +6743,7 @@ msgstr "Dzisiejsze lekcje w planie przygotowań do egzaminu z algebry liniowej
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.9Q5hct"
 msgid "Know what to go over <em>before the test.</em>"
-msgstr "Dowiedz się, co powtórzyć <em>przed nadchodzącym egzaminem.</em>"
+msgstr "Dowiedz się, co powtórzyć <em>przed egzaminem.</em>"
 
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.08wMjL"

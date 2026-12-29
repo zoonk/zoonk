@@ -34,7 +34,7 @@ export async function findStudyReminderView({
     findLastStudyDate(user.id),
   ]);
 
-  const emailOn = reminder?.emailOn ?? false;
+  const emailOn = Boolean(reminder?.emailOn && !user.isAnonymous);
   const phone = getReminderPhone({ now, reminder });
   const pushOn = Boolean(reminder?.pushOn && phone);
 

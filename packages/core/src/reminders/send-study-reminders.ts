@@ -85,6 +85,7 @@ export async function listDueStudyReminders(now: Date): Promise<string[]> {
     await db.execute<{ userId: string }>(sql`
     SELECT reminder.user_id AS "userId"
     FROM study_reminders AS reminder
+    JOIN users AS learner ON learner.id = reminder.user_id
     LEFT JOIN user_learning_profiles AS profile ON profile.user_id = reminder.user_id
     LEFT JOIN LATERAL (
       SELECT goal.timezone FROM goals AS goal
@@ -100,7 +101,7 @@ export async function listDueStudyReminders(now: Date): Promise<string[]> {
       SELECT COALESCE(zone_clock.local_now, ${getLocalClock({ now, zone: null })}::timestamp)
         AS local_now
     ) AS clock
-    WHERE (reminder.email_on OR (reminder.push_on
+    WHERE ((reminder.email_on AND NOT learner.is_anonymous) OR (reminder.push_on
       AND reminder.push_token IS NOT NULL
       AND EXISTS (
         SELECT 1 FROM sessions AS push_session
@@ -160,12 +161,18 @@ export async function claimStudyReminder({
 }): Promise<ClaimOutcome> {
   const reminder = await db.query.studyReminders.findFirst({
     where: { userId },
-    with: { pushSession: { columns: { expiresAt: true } } },
+    with: {
+      pushSession: { columns: { expiresAt: true } },
+      user: { columns: { isAnonymous: true } },
+    },
   });
 
   if (
     !reminder ||
-    !(reminder.emailOn || (reminder.pushOn && getReminderPhone({ now, reminder })))
+    !(
+      (reminder.emailOn && !reminder.user.isAnonymous) ||
+      (reminder.pushOn && getReminderPhone({ now, reminder }))
+    )
   ) {
     return { status: "notDue" };
   }
@@ -199,7 +206,8 @@ export async function claimStudyReminder({
     foundRow(
       await tx
         .update(tables.studyReminders)
-        .set({ processedOn: window.localDate })
+        // `updatedAt` stays: it says when the learner last chose, which a guest's login compares with.
+        .set({ processedOn: window.localDate, updatedAt: reminder.updatedAt })
         .where(eq(tables.studyReminders.userId, userId))
         .returning({ id: tables.studyReminders.id }),
     );

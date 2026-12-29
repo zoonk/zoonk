@@ -11,13 +11,7 @@ const MAX_OTHER_NAME = 60;
 // A runtime's script says what ran; a shell's arguments don't.
 const runtimes = new Set(["node", "python3", "Python", "pnpm", "npx"]);
 
-export type ProcessSample = {
-  command: string;
-  cpuMs: number;
-  pid: number;
-  ppid: number;
-  rssKb: number;
-};
+export type ProcessSample = { command: string; cpuMs: number; pid: number; ppid: number };
 
 export type IntervalUse = {
   kinds: Map<string, number>;
@@ -89,7 +83,7 @@ function busyWorktreeOf(resolver: Resolver, process: ProcessSample, usedMs: numb
   return cwd ? (rootIn(`${cwd}/`, resolver.roots) ?? "") : "";
 }
 
-function describeOther(command: string): string {
+export function describeCommand(command: string): string {
   const [program = "", ...rest] = command.split(" ");
   const name = path.basename(program);
   const script = rest.find((argument) => argument && !argument.startsWith("-"));
@@ -98,6 +92,11 @@ function describeOther(command: string): string {
     0,
     MAX_OTHER_NAME,
   );
+}
+
+/** A kind that says who ran a command but not what it was, so the report names its biggest commands. */
+export function isUnnamedKind(kind: string): boolean {
+  return kind === "other" || kind === "agent-commands";
 }
 
 /** Splits the CPU each process used since `before` by the kind of job and the checkout it ran for. */
@@ -133,8 +132,8 @@ export function accountInterval({
       const kind = kindOf(resolver, process.pid);
       addTo(use.kinds, kind, usedMs);
 
-      if (kind === "other" || kind === "agent-commands") {
-        addTo(use.others, describeOther(process.command), usedMs);
+      if (isUnnamedKind(kind)) {
+        addTo(use.others, describeCommand(process.command), usedMs);
       }
 
       const worktree = busyWorktreeOf(resolver, process, usedMs);
@@ -152,23 +151,31 @@ export function accountInterval({
 
 export function parseProcessList(output: string): ProcessSample[] {
   return output.split("\n").flatMap((line) => {
-    const match =
-      /^\s*(?<pid>\d+)\s+(?<ppid>\d+)\s+(?<time>\S+)\s+(?<rss>\d+)\s+(?<command>.*)$/u.exec(
-        line,
-      )?.groups;
+    const match = /^\s*(?<pid>\d+)\s+(?<ppid>\d+)\s+(?<time>\S+)\s+(?<command>.*)$/u.exec(
+      line,
+    )?.groups;
 
     const cpuMs = match ? parseElapsedMs(match.time ?? "") : undefined;
 
     return match && cpuMs !== undefined
-      ? [
-          {
-            command: match.command ?? "",
-            cpuMs,
-            pid: Number(match.pid),
-            ppid: Number(match.ppid),
-            rssKb: Number(match.rss),
-          },
-        ]
+      ? [{ command: match.command ?? "", cpuMs, pid: Number(match.pid), ppid: Number(match.ppid) }]
       : [];
   });
+}
+
+const GIGABYTES_PER_UNIT = new Map([
+  ["K", 1 / 1024 ** 2],
+  ["M", 1 / 1024],
+  ["G", 1],
+]);
+
+/** Reads `top -stats pid,mem`, whose sizes look like `7407M+`: the sign says how it changed. */
+export function parseFootprints(output: string): Map<number, number> {
+  return new Map(
+    output.split("\n").flatMap((line) => {
+      const match = /^(?<pid>\d+)\*?\s+(?<size>\d+)(?<unit>[KMG])[+-]?\s*$/u.exec(line)?.groups;
+      const scale = GIGABYTES_PER_UNIT.get(match?.unit ?? "");
+      return match && scale ? [[Number(match.pid), Number(match.size) * scale] as const] : [];
+    }),
+  );
 }

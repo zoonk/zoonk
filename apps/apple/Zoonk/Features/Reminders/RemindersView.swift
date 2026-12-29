@@ -132,14 +132,24 @@ struct RemindersView: View {
         title: Text("Email reminders", tableName: "Reminders"),
         description: Text(verbatim: address))
     } else {
-      Button(action: createAccount) {
+      // Asking for email is what the account is for, so it's on once they have one.
+      Button {
+        emailSave.run { [reminders] in
+          await reminders.change(StudyReminderChange(emailOn: true))
+        } then: { saved in
+          if saved == true {
+            createAccount()
+          }
+        }
+      } label: {
         ListRow(
           Text("Email reminders", tableName: "Reminders"),
           description: Text(
             "Create an account to get email reminders", tableName: "Reminders")
         )
-        .disclosureChevron()
+        .disclosureChevron(isBusy: emailSave.isRunning)
       }
+      .disabled(emailSave.isRunning)
       .foregroundStyle(.primary)
     }
   }

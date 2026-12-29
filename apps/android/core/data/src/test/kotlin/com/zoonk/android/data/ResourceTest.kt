@@ -257,6 +257,36 @@ class ResourceTest {
         }
 
     @Test
+    fun aChangeIsNotUndoneByAReadSentBeforeIt() =
+        runTest {
+            for (dispatcher in listOf(StandardTestDispatcher(testScheduler), UnconfinedTestDispatcher(testScheduler))) {
+                for (firstLoad in listOf(false, true)) {
+                    val case = "On $dispatcher, during ${if (firstLoad) "the first load" else "a refresh"}"
+                    val server = mutableListOf("cells", "atoms")
+                    var slow: CompletableDeferred<Unit>? = null
+                    val maps =
+                        cache(FakeSession(ana), dispatcher).resource<List<String>>(Audience.SignedIn) {
+                            server.toList().also { slow?.await() }
+                        }
+                    if (!firstLoad) maps.load()
+                    val older = CompletableDeferred<Unit>().also { slow = it }
+
+                    val refresh = launch(dispatcher) { maps.refresh() }
+                    runCurrent()
+                    server -= "cells"
+                    slow = null
+                    maps.update { it - "cells" }
+                    older.complete(Unit)
+                    refresh.join()
+
+                    assertEquals(case, LoadState.Loaded(listOf("atoms")), maps.state.value)
+                    assertEquals(case, LoadState.Loaded(Unit), maps.freshState.value)
+                    assertFalse(case, maps.isRefreshing.value)
+                }
+            }
+        }
+
+    @Test
     fun aSessionChangeWhileAShownReadIsOnItsWayLoadsTheNewSessionsValue() =
         runTest {
             val immediate = UnconfinedTestDispatcher(testScheduler)
