@@ -1,20 +1,21 @@
 import { wordSeparator } from "@zoonk/utils/string";
 import { type PlayableSpokenAnswerStep } from "../../../lesson-player/playable-lesson";
+import { type LineMeaning } from "./judge-meaning";
 
 /**
- * How a recording is heard when its line was covered: another right way to say it, such as a phrase
- * the learner was taught with the same meaning, is right too. Undefined for a line in view.
+ * What a recording was asked to say when its line was covered: anything with that meaning is right.
+ * Undefined for a line in view, which is only right as written.
  */
 export function readFromMemory({
   opened = false,
-  step: { listening },
+  step: { content, listening },
   usedHelp = opened ? false : undefined,
 }: {
   /** The screen only plays covered, as one that opens a lesson does. */
   opened?: boolean;
-  step: Pick<PlayableSpokenAnswerStep, "listening">;
+  step: Pick<PlayableSpokenAnswerStep, "content" | "listening">;
   usedHelp?: boolean;
-}): { otherLines: string[] } | undefined {
+}): LineMeaning | undefined {
   const sentence = listening?.sentence;
 
   if (usedHelp !== false) {
@@ -22,8 +23,10 @@ export function readFromMemory({
   }
 
   return {
+    asked: content.translation ?? content.prompt,
     otherLines: sentence
       ? sentence.otherSentenceOrders.map((line) => line.join(wordSeparator(sentence.sentence)))
       : [],
+    translates: content.translation !== undefined,
   };
 }

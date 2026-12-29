@@ -254,7 +254,10 @@ data class SpokenHeard(
     val wordsToPractice: List<SpokenPracticeWord>,
     /** How the transcript sounds, for a line shown with its sound. */
     val transcriptRomanization: String? = null,
-)
+) {
+    /** Whether it said every word of the line. */
+    val saysTheLine: Boolean get() = words.all { it.status == SpokenWordResult.Status.CORRECT }
+}
 
 /**
  * A screen's verdict. [checked] is false for a typed answer or a reply the server didn't grade (shown

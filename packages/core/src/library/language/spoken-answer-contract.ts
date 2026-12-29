@@ -141,7 +141,18 @@ const spokenPracticeWordSchema = spokenWordResultSchema
     respelling: z
       .string()
       .nullable()
-      .meta({ description: 'How it sounds, spelled for the learner\'s language ("rént")' }),
+      .meta({
+        description:
+          'How it sounds, spelled for the learner\'s language ("rént"). Null when that would only repeat the word',
+      }),
+    romanization: z
+      .string()
+      .nullable()
+      .optional()
+      .meta({
+        description:
+          "How it's read in Latin letters, as in the sentence's `romanization`. Null for a sentence without one",
+      }),
     takeClip: takeClipSchema.optional(),
     tip: z
       .string()
@@ -190,7 +201,7 @@ export const spokenAnswerGradeSchema = z
       .array(spokenPracticeWordSchema)
       .meta({
         description:
-          "At most two words worth hearing again, as written in the sentence; each has its respelling and tip in `words`",
+          "At most two words that came out wrong, worth hearing again, as written in the sentence without the marks around them. Empty when the learner said other words instead",
       }),
   })
   .meta({ id: "SpokenAnswerGrade" });

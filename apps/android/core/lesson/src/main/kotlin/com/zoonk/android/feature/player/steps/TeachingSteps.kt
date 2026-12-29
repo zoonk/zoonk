@@ -92,6 +92,7 @@ import com.zoonk.android.feature.audio.VoiceRecorder
 import com.zoonk.android.feature.audio.checkNote
 import com.zoonk.android.feature.audio.recordNote
 import com.zoonk.android.feature.audio.voiceAnswerModel
+import com.zoonk.android.feature.player.Transcript
 import com.zoonk.android.feature.player.engine.LessonPhase
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.LessonScreen
@@ -138,12 +139,14 @@ import com.zoonk.android.ui.components.StackedCornerClearance
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.submitOnEnter
+import com.zoonk.android.ui.richtext.FeedbackLine
 import com.zoonk.android.ui.richtext.MathText
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.RichText
 import com.zoonk.android.ui.richtext.keepWordsWhole
 import com.zoonk.android.ui.richtext.plainText
 import com.zoonk.android.ui.richtext.rememberMathWords
+import com.zoonk.android.ui.richtext.richLine
 import com.zoonk.android.ui.richtext.typesetMath
 import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -810,9 +813,9 @@ internal fun SpokenAnswerView(
                     LineFromMemory(
                         spoken,
                         words = content.coveredWords,
-                        covered = state.phase == LessonPhase.Playing && step.id !in state.helped,
+                        covered = state.results[step.id] == null && step.id !in state.helped,
                         // Shown, the line plays, so it can't be while the microphone is on.
-                        canShow = !recording,
+                        canShow = !recording && state.phase == LessonPhase.Playing,
                         result = state.results[step.id],
                         sound = sound,
                         onShow = { actions.showLine(step.id) },
@@ -909,8 +912,8 @@ fun recordsInBar(
         state.spokenMode(step, actions.cantTalk, actions.cantListen) == SpokenMode.Speak
 
 /**
- * The line, with the words that came out as others marked once it's checked. A line with none of its words said has nothing to
- * tell apart.
+ * The line, with the words that came out as others marked on a miss. A line with none of its words said has nothing to tell
+ * apart.
  */
 @Composable
 private fun MarkedLine(
@@ -922,7 +925,7 @@ private fun MarkedLine(
     val text = keepWordsWhole(spoken.targetText)
     val words =
         result
-            ?.takeIf { it.checked && !it.disputed }
+            ?.takeIf { it.checked && !it.isCorrect && !it.disputed }
             ?.heard
             ?.words
             .orEmpty()
@@ -965,7 +968,8 @@ private fun TargetText(
 }
 
 /**
- * A line the learner already met, asked for by its meaning, with a bar over each of its words. Shown, it takes the bars' place.
+ * A line the learner already met, asked for by its meaning, with a bar over each of its words. Shown, it takes the bars' place,
+ * under what they said when that was another right way to say it.
  */
 @Composable
 private fun LineFromMemory(
@@ -977,8 +981,11 @@ private fun LineFromMemory(
     sound: (@Composable () -> Unit)?,
     onShow: () -> Unit,
 ) {
+    val saidInstead = result?.takeIf { it.isCorrect }?.heard?.takeUnless { it.saysTheLine }
+
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         QuestionText(spoken.translation ?: spoken.prompt)
+        saidInstead?.let { Transcript(it, spoken.language, needsSound = spoken.romanization != null) }
 
         if (covered) {
             val show = stringResource(R.string.player_show_sentence)
@@ -997,7 +1004,11 @@ private fun LineFromMemory(
         } else {
             Column(Modifier.heightIn(min = 48.dp), verticalArrangement = Arrangement.Center) {
                 SoundAfter(sound) { modifier ->
-                    MarkedLine(spoken, result, modifier, MaterialTheme.typography.bodyLarge)
+                    if (saidInstead == null) {
+                        MarkedLine(spoken, result, modifier, MaterialTheme.typography.bodyLarge)
+                    } else {
+                        FeedbackLine(R.string.player_also_correct_label, richLine(keepWordsWhole(spoken.targetText)), modifier)
+                    }
                 }
                 spoken.romanization?.let {
                     Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)

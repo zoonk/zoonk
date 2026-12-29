@@ -296,12 +296,13 @@ struct LessonStageView: View {
               .id(Self.screenId)
 
               if isChecked, case .spokenAnswer(let content, _) = step.content,
-                let heard = state.currentResult?.heard, state.currentResult?.isDisputed != true
+                let result = state.currentResult, let heard = result.heard, !result.isCorrect,
+                !result.isDisputed
               {
                 LessonSpokenWordsView(
                   heard: heard, language: content.language,
                   needsSound: content.romanization != nil,
-                  transcript: state.currentResult?.answerText,
+                  transcript: result.answerText,
                   take: state.reviewing ? nil : store.spokenDisputes[step.id]?.localTake)
               }
 

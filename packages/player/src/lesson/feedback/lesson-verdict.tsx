@@ -26,7 +26,7 @@ import {
 import { useExtracted } from "next-intl";
 import { usePromptAudio } from "../../player-audio-context";
 import { isDrawnBoard } from "../_utils/drawn-steps";
-import { isSolution } from "../_utils/lesson-steps";
+import { hasWordBank, isSolution } from "../_utils/lesson-steps";
 import { getVerdictCount } from "../_utils/verdict-count";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type LessonPlayerState } from "../lesson-player-state";
@@ -114,7 +114,7 @@ export function getVerdictTone(shown: ShownVerdict): VerdictTone {
 /**
  * Why an answer wasn't checked: a question checked a few times today, or a screen a fix changed
  * after the learner started, which has no answer to show since they may still see the old screen.
- * A reply shows its right reply alone: the learner just goes on.
+ * A line built from tiles shows the right one alone: the learner just goes on.
  */
 function useUncheckedReason({ result, step }: Pick<ShownVerdict, "result" | "step">) {
   const t = useExtracted();
@@ -124,7 +124,7 @@ function useUncheckedReason({ result, step }: Pick<ShownVerdict, "result" | "ste
     return null;
   }
 
-  if (step.kind === "reply" && result.correctAnswer) {
+  if (hasWordBank(step) && result.correctAnswer) {
     return null;
   }
 

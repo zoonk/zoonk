@@ -2,10 +2,11 @@ import Foundation
 
 extension String {
   /// The same text with its Japanese or Chinese words whole. A beginner's line has spaces between
-  /// them, and a line still breaks inside them, since both languages allow it anywhere. A run longer
-  /// than a word is a clause nobody spaced, which has to wrap inside.
+  /// them, and so has text that quotes one ("こんにちは (konnichiwa)"), and a line still breaks inside
+  /// them, since both languages allow it anywhere. A run longer than a word is a clause nobody
+  /// spaced, which has to wrap inside.
   public var keepingWordsWhole: String {
-    guard range(of: Self.spacedWords, options: .regularExpression) != nil else { return self }
+    guard range(of: Self.hasSpaces, options: .regularExpression) != nil else { return self }
 
     let whole = NSMutableString(string: self)
 
@@ -26,7 +27,7 @@ extension String {
   }
 
   private static let unspacedLetter = #"[\p{Han}\p{Hiragana}\p{Katakana}ー々]"#
-  private static let spacedWords = "\(unspacedLetter)[、，。]?\\s+\(unspacedLetter)"
+  private static let hasSpaces = #"\S\s+\S"#
   private static let shortRun = try! NSRegularExpression(
     pattern: "(?<!\(unspacedLetter))\(unspacedLetter){2,12}(?!\(unspacedLetter))")
 }

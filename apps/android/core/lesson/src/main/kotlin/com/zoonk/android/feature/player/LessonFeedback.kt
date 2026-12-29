@@ -168,6 +168,8 @@ sealed interface BarAnswer {
 private val SENTENCE_KINDS =
     setOf(StepKind.FillBlank, StepKind.Listening, StepKind.Reading, StepKind.Reply, StepKind.SpokenAnswer, StepKind.TypedAnswer)
 
+private val BUILT_KINDS = setOf(StepKind.Listening, StepKind.Reading, StepKind.Reply)
+
 private const val BLANK = "[BLANK]"
 
 /** The sentence as the learner left it: a filled blank's words alone say nothing of where they went. */
@@ -445,8 +447,12 @@ fun LessonVerdict(
     val unchecked =
         when {
             result.checked || result.answerText == null -> null
-            shown.step.kind == StepKind.Reply && result.correctAnswer != null -> null
+
+            // A line built from tiles shows the right one alone: the learner just goes on.
+            shown.step.kind in BUILT_KINDS && result.correctAnswer != null -> null
+
             result.correctAnswer == null -> stringResource(R.string.player_unchecked_updated)
+
             else -> stringResource(R.string.player_unchecked_already_checked)
         }
     val feedback = shown.barReason(language)

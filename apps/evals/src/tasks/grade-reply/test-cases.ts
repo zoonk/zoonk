@@ -528,6 +528,31 @@ const TURNS = {
     partner: "친구와 금요일 약속 잡기",
     targetLanguage: "en",
   },
+  // Lines on their own, asked before their other right orders are written.
+  "line-en-ko-greeting": {
+    cue: "Hello, Minsu",
+    exampleReply: "민수 씨, 안녕하세요",
+    learnerLanguage: "en",
+    targetLanguage: "ko",
+  },
+  "line-en-sr-tired": {
+    cue: "I'm tired today",
+    exampleReply: "Данас сам уморна",
+    learnerLanguage: "en",
+    targetLanguage: "sr",
+  },
+  "line-ja-en-heard": {
+    cue: "たなかさん、 こんにちは",
+    exampleReply: "Hello, Tanaka",
+    learnerLanguage: "en",
+    targetLanguage: "en",
+  },
+  "line-pt-de-greeting": {
+    cue: "Boa noite, senhora Weber",
+    exampleReply: "Guten Abend, Frau Weber",
+    learnerLanguage: "pt",
+    targetLanguage: "de",
+  },
   "pl-ja-a1-shop-greetings-turn-2": {
     conversation: [
       { speaker: "partner", text: "いらっしゃいませ" },
@@ -928,6 +953,12 @@ const REPLIES: [turn: keyof typeof TURNS, reply: string, isCorrect: boolean][] =
   ["en-zh-polite-you-turn-2", "谢谢", false],
   ["pt-fr-same-to-you-turn-1", "merci à toi aussi", true],
   ["pt-it-film-me-too-turn-3", "per me anche grazie", false],
+  ["line-en-ko-greeting", "안녕하세요 민수 씨", true],
+  ["line-en-sr-tired", "уморна сам данас", true],
+  ["line-en-sr-tired", "сам уморна данас", false],
+  ["line-pt-de-greeting", "Frau Weber guten Abend", true],
+  ["line-pt-de-greeting", "Weber Frau guten Abend", false],
+  ["line-ja-en-heard", "Tanaka, hello", true],
 ];
 
 export const TEST_CASES: TestCase<GradeReplyExpected, GradeReplyInput>[] = REPLIES.map(

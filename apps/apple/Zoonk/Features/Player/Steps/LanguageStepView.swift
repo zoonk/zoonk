@@ -366,21 +366,22 @@ struct LessonWordHints: View {
 }
 
 private struct AlphabetView: View {
+  @Environment(\.horizontalSizeClass) private var widthClass
+
   let exercise: LanguageExercise
 
   private var content: LanguageExercise.Content { exercise.content }
 
   var body: some View {
-    Chip(
-      Text(
-        "Alphabet", tableName: "Player",
-        comment: "[alphabet-step] A lesson step that teaches one letter of an alphabet."))
-
-    HStack(alignment: .center, spacing: 16) {
-      Text(content.symbol ?? "")
-        .typeStyle(.letterReadout)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility5)
-      AccessibilityStack(spacing: 8) {
+    // Main names the step only for a screen reader, as its region's name.
+    VStack(alignment: .leading, spacing: 24) {
+      VStack(alignment: .leading, spacing: 12) {
+        AccessibilityStack(spacing: 8) {
+          Text(content.symbol ?? "")
+            .typeStyle(.letterReadout)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility5)
+          LessonInlineAudio(url: exercise.promptAudio)
+        }
         VStack(alignment: .leading, spacing: 4) {
           if let readingAid = content.readingAid {
             Text(readingAid).typeStyle(.section.weight(.medium))
@@ -389,20 +390,37 @@ private struct AlphabetView: View {
             Text(pronunciation).foregroundStyle(.mutedForeground)
           }
         }
-        LessonInlineAudio(url: exercise.promptAudio)
+      }
+
+      if let forms = content.forms, !forms.isEmpty {
+        letterForms(forms)
       }
     }
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel(
+      Text(
+        "Alphabet", tableName: "Player",
+        comment: "[alphabet-step] A lesson step that teaches one letter of an alphabet."))
+  }
 
-    if let forms = content.forms, !forms.isEmpty {
-      HStack(spacing: 16) {
+  private func letterForms(_ forms: [LanguageExercise.Content.Form]) -> some View {
+    let column = GridItem(.flexible(), spacing: 24, alignment: .topLeading)
+
+    return VStack(spacing: 16) {
+      Divider()
+      LazyVGrid(
+        columns: Array(repeating: column, count: widthClass == .regular ? 4 : 2),
+        alignment: .leading, spacing: 16
+      ) {
         ForEach(forms, id: \.self) { form in
-          VStack {
-            Text(form.symbol).typeStyle(.pageTitle.weight(.regular))
+          VStack(alignment: .leading, spacing: 4) {
             Text(form.label).typeStyle(.meta).foregroundStyle(.mutedForeground)
+            Text(form.symbol).typeStyle(.pageTitle.weight(.medium))
           }
           .accessibilityElement(children: .combine)
         }
       }
+      Divider()
     }
   }
 }

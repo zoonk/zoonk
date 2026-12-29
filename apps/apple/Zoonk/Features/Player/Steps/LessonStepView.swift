@@ -671,7 +671,8 @@ private struct SpokenAnswerStepView: View {
       if content.fromMemory != nil {
         LineFromMemory(
           content: content, words: listening?.sentenceWordOptions.map(\.word) ?? [],
-          isCovered: !context.isLocked && !context.isHelped, sound: sound,
+          isCovered: context.result == nil && !context.isHelped, sound: sound,
+          canShow: !isRecording && !context.isLocked && recordInBar?.isChecking != true,
           isRecording: isRecording, result: context.result, show: context.showLine)
       } else {
         targetText
@@ -762,7 +763,7 @@ private struct SpokenAnswerStepView: View {
   }
 }
 
-/// The line, with the words that came out as others marked once it's checked.
+/// The line, with the words that came out as others marked on a miss.
 private struct MarkedLine: View {
   let text: String
   let result: LessonStepResult?
@@ -770,9 +771,11 @@ private struct MarkedLine: View {
   var body: some View {
     let line = text.keepingWordsWhole
 
-    if let result, result.checked, !result.isDisputed, let parts = result.heard?.markedLine(text) {
-      Text(
-        VerdictDiff.text(
+    if let result, result.checked, !result.isCorrect, !result.isDisputed,
+      let parts = result.heard?.markedLine(text)
+    {
+      AnswerDiffText(
+        text: VerdictDiff.text(
           zip(parts, line.split(whereSeparator: \.isWhitespace).flatMap { [$0, " "] }).map {
             VerdictDiff.Part(kind: $0.kind, text: String($1))
           })
@@ -786,7 +789,7 @@ private struct MarkedLine: View {
 }
 
 /// A line the learner already met, asked for by its meaning, with a bar over each of its words.
-/// Shown, it takes the bars' place.
+/// Shown, it takes the bars' place, under what they said when that was another right way to say it.
 private struct LineFromMemory: View {
   @ScaledMetric private var barHeight: CGFloat = 24
   @ScaledMetric private var barStep: CGFloat = 16
@@ -795,13 +798,28 @@ private struct LineFromMemory: View {
   let words: [String]
   let isCovered: Bool
   let sound: URL?
+  let canShow: Bool
   let isRecording: Bool
   let result: LessonStepResult?
   let show: @MainActor () -> Void
 
+  /// What they said, right in words of their own.
+  private var saidInstead: SpokenHeard? {
+    guard let result, result.isCorrect, let heard = result.heard, !heard.saysTheLine else {
+      return nil
+    }
+    return heard
+  }
+
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       LessonQuestionText(text: content.translation ?? content.prompt)
+
+      if let saidInstead {
+        HeardTranscript(
+          heard: saidInstead, needsSound: content.romanization != nil,
+          transcript: result?.answerText)
+      }
 
       if isCovered {
         FlowLayout(spacing: 6) {
@@ -819,7 +837,7 @@ private struct LineFromMemory: View {
           }
           .buttonStyle(.plain)
           // Shown, the line plays, so it can't be while the microphone is on.
-          .disabled(isRecording)
+          .disabled(!canShow)
           .accessibilityLabel(
             Text(
               "Show the sentence", tableName: "Player",
@@ -830,7 +848,11 @@ private struct LineFromMemory: View {
       } else {
         VStack(alignment: .leading, spacing: 4) {
           AccessibilityStack(spacing: 8) {
-            MarkedLine(text: content.targetText, result: result).typeStyle(.lessonText)
+            if saidInstead == nil {
+              MarkedLine(text: content.targetText, result: result).typeStyle(.lessonText)
+            } else {
+              FeedbackLine.alsoCorrect(content.targetText.keepingWordsWhole).typeStyle(.lessonText)
+            }
             LessonInlineAudio(url: sound, takesKey: true)
               .disabled(isRecording)
           }

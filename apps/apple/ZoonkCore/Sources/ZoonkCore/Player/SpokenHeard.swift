@@ -26,16 +26,19 @@ public struct SpokenHeard: Hashable, Sendable {
     /// Nil when the word has no recording: it's read aloud instead.
     public let audioUrl: String?
     public let respelling: String?
+    /// How it's read in Latin letters, for a line in another script.
+    public let romanization: String?
     public let tip: String?
     public let takeClip: Range<Int>?
 
     public init(
-      text: String, audioUrl: String?, respelling: String?, tip: String?,
-      takeClip: Range<Int>? = nil
+      text: String, audioUrl: String?, respelling: String?, romanization: String? = nil,
+      tip: String?, takeClip: Range<Int>? = nil
     ) {
       self.text = text
       self.audioUrl = audioUrl
       self.respelling = respelling
+      self.romanization = romanization
       self.tip = tip
       self.takeClip = takeClip
     }
@@ -52,6 +55,11 @@ public struct SpokenHeard: Hashable, Sendable {
     self.words = words
     self.wordsToPractice = wordsToPractice
     self.transcriptRomanization = transcriptRomanization
+  }
+
+  /// Whether it said every word of the line.
+  public var saysTheLine: Bool {
+    words.allSatisfy { $0.status == .correct }
   }
 
   /// The line, with the words that came out as others marked. Nil with none of its words said, since

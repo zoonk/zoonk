@@ -1,4 +1,6 @@
 import "server-only";
+import { isWrittenInLatin } from "@zoonk/utils/languages";
+import { trimPunctuation } from "@zoonk/utils/string";
 import { type UsageDecision } from "../../../entitlements/contract";
 import { runMetered } from "../../../entitlements/run-metered";
 import { inLearnerScript } from "../../../language/reading-script/_utils/learner-script";
@@ -8,31 +10,53 @@ import {
   type SpokenAnswerMatch,
   type SpokenWordResult,
   hasMissedStart,
-  pickWordsToExplain,
 } from "../spoken-answer-match";
 import { hearSpokenSentence } from "./hear-spoken-sentence";
+import { soundsNear, soundsSomethingLike } from "./heard-letters";
+import { type LineMeaning, saysTheMeaning } from "./judge-meaning";
 import { loadPracticeWords } from "./practice-words";
 import { type SpokenAudio } from "./spoken-audio";
 import { SpokenTips } from "./spoken-tips";
 import { type TakeClips } from "./take-clips";
+import { type RomanizedLine, readWordSounds } from "./tile-romanizations";
 
 export type RecordingRefusal = { refusal: Exclude<UsageDecision, { status: "allowed" }> };
 
-/** From memory, a word that wasn't said was forgotten: its sound isn't what went wrong. */
+const MAX_WORDS_TO_PRACTICE = 2;
+
+/**
+ * Words that came out wrong, never ones left out or said as another word. Read aloud, a word with
+ * something of it was mispronounced; from memory, only one that's close to it was, since the learner
+ * may have remembered another.
+ */
 function wordsToPracticeOf({
   fromMemory,
+  language,
+  line,
   match: { isCorrect, words },
 }: {
   fromMemory: boolean;
+  language: string;
+  line: RomanizedLine;
   match: SpokenAnswerMatch;
 }): SpokenWordResult[] {
   if (isCorrect) {
     return [];
   }
 
-  return pickWordsToExplain(
-    fromMemory ? words.filter((word) => word.status === "different") : words,
-  );
+  const sounds = readWordSounds([line]);
+
+  const cameOutWrong = words.filter(({ heard, text }) => {
+    if (heard === null) {
+      return false;
+    }
+
+    const sound = isWrittenInLatin(heard) ? sounds.get(trimPunctuation(text)) : undefined;
+    const said = { heard, language, word: sound ?? text };
+    return fromMemory ? soundsNear(said) : soundsSomethingLike(said);
+  });
+
+  return cameOutWrong.slice(0, MAX_WORDS_TO_PRACTICE);
 }
 
 export async function gradeSpokenRecording({
@@ -47,7 +71,7 @@ export async function gradeSpokenRecording({
   audio: SpokenAudio;
   cacheExplanation?: boolean;
   clips: TakeClips;
-  fromMemory?: Parameters<typeof hearSpokenSentence>[0]["fromMemory"];
+  fromMemory?: LineMeaning;
   micStartupMs?: number;
   step: {
     id: string;
@@ -77,7 +101,11 @@ export async function gradeSpokenRecording({
         audio,
         clips,
         expected: step.targetText,
-        fromMemory,
+        fromMemory: fromMemory && {
+          otherLines: fromMemory.otherLines,
+          saysTheMeaning: (said) =>
+            saysTheMeaning({ heard: said, meaning: fromMemory, step, userId }),
+        },
         language: step.targetLanguage,
         learnerLanguage: step.learnerLanguage,
         onDoubt: (words) => tips.start(words),
@@ -110,12 +138,20 @@ export async function gradeSpokenRecording({
     return { status: "noSpeech" };
   }
 
-  const picked = wordsToPracticeOf({ fromMemory: fromMemory !== undefined, match });
+  const line = { line: step.targetText, romanization: step.romanization ?? null };
+
+  const picked = wordsToPracticeOf({
+    fromMemory: fromMemory !== undefined,
+    language: step.targetLanguage,
+    line,
+    match,
+  });
 
   const [wordsToPractice, explanation] = await Promise.all([
     loadPracticeWords({
       learnerLanguage: step.learnerLanguage,
       lessonId: step.lessonId,
+      line,
       targetLanguage: step.targetLanguage,
       words: picked,
     }),

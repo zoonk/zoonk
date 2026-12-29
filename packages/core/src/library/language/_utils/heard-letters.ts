@@ -49,7 +49,7 @@ function countSharedInOrder(one: readonly string[], other: readonly string[]): n
 }
 
 /** How many letters a word and what was heard for it share, in order, of the longer of the two. */
-export function shareOfLetters({
+function shareOfLetters({
   heard,
   language,
   word,
@@ -63,6 +63,14 @@ export function shareOfLetters({
   const longest = Math.max(one.length, other.length);
 
   return longest === 0 ? 1 : countSharedInOrder(one, other) / longest;
+}
+
+/** Under this, what was heard is nothing like the word, however it was written down. */
+const SOMETHING_LIKE_IT = 0.4;
+
+/** Whether what was heard in a word's place has something of it, and isn't another word. */
+export function soundsSomethingLike(said: { heard: string; language: string; word: string }) {
+  return shareOfLetters(said) >= SOMETHING_LIKE_IT;
 }
 
 /** Readings of a word that a transcriber got wrong still kept 79% of its letters or more. */

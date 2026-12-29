@@ -1,12 +1,16 @@
 import "server-only";
 import { asc, db } from "@zoonk/db";
+import { trimPunctuation } from "@zoonk/utils/string";
 import { sentenceKey } from "../../activities/templates/_utils/language";
 import { type SpokenWordResult } from "../spoken-answer-match";
 import { spelledInAnyCase } from "./any-case";
+import { tellingRespelling } from "./telling-respelling";
+import { type RomanizedLine, readWordSounds } from "./tile-romanizations";
 
 export type SpokenPracticeWord = SpokenWordResult & {
   audioUrl: string | null;
   respelling: string | null;
+  romanization: string | null;
   tip: string | null;
 };
 
@@ -67,14 +71,18 @@ export async function findPracticeWords({
   return (text: string) => byWord.get(key(text));
 }
 
+/** Each word to practice, named without the marks around it in the line, with its sound there. */
 export async function loadPracticeWords({
   learnerLanguage,
   lessonId,
+  line,
   targetLanguage,
   words,
 }: {
   learnerLanguage: string;
   lessonId?: string;
+  /** The line they're from, for one read in another script. */
+  line?: RomanizedLine;
   targetLanguage: string;
   words: readonly SpokenWordResult[];
 }): Promise<SpokenPracticeWord[]> {
@@ -85,7 +93,10 @@ export async function loadPracticeWords({
     texts: words.map((word) => word.text),
   });
 
+  const sounds = line ? readWordSounds([line]) : null;
+
   return words.map((word) => {
+    const text = trimPunctuation(word.text);
     const row = find(word.text);
     const link = row?.lessonWords[0];
     const guide = row?.pronunciations[0];
@@ -93,7 +104,12 @@ export async function loadPracticeWords({
     return {
       ...word,
       audioUrl: row?.audioUrl ?? null,
-      respelling: link?.pronunciation ?? guide?.pronunciation ?? null,
+      respelling: tellingRespelling({
+        respelling: link?.pronunciation ?? guide?.pronunciation,
+        word: text,
+      }),
+      romanization: sounds?.get(text) ?? null,
+      text,
       tip: link?.pronunciation ? link.pronunciationTip : (guide?.tip ?? null),
     };
   });

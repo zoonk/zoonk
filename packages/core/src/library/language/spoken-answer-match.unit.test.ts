@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  hasMissedStart,
-  isSentenceToSay,
-  matchSpokenAnswer,
-  pickWordsToExplain,
-} from "./spoken-answer-match";
+import { hasMissedStart, isSentenceToSay, matchSpokenAnswer } from "./spoken-answer-match";
 
 describe(hasMissedStart, () => {
   const RENT = "How much is the rent?";
@@ -374,17 +369,5 @@ describe(isSentenceToSay, () => {
         (text) => isSentenceToSay(text),
       ),
     ).toStrictEqual([false, false, false, true, true, true, true]);
-  });
-});
-
-describe(pickWordsToExplain, () => {
-  it("explains at most two words, words heard differently first", () => {
-    const words = matchSpokenAnswer({
-      expected: "The apartment has two big bedrooms",
-      heard: "The apartament has tree bedrooms",
-      language: "en",
-    }).words;
-
-    expect(pickWordsToExplain(words).map((word) => word.text)).toStrictEqual(["apartment", "two"]);
   });
 });

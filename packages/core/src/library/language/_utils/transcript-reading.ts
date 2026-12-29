@@ -47,7 +47,7 @@ function compareSounds({ expected, heard }: { expected: string; heard: string })
   return { expected, heard, match: isSame ? allSaid(match) : match };
 }
 
-function allSaid(match: SpokenAnswerMatch): SpokenAnswerMatch {
+export function allSaid(match: SpokenAnswerMatch): SpokenAnswerMatch {
   return {
     ...match,
     isCorrect: true,
@@ -113,4 +113,20 @@ export async function compareTranscript({
 
   const sound = isWrittenInLatin(heard) ? heard : await sounds.read(heard);
   return romanization && sound ? compareSounds({ expected: romanization, heard: sound }) : null;
+}
+
+const TWO_PHRASES = /^(?<first>[^,、،，]+)[,、،，]\s*(?<second>[^,、،，]+)$/u;
+
+function flipPhrases(text: string): string | null {
+  const { first, second } = TWO_PHRASES.exec(text.trim())?.groups ?? {};
+  return first && second ? `${second}, ${first}` : null;
+}
+
+/** "Hello, Marko" says every word of "Marko, hello", so either order is the line. */
+export function flipLine({ expected, romanization, ...line }: Line): Line | null {
+  const flipped = flipPhrases(expected);
+
+  return flipped
+    ? { ...line, expected: flipped, romanization: romanization && flipPhrases(romanization) }
+    : null;
 }

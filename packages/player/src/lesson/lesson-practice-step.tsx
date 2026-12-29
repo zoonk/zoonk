@@ -176,14 +176,11 @@ function PracticeStepScreen({
           step={step}
         />
       </BoardMissesContext>
-      {graded?.heard && step.kind === "spokenAnswer" && !graded.disputed && (
-        <LessonSpokenWords
-          heard={graded.heard}
-          key={graded.dispute?.takeId ?? step.id}
-          step={step}
-          take={localTake(graded.dispute) ?? takeAudio}
-        />
-      )}
+      <LessonSpokenWords
+        result={graded}
+        step={step}
+        take={localTake(graded?.dispute) ?? takeAudio}
+      />
       {verdict && <PracticeVerdict {...notebook} boardMisses={boardMisses} shown={verdict} />}
     </>
   );

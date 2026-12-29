@@ -7,7 +7,10 @@ import { loadPracticeWords } from "./practice-words";
 import { getSpokenAnswerExplanation } from "./spoken-answer-explanation";
 
 type TipsInput = Pick<Parameters<typeof getSpokenAnswerExplanation>[0], "cache" | "userId"> & {
-  step: Parameters<typeof getSpokenAnswerExplanation>[0]["step"] & { lessonId?: string };
+  step: Parameters<typeof getSpokenAnswerExplanation>[0]["step"] & {
+    lessonId?: string;
+    romanization?: string | null;
+  };
 };
 
 /** One more than a verdict explains, since the judge can clear one of them. */
@@ -53,6 +56,7 @@ export class SpokenTips {
       const words = await loadPracticeWords({
         learnerLanguage: step.learnerLanguage,
         lessonId: step.lessonId,
+        line: { line: step.targetText, romanization: step.romanization ?? null },
         targetLanguage: step.targetLanguage,
         words: [word],
       });

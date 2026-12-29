@@ -1,6 +1,7 @@
 import "server-only";
 import { waitUntil } from "@vercel/functions";
 import { safeAsync } from "@zoonk/utils/error";
+import { toLineKey } from "../../../language/words/find-words";
 import {
   type SpokenAnswerMatch,
   type SpokenWordResult,
@@ -12,7 +13,7 @@ import { type Listener, listenToRecording } from "./listen-to-recording";
 import { type AgreedWord, agreeOnWords } from "./listeners-agree";
 import { SoundOfSpeech } from "./sound-of-speech";
 import { type TakeClips } from "./take-clips";
-import { needsSurnameCheck } from "./transcript-reading";
+import { allSaid, needsSurnameCheck } from "./transcript-reading";
 import { withNothingSaid } from "./unsaid-line";
 
 /**
@@ -72,6 +73,24 @@ function pickTranscript(listeners: readonly Listener[]): string {
 
 function isMatched(listener: Listener): listener is Listener & { match: SpokenAnswerMatch } {
   return listener.match !== null;
+}
+
+/**
+ * From memory, two listeners who weren't told the line writing the same words, which don't say what
+ * it means, leave no doubt that something else was said.
+ */
+function agreeOnOtherWords({
+  language,
+  listeners,
+}: {
+  language: string;
+  listeners: readonly Listener[];
+}): boolean {
+  const others = listeners
+    .filter((listener) => listener.saysMeaning === false)
+    .map(({ transcript }) => toLineKey({ language, text: transcript }));
+
+  return new Set(others).size < others.length;
 }
 
 /** The words still flagged once the judge has heard the ones in doubt, each by itself where it can. */
@@ -208,12 +227,23 @@ class Hearing {
   }
 
   private async withSound(heard: HeardSentence): Promise<HeardSentence> {
-    if (heard.match.isCorrect) {
+    if (heard.match.words.every((word) => word.status === "correct")) {
       return heard;
     }
 
     const sound = await Promise.race([this.sounds.read(heard.transcript), this.up]);
     return { ...heard, transcriptRomanization: sound ?? null };
+  }
+
+  /** Its words stay as they were heard, since another right line leaves out some of this one's. */
+  private takeAsRight({ match, transcript }: Listener): Promise<HeardSentence> {
+    const { input } = this;
+
+    const line = match
+      ? toLineMatch({ agreed: match.words, input, transcript })
+      : allSaid(matchSpokenAnswer({ ...input, heard: transcript }));
+
+    return this.withSound({ match: { ...line, isCorrect: true, score: 1 }, transcript });
   }
 
   private async settle(listeners: readonly Listener[]): Promise<HeardSentence> {
@@ -231,7 +261,10 @@ class Hearing {
       matches: matched.map(({ match }) => match),
     });
 
-    const agreed = matched.length > 1 ? compared : compared.map((word) => onlyFromOne(word));
+    const backed =
+      matched.length > 1 || listeners.filter((item) => item.saysMeaning === false).length > 1;
+
+    const agreed = backed ? compared : compared.map((word) => onlyFromOne(word));
 
     const toHeard = (words: readonly SpokenWordResult[]) => ({
       match: toLineMatch({ agreed: words, input, transcript }),
@@ -258,7 +291,15 @@ class Hearing {
       }),
     );
 
-    return toHeard(error || !listen ? withoutDoubts : judge(listen.words));
+    if (listen && !error) {
+      return toHeard(judge(listen.words));
+    }
+
+    return toHeard(
+      agreeOnOtherWords({ language: input.language, listeners })
+        ? agreed.map((word) => toResult(word))
+        : withoutDoubts,
+    );
   }
 
   async hear(clips?: TakeClips): Promise<HeardSentence> {
@@ -275,23 +316,19 @@ class Hearing {
     // A transcript can spell a surname right even when the speaker used its ordinary reading.
     if (await needsSurnameCheck(input)) {
       this.listenClosely();
-      const { listeners } = await this.listen();
+      const { listeners, right } = await this.listen();
+
+      if (right?.saysMeaning) {
+        return this.takeAsRight(right);
+      }
+
       return listeners.length === 0 ? noSpeech(input) : this.judgeLine();
     }
 
     const { defaultHeard, listeners, right } = await this.listen();
 
     if (right) {
-      const { match, transcript } = right;
-
-      return {
-        match: {
-          ...toLineMatch({ agreed: match?.words ?? [], input, transcript }),
-          isCorrect: true,
-          score: 1,
-        },
-        transcript,
-      };
+      return this.takeAsRight(right);
     }
 
     const isOneWord = noSpeech(input).match.words.length <= 1;
@@ -316,6 +353,17 @@ class Hearing {
 
     if (defaultHeard === "") {
       return this.withSound(await this.judgeLine());
+    }
+
+    // Nobody told in time whether other words say the same, so the doubt goes to the learner.
+    const [heardFirst] = listeners;
+
+    if (
+      input.fromMemory &&
+      heardFirst &&
+      listeners.every((item) => item.saysMeaning === undefined)
+    ) {
+      return this.takeAsRight(heardFirst);
     }
 
     const heard = await this.withSound(await this.settle(listeners));

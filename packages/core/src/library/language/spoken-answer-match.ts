@@ -22,7 +22,6 @@ export type SpokenAnswerMatch = {
   normalizedHeard: string;
 };
 
-const MAX_WORDS_TO_EXPLAIN = 2;
 // Below the startup at which Safari with AirPods clips the opening.
 const MISSED_START_MIN_MIC_STARTUP_MS = 400;
 // A quick word like "a" takes about this long to say, which bounds how many words a late start can hide.
@@ -325,13 +324,6 @@ export function matchSpokenAnswer({
  */
 export function isSentenceToSay(text: string): boolean {
   return countWords(text) > 1;
-}
-
-export function pickWordsToExplain(words: readonly SpokenWordResult[]): SpokenWordResult[] {
-  const different = words.filter((word) => word.status === "different");
-  const missed = words.filter((word) => word.status === "missed");
-
-  return [...different, ...missed].slice(0, MAX_WORDS_TO_EXPLAIN);
 }
 
 /**
