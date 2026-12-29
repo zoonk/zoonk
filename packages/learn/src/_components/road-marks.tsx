@@ -37,10 +37,12 @@ function getNumberSize({ isLarge, number }: { isLarge: boolean; number: number }
 /** A stage's mark on every drawing of the plan, drawn in `em`. */
 export function StageDisc({
   arrives = false,
+  className,
   look,
   number,
 }: {
   arrives?: boolean;
+  className?: string;
   look: keyof typeof DISC;
   number: number;
 }) {
@@ -52,6 +54,7 @@ export function StageDisc({
         "col-start-1 row-start-1 grid place-items-center rounded-full font-semibold tabular-nums forced-colors:border",
         DISC[look],
         arrives && "animate-settle",
+        className,
       )}
       style={arrives ? LANDS : undefined}
     >

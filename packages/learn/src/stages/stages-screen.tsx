@@ -4,6 +4,7 @@ import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
 import { type GoalStages } from "@zoonk/core/plans/stage-contract";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { useOpeningDay } from "../_components/comes-back-words";
+import { Page } from "../_components/page";
 import { PageHasMainAction } from "../_components/suggestion";
 import { usePoll } from "../_utils/use-poll";
 import { type AlphabetLink, AlphabetRow } from "../language/units/alphabet-row";
@@ -53,6 +54,17 @@ function usePlanEditor(arrival: boolean) {
   useLayoutEffect(() => () => setIsOpen(null), []);
 
   return { isOpen: isOpen ?? arrival, open: () => setIsOpen(true), setIsOpen };
+}
+
+/** The chapters on arrival when the address asks for them, then what the learner opens. */
+function useOpenSheet(opensChapters: boolean) {
+  const [sheet, setSheet] = useState<StagesSheet | null | undefined>();
+
+  // As the editor's: a later arrival starts from its requested view.
+  useLayoutEffect(() => () => setSheet(undefined), []);
+
+  const arrived = opensChapters ? ("chapters" as const) : null;
+  return [sheet === undefined ? arrived : sheet, setSheet] as const;
 }
 
 function useIsExamOver(): boolean {
@@ -113,6 +125,7 @@ type StagesBodyProps = {
   links: StagesLinks;
   onPickSubject: (key: string | null) => void;
   openAdjust: boolean;
+  openChapters: boolean;
   stages: GoalStages;
   standing: GoalStanding | null;
   /** The key of the one subject shown. */
@@ -128,12 +141,13 @@ function StagesBody({
   links,
   onPickSubject,
   openAdjust,
+  openChapters,
   stages,
   standing,
   subject,
 }: StagesBodyProps) {
   const { goal, plan } = usePlanScreen();
-  const [sheet, setSheet] = useState<StagesSheet | null>(null);
+  const [sheet, setSheet] = useOpenSheet(openChapters);
   const bottomBar = useBottomBar(goalStatus);
   const canAdjust = hasPlanChoices(plan);
   const editor = usePlanEditor(openAdjust);
@@ -177,7 +191,7 @@ function StagesBody({
           />
         </StagesBar>
 
-        <div className="max-w-column flex w-full flex-col gap-4 pt-2">
+        <Page className="gap-4" measure="column">
           {alphabet && <AlphabetRow alphabet={alphabet.link} onSkip={alphabet.onSkip} />}
 
           {/* The bottom bar is the page's own main action; without it, a suggestion's answer is the one. */}
@@ -189,7 +203,7 @@ function StagesBody({
               subject={filter?.name ?? null}
             />
           </PageHasMainAction>
-        </div>
+        </Page>
 
         {bottomBar}
       </div>

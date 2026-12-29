@@ -240,7 +240,10 @@ test("a long plan opens at the learner's stage, and going back keeps the list wh
   const current = stages.locator('[aria-current="step"]');
 
   await expect(current).toBeInViewport();
-  await expect(stages.getByText("Reaction 1", { exact: true })).not.toBeInViewport();
+
+  await expect(
+    stages.getByRole("link", { name: "Stage 1, Reaction 1 , done" }),
+  ).not.toBeInViewport();
 
   await page.evaluate(() => globalThis.scrollTo({ behavior: "instant", top: 0 }));
   await page.getByRole("link", { exact: true, name: "Mistakes notebook" }).click();
@@ -249,7 +252,7 @@ test("a long plan opens at the learner's stage, and going back keeps the list wh
 
   await page.goBack();
 
-  await expect(stages.getByText("Reaction 1", { exact: true })).toBeInViewport();
+  await expect(stages.getByRole("link", { name: "Stage 1, Reaction 1 , done" })).toBeInViewport();
 
   await page.context().close();
 });

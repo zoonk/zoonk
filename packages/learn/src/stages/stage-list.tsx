@@ -156,7 +156,7 @@ function PlaceRow({
 
   const content = (
     <>
-      <span className={MARK_CLASS} data-slot="list-row-leading">
+      <span className={MARK_CLASS}>
         <Line isFirst={isFirst} look={isHere ? "here" : behind} />
         <span aria-hidden="true" className="contents">
           {place.kind === "stage" ? (
@@ -201,13 +201,15 @@ export function StageListNote({
 }: React.ComponentProps<"li"> & { look: React.ComponentProps<typeof Line>["look"] | null }) {
   return (
     <Step
-      className={cn("not-has-[[data-slot=stage-note]>:not(:empty)]:sr-only", className)}
+      className={cn(
+        // In the list's flow even when it's empty: the page opens at it.
+        "not-has-[[data-slot=stage-note]>:not(:empty)]:h-0 not-has-[[data-slot=stage-note]>:not(:empty)]:overflow-hidden",
+        className,
+      )}
       {...props}
     >
       <div className="flex gap-4">
-        <span className={MARK_CLASS} data-slot="list-row-leading">
-          {look && <Line look={look} />}
-        </span>
+        <span className={MARK_CLASS}>{look && <Line look={look} />}</span>
         <div className="flex min-w-0 flex-1 flex-col gap-4 py-3" data-slot="stage-note">
           {children}
         </div>
@@ -230,9 +232,12 @@ export function StageListEnd({
 }) {
   const content = (
     <>
-      <span className={MARK_CLASS} data-slot="list-row-leading">
+      <span className={MARK_CLASS}>
         <Line isLast look={isReached ? "behind" : "ahead"} />
-        <span className="bg-background relative grid size-9 place-items-center">
+        <span
+          className="bg-background relative grid size-9 place-items-center"
+          data-slot="list-row-leading"
+        >
           <FlagIcon aria-hidden="true" className="size-5" />
         </span>
       </span>

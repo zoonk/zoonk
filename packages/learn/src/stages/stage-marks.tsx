@@ -43,6 +43,7 @@ function RunDisc({ first, last }: { first: number; last: number }) {
         "bg-background ring-foreground/30 contrast-more:ring-foreground relative grid min-h-18 w-9 place-items-center content-between rounded-full py-2 font-semibold tabular-nums ring-1 ring-inset",
         last < WIDE_NUMBER ? "text-compact" : "text-xs tracking-tight",
       )}
+      data-slot="list-row-leading"
     >
       <span>{first}</span>
       <span className="bg-foreground/20 h-3 w-[3px] rounded-full" />
@@ -59,8 +60,9 @@ export function StageMark({ isHere, stage }: { isHere: boolean; stage: StageRow 
   const ahead = stage.state === "done" ? "done" : "ahead";
 
   return (
-    <span className="relative grid text-base">
-      <StageDisc look={isHere ? "now" : ahead} number={stage.number} />
+    <span className="relative grid text-base" data-slot="list-row-leading">
+      {/* On a line of names every disc is one size, and the learner's stands out by its halo. */}
+      <StageDisc className="size-9" look={isHere ? "now" : ahead} number={stage.number} />
     </span>
   );
 }
@@ -71,14 +73,17 @@ export function CloserMark({
 }: Pick<Extract<StagePlace, { kind: "closer" }>, "closer" | "isHere">) {
   if (isHere) {
     return (
-      <span className="relative grid place-items-center text-sm">
+      <span className="relative grid place-items-center text-xs" data-slot="list-row-leading">
         <RoadCloserMark closer={{ kind: closer.kind, state: "now" }} />
       </span>
     );
   }
 
   return (
-    <span className="bg-background relative grid size-9 place-items-center rounded-full">
+    <span
+      className="bg-background relative grid size-9 place-items-center rounded-full"
+      data-slot="list-row-leading"
+    >
       {closer.kind === "trickster" ? (
         <TricksterFace className="size-7" />
       ) : (

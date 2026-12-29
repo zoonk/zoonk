@@ -136,7 +136,11 @@ const PIECES: Piece[] = [
   {
     name: "stage-list",
     relations: ["label-start", "mark-axis", "end-edge", "line", "helper"],
-    web: { group: "[data-slot=stage-list]", parts: LIST_PARTS, rows: ":scope > li > *" },
+    web: {
+      group: "[data-slot=stage-list]",
+      parts: LIST_PARTS,
+      rows: ":scope > li[data-state] > *",
+    },
   },
   // A top bar's buttons and text links that are actions share one type. The back link is its own
   // part, quieter by the kit's design, and an icon alone has no type to compare.

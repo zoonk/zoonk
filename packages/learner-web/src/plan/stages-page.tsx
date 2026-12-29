@@ -225,7 +225,7 @@ async function OtherGoalFocus({ searchParams }: Props) {
   return <StagesFocusClient goal={goal} key={goal.id} plan={{ ...plan, stages: [] }} />;
 }
 
-async function StagesContent() {
+async function StagesContent({ searchParams }: Props) {
   const goalRead = getActiveGoalSettings();
 
   const [
@@ -266,6 +266,7 @@ async function StagesContent() {
   const { goal, plan } = shown;
 
   const { stages } = listed;
+  const { focus } = await searchParams;
   const filters = listFilters({ stages, syllabus });
 
   const outliningNext = plan.stages.some((stage) =>
@@ -288,7 +289,8 @@ async function StagesContent() {
       }
       buddy={buddy}
       certificates={certificates}
-      chapters={filters.length > 1 ? null : listPlanChapters(plan.stages)}
+      // Subjects' pages list theirs, so with several only an arrival that picks a chapter needs them.
+      chapters={filters.length > 1 && focus !== "chapters" ? null : listPlanChapters(plan.stages)}
       filters={filters}
       goal={getPlanGoal({ activeGoal, goal, timeZone: activeGoal?.timezone ?? null })}
       goalId={goal.id}
@@ -310,7 +312,7 @@ async function StagesContent() {
 export function StagesPage(props: Props) {
   return (
     <Suspense fallback={<StagesSkeleton />}>
-      <StagesContent />
+      <StagesContent {...props} />
       <Suspense fallback={null}>
         <OtherGoalFocus {...props} />
       </Suspense>

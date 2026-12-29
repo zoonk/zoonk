@@ -72,6 +72,7 @@ type StagesClientProps = Omit<
   | "links"
   | "onPickSubject"
   | "openAdjust"
+  | "openChapters"
   | "openFocus"
   | "refresh"
   | "standing"
@@ -213,6 +214,7 @@ export function StagesClient({
         links={getStagesLinks({ goalId, goalKind: props.goal.kind })}
         onPickSubject={(key) => globalThis.history.replaceState(null, "", getStagesHref(key))}
         openAdjust={arrival === "adjust"}
+        openChapters={arrival === "chapters"}
         openFocus={arrival === "choose"}
         refresh={refreshOnPlanChange}
         standing={languageStanding ?? lessons}

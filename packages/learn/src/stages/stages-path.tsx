@@ -116,7 +116,7 @@ export function StagesPath({
   );
 
   return (
-    <StageList>
+    <StageList className="pt-2">
       {drawn.map((place, index) => (
         <Fragment key={getPlaceKey(place)}>
           {place === opening && notes}
