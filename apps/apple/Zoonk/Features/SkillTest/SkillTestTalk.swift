@@ -142,8 +142,10 @@ struct SkillTestTalk: View {
       }
     }
     .onChange(of: scene) { _, state in
-      if state == .background, talking, let call { end(call) }
+      if state == .background { interrupt() }
     }
+    // A phone call answered from its banner takes the audio and never covers the app.
+    .task { for await _ in SharedAudioSession.interruptions() { interrupt() } }
     .onVisitEnd {
       connecting.leave()
       call?.leave()
@@ -161,6 +163,16 @@ struct SkillTestTalk: View {
       talking = false
       ended(false)
     }
+  }
+
+  /// Something else took the call over, so it stops where it was, to go on with while there's time:
+  /// handed in, what was said so far would be all of it.
+  private func interrupt() {
+    guard talking else { return }
+    connecting.leave()
+    call?.leave()
+    talking = false
+    if call?.phase != .failed { call = nil }
   }
 
   private func connect() {
