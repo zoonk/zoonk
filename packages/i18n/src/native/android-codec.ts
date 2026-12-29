@@ -26,9 +26,9 @@ export function readAndroidEnglish(xml: string): AndroidMessage[] {
     });
 }
 
-/** Android drops a tag it can't draw as it reads a string, so a headline's `<em>` is written as text, for the app to color. */
-function withEmphasisAsText(xml: string) {
-  return xml.replaceAll(/<(?<tag>\/?em)>/gu, "&lt;$<tag>&gt;");
+/** Android drops a tag it can't draw as it reads a string, so a headline's `<em>` and a link's `<rules>` are written as text, for the app to draw. */
+function withTagsAsText(xml: string) {
+  return xml.replaceAll(/<(?<tag>\/?(?:em|rules))>/gu, "&lt;$<tag>&gt;");
 }
 
 /** One locale's resources, laid out as the English file is; that file owns printf types, XLIFF and resource kinds. */
@@ -56,5 +56,5 @@ export function writeAndroidLocale({
     sourceMessagesById: sources,
   });
 
-  return withEmphasisAsText(completePluralCategories({ locale, xml }));
+  return withTagsAsText(completePluralCategories({ locale, xml }));
 }

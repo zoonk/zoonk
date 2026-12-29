@@ -353,9 +353,9 @@ msgctxt "F3Q089"
 msgid "Timetable"
 msgstr "時間割"
 
-#. What a class was given to do.
-#. Work a teacher gave.
-#. Over what a student handed in.
+#. [class-work] What a class was given to do.
+#. [class-work] Work a teacher gave.
+#. [class-work] Over what a student handed in.
 #: src/app/[lang]/(app)/classes/[classId]/work/page.tsx
 #: src/app/[lang]/(app)/given/[assignmentId]/page.tsx
 #: src/app/[lang]/(app)/work/[assignmentId]/page.tsx
@@ -363,7 +363,7 @@ msgstr "時間割"
 #: src/components/search/search-dialog.tsx
 #: src/components/search/use-class-tasks.ts
 #: src/lib/records/record-words.ts
-msgctxt "GcPFLS"
+msgctxt "classWork"
 msgid "Work"
 msgstr "課題"
 
@@ -1120,7 +1120,7 @@ msgstr "まだ学校に登録されていません"
 #: src/components/app/school-menu.tsx
 msgctxt "Tr1V9V"
 msgid "Add a school"
-msgstr "学校を追加する"
+msgstr "学校を追加"
 
 #: src/app/[lang]/(app)/today/page.tsx
 #: src/app/[lang]/(enter)/join/page.tsx
@@ -3258,7 +3258,7 @@ msgstr "{name}を取り除く"
 #: src/components/work/add-work-file.tsx
 msgctxt "XoZsd5"
 msgid "Add a photo"
-msgstr "写真を入れる"
+msgstr "写真を追加"
 
 #: src/components/board-photos/use-board-photos.ts
 msgctxt "QMogoP"
@@ -4621,6 +4621,7 @@ msgctxt "q_uwLT"
 msgid "Stop"
 msgstr "停止"
 
+#. [play-sound] A button that plays a sound.
 #: src/components/family/read-aloud-button.tsx
 msgctxt "zhvWvI"
 msgid "Listen"
@@ -7698,11 +7699,11 @@ msgctxt "WEn3aF"
 msgid "Nobody in this family gets messages yet. Ask the office to add an email."
 msgstr "この家族にはまだメッセージが届きません。事務室にメールの追加を頼んでください。"
 
-#. A family opened a message.
-#. How many families opened a message.
+#. [message-read] A family opened a message.
+#. [message-read] How many families opened a message.
 #: src/components/messages/sent-message.tsx
 #: src/components/messages/talk.tsx
-msgctxt "filwqD"
+msgctxt "messageRead"
 msgid "Read"
 msgstr "既読"
 
@@ -11986,7 +11987,7 @@ msgctxt "prices.Mm6mAj"
 msgid "per student, per month"
 msgstr "生徒1人あたり（月額）"
 
-#. On a price card: a month for the number of students chosen above.
+#. [price] On a price card: a month for the number of students chosen above.
 #: src/components/site/price-board.tsx
 msgctxt "prices.26uTxs"
 msgid "{bill} a month"
@@ -12732,7 +12733,7 @@ msgstr "出しました"
 #: src/components/tests/test-results.tsx
 msgctxt "rdrFUn"
 msgid "More time"
-msgstr "時間の延長"
+msgstr "時間を延長"
 
 #: src/components/tests/own-question-form.tsx
 msgctxt "7T6KBK"
@@ -14853,8 +14854,9 @@ msgctxt "Q1omQI"
 msgid "How long is a school day?"
 msgstr "学校の1日は何時間ですか？"
 
+#. [time-spent] How many hours.
 #: src/components/year/year-sheets.tsx
-msgctxt "j9Y9nu"
+msgctxt "hoursSpent"
 msgid "Hours"
 msgstr "時間"
 

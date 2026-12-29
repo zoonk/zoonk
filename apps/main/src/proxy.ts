@@ -9,6 +9,7 @@ import { SITE_URL } from "@zoonk/utils/url";
 import { type NextRequest, NextResponse } from "next/server";
 import { getBillingCurrency } from "./lib/billing-currency";
 import { getCourseCopyPathname } from "./lib/course-copy-path";
+import { getPersonPathname } from "./lib/people/person-path";
 import { MARKDOWN_SITE } from "./lib/public/markdown-site";
 
 const localize = createLocaleProxy({ alternateLinks: true });
@@ -20,6 +21,9 @@ const CATALOG_PATH = new RegExp(
   `^/(?:(?:${SUPPORTED_LOCALES.join("|")})/)?b/[^/]+/c/[^/]+(?:/|$)`,
   "u",
 );
+
+/** Somebody's page is in the language they wrote it in, and says so itself. */
+const PERSON_PATH = new RegExp(`^/(?:(?:${SUPPORTED_LOCALES.join("|")})/)?@`, "u");
 
 const PRICING_PATH = new RegExp(`^/(?<locale>${SUPPORTED_LOCALES.join("|")})/pricing/?$`, "u");
 
@@ -36,6 +40,7 @@ function namesItsOwnLinks({ headers, nextUrl: { pathname } }: NextRequest): bool
   return (
     (asksForMarkdown && hasMarkdown(MARKDOWN_SITE, pathname)) ||
     CATALOG_PATH.test(pathname) ||
+    PERSON_PATH.test(pathname) ||
     PRICING_VARIANT_PATH.test(pathname)
   );
 }
@@ -88,6 +93,7 @@ export default async function proxy(request: NextRequest) {
 
   return (
     rewriteTo({ getPathname: getCourseCopyPathname, request, response }) ??
+    rewriteTo({ getPathname: getPersonPathname, request, response }) ??
     rewriteTo({ getPathname: getPricingPathname, request, response }) ??
     response
   );

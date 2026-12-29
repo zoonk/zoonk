@@ -353,9 +353,12 @@ let contractReaders: [String: ContractReader] = [
   "getSharedMindMap": { try await OwnMindMapsAPI(clients: $0).sharedMap(code: "1") },
   "listOwnMindMaps": { try await OwnMindMapsAPI(clients: $0).list(token: "t") },
   "listBrands": {
-    try await BrandsAPI(clients: $0).list(language: "en", query: nil, cursor: nil)
+    try await BrandsAPI(clients: $0).list(language: "en", query: nil, cursor: nil, limit: 1)
   },
   "getBrand": { try await BrandsAPI(clients: $0).profile(slug: "1", language: "en") },
+  "getBrandProduct": {
+    try await BrandsAPI(clients: $0).product(slug: "1", brandSlug: "1", language: "en")
+  },
   "getBrandCourse": {
     try await BrandsAPI(clients: $0).course(slug: "1", brandSlug: "1", language: "en")
   },
@@ -367,7 +370,19 @@ let contractReaders: [String: ContractReader] = [
   "getFollowedBrandNews": {
     try await BrandsAPI(clients: $0).news(token: "t", language: "en") as Any
   },
-  "getBrandFollow": { try await BrandsAPI(clients: $0).follow(token: "t", brandID: "1") },
+  "importPageCv": {
+    [try await PeopleAPI(clients: $0).importCV(path: "file.pdf", token: "t").get()]
+  },
+  "listSkillTests": { try await $0.skillTestOptions(.course("1"), token: "t") },
+  "getSkillTest": { try await $0.skillTest("1", token: "t") },
+  "getOwnPage": { try await PeopleAPI(clients: $0).page(token: "t") },
+  "getOwnDomain": { try await PeopleAPI(clients: $0).domain(token: "t") },
+  "listInterestSuggestions": { try await PeopleAPI(clients: $0).interests(token: "t") },
+  "listFollowedPeople": { try await PeopleAPI(clients: $0).following(token: "t") },
+  "getPerson": { try await PeopleAPI(clients: $0).person("name", token: "t") },
+  "getPersonProject": { try await PeopleAPI(clients: $0).project("name", id: "1", token: "t") },
+  "getPersonSkill": { try await PeopleAPI(clients: $0).skill("name", id: "1", token: "t") },
+  "getBrandFollow": { try await BrandsAPI(clients: $0).follow(token: "t", target: .brand("1")) },
   "listSharedCompanies": { try await BrandsAPI(clients: $0).sharing(token: "t") },
   "getBrandRequest": { try await BrandRequestsAPI(clients: $0).read(id: "1", token: "t") },
   "createBrandRequest": {

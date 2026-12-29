@@ -106,6 +106,8 @@ struct CodeLine<Content: View>: View {
       max(CGFloat(digits), 1.25) * codeColumn(dynamicTypeSize, legibility: legibilityWeight)
     let rowPadding = TypeStyle.code.rowGap(dynamicTypeSize) / 2
 
+    let baseline =
+      field ? CodeLineField.firstBaseline(dynamicTypeSize, legibility: legibilityWeight) : nil
     let row = HStack(alignment: .firstTextBaseline, spacing: 0) {
       Text(verbatim: "\(number)")
         .foregroundStyle(.mutedForeground)
@@ -126,11 +128,7 @@ struct CodeLine<Content: View>: View {
         .accessibilityHidden(true)
 
       content
-        .alignmentGuide(.firstTextBaseline) { [field, dynamicTypeSize, legibilityWeight] line in
-          field
-            ? CodeLineField.firstBaseline(dynamicTypeSize, legibility: legibilityWeight)
-            : line[.firstTextBaseline]
-        }
+        .alignmentGuide(.firstTextBaseline) { line in baseline ?? line[.firstTextBaseline] }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, rowPadding)
         .padding(.horizontal, 6)

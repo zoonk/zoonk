@@ -309,7 +309,7 @@ private struct Reached: View {
       .foregroundStyle(.warningText)
     case .sent where said.isOpened:
       label("checkmark", .success) {
-        Text("Read", tableName: "Messages", comment: "A family opened a message.")
+        Text("Read", tableName: "Messages", comment: "[message-read] A family opened a message.")
       }
     case .sent:
       Text("Sent", tableName: "Messages", comment: "A message to a family arrived.")

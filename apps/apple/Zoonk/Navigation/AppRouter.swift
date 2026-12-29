@@ -59,8 +59,8 @@ final class AppRouter: OpenSheets {
   private var openSheets: Set<UUID> = []
   /// What the learner wrote on this window's pages and hasn't sent.
   @ObservationIgnored private let unsentWork = NSHashTable<UnsentWork>.weakObjects()
-  /// A test-out the window had open as the app closed, which opens again once sign-in is checked.
-  var isRestoringTestOut = false
+  /// A timed test the window had open as the app closed, which opens again once sign-in is checked.
+  var isRestoringTest = false
   /// The update screen covers this window.
   var showsUpdate = false
   /// The speaking paper's open task in this window, as main's `/speaking?task=`.
@@ -347,7 +347,7 @@ final class AppRouter: OpenSheets {
   /// Something closing the app would take away: a task (a lesson, a practice, a mock, a call), a
   /// sheet, or words not sent yet.
   var hasOpenWork: Bool {
-    !tasks.isEmpty || hasOpenSheet || speakingTask != nil || isRestoringTestOut
+    !tasks.isEmpty || hasOpenSheet || speakingTask != nil || isRestoringTest
       || unsentWork.allObjects.contains(where: \.isHeld)
   }
 

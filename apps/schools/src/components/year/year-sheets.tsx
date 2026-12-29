@@ -137,7 +137,11 @@ export function DayLengthSheet({
       <div className="grid grid-cols-2 gap-3">
         <TextField
           inputMode="numeric"
-          label={t("Hours")}
+          label={t({
+            description: "[time-spent] How many hours.",
+            id: "hoursSpent",
+            message: "Hours",
+          })}
           max={LONGEST_DAY}
           min={0}
           onChange={setHours}

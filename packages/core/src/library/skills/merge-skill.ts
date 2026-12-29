@@ -121,9 +121,10 @@ async function movePointers(tx: TransactionClient, { duplicate, survivor }: Skil
 }
 
 async function moveLinks(tx: TransactionClient, { duplicate, survivor }: SkillPair) {
-  const [lessonLinks, chapterLinks, prerequisites, dependents] = await Promise.all([
+  const [lessonLinks, chapterLinks, openingLinks, prerequisites, dependents] = await Promise.all([
     tx.query.lessonSkills.findMany({ where: { skillId: duplicate.id } }),
     tx.query.chapterSkills.findMany({ where: { skillId: duplicate.id } }),
+    tx.query.openingLineSkills.findMany({ where: { skillId: duplicate.id } }),
     tx.query.skillPrerequisites.findMany({ where: { skillId: duplicate.id } }),
     tx.query.skillPrerequisites.findMany({ where: { prerequisiteId: duplicate.id } }),
   ]);
@@ -147,6 +148,13 @@ async function moveLinks(tx: TransactionClient, { duplicate, survivor }: SkillPa
       .onConflictDoNothing();
   }
 
+  if (openingLinks.length > 0) {
+    await tx
+      .insert(tables.openingLineSkills)
+      .values(openingLinks.map((link) => ({ lineId: link.lineId, skillId: survivor.id })))
+      .onConflictDoNothing();
+  }
+
   if (edges.length > 0) {
     await tx.insert(tables.skillPrerequisites).values(edges).onConflictDoNothing();
   }
@@ -154,6 +162,7 @@ async function moveLinks(tx: TransactionClient, { duplicate, survivor }: SkillPa
   await Promise.all([
     tx.delete(tables.lessonSkills).where(eq(tables.lessonSkills.skillId, duplicate.id)),
     tx.delete(tables.chapterSkills).where(eq(tables.chapterSkills.skillId, duplicate.id)),
+    tx.delete(tables.openingLineSkills).where(eq(tables.openingLineSkills.skillId, duplicate.id)),
     tx
       .delete(tables.skillPrerequisites)
       .where(

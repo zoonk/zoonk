@@ -3,6 +3,7 @@ package com.zoonk.android.app
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.net.toUri
@@ -44,6 +45,25 @@ fun openWebPage(
     url: String,
 ) {
     if (mayOpenLink(url) && !launchWebPage(context, url)) Toast.makeText(context, R.string.web_page_unavailable, Toast.LENGTH_LONG).show()
+}
+
+/**
+ * Opens a web page in whatever browses the web, never in an app that claims its address: ours would only be asked again. Android
+ * 14 and earlier can hand us an address the site's list no longer names.
+ */
+fun openInBrowser(
+    context: Context,
+    url: String,
+) {
+    val uri = url.toUri()
+    if (uri.scheme != "https" && uri.scheme != "http") return
+    val page = Intent(Intent.ACTION_VIEW, uri)
+    page.selector = Intent(Intent.ACTION_VIEW, Uri.fromParts("https", "", null)).addCategory(Intent.CATEGORY_BROWSABLE)
+    try {
+        context.startActivity(page)
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(context, R.string.web_page_unavailable, Toast.LENGTH_LONG).show()
+    }
 }
 
 private const val PLAY_STORE = "com.android.vending"

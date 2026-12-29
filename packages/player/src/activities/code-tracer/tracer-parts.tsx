@@ -96,7 +96,15 @@ export function TracerInput({
                 aria-hidden="true"
                 className={cn("size-3.5 shrink-0", !isDone && "invisible")}
               />
-              {isDone && <span className="sr-only">{t("Read")}</span>}
+              {isDone && (
+                <span className="sr-only">
+                  {t({
+                    description:
+                      "[line-was-read] For screen readers: the program already read this line of its input.",
+                    message: "Read",
+                  })}
+                </span>
+              )}
               {isCurrent && <span className="sr-only">{t("Read on this step")}</span>}
             </li>
           );

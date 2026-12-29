@@ -27,8 +27,11 @@ function catalogChapter(id: string, title: string) {
 describe(toPaletteSearchResults, () => {
   it("matches the plan without accents and lists a catalog chapter in it only as the learner's", () => {
     const catalog = {
+      brands: [],
       chapters: [catalogChapter("c1", "Funções"), catalogChapter("c9", "Funções orgânicas")],
       courses: [],
+      people: [],
+      products: [],
     };
 
     const results = toPaletteSearchResults({ catalog, plan, query: "funcoes" });

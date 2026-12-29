@@ -8,8 +8,8 @@ import {
   optionSelectSchema,
 } from "@zoonk/ai/tasks/items/item-schemas";
 import { lessonVisualSchema } from "@zoonk/ai/tasks/visuals/visual-schema";
+import { replaceEmDashes } from "@zoonk/utils/em-dashes";
 import { isJsonObject, mapJsonStrings } from "@zoonk/utils/json";
-import { replaceEmDashes } from "@zoonk/utils/string";
 import { z } from "zod";
 import { writtenItemSchema } from "../../exams/essays/writing-contract";
 import { shuffleAnswerOptions, stripOptionLabels } from "../_utils/answer-options";

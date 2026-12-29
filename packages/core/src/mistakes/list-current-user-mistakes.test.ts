@@ -91,7 +91,7 @@ describe(listCurrentUserMistakes, () => {
         .values({ conditions: {}, sectionStartedAt: new Date(), userId: user.id })
         .returning()
         .then(foundRow),
-      itemFixture({ mockOnly: true, skillId: skill.id }),
+      itemFixture({ heldFor: "mock", skillId: skill.id }),
     ]);
 
     const attempt = await attemptFixture({

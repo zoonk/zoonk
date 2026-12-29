@@ -1,6 +1,7 @@
 import { hasSessionCookie } from "@zoonk/auth/cookies";
 import { getTodayBrandNews } from "@zoonk/core/brands/following/list-followed-brands";
 import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
+import { getPageMission } from "@zoonk/core/people/mission/get-page-mission";
 import { getUnfinishedOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-unfinished-onboarding-draft";
 import {
   CURRENT_ROW_CLASS,
@@ -28,7 +29,7 @@ import { LearnNotFound } from "../frame/learn-not-found";
 import { getAppLocale } from "../i18n/locale";
 import { type RouteProps } from "../i18n/route-props";
 import { readLearnerSummary } from "../lib/learner/read-learner-summary";
-import { getMenu } from "../lib/menu";
+import { MENU_URLS } from "../lib/menu-urls";
 import { readReadyLessons } from "../lib/ready-lessons/read-ready-lessons";
 import { LazyStartClient, LazyStartClientOnRead } from "../onboarding/lazy-start-client";
 import { DRAFT_PARAM } from "../onboarding/start-params";
@@ -37,6 +38,7 @@ import { LazyReminderGoalNotice, LazyTodayClient } from "./lazy-today-client";
 import { PrefetchStudyFrame } from "./prefetch-study-frame";
 import { type ReminderGoal } from "./reminder-goal-notice";
 import { TodayGoalPaused } from "./today-goal-paused";
+import { TodayPageMission } from "./today-page-mission";
 import { TodaySetup } from "./today-setup";
 import { loadTodayScreen } from "./today-view";
 import { type UnfinishedGoal, UnfinishedGoalNotice } from "./unfinished-goal-notice";
@@ -98,13 +100,19 @@ async function UnfinishedGoalOffer({ goal }: { goal: Promise<UnfinishedGoal | nu
 async function loadFirstGoalView(draftId: string | null) {
   "use cache: private";
 
-  const [start, explanation, summary] = await Promise.all([
+  const [start, explanation, summary, page] = await Promise.all([
     loadStartView(draftId),
     loadOpenExplanation(),
     readLearnerSummary(),
+    getPageMission(),
   ]);
 
-  return { explanation, places: summary?.places, start };
+  return {
+    explanation,
+    pageMission: page.status === "ready" ? page.pageMission : null,
+    places: summary?.places,
+    start,
+  };
 }
 
 async function TodayFirstGoal({
@@ -114,7 +122,7 @@ async function TodayFirstGoal({
   draftId?: string;
   unfinished?: React.ReactNode;
 }) {
-  const [t, { start, explanation, places }, readyLessons] = await Promise.all([
+  const [t, { start, explanation, pageMission, places }, readyLessons] = await Promise.all([
     getExtracted(),
     loadFirstGoalView(draftId ?? null),
     readReadyLessons(),
@@ -137,19 +145,20 @@ async function TodayFirstGoal({
         <>
           <TodayPageHeader title={t("Today")} />
           {explanation && <ExplanationContinue explanation={explanation} />}
+          {pageMission && <TodayPageMission mission={pageMission} />}
           {history && (
             <TodayPractice
               className="min-[72rem]:flex"
               lessons={places.lessons}
-              lessonsHref={getMenu("lessons").url}
+              lessonsHref={MENU_URLS.lessons}
               mistakes={places.mistakes}
-              mistakesHref={getMenu("mistakes").url}
+              mistakesHref={MENU_URLS.mistakes}
             />
           )}
         </>
       }
       initialDraft={draft}
-      keepsTitle={explanation !== null || history}
+      keepsTitle={explanation !== null || pageMission !== null || history}
       needsAccount={needsAccount}
       planId={null}
       readyLessons={readyLessons}

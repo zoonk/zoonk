@@ -99,7 +99,7 @@ export function NotationPlayerActivity({
           onPress={listen}
           plays
         >
-          {t("Listen")}
+          {t({ description: "[play-sound] A button that plays a sound.", message: "Listen" })}
         </ActivityBarAction>
       )}
 

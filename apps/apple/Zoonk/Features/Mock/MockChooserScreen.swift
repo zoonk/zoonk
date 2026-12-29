@@ -288,8 +288,7 @@ private struct MockChooser: View {
 
   private var barNote: BarNote? {
     if isGated {
-      return BarNote(
-        String(localized: "Mock exams need a subscription", table: "Mock"), tone: .status)
+      return .gate(LocalizedStringResource("Mock exams need a subscription", table: "Mock"))
     }
 
     if case .refused(let limit) = status {

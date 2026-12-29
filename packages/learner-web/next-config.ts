@@ -32,6 +32,7 @@ const e2eAliases: Record<string, string> = isE2E
         "../../packages/e2e/src/live-call-providers.ts",
       "@zoonk/ai/tasks/language/transcribe-speech":
         "../../packages/e2e/src/pronunciation-grader.ts",
+      "@zoonk/ai/tasks/people/check-page-words": "../../packages/e2e/src/page-words-checker.ts",
       "@zoonk/auth": "../../packages/auth/src/e2e.ts",
     }
   : {};

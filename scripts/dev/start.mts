@@ -132,6 +132,7 @@ async function startPortlessDevelopment(startedApps: string[]): Promise<CommandR
     ...(startedApps.includes("schools") && {
       SCHOOLS_APP_URL: getServiceUrl({ ...service, serviceName: "schools" }),
     }),
+    PEOPLE_APP_URL: getServiceUrl({ ...service, serviceName: "people" }),
     SITES_APP_URL: getServiceUrl({ ...service, serviceName: "sites" }),
     // Vercel's name for a run on this machine (as in `vercel dev`), so production builds keep local sign-in and mail.
     VERCEL_ENV: "development",

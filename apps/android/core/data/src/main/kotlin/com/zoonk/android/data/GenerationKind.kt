@@ -64,6 +64,22 @@ enum class GenerationKind(
                 "understandingReady" to StepPlace.Done,
             ),
     ),
+    CvImport(
+        label = R.string.generation_cv,
+        phases =
+            listOf(
+                GenerationPhase("open", 6, R.string.generation_cv),
+                GenerationPhase("find", 18, R.string.generation_cv_find),
+                GenerationPhase("fill", 2, R.string.generation_cv_fill),
+            ),
+        steps =
+            mapOf(
+                "cvReady" to StepPlace.Done,
+                "fillPage" to StepPlace.Phase("fill"),
+                "findWork" to StepPlace.Phase("find"),
+                "openCv" to StepPlace.Phase("open"),
+            ),
+    ),
     Curriculum(
         label = R.string.generation_curriculum,
         phases =
@@ -258,6 +274,16 @@ enum class GenerationKind(
                 "recordMockListening" to StepPlace.Phase("listening"),
                 "writeMockQuestions" to StepPlace.Phase("questions"),
                 "writeMockTexts" to StepPlace.Phase("texts"),
+            ),
+    ),
+    SkillTestQuestions(
+        label = R.string.testout_writing,
+        phases = listOf(GenerationPhase("questions", 120, R.string.testout_writing)),
+        steps =
+            mapOf(
+                "joinTestOutQuestions" to StepPlace.Join,
+                "testOutQuestionsReady" to StepPlace.Done,
+                "writeTestOutQuestions" to StepPlace.Phase("questions"),
             ),
     ),
     TestOutQuestions(

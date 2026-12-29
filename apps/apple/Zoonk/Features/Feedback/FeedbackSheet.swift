@@ -51,6 +51,11 @@ private struct FeedbackSheetPresenter: ViewModifier {
             api: FeedbackAPI.live(), context: context, session: session, learner: learner,
             asksTopic: isHelp)
           : nil
+        if context?.reportType == .birthYear {
+          store?.message = String(
+            localized: "I gave the wrong birth year. Can you clear it?", table: "Feedback",
+            comment: "A request for help, without the year itself.")
+        }
       }
       .presentsSheet(item: $store, onDismiss: dismissed, content: form)
   }

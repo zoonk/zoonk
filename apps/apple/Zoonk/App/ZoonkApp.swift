@@ -44,8 +44,9 @@ struct ZoonkApp: App {
         .task(id: dependencies.learnerSummaryStore.summary.value?.nextChangeAt) {
           await dependencies.learnerSummaryStore.refreshAtNextChange()
         }
-        .onChange(of: dependencies.sessionStore.authenticatedSession) {
+        .onChange(of: dependencies.sessionStore.authenticatedSession) { previous, _ in
           dependencies.cache.followSession()
+          if previous != nil { dependencies.imageLoader.forgetPictures() }
         }
         .appDependencies(dependencies)
         .environment(\.shownFailures, shownFailures)
@@ -69,8 +70,8 @@ private struct AppWindow: View {
   @Environment(VoiceServices.self) private var voice
   @State private var router: AppRouter
   @State private var shortcuts = ScreenShortcuts()
-  @SceneStorage(TestOutScreen.openSittingKey) private var openTestOut: URL?
-  @State private var restoresTestOut = true
+  @SceneStorage(OpenTest.key) private var openTest: URL?
+  @State private var restoresTest = true
 
   init(today: TodayStore) {
     _router = State(initialValue: AppRouter(openBlock: AppRouter.openingTodayBlocks(today: today)))
@@ -78,7 +79,7 @@ private struct AppWindow: View {
 
   var body: some View {
     AppView()
-      .updatesWhenNeeded(restoresTestOut: restoresTestOut && openTestOut != nil)
+      .updatesWhenNeeded(restoresTest: restoresTest && openTest != nil)
       #if DEBUG
         .layoutFrame(isApp: true)
         .modifier(DebugLaunch())
@@ -98,7 +99,13 @@ private struct AppWindow: View {
       .environment(\.practiceHooks, .routed(by: router, voice: voice))
       .environment(\.tutorPlaces, .routed(by: router, onboarding: onboarding))
       .onOpenURL { url in
-        if !router.open(url: url) {
+        if router.open(url: url) { return }
+
+        // The system hands a link to the app alone, so one of ours without a place here would show
+        // nothing. A link the app opens itself goes to the browser, never back here.
+        if LinkOpening.isWebPage(url) {
+          UIApplication.shared.open(url)
+        } else {
           session.handleGoogleSignInURL(url)
         }
       }
@@ -109,23 +116,23 @@ private struct AppWindow: View {
           }
         }
       }
-      // Once the saved sign-in is checked, so a test-out only reopens for a learner it can load for;
+      // Once the saved sign-in is checked, so a test only reopens for a learner it can load for;
       // a check that couldn't reach the server keeps it for the next one.
       .onChange(of: session.state, initial: true) { _, state in
-        guard restoresTestOut else {
+        guard restoresTest else {
           return
         }
 
         switch state {
         case .signedIn:
-          restoresTestOut = false
+          restoresTest = false
 
-          if let openTestOut {
-            router.open(url: openTestOut)
+          if let openTest {
+            router.open(url: openTest)
           }
         case .signedOut:
-          restoresTestOut = false
-          openTestOut = nil
+          restoresTest = false
+          openTest = nil
         case .restoring, .unavailable:
           break
         }

@@ -56,7 +56,7 @@ export function FeedbackFormDialog({
     >
       <DrawerPopup
         finalFocus={opener && (() => (opener.isConnected ? opener : true))}
-        initialFocus={request?.context.reportType === "saveFailure" ? dialogRef : undefined}
+        initialFocus={request?.context.reportType ? dialogRef : undefined}
         ref={dialogRef}
       >
         <FeedbackFormHeader isReport={request?.isReport ?? false} />

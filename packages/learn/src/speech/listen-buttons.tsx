@@ -36,7 +36,7 @@ export function ListenButtons({ disabled, listen }: { disabled?: boolean; listen
         variant="outline"
       >
         {iconFor("normal", <Volume2Icon aria-hidden="true" />)}
-        {t("Listen")}
+        {t({ description: "[play-sound] A button that plays a sound.", message: "Listen" })}
       </Button>
       <Button
         aria-busy={pace === "slow" && state.status === "loading"}

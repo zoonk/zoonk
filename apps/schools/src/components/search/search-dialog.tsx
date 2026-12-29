@@ -72,7 +72,7 @@ function useGroupNames(): Record<Group["id"], string> {
     pages: t("Pages"),
     people: t({ id: "schoolPeople", message: "People" }),
     subjects: t("Subjects"),
-    work: t({ description: "What a class was given to do.", message: "Work" }),
+    work: t({ id: "classWork", message: "Work" }),
   };
 }
 

@@ -5,7 +5,7 @@ import {
 } from "@zoonk/ai/tasks/schools/write-test-question";
 import { eq, foundRow, tables } from "@zoonk/db";
 import { type ContentStage } from "@zoonk/db/enums";
-import { replaceEmDashes } from "@zoonk/utils/string";
+import { replaceEmDashes } from "@zoonk/utils/em-dashes";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { checkItemKeys } from "../../library/items/check-item-keys";

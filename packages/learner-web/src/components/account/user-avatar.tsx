@@ -1,31 +1,23 @@
 "use client";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@zoonk/ui/components/avatar";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { firstCharacter } from "@zoonk/ui/lib/first-character";
-import { cn } from "@zoonk/ui/lib/utils";
+import { initialsOf } from "@zoonk/ui/lib/person-initials";
 import { User } from "lucide-react";
 import { useFrameLearner } from "../learner/learner-seed-provider";
 
-/** A guest has no name of their own (auth calls them "Anonymous"), so they get the plain person icon. */
+/**
+ * The account's own mark, filling the box it's put in. It's decoration: what it stands in or beside
+ * says the name. A guest has no name of their own (auth calls
+ * them "Anonymous"), so they get the plain person icon.
+ */
 export function UserAvatar({ image, name }: { image?: string | null; name?: string | null }) {
-  const fallback = firstCharacter(name ?? "").toUpperCase() || <User size={16} />;
-
   return (
-    <Avatar className="size-full cursor-pointer">
+    <Avatar aria-hidden="true" className="@container size-full">
       <AvatarImage src={image || undefined} />
-      <AvatarFallback>{fallback}</AvatarFallback>
+      <AvatarFallback className="text-[max(36cqw,0.625rem)] font-medium">
+        {name ? initialsOf(name) : <User size={16} />}
+      </AvatarFallback>
     </Avatar>
-  );
-}
-
-export function PendingAccountAvatar({ className }: { className?: string }) {
-  return (
-    <Skeleton
-      as="span"
-      aria-hidden="true"
-      className={cn("signed-in:flex hidden shrink-0 overflow-hidden rounded-full", className)}
-    />
   );
 }
 

@@ -38,7 +38,7 @@ struct ListenButtons: View {
         press(.normal)
       } label: {
         Label {
-          Text("Listen", tableName: "Voice")
+          Text("Listen", tableName: "Voice", comment: "[play-sound] A button that plays a sound")
         } icon: {
           ListenIcon(isHeard: pace == .normal, state: state) {
             Image(systemName: "speaker.wave.2")

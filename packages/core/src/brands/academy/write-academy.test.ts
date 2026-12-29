@@ -56,9 +56,9 @@ function mockWriter(courses: ReturnType<typeof course>[]) {
       customers: [],
       example: "get paid sooner",
       howTo: [],
+      ideas: courses,
       operated: [],
       promise: "Invoices, and how to get them paid.",
-      shelves: [{ courses, for: "Freelancers" }],
     }),
   );
 
@@ -147,8 +147,8 @@ async function listCourses({
   language?: string;
   organizationId: string;
 }) {
-  const { shelves } = await getAcademy({ language, organizationId });
-  return shelves.flatMap((shelf) => shelf.courses);
+  const { courses } = await getAcademy({ language, organizationId });
+  return courses.filter(({ kind }) => kind === "idea");
 }
 
 describe("writing a company's academy", () => {
@@ -415,10 +415,6 @@ describe("writing a company's academy", () => {
   it("never translates a course into the language the company wrote it in", async () => {
     const { organizationId, product } = await company({ languages: ["en", "pt"] });
 
-    const shelf = foundRow(
-      await db.insert(tables.academyShelves).values({ organizationId, position: 0 }).returning(),
-    );
-
     const original = foundRow(
       await db
         .insert(tables.courses)
@@ -442,7 +438,6 @@ describe("writing a company's academy", () => {
         plan: [],
         position: 0,
         productId: product.id,
-        shelfId: shelf.id,
       });
 
     const work = { language: "pt", productIds: [product.id] };
@@ -459,9 +454,9 @@ describe("writing a company's academy", () => {
     await write(organizationId);
     const written = await listCourses({ organizationId });
 
-    await expect(getBrandProfile({ brandSlug, language: "en" })).resolves.toMatchObject({
-      courses: [],
-    });
+    const profile = await getBrandProfile({ brandSlug, language: "en" });
+
+    expect(profile?.allCourses.map(({ byZoonk }) => byZoonk)).toStrictEqual([false]);
 
     await expect(
       db.$count(tables.courses, matching.courses({ id: written[0]?.id ?? "", isPublished: true })),

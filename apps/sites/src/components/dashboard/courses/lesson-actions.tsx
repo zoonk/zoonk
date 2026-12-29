@@ -5,10 +5,10 @@ import { type BrandLessonDetail } from "@zoonk/core/brands/courses/get-brand-les
 import { TryLesson } from "@zoonk/editor/preview/try-lesson";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
 import { usePublish } from "../use-publish";
 import { EditPart } from "./edit-part";
 import { PartMenu } from "./part-menu";
+import { useSheets } from "./use-sheets";
 
 export function LessonActions({
   canEdit,
@@ -26,7 +26,7 @@ export function LessonActions({
   const t = useExtracted();
   const router = useRouter();
   const { publish } = usePublish();
-  const [editing, setEditing] = useState(false);
+  const { open, sheets } = useSheets();
 
   return (
     <>
@@ -43,18 +43,16 @@ export function LessonActions({
                   publish({
                     message: t("Lesson deleted"),
                     onPublished: () => router.push(courseHref),
-                    save: () => publishChangeAction({ archive: true, id, model: "Lesson" }),
+                    save: (keyOf) =>
+                      publishChangeAction({ archive: true, id, model: "Lesson" }, keyOf({ id })),
                   })
           }
-          onEdit={() => setEditing(true)}
+          onEdit={() => open({})}
         />
       )}
-      {editing && (
-        <EditPart
-          onClose={() => setEditing(false)}
-          part={{ description, id, model: "Lesson", title }}
-        />
-      )}
+      {sheets.map(({ key, state }) => (
+        <EditPart key={key} part={{ description, id, model: "Lesson", title }} sheet={state} />
+      ))}
     </>
   );
 }

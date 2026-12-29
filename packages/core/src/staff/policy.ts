@@ -22,7 +22,7 @@ const excludedModels = [
 const strippedFields: Readonly<Record<string, readonly string[]>> = {
   Account: ["accessToken", "refreshToken", "idToken", "password"],
   AnonymousMockAnswer: ["mockKey", "learnerKey"],
-  // The record a company publishes to prove an address is its own.
+  // The record somebody published to prove an address was their own.
   BrandDomain: ["challenge"],
   // Opens a page nobody claimed yet for anyone who holds it.
   BrandSite: ["previewKey"],
@@ -30,6 +30,8 @@ const strippedFields: Readonly<Record<string, readonly string[]>> = {
   // A private map's share link opens it for anyone who holds the code.
   MindMap: ["shareCode"],
   Session: ["token"],
+  // The record somebody publishes to prove an address is their own.
+  SiteDomain: ["challenge"],
   StudyReminder: ["pushToken"],
   // Google Play stores its purchase token in the shared provider field. What a company pays for a
   // dollar of our AI is private, and agents paste what they read here into threads and reports.
@@ -48,7 +50,10 @@ const reviewedFields: Readonly<Record<string, readonly string[]>> = {
   ],
   BrandCharge: ["sourceKey"],
   BrandHold: ["workKey"],
-  BrandOpening: ["sourceHash"],
+  // A digest of a company's name and place, as people typed them.
+  BrandLookup: ["key"],
+  // Hashes of a posting's text.
+  BrandOpening: ["linesSourceHash", "sourceHash"],
   BrandProblem: ["identityKey"],
   BrandSite: ["jobsHash"],
   Certificate: ["key", "code"],
@@ -69,11 +74,15 @@ const reviewedFields: Readonly<Record<string, readonly string[]>> = {
   MediaAsset: ["reuseKey"],
   Milestone: ["key"],
   MindMap: ["identityKey"],
+  // A digest of a change somebody asked for on their own page.
+  PageCheck: ["key"],
   Plan: ["inputsKey"],
   Product: ["releasesHash", "unreadableReleasesHash"],
+  ProfileRole: ["lookupKey"],
   RateLimit: ["key"],
   SharedGrade: ["questionHash"],
   Skill: ["identityKey", "lessonOrderKey"],
+  SkillTest: ["key"],
   Source: ["identityKey", "contentHash", "unnoticedFromHash"],
   SourceChangeNotice: ["previousHash", "contentHash"],
   StaffJob: ["key"],

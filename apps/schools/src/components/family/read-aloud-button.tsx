@@ -30,7 +30,11 @@ export function ReadAloudButton({
   return (
     <Button
       aria-busy={status === "loading"}
-      aria-label={isPlaying ? t("Stop") : t("Listen")}
+      aria-label={
+        isPlaying
+          ? t("Stop")
+          : t({ description: "[play-sound] A button that plays a sound.", message: "Listen" })
+      }
       className="size-14 shrink-0 rounded-full [&_svg]:size-6!"
       onClick={() => (isPlaying || status === "loading" ? stop() : void play({ language, lines }))}
       size="icon-lg"

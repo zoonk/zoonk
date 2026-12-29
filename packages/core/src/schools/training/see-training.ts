@@ -29,15 +29,19 @@ const minutesSchema = z.object({ minutes: z.int() });
 
 type CertificateRow = {
   code: string;
-  completedOn: Date;
+  completedOn: Date | null;
   details: unknown;
   key: string;
   title: string | null;
 };
 
-function toCertificate({ code, completedOn, details, key, title }: CertificateRow) {
+/** None for one that isn't earned yet, which a school never gives. */
+function toCertificates({ code, completedOn, details, key, title }: CertificateRow) {
   const { minutes } = minutesSchema.parse(details);
-  return { code, completedOn: toIsoDay(completedOn), courseId: key, minutes, title: title ?? "" };
+
+  return completedOn
+    ? [{ code, completedOn: toIsoDay(completedOn), courseId: key, minutes, title: title ?? "" }]
+    : [];
 }
 
 /** What someone did of their own training: which lessons, for how long, and what they finished. */
@@ -73,7 +77,7 @@ export const seeTraining = defineSchoolRead({
     });
 
     return {
-      certificates: certificates.map((row) => toCertificate(row)),
+      certificates: certificates.flatMap((row) => toCertificates(row)),
       lessons: lessons.map(({ courseId, finishedAt, lessonId, place, seconds, version }) => ({
         courseId,
         isDone: finishedAt !== null,
@@ -189,7 +193,10 @@ export const listTrainingHours = defineSchoolList({
 
     const finished = given.flatMap((row) => {
       const person = people.find(({ id }) => id === row.holderId);
-      return person ? [{ person, schoolId: row.issuerId, ...toCertificate(row) }] : [];
+
+      return person
+        ? toCertificates(row).map((one) => ({ person, schoolId: row.issuerId, ...one }))
+        : [];
     });
 
     const bySchool = Map.groupBy(finished, (one) => one.schoolId);

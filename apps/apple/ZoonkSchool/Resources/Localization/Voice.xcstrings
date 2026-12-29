@@ -49,7 +49,9 @@
     },
     "We may have missed the start. Say it again." : {},
     "Your microphone is off" : {},
-    "Listen" : {},
+    "Listen" : {
+      "comment" : "[play-sound] A button that plays a sound"
+    },
     "The sound didn’t play. Try again." : {
       "comment" : "Playing a word's sound failed"
     }

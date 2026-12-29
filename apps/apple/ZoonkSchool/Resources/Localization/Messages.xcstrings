@@ -25,7 +25,7 @@
     "Nobody in this family gets messages now. The office can change that." : {},
     "On its way" : {},
     "Read" : {
-      "comment" : "A family opened a message."
+      "comment" : "[message-read] A family opened a message."
     },
     "Send" : {},
     "Sent" : {

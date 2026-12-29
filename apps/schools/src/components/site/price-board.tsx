@@ -46,7 +46,7 @@ function PlanCard({
       />
       <p className="schools-month">
         {t({
-          description: "On a price card: a month for the number of students chosen above.",
+          description: "[price] On a price card: a month for the number of students chosen above.",
           message: "{bill} a month",
           values: { bill: formatPrice(amount, currency, locale) },
         })}

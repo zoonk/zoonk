@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { BRAND_LIST_CACHE_TAG, COURSE_LIST_CACHE_TAG, SCHOOL_LIBRARY_CACHE_TAG } from "./tags";
+import {
+  BRAND_LIST_CACHE_TAG,
+  COURSE_LIST_CACHE_TAG,
+  PEOPLE_LIST_CACHE_TAG,
+  SCHOOL_LIBRARY_CACHE_TAG,
+} from "./tags";
 
 const MAX_CACHE_TAG_LENGTH = 256;
 
@@ -18,6 +23,22 @@ export function isCourseContentTag(tag: string): boolean {
   );
 }
 
+/** Tags of what others see of a person, which Main and the app of people's own addresses share. */
+function isPersonTag(tag: string): boolean {
+  return (
+    tag === PEOPLE_LIST_CACHE_TAG ||
+    /^(?:person|people-at):[a-f0-9-]{36}$/u.test(tag) ||
+    /^person-name:[a-z0-9_]+$/u.test(tag) ||
+    /^person-host:[a-f0-9]{64}$/u.test(tag)
+  );
+}
+
+function isSharedTag(tag: string): boolean {
+  return isCourseContentTag(tag) || isPersonTag(tag);
+}
+
 export const courseContentTagsSchema = z.object({
-  tags: z.array(z.string().max(MAX_CACHE_TAG_LENGTH).refine(isCourseContentTag)).min(1),
+  /** Deleted files, whose resized copies the app drops. */
+  pictures: z.array(z.url()).default([]),
+  tags: z.array(z.string().max(MAX_CACHE_TAG_LENGTH).refine(isSharedTag)).min(1),
 });

@@ -1,10 +1,10 @@
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { ToolGuide } from "@/components/dashboard/settings/tool-guide";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { MCP_URL } from "@zoonk/auth/brand-access-contract";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import {
   ANTIGRAVITY_INSTALL,
   CHATGPT_PLUGINS_URL,

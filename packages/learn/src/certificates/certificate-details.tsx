@@ -82,6 +82,17 @@ function useFactRows(facts: CertificateFacts) {
       mono: true,
       value: date.long(facts.completedOn),
     },
+    facts.testedAt
+      ? {
+          label: t({
+            description:
+              "[certificate-fact] A certificate's fact: the day its owner passed the level's test.",
+            message: "Test passed",
+          }),
+          mono: true,
+          value: date.long(facts.testedAt.slice(0, facts.completedOn.length)),
+        }
+      : null,
     facts.lessonsStudied
       ? { label: t("Lessons studied"), mono: true, value: format.number(facts.lessonsStudied) }
       : null,

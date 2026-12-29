@@ -5,6 +5,8 @@ import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import com.zoonk.android.app.sharedFile
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
 import java.time.LocalDateTime
@@ -31,19 +33,20 @@ fun cameraFile(context: Context): Uri {
 /** What many Android versions call a CSV file, which the API knows as `text/csv`. */
 const val ANDROID_CSV_TYPE = "text/comma-separated-values"
 
-/** What the system's picker or camera gave, by the name its app says. */
-fun ContentResolver.picked(uri: Uri): PickedFile {
-    var name = uri.lastPathSegment ?: "file"
-    var size: Long? = null
-    query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { cursor ->
-        if (cursor.moveToFirst()) {
-            cursor.getString(0)?.let { name = it }
-            if (!cursor.isNull(1)) size = cursor.getLong(1)
+/** What the system's picker or camera gave, by the name its app says. Off the main thread: what holds it may be a cloud drive, which answers when it can. */
+suspend fun ContentResolver.picked(uri: Uri): PickedFile =
+    withContext(Dispatchers.IO) {
+        var name = uri.lastPathSegment ?: "file"
+        var size: Long? = null
+        query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { cursor ->
+            if (cursor.moveToFirst()) {
+                cursor.getString(0)?.let { name = it }
+                if (!cursor.isNull(1)) size = cursor.getLong(1)
+            }
         }
+        val mimeType = getType(uri).let { if (it == ANDROID_CSV_TYPE) "text/csv" else it }
+        PickedFile(name = name, mimeType = mimeType, size = size, open = {
+            openInputStream(uri)
+                ?: throw IOException("Unreadable $uri")
+        })
     }
-    val mimeType = getType(uri).let { if (it == ANDROID_CSV_TYPE) "text/csv" else it }
-    return PickedFile(name = name, mimeType = mimeType, size = size, open = {
-        openInputStream(uri)
-            ?: throw IOException("Unreadable $uri")
-    })
-}

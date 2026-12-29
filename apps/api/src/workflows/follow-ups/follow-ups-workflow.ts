@@ -30,6 +30,7 @@ import { toChapterMindMapInput } from "../mind-maps/chapter-mind-map-input";
 import { chapterMindMapWorkflow } from "../mind-maps/chapter-mind-map-workflow";
 import { getChapterMindMapToken, getMindMapRequestToken } from "../mind-maps/map-tokens";
 import { mindMapRequestWorkflow } from "../mind-maps/mind-map-request-workflow";
+import { startRoleBrands } from "../people/role-brands-workflow";
 import { layPlanOut } from "../plans/topic-lessons";
 import { alphabetReviewWorkflow } from "../quality/alphabet-review-workflow";
 import { startResearchUploadAnswer } from "../research/answer-research-upload-workflow";
@@ -39,20 +40,20 @@ import {
 } from "../research/exam-notice-plans-workflow";
 import { sourceVisibilityWorkflow } from "../research/source-visibility-workflow";
 import { startOrResumeResearch } from "../research/start-or-resume-research";
-import { ensureExamWords } from "../research/steps/exam-words-steps";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
 import { sessionPreparationWorkflow } from "../sessions/session-preparation-workflow";
 import { backgroundTaskWorkflow, getBackgroundTaskToken } from "./background-task-workflow";
+import { placeExamSkills } from "./place-exam-skills";
 import { settleHandedInMock } from "./settle-handed-in-mock";
 import { settleSessionDayStep } from "./steps/background-task-steps";
 import { catchUpMockReplanStep } from "./steps/catch-up-mock-replan-step";
+import { expirePersonPageStep } from "./steps/expire-person-page-step";
 import {
   endFollowUpStep,
   listFollowUpsStep,
   requestLessonWritingStep,
   requestOwedMindMapStep,
 } from "./steps/follow-up-steps";
-import { placeExamSkillsStep } from "./steps/place-exam-skills-step";
 import { settleTestOutPlansStep } from "./steps/settle-test-out-plans-step";
 
 const MAX_PASSES = 20;
@@ -103,22 +104,6 @@ async function startLessonContent(writing: LessonContentInput | null): Promise<v
   }
 }
 
-async function placeExamSkills({
-  input,
-  userId,
-}: Extract<OwedFollowUp, { kind: "placeExamSkills" }>) {
-  const { examBlueprintId, language } = input;
-
-  await ensureExamWords({
-    analytics: { distinctId: userId },
-    examBlueprintId,
-    language,
-    wait: "later",
-  });
-
-  await placeExamSkillsStep(input, userId);
-}
-
 /** `start()` in a workflow is a step, so a replay never starts the same run twice. */
 // oxlint-disable-next-line complexity -- One case per follow-up kind, so TypeScript makes a new kind start its workflow.
 async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
@@ -129,6 +114,10 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
       return placeExamSkills(followUp);
     case "settleSessionDay":
       return settleSessionDayStep({ ...followUp.input, userId });
+    case "findRoleBrands":
+      return startRoleBrands(followUp);
+    case "expirePersonPage":
+      return expirePersonPageStep({ userId });
     case "settleTestOutPlans":
       return settleTestOutPlansStep({ ...followUp.input, userId });
     case "refreshPath":

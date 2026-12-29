@@ -6,13 +6,13 @@ import { type ListeningPart } from "./listening-parts";
 export const MAX_SETS_PER_PART = 10;
 
 export function getPartSetsFilter({
-  mockOnly = false,
+  heldFor = null,
   examBlueprintId,
   language,
   scriptLanguage,
   task,
 }: {
-  mockOnly?: boolean;
+  heldFor?: "mock" | "test" | null;
   examBlueprintId: string;
   language: string;
   scriptLanguage: string;
@@ -24,10 +24,10 @@ export function getPartSetsFilter({
       { RAW: (row) => jsonAt(row.content, ["scriptLanguage"]).eq(scriptLanguage) },
     ],
     examBlueprintId,
+    heldFor: heldFor ?? { isNull: true },
     items: { retiredAt: { isNull: true } },
     kind: "audio",
     language,
-    mockOnly,
   } satisfies Filter<"itemSets">;
 }
 
@@ -77,7 +77,7 @@ function getLastMockUse(set: StoredSet): number | undefined {
 /** Internal: the caller must derive `userId` from the authenticated session. */
 export async function pickListeningSets({
   client = db,
-  mockOnly = false,
+  heldFor = null,
   now,
   examBlueprintId,
   parts,
@@ -87,7 +87,7 @@ export async function pickListeningSets({
   userId,
 }: {
   now?: Date;
-  mockOnly?: boolean;
+  heldFor?: "mock" | "test" | null;
   examBlueprintId: string;
   client?: TransactionClient;
   parts: readonly ListeningPart[];
@@ -96,7 +96,7 @@ export async function pickListeningSets({
   scriptLanguage: string;
   userId: string;
 }): Promise<ListeningPartPick[]> {
-  const blocked = mockOnly ? await unavailableMockUse(client, userId, reuse, now) : null;
+  const blocked = heldFor ? await unavailableMockUse(client, userId, reuse, now) : null;
 
   const candidates = await Promise.all(
     parts.map((part) =>
@@ -106,8 +106,8 @@ export async function pickListeningSets({
         where: {
           ...getPartSetsFilter({
             examBlueprintId,
+            heldFor,
             language,
-            mockOnly,
             scriptLanguage,
             task: part.task,
           }),
@@ -117,7 +117,7 @@ export async function pickListeningSets({
                 OR: [
                   { mockUses: blocked },
                   ...(reuse ? [] : [{ attempts: { userId } }]),
-                  { mockOnly: false },
+                  { heldFor: { isNull: true } },
                   { retiredAt: { isNotNull: true } },
                 ],
               },
@@ -147,7 +147,7 @@ export async function pickListeningSets({
   return parts.map((part, index) => {
     const sets = candidates[index] ?? [];
 
-    if (!mockOnly) {
+    if (!heldFor) {
       return { part, ...pickSet(sets) };
     }
 

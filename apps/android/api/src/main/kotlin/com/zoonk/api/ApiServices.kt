@@ -23,6 +23,7 @@ import com.zoonk.api.apis.MindMapsApi
 import com.zoonk.api.apis.MistakesApi
 import com.zoonk.api.apis.OnboardingApi
 import com.zoonk.api.apis.PasskeysApi
+import com.zoonk.api.apis.PeopleApi
 import com.zoonk.api.apis.PlansApi
 import com.zoonk.api.apis.ProfileApi
 import com.zoonk.api.apis.ProgressApi
@@ -112,6 +113,7 @@ class ApiServices(
     val mistakes: MistakesApi by lazy { retrofit.create() }
     val onboarding: OnboardingApi by lazy { retrofit.create() }
     val passkeys: PasskeysApi by lazy { retrofit.create() }
+    val people: PeopleApi by lazy { retrofit.create() }
     val plans: PlansApi by lazy { retrofit.create() }
     val progress: ProgressApi by lazy { retrofit.create() }
     val profile: ProfileApi by lazy { retrofit.create() }

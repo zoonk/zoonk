@@ -140,6 +140,7 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(project(":feature:account"))
     implementation(project(":feature:brands"))
+    implementation(project(":feature:people"))
     implementation(project(":feature:catalog"))
     implementation(project(":feature:conversation"))
     implementation(project(":feature:exam"))

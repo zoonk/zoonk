@@ -5,11 +5,10 @@ import {
   subscribeToLearnerSummary,
 } from "@zoonk/learner-web/lib/learner/learner-store";
 import { hasSessionHint } from "@zoonk/learner-web/lib/learner/session-hint";
-import { usePaletteRequest } from "@zoonk/ui/hooks/use-palette-request";
-import { createOnDemand } from "@zoonk/ui/lib/on-demand";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { createOnDemandPalette } from "@zoonk/ui/lib/on-demand-palette";
+import { useEffect, useSyncExternalStore } from "react";
 
-const paletteDialog = createOnDemand(() => import("./app-command-palette-dialog"));
+const usePaletteDialog = createOnDemandPalette(() => import("./app-command-palette-dialog"));
 
 const frameScopes = { count: 0, listeners: new Set<() => void>() };
 
@@ -47,16 +46,13 @@ export function usePaletteAllowed(): boolean {
 }
 
 export function AppCommandPalette() {
-  const [requested, setRequested] = useState(false);
   const allowed = usePaletteAllowed();
-  const Dialog = paletteDialog.useModule({ enabled: requested && allowed })?.default;
 
-  usePaletteRequest({
+  const Dialog = usePaletteDialog({
     canOpen: canOpenPalette,
-    isMounted: Boolean(Dialog),
-    load: paletteDialog.load,
-    onRequest: () => setRequested(true),
-  });
+    isAllowed: allowed,
+    shouldPreload: canOpenPalette,
+  })?.default;
 
   return Dialog ? <Dialog /> : null;
 }

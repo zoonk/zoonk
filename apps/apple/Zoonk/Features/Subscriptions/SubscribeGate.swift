@@ -1,5 +1,14 @@
 import SwiftUI
 
+extension BarNote {
+  /// What needs a subscription, over a bar whose main action is `SubscribeButton`.
+  static func gate(_ title: LocalizedStringResource) -> BarNote {
+    BarNote {
+      GateWords(title: Text(title)).announcesAlert(String(localized: title))
+    }
+  }
+}
+
 struct SubscribeButton: View {
   @Environment(AppRouter.self) private var router
 

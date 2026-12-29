@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="brands_search">Search brands</string>
-    <!-- Over the list of brands the person follows. -->
-    <string name="brands_following_title">Brands you follow</string>
-    <!-- Over the brands the person doesn't follow yet, under the ones they do. -->
-    <string name="brands_more_title">More to follow</string>
-    <!-- Over the list of brands when the person follows none yet. -->
-    <string name="brands_to_follow_title">Brands to follow</string>
+    <!-- In the empty field that searches the list of brands. -->
+    <string name="brands_search_placeholder">Brand or product</string>
+    <!-- Over the brands and products the person follows. -->
+    <string name="brands_followed">Following</string>
+    <!-- Over the list of every brand, under the ones the person follows. -->
+    <string name="brands_all">All brands</string>
+    <!-- Under a company someone follows: a job it just posted. %1$s is its title. -->
+    <string name="brands_new_job">New job: %1$s</string>
     <!-- Shown when no brand on the list matches what the person typed in its search. %1$s is what they typed. -->
     <string name="brands_no_match">“%1$s” isn’t here yet.</string>
     <!-- Read by screen readers on the spinner at the end of the list. -->
     <string name="brands_loading_more">Loading more brands…</string>
     <string name="brands_none">No brands here yet.</string>
     <string name="brands_start_goal">Start a goal</string>
-    <!-- Under the name of a brand whose courses Zoonk wrote on its own. “Zoonk” is our name. -->
-    <string name="brands_made_by_zoonk">Made by Zoonk</string>
     <!-- Read by screen readers for the dot beside a brand with something the person hasn't opened yet. -->
     <string name="brands_new">New</string>
 
@@ -33,22 +33,72 @@
     <string name="brands_cancel">Cancel</string>
     <string name="brands_save_failed">That didn’t save. Try again.</string>
 
-    <!-- The question on a brand's page. %1$s is the brand or something it makes, like “Lumen One”. -->
-    <string name="brands_question">What do you want to do with %1$s?</string>
     <!-- The gray example after “I want to” in the box on a brand's page. %1$s is something it makes, like “Lumen One”. -->
     <string name="brands_example">get started with %1$s</string>
-    <!-- Under the box on the page of a brand that didn't make it. %1$s is the company's name, “Zoonk” is ours. -->
-    <string name="brands_not_made_by">Made by Zoonk, not by %1$s.</string>
     <string name="brands_courses">Courses</string>
+    <!-- A tab on a company's page: what it makes. -->
+    <string name="brands_products_tab">Products</string>
+    <string name="brands_jobs">Jobs</string>
+    <!-- [on-zoonk] A tab on the page of a company or a product: who works there. -->
+    <string name="brands_people">People</string>
+    <!-- A tab on a product's page: what it is and what people do with it. -->
+    <string name="brands_about">About</string>
+    <!-- A tab on a product's page: what's new in it. -->
+    <string name="brands_updates">Updates</string>
+    <!-- Read by screen readers for the blue check after a company's name: Zoonk checked that the page is the company's own. -->
+    <string name="brands_verified">Verified</string>
+    <!-- On the page of a brand that has no part in it: Zoonk wrote the courses. “Zoonk” is our name. -->
+    <string name="brands_courses_by_zoonk">Courses by Zoonk</string>
+    <!-- On the page of a brand nobody claimed, to someone who works there. It opens how to take the page over. -->
+    <string name="brands_is_yours">Is this your company?</string>
+    <!-- [support] A link on a product's page to its maker's help. -->
+    <string name="brands_help">Help</string>
+    <!-- Read by screen readers for the button that opens what else there is to do with a company's page. -->
+    <string name="brands_more_options">More options</string>
+    <string name="brands_share">Share</string>
+    <!-- Opens the site where a company teaches its customers, at its own address. -->
+    <string name="brands_own_site">Go to its own site</string>
+
+    <!-- In the empty field over a company's courses. What someone types there finds a course as they type, or is sent to have a plan made. -->
+    <string name="brands_finder">What do you want to do?</string>
+    <!-- Names the row of topics a company's courses can be narrowed to. -->
+    <string name="brands_topics">Topics</string>
+    <!-- [catalog-filter] The first in a row of topics over a company's courses: shows every course. -->
+    <string name="brands_topic_all">All</string>
+    <!-- The first topic over a company's courses, for someone who just got its product: the courses that teach how to use it, in order. -->
+    <string name="brands_topic_start">Start here</string>
+    <!-- Under the field over a company's courses, when none of them is about what someone typed. The button beside the field makes a plan for it. -->
+    <string name="brands_course_not_found">No course on this yet.</string>
+    <!-- On the page of a company that has no courses yet. -->
+    <string name="brands_courses_empty">No courses yet.</string>
+    <!-- Over the last courses on a product's page, after the ones for each thing people do with it. -->
+    <string name="brands_more_courses">More courses</string>
+
+    <!-- On a company's page, when it hasn't added anything it makes. -->
+    <string name="brands_products_empty">No products yet</string>
+    <string name="brands_jobs_empty">No jobs here yet</string>
+    <!-- Under “No jobs here yet”, on the page of a company or a product, which has a Follow button. %1$s is its name. -->
+    <string name="brands_jobs_empty_follow">Follow %1$s to hear about the next one.</string>
+    <!-- A search result's title for a company's open jobs. %1$s is its name. -->
+    <string name="brands_jobs_at">Jobs at %1$s</string>
+    <!-- On a product's page, when its maker hasn't released anything we know of. -->
+    <string name="brands_updates_empty">Nothing new yet</string>
+    <!-- Under “Nothing new yet”, on the page of a product, which has a Follow button. %1$s is its name. -->
+    <string name="brands_updates_empty_follow">Follow %1$s to hear what comes out next.</string>
+    <!-- Where the people who work at a company will be, while there are none. -->
+    <string name="brands_people_empty">Nobody here yet</string>
+    <!-- Under “Nobody here yet”, on a company's page. %1$s is the company's name. -->
+    <string name="brands_people_empty_claimed">People at %1$s show up once they prove they work here.</string>
+    <!-- Under “Nobody here yet”, on the page of a company nobody runs yet. -->
+    <string name="brands_people_empty_unclaimed">People at %1$s show up once they add it to their page.</string>
+    <!-- Under “People at Acme show up once they add it to their page.”, to somebody who works there: opens the reader's own page. -->
+    <string name="brands_add_to_page">Add it to your page</string>
+    <!-- Under “Nobody here yet”, on a product's page. %1$s is its name. -->
+    <string name="brands_people_empty_product">People who use %1$s show up once they add it to their page.</string>
     <!-- Over the numbered courses that teach one product to someone who has it. %1$s is its name, like “Halden Pump”. -->
     <string name="brands_how_to_use">How to use %1$s</string>
-    <!-- Over the first courses for people who just got one of a company's products, one card for each. -->
-    <string name="brands_get_started">Get started</string>
-    <!-- Under a company's courses, over a box where someone writes what they want to do instead. -->
-    <string name="brands_something_else">Something else in mind?</string>
     <!-- [start-button] Starts a course from its page. -->
     <string name="brands_course_start">Start</string>
-    <string name="brands_jobs">Jobs</string>
 
     <!-- Title while we look at the photo a person sent a company. -->
     <string name="brands_reading_photo">Looking at your photo</string>
@@ -82,18 +132,14 @@
     <string name="brands_company_sees">What %1$s sees</string>
     <!-- In the list of what a company sees about someone: what they asked for help with on its page. %1$s is its name. -->
     <string name="brands_sees_asks">What you ask %1$s for</string>
+    <!-- In the list of what a company sees about someone: which of its jobs they're getting ready for. -->
+    <string name="brands_sees_jobs">The jobs you prepare for</string>
     <string name="brands_sees_progress">Your progress here</string>
     <string name="brands_can_email">%1$s can email you.</string>
     <!-- [policy-link] A link to what Zoonk’s privacy policy says about companies. -->
     <string name="brands_privacy">Privacy</string>
     <string name="brands_continue">Continue</string>
 
-    <!-- Over the place a job is in. -->
-    <string name="brands_job_where">Where</string>
-    <!-- Over the team of a company that a job is in, such as “Support”. -->
-    <string name="brands_job_team">Team</string>
-    <!-- Over the main things someone would do in a company's job. -->
-    <string name="brands_job_work">What you’d do</string>
     <!-- In a company's job that no longer takes applications. -->
     <string name="brands_job_closed">This job is closed.</string>
     <!-- The button on a closed job that shows the company's other jobs. -->
@@ -105,7 +151,7 @@
     <!-- [job] The button that opens a company's own page to apply for a job. -->
     <string name="brands_job_apply">Apply</string>
     <!-- The button on a company's job that makes a short plan to get ready for it. -->
-    <string name="brands_job_prepare">Prepare for it</string>
+    <string name="brands_job_ready">Get ready</string>
     <!-- Under a company's job, when preparing for it takes the person's own subscription. Never name the plan: only the verb subscribe. -->
     <string name="brands_job_subscribe">Subscribe to prepare for this job.</string>
     <!-- Over the title of a job. -->
@@ -114,6 +160,42 @@
     <string name="brands_company">Company</string>
     <!-- Over the main things a company's job asks someone to do or know. -->
     <string name="brands_job_asks">They ask for</string>
+    <string name="brands_job_about">About the job</string>
+    <string name="brands_job_does">What you’ll do</string>
+    <!-- Over what helps to get a job and isn't required. -->
+    <string name="brands_job_plus">Nice to have</string>
+    <!-- Over what a company gives whoever takes its job: pay, vacation and so on. -->
+    <string name="brands_job_offers">What you get</string>
+    <!-- Over the steps a company takes to hire someone, in order. -->
+    <string name="brands_job_steps">How hiring works</string>
+    <!-- Over what a company says of itself, at the end of its job. -->
+    <string name="brands_job_company">About the company</string>
+    <!-- Beside a check: marks what a job asks for that the person learned on Zoonk. -->
+    <string name="brands_job_learned">Learned here</string>
+    <!-- On a company's job shown in the reader's language: opens it as the company wrote it. %1$s is a language's name. -->
+    <string name="brands_job_posted_in">Posted in %1$s</string>
+    <!-- [employment] A job for a freelancer. -->
+    <string name="brands_job_contract">Contract</string>
+    <!-- [employment] A job's hours. -->
+    <string name="brands_job_full_time">Full time</string>
+    <!-- [employment] A kind of job. -->
+    <string name="brands_job_internship">Internship</string>
+    <!-- [employment] A job's hours. -->
+    <string name="brands_job_part_time">Part time</string>
+    <!-- [employment] A job that ends. -->
+    <string name="brands_job_temporary">Temporary</string>
+    <!-- [work-mode] Some days at home. -->
+    <string name="brands_job_hybrid">Hybrid</string>
+    <!-- [work-mode] At the company's place. -->
+    <string name="brands_job_on_site">On site</string>
+    <!-- [work-mode] From home. -->
+    <string name="brands_job_remote">Remote</string>
+    <!-- What a job pays. %1$s is money, one amount or from one to another. -->
+    <string name="brands_job_pay_hour">%1$s an hour</string>
+    <!-- [pay] What a job pays. %1$s is money, one amount or from one to another. -->
+    <string name="brands_job_pay_month">%1$s a month</string>
+    <!-- What a job pays. %1$s is money, one amount or from one to another. -->
+    <string name="brands_job_pay_year">%1$s a year</string>
 
     <!-- Title when a company paid for as many lessons as it wanted to this month. %1$s is its name and %2$s the day it pays for lessons again, like “January 1”. -->
     <string name="brands_lessons_back">Lessons from %1$s are back on %2$s</string>

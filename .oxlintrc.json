@@ -273,12 +273,16 @@
         "apps/admin/src/**",
         "apps/brands/src/**",
         "apps/main/src/**",
+        "apps/people/src/**",
         "apps/sites/src/**",
         "packages/learner-web/src/**"
       ],
       "rules": { "zoonk/app-link": "error" }
     },
-    { "files": ["apps/admin/src/components/link.tsx"], "rules": { "zoonk/app-link": "off" } },
+    {
+      "files": ["apps/admin/src/components/link.tsx", "apps/people/src/components/page-link.tsx"],
+      "rules": { "zoonk/app-link": "off" }
+    },
     { "files": ["apps/admin/src/data/**"], "rules": { "zoonk/admin-read": "error" } },
     { "files": ["apps/admin/src/data/*/_utils/**"], "rules": { "zoonk/admin-read": "off" } },
     { "files": ["packages/ai/**/*.test.ts"], "rules": { "zoonk/no-prompt-wording": "error" } },
@@ -583,6 +587,7 @@
         "packages/learner-web/**/*.tsx",
         "apps/api/**/*.tsx",
         "apps/brands/**/*.tsx",
+        "apps/people/**/*.tsx",
         "apps/schools/**/*.tsx",
         "apps/sites/**/*.tsx"
       ],
@@ -599,6 +604,7 @@
         "apps/main/src/**",
         "apps/schools/src/**",
         "apps/sites/src/**",
+        "apps/people/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "packages/ai/src/**",
@@ -616,6 +622,7 @@
         "apps/main/src/**",
         "apps/schools/src/**",
         "apps/sites/src/**",
+        "apps/people/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "packages/ai/src/**",
@@ -635,6 +642,7 @@
         "apps/main/src/**",
         "apps/schools/src/**",
         "apps/sites/src/**",
+        "apps/people/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "apps/playground/src/**"
@@ -722,6 +730,7 @@
         "apps/main/**",
         "apps/schools/**",
         "apps/sites/**",
+        "apps/people/**",
         "packages/editor/**",
         "packages/learner-web/**",
         "apps/api/**",
@@ -745,6 +754,7 @@
         "apps/brands/src/**",
         "apps/main/src/**",
         "apps/schools/src/**",
+        "apps/people/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "apps/admin/src/**",

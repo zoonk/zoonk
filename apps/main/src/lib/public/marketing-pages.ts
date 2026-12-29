@@ -33,6 +33,7 @@ export const FEATURE_GROUPS = [
       "writing-feedback",
       "trickster",
       "certificates",
+      "personal-page",
     ],
   },
 ] as const;
@@ -45,7 +46,7 @@ export const FEATURE_SLUGS: readonly FeatureSlug[] = FEATURE_GROUPS.flatMap((gro
 
 export type MarketingSlug = FeatureSlug | SolutionSlug;
 
-export type SolutionsMenuPage = "brands" | "courses";
+export type SolutionsMenuPage = "courses";
 
 /**
  * Features a visitor can use on their page right away, without an account: the menus, the phone

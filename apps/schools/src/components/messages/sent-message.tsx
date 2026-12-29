@@ -63,7 +63,11 @@ async function FamilyRow({ choices, family }: { choices: Seen["choices"]; family
           <>
             <DoneMark className="size-4" />
             <span className="sr-only">
-              {t({ description: "A family opened a message.", message: "Read" })}
+              {t({
+                description: "[message-read] A family opened a message.",
+                id: "messageRead",
+                message: "Read",
+              })}
             </span>
           </>
         )}
@@ -165,7 +169,11 @@ export async function SentMessage({ message }: { message: Seen }) {
         {kind === "tells" && (
           <AnswerCount
             count={read}
-            label={t({ description: "How many families opened a message.", message: "Read" })}
+            label={t({
+              description: "[message-read] How many families opened a message.",
+              id: "messageRead",
+              message: "Read",
+            })}
             of={families.length}
           />
         )}

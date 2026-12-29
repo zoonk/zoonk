@@ -1,13 +1,15 @@
 import "@/app/utilities.css";
 import { AccountFrame } from "@/components/account/account-frame";
+import { getCancelHref } from "@/lib/brands/site-return";
 import { getSiteConsent } from "@zoonk/core/brands/sites/consent";
 import { NotFoundPage } from "@zoonk/learner-web/components/errors/not-found-page";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { OPENS_PAGE_ATTRIBUTE } from "@zoonk/ui/lib/held-press-controls";
-import { ChartNoAxesColumnIcon, MailIcon, MessageCircleIcon } from "lucide-react";
+import { BriefcaseIcon, ChartNoAxesColumnIcon, MailIcon, MessageCircleIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -17,7 +19,7 @@ type Props = PageProps<"/[lang]/continue">;
 export const metadata = { robots: { follow: false, index: false } };
 
 async function Notice({ searchParams }: Pick<Props, "searchParams">) {
-  const [t, query] = await Promise.all([getExtracted(), searchParams]);
+  const [t, query, locale] = await Promise.all([getExtracted(), searchParams, getAppLocale()]);
   const params = new URLSearchParams();
 
   for (const [name, value] of Object.entries(query)) {
@@ -42,7 +44,7 @@ async function Notice({ searchParams }: Pick<Props, "searchParams">) {
     redirect(action);
   }
 
-  const { site, user } = consent;
+  const { isHiring, site, user } = consent;
   const brand = site.name;
   // An account just made with an emailed code has no name yet.
   const [name] = user.name.trim().split(" ");
@@ -66,6 +68,16 @@ async function Notice({ searchParams }: Pick<Props, "searchParams">) {
         values: { brand },
       }),
       mark: <MessageCircleIcon />,
+    },
+    {
+      label: isHiring
+        ? t({
+            description:
+              "In the list of what a company sees about someone: which of its jobs they're getting ready for.",
+            message: "The jobs you prepare for",
+          })
+        : null,
+      mark: <BriefcaseIcon />,
     },
     { label: t("Your progress here"), mark: <ChartNoAxesColumnIcon /> },
   ].filter((row) => row.label);
@@ -115,9 +127,12 @@ async function Notice({ searchParams }: Pick<Props, "searchParams">) {
         <Button size="lg" type="submit">
           {t("Continue")}
         </Button>
-        <Link className={buttonVariants({ size: "lg", variant: "ghost" })} href="/">
+        <a
+          className={buttonVariants({ size: "lg", variant: "ghost" })}
+          href={getCancelHref({ hostname: site.hostname, locale, params })}
+        >
           {t("Cancel")}
-        </Link>
+        </a>
       </form>
     </AccountFrame>
   );

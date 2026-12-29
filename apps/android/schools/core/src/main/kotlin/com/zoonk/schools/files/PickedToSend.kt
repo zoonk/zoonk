@@ -2,6 +2,7 @@ package com.zoonk.schools.files
 
 import android.content.ContentResolver
 import android.net.Uri
+import com.zoonk.android.feature.onboarding.WEB_PHOTO_TYPES
 import com.zoonk.android.feature.onboarding.picked
 import com.zoonk.android.feature.onboarding.shrunkPhoto
 import kotlinx.coroutines.Dispatchers
@@ -64,7 +65,7 @@ class PickedToSend(
                 val picked = resolver.picked(uri)
                 val type = picked.mimeType.orEmpty()
                 if (!type.startsWith("image/") && (picked.size ?: 0) > MOST_BYTES) return@withContext ReadToSend.TooBig
-                val sent = picked.shrunkPhoto(redrawsHeic = true)
+                val sent = picked.shrunkPhoto(kinds = WEB_PHOTO_TYPES)
                 val bytes = sent.open().use { it.readAtMost(MOST_BYTES) } ?: return@withContext ReadToSend.TooBig
                 ReadToSend.Ready(FileToSend(sent.name, sent.mimeType ?: "application/octet-stream", bytes))
             } catch (_: IOException) {

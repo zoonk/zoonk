@@ -32,17 +32,18 @@ function sentTags(fetch: ReturnType<typeof vi.fn>): unknown[] {
 }
 
 describe("course cache notifications", () => {
-  it("reaches both protected caches in a preview, each its own way", async () => {
+  it("reaches every protected cache in a preview, each its own way", async () => {
     vi.mocked(getVercelOidcToken).mockResolvedValue("provider-token");
     vi.stubEnv("VERCEL_ENV", "preview");
     vi.stubEnv("ZOONK_APP", "api");
     vi.stubEnv("APP_CACHE_SECRET", "test-secret");
     vi.stubEnv("SITES_APP_URL", "https://sites.zoonk.app");
+    vi.stubEnv("PEOPLE_APP_URL", "https://people.zoonk.me");
     vi.stubEnv("MAIN_CACHE_BYPASS_SECRET", "main-only");
     const send = vi.fn().mockResolvedValue(new Response(null));
     vi.stubGlobal("fetch", send);
 
-    await notifyCourseContent(["site:abc"]);
+    await notifyCourseContent(["site:abc", "course:abc"]);
 
     expect(send).toHaveBeenCalledWith(
       expect.any(URL),
@@ -60,6 +61,12 @@ describe("course cache notifications", () => {
           "x-vercel-trusted-oidc-idp-token": "provider-token",
         },
       }),
+    );
+
+    // People's own addresses show their companies, never a course.
+    expect(send).toHaveBeenCalledWith(
+      new URL("https://people.zoonk.me/api/cache/tags"),
+      expect.objectContaining({ body: JSON.stringify({ tags: ["site:abc"] }) }),
     );
   });
 

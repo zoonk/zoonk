@@ -19,6 +19,7 @@ public enum FeedbackTopic: String, CaseIterable, Equatable, Sendable {
 
 public enum FeedbackReportType: String, Equatable, Sendable {
   case saveFailure
+  case birthYear
 }
 
 /// What a report is about: a piece of content, or a screen without one (main's `screen`).

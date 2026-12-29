@@ -1,10 +1,10 @@
 import { CourseScreen } from "@/components/dashboard/courses/course-screen";
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getBrandCourse } from "@zoonk/core/brands/courses/get-brand-course";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 

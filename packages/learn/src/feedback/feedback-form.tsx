@@ -1,6 +1,6 @@
 "use client";
 
-import { type FeedbackTopic } from "@zoonk/core/feedback/contract";
+import { type FeedbackReportType, type FeedbackTopic } from "@zoonk/core/feedback/contract";
 import { MAX_FEEDBACK_MESSAGE_LENGTH } from "@zoonk/core/feedback/feedback-fields";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { DrawerContent, DrawerFooter } from "@zoonk/ui/components/drawer";
@@ -88,6 +88,20 @@ function useFeedbackDraft(initial = "") {
   return { draft, empty: hydrated && draft.trim() === "", sending, setDraft, track };
 }
 
+/** What a report opens with already written, so they only press Send. */
+function useReportWords(): Record<FeedbackReportType, string> {
+  const t = useExtracted("feedback");
+
+  return {
+    birthYear: t({
+      description:
+        "Already written in the message to Zoonk's team when someone gave a wrong year of birth and can't publish their page.",
+      message: "I gave the wrong birth year. Can you clear it?",
+    }),
+    saveFailure: t("I couldn’t save my answers."),
+  };
+}
+
 type FeedbackFormLayout = "dialog" | "page";
 
 /**
@@ -147,8 +161,10 @@ export function FeedbackForm({
   const [topic, setTopic] = useState<FeedbackTopic>("question");
   const placeholder = useTopicPlaceholder(topic);
 
+  const reportWords = useReportWords();
+
   const { draft, empty, sending, setDraft, track } = useFeedbackDraft(
-    isSaveReport ? t("I couldn’t save my answers.") : defaultMessage,
+    context.reportType ? reportWords[context.reportType] : defaultMessage,
   );
   // The required field guards empty sends before hydration, while React queues a filled submit.
   const sendDisabled = viewerEmail === undefined || empty;

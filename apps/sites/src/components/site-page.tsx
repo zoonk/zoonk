@@ -8,17 +8,14 @@ import { CompanyPage, CompanyPageHeader } from "@zoonk/ui/patterns/company-page/
 import { ClaimBanner } from "./claim-banner";
 import { PrivateBar } from "./private-bar";
 import { SiteFooter } from "./site-footer";
-import { SiteMenu, SiteNavigation } from "./site-menu";
+import { SiteNavigation } from "./site-menu";
 
-/** A company's public page: its mark, its own pages and a way in. One nobody claimed has just its mark. */
+/** A company's public pages: its mark and name, its own pages and a way in. One nobody claimed has just its name. */
 export async function SitePageFrame({
   children,
-  home = false,
   site,
 }: {
   children: React.ReactNode;
-  /** The home page draws the company's mark and name itself, large. */
-  home?: boolean;
   site: LiveSite;
 }) {
   const name = await getAcademyName({ company: site.name, locale: await getAppLocale() });
@@ -33,13 +30,8 @@ export async function SitePageFrame({
         </>
       )}
       <CompanyPageHeader>
-        {home ? <span /> : <CompanyHomeLink className="text-base" label={name} />}
-        {site.claimed && (
-          <>
-            <SiteNavigation />
-            <SiteMenu />
-          </>
-        )}
+        <CompanyHomeLink label={name} />
+        {site.claimed && <SiteNavigation />}
       </CompanyPageHeader>
       {children}
       <SiteFooter site={site} />

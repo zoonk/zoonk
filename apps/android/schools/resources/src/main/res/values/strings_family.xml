@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- [play-sound] A button that plays a sound. -->
     <string name="school_family_listen">Listen</string>
     <string name="school_family_stop">Stop</string>
     <string name="school_family_cannot_read">This device can’t read it aloud</string>

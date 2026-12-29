@@ -5,6 +5,7 @@ import { getExtracted } from "next-intl/server";
 import { BRAND_SCREENS } from "../../../../demo/brand-demo";
 import { DemoCall } from "../../../../demo/demo-call";
 import { DemoCertificatePage } from "../../../../demo/demo-certificate";
+import { getExampleLearnerName } from "../../../../demo/demo-certificate-story";
 import { DemoDrawing } from "../../../../demo/demo-drawings";
 import { DemoDuel } from "../../../../demo/demo-duel";
 import { DemoHost, OnDevice } from "../../../../demo/demo-host";
@@ -23,6 +24,7 @@ import {
   DemoWritingCriterion,
   DemoWritingResult,
 } from "../../../../demo/demo-writing";
+import { PERSON_SCREENS } from "../../../../demo/person-screens";
 import { SCHOOL_SCREENS } from "../../../../demo/school-demo";
 import { isDemoScreen } from "../../../../demo/screens";
 
@@ -109,6 +111,12 @@ export default async function Demo({ params }: Props) {
 
   if (DrawnScreen) {
     return <DrawnScreen />;
+  }
+
+  const PersonScreen = PERSON_SCREENS[screen];
+
+  if (PersonScreen) {
+    return <PersonScreen name={await getExampleLearnerName()} />;
   }
 
   const drawing = findDemoDrawing(screen);

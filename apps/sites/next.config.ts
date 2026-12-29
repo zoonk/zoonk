@@ -32,6 +32,13 @@ const accountRedirects = ["", `/:locale(${SUPPORTED_LOCALES.join("|")})`].flatMa
   })),
 );
 
+/** What's new in each product is on its own page. */
+const newsRedirects = ["", `/:locale(${SUPPORTED_LOCALES.join("|")})`].map((prefix) => ({
+  destination: `${prefix}/products`,
+  permanent: true,
+  source: `${prefix}/news`,
+}));
+
 const learner = createLearnerNextConfig({
   apiOnOwnOrigin: true,
   app: "sites",
@@ -46,11 +53,13 @@ const nextConfig: NextConfig = {
   cacheLife: appCatalogCacheLife,
   experimental: {
     ...learner.nextConfig.experimental,
+    // The root layout sits under `[lang]`, so URLs no route matches need `app/global-not-found.tsx`.
+    globalNotFound: true,
     // A month of support tickets is one file. Vercel takes no larger request.
     serverActions: { bodySizeLimit: "4.5mb" },
   },
   pageExtensions: ["ts", "tsx"],
-  redirects: async () => accountRedirects,
+  redirects: async () => [...accountRedirects, ...newsRedirects],
 };
 
 const config = withSentryConfig(learner.withNextIntl(nextConfig), {

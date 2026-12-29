@@ -14,6 +14,8 @@ import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.request.Options
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
@@ -78,8 +80,11 @@ class PrivateImages(
 
     fun forget(session: AuthenticatedSession) {
         val cache = loader.memoryCache ?: return
-        cache.keys.filter { it.extras[SESSION_KEY] == session.localId }.forEach(cache::remove)
+        cache.keys.filter { it.extras[SESSION_KEY] in setOf(null, session.localId) }.forEach(cache::remove)
     }
+
+    /** What someone hides on their own page has a public address, so it's kept as any public picture until their session ends. */
+    suspend fun clearSaved() = withContext(Dispatchers.IO) { loader.diskCache?.clear() }
 
     private companion object {
         const val SESSION_KEY = "session"

@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.onboarding.start
 
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,7 +14,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.serialization.saved
@@ -27,7 +27,6 @@ import com.zoonk.android.feature.onboarding.MaterialKind
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.PastedMaterial
 import com.zoonk.android.feature.onboarding.PickedFile
-import com.zoonk.android.feature.onboarding.picked
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.GoalBox
 import com.zoonk.android.ui.format.currentLocale
@@ -179,52 +178,82 @@ fun MaterialGoalBox(
     guest: Boolean = false,
     allowance: AllowanceResponse? = null,
     error: @Composable () -> Unit,
+) = MaterialField(box, sources, navigate, modifier, guest, allowance, error) { field ->
+    GoalBox(
+        state = box.words,
+        onSubmit = { field.submit() },
+        canSubmitEmpty = box.composer.hasSendable,
+        isSubmitting = box.isBusy,
+        leading = field.attach,
+        attachments = field.chips,
+        onPasteMaterial = field.paste,
+        onReceiveFiles = field.receive,
+        placeholder = placeholder,
+        label = label,
+        submitLabel = submitLabel,
+        note = note,
+    )
+}
+
+/** What a field that draws a [MaterialBox] takes from it; [attach] is null at the upload limit, and [chips] with nothing added. */
+class MaterialFieldParts(
+    val submit: () -> Unit,
+    val attach: (@Composable () -> Unit)?,
+    val chips: (@Composable () -> Unit)?,
+    val paste: (PastedMaterial) -> Boolean,
+    val receive: (List<Uri>) -> Unit,
+)
+
+/** [box] drawn as any [field]: what shows under it, and the sheet a pasted text opens. */
+@Composable
+fun MaterialField(
+    box: MaterialBox,
+    sources: KeyedResources<String, Source>,
+    navigate: (AppRoute) -> Unit,
+    modifier: Modifier = Modifier,
+    guest: Boolean = false,
+    allowance: AllowanceResponse? = null,
+    error: @Composable () -> Unit,
+    field: @Composable (MaterialFieldParts) -> Unit,
 ) {
     val language = currentLocale().language
     val composer = box.composer
-    val resolver = LocalContext.current.contentResolver
     val uploads = composer.shownUploads(allowance)
     // At the upload limit the paperclip leaves the box: the limit shows under it, untapped.
     val canUpload = composer.canUpload(uploads)
+    val receive = rememberPickedFiles { box.receivePictures(it, canUpload, language, guest) }
     var openText by rememberSaveable { mutableStateOf<String?>(null) }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         val shown = followedChips(sources, composer.chips, box.gone)
-        GoalBox(
-            state = box.words,
-            onSubmit = { box.submit(language) },
-            canSubmitEmpty = composer.hasSendable,
-            isSubmitting = box.isBusy,
-            leading =
-                if (canUpload) {
-                    {
-                        AttachButton(
-                            onFile = { file, preview -> box.addFile(file, language, preview, guest) },
-                            enabled = !composer.isFull,
-                        )
-                    }
-                } else {
-                    null
-                },
-            attachments =
-                if (shown.isNotEmpty()) {
-                    {
-                        Box {
-                            MaterialChips(shown, onRemove = box::remove, onOpen = { openText = it })
-                            ComposerAnnouncements(composer)
+        field(
+            MaterialFieldParts(
+                submit = { box.submit(language) },
+                attach =
+                    if (canUpload) {
+                        {
+                            AttachButton(
+                                onFile = { file, preview -> box.addFile(file, language, preview, guest) },
+                                enabled = !composer.isFull,
+                            )
                         }
-                    }
-                } else {
-                    null
-                },
-            onPasteMaterial = { box.paste(it, canUpload, language) },
-            onReceiveFiles = { uris ->
-                box.receivePictures(uris.map { resolver.picked(it) to it.toString() }, canUpload, language, guest)
-            },
-            placeholder = placeholder,
-            label = label,
-            submitLabel = submitLabel,
-            note = note,
+                    } else {
+                        null
+                    },
+                chips =
+                    if (shown.isNotEmpty()) {
+                        {
+                            Box {
+                                MaterialChips(shown, onRemove = box::remove, onOpen = { openText = it })
+                                ComposerAnnouncements(composer)
+                            }
+                        }
+                    } else {
+                        null
+                    },
+                paste = { box.paste(it, canUpload, language) },
+                receive = receive,
+            ),
         )
 
         box.held?.let { held ->

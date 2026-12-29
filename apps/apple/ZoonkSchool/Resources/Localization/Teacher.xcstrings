@@ -329,7 +329,7 @@
       "comment" : "Tables of a class racing by what they know."
     },
     "Read" : {
-      "comment" : "A family opened a message."
+      "comment" : "[message-read] A family opened a message."
     },
     "Read a file from a scanner" : {},
     "Read the cards" : {},
@@ -571,7 +571,7 @@
     },
     "Tests" : {},
     "Work" : {
-      "comment" : "What a class was given to do."
+      "comment" : "[class-work] What a class was given to do."
     }
   },
   "version" : "1.0"

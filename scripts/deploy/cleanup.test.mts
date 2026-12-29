@@ -48,6 +48,7 @@ function previewOf(pr: number, branchId: string) {
   return [
     `api.vercel.com/v2/aliases/id-of-zoonk-api-pr-${pr}-zoonk.vercel.app`,
     `api.vercel.com/v2/aliases/id-of-zoonk-brands-pr-${pr}-zoonk.vercel.app`,
+    `api.vercel.com/v2/aliases/id-of-zoonk-people-pr-${pr}-zoonk.vercel.app`,
     `api.vercel.com/v2/aliases/id-of-zoonk-pr-${pr}-zoonk.vercel.app`,
     `api.vercel.com/v2/aliases/id-of-zoonk-schools-pr-${pr}-zoonk.vercel.app`,
     `api.vercel.com/v2/aliases/id-of-zoonk-sites-pr-${pr}-zoonk.vercel.app`,

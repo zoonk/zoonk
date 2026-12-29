@@ -269,6 +269,7 @@ describe(deploy, () => {
       "/v2/deployments/dpl-api-project/aliases": "zoonk-api-pr-42-zoonk.vercel.app",
       "/v2/deployments/dpl-brands-project/aliases": "zoonk-brands-pr-42-zoonk.vercel.app",
       "/v2/deployments/dpl-main-project/aliases": "zoonk-pr-42-zoonk.vercel.app",
+      "/v2/deployments/dpl-people-project/aliases": "zoonk-people-pr-42-zoonk.vercel.app",
       "/v2/deployments/dpl-schools-project/aliases": "zoonk-schools-pr-42-zoonk.vercel.app",
       "/v2/deployments/dpl-sites-project/aliases": "zoonk-sites-pr-42-zoonk.vercel.app",
     });
@@ -429,7 +430,7 @@ describe("preview course cache access", () => {
 
     await deploy("preview");
 
-    const [api, main, admin, brands, sites] = PROJECTS.map(
+    const [api, main, admin, brands, sites, people] = PROJECTS.map(
       (project) => submissions.get(project.id)?.body.env,
     );
 
@@ -470,6 +471,11 @@ describe("preview course cache access", () => {
     for (const env of [api, main, admin, sites]) {
       expect(env).toMatchObject(signedIn);
     }
+
+    // Nobody signs in there, so nothing it gets could open an account.
+    expect(people).toMatchObject({ APP_CACHE_SECRET: secret.APP_CACHE_SECRET });
+    expect(people).not.toHaveProperty("BETTER_AUTH_SECRET");
+    expect(people).not.toHaveProperty("APP_FOLLOW_UP_SECRET");
 
     expect(brands).toStrictEqual({
       BRAND_PAGES_SECRET: shared.BRAND_PAGES_SECRET,

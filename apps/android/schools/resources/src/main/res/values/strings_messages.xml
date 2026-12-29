@@ -25,7 +25,7 @@
     <!-- A message to a family reached nobody. -->
     <string name="school_messages_not_arrived">Didn’t arrive</string>
     <string name="school_messages_on_its_way">On its way</string>
-    <!-- A family opened a message. -->
+    <!-- [message-read] A family opened a message. -->
     <string name="school_messages_read">Read</string>
     <!-- A message to a family arrived. -->
     <string name="school_messages_sent">Sent</string>

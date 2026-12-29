@@ -44,7 +44,7 @@ When the report says the machine was busy, measure on a runner of its own: `gh w
 - **LCP, content, FCP**: Large HTML or JS, render-blocking work, or content waiting on data. Compare the KB column; `next-bundle-optimizer`.
 - **Server CPU**: The Next.js process's work on the document, data and prefetches, not static files: work done on read that belongs on write, or repeated reads.
 - **Not prefetched, navigation, tap response, tap content, prefetch**: The tap waited on the network: a `<Link prefetch={false}>`, a plain `<a>`, a read outside a cache, or a link that prefetches only the static shell (`apps/main/AGENTS.md`, `next-partial-prefetching-optimizer`). A tap that shows nothing needs its own pressed or busy state (a tab marks itself with `useLinkStatus`). A `full page load` lead is a tap that loaded a new document.
-- **Flash**: A boundary that suspends again after it showed, a key that remounts the page, or a client fetch that replaces server content.
+- **Flash**: A boundary that suspends again after it showed, a key that remounts the page, a client fetch that replaces server content, or a context above a part whose code is still coming that changes outside a transition: React drops what the server drew there. Counted in the page and in the bars around it.
 - **Shell words**: The shell draws only bars: put the page's static words (title, labels, placeholders) in it.
 - **Payload**: Client components receive more than they draw, twice in the HTML and in every prefetch: pass only what they show.
 - **Exposure**: A missing ownership check, or a learner's data in a cache shared between learners (`"use cache"` without `private`). A first name alone isn't checked, since public lessons use names too.

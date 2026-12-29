@@ -10,6 +10,35 @@ import {
 import { getRequestTranslation, getTranslation } from "./translations/get-translations";
 
 /** Replies go nowhere: a help desk that turns mail into tickets can't answer with the code in it. */
+async function sendCode({
+  code,
+  facts,
+  intro,
+  replyTo,
+  subject,
+  to,
+}: {
+  code: string;
+  facts: string;
+  intro: string;
+  replyTo: string;
+  subject: string;
+  to: string;
+}): Promise<void> {
+  const t = await getRequestTranslation();
+
+  await sendStyledEmail({
+    parts: [
+      emailCode(intro, code),
+      `<p style="margin:0 0 24px">${escapeHtml(facts)}</p>`,
+      emailNote(t.brandClaimCodeDisclaimer),
+    ],
+    replyTo,
+    subject,
+    to,
+  });
+}
+
 export async function sendBrandClaimCode({
   code,
   domain,
@@ -29,16 +58,37 @@ export async function sendBrandClaimCode({
 }): Promise<void> {
   const t = await getRequestTranslation();
   const words = proves === "page" ? t.brandClaimCodeIntro : t.brandWebsiteCodeIntro;
-  const facts = [t.brandClaimCodeExpiry, ...(signsIn ? [t.brandClaimCodeSignsIn] : [])].join(" ");
 
-  await sendStyledEmail({
-    parts: [
-      emailCode(fillWords(words, { domain }), code),
-      `<p style="margin:0 0 24px">${escapeHtml(facts)}</p>`,
-      emailNote(t.brandClaimCodeDisclaimer),
-    ],
+  await sendCode({
+    code,
+    facts: [t.brandClaimCodeExpiry, ...(signsIn ? [t.brandClaimCodeSignsIn] : [])].join(" "),
+    intro: fillWords(words, { domain }),
     replyTo,
     subject: fillWords(t.brandClaimCodeSubject, { code, domain }),
+    to,
+  });
+}
+
+/** To the work address someone says is theirs: it shows a company's logo on their own page. */
+export async function sendWorkEmailCode({
+  code,
+  company,
+  replyTo,
+  to,
+}: {
+  code: string;
+  company: string;
+  replyTo: string;
+  to: string;
+}): Promise<void> {
+  const t = await getRequestTranslation();
+
+  await sendCode({
+    code,
+    facts: t.brandClaimCodeExpiry,
+    intro: fillWords(t.workEmailCodeIntro, { company }),
+    replyTo,
+    subject: fillWords(t.workEmailCodeSubject, { code, company }),
     to,
   });
 }

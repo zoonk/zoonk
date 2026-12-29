@@ -1,6 +1,7 @@
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { AuthGate } from "@zoonk/learner-web/components/auth-gate";
 import { getMenu } from "@zoonk/learner-web/lib/menu";
+import { MENU_URLS } from "@zoonk/learner-web/lib/menu-urls";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import {
   Empty,
@@ -38,7 +39,7 @@ export async function ProgressEmptyState({
       </Empty>
       <BottomBar>
         <BottomBarActions>
-          <EnterLink href={getMenu("today").url}>{t("Today")}</EnterLink>
+          <EnterLink href={MENU_URLS.today}>{t("Today")}</EnterLink>
         </BottomBarActions>
       </BottomBar>
     </>

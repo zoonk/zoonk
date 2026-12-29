@@ -185,6 +185,60 @@ msgctxt "2wgLYl"
 msgid "How to connect your AI"
 msgstr "Jak podłączyć swoje AI"
 
+#. On the companies' site: people prepare for a company's job openings on its page, so they already know its product. <em> marks the part on its own line.
+#: src/components/home-company-ideas.tsx
+msgctxt "LseDF-"
+msgid "Hire people who <em>already know it.</em>"
+msgstr "Zatrudniaj osoby, które <em>już to znają.</em>"
+
+#. Under “Hire people who already know it.”
+#: src/components/home-company-ideas.tsx
+msgctxt "YG5RuA"
+msgid "Each job gets a whole page: the work, the pay and what you ask for, with the lessons that teach it."
+msgstr "Każde stanowisko ma własną stronę z opisem pracy, wynagrodzeniem, wymaganiami i lekcjami, które do niej przygotowują."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-company-ideas.tsx
+msgctxt "suuSFv"
+msgid "A job on a company’s page: the pay, the work and what they ask for, with the lessons that teach it."
+msgstr "Stanowisko na stronie firmy: wynagrodzenie, zakres pracy, wymagania i lekcje, które do niej przygotowują."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-company-ideas.tsx
+msgctxt "AaZazU"
+msgid "The plan to get ready for it, ending in a practice interview."
+msgstr "Plan przygotowań zakończony próbną rozmową kwalifikacyjną."
+
+#. Under what a company's job page has. A “check” is the mark beside a skill on somebody's own page.
+#: src/components/home-company-ideas.tsx
+msgctxt "Mvsh0P"
+msgid "A check on someone’s skill means they passed a test on it, on their own."
+msgstr "Znacznik przy umiejętności oznacza samodzielne zdanie testu z tej umiejętności."
+
+#. On the companies' site: what a company's page on zoonk.com has besides courses. <em> marks the part on its own line.
+#: src/components/home-company-ideas.tsx
+msgctxt "h32LwN"
+msgid "Your products <em>and your people.</em>"
+msgstr "Twoje produkty <em>i zespół.</em>"
+
+#. Under “Your products and your people.”
+#: src/components/home-company-ideas.tsx
+msgctxt "tSF80v"
+msgid "Your page on Zoonk says what each product is for, who works with you, and where else to find you."
+msgstr "Twoja strona w Zoonku opisuje, do czego służy każdy produkt, kto z tobą pracuje i gdzie jeszcze można cię znaleźć."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-company-ideas.tsx
+msgctxt "uVxzY9"
+msgid "A booking app’s page on Zoonk: its website and links, and what each of its products is for."
+msgstr "Strona aplikacji do rezerwacji w Zoonku: jej witryna i linki oraz przeznaczenie każdego produktu."
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-company-ideas.tsx
+msgctxt "tx0jN7"
+msgid "The people who work at the booking app, with their jobs."
+msgstr "Osoby pracujące przy aplikacji do rezerwacji i zajmowane przez nie stanowiska."
+
 #. Over example pages for a robot maker, a coffee roaster, a booking app and a bike shop: any company can have one. <em> marks the part on its own line.
 #: src/components/home-examples.tsx
 msgctxt "F1lAnQ"
@@ -259,9 +313,9 @@ msgstr "Wpisują problem lub dodają zdjęcie. Akademia odpowiada lekcjami, w k
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
-msgctxt "PqEqaF"
-msgid "The box at the end of a bike shop’s academy, with a photo attached."
-msgstr "Pole na końcu akademii sklepu rowerowego z dodanym zdjęciem."
+msgctxt "AYBytf"
+msgid "A bike shop’s academy, where someone typed their problem and added a photo."
+msgstr "Akademia sklepu rowerowego, w której wpisano problem i dodano zdjęcie."
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-ideas.tsx
@@ -328,30 +382,6 @@ msgstr "Imiona i e-maile, to, co każda osoba chce zrobić, i jej postępy."
 msgctxt "4IedOr"
 msgid "The people learning, with their emails and the lessons they finished."
 msgstr "Osoby uczące się, ich adresy e-mail i ukończone lekcje."
-
-#. On the companies' site: people prepare for a company's job openings on its page, so they already know its product. <em> marks the part on its own line.
-#: src/components/home-ideas.tsx
-msgctxt "LseDF-"
-msgid "Hire people who <em>already know it.</em>"
-msgstr "Zatrudniaj osoby, które <em>już to znają.</em>"
-
-#. Under “Hire people who already know it.”
-#: src/components/home-ideas.tsx
-msgctxt "s3T80E"
-msgid "Each opening comes with a plan to get ready for it, so people arrive knowing your product."
-msgstr "Każde stanowisko ma własny plan przygotowań, dzięki któremu kandydaci poznają twój produkt."
-
-#. Describes a picture for people who can't see it.
-#: src/components/home-ideas.tsx
-msgctxt "i-9K7-"
-msgid "A job opening on a company’s page."
-msgstr "Ogłoszenie o pracę na stronie firmy."
-
-#. Describes a picture for people who can't see it.
-#: src/components/home-ideas.tsx
-msgctxt "AaZazU"
-msgid "The plan to get ready for it, ending in a practice interview."
-msgstr "Plan przygotowań zakończony próbną rozmową kwalifikacyjną."
 
 #. Leads back to the site's first page.
 #: src/components/not-found-page.tsx

@@ -2,6 +2,7 @@ import { AuthHeader, AuthTitle } from "@/components/auth-form";
 import { AuthFrame } from "@/components/auth-frame";
 import { Setup, SetupFormSkeleton } from "@/components/setup";
 import { getAuthPageLocale } from "@/i18n/page-locale";
+import { suggestCurrentUsername } from "@zoonk/core/users/current-user";
 import { getSession } from "@zoonk/core/users/get-session";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { type Metadata } from "next";
@@ -14,9 +15,11 @@ import { getWayBack } from "../../_utils/return-app";
 import { SetupProfileForm } from "./setup-form";
 
 async function SetupProfile({
+  asksUsername,
   locale,
   redirectTo,
 }: {
+  asksUsername: boolean;
   locale: SupportedLocale;
   redirectTo: Promise<string | null>;
 }) {
@@ -30,10 +33,19 @@ async function SetupProfile({
     redirect(getCallbackHref(returnTo));
   }
 
-  return <SetupProfileForm defaultName={session.user.name} redirectTo={returnTo} />;
+  return (
+    <SetupProfileForm
+      defaultName={session.user.name}
+      redirectTo={returnTo}
+      suggestedUsername={asksUsername ? await suggestCurrentUsername() : null}
+    />
+  );
 }
 
-/** Prerendered for each language, and made for the company when its site sent the person. */
+/**
+ * Prerendered for each language, and made for the company when its site sent the person, where the
+ * username's addresses would mean nothing yet, so it's given without asking.
+ */
 export async function SetupScreen({
   frame,
   searchParams,
@@ -48,8 +60,8 @@ export async function SetupScreen({
           <AuthTitle>{t("What should we call you?")}</AuthTitle>
         </AuthHeader>
 
-        <Suspense fallback={<SetupFormSkeleton />}>
-          <SetupProfile locale={locale} redirectTo={redirectTo} />
+        <Suspense fallback={<SetupFormSkeleton asksUsername={!frame} />}>
+          <SetupProfile asksUsername={!frame} locale={locale} redirectTo={redirectTo} />
         </Suspense>
       </Setup>
     </AuthFrame>

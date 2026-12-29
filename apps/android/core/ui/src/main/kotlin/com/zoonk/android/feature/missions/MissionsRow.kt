@@ -57,7 +57,7 @@ fun MissionsRow(
 }
 
 @Composable
-internal fun DoneOfTotal(
+fun DoneOfTotal(
     done: Int,
     total: Int,
 ) {

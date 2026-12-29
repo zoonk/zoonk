@@ -6,15 +6,28 @@ import { CollectionChange } from "./content-fix-collection";
 import { IconDrawings, IconPicture } from "./content-fix-icon";
 import { FixMarks } from "./content-fix-marks";
 import { LibraryPicture, type MediaItem, type ReviewPictures } from "./content-fix-media-item";
-import { MODEL_LABELS } from "./content-fix-model-labels";
 import { PlanChange } from "./content-fix-plan";
 import { Restored } from "./content-fix-restored";
 import { type SchoolChange, SchoolChangeWords, isSchoolChange } from "./content-fix-school";
 import { ScreenListChange } from "./content-fix-screens";
 import { type FieldChange, FieldChanges, type Names } from "./content-fix-values";
+import { MODEL_LABELS } from "./model-labels";
 
 /** A lesson's plan and screen list each have their own view; every other change reads as fields. */
 type FieldsChange = Exclude<StoredChange, { op: "setPlan" | "setScreens" }>;
+
+type PageOrder = "setCourses" | "setProducts" | "setTopics" | "setUses";
+
+const PAGE_ORDERS: ReadonlySet<string> = new Set<PageOrder>([
+  "setCourses",
+  "setProducts",
+  "setTopics",
+  "setUses",
+]);
+
+function isPageOrder(change: FieldsChange): change is Extract<FieldsChange, { op: PageOrder }> {
+  return PAGE_ORDERS.has(change.op);
+}
 
 const ORDERED: ReadonlySet<string> = new Set(["setChapters", "setLessons"]);
 
@@ -52,7 +65,7 @@ function ChangeBody({
     );
   }
 
-  if (change.op === "setCourses") {
+  if (isPageOrder(change)) {
     return change.fields.map((field) => (
       <CollectionChange field={field} isOrdered key={field.field} names={names} />
     ));
@@ -119,7 +132,7 @@ function OperationChange({
 }: {
   change: Exclude<
     FieldsChange,
-    SchoolChange | { model: "ItemSet" } | { op: "mergeInto" | "setCourses" }
+    SchoolChange | { model: "ItemSet" } | { op: PageOrder | "mergeInto" }
   >;
   compact: boolean;
   media: ReviewMedia;

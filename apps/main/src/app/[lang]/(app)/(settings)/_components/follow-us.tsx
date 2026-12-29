@@ -10,9 +10,9 @@ import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_
 import { SheetRow } from "@zoonk/learn/_components/sheet-row";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { BLOG_LINK } from "@zoonk/learner-web/lib/menu";
-import { SOCIAL_ICONS } from "@zoonk/ui/components/brand-icons";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { RowOutside } from "@zoonk/ui/components/row-chevron";
+import { SOCIAL_ICONS } from "@zoonk/ui/components/social-icons";
 import { cn } from "@zoonk/ui/lib/utils";
 import { getSocialProfiles } from "@zoonk/utils/social-profiles";
 import { AtSignIcon } from "lucide-react";

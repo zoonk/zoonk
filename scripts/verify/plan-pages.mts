@@ -2,10 +2,10 @@ import { dirname, posix } from "node:path";
 import { ruleId } from "./diff-audit.mts";
 import { type PlanInput, type PlanQuestion, type PlannedCheck } from "./plan-check.mts";
 
-const APP_FILE = /^apps\/(?<app>admin|api|main|sites)\/src\/app\/(?<rest>.+)$/u;
+const APP_FILE = /^apps\/(?<app>admin|api|main|people|sites)\/src\/app\/(?<rest>.+)$/u;
 
 const SCREEN =
-  /^(?:apps\/(?:admin|api|main|sites)\/src\/|packages\/(?:editor|learn|learner-web|player|ui)\/src\/)(?!.*\.test\.).*\.(?:tsx|css)$/u;
+  /^(?:apps\/(?:admin|api|main|people|sites)\/src\/|packages\/(?:editor|learn|learner-web|player|ui)\/src\/)(?!.*\.test\.).*\.(?:tsx|css)$/u;
 
 const SHARED_SCREEN =
   /^(?:packages\/(?:editor|learn|learner-web|player|ui)\/src|apps\/main\/src\/(?:components|lib))\//u;
@@ -48,8 +48,8 @@ const SPEED = new Set(
 
 const MEMORY = new Set(["Effect", "Timer or listener"].map((name) => ruleId(name)));
 
-/** Folders whose value the visitor's language or the company's own domain gives. */
-const ADDRESSED = new Set(["[host]", "[lang]"]);
+/** Folders whose value the visitor's language or the page's own address gives. */
+const ADDRESSED = new Set(["[address]", "[host]", "[lang]"]);
 
 function urlOf(folder: string): string {
   const segments = folder

@@ -73,7 +73,9 @@
     "How we reach you" : {},
     "If you turn it off:" : {},
     "Last name" : {},
-    "Listen" : {},
+    "Listen" : {
+      "comment" : "[play-sound] A button that plays a sound"
+    },
     "Meetings on %@" : {},
     "Messages don’t arrive here" : {},
     "Mother" : {},

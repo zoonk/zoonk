@@ -67,7 +67,11 @@ function useWorkNames(hasLessons: boolean): { give: string; work: string } {
           description: "[button] A teacher gives a class something to do.",
           message: "Give work",
         }),
-        work: t({ description: "What a class was given to do.", message: "Work" }),
+        work: t({
+          description: "[class-work] What a class was given to do.",
+          id: "classWork",
+          message: "Work",
+        }),
       }
     : { give: t("New test"), work: t("Tests") };
 }

@@ -1,11 +1,9 @@
 import SwiftUI
 
-/// Main's Brands: the ones someone follows with what's new, then more to follow. Someone without a
-/// session sees every brand, as on main's public list.
 struct BrandsScreen: View {
   @Environment(BrandsStore.self) private var store
+  @Environment(PeopleStore.self) private var people
   @Environment(SessionStore.self) private var session
-  @State private var visit = FollowVisit()
 
   var body: some View {
     Group {
@@ -15,7 +13,7 @@ struct BrandsScreen: View {
         learner
       }
     }
-    .followVisit(visit)
+
   }
 
   private var learner: some View {
@@ -23,7 +21,7 @@ struct BrandsScreen: View {
       switch store.followed.state {
       case .loaded(let brands):
         BrandList(
-          following: brands.following, more: brands.more.map(\.brand),
+          following: brands.following, all: brands.all,
           productNames: brands.productNames, follows: true)
       case .empty:
         NoBrands()
@@ -33,6 +31,7 @@ struct BrandsScreen: View {
         PageLoading()
       }
     }
+    .loads(people.following, refreshable: false)
     .loads(store.followed)
   }
 
@@ -40,7 +39,7 @@ struct BrandsScreen: View {
     Group {
       switch store.list.state {
       case .loaded(let page):
-        BrandList(following: [], more: page.brands, productNames: [:], follows: false)
+        BrandList(following: [], all: page.brands, productNames: [:], follows: false)
       case .empty:
         NoBrands()
       case .failed:
@@ -60,16 +59,17 @@ private struct BrandList: View {
   @State private var query = ""
 
   let following: [FollowedBrand]
-  let more: [Brand]
+  let all: [Brand]
   let productNames: [Brand.ID: [String]]
   /// Whose list this is: a learner's comes whole, a visitor's a page at a time.
   let follows: Bool
 
   var body: some View {
-    let shownFollowing = following.filter { matches($0.brand) }
-    let shownMore = more.filter(matches) + unlisted
+    let shownFollowing = following.filter { matches($0.brand, products: $0.productNames) }
+    let shownMore =
+      all.filter { matches($0, products: productNames[$0.id, default: []]) } + unlisted
 
-    ZoonkList {
+    ProfileColumns(canSplit: !shownFollowing.isEmpty && !shownMore.isEmpty) {
       if horizontalSizeClass != .compact {
         Section {
           PageHeader(AppTab.brands.title)
@@ -82,32 +82,38 @@ private struct BrandList: View {
         }
       }
 
+      if follows { FollowedPeopleSection(query: words) }
       if !shownFollowing.isEmpty {
         Section {
           ForEach(shownFollowing) { brand in
-            FollowedBrandRow(followed: brand)
+            FollowedBrandRow(followed: brand, inDirectory: true)
           }
         } header: {
           SectionTitle(
             Text(
-              "Brands you follow", tableName: "Brands",
-              comment: "Over the list of brands the person follows."))
+              "Following", tableName: "Brands",
+              comment: "Over the brands and products the person follows."))
         }
       }
 
+    } details: {
       if !shownMore.isEmpty {
         Section {
           ForEach(shownMore) { brand in
             let endsPage = pages && brand.id == shownMore.last?.id
 
-            MoreBrandRow(brand: brand, follows: follows)
+            PageLink(route: .brand(slug: brand.slug)) { DirectoryCard(brand: brand) }
+              .listRowSeparator(.hidden)
               .task(id: endsPage ? store.list.revision : nil) {
                 if endsPage { await store.loadMore() }
               }
           }
         } header: {
-          if follows {
-            SectionTitle(moreTitle)
+          if !shownFollowing.isEmpty {
+            SectionTitle(
+              Text(
+                "All brands", tableName: "Brands",
+                comment: "Over every brand, under the ones the person follows."))
           }
         }
       }
@@ -131,7 +137,6 @@ private struct BrandList: View {
         MoreLoading()
       }
     }
-    .lonePage()
     .modifier(BrandsBar(query: $query, holdsField: horizontalSizeClass == .compact))
     .task(id: words) {
       guard let lookup, (try? await Task.sleep(for: .milliseconds(250))) != nil else {
@@ -140,16 +145,6 @@ private struct BrandList: View {
 
       await lookup.load()
     }
-  }
-
-  private var moreTitle: Text {
-    following.isEmpty
-      ? Text(
-        "Brands to follow", tableName: "Brands",
-        comment: "Over the list of brands when the person follows none yet.")
-      : Text(
-        "More to follow", tableName: "Brands",
-        comment: "Over the brands the person doesn't follow yet, under the ones they do.")
   }
 
   private var words: String {
@@ -165,16 +160,15 @@ private struct BrandList: View {
     !follows && words.isEmpty && store.list.value?.nextCursor != nil
   }
 
-  private func matches(_ brand: Brand) -> Bool {
-    let names = [brand.name] + productNames[brand.id, default: []]
-
-    return words.isEmpty || names.contains { $0.localizedStandardContains(words) }
+  private func matches(_ brand: Brand, products: [String]) -> Bool {
+    words.isEmpty
+      || ([brand.name] + products).joined(separator: " ").localizedStandardContains(words)
       || lookup?.value?.contains { $0.id == brand.id } == true
   }
 
   /// What the lookup found on a page this list hasn't loaded.
   private var unlisted: [Brand] {
-    let listed = Set(more.map(\.id))
+    let listed = Set(all.map(\.id))
     return lookup?.value?.filter { !listed.contains($0.id) } ?? []
   }
 
@@ -186,7 +180,7 @@ private struct BrandList: View {
   }
 }
 
-private struct MoreLoading: View {
+struct MoreLoading: View {
   var body: some View {
     Section {
       ProgressView()
@@ -197,7 +191,7 @@ private struct MoreLoading: View {
 }
 
 /// Under the rows that did load, which stay.
-private struct MoreFailure: View {
+struct MoreFailure: View {
   let retry: () async -> Void
 
   var body: some View {
@@ -253,7 +247,6 @@ private struct NoBrands: View {
 
       NoMatch(line: Text("No brands here yet.", tableName: "Brands"))
     }
-    .lonePage()
     .barTitleAfterHero(String(localized: AppTab.brands.title))
   }
 }
@@ -277,7 +270,9 @@ private struct BrandsFailure: View {
   }
 }
 
-private let searchPrompt = Text("Search brands", tableName: "Brands")
+private let searchPrompt = Text(
+  "Brand or product", tableName: "Brands",
+  comment: "Placeholder when searching brands and their products.")
 
 /// On a phone the field is pinned under the bar, which names the page.
 private struct BrandsBar: ViewModifier {

@@ -72,7 +72,11 @@ function Reached({ said: { isOpened, state } }: { said: SaidMessage }) {
     <span className="flex items-center gap-1.5">
       {isOpened && <DoneMark className="size-3.5" />}
       {isOpened
-        ? t({ description: "A family opened a message.", message: "Read" })
+        ? t({
+            description: "[message-read] A family opened a message.",
+            id: "messageRead",
+            message: "Read",
+          })
         : t({ description: "A message to a family arrived.", message: "Sent" })}
     </span>
   );

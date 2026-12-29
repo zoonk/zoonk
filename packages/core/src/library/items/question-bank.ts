@@ -79,9 +79,12 @@ function bySkillOwner<T extends object>(
 
 /** A question only the company's members may be asked, whoever holds it already. */
 export function itemsReadableBy(viewerId: string | null) {
-  return (
-    viewerId ? { OR: [{ teamOnly: false }, teamRowsVisibleTo(viewerId)] } : { teamOnly: false }
-  ) satisfies Filter<"items">;
+  return {
+    AND: [
+      { OR: [{ heldFor: { isNull: true } }, { heldFor: "mock" }] },
+      viewerId ? { OR: [{ teamOnly: false }, teamRowsVisibleTo(viewerId)] } : { teamOnly: false },
+    ],
+  } satisfies Filter<"items">;
 }
 
 export function getBankFilter(bank: QuestionBank) {

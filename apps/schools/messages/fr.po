@@ -353,9 +353,9 @@ msgctxt "F3Q089"
 msgid "Timetable"
 msgstr "Emploi du temps"
 
-#. What a class was given to do.
-#. Work a teacher gave.
-#. Over what a student handed in.
+#. [class-work] What a class was given to do.
+#. [class-work] Work a teacher gave.
+#. [class-work] Over what a student handed in.
 #: src/app/[lang]/(app)/classes/[classId]/work/page.tsx
 #: src/app/[lang]/(app)/given/[assignmentId]/page.tsx
 #: src/app/[lang]/(app)/work/[assignmentId]/page.tsx
@@ -363,7 +363,7 @@ msgstr "Emploi du temps"
 #: src/components/search/search-dialog.tsx
 #: src/components/search/use-class-tasks.ts
 #: src/lib/records/record-words.ts
-msgctxt "GcPFLS"
+msgctxt "classWork"
 msgid "Work"
 msgstr "Travail"
 
@@ -4621,6 +4621,7 @@ msgctxt "q_uwLT"
 msgid "Stop"
 msgstr "Arrêter"
 
+#. [play-sound] A button that plays a sound.
 #: src/components/family/read-aloud-button.tsx
 msgctxt "zhvWvI"
 msgid "Listen"
@@ -7698,11 +7699,11 @@ msgctxt "WEn3aF"
 msgid "Nobody in this family gets messages yet. Ask the office to add an email."
 msgstr "Personne dans cette famille ne reçoit encore de messages. Demandez au secrétariat d’ajouter un e-mail."
 
-#. A family opened a message.
-#. How many families opened a message.
+#. [message-read] A family opened a message.
+#. [message-read] How many families opened a message.
 #: src/components/messages/sent-message.tsx
 #: src/components/messages/talk.tsx
-msgctxt "filwqD"
+msgctxt "messageRead"
 msgid "Read"
 msgstr "Lu"
 
@@ -11986,7 +11987,7 @@ msgctxt "prices.Mm6mAj"
 msgid "per student, per month"
 msgstr "par élève et par mois"
 
-#. On a price card: a month for the number of students chosen above.
+#. [price] On a price card: a month for the number of students chosen above.
 #: src/components/site/price-board.tsx
 msgctxt "prices.26uTxs"
 msgid "{bill} a month"
@@ -14853,8 +14854,9 @@ msgctxt "Q1omQI"
 msgid "How long is a school day?"
 msgstr "Combien de temps dure une journée d’école ?"
 
+#. [time-spent] How many hours.
 #: src/components/year/year-sheets.tsx
-msgctxt "j9Y9nu"
+msgctxt "hoursSpent"
 msgid "Hours"
 msgstr "Heures"
 

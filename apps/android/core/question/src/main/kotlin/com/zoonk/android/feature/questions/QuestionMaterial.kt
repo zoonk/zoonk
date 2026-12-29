@@ -161,6 +161,8 @@ fun SetPlace(
     set: ItemSet,
     modifier: Modifier = Modifier,
 ) {
+    if (set.count < 2) return
+
     val position = set.position + 1
     val text =
         when (set.kind) {

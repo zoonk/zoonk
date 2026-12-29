@@ -30,14 +30,16 @@ export async function listChanged(
 
 /**
  * Takes what a team said off a company's page before another team runs it: the courses with its
- * words in any language, in their lessons too, and the page's own line and group names. Its whole
- * courses stop answering what visitors type. People who started one keep it.
+ * words in any language, in their lessons too, the page's own line and links, the topics it named and
+ * what it says of its products. Its whole courses stop answering what visitors type. People who
+ * started one keep it.
  */
 export async function takeTeamWordsOff(
   tx: TransactionClient,
   organizationId: string,
 ): Promise<void> {
-  const changed = { in: await listChanged(tx, organizationId) };
+  const ids = await listChanged(tx, organizationId);
+  const changed = { in: ids };
 
   // A lesson is theirs from its title down to one question or picture in it.
   const lesson = {
@@ -74,9 +76,22 @@ export async function takeTeamWordsOff(
     .set({ courseId: null })
     .where(matching.brandProblems({ course: { model: COMPANY_WRITER }, organizationId }));
 
+  await tx.delete(tables.brandTopics).where(matching.brandTopics({ id: changed, organizationId }));
+
   await tx
-    .delete(tables.academyShelfTitles)
-    .where(matching.academyShelfTitles({ shelf: { id: changed, organizationId } }));
+    .delete(tables.productUses)
+    .where(matching.productUses({ id: changed, product: { organizationId } }));
+
+  await tx
+    .delete(tables.productWords)
+    .where(matching.productWords({ editedAt: { isNotNull: true }, product: { organizationId } }));
+
+  if (ids.includes(organizationId)) {
+    await tx
+      .update(tables.organizations)
+      .set({ links: null })
+      .where(eq(tables.organizations.id, organizationId));
+  }
 
   // The other languages were translated from the words they changed.
   const edited = await tx.$count(
@@ -100,26 +115,45 @@ const UNSTARTED = {
 
 const TOUCHED = { OR: [TEAM_WORDS, { NOT: UNSTARTED }] } satisfies Filter<"courses">;
 
+/** The courses the team put in order, by hand or by its AI. */
+async function listOrdered(tx: TransactionClient, organizationId: string): Promise<string[]> {
+  const ordered = (
+    await tx.execute<{ id: string }>(sql`
+    SELECT DISTINCT course.id FROM content_fixes, jsonb_array_elements(changes) change,
+      jsonb_array_elements(change->'fields') field, jsonb_array_elements_text(field->'after') course (id)
+    WHERE organization_id = ${organizationId}::uuid AND status = 'applied'
+      AND change->>'model' = 'BrandPage' AND change->>'op' = 'setCourses'
+  `)
+  ).rows;
+
+  return ordered.map(({ id }) => id);
+}
+
 /**
- * Makes room for a company's courses to be written again. One that someone started, the company
- * changed or the company hid stays, in every language, and so does a group the company named or put
- * in order, with every course in it.
+ * Makes room for a company's courses to be written again. One that someone started, or that the
+ * company changed, hid or put in order, stays in every language, and so does a topic the company
+ * named, with every course on it.
  */
 export async function clearUntouchedCourses(
   tx: TransactionClient,
   organizationId: string,
 ): Promise<void> {
-  const changed = await listChanged(tx, organizationId);
+  const [changed, ordered] = [
+    await listChanged(tx, organizationId),
+    await listOrdered(tx, organizationId),
+  ];
 
   const untouched = await tx.query.academyCourses.findMany({
     columns: { courseId: true },
     where: {
       NOT: { OR: [{ course: TOUCHED }, { translations: { course: TOUCHED } }] },
-      course: { organizationId },
-      courseId: { notIn: [...changed] },
+      course: {
+        OR: [{ brandTopicId: { isNull: true } }, { brandTopicId: { notIn: [...changed] } }],
+        organizationId,
+      },
+      courseId: { notIn: [...changed, ...ordered] },
       hiddenAt: { isNull: true },
       originalId: { isNull: true },
-      shelfId: { notIn: [...changed] },
     },
     with: { translations: { columns: { courseId: true } } },
   });
@@ -132,8 +166,6 @@ export async function clearUntouchedCourses(
   await tx.delete(tables.courses).where(matching.courses({ id: { in: [...ids] } }));
 
   await tx
-    .delete(tables.academyShelves)
-    .where(
-      matching.academyShelves({ courses: false, id: { notIn: [...changed] }, organizationId }),
-    );
+    .delete(tables.brandTopics)
+    .where(matching.brandTopics({ courses: false, id: { notIn: [...changed] }, organizationId }));
 }

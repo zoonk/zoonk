@@ -47,10 +47,12 @@ export async function giveSchoolCertificate(
 
   await db.insert(tables.certificates).values(row).onConflictDoNothing();
 
-  return db.query.certificates
+  const given = await db.query.certificates
     .findFirst({
       columns: { code: true, completedOn: true, publicName: true },
       where: { holderId: holder.id, key: course.id, kind: "course" },
     })
     .then(foundRow);
+
+  return { ...given, completedOn: given.completedOn ?? completedOn };
 }

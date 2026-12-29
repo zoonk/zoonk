@@ -8,10 +8,12 @@ import {
   index,
   integer,
   pgTable,
+  smallint,
   text,
   timestamp,
   uniqueIndex,
   uuid,
+  varchar,
 } from "drizzle-orm/pg-core";
 import { appNow } from "./column-types";
 import { subscriptionProvider } from "./enums";
@@ -195,13 +197,23 @@ export const organizations = pgTable(
       .default(sql`uuidv7()`)
       .primaryKey(),
     kind: text().default("brand").notNull(),
+    /**
+     * Its pages on social networks, in the order shown: https only, one per network. Null while nobody
+     * has looked for them; an empty list says it has none.
+     */
+    links: text().array(),
     logo: text(),
+    logoColor: varchar("logo_color", { length: 7 }),
     /** Since when its own website may still give it a logo. Null once it has one or someone took it off. */
     logoOwedAt: timestamp("logo_owed_at", { precision: 3 }).defaultNow().$defaultFn(appNow),
     metadata: text(),
     name: text().notNull(),
     slug: text().notNull(),
     stripeCustomerId: text("stripe_customer_id"),
+    /** Runs that tried to put its courses on topics since `topicsOwedAt` was set. */
+    topicAttempts: smallint("topic_attempts").default(0).notNull(),
+    /** Since when a course on its page may be on no topic. Null once each was put on one. */
+    topicsOwedAt: timestamp("topics_owed_at", { precision: 3 }).defaultNow().$defaultFn(appNow),
     website: text(),
   },
   (t) => [

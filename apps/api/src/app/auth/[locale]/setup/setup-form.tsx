@@ -3,6 +3,7 @@
 import { AuthField, AuthForm, AuthStatus, AuthSubmit } from "@/components/auth-form";
 import { isNameChangeTooLong } from "@zoonk/auth/name-rules";
 import { supportsPasskeys } from "@zoonk/auth/passkeys/passkey-support";
+import { useUsernameAvailability } from "@zoonk/core/auth/hooks/use-username-availability";
 import { Input } from "@zoonk/ui/components/input";
 import { Label } from "@zoonk/ui/components/label";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
@@ -12,13 +13,17 @@ import { unstable_rethrow } from "next/navigation";
 import { useActionState, useId, useState } from "react";
 import { type SetupState, setupProfileAction } from "./actions";
 import { OFFER_PASSKEY_FIELD } from "./offer-passkey";
+import { SetupUsername } from "./setup-username";
 
 export function SetupProfileForm({
   defaultName,
   redirectTo,
+  suggestedUsername,
 }: {
   defaultName: string;
   redirectTo: string | null;
+  /** Null where the username is given without asking. */
+  suggestedUsername: string | null;
 }) {
   const t = useExtracted();
   const statusId = useId();
@@ -30,7 +35,7 @@ export function SetupProfileForm({
       const result = await untilNavigation(
         supportsPasskeys().then((canOffer) => {
           formData.set(OFFER_PASSKEY_FIELD, canOffer ? "true" : "");
-          return setupProfileAction(redirectTo, previous, formData);
+          return setupProfileAction(redirectTo, suggestedUsername, previous, formData);
         }),
       ).catch((error: unknown): SetupState => {
         unstable_rethrow(error);
@@ -41,6 +46,14 @@ export function SetupProfileForm({
     },
     { status: "idle" },
   );
+
+  const { setUsername, status, username } = useUsernameAvailability(suggestedUsername);
+  const isTaken = state.status === "usernameTaken" && state.username === username;
+  const usernameStatus = isTaken ? "taken" : status;
+
+  const refusesUsername =
+    suggestedUsername !== null &&
+    (!username || usernameStatus === "taken" || usernameStatus === "invalid");
 
   const isNameTooLong = isNameChangeTooLong({ name, savedName: defaultName });
   const tellsNameTooLong = isNameTooLong || state.status === "nameTooLong";
@@ -71,7 +84,16 @@ export function SetupProfileForm({
         />
       </AuthField>
 
-      <AuthSubmit disabled={isNameTooLong || (isMounted && !name.trim())}>
+      {suggestedUsername !== null && (
+        <SetupUsername
+          onChange={setUsername}
+          savedUsername={suggestedUsername}
+          status={usernameStatus}
+          username={username}
+        />
+      )}
+
+      <AuthSubmit disabled={isNameTooLong || (isMounted && (!name.trim() || refusesUsername))}>
         {t("Continue")}
       </AuthSubmit>
       <AuthStatus id={statusId}>

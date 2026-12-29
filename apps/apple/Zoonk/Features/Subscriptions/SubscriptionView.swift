@@ -701,7 +701,7 @@ private struct PlanWords: View {
 }
 
 struct PlusBenefits: View {
-  static let count = 5
+  static let count = 7
 
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
@@ -721,6 +721,16 @@ struct PlusBenefits: View {
       CheckItem(
         title: Text(
           "A certificate for every course and level you finish", tableName: "Subscriptions"))
+      CheckItem(
+        title: Text(
+          "Skill tests, with a check on your page when you pass", tableName: "Subscriptions",
+          comment:
+            "A benefit of Plus: tests of what somebody knows. Passing one puts a check mark beside that skill on their page."
+        ))
+      CheckItem(
+        title: Text(
+          "Your own page at name.zoonk.me", tableName: "Subscriptions",
+          comment: "A benefit of Plus. Translate name, keep .zoonk.me."))
     }
   }
 }
@@ -1426,7 +1436,7 @@ private struct PlusQuestions: View {
       DisclosureGroup {
         answer(
           Text(
-            "You keep Plus until the end of the period you already paid for. Then you’re back to free, and your goals and progress stay with you.",
+            "You keep Plus until the end of the period you already paid for. Then you’re back to free, and your goals, your progress and your page at zoonk.com stay with you.",
             tableName: "Subscriptions",
             comment:
               "“Back to free” means using Zoonk without paying again. Don't call it a “free plan” or use your language's word for the learner's study plan."

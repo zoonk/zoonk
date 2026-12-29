@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.practice
 
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,6 +33,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
@@ -99,6 +101,7 @@ import com.zoonk.android.ui.scaffold.PageFold
 import com.zoonk.android.ui.scaffold.PageSpan
 import com.zoonk.android.ui.scaffold.SpreadScreen
 import com.zoonk.android.ui.scaffold.TaskAside
+import com.zoonk.android.ui.scaffold.TaskExitConfirmation
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.TrackBarEdge
 import com.zoonk.android.ui.scaffold.leadingPage
@@ -162,6 +165,9 @@ fun RunPages(
     hasPassage: Boolean = question?.hasPassage == true,
     fillsPage: Boolean = question?.fillsPage == true,
     help: (@Composable () -> Unit)? = null,
+    /** In the title's place, which TalkBack still hears: a timed test's clock. */
+    clock: (@Composable () -> Unit)? = null,
+    exitConfirmation: TaskExitConfirmation? = null,
     content: @Composable ColumnScope.(part: StepPart, inlineSet: Boolean, asideShown: Boolean) -> Unit,
 ) {
     val onPick = around.sounds(verdict?.isCorrect, place)
@@ -186,6 +192,7 @@ fun RunPages(
         }
     }
 
+    val backPresses = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     SpreadScreen(hasPassage = hasPassage, fillsPage = fillsPage, spreads = spreads) {
         BoxWithConstraints(Modifier.onPageSpan { span = it }) {
             val fold = spreadFold(maxWidth, span)
@@ -197,11 +204,21 @@ fun RunPages(
                         when (event.key) {
                             Key.Enter, Key.NumPadEnter -> barKeys.press(TaskBarKey.Main) || mainAction?.invoke() != null
                             Key.P -> barKeys.press(TaskBarKey.Sound)
-                            Key.Escape -> true.also { onClose() }
+                            Key.Escape -> true.also { if (exitConfirmation == null) onClose() else backPresses?.onBackPressed() }
                             else -> event.pressesNumberKey { pickKeys.press(it) || onNumberKey?.invoke(it) == true }
                         }
                     },
-                title = around.title,
+                title = {
+                    if (clock == null) {
+                        around.title()
+                    } else {
+                        Box(contentAlignment = Alignment.Center) {
+                            Box(Modifier.drawWithContent {}) { around.title() }
+                            clock()
+                        }
+                    }
+                },
+                exitConfirmation = exitConfirmation,
                 actions = {
                     around.menu(stepMenuItem.value)
                 },

@@ -95,9 +95,23 @@ export async function getCertificatesPage(): Promise<FeaturePageContent> {
         id: "linkedin",
         question: t("Can I add it to LinkedIn?"),
       },
+      {
+        answer: t({
+          description:
+            "Answers “Does it prove I know it?” on the Certificates page. “It” is the certificate, then the subject.",
+          message:
+            "It shows what you finished. To show you know it, take the test on your own, with no hints. Pass, and it has a check on your page.",
+        }),
+        id: "proof",
+        question: t({
+          description:
+            "On the Certificates page: whether a certificate proves somebody's knowledge.",
+          message: "Does it prove I know it?",
+        }),
+      },
       freeQuestion,
     ],
-    related: ["trickster", "study-plan", "skip-what-you-know", "short-lessons"],
+    related: ["personal-page", "study-plan", "trickster", "skip-what-you-know"],
     statement: t.rich({
       description:
         "The Certificates page's problem, then what a certificate does. <back> marks the first sentence, drawn lighter.",

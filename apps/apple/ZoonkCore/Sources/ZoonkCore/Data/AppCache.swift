@@ -13,8 +13,8 @@ public protocol CacheSession: AnyObject, Observable {
 extension SessionStore: CacheSession {
   public func whenChanged(_ reread: @escaping @MainActor (Set<DataDomain>) -> Void) {
     subscriptionChanged = { reread([.allowance, .userSubscription]) }
-    // Main expires the session's tag on a rename: certificates and the buddy say the name.
-    nameChanged = { reread([.userSession]) }
+    // Certificates and the buddy say the name, and the learner's page and its code the username.
+    profileChanged = { reread([.userSession]) }
   }
 }
 

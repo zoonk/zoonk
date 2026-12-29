@@ -15,13 +15,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.onboarding.MAX_PASTED_TEXT_LENGTH
 import com.zoonk.android.feature.onboarding.OnboardingStore
-import com.zoonk.android.feature.onboarding.picked
 import com.zoonk.android.feature.subscription.ShownAllowance
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
@@ -188,7 +186,7 @@ private fun DraftMaterialBox(
     modifier: Modifier = Modifier,
 ) {
     VisitOf(vm.materialEditVisit)
-    val resolver = LocalContext.current.contentResolver
+    val receive = rememberPickedFiles { vm.receivePictures(it, true, canUpload, language) }
     val composer = vm.composer
     val shown = followedChips(store.sources, composer.chips, vm.gone)
     if (vm.isMaterialHeld && !composer.isAdding) LaunchedEffect(Unit) { vm.sendHeldMaterial(draft, language) }
@@ -230,13 +228,7 @@ private fun DraftMaterialBox(
                     null
                 },
             onPasteMaterial = { vm.pasteMaterial(it, hasAccount, canUpload, language) },
-            onReceiveFiles = { uris ->
-                if (hasAccount) {
-                    vm.receivePictures(uris.map { resolver.picked(it) to it.toString() }, true, canUpload, language)
-                } else {
-                    onSignUp()
-                }
-            },
+            onReceiveFiles = { uris -> if (hasAccount) receive(uris) else onSignUp() },
         )
         // A guest's way to an account is the bar's.
         ComposerNotes(composer, uploads, true, false, actions.createAccount, actions.subscribe, showsLeft = true)

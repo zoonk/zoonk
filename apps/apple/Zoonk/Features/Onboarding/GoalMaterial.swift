@@ -44,6 +44,7 @@ struct MaterialBox<Send: View>: View {
   /// The screen's main action opens the ways to attach while the box holds nothing, so the
   /// paperclip only adds more.
   var attachesFromBar = false
+  var isFinder = false
   /// While a goal waits on its material, the words it went with can't change under it.
   var isReadOnly = false
   /// Without a composer: takes a paste elsewhere, as a box that carries it to Start.
@@ -81,13 +82,20 @@ struct MaterialBox<Send: View>: View {
               .onTapGesture { isFocused = true }
           }
 
-          wordsField
-            .frame(minHeight: hasControls ? nil : 48, alignment: .top)
-            .background {
-              Color.clear
-                .contentShape(.rect)
-                .onTapGesture { isFocused = true }
+          HStack(spacing: 8) {
+            if isFinder {
+              Image(systemName: "magnifyingglass").foregroundStyle(.mutedForeground)
+                .accessibilityHidden(true)
             }
+            wordsField
+              .frame(minHeight: hasControls ? nil : 48, alignment: .top)
+              .background {
+                Color.clear
+                  .contentShape(.rect)
+                  .onTapGesture { isFocused = true }
+              }
+            if isFinder, let composer, showsPaperclip(composer) { paperclip(composer) }
+          }
         }
         // Main's goal box gives its words a control's room above them, so they sit as far under
         // the top edge as the paperclip sits over the bottom one.
@@ -98,13 +106,13 @@ struct MaterialBox<Send: View>: View {
         MaterialChips(composer: composer)
       }
 
-      if hasControls {
+      if hasControls
+        && (!isFinder || composer?.items.isEmpty == false
+          || !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+      {
         HStack(alignment: .bottom, spacing: 4) {
-          if uploadLabel == nil, let composer, showsPaperclip(composer) {
-            MaterialPaperclip(composer: composer, language: language, picker: picker)
-              .buttonStyle(.borderless)
-              .focused($keyboard, equals: .paperclip)
-              .accessibilityFocused($voiceOver, equals: .paperclip)
+          if !isFinder, uploadLabel == nil, let composer, showsPaperclip(composer) {
+            paperclip(composer)
           }
 
           Spacer(minLength: 0)
@@ -127,8 +135,9 @@ struct MaterialBox<Send: View>: View {
         }
       }
     }
-    .padding(12)
+    .padding(.horizontal, 12).padding(.vertical, isFinder ? 4 : 12)
     .inputPanel(isFocused: isFocused)
+    .modifier(RevealFocusedField(isFocused: isFinder && isFocused, anchor: .top))
     .countsAsUnsentWork(!words.isEmpty || composer?.items.isEmpty == false)
     // What's left of the uploads shows under the box and takes the paperclip away at none, on
     // every screen the box is on.
@@ -168,7 +177,7 @@ struct MaterialBox<Send: View>: View {
         voiceOver = .words
       }
     }
-    .onChange(of: composer?.focus) { _, focus in
+    .onChange(of: composer?.focus, initial: true) { _, focus in
       guard let composer, let focus else {
         return
       }
@@ -206,6 +215,12 @@ struct MaterialBox<Send: View>: View {
     }
   }
 
+  private func paperclip(_ composer: MaterialComposer) -> some View {
+    MaterialPaperclip(composer: composer, language: language, picker: picker)
+      .buttonStyle(.borderless)
+      .focused($keyboard, equals: .paperclip)
+      .accessibilityFocused($voiceOver, equals: .paperclip)
+  }
   private var wordsField: some View {
     MultilineTextField(
       text: $words, limit: limit, lines: 1...6, prompt: prompt ?? documentPrompt, label: label,

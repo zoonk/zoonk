@@ -34,6 +34,8 @@ const KEPT_FROM_THE_PUBLIC: Record<string, string> = {
   "library/sources/public-file-copy.ts": "always private",
   "library/sources/upload-blob.ts": "always private",
   "mind-maps/_utils/save-mind-map-image.ts": "private when the chapter has a reader",
+  "people/pictures/save-picture.ts": "a picture someone put on their own public page",
+  "people/publish/page-removal.ts": "a blank picture over one somebody took back",
   "schools/data/deletion-log.ts": "always private: ids of what a school deleted",
   "schools/messages/voice-message.ts": "always private: a school's words to one family",
   "schools/schools/change-crest.ts": "the school's own crest, and nobody in it",

@@ -6,12 +6,8 @@ import {
   TUTOR_COMPOSER_FRAME_CLASS,
   TutorCompactPrompt,
 } from "@zoonk/learn/conversation/tutor-composer";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupTextarea,
-} from "@zoonk/ui/components/input-group";
+import { InputGroup, InputGroupAddon, InputGroupButton } from "@zoonk/ui/components/input-group";
+import { InputGroupTextarea } from "@zoonk/ui/components/input-group-textarea";
 import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ArrowUpIcon, RotateCcwIcon } from "lucide-react";

@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.feature.audio.SpeechPlayer
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.placementtest.TestStop
@@ -166,14 +167,7 @@ internal fun ChoiceQuestionsRun(
         key(shown) {
             if (part.showsScreen) {
                 hint(question)?.let { Eyebrow(it) }
-                question.set?.let { set ->
-                    if (set.listening != null) {
-                        ListeningSet(set, app.speech, playsFor = question.itemId)
-                    } else if (inlineSet) {
-                        ItemSetText(set)
-                    }
-                }
-                ItemSupport(question)
+                RunMaterial(question, app.speech, inlineSet)
             }
             QuestionAnswer(
                 question = question,
@@ -189,6 +183,23 @@ internal fun ChoiceQuestionsRun(
             )
         }
     }
+}
+
+/** What a test's question is about: its recording, which each question starts over, or its text, and what's drawn with it. */
+@Composable
+internal fun RunMaterial(
+    question: Question,
+    speech: SpeechPlayer,
+    inlineSet: Boolean,
+) {
+    question.set?.let { set ->
+        if (set.listening != null) {
+            ListeningSet(set, speech, playsFor = question.itemId)
+        } else if (inlineSet) {
+            ItemSetText(set)
+        }
+    }
+    ItemSupport(question)
 }
 
 private fun answeredSegments(

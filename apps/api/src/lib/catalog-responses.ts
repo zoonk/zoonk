@@ -1,3 +1,4 @@
+import { type searchBrandsAndProducts } from "@zoonk/core/brands/directory/list-brands";
 import { type getCatalogChapter } from "@zoonk/core/catalog/chapter";
 import { type listCatalogChapterLessons } from "@zoonk/core/catalog/chapter-lessons";
 import { type listCatalogCourseChapters } from "@zoonk/core/catalog/course-chapters";
@@ -11,6 +12,7 @@ import { getLanguageFlagCode } from "@zoonk/utils/language-flags";
 import { toApiImageUrl } from "./file-urls";
 
 type CatalogSearch = Awaited<ReturnType<typeof searchCatalog>>;
+type BrandSearch = Awaited<ReturnType<typeof searchBrandsAndProducts>>;
 type CatalogChapter = NonNullable<Awaited<ReturnType<typeof getCatalogChapter>>>;
 type CourseChapter = NonNullable<Awaited<ReturnType<typeof listCatalogCourseChapters>>>[number];
 type ChapterLessons = NonNullable<Awaited<ReturnType<typeof listCatalogChapterLessons>>>;
@@ -148,8 +150,9 @@ export function toChapterLessons({ chapterId, courseId, lessons }: ChapterLesson
   }));
 }
 
-export function toCatalogSearchResponse(results: CatalogSearch) {
+export function toCatalogSearchResponse(results: BrandSearch & CatalogSearch) {
   return {
+    brands: results.brands.map(({ id, name, slug }) => ({ id, name, slug })),
     chapters: results.chapters.map((chapter) => ({
       courseId: chapter.courseId,
       courseSlug: chapter.courseSlug,
@@ -170,6 +173,13 @@ export function toCatalogSearchResponse(results: CatalogSearch) {
       slug: course.slug,
       targetLanguage: course.targetLanguage,
       title: course.title,
+    })),
+    products: results.products.map(({ brand, id, name, slug }) => ({
+      brandName: brand.name,
+      brandSlug: brand.slug,
+      id,
+      name,
+      slug,
     })),
   };
 }

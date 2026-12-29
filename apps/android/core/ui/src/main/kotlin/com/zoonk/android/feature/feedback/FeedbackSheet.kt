@@ -82,12 +82,10 @@ private fun rememberFeedbackSheet(
 
     opening?.let { id ->
         val initialMessage =
-            if (target.reportType ==
-                FeedbackSubmissionContext.ReportType.SAVE_FAILURE
-            ) {
-                stringResource(R.string.feedback_save_failure_message)
-            } else {
-                ""
+            when (target.reportType) {
+                FeedbackSubmissionContext.ReportType.SAVE_FAILURE -> stringResource(R.string.feedback_save_failure_message)
+                FeedbackSubmissionContext.ReportType.BIRTH_YEAR -> stringResource(R.string.feedback_birth_year_message)
+                null -> ""
             }
         val form = viewModel(key = "feedback:$id") { FeedbackViewModel(sender, target, initialMessage, createSavedStateHandle()) }
 

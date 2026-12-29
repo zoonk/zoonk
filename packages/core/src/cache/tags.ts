@@ -118,6 +118,10 @@ export function siteTag(organizationId: string): string {
   return `site:${organizationId}`;
 }
 
+export function isSiteTag(tag: string): boolean {
+  return tag.startsWith("site:");
+}
+
 /** What only a company's team sees, in its dashboard. */
 export function brandTeamTag(organizationId: string): string {
   return `brand-team:${organizationId}`;
@@ -130,4 +134,31 @@ export function siteHostTag(hostname: string): string {
 
 export function companyNameTag(slug: string): string {
   return siteHostTag(`${slug}.zoonk.app`);
+}
+
+/** What others see of someone, wherever they appear. */
+export function getPersonCacheTag(userId: string): string {
+  return `person:${userId}`;
+}
+
+/** Every public page there is, such as Main's sitemap lists. Whatever changes one takes it. */
+export const PEOPLE_LIST_CACHE_TAG = "people";
+
+/** The people a company's pages list, at the company, on a job or on a product. Someone new has no tag of their own there yet. */
+export function getCompanyPeopleTag(organizationId: string): string {
+  return `people-at:${organizationId}`;
+}
+
+/** What's read by a username, so one nobody published yet is found once somebody does. */
+export function getPersonNameCacheTag(username: string): string {
+  return `person-name:${username}`;
+}
+
+/** What's read by a person's own domain, so one nobody had yet opens their page once it's live. */
+export function getPersonHostCacheTag(hostname: string): string {
+  return `person-host:${createHash("sha256").update(hostname).digest("hex")}`;
+}
+
+export function getFollowedPeopleCacheTag(userId: string): string {
+  return `followed-people:${userId}`;
 }

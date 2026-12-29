@@ -1,13 +1,7 @@
 import { AIIdea } from "@/components/home-ai-idea";
+import { HiringIdea, ProfileIdea } from "@/components/home-company-ideas";
 import { HomeExamples } from "@/components/home-examples";
-import {
-  CoursesIdea,
-  DocsIdea,
-  HiringIdea,
-  PeopleIdea,
-  ProblemIdea,
-  StuckIdea,
-} from "@/components/home-ideas";
+import { CoursesIdea, DocsIdea, PeopleIdea, ProblemIdea, StuckIdea } from "@/components/home-ideas";
 import { HeroPieces } from "@/components/home-pieces";
 import { Prices } from "@/components/prices";
 import { HOW_ID, WEBSITE_ID } from "@/components/section-ids";
@@ -68,6 +62,7 @@ export default async function HomePage() {
         <StuckIdea />
         <PeopleIdea />
         <HiringIdea />
+        <ProfileIdea />
       </div>
       <HomeExamples />
       <Prices />

@@ -50,7 +50,7 @@ export type LoadMeasurement = {
   blankSeenMs: number | null;
   /** No skeleton in its main region and nearly all the words it settled on (`content-frames.mts`). */
   contentMs: number | null;
-  /** Times it showed its content, then a skeleton or most of it gone, then its content again. */
+  /** Times the page or the bars around it showed their content, then a skeleton or most of it gone, then the content again. */
   flashes: number;
   /** When its links came alive (its first prefetch), in ms since the navigation started. */
   linksLiveMs: number | null;

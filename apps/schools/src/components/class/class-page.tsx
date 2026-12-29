@@ -132,7 +132,11 @@ export async function ClassPage({
           {may.seeWork && (
             <PageTab current={tab === "work"} href={getClassWorkPath(id)}>
               {hasLessons
-                ? t({ description: "What a class was given to do.", message: "Work" })
+                ? t({
+                    description: "[class-work] What a class was given to do.",
+                    id: "classWork",
+                    message: "Work",
+                  })
                 : t("Tests")}
             </PageTab>
           )}

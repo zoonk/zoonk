@@ -48,12 +48,14 @@ describe(buildAcademy, () => {
       { language: "en", productId: product.id, status: "pending" },
     ]);
 
-    const [page, owed] = await Promise.all([
-      db.query.brandPages.findFirst({ where: { organizationId } }).then(foundRow),
+    const [words, owed] = await Promise.all([
+      db.query.productWords.findMany({ where: { product: { organizationId } } }),
       db.query.followUps.findMany({ where: { kind: "writeAcademy", userId: owner.id } }),
     ]);
 
-    expect(page.productLines).toStrictEqual([{ line: product.description, productId: product.id }]);
+    expect(words).toMatchObject([
+      { language: "en", line: product.description, productId: product.id },
+    ]);
 
     expect(owed).toHaveLength(1);
   });

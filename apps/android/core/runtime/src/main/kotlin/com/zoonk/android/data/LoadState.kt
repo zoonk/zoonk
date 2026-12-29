@@ -46,6 +46,8 @@ enum class DataDomain : CacheDomain {
     LearningProfile,
     Memory,
     Newsletter,
+    OwnPage,
+    People,
     SavedLessons,
     SavedMindMaps,
     StudyReminder,

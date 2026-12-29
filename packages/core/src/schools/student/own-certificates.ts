@@ -153,12 +153,11 @@ export const seeCertificates = defineSchoolRead({
     });
 
     return {
-      certificates: rows.map(({ code, completedOn, language, title }) => ({
-        code,
-        completedOn: toIsoDay(completedOn),
-        language,
-        title: title ?? "",
-      })),
+      certificates: rows.flatMap(({ code, completedOn, language, title }) =>
+        completedOn
+          ? [{ code, completedOn: toIsoDay(completedOn), language, title: title ?? "" }]
+          : [],
+      ),
       name: getFullName(person),
       school: { crestUrl, name, place },
     };

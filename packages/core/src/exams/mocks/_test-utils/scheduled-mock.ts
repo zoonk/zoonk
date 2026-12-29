@@ -55,7 +55,7 @@ export async function scheduledMockSetup(
 
   await db
     .update(tables.items)
-    .set({ examBlueprintId: blueprint.id, mockOnly: true })
+    .set({ examBlueprintId: blueprint.id, heldFor: "mock" })
     .where(matching.items({ skillId: { in: fixture.skills.map((skill) => skill.id) } }));
 
   await subscriptionFixture({ referenceId: user.id });

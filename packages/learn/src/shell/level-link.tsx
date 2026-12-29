@@ -1,11 +1,9 @@
 import { Belt } from "@zoonk/ui/components/belt";
-import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
-import { type BeltColor, LEVELS_PER_COLOR } from "@zoonk/utils/belt-level";
+import { type BeltColor } from "@zoonk/utils/belt-level";
 import { useExtracted } from "next-intl";
 import { type ComponentType, type ReactNode } from "react";
-
-const BELT_MARK_CLASS = "w-[22px]";
+import { BELT_MARK_CLASS, LEVEL_BOX_CLASS, LevelRoom } from "./pending-level";
 
 /** Hidden from screen readers: the level link and the account row say it in words. */
 export function BeltLevel({ color, level }: { color: BeltColor; level: string }) {
@@ -14,27 +12,6 @@ export function BeltLevel({ color, level }: { color: BeltColor; level: string })
       <Belt className={BELT_MARK_CLASS} color={color} />
       <span aria-hidden="true">{level}</span>
     </>
-  );
-}
-
-const LEVEL_BOX_CLASS = "text-compact -ms-2 h-9 shrink-0 items-center px-2 whitespace-nowrap";
-
-/**
- * The level's room: as wide as the highest level, so the bar's end sits in one place for every
- * level and while the learner loads. The bar shows only under `lg`, where there's no room for the
- * word "Level"; its spoken name says it. The mark and its number (`children`) end where the room
- * does.
- */
-function LevelRoom({ children }: { children?: ReactNode }) {
-  return (
-    <span className="grid tabular-nums *:col-start-1 *:row-start-1 *:flex *:items-center *:gap-1.5">
-      <span aria-hidden="true" className="invisible">
-        <span className={cn(BELT_MARK_CLASS, "shrink-0")} />
-        {LEVELS_PER_COLOR}
-      </span>
-
-      {children && <span className="justify-self-end">{children}</span>}
-    </span>
   );
 }
 
@@ -82,16 +59,5 @@ export function LearnLevelLink({
         {`, ${t("Statistics")}`}
       </span>
     </Link>
-  );
-}
-
-/** The level's room, kept while the learner loads so the bar's end doesn't move when it arrives. */
-export function PendingLevel() {
-  return (
-    <span aria-hidden="true" className={cn(LEVEL_BOX_CLASS, "signed-in:flex hidden")}>
-      <LevelRoom>
-        <Skeleton as="span" className="h-3 w-10 rounded-sm" />
-      </LevelRoom>
-    </span>
   );
 }

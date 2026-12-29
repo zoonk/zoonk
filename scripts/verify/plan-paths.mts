@@ -38,7 +38,7 @@ export function pathChecks(input: PlanInput, changed: string[]): PlannedCheck[] 
 }
 
 function e2eChecks(paths: string[]): PlannedCheck[] {
-  return (["main", "api", "sites"] as const).flatMap((app) => {
+  return (["main", "api", "people", "sites"] as const).flatMap((app) => {
     const specs = paths.filter(
       (path) => path.startsWith(`apps/${app}/e2e/`) && /\.(?:spec|test)\.ts$/u.test(path),
     );

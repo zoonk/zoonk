@@ -16,16 +16,6 @@ import {
 
 const generationStatusSchema = z.enum(["completed", "failed", "pending", "running"]);
 
-export const catalogSearchQuerySchema = z
-  .object({
-    language: z
-      .string()
-      .min(2)
-      .meta({ description: "Catalog language code", examples: ["en"] }),
-    query: z.string().trim().min(1).meta({ description: "Search query" }),
-  })
-  .meta({ id: "CatalogSearchQuery" });
-
 export const chapterCourseContextQuerySchema = z
   .object({
     courseId: uuidSchema()
@@ -228,39 +218,6 @@ const lessonResourceSchema = z
     title: z.string().nullable(),
   })
   .meta({ id: "LessonResource" });
-
-export const catalogSearchResponseSchema = z
-  .object({
-    chapters: z.array(
-      z.object({
-        courseId: uuidSchema(),
-        courseSlug: z.string(),
-        courseTitle: z.string(),
-        description: z.string(),
-        id: uuidSchema(),
-        language: z.string(),
-        organizationSlug: z.string(),
-        slug: z.string(),
-        title: z.string(),
-      }),
-    ),
-    courses: z.array(
-      z.object({
-        description: z.string().nullable(),
-        id: uuidSchema(),
-        imageUrl: z.string().nullable(),
-        language: z.string(),
-        organizationSlug: z.string(),
-        slug: z.string(),
-        targetLanguage: z
-          .string()
-          .nullable()
-          .meta({ description: "The language a language course teaches; null for other courses" }),
-        title: z.string(),
-      }),
-    ),
-  })
-  .meta({ id: "CatalogSearchResponse" });
 
 export const courseChapterListResponseSchema = z
   .object({ data: z.array(courseChapterSchema) })

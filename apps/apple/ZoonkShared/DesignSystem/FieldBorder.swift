@@ -105,6 +105,35 @@ struct FieldMark: View {
   }
 }
 
+struct RevealFocusedField: ViewModifier {
+  let isFocused: Bool
+  var anchor: UnitPoint?
+
+  @Environment(\.listScroll) private var scroll
+  @State private var row = UUID()
+
+  func body(content: Content) -> some View {
+    content
+      .id(row)
+      .onChange(of: isFocused) {
+        showIfFocused()
+      }
+      .onReceive(
+        NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)
+      ) { _ in
+        showIfFocused()
+      }
+  }
+
+  private func showIfFocused() {
+    if isFocused {
+      withAnimation {
+        scroll?.scrollTo(row, anchor: anchor)
+      }
+    }
+  }
+}
+
 /// Main's field under its `Label`: the label and an optional line about it over the field, in a
 /// list row or on its own. The field keeps its own label for VoiceOver, so the visible one is
 /// hidden from it.

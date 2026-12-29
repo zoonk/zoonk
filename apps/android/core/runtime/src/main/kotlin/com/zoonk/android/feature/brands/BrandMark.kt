@@ -1,15 +1,13 @@
 package com.zoonk.android.feature.brands
 
 /**
- * Who a brand is on a screen: its name beside its own icon, or its initials on its [color] (`#rrggbb`). One Zoonk wrote about on its
- * own ([ownPage] false) keeps quiet letters, so it never looks like the company's own mark.
+ * Who a brand is on a screen: its name beside its own icon, or its initials on its [color] (`#rrggbb`) when it has none.
  */
 data class BrandMark(
     val name: String,
     val logo: String? = null,
     val color: String? = null,
-    val ownPage: Boolean = true,
-    /** The website the company proved is its own. It writes its own name, so this shows wherever someone decides to trust it. */
+    /** Its website, which a company proved is its own. It writes its own name, so this shows wherever someone decides to trust it. */
     val website: String? = null,
 ) {
     /** What stands in for a logo it doesn't have, as main's `toInitials`. */

@@ -2,152 +2,118 @@ import "server-only";
 import { randomUUIDv7 } from "node:crypto";
 import {
   type AcademyCourseKind,
+  type Filter,
   type TransactionClient,
-  eq,
-  foundRow,
   matching,
-  max,
   tables,
 } from "@zoonk/db";
 import { lockCourseHome } from "@zoonk/db/course-home";
 import { normalizeString } from "@zoonk/utils/string";
 import { getAvailableCourseSlug } from "../../library/_utils/available-course-slug";
 import { type LibraryProvenance, toProvenanceData } from "../../library/_utils/library-rows";
-import { OWN_LIST_COURSES } from "./get-academy";
+import { oweTopics } from "../words/owe-words";
 import { type ClaimedAcademy, type ClaimedCourse } from "./keep-academy-claims";
+import { findLastPlace } from "./last-place";
 
 type Page = { language: string; organizationId: string };
 
-/** A shelf's courses, or one product's how-to list, with the places kept for them on the page. */
+/** Some of the page's idea courses, or one product's how-to list, with the places kept for them. */
 export type AcademyGroup = {
   /** Each with the id it's saved with, so a group saved again finds it wherever the company moved it. */
   courses: (ClaimedCourse & { id: string })[];
   kind: AcademyCourseKind;
-  shelfId: string;
   start: number;
 };
 
-/** The shelves the page has, by their title in this language, in the page's order. */
-async function readShelves(
-  tx: TransactionClient,
-  { language, organizationId }: Page,
-): Promise<Map<string, string>> {
-  const titles = await tx.query.academyShelfTitles.findMany({
-    orderBy: { shelf: { position: "asc" } },
-    where: { language, shelf: { organizationId } },
-  });
-
-  return new Map(titles.map(({ shelfId, title }) => [normalizeString(title), shelfId]));
-}
-
-async function addShelf(
-  tx: TransactionClient,
-  { language, organizationId, title }: Page & { title: string },
-): Promise<string> {
-  const position = await tx.$count(
-    tables.academyShelves,
-    eq(tables.academyShelves.organizationId, organizationId),
-  );
-
-  const shelf = foundRow(
-    await tx.insert(tables.academyShelves).values({ organizationId, position }).returning(),
-  );
-
-  await tx.insert(tables.academyShelfTitles).values({ language, shelfId: shelf.id, title });
-
-  return shelf.id;
-}
-
-async function openShelves(
-  tx: TransactionClient,
-  { titles, ...page }: Page & { titles: readonly string[] },
-) {
-  const shelves = await readShelves(tx, page);
-  const known = shelves.size;
-
-  for (const title of titles) {
-    const key = normalizeString(title);
-    // oxlint-disable-next-line no-await-in-loop -- Shelves take their places in order.
-    shelves.set(key, shelves.get(key) ?? (await addShelf(tx, { ...page, title })));
-  }
-
-  return { hasNew: shelves.size > known, shelves };
-}
+type NewGroup = Omit<AcademyGroup, "courses" | "start"> & {
+  courses: ClaimedCourse[];
+  /** Whose how-to list it goes on. Null for ideas, which share one list. */
+  productId: string | null;
+};
 
 /** New courses go after the ones that are there, so nothing the company put in order moves. */
 async function keepPlaces(
   tx: TransactionClient,
-  groups: readonly (Omit<AcademyGroup, "courses" | "start"> & { courses: ClaimedCourse[] })[],
+  { groups, organizationId }: { groups: readonly NewGroup[]; organizationId: string },
 ): Promise<AcademyGroup[]> {
   const placed = await Promise.all(
-    groups.map(async ({ kind, shelfId }) => {
-      const [last] = await tx
-        .select({ position: max(tables.academyCourses.position) })
-        .from(tables.academyCourses)
-        .where(matching.academyCourses({ kind, shelfId }));
-
-      return last?.position ?? -1;
-    }),
+    groups.map(({ kind, productId }) =>
+      findLastPlace(tx, { kind, organizationId, productId: productId ?? undefined }),
+    ),
   );
 
-  return groups.map((group, index) => {
+  return groups.map(({ courses, kind, productId }, index) => {
     const before = groups
       .slice(0, index)
-      .filter(({ kind, shelfId }) => kind === group.kind && shelfId === group.shelfId)
-      .reduce((sum, { courses }) => sum + courses.length, 0);
+      .filter((group) => group.kind === kind && group.productId === productId)
+      .reduce((sum, group) => sum + group.courses.length, 0);
 
     return {
-      ...group,
-      courses: group.courses.map((course) => ({ ...course, id: randomUUIDv7() })),
+      courses: courses.map((course) => ({ ...course, id: randomUUIDv7() })),
+      kind,
       start: (placed[index] ?? -1) + 1 + before,
     };
   });
 }
 
+/** Enough for a reader to check at once, so the first courses show without waiting for the rest. */
+const IDEAS_PER_GROUP = 6;
+
+function toIdeaGroups(ideas: readonly ClaimedCourse[]): ClaimedCourse[][] {
+  return Array.from({ length: Math.ceil(ideas.length / IDEAS_PER_GROUP) }, (_, index) =>
+    ideas.slice(index * IDEAS_PER_GROUP, (index + 1) * IDEAS_PER_GROUP),
+  );
+}
+
 /**
- * Puts the page's own words and shelves up, and keeps a place for each group of courses, which are
- * saved one group at a time in any order. A new kind of customer gets a shelf of its own at the end.
- * The line and the box's example are the company's once it edits them, and otherwise change only
- * when a new shelf asks for a line that fits it too.
+ * Puts the page's own words up, and keeps a place for each group of courses, which are saved one
+ * group at a time in any order. The line and the box's example are the company's once it edits them.
+ * Until then the line follows each writing, which knows everything the page teaches by then, and the
+ * other languages' lines follow it.
  */
 export async function openAcademy(
   tx: TransactionClient,
   {
-    academy: { example, howTo, promise, shelves: drafted },
+    academy: { example, howTo, ideas, promise },
+    products,
     ...page
-  }: Page & { academy: Pick<ClaimedAcademy, "example" | "howTo" | "promise" | "shelves"> },
+  }: Page & {
+    academy: Pick<ClaimedAcademy, "example" | "howTo" | "ideas" | "promise">;
+    /** The company's products by the name the writer was given. */
+    products: ReadonlyMap<string, string>;
+  },
 ): Promise<AcademyGroup[]> {
   await lockCourseHome({ homeId: page.organizationId, transaction: tx });
 
-  const { hasNew, shelves } = await openShelves(tx, {
-    ...page,
-    titles: drafted.map((shelf) => shelf.for),
+  const groups = await keepPlaces(tx, {
+    groups: [
+      ...toIdeaGroups(ideas).map((courses) => ({
+        courses,
+        kind: "idea" as const,
+        productId: null,
+      })),
+      ...howTo.flatMap(({ courses, product }) => {
+        const productId = products.get(product);
+        return productId ? [{ courses, kind: "howTo" as const, productId }] : [];
+      }),
+    ],
+    organizationId: page.organizationId,
   });
 
-  const [firstShelf] = shelves.values();
-
-  const groups = await keepPlaces(tx, [
-    ...drafted.flatMap(({ courses, for: title }) => {
-      const shelfId = shelves.get(normalizeString(title));
-      return shelfId ? [{ courses, kind: "idea" as const, shelfId }] : [];
-    }),
-    ...howTo.flatMap(({ courses, shelf }) => {
-      const shelfId = shelves.get(normalizeString(shelf)) ?? firstShelf;
-      return shelfId ? [{ courses, kind: "howTo" as const, shelfId }] : [];
-    }),
-  ]);
+  const { language, organizationId } = page;
 
   if (promise) {
+    const unedited = { editedAt: { isNull: true }, organizationId } satisfies Filter<"brandPages">;
+
     await tx
       .update(tables.brandPages)
       .set({ line: promise, ...(example && { example }) })
-      .where(
-        matching.brandPages({
-          ...page,
-          editedAt: { isNull: true },
-          ...(hasNew ? {} : { line: { isNull: true } }),
-        }),
-      );
+      .where(matching.brandPages({ ...unedited, language }));
+
+    await tx
+      .update(tables.brandPages)
+      .set({ line: null })
+      .where(matching.brandPages({ ...unedited, language: { ne: language } }));
   }
 
   // A company that fixed its line before anything was written has no example of its own yet.
@@ -185,13 +151,13 @@ async function answerQuestions(
 export type SavedCourse = { courseId: string; picture: string };
 
 /**
- * Adds one group's courses to the page, and says which of them show a picture: a product with enough
- * courses for a list of its own shows them as a list. Saved again, the group is found as it was.
+ * Adds one group's courses to the page, each with the picture it's owed. Saved again, the group is
+ * found as it was.
  */
 export async function saveAcademyGroup(
   tx: TransactionClient,
   {
-    group: { courses, kind, shelfId, start },
+    group: { courses, kind, start },
     language,
     organizationId,
     products,
@@ -248,23 +214,14 @@ export async function saveAcademyGroup(
           plan: lessons,
           position: start + index,
           productId,
-          shelfId,
         });
 
       saved.push({ courseId: id, picture });
     }
   }
 
+  await oweTopics(tx, organizationId);
   await answerQuestions(tx, { courseIds: saved.map(({ courseId }) => courseId), language });
 
-  const [first] = courses;
-  const productId = first && products.get(first.product);
-
-  const isList =
-    kind === "howTo" &&
-    productId !== undefined &&
-    (await tx.$count(tables.academyCourses, matching.academyCourses({ kind, productId }))) >=
-      OWN_LIST_COURSES;
-
-  return isList ? [] : saved;
+  return saved;
 }

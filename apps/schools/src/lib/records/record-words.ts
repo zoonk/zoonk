@@ -142,7 +142,11 @@ export async function getRecordWords(locale: SupportedLocale) {
       }),
     term: t({ description: "Over a column of school terms.", message: "When" }),
     title: t({ description: "Over a column with what a mark was for.", message: "What for" }),
-    work: t({ description: "Over what a student handed in.", message: "Work" }),
+    work: t({
+      description: "[class-work] Over what a student handed in.",
+      id: "classWork",
+      message: "Work",
+    }),
   };
 }
 

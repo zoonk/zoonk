@@ -218,7 +218,7 @@ struct ReadAloudButton: View {
     .buttonStyle(.outline.icon)
     .controlSize(.extraLarge)
     .accessibilityLabel(
-      aloud.isOn ? Text("Stop", tableName: "Family") : Text("Listen", tableName: "Family")
+      aloud.isOn ? Text("Stop", tableName: "Family") : Text("Listen", tableName: "Family", comment: "[play-sound] A button that plays a sound")
     )
     .announcesAlert(
       aloud.state == .failed
