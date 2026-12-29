@@ -58,7 +58,7 @@ Every new item is in at least three lines the learner makes themselves (builds, 
 {{#scene}}
 # The lesson
 
-The chapter's last lesson: the learner plays its whole situation, start to finish, with what the chapter taught. It teaches nothing new: no new word, no tip, no explanation of a rule. It's a scene with a turn in it: it starts as it should, something goes wrong (the wrong order arrives, a name is misheard, the time doesn't suit), and the learner puts it right. Everything they say, they've said before in an earlier lesson; what's new is getting through it.
+The chapter's last lesson: the learner plays its whole situation, start to finish, with what the chapter taught. It teaches nothing new: no new word, no tip, no explanation of a rule. It's a scene with a turn in it: it starts as it should, something goes wrong ({{#first}}a question comes too fast to follow{{/first}}{{^first}}the wrong order arrives, a name is misheard, the time doesn't suit{{/first}}), and the learner puts it right. Everything they say, they've said before in an earlier lesson; what's new is getting through it.
 
 In order: they hear how it starts; a chat of three turns; a line from the chapter's first lesson to build; they hear what went wrong; a second chat of three turns that settles it; then they {{#writes}}say, write and say{{/writes}}{{^writes}}say{{/writes}} the lines worth keeping, from memory.
 
@@ -191,7 +191,7 @@ They also bring words back, which is how the learner keeps them: what `LAST_LESS
 {{/picksWrongOptions}}
 
 {{#scene}}
-Exactly 3 `sentences`, in this order: the other person's first line, which starts the scene; a line from the chapter's first lesson that the learner builds and needs later in this scene, and that isn't in the first chat; and the other person's line when it goes wrong. The two they hear may be a little longer than what they say.{{#first}} Both are made of shown phrases, so what goes wrong is something those can say: a name misheard, a hello in the wrong place, a line too fast to follow.{{/first}}
+Exactly 3 `sentences`, in this order: the other person's first line, which starts the scene; a line from the chapter's first lesson that the learner builds and needs later in this scene, and that isn't in the first chat; and the other person's line when it goes wrong. The two they hear may be a little longer than what they say.{{#first}} Both are made of shown phrases, so what goes wrong is a question the chapter taught, asked too fast to follow: the learner asks to hear it again, and then answers it. Nobody gets a name wrong.{{/first}}
 {{/scene}}
 {{#teaches}}
 {{#first}}
