@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
@@ -464,7 +465,12 @@ private fun SeenRow(
     val intoView = remember { BringIntoViewRequester() }
     // Publish may stop on one that's out of sight in a long sheet.
     val isFirst = problem != null && row == pages.rowProblems.keys.first()
-    LaunchedEffect(isFirst) { if (isFirst) intoView.bringIntoView() }
+    LaunchedEffect(isFirst, pages.problem) {
+        if (!isFirst) return@LaunchedEffect
+        // What's said over Publish takes its room first.
+        withFrameNanos {}
+        intoView.bringIntoView()
+    }
 
     ListRow(
         headline = { Text(title, color = if (isOn) Color.Unspecified else MaterialTheme.colorScheme.onSurfaceVariant) },
