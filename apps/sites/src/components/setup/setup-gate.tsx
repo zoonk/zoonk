@@ -1,15 +1,11 @@
+import { LearnerDocumentLink } from "@zoonk/learner-web/components/learner-document-link";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
-import { buttonVariants } from "@zoonk/ui/components/button";
 import { QUIET_ACTION_LINK_CLASS } from "@zoonk/ui/components/quiet-action";
-import { cn } from "@zoonk/ui/lib/utils";
 import { StepScreen } from "@zoonk/ui/patterns/company-page/step-screen";
-import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { getExtracted } from "next-intl/server";
 import { UseAnotherAccount } from "../dashboard/use-another-account";
-
-const ACTION_CLASS = "grow lg:grow-0";
 
 /**
  * What anyone who isn't on the team gets at the address of a company that hasn't gone live: a way to
@@ -28,14 +24,9 @@ export async function SetupGate({ loggedOut, website }: { loggedOut: boolean; we
             {t("Show it’s your website")}
           </Link>
           {loggedOut ? (
-            <PendingLink
-              className={cn(buttonVariants({ size: "lg" }), ACTION_CLASS)}
-              href={loginHref}
-            >
-              {t("Log in")}
-            </PendingLink>
+            <LearnerDocumentLink href={loginHref}>{t("Log in")}</LearnerDocumentLink>
           ) : (
-            <UseAnotherAccount className={ACTION_CLASS} loginHref={loginHref} variant="default" />
+            <UseAnotherAccount loginHref={loginHref} />
           )}
         </>
       }

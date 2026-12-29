@@ -26,7 +26,7 @@ export async function DashboardGate({
         loggedOut ? (
           <LearnerDocumentLink href={loginHref}>{t("Log in")}</LearnerDocumentLink>
         ) : (
-          <UseAnotherAccount className="grow lg:grow-0" loginHref={loginHref} variant="default" />
+          <UseAnotherAccount loginHref={loginHref} />
         )
       }
       line={!loggedOut && t("Ask an owner to invite you, or use the account they invited.")}

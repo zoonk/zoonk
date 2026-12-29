@@ -45,15 +45,13 @@ export function SubscribeInvite({
     return (
       <>
         <p className="text-sm">{offers[reason]}</p>
-        <div className="contents *:order-last">
-          <BottomBar>
-            <BottomBarActions>
-              <EnterLink href={BILLING} size="lg">
-                {t("Subscribe")}
-              </EnterLink>
-            </BottomBarActions>
-          </BottomBar>
-        </div>
+        <BottomBar>
+          <BottomBarActions>
+            <EnterLink href={BILLING} size="lg">
+              {t("Subscribe")}
+            </EnterLink>
+          </BottomBarActions>
+        </BottomBar>
       </>
     );
   }
