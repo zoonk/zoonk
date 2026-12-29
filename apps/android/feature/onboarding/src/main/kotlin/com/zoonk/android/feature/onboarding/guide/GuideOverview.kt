@@ -62,6 +62,12 @@ private fun OnboardingGuideStepsInner.State.mark(): GuideMark =
         OnboardingGuideStepsInner.State.TODO, OnboardingGuideStepsInner.State.UNKNOWN_DEFAULT_OPEN_API -> GuideMark.Todo
     }
 
+/** Past the usual time no number would be true, so the wait says that instead of nothing. */
+@Composable
+private fun timeLeft(writing: LessonWriting): String =
+    writing.minutesLeft?.let { stringResource(R.string.onboarding_guide_time_left, formatDuration(it * 60L, currentLocale())) }
+        ?: stringResource(R.string.explain_slow)
+
 /**
  * The way from the goal to its plan, from the [guide]. [writing] follows what the wait is writing, lesson 1 or the plan,
  * its step then ringed as it fills.
@@ -122,9 +128,7 @@ internal fun guideSteps(
                                 mark,
                                 R.drawable.ic_menu_book,
                                 writing.title ?: stringResource(R.string.wait_writing_lesson_one),
-                                writing.minutesLeft?.let {
-                                    stringResource(R.string.onboarding_guide_time_left, formatDuration(it * 60L, locale))
-                                },
+                                timeLeft(writing),
                                 progress = writing.share,
                                 moving = writing.minutesLeft == null,
                             )
@@ -153,9 +157,7 @@ internal fun guideSteps(
                             mark,
                             R.drawable.ic_map,
                             writing.title ?: stringResource(R.string.onboarding_reveal_building_title),
-                            writing.minutesLeft?.let {
-                                stringResource(R.string.onboarding_guide_time_left, formatDuration(it * 60L, locale))
-                            },
+                            timeLeft(writing),
                             progress = writing.share,
                             moving = writing.minutesLeft == null,
                         )
@@ -177,20 +179,33 @@ internal fun guideSteps(
     return steps
 }
 
-/** The buddy's sentence on the overview: what the answers change, in their own words for a course, a language and an exam. */
+/**
+ * The buddy's sentence on the overview: what the answers change, in their own words for a course, a language and an exam.
+ * With nothing to ask, what the wait for lesson 1 says.
+ */
 @Composable
 internal fun guideWhy(
+    guide: OnboardingGuide,
     kind: String,
     buddyName: String,
 ): String =
-    stringResource(
-        when (kind) {
-            PathGoal.Kind.LANGUAGE.value -> R.string.onboarding_guide_why_language
-            PathGoal.Kind.EXAM.value -> R.string.onboarding_guide_why_exam
-            else -> R.string.onboarding_guide_why_course
-        },
-        buddyName,
-    )
+    when {
+        guide.steps.none { it.key == OnboardingGuideStepsInner.Key.PERSONALIZE } -> {
+            stringResource(if (guide.lessonReady) R.string.onboarding_guide_why_ready else R.string.onboarding_guide_why_wait)
+        }
+
+        kind == PathGoal.Kind.LANGUAGE.value -> {
+            stringResource(R.string.onboarding_guide_why_language, buddyName)
+        }
+
+        kind == PathGoal.Kind.EXAM.value -> {
+            stringResource(R.string.onboarding_guide_why_exam, buddyName)
+        }
+
+        else -> {
+            stringResource(R.string.onboarding_guide_why_course, buddyName)
+        }
+    }
 
 /**
  * Main's `GuideOverview`: the goal's name, the buddy's one sentence, "Your first mission" and its steps; a later goal

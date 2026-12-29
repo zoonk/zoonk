@@ -281,6 +281,7 @@ export async function readPathOnboarding({
   const required = plannedSteps.filter((step) => isRequiredStep({ goal: stepGoal, step }));
   const setup = readSetup({ goal, plannedSteps, required, started, tailor, test });
   const { placement, steps } = setup;
+  const profileQuestions = toProfileQuestionsView({ locale, state: profileState });
   const quickTestMinutes = readQuickTestMinutes({ kind: goal.kind, placement });
 
   return {
@@ -309,6 +310,7 @@ export async function readPathOnboarding({
         goal,
         pickedCountry: readPickedCountry(goal),
         plannedSteps,
+        profile: profileQuestions,
         required,
         testMinutes: readLevelTestMinutes({ goal, steps: plannedSteps }),
         waitsForPlan,
@@ -322,7 +324,7 @@ export async function readPathOnboarding({
             }
           : null,
       planReadiness: readiness,
-      profile: toProfileQuestionsView({ locale, state: profileState }),
+      profile: profileQuestions,
       quickTestMinutes,
       required: required.filter((step) => steps.includes(step)),
     },

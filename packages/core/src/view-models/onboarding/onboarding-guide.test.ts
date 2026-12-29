@@ -7,15 +7,18 @@ import { signInLearner } from "../../_test-utils/sign-in-learner";
 import { answerPathOnboardingQuestion } from "./answer-onboarding-question";
 import { getPathOnboarding } from "./get-onboarding";
 
-async function createGoal({ questionsLater }: { questionsLater?: true } = {}) {
+type CardGoal = Partial<Parameters<typeof confirmCardGoals>[0]["goals"][number]>;
+
+async function createGoal({ questionsLater, ...goal }: CardGoal & { questionsLater?: true } = {}) {
   const result = await confirmCardGoals({
     goals: [
       {
-        details: { onboardingId: randomUUID(), subject: "Byzantine history" },
         kind: "learn",
         language: "en",
         prompt: "byzantine history",
         title: "Byzantine history",
+        ...goal,
+        details: { onboardingId: randomUUID(), subject: "Byzantine history", ...goal.details },
       },
     ],
     questionsLater,
@@ -27,6 +30,17 @@ async function createGoal({ questionsLater }: { questionsLater?: true } = {}) {
   }
 
   return result.goals[0];
+}
+
+/** A language goal whose own words said the level and what it's for, so no question is left. */
+function createLanguageGoal(level: string) {
+  return createGoal({
+    details: { level, targetScore: "B2" },
+    kind: "language",
+    prompt: "german",
+    targetLanguage: "de",
+    title: "German",
+  });
 }
 
 async function readOnboarding(goalId: string) {
@@ -148,5 +162,22 @@ describe("the onboarding guide", () => {
       guide: { goalAnswers: ["Canada"] },
       required: [],
     });
+  });
+
+  it("offers someone who already speaks the language its test, and has no step for questions nobody was asked", async () => {
+    await signInLearner();
+    const speaker = await readOnboarding((await createLanguageGoal("intermediate")).id);
+
+    expect(speaker.guide).toMatchObject({ planQuestions: 0, testMinutes: expect.any(Number) });
+    expect(speaker.guide.steps[1]).toStrictEqual({ key: "personalize", state: "current" });
+
+    const goal = await createLanguageGoal("none");
+    const newcomer = await readOnboarding(goal.id);
+
+    expect(newcomer.guide.steps).toStrictEqual([
+      { key: "goal", state: "done" },
+      { key: "lesson", state: "current" },
+      { key: "plan", state: "todo" },
+    ]);
   });
 });
