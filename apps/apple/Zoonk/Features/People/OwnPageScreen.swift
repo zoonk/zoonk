@@ -331,21 +331,7 @@ private struct OwnPageView: View {
         }
         let title = Text("Add a project", tableName: "People", comment: "Add something you made.")
         if page.projects.isEmpty {
-          StateMessage {
-            Label {
-              Text(
-                "Something you made or did", tableName: "People",
-                comment: "A project on an empty page.")
-            } icon: {
-              Image(systemName: "photo")
-            }
-          } description: {
-            Text(
-              "A photo and a sentence are enough.", tableName: "People",
-              comment: "How to describe a project.")
-          } actions: {
-            addButton(.project(nil), title)
-          }.listRowSeparator(.hidden)
+          add(.project(nil), "photo", title)
         } else {
           addButton(.project(nil), title).listRowSeparator(.hidden)
         }
@@ -359,7 +345,7 @@ private struct OwnPageView: View {
           }
         }
         add(
-          .skill(nil), "plus",
+          .skill(nil), page.skills.isEmpty ? "hammer" : "plus",
           Text("Add a skill", tableName: "People", comment: "Add something you can do."))
       case .interests:
         ForEach(page.interests, id: \.id) { item in
@@ -370,21 +356,7 @@ private struct OwnPageView: View {
           }
         }
         let title = Text("Add an interest", tableName: "People", comment: "Add something you like.")
-        if page.interests.isEmpty {
-          StateMessage {
-            Label {
-              Text(
-                "What you like to read, watch and do", tableName: "People",
-                comment: "An empty list of interests.")
-            } icon: {
-              Image(systemName: "heart")
-            }
-          } actions: {
-            addButton(.interest(nil), title)
-          }.listRowSeparator(.hidden)
-        } else {
-          add(.interest(nil), "plus", title)
-        }
+        add(.interest(nil), page.interests.isEmpty ? "heart" : "plus", title)
       }
     } header: {
       if (tab == .skills || tab == .interests) && !page.rows(tab).isEmpty {
