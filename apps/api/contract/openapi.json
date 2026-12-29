@@ -64750,7 +64750,7 @@
             "items": {
               "type": "string"
             },
-            "description": "The chapters the learner studies next, in order"
+            "description": "The chapters that now come next, in order; empty when the one that was next still is"
           },
           "out": {
             "type": "array",
