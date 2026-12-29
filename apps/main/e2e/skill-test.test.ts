@@ -1,4 +1,4 @@
-import { db, foundRow, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
@@ -71,9 +71,13 @@ async function startTest(page: Page, start: string) {
   await expect(questionNumber(page, 1)).toBeVisible();
 }
 
+async function findSitting(userId: string) {
+  return foundRow(await db.query.skillTests.findFirst({ where: { userId } }));
+}
+
 /** Everything but the last question, answered elsewhere since this page opened. */
 async function answerUntilLast({ isCorrect, userId }: { isCorrect: boolean; userId: string }) {
-  const sitting = foundRow(await db.query.skillTests.findFirst({ where: { userId } }));
+  const sitting = await findSitting(userId);
 
   const answered = await db.query.attempts.findMany({
     columns: { itemId: true },
@@ -100,6 +104,35 @@ async function answerUntilLast({ isCorrect, userId }: { isCorrect: boolean; user
         userId,
       })),
   );
+}
+
+const LAST_SECONDS_MS = 8000;
+
+/** Opens the sitting again with only its last seconds left. */
+async function openLastSeconds(page: Page, { id }: { id: string }) {
+  await db
+    .update(tables.skillTests)
+    .set({ dueAt: new Date(Date.now() + LAST_SECONDS_MS) })
+    .where(eq(tables.skillTests.id, id));
+
+  await page.reload();
+}
+
+/** The connection is down as the time runs out, then back. */
+async function runOutOffline(page: Page) {
+  await page.context().setOffline(true);
+
+  await expect(page.getByRole("heading", { level: 1, name: "Time’s up" })).toBeVisible({
+    timeout: LAST_SECONDS_MS * 2,
+  });
+
+  await expect(page.getByRole("alert").filter({ hasText: "Connection lost" })).toBeVisible();
+  await expect(page.getByText("Your answers are saved.")).toBeHidden();
+  await expect(page.getByRole("button", { name: "See result" })).toBeDisabled();
+
+  await page.context().setOffline(false);
+
+  await expect(page.getByText("Your answers are saved.")).toBeVisible();
 }
 
 test.describe("A skill's test", () => {
@@ -155,5 +188,79 @@ test.describe("A skill's test", () => {
 
     await expect(page.getByText("Your next try")).toBeVisible();
     await expect(page.getByRole("button", { exact: true, name: "Start" })).toBeHidden();
+  });
+
+  test("counts an answer picked as the time ran out with no connection", async ({ browser }) => {
+    const { start, user } = await createTestTaker();
+    const page = await openAs(browser, user);
+
+    await startTest(page, start);
+    await answerUntilLast({ isCorrect: true, userId: user.id });
+    await openLastSeconds(page, await findSitting(user.id));
+    await page.getByRole("radio", { exact: true, name: "Right answer" }).click();
+    await runOutOffline(page);
+    await page.getByRole("button", { name: "See result" }).click();
+
+    await expect(page.getByRole("heading", { level: 1, name: "You passed" })).toBeVisible();
+    await expect(findSitting(user.id)).resolves.toMatchObject({ right: QUESTIONS });
+  });
+
+  test("keeps the last words written as the time ran out with no connection", async ({
+    browser,
+  }) => {
+    const { start, user } = await createTestTaker();
+    const page = await openAs(browser, user);
+
+    await startTest(page, start);
+    const sitting = await findSitting(user.id);
+    const first = foundRow(sitting.questions[0]);
+
+    // A language's test on its text, with the questions before it done.
+    await Promise.all([
+      db
+        .update(tables.items)
+        .set({ content: { ...choiceItemContent(), writingPrompt: "Write to a friend." } })
+        .where(eq(tables.items.id, first.id)),
+      db
+        .update(tables.skillTests)
+        .set({
+          courseId: null,
+          courseLevel: null,
+          kind: "languageLevel",
+          level: "A2",
+          questions: [first],
+          targetLanguage: "es",
+        })
+        .where(eq(tables.skillTests.id, sitting.id)),
+      db
+        .insert(tables.attempts)
+        .values({
+          answer: { selectedIndex: 0 },
+          durationMs: 1000,
+          focusTestId: sitting.id,
+          fromLesson: false,
+          hour: 0,
+          isCorrect: true,
+          isPlacement: true,
+          itemId: first.id,
+          localDate: new Date(),
+          userId: user.id,
+        }),
+    ]);
+
+    await openLastSeconds(page, sitting);
+    const field = page.getByRole("textbox", { name: "Your answer" });
+
+    await expect(field).toBeEditable();
+
+    await page.context().setOffline(true);
+    await field.fill("Hola Ana, ven el sábado");
+    await runOutOffline(page);
+
+    await expect(
+      db.query.attempts.findFirst({ where: { focusTestId: sitting.id, itemId: { isNull: true } } }),
+    ).resolves.toMatchObject({
+      answer: { isDone: true, kind: "writing", text: "Hola Ana, ven el sábado" },
+    });
   });
 });

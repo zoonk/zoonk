@@ -59,6 +59,9 @@ function toDeadline({ dueAt, now }: SkillTestView) {
   return dueAt === null ? null : Date.now() + Date.parse(dueAt) - Date.parse(now);
 }
 
+/** The answer or the words sent last, until the server takes them: nothing is graded without them. */
+type Owed = { isSending: boolean; send: () => Promise<SkillTestView | null> };
+
 function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial: SkillTestView }) {
   const [view, setView] = useState(initial);
   const [deadline, setDeadline] = useState(() => toDeadline(initial));
@@ -68,6 +71,7 @@ function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial
   const [isTimeUp, setIsTimeUp] = useState(false);
   const [finishing, setFinishing] = useState(false);
   const [failures, setFailures] = useState(0);
+  const [owed, setOwed] = useState<Owed | null>(null);
   const isOver = useTimeLeft({ deadline }) === 0;
 
   /** False when it didn't go through. */
@@ -83,6 +87,16 @@ function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial
     }
 
     return next !== null;
+  };
+
+  const handIn = async (send: Owed["send"]) => {
+    setOwed({ isSending: true, send });
+    const next = await quietly(send());
+    // Still on the text: the server's clock hadn't run out, so it counted too few words.
+    const isTaken = keep(next) && !(view.stage === "writing" && next?.stage === "writing");
+    setOwed(isTaken ? null : { isSending: false, send });
+    setFailures((count) => (isTaken ? 0 : count + 1));
+    return isTaken;
   };
 
   const finish = async () => {
@@ -119,18 +133,26 @@ function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial
   const readAgain = () => void quietly(actions.read()).then(keep);
 
   useOnReturn(() => {
-    if (!isTalking && !finishing && !view.result) {
+    if (isTalking || finishing || owed?.isSending || view.result) {
+      return;
+    }
+
+    // A read would only say the time is up.
+    if (isTimeUp && owed) {
+      void handIn(owed.send);
+    } else {
       readAgain();
     }
   });
 
   return {
     /** The last answer opens the result with it, on the button that sent it. */
-    answer: async (answer: Parameters<SkillTestActions["answer"]>[0]) => {
-      const next = await quietly(actions.answer(answer));
-      const isLast = next?.stage === "finish" && !isOver;
-      return keep(isLast ? ((await quietly(finishSitting(actions))) ?? next) : next);
-    },
+    answer: (answer: Parameters<SkillTestActions["answer"]>[0]) =>
+      handIn(async () => {
+        const next = await actions.answer(answer);
+        const isLast = next?.stage === "finish" && !isOver;
+        return isLast ? ((await quietly(finishSitting(actions))) ?? next) : next;
+      }),
     deadline,
     endTalk: async (wasLive: boolean) => {
       setIsTalking(false);
@@ -149,17 +171,19 @@ function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial
       setIsSilent(false);
       setIsTalking(true);
     },
+    owed,
     readAgain,
     resume: async () => keep(await quietly(actions.resume())),
     retryFinish: () => void (hasTalked ? sendTalk() : finish()),
+    retryTimeUp: () => void (owed ? handIn(owed.send) : finish()),
     sendText: async (text: string) => {
-      const next = await quietly(actions.sendText(text));
+      const isTaken = await handIn(() => actions.sendText(text));
 
-      if (next) {
+      if (isTaken) {
         forgetTextDraft(view.id);
       }
 
-      return keep(next);
+      return isTaken;
     },
     view,
     /** The time is up and nothing on screen still has something to send. */
@@ -231,11 +255,13 @@ export function SkillTestRun({
   if (test.waitsForResult) {
     return (
       <SkillTestTimeUp
-        busy={finishing}
+        busy={finishing || test.owed?.isSending === true}
         exitHref={exitHref}
         failures={failures}
+        isSaved={test.owed === null}
         isTimeUp={isOver}
         onFinish={() => void test.finish()}
+        onRetry={test.retryTimeUp}
         view={view}
       />
     );

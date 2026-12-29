@@ -9,21 +9,26 @@ import { TaskFrame } from "../shell/task-frame";
 import { useSkillTestProgress } from "./skill-test-frame";
 import { type SkillTestView } from "./skill-test-types";
 
-/** The clock ran out, here or while they were away: everything saved is in, and the result waits. */
+/** The clock ran out, here or while they were away: the result waits for what they sent last. */
 export function SkillTestTimeUp({
   busy,
   exitHref,
   failures,
+  isSaved,
   isTimeUp,
   onFinish,
+  onRetry,
   view,
 }: {
   busy: boolean;
   exitHref: string;
   failures: number;
+  /** False until the server has what they sent last. */
+  isSaved: boolean;
   /** False when everything was answered in time and only the result is left to open. */
   isTimeUp: boolean;
   onFinish: () => void;
+  onRetry: () => void;
   view: SkillTestView;
 }) {
   const t = useExtracted();
@@ -35,9 +40,14 @@ export function SkillTestTimeUp({
       exitToApp
       footer={
         <>
-          {failures > 0 && !busy && <AnswersSaveError failures={failures} onRetry={onFinish} />}
+          {failures > 0 && !busy && <AnswersSaveError failures={failures} onRetry={onRetry} />}
           <QuestionActions>
-            <QuestionMainAction action="seeResult" busy={busy} onPress={onFinish} />
+            <QuestionMainAction
+              action="seeResult"
+              busy={busy}
+              disabled={!isSaved}
+              onPress={onFinish}
+            />
           </QuestionActions>
         </>
       }
@@ -54,7 +64,7 @@ export function SkillTestTimeUp({
                   message: "That’s everything",
                 })}
           </StepTitle>
-          <StepDetail>{t("Your answers are saved.")}</StepDetail>
+          {isSaved && <StepDetail>{t("Your answers are saved.")}</StepDetail>}
         </StepHeader>
       </StepCard>
     </TaskFrame>
