@@ -103,11 +103,13 @@ export function SubscribeGate({
       data-slot="subscribe-gate"
       role="status"
     >
-      <GateWords
-        line={children}
-        provisional={provisional}
-        title={title && !isLimit ? gateTitle(title) : title}
-      />
+      {(title || children) && (
+        <GateWords
+          line={children}
+          provisional={provisional}
+          title={title && !isLimit ? gateTitle(title) : title}
+        />
+      )}
 
       <div className="flex flex-wrap gap-2 empty:hidden">
         {routes.upgrade && <SubscribeAction href={routes.upgrade} link={LearnLink} />}
