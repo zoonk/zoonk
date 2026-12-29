@@ -201,6 +201,33 @@ describe(getGoalStages, () => {
     expect(subjects.reduce((done, { progress: own }) => done + own.done, 0)).toBe(1);
   });
 
+  it("names the modules of a plan with several, and nothing over the stages of a plan about one thing", async () => {
+    freezeClock(PATH_NOW);
+
+    const modules = await pathGoalFixture({
+      chapters: [
+        { area: "Charts", lessons: 3, title: "Bars" },
+        { area: "Inference", lessons: 3, title: "Two means" },
+      ],
+    });
+
+    const split = await readStages(modules.goal.id);
+
+    expect(split.subjects.map(({ name }) => name).toSorted()).toStrictEqual([
+      "Charts",
+      "Inference",
+    ]);
+
+    expect(new Set(split.stages.map(({ subject }) => subject))).toStrictEqual(
+      new Set(["Charts", "Inference"]),
+    );
+
+    const one = await readStages((await pathGoalFixture()).goal.id);
+
+    expect(one.subjects).toStrictEqual([]);
+    expect(one.stages.every(({ subject }) => subject === null)).toBe(true);
+  });
+
   it("gives nobody else's stages", async () => {
     await pathGoalFixture();
     const other = await pathGoalFixture({ signIn: false });

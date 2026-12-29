@@ -47,7 +47,6 @@ export async function getGoalStages({ goalId }: { goalId: string }): Promise<Goa
     return { status: "planNotReady" };
   }
 
-  const isExam = goal.kind === "exam";
   const graph = parsePlanGraph(plan.graph);
   const { items } = leaveOutCalls({ calls, items: saved, startedItemIds: new Set(started) });
   const stages = listStages(items);
@@ -57,14 +56,16 @@ export async function getGoalStages({ goalId }: { goalId: string }): Promise<Goa
     readGoalNumber({ goal, items }),
   ]);
 
-  const subjects = isExam ? groupBySubject({ graph, items }) : [];
+  const areas = goal.kind === "language" ? [] : groupBySubject({ graph, items });
+  // An exam names its subjects even when one is all there is; any other plan, its modules.
+  const subjects = goal.kind === "exam" || areas.length > 1 ? areas : [];
 
   return inLearnerScript(
     {
       stages: {
         goalId,
         progress,
-        stages: toStageRows({ cards, isExam, items, stages }),
+        stages: toStageRows({ cards, hasSubjects: subjects.length > 0, items, stages }),
         subjects: subjects.map(({ items: own, name }) => ({ name, progress: measureLessons(own) })),
       },
       status: "ready" as const,
