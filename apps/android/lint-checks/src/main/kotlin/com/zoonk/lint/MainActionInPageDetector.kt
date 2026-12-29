@@ -9,9 +9,8 @@ import com.android.tools.lint.detector.api.Scope
 import com.android.tools.lint.detector.api.Severity
 import com.android.tools.lint.detector.api.SourceCodeScanner
 import com.intellij.psi.PsiMethod
+import com.intellij.psi.util.PsiTreeUtil
 import org.jetbrains.uast.UCallExpression
-import org.jetbrains.uast.UElement
-import org.jetbrains.uast.ULambdaExpression
 import org.jetbrains.uast.UMethod
 import org.jetbrains.uast.UVariable
 
@@ -37,35 +36,27 @@ class MainActionInPageDetector :
 
     private class Around(
         val name: String,
-        /** The parameter that takes the lambda the button is in. */
+        /** The parameter that takes what the button is in. */
         val slot: String?,
     ) {
         fun holdsActions() = name in HOLDERS || HOLDER_SUFFIXES.any(name::endsWith) || slot in SLOTS
     }
 
-    /** The calls whose lambdas the button sits in, out to the function or the value they're in: past it, a caller places it. */
+    /** The calls the button is an argument of, out to the function or the value they're in: past it, a caller places it. */
     private fun callsAround(
         context: JavaContext,
         node: UCallExpression,
     ): List<Around> {
+        val source = node.sourcePsi ?: return emptyList()
         val around = mutableListOf<Around>()
-        var child: UElement = node
         var parent = node.uastParent
         while (parent != null && parent !is UMethod && parent !is UVariable) {
-            if (parent is UCallExpression && child is ULambdaExpression) {
-                val call = parent
-                val slot =
-                    call.resolve()?.let { called ->
-                        context.evaluator
-                            .computeArgumentMapping(call, called)
-                            .entries
-                            .firstOrNull { it.key.sourcePsi == child.sourcePsi }
-                            ?.value
-                            ?.name
-                    }
-                around += Around(call.methodName.orEmpty(), slot)
+            val call = parent as? UCallExpression
+            if (call != null) {
+                val slots = call.resolve()?.let { context.evaluator.computeArgumentMapping(call, it) }.orEmpty()
+                val slot = slots.entries.firstOrNull { (argument) -> argument.sourcePsi?.let { PsiTreeUtil.isAncestor(it, source, false) } == true }
+                around += Around(call.methodName.orEmpty(), slot?.value?.name)
             }
-            if (parent is ULambdaExpression || parent is UCallExpression) child = parent
             parent = parent.uastParent
         }
         return around

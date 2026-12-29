@@ -109,8 +109,8 @@ import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.api.models.AllowanceItem
 import com.zoonk.api.models.FeedbackSubmissionContext
-import java.util.UUID
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 /** `/learn/{lessonId}`: the lesson's screens, its outline while it waits to be written, or a visitor's way in. */
 @Composable

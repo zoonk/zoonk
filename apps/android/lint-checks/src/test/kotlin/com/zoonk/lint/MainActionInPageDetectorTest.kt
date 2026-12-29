@@ -49,6 +49,9 @@ class MainActionInPageDetectorTest : LintDetectorTest() {
     fun testOneInTheBarIsFine() =
         errors("PageScaffold(bottomBar = { Column { Button(onClick = {}) {} } }) { Column { OutlinedButton(onClick = {}) {} } }", 0)
 
+    fun testABarDrawnOnlySometimesIsFine() =
+        errors("PageScaffold(bottomBar = if (failed) ({ Column { Button(onClick = {}) {} } }) else null) {}", 0)
+
     fun testOneInTheBarsActionsIsFine() = errors("Column { TaskActions { main -> Button(onClick = {}, modifier = main) {} } }", 0)
 
     fun testAHelperIsItsCallersToPlace() = errors("Button(onClick = {}) {}", 0)
