@@ -72,7 +72,8 @@ struct ReplyPrompt: View {
             // The oldest lines leave first, so their newest line stays in sight.
             .frame(
               maxHeight: min(
-                CGFloat(past.count) * (past.contains { $0.romanization != nil } ? 62 : 44), max(0, height - (split ? paneReserve : turnReserve))),
+                CGFloat(past.count) * (past.contains { $0.romanization != nil } ? 62 : 44),
+                max(0, height - (split ? paneReserve : turnReserve))),
               alignment: .bottom)
           }
 
