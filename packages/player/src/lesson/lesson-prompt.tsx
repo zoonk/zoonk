@@ -24,7 +24,10 @@ function spokenMode({
   canSpeak: boolean;
   cantListen: boolean;
   cantTalk: boolean;
-  /** A line missed from memory is built from tiles, since what went wrong may have been the sound. */
+  /**
+   * A line asked again isn't asked aloud while there's another way to ask it: one missed from memory is built from tiles, since what
+   * went wrong may have been the sound, and any other was missed by ear.
+   */
   comesBack: boolean;
 }) {
   if (step.kind !== "spokenAnswer") {
@@ -35,14 +38,12 @@ function spokenMode({
     return "speak";
   }
 
+  const choices = { canSpeak, cantListen, step };
+
   return (
     givenSpokenMode({ answer: state.answers[step.id], step }) ??
-    getSpokenAnswerMode({
-      canSpeak,
-      cantListen,
-      cantTalk: cantTalk || (comesBack && step.fromMemory !== undefined),
-      step,
-    })
+    (comesBack ? getSpokenAnswerMode({ ...choices, cantTalk: true }) : null) ??
+    getSpokenAnswerMode({ ...choices, cantTalk })
   );
 }
 

@@ -212,18 +212,20 @@ function useAnswerMode({ isLocked, onAnswer, step }: LessonStepViewProps<StepOf<
     }
   }
 
-  const saysAgain = !(screen.secondTry && step.fromMemory);
-
   useQuestionOption(
-    !isLocked && canSpeak && saysAgain && mode !== "type" && presented.kind !== "listening" && (
-      <DropdownMenuItem
-        aria-label={speaking && canListen ? `${label}. ${t("Listen")}` : label}
-        onClick={switchMode}
-      >
-        {speaking ? <MicOffIcon aria-hidden="true" /> : <MicIcon aria-hidden="true" />}
-        {label}
-      </DropdownMenuItem>
-    ),
+    !isLocked &&
+      canSpeak &&
+      !screen.secondTry &&
+      mode !== "type" &&
+      presented.kind !== "listening" && (
+        <DropdownMenuItem
+          aria-label={speaking && canListen ? `${label}. ${t("Listen")}` : label}
+          onClick={switchMode}
+        >
+          {speaking ? <MicOffIcon aria-hidden="true" /> : <MicIcon aria-hidden="true" />}
+          {label}
+        </DropdownMenuItem>
+      ),
   );
 
   return { canSpeak, mode, presented };
