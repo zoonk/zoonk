@@ -3,6 +3,7 @@ import {
   type LanguageLessonPlace,
   readStageRules,
 } from "@zoonk/ai/tasks/language/language-lesson-stage";
+import { getLearnerName } from "@zoonk/ai/tasks/language/learner-names";
 import { normalizeDistractorKey } from "@zoonk/utils/distractors";
 import { isSameLanguage, isWrittenInLatin, usesNonLatinScript } from "@zoonk/utils/languages";
 import { segmentLearnerWords, segmentWords } from "@zoonk/utils/string";
@@ -116,6 +117,27 @@ function callsByName({ line, name }: { line: string; name: string }): boolean {
 }
 
 /**
+ * The learner is one person in the whole course, whichever chapter was written first, so a lesson
+ * that calls them something else, or somebody else by their name, is never published.
+ */
+export function listLearnerNameProblems({ content, inputs }: FootingParams): string[] {
+  const name = getLearnerName(inputs.targetLanguage);
+  const { learner, other } = content.names ?? {};
+
+  if (!name) {
+    return [];
+  }
+
+  return [
+    learner &&
+      learner !== name &&
+      `The learner is “${learner}” here, and “${name}” in the rest of their course. Fix: call them “${name}” in every field that has their name.`,
+    other === name &&
+      `The other person is called “${name}”, which is the learner's own name in the whole course. Fix: give the other person another name in every field that has it.`,
+  ].filter((problem) => typeof problem === "string");
+}
+
+/**
  * A newcomer's chapter is about two people, each with one name that stays as it's written: a form
  * that changes when somebody's called is one they'd meet before the name itself.
  */
@@ -133,7 +155,10 @@ export function listNameProblems({ content, inputs }: FootingParams): string[] {
   const changed = forms.filter((form) => !people.some((name) => form.startsWith(name)));
 
   const strangers = people.filter(
-    (name) => shownLines.length > 0 && !shownLines.some((line) => line.includes(name)),
+    (name) =>
+      shownLines.length > 0 &&
+      name !== getLearnerName(inputs.targetLanguage) &&
+      !shownLines.some((line) => line.includes(name)),
   );
 
   // From the second lesson on, the learner says their own name only the way the chapter introduced them.

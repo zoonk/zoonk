@@ -12,6 +12,7 @@ import { CHAT_NAMES } from "@zoonk/core/library/language/_utils/lesson-chats";
 import {
   listBareSignProblems,
   listFirstLessonProblems,
+  listLearnerNameProblems,
   listLongLineProblems,
   listNameProblems,
   listRomanizationProblems,
@@ -20,7 +21,10 @@ import {
   listUnusedWordProblems,
 } from "@zoonk/core/library/language/_utils/lesson-footing";
 import { listLessonScriptProblems } from "@zoonk/core/library/language/_utils/lesson-script";
-import { listWordingProblems } from "@zoonk/core/library/language/_utils/wording-problems";
+import {
+  listTaughtAgainProblems,
+  listWordingProblems,
+} from "@zoonk/core/library/language/_utils/wording-problems";
 import { cleanWrittenLanguageLesson } from "@zoonk/core/library/language/write-language-lesson-content";
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { type LanguageLessonExpected, type LanguageLessonInput } from "./test-cases";
@@ -89,6 +93,7 @@ function checkFooting({
 
   const blocking = [
     ...listFirstLessonProblems(params),
+    ...listLearnerNameProblems(params),
     ...listRomanizationProblems(params),
     ...listUnusedWordProblems(lesson),
   ];
@@ -106,6 +111,7 @@ function checkFooting({
     ...listNameProblems(params),
     ...listBareSignProblems(params),
     ...listWordingProblems({ content: lesson, place: input }),
+    ...listTaughtAgainProblems({ content: lesson, place: input }),
   ];
 
   return {

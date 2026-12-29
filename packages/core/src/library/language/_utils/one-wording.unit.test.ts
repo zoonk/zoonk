@@ -152,7 +152,7 @@ describe(withOneWording, () => {
       distractors: [],
       note: null,
       pronunciation: "tah-nah-kah-dess",
-      romanization: "tanakadesu",
+      romanization: "tanaka-desu",
       tip: null,
       translation: "I'm Tanaka",
       word: "たなかです",
@@ -165,7 +165,7 @@ describe(withOneWording, () => {
             ...sentence("こんにちは、 たなか です", "Hello, I'm Tanaka"),
             romanization: "konnichiwa, tanaka desu",
           },
-          { ...sentence("わたしは ゆい です", "I'm Yui"), romanization: "watashiwa yui desu" },
+          { ...sentence("わたしは ゆい です", "I'm Yui"), romanization: "watashi-wa yui desu" },
         ],
         words: [card],
       }),
@@ -173,8 +173,8 @@ describe(withOneWording, () => {
     });
 
     expect(sentences.map((line) => [line.sentence, line.romanization])).toStrictEqual([
-      ["こんにちは、 たなかです", "konnichiwa, tanakadesu"],
-      ["わたしは ゆい です", "watashiwa yui desu"],
+      ["こんにちは、 たなかです", "konnichiwa, tanaka-desu"],
+      ["わたしは ゆい です", "watashi-wa yui desu"],
     ]);
   });
 

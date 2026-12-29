@@ -11,14 +11,15 @@ import { type ContentAnalytics } from "../_shared/content-analytics";
 import { deliverCourseContent } from "../_shared/course-content-notification";
 import { trackGenerationFailedStep } from "../_shared/generation-failed-step";
 import { repeatUntil } from "../_shared/repeat-until";
-import { claimRunToken } from "../_shared/run-token";
+import { claimRunToken, startOnce } from "../_shared/run-token";
 import { holdLesson, payLesson } from "../brands/pay-lesson";
 import { lessonCheckWorkflow } from "../quality/lesson-check-workflow";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
+import { waitForLessonBefore, writeLessonAfter } from "./chapter-order";
 import { drawAndWriteLesson } from "./draw-lesson";
 import { type LessonContentResult, getLessonContentHookToken } from "./lesson-content-result";
 import { drawMarkedLesson, markAndDraw } from "./mark-and-draw";
-import { publishLanguageDraft } from "./publish-language-draft";
+import { reviewLanguageDraft } from "./publish-language-draft";
 import { publishReadingLesson } from "./publish-reading-lesson";
 import { readLessonData } from "./read-lesson-data";
 import { readLessonLaws } from "./read-lesson-laws";
@@ -26,16 +27,10 @@ import { startLanguageLessonRuns } from "./start-language-lesson-runs";
 import { loadBriefedRunStep } from "./steps/briefed-lesson-steps";
 import { admitLessonContentStep, claimLessonContentStep } from "./steps/claim-lesson-content-step";
 import { failLessonContentStep } from "./steps/fail-lesson-content-step";
-import {
-  fixLanguageDraftStep,
-  holdBackLanguageDraftStep,
-  reviewLanguageDraftStep,
-} from "./steps/language-draft-steps";
 import { lessonProgressStep } from "./steps/lesson-progress-step";
 import { completeLessonContentStep } from "./steps/lesson-ready-steps";
 import { readLessonStatusStep } from "./steps/read-lesson-status-step";
 import {
-  type LanguageDraftStage,
   type LessonWriteOutcome,
   type LessonWriteStage,
   type WriteInput,
@@ -149,35 +144,6 @@ async function checkDraft({
     : checked;
 }
 
-/**
- * A language lesson is reviewed before anyone sees it: its screens point at words and sentences
- * every version shares, so a fix published later would break a lesson a learner has open. The
- * writer's fix is published without another review: a second review mostly disputes the fix, and
- * holding the lesson back over it keeps a good lesson from a learner who's waiting.
- */
-async function reviewLanguageDraft({
-  input,
-  stage,
-}: {
-  input: WriteInput;
-  stage: LanguageDraftStage;
-}): Promise<LessonWriteOutcome> {
-  const { draft } = stage;
-  const problems = await reviewLanguageDraftStep(stage, input.lessonId);
-
-  if (problems.length === 0) {
-    return publishLanguageDraft({ draft, input });
-  }
-
-  const fix = await fixLanguageDraftStep({ problems, stage });
-
-  if (fix.status === "unfixed") {
-    return holdBackLanguageDraftStep({ draft, input, problems });
-  }
-
-  return publishLanguageDraft({ draft: fix.status === "fixed" ? fix.draft : draft, input });
-}
-
 async function writeLesson(input: WriteInput): Promise<LessonWriteOutcome> {
   const stage = await writeLessonContentStep(input);
 
@@ -257,10 +223,23 @@ async function writeFromBrief({
   return drawn ?? writeToolLesson(making);
 }
 
+function orderIn(input: LessonContentInput) {
+  return {
+    input,
+    startLesson: (lesson: Pick<LessonContentInput, "lessonId" | "wait">) =>
+      startOnce(
+        lessonContentWorkflow,
+        [{ analytics: input.analytics, ...lesson }],
+        getLessonContentHookToken(lesson.lessonId),
+      ),
+  };
+}
+
 async function planAndWrite({ input, workflowRunId }: LessonRun): Promise<LessonWriteOutcome> {
   const { analytics, lessonId, remedial, wait } = input;
   const sources = { analytics, lessonId, workflowRunId };
 
+  await waitForLessonBefore(orderIn(input));
   await waitForMaterialReading({ kind: "lesson", lessonId });
   await Promise.all([readLessonLaws(sources), readLessonData({ ...sources, wait })]);
   const spec = await planWhenFree({ input, workflowRunId });
@@ -361,6 +340,7 @@ async function writeAndPublish(run: LessonRun): Promise<LessonContentResult> {
 
   if (isLanguage) {
     await startLanguageLessonRuns({ analytics, lessonId });
+    await writeLessonAfter(orderIn(run.input));
   }
 
   if (check && (check.review || check.cite)) {

@@ -10,7 +10,8 @@ export type Wording = {
 
 /**
  * A beginner's Japanese has spaces between its words, and a line can cut a card's word in two:
- * "たなか です" for "たなかです", which leaves a tile nobody taught. It's joined back, reading included.
+ * "たなか です" for "たなかです", which leaves a tile nobody taught. It's joined back, with the hyphen
+ * that sets an ending apart in its reading ("tanaka-desu").
  */
 export function joinCardWords({
   cards,
@@ -30,14 +31,14 @@ export function joinCardWords({
     return line;
   }
 
-  const join = (parts: readonly string[]) =>
-    parts.toSpliced(cut, 2, `${parts[cut]}${parts[cut + 1]}`).join(" ");
+  const join = (parts: readonly string[], mark = "") =>
+    parts.toSpliced(cut, 2, `${parts[cut]}${mark}${parts[cut + 1]}`).join(" ");
 
   return joinCardWords({
     cards,
     line: {
       ...line,
-      romanization: readings.length === words.length ? join(readings) : line.romanization,
+      romanization: readings.length === words.length ? join(readings, "-") : line.romanization,
       text: join(words),
     },
   });
