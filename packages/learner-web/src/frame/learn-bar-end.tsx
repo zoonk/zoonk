@@ -25,17 +25,17 @@ function PendingBarEnd({ visitor }: BarEndProps) {
 
 function BarEnd({ visitor }: BarEndProps) {
   const learner = useFrameLearner();
-  const parts = useLearnerParts(learner);
+  const drawParts = useLearnerParts(learner);
 
   if (learner.status === "visitor") {
     return visitor;
   }
 
-  if (learner.status !== "ready" || !parts) {
+  if (learner.status !== "ready" || !drawParts) {
     return <PendingBarEnd visitor={visitor} />;
   }
 
-  return <parts.LearnerBarEnd level={learner.summary.level} />;
+  return drawParts((parts) => <parts.LearnerBarEnd level={learner.summary.level} />);
 }
 
 export function LearnBarEnd(props: BarEndProps) {

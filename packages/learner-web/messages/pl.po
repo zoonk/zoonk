@@ -310,10 +310,8 @@ msgid "Team"
 msgstr "Zespół"
 
 #. The field for a project's name.
-#. The field for a job's title.
 #: src/brands/review-words.ts
 #: src/people/own/project-fields.tsx
-#: src/people/own/role-sheet.tsx
 msgctxt "9a9-ww"
 msgid "Title"
 msgstr "Tytuł"
@@ -2555,6 +2553,12 @@ msgstr "Czym się tam zajmujesz"
 msgctxt "SQ9Wfa"
 msgid "What you did there"
 msgstr "Zakres obowiązków"
+
+#. [job-title] The field for a job's title.
+#: src/people/own/role-sheet.tsx
+msgctxt "jobTitle"
+msgid "Title"
+msgstr "Stanowisko"
 
 #. A switch in a school's fields: the person still studies there.
 #: src/people/own/role-sheet.tsx

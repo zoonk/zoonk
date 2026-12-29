@@ -77,12 +77,12 @@ test.describe("without scripts", () => {
     await page.goto(urlOf(NORA));
     await page.getByRole("link", { name: "Interests" }).first().click();
 
-    await expect(page.getByText("The Summer Book")).toBeVisible();
+    await expect(page.getByText("The Salt Orchard")).toBeVisible();
 
     await page.getByText("Listen", { exact: true }).click();
 
-    await expect(page.getByText("Agnes Obel")).toBeVisible();
-    await expect(page.getByText("The Summer Book")).toBeHidden();
+    await expect(page.getByText("Harbor field recordings")).toBeVisible();
+    await expect(page.getByText("The Salt Orchard")).toBeHidden();
   });
 });
 

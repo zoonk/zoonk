@@ -1033,7 +1033,7 @@ msgstr "Signaler un problème"
 
 #: src/_components/save-error.tsx
 #: src/generation/generation-failure-notice.tsx
-#: src/skill-test/skill-test-frame.tsx
+#: src/skill-test/skill-test-writing.tsx
 #: src/wait/wait-strip.tsx
 msgctxt "CN_B_k"
 msgid "Connection lost"

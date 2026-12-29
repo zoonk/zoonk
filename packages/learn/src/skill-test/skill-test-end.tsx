@@ -54,21 +54,14 @@ function TestedCard({
   const facts = [
     level,
     t({ description: "On somebody's skill: they passed its test on Zoonk.", message: "Tested" }),
-    // Kept on one line: a short month and its year can meet the card's edge.
-    formatIsoDate({
-      isoDate: day,
-      locale,
-      role: "rowMonth",
-      today: day,
-      year: "always",
-    }).replaceAll(" ", "\u00A0"),
+    formatIsoDate({ isoDate: day, locale, role: "rowMonth", today: day, year: "always" }),
   ];
 
   return (
     <div
       className={cn(
         SURFACE_CLASS,
-        "flex w-full max-w-80 flex-col gap-6 p-5 text-left lg:max-w-104 lg:gap-7 lg:p-7",
+        "flex w-full max-w-84 flex-col gap-6 p-5 text-left lg:max-w-104 lg:gap-7 lg:p-7",
       )}
     >
       <span className="flex items-center gap-2.5">

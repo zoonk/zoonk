@@ -6,6 +6,7 @@ import { Button } from "@zoonk/ui/components/button";
 import {
   Drawer,
   DrawerContent,
+  DrawerDescription,
   DrawerFooter,
   DrawerPopup,
   DrawerTitle,
@@ -40,6 +41,7 @@ function RemoveMenu({ isBusy, onRemove }: { isBusy: boolean; onRemove: () => voi
 /** What one thing on the page holds, in one sheet that Enter or Save closes. "…" removes it. */
 export function EditSheet({
   children,
+  detail,
   isBusy,
   isReady,
   onClose,
@@ -50,6 +52,8 @@ export function EditSheet({
   title,
 }: {
   children: React.ReactNode;
+  /** What's known of it that can't be changed here, such as the level they passed. */
+  detail?: string;
   isBusy: boolean;
   /** Whether what's typed is enough to save. */
   isReady: boolean;
@@ -81,6 +85,7 @@ export function EditSheet({
               <DrawerTitle>{title}</DrawerTitle>
               {onRemove && <RemoveMenu isBusy={isBusy} onRemove={onRemove} />}
             </div>
+            {detail && <DrawerDescription>{detail}</DrawerDescription>}
           </SheetHeader>
           <DrawerContent className="flex flex-col gap-6 pt-2">{children}</DrawerContent>
           <DrawerFooter>

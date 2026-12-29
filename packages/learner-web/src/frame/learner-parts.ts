@@ -17,16 +17,12 @@ if (isServer || hasSessionHint()) {
   void learnerParts.load();
 }
 
-/**
- * Null for a visitor, and while it loads for someone found to have a session late. The first paint of
- * someone with a session holds what the server drew until the code is here.
- */
+/** Null for a visitor, and while it loads for someone found to have a session late. */
 export function useLearnerParts(learner: LearnerSummaryState) {
-  const isWanted = isServer || learner.status === "ready" || hasSessionHint();
-  return learnerParts.useModule({ enabled: isWanted && learner.status !== "visitor" });
+  return learnerParts.useTakeover({ enabled: learner.status === "ready" });
 }
 
-/** For what the server drew before it's known who's reading: it stays as it came until the code is here. */
+/** For what the server drew before it's known who's reading. A visitor never sees it, nor asks for it. */
 export function useDrawnLearnerParts() {
-  return learnerParts.useModuleOnceLoaded();
+  return learnerParts.useTakeover({ asks: !isServer && hasSessionHint() });
 }
