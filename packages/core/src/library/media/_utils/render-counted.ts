@@ -58,8 +58,11 @@ export async function renderCounted({
   const rows = Math.max(...blocks.map((block) => block.rows));
   const gaps = (blocks.length - 1) * APART;
 
+  // Answers sit side by side, and one alone twice as big as each of two is picked for its size.
+  const across = canvas === "square" ? Math.max(columns, ROW.square) : columns;
+
   const side = Math.floor(
-    Math.min((width - MARGIN * 2) / (columns + gaps), (height - MARGIN * 2) / rows),
+    Math.min((width - MARGIN * 2) / (across + gaps), (height - MARGIN * 2) / rows),
   );
 
   const size = Math.floor(side * FILL);

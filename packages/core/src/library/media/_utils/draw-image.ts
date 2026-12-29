@@ -30,7 +30,7 @@ type ImageReview = { usable: boolean; problems: string[] };
 const BOARD_MODEL = "zoonk/board";
 const BOARD_VERSION = "board-v1";
 const COUNTED_MODEL = "zoonk/counted";
-const COUNTED_VERSION = "counted-v1";
+const COUNTED_VERSION = "counted-v2";
 const BLANK_FRAME = "the image was a blank frame";
 
 export async function isBlank(image: Uint8Array): Promise<boolean> {
