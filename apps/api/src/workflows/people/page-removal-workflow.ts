@@ -1,6 +1,7 @@
 import {
   deleteRemovedPictures,
   dropPictureCopies,
+  endPageRemoval,
   listOwedPageRemovals,
 } from "@zoonk/core/people/publish/page-removal";
 import { sleep } from "workflow";
@@ -16,6 +17,11 @@ async function dropPictureCopiesStep(id: string) {
   await dropPictureCopies(id);
 }
 
+async function endPageRemovalStep(id: string) {
+  "use step";
+  await endPageRemoval(id);
+}
+
 async function listOwedPageRemovalsStep() {
   "use step";
   return listOwedPageRemovals();
@@ -26,10 +32,13 @@ async function pageRemovalWorkflow(id: string) {
 
   await deleteRemovedPicturesStep(id);
 
-  // A deleted file can be read for up to a minute, and an app asked for it then would copy it again:
-  // https://vercel.com/docs/vercel-blob/using-blob-sdk#del
+  // Vercel says a deleted file can be read for a minute, but the image resizer still found some after
+  // three, and made the copy we had just dropped again. So most go soon, and the rest once none can.
   await sleep("90s");
   await dropPictureCopiesStep(id);
+  await sleep("10m");
+  await dropPictureCopiesStep(id);
+  await endPageRemovalStep(id);
 }
 
 export function startPageRemoval(id: string) {

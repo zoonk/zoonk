@@ -1,7 +1,11 @@
 import { db } from "@zoonk/db";
 import { vi } from "vitest";
 import { getPersonCacheTag } from "../cache/tags";
-import { deleteRemovedPictures, dropPictureCopies } from "../people/publish/page-removal";
+import {
+  deleteRemovedPictures,
+  dropPictureCopies,
+  endPageRemoval,
+} from "../people/publish/page-removal";
 
 export async function listPageRemovals(userId: string) {
   const tag = getPersonCacheTag(userId);
@@ -31,6 +35,8 @@ export async function deliverPageRemovals(
       await deleteRemovedPictures(id);
       // oxlint-disable-next-line no-await-in-loop -- The copies go after the file.
       await dropPictureCopies(id);
+      // oxlint-disable-next-line no-await-in-loop -- It ends once every app answered.
+      await endPageRemoval(id);
     }
   } finally {
     vi.unstubAllGlobals();

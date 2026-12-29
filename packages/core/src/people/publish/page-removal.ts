@@ -82,14 +82,18 @@ export async function deleteRemovedPictures(id: string): Promise<void> {
   await Promise.all([notifyPersonTags({ tags }), pictures.length > 0 && del(pictures)]);
 }
 
-/** Internal, for the removal's workflow, once the files can't be read anymore. Ends what's owed. */
+/** Internal, for the removal's workflow. Throws until every app dropped its copies. */
 export async function dropPictureCopies(id: string): Promise<void> {
   const removal = await findRemoval(id);
 
   if (removal) {
     await notifyPersonTags(removal);
-    await db.delete(tables.pageRemovals).where(eq(tables.pageRemovals.id, id));
   }
+}
+
+/** Internal, for the removal's workflow, once no copy can be made again. */
+export async function endPageRemoval(id: string): Promise<void> {
+  await db.delete(tables.pageRemovals).where(eq(tables.pageRemovals.id, id));
 }
 
 /** Internal, for the daily sweep: those whose run never started or failed. */
