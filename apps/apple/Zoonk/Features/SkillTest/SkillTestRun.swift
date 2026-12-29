@@ -55,6 +55,11 @@ struct SkillTestRun: View {
   private var over: Bool { overtime || test.stage == .finish }
   private var asking: Bool { !checking && !over && test.result == nil }
   private var locked: Bool { request.isRunning || failure != nil }
+  private var expired: Bool { (deadline?.timeIntervalSinceNow ?? 1) <= 0 }
+  /// Words no save took yet: nothing is graded, or called saved, before they go.
+  private var owed: String? {
+    test.unsentText.flatMap { $0.pageWords.isEmpty ? nil : $0 }
+  }
   private var item: String? { test.next?.value1.itemId }
   private var feedback: FeedbackContext {
     item.map { FeedbackContext(contentID: $0, contentKind: .item, screen: "skill-test") }
@@ -120,16 +125,20 @@ struct SkillTestRun: View {
           overtime = true
         }
       }
+      .task(id: over && !locked) {
+        if over, !locked, test.result == nil, let owed { send(.text(owed, done: true)) }
+      }
       .task(id: test.stage == .writing ? text : nil) {
         guard test.stage == .writing, text != test.writing?.text else { return }
         try? await Task.sleep(for: .milliseconds(1500))
         if !Task.isCancelled { saveText() }
       }
       .onChange(of: DeviceConnection.shared.online) { _, online in
-        if online { saveText() }
+        guard online else { return }
+        if owesLastWords { goOn() } else { saveText() }
       }
       .onChange(of: scene) { _, phase in
-        if phase == .active, !locked, !talking, !checking, test.result == nil { send(.read) }
+        if phase == .active, !talking, !checking, test.result == nil { goOn() }
         if phase == .background { saveText() }
       }
       .onVisitEnd {
@@ -187,7 +196,10 @@ struct SkillTestRun: View {
           } else {
             Text("That’s everything", tableName: "SkillTest").typeStyle(.pageTitle)
           }
-          Text("Your answers are saved.", tableName: "SkillTest").foregroundStyle(.mutedForeground)
+          if owed == nil {
+            Text("Your answers are saved.", tableName: "SkillTest").foregroundStyle(
+              .mutedForeground)
+          }
         }
       }.frame(maxWidth: 600, alignment: .leading).scenePadding()
     }
@@ -303,6 +315,19 @@ struct SkillTestRun: View {
     send(.answer(item, answer, max(0, Int(Date.now.timeIntervalSince(shown) * 1000))))
   }
 
+  private var owesLastWords: Bool {
+    if case .text(_, done: true) = failure { true } else { expired && owed != nil }
+  }
+
+  /// Back in the app or online: what's owed goes first, since a read would only say the time is up.
+  private func goOn() {
+    if case .text(_, done: true) = failure, let failure {
+      send(failure)
+    } else if !locked {
+      send(expired ? owed.map { .text($0, done: true) } ?? .read : .read)
+    }
+  }
+
   private func saveText() {
     guard !locked, test.stage == .writing, let unsent = test.unsentText else { return }
     saving.run {
@@ -330,6 +355,11 @@ struct SkillTestRun: View {
     test = next
   }
 
+  private func fail(_ action: SkillAction) {
+    failureCount += 1
+    failure = action
+  }
+
   private func send(_ action: SkillAction) {
     guard !request.isRunning else { return }
     failure = nil
@@ -343,12 +373,17 @@ struct SkillTestRun: View {
     } then: { next in
       guard let next else {
         if case .read = action { return }
-        failureCount += 1
-        failure = action
+        fail(action)
+        return
+      }
+      // The server's clock hadn't ended yet, so it still counts the words.
+      if case .text(_, done: true) = action, expired, next.stage == .writing {
+        fail(action)
         return
       }
       failureCount = 0
       if case .text(let sent, _) = action {
+        textFailed = false
         if next.stage == .writing, let words = next.writing?.words {
           overcount = max(0, WordCount.count(sent) - words + 1)
         } else {
