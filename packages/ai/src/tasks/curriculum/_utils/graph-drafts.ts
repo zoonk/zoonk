@@ -8,6 +8,7 @@ import { type RawSkillGraph, type SkillGraph, normalizeSkillGraph } from "./norm
 import { type SkillGraphProblem, findSkillGraphProblems } from "./skill-graph-checks";
 import { writesExamExtras } from "./skill-graph-extras";
 import { getSectionCall, joinSections } from "./skill-graph-sections";
+import { MAX_SITUATION_LESSONS } from "./skill-lessons";
 
 type DraftParams = BoundedPathParams &
   Pick<SkillGraphParams, "courseLevel"> & {
@@ -31,7 +32,15 @@ const REPAIRED_CODES: ReadonlySet<SkillGraphProblem["code"]> = new Set([
 export function normalizeDraft({ params, raw }: { params: DraftParams; raw: RawSkillGraph }) {
   const repaired = findSkillGraphProblems({ exam: false, skills: raw.skills });
 
-  const skills = writesExamExtras(params) ? raw.skills : raw.skills.filter((skill) => !skill.extra);
+  const kept = writesExamExtras(params) ? raw.skills : raw.skills.filter((skill) => !skill.extra);
+
+  const skills =
+    params.goalKind === "language"
+      ? kept.map((skill) => ({
+          ...skill,
+          estimatedLessons: Math.min(skill.estimatedLessons, MAX_SITUATION_LESSONS),
+        }))
+      : kept;
 
   return {
     data: normalizeSkillGraph({ ...raw, skills }, params.examBlueprint, params.lessonBudget),
