@@ -26,7 +26,8 @@ export type LessonScopeContext = {
   answer: {
     correctAnswer: string | null;
     feedback: string | null;
-    isCorrect: boolean;
+    /** Null when nobody could check it, so it's neither right nor wrong. */
+    isCorrect: boolean | null;
     selectedAnswer: string;
   } | null;
   chapter: { description: string | null; title: string };

@@ -73,9 +73,9 @@ function gradeSpokenFallback({ answer, step }: OpenAnswerGrade): LessonAnswerVer
 
 type CodeGrade = Pick<OpenAnswerGrade, "answer" | "lesson" | "savedIsCorrect" | "step">;
 
-type BuiltAnswer = Extract<LessonStepAnswer, { kind: "listening" | "reading" | "reply" }>;
+export type BuiltAnswer = Extract<LessonStepAnswer, { kind: "listening" | "reading" | "reply" }>;
 
-function isBuiltAnswer(answer: LessonStepAnswer): answer is BuiltAnswer {
+export function isBuiltAnswer(answer: LessonStepAnswer): answer is BuiltAnswer {
   return answer.kind === "listening" || answer.kind === "reading" || answer.kind === "reply";
 }
 
