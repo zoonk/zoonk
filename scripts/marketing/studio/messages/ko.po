@@ -2333,12 +2333,6 @@ msgctxt "personDemo.rrTRAK"
 msgid "Find out why a product stops selling"
 msgstr "제품이 더 이상 팔리지 않는 이유 찾기"
 
-#. What somebody would do in a data analyst's job at a grocery company.
-#: src/demo/person-demo.tsx
-msgctxt "personDemo.59fht8"
-msgid "Show store managers what to order"
-msgstr "매장 관리자에게 발주할 품목 알려 주기"
-
 #. A job somebody has.
 #: src/demo/person-demo.tsx
 #: src/demo/person-story.ts
@@ -2428,7 +2422,7 @@ msgstr "일요일마다 빵 굽기"
 #: src/demo/person-story.ts
 msgctxt "personDemo.U7xOHh"
 msgid "samrivera"
-msgstr "samrivera"
+msgstr "kimminjun"
 
 #. What an invented data analyst at a grocery store says of their job.
 #: src/demo/person-story.ts

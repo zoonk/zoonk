@@ -72,7 +72,6 @@ async function getProjectsIdea(): Promise<Idea> {
             message: "Things they made, each with a picture and a line about it.",
           })}
           at={[250, 60, 350, 4]}
-          cut={760}
           name="personProjects"
           phone={[138, 20, 240, 4]}
         />
@@ -114,10 +113,10 @@ async function getStartIdea(): Promise<Idea> {
         <Piece
           alt={t({
             description: "Describes a picture of what somebody chooses to show on their page.",
-            message: "Where they worked and what they can do, each with a switch, two of them off.",
+            message:
+              "Who can find the page, where they worked and what they made, each with a switch.",
           })}
           at={[220, 180, 370, 3]}
-          cut={620}
           layer={3}
           name="personSwitches"
           phone={[118, 120, 256, 3]}

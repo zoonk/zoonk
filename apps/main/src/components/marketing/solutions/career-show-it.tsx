@@ -30,7 +30,7 @@ export async function getShowItIdea(): Promise<SolutionContent["ideas"][number]>
             message:
               "A data analyst job: what’s learned already has a check, and the rest says how many lessons teach it.",
           })}
-          at={[0, 60, 400, -3]}
+          at={[10, 60, 380, -3]}
           name="personJob"
           phone={[14, 24, 292, -3]}
         />
@@ -39,11 +39,10 @@ export async function getShowItIdea(): Promise<SolutionContent["ideas"][number]>
             description: "Describes a picture of an example person's page.",
             message: "A list of skills, with a check on the ones they passed a test for.",
           })}
-          at={[230, 640, 370, 3]}
-          cut={270}
+          at={[230, 625, 370, 3]}
           layer={3}
-          name="personSkills"
-          phone={[112, 448, 264, 3]}
+          name="personTested"
+          phone={[112, 462, 264, 3]}
         />
       </Scene>
     ),

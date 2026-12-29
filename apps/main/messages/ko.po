@@ -5061,9 +5061,9 @@ msgstr "이력서를 추가하면 페이지를 채워 드려요. 직접 작성�
 
 #. Describes a picture of what somebody chooses to show on their page.
 #: src/components/marketing/pages/personal-page-ideas.tsx
-msgctxt "marketing.ygDy-4"
-msgid "Where they worked and what they can do, each with a switch, two of them off."
-msgstr "일한 곳과 할 수 있는 일, 각각 표시 여부를 바꾸는 스위치가 있고 두 개는 꺼져 있어요."
+msgctxt "marketing.VhBAzB"
+msgid "Who can find the page, where they worked and what they made, each with a switch."
+msgstr "페이지를 찾을 수 있는 사람, 일한 곳, 만든 것을 각각 설정하는 스위치."
 
 #. On the Personal page page, over a code that opens the page when somebody scans it. <em> marks the part on its own line.
 #: src/components/marketing/pages/personal-page-ideas.tsx
@@ -7299,9 +7299,9 @@ msgstr "해지하면 어떻게 되나요?"
 
 #. “Back to free” means using Zoonk without paying again. Don't call it a “free plan” or use your language's word for the learner's study plan.
 #: src/components/pricing/plus-questions.tsx
-msgctxt "nGjhBf"
-msgid "You keep Plus until the end of the period you already paid for. Then you’re back to free, and your goals and progress stay with you."
-msgstr "이미 결제한 기간이 끝날 때까지 Plus를 계속 이용할 수 있어요. 그 후에는 다시 무료로 이용하게 되고, 목표와 진도는 그대로 유지돼요."
+msgctxt "IHZ56C"
+msgid "You keep Plus until the end of the period you already paid for. Then you’re back to free, and your goals, your progress and your page at zoonk.com stay with you."
+msgstr "이미 결제한 기간이 끝날 때까지 Plus를 계속 이용할 수 있어요. 그다음 무료 이용으로 돌아가도 목표와 진도, zoonk.com의 내 페이지는 그대로 남아요."
 
 #: src/components/pricing/plus-questions.tsx
 msgctxt "94whIk"

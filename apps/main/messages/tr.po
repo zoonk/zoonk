@@ -5027,7 +5027,7 @@ msgstr "Geçilmiş bir SQL sınavı: tarih, 20 soru, ipucu yok ve sınavın kaps
 #: src/components/marketing/pages/personal-page-ideas.tsx
 msgctxt "marketing.Dt02ZV"
 msgid "More than <em>a job title.</em>"
-msgstr "<em>Bir iş unvanından fazlası.</em>"
+msgstr "Bir unvandan <em>çok daha fazlası.</em>"
 
 #. Under “More than a job title.”
 #: src/components/marketing/pages/personal-page-ideas.tsx
@@ -5061,9 +5061,9 @@ msgstr "CV’ni ekle, sayfanı biz dolduralım ya da kendin yaz. Yayımlayana ka
 
 #. Describes a picture of what somebody chooses to show on their page.
 #: src/components/marketing/pages/personal-page-ideas.tsx
-msgctxt "marketing.ygDy-4"
-msgid "Where they worked and what they can do, each with a switch, two of them off."
-msgstr "Çalıştıkları yerler ve yapabildikleri şeyler; her birinin yanında bir açma kapama düğmesi var, ikisi kapalı."
+msgctxt "marketing.VhBAzB"
+msgid "Who can find the page, where they worked and what they made, each with a switch."
+msgstr "Sayfayı kimlerin bulabileceği, nerede çalıştıkları ve neler yaptıkları; her biri için bir açma kapama düğmesi."
 
 #. On the Personal page page, over a code that opens the page when somebody scans it. <em> marks the part on its own line.
 #: src/components/marketing/pages/personal-page-ideas.tsx
@@ -7299,9 +7299,9 @@ msgstr "İptal edersem ne olur?"
 
 #. “Back to free” means using Zoonk without paying again. Don't call it a “free plan” or use your language's word for the learner's study plan.
 #: src/components/pricing/plus-questions.tsx
-msgctxt "nGjhBf"
-msgid "You keep Plus until the end of the period you already paid for. Then you’re back to free, and your goals and progress stay with you."
-msgstr "Ödemesini yaptığın dönem bitene kadar Plus’ı kullanmaya devam edersin. Ardından ücretsiz kullanıma dönersin; hedeflerin ve ilerlemen korunur."
+msgctxt "IHZ56C"
+msgid "You keep Plus until the end of the period you already paid for. Then you’re back to free, and your goals, your progress and your page at zoonk.com stay with you."
+msgstr "Ödediğin dönemin sonuna kadar Plus’ı kullanmaya devam edersin. Sonra Zoonk’u yine ücretsiz kullanırsın; hedeflerin, ilerlemen ve zoonk.com’daki sayfan seninle kalır."
 
 #: src/components/pricing/plus-questions.tsx
 msgctxt "94whIk"

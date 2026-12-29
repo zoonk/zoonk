@@ -2333,12 +2333,6 @@ msgctxt "personDemo.rrTRAK"
 msgid "Find out why a product stops selling"
 msgstr "Find out why a product stops selling"
 
-#. What somebody would do in a data analyst's job at a grocery company.
-#: src/demo/person-demo.tsx
-msgctxt "personDemo.59fht8"
-msgid "Show store managers what to order"
-msgstr "Show store managers what to order"
-
 #. A job somebody has.
 #: src/demo/person-demo.tsx
 #: src/demo/person-story.ts

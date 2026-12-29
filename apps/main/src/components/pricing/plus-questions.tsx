@@ -122,7 +122,7 @@ export async function PlusQuestionItems({
             description:
               "“Back to free” means using Zoonk without paying again. Don't call it a “free plan” or use your language's word for the learner's study plan.",
             message:
-              "You keep Plus until the end of the period you already paid for. Then you’re back to free, and your goals and progress stay with you.",
+              "You keep Plus until the end of the period you already paid for. Then you’re back to free, and your goals, your progress and your page at zoonk.com stay with you.",
           })}
         </p>
       </Disclosure>
