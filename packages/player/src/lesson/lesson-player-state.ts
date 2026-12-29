@@ -90,6 +90,11 @@ export type LessonPlayerState = {
   /** The screens a finished lesson came back to because the run still needs them. */
   missing: Record<string, MissingReason>;
   notice: MissingReason | SkipNotice | null;
+  /**
+   * The screens of earlier lessons this one opens with. The learner plays them like any other, and
+   * they count for nothing here: no score, streak, place or progress.
+   */
+  openerIds: string[];
   /** The lesson's screens before the furthest one shown, which stay finished when Previous goes back over them. */
   passed: string[];
   phase: LessonPlayerPhase;
@@ -212,11 +217,16 @@ export type LessonPlayerAction =
   | { type: "tryAgain" };
 
 export function createInitialState(
-  lesson: Pick<LessonPlayerLesson, "id" | "steps"> & { hasMap: boolean },
+  lesson: Pick<LessonPlayerLesson, "id" | "steps"> & {
+    hasMap: boolean;
+    openers?: readonly PlayableLibraryStep[];
+  },
 ): LessonPlayerState {
   const now = Date.now();
-  const steps = Object.fromEntries(lesson.steps.map((step) => [step.id, step]));
-  const queue = lesson.steps.map((step) => step.id);
+  const openerIds = (lesson.openers ?? []).map((step) => step.id);
+  const played = [...(lesson.openers ?? []), ...lesson.steps];
+  const steps = Object.fromEntries(played.map((step) => [step.id, step]));
+  const queue = played.map((step) => step.id);
 
   return {
     actedOn: [],
@@ -237,6 +247,7 @@ export function createInitialState(
     misses: [],
     missing: {},
     notice: null,
+    openerIds,
     passed: [],
     phase: queue.length === 0 ? "completed" : "playing",
     position: 0,

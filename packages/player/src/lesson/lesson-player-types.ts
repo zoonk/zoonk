@@ -214,6 +214,8 @@ export type LessonPlayerAdapters = {
     audio: Blob;
     durationMs: number;
     micStartupMs?: number;
+    /** Only for a screen of an earlier lesson that opens this one. */
+    runId?: string;
     stepId: string;
   }) => Promise<SpokenAnswerOutcome>;
   hint?: (input: ActivityHintInput & { stepId: string }) => Promise<ActivityHintOutcome>;

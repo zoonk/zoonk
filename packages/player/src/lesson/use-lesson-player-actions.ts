@@ -82,14 +82,16 @@ function useCompletionSave({
   const saveCompletion = useEffectEvent(async () => {
     const [allSaved, run] = await Promise.all([flushUnsaved(), ensureRun()]);
 
+    const skippedWritingStepIds = state.skippedWritingStepIds.filter(
+      (id) => !state.openerIds.includes(id),
+    );
+
     const outcome =
       allSaved && run
         ? await adapters
             .completeLesson({
               runId: run.runId,
-              ...(state.skippedWritingStepIds.length > 0 && {
-                skippedWritingStepIds: state.skippedWritingStepIds,
-              }),
+              ...(skippedWritingStepIds.length > 0 && { skippedWritingStepIds }),
             })
             .catch(() => null)
         : null;

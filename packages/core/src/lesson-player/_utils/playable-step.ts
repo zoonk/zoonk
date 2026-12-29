@@ -319,11 +319,13 @@ function toSpokenFallbacks({
 /** Omits unservable screens; reads, checks, and completion must share this selection. */
 export function toPlayableSteps({
   languages,
+  metBefore = false,
   resources,
   rows,
   sameLanguage,
 }: {
   languages: LessonLanguages;
+  metBefore?: boolean;
   resources: LessonPairResources;
   rows: PlayableStepRow[];
   sameLanguage: boolean;
@@ -344,6 +346,7 @@ export function toPlayableSteps({
     rows,
     steps: withLinesFromMemory({
       building: toSpokenFallbacks({ ...spoken, kind: "reading" }),
+      metBefore,
       steps,
     }),
   });

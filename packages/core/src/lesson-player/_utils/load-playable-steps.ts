@@ -251,10 +251,13 @@ export async function loadCompletionScreens(lesson: ExerciseLesson & { steps: Sc
 
 export async function loadPlayableSteps({
   lesson,
+  metBefore,
   rows,
   tx = db,
 }: {
   lesson: ExerciseLesson;
+  /** The screens bring back lines the learner met in a lesson they finished. */
+  metBefore?: boolean;
   rows: PlayableStepRow[];
   tx?: TransactionClient;
 }): Promise<PlayableLibraryStep[]> {
@@ -267,5 +270,5 @@ export async function loadPlayableSteps({
     targetLanguage: lesson.targetLanguage ?? lesson.language,
   };
 
-  return toPlayableSteps({ languages, resources, rows, sameLanguage });
+  return toPlayableSteps({ languages, metBefore, resources, rows, sameLanguage });
 }

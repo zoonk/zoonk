@@ -36,6 +36,7 @@ type SpokenInput = {
   audio: Blob;
   durationMs: number;
   micStartupMs?: number;
+  runId?: string;
   stepId: string;
   studySessionId: string | null;
   practice?: {
@@ -63,6 +64,7 @@ export async function requestSpokenGrade({
   audio,
   durationMs,
   micStartupMs,
+  runId,
   stepId,
   studySessionId,
   practice,
@@ -94,6 +96,10 @@ export async function requestSpokenGrade({
 
   if (studySessionId) {
     form.set("studySessionId", studySessionId);
+  }
+
+  if (runId) {
+    form.set("runId", runId);
   }
 
   if (sayItBlockId) {

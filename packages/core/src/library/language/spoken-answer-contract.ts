@@ -79,6 +79,12 @@ export const spokenAnswerFieldsSchema = z
     mockId: uuidSchema().optional().meta({ description: "The finished mock for mistake practice" }),
     practiceDurationMs: z.coerce.number().int().pipe(answerDurationSchema).optional(),
     roundId: uuidSchema().optional(),
+    runId: uuidSchema()
+      .optional()
+      .meta({
+        description:
+          "The lesson run it was said in. Required for a screen of another lesson that opens this one (`openers`), which is then recorded outside both lessons",
+      }),
     skillId: uuidSchema().optional(),
     studySessionId: uuidSchema().optional().meta({ description: "Today's study session, if any" }),
     timeZone: answerTimeZoneSchema,
@@ -88,7 +94,7 @@ export const spokenAnswerFieldsSchema = z
       .optional()
       .meta({
         description:
-          "Whether the learner uncovered the line of a screen that asks for it from memory (`fromMemory`) before saying it",
+          "Whether the learner uncovered the line of a screen that asks for it from memory (`fromMemory`) before saying it. Sent with every such recording, `false` included: without it, the line was in view and nothing was recalled",
       }),
   })
   .strict()

@@ -991,10 +991,6 @@ describe(checkLessonStep, () => {
         where: { userId: user.id },
       }),
     ).resolves.toStrictEqual([{ windowCorrect: 1, windowTotal: 1 }]);
-
-    await expect(
-      db.$count(tables.learnerWords, matching.learnerWords({ userId: user.id, wordId: word.id })),
-    ).resolves.toBe(1);
   });
 
   it("saves a miss on a screen without its own skill under the lesson's first skill, so the notebook lists it", async () => {

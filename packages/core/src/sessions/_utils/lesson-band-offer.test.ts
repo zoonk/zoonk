@@ -102,7 +102,6 @@ describe("language lesson placement offers", () => {
             startScore: from,
             userId,
           },
-          word: null,
         });
 
         await recordLessonWindowAnswer(tx, { attempt, kind: step.kind, lessonId: lesson.id, run });

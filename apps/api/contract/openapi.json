@@ -9838,7 +9838,7 @@
     },
     "/steps/{stepId}/checks": {
       "post": {
-        "description": "Grades one answer to a lesson screen on the server and records it: the attempt, the review of its skill and, when wrong, an entry in the mistakes notebook. Checks, activities and language exercises are graded by the same code the app runs; typed answers (and the typed fallback of a spoken answer) by the grader. The answer counts toward an open run of the screen's lesson; an answer to a screen that already has a right answer in its progress window, or a miss after three misses there, is graded by code and returned without recording an attempt, mistake or review change. An answer that isn't right to a screen a staff content fix changed after the run started comes back with `checked: false` and records nothing, since the learner may still be looking at the old screen. Reuse `attemptId` to replay a saved verdict, or to resend an answer whose reply was lost: the same attempt is graded once. `ANSWER_PENDING` (503) means that attempt is still being checked; resend it after `Retry-After`. `LESSON_RUN_ENDED` (409) means the run finished.",
+        "description": "Grades one answer to a lesson screen on the server and records it: the attempt, the review of its skill and, when wrong, an entry in the mistakes notebook. Checks, activities and language exercises are graded by the same code the app runs; typed answers (and the typed fallback of a spoken answer) by the grader. The answer counts toward an open run of the screen's lesson, or stands outside both lessons for a screen of a finished one that opens the run's (`openers`); an answer to a screen that already has a right answer in its progress window, or a miss after three misses there, is graded by code and returned without recording an attempt, mistake or review change. An answer that isn't right to a screen a staff content fix changed after the run started comes back with `checked: false` and records nothing, since the learner may still be looking at the old screen. Reuse `attemptId` to replay a saved verdict, or to resend an answer whose reply was lost: the same attempt is graded once. `ANSWER_PENDING` (503) means that attempt is still being checked; resend it after `Retry-After`. `LESSON_RUN_ENDED` (409) means the run finished.",
         "operationId": "createStepCheck",
         "security": [
           {
@@ -30397,6 +30397,12 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "runId": {
+            "description": "The lesson run it was said in. Required for a screen of another lesson that opens this one (`openers`), which is then recorded outside both lessons",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "skillId": {
             "type": "string",
             "format": "uuid",
@@ -30413,7 +30419,7 @@
             "type": "string"
           },
           "usedHelp": {
-            "description": "Whether the learner uncovered the line of a screen that asks for it from memory (`fromMemory`) before saying it",
+            "description": "Whether the learner uncovered the line of a screen that asks for it from memory (`fromMemory`) before saying it. Sent with every such recording, `false` included: without it, the line was in view and nothing was recalled",
             "type": "string",
             "enum": [
               "true",
@@ -56645,6 +56651,13 @@
                   "scriptChoices"
                 ],
                 "additionalProperties": false
+              },
+              "openers": {
+                "description": "Screens of lessons the learner finished, played before this lesson's first screen, which bring back the learned words due today: at most three, in order. Their answers go to `POST /steps/{stepId}/checks` or `POST /steps/{stepId}/spoken-answers` with this lesson's `runId`, count in neither lesson's result, streak or place, and a missed one comes back at the lesson's end like any missed screen. Absent when nothing is due, and once the lesson has progress of its own",
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PlayableLibraryStep"
+                }
               },
               "place": {
                 "allOf": [

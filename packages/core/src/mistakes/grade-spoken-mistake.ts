@@ -9,6 +9,7 @@ import {
   gradeSpokenRecording,
   readSpokenGrade,
 } from "../library/language/_utils/grade-spoken-recording";
+import { recalled } from "../library/language/_utils/record-spoken-lesson-answer";
 import { type SpokenAudio, isValidSpokenAudio } from "../library/language/_utils/spoken-audio";
 import { TakeClips } from "../library/language/_utils/take-clips";
 import {
@@ -278,6 +279,11 @@ async function recordSpokenPractice({
     isCorrect: grade.isCorrect,
     lesson,
     practiceBlockId: input.run?.blockId ?? null,
+    ...recalled({
+      grade,
+      step: { targetLanguage: step.content.language, targetText: step.content.targetText },
+      usedHelp: fields.usedHelp,
+    }),
     run: input.run ?? null,
     score: grade.score,
     timeZone,

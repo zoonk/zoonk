@@ -50,12 +50,15 @@ function listMetLines(steps: readonly PlayableLibraryStep[]): ReadonlySet<string
 /** A line the lesson already showed whole is said from memory: seeing it again would only be reading. */
 export function withLinesFromMemory({
   building,
+  metBefore,
   steps,
 }: {
   building: ReadonlyMap<string, SerializedStep>;
+  /** The learner met every line in a lesson they finished. */
+  metBefore: boolean;
   steps: PlayableLibraryStep[];
 }): PlayableLibraryStep[] {
-  const met = listMetLines(steps);
+  const met = metBefore ? new Set(steps.map((step) => step.id)) : listMetLines(steps);
 
   return steps.map((step) => {
     const tiles = building.get(step.id)?.wordBankOptions;

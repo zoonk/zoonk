@@ -251,6 +251,13 @@ export const playableLibraryLessonResponseSchema = z
           "Unfinished sittings of this lesson transferred to the learner at sign-up, with the guest ID that holds their pending answers on this device.",
         ),
       lesson: playableLessonSchema.extend(readerScriptFields),
+      openers: z
+        .array(playableStepSchema)
+        .optional()
+        .meta({
+          description:
+            "Screens of lessons the learner finished, played before this lesson's first screen, which bring back the learned words due today: at most three, in order. Their answers go to `POST /steps/{stepId}/checks` or `POST /steps/{stepId}/spoken-answers` with this lesson's `runId`, count in neither lesson's result, streak or place, and a missed one comes back at the lesson's end like any missed screen. Absent when nothing is due, and once the lesson has progress of its own",
+        }),
       place: libraryLessonRunSchema.shape.place,
       resume: libraryLessonRunSchema.shape.answers
         .optional()

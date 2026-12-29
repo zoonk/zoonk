@@ -13,15 +13,23 @@ import {
   schedulePronunciationReviews,
 } from "../../../language/pronunciation/schedule-pronunciation-reviews";
 import {
+  type LineRecall,
+  lineRecallSchema,
+  toSpokenRecall,
+} from "../../../language/words/line-recall";
+import {
   type RecordedOutcome,
   type RefusedOutcome,
   recordAnswerOnce,
 } from "../../../learner/_utils/answer-once";
 import { findClosingAnswer } from "../../../lesson-player/_utils/answer-recording";
 import { findOpenLessonRun } from "../../../lesson-player/_utils/lesson-runs";
+import { findClosingOpenerAnswer } from "../../../lesson-player/_utils/opener-run";
 import { type MistakeReplay } from "../../../mistakes/mistake-replay";
+import { BROUGHT_BACK_BY } from "../../../mistakes/practice-answer";
 import { recordLessonWindowAnswer } from "../../../sessions/_utils/record-lesson-window";
 import { HELD_TAKE_GONE, claimHeldTake } from "../../../spoken-takes/_utils/held-takes";
+import { type SpokenWordResult } from "../spoken-answer-match";
 import { type SpokenStep } from "./find-spoken-step";
 
 /**
@@ -29,9 +37,12 @@ import { type SpokenStep } from "./find-spoken-step";
  * exactly as it would have when it was graded, even after the step changes.
  */
 export const spokenLessonAnswerSchema = z.object({
+  /** The lesson an opener came back in, and when its run started; absent for the lesson's own screen. */
+  broughtBackBy: z.object({ lessonId: z.string(), runStartedAt: z.iso.datetime() }).optional(),
   durationMs: z.number(),
   explanation: z.string().nullable(),
   isCorrect: z.boolean(),
+  recall: lineRecallSchema.optional(),
   receivedAt: z.iso.datetime(),
   /** The open run of the lesson when the take arrived; without one the answer counts as guided. */
   runStartedAt: z.iso.datetime().nullable(),
@@ -57,7 +68,30 @@ export const spokenLessonAnswerSchema = z.object({
 
 export type SpokenLessonAnswer = z.infer<typeof spokenLessonAnswerSchema>;
 
+/** Only a recording that says whether the learner looked comes from a screen that hid the line. */
+export function recalled({
+  grade,
+  step: { targetLanguage, targetText },
+  usedHelp,
+}: {
+  grade: Parameters<typeof toSpokenRecall>[0]["grade"];
+  step: { targetLanguage: string; targetText: string };
+  usedHelp?: boolean;
+}): { recall?: LineRecall } {
+  return usedHelp === undefined
+    ? {}
+    : {
+        recall: toSpokenRecall({
+          grade,
+          language: targetLanguage,
+          line: targetText,
+          looked: usedHelp,
+        }),
+      };
+}
+
 export async function toSpokenLessonAnswer({
+  broughtBackBy,
   durationMs,
   grade,
   receivedAt,
@@ -67,12 +101,14 @@ export async function toSpokenLessonAnswer({
   usedHelp,
   userId,
 }: {
+  broughtBackBy?: SpokenLessonAnswer["broughtBackBy"];
   durationMs: number;
   grade: {
     explanation: string | null;
     isCorrect: boolean;
     score: number;
     transcript: string;
+    words: readonly SpokenWordResult[];
     wordsToPractice: readonly { text: string }[];
   };
   receivedAt: string;
@@ -82,12 +118,14 @@ export async function toSpokenLessonAnswer({
   usedHelp?: boolean;
   userId: string;
 }): Promise<SpokenLessonAnswer> {
-  const run = await findOpenLessonRun({ lessonId: step.lessonId, userId });
+  const run = broughtBackBy ? null : await findOpenLessonRun({ lessonId: step.lessonId, userId });
 
   return {
+    ...(broughtBackBy && { broughtBackBy }),
     durationMs,
     explanation: grade.explanation,
     isCorrect: grade.isCorrect,
+    ...recalled({ grade, step, usedHelp }),
     receivedAt,
     runStartedAt: run ? run.startedAt.toISOString() : null,
     score: grade.score,
@@ -128,7 +166,7 @@ export async function recordSpokenLessonAnswer({
   platform?: AnalyticsPlatform | null;
   userId: string;
 }): Promise<RecordedOutcome | RefusedOutcome<string>> {
-  const { step } = answer;
+  const { broughtBackBy, step } = answer;
   const question = `${step.prompt}\n${step.targetText}`;
   const answeredAt = new Date(answer.receivedAt);
 
@@ -152,6 +190,7 @@ export async function recordSpokenLessonAnswer({
         kind: "spoken",
         transcript: answer.transcript,
         ...(answer.usedHelp && { usedHelp: true }),
+        ...(broughtBackBy && { [BROUGHT_BACK_BY]: broughtBackBy.lessonId }),
       },
       answeredAt,
       attemptId,
@@ -175,8 +214,9 @@ export async function recordSpokenLessonAnswer({
       },
       ...(answer.runStartedAt
         ? { lessonRun: { lessonId: step.lessonId, startedAt: new Date(answer.runStartedAt) } }
-        : { evidence: "guided" }),
+        : { evidence: broughtBackBy ? "independent" : "guided" }),
       purpose: "learning",
+      recall: answer.recall,
       skillId: step.skillId,
       stepId: step.id,
       studySessionId: answer.studySessionId,
@@ -190,6 +230,18 @@ export async function recordSpokenLessonAnswer({
         return HELD_TAKE_GONE;
       }
 
+      if (broughtBackBy) {
+        return findClosingOpenerAnswer({
+          client: transaction,
+          opened: {
+            lessonId: broughtBackBy.lessonId,
+            run: { startedAt: new Date(broughtBackBy.runStartedAt) },
+          },
+          stepId: step.id,
+          userId,
+        });
+      }
+
       return findClosingAnswer({
         client: transaction,
         isCorrect: answer.isCorrect,
@@ -200,15 +252,17 @@ export async function recordSpokenLessonAnswer({
       });
     },
     withAnswer: async (transaction, attempt) => {
-      if (evidence) {
+      if (evidence && !broughtBackBy) {
         await writeLanguageStepEvidence(transaction, evidence);
       }
 
-      await recordLessonWindowAnswer(transaction, {
-        attempt,
-        kind: "spokenAnswer",
-        lessonId: step.lessonId,
-      });
+      if (!broughtBackBy) {
+        await recordLessonWindowAnswer(transaction, {
+          attempt,
+          kind: "spokenAnswer",
+          lessonId: step.lessonId,
+        });
+      }
 
       if (reviewWords) {
         await schedulePronunciationReviews(transaction, {
