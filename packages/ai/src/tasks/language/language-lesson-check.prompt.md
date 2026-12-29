@@ -23,6 +23,8 @@ Report only these in `issues`:
 
 {{#first}}
 13. A phrase for friends. These lessons open the course, and the two people have only just met: both speak as adults there do to a stranger, in the polite form wherever {{TARGET_LANGUAGE}} has one. Report a line, theirs or the learner's, in a form kept for friends, family or children, a first name said where people would never call a stranger by it, and a note, tip or explanation that teaches the friendly form.
+
+A newcomer reads every word the other person says here, so the correct version you give for one of their turns has at most {{MAX_THEIR_WORDS}} words, with one short phrase nobody taught at most ("I have to go. Goodbye, Ana").
 {{/first}}
 {{#unshownForms}}
 {{#first}}14{{/first}}{{^first}}13{{/first}}. A word a beginner is asked to produce before anyone showed it to them. `UNSHOWN_FORMS` lists, for each line the learner builds, says or writes, the forms code found on no card or tip of this lesson and in no earlier lesson of its chapter. Report each one a beginner couldn't be expected to know, on the screen that asks for it, with a fix that takes it out of the line or teaches it. Leave out what they'd get anyway: a word that looks and means the same in {{LEARNER_LANGUAGE}}, a proper name, a number or an ending the tip has just taught them to build.

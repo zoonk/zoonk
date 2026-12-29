@@ -94,7 +94,8 @@ export function getSystemPrompt({
     learnerLanguage,
     template: template
       .replaceAll("{{MAX_TILES}}", String(shape.maxTiles))
-      .replaceAll("{{MAX_SAID_WORDS}}", String(shape.maxSaidWords)),
+      .replaceAll("{{MAX_SAID_WORDS}}", String(shape.maxSaidWords))
+      .replaceAll("{{MAX_THEIR_WORDS}}", String(shape.maxTheirWords)),
   });
 
   const fullAddendum = addendum
@@ -234,8 +235,8 @@ export type LanguageLessonActivitiesParams = LanguageLessonParams & {
 
 /**
  * A published lesson's conversation and, when it has none, its pattern table, each null where it
- * doesn't fit. A course's opening
- * lessons and a chapter's scene take both by the rules of the rest of their level.
+ * doesn't fit. A course's opening lessons and a chapter's scene take both by the rules of the rest
+ * of their level.
  */
 export async function generateLanguageLessonActivities({
   firstLesson: _opening,

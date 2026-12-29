@@ -13,7 +13,6 @@ export type LanguageLessonPlace = {
   learnerLanguage: string;
   /** A CEFR level ("A2") or band ("A1–A2"). */
   level: string;
-  /** The lesson that closes its chapter: its whole situation, with nothing new. */
   scene?: boolean;
   targetLanguage: string;
 };
@@ -32,18 +31,28 @@ const LINE_LENGTHS: Record<LanguageLessonStage, { said: number; tiles: number }>
 };
 
 /**
- * The course's first line is hello and a name, whole, whatever the polite hello takes ("Добар дан, ја
- * сам Ана"), and the learner says it with the line in view.
+ * The course's first line is hello and a name, whole, whatever the polite hello takes ("Добар дан,
+ * ја сам Ана"), and the learner says it with the line in view.
  */
 const OPENING_LINE = { said: 5, tiles: 5 };
+
+/**
+ * A newcomer reads every word the other person says, so a course's first lessons keep each turn to
+ * a line they can take in, whatever it takes to end the chat.
+ */
+const MAX_THEIR_WORDS = 6;
 
 const MAX_SCREENS = 17;
 
 export type LanguageLessonStageRules = {
-  /** The most words a line said out loud has. */
   maxSaidWords: number;
   /** How long a lesson may grow when code repeats a line, so every new word is made three times. */
   maxScreens: number;
+  /**
+   * The most words the other person says in one turn; null where a longer line is part of the
+   * lesson.
+   */
+  maxTheirWords: number | null;
   /** The most tiles a line built has, counted without the wrong ones. */
   maxTiles: number;
   /** Code picks every wrong option and extra tile, from what the lesson and its chapter show. */
@@ -61,7 +70,9 @@ export type LanguageLessonStageRules = {
   stage: LanguageLessonStage;
   /** Lines are built from tiles, alone and in a chat. From C1 up, only a scene's still are. */
   usesTiles: boolean;
-  /** The learner types a line of the language, never yet in a script they're only starting to read. */
+  /**
+   * The learner types a line of the language, never yet in a script they're only starting to read.
+   */
   writes: boolean;
 };
 
@@ -100,6 +111,7 @@ export function readStageRules({
   return {
     maxSaidWords: said,
     maxScreens: MAX_SCREENS,
+    maxTheirWords: stage === "first" ? MAX_THEIR_WORDS : null,
     maxTiles: tiles,
     picksWrongOptions,
     romanize,

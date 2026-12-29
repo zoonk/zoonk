@@ -8,12 +8,14 @@ import {
 } from "@zoonk/ai/tasks/language/language-lesson-rules";
 import { findLessonTextProblems } from "@zoonk/ai/tasks/language/learner-text";
 import { listDroppedChats } from "@zoonk/core/library/language/_utils/language-lesson-activities";
+import { CHAT_NAMES } from "@zoonk/core/library/language/_utils/lesson-chats";
 import {
   listBareSignProblems,
   listFirstLessonProblems,
   listLongLineProblems,
   listNameProblems,
   listRomanizationProblems,
+  listTheirLongLineProblems,
   listUnshownLines,
   listUnusedWordProblems,
 } from "@zoonk/core/library/language/_utils/lesson-footing";
@@ -72,8 +74,9 @@ function checkScript({
 /**
  * What production blocks a beginner's lesson over: a line of a first lesson with a form nobody
  * showed, one whose words can't each carry their romanization, and at any level a word taught and
- * never used. An unshown form later in the band, a line too long to hold, a name that changes, a sign
- * with no reading and a phrase that changes its meaning only go to production's fix.
+ * never used. An unshown form later in the band, a line too long to hold, whoever says it, a name
+ * that changes, a sign with no reading and a phrase that changes its meaning only go to
+ * production's fix.
  */
 function checkFooting({
   input,
@@ -99,6 +102,7 @@ function checkFooting({
   const toReview = [
     ...unshown,
     ...listLongLineProblems(params),
+    ...listTheirLongLineProblems(params),
     ...listNameProblems(params),
     ...listBareSignProblems(params),
     ...listWordingProblems({ content: lesson, place: input }),
@@ -233,7 +237,7 @@ export const checkLanguageLessonOutput: TaskCodeChecks<LanguageLessonExpected> =
     ...answerKeyEvidence((label) => ({
       ...cleaned,
       ...Object.fromEntries(
-        (["answer", "conversation", "secondConversation"] as const).map((name) => {
+        CHAT_NAMES.map((name) => {
           const chat = cleaned[name];
 
           return [

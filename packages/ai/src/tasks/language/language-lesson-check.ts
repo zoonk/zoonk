@@ -73,7 +73,6 @@ function toRespellingIssues({
 export type CheckLanguageLessonParams = LanguageLessonInputs & {
   /** Every screen as learners see it, in order. */
   screens: readonly { kind: string; content: unknown }[];
-  /** Lines a beginner builds, says or writes with a form code found nowhere before them. */
   unshownLines?: readonly { forms: readonly string[]; line: string }[];
   writerModel: string;
   model?: string;
@@ -104,6 +103,8 @@ export async function checkLanguageLesson(params: CheckLanguageLessonParams) {
   const reviewers = getLessonCheckModels({ kind: "language", writerModel: params.writerModel });
   const model = params.model ?? reviewers.model;
 
+  const { maxTheirWords, stage } = readStageRules(params);
+
   const systemPrompt = fillPromptLanguages({
     learnerLanguage: params.learnerLanguage,
     targetLanguage: params.targetLanguage,
@@ -111,11 +112,8 @@ export async function checkLanguageLesson(params: CheckLanguageLessonParams) {
       learnerLanguage: params.learnerLanguage,
       template: selectPromptVariants({
         template: promptTemplate,
-        variants: {
-          first: readStageRules(params).stage === "first",
-          unshownForms: Boolean(params.unshownLines?.length),
-        },
-      }),
+        variants: { first: stage === "first", unshownForms: Boolean(params.unshownLines?.length) },
+      }).replaceAll("{{MAX_THEIR_WORDS}}", String(maxTheirWords)),
     }),
   });
 
