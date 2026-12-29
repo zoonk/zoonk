@@ -3,6 +3,7 @@
 import { type LessonDrawing } from "@zoonk/core/library/drawings/lesson-drawing";
 import { areLong } from "@zoonk/core/library/drawings/long-part";
 import { type LessonMap as LessonMapData } from "@zoonk/core/library/lessons/lesson-map";
+import { LessonIconImage } from "@zoonk/learn/_components/lesson-icon";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -12,7 +13,6 @@ import { useExtracted } from "next-intl";
 import { useLayoutEffect, useRef, useState } from "react";
 import { SmallDrawing } from "../../drawings/small-drawing";
 import { type IdeaSlot, getIdeaSlots, getSlotRows } from "../_utils/idea-slots";
-import { LessonIconImage } from "./lesson-icon";
 
 type MapIdea = LessonMapData["ideas"][number];
 
