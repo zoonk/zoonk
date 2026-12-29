@@ -46,7 +46,7 @@ export function VerdictRightAnswer({
   return (
     <>
       <VerdictBarAnswer
-        className={hidden ? "sr-only" : undefined}
+        className={hidden ? "sr-only -m-px" : undefined}
         missing={answer.kind === "missing"}
       >
         <BarAnswerText answer={answer} />
