@@ -64,5 +64,5 @@ Everyone in a school. Its public pages are static; the rest is signed in.
 - **A child's token never reaches page scripts.** It's an `HttpOnly` cookie on this host, read by core.
 - **A family's link is `/m#…`** and shows that one message, in the language of whoever it was sent to, which may be one the app doesn't speak: its words come from core (`ours`), with their own `lang` and `dir`. A page title, a preview and an address never say a child's name. Everything else a family has asks for the code first.
 - **A family's screens are for a tired parent on an old phone:** one question, big answers, no menu to learn, and everything readable can be heard (`ReadAloudButton`, whose voice is the phone's own). `/children/<id>` is their page about one child, and `/people/<id>` the school's.
-- **A time is the school's,** wherever its reader is: `showSchoolMoment`.
+- **A time is the school's,** wherever its reader is: `showSchoolMoment`. So is today, for any date that's sent: `useTodayInZone(school.timeZone)`. `useIsoToday` is UTC here, already tomorrow on an evening in the Americas, and only words a date.
 - **Tests:** `pnpm e2e:schools`. They sign in to the database as production does, never as a superuser. `makeSchool` writes one invented school for a test, and `writeFamilyMessage` a message with the link each adult got.
