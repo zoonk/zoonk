@@ -791,6 +791,14 @@ describe(gradeSpokenAnswer, () => {
     await expect(
       gradeSpokenAnswer({ audio: AUDIO, fields: { ...FIELDS, usedHelp: false }, stepId: step.id }),
     ).resolves.toMatchObject({ grade: { isCorrect: true, transcript: "Hvala." } });
+
+    mockTranscript("Vam.");
+
+    await expect(
+      gradeSpokenAnswer({ audio: AUDIO, fields: { ...FIELDS, usedHelp: false }, stepId: step.id }),
+    ).resolves.toMatchObject({
+      grade: { explanation: null, isCorrect: false, wordsToPractice: [] },
+    });
   });
 
   it("explains a mistake once and reuses it for the next learner who says the same thing", async () => {

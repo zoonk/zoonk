@@ -4,7 +4,12 @@ import { runMetered } from "../../../entitlements/run-metered";
 import { inLearnerScript } from "../../../language/reading-script/_utils/learner-script";
 import { type GradedRecording, toGradedRecording } from "../../../spoken-takes/_utils/held-takes";
 import { type GradeSpokenAnswerResult, type SpokenAnswerGrade } from "../spoken-answer-contract";
-import { type SpokenWordResult, hasMissedStart, pickWordsToExplain } from "../spoken-answer-match";
+import {
+  type SpokenAnswerMatch,
+  type SpokenWordResult,
+  hasMissedStart,
+  pickWordsToExplain,
+} from "../spoken-answer-match";
 import { hearSpokenSentence } from "./hear-spoken-sentence";
 import { loadPracticeWords } from "./practice-words";
 import { type SpokenAudio } from "./spoken-audio";
@@ -13,9 +18,21 @@ import { type TakeClips } from "./take-clips";
 
 export type RecordingRefusal = { refusal: Exclude<UsageDecision, { status: "allowed" }> };
 
-/** Most of the line wasn't said, so from memory it was forgotten and no sound went wrong. */
-function wasForgotten(words: readonly SpokenWordResult[]): boolean {
-  return words.filter((word) => word.status === "missed").length > words.length / 2;
+/** From memory, a word that wasn't said was forgotten: its sound isn't what went wrong. */
+function wordsToPracticeOf({
+  fromMemory,
+  match: { isCorrect, words },
+}: {
+  fromMemory: boolean;
+  match: SpokenAnswerMatch;
+}): SpokenWordResult[] {
+  if (isCorrect) {
+    return [];
+  }
+
+  return pickWordsToExplain(
+    fromMemory ? words.filter((word) => word.status === "different") : words,
+  );
 }
 
 export async function gradeSpokenRecording({
@@ -93,8 +110,7 @@ export async function gradeSpokenRecording({
     return { status: "noSpeech" };
   }
 
-  const asksPractice = !match.isCorrect && !(fromMemory && wasForgotten(match.words));
-  const picked = asksPractice ? pickWordsToExplain(match.words) : [];
+  const picked = wordsToPracticeOf({ fromMemory: fromMemory !== undefined, match });
 
   const [wordsToPractice, explanation] = await Promise.all([
     loadPracticeWords({
