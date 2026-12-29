@@ -89,6 +89,8 @@ export const boundaries = {
     namesOwnMaterial: vi.fn(async () => ({ ownMaterial: false })),
   },
   "@zoonk/ai/tasks/goals/understand-goal": { understandGoal: vi.fn() },
+  // What was heard is the line, unless a test says it was turned around.
+  "@zoonk/ai/tasks/grading/changes-line": { changesLine: vi.fn(async () => false) },
   "@zoonk/ai/tasks/grading/explain-wrong-answer": { explainWrongAnswer: vi.fn() },
   "@zoonk/ai/tasks/grading/grade-essay": { gradeWritingEvidence: vi.fn() },
   "@zoonk/ai/tasks/grading/grade-reply": { gradeReply: vi.fn() },

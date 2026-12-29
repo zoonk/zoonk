@@ -72,10 +72,10 @@ function sendReply({
   });
 }
 
-async function setupOwedLine() {
+async function setupOwedLine(line?: Parameters<typeof languageLessonFixture>[0]) {
   const [user, { lesson, sentence, steps }] = await Promise.all([
     userFixture(),
-    languageLessonFixture(),
+    languageLessonFixture(line),
   ]);
 
   await db
@@ -86,37 +86,70 @@ async function setupOwedLine() {
   const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
   mockSession(user.id);
 
-  const build = (arrangedWords: string[]) =>
+  const build = (arrangedWords: string[], kind: "listening" | "reading" = "reading") =>
     checkLessonStep({
-      input: {
-        answer: { arrangedWords, kind: "reading" },
-        durationMs: 6000,
-        runId: run.id,
-        timeZone: "UTC",
-      },
-      stepId: stepOfKind(steps, "reading").id,
+      input: { answer: { arrangedWords, kind }, durationMs: 6000, runId: run.id, timeZone: "UTC" },
+      stepId: stepOfKind(steps, kind).id,
     });
 
-  return { build };
+  const tutorReads = async (arrangedWords: string[]) => {
+    const playable = await getPlayableLibraryLesson({ lessonId: lesson.id });
+    const all = playable?.status === "ready" ? playable.lesson.steps : [];
+    const step = all.find((item) => item.kind === "reading");
+    assert(step);
+
+    return getAnswerContext({
+      answer: { arrangedWords, kind: "reading" },
+      language: "pt",
+      step,
+      targetLanguage: "en",
+      userId: user.id,
+    });
+  };
+
+  return { build, tutorReads };
 }
 
 describe("checking a line built before its other right orders are written", () => {
-  it.each([true, false])("is right or wrong as the judge says (%s)", async (isCorrect) => {
-    const { build } = await setupOwedLine();
-    vi.mocked(gradeReply).mockResolvedValueOnce(replyGrade(isCorrect));
+  it.each([true, false])(
+    "is right or wrong as the judge says, to the tutor too (%s)",
+    async (isCorrect) => {
+      const { build, tutorReads } = await setupOwedLine();
+      vi.mocked(gradeReply).mockResolvedValueOnce(replyGrade(isCorrect));
 
-    await expect(build(UNLISTED)).resolves.toMatchObject({
-      result: { checked: true, correctAnswer: MODEL_REPLY, isCorrect, savedMistake: !isCorrect },
-    });
-  });
+      await expect(build(UNLISTED)).resolves.toMatchObject({
+        result: { checked: true, correctAnswer: MODEL_REPLY, isCorrect, savedMistake: !isCorrect },
+      });
 
-  it("is never wrong when nobody could judge it", async () => {
-    const { build } = await setupOwedLine();
+      await expect(tutorReads(UNLISTED)).resolves.toMatchObject({ isCorrect });
+    },
+  );
+
+  it("is never wrong when nobody could judge it, to the tutor either", async () => {
+    const { build, tutorReads } = await setupOwedLine();
     vi.mocked(gradeReply).mockRejectedValueOnce(new Error("The model didn't answer"));
 
     await expect(build(UNLISTED)).resolves.toMatchObject({
       result: { checked: false, savedMistake: false },
     });
+
+    await expect(tutorReads(UNLISTED)).resolves.toMatchObject({ isCorrect: null });
+  });
+
+  it("reaches the judge with its tiles' own spaces when the line heard has none", async () => {
+    const { build } = await setupOwedLine({
+      language: "en",
+      sentenceText: "你好，安娜",
+      sentenceTranslation: "Hello, Anna",
+    });
+
+    vi.mocked(gradeReply).mockResolvedValueOnce(replyGrade(true));
+
+    await expect(build(["Anna", "Hello,"], "listening")).resolves.toMatchObject({
+      result: { isCorrect: true },
+    });
+
+    expect(vi.mocked(gradeReply).mock.lastCall?.[0].reply.split(" ")).toHaveLength(2);
   });
 });
 
@@ -171,7 +204,7 @@ describe("checking a conversation reply no listed answer matches", () => {
       });
 
     await expect(tutorReads(UNLISTED)).resolves.toMatchObject({ isCorrect: true });
-    await expect(tutorReads(OTHER_TILES)).resolves.toMatchObject({ isCorrect: false });
+    await expect(tutorReads(OTHER_TILES)).resolves.toMatchObject({ isCorrect: null });
 
     expect(gradeReply).toHaveBeenCalledOnce();
   });

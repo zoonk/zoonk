@@ -1,7 +1,7 @@
 import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import { getBaseLanguage, isWrittenInLatin } from "@zoonk/utils/languages";
 import { NO_SPACE_SCRIPT } from "@zoonk/utils/string";
-import { type SpokenAnswerMatch, matchSpokenAnswer } from "../spoken-answer-match";
+import { type SpokenAnswerMatch, matchSpokenAnswer, saysEveryWord } from "../spoken-answer-match";
 import { isSameSpelling } from "./heard-letters";
 import { isMandarin } from "./mandarin";
 import { type SoundOfSpeech } from "./sound-of-speech";
@@ -71,7 +71,7 @@ export async function compareTranscript({
   const match = matchSpokenAnswer({ expected, heard, language });
   const spelled = { expected, heard, match };
 
-  if (match.isCorrect) {
+  if (saysEveryWord(match)) {
     return spelled;
   }
 
@@ -122,7 +122,10 @@ function flipPhrases(text: string): string | null {
   return first && second ? `${second}, ${first}` : null;
 }
 
-/** "Hello, Marko" says every word of "Marko, hello", so either order is the line. */
+/**
+ * "Hello, Marko" says every word of "Marko, hello". So does "turn right, turn left" of "turn left,
+ * turn right", so what it means decides whether the other order is the line.
+ */
 export function flipLine({ expected, romanization, ...line }: Line): Line | null {
   const flipped = flipPhrases(expected);
 

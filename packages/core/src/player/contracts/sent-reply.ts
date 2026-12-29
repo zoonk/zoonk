@@ -7,13 +7,17 @@ import { type SerializedStep } from "./prepare-lesson-data";
 
 type BuiltReply = { arrangedWords: string[]; exercise: SerializedStep };
 
-/** A reply as its tiles show it: each tile's label, without the sentence's capitals or punctuation. */
+/**
+ * A reply as its tiles show it: each tile's label, without the sentence's capitals or punctuation. A
+ * listening's tiles are its translation's, so that's the text that says whether words have spaces.
+ */
 export function writeReplyTiles({ arrangedWords, exercise }: BuiltReply): string {
-  const options = exercise.wordBankOptions;
+  const { kind, sentence, wordBankOptions: options } = exercise;
+  const text = kind === "listening" ? sentence?.translation : sentence?.sentence;
 
   return arrangedWords
     .map((word) => options.find((option) => option.word === word)?.tileWord ?? word)
-    .join(wordSeparator(exercise.sentence?.sentence ?? ""));
+    .join(wordSeparator(text ?? ""));
 }
 
 /** Tiles placed in an order of the learner's own read as each tile does, or not at all. */

@@ -1,4 +1,5 @@
 import { segmentWords, trimPunctuation } from "@zoonk/utils/string";
+import { type RomanizedLine, alignLine } from "../../library/language/_utils/tile-romanizations";
 import {
   type StepContentByKind,
   parseStepContent,
@@ -133,12 +134,17 @@ function buildWordMetadataLookup(params: WordOptionSources): Map<string, WordMet
   ]);
 }
 
-function createWordOptionBuilder(params: WordOptionSources): (word: string) => WordBankOption {
+/** Reads a tile as `lineSound` when the line it's from says how, since a character can have two readings. */
+function createWordOptionBuilder(
+  params: WordOptionSources,
+): (word: string, lineSound?: string) => WordBankOption {
   const metadataLookup = buildWordMetadataLookup(params);
 
-  return (word) => {
+  return (word, lineSound) => {
     const metadata = metadataLookup.get(normalizeWordKey({ language: params.language, word }));
-    const sound = params.lineSounds.get(trimPunctuation(word)) ?? metadata?.romanization ?? null;
+
+    const sound =
+      lineSound ?? params.lineSounds.get(trimPunctuation(word)) ?? metadata?.romanization ?? null;
 
     return {
       audioUrl: metadata?.audioUrl ?? null,
@@ -154,13 +160,35 @@ function emptyWordOption(word: string): WordBankOption {
   return { audioUrl: null, romanization: null, translation: null, word };
 }
 
+/** Each word with its sound in this line, a word it says twice with each of its own. */
+function withLineSounds({
+  line,
+  words,
+}: {
+  line: RomanizedLine;
+  words: readonly string[];
+}): { sound?: string; word: string }[] {
+  const sounds = Map.groupBy(alignLine(line) ?? [], ([word]) => word);
+
+  return words.map((word, index) => {
+    const key = trimPunctuation(word);
+    const earlier = words.slice(0, index).filter((other) => trimPunctuation(other) === key);
+    return { sound: sounds.get(key)?.[earlier.length]?.[1], word };
+  });
+}
+
 /** Uses the same token metadata precedence as reading banks. */
 export function buildSentenceWordOptions({
+  romanization,
   sentence,
   ...sources
-}: WordOptionSources & { sentence: string }): WordBankOption[] {
+}: WordOptionSources & { romanization: string | null; sentence: string }): WordBankOption[] {
   const buildOption = createWordOptionBuilder(sources);
-  return segmentWords(sentence).map((word) => buildOption(word));
+
+  return withLineSounds({
+    line: { line: sentence, romanization },
+    words: segmentWords(sentence),
+  }).map(({ sound, word }) => buildOption(word, sound));
 }
 
 export type LessonLanguages = { language: string; targetLanguage: string };
@@ -214,11 +242,7 @@ export function listVoicedBankWords({ sentences, steps }: BankWordsList): string
   return toBankWords(steps.flatMap((step) => getReadingTileWords({ sentences, step })));
 }
 
-type WordBankConfig = {
-  correctWords: string[];
-  distractors: string[];
-  usesTargetLanguageMetadata: boolean;
-};
+type WordBankConfig = { correctWords: string[]; distractors: string[]; line: RomanizedLine | null };
 
 function getWordBankConfig(
   step: SerializedStep,
@@ -239,7 +263,9 @@ function getWordBankConfig(
       language: buildsSentence ? languages.targetLanguage : languages.language,
       sentence: step.sentence,
     }),
-    usesTargetLanguageMetadata: buildsSentence,
+    line: buildsSentence
+      ? { line: step.sentence.sentence, romanization: step.sentence.romanization }
+      : null,
   };
 }
 
@@ -257,17 +283,25 @@ export function buildWordBankOptions({
     return [];
   }
 
-  const words = stableOrder({
-    items: [...config.correctWords, ...config.distractors],
+  const { correctWords, distractors, line } = config;
+  const words = [...correctWords, ...distractors];
+
+  const tiles = stableOrder({
+    items: line
+      ? withLineSounds({ line, words })
+      : words.map((word) => ({ sound: undefined, word })),
     key: `${step.id}:wordBank`,
-    text: (word) => word,
+    text: ({ word }) => word,
   });
 
-  const buildOption = config.usesTargetLanguageMetadata
+  const buildOption = line
     ? createWordOptionBuilder({ ...sources, language: languages.targetLanguage })
     : emptyWordOption;
 
-  return hideAnswerOrder({ bank: words.map((word) => buildOption(word)), screen: step });
+  return hideAnswerOrder({
+    bank: tiles.map(({ sound, word }) => buildOption(word, sound)),
+    screen: step,
+  });
 }
 
 /**

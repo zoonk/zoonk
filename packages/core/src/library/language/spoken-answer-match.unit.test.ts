@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { hasMissedStart, isSentenceToSay, matchSpokenAnswer } from "./spoken-answer-match";
+import {
+  hasMissedStart,
+  isSentenceToSay,
+  matchSpokenAnswer,
+  saysEveryWord,
+} from "./spoken-answer-match";
 
 describe(hasMissedStart, () => {
   const RENT = "How much is the rent?";
@@ -282,14 +287,15 @@ describe(matchSpokenAnswer, () => {
     expect(match.words[3]).toStrictEqual({ heard: "esta", status: "different", text: "está" });
   });
 
-  it("doesn't fail an answer for extra filler words", () => {
+  it("tells the line with more words around it from the line alone", () => {
     const match = matchSpokenAnswer({
       expected: "¿Cuánto cuesta el alquiler?",
       heard: "Eh, ¿cuánto cuesta el alquiler?",
       language: "es",
     });
 
-    expect(match.isCorrect).toBe(true);
+    expect(saysEveryWord(match)).toBe(true);
+    expect(match.isCorrect).toBe(false);
     expect(match.normalizedHeard).toBe("eh cuánto cuesta el alquiler");
   });
 

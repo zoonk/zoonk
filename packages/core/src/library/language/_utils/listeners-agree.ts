@@ -107,3 +107,37 @@ export function agreeOnWords({
     return { heard: said, status: "different", text, ...(verdict === "near" && { near: true }) };
   });
 }
+
+/** The words still flagged once the judge has heard the ones in doubt, each by itself where it can. */
+export function withJudgment({
+  agreed,
+  judged,
+}: {
+  agreed: readonly AgreedWord[];
+  judged: readonly SpokenWordResult[];
+}): SpokenWordResult[] {
+  const isSaid = (index: number) =>
+    judged.length === agreed.length
+      ? judged[index]?.status === "correct"
+      : judged.every((word) => word.status === "correct");
+
+  return agreed.map((word, index) => (word.near && isSaid(index) ? toSaid(word) : toResult(word)));
+}
+
+/** A word they agree wasn't said, or was another one, so nobody has to listen again. */
+export function isSettledMiss(word: AgreedWord): boolean {
+  return word.status !== "correct" && !word.near;
+}
+
+/** One listener alone can drop or rewrite words that were said. */
+export function onlyFromOne(word: AgreedWord): AgreedWord {
+  return word.status === "correct" ? word : { ...word, near: true };
+}
+
+export function toResult({ heard, status, text }: SpokenWordResult): SpokenWordResult {
+  return { heard, status, text };
+}
+
+export function toSaid({ text }: { text: string }): SpokenWordResult {
+  return { heard: null, status: "correct", text };
+}
