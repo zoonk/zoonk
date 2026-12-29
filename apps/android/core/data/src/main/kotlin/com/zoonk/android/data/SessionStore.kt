@@ -60,7 +60,7 @@ interface SessionCredentials {
 }
 
 @kotlinx.serialization.Serializable
-enum class LoginMethod { Apple, Email, Google }
+enum class LoginMethod { Apple, Email, Google, Passkey }
 
 @kotlinx.serialization.Serializable
 data class StoredSession(

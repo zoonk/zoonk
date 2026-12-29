@@ -1,16 +1,15 @@
 package com.zoonk.android.feature.account
 
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.clearText
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
+import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppleCallback
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.LoginMethod
@@ -20,21 +19,20 @@ import com.zoonk.android.data.ShownFailures
 import com.zoonk.android.data.SignInProvider
 import com.zoonk.android.data.SignInResult
 import com.zoonk.android.data.Visit
-import kotlinx.coroutines.CoroutineStart
+import com.zoonk.android.data.toApiError
+import com.zoonk.android.ui.SheetWindow
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 
-enum class SignInWork { Google, Apple, SendCode, CheckCode, Resend }
+enum class SignInWork { Google, Apple, Passkey, SendCode }
 
-enum class ResendStatus { Sent, RateLimited, Failed }
-
-/** Main's central login: Google, Apple, then an email code; a guest signing in keeps its progress. */
+/** Main's central login: Google, Apple, a passkey, then an email code; a guest signing in keeps its progress. */
 @OptIn(SavedStateHandleSaveableApi::class)
 class SignInViewModel(
     private val account: AccountStore,
+    private val passkeys: PasskeyStore,
     private val sessions: SessionStore,
     handle: SavedStateHandle,
 ) : ViewModel() {
@@ -42,24 +40,37 @@ class SignInViewModel(
     val email get() = emailField.text.toString()
     var codeSentTo by handle.saveable { mutableStateOf<String?>(null) }
         private set
-    val codeField = handle.saveable(key = "codeField", saver = TextFieldState.Saver) { TextFieldState() }
-    val code get() = codeField.text.toString()
-    private var rejectedCode by handle.saveable { mutableStateOf<String?>(null) }
-    val isCodeRejected get() = code == rejectedCode
+    val code =
+        EmailCodeEntry(
+            handle,
+            viewModelScope,
+            send = { codeSentTo?.let { account.sendEmailCode(it) } },
+            check = { typed -> codeSentTo?.let { failure(account.signInWithEmailCode(it, typed)) } },
+        )
     var work by mutableStateOf<SignInWork?>(null)
         private set
     private var error by mutableStateOf<AccountFailure?>(null)
     private var failedEmail by mutableStateOf("")
-    private var failedCode by mutableStateOf("")
     var failure: AccountFailure?
-        get() = if (isCodeRejected) AccountFailure.WrongCode else error.takeIf { email == failedEmail && code == failedCode }
+        get() = error.takeIf { email == failedEmail }
         private set(value) {
             failedEmail = email
-            failedCode = code
             error = value
         }
-    var resend by mutableStateOf<ResendStatus?>(null)
-        private set
+
+    val hasPasskeys get() = passkeys.isSupported
+    val window = SheetWindow()
+
+    /** A passkey asked for and not answered yet. */
+    private var asking: Job? = null
+    private var hasOfferedPasskey by handle.saveable { mutableStateOf(false) }
+
+    /** This visit to the ways in: leaving closes a passkey's prompt and what a way in answered. */
+    val visit =
+        Visit {
+            stopAsking()
+            failure = null
+        }
 
     /** Apple's answer came back but no longer matched a sign-in this app started. */
     var appleExpired by mutableStateOf(false)
@@ -73,22 +84,10 @@ class SignInViewModel(
         viewModelScope.launch { lastLogin = sessions.lastLogin() }
     }
 
-    /** An expired or locked code can't be tried again; only a new one helps. */
-    val needsNewCode get() = failure == AccountFailure.CodeExpired || failure == AccountFailure.CodeLocked
-
-    private var watchingCode: Job? = null
-    val codeVisit =
-        Visit {
-            watchingCode?.cancel()
-            watchingCode = null
-            codeField.clearText()
-            rejectedCode = null
-            failure = null
-        }
-
     fun sendCode() {
         val normalized = email.trim().lowercase()
         if (work != null) return
+        stopAsking()
         if (!isEmailLike(normalized)) {
             failure = AccountFailure.InvalidEmail
             return
@@ -96,69 +95,85 @@ class SignInViewModel(
         run(SignInWork.SendCode) {
             failure = account.sendEmailCode(normalized)
             if (failure == null) {
+                code.reset()
                 codeSentTo = normalized
-                codeField.clearText()
-                resend = null
             }
         }
     }
 
     fun changeEmail() {
-        if (work != null) return
+        if (code.isBusy) return
         codeSentTo = null
-        codeField.clearText()
-        rejectedCode = null
+        code.reset()
         failure = null
-        resend = null
     }
 
-    /** A full code is checked at once, as main's code boxes submit when filled. */
-    fun observeCode() {
-        if (watchingCode != null) return
-        val started = codeVisit.number
-        watchingCode =
-            viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
-                snapshotFlow { code }.drop(1).collect { typed ->
-                    if (started == codeVisit.number && typed.length == CODE_LENGTH) checkCode()
-                }
+    /** Asks as the ways in open: only someone with a passkey on this device sees anything, and closing it says nothing. */
+    fun offerPasskey() {
+        if (hasOfferedPasskey || !hasPasskeys || work != null) return
+        hasOfferedPasskey = true
+        val started = visit.number
+        asking =
+            viewModelScope.launch {
+                val answer = passkeys.askToSignIn(window::shown, onlyHere = true)
+                asking = null
+                if (answer is PasskeySignIn.Answered) signIn(answer, started)
             }
     }
 
-    fun checkCode() {
-        val email = codeSentTo ?: return
-        if (work != null || needsNewCode || isCodeRejected) return
-        resend = null
-        if (code.length != CODE_LENGTH) {
-            failure = AccountFailure.WrongCode
-            return
-        }
-        val started = codeVisit.number
-        val checked = code
-        run(SignInWork.CheckCode) {
-            val result = account.signInWithEmailCode(email, checked)
-            if (started != codeVisit.number) return@run
-            show(result)
-            if (result is SignInResult.Failed && failure == AccountFailure.WrongCode) rejectedCode = checked
-        }
-    }
-
-    fun resendCode() {
-        val email = codeSentTo ?: return
+    fun startPasskey() {
         if (work != null) return
-        resend = null
-        run(SignInWork.Resend) {
-            resend =
-                when (account.sendEmailCode(email)) {
-                    null -> ResendStatus.Sent
-                    AccountFailure.RateLimited -> ResendStatus.RateLimited
-                    else -> ResendStatus.Failed
+        start(SignInWork.Passkey)
+        val started = visit.number
+        asking =
+            viewModelScope.launch {
+                val answer = passkeys.askToSignIn(window::shown)
+                asking = null
+                work = null
+                when (answer) {
+                    is PasskeySignIn.Answered -> {
+                        signIn(answer, started)
+                    }
+
+                    PasskeySignIn.Canceled -> {}
+
+                    PasskeySignIn.NoneHere -> {
+                        failure = AccountFailure.NoPasskeyHere
+                    }
+
+                    is PasskeySignIn.NotStarted -> {
+                        failure = accountFailure(answer.cause.toApiError(), (answer.cause as? ApiException)?.code, cause = answer.cause)
+                    }
+
+                    is PasskeySignIn.Failed -> {
+                        failure = AccountFailure.SignIn
+                        ShownFailures.report(ShownFailure.SignInFailed, SignInProvider.Passkey, answer.cause)
+                    }
                 }
-            if (resend == ResendStatus.Sent) {
-                codeField.clearText()
-                rejectedCode = null
-                failure = null
             }
-        }
+    }
+
+    private fun signIn(
+        passkey: PasskeySignIn.Answered,
+        started: Int,
+    ) = run(SignInWork.Passkey) {
+        val refused = failure(passkeys.signIn(passkey))
+        if (started == visit.number) failure = refused
+    }
+
+    /** Another way in takes the place of a passkey's prompt. */
+    private fun stopAsking() {
+        val prompt = asking ?: return
+        asking = null
+        prompt.cancel()
+        if (work == SignInWork.Passkey) work = null
+    }
+
+    private fun start(kind: SignInWork) {
+        stopAsking()
+        work = kind
+        failure = null
+        appleExpired = false
     }
 
     /** The session Google's sheet opened over: its answer signs in only while that's still current. */
@@ -166,9 +181,7 @@ class SignInViewModel(
 
     fun startGoogle() {
         googleStartedFrom = sessions.current
-        work = SignInWork.Google
-        failure = null
-        appleExpired = false
+        start(SignInWork.Google)
     }
 
     fun finishGoogle(token: GoogleIdToken) {
@@ -201,9 +214,7 @@ class SignInViewModel(
 
     /** The authorize page to open, or null when this session can't start one now. */
     suspend fun startApple(): String? {
-        work = SignInWork.Apple
-        failure = null
-        appleExpired = false
+        start(SignInWork.Apple)
         return try {
             sessions.startAppleSignIn()
         } catch (e: CancellationException) {
@@ -264,8 +275,10 @@ class SignInViewModel(
     }
 
     private fun show(result: SignInResult) {
-        if (result is SignInResult.Failed) failure = accountFailure(result.error, result.code)
+        failure(result)?.let { failure = it }
     }
+
+    private fun failure(result: SignInResult): AccountFailure? = (result as? SignInResult.Failed)?.let { accountFailure(it.error, it.code) }
 
     private fun run(
         kind: SignInWork,
@@ -282,7 +295,6 @@ class SignInViewModel(
     }
 
     companion object {
-        const val CODE_LENGTH = 6
         private const val APPLE_USER_CANCELED = "user_cancelled_authorize"
 
         /** Apple's error codes, such as `invalid_request`: anything else in the return link isn't Apple's and isn't sent. */

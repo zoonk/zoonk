@@ -7,27 +7,19 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
-import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
-import com.zoonk.android.data.DraftStore
-import com.zoonk.android.data.FakeSessionApi
-import com.zoonk.android.data.MemoryCredentials
 import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.SessionStore
-import com.zoonk.android.data.StoredSession
+import com.zoonk.android.data.signedInSessions
 import com.zoonk.android.feature.account.AccountFailure
 import com.zoonk.android.feature.account.AccountStore
 import com.zoonk.android.feature.account.FakeAccountApi
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -50,21 +42,9 @@ class AccountDeletionTest {
     fun reset() = Dispatchers.resetMain()
 
     private suspend fun TestScope.signedIn(handle: SavedStateHandle = SavedStateHandle()): Pair<SessionStore, YourDataViewModel> {
-        val dispatcher = StandardTestDispatcher(testScheduler)
-        Dispatchers.setMain(dispatcher)
-        val main = CoroutineScope(SupervisorJob() + dispatcher)
-        val sessions =
-            SessionStore(
-                FakeSessionApi().apply { accounts += "token-a" to ANA },
-                MemoryCredentials(StoredSession(ana)),
-                DraftStore(folder.root, main, io = dispatcher),
-                onChange = { _, _ -> },
-                clearCredentialState = {},
-            )
-        sessions.restore()
-        advanceUntilIdle()
+        val (sessions, cache) = signedInSessions(ana, folder.root)
         return sessions to
-            YourDataViewModel(AccountStore(api, sessions, AppCache(sessions, main)), ana, "ana@zoonk.test", handle) { null }
+            YourDataViewModel(AccountStore(api, sessions, cache), ana, "ana@zoonk.test", handle) { null }
     }
 
     @Test
@@ -76,12 +56,16 @@ class AccountDeletionTest {
             profile.askToDelete()
             profile.delete()
             advanceUntilIdle()
-            profile.codeField.setTextAndPlaceCursorAtEnd("123")
+            profile.code.field.setTextAndPlaceCursorAtEnd("123")
 
             val (_, restored) = signedIn(SavedStateHandle.createHandle(handle.savedStateProvider().saveState(), null))
 
             assertEquals(DeletionStep.Code, restored.deletionStep)
-            assertEquals("123", restored.codeField.text.toString())
+            assertEquals(
+                "123",
+                restored.code.field.text
+                    .toString(),
+            )
         }
 
     @Test
@@ -94,22 +78,22 @@ class AccountDeletionTest {
             profile.delete()
             advanceUntilIdle()
             assertEquals(DeletionStep.Code, profile.deletionStep)
-            assertEquals(listOf("ana@zoonk.test"), api.deletionCodesSent)
+            assertEquals(listOf("ana@zoonk.test"), api.confirmationCodesSent)
 
             api.deletionFailures += ApiException(ApiError.Unavailable, "ACCOUNT_DELETION_INVALID_OTP", 400)
-            profile.codeField.setTextAndPlaceCursorAtEnd("111111")
+            profile.code.field.setTextAndPlaceCursorAtEnd("111111")
             profile.delete()
             advanceUntilIdle()
-            assertEquals(AccountFailure.WrongCode, profile.deletionFailure)
+            assertEquals(AccountFailure.WrongCode, profile.code.failure)
             assertTrue(sessions.state.value is SessionState.SignedIn)
 
-            profile.codeField.setTextAndPlaceCursorAtEnd("111111")
+            profile.code.field.setTextAndPlaceCursorAtEnd("111111")
             profile.delete()
             advanceUntilIdle()
             assertTrue(api.deletions.isEmpty())
-            assertEquals(AccountFailure.WrongCode, profile.deletionFailure)
+            assertEquals(AccountFailure.WrongCode, profile.code.failure)
 
-            profile.codeField.setTextAndPlaceCursorAtEnd("123456")
+            profile.code.field.setTextAndPlaceCursorAtEnd("123456")
             profile.delete()
             advanceUntilIdle()
             assertEquals(listOf<String?>("123456"), api.deletions)
