@@ -37,7 +37,6 @@ vi.mock("@zoonk/ai/tasks/language/language-sentence-orders", async (importOrigin
 
 const TITLES = ["rent", "lease", "tenant", "landlord"] as const;
 
-/** Each lesson teaches a word of its own, its title. */
 function draftOf(title: string) {
   const draft = JSON.stringify(languageLessonDraft());
   return JSON.parse(draft.replaceAll("rent", title)) as ReturnType<typeof languageLessonDraft>;
