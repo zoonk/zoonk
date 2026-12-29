@@ -432,6 +432,22 @@ struct RemovedPage: View {
     .listBlock().rowInsets(.bottom, 4).listRowSeparator(.hidden)
   }
 
+  private var rules: AttributedString {
+    let sentence = String(
+      localized: "Something on it breaks <rules>our rules</rules>.", table: "People",
+      comment:
+        "Why Zoonk took somebody's page down. <rules></rules> links to what a page can't have.")
+    guard let open = sentence.range(of: "<rules>"), let close = sentence.range(of: "</rules>"),
+      open.upperBound <= close.lowerBound
+    else { return AttributedString(sentence) }
+    var link = AttributedString(sentence[open.upperBound..<close.lowerBound])
+    link.link = AccountLinks.pageRules
+    link.underlineStyle = .softLink
+    link.foregroundColor = Color(.foreground)
+    return AttributedString(sentence[..<open.lowerBound]) + link
+      + AttributedString(sentence[close.upperBound...])
+  }
+
   @ViewBuilder private var reason: some View {
     switch page.removedReason {
     case .impersonation:
@@ -442,8 +458,7 @@ struct RemovedPage: View {
       Text("Something on it is offensive.", tableName: "People", comment: "Reason for a review.")
     case .spam: Text("It looks like spam.", tableName: "People", comment: "Reason for a review.")
     case .other, nil:
-      Text(
-        "Something on it breaks our rules.", tableName: "People", comment: "Reason for a review.")
+      Text(rules)
     default: EmptyView()
     }
   }
