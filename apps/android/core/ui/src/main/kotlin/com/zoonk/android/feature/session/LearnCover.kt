@@ -57,7 +57,6 @@ import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.theme.ZoonkRadius
-import com.zoonk.android.ui.theme.balanced
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LessonIcon
@@ -83,7 +82,7 @@ data class CoverAction(
 @Composable
 fun LearnCover(
     cover: Cover,
-    action: CoverAction,
+    action: CoverAction?,
     modifier: Modifier = Modifier,
     second: CoverAction? = null,
     progress: Float? = null,
@@ -98,9 +97,9 @@ fun LearnCover(
             )
             Text(
                 cover.line,
-                Modifier.padding(top = if (wide) 8.dp else 4.dp),
+                Modifier.fillMaxWidth().padding(top = if (wide) 8.dp else 4.dp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = (if (wide) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium).balanced(),
+                style = if (wide) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
                 minLines = 2,
             )
         }
@@ -116,7 +115,7 @@ fun LearnCover(
                 ) {
                     words()
                     Spacer(Modifier.weight(1f).heightIn(min = 16.dp))
-                    CoverActions(action, second)
+                    if (action != null) CoverActions(action, second)
                 }
             }
         } else {
@@ -132,7 +131,7 @@ fun LearnCover(
                 Spacer(Modifier.height(16.dp))
                 words()
                 Spacer(Modifier.height(14.dp))
-                CoverActions(action, second)
+                if (action != null) CoverActions(action, second)
             }
         }
     }

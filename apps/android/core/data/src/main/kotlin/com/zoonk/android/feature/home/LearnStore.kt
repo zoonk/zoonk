@@ -28,6 +28,7 @@ import com.zoonk.api.models.LearnCover
 import com.zoonk.api.models.LessonReadiness
 import com.zoonk.api.models.MistakeListAvailability
 import com.zoonk.api.models.PickedStage
+import com.zoonk.api.models.Practice
 import com.zoonk.api.models.ResearchUploadRequest
 import com.zoonk.api.models.StudyWeek
 import kotlinx.coroutines.CoroutineScope
@@ -79,6 +80,11 @@ data class GoalMistakes(
 )
 
 interface LearnApi {
+    suspend fun practice(
+        session: AuthenticatedSession,
+        goalId: UUID?,
+    ): Practice
+
     suspend fun stage(
         session: AuthenticatedSession,
         goalId: UUID,
@@ -137,6 +143,11 @@ class LearnStore(
     val learn: Resource<LearnRead> =
         cache.resource(Audience.SignedIn, DOMAINS) { session ->
             session?.let { readLearn(it) }
+        }
+
+    val practice =
+        cache.keyed<UUID?, Practice>(Audience.SignedIn, DOMAINS + DataDomain.SavedLessons + DataDomain.SavedMindMaps) { session, goalId ->
+            session?.let { api.practice(it, goalId) }
         }
 
     val stages =

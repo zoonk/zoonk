@@ -90,12 +90,13 @@ fun StageEnd(
     exam: Boolean = false,
 ) {
     val play = celebrates() && !animationsOff()
-    val jump = remember(stage, play) { Animatable(if (play) 0f else 1f) }
+    val hop = play && !road.finishedAhead(stage)
+    val jump = remember(stage, hop) { Animatable(if (hop) 0f else 1f) }
     val count = remember(stage, play) { Animatable(if (play) 0f else 1f) }
     LaunchedEffect(jump, count) {
         if (play) {
             // The rig leaves at frame 5 and lands at frame 15, at 24 frames per second.
-            jump.animateTo(1f, tween(417, delayMillis = 208, easing = ZoonkMotion.EaseSwing))
+            if (hop) jump.animateTo(1f, tween(417, delayMillis = 208, easing = ZoonkMotion.EaseSwing))
             count.animateTo(1f, tween(ZoonkMotion.FILL_MILLIS, easing = ZoonkMotion.EaseOut))
         }
     }

@@ -43,7 +43,6 @@ import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.brands.mark
-import com.zoonk.android.feature.home.LearnRead
 import com.zoonk.android.feature.missions.celebrate
 import com.zoonk.android.feature.onboarding.CreatedGoals
 import com.zoonk.android.feature.onboarding.OnboardingStore
@@ -173,8 +172,7 @@ fun GoalSwitcher(
         return
     }
 
-    val home by app.home.learn.collectShown()
-    val progress = (home.value as? LearnRead.Day)?.learn?.takeIf { it.goal.id == selected?.id }?.progress
+    val progress = learner.progress?.takeIf { selected != null && selected.id == learner.activeGoalId }
     val unselected =
         if (followed.isNotEmpty() || learner.waitingGoals.isNotEmpty()) {
             R.string.goal_switcher_your_goals

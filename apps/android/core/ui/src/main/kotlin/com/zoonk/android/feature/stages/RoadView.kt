@@ -10,7 +10,7 @@ fun com.zoonk.api.models.Road.toRoad(
     val marks =
         buildList {
             for (stage in stages) {
-                add(RoadMark(stage.number, stage.title))
+                add(RoadMark(stage.number, stage.title, done = stage.state == StageState.DONE))
                 stage.closer?.let {
                     val kind =
                         when (it.kind) {
@@ -18,7 +18,7 @@ fun com.zoonk.api.models.Road.toRoad(
                             StageCloser.Kind.TRICKSTER -> RoadCloser.Trickster
                             StageCloser.Kind.UNKNOWN_DEFAULT_OPEN_API -> null
                         }
-                    if (kind != null) add(RoadMark(stage.number, stage.title, kind))
+                    if (kind != null) add(RoadMark(stage.number, stage.title, kind, done = it.state == StageCloser.State.DONE))
                 }
             }
         }

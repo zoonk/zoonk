@@ -20,13 +20,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
@@ -70,43 +68,6 @@ fun examDayText(day: ExamDay): String {
     val start = day.startTime ?: return date
     val time = formatTimeOfDay(LocalTime.parse(start), locale, DateFormat.is24HourFormat(LocalContext.current))
     return stringResource(R.string.exam_day_time, date, time)
-}
-
-/** What the moment says under its title; null when it has nothing to add, such as no study yet on the day before. */
-@Composable
-fun examMomentWords(moment: ExamMoment): AnnotatedString? =
-    when (moment.stage) {
-        ExamMoment.Stage.UNKNOWN_DEFAULT_OPEN_API -> null
-        ExamMoment.Stage.DAY_BEFORE, ExamMoment.Stage.EXAM_DAY -> workLine(moment)
-        ExamMoment.Stage.AFTER_EXAM -> stringResource(R.string.exam_add_result_detail)
-    }?.let(::AnnotatedString)
-
-/** "12 days of study and 3 mock exams done.", saying only what was done: a zero would read as a shortfall the night before. */
-@Composable
-private fun workLine(moment: ExamMoment): String? {
-    val days = moment.sessionsDone.toInt()
-    val mocks = moment.mocksTaken.toInt()
-    return when {
-        days > 0 && mocks > 0 -> {
-            stringResource(
-                R.string.exam_work_days_and_mocks,
-                pluralStringResource(R.plurals.exam_days, days, days),
-                pluralStringResource(R.plurals.exam_mocks, mocks, mocks),
-            )
-        }
-
-        days > 0 -> {
-            pluralStringResource(R.plurals.exam_work_days, days, days)
-        }
-
-        mocks > 0 -> {
-            pluralStringResource(R.plurals.exam_work_mocks, mocks, mocks)
-        }
-
-        else -> {
-            null
-        }
-    }
 }
 
 /** What's ticked of [items], kept above the panes where unfolding moves the checklist to another one. */

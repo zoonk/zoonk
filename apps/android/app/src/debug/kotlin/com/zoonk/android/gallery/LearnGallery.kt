@@ -80,10 +80,10 @@ private fun road(
                         12 -> "Portraits in daylight"
                         else -> "Light and shadow"
                     }
-                add(RoadMark(n.toLong(), title))
+                add(RoadMark(n.toLong(), title, done = finished || n < stage || (n == stage && closer != null)))
                 if (n % 3 == 0) {
                     val name = if (closer == RoadCloser.Call) call.title else fight.title
-                    add(RoadMark(n.toLong(), name, closer ?: RoadCloser.Trickster))
+                    add(RoadMark(n.toLong(), name, closer ?: RoadCloser.Trickster, done = finished || n < stage))
                 }
             }
         }

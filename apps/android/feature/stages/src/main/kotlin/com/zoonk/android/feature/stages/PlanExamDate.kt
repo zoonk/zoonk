@@ -140,7 +140,7 @@ internal fun ExamDateRow(
 }
 
 @Composable
-private fun examDateValue(examDate: PathExamDate): String {
+internal fun examDateValue(examDate: PathExamDate): String {
     val date = examDate.date?.toJavaLocalDate() ?: return stringResource(R.string.plan_exam_date_not_set)
     val written = formatDate(date, currentLocale(), if (examDate.namedMonth) DateStyle.MonthShort else DateStyle.Short)
     return if (examDate.estimated) stringResource(R.string.plan_date_estimate, written) else written

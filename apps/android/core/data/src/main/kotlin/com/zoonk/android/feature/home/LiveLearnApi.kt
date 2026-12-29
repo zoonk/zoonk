@@ -9,6 +9,7 @@ import com.zoonk.api.models.Learn
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.LessonReadiness
 import com.zoonk.api.models.PlanWatch
+import com.zoonk.api.models.Practice
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.util.UUID
@@ -17,6 +18,11 @@ import kotlin.time.Instant
 class LiveLearnApi(
     private val api: ApiClients,
 ) : LearnApi {
+    override suspend fun practice(
+        session: AuthenticatedSession,
+        goalId: UUID?,
+    ): Practice = perform { api.clients(session).goalPath.getPractice(goalId) }
+
     override suspend fun stage(
         session: AuthenticatedSession,
         goalId: UUID,

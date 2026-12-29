@@ -90,7 +90,7 @@ class LearnTicksWindowTest {
                 tools = emptyList(),
             )
         open(learnResponse("mid-stage").copy(cover = com.zoonk.api.models.LearnCover.EXAM_DAY, exam = moment))
-        rule.onNodeWithText(appString(R.string.exam_see_exam)).performClick()
+        rule.onNodeWithText(appString(R.string.exam_see_checklist)).performClick()
         staysTicked(appString(R.string.exam_checklist_documents), appString(R.string.exam_checklist_black_pen))
     }
 

@@ -68,6 +68,7 @@ data class RoadMark(
     val stage: Long,
     val title: String,
     val closer: RoadCloser? = null,
+    val done: Boolean = false,
 )
 
 data class Road(
@@ -77,7 +78,9 @@ data class Road(
     val goal: String,
     val reachesGoal: Boolean,
     val days: String? = null,
-)
+) {
+    fun finishedAhead(stage: Long): Boolean = current < 0 || marks.getOrNull(current)?.let { it.stage < stage } == true
+}
 
 @Composable
 fun StageRoad(
@@ -96,13 +99,21 @@ internal class RoadLayout(
     width: Dp,
     selectedStage: Long?,
     large: Boolean,
-    story: Boolean = false,
+    fromStage: Long? = null,
 ) {
+    private val story = fromStage != null
     val onRoad = road.marks.getOrNull(road.current)?.closer != null
     val atGoal = road.reachesGoal && road.current == road.marks.size
     val selected = road.marks.indexOfFirst { it.stage == selectedStage && it.closer == null }
-    private val focus = if (selected >= 0) place(selected) else road.current
-    private val anchor = if (selected >= 0 || width >= 640.dp || (story && !onRoad && !large)) width / 2 else width * 0.42f
+    private val from = road.marks.indexOfFirst { it.stage == fromStage && it.closer == null }
+    val finished = if (fromStage != null && road.finishedAhead(fromStage)) from else -1
+    private val focus =
+        when {
+            finished >= 0 -> place(finished)
+            selected >= 0 -> place(selected)
+            else -> road.current
+        }
+    private val anchor = if (selected >= 0 || finished >= 0 || width >= 640.dp || (story && !onRoad && !large)) width / 2 else width * 0.42f
     private val step =
         when {
             large -> (width * 0.23f).coerceIn(72.dp, 86.dp)
@@ -115,13 +126,14 @@ internal class RoadLayout(
     fun x(index: Int): Dp = anchor + step * (place(index) - focus)
 
     val here = anchor + step * (road.current - focus)
+    val travel = if (from >= 0 && finished < 0) here - x(from) else 0.dp
     val target = if (large) 68.dp else 48.dp
     val dots = !road.reachesGoal || x(road.marks.size) > width - target / 2
     val flag = if (dots) width - target / 2 else x(road.marks.size)
     val end = if (dots) flag - 40.dp else flag
     val start = if (road.marks.firstOrNull()?.stage == 1L) x(0) else null
 
-    fun visible(travel: Dp) =
+    fun visible() =
         road.marks.indices.filter {
             x(it) + maxOf(travel, 0.dp) >= target / 2 && x(it) + minOf(travel, 0.dp) <= end - target / 2 - 4.dp
         }
@@ -146,10 +158,9 @@ internal fun RoadStrip(
     val direction = if (rtl) -1f else 1f
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val width = maxWidth
-        val layout = remember(road, width, selectedStage, large, story) { RoadLayout(road, width, selectedStage, large, story) }
+        val layout = remember(road, width, selectedStage, large, fromStage) { RoadLayout(road, width, selectedStage, large, fromStage) }
         val half = layout.target / 2
-        val from = road.marks.indexOfFirst { it.stage == fromStage && it.closer == null }
-        val travel = if (from >= 0) layout.here - layout.x(from) else 0.dp
+        val travel = layout.travel
         val landed by remember(jump) { derivedStateOf { jump() >= 1f } }
         val feet = if (large) 32.dp else 24.dp
         val below = half + 8.dp
@@ -163,7 +174,7 @@ internal fun RoadStrip(
                     132.dp
                 }
             ) + (half - 24.dp) * 2
-        val marks = remember(layout, travel) { layout.visible(travel) }
+        val marks = remember(layout) { layout.visible() }
         val slide = { travel * (1f - jump()) }
         Column {
             Box(
@@ -174,6 +185,8 @@ internal fun RoadStrip(
                     val mark = road.marks[index]
                     val chosen = index == layout.selected
                     val current = index == road.current
+                    val finished = index == layout.finished
+                    val done = mark.done
                     val name =
                         when (mark.closer) {
                             RoadCloser.Call -> stringResource(R.string.story_road_call, mark.stage)
@@ -183,7 +196,7 @@ internal fun RoadStrip(
                     val suffix =
                         when {
                             current -> stringResource(R.string.plan_you_are_here_suffix)
-                            index < road.current -> stringResource(R.string.plan_done_suffix)
+                            done -> stringResource(R.string.plan_done_suffix)
                             else -> ""
                         }
                     val position =
@@ -201,7 +214,7 @@ internal fun RoadStrip(
                         position.roadTarget(name + suffix, chosen, onMark?.let { { it(mark) } }),
                         contentAlignment = Alignment.Center,
                     ) {
-                        RoadSymbol(mark, index < road.current, current && landed, chosen, large)
+                        RoadSymbol(mark, (current && landed) || finished, chosen, large)
                     }
                 }
                 Box(
@@ -230,7 +243,7 @@ internal fun RoadStrip(
                             buddy,
                             if (tall) 144.dp else 84.dp,
                             expression = BuddyExpression.Happy,
-                            reaction = if (story) ActReaction(BuddyAct.Hop) else null,
+                            reaction = if (story && layout.finished < 0) ActReaction(BuddyAct.Hop) else null,
                         )
                     }
                 }
@@ -310,16 +323,18 @@ private fun Modifier.roadTarget(
 @Composable
 fun RoadSymbol(
     mark: RoadMark,
-    done: Boolean,
     current: Boolean,
     chosen: Boolean,
     large: Boolean,
+    inList: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
+    val done = mark.done
     val closer = mark.closer
     val active = current || chosen
     val size =
         when {
+            inList -> if (large && closer == null) 56.dp else 36.dp
             closer != null -> if (current) 48.dp else 40.dp
             active -> if (large) 64.dp else 44.dp
             else -> if (large) 56.dp else 36.dp
@@ -345,10 +360,10 @@ fun RoadSymbol(
             .then(outline),
         contentAlignment = Alignment.Center,
     ) {
-        val fade = Modifier.alpha(if (done) 0.4f else 1f)
+        val fade = Modifier.alpha(if (done && !inList) 0.4f else 1f)
         when {
             closer == RoadCloser.Trickster -> {
-                Trickster(fade.size(size - 4.dp), face = true)
+                Trickster(fade.size(size - if (inList) 8.dp else 4.dp), face = true)
             }
 
             closer == RoadCloser.Call -> {
@@ -360,16 +375,25 @@ fun RoadSymbol(
             }
 
             else -> {
-                val style = if (active) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall
-                Text(
-                    formatNumber(mark.stage.toDouble(), currentLocale()),
-                    Modifier.padding(horizontal = 2.dp),
-                    style = style.withTabularFigures().copy(fontWeight = FontWeight.SemiBold),
-                    color = if (current) colors.background else colors.onSurface,
-                    maxLines = 1,
-                    autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = style.fontSize),
-                )
+                RoadNumber(mark.stage, active, current)
             }
         }
     }
+}
+
+@Composable
+fun RoadNumber(
+    number: Long,
+    active: Boolean = false,
+    current: Boolean = false,
+) {
+    val style = if (active) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall
+    Text(
+        formatNumber(number.toDouble(), currentLocale()),
+        Modifier.padding(horizontal = 2.dp),
+        style = style.withTabularFigures().copy(fontWeight = FontWeight.SemiBold),
+        color = if (current) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface,
+        maxLines = 1,
+        autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = style.fontSize),
+    )
 }

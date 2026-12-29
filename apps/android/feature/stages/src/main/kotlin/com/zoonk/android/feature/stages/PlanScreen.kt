@@ -63,6 +63,7 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.characters.look
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.GenerationWait
 import com.zoonk.android.ui.components.GoalBox
 import com.zoonk.android.ui.components.LearnKind
@@ -72,6 +73,7 @@ import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.StopsLine
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.iconButtonEdge
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.BeforeFold
 import com.zoonk.android.ui.scaffold.BottomBar
@@ -397,6 +399,7 @@ private fun PlanTitleWithGoalMenu(
 
     PageTitleRow(stringResource(R.string.plan_title), verticalAlignment = Alignment.CenterVertically) {
         GoalMenu(
+            modifier = Modifier.iconButtonEdge(ButtonEdge.End),
             goal = goal,
             atGoalLimit = viewModel.resumeFailure == ResumeFailure.GoalLimit,
             isSaving = isSaving,

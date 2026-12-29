@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.home
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -12,12 +11,7 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.CountingApi
 import com.zoonk.android.data.FakeSession
-import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.settle
-import com.zoonk.android.data.waitFor
-import com.zoonk.android.feature.mock.LiveMockApi
-import com.zoonk.android.feature.mock.MockStore
-import com.zoonk.android.feature.session.fixture
 import com.zoonk.android.feature.stages.learnerSummary
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.models.LearnerSummaryGoal
@@ -32,35 +26,43 @@ import org.junit.runner.RunWith
 import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
-class LearnMockReadsTest {
+class PracticeReadsTest {
     @get:Rule
     val rule = createComposeRule()
 
-    private val api = CountingApi(mapOf(MOCKS to fixture("mock-options", "goalId" to GOAL.toString()).toString()))
+    private val api =
+        CountingApi(
+            mapOf(
+                PRACTICE to
+                    """
+                    {"goalId":"$GOAL","mock":{"minutes":120},"mistakes":{"count":4},
+                     "calls":null,"lessons":{"count":9},"mindMaps":{"count":2}}
+                    """,
+            ),
+        )
 
     @After
     fun stop() = api.close()
 
     @Test
-    fun practiceAndTheExamPageReadAGoalsMocksOnce() {
+    fun returningToPracticeReusesOneReadForAllCounts() {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val cache = AppCache(FakeSession(AuthenticatedSession(ANA, "token-a", "local-a")), scope)
-        val mocks = MockStore(LiveMockApi(api.clients), cache)
-        var examPage by mutableStateOf(false)
-
+        val learn = LearnStore(LiveLearnApi(api.clients), cache, scope, timeZone = { "UTC" })
+        var showing by mutableStateOf(true)
         rule.setContent {
             ZoonkTheme {
-                Column {
-                    LearnPracticeRows(true, mocks.practiceMocks(GOAL), speaking = false, lessons = false, navigate = {})
-                    if (examPage) mocks.options[GOAL].collectShown()
-                }
+                if (showing) PracticeRows(learn.practice[GOAL], navigate = {})
             }
         }
-        rule.waitFor { api.requests(MOCKS) == 1 }
-        rule.runOnIdle { examPage = true }
-        rule.settle(mocks.options[GOAL])
+        rule.settle(learn.practice[GOAL])
+        rule.runOnIdle { showing = false }
+        rule.waitForIdle()
+        rule.runOnIdle { showing = true }
+        rule.settle(learn.practice[GOAL])
 
-        assertEquals(1, api.requests(MOCKS))
+        assertEquals(1, api.requests(PRACTICE))
+        assertEquals(0, api.requests(MOCKS))
         assertEquals(0, api.requests(MISTAKES))
     }
 
@@ -77,7 +79,6 @@ class LearnMockReadsTest {
                 GoalAtRestPage(
                     PAUSED_EXAM,
                     activeGoals = {},
-                    lessons = true,
                     viewModel,
                     PaddingValues(),
                     navigate = {},
@@ -86,12 +87,14 @@ class LearnMockReadsTest {
         }
         rule.waitForIdle()
 
+        assertEquals(0, api.requests(PRACTICE))
         assertEquals(0, api.requests(MOCKS))
         assertEquals(0, api.requests(MISTAKES))
     }
 
     private companion object {
         val GOAL: UUID = UUID.fromString("5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d00")
+        const val PRACTICE = "/practice"
         val MOCKS = "/goals/$GOAL/mocks"
         const val MISTAKES = "/me/mistakes"
         val PAUSED_EXAM =
