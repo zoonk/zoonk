@@ -103,9 +103,6 @@
     "Sounds" : {
       "comment" : "Switch for the lessons' sounds"
     },
-    "Try again" : {
-      "comment" : "Retries loading a settings page"
-    },
     "Undo" : {
       "comment" : "Undoes a change to what Zoonk remembers about the learner"
     },
