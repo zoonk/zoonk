@@ -24,11 +24,15 @@ export function TwoToneName({ name }: { name: string }) {
     return name;
   }
 
-  const second = words.slice(cut.at).join(" ");
-  const fillsLine = !second.includes(" ") && second.length >= FILLS_A_LINE;
   const lastKept = words.slice(0, cut.at).findLastIndex((word) => !JOINING_WORD.test(word));
+  const start = lastKept === -1 ? cut.at : lastKept + 1;
+  const lastWord = words.at(-1) ?? "";
 
-  const at = fillsLine || lastKept === -1 ? cut.at : lastKept + 1;
+  const fillsLine =
+    lastWord.length >= FILLS_A_LINE &&
+    words.slice(start, -1).every((word) => JOINING_WORD.test(word));
+
+  const at = fillsLine ? words.length - 1 : start;
 
   return (
     <>

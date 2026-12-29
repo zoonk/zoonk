@@ -6744,7 +6744,7 @@ msgstr "Preguntas de un simulacro para repasar, empezando por la que respondiste
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.mJ1RkV"
 msgid "Feedback on <em>your essays.</em>"
-msgstr "Comentarios <em>sobre tus redacciones.</em>"
+msgstr "Comentarios en <em>tus redacciones.</em>"
 
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.u6nhQt"
