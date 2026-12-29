@@ -16,6 +16,7 @@ import { LessonContext } from "../_components/lesson-step-text";
 import { type DrawnBoardStep } from "../_utils/drawn-steps";
 import { exerciseDraft } from "../_utils/lesson-place";
 import { useBoardBeat, useIsOnBoard } from "../board-beat";
+import { BoardResult } from "../feedback/board-result";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type LessonStepViewProps } from "../steps/lesson-step-view-props";
 import { useCheckWhenAnswered } from "../use-check-when-answered";
@@ -135,7 +136,7 @@ function DrawnBoard({
   const interaction = usePlayerInteractionState();
   const checkWhenAnswered = useCheckWhenAnswered(answer !== undefined);
 
-  const { fields, prompt } = step.content;
+  const { check, fields, prompt } = step.content;
   const { endings } = fields.drawn;
   const situations = getSituations(fields);
 
@@ -264,6 +265,10 @@ function DrawnBoard({
           );
         })}
       </div>
+
+      {isOnBoard && "explanation" in check && (
+        <BoardResult isShown={!asked} line={check.explanation} />
+      )}
 
       <p aria-live="polite" className="sr-only">
         {missed && asked?.why}
