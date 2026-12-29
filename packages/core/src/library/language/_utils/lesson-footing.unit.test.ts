@@ -260,4 +260,24 @@ describe("a beginner's wrong options", () => {
 
     expect(morning?.distractors.map((tile) => tile.toLowerCase())).not.toContain("gut");
   });
+
+  it("keep a Japanese name and its ending in one tile, as the lesson's lines do", () => {
+    const lesson = cleanWrittenLanguageLesson({
+      content: thirdLesson({
+        conversation: null,
+        moments: [],
+        names: null,
+        sentences: [
+          line({ sentence: "さとうです", translation: "Sou Sato" }),
+          line({ sentence: "こんにちは、 たなかさん", translation: "Olá, Tanaka" }),
+        ],
+        tip: { steps: [tipStep("さとうです"), tipStep("こんにちは")], title: "Quem é você" },
+        words: [card("さとうです", "sou Sato"), card("こんにちは", "olá")],
+        writing: null,
+      }),
+      inputs: { ...PLACE, targetLanguage: "ja", writerInput: THIRD },
+    });
+
+    expect(lesson?.sentences.at(-1)?.distractors).toStrictEqual(["さとうです"]);
+  });
 });

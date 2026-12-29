@@ -40,19 +40,14 @@ function toTiles(text: string): string[] {
     .filter(Boolean);
 }
 
-/** A word taught in a script without spaces is one tile, as it is in the lesson's lines. */
-function toWordTiles(word: string): string[] {
-  return NO_SPACE_SCRIPT.test(word) && !word.includes(" ")
-    ? [trimPunctuation(word)].filter(Boolean)
-    : toTiles(word);
-}
-
-/** A name and its ending ("さくらです") are one tile too: the ending alone is a word nobody taught. */
-const NAME_AND_ENDING = 2;
-
-function toLineTiles(line: string): string[] {
-  const tiles = toTiles(line);
-  return tiles.length <= NAME_AND_ENDING ? toWordTiles(line) : tiles;
+/**
+ * A beginner's lines have spaces between words in every script, so text without any is one tile: a
+ * segmenter would cut "さとうです" into pieces nobody taught.
+ */
+function toBeginnerTiles(text: string): string[] {
+  return NO_SPACE_SCRIPT.test(text) && !text.trim().includes(" ")
+    ? [trimPunctuation(text)].filter(Boolean)
+    : toTiles(text);
 }
 
 function toLearnerTiles(text: string): string[] {
@@ -66,7 +61,7 @@ function pickTiles({
   answer,
   candidates,
   names,
-  split = toTiles,
+  split = toBeginnerTiles,
 }: {
   alsoRight?: Texts;
   answer: string;
@@ -181,7 +176,7 @@ function pickReplies({
 
 function listTiles({ lines, words }: { lines: Texts; words: Texts }): string[] {
   return uniqueBy(
-    [...words.flatMap((word) => toWordTiles(word)), ...lines.flatMap((line) => toLineTiles(line))],
+    [...words, ...lines].flatMap((text) => toBeginnerTiles(text)),
     (tile) => normalizeDistractorKey(tile),
   );
 }
