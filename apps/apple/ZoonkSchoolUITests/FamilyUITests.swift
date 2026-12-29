@@ -51,10 +51,7 @@ struct FamilyUITests {
     let field = app.textViews["Your message"].firstMatch
     try #require(field.waitForExistence(timeout: 10))
     // The cursor is there already.
-    field.typeText("Ava left her jacket in the classroom.")
-    // On a busy machine the keyboard comes up after the words, and lifts the button away from a tap.
-    _ = app.keyboards.firstMatch.waitForExistence(timeout: 10)
-    waitUntilStill(app.buttons["Send"].firstMatch)
+    field.type("Ava left her jacket in the classroom.")
     try press("Send")
     try find("The school keeps these messages.")
     try find("Ava left her jacket in the classroom.")
@@ -70,7 +67,7 @@ struct FamilyUITests {
     try press("Add an allergy or a medicine")
     let field = app.textViews["What should everyone know?"].firstMatch
     try #require(field.waitForExistence(timeout: 10))
-    field.typeText("Peanut allergy")
+    field.type("Peanut allergy")
     try press("Tell the office")
     try find("Peanut allergy")
     #expect(app.buttons["Undo"].firstMatch.waitForExistence(timeout: 5))
@@ -192,14 +189,6 @@ struct FamilyUITests {
     try #require(child.waitForExistence(timeout: 30))
     if !child.isHittable { app.swipeUp() }
     child.tap()
-  }
-
-  private func waitUntilStill(_ element: XCUIElement) {
-    var last = CGRect.null
-    for _ in 0..<20 where element.frame != last {
-      last = element.frame
-      Thread.sleep(forTimeInterval: 0.5)
-    }
   }
 
   private func text(_ words: String) -> XCUIElement {

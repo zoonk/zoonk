@@ -54,7 +54,7 @@ struct ZoonkSchoolUITests {
 
     let code = app.textFields["Your class’s code"]
     try #require(code.waitForExistence(timeout: 10))
-    code.typeText("k7m-2qp")
+    code.type("k7m-2qp")
     try #require(app.buttons["7"].waitForExistence(timeout: 10))
     look("enter-2-numbers")
     app.buttons["7"].tap()
@@ -82,14 +82,14 @@ struct ZoonkSchoolUITests {
 
     let address = app.textFields["What’s your email?"]
     try #require(address.waitForExistence(timeout: 10))
-    address.typeText("ava@uni.example")
+    address.type("ava@uni.example")
     look("email-2-address")
     try press("Send me a code")
 
     let code = app.textFields["Your code"]
     try #require(code.waitForExistence(timeout: 10))
     look("email-3-code")
-    code.typeText("123456")
+    code.type("123456")
     try #require(app.staticTexts["Which school?"].waitForExistence(timeout: 10))
     look("email-4-schools")
     try press("Riverbend School")
@@ -105,16 +105,16 @@ struct ZoonkSchoolUITests {
 
     let address = app.textFields["Which email does the school have for you?"]
     try #require(address.waitForExistence(timeout: 10))
-    address.typeText("Rosa")
+    address.type("Rosa")
     try press("Send me a code")
     try verdict("Write an email address.")
-    address.typeText("@example.com")
+    address.type("@example.com")
     try press("Send me a code")
 
     let code = app.textFields["Your code"]
     try #require(code.waitForExistence(timeout: 10))
     look("enter-5-family-code")
-    code.typeText("123456")
+    code.type("123456")
     #expect(app.staticTexts["Ava"].waitForExistence(timeout: 10))
     look("today-family")
   }
@@ -125,14 +125,14 @@ struct ZoonkSchoolUITests {
     let email = app.textFields["Email"]
     try #require(email.waitForExistence(timeout: 30))
     email.tap()
-    email.typeText("grace@example.com")
+    email.type("grace@example.com")
     try press("Continue")
 
     let code = app.textFields["Code from the email"]
     try #require(code.waitForExistence(timeout: 10))
-    code.typeText("111111")
+    code.type("111111")
     try verdict("That code isn’t right. Try again.")
-    code.typeText("123456")
+    code.type("123456")
     try #require(app.tabBars.buttons["Classes"].waitForExistence(timeout: 10))
     look("today-teacher")
 
@@ -345,7 +345,7 @@ struct ZoonkSchoolUITests {
     let message = app.textViews["Message"].firstMatch
     try #require(message.waitForExistence(timeout: 10))
     message.tap()
-    message.typeText("The timetable is empty.")
+    message.type("The timetable is empty.")
     look("help")
     try press("Send message")
     #expect(app.staticTexts["Thanks! We got your message."].waitForExistence(timeout: 10))
@@ -454,7 +454,7 @@ struct ZoonkSchoolUITests {
     try waitUntil("a field to write in") { field.exists || box.exists }
     let shown = field.exists ? field : box
     shown.tap()
-    shown.typeText(words)
+    shown.type(words)
     try press("Check")
   }
 
