@@ -12,6 +12,7 @@ import { toReviewProblems } from "../quality/lesson-review-problems";
 import { listChatProblems } from "./_utils/language-lesson-activities";
 import { listDigitTileScreens, listLanguageReviewScreens } from "./_utils/language-review-screens";
 import {
+  listBareSignProblems,
   listFirstLessonProblems,
   listLongCueProblems,
   listLongLineProblems,
@@ -21,6 +22,7 @@ import {
   listUnusedWordProblems,
 } from "./_utils/lesson-footing";
 import { listLessonScriptProblems } from "./_utils/lesson-script";
+import { listWordingProblems } from "./_utils/wording-problems";
 import {
   type LanguageLessonDraft,
   cleanWrittenLanguageLesson,
@@ -85,7 +87,9 @@ function findBlockingProblems(draft: LanguageLessonDraft): LessonProblem[] {
 /** Worth asking the writer for once, and never a reason to hold a lesson back. */
 function findShapeProblems({ inputs, lesson }: LanguageLessonDraft): LessonProblem[] {
   return [
+    ...listBareSignProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
     ...listNameProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
+    ...listWordingProblems({ content: lesson, place: readLessonPlace(inputs) }),
     ...listLongCueProblems(lesson),
     ...listLongLineProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
     ...listChatProblems({ content: lesson, targetLanguage: inputs.targetLanguage }),

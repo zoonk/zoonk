@@ -1,8 +1,14 @@
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
+import { type ShownWording } from "@zoonk/ai/tasks/language/language-lesson-inputs";
 import { NO_SPACE_SCRIPT, segmentWords, stripPunctuation } from "@zoonk/utils/string";
 
 /** What the chapter's earlier lessons showed, given to the writer and checked against its lines. */
-export type ChapterForms = { chapterLines?: readonly string[]; chapterWords?: readonly string[] };
+export type ChapterForms = {
+  chapterLines?: readonly string[];
+  chapterWording?: readonly ShownWording[];
+  chapterWords?: readonly string[];
+  theirLines?: readonly string[];
+};
 
 /** "Gut, danke. Und Ihnen?" shows three things people also say apart. */
 const PHRASE_END = /(?<=[.,;!?。、，；！？؟،؛।])\s*/u;
@@ -19,6 +25,14 @@ const NO_SPACE_GAP = new RegExp(
 function normalizeForm(text: string): string {
   const spaced = text.normalize("NFC").toLowerCase().replaceAll(/[-–/]/gu, " ");
   return stripPunctuation(spaced).replaceAll(/\s+/gu, " ").replaceAll(NO_SPACE_GAP, "").trim();
+}
+
+/** The phrases of a line, each as `normalizeForm` spells it: "Bye, Marko" is "bye" and "marko". */
+export function splitPhrases(line: string): string[] {
+  return line
+    .split(PHRASE_END)
+    .map((phrase) => normalizeForm(phrase))
+    .filter(Boolean);
 }
 
 /** Korean, Turkish or Finnish write an ending on to a name, so what follows one is read apart. */

@@ -31,7 +31,13 @@ const LINE_LENGTHS: Record<LanguageLessonStage, { said: number; tiles: number }>
   proficient: { said: 8, tiles: 6 },
 };
 
-const MAX_SCREENS = { first: 14, later: 17 };
+/**
+ * The course's first line is hello and a name, whole, whatever the polite hello takes ("Добар дан, ја
+ * сам Ана"), and the learner says it with the line in view.
+ */
+const OPENING_LINE = { said: 5, tiles: 5 };
+
+const MAX_SCREENS = { first: 15, later: 17 };
 
 export type LanguageLessonStageRules = {
   /** The most words a line said out loud has. */
@@ -84,7 +90,7 @@ export function readStageRules({
   const stage = readStage({ firstLesson, level });
   const lesson = firstLesson ?? FIRST_LESSONS;
   const picksWrongOptions = stage === "first" || stage === "basic";
-  const { said, tiles } = LINE_LENGTHS[stage];
+  const { said, tiles } = firstLesson === 1 ? OPENING_LINE : LINE_LENGTHS[stage];
 
   const romanize =
     usesNonLatinScript(targetLanguage) && getReadingScripts(targetLanguage).length === 0;

@@ -969,6 +969,20 @@ describe(writeLanguageLessonDraft, () => {
 
     await expect(writeInChapter(opening.id, 1, uniqueDraft())).resolves.toMatchObject({
       chapterLines: draft.sentences.map(({ sentence }) => sentence),
+      chapterWording: [
+        ...draft.words.map(({ pronunciation, translation, word }) => ({
+          pronunciation,
+          romanization: null,
+          text: word,
+          translation,
+        })),
+        ...draft.sentences.map(({ explanation, sentence, translation }) => ({
+          explanation,
+          romanization: null,
+          text: sentence,
+          translation,
+        })),
+      ],
       chapterWords: words,
       firstLesson: 2,
       knownWords: [],

@@ -1,8 +1,11 @@
 import "server-only";
 import { type LanguageLessonParams } from "@zoonk/ai/tasks/language/language-lesson";
+import { type ShownWording } from "@zoonk/ai/tasks/language/language-lesson-inputs";
 import { FIRST_LESSONS } from "@zoonk/ai/tasks/language/language-lesson-stage";
 import { db, matching, tables } from "@zoonk/db";
 import { formatLevels } from "../../../language/levels/skill-level-rules";
+import { CURRENT_STEPS } from "../../lessons/lesson-versions";
+import { safeParseStepContent } from "../../steps/contract/step-contract";
 import { ALPHABET_IDENTITY_PREFIX } from "../alphabet/alphabet-identity";
 import { isSceneLesson } from "../scene-lesson-identity";
 
@@ -60,6 +63,11 @@ async function findPlacement({ homeChapter, id }: LessonRow) {
 
 type Placement = Awaited<ReturnType<typeof findPlacement>>;
 
+/** Where a row's lesson sits in the chapter. */
+function positionOf(row: { lesson: { chapters: { position: number }[] } }): number {
+  return row.lesson.chapters[0]?.position ?? -1;
+}
+
 /** What the chapter's earlier lessons taught and showed, the only earlier forms a beginner builds with. */
 async function findChapterForms({
   lesson,
@@ -71,45 +79,90 @@ async function findChapterForms({
   const chapterId = placement?.chapterId ?? lesson.homeChapter?.id;
 
   if (!chapterId) {
-    return { chapterLines: [], knownReadings: [], lastWords: [] };
+    return {
+      chapterLines: [],
+      chapterWording: [],
+      knownReadings: [],
+      lastWords: [],
+      theirLines: [],
+    };
   }
 
   const before = placement ? { position: { lt: placement.position } } : {};
   const earlier = { lesson: { chapters: { chapterId, ...before } }, lessonId: { ne: lesson.id } };
 
-  const [words, sentences] = await Promise.all([
+  const chapterPosition = {
+    columns: {},
+    with: { chapters: { columns: { position: true }, where: { chapterId } } },
+  } as const;
+
+  const [words, sentences, replies] = await Promise.all([
     db.query.lessonWords.findMany({
       limit: MAX_KNOWN_WORDS,
       // oxlint-disable-next-line zoonk/ordered-sort -- A related table's column can't be in a list.
       orderBy: { lesson: { createdAt: "asc" }, position: "asc" },
       where: earlier,
       with: {
-        lesson: {
-          columns: {},
-          with: { chapters: { columns: { position: true }, where: { chapterId } } },
-        },
+        lesson: chapterPosition,
         word: { columns: { readingKey: true, romanization: true, word: true } },
       },
     }),
     db.query.lessonSentences.findMany({
-      columns: {},
+      columns: { explanation: true, translation: true },
       limit: MAX_KNOWN_WORDS,
       // oxlint-disable-next-line zoonk/ordered-sort -- A related table's column can't be in a list.
       orderBy: { lesson: { createdAt: "asc" }, position: "asc" },
       where: earlier,
-      with: { sentence: { columns: { sentence: true } } },
+      with: {
+        lesson: chapterPosition,
+        sentence: { columns: { romanization: true, sentence: true } },
+      },
+    }),
+    db.query.steps.findMany({
+      columns: { content: true },
+      limit: MAX_KNOWN_WORDS,
+      // oxlint-disable-next-line zoonk/ordered-sort -- A related table's column can't be in a list.
+      orderBy: { lesson: { createdAt: "asc" }, position: "asc" },
+      where: { ...earlier, ...CURRENT_STEPS, kind: "reply" },
+      with: { lesson: chapterPosition },
     }),
   ]);
 
-  const positionOf = (row: (typeof words)[number]) => row.lesson.chapters[0]?.position ?? -1;
+  // A turn's thread ends on what the other person has just said.
+  const theirs = replies
+    .toSorted((one, other) => positionOf(one) - positionOf(other))
+    .flatMap(({ content }) => {
+      const parsed = safeParseStepContent("reply", content);
+      return parsed.success ? (parsed.data.thread.at(-1)?.text ?? []) : [];
+    });
+
   const lastPosition = Math.max(...words.map((row) => positionOf(row)));
 
   return {
     chapterLines: [...new Set(sentences.map((row) => row.sentence.sentence))],
+    chapterWording: [
+      ...words.map((row) => ({
+        at: positionOf(row),
+        pronunciation: row.pronunciation,
+        romanization: row.word.romanization,
+        text: row.word.word,
+        translation: row.translation,
+      })),
+      ...sentences.map((row) => ({
+        at: positionOf(row),
+        explanation: row.explanation,
+        romanization: row.sentence.romanization,
+        text: row.sentence.sentence,
+        translation: row.translation,
+      })),
+    ]
+      .toSorted((one, other) => one.at - other.at)
+      .map(({ at: _at, ...wording }): ShownWording => wording),
     knownReadings: words.map((row) => row.word),
     lastWords: placement
       ? words.filter((row) => positionOf(row) === lastPosition).map((row) => row.word.word)
       : [],
+    theirLines: [...new Set(theirs)],
   };
 }
 
@@ -183,7 +236,7 @@ async function toInputs(
   const unit = lesson.homeChapter;
   const placement = await findPlacement(lesson);
 
-  const [{ chapterLines, knownReadings, lastWords }, knownWords, firstLesson] = await Promise.all([
+  const [{ knownReadings, ...forms }, knownWords, firstLesson] = await Promise.all([
     findChapterForms({ lesson, placement }),
     findBandWords(placement),
     findFirstLesson(placement),
@@ -203,11 +256,10 @@ async function toInputs(
     skillId: lesson.skills[0]?.skillId ?? null,
     targetLanguage: lesson.targetLanguage,
     writerInput: {
-      chapterLines,
+      ...forms,
       chapterWords: [...new Set(knownReadings.map((row) => row.word))],
       firstLesson,
       knownWords,
-      lastWords,
       learnerLanguage: lesson.language,
       lessonCanDo: lesson.canDo,
       lessonDescription: lesson.description,

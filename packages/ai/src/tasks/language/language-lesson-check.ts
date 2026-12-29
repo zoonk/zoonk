@@ -12,8 +12,9 @@ import {
   toLessonIssue,
 } from "../quality/lesson-issues";
 import { fillRespellingRules } from "./_utils/respelling-rules";
-import { type LanguageLessonInputs, formatLanguageLessonInputs } from "./language-lesson";
 import promptTemplate from "./language-lesson-check.prompt.md";
+import { type LanguageLessonInputs, formatLanguageLessonInputs } from "./language-lesson-inputs";
+import { readStageRules } from "./language-lesson-stage";
 
 /**
  * At its default reasoning Opus misses some planted respelling slips, and at low it misses many; at
@@ -110,7 +111,10 @@ export async function checkLanguageLesson(params: CheckLanguageLessonParams) {
       learnerLanguage: params.learnerLanguage,
       template: selectPromptVariants({
         template: promptTemplate,
-        variants: { unshownForms: Boolean(params.unshownLines?.length) },
+        variants: {
+          first: readStageRules(params).stage === "first",
+          unshownForms: Boolean(params.unshownLines?.length),
+        },
       }),
     }),
   });

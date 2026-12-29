@@ -9,13 +9,16 @@ import {
 import { findLessonTextProblems } from "@zoonk/ai/tasks/language/learner-text";
 import { listDroppedChats } from "@zoonk/core/library/language/_utils/language-lesson-activities";
 import {
+  listBareSignProblems,
   listFirstLessonProblems,
   listLongLineProblems,
+  listNameProblems,
   listRomanizationProblems,
   listUnshownLines,
   listUnusedWordProblems,
 } from "@zoonk/core/library/language/_utils/lesson-footing";
 import { listLessonScriptProblems } from "@zoonk/core/library/language/_utils/lesson-script";
+import { listWordingProblems } from "@zoonk/core/library/language/_utils/wording-problems";
 import { cleanWrittenLanguageLesson } from "@zoonk/core/library/language/write-language-lesson-content";
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { type LanguageLessonExpected, type LanguageLessonInput } from "./test-cases";
@@ -69,8 +72,8 @@ function checkScript({
 /**
  * What production blocks a beginner's lesson over: a line of a first lesson with a form nobody
  * showed, one whose words can't each carry their romanization, and at any level a word taught and
- * never used. An unshown form later in the band and a line too long to hold only go to
- * production's fix.
+ * never used. An unshown form later in the band, a line too long to hold, a name that changes, a sign
+ * with no reading and a phrase that changes its meaning only go to production's fix.
  */
 function checkFooting({
   input,
@@ -93,7 +96,13 @@ function checkFooting({
         ({ forms, line }) => `“${line}” asks for “${forms.join("”, “")}”, which nothing showed.`,
       );
 
-  const toReview = [...unshown, ...listLongLineProblems(params)];
+  const toReview = [
+    ...unshown,
+    ...listLongLineProblems(params),
+    ...listNameProblems(params),
+    ...listBareSignProblems(params),
+    ...listWordingProblems({ content: lesson, place: input }),
+  ];
 
   return {
     criteria: ["practiceDesign"],

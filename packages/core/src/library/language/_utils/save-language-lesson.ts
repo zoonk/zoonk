@@ -7,6 +7,7 @@ import { type LibraryProvenance, toProvenanceData } from "../../_utils/library-r
 import { getLessonOutlineCacheTags } from "../../chapters/chapter-cache-tags";
 import { toStepData } from "../../lessons/_utils/step-data";
 import { startLessonVersion } from "../../lessons/lesson-versions";
+import { isSameText } from "./grammar-tip";
 import { type LanguageStepToSave } from "./language-lesson-steps";
 import { computesRomanization } from "./romanization";
 
@@ -80,13 +81,22 @@ function toLessonMap({
   content,
   targetLanguage,
 }: Pick<SaveLanguageLessonInput, "content" | "targetLanguage">) {
+  const toLabel = (text: string, romanization?: string | null) =>
+    romanization && !computesRomanization(targetLanguage) ? `${text} (${romanization})` : text;
+
   const words = content.words.map(({ romanization, translation, use, word }) => ({
-    label:
-      romanization && !computesRomanization(targetLanguage) ? `${word} (${romanization})` : word,
+    label: toLabel(word, romanization),
     text: use ?? translation,
   }));
 
-  const lines = (content.keyLines ?? []).map(({ line, use }) => ({ label: line, text: use }));
+  const lines = (content.keyLines ?? []).map(({ line, use }) => ({
+    label: toLabel(
+      line,
+      content.sentences.find(({ sentence }) => isSameText(sentence, line))?.romanization,
+    ),
+    text: use,
+  }));
+
   const ideas = [...words, ...lines];
   return ideas.length > 0 ? { ideas } : null;
 }

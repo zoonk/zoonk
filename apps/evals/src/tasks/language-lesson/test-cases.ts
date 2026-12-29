@@ -886,7 +886,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
   },
   {
     expectations:
-      "The first screens of a language. The learner has one name and the other person another, both written the same when somebody calls them (never Milica, who becomes Milice), from the first screen to the last. Saying hello and who you are, together, is the line to keep. Nobody says a goodbye and a name in one breath.",
+      "The first screens of a language. The learner has one name and the other person another, both written the same when somebody calls them (never Milica, who becomes Milice), from the first screen to the last. Saying hello and who you are, together, is the line to keep. Nobody says a goodbye and a name in one breath. The other person is an adult they've just met, so both use the polite hello and goodbye (Добар дан, Довиђења, never Ћао), and something happens between hello and goodbye.",
     id: "en-sr-first-lesson-names",
     userInput: {
       chapterLines: [],
@@ -905,7 +905,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
   },
   {
     expectations:
-      "Everything is Modern Standard Arabic, the learner's lines and the other person's: كيف حالك and بخير, never كيفك or منيح.",
+      "Everything is Modern Standard Arabic, the learner's lines and the other person's: كيف حالك and بخير, never كيفك or منيح. Asking the name is taught, and so is asking how somebody is, whose answer asks back.",
     id: "en-ar-first-lesson-standard",
     userInput: {
       chapterLines: ["مرحبًا، عمر", "أنا سارة", "مرحبًا، أنا سارة", "إلى اللقاء، عمر"],
@@ -913,9 +913,9 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
       firstLesson: 2,
       lastWords: ["مرحبًا", "أنا", "إلى اللقاء"],
       learnerLanguage: "en",
-      lessonCanDo: "Greet someone in the morning, ask how they are and answer",
-      lessonDescription: "Greet someone in the morning, ask how they are and answer",
-      lessonTitle: "Good morning, how are you?",
+      lessonCanDo: "Ask someone's name, ask how they are and answer",
+      lessonDescription: "Ask someone's name, ask how they are and answer",
+      lessonTitle: "What's your name?",
       level: "A1–A2",
       targetLanguage: "ar",
       unitCanDos: ["Greet someone and say your name", "Ask how someone is"],
@@ -924,32 +924,66 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
   },
   {
     expectations:
-      "“Entschuldigung” and “Danke” are whole lines: said to Ben by name, given as an answer or heard, never joined to how the learner is or to another moment's phrase. Every line is what one person would say in one breath.",
-    id: "pt-de-first-lesson-phrases-that-stand-alone",
+      "The other person is a stranger, so everything is polite (Entschuldigen Sie, Vielen Dank, never du or dir), and nobody is called by a first name. What comes back is worded as the chapter worded it: “Auf Wiedersehen” is “Até logo”, never “Até breve” or “Tchau”, and the “Ich” of any new card is spelled “ICH”, as in the first lesson. Thanking, asking for something small and apologizing are three phrases, each at its own moment, in lines one person would say in one breath.",
+    id: "pt-de-first-lesson-strangers-one-wording",
     userInput: {
       chapterLines: [
-        "Hallo, Ben",
         "Hallo, ich bin Mia",
-        "Tschüss, Ben",
-        "Guten Morgen, Ben",
-        "Gut, danke. Und dir?",
+        "Ich bin Mia",
+        "Auf Wiedersehen",
+        "Wie heißen Sie?",
+        "Wie geht es Ihnen?",
+        "Gut, danke. Und Ihnen?",
+      ],
+      chapterWording: [
+        { pronunciation: "ra-LÔ", romanization: null, text: "Hallo", translation: "Oi" },
+        { pronunciation: "ICH BIN", romanization: null, text: "ich bin", translation: "eu sou" },
+        {
+          pronunciation: "AUF VÍ-da-zê-en",
+          romanization: null,
+          text: "Auf Wiedersehen",
+          translation: "Até logo",
+        },
+        {
+          pronunciation: "VI RRAI-sen ZI",
+          romanization: null,
+          text: "Wie heißen Sie?",
+          translation: "Como você se chama?",
+        },
+        {
+          pronunciation: "VI GUÊT es Í-nen",
+          romanization: null,
+          text: "Wie geht es Ihnen?",
+          translation: "Como você está?",
+        },
+        {
+          pronunciation: "GUT DÂN-ke UNT Í-nen",
+          romanization: null,
+          text: "Gut, danke. Und Ihnen?",
+          translation: "Bem, obrigada. E você?",
+        },
       ],
       chapterWords: [
         "Hallo",
         "ich bin",
-        "Tschüss",
-        "Guten Morgen",
-        "Wie geht’s?",
-        "Gut, danke. Und dir?",
+        "Auf Wiedersehen",
+        "Wie heißen Sie?",
+        "Wie geht es Ihnen?",
+        "Gut, danke. Und Ihnen?",
       ],
       firstLesson: 3,
-      lastWords: ["Guten Morgen", "Wie geht’s?", "Gut, danke. Und dir?"],
+      lastWords: ["Wie heißen Sie?", "Wie geht es Ihnen?", "Gut, danke. Und Ihnen?"],
       learnerLanguage: "pt",
       lessonCanDo: "Pedir por favor, agradecer e pedir desculpas",
       lessonDescription: "Pedir por favor, agradecer e pedir desculpas",
       lessonTitle: "Por favor e obrigado",
       level: "A1–A2",
       targetLanguage: "de",
+      theirLines: [
+        "Hallo, ich bin Lena.",
+        "Freut mich. Der Umzugswagen ist da, ich muss los.",
+        "Auch gut, danke. Ich muss jetzt zur Arbeit.",
+      ],
       unitCanDos: ["Cumprimentar alguém", "Pedir com educação, agradecer e pedir desculpas"],
       unitTitle: "Primeiras conversas",
     },
