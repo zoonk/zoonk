@@ -2,7 +2,7 @@ import { db } from "@zoonk/db";
 import { vi } from "vitest";
 import { getPersonCacheTag } from "../cache/tags";
 import {
-  deleteRemovedPictures,
+  blankRemovedPictures,
   dropPictureCopies,
   endPageRemoval,
 } from "../people/publish/page-removal";
@@ -32,8 +32,8 @@ export async function deliverPageRemovals(
   try {
     for (const { id } of await listPageRemovals(userId)) {
       // oxlint-disable-next-line no-await-in-loop -- `sent` keeps the order of one run's steps.
-      await deleteRemovedPictures(id);
-      // oxlint-disable-next-line no-await-in-loop -- The copies go after the file.
+      await blankRemovedPictures(id);
+      // oxlint-disable-next-line no-await-in-loop -- The copies go after the file is blank.
       await dropPictureCopies(id);
       // oxlint-disable-next-line no-await-in-loop -- It ends once every app answered.
       await endPageRemoval(id);

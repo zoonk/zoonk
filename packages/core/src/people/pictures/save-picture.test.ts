@@ -77,8 +77,12 @@ describe(savePagePicture, () => {
     uploads.clear();
     vi.mocked(checkPagePicture).mockClear();
 
-    vi.mocked(put).mockImplementation(async (pathname, body) => {
-      const url = `https://${PUBLIC_IMAGE_HOSTS[0]}/${pathname.replace(/\.webp$/u, `-${randomUUID()}.webp`)}`;
+    vi.mocked(put).mockImplementation(async (pathname, body, options) => {
+      const name = options.allowOverwrite
+        ? pathname
+        : pathname.replace(/\.webp$/u, `-${randomUUID()}.webp`);
+
+      const url = `https://${PUBLIC_IMAGE_HOSTS[0]}/${name}`;
       publicFiles.set(url, Buffer.from(body as Buffer));
       return storedAt({ pathname, url });
     });

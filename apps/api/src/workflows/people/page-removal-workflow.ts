@@ -1,5 +1,5 @@
 import {
-  deleteRemovedPictures,
+  blankRemovedPictures,
   dropPictureCopies,
   endPageRemoval,
   listOwedPageRemovals,
@@ -7,9 +7,9 @@ import {
 import { sleep } from "workflow";
 import { startOnce } from "../_shared/run-token";
 
-async function deleteRemovedPicturesStep(id: string) {
+async function blankRemovedPicturesStep(id: string) {
   "use step";
-  await deleteRemovedPictures(id);
+  await blankRemovedPictures(id);
 }
 
 async function dropPictureCopiesStep(id: string) {
@@ -30,10 +30,10 @@ async function listOwedPageRemovalsStep() {
 async function pageRemovalWorkflow(id: string) {
   "use workflow";
 
-  await deleteRemovedPicturesStep(id);
+  await blankRemovedPicturesStep(id);
 
-  // Vercel says a deleted file can be read for a minute, but the image resizer still found some after
-  // three, and made the copy we had just dropped again. So most go soon, and the rest once none can.
+  // Vercel says a changed file can be read as it was for a minute. We still read one after 96 seconds,
+  // and a copy dropped before that was made again from it. So most go soon, and the rest later.
   await sleep("90s");
   await dropPictureCopiesStep(id);
   await sleep("10m");
