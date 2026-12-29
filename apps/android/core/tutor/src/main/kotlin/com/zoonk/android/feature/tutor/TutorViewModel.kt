@@ -38,6 +38,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -501,6 +502,8 @@ class TutorViewModel internal constructor(
         viewModelScope.launch {
             try {
                 val earlier = api.thread(scope.thread, cursor, session) ?: TutorThread.Empty
+                // A read on its way lands without this page, so the page waits for it.
+                thread.isRefreshing.first { !it }
                 if (sessions.current != session) return@launch
                 thread.update { now ->
                     if (now.turns.firstOrNull()?.id !=
@@ -640,13 +643,21 @@ class TutorViewModel internal constructor(
         update(id) { it.copy(status = TutorTurn.Status.Running) }
         var text = ""
         var saved = false
+        var owesRead = false
 
         try {
             api.answer(id, session).takeWhile { sessions.current == session }.collect { event ->
                 when (event) {
                     is TutorAnswerEvent.Text -> {
                         text += event.delta
-                        update(id) { it.copy(answer = text) }
+                        val page = thread.state.value.value
+                        if (thread.isRefreshing.value && page != null) {
+                            // An update would start the read again for every piece of the answer, so it waits for the end.
+                            thread.replace(page.updating(id) { it.copy(answer = text) })
+                            owesRead = true
+                        } else {
+                            update(id) { it.copy(answer = text) }
+                        }
                     }
 
                     is TutorAnswerEvent.SavedAnswer -> {
@@ -709,6 +720,7 @@ class TutorViewModel internal constructor(
             if (!saved && sessions.current == session) reconcile(id, e.toTutorFailure(clock.instant()), session)
         } finally {
             mutableState.update { if (it.answeringId == id) it.copy(answeringId = null) else it }
+            if (owesRead) thread.invalidate()
             // Core claims the tutor message when the answer starts, not when the question is asked.
             if (sessions.current == session) cache.invalidate(setOf(DataDomain.Allowance))
         }
