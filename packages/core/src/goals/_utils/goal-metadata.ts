@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import { type Goal, type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { getLanguageCountry, isCountryCode } from "@zoonk/utils/countries";
 import { isJsonObject } from "@zoonk/utils/json";
+import { releaseGuestSetup } from "../../entitlements/_utils/release-guest-setup";
 import { getAnsweredQuestions } from "../../view-models/onboarding/onboarding-steps";
 import { type GoalUpdateInput, onlyCoreDetails, withoutCoreDetails } from "../goal-contract";
 import { oweGoalCurriculumRebuild } from "../goal-rebuild-follow-up";
@@ -100,6 +101,8 @@ export async function saveMetadataInTransaction(
           .returning(),
       )
     : current;
+
+  await releaseGuestSetup(tx, { after: updated, before: current, userId });
 
   const ownCountry = getLanguageCountry(current.language);
 
