@@ -48,7 +48,8 @@ export async function getGoalStages({ goalId }: { goalId: string }): Promise<Goa
   }
 
   const graph = parsePlanGraph(plan.graph);
-  const { items } = leaveOutCalls({ calls, items: saved, startedItemIds: new Set(started) });
+  const startedItemIds = new Set(started);
+  const { items } = leaveOutCalls({ calls, items: saved, startedItemIds });
   const stages = listStages(items);
 
   const [cards, progress] = await Promise.all([
@@ -65,7 +66,13 @@ export async function getGoalStages({ goalId }: { goalId: string }): Promise<Goa
       stages: {
         goalId,
         progress,
-        stages: toStageRows({ cards, hasSubjects: subjects.length > 0, items, stages }),
+        stages: toStageRows({
+          cards,
+          hasSubjects: subjects.length > 0,
+          items,
+          stages,
+          startedItemIds,
+        }),
         subjects: subjects.map(({ items: own, name }) => ({ name, progress: measureLessons(own) })),
       },
       status: "ready" as const,

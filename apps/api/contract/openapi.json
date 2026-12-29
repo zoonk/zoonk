@@ -86487,7 +86487,7 @@
             "minimum": 0,
             "exclusiveMinimum": true,
             "maximum": 9007199254740991,
-            "description": "Its own `number`, or the last stage's of a run nobody outlined yet: they share a title and nothing closes one before the next, so they're one row"
+            "description": "Its own `number`, or the last stage's of a run: neighbors still untouched that share a title, with nothing closing one before the next, are one row"
           },
           "number": {
             "type": "integer",

@@ -3,7 +3,14 @@ import { lessonIconFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { countDatabaseStatements } from "@zoonk/testing/statement-counter";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
-import { PATH_NOW, pathGoalFixture, pick, settleItems } from "../../stops/_test-utils/path-goal";
+import {
+  PATH_NOW,
+  PATH_ZONE,
+  pathGoalFixture,
+  pick,
+  settleItems,
+} from "../../stops/_test-utils/path-goal";
+import { startStop } from "../../stops/start-stop";
 import { getToday } from "../today/get-today";
 import { getGoalStage } from "./get-goal-stage";
 import { getGoalStages } from "./get-goal-stages";
@@ -194,7 +201,6 @@ describe(getGoalStages, () => {
       [1, "current"],
       [2, "todo"],
       [3, "todo"],
-      [4, "todo"],
     ]);
 
     expect(stages.at(-1)?.closer).toMatchObject({ kind: "trickster", state: "todo" });
@@ -227,6 +233,46 @@ describe(getGoalStages, () => {
 
     expect(one.subjects).toStrictEqual([]);
     expect(one.stages.every(({ subject }) => subject === null)).toBe(true);
+  });
+
+  it("says a name once for neighbors ahead that share it, with their range, and never folds what's begun", async () => {
+    freezeClock(PATH_NOW);
+
+    const { goal, lessons } = await pathGoalFixture({
+      chapters: [
+        { lessons: 2, title: "Bars" },
+        { lessons: 14, title: "Two means" },
+      ],
+    });
+
+    const readRows = async () =>
+      (await readStages(goal.id)).stages.map(({ closer, lastNumber, lessonsTotal, number }) => [
+        `${number}-${lastNumber}`,
+        lessonsTotal,
+        closer?.kind ?? null,
+      ]);
+
+    await expect(readRows()).resolves.toStrictEqual([
+      ["1-1", 2, null],
+      ["2-3", 8, "trickster"],
+      ["4-5", 6, "trickster"],
+    ]);
+
+    await startStop({
+      goalId: goal.id,
+      stopKey: `lesson:${pick(lessons, 13).id}`,
+      timeZone: PATH_ZONE,
+    });
+
+    await coverLesson(pick(lessons, 6).id, { setTitle: "Reading a t-test" });
+
+    await expect(readRows()).resolves.toStrictEqual([
+      ["1-1", 2, null],
+      ["2-2", 4, null],
+      ["3-3", 4, "trickster"],
+      ["4-4", 3, null],
+      ["5-5", 3, "trickster"],
+    ]);
   });
 
   it("gives nobody else's stages", async () => {

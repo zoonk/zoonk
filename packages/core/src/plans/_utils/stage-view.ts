@@ -201,34 +201,34 @@ export function toRoad({
       };
 }
 
-function isUnwritten({ lessons }: Stage<PathItem>): boolean {
-  return lessons.every((item) => !item.lessonId && item.status === "todo");
-}
-
-type ListedStage = { row: GoalStageRow; unwritten: boolean };
+type ListedStage = { isUntouched: boolean; row: GoalStageRow };
 
 function isSameRun(last: ListedStage, stage: ListedStage): boolean {
   return (
-    last.unwritten &&
-    stage.unwritten &&
+    last.isUntouched &&
+    stage.isUntouched &&
     last.row.closer === null &&
-    last.row.state === stage.row.state &&
     last.row.subject === stage.row.subject &&
     last.row.title === stage.row.title
   );
 }
 
-/** Every stage as a row, the ones not outlined yet that share a title and no closer parts as one. */
+/**
+ * Every stage as a row. The ones ahead that share a title and no closer parts are one, so a list never
+ * says the same name over and over.
+ */
 export function toStageRows({
   cards,
   hasSubjects,
   items,
   stages,
+  startedItemIds,
 }: {
   cards: StageCards;
   hasSubjects: boolean;
   items: readonly PathItem[];
   stages: readonly Stage<PathItem>[];
+  startedItemIds: ReadonlySet<string>;
 }): GoalStageRow[] {
   const next = findNextItem(items);
   const listed: ListedStage[] = [];
@@ -238,8 +238,10 @@ export function toStageRows({
     const view = toStageView({ cards, isExam: hasSubjects, next, stage });
 
     const added = {
+      isUntouched:
+        stage.state === "todo" &&
+        stage.lessons.every((item) => item.status === "todo" && !startedItemIds.has(item.id ?? "")),
       row: { ...view, id, lastNumber: number, number },
-      unwritten: isUnwritten(stage),
     };
 
     const last = listed.at(-1);
