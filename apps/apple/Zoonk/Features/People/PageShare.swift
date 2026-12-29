@@ -124,6 +124,7 @@ private struct PageCode: View {
             name: name, image: photo, size: min(frame.size.width, frame.size.height) * 0.14
           )
           .overlay { Circle().stroke(.white, lineWidth: 3) }
+          .environment(\.colorScheme, .light)
           .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
       }
