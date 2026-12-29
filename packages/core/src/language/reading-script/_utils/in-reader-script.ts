@@ -76,6 +76,11 @@ function keepsRomanization(texts: readonly string[], romanization: string): bool
   return texts.length === 0 || texts.some((text) => isRomanizationOf({ romanization, text }));
 }
 
+/** Only words, sentences and tiles hold a null romanization: a lesson screen's own content has it or not. */
+function isVocabularyRow(value: Record<string, unknown>): boolean {
+  return "word" in value || "sentence" in value;
+}
+
 function withoutReadRomanizations(
   romanizations: Record<string, unknown>,
   walk: Walk,
@@ -105,8 +110,7 @@ function withRomanizations({
 
   return {
     ...(drops ? rest : converted),
-    // A grammar tip step's romanization is optional, never null, so one it no longer needs goes.
-    ...(drops && !("parts" in converted) && { romanization: null }),
+    ...(drops && isVocabularyRow(converted) && { romanization: null }),
     ...(isPlainObject(romanizations) && {
       romanizations: withoutReadRomanizations(romanizations, walk),
     }),
