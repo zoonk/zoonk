@@ -156,10 +156,13 @@ private fun ColumnScope.SkillBody(
     onProject: (UUID) -> Unit,
 ) {
     skill.test?.questions?.let { TestFacts(it.toInt()) }
-    if (skill.topics.isNotEmpty()) {
+    val name = skill.facts.shownName()
+    // A language's test covers its four skills, which the API leaves to each app's words.
+    val covered = if (skill.topics.isEmpty() && skill.test != null && skill.targetLanguage != null) languageSkills() else skill.topics
+    if (covered.any { !it.trim().equals(name.trim(), ignoreCase = true) }) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SectionHeader(stringResource(R.string.people_covered))
-            skill.topics.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            covered.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
         }
     }
     if (skill.projects.isEmpty() && skill.roles.isEmpty()) return
@@ -190,6 +193,15 @@ private fun ColumnScope.SkillBody(
         }
     }
 }
+
+@Composable
+private fun languageSkills(): List<String> =
+    listOf(
+        stringResource(R.string.language_skill_reading),
+        stringResource(R.string.language_skill_listening),
+        stringResource(R.string.language_skill_speaking),
+        stringResource(R.string.language_skill_writing),
+    )
 
 /** What the test was: how much it asked, and that nothing helped. */
 @Composable
