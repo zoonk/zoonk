@@ -27,12 +27,12 @@ export function useSkillLevel() {
 }
 
 /** What stands behind a skill: its level, then the test passed here, or the lessons finished, with when. */
-export function useSkillDetail() {
+export function useSkillFacts() {
   const t = useExtracted();
   const locale = useAppLocale();
   const getLevel = useSkillLevel();
 
-  return ({ lessons, test, ...skill }: SkillFacts): string => {
+  return ({ lessons, test, ...skill }: SkillFacts): string[] => {
     const day = test?.testedOn ?? lessons?.finishedOn;
 
     return [
@@ -46,8 +46,11 @@ export function useSkillDetail() {
         lessons &&
         t("{count, plural, one {# lesson} other {# lessons}}", { count: lessons.count }),
       day && formatIsoDate({ isoDate: day, locale, role: "rowMonth", today: day, year: "always" }),
-    ]
-      .filter(Boolean)
-      .join(" · ");
+    ].filter((fact) => typeof fact === "string");
   };
+}
+
+export function useSkillDetail() {
+  const getFacts = useSkillFacts();
+  return (skill: SkillFacts): string => getFacts(skill).join(" · ");
 }

@@ -6,7 +6,7 @@ import { HammerIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { PersonLink } from "../person-link";
-import { useSkillDetail, useSkillName } from "../use-skill-words";
+import { useSkillFacts, useSkillName } from "../use-skill-words";
 import { AddRow, AddTile, OnYourPage, ROW_BUTTON_CLASS } from "./own-list";
 import { useOwnPage } from "./own-page-context";
 import { addSkillSheet } from "./own-sheets";
@@ -15,7 +15,7 @@ import { RowSwitch } from "./row-switch";
 export function OwnSkills() {
   const t = useExtracted();
   const { home, page } = useOwnPage();
-  const getDetail = useSkillDetail();
+  const getFacts = useSkillFacts();
   const getName = useSkillName();
   const [isAdding, setIsAdding] = useState(false);
   addSkillSheet.useLoadAfterPage();
@@ -32,7 +32,7 @@ export function OwnSkills() {
               <div className="flex items-center gap-3" key={skill.id}>
                 <PersonLink className={ROW_BUTTON_CLASS} href={`${home}/skills/${skill.id}`}>
                   <SkillWords
-                    detail={getDetail(skill)}
+                    facts={getFacts(skill)}
                     hasMarks
                     isMuted={!skill.isShown}
                     isTested={skill.test !== null}

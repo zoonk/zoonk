@@ -1,3 +1,4 @@
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { cn } from "@zoonk/ui/lib/utils";
 
 /** Rows with a hairline between them, as in the app. */
@@ -8,11 +9,11 @@ export function PersonRows({ className, ...props }: React.ComponentProps<"ul">) 
 export const PERSON_ROW_CLASS = "flex items-center gap-3";
 
 export function PersonRowWords({
-  detail,
+  facts,
   isMuted = false,
   title,
 }: {
-  detail?: string | null;
+  facts?: readonly string[];
   /** One that others don't see, on one's own page. */
   isMuted?: boolean;
   title: string;
@@ -24,7 +25,11 @@ export function PersonRowWords({
       >
         {title}
       </span>
-      {detail && <span className="text-muted-foreground text-xs">{detail}</span>}
+      {facts && facts.length > 0 && (
+        <span className="text-muted-foreground text-xs">
+          <FactSegments facts={facts} />
+        </span>
+      )}
     </span>
   );
 }

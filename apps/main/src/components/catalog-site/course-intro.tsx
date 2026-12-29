@@ -1,7 +1,7 @@
 import { Cast } from "@/components/marketing/poster-art";
 import { type LibraryCourseRoute } from "@/data/catalog/resolve-catalog-route";
 import { parseCourseLandingPageContent } from "@zoonk/core/courses/course-landing-page";
-import { FactSegments } from "@zoonk/learn/_components/task-meta";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { Scene } from "@zoonk/ui/components/poster";
 import { em } from "@zoonk/ui/components/poster-field";
 import { getExtracted } from "next-intl/server";

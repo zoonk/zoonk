@@ -11,6 +11,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@zoonk/ui/components/drawer";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { SidewaysScroll } from "@zoonk/ui/components/sideways-scroll";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PencilRulerIcon } from "lucide-react";
@@ -18,7 +19,6 @@ import { useExtracted } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { SheetHeader } from "../_components/sheet-header";
 import { TaskHeaderAction, useTaskAsideShown } from "../_components/task-header";
-import { FactSegments } from "../_components/task-meta";
 import { type TaskFrameAside } from "../shell/task-frame";
 import { countsTowardMockProgress } from "./mock-answer-progress";
 import { useMockScreen } from "./mock-context";

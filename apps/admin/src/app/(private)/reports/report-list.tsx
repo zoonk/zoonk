@@ -6,7 +6,7 @@ import { type ReportedBrand, type ReportedPerson, listReports } from "@/data/rep
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatDate } from "@/lib/format";
 import { getPersonAddress } from "@zoonk/core/people/addresses/person-addresses";
-import { FactSegments } from "@zoonk/learn/_components/task-meta";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { getMainPageUrl } from "@zoonk/utils/url";
 import { KeepButton, RestoreButton, TakeDownButton } from "./report-buttons";

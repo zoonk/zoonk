@@ -31,7 +31,7 @@ export async function BackToProjects({ person }: { person: PublicPerson }) {
 function ProjectWebsite({ url }: { url: string }) {
   return (
     <a
-      className="decoration-foreground/25 flex items-center gap-1 self-start text-sm font-medium underline underline-offset-4"
+      className="decoration-foreground/25 hit-area relative flex items-center gap-1 self-start text-sm font-medium underline underline-offset-4"
       href={url}
       rel="noopener noreferrer"
       target="_blank"

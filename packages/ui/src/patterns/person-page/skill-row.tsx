@@ -8,13 +8,14 @@ const MAX_WORK = 3;
 
 /** What someone can do. A check is a test they passed here, alone. */
 export function SkillWords({
-  detail,
+  facts,
   hasMarks,
   isMuted = false,
   isTested,
   name,
 }: {
-  detail: string;
+  /** What stands behind it. */
+  facts: readonly string[];
   /** Whether any skill in the list has a check, so every name starts at one edge. */
   hasMarks: boolean;
   isMuted?: boolean;
@@ -30,7 +31,7 @@ export function SkillWords({
           )}
         </span>
       )}
-      <PersonRowWords detail={detail} isMuted={isMuted} title={name} />
+      <PersonRowWords facts={facts} isMuted={isMuted} title={name} />
     </>
   );
 }

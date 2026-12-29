@@ -18,7 +18,7 @@ import { PROJECT_GRID_SIZES, ProjectGrid } from "./project-grid";
 import { RolePictures } from "./role-pictures";
 import { useInterestNames } from "./use-interest-names";
 import { useRoleWords } from "./use-role-words";
-import { useSkillDetail, useSkillName } from "./use-skill-words";
+import { useSkillFacts, useSkillName } from "./use-skill-words";
 
 type Props = { person: PublicPerson };
 
@@ -65,7 +65,7 @@ function Projects({ person: { projects, username } }: Props) {
 }
 
 function Skills({ person: { skills, username } }: Props) {
-  const getDetail = useSkillDetail();
+  const getFacts = useSkillFacts();
   const getName = useSkillName();
   const hasMarks = skills.some(({ test }) => test);
 
@@ -81,7 +81,7 @@ function Skills({ person: { skills, username } }: Props) {
             href={`${getPersonHref(username)}/skills/${skill.id}`}
           >
             <SkillWords
-              detail={getDetail(skill)}
+              facts={getFacts(skill)}
               hasMarks={hasMarks}
               isTested={skill.test !== null}
               name={getName(skill)}

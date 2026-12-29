@@ -7,7 +7,7 @@ import { useExtracted } from "next-intl";
 
 type Skill = PublicPerson["skills"][number];
 
-function useSkillDetail(locale: string) {
+function useSkillFacts(locale: string) {
   const t = useExtracted();
 
   const levels = {
@@ -17,7 +17,7 @@ function useSkillDetail(locale: string) {
     overview: t("Overview"),
   };
 
-  return ({ courseLevel, lessons, level, test }: Skill): string => {
+  return ({ courseLevel, lessons, level, test }: Skill): string[] => {
     const day = test?.testedOn ?? lessons?.finishedOn;
 
     return [
@@ -32,14 +32,12 @@ function useSkillDetail(locale: string) {
         lessons &&
         t("{count, plural, one {# lesson} other {# lessons}}", { count: lessons.count }),
       day && formatIsoDate({ isoDate: day, locale, role: "rowMonth", today: day, year: "always" }),
-    ]
-      .filter(Boolean)
-      .join(" · ");
+    ].filter((fact) => typeof fact === "string");
   };
 }
 
 export function Skills({ person: { language, skills } }: { person: PublicPerson }) {
-  const getDetail = useSkillDetail(language);
+  const getFacts = useSkillFacts(language);
   const hasMarks = skills.some(({ test }) => test);
 
   return (
@@ -47,7 +45,7 @@ export function Skills({ person: { language, skills } }: { person: PublicPerson 
       {skills.map((skill) => (
         <li className={PERSON_ROW_CLASS} key={skill.id}>
           <SkillWords
-            detail={getDetail(skill)}
+            facts={getFacts(skill)}
             hasMarks={hasMarks}
             isTested={skill.test !== null}
             name={getSkillName({ language, skill })}
