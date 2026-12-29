@@ -453,9 +453,11 @@ extension PlanStage {
   /// A run of finished stages under one row: "Stages 1–3".
   static func names(_ stages: [PlanStage]) -> String {
     let first = stages.first?.number ?? 0
-    let last = stages.last?.number ?? first
+    return names(first: first, last: stages.last?.number ?? first)
+  }
 
-    return String(
+  static func names(first: Int, last: Int) -> String {
+    String(
       localized: "Stages \(first)–\(last)", table: "Plan", locale: .appLanguage,
       comment:
         "Names a run of finished numbered parts of a learning plan, folded into one row, such as “Stages 1–3”."

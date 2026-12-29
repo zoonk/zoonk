@@ -60,7 +60,7 @@
       case .fight, .upNextFight:
         .init(
           art: .activity(.challenge), title: "The Trickster",
-          line: "“Think you know light? Show me.”")
+          line: "“Think you know it? Show me.”")
       case .review:
         .init(
           art: .activity(.review), title: "Review", line: "10 questions on what you’ve learned.")

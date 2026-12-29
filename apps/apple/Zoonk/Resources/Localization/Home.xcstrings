@@ -475,9 +475,6 @@
     "Try again" : {
       "comment" : "Opens the day's next step again"
     },
-    "“Think you’ve got all this? Show me.”" : {
-      "comment" : "The Trickster invites the learner to a fight"
-    },
     "%lld questions on what you’ve learned." : {
       "comment" : "The review on the cover",
       "localizations" : {
@@ -527,6 +524,12 @@
     },
     "See the checklist" : {
       "comment" : "Opens the exam day checklist"
+    },
+    "“Think you know it? Show me.”" : {
+      "comment" : "The Trickster invites the learner to a fight"
+    },
+    "Practice your mistakes" : {
+      "comment" : "Opens today's mistakes practice"
     }
   },
   "version" : "1.0"

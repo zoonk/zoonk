@@ -38,6 +38,7 @@ enum BuddyRequest: Equatable {
 @MainActor
 @Observable
 final class AppRouter {
+  private(set) var pickedStageID: Int?
   var selectedTab = AppTab.learn {
     didSet {
       if selectedTab != oldValue, stacks[oldValue]?.isFromEarlierGoal == true {
@@ -294,9 +295,7 @@ final class AppRouter {
     case .tab(let tab):
       showRoot(of: tab)
     case .route(.stages(let chapters)): showStages(chapters: chapters)
-    case .route(.stage(let id)):
-      showRoot(of: .learn)
-      open(.stage(id))
+    case .stage(let id): showStage(id)
     case .route(let route):
       open(route)
     case .block(let blockID):
@@ -342,7 +341,13 @@ final class AppRouter {
     open(.stages(chapters: chapters))
   }
 
+  func showStage(_ id: Int?) {
+    showRoot(of: .learn)
+    pickedStageID = id
+  }
+
   func showRoot(of tab: AppTab) {
+    if tab == .learn { pickedStageID = nil }
     tasks = []
     stacks[tab] = TabStack()
     selectedTab = tab
@@ -430,6 +435,7 @@ final class AppRouter {
   }
 
   func popToRoots() {
+    pickedStageID = nil
     tasks = []
     stacks = [:]
     parked = nil
@@ -439,6 +445,7 @@ final class AppRouter {
   /// the catalog it was found in, doesn't come back in place of its plan. The page the learner is
   /// on stays until they leave its tab.
   func activeGoalChanged() {
+    pickedStageID = nil
     stacks = stacks.filter { $0.key == selectedTab }
     stacks[selectedTab]?.isFromEarlierGoal = true
   }

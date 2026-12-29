@@ -90,7 +90,6 @@ struct LearnView: Decodable, Equatable, Sendable {
   let cover: Components.Schemas.LearnCover
   let finished: FinishedNext?
   let next: GoalStop?
-  let progress: Components.Schemas.GoalNumber?
   let quiet: Quiet?
   let road: Components.Schemas.Road?
   let stage: LearnStage?
@@ -111,7 +110,13 @@ struct LearnView: Decodable, Equatable, Sendable {
     return nil
   }
 
-  var coverStop: GoalStop? { sessionUpdate?.upNext ?? next }
+  var coverStop: GoalStop? {
+    if shownCover == .finished {
+      guard let finish = shownFinish, finish.offer?.isOneStep != true else { return nil }
+      return finish.fights.first
+    }
+    return sessionUpdate?.upNext ?? next
+  }
 
   var sessionNext: GoalNext {
     if let sessionUpdate { return sessionUpdate }

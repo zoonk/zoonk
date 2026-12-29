@@ -1,10 +1,5 @@
 import SwiftUI
 
-/// The Plan's "…" options. What acts on the goal itself (rename, pause or resume, archive) lives
-/// here, on its own page, so it's clear which goal changes. None of it needs a plan, so the Plan
-/// keeps it while the goal is set up or its plan is built; a ready plan's own items go above. A
-/// ready plan's header holds them beside its title as main's does, so the bar keeps the goal's
-/// name, the level and the account.
 struct GoalOptionsToolbar<PlanItems: View>: ViewModifier {
   @Environment(AppRouter.self) private var router
   @Environment(PlanStore.self) private var store
@@ -13,12 +8,11 @@ struct GoalOptionsToolbar<PlanItems: View>: ViewModifier {
   @State private var renaming: TextEditing?
 
   let goal: LearnerGoal
-  var inPageHeader = false
   @ViewBuilder let planItems: PlanItems
 
   func body(content: Content) -> some View {
     content
-      .pageOptions(inHeader: inPageHeader, label: label) { items }
+      .taskOptions(label: label) { items }
       .environment(
         \.resumeGoal,
         ResumeGoal(

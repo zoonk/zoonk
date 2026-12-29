@@ -94,6 +94,10 @@ final class GoalNextTests: XCTestCase {
     XCTAssertNotNil(views["lesson-held"]?.next?.hold?.limit.availableAt)
     XCTAssertNil(views["lessons-not-outlined"]?.sessionNext.open)
     XCTAssertNil(views["finished-next-level"]?.sessionNext.open)
+    XCTAssertNil(views["finished-next-level"]?.coverStop)
+    let fight = try XCTUnwrap(views["finished-fights-left"]?.coverStop)
+    XCTAssertEqual(fight.kind, .trickster)
+    XCTAssertTrue(fight.canStart)
     let lists = try JSONDecoder().decode(
       [String: Components.Schemas.GoalStages].self, from: StudyFixtures.data("goal-stages"))
     XCTAssertTrue(

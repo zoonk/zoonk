@@ -110,7 +110,18 @@ extension NextLevelOffer {
     }
   }
 
-  /// What the offer is called wherever it shows: the story, Learn and the Plan. The next level is
+  var coverTitle: String? {
+    switch self {
+    case .level:
+      String(
+        localized: "Next level", table: "Session",
+        comment: "The next level of a finished goal on Learn.")
+    case .aim: title
+    case .related: nil
+    }
+  }
+
+  /// What the offer is called on the story and the Plan. The next level is
   /// called by the goal's own name, under the "Next level" chip.
   var title: String {
     switch self {

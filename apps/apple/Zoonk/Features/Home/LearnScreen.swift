@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct LearnScreen: View {
-  var stageID: Int?
+  @Environment(AppRouter.self) private var router
   @Environment(BrandsStore.self) private var brands
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(OnboardingStore.self) private var onboarding
@@ -51,22 +51,12 @@ struct LearnScreen: View {
   private var signedIn: some View {
     switch store.learn.state {
     case .loaded(.goal(let view)):
-      if let stageID, view.stage?.id != stageID {
-        let picked = store.stage(goalID: view.goal.id, id: stageID)
-        Group {
-          switch picked.state {
-          case .loaded(let stage):
-            LearnGoalView(view: view, picked: stage).id(view.goal.id)
-          case .empty:
-            LearnGoalView(view: view).id(view.goal.id)
-          case .failed: GoalLoadFailure { await picked.refresh() }
-          case .loading, .idle: PageLoading()
-          }
-        }
-        .loads(picked, refreshable: false)
-      } else {
-        LearnGoalView(view: view).id(view.goal.id)
+      let pick = router.pickedStageID.flatMap { id in
+        view.stage?.id == id ? nil : store.stage(goalID: view.goal.id, id: id)
       }
+      LearnGoalView(view: view, pick: pick)
+        .id(view.goal.id)
+        .loads(pick.map { [$0] } ?? [], refreshable: false)
     case .loaded(.noGoal):
       LearnStartGoal()
     case .loaded(.preparing(let goalID, let displayName)):

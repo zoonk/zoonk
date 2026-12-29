@@ -12,8 +12,8 @@ struct StagesScreen: View {
     }
     .hostsRevealStart()
     .onAppear { UsageAnalytics.track(.stagesViewed) }
-    .barTitleAfterHero(
-      String(localized: Self.title))
+    .navigationTitle(Text(Self.title))
+    .navigationBarTitleDisplayMode(.inline)
   }
 }
 
@@ -222,7 +222,6 @@ private struct PlanSetupLeft: View {
       .keyboardShortcut(.defaultAction)
     }
   }
-
 }
 
 private struct PlanContent: View {
@@ -291,6 +290,13 @@ private struct PlanContent: View {
     .onChange(of: goal.rebuild) { old, new in
       rebuildReady = old == .preparing && new == .none
     }
+    .toolbar {
+      ToolbarItem(placement: .principal) {
+        goalName
+          .frame(idealWidth: UIView.layoutFittingExpandedSize.width, maxWidth: .infinity)
+          .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+      }
+    }
     .modifier(PlanToolbar(context: context))
     .planSheets($sheet, context: context, slotAnswer: $slotAnswer)
     .presentsSheet(item: $adjusting, onDismiss: signUpAfterAdjusting) { section in
@@ -321,10 +327,13 @@ private struct PlanContent: View {
 
   private func path(context: PlanContext, structure: GoalSyllabus?, beside: Bool) -> some View {
     let list = home.stages(goalID: goal.id).value
-    let current = list?.stages.first { $0.state == .current || $0.closer?.value1.state == .current }
+    let current = list?.stages.first(where: \.isCurrent)
     return ScrollViewReader { scroll in
       ZoonkList {
-        Section { planTitle(context) }
+        if let product = plan.productCourses?.first(where: { $0.courseId == plan.course?.courseId })
+        {
+          Text(product.release.label()).typeStyle(.note)
+        }
         rebuildNotice
         planChanges
         stages(structure)
@@ -426,7 +435,8 @@ private struct PlanContent: View {
       switch read.state {
       case .loaded(let list):
         GoalStageList(
-          list: list, subjects: structure?.subjects ?? [], paused: goal.status == .paused,
+          goalName: goal.displayName, list: list, subjects: structure?.subjects ?? [],
+          paused: goal.status == .paused,
           open: openStage, selected: $selected
         )
         .onChange(of: list.subjects) {
@@ -453,40 +463,17 @@ private struct PlanContent: View {
         return
       }
     }
-    if row.state == .current || row.closer?.value1.state == .current {
-      router.showRoot(of: .learn)
-    } else {
-      router.open(.stage(row.id))
-    }
-  }
-
-  private func planTitle(_ context: PlanContext) -> some View {
-    let plan = context.plan
-    let product = plan.productCourses?.first { $0.courseId == plan.course?.courseId }
-    return VStack(alignment: .leading, spacing: 8) {
-      ViewThatFits(in: .horizontal) {
-        HStack(spacing: 8) {
-          goalName.fixedSize()
-          Spacer(minLength: 0)
-          PlanHeaderActions(context: context)
-        }
-        VStack(alignment: .leading, spacing: 8) {
-          goalName
-          PlanHeaderActions(context: context)
-        }
-      }
-      if let product { Text(product.release.label()).typeStyle(.note) }
-    }
+    router.showStage(row.isCurrent ? nil : row.id)
   }
 
   private var goalName: some View {
-    HStack(spacing: 8) {
-      Text(goal.displayName).typeStyle(.stepHeading).accessibilityAddTraits(.isHeader)
+    HStack(spacing: 6) {
+      Text(goal.displayName).typeStyle(.rowTitle.weight(.semibold)).lineLimit(2)
+        .multilineTextAlignment(.center)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityShowsLargeContentViewer { Text(goal.displayName) }
       if let progress = home.stages(goalID: goal.id).value?.progress {
-        if goal.kind == .language
-          ? store.languageStanding(goalId: goal.id).value != nil
-          : store.standing(goalId: goal.id).value?.preparation != nil
-        {
+        if goal.kind != .language || store.languageStanding(goalId: goal.id).value != nil {
           Button {
             sheet = .standing(progress.value)
           } label: {

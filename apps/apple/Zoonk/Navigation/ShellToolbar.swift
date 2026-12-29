@@ -330,7 +330,6 @@ private struct LevelLabel: View {
 
 /// Acting on one goal (pause, archive) lives on the Plan.
 struct GoalSwitcher: View {
-  @Environment(LearnStore.self) private var home
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(OnboardingStore.self) private var onboarding
@@ -352,8 +351,7 @@ struct GoalSwitcher: View {
   var activeOnly = false
 
   private var progress: Components.Schemas.GoalNumber? {
-    guard let goal = shownGoal, let view = home.view, view.goal.id == goal.id else { return nil }
-    return view.progress
+    shownGoal?.id == summary.activeGoalID ? summary.progress : nil
   }
 
   private var nameWidth: CGFloat {
