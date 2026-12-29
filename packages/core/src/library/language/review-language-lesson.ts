@@ -14,6 +14,7 @@ import { listDigitTileScreens, listLanguageReviewScreens } from "./_utils/langua
 import {
   listBareSignProblems,
   listFirstLessonProblems,
+  listLearnerNameProblems,
   listLongCueProblems,
   listLongLineProblems,
   listNameProblems,
@@ -71,12 +72,16 @@ function findScriptProblems({ inputs, lesson }: LanguageLessonDraft): LessonProb
   );
 }
 
-/** A beginner is never shown a line they can't read, or asked for a word nobody showed them. */
+/**
+ * A beginner is never shown a line they can't read, asked for a word nobody showed them or called
+ * by somebody else's name.
+ */
 function findFootingProblems({ inputs, lesson }: LanguageLessonDraft): LessonProblem[] {
   const params = { content: lesson, inputs: readLessonPlace(inputs) };
 
   return [
     ...listFirstLessonProblems(params),
+    ...listLearnerNameProblems(params),
     ...listRomanizationProblems(params),
     ...listUnusedWordProblems(lesson),
   ].map((problem) => ({ problem, screen: null, source: "check" }));

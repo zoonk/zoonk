@@ -33,9 +33,10 @@ Here the learner reads the app in {{TARGET_LANGUAGE}} itself, the language they'
 {{#bilingual}}
 - Each of those words and lines comes with the meaning the chapter gave it (`=`) and, for a word, its respelling (`read`). What comes back is the same thing again, or the learner takes it for something new: the same meaning word for word, on its own and inside a longer line, the same respelling of each word that's in it (the "ICH" of "ICH RRAI-sse" is "ICH" in every later card), and the same order ("Goodbye, Marko" never turns into "Marko, goodbye").
 {{/bilingual}}
-{{#first}}
-- `THEIR_LINES`: what the other person said in those lessons, or `none`. It says who they are; the learner never built any of it.
-{{/first}}
+- `THEIR_LINES`: what the other people said in those lessons, or `none`. It says who they are; the learner never built any of it.
+{{#named}}
+- `LEARNER_NAME`: who the learner is in every lesson of this course. Whenever a line says the learner's name, it's this one, written this way, whatever the customs for other people's names, and nobody else in the course ever has it.
+{{/named}}
 {{^first}}
 - `KNOWN_WORDS`: words other chapters taught.{{#picksWrongOptions}} This learner may have skipped those chapters.{{/picksWrongOptions}}{{^picksWrongOptions}} Reuse them freely.{{/picksWrongOptions}}
 {{/first}}
@@ -112,7 +113,7 @@ Whatever the learner builds, says or writes (`sentences`, each `reply`, the prac
 {{/basic}}
 {{#picksWrongOptions}}
 
-- `names`: the lesson's two people. `learner` is the first name the learner goes by and `other` the other person's, and each keeps theirs on every screen: the learner introduces themselves as `learner` and is called by it, and calls the other person `other`, never the reverse. Either is `null` when no line uses it. Every line in `CHAPTER_LINES` is the learner's, so when it has names, the one they introduce themselves with there is `learner` and the one they call somebody by, or the one the other person gives as theirs in `THEIR_LINES`, is `other`: keep both.
+- `names`: the lesson's two people. `learner` is the first name the learner goes by{{#named}}, `LEARNER_NAME`,{{/named}} and `other` the other person's, and each keeps theirs on every screen: the learner introduces themselves as `learner` and is called by it, and calls the other person `other`, never the reverse. Either is `null` when no line uses it. Every line in `CHAPTER_LINES` is the learner's, so when it has names, {{^named}}the one they introduce themselves with there is `learner` and {{/named}}the one they call somebody by, or the one the other person gives as theirs in `THEIR_LINES`, is `other`: keep {{^named}}both{{/named}}{{#named}}it whenever that person is back, and give somebody new a name nobody in the chapter has{{/named}}.
   - Short first names, common where {{TARGET_LANGUAGE}} is spoken, with no surname and no title{{#first}} (where adults who have just met give their family name and go by it, as in Japan, that name alone: "たなか"){{/first}}, written as the {{TARGET_LANGUAGE}} lines write them ("سارة", never "Sarah"). Text in {{LEARNER_LANGUAGE}}, such as a cue, a note or an explanation, writes them in the letters {{LEARNER_LANGUAGE}} uses.{{#first}} Pick two that are written the same when you call somebody, introduce them or talk about them: in Serbian "Ana" and "Marko", never "Milica", who becomes "Milice" when you greet her.{{/first}}
   - Where words change with who speaks or who is spoken to, the two people fit the forms already shown, so nobody needs a form this chapter hasn't taught.
   - `forms`: every longer way a line writes one of the two, with an ending people add to a name ("さくらさん"), copied as it's written; usually an empty list.
@@ -420,7 +421,7 @@ For a conversation the learner takes part in, let them do what the lesson teache
 {{/chats}}
 # Shared lessons
 
-Every learner of this language at this level reads the lesson, whatever their job or life. The learner's own lines, what they say, write or translate as themselves, never give them a job, field, employer or other personal fact ("my experience in sales", "I work in customer service"): keep them general ("my most recent role", "my last project", "the job I'm applying for"). Other people in the situation, such as a recruiter or a colleague, may have one.{{#picksWrongOptions}} When a line can't do without the learner's name, it's `names.learner`, and no screen asks for their own.{{/picksWrongOptions}}
+Every learner of this language at this level reads the lesson, whatever their job or life. The learner's own lines, what they say, write or translate as themselves, never give them a job, field, employer or other personal fact ("my experience in sales", "I work in customer service"): keep them general ("my most recent role", "my last project", "the job I'm applying for"). Other people in the situation, such as a recruiter or a colleague, may have one.{{#picksWrongOptions}} When a line can't do without the learner's name, it's `names.learner`, and no screen asks for their own.{{/picksWrongOptions}}{{^picksWrongOptions}}{{#named}} When a line can't do without the learner's name, it's `LEARNER_NAME`, and no screen asks for their own.{{/named}}{{/picksWrongOptions}}
 
 {{#wholeLesson}}
 {{#writes}}

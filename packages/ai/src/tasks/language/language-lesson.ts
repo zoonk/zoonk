@@ -25,6 +25,7 @@ import {
   readLessonShape,
 } from "./language-lesson-schema";
 import basePrompt from "./language-lesson.prompt.md";
+import { getLearnerName } from "./learner-names";
 
 /**
  * Written once per pair and shared, so quality wins: Terra scored highest in the `language-lesson`
@@ -73,6 +74,7 @@ export function getSystemPrompt({
       first: stage === "first",
       independent: stage === "independent",
       kana: stage === "first" && getBaseLanguage(targetLanguage) === "ja",
+      named: getLearnerName(targetLanguage) !== null,
       opening: place.firstLesson === 1,
       patternTable: patternTable && !wholeLesson,
       picksWrongOptions,
