@@ -106,7 +106,8 @@ export async function keepToSiteLanguages(site: LiveSite): Promise<void> {
   const request = await headers();
   const path = request.get(PATH_HEADER) ?? "/";
 
-  if (isDashboardPath(path)) {
+  // A company's own domain has no dashboard, so everything there is its site.
+  if (!site.custom && isDashboardPath(path)) {
     return;
   }
 
