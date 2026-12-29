@@ -20,6 +20,7 @@ import { expirePage, owePageNotice } from "../publish/page-notice";
 import {
   type PageChange,
   askForCheck,
+  claimChange,
   endWaiting,
   findWaitingChange,
   followCheck,
@@ -43,7 +44,7 @@ type Place = { target: PictureTarget; userId: string };
 
 async function readCurrent(
   { target, userId }: Place,
-  client: TransactionClient = db,
+  client: TransactionClient,
 ): Promise<{ url: string | null } | null> {
   if (target.kind === "photo") {
     const user = await client.query.users.findFirst({
@@ -153,7 +154,7 @@ function isMadeFrom({ name, url }: { name: string; url: string | null }): boolea
   return Boolean(url?.includes(name.replace(/\.webp$/u, "")));
 }
 
-type Checked = Place & {
+type Prepared = Place & {
   change: PageChange;
   /** Its two sizes: one for the check and one to keep. */
   forCheck: Buffer;
@@ -161,17 +162,14 @@ type Checked = Place & {
   stored: Buffer;
 };
 
-type PutPicture = RefusedUsage | Replaced | { status: "pictureRefused" };
+type PictureCheck = RefusedUsage | { status: "passed" } | { status: "pictureRefused" };
 
-async function checkAndPut({
-  change,
+async function checkPicture({
+  checkId,
   forCheck,
-  name,
-  stored,
-  target,
   userId,
-}: Checked): Promise<PutPicture> {
-  const usage = await claimAssist();
+}: Pick<Prepared, "forCheck" | "userId"> & { checkId: string }): Promise<PictureCheck> {
+  const usage = await claimAssist(checkId);
 
   if (isRefusedUsage(usage)) {
     return usage;
@@ -186,10 +184,16 @@ async function checkAndPut({
     image: { data: new Uint8Array(forCheck), mediaType: "image/jpeg" },
   });
 
-  if (refused) {
-    return { status: "pictureRefused" };
-  }
+  return { status: refused ? "pictureRefused" : "passed" };
+}
 
+async function storePicture({
+  change,
+  name,
+  stored,
+  target,
+  userId,
+}: Omit<Prepared, "forCheck">): Promise<Replaced> {
   const { data: url, error } = await uploadImage({ fileName: name, image: stored });
 
   if (error) {
@@ -201,49 +205,63 @@ async function checkAndPut({
   return replaced;
 }
 
-/** Of one upload sent twice, the first is checked and put there, and the second waits for it. */
-async function putPicture({
-  isAgain = false,
-  ...picture
-}: Checked & { isAgain?: boolean }): Promise<PutPicture> {
-  const { change, name, target, userId } = picture;
+/** Of one upload sent twice, the first is checked, and the second waits for its answer. */
+async function putPicture(
+  picture: Prepared,
+): Promise<Exclude<PictureCheck, { status: "passed" }> | Replaced> {
+  const { change, forCheck, stored, userId } = picture;
 
   const asked = await db.transaction(async (tx) => {
     await lockLearner(tx, { userId });
-    const current = await readCurrent({ target, userId }, tx);
 
-    // The first may be there already, before this one asks.
-    if (current && isMadeFrom({ name, url: current.url })) {
-      return null;
-    }
-
-    if (isAgain && !(await findWaitingChange(change, tx))) {
-      return null;
-    }
-
-    await overtakeWaiting(tx, change);
-    return askForCheck(tx, { change, subject: name });
+    return (await findWaitingChange(change, tx))
+      ? askForCheck(tx, { change, subject: stored.toString("base64") })
+      : null;
   });
 
   if (!asked) {
     return { status: "overtaken" };
   }
 
-  if (asked.status === "answered") {
-    return { status: "pictureRefused" };
-  }
-
   if (asked.status === "theirs") {
     await followCheck(change, asked.checkId);
-    return putPicture({ ...picture, isAgain: true });
+    return putPicture(picture);
   }
 
-  return runOwnCheck({
-    check: () => checkAndPut(picture),
-    checkId: asked.checkId,
-    // Only a refusal is left to tell: once it's put there, nothing waits for it.
-    toAnswer: ({ status }) => (status === "pictureRefused" ? [true] : null),
-    userId,
+  const check: PictureCheck =
+    asked.status === "answered"
+      ? { status: asked.refused.includes(true) ? "pictureRefused" : "passed" }
+      : await runOwnCheck({
+          check: () => checkPicture({ checkId: asked.checkId, forCheck, userId }),
+          checkId: asked.checkId,
+          toAnswer: (result) => (isRefusedUsage(result) ? null : [result.status !== "passed"]),
+          userId,
+        });
+
+  return check.status === "passed" ? storePicture(picture) : check;
+}
+
+/** From here on, a picture chosen after this one overtakes it, however long this one takes to read. */
+async function claimPlace({
+  change,
+  name,
+  target,
+  userId,
+}: Place & { change: PageChange; name: string }): Promise<"claimed" | "gone" | "put"> {
+  return db.transaction(async (tx) => {
+    await lockLearner(tx, { userId });
+    const current = await readCurrent({ target, userId }, tx);
+
+    if (!current) {
+      return "gone";
+    }
+
+    if (isMadeFrom({ name, url: current.url })) {
+      return "put";
+    }
+
+    await claimChange(tx, change);
+    return "claimed";
   });
 }
 
@@ -272,24 +290,20 @@ export async function savePagePicture({
   }
 
   const name = getPictureName({ pathname, userId });
-  const current = await readCurrent(place);
+  const change = toPictureChange({ ...place, input: pathname });
+  const claim = await claimPlace({ ...place, change, name });
 
-  if (!current) {
-    return { status: "notFound" };
-  }
-
-  if (isMadeFrom({ name, url: current.url })) {
-    return finish({ ...place, changed: false });
+  if (claim !== "claimed") {
+    return claim === "gone" ? { status: "notFound" } : finish({ ...place, changed: false });
   }
 
   const blob = await readUploadedBlob(pathname);
 
   if (!blob) {
-    const latest = await readCurrent(place);
-
-    return latest && isMadeFrom({ name, url: latest.url })
-      ? finish({ ...place, changed: false })
-      : { status: "notFound" };
+    // The same upload sent before was put there meanwhile, or a later choice overtook it.
+    return (await findWaitingChange(change))
+      ? { status: "notFound" }
+      : finish({ ...place, changed: false });
   }
 
   const picture = matchesSourceImageSignature(blob)
@@ -301,7 +315,6 @@ export async function savePagePicture({
     return { status: "unreadable" };
   }
 
-  const change = toPictureChange({ ...place, input: pathname });
   const result = await putPicture({ ...place, ...picture, change, name });
 
   if (isRefusedUsage(result)) {

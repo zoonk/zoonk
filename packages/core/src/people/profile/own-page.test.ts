@@ -314,6 +314,7 @@ describe("a public page", () => {
     );
 
     expect(checkPageWords).toHaveBeenCalledExactlyOnceWith({
+      checkId: expect.any(String),
       userId: person.id,
       words: [
         { id, text: "Hidden words" },
@@ -359,6 +360,7 @@ describe("a public page", () => {
     await saveOwnPageDetails({ showsPlace: true });
 
     expect(checkPageWords).toHaveBeenCalledExactlyOnceWith({
+      checkId: expect.any(String),
       userId: person.id,
       words: [{ id: "place", text: "Recife, Brazil" }],
     });
@@ -399,6 +401,7 @@ describe("a public page", () => {
     );
 
     expect(checkPageWords).toHaveBeenLastCalledWith({
+      checkId: expect.any(String),
       userId: person.id,
       words: [{ id, text: "Slipped in" }],
     });

@@ -9,7 +9,8 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { finishLookup, takeLookup } from "../brands/matches";
 import { savePageRole } from "../profile/roles";
 import { getPublicPerson } from "../public/get-public-person";
-import { answerClaimedJob, listClaimedJobs } from "./company-answers";
+import { PEOPLE_PAGE_SIZE } from "../public/list-people";
+import { answerClaimedJob, listPeopleAtWork } from "./company-answers";
 import { proveWorkEmail, requestWorkEmailCode } from "./work-email";
 
 vi.mock("../../follow-ups/follow-up-starter", () => ({ startFollowUps: vi.fn() }));
@@ -207,22 +208,55 @@ describe("a job its company answers", () => {
 
     await signInTeam(company);
 
-    await expect(listClaimedJobs({ organizationId })).resolves.toMatchObject({
+    await expect(listPeopleAtWork({ organizationId })).resolves.toMatchObject({
       jobs: [{ id: role.id, title: role.title, username: person.username }],
       status: "ready",
     });
 
     await signInTeam(company, "member");
 
-    await expect(listClaimedJobs({ organizationId })).resolves.toMatchObject({
+    await expect(listPeopleAtWork({ organizationId })).resolves.toMatchObject({
       status: "forbidden",
     });
 
     await signInTeam(await brandSiteFixture());
 
-    await expect(listClaimedJobs({ organizationId })).resolves.toMatchObject({
+    await expect(listPeopleAtWork({ organizationId })).resolves.toMatchObject({
       status: "notFound",
     });
+  });
+
+  it("counts everyone who works there once, past what one page lists", async () => {
+    const { company, person } = await worker();
+    const organizationId = company.organization.id;
+
+    const others = await Promise.all(
+      Array.from({ length: PEOPLE_PAGE_SIZE + 1 }, async () => {
+        const other = await personFixture();
+        await addRole({ confirmedAt: new Date(), organizationId, userId: other.id });
+        return other.username;
+      }),
+    );
+
+    // Proved with a work email, so they're listed while their title still waits for an answer.
+    await addRole({ emailProvedAt: new Date(), organizationId, userId: person.id });
+    await signInTeam(company);
+
+    const [first, second] = await Promise.all([
+      listPeopleAtWork({ organizationId }),
+      listPeopleAtWork({ organizationId, page: 2 }),
+    ]);
+
+    const everyone = [person.username, ...others].toSorted();
+
+    expect(first).toMatchObject({ count: everyone.length, pages: 2 });
+
+    expect(
+      [first, second]
+        .flatMap((list) => ("onPage" in list ? list.onPage : []))
+        .map(({ username }) => username)
+        .toSorted(),
+    ).toStrictEqual(everyone);
   });
 
   it("gets the company's check for the title and dates the team read, and asks no more", async () => {
@@ -247,7 +281,7 @@ describe("a job its company answers", () => {
     await expect(answerClaimedJob(input)).resolves.toStrictEqual({ status: "done" });
     await expect(answerClaimedJob(input)).resolves.toMatchObject({ status: "notFound" });
     await expect(readRole(role.id)).resolves.toMatchObject({ confirmedById: admin.id });
-    await expect(listClaimedJobs({ organizationId })).resolves.toMatchObject({ jobs: [] });
+    await expect(listPeopleAtWork({ organizationId })).resolves.toMatchObject({ jobs: [] });
 
     await expect(getPublicPerson(person.username)).resolves.toMatchObject({
       experience: [{ roles: [{ isConfirmed: true }] }],
@@ -273,7 +307,7 @@ describe("a job its company answers", () => {
       experience: [{ brand: null, name: "Harbor Machines", roles: [{ title: ANSWER.title }] }],
     });
 
-    await expect(listClaimedJobs({ organizationId })).resolves.toMatchObject({ jobs: [] });
+    await expect(listPeopleAtWork({ organizationId })).resolves.toMatchObject({ jobs: [] });
 
     mockSession(person.id);
 

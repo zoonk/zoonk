@@ -360,14 +360,14 @@ export const pageChecks = pgTable(
   {
     /** What the change decides, such as whether the page is public. A later one about it takes it off. */
     about: text().array().notNull(),
-    /** The run that checks it. Another takes over once that one is late. */
+    /** The check, which is paid for once by this. Another run takes it over once the first is late. */
     checkId: uuid("check_id").notNull(),
     /** A digest of the change, so the same one sent again finds this row. */
     key: text().notNull(),
     /** Each checked thing's answer, in order. Null until there is one. */
     refused: boolean().array(),
     startedAt: timestamp("started_at", { precision: 3 }).notNull(),
-    /** A digest of what's checked. */
+    /** A digest of what's checked. Empty while that's still being read. */
     subject: text().notNull(),
     userId: uuid("user_id").notNull(),
   },

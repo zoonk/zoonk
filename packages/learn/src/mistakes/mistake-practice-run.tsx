@@ -9,6 +9,7 @@ import { useCheckNote } from "../_components/check-note";
 import { MainActionSlotProvider, usePlacedMainActionNote } from "../_components/main-action-slot";
 import { QuestionOptionProvider, usePlacedQuestionOption } from "../_components/question-option";
 import { AnswersSaveError } from "../_components/save-error";
+import { usePreloadSorting } from "../_components/sortable-list";
 import { TaskClose } from "../_components/task-close";
 import {
   TaskActionBar,
@@ -272,6 +273,7 @@ export function MistakePracticeRun({
   const feel = usePracticeFeel(run);
   const { phase } = run.state;
   usePreloadMath(run.state.steps);
+  usePreloadSorting(run.state.steps.flatMap((step) => step?.question ?? []));
 
   const asking = getPracticeTutorItem(run);
   const asideRoot = tutor && asking ? getTaskAsideRootProps() : null;

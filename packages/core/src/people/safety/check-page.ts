@@ -8,13 +8,15 @@ export type WordsCheck = RefusedUsage | RefusedWords | { status: "passed" };
 
 /** Whether these may be on a public page. `userId` is the session's. */
 export async function checkPageWords({
+  checkId,
   userId,
   words,
 }: {
+  checkId: string;
   userId: string;
   words: readonly PageWord[];
 }): Promise<WordsCheck> {
-  const usage = await claimAssist();
+  const usage = await claimAssist(checkId);
 
   if (usage.status === "unauthorized") {
     throw new Error("Only a signed-in person's words are checked");

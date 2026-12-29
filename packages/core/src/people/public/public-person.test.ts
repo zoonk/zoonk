@@ -17,8 +17,11 @@ import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { PUBLIC_IMAGE_HOSTS } from "@zoonk/utils/public-image-hosts";
 import { describe, expect, it } from "vitest";
+import { signInAs } from "../../_test-utils/brand-member";
+import { companyWorld } from "../../_test-utils/company-world";
 import { mockSession } from "../../_test-utils/mock-session";
 import { nextCache } from "../../_test-utils/test-boundaries";
+import { publishBrandChanges } from "../../brands/changes/publish-brand-changes";
 import { followPerson, getPersonTie } from "../following/follow-person";
 import { listFollowedPeople } from "../following/list-followed-people";
 import { getOwnPage } from "../profile/get-own-page";
@@ -482,6 +485,30 @@ describe("a list of people", () => {
     ).resolves.toBe(true);
 
     await expect(read()).resolves.toMatchObject([{ username: person.username }]);
+  });
+});
+
+describe("a page that names a company's product", () => {
+  it("hears of the product's new name", async () => {
+    const { organizationId, owner, product } = await companyWorld();
+    const person = await personFixture();
+    await addInterest({ productId: product.id, userId: person.id });
+    await signInAs(owner);
+
+    const changes = [
+      { id: product.id, model: "Product" as const, set: { name: "Papertrail Billing" } },
+    ];
+
+    await expect(
+      hears({
+        read: () => getPublicPerson(person.username),
+        write: () => publishBrandChanges({ input: { fixes: [{ changes }] }, organizationId }),
+      }),
+    ).resolves.toBe(true);
+
+    await expect(getPublicPerson(person.username)).resolves.toMatchObject({
+      interests: [{ product: { name: "Papertrail Billing" } }],
+    });
   });
 });
 
