@@ -88,10 +88,10 @@ struct SkillTestTalk: View {
         }
       } else {
         if silent {
-          VStack {
+          VStack(alignment: .leading, spacing: 4) {
             Text("We didn’t hear you", tableName: "SkillTest")
             Text("Check your microphone, then call again.", tableName: "SkillTest")
-          }.foregroundStyle(.destructiveText)
+          }.frame(maxWidth: .infinity, alignment: .leading).foregroundStyle(.destructiveText)
         }
         if call?.micBlocked == true {
           Text("Allow the microphone. The test ends with a call.", tableName: "SkillTest")
