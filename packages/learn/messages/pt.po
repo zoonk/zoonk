@@ -3738,6 +3738,7 @@ msgstr "Ainda não foi salvo. O texto continua neste dispositivo."
 
 #: src/essay/essay-word-count.tsx
 #: src/skill-test/skill-test-start.tsx
+#: src/skill-test/skill-test-writing.tsx
 #: src/writing/writing-editor.tsx
 msgctxt "-8LNI4"
 msgid "{count, plural, one {# word} other {# words}}"
@@ -12726,13 +12727,13 @@ msgctxt "8Orgfi"
 msgid "Start learning"
 msgstr "Começar a estudar"
 
-#. Under a large number: how many topics somebody still has to learn to pass a test.
+#. [under-its-number] The number is drawn above and never repeated here: how many topics somebody still has to learn to pass a test.
 #: src/skill-test/skill-test-end.tsx
 msgctxt "y_mpv5"
 msgid "{count, plural, one {topic to go} other {topics to go}}"
 msgstr "{count, plural, one {tópico para aprender} other {tópicos para aprender}}"
 
-#. Under a large number: how many of reading, listening, writing and speaking somebody still has to reach a language level in.
+#. [under-its-number] The number is drawn above and never repeated here: how many of reading, listening, writing and speaking somebody still has to reach a language level in.
 #: src/skill-test/skill-test-end.tsx
 msgctxt "djSQ_-"
 msgid "{count, plural, one {skill to go} other {skills to go}}"

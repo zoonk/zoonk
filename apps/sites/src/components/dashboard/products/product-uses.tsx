@@ -16,7 +16,8 @@ import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useOptimistic, useState } from "react";
+import { useOptimistic } from "react";
+import { useSheets } from "../courses/use-sheets";
 import { orderEdit } from "../order-edit";
 import { usePublish } from "../use-publish";
 import { UseDrawer } from "./use-drawer";
@@ -40,7 +41,7 @@ function UseRow({
   return (
     <div className="flex items-center gap-1.5">
       {canMove && <SortableGrip label={t("Move “{title}”", { title })} />}
-      <ListRowButton className="min-w-0 flex-1" onClick={onOpen}>
+      <ListRowButton aria-haspopup="dialog" className="min-w-0 flex-1" onClick={onOpen}>
         <ListRowBody lang={words ? language : undefined}>
           <ListRowContent>
             <ListRowTitle className={cn(!words && "text-muted-foreground")}>{title}</ListRowTitle>
@@ -65,7 +66,7 @@ export function ProductUses({
   const t = useExtracted();
   const { publish } = usePublish();
   const [uses, draw] = useOptimistic(saved);
-  const [open, setOpen] = useState<{ useId: string | null } | null>(null);
+  const { open, sheets } = useSheets<{ useId: string | null }>();
   const title = t("What people do with it");
 
   function reorder(ids: readonly string[]) {
@@ -88,7 +89,6 @@ export function ProductUses({
 
   function remove(id: string) {
     const use = uses.find((row) => row.id === id);
-    setOpen(null);
 
     publish({
       message: t({ description: "Once something left a company's page.", message: "Removed" }),
@@ -121,7 +121,7 @@ export function ProductUses({
                 <UseRow
                   canMove={uses.length > 1}
                   language={language}
-                  onOpen={() => setOpen({ useId: id })}
+                  onOpen={() => open({ useId: id })}
                   topic={topics.find((row) => row.id === use.topicId)}
                   use={use}
                 />
@@ -132,24 +132,35 @@ export function ProductUses({
         />
       )}
       <Button
+        aria-haspopup="dialog"
         className="self-start"
         edge="start"
         icon={<PlusIcon aria-hidden="true" />}
-        onClick={() => setOpen({ useId: null })}
+        onClick={() => open({ useId: null })}
         variant="ghost"
       >
         {t({ description: "Adds something people do with a product to its page.", message: "Add" })}
       </Button>
-      {open && (
-        <UseDrawer
-          language={language}
-          onClose={() => setOpen(null)}
-          onRemove={remove}
-          productId={productId}
-          topics={topics}
-          use={saved.find(({ id }) => id === open.useId)}
-        />
-      )}
+      {sheets.map(({ key, state, subject }) => {
+        const use = saved.find(({ id }) => id === subject.useId);
+
+        return (
+          (use || subject.useId === null) && (
+            <UseDrawer
+              key={key}
+              language={language}
+              onRemove={(id) => {
+                state.onDone();
+                remove(id);
+              }}
+              productId={productId}
+              sheet={state}
+              topics={topics}
+              use={use}
+            />
+          )
+        );
+      })}
     </PageSection>
   );
 }

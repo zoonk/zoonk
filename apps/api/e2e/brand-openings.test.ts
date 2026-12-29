@@ -59,6 +59,7 @@ test("anyone reads a company's open jobs, and only a plan needs a yes, a payer a
     asks: ["Clear writing"],
     isOpen: true,
     isPaidByCompany: false,
+    isSharedWithCompany: true,
     sections: [
       { kind: "does", lines: [{ text: "Take people out on the water" }] },
       { kind: "asks", lines: [{ lessons: 0, text: "Clear writing" }] },

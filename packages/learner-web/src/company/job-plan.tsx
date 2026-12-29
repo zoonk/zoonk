@@ -1,5 +1,6 @@
 "use client";
 
+import { type BrandOpeningView } from "@zoonk/core/brands/openings/contract";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
 import { received } from "@zoonk/learn/_components/live-limit";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
@@ -127,8 +128,7 @@ export function PrepareAction({
   );
 }
 
-/** Over a job's actions: what stopped the plan. */
-export function JobNote({ stop }: { stop: Exclude<Stop, { kind: "closed" }> }) {
+function StopNote({ stop }: { stop: Exclude<Stop, { kind: "closed" }> }) {
   const t = useExtracted();
 
   if (stop.kind === "limit") {
@@ -147,6 +147,46 @@ export function JobNote({ stop }: { stop: Exclude<Stop, { kind: "closed" }> }) {
         })}
       />
     </div>
+  );
+}
+
+/**
+ * Over a job's actions: who pays and what the company learns if someone prepares, then what stopped
+ * the plan. A company that doesn't subscribe sees nobody, so there's nothing to say.
+ */
+export function JobNote({
+  companyName,
+  job,
+  stop,
+}: {
+  companyName: string;
+  job: Pick<BrandOpeningView, "isPaidByCompany" | "isSharedWithCompany">;
+  stop: Stop | null;
+}) {
+  const t = useExtracted();
+
+  if (stop) {
+    return stop.kind !== "closed" && <StopNote stop={stop} />;
+  }
+
+  return (
+    job.isSharedWithCompany && (
+      <p className="text-muted-foreground text-sm">
+        {job.isPaidByCompany
+          ? t({
+              description:
+                "Over the button that makes a plan to get ready for a company's job, when the company pays for the lessons. {company} is its name.",
+              message: "{company} pays for your lessons and will see that you’re preparing.",
+              values: { company: companyName },
+            })
+          : t({
+              description:
+                "Over the button that makes a plan to get ready for a company's job. {company} is its name.",
+              message: "{company} will see that you’re preparing.",
+              values: { company: companyName },
+            })}
+      </p>
+    )
   );
 }
 

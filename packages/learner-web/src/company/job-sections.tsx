@@ -107,7 +107,7 @@ function LearnedHere() {
   });
 }
 
-/** The check arrives after the page, in room the row keeps for it. */
+/** The check arrives after the page, in the place of the dot every other list has. */
 function KnownMark({ isKnown }: { isKnown: boolean }) {
   return (
     <ListRowLeading className="w-4">
@@ -119,7 +119,7 @@ function KnownMark({ isKnown }: { isKnown: boolean }) {
           </span>
         </>
       ) : (
-        <span />
+        <span aria-hidden="true" className="bg-foreground/25 size-1.5 rounded-full" />
       )}
     </ListRowLeading>
   );

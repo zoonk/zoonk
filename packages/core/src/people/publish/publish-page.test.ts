@@ -180,10 +180,11 @@ describe("publishing one's own page", () => {
     vi.useRealTimers();
   });
 
-  it("isn't there for a guest, someone signed out, a page with no username or one taken down", async () => {
-    const [guest, nameless, removed] = await Promise.all([
+  it("isn't there for a guest, someone signed out, a page with no username or name, or one taken down", async () => {
+    const [guest, unaddressed, nameless, removed] = await Promise.all([
       userFixture(),
       userFixture(),
+      personFixture({ name: "", profile: { publishedAt: null } }),
       personFixture({ profile: { removedAt: new Date(), removedReason: "spam" } }),
     ]);
 
@@ -194,6 +195,13 @@ describe("publishing one's own page", () => {
     mockGuestSession(guest.id);
 
     await expect(publishOwnPage(ADULT)).resolves.toStrictEqual({ status: "accountNeeded" });
+
+    mockSession(unaddressed.id);
+
+    await expect(publishOwnPage(ADULT)).resolves.toStrictEqual({
+      needs: "username",
+      status: "incomplete",
+    });
 
     mockSession(nameless.id);
 

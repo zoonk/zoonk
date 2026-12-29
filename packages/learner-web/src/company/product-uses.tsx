@@ -50,7 +50,7 @@ function Band({
   );
 }
 
-/** What a product is, each thing people do with it, then how to use it, in order. */
+/** What a product is, each thing people do with it, how to use it, in order, then the rest. */
 export async function ProductUses({
   color,
   home,
@@ -82,6 +82,18 @@ export async function ProductUses({
           {courseIds.length > 0 && <BandCourses {...place} courses={pick(courseIds)} />}
         </Band>
       ))}
+      {howTo.length > 0 && (
+        <Band
+          title={t({
+            description:
+              "Over the numbered courses that teach one product to someone who has it. {product} is its name, like “Halden Pump”.",
+            message: "How to use {product}",
+            values: { product: name },
+          })}
+        >
+          <BandCourses {...place} courses={pick(howTo)} isSteps />
+        </Band>
+      )}
       {others.length > 0 && (
         <Band
           title={
@@ -95,18 +107,6 @@ export async function ProductUses({
           }
         >
           <BandCourses {...place} courses={others} />
-        </Band>
-      )}
-      {howTo.length > 0 && (
-        <Band
-          title={t({
-            description:
-              "Over the numbered courses that teach one product to someone who has it. {product} is its name, like “Halden Pump”.",
-            message: "How to use {product}",
-            values: { product: name },
-          })}
-        >
-          <BandCourses {...place} courses={pick(howTo)} isSteps />
         </Band>
       )}
     </div>

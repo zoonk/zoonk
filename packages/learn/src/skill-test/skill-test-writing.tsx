@@ -107,12 +107,14 @@ export function SkillTestWriting({
           text={text}
         />
         <p className="text-muted-foreground -mt-3 font-mono text-xs tabular-nums" id={countId}>
-          {t({
-            description:
-              "Under a text somebody writes in a test: how many words it has, of how many it needs.",
-            message: "{count, number} of {total, plural, one {# word} other {# words}}",
-            values: { count, total: writing.words },
-          })}
+          {isWritten
+            ? t("{count, plural, one {# word} other {# words}}", { count })
+            : t({
+                description:
+                  "Under a text somebody writes in a test: how many words it has, of how many it needs.",
+                message: "{count, number} of {total, plural, one {# word} other {# words}}",
+                values: { count, total: writing.words },
+              })}
         </p>
       </TaskBody>
     </SkillTestFrame>

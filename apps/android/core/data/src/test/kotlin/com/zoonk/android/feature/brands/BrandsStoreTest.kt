@@ -253,6 +253,7 @@ private class FakeBrandsApi(
     override suspend fun brands(
         list: BrandList,
         cursor: String?,
+        limit: Int?,
     ): BrandPage {
         if (cursor == null) return BrandPage(listOf(brand(id, "Halden Bikes")), nextCursor = "1")
         if (restFails) throw ApiException(ApiError.Network)

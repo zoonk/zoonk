@@ -25,10 +25,11 @@ import java.util.UUID
 import kotlin.time.Duration.Companion.hours
 
 interface BrandsApi {
-    /** The brands of [list] after [cursor]; its first ones without it. */
+    /** The brands of [list] after [cursor], or its first ones without it: [limit] of them, or a whole page. */
     suspend fun brands(
         list: BrandList,
         cursor: String?,
+        limit: Int? = null,
     ): BrandPage
 
     suspend fun profile(
@@ -210,6 +211,12 @@ class BrandsStore(
             isEmpty = { it.brands.isEmpty() },
         ) { _, list -> api.brands(list, cursor = null) }
 
+    /** The few a picker offers for what's typed so far. */
+    val suggested: KeyedResources<BrandList, List<BrandSummary>> =
+        cache.keyed(Audience.Everyone, maxAge = PUBLIC_MAX_AGE, isEmpty = { it.isEmpty() }) { _, list ->
+            api.brands(list, cursor = null, limit = SUGGESTED).brands
+        }
+
     val profile: KeyedResources<BrandInLanguage, BrandProfile> =
         cache.keyed(Audience.Everyone, maxAge = PUBLIC_MAX_AGE) { _, brand -> api.profile(brand.slug, brand.language) }
 
@@ -353,5 +360,6 @@ class BrandsStore(
     private companion object {
         /** Public content changes rarely; pull to refresh reads it sooner. */
         val PUBLIC_MAX_AGE = 1.hours
+        const val SUGGESTED = 6
     }
 }

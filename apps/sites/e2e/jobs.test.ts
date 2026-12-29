@@ -58,6 +58,10 @@ test("a company that pays gives anyone the plan for its open job, on its own sit
   await expect(page.getByRole("list").filter({ hasText: "Repair brakes" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "They ask for" })).toBeVisible();
 
+  await expect(
+    page.getByText("pays for your lessons and will see that you’re preparing."),
+  ).toBeVisible();
+
   await page.getByRole("button", { name: "Get ready" }).click();
   await page.waitForURL(`${origin}/today`);
 
@@ -143,6 +147,10 @@ test("a company that doesn't pay for job plans leaves them to the person's own s
   const { cookies, organizationId, subdomain } = await applicant({ paysJobPrep: false });
   const origin = await visitSite({ cookie: cookies, host: subdomain });
   await page.goto(`${origin}/jobs/mechanic`);
+
+  await expect(page.getByText("will see that you’re preparing.")).toBeVisible();
+  await expect(page.getByText("pays for your lessons")).toHaveCount(0);
+
   await page.getByRole("button", { name: "Get ready" }).click();
 
   await expect(page.getByText("Subscribe to prepare for this job.")).toBeVisible();

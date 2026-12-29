@@ -27,10 +27,13 @@ import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.people.PeopleList
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
+import com.zoonk.android.navigation.BrandTab
 import com.zoonk.android.navigation.ProductTab
+import com.zoonk.android.ui.components.CountTab
 import com.zoonk.android.ui.components.EmptyState
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
@@ -90,23 +93,44 @@ private fun ProductPage(
                 .toString()
         }
     val jobs = openJobs(brand.slug, company.value?.hasJobs == true, app)
+    val people = rememberPeople(PeopleList.Product(brand.slug, product.slug), isShown = tab == ProductTab.People, app)
 
     ProfilePage(
         name = product.name,
-        tabs = ProductTab.entries.map { it.label() },
+        tabs = ProductTab.entries.map { CountTab(it.label()) },
         tab = tab.ordinal,
         onTab = { tab = ProductTab.entries[it] },
         onBack = { navigator.back() },
         follow = { PageFollow(FollowTarget(product.id, FollowTarget.Kind.Product), product.name, brand.mark, app, navigator) },
         menu = { ProfileMenu(product.name, "/b/${brand.slug}/products/${product.slug}", site) },
         header = { ProductHeader(product) },
-        columns = { if (tab == ProductTab.About && it >= TITLES_BESIDE) COLUMNS_WITH_TITLES else courseColumns(it) },
+        columns = {
+            when {
+                tab == ProductTab.About && it >= TITLES_BESIDE -> COLUMNS_WITH_TITLES
+                tab == ProductTab.People -> peopleColumns(it)
+                else -> courseColumns(it)
+            }
+        },
     ) { width ->
         when (tab) {
-            ProductTab.About -> uses(product, width) { navigator.open(it.route(brand.slug)) }
-            ProductTab.Updates -> updates(product, navigator::open)
-            ProductTab.Jobs -> jobs(jobs, brand.slug, product.name, navigator::open) { product.id in it.productIds }
-            ProductTab.People -> empty { NoPeople(brand.name, brand.isClaimed) }
+            ProductTab.About -> {
+                uses(product, width) { navigator.open(it.route(brand.slug)) }
+            }
+
+            ProductTab.Updates -> {
+                updates(product, navigator::open)
+            }
+
+            ProductTab.Jobs -> {
+                val others = CompanyJobs(brand.name) { navigator.open(AppRoute.Brand(brand.slug, BrandTab.Jobs)) }
+                jobs(jobs, brand.slug, product.name, navigator::open, others) { product.id in it.productIds }
+            }
+
+            ProductTab.People -> {
+                people(people, peopleColumns(width), onOpen = { navigator.open(AppRoute.Person(it.username)) }) {
+                    NoPeople(brand.name, brand.isClaimed, onOwnPage = { navigator.open(AppRoute.Person()) }, product.name)
+                }
+            }
         }
     }
 }
@@ -139,7 +163,7 @@ private fun ProductHeader(product: BrandProduct) =
         product.helpUrl?.let { PageFact(it, stringResource(R.string.brands_help)) }
     }
 
-/** What a product is, each thing people do with it, then how to use it, in order. */
+/** What a product is, each thing people do with it, how to use it, in order, then the rest. */
 private fun LazyGridScope.uses(
     product: BrandProduct,
     width: Dp,
@@ -190,13 +214,13 @@ private fun LazyGridScope.uses(
         }
     }
     product.uses.forEach { use -> band(use.id.toString(), use.courseIds, line = use.line) { use.title } }
+    if (product.howTo.isNotEmpty()) {
+        band("howTo", product.howTo, isSteps = true) { stringResource(R.string.brands_how_to_use, product.name) }
+    }
     if (others.isNotEmpty()) {
         band("others", others.map { it.id }) {
             stringResource(if (product.uses.isEmpty()) R.string.brands_courses else R.string.brands_more_courses)
         }
-    }
-    if (product.howTo.isNotEmpty()) {
-        band("howTo", product.howTo, isSteps = true) { stringResource(R.string.brands_how_to_use, product.name) }
     }
 }
 

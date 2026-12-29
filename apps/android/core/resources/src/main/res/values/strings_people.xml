@@ -1,0 +1,378 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Somebody's own page about themselves. -->
+    <string name="people_your_page">Your page</string>
+    <!-- Under “Your page”, to somebody who has no account to keep one yet. -->
+    <string name="people_gate">Your work, your skills and what you like, to show whoever you choose.</string>
+    <!-- [job-at-company] Under somebody's name: their job and where. “Application engineer at Harbor Machines”. -->
+    <string name="people_headline">%1$s at %2$s</string>
+    <!-- A tab on somebody's page: where they worked and studied. -->
+    <string name="people_tab_experience">Experience</string>
+    <!-- A tab on somebody's page: the work they made. -->
+    <string name="people_tab_projects">Projects</string>
+    <!-- A tab on somebody's page: what they can do. -->
+    <string name="people_tab_skills">Skills</string>
+    <!-- A tab on somebody's page: what they like to read, watch, listen to and do. -->
+    <string name="people_tab_interests">Interests</string>
+    <!-- A belt's color and the level reached on it, beside the belt itself: “White 1” is the first level of the white belt. -->
+    <string name="people_belt_white">White %1$s</string>
+    <!-- A belt's color and the level reached on it, beside the belt itself. -->
+    <string name="people_belt_yellow">Yellow %1$s</string>
+    <!-- A belt's color and the level reached on it, beside the belt itself. -->
+    <string name="people_belt_orange">Orange %1$s</string>
+    <!-- A belt's color and the level reached on it, beside the belt itself. -->
+    <string name="people_belt_green">Green %1$s</string>
+    <!-- A belt's color and the level reached on it, beside the belt itself: “Blue 8” is the eighth level of the blue belt. -->
+    <string name="people_belt_blue">Blue %1$s</string>
+    <!-- A belt's color and the level reached on it, beside the belt itself. -->
+    <string name="people_belt_purple">Purple %1$s</string>
+    <!-- A belt's color and the level reached on it, beside the belt itself. -->
+    <string name="people_belt_brown">Brown %1$s</string>
+    <!-- A belt's color and the level reached on it, beside the belt itself. -->
+    <string name="people_belt_red">Red %1$s</string>
+    <!-- A belt's color and the level reached on it, beside the belt itself. -->
+    <string name="people_belt_gray">Gray %1$s</string>
+    <!-- A belt's color and the level reached on it, beside the belt itself. -->
+    <string name="people_belt_black">Black %1$s</string>
+    <string name="people_share">Share</string>
+    <!-- A button, as on a social network: denounces somebody's page for breaking the rules. -->
+    <string name="people_report">Report</string>
+    <!-- Keeps the reader and somebody else from seeing each other. -->
+    <string name="people_block">Block</string>
+    <string name="people_cancel">Cancel</string>
+    <!-- Asked before somebody blocks %1$s. -->
+    <string name="people_block_question">Block %1$s?</string>
+    <!-- What blocking somebody does. They aren't told. -->
+    <string name="people_block_description">You won’t see each other on Zoonk. We don’t tell them.</string>
+    <!-- In the place of the page of somebody the reader blocked. -->
+    <string name="people_blocked">You blocked %1$s</string>
+    <string name="people_undo">Undo</string>
+    <!-- Lets the reader and somebody they blocked see each other again. A button. -->
+    <string name="people_unblock">Unblock</string>
+    <!-- Lets the reader and somebody they blocked see each other again. -->
+    <string name="people_unblock_named">Unblock %1$s</string>
+    <!-- Over the people the reader blocked, in Settings, Privacy. -->
+    <string name="people_blocked_people">Blocked people</string>
+    <!-- The title over the reasons to report a page. %1$s is the person or their work. -->
+    <string name="people_report_title">Report %1$s</string>
+    <!-- A reason to report somebody's page: it says it's another person's. -->
+    <string name="people_report_impersonation">Pretending to be someone</string>
+    <!-- A reason to report somebody's page. -->
+    <string name="people_report_offensive">Offensive</string>
+    <!-- A reason to report somebody's page. -->
+    <string name="people_report_spam">Spam</string>
+    <!-- A reason to report somebody's page. -->
+    <string name="people_report_other">Something else</string>
+    <!-- The field where somebody says what's wrong with a page. -->
+    <string name="people_report_words">What’s wrong</string>
+    <!-- After somebody reports a page. -->
+    <string name="people_report_thanks">Thanks. We’ll take a look.</string>
+    <!-- The years of a job someone still has. %1$s is when it started. -->
+    <string name="people_now_years">%1$s – now</string>
+    <!-- What the blue check beside somebody's job means. %1$s is where they worked. -->
+    <string name="people_confirmed_by">Confirmed by %1$s</string>
+    <!-- [catalog-filter] A filter's first choice: interests of every kind. -->
+    <string name="people_all">All</string>
+    <!-- [read-interest] A kind of interest: books. -->
+    <string name="people_interest_read">Read</string>
+    <!-- [watch-interest] A kind of interest: films and shows. -->
+    <string name="people_interest_watch">Watch</string>
+    <!-- [listen-interest] A kind of interest: music and podcasts. -->
+    <string name="people_interest_listen">Listen</string>
+    <!-- [play-interest] A kind of interest: games, sports and instruments. -->
+    <string name="people_interest_play">Play</string>
+    <!-- [do-interest] A kind of interest: things somebody does. -->
+    <string name="people_interest_do">Do</string>
+    <!-- [use-interest] A kind of interest: tools and products somebody uses. -->
+    <string name="people_interest_use">Use</string>
+    <!-- On somebody's skill: they passed its test on Zoonk. -->
+    <string name="people_tested">Tested</string>
+    <!-- Under a skill somebody passed the test of. %1$s is a whole date. -->
+    <string name="people_tested_on">Tested on %1$s</string>
+    <!-- Under a zero: nobody gets hints in a test. -->
+    <string name="people_hints">hints</string>
+    <!-- Over what the test somebody passed, or the lessons they finished, covered. -->
+    <string name="people_covered">What it covered</string>
+    <!-- Over the work and jobs a skill of somebody's went into. %1$s is theirs. -->
+    <string name="people_where">Where %1$s did it</string>
+    <!-- Under somebody's work or skill: starts a plan to learn to do the same. A button. -->
+    <string name="people_learn_this">Learn this</string>
+    <!-- The goal somebody's plan starts from, in the learner's own voice. %1$s is what they want to learn. -->
+    <string name="people_learn_skill">Learn %1$s</string>
+    <!-- The goal somebody's plan starts from, in the learner's own voice: to do work like somebody else's. %1$s is that work's title. -->
+    <string name="people_learn_project">Learn to do something like “%1$s”</string>
+    <!-- The goal somebody's plan starts from, in the learner's own voice: to do work like somebody else's. %1$s and %2$s are that work's title and one line about it. -->
+    <string name="people_learn_project_line">Learn to do something like “%1$s”: %2$s</string>
+    <!-- Over the skills somebody used in a project of theirs. -->
+    <string name="people_skills_in_it">Skills in it</string>
+    <!-- The newest thing about somebody the person follows: a test they passed. %1$s is what it was on. -->
+    <string name="people_passed_test">Passed the %1$s test</string>
+    <!-- In the empty field that searches the people who work at a company. -->
+    <string name="people_search">Name or job</string>
+    <!-- When nobody at a company has the name or the job somebody searched for. -->
+    <string name="people_search_none">Nobody by that name or job.</string>
+    <string name="people_load_failed">That didn’t load. Try again.</string>
+    <!-- On a company's job, over the people who have that job there now. -->
+    <string name="people_who_do_it">People who do it</string>
+    <string name="people_edit">Edit</string>
+    <!-- Fills somebody's page from their CV. A button. -->
+    <string name="people_add_cv">Add your CV</string>
+    <!-- Over a list somebody puts in the order they want. -->
+    <string name="people_change_order">Change the order</string>
+    <!-- Opens the settings where somebody changes both. -->
+    <string name="people_name_and_username">Name and username</string>
+    <!-- In the menu of somebody's own public page, and over the switches it opens: each thing on it, shown or not. -->
+    <string name="people_what_people_see">What people see</string>
+    <!-- Takes somebody's own page back from others. -->
+    <string name="people_make_private">Make it private</string>
+    <!-- Makes somebody's own page public. A button. -->
+    <string name="people_publish">Publish</string>
+    <!-- Beside something on one's own page that nobody else can see. -->
+    <string name="people_only_you">Only you see this</string>
+    <!-- Beside the address of somebody's page: opens where they get one of their own, such as yourname.com. -->
+    <string name="people_own_address">Get your own address</string>
+    <!-- On one's own page, in the place of a line they haven't written yet. -->
+    <string name="people_add_line">Add a line about you</string>
+    <!-- Over somebody's own photo for their page. -->
+    <string name="people_your_photo">Your photo</string>
+    <!-- A switch: whether others see this on somebody's page. -->
+    <string name="people_on_your_page">On your page</string>
+    <!-- Over the fields of a job somebody has or had, on their own page. -->
+    <string name="people_add_job">Add your work</string>
+    <!-- Over the fields of a school or course, on one's own page. -->
+    <string name="people_add_school">Add a school</string>
+    <!-- On one's own page, under the jobs and schools that are there. -->
+    <string name="people_add_job_or_school">Add a job or school</string>
+    <!-- Adds something somebody made to their page. -->
+    <string name="people_add_project">Add a project</string>
+    <!-- On one's own page with no projects yet: what a project can be. -->
+    <string name="people_projects_empty">Something you made or did</string>
+    <!-- Under “Something you made or did”, over the button that adds one. -->
+    <string name="people_projects_empty_line">A photo and a sentence are enough.</string>
+    <!-- Adds something somebody can do. -->
+    <string name="people_add_skill">Add a skill</string>
+    <!-- Adds something somebody likes to their page. -->
+    <string name="people_add_interest">Add an interest</string>
+    <!-- On one's own page with no interests yet. -->
+    <string name="people_interests_empty">What you like to read, watch and do</string>
+    <!-- [page-content] Takes something off somebody's own page. -->
+    <string name="people_remove">Remove</string>
+    <string name="people_save">Save</string>
+    <!-- Under words somebody wrote for their public page, such as an insult, that break the rules. -->
+    <string name="people_words_refused">These words can’t go on a public page.</string>
+    <!-- When words somebody wrote for their public page break the rules, such as an insult. -->
+    <string name="people_words_refused_try">Those words can’t go on a public page. Try different ones.</string>
+    <!-- When somebody's page already holds as many things as it can. -->
+    <string name="people_full">Your page is full. Remove something first.</string>
+    <!-- When somebody changed their public page too many times today. -->
+    <string name="people_limited">That’s a lot of changes for one day. Try again tomorrow.</string>
+    <string name="people_save_failed">That didn’t save. Try again.</string>
+    <!-- When a picture somebody chose for their public page breaks the rules. -->
+    <string name="people_picture_refused">That picture can’t go on a public page. Try another one.</string>
+    <!-- When a file somebody chose as a picture isn't one we can open. -->
+    <string name="people_picture_unreadable">We couldn’t open that file. Use a JPEG, PNG or WebP picture.</string>
+    <!-- One of two kinds of thing to add: somewhere they worked. -->
+    <string name="people_kind_work">Work</string>
+    <!-- One of two kinds of thing to add: somewhere they studied. -->
+    <string name="people_kind_school">School</string>
+    <!-- Over the fields of a job, on one's own page. -->
+    <string name="people_edit_job">Edit job</string>
+    <!-- Over the fields of a school or course, on one's own page. -->
+    <string name="people_edit_school">Edit school</string>
+    <!-- The field for a job's title. -->
+    <string name="people_job_title">Title</string>
+    <!-- The field for where a job is. -->
+    <string name="people_company">Company</string>
+    <!-- A switch in a job's fields: the person still has it. -->
+    <string name="people_job_current">I work here now</string>
+    <!-- The field for a job's one line, on one's own page. -->
+    <string name="people_job_line">What you do there</string>
+    <!-- The field for the one line of a job somebody left, on one's own page. -->
+    <string name="people_job_past_line">What you did there</string>
+    <!-- The field for a course, a degree or a subject somebody studied. -->
+    <string name="people_studied">What you studied</string>
+    <!-- The field for where somebody studied. -->
+    <string name="people_school">School</string>
+    <!-- A switch in a school's fields: the person still studies there. -->
+    <string name="people_school_current">I study here now</string>
+    <!-- The field for one line about what somebody studied, or for the whole story of a project. -->
+    <string name="people_more_about">More about it</string>
+    <!-- When a job or a course started. -->
+    <string name="people_start">Start date</string>
+    <!-- When a job or a course ended. -->
+    <string name="people_end">End date</string>
+    <!-- In the place of a job's end, while somebody still has it. -->
+    <string name="people_now">Now</string>
+    <!-- Under the dates of a job, when its end is earlier than its start. -->
+    <string name="people_backwards">This ends before it starts.</string>
+    <!-- The empty choice in a list of the year's months. -->
+    <string name="people_month">Month</string>
+    <string name="people_year">Year</string>
+    <!-- Takes the company's link off a job and keeps the name the person entered. -->
+    <string name="people_not_company">Not this company</string>
+    <!-- Takes the school's link off a person's education and keeps the name they entered. -->
+    <string name="people_not_school">Not this school</string>
+    <!-- Over the field for a work email: once it's proved, they're among the people on %1$s's page. -->
+    <string name="people_proof_title">Appear on %1$s’s page</string>
+    <!-- Under the title over the field for somebody's work email. -->
+    <string name="people_proof_line">We’ll email a code to your work address.</string>
+    <string name="people_proof_send">Send code</string>
+    <string name="people_proof_sent">Enter the code we sent to %1$s</string>
+    <string name="people_proof_code">Code</string>
+    <string name="people_proof_other_address">Use another address</string>
+    <!-- Under a work email that isn't at the company's own domain. -->
+    <string name="people_proof_wrong_address">Use your own address at %1$s.</string>
+    <string name="people_proof_expired">That code expired. Send a new one.</string>
+    <string name="people_proof_wrong">That code isn’t right.</string>
+    <!-- When somebody asked for too many emailed codes today. -->
+    <string name="people_proof_too_many">That’s a lot of codes for one day. Try again tomorrow.</string>
+    <!-- In a job's fields: they showed they work there with an address there. -->
+    <string name="people_proved">Proved with your work email</string>
+    <!-- Over the fields of something somebody made. -->
+    <string name="people_edit_project">Edit project</string>
+    <!-- The field for a project's name. -->
+    <string name="people_project_title">Title</string>
+    <!-- The field for what a project was, in one sentence. -->
+    <string name="people_project_line">In one line</string>
+    <!-- The field for a project's web address. -->
+    <string name="people_link">Link</string>
+    <!-- The field for which of their jobs somebody made something at. -->
+    <string name="people_made_at">Made at</string>
+    <!-- The choice for something somebody made on their own, not at a job. -->
+    <string name="people_on_my_own">On my own</string>
+    <!-- One of somebody's jobs in a list to choose from. -->
+    <string name="people_job_at">%1$s, %2$s</string>
+    <!-- Chooses a picture of something somebody made. -->
+    <string name="people_picture_add">Add a picture</string>
+    <!-- Chooses another picture. -->
+    <string name="people_picture_change">Change</string>
+    <!-- The field for a skill. -->
+    <string name="people_skill_name">What you can do</string>
+    <!-- Over the fields of something somebody can do. -->
+    <string name="people_edit_skill">Edit skill</string>
+    <!-- Over somebody's projects, to pick the ones a skill was used in. -->
+    <string name="people_skill_projects">Projects you used it in</string>
+    <!-- On somebody's own skill, and over their jobs and schools to pick from: where they used it. -->
+    <string name="people_skill_used">Where you used it</string>
+    <!-- Over the fields of something somebody likes, on their own page. -->
+    <string name="people_edit_interest">Edit interest</string>
+    <!-- [item-name] What somebody likes. -->
+    <string name="people_interest_name">Name</string>
+    <!-- The field for who wrote, made or sings something somebody likes. -->
+    <string name="people_interest_by">Who it’s by</string>
+    <!-- A switch: whether the page of a product somebody uses names them there. %1$s is the product. -->
+    <string name="people_on_product_page">On %1$s’s page</string>
+    <!-- Over the ways to add an interest to one's own page. -->
+    <string name="people_add_to_page">Add to your page</string>
+    <!-- In the empty field for something somebody does for fun. -->
+    <string name="people_example_do">A sport or a hobby</string>
+    <!-- In the empty field for something somebody listens to. -->
+    <string name="people_example_listen">An artist or a podcast</string>
+    <!-- In the empty field for something somebody plays. -->
+    <string name="people_example_play">A game or an instrument</string>
+    <!-- In the empty field for something somebody reads. -->
+    <string name="people_example_read">A book or a writer</string>
+    <!-- In the empty field for something somebody uses. -->
+    <string name="people_example_use">An app or a tool</string>
+    <!-- In the empty field for something somebody watches. -->
+    <string name="people_example_watch">A show or a film</string>
+    <string name="people_add">Add</string>
+    <!-- Over things somebody told Zoonk about themselves, which they can add to their page. -->
+    <string name="people_told">From what you told Zoonk</string>
+    <!-- Over what's at the top of one's own page. -->
+    <string name="people_edit_page">Edit your page</string>
+    <!-- Opens the pictures on the device. -->
+    <string name="people_choose_photo">Choose a photo</string>
+    <!-- Changes one's own photo. -->
+    <string name="people_change_photo">Change photo</string>
+    <!-- The field for what somebody says about themselves. -->
+    <string name="people_line">A line about you</string>
+    <!-- The field for somebody's city. -->
+    <string name="people_lives">Where you live</string>
+    <!-- In the empty field for somebody's city. -->
+    <string name="people_lives_example">City, country</string>
+    <!-- Over somebody's other web addresses. -->
+    <string name="people_links">Links</string>
+    <!-- Takes one web address off somebody's page. %1$s is the site. -->
+    <string name="people_remove_named">Remove %1$s</string>
+    <!-- The field for how people reach somebody, from the button on their own site. -->
+    <string name="people_contact">Contact</string>
+    <!-- In the empty field for how people reach somebody. -->
+    <string name="people_contact_example">Email or web address</string>
+    <!-- Opens the files on the device. -->
+    <string name="people_cv_choose">Choose a file</string>
+    <!-- Under “Choose a file”: which files fill somebody's page. LinkedIn is the site. -->
+    <string name="people_cv_kinds">Your CV, or your LinkedIn page saved as a PDF</string>
+    <!-- Beside a CV that's being read, once its file's name isn't known. -->
+    <string name="people_cv_yours">Your CV</string>
+    <!-- When a file somebody gave as their CV had no job, school or skill in it. -->
+    <string name="people_cv_nothing">We couldn’t find your jobs in that file. Try another one, or add them here.</string>
+    <!-- When somebody gave too many CVs to read today. -->
+    <string name="people_cv_limited">That’s a lot of files for one day. Try again tomorrow.</string>
+    <!-- To somebody with no username, before their page is public: its address needs one. -->
+    <string name="people_address_choose">Choose your address</string>
+    <string name="people_continue">Continue</string>
+    <!-- Over everything on somebody's page, before it's public. -->
+    <string name="people_will_see">What people will see</string>
+    <!-- Over the switches for what shows at the top of somebody's page. -->
+    <string name="people_beside_name">Beside your name</string>
+    <!-- A switch over what others see. -->
+    <string name="people_your_belt">Your belt</string>
+    <!-- Over the switch for whether search engines may list somebody's page. -->
+    <string name="people_who_finds">Who can find it</string>
+    <!-- A switch: whether Google and other search engines may list somebody's page. -->
+    <string name="people_on_google">On Google and other searches</string>
+    <!-- Asked once before somebody's page is public, to know they're 18. -->
+    <string name="people_birth_year">What year were you born?</string>
+    <!-- Asked once before somebody's page is public, to know they're 18. -->
+    <string name="people_birth_month">What month were you born?</string>
+    <!-- Under the question for somebody's birth year: nobody sees the answer. -->
+    <string name="people_never_shown">Never shown</string>
+    <!-- In the empty field for a year: four letters that stand for its digits. -->
+    <string name="people_year_example">YYYY</string>
+    <!-- To somebody under 18 who tried to make their page public. -->
+    <string name="people_not_yet">Just for you, for now</string>
+    <!-- To somebody under 18 who tried to make their page public. The day is drawn beside it. -->
+    <string name="people_not_yet_line">Public pages are for people 18 and over. You can publish yours from this day.</string>
+    <!-- Under the day somebody can publish their page from: it opens a message that says they gave the wrong year of birth. -->
+    <string name="people_wrong_year">Wrong year?</string>
+    <string name="people_got_it">Got it</string>
+    <!-- Read by screen readers for a code that opens an address when scanned. -->
+    <string name="people_code_for">Code for %1$s</string>
+    <string name="people_copy">Copy</string>
+    <string name="people_copied">Copied</string>
+    <!-- On one's own page, after Zoonk hid it from others for breaking a rule. -->
+    <string name="people_removed">We took your page down</string>
+    <!-- Why Zoonk took somebody's page down. -->
+    <string name="people_removed_impersonation">It looks like it’s about someone else.</string>
+    <!-- Why Zoonk took somebody's page down. -->
+    <string name="people_removed_offensive">Something on it is offensive.</string>
+    <!-- Why Zoonk took somebody's page down. -->
+    <string name="people_removed_spam">It looks like spam.</string>
+    <!-- Why Zoonk took somebody's page down. -->
+    <string name="people_removed_other">Something on it breaks our rules.</string>
+    <!-- Asks Zoonk to look again at a page it took down. A button. -->
+    <string name="people_review_ask">Ask for a review</string>
+    <!-- In the place of a button somebody pressed to ask for another look. -->
+    <string name="people_review_asked">Asked for a review</string>
+    <!-- After somebody asks Zoonk to look again at a page it took down. -->
+    <string name="people_review_thanks">Thanks. We’ll look at it again.</string>
+    <!-- Asked before somebody takes their own page back from others. -->
+    <string name="people_private_question">Make your page private?</string>
+    <!-- What happens when somebody takes their own page back from others. -->
+    <string name="people_private_description">Nobody else will see it. Everything on it stays here for you.</string>
+    <string name="people_step_work">Add your work</string>
+    <string name="people_step_line">Say what you do</string>
+    <string name="people_step_photo">Add a photo</string>
+    <string name="people_step_publish">Publish</string>
+    <string name="people_skip">Skip</string>
+    <plurals name="people_lessons">
+        <item quantity="one">%1$s lesson</item>
+        <item quantity="other">%1$s lessons</item>
+    </plurals>
+    <!-- Under a number: how many questions somebody's test had. -->
+    <plurals name="people_questions">
+        <item quantity="one">question</item>
+        <item quantity="other">questions</item>
+    </plurals>
+</resources>

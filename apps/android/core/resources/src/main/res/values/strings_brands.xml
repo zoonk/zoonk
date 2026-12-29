@@ -51,9 +51,7 @@
     <string name="brands_courses_by_zoonk">Courses by Zoonk</string>
     <!-- On the page of a brand nobody claimed, to someone who works there. It opens how to take the page over. -->
     <string name="brands_is_yours">Is this your company?</string>
-    <!-- On the page of a company nobody runs yet, to someone who works there. -->
-    <string name="brands_claim">Claim this page</string>
-    <!-- A link on a product's page to its maker's help. -->
+    <!-- [support] A link on a product's page to its maker's help. -->
     <string name="brands_help">Help</string>
     <!-- Read by screen readers for the button that opens what else there is to do with a company's page. -->
     <string name="brands_more_options">More options</string>
@@ -65,7 +63,7 @@
     <string name="brands_finder">What do you want to do?</string>
     <!-- Names the row of topics a company's courses can be narrowed to. -->
     <string name="brands_topics">Topics</string>
-    <!-- The first in a row of topics over a company's courses: shows every course. -->
+    <!-- [catalog-filter] The first in a row of topics over a company's courses: shows every course. -->
     <string name="brands_topic_all">All</string>
     <!-- The first topic over a company's courses, for someone who just got its product: the courses that teach how to use it, in order. -->
     <string name="brands_topic_start">Start here</string>
@@ -81,16 +79,22 @@
     <string name="brands_jobs_empty">No jobs here yet</string>
     <!-- Under “No jobs here yet”, on the page of a company or a product, which has a Follow button. %1$s is its name. -->
     <string name="brands_jobs_empty_follow">Follow %1$s to hear about the next one.</string>
+    <!-- A search result's title for a company's open jobs. %1$s is its name. -->
+    <string name="brands_jobs_at">Jobs at %1$s</string>
     <!-- On a product's page, when its maker hasn't released anything we know of. -->
     <string name="brands_updates_empty">Nothing new yet</string>
     <!-- Under “Nothing new yet”, on the page of a product, which has a Follow button. %1$s is its name. -->
     <string name="brands_updates_empty_follow">Follow %1$s to hear what comes out next.</string>
     <!-- Where the people who work at a company will be, while there are none. -->
     <string name="brands_people_empty">Nobody here yet</string>
-    <!-- Under “Nobody here yet”, on a company's page or one of its products'. %1$s is the company's name. -->
-    <string name="brands_people_empty_claimed">People at %1$s show up once they add it to their profile.</string>
+    <!-- Under “Nobody here yet”, on a company's page. %1$s is the company's name. -->
+    <string name="brands_people_empty_claimed">People at %1$s show up once they prove they work here.</string>
     <!-- Under “Nobody here yet”, on the page of a company nobody runs yet. -->
-    <string name="brands_people_empty_unclaimed">If this is your company, your team can show up here.</string>
+    <string name="brands_people_empty_unclaimed">People at %1$s show up once they add it to their page.</string>
+    <!-- Under “People at Acme show up once they add it to their page.”, to somebody who works there: opens the reader's own page. -->
+    <string name="brands_add_to_page">Add it to your page</string>
+    <!-- Under “Nobody here yet”, on a product's page. %1$s is its name. -->
+    <string name="brands_people_empty_product">People who use %1$s show up once they add it to their page.</string>
     <!-- Over the numbered courses that teach one product to someone who has it. %1$s is its name, like “Halden Pump”. -->
     <string name="brands_how_to_use">How to use %1$s</string>
     <!-- [start-button] Starts a course from its page. -->
@@ -128,6 +132,8 @@
     <string name="brands_company_sees">What %1$s sees</string>
     <!-- In the list of what a company sees about someone: what they asked for help with on its page. %1$s is its name. -->
     <string name="brands_sees_asks">What you ask %1$s for</string>
+    <!-- In the list of what a company sees about someone: which of its jobs they're getting ready for. -->
+    <string name="brands_sees_jobs">The jobs you prepare for</string>
     <string name="brands_sees_progress">Your progress here</string>
     <string name="brands_can_email">%1$s can email you.</string>
     <!-- [policy-link] A link to what Zoonk’s privacy policy says about companies. -->

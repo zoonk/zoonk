@@ -2,18 +2,13 @@ import { PosterWall } from "@zoonk/ui/components/poster";
 import { Headline } from "@zoonk/ui/components/poster-field";
 import { getExtracted } from "next-intl/server";
 import { type ReactNode } from "react";
-import {
-  getFeatureGroupNames,
-  getFeatureNames,
-  getToolGroupName,
-  getToolNames,
-} from "./marketing-names";
+import { getFeatureGroupNames, getFeatureNames } from "./marketing-names";
 import { Cast, Piece } from "./poster-art";
 import { MapPiece } from "./poster-map";
 import { WallPoster } from "./wall-poster";
 
 /** A group's one word, its line, and a poster for each of its features. */
-function WallGroup({
+export function WallGroup({
   children,
   id,
   line,
@@ -253,57 +248,47 @@ export async function PracticeGroup() {
         />
       </WallPoster>
       <WallPoster
-        height={360}
+        height={440}
+        name={names["personal-page"]}
+        room={[190, 180]}
+        slug="personal-page"
+        span={7}
+        tone="blue"
+      >
+        <Piece
+          alt={t({
+            description: "Describes a picture of an example person's page.",
+            message: "A list of skills, with a check on the ones they passed a test for.",
+          })}
+          at={[60, 200, 290, -5]}
+          name="personSkills"
+          phone={null}
+        />
+        <Piece
+          alt={t({
+            description: "Describes a picture of an example person's page, with their jobs.",
+            message: "A data analyst’s page: where they worked and pictures of what they made.",
+          })}
+          at={[350, 46, 310, 3]}
+          layer={3}
+          name="personPage"
+          phone={[25, 190, 300, 3]}
+        />
+      </WallPoster>
+      <WallPoster
+        height={440}
         name={names.certificates}
-        room={[360, 160]}
+        room={[160, 160]}
         slug="certificates"
-        span={12}
+        span={5}
         tone="sky"
       >
-        <Cast at={[430, 140, 210, -4]} layer={4} name="zu-proud" phone={[95, 350, 160, -3]} />
+        <Cast at={[316, 292, 165, 5]} layer={4} name="zu-proud" phone={[95, 350, 160, -3]} />
         <Piece
           alt={t("A certificate of completion with the learner’s name.")}
-          at={[620, 25, 440, 3]}
+          at={[36, 150, 400, -3]}
           name="certificatePhysics"
           phone={[10, 170, 330, -3]}
-        />
-      </WallPoster>
-    </WallGroup>
-  );
-}
-
-/** The tools by the names people search for, each a page with a box to use right away. */
-export async function ToolsGroup() {
-  const [t, tools, word] = await Promise.all([
-    getExtracted("marketing"),
-    getToolNames(),
-    getToolGroupName(),
-  ]);
-
-  return (
-    <WallGroup id="tools" line={t("Try one thing right now. No account needed.")} word={word}>
-      <WallPoster name={tools["mind-maps"]} slug="mind-maps" span={4} tone="peach">
-        <MapPiece
-          alt={t("A mind map of percent change, drawn on one page.")}
-          at={[46, 160, 295, 4]}
-          id="percent"
-          phone={[25, 165, 300, 4]}
-        />
-      </WallPoster>
-      <WallPoster name={tools["short-lessons"]} slug="short-lessons" span={4} tone="mint">
-        <Piece
-          alt={t("A question explained step by step, as a short lesson.")}
-          at={[48, 165, 290, -3]}
-          name="lessonWorked"
-          phone={[30, 165, 290, -3]}
-        />
-      </WallPoster>
-      <WallPoster name={tools["study-plan"]} slug="study-plan" span={4} tone="blue">
-        <Piece
-          alt={t("The first lessons of a plan to become a data analyst.")}
-          at={[48, 165, 290, 3]}
-          name="planCareer"
-          phone={[30, 165, 290, 3]}
         />
       </WallPoster>
     </WallGroup>

@@ -23,6 +23,12 @@ const SCENES: Readonly<Record<FeatureSlug, ReactNode>> = {
   "mind-maps": <MapPiece at={[-40, 215, 420, -4]} id="percent" phone={[-30, 205, 400, -4]} />,
   "mistake-review": <Piece at={[25, 210, 300, 2]} name="notebook" phone={[25, 200, 300, 2]} />,
   "mock-exams": <Piece at={[30, 205, 290]} name="mock" phone={[30, 195, 290]} />,
+  "personal-page": (
+    <>
+      <Piece at={[25, 210, 300, 3]} name="personPage" phone={[25, 200, 300, 3]} />
+      <Cast at={[-10, 440, 180, -6]} layer={4} name="zu-proud" phone={[-10, 420, 170, -6]} />
+    </>
+  ),
   "personal-tutor": (
     <>
       <Piece at={[10, 200, 240, -8]} name="drawingMolecule" phone={[10, 190, 230, -8]} />

@@ -12,6 +12,7 @@ import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-se
 import { useExtracted } from "next-intl";
 import { useId } from "react";
 import { PartDrawer } from "../courses/part-drawer";
+import { type SheetState } from "../courses/use-sheets";
 import { useDraft } from "../use-draft";
 import { usePublish } from "../use-publish";
 
@@ -75,15 +76,15 @@ function TopicField({
 /** Something people do with a product, in one language: one its page has, or a new one. */
 export function UseDrawer({
   language,
-  onClose,
   onRemove,
   productId,
+  sheet,
   topics,
   use,
 }: Pick<TeamProduct, "language" | "topics"> & {
-  onClose: () => void;
   onRemove: (id: string) => void;
   productId: string;
+  sheet: SheetState;
   use?: TeamProductUse;
 }) {
   const t = useExtracted();
@@ -114,7 +115,7 @@ export function UseDrawer({
         if (kept.length > 0) {
           keep(kept.flatMap((field) => (field === "topicId" ? [field] : ["line", "title"])));
         } else {
-          onClose();
+          sheet.onDone();
         }
       },
       save: (keyOf) =>
@@ -164,8 +165,8 @@ export function UseDrawer({
           </EnterButton>
         </>
       }
-      onClose={onClose}
       onSubmit={send}
+      sheet={sheet}
       title={t("What people do with it")}
     >
       <TextField

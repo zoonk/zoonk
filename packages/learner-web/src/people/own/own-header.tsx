@@ -113,7 +113,10 @@ export function OwnHeader({ onEdit, onPhoto }: { onEdit: () => void; onPhoto: ()
           </span>
         </button>
       }
-      name={page.name}
+      name={
+        page.name ||
+        t({ description: "Somebody's own page about themselves.", message: "Your page" })
+      }
     />
   );
 }

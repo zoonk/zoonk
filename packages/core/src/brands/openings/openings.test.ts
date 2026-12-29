@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, tables } from "@zoonk/db";
-import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { brandSiteFixture, openingFixture } from "@zoonk/testing/fixtures/brands";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { Response as PageResponse, fetch } from "undici";
@@ -304,6 +304,29 @@ describe("Openings from a company's jobs page", () => {
     await expect(
       getBrandOpening({ brandSlug, language: "en", openingSlug: "b" }),
     ).resolves.toMatchObject({ isOpen: false, places: [{ slug: "b" }] });
+  });
+
+  it("says who pays and that the company sees who prepares only while it subscribes", async () => {
+    const [free, paying] = await Promise.all([
+      brandSiteFixture({ site: { paysJobPrep: true } }),
+      brandSiteFixture({ site: { paysJobPrep: true } }),
+    ]);
+
+    await Promise.all([
+      subscriptionFixture({ plan: "brand", referenceId: paying.organization.id }),
+      ...[free, paying].map(({ organization }) =>
+        openingFixture({ organizationId: organization.id, slug: "mechanic" }),
+      ),
+    ]);
+
+    const [one, other] = await Promise.all(
+      [free, paying].map(({ organization }) =>
+        getBrandOpening({ brandSlug: organization.slug, language: "en", openingSlug: "mechanic" }),
+      ),
+    );
+
+    expect(one).toMatchObject({ isPaidByCompany: false, isSharedWithCompany: false });
+    expect(other).toMatchObject({ isPaidByCompany: true, isSharedWithCompany: true });
   });
 
   it("lists a job once with all its places, and never joins two that don't say how they differ", async () => {

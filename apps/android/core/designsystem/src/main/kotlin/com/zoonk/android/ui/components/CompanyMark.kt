@@ -62,11 +62,7 @@ fun CompanyMark(
     val colors = MaterialTheme.colorScheme
     val own = brand.color?.let(::hexColor)
     val (fill, ink) =
-        when {
-            !brand.ownPage -> colors.surfaceContainerHigh to colors.onSurfaceVariant
-            own != null -> own to inkOn(own)
-            else -> colors.onSurface to colors.surface
-        }
+        if (own == null) colors.onSurface to colors.surface else own to inkOn(own)
     // A company's own color can be as dark as the page.
     val edge =
         if (fill == own &&
@@ -78,7 +74,7 @@ fun CompanyMark(
         }
     val tiny = size < TINY
     MarkLetters(
-        brand.initials(if (tiny || !brand.ownPage) 1 else 2),
+        brand.initials(if (tiny) 1 else 2),
         size,
         if (tiny) TINY_LETTER_SHARE else LETTERS_SHARE,
         ink,

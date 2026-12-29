@@ -38,6 +38,9 @@ val AppRoute.screen: String
 
             is AppRoute.Ask -> "ask"
 
+            // Never whose it is.
+            is AppRoute.Person, is AppRoute.PersonProject -> "person"
+
             AppRoute.Settings, AppRoute.Preferences, AppRoute.PrivacySettings, AppRoute.Reminders,
             AppRoute.AboutYou, is AppRoute.ProfileQuestionEdit,
             -> "settings"
@@ -75,6 +78,8 @@ val AppRoute.screen: String
             is AppRoute.Lesson -> "learn"
 
             is AppRoute.TestOut -> "test-out"
+
+            is AppRoute.SkillTest -> "skill-test"
 
             is AppRoute.FocusTest -> "focus-test"
 

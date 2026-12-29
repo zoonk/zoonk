@@ -169,14 +169,6 @@ const OWNERS: Record<string, string> = {
   "Features/Search/SearchScreen.swift: continuing, goalSwitch":
     "Search, which holds its PaneSplit.",
   "Features/Session/SessionScreen.swift: playback": "The session's screen, which has no split.",
-  "Features/SkillTest/SkillTestEnd.swift: showing":
-    "The result holds the request to show a skill. Leaving it ends the jump to the page, while the learner’s edit still saves.",
-  "Features/SkillTest/SkillTestRun.swift: request, saving":
-    "The sitting owns answers and drafts above every question and split. Leaving it drops the responses, while LearnerSaves finishes the writes.",
-  "Features/SkillTest/SkillTestScreen.swift: starting":
-    "The offer owns the start. A reply after leaving it cannot open a sitting.",
-  "Features/SkillTest/SkillTestTalk.swift: call, connecting":
-    "Leaving the spoken part ends its connection and the use of the microphone, including a connection still starting.",
   "Features/Session/Story/Story.swift: keepingGoing, reminding, wearing":
     "The story owns its screens' choices (glasses, the reminder, the next level) above the beat's layout.",
   "Features/Session/UpNextScreen.swift: moving, starting, undoSkip":
@@ -191,6 +183,14 @@ const OWNERS: Record<string, string> = {
     "Privacy, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Settings/SharedCompanies.swift: stopping":
     "Privacy's companies, on the same page; the store finishes a stop.",
+  "Features/SkillTest/SkillTestEnd.swift: showing":
+    "The result holds the request to show a skill. Leaving it ends the jump to the page, while the learner’s edit still saves.",
+  "Features/SkillTest/SkillTestRun.swift: request, saving":
+    "The sitting owns answers and drafts above every question and split. Leaving it drops the responses, while LearnerSaves finishes the writes.",
+  "Features/SkillTest/SkillTestScreen.swift: starting":
+    "The offer owns the start. A reply after leaving it cannot open a sitting.",
+  "Features/SkillTest/SkillTestTalk.swift: call, connecting":
+    "Leaving the spoken part ends its connection and the use of the microphone, including a connection still starting.",
   "Features/Today/StudySkipOptions.swift: action":
     "A task's toolbar, above its panes or holding no split; the store finishes a submitted skip.",
   "Features/Today/TodayGoalView.swift: examChoice, examOver, focusTestDismissal, rebuildRetry, tapTask, undoSkip, uploadDismissal":

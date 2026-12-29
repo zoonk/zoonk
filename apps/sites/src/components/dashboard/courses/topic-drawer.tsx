@@ -10,18 +10,19 @@ import { useExtracted } from "next-intl";
 import { useDraft } from "../use-draft";
 import { usePublish } from "../use-publish";
 import { PartDrawer } from "./part-drawer";
+import { type SheetState } from "./use-sheets";
 
 type Topic = BrandAcademy["topics"][number];
 
 /** A topic's name in one language, for one the page has or a new one. */
 export function TopicDrawer({
   language,
-  onClose,
+  sheet,
   topic,
   topics,
 }: {
   language: string;
-  onClose: () => void;
+  sheet: SheetState;
   topic?: Topic;
   topics: readonly Topic[];
 }) {
@@ -54,14 +55,13 @@ export function TopicDrawer({
             : t({ description: "Adds a topic to a company's page.", message: "Add" })}
         </EnterButton>
       }
-      onClose={onClose}
       onSubmit={() => {
         if (isReady && !publishing) {
           const added = { create: { names: { [language]: name } }, model: "BrandTopic" };
 
           publish({
             message: topic ? t("Updated") : t("Topic added"),
-            onPublished: onClose,
+            onPublished: sheet.onDone,
             save: (keyOf) =>
               topic
                 ? publishPagePartAction({
@@ -78,6 +78,7 @@ export function TopicDrawer({
           });
         }
       }}
+      sheet={sheet}
       title={topic ? t("Rename topic") : t("New topic")}
     >
       <TextField

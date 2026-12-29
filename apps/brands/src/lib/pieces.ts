@@ -14,8 +14,10 @@ export const PIECES = {
   newCourse: "brand-new-course",
   people: "brand-people",
   problems: "brand-problems",
+  products: "brand-products",
   roastery: "brand-roastery",
   robots: "brand-robots",
+  team: "brand-team",
   understood: "brand-understood",
 } as const satisfies Record<string, string>;
 
