@@ -271,6 +271,9 @@
     "Add it to your page" : {
       "comment" : "Under “People at Acme show up once they add it to their page.”, to somebody who works there: opens the reader's own page."
     },
+    "Jobs at %@" : {
+      "comment" : "Opens a company's open jobs. The value is its name."
+    },
     "People at %@ show up once they add it to their page." : {
       "comment" : "Under “Nobody here yet”, on the page of a company nobody runs yet. The value is its name."
     },

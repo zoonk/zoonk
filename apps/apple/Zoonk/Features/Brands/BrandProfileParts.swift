@@ -254,6 +254,7 @@ struct NoPeople: View {
 }
 
 struct CompanyJobs: View {
+  @Environment(AppRouter.self) private var router
   @Environment(BrandsStore.self) private var store
   let brand: Brand
   var product: ProductSummary?
@@ -263,7 +264,7 @@ struct CompanyJobs: View {
     case .loaded(let jobs):
       let shown = jobs.filter { job in product.map { job.productIDs.contains($0.id) } ?? true }
       if shown.isEmpty {
-        empty
+        companyJobs
       } else {
         Section {
           ForEach(shown) { job in
@@ -284,10 +285,25 @@ struct CompanyJobs: View {
       Section { ProgressView().frame(maxWidth: .infinity).listRowSeparator(.hidden) }
     }
   }
+  /// What the company does hire for, when none of it is about this product.
+  private var companyJobs: some View {
+    ProfileEmpty(icon: "briefcase", title: noJobs) {
+      Button {
+        router.open(.brand(slug: brand.slug, tab: .jobs))
+      } label: {
+        Text(
+          "Jobs at \(brand.name)", tableName: "Brands",
+          comment: "Opens a company's open jobs. The value is its name.")
+      }
+    }
+  }
+  private var noJobs: Text {
+    Text("No jobs here yet", tableName: "Brands", comment: "Empty list of jobs.")
+  }
   private var empty: some View {
     ProfileEmpty(
       icon: "briefcase",
-      title: Text("No jobs here yet", tableName: "Brands", comment: "Empty list of jobs."),
+      title: noJobs,
       detail: Text(
         "Follow \(product?.name ?? brand.name) to hear about the next one.", tableName: "Brands",
         comment: "Under the empty list of jobs, with the brand or product name."))
