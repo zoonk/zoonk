@@ -1,7 +1,6 @@
 "use client";
 
 import { type SerializedStep } from "@zoonk/core/player/contracts/prepare-lesson-data";
-import { Eyebrow } from "@zoonk/learn/_components/eyebrow";
 import { SoundInBar } from "@zoonk/learn/_components/main-action-slot";
 import { SpeechFailedNote } from "@zoonk/learn/speech/speech-parts";
 import { segmentLearnerWords } from "@zoonk/utils/string";
@@ -56,7 +55,7 @@ function TextPrompt({ romanization, sentence }: { romanization: string | null; s
 
   return (
     <div className="flex flex-col gap-2">
-      <Eyebrow>{t("Translate")}</Eyebrow>
+      <p className="sr-only">{t("Translate")}</p>
       <QuestionText>{sentence}</QuestionText>
       <RomanizationText>{romanization}</RomanizationText>
     </div>

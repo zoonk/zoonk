@@ -1,7 +1,7 @@
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import { describe, expect, it } from "vitest";
 import { cleanWrittenLanguageLesson } from "../write-language-lesson-content";
-import { listFirstLessonProblems, listUnshownLines } from "./lesson-footing";
+import { listFirstLessonProblems, listNameProblems, listUnshownLines } from "./lesson-footing";
 import { listUnshownForms } from "./shown-forms";
 
 function card(word: string, translation: string): LanguageLessonContent["words"][number] {
@@ -76,7 +76,7 @@ function thirdLesson(overrides: Partial<LanguageLessonContent> = {}): LanguageLe
         moment: "São oito da manhã. O que você diz?",
       },
     ],
-    names: ["Lena"],
+    names: { forms: [], learner: null, other: "Lena" },
     passage: null,
     patternTable: null,
     practice: [],
@@ -151,10 +151,40 @@ describe(listFirstLessonProblems, () => {
   });
 });
 
+describe(listNameProblems, () => {
+  const inputs = { ...THIRD, chapterLines: ["Hallo, Lena", "Ich bin Mia", "Hallo, ich bin Mia"] };
+
+  it("keeps the learner and the other person who they were in the chapter's first lesson", () => {
+    const content = thirdLesson({ names: { forms: [], learner: "Mia", other: "Lena" } });
+    const [first, ...rest] = content.sentences;
+
+    expect(listNameProblems({ content, inputs })).toStrictEqual([]);
+
+    const swapped = listNameProblems({
+      content: {
+        ...content,
+        names: { forms: ["Lenas"], learner: "Mia", other: "Tom" },
+        sentences: [
+          line({ sentence: "Guten Morgen, Mia", translation: "Bom dia, Mia" }),
+          line({ sentence: "Tag, ich bin Mia", translation: first?.translation ?? "" }),
+          ...rest,
+        ],
+      },
+      inputs,
+    });
+
+    expect(swapped).toStrictEqual([
+      expect.stringContaining("The learner says “Guten Morgen, Mia”"),
+      expect.stringContaining("“Lenas” is neither"),
+      expect.stringContaining("“Tom” is nobody"),
+    ]);
+  });
+});
+
 describe(listUnshownLines, () => {
   it("reads a form only as it was shown, and only in what a later beginner has to produce", () => {
     const content = thirdLesson({
-      names: [],
+      names: null,
       sentences: [
         line({ sentence: "Ich gehe nach Hause", translation: "Vou para casa" }),
         line({ sentence: "Du gehst nach Hause", translation: "Você vai para casa" }),

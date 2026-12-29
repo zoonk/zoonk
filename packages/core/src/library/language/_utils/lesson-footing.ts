@@ -3,6 +3,7 @@ import {
   type LanguageLessonPlace,
   readStageRules,
 } from "@zoonk/ai/tasks/language/language-lesson-stage";
+import { normalizeDistractorKey } from "@zoonk/utils/distractors";
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { segmentLearnerWords, segmentWords } from "@zoonk/utils/string";
 import { isSameText } from "./grammar-tip";
@@ -113,35 +114,65 @@ export function listUnusedWordProblems(content: LanguageLessonContent): string[]
     );
 }
 
-const FEWEST_LINES = 2;
+/**
+ * A newcomer's chapter is about two people, each with one name that stays as it's written: a form
+ * that changes when somebody's called is one they'd meet before the name itself.
+ */
+export function listNameProblems({ content, inputs }: FootingParams): string[] {
+  const { firstLesson, chapterLines = [] } = inputs;
+  const { forms = [], learner, other } = content.names ?? {};
 
-/** What the writer is asked for once: new words in more than one line, and the last lesson's back. */
-export function listThinWordProblems({ content, inputs }: FootingParams): string[] {
-  const names = listNames(content);
-  const made = listMadeLines(content);
-  const met = [...made, ...listTurns(content).map(({ them }) => them.text)];
+  if (!firstLesson) {
+    return [];
+  }
 
-  const thin = content.words
-    .map(({ word }) => ({
-      lines: made.filter((line) => usesWord({ line, names, word })).length,
-      word,
-    }))
-    .filter(({ lines }) => lines > 0 && lines < FEWEST_LINES)
-    .map(
-      ({ word }) =>
-        `The learner builds, answers, says or writes “${word}” only once. Fix: put it in another line or reply where people would say it.`,
-    );
+  const people = [learner, other].flatMap((name) => name ?? []);
 
-  const gone = (inputs.lastWords ?? []).filter(
-    (word) => !met.some((line) => usesWord({ line, names, word })),
+  const changed = forms.filter((form) => !people.some((name) => form.startsWith(name)));
+
+  const strangers = people.filter(
+    (name) => chapterLines.length > 0 && !chapterLines.some((line) => line.includes(name)),
   );
 
-  return gone.length > 0
-    ? [
-        ...thin,
-        `Nothing in this lesson brings back “${gone.join("”, “")}”, from the lesson before it. Fix: put each one the scene can use in a line, a reply or what the other person says.`,
-      ]
-    : thin;
+  // From the second lesson on, the learner says their own name only the way the chapter introduced them.
+  const introductions = chapterLines.filter((line) => learner && line.includes(learner));
+
+  const called = [...listBuiltSentences({ content, inputs }), ...listReplies(content)].filter(
+    (line) =>
+      introductions.length > 0 &&
+      learner &&
+      line.includes(learner) &&
+      !introductions.some((shown) =>
+        normalizeDistractorKey(line).includes(normalizeDistractorKey(shown)),
+      ),
+  );
+
+  return [
+    ...called.map(
+      (line) =>
+        `The learner says “${line}”, and “${learner}” is the learner. Fix: say it to the other person, by their name or without one.`,
+    ),
+    ...changed.map(
+      (form) =>
+        `“${form}” is neither of the lesson's two names as they're written. Fix: use only the learner's name and the other person's, both names that keep their form when somebody calls them, in every field that has one.`,
+    ),
+    ...strangers.map(
+      (name) =>
+        `“${name}” is nobody the chapter's earlier lessons showed. Fix: the learner and the other person keep the names \`CHAPTER_LINES\` gives them, in every field that has one.`,
+    ),
+  ];
+}
+
+const MOST_CUE_WORDS = 12;
+
+/** A cue that takes longer to read than its reply takes to build is a puzzle. */
+export function listLongCueProblems(content: LanguageLessonContent): string[] {
+  return listTurns(content)
+    .filter(({ cue }) => segmentLearnerWords(cue).length > MOST_CUE_WORDS)
+    .map(
+      ({ cue, reply }) =>
+        `The cue “${cue}” is long. Fix: say what to say in about eight words, and leave out of “${reply.sentence}” what the cue doesn't ask for.`,
+    );
 }
 
 /** Lines longer than a learner holds in their head. The writer is asked for shorter ones once. */

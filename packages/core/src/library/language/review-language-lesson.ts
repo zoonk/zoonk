@@ -13,9 +13,10 @@ import { listChatProblems } from "./_utils/language-lesson-activities";
 import { listDigitTileScreens, listLanguageReviewScreens } from "./_utils/language-review-screens";
 import {
   listFirstLessonProblems,
+  listLongCueProblems,
   listLongLineProblems,
+  listNameProblems,
   listRomanizationProblems,
-  listThinWordProblems,
   listUnshownLines,
   listUnusedWordProblems,
 } from "./_utils/lesson-footing";
@@ -84,8 +85,9 @@ function findBlockingProblems(draft: LanguageLessonDraft): LessonProblem[] {
 /** Worth asking the writer for once, and never a reason to hold a lesson back. */
 function findShapeProblems({ inputs, lesson }: LanguageLessonDraft): LessonProblem[] {
   return [
+    ...listNameProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
+    ...listLongCueProblems(lesson),
     ...listLongLineProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
-    ...listThinWordProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
     ...listChatProblems({ content: lesson, targetLanguage: inputs.targetLanguage }),
   ].map((problem) => ({ problem, screen: null, source: "check" }));
 }

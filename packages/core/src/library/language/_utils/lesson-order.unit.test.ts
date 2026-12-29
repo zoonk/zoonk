@@ -109,9 +109,9 @@ describe(orderLessonScreens, () => {
 
     expect(kinds(screens)).not.toContain("write");
 
-    expect(screens.filter(({ kind }) => kind === "say")).toStrictEqual([
-      expect.objectContaining({ inView: true }),
-    ]);
+    const said = screens.flatMap((screen) => (screen.kind === "say" ? [screen.inView] : []));
+
+    expect(new Set(said)).toStrictEqual(new Set([true]));
   });
 
   it("plays a chapter's last lesson as two chats around what goes wrong", () => {

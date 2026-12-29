@@ -17,7 +17,7 @@ One entry for each sentence in `SENTENCES`, in the same order:
 
 - `otherOrders`: every other way to say `sentence` with its tiles that a native speaker of {{TARGET_LANGUAGE}} might plausibly say with the same meaning, each tile used at most once and written exactly as it is:
   - **Another order** of every word of `sentence`.
-  - **A word left out** that native speakers often drop without changing the meaning, in the lesson's order and in each other order you list. A subject pronoun that the verb or the rest of the sentence already shows, as in Portuguese, Spanish or Italian ("Eu não sei a resposta" → "Não sei a resposta"), or English "that" after a verb like "think" or "said" ("I think that it's late" → "I think it's late").
+  - **A word left out** that native speakers often drop without changing the meaning, in the lesson's order and in each other order you list. A subject pronoun that the verb or the rest of the sentence already shows, as in Portuguese, Spanish or Italian ("Eu não sei a resposta" → "Não sei a resposta"), or English "that" after a verb like "think" or "said" ("I think that it's late" → "I think it's late"). The name of the person spoken to is one ("Thank you, Ana" → "Thank you").
   - **A distractor that is also right**, in place of a word or added: a synonym or another correct form that says the same thing. Distractors are meant to be wrong, so most never fit; list one only when a native teacher would accept the result.
 {{#bilingual}}
 - `otherTranslationOrders`: the same for `translation`, in {{LEARNER_LANGUAGE}}, with its `translationDistractors`: every other correct translation of `sentence` its tiles can build.

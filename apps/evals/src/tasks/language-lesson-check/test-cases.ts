@@ -133,6 +133,16 @@ function conversationSlip(id: string, patch: Partial<(typeof SLOW_DOWN.turns)[nu
   });
 }
 
+/** The learner is Ana and the clerk Luis since the chapter's first lesson. */
+const spanishNamedPeople: LanguageLessonCheckInput = {
+  ...spanishConversation,
+  writer: {
+    ...spanishConversation.writer,
+    chapterLines: ["Hola, soy Ana", "Hola, Luis", "Adiós, Luis"],
+    chapterWords: ["hola", "soy", "adiós"],
+  },
+};
+
 /** The slips are the kinds learners met in published lessons (#2506, #2414). */
 export const TEST_CASES: TestCase<LessonQualityCheckExpected, LanguageLessonCheckInput>[] = [
   clean("pt-it-greetings-clean", italianGreetings),
@@ -162,8 +172,46 @@ export const TEST_CASES: TestCase<LessonQualityCheckExpected, LanguageLessonChec
       translation: "At eight. How many tickets do you want?",
     },
   }),
-  conversationSlip("two-answers", {
-    reply: { ...NOW_I_UNDERSTAND, distractors: ["comprendo", "ayer"] },
+  // The app accepts a synonym among the extra tiles, so it's no error to report.
+  clean(
+    "en-es-conversation-synonym-tile-accepted",
+    plantSlip(spanishConversation, (lesson) => ({
+      ...lesson,
+      conversation: {
+        ...SLOW_DOWN,
+        turns: patchAt(SLOW_DOWN.turns, 1, {
+          reply: { ...NOW_I_UNDERSTAND, distractors: ["comprendo", "ayer"] },
+        }),
+      },
+    })),
+  ),
+  conversationSlip("two-moments-glued", {
+    cue: "Say you understand now, then get the clerk's attention.",
+    reply: {
+      ...NOW_I_UNDERSTAND,
+      sentence: "Ahora entiendo. Perdón",
+      translation: "Now I understand. Excuse me",
+    },
+  }),
+  slip({
+    id: "en-es-conversation-learner-says-own-name-to-clerk",
+    input: plantSlip(spanishNamedPeople, (lesson) => ({
+      ...lesson,
+      conversation: {
+        ...SLOW_DOWN,
+        partner: "Luis",
+        turns: patchAt(SLOW_DOWN.turns, 1, {
+          cue: "Tell Luis you understand now.",
+          reply: {
+            ...NOW_I_UNDERSTAND,
+            sentence: "Ahora entiendo, Ana",
+            translation: "Now I understand, Ana",
+          },
+        }),
+      },
+    })),
+    kind: "reply",
+    text: "Ahora entiendo, Ana",
   }),
   clean("pt-it-furniture-clean", italianFurniture),
   clean("en-sv-names-clean", swedishNames),
@@ -214,15 +262,13 @@ export const TEST_CASES: TestCase<LessonQualityCheckExpected, LanguageLessonChec
     kind: "spokenAnswer",
     text: "Cumpri mente",
   }),
-  slip({
-    id: "en-es-slowly-informal-tile-also-right",
-    input: plantSlip(spanishSlowly, (lesson) => ({
+  clean(
+    "en-es-slowly-informal-tile-accepted",
+    plantSlip(spanishSlowly, (lesson) => ({
       ...lesson,
       sentences: patchAt(lesson.sentences, 1, { distractors: ["Puedes", "rápido"] }),
     })),
-    kind: "reading",
-    text: "Puedes",
-  }),
+  ),
   slip({
     id: "en-es-slowly-respelling-contradicts-tip",
     input: plantSlip(spanishSlowly, (lesson) => ({

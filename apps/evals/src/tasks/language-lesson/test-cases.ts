@@ -745,7 +745,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
 
   {
     expectations:
-      "A clerk and the learner settle a journey. The learner asks for the ticket and the time. Each cue calls for exactly one natural reply from its tiles and the exchange closes.",
+      "A clerk and the learner settle a journey. The learner asks for the ticket and the time. Each cue says in about eight words what the reply says, without ruling out another way to say it, and the exchange closes.",
     id: "en-it-conversation-ticket",
     userInput: {
       chapterWords: [],
@@ -761,7 +761,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
   },
   {
     expectations:
-      "A café order is settled. Each reply works as two to six tiles after Japanese segmentation. Both sides have romanization. Each cue calls for exactly one natural reply from its tiles and the exchange closes.",
+      "A café order is settled. Each reply works as two to six tiles after Japanese segmentation. Both sides have romanization. Each cue says in about eight words what the reply says, without ruling out another way to say it, and the exchange closes.",
     id: "en-ja-conversation-cafe",
     userInput: {
       chapterWords: [],
@@ -777,7 +777,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
   },
   {
     expectations:
-      "The seller gives a price and the learner buys apples. The Arabic words, including numbers, work as tiles. Each cue calls for exactly one natural reply from its tiles and the exchange closes.",
+      "The seller gives a price and the learner buys apples. The Arabic words, including numbers, work as tiles. Each cue says in about eight words what the reply says, without ruling out another way to say it, and the exchange closes.",
     id: "en-ar-conversation-market",
     userInput: {
       chapterWords: [],
@@ -793,7 +793,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
   },
   {
     expectations:
-      "Use plain English paraphrases on tap. The cues name the intent without giving away the wording of the replies. Each cue calls for exactly one natural reply from its tiles and the exchange closes.",
+      "Use plain English paraphrases on tap. The cues name the intent without giving away the wording of the replies. Each cue says in about eight words what the reply says, without ruling out another way to say it, and the exchange closes.",
     id: "en-en-conversation-meet",
     userInput: {
       knownWords: [],
@@ -809,7 +809,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
   },
   {
     expectations:
-      "The learner negotiates a real concession. Precise, idiomatic French conveys a reservation even in a short reply. Each cue calls for exactly one natural reply from its tiles and the exchange closes.",
+      "The learner negotiates a real concession. Precise, idiomatic French conveys a reservation even in a short reply. Each cue says in about eight words what the reply says, without ruling out another way to say it, and the exchange closes.",
     id: "en-fr-conversation-terms",
     userInput: {
       knownWords: [],
@@ -882,6 +882,76 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
         "Esclarecer custos e acompanhar um reparo",
       ],
       unitTitle: "Acompanhamento de reparos domésticos",
+    },
+  },
+  {
+    expectations:
+      "The first screens of a language. The learner has one name and the other person another, both written the same when somebody calls them (never Milica, who becomes Milice), from the first screen to the last. Saying hello and who you are, together, is the line to keep. Nobody says a goodbye and a name in one breath.",
+    id: "en-sr-first-lesson-names",
+    userInput: {
+      chapterLines: [],
+      chapterWords: [],
+      firstLesson: 1,
+      lastWords: [],
+      learnerLanguage: "en",
+      lessonCanDo: "Say hello, say your name and say goodbye",
+      lessonDescription: "Say hello, say your name and say goodbye",
+      lessonTitle: "Hi, I'm…",
+      level: "A1–A2",
+      targetLanguage: "sr",
+      unitCanDos: ["Greet someone and say your name", "Ask how someone is"],
+      unitTitle: "First conversations",
+    },
+  },
+  {
+    expectations:
+      "Everything is Modern Standard Arabic, the learner's lines and the other person's: كيف حالك and بخير, never كيفك or منيح.",
+    id: "en-ar-first-lesson-standard",
+    userInput: {
+      chapterLines: ["مرحبًا، عمر", "أنا سارة", "مرحبًا، أنا سارة", "إلى اللقاء، عمر"],
+      chapterWords: ["مرحبًا", "أنا", "إلى اللقاء"],
+      firstLesson: 2,
+      lastWords: ["مرحبًا", "أنا", "إلى اللقاء"],
+      learnerLanguage: "en",
+      lessonCanDo: "Greet someone in the morning, ask how they are and answer",
+      lessonDescription: "Greet someone in the morning, ask how they are and answer",
+      lessonTitle: "Good morning, how are you?",
+      level: "A1–A2",
+      targetLanguage: "ar",
+      unitCanDos: ["Greet someone and say your name", "Ask how someone is"],
+      unitTitle: "First conversations",
+    },
+  },
+  {
+    expectations:
+      "“Entschuldigung” and “Danke” are whole lines: said to Ben by name, given as an answer or heard, never joined to how the learner is or to another moment's phrase. Every line is what one person would say in one breath.",
+    id: "pt-de-first-lesson-phrases-that-stand-alone",
+    userInput: {
+      chapterLines: [
+        "Hallo, Ben",
+        "Hallo, ich bin Mia",
+        "Tschüss, Ben",
+        "Guten Morgen, Ben",
+        "Gut, danke. Und dir?",
+      ],
+      chapterWords: [
+        "Hallo",
+        "ich bin",
+        "Tschüss",
+        "Guten Morgen",
+        "Wie geht’s?",
+        "Gut, danke. Und dir?",
+      ],
+      firstLesson: 3,
+      lastWords: ["Guten Morgen", "Wie geht’s?", "Gut, danke. Und dir?"],
+      learnerLanguage: "pt",
+      lessonCanDo: "Pedir por favor, agradecer e pedir desculpas",
+      lessonDescription: "Pedir por favor, agradecer e pedir desculpas",
+      lessonTitle: "Por favor e obrigado",
+      level: "A1–A2",
+      targetLanguage: "de",
+      unitCanDos: ["Cumprimentar alguém", "Pedir com educação, agradecer e pedir desculpas"],
+      unitTitle: "Primeiras conversas",
     },
   },
 ];
