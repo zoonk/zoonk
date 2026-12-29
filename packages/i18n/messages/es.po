@@ -2895,11 +2895,6 @@ msgctxt "ocNYJ2"
 msgid "Managed on Google Play"
 msgstr "Se administra en Google Play"
 
-#. Your document is being read.
-msgctxt "ogiwLk"
-msgid "Reading your CV…"
-msgstr "Leyendo tu CV…"
-
 #. On one exam's plan. %1$s names the learner's other exams that test some of the same topics.
 msgctxt "orBXpL"
 msgid "{count, plural, one {Topics shared with {arg1} count for both exams, so you study them once.} other {Topics shared with {arg1} count for every exam that has them, so you study them once.}}"
