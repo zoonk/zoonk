@@ -66215,6 +66215,10 @@
                 "items": {
                   "type": "object",
                   "properties": {
+                    "chapterId": {
+                      "description": "A chapter from before where the learner started, which moves alone. Absent for any other, moved with every chapter that teaches its topics",
+                      "type": "string"
+                    },
                     "skillIds": {
                       "minItems": 1,
                       "type": "array",

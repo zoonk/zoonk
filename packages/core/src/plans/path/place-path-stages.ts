@@ -246,6 +246,7 @@ function toCloserItem({
 
 export function placePathStages({
   chapterMoves,
+  coursePlaces,
   lastStage = 0,
   lessons,
   oneStage,
@@ -271,6 +272,7 @@ export function placePathStages({
   studiedSkillIds?: ReadonlySet<string>;
   unitCallMinutes?: number;
   chapterMoves?: ChapterMoves;
+  coursePlaces?: ReadonlyMap<string, number>;
   /** The learner is moving chapters: what they haven't reached leaves the stage that held it. */
   releasesStages?: boolean;
 }): { items: PathItem[]; lastStage: number } {
@@ -278,6 +280,7 @@ export function placePathStages({
 
   const { blocks, maxStage } = cutPathStages({
     chapterMoves,
+    coursePlaces,
     items: lessons.map((lesson) => toCutLesson(lesson)),
     maxStage: lastStage,
     oneStage,

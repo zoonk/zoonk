@@ -1,4 +1,5 @@
 import { normalizeString } from "@zoonk/utils/string";
+import { type PassedChapter } from "../_utils/passed-chapters";
 import { countLessons } from "../_utils/stand-in-lessons";
 import { type PlanPathFields } from "../plan-path-view-contract";
 import { chapterKey } from "./chapter-turns";
@@ -16,7 +17,7 @@ export type AddBack =
   | { area: string; kind: "area" }
   | { area: string; kind: "basics" }
   | { kind: "base"; skillId: string }
-  | { kind: "chapter"; skillId: string; title: string };
+  | ({ kind: "chapter" } & Pick<PassedChapter, "chapterId" | "skillIds" | "title">);
 
 export type SkippedEntry = { addBack: AddBack; row: SkippedRow };
 
@@ -177,10 +178,17 @@ function listBasicEntries({
 }
 
 /** The chapters before a language learner's start, each coming back as the next one to study. */
-function listBeforeStartEntries(passed: PlanState["graph"]["skills"]): SkippedEntry[] {
-  return passed.map(({ lessons, name, skillId }) => ({
-    addBack: { kind: "chapter", skillId, title: name },
-    row: { items: [], key: `start:${skillId}`, kind: "basic", lessons, number: null, title: name },
+function listBeforeStartEntries(passed: readonly PassedChapter[]): SkippedEntry[] {
+  return passed.map(({ chapterId, lessons, skillIds, title }) => ({
+    addBack: { chapterId, kind: "chapter", skillIds, title },
+    row: {
+      items: [],
+      key: `start:${chapterId ?? skillIds.join("+")}`,
+      kind: "basic",
+      lessons,
+      number: null,
+      title,
+    },
   }));
 }
 
@@ -198,7 +206,7 @@ export function listSkipped({
 }: Pick<PlanState, "graph" | "settings"> & {
   chapterTitles: Titles;
   items: readonly PathItem[];
-  passedBeforeStart: PlanState["graph"]["skills"];
+  passedBeforeStart: readonly PassedChapter[];
   /** Needed only where a subject starts past its basics. */
   prerequisites: ReadonlyMap<string, readonly string[]>;
 }): SkippedEntry[] {
@@ -208,7 +216,14 @@ export function listSkipped({
       .map((skill) => skill.skillId),
   );
 
-  const path = items.filter((item) => !item.skillId || !skippedSkills.has(item.skillId));
+  const passedIds = new Set(passedBeforeStart.map((chapter) => chapter.chapterId));
+
+  // A lesson skipped before its chapter was passed over comes back with it, from one row.
+  const path = items.filter(
+    (item) =>
+      !(item.skillId && skippedSkills.has(item.skillId)) &&
+      !(item.status === "skipped" && item.chapterId && passedIds.has(item.chapterId)),
+  );
 
   const stages = listPathStages(path).flatMap(({ id, items: rows, number }) => {
     const lessons = rows.filter((item) => LEARN_KINDS.has(item.kind));

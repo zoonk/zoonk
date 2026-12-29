@@ -5,18 +5,14 @@ import { type GoalKind, db } from "@zoonk/db";
 import { buildEasyRound, isEasyRoundOver } from "../../stops/_utils/easy-round";
 import { readPathItem } from "../path/build-path";
 import { type PlanOperation } from "../plan-contract";
-import {
-  type PlanChapter,
-  findPlanChapter,
-  listPassedBeforeStart,
-  listPlanChapters,
-} from "./plan-chapters";
+import { listPassedBeforeStart } from "./passed-chapters";
+import { type PlanChapter, findPlanChapter, listPlanChapters } from "./plan-chapters";
 import { type Facts, type Resolved } from "./plan-request-settings";
 
 type Move = Extract<PlanOperation, { kind: "moveChapters" }>["moves"][number];
 
-function toMove(chapter: PlanChapter, to: Move["to"]): Move {
-  return { skillIds: chapter.skillIds, title: chapter.title, to };
+function toMove({ chapterId, passed, skillIds, title }: PlanChapter, to: Move["to"]): Move {
+  return { ...(passed && chapterId && { chapterId }), skillIds, title, to };
 }
 
 /** A chapter already where the learner wants it, which a move would leave as it is. */
@@ -76,18 +72,18 @@ async function resolveEasierLevel({ context }: Facts): Promise<Resolved> {
     return { operation: { areas: pastBasicsAreas, kind: "setAreaStart", start: "basics" } };
   }
 
-  const passed = await listPassedBeforeStart(context.state.graph);
+  const { goal, items, state } = context;
+  const { graph, settings } = state;
+  const passed = await listPassedBeforeStart({ goal, graph, items, settings });
 
   return passed.length > 0
     ? {
         operation: {
           easier: true,
           kind: "moveChapters",
-          moves: passed.map(({ name, skillId }) => ({
-            skillIds: [skillId],
-            title: name,
-            to: "next" as const,
-          })),
+          moves: passed.map((chapter) =>
+            toMove({ ...chapter, passed: true, place: "easier" }, "next"),
+          ),
         },
       }
     : { reason: "alreadySet" };

@@ -158,11 +158,14 @@ function toOperation(addBack: Exclude<AddBack, { kind: "items" }>): PlanOperatio
         choices: [{ choice: "essential", skillId: addBack.skillId }],
         kind: "setBaseChoices",
       };
-    case "chapter":
+    case "chapter": {
+      const { chapterId, skillIds, title } = addBack;
+
       return {
         kind: "moveChapters",
-        moves: [{ skillIds: [addBack.skillId], title: addBack.title, to: "next" }],
+        moves: [{ ...(chapterId && { chapterId }), skillIds, title, to: "next" }],
       };
+    }
     case "basics":
       return { areas: [addBack.area], kind: "setAreaStart", start: "basics" };
     default:

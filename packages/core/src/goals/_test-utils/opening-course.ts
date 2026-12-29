@@ -86,3 +86,16 @@ export async function openingCourseFixture({
 
   return { chapters: placed, course };
 }
+
+export function italianCourseFixture({
+  lessons,
+  levels,
+}: Pick<ChapterAttrs, "lessons"> & { levels: readonly ("A1" | "A2")[] }) {
+  return openingCourseFixture({
+    chapters: levels.map((cefrLevel) => ({ cefrLevel, lessons })),
+    format: "language",
+    language: "pt",
+    targetLanguage: "it",
+    title: `Italiano ${crypto.randomUUID()}`,
+  });
+}

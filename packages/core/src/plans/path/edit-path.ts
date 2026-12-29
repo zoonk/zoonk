@@ -18,7 +18,7 @@ import { type PlanOperationError } from "../path/plan-operations";
 import { withPlanRetry } from "../plan-conflict";
 import { type PlanOperation } from "../plan-contract";
 import { type PathChangePreview, type PathChangeView } from "../plan-path-view-contract";
-import { getMovingSkillIds } from "./chapter-moves";
+import { getMovingChapters } from "./chapter-moves";
 import { readChaptersMoved } from "./chapters-moved";
 import { commitPath } from "./commit-path";
 import { computePath, getPathEffect } from "./compute-path";
@@ -109,7 +109,7 @@ async function evaluatePathEdit({
 
   const computed = await computePath({
     context: { ...context, items: passOwedCalls({ items: context.items, operations: asked }) },
-    movingSkillIds: getMovingSkillIds(asked),
+    moving: getMovingChapters(asked),
     now,
     preview: !writes,
     state: applied.state,

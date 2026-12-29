@@ -1,7 +1,7 @@
 import "server-only";
 import { loadChapterTitles } from "../_utils/plan-view";
 import { type PlanOperation } from "../plan-contract";
-import { listAskedMoves } from "./chapter-moves";
+import { createMoveMatch, listAskedMoves } from "./chapter-moves";
 import { chapterKey } from "./chapter-turns";
 import { type ChaptersMoved } from "./path-effect-contract";
 import { type PathItem } from "./path-item";
@@ -19,10 +19,6 @@ function listOpenChapters({ heldKeys, items }: MovedPath): Map<string, PathRow[]
     ),
     chapterKey,
   );
-}
-
-function listTopics(chapters: ReadonlyMap<string, PathRow[]>) {
-  return new Set([...chapters.values()].flat().map((row) => row.skillId));
 }
 
 /**
@@ -48,21 +44,30 @@ export async function readChaptersMoved({
   const [wasNext] = was.keys();
   const [nowNext] = now.keys();
   const nextStays = wasNext !== undefined && wasNext === nowNext;
-  const nextTopics = new Set(nextStays ? now.get(nowNext)?.map((row) => row.skillId) : []);
+  const takes = createMoveMatch(moves);
 
-  const [topicsBefore, topicsNow] = [listTopics(was), listTopics(now)];
+  const holds = (chapters: ReadonlyMap<string, PathRow[]>, move: (typeof moves)[number]) =>
+    [...chapters].some(([, rows]) => rows.some((row) => takes(move, row)));
+
+  const stays = (nextStays && now.get(nowNext)) || [];
 
   /** The chapters asked to go one way that did: one that was next and still is moved nowhere. */
   const listMoved = (to: (typeof moves)[number]["to"]) =>
-    moves.filter(({ skillIds, to: place }) => {
-      const leaves = skillIds.some((id) => topicsBefore.has(id) && !topicsNow.has(id));
-      const moved = skillIds.some((id) => topicsNow.has(id) && !nextTopics.has(id));
-      return place === to && (to === "out" ? leaves : moved);
-    });
+    moves.filter(
+      (move) =>
+        move.to === to &&
+        (to === "out"
+          ? holds(was, move) && !holds(now, move)
+          : holds(now, move) && !stays.some((row) => takes(move, row))),
+    );
 
   const [asked, later, out] = [listMoved("next"), listMoved("later"), listMoved("out")];
-  const moved = new Set([...asked, ...later, ...out].flatMap((move) => move.skillIds));
-  const staying = [...now].filter(([, rows]) => rows.some((row) => !moved.has(row.skillId ?? "")));
+  const moved = [...asked, ...later, ...out];
+
+  const staying = [...now].filter(([, rows]) =>
+    rows.some((row) => !moved.some((move) => takes(move, row))),
+  );
+
   const newNext = asked.length > 0 || nextStays ? [] : staying.slice(0, 1);
   const interrupted = nextStays ? [] : staying.filter(([key]) => key === wasNext);
 

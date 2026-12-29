@@ -16,7 +16,7 @@ import { undoTestOutResult } from "../_utils/undo-test-out-result";
 import { toUndone } from "../_utils/undone-change-state";
 import { PlanConflictError } from "../plan-conflict";
 import { type PlanOperation } from "../plan-contract";
-import { getMovingSkillIds } from "./chapter-moves";
+import { getMovingChapters } from "./chapter-moves";
 import { commitPath } from "./commit-path";
 import { computePath } from "./compute-path";
 import { isPathProposal } from "./path-operations";
@@ -158,7 +158,7 @@ export async function undoPathChange({
   const [computed, skillIds] = await Promise.all([
     computePath({
       context: { ...context, items },
-      movingSkillIds: getMovingSkillIds(payload.operations),
+      moving: getMovingChapters(payload.operations),
       state: testedOut
         ? context.state
         : keepLiveTurns({

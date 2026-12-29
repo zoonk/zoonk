@@ -3,8 +3,8 @@ import { type ChapterLesson, type ChapterOrder, chapterKey } from "./chapter-tur
 import { BLOCKS_PER_STAGE, cutLevel, fillStage } from "./cut-level";
 import { type CutPathStage, type LessonBlock, isReached, keepStages } from "./keep-stages";
 import { type Slice, lessonBlocks, runsOf } from "./lesson-blocks";
-import { type Closer, type SavedStop, listOpeningChapters } from "./opening-chapters";
-import { orderStageChapters } from "./order-stage-chapters";
+import { type Closer, type SavedStop } from "./opening-chapters";
+import { orderFromFirst } from "./order-from-first";
 import { isAllSkipped } from "./path-stages";
 
 /**
@@ -134,6 +134,7 @@ type StageInput<Item> = {
   maxStage?: number;
   /** The chapters the learner moved, which wait for nothing they build on. */
   chapterMoves?: ChapterMoves;
+  coursePlaces?: ReadonlyMap<string, number>;
   studiedSkillIds?: ReadonlySet<string>;
 };
 
@@ -152,59 +153,9 @@ function cutOneStage<Item extends ChapterLesson>({
   return blocks.length > 0 ? [{ blocks, id }] : [];
 }
 
-function listOpening<Item extends ChapterLesson>({
-  first,
-  items,
-  order,
-  saved: { fixed, stops },
-}: Pick<StageInput<Item>, "items" | "order"> & {
-  first: Item | undefined;
-  saved: { fixed: ReadonlySet<number>; stops: readonly SavedStop[] };
-}) {
-  if (first) {
-    return [{ key: chapterKey(first), round: first.round }];
-  }
-
-  // Turns between subjects come out the same however far the learner is; following the chapters
-  // they began would change whose turn is next.
-  return order.kind === "mixed" ? [] : listOpeningChapters({ items, kept: fixed, saved: stops });
-}
-
-function orderFromFirst<Item extends ChapterLesson>({
-  first,
-  items,
-  order,
-  prerequisites,
-  saved,
-  studiedSkillIds,
-}: Pick<StageInput<Item>, "items" | "order" | "prerequisites" | "studiedSkillIds"> & {
-  first: Item | undefined;
-  saved: { fixed: ReadonlySet<number>; stops: readonly SavedStop[] };
-}): Item[] {
-  const opening = listOpening({ first, items, order, saved });
-  const rest = items.filter((item) => item !== first);
-  const input = { opening, order, prerequisites, studiedSkillIds };
-
-  if (!first) {
-    return orderStageChapters({ ...input, items });
-  }
-
-  if (order.kind !== "mixed") {
-    return [first, ...orderStageChapters({ ...input, items: rest })];
-  }
-
-  // It counts in its subject's first block, so the next subject comes right after that block.
-  const path = orderStageChapters({
-    ...input,
-    items: [first, ...rest],
-    placed: new Set([first.key]),
-  });
-
-  return [first, ...path.filter((item) => item !== first)];
-}
-
 function buildStages<Item extends ChapterLesson>({
   chapterMoves,
+  coursePlaces,
   items,
   oneStage = false,
   openingKey,
@@ -219,11 +170,18 @@ function buildStages<Item extends ChapterLesson>({
   );
 
   const first = items.find((item) => item.key === openingKey);
-  const ordering = { order, prerequisites, studiedSkillIds };
 
   const { ahead, items: ordered } = moveChapters({
     chapterMoves,
-    items: orderFromFirst({ ...ordering, first, items, saved: { fixed, stops: saved } }),
+    items: orderFromFirst({
+      coursePlaces,
+      first,
+      items,
+      order,
+      prerequisites,
+      saved: { fixed, stops: saved },
+      studiedSkillIds,
+    }),
     started: new Set(saved.flatMap((stop) => (stop.started ? [stop.key] : []))),
   });
 
@@ -300,6 +258,7 @@ function getCloserKind({
 
 export function cutPathStages<Item extends ChapterLesson>({
   chapterMoves,
+  coursePlaces,
   items,
   oneStage,
   openingKey,
@@ -321,6 +280,7 @@ export function cutPathStages<Item extends ChapterLesson>({
 
   const stages = buildStages({
     chapterMoves,
+    coursePlaces,
     items,
     oneStage,
     openStage,
