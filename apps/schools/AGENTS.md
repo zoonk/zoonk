@@ -45,7 +45,7 @@ Everyone in a school. Its public pages are static; the rest is signed in.
 - **A device keeps four things for later,** sealed and two days at most: attendance, a class's questions, tests read from paper and a student's own test ([what it keeps](src/offline/AGENTS.md)). A change that joins them goes to a route, never a Server Action.
 - **The camera is `src/camera`** for whatever a phone reads, cards and paper, and nothing keeps, draws or sends a frame ([the camera](src/camera/AGENTS.md)).
 - **A test's sheet is printed and read by `getSheetPages`** (`src/lib/tests`). Its measures never change: old sheets still get read.
-- **The class's board** (`/board`) is a computer nobody signed in on. It draws only what the teacher's phone put there, sized (`cqw`) for the back row: no name, no score, no answer before "Show the answer".
+- **The class's board** (`/board`) is a computer nobody signed in on. It draws only what the teacher's phone put there, sized (`cqw`) for the back row: no name, no score, no answer before "Show the answer". Nothing on it can be pressed, so what happens in a lesson happens from the teacher's phone, a press at a time (`countBeats`).
 - **Children use the signed-in screens,** so nothing in them counts visits or presses. Visit counts live only in `(site)/layout.tsx`.
 - **Every school and person in a drawing or a test is made up,** and comes from several countries.
 - **Whose school a page shows** comes from `getCurrentSchool`, for its lists and its menu. A page about something finds its school from that thing, and an action names the school its form was drawn for, never the current one.
