@@ -12,7 +12,7 @@ What a learner is asked to do beyond the next lesson: the onboarding missions a 
 
 ## Your page
 
-- **A row of its own over Missions, never one of the missions:** it's offered to every account from its first finished lesson, whatever happened to their missions. It uses their row, bar and steps (`MissionSheetRow`, `mission-step-parts`), with the person's own photo or initials in the ring.
+- **A row of its own over Missions, never one of the missions:** it's offered to every account from its first finished lesson, whatever happened to their missions. It uses their row, bar and steps (`MissionSheetRow`, `mission-step-parts`), with the person's own photo in the ring, or a person's mark without one. Both rows' ring is the size of the icons beside it, so every row of Today's list starts its words on one line.
 - **Its steps read what's on the page now** (a job or a school, the line, a photo of theirs, published), so one taken off opens again. Someone who isn't an adult yet has no "Publish". It ends for good once every step is there together, or with Skip, in the write that did it (`settlePageMission`), and nothing on the page brings it back.
 
 ## Finishing one

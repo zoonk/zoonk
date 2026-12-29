@@ -32,7 +32,7 @@ export function OnboardingMissionsRow({
 
   return (
     <MissionSheetRow
-      art={<BuddyArt buddy={buddy} className="size-6" view="face" />}
+      art={<BuddyArt buddy={buddy} className="size-3" view="face" />}
       done={current.done}
       next={missions.next && stepName(missions.next.step)}
       sheet={missionsSheet}
