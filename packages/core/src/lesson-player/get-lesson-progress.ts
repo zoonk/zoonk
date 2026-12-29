@@ -39,29 +39,30 @@ export async function getLessonVisit({
 
   const { organizationId, userId } = learner;
 
+  const lessonRead = getPlayableLibraryLesson({ lessonId }).then((played) =>
+    played?.status === "ready" ? played.lesson : null,
+  );
+
   const [
     { attempts, completions, guestRuns, places, takes, uncheckedStepIds },
-    played,
+    lesson,
+    due,
     saved,
     guestIds,
   ] = await Promise.all([
     readLessonProgressAnswers(userId, lessonId.toLowerCase(), organizationId),
-    getPlayableLibraryLesson({ lessonId }),
+    lessonRead,
+    lessonRead.then((played) => (played ? readLessonOpeners({ learner, lesson: played }) : [])),
     readSavedLessonIds(userId, organizationId),
     readLinkedGuestIds(userId),
   ]);
 
-  const lesson = played?.status === "ready" ? played.lesson : null;
+  const isUnderWay = [attempts, completions, places, takes, uncheckedStepIds].some(
+    (progress) => progress.length > 0,
+  );
 
-  const isFresh =
-    attempts.length + completions.length + takes.length + uncheckedStepIds.length === 0 &&
-    places.length === 0;
-
-  const [resume, openers] = await Promise.all([
-    restoreRunAnswers({ attempts, completions, learner, lesson, takes }),
-    lesson && isFresh ? readLessonOpeners({ learner, lesson }) : [],
-  ]);
-
+  const openers = isUnderWay ? [] : due;
+  const resume = await restoreRunAnswers({ attempts, completions, learner, lesson, takes });
   const optionalStepIds = readExcusedStepIds({ answers: attempts, uncheckedStepIds });
 
   return {
