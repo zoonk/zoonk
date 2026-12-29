@@ -205,8 +205,9 @@
       .pageColumn()
       .environment(work)
       .onPreferenceChange(LessonAnswerOptionKey.self) { answerOptions = $0 }
-      .taskOptions(isShown: !answerOptions.isEmpty, label: Text("Screen options", tableName: "Player"))
-      {
+      .taskOptions(
+        isShown: !answerOptions.isEmpty, label: Text("Screen options", tableName: "Player")
+      ) {
         LessonAnswerOptionItems(options: answerOptions)
       }
       // The page's own title, on the column's edge as every page's is, not the bar's large title.
