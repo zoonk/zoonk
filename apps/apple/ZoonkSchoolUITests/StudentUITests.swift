@@ -45,7 +45,7 @@ struct StudentUITests {
     let field = app.textViews["Your answer"].firstMatch
     try #require(field.waitForExistence(timeout: 10))
     field.tap()
-    field.typeText("One centimeter is ten meters.")
+    field.type("One centimeter is ten meters.")
     try press("Hand it in")
     try find("Your teacher has it")
     try press("Change it")
