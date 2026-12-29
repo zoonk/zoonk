@@ -206,7 +206,8 @@ export async function claimStudyReminder({
     foundRow(
       await tx
         .update(tables.studyReminders)
-        .set({ processedOn: window.localDate })
+        // `updatedAt` stays: it says when the learner last chose, which a guest's login compares with.
+        .set({ processedOn: window.localDate, updatedAt: reminder.updatedAt })
         .where(eq(tables.studyReminders.userId, userId))
         .returning({ id: tables.studyReminders.id }),
     );

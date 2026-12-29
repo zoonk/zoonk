@@ -122,6 +122,7 @@ export function useBeatChoice({
   return {
     ...save,
     decline: () => {
+      ask?.decline();
       onAnswer?.(false);
       onNext();
     },
