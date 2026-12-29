@@ -19,6 +19,7 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "brand-page-kind": "Tells a brand's own product pages from other sites'",
   "brand-site-kind": "Tells whose website it is before a page is made in its name",
   "call-goodbye": "Hears when both sides of a practice call said goodbye",
+  "changes-line": "Hears when a line said out loud came out as its opposite or another number",
   "changing-facts": "Spots goals that depend on facts that change",
   "check-academy-lines": "Checks the line on each of a company's courses is true",
   "check-brand-address": "Tells whether a page address reads as someone else's name",

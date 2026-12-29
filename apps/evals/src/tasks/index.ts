@@ -11,6 +11,7 @@ import { brandFirstStopTask } from "./brand-first-stop/task";
 import { brandPageKindTask } from "./brand-page-kind/task";
 import { brandSiteKindTask } from "./brand-site-kind/task";
 import { callGoodbyeTask } from "./call-goodbye/task";
+import { changesLineTask } from "./changes-line/task";
 import { changingFactsTask } from "./changing-facts/task";
 import { checkAcademyLinesTask } from "./check-academy-lines/task";
 import { checkBrandAddressTask } from "./check-brand-address/task";
@@ -310,6 +311,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       sketchFeedbackTask,
       writingFeedbackTask,
       gradeReplyTask,
+      changesLineTask,
       gradeEssayTask,
       explainWrongAnswerTask,
       activityHintTask,

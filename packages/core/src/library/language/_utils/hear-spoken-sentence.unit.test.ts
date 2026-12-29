@@ -1,3 +1,4 @@
+import { changesLine } from "@zoonk/ai/tasks/grading/changes-line";
 import { assessPronunciation } from "@zoonk/ai/tasks/language/assess-pronunciation";
 import { transcribeWithAzureSpeech } from "@zoonk/ai/tasks/language/azure-speech-transcript";
 import { romanizeSpeech } from "@zoonk/ai/tasks/language/romanize-speech";
@@ -9,6 +10,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { expectJudgedWith } from "../../../_test-utils/pronunciation-judge";
 import { hearSpokenSentence } from "./hear-spoken-sentence";
 
+vi.mock("@zoonk/ai/tasks/grading/changes-line");
 vi.mock("@zoonk/ai/tasks/language/assess-pronunciation");
 vi.mock("@zoonk/ai/tasks/language/transcribe-speech");
 vi.mock("@zoonk/ai/tasks/language/azure-speech-transcript");
@@ -543,4 +545,86 @@ describe(hearSpokenSentence, () => {
       expect(assessPronunciation).not.toHaveBeenCalled();
     },
   );
+
+  describe.each([
+    ["in view", undefined],
+    ["from memory", fromMemory(false)],
+  ])("a line said turned around, %s", (_, memory) => {
+    it.each([
+      ["with a not", "it", "Voglio il caffè", "Non voglio il caffè.", "Non voglio il caffè."],
+      ["without its not", "sr", "Не желим воду", "Желим воду.", "Želim vodu."],
+      ["with another number", "it", "Vorrei due caffè", "Vorrei 3 caffè.", "Vorrei 3 caffè."],
+      [
+        "with its steps swapped",
+        "it",
+        "Gira a sinistra, gira a destra",
+        "Gira a destra, gira a sinistra.",
+        "Gira destra, gira sinistra.",
+      ],
+    ])(
+      "is wrong %s, with nobody to judge the recording",
+      async (__, language, expected, ...said) => {
+        transcribers({ first: said[0] ?? "", second: said[1] });
+        vi.mocked(changesLine).mockResolvedValue(true);
+        vi.mocked(assessPronunciation).mockRejectedValue(new Error("audio unavailable"));
+
+        const result = await hearSpokenSentence({
+          ...recording,
+          expected,
+          fromMemory: memory,
+          language,
+        });
+
+        expect(result.match.isCorrect).toBe(false);
+        expect(result.match.score).toBeLessThan(1);
+        expect(said).toContain(result.transcript);
+      },
+    );
+  });
+
+  it("marks only the number that came out as another", async () => {
+    transcribe("Vorrei 3 caffè.");
+    vi.mocked(changesLine).mockResolvedValue(true);
+
+    const { match } = await hearSpokenSentence({
+      ...recording,
+      expected: "Vorrei due caffè",
+      language: "it",
+    });
+
+    expect(match.words.map((word) => word.status)).toStrictEqual([
+      "correct",
+      "different",
+      "correct",
+    ]);
+  });
+
+  it.each([
+    ["a filler and a please", "Ehm, vorrei due caffè, per favore."],
+    ["a number nobody could judge", "Vorrei 2 caffè."],
+  ])("takes the line with %s when every judge is down", async (_, heard) => {
+    transcribe(heard);
+    vi.mocked(changesLine).mockRejectedValue(new Error("unavailable"));
+    vi.mocked(assessPronunciation).mockRejectedValue(new Error("audio unavailable"));
+
+    await expect(
+      hearSpokenSentence({ ...recording, expected: "Vorrei due caffè", language: "it" }),
+    ).resolves.toMatchObject({ match: { isCorrect: true, score: 1 }, transcript: heard });
+  });
+
+  it("says which words of the line another right one with a number left out", async () => {
+    transcribe("2 caffè per favore.");
+
+    const { match } = await hearSpokenSentence({
+      ...recording,
+      expected: "Vorrei due caffè",
+      fromMemory: fromMemory(true),
+      language: "it",
+    });
+
+    expect(match).toMatchObject({
+      isCorrect: true,
+      words: [{ status: "missed" }, { status: "correct" }, { status: "correct" }],
+    });
+  });
 });

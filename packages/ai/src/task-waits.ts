@@ -15,6 +15,7 @@ export const TASK_WAITS = {
   "brand-page-kind": "learner",
   "brand-site-kind": "learner",
   "call-goodbye": "learner",
+  "changes-line": "learner",
   "changing-facts": "soon",
   "check-academy-lines": "learner",
   "check-brand-address": "learner",

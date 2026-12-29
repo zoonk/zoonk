@@ -3,7 +3,7 @@ import { type GradeReplyInput } from "@zoonk/ai/tasks/grading/grade-reply";
 import { type TypedAnswerCorrection } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
-import { matchSpokenAnswer } from "../../library/language/spoken-answer-match";
+import { matchSpokenAnswer, saysEveryWord } from "../../library/language/spoken-answer-match";
 import { parseStepContent } from "../../library/steps/contract/step-contract";
 import { type SerializedStep, withTileWords } from "../../player/contracts/prepare-lesson-data";
 import { writeReplyTiles } from "../../player/contracts/sent-reply";
@@ -66,7 +66,7 @@ function gradeSpokenFallback({ answer, step }: OpenAnswerGrade): LessonAnswerVer
     feedback: null,
     isCorrect: match.isCorrect,
     keyPoints: null,
-    score: match.score,
+    score: !match.isCorrect && saysEveryWord(match) ? 0 : match.score,
     spelling: null,
   };
 }
