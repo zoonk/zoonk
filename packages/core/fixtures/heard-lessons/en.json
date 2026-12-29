@@ -339,6 +339,66 @@
       "durationMs": 5440,
       "model": "google/gemini-3.8-flash-tts",
       "text": "Six fish and two more make eight fish."
+    },
+    {
+      "file": "en-7692c3ad3540.mp3",
+      "durationMs": 1224,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "one"
+    },
+    {
+      "file": "en-3fc4ccfe7458.mp3",
+      "durationMs": 1176,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "two"
+    },
+    {
+      "file": "en-8b5b9db0c13d.mp3",
+      "durationMs": 1368,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "three"
+    },
+    {
+      "file": "en-04efaf080f5a.mp3",
+      "durationMs": 1128,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "four"
+    },
+    {
+      "file": "en-222b0bd51fce.mp3",
+      "durationMs": 1248,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "five"
+    },
+    {
+      "file": "en-44778d82365e.mp3",
+      "durationMs": 1224,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "six"
+    },
+    {
+      "file": "en-3ba8d02b16fd.mp3",
+      "durationMs": 1176,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "seven"
+    },
+    {
+      "file": "en-c195d2d87562.mp3",
+      "durationMs": 1176,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "eight"
+    },
+    {
+      "file": "en-edcd8e701a2d.mp3",
+      "durationMs": 1344,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "nine"
+    },
+    {
+      "file": "en-e4432baa9081.mp3",
+      "durationMs": 1224,
+      "model": "google/gemini-3.8-flash-tts",
+      "text": "ten"
     }
   ]
 }
