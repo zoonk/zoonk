@@ -64,7 +64,8 @@ function getPreviewRewrites() {
     : [];
 }
 
-const isLocal = !process.env.VERCEL_ENV || process.env.VERCEL_ENV === "development";
+/** @public */
+export const isLocal = !process.env.VERCEL_ENV || process.env.VERCEL_ENV === "development";
 
 /** The seeded people's projects show pictures only Main has. Uploaded ones are in the file store. */
 function getSeedPictureRewrites() {

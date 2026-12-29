@@ -90,11 +90,15 @@ const unsubscribePageHeaders = localePrefixes.map((prefix) => ({
 }));
 
 /**
- * Local pictures are optimized without a query string, except the example mind maps, which are
- * asked for by their content's hash so a redrawn file at the same path isn't served from the cache.
+ * Only the files in `public`: a copy of a person's share card would outlive their page. They're
+ * optimized without a query string, except the example mind maps, which are asked for by their
+ * content's hash so a redrawn file at the same path isn't served from the cache.
  */
 const localImagePatterns = [
-  { pathname: "/**", search: "" },
+  ...["catalog", "instruments", "marketing"].map((folder) => ({
+    pathname: `/${folder}/**`,
+    search: "",
+  })),
   ...Object.values(exampleMapPictures)
     .flatMap((maps): ({ url: string; version: string } | null)[] => Object.values(maps))
     .filter((picture) => picture !== null)

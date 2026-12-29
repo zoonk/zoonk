@@ -8,7 +8,12 @@ import { localNextBuildExperimental } from "@zoonk/utils/local-next-build";
 import { PUBLIC_IMAGE_HOSTS } from "@zoonk/utils/public-image-hosts";
 import { type NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
-import { getHostRedirects, getHostRewrites, getPreviewHeaders } from "./src/lib/host-routes";
+import {
+  getHostRedirects,
+  getHostRewrites,
+  getPreviewHeaders,
+  isLocal,
+} from "./src/lib/host-routes";
 
 writeKitSources({ app: import.meta.dirname, everything: process.env.NODE_ENV === "development" });
 
@@ -37,6 +42,8 @@ const nextConfig: NextConfig = {
   },
   headers: async () => [{ headers: SECURITY_HEADERS, source: "/:path*" }, ...getPreviewHeaders()],
   images: {
+    // A copy of a page's own share card would outlive the page. Seeded pictures are local ones.
+    localPatterns: isLocal ? undefined : [],
     minimumCacheTTL: 2_592_000,
     remotePatterns: PUBLIC_IMAGE_HOSTS.map((host) => new URL(`https://${host}/**`)),
   },
