@@ -4382,7 +4382,7 @@ msgstr "Wynik za zadanie ustne w podziale na kryteria: płynność, słownictwo
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.uLOcmU"
 msgid "Calls come <em>with your lessons.</em>"
-msgstr "Rozmowy <em>wśród twoich lekcji.</em>"
+msgstr "Rozmowy wśród <em>twoich lekcji.</em>"
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.mmDd0K"
@@ -6728,7 +6728,7 @@ msgstr "Dzisiejsze lekcje w planie przygotowań do egzaminu z algebry liniowej
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.9Q5hct"
 msgid "Know what to go over <em>before the test.</em>"
-msgstr "Dowiedz się, co powtórzyć <em>przed nadchodzącym egzaminem.</em>"
+msgstr "Dowiedz się, co powtórzyć <em>przed egzaminem.</em>"
 
 #: src/components/marketing/solutions/school-and-college.tsx
 msgctxt "marketing.08wMjL"

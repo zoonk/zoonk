@@ -6234,7 +6234,7 @@ msgstr "Projektmanager werden"
 #: src/components/marketing/solutions/career-change.tsx
 msgctxt "marketing.cx1Dtp"
 msgid "Get ready for <em>your next job.</em>"
-msgstr "Mach dich bereit für <em>deinen nächsten Job.</em>"
+msgstr "Mach dich bereit für deinen <em>nächsten Job.</em>"
 
 #. On the Career change page, over example jobs. <em> marks the part on its own line.
 #: src/components/marketing/solutions/career-change.tsx
