@@ -2,6 +2,7 @@
 
 import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
 import { type SerializedStep } from "@zoonk/core/player/contracts/prepare-lesson-data";
+import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { usePromptAudio } from "../player-audio-context";
 import { type SelectedAnswer, type StepResult } from "../step-answer";
 import { ChoiceStepLayout } from "./choice-step-layout";
@@ -31,7 +32,7 @@ function TextToRead({
         dir="auto"
         lang={language}
       >
-        {children}
+        {keepSpacedMarks(children)}
       </p>
 
       {audio && (
