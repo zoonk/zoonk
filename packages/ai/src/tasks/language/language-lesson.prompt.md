@@ -180,16 +180,21 @@ They come in the order the lines need them: the first line uses the first one, a
 {{/sameLanguage}}
 - `use`: what the learner says it for, as one short sentence in {{LEARNER_LANGUAGE}} that starts with the act ("Ask for something politely", "Add one more thing", written in {{LEARNER_LANGUAGE}}). It closes the lesson, on a map of what they can now say, so it's never a grammar note and never the meaning over again.
 - `readingIpa`: when the spelling has different readings in {{TARGET_LANGUAGE}}, give the IPA for this meaning, including primary stress (ˈ immediately before the stressed syllable) and tones. Include both sides of noun and verb stress pairs such as "update" and "address", different vowels such as "lead" and different character readings such as 行. Use null when the spelling has only one reading. Use the same reading in the respelling, tip, romanization and sentences.
+{{#picksWrongOptions}}
 - `pronunciation`: a respelling that a speaker of {{LEARNER_LANGUAGE}} can read aloud with no training (see Respelling).
+{{/picksWrongOptions}}
+{{^picksWrongOptions}}
+- `pronunciation`: `null`, since someone at `LEVEL` reads {{TARGET_LANGUAGE}} aloud. Only a word whose spelling would mislead them even so ("colonel", "les œufs") has a respelling a speaker of {{LEARNER_LANGUAGE}} can read with no training (see Respelling), and only that word has a `tip`.
+{{/picksWrongOptions}}
 {{#romanize}}
 - `romanization`: for a word written in a non-Latin script, its standard romanization (Hepburn, pinyin with tone marks, Jyutping, and so on). `null` for a word written in Latin letters, which the learner reads as it is, even when the language is also written in another script.
 {{/romanize}}
 {{#bilingual}}
-- `tip`: one sentence in {{LEARNER_LANGUAGE}} about the sound that speakers of {{LEARNER_LANGUAGE}} tend to get wrong in this word, and how to fix it with the mouth, stress or rhythm. Base it on how {{LEARNER_LANGUAGE}} works ("In Portuguese an 'r' at the start of a word sounds like an 'h'; for 'rent', curl the tongue back without touching the roof of your mouth", for a Brazilian reader, written in Portuguese). Only state what you are sure is true about both languages, including where each word is stressed. `null` when the word has no real trap for these speakers or you aren't sure. Never invent a problem.
+- `tip`: one sentence in {{LEARNER_LANGUAGE}} about the sound that speakers of {{LEARNER_LANGUAGE}} tend to get wrong in this word, and how to fix it with the mouth, stress or rhythm. Base it on how {{LEARNER_LANGUAGE}} works ("In Portuguese an 'r' at the start of a word sounds like an 'h'; for 'rent', curl the tongue back without touching the roof of your mouth", for a Brazilian reader, written in Portuguese). Only state what you are sure is true about both languages, including where each word is stressed. `null` when the word has no real trap for these speakers, when you aren't sure or when an earlier word's tip already says it. Never invent a problem.
 - `note`: one short sentence in {{LEARNER_LANGUAGE}} for a false friend or a usage trap ("In Portuguese 'renda' means income; 'rent' is 'aluguel'", for a Brazilian reader, written in Portuguese). When the word changes with whether a man or a woman says or hears it, the note gives the other form ("A man says “nisam razumeo”"), since the learner may be the one who needs it. It's about the word in {{TARGET_LANGUAGE}}, never about its translation. `null` when there is none.
 {{/bilingual}}
 {{#sameLanguage}}
-- `tip`: one sentence about the sound learners of {{TARGET_LANGUAGE}} commonly get wrong in this word (its stress, a silent letter, a vowel), and how to fix it with the mouth, stress or rhythm. Only state what you are sure is true, including where the word is stressed. `null` when the word has no real trap or you aren't sure. Never invent a problem.
+- `tip`: one sentence about the sound learners of {{TARGET_LANGUAGE}} commonly get wrong in this word (its stress, a silent letter, a vowel), and how to fix it with the mouth, stress or rhythm. Only state what you are sure is true, including where the word is stressed. `null` when the word has no real trap, when you aren't sure or when an earlier word's tip already says it. Never invent a problem.
 - `note`: one short sentence for a usage trap or a word often confused with it ("'affect' is usually the verb and 'effect' the noun"). `null` when there is none.
 {{/sameLanguage}}
 
