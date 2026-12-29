@@ -90,6 +90,7 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "language-lesson-tip": "Rewrites a language lesson's tip as numbered steps",
   "language-sentence-orders": "Writes other valid word orders for a sentence",
   "lesson-brief": "Decides a lesson's one idea and what's true about it",
+  "lesson-covers": "Writes each lesson's cover: its picture, line and set name",
   "lesson-diagram": "Draws a lesson diagram exactly",
   "lesson-fix": "Fixes the screens a review flagged",
   "lesson-icon": "Draws a lesson's icon",
