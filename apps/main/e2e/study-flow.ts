@@ -92,6 +92,14 @@ export function storyOnward(page: Page): Locator {
     .or(page.getByRole("button", { name: /^Continue/u }));
 }
 
+/** A finished lesson of a plan counts the goal's; one outside it only says it's over. */
+export function lessonDone(page: Page): Locator {
+  return page.getByRole("heading", {
+    level: 1,
+    name: /^(?:Lesson complete|[\d,]+ lessons? done)$/u,
+  });
+}
+
 export const LESSON_QUESTION = 'What does the electron "cloud" show?';
 
 export function storyTitle(page: Page, title: string) {
@@ -116,10 +124,5 @@ export async function playStudyLesson(page: Page) {
   await expect(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
   await page.getByRole("button", { name: /^(?:Continue|Finish)$/u }).click();
 
-  await expect(
-    page.getByRole("heading", {
-      level: 1,
-      name: /^(?:Lesson complete|\d+ lessons? (?:left|to the (?:call|Trickster)))$/u,
-    }),
-  ).toBeVisible();
+  await expect(lessonDone(page)).toBeVisible();
 }
