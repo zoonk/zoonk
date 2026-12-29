@@ -32,6 +32,7 @@ export function useRoleWords(kind: NewRole["kind"]) {
         place: t({ description: "The field for where a job is.", message: "Company" }),
         title: t({
           description: "[own-job] The field for the title of a job somebody has or had.",
+          id: "ownJobTitle",
           message: "Job title",
         }),
       }
