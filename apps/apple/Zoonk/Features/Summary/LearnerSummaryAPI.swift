@@ -32,7 +32,7 @@ struct LearnerNext: Equatable, Sendable {
   let number: Int?
   let title: String?
 
-  /// Today's name for it.
+  /// Learn's name for it.
   var displayTitle: String { GoalStop.name(kind: kind, title: title, number: number) }
 }
 
@@ -47,7 +47,7 @@ struct LearnerGoal: Equatable, Identifiable, Sendable {
   /// The level of the goal's next lesson in that course, where its page opens the outline.
   var courseLevel: CourseLevel? = nil
   let id: String
-  /// Questions are left before its plan is set, so continuing it opens its setup instead of Today.
+  /// Questions are left before its plan is set, so continuing it opens its setup instead of Learn.
   var isSettingUp = false
   let kind: Kind
   /// The language the goal is studied in, which its country picker names countries in.

@@ -149,12 +149,16 @@ struct UpNextWords: View {
   var body: some View {
     let shown = title ?? stop.displayTitle
 
-    StopStageWords(
-      kind: stop.learnKind, title: held?.title ?? shown,
-      line: held == nil ? line ?? ownLine : nil, heldLine: held?.line,
-      facts: held == nil && (isReady || stop.kind == .mock) ? facts : nil,
-      leadsToRow: held == nil && stop.explainsReviews,
-      namesKind: stop.learnKind.name != shown, failed: failed, writing: writing)
+    if isReady, !failed, held == nil, writing == nil {
+      UpNextCover(cover: stop.cover(title: title, line: line))
+    } else {
+      StopStageWords(
+        kind: stop.learnKind, title: held?.title ?? shown,
+        line: held == nil ? line ?? ownLine : nil, heldLine: held?.line,
+        facts: held == nil && (isReady || stop.kind == .mock) ? facts : nil,
+        leadsToRow: held == nil && stop.explainsReviews,
+        namesKind: stop.learnKind.name != shown, failed: failed, writing: writing)
+    }
   }
 
   /// A lesson says what it teaches on the row that led here and on its first screen.
@@ -165,8 +169,11 @@ struct UpNextWords: View {
 
   /// How long it takes and how many questions it asks, once they're known.
   private var facts: String? {
-    let parts = [stop.minutes.map { studyDuration(minutes: $0) }, stop.questionCount]
-      .compactMap(\.self)
+    let parts = [
+      stop.kind == .lesson ? nil : stop.minutes.map { studyDuration(minutes: $0) },
+      stop.questionCount,
+    ]
+    .compactMap(\.self)
     return parts.isEmpty ? nil : parts.joinedFacts()
   }
 }
@@ -254,7 +261,7 @@ struct UpNextActions: View {
     if failed, let skip {
       BusyButton(isBusy: skip.isRunning, action: skip.run) {
         Text(
-          "Skip", tableName: "Today",
+          "Skip", tableName: "Home",
           comment: "Leaves out a long task, such as a mock exam, and goes on to the next lessons.")
       }
       .buttonStyle(.outline)

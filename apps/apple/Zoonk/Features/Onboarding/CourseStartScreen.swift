@@ -35,9 +35,9 @@ struct CourseStartScreen: View {
       if goal.isSettingUp {
         goalID = goal.id
       } else if learner.summary.value?.shownGoal?.id == goal.id {
-        router.showRoot(of: .today)
+        router.showRoot(of: .learn)
       } else if case .done = await learner.switchGoal(to: goal.id) {
-        router.showRoot(of: .today)
+        router.showRoot(of: .learn)
       }
     }
   }

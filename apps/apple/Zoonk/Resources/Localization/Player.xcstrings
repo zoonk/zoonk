@@ -516,7 +516,7 @@
     "Remove photo" : {},
     "Result" : {},
     "Review %lld ideas" : {
-      "comment" : "Opens Today, where the ideas due for review are: ready while a lesson is written",
+      "comment" : "Opens Learn, where the ideas due for review are: ready while a lesson is written",
       "localizations" : {
         "en" : {
           "variations" : {

@@ -3,21 +3,29 @@ import SwiftUI
 /// Main's `MissionsRow`: the day's missions as the buddy's ring and how many are done, with the
 /// missions in the sheet it opens.
 struct MissionsRow: View {
+  @Environment(LearnerSummaryStore.self) private var learner
   @ScaledMetric(relativeTo: .body) private var markSize = MarkColumnMetrics.width
 
   static let title = Text(
-    "Missions", tableName: "Today", comment: "Today's row of the day's missions")
+    "Missions", tableName: "Home", comment: "Learn's row of the day's missions")
 
   let missions: [StudyMission]
   let open: () -> Void
 
   var body: some View {
-    SheetRow(title: Self.title, open: open) {
-      MissionsFace(done: missions.count(where: \.isDone), total: missions.count, size: markSize)
-    } trailing: {
-      Text(
-        "\(missions.count(where: \.isDone)) of \(missions.count)", tableName: "DesignSystem")
-    }
+    Button(action: open) {
+      ListRow(
+        Self.title,
+        description: missions.first(where: { !$0.isDone }).map {
+          Text(verbatim: $0.name(buddy: learner.buddyDisplayName))
+        }
+      ) {
+        MissionsFace(done: missions.count(where: \.isDone), total: missions.count, size: markSize)
+      } trailing: {
+        Text(
+          "\(missions.count(where: \.isDone)) of \(missions.count)", tableName: "DesignSystem")
+      }.disclosureChevron().paddedAsDividedRow()
+    }.tint(.primary).padsItselfAsDividedRow()
   }
 }
 

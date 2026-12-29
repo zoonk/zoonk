@@ -48,7 +48,7 @@ struct FocusTestFlow: View {
   /// The focus sheet is open over the checkpoint. Coming back from it opens the checkpoint again,
   /// as a new visit, since the focus it explains may have changed.
   var isChoosingFocus = false
-  /// The learner already chose to start, such as on Today: the test opens on its first question
+  /// The learner already chose to start, such as on Learn: the test opens on its first question
   /// instead of offering itself again.
   var startsTest = false
   /// Leaves the test: onboarding saves its step, a plan goes back to itself.

@@ -46,6 +46,7 @@ struct StageRoad: View {
   struct Arrival {
     let from: Int
     let progress: Double
+    var landed: Double?
   }
 
   @Environment(\.colorSchemeContrast) private var contrast
@@ -76,6 +77,7 @@ struct StageRoad: View {
                 selected: selection == mark.id,
                 done: mark.done && layout.here != mark.id)
             }
+            .scaleEffect(landingScale(mark))
             .opacity(
               arrival == nil || arrival?.progress == 1 || road.current == mark.id
                 ? 1 : min(1, min(x - side / 2, layout.last - x) / 8)
@@ -116,6 +118,13 @@ struct StageRoad: View {
       .frame(width: layout.width, height: proxy.size.height, alignment: .topLeading)
     }
     .frame(height: axis + side / 2 + (road.days == nil ? 8 : TypeStyle.meta.rowHeight(size)))
+  }
+
+  private func landingScale(_ mark: StudyRoad.Mark) -> CGFloat {
+    guard let arrival, let landed = arrival.landed, mark.id == .stage(arrival.from) else {
+      return 1
+    }
+    return 1 + 0.15 * sin(.pi * landed)
   }
 
   @ViewBuilder private func target(
@@ -218,7 +227,7 @@ private struct RoadLayout {
     let progress = CGFloat(arrival?.progress ?? 1)
     let gap: Int? = if case .stage = road.current { nil } else { current }
     self.gap = gap
-    let focus = selectedIndex ?? current ?? 0
+    let focus = selectedIndex ?? (arrival?.landed != nil ? from : nil) ?? current ?? 0
     let space = gap == nil ? 0 : step * progress
     self.space = space
     let mid =
@@ -254,7 +263,7 @@ private struct RoadLayout {
   }
 }
 
-private struct RoadMark: View {
+struct RoadMark: View {
   let mark: StudyRoad.Mark
   let side: CGFloat
   let here: Bool

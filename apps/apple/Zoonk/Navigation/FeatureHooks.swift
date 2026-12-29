@@ -17,8 +17,8 @@ extension PracticeHooks {
           router.open(.mock(blockId: blockId, sessionId: sessionId))
         case .subscription:
           router.present(.subscription)
-        case .today:
-          router.showRoot(of: .today)
+        case .learn:
+          router.showRoot(of: .learn)
         }
       },
       askButton: { target in

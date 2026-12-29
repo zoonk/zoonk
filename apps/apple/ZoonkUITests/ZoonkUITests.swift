@@ -96,12 +96,12 @@ struct ZoonkUITests {
     defer { app.terminate() }
     try launch(app)
 
-    // Today and Plan have no fixtures, so they show the system's `ContentUnavailableView` for being
+    // Learn has no fixture, so it shows the system's `ContentUnavailableView` for being
     // offline, whose title, message and button the audit finds don't follow Dynamic Type all the way.
     let offline = ["Check your connection and try again.", "Try again"]
     for destination in [
-      (tabTitle: "Today", screenTitle: "Today", sizedBySystem: ["Today didn’t load"] + offline),
-      (tabTitle: "Plan", screenTitle: "Plan", sizedBySystem: ["Couldn’t load your plan"] + offline),
+      (tabTitle: "Learn", screenTitle: "Learn", sizedBySystem: ["Learn didn’t load"] + offline),
+      (tabTitle: "Practice", screenTitle: "Practice", sizedBySystem: []),
       (tabTitle: "Zu", screenTitle: "Zu", sizedBySystem: []),
       (tabTitle: "Search", screenTitle: "Search", sizedBySystem: []),
     ] {
@@ -206,6 +206,9 @@ struct ZoonkUITests {
   private func openStatistics(in app: XCUIApplication) throws {
     app.primaryNavigationItem("Search").tap()
     let statistics = app.buttons["Statistics"].firstMatch
+    if !statistics.exists || !statistics.isHittable {
+      app.collectionViews.containing(.button, identifier: "All stages").firstMatch.swipeUp()
+    }
     try #require(statistics.waitForExistence(timeout: 5), "Expected Search to list Statistics")
     statistics.tap()
   }

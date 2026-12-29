@@ -25,7 +25,7 @@
       "comment" : "A keyboard shortcut's line in the list"
     },
     "Build my plan" : {
-      "comment" : "Opens Today, where someone without an account starts a goal"
+      "comment" : "Opens Learn, where someone without an account starts a goal"
     },
     "Chapter" : {
       "comment" : "Title shown instead of a chapter of the plan until it can open"
@@ -82,7 +82,7 @@
       "comment" : "Study place that opens the choice of a mock exam to take"
     },
     "New goal" : {
-      "comment" : "Goal switcher option that starts another goal\nOpens Today, where the learner starts a goal\nUnder the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot."
+      "comment" : "Goal switcher option that starts another goal\nOpens Learn, where the learner starts a goal\nUnder the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot."
     },
     "Next" : {
       "comment" : "[navigation-action] Advance to the next question, screen, map, or suggestion."
@@ -101,9 +101,6 @@
     },
     "Pick an answer" : {
       "comment" : "A keyboard shortcut's line in the list"
-    },
-    "Plan" : {
-      "comment" : "Tab for the learner's plan toward their goal"
     },
     "Play or pause the audio" : {
       "comment" : "A keyboard shortcut's line in the list"
@@ -171,9 +168,6 @@
     "This page isn’t here" : {
       "comment" : "Title shown when a link leads to something that doesn't exist"
     },
-    "Today" : {
-      "comment" : "Opens Today from a link that leads to something that doesn't exist\nTab for the learner's day of lessons and reviews"
-    },
     "Try again" : {
       "comment" : "Reads the learner's goals again"
     },
@@ -226,6 +220,12 @@
     },
     "Brands" : {
       "comment" : "Study place with the brands the learner follows, and more to follow"
+    },
+    "Learn" : {
+      "comment" : "Tab with the next lesson and current stage"
+    },
+    "Practice" : {
+      "comment" : "Tab of things the learner can practice"
     }
   },
   "version" : "1.0"

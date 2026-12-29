@@ -1,7 +1,7 @@
 import CoreImage
 import SwiftUI
 
-struct LessonPicture: Sendable {
+final class LessonPicture: Sendable {
   let color: UIImage
   let drawing: UIImage
 

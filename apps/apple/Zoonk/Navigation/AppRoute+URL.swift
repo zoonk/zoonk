@@ -50,9 +50,14 @@ enum AppLink: Equatable {
     let paddedPath = path + Array(repeating: "", count: max(0, 3 - path.count))
 
     switch (path.count, paddedPath[0], paddedPath[1], paddedPath[2]) {
-    case (1, "today", _, _): return .tab(.today)
+    case (1, "learn", _, _), (1, "today", _, _):
+      if let id = value("stage").flatMap(Int.init), id > 0 { return .route(.stage(id)) }
+      return .tab(.learn)
+    case (1, "practice", _, _): return .tab(.practice)
     case (1, "plan", _, _):
-      return value("focus") == "choose" ? .sheet(.chooseFocus(goalId: value("goal"))) : .tab(.plan)
+      return value("focus") == "choose"
+        ? .sheet(.chooseFocus(goalId: value("goal")))
+        : .route(.stages(chapters: value("focus") == "chapters"))
     case (1, "buddy", _, _): return value("ask").map { .buddy(.new(ask: $0)) } ?? .tab(.buddy)
     case (1, "stats", _, _): return .route(.statistics())
     case (1, "courses", _, _): return .route(.catalog)

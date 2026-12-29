@@ -12,9 +12,6 @@
         }
       }
     },
-    "%@ done." : {
-      "comment" : "What the learner did before the exam: days of study, mock exams or both"
-    },
     "%@ is today" : {
       "comment" : "Exam day"
     },
@@ -29,52 +26,6 @@
     },
     "%@ of the exam" : {
       "comment" : "A subject's weight"
-    },
-    "%lld days of study" : {
-      "comment" : "Days the learner studied before the exam, in \"… done.\"",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld day of study"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld days of study"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld mock exams" : {
-      "comment" : "Mock exams the learner took before the exam, in \"… done.\"",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld mock exam"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld mock exams"
-                }
-              }
-            }
-          }
-        }
-      }
     },
     "%lld of %lld" : {
       "comment" : "Checklist items ticked off of all of them",
@@ -171,9 +122,6 @@
     "A wrong answer costs %@ of a right one" : {
       "comment" : "Net scoring with a partial penalty"
     },
-    "Add your official result when it comes out." : {
-      "comment" : "Asks for the official result once the exam is over"
-    },
     "Add your official result when it comes out. You can change it later." : {
       "comment" : "Under the official result form"
     },
@@ -242,7 +190,7 @@
       "comment" : "Where topic counts come from"
     },
     "How did it go?" : {
-      "comment" : "Asks for the official result\nAsks how the exam went, once it's over"
+      "comment" : "Asks for the official result"
     },
     "How the score works" : {
       "comment" : "The exam's scoring"

@@ -140,10 +140,10 @@ struct ShellToolbar: ViewModifier {
     }
   }
 
-  /// As on main, a phone's bar has no plain "New goal" on Today, whose goal box starts a goal; the
+  /// As on main, a phone's bar has no plain "New goal" on Learn, whose goal box starts a goal; the
   /// iPad's bar and sidebar keep it.
   private var showsGoalSwitcher: Bool {
-    guard router.selectedTab == .today, tabBarPlacement != .topBar, tabBarPlacement != .sidebar,
+    guard router.selectedTab == .learn, tabBarPlacement != .topBar, tabBarPlacement != .sidebar,
       let summary = learner.summary.value
     else {
       return true
@@ -330,6 +330,7 @@ private struct LevelLabel: View {
 
 /// Acting on one goal (pause, archive) lives on the Plan.
 struct GoalSwitcher: View {
+  @Environment(LearnStore.self) private var home
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(OnboardingStore.self) private var onboarding
@@ -350,8 +351,15 @@ struct GoalSwitcher: View {
   let maxTitleWidth: CGFloat
   var activeOnly = false
 
+  private var progress: Components.Schemas.GoalNumber? {
+    guard let goal = shownGoal, let view = home.view, view.goal.id == goal.id else { return nil }
+    return view.progress
+  }
+
   private var nameWidth: CGFloat {
-    shownGoal == nil ? maxTitleWidth : max(1, maxTitleWidth - markWidth - 4)
+    guard shownGoal != nil else { return maxTitleWidth }
+    let room = maxTitleWidth - markWidth - 4
+    return max(44, room - (progress == nil ? 0 : 60))
   }
 
   /// The plain "New goal" row, with nothing in a menu to switch to: one quick explanation
@@ -551,6 +559,9 @@ struct GoalSwitcher: View {
                 .lineLimit(1)
             }
 
+            if let progress {
+              GoalShare(progress: progress)
+            }
             Image(systemName: "chevron.down")
               .imageScale(.small)
               .foregroundStyle(.secondary)
@@ -560,6 +571,7 @@ struct GoalSwitcher: View {
         }
       }
       .accessibilityLabel(shownGoal.map { Text(verbatim: $0.spokenName) } ?? triggerTitle)
+      .accessibilityValue(progress.map { Text($0.value, format: .share()) } ?? Text(verbatim: ""))
       // Main's says "current goal" only after a goal's name.
       .accessibilityHint(
         shownGoal == nil
@@ -694,7 +706,7 @@ private struct WidthCap: Layout {
 private var startGoalTitle: Text {
   Text(
     "New goal", tableName: "Navigation",
-    comment: "Opens Today, where the learner starts a goal")
+    comment: "Opens Learn, where the learner starts a goal")
 }
 
 /// Nil for a goal under way with nothing to say of it: only an exam's last 30 days are counted.
@@ -731,5 +743,23 @@ extension EnvironmentValues {
     } else {
       false
     }
+  }
+}
+
+struct GoalShare: View {
+  let progress: Components.Schemas.GoalNumber
+
+  var body: some View {
+    HStack(spacing: 4) {
+      GoalRing(share: progress.value, size: 14) {}
+      if let level = progress.level, level != .unrecognized {
+        Text(verbatim: level.rawValue)
+      }
+      Text(progress.value, format: .share())
+    }
+    .typeStyle(.meta.weight(.semibold).monospacedDigit())
+    .foregroundStyle(.success)
+    .fixedSize()
+    .accessibilityElement(children: .combine)
   }
 }

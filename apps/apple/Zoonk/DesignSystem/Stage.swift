@@ -454,20 +454,16 @@ struct StageStartWords: View {
   var value: Text?
   let title: Text
   let titleWords: String?
-  /// Under a page's own title, such as a finished goal's Today, the title is a block's, a size
-  /// under the page's, as main's is.
-  var isUnderTitle = false
   var line: String?
 
   init(
-    chip: Text? = nil, value: Text? = nil, title: some PageTitleSource, isUnderTitle: Bool = false,
+    chip: Text? = nil, value: Text? = nil, title: some PageTitleSource,
     line: String? = nil
   ) {
     self.chip = chip
     self.value = value
     self.title = title.pageTitleText
     self.titleWords = title.pageTitleWords
-    self.isUnderTitle = isUnderTitle
     self.line = line
   }
 
@@ -488,17 +484,9 @@ struct StageStartWords: View {
         }
       }
 
-      Group {
-        if isUnderTitle {
-          title
-            .typeStyle(.section)
-            .wholeWords(titleWords, in: .section, balanced: true)
-        } else {
-          title
-            .stageTitle(titleWords)
-        }
-      }
-      .accessibilityAddTraits(.isHeader)
+      title
+        .stageTitle(titleWords)
+        .accessibilityAddTraits(.isHeader)
 
       if let line {
         Text(verbatim: line)

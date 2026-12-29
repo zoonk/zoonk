@@ -90,7 +90,7 @@
       "comment" : "Opens what the learner does next"
     },
     "Continue your lessons" : {
-      "comment" : "A button on the learner's collection that opens Today, where their next lesson is."
+      "comment" : "A button on the learner's collection that opens Learn, where their next lesson is."
     },
     "Conversations" : {
       "comment" : "The list of the learner's separate conversations with their buddy, and the button that opens it."
@@ -107,7 +107,7 @@
       "comment" : "A pair of the buddy's glasses"
     },
     "Do today’s missions" : {
-      "comment" : "Opens Today, with its missions"
+      "comment" : "Opens Learn, with its missions"
     },
     "Explain my last mistake" : {
       "comment" : "A question to the buddy, sent with one tap"

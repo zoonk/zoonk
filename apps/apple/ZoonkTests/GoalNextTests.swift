@@ -86,18 +86,23 @@ final class GoalNextTests: XCTestCase {
     XCTAssertEqual(preparing.stops.map(\.key), [mistakes.key])
   }
 
-  func testEveryTodayFixtureReadsWithWhatComesNext() throws {
-    let views = try JSONDecoder().decode(
-      [String: TodayView].self, from: StudyFixtures.data("today"))
-
-    XCTAssertEqual(views["mid-block"]?.week.daysStudied, 3)
-    XCTAssertEqual(
-      views["mid-block"]?.missions.first?.opens?.stop?.stopKey,
-      try study("mid-block-review-later").nextKey)
-    XCTAssertEqual(views["mock-next"]?.next.open?.next?.kind, .mock)
-    XCTAssertEqual(views["mock-next"]?.next.open?.exam?.daysLeft, 23)
-    XCTAssertNil(views["preparing"]?.next.open)
-    XCTAssertNil(views["finished"]?.next.open)
+  func testEveryLearnFixtureKeepsItsStageThroughTheGeneratedClient() throws {
+    let views = try StudyFixtures.learnViews()
+    XCTAssertEqual(views["mid-stage"]?.week.daysStudied, 3)
+    XCTAssertEqual(views["mock-next"]?.sessionNext.open?.next?.kind, .mock)
+    XCTAssertEqual(views["mock-next"]?.stage?.stops.count, 4)
+    XCTAssertNotNil(views["lesson-held"]?.next?.hold?.limit.availableAt)
+    XCTAssertNil(views["lessons-not-outlined"]?.sessionNext.open)
+    XCTAssertNil(views["finished-next-level"]?.sessionNext.open)
+    let lists = try JSONDecoder().decode(
+      [String: Components.Schemas.GoalStages].self, from: StudyFixtures.data("goal-stages"))
+    XCTAssertTrue(
+      try XCTUnwrap(lists["topics-ahead"]).stages.contains { $0.number != $0.lastNumber })
+    let picks = try JSONDecoder().decode(
+      [String: Components.Schemas.PickedStage].self, from: StudyFixtures.data("picked-stage")
+    )
+    .mapValues { try PracticeJSON.recode($0, as: PickedStage.self) }
+    XCTAssertEqual(picks["ahead"]?.stage.number, 12)
   }
 
   func testEveryStopOfABlockIsFreeToStartAndADaysReviewWaitsForItsLesson() throws {
@@ -172,6 +177,22 @@ final class GoalNextTests: XCTestCase {
     XCTAssertEqual(preparing.exam?.daysLeft, 12)
     XCTAssertTrue(preparing.isWriting)
     XCTAssertEqual(finished.exam?.name, "ENEM")
+  }
+
+  func testAStageFinishedAheadKeepsTheGoalCountAndReturnsToTheUnfinishedStage() throws {
+    let story = try StudyFixtures.story("stage-end-ahead")
+    let lessons: [Int] = story.shownBeats.compactMap {
+      guard case .done(let beat) = $0 else { return nil }
+      return beat.movedStage?.goalLessonsDone
+    }
+    let ends: [StoryBeat.Block.End] = story.shownBeats.compactMap {
+      guard case .block(let beat) = $0 else { return nil }
+      return beat.stage
+    }
+    XCTAssertEqual(lessons, [46])
+    XCTAssertEqual(ends.map(\.number), [14])
+    XCTAssertEqual(ends.first?.road.current?.number, 11)
+    XCTAssertEqual(ends.first?.goal.after, 0.4423)
   }
 
   /// The story leaves out a beat it can't read, so a lost one would show as a missing screen.

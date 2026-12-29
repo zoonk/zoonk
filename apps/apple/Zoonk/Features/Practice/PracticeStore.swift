@@ -16,6 +16,23 @@ final class PracticeStore {
     saves = LearnerSaves(cache: cache)
   }
 
+  @ObservationIgnored private var pages: [String: Resource<Components.Schemas.Practice>] = [:]
+
+  func practice(goalID: String?) -> Resource<Components.Schemas.Practice> {
+    pages.kept(goalID ?? "-") {
+      cache.resource(
+        audience: .signedIn,
+        domains: [
+          .goals, .learnerModel, .learningProfile, .userProgress,
+          .userSession, .savedLessons, .ownMindMaps, .savedMindMaps,
+        ]
+      ) { [api] session in
+        guard let session else { return nil }
+        return try await api.practice(token: session.bearerToken, goalID: goalID)
+      }
+    }
+  }
+
   func mistakes(goalId: String?, status: MistakeListStatus) -> Resource<
     Components.Schemas.MistakeList
   > {

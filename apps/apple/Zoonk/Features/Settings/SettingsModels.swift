@@ -177,7 +177,7 @@ struct PlanAllowance: Equatable, Sendable {
   var newGoalsToday = Cap()
   /// Over the last 30 days.
   var newGoalsMonthly = Cap()
-  /// Each kind's caps, as Today reads them.
+  /// Each kind's caps, as Learn reads them.
   var items: LearnerAllowance?
 
   /// A free learner's uploads from three left, with the limit once none are; `spent` counts the

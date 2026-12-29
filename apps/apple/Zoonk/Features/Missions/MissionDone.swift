@@ -11,7 +11,7 @@ struct MissionMoment: Hashable, Sendable {
 
 extension OnboardingMissions {
   /// The moment for each mission this write finished, in order. Reads and retries name none. What
-  /// follows is the mission Today's row goes on with, so the two never name different ones.
+  /// follows is the mission Learn's row goes on with, so the two never name different ones.
   var moments: [MissionMoment] {
     let next = current
 

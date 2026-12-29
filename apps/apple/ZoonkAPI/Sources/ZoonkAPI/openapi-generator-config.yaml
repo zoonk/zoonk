@@ -176,6 +176,9 @@ filter:
     - getGoalPlacement
     - getGoalPlan
     - getGoalProgress
+    - getGoalStage
+    - getGoalStages
+    - getPractice
     - getGoalSyllabus
     - getGoalUnderstanding
     - getHowYouLearn
@@ -188,6 +191,7 @@ filter:
     - getLanguageToday
     - getLanguageUnit
     - getLanguageUnits
+    - getLearn
     - getLessonQuestion
     - getLessonQuestionThread
     - getLibraryLesson
@@ -214,7 +218,6 @@ filter:
     - getStudyBlockStory
     - getSubjectQuestionThread
     - getTestOut
-    - getToday
     - getUsernameAvailability
     - getWritingAttempt
     - gradeMockEssays

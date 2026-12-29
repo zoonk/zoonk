@@ -60,7 +60,7 @@ struct SubjectScreen: View {
           }
         }
       }
-      .barTitleAfterHero(subject?.shortName ?? String(localized: AppTab.plan.title))
+      .barTitleAfterHero(subject?.shortName ?? String(localized: StagesScreen.title))
       .reportProblemMenu(
         FeedbackContext(screen: "subject"),
         label: goal.kind == .exam
@@ -130,10 +130,10 @@ private struct SubjectContent: View {
       // A written part's main action is writing: its lessons are a small part of its time.
       // An unfinished task opens where it was left; once the day's grading is used the bar says
       // when it returns instead of offering a tap that would be refused.
-      // Every task waiting for an exam choice leaves nothing to write until it's made, on Today.
+      // Every task waiting for an exam choice leaves nothing to write until it's made, on Learn.
       if let choice = written?.pendingChoice, choice.all {
         Button {
-          router.showRoot(of: .today)
+          router.showRoot(of: .learn)
         } label: {
           Text(WritingLabels.choiceAction(choice.groups))
         }
@@ -201,7 +201,7 @@ private struct SubjectContent: View {
       WritingLabels.choiceLine(choice.groups, task: choice.task), tone: .status,
       action: .init(
         label: Text(WritingLabels.choiceAction(choice.groups)),
-        perform: { router.showRoot(of: .today) }))
+        perform: { router.showRoot(of: .learn) }))
   }
 
   private var nextChapterId: String? {

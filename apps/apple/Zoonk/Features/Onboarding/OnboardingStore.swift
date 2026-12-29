@@ -340,7 +340,7 @@ final class OnboardingStore {
     }
   }
 
-  /// The reveal's action: until it's saved, resume and Today bring the learner back to the plan.
+  /// The reveal's action: until it's saved, resume and Learn bring the learner back to the plan.
   @discardableResult
   func markPlanRevealed(goalID: String) async throws -> OnboardingMissions? {
     let missions = try await cache.onboardingWrite(invalidating: [.goals, .userProgress]) {

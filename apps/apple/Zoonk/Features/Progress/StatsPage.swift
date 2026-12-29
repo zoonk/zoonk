@@ -64,7 +64,7 @@ struct StatsEmpty: View {
         "They show up after your first lesson.", tableName: "Progress")
     } actions: {
       Button {
-        router.showRoot(of: .today)
+        router.showRoot(of: .learn)
       } label: {
         Text(
           "Today", tableName: "Progress"

@@ -371,7 +371,7 @@ struct AskScreen: View {
           asksConsent = true
         case .started:
           asksConsent = false
-          router.showRoot(of: .today)
+          router.showRoot(of: .learn)
         case .courseGone, .jobClosed, .subscriptionNeeded:
           return .planFailed
         }

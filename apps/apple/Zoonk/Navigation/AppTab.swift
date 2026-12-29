@@ -1,8 +1,8 @@
 import SwiftUI
 
 enum AppTab: Hashable {
-  case today
-  case plan
+  case learn
+  case practice
   case buddy
   case search
   case mistakes
@@ -53,18 +53,18 @@ enum AppTab: Hashable {
     case .brands: .brands
     case .statistics: .statistics()
     case .stats(let section): .statistics(section: section)
-    case .today, .plan, .buddy, .search: nil
+    case .learn, .practice, .buddy, .search: nil
     }
   }
 
   var title: LocalizedStringResource {
     switch self {
-    case .today:
+    case .learn:
       LocalizedStringResource(
-        "Today", table: "Navigation", comment: "Tab for the learner's day of lessons and reviews")
-    case .plan:
+        "Learn", table: "Navigation", comment: "Tab with the next lesson and current stage")
+    case .practice:
       LocalizedStringResource(
-        "Plan", table: "Navigation", comment: "Tab for the learner's plan toward their goal")
+        "Practice", table: "Navigation", comment: "Tab of things the learner can practice")
     case .buddy: BuddyKind.zuName
     case .search:
       LocalizedStringResource(
@@ -106,8 +106,8 @@ enum AppTab: Hashable {
 
   var systemImage: String {
     switch self {
-    case .today: "sun.max"
-    case .plan: "map"
+    case .learn: "point.topleft.down.to.point.bottomright.curvepath"
+    case .practice: "dumbbell"
     case .buddy: "face.smiling"
     case .search: "magnifyingglass"
     case .mistakes: "square.and.pencil"
