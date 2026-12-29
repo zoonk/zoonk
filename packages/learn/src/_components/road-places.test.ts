@@ -96,6 +96,26 @@ describe(getRoadPlaces, () => {
     );
   });
 
+  it("stands the buddy at the flag past a fight they put off", () => {
+    const stages = road({ at: 13, from: 11, to: 12 }).map((stage) => ({
+      ...stage,
+      closer: stage.closer && { ...stage.closer, state: "ahead" as const },
+    }));
+
+    expect(draw(getRoadPlaces({ stages, total: 12 }))).toBe("-3:11 -2:12 -1:x 0:buddy 1:flag");
+  });
+
+  it("runs no blue to a stage finished ahead of a learner who isn't among the ones sent", () => {
+    const stages = road({ at: 5, from: 12, to: 16 }).map((stage) =>
+      stage.number === 14 ? { ...stage, state: "done" as const } : stage,
+    );
+
+    expect(getRoadPlaces({ seen: 14, stages, total: 28 })).toMatchObject({
+      buddy: null,
+      reached: null,
+    });
+  });
+
   it("runs the blue all along the stages behind the learner, and along none ahead", () => {
     expect(
       getRoadPlaces({ seen: 4, stages: road({ at: 11, from: 4, to: 5 }), total: 28 }),

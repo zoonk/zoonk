@@ -54,7 +54,7 @@ export const KIT_PIECES = [
     id: "story",
     states: STORY_STATES,
     summary:
-      "What a finished task earned, one screen per thing in the order core sends: Done, the week's rings once a day, a level, Energy, missions, a milestone, a certificate, a chapter, a finished block or stage, the next level, then Up next. Each screen plays once as Continue opens it; Back and a later read are still.",
+      "What a finished task earned, one screen per thing in the order core sends: Done, the week's rings once a day, a level, Energy, missions, a milestone, a certificate, a chapter, the end of a stage, the next level, then Up next. Each screen plays once as Continue opens it; Back and a later read are still.",
     title: "Story",
   },
   {
@@ -179,16 +179,17 @@ export const KIT_PIECES = [
     title: "Week row",
   },
   {
-    file: "packages/learn/src/_components/exam-date.tsx",
-    id: "exam-date",
+    file: "packages/learn/src/stages/stage-list.tsx",
+    id: "stage-list",
     states: [
-      { id: "confirmed", label: "Confirmed" },
-      { id: "estimated", label: "Estimated" },
-      { id: "month", label: "A month" },
+      { id: "course", label: "A course" },
+      { id: "exam", label: "An exam" },
+      { id: "language", label: "A language" },
+      { id: "topics", label: "Topics ahead" },
     ],
     summary:
-      "An exam's day as the Plan's second readout: a flag, the day and month, the year small. A date that isn't confirmed is gray behind a \"~\".",
-    title: "Exam date",
+      "Every stage of a plan down one line to the goal's flag: done ones behind in color, the learner's stage larger with how far they are, the ones ahead as line drawings, and the Trickster or a call between groups. Stages nobody outlined yet share one long mark.",
+    title: "Stage list",
   },
   {
     file: "packages/ui/src/components/date-leaf.tsx",

@@ -88,6 +88,11 @@ fun UpNextStop(
     writing: StopWriting? = null,
     content: (@Composable () -> Unit)? = null,
 ) {
+    if (state == NextStopState.Ready && title == null && line == null && writing == null) {
+        UpNextStop(stop.cover())
+        content?.invoke()
+        return
+    }
     val shownTitle = title ?: (next as? GoalNextView.Study)?.block?.title?.takeIf { stop.kind == StopKind.Practice } ?: stopTitle(stop)
     val kind = kindName(stop.kind.learnKind)
     val ready = state == NextStopState.Ready || stop.kind == StopKind.Mock

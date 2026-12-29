@@ -42,11 +42,11 @@ import com.zoonk.android.feature.onboarding.setup.LocalSetupLayout
 import com.zoonk.android.feature.onboarding.setup.SetupContent
 import com.zoonk.android.feature.onboarding.start.OnboardingActions
 import com.zoonk.android.feature.onboarding.start.OnboardingHeading
-import com.zoonk.android.feature.plan.PathStageRowContent
-import com.zoonk.android.feature.plan.lessonsSkippedLine
-import com.zoonk.android.feature.plan.nestedRowsIndent
-import com.zoonk.android.feature.plan.restoredLessonsLine
-import com.zoonk.android.feature.plan.stageName
+import com.zoonk.android.feature.stages.PathStageRowContent
+import com.zoonk.android.feature.stages.lessonsSkippedLine
+import com.zoonk.android.feature.stages.nestedRowsIndent
+import com.zoonk.android.feature.stages.restoredLessonsLine
+import com.zoonk.android.feature.stages.stageName
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
 import com.zoonk.android.ui.components.ButtonIcon

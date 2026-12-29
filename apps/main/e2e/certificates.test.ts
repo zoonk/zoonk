@@ -14,7 +14,7 @@ import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { type Page, expect, test } from "./fixtures";
 import { holdActionAnswer } from "./held-action";
 import { ANSWERED } from "./onboarding-fixtures";
-import { openAs, pressThrough, storyOnward } from "./study-flow";
+import { lessonDone, openAs, pressThrough, storyOnward } from "./study-flow";
 
 const COURSE_TITLE = "Atoms up close";
 
@@ -73,7 +73,7 @@ async function finishLastLesson(page: Page, lessonId: string) {
 
   await page.getByRole("button", { name: /^Continue/u }).click();
 
-  await expect(page.getByRole("heading", { level: 1, name: "Lesson complete" })).toBeVisible();
+  await expect(lessonDone(page)).toBeVisible();
 
   await pressThrough(
     page,
@@ -188,7 +188,7 @@ test.describe("Course certificates", () => {
     }
   });
 
-  test("leaving Plan during a claim keeps Today open and the certificate unshown", async ({
+  test("leaving All stages during a claim keeps Today open and the certificate unshown", async ({
     noProgressUser,
     userWithoutProgress: page,
   }) => {
@@ -220,7 +220,7 @@ test.describe("Course certificates", () => {
   });
 });
 
-test("a finished goal offers its next level from Today and the Plan", async ({
+test("a finished goal offers its next level from Today and at the end of its stages", async ({
   browser,
   noProgressUser,
   userWithoutProgress: page,
@@ -249,7 +249,6 @@ test("a finished goal offers its next level from Today and the Plan", async ({
   ).toBeVisible();
 
   await expect(page.getByRole("button", { name: "Adjust plan" })).toBeHidden();
-  await expect(page.getByText("For professionals", { exact: true })).toBeHidden();
   await expect(other.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
 
   const keepGoing = other.getByRole("button", { exact: true, name: "Keep going" });

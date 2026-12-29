@@ -48,8 +48,8 @@ import com.zoonk.android.feature.onboarding.GOAL_ID
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.planOf
 import com.zoonk.android.feature.onboarding.setupView
-import com.zoonk.android.feature.plan.FakePlanApi
-import com.zoonk.android.feature.plan.PlanStore
+import com.zoonk.android.feature.stages.FakePlanApi
+import com.zoonk.android.feature.stages.PlanStore
 import com.zoonk.android.feature.wait.TryLessons
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -249,7 +249,7 @@ class GoalSetupFlowTest {
         }
 
         second.complete(Unit)
-        rule.runOnIdle { assertEquals(AppRoute.Today, navigator.currentRoute) }
+        rule.runOnIdle { assertEquals(AppRoute.Learn, navigator.currentRoute) }
     }
 
     @Test
@@ -277,7 +277,7 @@ class GoalSetupFlowTest {
         }
 
         rule.onNodeWithContentDescription(appString(R.string.task_leave)).performClick()
-        rule.runOnIdle { assertEquals(AppRoute.Today, navigator.currentRoute) }
+        rule.runOnIdle { assertEquals(AppRoute.Learn, navigator.currentRoute) }
     }
 
     private fun queueTwoAnswers(
@@ -412,11 +412,11 @@ class GoalSetupFlowTest {
         save.complete(Unit)
         // The disk answers on its own thread, in real time rather than on the test's clock.
         val deadline = System.currentTimeMillis() + 5_000
-        while (navigator.currentRoute != AppRoute.Today && System.currentTimeMillis() < deadline) {
+        while (navigator.currentRoute != AppRoute.Learn && System.currentTimeMillis() < deadline) {
             ShadowLooper.idleMainLooper()
             Thread.sleep(10)
         }
-        rule.runOnIdle { assertEquals(AppRoute.Today, navigator.currentRoute) }
+        rule.runOnIdle { assertEquals(AppRoute.Learn, navigator.currentRoute) }
 
         assertEquals(listOf("certificate", "DELE B2"), saved.value)
     }

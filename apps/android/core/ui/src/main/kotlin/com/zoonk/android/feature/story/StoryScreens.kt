@@ -6,7 +6,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,19 +28,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
 import com.zoonk.android.feature.missions.MissionMark
 import com.zoonk.android.feature.missions.missionName
-import com.zoonk.android.feature.plan.PathStageBar
-import com.zoonk.android.feature.plan.PathStageBarSize
-import com.zoonk.android.feature.plan.PathStageView
-import com.zoonk.android.feature.plan.lessonsToStageEnd
-import com.zoonk.android.feature.plan.pathStageWords
-import com.zoonk.android.feature.plan.stageName
+import com.zoonk.android.feature.session.StopStatus
 import com.zoonk.android.feature.session.toDayMission
 import com.zoonk.android.ui.characters.ActReaction
 import com.zoonk.android.ui.characters.BuddyAct
@@ -89,8 +82,14 @@ internal fun ColumnScope.DoneScreen(
     arrives: Boolean,
 ) {
     val stage = beat.stage
-    if (stage != null && beat.movedStage && !testedOut) {
-        PathStageLessonDone(stage, beat.stageBefore, beat.brainPower)
+    val count = stage?.goalLessonsDone
+    if (stage != null && count != null && stage.lessonsDone > stage.before && !testedOut) {
+        LessonDone(
+            stage.number,
+            List(stage.lessonsTotal.toInt()) { if (it < stage.lessonsDone) StopStatus.Done else StopStatus.Todo },
+            count.toInt(),
+            beat.brainPower,
+        )
         return
     }
     StageObject {
@@ -107,33 +106,6 @@ internal fun ColumnScope.DoneScreen(
         if (beat.brainPower > 0) StageBrainPower(beat.brainPower)
         AnswersReadout(beat)
     }
-}
-
-/** Main's `PathStageLessonDone`: a lesson's part of its stage filling, and how far that leaves the stage's end. */
-@Composable
-private fun PathStageLessonDone(
-    stage: PathStageView,
-    before: Int,
-    brainPower: Long,
-) {
-    val words = pathStageWords(stage)
-    StageObject {
-        Column(
-            Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(if (stageIsShort()) 12.dp else 24.dp),
-        ) {
-            Text(
-                stageName(stage.number),
-                Modifier.clearAndSetSemantics { contentDescription = words },
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = if (stageIsWide()) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodyMedium,
-            )
-            PathStageBar(stage, size = PathStageBarSize.Story, before = before)
-        }
-    }
-    StageTitle(if (stage.lessonsDone < stage.lessonsTotal) lessonsToStageEnd(stage) else stringResource(R.string.player_lesson_complete))
-    LessonBrainPower(brainPower)
 }
 
 @Composable

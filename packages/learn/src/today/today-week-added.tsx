@@ -26,7 +26,7 @@ import { useQuestionCount } from "../_components/stop-copy";
 import { useFormatShare } from "../_utils/percent";
 import { useFormatDuration } from "../_utils/time-format";
 import { useChallengeWinsLabel } from "../collection/use-challenge-wins-label";
-import { usePathStageName } from "../journey/path-stage-row";
+import { usePathStageName } from "../stages/stage-name";
 import { useTodayScreen } from "./today-context";
 import { type WeeklyRecapState } from "./use-weekly-recap";
 

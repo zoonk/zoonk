@@ -115,6 +115,22 @@ describe(getBlockStoryBeats, () => {
   });
 });
 
+describe("a story told before short stages", () => {
+  it("leaves out the stage it won, which has no screen anymore", () => {
+    const won = {
+      brainPower: 120,
+      by: "lesson",
+      id: "stage",
+      kind: "stageWon",
+      lessonsDone: 10,
+      next: null,
+      number: 4,
+    } as const;
+
+    expect(getBlockStoryBeats({ story: story([DONE, won]) })).toStrictEqual([DONE]);
+  });
+});
+
 describe(getEarnedBeats, () => {
   it("shows what a result earned in the story's order", () => {
     const beats = getEarnedBeats({
@@ -181,32 +197,6 @@ describe(getEarnedBeats, () => {
         shownAt,
       },
     ]);
-  });
-});
-
-describe("a call's earned screens", () => {
-  it("end on the stage the call completed, after the awards it earned", () => {
-    const stageWon = {
-      brainPower: 120,
-      by: "call",
-      id: "stage:call",
-      kind: "stageWon",
-      lessonsDone: 10,
-      next: null,
-      number: 4,
-    } as const;
-
-    const beats = getEarnedBeats({
-      ceremony: null,
-      certificates: [CERTIFICATE],
-      finishedBlock: null,
-      id: "call",
-      missions: null,
-      reached: NOTHING_REACHED,
-      stageWon,
-    });
-
-    expect(kinds(beats)).toStrictEqual(["certificate", "stageWon"]);
   });
 });
 

@@ -6,8 +6,8 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { PathStageBar } from "../_components/path-stage-bar";
 import { usePathStageText } from "../_components/use-path-stage-text";
 import { useCountOf } from "../_utils/count-of";
-import { usePathStageName } from "../journey/path-stage-row";
 import { findSetStop } from "../session/set-stops";
+import { usePathStageName } from "../stages/stage-name";
 
 /** How far the learner got in the lesson that comes next, which the bar's ring shows. */
 function getLessonShare(next: GoalNext): number {

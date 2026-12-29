@@ -10,5 +10,5 @@ fun EntryProviderScope<NavKey>.examEntries(
     app: AppContainer,
     navigator: AppNavigator,
 ) {
-    entry<AppRoute.Exam> { ExamScreen(app, navigator, opensAtSpeaking = it.speaking) }
+    entry<AppRoute.Exam> { ExamScreen(app, navigator, section = it.section) }
 }

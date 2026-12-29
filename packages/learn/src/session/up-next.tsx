@@ -166,9 +166,9 @@ export function UpNext({
         id: stop.key,
         kind: getStopKind(stop),
         lessonId: stop.lessonId,
-        // A lesson says what it teaches on the row that led here and on its first screen.
-        line: stop.kind === "lesson" ? null : stop.summary,
+        line: stop.line ?? stop.summary,
         minutes: stop.minutes,
+        picture: stop.picture,
         skip: stop.canSkip ? actions.skip?.bind(null, stop) : undefined,
         ...starts,
         started: stop.status === "active",

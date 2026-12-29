@@ -17,9 +17,9 @@ import com.zoonk.android.feature.onboarding.setup.item
 import com.zoonk.android.feature.onboarding.setup.refreshed
 import com.zoonk.android.feature.placementtest.AskedStart
 import com.zoonk.android.feature.placementtest.TestVisit
-import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.tap
+import com.zoonk.android.feature.stages.PlanStore
 import com.zoonk.api.models.FocusTest
 import com.zoonk.api.models.FocusTestSitting
 import com.zoonk.api.models.OnboardingMissions
@@ -63,7 +63,7 @@ internal typealias LeaveTest = suspend () -> WriteOutcome<*>
  * An exam goal's Focus test, in onboarding or opened from the plan. Starting, answering and closing
  * are POSTs from the learner's taps; opening it only reads. Leaving saves [hostSave], then publishes
  * [left] for the host's screen to act on. [askedFor]: the learner already asked for the test (the level
- * question, Today's "Start the test"), so its offer starts on its own.
+ * question, Learn's "Start the test"), so its offer starts on its own.
  */
 internal class FocusTestViewModel(
     private val goalId: String,
@@ -198,7 +198,7 @@ internal class FocusTestViewModel(
             started !is WriteOutcome.Failed && started !is WriteOutcome.Refused
         }
 
-    /** A learner who asked for the test on the level question, or pressed Today's "Start the test", goes straight in. */
+    /** A learner who asked for the test on the level question, or pressed Learn's "Start the test", goes straight in. */
     fun startAsked() {
         if (askedStart.take(busy)) start()
     }

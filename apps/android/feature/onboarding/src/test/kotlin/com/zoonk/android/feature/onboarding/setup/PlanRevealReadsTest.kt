@@ -21,9 +21,9 @@ import com.zoonk.android.feature.onboarding.FakeOnboardingApi
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.examGoal
 import com.zoonk.android.feature.onboarding.planOf
-import com.zoonk.android.feature.plan.LivePlanApi
-import com.zoonk.android.feature.plan.PlanStore
-import com.zoonk.android.feature.plan.syllabus
+import com.zoonk.android.feature.stages.LivePlanApi
+import com.zoonk.android.feature.stages.PlanStore
+import com.zoonk.android.feature.stages.syllabus
 import com.zoonk.android.navigation.rememberAppNavigator
 import com.zoonk.android.ui.theme.ZoonkTheme
 import com.zoonk.api.ApiJson

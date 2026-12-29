@@ -109,6 +109,6 @@ private fun StartGoalGate(
         description = stringResource(R.string.gate_start_goal_description),
         padding = padding,
     ) { main ->
-        Button(onClick = { navigator.showRoot(AppTab.Today) }, modifier = main) { Text(stringResource(R.string.gate_start_goal)) }
+        Button(onClick = { navigator.showRoot(AppTab.Learn) }, modifier = main) { Text(stringResource(R.string.gate_start_goal)) }
     }
 }

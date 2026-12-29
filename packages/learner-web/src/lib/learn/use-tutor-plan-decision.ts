@@ -3,7 +3,7 @@
 import { type TutorCardActions } from "@zoonk/learn/conversation/tutor-cards";
 import { useCallback } from "react";
 import { useRouter } from "../../i18n/navigation";
-import { answerPlanChangeAction } from "../../plan/journey-actions";
+import { answerPlanChangeAction } from "../../plan/plan-actions";
 
 export function useTutorPlanDecision(goalId: string): TutorCardActions["decide"] {
   const router = useRouter();

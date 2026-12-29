@@ -1084,6 +1084,16 @@ msgctxt "d12dsY"
 msgid "This page isn’t here"
 msgstr "이 페이지를 찾을 수 없어요"
 
+#: src/components/learn/stages-page-bar.tsx
+#: src/plan/missing-subject.tsx
+#: src/plan/stages-no-goal.tsx
+#: src/plan/stages-page.tsx
+#: src/plan/subject-data.tsx
+#: src/plan/subject-page.tsx
+msgctxt "1dhGuO"
+msgid "All stages"
+msgstr ""
+
 #: src/components/learn/upload-request-client.tsx
 msgctxt "Hv1OVQ"
 msgid "Your plan needs a document"
@@ -1132,6 +1142,7 @@ msgstr "쓰기 연습"
 #: src/exam/exam-page.tsx
 #: src/frame/learn-sidebar-learner.tsx
 #: src/mock/mock-chooser-page.tsx
+#: src/plan/subject-screen-client.tsx
 msgctxt "9HjIgh"
 msgid "Your exam"
 msgstr "내 시험"
@@ -1178,7 +1189,7 @@ msgid "Skip to content"
 msgstr "본문으로 바로 가기"
 
 #: src/frame/learn-no-goal.tsx
-#: src/plan/plan-no-goal.tsx
+#: src/plan/stages-no-goal.tsx
 msgctxt "gvxNIt"
 msgid "Tell us what you want to learn, and we’ll plan your lessons until you get there."
 msgstr "배우고 싶은 것을 알려 주시면, 목표를 이룰 때까지 레슨 계획을 세워 드려요."
@@ -1507,26 +1518,21 @@ msgctxt "9dC4eV"
 msgid "A unit of your language plan, with its lessons and how far you are."
 msgstr "언어 학습 계획에 담긴 단원의 레슨과 진도를 볼 수 있어요."
 
-#: src/plan/missing-subject.tsx
-#: src/plan/plan-no-goal.tsx
-#: src/plan/plan-page.tsx
-#: src/plan/plan-skeleton.tsx
-#: src/plan/subject-data.tsx
-#: src/plan/subject-page.tsx
-msgctxt "fz0z4c"
-msgid "Plan"
-msgstr "계획"
-
-#: src/plan/plan-no-goal.tsx
+#: src/plan/stages-no-goal.tsx
 #: src/plan/subject-page.tsx
 msgctxt "u5_tO9"
 msgid "What you’ll study until your goal, and what it covers."
 msgstr "목표를 이루기까지 공부할 내용과 목표에 포함된 내용을 확인해 보세요."
 
-#: src/plan/plan-skeleton.tsx
-msgctxt "wRaHK-"
-msgid "Your plan at a glance"
-msgstr "내 계획 한눈에 보기"
+#: src/practice/practice-page.tsx
+msgctxt "KV-O0y"
+msgid "Practice"
+msgstr ""
+
+#: src/practice/practice-page.tsx
+msgctxt "eELVuB"
+msgid "Your mistakes, past lessons and mind maps, to go back to anytime."
+msgstr ""
 
 #: src/pronunciation/pronunciation-page.tsx
 msgctxt "mSmk6Q"

@@ -27,8 +27,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.today.StudiedWeek
-import com.zoonk.android.feature.today.WeekDayRing
+import com.zoonk.android.feature.home.StudiedWeek
+import com.zoonk.android.feature.home.WeekDayRing
 import com.zoonk.android.ui.components.GoalRing
 import com.zoonk.android.ui.components.GoalRingTrack
 import com.zoonk.android.ui.components.WeekDayLetter
@@ -63,11 +63,11 @@ internal fun StageWeek(
             val status =
                 when {
                     rings -> stringResource(R.string.story_reminder_day)
-                    day.studied -> stringResource(R.string.today_week_studied)
+                    day.studied -> stringResource(R.string.learn_week_studied)
                     else -> null
                 }
             val name = names.full.getValue(weekday)
-            val spoken = status?.let { stringResource(R.string.today_week_day, name, it) } ?: name
+            val spoken = status?.let { stringResource(R.string.learn_week_day, name, it) } ?: name
             Column(
                 Modifier.clearAndSetSemantics { contentDescription = spoken },
                 horizontalAlignment = Alignment.CenterHorizontally,

@@ -4,6 +4,7 @@ import { useExtracted } from "next-intl";
 import { useLayoutEffect, useRef } from "react";
 import { EnterButton } from "../_components/enter-button";
 import { type LessonLimit, LimitLogInLink, LimitMainLink } from "../_components/help-limit-notice";
+import { type LearnKind } from "../_components/kind-tile";
 import { OpeningWaitLine } from "../_components/opening-wait-line";
 import { QuestionActions, QuestionBack, QuestionMainAction } from "../_components/question-actions";
 import { ChangeSaveError } from "../_components/save-error";
@@ -27,15 +28,27 @@ function useFocusWhenWritten(focus: boolean) {
   return ref;
 }
 
-function useStartLabel({ failed, started }: { failed: boolean; started: boolean }): string {
+function useStartLabel({
+  failed,
+  kind,
+  started,
+}: {
+  failed: boolean;
+  kind: LearnKind;
+  started: boolean;
+}): string {
   const t = useExtracted();
 
   if (failed) {
     return t("Try again");
   }
 
-  return started
-    ? t("Continue")
+  if (started) {
+    return t("Continue");
+  }
+
+  return kind === "challenge"
+    ? t({ description: "Button that starts the fight with the Trickster.", message: "Fight" })
     : t({
         description: "[start-button] Button that starts a learning activity.",
         message: "Start",
@@ -47,6 +60,7 @@ function StartButton({
   disabled,
   failed,
   focus,
+  kind,
   onStart,
   started,
 }: {
@@ -54,10 +68,11 @@ function StartButton({
   disabled: boolean;
   failed: boolean;
   focus: boolean;
+  kind: LearnKind;
   onStart: () => void;
   started: boolean;
 }) {
-  const label = useStartLabel({ failed, started });
+  const label = useStartLabel({ failed, kind, started });
   const ref = useFocusWhenWritten(focus);
 
   return (
@@ -125,6 +140,7 @@ function BarNote({
 function MainPlace({
   alternative,
   focus,
+  kind,
   limit,
   start,
   started,
@@ -132,6 +148,7 @@ function MainPlace({
 }: {
   alternative: NextStopAlternative | null;
   focus: boolean;
+  kind: LearnKind;
   limit: LessonLimit | null;
   start: ReturnType<typeof useNextStopStart>;
   started: boolean;
@@ -155,6 +172,7 @@ function MainPlace({
       disabled={start.moving || state === "waiting"}
       failed={state === "failed"}
       focus={focus}
+      kind={kind}
       onStart={start.run}
       started={started}
     />
@@ -164,6 +182,7 @@ function MainPlace({
 /** Up next's bar: back into the story and one way on. */
 export function NextStopActionBar({
   alternative,
+  kind,
   limit,
   skip,
   start,
@@ -173,6 +192,7 @@ export function NextStopActionBar({
   written,
 }: {
   alternative: NextStopAlternative | null;
+  kind: LearnKind;
   limit: LessonLimit | null;
   skip?: () => Promise<void>;
   start: ReturnType<typeof useNextStopStart>;
@@ -200,6 +220,7 @@ export function NextStopActionBar({
         <MainPlace
           alternative={alternative}
           focus={written}
+          kind={kind}
           limit={limit}
           start={start}
           started={started}

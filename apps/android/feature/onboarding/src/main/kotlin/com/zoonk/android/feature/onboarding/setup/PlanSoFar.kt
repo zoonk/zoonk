@@ -29,9 +29,9 @@ import com.zoonk.android.feature.onboarding.levelWords
 import com.zoonk.android.feature.onboarding.start.UnderstoodRows
 import com.zoonk.android.feature.onboarding.start.facts
 import com.zoonk.android.feature.onboarding.start.text
-import com.zoonk.android.feature.plan.CEFR_LEVELS
-import com.zoonk.android.feature.plan.levelRangeFacts
-import com.zoonk.android.feature.plan.levelTestName
+import com.zoonk.android.feature.stages.CEFR_LEVELS
+import com.zoonk.android.feature.stages.levelRangeFacts
+import com.zoonk.android.feature.stages.levelTestName
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.format.DateStyle
 import com.zoonk.android.ui.format.currentLocale

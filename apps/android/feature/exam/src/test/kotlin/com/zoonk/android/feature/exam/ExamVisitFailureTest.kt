@@ -6,9 +6,9 @@ import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.MainDispatcherRule
-import com.zoonk.android.feature.plan.FakePlanApi
-import com.zoonk.android.feature.plan.PlanOp
-import com.zoonk.android.feature.plan.PlanStore
+import com.zoonk.android.feature.stages.FakePlanApi
+import com.zoonk.android.feature.stages.PlanOp
+import com.zoonk.android.feature.stages.PlanStore
 import com.zoonk.api.models.ExamResult
 import com.zoonk.api.models.ExamResultInput
 import kotlinx.coroutines.CompletableDeferred

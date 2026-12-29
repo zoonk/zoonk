@@ -14,10 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.zoonk.android.feature.plan.Road
-import com.zoonk.android.feature.plan.RoadCloser
-import com.zoonk.android.feature.plan.RoadMark
-import com.zoonk.android.feature.plan.StageRoad
 import com.zoonk.android.feature.session.Cover
 import com.zoonk.android.feature.session.CoverAction
 import com.zoonk.android.feature.session.LearnCover
@@ -26,6 +22,10 @@ import com.zoonk.android.feature.session.StageRows
 import com.zoonk.android.feature.session.StopStatus
 import com.zoonk.android.feature.session.UpNextStop
 import com.zoonk.android.feature.session.startLabel
+import com.zoonk.android.feature.stages.Road
+import com.zoonk.android.feature.stages.RoadCloser
+import com.zoonk.android.feature.stages.RoadMark
+import com.zoonk.android.feature.stages.StageRoad
 import com.zoonk.android.feature.story.LessonDone
 import com.zoonk.android.feature.story.StageEnd
 import com.zoonk.android.ui.characters.BuddyKind

@@ -22,13 +22,13 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.plan.Road
-import com.zoonk.android.feature.plan.RoadStrip
-import com.zoonk.android.feature.plan.stageName
 import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopStatus
 import com.zoonk.android.feature.session.lineStop
 import com.zoonk.android.feature.session.setProgressWords
+import com.zoonk.android.feature.stages.Road
+import com.zoonk.android.feature.stages.RoadStrip
+import com.zoonk.android.feature.stages.stageName
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.CelebrationScope
 import com.zoonk.android.ui.components.StageLabel
@@ -53,7 +53,7 @@ fun LessonDone(
     goalLessonsDone: Int,
     brainPower: Long,
 ) {
-    CelebrationScope(play = !animationsOff()) {
+    CelebrationScope(play = celebrates() && !animationsOff()) {
         StageObject {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,

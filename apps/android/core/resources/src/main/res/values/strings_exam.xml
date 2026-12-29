@@ -39,7 +39,6 @@
     <string name="exam_checklist_materials">What your teacher lets you bring, like a pen or a calculator</string>
     <string name="exam_tools_title">What you may use</string>
     <string name="exam_see_exam">See your exam</string>
-    <string name="exam_add_result">Add your result</string>
     <!-- A tappable label under the exam's dates; tapping it shows exam_date_tag_estimated_detail. -->
     <string name="exam_date_tag_estimated">Estimated dates</string>
     <string name="exam_date_tag_estimated_detail">The official dates aren’t out yet. We’ll tell you when they are.</string>

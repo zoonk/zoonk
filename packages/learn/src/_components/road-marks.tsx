@@ -15,20 +15,37 @@ export const HOP_LANDS_MS = HOP_LANDS_BEATS * BEAT_MS;
 
 const LANDS = { animationDelay: `${HOP_LANDS_MS}ms` };
 
+const LARGE_DISC = "bg-success text-background ring-success/25 size-[2.75em] ring-[0.375em]";
+
 const DISC = {
   ahead:
     "bg-background text-foreground ring-foreground/30 size-[2.25em] ring-1 ring-inset contrast-more:ring-foreground",
   done: "bg-success text-background size-[2.25em]",
-  now: "bg-success text-background ring-success/25 size-[2.75em] ring-[0.375em]",
+  landed: LARGE_DISC,
+  now: LARGE_DISC,
   seen: "bg-background text-foreground ring-foreground size-[2.75em] ring-2 ring-inset",
 } as const;
 
-function StageDisc({
+/** From here a number is wider than its disc at the usual size. */
+export const WIDE_NUMBER = 1000;
+
+function getNumberSize({ isLarge, number }: { isLarge: boolean; number: number }): string {
+  if (number >= WIDE_NUMBER) {
+    return isLarge ? "text-[0.875em]" : "text-[0.75em]";
+  }
+
+  return isLarge ? "text-[1em]" : "text-[0.875em]";
+}
+
+/** A stage's mark on every drawing of the plan, drawn in `em`. */
+export function StageDisc({
   arrives = false,
+  className,
   look,
   number,
 }: {
   arrives?: boolean;
+  className?: string;
   look: keyof typeof DISC;
   number: number;
 }) {
@@ -40,13 +57,18 @@ function StageDisc({
         "col-start-1 row-start-1 grid place-items-center rounded-full font-semibold tabular-nums forced-colors:border",
         DISC[look],
         arrives && "animate-settle",
+        className,
       )}
-      style={arrives ? LANDS : undefined}
+      // No hop comes before a landed one, so its check waits for nothing.
+      style={arrives && look !== "landed" ? LANDS : undefined}
     >
-      {look === "done" ? (
-        <CheckIcon aria-hidden="true" className="size-[1.125em]" />
+      {look === "done" || look === "landed" ? (
+        <CheckIcon
+          aria-hidden="true"
+          className={look === "landed" ? "size-[1.375em]" : "size-[1.125em]"}
+        />
       ) : (
-        <span className={isLarge ? "text-[1em]" : "text-[0.875em]"}>{number}</span>
+        <span className={getNumberSize({ isLarge, number })}>{number}</span>
       )}
     </span>
   );
@@ -54,11 +76,12 @@ function StageDisc({
 
 const CLOSER_HALO = { call: "bg-kind-conversation/25", trickster: "bg-trickster/25" } as const;
 
-function CloserMark({
-  arrives,
+/** What closes a group of stages: the Trickster's face or a call, on the line. */
+export function RoadCloserMark({
+  arrives = false,
   closer: { kind, state },
 }: {
-  arrives: boolean;
+  arrives?: boolean;
   closer: NonNullable<RoadStage["closer"]>;
 }) {
   const isLit = state === "now";
@@ -95,30 +118,45 @@ function CloserMark({
   );
 }
 
-function getLook({ isSeen, stage }: { isSeen: boolean; stage: RoadStage }): keyof typeof DISC {
+function getLook({
+  isLanded,
+  isSeen,
+  stage,
+}: {
+  isLanded: boolean;
+  isSeen: boolean;
+  stage: RoadStage;
+}): keyof typeof DISC {
+  if (isLanded) {
+    return "landed";
+  }
+
   return isSeen && stage.state !== "now" ? "seen" : stage.state;
 }
 
 export function PlaceMark({
   arrives,
+  isLanded,
   isSeen,
   place,
 }: {
   arrives: boolean;
+  /** Just finished ahead of the learner's own: its check is what the road is about. */
+  isLanded: boolean;
   isSeen: boolean;
   place: RoadPlace;
 }) {
   if (place.kind === "closer") {
-    return <CloserMark arrives={arrives} closer={place.closer} />;
+    return <RoadCloserMark arrives={arrives} closer={place.closer} />;
   }
 
   const { number } = place.stage;
-  const look = getLook({ isSeen, stage: place.stage });
+  const look = getLook({ isLanded, isSeen, stage: place.stage });
 
-  return arrives && look === "now" ? (
+  return arrives && (look === "landed" || look === "now") ? (
     <>
       <StageDisc look="ahead" number={number} />
-      <StageDisc arrives look="now" number={number} />
+      <StageDisc arrives look={look} number={number} />
     </>
   ) : (
     <StageDisc look={look} number={number} />

@@ -1,10 +1,9 @@
 "use client";
 
 import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
-import { type JourneyPathLinks } from "@zoonk/learn/journey/journey-links";
-import { JourneyPathList } from "@zoonk/learn/journey/journey-path-list";
-import { PlanSkipped } from "@zoonk/learn/journey/plan-skipped";
 import { type PlanActions, PlanScreenProvider } from "@zoonk/learn/plan/plan-context";
+import { SkippedList } from "@zoonk/learn/stages/skipped-sheet";
+import { StagesPreview, toPreviewStages } from "@zoonk/learn/stages/stages-preview";
 
 const nothing = () => Promise.resolve(null);
 
@@ -17,14 +16,7 @@ const DEMO_PLAN_ACTIONS: PlanActions = {
   preview: nothing,
 };
 
-const DEMO_PATH_LINKS: JourneyPathLinks = {
-  call: () => "#",
-  challenge: () => "#",
-  chapter: () => "#",
-  exam: null,
-};
-
-/** A plan's path as the Plan draws it: its numbered stages, the goal's flag, then what it skipped. */
+/** A plan as All stages draws it: its stages down one line, then what it skipped. */
 export function DemoPlanPath({ goal, plan }: { goal: string; plan: PlanPathView }) {
   return (
     <PlanScreenProvider
@@ -36,8 +28,8 @@ export function DemoPlanPath({ goal, plan }: { goal: string; plan: PlanPathView 
       }}
     >
       <div className="flex flex-col gap-6 pb-6">
-        <JourneyPathList links={DEMO_PATH_LINKS} />
-        <PlanSkipped />
+        <StagesPreview stages={toPreviewStages(plan.stages)} />
+        {plan.skipped.rows.length > 0 && <SkippedList rows={plan.skipped.rows} />}
       </div>
     </PlanScreenProvider>
   );

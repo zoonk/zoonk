@@ -260,9 +260,9 @@ class OnboardingMissionActions(
 )
 
 /**
- * Main's onboarding Missions row on Today: the ring around the buddy's face with the current mission's arcs, "Next:" and
+ * Main's onboarding Missions row on Learn: the ring around the buddy's face with the current mission's arcs, "Next:" and
  * the step, and the mission's count. It opens the missions sheet on the current mission. Once every mission is done or
- * skipped, Today shows [DailyMissionsTomorrow] instead.
+ * skipped, Learn shows [DailyMissionsTomorrow] instead.
  */
 @Composable
 fun OnboardingMissionsRow(
@@ -272,7 +272,7 @@ fun OnboardingMissionsRow(
     modifier: Modifier = Modifier,
     open: () -> Unit,
 ) {
-    val title = stringResource(R.string.today_missions_row)
+    val title = stringResource(R.string.learn_missions_row)
     val current = missions.current ?: return
     ListRow(
         headline = { Text(title) },
@@ -384,7 +384,7 @@ private fun SkipAllDialog(
 }
 
 @Composable
-private fun title() = stringResource(R.string.today_missions_row)
+private fun title() = stringResource(R.string.learn_missions_row)
 
 @Composable
 private fun MissionsMenu(
@@ -510,7 +510,7 @@ private fun ColumnScope.MissionSteps(
             ?.takeIf { it.mission.value == mission.key.value }
             ?.step
             ?.value
-    val doneLabel = stringResource(R.string.today_step_done)
+    val doneLabel = stringResource(R.string.learn_step_done)
     mission.steps.forEach { step ->
         val key = step.key.value
         val done = step.state == OnboardingStep.State.DONE

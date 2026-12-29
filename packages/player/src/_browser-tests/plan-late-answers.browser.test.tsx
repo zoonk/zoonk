@@ -59,7 +59,7 @@ function AudienceEditor() {
 
   return (
     <>
-      <PlanEditor onOpenChange={setOpen} open={open} section="audience" />
+      <PlanEditor onOpenChange={setOpen} open={open} />
       <Toaster closeLabel="Close" label="Notifications" />
     </>
   );

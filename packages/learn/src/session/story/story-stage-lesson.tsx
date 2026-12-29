@@ -5,7 +5,7 @@ import { StageObject, StageReadouts, StageTitle } from "../../_components/stage"
 import { StageBrainPower } from "../../_components/stage-readouts";
 import { type LineStop, StopsLine } from "../../_components/stops-line";
 import { usePathStageText } from "../../_components/use-path-stage-text";
-import { usePathStageName } from "../../journey/path-stage-row";
+import { usePathStageName } from "../../stages/stage-name";
 
 export function StageLessonScreen({
   arrives,

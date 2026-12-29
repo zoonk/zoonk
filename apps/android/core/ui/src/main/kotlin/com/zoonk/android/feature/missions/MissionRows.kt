@@ -65,7 +65,7 @@ private fun MissionRow(
 ) {
     val opens = mission.opens?.takeUnless { mission.done }
     val waiting = !busy && opens is MissionOpens.Stop && !startsEnabled
-    val doneLabel = stringResource(R.string.today_step_done)
+    val doneLabel = stringResource(R.string.learn_step_done)
 
     Row(
         modifier =

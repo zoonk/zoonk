@@ -62,7 +62,7 @@ enum class SuggestionLayout { Line, Panel }
 
 /**
  * Set where a list of rows follows the notice, to the gap the page keeps above that list. A [NoticeListRow] joins the
- * list as its first row, over a divider; a suggestion keeps the gap (main's `TodayStatusRows`).
+ * list as its first row, over a divider; a suggestion keeps the gap (main's `LearnStatusRows`).
  */
 val LocalSuggestionListGap = staticCompositionLocalOf<Dp?> { null }
 
@@ -145,7 +145,7 @@ fun Suggestion(
 }
 
 /**
- * Main's `TodaySuggestionCard`: [card], a [SuggestionHeader] over its reason and the actions, beside the mark in one frame
+ * Main's `LearnSuggestionCard`: [card], a [SuggestionHeader] over its reason and the actions, beside the mark in one frame
  * at every width. Once [answered], focus moves to the card's [SuggestionResult].
  */
 @Composable
@@ -277,7 +277,7 @@ fun SuggestionActions(content: @Composable () -> Unit) {
 
 /**
  * Main's `useMainActionVariant`: the main answer of a suggestion on a page whose bar holds the page's own main
- * action (Today). It fills its sheet, and is outlined on Today's card or a wide screen's side panel so it never competes
+ * action (Learn). It fills its sheet, and is outlined on Learn's card or a wide screen's side panel so it never competes
  * with the bar.
  */
 @Composable

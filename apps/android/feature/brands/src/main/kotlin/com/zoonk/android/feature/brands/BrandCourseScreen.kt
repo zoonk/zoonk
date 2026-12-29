@@ -61,7 +61,7 @@ fun BrandCourseScreen(
         state,
         onBack = { navigator.back() },
         onRetry = { scope.launch { profile.refresh() } },
-        onGoHome = { navigator.showRoot(AppTab.Today) },
+        onGoHome = { navigator.showRoot(AppTab.Learn) },
     ) { brand ->
         val read = if (brand.holds(slug)) null else address.collectShown().value
         when (val opening = brand.openingOf(slug, read)) {
@@ -78,7 +78,7 @@ fun BrandCourseScreen(
                     opening.state,
                     onBack = { navigator.back() },
                     onRetry = { scope.launch { address.refresh() } },
-                    onGoHome = { navigator.showRoot(AppTab.Today) },
+                    onGoHome = { navigator.showRoot(AppTab.Learn) },
                 ) {}
             }
         }

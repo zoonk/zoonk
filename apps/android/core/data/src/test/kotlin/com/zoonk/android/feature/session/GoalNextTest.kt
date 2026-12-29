@@ -61,7 +61,7 @@ class GoalNextTest {
         }
         val mistakes = studyNext("mistakes-waiting").mistakes
         val preparing = GoalNextView.Preparing(writing = false, mistakes = mistakes)
-        assertEquals(mistakes, preparing.next)
+        assertEquals(null, preparing.next)
         assertEquals(listOf(mistakes), preparing.rows)
     }
 

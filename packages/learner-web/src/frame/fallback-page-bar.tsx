@@ -1,8 +1,8 @@
 "use client";
 
-import { JourneyPageBar } from "../components/learn/journey-page-bar";
+import { StagesPageBar } from "../components/learn/stages-page-bar";
 import { useIsTabRoot } from "./learn-tab-navigation";
 
 export function FallbackPageBar() {
-  return useIsTabRoot() ? null : <JourneyPageBar />;
+  return useIsTabRoot() ? null : <StagesPageBar />;
 }

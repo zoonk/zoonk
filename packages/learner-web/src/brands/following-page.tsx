@@ -5,7 +5,7 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
-import { JourneyPageBar } from "../components/learn/journey-page-bar";
+import { StagesPageBar } from "../components/learn/stages-page-bar";
 import { LearnNoGoal } from "../frame/learn-no-goal";
 import { getAppLocale } from "../i18n/locale";
 import { FollowingClient } from "./following-client";
@@ -25,7 +25,7 @@ async function FollowingBody() {
   if (followed.status !== "ready") {
     return (
       <LearnNoGoal
-        bar={<JourneyPageBar title={t("Brands")} />}
+        bar={<StagesPageBar title={t("Brands")} />}
         description={t("Follow the brands you use, and see what’s new to learn from them.")}
         next="/following"
         title={t("Brands")}
@@ -35,7 +35,7 @@ async function FollowingBody() {
 
   return (
     <>
-      <JourneyPageBar title={t("Brands")} />
+      <StagesPageBar title={t("Brands")} />
       <Page measure="column">
         <PageTitle>{t("Brands")}</PageTitle>
         <FollowingClient following={followed.following} more={followed.more} />
@@ -49,7 +49,7 @@ async function FollowingSkeleton() {
 
   return (
     <div aria-busy="true" className="contents">
-      <JourneyPageBar title={t("Brands")} />
+      <StagesPageBar title={t("Brands")} />
       <Page measure="column">
         <PageTitle>{t("Brands")}</PageTitle>
         <Skeleton className="h-control w-full rounded-lg" />

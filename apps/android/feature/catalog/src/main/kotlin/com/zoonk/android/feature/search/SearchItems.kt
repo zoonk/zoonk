@@ -42,7 +42,7 @@ internal sealed interface SearchAction {
 
     data object SendFeedback : SearchAction
 
-    /** Main's Continue: opens the goal's next stop itself, as a tap on Today does. */
+    /** Main's Continue: opens the goal's next stop itself, as a tap on Learn does. */
     data class Continue(
         val stop: StopRef,
     ) : SearchAction
@@ -194,7 +194,7 @@ private fun filtered(
     query: String,
 ) = groups.map { group -> group.copy(items = group.items.filter { matchesSearch(query, it.searchValue) }) }
 
-/** Main's `useContinueItem`: the active goal's next stop by its own name, as Today's tile names it, with its minutes. */
+/** Main's `useContinueItem`: the active goal's next stop by its own name, as Learn's tile names it, with its minutes. */
 @Composable
 private fun continueItem(
     summary: LearnerSummary?,
@@ -255,8 +255,14 @@ private fun learnerGroups(
 
     val goTo =
         listOfNotNull(
-            SearchItem("today", stringResource(R.string.navigation_today), SearchAction.ShowTab(AppTab.Today), PlaceIcon.Today.icon),
-            SearchItem("plan", stringResource(R.string.navigation_plan), SearchAction.ShowTab(AppTab.Plan), PlaceIcon.Plan.icon),
+            SearchItem("learn", stringResource(R.string.navigation_learn), SearchAction.ShowTab(AppTab.Learn), PlaceIcon.Learn.icon),
+            SearchItem("stages", stringResource(R.string.navigation_plan), SearchAction.Open(AppRoute.Plan()), R.drawable.ic_map),
+            SearchItem(
+                "practice",
+                stringResource(R.string.navigation_practice),
+                SearchAction.ShowTab(AppTab.Practice),
+                PlaceIcon.Practice.icon,
+            ),
             buddy?.let {
                 SearchItem(
                     "buddy",
@@ -377,7 +383,7 @@ private fun visitorPages(
         "pages",
         stringResource(R.string.search_group_go_to),
         listOf(
-            SearchItem("home", stringResource(R.string.search_home), SearchAction.ShowTab(AppTab.Today), R.drawable.ic_home),
+            SearchItem("home", stringResource(R.string.search_home), SearchAction.ShowTab(AppTab.Learn), R.drawable.ic_home),
             SearchItem("courses", stringResource(R.string.catalog_title), SearchAction.Open(AppRoute.Catalog()), R.drawable.ic_grid_view),
             brandsItem(),
             SearchItem("start", stringResource(R.string.search_start_goal), SearchAction.Open(AppRoute.StartGoal()), R.drawable.ic_add),

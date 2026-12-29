@@ -1,0 +1,173 @@
+package com.zoonk.android.feature.stages
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import com.zoonk.android.R
+import com.zoonk.android.feature.language.LevelValue
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.MarkIcon
+import com.zoonk.android.ui.components.Meter
+import com.zoonk.android.ui.components.ShareReadout
+import com.zoonk.android.ui.components.TitledSheet
+import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.formatPercent
+import com.zoonk.android.ui.format.formatProgressShare
+import com.zoonk.api.models.PlanPlacementTest
+
+/**
+ * Main's `PlanSummary`, the Plan's top: the goal's measure as its readout over the plan's meter, with the exam's day
+ * beside it. The measure opens what it counts, [opened] kept above the panes: unfolding moves the summary to another one. [suggestion] is what the plan suggests now; a paused goal says so under
+ * it.
+ */
+@Composable
+internal fun PlanSummary(
+    page: PlanPageState,
+    standing: Standing?,
+    links: PlanLinks,
+    opened: MutableState<Boolean>,
+    onAudience: (() -> Unit)? = null,
+    onExamDate: (() -> Unit)? = null,
+    suggestion: (@Composable () -> Unit)? = null,
+) {
+    var open by opened
+
+    Column(Modifier.fillMaxWidth()) {
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = if (standing == null) Arrangement.End else Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.Bottom,
+        ) {
+            standing?.let { StandingReadout(it) { open = true } }
+            ExamDay(page, onExamDate)
+        }
+        PlanMeter(page, standing)
+        suggestion?.let { Box(Modifier.padding(top = 16.dp)) { it() } }
+        Column(Modifier.padding(top = 8.dp)) {
+            if (page.isPaused) {
+                ListRow(
+                    headline = { Text(stringResource(R.string.plan_paused)) },
+                    modifier = Modifier.bleed(LIST_ITEM_INSET),
+                    leading = { MarkIcon(R.drawable.ic_pause) },
+                )
+            }
+            onAudience?.let { opens ->
+                if (page.isPaused && page.goal.audience
+                        ?.built
+                        ?.value == PRACTITIONER
+                ) {
+                    HorizontalDivider()
+                }
+                PlanAudienceRow(page.goal.audience, opens, Modifier.bleed(LIST_ITEM_INSET))
+            }
+        }
+    }
+
+    if (open && standing != null) {
+        TitledSheet(standingTitle(standing), onDismiss = { open = false }) {
+            when (standing) {
+                is Standing.Language -> {
+                    val test = page.plan.placementTest as? PlanPlacementTest.PlanPlacementTestLanguageValue
+                    val result = test?.value?.result
+                    if (standing.progress.level == null && result == null && test?.isShown() == true) {
+                        PlanPlacementTestRow(test, page.goal.targetLanguage) { links.placementTest(true) }
+                    }
+                    LanguageDetails(standing, links, result?.ranges.orEmpty())
+                }
+
+                else -> {
+                    PreparationDetails(standing, links)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StandingReadout(
+    standing: Standing,
+    onOpen: () -> Unit,
+) {
+    val locale = currentLocale()
+    val style = MaterialTheme.typography.displayLarge
+    val lessonsDone =
+        (standing as? Standing.Progress)
+            ?.takeIf { it.lessons.total > 0 }
+            ?.let { lessonsDoneSpoken(it.done, it.lessons.total) }
+
+    Box(
+        Modifier
+            .clip(MaterialTheme.shapes.small)
+            .clickable(onClickLabel = standingTitle(standing), role = Role.Button, onClick = onOpen),
+    ) {
+        when (standing) {
+            is Standing.Preparation -> {
+                val share = formatPercent(standing.progress.preparation?.value ?: 0.0, locale)
+                ShareReadout(share, stringResource(R.string.plan_readout_study, share), style = style)
+            }
+
+            is Standing.Progress -> {
+                val shown = formatProgressShare(standing.share, locale)
+                val said = listOfNotNull(stringResource(R.string.plan_readout_done, shown), lessonsDone).joinToString()
+                ShareReadout(shown, said, style = style)
+            }
+
+            is Standing.Language -> {
+                LevelValue(standing.progress, style)
+            }
+        }
+    }
+}
+
+/** Beside an exam goal's measure: the exam's day, or the way to add it. */
+@Composable
+private fun ExamDay(
+    page: PlanPageState,
+    onExamDate: (() -> Unit)?,
+) {
+    if (!page.isExam) return
+    val examDate = page.plan.examDate ?: return
+    val opens = onExamDate ?: return
+    if (examDate.date != null) ExamDateReadout(examDate, opens) else AddExamDateButton(opens)
+}
+
+/** An exam's preparation, or the share of any other plan's lessons, as one bar. */
+@Composable
+private fun PlanMeter(
+    page: PlanPageState,
+    standing: Standing?,
+) {
+    if (standing is Standing.Preparation) {
+        Meter(
+            standing.progress.preparation
+                ?.value
+                ?.toFloat() ?: 0f,
+            Modifier.padding(top = 12.dp),
+        )
+        return
+    }
+    if (page.isExam) return
+    val lessons = page.plan.numbers
+    if (lessons.total == 0L) return
+    Meter((lessons.known + lessons.studied).toFloat() / lessons.total, Modifier.padding(top = 12.dp))
+}

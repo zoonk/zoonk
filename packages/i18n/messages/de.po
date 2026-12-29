@@ -39,6 +39,12 @@ msgctxt "-gJeb_"
 msgid "Your plan starts past their basics. A quick test places you in the rest."
 msgstr "Bei diesen Fächern lässt dein Plan die Grundlagen aus. Bei den übrigen zeigt ein kurzer Test, wo du einsteigst."
 
+#. Read aloud for an exam's confirmed date.
+#. Read aloud for an exam's confirmed date, such as "Exam day: March 14, 2027".
+msgctxt "-ibRMj"
+msgid "Exam day: {arg1}"
+msgstr "Prüfungstag: {arg1}"
+
 #. [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet.
 msgctxt "0-YAQs"
 msgid "Not yet"
@@ -314,6 +320,12 @@ msgctxt "4eKZ5I"
 msgid "Purchase linked to another account"
 msgstr "Kauf mit einem anderen Konto verknüpft"
 
+#. Read aloud for an exam's date that isn't confirmed yet, such as “Exam day: about March 14, 2027”.
+#. Read aloud for an exam's date that isn't confirmed yet, such as "Exam day: about March 14, 2027".
+msgctxt "4kpEa_"
+msgid "Exam day: about {arg1}"
+msgstr "Prüfungstag: ungefähr {arg1}"
+
 msgctxt "4pq4tQ"
 msgid "{arg1} study days in the past {arg2} months"
 msgstr "{arg1} Lerntage in den letzten {arg2} Monaten"
@@ -425,6 +437,10 @@ msgstr "In den letzten {arg1} Monaten nicht gelernt"
 msgctxt "6TCbaS"
 msgid "From your last {arg1} shorter mock exams"
 msgstr "Aus deinen letzten {arg1} kürzeren Probeprüfungen"
+
+msgctxt "6WNsnI"
+msgid "Archived goals leave Today and the Plan. What you learned stays in your progress."
+msgstr "Archivierte Ziele erscheinen nicht mehr unter „Heute“ oder im Plan. Dein bisheriger Lernfortschritt bleibt erhalten."
 
 msgctxt "6ddy7_"
 msgid "Ask {arg1} about this chapter"
@@ -671,6 +687,11 @@ msgctxt "A7pdgR"
 msgid "This plan follows the exam’s usual structure while we finish reading its official documents. If they change your plan, you’ll decide on Today."
 msgstr "Dieser Plan folgt dem üblichen Aufbau der Prüfung, während wir die offiziellen Unterlagen fertig lesen. Falls sich dadurch Änderungen an deinem Plan ergeben, entscheidest du unter „Heute“ darüber."
 
+#. After a finished lesson: how many lessons are left in this part of the plan.
+msgctxt "ALZhQc"
+msgid "{count, plural, one {# lesson left} other {# lessons left}}"
+msgstr "{count, plural, one {Noch # Lektion} other {Noch # Lektionen}}"
+
 #. A goal whose target date is today
 msgctxt "AOl4BN"
 msgid "The day is here"
@@ -867,6 +888,11 @@ msgstr "Eingabe, {arg1} von {arg2} Zeilen gelesen"
 msgctxt "F1OvsA"
 msgid "No mind maps yet"
 msgstr "Noch keine Mindmaps"
+
+#. [stage-status] Read aloud after a stage's name in the plan: a test showed the learner already knew all its lessons.
+msgctxt "F3tSLn"
+msgid ", skipped"
+msgstr ", übersprungen"
 
 msgctxt "F5lSeB"
 msgid "Choose a call"
@@ -2219,6 +2245,11 @@ msgctxt "c9VWAw"
 msgid "Practice stays in each exam’s style."
 msgstr "Du übst weiter im Stil der jeweiligen Prüfung."
 
+#. After a finished lesson: how many lessons are left before the quiz duel against the Trickster that ends this part of the plan.
+msgctxt "cB36-l"
+msgid "{count, plural, one {# lesson to the Trickster} other {# lessons to the Trickster}}"
+msgstr "{count, plural, one {Noch # Lektion bis zum Trickser} other {Noch # Lektionen bis zum Trickser}}"
+
 #. Stops a listening question's message while it loads or plays
 msgctxt "cFa008"
 msgid "Stop the message"
@@ -2592,6 +2623,11 @@ msgctxt "jg-QYd"
 msgid "**{arg1}** study progress"
 msgstr "**{arg1}** Lernfortschritt"
 
+#. Spoken name of the Plan's top
+msgctxt "jqFkz9"
+msgid "Your plan at a glance"
+msgstr "Dein Plan auf einen Blick"
+
 #. A test's minimum this mock couldn't check; the second argument is like '8 points'
 msgctxt "jrnLMe"
 msgid "{arg1} needs {arg2} and isn’t in this mock exam."
@@ -2720,6 +2756,11 @@ msgstr "{count, plural, one {# Frage} other {# Fragen}}"
 msgctxt "nQxr2A"
 msgid "hide the answer"
 msgstr "Antwort ausblenden"
+
+#. [skipped-fold] Title of the list of skipped lessons at the end of a learner's plan, beside how many lessons it holds.
+msgctxt "nX1W3y"
+msgid "Skipped"
+msgstr "Übersprungen"
 
 #. Saving the buddy failed
 msgctxt "ndm8NW"

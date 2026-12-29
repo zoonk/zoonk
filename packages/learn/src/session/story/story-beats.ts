@@ -2,7 +2,7 @@ import { type OwnedCertificateFacts } from "@zoonk/core/certificates/certificate
 import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
 import {
   type CompletionStory,
-  type StoryBeat as SavedBeat,
+  type StoryBeat as ToldBeat,
 } from "@zoonk/core/sessions/completion-story-contract";
 import { type Mission } from "@zoonk/core/sessions/missions";
 import { type Reached } from "@zoonk/core/sessions/reached";
@@ -10,6 +10,9 @@ import { type SoundName } from "@zoonk/ui/lib/sounds";
 import { getEndingBeat } from "../../checkpoints/duel-ending";
 import { getOnboardingMissionBeats } from "./onboarding-mission-beats";
 import { type OnboardingMissionFacts } from "./story-onboarding-mission";
+
+/** A story told before short stages can end on a won stage, which has no screen anymore. */
+type SavedBeat = Exclude<ToldBeat, { kind: "stageWon" }>;
 
 /** The chapter a result finished, where the result carries no story of its block. */
 type ChapterBeat = { id: string; kind: "chapter"; title: string };
@@ -47,8 +50,6 @@ export function withOnboardingMissions(
 type EarnedResult = {
   ceremony: { id: string; key: string; kind: string; shownAt?: string | null } | null;
   certificates: readonly OwnedCertificateFacts[];
-  /** The block a call finished, when it didn't complete a stage. */
-  finishedBlock?: Extract<StoryBeat, { kind: "block" }> | null;
   finishedChapter?: { chapterId: string; title: string } | null;
   /** Keeps its screens apart from another result's. */
   id: string;
@@ -56,7 +57,6 @@ type EarnedResult = {
   /** The onboarding missions after the result's write: one it finished gets its screen. */
   onboardingMissions?: OnboardingMissionsView | null;
   reached: Reached;
-  stageWon?: Extract<StoryBeat, { kind: "stageWon" }> | null;
   /** The week's rings, when the result made its day studied. */
   week?: Extract<StoryBeat, { kind: "week" }> | null;
 };
@@ -101,10 +101,9 @@ function getMissionsBeats({ id, missions }: Pick<EarnedResult, "id" | "missions"
   ];
 }
 
-/** What those fields earned, in the story's order: week, level, Energy, missions, milestone, certificates, chapter, block or stage. */
+/** What those fields earned, in the story's order: week, level, Energy, missions, milestone, certificates, chapter. */
 function getAwardBeats(result: EarnedResult): StoryBeat[] {
   const { finishedChapter, id, reached, week } = result;
-  const ending = result.stageWon ?? result.finishedBlock;
 
   return [
     ...(week ? [week] : []),
@@ -130,12 +129,11 @@ function getAwardBeats(result: EarnedResult): StoryBeat[] {
           },
         ]
       : []),
-    ...(ending ? [ending] : []),
   ];
 }
 
 /** A new belt's screen already shows its first level, so that level gets no screen of its own. */
-function isSaidByBelt(beat: StoryBeat, beats: readonly StoryBeat[]): boolean {
+function isSaidByBelt(beat: StoryBeat, beats: readonly (StoryBeat | ToldBeat)[]): boolean {
   return (
     beat.kind === "level" &&
     beats.some(
@@ -146,8 +144,10 @@ function isSaidByBelt(beat: StoryBeat, beats: readonly StoryBeat[]): boolean {
 }
 
 /** A story's beats that get a screen, in the order they show. */
-export function getShownBeats(beats: readonly StoryBeat[]): StoryBeat[] {
-  return beats.filter((beat) => !isSaidByBelt(beat, beats));
+export function getShownBeats(beats: readonly (StoryBeat | ToldBeat)[]): StoryBeat[] {
+  return beats.flatMap((beat) =>
+    beat.kind === "stageWon" || isSaidByBelt(beat, beats) ? [] : [beat],
+  );
 }
 
 /**
@@ -168,7 +168,6 @@ export function getBeatSound(beat: StoryBeat): SoundName {
     case "level":
     case "chapter":
     case "block":
-    case "stageWon":
     case "nextLevel":
       return "level";
     case "energy":
@@ -213,7 +212,7 @@ export function getLessonStoryBeats({
   const block = result.studyBlock;
   const story = block?.story ?? result.story;
 
-  const beats: readonly StoryBeat[] = story?.beats ?? [
+  const beats: readonly (StoryBeat | ToldBeat)[] = story?.beats ?? [
     {
       brainPower: result.brainPower,
       correct: answers.correct,

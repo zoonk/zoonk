@@ -72,7 +72,7 @@ fun UnreadableNote(chips: List<ShownChip>) {
     }
 }
 
-/** What to do about material with nothing readable in it ([titles], empty for pasted text), on Start and on Today's ask. */
+/** What to do about material with nothing readable in it ([titles], empty for pasted text), on Start and on Learn's ask. */
 @Composable
 fun unreadHint(titles: List<String>) =
     titles.singleOrNull()?.let {

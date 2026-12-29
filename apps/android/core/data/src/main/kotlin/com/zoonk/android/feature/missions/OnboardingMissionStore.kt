@@ -7,8 +7,8 @@ import com.zoonk.android.data.DataDomain
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.today.TodayRead
-import com.zoonk.android.feature.today.TodayStore
+import com.zoonk.android.feature.home.LearnRead
+import com.zoonk.android.feature.home.LearnStore
 import com.zoonk.api.models.OnboardingMissionSkipsInput
 import com.zoonk.api.models.OnboardingMissions
 
@@ -48,13 +48,13 @@ class LiveOnboardingMissionApi(
 }
 
 /**
- * The onboarding missions' skips: a mission, a step or all of them, and bringing one back. Today's read carries the
+ * The onboarding missions' skips: a mission, a step or all of them, and bringing one back. Learn's read carries the
  * missions, so each answer replaces them there at once.
  */
 class OnboardingMissionStore(
     private val api: OnboardingMissionApi,
     private val cache: AppCache,
-    private val today: TodayStore,
+    private val home: LearnStore,
 ) {
     suspend fun skip(keys: List<String>): MutationResult<OnboardingMissions?> = change { api.skip(it, keys) }
 
@@ -65,8 +65,8 @@ class OnboardingMissionStore(
             invalidating = setOf(DataDomain.UserProgress),
             replacing = { missions ->
                 listOfNotNull(
-                    (today.today.state.value.value as? TodayRead.Day)?.let { day ->
-                        today.today.replacing(day.copy(today = day.today.copy(onboardingMissions = missions)))
+                    (home.learn.state.value.value as? LearnRead.Day)?.let { day ->
+                        home.learn.replacing(day.copy(learn = day.learn.copy(onboardingMissions = missions)))
                     },
                 )
             },

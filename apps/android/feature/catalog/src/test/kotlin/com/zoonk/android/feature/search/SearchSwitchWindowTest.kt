@@ -23,7 +23,7 @@ import com.zoonk.android.app.rememberWindowSnackbars
 import com.zoonk.android.data.ANA
 import com.zoonk.android.data.FakeSessionApi
 import com.zoonk.android.data.SignInResult
-import com.zoonk.android.feature.plan.learnerSummary
+import com.zoonk.android.feature.stages.learnerSummary
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.rememberAppNavigator

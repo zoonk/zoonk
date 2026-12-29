@@ -138,7 +138,7 @@ class CompanyPlanViewModel(
     }
 }
 
-/** Holds [plan]'s visit on the screen that offers it: a started plan opens as Today, and the one question opens over the screen. */
+/** Holds [plan]'s visit on the screen that offers it: a started plan opens as Learn, and the one question opens over the screen. */
 @Composable
 fun CompanyPlanVisit(
     plan: CompanyPlanViewModel,
@@ -147,7 +147,7 @@ fun CompanyPlanVisit(
     navigator: AppNavigator,
 ) {
     VisitOf(plan.visit)
-    ActOn(plan.started) { navigator.showRoot(AppTab.Today) }
+    ActOn(plan.started) { navigator.showRoot(AppTab.Learn) }
     if (plan.asksConsent) ContinueToBrandSheet(plan, company, app)
 }
 

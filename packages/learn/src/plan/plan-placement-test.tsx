@@ -19,7 +19,7 @@ import { usePlanScreen } from "./plan-context";
 type PlacementTestRow = NonNullable<PlanPathView["placementTest"]>;
 
 /** What the row's end says: how far into it, or that a result waits behind it. */
-function useRowEnd() {
+export function usePlacementTestEnd() {
   const t = useExtracted();
   const facts = useTestFacts();
 
@@ -55,7 +55,7 @@ export function PlanPlacementTest({
   placementTestHref: string;
 }) {
   const t = useExtracted();
-  const rowEnd = useRowEnd();
+  const rowEnd = usePlacementTestEnd();
   const levelTestName = useLevelTestName();
   const { languageAim } = usePlanScreen().plan;
   const test = usePlacementTestRow();

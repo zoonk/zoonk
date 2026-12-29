@@ -13,11 +13,11 @@ import {
 } from "../_components/list-group";
 import { StatusMark } from "../_components/status-mark";
 import { TaskMeta } from "../_components/task-meta";
-import { PathStageRowContent, usePathStageName } from "../journey/path-stage-row";
 import { OnboardingDescription } from "../onboarding/onboarding-frame";
 import { TestOutcome } from "../onboarding/test-outcome";
 import { useSkippedLessonsSentences } from "../plan/use-skipped-lessons-sentences";
 import { type ResultUndo, useResultUndo } from "../questions/undo-button";
+import { usePathStageName } from "../stages/stage-name";
 import { type PlacementResultPhase } from "./placement-test-phase";
 import { type TestPressed } from "./test-offer";
 
@@ -69,6 +69,8 @@ function NextLessonRow({ title }: { title: string }) {
 
 /** The lesson a test starts the learner on, under its stage's row as the Plan shows it. */
 export function UpNextLesson({ stage = null, title }: { stage?: number | null; title: string }) {
+  const stageName = usePathStageName();
+
   if (stage === null) {
     return (
       <ListGroup>
@@ -81,7 +83,9 @@ export function UpNextLesson({ stage = null, title }: { stage?: number | null; t
     <ListGroup as="ol">
       <li>
         <ListRow>
-          <PathStageRowContent stage={{ number: stage }} />
+          <ListRowContent>
+            <ListRowTitle>{stageName(stage)}</ListRowTitle>
+          </ListRowContent>
         </ListRow>
         <div className="nested-rows border-t">
           <ListGroup>

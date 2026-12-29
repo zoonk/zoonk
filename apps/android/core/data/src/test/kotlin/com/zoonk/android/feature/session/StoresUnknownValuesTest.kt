@@ -11,6 +11,7 @@ import com.zoonk.android.data.value
 import com.zoonk.android.feature.country.choices
 import com.zoonk.android.feature.exam.FakeMockApi
 import com.zoonk.android.feature.exam.mockOptions
+import com.zoonk.android.feature.home.toRead
 import com.zoonk.android.feature.language.LanguageUnitApi
 import com.zoonk.android.feature.language.LanguageUnitStore
 import com.zoonk.android.feature.maps.UnreachableBaseMaps
@@ -18,12 +19,10 @@ import com.zoonk.android.feature.mindmaps.item
 import com.zoonk.android.feature.missions.MissionMoments
 import com.zoonk.android.feature.mock.MockStore
 import com.zoonk.android.feature.onboarding.LiveOnboardingApi
-import com.zoonk.android.feature.plan.LivePlanApi
-import com.zoonk.android.feature.plan.known
-import com.zoonk.android.feature.plan.toView
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.toLessonLoad
-import com.zoonk.android.feature.today.toRead
+import com.zoonk.android.feature.stages.LivePlanApi
+import com.zoonk.android.feature.stages.known
 import com.zoonk.api.models.AllowanceItem
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.ExamMoment
@@ -36,7 +35,6 @@ import com.zoonk.api.models.NextLevelOfferLevel
 import com.zoonk.api.models.PathChapter
 import com.zoonk.api.models.PathCloser
 import com.zoonk.api.models.PathNextLevelOffer
-import com.zoonk.api.models.PathStage
 import com.zoonk.api.models.PathStageEnd
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanPathStage
@@ -84,7 +82,6 @@ class StoresUnknownValuesTest {
                     .single()
                     .closers,
             )
-            assertNull(PathStage(end = end, lessonsDone = 1, lessonsTotal = 10, number = 1).toView().end)
         }
     }
 
@@ -167,7 +164,7 @@ class StoresUnknownValuesTest {
 
     @Test
     fun todaySaysNothingAboutAnExamsNewStageOrANewReasonToAskForAFile() {
-        val today = todayResponse("mid-block")
+        val today = learnResponse("mid-stage")
 
         val asked =
             today.copy(
@@ -180,10 +177,10 @@ class StoresUnknownValuesTest {
                 uploadRequest = knownValue<ResearchUploadRequest>("ResearchUploadRequest.reason"),
             )
 
-        assertNull(asked.toRead().today.uploadRequest)
-        assertNull(asked.toRead().today.exam)
-        assertNotNull(known.toRead().today.uploadRequest)
-        assertNotNull(known.toRead().today.exam)
+        assertNull(asked.toRead().learn.uploadRequest)
+        assertNull(asked.toRead().learn.exam)
+        assertNotNull(known.toRead().learn.uploadRequest)
+        assertNotNull(known.toRead().learn.exam)
     }
 
     @Test

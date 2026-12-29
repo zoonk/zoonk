@@ -16,7 +16,7 @@ class AppRouteTest {
         val navigator =
             AppNavigator(
                 stacks = AppTab.entries.associateWith { NavBackStack<NavKey>(it.root) },
-                selected = mutableStateOf(AppTab.Today),
+                selected = mutableStateOf(AppTab.Learn),
                 tasks = NavBackStack(),
                 openWebPage = {},
             )

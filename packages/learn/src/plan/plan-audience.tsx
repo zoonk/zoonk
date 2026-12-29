@@ -6,17 +6,9 @@ import {
 import { Spinner } from "@zoonk/ui/components/spinner";
 import { safeAsync } from "@zoonk/utils/error";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
-import { BriefcaseIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { type LessonAudience, useAudienceNames } from "../_components/audience-mark";
-import {
-  ListRowButton,
-  ListRowContent,
-  ListRowIcon,
-  ListRowLeading,
-  ListRowTitle,
-} from "../_components/list-group";
 import { PageSectionTitle } from "../_components/page";
 import { useChangeSaveFailed } from "../_components/save-error";
 import { usePageVisit } from "../_utils/use-page-visit";
@@ -253,33 +245,5 @@ export function PlanAudienceChoice({
 
       <ChangeAudienceDialog asking={asking} onCancel={cancel} onConfirm={confirm} saving={saving} />
     </section>
-  );
-}
-
-/**
- * Lessons written for professionals, as a row on the Plan that opens the choice: a wrong call costs
- * the whole plan, so it's in sight where the plan is. Lessons for everyone are the default and say
- * nothing.
- */
-export function PlanAudienceRow({ onOpen }: { onOpen: () => void }) {
-  const names = useAudienceNames();
-  const { goal, plan } = usePlanScreen();
-
-  if (goal.audience?.built !== "practitioner" || plan.state === "finished") {
-    return null;
-  }
-
-  return (
-    <ListRowButton aria-haspopup="dialog" onClick={onOpen}>
-      <ListRowLeading>
-        {/* The briefcase's ink sits high in its box; a pixel down levels it with the label. */}
-        <ListRowIcon className="translate-y-px">
-          <BriefcaseIcon />
-        </ListRowIcon>
-      </ListRowLeading>
-      <ListRowContent>
-        <ListRowTitle>{names.practitioner}</ListRowTitle>
-      </ListRowContent>
-    </ListRowButton>
   );
 }

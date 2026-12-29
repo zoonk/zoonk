@@ -89,7 +89,7 @@ fun SpeakingScreen(
     if (goal == null || summary.value?.places?.speaking != true) {
         LaunchedEffect(summary.value) {
             if (summary.value != null) {
-                navigator.showRoot(AppTab.Today)
+                navigator.showRoot(AppTab.Learn)
                 if (summary.value?.places?.exam == true) navigator.open(AppRoute.Exam())
             }
         }
@@ -107,7 +107,7 @@ fun SpeakingScreen(
             state = state,
             onBack = { navigator.back() },
             onRetry = { scope.launch { units.refresh() } },
-            onGoHome = { navigator.showRoot(AppTab.Today) },
+            onGoHome = { navigator.showRoot(AppTab.Learn) },
         ) { calls ->
             val paper = app.speaking.paper(goal)
             val read = if (calls.hasPaper) paper.collectShown().value else LoadState.Idle

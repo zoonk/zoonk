@@ -189,7 +189,7 @@ internal val gallerySections =
         GallerySection("Headers and empty states") { HeadersAndEmptyStates() },
         GallerySection("Limit notices") { LimitNotices() },
         GallerySection("Suggestions") { Suggestions() },
-        GallerySection("Load failed") { LoadFailedMessage(onRetry = {}) { TextButton(onClick = {}) { Text("Today") } } },
+        GallerySection("Load failed") { LoadFailedMessage(onRetry = {}) { TextButton(onClick = {}) { Text("Learn") } } },
         GallerySection("Loading") { PageLoading(Modifier.height(96.dp)) },
         GallerySection("Formatting") { Formatting() },
         GallerySection("Audio") { Audio() },
@@ -308,7 +308,7 @@ private fun TypeRoles() {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        PageTitleRow("Today") { Readout("43 min left") }
+        PageTitleRow("Learn") { Readout("43 min left") }
         Text("Quantum physics from scratch", style = type.displaySmall)
         Text("Subjects", style = type.titleLarge)
         SectionHeader("This week", detail = factsLine("2 of 7 days", "54 min / 5 hr"))
@@ -458,8 +458,8 @@ private fun BusyButtons() {
 private fun Navigation() {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         NavigationBar {
-            listOf(PlaceIcon.Today to "Today", PlaceIcon.Plan to "Plan", PlaceIcon.Buddy to "Buddy").forEach { (place, label) ->
-                val selected = place == PlaceIcon.Today
+            listOf(PlaceIcon.Learn to "Learn", PlaceIcon.Practice to "Practice", PlaceIcon.Buddy to "Buddy").forEach { (place, label) ->
+                val selected = place == PlaceIcon.Learn
                 NavigationBarItem(
                     selected = selected,
                     onClick = {},

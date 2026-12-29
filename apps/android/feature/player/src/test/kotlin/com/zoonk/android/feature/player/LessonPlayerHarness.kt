@@ -36,7 +36,6 @@ import com.zoonk.android.feature.goalcontent.ChapterKey
 import com.zoonk.android.feature.goalcontent.GoalContentStore
 import com.zoonk.android.feature.maps.FixtureBaseMaps
 import com.zoonk.android.feature.maps.LocalBaseMaps
-import com.zoonk.android.feature.plan.learnerSummary
 import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonRun
 import com.zoonk.android.feature.player.engine.bridge
@@ -44,6 +43,7 @@ import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonLoad
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.PlayableLesson
+import com.zoonk.android.feature.stages.learnerSummary
 import com.zoonk.android.feature.tutor.FakeTutorApi
 import com.zoonk.android.feature.tutor.TutorIdentity
 import com.zoonk.android.feature.tutor.TutorSuggestion

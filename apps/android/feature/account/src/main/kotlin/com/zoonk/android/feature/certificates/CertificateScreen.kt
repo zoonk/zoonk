@@ -143,7 +143,7 @@ fun CertificateScreen(
 
                 // A list read before the certificate was earned lacks it, so only a fresh one says it isn't there.
                 fresh is LoadState.Loaded -> {
-                    CertificateNotFound(onGoHome = { navigator.showRoot(AppTab.Today) })
+                    CertificateNotFound(onGoHome = { navigator.showRoot(AppTab.Learn) })
                 }
 
                 else -> {

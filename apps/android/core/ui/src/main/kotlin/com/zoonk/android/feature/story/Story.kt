@@ -42,6 +42,7 @@ import com.zoonk.android.feature.audio.Sounds
 import com.zoonk.android.feature.reminders.StudyReminderStore
 import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.NextLevel
+import com.zoonk.android.feature.stages.toRoad
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
@@ -66,6 +67,7 @@ import com.zoonk.android.ui.components.screenKeys
 import com.zoonk.android.ui.scaffold.ResultScreen
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.api.models.LearnerSummaryBuddy
+import com.zoonk.api.models.StudyStoryGoalShare
 import kotlinx.coroutines.launch
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
@@ -353,7 +355,21 @@ fun Story(
                                 }
 
                                 is StoryBeat.Block -> {
-                                    BlockDoneScreen(beat)
+                                    val stage = beat.stage
+                                    if (stage == null) {
+                                        BlockDoneScreen(beat)
+                                    } else {
+                                        val goal = stage.goal
+                                        val level = goal.level?.takeUnless { it == StudyStoryGoalShare.Level.UNKNOWN_DEFAULT_OPEN_API }
+                                        StageEnd(
+                                            stage.number,
+                                            stage.road.toRoad(level?.value ?: goal.displayName),
+                                            buddy.look,
+                                            goal.before,
+                                            goal.after,
+                                            exam = goal.kind == StudyStoryGoalShare.Kind.EXAM,
+                                        )
+                                    }
                                 }
 
                                 is StoryBeat.StageWon -> {

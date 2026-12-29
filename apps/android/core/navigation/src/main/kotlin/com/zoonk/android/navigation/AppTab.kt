@@ -8,8 +8,8 @@ enum class AppTab(
     @param:StringRes val label: Int,
     val icon: PlaceIcon,
 ) {
-    Today(AppRoute.Today, R.string.navigation_today, PlaceIcon.Today),
-    Plan(AppRoute.Plan(), R.string.navigation_plan, PlaceIcon.Plan),
+    Learn(AppRoute.Learn, R.string.navigation_learn, PlaceIcon.Learn),
+    Practice(AppRoute.Practice, R.string.navigation_practice, PlaceIcon.Practice),
     Buddy(AppRoute.Buddy(), R.string.navigation_buddy, PlaceIcon.Buddy),
 }
 

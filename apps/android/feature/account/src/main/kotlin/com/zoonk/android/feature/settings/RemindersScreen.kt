@@ -177,7 +177,7 @@ fun RemindersScreen(
             scope.launch { app.reminders.reminder.refresh() }
             scope.launch { app.newsletter.subscribed.refresh() }
         },
-        onGoHome = { navigator.showRoot(AppTab.Today) },
+        onGoHome = { navigator.showRoot(AppTab.Learn) },
     ) { value ->
         SettingsPageScaffold(stringResource(R.string.reminders_title), onBack = { navigator.back() }) {
             ReminderSettings(value, app.reminders.isThisPhone(value), viewModel, navigator)

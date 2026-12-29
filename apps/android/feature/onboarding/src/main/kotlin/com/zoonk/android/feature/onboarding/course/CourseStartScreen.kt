@@ -164,7 +164,7 @@ internal fun CourseStartScreen(
     val scope = rememberCoroutineScope()
     val openGoal = { goalId: String, inSetup: Boolean, lessonId: String? ->
         navigator.closeSection()
-        if (inSetup) navigator.open(AppRoute.GoalSetup(goalId)) else navigator.showRoot(AppTab.Today)
+        if (inSetup) navigator.open(AppRoute.GoalSetup(goalId)) else navigator.showRoot(AppTab.Learn)
         // A written lesson 1 opens at once, over its goal's wait.
         if (lessonId != null) navigator.open(AppRoute.Lesson(lessonId))
     }
