@@ -527,6 +527,12 @@ msgid "This device already has a passkey for your account."
 msgstr "이 계정의 패스키가 이 기기에 이미 있어요."
 
 #: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
+#: src/app/[lang]/(app)/(settings)/profile/passkey-rows.tsx
+msgctxt "cKqq4z"
+msgid "We couldn’t send a code. Try again."
+msgstr "코드를 보내지 못했어요. 다시 시도해 보세요."
+
+#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
 #: src/app/[lang]/plan-link/[planId]/start-plan-form.tsx
 msgctxt "TzDg9w"
 msgid "That didn’t work. Try again in a moment."

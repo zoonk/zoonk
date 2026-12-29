@@ -527,6 +527,12 @@ msgid "This device already has a passkey for your account."
 msgstr "Este dispositivo já tem uma chave de acesso para sua conta."
 
 #: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
+#: src/app/[lang]/(app)/(settings)/profile/passkey-rows.tsx
+msgctxt "cKqq4z"
+msgid "We couldn’t send a code. Try again."
+msgstr "Não foi possível enviar um código. Tente de novo."
+
+#: src/app/[lang]/(app)/(settings)/profile/passkey-list.tsx
 #: src/app/[lang]/plan-link/[planId]/start-plan-form.tsx
 msgctxt "TzDg9w"
 msgid "That didn’t work. Try again in a moment."

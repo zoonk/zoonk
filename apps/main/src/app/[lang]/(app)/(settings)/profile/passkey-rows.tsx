@@ -75,19 +75,19 @@ export function PasskeyRow({
 }
 
 export function AddPasskeyRow({
-  hasPasskeys,
   isAdding,
+  needsPasskey,
   onAdd,
 }: {
-  hasPasskeys: boolean;
   isAdding: boolean;
+  needsPasskey: boolean;
   onAdd: () => void;
 }) {
   const t = useExtracted();
 
   return (
     <SettingRow
-      description={hasPasskeys && t("You’ll confirm with one of your passkeys first")}
+      description={needsPasskey && t("You’ll confirm with one of your passkeys first")}
       label={t("Add a passkey")}
     >
       <form action={onAdd} className="contents">
@@ -108,18 +108,22 @@ export function AddPasskeyRow({
 
 /** Stays until it's settled, so someone who lost the phone with their passkey has time to reach it. */
 export function UnconfirmedChange({
+  isCodeUnsent,
   isPending,
   onEmail,
 }: {
+  isCodeUnsent: boolean;
   isPending: boolean;
   onEmail: () => void;
 }) {
   const t = useExtracted();
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+    <div className="flex flex-col items-start gap-2">
       <p className="text-destructive-text text-sm" role="alert">
-        {t("That wasn’t confirmed with one of your passkeys.")}
+        {isCodeUnsent
+          ? t("We couldn’t send a code. Try again.")
+          : t("That wasn’t confirmed with one of your passkeys.")}
       </p>
       <Button busy={isPending} onClick={onEmail} size="lg" type="button" variant="outline">
         {t("Email me a code")}
