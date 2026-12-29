@@ -493,6 +493,8 @@
     "PickedStage.lessonStatus",
     "RoadStage.state",
     "StageCloser.kind",
-    "StageCloser.state"
+    "StageCloser.state",
+    "StudyStoryGoalShare.kind",
+    "StudyStoryGoalShare.level"
   ]
 }
