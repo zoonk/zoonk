@@ -13613,6 +13613,61 @@
         }
       }
     },
+    "/passkey-sign-in-attempts": {
+      "post": {
+        "description": "Starts signing in with a passkey. Nothing says whose, so the device offers the ones it has.",
+        "operationId": "createPasskeySignInAttempt",
+        "security": [],
+        "summary": "Start signing in with a passkey",
+        "tags": [
+          "Sessions"
+        ],
+        "responses": {
+          "201": {
+            "description": "What the device's passkey prompt needs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyAttempt"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rate limit exceeded. Error code: RATE_LIMIT_EXCEEDED.",
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "description": "Seconds until another attempt can be made",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Seconds until another attempt can be made"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/sessions/apple": {
       "post": {
         "operationId": "createAppleSession",
@@ -13995,6 +14050,101 @@
           },
           "401": {
             "description": "Google authorization is invalid or expired. Error code: GOOGLE_AUTHORIZATION_INVALID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Account disabled. Error code: ACCOUNT_DISABLED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request rate limit exceeded. Error code: RATE_LIMIT_EXCEEDED.",
+            "headers": {
+              "Retry-After": {
+                "required": true,
+                "description": "Seconds until another attempt can be made",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Seconds until another attempt can be made"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sessions/passkey": {
+      "post": {
+        "description": "Signs in the account a passkey belongs to, with the options from `POST /v1/passkey-sign-in-attempts`. A passkey never creates an account.",
+        "operationId": "createPasskeySession",
+        "security": [],
+        "summary": "Sign in with a passkey",
+        "tags": [
+          "Sessions"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeySessionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Zoonk bearer session created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionTokenResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request validation failed, or the answer doesn't verify or came after its attempt expired. Error code: PASSKEY_INVALID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The passkey was deleted from its account. Error code: PASSKEY_NOT_FOUND.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14799,6 +14949,458 @@
           },
           "401": {
             "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/passkeys": {
+      "get": {
+        "operationId": "listPasskeys",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "List the current user's passkeys",
+        "tags": [
+          "Passkeys"
+        ],
+        "responses": {
+          "200": {
+            "description": "The account's passkeys",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeysResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A guest has no account to add a passkey to. Error code: ACCOUNT_REQUIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Saves the passkey the device made with the options of an attempt.",
+        "operationId": "createPasskey",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Add a passkey",
+        "tags": [
+          "Passkeys"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyCreation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new passkey",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Passkey"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request validation failed, or the passkey doesn't verify or came after its attempt expired. Error code: PASSKEY_INVALID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Nothing proved this change in the last few minutes. Error code: PASSKEY_CONFIRMATION_REQUIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A guest has no account to add a passkey to. Error code: ACCOUNT_REQUIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/passkeys/attempts": {
+      "post": {
+        "description": "Starts adding a passkey. A session alone isn't enough. Within ten minutes of signing in with an email code or creating the account, nothing more is; later, the person proves it's them with one of their passkeys or an emailed code. A proof that shows nothing answers with a new `confirmation`.",
+        "operationId": "createPasskeyAttempt",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Start adding a passkey",
+        "tags": [
+          "Passkeys"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyProof"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The options for the new passkey, or how to prove it's them first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyAttemptResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request validation failed, or the email code is wrong or expired. Error codes: EMAIL_SIGN_IN_CODE_INVALID, EMAIL_SIGN_IN_CODE_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Too many wrong email codes. Error code: EMAIL_SIGN_IN_CODE_LOCKED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A guest has no account to add a passkey to. Error code: ACCOUNT_REQUIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/passkeys/{passkeyId}": {
+      "delete": {
+        "description": "Deletes a passkey once the person proved it's them, as `POST /v1/me/passkeys/attempts` asks. Each proof allows one change.",
+        "operationId": "deletePasskey",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Delete a passkey",
+        "tags": [
+          "Passkeys"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "passkeyId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Passkey ID"
+            },
+            "required": true,
+            "description": "Passkey ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyProof"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Deleted, or how to prove it's them first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PasskeyDeletionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request validation failed, or the email code is wrong or expired. Error codes: EMAIL_SIGN_IN_CODE_INVALID, EMAIL_SIGN_IN_CODE_EXPIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Too many wrong email codes, or another change used the proof first. Error codes: EMAIL_SIGN_IN_CODE_LOCKED, PASSKEY_CONFIRMATION_REQUIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A guest has no account to add a passkey to. Error code: ACCOUNT_REQUIRED.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updatePasskey",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Rename a passkey",
+        "tags": [
+          "Passkeys"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "passkeyId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Passkey ID"
+            },
+            "required": true,
+            "description": "Passkey ID"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasskeyUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The renamed passkey",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Passkey"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A guest has no account to add a passkey to. Error code: ACCOUNT_REQUIRED.",
             "content": {
               "application/json": {
                 "schema": {
@@ -33199,6 +33801,27 @@
         ],
         "additionalProperties": false
       },
+      "PasskeySessionRequest": {
+        "type": "object",
+        "properties": {
+          "attemptToken": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "The `attemptToken` these options came with, unchanged"
+          },
+          "responseJson": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16384,
+            "description": "The passkey's answer, as WebAuthn's `AuthenticationResponseJSON`"
+          }
+        },
+        "required": [
+          "attemptToken",
+          "responseJson"
+        ],
+        "additionalProperties": false
+      },
       "RestoreKeySessionRequest": {
         "type": "object",
         "properties": {
@@ -33284,6 +33907,64 @@
         "required": [
           "message"
         ]
+      },
+      "PasskeyCreation": {
+        "type": "object",
+        "properties": {
+          "attemptToken": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "The `attemptToken` these options came with, unchanged"
+          },
+          "name": {
+            "description": "The device it was made on",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "responseJson": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16384,
+            "description": "The new passkey, as WebAuthn's `RegistrationResponseJSON`"
+          }
+        },
+        "required": [
+          "attemptToken",
+          "responseJson"
+        ],
+        "additionalProperties": false
+      },
+      "PasskeyProof": {
+        "type": "object",
+        "properties": {
+          "emailCode": {
+            "description": "The code `POST /v1/email-sign-in-codes` sent to the account's email",
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          },
+          "passkeyResponseJson": {
+            "description": "What one of the account's passkeys answered to the confirmation's `requestJson`, as WebAuthn's `AuthenticationResponseJSON`",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16384
+          }
+        },
+        "additionalProperties": false
+      },
+      "PasskeyUpdate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
       },
       "AreaPracticeInput": {
         "type": "object",
@@ -80203,6 +80884,24 @@
         ],
         "additionalProperties": false
       },
+      "PasskeyAttempt": {
+        "type": "object",
+        "properties": {
+          "attemptToken": {
+            "type": "string",
+            "description": "Names the single-use challenge in `requestJson`, which lasts a day to sign in and five minutes to add a passkey"
+          },
+          "requestJson": {
+            "type": "string",
+            "description": "What the device's passkey prompt takes, in WebAuthn's own JSON: `PublicKeyCredentialRequestOptionsJSON` to log in, `PublicKeyCredentialCreationOptionsJSON` to add a passkey. Its RP ID is the address the app has to be associated with."
+          }
+        },
+        "required": [
+          "attemptToken",
+          "requestJson"
+        ],
+        "additionalProperties": false
+      },
       "SessionTokenResponse": {
         "type": "object",
         "properties": {
@@ -80371,6 +81070,140 @@
         },
         "required": [
           "endsAt"
+        ],
+        "additionalProperties": false
+      },
+      "PasskeysResponse": {
+        "type": "object",
+        "properties": {
+          "passkeys": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Passkey"
+            },
+            "description": "Oldest first"
+          }
+        },
+        "required": [
+          "passkeys"
+        ],
+        "additionalProperties": false
+      },
+      "Passkey": {
+        "type": "object",
+        "properties": {
+          "createdAt": {
+            "nullable": true,
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "description": "The device it was made on, until the person renames it. Null when unknown.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "createdAt",
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "PasskeyAttemptResponse": {
+        "type": "object",
+        "properties": {
+          "attempt": {
+            "nullable": true,
+            "description": "Set once nothing more has to be proved",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PasskeyAttempt"
+              }
+            ]
+          },
+          "confirmation": {
+            "nullable": true,
+            "description": "Set when the person has to prove it's them first. Send the same request again with the proof.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PasskeyConfirmation"
+              }
+            ]
+          }
+        },
+        "required": [
+          "attempt",
+          "confirmation"
+        ],
+        "additionalProperties": false
+      },
+      "PasskeyConfirmation": {
+        "type": "object",
+        "properties": {
+          "emailCodeWorks": {
+            "type": "boolean",
+            "description": "Whether a code sent with `POST /v1/email-sign-in-codes` proves it. False for someone who approves changes with a passkey and has one."
+          },
+          "requestJson": {
+            "nullable": true,
+            "description": "The options for one of the account's passkeys to prove it, as WebAuthn's `PublicKeyCredentialRequestOptionsJSON`. Null when the account has none.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "emailCodeWorks",
+          "requestJson"
+        ],
+        "additionalProperties": false
+      },
+      "PasskeyDeletionResponse": {
+        "type": "object",
+        "properties": {
+          "confirmation": {
+            "nullable": true,
+            "description": "Null once the passkey is deleted. Set when the person has to prove it's them first, with nothing deleted yet. Send the same request again with the proof.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PasskeyConfirmation"
+              }
+            ]
+          },
+          "deletedPasskey": {
+            "nullable": true,
+            "description": "Set once the passkey is deleted. The device keeps its own copy, and these two values name it, as WebAuthn's `UnknownCredentialOptions`.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DeletedPasskey"
+              }
+            ]
+          }
+        },
+        "required": [
+          "confirmation",
+          "deletedPasskey"
+        ],
+        "additionalProperties": false
+      },
+      "DeletedPasskey": {
+        "type": "object",
+        "properties": {
+          "credentialId": {
+            "type": "string",
+            "description": "The passkey's own WebAuthn credential ID"
+          },
+          "rpId": {
+            "type": "string",
+            "description": "The address the passkey belongs to"
+          }
+        },
+        "required": [
+          "credentialId",
+          "rpId"
         ],
         "additionalProperties": false
       },

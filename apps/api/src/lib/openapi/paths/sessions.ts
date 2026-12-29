@@ -4,6 +4,7 @@ import { z } from "zod";
 import { accessErrorCodes } from "../../access-error-codes";
 import { sessionErrorCodes } from "../../session-error-codes";
 import { playIntegrityHeaderParamsSchema } from "../schemas/app-attest";
+import { passkeyAttemptSchema, passkeySessionRequestSchema } from "../schemas/passkeys";
 import {
   errorResponse,
   forbiddenResponse,
@@ -90,6 +91,19 @@ export const sessionPaths = {
       summary: "Send an email sign-in code",
     },
   },
+  "/passkey-sign-in-attempts": {
+    post: {
+      description:
+        "Starts signing in with a passkey. Nothing says whose, so the device offers the ones it has.",
+      operationId: "createPasskeySignInAttempt",
+      responses: {
+        "201": jsonResponse(passkeyAttemptSchema, "What the device's passkey prompt needs"),
+        "429": authRateLimitResponse,
+      },
+      security: PUBLIC_SECURITY,
+      summary: "Start signing in with a passkey",
+    },
+  },
   "/sessions/apple": {
     post: {
       operationId: "createAppleSession",
@@ -165,6 +179,27 @@ export const sessionPaths = {
       },
       security: PUBLIC_SECURITY,
       summary: "Sign in with Google",
+    },
+  },
+  "/sessions/passkey": {
+    post: {
+      description:
+        "Signs in the account a passkey belongs to, with the options from `POST /v1/passkey-sign-in-attempts`. A passkey never creates an account.",
+      operationId: "createPasskeySession",
+      requestBody: jsonBody(passkeySessionRequestSchema),
+      responses: {
+        "200": sessionTokenResponse,
+        "400": errorResponse(
+          `Request validation failed, or the answer doesn't verify or came after its attempt expired. Error code: ${sessionErrorCodes.passkeyInvalid}.`,
+        ),
+        "401": errorResponse(
+          `The passkey was deleted from its account. Error code: ${sessionErrorCodes.passkeyNotFound}.`,
+        ),
+        "403": accountDisabledResponse,
+        "429": authRateLimitResponse,
+      },
+      security: PUBLIC_SECURITY,
+      summary: "Sign in with a passkey",
     },
   },
   "/sessions/restore-key": {

@@ -22,6 +22,7 @@ enum class SignInProvider(
 ) {
     Apple("Sign in with Apple"),
     Google("Sign in with Google"),
+    Passkey("Log in with passkey"),
 }
 
 /**

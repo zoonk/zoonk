@@ -75,6 +75,8 @@ export type MemoryCounters = {
   compressions?: number;
   pageBytes?: number;
   swapGb?: number;
+  /** What programs hold in memory and can't be dropped, the compressor's share included. */
+  usedGb?: number;
 };
 
 export function readMemoryCounters(): MemoryCounters {
@@ -82,7 +84,13 @@ export function readMemoryCounters(): MemoryCounters {
   const vmStat = spawnSync("vm_stat", { encoding: "utf8" }).stdout ?? "";
   const swapUsedMb = /used = (?<mb>[\d.]+)M/u.exec(swap)?.groups?.mb;
   const pageSize = Number(/page size of (?<bytes>\d+) bytes/u.exec(vmStat)?.groups?.bytes);
-  const compressor = /Pages occupied by compressor:\s+(?<pages>\d+)/u.exec(vmStat)?.groups?.pages;
+
+  const [anonymous, wired, compressor] = [
+    "Anonymous pages",
+    "Pages wired down",
+    "Pages occupied by compressor",
+  ].map((name) => new RegExp(`${name}:\\s+(?<pages>\\d+)`, "u").exec(vmStat)?.groups?.pages);
+
   const compressions = /Compressions:\s+(?<count>\d+)/u.exec(vmStat)?.groups?.count;
 
   return {
@@ -90,5 +98,9 @@ export function readMemoryCounters(): MemoryCounters {
     compressions: compressions ? Number(compressions) : undefined,
     pageBytes: pageSize || undefined,
     swapGb: swapUsedMb ? (Number(swapUsedMb) * MEGABYTE) / GIGABYTE : undefined,
+    usedGb:
+      anonymous && wired && compressor && pageSize
+        ? ((Number(anonymous) + Number(wired) + Number(compressor)) * pageSize) / GIGABYTE
+        : undefined,
   };
 }

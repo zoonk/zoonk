@@ -113,6 +113,7 @@ fun ProfileScreen(
 
                     form != null -> {
                         Profile(app, form)
+                        PasskeysSection(app, signedIn)
                     }
 
                     else -> {}

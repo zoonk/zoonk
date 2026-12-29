@@ -8,28 +8,28 @@ import {
 import { type EmailOTPStorage, createEmailOTPPlugin } from "./email-otp-plugin";
 import { baseAuthConfig, baseAuthPlugins } from "./server";
 
-export function createEmailDeletionReauthentication({
+export function createEmailReauthentication({
   rateLimit,
   storeOTP,
 }: {
   rateLimit: NonNullable<BetterAuthOptions["rateLimit"]>;
   storeOTP: EmailOTPStorage;
 }) {
-  const emailDeletionAuth = betterAuth({
+  const reauthentication = betterAuth({
     ...baseAuthConfig,
     plugins: [...baseAuthPlugins, createEmailOTPPlugin({ disableSignUp: true, storeOTP })],
     rateLimit,
   });
 
   /** Throws `AccountDeletionEmailMismatchError` when the verified email belongs to another account. */
-  return async function reauthorizeEmailForAccountDeletion({
+  return async function reauthorizeEmail({
     credentials,
     expectedUserId,
   }: {
     credentials: EmailAccountDeletionCredentials;
     expectedUserId: string;
   }) {
-    const session = await emailDeletionAuth.api.signInEmailOTP({ body: credentials });
+    const session = await reauthentication.api.signInEmailOTP({ body: credentials });
 
     if (session.user.id !== expectedUserId) {
       await db.delete(tables.sessions).where(eq(tables.sessions.token, session.token));

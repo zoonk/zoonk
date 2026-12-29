@@ -1,5 +1,5 @@
 import "server-only";
-import { satoriFonts } from "@zoonk/core/images/satori-fonts";
+import { SATORI_TITLE_WEIGHT, satoriFonts } from "@zoonk/core/images/satori-fonts";
 import { countEms, getOpenGraphTextSize } from "@zoonk/learner-web/lib/open-graph/text-size";
 import {
   getOpenGraphText,
@@ -9,7 +9,6 @@ import { ImageResponse } from "next/og";
 import { type ReactNode } from "react";
 import { truncateCatalogImageText } from "./catalog-opengraph-description";
 import { OpenGraphLogo } from "./open-graph-logo";
-import { getOpenGraphTitleWeight } from "./open-graph-title-weight";
 import { PAPER_COLORS } from "./paper-palette";
 import { type OWN_PICTURES_RENDERER, SHARE_CARD_SIZE } from "./share-card-image";
 import { getRenderableImageSrc } from "./share-card-image-src";
@@ -266,7 +265,7 @@ function ShareCardLayout({ art, language, lead, title, tone }: ShareCardText & {
               display: "flex",
               flexDirection: "column",
               fontSize: getTitleFontSize({ hasLead: Boolean(lead), language, title }),
-              fontWeight: getOpenGraphTitleWeight(`${title.lead}${title.accent ?? ""}`),
+              fontWeight: SATORI_TITLE_WEIGHT,
               letterSpacing: "-0.05em",
               lineHeight: TITLE_LINE_HEIGHT,
             }}

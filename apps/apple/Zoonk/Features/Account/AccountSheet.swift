@@ -65,6 +65,23 @@ private struct AccountDeletionDestination: Hashable {
   let subscription: AccountSubscription?
 }
 
+/// The passkey a new account is offered once its name is saved.
+private struct PasskeyOffer {
+  enum Step {
+    /// Finding out whether to offer it, with the name's page still on screen.
+    case deciding
+    case offered
+    /// A sheet that closes after signing in keeps the offer on screen while it goes.
+    case answered
+  }
+
+  /// A slow connection never keeps a new account from the app for an offer.
+  static let wait = Duration.seconds(5)
+
+  let accountID: String
+  var step = Step.deciding
+}
+
 /// Changing the view tree when the session ends would discard the deletion result.
 private struct AccountSheetSizing: PresentationSizing {
   let showsHub: Bool
@@ -88,12 +105,14 @@ struct AccountSheet: View {
 
   @Environment(\.dismiss) private var dismiss
   @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(PasskeysStore.self) private var passkeys
   @Environment(SessionStore.self) private var session
   @State private var isFeedbackPresented = false
   @State private var isPlainFeedbackPresented = false
   @State private var path = [AccountDestination]()
   @State private var isBeside = false
   @State private var opensAt: AccountDestination?
+  @State private var passkeyOffer: PasskeyOffer?
   @State private var signingOut = VisitRequest<AccountFailure>()
 
   /// `page` opens over the hub as if picked there, so back leads to the hub.
@@ -119,7 +138,7 @@ struct AccountSheet: View {
           }
         }
         .toolbar {
-          if !isBeside, !requiresProfileSetup {
+          if !isBeside, !isSettingUp {
             ToolbarItem(placement: .topBarTrailing) {
               closeButton
             }
@@ -161,9 +180,9 @@ struct AccountSheet: View {
 
       openDefaultSectionBeside()
     }
-    .interactiveDismissDisabled(requiresProfileSetup)
+    .interactiveDismissDisabled(isSettingUp)
     .presentationDetents([.large])
-    .presentationDragIndicator(requiresProfileSetup ? .hidden : .visible)
+    .presentationDragIndicator(isSettingUp ? .hidden : .visible)
     .presentationSizing(AccountSheetSizing(showsHub: isShowingHub))
     .helpSheet(isPresented: $isFeedbackPresented)
     .feedbackSheet(
@@ -191,7 +210,7 @@ struct AccountSheet: View {
   /// A visitor has the settings that need no account, as on main.
   private var isShowingHub: Bool {
     switch session.state {
-    case .signedIn(let account): isGuest ? !signsIn : !account.needsProfileSetup
+    case .signedIn: isGuest ? !signsIn : !isSettingUp
     case .signedOut: !signsIn
     case .restoring, .unavailable: false
     }
@@ -291,7 +310,7 @@ struct AccountSheet: View {
   private var isSignedInForGood: Bool? {
     switch session.state {
     case .restoring, .unavailable: nil
-    case .signedIn(let account): !isGuest && !account.needsProfileSetup
+    case .signedIn: !isGuest && !isSettingUp
     case .signedOut: false
     }
   }
@@ -313,12 +332,30 @@ struct AccountSheet: View {
     learner.summary.value?.identity.isAnonymous == true
   }
 
-  private var requiresProfileSetup: Bool {
+  private var isSettingUp: Bool {
     guard case .signedIn(let account) = session.state, !isGuest else {
       return false
     }
 
-    return account.needsProfileSetup
+    let step = offerStep(for: account)
+    return account.needsProfileSetup || step == .deciding || step == .offered
+  }
+
+  private func offerStep(for account: CurrentAccount) -> PasskeyOffer.Step? {
+    passkeyOffer?.accountID == account.user.id ? passkeyOffer?.step : nil
+  }
+
+  private func decideOffer(for account: CurrentAccount) async {
+    passkeyOffer = PasskeyOffer(accountID: account.user.id)
+    let mayOffer = await within(PasskeyOffer.wait) { [passkeys] in
+      await passkeys.mayOffer(with: PasskeyPrompt())
+    }
+
+    if mayOffer == true {
+      passkeyOffer?.step = .offered
+    } else {
+      passkeyOffer = nil
+    }
   }
 
   @ViewBuilder
@@ -335,9 +372,15 @@ struct AccountSheet: View {
       settingsHub(account: nil, sectionOpen: sectionOpen)
     case .signedIn(let account):
       // A guest's anonymous account has no name to set up: the hub offers "Create a free account".
-      if account.needsProfileSetup, !isGuest {
-        ProfileEditorView(account: account, isRequiredSetup: true)
-          .id(account.user.id)
+      let step = isGuest ? nil : offerStep(for: account)
+
+      if (account.needsProfileSetup && !isGuest) || step == .deciding {
+        ProfileEditorView(account: account, isRequiredSetup: true) {
+          await decideOffer(for: account)
+        }
+        .id(account.user.id)
+      } else if step == .offered || (step == .answered && signsIn) {
+        PasskeyOfferView { passkeyOffer?.step = .answered }
       } else {
         settingsHub(account: account, sectionOpen: sectionOpen)
       }

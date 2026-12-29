@@ -1,7 +1,7 @@
 "use client";
 
 import { AccountActions, AccountContent } from "@/components/account/account-frame";
-import { FirstPasskey, type PasskeyStepParts } from "@/components/passkeys/first-passkey";
+import { PasskeySetup, type PasskeyStepParts } from "@/components/passkeys/passkey-setup";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { needsCodeForPasskey } from "@zoonk/auth/passkeys/passkey-client";
 import { sendEmailCode } from "@zoonk/core/auth/hooks/use-email-code";
@@ -154,7 +154,7 @@ export function ApprovalFlow({
 
   if (setup) {
     return (
-      <FirstPasskey
+      <PasskeySetup
         needsCode={setup.needsCode}
         onAdded={() => {
           setCanSign(true);
@@ -163,6 +163,7 @@ export function ApprovalFlow({
         onCancel={() => setSetup(null)}
         parts={PAGE_PARTS}
         person={person}
+        use={t("You’ll use it on zoonk.com to approve changes.")}
       />
     );
   }

@@ -54,7 +54,8 @@ function useCodeWords() {
   return { checking, sending };
 }
 
-function EmailCode({
+/** Entering the code already on its way to `email`, which logs in again and proves it's them. */
+export function PasskeyEmailCode({
   email,
   onCancel,
   onSignedIn,
@@ -78,9 +79,7 @@ function EmailCode({
         <div className="flex flex-col gap-3">
           <MailIcon aria-hidden="true" className="size-5" />
           <Title>{t("Check your email")}</Title>
-          <p className="wrap-anywhere">
-            {t("To set up a passkey, enter the code we sent to {email}.", { email })}
-          </p>
+          <p className="wrap-anywhere">{t("Enter the code we sent to {email}.", { email })}</p>
         </div>
 
         <div className="flex flex-col gap-2">
@@ -158,12 +157,14 @@ function CreatePasskey({
   onCodeSent,
   parts: { Actions, Content, Title },
   person,
+  use,
 }: {
   onAdded: () => void;
   onCancel: () => void;
   onCodeSent: () => void;
   parts: PasskeyStepParts;
   person: Person;
+  use: React.ReactNode;
 }) {
   const t = useExtracted("passkeys");
   const [problem, setProblem] = useState<string | null>(null);
@@ -175,14 +176,14 @@ function CreatePasskey({
     startTransition(async () => {
       const { data: added } = await safeAsync(() => untilNavigation(addPasskey()));
 
-      if (added === LEFT || (added && added.status === "cancelled")) {
+      if (added === LEFT || added === "cancelled") {
         return;
       }
 
-      if (added?.status === "added") {
+      if (added === "added") {
         await safeAsync(refreshPasskeysAction);
         onAdded();
-      } else if (added?.status === "codeNeeded") {
+      } else if (added === "codeNeeded") {
         const { data: sent } = await safeAsync(() => sendEmailCode(person.email));
 
         if (sent === "sent") {
@@ -195,7 +196,11 @@ function CreatePasskey({
           );
         }
       } else {
-        setProblem(t("That didn’t work. Try again."));
+        setProblem(
+          added === "outdated"
+            ? t("Update this browser to add a passkey.")
+            : t("That didn’t work. Try again."),
+        );
       }
     });
   };
@@ -216,7 +221,7 @@ function CreatePasskey({
           </p>
         </div>
 
-        <p>{t("You’ll use it on zoonk.com to approve changes.")}</p>
+        <p>{use}</p>
       </Content>
 
       <Actions note={problem && <InputError role="alert">{problem}</InputError>}>
@@ -232,22 +237,25 @@ function CreatePasskey({
 }
 
 /**
- * An account's first passkey: the code already on its way to their email, then the passkey itself.
- * Whoever opens this sends the code first (`sendEmailCode`), from the person's own press, unless they
- * just signed in with one (`needsCodeForPasskey`).
+ * Adding a passkey a code confirms: the code already on its way to their email, then the passkey
+ * itself. Whoever opens this sends the code first (`sendEmailCode`), from the person's own press,
+ * unless they just logged in with one (`needsCodeForPasskey`).
  */
-export function FirstPasskey({
+export function PasskeySetup({
   needsCode = true,
   onAdded,
   onCancel,
   parts,
   person,
+  use,
 }: {
   needsCode?: boolean;
   onAdded: () => void;
   onCancel: () => void;
   parts: PasskeyStepParts;
   person: Person;
+  /** What the passkey will do for them. */
+  use: React.ReactNode;
 }) {
   const [hasCode, setHasCode] = useState(!needsCode);
 
@@ -258,9 +266,10 @@ export function FirstPasskey({
       onCodeSent={() => setHasCode(false)}
       parts={parts}
       person={person}
+      use={use}
     />
   ) : (
-    <EmailCode
+    <PasskeyEmailCode
       email={person.email}
       onCancel={onCancel}
       onSignedIn={() => setHasCode(true)}

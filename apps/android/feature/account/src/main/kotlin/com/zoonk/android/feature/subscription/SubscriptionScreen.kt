@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.subscription
 
-import android.app.Activity
 import android.content.Context
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
@@ -25,7 +24,6 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -73,7 +71,9 @@ import com.zoonk.android.navigation.AppLink
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
+import com.zoonk.android.ui.HostSheets
 import com.zoonk.android.ui.OnVisitEnd
+import com.zoonk.android.ui.SheetWindow
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonIcon
@@ -108,8 +108,6 @@ import com.zoonk.api.models.StripeSubscriptionCancellation.State
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.util.Currency
@@ -905,24 +903,11 @@ private val CARD_ROW_GAP = 16.dp
 /** Starts a Plus checkout for [period] on Play's sheet; null where no activity can host it. */
 @Composable
 internal fun rememberCheckout(subscriptions: SubscriptionStore): ((BillingPeriod) -> Unit)? {
-    val activity = LocalActivity.current ?: return null
+    LocalActivity.current ?: return null
     val checkout = viewModel { Checkout(subscriptions) }
-    DisposableEffect(checkout, activity) { onDispose(checkout.show(activity)) }
+    HostSheets(checkout.window)
     OnVisitEnd(checkout, onEnd = checkout::endVisit)
     return checkout::buy
-}
-
-/** Play's sheets open on the window shown when they open: a width change, a fold or a rotation replaces the one shown before. */
-internal open class PlayWindow : ViewModel() {
-    private val host = MutableStateFlow<Activity?>(null)
-
-    /** [activity] hosts Play's sheet until the returned call, when its screen goes. */
-    fun show(activity: Activity): () -> Unit {
-        host.value = activity
-        return { host.compareAndSet(activity, null) }
-    }
-
-    protected suspend fun shown(): Activity = host.filterNotNull().first()
 }
 
 /**
@@ -931,11 +916,12 @@ internal open class PlayWindow : ViewModel() {
  */
 internal class Checkout(
     private val subscriptions: SubscriptionStore,
-) : PlayWindow() {
+) : ViewModel() {
+    val window = SheetWindow()
     private var buying: Job? = null
 
     fun buy(period: BillingPeriod) {
-        buying = viewModelScope.launch { subscriptions.buy(::shown, period) }
+        buying = viewModelScope.launch { subscriptions.buy(window::shown, period) }
     }
 
     /** The learner left: a checkout not yet on Play's sheet ends, and what it led to is gone on their return. */
@@ -957,7 +943,7 @@ internal class PlusChangeControl(
 internal fun rememberPlusChange(subscriptions: SubscriptionStore): PlusChangeControl? {
     val activity = LocalActivity.current ?: return null
     val changes = viewModel { PlusChanges(subscriptions) }
-    DisposableEffect(changes, activity) { onDispose(changes.show(activity)) }
+    HostSheets(changes.window)
     VisitOf(changes.visit)
     ActOn(changes.playPage) { openPlaySubscription(activity) }
     val change by subscriptions.plusChange.collectShown()
@@ -968,7 +954,8 @@ internal fun rememberPlusChange(subscriptions: SubscriptionStore): PlusChangeCon
 /** Opens Play's dialog for a change; where Play can't make it here, the visit that asked opens Play's page for Plus instead. */
 internal class PlusChanges(
     private val subscriptions: SubscriptionStore,
-) : PlayWindow() {
+) : ViewModel() {
+    val window = SheetWindow()
     private var changingJob: Job? = null
 
     /** Leaving ends a change that hasn't reached Play's dialog; one already open answers through Play's purchase update. */
@@ -984,7 +971,7 @@ internal class PlusChanges(
         changingJob =
             viewModelScope.launch {
                 try {
-                    if (subscriptions.change(::shown, change) == PlusChangeOutcome.Unavailable) playPage.send(started, PlayPage)
+                    if (subscriptions.change(window::shown, change) == PlusChangeOutcome.Unavailable) playPage.send(started, PlayPage)
                 } finally {
                     changing.value = false
                 }

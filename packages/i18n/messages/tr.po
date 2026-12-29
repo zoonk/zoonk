@@ -158,11 +158,6 @@ msgctxt "1SlIW3"
 msgid "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under {arg1} until you review every topic once."
 msgstr "Sınavda her branş, kendi ağırlığı kadar hesaba katılır. Üzerinde daha çok çalışıp daha iyi cevaplar verdikçe değeri artar; her konuyu bir kez gözden geçirene kadar {arg1} değerine ulaşmaz."
 
-#. Generic email verification code delivery failure
-msgctxt "1_c0VN"
-msgid "We couldn’t send the code. Try again or email hello@zoonk.com."
-msgstr "Kodu gönderemedik. Tekrar dene veya hello@zoonk.com adresine e-posta gönder."
-
 msgctxt "1tKzie"
 msgid "Plus can’t be bought on this device right now. Make sure Google Play is installed and signed in."
 msgstr "Şu anda bu cihazdan Plus satın alınamıyor. Google Play’in yüklü olduğundan ve Google Play’de oturum açtığından emin ol."
@@ -185,6 +180,11 @@ msgstr "Konuşma pratiği için Plus’a göre daha az sohbet"
 msgctxt "2L0HS4"
 msgid "Go to today’s practice"
 msgstr "Bugünkü pratiğe git"
+
+#. Shown after someone taps “Log in with passkey” on a phone or tablet that holds none for Zoonk.
+msgctxt "2NvhO_"
+msgid "This device has no passkey for Zoonk. Log in another way."
+msgstr "Bu cihazda Zoonk için geçiş anahtarı yok. Başka bir yöntemle giriş yap."
 
 msgctxt "2SkYI9"
 msgid "More speaking practice calls"
@@ -2068,11 +2068,6 @@ msgctxt "aRqFWD"
 msgid "Create a free account to ask questions"
 msgstr "Soru sormak için ücretsiz bir hesap oluştur"
 
-#. Account deletion verification code field label
-msgctxt "aXZVew"
-msgid "Verification code"
-msgstr "Doğrulama kodu"
-
 #. A written part of the exam, such as the essay, that the Focus test can't ask about
 #. Parts of the exam the Focus test's questions can't ask about, such as the essay.
 msgctxt "a_ylNW"
@@ -2398,8 +2393,7 @@ msgctxt "fP0OvU"
 msgid "Allow the microphone in Settings."
 msgstr "Ayarlar’dan mikrofon erişimine izin ver."
 
-#. Placeholder for the account deletion verification code
-#. Placeholder for the email sign-in code
+#. Placeholder for the code we emailed
 msgctxt "fUIFSX"
 msgid "6-digit code"
 msgstr "6 haneli kod"

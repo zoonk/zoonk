@@ -2,8 +2,8 @@ import { getDevelopmentTrustedOrigins } from "@zoonk/utils/origin";
 import { betterAuth } from "better-auth/minimal";
 import { oneTimeToken } from "better-auth/plugins";
 import { SHARED_IP_SIGN_IN_RATE_LIMIT } from "./config";
-import { createEmailDeletionReauthentication } from "./email-deletion-reauthentication";
 import { createEmailOTPPlugin } from "./email-otp-plugin";
+import { createEmailReauthentication } from "./email-reauthentication";
 import { nextCookiesPlugin } from "./plugins/next-cookies";
 import { sessionHintPlugin } from "./plugins/session-hint";
 import {
@@ -61,7 +61,7 @@ export const auth = betterAuth({
 });
 
 /** Next's E2E alias replaces the package root with this module, so it mirrors the production export. */
-export const reauthorizeEmailForAccountDeletion = createEmailDeletionReauthentication({
+export const reauthorizeEmail = createEmailReauthentication({
   rateLimit: { enabled: false },
   storeOTP: "plain",
 });
