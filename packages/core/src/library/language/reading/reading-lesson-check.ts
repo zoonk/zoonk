@@ -1,5 +1,6 @@
 import {
   type PublishedAlphabetLesson,
+  type ReadingWord,
   listAlphabetScreens,
 } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import { type CheckLessonQualityParams } from "@zoonk/ai/tasks/quality/lesson-quality-check";
@@ -28,14 +29,16 @@ export function toReadingLessonCheck({
   learnerLanguage,
   lesson,
   targetLanguage,
+  words,
 }: {
   learnerLanguage: string;
   lesson: PublishedAlphabetLesson;
   targetLanguage: string;
+  words: readonly ReadingWord[];
 }): ReadingLessonCheck {
   return {
     activityTemplates: [],
-    alphabet: true,
+    alphabet: { words },
     chapterTitle: lesson.title,
     country: null,
     courseTitle: getLanguageName({ targetLanguage, userLanguage: "en" }),

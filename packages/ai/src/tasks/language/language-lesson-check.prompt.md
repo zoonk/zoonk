@@ -16,7 +16,7 @@ Report only these in `issues`:
 - The cue asks for something the answer doesn't say, leaves out something it says, or gets a detail wrong. A name or a courtesy the learner could leave out isn't missing from the cue.
 - The answer can be copied from the cue or a line in the thread, even as part of a longer line. When both languages are the same, the cue must describe the intent in other words. Giving back a greeting, a goodbye or an introduction with one's own name in it ("Hi, I'm Ben", "Hi, I'm Mia") is how people talk, never a copy to report.
 - Two people part right after giving their names, with nothing in the cue saying that time has passed. The fix is a cue that says it's later.
-- A reply doesn't fit the exchange, their next line ignores what the learner just said, or their final line and the learner's reply leave the matter open.
+- A reply doesn't fit the exchange or turns the learner's own answer into a question ("On the way to Berlin?", to somebody who asked where they were), their next line ignores what the learner just said, or their final line and the learner's reply leave the matter open.
 - The bank builds a reply that says something else and still meets the cue. Quote it using only available tiles, each at most as often as shown. A greeting or a thank-you added to the answer isn't something else. The fix names the extra tile to leave out, never words to add to the cue.
 
 11. A line nobody would say. Read every line the learner builds, hears, says or writes, the tip's, and what the other person says in a chat, as one person speaking in one breath to somebody at one moment. Report one that joins phrases from different moments ("Goodbye, I'm Ana", "I'm Marko. Bye, Ana!", "I'm well. Excuse me"), gives a question back in words that language wouldn't use for it, puts them in an order nobody says or answers nothing, however correct each half is. The fix is a line that person would say then: often one of the two phrases alone, or with the other person's name.
@@ -24,9 +24,14 @@ Report only these in `issues`:
 
 {{#first}}
 13. A phrase for friends. These lessons open the course, and the two people have only just met: both speak as adults there do to a stranger, in the polite form wherever {{TARGET_LANGUAGE}} has one. Report a line, theirs or the learner's, in a form kept for friends, family or children, a first name said where people would never call a stranger by it, and a note, tip or explanation that teaches the friendly form.
-
-A newcomer reads every word the other person says here, so the correct version you give for one of their turns has at most {{MAX_THEIR_WORDS}} words, with one short phrase nobody taught at most ("I have to go. Goodbye, Ana").
 {{/first}}
+{{#shortTurns}}
+
+A newcomer reads every word the other person says here, so the correct version you give for one of their turns has at most {{MAX_THEIR_WORDS}} words{{#first}}, with one short phrase nobody taught at most ("I have to go. Goodbye, Ana"){{/first}}.
+{{/shortTurns}}
+{{#proficient}}
+13. A blank that tests nothing. This learner speaks the language well, so a wrong option has to be a word they'd weigh: one that fits the blank by its grammar and is close to the answer in meaning or register. Report a blank whose wrong options fall at a glance ("medizinische" and "kulinarische" beside "indirekte" for a kind of criticism, or a word the grammar around the blank can't take). The fix names two or three to put there instead, each plainly wrong for what the sentence says, with the sentence changed when it has to rule them out.
+{{/proficient}}
 {{#unshownForms}}
 {{#first}}14{{/first}}{{^first}}13{{/first}}. A word a beginner is asked to produce before anyone showed it to them. `UNSHOWN_FORMS` lists, for each line the learner builds, says or writes, the forms code found on no card or tip of this lesson and in no earlier lesson of its chapter. Report each one a beginner couldn't be expected to know, on the screen that asks for it, with a fix that takes it out of the line or teaches it. Leave out what they'd get anyway: a word that looks and means the same in {{LEARNER_LANGUAGE}}, a proper name, a number or an ending the tip has just taught them to build.
 {{/unshownForms}}

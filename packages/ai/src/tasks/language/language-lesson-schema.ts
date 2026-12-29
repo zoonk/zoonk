@@ -143,9 +143,12 @@ function buildConversationSchema(
   return conversationSchema.extend({ turns: z.array(turn).min(min).max(max) });
 }
 
-function buildWordsSchema({ romanize }: LessonShape) {
+function buildWordsSchema({ picksWrongOptions, romanize }: LessonShape) {
+  const { pronunciation } = wordSchema.shape;
+
   const word = wordSchema
     .required({ readingIpa: true, use: true })
+    .extend({ pronunciation: picksWrongOptions ? pronunciation.unwrap() : pronunciation })
     .omit({ alsoRight: true, distractors: true, ...(romanize ? {} : { romanization: true }) });
 
   return z.array(word).min(2);

@@ -22,6 +22,8 @@ import { publishReadingLesson } from "../lessons/publish-reading-lesson";
 import { readingReviewWorkflow } from "./reading-review-workflow";
 import * as reviewSteps from "./steps/reading-review-steps";
 
+const WORDS = [{ romanization: "khorosho", translation: "bem", word: "хорошо" }];
+
 const SILENT_H = { problem: "The h of “hora” is silent.", screen: 2 } as const;
 
 const X_CARD = 2;
@@ -128,9 +130,7 @@ describe(readingReviewWorkflow, () => {
     async (outcome) => {
       const { lessonId } = await publishCyrillic();
 
-      vi.mocked(checkLessonQuality)
-        .mockResolvedValueOnce(review([SILENT_H]))
-        .mockResolvedValue(review([]));
+      vi.mocked(checkLessonQuality).mockResolvedValue(review([SILENT_H]));
 
       fixX({ audioText: "хо", pronunciation: "Como o r de “rato”, mais áspero; ouça хо (kho)." });
       const publish = reviewSteps.publishReadingFixStep;
@@ -160,7 +160,7 @@ describe(readingReviewWorkflow, () => {
           return publish(input);
         });
 
-      const run = readingReviewWorkflow({ lessonId, version: 1 });
+      const run = readingReviewWorkflow({ lessonId, version: 1, words: WORDS });
       const { data, error } = await safeAsync(() => run);
       const results = { committed: "Result lost", failed: "Save failed", lost: "replaced" };
 
@@ -178,7 +178,9 @@ describe(readingReviewWorkflow, () => {
 
     vi.mocked(checkLessonQuality).mockResolvedValue(review([]));
 
-    await expect(readingReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("passed");
+    await expect(readingReviewWorkflow({ lessonId, version: 1, words: WORDS })).resolves.toBe(
+      "passed",
+    );
 
     await expect(
       db.query.lessonQualityDecisions.findMany({ where: { lessonId, phase: "firstReview" } }),
@@ -186,7 +188,7 @@ describe(readingReviewWorkflow, () => {
 
     expect(checkLessonQuality).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
-        alphabet: true,
+        alphabet: { words: WORDS },
         courseTitle: "Russian",
         serviceTier: "flex",
         writerModel: "openai/gpt-6-luna",
@@ -203,31 +205,24 @@ describe(readingReviewWorkflow, () => {
   it("leaves a lesson whose reviewed version was replaced", async () => {
     const { lessonId } = await publishCyrillic();
 
-    await expect(readingReviewWorkflow({ lessonId, version: 2 })).resolves.toBe("replaced");
+    await expect(readingReviewWorkflow({ lessonId, version: 2, words: WORDS })).resolves.toBe(
+      "replaced",
+    );
+
     expect(checkLessonQuality).not.toHaveBeenCalled();
-  });
-
-  it("sets aside a fixed candidate that fails its second review before voicing", async () => {
-    const { lessonId } = await publishCyrillic();
-    vi.mocked(checkLessonQuality).mockResolvedValue(review([SILENT_H]));
-    fixX({ audioText: "хо", pronunciation: "Como o r de rato; ouça хо (kho)." });
-
-    await expect(readingReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("setAside");
-    expect(checkLessonQuality).toHaveBeenCalledTimes(2);
-    expect(voiceClipWithModel).not.toHaveBeenCalled();
   });
 
   it("publishes a fix of the flagged letter as the lesson's next version, re-voicing only its new audio", async () => {
     const { lessonId } = await publishCyrillic();
     const published = await readSteps(lessonId);
 
-    vi.mocked(checkLessonQuality)
-      .mockResolvedValueOnce(review([SILENT_H]))
-      .mockResolvedValue(review([]));
+    vi.mocked(checkLessonQuality).mockResolvedValue(review([SILENT_H]));
 
     fixX({ audioText: "хо", pronunciation: "Como o r de “rato”, mais áspero; ouça хо (kho)." });
 
-    await expect(readingReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("republished");
+    await expect(readingReviewWorkflow({ lessonId, version: 1, words: WORDS })).resolves.toBe(
+      "republished",
+    );
 
     expect(fixAlphabetLesson).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
@@ -240,6 +235,7 @@ describe(readingReviewWorkflow, () => {
         ],
         serviceTier: "flex",
         targetLanguage: "ru",
+        words: WORDS,
       }),
     );
 
@@ -284,16 +280,16 @@ describe(readingReviewWorkflow, () => {
 
     const corrected = { ...(card.content as object), pronunciation: "Como o r de “rato”." };
 
-    vi.mocked(checkLessonQuality)
-      .mockResolvedValueOnce(review([SILENT_H]))
-      .mockResolvedValue(review([]));
+    vi.mocked(checkLessonQuality).mockResolvedValue(review([SILENT_H]));
 
     vi.mocked(fixAlphabetLesson).mockImplementation(async ({ lesson }) => {
       await db.update(tables.steps).set({ content: corrected }).where(eq(tables.steps.id, card.id));
-      return taskResult(lesson, { model: "openai/gpt-6-luna" });
+      return taskResult({ ...lesson, title: "Letras russas" }, { model: "openai/gpt-6-luna" });
     });
 
-    await expect(readingReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("replaced");
+    await expect(readingReviewWorkflow({ lessonId, version: 1, words: WORDS })).resolves.toBe(
+      "replaced",
+    );
 
     const [lesson, steps] = await Promise.all([
       db.query.lessons.findFirst({ where: { id: lessonId } }).then(foundRow),
@@ -314,17 +310,18 @@ describe(readingReviewWorkflow, () => {
       title: "Quatro letras russas",
     };
 
-    vi.mocked(checkLessonQuality)
-      .mockResolvedValueOnce(
-        review([{ problem: "The title promises more letters.", screen: null }]),
-      )
-      .mockResolvedValue(review([]));
+    vi.mocked(checkLessonQuality).mockResolvedValue(
+      review([{ problem: "The title promises more letters.", screen: null }]),
+    );
 
     vi.mocked(fixAlphabetLesson).mockImplementation(async ({ lesson }) =>
       taskResult({ ...lesson, ...words }),
     );
 
-    await expect(readingReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("republished");
+    await expect(readingReviewWorkflow({ lessonId, version: 1, words: WORDS })).resolves.toBe(
+      "republished",
+    );
+
     expect(voiceClipWithModel).not.toHaveBeenCalled();
 
     const [lesson, steps] = await Promise.all([
@@ -342,36 +339,35 @@ describe(readingReviewWorkflow, () => {
     );
   });
 
-  it("takes a wrong lesson out of play when its fix leaves the flagged letter as it was", async () => {
+  it("keeps a lesson its writer finds right after all", async () => {
     const { lessonId } = await publishCyrillic();
 
-    vi.mocked(checkLessonQuality)
-      .mockResolvedValueOnce(review([SILENT_H]))
-      .mockResolvedValue(review([]));
+    vi.mocked(checkLessonQuality).mockResolvedValue(review([SILENT_H]));
 
     vi.mocked(fixAlphabetLesson).mockImplementation(async ({ lesson }) =>
       taskResult(lesson, { model: "openai/gpt-6-luna" }),
     );
 
-    await expect(readingReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("setAside");
+    await expect(readingReviewWorkflow({ lessonId, version: 1, words: WORDS })).resolves.toBe(
+      "passed",
+    );
 
+    const lesson = foundRow(await db.query.lessons.findFirst({ where: { id: lessonId } }));
+
+    expect(lesson).toMatchObject({ contentStatus: "completed", setAsideAt: null });
     expect(voiceClipWithModel).not.toHaveBeenCalled();
-
-    await expectSetAside(lessonId);
   });
 
   it("takes a wrong lesson out of play when its fix can't be voiced", async () => {
     const { lessonId } = await publishCyrillic();
 
-    vi.mocked(checkLessonQuality)
-      .mockResolvedValueOnce(review([SILENT_H]))
-      .mockResolvedValue(review([]));
+    vi.mocked(checkLessonQuality).mockResolvedValue(review([SILENT_H]));
 
     fixX({ audioText: "хо", pronunciation: "Como o r de “rato”, mais áspero; ouça хо (kho)." });
 
     vi.mocked(voiceClipWithModel).mockResolvedValue({ reason: "TTS failed", status: "rejected" });
 
-    await expect(readingReviewWorkflow({ lessonId, version: 1 })).rejects.toThrow();
+    await expect(readingReviewWorkflow({ lessonId, version: 1, words: WORDS })).rejects.toThrow();
 
     await expectSetAside(lessonId);
   });
@@ -379,13 +375,13 @@ describe(readingReviewWorkflow, () => {
   it("takes a wrong lesson out of play when its fix fails the lesson's checks", async () => {
     const { lessonId } = await publishCyrillic();
 
-    vi.mocked(checkLessonQuality)
-      .mockResolvedValueOnce(review([SILENT_H]))
-      .mockResolvedValue(review([]));
+    vi.mocked(checkLessonQuality).mockResolvedValue(review([SILENT_H]));
 
     fixX({ pronunciation: "Como o r de “rato”; ouça ха (kha).", readingAid: "  " });
 
-    await expect(readingReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("setAside");
+    await expect(readingReviewWorkflow({ lessonId, version: 1, words: WORDS })).resolves.toBe(
+      "setAside",
+    );
 
     expect(voiceClipWithModel).not.toHaveBeenCalled();
 

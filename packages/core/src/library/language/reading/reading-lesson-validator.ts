@@ -1,10 +1,5 @@
-import { isDeepStrictEqual } from "node:util";
-import {
-  type PublishedAlphabetLesson,
-  pickWholeLesson,
-} from "@zoonk/ai/tasks/language/alphabet-lesson";
+import { type PublishedAlphabetLesson } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import { getScript, hasLatinLetter } from "@zoonk/utils/languages";
-import { matchingScreenIndexes } from "../../quality/lesson-review-problems";
 import { buildReadingLessonSteps } from "./reading-lesson-steps";
 
 export type ReadingCheck = { passed: boolean; problem: string };
@@ -109,44 +104,22 @@ export function checkReadingLesson({
   ];
 }
 
-function reviewScreens(content: PublishedAlphabetLesson) {
-  return buildReadingLessonSteps({ audioUrls: new Map(), content }).filter(
-    (step) => step.kind === "explanation" || step.kind === "alphabet",
-  );
-}
-
 /**
- * A fix passes when it changed every part a problem names and the fixed lesson passes its checks.
+ * What a fix has to pass: every check the lesson it replaces passes. Learners already read the rest
+ * as it is, so it's no reason to lose a lesson the fix made better.
  */
 export function checkReadingFix({
   fixed,
   lesson,
-  problems,
   targetLanguage,
 }: {
   fixed: PublishedAlphabetLesson;
   lesson: PublishedAlphabetLesson;
-  problems: readonly { screen: number | null }[];
   targetLanguage: string;
 }): ReadingCheck[] {
-  const before = reviewScreens(lesson);
-  const after = reviewScreens(fixed);
+  const before = checkReadingLesson({ lesson, targetLanguage });
 
-  return [
-    ...problems.map(({ screen }) =>
-      screen === null
-        ? {
-            passed: !isDeepStrictEqual(pickWholeLesson(lesson), pickWholeLesson(fixed)),
-            problem: "The whole lesson wasn't changed.",
-          }
-        : {
-            passed:
-              before[screen] !== undefined &&
-              after[screen] !== undefined &&
-              matchingScreenIndexes({ from: before, screen, to: after }).length === 0,
-            problem: `Screen ${screen + 1} wasn't changed.`,
-          },
-    ),
-    ...checkReadingLesson({ lesson: fixed, targetLanguage }),
-  ];
+  return checkReadingLesson({ lesson: fixed, targetLanguage }).filter(
+    (_, index) => before[index]?.passed,
+  );
 }

@@ -82,55 +82,23 @@ describe(checkReadingLesson, () => {
   });
 });
 
-function checkFix(fixed: PublishedAlphabetLesson, screen: number | null, lesson = CYRILLIC) {
-  return failures(checkReadingFix({ fixed, lesson, problems: [{ screen }], targetLanguage: "ru" }));
+function checkFix(fixed: PublishedAlphabetLesson, lesson = CYRILLIC) {
+  return failures(checkReadingFix({ fixed, lesson, targetLanguage: "ru" }));
 }
 
 describe(checkReadingFix, () => {
-  it("rejects a fix that only swaps two flagged letters", () => {
-    const fixed = { ...CYRILLIC, letters: CYRILLIC.letters.toReversed() };
-    const problems = [{ screen: 1 }, { screen: 3 }];
-
-    expect(
-      failures(checkReadingFix({ fixed, lesson: CYRILLIC, problems, targetLanguage: "ru" })),
-    ).toStrictEqual(["Screen 2 wasn't changed.", "Screen 4 wasn't changed."]);
-  });
-
-  it("rejects changes that disappear when the screens are saved", () => {
-    const intro = [{ text: "— Read left to right.", title: "Direction" }];
-
-    expect(checkFix({ ...CYRILLIC, intro }, 0)).toStrictEqual(["Screen 1 wasn't changed."]);
-
-    expect(checkFix(withLetter(CYRILLIC, 0, { readingAid: " v " }), 1)).toStrictEqual([
-      "Screen 2 wasn't changed.",
-    ]);
-  });
-
-  it("accepts a rewrite of a repeated intro when the other copy stays put", () => {
-    const lesson = { ...CYRILLIC, intro: [...CYRILLIC.intro, ...CYRILLIC.intro] };
-    const intro = [...CYRILLIC.intro, { text: "Sound out each letter.", title: "Sounds" }];
-
-    expect(checkFix({ ...lesson, intro }, 1, lesson)).toStrictEqual([]);
-  });
-
-  it("accepts a fix to an intro screen, to a romanization alone or to the whole lesson's words", () => {
-    const intro = [{ text: "Read from left to right.", title: "Direction" }];
-
-    expect(checkFix({ ...CYRILLIC, intro }, 0)).toStrictEqual([]);
-    expect(checkFix(CYRILLIC, 3, withLetter(CYRILLIC, 2, { readingAid: "c" }))).toStrictEqual([]);
-    expect(checkFix({ ...CYRILLIC, canDo: "Read and say в, о, к." }, null)).toStrictEqual([]);
-  });
-
-  it("rejects a fix that leaves a flagged part as it was or breaks the lesson", () => {
-    expect(checkFix(withLetter(CYRILLIC, 1, { pronunciation: "Like o." }), 1)).toStrictEqual([
-      "Screen 2 wasn't changed.",
-    ]);
-
-    expect(checkFix(CYRILLIC, null)).toStrictEqual(["The whole lesson wasn't changed."]);
-
-    expect(checkFix(withLetter(CYRILLIC, 1, { readingAid: " " }), 2)).toStrictEqual([
+  it("rejects a fix that breaks what the lesson had right", () => {
+    expect(checkFix(withLetter(CYRILLIC, 1, { readingAid: " " }))).toStrictEqual([
       "A letter's romanization has no Latin letters.",
       "A screen was lost when the lesson's steps were built.",
     ]);
+  });
+
+  it("keeps a fix of a lesson that was published with a flaw of its own", () => {
+    const silent = withLetter(CYRILLIC, 0, { readingAid: "’" });
+    const canDo = "Read and say в, о, к.";
+
+    expect(checkRussian(silent)).toStrictEqual(["A letter's romanization has no Latin letters."]);
+    expect(checkFix({ ...silent, canDo }, silent)).toStrictEqual([]);
   });
 });

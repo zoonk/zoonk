@@ -12,7 +12,8 @@ export const wordSchema = z.object({
   word: z.string(),
   translation: z.string(),
   use: z.string().optional(),
-  pronunciation: z.string(),
+  /** Null from B1 up, but for a word whose spelling misleads someone who reads the language. */
+  pronunciation: z.string().nullable(),
   readingIpa: z.string().nullable().optional(),
   romanization: z.string().nullable(),
   tip: z.string().nullable(),
