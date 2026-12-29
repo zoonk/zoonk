@@ -138,7 +138,9 @@ private struct SkillTestStart: View {
                       Text(
                         "Write", tableName: "SkillTest", comment: "Writing part of a language test."
                       ),
-                      Text("\(words) words", tableName: "Essay", comment: "An answer's word count"))
+                      Text(
+                        "At least \(words) words", tableName: "SkillTest",
+                        comment: "Beside “Write”, before a test: how long the text has to be."))
                   }
                   part(
                     "mic",
@@ -158,9 +160,9 @@ private struct SkillTestStart: View {
                   Divider()
                 }
                 Toggle(isOn: $moreTime) {
-                  HStack {
+                  HStack(spacing: 12) {
                     if option.target.isLanguage {
-                      Image(systemName: "timer").accessibilityHidden(true)
+                      Image(systemName: "timer").frame(width: 22).accessibilityHidden(true)
                     }
                     Text(
                       "More time", tableName: "SkillTest",

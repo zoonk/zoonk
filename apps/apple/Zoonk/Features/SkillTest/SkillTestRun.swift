@@ -263,9 +263,15 @@ struct SkillTestRun: View {
         if count >= writing.words {
           Text("\(count) words", tableName: "Essay", comment: "An answer's word count")
         } else {
-          Text(
-            "\(count) of \(writing.words) words", tableName: "SkillTest",
-            comment: "Words written and the number needed.")
+          FactSegments(
+            [
+              String(
+                localized: "\(count) of at least \(writing.words) words", table: "SkillTest",
+                comment:
+                  "Under a text somebody writes in a test: how many words it has so far, and the fewest it needs."
+              ),
+              test.target.isLanguage ? test.target.name(nil) : nil,
+            ].compactMap(\.self))
         }
       }.typeStyle(.data).foregroundStyle(.mutedForeground)
     }.listMarginsPadding().readableColumn(640).bottomBar {
