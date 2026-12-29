@@ -51,6 +51,7 @@ export async function getResult(state: State): Promise<SkillTestResult | null> {
       goalId: null,
       passed: true,
       retryAt: null,
+      score: null,
       skillId: earned?.id ?? null,
       skills: [],
       testedAt: finishedAt.toISOString(),
@@ -59,6 +60,7 @@ export async function getResult(state: State): Promise<SkillTestResult | null> {
   }
 
   const target = targetOf(sitting);
+  const { right, skills } = scoreSitting(state);
 
   const history = await db.query.skillTests.findMany({
     columns: { finishedAt: true, id: true, key: true, kind: true, passed: true },
@@ -90,8 +92,12 @@ export async function getResult(state: State): Promise<SkillTestResult | null> {
     goalId: goal?.id ?? null,
     passed: false,
     retryAt: progress(history, target).retryAt,
+    score:
+      target.kind === "course"
+        ? { questions: sitting.asked, right, toPass: passRules.course }
+        : null,
     skillId: null,
-    skills: scoreSitting(state).skills,
+    skills,
     testedAt: null,
     topics: topics.filter((topic) => missed.has(topic.skillId)),
   };

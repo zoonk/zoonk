@@ -45,9 +45,11 @@ async function StartBody({ searchParams }: RouteProps) {
     return <TaskNotFound />;
   }
 
-  // Its clock is already running, so there's nothing left to choose here.
-  if (option.openId) {
-    redirect({ href: `/skill-test/${option.openId}`, locale: language });
+  // One whose clock is running has nothing left to choose, and one to try again later has what to learn first.
+  const sittingId = option.openId ?? option.failedId;
+
+  if (sittingId) {
+    redirect({ href: `/skill-test/${sittingId}`, locale: language });
   }
 
   return (

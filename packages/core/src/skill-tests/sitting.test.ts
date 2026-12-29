@@ -306,7 +306,11 @@ describe("skill tests", () => {
       await finishSkillTest(testId);
       const { result } = await read(testId);
 
-      expect(result).toMatchObject({ passed: false, topics: [{ skillId: skill.id }] });
+      expect(result).toMatchObject({
+        passed: false,
+        score: { questions: 24, right: 0, toPass: 20 },
+        topics: [{ skillId: skill.id }],
+      });
 
       return Math.round((Date.parse(result?.retryAt ?? "") - Date.now()) / MS_PER_DAY);
     };
@@ -314,10 +318,16 @@ describe("skill tests", () => {
     await expect(expire(id)).resolves.toBe(3);
     await expect(startSkillTest(input)).resolves.toStrictEqual({ status: "retryLater" });
 
+    const offered = { courseId: input.target.courseId, language: "en" };
+
+    await expect(listSkillTests(offered)).resolves.toMatchObject({ options: [{ failedId: id }] });
+
     await db
       .update(tables.skillTests)
       .set({ finishedAt: new Date(Date.now() - 4 * MS_PER_DAY) })
       .where(eq(tables.skillTests.id, id));
+
+    await expect(listSkillTests(offered)).resolves.toMatchObject({ options: [{ failedId: null }] });
 
     const nextId = await open(input);
     const next = foundRow(await db.query.skillTests.findFirst({ where: { id: nextId } }));

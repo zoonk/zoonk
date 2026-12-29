@@ -3,7 +3,6 @@
 import { type SkillTestOptions } from "@zoonk/core/skill-tests/skill-test-contract";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { DateLeaf } from "@zoonk/ui/components/date-leaf";
-import { MeterPart, MeterParts, MeterTick } from "@zoonk/ui/components/meter";
 import { Switch } from "@zoonk/ui/components/switch";
 import { formatMinutes } from "@zoonk/utils/duration";
 import { BookOpenIcon, type LucideIcon, MicIcon, PenLineIcon, TimerIcon } from "lucide-react";
@@ -24,6 +23,7 @@ import { useExamQuestionCount } from "../exam/use-exam-question-count";
 import { type GenerationRun } from "../generation/generation-run";
 import { GenerationWait } from "../generation/generation-wait";
 import { TaskFrame, TaskMainLink } from "../shell/task-frame";
+import { QuestionMeter } from "./question-meter";
 import { useSkillTestName } from "./skill-test-names";
 import { type SkillTestRefusal, StartActions } from "./skill-test-start-actions";
 import { type SkillTestOption } from "./skill-test-types";
@@ -62,21 +62,13 @@ function PartRow({
   );
 }
 
-/** A part for every question, and a notch where a pass is. Nothing is done yet, so nothing is blue. */
 function CourseSize({ questions, toPass }: { questions: number; toPass: number }) {
   const t = useExtracted();
   const toQuestions = useExamQuestionCount();
 
   return (
     <div className="border-border flex flex-col gap-3 border-b pb-5">
-      <div className="relative">
-        <MeterParts className="h-3">
-          {Array.from({ length: questions }, (_, index) => (
-            <MeterPart key={index} />
-          ))}
-        </MeterParts>
-        <MeterTick share={toPass / questions} />
-      </div>
+      <QuestionMeter questions={questions} toPass={toPass} />
       <div className="flex items-baseline justify-between gap-4 text-base">
         <span className="font-medium">{toQuestions(questions)}</span>
         <span className="text-muted-foreground">
@@ -105,7 +97,11 @@ function LanguageParts({ rules, words }: { rules: Rules; words: number }) {
       </PartRow>
       <PartRow icon={PenLineIcon} title={t("Write")}>
         <ListRowTrailing className="text-sm">
-          {t("{count, plural, one {# word} other {# words}}", { count: words })}
+          {t({
+            description: "Beside “Write”, before a test: how long the text has to be.",
+            message: "At least {count, plural, one {# word} other {# words}}",
+            values: { count: words },
+          })}
         </ListRowTrailing>
       </PartRow>
       <PartRow icon={MicIcon} title={t("Talk")}>
@@ -117,12 +113,19 @@ function LanguageParts({ rules, words }: { rules: Rules; words: number }) {
   );
 }
 
-/** Already passed, or before the next try's day: the date, and nothing to start. */
-function NotNow({ exitHref, option }: { exitHref: string; option: SkillTestOption }) {
+/** Already passed: the date, and nothing to start. */
+function AlreadyPassed({
+  exitHref,
+  option,
+  testedAt,
+}: {
+  exitHref: string;
+  option: SkillTestOption;
+  testedAt: string;
+}) {
   const t = useExtracted();
   const locale = useAppLocale();
   const { level, title } = useSkillTestName()(option);
-  const day = option.testedAt ?? option.retryAt;
 
   return (
     <TaskFrame
@@ -140,14 +143,10 @@ function NotNow({ exitHref, option }: { exitHref: string; option: SkillTestOptio
         <StepTitle className="max-w-full wrap-anywhere">
           {title} <span className="text-muted-foreground">{level}</span>
         </StepTitle>
-        {day && (
-          <div className="flex items-center gap-4" suppressHydrationWarning>
-            <DateLeaf isoDate={toLocalDay(day)} locale={locale} />
-            <span className="text-base font-medium">
-              {option.testedAt ? t("You passed") : t("Your next try")}
-            </span>
-          </div>
-        )}
+        <div className="flex items-center gap-4" suppressHydrationWarning>
+          <DateLeaf isoDate={toLocalDay(testedAt)} locale={locale} />
+          <span className="text-base font-medium">{t("You passed")}</span>
+        </div>
       </StepCard>
     </TaskFrame>
   );
@@ -181,10 +180,9 @@ export function SkillTestStart({
   const [hasMoreTime, setHasMoreTime] = useState(moreTime);
   const { level, title } = useSkillTestName()(option);
   const isLanguage = option.target.kind === "languageLevel";
-  const canStart = !option.testedAt && !option.retryAt;
 
-  if (!canStart) {
-    return <NotNow exitHref={exitHref} option={option} />;
+  if (option.testedAt) {
+    return <AlreadyPassed exitHref={exitHref} option={option} testedAt={option.testedAt} />;
   }
 
   return (
