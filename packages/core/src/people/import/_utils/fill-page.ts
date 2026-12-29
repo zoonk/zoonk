@@ -141,10 +141,15 @@ async function addProjects({
     return 0;
   }
 
+  const findRole = (placeName: string) => {
+    const key = toKey(fitTo(PAGE_TEXT_LIMITS.placeName, placeName));
+    return [...roles, ...page.profileRoles].find((role) => toKey(role.placeName) === key);
+  };
+
   const rows = projects.map(({ line, placeName, title, url }) => ({
     isShown,
     line: line && fitTo(PAGE_TEXT_LIMITS.projectLine, line),
-    roleId: roles.find((role) => role.placeName === placeName)?.id ?? null,
+    roleId: placeName ? findRole(placeName)?.id : null,
     title: fitTo(PAGE_TEXT_LIMITS.projectTitle, title),
     url: url && url.length <= PAGE_TEXT_LIMITS.url ? url : null,
   }));

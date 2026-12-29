@@ -131,6 +131,29 @@ describe(importCv, () => {
     ]);
   });
 
+  it("ties a project to the job its owner had already added", async () => {
+    const user = await userFixture();
+
+    const job = await db
+      .insert(tables.profileRoles)
+      .values({
+        isCurrent: true,
+        isShown: true,
+        kind: "work",
+        placeName: JOB.placeName.toUpperCase(),
+        title: JOB.title,
+        userId: user.id,
+      })
+      .returning()
+      .then(foundRow);
+
+    await importCv({ cv: cvOf(user.id), onStep });
+
+    await expect(ownPage(user.id)).resolves.toMatchObject({
+      projects: [{ roleId: job.id, title: "Ward guide" }],
+    });
+  });
+
   it("sends the current city only for current jobs and keeps the guesses private", async () => {
     const person = await personFixture({ profile: { place: "Lisboa, PT" } });
     const names = ["Apple", "Mayo Clinic", "Embraer", "Netflix", "Unicamp", "Shopify"];
