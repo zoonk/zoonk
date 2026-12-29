@@ -24,11 +24,15 @@ export async function PasskeysSection() {
         <PageSectionTitle id={PASSKEYS_ID}>{t("Passkeys")}</PageSectionTitle>
       </PageSectionHeader>
 
-      <PasskeyList passkeys={passkeys} person={session.user} />
-
-      <PageSectionFooter>
-        {t("Log in with your face, fingerprint or screen lock.")}
-      </PageSectionFooter>
+      <PasskeyList
+        footer={
+          <PageSectionFooter>
+            {t("Log in with your face, fingerprint or screen lock.")}
+          </PageSectionFooter>
+        }
+        passkeys={passkeys}
+        person={session.user}
+      />
     </PageSection>
   );
 }

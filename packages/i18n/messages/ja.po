@@ -158,11 +158,6 @@ msgctxt "1SlIW3"
 msgid "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under {arg1} until you review every topic once."
 msgstr "各科目の数値は、試験での配点に応じて決まります。その科目を学習し、問題により多く正解するほど数値は上がりますが、すべてのトピックを一度復習するまでは{arg1}を超えません。"
 
-#. Generic email verification code delivery failure
-msgctxt "1_c0VN"
-msgid "We couldn’t send the code. Try again or email hello@zoonk.com."
-msgstr "コードを送信できませんでした。もう一度試すか、hello@zoonk.comまでお問い合わせください。"
-
 msgctxt "1tKzie"
 msgid "Plus can’t be bought on this device right now. Make sure Google Play is installed and signed in."
 msgstr "今はこのデバイスでPlusを購入できません。Google Playのインストールとログインが済んでいるか確認してください。"

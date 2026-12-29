@@ -37,7 +37,7 @@ class AccountStore(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            accountFailure(e.toApiError(), (e as? ApiException)?.code, cause = e, generic = AccountFailure.CodeNotSent)
+            codeNotSent(e, ShownFailure.SignInFailed)
         }
 
     suspend fun signInWithEmailCode(
@@ -179,13 +179,7 @@ class AccountStore(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            accountFailure(
-                e.toApiError(),
-                (e as? ApiException)?.code,
-                shows = ShownFailure.ChangeNotSaved,
-                cause = e,
-                generic = AccountFailure.CodeNotSent,
-            )
+            codeNotSent(e, ShownFailure.ChangeNotSaved)
         }
 
     /** After deletion: the session belonged to an account that no longer exists. */
@@ -280,6 +274,16 @@ fun accountFailure(
             }
         }
     }
+
+/** A lost connection is a code that wasn't sent, which says more than "Check your connection". */
+private fun codeNotSent(
+    cause: Exception,
+    shows: ShownFailure,
+): AccountFailure {
+    val failure =
+        accountFailure(cause.toApiError(), (cause as? ApiException)?.code, shows, cause, generic = AccountFailure.CodeNotSent)
+    return if (failure == AccountFailure.Network) AccountFailure.CodeNotSent else failure
+}
 
 internal fun emailCodeFailure(code: String?): AccountFailure? =
     when (code) {

@@ -56,7 +56,7 @@ interface SessionCredentials {
     /** How this device last logged in, kept past logging out. */
     suspend fun lastLogin(): LoginMethod?
 
-    suspend fun writeLastLogin(method: LoginMethod)
+    suspend fun writeLastLogin(method: LoginMethod?)
 }
 
 @kotlinx.serialization.Serializable
@@ -276,6 +276,16 @@ class SessionStore(
         } catch (_: IOException) {
             null
         }
+
+    /** Once that passkey was deleted: the mark would point back at the way in that just failed. */
+    suspend fun forgetPasskeyLogin() {
+        if (lastLogin() != LoginMethod.Passkey) return
+        try {
+            credentials.writeLastLogin(null)
+        } catch (_: IOException) {
+            // The mark stays until the next login.
+        }
+    }
 
     /** A profile write's answer, shown only while [session] is still the one signed in. */
     fun showAccount(

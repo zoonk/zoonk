@@ -248,7 +248,12 @@ fun Methods(
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        WorkingButton(stringResource(R.string.account_continue), isWorking = work == SignInWork.SendCode, onClick = signIn::sendCode)
+        WorkingButton(
+            stringResource(R.string.account_continue),
+            isWorking = work == SignInWork.SendCode,
+            onClick = signIn::sendCode,
+            enabled = signIn.email.isNotBlank(),
+        )
         AuthStatus(message)
     }
     Agreement(navigator)

@@ -190,7 +190,7 @@ struct ProfileEditorView: View {
           Text("Save", tableName: "Account", comment: "Button that saves profile changes")
         }
         .buttonStyle(.mainAction)
-        .disabled(!isValid || (session.isWorking && !saving.isRunning))
+        .disabled(!saving.isRunning && (!isValid || !isChanged || session.isWorking))
         .keyboardShortcut(.defaultAction)
       }
     }
@@ -365,6 +365,11 @@ struct ProfileEditorView: View {
 
   private var isNameTooLong: Bool {
     ProfileName.isChangeTooLong(normalizedName, saved: account.user.name)
+  }
+
+  private var isChanged: Bool {
+    ProfileName.isChange(name, saved: account.user.name)
+      || normalizedUsername != (account.user.username ?? "").lowercased()
   }
 
   private var isValid: Bool {

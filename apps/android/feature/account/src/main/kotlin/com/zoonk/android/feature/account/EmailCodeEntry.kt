@@ -79,8 +79,14 @@ class EmailCodeEntry(
         private set
     val isBusy get() = isChecking || isSending
 
-    /** An expired or locked code can't be tried again; only a new one helps. */
-    val needsNewCode get() = failure == AccountFailure.CodeExpired || failure == AccountFailure.CodeLocked
+    /** The code never went out. */
+    private var isUnsent by mutableStateOf(false)
+
+    /** A code that expired, was locked or never went out can't be tried; only a new one helps. */
+    val needsNewCode get() = isUnsent || failure == AccountFailure.CodeExpired || failure == AccountFailure.CodeLocked
+
+    /** A full code that wasn't turned away already. */
+    val canSubmit get() = typed.length == CODE_LENGTH && !isRejected && !isSending
 
     private var watching: Job? = null
     val visit =
@@ -96,6 +102,7 @@ class EmailCodeEntry(
         rejectedCode = null
         resend = null
         failure = unsent
+        isUnsent = unsent != null
     }
 
     /** A full code is checked at once, as main's code boxes submit when filled. */
@@ -184,7 +191,7 @@ internal fun EmailCodeForm(
                 submit,
                 isWorking = code.isChecking,
                 onClick = code::submit,
-                enabled = !code.isRejected && !code.isSending,
+                enabled = code.canSubmit,
             )
         }
 

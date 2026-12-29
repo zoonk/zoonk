@@ -133,11 +133,9 @@ msgid "Temporary emails don’t work. Use another."
 msgstr "Geçici e-posta adresleri kullanılamaz. Başka bir adres kullan."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
-#: src/app/auth/[locale]/login/passkey-login.tsx
-#: src/app/auth/[locale]/login/social-login.tsx
-msgctxt "MRfZ5L"
-msgid "We couldn’t log you in. Try again."
-msgstr "Giriş yapılamadı. Tekrar dene."
+msgctxt "cKqq4z"
+msgid "We couldn’t send a code. Try again."
+msgstr "Kod gönderemedik. Tekrar dene."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 msgctxt "TBZNYA"
@@ -210,6 +208,12 @@ msgstr "Devam ederek <terms>Hizmet Koşullarımızı</terms> ve <privacy>Gizlili
 msgctxt "c4g19v"
 msgid "That passkey was deleted. Log in another way."
 msgstr "Bu geçiş anahtarı silinmiş. Başka bir yöntemle giriş yap."
+
+#: src/app/auth/[locale]/login/passkey-login.tsx
+#: src/app/auth/[locale]/login/social-login.tsx
+msgctxt "MRfZ5L"
+msgid "We couldn’t log you in. Try again."
+msgstr "Giriş yapılamadı. Tekrar dene."
 
 #: src/app/auth/[locale]/login/passkey-login.tsx
 msgctxt "HqSoDC"

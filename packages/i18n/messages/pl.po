@@ -158,11 +158,6 @@ msgctxt "1SlIW3"
 msgid "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under {arg1} until you review every topic once."
 msgstr "Każdy przedmiot jest uwzględniany w wyniku egzaminu zgodnie ze swoją wagą. Jego wskaźnik rośnie, gdy uczysz się więcej i lepiej odpowiadasz, ale pozostaje poniżej {arg1}, dopóki nie powtórzysz każdego tematu."
 
-#. Generic email verification code delivery failure
-msgctxt "1_c0VN"
-msgid "We couldn’t send the code. Try again or email hello@zoonk.com."
-msgstr "Nie udało się wysłać kodu. Spróbuj ponownie lub napisz na hello@zoonk.com."
-
 msgctxt "1tKzie"
 msgid "Plus can’t be bought on this device right now. Make sure Google Play is installed and signed in."
 msgstr "Teraz nie można kupić Plus na tym urządzeniu. Sprawdź, czy masz zainstalowane Google Play i czy masz w nim zalogowane konto."

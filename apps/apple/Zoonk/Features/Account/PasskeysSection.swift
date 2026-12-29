@@ -87,7 +87,7 @@ struct PasskeysSection: View {
     } label: {
       ListRow(
         LocalizedStringResource("Add a passkey", table: "Account"),
-        description: hasPasskeys
+        description: hasPasskeys && visit.changes.unconfirmed == nil
           ? Text("You’ll confirm with one of your passkeys first", tableName: "Account") : nil
       )
       .disclosurePlus(isBusy: isAdding)

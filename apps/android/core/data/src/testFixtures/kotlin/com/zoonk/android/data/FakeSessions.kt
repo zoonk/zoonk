@@ -99,7 +99,7 @@ class MemoryCredentials(
 
     override suspend fun lastLogin() = lastLogin
 
-    override suspend fun writeLastLogin(method: LoginMethod) {
+    override suspend fun writeLastLogin(method: LoginMethod?) {
         lastLogin = method
     }
 }

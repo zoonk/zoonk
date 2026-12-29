@@ -214,9 +214,6 @@
     "We couldn’t log you in. Try again or email hello@zoonk.com." : {
       "comment" : "Generic sign-in failure message"
     },
-    "We couldn’t send the code. Try again or email hello@zoonk.com." : {
-      "comment" : "Generic email verification code delivery failure"
-    },
     "We emailed you again." : {},
     "What should we call you?" : {
       "comment" : "Title of the profile setup after signing up",
@@ -292,7 +289,8 @@
     },
     "Verify" : {},
     "You won’t be able to log in with it." : {},
-    "You’ll confirm with one of your passkeys first" : {}
+    "You’ll confirm with one of your passkeys first" : {},
+    "We couldn’t send a code. Try again." : {}
   },
   "version" : "1.0"
 }

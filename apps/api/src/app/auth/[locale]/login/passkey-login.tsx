@@ -1,6 +1,7 @@
 "use client";
 
 import { LoginWithProvider } from "@/components/login";
+import { LAST_LOGIN_COOKIE, type LoginMethod } from "@zoonk/auth/last-login";
 import { type PasskeySignIn } from "@zoonk/auth/passkeys/passkey-sign-in";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
@@ -23,6 +24,17 @@ async function signIn({ autofill }: { autofill: boolean }): Promise<PasskeySignI
   }
 
   return data ?? "unavailable";
+}
+
+/** "Last used" would point back at the way in that just failed. */
+function forgetPasskeyLogin() {
+  const { dataset } = document.documentElement;
+
+  if (dataset.lastLogin === ("passkey" satisfies LoginMethod)) {
+    dataset.lastLogin = "";
+    // A browser too old for it marks the passkey again on the next visit.
+    void safeAsync(() => cookieStore.delete(LAST_LOGIN_COOKIE));
+  }
 }
 
 function openApp() {
@@ -49,12 +61,17 @@ export function PasskeyLogin() {
     }
   };
 
-  const tellFailure = (failure: "failed" | "gone") =>
+  const tellFailure = (failure: "failed" | "gone") => {
+    if (failure === "gone") {
+      forgetPasskeyLogin();
+    }
+
     showErrorToast(
       failure === "gone"
         ? t("That passkey was deleted. Log in another way.")
         : t("We couldn’t log you in. Try again."),
     );
+  };
 
   const press = async () => {
     setIsPending(true);
