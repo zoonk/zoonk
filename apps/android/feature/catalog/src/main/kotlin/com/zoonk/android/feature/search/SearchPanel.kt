@@ -289,7 +289,7 @@ internal class SearchGoalSwitch(
     }
 }
 
-/** Where Continue leads: [Open] today's next step, or Today itself with no route; or that it didn't open. */
+/** Where Continue leads: [Open] today's next step, or Learn itself with no route; or that it didn't open. */
 internal sealed interface Continued {
     data class Open(
         val route: AppRoute?,
@@ -308,7 +308,7 @@ class SearchViewModel(
 
     internal val continued = visit.outcome<Continued>()
 
-    /** Opens the goal's next stop as a tap on Today does; a stop that changed meanwhile leads to Today, which shows what's next. */
+    /** Opens the goal's next stop as a tap on Learn does; a stop that changed meanwhile leads to Learn, which shows what's next. */
     internal fun continueStop(stop: StopRef) {
         if (opening) return
         val started = visit.number

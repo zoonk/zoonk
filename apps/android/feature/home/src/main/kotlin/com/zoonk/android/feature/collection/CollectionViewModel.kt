@@ -62,7 +62,7 @@ class CollectionViewModel internal constructor(
     /** The next row's start, the same door as its sheet's. */
     fun openNextStop(stop: StopRef) = open(stop, visit.number, nextOpened, nextOpenFailure)
 
-    /** One at a time, so two opens never race; a stop that changed meanwhile leads to Today. */
+    /** One at a time, so two opens never race; a stop that changed meanwhile leads to Learn. */
     private fun open(
         stop: StopRef,
         started: Int,

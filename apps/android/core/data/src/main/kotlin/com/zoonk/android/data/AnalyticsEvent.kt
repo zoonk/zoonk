@@ -295,7 +295,7 @@ data class TestContext(
         Focus("focus"),
     }
 
-    /** `plan` includes a test opened from Today. */
+    /** `plan` includes a test opened from Learn. */
     enum class Surface(
         val value: String,
     ) {

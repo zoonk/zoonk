@@ -40,7 +40,7 @@ import com.zoonk.android.ui.components.GoalBox
 import com.zoonk.android.ui.scaffold.BeforeFold
 
 /**
- * What a visitor sees on Today (DECISIONS #5): main's landing reduced to its one job, starting a
+ * What a visitor sees on Learn (DECISIONS #5): main's landing reduced to its one job, starting a
  * goal, with Log in for learners who have an account. The rest of main's landing stays on the web.
  * Reading the words is the tap's own POST: the start screen only opens the draft it saved.
  */

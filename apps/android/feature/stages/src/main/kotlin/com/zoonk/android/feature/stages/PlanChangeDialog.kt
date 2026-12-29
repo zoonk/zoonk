@@ -10,7 +10,7 @@ import com.zoonk.android.ui.components.TextButton
 
 /**
  * Main's `PlanChangeDialog`: a change that rebuilds the plan asks first, its action filled as the one strongest button,
- * as Today's sheet asks the same question.
+ * as Learn's sheet asks the same question.
  */
 @Composable
 internal fun PlanChangeDialog(

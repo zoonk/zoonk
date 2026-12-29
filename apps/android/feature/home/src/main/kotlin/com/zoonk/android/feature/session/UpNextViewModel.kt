@@ -191,7 +191,7 @@ class UpNextViewModel(
         }
     }
 
-    /** Draws what came back, with no words; with nothing to start, Today has what there is. */
+    /** Draws what came back, with no words; with nothing to start, Learn has what there is. */
     fun show(next: GoalNextView?) {
         if (next?.next == null) route.send(visit.number, AppRoute.Learn) else came = next
     }

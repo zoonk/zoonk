@@ -22,11 +22,11 @@ const MODULE_WEIGHTS: Readonly<Record<string, number>> = {
   ":feature:catalog": 21,
   ":feature:conversation": 40,
   ":feature:exam": 17,
+  ":feature:home": 19,
   ":feature:onboarding": 26,
-  ":feature:stages": 25,
   ":feature:player": 93,
   ":feature:practice": 24,
-  ":feature:home": 19,
+  ":feature:stages": 25,
 };
 
 export function extractModules(settingsText: string): string[] {

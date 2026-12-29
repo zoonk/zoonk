@@ -102,7 +102,7 @@ internal fun ExamDateTag(exam: ExamView) {
     }
 }
 
-/** What to bring, in the items Today's notice lists too. */
+/** What to bring, in the items Learn's notice lists too. */
 internal val ExamView.dayChecklist: List<ExamMoment.Checklist>
     get() = checklist.map { item -> ExamMoment.Checklist.entries.first { it.value == item.value } }
 

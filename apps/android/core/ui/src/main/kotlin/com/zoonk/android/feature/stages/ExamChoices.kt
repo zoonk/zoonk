@@ -34,7 +34,7 @@ import com.zoonk.api.models.ExamChoice
 /**
  * Main's `ExamChoicePicks`: the options of a choice whose candidates take several, saved together so
  * the plan isn't rebuilt on every tick. [saving] is this Save's own request; [enabled] off waits for
- * another control's. Today draws [save] as its suggestions' main answer.
+ * another control's. Learn draws [save] as its suggestions' main answer.
  */
 @Composable
 fun ExamChoicePicks(
@@ -85,7 +85,7 @@ fun ExamChoice.toggled(
 
 internal fun ExamChoice.canSave(draft: List<String>) = draft.isNotEmpty() && draft.toSet() != subjects.toSet()
 
-/** Main's `useExamChoiceQuestion`: the question an exam choice asks, on the Plan and on Today alike. */
+/** Main's `useExamChoiceQuestion`: the question an exam choice asks, on the Plan and on Learn alike. */
 @Composable
 fun examChoiceQuestion(choice: ExamChoice): String =
     stringResource(

@@ -15,6 +15,7 @@ import com.zoonk.api.models.Learn
 import com.zoonk.api.models.LessonReadiness
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.currentTime
@@ -125,9 +126,7 @@ class LearnStoreTest {
     @Test
     fun aPollReadsTheDayAgainOnlyWhenItChangedSinceAMinuteBeforeTheLastRead() =
         runTest {
-            val api = FakeLearnApi(listOf(learnResponse("mid-stage")))
-            val store = LearnStore(api, AppCache(FakeSession(ana), backgroundScope), backgroundScope, { "UTC" }, now = { READ_AT })
-            store.learn.refresh()
+            val (api, store) = loadedDay()
             store.refreshIfChanged()
 
             assertFalse(store.refreshIfChanged())
@@ -142,9 +141,7 @@ class LearnStoreTest {
     @Test
     fun aReadOutsideThePollStillCountsAsReadingTheDayAgain() =
         runTest {
-            val api = FakeLearnApi(listOf(learnResponse("mid-stage")))
-            val store = LearnStore(api, AppCache(FakeSession(ana), backgroundScope), backgroundScope, { "UTC" }, now = { READ_AT })
-            store.learn.refresh()
+            val (_, store) = loadedDay()
             store.refreshIfChanged()
 
             store.learn.refresh()
@@ -158,9 +155,7 @@ class LearnStoreTest {
         runTest {
             val lesson = UUID.fromString("5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d21")
             val shown = setOf(lesson)
-            val api = FakeLearnApi(listOf(learnResponse("mid-stage")))
-            val store = LearnStore(api, AppCache(FakeSession(ana), backgroundScope), backgroundScope, { "UTC" }, now = { READ_AT })
-            store.learn.refresh()
+            val (api, store) = loadedDay()
 
             // Its readiness can't be read yet, so the day isn't read again.
             store.refreshIfLessonsMoved(shown)
@@ -175,6 +170,13 @@ class LearnStoreTest {
             assertEquals(2, api.reads)
             assertEquals(List(3) { lesson }, api.readinessAsked)
         }
+
+    private suspend fun TestScope.loadedDay(): Pair<FakeLearnApi, LearnStore> {
+        val api = FakeLearnApi(listOf(learnResponse("mid-stage")))
+        val store = LearnStore(api, AppCache(FakeSession(ana), backgroundScope), backgroundScope, { "UTC" }, now = { READ_AT })
+        store.learn.refresh()
+        return api to store
+    }
 
     private fun readiness(status: LessonReadiness.Status) =
         LessonReadiness(

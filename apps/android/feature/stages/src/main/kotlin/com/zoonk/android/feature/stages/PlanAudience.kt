@@ -41,7 +41,7 @@ private val GoalAudience.shown: String
 
 /**
  * Under the pick, what it promises; while its lessons are written, or after writing them stopped, how that's going
- * instead, with Today's and Plan's mark for it, since the promise isn't true yet. A stopped pick's way on (Try again, or
+ * instead, with Learn's and Plan's mark for it, since the promise isn't true yet. A stopped pick's way on (Try again, or
  * an account for a guest) is a line of its own in the pick's row, so it reads as the pick's.
  */
 @Composable

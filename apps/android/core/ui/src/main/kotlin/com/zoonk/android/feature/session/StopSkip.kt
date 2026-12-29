@@ -51,7 +51,7 @@ data class SkippedStop(
 
 /**
  * Main's `useOfferUndo`: "Lesson skipped" with Undo, which brings the lesson back from the Plan's "Skipped". It runs on the
- * app's scope, so it stays while the learner lands on Today or the block's story, as main's toast does.
+ * app's scope, so it stays while the learner lands on Learn or the block's story, as main's toast does.
  */
 class SkipUndo(
     private val app: AppContainer,
@@ -139,7 +139,7 @@ fun StopSkipVisit(
     ActOn(model.undoable) { stop -> model.undo?.offer(stop) }
 }
 
-/** A task's own way to skip its stop, the one [select] finds: back to Today, or to the story of the block it ended. */
+/** A task's own way to skip its stop, the one [select] finds: back to Learn, or to the story of the block it ended. */
 @Composable
 fun studyBlockSkip(
     app: AppContainer,

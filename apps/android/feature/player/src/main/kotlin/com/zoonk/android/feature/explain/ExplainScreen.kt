@@ -201,7 +201,7 @@ private fun explainExits(navigator: AppNavigator) =
         }
     }
 
-/** Main's: a learner with a plan goes back to Today; one without starts a goal. */
+/** Main's: a learner with a plan goes back to Learn; one without starts a goal. */
 private fun finish(
     explanation: Explanation,
     navigator: AppNavigator,

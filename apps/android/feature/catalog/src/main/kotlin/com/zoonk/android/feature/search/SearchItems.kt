@@ -42,7 +42,7 @@ internal sealed interface SearchAction {
 
     data object SendFeedback : SearchAction
 
-    /** Main's Continue: opens the goal's next stop itself, as a tap on Today does. */
+    /** Main's Continue: opens the goal's next stop itself, as a tap on Learn does. */
     data class Continue(
         val stop: StopRef,
     ) : SearchAction
@@ -194,7 +194,7 @@ private fun filtered(
     query: String,
 ) = groups.map { group -> group.copy(items = group.items.filter { matchesSearch(query, it.searchValue) }) }
 
-/** Main's `useContinueItem`: the active goal's next stop by its own name, as Today's tile names it, with its minutes. */
+/** Main's `useContinueItem`: the active goal's next stop by its own name, as Learn's tile names it, with its minutes. */
 @Composable
 private fun continueItem(
     summary: LearnerSummary?,

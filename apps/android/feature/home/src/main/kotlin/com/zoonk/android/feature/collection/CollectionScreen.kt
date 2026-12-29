@@ -104,7 +104,7 @@ fun CollectionScreen(
         viewModel {
             CollectionViewModel(app.collection) { stop ->
                 when (val started = app.goalStops.start(stop)) {
-                    // A stop that changed meanwhile leads to Today, which draws what's next.
+                    // A stop that changed meanwhile leads to Learn, which draws what's next.
                     is MutationResult.Done -> MutationResult.Done((started.value as? StopStart.Open)?.route ?: AppRoute.Learn)
 
                     is MutationResult.Failed -> started

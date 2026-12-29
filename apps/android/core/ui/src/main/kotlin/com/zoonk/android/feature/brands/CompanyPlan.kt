@@ -138,7 +138,7 @@ class CompanyPlanViewModel(
     }
 }
 
-/** Holds [plan]'s visit on the screen that offers it: a started plan opens as Today, and the one question opens over the screen. */
+/** Holds [plan]'s visit on the screen that offers it: a started plan opens as Learn, and the one question opens over the screen. */
 @Composable
 fun CompanyPlanVisit(
     plan: CompanyPlanViewModel,

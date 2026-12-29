@@ -15,7 +15,7 @@ import java.time.LocalDate
 
 /*
  * What a plan change says, as main's `use-change-sentence`, `use-effect-text` and their helpers
- * write it: one sentence for what it does, then what it moves. Shared by the Plan, Today and the
+ * write it: one sentence for what it does, then what it moves. Shared by the Plan, Learn and the
  * tutor's plan-change card.
  */
 
@@ -60,7 +60,7 @@ fun planChangeWords(
     return ChangeWords(stringResource(R.string.plan_ask_change), why)
 }
 
-/** The switch's one question, wherever it's asked (Today's offer, Adjust plan's confirm). */
+/** The switch's one question, wherever it's asked (Learn's offer, Adjust plan's confirm). */
 @Composable
 fun audienceQuestion(practitioner: Boolean): String =
     stringResource(if (practitioner) R.string.plan_ask_lessons_professionals else R.string.plan_ask_lessons_everyone)

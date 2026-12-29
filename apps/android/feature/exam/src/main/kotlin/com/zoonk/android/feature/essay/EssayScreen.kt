@@ -397,7 +397,7 @@ internal fun WritingFailed(
     }
 }
 
-/** A notice read again dropped this task: nothing was admitted or graded, and Today goes on without it. */
+/** A notice read again dropped this task: nothing was admitted or graded, and Learn goes on without it. */
 @Composable
 internal fun WritingRemoved(onClose: () -> Unit) {
     WritingNotice(

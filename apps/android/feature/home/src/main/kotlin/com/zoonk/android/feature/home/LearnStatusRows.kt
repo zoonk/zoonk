@@ -66,12 +66,8 @@ internal fun LearnStatusRows(
     beside: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    if (beside) {
-        LearnStatusFull(model, aside, modifier)
-        return
-    }
     val missions = model.read.missions
-    Column(modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(if (beside) 36.dp else 0.dp)) {
         val onboarding = model.onboardingMissions
         if (onboarding != null && aside.missions != null) {
             OnboardingMissionsRow(onboarding, aside.buddy, aside.buddyName, Modifier.bleed(LIST_ITEM_INSET)) {
@@ -80,84 +76,66 @@ internal fun LearnStatusRows(
         } else if (model.dailyMissionsTomorrow) {
             DailyMissionsTomorrow(Modifier.bleed(LIST_ITEM_INSET))
         } else if (missions.isNotEmpty()) {
-            MissionsRow(
-                missions.count(DayMission::done),
-                missions.size,
-                aside.buddy,
-                Modifier.bleed(LIST_ITEM_INSET),
-                aside.sheets.missions,
-                next =
-                    missions.firstOrNull { !it.done }?.let {
-                        com.zoonk.android.feature.missions
-                            .missionName(it, aside.buddyName)
-                    },
-            ) {
-                MissionRows(
-                    missions,
+            if (beside) {
+                val locale = currentLocale()
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Buddy(aside.buddy, Modifier.size(20.dp), crop = BuddyCrop.Face)
+                        SectionHeader(
+                            stringResource(R.string.learn_missions_row),
+                            Modifier.weight(1f),
+                            detail =
+                                stringResource(
+                                    R.string.missions_done_of,
+                                    formatNumber(missions.count(DayMission::done).toDouble(), locale),
+                                    formatNumber(missions.size.toDouble(), locale),
+                                ),
+                        )
+                    }
+                    DailyMissions(missions, aside)
+                }
+            } else {
+                MissionsRow(
+                    missions.count(DayMission::done),
+                    missions.size,
                     aside.buddy,
-                    aside.buddyName,
-                    onOpen = aside.onMission,
-                    startsEnabled = aside.canStart(),
-                    opening = { it.tap != null && it.tap == aside.pending() },
-                    openFailed = { it.tap != null && it.tap == aside.failed() },
-                )
+                    Modifier.bleed(LIST_ITEM_INSET),
+                    aside.sheets.missions,
+                    next =
+                        missions.firstOrNull { !it.done }?.let {
+                            com.zoonk.android.feature.missions
+                                .missionName(it, aside.buddyName)
+                        },
+                ) {
+                    DailyMissions(missions, aside)
+                }
             }
         }
         val quiet = model.read.learn.quiet
-        if ((onboarding != null || model.dailyMissionsTomorrow || missions.isNotEmpty()) &&
+        if (!beside && (onboarding != null || model.dailyMissionsTomorrow || missions.isNotEmpty()) &&
             (quiet?.stop != null || quiet?.kind == LearnQuietRow.Kind.ALLOWANCE)
         ) {
             HorizontalDivider()
         }
         QuietRow(model, aside)
+        if (beside) LearnWeekRow(model.read.week, aside.weeklyRecap, Modifier, aside.navigate, aside.sheets.week, full = true)
     }
 }
 
 @Composable
-private fun LearnStatusFull(
-    model: LearnModel,
+private fun DailyMissions(
+    missions: List<DayMission>,
     aside: LearnAsideState,
-    modifier: Modifier,
 ) {
-    val missions = model.read.missions
-    val locale = currentLocale()
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(36.dp)) {
-        val onboarding = model.onboardingMissions
-        if (onboarding != null && aside.missions != null) {
-            OnboardingMissionsRow(onboarding, aside.buddy, aside.buddyName, Modifier.bleed(LIST_ITEM_INSET)) {
-                aside.sheets.onboardingMissions.value = true
-            }
-        } else if (model.dailyMissionsTomorrow) {
-            DailyMissionsTomorrow(Modifier.bleed(LIST_ITEM_INSET))
-        } else if (missions.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Buddy(aside.buddy, Modifier.size(20.dp), crop = BuddyCrop.Face)
-                    SectionHeader(
-                        stringResource(R.string.learn_missions_row),
-                        Modifier.weight(1f),
-                        detail =
-                            stringResource(
-                                R.string.missions_done_of,
-                                formatNumber(missions.count(DayMission::done).toDouble(), locale),
-                                formatNumber(missions.size.toDouble(), locale),
-                            ),
-                    )
-                }
-                MissionRows(
-                    missions,
-                    aside.buddy,
-                    aside.buddyName,
-                    onOpen = aside.onMission,
-                    startsEnabled = aside.canStart(),
-                    opening = { it.tap != null && it.tap == aside.pending() },
-                    openFailed = { it.tap != null && it.tap == aside.failed() },
-                )
-            }
-        }
-        QuietRow(model, aside)
-        LearnWeekRow(model.read.week, aside.weeklyRecap, Modifier, aside.navigate, aside.sheets.week, full = true)
-    }
+    MissionRows(
+        missions,
+        aside.buddy,
+        aside.buddyName,
+        onOpen = aside.onMission,
+        startsEnabled = aside.canStart(),
+        opening = { it.tap != null && it.tap == aside.pending() },
+        openFailed = { it.tap != null && it.tap == aside.failed() },
+    )
 }
 
 /** The onboarding missions' sheet, drawn once above the panes, so unfolding keeps the mission and the step being skipped in it. */

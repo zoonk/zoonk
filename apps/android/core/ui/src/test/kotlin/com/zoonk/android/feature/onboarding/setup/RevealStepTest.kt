@@ -133,7 +133,7 @@ class RevealStepTest {
         check(prepareLearn = { prepared.await() }) { vm ->
             val navigator = navigator()
 
-            // A recreation: no frame acts while it marks and reads Today; the next one does.
+            // A recreation: no frame acts while it marks and reads Learn; the next one does.
             vm.start(GOAL_ID, null)
             prepared.complete(Unit)
             runCurrent()

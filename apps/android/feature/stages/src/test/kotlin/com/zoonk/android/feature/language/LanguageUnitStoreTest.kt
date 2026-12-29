@@ -20,7 +20,7 @@ import kotlin.time.TestTimeSource
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class LanguageUnitStoreTest {
-    /** Starting a lesson from Today, changing the plan, reserving a call or switching goals all change what the unit shows. */
+    /** Starting a lesson from Learn, changing the plan, reserving a call or switching goals all change what the unit shows. */
     @Test
     fun theUnitReadsAgainWhenThePlanTodaysSessionCallTimeOrChosenGoalChange() =
         runTest {

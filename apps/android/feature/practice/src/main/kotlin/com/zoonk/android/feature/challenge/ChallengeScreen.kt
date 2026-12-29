@@ -168,7 +168,7 @@ fun ChallengeScreen(
     }
 }
 
-/** As main does, a challenge that isn't there, like one a move replaced, opens Today. */
+/** As main does, a challenge that isn't there, like one a move replaced, opens Learn. */
 @Composable
 private fun ToLearn(navigator: AppNavigator) {
     LaunchedEffect(Unit) { navigator.showRoot(AppTab.Learn) }

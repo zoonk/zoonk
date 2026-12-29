@@ -401,7 +401,7 @@ private fun MainAction(
     }
 }
 
-/** Main's `continueHref`: the session it was played in, else Today. */
+/** Main's `continueHref`: the session it was played in, else Learn. */
 private fun AppNavigator.continueAfter(route: AppRoute.Mock) {
     if (route.sessionId == null) {
         showRoot(AppTab.Learn)

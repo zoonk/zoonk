@@ -260,9 +260,9 @@ class OnboardingMissionActions(
 )
 
 /**
- * Main's onboarding Missions row on Today: the ring around the buddy's face with the current mission's arcs, "Next:" and
+ * Main's onboarding Missions row on Learn: the ring around the buddy's face with the current mission's arcs, "Next:" and
  * the step, and the mission's count. It opens the missions sheet on the current mission. Once every mission is done or
- * skipped, Today shows [DailyMissionsTomorrow] instead.
+ * skipped, Learn shows [DailyMissionsTomorrow] instead.
  */
 @Composable
 fun OnboardingMissionsRow(

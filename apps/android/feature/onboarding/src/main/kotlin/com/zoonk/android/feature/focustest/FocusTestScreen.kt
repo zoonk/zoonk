@@ -17,7 +17,7 @@ import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
 
 /**
- * `/focus-test`: an exam goal's Focus test opened from its plan, Today, the reveal or a link. A goal
+ * `/focus-test`: an exam goal's Focus test opened from its plan, Learn, the reveal or a link. A goal
  * named in the route is the one being set up; otherwise it's the goal in the switcher. Other goals
  * have none, so they go to the plan, as main redirects.
  */

@@ -28,7 +28,6 @@ import com.zoonk.android.app.shell.MakeRoomContent
 import com.zoonk.android.app.shell.MakeRoomSheet
 import com.zoonk.android.app.shell.heldGoals
 import com.zoonk.android.data.AnalyticsEvent
-import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionState
@@ -49,6 +48,7 @@ import com.zoonk.android.feature.stages.SharedPlanReadout
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
+import com.zoonk.android.navigation.PageFailure
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
@@ -242,11 +242,7 @@ internal fun PlanLinkScreen(
             }
 
             is LoadState.Failed -> {
-                if (shown.error == ApiError.NotFound) {
-                    NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Learn) }, Modifier.padding(padding))
-                } else {
-                    LoadFailedMessage(onRetry = { scope.launch { resource.refresh() } }, modifier = Modifier.padding(padding))
-                }
+                PageFailure(shown.error, navigator, Modifier.padding(padding)) { scope.launch { resource.refresh() } }
             }
 
             LoadState.Empty -> {

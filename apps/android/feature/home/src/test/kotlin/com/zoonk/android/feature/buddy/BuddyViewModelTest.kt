@@ -148,7 +148,7 @@ class BuddyViewModelTest {
             assertFalse(restored.isUnreadable(GOAL, route.conversationId, draftThread.state.value))
         }
 
-    /** Asked from search, then opened from Today before the list is read again: the page returns to the conversation asked in. */
+    /** Asked from search, then opened from Learn before the list is read again: the page returns to the conversation asked in. */
     @Test
     fun theConversationAskedInIsTheOneTheNextVisitOpens() =
         runTest(dispatcher) {

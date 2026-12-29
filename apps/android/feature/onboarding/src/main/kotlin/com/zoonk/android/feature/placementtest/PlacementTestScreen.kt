@@ -99,7 +99,7 @@ fun PlacementTestScreen(
 /**
  * The frame the tests from the plan share, a task: a question's title and segments, a ✕ that leaves or offers the
  * test's ways out, and the goal in the route or the switcher. A goal whose test is another route ([elsewhere]) goes
- * there; without one, Today.
+ * there; without one, Learn.
  */
 @Composable
 internal fun TestTask(

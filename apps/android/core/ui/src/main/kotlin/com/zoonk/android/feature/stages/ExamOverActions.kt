@@ -17,7 +17,7 @@ import com.zoonk.android.ui.components.TextButton
 
 /**
  * Main's `ExamOverActions`: an exam whose date passed with lessons left, answered in the page's bar on
- * Today and the Plan. "Archive goal" asks first; "Keep studying" is the main action and applies at once.
+ * Learn and the Plan. "Archive goal" asks first; "Keep studying" is the main action and applies at once.
  * Either answer ends the state, so nothing remembers it was asked.
  */
 @Composable

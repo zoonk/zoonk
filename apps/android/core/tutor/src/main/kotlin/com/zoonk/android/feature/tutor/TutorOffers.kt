@@ -277,7 +277,7 @@ private fun CourseImage(imageUrl: String?) {
     }
 }
 
-/** The test screen starts it from its own button, as it does from Today. */
+/** The test screen starts it from its own button, as it does from Learn. */
 @Composable
 private fun ChapterTestOffer(
     offer: TutorToolOfferChapterTest,

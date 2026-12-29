@@ -114,7 +114,7 @@ internal sealed interface ChooserExit {
     /** The goal has no mocks to take now. */
     data object ToExam : ChooserExit
 
-    /** Not an exam: to Today. */
+    /** Not an exam: to Learn. */
     data object Away : ChooserExit
 }
 

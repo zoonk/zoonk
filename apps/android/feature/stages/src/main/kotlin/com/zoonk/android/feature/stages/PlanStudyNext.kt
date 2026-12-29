@@ -20,7 +20,7 @@ import com.zoonk.android.ui.components.SuggestionOpen
 import com.zoonk.android.ui.components.SuggestionSaveError
 import com.zoonk.api.models.PlanCertificates
 
-/** Main's `useOfferTitle`: the offer as Today and the story name it, or that the plan is finished when there's none. */
+/** Main's `useOfferTitle`: the offer as Learn and the story name it, or that the plan is finished when there's none. */
 @Composable
 private fun offerTitle(offer: NextLevel?): String =
     when (offer) {
@@ -31,7 +31,7 @@ private fun offerTitle(offer: NextLevel?): String =
     }
 
 /**
- * Main's `StudyNextSuggestion`: a finished goal's way on, the offer Today leads with ("Keep going" starts the next level
+ * Main's `StudyNextSuggestion`: a finished goal's way on, the offer Learn leads with ("Keep going" starts the next level
  * or raises the aim), its related courses, and the certificate it earned.
  */
 @Composable

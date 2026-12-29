@@ -277,7 +277,7 @@ fun SuggestionActions(content: @Composable () -> Unit) {
 
 /**
  * Main's `useMainActionVariant`: the main answer of a suggestion on a page whose bar holds the page's own main
- * action (Today). It fills its sheet, and is outlined on Today's card or a wide screen's side panel so it never competes
+ * action (Learn). It fills its sheet, and is outlined on Learn's card or a wide screen's side panel so it never competes
  * with the bar.
  */
 @Composable

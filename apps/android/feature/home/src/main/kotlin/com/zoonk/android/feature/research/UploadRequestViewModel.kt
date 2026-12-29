@@ -28,16 +28,16 @@ import java.util.UUID
 
 internal enum class UploadWork { Sending, Dismissing }
 
-/** What the learner did with the ask on one visit to Today; the next visit shows the ask as Today reads it. */
+/** What the learner did with the ask on one visit to Learn; the next visit shows the ask as Learn reads it. */
 internal data class UploadAnswer(
     val visit: Int,
-    /** The ask as it was answered on this visit, still shown once Today no longer lists it. */
+    /** The ask as it was answered on this visit, still shown once Learn no longer lists it. */
     val answered: ResearchUploadRequest? = null,
     /** The upload that answered it, followed while it's still being read. */
     val sent: AttachedSource? = null,
     val dismissed: Boolean = false,
     val attachFailure: WriteOutcome<*>? = null,
-    /** The title of what research couldn't read on this visit, as Today's `unreadableUpload` says on the next. */
+    /** The title of what research couldn't read on this visit, as Learn's `unreadableUpload` says on the next. */
     val unreadable: String? = null,
     val saveFailed: Boolean = false,
 )
@@ -57,10 +57,10 @@ internal class UploadRequestViewModel(
     var work by mutableStateOf<UploadWork?>(null)
         private set
 
-    /** Kept here so the words typed survive the ask moving between the sheet and the panel beside Today. */
+    /** Kept here so the words typed survive the ask moving between the sheet and the panel beside Learn. */
     val words = handle.saveable(key = "words", saver = TextFieldState.Saver) { TextFieldState() }
 
-    /** The Today visit the box's last add belongs to: its failure shows only on that visit. */
+    /** The Learn visit the box's last add belongs to: its failure shows only on that visit. */
     var addedOn by mutableIntStateOf(-1)
         private set
 
@@ -188,7 +188,7 @@ internal class UploadRequestViewModel(
 
     override fun onCleared() = composer.close()
 
-    /** A save that ends after the learner left Today belongs to no visit they can see. */
+    /** A save that ends after the learner left Learn belongs to no visit they can see. */
     private fun update(
         visit: Int,
         change: (UploadAnswer) -> UploadAnswer,

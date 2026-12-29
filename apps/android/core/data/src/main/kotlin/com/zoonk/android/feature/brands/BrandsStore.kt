@@ -214,7 +214,7 @@ class BrandsStore(
             isEmpty = { it.following.isEmpty() && it.more.isEmpty() },
         ) { session, language -> session?.let { api.followed(it, language) } }
 
-    /** The one new thing Today shows from a followed brand; empty without one. */
+    /** The one new thing Learn shows from a followed brand; empty without one. */
     val news: KeyedResources<String, FollowedBrand> =
         cache.keyed(Audience.SignedIn, setOf(DataDomain.FollowedBrands)) { session, language -> session?.let { api.news(it, language) } }
 

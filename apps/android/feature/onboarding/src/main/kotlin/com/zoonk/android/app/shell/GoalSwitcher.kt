@@ -164,7 +164,7 @@ fun GoalSwitcher(
     }
 
     if (showsStartRow(followed = followed.size, waiting = learner.waitingGoals.size, explanations = explanations.size)) {
-        // Today's own goal box starts a goal there, so the bar doesn't offer "New goal" again.
+        // Learn's own goal box starts a goal there, so the bar doesn't offer "New goal" again.
         if (navigator.currentRoute == AppRoute.Learn) return
         TextButton(onClick = { navigator.open(AppRoute.StartGoal()) }) {
             Icon(painterResource(R.drawable.ic_add), contentDescription = null, modifier = Modifier.size(18.dp))
@@ -233,7 +233,7 @@ private fun waitingGoalAllowance(app: AppContainer): LoadState<AllowanceResponse
 }
 
 /**
- * With no goal to follow or start, the switcher is the plain "New goal" row. One quick explanation is on Today
+ * With no goal to follow or start, the switcher is the plain "New goal" row. One quick explanation is on Learn
  * already; two or more keep the menu, so the older ones stay in reach.
  */
 internal fun showsStartRow(

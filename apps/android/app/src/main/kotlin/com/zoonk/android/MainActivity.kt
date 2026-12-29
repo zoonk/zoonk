@@ -119,8 +119,8 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * A tapped reminder opens Today on the goal it named, the learner's tap making it the active goal;
-     * a switch that fails leaves Today on the active goal.
+     * A tapped reminder opens Learn on the goal it named, the learner's tap making it the active goal;
+     * a switch that fails leaves Learn on the active goal.
      */
     private fun openReminder(intent: Intent) {
         val goalId = intent.reminderGoalId() ?: return

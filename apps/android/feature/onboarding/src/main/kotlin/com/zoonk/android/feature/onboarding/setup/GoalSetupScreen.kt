@@ -193,7 +193,7 @@ fun GoalSetupScreen(
     val begins = vm.flow.current != null || fresh is LoadState.Loaded || fresh is LoadState.Failed
     view?.takeIf { begins }?.let { LaunchedEffect(it.goal.id) { vm.begin(it) } }
     view?.let { LaunchedEffect(it.steps, it.required) { vm.read(it) } }
-    // A plan is revealed once: opened with nothing left to ask, its goal lives on Today, unless lesson 1's "See plan" led
+    // A plan is revealed once: opened with nothing left to ask, its goal lives on Learn, unless lesson 1's "See plan" led
     // here to its reveal. Decided on the read the screen opened with, so Start on this reveal still opens its lesson.
     var openedRevealed by rememberSaveable(vm.goalId) { mutableStateOf<Boolean?>(null) }
     view?.takeIf { fresh is LoadState.Loaded }?.let { opened ->
@@ -380,7 +380,7 @@ private fun ColumnScope.SetupStep(
     onReportPlacement: () -> Unit,
     onReportLevelTest: () -> Unit,
 ) {
-    // One name for a goal, as the overview, the switcher, Today and Plan show it.
+    // One name for a goal, as the overview, the switcher, Learn and Plan show it.
     val subject = view.goal.displayName
     val pending = vm.answerPending
     val onRetryRun = vm.follower::retry.takeIf { run.failure == GenerationFailure.Connection || vm.follower.canRestart }

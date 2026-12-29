@@ -2,6 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">Zoonk</string>
     <string name="navigation_learn">Learn</string>
+    <!-- [noun] The tab with practice activities. -->
     <string name="navigation_practice">Practice</string>
     <string name="navigation_plan">All stages</string>
     <string name="navigation_buddy">Buddy</string>

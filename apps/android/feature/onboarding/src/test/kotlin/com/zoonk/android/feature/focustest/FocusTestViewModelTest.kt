@@ -152,7 +152,7 @@ class FocusTestViewModelTest {
     @Test
     fun anAskedStartThatFailedStartsAgainWhenTheLearnerComesBack() = askedStartFailed { _, vm, _ -> vm.also { it.visit.end() } }
 
-    /** A learner who asked for the test, on the level question or Today, never comes back to a spinner with nothing on its way. */
+    /** A learner who asked for the test, on the level question or Learn, never comes back to a spinner with nothing on its way. */
     private fun askedStartFailed(comeBack: TestScope.(FakeOnboardingApi, FocusTestViewModel, SavedStateHandle) -> FocusTestViewModel) =
         runTest {
             Dispatchers.setMain(StandardTestDispatcher(testScheduler))

@@ -382,7 +382,7 @@ class AppContainer private constructor(
         )
     val goalSwitch = GoalSwitch(ready = sessions::restore, makeActive = learningProfile::setActiveGoal)
 
-    /** Makes [goalId] the active goal, and the summary and Today follow it. Null while another switch saves. */
+    /** Makes [goalId] the active goal, and the summary and Learn follow it. Null while another switch saves. */
     suspend fun switchGoal(goalId: UUID): Boolean? =
         cache.save { goalSwitch.select(goalId, listOf(learnerSummary.summary, home.learn), home::shows) }
 
