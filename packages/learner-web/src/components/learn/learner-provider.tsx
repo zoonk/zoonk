@@ -13,7 +13,13 @@ const LEARN_ADAPTERS = {
   analytics: { track: trackEvent },
   linkComponent: LearningLink,
   loadCountries,
-  routes: { buddy: "/buddy", journey: "/plan", signUp: "/login", today: "/today" },
+  routes: {
+    buddy: "/buddy",
+    learn: "/learn",
+    practice: "/practice",
+    signUp: "/login",
+    stages: "/plan",
+  },
 } satisfies Omit<LearnAdapters, "routes"> & { routes: Partial<LearnAdapters["routes"]> };
 
 export function LearnerProvider({ children }: { children: React.ReactNode }) {

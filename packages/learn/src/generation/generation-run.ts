@@ -1,3 +1,5 @@
+import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
+
 export type GenerationStepState = "completed" | "started";
 
 /** Milliseconds on the server's clock. */
@@ -8,7 +10,10 @@ export type GenerationFailure = "connection" | "generation" | "notStarted";
 
 export type GenerationFirstLesson = {
   id: string;
+  /** What makes someone want to open it, in a sentence. */
+  line?: string | null;
   minutes: number;
+  picture?: LessonIcon | null;
   status: "done" | "ready" | "stopped" | "writing";
   title: string;
 };

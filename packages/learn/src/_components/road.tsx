@@ -85,8 +85,9 @@ function RoadEnd({
 }) {
   const t = useExtracted();
 
+  // It spans the road over its marks, which take the presses.
   return (
-    <span className="absolute inset-x-0 bottom-0 h-[4em]">
+    <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[4em]">
       <span
         aria-hidden="true"
         className={cn(
@@ -171,6 +172,9 @@ export function Road({
   daysLeft,
   hrefFor,
   landed,
+  onNear,
+  onOpen,
+  ref,
   seen,
   size = "page",
   stages,
@@ -184,6 +188,12 @@ export function Road({
   hrefFor?: (stage: RoadStage) => string;
   /** A stage just finished ahead of the learner's own: the road is about it, and nobody moves. */
   landed?: RoadStage["id"];
+  /** A pointer, a finger or the keyboard is on a stage's mark. */
+  onNear?: (stage: RoadStage) => void;
+  /** Shows a stage on the page itself, instead of loading its address. */
+  onOpen?: (stage: RoadStage) => void;
+  /** The list of its marks. */
+  ref?: React.Ref<HTMLOListElement>;
   seen?: RoadStage["id"];
   size?: keyof typeof SIZE;
   /** The learner's part of the plan, in order; it can stop before the plan does. */
@@ -226,6 +236,7 @@ export function Road({
             shown,
             moves && !(isOnRoad && offset > 0) && TRAVELS,
           )}
+          data-stage={stage.id}
           key={`${kind}-${stage.id}`}
           style={{ insetInlineStart: getPosition(offset) }}
         >
@@ -235,6 +246,17 @@ export function Road({
               aria-label={placeName(place)}
               className={cn(MARK_CLASS, LINK_CLASS)}
               href={hrefFor(stage)}
+              onFocus={onNear && (() => onNear(stage))}
+              onMouseEnter={onNear && (() => onNear(stage))}
+              onNavigate={
+                onOpen &&
+                ((event) => {
+                  event.preventDefault();
+                  onOpen(stage);
+                })
+              }
+              onTouchStart={onNear && (() => onNear(stage))}
+              prefetch={onOpen ? false : undefined}
             >
               {mark}
             </LearnLink>
@@ -267,6 +289,7 @@ export function Road({
       >
         <Line arrives={moves} places={places} />
         <ol
+          ref={ref}
           className={cn(
             "absolute inset-x-0 bottom-0 h-[4em]",
             isPicture && "mask-l-from-[calc(100%-1.1em)] mask-l-to-[calc(100%-0.875em)]",
@@ -288,5 +311,32 @@ export function Road({
         )}
       </div>
     </Frame>
+  );
+}
+
+/** The road's line and the learner's place on it, before their plan is read. */
+export function RoadSkeleton({ className }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        "@container/road relative w-full shrink-0 overflow-x-clip",
+        SIZE.page.road,
+        className,
+      )}
+      data-slot="road-skeleton"
+    >
+      <div className={cn("absolute inset-0", ROAD_CENTER_CLASS[SIZE.page.center])}>
+        <span className="absolute inset-x-0 bottom-0 grid h-[4em] items-center">
+          <span className="bg-surface-3 h-[0.1875em]" />
+        </span>
+        <span
+          className="absolute bottom-0 grid h-[4em] w-0 place-items-center justify-center"
+          style={{ insetInlineStart: getPosition(0) }}
+        >
+          <span className="bg-surface-3 size-[2.75em] rounded-full" />
+        </span>
+      </div>
+    </div>
   );
 }

@@ -64,7 +64,7 @@ function DemoContent({ language, story }: { language: string; story: DemoStory }
         </LearnerClockProvider>
       );
     case "plan":
-      return <DemoPlan today={story.today} />;
+      return <DemoPlan learn={story.learn} />;
     case "planPath":
       return <DemoPlanPath goal={story.path.goal} plan={story.path.plan} />;
     case "reminders":

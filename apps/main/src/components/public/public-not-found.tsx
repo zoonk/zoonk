@@ -41,9 +41,9 @@ export async function NotFoundField({ tone = "violet" }: { tone?: Tone }) {
             </a>
             <a
               className="st-button st-card st-learner-only"
-              href={getPathname({ href: "/today", locale })}
+              href={getPathname({ href: "/learn", locale })}
             >
-              {words.today}
+              {words.learn}
             </a>
           </p>
         </div>

@@ -2,6 +2,7 @@ import { DetailsDrawer } from "./details-drawer";
 import {
   ListRowBody,
   ListRowContent,
+  ListRowDescription,
   ListRowLeading,
   ListRowTitle,
   ListRowTrailing,
@@ -11,12 +12,26 @@ import {
  * A row that opens a sheet titled as the row, with how much the sheet holds at the row's end
  * (`trailing`).
  */
-type SheetRowProps = { children: React.ReactNode; footer?: React.ReactNode; title: string } & (
+type SheetRowProps = {
+  children: React.ReactNode;
+  /** A muted line under the title. */
+  description?: string;
+  footer?: React.ReactNode;
+  title: string;
+} & (
   | { icon: React.ReactNode; label?: never; trailing?: React.ReactNode }
   | { icon?: never; label: React.ReactNode; trailing?: never }
 );
 
-export function SheetRow({ children, footer, icon, label, title, trailing }: SheetRowProps) {
+export function SheetRow({
+  children,
+  description,
+  footer,
+  icon,
+  label,
+  title,
+  trailing,
+}: SheetRowProps) {
   return (
     <DetailsDrawer
       footer={footer}
@@ -27,6 +42,7 @@ export function SheetRow({ children, footer, icon, label, title, trailing }: She
             <ListRowBody>
               <ListRowContent>
                 <ListRowTitle>{title}</ListRowTitle>
+                {description && <ListRowDescription>{description}</ListRowDescription>}
               </ListRowContent>
               {trailing !== undefined && trailing !== null && (
                 <ListRowTrailing>{trailing}</ListRowTrailing>

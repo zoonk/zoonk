@@ -154,7 +154,7 @@ function ChallengeVisit({
   const actions: ChallengeActions = { start: () => start(false) };
 
   const hrefs = {
-    exit: "/today",
+    exit: "/learn",
     open: challenge.blockId ? getBlockHref({ blockId: challenge.blockId, search }) : null,
   };
 

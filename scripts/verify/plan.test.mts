@@ -13,7 +13,7 @@ const WORKSPACES: Workspace[] = [
 ];
 
 const PAGES = [
-  "apps/main/src/app/[lang]/(app)/today/page.tsx",
+  "apps/main/src/app/[lang]/(app)/learn/page.tsx",
   "apps/main/src/app/[lang]/(app)/(catalog)/b/[brandSlug]/page.tsx",
 ];
 
@@ -227,7 +227,7 @@ describe("planning the checks a diff needs", () => {
   it("measures the pages a route file belongs to and asks what only a reader can tell", () => {
     const result = plan(
       [
-        file("apps/main/src/app/[lang]/(app)/today/today-header.tsx"),
+        file("apps/main/src/app/[lang]/(app)/learn/learn-header.tsx"),
         file("apps/main/src/app/[lang]/(app)/(catalog)/b/[brandSlug]/page.tsx"),
       ],
       {
@@ -244,7 +244,7 @@ describe("planning the checks a diff needs", () => {
 
     assert.equal(
       commands(result)["pages:main"],
-      "pnpm verify:pages --email <persona>@zoonk.test --press --throttle --nav --baseline <a run saved before the change> --soak 10 /today /b/<brandSlug>",
+      "pnpm verify:pages --email <persona>@zoonk.test --press --throttle --nav --baseline <a run saved before the change> --soak 10 /learn /b/<brandSlug>",
     );
 
     assert.deepEqual(
@@ -264,8 +264,8 @@ describe("planning the checks a diff needs", () => {
 
   it("asks someone to look at a learner's screen, whichever package holds it", () => {
     for (const path of [
-      "packages/learn/src/today/today-header.tsx",
-      "packages/learner-web/src/today/today-client.tsx",
+      "packages/learn/src/home/home-cover.tsx",
+      "packages/learner-web/src/home/home-client.tsx",
     ]) {
       const asked = new Set(plan([file(path)]).questions.map((question) => question.id));
 
@@ -289,7 +289,7 @@ describe("planning the checks a diff needs", () => {
   it("finds the pages under a changed layout", () => {
     assert.deepEqual(pagesOf("apps/main/src/app/[lang]/(app)/layout.tsx", PAGES), {
       app: "main",
-      urls: ["/today", "/b/<brandSlug>"],
+      urls: ["/learn", "/b/<brandSlug>"],
     });
 
     assert.equal(pagesOf("apps/main/src/lib/dates.ts", PAGES), null);
@@ -331,9 +331,9 @@ describe("planning the checks a diff needs", () => {
   });
 
   it("runs a changed E2E spec with its own suite, not Vitest", () => {
-    const result = plan([file("apps/main/e2e/today.test.ts")]);
+    const result = plan([file("apps/main/e2e/learn.test.ts")]);
 
-    assert.equal(commands(result)["e2e:main"], "pnpm e2e:main e2e/today.test.ts");
+    assert.equal(commands(result)["e2e:main"], "pnpm e2e:main e2e/learn.test.ts");
     assert.equal(commands(result)["test:main"], undefined);
   });
 

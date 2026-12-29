@@ -67,7 +67,7 @@ async function finish(
     return new Response(null, { status: 403 });
   }
 
-  const next = getSafeAppRelativePath(params.get("next")) ?? "/today";
+  const next = getSafeAppRelativePath(params.get("next")) ?? "/learn";
 
   if (result.code && state) {
     const callback = new URL("/auth/callback", `https://${consent.site.hostname}`);

@@ -153,7 +153,7 @@ export function CourseContinueLink({
 
   if (goal.isSettingUp || goal.isActive) {
     return (
-      <Link className={controlClassName} href={goal.isSettingUp ? `/start/${goal.id}` : "/today"}>
+      <Link className={controlClassName} href={goal.isSettingUp ? `/start/${goal.id}` : "/learn"}>
         {label}
         {children}
       </Link>
@@ -174,7 +174,7 @@ export function CourseContinueLink({
         return;
       }
 
-      router.push("/today");
+      router.push("/learn");
     });
   };
 

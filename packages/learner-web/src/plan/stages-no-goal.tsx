@@ -18,7 +18,7 @@ export async function StagesNoGoal() {
   if (!session) {
     return (
       <LearnNoGoal
-        bar={<LearnPageBar back={{ href: "/today" }} />}
+        bar={<LearnPageBar back={{ href: "/learn" }} />}
         description={t("What you’ll study until your goal, and what it covers.")}
         next="/plan"
         title={t("All stages")}
@@ -28,7 +28,7 @@ export async function StagesNoGoal() {
 
   return (
     <Page data-slot="stages-no-goal" className="gap-0">
-      <LearnPageBar back={{ href: "/today" }} />
+      <LearnPageBar back={{ href: "/learn" }} />
       <PageHeader>
         <PageHeaderContent>
           <PageTitle>{t("All stages")}</PageTitle>

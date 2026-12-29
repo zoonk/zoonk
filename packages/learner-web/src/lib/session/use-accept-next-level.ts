@@ -36,7 +36,7 @@ export function useAcceptNextLevel() {
     }
 
     if (answered.answer) {
-      router.push("/today");
+      router.push("/learn");
       router.refresh();
     }
 

@@ -48,8 +48,8 @@ export function useGoalLimitWords() {
       case "activeGoals":
         return {
           line: offered
-            ? t("Pause one in your Plan, or subscribe to study more at once.")
-            : t("Pause one in your Plan to start another."),
+            ? t("Pause one in All stages, or subscribe to study more at once.")
+            : t("Pause one in All stages to start another."),
           title: t("That’s all the goals you can study at once"),
         };
       case "dailyExplanations":

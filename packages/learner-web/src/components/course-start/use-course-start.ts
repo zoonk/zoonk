@@ -83,7 +83,7 @@ export function useCourseStart({
       const { goalId, onboardingMissions, opens } = outcome;
 
       playMissionDone(onboardingMissions, () =>
-        opens ? navigation.toGoal(goalId, opens) : router.push("/today"),
+        opens ? navigation.toGoal(goalId, opens) : router.push("/learn"),
       );
     });
 

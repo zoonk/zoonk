@@ -46,7 +46,7 @@ async function Home() {
   // Someone with a plan here came to go on with it; the box waits at `/start`. A team looking over
   // its academy before it goes live came for that.
   if (!isPrivateSite(site) && (await getActiveGoalId())) {
-    redirect({ href: "/today", locale });
+    redirect({ href: "/learn", locale });
   }
 
   return <CompanyHome site={site} />;

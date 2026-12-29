@@ -188,7 +188,7 @@ test.describe("Course certificates", () => {
     }
   });
 
-  test("leaving All stages during a claim keeps Today open and the certificate unshown", async ({
+  test("leaving All stages during a claim keeps Learn open and the certificate unshown", async ({
     noProgressUser,
     userWithoutProgress: page,
   }) => {
@@ -196,11 +196,11 @@ test.describe("Course certificates", () => {
     await page.setViewportSize({ height: 844, width: 390 });
     await page.goto("/plan");
 
-    const today = page
+    const learn = page
       .getByRole("navigation", { name: "Learning tabs" })
-      .getByRole("link", { name: /^Today\b/u });
+      .getByRole("link", { name: /^Learn\b/u });
 
-    await expectHydrated(today);
+    await expectHydrated(learn);
 
     const followed = await holdActionAnswer(page, "/plan", {
       away: /\/(?:c\/[^/?]+|certificates)(?:\?|$)/u,
@@ -208,19 +208,19 @@ test.describe("Course certificates", () => {
       whileHeld: async () => {
         await expect(readCertificate(goal.id)).resolves.toMatchObject({ shownAt: null });
 
-        await today.click();
+        await learn.click();
 
-        await expect(page).toHaveURL(/\/today$/u);
+        await expect(page).toHaveURL(/\/learn$/u);
       },
     });
 
     expect(followed).toBe(false);
     await expect(readCertificate(goal.id)).resolves.toMatchObject({ shownAt: null });
-    await expect(page).toHaveURL(/\/today$/u);
+    await expect(page).toHaveURL(/\/learn$/u);
   });
 });
 
-test("a finished goal offers its next level from Today and at the end of its stages", async ({
+test("a finished goal offers its next level from Learn and at the end of its stages", async ({
   browser,
   noProgressUser,
   userWithoutProgress: page,
@@ -242,14 +242,13 @@ test("a finished goal offers its next level from Today and at the end of its sta
   ]);
 
   const other = await openAs(browser, noProgressUser);
-  await Promise.all([page.goto("/plan"), other.goto("/today")]);
+  await Promise.all([page.goto("/plan"), other.goto("/learn")]);
 
   await expect(
     page.getByText("Next level", { exact: true }).filter({ visible: true }),
   ).toBeVisible();
 
   await expect(page.getByRole("button", { name: "Adjust plan" })).toBeHidden();
-  await expect(other.getByRole("heading", { level: 1, name: "Today" })).toBeVisible();
 
   const keepGoing = other.getByRole("button", { exact: true, name: "Keep going" });
 
@@ -264,7 +263,7 @@ test("a finished goal offers its next level from Today and at the end of its sta
 
   const next = await readNext();
 
-  await expect(other).toHaveURL(/\/today$/u);
+  await expect(other).toHaveURL(/\/learn$/u);
   await expect(other.getByRole("button", { name: /^Atoms up close\b/u })).toBeVisible();
 
   await expect(

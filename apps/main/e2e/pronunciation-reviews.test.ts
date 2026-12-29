@@ -48,7 +48,7 @@ test.describe("Pronunciation reviews", () => {
 
       await page.setViewportSize({ height: 900, width: 1440 });
       await allowPronunciationRecording(page);
-      await page.goto("/today");
+      await page.goto("/learn");
 
       const session = foundRow(
         await db.query.studySessions.findFirst({

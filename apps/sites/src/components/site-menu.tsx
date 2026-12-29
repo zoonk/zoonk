@@ -2,6 +2,7 @@
 
 import { useHasPlan } from "@/lib/use-has-plan";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
+import { usePageNames } from "@zoonk/learn/shell/use-page-names";
 import { UserAvatarMenu } from "@zoonk/learner-web/components/account/user-avatar-menu";
 import { useLearnerSite } from "@zoonk/learner-web/components/learn/learner-site";
 import { useCompanyPages } from "@zoonk/learner-web/frame/company-links";
@@ -22,15 +23,15 @@ import { LogInIcon, MenuIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
 function useLoginHref() {
-  return getLoginPath({ locale: useAppLocale(), next: "/today" });
+  return getLoginPath({ locale: useAppLocale(), next: "/learn" });
 }
 
 function useMenuPages() {
-  const t = useExtracted();
+  const { learn } = usePageNames();
   const hasPlan = useHasPlan();
   const pages = useCompanyPages();
 
-  return hasPlan ? [{ ...getMenu("today"), label: t("Today"), page: "today" }, ...pages] : pages;
+  return hasPlan ? [{ ...getMenu("learn"), label: learn, page: "learn" }, ...pages] : pages;
 }
 
 /** From a laptop up, a company's own pages and the way in sit in the header. */

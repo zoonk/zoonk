@@ -649,6 +649,12 @@ msgctxt "9kPajz"
 msgid "Create your free account to continue."
 msgstr "Crée ton compte gratuit pour continuer."
 
+#. Opens the words to say aloud again; "them" is the words
+#. Button that opens the words to say aloud again; "them" is those words.
+msgctxt "9oOLxm"
+msgid "Say them"
+msgstr "Les dire"
+
 #. Row with an exam's dates over several days
 #. An exam's dates when it takes several days.
 msgctxt "9sBVj-"
@@ -918,6 +924,11 @@ msgstr "Commence par un cours ou dis à Zoonk ce que tu prépares."
 msgctxt "Fg3nhH"
 msgid "{arg1} (not heard)"
 msgstr "{arg1} (non entendu)"
+
+#. Under Today's title once the exam's day passed, over the bar's two answers
+msgctxt "FhyeVO"
+msgid "Your exam is over."
+msgstr "Ton examen est terminé."
 
 #. A medal of the Fights won trophy not reached yet, with the wins it needs.
 msgctxt "Fx1U2c"
@@ -1221,6 +1232,11 @@ msgstr "Tu recevras un retour sur ce que tu as dit jusqu’ici."
 msgctxt "Lly616"
 msgid "By continuing, you agree to our {arg1} and {arg2}."
 msgstr "En continuant, tu acceptes nos {arg1} et notre {arg2}."
+
+#. Opens the exam to add the official result
+msgctxt "LnZBoq"
+msgid "Add your result"
+msgstr "Ajouter ton résultat"
 
 #. A rounded gap in years, like "about 2,000 years".
 msgctxt "MCjMuK"
@@ -1771,10 +1787,10 @@ msgctxt "VTT__O"
 msgid "Review: no more answers can change."
 msgstr "Vérification : tu ne peux plus modifier de réponse."
 
-#. TalkBack's state for a lesson the learner studied before, offered on Today to study again.
-msgctxt "VbiBi3"
-msgid "To study again"
-msgstr "À étudier de nouveau"
+#. Pausing a goal keeps its progress
+msgctxt "VWGZn9"
+msgid "Pause one in your Plan, or subscribe to study more at once."
+msgstr "Mets un objectif en pause dans ton Plan ou abonne-toi pour en suivre plus à la fois."
 
 #. Sends push reminders to this device instead of the one chosen before
 #. Push reminders go to another of the learner's devices; this one can take over.
@@ -1816,10 +1832,6 @@ msgstr "{arg1} :"
 msgctxt "Wah6a6"
 msgid "Day"
 msgstr "Jour"
-
-msgctxt "Wg-MWl"
-msgid "Go to the chapter’s next lesson"
-msgstr "Accéder à la prochaine leçon du chapitre"
 
 #. Guidance when a course or chapter cannot be found.
 msgctxt "WxGxua"
@@ -2418,11 +2430,6 @@ msgstr "Ta session est toujours ouverte. Vérifie ta connexion et réessaie."
 msgctxt "fJC6-j"
 msgid "Phrases you can use"
 msgstr "Des phrases à utiliser"
-
-#. Read aloud for one of the numbered parts of a learning plan, each about ten lessons long: %1$s its number, %2$s its lessons done, %3$s its lessons.
-msgctxt "fOa1WF"
-msgid "{count, plural, one {Stage {arg1}, {arg2} of {arg3} lesson} other {Stage {arg1}, {arg2} of {arg3} lessons}}"
-msgstr "{count, plural, one {Phase {arg1}, {arg2} leçon sur {arg3}} many {Phase {arg1}, {arg2} leçons sur {arg3}} other {Phase {arg1}, {arg2} leçons sur {arg3}}}"
 
 #. How to say a sentence when the microphone is off
 msgctxt "fP0OvU"
@@ -3198,6 +3205,11 @@ msgstr "plus tard aujourd’hui"
 msgctxt "wl_bDZ"
 msgid "−{arg1} to −{arg2}"
 msgstr "−{arg1} à −{arg2}"
+
+#. Under Today's title in an exam's last weeks: the exam's name, like ENEM, and the days until it
+msgctxt "wp2p3T"
+msgid "{arg1} in {count, plural, one {# day} other {# days}}"
+msgstr "{arg1} dans {count, plural, one {# jour} other {# jours}}"
 
 msgctxt "wq4wgU"
 msgid "{count, plural, one {{arg1} across {arg2} answer} other {{arg1} across {arg2} answers}}"

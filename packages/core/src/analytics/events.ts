@@ -78,9 +78,9 @@ type DailyEvents = {
     seconds: number;
     session_id: string;
   };
+  "Learn Viewed": NoProperties;
   "Practice Viewed": NoProperties;
   "Stages Viewed": NoProperties;
-  "Today Viewed": NoProperties;
 };
 
 type ExerciseProperties = { lesson_id: string; template: "codeRunner" | "sqlPlayground" };

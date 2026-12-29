@@ -264,7 +264,7 @@ test.describe("Content country", () => {
   });
 
   for (const screen of [
-    { name: "Today", path: "/today" },
+    { name: "Learn", path: "/learn" },
     { name: "All stages", path: "/plan" },
   ]) {
     test(`${screen.name} can retry again when a rebuild fails before its first refresh`, async ({

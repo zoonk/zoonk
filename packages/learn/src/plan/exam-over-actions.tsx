@@ -15,7 +15,7 @@ import { usePlanChange } from "./use-plan-change";
  * An exam whose date passed with lessons left, answered in a bar: archive the goal (it asks first),
  * or keep studying, the main action. Either answer ends the state, so nothing remembers it was asked.
  */
-export function ExamOverActions({
+function ExamOverActions({
   keeping,
   onArchive,
   onKeepStudying,

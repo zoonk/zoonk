@@ -51,7 +51,7 @@ function GoFurtherRefresh() {
 }
 
 function getHomeHref(explanation: ExplanationView) {
-  return explanation.hasStudyGoal ? "/today" : "/start";
+  return explanation.hasStudyGoal ? "/learn" : "/start";
 }
 
 function DeeperStart({ explanation }: { explanation: ExplanationView }) {

@@ -117,7 +117,7 @@ export function StagesBar({
 
   return (
     <LearnPageBar
-      back={{ href: routes.today }}
+      back={{ href: routes.learn }}
       heading={
         <>
           <h1

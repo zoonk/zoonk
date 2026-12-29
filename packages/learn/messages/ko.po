@@ -275,6 +275,7 @@ msgstr "무료 계정 만들기"
 
 #: src/_components/create-account-link.tsx
 #: src/_components/subscribe-gate.tsx
+#: src/home/home-cover.tsx
 msgctxt "odXlk8"
 msgid "Log in"
 msgstr "로그인"
@@ -329,6 +330,8 @@ msgstr "{days, plural, other {약 #일 남았어요}}"
 #: src/collection/collection-labels.tsx
 #: src/exam/mock-columns.tsx
 #: src/focus-test/focus-test-screens.tsx
+#: src/home/home-cover.tsx
+#: src/home/home-list.tsx
 #: src/language/conversation/call-result-steps.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/mistakes/practice-done.tsx
@@ -350,7 +353,6 @@ msgstr "{days, plural, other {약 #일 남았어요}}"
 #: src/session/story/result-story.tsx
 #: src/stages/stages-planless.tsx
 #: src/syllabus/subject-write-bar.tsx
-#: src/today/today-action.tsx
 #: src/writing/writing-refused.tsx
 #: src/writing/writing-result-actions.tsx
 #: src/writing/writing-screen.tsx
@@ -366,6 +368,8 @@ msgstr "계속하기"
 #: src/challenge/challenge-footer.tsx
 #: src/focus-test/focus-test-plan-rows.tsx
 #: src/focus-test/focus-test-screens.tsx
+#: src/home/home-cover.tsx
+#: src/home/home-preparing.tsx
 #: src/mistakes/drill/drill-intro.tsx
 #: src/mock/mock-chooser-page.tsx
 #: src/mock/mock-speaking.tsx
@@ -375,7 +379,6 @@ msgstr "계속하기"
 #: src/placement-test/placement-test-offers.tsx
 #: src/placement-test/test-offer.tsx
 #: src/session/next-stop-bar.tsx
-#: src/today/today-action.tsx
 msgctxt "mOFG3K"
 msgid "Start"
 msgstr "시작"
@@ -688,6 +691,7 @@ msgstr "내 계획에 포함"
 #: src/explain/explain-waiting.tsx
 #: src/generation/generation-failure-notice.tsx
 #: src/generation/generation-wait.tsx
+#: src/home/home-cover.tsx
 #: src/language/conversation/call-intro-footer.tsx
 #: src/language/conversation/call-problem.tsx
 #: src/language/conversation/dropped-call-screen.tsx
@@ -706,7 +710,6 @@ msgstr "내 계획에 포함"
 #: src/session/failed-moment.tsx
 #: src/session/next-stop-bar.tsx
 #: src/speech/speech-parts.tsx
-#: src/today/today-action.tsx
 #: src/topic-outline/far-topic-sheet.tsx
 #: src/wait/wait-strip.tsx
 #: src/writing/writing-start.tsx
@@ -755,6 +758,7 @@ msgstr "{count, plural, other {레슨 +#개}}"
 #: src/_components/lesson-plan-action.tsx
 #: src/conversation/tutor-plan-change.tsx
 #: src/focus-test/focus-test-result.tsx
+#: src/home/home-exam-choice.tsx
 #: src/memory/memory-updated.tsx
 #: src/memory/use-memory-notes.ts
 #: src/plan/plan-change-applied.tsx
@@ -762,7 +766,6 @@ msgstr "{count, plural, other {레슨 +#개}}"
 #: src/plan/plan-suggestion-context.tsx
 #: src/plan/tested-out-change-card.tsx
 #: src/questions/undo-button.tsx
-#: src/today/today-exam-choice.tsx
 msgctxt "JkS37H"
 msgid "Undo"
 msgstr "실행 취소"
@@ -1168,6 +1171,7 @@ msgstr "출처 열기"
 #: src/_components/stage-lessons.tsx
 #: src/explain/explain-ending.tsx
 #: src/focus-test/focus-test-result.tsx
+#: src/home/home-week-added.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/language/pronunciation/pronunciation-round-end.tsx
 #: src/missions/onboarding-missions-sheet.tsx
@@ -1176,7 +1180,6 @@ msgstr "출처 열기"
 #: src/placement-test/placement-test-flow.tsx
 #: src/placement-test/placement-test-screens.tsx
 #: src/plan/plan-change-applied.tsx
-#: src/today/today-week-added.tsx
 #: src/writing/writing-result-actions.tsx
 msgctxt "JXdbo8"
 msgid "Done"
@@ -1209,6 +1212,7 @@ msgstr "이 단계를 열지 못했어요. 다시 시도해 보세요."
 
 #: src/_components/steps-bar.tsx
 #: src/essay/essay-skip-button.tsx
+#: src/home/home-cover.tsx
 #: src/language/level-test/level-test-offer.tsx
 #: src/language/level-test/level-test-questions.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
@@ -1217,7 +1221,6 @@ msgstr "이 단계를 열지 못했어요. 다시 시도해 보세요."
 #: src/onboarding/steps/step-form.tsx
 #: src/plan/plan-bases-choices.tsx
 #: src/session/study-block-skip-menu.tsx
-#: src/today/today-action.tsx
 msgctxt "_4tOwT"
 msgid "Skip"
 msgstr "건너뛰기"
@@ -1342,7 +1345,7 @@ msgstr "{count, plural, other {레슨 #개}}"
 
 #: src/_components/subscribe-gate.tsx
 #: src/conversation/tutor-feature-offers.tsx
-#: src/today/today-status-rows.tsx
+#: src/home/home-list.tsx
 msgctxt "gczcC5"
 msgid "Subscribe"
 msgstr "구독하기"
@@ -1407,8 +1410,8 @@ msgid "Pass the test to skip the rest of this chapter."
 msgstr "테스트에 통과하면 이 챕터의 나머지를 건너뛸 수 있어요."
 
 #: src/_components/test-out-start-link.tsx
+#: src/home/home-focus-test.tsx
 #: src/questions/test-out-preparing.tsx
-#: src/today/today-focus-test.tsx
 msgctxt "SKxNcp"
 msgid "Start the test"
 msgstr "테스트 시작하기"
@@ -1596,7 +1599,7 @@ msgid "Explain"
 msgstr "해설"
 
 #: src/_components/week-days-row.tsx
-#: src/today/today-week-sheet.tsx
+#: src/home/home-week-sheet.tsx
 msgctxt "PtxhIN"
 msgid "This week"
 msgstr "이번 주"
@@ -2782,7 +2785,7 @@ msgstr "이 챕터에는 아직 연습할 내용이 없어요."
 
 #: src/chapter/chapter-header.tsx
 #: src/language/unit/unit-header.tsx
-#: src/shell/learn-bar.tsx
+#: src/shell/use-page-names.ts
 #: src/syllabus/subject-screen.tsx
 msgctxt "1dhGuO"
 msgid "All stages"
@@ -3332,6 +3335,7 @@ msgstr "목록에서 바로 시작할 수 있는 코스"
 
 #. Under the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot.
 #: src/conversation/tutor-feature-offers.tsx
+#: src/home/home-goal-cover.tsx
 #: src/onboarding/entry/goal-outcomes.tsx
 #: src/onboarding/entry/new-goal-slots.tsx
 msgctxt "Q25Oon"
@@ -3384,7 +3388,7 @@ msgid "Mistakes notebook"
 msgstr "오답 노트"
 
 #: src/conversation/tutor-feature-offers.tsx
-#: src/language/today/language-today-section.tsx
+#: src/language/pronunciation-row.tsx
 msgctxt "QuYMQ2"
 msgid "{count, plural, one {Say # word again} other {Say # words again}}"
 msgstr "{count, plural, other {단어 #개 다시 소리 내어 말하기}}"
@@ -3498,6 +3502,7 @@ msgstr "공식 시험일 유지하기"
 #: src/conversation/tutor-plan-change.tsx
 #: src/focus-test/focus-test-proposal.tsx
 #: src/focus-test/focus-test-screens.tsx
+#: src/home/home-focus-test.tsx
 #: src/language/level-test/level-test-offer.tsx
 #: src/onboarding/entry/own-material-step.tsx
 #: src/onboarding/steps/placement-waiting.tsx
@@ -3505,7 +3510,6 @@ msgstr "공식 시험일 유지하기"
 #: src/research/upload-request-card.tsx
 #: src/session/level-check-offer.tsx
 #: src/session/story/story-bar.tsx
-#: src/today/today-focus-test.tsx
 msgctxt "dUCA4K"
 msgid "Not now"
 msgstr "나중에"
@@ -3560,9 +3564,9 @@ msgid "Mock exams need a subscription"
 msgstr "모의고사를 보려면 구독이 필요해요"
 
 #: src/conversation/tutor-tool-offer.tsx
+#: src/home/home-exam-choice.tsx
 #: src/onboarding/understood/purpose-picker.tsx
 #: src/plan/plan-exam-choices.tsx
-#: src/today/today-exam-choice.tsx
 msgctxt "TuQ18m"
 msgid "Choose"
 msgstr "선택"
@@ -3766,12 +3770,6 @@ msgid "{days, plural, one {In # day} other {In # days}}"
 msgstr "{days, plural, other {#일 후}}"
 
 #: src/exam/exam-hero.tsx
-#: src/session/session-shell.tsx
-#: src/shell/learn-bar.tsx
-#: src/shell/learn-navigation.tsx
-#: src/today/today-heading.tsx
-#: src/today/today-preparing.tsx
-#: src/today/today-shell.tsx
 msgctxt "zWgbGg"
 msgid "Today"
 msgstr "오늘"
@@ -4359,9 +4357,9 @@ msgstr "계획의 집중 과목"
 #: src/focus-test/focus-test-proposal.tsx
 #: src/focus-test/focus-test-result.tsx
 #: src/focus-test/focus-test-screens.tsx
+#: src/home/home-focus-test.tsx
 #: src/plan/plan-focus.tsx
 #: src/stages/stages-menu.tsx
-#: src/today/today-focus-test.tsx
 msgctxt "-3M8u-"
 msgid "Focus test"
 msgstr "집중 진단"
@@ -4778,6 +4776,201 @@ msgstr "지문을 만들고 있어요"
 msgctxt "xwzlmV"
 msgid "Writing your question"
 msgstr "질문을 만들고 있어요"
+
+#: src/home/home-change-notice.tsx
+msgctxt "ZoDO4s"
+msgid "What changed"
+msgstr "바뀐 내용"
+
+#. Button that starts the fight with the Trickster.
+#: src/home/home-cover.tsx
+#: src/session/next-stop-bar.tsx
+msgctxt "9MbMKM"
+msgid "Fight"
+msgstr ""
+
+#: src/home/home-cover.tsx
+#: src/session/action-failed.tsx
+msgctxt "YYrJ_0"
+msgid "We couldn’t open the next step. Try again."
+msgstr "다음 단계를 열지 못했어요. 다시 시도해 보세요."
+
+#: src/home/home-cover.tsx
+msgctxt "Gobi9-"
+msgid "Getting your next lessons ready…"
+msgstr "다음 레슨을 준비하고 있어요…"
+
+#: src/home/home-cover.tsx
+#: src/questions/test-out-result.tsx
+msgctxt "FAEHQ7"
+msgid "Your next lessons"
+msgstr "다음 레슨"
+
+#. Button that asks for the next lessons to be made ready.
+#: src/home/home-cover.tsx
+msgctxt "vjjzth"
+msgid "Get lessons"
+msgstr "레슨 준비하기"
+
+#. After the learner picked which of the exam's options they take, such as Spanish. {subjects} names what they picked.
+#: src/home/home-exam-choice.tsx
+msgctxt "9xkM8-"
+msgid "{subjects} is in your plan."
+msgstr "계획에 {subjects}이(가) 있어요."
+
+#: src/home/home-exam-choice.tsx
+msgctxt "SVKPfj"
+msgid "Exam choice"
+msgstr "시험 선택"
+
+#: src/home/home-focus-test.tsx
+msgctxt "44Z30Y"
+msgid "Noted. You can take the test from your plan."
+msgstr "알겠어요. 계획에서 테스트를 볼 수 있어요."
+
+#: src/home/home-focus-test.tsx
+msgctxt "KYliMN"
+msgid "The Focus test shows what to study most."
+msgstr "집중 진단으로 공부가 가장 필요한 과목을 알 수 있어요."
+
+#: src/home/home-goal-cover.tsx
+msgctxt "0LZY2s"
+msgid "See your exam"
+msgstr "내 시험 보기"
+
+#: src/home/home-goal-cover.tsx
+msgctxt "1nEfMW"
+msgid "See the checklist"
+msgstr ""
+
+#: src/home/home-goal-cover.tsx
+msgctxt "SfBlXx"
+msgid "Keep going from where you are."
+msgstr ""
+
+#: src/home/home-goal-cover.tsx
+msgctxt "VB6qPU"
+msgid "Add your result, or keep going from where you are."
+msgstr ""
+
+#: src/home/home-goal-cover.tsx
+msgctxt "N1xQnX"
+msgid "Your exam is over"
+msgstr ""
+
+#: src/home/home-goal-cover.tsx
+msgctxt "K44Zv4"
+msgid "Add result"
+msgstr ""
+
+#: src/home/home-goal-cover.tsx
+#: src/mock/mock-chooser-page.tsx
+#: src/plan/exam-over-actions.tsx
+msgctxt "t9hafN"
+msgid "Keep studying"
+msgstr "계속 공부하기"
+
+#. Under the name of a plan's next level, which a learner who just finished the plan can go on to.
+#: src/home/home-goal-cover.tsx
+msgctxt "PHUzlZ"
+msgid "The next level starts where you finished."
+msgstr ""
+
+#. Button that starts the next level of a plan the learner just finished.
+#: src/home/home-goal-cover.tsx
+#: src/mock/mock-speaking.tsx
+#: src/session/story/use-beat-choice.ts
+#: src/stages/study-next.tsx
+msgctxt "JiaScE"
+msgid "Keep going"
+msgstr "계속하기"
+
+#: src/home/home-goal-cover.tsx
+msgctxt "bGbW_K"
+msgid "You finished your plan."
+msgstr "계획을 모두 마쳤어요."
+
+#. On Learn's row of free lessons, beside their cells: how many are left, as in “2 left”.
+#: src/home/home-list.tsx
+msgctxt "4JBtJN"
+msgid "{count, plural, one {# left} other {# left}}"
+msgstr "{count, plural, other {#개 남음}}"
+
+#: src/home/home-list.tsx
+msgctxt "AFQMLq"
+msgid "Practice your mistakes"
+msgstr ""
+
+#. On another stage of the learner's plan: goes back to the stage they're in, by its number.
+#: src/home/home-picked-stage.tsx
+msgctxt "bNTu-z"
+msgid "Back to Stage {number, number}"
+msgstr ""
+
+#. Over the first lesson of a plan still being made.
+#: src/home/home-preparing.tsx
+#: src/onboarding/goal-overview.tsx
+#: src/onboarding/steps/plan-wait.tsx
+msgctxt "-Hh-eG"
+msgid "Lesson 1"
+msgstr "레슨 1"
+
+#: src/home/home-screen.tsx
+#: src/stages/standing-sheet.tsx
+#: src/syllabus/subject-written-score.tsx
+msgctxt "dcRwV1"
+msgid "Your progress"
+msgstr "내 진도"
+
+#. [study-duration] Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”.
+#: src/home/home-week-added.tsx
+msgctxt "oXgNDY"
+msgid "{time} more"
+msgstr "{time} 더"
+
+#. [question-count] Under the week's questions: how many more than the week before, after an up arrow, such as “12 more”.
+#: src/home/home-week-added.tsx
+msgctxt "_DUZki"
+msgid "{count, number} more"
+msgstr "{count, number}개 더"
+
+#: src/home/home-week-added.tsx
+msgctxt "t1zI4h"
+msgid "New topics"
+msgstr "새로 배운 주제"
+
+#: src/home/home-week-added.tsx
+msgctxt "IWrblK"
+msgid "Reviews done"
+msgstr "완료한 복습"
+
+#: src/home/home-week-added.tsx
+msgctxt "mioNGq"
+msgid "Mistakes fixed"
+msgstr "고친 문제"
+
+#. A topic and how its share of right answers grew in a week: "Fractions · 40% to 85%".
+#: src/home/home-week-added.tsx
+msgctxt "HZneUP"
+msgid "{topic} · {from} to {to}"
+msgstr "{topic} · {from}에서 {to}로"
+
+#: src/home/home-week-added.tsx
+msgctxt "YZYqtB"
+msgid "Most improved"
+msgstr "실력이 가장 늘어난 주제"
+
+#. Under “Review”, on the screen that offers it as what to do next.
+#: src/home/use-cover-words.ts
+msgctxt "b-rA5O"
+msgid "{count, plural, one {# question on what you’ve learned.} other {# questions on what you’ve learned.}}"
+msgstr ""
+
+#. What the Trickster, a playful rival the learner fights with right answers, says under his name to dare them. In quotation marks, as his own words.
+#: src/home/use-cover-words.ts
+msgctxt "DlZ5a2"
+msgid "“Think you’ve got all this? Show me.”"
+msgstr ""
 
 #: src/language-aim/aim-picker.tsx
 #: src/language-aim/use-aim-words.ts
@@ -6240,11 +6433,6 @@ msgctxt "ukxc4H"
 msgid "The sentence to say"
 msgstr "소리 내어 말할 문장"
 
-#: src/language/today/language-today-section.tsx
-msgctxt "mEBzEG"
-msgid "Say them"
-msgstr "소리 내어 말하기"
-
 #: src/language/unit/language-unit-screen.tsx
 msgctxt "gHReMQ"
 msgid "Grammar tips"
@@ -6338,7 +6526,6 @@ msgid "Learn to read it"
 msgstr "읽는 법 배우기"
 
 #: src/language/units/alphabet-row.tsx
-#: src/today/today-practice.tsx
 msgctxt "8Ax9BM"
 msgid "Practice anytime"
 msgstr "언제든 연습하기"
@@ -7107,7 +7294,6 @@ msgstr "미션 완료"
 
 #: src/missions/missions-row.tsx
 #: src/missions/missions-section.tsx
-#: src/missions/onboarding-missions-row.tsx
 #: src/missions/onboarding-missions-sheet.tsx
 msgctxt "6Fd8_d"
 msgid "Missions"
@@ -7289,11 +7475,6 @@ msgstr "계정이 있어야 해요"
 msgctxt "ATDuSB"
 msgid "After a few lessons"
 msgstr "레슨 몇 개를 마친 후"
-
-#: src/missions/onboarding-missions-row.tsx
-msgctxt "QwQ2nI"
-msgid "Next: {step}"
-msgstr "다음: {step}"
 
 #: src/missions/onboarding-missions-row.tsx
 msgctxt "g5pc3a"
@@ -7629,12 +7810,6 @@ msgstr "선택한 모의고사를 준비하고 있어요"
 msgctxt "KT7dYt"
 msgid "We couldn’t start the mock exam. Try again."
 msgstr "모의고사를 시작하지 못했어요. 다시 시도해 보세요."
-
-#: src/mock/mock-chooser-page.tsx
-#: src/plan/exam-over-actions.tsx
-msgctxt "t9hafN"
-msgid "Keep studying"
-msgstr "계속 공부하기"
 
 #: src/mock/mock-chooser.tsx
 msgctxt "fxqPQZ"
@@ -8452,15 +8627,6 @@ msgctxt "dU0Qf3"
 msgid "Every task is done. After this, you can’t do them again in this mock exam."
 msgstr "모든 과제를 마쳤어요. 제출하면 이번 모의고사에서 과제를 다시 할 수 없어요."
 
-#. Button that starts the next level of a plan the learner just finished.
-#: src/mock/mock-speaking.tsx
-#: src/session/story/use-beat-choice.ts
-#: src/stages/study-next.tsx
-#: src/today/today-action.tsx
-msgctxt "JiaScE"
-msgid "Keep going"
-msgstr "계속하기"
-
 #: src/mock/mock-speaking.tsx
 msgctxt "05UeLH"
 msgid "Your speaking paper opens as soon as it’s ready."
@@ -8933,14 +9099,14 @@ msgid "You’ve started all the new goals you can"
 msgstr "시작할 수 있는 새 목표를 다 시작했어요"
 
 #: src/onboarding/goal-errors.ts
-msgctxt "goalErrors.1oUkSm"
-msgid "Pause one in your Plan, or subscribe to study more at once."
-msgstr "계획에서 목표 하나를 일시 중지하거나 구독해서 더 많은 목표를 동시에 공부해 보세요."
+msgctxt "goalErrors.EyYg-R"
+msgid "Pause one in All stages, or subscribe to study more at once."
+msgstr ""
 
 #: src/onboarding/goal-errors.ts
-msgctxt "goalErrors.2ZtHmU"
-msgid "Pause one in your Plan to start another."
-msgstr "다른 계획을 시작하려면 내 계획에서 하나를 일시 중지해 주세요."
+msgctxt "goalErrors.vgEt1I"
+msgid "Pause one in All stages to start another."
+msgstr ""
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.bfkD6F"
@@ -9011,12 +9177,6 @@ msgstr "저는 {name}예요. 답변을 바탕으로 이미 알고 있는 내용�
 msgctxt "htXmZL"
 msgid "Set a goal · {answers}"
 msgstr "목표 설정 · {answers}"
-
-#: src/onboarding/goal-overview.tsx
-#: src/onboarding/steps/plan-wait.tsx
-msgctxt "-Hh-eG"
-msgid "Lesson 1"
-msgstr "레슨 1"
 
 #: src/onboarding/goal-overview.tsx
 msgctxt "nk547p"
@@ -9441,7 +9601,6 @@ msgid "Let’s see what comes after your first lesson."
 msgstr "첫 레슨 다음에 무엇이 있는지 볼게요."
 
 #: src/onboarding/steps/plan-wait.tsx
-#: src/today/today-preparing.tsx
 msgctxt "z2snrT"
 msgid "Start lesson 1"
 msgstr "레슨 1 시작하기"
@@ -9840,7 +9999,6 @@ msgid "Your role"
 msgstr "하는 일"
 
 #: src/onboarding/use-step-label.ts
-#: src/today/today-exam-moment.tsx
 msgctxt "9HjIgh"
 msgid "Your exam"
 msgstr "내 시험"
@@ -11318,14 +11476,6 @@ msgctxt "zwHQ3W"
 msgid "You passed the test"
 msgstr "테스트를 통과했어요"
 
-#. On Today, over the button that makes them ready: the lessons the learner studies next.
-#: src/questions/test-out-result.tsx
-#: src/today/today-next-wait.tsx
-#: src/today/today-screen.tsx
-msgctxt "FAEHQ7"
-msgid "Your next lessons"
-msgstr "다음 레슨"
-
 #: src/questions/test-out-result.tsx
 msgctxt "Gc9Inh"
 msgid "{correct, number} right"
@@ -11740,12 +11890,6 @@ msgctxt "VxP4Dh"
 msgid "Couldn’t save this lesson. Try again."
 msgstr "이 레슨을 저장할 수 없어요. 다시 시도해 보세요."
 
-#: src/session/action-failed.tsx
-#: src/today/today-action.tsx
-msgctxt "YYrJ_0"
-msgid "We couldn’t open the next step. Try again."
-msgstr "다음 단계를 열지 못했어요. 다시 시도해 보세요."
-
 #: src/session/failed-moment.tsx
 msgctxt "37tDXQ"
 msgid "Your lesson isn’t saved yet"
@@ -11770,12 +11914,6 @@ msgstr "코스 전체를 빠르게 테스트하면 이미 아는 레슨을 건�
 msgctxt "uPG65F"
 msgid "Saving your progress…"
 msgstr "진도를 저장하고 있어요…"
-
-#. Button that starts the fight with the Trickster.
-#: src/session/next-stop-bar.tsx
-msgctxt "9MbMKM"
-msgid "Fight"
-msgstr ""
 
 #. [button] Moves a mock exam the learner asked for on a day to their next day.
 #: src/session/next-stop-screen.tsx
@@ -12226,6 +12364,12 @@ msgctxt "goalSwitcher.OXDyuT"
 msgid "Your goals"
 msgstr "내 목표"
 
+#. Beside a language goal's name: how much of its current level is done, such as “A1 27%”.
+#: src/shell/goal-switcher-trigger.tsx
+msgctxt "goalSwitcher.cicA6O"
+msgid "{level} {percent}"
+msgstr ""
+
 #: src/shell/goal-switcher-trigger.tsx
 msgctxt "goalSwitcher.GuLJJS"
 msgid ", current goal. Switch goal"
@@ -12262,11 +12406,6 @@ msgstr "이 목표를 시작하지 못했어요. 다시 시도해 보세요."
 msgctxt "goalSwitcher.eclXxO"
 msgid "Quick explanations"
 msgstr "간단한 설명"
-
-#: src/shell/learn-navigation.tsx
-msgctxt "fz0z4c"
-msgid "Plan"
-msgstr "계획"
 
 #: src/shell/learn-navigation.tsx
 msgctxt "lgkU1s"
@@ -12326,6 +12465,18 @@ msgstr "구독하기"
 msgctxt "goalSwitcher.o1VjoE"
 msgid "We couldn’t switch goals. Try again."
 msgstr "목표를 바꾸지 못했어요. 다시 시도해 보세요."
+
+#. The name of the app's home, where the learner's next lesson is. A verb.
+#: src/shell/use-page-names.ts
+msgctxt "learnPage"
+msgid "Learn"
+msgstr ""
+
+#. The name of the app's page that lists what to practice: mistakes, mock exams, calls and past lessons.
+#: src/shell/use-page-names.ts
+msgctxt "practicePage"
+msgid "Practice"
+msgstr ""
 
 #: src/speech/heard-word.tsx
 msgctxt "xdf2SR"
@@ -12662,14 +12813,6 @@ msgctxt "-Z_Nkx"
 msgid "{count, plural, one {# more stage} other {# more stages}}"
 msgstr "{count, plural, other {#개 단계 더}}"
 
-#: src/stages/standing-sheet.tsx
-#: src/syllabus/subject-written-score.tsx
-#: src/today/today-screen.tsx
-#: src/today/today-shell.tsx
-msgctxt "dcRwV1"
-msgid "Your progress"
-msgstr "내 진도"
-
 #: src/stages/study-next.tsx
 msgctxt "uNzqcn"
 msgid "You finished your plan"
@@ -12989,117 +13132,6 @@ msgstr "{count, plural, other {이미 아는 레슨 #개}}"
 msgctxt "jrDQIZ"
 msgid "{total, plural, one {{done, number} of # lesson} other {{done, number} of # lessons}}"
 msgstr "{total, plural, other {레슨 {done, number}/#개}}"
-
-#. Button that asks for the next lessons to be made ready.
-#: src/today/today-action.tsx
-msgctxt "vjjzth"
-msgid "Get lessons"
-msgstr "레슨 준비하기"
-
-#: src/today/today-change-notice.tsx
-msgctxt "ZoDO4s"
-msgid "What changed"
-msgstr "바뀐 내용"
-
-#. After the learner picked which of the exam's options they take, such as Spanish. {subjects} names what they picked.
-#: src/today/today-exam-choice.tsx
-msgctxt "9xkM8-"
-msgid "{subjects} is in your plan."
-msgstr "계획에 {subjects}이(가) 있어요."
-
-#: src/today/today-exam-choice.tsx
-msgctxt "SVKPfj"
-msgid "Exam choice"
-msgstr "시험 선택"
-
-#: src/today/today-exam-moment.tsx
-msgctxt "GDT0eI"
-msgid "Add your result"
-msgstr "결과 입력하기"
-
-#: src/today/today-exam-moment.tsx
-msgctxt "0LZY2s"
-msgid "See your exam"
-msgstr "내 시험 보기"
-
-#: src/today/today-finished.tsx
-msgctxt "bGbW_K"
-msgid "You finished your plan."
-msgstr "계획을 모두 마쳤어요."
-
-#: src/today/today-focus-test.tsx
-msgctxt "44Z30Y"
-msgid "Noted. You can take the test from your plan."
-msgstr "알겠어요. 계획에서 테스트를 볼 수 있어요."
-
-#: src/today/today-focus-test.tsx
-msgctxt "KYliMN"
-msgid "The Focus test shows what to study most."
-msgstr "집중 진단으로 공부가 가장 필요한 과목을 알 수 있어요."
-
-#: src/today/today-heading.tsx
-msgctxt "jgcSVI"
-msgid "{exam} in {days, plural, one {~# day} other {~# days}}"
-msgstr "{exam}까지 약 {days, plural, other {#일}}"
-
-#: src/today/today-heading.tsx
-msgctxt "Viq1rs"
-msgid "{exam} in {days, plural, one {# day} other {# days}}"
-msgstr "{exam}까지 {days, plural, other {#일}}"
-
-#: src/today/today-heading.tsx
-msgctxt "J-LOc5"
-msgid "Your exam is over."
-msgstr "시험이 끝났어요."
-
-#: src/today/today-next-wait.tsx
-msgctxt "Gobi9-"
-msgid "Getting your next lessons ready…"
-msgstr "다음 레슨을 준비하고 있어요…"
-
-#. On Today's row of free lessons, beside their cells: how many are left, as in “2 left”.
-#: src/today/today-status-rows.tsx
-msgctxt "4JBtJN"
-msgid "{count, plural, one {# left} other {# left}}"
-msgstr "{count, plural, other {#개 남음}}"
-
-#. [study-duration] Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”.
-#: src/today/today-week-added.tsx
-msgctxt "oXgNDY"
-msgid "{time} more"
-msgstr "{time} 더"
-
-#. [question-count] Under the week's questions: how many more than the week before, after an up arrow, such as “12 more”.
-#: src/today/today-week-added.tsx
-msgctxt "_DUZki"
-msgid "{count, number} more"
-msgstr "{count, number}개 더"
-
-#: src/today/today-week-added.tsx
-msgctxt "t1zI4h"
-msgid "New topics"
-msgstr "새로 배운 주제"
-
-#: src/today/today-week-added.tsx
-msgctxt "IWrblK"
-msgid "Reviews done"
-msgstr "완료한 복습"
-
-#: src/today/today-week-added.tsx
-msgctxt "mioNGq"
-msgid "Mistakes fixed"
-msgstr "고친 문제"
-
-#. A topic and how its share of right answers grew in a week: "Fractions · 40% to 85%".
-#: src/today/today-week-added.tsx
-msgctxt "HZneUP"
-msgid "{topic} · {from} to {to}"
-msgstr "{topic} · {from}에서 {to}로"
-
-#: src/today/today-week-added.tsx
-msgctxt "YZYqtB"
-msgid "Most improved"
-msgstr "실력이 가장 늘어난 주제"
 
 #. After the link “Create a free account”, under material a visitor without one added to a free tool's box (a file, a photo or pasted text) that's past what a visitor can add: more than one page, too much text or too big. “It” is that material, whatever its kind, so never call it a file. {count} is how many such pieces.
 #: src/tools/tool-attachments.tsx

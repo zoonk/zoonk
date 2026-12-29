@@ -9,7 +9,7 @@ import { claimStudyReminderOfferAction, updateStudyReminderAction } from "./stud
 /** The one ask for a daily reminder, answered inside a task's story. */
 export function useReminderAskActions(): ReminderAskActions {
   const locale = useAppLocale();
-  const signUpHref = useSignUpHref("/today");
+  const signUpHref = useSignUpHref("/learn");
   const learner = useLearnerSummary();
   const isGuest = learner.status === "ready" && learner.summary.identity.isAnonymous;
 

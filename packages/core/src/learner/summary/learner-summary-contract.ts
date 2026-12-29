@@ -11,6 +11,7 @@ import { type GoalAudience } from "../../goals/audience-contract";
 import { type GoalCountryFields, type GoalRebuild } from "../../goals/country-contract";
 import { type GoalCreateInput } from "../../goals/goal-contract";
 import { type ReaderScriptView } from "../../language/reading-script/reading-script-contract";
+import { type GoalNumber } from "../../plans/goal-number-contract";
 import { type GoalStop } from "../../stops/goal-next-contract";
 
 /** Timestamps are epoch milliseconds; signedInAt distinguishes separate sessions for the same learner. */
@@ -140,6 +141,8 @@ export type LearnerSummary = {
   /** Epoch milliseconds of the next time-driven change, including local/UTC midnight and session expiry. */
   nextChangeAt: number;
   places: LearnerSummaryPlaces;
+  /** How much of the active goal's plan is done; null without one, and for a quick explanation. */
+  progress: GoalNumber | null;
   /** Epoch milliseconds; later values identify newer snapshots. */
   readAt: number;
   soundsEnabled: boolean;

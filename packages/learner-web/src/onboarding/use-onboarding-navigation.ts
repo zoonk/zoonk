@@ -90,6 +90,6 @@ export function useOnboardingNavigation({
     },
     toStart: () => router.push(`/start?${START_AGAIN_PARAM}=${Date.now()}`),
     toTailor: (goalId) => router.push(getTailorHref(goalId)),
-    toToday: () => router.push("/today"),
+    toToday: () => router.push("/learn"),
   };
 }

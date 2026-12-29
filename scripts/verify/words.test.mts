@@ -17,7 +17,7 @@ describe("the kind of page a path is", () => {
         "/plan-link/abc",
         "/c/ABC123",
         "/blog",
-        "/today",
+        "/learn",
         "/learning",
         "/plan",
       ].map((path) => pageKind("main", path)),

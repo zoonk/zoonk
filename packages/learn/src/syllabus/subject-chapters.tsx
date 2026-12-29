@@ -8,6 +8,7 @@ import {
 } from "@zoonk/ui/components/collapsible";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import { FoldRow } from "../_components/fold-row";
 import {
   LIST_ROW_INTERACTIVE_CLASS,
   ListGroup,
@@ -17,7 +18,6 @@ import {
 } from "../_components/list-group";
 import { PageSection, PageSectionHeader, PageSectionTitle } from "../_components/page";
 import { StatusMark } from "../_components/status-mark";
-import { FoldRow } from "../today/today-fold-row";
 import { getDoneChapters } from "./done-chapters";
 import { SyllabusChapterRow } from "./syllabus-chapter-row";
 import { type SyllabusChapter } from "./syllabus-types";

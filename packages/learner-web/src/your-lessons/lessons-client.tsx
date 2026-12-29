@@ -15,7 +15,7 @@ const PAGE = "/lessons";
 const SAVED = "/lessons?tab=saved";
 
 const HREFS: LessonsHrefs = {
-  back: "/today",
+  back: "/learn",
   completed: {
     group: (group) => (group ? `${PAGE}?${new URLSearchParams({ group })}` : PAGE),
     lesson: (lessonId) => getLessonAgainHref({ lessonId, origin: PAGE }),

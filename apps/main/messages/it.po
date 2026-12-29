@@ -172,18 +172,6 @@ msgid "Start a new goal"
 msgstr "Inizia un nuovo obiettivo"
 
 #: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-#: src/app/[lang]/(app)/(stats)/_components/progress-empty-state.tsx
-#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
-msgctxt "zWgbGg"
-msgid "Today"
-msgstr "Oggi"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
-msgctxt "fz0z4c"
-msgid "Plan"
-msgstr "Piano"
-
-#: src/app/[lang]/(app)/(catalog)/_components/command-palette-learner-groups.ts
 msgctxt "1L2nnA"
 msgid "Buddy"
 msgstr "Socio"
@@ -935,6 +923,12 @@ msgctxt "EpdL-z"
 msgid "They show up after your first lesson."
 msgstr "Compariranno dopo la tua prima lezione."
 
+#: src/app/[lang]/(app)/(stats)/_components/progress-empty-state.tsx
+#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
+msgctxt "mv7893"
+msgid "Start a lesson"
+msgstr "Inizia una lezione"
+
 #: src/app/[lang]/(app)/(stats)/_components/stats-nav.tsx
 #: src/lib/public/public-labels.ts
 msgctxt "9uOFF3"
@@ -1042,6 +1036,11 @@ msgstr "{count, plural, one {Al massimo per # giorno} other {Al massimo per # gi
 msgctxt "0i1UHO"
 msgid "Energy by day"
 msgstr "Energia giorno per giorno"
+
+#: src/app/[lang]/(app)/(stats)/energy/energy-chart.tsx
+msgctxt "zWgbGg"
+msgid "Today"
+msgstr "Oggi"
 
 #. [energy-level] The buddy's Energy now, as a big number, such as “72% today”.
 #: src/app/[lang]/(app)/(stats)/energy/energy-today.tsx
@@ -1265,11 +1264,6 @@ msgstr "La tua cintura, l’Energia, i giorni di studio, le risposte corrette e 
 msgctxt "CjJYVQ"
 msgid "Days studied"
 msgstr "Giorni di studio"
-
-#: src/app/[lang]/(app)/(stats)/stats/stats-overview.tsx
-msgctxt "mv7893"
-msgid "Start a lesson"
-msgstr "Inizia una lezione"
 
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/l/[lessonSlug]/library-lesson-page.tsx
 #: src/app/[lang]/(courses)/b/[brandSlug]/c/[courseSlug]/ch/[chapterSlug]/library-chapter-page.tsx

@@ -15,7 +15,7 @@ import {
 } from "../lib/essays/writing-start-handoff";
 import { useContinueStudy } from "../lib/session/use-study-navigation";
 
-const HREFS = { exit: "/today" };
+const HREFS = { exit: "/learn" };
 
 /**
  * The block's question isn't admitted yet. The page's read says where it stands; the answer to the

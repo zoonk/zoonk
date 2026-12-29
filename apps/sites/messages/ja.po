@@ -3326,20 +3326,9 @@ msgid "Terms"
 msgstr "利用規約"
 
 #: src/components/site-menu.tsx
-#: src/components/site-palette.tsx
-msgctxt "zWgbGg"
-msgid "Today"
-msgstr "今日"
-
-#: src/components/site-menu.tsx
 msgctxt "tKMlOc"
 msgid "Menu"
 msgstr "メニュー"
-
-#: src/components/site-palette.tsx
-msgctxt "fz0z4c"
-msgid "Plan"
-msgstr "学習計画"
 
 #: src/components/site-palette.tsx
 msgctxt "g3GlDw"

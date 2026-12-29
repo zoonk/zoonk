@@ -46,7 +46,7 @@ export function ChooseOnTodayLink({ choiceGroups }: { choiceGroups: readonly str
   const routes = useLearnRoutes();
 
   return (
-    <EnterLink className={DETAIL_PRIMARY_CLASS} href={routes.today} size="lg">
+    <EnterLink className={DETAIL_PRIMARY_CLASS} href={routes.learn} size="lg">
       {action}
     </EnterLink>
   );
@@ -73,7 +73,7 @@ export function ChooseOnToday({
       <p className="text-muted-foreground text-sm text-pretty">
         {sentence({ choiceGroups, task })}
       </p>
-      <LearnLink className={buttonVariants({ size: "sm", variant: "outline" })} href={routes.today}>
+      <LearnLink className={buttonVariants({ size: "sm", variant: "outline" })} href={routes.learn}>
         {action}
       </LearnLink>
     </div>

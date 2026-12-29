@@ -377,18 +377,18 @@ const FIXTURES: Fixture[] = [
   {
     bad: [
       'export function A() { const router = useRouter(); useEffect(() => { router.push("/start"); }, [router]); }',
-      'export function B({ next }) { const go = useRouter(); useEffect(() => { if (!next) go.replace("/today"); }); }',
+      'export function B({ next }) { const go = useRouter(); useEffect(() => { if (!next) go.replace("/learn"); }); }',
       'export function C() { useEffect(() => { globalThis.location.assign("/login"); }, []); }',
       'export function D() { useLayoutEffect(() => { window.location.href = "/start"; }, []); }',
-      'export function E() { useEffect(() => { redirect("/today"); }, []); }',
+      'export function E() { useEffect(() => { redirect("/learn"); }, []); }',
       'export function F() { const router = useRouter(); const take = useEffectEvent(() => { if (early()) router.push("/start"); }); useEffect(() => { take(); }, []); }',
       "export function G() { const router = useRouter(); function leave() { router.back(); } useEffect(() => { leave(); }, []); }",
-      'export function H() { const router = useRouter(); const leave = () => router.replace("/today"); useEffect(leave, [router]); }',
-      'export function I() { useEffect(() => { location.replace("/today"); }, []); }',
+      'export function H() { const router = useRouter(); const leave = () => router.replace("/learn"); useEffect(leave, [router]); }',
+      'export function I() { useEffect(() => { location.replace("/learn"); }, []); }',
     ],
     good: [
       'export function A() { const router = useRouter(); return <button onClick={() => router.push("/start")}>Start</button>; }',
-      'export function B({ next }) { if (!next) { redirect("/today"); } return null; }',
+      'export function B({ next }) { if (!next) { redirect("/learn"); } return null; }',
       'export function C() { const router = useRouter(); useEffect(() => { router.prefetch("/start"); }, [router]); }',
       'export function D() { const router = useRouter(); useEffect(() => { const go = () => router.push("/start"); globalThis.addEventListener("message", go); }, [router]); }',
       'export function E() { const router = useRouter(); useEffect(() => { globalThis.addEventListener("popstate", () => router.refresh()); }, [router]); }',

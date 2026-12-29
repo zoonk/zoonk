@@ -43,7 +43,7 @@ export function GoalReveal({
   const router = useRouter();
   const startStop = useOpenStop(userId);
   const openFailed = useStepOpenFailedToast();
-  const place = { goalId: goal.id, today: true };
+  const place = { goalId: goal.id, home: true };
 
   // The save already ended the reveal, so a step that then fails to open is started again from Today.
   const openStop: OpenStop = async (stop) => {

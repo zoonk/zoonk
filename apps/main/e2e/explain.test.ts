@@ -237,14 +237,14 @@ test.describe("Quick explanations", () => {
     await expect(page).toHaveURL(/\/start$/u);
   });
 
-  test(`a learner with only quick explanations starts a goal on Today, and one plays its story to "Now you know", past a save that failed`, async ({
+  test(`a learner with only quick explanations starts a goal on Learn, and one plays its story to "Now you know", past a save that failed`, async ({
     browser,
   }) => {
     await asPersona(browser, { persona: "explain" }, async ({ page, user: persona }) => {
-      await page.goto("/today");
+      await page.goto("/learn");
 
       await expect(page.getByRole("textbox", { name: "I want to" })).toBeVisible();
-      await expect(page).toHaveURL(/\/today$/u);
+      await expect(page).toHaveURL(/\/learn$/u);
 
       await page.goto(`/explain/${persona.goalId}`);
 

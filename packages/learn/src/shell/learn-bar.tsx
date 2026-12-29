@@ -9,6 +9,7 @@ import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
 import { goBackOnClick } from "./app-history";
 import { NO_WAY_BACK, type NoWayBack } from "./learn-shell";
+import { usePageNames } from "./use-page-names";
 
 /** `PageTopBar`'s height: a title above this line is under the bar. */
 const BAR_HEIGHT_PX = 65;
@@ -51,24 +52,24 @@ function useTitleScrolledAway(bar: React.RefObject<HTMLElement | null>) {
   return away;
 }
 
-/** A tab's name when `href` is the tab's page. */
-function useTabName(href: string): string | undefined {
+/** The name of the page at `href`, when it's one the app gives a name of its own. */
+function usePageName(href: string): string | undefined {
   const t = useExtracted();
   const routes = useLearnRoutes();
+  const { learn, practice, stages } = usePageNames();
 
-  if (href === routes.today) {
-    return t("Today");
+  switch (href) {
+    case routes.learn:
+      return learn;
+    case routes.practice:
+      return practice;
+    case routes.stages:
+      return stages;
+    case routes.buddy:
+      return t("Buddy");
+    default:
+      return undefined;
   }
-
-  if (href === routes.journey) {
-    return t("All stages");
-  }
-
-  if (href === routes.buddy) {
-    return t("Buddy");
-  }
-
-  return undefined;
 }
 
 /** Whose sidebar lists the page, which the sidebar then leads to from `lg`. */
@@ -96,11 +97,12 @@ function LearnBackLink({
 }) {
   const t = useExtracted();
   const ref = useEscapeClick<HTMLAnchorElement>();
-  const tabName = useTabName(href);
+  const pageName = usePageName(href);
+  const { learn } = usePageNames();
   const routes = useLearnRoutes();
-  const ownName = label || tabName;
-  const name = ownName ?? t("Today");
-  const destination = ownName ? href : routes.today;
+  const ownName = label || pageName;
+  const name = ownName ?? learn;
+  const destination = ownName ? href : routes.learn;
 
   return (
     <BackLink

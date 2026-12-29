@@ -65,7 +65,7 @@ async function readTitle(testOut: TestOutView) {
 
 function readCloseHref({ fromSession, scope }: { fromSession: boolean; scope: TestOutScope }) {
   if (fromSession) {
-    return "/today";
+    return "/learn";
   }
 
   return "chapterId" in scope ? `/content/chapters/${scope.chapterId}` : "/plan";
@@ -79,7 +79,7 @@ async function TestOutBody({ params, searchParams }: Props) {
   ]);
 
   if (!goal) {
-    redirect({ href: "/today", locale });
+    redirect({ href: "/learn", locale });
     return null;
   }
 

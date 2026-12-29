@@ -120,7 +120,7 @@ export const WEB_ONBOARDING_ACTIONS: OnboardingActions = {
 const WEB_ONBOARDING_ROUTES = {
   focusTest: getGoalFocusTestHref,
   lesson: ({ goalId, lessonId }) => getGoalLessonHref({ lessonId, place: { goalId } }),
-  today: "/today",
+  today: "/learn",
 } satisfies Omit<OnboardingRoutes, "signUp">;
 
 export function useWebOnboardingRoutes(): OnboardingRoutes {

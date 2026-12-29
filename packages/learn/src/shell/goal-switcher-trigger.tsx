@@ -1,9 +1,12 @@
 "use client";
 
+import { type GoalNumber } from "@zoonk/core/plans/goal-number-contract";
 import { DropdownMenuTrigger } from "@zoonk/ui/components/dropdown-menu";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ChevronDownIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { GoalRing } from "../_components/goal-ring";
+import { useFormatProgressShare } from "../_utils/percent";
 import { type GoalCompany, GoalCompanyName, GoalCountryName, GoalMark } from "./goal-mark";
 import { type GoalKind } from "./goal-menu-row";
 
@@ -14,6 +17,8 @@ export type SwitcherGoal = {
   id: string;
   kind: GoalKind;
   languageFlag: string | null;
+  /** How much of it is done, known for the goal the learner is on. */
+  progress?: GoalNumber | null;
   status: "active" | "completed" | "paused";
   targetDateEstimated: boolean;
   targetLanguage: string | null;
@@ -35,7 +40,34 @@ const TITLE_CLASS = {
     "line-clamp-2 min-w-0 flex-1 text-left leading-4 tracking-tight text-balance wrap-anywhere",
 } as const;
 
+/** The number sits right after the name, and a long name gives way to it. */
+const TITLE_BESIDE_CLASS = { bar: "flex-initial", sidebar: "flex-initial" } as const;
+
 export type SwitcherPlacement = keyof typeof SWITCHER_TRIGGER_CLASS;
+
+/** The goal's one number, as a ring and a percent: its lessons done, or its language level's. */
+function GoalPercent({ progress: { level, value } }: { progress: GoalNumber }) {
+  const t = useExtracted("goalSwitcher");
+  const formatShare = useFormatProgressShare();
+  const percent = formatShare(value);
+
+  return (
+    <span
+      className="text-success-text ms-1.5 me-auto flex shrink-0 items-center gap-1 tabular-nums"
+      data-slot="goal-percent"
+    >
+      <GoalRing share={value} size="key" />
+      {level
+        ? t({
+            description:
+              "Beside a language goal's name: how much of its current level is done, such as “A1 27%”.",
+            message: "{level} {percent}",
+            values: { level, percent },
+          })
+        : percent}
+    </span>
+  );
+}
 
 function CurrentGoalName({
   goal,
@@ -51,7 +83,10 @@ function CurrentGoalName({
       <span className={cn("flex shrink-0", placement === "bar" && "me-2")}>
         <GoalMark goal={goal} />
       </span>
-      <span className={TITLE_CLASS[placement]}>{goal.displayName}</span>
+      <span className={cn(TITLE_CLASS[placement], goal.progress && TITLE_BESIDE_CLASS[placement])}>
+        {goal.displayName}
+      </span>
+      {goal.progress && <GoalPercent progress={goal.progress} />}
       {/* After the title, so the trigger's name starts with the words on screen. */}
       <GoalCountryName goal={goal} />
       <GoalCompanyName goal={goal} />

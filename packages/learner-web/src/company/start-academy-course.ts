@@ -48,7 +48,7 @@ export function useSettlePlan({
   return (outcome) => {
     switch (outcome.status) {
       case "started":
-        router.push("/today");
+        router.push("/learn");
         return;
       case "consentNeeded":
         leave(getConsentPath({ companySlug: outcome.companySlug, locale, next }));

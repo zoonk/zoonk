@@ -59,6 +59,10 @@ msgctxt "01vSyL"
 msgid "more **later today**"
 msgstr "more **later today**"
 
+msgctxt "04rjmx"
+msgid "Finish the stage"
+msgstr "Finish the stage"
+
 #. Under a course's title: what starting the course gives
 msgctxt "0NWcn1"
 msgid "A plan of short lessons, starting at your level"
@@ -649,6 +653,12 @@ msgctxt "9kPajz"
 msgid "Create your free account to continue."
 msgstr "Create your free account to continue."
 
+#. Opens the words to say aloud again; "them" is the words
+#. Button that opens the words to say aloud again; "them" is those words.
+msgctxt "9oOLxm"
+msgid "Say them"
+msgstr "Say them"
+
 #. Row with an exam's dates over several days
 #. An exam's dates when it takes several days.
 msgctxt "9sBVj-"
@@ -924,6 +934,11 @@ msgctxt "Fg3nhH"
 msgid "{arg1} (not heard)"
 msgstr "{arg1} (not heard)"
 
+#. Under Today's title once the exam's day passed, over the bar's two answers
+msgctxt "FhyeVO"
+msgid "Your exam is over."
+msgstr "Your exam is over."
+
 #. A medal of the Fights won trophy not reached yet, with the wins it needs.
 msgctxt "Fx1U2c"
 msgid "{count, plural, one {{arg1} win} other {{arg1} wins}}"
@@ -1179,11 +1194,6 @@ msgctxt "KywBn6"
 msgid "Go to {arg1}"
 msgstr "Go to {arg1}"
 
-#. Starts a fight with the Trickster
-msgctxt "L8aAL6"
-msgid "Fight"
-msgstr "Fight"
-
 #. Free plan: the study buddy's daily messages
 msgctxt "L92lUb"
 msgid "An AI study buddy: {count, plural, one {# message} other {# messages}} a day"
@@ -1231,6 +1241,11 @@ msgstr "You’ll get feedback on what you said so far."
 msgctxt "Lly616"
 msgid "By continuing, you agree to our {arg1} and {arg2}."
 msgstr "By continuing, you agree to our {arg1} and {arg2}."
+
+#. Opens the exam to add the official result
+msgctxt "LnZBoq"
+msgid "Add your result"
+msgstr "Add your result"
 
 #. A rounded gap in years, like "about 2,000 years".
 msgctxt "MCjMuK"
@@ -1571,6 +1586,10 @@ msgctxt "S0y9kj"
 msgid "{count, plural, one {{arg1} lesson gets written first, so it takes a few minutes.} other {{arg1} lessons get written first, so it takes a few minutes.}}"
 msgstr "{count, plural, one {{arg1} lesson gets written first, so it takes a few minutes.} other {{arg1} lessons get written first, so it takes a few minutes.}}"
 
+msgctxt "S5Tldn"
+msgid "Go to the stage’s next lesson"
+msgstr "Go to the stage’s next lesson"
+
 msgctxt "SAvbTe"
 msgid "Account deleted"
 msgstr "Account deleted"
@@ -1786,10 +1805,10 @@ msgctxt "VTT__O"
 msgid "Review: no more answers can change."
 msgstr "Review: no more answers can change."
 
-#. TalkBack's state for a lesson the learner studied before, offered on Today to study again.
-msgctxt "VbiBi3"
-msgid "To study again"
-msgstr "To study again"
+#. Pausing a goal keeps its progress
+msgctxt "VWGZn9"
+msgid "Pause one in your Plan, or subscribe to study more at once."
+msgstr "Pause one in your Plan, or subscribe to study more at once."
 
 #. Sends push reminders to this device instead of the one chosen before
 #. Push reminders go to another of the learner's devices; this one can take over.
@@ -1831,10 +1850,6 @@ msgstr "{arg1}:"
 msgctxt "Wah6a6"
 msgid "Day"
 msgstr "Day"
-
-msgctxt "Wg-MWl"
-msgid "Go to the chapter’s next lesson"
-msgstr "Go to the chapter’s next lesson"
 
 #. Guidance when a course or chapter cannot be found.
 msgctxt "WxGxua"
@@ -1931,6 +1946,10 @@ msgstr "{arg1} in ~{arg2} days"
 msgctxt "YimScf"
 msgid "Counts toward a mission"
 msgstr "Counts toward a mission"
+
+msgctxt "YrbMbp"
+msgid "Plan details"
+msgstr "Plan details"
 
 #. VoiceOver: how many more characters a text field takes, near its limit
 #. What TalkBack reads with a text field near its length limit: how many more characters the learner can type.
@@ -2296,6 +2315,10 @@ msgctxt "cpE1e0"
 msgid "{arg1} isn’t in your plan."
 msgstr "{arg1} isn’t in your plan."
 
+msgctxt "cqN-vh"
+msgid "“Think you know it? Show me.”"
+msgstr "“Think you know it? Show me.”"
+
 #. Explains how to recover a purchase after the Zoonk session expires
 msgctxt "ctPPZR"
 msgid "Your purchase is safe. Log in, then restore purchases."
@@ -2433,11 +2456,6 @@ msgstr "You’re still logged in. Check your connection and try again."
 msgctxt "fJC6-j"
 msgid "Phrases you can use"
 msgstr "Phrases you can use"
-
-#. Read aloud for one of the numbered parts of a learning plan, each about ten lessons long: %1$s its number, %2$s its lessons done, %3$s its lessons.
-msgctxt "fOa1WF"
-msgid "{count, plural, one {Stage {arg1}, {arg2} of {arg3} lesson} other {Stage {arg1}, {arg2} of {arg3} lessons}}"
-msgstr "{count, plural, one {Stage {arg1}, {arg2} of {arg3} lesson} other {Stage {arg1}, {arg2} of {arg3} lessons}}"
 
 #. How to say a sentence when the microphone is off
 msgctxt "fP0OvU"
@@ -3217,6 +3235,11 @@ msgstr "later today"
 msgctxt "wl_bDZ"
 msgid "−{arg1} to −{arg2}"
 msgstr "−{arg1} to −{arg2}"
+
+#. Under Today's title in an exam's last weeks: the exam's name, like ENEM, and the days until it
+msgctxt "wp2p3T"
+msgid "{arg1} in {count, plural, one {# day} other {# days}}"
+msgstr "{arg1} in {count, plural, one {# day} other {# days}}"
 
 msgctxt "wq4wgU"
 msgid "{count, plural, one {{arg1} across {arg2} answer} other {{arg1} across {arg2} answers}}"

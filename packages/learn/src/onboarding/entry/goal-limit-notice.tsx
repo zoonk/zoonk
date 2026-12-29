@@ -33,7 +33,7 @@ function PlanLink({ className }: { className: string }) {
       {words}
     </DocumentLink>
   ) : (
-    <LearnLink className={className} href={routes.journey}>
+    <LearnLink className={className} href={routes.stages}>
       {words}
     </LearnLink>
   );

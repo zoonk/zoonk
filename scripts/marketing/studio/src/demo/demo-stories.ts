@@ -5,7 +5,7 @@ import { type CertificateFacts } from "@zoonk/core/certificates/certificate-cont
 import { type WritingResult } from "@zoonk/core/exams/essays/writing-contract";
 import { type LanguageConversationView } from "@zoonk/core/language/conversations/conversation-contract";
 import { type StudyReminderView } from "@zoonk/core/reminders/study-reminder-contract";
-import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
+import { type GoalLearnView } from "@zoonk/core/view-models/learn/get-learn";
 import { type MindMapsPage } from "@zoonk/learn/mind-maps/_utils/mind-maps-page";
 import { getCallStory, getSpeakingTaskStory } from "./demo-call-story";
 import { getCertificateStory } from "./demo-certificate-story";
@@ -21,7 +21,7 @@ import { getMindMapsStory } from "./demo-mind-maps-story";
 import { type DemoMockStory, getMockStory } from "./demo-mock";
 import { getPercentScreens, getReviewLesson } from "./demo-percent-story";
 import { type DemoPlanPathStory, getPlanPathStory } from "./demo-plan-path-story";
-import { getExamPlan, getMaterialPlan, getSolutionPlan, toToday } from "./demo-plan-story";
+import { getExamPlan, getMaterialPlan, getSolutionPlan, toLearn } from "./demo-plan-story";
 import {
   type DemoLevelStory,
   type DemoReviewStory,
@@ -60,7 +60,7 @@ export type DemoStory =
   | { kind: "mindMaps"; mindMaps: MindMapsPage }
   | { kind: "mock"; mock: DemoMockStory }
   | { kind: "notebook"; notebook: DemoNotebookStory }
-  | { kind: "plan"; today: GoalTodayView }
+  | { kind: "plan"; learn: GoalLearnView }
   | { kind: "planPath"; path: DemoPlanPathStory }
   | { kind: "reminders"; reminder: StudyReminderView }
   | { kind: "testOut"; testOut: DemoTestOutStory }
@@ -72,7 +72,7 @@ export type DemoStory =
 async function getMaterialPlanStory(): Promise<DemoStory> {
   const { goal, understood } = await getUnderstoodStory("biology");
   const plan = await getMaterialPlan(goal, understood.draft.title);
-  return { kind: "plan", today: toToday(plan) };
+  return { kind: "plan", learn: toLearn(plan) };
 }
 
 async function lessonStory(
@@ -144,46 +144,46 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   notebook: async () => ({ kind: "notebook", notebook: await getNotebookStory() }),
   "plan-call": async () => ({
     kind: "plan",
-    today: toToday(await getSolutionPlan("language-learning"), { end: "call" }),
+    learn: toLearn(await getSolutionPlan("language-learning"), { end: "call" }),
   }),
   "plan-career-change": async () => ({
     kind: "plan",
-    today: toToday(await getSolutionPlan("career-change")),
+    learn: toLearn(await getSolutionPlan("career-change")),
   }),
   "plan-essay": async () => ({
     kind: "plan",
-    today: toToday(await getExamPlan("essay"), { end: "essay" }),
+    learn: toLearn(await getExamPlan("essay"), { end: "essay" }),
   }),
-  "plan-exam-0": async () => ({ kind: "plan", today: toToday(await getExamPlan("exam")) }),
+  "plan-exam-0": async () => ({ kind: "plan", learn: toLearn(await getExamPlan("exam")) }),
   "plan-grow-your-business": async () => ({
     kind: "plan",
-    today: toToday(await getSolutionPlan("grow-your-business")),
+    learn: toLearn(await getSolutionPlan("grow-your-business")),
   }),
   "plan-language-learning": async () => ({
     kind: "plan",
-    today: toToday(await getSolutionPlan("language-learning"), { stageEnd: "call" }),
+    learn: toLearn(await getSolutionPlan("language-learning"), { stageEnd: "call" }),
   }),
   "plan-learn-anything": async () => ({
     kind: "plan",
-    today: toToday(await getSolutionPlan("learn-anything")),
+    learn: toLearn(await getSolutionPlan("learn-anything")),
   }),
   "plan-material": getMaterialPlanStory,
   "plan-mistakes": async () => {
     const [, plan] = await getMorePlans("grow-your-business");
-    return { kind: "plan", today: toToday(plan, { mistakes: true }) };
+    return { kind: "plan", learn: toLearn(plan, { mistakes: true }) };
   },
   "plan-mock": async () => {
     const [plan, mock] = await Promise.all([getExamPlan("exam"), getMockStory()]);
 
     return {
       kind: "plan",
-      today: toToday(plan, { end: "mock", mockQuestions: mock.result.total }),
+      learn: toLearn(plan, { end: "mock", mockQuestions: mock.result.total }),
     };
   },
   "plan-path": async () => ({ kind: "planPath", path: await getPlanPathStory() }),
   "plan-school-and-college": async () => ({
     kind: "plan",
-    today: toToday(await getSolutionPlan("school-and-college")),
+    learn: toLearn(await getSolutionPlan("school-and-college")),
   }),
   reminders: async () => ({ kind: "reminders", reminder: await getReminderStory() }),
   "review-question": async () => lessonStory(await getReviewLesson()),

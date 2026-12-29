@@ -20,6 +20,7 @@ import { BuddyArt } from "../buddies/buddy-art";
 import { MissionsRing } from "../buddies/missions-ring";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type OnboardingMissionLinks, getCurrentMission } from "./onboarding-mission-links";
+import { useMissionName } from "./onboarding-mission-name";
 import { useStepName } from "./onboarding-mission-words";
 import { OnboardingMissionsSheet } from "./onboarding-missions-sheet";
 
@@ -32,8 +33,8 @@ export function OnboardingMissionsRow({
   links: OnboardingMissionLinks;
   missions: OnboardingMissionsView;
 }) {
-  const t = useExtracted();
   const countOf = useCountOf();
+  const missionName = useMissionName();
   const stepName = useStepName(buddy);
   const current = getCurrentMission(missions);
 
@@ -46,20 +47,18 @@ export function OnboardingMissionsRow({
       <DrawerTrigger render={<ListRowButton />}>
         <ListRowLeading>
           <MissionsRing
-            className="size-9 shrink-0"
+            className="size-6 shrink-0"
             missions={{ done: current.done, total: current.total }}
             moment={false}
           >
-            <BuddyArt buddy={buddy} className="size-6" view="face" />
+            <BuddyArt buddy={buddy} className="size-4.5" view="face" />
           </MissionsRing>
         </ListRowLeading>
         <ListRowBody>
           <ListRowContent>
-            <ListRowTitle className="text-base">{t("Missions")}</ListRowTitle>
+            <ListRowTitle>{missionName(current.key)}</ListRowTitle>
             {missions.next && (
-              <ListRowDescription className="text-sm">
-                {t("Next: {step}", { step: stepName(missions.next.step) })}
-              </ListRowDescription>
+              <ListRowDescription>{stepName(missions.next.step)}</ListRowDescription>
             )}
           </ListRowContent>
           <ListRowTrailing className="font-mono tabular-nums">

@@ -277,7 +277,7 @@ test("onboarding's test ends on where the learner starts, which a reload keeps",
   ).toBeVisible();
 });
 
-test("Leave opens Today while an onboarding answer is still on its way", async ({
+test("Leave opens Learn while an onboarding answer is still on its way", async ({
   authenticatedPage: page,
   withProgressUser,
 }) => {
@@ -301,7 +301,7 @@ test("Leave opens Today while an onboarding answer is still on its way", async (
 
       await leave.click();
 
-      await expect(page).toHaveURL(/\/today$/u);
+      await expect(page).toHaveURL(/\/learn$/u);
       await expect(skip).toBeHidden();
     },
   });

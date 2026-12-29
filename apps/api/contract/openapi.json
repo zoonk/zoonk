@@ -56556,6 +56556,15 @@
             "additionalProperties": false,
             "description": "The places beside the tabs: the active goal's own, and the certificates"
           },
+          "progress": {
+            "nullable": true,
+            "description": "How much of the active goal's plan is done, as `GET /learn` has it. Null without an active goal or a plan, and for a quick explanation",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalNumber"
+              }
+            ]
+          },
           "readAt": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -56596,6 +56605,7 @@
           "next",
           "nextChangeAt",
           "places",
+          "progress",
           "readAt",
           "tier",
           "timeZone",
@@ -57020,6 +57030,50 @@
           "title"
         ],
         "additionalProperties": false
+      },
+      "GoalNumber": {
+        "type": "object",
+        "properties": {
+          "done": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Lessons studied or known"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Without the skipped ones"
+          },
+          "value": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "`done` of `total`"
+          },
+          "level": {
+            "nullable": true,
+            "description": "A language goal's: the level its plan is at, whose lessons alone are counted. Null for every other goal, and while the plan's lessons have no level",
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ]
+          }
+        },
+        "required": [
+          "done",
+          "total",
+          "value",
+          "level"
+        ],
+        "additionalProperties": false,
+        "description": "How much of the goal's plan is done"
       },
       "LearnerSummaryWaitingGoal": {
         "type": "object",
@@ -86394,50 +86448,6 @@
           "subjects"
         ],
         "additionalProperties": false
-      },
-      "GoalNumber": {
-        "type": "object",
-        "properties": {
-          "done": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "Lessons studied or known"
-          },
-          "total": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "Without the skipped ones"
-          },
-          "value": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 1,
-            "description": "`done` of `total`"
-          },
-          "level": {
-            "nullable": true,
-            "description": "A language goal's: the level its plan is at, whose lessons alone are counted. Null for every other goal, and while the plan's lessons have no level",
-            "type": "string",
-            "enum": [
-              "A1",
-              "A2",
-              "B1",
-              "B2",
-              "C1",
-              "C2"
-            ]
-          }
-        },
-        "required": [
-          "done",
-          "total",
-          "value",
-          "level"
-        ],
-        "additionalProperties": false,
-        "description": "How much of the goal's plan is done"
       },
       "GoalStageRow": {
         "type": "object",

@@ -17,7 +17,7 @@ import { answerHere, stayingHere } from "../../lib/session/tap-answer";
 import { useSkipStop, useStartStop } from "../../lib/session/use-stop-taps";
 import { useOpenSession } from "../../lib/session/use-study-navigation";
 
-const EXIT_HREF = "/today";
+const EXIT_HREF = "/learn";
 
 type Came = { from: GoalNext; next: GoalNext; stop: GoalStop };
 

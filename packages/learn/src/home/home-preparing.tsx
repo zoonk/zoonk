@@ -1,0 +1,101 @@
+"use client";
+
+import { type GoalView } from "@zoonk/core/goals/goal-contract";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
+import { useExtracted } from "next-intl";
+import { EnterLink } from "../_components/enter-button";
+import { Page, PageTitle } from "../_components/page";
+import { usePressGuard } from "../_utils/use-press-guard";
+import { type GenerationFirstLesson, type GenerationRun } from "../generation/generation-run";
+import { useRefreshUntilShown } from "../generation/use-refresh-until-shown";
+import { SetupStrip } from "../onboarding/steps/setup-strip";
+import { NO_PLAN, getSetupWait } from "../onboarding/steps/setup-wait";
+import { getRunStop } from "../onboarding/steps/wait-run";
+import { PlayLessonNowButton } from "../ready-lessons/ready-lessons-sheet";
+import { LessonOneReadyStatus } from "../wait/wait-strip";
+import { CoverFrame } from "./home-cover";
+import { HOME_COLUMN_CLASS } from "./home-layout";
+
+function LessonOneCover({ href, lesson }: { href: string | null; lesson: GenerationFirstLesson }) {
+  const t = useExtracted();
+
+  return (
+    <CoverFrame
+      line={lesson.line}
+      subject={{ kind: "lesson", picture: lesson.picture ?? null }}
+      title={lesson.title}
+    >
+      {href && (
+        <EnterLink href={href} lessonWritten size="lg">
+          {t({
+            description: "[start-button] Button that starts a learning activity.",
+            message: "Start",
+          })}
+        </EnterLink>
+      )}
+    </CoverFrame>
+  );
+}
+
+/** A plan still being made: its first lesson is the cover, with the wait under it until it can start. */
+export function HomePreparing({
+  banner = null,
+  firstLesson,
+  goalKind,
+  lessonHref,
+  onRefresh,
+  run,
+}: {
+  banner?: React.ReactNode;
+  firstLesson: GenerationFirstLesson | null;
+  goalKind: GoalView["kind"];
+  lessonHref: (lessonId: string) => string;
+  onRefresh: () => void;
+  run: GenerationRun;
+}) {
+  const t = useExtracted();
+
+  useRefreshUntilShown({ refresh: onRefresh, status: run.status });
+
+  const wait = getSetupWait({ firstLesson, plan: NO_PLAN, stop: getRunStop(run) });
+
+  const opened = useFirstValue(wait.kind);
+  const pressGuard = usePressGuard(wait.kind, { arrives: true });
+  const isReady = wait.kind === "lessonReady";
+  const lesson = isReady ? wait.lesson : firstLesson;
+
+  return (
+    <Page className="gap-0" data-slot="home-preparing">
+      <div className="pb-5 not-has-[>:not(template)]:hidden">{banner}</div>
+      <LessonOneReadyStatus ready={isReady} />
+
+      <div className={HOME_COLUMN_CLASS} {...pressGuard}>
+        <PageTitle className={lesson ? "text-base font-semibold lg:text-xl" : "sr-only"}>
+          {t({
+            description: "Over the first lesson of a plan still being made.",
+            message: "Lesson 1",
+          })}
+        </PageTitle>
+        {lesson && <LessonOneCover href={isReady ? lessonHref(lesson.id) : null} lesson={lesson} />}
+        {!isReady && (
+          <SetupStrip
+            arrives={opened !== wait.kind}
+            goalKind={goalKind}
+            lessonHref={lessonHref}
+            run={run}
+            wait={wait}
+          />
+        )}
+      </div>
+
+      {!isReady && (
+        <BottomBar>
+          <BottomBarActions>
+            <PlayLessonNowButton />
+          </BottomBarActions>
+        </BottomBar>
+      )}
+    </Page>
+  );
+}

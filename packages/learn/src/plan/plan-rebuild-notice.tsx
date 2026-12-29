@@ -65,15 +65,18 @@ export function StoppedRebuildAction({
   onRetry,
   rebuild,
   retrying,
+  size,
 }: {
   onRetry: () => void;
   rebuild: StoppedRebuild;
   retrying: boolean;
+  /** `lg` where it's the screen's own action. */
+  size?: "lg" | "sm";
 }) {
   return rebuild === "signUpRequired" ? (
-    <CreateAccountLink />
+    <CreateAccountLink size={size} />
   ) : (
-    <RebuildRetryButton onRetry={onRetry} retrying={retrying} />
+    <RebuildRetryButton onRetry={onRetry} retrying={retrying} size={size} />
   );
 }
 
@@ -93,7 +96,15 @@ function PreparingNotice() {
   );
 }
 
-function RebuildRetryButton({ onRetry, retrying }: { onRetry: () => void; retrying: boolean }) {
+function RebuildRetryButton({
+  onRetry,
+  retrying,
+  size = "sm",
+}: {
+  onRetry: () => void;
+  retrying: boolean;
+  size?: "lg" | "sm";
+}) {
   const t = useExtracted();
 
   return (
@@ -101,7 +112,7 @@ function RebuildRetryButton({ onRetry, retrying }: { onRetry: () => void; retryi
       <Button
         busy={retrying}
         icon={<RotateCcwIcon aria-hidden="true" />}
-        size="sm"
+        size={size}
         type="submit"
         variant="outline"
       >

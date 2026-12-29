@@ -47,6 +47,6 @@ export function renderSayItAgain(actions: PronunciationRoundActions, count = 1) 
   };
 
   renderLearnScreen(
-    <PronunciationReviewScreen actions={actions} exitHref="/today" reviews={reviews} />,
+    <PronunciationReviewScreen actions={actions} exitHref="/learn" reviews={reviews} />,
   );
 }

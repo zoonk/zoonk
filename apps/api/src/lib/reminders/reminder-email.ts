@@ -57,7 +57,7 @@ export async function sendReminderEmail(email: ReminderEmail): Promise<EmailOutc
 
   const links: ReminderLinks = {
     settings: getMainPageUrl({ locale, path: "/settings/reminders" }),
-    today: getMainPageUrl({ locale, path: `/today?goal=${encodeURIComponent(goalId)}` }),
+    today: getMainPageUrl({ locale, path: `/learn?goal=${encodeURIComponent(goalId)}` }),
     unsubscribe: getUnsubscribePageUrl({ locale, token: unsubscribeToken }),
   };
 
