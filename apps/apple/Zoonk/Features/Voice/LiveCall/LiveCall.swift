@@ -60,6 +60,8 @@ final class LiveCall {
   }
 
   enum Turn: Equatable {
+    /// Over, while what was said is settled.
+    case ended
     case calling, reconnecting, goodbye, characterTalking, muted, typing, listening, yourTurn
   }
 
@@ -175,6 +177,10 @@ final class LiveCall {
   /// Whose turn the row shows, the first that applies. Until the character's first words the call
   /// still reads as calling: the intro said the character answers first.
   var turn: Turn {
+    if phase == .ended {
+      return .ended
+    }
+
     if reconnecting {
       return .reconnecting
     }
