@@ -6710,6 +6710,12 @@ msgctxt "ukxc4H"
 msgid "The sentence to say"
 msgstr "소리 내어 말할 문장"
 
+#. Button that opens the word to say aloud again; “it” is that word.
+#: src/language/today/language-today-section.tsx
+msgctxt "qJ8L1l"
+msgid "Say it"
+msgstr "소리 내어 말하기"
+
 #: src/language/today/language-today-section.tsx
 msgctxt "mEBzEG"
 msgid "Say them"
