@@ -9,6 +9,7 @@ export function planRequest(
     aim: null,
     areas: null,
     bias: null,
+    chapters: null,
     date: null,
     days: null,
     focus: null,

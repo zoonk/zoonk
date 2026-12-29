@@ -6,6 +6,7 @@ import { type PlanOperation } from "../plan-contract";
 
 /** Operations that each move one lever whatever they carry. */
 const SINGLE_LEVERS = {
+  addEasyRound: "easyRound",
   followNotice: "notice",
   setAim: "aim",
   setAudience: "audience",

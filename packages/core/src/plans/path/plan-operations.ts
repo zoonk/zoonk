@@ -175,6 +175,7 @@ function applyOperation({
       });
     case "setExamChoice":
       return { state: setExamChoice({ operation, state }) };
+    case "addEasyRound":
     case "moveChapters":
     case "setAim":
     case "setLanguageFocus":

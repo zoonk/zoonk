@@ -9,7 +9,7 @@ type LanguageOperationResult =
 
 type LanguageOperation = Extract<
   PlanOperation,
-  { kind: "moveChapters" | "setAim" | "setLanguageFocus" }
+  { kind: "addEasyRound" | "moveChapters" | "setAim" | "setLanguageFocus" }
 >;
 
 function moveChapters({
@@ -45,6 +45,14 @@ export function applyLanguageOperation({
 }): LanguageOperationResult {
   if (goalKind !== "language") {
     return { error: "notLanguage" };
+  }
+
+  if (operation.kind === "addEasyRound") {
+    const { chapterId, id, title } = operation;
+
+    return {
+      state: { ...state, settings: { ...state.settings, easyRound: { chapterId, id, title } } },
+    };
   }
 
   if (operation.kind === "moveChapters") {

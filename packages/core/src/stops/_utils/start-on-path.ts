@@ -21,6 +21,7 @@ import {
 } from "./daily-mistakes";
 import { withTurn } from "./dated-mocks";
 import { appendBlock, claimForDay, ensureDayRecord } from "./day-record";
+import { isEasyRoundOver } from "./easy-round";
 import { oweAnotherPreparation } from "./owe-preparation";
 import { type PathFacts, countStudied, loadPathFacts } from "./path-facts";
 import { hasReturned } from "./returning-lesson";
@@ -160,6 +161,13 @@ export async function startPathStop(
   if (
     target.kind === "returning" &&
     (await hasReturned({ client: tx, returning: target.returning, userId: start.goal.userId }))
+  ) {
+    return { status: "changed" };
+  }
+
+  if (
+    target.kind === "easyRound" &&
+    (await isEasyRoundOver({ client: tx, goalId: start.goal.id, round: target.round }))
   ) {
     return { status: "changed" };
   }

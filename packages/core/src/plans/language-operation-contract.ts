@@ -19,6 +19,18 @@ export const setLanguageFocusOperationSchema = z
       "Language goals not studied for a certificate only (the plan's `languageFocus` isn't null): `conversation` leans the plan toward speaking with people, `balanced` gives every skill alike. Re-plans from today; it can be undone like any plan change. 422 PLAN_CHANGE_INVALID with reason notLanguage for other goals",
   });
 
+export const addEasyRoundOperationSchema = z
+  .object({
+    chapterId: z.string(),
+    id: z.string(),
+    kind: z.literal("addEasyRound"),
+    title: z.string().meta({ description: "The chapter it goes back over" }),
+  })
+  .meta({
+    description:
+      "Language goals only: a short round over the chapter the learner is in comes before any other stop. It only asks to recognize and repeat what the chapter's lessons already show",
+  });
+
 export const moveChaptersOperationSchema = z
   .object({
     kind: z.literal("moveChapters"),

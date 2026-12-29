@@ -142,6 +142,9 @@ const chapterMoveSchema = z.object({
   to: z.enum(CHAPTER_PLACES),
 });
 
+/** Asked for when lessons felt too hard: the chapter it goes back over. */
+const easyRoundSchema = z.object({ chapterId: z.string(), id: z.string(), title: z.string() });
+
 const planSettingsSchema = z.object({
   baseChoices: z.array(baseChoiceSchema).default([]),
   chapterLessons: z
@@ -153,6 +156,7 @@ const planSettingsSchema = z.object({
   chapterMoves: z.array(chapterMoveSchema).optional(),
   deepenings: z.array(planDeepeningSchema).optional(),
   difficultyBias: z.enum(DIFFICULTY_BIASES).default("standard"),
+  easyRound: easyRoundSchema.optional(),
   examChoices: z.array(examChoicePickSchema).default([]),
   examSubjects: z.array(z.string()).default([]),
   extras: z.array(z.string()).optional(),

@@ -148,6 +148,7 @@ function getSystemPrompt({
 
   const goalPrompt = selectTutorLanguage({
     language: contextSnapshot.language,
+    languageGoal: contextSnapshot.goal.kind === "language",
     practitioner,
     targetLanguage: contextSnapshot.course?.targetLanguage,
     template,
