@@ -68,6 +68,21 @@ function verdict(text: string, correct: boolean) {
   } as Awaited<ReturnType<typeof assessPronunciation>>);
 }
 
+/** The recording has "Bene, grazie.", and maybe "Arrivederci." after it. */
+function hearsLast(status: "correct" | "missed") {
+  vi.mocked(assessPronunciation).mockResolvedValue({
+    data: {
+      transcript: "Bene, grazie.",
+      words: ["Bene,", "grazie.", "Arrivederci."].map((text, index) => ({
+        heard: null,
+        issue: null,
+        status: index === 2 ? status : "correct",
+        text,
+      })),
+    },
+  } as Awaited<ReturnType<typeof assessPronunciation>>);
+}
+
 function fromMemory(saysIt: boolean | Error, otherLines: string[] = []) {
   return {
     otherLines,
@@ -419,6 +434,25 @@ describe(hearSpokenSentence, () => {
 
     expect(result.match.isCorrect).toBe(true);
     expect(assessPronunciation).not.toHaveBeenCalled();
+  });
+
+  it("asks the recording for words nobody wrote down beside one that was hard to make out", async () => {
+    transcribers({ first: "Vigni, grazie.", second: "Benny, grazie." });
+    recognizerHears("Behne, grazie.");
+    const line = { ...recording, expected: "Bene, grazie. Arrivederci.", language: "it" };
+
+    hearsLast("missed");
+    const { match } = await hearSpokenSentence(line);
+
+    expect(match.words.filter((word) => word.status !== "correct")).toStrictEqual([
+      { heard: null, status: "missed", text: "Arrivederci." },
+    ]);
+
+    hearsLast("correct");
+
+    await expect(hearSpokenSentence(line)).resolves.toMatchObject({ match: { isCorrect: true } });
+
+    expect(assessPronunciation).toHaveBeenCalledWith(expect.objectContaining({ asksIfSaid: true }));
   });
 
   it("gives the learner the doubt when the judge doesn't answer in time", async () => {

@@ -129,6 +129,13 @@ class Hearing {
     return this.judge;
   }
 
+  /** Whether words were said at all, which is quicker to hear than whether they came out right. */
+  private listenForWords(transcriberHeard: string): RecordingJudge {
+    const judge = new RecordingJudge({ ...this.input, asksIfSaid: true, transcriberHeard });
+    waitUntil(judge.done);
+    return judge;
+  }
+
   /**
    * Every word of the line judged from the recording, where no transcript can settle it. Nobody
    * answering in time leaves the doubt with the learner, whose answer is then right.
@@ -173,9 +180,9 @@ class Hearing {
 
     const words = agreeOnWords({ language: this.input.language, matches: [match] });
 
-    if (words.some((word) => word.near) && !words.some((word) => isSettledMiss(word))) {
+    if (words.some((word) => word.doubt) && !words.some((word) => isSettledMiss(word))) {
       const line = toLineMatch({ agreed: words, input: this.input, transcript }).words;
-      this.onDoubt?.(line.filter((_, index) => words[index]?.near));
+      this.onDoubt?.(line.filter((_, index) => words[index]?.doubt));
       this.listenClosely(transcript);
     }
   }
@@ -264,16 +271,17 @@ class Hearing {
       return this.takeAsChanged(changed);
     }
 
-    const withoutDoubts = agreed.map((word) => (word.near ? toSaid(word) : toResult(word)));
+    const withoutDoubts = agreed.map((word) => (word.doubt ? toSaid(word) : toResult(word)));
 
-    if (agreed.some((word) => isSettledMiss(word)) || !agreed.some((word) => word.near)) {
+    if (agreed.some((word) => isSettledMiss(word)) || !agreed.some((word) => word.doubt)) {
       return toHeard(withoutDoubts);
     }
 
     const judge = (judged: readonly SpokenWordResult[]) => withJudgment({ agreed, judged });
+    const asksIfSaid = agreed.some((word) => word.doubt === "said");
 
     const { data: listen, error } = await safeAsync(() =>
-      this.listenClosely(transcript).decide({
+      (asksIfSaid ? this.listenForWords(transcript) : this.listenClosely(transcript)).decide({
         clears: ({ words: judged }) => judge(judged).every((word) => word.status === "correct"),
         up: this.up,
       }),
