@@ -1183,7 +1183,7 @@ msgstr "Indietro"
 #: src/_components/stop-copy.ts
 msgctxt "stepKinds.JU86y9"
 msgid "Easier round"
-msgstr ""
+msgstr "Ripasso più facile"
 
 #: src/_components/stop-copy.ts
 msgctxt "stepKinds.n1W87b"
@@ -9741,25 +9741,25 @@ msgstr "Niente, parto da zero"
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "UTG27r"
 msgid "A few words"
-msgstr ""
+msgstr "Conosco qualche parola"
 
 #. [spoken-level] An answer to how much of a language the learner already knows. More than a few words, less than talking about most things.
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "ROXkF2"
 msgid "I can have a simple conversation"
-msgstr ""
+msgstr "Riesco a sostenere una conversazione semplice"
 
 #. [spoken-level] An answer to how much of a language the learner already knows.
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "tpcgmJ"
 msgid "I can talk about most things"
-msgstr ""
+msgstr "Riesco a parlare della maggior parte degli argomenti"
 
 #. [spoken-level] An answer to how much of a language the learner already knows: the highest one.
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "vBA8NI"
 msgid "I speak it well"
-msgstr ""
+msgstr "Parlo bene questa lingua"
 
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "5PIxsI"
@@ -10314,19 +10314,19 @@ msgstr "{count, plural, one {{names} e # altro argomento} many {{names} e altri 
 #: src/plan-diff/moved-chapters.tsx
 msgctxt "6fSJDV"
 msgid "Comes next"
-msgstr ""
+msgstr "Viene prima"
 
 #. Screen reader label of a chapter a plan change takes out
 #: src/plan-diff/moved-chapters.tsx
 msgctxt "sPaI7M"
 msgid "Leaves your plan"
-msgstr ""
+msgstr "Esce dal tuo piano"
 
 #. Screen reader label of a chapter a plan change puts after others
 #: src/plan-diff/moved-chapters.tsx
 msgctxt "wXqtdz"
 msgid "Comes later"
-msgstr ""
+msgstr "Viene dopo"
 
 #: src/plan-diff/plan-effect-diff.tsx
 msgctxt "LQ0aKb"
@@ -10727,49 +10727,49 @@ msgstr "La data ufficiale dell’esame è il {date}."
 #: src/plan/use-chapter-words.ts
 msgctxt "xwGTOv"
 msgid "Leave this for later?"
-msgstr ""
+msgstr "Lasciamo questo per dopo?"
 
 #. Over the chapters a plan change moved to later in the course
 #: src/plan/use-chapter-words.ts
 msgctxt "ZNvk4u"
 msgid "This comes later now."
-msgstr ""
+msgstr "Ora viene più avanti."
 
 #. Over a list of the chapters a plan change puts first and the ones that wait
 #: src/plan/use-chapter-words.ts
 msgctxt "_-1Edt"
 msgid "Change what comes next?"
-msgstr ""
+msgstr "Cambiamo cosa viene prima?"
 
 #. Over a list of the chapters a plan change put first and the ones that wait
 #: src/plan/use-chapter-words.ts
 msgctxt "3euaYO"
 msgid "What comes next has changed."
-msgstr ""
+msgstr "È cambiato cosa viene prima."
 
 #. Over the chapters a plan change takes out of the learner's plan
 #: src/plan/use-chapter-words.ts
 msgctxt "g1k3xa"
 msgid "Take this out of your plan?"
-msgstr ""
+msgstr "Togliere questo dal tuo piano?"
 
 #. Over the chapters a plan change took out of the learner's plan
 #: src/plan/use-chapter-words.ts
 msgctxt "rVX5HX"
 msgid "This is out of your plan."
-msgstr ""
+msgstr "Questo è fuori dal tuo piano."
 
 #. Asks a learner who found lessons too hard whether to go over a chapter again, only recognizing and repeating, before anything new. {chapter} is its title.
 #: src/plan/use-chapter-words.ts
 msgctxt "1Q2D50"
 msgid "An easier round on “{chapter}” first?"
-msgstr ""
+msgstr "Vuoi fare prima un ripasso più facile di “{chapter}”?"
 
 #. After a learner asked for easier lessons: the round over this chapter now comes before anything new. {chapter} is its title.
 #: src/plan/use-chapter-words.ts
 msgctxt "8wI8nm"
 msgid "An easier round on “{chapter}” comes first."
-msgstr ""
+msgstr "Ora viene prima un ripasso più facile di “{chapter}”."
 
 #. Asks whether to add topics to the learner's plan. {topics} lists their names, which are often actions themselves, such as “Memorize An-Nahl”, so they stay after the colon rather than inside the sentence.
 #: src/plan/use-operation-question.ts

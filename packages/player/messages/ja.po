@@ -2601,7 +2601,7 @@ msgstr "答えを書いてください"
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "kPYFKc"
 msgid "Show the sentence"
-msgstr ""
+msgstr "文を表示"
 
 #. The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.
 #: src/lesson/steps/spoken-answer-step.tsx
