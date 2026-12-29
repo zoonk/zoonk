@@ -21,6 +21,11 @@ What a learner can do at each level, from the CEFR's global scale:
 
 Place each skill at the level where a learner can first handle its situation the way its name and description say. Judge what the situation asks of the learner, not its topic: how predictable it is, how much they must understand and say, how much they must explain, argue or adapt, and the words, grammar and register it takes. The same topic can sit at either level: asking what a rent includes is simpler than understanding what a lease forbids.
 
+In the A1–A2 band, a learner who can already hold a simple conversation starts at the A2 skills and passes over the A1 ones, so the split follows how much of the talking is theirs:
+
+- A1 (`lower`): they get it done with a few set phrases and the other person carries the rest. Meeting someone for the first time (hello, a name, how are you, thanks, goodbye) is always here, and so are ordering, buying and paying, asking where something is, a ride to a place they name, checking in, calling for help, and saying in one line where they're from or who is in a photo.
+- A2 (`upper`): they arrange, tell or explain something in sentences of their own, and what the other person answers changes what they say next: agreeing on a day and a time, telling someone about their day, their family, a trip or a plan, saying what's wrong and since when, describing something they lost, asking for something to be fixed or exchanged.
+
 Answer `lower` when the skill belongs at the band's first level and `upper` when it belongs at its second. Compare the skills with each other, so an easier situation never sits above a harder one in the same band. Don't split them evenly: a band can hold mostly one of its levels.
 
 # What the learner mostly does
