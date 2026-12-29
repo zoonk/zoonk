@@ -254,7 +254,7 @@ public final class SessionStore {
       try await api.sendEmailCode(email: email)
       return nil
     } catch {
-      return getFailure(error, fallback: .emailCodeDelivery)
+      return getEmailCodeFailure(error)
     }
   }
 
@@ -273,7 +273,7 @@ public final class SessionStore {
       guard isCurrentAccountOperation(authenticatedSession, revision: revision) else {
         return .dropped
       }
-      return .failed(getFailure(error, fallback: .emailCodeDelivery))
+      return .failed(getEmailCodeFailure(error))
     }
   }
 
@@ -364,10 +364,14 @@ public final class SessionStore {
         responseJson, attemptToken: attempt.attemptToken, guestToken: guestToken)
     }
 
-    if failure == .passkeyDeleted,
-      let passkey = DeletedPasskey(requestJson: attempt.requestJson, responseJson: responseJson)
-    {
-      prompt.forget(passkey)
+    if failure == .passkeyDeleted {
+      lastLogin?.forgetPasskey()
+
+      if let passkey = DeletedPasskey(
+        requestJson: attempt.requestJson, responseJson: responseJson)
+      {
+        prompt.forget(passkey)
+      }
     }
 
     return failure
@@ -827,6 +831,12 @@ public final class SessionStore {
   private func markInteractiveOperationStarted() {
     interactiveOperationRevision = UUID()
     accountRefreshRevision = UUID()
+  }
+
+  /// A lost connection is a code that wasn't sent, which says more than "Check your connection".
+  private func getEmailCodeFailure(_ error: Error) -> AccountFailure {
+    let failure = getFailure(error, fallback: .emailCodeDelivery)
+    return failure == .network ? .emailCodeDelivery : failure
   }
 
   private func getFailure(_ error: Error, fallback: AccountFailure = .signIn) -> AccountFailure {

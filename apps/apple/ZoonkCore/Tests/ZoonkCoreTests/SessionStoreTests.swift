@@ -79,7 +79,7 @@ final class SessionStoreTests: XCTestCase {
       api: api, credentialStore: SessionCredentialStoreSpy(token: "old-session"))
     await session.restore()
     for (error, failure) in [
-      (AccountAPIError.network, AccountFailure.network), (.rateLimited, .rateLimited),
+      (AccountAPIError.network, AccountFailure.emailCodeDelivery), (.rateLimited, .rateLimited),
       (.invalidEmail, .invalidEmail),
       (.invalidResponse, .emailCodeDelivery), (.unauthorized, .emailCodeDelivery),
     ] {
@@ -205,7 +205,7 @@ final class SessionStoreTests: XCTestCase {
           return await session.deleteAccount(reauthorizedEmail: account.user.email, code: "123456")
         }
         let sent = await session.sendAccountEmailCode()
-        XCTAssertEqual(sent, error == nil ? .sent : .failed(.network))
+        XCTAssertEqual(sent, error == nil ? .sent : .failed(.emailCodeDelivery))
         return nil
       }
       await gate.waitUntilStarted()

@@ -200,8 +200,10 @@ struct AccountDeletionView: View {
         }
       }
     } footer: {
-      SectionFooter {
-        logInAgainReason
+      if !hasSentCode {
+        SectionFooter {
+          logInAgainReason
+        }
       }
     }
   }

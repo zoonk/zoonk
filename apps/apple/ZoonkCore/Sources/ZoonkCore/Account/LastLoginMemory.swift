@@ -20,6 +20,13 @@ public struct LastLoginMemory {
     defaults.string(forKey: key).flatMap(LoginMethod.init)
   }
 
+  /// Once that passkey was deleted: the mark would point back at the way in that just failed.
+  public func forgetPasskey() {
+    if method == .passkey {
+      defaults.removeObject(forKey: key)
+    }
+  }
+
   public func remember(_ method: LoginMethod) {
     defaults.set(method.rawValue, forKey: key)
   }
