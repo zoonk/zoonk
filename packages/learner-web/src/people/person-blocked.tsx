@@ -2,7 +2,8 @@
 
 import { Page } from "@zoonk/learn/_components/page";
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
-import { Button } from "@zoonk/ui/components/button";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
+import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { BanIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useUnblock } from "./use-unblock";
@@ -24,9 +25,13 @@ export function PersonBlocked({ name, username }: { name: string; username: stri
             values: { name },
           })}
         </h1>
-        <Button busy={isPending} onClick={unblock} size="lg" variant="outline">
-          {t("Undo")}
-        </Button>
+        <BottomBar>
+          <BottomBarActions>
+            <EnterButton busy={isPending} enter="off" onClick={unblock} type="button">
+              {t("Undo")}
+            </EnterButton>
+          </BottomBarActions>
+        </BottomBar>
       </Page>
     </>
   );
