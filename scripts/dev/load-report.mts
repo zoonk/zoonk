@@ -46,6 +46,7 @@ export type LoadSummary = {
   cores: number;
   expectedMinutes: number;
   held: Ranked;
+  heldMinutes: number;
   heldOthers: Ranked;
   hours: HourSummary[];
   kinds: Ranked;
@@ -187,6 +188,7 @@ export function summarizeLoad({
     cores: window.at(-1)?.cores ?? 0,
     expectedMinutes: Math.round((until.getTime() - since.getTime()) / MINUTE_MS),
     held: averageHeld(window.map(({ heldGb }) => heldGb)).slice(0, TOP_HELD),
+    heldMinutes: window.filter(({ heldGb }) => heldGb).length,
     heldOthers: averageHeld(window.map(({ heldOthersGb }) => heldOthersGb)).slice(0, TOP_OTHERS),
     hours: groupByHour(window),
     kinds: rank(kinds),
@@ -300,7 +302,7 @@ export function formatLoadReport({
     ),
     ...section("Build queue", formatQueueLines(summary.queue)),
     ...section(
-      "Memory held on average, compressed and swapped memory included",
+      `Memory held on average over ${summary.heldMinutes} minutes, compressed and swapped memory included`,
       summary.held.map(([kind, gigabytes]) => formatHeld(labelOf(kind), gigabytes)),
     ),
     ...section(

@@ -25,10 +25,12 @@ export function readProcesses(): ProcessSample[] | undefined {
 /**
  * The memory each process holds, in GB by PID: macOS's footprint, the number Activity Monitor shows.
  * `ps` leaves out what macOS compressed or swapped, which on a full machine is most of an idle job's.
+ * Nothing when `top` fails, so a missed reading never counts as no memory.
  */
-export function readFootprints(): Map<number, number> {
+export function readFootprints(): Map<number, number> | undefined {
   const result = spawnSync("top", ["-l", "1", "-stats", "pid,mem"], { encoding: "utf8" });
-  return parseFootprints(result.stdout ?? "");
+  const footprints = parseFootprints(result.stdout ?? "");
+  return footprints.size > 0 ? footprints : undefined;
 }
 
 export function readCwd(pid: number): string | undefined {

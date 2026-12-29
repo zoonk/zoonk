@@ -60,18 +60,20 @@ function toSeconds(totals: Map<string, number>, limit?: number): Record<string, 
   return Object.fromEntries(entries);
 }
 
-const toGigabytes = (totals: Map<string, number>, limit?: number): Record<string, number> =>
+const toGigabytes = (totals: Map<string, number>): Record<string, number> =>
   Object.fromEntries(
     [...totals]
       .filter(([, gigabytes]) => gigabytes >= MIN_HELD_GB)
-      .toSorted(([, first], [, second]) => second - first)
-      .slice(0, limit)
       .map(([name, gigabytes]) => [name, round(gigabytes)]),
   );
 
 /** The memory held now by kind of job, and by command for the kinds that don't name one. */
 function measureMemory(processes: ProcessSample[]) {
   const footprints = readFootprints();
+
+  if (!footprints) {
+    return {};
+  }
 
   const resolver: Resolver = {
     byPid: new Map(processes.map((process) => [process.pid, process])),
@@ -93,7 +95,7 @@ function measureMemory(processes: ProcessSample[]) {
     }
   }
 
-  return { heldGb: toGigabytes(kinds), heldOthersGb: toGigabytes(others, TOP_OTHERS) };
+  return { heldGb: toGigabytes(kinds), heldOthersGb: toGigabytes(others) };
 }
 
 type Minute = {
@@ -176,6 +178,8 @@ function writeMinute({
       swapGb: memory.swapGb === undefined ? undefined : round(memory.swapGb),
     },
     others: toSeconds(minute.others, TOP_OTHERS),
+    // `pnpm dev:load` in a checkout from before December 29, 2026 reads this log too, and crashes without it.
+    residentGb: {},
     seconds: round(seconds),
     worktrees: Object.fromEntries(
       [...minute.worktrees].map(([worktree, perKind]) => [worktree, toSeconds(perKind)]),
