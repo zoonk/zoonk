@@ -54,7 +54,12 @@ function RowTitle({
   const stateWords = useStateWords()({ isDone, isHere });
 
   return (
-    <ListRowTitle className={cn("wrap-anywhere", isHere && "text-base leading-snug font-semibold")}>
+    <ListRowTitle
+      className={cn(
+        "wrap-anywhere",
+        isHere && "translate-y-px text-base leading-snug font-semibold",
+      )}
+    >
       {children}
       {stateWords && <span className="sr-only">{stateWords}</span>}
     </ListRowTitle>

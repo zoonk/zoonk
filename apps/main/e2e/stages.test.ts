@@ -1,6 +1,7 @@
 import { db, foundRow } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
+import { expectHydrated } from "@zoonk/e2e/hydration";
 import { goalFixture, planFixture } from "@zoonk/testing/fixtures/goals";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
@@ -245,8 +246,10 @@ test("a long plan opens at the learner's stage, and going back keeps the list wh
     stages.getByRole("link", { name: "Stage 1, Reaction 1 , done" }),
   ).not.toBeInViewport();
 
+  const notebook = page.getByRole("link", { exact: true, name: "Mistakes notebook" });
+  await expectHydrated(notebook);
   await page.evaluate(() => globalThis.scrollTo({ behavior: "instant", top: 0 }));
-  await page.getByRole("link", { exact: true, name: "Mistakes notebook" }).click();
+  await notebook.click();
 
   await expect(page.getByRole("heading", { level: 1, name: "Mistakes notebook" })).toBeVisible();
 
