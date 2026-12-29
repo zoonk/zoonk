@@ -1,6 +1,8 @@
 import "server-only";
 import { type TypedAnswerGrade } from "@zoonk/ai/tasks/grading/grade-typed-answer";
+import { matchPracticedAnswer } from "@zoonk/ai/tasks/grading/practiced-answer-match";
 import { matchTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
+import { db } from "@zoonk/db";
 import {
   type TypedGrading,
   findSharedGrade,
@@ -20,6 +22,74 @@ function withContext(context: string | undefined, question: string): string {
 type TypedContent = Extract<PlayableLibraryStep, { kind: "typedAnswer" }>["content"];
 
 type TypedAnswer = { answer: string; content: TypedContent; lesson: LessonLanguage };
+
+/** Every word and line the screen's lesson teaches. */
+async function findTaughtForms(stepId: string): Promise<string[]> {
+  const step = await db.query.steps.findFirst({
+    columns: {},
+    where: { id: stepId },
+    with: {
+      lesson: {
+        columns: {},
+        with: {
+          sentences: { columns: {}, with: { sentence: { columns: { sentence: true } } } },
+          words: { columns: {}, with: { word: { columns: { word: true } } } },
+        },
+      },
+    },
+  });
+
+  return [
+    ...(step?.lesson.sentences.map((row) => row.sentence.sentence) ?? []),
+    ...(step?.lesson.words.map((row) => row.word.word) ?? []),
+  ];
+}
+
+/**
+ * In a language lesson, an answer that only misses accents, or is typed in the language's
+ * romanization, is right with the right spelling shown, before any model or saved grade is asked.
+ */
+async function findCodeVerdict({
+  stepId,
+  typed,
+}: {
+  stepId: string;
+  typed: TypedAnswer;
+}): Promise<LessonAnswerVerdict | null> {
+  const { answer, content, lesson } = typed;
+  const language = lesson.targetLanguage;
+
+  if (!language || !content.sampleAnswer) {
+    return null;
+  }
+
+  const practiced = {
+    acceptedAnswers: content.acceptedAnswers ?? [],
+    answer,
+    language,
+    sampleAnswer: content.sampleAnswer,
+  };
+
+  // Only an answer the taught forms could still refuse is worth reading them for.
+  const match =
+    matchPracticedAnswer({ ...practiced, taughtForms: [] }) &&
+    matchPracticedAnswer({ ...practiced, taughtForms: await findTaughtForms(stepId) });
+
+  return (
+    match && {
+      answerText: answer,
+      checked: true,
+      correctAnswer: null,
+      corrections: [],
+      expected: null,
+      feedback: content.reason ?? null,
+      isCorrect: true,
+      keyPoints: null,
+      score: 1,
+      spelling: match.spelling,
+    }
+  );
+}
 
 /** Unrecognized paraphrases remain unchecked rather than wrong when no model grades them. */
 function gradeTypedByCode({ answer, content, lesson }: TypedAnswer): LessonAnswerVerdict {
@@ -93,8 +163,14 @@ function readTypedAnswer({
 export async function gradeTypedStep(input: OpenAnswerGrade): Promise<LessonAnswerVerdict | null> {
   const typed = readTypedAnswer(input);
 
-  if (!typed || !input.useModel) {
-    return typed && gradeTypedByCode(typed);
+  if (!typed) {
+    return null;
+  }
+
+  const matched = await findCodeVerdict({ stepId: input.step.id, typed });
+
+  if (matched || !input.useModel) {
+    return matched ?? gradeTypedByCode(typed);
   }
 
   const grade = await gradeForEveryone({
@@ -106,11 +182,16 @@ export async function gradeTypedStep(input: OpenAnswerGrade): Promise<LessonAnsw
   return toTypedVerdict({ ...typed, grade });
 }
 
-/** The verdict a model already gave the same written answer, for this learner or another. */
+/** The verdict code or a model already gives the same written answer, for this learner or another. */
 export async function findSharedVerdict(
   input: Pick<OpenAnswerGrade, "answer" | "lesson" | "step">,
 ): Promise<LessonAnswerVerdict | null> {
   const typed = readTypedAnswer(input);
+  const matched = typed && (await findCodeVerdict({ stepId: input.step.id, typed }));
+
+  if (matched) {
+    return matched;
+  }
 
   const grade =
     typed &&
