@@ -5859,21 +5859,16 @@ msgctxt "marketing.bOcY88"
 msgid "understand how light works"
 msgstr "zrozumieć, jak działa światło"
 
+#: src/components/marketing/pages/trickster.tsx
+msgctxt "marketing.C6tEQJ"
+msgid "After a few lessons it turns up and asks about what you just learned."
+msgstr "Po kilku lekcjach pojawia się i pyta o to, czego właśnie udało ci się nauczyć."
+
 #. The Trickster page's last line, over the goal box: a playful invitation to face the rival. <em> marks the part on its own line.
 #: src/components/marketing/pages/trickster.tsx
 msgctxt "marketing.n_3sDU"
 msgid "Ready <em>to play?</em>"
 msgstr "Gotowość <em>na pojedynek?</em>"
-
-#: src/components/marketing/pages/trickster.tsx
-msgctxt "marketing.CdKnOs"
-msgid "Every few stages of your plan, the Trickster asks about the lessons you just finished. Start free."
-msgstr ""
-
-#: src/components/marketing/pages/trickster.tsx
-msgctxt "marketing.C6tEQJ"
-msgid "After a few lessons it turns up and asks about what you just learned."
-msgstr "Po kilku lekcjach pojawia się i pyta o to, czego właśnie udało ci się nauczyć."
 
 #. The Trickster page's headline; the Trickster is the rival a learner beats. <em> marks the part on its own line.
 #: src/components/marketing/pages/trickster.tsx
