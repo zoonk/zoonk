@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 import { type ChapterLesson, type ChapterOrder } from "./chapter-turns";
 import { cutPathStages } from "./cut-path-stages";
 import { type SavedStop } from "./opening-chapters";
-import { listPathBlocks } from "./path-stages";
+
+type Order = Exclude<ChapterOrder, { kind: "exam" | "mixed" }>;
+
+const LEARN = { kind: "learn" } as const;
+
+/** An instrument's path, the one that closes its stages with a set to play. */
+const PLAYS = { kind: "learn", plays: true } as const;
+const LANGUAGE = { kind: "language" } as const;
 
 function chapter(id: string, size: number, round = 0): ChapterLesson[] {
   return Array.from({ length: size }, (_, index) => ({
@@ -15,370 +22,332 @@ function chapter(id: string, size: number, round = 0): ChapterLesson[] {
   }));
 }
 
-const writtenKeys = (rows: ChapterLesson[]) =>
-  rows
-    .filter((item) => item.lessons === null)
-    .map((item) => item.key)
-    .toSorted();
+function topic(id: string, lessons: number): ChapterLesson {
+  return { chapterId: null, key: `skill:${id}`, lessons, round: 0, skillId: id, status: "todo" };
+}
 
-const counts = (rows: ChapterLesson[]) => rows.reduce((sum, item) => sum + (item.lessons ?? 1), 0);
+const count = (rows: readonly ChapterLesson[]) =>
+  rows.reduce((sum, item) => sum + (item.lessons ?? 1), 0);
 
 function cut(
   items: ChapterLesson[],
   saved: SavedStop[] = [],
-  order: Exclude<ChapterOrder, { kind: "exam" | "mixed" }> = LEARN,
-  oneStage = false,
+  order: Order = LEARN,
+  input: { maxStage?: number; oneFight?: boolean; openingKey?: string } = {},
 ) {
-  const path = cutPathStages({ items, oneStage, order, prerequisites: new Map(), saved });
-  const lessons = path.blocks.flatMap((block) => block.items);
+  const path = cutPathStages({ ...input, items, order, prerequisites: new Map(), saved });
+  const lessons = path.stages.flatMap((stage) => stage.items);
 
-  expect(writtenKeys(lessons)).toStrictEqual(writtenKeys(items));
-  expect(counts(lessons)).toBe(counts(items));
+  expect(count(lessons)).toBe(count(items));
 
   return path;
 }
 
-function save(path: ReturnType<typeof cut>, started?: string): SavedStop[] {
-  return path.blocks.flatMap(({ items, stage, closer }) =>
+type Path = ReturnType<typeof cut>;
+
+function save(path: Path, started?: string): SavedStop[] {
+  return path.stages.flatMap(({ closer, id, items }) =>
     [...items, ...(closer ? [closer] : [])].map((item) => ({
       ...item,
-      stage,
+      stageId: id,
       started: item.key === started,
     })),
   );
 }
 
-const LEARN = { kind: "learn" } as const;
+const sizes = ({ stages }: Path) => stages.map((stage) => count(stage.items));
+const ids = ({ stages }: Path) => stages.map((stage) => stage.id);
+const closers = ({ stages }: Path) => stages.map((stage) => stage.closer?.key);
 
-/** An instrument's path, the one that closes its blocks with a set to play. */
-const PLAYS = { kind: "learn", plays: true } as const;
+/** How many stages each closer comes after. */
+function groups({ stages }: Path): number[] {
+  const ends = stages.flatMap((stage, index) => (stage.closer ? [index + 1] : []));
+  return ends.map((end, index) => end - (ends[index - 1] ?? 0));
+}
 
-function groups(path: ReturnType<typeof cut>) {
-  return [...Map.groupBy(path.blocks, (block) => block.stage).values()].map(
-    (blocks) => blocks.length,
+function cutTwos(chapters: number): Path {
+  return cut(Array.from({ length: chapters }, (_, index) => chapter(`c${index}`, 2)).flat());
+}
+
+/** Where a language's calls land, as the stage's number and its unit. */
+function called(...units: [string, number][]): string[] {
+  const items = units.flatMap(([id, size]) => chapter(id, size));
+
+  return cut(items, [], LANGUAGE).stages.flatMap(({ closer, items: [first] }, index) =>
+    closer ? [`${index + 1}:${first?.chapterId}`] : [],
   );
 }
 
 describe(cutPathStages, () => {
-  it("balances visits without dropping a lesson at either edge", () => {
-    for (let size = 1; size <= 13; size += 1) {
-      const blocks = cut(chapter("a", size)).blocks.map((block) => block.items.length);
-
-      expect(blocks).toHaveLength(Math.ceil(size / 4));
-      expect(blocks).toStrictEqual(blocks.toSorted((a, b) => b - a));
-      expect(Math.max(...blocks) - Math.min(...blocks)).toBeLessThanOrEqual(1);
-    }
-  });
-
-  it("merges adjacent visits across rounds and only absorbs a lone tail at the same Library level", () => {
-    const items = [...chapter("a", 3, 1), ...chapter("a", 2)];
-
-    expect(cut(items).blocks.map((block) => block.items.map((item) => item.round))).toStrictEqual([
-      [0, 0, 1],
-      [1, 1],
+  it("opens a plan on two lessons and balances the rest of the visit", () => {
+    expect([1, 2, 3, 4, 6, 7, 11].map((size) => sizes(cut(chapter("a", size))))).toStrictEqual([
+      [1],
+      [2],
+      [2, 1],
+      [2, 2],
+      [2, 4],
+      [2, 3, 2],
+      [2, 3, 3, 3],
     ]);
 
-    const first = chapter("b", 12).map((item) => ({ ...item, courseLevel: 0 }));
-    const next = chapter("c", 4, 1).map((item) => ({ ...item, courseLevel: 1 }));
-
-    expect(groups(cut([...first, ...next]))).toStrictEqual([3, 1]);
-
-    expect(groups(cut(chapter("b", 16)))).toStrictEqual([4]);
-    expect(groups(cut(chapter("b", 20)))).toStrictEqual([3, 2]);
+    expect(sizes(cut([...chapter("a", 1), ...chapter("b", 5)]))).toStrictEqual([1, 3, 2]);
   });
 
-  it("keeps a company's plan in one stage with one fight, however late its lessons come", () => {
-    const answer = chapter("a", 11);
-    const opened = cut(answer.slice(0, 1), [], { kind: "learn" }, true);
-    const saved = save(opened, "a:0:0");
-    const path = cut(answer, saved, { kind: "learn" }, true);
-
-    expect(groups(path)).toStrictEqual([3]);
-    expect(path.blocks.map((block) => block.items.length)).toStrictEqual([4, 4, 3]);
-
-    expect(path.blocks.map((block) => block.closer?.kind)).toStrictEqual([
-      undefined,
-      undefined,
-      "boss",
+  it("puts a fight after every third stage and at the end, where a lone last stage joins the group", () => {
+    expect([1, 2, 3, 4, 5, 6, 7].map((total) => groups(cutTwos(total)))).toStrictEqual([
+      [1],
+      [2],
+      [3],
+      [4],
+      [3, 2],
+      [3, 3],
+      [3, 4],
     ]);
-
-    expect(path.blocks[0]?.stage).toBe(opened.blocks[0]?.stage);
   });
 
-  it("reads the same blocks back from the rows it saves, which nothing on them marks", () => {
-    for (let size = 1; size <= 30; size += 1) {
-      const items = [...chapter("a", size), ...chapter("b", 6), ...chapter("a", 3, 1)];
-      const path = cut(items);
+  it("ends each course level in a fight", () => {
+    const first = chapter("a", 4).map((item) => ({ ...item, courseLevel: 0 }));
+    const next = chapter("b", 4, 1).map((item) => ({ ...item, courseLevel: 1 }));
 
-      const rows = path.blocks.flatMap(({ closer, items: own, stage }) =>
-        [...own, ...(closer ? [closer] : [])].map((row) => ({
-          chapterId: null,
-          facts: null,
-          id: row.key,
-          kind: "lesson" as const,
-          lessons: null,
-          skillId: null,
-          ...row,
-          stage,
-          stageId: null,
-        })),
-      );
-
-      expect(
-        listPathBlocks(rows).map(({ closer, lessons }) => [
-          closer?.key,
-          lessons.map((row) => row.key),
-        ]),
-      ).toStrictEqual(
-        path.blocks.map(({ closer, items: own }) => [closer?.key, own.map((row) => row.key)]),
-      );
-    }
+    expect(closers(cut([...first, ...next]))).toStrictEqual([undefined, "boss:2", "boss:3"]);
   });
 
-  it("does not bind the intervening rounds to a returning chapter", () => {
-    const items = [
-      ...chapter("A", 4),
-      ...["B", "C", "D", "E"].flatMap((id) => chapter(id, 12, 1)),
-      ...chapter("A", 4, 2),
-    ];
+  it("names a fight by the stage it follows", () => {
+    const path = cut(chapter("a", 22));
 
-    const path = cut(items);
+    expect(ids(path)).toStrictEqual([1, 2, 3, 4, 5, 6]);
 
-    expect(groups(path)).toStrictEqual([3, 3, 3, 3, 2]);
-    expect(path.blocks.flatMap((block) => block.items)).toStrictEqual(items);
-    expect(cut(items, save(path))).toStrictEqual(path);
+    expect(closers(path)).toStrictEqual([
+      undefined,
+      undefined,
+      "boss:3",
+      undefined,
+      undefined,
+      "boss:6",
+    ]);
   });
 
-  it("keeps touched lessons and the fight together, ahead of lessons new to the plan", () => {
-    const items = ["a", "b", "c", "d", "e", "f", "g", "h"].flatMap((id) => chapter(id, 4));
-    const path = cut(items);
-    const saved = save(path, "d:0:1");
-
-    const rebuilt = cut(
-      [
-        ...chapter("new", 20),
-        ...items.slice(4, 12),
-        ...chapter("c", 5).slice(4),
-        ...items.slice(12, 24),
-        ...chapter("newer", 2),
-      ],
-      saved,
-    );
-
-    const fixed = rebuilt.blocks.filter((block) => block.stage === 2);
-
-    expect(fixed).toStrictEqual(path.blocks.slice(3, 6).map((block) => ({ ...block, number: 2 })));
-    expect(rebuilt.blocks[2]?.items.at(-1)?.key).toBe("c:0:4");
-    expect(rebuilt.blocks[6]?.items[0]?.key).toBe("new:0:0");
-    expect(cut(items, saved)).toStrictEqual(path);
-  });
-
-  it("uses the first lesson's saved id once, then advances beyond even a removed stage", () => {
-    const items = chapter("a", 24);
-    const before = cut(items);
-    const saved = save(before).map((stop) => ({ ...stop, stage: 7 }));
-
-    const path = cutPathStages({
-      items,
-      maxStage: 9,
-      order: { kind: "learn" },
-      prerequisites: new Map(),
-      saved,
+  describe("a language", () => {
+    it("calls after every third stage, on the unit that stage teaches", () => {
+      expect(called(["a", 4], ["b", 4], ["c", 4], ["d", 4], ["e", 4])).toStrictEqual([
+        "3:b",
+        "6:e",
+      ]);
     });
 
-    expect(path.blocks.map((block) => block.stage)).toStrictEqual([7, 7, 7, 10, 10, 10]);
-    expect(path.maxStage).toBe(10);
-    expect(cut(items, save(path))).toStrictEqual(path);
-  });
+    it("never calls twice in one visit to a unit: the call waits for the next unit's first stage", () => {
+      expect(called(["a", 22], ["b", 12])).toStrictEqual(["3:a", "9:b"]);
+    });
 
-  it("fills just the remaining block of the started stage when a topic is outlined", () => {
-    const start = chapter("start", 8);
-    const topic = { ...chapter("t", 1)[0]!, chapterId: null, key: "skill:t", lessons: 9 };
-    const path = cut([...start, topic]);
-    const saved = save(path, start[0]?.key);
+    it("has the last call at the end when the last unit was just called on", () => {
+      expect(called(["a", 4], ["b", 12])).toStrictEqual(["5:b"]);
+      expect(called(["a", 30])).toStrictEqual(["8:a"]);
+    });
 
-    expect(
-      path.blocks
-        .slice(2)
-        .flatMap((block) =>
-          block.items.map(({ key, lessons, offset, skillId }) => [key, lessons, offset, skillId]),
-        ),
-    ).toStrictEqual([
-      ["skill:t#0", 3, 0, "t"],
-      ["skill:t#3", 3, 3, "t"],
-      ["skill:t#6", 3, 6, "t"],
-    ]);
+    it("has no second call for a unit that grew after its call", () => {
+      const path = cut(chapter("a", 10), [], LANGUAGE);
+      const done = save(path).map((stop) => ({ ...stop, status: "done" as const }));
 
-    expect(cut([...start, topic], saved)).toStrictEqual(path);
+      const grown = chapter("a", 18).map((item, index) =>
+        index < 10 ? { ...item, status: "done" as const } : item,
+      );
 
-    const outlined = cut([...start, ...chapter("t", 11)], saved);
-
-    expect(groups(outlined)).toStrictEqual([3, 2]);
-    expect(outlined.blocks[2]?.items).toStrictEqual(chapter("t", 4));
-    expect(outlined.blocks[2]?.stage).toBe(1);
-    expect(outlined.blocks[3]?.items[0]?.key).toBe("t:0:4");
-  });
-
-  it("keeps a started stage whole and first when a lesson in it gains a new prerequisite", () => {
-    const items = [...chapter("a", 4), ...chapter("b", 4)];
-    const saved = save(cut(items), items[0]?.key);
-    const input = { items: [...items, ...chapter("c", 3)], order: { kind: "learn" as const } };
-
-    for (const before of [[], ["a"]]) {
-      const prerequisites = new Map([
-        ["b", ["c"]],
-        ["c", before],
+      expect(closers(cut(grown, done, LANGUAGE))).toStrictEqual([
+        undefined,
+        undefined,
+        "checkpoint:a:0:6",
+        undefined,
+        undefined,
       ]);
-
-      const path = cutPathStages({ ...input, prerequisites, saved });
-
-      expect(path.blocks.flatMap((block) => block.items)).toStrictEqual([
-        ...items,
-        ...chapter("c", 3),
-      ]);
-
-      expect(path.blocks.map(({ closer, stage }) => [stage, closer?.kind])).toStrictEqual([
-        [1, undefined],
-        [1, "boss"],
-        [2, "boss"],
-      ]);
-    }
+    });
   });
 
-  it.each([
-    ["after it", [...chapter("a", 8), ...chapter("x", 4), ...chapter("z", 12)], [1, 1, 1, 2, 2, 2]],
-    [
-      "before it",
-      [...chapter("z", 12), ...chapter("a", 8), ...chapter("x", 4)],
-      [2, 2, 2, 1, 1, 1],
-    ],
-  ])(
-    "opens on a started stage, and stays put, when a lesson in it now builds on a topic saved %s",
-    (_, before, stages) => {
-      const items = [...chapter("a", 8), ...chapter("z", 12), ...chapter("x", 4)];
-      const prerequisites = new Map([["x", ["z"]]]);
-
-      const refresh = (saved: SavedStop[]) =>
-        cutPathStages({ items, order: { kind: "learn" }, prerequisites, saved });
-
-      const path = refresh(save(cut(before), "a:0:0"));
-
-      expect(path.blocks[0]?.items[0]?.key).toBe("a:0:0");
-      expect(path.blocks.map((block) => block.stage)).toStrictEqual(stages);
-      expect(refresh(save(path, "a:0:0"))).toStrictEqual(path);
-    },
-  );
-
-  it("cuts back a started stage longer than any cut, past a practice under way", () => {
-    const items = chapter("a", 28);
-    const long = save(cut(items, [], PLAYS)).map((stop) => ({ ...stop, stage: 1 }));
-
-    const blocks = (path: ReturnType<typeof cut>) =>
-      path.blocks.filter((block) => block.stage === 1);
-
-    const started = long.map((stop) => ({ ...stop, started: stop.key === "a:0:0" }));
-
-    expect(blocks(cut(items, started, PLAYS))).toHaveLength(4);
-
-    const practice = cut(items, [], PLAYS).blocks[3]?.closer?.key;
-    const practicing = long.map((stop) => ({ ...stop, started: stop.key === practice }));
-    const path = cut(items, practicing, PLAYS);
-
-    expect(blocks(path)).toHaveLength(5);
-    expect(path.blocks[3]?.closer?.key).toBe(practice);
-  });
-
-  it("opens on lesson 1 behind a finished block without taking that block's practice", () => {
-    const items = ["a", "b", "c"].flatMap((id) => chapter(id, 4));
-    const first = cut(items, [], PLAYS);
-
-    const saved = save(first, "b:0:0").map((stop) =>
-      stop.key.startsWith("a:") || stop.key === first.blocks[0]?.closer?.key
-        ? { ...stop, status: "done" as const }
-        : stop,
-    );
-
-    const studied = items.map((item) =>
-      item.chapterId === "a" ? { ...item, status: "done" as const } : item,
-    );
-
-    const refresh = (stops: SavedStop[]) =>
-      cutPathStages({
-        items: studied,
-        openingKey: "b:0:0",
-        order: PLAYS,
-        prerequisites: new Map(),
-        saved: stops,
-      });
-
-    const once = refresh(saved);
-    const twice = refresh(save(once, "b:0:0"));
-    const closers = (path: ReturnType<typeof cut>) => path.blocks.map((block) => block.closer?.key);
-
-    expect(once.blocks[0]?.items.map((item) => item.key)).toStrictEqual(
-      chapter("b", 4).map((item) => item.key),
-    );
-
-    expect(closers(once)).toContain(first.blocks[0]?.closer?.key);
-    expect(closers(twice)).toStrictEqual(closers(once));
-  });
-
-  it("places a single closer on the right block for each goal", () => {
+  it("closes every stage of an instrument with its set, and a company's plan with one fight", () => {
     const items = [...chapter("a", 5), ...chapter("b", 9)];
 
-    const keys = (order: Parameters<typeof cut>[2]) =>
-      cut(items, [], order).blocks.map((block) => block.closer?.key);
-
-    expect(keys({ kind: "learn" })).toStrictEqual([
-      undefined,
-      undefined,
-      "boss:1",
-      undefined,
-      "boss:2",
-    ]);
-
-    expect(keys(PLAYS)).toStrictEqual([
+    expect(closers(cut(items, [], PLAYS))).toStrictEqual([
       "practice:a:0:0",
-      "practice:a:0:3",
+      "practice:a:0:2",
       "practice:b:0:0",
       "practice:b:0:3",
       "practice:b:0:6",
     ]);
 
-    expect(keys({ kind: "language" })).toStrictEqual([
-      undefined,
-      "checkpoint:a:0:3",
-      undefined,
-      undefined,
-      "checkpoint:b:0:6",
-    ]);
+    expect(groups(cut(items, [], LEARN, { oneFight: true }))).toStrictEqual([5]);
+  });
 
-    expect(cut(items, [], { kind: "explain" }).blocks).toStrictEqual([
-      { closer: null, items, number: null, stage: null },
+  it("has no stages for a quick explanation", () => {
+    const items = chapter("a", 5);
+
+    expect(cut(items, [], { kind: "explain" }).stages).toStrictEqual([
+      { closer: null, id: null, items },
     ]);
   });
 
-  it("keeps a started closer after skips, and behind finished lessons exempts a new set to play but owes a new fight", () => {
-    const items = chapter("a", 8);
-    const skipped = items.map((item) => ({ ...item, status: "skipped" as const }));
-    const path = cut(items, [], PLAYS);
-    const saved = save(path, path.blocks[0]?.closer?.key);
-    const result = cut(skipped.slice(1), saved, PLAYS);
+  it("keeps a company's one fight at the end, however late its lessons come", () => {
+    const answer = chapter("a", 11);
+    const opened = cut(answer.slice(0, 1), [], LEARN, { oneFight: true });
+    const path = cut(answer, save(opened, "a:0:0"), LEARN, { oneFight: true });
 
-    expect(result.blocks.map((block) => block.closer?.key)).toStrictEqual([
-      "practice:a:0:0",
+    expect(sizes(path)).toStrictEqual([2, 3, 3, 3]);
+    expect(closers(path)).toStrictEqual([undefined, undefined, undefined, "boss:4"]);
+    expect(path.stages[0]?.id).toBe(opened.stages[0]?.id);
+    expect(path.stages.at(-1)?.closer?.savedKey).toBe("boss:1");
+  });
+
+  it("comes out the same from what it saved, started or not", () => {
+    const items = [
+      ...chapter("A", 4),
+      ...["B", "C", "D"].flatMap((id) => chapter(id, 11, 1)),
+      ...chapter("A", 4, 2),
+    ];
+
+    for (const order of [LEARN, PLAYS, LANGUAGE]) {
+      const path = cut(items, [], order);
+
+      for (const started of [undefined, "A:0:0", "C:1:5"]) {
+        const again = cut(items, save(path, started), order);
+
+        expect(
+          again.stages.map((stage) => [stage.id, stage.items, stage.closer?.key]),
+        ).toStrictEqual(path.stages.map((stage) => [stage.id, stage.items, stage.closer?.key]));
+      }
+    }
+  });
+
+  it("keeps a begun group whole with its fight, whatever its size, ahead of lessons new to the plan", () => {
+    const items = ["a", "b", "c", "d", "e"].flatMap((id) => chapter(id, 4));
+    const saved = save(cut(items), "a:0:1");
+    const long = saved.filter((stop) => stop.key !== "boss:3");
+
+    const path = cut([...chapter("new", 12), ...items], long);
+
+    expect(path.stages.slice(0, 6).flatMap((stage) => stage.items)).toStrictEqual(items);
+
+    expect(closers(path).slice(0, 6)).toStrictEqual([
       undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      "boss:6",
     ]);
 
-    const statuses = (status: ChapterLesson["status"], order?: Parameters<typeof cut>[2]) =>
+    expect(path.stages[6]?.items[0]?.key).toBe("new:0:0");
+  });
+
+  it("keeps a won fight's id when the topic of the stage it follows turns out shorter", () => {
+    const items = [...chapter("a", 4), topic("t", 4)];
+    const saved = save(cut(items)).map((stop) => ({ ...stop, status: "done" as const }));
+    const studied = chapter("a", 4).map((item) => ({ ...item, status: "done" as const }));
+
+    const path = cut(studied, saved);
+
+    expect(ids(path)).toStrictEqual([1, 3]);
+    expect(path.stages.at(-1)?.closer).toMatchObject({ key: "boss:3", status: "done" });
+  });
+
+  it("uses a stage's saved id once, then advances beyond even a removed stage", () => {
+    const items = chapter("a", 14);
+    const saved = save(cut(items)).map((stop) => ({ ...stop, stageId: 7 }));
+    const path = cut(items, saved, LEARN, { maxStage: 9 });
+
+    expect(ids(path)).toStrictEqual([7, 10, 11, 12]);
+    expect(path.maxStage).toBe(12);
+  });
+
+  it("fills a started group's places with a topic's own lessons once it's outlined", () => {
+    const start = chapter("start", 6);
+    const path = cut([...start, topic("t", 9)]);
+
+    expect(
+      path.stages.slice(2).flatMap(({ items }) => items.map(({ key, lessons }) => [key, lessons])),
+    ).toStrictEqual([
+      ["skill:t#0", 3],
+      ["skill:t#3", 3],
+      ["skill:t#6", 3],
+    ]);
+
+    const outlined = cut([...start, ...chapter("t", 11)], save(path, "start:0:0"));
+
+    expect(ids(outlined).slice(0, 3)).toStrictEqual(ids(path).slice(0, 3));
+    expect(outlined.stages[2]?.items).toStrictEqual(chapter("t", 3));
+    expect(closers(outlined)[2]).toBe("boss:3");
+    expect(sizes(outlined).slice(3)).toStrictEqual([4, 4]);
+  });
+
+  it.each([
+    ["after it", [...chapter("a", 6), ...chapter("x", 4), ...chapter("z", 12)]],
+    ["before it", [...chapter("z", 10), ...chapter("a", 6), ...chapter("x", 4)]],
+  ])(
+    "opens on a started group, and stays put, when a lesson in it now builds on a topic saved %s",
+    (_, before) => {
+      const size = before.filter(({ chapterId }) => chapterId === "z").length;
+      const items = [...chapter("a", 6), ...chapter("z", size), ...chapter("x", 4)];
+      const prerequisites = new Map([["x", ["z"]]]);
+
+      const refresh = (saved: SavedStop[]) =>
+        cutPathStages({ items, order: LEARN, prerequisites, saved });
+
+      const path = refresh(save(cut(before), "a:0:0"));
+
+      expect(path.stages[0]?.items[0]?.key).toBe("a:0:0");
+      expect(ids(refresh(save(path, "a:0:0")))).toStrictEqual(ids(path));
+      expect(closers(refresh(save(path, "a:0:0")))).toStrictEqual(closers(path));
+    },
+  );
+
+  it("opens on lesson 1 behind a finished stage without taking that stage's set to play", () => {
+    const items = ["a", "b", "c"].flatMap((id) => chapter(id, 2));
+    const first = cut(items, [], PLAYS);
+    const finished = new Set(["a:0:0", "a:0:1", "practice:a:0:0"]);
+
+    const saved = save(first, "b:0:0").map((stop) =>
+      finished.has(stop.key) ? { ...stop, status: "done" as const } : stop,
+    );
+
+    const studied = items.map((item) =>
+      finished.has(item.key) ? { ...item, status: "done" as const } : item,
+    );
+
+    const once = cut(studied, saved, PLAYS, { openingKey: "b:0:0" });
+    const twice = cut(studied, save(once, "b:0:0"), PLAYS, { openingKey: "b:0:0" });
+
+    expect(once.stages.flatMap(({ closer }) => closer ?? [])).toContainEqual(
+      expect.objectContaining({ key: "practice:a:0:0", status: "done" }),
+    );
+
+    expect(closers(twice)).toStrictEqual(closers(once));
+  });
+
+  it("keeps a started closer after skips, and behind finished lessons exempts a new set to play but owes a new fight", () => {
+    const items = chapter("a", 6);
+    const skipped = items.map((item) => ({ ...item, status: "skipped" as const }));
+    const path = cut(items, [], PLAYS);
+    const result = cut(skipped, save(path, "practice:a:0:0"), PLAYS);
+
+    expect(closers(result)).toStrictEqual(["practice:a:0:0", undefined]);
+    expect(closers(cut(skipped))).toStrictEqual([undefined, undefined]);
+
+    const statuses = (status: ChapterLesson["status"], order?: Order) =>
       cut(
         items.map((item) => ({ ...item, status })),
         [],
         order,
-      ).blocks.map((block) => block.closer?.status);
+      ).stages.map(({ closer }) => closer?.status);
 
     expect(statuses("done", PLAYS)).toStrictEqual(["testedOut", "testedOut"]);
     expect(statuses("done")).toStrictEqual([undefined, "todo"]);
     expect(statuses("testedOut")).toStrictEqual([undefined, "testedOut"]);
+  });
+
+  it("has a fight ask about a whole group, a skipped stage in it left out", () => {
+    const items = [
+      ...chapter("a", 2).map((item) => ({ ...item, status: "done" as const })),
+      ...chapter("b", 2).map((item) => ({ ...item, status: "skipped" as const })),
+      ...chapter("c", 2),
+    ];
+
+    expect(closers(cut(items))).toStrictEqual([undefined, undefined, "boss:3"]);
   });
 });

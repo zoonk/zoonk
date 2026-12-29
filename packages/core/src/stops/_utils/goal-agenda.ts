@@ -9,12 +9,11 @@ import { type GoalPlan } from "../../learner/_utils/goal-skill-graph";
 import { loadLearnerBlueprint } from "../../library/exams/words/learner-exam";
 import { isNextOutlinePending } from "../../lookahead/_utils/next-outline";
 import { readSkillCourses } from "../../lookahead/plan-outline-needs";
-import { countLessonProgress } from "../../plans/_utils/work-progress";
 import { type PathItem } from "../../plans/path/path-item";
-import { type PathBlock, listPathStages, toPathStage } from "../../plans/path/path-stages";
+import { type Stage, listNumberedStages, listStages, toPathStage } from "../../plans/path/stages";
 import { type GoalAgenda, type GoalNext, type GoalStop } from "../goal-next-contract";
 import { findShownLesson, loadBlockTitle } from "./block-title";
-import { type CurrentBlock, findCurrentBlock, findFollowingBlock } from "./current-block";
+import { type CurrentBlock, findCurrentBlock, findFollowingStage } from "./current-block";
 import { loadDailyMistakes } from "./daily-mistakes";
 import { type DailyReview } from "./daily-review";
 import { type PathFacts, type ReadBlueprint, type StopClient, loadPathFacts } from "./path-facts";
@@ -40,12 +39,12 @@ export type NextContext = {
   readBlueprint?: ReadBlueprint;
 };
 
-function getBlockSubject({
-  block,
+function getStageSubject({
   facts,
   goal,
-}: Pick<NextContext, "facts" | "goal"> & { block: PathBlock<PathItem> }): string | null {
-  const first = findShownLesson(block);
+  stage,
+}: Pick<NextContext, "facts" | "goal"> & { stage: Stage<PathItem> }): string | null {
+  const first = findShownLesson(stage);
 
   const area =
     first?.facts?.subject?.area ??
@@ -69,14 +68,12 @@ export function isBeingOutlined({
 }
 
 async function loadFollowing({
-  block,
   client,
   facts,
-}: Pick<NextContext, "client" | "facts"> & { block: PathBlock<PathItem> | null }) {
-  const title = block && (await loadBlockTitle({ block, client, facts }));
-  const lessons = block ? countLessonProgress(block.lessons).total : 0;
-
-  return title && lessons > 0 ? { lessons, title } : null;
+  stage,
+}: Pick<NextContext, "client" | "facts"> & { stage: Stage<PathItem> | null }) {
+  const title = stage && (await loadBlockTitle({ block: stage, client, facts }));
+  return title && stage.lessonsTotal > 0 ? { lessons: stage.lessonsTotal, title } : null;
 }
 
 export async function loadExamLine({
@@ -181,9 +178,9 @@ export async function loadPathAgenda(context: NextContext): Promise<PathAgenda> 
 
 export async function loadFightsLeft(context: NextContext): Promise<GoalStop[]> {
   const stops = await Promise.all(
-    listPathStages(context.facts.items).flatMap(({ end, ...stage }) =>
-      end?.kind === "boss" && end.status === "skipped"
-        ? [toCloserStopView({ ...context, item: end, stage: { ...stage, end } })]
+    listNumberedStages(listStages(context.facts.items)).flatMap(({ closer }) =>
+      closer?.kind === "boss" && closer.status === "skipped"
+        ? [toCloserStopView({ ...context, item: closer })]
         : [],
     ),
   );
@@ -225,8 +222,8 @@ export async function completeGoalNext(
     };
   }
 
-  const { current } = agenda;
-  const stage = toPathStage(current.stage);
+  const place = agenda.current.stage;
+  const stage = toPathStage(place);
 
   if (agenda.status === "preparing") {
     const writing = await isBeingOutlined({ ...context, next: agenda.current.next });
@@ -241,29 +238,28 @@ export async function completeGoalNext(
     };
   }
 
-  const { block } = agenda.current;
   const longTask = agenda.current.kind === "longTask";
 
   const [following, returning, title] = await Promise.all([
     loadFollowing({
-      block: longTask ? block : findFollowingBlock({ block, items: facts.items }),
       client,
       facts,
+      stage: longTask ? place : findFollowingStage({ items: facts.items, stage: place }),
     }),
     loadReturningStop(context),
-    longTask ? null : loadBlockTitle({ block, client, facts }),
+    longTask ? null : loadBlockTitle({ block: place, client, facts }),
   ]);
 
   return {
     block: {
       kind: agenda.current.kind,
       stops: agenda.block.stops,
-      subject: longTask ? null : getBlockSubject({ block, facts, goal }),
+      subject: longTask ? null : getStageSubject({ facts, goal, stage: place }),
       title,
     },
     datedMock: agenda.datedMock,
     exam,
-    // A chapter's next set has the name of this one, which would read as the same lessons again.
+    // A chapter's next stage has the name of this one, which would read as the same lessons again.
     following: following?.title === title ? null : following,
     mistakes: agenda.mistakes,
     nextKey: agenda.nextKey,

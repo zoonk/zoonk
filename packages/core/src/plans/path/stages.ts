@@ -1,22 +1,10 @@
 import { countLessonProgress } from "../_utils/work-progress";
+import { type PathStage } from "../path-stage-contract";
 import { chapterKey } from "./chapter-turns";
-import { runsOf } from "./lesson-blocks";
-import { type PathItem } from "./path-item";
-import { type PathBlock, findNextItem, isPathLesson, listPathBlocks } from "./path-stages";
+import { type PathItem, isCloser } from "./path-item";
+import { findNextItem, isPathLesson, toCloserView } from "./path-stages";
 
-type Row = Pick<
-  PathItem,
-  | "chapterId"
-  | "facts"
-  | "id"
-  | "key"
-  | "kind"
-  | "lessons"
-  | "skillId"
-  | "stage"
-  | "stageId"
-  | "status"
->;
+type Row = Pick<PathItem, "kind" | "lessons" | "stageId" | "status">;
 
 type StageState = "current" | "done" | "todo";
 
@@ -24,13 +12,15 @@ type StageState = "current" | "done" | "todo";
 export type Stage<Item> = {
   /** The fight or the call that comes after it, on a place of its own. */
   closer: Item | null;
-  /** Null for a quick explanation, which has no stages. */
+  /** Null for a quick explanation, which has no stages, and for lessons just added to the path. */
   id: number | null;
   /** In path order, the skipped ones included. */
   lessons: Item[];
+  /** Studied or known. */
   lessonsDone: number;
+  lessonsKnown: number;
   lessonsTotal: number;
-  /** Null with every lesson skipped, and for a quick explanation. */
+  /** Null with every lesson skipped, and without an id. */
   number: number | null;
   /** An instrument's set to play, the stage's last row. */
   practice: Item | null;
@@ -39,50 +29,24 @@ export type Stage<Item> = {
 
 export type NumberedStage<Item> = Stage<Item> & { id: number; number: number };
 
-function isPractice(item: Pick<PathItem, "kind">): boolean {
-  return item.kind === "practice";
-}
+type StageSet<Item> = { closers: Item[]; id: number | null; lessons: Item[] };
 
-/**
- * An old stage's fight is named by the stage's id, so the set it follows keeps that id, and without
- * a fight the last set does. The others take ids no stage has had.
- */
-function listStageIds<Item extends Row>(blocks: readonly PathBlock<Item>[]): (number | null)[] {
-  const rows = blocks.flatMap((block) => block.lessons);
-  const cursor = { id: Math.max(0, ...rows.flatMap((row) => [row.stage ?? 0, row.stageId ?? 0])) };
+function listSets<Item extends Row>(items: readonly Item[]): StageSet<Item>[] {
+  const sets: StageSet<Item>[] = [];
 
-  return runsOf(blocks, ({ lessons }) => lessons[0]?.stage).flatMap((run) => {
-    const fight = run.findLast(({ closer }) => closer?.kind === "boss");
-    const keeper = fight ?? run.at(-1);
-
-    return run.map((block) => {
-      const [first] = block.lessons;
-
-      if (block.lessons.every((item) => item.stageId !== null)) {
-        return first?.stageId ?? null;
-      }
-
-      if (block === keeper || !first || first.stage === null) {
-        return first?.stage ?? null;
-      }
-
-      cursor.id += 1;
-      return cursor.id;
-    });
-  });
-}
-
-/** What closes a set twice, such as an instrument's practice and its stage's fight, is one stage. */
-function joinClosers<Item extends Row>(blocks: readonly PathBlock<Item>[]) {
-  const sets: { closers: Item[]; lessons: Item[] }[] = [];
-
-  for (const { closer, lessons } of blocks) {
+  for (const item of items) {
     const last = sets.at(-1);
 
-    if (lessons.length > 0) {
-      sets.push({ closers: closer ? [closer] : [], lessons });
-    } else if (last && closer) {
-      last.closers.push(closer);
+    if (isCloser(item)) {
+      if (last) {
+        last.closers.push(item);
+      } else {
+        sets.push({ closers: [item], id: item.stageId, lessons: [] });
+      }
+    } else if (last && last.lessons.length > 0 && last.id === item.stageId) {
+      last.lessons.push(item);
+    } else {
+      sets.push({ closers: [], id: item.stageId, lessons: [item] });
     }
   }
 
@@ -105,34 +69,37 @@ function getState<Item extends Row>({
 
 /** A path's stages in order, as its saved rows say. */
 export function listStages<Item extends Row>(items: readonly Item[]): Stage<Item>[] {
-  const blocks = listPathBlocks(items).filter(
-    ({ closer, lessons }) => closer !== null || lessons.length > 0,
-  );
-
-  const taught = blocks.filter(({ lessons }) => lessons.length > 0);
-  const ids = listStageIds(taught);
   const next = findNextItem(items);
   const cursor = { number: 0 };
 
-  return joinClosers(blocks).map(({ closers, lessons }, index) => {
-    const id = ids[index] ?? null;
-    const practice = closers.find((item) => isPractice(item)) ?? null;
+  return listSets(items).map(({ closers, id, lessons }) => {
+    const practice = closers.find((item) => item.kind === "practice") ?? null;
     const { known, studied, total } = countLessonProgress(lessons);
     const numbered = id !== null && lessons.some((item) => isPathLesson(item));
 
     cursor.number += Number(numbered);
 
     return {
-      closer: closers.find((item) => !isPractice(item)) ?? null,
+      closer: closers.find((item) => item.kind !== "practice") ?? null,
       id,
       lessons,
       lessonsDone: known + studied,
+      lessonsKnown: known,
       lessonsTotal: total,
       number: numbered ? cursor.number : null,
       practice,
       state: getState({ next, rows: practice ? [...lessons, practice] : lessons }),
     };
   });
+}
+
+/** Everything a stage holds and what follows it, in path order. */
+export function listStageRows<Item>({
+  closer,
+  lessons,
+  practice,
+}: Pick<Stage<Item>, "closer" | "lessons" | "practice">): Item[] {
+  return [...lessons, ...(practice ? [practice] : []), ...(closer ? [closer] : [])];
 }
 
 /**
@@ -162,8 +129,8 @@ export type StageGroup<Item> = { closer: Item | null; stages: Stage<Item>[] };
 
 /**
  * What each closer covers: the stages since the one before it. A course level ends in a closer, so
- * a level never shares one with the next. Give it the path with its calls still in, or a learner
- * without them would get one group.
+ * a level shares one with the next only when all of it was skipped. Give it the path with its calls
+ * still in, or a learner without them would get one group.
  */
 export function listStageGroups<Item extends Row>(
   stages: readonly Stage<Item>[],
@@ -185,12 +152,60 @@ export function listStageGroups<Item extends Row>(
   return groups;
 }
 
+/** The stage a fight or a call follows, by the number the learner sees. */
+export function findClosedStage<Item extends Row & Pick<PathItem, "key">>({
+  items,
+  key,
+}: {
+  items: readonly Item[];
+  key: string;
+}): { isLast: boolean; number: number } | null {
+  const stages = listNumberedStages(listStages(items));
+  const stage = stages.find(({ closer }) => closer?.key === key);
+  return stage ? { isLast: stage === stages.at(-1), number: stage.number } : null;
+}
+
+/** The lessons each closer asks about, with the stages they're in. */
+export function listCoveredLessons<Item extends Row>(
+  items: readonly Item[],
+): { closer: Item; lessons: Item[] }[] {
+  return listStageGroups(listStages(items)).flatMap(({ closer, stages }) =>
+    closer ? [{ closer, lessons: stages.flatMap((stage) => stage.lessons) }] : [],
+  );
+}
+
 /** The chapters and topics the path gives one stage, a skipped one included, so a skip renames none. */
-export function listOneStageChapters(stages: readonly Stage<Row>[]): ReadonlySet<string> {
+export function listOneStageChapters(
+  stages: readonly Stage<Parameters<typeof chapterKey>[0]>[],
+): ReadonlySet<string> {
   const counts = Map.groupBy(
     stages.flatMap(({ lessons: [first] }) => (first ? [chapterKey(first)] : [])),
     (key) => key,
   );
 
   return new Set([...counts].flatMap(([key, own]) => (own.length === 1 ? [key] : [])));
+}
+
+type StageEnd = Pick<PathItem, "id" | "key" | "kind" | "status">;
+
+export function toPathStage({
+  closer,
+  lessonsDone,
+  lessonsTotal,
+  number,
+  practice,
+}: Pick<
+  Stage<StageEnd>,
+  "closer" | "lessonsDone" | "lessonsTotal" | "number" | "practice"
+>): PathStage | null {
+  const end = closer ?? practice;
+
+  return number === null
+    ? null
+    : {
+        end: end && isCloser(end) && end.status !== "testedOut" ? toCloserView(end) : null,
+        lessonsDone,
+        lessonsTotal,
+        number,
+      };
 }

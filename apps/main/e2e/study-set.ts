@@ -152,7 +152,8 @@ type StudySetOptions = {
 
 /** One stage: three chapters' lessons, then its fight. */
 async function writePath({ planId, rows }: { planId: string; rows: readonly LessonRow[] }) {
-  const items = [...rows, { kind: "boss" as const, titleSnapshot: "" }];
+  const facts = { firstLessonKey: `lesson:${rows.at(-1)?.lessonId}` };
+  const items = [...rows, { facts, kind: "boss" as const, titleSnapshot: "" }];
   await Promise.all(items.map((item, position) => planItemFixture({ ...item, planId, position })));
 }
 

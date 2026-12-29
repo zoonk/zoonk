@@ -177,7 +177,11 @@ test.describe("Study sessions API", () => {
     const restored = await readPlan();
 
     expect(restored.skipped).toStrictEqual({ lessons: 0, rows: [] });
-    expect(restored.stages[0]).toMatchObject({ lessonsDone: 0, lessonsTotal: 2 });
+
+    expect(restored.stages).toMatchObject([
+      { lessonsDone: 0, lessonsTotal: 1 },
+      { lessonsDone: 0, lessonsTotal: 1 },
+    ]);
 
     await api.dispose();
   });

@@ -54612,7 +54612,7 @@
           "review",
           "mistakes"
         ],
-        "description": "`practice`: a set to play, which closes an instrument course's blocks. `trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `test`: an all-topic test, where the learner's plan has no mocks. `review`: a word match when meanings are due in a language course, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review. `mistakes`: ten of the goal's own mistakes from earlier days, asked again"
+        "description": "`practice`: a set to play, which closes an instrument course's stages. `trickster`: the Trickster's fight. `call`: a language goal's call, for a learner with Plus. `test`: an all-topic test, where the learner's plan has no mocks. `review`: a word match when meanings are due in a language course, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review. `mistakes`: ten of the goal's own mistakes from earlier days, asked again"
       },
       "StudyStoryStop": {
         "type": "object",
@@ -76481,7 +76481,7 @@
         "properties": {
           "end": {
             "nullable": true,
-            "description": "What ends the stage; null when a test found all of it known",
+            "description": "The fight or the call that follows it, or an instrument's set to play. Null for most stages, and when a test found all it covers known",
             "allOf": [
               {
                 "$ref": "#/components/schemas/PathStageEnd"
@@ -76533,7 +76533,7 @@
               "call",
               "practice"
             ],
-            "description": "`trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `practice`: an instrument's set to play"
+            "description": "`trickster`: the Trickster's fight. `call`: a language goal's call, for a learner with Plus. `practice`: an instrument's set to play"
           },
           "planItemId": {
             "nullable": true,
@@ -77225,7 +77225,7 @@
               "lessons",
               "longTask"
             ],
-            "description": "`lessons`: up to four lessons of one chapter and the stop that closes them. `longTask`: one mock, test or essay"
+            "description": "`lessons`: a stage's lessons and what follows them, if anything does. `longTask`: one mock, test or essay"
           },
           "stops": {
             "minItems": 1,
@@ -77281,7 +77281,7 @@
           },
           "closes": {
             "nullable": true,
-            "description": "What ends with it; null for a stop that closes nothing",
+            "description": "`stage` for a fight, a call or a set to play. Null for every other stop. `block` is never sent",
             "type": "string",
             "enum": [
               "block",
@@ -77373,7 +77373,7 @@
           },
           "stage": {
             "nullable": true,
-            "description": "The Trickster's fight's: the stage it ends. Null for every other stop",
+            "description": "The Trickster's fight's: the number of the stage it follows. Null for every other stop",
             "type": "integer",
             "minimum": 0,
             "exclusiveMinimum": true,
@@ -77555,7 +77555,7 @@
           },
           "closes": {
             "nullable": true,
-            "description": "What ends with it; null for a stop that closes nothing",
+            "description": "`stage` for a fight, a call or a set to play. Null for every other stop. `block` is never sent",
             "type": "string",
             "enum": [
               "block",
@@ -77647,7 +77647,7 @@
           },
           "stage": {
             "nullable": true,
-            "description": "The Trickster's fight's: the stage it ends. Null for every other stop",
+            "description": "The Trickster's fight's: the number of the stage it follows. Null for every other stop",
             "type": "integer",
             "minimum": 0,
             "exclusiveMinimum": true,
@@ -77722,7 +77722,7 @@
         "properties": {
           "end": {
             "nullable": true,
-            "description": "What ends the stage; null when a test found all of it known",
+            "description": "The fight or the call that follows it, or an instrument's set to play. Null for most stages, and when a test found all it covers known",
             "allOf": [
               {
                 "$ref": "#/components/schemas/PathStageEnd"
@@ -88177,7 +88177,7 @@
               "lesson",
               "basic"
             ],
-            "description": "`basic`: foundations the plan starts past"
+            "description": "`basic`: foundations the plan starts past. `stage` is never sent: apps built from v2.13.0 read it"
           },
           "lessons": {
             "type": "integer",
@@ -88186,7 +88186,7 @@
           },
           "number": {
             "nullable": true,
-            "description": "A stage's number; null otherwise",
+            "description": "Always null: apps built from v2.13.0 read it",
             "type": "integer",
             "minimum": 0,
             "exclusiveMinimum": true,
@@ -88194,7 +88194,7 @@
           },
           "title": {
             "nullable": true,
-            "description": "Null for a stage, which its number names",
+            "description": "Null only for a row of a kind apps built from v2.13.0 read",
             "type": "string"
           }
         },
@@ -88213,7 +88213,7 @@
         "properties": {
           "end": {
             "nullable": true,
-            "description": "What ends the stage; null when a test found all of it known",
+            "description": "The fight or the call that follows it, or an instrument's set to play. Null for most stages, and when a test found all it covers known",
             "allOf": [
               {
                 "$ref": "#/components/schemas/PathStageEnd"
@@ -88244,7 +88244,7 @@
             "items": {
               "$ref": "#/components/schemas/PathChapter"
             },
-            "description": "In path order, each with its part in this stage"
+            "description": "The one chapter this stage teaches"
           },
           "lessonsKnown": {
             "description": "Of lessonsDone, the lessons a test showed the learner already knew. Absent when zero",
@@ -88259,7 +88259,7 @@
               "done",
               "upcoming"
             ],
-            "description": "`done`: its lessons are studied or known and everything that closes its blocks is over, a lost fight included. `current`: it holds what comes next"
+            "description": "`done`: its lessons are studied or known and what follows it is over, a lost fight included. `current`: it holds what comes next"
           }
         },
         "required": [
@@ -88302,11 +88302,11 @@
             "items": {
               "$ref": "#/components/schemas/PathCloser"
             },
-            "description": "What closes its blocks in this stage, in path order, without the stage's own end"
+            "description": "Always empty: apps built from v2.13.0 read it"
           },
           "far": {
             "type": "boolean",
-            "description": "Its lessons aren't outlined, and come after the blocks the plan outlines ahead. `skillId` then names the topic"
+            "description": "Its lessons aren't outlined, and come after the stages the plan outlines ahead. `skillId` then names the topic"
           },
           "key": {
             "type": "string",
@@ -88362,7 +88362,7 @@
           },
           "unitCall": {
             "nullable": true,
-            "description": "The call that ends a language's unit, on the unit's last part, for a learner with Plus; null otherwise",
+            "description": "The call that follows this stage of a language goal, for a learner with Plus; null otherwise",
             "allOf": [
               {
                 "$ref": "#/components/schemas/PathUnitCall"
@@ -88402,7 +88402,7 @@
               "call",
               "practice"
             ],
-            "description": "`trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `practice`: an instrument's set to play"
+            "description": "`trickster`: the Trickster's fight. `call`: a language goal's call, for a learner with Plus. `practice`: an instrument's set to play"
           },
           "planItemId": {
             "nullable": true,

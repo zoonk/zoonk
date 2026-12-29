@@ -7,9 +7,9 @@ import { getRequestInstant } from "../../learner/facts/request-instant";
 import { type SavedPlan, loadSavedPlan, readSavedPlan } from "../../learner/facts/saved-plan";
 import { type PlanContext, loadPlanContext } from "../_utils/plan-context";
 import { buildPath, readPathItem } from "./build-path";
-import { hasSavedPath } from "./compute-path";
 import { loadPathInputs } from "./load-path-inputs";
 import { type PathItem } from "./path-item";
+import { hasSavedPath } from "./path-key";
 
 function toPathItems(items: SavedPlan["items"]): PathItem[] {
   return items.flatMap((item) => readPathItem(item) ?? []);

@@ -50,19 +50,18 @@ function topic(id: string, lessons: number): ChapterLesson[] {
   return [{ chapterId: null, key: `${id}#0`, lessons, round: 0, skillId: id, status: "todo" }];
 }
 
-/** The rows today's planner saves, which no `stage_id` marks. */
 function savedRows({
   items,
-  oneStage,
+  oneFight,
   order = COURSE,
 }: {
   items: ChapterLesson[];
-  oneStage?: boolean;
+  oneFight?: boolean;
   order?: ChapterOrder;
 }): PathItem[] {
-  const { blocks } = cutPathStages({ items, oneStage, order, prerequisites: new Map(), saved: [] });
+  const { stages } = cutPathStages({ items, oneFight, order, prerequisites: new Map(), saved: [] });
 
-  return blocks.flatMap(({ closer, items: lessons, stage }) =>
+  return stages.flatMap(({ closer, id, items: lessons }) =>
     [
       ...lessons.map((item) => ({ ...item, kind: "lesson" as const })),
       ...(closer ? [{ ...closer, chapterId: null, lessons: null, skillId: null }] : []),
@@ -76,8 +75,7 @@ function savedRows({
       lessonId: item.lessons === null ? item.key : null,
       lessons: item.lessons,
       skillId: item.skillId,
-      stage,
-      stageId: null,
+      stageId: id,
       status: item.status,
       title: item.key,
     })),
@@ -98,25 +96,25 @@ function groupSizes(rows: readonly PathItem[]) {
 }
 
 describe(listStages, () => {
-  it("cuts a course's visits into stages of up to four, with the fight after the last of its old stage", () => {
-    const rows = savedRows({ items: [...chapter("a", todo(6)), ...chapter("b", todo(8))] });
+  it("reads each stage with the fight that follows it", () => {
+    const rows = savedRows({ items: [...chapter("a", todo(5)), ...chapter("b", todo(8))] });
 
-    expect(shape(rows)).toStrictEqual(["1:3", "2:3", "3:4", "4:4 boss"]);
+    expect(shape(rows)).toStrictEqual(["1:2", "2:3", "3:4", "4:4 boss"]);
     expect(groupSizes(rows)).toStrictEqual(["4 boss"]);
   });
 
   it("covers with each fight the stages since the one before", () => {
     const rows = savedRows({
-      items: ["a", "b", "c", "d", "e"].flatMap((id) => chapter(id, todo(4))),
+      items: ["a", "b", "c", "d", "e"].flatMap((id) => chapter(id, todo(2))),
     });
 
-    expect(shape(rows)).toStrictEqual(["1:4", "2:4", "3:4 boss", "4:4", "5:4 boss"]);
+    expect(shape(rows)).toStrictEqual(["1:2", "2:2", "3:2 boss", "4:2", "5:2 boss"]);
     expect(groupSizes(rows)).toStrictEqual(["3 boss", "2 boss"]);
   });
 
   it("keeps an exam's subjects in stages of their own", () => {
     const rows = savedRows({
-      items: [...chapter("math", todo(4)), ...chapter("languages", todo(4))],
+      items: [...chapter("math", todo(2)), ...chapter("languages", todo(4))],
       order: exam("math", "languages"),
     });
 
@@ -129,28 +127,28 @@ describe(listStages, () => {
     expect(groupSizes(rows)).toStrictEqual(["2 boss"]);
   });
 
-  it("puts a language's call after the last stage of its unit", () => {
+  it("covers with each call the stages since the one before", () => {
     const rows = savedRows({
-      items: [...chapter("greetings", todo(6)), ...chapter("coffee", todo(3))],
+      items: [...chapter("greetings", todo(10)), ...chapter("coffee", todo(8))],
       order: LANGUAGE,
     });
 
-    expect(shape(rows)).toStrictEqual(["1:3", "2:3 checkpoint", "3:3 checkpoint"]);
-    expect(groupSizes(rows)).toStrictEqual(["2 checkpoint", "1 checkpoint"]);
+    expect(shape(rows)).toStrictEqual(["1:2", "2:4", "3:4 checkpoint", "4:4", "5:4 checkpoint"]);
+    expect(groupSizes(rows)).toStrictEqual(["3 checkpoint", "2 checkpoint"]);
   });
 
   it("holds an instrument's set to play in the stage it closes", () => {
-    const rows = savedRows({ items: chapter("chords", todo(7)), order: INSTRUMENT });
+    const rows = savedRows({ items: chapter("chords", todo(5)), order: INSTRUMENT });
 
-    expect(shape(rows)).toStrictEqual(["1:4 practice", "2:3 practice"]);
+    expect(shape(rows)).toStrictEqual(["1:2 practice", "2:3 practice"]);
     expect(groupSizes(rows)).toStrictEqual(["1 practice", "1 practice"]);
   });
 
   it("gives a company's plan short stages and one fight at the end", () => {
-    const rows = savedRows({ items: chapter("a", todo(11)), oneStage: true });
+    const rows = savedRows({ items: chapter("a", todo(11)), oneFight: true });
 
-    expect(shape(rows)).toStrictEqual(["1:4", "2:4", "3:3 boss"]);
-    expect(groupSizes(rows)).toStrictEqual(["3 boss"]);
+    expect(shape(rows)).toStrictEqual(["1:2", "2:3", "3:3", "4:3 boss"]);
+    expect(groupSizes(rows)).toStrictEqual(["4 boss"]);
   });
 
   it("has one unnumbered stage for a quick explanation", () => {
@@ -169,9 +167,9 @@ describe(listStages, () => {
   it("counts known lessons as done and leaves skipped ones out, keeping the number of stages that hold a lesson", () => {
     const rows = savedRows({
       items: [
-        ...chapter("a", ["testedOut", "done", "skipped"]),
+        ...chapter("a", ["testedOut", "done"]),
         ...chapter("b", ["skipped", "skipped"]),
-        ...chapter("c", ["done", "todo"]),
+        ...chapter("c", ["done", "skipped", "todo"]),
         ...chapter("d", todo(1)),
       ],
     });
@@ -191,35 +189,15 @@ describe(listStages, () => {
     ]);
   });
 
-  it("gives every stage an id of its own, the fight's keeping its old stage's", () => {
-    const rows = savedRows({
-      items: ["a", "b", "c", "d", "e"].flatMap((id) => chapter(id, todo(4))),
-    });
-
-    const stages = listStages(rows);
-    const ids = stages.map(({ id }) => id);
-
-    expect(new Set(ids).size).toBe(stages.length);
-
-    expect(
-      stages.flatMap(({ closer, id }) => (closer ? [[closer.key, `boss:${id}`]] : [])),
-    ).toStrictEqual([
-      ["boss:1", "boss:1"],
-      ["boss:2", "boss:2"],
-    ]);
-  });
-
-  it("reads a saved stage from its rows, whatever its size", () => {
+  it("reads a stage from its rows' id, whatever its size", () => {
     const rows = savedRows({ items: chapter("a", todo(6)) }).map((row, index) => ({
       ...row,
       stageId: index < 2 ? 7 : 1,
     }));
 
-    expect(
-      listStages(rows).map(({ closer, id, lessons }) => [id, lessons.length, closer?.key]),
-    ).toStrictEqual([
-      [7, 2, undefined],
-      [1, 4, "boss:1"],
+    expect(listStages(rows).map(({ id, lessons }) => [id, lessons.length])).toStrictEqual([
+      [7, 2],
+      [1, 4],
     ]);
   });
 });

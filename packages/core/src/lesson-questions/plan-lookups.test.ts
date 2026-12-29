@@ -44,7 +44,7 @@ describe("the plan the buddy looks up", () => {
     vi.setSystemTime(NOW);
   });
 
-  it("lists every stage's challenge still ahead, linked whatever goal is open, and no other learner's", async () => {
+  it("lists every challenge still ahead with the stage it follows, linked whatever goal is open, and no other learner's", async () => {
     const [{ goal, plan, user }, other] = await Promise.all([
       plannedLearner({ active: false, rounds: ["Basics", "Projects"] }),
       plannedLearner(),
@@ -61,7 +61,7 @@ describe("the plan the buddy looks up", () => {
     expect(found).toStrictEqual({
       challenges: bosses.map((boss, index) => ({
         link: { kind: "challenge", planItemId: boss.id },
-        stage: index + 1,
+        stage: [3, 7][index],
       })),
       done: { challenges: 0, mocks: 0 },
       status: "found",

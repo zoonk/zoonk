@@ -1,18 +1,19 @@
 import "server-only";
 import { getLocaleExampleSet } from "@/lib/public/examples/locale-example-sets";
-import { cutLevel } from "@zoonk/core/plans/path/cut-path-stages";
+import { type PathStage as CutStage, cutPathStages } from "@zoonk/core/plans/path/cut-path-stages";
 import { type PlanPathView } from "@zoonk/core/plans/plan-path-view-contract";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 
 type PathStage = PlanPathView["stages"][number];
 type PathChapter = PathStage["chapters"][number];
+type ChapterLesson = Parameters<typeof cutPathStages>[0]["items"][number];
 
 /** A plan's path as the Plan draws it, with the goal's name on its flag. */
 export type DemoPlanPathStory = { goal: string; plan: PlanPathView };
 
-/** The learner finished the first stage and the first block of the second. */
-const CURRENT_STAGE = 1;
-const BLOCKS_DONE_IN_CURRENT = 1;
+/** The learner won the first fight and finished one lesson of the stage after it. */
+const CURRENT_STAGE = 3;
+const LESSONS_DONE_IN_CURRENT = 1;
 
 /**
  * Lessons in each of the example's chapters: the first is the one a short test found the learner
@@ -29,8 +30,6 @@ const CHAPTER_SIZES: readonly { lessons: number }[] = [
 function exampleId(kind: number, index: number): string {
   return `00000000-0000-4000-8000-${String(kind * 1000 + index).padStart(12, "0")}`;
 }
-
-type Block = { chapterId: string; lessons: number; title: string };
 
 function lessonCell(index: number, done: number): "done" | "next" | "todo" {
   if (index < done) {
@@ -52,72 +51,57 @@ function stageState(index: number): PathStage["state"] {
   return index === CURRENT_STAGE ? "current" : "upcoming";
 }
 
-function chapterState({ current, unfinished }: { current: boolean; unfinished: boolean }) {
-  if (!unfinished) {
-    return "done";
-  }
-
-  return current ? "current" : "upcoming";
-}
-
-/** One stage's chapters in path order, each with its part of the stage. */
-function toChapters({
-  blocks,
-  doneBlocks,
-  stageNumber,
-  state,
+function toStage({
+  index,
+  stage: { closer, id, items },
+  title,
 }: {
-  blocks: readonly Block[];
-  doneBlocks: number;
-  stageNumber: number;
-  state: PathStage["state"];
-}): PathChapter[] {
-  const chapters: PathChapter[] = [];
+  index: number;
+  stage: CutStage<ChapterLesson>;
+  title: string;
+}): PathStage {
+  const state = stageState(index);
+  const lessonsTotal = items.reduce((sum, item) => sum + (item.lessons ?? 1), 0);
+  const current = state === "current";
+  const doing = current ? LESSONS_DONE_IN_CURRENT : 0;
+  const lessonsDone = state === "done" ? lessonsTotal : doing;
+  const chapterId = items[0]?.chapterId ?? null;
 
-  blocks.forEach((block, index) => {
-    const done = state === "done" || index < doneBlocks;
-    const last = chapters.at(-1);
+  const chapter: PathChapter = {
+    cells: current ? lessonCells(lessonsDone, lessonsTotal) : null,
+    chapterId,
+    closers: [],
+    far: false,
+    key: `${chapterId}:${id}`,
+    lessonsDone,
+    lessonsTotal,
+    skillId: null,
+    skills: [],
+    state,
+    subject: null,
+    title,
+    unitCall: null,
+    writing: false,
+  };
 
-    if (last?.chapterId === block.chapterId) {
-      last.lessonsDone += done ? block.lessons : 0;
-      last.lessonsTotal += block.lessons;
-      return;
-    }
-
-    chapters.push({
-      cells: null,
-      chapterId: block.chapterId,
-      closers: [],
-      far: false,
-      key: `${block.chapterId}:${stageNumber}`,
-      lessonsDone: done ? block.lessons : 0,
-      lessonsTotal: block.lessons,
-      skillId: null,
-      skills: [],
-      state: "upcoming",
-      subject: null,
-      title: block.title,
-      unitCall: null,
-      writing: false,
-    });
-  });
-
-  const current = state === "current" ? chapters.findIndex((chapter) => isUnfinished(chapter)) : -1;
-
-  return chapters.map((chapter, index) => ({
-    ...chapter,
-    cells: index === current ? lessonCells(chapter.lessonsDone, chapter.lessonsTotal) : null,
-    state: chapterState({ current: index === current, unfinished: isUnfinished(chapter) }),
-  }));
-}
-
-function isUnfinished(chapter: Pick<PathChapter, "lessonsDone" | "lessonsTotal">): boolean {
-  return chapter.lessonsDone < chapter.lessonsTotal;
+  return {
+    chapters: [chapter],
+    end: closer && {
+      kind: "trickster",
+      planItemId: null,
+      state: state === "done" ? "done" : "todo",
+      stopKey: closer.key,
+    },
+    lessonsDone,
+    lessonsTotal,
+    number: index + 1,
+    state,
+  };
 }
 
 /**
- * The plan about light on the Plan, cut into blocks and stages as core cuts a course's lessons: the
- * first stage done, the second open on its chapters and its fight, the rest ahead, and the chapter a
+ * The plan about light on the Plan, cut into stages as core cuts a course's lessons: the first
+ * group done with its fight won, the stage after it under way, the rest ahead, and the chapter a
  * test found known in the "Skipped" fold.
  */
 export async function getPlanPathStory(): Promise<DemoPlanPathStory> {
@@ -132,44 +116,23 @@ export async function getPlanPathStory(): Promise<DemoPlanPathStory> {
   const skippedLessons = known?.lessons ?? 0;
   const titles = new Map(chapters.map((chapter) => [chapter.id, chapter.title]));
 
-  const cut = cutLevel(
-    chapters.map((chapter) => ({
+  const cut = cutPathStages<ChapterLesson>({
+    items: chapters.map((chapter) => ({
       chapterId: chapter.id,
       key: `skill:${chapter.id}`,
       lessons: chapter.lessons,
       round: 1,
       skillId: null,
-      status: "todo" as const,
+      status: "todo",
     })),
-  );
-
-  const stages = cut.map((stage, index): PathStage => {
-    const number = index + 1;
-    const state = stageState(index);
-    const doneBlocks = state === "current" ? BLOCKS_DONE_IN_CURRENT : 0;
-
-    const blocks = stage.blocks.map(({ items }) => ({
-      chapterId: items[0]?.chapterId ?? "",
-      lessons: items.reduce((sum, item) => sum + (item.lessons ?? 1), 0),
-      title: titles.get(items[0]?.chapterId ?? "") ?? "",
-    }));
-
-    const stageChapters = toChapters({ blocks, doneBlocks, stageNumber: number, state });
-
-    return {
-      chapters: stageChapters,
-      end: {
-        kind: "trickster",
-        planItemId: null,
-        state: state === "done" ? "done" : "todo",
-        stopKey: `boss:${number}`,
-      },
-      lessonsDone: stageChapters.reduce((sum, chapter) => sum + chapter.lessonsDone, 0),
-      lessonsTotal: stageChapters.reduce((sum, chapter) => sum + chapter.lessonsTotal, 0),
-      number,
-      state,
-    };
+    order: { kind: "learn" },
+    prerequisites: new Map(),
+    saved: [],
   });
+
+  const stages = cut.stages.map((stage, index) =>
+    toStage({ index, stage, title: titles.get(stage.items[0]?.chapterId ?? "") ?? "" }),
+  );
 
   const total = stages.reduce((sum, stage) => sum + stage.lessonsTotal, 0);
   const studied = stages.reduce((sum, stage) => sum + stage.lessonsDone, 0);

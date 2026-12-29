@@ -13,8 +13,8 @@ import {
 import { getPlanState } from "../plans/_utils/plan-context";
 import { computePath } from "../plans/path/compute-path";
 import { type PathItem } from "../plans/path/path-item";
-import { listPathStages } from "../plans/path/path-stages";
 import { type PlanGraph, parsePlanGraph } from "../plans/path/plan-state";
+import { listStages } from "../plans/path/stages";
 
 /** Each is a lesson to pay for, so past this many an option's waits for someone to pick it. */
 const MAX_OPTIONS = 6;
@@ -112,7 +112,7 @@ async function openPath({
     },
   });
 
-  return listPathStages(built.items)[0]?.blocks[0]?.lessons ?? [];
+  return listStages(built.items)[0]?.lessons ?? [];
 }
 
 /**

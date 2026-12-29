@@ -5,7 +5,8 @@ import { type PlanContext } from "./_utils/plan-context";
 import { loadPlanAtToken } from "./_utils/plan-token";
 import { type PlanChangeRecord } from "./_utils/replan";
 import { commitPath } from "./path/commit-path";
-import { type ComputedPath, computePath, hasSavedPath } from "./path/compute-path";
+import { type ComputedPath, computePath } from "./path/compute-path";
+import { hasSavedPath } from "./path/path-key";
 import { unlessPlanConflict, withPlanRetry } from "./plan-conflict";
 
 type PathUpdate = {

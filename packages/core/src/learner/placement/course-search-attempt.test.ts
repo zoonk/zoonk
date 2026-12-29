@@ -5,6 +5,7 @@ import { mockSession } from "../../_test-utils/mock-session";
 import {
   UNIT_PLAN_SELECT,
   loadCertificateUnits,
+  toUnitPlan,
 } from "../../certificates/_utils/load-certificate-units";
 import { decidePathChange } from "../../plans/path/decide-path-change";
 import { learnerGoalFixture } from "../_test-utils/learner-goal";
@@ -126,8 +127,8 @@ describe("course placement contracts", () => {
       Array.from({ length: skipped }, () => "toConfirm"),
     );
 
-    const plan = foundRow(
-      await db.query.plans.findFirst({ ...UNIT_PLAN_SELECT, where: { goalId } }),
+    const plan = toUnitPlan(
+      foundRow(await db.query.plans.findFirst({ ...UNIT_PLAN_SELECT, where: { goalId } })),
     );
 
     const allElseFinished = {

@@ -74,7 +74,7 @@ describe("a lesson the learner asked to redo", () => {
     const next = await readNext(goal.id);
 
     expect(next.nextKey).toBe(`lesson:${pick(lessons, 3).id}`);
-    expect(next.stage).toMatchObject({ lessonsDone: 3, lessonsTotal: 9 });
+    expect(next.stage).toMatchObject({ lessonsDone: 1, lessonsTotal: 4 });
 
     expect(next.returning).toMatchObject({
       canSkip: true,
@@ -107,7 +107,7 @@ describe("a lesson the learner asked to redo", () => {
     await expect(readNext(goal.id)).resolves.toMatchObject({
       nextKey: next.nextKey,
       returning: null,
-      stage: { lessonsDone: 3 },
+      stage: { lessonsDone: 1 },
     });
 
     await expect(readRedos(goal.id)).resolves.toMatchObject([{ id: REDO_ID, status: "done" }]);

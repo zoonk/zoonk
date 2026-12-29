@@ -9,14 +9,7 @@ import { changeGoalPath } from "../plans/change-goal-plan";
 import { dueSkillFixture, skillQuestionsFixture } from "../sessions/_test-utils/session-goal";
 import { readBlockPayload } from "../sessions/block-payload";
 import { BRAIN_POWER_BONUS } from "../sessions/brain-power";
-import {
-  PATH_NOW,
-  PATH_ZONE,
-  listItems,
-  pathGoalFixture,
-  pick,
-  settleItems,
-} from "./_test-utils/path-goal";
+import { PATH_NOW, PATH_ZONE, pathGoalFixture, pick, settleItems } from "./_test-utils/path-goal";
 import { playBlock, playLesson, readNext, skippedStop, startedStop } from "./_test-utils/play-stop";
 import { requestAheadQuestionsFor } from "./ahead-questions";
 import { startStop } from "./start-stop";
@@ -38,7 +31,7 @@ async function reachedFight() {
     ids: fixture.items.filter((item) => item.position < fight.position).map(({ id }) => id),
   });
 
-  return { ...fixture, fight, stopKey: `boss:${fight.stage}` };
+  return { ...fixture, fight, stopKey: `boss:${fight.stageId}` };
 }
 
 async function play({
@@ -92,8 +85,8 @@ async function emptyBank(skills: readonly { id: string }[]) {
     .where(matching.items({ skillId: { in: skills.map(({ id }) => id) } }));
 }
 
-describe("a stage's fight", () => {
-  it("asks seven questions on what the stage taught and completes it when it's won", async () => {
+describe("a fight", () => {
+  it("asks seven questions on what the three stages before it taught, and is won once", async () => {
     freezeClock(PATH_NOW);
     const { fight, goal, skills, stopKey } = await reachedFight();
     const { completion, payload, stop } = await play({ goalId: goal.id, right: true, stopKey });
@@ -103,15 +96,12 @@ describe("a stage's fight", () => {
     expect(payload.checkpoint).toMatchObject({ kind: "boss", passMark: 5, rematch: false });
     expect(payload.itemIds).toHaveLength(7);
     expect(payload.skillIds.every((id) => taught.has(id))).toBe(true);
+    expect(payload.skillIds).toContain(skills[0]?.id);
 
     const [won] = completion.story?.beats ?? [];
 
     expect(won).toMatchObject({
-      completes: {
-        lessonsDone: 9,
-        next: { lessons: 9, number: 2, title: "Living on dividends" },
-        number: 1,
-      },
+      completes: { next: { lessons: 3, number: 4, title: "Living on dividends" }, number: 3 },
       kind: "duelOutcome",
       outcome: "won",
     });
@@ -124,7 +114,7 @@ describe("a stage's fight", () => {
 
     expect(completion.story?.beats.map(({ kind }) => kind)).not.toContain("block");
     await expect(readStatus(fight.id)).resolves.toStrictEqual({ status: "done" });
-    await expect(readNext(goal.id)).resolves.toMatchObject({ stage: { number: 2 } });
+    await expect(readNext(goal.id)).resolves.toMatchObject({ stage: { number: 4 } });
   });
 
   it("goes on after a loss, stays open to win and pays its win once", async () => {
@@ -139,14 +129,14 @@ describe("a stage's fight", () => {
     });
 
     await expect(readStatus(fight.id)).resolves.toStrictEqual({ status: "skipped" });
-    await expect(readNext(goal.id)).resolves.toMatchObject({ stage: { number: 2 } });
+    await expect(readNext(goal.id)).resolves.toMatchObject({ stage: { number: 4 } });
 
     const won = await play({ goalId: goal.id, right: true, stopKey });
 
     expect(won.payload.checkpoint).toMatchObject({ rematch: true });
 
     expect(won.completion.story?.beats[0]).toMatchObject({
-      completes: { lessonsDone: 9, next: { number: 2 }, number: 1 },
+      completes: { next: { number: 4 }, number: 3 },
       outcome: "won",
     });
 
@@ -177,23 +167,22 @@ describe("a stage's fight", () => {
     expect(rematch?.questions.every(({ answered }) => answered === null)).toBe(true);
   });
 
-  it("can be put off and won early, before the stage's lessons are over", async () => {
+  it("can be put off and won early, before the lessons it asks about are over", async () => {
     freezeClock(PATH_NOW);
     const { goal, items } = await pathGoalFixture();
     const fight = pick(items, items.length - 1);
-    const stopKey = `boss:${fight.stage}`;
+    const stopKey = `boss:${fight.stageId}`;
 
     await expect(skippedStop({ goalId: goal.id, stopKey })).resolves.toMatchObject({
-      next: { stage: { end: { state: "skipped" }, number: 1 }, status: "study" },
+      next: { stage: { end: null, number: 1 }, status: "study" },
     });
 
     const early = await play({ goalId: goal.id, right: true, stopKey });
 
     expect(early.completion.story?.beats[0]).toMatchObject({ completes: null, outcome: "won" });
 
-    await expect(readNext(goal.id)).resolves.toMatchObject({
-      stage: { end: { state: "done" }, lessonsDone: 0 },
-    });
+    await expect(readStatus(fight.id)).resolves.toStrictEqual({ status: "done" });
+    await expect(readNext(goal.id)).resolves.toMatchObject({ stage: { lessonsDone: 0 } });
   });
 
   it("stays won when the subject its stage ended with leaves the plan", async () => {
@@ -206,7 +195,7 @@ describe("a stage's fight", () => {
 
     const fight = pick(items, items.length - 1);
 
-    await play({ goalId: goal.id, right: true, stopKey: `boss:${fight.stage}` });
+    await play({ goalId: goal.id, right: true, stopKey: `boss:${fight.stageId}` });
 
     await expect(
       changeGoalPath({
@@ -384,38 +373,5 @@ describe(requestAheadQuestionsFor, () => {
       challenges: [{ writes: [{ questionsPerSkill: 12, skillIds: [studied.id] }] }],
       status: "start",
     });
-  });
-});
-
-describe("a fight saved before stages", () => {
-  it("keeps its row and its attempt as the end of the stage its lessons landed in", async () => {
-    freezeClock(PATH_NOW);
-    const { goal, plan } = await pathGoalFixture({ saved: false });
-
-    const rows = await listItems(plan.id);
-
-    const old = foundRow(
-      await db
-        .insert(tables.planItems)
-        .values({
-          kind: "boss",
-          planId: plan.id,
-          position: rows.length,
-          status: "todo",
-          titleSnapshot: "Basics",
-        })
-        .returning(),
-    );
-
-    const { opening } = await startedStop({ goalId: goal.id, stopKey: "boss:1" });
-    const saved = await listItems(plan.id);
-
-    expect(saved.at(-1)).toMatchObject({ id: old.id, kind: "boss", stage: 1 });
-
-    await expect(
-      db.query.studySessionBlocks
-        .findFirst({ where: { id: opening.kind === "challenge" ? opening.blockId : "" } })
-        .then(foundRow),
-    ).resolves.toMatchObject({ payload: { planItemId: old.id } });
   });
 });

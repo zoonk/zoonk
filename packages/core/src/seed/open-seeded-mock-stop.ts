@@ -3,13 +3,13 @@ import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { loadAnytimeMockSetup } from "../exams/mocks/_utils/anytime-mock-setup";
 import { recordFollowUps } from "../follow-ups/owe-follow-ups";
-import { listPathBlocks } from "../plans/path/path-stages";
 import { addDays } from "../plans/path/plan-date";
+import { listStageRows, listStages } from "../plans/path/stages";
 import {
   StudyBlockStartUnchangedError,
   startBlockInTransaction,
 } from "../sessions/_utils/start-block-transaction";
-import { findCurrentBlock, listBlockItems } from "../stops/_utils/current-block";
+import { findCurrentBlock } from "../stops/_utils/current-block";
 import { appendBlock, ensureDayRecord, loadNewDayMissions } from "../stops/_utils/day-record";
 import { loadPathFacts } from "../stops/_utils/path-facts";
 import { planStopBlock } from "../stops/_utils/stop-blocks";
@@ -25,7 +25,7 @@ type MockStopState = "mock-answered" | "mock-in-progress" | "mock-ready";
 const DAYS_TO_EXAM = 21;
 
 /**
- * Puts the persona between two blocks in its exam's last weeks, when a mock comes every week,
+ * Puts the persona between two stages in its exam's last weeks, when a mock comes every week,
  * whatever the plan's own cadence says.
  */
 async function reachMock({ goalId, now }: { goalId: string; now: Date }): Promise<void> {
@@ -36,10 +36,10 @@ async function reachMock({ goalId, now }: { goalId: string; now: Date }): Promis
     return;
   }
 
-  const blocks = listPathBlocks(facts.items).map((block) => listBlockItems(block));
-  const untouched = blocks.findIndex((items) => items.every((item) => item.status === "todo"));
+  const stages = listStages(facts.items).map((stage) => listStageRows(stage));
+  const untouched = stages.findIndex((items) => items.every((item) => item.status === "todo"));
 
-  const left = blocks
+  const left = stages
     .slice(0, untouched)
     .flat()
     .flatMap((item) => (item.status === "todo" && item.id ? [item.id] : []));

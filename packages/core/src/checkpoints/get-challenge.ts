@@ -3,7 +3,7 @@ import "server-only";
 import { countChallengeWins } from "../milestones/_utils/challenge-wins";
 import { listAvailableGlasses } from "../milestones/_utils/owned-glasses";
 import { readPathItem } from "../plans/path/build-path";
-import { listPathStages } from "../plans/path/path-stages";
+import { findClosedStage } from "../plans/path/stages";
 import { readBlockPayload } from "../sessions/block-payload";
 import { type CheckpointKind } from "../sessions/brain-power";
 import { countBlockRecordings } from "./_utils/boss-recordings";
@@ -42,10 +42,8 @@ function getChallengePassMark({
 }
 
 function findStage({ challenge, key }: { challenge: OwnedChallenge; key: string }) {
-  const stages = listPathStages(challenge.items.flatMap((row) => readPathItem(row) ?? []));
-  const stage = stages.find((row) => row.end?.key === key);
-
-  return { isLast: stage !== undefined && stage === stages.at(-1), number: stage?.number ?? null };
+  const items = challenge.items.flatMap((row) => readPathItem(row) ?? []);
+  return findClosedStage({ items, key }) ?? { isLast: false, number: null };
 }
 
 function getKind({ isCall, isLast }: { isCall: boolean; isLast: boolean }): CheckpointKind {

@@ -11,28 +11,35 @@ import { playLesson, readNext, skippedStop, startedStop } from "./_test-utils/pl
 import { getGoalNext } from "./get-goal-next";
 import { startStop } from "./start-stop";
 
-async function studiedUnit({ plus, units = 2 }: { plus: boolean; units?: number }) {
+/** The learner is at the call that asks about the first three stages, or about a plan's only one. */
+async function studiedUnits({ plus, whole = false }: { plus: boolean; whole?: boolean }) {
+  const units = ["Greetings", "At the market", "At the café"];
+
   const fixture = await pathGoalFixture({
-    chapters: ["At the café", "At the station"]
-      .slice(0, units)
-      .map((title) => ({ lessons: 2, title })),
+    chapters: whole
+      ? [{ lessons: 2, title: "At the café" }]
+      : [...units.map((title) => ({ lessons: 2, title })), { lessons: 8, title: "At the station" }],
     goal: { kind: "language", targetLanguage: "es" },
   });
 
   const { items, user } = fixture;
   const subscription = plus ? await subscriptionFixture({ referenceId: user.id }) : null;
-  const unit = pick(fixture.chapters, 0).chapter;
-  const [first, second] = items;
-  const closer = pick(items, 2);
+
+  const unit = foundRow(
+    fixture.chapters.find(({ chapter }) => chapter.title === "At the café"),
+  ).chapter;
+
+  const closer = foundRow(items.find(({ kind }) => kind === "checkpoint"));
+  const studied = items.filter(({ position }) => position < closer.position);
 
   await Promise.all([
-    settleItems({ ids: [first?.id ?? "", second?.id ?? ""] }),
+    settleItems({ ids: studied.map(({ id }) => id) }),
     db.insert(tables.userProgress).values({ userId: user.id }),
   ]);
 
   return {
     ...fixture,
-    callKey: `checkpoint:lesson:${first?.lessonId}`,
+    callKey: `checkpoint:lesson:${studied.at(-2)?.lessonId}`,
     closer,
     subscription,
     unit,
@@ -96,10 +103,10 @@ async function finishCall({
     .then(foundRow);
 }
 
-describe("what closes a language unit", () => {
-  it("is a call for a learner with Plus, and nothing for one without it", async () => {
+describe("a language's call", () => {
+  it("comes after the third stage for a learner with Plus, and never for one without it", async () => {
     freezeClock(PATH_NOW);
-    const { callKey, closer, goal, user } = await studiedUnit({ plus: false });
+    const { callKey, closer, goal, user } = await studiedUnits({ plus: false });
     const free = await readNext(goal.id);
 
     expect(free.nextKey).toMatch(/^lesson:/u);
@@ -118,12 +125,15 @@ describe("what closes a language unit", () => {
     { plus: true, skipped: 3 },
     { plus: false, skipped: 1 },
   ])(
-    "stays next once its unit is over, and is left behind for good without Plus (plus: $plus, skipped: $skipped)",
+    "stays next once its lessons are over, and is left behind for good without Plus (plus: $plus, skipped: $skipped)",
     async ({ plus, skipped }) => {
       freezeClock(PATH_NOW);
 
       const { chapters, goal, items, user } = await pathGoalFixture({
-        chapters: ["At the café", "At the station"].map((title) => ({ lessons: 4, title })),
+        chapters: [
+          ...["Greetings", "At the market", "At the café"].map((title) => ({ lessons: 2, title })),
+          { lessons: 8, title: "At the station" },
+        ],
         goal: { kind: "language", targetLanguage: "es" },
       });
 
@@ -133,15 +143,12 @@ describe("what closes a language unit", () => {
         await subscriptionFixture({ referenceId: user.id });
       }
 
-      const unit = pick(chapters, 0);
-      const closer = pick(items, 4);
+      const studied = chapters.slice(0, 3).flatMap(({ rows }) => rows);
+      const closer = foundRow(items.find(({ kind }) => kind === "checkpoint"));
 
-      await skippedStop({
-        goalId: goal.id,
-        stopKey: `lesson:${pick(unit.rows, skipped).lesson.id}`,
-      });
+      await skippedStop({ goalId: goal.id, stopKey: `lesson:${pick(studied, skipped).lesson.id}` });
 
-      for (const [index, { lesson, steps }] of unit.rows.entries()) {
+      for (const [index, { lesson, steps }] of studied.entries()) {
         if (index !== skipped) {
           // oxlint-disable-next-line no-await-in-loop -- One lesson at a time, as a learner plays them.
           await playLesson({ lessonId: lesson.id, steps });
@@ -169,7 +176,7 @@ describe("what closes a language unit", () => {
 
   it("opens the call on its own screen once, and moves on from it when Plus lapsed before it began", async () => {
     freezeClock(PATH_NOW);
-    const { callKey, closer, goal, subscription, unit } = await studiedUnit({ plus: true });
+    const { callKey, closer, goal, subscription, unit } = await studiedUnits({ plus: true });
     const start = () => startStop({ goalId: goal.id, stopKey: callKey, timeZone: PATH_ZONE });
     const [first] = await Promise.all([start(), start()]);
 
@@ -210,7 +217,7 @@ describe("what closes a language unit", () => {
 
   it("is over once its call is finished, won or not, and stays over without Plus", async () => {
     freezeClock(PATH_NOW);
-    const { callKey, closer, goal, subscription, unit, user } = await studiedUnit({ plus: true });
+    const { callKey, closer, goal, subscription, unit, user } = await studiedUnits({ plus: true });
     const { opening } = await startedStop({ goalId: goal.id, stopKey: callKey });
 
     const event = await finishCall({
@@ -223,11 +230,8 @@ describe("what closes a language unit", () => {
 
     expect(event.contentIds).toMatchObject({
       ending: {
-        finishedBlock: {
-          lessonsDone: 2,
-          stops: [{ kind: "lesson" }, { kind: "lesson" }, { kind: "call", status: "done" }],
-        },
-        stageWon: null,
+        finishedBlock: null,
+        stageWon: { by: "call", next: { number: 4, title: "At the station" }, number: 3 },
       },
     });
 
@@ -247,7 +251,7 @@ describe("what closes a language unit", () => {
   it("is over once the learner talks about its unit in a call of their own, which can finish the goal", async () => {
     freezeClock(PATH_NOW);
 
-    const { callKey, goal, unit, user } = await studiedUnit({ plus: true, units: 1 });
+    const { callKey, goal, unit, user } = await studiedUnits({ plus: true, whole: true });
 
     const event = await finishCall({
       blockId: null,
@@ -275,7 +279,7 @@ describe("what closes a language unit", () => {
 
   it("can be passed over, the call under way included", async () => {
     freezeClock(PATH_NOW);
-    const { callKey, goal } = await studiedUnit({ plus: true, units: 1 });
+    const { callKey, goal } = await studiedUnits({ plus: true, whole: true });
 
     await startedStop({ goalId: goal.id, stopKey: callKey });
 
@@ -292,7 +296,7 @@ describe("what closes a language unit", () => {
 
   it("earns the stage's glasses when passing over its last stop completes it", async () => {
     freezeClock(PATH_NOW);
-    const { callKey, goal, user } = await studiedUnit({ plus: true, units: 1 });
+    const { callKey, goal, user } = await studiedUnits({ plus: true, whole: true });
 
     await skippedStop({ goalId: goal.id, stopKey: callKey });
 

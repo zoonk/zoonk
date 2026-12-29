@@ -1,6 +1,7 @@
 import { type ChapterLesson, chapterKey } from "./chapter-turns";
 
-const LESSONS_PER_BLOCK = 4;
+export const LESSONS_PER_STAGE = 4;
+const FIRST_STAGE_LESSONS = 2;
 
 export type Slice<Item> = Item & { offset?: number };
 
@@ -20,12 +21,15 @@ export function runsOf<Item, Key>(items: readonly Item[], key: (item: Item) => K
   return runs;
 }
 
-type BlockRow = Pick<ChapterLesson, "chapterId" | "key" | "lessons" | "skillId">;
+type Sized = Pick<ChapterLesson, "lessons">;
+
+function countLessons(items: readonly Sized[]): number {
+  return items.reduce((total, item) => total + (item.lessons ?? 1), 0);
+}
 
 /** How many lessons each set of a visit holds: as even as they come, the longer ones first. */
-function balanceSizes(visit: readonly Pick<BlockRow, "lessons">[]): number[] {
-  const size = visit.reduce((total, item) => total + (item.lessons ?? 1), 0);
-  const count = Math.ceil(size / LESSONS_PER_BLOCK);
+export function balanceSizes(size: number): number[] {
+  const count = Math.ceil(size / LESSONS_PER_STAGE);
 
   return Array.from(
     { length: count },
@@ -33,67 +37,104 @@ function balanceSizes(visit: readonly Pick<BlockRow, "lessons">[]): number[] {
   );
 }
 
-function balance<Item extends ChapterLesson>(visit: readonly Slice<Item>[]): Slice<Item>[][] {
-  const sizes = balanceSizes(visit);
-  const blocks: Slice<Item>[][] = [];
-  const cursor = { left: 0 };
+/** A plan opens on a short stage, so its learner ends one on the first day. */
+function openingSizes(size: number): number[] {
+  return size > FIRST_STAGE_LESSONS
+    ? [FIRST_STAGE_LESSONS, ...balanceSizes(size - FIRST_STAGE_LESSONS)]
+    : balanceSizes(size);
+}
 
-  for (const item of visit) {
+type SplitItem = Sized & Pick<ChapterLesson, "key">;
+
+function takeSlice<Item extends SplitItem>({
+  item,
+  start,
+  taken,
+}: {
+  item: Slice<Item>;
+  start: number;
+  taken: number;
+}): Slice<Item> {
+  if (item.lessons === null) {
+    return item;
+  }
+
+  const offset = (item.offset ?? 0) + start;
+  const key = item.offset === undefined ? item.key : item.key.slice(0, item.key.lastIndexOf("#"));
+
+  return { ...item, key: `${key}#${offset}`, lessons: taken, offset };
+}
+
+/** Each item's slices with the set they fall in; what `sizes` has no room for is in the one after. */
+export function sliceItems<Item extends SplitItem>({
+  items,
+  sizes,
+}: {
+  items: readonly Slice<Item>[];
+  sizes: readonly number[];
+}): { set: number; slice: Slice<Item> }[][] {
+  const cursor = { left: sizes[0] ?? Infinity, set: 0 };
+
+  return items.map((item) => {
     const length = item.lessons ?? 1;
+    const slices: { set: number; slice: Slice<Item> }[] = [];
 
     for (let start = 0; start < length;) {
-      if (!cursor.left) {
-        cursor.left = sizes[blocks.length] ?? LESSONS_PER_BLOCK;
-        blocks.push([]);
+      while (cursor.left === 0) {
+        cursor.set += 1;
+        cursor.left = sizes[cursor.set] ?? Infinity;
       }
 
       const taken = Math.min(cursor.left, length - start);
-      const offset = (item.offset ?? 0) + start;
-
-      const key =
-        item.offset === undefined ? item.key : item.key.slice(0, item.key.lastIndexOf("#"));
-
-      blocks
-        .at(-1)
-        ?.push(
-          item.lessons === null
-            ? item
-            : { ...item, key: `${key}#${offset}`, lessons: taken, offset },
-        );
-
+      slices.push({ set: cursor.set, slice: takeSlice({ item, start, taken }) });
       start += taken;
       cursor.left -= taken;
     }
-  }
 
-  return blocks;
+    return slices;
+  });
 }
 
-export function lessonBlocks<Item extends ChapterLesson>(items: readonly Slice<Item>[]) {
-  return runsOf(items, chapterKey).flatMap((visit) => balance(visit));
+/** Neighboring slices of a topic nobody outlined yet are one row again. */
+export function joinSlices<Item extends ChapterLesson>(
+  items: readonly Slice<Item>[],
+): Slice<Item>[] {
+  const joined: Slice<Item>[] = [];
+
+  for (const item of items) {
+    const last = joined.at(-1);
+
+    if (
+      last &&
+      last.lessons !== null &&
+      item.lessons !== null &&
+      last.skillId === item.skillId &&
+      last.status === item.status &&
+      last.offset !== undefined &&
+      last.offset + last.lessons === item.offset
+    ) {
+      joined[joined.length - 1] = { ...last, lessons: last.lessons + item.lessons };
+    } else {
+      joined.push(item);
+    }
+  }
+
+  return joined;
 }
 
 /**
- * The same sets read back from saved rows, which nothing on them marks: a visit to a chapter, balanced
- * into sets of up to four lessons. A row stays whole, so a topic written longer than it was planned
- * makes a longer set.
+ * Each visit to a chapter in sets of up to four lessons, a stage's each. `opens` when the first of
+ * them is the plan's first stage.
  */
-export function listRowBlocks<Item extends BlockRow>(rows: readonly Item[]): Item[][] {
-  return runsOf(rows, chapterKey).flatMap((visit) => {
-    const sizes = balanceSizes(visit);
-    const blocks: Item[][] = [];
-    const cursor = { left: 0 };
+export function cutVisits<Item extends ChapterLesson>(
+  items: readonly Slice<Item>[],
+  { opens = false }: { opens?: boolean } = {},
+): Slice<Item>[][] {
+  return runsOf(joinSlices(items), chapterKey).flatMap((visit, index) => {
+    const size = countLessons(visit);
+    const sizes = opens && index === 0 ? openingSizes(size) : balanceSizes(size);
+    const slices = sliceItems({ items: visit, sizes }).flat();
 
-    for (const item of visit) {
-      if (cursor.left <= 0) {
-        cursor.left = sizes[blocks.length] ?? LESSONS_PER_BLOCK;
-        blocks.push([]);
-      }
-
-      blocks.at(-1)?.push(item);
-      cursor.left -= item.lessons ?? 1;
-    }
-
-    return blocks;
+    return runsOf(slices, ({ set }) => set).map((own) => own.map(({ slice }) => slice));
   });
 }

@@ -23,7 +23,7 @@ describe(skipStop, () => {
     const result = await skippedStop({ goalId: goal.id, stopKey: `lesson:${lessons[0]?.id}` });
 
     expect(result).toMatchObject({
-      next: { nextKey: `lesson:${lessons[1]?.id}`, stage: { lessonsDone: 0, lessonsTotal: 8 } },
+      next: { nextKey: `lesson:${lessons[1]?.id}`, stage: { lessonsDone: 0, lessonsTotal: 1 } },
       story: null,
     });
 
@@ -31,7 +31,7 @@ describe(skipStop, () => {
 
     const next = await readNext(goal.id);
 
-    expect(next).toMatchObject({ nextKey: `lesson:${lessons[1]?.id}`, stage: { lessonsTotal: 8 } });
+    expect(next).toMatchObject({ nextKey: `lesson:${lessons[1]?.id}`, stage: { lessonsTotal: 1 } });
 
     expect(next.block.stops.map(({ lessonId }) => lessonId)).not.toContain(lessons[0]?.id);
 
@@ -40,11 +40,11 @@ describe(skipStop, () => {
     ).resolves.toMatchObject({ status: "skipped" });
   });
 
-  it("goes on past a block skipped whole with no story to tell", async () => {
+  it("goes on past a stage skipped whole with no story to tell", async () => {
     freezeClock(PATH_NOW);
     const { goal, lessons, plan } = await pathGoalFixture();
 
-    for (const lesson of lessons.slice(0, 3)) {
+    for (const lesson of lessons.slice(0, 2)) {
       // oxlint-disable-next-line no-await-in-loop -- One skip at a time, as a learner taps them.
       await expect(
         skippedStop({ goalId: goal.id, stopKey: `lesson:${lesson.id}` }),
@@ -52,8 +52,8 @@ describe(skipStop, () => {
     }
 
     await expect(readNext(goal.id)).resolves.toMatchObject({
-      nextKey: `lesson:${lessons[3]?.id}`,
-      stage: { lessonsTotal: 6 },
+      nextKey: `lesson:${lessons[2]?.id}`,
+      stage: { lessonsTotal: 4, number: 1 },
     });
 
     const readRows = async () => {
@@ -68,7 +68,7 @@ describe(skipStop, () => {
     await expect(readRows()).resolves.toStrictEqual(before);
   });
 
-  it("keeps the stage's challenge once only one block of it was studied", async () => {
+  it("keeps a fight once only the first of its stages was studied, after the last stage that shows", async () => {
     freezeClock(PATH_NOW);
 
     const { goal, items } = await pathGoalFixture({
@@ -78,8 +78,7 @@ describe(skipStop, () => {
       })),
     });
 
-    const [first, ...later] = items;
-    const skipped = later.filter(({ kind, stage }) => kind === "lesson" && stage === first?.stage);
+    const [first, ...skipped] = items.slice(0, 3);
 
     await settleItems({ ids: [foundRow(first).id] });
 
@@ -88,7 +87,7 @@ describe(skipStop, () => {
       await skippedStop({ goalId: goal.id, stopKey: `lesson:${lessonId}` });
     }
 
-    const fight = { nextKey: `boss:${foundRow(first).stage}`, stage: { number: 1 } };
+    const fight = { nextKey: "boss:3", stage: { number: 1 } };
 
     await expect(readNext(goal.id)).resolves.toMatchObject(fight);
 
@@ -157,7 +156,7 @@ describe(skipStop, () => {
     });
   });
 
-  it("owes a skipped stage's fight again once its lessons are studied from the Library", async () => {
+  it("owes a fight again once its lessons are studied from the Library", async () => {
     freezeClock(PATH_NOW);
 
     const { chapters, goal, items } = await pathGoalFixture({
@@ -199,8 +198,8 @@ describe(skipStop, () => {
     await refreshGoalPath({ goalId: goal.id });
 
     await expect(readNext(goal.id)).resolves.toMatchObject({
-      nextKey: expect.stringMatching(/^boss:/u),
-      stage: { end: { kind: "trickster", state: "todo" }, lessonsDone: 2, number: 2 },
+      nextKey: "boss:5",
+      stage: { end: { kind: "trickster", state: "todo" }, lessonsDone: 1, number: 5 },
     });
   });
 
@@ -249,7 +248,7 @@ describe(skipStop, () => {
     await settleItems({ ids: [pick(items, 0).id] });
 
     await expect(
-      skippedStop({ goalId: goal.id, stopKey: `boss:${fight.stage}` }),
+      skippedStop({ goalId: goal.id, stopKey: `boss:${fight.stageId}` }),
     ).resolves.toMatchObject({
       next: { fights: [{ planItemId: fight.id }], status: "finished" },
       story: { beats: [{ kind: "block", nextKind: null }] },

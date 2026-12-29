@@ -10,19 +10,19 @@ const PLANNED_STATUSES: PlanItemStatus[] = ["done", "testedOut", "todo"];
 /** The stage of a plan's first item still to do, with its lessons in order; null once none is left. */
 async function findCurrentStage(planId: string) {
   const next = await db.query.planItems.findFirst({
-    columns: { id: true, stage: true, titleSnapshot: true },
+    columns: { id: true, stageId: true, titleSnapshot: true },
     orderBy: { position: "asc" },
     where: { planId, status: "todo" },
   });
 
-  if (!next || next.stage === null) {
+  if (!next || next.stageId === null) {
     return null;
   }
 
   const lessons = await db.query.planItems.findMany({
     columns: { id: true, status: true },
     orderBy: { position: "asc" },
-    where: { kind: "lesson", planId, stage: next.stage, status: { in: [...PLANNED_STATUSES] } },
+    where: { kind: "lesson", planId, stageId: next.stageId, status: { in: [...PLANNED_STATUSES] } },
   });
 
   return { lessons, nextId: next.id, title: next.titleSnapshot };

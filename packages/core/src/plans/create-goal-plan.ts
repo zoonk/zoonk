@@ -24,9 +24,10 @@ import { commitPath } from "./path/commit-path";
 import { computePath } from "./path/compute-path";
 import { followNoticeGraph } from "./path/follow-notice-graph";
 import { listListeningPastBasicsAreas } from "./path/listening-starts";
-import { isPathLesson, listPathStages } from "./path/path-stages";
+import { isPathLesson } from "./path/path-stages";
 import { toIsoDate } from "./path/plan-date";
 import { type PlanGraph, planGraphSchema } from "./path/plan-state";
+import { listNumberedStages, listStages } from "./path/stages";
 import { withPlanRetry } from "./plan-conflict";
 import { listPlanSetupTasks } from "./plan-setup";
 
@@ -280,7 +281,7 @@ export async function createGoalPath({
         .filter(isPathLesson)
         .reduce((total, item) => total + (item.lessons ?? 1), 0),
       platform,
-      stages: listPathStages(final.built.items).filter((stage) => stage.number !== null).length,
+      stages: listNumberedStages(listStages(final.built.items)).length,
     });
   }
 

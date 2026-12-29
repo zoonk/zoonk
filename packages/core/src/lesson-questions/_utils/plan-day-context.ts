@@ -108,7 +108,12 @@ export async function loadPlanDayContext({
   const now = new Date();
   const facts = await loadPathFacts({ goal, now });
   const next = facts && (await buildGoalNext({ client: db, facts, goal, now }));
-  const end = plan.stages.find((stage) => stage.state === "current")?.end;
+  const current = plan.stages.findIndex((stage) => stage.state === "current");
+
+  // Most stages have no fight or call after them, so the next one can be a stage or two ahead.
+  const end = plan.stages
+    .slice(Math.max(0, current))
+    .find((stage) => stage.end?.state === "todo" && stage.end.kind !== "practice")?.end;
 
   // A mock the learner dated comes first, and the day's mistakes never lead, block or not.
   const stops = [
@@ -123,10 +128,7 @@ export async function loadPlanDayContext({
 
   return {
     ...(facts?.longTask && { mocksInPlan: facts.longTask.mocksAllowed }),
-    challenges:
-      end && end.kind !== "practice" && end.state === "todo"
-        ? [{ link: toChallengeLink(end.planItemId) }]
-        : [],
+    challenges: current !== -1 && end ? [{ link: toChallengeLink(end.planItemId) }] : [],
     today:
       stops.length > 0
         ? {

@@ -3,8 +3,8 @@ import { type ChapterLesson } from "./chapter-turns";
 import { cutPathStages } from "./cut-path-stages";
 import { listOpeningChapters } from "./opening-chapters";
 
-function stop(key: string, chapterId: string): ChapterLesson & { stage: null } {
-  return { chapterId, key, lessons: null, round: 1, skillId: null, stage: null, status: "todo" };
+function stop(key: string, chapterId: string): ChapterLesson & { stageId: null } {
+  return { chapterId, key, lessons: null, round: 1, skillId: null, stageId: null, status: "todo" };
 }
 
 const first = stop("rates-1", "rates");
@@ -18,12 +18,12 @@ describe(listOpeningChapters, () => {
       items: [saved[1]!, first, saved[2]!].map((item) => ({ ...item, lessons: null })),
       order: { kind: "learn" },
       prerequisites: new Map(),
-      saved: saved.map((item) => ({ ...item, stage: 1 })),
+      saved: saved.map((item) => ({ ...item, stageId: 1 })),
     });
 
     expect(listOpeningChapters({ saved })).toStrictEqual([]);
 
-    expect(path.blocks.flatMap((block) => block.items).map((item) => item.key)).toStrictEqual([
+    expect(path.stages.flatMap((stage) => stage.items).map((item) => item.key)).toStrictEqual([
       "rates-1",
       "powers-1",
       "powers-2",
@@ -54,7 +54,7 @@ describe(listOpeningChapters, () => {
       saved,
     });
 
-    expect(path.blocks.flatMap((block) => block.items).map((item) => item.key)).toStrictEqual([
+    expect(path.stages.flatMap((stage) => stage.items).map((item) => item.key)).toStrictEqual([
       "before",
       "rates-1",
       "powers-1",
@@ -82,19 +82,18 @@ describe(listOpeningChapters, () => {
     const again = cutPathStages({
       ...input,
       maxStage: path.maxStage,
-      saved: path.blocks.flatMap(({ closer, items: rows, stage }) => [
-        ...rows.map((item) => ({ ...item, stage })),
-        ...(closer ? [{ ...closer, stage }] : []),
+      saved: path.stages.flatMap(({ closer, id: stageId, items: rows }) => [
+        ...rows.map((item) => ({ ...item, stageId })),
+        ...(closer ? [{ ...closer, stageId }] : []),
       ]),
     });
 
-    expect(path.blocks.slice(0, 2).map((block) => block.items.map(({ key }) => key))).toStrictEqual(
-      [
-        ["a-1", "a-2", "a-3"],
-        ["b-1", "b-2", "b-3"],
-      ],
+    expect(path.stages.slice(0, 3).map((stage) => stage.items.map(({ key }) => key))).toStrictEqual(
+      [["a-1", "a-2"], ["a-3"], ["b-1", "b-2", "b-3"]],
     );
 
-    expect(again).toStrictEqual(path);
+    expect(again.stages.map(({ id, items: rows }) => [id, rows])).toStrictEqual(
+      path.stages.map(({ id, items: rows }) => [id, rows]),
+    );
   });
 });

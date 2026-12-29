@@ -27,7 +27,7 @@ import { loadQuestionFacts } from "./_utils/topic-test";
 
 type Asked = { request: ChallengeQuestionsRequest; targetId: string };
 
-/** The questions the fight that closes the goal's current block still needs, so its Start rarely waits. */
+/** The questions the fight that follows the goal's current stage still needs, so its Start rarely waits. */
 async function askForFight({
   facts,
   goal,
@@ -38,7 +38,7 @@ async function askForFight({
   now: Date;
 }): Promise<Asked | null> {
   const current = findCurrentBlock(facts);
-  const fight = current.kind === "lessons" ? current.block.closer : null;
+  const fight = current.kind === "lessons" ? current.stage.closer : null;
 
   if (fight?.kind !== "boss" || fight.status !== "todo") {
     return null;

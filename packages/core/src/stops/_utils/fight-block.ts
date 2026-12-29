@@ -73,7 +73,7 @@ export async function planFight({
   item,
   lessons,
 }: StopInput & { item: PathItem; lessons: readonly PathItem[] }): Promise<StopBlockPlan> {
-  const lastStage = facts.items.findLast((row) => row.stage !== null)?.stage;
+  const lastStageId = facts.items.findLast((row) => row.stageId !== null)?.stageId;
 
   const [skillIds, last] = await Promise.all([
     loadFightSkillIds({
@@ -82,7 +82,7 @@ export async function planFight({
       items: facts.items,
       lessonIds: getAskedLessonIds(lessons),
       settings: facts.settings,
-      stage: item.stage,
+      stageId: item.stageId,
     }),
     item.id ? findLastCheckpointResult({ planItemId: item.id, userId: goal.userId }) : null,
   ]);
@@ -95,7 +95,7 @@ export async function planFight({
       lessonId: null,
       payload: toBlockPayload({
         checkpoint: {
-          kind: item.stage === lastStage ? "finalBoss" : "boss",
+          kind: item.stageId === lastStageId ? "finalBoss" : "boss",
           mock: false,
           passMark: getPassMark(FIGHT_QUESTIONS),
           rematch: Boolean(last && !last.passed),

@@ -34,7 +34,7 @@ function savedLesson(id: string, position: number): ExistingPlanItem {
     lessonId: id,
     position,
     skillId: id,
-    stage: null,
+    stageId: null,
     status: "todo",
     titleSnapshot: id,
   };
@@ -81,19 +81,19 @@ function listSkills({ items }: BuiltPath) {
 }
 
 describe(buildPath, () => {
-  it("cuts topics not outlined yet by their lessons, in stages of blocks with what closes each", () => {
+  it("cuts topics not outlined yet by their lessons, in stages with what closes each group", () => {
     const input = pathInput();
     const built = buildPath(input);
 
-    expect(built.items.map(({ key, lessons, stage }) => [key, lessons, stage])).toStrictEqual([
-      ["skill:a#0", 3, 1],
-      ["skill:a#3", 3, 1],
-      ["skill:b#0", 3, 1],
-      ["boss:1", null, 1],
-      ["skill:b#3", 3, 2],
-      ["skill:c#0", 3, 2],
-      ["skill:c#3", 3, 2],
-      ["boss:2", null, 2],
+    expect(built.items.map(({ key, lessons, stageId }) => [key, lessons, stageId])).toStrictEqual([
+      ["skill:a#0", 2, 1],
+      ["skill:a#2", 4, 2],
+      ["skill:b#0", 3, 3],
+      ["boss:3", null, 3],
+      ["skill:b#3", 3, 4],
+      ["skill:c#0", 3, 5],
+      ["skill:c#3", 3, 6],
+      ["boss:6", null, 6],
     ]);
 
     expect(sumLessons(built)).toBe(18);
@@ -108,8 +108,8 @@ describe(buildPath, () => {
     expect(listKeys(again)).toStrictEqual(listKeys(first));
     expect(again.lastStage).toBe(first.lastStage);
 
-    expect(again.items.map(({ facts, stage }) => [facts, stage])).toStrictEqual(
-      first.items.map(({ facts, stage }) => [facts, stage]),
+    expect(again.items.map(({ facts, stageId }) => [facts, stageId])).toStrictEqual(
+      first.items.map(({ facts, stageId }) => [facts, stageId]),
     );
   });
 
@@ -152,9 +152,7 @@ describe(buildPath, () => {
       readiness: new Map([["known", { retrievability: 1, stability: 10, state: "mastered" }]]),
     });
 
-    expect(
-      buildPath(input).items.flatMap(({ kind, skillId }) => (kind === "lesson" ? [skillId] : [])),
-    ).toStrictEqual(["heavy", "light", "known"]);
+    expect(listSkills(buildPath(input))).toStrictEqual(["heavy", "light", "known"]);
   });
 
   it("brings forward what a heavy subject waits for, so an essay starts before lighter subjects end", () => {
@@ -391,10 +389,10 @@ describe(buildPath, () => {
     const listAreas = (items: BuiltPath["items"]) =>
       items.flatMap(({ skillId }) => (skillId ? [areaOf.get(skillId)] : []));
 
-    it("teaches a block of each in turn from the first stage", () => {
+    it("teaches a few lessons of each in turn from the start", () => {
       const { items } = buildPath(input);
       const areas = listAreas(items);
-      const opening = new Set(listAreas(items.filter(({ stage }) => stage === 1)));
+      const opening = new Set(listAreas(items.slice(0, 9)));
 
       expect(opening).toStrictEqual(new Set(["Geography", "History", "Science"]));
       expect(areas.indexOf("Economics")).toBeLessThan(15);
@@ -456,9 +454,12 @@ describe(buildPath, () => {
 
       const settled = rebuild(rebuild(first));
 
-      expect(
-        listSkills({ ...settled, items: settled.items.filter(({ stage }) => stage === 1) }),
-      ).toStrictEqual(["maps", "prices"]);
+      const fight = settled.items.findIndex(({ kind }) => kind === "boss");
+
+      expect(listSkills({ ...settled, items: settled.items.slice(0, fight) })).toStrictEqual([
+        "maps",
+        "prices",
+      ]);
 
       expect(listKeys(rebuild(settled))).toStrictEqual(listKeys(settled));
     });

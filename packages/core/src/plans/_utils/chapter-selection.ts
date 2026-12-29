@@ -1,7 +1,7 @@
 import "server-only";
 import { type Goal, type Plan, type PlanItem } from "@zoonk/db";
 import { type ChapterLessonChange } from "../chapter-lessons-contract";
-import { hasSavedPath } from "../path/compute-path";
+import { hasSavedPath } from "../path/path-key";
 import { parsePlanSettings } from "../path/plan-state";
 import { hashKeyed } from "./plan-inputs-key";
 

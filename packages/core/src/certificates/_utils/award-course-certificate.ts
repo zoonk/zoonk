@@ -19,6 +19,7 @@ import {
   type UnitGoal,
   type UnitPlan,
   loadCertificateUnits,
+  toUnitPlan,
 } from "./load-certificate-units";
 
 const GOAL_SELECT = {
@@ -180,7 +181,7 @@ export function loadCertificatePlan(
       where,
       with: { ...UNIT_PLAN_SELECT.with, goal: { ...GOAL_SELECT } },
     })
-    .then((row) => row ?? null);
+    .then((row) => (row ? toUnitPlan(row) : null));
 }
 
 /**

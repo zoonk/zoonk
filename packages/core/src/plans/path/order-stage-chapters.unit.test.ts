@@ -2,7 +2,8 @@ import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { type ChapterLesson, type ChapterOrder, chapterKey } from "./chapter-turns";
 import { cutPathStages } from "./cut-path-stages";
-import { runsOf } from "./lesson-blocks";
+import { runsOf } from "./cut-visits";
+import { type SavedStop } from "./opening-chapters";
 import { orderStageChapters } from "./order-stage-chapters";
 
 function lesson(key: string, chapterId: string | null, skillId = key): ChapterLesson {
@@ -25,6 +26,17 @@ function exam(items: ChapterLesson[]): ChapterOrder {
   return { graph: { skills }, kind: "exam", skills };
 }
 
+/** Its rows once the learner started lesson "0". */
+function savePath({ stages }: ReturnType<typeof cutPathStages<ChapterLesson>>): SavedStop[] {
+  return stages.flatMap(({ closer, id, items }) =>
+    [...items, ...(closer ? [closer] : [])].map((item) => ({
+      ...item,
+      stageId: id,
+      started: item.key === "0",
+    })),
+  );
+}
+
 describe(orderStageChapters, () => {
   it.each(["learn", "exam", "language"] as const)(
     "keeps the %s path intact and in prerequisite order",
@@ -43,7 +55,7 @@ describe(orderStageChapters, () => {
             const order = kind === "exam" ? exam(items) : { kind };
             const ordered = orderStageChapters({ items, order, prerequisites });
             const cut = cutPathStages({ items, order, prerequisites, saved: [] });
-            const path = cut.blocks.flatMap((block) => block.items);
+            const path = cut.stages.flatMap((stage) => stage.items);
             const chapters = runsOf(path, chapterKey);
 
             expect(path.map((item) => item.key).toSorted()).toStrictEqual(
@@ -159,12 +171,10 @@ describe(orderStageChapters, () => {
     const input = { items, order: { kind: "language" } as const, prerequisites };
     const path = cutPathStages({ ...input, saved: [] });
 
-    const saved = path.blocks.flatMap(({ items: rows, stage }) =>
-      rows.map((item) => ({ ...item, stage, started: item.key === "0" })),
-    );
+    const saved = savePath(path);
 
-    expect(path.blocks.flatMap((block) => block.items)).toStrictEqual(items);
-    expect(cutPathStages({ ...input, saved })).toStrictEqual(path);
+    expect(path.stages.flatMap((stage) => stage.items)).toStrictEqual(items);
+    expect(savePath(cutPathStages({ ...input, saved }))).toMatchObject(saved);
   });
 
   it("charges a long exam chapter enough for the other area to take several turns", () => {
@@ -177,15 +187,13 @@ describe(orderStageChapters, () => {
     const input = { items, order: exam(items), prerequisites: new Map<string, string[]>() };
     const ordered = cutPathStages({ ...input, saved: [] });
 
-    const saved = ordered.blocks.flatMap(({ items: lessons, stage }) =>
-      lessons.map((item) => ({ ...item, stage, started: item.key === "0" })),
-    );
+    const saved = savePath(ordered);
 
-    expect(cutPathStages({ ...input, saved })).toStrictEqual(ordered);
+    expect(savePath(cutPathStages({ ...input, saved }))).toMatchObject(saved);
 
     expect(
       runsOf(
-        ordered.blocks.flatMap((block) => block.items),
+        ordered.stages.flatMap((stage) => stage.items),
         chapterKey,
       ).map((run) => run[0]?.chapterId),
     ).toStrictEqual(["A", "B", "D", "E", "C", "F"]);

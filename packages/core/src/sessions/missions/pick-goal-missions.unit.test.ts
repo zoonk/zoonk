@@ -42,8 +42,7 @@ function pathLesson(lessonId: string): PathItem {
     lessonId,
     lessons: 1,
     skillId: null,
-    stage: 1,
-    stageId: null,
+    stageId: 1,
     status: "todo",
     title: "A lesson",
   };
