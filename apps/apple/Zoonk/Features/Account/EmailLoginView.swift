@@ -81,6 +81,7 @@ struct EmailLoginView: View {
         VStack(spacing: 8) {
           if code.needsNewCode {
             resendButton
+              // main-action-in-page -- Sign-in's steps keep Continue under their field.
               .buttonStyle(.mainAction)
               .keyboardShortcut(.defaultAction)
           } else {
@@ -90,6 +91,7 @@ struct EmailLoginView: View {
             ) {
               Text("Continue", tableName: "Account")
             }
+            // main-action-in-page -- Sign-in's steps keep Continue under their field.
             .buttonStyle(.mainAction)
             .disabled(
               isResending

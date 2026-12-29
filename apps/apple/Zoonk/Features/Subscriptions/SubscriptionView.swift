@@ -185,6 +185,7 @@ struct SubscriptionView: View {
       } label: {
         Text("Subscribe", tableName: "Subscriptions")
       }
+      // main-action-in-page -- The price sits over it, both in the page's bar.
       .buttonStyle(.mainAction)
       .environment(\.mainActionFillsRow, true)
       .disabled(plan == nil || isPaymentPending)

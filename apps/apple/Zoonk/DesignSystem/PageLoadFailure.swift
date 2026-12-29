@@ -35,10 +35,11 @@ struct PageLoadFailure<Label: View, Line: View>: View {
       }
     } description: {
       if !needsLatestApp { line }
-    } actions: {
+
       if !inBar {
         way
           .buttonStyle(.outline)
+          .controlSize(.large)
       }
     }
     .lonePage()

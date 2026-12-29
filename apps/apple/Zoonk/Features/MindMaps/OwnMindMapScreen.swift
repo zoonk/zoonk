@@ -782,24 +782,17 @@ private struct MindMapStop: View {
   /// The failed map Try again sends again.
   var retrying: OwnMindMap? = nil
 
+  private var resendable: OwnMindMap? {
+    retrying.flatMap { maker.missingMaterial == $0.id ? nil : $0 }
+  }
+
   var body: some View {
     ZoonkList {
       Section {
         PageHeader(title, supporting: line)
       }
 
-      if let retrying, maker.missingMaterial != retrying.id {
-        Section {
-          BusyButton(isBusy: maker.isRetrying) {
-            maker.retry(retrying, with: store, then: open)
-          } label: {
-            Text("Try again", tableName: "MindMaps", comment: "Retries")
-          }
-          .buttonStyle(.mainAction)
-          .controlSize(.large)
-          .listRowSeparator(.hidden)
-        }
-
+      if resendable != nil {
         if let failure = maker.failure {
           Section {
             MindMapMakeFailureLine(failure: failure)
@@ -823,5 +816,16 @@ private struct MindMapStop: View {
       }
     }
     .lonePage()
+    .bottomBar {
+      if let resendable {
+        BusyButton(isBusy: maker.isRetrying) {
+          maker.retry(resendable, with: store, then: open)
+        } label: {
+          Text("Try again", tableName: "MindMaps", comment: "Retries")
+        }
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
+      }
+    }
   }
 }

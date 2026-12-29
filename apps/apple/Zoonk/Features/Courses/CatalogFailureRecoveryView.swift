@@ -23,17 +23,16 @@ struct CatalogFailureRecoveryView: View {
     }
   }
 
+  @ViewBuilder
   private var recovery: some View {
-    StateMessage {
-      Label {
-        title
-      } icon: {
-        Image(systemName: failure == .network ? "wifi.exclamationmark" : "exclamationmark.triangle")
+    if failure == .notFound {
+      StateMessage {
+        label
+      } description: {
+        description
       }
-    } description: {
-      description
-    } actions: {
-      if failure == .notFound {
+      .lonePage()
+      .bottomBar {
         // Retrying can't bring back deleted content, so leave the stale page instead.
         Button(action: dismiss.callAsFunction) {
           Text(
@@ -42,22 +41,27 @@ struct CatalogFailureRecoveryView: View {
             comment: "Leaves a course or chapter page whose content no longer exists.")
         }
         .buttonStyle(.mainAction)
-      } else {
-        Button {
-          Task {
-            await retry()
-          }
-        } label: {
-          Text(
-            "Try again",
-            tableName: "Courses",
-            comment: "Retries loading catalog content after a failure.")
-        }
-        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
       }
+    } else {
+      // The catalog's list fails under a page that stays, with its goal box and categories.
+      PageLoadFailure(inBar: context != .catalog) {
+        label
+      } description: {
+        description
+      } retry: {
+        await retry()
+      }
+      .frame(minHeight: context == .catalog ? 360 : nil)
     }
-    .frame(maxWidth: .infinity, minHeight: 360)
-    .lonePage()
+  }
+
+  private var label: some View {
+    Label {
+      title
+    } icon: {
+      Image(systemName: failure == .network ? "wifi.exclamationmark" : "exclamationmark.triangle")
+    }
   }
 
   @ViewBuilder

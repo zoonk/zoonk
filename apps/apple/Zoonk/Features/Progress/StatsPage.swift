@@ -62,7 +62,9 @@ struct StatsEmpty: View {
     } description: {
       Text(
         "They show up after your first lesson.", tableName: "Progress")
-    } actions: {
+    }
+    .lonePage()
+    .bottomBar {
       Button {
         router.showRoot(of: .today)
       } label: {
@@ -71,8 +73,8 @@ struct StatsEmpty: View {
         )
       }
       .buttonStyle(.mainAction)
+      .keyboardShortcut(.defaultAction)
     }
-    .lonePage()
     .background(Color(.systemBackground))
   }
 }

@@ -218,14 +218,8 @@ struct SignInGate: View {
           "Log in to get back to your plan.", tableName: "Navigation",
           comment: "Tells someone whose session ended that their plan is still in their account")
       }
-    } actions: {
-      Button {
-        router.present(.signIn)
-      } label: {
-        Text("Log in", tableName: "Navigation", comment: "Opens sign-in")
-      }
-      .buttonStyle(.mainAction)
-
+    }
+    .bottomBar {
       // Their plan is there: a second start would make a new one.
       if !sessionEnded {
         Button {
@@ -237,6 +231,14 @@ struct SignInGate: View {
         }
         .buttonStyle(.outline)
       }
+
+      Button {
+        router.present(.signIn)
+      } label: {
+        Text("Log in", tableName: "Navigation", comment: "Opens sign-in")
+      }
+      .buttonStyle(.mainAction)
+      .keyboardShortcut(.defaultAction)
     }
   }
 }
