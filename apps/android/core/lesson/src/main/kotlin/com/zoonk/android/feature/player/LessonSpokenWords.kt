@@ -83,7 +83,7 @@ fun HeardWords(
     )
 }
 
-private val OTHER_SCRIPT = Regex("[\\p{L}&&[^\\p{IsLatin}]]")
+private val OTHER_SCRIPT = Regex("[\\p{L}&&[^\\p{script=Latin}]]")
 
 /** What we heard, with its sound under it where the line has its own. Nothing the learner can't read. */
 @Composable
