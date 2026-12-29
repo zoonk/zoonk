@@ -2,8 +2,8 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
-import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { planRequest } from "../lesson-questions/_test-utils/plan-request";
+import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { findLanguageResolver } from "./_utils/language-requests";
 import { loadPlanContext } from "./_utils/plan-context";
 import { addBackToPlan } from "./add-back-to-plan";
@@ -159,7 +159,12 @@ describe("a language goal's aim", () => {
 
     const context = foundRow((await loadPlanContext({ goal })) ?? undefined);
     const resolve = findLanguageResolver({ goalKind: "language", kind: "startLevelBelow" });
-    const facts = { context, movedPapers: [], paperDays: () => Promise.resolve([]), targetDate: null };
+    const facts = {
+      context,
+      movedPapers: [],
+      paperDays: () => Promise.resolve([]),
+      targetDate: null,
+    };
     const resolved = await resolve?.(facts, planRequest({ kind: "startLevelBelow" }));
 
     const operations = resolved && "operation" in resolved ? [resolved.operation] : [];
