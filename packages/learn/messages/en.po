@@ -9508,14 +9508,14 @@ msgid "You’ve started all the new goals you can"
 msgstr "You’ve started all the new goals you can"
 
 #: src/onboarding/goal-errors.ts
-msgctxt "goalErrors.1oUkSm"
-msgid "Pause one in your Plan, or subscribe to study more at once."
-msgstr "Pause one in your Plan, or subscribe to study more at once."
+msgctxt "goalErrors.EyYg-R"
+msgid "Pause one in All stages, or subscribe to study more at once."
+msgstr "Pause one in All stages, or subscribe to study more at once."
 
 #: src/onboarding/goal-errors.ts
-msgctxt "goalErrors.2ZtHmU"
-msgid "Pause one in your Plan to start another."
-msgstr "Pause one in your Plan to start another."
+msgctxt "goalErrors.vgEt1I"
+msgid "Pause one in All stages to start another."
+msgstr "Pause one in All stages to start another."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.bfkD6F"

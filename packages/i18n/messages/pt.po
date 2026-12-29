@@ -1767,6 +1767,11 @@ msgctxt "VTT__O"
 msgid "Review: no more answers can change."
 msgstr "Revisão: você não pode mais alterar suas respostas."
 
+#. Pausing a goal keeps its progress
+msgctxt "VWGZn9"
+msgid "Pause one in your Plan, or subscribe to study more at once."
+msgstr "Pause um objetivo no seu Plano ou assine para estudar mais ao mesmo tempo."
+
 #. TalkBack's state for a lesson the learner studied before, offered on Today to study again.
 msgctxt "VbiBi3"
 msgid "To study again"

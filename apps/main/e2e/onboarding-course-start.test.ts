@@ -280,7 +280,7 @@ test.describe("Starting a course from its page", () => {
     await startFromHero(page, { name: course.title });
 
     await expect(page).toHaveURL(new RegExp(`/start/course/${course.id}$`, "u"));
-    await expect(page.getByRole("status").getByText(/Pause one in your Plan/u)).toBeVisible();
+    await expect(page.getByRole("status").getByText(/Pause one in All stages/u)).toBeVisible();
     await expect(page.getByRole("radio")).toHaveCount(0);
   });
 

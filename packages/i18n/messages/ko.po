@@ -1767,6 +1767,11 @@ msgctxt "VTT__O"
 msgid "Review: no more answers can change."
 msgstr "검토: 더 이상 답을 바꿀 수 없어요."
 
+#. Pausing a goal keeps its progress
+msgctxt "VWGZn9"
+msgid "Pause one in your Plan, or subscribe to study more at once."
+msgstr "계획에서 목표 하나를 일시 중지하거나 구독해서 더 많은 목표를 동시에 공부해 보세요."
+
 #. TalkBack's state for a lesson the learner studied before, offered on Today to study again.
 msgctxt "VbiBi3"
 msgid "To study again"

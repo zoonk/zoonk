@@ -9508,14 +9508,14 @@ msgid "You’ve started all the new goals you can"
 msgstr "Wykorzystano limit nowych celów"
 
 #: src/onboarding/goal-errors.ts
-msgctxt "goalErrors.1oUkSm"
-msgid "Pause one in your Plan, or subscribe to study more at once."
-msgstr "Wstrzymaj jeden cel w Planie lub wykup subskrypcję, żeby realizować więcej naraz."
+msgctxt "goalErrors.EyYg-R"
+msgid "Pause one in All stages, or subscribe to study more at once."
+msgstr ""
 
 #: src/onboarding/goal-errors.ts
-msgctxt "goalErrors.2ZtHmU"
-msgid "Pause one in your Plan to start another."
-msgstr "Wstrzymaj jeden cel w Planie, aby rozpocząć kolejny."
+msgctxt "goalErrors.vgEt1I"
+msgid "Pause one in All stages to start another."
+msgstr ""
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.bfkD6F"
