@@ -75,12 +75,13 @@ describe(cleanLanguageLesson, () => {
     expect(cleaned.sentences[0]?.translationDistractors).toStrictEqual(["renda"]);
   });
 
-  it("doesn't teach a word the unit already taught, or the same word twice", () => {
+  it("doesn't teach a word the unit already taught, alone or in a phrase, or the same word twice", () => {
     const draft = languageLessonDraft();
 
     const cleaned = cleanLanguageLesson({
       content: { ...draft, words: [...draft.words, { ...draft.words[1]!, word: "The deposit " }] },
-      knownWords: ["the rent"],
+      knownReadings: [],
+      knownWords: ["The rent, please. And the utilities?", "And the rent"],
       sameLanguage: false,
       targetLanguage: "en",
     });
