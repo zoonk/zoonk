@@ -2890,10 +2890,6 @@ msgctxt "qkm3JD"
 msgid "Check your email and message, then try again."
 msgstr "Prüf deine E-Mail-Adresse und deine Nachricht und versuch es noch einmal."
 
-msgctxt "qntZlN"
-msgid "That code isn’t right. Look at the board again."
-msgstr "Der Code stimmt nicht. Schau noch einmal auf die Tafel."
-
 msgctxt "r5Pjhu"
 msgid "You’ve started as many new goals as your plan allows today. Try again tomorrow."
 msgstr "Du hast heute so viele neue Ziele gestartet, wie dein Tarif erlaubt. Versuch es morgen noch einmal."
