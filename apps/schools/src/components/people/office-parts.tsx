@@ -1,7 +1,7 @@
 import { getAiNoes } from "@zoonk/core/schools/families/get-family";
 import { getClassChoices, getContacts } from "@zoonk/core/schools/people/get-people";
 import { type SeenPerson } from "@zoonk/core/schools/people/see-person";
-import { type SchoolAreas } from "@zoonk/core/schools/schools/my-schools";
+import { type SchoolAreas, getMySchools } from "@zoonk/core/schools/schools/my-schools";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { getExtracted } from "next-intl/server";
 import { FamilyAsks } from "../data/family-asks";
@@ -60,7 +60,8 @@ export async function OfficeFamily({
 export async function OfficeFile({ areas, person }: { areas: SchoolAreas; person: SeenPerson }) {
   const { id, schoolId } = person;
 
-  const [classes, contacts, noes] = await Promise.all([
+  const [mine, classes, contacts, noes] = await Promise.all([
+    getMySchools(),
     getClassChoices({ schoolId }),
     getContacts({ personId: id }),
     person.keepsRecords && person.hasFamilies ? getAiNoes({ personId: id }) : null,
@@ -68,7 +69,11 @@ export async function OfficeFile({ areas, person }: { areas: SchoolAreas; person
 
   return (
     <>
-      <PersonClasses classes={classes.status === "ready" ? classes.data : []} person={person} />
+      <PersonClasses
+        classes={classes.status === "ready" ? classes.data : []}
+        person={person}
+        timeZone={mine?.schools.find((school) => school.id === schoolId)?.timeZone ?? "UTC"}
+      />
       <PersonFacts
         canChangeReach={areas.contacts === "change" && person.keepsRecords}
         emails={contacts.status === "ready" ? contacts.data.studentEmails : []}

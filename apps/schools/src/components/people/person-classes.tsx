@@ -19,7 +19,7 @@ import {
   ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { useFormatIsoDate, useIsoToday } from "@zoonk/learn/_utils/iso-date";
+import { useFormatIsoDate, useTodayInZone } from "@zoonk/learn/_utils/iso-date";
 import { Button } from "@zoonk/ui/components/button";
 import { NativeSelect, NativeSelectOption } from "@zoonk/ui/components/native-select";
 import { showSuccessToast } from "@zoonk/ui/components/toast";
@@ -61,6 +61,7 @@ function MoveForm({
   onClose,
   open,
   person,
+  today,
 }: {
   classes: ClassChoice[];
   /** Their class today, when they have one. */
@@ -68,9 +69,10 @@ function MoveForm({
   onClose: () => void;
   open: boolean;
   person: SeenPerson;
+  /** The school's own day. */
+  today: string;
 }) {
   const t = useExtracted();
-  const today = useIsoToday();
   const sayDone = useUndo(person.id);
   const { change, pending } = useChange(usePersonReasons());
   // Someone with a last day may also stay where they are.
@@ -109,14 +111,16 @@ function LeaveForm({
   onClose,
   open,
   person,
+  today,
 }: {
   onClose: () => void;
   open: boolean;
   person: SeenPerson;
+  /** The school's own day. */
+  today: string;
 }) {
   const t = useExtracted();
   const formatDate = useFormatIsoDate();
-  const today = useIsoToday();
   const sayDone = useUndo(person.id);
   const { change, pending } = useChange(usePersonReasons());
   const [lastDay, setLastDay] = useState(today);
@@ -200,10 +204,19 @@ function PlaceGrade({
 }
 
 /** Where they are and where they've been. Leaving and moving keep everything they did. */
-export function PersonClasses({ classes, person }: { classes: ClassChoice[]; person: SeenPerson }) {
+export function PersonClasses({
+  classes,
+  person,
+  timeZone,
+}: {
+  classes: ClassChoice[];
+  person: SeenPerson;
+  /** The school's. */
+  timeZone: string;
+}) {
   const t = useExtracted();
   const formatDate = useFormatIsoDate();
-  const today = useIsoToday();
+  const today = useTodayInZone(timeZone);
   const [open, setOpen] = useState<"leave" | "move" | null>(null);
   const now = findPlace(person.enrollments, today);
 
@@ -265,8 +278,14 @@ export function PersonClasses({ classes, person }: { classes: ClassChoice[]; per
         onClose={() => setOpen(null)}
         open={open === "move"}
         person={person}
+        today={today}
       />
-      <LeaveForm onClose={() => setOpen(null)} open={open === "leave"} person={person} />
+      <LeaveForm
+        onClose={() => setOpen(null)}
+        open={open === "leave"}
+        person={person}
+        today={today}
+      />
     </PageSection>
   );
 }

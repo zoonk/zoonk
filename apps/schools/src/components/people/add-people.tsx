@@ -9,7 +9,7 @@ import { useChange } from "@/lib/use-change";
 import { type LastImport } from "@zoonk/core/schools/imports/see-import";
 import { type ClassChoice } from "@zoonk/core/schools/people/class-choices";
 import { type MySchool } from "@zoonk/core/schools/schools/my-schools";
-import { useIsoToday } from "@zoonk/learn/_utils/iso-date";
+import { useTodayInZone } from "@zoonk/learn/_utils/iso-date";
 import { LearnLink } from "@zoonk/learn/learn-link";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
@@ -37,11 +37,11 @@ function AddStudent({
   classes: ClassChoice[];
   onClose: () => void;
   open: boolean;
-  school: Pick<MySchool, "id" | "keepsRecords">;
+  school: Pick<MySchool, "id" | "keepsRecords" | "timeZone">;
 }) {
   const t = useExtracted();
   const router = useRouter();
-  const today = useIsoToday();
+  const today = useTodayInZone(school.timeZone);
   const { change, pending } = useChange(usePersonReasons());
   const [givenName, setGivenName] = useState("");
   const [familyName, setFamilyName] = useState("");
@@ -100,7 +100,7 @@ export function AddPeople({
 }: {
   classes: ClassChoice[];
   last: LastImport | null;
-  school: Pick<MySchool, "id" | "keepsRecords">;
+  school: Pick<MySchool, "id" | "keepsRecords" | "timeZone">;
 }) {
   const t = useExtracted();
   const [open, setOpen] = useState<"student" | "undo" | null>(null);
