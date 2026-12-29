@@ -178,7 +178,7 @@ class QuestionBlockStore(
     ): MutationResult<LessonStepCheckResult> =
         cache.mutate(
             invalidating = ANSWERED,
-            replacing = { listOfNotNull(answered(key, itemId, it.isCorrect)) },
+            replacing = { listOfNotNull(answered(key, itemId, it.isCorrect, blank = !it.checked)) },
             shows = ShownFailure.AnswersNotSent,
             explained = { it.isStaleBlock },
         ) { session ->

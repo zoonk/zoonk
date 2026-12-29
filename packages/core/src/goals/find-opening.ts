@@ -279,3 +279,15 @@ export async function opensOnPlan(
     course && (await findCourseStart({ client, course, details, goal, skipFinished: false })),
   );
 }
+
+/**
+ * Internal: whether a language learner's lesson 1 waits for their plan and its chapters, since they
+ * start past the first chapter of a course nobody has outlined.
+ */
+export async function opensOnUnwrittenPlan(goal: OpeningGoal): Promise<boolean> {
+  return (
+    goal.kind === "language" &&
+    (await loadLanguageStart(goal)) === "A2" &&
+    (await findOpening(goal)) === null
+  );
+}

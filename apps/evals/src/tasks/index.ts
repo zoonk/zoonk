@@ -131,6 +131,7 @@ import { readSubjectTopicsTask } from "./read-subject-topics/task";
 import { readWrittenGradingTask } from "./read-written-grading/task";
 import { researchPlanTask } from "./research-plan/task";
 import { rewriteLessonLineTask } from "./rewrite-lesson-line/task";
+import { romanizeSpeechTask } from "./romanize-speech/task";
 import { sketchFeedbackTask } from "./sketch-feedback/task";
 import { skillGraphTask } from "./skill-graph/task";
 import { skillLessonOrderTask } from "./skill-lesson-order/task";
@@ -371,6 +372,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       checkClipEndingTask,
       checkClipReadingTask,
       matchClipReadingTask,
+      romanizeSpeechTask,
       conversationScenarioTask,
       speakingMockScenarioTask,
       examSpeakingCardTask,

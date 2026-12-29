@@ -7,7 +7,7 @@ function AnswerDiffStruck(props: React.ComponentProps<"del">) {
   return <del className="text-destructive-text font-medium line-through" {...props} />;
 }
 
-function AnswerDiffFix(props: React.ComponentProps<"ins">) {
+export function AnswerDiffFix(props: React.ComponentProps<"ins">) {
   return (
     <ins
       className="bg-success/15 text-success-text rounded-sm box-decoration-clone px-1 no-underline"

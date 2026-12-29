@@ -72,12 +72,17 @@ enum SetupWait: Equatable {
   }
 
   /// Main's `LESSON_ONE_SECONDS`: how long each kind's lesson 1 usually takes after its goal is
-  /// made.
-  static func lessonOneSeconds(_ kind: Components.Schemas.PathGoal.KindPayload) -> Double {
-    switch kind {
-    case .exam: 240
-    case .learn, .language, .explain, .unrecognized: 120
-    }
+  /// made, or the guide's own estimate when that's longer.
+  static func lessonOneSeconds(
+    _ kind: Components.Schemas.PathGoal.KindPayload, preparationMinutes: Int? = nil
+  ) -> Double {
+    let usual: Double =
+      switch kind {
+      case .exam: 240
+      case .learn, .language, .explain, .unrecognized: 120
+      }
+
+    return max(usual, Double(preparationMinutes ?? 0) * 60)
   }
 }
 

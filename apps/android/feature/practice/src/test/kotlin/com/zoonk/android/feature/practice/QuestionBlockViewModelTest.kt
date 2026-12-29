@@ -21,6 +21,7 @@ import com.zoonk.android.feature.practice.block.BlockKey
 import com.zoonk.android.feature.practice.block.QuestionBlockViewModel
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.session.fixture
+import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.BlockScreenAnswerInput
 import com.zoonk.api.models.LessonStepCheckResult
@@ -124,9 +125,12 @@ class QuestionBlockViewModelTest {
         return JsonObject(lesson + mapOf("targetLanguage" to JsonPrimitive("es"), "step" to JsonObject(step + line + covered)))
     }
 
-    private fun screenResult(isCorrect: Boolean): LessonStepCheckResult =
+    private fun screenResult(
+        isCorrect: Boolean,
+        checked: Boolean = true,
+    ): LessonStepCheckResult =
         ApiJson.decodeFromString(
-            """{"checked":true,"correctAnswer":null,"corrections":[],"expected":null,"feedback":null,"isCorrect":$isCorrect,"keyPoints":null,
+            """{"checked":$checked,"correctAnswer":null,"corrections":[],"expected":null,"feedback":null,"isCorrect":$isCorrect,"keyPoints":null,
             "savedMistake":false,"score":null,"spelling":null}""",
         )
 
@@ -387,6 +391,22 @@ class QuestionBlockViewModelTest {
             viewModel.screenDone()
             assertEquals(1, viewModel.state.value?.index)
             assertNull(viewModel.screen.value)
+        }
+
+    @Test
+    fun anAnswerNobodyCheckedIsNeitherRightNorWrong() =
+        runTest(dispatcher) {
+            screen = fixture("mistake-practice-lesson-entry").getValue("lesson").jsonObject
+            gradeScreen = { screenResult(isCorrect = false, checked = false) }
+            val viewModel = viewModel()
+            started(viewModel)
+
+            viewModel.selectOnScreen(LessonAnswer.Check("wrong"))
+            viewModel.checkScreen()
+            advanceUntilIdle()
+
+            val questions = requireNotNull(viewModel.read.value).questions
+            assertEquals(TaskSegment.Done, segments(questions, requireNotNull(viewModel.state.value)).first())
         }
 
     @Test

@@ -65,6 +65,7 @@ export async function writtenCyrillic() {
       provenance: taskResult(CYRILLIC, { model: "openai/gpt-6-luna" }).provenance,
       reading: [],
       targetLanguage: "ru",
+      words: [],
     },
   };
 }

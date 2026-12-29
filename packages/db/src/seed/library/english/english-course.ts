@@ -103,6 +103,8 @@ export const englishCourse: SeedCourse = {
     { text: "Is the apartment still available?" },
     { text: "There are two bedrooms." },
     { text: "There is a small balcony." },
+    { text: "The lease is for twelve months." },
+    { text: "Am I allowed to have a cat?" },
   ],
   skills: englishSkills,
   slug: pt("ingles-americano-pt"),
@@ -144,6 +146,7 @@ export const englishCourse: SeedCourse = {
       tip: pt("No th, ponha a ponta da língua entre os dentes e sopre o ar, sem virar f nem t."),
     },
     { pronunciation: pt("TÉ-nant"), text: "tenant" },
+    { pronunciation: pt("a-LÁUD"), text: "allowed" },
     { pronunciation: pt("KI-tchin"), text: "kitchen" },
   ],
 };

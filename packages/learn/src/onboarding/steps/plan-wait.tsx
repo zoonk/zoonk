@@ -61,7 +61,8 @@ function useWaitSteps({
   const t = useExtracted();
   const timeLeft = useTimeLeft();
   const noticeTitle = useNoticeTitle(notice?.lastNotice ?? false);
-  const lessonWait = useLessonOneWait({ goalKind, run });
+  const { preparationMinutes } = guide.lesson;
+  const lessonWait = useLessonOneWait({ goalKind, preparationMinutes, run });
   const planWait = useRunWait({ kind: "curriculum", run: run ?? WAITING_RUN });
   const reading = isReadingNotice(wait);
   const later = guide.questionsLater;

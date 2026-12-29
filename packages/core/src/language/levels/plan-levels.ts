@@ -1,5 +1,5 @@
 import { type PlanItem, type Skill } from "@zoonk/db";
-import { CEFR_LEVELS, type CefrLevel, formatCefrScore } from "@zoonk/utils/cefr";
+import { CEFR_LEVELS, type CefrLevel, formatCefrScore, parseCefrScore } from "@zoonk/utils/cefr";
 import { type PlanScope, isHalfStudied, measureStudied } from "../../plans/_utils/half-studied";
 import { countLessons } from "../../plans/_utils/stand-in-lessons";
 import { getWorkProgress, isWorkFinished } from "../../plans/_utils/work-progress";
@@ -203,6 +203,13 @@ export function getPlanLevelLabel(levels: readonly LevelItems[]): string | null 
 
   const plus = isHalfFinished(current.items) ? HALF_STEP : 0;
   return formatCefrScore(CEFR_LEVELS.indexOf(current.level) + plus);
+}
+
+export function pickHigherLevel(
+  label: string | null,
+  other: string | null | undefined,
+): string | null {
+  return (parseCefrScore(other) ?? -1) > (parseCefrScore(label) ?? -1) ? (other ?? null) : label;
 }
 
 /** A unit's can-do statements go on the highest level among its lessons. */

@@ -227,7 +227,7 @@ function rewordPronunciations({ content, place }: WordingParams): LanguageLesson
       return card;
     }
 
-    const parts = readRespellings({ respelling: card.pronunciation, text: card.word });
+    const parts = readRespellings({ respelling: card.pronunciation ?? "", text: card.word });
 
     const pronunciation = parts.map(({ part, word }) => {
       const first = shown.get(word);
@@ -238,7 +238,7 @@ function rewordPronunciations({ content, place }: WordingParams): LanguageLesson
     });
 
     const spelled = parts.length > 0 ? pronunciation.join(" ") : card.pronunciation;
-    learn({ respelling: spelled, text: card.word });
+    learn({ respelling: spelled ?? "", text: card.word });
     return { ...card, pronunciation: spelled };
   });
 }

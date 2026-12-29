@@ -160,8 +160,8 @@ final class QuestionBlockRun {
     await open()
   }
 
-  func screenAnswered(isCorrect: Bool) {
-    state.screenAnswered(isCorrect: isCorrect)
+  func screenAnswered(_ mark: PracticeAnsweredMark) {
+    state.screenAnswered(mark)
   }
 
   func screenUnplayable() {

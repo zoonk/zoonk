@@ -172,7 +172,8 @@ struct LessonPracticeStep<Lead: View, Hints: View, Second: View, Ask: View>: Vie
         sending.dispute?.isDisputed != true
       {
         LessonSpokenWordsView(
-          heard: heard, language: content.language, transcript: state.currentResult?.answerText,
+          heard: heard, language: content.language, needsSound: content.romanization != nil,
+          transcript: state.currentResult?.answerText,
           take: sending.dispute?.localTake ?? sending.take)
       }
     } actions: {

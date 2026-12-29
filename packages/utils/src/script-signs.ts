@@ -4,6 +4,8 @@ import { countReadingLessons } from "./reading-lessons";
 import { WORD_SCRIPTS, codeOf, listBasicSigns, listCharacters } from "./script-sign-sets";
 
 const MAX_SIGNS = 10;
+/** What a word that needs many signs still leaves for each lesson to come. */
+const MIN_SIGNS = 3;
 /** Where lessons go on past the basic set, each teaches a middling number. */
 const OPEN_ENDED_SIGNS = 8;
 /** A word learned whole asks for more than a letter does. */
@@ -181,43 +183,53 @@ function showSign({
   return carrier ? `${carrier}${sign}`.normalize("NFC") : sign;
 }
 
-/** Hiragana, then katakana, then kanji: a lesson never mixes one with a set not started yet. */
+/** Hiragana, then katakana: a lesson never mixes the two, and `start` says which one it's in. */
 function listOpenSigns({
-  basic,
   language,
-  taught,
+  left,
+  start,
 }: {
-  basic: readonly string[];
   language: string;
-  taught: ReadonlySet<string>;
+  left: readonly string[];
+  start: number;
 }): string[] {
-  const left = basic.filter((sign) => !taught.has(sign));
+  const ordered = [...left.slice(start), ...left.slice(0, start)];
+  const isKatakana = KATAKANA.test(ordered[0] ?? "");
 
-  if (getBaseLanguage(language) !== "ja") {
-    return left;
-  }
-
-  const hiragana = left.filter((sign) => !KATAKANA.test(sign));
-
-  return hiragana.length > 0 ? hiragana : left;
+  return getBaseLanguage(language) === "ja"
+    ? ordered.filter((sign) => KATAKANA.test(sign) === isKatakana)
+    : ordered;
 }
 
-/** How many signs a lesson teaches, so the script's last one completes it and none is empty. */
-function getLessonSize({
+/**
+ * A lesson's share of the signs no other lesson teaches: how many, how far a word may take it past
+ * them, and where in the script's order it starts, past what the unwritten ones before it teach.
+ */
+function getShare({
   left,
   lesson,
   lessons,
+  others,
 }: {
   left: number;
   lesson: number;
   lessons: number;
-}): number {
+  others: readonly number[];
+}): { limit: number; size: number; start: number } {
+  const unwrittenBefore = lesson - 1 - others.filter((other) => other < lesson).length;
+
   if (!Number.isFinite(lessons)) {
-    return OPEN_ENDED_SIGNS;
+    return { limit: MAX_SIGNS, size: OPEN_ENDED_SIGNS, start: unwrittenBefore * OPEN_ENDED_SIGNS };
   }
 
-  const lessonsLeft = Math.max(1, lessons - lesson + 1);
-  return lessonsLeft === 1 ? left : Math.min(MAX_SIGNS, Math.ceil(left / lessonsLeft));
+  const lessonsLeft = Math.max(1, lessons - others.length);
+  const size = Math.ceil(left / lessonsLeft);
+
+  return {
+    limit: Math.max(size, Math.min(MAX_SIGNS, left - (lessonsLeft - 1) * MIN_SIGNS)),
+    size,
+    start: Math.floor((unwrittenBefore * left) / lessonsLeft),
+  };
 }
 
 function isReadable({
@@ -245,60 +257,62 @@ export type ReadingLessonSigns = {
 
 /**
  * What reading lesson `lesson` teaches: signs of the chapter's own words first, whole words at a
- * time so the learner reads them at the end, then the next ones of the script's basic set.
+ * time so the learner reads them at the end, then the next ones of the script's basic set. Never a
+ * sign of another lesson's, whichever of them is written first. One that has its signs keeps them.
  */
 export function pickReadingSigns({
   learnerLanguage,
   lesson,
+  picks,
   targetLanguage: language,
-  taught: taughtText,
   words,
 }: {
   learnerLanguage: string;
   lesson: number;
+  /** The signs of every lesson that has them, by its place in the course. */
+  picks: ReadonlyMap<number, readonly string[]>;
   targetLanguage: string;
-  taught: readonly string[];
   /** The chapter's words, in the order it taught them. */
   words: readonly string[];
 }): ReadingLessonSigns {
-  const known = new Set(taughtText.flatMap((text) => listSigns({ language, text })));
-  const basic = listBasicSigns(language);
-  const open = basic && listOpenSigns({ basic, language, taught: known });
-  const wholeWords = !open || open.length === 0;
+  const listTaught = (isTaught: (other: number) => boolean) =>
+    [...picks].flatMap(([other, signs]) =>
+      isTaught(other) ? signs.flatMap((text) => listSigns({ language, text })) : [],
+    );
 
-  const lessons = countReadingLessons({
-    readerLanguage: learnerLanguage,
-    targetLanguage: language,
+  const basic = listBasicSigns(language);
+  const taken = new Set(listTaught((other) => other !== lesson));
+  const left = (basic ?? []).filter((sign) => !taken.has(sign));
+
+  const { limit, size, start } = getShare({
+    left: left.length,
+    lesson,
+    lessons: countReadingLessons({ readerLanguage: learnerLanguage, targetLanguage: language }),
+    others: [...picks.keys()].filter((other) => other !== lesson),
   });
 
-  const size = wholeWords ? MAX_WHOLE_WORDS : getLessonSize({ left: open.length, lesson, lessons });
-  const limit = wholeWords ? MAX_WHOLE_WORDS : Math.max(size, MAX_SIGNS);
-  const allowed = open && !wholeWords ? new Set(open) : null;
-  const picked = new Set<string>();
+  const open = listOpenSigns({ language, left, start });
+  // Past the basic set, words are learned whole, once the lessons before have taught what's left.
+  const wholeWords = start >= left.length;
+  const known = new Set([...listTaught((other) => other < lesson), ...(wholeWords ? left : [])]);
 
-  const missingOf = (word: string) =>
-    listSigns({ language, text: word }).filter((sign) => !known.has(sign) && !picked.has(sign));
+  const signs = picks.has(lesson)
+    ? listTaught((other) => other === lesson)
+    : takeSigns({
+        fill: wholeWords ? [] : open,
+        isOpen: (sign) => (wholeWords ? !taken.has(sign) : open.includes(sign)),
+        known,
+        language,
+        limit: wholeWords ? MAX_WHOLE_WORDS : limit,
+        size: wholeWords ? MAX_WHOLE_WORDS : size,
+        words,
+      });
 
-  for (const word of words) {
-    const missing = missingOf(word);
-    const fits = picked.size + missing.length <= limit && picked.size < size;
-
-    if (fits && (!allowed || missing.every((sign) => allowed.has(sign)))) {
-      missing.forEach((sign) => picked.add(sign));
-    }
-  }
-
-  for (const sign of allowed ?? []) {
-    if (picked.size < size) {
-      picked.add(sign);
-    }
-  }
-
-  const reads = new Set([...known, ...picked]);
+  const reads = new Set([...known, ...signs]);
 
   return {
     completes: basic !== null && basic.every((sign) => reads.has(sign)),
-    signs: [...picked].map((sign) => ({
+    signs: signs.map((sign) => ({
       sign,
       symbol: showSign({ known: reads, language, sign, words }),
     })),
@@ -306,4 +320,46 @@ export function pickReadingSigns({
       .filter((word) => isReadable({ known: reads, language, word }))
       .toSorted((one, other) => one.length - other.length),
   };
+}
+
+function takeSigns({
+  fill,
+  isOpen,
+  known,
+  language,
+  limit,
+  size,
+  words,
+}: {
+  fill: readonly string[];
+  isOpen: (sign: string) => boolean;
+  known: ReadonlySet<string>;
+  language: string;
+  limit: number;
+  size: number;
+  words: readonly string[];
+}): string[] {
+  const picked = new Set<string>();
+
+  for (const word of words) {
+    const missing = listSigns({ language, text: word }).filter(
+      (sign) => !known.has(sign) && !picked.has(sign),
+    );
+
+    if (
+      picked.size < size &&
+      picked.size + missing.length <= limit &&
+      missing.every((sign) => isOpen(sign))
+    ) {
+      missing.forEach((sign) => picked.add(sign));
+    }
+  }
+
+  for (const sign of fill) {
+    if (picked.size < size) {
+      picked.add(sign);
+    }
+  }
+
+  return [...picked];
 }

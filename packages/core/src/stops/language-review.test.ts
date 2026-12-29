@@ -1,4 +1,5 @@
-import { db, tables } from "@zoonk/db";
+import { randomUUID } from "node:crypto";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import {
   studySessionBlockFixture,
   studySessionFixture,
@@ -9,11 +10,13 @@ import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { lessonRunFixture } from "../lesson-player/_test-utils/lesson-run-fixture";
 import { type LessonStepAnswer } from "../lesson-player/contract";
+import { loadLessonScreens } from "../mistakes/load-lesson-screens";
+import { parsePlanSettings } from "../plans/path/plan-state";
 import { lessonQuestionItem } from "../sessions/_utils/lesson-question";
 import { showChoiceInBlock } from "../sessions/_utils/session-items";
 import { answerBlockScreen } from "../sessions/answer-block-screen";
 import { answerStudyQuestion } from "../sessions/answer-study-question";
-import { type BlockScreen, type LessonQuestion } from "../sessions/block-payload";
+import { type BlockScreen, type LessonQuestion, readBlockPayload } from "../sessions/block-payload";
 import { finishStudyBlock } from "../sessions/finish-study-block";
 import { getStudyBlock } from "../sessions/get-study-block";
 import { languageBlockFixture, nounLesson } from "./_test-utils/language-block";
@@ -210,6 +213,96 @@ describe("a language Review", () => {
     );
 
     expect(daysUntilDue).toStrictEqual([[1], [3]]);
+  });
+
+  it("saves nothing for an answer nobody could check, and goes on to the end", async () => {
+    freezeClock(PATH_NOW);
+    const { goal, lessons } = await studiedLanguage(LESSONS);
+    const { userId } = goal;
+    const { ids, screens } = await openedNextBlock(goal.id);
+
+    const { id: stepId } = foundRow(
+      await db.query.steps.findFirst({
+        where: { kind: "typedAnswer", lessonId: pick(lessons, 0).id },
+      }),
+    );
+
+    // Which screens a Review picks is up to chance, so this one gets a line to write.
+    const [first, ...rest] = screens;
+    const { itemId } = must(first);
+
+    const written = must((await loadLessonScreens({ stepIds: [stepId], userId })).get(stepId));
+
+    const block = foundRow(
+      await db.query.studySessionBlocks.findFirst({ where: { id: ids.blockId } }),
+    );
+
+    await db
+      .update(tables.studySessionBlocks)
+      .set({ payload: { ...readBlockPayload(block), screens: [{ ...written, itemId }, ...rest] } })
+      .where(eq(tables.studySessionBlocks.id, ids.blockId));
+
+    // The day's model grades of this screen are used up, so only a listed answer can be checked.
+    await db
+      .insert(tables.modelGrades)
+      .values(Array.from({ length: 5 }, () => ({ questionId: stepId, userId })));
+
+    const send = (screenItemId: string, answer: LessonStepAnswer) =>
+      answerBlockScreen({
+        ...ids,
+        input: { answer, durationMs: 4000, itemId: screenItemId, timeZone: PATH_ZONE },
+      });
+
+    const words = () =>
+      db.query.learnerWords.findMany({ orderBy: { id: "asc" }, where: { userId } });
+
+    const before = await words();
+
+    await expect(
+      send(itemId, { kind: "typedAnswer", text: "Something else entirely" }),
+    ).resolves.toMatchObject({ result: { checked: false, savedMistake: false } });
+
+    await expect(words()).resolves.toStrictEqual(before);
+
+    await expect(db.$count(tables.mistakes, eq(tables.mistakes.userId, userId))).resolves.toBe(0);
+
+    for (const screen of rest) {
+      // oxlint-disable-next-line no-await-in-loop -- One answer at a time, as a learner gives them.
+      await send(screen.itemId, rightAnswer(screen));
+    }
+
+    await expect(finishStudyBlock({ ...ids, input: {} })).resolves.toMatchObject({
+      completion: { correct: 9, total: 9 },
+    });
+  });
+
+  it("asks nothing more of a learner who had an easier round today", async () => {
+    freezeClock(PATH_NOW);
+    const { goal, plan } = await studiedLanguage(LESSONS);
+    const easyRound = { id: randomUUID(), title: "Renting a flat" };
+
+    const session = foundRow(
+      await db.query.studySessions.findFirst({ where: { goalId: goal.id } }),
+    );
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({ review: { questions: 10 } });
+
+    await Promise.all([
+      db
+        .update(tables.plans)
+        .set({ settings: { ...parsePlanSettings(plan.settings), easyRound } })
+        .where(eq(tables.plans.id, plan.id)),
+      studySessionBlockFixture({
+        completedAt: PATH_NOW,
+        finishedOn: PATH_TODAY,
+        kind: "review",
+        payload: { easyRoundId: easyRound.id },
+        sessionId: session.id,
+        status: "completed",
+      }),
+    ]);
+
+    await expect(readNext(goal.id)).resolves.toMatchObject({ review: null });
   });
 
   it("waits while the lessons can't fill it", async () => {

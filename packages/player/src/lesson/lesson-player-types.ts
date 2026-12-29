@@ -46,7 +46,10 @@ export type LessonPlayerLessonInput = PlayableLibraryLesson & Partial<ReaderScri
 
 export type LessonPlayerAnswer = LessonStepAnswer | { kind: "hook"; optionId: string };
 
-export type SpokenAnswerHeard = Pick<SpokenAnswerGrade, "transcript" | "words" | "wordsToPractice">;
+export type SpokenAnswerHeard = Pick<
+  SpokenAnswerGrade,
+  "transcript" | "transcriptRomanization" | "words" | "wordsToPractice"
+>;
 
 export type LessonStepResult = LessonStepCheckResult & {
   answerText: string | null;

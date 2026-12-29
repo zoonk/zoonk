@@ -75,6 +75,34 @@ describe(cleanLanguageLesson, () => {
     expect(cleaned.sentences[0]?.translationDistractors).toStrictEqual(["renda"]);
   });
 
+  it("gives a sound tip once, and only beside the respelling it explains", () => {
+    const draft = languageLessonDraft();
+    const [first, second] = draft.words;
+    const tip = "Termine com a boca bem aberta.";
+
+    const clean = (words: typeof draft.words) =>
+      cleanLanguageLesson({
+        content: { ...draft, words },
+        knownWords: [],
+        sameLanguage: false,
+        targetLanguage: "en",
+      }).words.map((word) => word.tip);
+
+    expect(
+      clean([
+        { ...first!, tip },
+        { ...second!, tip },
+      ]),
+    ).toStrictEqual([tip, null]);
+
+    expect(
+      clean([
+        { ...first!, pronunciation: null, tip },
+        { ...second!, tip },
+      ]),
+    ).toStrictEqual([null, tip]);
+  });
+
   it("doesn't teach a word the unit already taught, or the same word twice", () => {
     const draft = languageLessonDraft();
 

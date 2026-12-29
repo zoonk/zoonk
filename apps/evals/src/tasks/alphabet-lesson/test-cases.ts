@@ -33,8 +33,8 @@ function toInput({
   const picked = pickReadingSigns({
     learnerLanguage,
     lesson,
+    picks: new Map(Array.from({ length: lesson - 1 }, (_, index) => [index + 1, taught])),
     targetLanguage,
-    taught,
     words: chapterWords.map(({ word }) => word),
   });
 

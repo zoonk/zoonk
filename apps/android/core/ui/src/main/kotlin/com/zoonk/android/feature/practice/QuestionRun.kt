@@ -78,10 +78,11 @@ data class QuestionRun(
 
     fun start() = copy(stage = DrillStage.Open)
 
+    /** A block opened again can hold answers past the first question without one. */
     fun next(questions: List<Question>): QuestionRun {
-        val next = index + 1
-        return if (next >= questions.size) {
-            copy(index = next, phase = RunPhase.Finishing)
+        val next = (index + 1 until questions.size).firstOrNull { questions[it].answered == null }
+        return if (next == null) {
+            copy(index = questions.size, phase = RunPhase.Finishing)
         } else {
             copy(index = next, phase = RunPhase.Answering, stage = openingStage(questions, next))
         }

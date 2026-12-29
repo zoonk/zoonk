@@ -28663,7 +28663,7 @@
     },
     "/study-sessions/{sessionId}/blocks/{blockId}/screen-answers": {
       "post": {
-        "description": "Answers a question of an active block on the lesson screen that takes its place (`screen`). It is the question's one answer, recorded as learning, and moves the learned words the screen has the learner come up with. A recording of a speaking screen goes to `POST /steps/{stepId}/spoken-answers` with `blockId` and `studySessionId` instead.",
+        "description": "Answers a question of an active block on the lesson screen that takes its place (`screen`). It is the question's one answer, recorded as learning, and moves the learned words the screen has the learner come up with. One nobody could check (`checked` false) counts neither way: nothing is saved, the question stays unanswered, and the learner goes on to the next. A recording of a speaking screen goes to `POST /steps/{stepId}/spoken-answers` with `blockId` and `studySessionId` instead.",
         "operationId": "createStudyScreenAnswer",
         "security": [
           {
@@ -65328,9 +65328,6 @@
           {
             "type": "object",
             "properties": {
-              "chapterId": {
-                "type": "string"
-              },
               "id": {
                 "type": "string"
               },
@@ -65342,17 +65339,16 @@
               },
               "title": {
                 "type": "string",
-                "description": "The chapter it goes back over"
+                "description": "The chapter the learner is in"
               }
             },
             "required": [
-              "chapterId",
               "id",
               "kind",
               "title"
             ],
             "additionalProperties": false,
-            "description": "Language goals only: a short round over the chapter the learner is in comes before any other stop. It only asks to recognize and repeat what the chapter's lessons already show"
+            "description": "Language goals only: a short round comes before any other stop. It only asks to recognize and repeat what the learner has met: lessons they finished, back into earlier chapters when this one holds too little"
           },
           {
             "type": "object",
@@ -65827,6 +65823,11 @@
             "description": "Share of words heard as expected"
           },
           "transcript": {
+            "type": "string"
+          },
+          "transcriptRomanization": {
+            "description": "How the transcript of a wrong take sounds, in Latin letters. Null for a line without a romanization, and when it couldn't be written",
+            "nullable": true,
             "type": "string"
           },
           "words": {
@@ -94922,7 +94923,7 @@
               "ready"
             ],
             "additionalProperties": false,
-            "description": "Whether the plan is ready and whether the exam notice is being read"
+            "description": "Whether the plan is ready, with its first lesson ready to open or no longer being written, and whether the exam notice is being read"
           },
           "planRevealed": {
             "type": "boolean",

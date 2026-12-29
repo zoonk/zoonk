@@ -300,6 +300,7 @@ struct LessonStageView: View {
               {
                 LessonSpokenWordsView(
                   heard: heard, language: content.language,
+                  needsSound: content.romanization != nil,
                   transcript: state.currentResult?.answerText,
                   take: state.reviewing ? nil : store.spokenDisputes[step.id]?.localTake)
               }

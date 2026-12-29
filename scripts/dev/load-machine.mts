@@ -3,7 +3,7 @@
 import { spawnSync } from "node:child_process";
 import { cpus } from "node:os";
 import path from "node:path";
-import { type ProcessSample, parseProcessList } from "./load-sample.mts";
+import { type ProcessSample, parseFootprints, parseProcessList } from "./load-sample.mts";
 
 const MEGABYTE = 1024 ** 2;
 const GIGABYTE = 1024 ** 3;
@@ -13,13 +13,24 @@ const repository = path.resolve(import.meta.dirname, "..", "..");
 
 /** Nothing when `ps` fails, so a missed sample never becomes the baseline the next one counts from. */
 export function readProcesses(): ProcessSample[] | undefined {
-  const result = spawnSync("ps", ["-axo", "pid=,ppid=,time=,rss=,command="], {
+  const result = spawnSync("ps", ["-axo", "pid=,ppid=,time=,command="], {
     encoding: "utf8",
     maxBuffer: PS_OUTPUT_BYTES,
   });
 
   const processes = result.status === 0 ? parseProcessList(result.stdout) : [];
   return processes.length > 0 ? processes : undefined;
+}
+
+/**
+ * The memory each process holds, in GB by PID: macOS's footprint, the number Activity Monitor shows.
+ * `ps` leaves out what macOS compressed or swapped, which on a full machine is most of an idle job's.
+ * Nothing when `top` fails, so a missed reading never counts as no memory.
+ */
+export function readFootprints(): Map<number, number> | undefined {
+  const result = spawnSync("top", ["-l", "1", "-stats", "pid,mem"], { encoding: "utf8" });
+  const footprints = parseFootprints(result.stdout ?? "");
+  return footprints.size > 0 ? footprints : undefined;
 }
 
 export function readCwd(pid: number): string | undefined {

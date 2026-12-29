@@ -1,7 +1,7 @@
 import "server-only";
 import { type LanguageLessonParams } from "@zoonk/ai/tasks/language/language-lesson";
 import { type ShownWording } from "@zoonk/ai/tasks/language/language-lesson-inputs";
-import { FIRST_LESSONS } from "@zoonk/ai/tasks/language/language-lesson-stage";
+import { EARLY_CHAPTERS, FIRST_LESSONS } from "@zoonk/ai/tasks/language/language-lesson-stage";
 import { db, matching, tables } from "@zoonk/db";
 import { formatLevels } from "../../../language/levels/skill-level-rules";
 import { CURRENT_STEPS } from "../../lessons/lesson-versions";
@@ -198,10 +198,12 @@ async function findBandWords(placement: Placement): Promise<string[]> {
   return [...new Set(words.map((row) => row.word.word))];
 }
 
-/** 1 to 5 for the lessons that open a beginner course: its first chapter's first five. */
-async function findFirstLesson(placement: Placement): Promise<number | null> {
-  if (placement?.chapter?.level !== "beginner" || placement.lessonsBefore >= FIRST_LESSONS) {
-    return null;
+/** Whether the lesson's chapter opens a beginner course, and its number among the first five lessons. */
+async function findOpening(
+  placement: Placement,
+): Promise<{ earlyChapter: boolean; firstLesson: number | null }> {
+  if (placement?.chapter?.level !== "beginner") {
+    return { earlyChapter: false, firstLesson: null };
   }
 
   const { courseId, level, position } = placement.chapter;
@@ -211,7 +213,12 @@ async function findFirstLesson(placement: Placement): Promise<number | null> {
     matching.courseChapters({ courseId, level, position: { lt: position } }),
   );
 
-  return chaptersBefore === 0 ? placement.lessonsBefore + 1 : null;
+  const opensCourse = chaptersBefore === 0 && placement.lessonsBefore < FIRST_LESSONS;
+
+  return {
+    earlyChapter: chaptersBefore < EARLY_CHAPTERS,
+    firstLesson: opensCourse ? placement.lessonsBefore + 1 : null,
+  };
 }
 
 async function findLesson(lessonId: string) {
@@ -238,10 +245,10 @@ async function toInputs(
   const unit = lesson.homeChapter;
   const placement = await findPlacement(lesson);
 
-  const [{ knownReadings, ...forms }, knownWords, firstLesson] = await Promise.all([
+  const [{ knownReadings, ...forms }, knownWords, opening] = await Promise.all([
     findChapterForms({ lesson, placement }),
     findBandWords(placement),
-    findFirstLesson(placement),
+    findOpening(placement),
   ]);
 
   // Finer skills have no level, so a lesson linked only to them takes its unit's plan skills' levels.
@@ -259,8 +266,8 @@ async function toInputs(
     targetLanguage: lesson.targetLanguage,
     writerInput: {
       ...forms,
+      ...opening,
       chapterWords: [...new Set(knownReadings.map((row) => row.word))],
-      firstLesson,
       knownWords,
       learnerLanguage: lesson.language,
       lessonCanDo: lesson.canDo,

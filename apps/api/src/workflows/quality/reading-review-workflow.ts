@@ -1,3 +1,4 @@
+import { type ReadingWord } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { discardUnsavedReadingClipsStep } from "../language/steps/reading-lesson-steps";
@@ -19,15 +20,17 @@ export async function readingReviewWorkflow({
   analytics,
   lessonId,
   version,
+  words,
 }: {
   analytics?: ContentAnalytics;
   lessonId: string;
   version: number;
+  words: readonly ReadingWord[];
 }): Promise<ReadingReviewStatus> {
   "use workflow";
 
   const { workflowRunId } = getWorkflowMetadata();
-  const context = { analytics, lessonId, version, workflowRunId };
+  const context = { analytics, lessonId, version, words, workflowRunId };
   const review = await reviewReadingLessonStep(context);
 
   if (!review) {
@@ -41,6 +44,10 @@ export async function readingReviewWorkflow({
   const { repairBase } = review;
   const fix = await writeReadingFixStep({ ...context, ...review });
 
+  if (fix.status === "unchanged") {
+    return "passed";
+  }
+
   if (fix.status === "unfixed") {
     const setAside = await setAsidePublishedLessonStep({ lessonId, repairBase, version });
     return setAside ? "setAside" : "replaced";
@@ -48,17 +55,6 @@ export async function readingReviewWorkflow({
 
   if (fix.status !== "fixed") {
     return "replaced";
-  }
-
-  const remaining = await reviewReadingLessonStep({ ...context, lesson: fix.lesson });
-
-  if (!remaining) {
-    return "replaced";
-  }
-
-  if (remaining.problems.length > 0) {
-    const setAside = await setAsidePublishedLessonStep({ lessonId, repairBase, version });
-    return setAside ? "setAside" : "replaced";
   }
 
   let audioUrls: Record<string, string> = {};

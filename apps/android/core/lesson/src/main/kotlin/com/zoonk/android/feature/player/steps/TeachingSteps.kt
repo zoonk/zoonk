@@ -66,6 +66,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -115,6 +116,9 @@ import com.zoonk.android.feature.player.model.lessonDrawing
 import com.zoonk.android.feature.questions.ChoiceRows
 import com.zoonk.android.feature.questions.spokenItemLine
 import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.android.ui.components.AnswerDiffKind
+import com.zoonk.android.ui.components.AnswerDiffPart
+import com.zoonk.android.ui.components.AnswerDiffText
 import com.zoonk.android.ui.components.AnswerOption
 import com.zoonk.android.ui.components.AnswerOptionGroup
 import com.zoonk.android.ui.components.AnswerResult
@@ -137,6 +141,7 @@ import com.zoonk.android.ui.components.submitOnEnter
 import com.zoonk.android.ui.richtext.MathText
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.RichText
+import com.zoonk.android.ui.richtext.keepWordsWhole
 import com.zoonk.android.ui.richtext.plainText
 import com.zoonk.android.ui.richtext.rememberMathWords
 import com.zoonk.android.ui.richtext.typesetMath
@@ -144,6 +149,7 @@ import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.SpokenWordResult
 
 private const val MAX_TYPED_ANSWER_LENGTH = 1000
 
@@ -799,7 +805,7 @@ internal fun SpokenAnswerView(
         if (part.showsScreen) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 if (content.fromMemory == null) {
-                    TargetText(spoken, sound)
+                    TargetText(spoken, state.results[step.id], sound)
                 } else {
                     LineFromMemory(
                         spoken,
@@ -807,6 +813,7 @@ internal fun SpokenAnswerView(
                         covered = state.phase == LessonPhase.Playing && step.id !in state.helped,
                         // Shown, the line plays, so it can't be while the microphone is on.
                         canShow = !recording,
+                        result = state.results[step.id],
                         sound = sound,
                         onShow = { actions.showLine(step.id) },
                     )
@@ -901,20 +908,55 @@ fun recordsInBar(
     step?.content is StepContent.SpokenAnswer &&
         state.spokenMode(step, actions.cantTalk, actions.cantListen) == SpokenMode.Speak
 
+/**
+ * The line, with the words that came out as others marked once it's checked. A line with none of its words said has nothing to
+ * tell apart.
+ */
+@Composable
+private fun MarkedLine(
+    spoken: SpokenAnswerStepContent,
+    result: StepResult?,
+    modifier: Modifier,
+    style: TextStyle,
+) {
+    val text = keepWordsWhole(spoken.targetText)
+    val words =
+        result
+            ?.takeIf { it.checked && !it.disputed }
+            ?.heard
+            ?.words
+            .orEmpty()
+    val said = style.copy(localeList = LocaleList(spoken.language))
+
+    if (words.none { it.status == SpokenWordResult.Status.CORRECT }) {
+        Text(text, modifier, style = said)
+        return
+    }
+
+    val missed = words.filter { it.status != SpokenWordResult.Status.CORRECT }.map { it.text }.toSet()
+    val asWritten = spoken.targetText.split(SPACES)
+    val parts =
+        text.split(SPACES).flatMapIndexed { index, word ->
+            val kind = if (asWritten.getOrNull(index) in missed) AnswerDiffKind.Right else AnswerDiffKind.Same
+            listOfNotNull(AnswerDiffPart(AnswerDiffKind.Same, " ").takeIf { index > 0 }, AnswerDiffPart(kind, word))
+        }
+
+    AnswerDiffText(parts, modifier.semantics { contentDescription = spoken.targetText }, said)
+}
+
+private val SPACES = Regex("\\s+")
+
 @Composable
 private fun TargetText(
     spoken: SpokenAnswerStepContent,
+    result: StepResult?,
     sound: (@Composable () -> Unit)?,
 ) {
     val translation = spoken.translation?.takeIf { it.isNotBlank() && it.trim() != spoken.targetText.trim() }
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         SoundAfter(sound) { modifier ->
-            Text(
-                text = spoken.targetText,
-                modifier = modifier.semantics { heading() },
-                style = MaterialTheme.typography.headlineSmall.copy(localeList = LocaleList(spoken.language)),
-            )
+            MarkedLine(spoken, result, modifier.semantics { heading() }, MaterialTheme.typography.headlineSmall)
         }
         listOfNotNull(spoken.romanization, translation).forEach {
             Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
@@ -931,6 +973,7 @@ private fun LineFromMemory(
     words: List<String>,
     covered: Boolean,
     canShow: Boolean,
+    result: StepResult?,
     sound: (@Composable () -> Unit)?,
     onShow: () -> Unit,
 ) {
@@ -954,11 +997,7 @@ private fun LineFromMemory(
         } else {
             Column(Modifier.heightIn(min = 48.dp), verticalArrangement = Arrangement.Center) {
                 SoundAfter(sound) { modifier ->
-                    Text(
-                        spoken.targetText,
-                        modifier = modifier,
-                        style = MaterialTheme.typography.bodyLarge.copy(localeList = LocaleList(spoken.language)),
-                    )
+                    MarkedLine(spoken, result, modifier, MaterialTheme.typography.bodyLarge)
                 }
                 spoken.romanization?.let {
                     Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)

@@ -36,6 +36,23 @@ type CleanLessonInput = {
   targetLanguage: string;
 };
 
+/**
+ * How to make a sound goes with the respelling that shows it, and a lesson says it on one card: the
+ * same "o" ends "buongiorno" and "mi chiamo".
+ */
+function withUsefulTips(cards: LanguageLessonContent["words"]): LanguageLessonContent["words"] {
+  const given = new Set<string>();
+
+  return cards.map((card) => {
+    if (!card.tip || !card.pronunciation || given.has(card.tip)) {
+      return { ...card, tip: null };
+    }
+
+    given.add(card.tip);
+    return card;
+  });
+}
+
 function cleanWords({
   content,
   knownReadings,
@@ -77,7 +94,7 @@ function cleanWords({
 
   const lessonKeys = new Set(words.map((word) => normalizeDistractorKey(word.word)));
 
-  return words.map((word) => ({
+  const cards = words.map((word) => ({
     ...word,
     ...cleanAlsoRight(word),
     distractors: sanitizeDistractors({
@@ -86,7 +103,7 @@ function cleanWords({
       shape: "any",
     }).filter((distractor) => !lessonKeys.has(normalizeDistractorKey(distractor))),
     note: cleanProse(word.note ?? "") || null,
-    pronunciation: cleanText(word.pronunciation),
+    pronunciation: cleanOptional(word.pronunciation),
     romanization: cleanRomanization({
       language: targetLanguage,
       romanization: word.romanization,
@@ -94,6 +111,8 @@ function cleanWords({
     }),
     tip: cleanProse(word.tip ?? "") || null,
   }));
+
+  return withUsefulTips(cards);
 }
 
 function cleanSentence(

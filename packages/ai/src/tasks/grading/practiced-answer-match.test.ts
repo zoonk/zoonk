@@ -68,4 +68,24 @@ describe(matchPracticedAnswer, () => {
 
     expect(gradeTyped({ accepted: ["谢谢", "xièxie"], language: "zh", typed: "xi xi" })).toBeNull();
   });
+
+  it.each([
+    ["ja", ["3時です。", "3-ji desu"], "3ji desu", "5 ji desu"],
+    ["ru", ["Мне 20 лет.", "Mne 20 let"], "mne 20 let", "Mne 75 let"],
+    ["ja", ["おばあさん", "obāsan"], "obaasan", "obasan"],
+    ["ja", ["ありがとう", "arigatō"], "arigatou", "arigato"],
+    ["zh", ["你好", "nǐ hǎo"], "ni3 hao3", "ni4 hao3"],
+    ["zh", ["买", "mǎi"], "mai3", "mai"],
+  ])(
+    "takes a romanization in %s only with its numbers, tones and long vowels: %s",
+    (language, accepted, right, unsure) => {
+      const taught = ["卖", "mài"];
+
+      expect(gradeTyped({ accepted, language, taught, typed: right })).toStrictEqual({
+        spelling: accepted[0],
+      });
+
+      expect(gradeTyped({ accepted, language, taught, typed: unsure })).toBeNull();
+    },
+  );
 });

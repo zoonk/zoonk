@@ -58,9 +58,7 @@ describe(readingReviewWorkflow, () => {
   it("voices each new clip of a fix on its own, giving a failed clip to the next voice", async () => {
     const { lessonId } = await publishCyrillic();
 
-    vi.mocked(checkLessonQuality)
-      .mockResolvedValueOnce(review([2, 4]))
-      .mockResolvedValue(review([]));
+    vi.mocked(checkLessonQuality).mockResolvedValue(review([2, 4]));
 
     vi.mocked(fixAlphabetLesson).mockImplementation(async ({ lesson }) =>
       taskResult({
@@ -83,11 +81,11 @@ describe(readingReviewWorkflow, () => {
       failing.delete(text) ? { reason: "TTS failed", status: "rejected" } : voicedClip(),
     );
 
-    const run = await start(readingReviewWorkflow, [{ lessonId, version: 1 }]);
+    const run = await start(readingReviewWorkflow, [{ lessonId, version: 1, words: [] }]);
 
     await expect(run.returnValue).resolves.toBe("republished");
 
-    expect(checkLessonQuality).toHaveBeenCalledTimes(2);
+    expect(checkLessonQuality).toHaveBeenCalledOnce();
 
     expect(
       vi

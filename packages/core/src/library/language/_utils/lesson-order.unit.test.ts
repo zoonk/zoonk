@@ -1,9 +1,9 @@
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import { type LanguageLessonPlace } from "@zoonk/ai/tasks/language/language-lesson-stage";
 import { describe, expect, it } from "vitest";
+import { usesWord } from "../../../language/words/find-words";
 import { languageLessonDraft } from "../_test-utils/language-lesson-draft";
 import { type LessonScreen, orderLessonScreens } from "./lesson-order";
-import { usesWord } from "./word-uses";
 
 const [WORD] = languageLessonDraft().words;
 const [SENTENCE] = languageLessonDraft().sentences;
@@ -92,7 +92,8 @@ describe(orderLessonScreens, () => {
 
       return "line" in screen
         ? WORDS.filter(
-            ({ word }, index) => usesWord({ line: screen.line.sentence, word }) && !met.has(index),
+            ({ word }, index) =>
+              usesWord({ language: "de", line: screen.line.sentence, word }) && !met.has(index),
           ).map(({ word }) => `${word} in ${screen.line.sentence}`)
         : [];
     });
@@ -112,6 +113,21 @@ describe(orderLessonScreens, () => {
     const said = screens.flatMap((screen) => (screen.kind === "say" ? [screen.inView] : []));
 
     expect(new Set(said)).toStrictEqual(new Set([true]));
+  });
+
+  it("has a beginner build a line whose meaning would be more to put together", () => {
+    const [first, second, ...rest] = SENTENCES;
+    const translation = "Um chá sem açúcar e bem quente, por favor";
+    const long = { ...second!, translation };
+
+    const screens = order({ content: { sentences: [first!, long, ...rest] } });
+
+    const uses = screens.flatMap((screen) =>
+      "line" in screen && screen.line === long ? screen.kind : [],
+    );
+
+    expect(uses).toContain("build");
+    expect(uses).not.toContain("hear");
   });
 
   it("plays a chapter's last lesson as two chats around what goes wrong", () => {

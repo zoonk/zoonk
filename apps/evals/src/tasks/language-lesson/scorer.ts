@@ -13,13 +13,17 @@ import {
   listBareSignProblems,
   listFirstLessonProblems,
   listLearnerNameProblems,
-  listLongLineProblems,
   listNameProblems,
   listRomanizationProblems,
-  listTheirLongLineProblems,
   listUnshownLines,
   listUnusedWordProblems,
 } from "@zoonk/core/library/language/_utils/lesson-footing";
+import {
+  listHardToSayProblems,
+  listLongLineProblems,
+  listLongMeaningProblems,
+  listTheirLongLineProblems,
+} from "@zoonk/core/library/language/_utils/lesson-lengths";
 import { listLessonScriptProblems } from "@zoonk/core/library/language/_utils/lesson-script";
 import {
   listTaughtAgainProblems,
@@ -95,7 +99,7 @@ function checkFooting({
     ...listFirstLessonProblems(params),
     ...listLearnerNameProblems(params),
     ...listRomanizationProblems(params),
-    ...listUnusedWordProblems(lesson),
+    ...listUnusedWordProblems(params),
   ];
 
   const unshown = input.firstLesson
@@ -107,6 +111,8 @@ function checkFooting({
   const toReview = [
     ...unshown,
     ...listLongLineProblems(params),
+    ...listHardToSayProblems(params),
+    ...listLongMeaningProblems(params),
     ...listTheirLongLineProblems(params),
     ...listNameProblems(params),
     ...listBareSignProblems(params),

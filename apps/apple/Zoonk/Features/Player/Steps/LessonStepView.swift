@@ -670,7 +670,7 @@ private struct SpokenAnswerStepView: View {
         LineFromMemory(
           content: content, words: listening?.sentenceWordOptions.map(\.word) ?? [],
           isCovered: !context.isLocked && !context.isHelped, sound: sound,
-          isRecording: isRecording, show: context.showLine)
+          isRecording: isRecording, result: context.result, show: context.showLine)
       } else {
         targetText
       }
@@ -694,7 +694,7 @@ private struct SpokenAnswerStepView: View {
   private var targetText: some View {
     VStack(alignment: .leading, spacing: 4) {
       AccessibilityStack(spacing: 8) {
-        Text(content.targetText)
+        MarkedLine(text: content.targetText, result: context.result)
           .typeStyle(.spokenSentence)
           .accessibilityAddTraits(.isHeader)
         LessonInlineAudio(url: sound, takesKey: true)
@@ -760,6 +760,29 @@ private struct SpokenAnswerStepView: View {
   }
 }
 
+/// The line, with the words that came out as others marked once it's checked.
+private struct MarkedLine: View {
+  let text: String
+  let result: LessonStepResult?
+
+  var body: some View {
+    let line = text.keepingWordsWhole
+
+    if let result, result.checked, !result.isDisputed, let parts = result.heard?.markedLine(text) {
+      Text(
+        VerdictDiff.text(
+          zip(parts, line.split(whereSeparator: \.isWhitespace).flatMap { [$0, " "] }).map {
+            VerdictDiff.Part(kind: $0.kind, text: String($1))
+          })
+      )
+      .accessibilityLabel(Text(verbatim: text))
+    } else {
+      Text(line)
+        .accessibilityLabel(Text(verbatim: text))
+    }
+  }
+}
+
 /// A line the learner already met, asked for by its meaning, with a bar over each of its words.
 /// Shown, it takes the bars' place.
 private struct LineFromMemory: View {
@@ -771,6 +794,7 @@ private struct LineFromMemory: View {
   let isCovered: Bool
   let sound: URL?
   let isRecording: Bool
+  let result: LessonStepResult?
   let show: @MainActor () -> Void
 
   var body: some View {
@@ -804,7 +828,7 @@ private struct LineFromMemory: View {
       } else {
         VStack(alignment: .leading, spacing: 4) {
           AccessibilityStack(spacing: 8) {
-            Text(content.targetText).typeStyle(.lessonText)
+            MarkedLine(text: content.targetText, result: result).typeStyle(.lessonText)
             LessonInlineAudio(url: sound, takesKey: true)
               .disabled(isRecording)
           }

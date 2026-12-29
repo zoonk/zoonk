@@ -299,7 +299,11 @@ export function LessonVerdict({
 
       {listenAgain && <VerdictBarReason>{t("Listen again")}</VerdictBarReason>}
       {answer && !revealed && (
-        <VerdictRightAnswer answer={answer} hidden={Boolean(visible)} shown={shown} />
+        <VerdictRightAnswer
+          answer={answer}
+          hidden={Boolean(visible) || shown.step.kind === "spokenAnswer"}
+          shown={shown}
+        />
       )}
 
       {(unchecked ?? reason) && (

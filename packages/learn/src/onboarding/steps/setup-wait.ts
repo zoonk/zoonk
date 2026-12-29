@@ -59,6 +59,8 @@ export function getSetupWait({
   return { kind: "lesson", phase: plan.readingNotice ? "notice" : "preparing" };
 }
 
+const SECONDS_PER_MINUTE = 60;
+
 /** How long each kind's first lesson usually takes after its goal is made. */
 const LESSON_ONE_SECONDS: Readonly<Record<GoalView["kind"], number>> = {
   exam: 240,
@@ -67,8 +69,11 @@ const LESSON_ONE_SECONDS: Readonly<Record<GoalView["kind"], number>> = {
   learn: 120,
 };
 
-export function getLessonOneSeconds(kind: GoalView["kind"]): number {
-  return LESSON_ONE_SECONDS[kind];
+export function getLessonOneSeconds(
+  kind: GoalView["kind"],
+  preparationMinutes: number | null,
+): number {
+  return Math.max(LESSON_ONE_SECONDS[kind], (preparationMinutes ?? 0) * SECONDS_PER_MINUTE);
 }
 
 /** When the run began, on this device's clock; undefined until it reports its first step. */

@@ -182,7 +182,8 @@ export const onboardingViewSchema = z
       }),
     placement: onboardingPlacementSchema.nullable(),
     planReadiness: planReadinessSchema.meta({
-      description: "Whether the plan is ready and whether the exam notice is being read",
+      description:
+        "Whether the plan is ready, with its first lesson ready to open or no longer being written, and whether the exam notice is being read",
     }),
     planRevealed: z
       .boolean()

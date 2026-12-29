@@ -2597,12 +2597,6 @@ msgctxt "YAXwBl"
 msgid "Write your answer"
 msgstr "Schreib deine Antwort"
 
-#. Button beside a sentence the learner has to say from memory. It shows the hidden sentence.
-#: src/lesson/steps/spoken-answer-step.tsx
-msgctxt "kPYFKc"
-msgid "Show the sentence"
-msgstr "Satz anzeigen"
-
 #. The learner blocked the microphone for Zoonk in the browser. “Record” is the label of the button that starts the recording.
 #: src/lesson/steps/spoken-answer-step.tsx
 msgctxt "3FmuTv"
@@ -2624,6 +2618,12 @@ msgstr "Ich kann jetzt sprechen"
 msgctxt "2Ti7Hb"
 msgid "This device can’t record your voice."
 msgstr "Auf diesem Gerät kannst du deine Stimme nicht aufnehmen."
+
+#. Button beside a sentence the learner has to say from memory. It shows the hidden sentence.
+#: src/lesson/steps/spoken-line.tsx
+msgctxt "kPYFKc"
+msgid "Show the sentence"
+msgstr "Satz anzeigen"
 
 #: src/lesson/steps/summary-step.tsx
 msgctxt "RrCui3"

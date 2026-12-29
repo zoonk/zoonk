@@ -18,13 +18,11 @@ type SpokenStep = {
 
 async function writeExplanation({
   cache,
-  heard,
   step,
   userId,
   words,
 }: {
   cache: boolean;
-  heard: string;
   step: SpokenStep;
   userId: string;
   words: readonly SpokenPracticeWord[];
@@ -32,7 +30,6 @@ async function writeExplanation({
   return explainSpokenAnswer({
     analytics: { contentScope: cache ? "shared" : "personal", distinctId: userId },
     expectedSentence: step.targetText,
-    heard,
     learnerLanguage: step.learnerLanguage,
     targetLanguage: step.targetLanguage,
     words: words.flatMap(({ heard: said, respelling, text }) =>
@@ -43,15 +40,11 @@ async function writeExplanation({
 
 export async function getSpokenAnswerExplanation({
   cache = true,
-  heard,
-  normalizedHeard,
   step,
   userId,
   words,
 }: {
   cache?: boolean;
-  heard: string;
-  normalizedHeard: string;
   step: SpokenStep;
   userId: string;
   words: readonly SpokenPracticeWord[];
@@ -68,11 +61,7 @@ export async function getSpokenAnswerExplanation({
     respelling,
   ]);
 
-  const answer = {
-    spoken: createHash("sha256")
-      .update(JSON.stringify([normalizedHeard, evidence]))
-      .digest("hex"),
-  };
+  const answer = { spoken: createHash("sha256").update(JSON.stringify(evidence)).digest("hex") };
 
   const stored = cache ? await findAnswerExplanation({ answer, language, target }) : null;
 
@@ -80,9 +69,7 @@ export async function getSpokenAnswerExplanation({
     return stored.explanation;
   }
 
-  const { data, error } = await safeAsync(() =>
-    writeExplanation({ cache, heard, step, userId, words }),
-  );
+  const { data, error } = await safeAsync(() => writeExplanation({ cache, step, userId, words }));
 
   if (error) {
     reportFailure("Spoken answer explanation failed", { error: withoutPayload(error) });

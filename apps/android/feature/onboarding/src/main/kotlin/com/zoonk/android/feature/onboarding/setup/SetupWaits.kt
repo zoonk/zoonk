@@ -94,7 +94,7 @@ internal fun ColumnScope.PlanWait(
                     },
             )
         }
-        GuideSteps(guideSteps(guide.shownFor(wait), waitWriting(wait, context.goalKind, run, reading)))
+        GuideSteps(guideSteps(guide.shownFor(wait), waitWriting(wait, context.goalKind, guide.lesson.preparationMinutes, run, reading)))
         (wait as? SetupWait.Stopped)?.let { StoppedStrip(it.failure, it.retry) }
         PageActions {
             TaskActions { main ->
@@ -176,13 +176,14 @@ private fun OnboardingGuide.shownFor(wait: SetupWait): OnboardingGuide {
 private fun waitWriting(
     wait: SetupWait,
     kind: PathGoal.Kind,
+    preparationMinutes: Long?,
     run: GenerationRun,
     reading: WaitNotice?,
 ): LessonWriting? {
     val title = reading?.let { noticeTitle(it) }
     return when (wait) {
         is SetupWait.Lesson -> {
-            val seconds = lessonOneSeconds(kind)
+            val seconds = lessonOneSeconds(kind, preparationMinutes)
             val since = run.startedAt()
             val share = rememberEstimateShare(seconds, since)
             LessonWriting(share, rememberMinutesLeft(seconds, share, since), title)

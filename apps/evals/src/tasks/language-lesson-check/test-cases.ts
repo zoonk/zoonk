@@ -3,6 +3,7 @@ import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-le
 import { type LanguageLessonInputs } from "@zoonk/ai/tasks/language/language-lesson-inputs";
 import { listLanguageReviewScreens } from "@zoonk/core/library/language/_utils/language-review-screens";
 import { type LessonQualityCheckExpected } from "../lesson-quality-check/test-cases";
+import advancedLesson from "./advanced-lesson.json";
 import { DUTCH_LESSONS } from "./dutch-lessons";
 import { LANGUAGE_LESSONS, patchAt, plantSlip } from "./language-lessons";
 import { RESPELLING_LESSONS } from "./respelling-lessons";
@@ -190,6 +191,36 @@ export const TEST_CASES: TestCase<LessonQualityCheckExpected, LanguageLessonChec
       sentence: "Ahora entiendo. Perdón",
       translation: "Now I understand. Excuse me",
     },
+  }),
+  slip({
+    id: "en-es-conversation-answer-turned-into-question",
+    input: plantSlip(spanishConversation, (lesson) => ({
+      ...lesson,
+      conversation: {
+        ...SLOW_DOWN,
+        turns: patchAt(SLOW_DOWN.turns, 1, {
+          cue: "Say you were at the station.",
+          reply: {
+            ...NOW_I_UNDERSTAND,
+            sentence: "¿En la estación?",
+            translation: "At the station?",
+          },
+          them: {
+            romanization: null,
+            text: "Claro. ¿Dónde estaba usted a las ocho?",
+            translation: "Of course. Where were you at eight?",
+          },
+        }),
+      },
+    })),
+    kind: "reply",
+    text: "¿En la estación?",
+  }),
+  slip({
+    id: "pt-de-advanced-options-fall-at-a-glance",
+    input: advancedLesson,
+    kind: "fillBlank",
+    text: "durch die Blume",
   }),
   slip({
     id: "en-es-conversation-learner-says-own-name-to-clerk",

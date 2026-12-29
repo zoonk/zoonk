@@ -259,7 +259,7 @@ describe(writeLanguageLessonDraft, () => {
     expect(saved.sentences.map((row) => [row.sentence.sentence, row.translation])).toStrictEqual([
       [`How much is the rent? ${key}`, "Quanto é o aluguel?"],
       [`Is there a deposit? ${key}`, "Tem caução?"],
-      [`Utilities are included ${key}`, "As contas estão incluídas"],
+      [`Does that include the utilities? ${key}`, "Isso inclui as contas da casa?"],
     ]);
 
     expect(saved.steps).toHaveLength(13);
@@ -845,7 +845,7 @@ describe(writeLanguageLessonDraft, () => {
     const readingTiles = tilesOf("reading");
 
     expect(readingTiles.map((tile) => tile.word)).toStrictEqual(
-      expect.arrayContaining(["How", "much", key, "many", "Utilities", "the", "rent?"]),
+      expect.arrayContaining(["How", "much", key, "many", "include", "the", "rent?"]),
     );
 
     expect(
@@ -990,6 +990,7 @@ describe(writeLanguageLessonDraft, () => {
 
     await expect(writeInChapter(second.id, 0, uniqueDraft())).resolves.toMatchObject({
       chapterWords: [],
+      earlyChapter: true,
       firstLesson: null,
       knownWords: expect.arrayContaining(words),
     });

@@ -9,12 +9,18 @@ import { isPlanRevealOwed } from "../onboarding-steps";
 const PREPARATION_MINUTES = { language: 1, learn: 2 } as const;
 const EXAM_PREPARATION_MINUTES = { noticeRead: 3, noticeUnread: 4 } as const;
 
+/** Lesson 1 after its plan's topics and chapters, measured on courses nobody had written. */
+const PLAN_FIRST_MINUTES = 4;
+
 export function getPreparationMinutes({
   examBlueprintId,
   kind,
+  waitsForPlan = false,
 }: {
   examBlueprintId?: string | null;
   kind: GoalKind;
+  /** Lesson 1 is the plan's own, in a course nobody has outlined (`opensOnUnwrittenPlan`). */
+  waitsForPlan?: boolean;
 }): number | null {
   switch (kind) {
     case "exam":
@@ -23,7 +29,7 @@ export function getPreparationMinutes({
         : EXAM_PREPARATION_MINUTES.noticeUnread;
     case "language":
     case "learn":
-      return PREPARATION_MINUTES[kind];
+      return waitsForPlan ? PLAN_FIRST_MINUTES : PREPARATION_MINUTES[kind];
     case "explain":
       return null;
     default:
@@ -77,6 +83,7 @@ export function readGuide({
   plannedSteps,
   required,
   testMinutes,
+  waitsForPlan,
   choices,
 }: {
   choices: readonly ExamChoiceView[];
@@ -88,6 +95,7 @@ export function readGuide({
   plannedSteps: readonly OnboardingStep[];
   required: readonly OnboardingStep[];
   testMinutes: number | null;
+  waitsForPlan: boolean;
 }): OnboardingGuide {
   const counts = countGuideQuestions({ required, steps: plannedSteps });
   const writing = !firstLesson || firstLesson.status === "writing";
@@ -100,7 +108,7 @@ export function readGuide({
       pickedCountry: goal.kind === "exam" ? (pickedCountry?.name ?? null) : null,
     }),
     lesson: {
-      preparationMinutes: writing ? getPreparationMinutes(goal) : null,
+      preparationMinutes: writing ? getPreparationMinutes({ ...goal, waitsForPlan }) : null,
       state: firstLesson?.status ?? "writing",
       title: firstLesson?.title ?? null,
     },

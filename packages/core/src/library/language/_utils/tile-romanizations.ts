@@ -24,7 +24,7 @@ export function countBeginnerTiles(line: string): number {
 /**
  * Each word of a line with its own romanization, or null when the two don't have the same words.
  */
-function alignLine({ line, romanization }: RomanizedLine): [string, string][] | null {
+export function alignLine({ line, romanization }: RomanizedLine): [string, string][] | null {
   const read = romanization ? splitRomanization(romanization) : [];
   const isOneWord = read.length === 1 && countBeginnerTiles(line) === 1;
   const words = (isOneWord ? [line] : segmentWords(line)).filter((word) => trimPunctuation(word));

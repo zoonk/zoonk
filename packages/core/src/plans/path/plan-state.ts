@@ -142,8 +142,8 @@ const chapterMoveSchema = z.object({
   to: z.enum(CHAPTER_PLACES),
 });
 
-/** Asked for when lessons felt too hard: the chapter it goes back over. */
-const easyRoundSchema = z.object({ chapterId: z.string(), id: z.string(), title: z.string() });
+/** Asked for when lessons felt too hard, in the chapter `title` names. */
+const easyRoundSchema = z.object({ id: z.string(), title: z.string() });
 
 const planSettingsSchema = z.object({
   baseChoices: z.array(baseChoiceSchema).default([]),
@@ -169,6 +169,8 @@ const planSettingsSchema = z.object({
   focusParts: z.array(focusPartSchema).default([]),
   fullCourse: z.boolean().default(false),
   lessonRedos: z.array(lessonRedoSchema).optional(),
+  /** The level a language plan showed when its course's chapters were replaced, which it never shows less than. */
+  levelReached: z.string().optional(),
   mockReplan: z.object({ applied: z.boolean(), mockId: z.string() }).optional(),
   mocks: mocksSchema.prefault({}),
   /** A full mock put off until the stop `afterKey` names is over. */

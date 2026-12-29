@@ -81,6 +81,29 @@ function BlockScreenAction({
   );
 }
 
+/** Rendered inside the slot's provider, whose note a recording places. */
+function BlockScreenBar({
+  children,
+  failures,
+  phase,
+}: {
+  children: React.ReactNode;
+  failures: number;
+  phase: Phase;
+}) {
+  const checkNote = useCheckNote({ checking: phase.kind === "checking" });
+  const placedNote = usePlacedMainActionNote();
+
+  return (
+    <TaskActionBar note={phase.kind === "failed" ? null : (checkNote ?? placedNote)}>
+      {phase.kind === "failed" && <AnswersSaveError failures={failures} onRetry={phase.retry} />}
+      <QuestionActions>
+        <MainActionSlot>{children}</MainActionSlot>
+      </QuestionActions>
+    </TaskActionBar>
+  );
+}
+
 /** A learner past their help limit answers a speaking screen without a check that costs any. */
 function withoutSpeaking(step: PlayableLibraryStep): PlayableLibraryStep {
   if (step.kind !== "spokenAnswer" || !step.listening) {
@@ -118,8 +141,6 @@ export function BlockScreen({
   const clock = useQuestionClock();
   const activeTake = useRef<string | null>(null);
   const helped = useRef(false);
-  const checkNote = useCheckNote({ checking: phase.kind === "checking" });
-  const placedNote = usePlacedMainActionNote();
 
   useEffect(
     () => () => {
@@ -135,10 +156,14 @@ export function BlockScreen({
     setPhase({ kind: "failed", retry, selected });
   };
 
-  const showVerdict = (selected: Answer | null, isCorrect: boolean, verdict: Verdict) => {
+  const showVerdict = (
+    selected: Answer | null,
+    given: { blank: boolean; isCorrect: boolean },
+    verdict: Verdict,
+  ) => {
     setFailures(0);
     setPhase({ ...verdict, kind: "feedback", selected });
-    onAnswered({ isCorrect });
+    onAnswered(given);
   };
 
   const check = async (answer: Answer) => {
@@ -154,7 +179,9 @@ export function BlockScreen({
       .catch(() => ({ status: "failed" as const }));
 
     if (outcome.status === "answered") {
-      showVerdict(answer, outcome.result.isCorrect, { result: outcome.result, spoken: undefined });
+      const { result } = outcome;
+      const given = { blank: !result.checked, isCorrect: result.isCorrect };
+      showVerdict(answer, given, { result, spoken: undefined });
     } else if (outcome.status === "failed") {
       fail(answer, () => void check(answer));
     } else {
@@ -179,13 +206,17 @@ export function BlockScreen({
     activeTake.current = null;
 
     if (outcome.status === "graded") {
-      showVerdict(said, outcome.grade.isCorrect, {
-        audio: outcome.grade.wordsToPractice.some((word) => word.takeClip)
-          ? recording.audio
-          : undefined,
-        result: null,
-        spoken: outcome.grade,
-      });
+      showVerdict(
+        said,
+        { blank: false, isCorrect: outcome.grade.isCorrect },
+        {
+          audio: outcome.grade.wordsToPractice.some((word) => word.takeClip)
+            ? recording.audio
+            : undefined,
+          result: null,
+          spoken: outcome.grade,
+        },
+      );
     } else if (outcome.status === "limitReached" || outcome.status === "signUpRequired") {
       if (withoutSpeaking(lesson.step) === lesson.step) {
         onUnplayable();
@@ -239,14 +270,9 @@ export function BlockScreen({
           />
         </TaskBody>
 
-        <TaskActionBar note={phase.kind === "failed" ? null : (checkNote ?? placedNote)}>
-          {phase.kind === "failed" && (
-            <AnswersSaveError failures={failures} onRetry={phase.retry} />
-          )}
-          <QuestionActions>
-            <MainActionSlot>{mainAction}</MainActionSlot>
-          </QuestionActions>
-        </TaskActionBar>
+        <BlockScreenBar failures={failures} phase={phase}>
+          {mainAction}
+        </BlockScreenBar>
       </BottomBarBandSlot>
     </MainActionSlotProvider>
   );

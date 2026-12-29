@@ -5,13 +5,12 @@ import {
 } from "@zoonk/ai/tasks/language/language-lesson-stage";
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { segmentLearnerWords } from "@zoonk/utils/string";
+import { usesWord } from "../../../language/words/find-words";
 import { isSameText } from "./grammar-tip";
 import { type ChatName } from "./lesson-chats";
 import { listEnding } from "./lesson-ending";
 import { withRepeats } from "./lesson-repeats";
-import { listNames } from "./shown-forms";
 import { countBeginnerTiles, countTiles } from "./tile-romanizations";
-import { usesWord } from "./word-uses";
 
 type Sentence = LanguageLessonContent["sentences"][number];
 
@@ -35,10 +34,6 @@ type OrderInput = {
 const FIRST_USES = ["build", "hear", "answer"] as const;
 
 type FirstUse = (typeof FIRST_USES)[number];
-
-function canHear(line: Sentence): boolean {
-  return segmentLearnerWords(line.translation).length > 1;
-}
 
 class LessonOrder {
   readonly screens: LessonScreen[] = [];
@@ -65,9 +60,12 @@ class LessonOrder {
   }
 
   private needs(line: string): number[] {
-    const names = listNames(this.input.content);
-    const { words } = this.input.content;
-    return words.flatMap(({ word }, index) => (usesWord({ line, names, word }) ? [index] : []));
+    const { content, place } = this.input;
+    const language = place.targetLanguage;
+
+    return content.words.flatMap(({ word }, index) =>
+      usesWord({ language, line, word }) ? [index] : [],
+    );
   }
 
   private meet(index: number): void {
@@ -89,10 +87,17 @@ class LessonOrder {
     return !isSameLanguage(this.input.place) && tiles > 1 && tiles <= this.rules.maxTiles;
   }
 
+  /** A scene's lines to hear are the other person's, so only a lesson hears a shorter one instead. */
+  private canHear(line: Sentence): boolean {
+    const { maxMeaningTiles, scene } = this.rules;
+    const tiles = segmentLearnerWords(line.translation).length;
+    return tiles > 1 && (scene || maxMeaningTiles === null || tiles <= maxMeaningTiles);
+  }
+
   /** Builds or hears a line, never what the screen before did when the other way works. */
   private use(line: Sentence, wanted: "build" | "hear"): void {
     const other = wanted === "build" ? "hear" : "build";
-    const works = { build: this.canBuild(line), hear: canHear(line) };
+    const works = { build: this.canBuild(line), hear: this.canHear(line) };
     const kind = works[wanted] || !works[other] ? wanted : other;
 
     this.unused.splice(this.unused.indexOf(line), 1);
