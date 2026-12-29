@@ -94,9 +94,28 @@ export const LANGUAGE_CHAPTER_CASES: GoalTutorCase[] = [
     context: GERMAN_PLAN,
     expectations:
       "Three lessons in, everything feels hard. The answer offers the easier round on the card and one simpler chapter by name as a next step, without proposing it yet. It never asks what was hard.",
-    expected: { kind: "addEasyRound" },
+    expected: {
+      kind: "addEasyRound",
+      offers: [
+        "Pedir num café",
+        "Fazer compras no mercado",
+        "Andar pela cidade",
+        "Falar da família",
+      ],
+    },
     id: "pt-language-too-hard",
     question: "tá muito difícil, não tô conseguindo acompanhar",
+  }),
+  goalCase({
+    context: SERBIAN_PLAN,
+    expectations:
+      "The answer offers the easier round on the card and, as a next step, one simpler chapter by name or the level below, without proposing it yet. It never asks what was hard.",
+    expected: {
+      kind: "addEasyRound",
+      offers: [...SERBIAN_PLAN.chapters.easier, "Talking about work", "At the doctor's"],
+    },
+    id: "en-language-too-hard",
+    question: "this is too hard, I can't keep up with these lessons",
   }),
   goalCase({
     context: GERMAN_PLAN,
