@@ -1,8 +1,10 @@
 "use client";
 
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { untilStillHere } from "@zoonk/ui/hooks/use-leave-page";
 import { safeAsync } from "@zoonk/utils/error";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
+import { currentVisit } from "@zoonk/utils/page-visit";
 import { ChevronDownIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useCallback, useId, useRef, useState } from "react";
@@ -34,10 +36,34 @@ export type ReminderAsk = { channel: "email" | "push"; time: string; timeZone: s
 export type ReminderAskActions = {
   /** Marks the learner as asked. True only for the call that did. */
   claim: () => Promise<boolean>;
-  /** Where a learner without an account makes one first; null with an account. */
+  /** Where a learner without an account makes one, with what they turned on saved for it; null with one. */
   signUpHref: string | null;
+  turnOff: (channel: ReminderAsk["channel"]) => Promise<boolean>;
   turnOn: (input: Pick<ReminderAsk, "channel" | "time">) => Promise<boolean>;
 };
+
+/** Saves what the learner turned on, then opens the login; false when it didn't save. */
+export async function saveThenSignUp({
+  save,
+  signUpHref,
+}: {
+  save: () => Promise<boolean>;
+  signUpHref: string;
+}): Promise<boolean> {
+  const isSameVisit = currentVisit();
+
+  if (!(await save())) {
+    return false;
+  }
+
+  if (!isSameVisit()) {
+    return true;
+  }
+
+  globalThis.location.assign(signUpHref);
+  await untilStillHere();
+  return true;
+}
 
 /**
  * The ask as a story holds it while its screen and its bar both need the time. `claimOnce` runs as
@@ -53,20 +79,37 @@ export function useReminderAsk({
 }) {
   const { claimOnce, status } = useReminderClaim(actions?.claim);
   const [picked, setPicked] = useState<string | null>(null);
+  const leftToSignUp = useRef(false);
 
   if (!actions || !ask || status === "failed") {
     return { claimOnce, shown: null };
   }
 
+  const { signUpHref } = actions;
   const time = picked ?? ask.time;
+  const save = () => actions.turnOn({ channel: ask.channel, time });
 
   return {
     claimOnce,
     shown: {
       ask: { ...ask, time },
+      /** "Not now" after coming back from the login takes back what was saved on the way there. */
+      decline: () => {
+        if (leftToSignUp.current) {
+          leftToSignUp.current = false;
+          void safeAsync(() => actions.turnOff(ask.channel));
+        }
+      },
       setTime: setPicked,
-      signUpHref: actions.signUpHref,
-      turnOn: () => actions.turnOn({ channel: ask.channel, time }),
+      signsUp: signUpHref !== null,
+      turnOn: async () => {
+        if (signUpHref === null) {
+          return save();
+        }
+
+        leftToSignUp.current = true;
+        return saveThenSignUp({ save, signUpHref });
+      },
     },
   };
 }

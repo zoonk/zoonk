@@ -73,6 +73,11 @@ class RemindersViewModel(
 
     val saveFailed = visit.outcome<Unit>()
 
+    val emailAsked = visit.outcome<Unit>()
+
+    var askingForEmail by mutableStateOf(false)
+        private set
+
     var email by mutableStateOf<Boolean?>(null)
         private set
 
@@ -91,6 +96,15 @@ class RemindersViewModel(
     fun setEmail(on: Boolean) {
         email = on
         save({ email = null }) { reminders.update(emailOn = on) }
+    }
+
+    /** A guest's email reminder is saved for the account they make next, and shows as off until then. */
+    fun askForEmail() {
+        askingForEmail = true
+        val started = visit.number
+        save({ askingForEmail = false }) {
+            reminders.update(emailOn = true).also { if (it is MutationResult.Done) emailAsked.send(started, Unit) }
+        }
     }
 
     private var askedBy: AuthenticatedSession? = null
@@ -280,19 +294,21 @@ private fun TimeReadout(
     }
 }
 
-/** A guest has no address to email yet. */
+/** A guest has no address to email yet, so asking for it makes an account. */
 @Composable
 private fun EmailRow(
     reminder: StudyReminder,
     viewModel: RemindersViewModel,
     navigator: AppNavigator,
 ) {
+    ActOn(viewModel.emailAsked) { navigator.open(AppRoute.Login) }
     val address = reminder.email.address
     if (address == null) {
         ListRow(
             headline = { Text(stringResource(R.string.reminders_email)) },
             supporting = listRowDescription(stringResource(R.string.reminders_email_needs_account)),
-            onClick = { navigator.open(AppRoute.Login) },
+            onClick = viewModel::askForEmail,
+            busy = viewModel.askingForEmail,
         )
         return
     }

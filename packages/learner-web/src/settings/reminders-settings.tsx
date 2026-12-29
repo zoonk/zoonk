@@ -3,7 +3,7 @@
 import { type StudyReminderView } from "@zoonk/core/reminders/study-reminder-contract";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { RemindersScreen } from "@zoonk/learn/reminders/reminders-screen";
-import { getRemindersSignUpHref } from "../lib/reminders/reminders-sign-up-href";
+import { useSignUpHref } from "../components/learn/use-sign-up-href";
 import { updateStudyReminderAction } from "../lib/reminders/study-reminder-actions";
 
 export type SetNewsletter = (input: { locale: string; subscribed: boolean }) => Promise<boolean>;
@@ -18,6 +18,7 @@ export function RemindersSettings({
   subscribed: boolean | null;
 }) {
   const locale = useAppLocale();
+  const signUpHref = useSignUpHref("/settings/reminders");
 
   return (
     <RemindersScreen
@@ -28,7 +29,7 @@ export function RemindersSettings({
       }
       reminder={reminder}
       save={(change) => updateStudyReminderAction({ ...change, locale })}
-      signUpHref={getRemindersSignUpHref(locale)}
+      signUpHref={signUpHref}
     />
   );
 }
