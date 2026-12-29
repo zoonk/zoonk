@@ -37,7 +37,7 @@ type SessionAnswerRow = AnswerRow & {
   writingVersion: string | null;
 };
 
-/** Capsule and drill questions are due today; they build Hyperdrive like new material. */
+/** Capsule and drill questions, and the screens that bring words back, are due today; they build Hyperdrive like new material. */
 function getDueItemIds(blocks: readonly StudySessionBlock[]): Set<string> {
   return new Set(
     blocks.flatMap((block) => {
@@ -46,6 +46,7 @@ function getDueItemIds(blocks: readonly StudySessionBlock[]): Set<string> {
       return [
         ...payload.capsules.flatMap((capsule) => capsule.itemIds),
         ...payload.drills.flatMap((drill) => drill.itemIds),
+        ...(payload.screens ?? []).map((screen) => screen.itemId),
       ];
     }),
   );
@@ -111,13 +112,8 @@ export function countOpenedCapsules({
   own: readonly SessionAnswer[];
   payload: ReturnType<typeof readBlockPayload>;
 }): number {
-  const { sayIt } = payload;
-  const said = sayIt && own.some(({ id }) => id === sayIt.attemptId) ? sayIt.replacesItemIds : [];
-
-  return payload.capsules.filter(
-    ({ itemIds }) =>
-      own.some((answer) => answer.itemId && itemIds.includes(answer.itemId)) ||
-      itemIds.some((itemId) => said.includes(itemId)),
+  return payload.capsules.filter(({ itemIds }) =>
+    own.some((answer) => answer.itemId && itemIds.includes(answer.itemId)),
   ).length;
 }
 
@@ -139,11 +135,7 @@ export function getBlockAnswers({
     ? answers.filter((answer) => answer.id === recordedAttemptId || ids.has(answer.id))
     : answers;
 
-  const sayItAttemptId = payload.sayIt?.attemptId;
-
   return restoreCheckpointAnswers({ answers: own, payload }).filter(
-    (answer) =>
-      answer.id === sayItAttemptId ||
-      (answer.isBlockAnswer && answer.itemId !== null && itemIds.has(answer.itemId)),
+    (answer) => answer.isBlockAnswer && answer.itemId !== null && itemIds.has(answer.itemId),
   );
 }

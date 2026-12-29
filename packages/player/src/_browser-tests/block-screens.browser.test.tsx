@@ -1,0 +1,130 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { page } from "vitest/browser";
+import { allowMicrophone } from "../_test-utils/microphone";
+import { choiceQuestion, openScreenBlock } from "../_test-utils/question-block";
+import { runAnswer } from "../_test-utils/render-lesson-player";
+import { startTodayAtNoon } from "../_test-utils/today-at-noon";
+import { type BlockScreenActions } from "../lesson/block-screen";
+import { CANT_TALK_TODAY, setChosenToday } from "../lesson/use-today-choice";
+import { languageStep, spokenSentenceStep } from "../preview/preview-steps";
+
+const QUESTION = choiceQuestion({ options: ["Hi", "Bye"], question: "Which one greets?" });
+
+/** A line to build, then one to say from memory. */
+function screenBlock(actions: Partial<BlockScreenActions> = {}) {
+  const built = languageStep("reading");
+  const tiles = built.exercise.wordBankOptions;
+  const said = { ...spokenSentenceStep(), fromMemory: { tiles } };
+
+  const answer = vi.fn<BlockScreenActions["answer"]>(async ({ itemId }) => ({
+    result: runAnswer({ stepId: itemId }).result,
+    status: "answered",
+  }));
+
+  const opened = openScreenBlock({
+    actions: { answer, record: async () => ({ status: "failed" }), refresh: vi.fn(), ...actions },
+    questions: [
+      { itemId: "build", step: built },
+      { itemId: "say", step: said },
+    ].map(({ itemId, step }) => ({
+      ...QUESTION,
+      itemId,
+      screen: { language: "pt", lessonId: "lesson", level: "beginner", step, targetLanguage: "en" },
+    })),
+  });
+
+  return { ...opened, answer };
+}
+
+async function buildTheLine() {
+  const bank = page.getByRole("group", { name: "Word bank" });
+
+  for (const word of [/^how$/iu, /^much$/iu, /^is$/iu, /^the$/iu, /^rent\??$/iu]) {
+    // oxlint-disable-next-line no-await-in-loop -- The words go in one at a time, in order.
+    await bank.getByRole("button", { name: word }).click();
+  }
+
+  await page.getByRole("button", { name: /^Check/u }).click();
+}
+
+async function goOn() {
+  await page.getByRole("button", { name: /^Continue/u }).click();
+}
+
+async function record() {
+  await page.getByRole("button", { exact: true, name: "Record" }).click();
+  await page.getByRole("button", { name: /^Stop/u }).click();
+}
+
+describe("a block that plays its questions on lesson screens", () => {
+  beforeEach(startTodayAtNoon);
+
+  afterEach(() => {
+    setChosenToday(CANT_TALK_TODAY, false);
+    vi.restoreAllMocks();
+  });
+
+  it("answers each question on its screen, then finishes the block", async () => {
+    allowMicrophone();
+
+    const word = { heard: "tent", status: "different" as const, text: "rent?" };
+
+    const { answer, finish } = screenBlock({
+      record: async () => ({
+        grade: {
+          attemptId: crypto.randomUUID(),
+          disputeId: null,
+          explanation: null,
+          isCorrect: false,
+          score: 0.8,
+          transcript: "How much is the tent?",
+          words: [word],
+          wordsToPractice: [],
+        },
+        status: "graded",
+      }),
+    });
+
+    await expect.element(page.getByRole("progressbar", { name: "Question 1 of 2" })).toBeVisible();
+    await expect.element(page.getByText("Which one greets?")).not.toBeInTheDocument();
+
+    await buildTheLine();
+    await goOn();
+
+    expect(answer).toHaveBeenCalledWith(
+      expect.objectContaining({
+        answer: expect.objectContaining({ kind: "reading" }),
+        itemId: "build",
+      }),
+    );
+
+    await expect.element(page.getByRole("progressbar", { name: "Question 2 of 2" })).toBeVisible();
+
+    await record();
+
+    await expect
+      .element(page.getByRole("button", { name: "I said it right" }))
+      .not.toBeInTheDocument();
+
+    await goOn();
+
+    await expect.poll(() => finish.mock.calls.length).toBe(1);
+  });
+
+  it("lets a learner past their help limit build the line they were to say", async () => {
+    allowMicrophone();
+
+    const { answer } = screenBlock({
+      record: async () => ({ period: "day", status: "limitReached", tier: "free" }),
+    });
+
+    await buildTheLine();
+    await goOn();
+    await record();
+    await buildTheLine();
+
+    await expect
+      .poll(() => answer.mock.lastCall?.[0])
+      .toMatchObject({ answer: { kind: "reading" }, itemId: "say" });
+  });
+});

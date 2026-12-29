@@ -4,7 +4,7 @@ import { getPassMark } from "../../checkpoints/checkpoint-rules";
 import { startableLessonWhere } from "../../lesson-player/_utils/lesson-rows";
 import { ensureGoalExamWords } from "../../library/exams/words/ensure-exam-words";
 import { DEFAULT_LESSON_MINUTES } from "../../plans/path/plan-units";
-import { type BlockPayload, toBlockPayload } from "../../sessions/block-payload";
+import { type BlockPayload, getBlockItemIds, toBlockPayload } from "../../sessions/block-payload";
 import { type CurrentLongTask } from "./current-block";
 import { type DailyReview, getReviewMinutes, toReviewPayload } from "./daily-review";
 import { type EasyRound, buildEasyRound, toEasyRoundPayload } from "./easy-round";
@@ -17,6 +17,7 @@ import {
   findReturningLessonId,
   toReturningPayload,
 } from "./returning-lesson";
+import { toBlockScreens } from "./review-screens";
 import { type StopBlockPlan, type StopInput } from "./stop-block-plan";
 import { type PathStop, type StopTarget } from "./stop-target";
 import { TOPIC_TEST_QUESTIONS, buildTopicTest } from "./topic-test";
@@ -254,18 +255,31 @@ async function planEasyRound({
     : { status: "gone" };
 }
 
-export function planReviewBlock(review: DailyReview | null): StopBlockPlan {
-  return review
-    ? {
-        block: {
-          canDo: null,
-          estimatedMinutes: getReviewMinutes(review),
-          kind: "review",
-          lessonId: null,
-          payload: toReviewPayload(review),
-        },
-        starts: true,
-        status: "ready",
-      }
-    : { status: "gone" };
+export async function planReviewBlock({
+  review,
+  userId,
+}: {
+  review: DailyReview | null;
+  userId: string;
+}): Promise<StopBlockPlan> {
+  if (!review) {
+    return { status: "gone" };
+  }
+
+  const payload = toReviewPayload(review);
+  const itemIds = getBlockItemIds(payload);
+
+  return {
+    block: {
+      canDo: null,
+      estimatedMinutes: getReviewMinutes(review),
+      kind: "review",
+      lessonId: null,
+      payload: review.lines
+        ? { ...payload, screens: await toBlockScreens({ itemIds, lines: review.lines, userId }) }
+        : payload,
+    },
+    starts: true,
+    status: "ready",
+  };
 }

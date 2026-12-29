@@ -13,7 +13,7 @@ import {
   studyBlockDetailResponseSchema,
 } from "../schemas/study-sessions";
 import { studyBlockCompletionOperations } from "./study-block-completions";
-import { studySayItAnswerOperations } from "./study-say-it-answers";
+import { studyScreenAnswerOperations } from "./study-screen-answers";
 
 export const studySessionPaths = {
   "/study-sessions/{sessionId}/blocks/{blockId}": {
@@ -50,5 +50,5 @@ export const studySessionPaths = {
     },
   },
   "/study-sessions/{sessionId}/blocks/{blockId}/completions": studyBlockCompletionOperations,
-  "/study-sessions/{sessionId}/blocks/{blockId}/say-it-answers": studySayItAnswerOperations,
+  "/study-sessions/{sessionId}/blocks/{blockId}/screen-answers": studyScreenAnswerOperations,
 };

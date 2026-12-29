@@ -10,7 +10,6 @@ import { type StudyBlockDetail } from "@zoonk/learn/session/session-types";
 import { GoalStory } from "@zoonk/learn/session/story/session-story";
 import { type StoryEnd } from "@zoonk/learn/session/story/story";
 import { useBlockTitle } from "@zoonk/learn/session/use-block-copy";
-import { useCanSayIt } from "@zoonk/player/lesson/can-say-it";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { type ComponentProps, useEffect } from "react";
@@ -27,8 +26,8 @@ import { sendStudyAnswer } from "../lib/session/study-answer-request";
 import { finishStudyBlockAction } from "../lib/session/study-session-actions";
 import { useContinueStudy } from "../lib/session/use-study-navigation";
 import { setLeftHandedAction } from "../settings/appearance-actions";
+import { BlockScreenPreload, LazySessionBlockScreen } from "./lazy-block-screen";
 import { LazyPlayBlock } from "./lazy-play-block";
-import { LazySessionSayIt, SayItStepPreload } from "./lazy-say-it-step";
 import { SESSION_EXIT_HREF } from "./session-exit";
 
 export function SessionBlockClient({
@@ -55,7 +54,6 @@ export function SessionBlockClient({
   const blockTitle = useBlockTitle();
   const ids = { blockId: detail.block.id, sessionId };
   const firstUnanswered = detail.questions.find((question) => question.answered === null)?.itemId;
-  const canSayIt = useCanSayIt();
 
   // Expiring the router's pages would draw the screen again over the moment, so it's noted for later.
   const finish = (played?: PlayedSet) =>
@@ -85,7 +83,7 @@ export function SessionBlockClient({
 
   return (
     <TaskStudyBlockSkip offer={offer}>
-      <SayItStepPreload holdsSayIt={canSayIt && detail.sayIt !== null} />
+      <BlockScreenPreload holdsScreens={detail.questions.some((question) => question.screen)} />
       <QuestionBlock
         actions={{
           answer: (input) => sendStudyAnswer({ ...ids, ...input }),
@@ -98,11 +96,9 @@ export function SessionBlockClient({
         exitHref={SESSION_EXIT_HREF}
         key={`${detail.block.id}:${firstUnanswered ?? "answered"}`}
         lessonHref={lessonHref}
-        renderSayIt={
-          canSayIt
-            ? (props) => <LazySessionSayIt {...props} {...ids} refresh={() => router.refresh()} />
-            : undefined
-        }
+        renderScreen={(props) => (
+          <LazySessionBlockScreen {...props} {...ids} refresh={() => router.refresh()} />
+        )}
         title={title}
         tutor={questionTutor}
       />

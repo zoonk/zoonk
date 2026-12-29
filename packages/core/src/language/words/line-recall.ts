@@ -111,13 +111,36 @@ export function toSpokenRecall({
   };
 }
 
-function getLine(step: PlayableLibraryStep, answer: LessonStepAnswer): string | null {
+/** The line a screen has the learner come up with. Null for one that only has them recognize it. */
+function getAskedLine(step: PlayableLibraryStep): string | null {
   if (step.kind === "spokenAnswer") {
-    return answer.kind === "reading" ? step.content.targetText : null;
+    return step.content.targetText;
   }
 
-  return "exercise" in step ? (step.exercise.sentence?.sentence ?? null) : null;
+  if (step.kind === "typedAnswer") {
+    const { sampleAnswer } = step.content;
+    return countWords(sampleAnswer) <= MAX_LINE_WORDS ? sampleAnswer : "";
+  }
+
+  return (step.kind === "reading" || step.kind === "reply") && "exercise" in step
+    ? (step.exercise.sentence?.sentence ?? null)
+    : null;
 }
+
+function readMadeLine(answer: GivenAnswer): string[] | null {
+  if ("dontKnow" in answer) {
+    return [];
+  }
+
+  if (answer.kind === "reading" || answer.kind === "reply") {
+    return [answer.arrangedWords.join(" ")];
+  }
+
+  return answer.kind === "typedAnswer" ? [answer.text] : null;
+}
+
+/** `dontKnow`: the learner asked to see the line instead. */
+export type GivenAnswer = LessonStepAnswer | { dontKnow: true };
 
 /**
  * What an answer the learner built, sent or typed recalled. Null for one that only recognized a
@@ -130,31 +153,17 @@ export function toLineRecall({
   spelling,
   step,
 }: {
-  answer: LessonStepAnswer;
+  answer: GivenAnswer;
   isCorrect: boolean;
   language: string | null;
   /** How a right answer with a typo is written. */
   spelling?: string | null;
   step: PlayableLibraryStep;
 }): LineRecall | null {
-  if (!language) {
-    return null;
-  }
+  const asked = getAskedLine(step);
+  const made = readMadeLine(answer);
 
-  if (answer.kind === "typedAnswer" && step.kind === "typedAnswer") {
-    const { sampleAnswer } = step.content;
-
-    return {
-      asked: countWords(sampleAnswer) <= MAX_LINE_WORDS ? sampleAnswer : "",
-      isRight: isCorrect,
-      language,
-      made: [answer.text, ...(spelling ? [spelling] : [])],
-    };
-  }
-
-  const line = getLine(step, answer);
-
-  return line && (answer.kind === "reading" || answer.kind === "reply")
-    ? { asked: line, isRight: isCorrect, language, made: [answer.arrangedWords.join(" ")] }
+  return language && asked !== null && made
+    ? { asked, isRight: isCorrect, language, made: spelling ? [...made, spelling] : made }
     : null;
 }

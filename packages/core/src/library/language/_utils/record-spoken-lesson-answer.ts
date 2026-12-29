@@ -125,7 +125,8 @@ export async function toSpokenLessonAnswer({
     durationMs,
     explanation: grade.explanation,
     isCorrect: grade.isCorrect,
-    ...recalled({ grade, step, usedHelp }),
+    // Only an app that hides the line can play an opener.
+    ...recalled({ grade, step, usedHelp: usedHelp ?? (broughtBackBy ? false : undefined) }),
     receivedAt,
     runStartedAt: run ? run.startedAt.toISOString() : null,
     score: grade.score,

@@ -59,13 +59,13 @@ export const spokenAnswerFieldsSchema = z
       .optional()
       .meta({
         description:
-          "ID for this recording. A retry after grading returns the saved result without using more help. While grading is in progress, a retry can return 429. Required for notebook practice and a say-it.",
+          "ID for this recording. A retry after grading returns the saved result without using more help. While grading is in progress, a retry can return 429. Required for notebook practice and a block's screen.",
       }),
     blockId: uuidSchema()
       .optional()
       .meta({
         description:
-          "The day block for notebook practice. Without `mistakeId`, the practice or review block whose say-it this recording answers (`sayIt`), sent with `studySessionId`",
+          "The day block for notebook practice. Without `mistakeId`, the practice or review block one of whose questions this screen takes the place of (`screen`), sent with `studySessionId`",
       }),
     durationMs: z.coerce
       .number()
@@ -99,7 +99,7 @@ export const spokenAnswerFieldsSchema = z
   })
   .strict()
   .refine((fields) => !(fields.mistakeId || fields.blockId) || Boolean(fields.attemptId), {
-    error: "Notebook and say-it recordings require an attemptId",
+    error: "Recordings of the notebook and of a block require an attemptId",
     path: ["attemptId"],
   });
 

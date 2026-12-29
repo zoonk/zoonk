@@ -8,7 +8,7 @@ import { findFixedScreenIds } from "../../lesson-player/_utils/fixed-screens";
 import { findOpenLessonRun } from "../../lesson-player/_utils/lesson-runs";
 import { type OpenedRun } from "../../lesson-player/_utils/opener-run";
 import { gradeSpokenMistake } from "../../mistakes/grade-spoken-mistake";
-import { gradeSayIt } from "../../sessions/say-it-answers";
+import { gradeBlockRecording } from "../../sessions/grade-block-recording";
 import { namesGradedRecording } from "../../spoken-takes/_utils/held-takes";
 import { getLearnerSession } from "../../users/get-session";
 import { getLessonRecordingId, readCurrentLessonGrade } from "./_utils/cached-lesson-grade";
@@ -94,7 +94,7 @@ export async function gradeSpokenAnswer({
   if (fields.mistakeId || fields.blockId) {
     return fields.mistakeId
       ? gradeSpokenMistake({ audio, fields, stepId })
-      : gradeSayIt({ audio, fields, stepId });
+      : gradeBlockRecording({ audio, fields, stepId });
   }
 
   const receivedAt = new Date();

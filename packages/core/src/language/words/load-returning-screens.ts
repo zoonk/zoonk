@@ -1,23 +1,25 @@
 import "server-only";
-import { findPlayableStepRows } from "../../lesson-player/_utils/lesson-rows";
+import { findPlayableStepRows, getAnswerSkillId } from "../../lesson-player/_utils/lesson-rows";
 import { showStepOptions } from "../../lesson-player/_utils/shown-step-options";
 import { toBuildingStep } from "../../lesson-player/grade-step-answer";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
 import { type MistakeLessonReplay, loadLessonReplays } from "../../mistakes/mistake-replay";
 import { type ReturningLine } from "./pick-returning-lines";
 
-function askForLine(step: PlayableLibraryStep, form: ReturningLine["form"]) {
-  if (step.kind !== "spokenAnswer") {
-    return step;
-  }
+type ReturningScreen = {
+  /** Its line is one to say, built from tiles this time. */
+  builds: true | undefined;
+  /** The screen as its lesson stores it. */
+  lesson: MistakeLessonReplay;
+  shown: PlayableLibraryStep;
+  skillId: string | null;
+};
 
-  const { fromMemory, listening } = step;
-
-  if (!fromMemory || form === "say") {
-    return fromMemory ? step : null;
-  }
-
-  return listening && toBuildingStep({ listening, step, tiles: fromMemory.tiles });
+/** A line to say, built from tiles instead. */
+export function toBuiltLine(step: PlayableLibraryStep): PlayableLibraryStep {
+  return step.kind === "spokenAnswer" && step.fromMemory && step.listening
+    ? toBuildingStep({ listening: step.listening, step, tiles: step.fromMemory.tiles })
+    : step;
 }
 
 /**
@@ -29,19 +31,29 @@ export async function loadReturningScreens({
   seed,
   userId,
 }: {
-  lines: readonly ReturningLine[];
+  lines: readonly Pick<ReturningLine, "form" | "stepId">[];
   seed: string;
   userId: string;
-}): Promise<(MistakeLessonReplay & { shown: PlayableLibraryStep })[]> {
+}): Promise<ReturningScreen[]> {
   const rows = await findPlayableStepRows({ stepIds: lines.map((line) => line.stepId), userId });
   const replays = await loadLessonReplays(rows, undefined, { metBefore: true });
 
   return lines.flatMap(({ form, stepId }) => {
-    const replay = replays.get(stepId)?.[0];
-    const step = replay && askForLine(replay.step, form);
+    const lesson = replays.get(stepId)?.[0];
+    const row = rows.find((candidate) => candidate.id === stepId);
 
-    return step
-      ? [{ ...replay, shown: showStepOptions({ lesson: replay, seed, step }), step }]
-      : [];
+    if (!lesson || !row || (lesson.step.kind === "spokenAnswer" && !lesson.step.fromMemory)) {
+      return [];
+    }
+
+    const builds = form === "build" && lesson.step.kind === "spokenAnswer" ? true : undefined;
+    const step = builds ? toBuiltLine(lesson.step) : lesson.step;
+
+    const skillId = getAnswerSkillId({
+      lessonSkillIds: row.lesson.skills.map((skill) => skill.skillId),
+      stepSkillId: row.skillId,
+    });
+
+    return [{ builds, lesson, shown: showStepOptions({ lesson, seed, step }), skillId }];
   });
 }

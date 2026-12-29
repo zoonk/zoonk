@@ -1,7 +1,6 @@
 "use client";
 
-import { toListeningStep } from "@zoonk/core/lesson-player/grade-step-answer";
-import { type SayItListeningReason } from "@zoonk/core/sessions/say-it-contract";
+import { toBuildingStep, toListeningStep } from "@zoonk/core/lesson-player/grade-step-answer";
 import { useCheckNote } from "@zoonk/learn/_components/check-note";
 import {
   MainActionSlot,
@@ -13,25 +12,29 @@ import { AnswersSaveError } from "@zoonk/learn/_components/save-error";
 import { TaskActionBar, TaskBody } from "@zoonk/learn/_components/task-layout";
 import { useQuestionClock } from "@zoonk/learn/_utils/use-activity-clock";
 import { type LessonPracticeRenderer } from "@zoonk/learn/mistakes/mistake-practice-run";
-import { type SayItListenOutcome, type StudySayIt } from "@zoonk/learn/session/session-types";
+import {
+  type BlockScreenRenderer,
+  type ScreenAnswerOutcome,
+} from "@zoonk/learn/session/session-types";
 import { BottomBarBandSlot } from "@zoonk/ui/components/bottom-bar-band";
 import { useEffect, useRef, useState } from "react";
-import { type LessonPlayerAdapters, type SpokenAnswerOutcome } from "./lesson-player-types";
+import {
+  type LessonPlayerAdapters,
+  type PlayableLibraryStep,
+  type SpokenAnswerOutcome,
+} from "./lesson-player-types";
 import { LessonPracticeStep } from "./lesson-practice-step";
-import { CANT_TALK_TODAY, useTodayChoice } from "./use-today-choice";
 
 type PracticeProps = Parameters<LessonPracticeRenderer>[0];
 type Answer = NonNullable<PracticeProps["answer"]>;
 type Recording = Parameters<NonNullable<PracticeProps["onRecord"]>>[0];
 
-export type SayItActions = {
-  listen: (input: {
+export type BlockScreenActions = {
+  answer: (input: {
     answer: Answer;
-    attemptId: string;
     durationMs: number;
-    reason: SayItListeningReason;
-    stepId: string;
-  }) => Promise<SayItListenOutcome>;
+    itemId: string;
+  }) => Promise<ScreenAnswerOutcome>;
   record: (
     input: Recording & { attemptId: string; stepId: string },
   ) => Promise<SpokenAnswerOutcome>;
@@ -46,7 +49,7 @@ type Phase =
   | { kind: "failed"; retry: () => void; selected: Answer | null }
   | ({ isCorrect: boolean; kind: "feedback"; selected: Answer | null } & Verdict);
 
-function SayItMainAction({
+function BlockScreenAction({
   onCheck,
   onDone,
   phase,
@@ -82,38 +85,35 @@ function SayItMainAction({
   );
 }
 
-function getListeningReason({
-  cantTalk,
-  refused,
-}: {
-  cantTalk: boolean;
-  refused: boolean;
-}): SayItListeningReason {
-  if (refused) {
-    return "helpRefused";
+/** A learner past their help limit answers a speaking screen without a check that costs any. */
+function withoutSpeaking(step: PlayableLibraryStep): PlayableLibraryStep {
+  if (step.kind !== "spokenAnswer" || !step.listening) {
+    return step;
   }
 
-  return cantTalk ? "cantTalk" : "noMicrophone";
+  const { fromMemory, listening } = step;
+
+  return fromMemory
+    ? toBuildingStep({ listening, step, tiles: fromMemory.tiles })
+    : toListeningStep({ listening, step });
 }
 
-/** A say-it's take is never held for a dispute: its verdict counts when it's given. */
+/** A block's take is never held for a dispute: its verdict counts when it's given. */
 function noDispute() {
   return null;
 }
 
-export function SayItStep({
+/** One question of a block, played on a lesson's own screen. */
+export function BlockScreen({
   actions,
+  itemId,
   onDone,
   runCode,
-  sayIt,
-}: {
-  actions: SayItActions;
-  onDone: (answer: { isCorrect: boolean }) => void;
+  screen: lesson,
+}: Parameters<BlockScreenRenderer>[0] & {
+  actions: BlockScreenActions;
   runCode: LessonPlayerAdapters["runCode"];
-  sayIt: StudySayIt;
 }) {
-  const { lesson } = sayIt;
-  const [cantTalk] = useTodayChoice(CANT_TALK_TODAY);
   const [refused, setRefused] = useState(false);
   const [phase, setPhase] = useState<Phase>({ kind: "answering", selected: null });
   const [failures, setFailures] = useState(0);
@@ -130,10 +130,7 @@ export function SayItStep({
     [],
   );
 
-  const { listening } = lesson.step;
-
-  const step =
-    refused && listening ? toListeningStep({ listening, step: lesson.step }) : lesson.step;
+  const step = refused ? withoutSpeaking(lesson.step) : lesson.step;
 
   const fail = (selected: Answer | null, retry: () => void) => {
     setFailures((count) => count + 1);
@@ -145,23 +142,17 @@ export function SayItStep({
     setPhase({ ...verdict, isCorrect, kind: "feedback", selected });
   };
 
-  const check = async (answer: Answer, attemptId = crypto.randomUUID()) => {
+  const check = async (answer: Answer) => {
     setPhase({ kind: "checking", selected: answer });
 
     const outcome = await actions
-      .listen({
-        answer,
-        attemptId,
-        durationMs: clock.durationMs(),
-        reason: getListeningReason({ cantTalk, refused }),
-        stepId: lesson.step.id,
-      })
+      .answer({ answer, durationMs: clock.durationMs(), itemId })
       .catch(() => ({ status: "failed" as const }));
 
     if (outcome.status === "answered") {
       showVerdict(answer, outcome.result.isCorrect, { result: outcome.result, spoken: undefined });
     } else if (outcome.status === "failed") {
-      fail(answer, () => void check(answer, attemptId));
+      fail(answer, () => void check(answer));
     } else {
       actions.refresh();
     }
@@ -205,7 +196,7 @@ export function SayItStep({
   const feedback = phase.kind === "feedback" ? phase : null;
 
   const mainAction = (
-    <SayItMainAction onCheck={(answer) => void check(answer)} onDone={onDone} phase={phase} />
+    <BlockScreenAction onCheck={(answer) => void check(answer)} onDone={onDone} phase={phase} />
   );
 
   return (
@@ -223,12 +214,12 @@ export function SayItStep({
             onCheck={(answer) => void check(answer)}
             onContinue={() => onDone({ isCorrect: feedback?.isCorrect ?? false })}
             onDispute={noDispute}
-            onDontKnow={() => setPhase({ kind: "answering", selected: null })}
+            onDontKnow={() => void check({ dontKnow: true })}
             onRecord={(recording) => void record(recording)}
             recordIssue={recordIssue}
             result={feedback?.result ?? null}
             runCode={runCode}
-            sayItAudio={feedback?.audio}
+            takeAudio={feedback?.audio}
             spoken={feedback?.spoken}
             spokenTakes={undefined}
             verdictEnd={null}

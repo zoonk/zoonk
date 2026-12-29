@@ -1,14 +1,15 @@
 import "server-only";
 import { type Goal, asc, db, jsonAt } from "@zoonk/db";
-import { z } from "zod";
-import { asStoredJson } from "../../_utils/stored-json";
+import { countWords } from "@zoonk/utils/string";
 import { findPlayableStepRows, getAnswerSkillId } from "../../lesson-player/_utils/lesson-rows";
+import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { type MistakeLessonReplay, loadLessonReplays } from "../../mistakes/mistake-replay";
+import { fillBlankSentence } from "../../player/contracts/check-answer";
 import {
   type BlockPayload,
+  type BlockScreen,
   type LessonQuestion,
-  type SayItLesson,
   toBlockPayload,
 } from "../../sessions/block-payload";
 import { loadLessonQuestions } from "./language-review";
@@ -71,53 +72,98 @@ export async function isEasyRoundOver({
   return block !== undefined;
 }
 
-function isSpoken(lesson: MistakeLessonReplay): lesson is SayItLesson {
-  return lesson.step.kind === "spokenAnswer";
+/** The screens that only ask to recognize a line or to repeat one in view, the liveliest first. */
+const EASY_KINDS = ["listening", "spokenAnswer", "fillBlank", "translation"] as const;
+
+type EasyScreen = Omit<BlockScreen, "itemId"> & { line: string };
+
+function readEasyLine({ step }: MistakeLessonReplay): string {
+  if (step.kind === "spokenAnswer") {
+    return step.content.targetText;
+  }
+
+  if (!("exercise" in step)) {
+    return "";
+  }
+
+  const { content, sentence, word } = step.exercise;
+
+  return "template" in content
+    ? fillBlankSentence(content.template, content.answers)
+    : (sentence?.sentence ?? word?.word ?? "");
 }
 
-/** The shortest line the chapter has the learner say, to repeat once they've recognized its words. */
-async function findLineToRepeat({
+/** Turns through the kinds, the shortest line of each first, so no kind or line comes twice in a row. */
+function pickEasyScreens(screens: readonly EasyScreen[]): EasyScreen[] {
+  const kinds = EASY_KINDS.map((kind) =>
+    screens
+      .filter(
+        ({ lesson, line }, index) =>
+          lesson.step.kind === kind && screens.findIndex((other) => other.line === line) === index,
+      )
+      .toSorted((a, b) => countWords(a.line) - countWords(b.line)),
+  ).filter((ofKind) => ofKind.length > 0);
+
+  const turns = Array.from({ length: ROUND_QUESTIONS }, (_, turn) =>
+    kinds.flatMap((ofKind) => ofKind[turn] ?? []),
+  ).flat();
+
+  return turns
+    .filter((screen, index) => screen.lesson.step.kind !== turns[index - 1]?.lesson.step.kind)
+    .slice(0, ROUND_QUESTIONS);
+}
+
+async function loadEasyScreens({
   lessonIds,
   userId,
 }: {
   lessonIds: readonly string[];
   userId: string;
-}): Promise<{ lesson: SayItLesson; skillId: string } | null> {
+}): Promise<EasyScreen[]> {
   const steps = await db.query.steps.findMany({
     columns: { id: true },
     orderBy: (row) => [asc(row.position)],
-    where: { kind: "spokenAnswer", lessonId: { in: [...lessonIds] }, ...CURRENT_STEPS },
+    where: { kind: { in: [...EASY_KINDS] }, lessonId: { in: [...lessonIds] }, ...CURRENT_STEPS },
   });
 
   const rows = await findPlayableStepRows({ stepIds: steps.map((step) => step.id), userId });
   const replays = await loadLessonReplays(rows);
 
-  const lines = rows.flatMap(({ id, lesson }) => {
-    const replay = replays.get(id)?.[0];
+  return pickEasyScreens(
+    rows.flatMap(({ id, lesson: { skills } }) => {
+      const lesson = replays.get(id)?.[0];
 
-    const skillId = getAnswerSkillId({
-      lessonSkillIds: lesson.skills.map((skill) => skill.skillId),
-      stepSkillId: replay?.step.skillId ?? null,
-    });
-
-    return replay && isSpoken(replay) && skillId ? [{ lesson: replay, skillId }] : [];
-  });
-
-  const [shortest] = lines.toSorted(
-    (a, b) => a.lesson.step.content.targetText.length - b.lesson.step.content.targetText.length,
+      return lesson
+        ? [
+            {
+              lesson: { ...lesson, step: withLineInView(lesson.step) },
+              line: readEasyLine(lesson),
+              skillId: getAnswerSkillId({
+                lessonSkillIds: skills.map((skill) => skill.skillId),
+                stepSkillId: lesson.step.skillId,
+              }),
+            },
+          ]
+        : [];
+    }),
   );
-
-  return shortest ?? null;
 }
 
-type RoundContent = {
-  questions: LessonQuestion[];
-  repeat: Awaited<ReturnType<typeof findLineToRepeat>>;
-};
+function withLineInView(step: PlayableLibraryStep): PlayableLibraryStep {
+  if (step.kind !== "spokenAnswer") {
+    return step;
+  }
+
+  const { fromMemory: _fromMemory, ...shown } = step;
+  return shown;
+}
+
+type RoundContent = { questions: LessonQuestion[]; screens: EasyScreen[] };
 
 /**
  * Only recognizing and repeating what the chapter's written lessons already show, the ones the
  * learner has done or is in first. No model call, and nothing new. Null when they hold too little.
+ * Apps that can't show a lesson's screen in a question's place ask the question.
  */
 export async function buildEasyRound({
   goal,
@@ -136,37 +182,33 @@ export async function buildEasyRound({
     return null;
   }
 
-  const [questions, repeat] = await Promise.all([
+  const [questions, screens] = await Promise.all([
     loadLessonQuestions({ count: ROUND_QUESTIONS, goal, lessonIds, seed: goal.id }),
-    findLineToRepeat({ lessonIds, userId: goal.userId }),
+    loadEasyScreens({ lessonIds, userId: goal.userId }),
   ]);
 
-  return questions.length >= MIN_QUESTIONS ? { questions, repeat } : null;
+  const length = Math.min(questions.length, screens.length);
+
+  return length >= MIN_QUESTIONS
+    ? { questions: questions.slice(0, length), screens: screens.slice(0, length) }
+    : null;
 }
 
-/** The line takes the place of the last question, which a learner who can't speak now gets instead. */
 export function toEasyRoundPayload({
-  content: { questions, repeat },
+  content: { questions, screens },
   round,
 }: {
   content: RoundContent;
   round: EasyRound;
 }): BlockPayload {
-  const last = questions.at(-1);
-
   return toBlockPayload({
     easyRoundId: round.id,
     itemIds: questions.map((question) => question.id),
     lessonQuestions: questions,
-    ...(repeat &&
-      last && {
-        sayIt: {
-          lesson: z.json().parse(asStoredJson(repeat.lesson)),
-          replacesItemIds: [last.id],
-          skillId: repeat.skillId,
-          source: "due",
-        },
-      }),
+    screens: questions.flatMap(({ id: itemId }, index) => {
+      const screen = screens[index];
+      return screen ? [{ itemId, lesson: screen.lesson, skillId: screen.skillId }] : [];
+    }),
     skillIds: [...new Set(questions.map((question) => question.skillId))],
     title: round.title,
   });

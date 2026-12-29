@@ -1,11 +1,10 @@
 import "server-only";
 import { findRecognizedWords } from "../../language/words/find-recognized-words";
-import { toLineRecall } from "../../language/words/line-recall";
+import { type GivenAnswer, toLineRecall } from "../../language/words/line-recall";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { type LearnerAnswer } from "../../learner/record-learner-answer";
 import { type MistakeLessonReplay } from "../../mistakes/mistake-replay";
 import { BROUGHT_BACK_BY } from "../../mistakes/practice-answer";
-import { type LessonStepAnswer } from "../contract";
 import { type LessonAnswerVerdict } from "./grade-lesson-answer";
 import { getAnsweredKind, lessonMistakeSnapshot } from "./lesson-mistake-snapshot";
 
@@ -24,7 +23,7 @@ export async function toReturningAnswer({
   verdict,
   ...recorded
 }: {
-  answer: LessonStepAnswer;
+  answer: GivenAnswer;
   attemptId: string;
   /** The lesson it opened, or the block it was part of. */
   broughtBackBy: string;
@@ -41,7 +40,7 @@ export async function toReturningAnswer({
   const { isCorrect, score, spelling } = verdict;
 
   const snapshot = lessonMistakeSnapshot({
-    answeredKind: getAnsweredKind({ answer, kind: step.kind }),
+    answeredKind: "kind" in answer ? getAnsweredKind({ answer, kind: step.kind }) : step.kind,
     lesson: { ...lesson, id: lessonId },
     step,
     verdict,
@@ -51,7 +50,7 @@ export async function toReturningAnswer({
 
   const learnedIds = line
     ? []
-    : await findRecognizedWords({ answer, learner, lesson, now: receivedAt, step });
+    : await findRecognizedWords({ learner, lesson, now: receivedAt, step });
 
   return {
     ...recorded,
