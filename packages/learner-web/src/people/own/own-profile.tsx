@@ -4,13 +4,14 @@ import { type OwnPage } from "@zoonk/core/people/profile/contract";
 import { type OwnShare } from "@zoonk/core/people/share/contract";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { Page } from "@zoonk/learn/_components/page";
+import { focusWhenLost } from "@zoonk/learn/_utils/is-focus-lost";
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { Button } from "@zoonk/ui/components/button";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { FileTextIcon, PencilIcon, ShareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PERSON_TABS } from "../person-tab-list";
 import { PersonTabs } from "../person-tabs";
 import { type Opened, useOpenSection } from "./opened";
@@ -105,12 +106,12 @@ function OpenedSheet({
       return (
         <publishSheet.Sheet
           onClose={close}
-          onFix={() => onOpen("details")}
+          onEdit={() => onOpen("details")}
           onPublished={() => onOpen("share")}
         />
       );
     case "seen":
-      return <seenSheet.Sheet onClose={close} />;
+      return <seenSheet.Sheet onClose={close} onEdit={() => onOpen("details")} />;
     case "share":
       return share && <shareSheet.Sheet onClose={close} share={share} />;
     case "unpublish":
@@ -138,7 +139,15 @@ function DropHere() {
   );
 }
 
-function OwnActions({ hasShare, onOpen }: { hasShare: boolean; onOpen: (opened: Opened) => void }) {
+function OwnActions({
+  editButton,
+  hasShare,
+  onOpen,
+}: {
+  editButton: React.Ref<HTMLButtonElement>;
+  hasShare: boolean;
+  onOpen: (opened: Opened) => void;
+}) {
   const t = useExtracted();
 
   return (
@@ -147,6 +156,7 @@ function OwnActions({ hasShare, onOpen }: { hasShare: boolean; onOpen: (opened: 
         {...detailsSheet.opener}
         icon={<PencilIcon aria-hidden="true" />}
         onClick={() => onOpen("details")}
+        ref={editButton}
         size="bar"
         variant="outline"
       >
@@ -197,6 +207,16 @@ function OwnScreen({ children, share }: { children: React.ReactNode; share: OwnS
   const isBusy = cv.isUploading || cv.isReading;
   const goToOwnAddress = useOwnAddress(home);
   const isPublic = page.state === "public";
+  const editButton = useRef<HTMLButtonElement>(null);
+  const followsAnother = useRef(false);
+
+  // What opened a sheet from another sheet went with that one, so the keyboard goes on from Edit.
+  useEffect(() => {
+    if (!opened && followsAnother.current) {
+      followsAnother.current = false;
+      focusWhenLost(editButton.current);
+    }
+  }, [opened]);
 
   const isEmpty = isUnbegun(page);
 
@@ -218,6 +238,10 @@ function OwnScreen({ children, share }: { children: React.ReactNode; share: OwnS
   });
 
   const open = (next: Opened | null) => {
+    if (next && opened) {
+      followsAnother.current = true;
+    }
+
     setOpened(next);
 
     if (next === null) {
@@ -235,7 +259,11 @@ function OwnScreen({ children, share }: { children: React.ReactNode; share: OwnS
   return (
     <>
       <LearnPageBar back={{ href: "/today" }} title={page.name}>
-        <OwnActions hasShare={isPublic && share !== null} onOpen={setOpened} />
+        <OwnActions
+          editButton={editButton}
+          hasShare={isPublic && share !== null}
+          onOpen={setOpened}
+        />
       </LearnPageBar>
       <Page className="gap-6" data-drop={isOver || undefined}>
         {page.state === "removed" && <RemovedNotice reason={page.removedReason} />}

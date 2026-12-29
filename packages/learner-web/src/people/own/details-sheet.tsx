@@ -2,6 +2,12 @@
 
 import { type OwnPage } from "@zoonk/core/people/profile/contract";
 import { PAGE_ROW_LIMITS, PAGE_TEXT_LIMITS } from "@zoonk/core/people/profile/page-limits";
+import {
+  ListRowContent,
+  ListRowDescription,
+  ListRowLink,
+  ListRowTitle,
+} from "@zoonk/learn/_components/list-group";
 import { Button } from "@zoonk/ui/components/button";
 import { Input } from "@zoonk/ui/components/input";
 import {
@@ -12,16 +18,17 @@ import {
 } from "@zoonk/ui/components/input-group";
 import { Textarea } from "@zoonk/ui/components/textarea";
 import { PersonPhoto } from "@zoonk/ui/patterns/person-page/person-photo";
-import { LinkIcon, getLinkName } from "@zoonk/ui/patterns/person-page/social-links";
+import { LinkIcon } from "@zoonk/ui/patterns/person-page/social-links";
 import { XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { toContact } from "./contact-value";
 import { EditSheet, LabeledField } from "./edit-sheet";
 import { removePageRowAction, savePageDetailsAction, savePageLinkAction } from "./own-page-actions";
 import { useOwnPage, usePageSave } from "./own-page-context";
 import { RowSwitch } from "./row-switch";
 import { SwitchRow } from "./switch-row";
-import { toWebAddress } from "./to-web-address";
+import { toAddressLabel, toWebAddress } from "./to-web-address";
 import { useShowPlace } from "./use-show-place";
 
 type Link = OwnPage["links"][number];
@@ -29,20 +36,20 @@ type Link = OwnPage["links"][number];
 function LinkRow({ link }: { link: Link }) {
   const t = useExtracted();
   const { save } = usePageSave();
-  const name = getLinkName(link.url);
+  const label = toAddressLabel(link.url);
 
   return (
     <li className="flex min-h-11 items-center gap-3">
       <LinkIcon address={link.url} className="text-muted-foreground" />
-      <span className="min-w-0 flex-1 truncate text-sm font-medium">
-        {link.url.replace(/^https:\/\/(?:www\.)?/u, "").replace(/\/$/u, "")}
+      <span className="min-w-0 flex-1 py-2.5 text-sm leading-5 font-medium wrap-anywhere">
+        {label}
       </span>
-      <RowSwitch id={link.id} isShown={link.isShown} label={name} section="links" />
+      <RowSwitch id={link.id} isShown={link.isShown} label={label} section="links" />
       <Button
         aria-label={t({
-          description: "Takes one web address off somebody's page. {name} is the site.",
+          description: "Takes one web address off somebody's page. {name} is the address.",
           message: "Remove {name}",
-          values: { name },
+          values: { name: label },
         })}
         className="text-muted-foreground"
         edge="end"
@@ -127,14 +134,6 @@ function LinksField() {
   );
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
-
-/** An email as it is, and anything else as a web address. Null when it's neither. */
-function toContact(typed: string): string | null {
-  const text = typed.trim();
-  return !text || EMAIL.test(text) ? text : toWebAddress(text);
-}
-
 /** What's at the top of one's own page. */
 export function DetailsSheet({ onClose, onPhoto }: { onClose: () => void; onPhoto: () => void }) {
   const t = useExtracted();
@@ -145,6 +144,11 @@ export function DetailsSheet({ onClose, onPhoto }: { onClose: () => void; onPhot
   const contactValue = toContact(contact);
   const showPlace = useShowPlace({ typed: [page.place] });
   const { isPending, save } = usePageSave();
+
+  const nameLabel = t({
+    description: "Opens the settings where somebody changes both.",
+    message: "Name and username",
+  });
 
   return (
     <EditSheet
@@ -181,6 +185,14 @@ export function DetailsSheet({ onClose, onPhoto }: { onClose: () => void; onPhot
             : t({ description: "Changes one's own photo.", message: "Change photo" })}
         </Button>
       </div>
+      <ListRowLink className="-my-2" href="/profile">
+        <ListRowContent>
+          <ListRowTitle className="text-base wrap-anywhere">{page.name || nameLabel}</ListRowTitle>
+          {page.username && (
+            <ListRowDescription className="wrap-anywhere">{`@${page.username}`}</ListRowDescription>
+          )}
+        </ListRowContent>
+      </ListRowLink>
       <LabeledField
         value={line}
         label={t({

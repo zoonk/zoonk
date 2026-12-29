@@ -119,48 +119,41 @@ export function useOwnPage(): Pick<
   return useOwnPageState();
 }
 
-/** Says why a change didn't go through, in a toast, so nothing on the screen moves for it. */
-export function useShowOutcome() {
+/** Why a change was turned down. Null for one that saved, or that failed for no reason of theirs. */
+export function useOutcomeWords(): Record<OwnPageOutcome["status"], string | null> {
   const t = useExtracted();
+
+  return {
+    failed: null,
+    full: t({
+      description: "When somebody's page already holds as many things as it can.",
+      message: "Your page is full. Remove something first.",
+    }),
+    limited: t({
+      description: "When somebody changed their public page too many times today.",
+      message: "That’s a lot of changes for one day. Try again tomorrow.",
+    }),
+    refused: t({
+      description:
+        "When words somebody wrote for their public page break the rules, such as an insult.",
+      message: "Those words can’t go on a public page. Try different ones.",
+    }),
+    saved: null,
+  };
+}
+
+/** Says why a change didn't go through, in a toast, so nothing on the screen moves for it. */
+function useShowOutcome() {
+  const outcomeWords = useOutcomeWords();
   const saveFailed = useChangeSaveFailed();
 
   return ({ status }: OwnPageOutcome) => {
-    switch (status) {
-      case "saved":
-        return;
-      case "refused":
-        showErrorToast(
-          t({
-            description:
-              "When words somebody wrote for their public page break the rules, such as an insult.",
-            message: "Those words can’t go on a public page. Try different ones.",
-          }),
-        );
+    const words = outcomeWords[status];
 
-        return;
-      case "full":
-        showErrorToast(
-          t({
-            description: "When somebody's page already holds as many things as it can.",
-            message: "Your page is full. Remove something first.",
-          }),
-        );
-
-        return;
-      case "limited":
-        showErrorToast(
-          t({
-            description: "When somebody changed their public page too many times today.",
-            message: "That’s a lot of changes for one day. Try again tomorrow.",
-          }),
-        );
-
-        return;
-      case "failed":
-        saveFailed();
-        return;
-      default:
-        status satisfies never;
+    if (words) {
+      showErrorToast(words);
+    } else if (status === "failed") {
+      saveFailed();
     }
   };
 }
