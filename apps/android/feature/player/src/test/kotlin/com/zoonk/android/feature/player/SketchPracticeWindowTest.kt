@@ -86,8 +86,8 @@ class SketchPracticeWindowTest {
                 val request = shadowOf(it).nextStartedActivityForResult
                 it.activityResultRegistry.dispatchResult(request.requestCode, "content://pictures/sketch.jpg".toUri())
             }
-            rule.waitForIdle()
-            assertEquals(1, requests)
+            // The picked photo is read off the main thread, which waitForIdle doesn't wait for.
+            rule.waitUntil(5_000) { requests == 1 }
             setWindowQualifiers("w1280dp-h900dp-land")
             scenario.recreate()
             rule.waitForIdle()
