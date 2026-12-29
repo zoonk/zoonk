@@ -13,6 +13,7 @@ import { readLearningProfile } from "../../learner/facts/learning-profile";
 import { readProfileQuestionState } from "../../learner/facts/profile-questions";
 import { readReadingScripts } from "../../learner/facts/reading-scripts";
 import { readRecentCountries } from "../../learner/facts/recent-countries";
+import { isFirstLessonComing } from "../../plans/_utils/first-lesson-coming";
 import { readPlanReadiness } from "../../plans/_utils/plan-readiness";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { findLearningProfileView } from "../../profile/_utils/learning-profile-view";
@@ -217,6 +218,9 @@ export async function readPathOnboarding({
     return { status: "notFound" };
   }
 
+  const ready =
+    planReadiness?.ready === true && !(await isFirstLessonComing({ firstLesson, goal }));
+
   const dateProblem = getDateProblem({ goalDate, noSitting: notice.noSitting, today });
   const bookedExam = isBookedExam({ details, kind: goal.kind });
 
@@ -288,7 +292,7 @@ export async function readPathOnboarding({
               reasons: LANGUAGE_REASON_VIEWS,
             }
           : null,
-      planReadiness: planReadiness ?? { readingNotice: false, ready: false },
+      planReadiness: { readingNotice: planReadiness?.readingNotice ?? false, ready },
       profile: toProfileQuestionsView({ locale, state: profileState }),
       quickTestMinutes,
       required: required.filter((step) => steps.includes(step)),
