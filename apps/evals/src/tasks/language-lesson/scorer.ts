@@ -15,6 +15,7 @@ import {
   listLearnerNameProblems,
   listNameProblems,
   listRomanizationProblems,
+  listUnseenQuestionProblems,
   listUnshownLines,
   listUnusedWordProblems,
 } from "@zoonk/core/library/language/_utils/lesson-footing";
@@ -115,6 +116,7 @@ function checkFooting({
     ...listLongMeaningProblems(params),
     ...listTheirLongLineProblems(params),
     ...listNameProblems(params),
+    ...listUnseenQuestionProblems(params),
     ...listBareSignProblems(params),
     ...listWordingProblems({ content: lesson, place: input }),
     ...listTaughtAgainProblems({ content: lesson, place: input }),

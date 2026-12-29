@@ -211,6 +211,23 @@ describe(listUnshownLines, () => {
 
     expect(lines).toStrictEqual([{ forms: ["du gehst"], line: "Du gehst nach Hause" }]);
   });
+
+  it("takes a Korean name with the word that makes it polite as the name", () => {
+    const content = {
+      ...thirdLesson(),
+      conversation: null,
+      moments: [],
+      names: { forms: [], learner: "안나", other: "수아" },
+      sentences: [line({ sentence: "수아 씨, 안녕하세요", translation: "Olá, Sua" })],
+      tip: null,
+      words: [card("안녕하세요", "olá")],
+      writing: null,
+    };
+
+    expect(
+      listUnshownLines({ content, inputs: { ...PLACE, firstLesson: 2, targetLanguage: "ko" } }),
+    ).toStrictEqual([]);
+  });
 });
 
 function listUncovered(text: string, shown: string[], names: string[] = []) {

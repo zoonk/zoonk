@@ -8,6 +8,7 @@ import { selectPromptVariants } from "../_utils/prompt-variants";
 import { runObjectTask } from "../_utils/run-object-task";
 import { type LessonProblem, formatLessonProblems } from "../lesson-writer/format-lesson-plan";
 import { fillRespellingRules } from "./_utils/respelling-rules";
+import { fillSpokenLimits } from "./_utils/spoken-limits";
 import {
   completeConversation,
   completeLesson,
@@ -24,7 +25,6 @@ import {
   buildLessonSchema,
   readLessonShape,
 } from "./language-lesson-schema";
-import { type SpokenLimits } from "./language-lesson-stage";
 import basePrompt from "./language-lesson.prompt.md";
 import { getLearnerName } from "./learner-names";
 
@@ -35,21 +35,6 @@ import { getLearnerName } from "./learner-names";
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const fallbackModels = ["google/gemini-3.8-flash"] as const;
-
-function fillSpokenLimits({
-  limits,
-  template,
-}: {
-  limits: SpokenLimits | null;
-  template: string;
-}): string {
-  return limits
-    ? template
-        .replaceAll("{{MAX_LINE_LENGTH}}", `${limits.line} ${limits.unit}`)
-        .replaceAll("{{MAX_PHRASE_LENGTH}}", `${limits.phrase} ${limits.unit}`)
-        .replaceAll("{{MAX_WORD_LENGTH}}", `${limits.word} ${limits.unit}`)
-    : template;
-}
 
 /**
  * A fix, or adding activities to a published lesson, appends its rules to the writer's. Adding

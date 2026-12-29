@@ -12,6 +12,7 @@ import {
   toLessonIssue,
 } from "../quality/lesson-issues";
 import { fillRespellingRules } from "./_utils/respelling-rules";
+import { fillSpokenLimits } from "./_utils/spoken-limits";
 import promptTemplate from "./language-lesson-check.prompt.md";
 import { type LanguageLessonInputs, formatLanguageLessonInputs } from "./language-lesson-inputs";
 import { readStageRules } from "./language-lesson-stage";
@@ -103,22 +104,25 @@ export async function checkLanguageLesson(params: CheckLanguageLessonParams) {
   const reviewers = getLessonCheckModels({ kind: "language", writerModel: params.writerModel });
   const model = params.model ?? reviewers.model;
 
-  const { maxTheirWords, stage } = readStageRules(params);
+  const { maxSpoken, maxTheirWords, stage } = readStageRules(params);
 
   const systemPrompt = fillPromptLanguages({
     learnerLanguage: params.learnerLanguage,
     targetLanguage: params.targetLanguage,
     template: fillRespellingRules({
       learnerLanguage: params.learnerLanguage,
-      template: selectPromptVariants({
-        template: promptTemplate,
-        variants: {
-          first: stage === "first",
-          proficient: stage === "proficient",
-          shortTurns: maxTheirWords !== null,
-          unshownForms: Boolean(params.unshownLines?.length),
-        },
-      }).replaceAll("{{MAX_THEIR_WORDS}}", String(maxTheirWords)),
+      template: fillSpokenLimits({
+        limits: maxSpoken,
+        template: selectPromptVariants({
+          template: promptTemplate,
+          variants: {
+            first: stage === "first",
+            proficient: stage === "proficient",
+            shortTurns: maxTheirWords !== null,
+            unshownForms: Boolean(params.unshownLines?.length),
+          },
+        }).replaceAll("{{MAX_THEIR_WORDS}}", String(maxTheirWords)),
+      }),
     }),
   });
 

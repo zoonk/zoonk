@@ -17,6 +17,7 @@ import {
   listLearnerNameProblems,
   listNameProblems,
   listRomanizationProblems,
+  listUnseenQuestionProblems,
   listUnshownLines,
   listUnusedWordProblems,
 } from "./_utils/lesson-footing";
@@ -105,6 +106,7 @@ function findShapeProblems({ inputs, lesson }: LanguageLessonDraft): LessonProbl
         `The romanization of “${line}” is “${romanization}”, a respelling. Fix: write its standard romanization, as the chapter's other lines have it.`,
     ),
     ...listNameProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
+    ...listUnseenQuestionProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
     ...listWordingProblems({ content: lesson, place: readLessonPlace(inputs) }),
     ...listTaughtAgainProblems({ content: lesson, place: readLessonPlace(inputs) }),
     ...listLongCueProblems(lesson),
