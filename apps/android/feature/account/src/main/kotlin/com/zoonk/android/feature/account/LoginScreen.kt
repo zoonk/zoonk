@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.verticalScroll
@@ -70,8 +69,13 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.taskColumn
-import com.zoonk.android.ui.scaffold.BeforeFold
+import com.zoonk.android.ui.scaffold.BarError
+import com.zoonk.android.ui.scaffold.BarNoteInPage
+import com.zoonk.android.ui.scaffold.LocalBarNoteRoom
 import com.zoonk.android.ui.scaffold.TaskScaffold
+import com.zoonk.android.ui.scaffold.barNoteViewport
+import com.zoonk.android.ui.scaffold.centeredOverBar
+import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -104,8 +108,15 @@ fun LoginScreen(
     }
     LaunchedEffect(signUp.step) { if (signUp.step == SignUpViewModel.Step.Over) navigator.closeTask() }
 
-    TaskScaffold(onClose = navigator::closeTask) { padding ->
-        AuthColumn(padding) {
+    val offered = signedIn?.session?.takeIf { !needsName && signUp.step == SignUpViewModel.Step.Offer }
+
+    TaskScaffold(
+        onClose = navigator::closeTask,
+        bottomBar = offered?.let { { PasskeyOfferActions(signUp, it) } },
+        note = if (signUp.hasFailed) ({ BarError(stringResource(R.string.account_passkey_offer_failed)) }) else null,
+        lonePage = true,
+    ) { padding ->
+        AuthColumn(padding, centered = offered != null) {
             when {
                 signedIn == null && session == SessionState.Restoring && signUp.isUnderWay -> {}
 
@@ -117,8 +128,8 @@ fun LoginScreen(
                     ProfileSetup(app, signedIn, isLeaving = !needsName)
                 }
 
-                signUp.step == SignUpViewModel.Step.Offer -> {
-                    PasskeyOffer(signUp, signedIn.session)
+                offered != null -> {
+                    PasskeyOffer(signUp)
                 }
             }
         }
@@ -307,28 +318,33 @@ fun ProfileSetupForm(
 @Composable
 fun AuthColumn(
     padding: PaddingValues,
+    centered: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    BeforeFold { beforeFold ->
-        Box(
+    val noteRoom = LocalBarNoteRoom.current
+    Box(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .consumeWindowInsets(padding)
+                .imePadding()
+                .barNoteViewport(noteRoom)
+                .verticalScroll(rememberBarScrollState()),
+        contentAlignment = Alignment.TopCenter,
+        propagateMinConstraints = centered,
+    ) {
+        Column(
             modifier =
-                beforeFold
-                    .fillMaxSize()
-                    .padding(padding)
-                    .consumeWindowInsets(padding)
-                    .imePadding()
-                    .verticalScroll(rememberScrollState()),
-            contentAlignment = Alignment.TopCenter,
+                Modifier
+                    .then(if (centered) Modifier.centeredOverBar(noteRoom) else Modifier)
+                    .widthIn(max = 480.dp)
+                    .taskColumn()
+                    .padding(vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Column(
-                modifier =
-                    Modifier
-                        .widthIn(max = 480.dp)
-                        .taskColumn()
-                        .padding(vertical = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-                content = content,
-            )
+            content()
+            BarNoteInPage(noteRoom)
         }
     }
 }

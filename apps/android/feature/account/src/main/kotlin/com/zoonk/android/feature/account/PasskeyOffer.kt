@@ -1,9 +1,7 @@
 package com.zoonk.android.feature.account
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,11 +18,14 @@ import androidx.lifecycle.viewmodel.compose.saveable
 import com.zoonk.android.R
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.Visit
+import com.zoonk.android.navigation.CenteredMessage
 import com.zoonk.android.ui.HostSheets
 import com.zoonk.android.ui.SheetWindow
 import com.zoonk.android.ui.VisitOf
-import com.zoonk.android.ui.components.StepTitle
-import com.zoonk.android.ui.components.TextButton
+import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.QuietAction
+import com.zoonk.android.ui.components.TaskActionBar
+import com.zoonk.android.ui.components.TaskActions
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -114,24 +115,34 @@ class SignUpViewModel(
 }
 
 @Composable
-internal fun PasskeyOffer(
-    signUp: SignUpViewModel,
-    session: AuthenticatedSession,
-) {
+internal fun PasskeyOffer(signUp: SignUpViewModel) {
     VisitOf(signUp.visit)
     HostSheets(signUp.window)
 
-    StepTitle(stringResource(R.string.account_passkey_offer_title))
-    AuthDescription(stringResource(R.string.account_passkey_offer_description))
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        WorkingButton(
-            stringResource(R.string.account_create_passkey),
-            isWorking = signUp.isCreating,
-            onClick = { signUp.create(session) },
-        )
-        TextButton(onClick = signUp::skip, modifier = Modifier.fillMaxWidth(), enabled = !signUp.isCreating) {
-            Text(stringResource(R.string.account_skip_passkey))
+    CenteredMessage(
+        icon = R.drawable.ic_scan_face,
+        title = stringResource(R.string.account_passkey_offer_title),
+        description = stringResource(R.string.account_passkey_offer_description),
+        modifier = Modifier.fillMaxWidth(),
+        iconSize = 48.dp,
+        iconTint = MaterialTheme.colorScheme.onSurface,
+    )
+}
+
+/** [PasskeyOffer]'s two ways on, for the task's bottom bar. */
+@Composable
+internal fun PasskeyOfferActions(
+    signUp: SignUpViewModel,
+    session: AuthenticatedSession,
+) {
+    TaskActionBar {
+        TaskActions { main ->
+            QuietAction(onClick = signUp::skip, enabled = !signUp.isCreating) {
+                Text(stringResource(R.string.account_skip_passkey))
+            }
+            Button(onClick = { signUp.create(session) }, modifier = main, busy = signUp.isCreating) {
+                Text(stringResource(R.string.account_create_passkey))
+            }
         }
-        AuthStatus(if (signUp.hasFailed) stringResource(R.string.account_passkey_offer_failed) else null, Modifier.padding(top = 4.dp))
     }
 }
