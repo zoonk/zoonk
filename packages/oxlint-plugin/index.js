@@ -9,6 +9,7 @@ import heldPressControl from "./rules/held-press-control.js";
 import motionReducedForm from "./rules/motion-reduced-form.js";
 import noAppDatabase from "./rules/no-app-database.js";
 import noBareHookWait from "./rules/no-bare-hook-wait.js";
+import noBareHyphens from "./rules/no-bare-hyphens.js";
 import noCurrentPromptVersion from "./rules/no-current-prompt-version.js";
 import noCustomRetry from "./rules/no-custom-retry.js";
 import noDynamicTranslationKey from "./rules/no-dynamic-translation-key.js";
@@ -63,6 +64,7 @@ export default eslintCompatPlugin({
     "motion-reduced-form": motionReducedForm,
     "no-app-database": noAppDatabase,
     "no-bare-hook-wait": noBareHookWait,
+    "no-bare-hyphens": noBareHyphens,
     "no-current-prompt-version": noCurrentPromptVersion,
     "no-custom-retry": noCustomRetry,
     "no-dynamic-translation-key": noDynamicTranslationKey,

@@ -85,7 +85,10 @@ export const studyReminderUpdateSchema = z
     emailOn: z
       .boolean()
       .optional()
-      .meta({ description: "Turning it on needs an account: guests get 422 ACCOUNT_REQUIRED" }),
+      .meta({
+        description:
+          "A guest has no address yet: turning it on is saved for the account they make or log in to next, and reads as off until then",
+      }),
     locale: reminderLocaleSchema,
     pushOn: z
       .boolean()

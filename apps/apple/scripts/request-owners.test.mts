@@ -19,10 +19,14 @@ const OWNERS: Record<string, string> = {
     "A page of the account sheet's stack, as the profile is; the session store finishes a deletion it leaves.",
   "Features/Account/AccountSheet.swift: signingOut":
     "The account sheet, which holds the PaneBeside its settings list is in.",
-  "Features/Account/EmailLoginView.swift: request":
+  "Features/Account/EmailLoginView.swift: codeEntry, request":
     "A page of the account sheet's stack, as the profile is; the session store finishes a sign-in it leaves.",
   "Features/Account/LoginView.swift: signingIn":
     "A page of the account sheet's stack, or its root; the session store finishes a sign-in it leaves.",
+  "Features/Account/PasskeyOfferView.swift: creating":
+    "Signing up's last step, the account sheet's root: only Skip and a new passkey leave it, and the store still saves a passkey the device made.",
+  "Features/Account/PasskeysSection.swift: visit.changes":
+    "Attached to the profile (passkeysVisit), a page of the account sheet's stack, above the rows; the store finishes a change it leaves.",
   "Features/Account/ProfileEditorView.swift: saving":
     "The profile, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Activities/Play/PlayBlock.swift: finishing, set":

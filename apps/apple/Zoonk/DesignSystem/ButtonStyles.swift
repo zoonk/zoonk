@@ -217,7 +217,7 @@ private struct ZoonkButton: View {
           shape.strokeBorder(tone == .warning ? Color.warning : Color(.input))
         }
       }
-      .opacity(isEnabled || variant == .main ? 1 : 0.5)
+      .opacity(isEnabled || (variant == .main && !isDestructive) ? 1 : 0.5)
       .opacity(isPressed && reduceMotion ? 0.8 : 1)
       .scaleEffect(isPressed && !reduceMotion ? 0.97 : 1)
       .animation(.easeOut(duration: 0.15), value: isPressed)

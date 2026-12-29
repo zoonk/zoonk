@@ -179,7 +179,7 @@ function PageTitle({
   return (
     <h1
       className={cn(
-        "min-w-0 text-balance wrap-anywhere hyphens-auto",
+        "long-words min-w-0 text-balance wrap-anywhere",
         TITLE_CLASS[variant],
         className,
       )}

@@ -26,6 +26,8 @@ extension View {
 }
 
 struct AuthenticationButtonStyle: ButtonStyle {
+  /// Keeps the "Last used" mark on the outline off words that wrap.
+  @ScaledMetric(relativeTo: .body) private var verticalPadding = 8.0
   @Environment(\.isEnabled) private var isEnabled
   @Environment(\.colorScheme) private var colorScheme
 
@@ -36,6 +38,7 @@ struct AuthenticationButtonStyle: ButtonStyle {
       .multilineTextAlignment(.center)
       .fixedSize(horizontal: false, vertical: true)
       .padding(.horizontal, ZoonkButtonStyle.horizontalPadding(.large))
+      .padding(.vertical, verticalPadding)
       .wholeButtonLabel()
       .authenticationButtonFrame()
       .opacity(isEnabled ? (configuration.isPressed ? 0.72 : 1) : 0.45)
