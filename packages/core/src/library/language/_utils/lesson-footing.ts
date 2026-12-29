@@ -7,7 +7,7 @@ import { isSameLanguage } from "@zoonk/utils/languages";
 import { segmentLearnerWords, segmentWords } from "@zoonk/utils/string";
 import { isSameText } from "./grammar-tip";
 import { type ChapterForms, listNames, listUnshownForms } from "./shown-forms";
-import { listUnalignedLines } from "./tile-romanizations";
+import { countBeginnerTiles, listUnalignedLines } from "./tile-romanizations";
 import { usesWord } from "./word-uses";
 
 type FootingParams = { content: LanguageLessonContent; inputs: ChapterForms & LanguageLessonPlace };
@@ -159,19 +159,20 @@ export function listLongLineProblems(params: FootingParams): string[] {
 function listShortBuilds({ content, inputs }: FootingParams): string[] {
   const split = isSameLanguage(inputs) ? segmentWords : segmentLearnerWords;
 
+  // A line on its own is built or heard, whichever has something to put together.
   const banks = [
     ...content.sentences.map(({ sentence, translation }) => ({
       line: sentence,
-      tiles: Math.min(segmentWords(sentence).length, split(translation).length),
+      tiles: Math.max(countBeginnerTiles(sentence), split(translation).length),
     })),
-    ...listReplies(content).map((line) => ({ line, tiles: segmentWords(line).length })),
+    ...listReplies(content).map((line) => ({ line, tiles: countBeginnerTiles(line) })),
   ];
 
   return banks
     .filter(({ tiles }) => tiles < 2)
     .map(
       ({ line }) =>
-        `“${line}” is built from a single tile, so there's nothing to build. Fix: use a line with at least two words, in both languages.`,
+        `“${line}” is built from a single tile, so there's nothing to build. Fix: use a line with at least two words, such as one with somebody's name.`,
     );
 }
 

@@ -6,6 +6,7 @@ import {
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { segmentLearnerWords, segmentWords } from "@zoonk/utils/string";
 import { isSameText } from "./grammar-tip";
+import { countBeginnerTiles } from "./tile-romanizations";
 import { usesWord } from "./word-uses";
 
 type Sentence = LanguageLessonContent["sentences"][number];
@@ -37,6 +38,10 @@ const SCREENS_BETWEEN = 3;
 const FIRST_USES = ["build", "hear", "answer"] as const;
 
 type FirstUse = (typeof FIRST_USES)[number];
+
+function countTiles(line: string): number {
+  return segmentWords(line).length;
+}
 
 function canHear(line: Sentence): boolean {
   return segmentLearnerWords(line.translation).length > 1;
@@ -80,7 +85,8 @@ class LessonOrder {
   }
 
   private canBuild(line: Sentence): boolean {
-    const tiles = segmentWords(line.sentence).length;
+    const count = this.rules.picksWrongOptions ? countBeginnerTiles : countTiles;
+    const tiles = count(line.sentence);
     return !isSameLanguage(this.input.place) && tiles > 1 && tiles <= this.rules.maxTiles;
   }
 

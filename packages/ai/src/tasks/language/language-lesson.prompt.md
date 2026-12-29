@@ -94,7 +94,7 @@ Whatever the learner builds, says or writes (`sentences`, each `reply`, the prac
 {{/basic}}
 {{#picksWrongOptions}}
 
-- `names`: the first names those lines use, each exactly as the lines write it, or an empty list. Short ones, common where {{TARGET_LANGUAGE}} is spoken. No surnames, and no titles such as "Mr" unless the lesson teaches them.
+- `names`: the first names those lines use, each exactly as the lines write it, or an empty list. Short ones, common where {{TARGET_LANGUAGE}} is spoken. A name said with an ending people add to it is listed both ways ("さくら", "さくらさん"). No surnames, and no titles such as "Mr" unless the lesson teaches them.
 
 # Wrong options
 
@@ -173,7 +173,7 @@ They come in the order the lines need them: the first line uses the first one, w
 Every line on every screen is one a person there would say, whole, at that very moment. Read each one alone, then read each chat aloud. These fail:
 
 - A line cut short to dodge a word ("I'd like, please", asking for nothing). When one new word can't make a real line yet, its line uses the next one too, and the learner meets the two together.
-- Two phrases nobody says together: a goodbye and a name ("Goodbye, I'm Ana"), sorry to someone who has just thanked you. A new phrase that doesn't fit a chat stays out of it.
+- Two phrases nobody says together: a goodbye and a name ("Goodbye, I'm Ana"), sorry to someone who has just thanked you, or two in the order nobody says them ("I'm Ana. Hello"). A new phrase that doesn't fit a chat stays out of it.
 - A reply that doesn't answer what was just said, or that anybody could give to anything.
 {{#picksWrongOptions}}
 {{#teaches}}
@@ -297,7 +297,7 @@ Fresh sentences with a blank, none from the text: first one for each new item, i
 - `alsoRight`: see Wrong options. The app offers the other forms the tip marks and the lesson's words, so list each that would also make a correct sentence.
 {{/picksWrongOptions}}
 {{^picksWrongOptions}}
-- `distractors`: 2 or 3 real words a learner would wrongly pick: {{#proficient}}others close in meaning or register that this sentence rules out{{/proficient}}{{^proficient}}another form of the same word, or the wrong preposition{{/proficient}}. Each one is in a dictionary or a conjugation table, never an ending added to a word that takes none. Put each one in the blank and read the sentence: if it is correct in any reading (a passive, another tense, a different but valid meaning), replace it.
+- `distractors`: 2 or 3 real words a learner would wrongly pick: {{#proficient}}other words, close in meaning or register, that this sentence rules out, and never the answer with another ending, since knowing which word fits is the point ("grundsätzlich" beside "ausnahmslos" and "letztlich", not beside "grundsätzlicher"){{/proficient}}{{^proficient}}another form of the same word, or the wrong preposition{{/proficient}}. Each one is in a dictionary or a conjugation table, never an ending added to a word that takes none. Put each one in the blank and read the sentence: if it is correct in any reading (a passive, another tense, a different but valid meaning), replace it.
 {{/picksWrongOptions}}
 - `feedback`: one sentence in {{LEARNER_LANGUAGE}} on why the answer fits.
 
