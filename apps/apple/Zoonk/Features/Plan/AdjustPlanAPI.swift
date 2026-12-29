@@ -93,7 +93,6 @@ struct PlanEffect: Decodable, Equatable, Sendable {
     let before: String
   }
 
-  /// The titles of the chapters a change of order moves.
   struct ChaptersMoved: Decodable, Equatable, Sendable {
     let next: [String]
     let out: [String]

@@ -51,7 +51,9 @@ private struct MovedChapterRow: View {
     HStack(alignment: .firstTextBaseline, spacing: MarkColumnMetrics.gap) {
       switch content {
       case .chapter(let title):
-        mark.markColumn()
+        mark
+          .frame(width: MarkColumnMetrics.width)
+          .markColumn()
         Text(verbatim: title)
       case .more(let count):
         mark.markColumn().hidden()
