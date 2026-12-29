@@ -25,6 +25,7 @@ const SHARED = `
       - Every chapter is one situation named by what people do in it, and every lesson one part of it named by what they say or do. No chapter or lesson is about letters, sounds, spelling, a tense, a case or a list of words
       - Every chapter ends with one lesson marked \`scene\`: its whole situation from start to finish, with nothing new. It's the only lesson that repeats the others
       - No lesson is about a set of words alike (four greetings, left and right, all the colors): its new words come from one small exchange
+      - Each lesson can be learned with 2 or 3 new words or phrases (3 or 4 from B1). A part that needs more is split into two lessons
       - No two chapters are the same situation, and no two lessons besides the scene would teach mostly the same phrases
       - Situations happen where the language is spoken, never in a country the learners might come from
       - Shared by every learner of this course level, so it isn't tailored to one person
@@ -70,6 +71,14 @@ export const LANGUAGE_BAND_CASES: LanguageCase[] = [
     id: "pt-german",
     language: "pt",
     targetLanguage: "de",
+    written: "Brazilian Portuguese",
+  }),
+  ...bandCases({
+    course: "Italiano",
+    id: "pt-italian",
+    language: "pt",
+    levels: ["beginner"],
+    targetLanguage: "it",
     written: "Brazilian Portuguese",
   }),
   ...bandCases({

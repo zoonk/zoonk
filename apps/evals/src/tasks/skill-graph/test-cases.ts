@@ -1532,6 +1532,25 @@ A prof disse: vai ter questão de completar a tabela das organelas e uma dissert
   },
   {
     expectations: `
+      - MUST be in Brazilian Portuguese
+      - A language from zero with no reason given: everyday, social and working life, each of the three bands with situations of its own, 20 to 30 a band
+      - Every skill is one situation named by what people do in it, in 3 to 6 lessons at beginner and 4 to 8 above. Never a grammar point, letters, sounds or a list of words
+      - The first is a first meeting; then what a newcomer needs soonest and can do with least. Addresses, spelling, forms and numbers past ten wait for the fourth or later
+      - B1 and B2 are things to tell, solve, compare or defend; C1 and C2 what a fluent speaker still finds hard. A situation returns in a later band only as something harder
+
+      ${SHARED_EXPECTATIONS}
+    `,
+    id: "pt-language-german-from-zero",
+    userInput: {
+      goal: "Alemão",
+      goalKind: "language",
+      language: "pt",
+      ownLevel: "none",
+      targetLanguage: "de",
+    },
+  },
+  {
+    expectations: `
       - MUST be in natural Korean in 해요체
       - Language goal: skills are real situations with can-dos for a working holiday in Japan, such as arriving and the residence card, finding a share house, a part-time job interview, working a shift at a café or a convenience store, the bank and the phone plan, the doctor, and making friends
       - Ordered by level from A1 (beginner), since the learner starts from zero: kana come first; grammar lives inside situations
