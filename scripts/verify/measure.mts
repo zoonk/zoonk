@@ -23,6 +23,7 @@ import { craftFindings } from "./craft.mts";
 import { type Shortcuts } from "./keys.mts";
 import { readLines } from "./lines-probe.mts";
 import { lineFindings } from "./lines.mts";
+import { placeFindings } from "./main-action.mts";
 import { mainButtonFindings } from "./main-button.mts";
 import { waitForNetworkIdle, watchNetwork } from "./network-quiet.mts";
 import { type PressRecord } from "./press-walk.mts";
@@ -51,7 +52,6 @@ import { type Scheme, type ViewportName } from "./viewports.mts";
 import {
   type PageWords,
   pageKind,
-  placeFindings,
   readWords,
   summarizeWords,
   titleTopFindings,

@@ -604,6 +604,24 @@ const FIXTURES: Fixture[] = [
   },
   {
     bad: [
+      'export const A = () => <main><h1>Join?</h1><Button size="lg">Join</Button></main>;',
+      'export const B = () => <div><EnterButton className="w-full" type="button">Create passkey</EnterButton></div>;',
+      'export const C = () => <Frame><PendingLink className={buttonVariants({ size: "lg" })} href="/x">x</PendingLink></Frame>;',
+      'export const D = () => <form className="flex"><EnterButton type="submit">Verify</EnterButton></form>;',
+      'export const E = () => <div>{failed ? <Button size="xl" variant="default">Try again</Button> : null}</div>;',
+    ],
+    good: [
+      "export const A = () => <main><h1>Join?</h1><BottomBar><BottomBarActions><EnterButton>Join</EnterButton></BottomBarActions></BottomBar></main>;",
+      "export const B = () => <StepScreen actions={<EnterButton>Yes</EnterButton>} />;",
+      "export const C = () => <EnterButton>A helper its bar places</EnterButton>;",
+      'export const D = () => <div><Button size="lg" variant="outline">Print</Button><Button variant={style} size="lg">x</Button></div>;',
+      'export const E = () => <form className="contents"><EnterButton type="submit">Keep studying</EnterButton></form>;',
+      "export const F = () => <AlertDialog><AlertDialogFooter><EnterButton>Delete</EnterButton></AlertDialogFooter></AlertDialog>;",
+    ],
+    rule: "main-action-in-bar",
+  },
+  {
+    bad: [
       "export const A = <Badge>Plus</Badge>;",
       'export const B = <FactChip>{t("Plus")}</FactChip>;',
       'export const C = <ProfileChip><PlusIcon /><span>{"Plus"}</span></ProfileChip>;',
