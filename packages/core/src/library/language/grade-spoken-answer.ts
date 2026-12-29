@@ -115,6 +115,7 @@ export async function gradeSpokenAnswer({
   }
 
   const screen = await findSpokenScreen({
+    covered: fields.usedHelp !== undefined,
     learner: toLearnerScope(session),
     runId: fields.runId,
     stepId,

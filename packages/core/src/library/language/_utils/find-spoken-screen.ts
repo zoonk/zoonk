@@ -38,15 +38,17 @@ async function findRunItOpens({
  * The screen said aloud, and the run of another lesson it opens. Null when it can't be answered.
  */
 export async function findSpokenScreen({
+  covered,
   learner,
   runId,
   stepId,
 }: {
+  covered: boolean;
   learner: LearnerScope;
   runId?: string;
   stepId: string;
 }): Promise<{ opened: OpenedRun | null; step: SpokenStep } | null> {
-  const step = await findSpokenStep({ stepId, userId: learner.userId });
+  const step = await findSpokenStep({ covered, stepId, userId: learner.userId });
 
   if (!step || !(await opensHere(learner, { id: step.lessonId, kind: "lesson" }))) {
     return null;

@@ -4,7 +4,16 @@ import { findPlayableStepRow, getAnswerSkillId } from "../../../lesson-player/_u
 import { loadPlayableSteps } from "../../../lesson-player/_utils/load-playable-steps";
 import { type MistakeReplay } from "../../../mistakes/mistake-replay";
 
-export async function findSpokenStep({ stepId, userId }: { stepId: string; userId: string }) {
+export async function findSpokenStep({
+  covered,
+  stepId,
+  userId,
+}: {
+  /** The line was asked from memory, so a miss comes back in the notebook from memory too. */
+  covered: boolean;
+  stepId: string;
+  userId: string;
+}) {
   const row = await findPlayableStepRow({ stepId, userId });
 
   if (!row || row.kind !== "spokenAnswer") {
@@ -14,7 +23,7 @@ export async function findSpokenStep({ stepId, userId }: { stepId: string; userI
   const [step] = await withTaughtWordings({
     languages: row.lesson,
     lessonIds: [row.lessonId],
-    steps: await loadPlayableSteps({ lesson: row.lesson, rows: [row] }),
+    steps: await loadPlayableSteps({ lesson: row.lesson, metBefore: covered, rows: [row] }),
     userId,
   });
 

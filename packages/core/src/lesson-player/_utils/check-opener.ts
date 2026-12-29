@@ -55,7 +55,7 @@ export async function checkOpener({
     userId,
   });
 
-  const loaded = await loadStepToCheck({ row, saved, userId });
+  const loaded = await loadStepToCheck({ covered: true, row, saved, userId });
 
   if ("outcome" in loaded) {
     return loaded.outcome;

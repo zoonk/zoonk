@@ -187,10 +187,13 @@ async function checkUnavailableVocabulary({
 }
 
 export async function loadStepToCheck({
+  covered,
   row,
   saved,
   userId,
 }: {
+  /** The line was asked from memory, so its screen has the tiles it's built from. */
+  covered: boolean;
   row: NonNullable<Awaited<ReturnType<typeof findPlayableStepRow>>>;
   saved: Parameters<typeof checkSaved>[0]["saved"] | null;
   userId: string;
@@ -198,7 +201,7 @@ export async function loadStepToCheck({
   const [step] = await withTaughtWordings({
     languages: row.lesson,
     lessonIds: [row.lessonId],
-    steps: await loadPlayableSteps({ lesson: row.lesson, rows: [row] }),
+    steps: await loadPlayableSteps({ lesson: row.lesson, metBefore: covered, rows: [row] }),
     userId,
   });
 
