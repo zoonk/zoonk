@@ -124,14 +124,17 @@ struct TeacherDay: View {
       firstTest == nil, !hasMore
     {
       Section {
-        Text(
-          today.hasClasses
-            ? LocalizedStringResource("No classes coming up", table: "Today")
-            : LocalizedStringResource("Nothing waiting for you", table: "Today")
-        )
-        .typeStyle(.body)
-        .foregroundStyle(.mutedForeground)
-        .listBlock()
+        if today.hasClasses || isOffline {
+          Text("No classes coming up", tableName: "Today")
+            .typeStyle(.body)
+            .foregroundStyle(.mutedForeground)
+            .listBlock()
+        } else {
+          // With no class of theirs and no day to draw, what waits for them is on the web's Today.
+          WebPageRow(
+            words: Text("The whole school", tableName: "Today"), symbol: "building.columns",
+            page: WebAddress.school("today"))
+        }
       }
     }
 

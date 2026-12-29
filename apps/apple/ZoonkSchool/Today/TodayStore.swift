@@ -50,6 +50,9 @@ final class TodayStore {
   let town: Resource<TownToday>
   /// One of its schools, by that school.
   let townSchools: SchoolReads<String, SeenTownSchool>
+  /// A school's day by class, by that school. Whoever has only some of its classes is told there's
+  /// none.
+  let schools: SchoolReads<String, SchoolToday>
   let student: Resource<StudentToday>
   let family: Resource<FamilyToday>
 
@@ -77,6 +80,10 @@ final class TodayStore {
     }
     townSchools = SchoolReads(client, cache, domains: [.today]) {
       try await $0.openTownSchool(body: .json(.init(schoolId: $1))).ok.body.json.data
+    }
+    // What this device takes of a class's attendance changes it too.
+    schools = SchoolReads(client, cache, domains: [.today, .classes], maxAge: fresh) {
+      try await $0.seeSchoolDay(body: .json(.init(schoolId: $1))).ok.body.json.data
     }
     student = cache.resource(audience: .signedIn, domains: [.today], maxAge: fresh) { session in
       let day = try await client.ask(session) {

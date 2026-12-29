@@ -176,7 +176,6 @@
     "Nothing coming up" : {
       "comment" : "On a student's Today when no test or school event is near."
     },
-    "Nothing waiting for you" : {},
     "Open" : {
       "comment" : "[open-action] Opens what waits for someone."
     },
@@ -240,7 +239,16 @@
     },
     "Week" : {
       "comment" : "A teacher's classes of one week."
-    }
+    },
+    "Class or student" : {},
+    "Classes" : {
+      "comment" : "The groups of students a school teaches."
+    },
+    "Nobody by that name" : {},
+    "Not here" : {
+      "comment" : "Students who aren't at school today."
+    },
+    "The whole school" : {}
   },
   "version" : "1.0"
 }

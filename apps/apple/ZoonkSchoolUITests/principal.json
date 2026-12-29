@@ -1,0 +1,479 @@
+{
+  "door": "account",
+  "now": "2026-12-28T23:57:10Z",
+  "answers": [
+    {
+      "operation": "whoAmI",
+      "body": {
+        "data": {
+          "accountId": "01a2bf15-41d2-7e8d-9e92-c1330b46622f",
+          "buddy": null,
+          "email": "dana@zoonk.test",
+          "kind": "adult",
+          "name": "Dana Cole",
+          "schools": [
+            {
+              "areas": {
+                "asks": "change",
+                "attendance": "change",
+                "care": "change",
+                "classes": "change",
+                "contacts": "change",
+                "custody": "change",
+                "exports": "change",
+                "health": "change",
+                "history": "see",
+                "keys": "change",
+                "learning": "see",
+                "marks": "change",
+                "messages": "change",
+                "money": "change",
+                "notes": "change",
+                "people": "change",
+                "results": "change",
+                "roles": "change",
+                "rounds": "change",
+                "settings": "change",
+                "teaching": "change",
+                "work": "change"
+              },
+              "color": "#1d4ed8",
+              "crestUrl": null,
+              "hasLessons": true,
+              "id": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
+              "isFamily": false,
+              "keepsRecords": true,
+              "kind": "school",
+              "name": "Riverbend School",
+              "personId": "a6f20b52-03f1-7c33-89b5-84f9fa94cb89",
+              "place": "US-OR",
+              "roles": [{ "name": null, "role": "principal" }],
+              "timeZone": "America/Los_Angeles"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "operation": "listToday",
+      "body": {
+        "data": {
+          "asOf": "2026-12-28T23:57:10.114Z",
+          "fixedTests": [],
+          "hasClasses": false,
+          "meetings": [],
+          "newcomers": [],
+          "next": null,
+          "roundTests": [],
+          "schools": [],
+          "toCheck": [],
+          "untaken": []
+        }
+      }
+    },
+    {
+      "operation": "openKeptDay",
+      "body": {
+        "data": {
+          "personIds": ["a6f20b52-03f1-7c33-89b5-84f9fa94cb89"],
+          "rolls": [],
+          "today": {
+            "asOf": "2026-12-28T23:57:10.136Z",
+            "fixedTests": [],
+            "hasClasses": false,
+            "meetings": [],
+            "newcomers": [],
+            "next": null,
+            "roundTests": [],
+            "schools": [],
+            "toCheck": [],
+            "untaken": []
+          }
+        }
+      }
+    },
+    {
+      "operation": "seeSchoolDay",
+      "sent": { "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360" },
+      "body": {
+        "data": {
+          "asOf": "2026-12-28T23:57:10.150Z",
+          "came": { "here": 29, "of": 31 },
+          "classes": [
+            {
+              "came": null,
+              "id": "fd0b6aa2-dd50-7d37-881a-c3025f397f49",
+              "missing": [],
+              "name": "1A",
+              "untaken": [
+                { "lateAt": "2026-12-28T17:10:00.000Z", "slot": 1, "teacher": "June Abbott" }
+              ]
+            },
+            {
+              "came": null,
+              "id": "cf8f309a-95c8-7f43-8061-3844d4cf3398",
+              "missing": [],
+              "name": "1B",
+              "untaken": [
+                { "lateAt": "2026-12-28T17:10:00.000Z", "slot": 1, "teacher": "Hope Adler" }
+              ]
+            },
+            {
+              "came": { "here": 24, "of": 26 },
+              "id": "f5e62574-9725-7d10-8fa2-933f6fc5af08",
+              "missing": [
+                { "id": "77d1ce20-4aa7-723e-8ae5-d682ec7e74ec", "name": "Freya Holm" },
+                { "id": "0a711389-646f-7db9-857c-c924822f109e", "name": "Omar Saleh" }
+              ],
+              "name": "6A",
+              "untaken": []
+            },
+            {
+              "came": { "here": 5, "of": 5 },
+              "id": "0cfaf191-7fa1-7844-8e7d-f38e1bd4c2bd",
+              "missing": [],
+              "name": "7B",
+              "untaken": []
+            }
+          ],
+          "day": "2026-12-28",
+          "today": "2026-12-28"
+        }
+      }
+    },
+    {
+      "operation": "seeRoll",
+      "sent": { "classId": "fd0b6aa2-dd50-7d37-881a-c3025f397f49", "day": "2026-12-28", "slot": 1 },
+      "body": {
+        "data": {
+          "canChange": true,
+          "classId": "fd0b6aa2-dd50-7d37-881a-c3025f397f49",
+          "className": "1A",
+          "codes": [
+            {
+              "key": "unexcused",
+              "label": { "en": "Absent", "es": "Falta" },
+              "meaning": "unexcused",
+              "short": "A"
+            },
+            {
+              "key": "excused",
+              "label": { "en": "Excused", "es": "Falta justificada" },
+              "meaning": "excused",
+              "short": "E"
+            },
+            {
+              "key": "tardy",
+              "label": { "en": "Tardy", "es": "Llegó tarde" },
+              "meaning": "late",
+              "short": "T"
+            },
+            {
+              "key": "not-expected",
+              "label": { "en": "Not expected", "es": "No le tocaba venir" },
+              "meaning": "notExpected",
+              "short": "N"
+            }
+          ],
+          "day": "2026-12-28",
+          "every": "day",
+          "hasCards": false,
+          "isOpen": true,
+          "languages": ["en"],
+          "revision": 0,
+          "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
+          "seenBy": "a6f20b52-03f1-7c33-89b5-84f9fa94cb89",
+          "slot": {
+            "classSubjectId": null,
+            "isTaken": false,
+            "slot": 1,
+            "starts": null,
+            "subjectName": null
+          },
+          "slots": [
+            {
+              "classSubjectId": null,
+              "isTaken": false,
+              "slot": 1,
+              "starts": null,
+              "subjectName": null
+            }
+          ],
+          "students": [
+            {
+              "alerts": [],
+              "code": null,
+              "enrollmentId": "2cdc296d-b735-7b53-8aae-1b137ae0cef3",
+              "found": null,
+              "name": { "full": "Arlo Finch", "initials": "AF", "kept": "Arlo", "short": "Arlo" },
+              "number": 1,
+              "personId": "2372a488-1892-791a-86e4-bbc5e6a71d00",
+              "told": null
+            },
+            {
+              "alerts": [],
+              "code": null,
+              "enrollmentId": "6db6dfdf-cbab-703f-8fcd-40f5284033d7",
+              "found": null,
+              "name": { "full": "Tess Hale", "initials": "TH", "kept": "Tess", "short": "Tess" },
+              "number": 5,
+              "personId": "8b5a7ff1-8620-76c6-8624-a16137b49b6a",
+              "told": null
+            },
+            {
+              "alerts": [],
+              "code": null,
+              "enrollmentId": "b9914b1e-034d-7a5a-8436-6a3b9a4a7804",
+              "found": null,
+              "name": { "full": "Kofi Mensah", "initials": "KM", "kept": "Kofi", "short": "Kofi" },
+              "number": 3,
+              "personId": "e95a91ad-1c83-73c8-86c5-c6aa1f78911f",
+              "told": null
+            },
+            {
+              "alerts": [],
+              "code": null,
+              "enrollmentId": "4ee0c876-1023-7206-8d42-b3f9d929b865",
+              "found": null,
+              "name": { "full": "Lila Novak", "initials": "LN", "kept": "Lila", "short": "Lila" },
+              "number": 4,
+              "personId": "e7d498b9-8e69-7fa1-8b54-393da112f732",
+              "told": null
+            },
+            {
+              "alerts": [],
+              "code": null,
+              "enrollmentId": "84ccc0cf-03b6-7d7d-8d4d-4547e6feae03",
+              "found": null,
+              "name": { "full": "Bea Santos", "initials": "BS", "kept": "Bea", "short": "Bea" },
+              "number": 2,
+              "personId": "7295115b-459d-71d0-8c69-05142edf6b33",
+              "told": null
+            }
+          ],
+          "takenBy": null,
+          "today": "2026-12-28",
+          "yearStarts": "2026-08-24"
+        }
+      }
+    },
+    {
+      "operation": "seePerson",
+      "sent": { "personId": "77d1ce20-4aa7-723e-8ae5-d682ec7e74ec" },
+      "body": {
+        "data": {
+          "birthDate": null,
+          "calledName": null,
+          "children": [],
+          "enrollments": [
+            {
+              "classId": "f5e62574-9725-7d10-8fa2-933f6fc5af08",
+              "className": "6A",
+              "endsOn": null,
+              "gradeKey": "6",
+              "grades": [{ "key": "6", "name": { "en": "Grade 6", "es": "6.º grado" } }],
+              "id": "cf104fda-c07b-7511-835f-401efe58bcb1",
+              "kind": "main",
+              "number": 19,
+              "startsOn": "2026-08-24",
+              "whyEnded": null
+            }
+          ],
+          "familyName": "Holm",
+          "givenName": "Freya",
+          "hasFamilies": true,
+          "hasLeft": false,
+          "id": "77d1ce20-4aa7-723e-8ae5-d682ec7e74ec",
+          "isJoinedTo": null,
+          "jobs": [],
+          "joined": [],
+          "keepsRecords": true,
+          "languages": [],
+          "name": "Freya Holm",
+          "numbers": [],
+          "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
+          "student": {
+            "alerts": [],
+            "classes": [{ "id": "f5e62574-9725-7d10-8fa2-933f6fc5af08", "name": "6A" }],
+            "hears": [],
+            "may": {
+              "seeAttendance": true,
+              "seeFamily": true,
+              "seeLearning": true,
+              "seeNotes": true,
+              "writeNotes": true
+            },
+            "name": { "full": "Freya Holm", "initials": "FH", "kept": "Freya", "short": "Freya" }
+          }
+        }
+      }
+    },
+    {
+      "operation": "seeStudentLearning",
+      "sent": { "personId": "77d1ce20-4aa7-723e-8ae5-d682ec7e74ec" },
+      "body": { "data": { "languages": ["en"], "subjects": [] } }
+    },
+    {
+      "operation": "seeWritingRoad",
+      "sent": { "personId": "77d1ce20-4aa7-723e-8ae5-d682ec7e74ec" },
+      "body": { "data": null }
+    },
+    {
+      "operation": "seeStudentDays",
+      "sent": { "personId": "77d1ce20-4aa7-723e-8ae5-d682ec7e74ec" },
+      "body": {
+        "data": {
+          "days": [
+            { "date": "2026-08-24", "state": "notTaken" },
+            { "date": "2026-08-25", "state": "notTaken" },
+            { "date": "2026-08-26", "state": "notTaken" },
+            { "date": "2026-08-27", "state": "notTaken" },
+            { "date": "2026-08-28", "state": "notTaken" },
+            { "date": "2026-08-31", "state": "notTaken" },
+            { "date": "2026-09-01", "state": "notTaken" },
+            { "date": "2026-09-02", "state": "notTaken" },
+            { "date": "2026-09-03", "state": "notTaken" },
+            { "date": "2026-09-04", "state": "notTaken" },
+            { "date": "2026-09-08", "state": "notTaken" },
+            { "date": "2026-09-09", "state": "notTaken" },
+            { "date": "2026-09-10", "state": "notTaken" },
+            { "date": "2026-09-11", "state": "notTaken" },
+            { "date": "2026-09-14", "state": "notTaken" },
+            { "date": "2026-09-15", "state": "notTaken" },
+            { "date": "2026-09-16", "state": "notTaken" },
+            { "date": "2026-09-17", "state": "notTaken" },
+            { "date": "2026-09-18", "state": "notTaken" },
+            { "date": "2026-09-21", "state": "notTaken" },
+            { "date": "2026-09-22", "state": "notTaken" },
+            { "date": "2026-09-23", "state": "notTaken" },
+            { "date": "2026-09-24", "state": "notTaken" },
+            { "date": "2026-09-25", "state": "notTaken" },
+            { "date": "2026-09-28", "state": "notTaken" },
+            { "date": "2026-09-29", "state": "notTaken" },
+            { "date": "2026-09-30", "state": "notTaken" },
+            { "date": "2026-10-01", "state": "notTaken" },
+            { "date": "2026-10-02", "state": "notTaken" },
+            { "date": "2026-10-05", "state": "notTaken" },
+            { "date": "2026-10-06", "state": "notTaken" },
+            { "date": "2026-10-07", "state": "notTaken" },
+            { "date": "2026-10-08", "state": "notTaken" },
+            { "date": "2026-10-09", "state": "notTaken" },
+            { "date": "2026-10-13", "state": "notTaken" },
+            { "date": "2026-10-14", "state": "notTaken" },
+            { "date": "2026-10-15", "state": "notTaken" },
+            { "date": "2026-10-16", "state": "notTaken" },
+            { "date": "2026-10-19", "state": "notTaken" },
+            { "date": "2026-10-20", "state": "notTaken" },
+            { "date": "2026-10-21", "state": "notTaken" },
+            { "date": "2026-10-22", "state": "notTaken" },
+            { "date": "2026-10-23", "state": "notTaken" },
+            { "date": "2026-10-26", "state": "notTaken" },
+            { "date": "2026-10-27", "state": "notTaken" },
+            { "date": "2026-10-28", "state": "notTaken" },
+            { "date": "2026-10-29", "state": "notTaken" },
+            { "date": "2026-10-30", "state": "notTaken" },
+            { "date": "2026-11-02", "state": "notTaken" },
+            { "date": "2026-11-03", "state": "notTaken" },
+            { "date": "2026-11-04", "state": "notTaken" },
+            { "date": "2026-11-05", "state": "notTaken" },
+            { "date": "2026-11-06", "state": "notTaken" },
+            { "date": "2026-11-09", "state": "notTaken" },
+            { "date": "2026-11-10", "state": "notTaken" },
+            { "date": "2026-11-12", "state": "notTaken" },
+            { "date": "2026-11-13", "state": "notTaken" },
+            { "date": "2026-11-16", "state": "notTaken" },
+            { "date": "2026-11-17", "state": "notTaken" },
+            { "date": "2026-11-18", "state": "notTaken" },
+            { "date": "2026-11-19", "state": "notTaken" },
+            { "date": "2026-11-20", "state": "notTaken" },
+            { "date": "2026-11-23", "state": "notTaken" },
+            { "date": "2026-11-24", "state": "notTaken" },
+            { "date": "2026-11-25", "state": "notTaken" },
+            { "date": "2026-11-27", "state": "notTaken" },
+            { "date": "2026-11-30", "state": "notTaken" },
+            { "date": "2026-12-01", "state": "notTaken" },
+            { "date": "2026-12-02", "state": "notTaken" },
+            { "date": "2026-12-03", "state": "notTaken" },
+            { "date": "2026-12-04", "state": "notTaken" },
+            { "date": "2026-12-07", "state": "here" },
+            { "date": "2026-12-08", "state": "here" },
+            { "date": "2026-12-09", "state": "here" },
+            { "date": "2026-12-10", "state": "here" },
+            { "date": "2026-12-11", "state": "here" },
+            { "date": "2026-12-14", "state": "late" },
+            { "date": "2026-12-15", "state": "here" },
+            { "date": "2026-12-16", "state": "here" },
+            { "date": "2026-12-17", "state": "here" },
+            { "date": "2026-12-18", "state": "here" },
+            { "date": "2026-12-21", "state": "here" },
+            { "date": "2026-12-22", "state": "here" },
+            { "date": "2026-12-23", "state": "here" },
+            { "date": "2026-12-24", "state": "here" },
+            { "date": "2026-12-28", "state": "away" },
+            { "date": "2026-12-29", "state": "ahead" },
+            { "date": "2026-12-30", "state": "ahead" },
+            { "date": "2026-12-31", "state": "ahead" },
+            { "date": "2027-01-04", "state": "ahead" },
+            { "date": "2027-01-05", "state": "ahead" },
+            { "date": "2027-01-06", "state": "ahead" },
+            { "date": "2027-01-07", "state": "ahead" },
+            { "date": "2027-01-08", "state": "ahead" },
+            { "date": "2027-01-11", "state": "ahead" },
+            { "date": "2027-01-12", "state": "ahead" },
+            { "date": "2027-01-13", "state": "ahead" },
+            { "date": "2027-01-14", "state": "ahead" }
+          ],
+          "languages": ["en"],
+          "term": { "en": "Semester 1", "es": "Semestre 1" }
+        }
+      }
+    },
+    {
+      "operation": "seeNotes",
+      "sent": { "personId": "77d1ce20-4aa7-723e-8ae5-d682ec7e74ec" },
+      "body": {
+        "data": {
+          "hasFamilies": true,
+          "kinds": [
+            { "isSerious": false, "key": "helped", "name": null },
+            { "isSerious": false, "key": "workedHard", "name": null },
+            { "isSerious": false, "key": "onThePhone", "name": null },
+            { "isSerious": true, "key": "hurtSomeone", "name": null },
+            { "isSerious": false, "key": "leftTheRoom", "name": null },
+            { "isSerious": false, "key": "talkedWithFamily", "name": null },
+            { "isSerious": false, "key": "goodToKnow", "name": null }
+          ],
+          "notes": [],
+          "today": "2026-12-28"
+        }
+      }
+    },
+    {
+      "operation": "seeStudentFamily",
+      "sent": { "personId": "77d1ce20-4aa7-723e-8ae5-d682ec7e74ec" },
+      "body": { "data": [] }
+    },
+    {
+      "operation": "listTalks",
+      "body": {
+        "data": [
+          {
+            "at": "2026-12-27T23:56:13.604Z",
+            "audience": null,
+            "childIds": ["399a0647-5594-7eb8-8dc5-f5b20d432ea1"],
+            "children": ["Ava"],
+            "id": "94e02acc-50b1-7055-817b-5bd5850433fd",
+            "initials": "JM",
+            "isMine": true,
+            "isNew": false,
+            "language": "en",
+            "name": "Jill Moss",
+            "schoolId": "6b44a6cc-c9fb-7337-8cfb-eed2b836a360",
+            "withId": "cca04820-ee78-72b6-8d77-11aa12362e11",
+            "words": "Yes, both of them can come. The library is open until 5."
+          }
+        ]
+      }
+    }
+  ]
+}

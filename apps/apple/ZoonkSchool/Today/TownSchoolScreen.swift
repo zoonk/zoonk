@@ -181,7 +181,7 @@ private struct ClassRow: View {
       one.name, descriptionFacts: [grades, one.students.map(students) ?? ""].filter { !$0.isEmpty }
     ) {
     } trailing: {
-      if let came = one.here?.value1 { DayDetail(words: came.words) }
+      if let came = one.here?.value1 { CameToday(came: came) }
     }
   }
 }
