@@ -1,8 +1,17 @@
 import { type PathItem } from "../../plans/path/path-item";
-import { type PathBlock, isOnlyPathLesson } from "../../plans/path/path-stages";
+import { isOnlyPathLesson } from "../../plans/path/path-stages";
+import { type Stage } from "../../plans/path/stages";
 
-export function getShownBlock({ closer, lessons }: PathBlock<PathItem>): PathBlock<PathItem> {
-  return { closer, lessons: lessons.filter((item) => item.status !== "skipped") };
+/** What Today shows at once: a stage's lessons, without the skipped ones, and what closes them. */
+export function getShownBlock({
+  closer,
+  lessons,
+  practice,
+}: Pick<Stage<PathItem>, "closer" | "lessons" | "practice">) {
+  return {
+    closers: [practice, closer].filter((item) => item !== null),
+    lessons: lessons.filter((item) => item.status !== "skipped"),
+  };
 }
 
 export function canSkipLesson({

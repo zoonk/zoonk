@@ -51,7 +51,7 @@ export function getStopMission(stop: Pick<GoalStop, "kind">): MissionKind | null
   return stop.kind === "mistakes" ? null : STOP_MISSIONS[stop.kind];
 }
 
-/** The learner's stage, once its last lessons are left: one or two of them, all theirs to start. */
+/** The learner's stage once its last one or two lessons are left, never a whole one. */
 function findStageMission({
   items,
   stops,
@@ -61,7 +61,8 @@ function findStageMission({
 }): MissionPick | null {
   const offered = new Set(stops.flatMap((stop) => stop.lessonId ?? []));
   const stage = listStages(items).find(({ state }) => state === "current");
-  const left = stage?.lessons.filter(({ status }) => status === "todo") ?? [];
+  const lessons = stage?.lessons ?? [];
+  const left = lessons.filter(({ status }) => status === "todo");
 
   const lessonIds = left.flatMap(({ lessonId }) =>
     lessonId && offered.has(lessonId) ? lessonId : [],
@@ -69,6 +70,7 @@ function findStageMission({
 
   return lessonIds.length > 0 &&
     lessonIds.length === left.length &&
+    left.length < lessons.length &&
     left.length <= MAX_STAGE_LESSONS
     ? { anchor: { lessonIds }, kind: "finishChapter", total: lessonIds.length }
     : null;

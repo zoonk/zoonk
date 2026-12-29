@@ -107,19 +107,20 @@ export function toLessonStop({
 export function toCloserStop({
   callMinutes,
   characterName,
-  closes,
   item,
   kind,
   line,
+  stageNumber,
   ...work
 }: Work & {
   callMinutes: number | null;
   characterName: string | null;
-  closes: GoalStop["closes"];
   item: PathItem;
   kind: Extract<StopKind, "call" | "practice" | "trickster">;
   /** A call's situation. */
   line: string | null;
+  /** The stage it follows. */
+  stageNumber: number | null;
 }): GoalStop {
   const status = ITEM_STATUS[item.status];
   const over = status === "done" || status === "known";
@@ -130,14 +131,14 @@ export function toCloserStop({
     ...(over ? { answeredShare: 1, status } : { status, ...toWorkFields(work, questions) }),
     canSkip: canSkipCloser(item),
     characterName: kind === "call" ? characterName : null,
-    closes,
+    closes: "stage",
     key: item.key,
     kind,
     line,
     minutes: kind === "call" ? (work.block?.estimatedMinutes ?? callMinutes) : null,
     planItemId: item.id,
     questions,
-    stage: kind === "trickster" ? item.stage : null,
+    stage: kind === "trickster" ? stageNumber : null,
   };
 }
 

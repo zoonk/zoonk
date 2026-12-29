@@ -58,48 +58,48 @@ async function readProgress(goalId: string) {
   return read.status === "ready" ? read.learn.progress : null;
 }
 
-/** Nine lessons in stages of three, with the Trickster after the last. */
+/** Nine lessons in stages of two, four and three, with the Trickster after the last. */
 describe("a stage's end", () => {
   it("plays with the stage's last lesson, and tells the same story after the learner went on", async () => {
     freezeClock(PATH_NOW);
     const fixture = await pathGoalFixture({ goal: { displayName: "Stock market" } });
-    await settleLessons(fixture, [0]);
+    await settleLessons(fixture, [0, 1, 2, 3]);
 
-    const middle = await study(fixture, 1);
+    const middle = await study(fixture, 4);
 
     expect(findEnd(middle.beats)).toBeNull();
 
     expect(middle.beats[0]).toMatchObject({
-      stage: { before: 1, goalLessonsDone: 2, lessonsDone: 2, lessonsTotal: 3, number: 1 },
+      stage: { before: 2, goalLessonsDone: 5, lessonsDone: 3, lessonsTotal: 4, number: 2 },
     });
 
-    const last = await study(fixture, 2);
+    const last = await study(fixture, 5);
     const end = findEnd(last.beats);
 
     expect(end).toMatchObject({
-      lessonsDone: 3,
+      lessonsDone: 4,
       nextKind: "lesson",
       stage: {
         goal: {
-          after: 3 / 9,
-          before: 0,
+          after: 6 / 9,
+          before: 2 / 9,
           displayName: "Stock market",
           kind: fixture.goal.kind,
           level: null,
         },
-        number: 1,
+        number: 2,
         road: {
-          current: { number: 2 },
-          stages: [{ state: "done" }, { state: "current" }, { state: "todo" }],
+          current: { number: 3 },
+          stages: [{ state: "done" }, { state: "done" }, { state: "current" }],
           total: 3,
         },
       },
       title: "How shares work",
     });
 
-    await expect(readProgress(fixture.goal.id)).resolves.toMatchObject({ value: 3 / 9 });
+    await expect(readProgress(fixture.goal.id)).resolves.toMatchObject({ value: 6 / 9 });
 
-    await study(fixture, 3);
+    await study(fixture, 6);
 
     expect(findEnd(await last.readBeats())).toStrictEqual(end);
   });
@@ -142,25 +142,25 @@ describe("a stage's end", () => {
   it("keeps the learner's own place when they studied the stage ahead of it, once each", async () => {
     freezeClock(PATH_NOW);
     const fixture = await pathGoalFixture();
-    await settleLessons(fixture, [0, 1, 3, 4]);
+    await settleLessons(fixture, [0, 2, 3, 4]);
 
     const ahead = await study(fixture, 5);
 
     expect(findEnd(ahead.beats)).toMatchObject({
-      stage: { goal: { after: 5 / 9, before: 2 / 9 }, number: 2, road: { current: { number: 1 } } },
+      stage: { goal: { after: 5 / 9, before: 1 / 9 }, number: 2, road: { current: { number: 1 } } },
     });
 
-    const behind = await study(fixture, 2);
+    const behind = await study(fixture, 1);
 
     expect(findEnd(behind.beats)).toMatchObject({
-      stage: { goal: { after: 6 / 9, before: 3 / 9 }, number: 1, road: { current: { number: 3 } } },
+      stage: { goal: { after: 6 / 9, before: 4 / 9 }, number: 1, road: { current: { number: 3 } } },
     });
   });
 
   it("plays once a skip leaves the stage with nothing to do, unless nothing was studied in it", async () => {
     freezeClock(PATH_NOW);
     const fixture = await pathGoalFixture();
-    await settleLessons(fixture, [0, 1]);
+    await settleLessons(fixture, [2, 3, 4]);
 
     const skip = (index: number) =>
       skippedStop({
@@ -168,23 +168,23 @@ describe("a stage's end", () => {
         stopKey: `lesson:${pick(fixture.lessons, index).id}`,
       });
 
-    const { story } = await skip(2);
+    const { story } = await skip(5);
 
     expect(findEnd(story?.beats ?? [])).toMatchObject({
-      lessonsDone: 2,
-      stage: { goal: { after: 2 / 8, before: 0 }, number: 1 },
+      lessonsDone: 3,
+      stage: { goal: { after: 3 / 8, before: 0 }, number: 2 },
     });
 
-    await skip(3);
-    await skip(4);
+    await skip(6);
+    await skip(7);
 
-    await expect(skip(5)).resolves.toMatchObject({ story: null });
+    await expect(skip(8)).resolves.toMatchObject({ story: null });
 
     // A skipped lesson studied later adds to its stage, which ended before.
-    const { beats } = await study(fixture, 2);
+    const { beats } = await study(fixture, 5);
 
     expect(findEnd(beats)).toBeNull();
-    expect(beats[0]).toMatchObject({ stage: { before: 2, lessonsDone: 3, number: 1 } });
+    expect(beats[0]).toMatchObject({ stage: { before: 3, lessonsDone: 4, number: 2 } });
   });
 
   it("counts a language's own level, still named once its last lesson moves the learner on", async () => {

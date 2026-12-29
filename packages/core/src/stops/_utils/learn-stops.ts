@@ -7,7 +7,6 @@ import { type PathItem } from "../../plans/path/path-item";
 import { findNextItem } from "../../plans/path/path-stages";
 import { type Stage, listNumberedStages, listStages } from "../../plans/path/stages";
 import { type GoalStop } from "../goal-next-contract";
-import { findBlockPlace } from "./current-block";
 import {
   type NextContext,
   type PathAgenda,
@@ -30,20 +29,11 @@ export type LearnStops = {
 };
 
 /** A stage's own rows: its lessons, then an instrument's set to play. What follows it isn't one. */
-export async function loadStageStops({
+export function loadStageStops({
   stage,
   ...context
 }: NextContext & { stage: Stage<PathItem> }): Promise<GoalStop[]> {
-  const [first] = stage.lessons;
-  const place = first && findBlockPlace(context.facts.items, first.key);
-
-  return place
-    ? toPathStops({
-        ...context,
-        block: { closer: stage.practice, lessons: stage.lessons },
-        stage: place.stage,
-      })
-    : [];
+  return toPathStops({ ...context, stage: { ...stage, closer: null } });
 }
 
 /** The current stage: with its closer next and no lesson left in it to show, the one before. */
@@ -71,7 +61,7 @@ async function loadCurrentStops({
   if (
     agenda.status !== "study" ||
     agenda.current.kind !== "lessons" ||
-    agenda.current.block.lessons[0]?.key !== stage.lessons[0]?.key
+    agenda.current.stage.lessons[0]?.key !== stage.lessons[0]?.key
   ) {
     return loadStageStops({ ...context, stage });
   }

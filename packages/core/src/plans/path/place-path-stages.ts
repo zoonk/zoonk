@@ -1,6 +1,5 @@
-import { isWorkFinished } from "../_utils/work-progress";
-import { type ChapterLesson, type ChapterOrder, chapterKey } from "./chapter-turns";
-import { cutPathStages } from "./cut-path-stages";
+import { type ChapterLesson, type ChapterOrder } from "./chapter-turns";
+import { type PathStage, cutPathStages } from "./cut-path-stages";
 import { type Closer, type SavedStop } from "./opening-chapters";
 import { type CloserKind, type PathItem, isCloser } from "./path-item";
 import { isStandIn } from "./plan-item-rules";
@@ -8,17 +7,12 @@ import { isStandIn } from "./plan-item-rules";
 export type BuiltLesson = PathItem & Pick<ChapterLesson, "courseLevel" | "round">;
 
 type CutLesson = BuiltLesson & { offset?: number };
-type CutBlock = ReturnType<typeof cutPathStages<CutLesson>>["blocks"][number];
+type CutPathStage = PathStage<CutLesson>;
 
 function toCutLesson(lesson: BuiltLesson): CutLesson {
   return isStandIn(lesson)
     ? { ...lesson, lessons: lesson.lessons ?? 1, offset: lesson.facts?.offset }
     : { ...lesson, lessons: null };
-}
-
-/** A closer from before stages: it's matched to its new place by the lesson it came after. */
-function isUnplaced(item: PathItem): boolean {
-  return isCloser(item) && !item.facts?.firstLessonKey;
 }
 
 function toSavedStops({
@@ -34,13 +28,13 @@ function toSavedStops({
 }): SavedStop[] {
   return saved.flatMap((item): SavedStop[] => {
     const started = item.id !== null && startedItemIds.has(item.id);
-    const { key, stage, status } = item;
+    const { key, stageId, status } = item;
 
     if (isCloser(item)) {
       const firstLessonKey = item.facts?.firstLessonKey;
 
       return firstLessonKey
-        ? [{ firstLessonKey, key, kind: item.kind, stage, started, status }]
+        ? [{ firstLessonKey, key, kind: item.kind, stageId, started, status }]
         : [];
     }
 
@@ -51,141 +45,17 @@ function toSavedStops({
   });
 }
 
-function findAnchor({
-  index,
-  placed,
-  saved,
-}: {
-  index: number;
-  placed: ReadonlyMap<string, CutBlock>;
-  saved: readonly PathItem[];
-}): CutBlock | undefined {
-  const before = saved.slice(0, index).findLast((item) => !isCloser(item) && placed.has(item.key));
-  return before && placed.get(before.key);
-}
-
-/** Of the closers from before stages that land on one end, the one still owed decides it. */
-function settleLanded(landed: readonly PathItem[]): PathItem | undefined {
-  return (
-    landed.find((item) => item.status === "todo") ??
-    landed.find((item) => item.status === "skipped") ??
-    landed.at(-1)
-  );
-}
-
-/**
- * Where each closer from before stages went: a fight to the end of the stage that holds the last
- * lesson before it, a call to its unit's end. Two fights that land on one stage leave it won only
- * when both were.
- */
-function placeOldClosers({
-  blocks,
-  saved,
-}: {
-  blocks: readonly CutBlock[];
-  saved: readonly PathItem[];
-}): Map<string, PathItem> {
-  const placed = new Map(blocks.flatMap((block) => block.items.map((item) => [item.key, block])));
-
-  const landed = saved.flatMap((item, index) => {
-    const anchor = isUnplaced(item) ? findAnchor({ index, placed, saved }) : undefined;
-    const unit = anchor?.items[0] && chapterKey(anchor.items[0]);
-
-    const end = blocks.findLast(({ closer, items, stage }) =>
-      closer?.kind === "boss"
-        ? anchor && stage === anchor.stage
-        : closer?.kind === "checkpoint" && items[0] && chapterKey(items[0]) === unit,
-    )?.closer;
-
-    const studiedPast = saved
-      .slice(index)
-      .some((later) => !isCloser(later) && isWorkFinished(later.status));
-
-    // A unit studied past its call long ago isn't asked for again.
-    const status =
-      end?.kind === "checkpoint" && item.status === "todo" && studiedPast
-        ? end.status
-        : item.status;
-
-    return end ? [{ item: { ...item, status }, key: end.key }] : [];
-  });
-
-  return new Map(
-    [...Map.groupBy(landed, ({ key }) => key)].flatMap(([key, own]) => {
-      const item = settleLanded(own.map((row) => row.item));
-      return item ? [[key, item] as const] : [];
-    }),
-  );
-}
-
-/** The fight from before stages that covered each lesson: the first one saved after it. */
-function listCoveringFights(saved: readonly PathItem[]): Map<string, PathItem> {
-  const covering = new Map<string, PathItem>();
-  const waiting: string[] = [];
-
-  for (const item of saved) {
-    if (!isCloser(item)) {
-      waiting.push(item.key);
-    } else if (item.kind === "boss" && isUnplaced(item)) {
-      for (const key of waiting.splice(0)) {
-        covering.set(key, item);
-      }
-    }
-  }
-
-  return covering;
-}
-
-/**
- * A stage cut from studied lessons that a fight from before stages covered, and that no old fight
- * landed on, takes that fight's result: won when every fight covering it was, and otherwise put
- * off, open to win, rather than sent back to.
- */
-function coverNewFights({
-  blocks,
-  landed,
-  saved,
-}: {
-  blocks: readonly CutBlock[];
-  landed: ReadonlyMap<string, PathItem>;
-  saved: readonly PathItem[];
-}): [string, PathItem][] {
-  const covering = listCoveringFights(saved);
-
-  return [...Map.groupBy(blocks, (block) => block.stage)].flatMap(([, own]) => {
-    const end = own.at(-1)?.closer;
-    const lessons = own.flatMap((block) => block.items);
-    const fights = [...new Set(lessons.flatMap((lesson) => covering.get(lesson.key) ?? []))];
-    const last = fights.at(-1);
-
-    if (
-      !last ||
-      end?.kind !== "boss" ||
-      landed.has(end.key) ||
-      lessons.some((lesson) => lesson.status === "todo") ||
-      !lessons.some((lesson) => lesson.status === "done")
-    ) {
-      return [];
-    }
-
-    const won = fights.every((fight) => isWorkFinished(fight.status));
-    const status = won ? "done" : "skipped";
-
-    return [[end.key, { ...last, completedAt: won ? last.completedAt : null, id: null, status }]];
-  });
-}
-
 function toCloserItem({
   chapterId,
   closer,
   previous,
-  stage,
+  stageId,
   unitCallMinutes,
 }: {
   chapterId: string | null;
   closer: Closer;
   previous: PathItem | undefined;
-  stage: number | null;
+  stageId: number | null;
   unitCallMinutes: number | undefined;
 }): PathItem {
   const { firstLessonKey, key } = closer;
@@ -205,8 +75,7 @@ function toCloserItem({
     lessonId: null,
     lessons: null,
     skillId: null,
-    stage,
-    stageId: previous?.stageId ?? null,
+    stageId,
     status: closer.status,
     title: "",
   };
@@ -215,7 +84,7 @@ function toCloserItem({
 export function placePathStages({
   lastStage = 0,
   lessons,
-  oneStage,
+  oneFight,
   openingKey,
   order,
   prerequisites,
@@ -227,7 +96,7 @@ export function placePathStages({
 }: {
   lastStage?: number;
   lessons: readonly BuiltLesson[];
-  oneStage?: boolean;
+  oneFight?: boolean;
   openingKey?: string | null;
   order: ChapterOrder;
   prerequisites: ReadonlyMap<string, readonly string[]>;
@@ -239,10 +108,10 @@ export function placePathStages({
 }): { items: PathItem[]; lastStage: number } {
   const courseLevels = lessons.some((lesson) => lesson.courseLevel !== undefined);
 
-  const { blocks, maxStage } = cutPathStages({
+  const { maxStage, stages } = cutPathStages({
     items: lessons.map((lesson) => toCutLesson(lesson)),
     maxStage: lastStage,
-    oneStage,
+    oneFight,
     openingKey,
     order,
     prerequisites,
@@ -251,33 +120,41 @@ export function placePathStages({
   });
 
   const previous = new Map(saved.map((item) => [item.key, item]));
-  const landed = placeOldClosers({ blocks, saved });
-  const oldClosers = new Map([...landed, ...coverNewFights({ blocks, landed, saved })]);
+  const carried = new Set(stages.flatMap(({ closer }) => closer?.savedKey ?? []));
 
-  const items = blocks.flatMap(({ closer, items: rows, stage }) => {
-    const old = closer && oldClosers.get(closer.key);
-
-    return [
-      ...rows.map(({ courseLevel: _level, offset, round: _round, ...row }): PathItem => ({
-        ...row,
-        facts: offset === undefined ? row.facts : { ...row.facts, offset },
-        // A topic cut into slices is several rows, and only one of them is the row it was saved as.
-        id: previous.get(row.key)?.id ?? null,
-        stage,
-      })),
-      ...(closer
-        ? [
-            toCloserItem({
-              chapterId: rows[0]?.chapterId ?? null,
-              closer: { ...closer, status: old?.status ?? closer.status },
-              previous: old ?? previous.get(closer.key),
-              stage,
-              unitCallMinutes,
-            }),
-          ]
-        : []),
-    ];
-  });
+  const items = stages.flatMap(({ closer, id: stageId, items: rows }) => [
+    ...rows.map(({ courseLevel: _level, offset, round: _round, ...row }): PathItem => ({
+      ...row,
+      facts: offset === undefined ? row.facts : { ...row.facts, offset },
+      // A topic cut into slices is several rows, and only one of them is the row it was saved as.
+      id: previous.get(row.key)?.id ?? null,
+      stageId,
+    })),
+    ...(closer
+      ? [
+          toCloserItem({
+            chapterId: rows[0]?.chapterId ?? null,
+            closer,
+            previous: findSavedCloser({ carried, closer, previous }),
+            stageId,
+            unitCallMinutes,
+          }),
+        ]
+      : []),
+  ]);
 
   return { items, lastStage: maxStage };
+}
+
+/** Its own row, unless that row went with the group it was saved in. */
+function findSavedCloser({
+  carried,
+  closer: { key, savedKey },
+  previous,
+}: {
+  carried: ReadonlySet<string>;
+  closer: NonNullable<CutPathStage["closer"]>;
+  previous: ReadonlyMap<string, PathItem>;
+}): PathItem | undefined {
+  return savedKey || !carried.has(key) ? previous.get(savedKey ?? key) : undefined;
 }

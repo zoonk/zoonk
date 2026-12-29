@@ -4,7 +4,6 @@ import { type PlanPathFields } from "../plan-path-view-contract";
 import { chapterKey } from "./chapter-turns";
 import { getSkillArea, listPassedOver } from "./graph-areas";
 import { type PathItem } from "./path-item";
-import { listPathStages } from "./path-stages";
 import { LEARN_KINDS } from "./plan-item-rules";
 import { type PlanState } from "./plan-state";
 
@@ -199,24 +198,11 @@ export function listSkipped({
 
   const path = items.filter((item) => !item.skillId || !skippedSkills.has(item.skillId));
 
-  const stages = listPathStages(path).flatMap(({ id, items: rows, number }) => {
-    const lessons = rows.filter((item) => LEARN_KINDS.has(item.kind));
-
-    return number !== null && lessons.every((item) => isLeftOut(item))
-      ? [{ id, lessons, number }]
-      : [];
-  });
-
-  const covered = new Set(stages.flatMap(({ lessons }) => lessons));
-
   return [
-    ...stages.map(({ id, lessons, number }) =>
-      toItemsEntry({ items: lessons, key: `stage:${id}`, kind: "stage", number, title: null }),
-    ),
     ...listChapterEntries({
       chapterTitles,
       items: path,
-      left: path.filter((item) => isLeftOut(item) && !covered.has(item)),
+      left: path.filter((item) => isLeftOut(item)),
     }),
     ...listSubjectEntries({ graph, settings }),
     ...listBasicEntries({ graph, prerequisites, settings }),

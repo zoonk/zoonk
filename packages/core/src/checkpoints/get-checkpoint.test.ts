@@ -60,7 +60,7 @@ describe(getCheckpoint, () => {
         result: null,
         reward: { badge: true, brainPower: BRAIN_POWER_BONUS.stageFight, glasses: "star" },
         sessionId,
-        stage: 1,
+        stage: 2,
       },
       status: "ready",
     });

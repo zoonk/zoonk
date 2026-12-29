@@ -328,7 +328,7 @@ describe("the day's Review", () => {
       goal: { kind: "exam" },
     });
 
-    const secondBlock = pick(items, 3);
+    const thirdStage = pick(items, 6);
 
     const item = foundRow(
       await db.query.items.findFirst({ where: { skillId: pick(skills, 1).id } }),
@@ -352,7 +352,7 @@ describe("the day's Review", () => {
         status: "completed",
       }),
       settleItems({
-        ids: items.flatMap((row) => (row.position < secondBlock.position ? [row.id] : [])),
+        ids: items.flatMap((row) => (row.position < thirdStage.position ? [row.id] : [])),
       }),
       db
         .update(tables.goals)
@@ -363,13 +363,13 @@ describe("the day's Review", () => {
     // The learner has no mock exams, so the all-topic test is the long task that's due.
     const test = await readNext(goal.id);
 
-    expect(test).toMatchObject({ block: { kind: "longTask" }, nextKey: "test:3", review: null });
+    expect(test).toMatchObject({ block: { kind: "longTask" }, nextKey: "test:6", review: null });
 
     await expect(
       startStop({ goalId: goal.id, stopKey: REVIEW_KEY, timeZone: PATH_ZONE }),
     ).resolves.toMatchObject({ status: "changed" });
 
-    await skipStop({ goalId: goal.id, stopKey: "test:3", timeZone: PATH_ZONE });
+    await skipStop({ goalId: goal.id, stopKey: "test:6", timeZone: PATH_ZONE });
 
     await expect(readNext(goal.id)).resolves.toMatchObject({
       block: { kind: "lessons" },

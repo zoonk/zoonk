@@ -346,8 +346,8 @@ export const planItems = pgTable(
     completedAt: timestamp("completed_at", { precision: 3 }),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     /**
-     * What names the item and isn't a column: a stand-in's offset in its skill, the lesson a closer's
-     * block starts with, a unit call's minutes.
+     * What names the item and isn't a column: a stand-in's offset in its skill, the first lesson
+     * of the stage a closer follows, a unit call's minutes.
      */
     facts: jsonb(),
     id: uuid()
@@ -363,13 +363,14 @@ export const planItems = pgTable(
     position: integer().notNull(),
     skillId: uuid("skill_id"),
     /**
-     * The stage's id in its plan, which never changes and is never given to another stage; its number
-     * on screen is its place among the stages that hold a lesson. Null outside a stage.
+     * Written for the release before `stage_id`, which reads one stage up to each closer: the `stage_id`
+     * that closer follows. Core reads it only where that release saved the path.
      */
     stage: smallint(),
     /**
-     * The stage a lesson is in or a closer follows: up to four lessons of one visit to a chapter. Its
-     * id comes from `plans.last_stage`, as `stage` does. Required once released.
+     * The stage a lesson is in or a closer follows: up to four lessons of one visit to a chapter. The id
+     * never changes or goes to another stage; its number on screen is its place among the stages that
+     * hold a lesson. Null outside a stage. Required once released.
      */
     stageId: smallint("stage_id"),
     status: planItemStatus()

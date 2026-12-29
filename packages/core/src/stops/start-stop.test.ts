@@ -45,10 +45,10 @@ describe(startStop, () => {
     ).resolves.toBe(1);
   });
 
-  it("counts lesson 1 finished on its own as its block's first stop", async () => {
+  it("counts lesson 1 finished on its own as its stage's first stop", async () => {
     freezeClock(PATH_NOW);
     const { chapters, goal, lessons } = await pathGoalFixture();
-    const [first, second, third] = lessons.map(({ id }) => `lesson:${id}`);
+    const [first, second] = lessons.map(({ id }) => `lesson:${id}`);
 
     await db
       .update(tables.goals)
@@ -64,10 +64,9 @@ describe(startStop, () => {
 
     expect(next.nextKey).toBe(second);
 
-    expect(next.block.stops.slice(0, 3).map(({ key, status }) => [key, status])).toStrictEqual([
+    expect(next.block.stops.map(({ key, status }) => [key, status])).toStrictEqual([
       [first, "done"],
       [second, "todo"],
-      [third, "todo"],
     ]);
   });
 
@@ -155,7 +154,7 @@ describe(startStop, () => {
     expect(stop).toMatchObject({ blockId: block.id, key: stopKey, status: "active" });
     expect(next.nextKey).toBe(stopKey);
 
-    expect(next.block.stops.map((shown) => shown.status)).toStrictEqual(["active", "todo", "todo"]);
+    expect(next.block.stops.map((shown) => shown.status)).toStrictEqual(["active", "todo"]);
 
     const again = await startedStop({ goalId: goal.id, stopKey });
 
@@ -360,7 +359,7 @@ describe("finishing a lesson", () => {
             end: null,
             goalLessonsDone: 1,
             lessonsDone: 1,
-            lessonsTotal: 3,
+            lessonsTotal: 2,
             number: 1,
           },
         },
@@ -378,28 +377,27 @@ describe("finishing a lesson", () => {
     expect(next.nextKey).toBe(`lesson:${lessons[1]?.id}`);
     expect(next.stage).toMatchObject({ lessonsDone: 1 });
 
-    expect(next.block.stops.map((stop) => stop.status)).toStrictEqual(["done", "todo", "todo"]);
+    expect(next.block.stops.map((stop) => stop.status)).toStrictEqual(["done", "todo"]);
   });
 
-  it("ends a block with its last lesson, and says what comes next while that is prepared", async () => {
+  it("ends a stage with its last lesson, and says what comes next while that is prepared", async () => {
     freezeClock(PATH_NOW);
     const { chapters, goal, items } = await pathGoalFixture();
-    const later = pick(items, 3);
+    const later = pick(items, 2);
 
     await db
       .update(tables.planItems)
       .set({ lessonId: null })
       .where(eq(tables.planItems.id, later.id));
 
-    const block = await studyLessons({ chapters, goalId: goal.id, indexes: [0, 1, 2] });
+    const block = await studyLessons({ chapters, goalId: goal.id, indexes: [0, 1] });
 
     expect(block.payload).toMatchObject({
       storyFacts: {
         finishedBlock: {
-          lessonsDone: 3,
+          lessonsDone: 2,
           nextKind: "lesson",
           stops: [
-            { kind: "lesson", status: "done" },
             { kind: "lesson", status: "done" },
             { kind: "lesson", status: "done" },
           ],
@@ -409,7 +407,7 @@ describe("finishing a lesson", () => {
     });
 
     await expect(getGoalNext({ goalId: goal.id })).resolves.toMatchObject({
-      next: { stage: { lessonsDone: 3 }, status: "preparing" },
+      next: { stage: { lessonsDone: 0, number: 2 }, status: "preparing" },
     });
   });
 });

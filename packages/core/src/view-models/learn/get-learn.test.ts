@@ -79,7 +79,7 @@ describe(getLearn, () => {
           { closer: null, number: 1, state: "current", title: "How shares work" },
           { closer: null, number: 2, state: "todo", title: "How shares work" },
           {
-            closer: { kind: "trickster", state: "todo", stopKey: "boss:1" },
+            closer: { kind: "trickster", state: "todo", stopKey: "boss:3" },
             number: 3,
             state: "todo",
             title: "Picking dividend payers",
@@ -87,10 +87,10 @@ describe(getLearn, () => {
         ],
         total: 3,
       },
-      stage: { lessonsDone: 1, lessonsTotal: 3, number: 1, subject: null },
+      stage: { lessonsDone: 1, lessonsTotal: 2, number: 1, subject: null },
     });
 
-    expect(view.stage?.stops.map(({ status }) => status)).toStrictEqual(["done", "todo", "todo"]);
+    expect(view.stage?.stops.map(({ status }) => status)).toStrictEqual(["done", "todo"]);
   });
 
   it("names a stage by what's in it where its chapter has more than one, with its first lesson's picture and line", async () => {
@@ -129,7 +129,7 @@ describe(getLearn, () => {
 
     const { next, road, stage } = await readLearn(fixture.goal.id);
 
-    expect(next).toMatchObject({ key: "boss:1", kind: "trickster" });
+    expect(next).toMatchObject({ key: "boss:3", kind: "trickster" });
     expect(road?.current?.number).toBe(3);
 
     expect(road?.stages.at(-1)).toMatchObject({ closer: { state: "current" }, state: "done" });
@@ -147,7 +147,7 @@ describe(getLearn, () => {
     });
 
     const lessons = fixture.items.filter(({ kind }) => kind === "lesson");
-    await settleFirst(fixture, fixture.items.indexOf(pick(lessons, 16)));
+    await settleFirst(fixture, fixture.items.indexOf(pick(lessons, 18)));
 
     const { next, road, stage } = await readLearn(fixture.goal.id);
 
@@ -194,6 +194,7 @@ describe(getGoalStages, () => {
       [1, "current"],
       [2, "todo"],
       [3, "todo"],
+      [4, "todo"],
     ]);
 
     expect(stages.at(-1)?.closer).toMatchObject({ kind: "trickster", state: "todo" });

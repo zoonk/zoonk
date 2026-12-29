@@ -5,10 +5,7 @@ import { LEARN_KINDS } from "../path/plan-item-rules";
 import { type PlanState } from "../path/plan-state";
 import { type BuiltPath, buildPath, readPathItem } from "./build-path";
 import { loadPathInputs } from "./load-path-inputs";
-
-export function hasSavedPath(inputsKey: string | null): boolean {
-  return inputsKey?.startsWith("stages:") ?? false;
-}
+import { PATH_KEY } from "./path-key";
 
 type EffectItem = Pick<BuiltPath["items"][number], "key" | "lessonId" | "lessons" | "skillId">;
 
@@ -88,11 +85,11 @@ export function pathInputsKey({
   items: BuiltPath["items"];
   state: PlanState;
 }) {
-  return `stages:${hashKeyed({
+  return `${PATH_KEY}${hashKeyed({
     aim: state.goal.aim,
     date: goal.kind === "exam" ? state.goal.targetDate : null,
     graph: state.graph,
-    items: items.map(({ completedAt: _completedAt, id: _id, stageId: _stageId, ...item }) => item),
+    items: items.map(({ completedAt: _completedAt, id: _id, ...item }) => item),
     languageFocus: state.goal.languageFocus,
     // Keep the old default in the fingerprint so unchanged saved paths keep their key.
     settings: { ...state.settings, team: null },

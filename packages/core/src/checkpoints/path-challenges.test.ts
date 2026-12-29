@@ -55,7 +55,7 @@ describe("a stage's fight opened by its plan item", () => {
       passMark: 5,
       questions: 7,
       rematch: false,
-      stage: 1,
+      stage: 3,
       status: "ready",
     });
 

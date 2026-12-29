@@ -91,7 +91,7 @@ describe(addBackToPlan, () => {
     expect(known.map((id) => one.get(id))).toStrictEqual(["testedOut", "todo", "testedOut"]);
 
     await expect(readNext(goal.id)).resolves.toMatchObject({
-      block: { stops: [{ status: "known" }, { status: "todo" }, { status: "known" }] },
+      block: { stops: [{ status: "known" }, { status: "todo" }] },
       nextKey: `lesson:${known[1]}`,
     });
 

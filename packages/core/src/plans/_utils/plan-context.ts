@@ -67,7 +67,6 @@ function toContextItem(item: SavedPlan["items"][number]): ContextPlanItem {
     lessons: item.lessons,
     position: item.position,
     skillId: item.skillId,
-    stage: item.stage,
     stageId: item.stageId,
     status: item.status,
     titleSnapshot: item.titleSnapshot,

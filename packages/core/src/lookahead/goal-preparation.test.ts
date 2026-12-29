@@ -16,7 +16,7 @@ function unwrite(lessonIds: string[]) {
 }
 
 describe(listGoalPreparation, () => {
-  it("writes the block's lessons, and two past the one being studied as the block runs out", async () => {
+  it("writes the stage's lessons, and two past the one being studied as the stage runs out", async () => {
     freezeClock(PATH_NOW);
 
     const { goal, lessons } = await pathGoalFixture({
@@ -33,8 +33,8 @@ describe(listGoalPreparation, () => {
     await unwrite(ids);
 
     await expect(prepared()).resolves.toMatchObject({
-      lessonIds: ids.slice(0, 3),
-      plannedLessonIds: ids.slice(0, 3),
+      lessonIds: ids.slice(0, 2),
+      plannedLessonIds: ids.slice(0, 2),
     });
 
     await db
@@ -53,7 +53,7 @@ describe(listGoalPreparation, () => {
     });
   });
 
-  it("asks for the outline of a topic the next blocks hold before its lessons exist", async () => {
+  it("asks for the outline of a topic the next stages hold before its lessons exist", async () => {
     freezeClock(PATH_NOW);
 
     const { goal, items, skills } = await pathGoalFixture({
@@ -84,7 +84,7 @@ describe(listGoalPreparation, () => {
     });
   });
 
-  it("gets a mock's paper written while the block before it is still open", async () => {
+  it("gets a mock's paper written while the stage before it is still open", async () => {
     freezeClock(PATH_NOW);
     const blueprint = await examBlueprintFixture();
 
@@ -94,7 +94,7 @@ describe(listGoalPreparation, () => {
 
     await subscriptionFixture({ referenceId: user.id });
 
-    await studiedLessonsFixture({ completedAt: PATH_NOW, count: 11, goalId: goal.id });
+    await studiedLessonsFixture({ completedAt: PATH_NOW, count: 12, goalId: goal.id });
 
     await expect(
       listGoalPreparation({ goalId: goal.id, userId: goal.userId }),
@@ -104,7 +104,7 @@ describe(listGoalPreparation, () => {
       .delete(tables.planItems)
       .where(matching.planItems({ plan: { goalId: goal.id }, stage: 0 }));
 
-    await studiedLessonsFixture({ completedAt: PATH_NOW, count: 12, goalId: goal.id });
+    await studiedLessonsFixture({ completedAt: PATH_NOW, count: 13, goalId: goal.id });
 
     await expect(
       listGoalPreparation({ goalId: goal.id, userId: goal.userId }),

@@ -8,7 +8,7 @@ import { holdChapterCovers } from "../brands/billing/hold-chapter-covers";
 import { PATH_NOW, pathGoalFixture } from "../stops/_test-utils/path-goal";
 import { listCoversAhead } from "./covers-ahead";
 
-const CHAPTERS = ["One", "Two", "Three", "Four", "Five"].map((title) => ({ lessons: 4, title }));
+const CHAPTERS = ["One", "Two", "Three", "Four", "Five"].map((title) => ({ lessons: 2, title }));
 
 describe(listCoversAhead, () => {
   it("writes only what a learner is about to reach, and one stage of it for a guest", async () => {

@@ -2,16 +2,16 @@ import "server-only";
 import { type TransactionClient, eq, foundRow, matching, tables } from "@zoonk/db";
 import { oweFollowUps } from "../../follow-ups/owe-follow-ups";
 import { measureLessons } from "../../plans/_utils/goal-number";
-import { isPathFinished, toPathStage } from "../../plans/path/path-stages";
-import { listStages } from "../../plans/path/stages";
+import { isPathFinished } from "../../plans/path/path-stages";
+import { listOwnRows, listStageRows, listStages, toPathStage } from "../../plans/path/stages";
 import { listPlayedLessons } from "../../playing/_utils/list-played-lessons";
 import { type StoryFacts } from "../../sessions/story-facts";
-import { type BlockPlace, findBlockPlace, listBlockItems } from "./current-block";
+import { findBlockPlace } from "./current-block";
 import { oweAnotherPreparation, owePreparation } from "./owe-preparation";
 import { loadPathFacts } from "./path-facts";
 import { getPlanInstrument } from "./plan-instrument";
 import { listSecondTakesOwed } from "./returning-lesson";
-import { type EndedStop, isOver, listStageRows, toStageBeat, toWonStages } from "./stage-end";
+import { type EndedStop, isOver, toStageBeat, toWonStages } from "./stage-end";
 
 export type FinishedStop = {
   itemId: string;
@@ -29,9 +29,7 @@ export type FinishFacts = Pick<StoryFacts, "finishedBlock" | "finishedGoalId"> &
 
 const NOTHING_FINISHED: FinishFacts = { completes: null, stage: null };
 
-type Ended = EndedStop & { place: BlockPlace };
-
-async function oweBlockEnd({ facts, goal, now, tx }: Ended & { now: Date }): Promise<void> {
+async function oweBlockEnd({ facts, goal, now, tx }: EndedStop & { now: Date }): Promise<void> {
   await owePreparation(tx, { facts, goal, now });
 
   // Nobody writes a lesson another way or finds a pattern in what a device heard.
@@ -51,26 +49,25 @@ async function oweBlockEnd({ facts, goal, now, tx }: Ended & { now: Date }): Pro
 }
 
 /**
- * What closes a block plays its lessons' sets again, so with none of them played it's passed over
+ * A set to play plays its stage's lessons' sets again, so with none of them played it's passed over
  * too. Whether it was.
  */
-async function passOverUnplayed({ facts, goal, item, place, tx }: Ended): Promise<boolean> {
-  const { closer } = place.block;
-  const replayed = closer?.key === place.stage.end?.key ? place.stage.items : place.block.lessons;
+async function passOverUnplayed({ facts, goal, item, stage, tx }: EndedStop): Promise<boolean> {
+  const { lessons, practice } = stage;
 
   const due =
     getPlanInstrument(facts) !== null &&
     item.kind === "lesson" &&
-    closer?.status === "todo" &&
-    place.block.lessons.every((row) => row.status !== "todo") &&
-    !facts.active.some(({ payload }) => payload.planItemId === closer.id);
+    practice?.status === "todo" &&
+    lessons.every((row) => row.status !== "todo") &&
+    !facts.active.some(({ payload }) => payload.planItemId === practice.id);
 
-  if (!due || !closer.id) {
+  if (!due || !practice.id) {
     return false;
   }
 
   const played = await listPlayedLessons(tx, {
-    lessonIds: replayed.flatMap((row) => row.lessonId ?? []),
+    lessonIds: lessons.flatMap((row) => row.lessonId ?? []),
     userId: goal.userId,
   });
 
@@ -82,7 +79,7 @@ async function passOverUnplayed({ facts, goal, item, place, tx }: Ended): Promis
     await tx
       .update(tables.planItems)
       .set({ status: "skipped" })
-      .where(eq(tables.planItems.id, closer.id))
+      .where(eq(tables.planItems.id, practice.id))
       .returning({ id: tables.planItems.id }),
   );
 
@@ -92,7 +89,7 @@ async function passOverUnplayed({ facts, goal, item, place, tx }: Ended): Promis
 async function loadEnded(
   tx: TransactionClient,
   { itemId, now }: Pick<FinishedStop, "itemId" | "now">,
-): Promise<Ended | null> {
+): Promise<EndedStop | null> {
   const saved = await tx.query.planItems.findFirst({
     columns: {},
     where: { id: itemId },
@@ -103,13 +100,9 @@ async function loadEnded(
   const facts = goal ? await loadPathFacts({ client: tx, goal, now }) : null;
   const item = facts?.items.find(({ id }) => id === itemId);
   const place = facts && item ? findBlockPlace(facts.items, item.key) : null;
-  const stages = facts ? listStages(facts.items) : [];
 
-  const stage =
-    item && stages.find((other) => [...listStageRows(other), other.closer].includes(item));
-
-  return goal && facts && item && place && stage
-    ? { facts, goal, item, place, stage, stages, tx }
+  return goal && facts && item && place
+    ? { facts, goal, item, stage: place.stage, stages: listStages(facts.items), tx }
     : null;
 }
 
@@ -118,11 +111,11 @@ async function loadEnded(
  * its own result.
  */
 async function toEnding(
-  ended: Ended,
+  ended: EndedStop,
   { duel, outcome, wasTodo }: Pick<FinishedStop, "outcome" | "wasTodo"> & { duel: boolean },
 ): Promise<Omit<FinishFacts, "stage">> {
   const { facts, goal, item, stage } = ended;
-  const rows = listStageRows(stage);
+  const rows = listOwnRows(stage);
 
   if (outcome === "lost") {
     return { completes: null };
@@ -159,7 +152,7 @@ export async function settleFinishedStop(
     return NOTHING_FINISHED;
   }
 
-  const { facts, goal, item, place, stage } = ended;
+  const { facts, goal, item, stage } = ended;
 
   if (facts.passedCallIds.length > 0) {
     await tx
@@ -168,14 +161,14 @@ export async function settleFinishedStop(
       .where(matching.planItems({ id: { in: facts.passedCallIds }, status: "todo" }));
   }
 
-  if (wasTodo && isOver(listBlockItems(place.block))) {
+  if (wasTodo && isOver(listStageRows(stage))) {
     await oweBlockEnd({ ...ended, now });
   } else if (goal.status === "active") {
     // A learner may stop for the day after any lesson, and their next Review asks about it.
     await oweAnotherPreparation(tx, goal);
   }
 
-  const view = toPathStage({ ...stage, end: stage.closer ?? stage.practice });
+  const view = toPathStage(stage);
   const added = Number(item.kind === "lesson" && outcome === "done");
 
   return {

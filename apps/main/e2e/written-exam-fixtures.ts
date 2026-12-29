@@ -148,7 +148,13 @@ export async function createWrittenExamGoal({ prompts = true } = {}) {
       titleSnapshot: "",
     }),
     planItemFixture({ lessonId: lesson.id, planId: plan.id, position: 2, skillId: skill.id }),
-    planItemFixture({ kind: "boss", planId: plan.id, position: 3, titleSnapshot: "" }),
+    planItemFixture({
+      facts: { firstLessonKey: `lesson:${lesson.id}` },
+      kind: "boss",
+      planId: plan.id,
+      position: 3,
+      titleSnapshot: "",
+    }),
   ]);
 
   return { items, user };

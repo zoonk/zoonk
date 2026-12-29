@@ -1,5 +1,5 @@
 import "server-only";
-import { hasSavedPath } from "../../plans/path/compute-path";
+import { hasSavedPath } from "../../plans/path/path-key";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
 import { type PathFacts, loadPathFacts } from "./path-facts";
 

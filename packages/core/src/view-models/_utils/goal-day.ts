@@ -14,19 +14,16 @@ import { toGoalUploadRequest } from "../../library/sources/goal-upload-request";
 import { listGoalChangeNotices } from "../../library/sources/source-change-notices";
 import { loadOnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-view";
 import { readPathItems } from "../../plans/path/path-items";
-import { listPathBlocks } from "../../plans/path/path-stages";
 import { toIsoDate } from "../../plans/path/plan-date";
+import { listStages } from "../../plans/path/stages";
 import { readLearnerWeek } from "../../progress/_utils/learner-week";
 import { endedOnboardingToday, toGoalMissions } from "../../sessions/missions/goal-missions";
 import { type GoalAgenda, type GoalStop } from "../../stops/goal-next-contract";
 import { loadOpenExamChoice } from "./open-exam-choice";
 
-async function hasFinishedBlock(userId: string, goalId: string): Promise<boolean> {
-  return listPathBlocks((await readPathItems(userId, goalId)) ?? []).some(
-    ({ closer, lessons }) =>
-      closer?.status !== "todo" &&
-      lessons.some((item) => item.status === "done") &&
-      lessons.every((item) => item.status !== "todo"),
+async function hasFinishedStage(userId: string, goalId: string): Promise<boolean> {
+  return listStages((await readPathItems(userId, goalId)) ?? []).some(
+    ({ lessons, state }) => state === "done" && lessons.some((item) => item.status === "done"),
   );
 }
 
@@ -104,7 +101,7 @@ export async function loadGoalDay({
       readGoalMissionPicks(userId, id, timezone),
       readLearnerWeek(userId, id, toIsoDate(today)),
       loadNotices({ goal, today }),
-      kind === "exam" ? hasFinishedBlock(userId, id) : true,
+      kind === "exam" ? hasFinishedStage(userId, id) : true,
     ]);
 
   if (!next) {

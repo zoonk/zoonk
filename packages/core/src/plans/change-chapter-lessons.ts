@@ -16,6 +16,7 @@ import { type LessonSubject, subjectsBySkill } from "./path/lesson-subject";
 import { type PathItem } from "./path/path-item";
 import { getLessonKey } from "./path/plan-units";
 import { savePathItems } from "./path/save-path-items";
+import { listStageGroups, listStageRows, listStages } from "./path/stages";
 import { unlessPlanConflict } from "./plan-conflict";
 import { refreshGoalPath } from "./refresh-goal-path";
 
@@ -39,10 +40,16 @@ function insertLessons({
       ? items.findLastIndex((item) => item.kind === "lesson" || item.kind === "chapter")
       : own;
 
-  // Added lessons are in no stage until the path is cut again, so a stage the learner started keeps
-  // only the lessons it held, and the new ones follow it in short stages of their own.
-  const stage = items[index]?.stage ?? null;
-  const end = stage === null ? index : items.findLastIndex((item) => item.stage === stage);
+  // Added lessons are in no stage until the path is cut again, so what the learner started keeps
+  // only the lessons it held, and the new ones follow it in stages of their own.
+  const group = listStageGroups(listStages(items)).find(({ stages }) =>
+    stages.some(
+      (stage) => stage.id !== null && stage.lessons.some((item) => item === items[index]),
+    ),
+  );
+
+  const last = group?.stages.flatMap((stage) => listStageRows(stage)).at(-1);
+  const end = last ? items.indexOf(last) : index;
 
   const additions = lessons.map((lesson): PathItem => ({
     chapterId,
@@ -54,7 +61,6 @@ function insertLessons({
     lessonId: lesson.id,
     lessons: null,
     skillId: null,
-    stage: null,
     stageId: null,
     status: finishes.has(lesson.id) ? "done" : "todo",
     title: lesson.title,
@@ -193,7 +199,7 @@ export async function changeChapterLessons({
   );
 
   if (result === "add" || result === "undo") {
-    // Cuts the blocks and stages again around the lessons that came or went.
+    // Cuts the stages again around the lessons that came or went.
     await refreshGoalPath({ goalId, keepsOpenUndo: true, onConflict: "yield" });
   }
 

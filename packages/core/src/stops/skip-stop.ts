@@ -15,7 +15,7 @@ import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { awardMilestonesIn, trackAwardedMilestones } from "../milestones/award-milestones";
 import { exemptKnownClosers } from "../plans/path/known-closers";
-import { isAllSkipped, isOnlyPathLesson } from "../plans/path/path-stages";
+import { isOnlyPathLesson } from "../plans/path/path-stages";
 import { pausedBlockTiming } from "../sessions/_utils/block-timing";
 import { buildSkipStory } from "../sessions/_utils/story-beats";
 import { readBlockPayload, toBlockPayload } from "../sessions/block-payload";
@@ -163,30 +163,32 @@ async function skipDaily(
 
 /**
  * Closing stops with nothing left to ask once this lesson is skipped, which a rebuilt path wouldn't
- * hold either: the block's own closer, and the stage's fight, which covers the whole stage.
+ * hold either: its stage's set to play, and the fight or the call that covers its group.
  */
 function listEmptyClosers({
   facts,
-  target: { block, item, stage },
+  target: { group, item, stage },
 }: {
   facts: PathFacts;
   target: PathTarget;
 }): string[] {
   const started = new Set(facts.active.flatMap(({ payload }) => payload.planItemId ?? []));
-  const fight = stage.end?.kind === "boss" ? stage.end : null;
 
-  return [...new Set([block.closer, fight])].flatMap((closer) => {
-    const covered = (closer?.kind === "boss" ? stage.blocks : [block]).flatMap(({ lessons }) =>
-      lessons.map((row) => (row.id === item.id ? { ...row, status: "skipped" as const } : row)),
-    );
+  const closers = [
+    { closer: stage.practice, covered: stage.lessons },
+    { closer: group.closer, covered: group.stages.flatMap((own) => own.lessons) },
+  ];
 
-    return closer?.id &&
-      closer.status === "todo" &&
-      isAllSkipped(covered) &&
-      !started.has(closer.id)
+  const empty = closers.flatMap(({ closer, covered }) =>
+    closer?.id &&
+    closer.status === "todo" &&
+    covered.every((row) => row.id === item.id || row.status === "skipped") &&
+    !started.has(closer.id)
       ? [closer.id]
-      : [];
-  });
+      : [],
+  );
+
+  return [...new Set(empty)];
 }
 
 async function skipPathStop(

@@ -94,6 +94,38 @@ function writtenContent(scope: LearnerScope, { item, lesson }: WrittenItem) {
   return { chapterId: found.chapterId, lessonId: found.id, titleSnapshot: found.title };
 }
 
+type PlacedRow = { facts: { firstLessonKey: string } | null; stageId: number | null };
+
+/**
+ * A fight the persona already won keeps the lessons it asked about, a stage for each chapter's. Core
+ * cuts the rest of the path.
+ */
+function placeFights(
+  rows: readonly { chapterId: string | null; kind: string; lessonId: string | null }[],
+): PlacedRow[] {
+  const lastFight = rows.findLastIndex((row) => row.kind === "boss");
+  const stage = { chapterId: "", firstLessonKey: "", id: 0 };
+
+  return rows.map(({ chapterId, kind, lessonId }, index) => {
+    if (index > lastFight) {
+      return { facts: null, stageId: null };
+    }
+
+    if (kind === "boss") {
+      stage.chapterId = "";
+      return { facts: { firstLessonKey: stage.firstLessonKey }, stageId: stage.id };
+    }
+
+    if (chapterId !== stage.chapterId) {
+      stage.chapterId = chapterId ?? "";
+      stage.firstLessonKey = `lesson:${lessonId}`;
+      stage.id += 1;
+    }
+
+    return { facts: null, stageId: stage.id };
+  });
+}
+
 /** Every run plans the rest again, so the items it doesn't write go. */
 async function writePlanItems(
   scope: LearnerScope,
@@ -110,19 +142,27 @@ async function writePlanItems(
     .set({ position: sql`${tables.planItems.position} + ${POSITION_OFFSET}` })
     .where(eq(tables.planItems.planId, planId));
 
+  const rows = written.map((entry) => ({
+    ...writtenContent(scope, entry),
+    kind: entry.lesson ? ("lesson" as const) : entry.item.kind,
+  }));
+
+  const placed = placeFights(rows);
+
   await Promise.all(
     written.map((entry, position) => {
       const { day, id, item } = entry;
       const isDone = item.status === "done" || item.status === "testedOut";
 
       const data = {
-        ...writtenContent(scope, entry),
+        ...foundRow(rows[position]),
+        ...foundRow(placed[position]),
         completedAt: isDone ? daysFrom(scope.now, day) : null,
-        kind: entry.lesson ? ("lesson" as const) : item.kind,
         lessons: null,
         planId,
         position,
         skillId: null,
+        stage: null,
         status: item.status,
       };
 

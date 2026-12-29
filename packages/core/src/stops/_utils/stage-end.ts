@@ -13,7 +13,12 @@ import {
 import { countLessonProgress } from "../../plans/_utils/work-progress";
 import { type PathItem, isCloser } from "../../plans/path/path-item";
 import { findNextItem, getCloserKind } from "../../plans/path/path-stages";
-import { type Stage, listNumberedStages, listStageGroups } from "../../plans/path/stages";
+import {
+  type Stage,
+  listNumberedStages,
+  listOwnRows,
+  listStageGroups,
+} from "../../plans/path/stages";
 import { type StoryFacts } from "../../sessions/story-facts";
 import { type StopKind } from "../goal-next-contract";
 import { findCurrentBlock } from "./current-block";
@@ -117,10 +122,6 @@ export type EndedStop = {
 
 const OVER = { done: "done", skipped: "skipped", testedOut: "known" } as const;
 
-export function listStageRows({ lessons, practice }: Stage<PathItem>): PathItem[] {
-  return practice ? [...lessons, practice] : lessons;
-}
-
 export function isOver(rows: readonly PathItem[]): boolean {
   return rows.every((row) => row.status !== "todo");
 }
@@ -155,7 +156,7 @@ export async function toStageBeat({
   stages,
   tx,
 }: EndedStop): Promise<NonNullable<StoryFacts["finishedBlock"]>> {
-  const rows = listStageRows(stage);
+  const rows = listOwnRows(stage);
   const { numbered, shown } = listShownStages({ facts, stage, stages });
 
   const cards = await loadStageCards({
@@ -203,7 +204,7 @@ export async function toWonStages({
   tx,
 }: EndedStop): Promise<Extract<StoryFacts["opening"], { kind: "duelOutcome" }>["completes"]> {
   const group = listStageGroups(stages).find(({ closer }) => closer === item);
-  const rows = group ? [...group.stages.flatMap((stage) => listStageRows(stage)), item] : [];
+  const rows = group ? [...group.stages.flatMap((stage) => listOwnRows(stage)), item] : [];
   const last = group?.stages.findLast(({ number }) => number !== null);
 
   if (!last?.number || !isOver(rows)) {

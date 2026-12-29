@@ -3,7 +3,8 @@ import { getAnswerTargets } from "../../checkpoints/_utils/checkpoint-answer-evi
 import { loadLessonCovers } from "../../library/lessons/lesson-covers";
 import { readPlanUnitCalls } from "../../plans/_utils/plan-unit-call-view";
 import { type PathItem, isCloser } from "../../plans/path/path-item";
-import { type PathBlock, type PathStageRows, getCloserKind } from "../../plans/path/path-stages";
+import { getCloserKind } from "../../plans/path/path-stages";
+import { type Stage, findClosedStage } from "../../plans/path/stages";
 import { getBlockItemIds } from "../../sessions/block-payload";
 import { type GoalStop } from "../goal-next-contract";
 import { type CurrentLongTask } from "./current-block";
@@ -67,14 +68,13 @@ function findLessonBlock(active: readonly ActiveBlock[], item: PathItem): Active
 
 export async function toCloserStopView({
   item,
-  stage,
   ...context
-}: Progress & { item: PathItem; stage: PathStageRows<PathItem> }): Promise<GoalStop | null> {
+}: Progress & { item: PathItem }): Promise<GoalStop | null> {
   if (!isCloser(item)) {
     return null;
   }
 
-  const { active, calls } = context.facts;
+  const { active, calls, items } = context.facts;
   const kind = getCloserKind(item.kind);
   const block = findActiveBlock({ active, item });
 
@@ -89,11 +89,11 @@ export async function toCloserStopView({
     block,
     callMinutes: item.facts?.unitCall?.minutes ?? null,
     characterName: call?.characterName ?? null,
-    closes: stage.end === item ? "stage" : "block",
     item,
     kind,
     line: call?.situation ?? null,
     progress,
+    stageNumber: findClosedStage({ items, key: item.key })?.number ?? null,
   });
 }
 
@@ -135,27 +135,27 @@ async function toLessonStops({
 }
 
 export async function toPathStops({
-  block,
   stage,
   ...context
-}: Progress & { block: PathBlock<PathItem>; stage: PathStageRows<PathItem> }): Promise<GoalStop[]> {
-  const { closer, lessons } = getShownBlock(block);
+}: Progress & { stage: Pick<Stage<PathItem>, "closer" | "lessons" | "practice"> }): Promise<
+  GoalStop[]
+> {
+  const { closers, lessons } = getShownBlock(stage);
 
   const [stops, closing] = await Promise.all([
     toLessonStops({ ...context, lessons }),
-    closer && toCloserStopView({ ...context, item: closer, stage }),
+    Promise.all(closers.map((item) => toCloserStopView({ ...context, item }))),
   ]);
 
-  return closing ? [...stops, closing] : stops;
+  return [...stops, ...closing.filter((stop) => stop !== null)];
 }
 
 export async function toPathStopView({
   item,
-  stage,
   ...context
-}: Progress & { item: PathItem; stage: PathStageRows<PathItem> }): Promise<GoalStop | null> {
+}: Progress & { item: PathItem }): Promise<GoalStop | null> {
   if (isCloser(item)) {
-    return toCloserStopView({ ...context, item, stage });
+    return toCloserStopView({ ...context, item });
   }
 
   const [stop] = await toLessonStops({ ...context, lessons: [item] });

@@ -1036,7 +1036,7 @@ describe(goalContentWorkflow, () => {
     expect(getStreamedEvents().at(-1)).toMatchObject({ reason: "notFound", status: "error" });
   });
 
-  it("writes the lesson the learner waits for first, then the rest of its block", async () => {
+  it("writes the lesson the learner waits for first, then the rest of its stage", async () => {
     mockCourseOutline(4);
     const { goal, user } = await newGoal();
     runOutlinesInline();
@@ -1044,13 +1044,13 @@ describe(goalContentWorkflow, () => {
     const result = await goalContentWorkflow({ goalId: goal.id });
     const analytics = { distinctId: user.id, goalId: goal.id };
 
-    expect(result.speculativeLessonIds).toHaveLength(4);
+    expect(result.speculativeLessonIds).toHaveLength(2);
 
     const starts = getStartMock().mock.calls.flatMap(([workflow, args]) =>
       workflow === lessonContentWorkflow ? (args as Parameters<typeof lessonContentWorkflow>) : [],
     );
 
-    expect(starts.map(({ wait }) => wait)).toStrictEqual(["learner", "soon", "soon", "soon"]);
+    expect(starts.map(({ wait }) => wait)).toStrictEqual(["learner", "soon"]);
 
     for (const { lessonId, wait } of starts) {
       expect(start).toHaveBeenCalledWith(lessonContentWorkflow, [

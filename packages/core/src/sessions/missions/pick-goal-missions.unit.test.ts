@@ -42,8 +42,7 @@ function pathLesson(lessonId: string): PathItem {
     lessonId,
     lessons: 1,
     skillId: null,
-    stage: 1,
-    stageId: null,
+    stageId: 1,
     status: "todo",
     title: "A lesson",
   };
@@ -77,20 +76,23 @@ describe(pickGoalMissions, () => {
     expect(kinds("finished", { outside: [] })).toStrictEqual([]);
   });
 
-  it("finishes a stage whose last one or two lessons are the learner's to start", () => {
+  it("finishes a stage whose last one or two lessons are the learner's to start, never a whole one", () => {
     const left = ["5102", "5103"].map((end) =>
       pathLesson(`2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f${end}`),
     );
 
-    expect(pick("mid-block-review-later", { items: left })[0]).toMatchObject({
+    const studied = { ...pathLesson(crypto.randomUUID()), status: "done" as const };
+
+    expect(pick("mid-block-review-later", { items: [studied, ...left] })[0]).toMatchObject({
       anchor: { lessonIds: left.map((item) => item.lessonId) },
       kind: "finishChapter",
       total: 2,
     });
 
-    expect(
-      kinds("mid-block-review-later", { items: [...left, pathLesson(crypto.randomUUID())] })[0],
-    ).toBe("somethingNew");
+    const more = [studied, ...left, pathLesson(crypto.randomUUID())];
+
+    expect(kinds("mid-block-review-later", { items: left })[0]).toBe("somethingNew");
+    expect(kinds("mid-block-review-later", { items: more })[0]).toBe("somethingNew");
   });
 
   it("gives turns to what wasn't offered lately", () => {
