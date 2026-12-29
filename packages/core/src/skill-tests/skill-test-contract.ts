@@ -5,9 +5,9 @@ import { z } from "zod";
 import { languageConversationViewSchema } from "../language/conversations/conversation-contract";
 import { LANGUAGE_SKILLS } from "../language/levels/skill-level-rules";
 import { studyAnswerInputSchema } from "../sessions/contract";
+import { SKILL_TEST_TEXT_LIMIT } from "./text-limit";
 
 const MAX_QUERY = 200;
-const MAX_TEXT = 4000;
 const language = z.string().regex(/^[a-z]{2,3}(?:-[A-Za-z]{2,4})?$/u);
 const level = z.enum(CEFR_LEVELS);
 
@@ -63,7 +63,7 @@ export const skillTestTextSchema = z
         description:
           "False saves a draft. True hands it in and requires the assigned word count unless time has run out",
       }),
-    text: z.string().max(MAX_TEXT),
+    text: z.string().max(SKILL_TEST_TEXT_LIMIT),
   })
   .meta({ id: "SkillTestText" });
 

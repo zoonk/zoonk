@@ -1186,6 +1186,7 @@
     "./skill-tests/start": "./src/skill-tests/start.ts",
     "./skill-tests/submissions": "./src/skill-tests/submissions.ts",
     "./skill-tests/test-tasks": "./src/skill-tests/test-tasks.ts",
+    "./skill-tests/text-limit": "./src/skill-tests/text-limit.ts",
     "./spoken-takes/dispute-spoken-take": "./src/spoken-takes/dispute-spoken-take.ts",
     "./spoken-takes/disputed-takes-admin": "./src/spoken-takes/disputed-takes-admin.ts",
     "./spoken-takes/disputed-takes-staff": "./src/spoken-takes/disputed-takes-staff.ts",

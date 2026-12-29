@@ -1,5 +1,6 @@
 "use client";
 
+import { SKILL_TEST_TEXT_LIMIT } from "@zoonk/core/skill-tests/text-limit";
 import { getLanguageName } from "@zoonk/utils/languages";
 import { countWords } from "@zoonk/utils/string";
 import { useExtracted } from "next-intl";
@@ -105,6 +106,7 @@ export function SkillTestWriting({
         <WritingEditor
           countId={countId}
           label={t("Your answer")}
+          maxLength={SKILL_TEST_TEXT_LIMIT}
           onChange={draft.write}
           readOnly={sending}
           text={text}
