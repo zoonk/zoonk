@@ -241,6 +241,12 @@ msgctxt "eFx_I9"
 msgid "Not enough free lessons for this map yet"
 msgstr "Non hai ancora abbastanza lezioni gratuite per questa mappa"
 
+#. Read aloud for a thin bar: how much of a lesson the learner has already done.
+#: src/_components/cover.tsx
+msgctxt "dYp90P"
+msgid "Lesson progress"
+msgstr ""
+
 #: src/_components/coverage-bar.tsx
 msgctxt "kP0umu"
 msgid "Already knew"
@@ -1021,6 +1027,47 @@ msgctxt "SS1caN"
 msgid ", to study again"
 msgstr ", da studiare di nuovo"
 
+#. Read aloud for the Trickster's face on the line of a plan's numbered stages: the fight that comes after that stage.
+#: src/_components/road-marks.tsx
+msgctxt "ZgQRBW"
+msgid "The Trickster, after Stage {number, number}"
+msgstr ""
+
+#. Read aloud for a call's mark on the line of a plan's numbered stages: the spoken conversation that comes after that stage.
+#: src/_components/road-marks.tsx
+msgctxt "X-GQaA"
+msgid "Call, after Stage {number, number}"
+msgstr ""
+
+#. Read aloud for a finished stage on the line of a plan's numbered stages.
+#: src/_components/road-marks.tsx
+msgctxt "NbgomZ"
+msgid "Stage {number, number}, {title}, done"
+msgstr ""
+
+#. Read aloud for the stage the learner is in, on the line of a plan's numbered stages.
+#: src/_components/road-marks.tsx
+msgctxt "QVhEwS"
+msgid "Stage {number, number}, {title}, you are here"
+msgstr ""
+
+#. Read aloud for a stage still ahead on the line of a plan's numbered stages.
+#: src/_components/road-marks.tsx
+msgctxt "PGkxOB"
+msgid "Stage {number, number}, {title}"
+msgstr ""
+
+#: src/_components/road.tsx
+#: src/_components/week-days-row.tsx
+msgctxt "xcWsw2"
+msgid "{count, plural, one {# day} other {# days}}"
+msgstr "{count, plural, one {# giorno} many {# giorni} other {# giorni}}"
+
+#: src/_components/road.tsx
+msgctxt "uO5xca"
+msgid "Stages"
+msgstr ""
+
 #: src/_components/save-error.tsx
 #: src/feedback/feedback-form-dialog.tsx
 #: src/feedback/report-problem-item.tsx
@@ -1128,6 +1175,25 @@ msgstr "Verificata il {date}"
 msgctxt "iTdtVS"
 msgid "Open the source"
 msgstr "Apri la fonte"
+
+#. [button] Finishes an interaction, dismisses a screen, or returns from a result.
+#. [button] Closes the practice result.
+#: src/_components/stage-lessons.tsx
+#: src/explain/explain-ending.tsx
+#: src/focus-test/focus-test-result.tsx
+#: src/language/pronunciation/pronunciation-review-screen.tsx
+#: src/language/pronunciation/pronunciation-round-end.tsx
+#: src/missions/onboarding-missions-sheet.tsx
+#: src/mistakes/practice-done.tsx
+#: src/onboarding/understood/understood-screen.tsx
+#: src/placement-test/placement-test-flow.tsx
+#: src/placement-test/placement-test-screens.tsx
+#: src/plan/plan-change-applied.tsx
+#: src/today/today-week-added.tsx
+#: src/writing/writing-result-actions.tsx
+msgctxt "JXdbo8"
+msgid "Done"
+msgstr "Fine"
 
 #. Read aloud after tomorrow's weekday, where the learner can ask for a study reminder.
 #: src/_components/stage-objects.tsx
@@ -1566,11 +1632,6 @@ msgstr "Questa settimana"
 msgctxt "VDHoAZ"
 msgid "{count, plural, one {# day this week} other {# days this week}}"
 msgstr "{count, plural, one {# giorno questa settimana} other {# giorni questa settimana}}"
-
-#: src/_components/week-days-row.tsx
-msgctxt "xcWsw2"
-msgid "{count, plural, one {# day} other {# days}}"
-msgstr "{count, plural, one {# giorno} many {# giorni} other {# giorni}}"
 
 #: src/_components/week-row.tsx
 msgctxt "PEfhwo"
@@ -4128,24 +4189,6 @@ msgstr "Una risposta sbagliata annulla una risposta giusta"
 msgctxt "lJLTFK"
 msgid "A wrong answer costs {share} of a right one"
 msgstr "Una risposta sbagliata toglie il {share} dei punti di una risposta corretta"
-
-#. [button] Finishes an interaction, dismisses a screen, or returns from a result.
-#. [button] Closes the practice result.
-#: src/explain/explain-ending.tsx
-#: src/focus-test/focus-test-result.tsx
-#: src/language/pronunciation/pronunciation-review-screen.tsx
-#: src/language/pronunciation/pronunciation-round-end.tsx
-#: src/missions/onboarding-missions-sheet.tsx
-#: src/mistakes/practice-done.tsx
-#: src/onboarding/understood/understood-screen.tsx
-#: src/placement-test/placement-test-flow.tsx
-#: src/placement-test/placement-test-screens.tsx
-#: src/plan/plan-change-applied.tsx
-#: src/today/today-week-added.tsx
-#: src/writing/writing-result-actions.tsx
-msgctxt "JXdbo8"
-msgid "Done"
-msgstr "Fine"
 
 #: src/explain/explain-ending.tsx
 msgctxt "D1mqTL"
@@ -12247,11 +12290,24 @@ msgctxt "uDl5mF"
 msgid "{count, plural, one {lesson done} other {lessons done}}"
 msgstr "{count, plural, one {lezione completata} many {lezioni completate} other {lezioni completate}}"
 
+#. The learner finished one of the numbered parts of their plan.
 #. The learner finished one of the numbered parts of their plan, each about ten lessons long.
+#: src/session/story/story-stage-end.tsx
 #: src/session/story/story-stage-won.tsx
 msgctxt "8VQwBR"
 msgid "Stage {number, number} complete"
 msgstr "Fase {number, number} completata"
+
+#. Under a finished stage's title: how much of the goal the learner has done, such as “43% of Photography” or “26% of A1”. <percent></percent> is the number, drawn large.
+#: src/session/story/story-stage-end.tsx
+msgctxt "EKW7KW"
+msgid "<percent></percent> of {goal}"
+msgstr ""
+
+#: src/session/story/story-stage-lesson.tsx
+msgctxt "0aYVey"
+msgid "{count, plural, one {# lesson done} other {# lessons done}}"
+msgstr ""
 
 #. Asks the learner, after today's study, whether to be reminded at this time every day.
 #: src/session/story/story-week.tsx

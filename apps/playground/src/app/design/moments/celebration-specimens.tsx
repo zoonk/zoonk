@@ -25,8 +25,8 @@ export function ignore() {
 
 export const ADAPTERS: React.ComponentProps<typeof LearnProvider>["adapters"] = {
   analytics: { track: ignore },
-  linkComponent: ({ children, className, href }) => (
-    <a className={className} href={href}>
+  linkComponent: ({ "aria-current": current, "aria-label": label, children, className, href }) => (
+    <a aria-current={current} aria-label={label} className={className} href={href}>
       {children}
     </a>
   ),

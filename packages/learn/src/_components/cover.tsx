@@ -1,0 +1,183 @@
+"use client";
+
+import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
+import { TricksterFace } from "@zoonk/ui/components/trickster-face";
+import { cn } from "@zoonk/ui/lib/utils";
+import { FlagIcon } from "lucide-react";
+import { useExtracted } from "next-intl";
+import { useFormatShare } from "../_utils/percent";
+import { KindIcon, type LearnKind, kindTintClass } from "./kind-tile";
+import { LessonPicture } from "./lesson-picture";
+
+/** What a cover is about: a lesson by its own picture, anything else by its mark. */
+export type CoverSubject =
+  | { kind: Exclude<LearnKind, "lesson"> | "goalEnd" }
+  | {
+      /** A lesson that can't start yet, which keeps its place without its color. */
+      held?: boolean;
+      kind: "lesson";
+      picture: LessonIcon | null;
+    };
+
+function getTint(subject: CoverSubject): string {
+  if (subject.kind === "lesson" || subject.kind === "goalEnd") {
+    return subject.kind === "lesson" && subject.held ? "bg-surface-3/60" : "bg-success/14";
+  }
+
+  return subject.kind === "challenge" ? "bg-trickster/14" : kindTintClass(subject.kind);
+}
+
+const PICTURE_SIZE = 128;
+const PICTURE_CLASS = "size-(--cover-mark,--spacing(28)) max-h-[82%]";
+const MARK_CLASS = "size-14 max-h-[60%]";
+const PERCENT = 100;
+
+function CoverMark({ subject }: { subject: CoverSubject }) {
+  if (subject.kind === "lesson") {
+    return (
+      <LessonPicture
+        className={cn(PICTURE_CLASS, !subject.held && "*:text-success")}
+        drawn={subject.held}
+        picture={subject.picture}
+        size={PICTURE_SIZE}
+      />
+    );
+  }
+
+  if (subject.kind === "goalEnd") {
+    return <FlagIcon aria-hidden="true" className={cn("text-success", MARK_CLASS)} />;
+  }
+
+  return subject.kind === "challenge" ? (
+    <TricksterFace className={PICTURE_CLASS} />
+  ) : (
+    <KindIcon className={MARK_CLASS} kind={subject.kind} />
+  );
+}
+
+export function CoverPicture({
+  children,
+  className,
+  subject,
+  ...props
+}: Omit<React.ComponentProps<"span">, "role"> & { subject: CoverSubject }) {
+  return (
+    <span
+      className={cn(
+        "relative grid place-items-center overflow-hidden",
+        getTint(subject),
+        className,
+      )}
+      data-kind={subject.kind}
+      data-slot="cover-picture"
+      {...props}
+    >
+      <CoverMark subject={subject} />
+      {children}
+    </span>
+  );
+}
+
+export function CoverProgress({ share }: { share: number }) {
+  const t = useExtracted();
+  const formatShare = useFormatShare();
+
+  return (
+    <span
+      aria-label={t({
+        description:
+          "Read aloud for a thin bar: how much of a lesson the learner has already done.",
+        message: "Lesson progress",
+      })}
+      aria-valuemax={100}
+      aria-valuemin={0}
+      aria-valuenow={Math.round(share * PERCENT)}
+      aria-valuetext={formatShare(share)}
+      className="bg-foreground/12 absolute inset-x-0 bottom-0 h-1 forced-color-adjust-none"
+      data-slot="cover-progress"
+      role="progressbar"
+    >
+      <span className="bg-success block h-full" style={{ width: `${share * PERCENT}%` }} />
+    </span>
+  );
+}
+
+/**
+ * What's next: its picture, its name, a line about it and its one action. On a phone the picture runs
+ * past the page's gutter to both edges of the screen and its words keep the page's edge; where
+ * there's room the words sit beside it.
+ */
+export function Cover({ children, className, ...props }: React.ComponentProps<"section">) {
+  return (
+    <section className={cn("@container/cover w-full", className)} data-slot="cover" {...props}>
+      <div className="grid @min-[32rem]/cover:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] @min-[32rem]/cover:gap-x-7">
+        {children}
+      </div>
+    </section>
+  );
+}
+
+export function CoverArt({ className, ...props }: React.ComponentProps<typeof CoverPicture>) {
+  return (
+    <CoverPicture
+      className={cn(
+        "-mx-(--page-gutter,0px) h-[clamp(6.5rem,18dvh,9.5rem)] @min-[32rem]/cover:mx-0 @min-[32rem]/cover:h-auto @min-[32rem]/cover:min-h-52 @min-[32rem]/cover:rounded-xl",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export function CoverBody({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      className={cn("flex min-w-0 flex-col pt-4 @min-[32rem]/cover:py-1.5", className)}
+      data-slot="cover-body"
+      {...props}
+    />
+  );
+}
+
+export function CoverTitle({ children, className, ...props }: React.ComponentProps<"h2">) {
+  return (
+    <h2
+      className={cn(
+        "text-lg leading-snug font-semibold tracking-tight wrap-anywhere hyphens-auto [hyphenate-limit-chars:12] @min-[32rem]/cover:text-xl @min-[32rem]/cover:leading-tight",
+        className,
+      )}
+      data-slot="cover-title"
+      {...props}
+    >
+      {children}
+    </h2>
+  );
+}
+
+/** Room for two lines always, so the action under it holds its place from one cover to the next. */
+export function CoverLine({ className, ...props }: React.ComponentProps<"p">) {
+  return (
+    <p
+      className={cn(
+        "text-muted-foreground mt-1 min-h-[2lh] text-sm leading-relaxed text-pretty @min-[32rem]/cover:mt-2 @min-[32rem]/cover:text-base @min-[32rem]/cover:leading-relaxed",
+        className,
+      )}
+      data-slot="cover-line"
+      {...props}
+    />
+  );
+}
+
+/** The main action, alone or last beside another; two that don't fit on one line take one each. */
+export function CoverActions({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      className={cn(
+        "mt-3.5 flex flex-wrap gap-2 *:min-w-max *:flex-1 *:basis-24 @min-[32rem]/cover:mt-auto @min-[32rem]/cover:pt-3.5",
+        className,
+      )}
+      data-slot="cover-actions"
+      {...props}
+    />
+  );
+}

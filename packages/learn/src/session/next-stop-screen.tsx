@@ -1,5 +1,6 @@
 "use client";
 
+import { type LessonIcon } from "@zoonk/core/library/icons/lesson-icon-contract";
 import { type HeldStart } from "@zoonk/core/sessions/next-hold-contract";
 import { Button } from "@zoonk/ui/components/button";
 import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
@@ -42,6 +43,8 @@ export type NextStopView = {
   lessonId: string | null;
   line: string | null;
   minutes: number | null;
+  /** A lesson's own, once it has one. */
+  picture?: LessonIcon | null;
   /** Passes over it, offered beside "Try again" once it couldn't be written. */
   skip?: () => Promise<void>;
   start: () => Promise<boolean>;
@@ -262,6 +265,7 @@ export function NextStopScreen({
                 failed={failed}
                 kind={stop.kind}
                 label={kind === stop.title ? undefined : kind}
+                picture={stop.picture}
                 writing={(shown.showsWait && progress) || undefined}
               />
             </StageObject>
