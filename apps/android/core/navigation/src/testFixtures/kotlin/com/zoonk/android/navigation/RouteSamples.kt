@@ -87,6 +87,7 @@ val routeSamples: List<AppRoute> =
         AppRoute.Terms,
         AppRoute.Blog,
         AppRoute.FairUse,
+        AppRoute.PageRules,
     )
 
 /** Read from the sealed interface, so a route added without a sample fails the tests. */

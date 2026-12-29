@@ -565,6 +565,11 @@ sealed interface AppRoute : NavKey {
     data object FairUse : WebPage {
         override val path = "/terms#fair-use"
     }
+
+    @Serializable
+    data object PageRules : WebPage {
+        override val path = "/terms#your-page"
+    }
 }
 
 sealed interface Presentation {

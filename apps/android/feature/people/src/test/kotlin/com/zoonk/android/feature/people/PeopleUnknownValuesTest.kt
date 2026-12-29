@@ -87,7 +87,7 @@ class PeopleUnknownValuesTest {
     @Test
     fun aPageTakenDownForANewReasonSaysItBreaksOurRules() {
         val words = shown.of { RemovedNotice(unknownValue<OwnPage>("OwnPage.removedReason").removedReason) }
-        assertTrue(appString(R.string.people_removed_other) in words)
+        assertTrue(appString(R.string.people_removed_other, appString(R.string.people_our_rules)) in words)
     }
 
     @Test

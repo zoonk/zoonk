@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -75,12 +76,14 @@ import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.CountTab
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.GenerationWait
+import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.OnFirstLine
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.companyMarkSize
+import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.android.ui.theme.ZoonkRadius
@@ -441,23 +444,34 @@ internal fun RemovedNotice(reason: OwnPage.RemovedReason?) =
                 Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
             )
-            Text(
-                stringResource(
-                    when (reason) {
-                        OwnPage.RemovedReason.IMPERSONATION -> R.string.people_removed_impersonation
-
-                        OwnPage.RemovedReason.OFFENSIVE -> R.string.people_removed_offensive
-
-                        OwnPage.RemovedReason.SPAM -> R.string.people_removed_spam
-
-                        OwnPage.RemovedReason.OTHER, OwnPage.RemovedReason.UNKNOWN_DEFAULT_OPEN_API, null,
-                        -> R.string.people_removed_other
-                    },
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            val why =
+                when (reason) {
+                    OwnPage.RemovedReason.IMPERSONATION -> R.string.people_removed_impersonation
+                    OwnPage.RemovedReason.OFFENSIVE -> R.string.people_removed_offensive
+                    OwnPage.RemovedReason.SPAM -> R.string.people_removed_spam
+                    OwnPage.RemovedReason.OTHER, OwnPage.RemovedReason.UNKNOWN_DEFAULT_OPEN_API, null -> null
+                }
+            if (why == null) BrokenRules() else Text(stringResource(why), style = MaterialTheme.typography.bodyMedium)
         }
     }
+
+@Composable
+private fun BrokenRules() {
+    val context = LocalContext.current
+    val language = currentLocale().language
+    val rules = stringResource(R.string.people_our_rules)
+    val sentence = stringResource(R.string.people_removed_other, rules)
+    val at = sentence.lastIndexOf(rules)
+    LinkText(
+        buildAnnotatedString {
+            append(sentence.take(at))
+            append(statusLink(rules) { openWebPage(context, AppLink.webUrl(AppRoute.PageRules, language)) })
+            append(sentence.drop(at + rules.length))
+        },
+        color = MaterialTheme.colorScheme.onSurface,
+        style = MaterialTheme.typography.bodyMedium,
+    )
+}
 
 /** The file and its bar, in the place its rows will take. */
 @Composable
