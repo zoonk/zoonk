@@ -182,7 +182,7 @@ const learnerSummarySchema = z
       .nullable()
       .meta({ description: "Today's missions, or null on a day without any" }),
     next: stopSchema
-      .pick({ key: true, kind: true, minutes: true, number: true, title: true })
+      .pick({ easier: true, key: true, kind: true, minutes: true, number: true, title: true })
       .nullable()
       .meta({
         description:

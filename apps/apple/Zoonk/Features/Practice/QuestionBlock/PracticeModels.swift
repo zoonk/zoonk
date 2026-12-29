@@ -362,6 +362,8 @@ struct PracticeBlock: Hashable, Sendable, Decodable {
 
   let capsules: [PracticeCapsule]
   let checkpoint: PracticeBlockCheckpoint?
+  /// The review they asked for when lessons felt too hard.
+  var easier: Bool?
   let fullReview: Bool
   let id: String
   let kind: Kind
@@ -379,6 +381,10 @@ extension PracticeBlock {
 
     if fullReview {
       return LearnKind.test.name
+    }
+
+    if easier == true {
+      return GoalStop.easierRoundName
     }
 
     if kind == .review {

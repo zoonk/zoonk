@@ -99,9 +99,13 @@ function getShownTitle({
   return (stop.kind === "practice" && next.status === "study" && next.block.title) || title;
 }
 
-/** An instrument's Review is a set to play, which no question explains. */
-function asksReviewQuestions({ kind, questions }: Pick<GoalStop, "kind" | "questions">): boolean {
-  return kind === "review" && questions !== null;
+/** An instrument's Review is a set to play, and an easier round isn't timed by what fades. */
+function asksReviewQuestions({
+  easier,
+  kind,
+  questions,
+}: Pick<GoalStop, "easier" | "kind" | "questions">): boolean {
+  return kind === "review" && questions !== null && !easier;
 }
 
 /**

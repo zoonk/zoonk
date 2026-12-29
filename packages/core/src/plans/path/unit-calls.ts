@@ -1,7 +1,44 @@
+import { type ContextPlanItem } from "../_utils/plan-context";
+import { type PlanOperation } from "../plan-contract";
+import { readPathItem } from "./build-path";
 import { type PathItem } from "./path-item";
 import { listPathStages } from "./path-stages";
 
 type Row = Parameters<typeof listPathStages>[0][number] & Pick<PathItem, "id">;
+
+/** The calls behind lessons already over: what the path asks for before its next chapter. */
+function listOwedCalls<Item extends Row>(items: readonly Item[]): Item[] {
+  return listPathStages(items).flatMap(({ blocks }) =>
+    blocks.flatMap(({ closer, lessons }) =>
+      closer?.kind === "checkpoint" &&
+      closer.status === "todo" &&
+      lessons.every((lesson) => lesson.status !== "todo")
+        ? [closer]
+        : [],
+    ),
+  );
+}
+
+/** A learner who asks for a chapter next passes over the call they owe, still free to start. */
+export function passOwedCalls({
+  items,
+  operations,
+}: {
+  items: readonly ContextPlanItem[];
+  operations: readonly PlanOperation[];
+}): ContextPlanItem[] {
+  const asksNext = operations.some(
+    (operation) =>
+      operation.kind === "moveChapters" && operation.moves.some((move) => move.to === "next"),
+  );
+
+  const owed = asksNext ? listOwedCalls(items.flatMap((item) => readPathItem(item) ?? [])) : [];
+  const passed = new Set(owed.map((call) => call.id));
+
+  return items.map((item) =>
+    passed.has(item.id) ? { ...item, status: "skipped" as const } : item,
+  );
+}
 
 /**
  * A unit ends in its call, which only a learner who has calls is offered: for anyone else it's off
@@ -30,15 +67,8 @@ export function leaveOutCalls<Item extends Row>({
     ),
   );
 
-  const passedIds = listPathStages(items).flatMap(({ blocks }) =>
-    blocks.flatMap(({ closer, lessons }) =>
-      closer?.id &&
-      left.has(closer) &&
-      closer.status === "todo" &&
-      lessons.every((lesson) => lesson.status !== "todo")
-        ? [closer.id]
-        : [],
-    ),
+  const passedIds = listOwedCalls(items).flatMap((call) =>
+    call.id && left.has(call) ? [call.id] : [],
   );
 
   return { items: items.filter((item) => !left.has(item)), passedIds };

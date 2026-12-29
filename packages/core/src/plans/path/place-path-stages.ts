@@ -36,10 +36,14 @@ function toSavedStops({
   saved: readonly PathItem[];
   startedItemIds: ReadonlySet<string>;
 }): SavedStop[] {
-  return saved.flatMap((item): SavedStop[] => {
+  return saved.flatMap((item, index): SavedStop[] => {
     const started = item.id !== null && startedItemIds.has(item.id);
     const { key, status } = item;
-    const stage = releasesStages && !isReached({ started, status }) ? null : item.stage;
+
+    // The call a finished chapter still owes stays with it.
+    const owed = isCloser(item) && isReached({ status: saved[index - 1]?.status ?? "todo" });
+    const released = releasesStages && !owed && !isReached({ started, status });
+    const stage = released ? null : item.stage;
 
     if (isCloser(item)) {
       const firstLessonKey = item.facts?.firstLessonKey;

@@ -38,7 +38,7 @@ export function readChapterMoves({
   return { bands, held: listHeldKeys(lessons), moves: settings.chapterMoves ?? [] };
 }
 
-/** A lesson the learner finished, passed over or has open keeps its place: only the rest moves. */
+/** A lesson the learner finished, passed over or opened since keeps its place: the rest moves. */
 function isUntouched({
   item,
   started,
@@ -47,6 +47,17 @@ function isUntouched({
   started: ReadonlySet<string>;
 }): boolean {
   return item.status === "todo" && !started.has(item.key);
+}
+
+/** A lesson that was already open when the learner moved chapters waits, or leaves, with its own. */
+export function holdsPlace({
+  settings: { chaptersMovedAt },
+  startedAt,
+}: {
+  settings: Pick<PlanSettings, "chaptersMovedAt">;
+  startedAt: Date | null;
+}): boolean {
+  return !chaptersMovedAt || (startedAt !== null && startedAt > new Date(chaptersMovedAt));
 }
 
 export function listMovedSkills({

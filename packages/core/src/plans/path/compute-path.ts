@@ -112,7 +112,7 @@ export async function computePath({
   now = new Date(),
   preview,
   relearnSkillIds,
-  state = context.state,
+  state: asked = context.state,
 }: {
   context: PathContext;
   movingSkillIds?: ReadonlySet<string>;
@@ -122,6 +122,10 @@ export async function computePath({
   relearnSkillIds?: ReadonlySet<string>;
   state?: PlanState;
 }) {
+  const state = movingSkillIds
+    ? { ...asked, settings: { ...asked.settings, chaptersMovedAt: now.toISOString() } }
+    : asked;
+
   const loaded = await loadPathInputs({
     context,
     movingSkillIds,
@@ -141,7 +145,7 @@ export async function computePath({
     examSubjects: loaded.examSubjects,
     inputsKey: pathInputsKey({ goal: context.goal, items: built.items, state: saved }),
     reopenedItemIds: loaded.reopenedItemIds,
-    startedItemIds: loaded.startedItemIds,
+    startedItems: loaded.startedItems,
     state: saved,
   };
 }
