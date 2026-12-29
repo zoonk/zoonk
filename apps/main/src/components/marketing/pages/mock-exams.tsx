@@ -98,7 +98,7 @@ export async function getMockExamsPage(): Promise<FeaturePageContent> {
         scene: (
           <Scene height={740} phone={400}>
             <Piece
-              alt={t("Today in an exam plan, partway through a stage, with a mock exam up next.")}
+              alt={t("An exam plan, partway through a stage, with a mock exam up next.")}
               at={[20, 140, 500, 3]}
               name="planMock"
               phone={[20, 40, 350, 3]}

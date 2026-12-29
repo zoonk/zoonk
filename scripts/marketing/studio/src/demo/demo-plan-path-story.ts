@@ -8,7 +8,7 @@ type PathStage = PlanPathView["stages"][number];
 type PathChapter = PathStage["chapters"][number];
 type ChapterLesson = Parameters<typeof cutPathStages>[0]["items"][number];
 
-/** A plan's path as the Plan draws it, with the goal's name on its flag. */
+/** A plan's path as All stages draws it, with the goal's name on its flag. */
 export type DemoPlanPathStory = { goal: string; plan: PlanPathView };
 
 /** The learner won the first fight and finished one lesson of the stage after it. */
@@ -17,7 +17,7 @@ const LESSONS_DONE_IN_CURRENT = 1;
 
 /**
  * Lessons in each of the example's chapters: the first is the one a short test found the learner
- * already knows, in the "Skipped" fold; the rest make the path.
+ * already knows, in the skipped lessons; the rest make the path.
  */
 const CHAPTER_SIZES: readonly { lessons: number }[] = [
   { lessons: 6 },
@@ -100,9 +100,9 @@ function toStage({
 }
 
 /**
- * The plan about light on the Plan, cut into stages as core cuts a course's lessons: the first
+ * The plan about light on All stages, cut into stages as core cuts a course's lessons: the first
  * group done with its fight won, the stage after it under way, the rest ahead, and the chapter a
- * test found known in the "Skipped" fold.
+ * test found known in the skipped lessons.
  */
 export async function getPlanPathStory(): Promise<DemoPlanPathStory> {
   const { topic } = getLocaleExampleSet(await getAppLocale());

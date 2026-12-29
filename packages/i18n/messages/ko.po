@@ -234,6 +234,11 @@ msgctxt "2xPnu0"
 msgid "A new badge!"
 msgstr "새 배지!"
 
+#. How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
+msgctxt "35PtLI"
+msgid "Beat your plan’s last stage"
+msgstr "내 계획의 마지막 단계 클리어하기"
+
 #. What personalizing asks: the plan's questions and a language's level test
 #. A language goal's optional questions and its level test, as one fact in a line such as "2 questions and a short test · Optional".
 msgctxt "38MWCs"
@@ -915,6 +920,11 @@ msgctxt "FFbfwY"
 msgid "What you’ll study to reach your goal, and what it covers."
 msgstr "목표를 이루기 위해 배울 내용과 그 범위예요."
 
+#. How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
+msgctxt "FMILma"
+msgid "Beat your first stage"
+msgstr "첫 단계 클리어하기"
+
 #. Title when the public course catalog cannot be loaded.
 msgctxt "FR8umG"
 msgid "Courses are unavailable"
@@ -1535,6 +1545,11 @@ msgctxt "QkvI_0"
 msgid "Start today, at your level"
 msgstr "오늘, 내 수준에 맞춰 시작하기"
 
+#. What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
+msgctxt "Qobe0M"
+msgid "For beating your first stage."
+msgstr "첫 단계를 클리어해서 받았어요."
+
 #. The gray belt's color, under it on the belt rack
 msgctxt "QqhI5T"
 msgid "Gray"
@@ -1851,6 +1866,11 @@ msgctxt "W7Pp5B"
 msgid "What you missed now comes sooner"
 msgstr "전에 놓친 주제가 이제 더 일찍 나와요"
 
+#. What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
+msgctxt "WHCtWe"
+msgid "For beating 5 stages."
+msgstr "5개 단계를 클리어해서 받았어요."
+
 #. Opens Zoonk's Help page
 msgctxt "WTIBy7"
 msgid "Ask us"
@@ -1951,6 +1971,11 @@ msgstr "잠시 후에 다시 복원해 보세요."
 msgctxt "YQztiS"
 msgid "Pass for a {arg1} on your page"
 msgstr "내 페이지에 {arg1} 합격 표시"
+
+#. What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
+msgctxt "YdKLDo"
+msgid "For beating your plan’s last stage."
+msgstr "내 계획의 마지막 단계를 클리어해서 받았어요."
 
 #. A block that moves today's missions
 msgctxt "YimScf"
@@ -2163,6 +2188,11 @@ msgstr "시험 날짜가 지나서 학습 시간을 계획하려면 새 날짜�
 msgctxt "ao-cWv"
 msgid "Blank {arg1}: {arg2}"
 msgstr "{arg1}번 빈칸: {arg2}"
+
+#. How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
+msgctxt "awWALO"
+msgid "Beat 5 stages"
+msgstr "5개 단계 클리어하기"
 
 #. How many challenges the learner has won, read out on the collection's button.
 msgctxt "ay0nLq"

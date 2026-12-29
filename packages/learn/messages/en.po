@@ -2065,17 +2065,17 @@ msgctxt "V55xlZ"
 msgid "Round"
 msgstr "Round"
 
-#. How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
+#. How the learner earns a pair of glasses. Their plan's lessons lead to a fight against the Trickster or, in a language, to a call; either one counts.
 #: src/buddies/buddy-labels.tsx
-msgctxt "eiZ-5p"
-msgid "Beat your first stage"
-msgstr "Beat your first stage"
+msgctxt "fldFy7"
+msgid "Beat the Trickster or reach a call"
+msgstr "Beat the Trickster or reach a call"
 
-#. How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
+#. How the learner earns a pair of glasses. Their plan's lessons lead to fights against the Trickster or, in a language, to calls; both count toward the 5.
 #: src/buddies/buddy-labels.tsx
-msgctxt "ZztT1h"
-msgid "Beat 5 stages"
-msgstr "Beat 5 stages"
+msgctxt "dDm4rs"
+msgid "Beat the Trickster or reach a call 5 times"
+msgstr "Beat the Trickster or reach a call 5 times"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "CsKiM3"
@@ -2087,11 +2087,10 @@ msgctxt "ncAUD0"
 msgid "Finish 50 reviews"
 msgstr "Finish 50 reviews"
 
-#. How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
 #: src/buddies/buddy-labels.tsx
-msgctxt "giD5Wt"
-msgid "Beat your plan’s last stage"
-msgstr "Beat your plan’s last stage"
+msgctxt "vVVG9p"
+msgid "Finish your plan"
+msgstr "Finish your plan"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "gfAkrN"
@@ -2204,22 +2203,22 @@ msgctxt "buddyNames.vPjK_E"
 msgid "Zu"
 msgstr "Zu"
 
-#. What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
+#. What earned the learner's new glasses. Their plan's lessons lead to a fight against the Trickster or, in a language, to a call; either one counts.
 #: src/ceremonies/use-ceremony-copy.ts
-msgctxt "xVWJJI"
-msgid "For beating your first stage."
-msgstr "For beating your first stage."
+msgctxt "VbWmJH"
+msgid "For beating the Trickster or reaching a call."
+msgstr "For beating the Trickster or reaching a call."
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "XV5HMz"
 msgid "Star glasses!"
 msgstr "Star glasses!"
 
-#. What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
+#. What earned the learner's new glasses. Their plan's lessons lead to fights against the Trickster or, in a language, to calls; both count toward the 5.
 #: src/ceremonies/use-ceremony-copy.ts
-msgctxt "8xaHLE"
-msgid "For beating 5 stages."
-msgstr "For beating 5 stages."
+msgctxt "G15_u_"
+msgid "For beating the Trickster or reaching a call 5 times."
+msgstr "For beating the Trickster or reaching a call 5 times."
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "jcEok6"
@@ -2246,11 +2245,10 @@ msgctxt "Pocdew"
 msgid "Retro glasses!"
 msgstr "Retro glasses!"
 
-#. What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
 #: src/ceremonies/use-ceremony-copy.ts
-msgctxt "jpoMkf"
-msgid "For beating your plan’s last stage."
-msgstr "For beating your plan’s last stage."
+msgctxt "rSxOur"
+msgid "For finishing your plan."
+msgstr "For finishing your plan."
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "9I_V3n"
@@ -3117,7 +3115,7 @@ msgctxt "W3ZnQw"
 msgid "Indented {indent}: {code}"
 msgstr "Indented {indent}: {code}"
 
-#. A button on the learner's collection that opens Today, where their next lesson is.
+#. A button on the learner's collection that opens Learn, where their next lesson is.
 #: src/collection/collection-labels.tsx
 msgctxt "UjFkPB"
 msgid "Continue your lessons"
@@ -3177,7 +3175,7 @@ msgctxt "HGnX5e"
 msgid "Practice mistakes"
 msgstr "Practice mistakes"
 
-#. A win on the learner's list of fights won against the Trickster: the one that ended the plan's last numbered stage.
+#. A win on the learner's list of fights won against the Trickster: the one after the plan's last numbered stage.
 #: src/collection/collection-labels.tsx
 msgctxt "hNyPVD"
 msgid "Last stage"

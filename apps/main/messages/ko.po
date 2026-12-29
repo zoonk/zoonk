@@ -4217,7 +4217,7 @@ msgctxt "marketing.evO1AY"
 msgid "A rival to beat along the way"
 msgstr "가는 길에 겨뤄 볼 라이벌"
 
-#. A page about the Trickster, a rival the learner fights at the end of each stage of a plan.
+#. A page about the Trickster, a rival the learner fights every few stages of a plan.
 #: src/components/marketing/marketing-names.ts
 msgctxt "marketing.2yz8Wb"
 msgid "The Trickster"
@@ -4444,9 +4444,9 @@ msgid "After a few lessons on a situation, a call puts them to use."
 msgstr "상황별 레슨을 몇 개 마치면 대화 연습에서 배운 내용을 써먹을 수 있어요."
 
 #: src/components/marketing/pages/conversation-practice.tsx
-msgctxt "marketing.eIFYdn"
-msgid "Today’s language lessons, with a practice call after them."
-msgstr "오늘의 언어 레슨과 그 뒤에 이어지는 말하기 연습."
+msgctxt "marketing.gRE3Ap"
+msgid "A language plan at its practice call, after the lessons that lead to it."
+msgstr ""
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.XgvP-C"
@@ -4895,9 +4895,9 @@ msgid "Once ten are waiting, your plan asks them again, never more than ten a da
 msgstr "대기 중인 문제가 10개가 되면 계획에서 다시 문제를 내요. 하루에 최대 10개까지만 내서, 고친 내용이 확실히 익었는지 확인할 수 있어요."
 
 #: src/components/marketing/pages/mistake-review.tsx
-msgctxt "marketing.lUo-TK"
-msgid "Today in a study plan, with mistakes from earlier days before the next lessons."
-msgstr "오늘의 학습 계획에서 다음 레슨 전에 지난날의 실수를 보여 주는 장면"
+msgctxt "marketing.5sfU1Q"
+msgid "A study plan, with mistakes from earlier days to practice beside the next lessons."
+msgstr ""
 
 #. On the Mistake review page: a mock exam's mistakes come back too. <em> marks the part on its own line.
 #: src/components/marketing/pages/mistake-review.tsx
@@ -4989,9 +4989,9 @@ msgid "Mock exams come up between your lessons, so you see where you stand as yo
 msgstr "레슨 사이사이에 모의고사가 있어서, 진행하면서 현재 실력을 확인할 수 있어요."
 
 #: src/components/marketing/pages/mock-exams.tsx
-msgctxt "marketing.k60ym2"
-msgid "Today in an exam plan, partway through a stage, with a mock exam up next."
-msgstr "시험 계획의 오늘 일정. 단계 중간쯤이고 다음은 모의고사예요."
+msgctxt "marketing.QzaY8F"
+msgid "An exam plan, partway through a stage, with a mock exam up next."
+msgstr ""
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.9xmOp3"
@@ -5690,11 +5690,11 @@ msgctxt "marketing.j0vKdM"
 msgid "Spaced review: remember what you learn | Zoonk"
 msgstr "간격을 둔 복습: 배운 내용을 기억하세요 | Zoonk"
 
-#. Describes a picture of the app for screen readers: today's lessons in a study plan.
+#. Describes a picture of the app for screen readers: the lesson that comes next in a study plan.
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing.Z_5JOq"
-msgid "Today in a plan to {goal}: how far along its stage is, then its lessons, one done, the next ready and a review among them, and what comes after."
-msgstr "오늘의 {goal} 계획: 단계 진행 상황과 레슨 목록, 완료한 레슨 하나, 다음 레슨, 복습 레슨, 그다음 내용."
+msgctxt "marketing.3Rl5UI"
+msgid "A plan to {goal}: how far along its road they are, the next lesson with its picture, ready to start, and the lessons after it."
+msgstr ""
 
 #. On the Study plan page, over three goals, each with the plan it gets. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx
@@ -5720,14 +5720,14 @@ msgid "See how far <em>you’ve come.</em>"
 msgstr "지금까지의 <em>진도를 확인해 보세요.</em>"
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing.nhEdvF"
-msgid "Your plan comes in short stages of about ten lessons, so the end of the next one is never far. Nothing is locked, and a lesson you skip waits at the end, ready to add back."
-msgstr "계획은 레슨 약 10개씩 짧은 단계로 나뉘어서 다음 단계 끝도 멀지 않아요. 잠긴 항목은 없고, 건너뛴 레슨은 다시 추가할 수 있도록 마지막에 기다리고 있어요."
+msgctxt "marketing.Ix8e2t"
+msgid "Your plan comes in short stages of a few lessons, so the end of the next one is never far. Nothing is locked, and a lesson you skip waits for you, ready to add back."
+msgstr ""
 
 #: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing.Nx9Zcl"
-msgid "A plan in numbered stages: the first done, the second open on its topics and the Trickster that ends it, the next ones ahead, and the lessons it skipped."
-msgstr "번호가 붙은 단계로 이루어진 계획: 첫 단계는 완료되고, 두 번째 단계에서는 주제와 마지막에 맞붙는 트릭스터가 열려 있으며, 그 뒤로 단계가 이어지고 건너뛴 레슨도 보여요."
+msgctxt "marketing.Tzj9MF"
+msgid "A plan in numbered stages down one line: the first ones done, the Trickster after a few of them, the next ones ahead, and the lessons it skipped."
+msgstr ""
 
 #. On the Study plan page: a test skips the lessons the learner knows. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx
@@ -5866,9 +5866,9 @@ msgid "Ready <em>to play?</em>"
 msgstr "준비됐나요? <em>한번 겨뤄 볼까요?</em>"
 
 #: src/components/marketing/pages/trickster.tsx
-msgctxt "marketing.AkRbOe"
-msgid "At the end of each stage of your plan, the Trickster asks about the lessons you just finished. Start free."
-msgstr "계획의 각 단계가 끝날 때마다 트릭스터가 방금 완료한 레슨에 대해 물어봐요. 무료로 시작해 보세요."
+msgctxt "marketing.CdKnOs"
+msgid "Every few stages of your plan, the Trickster asks about the lessons you just finished. Start free."
+msgstr ""
 
 #: src/components/marketing/pages/trickster.tsx
 msgctxt "marketing.C6tEQJ"
@@ -5914,9 +5914,9 @@ msgid "The Trickster beaten: a stage of the plan complete, with its lessons and 
 msgstr "트릭스터를 이겨 계획의 한 단계를 완료하고, 그 단계의 레슨과 획득한 두뇌력을 확인한 모습."
 
 #: src/components/marketing/pages/trickster.tsx
-msgctxt "marketing.BT7wPC"
-msgid "At the end of each stage of your plan, after the lessons it asks about."
-msgstr "계획의 각 단계 끝에서, 트릭스터가 문제를 낸 레슨들을 마친 뒤예요."
+msgctxt "marketing.xIthBF"
+msgid "Every few stages of your plan, after the lessons it asks about."
+msgstr ""
 
 #: src/components/marketing/pages/trickster.tsx
 msgctxt "marketing.H6ZloW"
@@ -5935,9 +5935,9 @@ msgstr "내가 지면 어떻게 되나요?"
 
 #. The answer to “Who is the Trickster?”, a character: refer to them as the language does by that name.
 #: src/components/marketing/pages/trickster.tsx
-msgctxt "marketing.Aai-oZ"
-msgid "Someone who’d like you to lose. You’ll meet them at the end of your first stage."
-msgstr "내가 지길 바라는 상대예요. 첫 단계가 끝날 때 만나게 돼요."
+msgctxt "marketing.LAKEbR"
+msgid "Someone who’d like you to lose. You’ll meet them after your first few stages."
+msgstr ""
 
 #: src/components/marketing/pages/trickster.tsx
 msgctxt "marketing.zvN8N0"
@@ -5999,9 +5999,9 @@ msgid "Between your lessons, write one and get your next step."
 msgstr "레슨 사이에 에세이를 하나 써서 다음 단계를 확인해 보세요."
 
 #: src/components/marketing/pages/writing-feedback.tsx
-msgctxt "marketing.0oru1a"
-msgid "Today in an exam plan, partway through a stage, with an essay to write up next."
-msgstr "시험 계획의 오늘 일정. 단계 중간쯤이고 다음은 에세이 쓰기예요."
+msgctxt "marketing.eJj-PO"
+msgid "An exam plan, partway through a stage, with an essay to write up next."
+msgstr ""
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.P3U2XF"

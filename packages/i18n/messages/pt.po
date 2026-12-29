@@ -234,6 +234,11 @@ msgctxt "2xPnu0"
 msgid "A new badge!"
 msgstr "Uma nova insígnia!"
 
+#. How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
+msgctxt "35PtLI"
+msgid "Beat your plan’s last stage"
+msgstr "Vença a última fase do seu plano"
+
 #. What personalizing asks: the plan's questions and a language's level test
 #. A language goal's optional questions and its level test, as one fact in a line such as "2 questions and a short test · Optional".
 msgctxt "38MWCs"
@@ -915,6 +920,11 @@ msgctxt "FFbfwY"
 msgid "What you’ll study to reach your goal, and what it covers."
 msgstr "O que você vai estudar para alcançar seu objetivo e o que ele inclui."
 
+#. How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
+msgctxt "FMILma"
+msgid "Beat your first stage"
+msgstr "Vença sua primeira fase"
+
 #. Title when the public course catalog cannot be loaded.
 msgctxt "FR8umG"
 msgid "Courses are unavailable"
@@ -1535,6 +1545,11 @@ msgctxt "QkvI_0"
 msgid "Start today, at your level"
 msgstr "Comece hoje, no seu nível"
 
+#. What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
+msgctxt "Qobe0M"
+msgid "For beating your first stage."
+msgstr "Por vencer sua primeira fase."
+
 #. The gray belt's color, under it on the belt rack
 msgctxt "QqhI5T"
 msgid "Gray"
@@ -1851,6 +1866,11 @@ msgctxt "W7Pp5B"
 msgid "What you missed now comes sooner"
 msgstr "O que você errou agora aparece antes"
 
+#. What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
+msgctxt "WHCtWe"
+msgid "For beating 5 stages."
+msgstr "Por vencer 5 fases."
+
 #. Opens Zoonk's Help page
 msgctxt "WTIBy7"
 msgid "Ask us"
@@ -1951,6 +1971,11 @@ msgstr "Tente restaurar de novo daqui a pouco."
 msgctxt "YQztiS"
 msgid "Pass for a {arg1} on your page"
 msgstr "Aprovação com {arg1} na sua página"
+
+#. What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
+msgctxt "YdKLDo"
+msgid "For beating your plan’s last stage."
+msgstr "Por vencer a última fase do seu plano."
 
 #. A block that moves today's missions
 msgctxt "YimScf"
@@ -2163,6 +2188,11 @@ msgstr "A data da sua prova já passou, então preciso de uma nova para planejar
 msgctxt "ao-cWv"
 msgid "Blank {arg1}: {arg2}"
 msgstr "Lacuna {arg1}: {arg2}"
+
+#. How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages.
+msgctxt "awWALO"
+msgid "Beat 5 stages"
+msgstr "Vença 5 fases"
 
 #. How many challenges the learner has won, read out on the collection's button.
 msgctxt "ay0nLq"

@@ -60,7 +60,7 @@ export function HomeRebuild() {
       <ListRowContent>
         <ListRowTitle>{title}</ListRowTitle>
         {body && <ListRowDescription>{body}</ListRowDescription>}
-        {/* Under the words, as Plan's notice has it, so a narrow column never squeezes them. */}
+        {/* Under the words, as All stages' notice has it, so a narrow column never squeezes them. */}
         {shown !== "preparing" && (
           <span className="mt-2 flex">
             <StoppedAction rebuild={shown} />

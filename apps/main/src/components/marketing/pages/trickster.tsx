@@ -46,7 +46,7 @@ export async function getTricksterPage(): Promise<FeaturePageContent> {
       values: { em },
     }),
     description: t(
-      "At the end of each stage of your plan, the Trickster asks about the lessons you just finished. Start free.",
+      "Every few stages of your plan, the Trickster asks about the lessons you just finished. Start free.",
     ),
     hero: (
       <SplitHero
@@ -130,7 +130,7 @@ export async function getTricksterPage(): Promise<FeaturePageContent> {
     mood: "cheer",
     questions: [
       {
-        answer: t("At the end of each stage of your plan, after the lessons it asks about."),
+        answer: t("Every few stages of your plan, after the lessons it asks about."),
         id: "when",
         question: t("When does the Trickster turn up?"),
       },
@@ -143,8 +143,7 @@ export async function getTricksterPage(): Promise<FeaturePageContent> {
         answer: t({
           description:
             "The answer to “Who is the Trickster?”, a character: refer to them as the language does by that name.",
-          message:
-            "Someone who’d like you to lose. You’ll meet them at the end of your first stage.",
+          message: "Someone who’d like you to lose. You’ll meet them after your first few stages.",
         }),
         id: "rival",
         question: t("Who is the Trickster?"),
