@@ -131,10 +131,7 @@ export const brandOpeningSchema = openingIdentitySchema
       }),
     isSharedWithCompany: z
       .boolean()
-      .meta({
-        description:
-          "The company sees who prepares for it, as its subscription lets it",
-      }),
+      .meta({ description: "The company sees who prepares for it, as its subscription lets it" }),
     language: z
       .string()
       .nullable()
