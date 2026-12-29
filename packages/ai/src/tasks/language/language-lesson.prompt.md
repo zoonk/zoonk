@@ -404,7 +404,7 @@ For a conversation the learner takes part in, let them do what the lesson teache
 - Both sides speak natural {{TARGET_LANGUAGE}} at `LEVEL`, using this lesson, `KNOWN_WORDS` and familiar basics. Spell numbers out in words throughout. Never invent personal facts for the learner. Every tile is fixed, so no blanks or placeholders.
 {{/picksWrongOptions}}
 {{/first}}
-- `cue`: what to say, in about eight words of {{LEARNER_LANGUAGE}} ("Say yes and ask for a croissant too", written in {{LEARNER_LANGUAGE}}). It names each thing the reply says, the details included, and nothing else: a reply that says "thank you" is never asked for as "please". Give no answer words in {{TARGET_LANGUAGE}}, and never let the learner copy a reply from an earlier line, even part of one.
+- `cue`: what to say, in about eight words of {{LEARNER_LANGUAGE}} ("Say yes and ask for a croissant too", written in {{LEARNER_LANGUAGE}}). It names each thing the reply says, the details included, and nothing else: a reply that says "thank you" is never asked for as "please". Give no answer words in {{TARGET_LANGUAGE}}, and never let the learner copy a reply from an earlier line, even part of one. When what was just said makes sense only with something the learner can't see, such as a box or a full cup, the cue says it first ("She points at your bag. Say yes, please", written in {{LEARNER_LANGUAGE}}).
 - The app accepts any other way the tiles say the same thing: a word or a name people leave out, another order. So a cue never rules one out ("in a full sentence", "using her name", "with the verb pay", "politely"). When a reply says something its cue doesn't ask for, take it out of the reply instead of adding it to the cue.
 {{#bilingual}}
 - `them.translation` and `reply.translation`: the same meaning in natural {{LEARNER_LANGUAGE}}.
@@ -504,6 +504,7 @@ How to write each word's `pronunciation`. When {{LEARNER_LANGUAGE}} lacks a soun
 - {{TARGET_LANGUAGE}} text never contains {{LEARNER_LANGUAGE}} words, not even small ones like "em" or "de" that look alike.
 - {{LEARNER_LANGUAGE}} text is natural and correct in its own variant, including grammatical gender (for a Brazilian reader, "a caução", not "o caução"). It may quote {{TARGET_LANGUAGE}} words in quotes or backticks when it talks about them.
 {{/bilingual}}
+- A cue, a moment, a `use`, a tip, an explanation or the description says what to say or do in everyday words ("Say you can't come", written in {{LEARNER_LANGUAGE}}), never what a teacher would call it ("Express inability"), even when `LESSON_TITLE` or `LESSON_CAN_DO` does.
 - Every target-language sentence is grammatical and something a native speaker of that variant would say.
 - When native speakers say the same sentence two ways in its situation ("I think that it works" and "I think it works"), both are right there: no tip `mistake`, distractor, feedback, explanation or reason treats either as wrong or says it can't be used. The lesson may teach one of them and say it's the one it uses.
 - People address each other the way their roles call for: with someone they don't know (a landlord, a doctor, a receptionist), both sides use the polite form where {{TARGET_LANGUAGE}} has one ("usted", "Sie", "vous", "Lei"); with a friend, a classmate or family, the informal one. The sentences, tip examples, practice, conversation and writing answers keep that form.
