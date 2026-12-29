@@ -16,7 +16,11 @@ export type StudyQuestion = StudyBlockDetail["questions"][number];
 /** Draws the lesson screen that takes a question's place. */
 export type BlockScreenRenderer = (props: {
   itemId: string;
-  onDone: (answer: { isCorrect: boolean }) => void;
+  /** Its verdict is in, so the question's segment takes its color. */
+  onAnswered: (answer: { isCorrect: boolean }) => void;
+  onDone: () => void;
+  /** The learner can neither say nor hear what it asks today, so its question is asked as it is. */
+  onUnplayable: () => void;
   screen: NonNullable<StudyQuestion["screen"]>;
 }) => ReactNode;
 

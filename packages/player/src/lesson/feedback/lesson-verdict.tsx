@@ -205,15 +205,12 @@ function VerdictEnd({ end, shown }: { end?: React.ReactNode; shown: ShownVerdict
   );
 }
 
-/** Said with the verdict, since the header's new segment is only drawn. */
+/** Said with the verdict, tiles put right in place included, since the header's new segment is only drawn. */
 function ComesBack({ shown }: { shown: ShownVerdict }) {
   const t = useExtracted();
   const { state } = useLessonPlayer();
 
-  const returns =
-    !shown.fixing &&
-    !shown.result.isCorrect &&
-    state.queue.includes(shown.step.id, state.position + 1);
+  const returns = !shown.fixing && state.queue.includes(shown.step.id, state.position + 1);
 
   return returns ? (
     <p className="sr-only">{t("This question comes back at the end of the lesson")}</p>

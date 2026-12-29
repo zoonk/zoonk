@@ -64,7 +64,9 @@ final class QuestionBlockStateTests: XCTestCase {
     var state = QuestionBlockState(questions: [played, makeQuestion("b")])
     XCTAssertNotNil(state.screen)
 
-    state.screenDone(isCorrect: false)
+    state.screenAnswered(isCorrect: false)
+    XCTAssertEqual(state.segments, [.wrong, .ahead])
+    state.next()
 
     XCTAssertNil(state.screen)
     XCTAssertEqual(state.question?.itemId, "b")

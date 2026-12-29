@@ -6,7 +6,7 @@ import { stepsOfVersion } from "../../library/lessons/lesson-versions";
 export type LessonTake = Pick<
   SpokenTake,
   "createdAt" | "disputedAt" | "id" | "questionId" | "targetText" | "transcript"
-> & { score: number | null };
+> & { fromMemory: boolean; score: number | null };
 
 /** Held or disputed takes, oldest first, on the screens that `loadProgressAnswers` reads. */
 export async function loadLessonTakes({
@@ -61,6 +61,7 @@ export async function loadLessonTakes({
     .filter((take) => stepIds.has(take.questionId))
     .map(({ context, ...take }) => ({
       ...take,
+      fromMemory: isJsonObject(context) && typeof context.usedHelp === "boolean",
       score: isJsonObject(context) && typeof context.score === "number" ? context.score : null,
     }));
 }

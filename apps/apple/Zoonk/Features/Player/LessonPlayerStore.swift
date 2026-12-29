@@ -473,7 +473,7 @@ final class LessonPlayerStore {
     var state = LessonPlayerState(
       lessonId: lesson.id, steps: playable(lesson.steps, of: lesson),
       openers: firstAnswer == nil ? openers(of: lesson) : [],
-      hasMap: lesson.summary != nil)
+      hasMap: lesson.summary != nil, targetLanguage: lesson.targetLanguage)
     leaveOutDictation(&state)
     localPlace = nil
     heldOnDevice = session.account.map {
@@ -482,7 +482,9 @@ final class LessonPlayerStore {
         guestIds: lesson.guestIds)
     }
     let unsent = keptAnswers(lesson).map(\.runAnswer)
-    let known = lesson.resume.adding(held: unsent).filter { state.steps[$0.stepId] != nil }
+    let known = lesson.resume.adding(held: unsent, on: state.steps).filter {
+      state.steps[$0.stepId] != nil
+    }
     placeSaves = session.authenticatedSession.flatMap {
       LessonPlaceSaves(
         lessonId: lesson.id, identity: $0, cache: cache, api: api, defaults: defaults,

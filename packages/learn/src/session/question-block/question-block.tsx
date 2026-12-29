@@ -115,16 +115,31 @@ function BlockMenu({ target }: { target: VoteTarget }) {
 
 function drawLessonScreen({
   renderScreen,
-  run: { question, screenDone, state },
+  run: { next, question, screenAnswered, screenUnplayable, state },
 }: {
   renderScreen?: BlockScreenRenderer;
   run: ReturnType<typeof useQuestionBlock>;
 }) {
-  return renderScreen && question?.screen && state.phase.kind === "answering" ? (
+  if (
+    !renderScreen ||
+    !question?.screen ||
+    question.itemId === state.plainItemId ||
+    state.phase.kind !== "answering"
+  ) {
+    return null;
+  }
+
+  return (
     <Fragment key={question.itemId}>
-      {renderScreen({ itemId: question.itemId, onDone: screenDone, screen: question.screen })}
+      {renderScreen({
+        itemId: question.itemId,
+        onAnswered: screenAnswered,
+        onDone: next,
+        onUnplayable: screenUnplayable,
+        screen: question.screen,
+      })}
     </Fragment>
-  ) : null;
+  );
 }
 
 export function QuestionBlock({

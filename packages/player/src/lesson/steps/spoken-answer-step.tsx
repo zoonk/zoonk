@@ -196,7 +196,7 @@ function RecordAnswer({ stepId }: { stepId: string }) {
 
 function useAnswerMode({ isLocked, onAnswer, step }: LessonStepViewProps<StepOf<"spokenAnswer">>) {
   const t = useExtracted();
-  const { actions, state } = useLessonPlayer();
+  const { actions, screen, state } = useLessonPlayer();
   const { mode, canSpeak, hearing, presented, setCantTalk } = useLessonPrompt();
   const canListen = !step.fromMemory && hearing && Boolean(step.listening?.sentence?.audioUrl);
   const speaking = mode === "speak";
@@ -213,15 +213,19 @@ function useAnswerMode({ isLocked, onAnswer, step }: LessonStepViewProps<StepOf<
   }
 
   useQuestionOption(
-    !isLocked && canSpeak && mode !== "type" && presented.kind !== "listening" && (
-      <DropdownMenuItem
-        aria-label={speaking && canListen ? `${label}. ${t("Listen")}` : label}
-        onClick={switchMode}
-      >
-        {speaking ? <MicOffIcon aria-hidden="true" /> : <MicIcon aria-hidden="true" />}
-        {label}
-      </DropdownMenuItem>
-    ),
+    !isLocked &&
+      canSpeak &&
+      !screen.secondTry &&
+      mode !== "type" &&
+      presented.kind !== "listening" && (
+        <DropdownMenuItem
+          aria-label={speaking && canListen ? `${label}. ${t("Listen")}` : label}
+          onClick={switchMode}
+        >
+          {speaking ? <MicOffIcon aria-hidden="true" /> : <MicIcon aria-hidden="true" />}
+          {label}
+        </DropdownMenuItem>
+      ),
   );
 
   return { canSpeak, mode, presented };

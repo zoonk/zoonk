@@ -46,6 +46,7 @@ import { type LessonStepAnswer } from "./contract";
 import { getLessonVisit } from "./get-lesson-progress";
 import { getPlayableLibraryLesson } from "./get-playable-library-lesson";
 import { startLibraryLesson } from "./start-library-lesson";
+import { updateLessonPlace } from "./update-lesson-place";
 import type * as SkillLevelRules from "../language/levels/skill-level-rules";
 import type * as Timeout from "@zoonk/utils/timeout";
 
@@ -86,6 +87,13 @@ function check({
     input: { answer, attemptId, durationMs: 8000, runId, timeZone: "UTC", usedHelp },
     stepId,
   });
+}
+
+async function setupLanguageRun() {
+  const [user, { lesson, steps }] = await Promise.all([userFixture(), languageLessonFixture()]);
+  const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
+  mockSession(user.id);
+  return { lesson, run, steps, user };
 }
 
 async function setupSentenceOrderRun() {
@@ -1086,10 +1094,8 @@ describe(checkLessonStep, () => {
   });
 
   it("grades a spoken screen played as listening, and saves a miss as a listening mistake", async () => {
-    const [user, { lesson, steps }] = await Promise.all([userFixture(), languageLessonFixture()]);
-    const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
+    const { lesson, run, steps, user } = await setupLanguageRun();
     const stepId = stepOfKind(steps, "spokenAnswer").id;
-    mockSession(user.id);
 
     const wrong = await check({
       answer: { arrangedWords: ["o", "Quanto", "é", "aluguel?"], kind: "listening" },
@@ -1163,10 +1169,8 @@ describe(checkLessonStep, () => {
   });
 
   it("grades a spoken screen's line built from tiles, for a learner who can't talk", async () => {
-    const [user, { lesson, steps }] = await Promise.all([userFixture(), languageLessonFixture()]);
-    const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
+    const { run, steps } = await setupLanguageRun();
     const stepId = foundRow(steps.find((step) => step.kind === "spokenAnswer")).id;
-    mockSession(user.id);
 
     await expect(
       check({
@@ -1177,10 +1181,35 @@ describe(checkLessonStep, () => {
     ).resolves.toMatchObject({ result: { isCorrect: true }, status: "checked" });
   });
 
+  it("keeps the return of a line put right in place, so a learner who comes back isn't asked it again", async () => {
+    const { lesson, run, steps } = await setupLanguageRun();
+    const stepId = stepOfKind(steps, "spokenAnswer").id;
+
+    const build = (arrangedWords: string[]) =>
+      check({ answer: { arrangedWords, kind: "listening" }, runId: run.id, stepId });
+
+    const right = ["Quanto", "é", "o", "aluguel?"];
+
+    await build(["o", "Quanto", "é", "aluguel?"]);
+    await build(right);
+
+    await expect(
+      updateLessonPlace({
+        input: { place: { ...lessonPlace(stepId), round: 1 }, runId: run.id },
+        lessonId: lesson.id,
+      }),
+    ).resolves.toStrictEqual({ status: "updated" });
+
+    await Promise.all([build(right), build(right)]);
+
+    const visit = await getLessonVisit({ lessonId: lesson.id });
+
+    expect(visit.place).toMatchObject({ round: 1, stepId });
+    expect(visit.resume.map((answer) => answer.isCorrect)).toStrictEqual([false, true, true]);
+  });
+
   it("counts a spoken screen answered by typing as writing, not speaking", async () => {
-    const [user, { lesson, steps }] = await Promise.all([userFixture(), languageLessonFixture()]);
-    const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
-    mockSession(user.id);
+    const { run, steps, user } = await setupLanguageRun();
 
     await expect(
       check({

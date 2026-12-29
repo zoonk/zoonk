@@ -472,9 +472,11 @@ class LessonPlayerViewModel(
         val order = lesson.playedSteps.map(LessonStep::id)
         val place = lesson.place.withPendingPractice(keptPlace, order).adding(unstartedPlace, order)
         this.lesson = lesson
+        val opening = openingState(lesson)
+        val answers = withHeld(lesson.resume.map(LibraryLessonRunAnswer::toRunAnswer), heldAnswers(lesson), opening.steps)
         mutableState.value =
-            openingState(lesson)
-                .resume(withHeld(lesson.resume.map(LibraryLessonRunAnswer::toRunAnswer), heldAnswers(lesson)), openedAt, place)
+            opening
+                .resume(answers, openedAt, place)
                 .withFirstAnswer(openedAt)
     }
 
@@ -487,6 +489,7 @@ class LessonPlayerViewModel(
         lesson.playedSteps,
         now,
         lesson.playedOpeners.takeUnless { lesson.playedSteps.firstOrNull()?.takesFirstAnswer() == true }.orEmpty(),
+        lesson.targetLanguage,
     )
 
     private fun LessonStep.takesFirstAnswer(): Boolean {

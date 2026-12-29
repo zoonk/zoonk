@@ -124,16 +124,6 @@ describe(questionBlockReducer, () => {
     expect(end).toMatchObject({ index: 2, phase: { kind: "finishing" } });
   });
 
-  it("goes on from a question answered on its lesson screen with that answer", () => {
-    const done = reduce(start, { isCorrect: false, itemId: "a", type: "screenDone" });
-
-    expect(done).toMatchObject({
-      answers: { a: { answer: null, blank: false, isCorrect: false } },
-      index: 1,
-      phase: { kind: "answering" },
-    });
-  });
-
   it("keeps the question open when an answer couldn't be saved, to send again as it was first sent", () => {
     const sent = { answer: { dontKnow: true }, durationMs: 45_000, sender: "check" } as const;
     const checking = reduce(start, { ...sent, type: "check" });

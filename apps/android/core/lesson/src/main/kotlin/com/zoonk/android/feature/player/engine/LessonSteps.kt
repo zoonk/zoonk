@@ -23,6 +23,19 @@ private val READ_KINDS =
 
 private val RETRY_KINDS = setOf(StepKind.Activity, StepKind.Check)
 
+/** The lines a language lesson asks for. A match board isn't one: it's put right as it's played. */
+private val LINE_KINDS =
+    setOf(
+        StepKind.FillBlank,
+        StepKind.Listening,
+        StepKind.MultipleChoice,
+        StepKind.Reading,
+        StepKind.Reply,
+        StepKind.SpokenAnswer,
+        StepKind.Translation,
+        StepKind.TypedAnswer,
+    )
+
 private val EXPLAINING_KINDS = setOf(StepKind.Explanation, StepKind.WorkedExample)
 
 private val QUESTION_KINDS = setOf(StepKind.Activity, StepKind.Check, StepKind.TypedAnswer)
@@ -46,7 +59,9 @@ val LessonStep.isLanguageStep: Boolean get() = content is StepContent.Language
 enum class SpokenMode { Speak, Listen, Build, Typed }
 
 /**
- * An answered spoken screen keeps the way it was answered, whatever today's choices are now. Null on any other screen, and on one
+ * An answered spoken screen keeps the way it was answered, whatever today's choices are now. A line asked again isn't asked aloud
+ * while there's another way to ask it: one missed from memory is built from tiles, since what went wrong may have been the sound, and any other was missed by
+ * ear. Null on any other screen, and on one
  * the learner can neither say nor hear today, which the lesson leaves out.
  */
 fun LessonPlayerState.spokenMode(
@@ -56,12 +71,15 @@ fun LessonPlayerState.spokenMode(
 ): SpokenMode? {
     val content = step.content as? StepContent.SpokenAnswer ?: return null
     val answer = answers[step.id]
+    val comesBack = isReturn && currentStep?.id == step.id
 
     return when {
         results[step.id]?.heard != null -> SpokenMode.Speak
         answer is LessonAnswer.Spoken && answer.text.isNotEmpty() -> SpokenMode.Typed
         answer is LessonAnswer.Listening && content.listening != null -> SpokenMode.Listen
         answer is LessonAnswer.Reading && content.building != null -> SpokenMode.Build
+        comesBack && content.building != null -> SpokenMode.Build
+        comesBack && !step.isUnspeakable(cantListen) -> SpokenMode.Listen
         !cantTalk -> SpokenMode.Speak
         content.building != null -> SpokenMode.Build
         !step.isUnspeakable(cantListen) -> SpokenMode.Listen
@@ -130,8 +148,45 @@ fun LessonStep.canSelfCorrect(answer: LessonAnswer?): Boolean =
     hasWordBank ||
         ((answer is LessonAnswer.Listening || answer is LessonAnswer.Reading) && (content as? StepContent.SpokenAnswer)?.listening != null)
 
-/** A drawn board never comes back: the learner already put it right. */
-val LessonStep.isRetryStep: Boolean get() = kind in RETRY_KINDS && !isDrawnBoard
+/**
+ * Whether a miss brings this screen back at the end, as core decides it. A drawn board never comes back: the learner already put
+ * it right. Neither does a line said while reading it, only one said from memory.
+ */
+private fun LessonStep.comesBack(
+    answer: LessonAnswer?,
+    targetLanguage: String?,
+): Boolean {
+    if (kind in RETRY_KINDS) return !isDrawnBoard
+    if (targetLanguage == null || kind !in LINE_KINDS) return false
+    val spoken = content as? StepContent.SpokenAnswer ?: return true
+    return spoken.fromMemory != null || canSelfCorrect(answer)
+}
+
+fun LessonPlayerState.comesBack(stepId: String): Boolean = steps[stepId]?.comesBack(answers[stepId], targetLanguage) == true
+
+/** Whether a missed screen hasn't been asked again since, from its answers, oldest first. Tiles are first put right in place. */
+private fun LessonStep.awaitsReturn(tries: List<RunAnswer>): Boolean {
+    val first = tries.firstOrNull() ?: return false
+    return !first.isCorrect && tries.size <= if (canSelfCorrect(first.answer)) 2 else 1
+}
+
+/** [answers]: the ones the run has for this screen, oldest first. */
+fun LessonStep.owesReturn(
+    answers: List<RunAnswer>,
+    targetLanguage: String?,
+): Boolean {
+    val tries = answers.filterNot { it.result.disputed }
+    val first = tries.firstOrNull() ?: return false
+    if (!first.counted || (practice != null && first.result.isCorrect)) return false
+    return awaitsReturn(tries) && comesBack(first.answer, targetLanguage)
+}
+
+/** Whether a right answer settled this screen, so the server records no more on it. */
+fun LessonStep.isSettled(tries: List<RunAnswer>): Boolean = tries.any(RunAnswer::isCorrect) && !awaitsReturn(tries)
+
+/** The question in view came back after a miss. */
+val LessonPlayerState.isReturn: Boolean
+    get() = quickCheck == null && original == null && queue.indexOf(currentStep?.id) < position
 
 val LessonStep.isQuestionStep: Boolean get() = kind in QUESTION_KINDS
 

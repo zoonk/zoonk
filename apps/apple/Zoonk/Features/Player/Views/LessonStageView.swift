@@ -178,7 +178,7 @@ struct LessonStageView: View {
     if let step = state.currentStep {
       let spokenMode = step.spokenAnswerMode(
         canSpeak: recording.input != nil, cantTalk: store.cantTalkToday,
-        cantListen: store.cantListenToday,
+        cantListen: store.cantListenToday, comesBack: state.isSecondTry,
         answer: state.currentAnswer,
         heard: state.currentResult?.heard)
       let prompt = ShownPrompt(

@@ -51,6 +51,7 @@ function resumeFrom(
     id: state.lessonId,
     openers: isUnderWay ? [] : steps.filter((step) => isOpener(step.id)),
     steps: steps.filter((step) => !isOpener(step.id)),
+    targetLanguage: state.targetLanguage,
   });
 
   const undo = undoSkip(state);

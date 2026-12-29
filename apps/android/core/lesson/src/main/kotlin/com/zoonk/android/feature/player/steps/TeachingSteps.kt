@@ -95,6 +95,7 @@ import com.zoonk.android.feature.player.engine.LessonScreen
 import com.zoonk.android.feature.player.engine.SpokenMode
 import com.zoonk.android.feature.player.engine.coveredWords
 import com.zoonk.android.feature.player.engine.isNumberAnswer
+import com.zoonk.android.feature.player.engine.isReturn
 import com.zoonk.android.feature.player.engine.shownStep
 import com.zoonk.android.feature.player.engine.spokenMode
 import com.zoonk.android.feature.player.language.LanguageStepView
@@ -776,7 +777,7 @@ internal fun SpokenAnswerView(
             part,
             spokenFallback = true,
         )
-        if (mode == SpokenMode.Build && part.showsTurn && !locked) {
+        if (mode == SpokenMode.Build && part.showsTurn && !locked && !state.isReturn) {
             StepMenuOption(R.drawable.ic_mic, stringResource(R.string.player_can_talk_now)) { switchTo(false) }
         }
         return

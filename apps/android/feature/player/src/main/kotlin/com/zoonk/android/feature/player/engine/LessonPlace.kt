@@ -53,7 +53,7 @@ internal fun LessonPlayerState.recordPlace(
     val entered = step.id != before.currentStep?.id
     val practice = step.keepsWork
     val prior = localPlace ?: resumedPlace
-    val retry = practice && practiceRound == 1L
+    val retry = practiceRound == 1L
     val changed =
         when (action) {
             is LessonAction.CheckResolved -> step.content is StepContent.Guess || practice
@@ -108,7 +108,7 @@ internal fun LessonPlayerState.recordPlace(
             stepId = id,
             retry = prior?.retry,
             view = view,
-            round = ahead?.round ?: practiceRound.takeIf { practice },
+            round = ahead?.round ?: practiceRound.takeIf { practice || retry },
             draft = ahead?.draft ?: if (view == LessonPlace.View.EXERCISE) nextDraft(previous) ?: previous else null,
             atMap = atMap,
             guesses =

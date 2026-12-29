@@ -1136,7 +1136,7 @@ private fun Notice(
         return
     }
 
-    if (screen.secondTry && state.phase == LessonPhase.Playing) {
+    if (screen.secondTry) {
         Eyebrow(text = stringResource(R.string.player_again), icon = R.drawable.ic_replay)
         return
     }

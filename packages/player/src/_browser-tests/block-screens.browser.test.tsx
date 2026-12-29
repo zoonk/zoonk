@@ -6,17 +6,26 @@ import { runAnswer } from "../_test-utils/render-lesson-player";
 import { chooseScreenOption } from "../_test-utils/screen-options";
 import { startTodayAtNoon } from "../_test-utils/today-at-noon";
 import { type BlockScreenActions } from "../lesson/block-screen";
-import { CANT_TALK_TODAY, setChosenToday } from "../lesson/use-today-choice";
-import { languageStep, spokenSentenceStep } from "../preview/preview-steps";
+import { type PlayableLibraryStep } from "../lesson/lesson-player-types";
+import { CANT_LISTEN_TODAY, CANT_TALK_TODAY, setChosenToday } from "../lesson/use-today-choice";
+import { languageStep, spokenAnswerStep, spokenSentenceStep } from "../preview/preview-steps";
 
 const QUESTION = choiceQuestion({ options: ["Hi", "Bye"], question: "Which one greets?" });
 
-/** A line to build, then one to say from memory. */
-function screenBlock(actions: Partial<BlockScreenActions> = {}) {
+type Asked = { itemId: string; step: PlayableLibraryStep };
+
+function buildThenSay(): Asked[] {
   const built = languageStep("reading");
   const tiles = built.exercise.wordBankOptions;
-  const said = { ...spokenSentenceStep(), fromMemory: { tiles } };
 
+  return [
+    { itemId: "build", step: built },
+    { itemId: "say", step: { ...spokenSentenceStep(), fromMemory: { tiles } } },
+  ];
+}
+
+/** Unless told otherwise, a line to build, then one to say from memory. */
+function screenBlock(actions: Partial<BlockScreenActions> = {}, asked = buildThenSay()) {
   const answer = vi.fn<BlockScreenActions["answer"]>(async ({ itemId }) => ({
     result: runAnswer({ stepId: itemId }).result,
     status: "answered",
@@ -24,10 +33,7 @@ function screenBlock(actions: Partial<BlockScreenActions> = {}) {
 
   const opened = openScreenBlock({
     actions: { answer, record: async () => ({ status: "failed" }), refresh: vi.fn(), ...actions },
-    questions: [
-      { itemId: "build", step: built },
-      { itemId: "say", step: said },
-    ].map(({ itemId, step }) => ({
+    questions: asked.map(({ itemId, step }) => ({
       ...QUESTION,
       itemId,
       screen: { language: "pt", lessonId: "lesson", level: "beginner", step, targetLanguage: "en" },
@@ -57,10 +63,17 @@ async function recordTake() {
   await page.getByRole("button", { name: /^Stop/u }).click();
 }
 
+function getSegments() {
+  return [...document.querySelectorAll<HTMLElement>("[data-segment]")].map(
+    (segment) => segment.dataset.segment,
+  );
+}
+
 describe("a block that plays its questions on lesson screens", () => {
   beforeEach(startTodayAtNoon);
 
   afterEach(() => {
+    setChosenToday(CANT_LISTEN_TODAY, false);
     setChosenToday(CANT_TALK_TODAY, false);
     vi.restoreAllMocks();
   });
@@ -90,6 +103,9 @@ describe("a block that plays its questions on lesson screens", () => {
     await expect.element(page.getByText("Which one greets?")).not.toBeInTheDocument();
 
     await buildTheLine();
+
+    await expect.poll(() => getSegments()).toStrictEqual(["right", "ahead"]);
+
     await goOn();
 
     expect(answer).toHaveBeenCalledWith(
@@ -151,5 +167,33 @@ describe("a block that plays its questions on lesson screens", () => {
     await expect
       .poll(() => answer.mock.lastCall?.[0])
       .toMatchObject({ itemId: "say", usedHelp: true });
+  });
+
+  it("asks the question itself when the learner can neither say nor hear its line", async () => {
+    allowMicrophone();
+    setChosenToday(CANT_LISTEN_TODAY, true);
+    screenBlock({}, [{ itemId: "say", step: spokenAnswerStep() }]);
+
+    await expect.element(page.getByRole("button", { exact: true, name: "Record" })).toBeVisible();
+
+    await chooseScreenOption("I can’t talk now");
+
+    await expect.element(page.getByText("Which one greets?")).toBeVisible();
+    await expect.element(page.getByRole("radio", { name: "Hi" })).toBeVisible();
+  });
+
+  it("asks a dictation's question instead of showing its answer to who can't listen", async () => {
+    setChosenToday(CANT_LISTEN_TODAY, true);
+    const heard = languageStep("listening", {}, { sound: true });
+    const { sentence } = heard.exercise;
+
+    const step = {
+      ...heard,
+      exercise: { ...heard.exercise, sentence: sentence && { ...sentence, readsItself: true } },
+    };
+
+    screenBlock({}, [{ itemId: "hear", step }]);
+
+    await expect.element(page.getByText("Which one greets?")).toBeVisible();
   });
 });

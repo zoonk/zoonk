@@ -6,11 +6,11 @@ import {
   type LessonPlayerAdapters,
   type LessonPlayerAnswer,
   type LessonPlayerCompletionState,
-  type LessonPlayerLesson,
   type LessonRunAnswers,
   type LessonRunHyperdrive,
   type LessonRunRefusal,
   type LessonStepResult,
+  type PlayableLibraryLesson,
   type PlayableLibraryStep,
 } from "./lesson-player-types";
 
@@ -122,6 +122,8 @@ export type LessonPlayerState = {
   startedAt: number;
   stepStartedAt: number;
   steps: Record<string, PlayableLibraryStep>;
+  /** Null outside a language lesson, whose missed lines come back at its end. */
+  targetLanguage: string | null;
   unavailableStepIds: string[];
   refusedSteps: string[];
   unsavedAnswers: boolean;
@@ -217,7 +219,7 @@ export type LessonPlayerAction =
   | { type: "tryAgain" };
 
 export function createInitialState(
-  lesson: Pick<LessonPlayerLesson, "id" | "steps"> & {
+  lesson: Pick<PlayableLibraryLesson, "id" | "steps" | "targetLanguage"> & {
     hasMap: boolean;
     openers?: readonly PlayableLibraryStep[];
   },
@@ -266,6 +268,7 @@ export function createInitialState(
     startedAt: now,
     stepStartedAt: now,
     steps,
+    targetLanguage: lesson.targetLanguage,
     unavailableStepIds: [],
     unsavedAnswers: false,
   };

@@ -61,7 +61,7 @@ export const spokenLessonAnswerSchema = z.object({
   studySessionId: z.string().nullable(),
   timeZone: z.string(),
   transcript: z.string(),
-  /** The learner uncovered the line before saying it, so it wasn't said from memory. */
+  /** Whether the learner uncovered the line before saying it. Absent for a line that was in view. */
   usedHelp: z.boolean().optional(),
   wordsToPractice: z.array(z.string()),
 });
@@ -144,7 +144,7 @@ export async function toSpokenLessonAnswer({
     studySessionId,
     timeZone,
     transcript: grade.transcript,
-    ...(usedHelp && { usedHelp }),
+    ...(usedHelp !== undefined && { usedHelp }),
     wordsToPractice: grade.wordsToPractice.map((word) => word.text),
   };
 }
@@ -190,7 +190,7 @@ export async function recordSpokenLessonAnswer({
       answer: {
         kind: "spoken",
         transcript: answer.transcript,
-        ...(answer.usedHelp && { usedHelp: true }),
+        ...(answer.usedHelp !== undefined && { usedHelp: answer.usedHelp }),
         ...(broughtBackBy && { [BROUGHT_BACK_BY]: broughtBackBy.lessonId }),
       },
       answeredAt,

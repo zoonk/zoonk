@@ -118,11 +118,14 @@ export function useQuestionBlock({
       }
     },
     retryFinish: () => dispatch({ type: "finish" }),
-    screenDone: ({ isCorrect }: { isCorrect: boolean }) => {
-      clock.restart();
-
+    screenAnswered: ({ isCorrect }: { isCorrect: boolean }) => {
       if (question) {
-        dispatch({ isCorrect, itemId: question.itemId, type: "screenDone" });
+        dispatch({ isCorrect, itemId: question.itemId, type: "screenAnswered" });
+      }
+    },
+    screenUnplayable: () => {
+      if (question) {
+        dispatch({ itemId: question.itemId, type: "screenUnplayable" });
       }
     },
     state,
