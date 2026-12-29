@@ -11,10 +11,13 @@ const BUSY_WAIT = "15s";
 export async function claimCourseWhenFree({
   courseId,
   tries,
+  wait = BUSY_WAIT,
   workflowRunId,
 }: {
   courseId: string;
   tries: number;
+  /** Between tries. */
+  wait?: "2s" | typeof BUSY_WAIT;
   workflowRunId: string;
 }): Promise<{ claimed: boolean; waited: boolean }> {
   const first = await deliverCourseContent(claimCourseOutlineStep({ courseId, workflowRunId }));
@@ -26,7 +29,7 @@ export async function claimCourseWhenFree({
   const claim = await repeatUntil({
     done: (result) => result === "claimed",
     run: async () => {
-      await sleep(BUSY_WAIT);
+      await sleep(wait);
       return deliverCourseContent(claimCourseOutlineStep({ courseId, workflowRunId }));
     },
     times: tries,
