@@ -1,4 +1,4 @@
-import { writeSentReply } from "@zoonk/core/player/contracts/sent-reply";
+import { type SentReply, writeSentReply } from "@zoonk/core/player/contracts/sent-reply";
 import { type LessonPlayerState } from "../lesson-player-state";
 import {
   type LessonPlayerAnswer,
@@ -16,7 +16,7 @@ export function getSentReply({
   answer: LessonPlayerAnswer | undefined;
   result: LessonStepResult | undefined;
   step: PlayableLibraryStep;
-}): string | null {
+}): SentReply | null {
   if (step.kind !== "reply" || answer?.kind !== "reply" || !result?.isCorrect) {
     return null;
   }
@@ -32,8 +32,8 @@ export function getSentReply({
  */
 export function getSentReplies(
   state: Pick<LessonPlayerState, "answers" | "results" | "steps">,
-): ReadonlyMap<string, string> {
-  const sent = new Map<string, string>();
+): ReadonlyMap<string, SentReply> {
+  const sent = new Map<string, SentReply>();
 
   for (const [id, step] of Object.entries(state.steps)) {
     const reply = getSentReply({ answer: state.answers[id], result: state.results[id], step });

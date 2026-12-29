@@ -16,6 +16,17 @@ public struct LocalGrade: Codable, Hashable, Sendable {
   }
 }
 
+/// A right reply as the learner sent it, and how it sounds in a script they can't read yet.
+public struct SentReply: Equatable, Sendable {
+  public let text: String
+  public let romanization: String?
+
+  public init(text: String, romanization: String?) {
+    self.text = text
+    self.romanization = romanization
+  }
+}
+
 public enum LessonGrading {
   /// Past this, a check the server is still grading says so (main's `CHECK_BOUNDS.slowMs`).
   public static let slowCheck = Duration.seconds(15)
@@ -373,7 +384,7 @@ public enum LessonGrading {
   /// The reply a right answer built, as the lesson writes it: its sentence, or the other accepted
   /// order the tiles matched. An answer the server accepted from orders this copy of the lesson
   /// loaded without reads as its tiles do.
-  public static func sentReply(_ exercise: LanguageExercise, answer: LessonAnswer) -> String? {
+  public static func sentReply(_ exercise: LanguageExercise, answer: LessonAnswer) -> SentReply? {
     guard exercise.kind == .reply, case .reply(let words) = answer,
       let sentence = exercise.sentence, let expected = arrangedWords(exercise)
     else { return nil }
@@ -383,18 +394,23 @@ public enum LessonGrading {
     let key = arrangementKey(words, joiner: joiner)
 
     if key == arrangementKey(expected, joiner: joiner) {
-      return sentence.sentence
+      return SentReply(text: sentence.sentence, romanization: sentence.romanization)
     }
+
+    let tiles = words.map { word in exercise.wordBankOptions.first { $0.word == word } }
+    let readings = tiles.compactMap { $0?.romanization }
+    let romanization =
+      readings.isEmpty || readings.count < words.count ? nil : readings.joined(separator: " ")
 
     if let other = sentence.otherSentenceOrders.first(where: {
       arrangementKey($0, joiner: joiner) == key
     }) {
-      return other.joined(separator: separator)
+      return SentReply(text: other.joined(separator: separator), romanization: romanization)
     }
 
-    let options = exercise.wordBankOptions
-    return words.map { word in options.first { $0.word == word }?.tileWord ?? word }
+    let text = zip(words, tiles).map { word, tile in tile?.tileWord ?? word }
       .joined(separator: separator)
+    return SentReply(text: text, romanization: romanization)
   }
 
   public static func fillBlankSentence(_ template: String, answers: [String]) -> String {

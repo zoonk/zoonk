@@ -1,8 +1,6 @@
 import { type TestCase } from "@/lib/types";
-import {
-  type LanguageLessonContent,
-  type LanguageLessonInputs,
-} from "@zoonk/ai/tasks/language/language-lesson";
+import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
+import { type LanguageLessonInputs } from "@zoonk/ai/tasks/language/language-lesson-inputs";
 import { listLanguageReviewScreens } from "@zoonk/core/library/language/_utils/language-review-screens";
 import { type LessonQualityCheckExpected } from "../lesson-quality-check/test-cases";
 import { DUTCH_LESSONS } from "./dutch-lessons";

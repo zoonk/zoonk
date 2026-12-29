@@ -27,10 +27,10 @@ This course teaches {{TARGET_LANGUAGE}} to people who read {{LEARNER_LANGUAGE}},
 {{#beginner}}
 ## Beginner (A1 and A2)
 
-The first {{#graph}}skill{{/graph}}{{^graph}}chapter{{/graph}} is a first meeting, and it always has exactly 5 lessons, in this order:
+The first {{#graph}}skill{{/graph}}{{^graph}}chapter{{/graph}} is a first meeting, and it always has exactly 5 lessons, in this order. The other person is an adult the learner has just met, so nothing in it is said to a friend:
 
 1. Say hello, your name and goodbye
-2. Say a polite hello and ask how someone is
+2. Ask somebody's name, and ask how they are
 3. Say please, thanks and sorry
 4. Say you don't follow, and ask to hear it again
 5. The whole meeting, from hello to goodbye{{^graph}} (the `scene`){{/graph}}

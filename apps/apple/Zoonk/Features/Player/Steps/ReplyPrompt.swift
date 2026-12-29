@@ -20,7 +20,7 @@ struct ReplyLine: Equatable, Sendable {
 extension EnvironmentValues {
   @Entry var replyLine: ReplyLine?
   /// What the learner sent on the conversation's earlier turns, by the lesson's sentence for each.
-  @Entry var sentReplies: [String: String] = [:]
+  @Entry var sentReplies: [String: SentReply] = [:]
 }
 
 struct ReplyPrompt: View {
@@ -72,7 +72,7 @@ struct ReplyPrompt: View {
             // The oldest lines leave first, so their newest line stays in sight.
             .frame(
               maxHeight: min(
-                CGFloat(past.count) * 44, max(0, height - (split ? paneReserve : turnReserve))),
+                CGFloat(past.count) * (past.contains { $0.romanization != nil } ? 62 : 44), max(0, height - (split ? paneReserve : turnReserve))),
               alignment: .bottom)
           }
 
@@ -129,17 +129,22 @@ struct ReplyPrompt: View {
       ForEach(lines.indices, id: \.self) { index in
         let line = lines[index]
         if line.speaker == .you {
-          let text = sent[line.text] ?? line.text
-          LearnerBubble(words: text)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(line.speaker.label(text))
+          let reply =
+            sent[line.text] ?? SentReply(text: line.text, romanization: line.romanization)
+          ShareRow(share: 0.85, edge: .trailing) {
+            earlier(reply.text, reading: reply.romanization)
+              .learnerBubble()
+              .accessibilityElement(children: .ignore)
+              .accessibilityLabel(line.speaker.label(reply.text))
+          }
         } else {
           ShareRow(share: 0.85) {
-            Text(line.text)
+            earlier(line.text, reading: line.romanization)
               .typeStyle(.body)
               .padding(.horizontal, 12)
               .padding(.vertical, 8)
               .overlay(Self.theirBubble.strokeBorder(.border))
+              .accessibilityElement(children: .ignore)
               .accessibilityLabel(line.spoken)
           }
         }
@@ -147,6 +152,15 @@ struct ReplyPrompt: View {
     }
     .foregroundStyle(.mutedForeground)
     .fixedSize(horizontal: false, vertical: true)
+  }
+
+  private func earlier(_ text: String, reading: String?) -> some View {
+    VStack(alignment: .leading, spacing: 2) {
+      Text(verbatim: text)
+      if let reading {
+        Text(verbatim: reading).typeStyle(.note)
+      }
+    }
   }
 
   fileprivate static let theirBubble = UnevenRoundedRectangle(
@@ -177,7 +191,7 @@ extension LanguageExercise.Content.Line.Speaker {
 
 struct ReplyExplanation: View {
   let exercise: LanguageExercise
-  let sent: [String: String]
+  let sent: [String: SentReply]
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
@@ -201,14 +215,14 @@ struct ReplyExplanation: View {
     }
   }
 
-  /// The learner's own accepted reply when this device knows it. The lesson's reading and meaning
-  /// are the lesson sentence's, which can say more than the learner did, so another reply shows
-  /// neither.
+  /// The learner's own accepted reply when this device knows it, with its own reading. The lesson's
+  /// meaning is the lesson sentence's, which can say more than the learner did, so another reply
+  /// shows none.
   private func sentRow(_ sentence: String, reading: String?, meaning: String?) -> some View {
-    let text = sent[sentence] ?? sentence
-    let isLessons = text == sentence
+    let reply = sent[sentence] ?? SentReply(text: sentence, romanization: reading)
     return row(
-      text, speaker: .you, reading: isLessons ? reading : nil, meaning: isLessons ? meaning : nil)
+      reply.text, speaker: .you, reading: reply.romanization,
+      meaning: reply.text == sentence ? meaning : nil)
   }
 
   private func row(

@@ -6,7 +6,7 @@ struct ShownVerdict: Equatable {
   let result: LessonStepResult?
   let fixing: Bool
   /// What the learner sent on this conversation's turns, by the lesson's sentence for each.
-  var sentReplies: [String: String] = [:]
+  var sentReplies: [String: SentReply] = [:]
 
   init?(_ state: LessonPlayerState) {
     guard let step = state.currentStep else { return nil }
@@ -73,6 +73,24 @@ extension ShownVerdict {
     if let correct = result?.correctAnswer { return correct }
     if case .typedAnswer(let content) = step.content { return content.sampleAnswer }
     return nil
+  }
+
+  /// How the right answer sounds, for a learner who can't read its script yet.
+  var answerRomanization: String? {
+    guard let correct = result?.correctAnswer, step.kind != .listening,
+      case .language(let exercise, _) = step.content
+    else { return nil }
+
+    if let option = exercise.content.options?.first(where: { $0.text == correct }) {
+      return option.romanization
+    }
+
+    if let sentence = exercise.sentence, sentence.sentence == correct {
+      return sentence.romanization
+    }
+
+    if let word = exercise.word, word.word == correct { return word.romanization }
+    return exercise.content.romanizations?[correct]
   }
 
   var explainSampleAnswer: String? {
@@ -330,6 +348,13 @@ struct LessonBarVerdict: View {
       {
         let line = answer.line
         VerdictBarAnswer(text: line.text, spoken: line.spoken, missing: answer.isMissing)
+
+        if let romanization = shown.answerRomanization {
+          Text(romanization)
+            .typeStyle(.note)
+            .foregroundStyle(.mutedForeground)
+            .accessibilityHidden(true)
+        }
       }
 
       if listenAgain {

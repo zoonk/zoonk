@@ -8,7 +8,6 @@ import { findLessonTextProblems } from "@zoonk/ai/tasks/language/learner-text";
 import { db, foundRow } from "@zoonk/db";
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
-import { segmentWords, trimPunctuation } from "@zoonk/utils/string";
 import {
   listVoicedBankWords,
   normalizeWordKey,
@@ -23,7 +22,9 @@ import {
   loadLanguageLessonInputs,
 } from "./_utils/language-lesson-inputs";
 import { buildLanguageLessonSteps, listLessonSentences } from "./_utils/language-lesson-steps";
+import { withOneWording } from "./_utils/one-wording";
 import { withWrongOptions } from "./_utils/pick-wrong-options";
+import { readPhrase } from "./_utils/read-phrase";
 import { saveLanguageLesson } from "./_utils/save-language-lesson";
 import {
   type SharedVocabulary,
@@ -89,7 +90,13 @@ export type WrittenLessonInputs = Pick<LanguageLessonInputs, "knownReadings"> & 
   targetLanguage: string;
   writerInput: Pick<
     LanguageLessonInputs["writerInput"],
-    "chapterLines" | "chapterWords" | "firstLesson" | "level" | "scene"
+    | "chapterLines"
+    | "chapterWording"
+    | "chapterWords"
+    | "firstLesson"
+    | "level"
+    | "scene"
+    | "theirLines"
   >;
 };
 
@@ -99,9 +106,20 @@ export function readLessonPlace({
   targetLanguage,
   writerInput,
 }: Pick<WrittenLessonInputs, "learnerLanguage" | "targetLanguage" | "writerInput">) {
-  const { chapterLines, chapterWords, firstLesson, level, scene } = writerInput;
+  const { chapterLines, chapterWording, chapterWords, firstLesson, level, scene, theirLines } =
+    writerInput;
 
-  return { chapterLines, chapterWords, firstLesson, learnerLanguage, level, scene, targetLanguage };
+  return {
+    chapterLines,
+    chapterWording,
+    chapterWords,
+    firstLesson,
+    learnerLanguage,
+    level,
+    scene,
+    targetLanguage,
+    theirLines,
+  };
 }
 
 function cleanAndPick({
@@ -121,7 +139,8 @@ function cleanAndPick({
     targetLanguage: inputs.targetLanguage,
   });
 
-  const picked = withWrongOptions({ content: cleaned, place });
+  const worded = withOneWording({ content: cleaned, place });
+  const picked = withWrongOptions({ content: worded, place });
   return { ...picked, practice: picked.practice.filter((item) => item.distractors.length > 0) };
 }
 
@@ -243,24 +262,6 @@ export async function writeLanguageLessonDraft({
   }
 
   return { draft: { inputs, lesson, provenance: written.provenance }, status: "drafted" };
-}
-
-/** How a phrase the lesson shows is read: by the lesson's own words first, then its chapter's. */
-function readPhrase({
-  knownReadings = [],
-  romanizations,
-  text,
-}: Pick<LanguageLessonInputs, "knownReadings"> & {
-  romanizations: ReadonlyMap<string, string>;
-  text: string;
-}): string | null {
-  const words = segmentWords(text).flatMap(
-    (word) => romanizations.get(trimPunctuation(word)) ?? [],
-  );
-
-  return words.length > 0 && words.length === segmentWords(text).length
-    ? words.join(" ")
-    : (knownReadings.find((row) => row.word === text)?.romanization ?? null);
 }
 
 /**

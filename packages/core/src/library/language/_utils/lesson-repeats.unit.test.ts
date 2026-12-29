@@ -75,4 +75,24 @@ describe("the lines a lesson asks for again", () => {
 
     expect(replies).toStrictEqual([replies[0], (replies[0] ?? 0) + 1]);
   });
+
+  it("uses a word right after its card even when only the chat has a line for it", () => {
+    const reply = line(["Gut, danke", "Bem, obrigada"]);
+
+    const screens = orderLessonScreens({
+      chats: { conversation: [reply, line(["Tschüss, Ben", "Tchau, Ben"])] },
+      content: {
+        ...languageLessonDraft(),
+        keyLine: "Hallo, Ben",
+        names: { forms: [], learner: "Mia", other: "Ben" },
+        sentences: [line(["Hallo, Ben", "Oi, Ben"])],
+        words: ["Hallo", "Gut, danke"].map((word) => ({ ...WORD!, word })),
+      },
+      place: { firstLesson: 2, learnerLanguage: "pt", level: "A1–A2", targetLanguage: "de" },
+    });
+
+    const card = screens.findIndex((screen) => screen.kind === "card" && screen.index === 1);
+
+    expect(screens[card + 1]).toMatchObject({ kind: "build", line: reply });
+  });
 });

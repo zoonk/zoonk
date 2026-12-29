@@ -472,7 +472,9 @@ final class LessonGradingTests: XCTestCase {
 
     var state = LessonPlayerState(lessonId: "lesson", steps: [first, second])
     state.resume(from: [try answered(first, ["bien", "gracias"])])
-    XCTAssertEqual(state.sentReplies(in: second), ["Está bien, gracias.": "Bien, gracias."])
+    XCTAssertEqual(
+      state.sentReplies(in: second),
+      ["Está bien, gracias.": SentReply(text: "Bien, gracias.", romanization: nil)])
 
     var missed = LessonPlayerState(lessonId: "lesson", steps: [first, second])
     missed.resume(from: [
@@ -514,7 +516,9 @@ final class LessonGradingTests: XCTestCase {
       LessonRunAnswer(stepId: first.id, answeredAt: .now, answer: answer, result: accepted)
     ])
 
-    XCTAssertEqual(state.sentReplies(in: second), ["Solo andata, grazie.": "grazie solo andata"])
+    XCTAssertEqual(
+      state.sentReplies(in: second),
+      ["Solo andata, grazie.": SentReply(text: "grazie solo andata", romanization: nil)])
   }
 
   func testRepeatedMatchLabelsEachTakeOneTile() {

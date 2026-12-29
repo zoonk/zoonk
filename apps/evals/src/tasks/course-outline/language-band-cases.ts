@@ -13,7 +13,7 @@ const BAND_EXPECTATIONS: Record<(typeof LEVELS)[number], string> = {
       - C1 and C2: every chapter is a moment a fluent speaker still finds hard, such as reading between the lines, disagreeing tactfully, weighing accounts that don't match or changing register for who's listening. Never everyday errands, a topic to discuss, a kind of text or a point of grammar
   `,
   beginner: `
-      - A1 and A2, from zero: the first chapter is a first meeting in exactly 5 lessons (hello, your name and goodbye; a polite hello and how are you; please, thanks and sorry; when you don't follow; the whole meeting)
+      - A1 and A2, from zero: the first chapter is a first meeting in exactly 5 lessons (hello, your name and goodbye; what's your name and how are you; please, thanks and sorry; when you don't follow; the whole meeting)
       - After it, what a newcomer needs soonest and can do with least. Street names, addresses, spelling out, forms and numbers past ten wait for the fourth chapter or later, and the past and plans come after dealing with today
   `,
   intermediate: `

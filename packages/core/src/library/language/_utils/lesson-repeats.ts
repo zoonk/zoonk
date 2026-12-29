@@ -17,8 +17,10 @@ type RepeatRules = {
 };
 
 type LessonParts = {
-  /** Every screen before the lesson's own chat. */
-  before: readonly LessonScreen[];
+  /** Each word met and first used. */
+  beforeTip: readonly LessonScreen[];
+  /** The tip, its practice and the lines left. */
+  fromTip: readonly LessonScreen[];
   chat: readonly LessonScreen[];
   ending: readonly LessonScreen[];
 };
@@ -150,12 +152,13 @@ function fits({
 }
 
 function listRepeats({ parts, rules }: RepeatInput): Repeat[] {
-  const screens = [...parts.before, ...parts.chat, ...parts.ending];
+  const screens = [...parts.beforeTip, ...parts.fromTip, ...parts.chat, ...parts.ending];
 
+  // Only a line with a new word earns the screen it takes.
   const lines = uniqueBy(
     screens.flatMap((screen) => ("line" in screen ? [screen.line] : [])),
     ({ sentence }) => sentence,
-  );
+  ).filter(({ sentence }) => rules.needs(sentence).length > 0);
 
   return lines
     .flatMap((line): Repeat[] => [
@@ -181,31 +184,47 @@ function listRuns({ repeats, room }: { repeats: readonly Repeat[]; room: number 
   ];
 }
 
+/** Every way to put a run of repeats before the tip, before the chat and after it, in their order. */
+function listPlacings({ parts, repeats }: { parts: LessonParts; repeats: LessonScreen[] }) {
+  const { beforeTip, chat, ending, fromTip } = parts;
+  const places = Array.from({ length: repeats.length + 1 }, (_, place) => place);
+
+  return places.flatMap((tip) =>
+    places
+      .filter((beforeChat) => beforeChat >= tip && (chat.length > 0 || beforeChat === tip))
+      .map((beforeChat) => ({
+        repeats: new Set(repeats),
+        screens: [
+          ...beforeTip,
+          ...repeats.slice(0, tip),
+          ...fromTip,
+          ...repeats.slice(tip, beforeChat),
+          ...chat,
+          ...repeats.slice(beforeChat),
+          ...ending,
+        ],
+      })),
+  );
+}
+
 /**
  * Asks for lines again, in a form they haven't had yet, until the learner has made every new word
  * three times and the line that closes the lesson has been out of sight for a while. They go around
- * the lesson's chat, where nothing they need is still to be met, and the shortest lesson that does it
- * wins.
+ * the lesson's tip and its chat, where nothing they need is still to be met, and the shortest lesson
+ * that does it wins.
  */
 export function withRepeats(input: RepeatInput): LessonScreen[] {
   const { content, parts, rules } = input;
-  const { before, chat, ending } = parts;
-  const free = rules.maxScreens - before.length - chat.length - ending.length;
-  const room = Math.min(free, MOST_REPEATS);
+  const { beforeTip, chat, ending, fromTip } = parts;
+  const asWritten = [...beforeTip, ...fromTip, ...chat, ...ending];
+  const room = Math.min(rules.maxScreens - asWritten.length, MOST_REPEATS);
 
-  const runs = listRuns({ repeats: listRepeats(input), room }).map((run) =>
-    run.map((repeat) => toScreen(repeat)),
-  );
-
-  const tries = runs.flatMap((repeats) =>
-    Array.from({ length: chat.length > 0 ? repeats.length + 1 : 1 }, (_, split) => ({
-      repeats: new Set(repeats),
-      screens: [...before, ...repeats.slice(0, split), ...chat, ...repeats.slice(split), ...ending],
-    })),
-  );
-
-  const scored = tries
-    .filter(({ repeats, screens }) => fits({ content, repeats, screens }))
+  const scored = listRuns({ repeats: listRepeats(input), room })
+    .flatMap((run) =>
+      listPlacings({ parts, repeats: run.map((repeat) => toScreen(repeat)) }).filter((placed) =>
+        fits({ content, ...placed }),
+      ),
+    )
     .map(({ screens }) => {
       const rested =
         awayFromLast({ at: screens.length - 1, content, screens }) >= SCREENS_AWAY ? 1 : 0;
@@ -218,10 +237,6 @@ export function withRepeats(input: RepeatInput): LessonScreen[] {
   return (
     scored
       .filter(({ value }) => value === best)
-      .toSorted((one, other) => one.screens.length - other.screens.length)[0]?.screens ?? [
-      ...before,
-      ...chat,
-      ...ending,
-    ]
+      .toSorted((one, other) => one.screens.length - other.screens.length)[0]?.screens ?? asWritten
   );
 }

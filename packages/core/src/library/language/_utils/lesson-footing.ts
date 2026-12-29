@@ -4,10 +4,10 @@ import {
   readStageRules,
 } from "@zoonk/ai/tasks/language/language-lesson-stage";
 import { normalizeDistractorKey } from "@zoonk/utils/distractors";
-import { isSameLanguage } from "@zoonk/utils/languages";
+import { isSameLanguage, isWrittenInLatin, usesNonLatinScript } from "@zoonk/utils/languages";
 import { segmentLearnerWords, segmentWords } from "@zoonk/utils/string";
 import { isSameText } from "./grammar-tip";
-import { type ChapterForms, listNames, listUnshownForms } from "./shown-forms";
+import { type ChapterForms, listNames, listUnshownForms, splitPhrases } from "./shown-forms";
 import { countBeginnerTiles, listUnalignedLines } from "./tile-romanizations";
 import { usesWord } from "./word-uses";
 
@@ -114,12 +114,19 @@ export function listUnusedWordProblems(content: LanguageLessonContent): string[]
     );
 }
 
+/** "Hello, Ana" calls somebody Ana; "Hello, I'm Ana" doesn't. */
+function callsByName({ line, name }: { line: string; name: string }): boolean {
+  const phrases = splitPhrases(line);
+  return phrases.length > 1 && splitPhrases(name).some((called) => phrases.includes(called));
+}
+
 /**
  * A newcomer's chapter is about two people, each with one name that stays as it's written: a form
  * that changes when somebody's called is one they'd meet before the name itself.
  */
 export function listNameProblems({ content, inputs }: FootingParams): string[] {
-  const { firstLesson, chapterLines = [] } = inputs;
+  const { chapterLines = [], firstLesson, theirLines = [] } = inputs;
+  const shownLines = [...chapterLines, ...theirLines];
   const { forms = [], learner, other } = content.names ?? {};
 
   if (!firstLesson) {
@@ -131,7 +138,7 @@ export function listNameProblems({ content, inputs }: FootingParams): string[] {
   const changed = forms.filter((form) => !people.some((name) => form.startsWith(name)));
 
   const strangers = people.filter(
-    (name) => chapterLines.length > 0 && !chapterLines.some((line) => line.includes(name)),
+    (name) => shownLines.length > 0 && !shownLines.some((line) => line.includes(name)),
   );
 
   // From the second lesson on, the learner says their own name only the way the chapter introduced them.
@@ -139,12 +146,13 @@ export function listNameProblems({ content, inputs }: FootingParams): string[] {
 
   const called = [...listBuiltSentences({ content, inputs }), ...listReplies(content)].filter(
     (line) =>
-      introductions.length > 0 &&
       learner &&
       line.includes(learner) &&
-      !introductions.some((shown) =>
-        normalizeDistractorKey(line).includes(normalizeDistractorKey(shown)),
-      ),
+      (callsByName({ line, name: learner }) ||
+        (introductions.length > 0 &&
+          !introductions.some((shown) =>
+            normalizeDistractorKey(line).includes(normalizeDistractorKey(shown)),
+          ))),
   );
 
   return [
@@ -158,7 +166,7 @@ export function listNameProblems({ content, inputs }: FootingParams): string[] {
     ),
     ...strangers.map(
       (name) =>
-        `“${name}” is nobody the chapter's earlier lessons showed. Fix: the learner and the other person keep the names \`CHAPTER_LINES\` gives them, in every field that has one.`,
+        `“${name}” is nobody the chapter's earlier lessons showed. Fix: the learner and the other person keep the names \`CHAPTER_LINES\` and \`THEIR_LINES\` give them, in every field that has one.`,
     ),
   ];
 }
@@ -175,12 +183,17 @@ export function listLongCueProblems(content: LanguageLessonContent): string[] {
     );
 }
 
-/** Lines longer than a learner holds in their head. The writer is asked for shorter ones once. */
+/** Lines longer than a learner holds in their head, but for one they've made before. The writer is asked for shorter ones once. */
 export function listLongLineProblems(params: FootingParams): string[] {
   const { maxTiles } = readStageRules(params.inputs);
+  const { chapterLines = [] } = params.inputs;
 
   return [...new Set([...listBuiltSentences(params), ...listReplies(params.content)])]
-    .filter((line) => segmentWords(line).length > maxTiles)
+    .filter(
+      (line) =>
+        segmentWords(line).length > maxTiles &&
+        !chapterLines.some((shown) => isSameText(shown, line)),
+    )
     .map(
       (line) =>
         `“${line}” has ${segmentWords(line).length} words, and a line to build or say here has at most ${maxTiles}. Fix: say it in fewer, or split the thought over two turns.`,
@@ -237,6 +250,38 @@ export function listRomanizationProblems({ content, inputs }: FootingParams): st
           `“${line}” and its romanization “${romanization ?? ""}” don't have the same number of words, so its tiles can't be read. Fix: write one romanized word for each word of the line, both separated by single spaces.`,
       )
     : [];
+}
+
+/** What the learner reads in their own language, where no reading sits under a quoted word. */
+function listLearnerTexts(content: LanguageLessonContent): string[] {
+  const turns = listTurns(content);
+
+  return [
+    content.description,
+    ...content.words.flatMap(({ note, tip, translation, use }) => [note, tip, translation, use]),
+    ...content.sentences.map(({ explanation }) => explanation),
+    ...turns.flatMap(({ cue, reply }) => [cue, reply.explanation]),
+    ...(content.tip ? [content.tip.title, ...content.tip.steps.map(({ text }) => text)] : []),
+    ...(content.moments ?? []).flatMap(({ feedback, moment }) => [feedback, moment]),
+    ...content.practice.flatMap(({ feedback, question }) => [feedback, question]),
+    ...(content.keyLines ?? []).map(({ use }) => use),
+  ].flatMap((text) => text ?? []);
+}
+
+/** A sign of a script the learner can't read yet, quoted in a note or an explanation. */
+export function listBareSignProblems({ content, inputs }: FootingParams): string[] {
+  const { picksWrongOptions, romanizeLines } = readStageRules(inputs);
+
+  if (!picksWrongOptions || !romanizeLines || usesNonLatinScript(inputs.learnerLanguage)) {
+    return [];
+  }
+
+  return [...new Set(listLearnerTexts(content))]
+    .filter((text) => !isWrittenInLatin(text))
+    .map(
+      (text) =>
+        `“${text}” has a word in a script the learner can't read yet, with nothing that says how it sounds. Fix: write that word by its romanization there.`,
+    );
 }
 
 /**

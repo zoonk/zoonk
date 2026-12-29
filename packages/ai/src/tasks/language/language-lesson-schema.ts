@@ -198,8 +198,8 @@ function listUnwritten(shape: LessonShape, planned: boolean) {
 }
 
 /**
- * A course's first lessons keep their chat to two turns, which leaves room to say its lines again. A
- * fix may add a third to settle one left open.
+ * A course's first lessons keep their chat to two turns, which leaves room to say its lines again,
+ * and a third only settles one left open.
  */
 const FIRST_CHAT_TURNS = 2;
 
@@ -209,9 +209,8 @@ export function buildLessonSchema(
   { planned = true }: { planned?: boolean } = {},
 ): z.ZodType<WrittenLanguageLesson> {
   const { romanize, sameLanguage, scene, stage } = shape;
-  const turns = stage === "first" && !scene ? FIRST_CHAT_TURNS : MAX_TURNS;
-
-  const chat = buildConversationSchema(shape, { max: planned ? turns : MAX_TURNS, min: turns });
+  const min = stage === "first" && !scene ? FIRST_CHAT_TURNS : MAX_TURNS;
+  const chat = buildConversationSchema(shape, { min });
 
   return z
     .object({
