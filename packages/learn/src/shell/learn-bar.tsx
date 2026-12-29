@@ -213,7 +213,7 @@ export function LearnTitleEnd({ children }: { children: React.ReactNode }) {
 
 /**
  * The bar over a section's pages (settings, statistics, the catalog). `root` is the section's
- * first page, whose way back is Today; `sectionTabs` is one of the pages its own tabs lead
+ * first page, whose way back is Learn; `sectionTabs` is one of the pages its own tabs lead
  * between, which from `md` needs no way back to the first.
  */
 export function LearnSectionBar({

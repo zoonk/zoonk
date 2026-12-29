@@ -175,7 +175,7 @@ export function useGoToStudyDestination() {
 }
 
 /**
- * Where a finished task goes on when Up next isn't its last screen: the goal's next stop, or Today
+ * Where a finished task goes on when Up next isn't its last screen: the goal's next stop, or Learn
  * when nothing is next yet, the goal is finished, or the task belongs to no goal.
  */
 export function useContinueStudy() {

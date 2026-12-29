@@ -48,7 +48,7 @@ function FinishLine({ arrives, goesOn }: { arrives: boolean; goesOn: boolean }) 
   );
 }
 
-/** The chip over a finished goal's offer to go on, on its story screen, on Today and on the Plan. */
+/** The chip over a finished goal's offer to go on, on its story screen, on Learn and on All stages. */
 export function useNextLevelChip(): string {
   const t = useExtracted();
 

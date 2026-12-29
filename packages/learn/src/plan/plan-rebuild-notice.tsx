@@ -27,7 +27,7 @@ export function isStoppedRebuild(rebuild: GoalRebuild): rebuild is StoppedRebuil
   return rebuild !== "none" && rebuild !== "preparing";
 }
 
-/** One set of words for new lessons on their way, on the Plan and on Today alike. */
+/** One set of words for new lessons on their way, on All stages and on Learn alike. */
 export function useRebuildWords() {
   const t = useExtracted();
 

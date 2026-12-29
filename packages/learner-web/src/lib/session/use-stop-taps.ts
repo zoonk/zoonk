@@ -157,7 +157,7 @@ function earnedSomething({ beats }: CompletionStory): boolean {
   );
 }
 
-/** A skipped lesson leaves the path for the Plan's "Skipped", so one tap brings a slip back. */
+/** A skipped lesson leaves the path for All stages' "Skipped", so one tap brings a slip back. */
 function useOfferUndo() {
   const t = useExtracted();
   const saveFailed = useChangeSaveFailed();
@@ -246,7 +246,7 @@ export function useOpenStop(learner?: string): OpenStop {
   return useCallback((tapped) => startStop(tapped), [startStop]);
 }
 
-/** Every tap a goal's stops take on Today: start a stop, skip one, or ask for what's next. */
+/** Every tap a goal's stops take on Learn: start a stop, skip one, or ask for what's next. */
 export function useStopTaps({
   goalId,
   learner,

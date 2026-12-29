@@ -9,7 +9,7 @@ import { useRouter } from "../../i18n/navigation";
 import { type ShownStop } from "../../lib/session/read-stop-skip";
 import { useSkipStop } from "../../lib/session/use-stop-taps";
 
-/** A task's own way to skip its stop, in its menu; it goes back to Today, or tells the block it ended. */
+/** A task's own way to skip its stop, in its menu; it goes back to Learn, or tells the block it ended. */
 export function TaskStudyBlockSkip({
   children,
   offer = null,

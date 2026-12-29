@@ -9,7 +9,7 @@ export type FirstStage = {
 };
 
 /**
- * What's next on a plan's first day, as Today shows it: stage 1 with nothing done yet, its first
+ * What's next on a plan's first day, as Learn shows it: stage 1 with nothing done yet, its first
  * block's lessons under their chapter's name with the first one next, and the block after it.
  */
 export function toFirstToday({ block, following, lessonsTotal }: FirstStage): GoalNext {

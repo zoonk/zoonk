@@ -11,7 +11,7 @@ import { SuggestionChoices } from "../_components/suggestion-choices";
 import { useChoiceLeftOutLine } from "../_utils/use-choice-left-out";
 import { ExamChoicePicks, UnavailableChoice, useReplacementQuestion } from "./exam-choice-picks";
 
-/** The question an exam choice asks, on the Plan and on Today alike. */
+/** The question an exam choice asks, on All stages and on Learn alike. */
 export function useExamChoiceQuestion() {
   const t = useExtracted();
 

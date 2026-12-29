@@ -27,7 +27,7 @@ export function OnboardingPage({
 }
 
 /**
- * `leads` makes the screen the page's subject, as the plan's reveal is on Today and Plan: its
+ * `leads` makes the screen the page's subject, as the plan's reveal is on Learn and All stages: its
  * actions pin to the bottom, as on a page of its own, and its title is the page's unless the header
  * holds one (`titled`). `titleClassName` hides the section's
  * title where the page's own menu already says it.

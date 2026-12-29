@@ -11,7 +11,7 @@ export type StudyCount = {
 };
 
 /**
- * The topics an exam's Plan counts (its subjects' footer and each subject's page), so its
+ * The topics an exam's plan counts (its subjects' footer and each subject's page), so its
  * preparation counts the same ones. Null when the plan doesn't say which lessons teach them.
  */
 export function getPlanTopics(

@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 
-/** Writing ends while Today is open. Its button becomes a link to the same lesson. */
+/** Writing ends while Learn is open. Its button becomes a link to the same lesson. */
 export function useStopFocus() {
   const current = useRef<HTMLElement | null>(null);
   const focused = useRef(false);

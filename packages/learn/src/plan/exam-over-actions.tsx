@@ -53,7 +53,7 @@ function ExamOverActions({
   );
 }
 
-/** The Plan's bar after its exam: the same answers as Today's, and a failed save in the toast. */
+/** All stages' bar after its exam: the same answers as Learn's, and a failed save in the toast. */
 export function PlanExamOverBar({ goalStatus }: { goalStatus: GoalStatusControl }) {
   const { change, isPending } = usePlanChange();
 

@@ -32,7 +32,7 @@ const courseStartSchema = coursePathStartInputSchema.extend({
 });
 
 /**
- * `opens` is null for a goal already under way, which Today goes on with. `onboardingMissions`
+ * `opens` is null for a goal already under way, which Learn goes on with. `onboardingMissions`
  * names the missions a new goal finished.
  */
 export type CourseStartOutcome =

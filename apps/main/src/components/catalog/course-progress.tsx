@@ -125,7 +125,7 @@ export function useCourseGoal(courseId: string, forStart = false): LearnerSummar
 
 /**
  * Goes where the plan is, so it never waits on the start page's redirect: its setup while questions
- * are left, or Today, after making the goal the one the tabs show.
+ * are left, or Learn, after making the goal the one the tabs show.
  */
 export function CourseContinueLink({
   children,

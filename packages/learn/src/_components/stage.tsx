@@ -60,7 +60,7 @@ export function StageObject({ className, ...props }: React.ComponentProps<"div">
 }
 
 /**
- * `as` is `h2` where the stage sits under a page's own title, such as a finished goal's Today: a
+ * `as` is `h2` where the stage sits under a page's own title, such as a finished goal's Learn: a
  * block's title there, a size under the page's.
  */
 export function StageTitle({

@@ -107,7 +107,7 @@ export function isTriedLesson(origin: LessonOrigin | null, goalId: string | null
 /**
  * The ending that builds a plan is for a lesson with none behind it: one a visitor opened from a
  * public catalog page, or anyone tried where a goal is typed. A guest who opened it inside the app
- * (Today, Your lessons, their chapters) already has a goal.
+ * (Learn, Your lessons, their chapters) already has a goal.
  */
 export function isGuestLesson({
   goalId,

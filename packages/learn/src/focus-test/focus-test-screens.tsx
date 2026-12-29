@@ -15,7 +15,7 @@ import {
 
 type OfferChoice = FocusTestLengthOffer["length"] | "firstLesson";
 
-/** Onboarding offers the quick test beside a first lesson; the Plan offers every length it has. */
+/** Onboarding offers the quick test beside a first lesson; All stages offers every length it has. */
 export function FocusTestInvitation({
   failed,
   firstLessonTitle,

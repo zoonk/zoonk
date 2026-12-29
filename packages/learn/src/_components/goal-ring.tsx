@@ -10,7 +10,7 @@ const TRACK_CLASS: Readonly<Record<GoalRingTrack, string>> = {
   week: "stroke-foreground/20 contrast-more:stroke-foreground/50",
 };
 
-/** One size on every week row, from Today's narrow side panel to the summary. */
+/** One size on every week row, from Learn's narrow side panel to the summary. */
 const GOAL_RING_SIZE_CLASS = "aspect-square w-7.5 max-w-full [&>svg:not(:first-child)]:max-w-1/2";
 
 const BOX = 36;

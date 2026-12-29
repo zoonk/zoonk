@@ -44,7 +44,7 @@ type GoalPaletteItem = PaletteRow & { goalId: string; kind: "goal" };
 
 type ExplanationPaletteItem = PaletteRow & { goalId: string; kind: "explanation" };
 
-/** The active goal's next stop, started as a tap on Today starts it. */
+/** The active goal's next stop, started as a tap on Learn starts it. */
 type ContinuePaletteItem = PaletteRow & { goalId: string; kind: "continue"; stopKey: string };
 
 type AskPaletteItem = PaletteRow & { kind: "ask"; question: string };

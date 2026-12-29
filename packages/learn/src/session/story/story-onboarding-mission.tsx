@@ -18,7 +18,7 @@ export type OnboardingMissionFacts = {
 };
 
 /**
- * A whole onboarding mission finished: its ring from Today's row, closed in violet with the buddy
+ * A whole onboarding mission finished: its ring from Learn's row, closed in violet with the buddy
  * cheering inside it, its name, and the mission that follows. A beat, never a burst.
  */
 export function OnboardingMissionScreen({

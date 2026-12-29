@@ -31,7 +31,7 @@ function StoppedAction({ rebuild }: { rebuild: StoppedRebuild }) {
 
 /**
  * New lessons the learner asked for, as one row in the offer's slot until they're in: being written,
- * or stopped with its way on (Try again, or an account for a guest). Plan says the same in the same
+ * or stopped with its way on (Try again, or an account for a guest). All stages says it in the same
  * words.
  */
 export function HomeRebuild() {
