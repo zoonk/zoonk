@@ -93,7 +93,7 @@ async function emptyBank(skills: readonly { id: string }[]) {
 }
 
 describe("a stage's fight", () => {
-  it("asks seven questions on what the stage taught and completes it when it's won", async () => {
+  it("asks seven questions on what the stage taught and ends it when it's won", async () => {
     freezeClock(PATH_NOW);
     const { fight, goal, skills, stopKey } = await reachedFight();
     const { completion, payload, stop } = await play({ goalId: goal.id, right: true, stopKey });
@@ -109,8 +109,8 @@ describe("a stage's fight", () => {
     expect(won).toMatchObject({
       completes: {
         lessonsDone: 9,
-        next: { lessons: 9, number: 2, title: "Living on dividends" },
-        number: 1,
+        next: { lessons: 3, number: 4, title: "Living on dividends" },
+        number: 3,
       },
       kind: "duelOutcome",
       outcome: "won",
@@ -146,7 +146,7 @@ describe("a stage's fight", () => {
     expect(won.payload.checkpoint).toMatchObject({ rematch: true });
 
     expect(won.completion.story?.beats[0]).toMatchObject({
-      completes: { lessonsDone: 9, next: { number: 2 }, number: 1 },
+      completes: { lessonsDone: 9, next: { number: 4 }, number: 3 },
       outcome: "won",
     });
 

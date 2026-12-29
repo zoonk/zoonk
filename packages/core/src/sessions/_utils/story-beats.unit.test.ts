@@ -14,7 +14,7 @@ const STORIES = [
 ];
 
 describe(inStoryOrder, () => {
-  it("plays the week right after the opening, and the finished block, the stage and the next level last", () => {
+  it("plays the week right after the opening, and the end of a stage and the next level last", () => {
     const beats = STORIES.flatMap(({ story }) => completionStorySchema.parse(story).beats);
     const oneOfEach = [...new Map(beats.map((beat) => [beat.kind, beat])).values()];
 

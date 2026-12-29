@@ -77,13 +77,13 @@ describe(pickGoalMissions, () => {
     expect(kinds("finished", { outside: [] })).toStrictEqual([]);
   });
 
-  it("finishes a chapter whose last lessons are all in the block", () => {
+  it("finishes a stage whose last one or two lessons are the learner's to start", () => {
     const left = ["5102", "5103"].map((end) =>
       pathLesson(`2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f${end}`),
     );
 
     expect(pick("mid-block-review-later", { items: left })[0]).toMatchObject({
-      anchor: { chapterId: CHAPTER_ID, lessonIds: left.map((item) => item.lessonId) },
+      anchor: { lessonIds: left.map((item) => item.lessonId) },
       kind: "finishChapter",
       total: 2,
     });

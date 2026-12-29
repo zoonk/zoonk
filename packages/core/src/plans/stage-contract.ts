@@ -10,7 +10,7 @@ const stageIdSchema = z
   .positive()
   .meta({ description: "Names the stage in its goal. It never changes or goes to another stage" });
 
-const stageNumberSchema = z
+export const stageNumberSchema = z
   .int()
   .positive()
   .meta({ description: "Its place among the goal's stages that hold a lesson, from 1" });

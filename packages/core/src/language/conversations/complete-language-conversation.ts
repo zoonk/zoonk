@@ -15,7 +15,6 @@ import { type ProgressCelebration } from "../../sessions/progress-celebration";
 import { getLearnerSession } from "../../users/get-session";
 import { inLearnerScript } from "../reading-script/_utils/learner-script";
 import { trackCallCanDos } from "../units/can-do-events";
-import { type CallEnding } from "./_utils/call-ending";
 import { conversationLearnerText } from "./_utils/conversation-script";
 import { finishConversationDay } from "./_utils/finish-conversation-day";
 import {
@@ -32,14 +31,13 @@ const OVERTIME_SECONDS = 60;
 const SECONDS_PER_MINUTE = 60;
 
 export type CompleteLanguageConversationResult =
-  | (ProgressCelebration &
-      CallEnding & {
-        conversation: LanguageConversationView;
-        missionMoment: MissionMomentView | null;
-        onboardingMissions: OnboardingMissionsView | null;
-        status: "completed";
-        week: WeekBeat | null;
-      })
+  | (ProgressCelebration & {
+      conversation: LanguageConversationView;
+      missionMoment: MissionMomentView | null;
+      onboardingMissions: OnboardingMissionsView | null;
+      status: "completed";
+      week: WeekBeat | null;
+    })
   | { status: "invalid" | "notFound" | "unauthorized" | "conversationEnded" | "retryable" }
   /** `error` carries the failure it holds, for the route to report. */
   | { error: Error; status: "retryable" };

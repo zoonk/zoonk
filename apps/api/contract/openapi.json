@@ -54183,9 +54183,25 @@
             "additionalProperties": false,
             "description": "The belt level and the tenth of Energy this work took the learner to, to celebrate on its result; nothing on a repeat, which celebrates none of it again"
           },
+          "missionMoment": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudyMissionMoment"
+              }
+            ]
+          },
+          "onboardingMissions": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingMissions"
+              }
+            ]
+          },
           "finishedBlock": {
             "nullable": true,
-            "description": "The block it left with nothing to do; null when it completed a stage",
+            "description": "Always null, since a stage ends with its last lesson: apps up to v2.16.1 read it.",
             "type": "object",
             "properties": {
               "id": {
@@ -54218,6 +54234,16 @@
                   }
                 ]
               },
+              "stage": {
+                "default": null,
+                "description": "The stage it finished, with the goal's road and share as they stood then: `road.current` is where the learner goes next, an earlier stage when this one was studied out of order. Null for a quick explanation, and in a story told before short stages",
+                "nullable": true,
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/StudyStoryStageEnd"
+                  }
+                ]
+              },
               "stops": {
                 "type": "array",
                 "items": {
@@ -54226,7 +54252,7 @@
               },
               "title": {
                 "nullable": true,
-                "description": "The chapter or topic it taught",
+                "description": "What the stage is called",
                 "type": "string"
               }
             },
@@ -54236,6 +54262,7 @@
               "kind",
               "lessonsDone",
               "nextKind",
+              "stage",
               "stops",
               "title"
             ],
@@ -54243,7 +54270,7 @@
           },
           "stageWon": {
             "nullable": true,
-            "description": "The stage it completed; null when it completed none",
+            "description": "Always null, since a stage ends with its last lesson: apps up to v2.16.1 read it.",
             "type": "object",
             "properties": {
               "id": {
@@ -54253,17 +54280,17 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991,
-                "description": "Brain Power the stage's stops earned, added up"
+                "description": "Brain Power the lessons and the fight earned, added up"
               },
               "lessonsDone": {
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991,
-                "description": "Lessons studied in it, without the known ones"
+                "description": "Lessons studied since the fight before, without the known ones"
               },
               "next": {
                 "nullable": true,
-                "description": "The stage that follows; null after the last one",
+                "description": "The next stage with a lesson to do; null when none is left",
                 "type": "object",
                 "properties": {
                   "lessons": {
@@ -54280,7 +54307,7 @@
                   },
                   "title": {
                     "type": "string",
-                    "description": "The first chapter or topic still to study in it"
+                    "description": "What the stage is called"
                   }
                 },
                 "required": [
@@ -54294,7 +54321,8 @@
                 "type": "integer",
                 "minimum": 0,
                 "exclusiveMinimum": true,
-                "maximum": 9007199254740991
+                "maximum": 9007199254740991,
+                "description": "Its place among the goal's stages that hold a lesson, from 1"
               },
               "by": {
                 "type": "string",
@@ -54322,22 +54350,6 @@
               "kind"
             ],
             "additionalProperties": false
-          },
-          "missionMoment": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/StudyMissionMoment"
-              }
-            ]
-          },
-          "onboardingMissions": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/OnboardingMissions"
-              }
-            ]
           },
           "week": {
             "nullable": true,
@@ -54371,10 +54383,10 @@
           "ceremony",
           "certificates",
           "reached",
-          "finishedBlock",
-          "stageWon",
           "missionMoment",
-          "onboardingMissions"
+          "onboardingMissions",
+          "finishedBlock",
+          "stageWon"
         ],
         "additionalProperties": false
       },
@@ -54599,42 +54611,6 @@
         "additionalProperties": false,
         "description": "One of the learner's own certificates"
       },
-      "GoalStopKind": {
-        "type": "string",
-        "enum": [
-          "lesson",
-          "practice",
-          "trickster",
-          "call",
-          "mock",
-          "essay",
-          "test",
-          "review",
-          "mistakes"
-        ],
-        "description": "`practice`: a set to play, which closes an instrument course's blocks. `trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `test`: an all-topic test, where the learner's plan has no mocks. `review`: a word match when meanings are due in a language course, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review. `mistakes`: ten of the goal's own mistakes from earlier days, asked again"
-      },
-      "StudyStoryStop": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "$ref": "#/components/schemas/GoalStopKind"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "done",
-              "skipped",
-              "known"
-            ]
-          }
-        },
-        "required": [
-          "kind",
-          "status"
-        ],
-        "additionalProperties": false
-      },
       "StudyMissionMoment": {
         "type": "object",
         "properties": {
@@ -54742,6 +54718,7 @@
             "type": "string"
           },
           "chapterTitle": {
+            "description": "The stage `finishChapter` finishes, or the unit a call is about",
             "type": "string"
           },
           "count": {
@@ -54883,6 +54860,262 @@
         ],
         "description": "Where the learner can complete the mission. Opening this target is an explicit learner action; reading missions never starts generation.",
         "type": "object"
+      },
+      "GoalStopKind": {
+        "type": "string",
+        "enum": [
+          "lesson",
+          "practice",
+          "trickster",
+          "call",
+          "mock",
+          "essay",
+          "test",
+          "review",
+          "mistakes"
+        ],
+        "description": "`practice`: a set to play, which closes an instrument course's blocks. `trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `test`: an all-topic test, where the learner's plan has no mocks. `review`: a word match when meanings are due in a language course, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review. `mistakes`: ten of the goal's own mistakes from earlier days, asked again"
+      },
+      "StudyStoryStageEnd": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "$ref": "#/components/schemas/StudyStoryGoalShare"
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "Its place among the goal's stages that hold a lesson, from 1"
+          },
+          "road": {
+            "$ref": "#/components/schemas/Road"
+          }
+        },
+        "required": [
+          "goal",
+          "number",
+          "road"
+        ],
+        "additionalProperties": false
+      },
+      "StudyStoryGoalShare": {
+        "type": "object",
+        "properties": {
+          "after": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "The share of its lessons done with this stage"
+          },
+          "before": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "The same without what was studied in it"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "learn",
+              "explain",
+              "language",
+              "exam"
+            ]
+          },
+          "level": {
+            "nullable": true,
+            "description": "A language goal's: the level this stage teaches, whose lessons alone are counted. Null for every other goal, and when its lessons have no level",
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ]
+          }
+        },
+        "required": [
+          "after",
+          "before",
+          "displayName",
+          "kind",
+          "level"
+        ],
+        "additionalProperties": false
+      },
+      "Road": {
+        "type": "object",
+        "properties": {
+          "current": {
+            "nullable": true,
+            "description": "The stage the learner is in, or the one whose closer comes next. It can be outside `stages`. Null once nothing on the path is left",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991,
+                "description": "Names the stage in its goal. It never changes or goes to another stage"
+              },
+              "number": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991,
+                "description": "Its place among the goal's stages that hold a lesson, from 1"
+              }
+            },
+            "required": [
+              "id",
+              "number"
+            ],
+            "additionalProperties": false
+          },
+          "stages": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoadStage"
+            },
+            "description": "In order, the ones around the learner or around the stage asked for. The goal ends right after them when the last one's `number` is `total`"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "How many stages the goal has"
+          }
+        },
+        "required": [
+          "current",
+          "stages",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "RoadStage": {
+        "type": "object",
+        "properties": {
+          "closer": {
+            "nullable": true,
+            "description": "What comes after the stage, on a place of its own; null for most stages",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StageCloser"
+              }
+            ]
+          },
+          "id": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "Names the stage in its goal. It never changes or goes to another stage"
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "Its place among the goal's stages that hold a lesson, from 1"
+          },
+          "state": {
+            "$ref": "#/components/schemas/StageState"
+          },
+          "title": {
+            "type": "string",
+            "description": "The chapter's title when the goal gives it one stage, otherwise what this part of the chapter is about. The topic's title until its lessons are outlined, which several stages can share"
+          }
+        },
+        "required": [
+          "closer",
+          "id",
+          "number",
+          "state",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "StageCloser": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "trickster",
+              "call"
+            ],
+            "description": "`trickster`: the Trickster's fight. `call`: a language goal's call, for a learner with Plus"
+          },
+          "planItemId": {
+            "nullable": true,
+            "description": "Opens its intro; null until the plan is saved",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "todo",
+              "current",
+              "done",
+              "skipped"
+            ],
+            "description": "`current`: it's the next thing on the path. `skipped`: the learner passed it over or lost the fight, and it can still be played"
+          },
+          "stopKey": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Starts or skips it"
+          }
+        },
+        "required": [
+          "kind",
+          "planItemId",
+          "state",
+          "stopKey"
+        ],
+        "additionalProperties": false
+      },
+      "StageState": {
+        "type": "string",
+        "enum": [
+          "todo",
+          "current",
+          "done"
+        ],
+        "description": "`current`: it holds the next lesson of the path. `done`: every lesson is studied, known or skipped"
+      },
+      "StudyStoryStop": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/GoalStopKind"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "done",
+              "skipped",
+              "known"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "status"
+        ],
+        "additionalProperties": false
       },
       "StudyWeekBeat": {
         "type": "object",
@@ -75969,7 +76202,7 @@
               },
               "completes": {
                 "default": null,
-                "description": "The stage this win completed; null for a loss and for one already over",
+                "description": "What this win ended: every stage since the fight before, by the last one's number. Null for a loss and for a fight won before its lessons are over",
                 "nullable": true,
                 "allOf": [
                   {
@@ -76347,6 +76580,16 @@
                   }
                 ]
               },
+              "stage": {
+                "default": null,
+                "description": "The stage it finished, with the goal's road and share as they stood then: `road.current` is where the learner goes next, an earlier stage when this one was studied out of order. Null for a quick explanation, and in a story told before short stages",
+                "nullable": true,
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/StudyStoryStageEnd"
+                  }
+                ]
+              },
               "stops": {
                 "type": "array",
                 "items": {
@@ -76355,7 +76598,7 @@
               },
               "title": {
                 "nullable": true,
-                "description": "The chapter or topic it taught",
+                "description": "What the stage is called",
                 "type": "string"
               }
             },
@@ -76365,6 +76608,7 @@
               "kind",
               "lessonsDone",
               "nextKind",
+              "stage",
               "stops",
               "title"
             ],
@@ -76380,17 +76624,17 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991,
-                "description": "Brain Power the stage's stops earned, added up"
+                "description": "Brain Power the lessons and the fight earned, added up"
               },
               "lessonsDone": {
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991,
-                "description": "Lessons studied in it, without the known ones"
+                "description": "Lessons studied since the fight before, without the known ones"
               },
               "next": {
                 "nullable": true,
-                "description": "The stage that follows; null after the last one",
+                "description": "The next stage with a lesson to do; null when none is left",
                 "type": "object",
                 "properties": {
                   "lessons": {
@@ -76407,7 +76651,7 @@
                   },
                   "title": {
                     "type": "string",
-                    "description": "The first chapter or topic still to study in it"
+                    "description": "What the stage is called"
                   }
                 },
                 "required": [
@@ -76421,7 +76665,8 @@
                 "type": "integer",
                 "minimum": 0,
                 "exclusiveMinimum": true,
-                "maximum": 9007199254740991
+                "maximum": 9007199254740991,
+                "description": "Its place among the goal's stages that hold a lesson, from 1"
               },
               "by": {
                 "type": "string",
@@ -76448,7 +76693,8 @@
               "by",
               "kind"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "description": "Only in stories told before short stages: a stage ends on its `block`"
           },
           {
             "type": "object",
@@ -76512,6 +76758,14 @@
             "minimum": 0,
             "maximum": 9007199254740991,
             "description": "`lessonsDone` before this activity"
+          },
+          "goalLessonsDone": {
+            "default": null,
+            "description": "Lessons studied or known in the whole goal, this one included. Null in a story told before they were counted",
+            "nullable": true,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           }
         },
         "required": [
@@ -76519,7 +76773,8 @@
           "lessonsDone",
           "lessonsTotal",
           "number",
-          "before"
+          "before",
+          "goalLessonsDone"
         ],
         "additionalProperties": false
       },
@@ -76572,17 +76827,17 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
-            "description": "Brain Power the stage's stops earned, added up"
+            "description": "Brain Power the lessons and the fight earned, added up"
           },
           "lessonsDone": {
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991,
-            "description": "Lessons studied in it, without the known ones"
+            "description": "Lessons studied since the fight before, without the known ones"
           },
           "next": {
             "nullable": true,
-            "description": "The stage that follows; null after the last one",
+            "description": "The next stage with a lesson to do; null when none is left",
             "type": "object",
             "properties": {
               "lessons": {
@@ -76599,7 +76854,7 @@
               },
               "title": {
                 "type": "string",
-                "description": "The first chapter or topic still to study in it"
+                "description": "What the stage is called"
               }
             },
             "required": [
@@ -76613,7 +76868,8 @@
             "type": "integer",
             "minimum": 0,
             "exclusiveMinimum": true,
-            "maximum": 9007199254740991
+            "maximum": 9007199254740991,
+            "description": "Its place among the goal's stages that hold a lesson, from 1"
           }
         },
         "required": [
@@ -86175,57 +86431,6 @@
         ],
         "additionalProperties": false
       },
-      "StageCloser": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "trickster",
-              "call"
-            ],
-            "description": "`trickster`: the Trickster's fight. `call`: a language goal's call, for a learner with Plus"
-          },
-          "planItemId": {
-            "nullable": true,
-            "description": "Opens its intro; null until the plan is saved",
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-          },
-          "state": {
-            "type": "string",
-            "enum": [
-              "todo",
-              "current",
-              "done",
-              "skipped"
-            ],
-            "description": "`current`: it's the next thing on the path. `skipped`: the learner passed it over or lost the fight, and it can still be played"
-          },
-          "stopKey": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Starts or skips it"
-          }
-        },
-        "required": [
-          "kind",
-          "planItemId",
-          "state",
-          "stopKey"
-        ],
-        "additionalProperties": false
-      },
-      "StageState": {
-        "type": "string",
-        "enum": [
-          "todo",
-          "current",
-          "done"
-        ],
-        "description": "`current`: it holds the next lesson of the path. `done`: every lesson is studied, known or skipped"
-      },
       "SubjectShare": {
         "type": "object",
         "properties": {
@@ -86297,101 +86502,6 @@
           "lessonStatus",
           "road",
           "stage"
-        ],
-        "additionalProperties": false
-      },
-      "RoadStage": {
-        "type": "object",
-        "properties": {
-          "closer": {
-            "nullable": true,
-            "description": "What comes after the stage, on a place of its own; null for most stages",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/StageCloser"
-              }
-            ]
-          },
-          "id": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true,
-            "maximum": 9007199254740991,
-            "description": "Names the stage in its goal. It never changes or goes to another stage"
-          },
-          "number": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true,
-            "maximum": 9007199254740991,
-            "description": "Its place among the goal's stages that hold a lesson, from 1"
-          },
-          "state": {
-            "$ref": "#/components/schemas/StageState"
-          },
-          "title": {
-            "type": "string",
-            "description": "The chapter's title when the goal gives it one stage, otherwise what this part of the chapter is about. The topic's title until its lessons are outlined, which several stages can share"
-          }
-        },
-        "required": [
-          "closer",
-          "id",
-          "number",
-          "state",
-          "title"
-        ],
-        "additionalProperties": false
-      },
-      "Road": {
-        "type": "object",
-        "properties": {
-          "current": {
-            "nullable": true,
-            "description": "The stage the learner is in, or the one whose closer comes next. It can be outside `stages`. Null once nothing on the path is left",
-            "type": "object",
-            "properties": {
-              "id": {
-                "type": "integer",
-                "minimum": 0,
-                "exclusiveMinimum": true,
-                "maximum": 9007199254740991,
-                "description": "Names the stage in its goal. It never changes or goes to another stage"
-              },
-              "number": {
-                "type": "integer",
-                "minimum": 0,
-                "exclusiveMinimum": true,
-                "maximum": 9007199254740991,
-                "description": "Its place among the goal's stages that hold a lesson, from 1"
-              }
-            },
-            "required": [
-              "id",
-              "number"
-            ],
-            "additionalProperties": false
-          },
-          "stages": {
-            "minItems": 1,
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RoadStage"
-            },
-            "description": "In order, the ones around the learner or around the stage asked for. The goal ends right after them when the last one's `number` is `total`"
-          },
-          "total": {
-            "type": "integer",
-            "minimum": 0,
-            "exclusiveMinimum": true,
-            "maximum": 9007199254740991,
-            "description": "How many stages the goal has"
-          }
-        },
-        "required": [
-          "current",
-          "stages",
-          "total"
         ],
         "additionalProperties": false
       },
@@ -86889,6 +86999,7 @@
                 "type": "string"
               },
               "chapterTitle": {
+                "description": "The stage `finishChapter` finishes, or the unit a call is about",
                 "type": "string"
               },
               "count": {

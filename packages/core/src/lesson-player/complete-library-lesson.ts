@@ -244,7 +244,7 @@ export async function completeLibraryLesson({
 
     return inLearnerScript(
       { ...shown, ...(placementOffer && { placementOffer }), onboardingMissions, planReveal },
-      { fresh: true, language: lesson.targetLanguage, userId },
+      { fresh: true, language: lesson.targetLanguage, learnerText: ["displayName"], userId },
     );
   };
 

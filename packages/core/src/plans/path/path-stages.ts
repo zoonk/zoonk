@@ -160,7 +160,7 @@ export function toPathStage({
   lessonsDone,
   lessonsTotal,
   number,
-}: PathStageRows<Row>): PathStage | null {
+}: Pick<PathStageRows<Row>, "end" | "lessonsDone" | "lessonsTotal" | "number">): PathStage | null {
   return number === null
     ? null
     : {
