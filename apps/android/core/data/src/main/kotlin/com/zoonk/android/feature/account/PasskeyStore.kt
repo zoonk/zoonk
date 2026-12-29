@@ -264,7 +264,7 @@ class PasskeyStore(
             cache.save {
                 cache.mutate { api.rename(it, id, name) }.also { result ->
                     if (result is MutationResult.Done) {
-                        passkeys.update { all -> all.map { if (it.id == id) result.value else it } }
+                        changeList { all -> all.map { if (it.id == id) result.value else it } }
                     }
                 }
             }
@@ -323,7 +323,7 @@ class PasskeyStore(
             val answer = cache.mutate(explained = ::isExplained) { api.delete(it, id, proof) }
             val isGone = answer is MutationResult.Failed && answer.error == ApiError.NotFound
             if (isGone || (answer is MutationResult.Done && answer.value.confirmation == null)) {
-                passkeys.update { all -> all.filterNot { it.id == id } }
+                changeList { all -> all.filterNot { it.id == id } }
             }
             when (answer) {
                 is MutationResult.Done -> {
@@ -357,7 +357,7 @@ class PasskeyStore(
         val saved =
             cache.save {
                 cache.mutate(explained = ::isExplained) { api.save(it, PasskeyCreation(attempt.attemptToken, made, DEVICE_NAME)) }.also {
-                    if (it is MutationResult.Done) passkeys.update { all -> all + it.value }
+                    if (it is MutationResult.Done) changeList { all -> all + it.value }
                 }
             }
         return when (saved) {
@@ -365,6 +365,12 @@ class PasskeyStore(
             is MutationResult.Failed -> saved.result()
             MutationResult.Obsolete -> PasskeyResult.Obsolete
         }
+    }
+
+    /** A read of the list on its way may predate the write, so another takes its place. */
+    private fun changeList(change: (List<Passkey>) -> List<Passkey>) {
+        passkeys.invalidate()
+        passkeys.update(change)
     }
 
     private fun PasskeySignIn.Answered.deletedPasskey(): DeletedPasskey? {
