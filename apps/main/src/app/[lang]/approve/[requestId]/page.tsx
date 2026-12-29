@@ -1,11 +1,11 @@
-import { AccountFrame } from "@/components/account/account-frame";
+import { AccountActions, AccountContent, AccountFrame } from "@/components/account/account-frame";
 import { getBrandActionRequest } from "@zoonk/core/brands/approvals/brand-action-approval";
 import { getSession } from "@zoonk/core/users/get-session";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { PlanPrices } from "@zoonk/learner-web/brands/plan-prices";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { loginHref } from "@zoonk/learner-web/lib/auth/login-href";
-import { buttonVariants } from "@zoonk/ui/components/button";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -27,10 +27,14 @@ async function Ended({ returnTo, title }: { returnTo: string; title: string }) {
 
   return (
     <>
-      <h1 className="text-title text-balance">{title}</h1>
-      <PendingLink className={buttonVariants({ size: "lg" })} href={returnTo}>
-        {t("Go back")}
-      </PendingLink>
+      <AccountContent>
+        <h1 className="text-title text-balance">{title}</h1>
+      </AccountContent>
+      <AccountActions>
+        <EnterLink href={returnTo} link={PendingLink}>
+          {t("Go back")}
+        </EnterLink>
+      </AccountActions>
     </>
   );
 }

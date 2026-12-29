@@ -52,14 +52,14 @@ msgid "{tool} can read your page, your courses and what customers ask, with the 
 msgstr "{tool}; sayfanı, kurslarını ve müşterilerin sorduğu soruları, seninle paylaştıkları ad ve e-posta adresleriyle birlikte okuyabilir. Düzenleme önerileri sunabilir; ekibin onaylayana kadar hiçbir şey değişmez."
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
-msgctxt "-vVZ_G"
-msgid "Connect"
-msgstr "Bağlan"
-
-#: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
 msgstr "İptal et"
+
+#: src/app/auth/[locale]/connect/connect-form.tsx
+msgctxt "-vVZ_G"
+msgid "Connect"
+msgstr "Bağlan"
 
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "ecG_B5"

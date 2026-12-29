@@ -1638,14 +1638,14 @@ msgid "You’ve been logged out. Reload this page to log in."
 msgstr "Você saiu da conta. Recarregue esta página para entrar."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
-msgctxt "approve.gvrTnc"
-msgid "Confirm with passkey"
-msgstr "Confirmar com chave de acesso"
-
-#: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.47FYwb"
 msgid "Cancel"
 msgstr "Cancelar"
+
+#: src/app/[lang]/approve/_components/approval-flow.tsx
+msgctxt "approve.gvrTnc"
+msgid "Confirm with passkey"
+msgstr "Confirmar com chave de acesso"
 
 #: src/app/[lang]/approve/_components/missing-approval.tsx
 msgctxt "aQUUqQ"
@@ -1854,16 +1854,16 @@ msgctxt "tGgNbz"
 msgid "Approve changes"
 msgstr "Aprovar mudanças"
 
-#: src/app/[lang]/approve/changes/[batchId]/page.tsx
-msgctxt "l7LrIx"
-msgid "Your monthly limit is full. The pictures wait until it’s raised."
-msgstr "Seu limite mensal foi atingido. As imagens aguardam até ele aumentar."
-
 #. [button] Finishes an interaction, dismisses a screen, or returns from a result.
 #: src/app/[lang]/approve/changes/[batchId]/page.tsx
 msgctxt "JXdbo8"
 msgid "Done"
 msgstr "Concluir"
+
+#: src/app/[lang]/approve/changes/[batchId]/page.tsx
+msgctxt "l7LrIx"
+msgid "Your monthly limit is full. The pictures wait until it’s raised."
+msgstr "Seu limite mensal foi atingido. As imagens aguardam até ele aumentar."
 
 #: src/app/[lang]/b/[brandSlug]/jobs/[openingSlug]/page.tsx
 msgctxt "s1e4Tz"
@@ -2160,14 +2160,14 @@ msgid "Go to the home page"
 msgstr "Ir para a página inicial"
 
 #: src/app/[lang]/join/[invitationId]/join-button.tsx
-msgctxt "join.P6PLpi"
-msgid "Join"
-msgstr "Entrar"
-
-#: src/app/[lang]/join/[invitationId]/join-button.tsx
 msgctxt "join.xco6ZW"
 msgid "That didn’t work. Reload this page and try again."
 msgstr "Não deu certo. Recarregue esta página e tente de novo."
+
+#: src/app/[lang]/join/[invitationId]/join-button.tsx
+msgctxt "join.P6PLpi"
+msgid "Join"
+msgstr "Entrar"
 
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "NmP9VI"
@@ -6833,16 +6833,6 @@ msgid "Code from the email"
 msgstr "Código do e-mail"
 
 #: src/components/passkeys/first-passkey.tsx
-msgctxt "passkeys.gdlGkp"
-msgid "Send a new code"
-msgstr "Enviar novo código"
-
-#: src/components/passkeys/first-passkey.tsx
-msgctxt "passkeys.q5Xl0M"
-msgid "Verify"
-msgstr "Verificar"
-
-#: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.qs4xBq"
 msgid "Send again"
 msgstr "Enviar de novo"
@@ -6851,6 +6841,16 @@ msgstr "Enviar de novo"
 msgctxt "passkeys.47FYwb"
 msgid "Cancel"
 msgstr "Cancelar"
+
+#: src/components/passkeys/first-passkey.tsx
+msgctxt "passkeys.gdlGkp"
+msgid "Send a new code"
+msgstr "Enviar novo código"
+
+#: src/components/passkeys/first-passkey.tsx
+msgctxt "passkeys.q5Xl0M"
+msgid "Verify"
+msgstr "Verificar"
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.4TJvmu"

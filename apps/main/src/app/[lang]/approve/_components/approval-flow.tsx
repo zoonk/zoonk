@@ -1,14 +1,16 @@
 "use client";
 
-import { FirstPasskey } from "@/components/passkeys/first-passkey";
+import { AccountActions, AccountContent } from "@/components/account/account-frame";
+import { FirstPasskey, type PasskeyStepParts } from "@/components/passkeys/first-passkey";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { needsCodeForPasskey } from "@zoonk/auth/passkeys/passkey-client";
 import { sendEmailCode } from "@zoonk/core/auth/hooks/use-email-code";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { decideWithPasskey } from "@zoonk/review/decide-with-passkey";
-import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { InputError } from "@zoonk/ui/components/input";
+import { QUIET_ACTION_LINK_CLASS } from "@zoonk/ui/components/quiet-action";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { safeAsync } from "@zoonk/utils/error";
-import { KeyRoundIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { unstable_rethrow, useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -58,6 +60,12 @@ function StepTitle({ children }: { children: React.ReactNode }) {
     </h1>
   );
 }
+
+const PAGE_PARTS: PasskeyStepParts = {
+  Actions: AccountActions,
+  Content: AccountContent,
+  Title: StepTitle,
+};
 
 /**
  * What the person reads, then their passkey. Without one, confirming first sets it up, and brings
@@ -146,43 +154,30 @@ export function ApprovalFlow({
 
   if (setup) {
     return (
-      <div className="mx-auto w-full max-w-sm">
-        <FirstPasskey
-          needsCode={setup.needsCode}
-          onAdded={() => {
-            setCanSign(true);
-            setSetup(null);
-          }}
-          onCancel={() => setSetup(null)}
-          person={person}
-          title={StepTitle}
-        />
-      </div>
+      <FirstPasskey
+        needsCode={setup.needsCode}
+        onAdded={() => {
+          setCanSign(true);
+          setSetup(null);
+        }}
+        onCancel={() => setSetup(null)}
+        parts={PAGE_PARTS}
+        person={person}
+      />
     );
   }
 
   return (
     <>
-      {children}
-      <div className="flex flex-col gap-2">
-        {notice && (
-          <p className="text-destructive-text pb-2 text-sm" role="alert">
-            {notices[notice]}
-          </p>
-        )}
-        <Button
-          busy={isPending}
-          icon={<KeyRoundIcon aria-hidden="true" />}
-          onClick={confirm}
-          size="lg"
-          type="button"
-        >
-          {t("Confirm with passkey")}
-        </Button>
-        <PendingLink className={buttonVariants({ size: "lg", variant: "ghost" })} href={cancelHref}>
+      <AccountContent>{children}</AccountContent>
+      <AccountActions note={notice && <InputError role="alert">{notices[notice]}</InputError>}>
+        <PendingLink className={QUIET_ACTION_LINK_CLASS} href={cancelHref}>
           {t("Cancel")}
         </PendingLink>
-      </div>
+        <EnterButton busy={isPending} enter="off" onClick={confirm} type="button">
+          {t("Confirm with passkey")}
+        </EnterButton>
+      </AccountActions>
     </>
   );
 }

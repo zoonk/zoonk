@@ -110,6 +110,7 @@ function FarTopicBody({
       )}
 
       {copy.action && (
+        // oxlint-disable-next-line zoonk/main-action-in-bar -- In a sheet, under the words that explain it.
         <EnterButton
           busy={isPending}
           disabled={isCapped}

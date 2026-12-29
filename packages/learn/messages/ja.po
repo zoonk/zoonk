@@ -7317,16 +7317,6 @@ msgid "We couldn’t delete this map. Try again."
 msgstr "マインドマップを削除できませんでした。もう一度お試しください。"
 
 #: src/mind-maps/own-mind-map-screen.tsx
-msgctxt "ti5XPN"
-msgid "We can’t make a map of that"
-msgstr "その内容ではマインドマップを作成できません"
-
-#: src/mind-maps/own-mind-map-screen.tsx
-msgctxt "0vu3FJ"
-msgid "Try another topic."
-msgstr "別のトピックをお試しください。"
-
-#: src/mind-maps/own-mind-map-screen.tsx
 msgctxt "dBNZ9R"
 msgid "We couldn’t make this map"
 msgstr "このマインドマップを作成できませんでした"
@@ -7335,6 +7325,16 @@ msgstr "このマインドマップを作成できませんでした"
 msgctxt "ya3Qru"
 msgid "Something went wrong on our side. Try again."
 msgstr "こちらで問題が発生しました。もう一度お試しください。"
+
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "ti5XPN"
+msgid "We can’t make a map of that"
+msgstr "その内容ではマインドマップを作成できません"
+
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "0vu3FJ"
+msgid "Try another topic."
+msgstr "別のトピックをお試しください。"
 
 #. Under a mind map in the learner's list while it's still being made.
 #: src/mind-maps/own-mind-maps-list.tsx

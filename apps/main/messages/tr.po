@@ -1638,14 +1638,14 @@ msgid "You’ve been logged out. Reload this page to log in."
 msgstr "Oturumun kapatıldı. Giriş yapmak için bu sayfayı yeniden yükle."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
-msgctxt "approve.gvrTnc"
-msgid "Confirm with passkey"
-msgstr "Geçiş anahtarıyla onayla"
-
-#: src/app/[lang]/approve/_components/approval-flow.tsx
 msgctxt "approve.47FYwb"
 msgid "Cancel"
 msgstr "İptal et"
+
+#: src/app/[lang]/approve/_components/approval-flow.tsx
+msgctxt "approve.gvrTnc"
+msgid "Confirm with passkey"
+msgstr "Geçiş anahtarıyla onayla"
 
 #: src/app/[lang]/approve/_components/missing-approval.tsx
 msgctxt "aQUUqQ"
@@ -1854,16 +1854,16 @@ msgctxt "tGgNbz"
 msgid "Approve changes"
 msgstr "Değişiklikleri onayla"
 
-#: src/app/[lang]/approve/changes/[batchId]/page.tsx
-msgctxt "l7LrIx"
-msgid "Your monthly limit is full. The pictures wait until it’s raised."
-msgstr "Aylık sınırın doldu. Sınır yükseltilene kadar görseller bekleyecek."
-
 #. [button] Finishes an interaction, dismisses a screen, or returns from a result.
 #: src/app/[lang]/approve/changes/[batchId]/page.tsx
 msgctxt "JXdbo8"
 msgid "Done"
 msgstr "Tamam"
+
+#: src/app/[lang]/approve/changes/[batchId]/page.tsx
+msgctxt "l7LrIx"
+msgid "Your monthly limit is full. The pictures wait until it’s raised."
+msgstr "Aylık sınırın doldu. Sınır yükseltilene kadar görseller bekleyecek."
 
 #: src/app/[lang]/b/[brandSlug]/jobs/[openingSlug]/page.tsx
 msgctxt "s1e4Tz"
@@ -2160,14 +2160,14 @@ msgid "Go to the home page"
 msgstr "Ana sayfaya git"
 
 #: src/app/[lang]/join/[invitationId]/join-button.tsx
-msgctxt "join.P6PLpi"
-msgid "Join"
-msgstr "Katıl"
-
-#: src/app/[lang]/join/[invitationId]/join-button.tsx
 msgctxt "join.xco6ZW"
 msgid "That didn’t work. Reload this page and try again."
 msgstr "Olmadı. Bu sayfayı yeniden yükleyip tekrar dene."
+
+#: src/app/[lang]/join/[invitationId]/join-button.tsx
+msgctxt "join.P6PLpi"
+msgid "Join"
+msgstr "Katıl"
 
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "NmP9VI"
@@ -6833,16 +6833,6 @@ msgid "Code from the email"
 msgstr "E-postadaki kod"
 
 #: src/components/passkeys/first-passkey.tsx
-msgctxt "passkeys.gdlGkp"
-msgid "Send a new code"
-msgstr "Yeni bir kod gönder"
-
-#: src/components/passkeys/first-passkey.tsx
-msgctxt "passkeys.q5Xl0M"
-msgid "Verify"
-msgstr "Doğrula"
-
-#: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.qs4xBq"
 msgid "Send again"
 msgstr "Tekrar gönder"
@@ -6851,6 +6841,16 @@ msgstr "Tekrar gönder"
 msgctxt "passkeys.47FYwb"
 msgid "Cancel"
 msgstr "İptal et"
+
+#: src/components/passkeys/first-passkey.tsx
+msgctxt "passkeys.gdlGkp"
+msgid "Send a new code"
+msgstr "Yeni bir kod gönder"
+
+#: src/components/passkeys/first-passkey.tsx
+msgctxt "passkeys.q5Xl0M"
+msgid "Verify"
+msgstr "Doğrula"
 
 #: src/components/passkeys/first-passkey.tsx
 msgctxt "passkeys.4TJvmu"

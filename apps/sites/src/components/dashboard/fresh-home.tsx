@@ -56,6 +56,7 @@ export function FreshHome({
           })}
         </h2>
         <div className="flex items-center gap-1">
+          {/* oxlint-disable-next-line zoonk/main-action-in-bar -- One card of the dashboard's home. */}
           <Button onClick={() => void share({ title, url })} size="lg">
             <Share2Icon aria-hidden="true" data-icon="inline-start" />
             {t("Share")}

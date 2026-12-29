@@ -52,14 +52,14 @@ msgid "{tool} can read your page, your courses and what customers ask, with the 
 msgstr "{tool} może czytać twoją stronę, kursy i pytania klientów, a także imiona i adresy e-mail, które ci udostępniają. Może proponować zmiany, ale nic się nie zmieni, dopóki twój zespół ich nie zatwierdzi."
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
-msgctxt "-vVZ_G"
-msgid "Connect"
-msgstr "Połącz"
-
-#: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
 msgstr "Anuluj"
+
+#: src/app/auth/[locale]/connect/connect-form.tsx
+msgctxt "-vVZ_G"
+msgid "Connect"
+msgstr "Połącz"
 
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "ecG_B5"

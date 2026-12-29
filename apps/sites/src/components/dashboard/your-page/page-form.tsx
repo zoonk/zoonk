@@ -7,7 +7,9 @@ import { TextField } from "@zoonk/editor/changes/text-field";
 import { TheirChange } from "@zoonk/editor/changes/their-change";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { PageSectionTitle } from "@zoonk/learn/_components/page";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { useExtracted } from "next-intl";
+import { useId } from "react";
 import { PagePreview } from "../page-preview";
 import { useDraft } from "../use-draft";
 import { usePublish } from "../use-publish";
@@ -42,6 +44,7 @@ export function PageForm({
   title: string;
 }) {
   const t = useExtracted();
+  const formId = useId();
   const { publish, publishing } = usePublish();
 
   // The page names its groups once it has two.
@@ -66,111 +69,118 @@ export function PageForm({
     isTheirs(field) && { onTake: () => takeTheirs(field), words: saved };
 
   return (
-    <div className="grid items-start gap-12 lg:grid-cols-[20rem_minmax(0,1fr)]">
-      <form
-        className="flex min-w-0 flex-col gap-7"
-        onSubmit={(event) => {
-          event.preventDefault();
+    <>
+      <div className="grid items-start gap-12 lg:grid-cols-[20rem_minmax(0,1fr)]">
+        <form
+          className="flex min-w-0 flex-col gap-7"
+          id={formId}
+          onSubmit={(event) => {
+            event.preventDefault();
 
-          if (isChanged && isComplete && !publishing) {
-            publish({
-              message: t("Your page is updated"),
-              onPublished: keep,
-              save: () => publishPageAction({ language: page.language, set, was }),
-            });
-          }
-        }}
-      >
-        <fieldset className="contents" disabled={publishing}>
-          {canManage && (
-            <>
-              <LogoField color={words.color} logo={company.logo} name={words.name} />
-              {!company.logo && (
-                <ColorField onChange={(color) => edit({ color })} value={words.color} />
-              )}
-              {isTheirs("color") && <TheirChange onTake={() => takeTheirs("color")} />}
-              <TextField
-                label={t({
-                  description: "[item-name] A company's name.",
-                  id: "itemName",
-                  message: "Name",
-                })}
-                maxLength={PAGE_LIMITS.label}
-                onChange={(name) => edit({ name })}
-                theirs={toTheirs("name", company.name)}
-                value={words.name}
-              />
-            </>
-          )}
-          <PageLanguages
-            current={page.language}
-            pages={languages.map((language) => ({
-              href: `/dashboard/settings/page?language=${language}`,
-              language,
-            }))}
-          />
-          <TextField
-            isLong
-            label={t({
-              description:
-                "The line under a company's name on its page, which says what it offers and what people do with it.",
-              message: "Line under your name",
-            })}
-            maxLength={PAGE_LIMITS.line}
-            onChange={(line) => edit({ line })}
-            theirs={toTheirs("line", page.line)}
-            value={words.line ?? ""}
-          />
-          <TextField
-            label={t("Example answer")}
-            maxLength={PAGE_LIMITS.line}
-            onChange={(example) => edit({ example })}
-            theirs={toTheirs("example", page.example)}
-            value={words.example}
-          />
-          {named.length > 0 && (
-            <div className="flex flex-col gap-4">
-              <PageSectionTitle>
-                {t({
-                  description:
-                    "Over the names of the groups of courses on a company's page, one for each kind of customer.",
-                  message: "Groups of courses",
-                })}
-              </PageSectionTitle>
-              {named.map((shelf, index) => (
-                <TextField
-                  key={shelf.id}
-                  label={t("Group {number}", { number: String(index + 1) })}
-                  maxLength={PAGE_LIMITS.label}
-                  onChange={(name) => edit({ [shelf.id]: name })}
-                  theirs={toTheirs(shelf.id, shelf.title)}
-                  value={words[shelf.id] ?? ""}
-                />
-              ))}
-            </div>
-          )}
-        </fieldset>
-        <EnterButton
-          busy={publishing}
-          className="self-start"
-          disabled={!isChanged || !isComplete}
-          size="lg"
-          type="submit"
+            if (isChanged && isComplete && !publishing) {
+              publish({
+                message: t("Your page is updated"),
+                onPublished: keep,
+                save: () => publishPageAction({ language: page.language, set, was }),
+              });
+            }
+          }}
         >
-          {t({ description: "Puts an edit live on a company's page.", message: "Publish" })}
-        </EnterButton>
-      </form>
-      <div className="bg-muted hidden rounded-2xl p-8 lg:block">
-        <PagePreview
-          color={words.color}
-          example={words.example}
-          line={words.line}
-          logo={company.logo}
-          name={words.name}
-          shelves={shelves.map((shelf) => ({ ...shelf, title: words[shelf.id] ?? shelf.title }))}
-          title={title.replace(company.name, words.name)}
-        />
+          <fieldset className="contents" disabled={publishing}>
+            {canManage && (
+              <>
+                <LogoField color={words.color} logo={company.logo} name={words.name} />
+                {!company.logo && (
+                  <ColorField onChange={(color) => edit({ color })} value={words.color} />
+                )}
+                {isTheirs("color") && <TheirChange onTake={() => takeTheirs("color")} />}
+                <TextField
+                  label={t({
+                    description: "[item-name] A company's name.",
+                    id: "itemName",
+                    message: "Name",
+                  })}
+                  maxLength={PAGE_LIMITS.label}
+                  onChange={(name) => edit({ name })}
+                  theirs={toTheirs("name", company.name)}
+                  value={words.name}
+                />
+              </>
+            )}
+            <PageLanguages
+              current={page.language}
+              pages={languages.map((language) => ({
+                href: `/dashboard/settings/page?language=${language}`,
+                language,
+              }))}
+            />
+            <TextField
+              isLong
+              label={t({
+                description:
+                  "The line under a company's name on its page, which says what it offers and what people do with it.",
+                message: "Line under your name",
+              })}
+              maxLength={PAGE_LIMITS.line}
+              onChange={(line) => edit({ line })}
+              theirs={toTheirs("line", page.line)}
+              value={words.line ?? ""}
+            />
+            <TextField
+              label={t("Example answer")}
+              maxLength={PAGE_LIMITS.line}
+              onChange={(example) => edit({ example })}
+              theirs={toTheirs("example", page.example)}
+              value={words.example}
+            />
+            {named.length > 0 && (
+              <div className="flex flex-col gap-4">
+                <PageSectionTitle>
+                  {t({
+                    description:
+                      "Over the names of the groups of courses on a company's page, one for each kind of customer.",
+                    message: "Groups of courses",
+                  })}
+                </PageSectionTitle>
+                {named.map((shelf, index) => (
+                  <TextField
+                    key={shelf.id}
+                    label={t("Group {number}", { number: String(index + 1) })}
+                    maxLength={PAGE_LIMITS.label}
+                    onChange={(name) => edit({ [shelf.id]: name })}
+                    theirs={toTheirs(shelf.id, shelf.title)}
+                    value={words[shelf.id] ?? ""}
+                  />
+                ))}
+              </div>
+            )}
+          </fieldset>
+        </form>
+        <div className="bg-muted hidden rounded-2xl p-8 lg:block">
+          <PagePreview
+            color={words.color}
+            example={words.example}
+            line={words.line}
+            logo={company.logo}
+            name={words.name}
+            shelves={shelves.map((shelf) => ({ ...shelf, title: words[shelf.id] ?? shelf.title }))}
+            title={title.replace(company.name, words.name)}
+          />
+        </div>
       </div>
-    </div>
+      <BottomBar>
+        <BottomBarActions>
+          <EnterButton
+            busy={publishing}
+            disabled={!isChanged || !isComplete}
+            form={formId}
+            size="lg"
+            type="submit"
+          >
+            {t({ description: "Puts an edit live on a company's page.", message: "Publish" })}
+          </EnterButton>
+        </BottomBarActions>
+      </BottomBar>
+    </>
   );
 }

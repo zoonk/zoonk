@@ -5,7 +5,7 @@ import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
 import { useExtracted } from "next-intl";
 import { useId } from "react";
-import { CodeForm, breakAnywhere } from "./claim-code";
+import { CodeForm, SendCode, breakAnywhere, useTypedCode } from "./claim-code";
 import { ClaimForm } from "./claim-form";
 import { type Account, PageOwner } from "./claim-owner";
 import { ProofLines } from "./claim-proof";
@@ -75,6 +75,7 @@ export function ClaimClient({
   });
 
   const { busy, email, finish, method, refusal, step } = claim;
+  const typed = useTypedCode(step.kind === "code" ? step.id : null);
   const error = refusal && <ChangeSaveError>{refusalText(refusal)}</ChangeSaveError>;
   const formId = useId();
 
@@ -95,20 +96,26 @@ export function ClaimClient({
   if (step.kind === "code") {
     return (
       <SetupScreen
+        actions={
+          <SendCode busy={busy} className="grow lg:grow-0" code={typed.code} form={formId} />
+        }
         back={claim.showForm}
         line={t.rich("Enter the code we sent to <address>{email}</address>.", {
           address: breakAnywhere,
           email,
         })}
+        note={error}
         step="owner"
         title={t("Check your email")}
       >
         <CodeForm
           busy={busy}
-          error={error}
+          id={formId}
+          {...typed}
           onCode={(token) => finish({ id: step.id, token })}
-          owner={owner}
-        />
+        >
+          {owner}
+        </CodeForm>
       </SetupScreen>
     );
   }

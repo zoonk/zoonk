@@ -1,7 +1,7 @@
 import { DashboardRootPage } from "@/components/dashboard/dashboard-page";
-import { LearnLink } from "@zoonk/learn/learn-link";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { getNotFoundWords } from "@zoonk/learner-web/components/learn/not-found-words";
-import { buttonVariants } from "@zoonk/ui/components/button";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { getExtracted } from "next-intl/server";
 
 /** Keeps the dashboard around a record this company doesn't have, or no longer does. */
@@ -11,9 +11,13 @@ export default async function MissingRecord() {
   return (
     <DashboardRootPage title={words.title}>
       <p className="text-muted-foreground -mt-4 text-sm">{words.description}</p>
-      <LearnLink className={buttonVariants({ className: "self-start" })} href="/dashboard">
-        {t("Home")}
-      </LearnLink>
+      <BottomBar>
+        <BottomBarActions>
+          <EnterLink href="/dashboard" size="lg">
+            {t("Home")}
+          </EnterLink>
+        </BottomBarActions>
+      </BottomBar>
     </DashboardRootPage>
   );
 }

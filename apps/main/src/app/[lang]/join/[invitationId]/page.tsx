@@ -1,11 +1,12 @@
-import { AccountFrame } from "@/components/account/account-frame";
+import { AccountActions, AccountContent, AccountFrame } from "@/components/account/account-frame";
 import { getTeamInvitation } from "@zoonk/core/brands/team/invitations";
 import { type BrandRole } from "@zoonk/core/brands/team/roles";
 import { getSession } from "@zoonk/core/users/get-session";
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { getLoginPath, loginHref } from "@zoonk/learner-web/lib/auth/login-href";
-import { buttonVariants } from "@zoonk/ui/components/button";
+import { BottomBarSkeleton } from "@zoonk/ui/components/bottom-bar";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
@@ -40,18 +41,20 @@ async function Invitation({ params }: Props) {
   if (invitation.status !== "ready") {
     return (
       <AccountFrame person={session.user}>
-        <h1 className="text-title text-balance">{t("This invitation isn’t for this account")}</h1>
-        <p className="wrap-anywhere">
-          {t("You’re logged in as {email}. It may be for another email, or it may have expired.", {
-            email: session.user.email,
-          })}
-        </p>
-        <PendingLink
-          className={buttonVariants({ size: "lg" })}
-          href={getLoginPath({ locale, next })}
-        >
-          {t("Use another account")}
-        </PendingLink>
+        <AccountContent>
+          <h1 className="text-title text-balance">{t("This invitation isn’t for this account")}</h1>
+          <p className="wrap-anywhere">
+            {t(
+              "You’re logged in as {email}. It may be for another email, or it may have expired.",
+              { email: session.user.email },
+            )}
+          </p>
+        </AccountContent>
+        <AccountActions>
+          <EnterLink href={getLoginPath({ locale, next })} link={PendingLink}>
+            {t("Use another account")}
+          </EnterLink>
+        </AccountActions>
       </AccountFrame>
     );
   }
@@ -66,11 +69,13 @@ async function Invitation({ params }: Props) {
 
   return (
     <AccountFrame person={session.user}>
-      <CompanyMark className="size-12" {...company} />
-      <h1 className="text-title text-balance wrap-anywhere">
-        {t("Join {company}?", { company: company.name })}
-      </h1>
-      <p className="wrap-anywhere">{invitedAs[role]}</p>
+      <AccountContent>
+        <CompanyMark className="size-12" {...company} />
+        <h1 className="text-title text-balance wrap-anywhere">
+          {t("Join {company}?", { company: company.name })}
+        </h1>
+        <p className="wrap-anywhere">{invitedAs[role]}</p>
+      </AccountContent>
       <JoinButton invitationId={invitationId} />
     </AccountFrame>
   );
@@ -81,9 +86,11 @@ export default function JoinPage(props: Props) {
     <Suspense
       fallback={
         <AccountFrame person={null}>
-          <Skeleton className="size-12 rounded-xl" />
-          <Skeleton className="h-9 w-60 max-w-full rounded-lg" />
-          <Skeleton className="h-11 w-full rounded-lg" />
+          <AccountContent>
+            <Skeleton className="size-12 rounded-xl" />
+            <Skeleton className="h-9 w-60 max-w-full rounded-lg" />
+          </AccountContent>
+          <BottomBarSkeleton />
         </AccountFrame>
       }
     >

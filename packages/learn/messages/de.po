@@ -7317,16 +7317,6 @@ msgid "We couldn’t delete this map. Try again."
 msgstr "Wir konnten diese Mindmap nicht löschen. Versuch es noch einmal."
 
 #: src/mind-maps/own-mind-map-screen.tsx
-msgctxt "ti5XPN"
-msgid "We can’t make a map of that"
-msgstr "Dazu können wir keine Mindmap erstellen"
-
-#: src/mind-maps/own-mind-map-screen.tsx
-msgctxt "0vu3FJ"
-msgid "Try another topic."
-msgstr "Versuch ein anderes Thema."
-
-#: src/mind-maps/own-mind-map-screen.tsx
 msgctxt "dBNZ9R"
 msgid "We couldn’t make this map"
 msgstr "Wir konnten diese Mindmap nicht erstellen"
@@ -7335,6 +7325,16 @@ msgstr "Wir konnten diese Mindmap nicht erstellen"
 msgctxt "ya3Qru"
 msgid "Something went wrong on our side. Try again."
 msgstr "Bei uns ist etwas schiefgelaufen. Versuch es noch einmal."
+
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "ti5XPN"
+msgid "We can’t make a map of that"
+msgstr "Dazu können wir keine Mindmap erstellen"
+
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "0vu3FJ"
+msgid "Try another topic."
+msgstr "Versuch ein anderes Thema."
 
 #. Under a mind map in the learner's list while it's still being made.
 #: src/mind-maps/own-mind-maps-list.tsx

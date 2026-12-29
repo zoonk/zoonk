@@ -1,5 +1,5 @@
 import "@/app/utilities.css";
-import { AccountFrame } from "@/components/account/account-frame";
+import { AccountContent, AccountFrame } from "@/components/account/account-frame";
 import { getMyCompanies } from "@zoonk/core/brands/sites/companies";
 import { BusyIcon } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
@@ -61,14 +61,16 @@ async function Companies() {
 
   return (
     <AccountFrame person={{ name }}>
-      <h1 className="text-title text-balance">{t("Which company?")}</h1>
-      <ul className="flex flex-col gap-2">
-        {companies.map(({ color, hostname, id, logo, name: company }) => (
-          <li key={id}>
-            <CompanyLink color={color} company={company} hostname={hostname} logo={logo} />
-          </li>
-        ))}
-      </ul>
+      <AccountContent>
+        <h1 className="text-title text-balance">{t("Which company?")}</h1>
+        <ul className="flex flex-col gap-2">
+          {companies.map(({ color, hostname, id, logo, name: company }) => (
+            <li key={id}>
+              <CompanyLink color={color} company={company} hostname={hostname} logo={logo} />
+            </li>
+          ))}
+        </ul>
+      </AccountContent>
     </AccountFrame>
   );
 }
@@ -77,8 +79,10 @@ async function Companies() {
 function CompaniesRoom() {
   return (
     <AccountFrame person={null}>
-      <Skeleton className="h-8 w-48 rounded-md" />
-      <Skeleton className="h-16 rounded-2xl" />
+      <AccountContent>
+        <Skeleton className="h-8 w-48 rounded-md" />
+        <Skeleton className="h-16 rounded-2xl" />
+      </AccountContent>
     </AccountFrame>
   );
 }

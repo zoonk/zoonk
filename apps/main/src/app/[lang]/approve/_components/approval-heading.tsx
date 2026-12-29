@@ -1,3 +1,5 @@
+import { AccountContent } from "@/components/account/account-frame";
+import { BottomBarSkeleton } from "@zoonk/ui/components/bottom-bar";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 
@@ -26,11 +28,13 @@ export function ApprovalHeading({
 
 export function ApprovalSkeleton() {
   return (
-    <div aria-hidden="true" className="flex flex-col gap-7">
-      <Skeleton className="h-8 w-40 rounded-lg" />
-      <Skeleton className="h-9 w-72 max-w-full rounded-lg" />
-      <Skeleton className="h-64 w-full rounded-2xl" />
-      <Skeleton className="h-11 w-full rounded-lg" />
-    </div>
+    <>
+      <AccountContent>
+        <Skeleton className="h-8 w-40 rounded-lg" />
+        <Skeleton className="h-9 w-72 max-w-full rounded-lg" />
+        <Skeleton className="h-64 w-full rounded-2xl" />
+      </AccountContent>
+      <BottomBarSkeleton />
+    </>
   );
 }

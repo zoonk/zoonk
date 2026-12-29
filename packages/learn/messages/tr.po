@@ -7317,16 +7317,6 @@ msgid "We couldn’t delete this map. Try again."
 msgstr "Bu haritayı silemedik. Tekrar dene."
 
 #: src/mind-maps/own-mind-map-screen.tsx
-msgctxt "ti5XPN"
-msgid "We can’t make a map of that"
-msgstr "Bununla ilgili bir harita oluşturamıyoruz"
-
-#: src/mind-maps/own-mind-map-screen.tsx
-msgctxt "0vu3FJ"
-msgid "Try another topic."
-msgstr "Başka bir konu dene."
-
-#: src/mind-maps/own-mind-map-screen.tsx
 msgctxt "dBNZ9R"
 msgid "We couldn’t make this map"
 msgstr "Bu haritayı oluşturamadık"
@@ -7335,6 +7325,16 @@ msgstr "Bu haritayı oluşturamadık"
 msgctxt "ya3Qru"
 msgid "Something went wrong on our side. Try again."
 msgstr "Bizim tarafımızda bir sorun oldu. Tekrar dene."
+
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "ti5XPN"
+msgid "We can’t make a map of that"
+msgstr "Bununla ilgili bir harita oluşturamıyoruz"
+
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "0vu3FJ"
+msgid "Try another topic."
+msgstr "Başka bir konu dene."
 
 #. Under a mind map in the learner's list while it's still being made.
 #: src/mind-maps/own-mind-maps-list.tsx

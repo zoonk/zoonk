@@ -7317,16 +7317,6 @@ msgid "We couldn’t delete this map. Try again."
 msgstr "이 마인드맵을 삭제하지 못했어요. 다시 시도해 보세요."
 
 #: src/mind-maps/own-mind-map-screen.tsx
-msgctxt "ti5XPN"
-msgid "We can’t make a map of that"
-msgstr "이 주제로는 마인드맵을 만들 수 없어요"
-
-#: src/mind-maps/own-mind-map-screen.tsx
-msgctxt "0vu3FJ"
-msgid "Try another topic."
-msgstr "다른 주제를 시도해 보세요."
-
-#: src/mind-maps/own-mind-map-screen.tsx
 msgctxt "dBNZ9R"
 msgid "We couldn’t make this map"
 msgstr "이 마인드맵을 만들지 못했어요"
@@ -7335,6 +7325,16 @@ msgstr "이 마인드맵을 만들지 못했어요"
 msgctxt "ya3Qru"
 msgid "Something went wrong on our side. Try again."
 msgstr "저희 쪽에서 문제가 생겼어요. 다시 시도해 보세요."
+
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "ti5XPN"
+msgid "We can’t make a map of that"
+msgstr "이 주제로는 마인드맵을 만들 수 없어요"
+
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "0vu3FJ"
+msgid "Try another topic."
+msgstr "다른 주제를 시도해 보세요."
 
 #. Under a mind map in the learner's list while it's still being made.
 #: src/mind-maps/own-mind-maps-list.tsx

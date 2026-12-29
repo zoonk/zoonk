@@ -1,11 +1,27 @@
 "use client";
 
-import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
-import { FirstPasskey } from "./first-passkey";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerFooter,
+  DrawerPopup,
+  DrawerTitle,
+} from "@zoonk/ui/components/drawer";
+import { FirstPasskey, type PasskeyStepParts } from "./first-passkey";
 
 function SheetTitle({ children }: { children: React.ReactNode }) {
   return <DrawerTitle className="text-title">{children}</DrawerTitle>;
 }
+
+function SheetContent({ children }: { children: React.ReactNode }) {
+  return <DrawerContent className="flex flex-col gap-6 pt-6">{children}</DrawerContent>;
+}
+
+const SHEET_PARTS: PasskeyStepParts = {
+  Actions: DrawerFooter,
+  Content: SheetContent,
+  Title: SheetTitle,
+};
 
 /** The same steps over the settings page, which stays where it was. */
 export function FirstPasskeySheet({
@@ -25,9 +41,7 @@ export function FirstPasskeySheet({
       open
     >
       <DrawerPopup>
-        <DrawerContent className="py-6">
-          <FirstPasskey onAdded={onClose} onCancel={onClose} person={person} title={SheetTitle} />
-        </DrawerContent>
+        <FirstPasskey onAdded={onClose} onCancel={onClose} parts={SHEET_PARTS} person={person} />
       </DrawerPopup>
     </Drawer>
   );
