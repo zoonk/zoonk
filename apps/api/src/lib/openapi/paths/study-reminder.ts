@@ -48,7 +48,7 @@ export const studyReminderPaths = {
         "200": reminderResponse,
         ...authenticatedErrors,
         "422": errorResponse(
-          `A guest turned email on (${accessErrorCodes.accountRequired}), push was turned on with no phone selected (${accessErrorCodes.phoneRequired}), or the time isn't on a quarter hour (${accessErrorCodes.timeNotOnQuarterHour}).`,
+          `Push was turned on with no phone selected (${accessErrorCodes.phoneRequired}), or the time isn't on a quarter hour (${accessErrorCodes.timeNotOnQuarterHour}).`,
         ),
       },
       summary: "Update current user's study reminder",

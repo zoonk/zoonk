@@ -2,6 +2,7 @@ import { normalizeString } from "@zoonk/utils/string";
 import { type BlueprintContent, type ExamEdition, type ExamStructure } from "./blueprint-contract";
 import { mergeChoiceCounts } from "./choice-counts";
 import { isNewerBasis } from "./exam-days-check";
+import { isObjectiveTestUnread } from "./objective-test";
 import { countsEverySubject } from "./subject-questions";
 import { toTopicKey } from "./topic-key";
 import { withWrittenTaskKeys } from "./written-tasks";
@@ -58,13 +59,16 @@ function getSections({
     ["topicFrequency", current.topicFrequency, next.topicFrequency],
   ];
 
+  const losesSubjects = isObjectiveTestUnread(next) && !isObjectiveTestUnread(current);
+
   return pairs.map(([field, before, after]) => ({
     after,
     before,
     field,
     isEmpty:
-      isEmptyValue(after) &&
-      !(field === "edition.dates" && next.edition.expectedFrom?.dates.length),
+      (field === "subjects" && losesSubjects) ||
+      (isEmptyValue(after) &&
+        !(field === "edition.dates" && next.edition.expectedFrom?.dates.length)),
   }));
 }
 
@@ -262,8 +266,9 @@ export function movesExamDays({
 
 /**
  * The latest reading of the notice decides its subjects and formats, once `readOverStored` gave it
- * back what it only missed; a section it leaves empty keeps the stored one, and the lookups beside it
- * stay only for what it didn't change.
+ * back what it only missed; a section it leaves empty keeps the stored one, as do the subjects when
+ * it doesn't say what the objective test asks, and the lookups beside it stay only for what it
+ * didn't change.
  */
 export function mergeBlueprintContent({
   current,

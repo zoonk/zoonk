@@ -5,6 +5,7 @@ import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { streamTaskGeneration } from "../../provenance/run-task-generation";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { pieceForEachObject } from "../_utils/answer-pieces";
 import { draftAgainWhenFlawed } from "../_utils/draft-again";
 import { formatLocalContext } from "../_utils/language-context";
 import { type LessonExam, formatLessonExams } from "../_utils/lesson-exams";
@@ -253,6 +254,7 @@ export async function streamCourseOutline<T>({
     model,
     stream: () =>
       streamText({
+        experimental_transform: pieceForEachObject,
         instructions: systemPrompt,
         model,
         output: Output.object({ schema }),

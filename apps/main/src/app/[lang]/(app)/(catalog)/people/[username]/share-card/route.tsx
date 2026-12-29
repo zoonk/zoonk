@@ -1,5 +1,6 @@
 import { getPersonStaticParams } from "@/data/catalog/catalog-static-params";
 import { readPngDataUrl } from "@zoonk/core/images/drawable-image";
+import { satoriFonts } from "@zoonk/core/images/satori-fonts";
 import { getPublicPerson } from "@zoonk/core/people/public/get-public-person";
 import {
   PersonShareCard,
@@ -35,6 +36,6 @@ export async function GET(
       name={name}
       photo={await readPngDataUrl({ maxEdge: SHARE_CARD_PHOTO_SIZE * 2, url: photoUrl })}
     />,
-    SHARE_CARD_SIZE,
+    { ...SHARE_CARD_SIZE, fonts: satoriFonts },
   );
 }

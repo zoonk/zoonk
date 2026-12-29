@@ -1,4 +1,5 @@
 import "server-only";
+import { satoriFonts } from "@zoonk/core/images/satori-fonts";
 import { countEms, getOpenGraphTextSize } from "@zoonk/learner-web/lib/open-graph/text-size";
 import {
   getOpenGraphText,
@@ -10,7 +11,6 @@ import { truncateCatalogImageText } from "./catalog-opengraph-description";
 import { OpenGraphLogo } from "./open-graph-logo";
 import { getOpenGraphTitleWeight } from "./open-graph-title-weight";
 import { PAPER_COLORS } from "./paper-palette";
-import { shareCardFonts } from "./share-card-fonts";
 import { type OWN_PICTURES_RENDERER, SHARE_CARD_SIZE } from "./share-card-image";
 import { getRenderableImageSrc } from "./share-card-image-src";
 import { type ShareCardTitle } from "./share-card-title";
@@ -64,7 +64,7 @@ export function createShareCardImage({
 }: ShareCardText & { art: ReactNode; renderer?: typeof OWN_PICTURES_RENDERER }) {
   return new ImageResponse(<ShareCardLayout art={art} {...text} />, {
     ...SHARE_CARD_SIZE,
-    fonts: shareCardFonts,
+    fonts: satoriFonts,
     renderer,
   });
 }

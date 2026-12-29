@@ -134,10 +134,7 @@ const nextConfig: NextConfig = {
   images: { ...learner.nextConfig.images, localPatterns: localImagePatterns },
   // fontconfig finds the shaping fonts through fonts.conf, which no import reaches.
   outputFileTracingIncludes: {
-    "/\\[lang\\]/c/\\[code\\]/image/\\[variant\\]": [
-      "./src/lib/certificates/fonts/**/*",
-      "../../packages/core/src/images/fonts/**/*",
-    ],
+    "/\\[lang\\]/c/\\[code\\]/image/\\[variant\\]": ["../../packages/core/src/images/fonts/**/*"],
   },
   pageExtensions: ["js", "jsx", "mdx", "ts", "tsx"],
   redirects: async () => [

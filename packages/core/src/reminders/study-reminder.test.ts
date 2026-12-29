@@ -139,13 +139,20 @@ describe("study reminder settings", () => {
     expect(after.enabledAt).toBeInstanceOf(Date);
   });
 
-  it("needs an account for email and a selected phone for push", async () => {
+  it("keeps a guest's email reminder for their account, and needs a selected phone for push", async () => {
     const guest = await userFixture();
     await signIn({ isAnonymous: true, user: guest });
 
-    await expect(updateStudyReminder({ emailOn: true, locale: "en" })).resolves.toStrictEqual({
-      status: "accountRequired",
+    await expect(
+      updateStudyReminder({ emailOn: true, locale: "en", time: "12:15" }),
+    ).resolves.toMatchObject({
+      reminder: { email: { address: null, on: false }, time: "12:15" },
+      status: "updated",
     });
+
+    await expect(
+      db.query.studyReminders.findFirst({ where: { userId: guest.id } }),
+    ).resolves.toMatchObject({ emailOn: true, enabledAt: expect.any(Date), time: "12:15" });
 
     await expect(updateStudyReminder({ locale: "en", pushOn: true })).resolves.toStrictEqual({
       status: "phoneRequired",

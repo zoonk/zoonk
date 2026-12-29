@@ -130,6 +130,16 @@
   }
 }
 
+/* The browser parts a name into lines, since only it knows how wide they are. */
+.st-two-tone {
+  display: block;
+  color: var(--st-accent);
+
+  &::first-line {
+    color: var(--st-ink);
+  }
+}
+
 /* Names come in every length: the longer one is, the smaller it's set, so it keeps to a few lines. */
 .st-headline.st-name {
   &[data-fit="medium"] {

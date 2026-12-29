@@ -3,6 +3,7 @@ import { toCompany } from "@/lib/site";
 import { getAcademyCourse } from "@zoonk/core/brands/academy/get-academy";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
 import { fetchImage, getPngDataUrl } from "@zoonk/core/images/drawable-image";
+import { satoriFonts } from "@zoonk/core/images/satori-fonts";
 import { getOpenGraphTextSize } from "@zoonk/learner-web/lib/open-graph/text-size";
 import {
   getOpenGraphText,
@@ -19,6 +20,9 @@ import {
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { ImageResponse } from "next/og";
 import { type NextRequest } from "next/server";
+
+/** Vercel bundles routes by their limits, so one of its own keeps sharp and fonts out of every other route's function. */
+export const maxDuration = 10;
 
 /** What the mark above and the address below leave, with room around it. */
 const TITLE = {
@@ -96,6 +100,6 @@ export async function GET(
     >
       {getOpenGraphText({ language, text: title })}
     </ShareCard>,
-    SHARE_CARD_SIZE,
+    { ...SHARE_CARD_SIZE, fonts: satoriFonts },
   );
 }

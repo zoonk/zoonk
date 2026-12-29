@@ -50,7 +50,7 @@ const HOST: StoryHost = {
   courseHref: () => "/kit",
   markCertificateShown: ignore,
   markMilestoneShown: ignore,
-  reminder: { claim: succeed, signUpHref: null, turnOn: succeed },
+  reminder: { claim: succeed, signUpHref: null, turnOff: succeed, turnOn: succeed },
   renderUpNext: ({ availability, hosted, next, story }) => (
     <Next availability={availability} hosted={hosted} next={next} story={story} />
   ),
@@ -60,7 +60,7 @@ const HOST: StoryHost = {
 
 const GUEST_HOST: StoryHost = {
   ...HOST,
-  reminder: { claim: succeed, signUpHref: "/kit", turnOn: succeed },
+  reminder: { claim: succeed, signUpHref: "/kit", turnOff: succeed, turnOn: succeed },
 };
 
 function Told({

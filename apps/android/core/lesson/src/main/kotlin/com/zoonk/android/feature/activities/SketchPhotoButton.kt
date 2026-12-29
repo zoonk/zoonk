@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.activities
 
+import android.content.ContentResolver
 import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -13,11 +14,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -27,69 +26,109 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
+import com.zoonk.android.data.Visit
 import com.zoonk.android.feature.onboarding.PickedFile
 import com.zoonk.android.feature.onboarding.start.cameraFile
 import com.zoonk.android.feature.onboarding.start.picked
-import com.zoonk.api.models.LessonStepAnswerActivityAnswer
+import com.zoonk.android.ui.ActOn
+import com.zoonk.android.ui.VisitOf
+import com.zoonk.api.models.LessonStepAnswerActivityAnswer.SketchPhotoAnswerValue
 import com.zoonk.api.models.SketchPhotoAnswer
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-/** Sends a photo of a drawing made on paper, where the screen can take one. */
-val LocalSketchUpload = staticCompositionLocalOf<(suspend (PickedFile) -> String?)?> { null }
+val LocalSketchUpload = staticCompositionLocalOf<SketchPhotoModel?> { null }
 
-/** For a drawing made on paper: a photo taken now, or one already on the device. */
 @Composable
-internal fun SketchPhotoButton(
-    enabled: Boolean,
+fun sketchPhotoModel(
+    stepId: String,
+    reopened: String? = null,
     upload: suspend (PickedFile) -> String?,
-    modifier: Modifier = Modifier,
-    choose: (LessonStepAnswerActivityAnswer.SketchPhotoAnswerValue) -> Unit,
-) {
-    val context = LocalContext.current
-    val resolver = context.contentResolver
-    val scope = rememberCoroutineScope()
-    var cameraPath by rememberSaveable { mutableStateOf<String?>(null) }
-    var busy by remember { mutableStateOf(false) }
-    var open by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
+): SketchPhotoModel {
+    val resolver = LocalContext.current.applicationContext.contentResolver
+    return viewModel(key = "sketch-photo:$stepId:$reopened") { SketchPhotoModel(resolver, upload) }
+}
 
-    fun send(
+class SketchPhotoModel internal constructor(
+    private val resolver: ContentResolver,
+    private val upload: suspend (PickedFile) -> String?,
+) : ViewModel() {
+    private var request: Job? = null
+    internal val visit =
+        Visit(onEnd = {
+            request?.cancel()
+            busy = false
+        })
+    internal val answer = visit.outcome<SketchPhotoAnswerValue>()
+    internal val failed = visit.outcome<Unit>()
+
+    internal var busy by mutableStateOf(false)
+        private set
+
+    internal fun send(
         uri: Uri,
         captured: Boolean = false,
     ) {
+        if (busy) return
+        val started = visit.number
         busy = true
-        scope.launch {
-            try {
-                val path = upload(resolver.picked(uri))
-                failed = path == null
-                if (path != null) {
-                    choose(
-                        LessonStepAnswerActivityAnswer.SketchPhotoAnswerValue(SketchPhotoAnswer(SketchPhotoAnswer.Kind.SKETCH_PHOTO, path)),
-                    )
+        request =
+            viewModelScope.launch {
+                try {
+                    val path = upload(resolver.picked(uri))
+                    if (path == null) {
+                        failed.send(started, Unit)
+                    } else {
+                        answer.send(started, SketchPhotoAnswerValue(SketchPhotoAnswer(SketchPhotoAnswer.Kind.SKETCH_PHOTO, path)))
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    failed.send(started, Unit)
+                } finally {
+                    if (started == visit.number) busy = false
+                    if (captured) resolver.delete(uri, null, null)
                 }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                failed = true
-            } finally {
-                busy = false
-                if (captured) resolver.delete(uri, null, null)
             }
-        }
     }
+}
+
+@Composable
+internal fun SketchPhotoButton(
+    enabled: Boolean,
+    model: SketchPhotoModel,
+    modifier: Modifier = Modifier,
+    choose: (SketchPhotoAnswerValue) -> Unit,
+) {
+    val context = LocalContext.current
+    val resolver = context.contentResolver
+    var cameraPath by rememberSaveable { mutableStateOf<String?>(null) }
+    var open by remember { mutableStateOf(false) }
+
+    VisitOf(model.visit)
+    ActOn(model.answer, choose)
+    ActOn(model.failed) {
+        android.widget.Toast
+            .makeText(context, R.string.player_sketch_failed, android.widget.Toast.LENGTH_LONG)
+            .show()
+    }
+
     val camera =
         rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { taken ->
             val uri = cameraPath?.toUri()
             cameraPath = null
             if (uri != null) {
-                if (taken) send(uri, true) else resolver.delete(uri, null, null)
+                if (taken) model.send(uri, true) else resolver.delete(uri, null, null)
             }
         }
-    val library = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let { send(it) } }
-    IconButton(enabled = enabled && !busy, onClick = { open = true }, modifier = modifier) {
-        if (busy) {
+    val library = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let { model.send(it) } }
+    IconButton(enabled = enabled && !model.busy, onClick = { open = true }, modifier = modifier) {
+        if (model.busy) {
             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
         } else {
             Icon(painterResource(R.drawable.ic_photo_camera), contentDescription = stringResource(R.string.player_sketch_add))
@@ -105,9 +144,9 @@ internal fun SketchPhotoButton(
                     } catch (
                         _: SecurityException,
                     ) {
-                        failed = true
+                        model.failed.send(model.visit.number, Unit)
                     } catch (_: android.content.ActivityNotFoundException) {
-                        failed = true
+                        model.failed.send(model.visit.number, Unit)
                     }
                 })
             }
@@ -115,15 +154,6 @@ internal fun SketchPhotoButton(
                 open = false
                 library.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             })
-        }
-    }
-    if (failed) {
-        LaunchedEffect(Unit) {
-            android.widget.Toast
-                .makeText(context, R.string.player_sketch_failed, android.widget.Toast.LENGTH_LONG)
-                .show()
-            failed =
-                false
         }
     }
 }

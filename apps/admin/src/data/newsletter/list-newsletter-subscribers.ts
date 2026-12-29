@@ -6,7 +6,10 @@ import { escapeLike } from "@zoonk/db/utils";
 
 export type NewsletterFilters = { language?: string; search?: string; source?: NewsletterSource };
 
-/** The list and its CSV read the same rows: addresses still subscribed, narrowed by the page's filters. */
+/**
+ * The list and its CSV read the same rows: addresses still subscribed, narrowed by the page's
+ * filters. A newsletter tool sends from the CSV, so store reviewers, who can't get mail, stay out.
+ */
 function getActiveSubscriberWhere({ language, search, source }: NewsletterFilters) {
   const email = search?.trim().toLowerCase();
 
@@ -14,6 +17,7 @@ function getActiveSubscriberWhere({ language, search, source }: NewsletterFilter
     ...(email && { email: { like: `%${escapeLike(email)}%` } }),
     ...(language && { locale: language }),
     ...(source && { source }),
+    NOT: { user: { storeReviewer: true } },
     unsubscribedAt: { isNull: true },
   } satisfies Filter<"newsletterSubscribers">;
 }

@@ -209,6 +209,16 @@ describe(mergeBlueprintContent, () => {
     expect(merged.content.edition.questionCount).toBe(50);
   });
 
+  it("keeps the subjects when the new reading doesn't say what the objective test asks", () => {
+    const current = content();
+    const test = { ...withTopics("Prova objetiva", []), questions: 60 };
+    const next = content({ structure: { ...current.structure, subjects: [test] } });
+
+    expect(mergeBlueprintContent({ current, next }).content.structure.subjects).toStrictEqual(
+      current.structure.subjects,
+    );
+  });
+
   it("keeps the exam days and basis a lookup found when a reading of the same edition states none", () => {
     const basis = { checkedAt: "2026-11-01T00:00:00.000Z", dates: [] };
     const current = content({ edition: { ...content().edition, expectedFrom: basis } });

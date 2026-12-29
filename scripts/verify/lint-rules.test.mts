@@ -338,6 +338,19 @@ const FIXTURES: Fixture[] = [
   },
   {
     bad: [
+      "export const A = <h1 className='text-title hyphens-auto' />;",
+      "export const B = cn('sm:hyphens-auto', 'font-medium');",
+      "export const C = `text-title hyphens-auto!`;",
+    ],
+    good: [
+      "export const A = <h1 className='text-title long-words' />;",
+      "export const B = 'hyphens-auto [hyphenate-limit-chars:5_2_2]';",
+      "export const C = 'hyphens-none';",
+    ],
+    rule: "no-bare-hyphens",
+  },
+  {
+    bad: [
       "export const A = <span onClick={handle} />;",
       "export const B = <div onPointerDown={handle} />;",
       "export const C = <input type='text' onMouseDown={handle} />;",

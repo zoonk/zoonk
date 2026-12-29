@@ -13,7 +13,8 @@ const LARGE = 64 * MIB;
 const CERTIFICATE_IMAGE = "app/[lang]/c/[code]/image/[variant]/route.js";
 const SHARE_CARD = "app/[lang]/share-card/route.js";
 const HEALTH = "app/api/health/route.js";
-const FONTS = "apps/main/src/lib/certificates/fonts";
+const FONTS = "packages/core/src/images/fonts";
+const SATORI_FONTS = "packages/core/src/images/satori-fonts";
 
 const LIBVIPS =
   "node_modules/.pnpm/@img+sharp-libvips@1/node_modules/@img/sharp-libvips/lib/libvips.so";
@@ -103,20 +104,20 @@ describe("traced files gate", () => {
 
   it("lets only the functions that draw images ship what draws them, however small", async () => {
     const repo = await repository({
-      [`${FONTS}/Geist-400.ttf`]: 2000,
-      [`${FONTS}/shaping/NotoSansCJK-650.otf`]: LARGE,
+      [`${SATORI_FONTS}/Geist-400.ttf`]: 2000,
+      [`${FONTS}/NotoSansCJK-650.otf`]: LARGE,
       [LIBVIPS]: LARGE,
       "node_modules/.pnpm/next@16/node_modules/next/dist/compiled/@vercel/og/index.node.js": 2000,
     });
 
     try {
       await repo.limit(["/[lang]/c/[code]/image/[variant]", "/[lang]/share-card"]);
-      await repo.trace(CERTIFICATE_IMAGE, [`${FONTS}/shaping/NotoSansCJK-650.otf`, LIBVIPS]);
-      await repo.trace(SHARE_CARD, [`${FONTS}/Geist-400.ttf`, LIBVIPS]);
+      await repo.trace(CERTIFICATE_IMAGE, [`${FONTS}/NotoSansCJK-650.otf`, LIBVIPS]);
+      await repo.trace(SHARE_CARD, [`${SATORI_FONTS}/Geist-400.ttf`, LIBVIPS]);
       const { stdout } = await repo.check();
       assert.match(stdout, /PASS: restricted files outside the functions allowed them: 0 files/u);
 
-      await repo.trace(SHARE_CARD, [`${FONTS}/shaping/NotoSansCJK-650.otf`]);
+      await repo.trace(SHARE_CARD, [`${FONTS}/NotoSansCJK-650.otf`]);
 
       await assert.rejects(repo.check(), {
         code: 1,

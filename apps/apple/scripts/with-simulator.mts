@@ -19,6 +19,7 @@ import {
   getTestSimulators,
   listSimulators,
 } from "./simulators.mts";
+import { printTestFailures } from "./test-failures.mts";
 import { splitXcodebuildTestArgs, xcodebuildLocalArguments } from "./xcodebuild-args.mts";
 
 const CLOSE_CRASH_ALERTS_SCRIPT = path.resolve(
@@ -134,9 +135,11 @@ async function test({
     `${runId}.xctestproducts`,
   );
 
+  const defaultResultBundle = path.join(derivedDataPath, "Logs", "Test", `${runId}.xcresult`);
+
   const defaultResultBundleArgs = hasResultBundlePath
     ? []
-    : ["-resultBundlePath", path.join(derivedDataPath, "Logs", "Test", `${runId}.xcresult`)];
+    : ["-resultBundlePath", defaultResultBundle];
 
   try {
     // Phase 1: compile against the generic simulator SDK without leasing or booting any simulator.
@@ -167,7 +170,7 @@ async function test({
       assertDeviceUnclaimed(lease.device.udid);
 
       if (!hasResultBundlePath) {
-        mkdirSync(path.join(derivedDataPath, "Logs", "Test"), { recursive: true });
+        mkdirSync(path.dirname(defaultResultBundle), { recursive: true });
       }
 
       const result = await runForegroundCommand({
@@ -189,6 +192,11 @@ async function test({
       });
 
       applyCommandExit(result);
+
+      if (result.code !== 0) {
+        printTestFailures(defaultResultBundle);
+      }
+
       reportFailedRunClaim({ device: lease.device, result });
     } finally {
       try {

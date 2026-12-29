@@ -11,7 +11,6 @@ import {
   QuestionSecondAction,
 } from "../../_components/question-actions";
 import { ChangeSaveError } from "../../_components/save-error";
-import { SignUpMainLink } from "../../_components/subscribe-gate";
 import { TaskActionBar } from "../../_components/task-layout";
 import { type DuelRematch } from "../../checkpoints/duel-showdown";
 import { LearnLink } from "../../learn-link";
@@ -54,19 +53,12 @@ function MainPlace({
   choice,
   lastActions,
   onNext,
-  signUpHref,
 }: {
   busy: boolean;
   choice: ReturnType<typeof useBeatChoice>;
   lastActions: React.ReactNode;
   onNext: () => void;
-  /** A reminder needs an address, so a learner without an account makes one first. */
-  signUpHref: string | null | undefined;
 }) {
-  if (signUpHref) {
-    return <SignUpMainLink href={signUpHref} />;
-  }
-
   if (choice) {
     return (
       <QuestionMainAction action="continue" busy={choice.isPending} onPress={choice.run}>
@@ -181,7 +173,6 @@ export function BeatBar({
   const leave = lastActions ? ignore : onNext;
   const choice = useBeatChoice({ answer, ask, beat, onAnswer, onNext: leave });
   const offered = rematch?.href ? { ...rematch, href: rematch.href } : null;
-  const signUpHref = beat.kind === "week" && choice ? ask?.signUpHref : null;
 
   return (
     <TaskActionBar note={barNote({ choiceFailed: choice?.failed, failed, lastNote })}>
@@ -214,7 +205,6 @@ export function BeatBar({
             offered ? <TaskMainLink href={offered.href}>{offered.title}</TaskMainLink> : lastActions
           }
           onNext={onNext}
-          signUpHref={signUpHref}
         />
       </QuestionActions>
     </TaskActionBar>

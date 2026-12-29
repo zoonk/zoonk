@@ -1,7 +1,7 @@
 "use client";
 
 import { MAX_GOAL_SOURCES } from "@zoonk/core/goals/goal-input-limits";
-import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
+import { LEFT, currentVisit, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
 import {
   startTransition,
@@ -41,14 +41,11 @@ import { useFollowReading } from "./use-follow-reading";
 import { usePastedText } from "./use-pasted-text";
 
 type HeldSend = { attached: StartAttachment[]; typed: string };
+type PendingSend = { here: () => boolean; sent: HeldSend };
 
-/**
- * A goal that waited for its material goes once React commits, never straight from the wait. Leaving
- * Start waits for the material too, so both land in one commit: a hidden Start runs no effects, and
- * Activity clears what it held as it hides, so a learner who left sends nothing, even once back.
- */
+/** Navigation can start after the upload resolves but before React runs the send. */
 function useHeldSend(onSubmit: (sent: HeldSend) => void) {
-  const held = useRef<HeldSend | null>(null);
+  const held = useRef<PendingSend | null>(null);
   const shown = useRef(false);
   const [ready, setReady] = useState(0);
   const submit = useEffectEvent(onSubmit);
@@ -63,17 +60,17 @@ function useHeldSend(onSubmit: (sent: HeldSend) => void) {
   }, []);
 
   useEffect(() => {
-    const sent = held.current;
+    const pending = held.current;
     held.current = null;
 
-    if (sent && ready > 0) {
-      submit(sent);
+    if (pending?.here() && ready > 0) {
+      submit(pending.sent);
     }
   }, [ready]);
 
-  return (sent: HeldSend) => {
+  return (pending: PendingSend) => {
     if (shown.current) {
-      held.current = sent;
+      held.current = pending;
       setReady((count) => count + 1);
     }
   };
@@ -213,6 +210,7 @@ function AttachableGoalEntry({
       return;
     }
 
+    const here = currentVisit();
     startTransition(() => setHeldWords(words));
 
     startTransition(async () => {
@@ -225,7 +223,7 @@ function AttachableGoalEntry({
 
       // Everything sent was taken out while it waited, and no words went with it: nothing to send.
       if (ready && (ready.length > 0 || words.trim())) {
-        startTransition(() => holdSend({ attached: ready, typed: words }));
+        startTransition(() => holdSend({ here, sent: { attached: ready, typed: words } }));
       }
     });
   };

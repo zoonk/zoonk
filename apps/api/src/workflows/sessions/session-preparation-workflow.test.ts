@@ -233,7 +233,7 @@ describe("session preparation records admission for its children", () => {
           columns: { targetId: true },
           where: { kind: "lessonStart", userId: user.id },
         }),
-      ).resolves.toStrictEqual(guest ? [{ targetId: first.id }] : []);
+      ).resolves.toHaveLength(next.length);
     },
   );
 

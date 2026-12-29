@@ -8,7 +8,7 @@
     "packages/db/src/test-{database,environment}.ts": ["exports"]
   },
   "ignoreWorkspaces": ["packages/e2e!", "packages/testing!"],
-  "ignoreBinaries": ["make", "oxfmt!", "psql", "turbo!", "vm_stat"],
+  "ignoreBinaries": ["make", "oxfmt!", "psql", "top", "turbo!", "vm_stat"],
   "ignoreDependencies": ["next"],
   "includeEntryExports": true,
   "tags": ["-lintignore"],

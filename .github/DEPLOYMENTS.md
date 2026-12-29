@@ -102,6 +102,8 @@ When both deploy, the blog and API share a random newsletter signup secret for t
 
 Every preview gets its own authentication and follow-up secrets, made from its database's address and shared by the four apps people sign in to. A company can subscribe there with a Stripe test card. Main is told its PR address as its own, because a passkey is bound to the address it was made at.
 
+Previews and staging send email through production's account, so they send only to `@zoonk.com` addresses and skip every other one without an error. Test email on the [local app](../.agents/guides/local-app.md#sign-in), whose mailbox keeps every message.
+
 A preview has no `*.zoonk.app`, so one address serves every company, one at a time: `https://zoonk-sites-pr-<number>-zoonk.vercel.app/?site=<slug>` opens that company's page and `/dashboard?site=<slug>` its dashboard. The choice stays in a cookie until another `?site=`. Links from the other apps already carry it, and production ignores it. A company's own domain can't be connected in a preview, Stripe's events don't reach one, and no schedule runs there.
 
 The people's pages have no wildcard there either: `https://zoonk-people-pr-<number>-zoonk.vercel.app/?name=<name>` opens the page at `<name>.zoonk.me`, until another `?name=`.
@@ -128,7 +130,7 @@ App builds never migrate a database. Each deployment workflow migrates once befo
 
 Two workflows of their own ship the apps, so neither can hold back or fail a web release. [zoonk-app-release](../.agents/skills/zoonk-app-release/SKILL.md) has the procedure and [its setup reference](../.agents/skills/zoonk-app-release/references/setup.md) every secret, environment and store permission.
 
-**`apps-build.yml`** runs by hand on a release's tag, when that release is about to go to the stores. A new run replaces one still building. Its `ios` and `android` jobs run apart, in the `app-testing` environment, whose keys can upload builds to testers and nothing else. `ios-processed` then waits until Apple can review the build. Version and build number come from the tag (`scripts/deploy/app-release.mts`), and a build the store already has ends as a success. So does Android's while Google is reviewing a version, without building: committing anything to Play cancels that review (`changesInReviewBehavior`), so the upload refuses to unless the run was started with `replace-review`.
+**`apps-build.yml`** runs by hand on a release's tag, when that release is about to go to the stores. A new run replaces one still building. Its `ios` and `android` jobs run apart, in the `app-testing` environment, whose keys can upload builds to testers and nothing else. `ios` packages the app `apple.yml` compiled on main, and compiles only when there is none for that commit ([store builds](../apps/apple/setup.md#store-builds)). `ios-processed` then waits until Apple can review the build. Version and build number come from the tag (`scripts/deploy/app-release.mts`), and a build the store already has ends as a success. So does Android's while Google is reviewing a version, without building: committing anything to Play cancels that review (`changesInReviewBehavior`), so the upload refuses to unless the run was started with `replace-review`.
 
 **`apps-submit.yml`** runs by hand on a tag:
 

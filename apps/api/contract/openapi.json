@@ -34462,7 +34462,7 @@
             }
           },
           "422": {
-            "description": "A guest turned email on (ACCOUNT_REQUIRED), push was turned on with no phone selected (PHONE_REQUIRED), or the time isn't on a quarter hour (TIME_NOT_ON_QUARTER_HOUR).",
+            "description": "Push was turned on with no phone selected (PHONE_REQUIRED), or the time isn't on a quarter hour (TIME_NOT_ON_QUARTER_HOUR).",
             "content": {
               "application/json": {
                 "schema": {
@@ -44915,7 +44915,7 @@
         "type": "object",
         "properties": {
           "emailOn": {
-            "description": "Turning it on needs an account: guests get 422 ACCOUNT_REQUIRED",
+            "description": "A guest has no address yet: turning it on is saved for the account they make or log in to next, and reads as off until then",
             "type": "boolean"
           },
           "locale": {
