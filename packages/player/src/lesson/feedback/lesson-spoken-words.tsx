@@ -1,5 +1,6 @@
 "use client";
 
+import { type PlayableSpokenAnswerStep } from "@zoonk/core/lesson-player/playable-lesson";
 import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
 import { type Listen, ListenButtons } from "@zoonk/learn/speech/listen-buttons";
 import { SoundsLike } from "@zoonk/learn/speech/sounds-like";
@@ -7,6 +8,7 @@ import { SpeechFailedNote } from "@zoonk/learn/speech/speech-parts";
 import { type SpokenDispute } from "@zoonk/learn/speech/spoken-dispute";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
+import { isWrittenInLatin } from "@zoonk/utils/languages";
 import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { AudioLinesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -101,16 +103,43 @@ export function localTake(dispute: SpokenDispute | null | undefined, visible = t
     : null;
 }
 
+/** What we heard, with its sound under it where the line has its own. Nothing the learner can't read. */
+function Transcript({
+  heard: { transcript, transcriptRomanization },
+  step,
+}: {
+  heard: SpokenAnswerHeard;
+  step: PlayableSpokenAnswerStep;
+}) {
+  const t = useExtracted();
+  const { language, romanization } = step.content;
+  const needsSound = Boolean(romanization) && !isWrittenInLatin(transcript);
+
+  if (!transcript || (needsSound && !transcriptRomanization)) {
+    return null;
+  }
+
+  return (
+    <div className="flex flex-col gap-1">
+      <p className="text-muted-foreground text-sm font-medium">{t("What we heard")}</p>
+      <p className="text-lg leading-relaxed" lang={language}>
+        {keepSpacedMarks(transcript)}
+      </p>
+      {needsSound && <p className="text-muted-foreground text-sm">{transcriptRomanization}</p>}
+    </div>
+  );
+}
+
 export function LessonSpokenWords({
   heard,
-  language,
+  step,
   take,
 }: {
   take?: Blob | null;
   heard: SpokenAnswerHeard;
-  language: string;
+  step: PlayableSpokenAnswerStep;
 }) {
-  const t = useExtracted();
+  const { language } = step.content;
   const panelId = useId();
   const practice = heard.wordsToPractice;
   const [selected, setSelected] = useState(0);
@@ -131,14 +160,7 @@ export function LessonSpokenWords({
 
   return (
     <div className="flex flex-col gap-2" data-slot="lesson-spoken-words">
-      {heard.transcript && (
-        <>
-          <p className="text-muted-foreground text-sm font-medium">{t("What we heard")}</p>
-          <p className="text-lg leading-relaxed" lang={language}>
-            {keepSpacedMarks(heard.transcript)}
-          </p>
-        </>
-      )}
+      <Transcript heard={heard} step={step} />
       {(practice.length > 1 || canCompare) && (
         <div className="flex flex-wrap gap-1.5" lang={language}>
           {practice.map((item, index) => (

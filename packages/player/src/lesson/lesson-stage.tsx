@@ -165,8 +165,8 @@ export function LessonStage({
         <PlayerContentFrame className="pb-6">
           <LessonSpokenWords
             heard={result.heard}
-            language={step.content.language}
             key={result.dispute?.takeId}
+            step={step}
             take={localTake(result.dispute, isFreshCheck)}
           />
         </PlayerContentFrame>
