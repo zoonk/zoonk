@@ -152,7 +152,7 @@ internal fun LazyGridScope.ownSkills(
 ) {
     fun add() = pages.open(PageSheet.Skill(PageSheet.newId(), isNew = true))
     if (page.skills.isEmpty()) {
-        first { AddTile(R.string.people_add_skill, R.drawable.ic_build, onClick = ::add) }
+        first { AddTile(R.string.people_add_skill, R.drawable.ic_hardware, onClick = ::add) }
         return
     }
     wide(key = "on-your-page") { OnYourPage() }
