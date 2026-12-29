@@ -1,0 +1,270 @@
+import { randomUUID } from "node:crypto";
+import { db, eq, foundRow, tables } from "@zoonk/db";
+import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
+import { languageSkillGraphFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { taskResult } from "@zoonk/testing/task-result";
+import { describe, expect, it } from "vitest";
+import { mockSession } from "../../../_test-utils/mock-session";
+import { languagePlanFixture } from "../../../plans/_test-utils/language-plan";
+import { loadPlanAtToken } from "../../../plans/_utils/plan-token";
+import { applyPathEdit } from "../../../plans/path/edit-path";
+import { parsePlanGraph } from "../../../plans/path/plan-state";
+import { refreshGoalPath } from "../../../plans/refresh-goal-path";
+import { addEnglishChapter } from "../_test-utils/english-chapter";
+import { type OutlineChapter } from "../save-outline-chapter";
+import { loadBandRewrite } from "./band-inputs";
+import { listOldLanguageBands, listPlansBehindCourse } from "./old-bands";
+import { placeBand } from "./place-band";
+import { relayPlan } from "./relay-plan";
+import { saveBand } from "./save-band";
+
+const OLD = ["Letters and sounds", "Greetings", "Definite articles", "Food words"] as const;
+const NEW = ["Meet someone", "When you don't follow", "Order a drink"] as const;
+
+/** Where what each old chapter taught is now: nowhere for the two about the language itself. */
+const TAUGHT_BY = {
+  "Definite articles": null,
+  "Food words": 2,
+  Greetings: 0,
+  "Letters and sounds": null,
+};
+
+const { provenance } = taskResult({});
+
+function newLesson(title: string, skills: string[]) {
+  return {
+    canDo: `Do ${title}`,
+    description: `Why ${title} matters`,
+    estimatedMinutes: 3,
+    skills,
+    title,
+  };
+}
+
+function newChapter(title: string): OutlineChapter {
+  return {
+    description: `What ${title} covers`,
+    lessons: [
+      newLesson(`${title}: first`, [`${title} skill 1`]),
+      newLesson(`${title}: second`, [`${title} skill 2`]),
+      { ...newLesson(`${title}: all of it`, []), scene: true },
+    ],
+    objectives: ["Get by"],
+    skillKeys: [],
+    title,
+    tools: [],
+  };
+}
+
+async function oldCourse() {
+  const { id: organizationId } = await aiOrganizationFixture();
+
+  const course = await courseFixture({
+    format: "language",
+    isPublished: true,
+    language: "pt",
+    organizationId,
+    targetLanguage: "en",
+  });
+
+  const skills = await Promise.all(
+    OLD.map((name) =>
+      skillFixture({
+        language: "pt",
+        level: "beginner",
+        name: `${name} ${course.id}`,
+        targetLanguage: "en",
+      }),
+    ),
+  );
+
+  const chapters = [];
+
+  for (const [position, title] of OLD.entries()) {
+    chapters.push(
+      // oxlint-disable-next-line no-await-in-loop -- Chapters keep their course order.
+      await addEnglishChapter({
+        courseId: course.id,
+        lessons: 2,
+        position,
+        skillIds: [skills[position]?.id ?? ""],
+        title,
+      }),
+    );
+  }
+
+  const learner = async () =>
+    languagePlanFixture({
+      courseId: course.id,
+      situations: skills.map(({ id, name }) => ({ id, lessons: 2, name })),
+    });
+
+  return { chapters, course, learner, skills };
+}
+
+/** The titles of what a plan still has to do, in order. */
+async function readAhead(planId: string): Promise<string[]> {
+  const items = await db.query.planItems.findMany({
+    columns: { titleSnapshot: true },
+    orderBy: { position: "asc" },
+    where: { kind: "lesson", planId, status: "todo" },
+  });
+
+  return items.map((item) => item.titleSnapshot);
+}
+
+async function finishLessons(planId: string, titles: readonly string[]) {
+  const { rowCount } = await db
+    .update(tables.planItems)
+    .set({ completedAt: new Date(), status: "done" })
+    .where(
+      eq(
+        tables.planItems.id,
+        foundRow(
+          await db.query.planItems.findFirst({ where: { planId, titleSnapshot: titles[0] ?? "" } }),
+        ).id,
+      ),
+    );
+
+  expect(rowCount).toBe(1);
+
+  if (titles.length > 1) {
+    await finishLessons(planId, titles.slice(1));
+  }
+}
+
+function lessonsOf(title: (typeof NEW)[number]): string[] {
+  return [`${title}: first`, `${title}: second`, `${title}: all of it`];
+}
+
+describe("outlining a language band again", () => {
+  it("moves every learner to the new chapters with what they finished and chose", async () => {
+    const { chapters, course, learner, skills } = await oldCourse();
+    const newcomer = await learner();
+    const finisher = await learner();
+    const mover = await learner();
+
+    await finishLessons(finisher.plan.id, ["Letters and sounds 1", "Letters and sounds 2"]);
+    await finishLessons(finisher.plan.id, ["Greetings 1", "Greetings 2"]);
+    await finishLessons(mover.plan.id, ["Greetings 1"]);
+
+    for (const [{ goal, user }, to] of [
+      [finisher, "out"],
+      [mover, "next"],
+    ] as const) {
+      mockSession(user.id);
+
+      // oxlint-disable-next-line no-await-in-loop -- Each learner is signed in for their own change.
+      const context = foundRow(await loadPlanAtToken(goal.id));
+
+      // oxlint-disable-next-line no-await-in-loop -- As above.
+      await applyPathEdit({
+        context,
+        operations: [
+          {
+            kind: "moveChapters",
+            moves: [{ skillIds: [skills[3]?.id ?? ""], title: "Food words", to }],
+          },
+        ],
+      });
+    }
+
+    await expect(readAhead(mover.plan.id)).resolves.toStrictEqual([
+      "Food words 1",
+      "Food words 2",
+      "Letters and sounds 1",
+      "Letters and sounds 2",
+      "Greetings 2",
+      "Definite articles 1",
+      "Definite articles 2",
+    ]);
+
+    const stored = await languageSkillGraphFixture({
+      graph: foundRow(await db.query.plans.findFirst({ where: { id: newcomer.plan.id } }))
+        .graph as object,
+      primaryCourseId: course.id,
+      promptKey: randomUUID(),
+    });
+
+    const target = { courseId: course.id, level: "beginner" as const };
+
+    const listed = async () =>
+      (await listOldLanguageBands()).find((band) => band.courseId === course.id);
+
+    await expect(listed()).resolves.toMatchObject({
+      chapters: 4,
+      forExam: false,
+      learners: 3,
+      level: "beginner",
+    });
+
+    const rewrite = foundRow(await loadBandRewrite(target));
+
+    const placing = {
+      ...target,
+      chapters: await saveBand({
+        chapters: NEW.map((title) => newChapter(title)),
+        provenance,
+        rewrite,
+        workflowRunId: randomUUID(),
+      }),
+      matches: Object.fromEntries(
+        chapters.map((chapter, index) => [chapter.id, TAUGHT_BY[OLD[index] ?? "Greetings"]]),
+      ),
+    };
+
+    // Written, but not in the course yet: a run that stopped here changed nothing.
+    await expect(listed()).resolves.toMatchObject({ chapters: 4 });
+
+    await refreshGoalPath({ goalId: newcomer.goal.id });
+
+    await expect(readAhead(newcomer.plan.id)).resolves.toHaveLength(8);
+
+    await placeBand(placing);
+    await placeBand(placing);
+
+    const goalIds = [newcomer, finisher, mover].map(({ goal }) => goal.id);
+
+    await expect(listed()).resolves.toBeUndefined();
+    await expect(listPlansBehindCourse(course.id)).resolves.toStrictEqual(goalIds.toSorted());
+
+    for (const goalId of goalIds) {
+      // oxlint-disable-next-line no-await-in-loop -- One plan at a time, as a wave of one.
+      await relayPlan(goalId);
+    }
+
+    await expect(listPlansBehindCourse(course.id)).resolves.toStrictEqual([]);
+
+    await expect(readAhead(newcomer.plan.id)).resolves.toStrictEqual(
+      NEW.flatMap((title) => lessonsOf(title)),
+    );
+
+    // Past the greetings, so past the chapter that teaches them now, and still without the food.
+    await expect(readAhead(finisher.plan.id)).resolves.toStrictEqual(
+      lessonsOf("When you don't follow"),
+    );
+
+    await expect(readAhead(mover.plan.id)).resolves.toStrictEqual([
+      ...lessonsOf("Order a drink"),
+      ...lessonsOf("Meet someone"),
+      ...lessonsOf("When you don't follow"),
+    ]);
+
+    await expect(
+      db.query.planItems.findMany({
+        columns: { titleSnapshot: true },
+        orderBy: { titleSnapshot: "asc" },
+        where: { planId: finisher.plan.id, status: "done" },
+      }),
+    ).resolves.toStrictEqual(
+      ["Greetings 1", "Greetings 2", "Letters and sounds 1", "Letters and sounds 2"].map(
+        (titleSnapshot) => ({ titleSnapshot }),
+      ),
+    );
+
+    const next = await db.query.languageSkillGraphs.findFirst({ where: { id: stored.id } });
+
+    expect(parsePlanGraph(next?.graph).skills.map((skill) => skill.name)).toStrictEqual([...NEW]);
+  });
+});

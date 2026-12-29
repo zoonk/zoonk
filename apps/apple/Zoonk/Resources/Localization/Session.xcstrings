@@ -381,6 +381,9 @@
     "Each idea you study comes back right before you’d start to forget it." : {
       "comment" : "How reviews work: when an idea comes back"
     },
+    "Easier round" : {
+      "comment" : "The name of a study step: a short review a learner asked for after saying their lessons are too hard."
+    },
     "Energy" : {
       "comment" : "A story screen's title: Energy rose."
     },

@@ -73,6 +73,13 @@ export const studyBlockSchema = z
       .nullable()
       .meta({ description: "A chapter whose lesson is written just in time" }),
     checkpoint: studyCheckpointSchema.nullable(),
+    easier: z
+      .boolean()
+      .optional()
+      .meta({
+        description:
+          "A review the learner asked for when lessons felt too hard, as its stop's `easier`. Absent otherwise",
+      }),
     estimatedBrainPower: z.number().int().min(0),
     estimatedMinutes: z
       .number()

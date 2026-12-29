@@ -28,6 +28,7 @@ import { isPathOperation } from "./path-operations";
 import { asksClosedBaseChoice } from "./plan-bases";
 import { toIsoDate } from "./plan-date";
 import { type UnchangedPath, readUnchangedPath } from "./unchanged-path";
+import { passOwedCalls } from "./unit-calls";
 
 export type PathEditInput = {
   goalId: string;
@@ -107,7 +108,7 @@ async function evaluatePathEdit({
   const { operations: asked } = applied;
 
   const computed = await computePath({
-    context,
+    context: { ...context, items: passOwedCalls({ items: context.items, operations: asked }) },
     movingSkillIds: getMovingSkillIds(asked),
     now,
     preview: !writes,

@@ -7,10 +7,10 @@ import {
 } from "@zoonk/core/language/conversations/call-page-contract";
 import { languageConversationSetupSchema } from "@zoonk/core/language/conversations/conversation-contract";
 import { languageLevelTestViewSchema } from "@zoonk/core/language/level-test/level-test-contract";
-import { getAlphabetIdentityKey } from "@zoonk/core/library/language/alphabet/alphabet-identity";
+import { getReadingLessonKey } from "@zoonk/core/library/language/reading-lesson-identity";
 import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
-import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { goalFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {
   LIVE_CALL_SDP_OFFER,
   RENTING_SCENARIO,
@@ -86,19 +86,24 @@ test.describe("Language goal API", () => {
     await apiContext.dispose();
   });
 
-  test("lists a new script's alphabet lesson and skips it for a learner who reads it", async () => {
+  test("links the plan's next reading lesson until the learner says they read the script", async () => {
     const { apiContext, user } = await createAuthenticatedApiContext({
       baseURL,
       prefix: "language-alphabet",
     });
 
-    const [{ goal }, lesson, other] = await Promise.all([
+    const [{ goal, plan }, lesson, other] = await Promise.all([
       languageGoalFixture({ userId: user.id }),
-      alphabetLessonFixture({ identityKey: getAlphabetIdentityKey("ru") }),
+      alphabetLessonFixture({
+        identityKey: getReadingLessonKey({ number: 1, targetLanguage: "ru" }),
+      }),
       goalFixture({ userId: user.id }),
     ]);
 
-    await db.update(tables.goals).set({ targetLanguage: "ru" }).where(eq(tables.goals.id, goal.id));
+    await Promise.all([
+      db.update(tables.goals).set({ targetLanguage: "ru" }).where(eq(tables.goals.id, goal.id)),
+      planItemFixture({ kind: "lesson", lessonId: lesson.id, planId: plan.id, position: 20 }),
+    ]);
 
     const alphabetOf = async (): Promise<unknown> => {
       const units = await apiContext.get(`/v1/goals/${goal.id}/language-units`);

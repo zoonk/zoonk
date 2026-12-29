@@ -28,8 +28,11 @@ export type BuildPathInput = Omit<TeachingInput, "items"> & {
   movingSkillIds?: ReadonlySet<string>;
   quickLessons?: Parameters<typeof withBaseChoices>[0]["input"]["quickLessons"];
   sameTitleLinks?: SameTitleLinks;
+  /** What the learner has open, which stays on the path until it's over. */
   startedItemIds?: ReadonlySet<string>;
   unitCallMinutes?: number;
+  /** Of those, the ones that don't hold their place: they wait or leave with their chapter. */
+  waitingItemIds?: ReadonlySet<string>;
 };
 
 export type BuiltPath = {
@@ -171,6 +174,13 @@ function addChosenLessons({
   );
 }
 
+function listHoldingItems({
+  startedItemIds = new Set(),
+  waitingItemIds = new Set(),
+}: Pick<BuildPathInput, "startedItemIds" | "waitingItemIds">): Set<string> {
+  return new Set(startedItemIds).difference(waitingItemIds);
+}
+
 function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teaching {
   const isExam = input.goal.kind === "exam";
   const selected = withBaseChoices({ choices: getKeptBaseChoices(input), input });
@@ -260,11 +270,12 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
   });
 
   const [lead] = teach;
+  const holding = listHoldingItems(input);
 
   const lessons = leaveOutChapters({
     chapterMoves: readChapterMoves(input),
     items: addChosenLessons({ additions, lessons: path }),
-    started: new Set(saved.flatMap((item) => (isStarted(item) ? [item.key] : []))),
+    started: new Set(saved.flatMap(({ id, key }) => (id && holding.has(id) ? [key] : []))),
   });
 
   return {
@@ -323,7 +334,7 @@ export function buildPath(input: BuildPathInput): BuiltPath {
     oneStage: Boolean(input.graph.courseOutline?.endChapterId),
     releasesStages: input.movingSkillIds !== undefined,
     saved: input.goal.kind === "explain" ? saved.filter((item) => !isCloser(item)) : saved,
-    startedItemIds: input.startedItemIds,
+    startedItemIds: listHoldingItems(input),
     studiedSkillIds: listStudiedSkills({
       items: [...saved, ...teaching.lessons],
       lessons: input.lessons,
@@ -333,10 +344,7 @@ export function buildPath(input: BuildPathInput): BuiltPath {
 
   return {
     graph: input.graph,
-    heldKeys: new Set([
-      ...listHeldKeys(input.lessons),
-      ...saved.flatMap((item) => (item.id && input.startedItemIds?.has(item.id) ? [item.key] : [])),
-    ]),
+    heldKeys: listHeldKeys(input.lessons),
     items,
     lastStage,
     settings: input.settings,

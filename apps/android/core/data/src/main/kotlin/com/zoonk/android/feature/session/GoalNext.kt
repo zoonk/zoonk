@@ -31,6 +31,8 @@ data class PathStop(
     /** Null when its kind names it. */
     val title: String? = null,
     val summary: String? = null,
+    /** The review they asked for when lessons felt too hard. */
+    val easier: Boolean = false,
     val minutes: Int? = null,
     val questions: Int? = null,
     val number: Int? = null,
@@ -263,6 +265,7 @@ fun GoalStop.toPathStop(): PathStop? {
         status = stopStatus(status.value) ?: return null,
         title = title,
         summary = summary,
+        easier = easier == true,
         minutes = minutes?.toInt(),
         questions = questions?.toInt(),
         number = number?.toInt(),
@@ -288,6 +291,7 @@ private fun GoalReviewStop.toPathStop(): PathStop? {
         status = stopStatus(status.value) ?: return null,
         title = title,
         summary = summary,
+        easier = easier == true,
         minutes = minutes?.toInt(),
         questions = questions?.toInt(),
         answeredShare = answeredShare.toFloat(),

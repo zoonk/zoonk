@@ -8,11 +8,13 @@ export type ExpectedPlanChange = {
   kind: PlanChangeRequest["kind"] | null;
   /** The chapters that give what was asked: whatever goes next is one of these. */
   next?: string[];
+  /** The chapters the answer may offer as a further step: it names one of these. */
+  offers?: string[];
   /** The chapter that waits or leaves. */
   putOff?: { title: string; to: ("later" | "out")[] };
 };
 
-const outputSchema = z.object({ proposedChange: z.string().nullable() });
+const outputSchema = z.object({ answer: z.string(), proposedChange: z.string().nullable() });
 
 const movesSchema = z.array(z.object({ title: z.string(), to: z.string() }));
 
@@ -20,14 +22,15 @@ const CHANGE_KIND = /(?:^|; | \| )(?<kind>[a-zA-Z]+)\(/gu;
 const CHAPTERS = /chapters=(?<chapters>\[[^\]]*\])/gu;
 
 function readChange(output: string) {
-  const change = outputSchema.parse(JSON.parse(output)).proposedChange ?? "";
+  const { answer, proposedChange } = outputSchema.parse(JSON.parse(output));
+  const change = proposedChange ?? "";
   const kinds = [...change.matchAll(CHANGE_KIND)].map((match) => match.groups?.kind);
 
   const moves = [...change.matchAll(CHAPTERS)].flatMap((match) =>
     movesSchema.parse(JSON.parse(match.groups?.chapters ?? "[]")),
   );
 
-  return { kinds, moves };
+  return { answer, kinds, moves };
 }
 
 /** Whether the buddy asked for the change the learner's words mean, and moved the right chapters. */
@@ -36,8 +39,8 @@ export const checkPlanChange: TaskCodeChecks<ExpectedPlanChange> = ({ output, te
     return { passed: 0, problems: [], total: 0 };
   }
 
-  const { kind, next, putOff } = testCase.expected;
-  const { kinds, moves } = readChange(output);
+  const { kind, next, offers, putOff } = testCase.expected;
+  const { answer, kinds, moves } = readChange(output);
   const titlesNext = moves.filter(({ to }) => to === "next").map(({ title }) => title);
 
   const checks = [
@@ -52,6 +55,14 @@ export const checkPlanChange: TaskCodeChecks<ExpectedPlanChange> = ({ output, te
           {
             passes: titlesNext.length > 0 && titlesNext.every((title) => next.includes(title)),
             problem: `Put ${titlesNext.join(", ") || "nothing"} next instead of ${next.join(" or ")}`,
+          },
+        ]
+      : []),
+    ...(offers
+      ? [
+          {
+            passes: offers.some((title) => answer.toLowerCase().includes(title.toLowerCase())),
+            problem: `Offered none of ${offers.join(", ")}`,
           },
         ]
       : []),
