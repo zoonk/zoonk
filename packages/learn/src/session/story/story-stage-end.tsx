@@ -10,7 +10,15 @@ import { StageLabel, StageObject, StageTitle } from "../../_components/stage";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
 import { type GainedPercent, getGainedPercent, toShare } from "./gained-percent";
 
-function GoalPercent({ arrives, gained }: { arrives: boolean; gained: GainedPercent }) {
+function GoalPercent({
+  arrives,
+  delayMs,
+  gained,
+}: {
+  arrives: boolean;
+  delayMs: number;
+  gained: GainedPercent;
+}) {
   const format = useFormatter();
   const { digits, from, to } = gained;
 
@@ -24,7 +32,7 @@ function GoalPercent({ arrives, gained }: { arrives: boolean; gained: GainedPerc
   return (
     <span className="text-success-text text-2xl leading-none font-semibold tabular-nums lg:text-3xl">
       {arrives ? (
-        <CountUp delayMs={HOP_LANDS_MS} format={formatSteps} from={from} value={to} />
+        <CountUp delayMs={delayMs} format={formatSteps} from={from} value={to} />
       ) : (
         formatSteps(to)
       )}
@@ -41,13 +49,21 @@ function drawPercent(props: React.ComponentProps<typeof GoalPercent>) {
 type StageEnd = NonNullable<Extract<StoryBeat, { kind: "block" }>["stage"]>;
 
 /** An exam's percent says what it's a percent of, or it would read as a score. */
-function GoalShare({ arrives, goal }: { arrives: boolean; goal: StageEnd["goal"] }) {
+function GoalShare({
+  arrives,
+  delayMs,
+  goal,
+}: {
+  arrives: boolean;
+  delayMs: number;
+  goal: StageEnd["goal"];
+}) {
   const t = useExtracted();
   const gained = getGainedPercent({ from: goal.before, to: goal.after });
 
   const values = {
     goal: goal.level ?? goal.displayName,
-    percent: drawPercent({ arrives, gained }),
+    percent: drawPercent({ arrives, delayMs, gained }),
   };
 
   return goal.kind === "exam"
@@ -87,6 +103,7 @@ export function StageEndScreen({
 }) {
   const t = useExtracted();
   const { goal, number, road } = end;
+  const landed = findLanded(end);
 
   return (
     <>
@@ -95,7 +112,7 @@ export function StageEndScreen({
           arrives={arrives}
           buddy={buddy}
           className="w-[calc(100%+2*min(6vw,1.5rem))]"
-          landed={findLanded(end)}
+          landed={landed}
           size="story"
           stages={toRoadStages(road)}
           total={road.total}
@@ -109,7 +126,11 @@ export function StageEndScreen({
         })}
       </StageTitle>
       <StageLabel className="flex-wrap items-baseline gap-x-2">
-        <GoalShare arrives={arrives} goal={goal} />
+        <GoalShare
+          arrives={arrives}
+          delayMs={landed === undefined ? HOP_LANDS_MS : 0}
+          goal={goal}
+        />
       </StageLabel>
     </>
   );

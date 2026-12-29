@@ -44,7 +44,8 @@ function StageDisc({
         DISC[look],
         arrives && "animate-settle",
       )}
-      style={arrives ? LANDS : undefined}
+      // No hop comes before a landed one, so its check waits for nothing.
+      style={arrives && look !== "landed" ? LANDS : undefined}
     >
       {look === "done" || look === "landed" ? (
         <CheckIcon
