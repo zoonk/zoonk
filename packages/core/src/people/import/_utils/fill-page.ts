@@ -23,6 +23,30 @@ function fitTo(limit: number, text: string): string {
   return cut.slice(0, Math.max(cut.lastIndexOf(" "), limit / 2)).trim();
 }
 
+/** The CV as a page would hold it, so what's compared with the page is what was stored there. */
+function fitToPage({ links, projects, roles, skills }: CvReading): CvReading {
+  const limits = PAGE_TEXT_LIMITS;
+
+  return {
+    links: links
+      .map((url) => readSocialLink(url)?.url ?? url)
+      .filter((url) => url.length <= limits.url),
+    projects: projects.map(({ line, placeName, title, url }) => ({
+      line: line && fitTo(limits.projectLine, line),
+      placeName: placeName && fitTo(limits.placeName, placeName),
+      title: fitTo(limits.projectTitle, title),
+      url: url && url.length <= limits.url ? url : null,
+    })),
+    roles: roles.map((role) => ({
+      ...role,
+      line: role.line && fitTo(limits.roleLine, role.line),
+      placeName: fitTo(limits.placeName, role.placeName),
+      title: fitTo(limits.roleTitle, role.title),
+    })),
+    skills: skills.map((name) => fitTo(limits.skill, name)),
+  };
+}
+
 function toKey(...words: (string | null)[]): string {
   return JSON.stringify(
     words.map((word) => normalizeString(word ?? "").replaceAll(/[^\p{L}\p{N}+#]/gu, "")),
@@ -87,27 +111,13 @@ async function addRoles({ isShown, page, reading, tx, userId }: Writer & { readi
     return [];
   }
 
-  const places = roles.map(({ isCurrent, kind, placeName }) => ({
-    isCurrent,
-    kind,
-    placeName: fitTo(PAGE_TEXT_LIMITS.placeName, placeName),
-  }));
+  const places = roles.map(({ isCurrent, kind, placeName }) => ({ isCurrent, kind, placeName }));
 
   const keys = await askForBrands(tx, { places, source: "cv", userId });
 
   return tx
     .insert(tables.profileRoles)
-    .values(
-      roles.map((role, index) => ({
-        ...role,
-        isShown,
-        line: role.line && fitTo(PAGE_TEXT_LIMITS.roleLine, role.line),
-        lookupKey: keys[index],
-        placeName: fitTo(PAGE_TEXT_LIMITS.placeName, role.placeName),
-        title: fitTo(PAGE_TEXT_LIMITS.roleTitle, role.title),
-        userId,
-      })),
-    )
+    .values(roles.map((role, index) => ({ ...role, isShown, lookupKey: keys[index], userId })))
     .returning({ id: tables.profileRoles.id, placeName: tables.profileRoles.placeName });
 }
 
@@ -142,16 +152,16 @@ async function addProjects({
   }
 
   const findRole = (placeName: string) => {
-    const key = toKey(fitTo(PAGE_TEXT_LIMITS.placeName, placeName));
+    const key = toKey(placeName);
     return [...roles, ...page.profileRoles].find((role) => toKey(role.placeName) === key);
   };
 
   const rows = projects.map(({ line, placeName, title, url }) => ({
     isShown,
-    line: line && fitTo(PAGE_TEXT_LIMITS.projectLine, line),
+    line,
     roleId: placeName ? findRole(placeName)?.id : null,
-    title: fitTo(PAGE_TEXT_LIMITS.projectTitle, title),
-    url: url && url.length <= PAGE_TEXT_LIMITS.url ? url : null,
+    title,
+    url,
   }));
 
   const placed = await withPositions({ rows, section: "projects", tx, userId });
@@ -163,7 +173,7 @@ async function addSkills({ isShown, page, reading, tx, userId }: Writer & { read
   const names = [...page.profileSkills, ...page.certificates.map(({ title }) => ({ name: title }))];
 
   const skills = onlyNew({
-    items: reading.skills.map((name) => fitTo(PAGE_TEXT_LIMITS.skill, name)),
+    items: reading.skills,
     keyOf: (name) => toKey(name),
     known: names.flatMap(({ name }) => (name ? [toKey(name)] : [])),
     section: "skills",
@@ -181,9 +191,7 @@ async function addSkills({ isShown, page, reading, tx, userId }: Writer & { read
 
 async function addLinks({ isShown, page, reading, tx, userId }: Writer & { reading: CvReading }) {
   const links = onlyNew({
-    items: reading.links
-      .map((url) => readSocialLink(url)?.url ?? url)
-      .filter((url) => url.length <= PAGE_TEXT_LIMITS.url),
+    items: reading.links,
     keyOf: (url) => toKey(url),
     known: page.profileLinks.map(({ url }) => toKey(url)),
     section: "links",
@@ -214,7 +222,15 @@ export async function fillPageFromCv({
     await lockLearner(tx, { userId });
 
     const page = await readPage(tx, userId);
-    const writer = { isShown: !page.profile?.publishedAt, page, reading, tx, userId };
+
+    const writer = {
+      isShown: !page.profile?.publishedAt,
+      page,
+      reading: fitToPage(reading),
+      tx,
+      userId,
+    };
+
     const roles = await addRoles(writer);
     const projects = await addProjects({ ...writer, roles });
     const skills = await addSkills(writer);

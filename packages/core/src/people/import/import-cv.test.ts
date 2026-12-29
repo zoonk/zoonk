@@ -154,6 +154,27 @@ describe(importCv, () => {
     });
   });
 
+  it("adds nothing the second time from a CV with words too long for a page", async () => {
+    const user = await userFixture();
+    const long = "Coordinator of intensive care for adults ".repeat(4).trim();
+
+    mockReading({
+      ...READING,
+      projects: READING.projects.map((project) => ({ ...project, placeName: long, title: long })),
+      roles: [{ ...JOB, placeName: long, title: long }],
+    });
+
+    await importCv({ cv: cvOf(user.id), onStep });
+
+    await expect(importCv({ cv: cvOf(user.id), onStep })).resolves.toMatchObject({
+      added: { projects: 0, roles: 0 },
+    });
+
+    const page = await ownPage(user.id);
+
+    expect(page.projects).toMatchObject([{ roleId: page.experience[0]?.roles[0]?.id }]);
+  });
+
   it("sends the current city only for current jobs and keeps the guesses private", async () => {
     const person = await personFixture({ profile: { place: "Lisboa, PT" } });
     const names = ["Apple", "Mayo Clinic", "Embraer", "Netflix", "Unicamp", "Shopify"];
