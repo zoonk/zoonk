@@ -110,6 +110,12 @@ async function buildForTesting({
   }
 }
 
+/** On a simulator that's still booting, XCTest can lose the app 30 seconds into the first test. */
+function waitForUnclaimedDevice(udid: string) {
+  assertDeviceUnclaimed(udid);
+  spawnSync("xcrun", ["simctl", "bootstatus", udid], { stdio: "ignore" });
+}
+
 async function test({
   args,
   command,
@@ -167,10 +173,7 @@ async function test({
     process.stdout.write(`Testing on ${lease.device.name} (${lease.device.udid}).\n`);
 
     try {
-      assertDeviceUnclaimed(lease.device.udid);
-
-      // On a simulator that's still booting, XCTest can lose the app 30 seconds into the first test.
-      spawnSync("xcrun", ["simctl", "bootstatus", lease.device.udid], { stdio: "ignore" });
+      waitForUnclaimedDevice(lease.device.udid);
 
       if (!hasResultBundlePath) {
         mkdirSync(path.dirname(defaultResultBundle), { recursive: true });

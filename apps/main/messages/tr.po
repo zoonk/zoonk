@@ -6827,7 +6827,7 @@ msgstr "E-postaya kod gönderildi"
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.AmelVC"
 msgid "Enter the code we sent to {email}."
-msgstr "{email} adresine gönderdiğimiz kodu gir."
+msgstr "Kod {email} adresine gönderildi."
 
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.5UeJRL"

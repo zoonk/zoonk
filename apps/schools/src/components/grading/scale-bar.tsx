@@ -105,7 +105,7 @@ function Parts({
           >
             <span
               className={cn(
-                "flex h-14 min-w-0 items-center justify-center rounded-lg px-1 text-center text-sm leading-tight font-semibold text-balance wrap-anywhere hyphens-auto max-sm:text-xs",
+                "narrow-words flex h-14 min-w-0 items-center justify-center rounded-lg px-1 text-center text-sm leading-tight font-semibold text-balance max-sm:text-xs",
                 fill > TURNS_LIGHT && "dark:text-background",
               )}
               style={{
@@ -118,9 +118,7 @@ function Parts({
               <span
                 className={cn(
                   "text-muted-foreground text-xs",
-                  isUnderWords
-                    ? "text-center text-balance wrap-anywhere hyphens-auto"
-                    : "font-mono tabular-nums",
+                  isUnderWords ? "narrow-words text-center text-balance" : "font-mono tabular-nums",
                 )}
               >
                 {from}

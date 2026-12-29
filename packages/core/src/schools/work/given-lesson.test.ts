@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
+import { activityContentFixtures, drawnSort } from "@zoonk/testing/fixtures/activity-contents";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
@@ -31,28 +31,6 @@ const RIGHT: LessonStepAnswer = { kind: "check", optionId: "likely" };
 const WRONG: LessonStepAnswer = { kind: "check", optionId: "size" };
 const { check } = playableStepContent;
 const { categorize } = activityContentFixtures;
-
-/** The last question of a lesson on one drawing: three things, one after another. */
-const SORT = {
-  ...categorize,
-  fields: {
-    ...categorize.fields,
-    drawn: {
-      asks: categorize.fields.items.map(({ id }) => ({
-        ask: "Where does it go?",
-        icon: "ball",
-        itemId: id,
-      })),
-      drawing: "0199d000-0000-7000-8000-0000000000aa",
-      endings: categorize.fields.groups.map(({ id }, place) => ({
-        groupId: id,
-        part: { height: 60, width: 80, x: 0, y: 0 },
-        place,
-      })),
-      kind: "endings" as const,
-    },
-  },
-};
 
 type SchoolClass = Awaited<ReturnType<typeof schoolClassFixture>>;
 
@@ -276,7 +254,7 @@ describe("a lesson given to a student", () => {
 
   it("counts one thing missed in a lesson's last question as one, and gives the whole answer back", async () => {
     const { lesson, schoolClass, stepOf } = await setUpLesson([
-      { content: SORT, kind: "activity" },
+      { content: drawnSort(randomUUID()), kind: "activity" },
     ]);
 
     const given = await giveLesson(schoolClass, { lessonId: lesson.id });

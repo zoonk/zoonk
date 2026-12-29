@@ -10472,7 +10472,7 @@ msgstr "convidar direção, diretores, diretor escolar, convite, imprimir códig
 #: src/components/second-step/second-step-sheet.tsx
 msgctxt "CIHumi"
 msgid "Email me a code"
-msgstr "Enviar um código por e-mail"
+msgstr "Me envie um código por e-mail"
 
 #: src/components/second-step/second-step-sheet.tsx
 msgctxt "dzC0mn"

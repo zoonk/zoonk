@@ -6827,7 +6827,7 @@ msgstr "Code envoyé par e-mail"
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.AmelVC"
 msgid "Enter the code we sent to {email}."
-msgstr "Saisis le code que nous avons envoyé à {email}."
+msgstr "Le code a été envoyé à {email}."
 
 #: src/components/passkeys/passkey-setup.tsx
 msgctxt "passkeys.5UeJRL"

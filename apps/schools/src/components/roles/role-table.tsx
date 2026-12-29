@@ -65,7 +65,7 @@ function WideTable({ marks, roles }: { marks: string; roles: readonly SeenRole[]
           </th>
           {SHOWN.map((area) => (
             <th
-              className="text-muted-foreground pb-3 text-center align-bottom text-xs font-normal hyphens-auto"
+              className="text-muted-foreground narrow-words pb-3 text-center align-bottom text-xs font-normal"
               key={area}
               scope="col"
             >

@@ -30,6 +30,7 @@ export const activityContentFixtures = {
   play,
 };
 
+export { drawnSort } from "./activity-contents/drawn-sort";
 export { engineModeFixtures } from "./activity-contents/engine-modes";
 export { playedAnswers } from "./activity-contents/play";
 export { programInputFixtures } from "./activity-contents/program-input";

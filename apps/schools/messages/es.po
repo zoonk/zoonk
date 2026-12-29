@@ -10472,7 +10472,7 @@ msgstr "invitar dirección, dirección, director, directora, rector, rectora, in
 #: src/components/second-step/second-step-sheet.tsx
 msgctxt "CIHumi"
 msgid "Email me a code"
-msgstr "Enviarme un código por correo"
+msgstr "Enviarme un código"
 
 #: src/components/second-step/second-step-sheet.tsx
 msgctxt "dzC0mn"

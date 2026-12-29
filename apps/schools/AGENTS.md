@@ -31,7 +31,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 # Schools (schools.zoonk.com)
 
-Everyone in a school. Its public pages are static; the rest is signed in.
+Its public pages are static; the rest is signed in.
 
 - **Public pages are `[lang]/(site)`,** drawn with the public site's kit ([public site](../../.agents/skills/zoonk-design/references/public-site.md)) and `public-site.css`. Only `/codes` and the forms (`SiteForm`) ask our server anything. A new one joins `src/lib/alternates.ts` and `src/lib/markdown-site.ts`.
 - **Pages with the sidebar are `[lang]/(app)`.** Its one layout draws the frame and never remounts. A page the sidebar lists draws `SchoolRootPage` and joins `useSchoolPlaces`; one opened from it draws `PlaceChildPage` from `@zoonk/learn/shell/place-page`.
@@ -45,7 +45,7 @@ Everyone in a school. Its public pages are static; the rest is signed in.
 - **A device keeps four things for later,** sealed and two days at most: attendance, a class's questions, tests read from paper and a student's own test ([what it keeps](src/offline/AGENTS.md)). A change that joins them goes to a route, never a Server Action.
 - **The camera is `src/camera`** for whatever a phone reads, cards and paper, and nothing keeps, draws or sends a frame ([the camera](src/camera/AGENTS.md)).
 - **A test's sheet is printed and read by `getSheetPages`** (`src/lib/tests`). Its measures never change: old sheets still get read.
-- **The class's board** (`/board`) is a computer nobody signed in on. It draws only what the teacher's phone put there, sized (`cqw`) for the back row: no name, no score, no answer before "Show the answer". Nothing on it can be pressed, so what happens in a lesson happens from the teacher's phone, a press at a time (`countBeats`).
+- **The class's board** (`/board`) is a computer nobody signed in on. It draws only what the teacher's phone put there, sized (`cqw`) for the back row: no name, no score, no answer before "Show the answer". That phone plays a lesson on it (`countBeats`).
 - **Children use the signed-in screens,** so nothing in them counts visits or presses. Visit counts live only in `(site)/layout.tsx`.
 - **Every school and person in a drawing or a test is made up,** and comes from several countries.
 - **Whose school a page shows** comes from `getCurrentSchool`, for its lists and its menu. A page about something finds its school from that thing, and an action names the school its form was drawn for, never the current one.
@@ -56,10 +56,10 @@ Everyone in a school. Its public pages are static; the rest is signed in.
 - **A labeled box is `TextField`,** a few fields that save together are a `FormSheet`, and a page still being read is `ListPage` or `ReadPage`.
 - **A write goes through `useChange`,** which asks for the second step or says why not. Settings save at once (`useSettingChange`), but typed words.
 - **A Server Action can't read the page's language.** It returns which of our pages to open, and the router opens it.
-- **Never leave a page right after a Server Action.** One that changed something, even a cookie, redraws the page in its answer, and leaving meanwhile shows an error in Safari and Firefox. Getting in, joining and logging out post to `api/enter` instead ([enter-requests.ts](src/lib/enter/enter-requests.ts)), and an action that goes on to Stripe ends with `leaveFromAction`.
+- **Never leave a page right after a Server Action.** One that changed something, even a cookie, redraws the page in its answer, and leaving meanwhile fails in Safari and Firefox. Getting in, joining and logging out post to `api/enter` instead ([enter-requests.ts](src/lib/enter/enter-requests.ts)), and an action that goes on to Stripe ends with `leaveFromAction`.
 - **A student's page has one thing to do now,** then what's next. It never counts what's owed, says late, ranks, scores, sells or links to zoonk.com. Every one of them reaches `/talk` from its menu: a page in the frame through the account menu, a full-screen task with `TalkMenu`.
 - **Nothing says who asked for a person** but `/asks` and the card on Today, which only the people the school named get. No screen promises that AI notices when a student isn't fine.
-- **A student's change goes to a route** (`api/student-work`), so a page left open on a tablet through a release can still save.
+- **A student's change goes to a route** (`api/student-work`), so a page left open through a release can still save.
 - **A paper is drawn once,** by `@zoonk/print`: the page shows it in a `PrintArea` and `/api/papers` makes a class's file from the same facts. Nothing keeps the file. `getSchoolWords` names marks, terms and report cards. Its language is its own (`InLanguage`).
 - **A child's token never reaches page scripts.** It's an `HttpOnly` cookie on this host, read by core.
 - **A family's link is `/m#…`** and shows that one message, in the language of whoever it was sent to, which may be one the app doesn't speak: its words come from core (`ours`), with their own `lang` and `dir`. A page title, a preview and an address never say a child's name. Anything else asks for the code first.

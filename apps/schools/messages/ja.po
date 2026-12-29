@@ -10472,7 +10472,7 @@ msgstr "校長を招待,校長,校長先生,学校長,招待,招待コード,コ
 #: src/components/second-step/second-step-sheet.tsx
 msgctxt "CIHumi"
 msgid "Email me a code"
-msgstr "メールでコードを受け取る"
+msgstr "コードをメールで送る"
 
 #: src/components/second-step/second-step-sheet.tsx
 msgctxt "dzC0mn"

@@ -86,6 +86,28 @@ function runOwner({ active }: { active: boolean }) {
   } as unknown as ReturnType<typeof getRun>);
 }
 
+function briefedIdea(title: string) {
+  return {
+    canDo: "Keep a value",
+    description: "A name that keeps a value",
+    facts: ["A name keeps one value."],
+    goal: "Keep a value",
+    learner: "Anyone",
+    practice: { does: "Changes a value and runs it", tool: "codeRunner" },
+    skills: [
+      {
+        description: "A name keeps a value",
+        example: "A price",
+        hard: false,
+        name: "Variables",
+        topic: "Variables",
+        useCase: "A shop's prices",
+      },
+    ],
+    title,
+  };
+}
+
 describe(lessonContentWorkflow, () => {
   beforeEach(() => {
     vi.mocked(generateLessonSpec).mockResolvedValue({ ...taskResult(recordedSpec), trace: [] });
@@ -135,28 +157,8 @@ describe(lessonContentWorkflow, () => {
   ] as const)("writes a lesson $which from its one brief", async ({ made }) => {
     const lesson = await recordedLessonFixture();
 
-    const idea = {
-      canDo: "Keep a value",
-      description: "A name that keeps a value",
-      facts: ["A name keeps one value."],
-      goal: "Keep a value",
-      learner: "Anyone",
-      practice: { does: "Changes a value and runs it", tool: "codeRunner" },
-      skills: [
-        {
-          description: "A name keeps a value",
-          example: "A price",
-          hard: false,
-          name: "Variables",
-          topic: "Variables",
-          useCase: "A shop's prices",
-        },
-      ],
-      title: lesson.title,
-    };
-
     vi.mocked(briefLesson).mockResolvedValueOnce({
-      ...taskResult({ lessons: [idea], made }),
+      ...taskResult({ lessons: [briefedIdea(lesson.title)], made }),
       systemPrompt: "",
       userPrompt: "",
     });
@@ -213,30 +215,7 @@ describe(lessonContentWorkflow, () => {
       const { provenance } = taskResult(null);
 
       vi.mocked(briefLesson).mockResolvedValueOnce({
-        ...taskResult({
-          lessons: [
-            {
-              canDo: "Keep a value",
-              description: "A name that keeps a value",
-              facts: ["A name keeps one value."],
-              goal: "Keep a value",
-              learner: "Anyone",
-              practice: { does: "Changes a value and runs it", tool: "codeRunner" },
-              skills: [
-                {
-                  description: "A name keeps a value",
-                  example: "A price",
-                  hard: false,
-                  name: "Variables",
-                  topic: "Variables",
-                  useCase: "A shop's prices",
-                },
-              ],
-              title: lesson.title,
-            },
-          ],
-          made: "tool" as const,
-        }),
+        ...taskResult({ lessons: [briefedIdea(lesson.title)], made: "tool" as const }),
         systemPrompt: "",
         userPrompt: "",
       });
@@ -251,6 +230,7 @@ describe(lessonContentWorkflow, () => {
 
       vi.mocked(writeToolLesson).mockResolvedValue({ ...answered, written: toolLesson() });
       vi.mocked(readToolLesson).mockResolvedValue({ provenance, words: [] });
+
       vi.mocked(repairToolLesson).mockResolvedValueOnce({
         changes: [{ path: "title", value: "Put right" }],
         provenance,
@@ -267,6 +247,7 @@ describe(lessonContentWorkflow, () => {
               {
                 done: "",
                 fix: "Ask for it on a try.",
+                here: "",
                 isTaught: readings > taughtAfter,
                 part: 1,
                 shown: "",
