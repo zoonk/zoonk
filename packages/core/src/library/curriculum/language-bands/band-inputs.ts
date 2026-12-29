@@ -2,10 +2,10 @@ import "server-only";
 import { type CourseLevel, type TransactionClient, db, sql } from "@zoonk/db";
 import { parsePlanChangePayload } from "../../../plans/_utils/plan-change-payload";
 import { parsePlanSettings } from "../../../plans/path/plan-state";
+import { OLD_CHAPTER_SQL } from "../../language/old-chapter-sql";
 import { type BandPlan } from "../band-outline";
 import { getCourseBandContext } from "../course-outline-state";
 import { type CurriculumScope } from "../curriculum-scope";
-import { OLD_CHAPTER_SQL } from "./old-bands";
 
 type BandRef = { courseId: string; level: CourseLevel };
 

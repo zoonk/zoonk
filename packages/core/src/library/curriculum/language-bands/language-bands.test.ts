@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
+import { decideLibraryIdentity } from "@zoonk/ai/tasks/identity/library-identity-decision";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { languageSkillGraphFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
 import { taskResult } from "@zoonk/testing/task-result";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../../../_test-utils/mock-session";
 import { languagePlanFixture } from "../../../plans/_test-utils/language-plan";
 import { loadPlanAtToken } from "../../../plans/_utils/plan-token";
@@ -12,8 +13,9 @@ import { applyPathEdit } from "../../../plans/path/edit-path";
 import { type PlanSettings, parsePlanGraph } from "../../../plans/path/plan-state";
 import { refreshGoalPath } from "../../../plans/refresh-goal-path";
 import { readPlanLevel } from "../../../view-models/language/_utils/plan-level";
+import { mockSearchTerms, uniqueWord } from "../../identity/_test-utils/identity-mocks";
 import { addEnglishChapter } from "../_test-utils/english-chapter";
-import { type OutlineChapter } from "../save-outline-chapter";
+import { type OutlineChapter, saveOutlineChapter } from "../save-outline-chapter";
 import { loadBandRewrite } from "./band-inputs";
 import { listOldLanguageBands, listPlansBehindCourse } from "./old-bands";
 import { placeBand } from "./place-band";
@@ -307,5 +309,66 @@ describe("outlining a language band again", () => {
 
     await expect(readStored(stored.id)).resolves.toStrictEqual([...NEW]);
     await expect(readStored(storedVisit.id)).resolves.toStrictEqual(["Order a drink"]);
+  });
+
+  it("never gives a later goal what it replaced, asked for by its very name", async () => {
+    const { id: organizationId } = await aiOrganizationFixture();
+    const pair = { language: "pt", targetLanguage: "en" };
+
+    const course = await courseFixture({
+      ...pair,
+      format: "language",
+      isPublished: true,
+      organizationId,
+      outlineStatus: "running",
+    });
+
+    const target = { courseId: course.id, level: "beginner" as const };
+    const chapter = newChapter(`Spelling a street name ${uniqueWord()}`);
+    const scope = { ...pair, generalGoal: null, ownerId: null, teamId: null };
+
+    const ask = ({ lessons, position }: Pick<OutlineChapter, "lessons"> & { position: number }) =>
+      saveOutlineChapter({
+        ...target,
+        chapter: { ...chapter, lessons },
+        goalSkills: [],
+        position,
+        provenance,
+        scope,
+        workflowRunId: randomUUID(),
+      });
+
+    mockSearchTerms([]);
+
+    // The nearest candidate is always taken, so what comes back is whatever was still on offer.
+    vi.mocked(decideLibraryIdentity).mockImplementation(({ candidates: [first] }) =>
+      Promise.resolve({
+        match: first ? { id: first.id, model: "test", probability: 1 } : null,
+        verdicts: [],
+      }),
+    );
+
+    const old = await ask({ lessons: chapter.lessons.slice(0, 2), position: 0 });
+    const rewrite = foundRow(await loadBandRewrite(target));
+
+    await placeBand({
+      ...target,
+      chapters: await saveBand({
+        chapters: [newChapter("Meet someone")],
+        provenance,
+        rewrite,
+        workflowRunId: randomUUID(),
+      }),
+      matches: {},
+    });
+
+    const again = await ask({ lessons: chapter.lessons, position: 1 });
+
+    expect(again.chapterId).not.toBe(old.chapterId);
+    expect(again.lessonIds.filter((id) => old.lessonIds.includes(id))).toStrictEqual([]);
+
+    const listed = await listOldLanguageBands();
+
+    expect(listed.filter((band) => band.courseId === course.id)).toStrictEqual([]);
   });
 });

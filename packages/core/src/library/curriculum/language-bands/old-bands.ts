@@ -2,18 +2,7 @@ import "server-only";
 import { type CourseLevel, db, sql } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { COMPANY_WRITER } from "../../courses/whole-course";
-import { getSceneKey } from "../../language/scene-lesson-identity";
-
-/**
- * A chapter `ch` outlined before language chapters closed with a scene, which every one has since.
- * It's what tells an old band from a new one, so a band outlined again is never listed again.
- */
-export const OLD_CHAPTER_SQL = sql`(
-  ch.owner_id IS NULL AND ch.organization_id IS NULL AND NOT EXISTS (
-    SELECT 1 FROM chapter_lessons closing JOIN library_lessons scene ON scene.id = closing.lesson_id
-    WHERE closing.chapter_id = ch.id AND starts_with(scene.identity_key, ${getSceneKey("")})
-  )
-)`;
+import { OLD_CHAPTER_SQL } from "../../language/old-chapter-sql";
 
 /** The Library's shared language courses `c`: a company or a learner decides what theirs teach. */
 const SHARED_LANGUAGE_COURSE_SQL = sql`(

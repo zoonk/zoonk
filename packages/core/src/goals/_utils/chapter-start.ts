@@ -1,6 +1,7 @@
 import { type Filter, type TransactionClient, asc, db, type tables } from "@zoonk/db";
 import { toSlug } from "@zoonk/utils/string";
 import "server-only";
+import { loadStartChapters } from "../../language/aims/course-start";
 import { type LanguageStart } from "../../language/aims/language-aims";
 import { AIM_BANDS } from "../../language/aims/language-bands";
 import { listFinishedLessonIds } from "../../lesson-player/_utils/lesson-runs";
@@ -115,26 +116,6 @@ export async function findChapterStart({
 
 type OpeningSearch = Omit<Parameters<typeof findChapterStart>[0], "where"> & { courseId: string };
 
-/** The band's chapters a learner who starts at A2 studies, as `isBelowStart` leaves them. */
-async function chaptersFromA2({
-  client = db,
-  courseId,
-  userId,
-}: OpeningSearch): Promise<Filter<"courseChapters">> {
-  const band = { courseId, level: AIM_BANDS.A2 };
-
-  const first = await client.query.courseChapters.findFirst({
-    ...openingChapters({ userId, where: band }),
-    columns: { chapterId: true },
-  });
-
-  return {
-    ...band,
-    ...(first && { chapterId: { ne: first.chapterId } }),
-    NOT: { chapter: { goalSkills: { skill: { cefrLevel: "A1" } } } },
-  };
-}
-
 /** A language opens where its plan starts, on the first chapter learners talk through. */
 export async function findLanguageOpening({
   start,
@@ -142,8 +123,16 @@ export async function findLanguageOpening({
 }: OpeningSearch & { start: LanguageStart }) {
   const { courseId, ...from } = search;
 
-  const band: Filter<"courseChapters"> =
-    start === "A2" ? await chaptersFromA2(search) : { courseId, level: AIM_BANDS[start] };
+  const chapters =
+    start === "A2" ? await loadStartChapters({ client: from.client, courseId }) : null;
+
+  const ahead = chapters?.flatMap(({ chapterId, passed }) => (passed ? [] : [chapterId]));
+
+  const band: Filter<"courseChapters"> = {
+    courseId,
+    level: AIM_BANDS[start],
+    ...(ahead && { chapterId: { in: ahead } }),
+  };
 
   const spoken = { chapter: { goalSkills: { skill: { mainMode: "spokenInteraction" } } } } as const;
 

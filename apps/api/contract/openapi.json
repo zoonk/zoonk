@@ -93791,7 +93791,7 @@
               ],
               "additionalProperties": false
             },
-            "description": "The goal's way to its plan, in order: set the goal (its required questions), personalize (the optional ones), lesson 1, see the plan"
+            "description": "The goal's way to its plan, in order: set the goal (its required questions), personalize (the optional ones and a language's level test), lesson 1, see the plan. `personalize` is left out of a goal with nothing to ask, whose own words already said it"
           },
           "testMinutes": {
             "nullable": true,

@@ -46,9 +46,18 @@ function useLessonRow(guide: OnboardingGuide): Pick<GuideStepRow, "detail" | "ic
   };
 }
 
-function useSentence(kind: GoalView["kind"]): string {
+function useSentence({ guide, kind }: { guide: OnboardingGuide; kind: GoalView["kind"] }): string {
   const t = useExtracted();
   const name = useBuddyName(useOnboardingBuddy());
+
+  // Their own words said it all, so no answer of theirs is still to come.
+  if (!guide.steps.some((step) => step.key === "personalize")) {
+    return guide.lesson.state === "ready"
+      ? t("Try your first lesson to see how it works.")
+      : t(
+          "Only your first lesson takes a while. I’ll get your next lessons ready while you study.",
+        );
+  }
 
   switch (kind) {
     case "exam":
@@ -101,9 +110,11 @@ function useOverviewSteps(guide: OnboardingGuide): GuideStepRow[] {
     { icon: MapIcon, key: "plan", state: readState(guide, "plan"), title: t("See your plan") },
   ];
 
+  const asked = steps.filter((step) => guide.steps.some(({ key }) => key === step.key));
+
   return guide.firstGoal
-    ? steps
-    : steps.filter((step) => step.key === "personalize" || step.key === "lesson");
+    ? asked
+    : asked.filter((step) => step.key === "personalize" || step.key === "lesson");
 }
 
 export type GoalOverviewPress = "lesson" | "personalize";
@@ -142,12 +153,12 @@ export function GoalOverview({
 }) {
   const t = useExtracted();
   const missionId = useId();
-  const sentence = useSentence(kind);
+  const sentence = useSentence({ guide, kind });
   const steps = useOverviewSteps(guide);
   const ready = guide.lesson.state === "ready";
   const disabled = waits || pressed !== null;
   const requiredLeft = readState(guide, "goal") !== "done";
-  const asksAnything = requiredLeft || readState(guide, "personalize") !== "done";
+  const asksAnything = requiredLeft || readState(guide, "personalize") === "current";
   const lessonLabel = ready ? t("Play lesson 1") : t("Wait for lesson 1");
 
   return (

@@ -4190,6 +4190,7 @@ msgstr "Still getting your explanation ready."
 
 #: src/explain/explain-waiting.tsx
 #: src/mock/mock-frame.tsx
+#: src/onboarding/steps/plan-wait.tsx
 msgctxt "fL_sD1"
 msgid "This is taking longer than usual."
 msgstr "This is taking longer than usual."
@@ -9388,6 +9389,18 @@ msgid "About {time} to prepare"
 msgstr "About {time} to prepare"
 
 #: src/onboarding/goal-overview.tsx
+#: src/onboarding/steps/plan-wait.tsx
+msgctxt "L8oQfC"
+msgid "Try your first lesson to see how it works."
+msgstr "Try your first lesson to see how it works."
+
+#: src/onboarding/goal-overview.tsx
+#: src/onboarding/steps/plan-wait.tsx
+msgctxt "HgA9pO"
+msgid "Only your first lesson takes a while. I’ll get your next lessons ready while you study."
+msgstr "Only your first lesson takes a while. I’ll get your next lessons ready while you study."
+
+#: src/onboarding/goal-overview.tsx
 msgctxt "wN6Jlw"
 msgid "I’m {name}, and I’ll use your answers to choose lessons that fit what you need to practice."
 msgstr "I’m {name}, and I’ll use your answers to choose lessons that fit what you need to practice."
@@ -9837,16 +9850,6 @@ msgstr "Writing lesson 1"
 msgctxt "Rj4KjJ"
 msgid "Questions for later"
 msgstr "Questions for later"
-
-#: src/onboarding/steps/plan-wait.tsx
-msgctxt "HgA9pO"
-msgid "Only your first lesson takes a while. I’ll get your next lessons ready while you study."
-msgstr "Only your first lesson takes a while. I’ll get your next lessons ready while you study."
-
-#: src/onboarding/steps/plan-wait.tsx
-msgctxt "L8oQfC"
-msgid "Try your first lesson to see how it works."
-msgstr "Try your first lesson to see how it works."
 
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "G8fPIa"

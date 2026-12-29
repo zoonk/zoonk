@@ -415,7 +415,7 @@ private fun ColumnScope.SetupStep(
                 SetupContent {
                     val buddy = LocalOwnBuddy.current
                     val name = buddyName(BuddyKind.of(buddy?.kind?.value ?: BuddyKind.Zu.key), buddy?.name)
-                    GuideOverview(subject, view.guide, guideWhy(view.goal.kind.value, name), view.instrument)
+                    GuideOverview(subject, view.guide, guideWhy(view.guide, view.goal.kind.value, name), view.instrument)
                     GuideActions(
                         view.guide,
                         busy = GuideChoice.LessonFirst.takeIf { vm.puttingOff },

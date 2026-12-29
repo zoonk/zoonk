@@ -111,6 +111,7 @@ async function readDraftGuide({
 
   return toOnboardingGuide({
     ...counts,
+    answered: false,
     firstGoal: earlierGoals === 0,
     goalAnswers: [],
     lesson: {
@@ -118,7 +119,6 @@ async function readDraftGuide({
       state: ready ? "ready" : "writing",
       title: found?.lesson.title ?? instrumentLesson,
     },
-    personalized: counts.planQuestions + counts.aboutYouQuestions === 0,
     planRevealed: false,
     questionsLater: false,
     requiredLeft: required.length > 0,

@@ -39,17 +39,20 @@ const CEFR = new Map<string, CefrLevel>([
 function size({
   aim,
   cefrLevels = CEFR,
+  courseStart,
   graph = GRAPH,
   start,
 }: {
   aim: string | null;
   cefrLevels?: ReadonlyMap<string, CefrLevel>;
+  courseStart?: ReadonlyMap<string, number | null>;
   graph?: PlanGraph;
   start: LanguageStart;
 }) {
   return sizeLanguageGraph({
     bands: BANDS,
     cefrLevels,
+    courseStart,
     goal: { kind: "language" },
     graph,
     start,
@@ -99,11 +102,25 @@ describe(sizeLanguageGraph, () => {
     },
   );
 
-  it("keeps the learner's own opening, which their graph puts first", () => {
-    const cefrLevels = new Map<string, CefrLevel>([...CEFR, ["s1", "A2"]]);
-    const { planned } = size({ aim: "A2", cefrLevels, start: "A2" });
+  it("starts where the course's chapters say, in its order, and by its own level for a situation none teaches yet", () => {
+    const { planned } = size({
+      aim: "B1",
+      cefrLevels: new Map([["s3", "A2"]]),
+      courseStart: new Map([
+        ["s1", 15],
+        ["s2", null],
+        ["s4", 11],
+      ]),
+      start: "A2",
+    });
 
-    expect(planned.skills.map((skill) => skill.skillId)).toStrictEqual(["s1", "s3"]);
+    expect(planned.skills.map((skill) => skill.skillId)).toStrictEqual([
+      "s4",
+      "s3",
+      "s1",
+      "s5",
+      "s6",
+    ]);
   });
 
   it("passes over only the first meeting while nobody has tagged the band", () => {
