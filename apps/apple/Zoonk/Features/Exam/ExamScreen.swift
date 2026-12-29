@@ -248,8 +248,9 @@ struct ExamList: View {
       Section {
         if let preparation {
           ExamSheetRow(
-            title: Text(
-              "Your preparation", tableName: "Plan", comment: "Title of the exam preparation sheet"),
+            title: String(
+              localized: "Your preparation", table: "Plan",
+              comment: "Title of the exam preparation sheet"),
             systemImage: "gauge.with.needle",
             trailing: Text(preparation.value, format: .share())
           ) { sheet = .preparation }

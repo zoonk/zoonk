@@ -912,6 +912,7 @@ struct SyllabusSubjectRow: View {
           subject.notPlannedReason == nil ? Color(.foreground) : .mutedForeground
         )
         .layoutPart(.label, text: Text(subject.shortName))
+        .wholeWords(subject.shortName, in: .rowTitle)
 
       AlsoInExams(exams: sharedExams)
     }

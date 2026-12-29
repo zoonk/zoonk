@@ -172,6 +172,7 @@ struct PlanStandingSheet: View {
 /// What the number is made of (main's `PreparationParts`). A part with nothing to show yet has no
 /// row.
 private struct PreparationParts: View {
+  @Environment(\.stacksContent) private var stacked
   let counts: StudyCounts?
   let parts: GoalStanding.Preparation.Parts?
 
@@ -241,11 +242,12 @@ private struct PreparationParts: View {
   }
 
   private func row(_ title: Text, value: Text) -> some View {
-    LabeledContent {
-      value.typeStyle(.data).foregroundStyle(Color(.foreground))
-    } label: {
+    AccessibilityStack(alignment: .firstTextBaseline, spacing: 4) {
       title.foregroundStyle(.mutedForeground)
+      if !stacked { Spacer(minLength: 8) }
+      value.typeStyle(.data).foregroundStyle(Color(.foreground))
     }
+    .accessibilityElement(children: .combine)
   }
 
   private func count(_ done: Int, _ total: Int) -> Text {
