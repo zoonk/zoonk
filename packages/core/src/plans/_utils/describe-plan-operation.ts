@@ -83,6 +83,12 @@ function describeChoice(operation: ChoiceOperation): string {
   return operation.fullCourse ? "keep studying after the exam" : "finish with the exam";
 }
 
+const CHAPTER_PLACE_WORDS = {
+  later: "later, at the end of its level",
+  next: "next, before the other lessons to do",
+  out: "out of the plan",
+} as const;
+
 type NoticeOperation = Extract<
   PathOperation,
   { kind: "deepenTopic" | "followNotice" | "setExtras" | "setNoticeDate" }
@@ -154,6 +160,10 @@ export function describePlanOperation(operation: PathOperation): string {
       return `${operation.bias} lessons`;
     case "setWrittenCadence":
       return `the written test practiced ${CADENCES[operation.cadence]}`;
+    case "moveChapters":
+      return operation.moves
+        .map(({ title, to }) => `"${title}" ${CHAPTER_PLACE_WORDS[to]}`)
+        .join(", ");
     case "addSkills":
       return `adds ${list(operation.skills.map((skill) => skill.name))}`;
     case "setExamChoice":

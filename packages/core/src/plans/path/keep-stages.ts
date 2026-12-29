@@ -260,6 +260,7 @@ function leadStage({
 }
 
 export function keepStages<Item extends ChapterLesson>({
+  ahead = new Set(),
   fixed,
   items,
   most,
@@ -268,6 +269,8 @@ export function keepStages<Item extends ChapterLesson>({
   prerequisites,
   studiedSkillIds,
 }: {
+  /** The topics the learner asked for next: they wait for nothing. */
+  ahead?: ReadonlySet<string>;
   fixed: ReadonlySet<number>;
   items: Slice<Item>[];
   /** The most blocks a stage is cut into. */
@@ -308,7 +311,11 @@ export function keepStages<Item extends ChapterLesson>({
     group: (item) => group.get(item.key) ?? item.key,
     items: arranged,
     order: { kind: "learn" },
-    placed: new Set([...kept, ...(opening === null ? [] : [opening])]),
+    placed: new Set([
+      ...kept,
+      ...items.flatMap((item) => (ahead.has(item.skillId ?? "") ? [item.key] : [])),
+      ...(opening === null ? [] : [opening]),
+    ]),
     prerequisites,
     studiedSkillIds,
   });

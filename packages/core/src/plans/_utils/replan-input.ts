@@ -1,4 +1,5 @@
 import "server-only";
+import { listMovedSkills } from "../path/chapter-moves";
 import { type ExamDomains, sizeExamDomains } from "../path/exam-domain-size";
 import { sizeLanguageGraph } from "../path/language-size";
 import { type PlanGraph, type PlanState } from "../path/plan-state";
@@ -116,7 +117,12 @@ export function shapePlannerInputs<
     currentLevel: loaded.currentLanguageLevel,
     goal: context.goal,
     graph: sized,
-    keepSkillIds: new Set([...loaded.missedSkillIds, ...getStartedSkillIds(context.items)]),
+    keepSkillIds: new Set([
+      ...loaded.missedSkillIds,
+      ...getStartedSkillIds(context.items),
+      // An easier chapter the learner asked for, from below the level they started at.
+      ...listMovedSkills({ moves: state.settings.chapterMoves ?? [], to: "next" }),
+    ]),
     settledSkillIds,
     state,
   });

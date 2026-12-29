@@ -21,7 +21,8 @@ export type PlanOperationError =
   | "plusRequired"
   | "tooCloseToExam"
   | "tooManyMocks"
-  | "unknownArea";
+  | "unknownArea"
+  | "unknownChapter";
 
 type OperationResult = { error: PlanOperationError } | { state: PlanState };
 
@@ -174,6 +175,7 @@ function applyOperation({
       });
     case "setExamChoice":
       return { state: setExamChoice({ operation, state }) };
+    case "moveChapters":
     case "setAim":
     case "setLanguageFocus":
       return applyLanguageOperation({ goalKind, operation, state });

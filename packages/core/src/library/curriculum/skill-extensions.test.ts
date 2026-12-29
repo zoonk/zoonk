@@ -16,8 +16,8 @@ import { tagTeachingChapters } from "./teaching-chapters";
 
 const NOW = new Date("2020-09-28T12:00:00Z");
 
-const SKILL_LESSONS = 20;
-const OUTLINED_LESSONS = 5;
+const SKILL_LESSONS = 8;
+const OUTLINED_LESSONS = 4;
 
 async function courseSetup() {
   const [course, skill] = await Promise.all([
@@ -258,7 +258,7 @@ describe("skill extensions", () => {
     expect(
       requests[0]?.bands[0]?.extend?.map((extension) => [extension.skill.id, extension.lessons]),
     ).toStrictEqual([
-      [skills[0]?.id, 5],
+      [skills[0]?.id, 6],
       [skills[1]?.id, 6],
     ]);
   });
@@ -443,7 +443,7 @@ describe("skill extensions", () => {
     ]);
   });
 
-  it("puts the next chapter in the stand-in's place this week, before the rest of the skill", async () => {
+  it("puts the next chapter in the stand-in's place, after the one the learner has", async () => {
     const { course, goal, plan, skill } = await setup();
 
     await addEnglishChapter({
@@ -462,16 +462,11 @@ describe("skill extensions", () => {
     const items = await planItems(plan.id);
     const lessons = items.filter((item) => item.kind === "lesson");
 
-    expect(lessons.filter((item) => item.lessonId)).toHaveLength(OUTLINED_LESSONS + 4);
-
-    expect(new Set(lessons.flatMap((item) => (item.lessonId ? [] : item.skillId)))).toStrictEqual(
-      new Set([skill.id]),
-    );
+    expect(lessons.every((item) => item.lessonId)).toBe(true);
 
     expect([...new Set(lessons.map((item) => item.titleSnapshot))]).toStrictEqual([
-      ...[1, 2, 3, 4, 5].map((index) => `Candidaturas e entrevistas ${index}`),
+      ...[1, 2, 3, 4].map((index) => `Candidaturas e entrevistas ${index}`),
       ...[1, 2, 3, 4].map((index) => `Entrevistas com perguntas situacionais ${index}`),
-      skill.name,
     ]);
   });
 });

@@ -4,6 +4,7 @@ import { examChoicePickSchema } from "../exams/choices/exam-choice-contract";
 import { LANGUAGE_ACTIVITY_TYPES } from "../language/activities/language-activities";
 import { deepenTopicOperationSchema } from "./deepen-operation-contract";
 import {
+  moveChaptersOperationSchema,
   setAimOperationSchema,
   setLanguageFocusOperationSchema,
 } from "./language-operation-contract";
@@ -280,6 +281,7 @@ export const extraOperationSchemas = [
   addSkillsOperationSchema,
   deepenTopicOperationSchema,
   followNoticeOperationSchema,
+  moveChaptersOperationSchema,
   setNoticeDateOperationSchema,
   setExamChoiceOperationSchema,
 ] as const;

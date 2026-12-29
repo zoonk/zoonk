@@ -50,15 +50,16 @@ async function savedGraph(planId: string) {
 
 /**
  * A language plan as the old sizing saved it: each situation stretched to its band's hours, and
- * the first one's chapter written past its graph's size to fill them.
+ * the first one's chapter written past its graph's size to fill them. Laid out, both stop at the
+ * most lessons a situation holds.
  */
 async function stretchedPlan() {
   const user = await userFixture();
 
   const library = await planLibraryFixture({
     skills: [
-      { area: "Română", lessons: 14, level: "beginner", size: 10 },
-      { area: "Română", lessons: 0, level: "beginner", size: 12 },
+      { area: "Română", lessons: 8, level: "beginner", size: 5 },
+      { area: "Română", lessons: 0, level: "beginner", size: 8 },
     ],
   });
 
@@ -107,22 +108,22 @@ describe(repairLanguagePlanSizes, () => {
   it("puts a stretched plan's situations back at their graph's sizes, lessons written past them included", async () => {
     const { plan } = await stretchedPlan();
 
-    await expect(plannedLessons(plan.id)).resolves.toBe(1425);
+    await expect(plannedLessons(plan.id)).resolves.toBe(16);
 
     await signInStaff([STAFF_READ_SCOPE]);
 
     const preview = await repairAll(false);
 
     expect(preview.stretched).toContain(plan.id);
-    await expect(plannedLessons(plan.id)).resolves.toBe(1425);
+    await expect(plannedLessons(plan.id)).resolves.toBe(16);
 
     await signInStaff([STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE]);
     await repairAll(true);
 
     const repaired = await savedGraph(plan.id);
 
-    expect(repaired.skills.map((skill) => skill.lessons)).toStrictEqual([10, 12]);
-    await expect(plannedLessons(plan.id)).resolves.toBe(22);
+    expect(repaired.skills.map((skill) => skill.lessons)).toStrictEqual([5, 8]);
+    await expect(plannedLessons(plan.id)).resolves.toBe(13);
 
     const after = await repairAll(false);
 
@@ -133,7 +134,7 @@ describe(repairLanguagePlanSizes, () => {
     const user = await userFixture();
 
     const library = await planLibraryFixture({
-      skills: [{ area: "Română", lessons: 14, level: "beginner", size: 14 }],
+      skills: [{ area: "Română", lessons: 8, level: "beginner", size: 8 }],
     });
 
     const { goal, plan } = await unplannedGoalFixture({
@@ -149,12 +150,10 @@ describe(repairLanguagePlanSizes, () => {
 
     await db
       .update(tables.plans)
-      .set({
-        graph: { ...saved, skills: saved.skills.map((skill) => ({ ...skill, lessons: 10 })) },
-      })
+      .set({ graph: { ...saved, skills: saved.skills.map((skill) => ({ ...skill, lessons: 5 })) } })
       .where(eq(tables.plans.id, plan.id));
 
-    await expect(plannedLessons(plan.id)).resolves.toBe(14);
+    await expect(plannedLessons(plan.id)).resolves.toBe(8);
 
     await signInStaff([STAFF_READ_SCOPE, STAFF_REPAIR_SCOPE]);
 
@@ -162,7 +161,7 @@ describe(repairLanguagePlanSizes, () => {
 
     expect(repaired.stretched).not.toContain(plan.id);
     expect(repaired.unverified).not.toContain(plan.id);
-    await expect(plannedLessons(plan.id)).resolves.toBe(10);
+    await expect(plannedLessons(plan.id)).resolves.toBe(5);
   });
 
   it("sizes a plan whose skill graph another goal's run replaced from the graph staff name", async () => {
@@ -195,7 +194,7 @@ describe(repairLanguagePlanSizes, () => {
 
     const repaired = await savedGraph(plan.id);
 
-    expect(repaired.skills.map((skill) => skill.lessons)).toStrictEqual([10, 12]);
-    await expect(plannedLessons(plan.id)).resolves.toBe(22);
+    expect(repaired.skills.map((skill) => skill.lessons)).toStrictEqual([5, 8]);
+    await expect(plannedLessons(plan.id)).resolves.toBe(13);
   });
 });

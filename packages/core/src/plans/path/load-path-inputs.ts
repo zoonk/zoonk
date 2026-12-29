@@ -140,6 +140,7 @@ export async function loadPathInputs({
   client = db,
   context,
   known,
+  movingSkillIds,
   now,
   quickLessonStandIns = false,
   relearnSkillIds,
@@ -152,6 +153,7 @@ export async function loadPathInputs({
     resolved: PlanState["graph"];
     sources: NonNullable<Parameters<typeof loadPlannerInputs>[0]["sources"]>;
   };
+  movingSkillIds?: ReadonlySet<string>;
   now: Date;
   relearnSkillIds?: ReadonlySet<string>;
   state: PlanState;
@@ -272,6 +274,7 @@ export async function loadPathInputs({
     heldLessonIds,
     items,
     lastStage: context.plan.lastStage,
+    movingSkillIds,
     quickLessons,
     sameTitleLinks,
     settings,

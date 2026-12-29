@@ -42,8 +42,8 @@ const graphSkillFields = z.object({
    */
   goalConnection: z.string().optional(),
   /**
-   * The lessons the skill graph gives a language situation, kept when the plan shrinks it to the
-   * learner's hours, so a later higher aim or lower level sizes it from the graph again.
+   * The lessons the skill graph gives a language situation, on a plan saved while plans still
+   * shrank one to the learner's hours.
    */
   graphLessons: z.int().min(1).optional(),
   lessons: z.int().min(1),
@@ -130,6 +130,18 @@ const baseChoiceSchema = z.object({
   skillId: z.string(),
 });
 
+/**
+ * Where the learner wants a chapter of their path: before everything else, at the end of its level,
+ * or not at all. Kept by the topics it teaches, so it holds for a chapter nobody has outlined yet
+ * and for one outlined again.
+ */
+export const CHAPTER_PLACES = ["next", "later", "out"] as const;
+
+const chapterMoveSchema = z.object({
+  skillIds: z.array(z.string()).min(1),
+  to: z.enum(CHAPTER_PLACES),
+});
+
 const planSettingsSchema = z.object({
   baseChoices: z.array(baseChoiceSchema).default([]),
   chapterLessons: z
@@ -137,6 +149,8 @@ const planSettingsSchema = z.object({
       z.object({ chapterId: z.string(), included: z.boolean(), lessonIds: z.array(z.string()) }),
     )
     .optional(),
+  /** The newest first. Absent unless set, so plans nobody rearranged keep their inputs key. */
+  chapterMoves: z.array(chapterMoveSchema).optional(),
   deepenings: z.array(planDeepeningSchema).optional(),
   difficultyBias: z.enum(DIFFICULTY_BIASES).default("standard"),
   examChoices: z.array(examChoicePickSchema).default([]),
@@ -171,6 +185,7 @@ export type PlanGraphSkill = PlanGraph["skills"][number];
 export type PlanOptionSkill = NonNullable<PlanGraph["optionSkills"]>[number];
 export type PlanSettings = z.infer<typeof planSettingsSchema>;
 export type LessonRedo = z.infer<typeof lessonRedoSchema>;
+export type ChapterMove = z.infer<typeof chapterMoveSchema>;
 export type FocusPart = z.infer<typeof focusPartSchema>;
 export type StoredBaseChoice = z.infer<typeof baseChoiceSchema>;
 export type MockTurn = z.infer<typeof mockTurnSchema>;
