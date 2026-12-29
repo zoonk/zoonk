@@ -12,7 +12,7 @@ export function getPlayerStepAudioUrl(step: SerializedStep): string | null {
     return step.content.audioUrl ?? null;
   }
 
-  if (step.kind === "listening") {
+  if (step.kind === "listening" || step.kind === "multipleChoice") {
     return step.sentence?.audioUrl ?? null;
   }
 

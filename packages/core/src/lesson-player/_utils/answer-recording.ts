@@ -15,13 +15,13 @@ import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getUserProgressCacheTag } from "../../cache/tags";
 import { findSavedAttempt, getAnswerAttemptId } from "../../learner/_utils/answer-once";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
-import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
+import { ANSWERED_IN_PLACE } from "../../mistakes/practice-answer";
 import { loadProgressRuns, lockOpenRun } from "./lesson-runs";
 import { type PracticeAnswer, practiceAnswers } from "./practice-answers";
 import { readDeferredStepIds } from "./unchecked-answers";
 
 /** Misses on the first answer, a self-correction and the end-of-lesson retry; a right answer after them still counts. */
-const MAX_MISSES_PER_STEP_IN_PROGRESS_WINDOW = 3;
+export const MAX_MISSES_PER_SCREEN = 3;
 
 /** Leave out `isCorrect` before grading: only a right answer closes the screen then. */
 export async function findClosingAnswer({
@@ -54,10 +54,10 @@ export async function findClosingAnswer({
 
   const answers = await client.query.attempts.findMany({
     columns: { id: true, isCorrect: true },
-    limit: MAX_MISSES_PER_STEP_IN_PROGRESS_WINDOW,
+    limit: MAX_MISSES_PER_SCREEN,
     orderBy: (row) => [desc(row.isCorrect), desc(row.answeredAt), desc(row.id)],
     where: {
-      ...NOT_MISTAKE_PRACTICE,
+      ...ANSWERED_IN_PLACE,
       answeredAt: { gte: since },
       stepId,
       userId,
@@ -71,8 +71,7 @@ export async function findClosingAnswer({
     return right.id;
   }
 
-  const missedEnough =
-    isCorrect === false && answers.length >= MAX_MISSES_PER_STEP_IN_PROGRESS_WINDOW;
+  const missedEnough = isCorrect === false && answers.length >= MAX_MISSES_PER_SCREEN;
 
   return missedEnough ? (answers[0]?.id ?? null) : null;
 }
@@ -154,7 +153,7 @@ async function retryTarget(
     columns: { id: true },
     limit: 2,
     orderBy: (row) => [asc(row.answeredAt), asc(row.id)],
-    where: { ...NOT_MISTAKE_PRACTICE, answeredAt: { gte: since }, stepId, userId },
+    where: { ...ANSWERED_IN_PLACE, answeredAt: { gte: since }, stepId, userId },
   });
 
   return findOriginal(answers, attempts, round);

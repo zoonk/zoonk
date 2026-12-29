@@ -59,13 +59,13 @@ export const spokenAnswerFieldsSchema = z
       .optional()
       .meta({
         description:
-          "ID for this recording. A retry after grading returns the saved result without using more help. While grading is in progress, a retry can return 429. Required for notebook practice and a say-it.",
+          "ID for this recording. A retry after grading returns the saved result without using more help. While grading is in progress, a retry can return 429. Required for notebook practice and a block's screen.",
       }),
     blockId: uuidSchema()
       .optional()
       .meta({
         description:
-          "The day block for notebook practice. Without `mistakeId`, the practice or review block whose say-it this recording answers (`sayIt`), sent with `studySessionId`",
+          "The day block for notebook practice. Without `mistakeId`, the practice or review block one of whose questions this screen takes the place of (`screen`), sent with `studySessionId`",
       }),
     durationMs: z.coerce
       .number()
@@ -79,13 +79,27 @@ export const spokenAnswerFieldsSchema = z
     mockId: uuidSchema().optional().meta({ description: "The finished mock for mistake practice" }),
     practiceDurationMs: z.coerce.number().int().pipe(answerDurationSchema).optional(),
     roundId: uuidSchema().optional(),
+    runId: uuidSchema()
+      .optional()
+      .meta({
+        description:
+          "The lesson run it was said in. Required for a screen of another lesson that opens this one (`openers`), which is then recorded outside both lessons",
+      }),
     skillId: uuidSchema().optional(),
     studySessionId: uuidSchema().optional().meta({ description: "Today's study session, if any" }),
     timeZone: answerTimeZoneSchema,
+    usedHelp: z
+      .enum(["true", "false"])
+      .transform((value) => value === "true")
+      .optional()
+      .meta({
+        description:
+          "Whether the learner uncovered the line of a screen that asks for it from memory (`fromMemory`) before saying it. Sent with every such recording, `false` included: without it, the line was in view and nothing was recalled",
+      }),
   })
   .strict()
   .refine((fields) => !(fields.mistakeId || fields.blockId) || Boolean(fields.attemptId), {
-    error: "Notebook and say-it recordings require an attemptId",
+    error: "Recordings of the notebook and of a block require an attemptId",
     path: ["attemptId"],
   });
 

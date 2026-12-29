@@ -2,12 +2,6 @@ import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { type ContentAnalytics } from "../_shared/content-analytics";
 import { discardClipCandidatesStep } from "../audio/steps/voice-clip-steps";
 import { voiceClip } from "../audio/voice-clip";
-import {
-  discardUnsavedAlphabetClipsStep,
-  failAlphabetLessonStep,
-  publishAlphabetLessonStep,
-  writeAlphabetLessonStep,
-} from "./steps/alphabet-lesson-steps";
 
 /** Every card needs its clip: when one can't be voiced, the others' files are deleted too. */
 export async function voiceAlphabetClips({
@@ -45,56 +39,4 @@ export async function voiceAlphabetClips({
   }
 
   return Object.fromEntries(clips.map((text, index) => [text, candidates[index]?.url ?? ""]));
-}
-
-/** A clip or the save that fails for good frees the lesson, so the pair's next learner writes it. */
-export async function writeAlphabetLesson({
-  analytics,
-  learnerLanguage,
-  targetLanguage,
-  userId,
-  workflowRunId,
-}: {
-  analytics: ContentAnalytics;
-  learnerLanguage: string;
-  targetLanguage: string;
-  userId: string;
-  workflowRunId: string;
-}): Promise<void> {
-  const written = await writeAlphabetLessonStep({
-    analytics,
-    learnerLanguage,
-    targetLanguage,
-    workflowRunId,
-  });
-
-  if (written.status !== "written") {
-    return;
-  }
-
-  const { clips, lesson, lessonId, provenance } = written;
-
-  let audioUrls: Record<string, string> = {};
-
-  try {
-    audioUrls = await voiceAlphabetClips({ analytics, clips, targetLanguage });
-
-    await publishAlphabetLessonStep({
-      audioUrls,
-      lesson,
-      lessonId,
-      provenance,
-      userId,
-      workflowRunId,
-    });
-  } catch (error) {
-    await failAlphabetLessonStep({ lessonId, workflowRunId });
-    throw error;
-  } finally {
-    const urls = Object.values(audioUrls);
-
-    if (urls.length > 0) {
-      await discardUnsavedAlphabetClipsStep({ lessonId, urls });
-    }
-  }
 }

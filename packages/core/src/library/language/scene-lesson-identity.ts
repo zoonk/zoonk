@@ -5,3 +5,7 @@ const SCENE_IDENTITY_PREFIX = "scene:";
 export function getSceneKey(chapterId: string): string {
   return `${SCENE_IDENTITY_PREFIX}${chapterId}`;
 }
+
+export function isSceneLesson({ identityKey }: { identityKey: string }): boolean {
+  return identityKey.includes(SCENE_IDENTITY_PREFIX);
+}

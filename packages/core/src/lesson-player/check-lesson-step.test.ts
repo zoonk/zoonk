@@ -991,10 +991,6 @@ describe(checkLessonStep, () => {
         where: { userId: user.id },
       }),
     ).resolves.toStrictEqual([{ windowCorrect: 1, windowTotal: 1 }]);
-
-    await expect(
-      db.$count(tables.learnerWords, matching.learnerWords({ userId: user.id, wordId: word.id })),
-    ).resolves.toBe(1);
   });
 
   it("saves a miss on a screen without its own skill under the lesson's first skill, so the notebook lists it", async () => {
@@ -1164,6 +1160,21 @@ describe(checkLessonStep, () => {
       feedback: { isCorrect: false, lessonResult: { correctAnswer: "Quanto é o aluguel?" } },
       status: "ready",
     });
+  });
+
+  it("grades a spoken screen's line built from tiles, for a learner who can't talk", async () => {
+    const [user, { lesson, steps }] = await Promise.all([userFixture(), languageLessonFixture()]);
+    const run = await lessonRunFixture({ lessonId: lesson.id, userId: user.id });
+    const stepId = foundRow(steps.find((step) => step.kind === "spokenAnswer")).id;
+    mockSession(user.id);
+
+    await expect(
+      check({
+        answer: { arrangedWords: ["How", "much", "is", "the", "rent?"], kind: "reading" },
+        runId: run.id,
+        stepId,
+      }),
+    ).resolves.toMatchObject({ result: { isCorrect: true }, status: "checked" });
   });
 
   it("counts a spoken screen answered by typing as writing, not speaking", async () => {

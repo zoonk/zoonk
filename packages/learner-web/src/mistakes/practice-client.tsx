@@ -121,6 +121,7 @@ export function MistakePracticeClient({
           roundId: currentRound,
           runAnswerIds,
           practiceDurationMs,
+          usedHelp,
         }) => {
           const outcome = await requestSpokenGrade({
             attemptId,
@@ -136,6 +137,7 @@ export function MistakePracticeClient({
             },
             stepId,
             studySessionId: null,
+            usedHelp,
           });
 
           if (outcome.status !== "graded") {

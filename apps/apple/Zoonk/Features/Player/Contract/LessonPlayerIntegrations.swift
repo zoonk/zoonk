@@ -127,6 +127,8 @@ struct SpokenAnswerContext {
   let waitForRun: @MainActor () async -> Bool
   /// The run's session, once it started.
   let studySessionId: @MainActor () -> String?
+  /// Whether the learner saw the line they were to say from memory first; nil for any other line.
+  var usedHelp: Bool? = nil
   let onGraded: @MainActor (SpokenAnswerVerdict) -> Void
   var mistake: SpokenMistakeTarget? = nil
   var onPracticeGraded: (@MainActor (Components.Schemas.MistakePracticeFeedback) -> Void)? = nil

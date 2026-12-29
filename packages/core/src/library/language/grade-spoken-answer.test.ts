@@ -379,7 +379,11 @@ describe(gradeSpokenAnswer, () => {
     mockGuestSession(guest.id);
     mockTranscript("How much is the rent");
 
-    const result = await gradeSpokenAnswer({ audio: AUDIO, fields: FIELDS, stepId: step.id });
+    const result = await gradeSpokenAnswer({
+      audio: AUDIO,
+      fields: { ...FIELDS, usedHelp: true },
+      stepId: step.id,
+    });
 
     expect(result.status).toBe("graded");
 
@@ -402,7 +406,7 @@ describe(gradeSpokenAnswer, () => {
     );
 
     expect(attempt).toMatchObject({
-      answer: { kind: "spoken", transcript: "How much is the rent" },
+      answer: { kind: "spoken", transcript: "How much is the rent", usedHelp: true },
       durationMs: 2400,
       evidence: "guided",
       isCorrect: true,

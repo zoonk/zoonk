@@ -5,7 +5,7 @@ import {
 import { type CheckLessonQualityParams } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { getLanguageName } from "@zoonk/utils/languages";
 
-export const ALPHABET_LESSON_MINUTES = 5;
+const ALPHABET_LESSON_MINUTES = 5;
 
 type AlphabetLessonCheck = Pick<
   CheckLessonQualityParams,

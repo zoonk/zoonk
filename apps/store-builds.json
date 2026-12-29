@@ -287,6 +287,22 @@
         ]
       },
       "why": "Both read an operation's kind with a fallback (PlanChangeWords.swift's default, PlanOp.Unknown): the card asks \"Change your plan?\" under the buddy's own words, with Change my plan, Not now and Undo working. Only a language goal's buddy proposes one."
+    },
+    {
+      "builds": [
+        "ios-v2.16.1",
+        "ios-v2.16.0",
+        "ios-v2.14.0",
+        "ios-v2.13.0",
+        "android-v2.16.1",
+        "android-v2.16.0",
+        "android-v2.13.0"
+      ],
+      "changes": {
+        "StudyBlockDetail.sayIt removed": ["GET /study-sessions/{sessionId}/blocks/{blockId}"],
+        "operation removed": ["POST /study-sessions/{sessionId}/blocks/{blockId}/say-it-answers"]
+      },
+      "why": "Optional, and no block has held one since #4038. Without it both apps ask every one of the block's questions, and only its screen sends the POST."
     }
   ]
 }

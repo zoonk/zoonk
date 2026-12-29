@@ -1,164 +1,101 @@
-import { aimForCharacters } from "@zoonk/utils/character-target";
-import { isSameLanguage, usesNonLatinScript } from "@zoonk/utils/languages";
-import { getReadingScripts } from "@zoonk/utils/reading-script";
+import { isSameLanguage } from "@zoonk/utils/languages";
 import { z } from "zod";
+import {
+  alsoRight,
+  conversationSchema,
+  exchangeSchema,
+  keyLineSchema,
+  type lessonSchema,
+  momentSchema,
+  passageSchema,
+  patternTableSchema,
+  practiceSchema,
+  replySchema,
+  rewriteSchema,
+  sentenceSchema,
+  tableRowSchema,
+  theirLineSchema,
+  tipStepSchema,
+  turnSchema,
+  wordSchema,
+  writingSchema,
+} from "./language-lesson-parts";
+import {
+  type LanguageLessonPlace,
+  type LanguageLessonStageRules,
+  readStageRules,
+} from "./language-lesson-stage";
 
 /**
- * What the call writes depends on the pair. A learner who reads the app in the language they're
- * learning gets definitions instead of translations, nothing compared with another language, and
- * no copy of a sentence as its own translation, which code fills in. Only a language written in
- * one non-Latin script gets a romanization from the writer: code drops one for Latin text and
- * writes Serbian's from its Cyrillic.
+ * What the call writes depends on the lesson's stage and on the pair. A learner who reads the app in
+ * the language they're learning gets definitions instead of translations, nothing compared with
+ * another language, and no copy of a sentence as its own translation, which code fills in.
  */
-export type LessonShape = { romanize: boolean; sameLanguage: boolean };
+export type LessonShape = LanguageLessonStageRules & { sameLanguage: boolean };
 
-export function readLessonShape({
-  learnerLanguage,
-  targetLanguage,
-}: {
-  learnerLanguage: string;
-  targetLanguage: string;
-}): LessonShape {
-  return {
-    romanize: usesNonLatinScript(targetLanguage) && getReadingScripts(targetLanguage).length === 0,
-    sameLanguage: isSameLanguage({ learnerLanguage, targetLanguage }),
-  };
+export function readLessonShape(place: LanguageLessonPlace): LessonShape {
+  return { ...readStageRules(place), sameLanguage: isSameLanguage(place) };
 }
 
-/* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: words come before the sentences that use them, the tip before its practice and pattern, and the description after everything it describes. */
-const wordSchema = z.object({
-  word: z.string(),
-  translation: z.string(),
-  pronunciation: z.string(),
-  readingIpa: z.string().nullable().optional(),
-  romanization: z.string().nullable(),
-  tip: z.string().nullable(),
-  note: z.string().nullable(),
-  distractors: z.array(z.string()).min(1),
-});
-
-const sentenceSchema = z.object({
-  sentence: z.string(),
-  translation: z.string(),
-  explanation: z.string(),
-  romanization: z.string().nullable(),
-  distractors: z.array(z.string()),
-  translationDistractors: z.array(z.string()),
-  speakingPrompt: z.string().nullable(),
-});
-
-/** A tip step is one line on a phone, over the sentence that shows it. */
-const TIP_STEP_TARGET = 40;
-
-const tipStepSchema = z.object({
-  text: aimForCharacters(z.string(), TIP_STEP_TARGET),
-  sentence: z.string(),
-  translation: z.string(),
-  romanization: z.string().nullable(),
-  marks: z.array(z.string()),
-  mistake: z.string().nullable(),
-});
-
-const practiceSchema = z.object({
-  question: z.string().nullable(),
-  template: z.string(),
-  answer: z.string(),
-  distractors: z.array(z.string()).min(1),
-  feedback: z.string(),
-});
-
-const tableRowSchema = z.object({
-  label: z.string(),
-  labelMeaning: z.string().nullable(),
-  model: z.string(),
-  answer: z.string(),
-  blank: z.boolean(),
-});
-
-const patternTableSchema = z.object({
-  prompt: z.string(),
-  modelWord: z.string(),
-  modelMeaning: z.string().nullable(),
-  newWord: z.string(),
-  newMeaning: z.string().nullable(),
-  rows: z.array(tableRowSchema).min(2),
-  choices: z.array(z.string()).min(2),
-  explanation: z.string(),
-});
-
-const theirLineSchema = z.object({
-  text: z.string(),
-  translation: z.string(),
-  romanization: z.string().nullable(),
-});
-
-const replySchema = sentenceSchema.omit({ translationDistractors: true, speakingPrompt: true });
-
-const turnSchema = z.object({ them: theirLineSchema, cue: z.string(), reply: replySchema });
-
-const conversationSchema = z.object({
-  partner: z.string(),
-  turns: z.array(turnSchema).min(2).max(3),
-});
-
-const schema = z.object({
-  words: z.array(wordSchema).min(1),
-  sentences: z.array(sentenceSchema).min(1),
-  tip: z.object({ title: z.string(), steps: z.array(tipStepSchema).min(2) }),
-  practice: z.array(practiceSchema).min(1),
-  patternTable: patternTableSchema.nullable(),
-  conversation: conversationSchema.nullable(),
-  writing: z.object({
-    prompt: z.string(),
-    answers: z.array(z.string()).min(1),
-    keyPoints: z.array(z.string()).min(1),
-  }),
-  summary: z.array(z.string()).min(1),
-  description: z.string(),
-});
-/* oxlint-enable eslint/sort-keys */
-
-export type LanguageLessonContent = z.infer<typeof schema>;
+export type LanguageLessonContent = z.infer<typeof lessonSchema>;
 export type LanguageLessonActivities = Pick<LanguageLessonContent, "conversation" | "patternTable">;
-export type LanguageLessonTip = Pick<LanguageLessonContent, "tip">;
+export type LanguageLessonTip = { tip: LessonTip };
+export type LessonTip = NonNullable<LanguageLessonContent["tip"]>;
 
 type Optional<TValue, TKey extends keyof TValue> = Omit<TValue, TKey> & Partial<Pick<TValue, TKey>>;
 type PatternTable = NonNullable<LanguageLessonContent["patternTable"]>;
 
-type WrittenTip = Omit<LanguageLessonContent["tip"], "steps"> & {
-  steps: Optional<LanguageLessonContent["tip"]["steps"][number], "romanization" | "translation">[];
+export type WrittenTip = Omit<LessonTip, "steps"> & {
+  steps: Optional<LessonTip["steps"][number], "romanization" | "translation">[];
 };
 
-type WrittenPatternTable = Optional<Omit<PatternTable, "rows">, "modelMeaning" | "newMeaning"> & {
-  rows: Optional<PatternTable["rows"][number], "labelMeaning">[];
-};
+export type WrittenPatternTable = Optional<
+  Omit<PatternTable, "rows">,
+  "modelMeaning" | "newMeaning"
+> & { rows: Optional<PatternTable["rows"][number], "labelMeaning">[] };
 
 type Turn = z.infer<typeof turnSchema>;
 
-type WrittenConversation = {
+type WrongOptions = "alsoRight" | "distractors";
+
+export type WrittenConversation = {
   partner: string;
   turns: {
     them: Optional<Turn["them"], "romanization">;
     cue: string;
-    reply: Optional<Turn["reply"], "romanization" | "translation">;
+    reply: Optional<Turn["reply"], WrongOptions | "romanization" | "translation">;
   }[];
 };
 
-type WrittenLanguageLesson = Omit<
+type Passage = NonNullable<LanguageLessonContent["passage"]>;
+
+export type WrittenLanguageLesson = Pick<
   LanguageLessonContent,
-  "conversation" | "patternTable" | "sentences" | "tip" | "words"
+  "description" | "keyLine" | "keyLines" | "names" | "rewrites"
 > & {
-  conversation: WrittenConversation | null;
-  words: Optional<LanguageLessonContent["words"][number], "romanization">[];
+  answer?: WrittenConversation;
+  conversation?: WrittenConversation | null;
+  moments?: Optional<NonNullable<LanguageLessonContent["moments"]>[number], WrongOptions>[];
+  passage?: Optional<Passage, "translation">;
+  practice?: Optional<LanguageLessonContent["practice"][number], WrongOptions>[];
+  secondConversation?: WrittenConversation;
   sentences: Optional<
     LanguageLessonContent["sentences"][number],
-    "romanization" | "translation" | "translationDistractors"
+    WrongOptions | "romanization" | "speakingPrompt" | "translation" | "translationDistractors"
   >[];
-  tip: WrittenTip;
-  patternTable: WrittenPatternTable | null;
+  tip?: WrittenTip;
+  words?: Optional<LanguageLessonContent["words"][number], WrongOptions | "romanization">[];
+  writing?: LanguageLessonContent["writing"];
 };
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order. */
+
+/** Where code picks the wrong options, the call says only which shown ones to leave out. */
+function unwrittenOptions({ picksWrongOptions }: Pick<LessonShape, "picksWrongOptions">) {
+  return picksWrongOptions ? { distractors: true as const } : { alsoRight: true as const };
+}
+
+const bothOptions = { alsoRight, distractors: z.array(z.string()).min(1) };
 
 /** A same-language table has no meanings to give: its words and labels are already the learner's. */
 function buildPatternTableSchema({
@@ -171,53 +108,131 @@ function buildPatternTableSchema({
     : patternTableSchema;
 }
 
-function buildTipSchema({ romanize, sameLanguage }: LessonShape): z.ZodType<WrittenTip> {
+function buildTipSchema({ romanizeLines, sameLanguage }: LessonShape): z.ZodType<WrittenTip> {
   const steps = tipStepSchema.omit({
-    ...(romanize ? {} : { romanization: true }),
+    ...(romanizeLines ? {} : { romanization: true }),
     ...(sameLanguage ? { translation: true } : {}),
   });
 
-  return z.object({ title: z.string(), steps: z.array(steps).min(2) });
+  return z.object({ title: z.string(), steps: z.array(steps).min(1) });
 }
 
 export function buildTipOnlySchema(shape: LessonShape) {
   return z.object({ tip: buildTipSchema(shape) });
 }
 
-function buildConversationSchema({
-  romanize,
-  sameLanguage,
-}: LessonShape): z.ZodType<WrittenConversation> {
+const MAX_TURNS = 3;
+
+function buildConversationSchema(
+  shape: LessonShape,
+  { max = MAX_TURNS, min = 2 }: { max?: number; min?: number } = {},
+): z.ZodType<WrittenConversation> {
+  const { romanizeLines, sameLanguage } = shape;
+
   const turn = turnSchema.extend({
-    them: romanize ? theirLineSchema : theirLineSchema.omit({ romanization: true }),
-    reply: replySchema.omit({
-      ...(romanize ? {} : { romanization: true }),
-      ...(sameLanguage ? { translation: true } : {}),
-    }),
+    them: romanizeLines ? theirLineSchema : theirLineSchema.omit({ romanization: true }),
+    reply: replySchema
+      .extend(bothOptions)
+      .omit({
+        ...unwrittenOptions(shape),
+        ...(romanizeLines ? {} : { romanization: true }),
+        ...(sameLanguage ? { translation: true } : {}),
+      }),
   });
 
-  return conversationSchema.extend({ turns: z.array(turn).min(2).max(3) });
+  return conversationSchema.extend({ turns: z.array(turn).min(min).max(max) });
 }
 
-export function buildLessonSchema({
-  romanize,
-  sameLanguage,
-}: LessonShape): z.ZodType<WrittenLanguageLesson> {
-  const writtenWord = wordSchema.required({ readingIpa: true });
-  const words = romanize ? writtenWord : writtenWord.omit({ romanization: true });
+function buildWordsSchema({ romanize }: LessonShape) {
+  const word = wordSchema
+    .required({ readingIpa: true, use: true })
+    .omit({ alsoRight: true, distractors: true, ...(romanize ? {} : { romanization: true }) });
 
-  const sentences = sentenceSchema.omit({
-    ...(romanize ? {} : { romanization: true }),
-    ...(sameLanguage ? { translation: true, translationDistractors: true } : {}),
-  });
+  return z.array(word).min(2);
+}
 
-  return schema.extend({
-    words: z.array(words).min(1),
-    sentences: z.array(sentences).min(1),
-    tip: buildTipSchema({ romanize, sameLanguage }),
-    patternTable: buildPatternTableSchema({ sameLanguage }).nullable(),
-    conversation: buildConversationSchema({ romanize, sameLanguage }).nullable(),
-  });
+function buildSentencesSchema(shape: LessonShape) {
+  const { picksWrongOptions, romanizeLines, sameLanguage } = shape;
+
+  const sentence = sentenceSchema
+    .extend({ alsoRight })
+    .omit({
+      ...unwrittenOptions(shape),
+      ...(romanizeLines ? {} : { romanization: true }),
+      ...(sameLanguage ? { translation: true } : { speakingPrompt: true }),
+      ...(sameLanguage || picksWrongOptions ? { translationDistractors: true } : {}),
+    });
+
+  return z.array(sentence).min(1);
+}
+
+function buildPracticeSchema(shape: LessonShape) {
+  const item = practiceSchema
+    .required({ romanization: true })
+    .extend(bothOptions)
+    .omit({ ...unwrittenOptions(shape), ...(shape.romanizeLines ? {} : { romanization: true }) });
+
+  return z.array(item).min(1);
+}
+
+/** What a call at the lesson's stage doesn't write. */
+function listUnwritten(shape: LessonShape, planned: boolean) {
+  const { picksWrongOptions, scene, stage, usesTiles, writes } = shape;
+  const reads = !scene && !picksWrongOptions;
+  const isFirst = stage === "first";
+
+  return {
+    ...(planned && !reads ? {} : { exchange: true as const }),
+    ...(picksWrongOptions ? {} : { names: true as const }),
+    ...(reads ? {} : { passage: true as const }),
+    ...(scene
+      ? { answer: true as const, keyLine: true as const, tip: true as const, words: true as const }
+      : { keyLines: true as const, secondConversation: true as const }),
+    ...(isFirst && !scene ? {} : { moments: true as const }),
+    ...(isFirst || scene ? { practice: true as const } : {}),
+    ...(stage === "proficient" && !scene ? {} : { rewrites: true as const }),
+    ...(usesTiles ? {} : { answer: true as const, conversation: true as const }),
+    ...(writes ? {} : { writing: true as const }),
+  };
+}
+
+const MIN_CHAT_TURNS: Record<LessonShape["stage"], number> = {
+  basic: 3,
+  first: 2,
+  independent: 3,
+  proficient: 3,
+};
+
+/** A fix leaves out the exchange a lesson was planned from: its lines are already in the lesson. */
+export function buildLessonSchema(
+  shape: LessonShape,
+  { planned = true }: { planned?: boolean } = {},
+): z.ZodType<WrittenLanguageLesson> {
+  const { romanize, sameLanguage, scene, stage } = shape;
+  const chat = buildConversationSchema(shape, { min: scene ? MAX_TURNS : MIN_CHAT_TURNS[stage] });
+
+  return z
+    .object({
+      exchange: exchangeSchema,
+      names: z.array(z.string()),
+      passage: passageSchema.omit(sameLanguage ? { translation: true } : {}),
+      words: buildWordsSchema(shape),
+      sentences: buildSentencesSchema(shape),
+      answer: buildConversationSchema(shape, { max: 1, min: 1 }),
+      tip: buildTipSchema(shape),
+      moments: z.array(momentSchema.extend(bothOptions).omit(unwrittenOptions(shape))).min(1),
+      practice: buildPracticeSchema(shape),
+      rewrites: z.array(rewriteSchema).min(1),
+      conversation: chat,
+      secondConversation: chat,
+      writing: writingSchema
+        .required({ romanization: true })
+        .omit(romanize ? {} : { romanization: true }),
+      keyLine: z.string(),
+      keyLines: z.array(keyLineSchema).min(2),
+      description: z.string(),
+    })
+    .omit(listUnwritten(shape, planned));
 }
 
 export function buildActivitiesSchema(shape: LessonShape) {
@@ -227,94 +242,3 @@ export function buildActivitiesSchema(shape: LessonShape) {
   });
 }
 /* oxlint-enable eslint/sort-keys */
-
-export function completeConversation(
-  written: WrittenConversation | null,
-): LanguageLessonContent["conversation"] {
-  return (
-    written && {
-      partner: written.partner,
-      turns: written.turns.map(({ cue, reply, them }) => ({
-        cue,
-        reply: {
-          ...reply,
-          romanization: reply.romanization ?? null,
-          translation: reply.translation ?? reply.sentence,
-        },
-        them: { ...them, romanization: them.romanization ?? null },
-      })),
-    }
-  );
-}
-
-export function completePatternTable(
-  table: WrittenPatternTable | null,
-): LanguageLessonContent["patternTable"] {
-  return (
-    table && {
-      ...table,
-      modelMeaning: table.modelMeaning ?? null,
-      newMeaning: table.newMeaning ?? null,
-      rows: table.rows.map((row) => ({ ...row, labelMeaning: row.labelMeaning ?? null })),
-    }
-  );
-}
-
-export function completeTip(tip: WrittenTip): LanguageLessonContent["tip"] {
-  return {
-    ...tip,
-    steps: tip.steps.map((step) => ({
-      ...step,
-      romanization: step.romanization ?? null,
-      translation: step.translation ?? step.sentence,
-    })),
-  };
-}
-
-/** Fills in what the call didn't write: a same-language sentence is its own translation. */
-export function completeLesson(written: WrittenLanguageLesson): LanguageLessonContent {
-  return {
-    ...written,
-    conversation: completeConversation(written.conversation),
-    patternTable: completePatternTable(written.patternTable),
-    sentences: written.sentences.map((sentence) => ({
-      ...sentence,
-      romanization: sentence.romanization ?? null,
-      translation: sentence.translation ?? sentence.sentence,
-      translationDistractors: sentence.translationDistractors ?? sentence.distractors,
-    })),
-    tip: completeTip(written.tip),
-    words: written.words.map((word) => ({ ...word, romanization: word.romanization ?? null })),
-  };
-}
-
-/** The lesson as the call writes it, so a fix reads it in its own output format. */
-export function toWrittenShape({
-  lesson,
-  shape,
-}: {
-  lesson: LanguageLessonContent;
-  shape: LessonShape;
-}): unknown {
-  const { romanize, sameLanguage } = shape;
-
-  return {
-    ...lesson,
-    conversation: lesson.conversation && buildConversationSchema(shape).parse(lesson.conversation),
-    patternTable: lesson.patternTable && buildPatternTableSchema(shape).parse(lesson.patternTable),
-    sentences: lesson.sentences.map((sentence) => ({
-      ...sentence,
-      ...(romanize ? {} : { romanization: undefined }),
-      ...(sameLanguage ? { translation: undefined, translationDistractors: undefined } : {}),
-    })),
-    tip: {
-      ...lesson.tip,
-      steps: lesson.tip.steps.map((step) => ({
-        ...step,
-        ...(romanize ? {} : { romanization: undefined }),
-        ...(sameLanguage ? { translation: undefined } : {}),
-      })),
-    },
-    words: lesson.words.map((word) => (romanize ? word : { ...word, romanization: undefined })),
-  };
-}

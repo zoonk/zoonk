@@ -6,6 +6,7 @@ import {
 import { checkLanguageLesson } from "@zoonk/ai/tasks/language/language-lesson-check";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
+import { libraryStepFixture } from "@zoonk/testing/fixtures/library-steps";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { taskResult } from "@zoonk/testing/task-result";
@@ -29,6 +30,7 @@ import {
   uniqueDraft,
 } from "./_test-utils/language-lesson-draft";
 import { publishLanguageDraft } from "./_test-utils/publish-language-draft";
+import { buildLanguageActivities } from "./_utils/language-lesson-activities";
 import { buildLanguageLessonSteps } from "./_utils/language-lesson-steps";
 import { checkLanguageDraft } from "./add-language-activities";
 import { writeLanguageLessonDraft } from "./write-language-lesson-content";
@@ -45,7 +47,7 @@ async function publishedLesson(draft: Draft) {
   );
 
   const [lesson, skill] = await Promise.all([
-    libraryLessonFixture({ language: "pt", targetLanguage: "en" }),
+    libraryLessonFixture({ language: "pt", level: "intermediate", targetLanguage: "en" }),
     skillFixture(),
     aiOrganizationFixture(),
   ]);
@@ -61,6 +63,23 @@ async function publishedLesson(draft: Draft) {
 
   await publishLanguageDraft({ draft: written.draft, lessonId: lesson.id, workflowRunId });
   return lesson;
+}
+
+/** The table an earlier release's lessons were published with. */
+async function addPatternTable(lessonId: string) {
+  const { patternTable } = buildLanguageActivities({
+    content: { conversation: null, patternTable: languagePatternTable() },
+    targetLanguage: "en",
+  });
+
+  const steps = await stepsOf(lessonId);
+
+  return libraryStepFixture({
+    content: patternTable.content ?? {},
+    kind: "activity",
+    lessonId,
+    position: steps.length,
+  });
 }
 
 function mockActivities(data: LanguageLessonActivities) {
@@ -130,10 +149,9 @@ describe(checkLanguageDraft, () => {
     await expect(readLessonActivitiesSource(lesson.id)).resolves.toBe(saved.base);
 
     const newLesson = buildLanguageLessonSteps({
-      content: { ...draft, ...activities },
-      learnerLanguage: "pt",
+      content: { ...draft, conversation: activities.conversation },
+      place: { learnerLanguage: "pt", level: "B1", targetLanguage: "en" },
       sentenceIds: [...draft.sentences.map((_, index) => String(index)), "first", "second"],
-      targetLanguage: "en",
       wordIds: draft.words.map((_, index) => String(index)),
     });
 
@@ -141,7 +159,10 @@ describe(checkLanguageDraft, () => {
       "id" in screen ? published.find(({ id }) => id === screen.id)?.kind : screen.kind,
     );
 
-    expect(kinds).toStrictEqual(newLesson.map(({ kind }) => kind));
+    // The table is only for lessons already published: a new one practices its tip with a blank.
+    expect(kinds).toStrictEqual(
+      newLesson.flatMap(({ kind }) => (kind === "explanation" ? [kind, "activity"] : [kind])),
+    );
 
     expect(result.added.map(({ template }) => template)).toStrictEqual([
       "patternTable",
@@ -341,12 +362,8 @@ describe(checkLanguageDraft, () => {
   it("rewrites the conversation of a lesson that has one in its place, keeping its pattern table", async () => {
     const draft = uniqueDraft();
 
-    const lesson = await publishedLesson({
-      ...draft,
-      conversation: languageConversation(),
-      patternTable: languagePatternTable(),
-    });
-
+    const lesson = await publishedLesson({ ...draft, conversation: languageConversation() });
+    await addPatternTable(lesson.id);
     const published = await stepsOf(lesson.id);
     const old = published.findIndex((step) => step.kind === "reply");
     const table = published[screenWith(published, "patternTable")];
@@ -410,14 +427,8 @@ describe(checkLanguageDraft, () => {
   });
 
   it("replaces a dialogue written by the previous release after the migration", async () => {
-    const lesson = await publishedLesson({
-      ...uniqueDraft(),
-      patternTable: languagePatternTable(),
-    });
-
-    const { id } = foundRow(
-      await db.query.steps.findFirst({ where: { kind: "activity", lessonId: lesson.id } }),
-    );
+    const lesson = await publishedLesson(uniqueDraft());
+    const { id } = await addPatternTable(lesson.id);
 
     await db
       .update(tables.steps)

@@ -1,4 +1,5 @@
 import "server-only";
+import { completeTip } from "./complete-language-lesson";
 import {
   type LanguageLessonParams,
   type PublishedLanguageLesson,
@@ -9,7 +10,6 @@ import {
 import {
   type LanguageLessonTip,
   buildTipOnlySchema,
-  completeTip,
   readLessonShape,
 } from "./language-lesson-schema";
 import tipPrompt from "./language-lesson-tip.prompt.md";

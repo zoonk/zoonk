@@ -122,25 +122,23 @@ describe(generateLanguageLesson, () => {
     const schema = await readSchema();
 
     expect(schema).not.toContain('"translationDistractors"');
-    expect(schema).not.toContain('"labelMeaning"');
 
     expect(data.sentences[0]).toMatchObject({
       translation: "How much is the rent?",
       translationDistractors: ["many"],
     });
 
-    expect(data.tip.steps.map((step) => [step.translation, step.romanization])).toStrictEqual([
+    expect(data.tip?.steps.map((step) => [step.translation, step.romanization])).toStrictEqual([
       ["How much is it?", null],
       ["How much is the rent?", null],
     ]);
   });
 
   it("asks a bilingual lesson for each sentence's translation and its own wrong words", async () => {
-    await generateLanguageLesson(LESSON);
+    await generateLanguageLesson({ ...LESSON, level: "B1" });
     const schema = await readSchema();
 
     expect(schema).toContain('"translationDistractors"');
-    expect(schema).toContain('"labelMeaning"');
   });
 
   it("sends fast speed to the gateway on the same writer model", async () => {

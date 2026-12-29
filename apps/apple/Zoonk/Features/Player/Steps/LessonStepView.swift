@@ -153,7 +153,9 @@ struct LessonStepView: View {
       isLocked: state.phase != .playing,
       opensKeyboard: state.notice == nil,
       waitsForPicture: step.isRequiredPictureDrawing(openedAt: store.openedAt),
+      isHelped: state.helped.contains(step.id),
       select: { store.select($0) },
+      showLine: { store.usedHint(on: step.id) },
       resolveSpoken: { store.resolveSpoken($0, stepId: step.id) },
       check: state.phase == .playing
         && step.canCheck(state.answers[step.id], openedAt: store.openedAt) ? check : nil,
@@ -226,7 +228,10 @@ struct LessonStepContext {
   var opensKeyboard = true
   /// Picks wait while the numbered picture the question is about is still being drawn, as on main.
   let waitsForPicture: Bool
+  /// The learner asked to see the line they were to say from memory.
+  var isHelped = false
   let select: @MainActor (LessonAnswer?) -> Void
+  var showLine: @MainActor () -> Void = {}
   let resolveSpoken: @MainActor (SpokenAnswerVerdict) -> Void
   /// The main button's check, or nil while that button is disabled.
   let check: (@MainActor () -> Void)?
@@ -636,6 +641,12 @@ private struct SpokenAnswerStepView: View {
     if mode == .listen, let listening {
       ArrangeWordsView(
         exercise: listening, context: context, part: part, cantListen: $cantListen)
+    } else if mode == .build, let listening, let memory = content.fromMemory {
+      ArrangeWordsView(
+        exercise: listening.building(memory), context: context, part: part,
+        cantListen: $cantListen
+      )
+      .lessonAnswerOption(part == .screen ? answerOption : nil, choose: switchTalking)
     } else {
       switch part {
       case .screen: screen
@@ -647,25 +658,37 @@ private struct SpokenAnswerStepView: View {
   @ViewBuilder
   private var screen: some View {
     ClosingColumn(spacing: 12) {
-      VStack(alignment: .leading, spacing: 4) {
-        Text(content.targetText)
-          .typeStyle(.spokenSentence)
-          .accessibilityAddTraits(.isHeader)
-        if let romanization = content.romanization {
-          Text(romanization).foregroundStyle(.mutedForeground)
-        }
-        if let translation = content.translation {
-          Text(translation).foregroundStyle(.mutedForeground)
-        }
+      if content.fromMemory != nil {
+        LineFromMemory(
+          content: content, words: listening?.sentenceWordOptions.map(\.word) ?? [],
+          isCovered: !context.isLocked && !context.isHelped, show: context.showLine)
+      } else {
+        targetText
       }
       if mode == .speak, !context.isLocked {
         RecordCue(recorder: recordInBar?.recorder, isChecking: recordInBar?.isChecking == true)
       }
     }
-    .lessonAnswerOption(answerOption) {
-      context.select(nil)
-      cantTalk = mode == .speak
+    .lessonAnswerOption(answerOption, choose: switchTalking)
+  }
+
+  private var targetText: some View {
+    VStack(alignment: .leading, spacing: 4) {
+      Text(content.targetText)
+        .typeStyle(.spokenSentence)
+        .accessibilityAddTraits(.isHeader)
+      if let romanization = content.romanization {
+        Text(romanization).foregroundStyle(.mutedForeground)
+      }
+      if let translation = content.translation {
+        Text(translation).foregroundStyle(.mutedForeground)
+      }
     }
+  }
+
+  private func switchTalking() {
+    context.select(nil)
+    cantTalk = mode == .speak
   }
 
   @ViewBuilder
@@ -679,6 +702,7 @@ private struct SpokenAnswerStepView: View {
             isLocked: context.isLocked,
             waitForRun: waitForRun,
             studySessionId: studySessionId,
+            usedHelp: content.fromMemory.map { _ in context.isHelped },
             onGraded: context.resolveSpoken, mistake: mistake,
             onPracticeGraded: onPracticeGraded,
             onCheckingChanged: onCheckingChanged))
@@ -694,7 +718,7 @@ private struct SpokenAnswerStepView: View {
         Text("This device can’t record your voice.", tableName: "Player")
           .foregroundStyle(.mutedForeground)
       }
-    case .listen:
+    case .listen, .build:
       EmptyView()
     }
   }
@@ -704,7 +728,64 @@ private struct SpokenAnswerStepView: View {
       return nil
     }
     return mode == .speak
-      ? .stopTalking(listenInstead: listening?.promptAudio != nil && !cantListen) : .talk
+      ? .stopTalking(
+        listenInstead: content.fromMemory == nil && listening?.promptAudio != nil && !cantListen)
+      : .talk
+  }
+}
+
+/// A line the learner already met, asked for by its meaning, with a bar over each of its words.
+/// Shown, it takes the bars' place.
+private struct LineFromMemory: View {
+  @ScaledMetric private var barHeight: CGFloat = 24
+  @ScaledMetric private var barStep: CGFloat = 16
+
+  let content: SpokenAnswerContent
+  let words: [String]
+  let isCovered: Bool
+  let show: @MainActor () -> Void
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      LessonQuestionText(text: content.translation ?? content.prompt)
+
+      if isCovered {
+        FlowLayout(spacing: 6) {
+          ForEach(Array(words.enumerated()), id: \.offset) { _, word in
+            RoundedRectangle(cornerRadius: Radius.md, style: .continuous)
+              .fill(.muted)
+              .frame(width: width(of: word), height: barHeight)
+              .frame(minHeight: 44)
+              .accessibilityHidden(true)
+          }
+          Button(action: show) {
+            Image(systemName: ActionIcon.reveal.rawValue)
+              .frame(width: 44, height: 44)
+              .contentShape(.rect)
+          }
+          .buttonStyle(.plain)
+          .accessibilityLabel(
+            Text(
+              "Show the sentence", tableName: "Player",
+              comment:
+                "Accessibility label of the button beside a sentence the learner has to say from memory. It shows the hidden sentence."
+            ))
+        }
+      } else {
+        VStack(alignment: .leading, spacing: 4) {
+          Text(content.targetText).typeStyle(.body)
+          if let romanization = content.romanization {
+            Text(romanization).foregroundStyle(.mutedForeground)
+          }
+        }
+        .frame(minHeight: 44)
+      }
+    }
+  }
+
+  /// Wide enough to tell a short word from a long one, never which word it is.
+  private func width(of word: String) -> CGFloat {
+    barStep * CGFloat(min(max((word.count + 2) / 3, 1), 4) + 1)
   }
 }
 

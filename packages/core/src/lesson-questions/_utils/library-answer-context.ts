@@ -10,7 +10,7 @@ import { toStoredAnswer } from "../../lesson-player/_utils/stored-answer";
 import { type LessonStepAnswer, lessonStepAnswerSchema } from "../../lesson-player/contract";
 import { gradeStepAnswer } from "../../lesson-player/grade-step-answer";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
-import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
+import { ANSWERED_IN_PLACE } from "../../mistakes/practice-answer";
 
 type SnapshotAnswer = NonNullable<LessonScopeContext["answer"]>;
 
@@ -24,7 +24,7 @@ async function findLatestAttempt({ mistakeId, stepId, userId }: RecordedPlace) {
       userId,
       ...(mistakeId
         ? { RAW: (row) => jsonAt(row.answer, ["practiceMistakeId"]).eq(mistakeId) }
-        : { ...NOT_MISTAKE_PRACTICE, stepId }),
+        : { RAW: (row) => jsonAt(row.answer, ["practiceMistakeId"]).isNull(), stepId }),
     },
   });
 }
@@ -107,7 +107,7 @@ export async function findPrivateCheck({
     .findFirst({
       columns: { answer: true, isCorrect: true },
       orderBy: { answeredAt: "desc" },
-      where: { ...NOT_MISTAKE_PRACTICE, answeredAt: { gte: since }, stepId, userId },
+      where: { ...ANSWERED_IN_PLACE, answeredAt: { gte: since }, stepId, userId },
     })
     .then((row) => row ?? null);
 }

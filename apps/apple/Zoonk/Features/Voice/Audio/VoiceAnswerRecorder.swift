@@ -137,6 +137,7 @@ extension VoiceServices {
     stepId: String,
     studySessionId: String?,
     recording: VoiceRecording,
+    usedHelp: Bool? = nil,
     mistake: SpokenMistakeTarget? = nil,
     sayItBlockId: String? = nil
   ) async -> GradeOutcome<Components.Schemas.SpokenAnswerGrade> {
@@ -145,7 +146,7 @@ extension VoiceServices {
     ) { [api] token in
       try await api.answerSpokenStep(
         stepId: stepId, studySessionId: studySessionId, recording: recording, token: token,
-        mistake: mistake, sayItBlockId: sayItBlockId)
+        usedHelp: usedHelp, mistake: mistake, sayItBlockId: sayItBlockId)
     }
   }
 }

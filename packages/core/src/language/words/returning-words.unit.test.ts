@@ -1,0 +1,137 @@
+import { MS_PER_DAY } from "@zoonk/utils/date";
+import { describe, expect, it } from "vitest";
+import { judgeWords } from "./line-recall";
+import {
+  type LineForm,
+  type ReturningLine,
+  orderReviewWords,
+  pickReturningLines,
+} from "./pick-returning-lines";
+import { moveSchedule } from "./word-schedule";
+
+const TODAY = new Date("2026-03-10");
+const day = (count: number) => new Date(TODAY.getTime() + count * MS_PER_DAY);
+
+const word = (
+  id: string,
+  dueOn: Date | null,
+  { recalledOn = null as Date | null, stage = 0 } = {},
+) => ({ dueOn, id, learnedAt: day(-30), recalledOn, stage, text: id });
+
+const line = (form: LineForm, text: string, ...wordIds: string[]): ReturningLine => ({
+  form,
+  size: text.split(" ").length,
+  stepId: `${form}:${text}`,
+  text,
+  wordIds: new Set(wordIds),
+});
+
+const judge = (
+  recall: { asked: string; isRight: boolean; language?: string; made: string[] },
+  texts: string[],
+) =>
+  Object.fromEntries(
+    judgeWords({
+      recall: { language: "it", ...recall },
+      words: texts.map((text) => ({ text })),
+    }).map(({ isRight, word: { text } }) => [text, isRight]),
+  );
+
+describe(judgeWords, () => {
+  it("judges each word by itself, in the form it was taught", () => {
+    const words = ["un caffè", "per favore", "grazie", "vorrei", "favore del"];
+
+    expect(
+      judge(
+        {
+          asked: "Vorrei un caffè, per favore.",
+          isRight: false,
+          made: ["Vorrei un tè, per favore"],
+        },
+        words,
+      ),
+    ).toStrictEqual({ "per favore": true, "un caffè": false, vorrei: true });
+
+    expect(
+      judge({ asked: "Un caffè", isRight: true, made: ["Un espresso, grazie"] }, words),
+    ).toStrictEqual({ grazie: true });
+  });
+
+  it("finds a word in a line without spaces", () => {
+    expect(
+      judge({ asked: "お水をください", isRight: false, language: "ja", made: ["お水 を"] }, [
+        "お水",
+        "ください",
+      ]),
+    ).toStrictEqual({ お水: true, ください: false });
+  });
+});
+
+describe(moveSchedule, () => {
+  it("moves a word on once a day, by at least the days it was remembered", () => {
+    const due = word("a", TODAY);
+    const next = moveSchedule({ isRight: true, today: TODAY, word: due });
+
+    expect(next).toStrictEqual({ dueOn: day(3), recalledOn: TODAY, stage: 1 });
+    expect(moveSchedule({ isRight: true, today: TODAY, word: { ...due, ...next } })).toBeNull();
+
+    expect(
+      moveSchedule({
+        isRight: true,
+        today: TODAY,
+        word: word("b", day(-14), { recalledOn: day(-15) }),
+      }),
+    ).toStrictEqual({ dueOn: day(14), recalledOn: TODAY, stage: 3 });
+  });
+
+  it("starts a missed word over, even after a right answer the same day", () => {
+    const strong = word("a", day(30), { recalledOn: TODAY, stage: 4 });
+
+    expect(moveSchedule({ isRight: false, today: TODAY, word: strong })).toStrictEqual({
+      dueOn: day(1),
+      recalledOn: TODAY,
+      stage: 0,
+    });
+  });
+});
+
+describe(pickReturningLines, () => {
+  it("never repeats a line or a kind in a row, and only recognizes a word nothing has the learner make", () => {
+    const words = ["a", "b", "c", "d"].map((text) => word(text, TODAY));
+
+    const picked = pickReturningLines({
+      count: 10,
+      lines: [
+        line("build", "a b", "a", "b"),
+        line("say", "a b", "a", "b"),
+        line("build", "c", "c"),
+        line("hear", "a", "a"),
+        line("hear", "d", "d"),
+        line("reply", "c e", "c"),
+      ],
+      seed: "",
+      timesEach: 2,
+      words,
+    });
+
+    expect(picked.map((item) => item.form)).toStrictEqual(["build", "reply", "hear", "build"]);
+  });
+
+  it("asks a Review for at most three words from before words had a schedule", () => {
+    const words = orderReviewWords({
+      today: TODAY,
+      words: ["a", "b", "c", "d", "e"].map((text) => word(text, null)),
+    });
+
+    const forms = ["build", "reply", "say", "write", "build"] as const;
+
+    expect(
+      pickReturningLines({
+        count: 5,
+        lines: words.map(({ id }, index) => line(forms[index] ?? "build", id, id)),
+        seed: "",
+        words,
+      }),
+    ).toHaveLength(3);
+  });
+});

@@ -1,8 +1,10 @@
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { generateLanguageLesson } from "@zoonk/ai/tasks/language/language-lesson";
-import { db, foundRow, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
+import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   chapterSkillFixture,
+  courseChapterFixture,
   libraryChapterFixture,
 } from "@zoonk/testing/fixtures/library-chapters";
 import {
@@ -57,12 +59,14 @@ function mockDraft(draft: Draft, runId: string = crypto.randomUUID()) {
 async function claimLanguageLesson(attrs: {
   language: string;
   chapterId?: string;
+  level?: "beginner" | "intermediate";
   targetLanguage?: string;
 }) {
   const lesson = await libraryLessonFixture({
     canDo: "Ask how much the rent is",
     description: "Ask about the rent and the deposit",
     language: attrs.language,
+    level: attrs.level ?? "intermediate",
     targetLanguage: attrs.targetLanguage ?? "en",
     title: "Asking about the rent",
     ...(attrs.chapterId ? { homeChapterId: attrs.chapterId } : {}),
@@ -72,6 +76,20 @@ async function claimLanguageLesson(attrs: {
   await claimLibraryGeneration({ id: lesson.id, target: "lessonContent", workflowRunId });
 
   return { lesson, workflowRunId };
+}
+
+async function writeInChapter(chapterId: string, position: number, draft: Draft) {
+  const claimed = await claimLanguageLesson({ chapterId, language: "pt", level: "beginner" });
+  await chapterLessonFixture({ chapterId, lessonId: claimed.lesson.id, position });
+  mockDraft(draft);
+  mockClipVoice();
+
+  await writeAndPublishLanguageLesson({
+    lessonId: claimed.lesson.id,
+    workflowRunId: claimed.workflowRunId,
+  });
+
+  return vi.mocked(generateLanguageLesson).mock.calls.at(-1)?.[0];
 }
 
 describe(writeLanguageLessonDraft, () => {
@@ -155,7 +173,9 @@ describe(writeLanguageLessonDraft, () => {
     await lessonSkillFixture({ lessonId: lesson.id, skillId: skill.id });
 
     const writerRunId = crypto.randomUUID();
-    mockDraft(uniqueDraft(key), writerRunId);
+    const draft = uniqueDraft(key);
+    draft.words[0]!.use = "Perguntar quanto custa morar ali";
+    mockDraft(draft, writerRunId);
     mockClipVoice();
 
     const result = await writeAndPublishLanguageLesson({
@@ -169,7 +189,7 @@ describe(writeLanguageLessonDraft, () => {
     expect(vi.mocked(generateLanguageLesson).mock.calls[0]?.[0]).toMatchObject({
       learnerLanguage: "pt",
       lessonCanDo: "Ask how much the rent is",
-      level: "A1–A2",
+      level: "B1–B2",
       speed: "fast",
       targetLanguage: "en",
       unitCanDos: ["Alugar um apartamento"],
@@ -196,13 +216,14 @@ describe(writeLanguageLessonDraft, () => {
 
     expect(saved.summary).toStrictEqual({
       ideas: [
-        { text: "'How much is the rent?' pergunta o valor do aluguel." },
-        { text: "'Deposit' é a caução." },
+        { label: `the rent ${key}`, text: "Perguntar quanto custa morar ali" },
+        { label: `the deposit ${key}`, text: "a caução" },
+        { label: `the utilities ${key}`, text: "as contas da casa" },
       ],
     });
 
     expect(saved.words[0]).toMatchObject({
-      distractors: [`income ${key}`, `salary ${key}`],
+      distractors: [`the deposit ${key}`, `the utilities ${key}`],
       model: "openai/gpt-6-sol",
       note: "Em português, 'renda' é o que você ganha; 'rent' é o aluguel.",
       translation: "o aluguel",
@@ -241,19 +262,13 @@ describe(writeLanguageLessonDraft, () => {
       [`Utilities are included ${key}`, "As contas estão incluídas"],
     ]);
 
-    expect(saved.steps).toHaveLength(15);
+    expect(saved.steps).toHaveLength(11);
     expect(saved.steps.every((step) => step.skillId === skill.id)).toBe(true);
 
     for (const { content, contractVersion, kind } of saved.steps) {
       expect(() => parseStepContent(kind, content)).not.toThrow();
       expect(contractVersion).toBe(STEP_CONTRACT_VERSION);
     }
-
-    const distractorWord = foundRow(
-      await db.query.words.findFirst({ where: { word: `income ${key}` } }),
-    );
-
-    expect(distractorWord.audioUrl).toContain("blob.test");
   });
 
   it("writes at its own plan skills' level inside a unit that spans levels, past its untagged finer skills", async () => {
@@ -830,7 +845,7 @@ describe(writeLanguageLessonDraft, () => {
     const readingTiles = tilesOf("reading");
 
     expect(readingTiles.map((tile) => tile.word)).toStrictEqual(
-      expect.arrayContaining(["How", "much", key, "many", "there", "the", "rent?"]),
+      expect.arrayContaining(["How", "much", key, "many", "Utilities", "the", "rent?"]),
     );
 
     expect(
@@ -885,10 +900,7 @@ describe(writeLanguageLessonDraft, () => {
 
     mockDraft({
       ...draft,
-      sentences: [
-        { ...firstSentence!, sentence: `${bankTile} ${firstSentence!.sentence}` },
-        ...otherSentences,
-      ],
+      sentences: [{ ...firstSentence!, sentence: `${bankTile} is the rent?` }, ...otherSentences],
       words: [{ ...firstWord!, word: taught }, ...otherWords],
     });
 
@@ -923,6 +935,52 @@ describe(writeLanguageLessonDraft, () => {
     expect(rows.map((row) => row.word).toSorted()).toStrictEqual([taught, voicedSie!.word]);
   });
 
+  it("tells a beginner's writer which of the course's first lessons it is and what its chapter showed", async () => {
+    await aiOrganizationFixture();
+    const key = crypto.randomUUID();
+
+    const [course, opening, second] = await Promise.all([
+      courseFixture({ language: "pt", targetLanguage: "en" }),
+      libraryChapterFixture({ language: "pt", targetLanguage: "en" }),
+      libraryChapterFixture({ language: "pt", targetLanguage: "en" }),
+    ]);
+
+    await Promise.all(
+      [opening, second].map(async (chapter, position) => {
+        await db
+          .update(tables.chapters)
+          .set({ homeCourseId: course.id })
+          .where(eq(tables.chapters.id, chapter.id))
+          .returning();
+
+        await courseChapterFixture({ chapterId: chapter.id, courseId: course.id, position });
+      }),
+    );
+
+    const draft = uniqueDraft(key);
+    const words = draft.words.map(({ word }) => word);
+
+    await expect(writeInChapter(opening.id, 0, draft)).resolves.toMatchObject({
+      chapterLines: [],
+      chapterWords: [],
+      firstLesson: 1,
+      knownWords: [],
+    });
+
+    await expect(writeInChapter(opening.id, 1, uniqueDraft())).resolves.toMatchObject({
+      chapterLines: draft.sentences.map(({ sentence }) => sentence),
+      chapterWords: words,
+      firstLesson: 2,
+      knownWords: [],
+    });
+
+    await expect(writeInChapter(second.id, 0, uniqueDraft())).resolves.toMatchObject({
+      chapterWords: [],
+      firstLesson: null,
+      knownWords: expect.arrayContaining(words),
+    });
+  });
+
   it("doesn't teach words the unit's earlier lessons taught", async () => {
     await aiOrganizationFixture();
     const key = crypto.randomUUID();
@@ -948,7 +1006,7 @@ describe(writeLanguageLessonDraft, () => {
       workflowRunId: later.workflowRunId,
     });
 
-    expect(vi.mocked(generateLanguageLesson).mock.calls[1]?.[0].knownWords).toStrictEqual([
+    expect(vi.mocked(generateLanguageLesson).mock.calls[1]?.[0].chapterWords).toStrictEqual([
       draft.words[0]!.word,
     ]);
 

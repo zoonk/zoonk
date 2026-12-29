@@ -256,7 +256,7 @@ function getMisses({
   state: LessonPlayerState;
   step: PlayableLibraryStep | undefined;
 }): LessonPlayerState["misses"] {
-  if (!counts || !step) {
+  if (!counts || !step || state.openerIds.includes(step.id)) {
     return state.misses;
   }
 

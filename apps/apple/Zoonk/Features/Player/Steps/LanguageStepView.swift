@@ -401,6 +401,31 @@ private struct AlphabetView: View {
   }
 }
 
+/// Main's `TextToRead`: a short text in the language with a question under it, or, with no question,
+/// one word to make out by its signs. It's read at the learner's own pace and heard when they ask.
+private struct LessonTextToRead: View {
+  let text: String
+  let asked: Bool
+  let url: URL?
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Text(text)
+        .typeStyle(asked ? .lessonText : .letterReadout)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility5)
+        .accessibilityAddTraits(asked ? [] : .isHeader)
+
+      if let url {
+        HStack(spacing: 0) {
+          LessonAudioButton(url: url, style: .inline, takesKey: true)
+          LessonAudioButton(url: url, style: .inline, slow: true)
+        }
+        .padding(.leading, -8)
+      }
+    }
+  }
+}
+
 private struct MultipleChoiceView: View {
   let step: LessonStep
   let exercise: LanguageExercise
@@ -411,7 +436,8 @@ private struct MultipleChoiceView: View {
     switch part {
     case .screen:
       if let text = exercise.content.context {
-        LessonRichText(text).foregroundStyle(.mutedForeground)
+        LessonTextToRead(
+          text: text, asked: exercise.content.question != nil, url: exercise.textAudio)
       }
 
       if let question = exercise.content.question {
@@ -428,7 +454,10 @@ private struct MultipleChoiceView: View {
   private var options: some View {
     LessonOptionList(
       options: (exercise.content.options ?? []).map {
-        LessonOption(id: $0.id, text: $0.text, isCorrect: $0.isCorrect)
+        LessonOption(
+          id: $0.id, text: $0.text,
+          detail: $0.romanization.map { RichInline(text: AttributedString($0)) },
+          isCorrect: $0.isCorrect)
       },
       selectedId: context.answer.flatMap {
         if case .multipleChoice(let id) = $0 { id } else { nil }
@@ -805,6 +834,9 @@ struct ArrangeWordsView: View {
                 "Translate", tableName: "Player"
               ))
             LessonQuestionText(text: sentence.sentence)
+            if let romanization = sentence.romanization {
+              Text(romanization).foregroundStyle(.mutedForeground)
+            }
           }
         }
       }

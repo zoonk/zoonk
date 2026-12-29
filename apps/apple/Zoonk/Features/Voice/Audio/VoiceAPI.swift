@@ -15,6 +15,7 @@ struct VoiceAPI: Sendable {
     studySessionId: String?,
     recording: VoiceRecording,
     token: String,
+    usedHelp: Bool? = nil,
     mistake: SpokenMistakeTarget? = nil,
     sayItBlockId: String? = nil
   ) async throws -> Refusable<Components.Schemas.SpokenAnswerGrade> {
@@ -33,6 +34,10 @@ struct VoiceAPI: Sendable {
 
       if let micStartupMs = recording.micStartupMs {
         parts.append(.micStartupMs(.init(payload: .init(body: HTTPBody(String(micStartupMs))))))
+      }
+
+      if let usedHelp {
+        parts.append(.usedHelp(.init(payload: .init(body: HTTPBody(String(usedHelp))))))
       }
 
       if let mistake {

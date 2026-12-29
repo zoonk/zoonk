@@ -1870,8 +1870,10 @@ extension LessonStep {
     case .language(let exercise, _):
       return [.fillBlank, .listening, .reading, .reply].contains(exercise.kind)
     case .spokenAnswer(_, .some):
-      if case .listening = answer { return true }
-      return spokenMode == .listen
+      switch answer {
+      case .listening, .reading: return true
+      default: return spokenMode == .listen || spokenMode == .build
+      }
     default:
       return false
     }

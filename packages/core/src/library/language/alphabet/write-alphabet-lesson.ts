@@ -1,5 +1,5 @@
 import "server-only";
-import { chooseServiceTier } from "@zoonk/ai/provider-options";
+import { type ServiceTier } from "@zoonk/ai/provider-options";
 import {
   type PublishedAlphabetLesson,
   generateAlphabetLesson,
@@ -7,34 +7,34 @@ import {
 import { type Filter, db, matching, tables } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { isJsonObject } from "@zoonk/utils/json";
-import { isTTSSupportedLanguage, usesNonLatinScript } from "@zoonk/utils/languages";
+import { isTTSSupportedLanguage } from "@zoonk/utils/languages";
 import { discardClipCandidates } from "../../../audio/voice-clip";
 import { revalidateCourseContent } from "../../../cache/revalidate-course-content";
 import { getLibraryLessonCacheTag } from "../../../cache/tags";
-import { oweFollowUps } from "../../../follow-ups/owe-follow-ups";
 import { type LibraryProvenance, toProvenanceData } from "../../_utils/library-rows";
-import { claimLibraryGeneration, finishLibraryGeneration } from "../../claims/generation-claim";
-import { createLibraryLesson } from "../../lessons/create-library-lesson";
+import { getLessonOutlineCacheTags } from "../../chapters/chapter-cache-tags";
+import { finishLibraryGeneration } from "../../claims/generation-claim";
 import { recordLessonQualityDecision } from "../../quality/lesson-quality-decision";
-import { getAlphabetIdentityKey } from "./alphabet-identity";
-import { ALPHABET_LESSON_MINUTES } from "./alphabet-lesson-check";
+import { type MultipleChoiceStepContent } from "../../steps/contract/language-exercises";
 import { buildAlphabetLessonSteps } from "./alphabet-lesson-steps";
+import { loadReadingLessonInputs } from "./reading-lesson-inputs";
+import { buildReadingWordChecks } from "./reading-word-checks";
 import { saveAlphabetVersion } from "./save-alphabet-version";
 
 type Analytics = Parameters<typeof generateAlphabetLesson>[0]["analytics"];
 
-const WRITE_TIER = chooseServiceTier({ wait: "learner" });
+export type WrittenAlphabetLesson = {
+  clips: string[];
+  lesson: PublishedAlphabetLesson;
+  provenance: LibraryProvenance;
+  /** The words the learner reads at the end. */
+  reading: MultipleChoiceStepContent[];
+  targetLanguage: string;
+};
 
 export type WriteAlphabetLessonResult =
-  | { status: "notNeeded" }
-  | { lessonId: string; status: "heldBack" | "ready" | "running" }
-  | {
-      clips: string[];
-      lesson: PublishedAlphabetLesson;
-      lessonId: string;
-      provenance: LibraryProvenance;
-      status: "written";
-    };
+  | { status: "heldBack" | "notClaimed" }
+  | (WrittenAlphabetLesson & { status: "written" });
 
 /** The audio texts still to voice, or none when no voice speaks the language. */
 export function listAlphabetClips({
@@ -79,24 +79,21 @@ class AlphabetClaimLostError extends Error {
 }
 
 /**
- * Internal, for a workflow step: saves the written lesson, and owes its review in the same
- * transaction. False when the run no longer holds the lesson's claim.
+ * Internal, for a workflow step: saves the written lesson and returns its version, for its review.
+ * Null when the run no longer holds the lesson's claim.
  */
 export async function publishAlphabetLesson({
   audioUrls,
   lesson,
   lessonId,
   provenance,
-  userId,
+  reading,
   workflowRunId,
-}: {
+}: Pick<WrittenAlphabetLesson, "lesson" | "provenance" | "reading"> & {
   audioUrls: Readonly<Record<string, string>>;
-  lesson: PublishedAlphabetLesson;
   lessonId: string;
-  provenance: LibraryProvenance;
-  userId: string;
   workflowRunId: string;
-}): Promise<boolean> {
+}): Promise<number | null> {
   const claim = {
     contentRunId: workflowRunId,
     contentStatus: "running",
@@ -106,9 +103,10 @@ export async function publishAlphabetLesson({
   const steps = buildAlphabetLessonSteps({
     audioUrls: new Map(Object.entries(audioUrls)),
     content: lesson,
+    reading,
   });
 
-  const { error } = await safeAsync(() =>
+  const { data: version, error } = await safeAsync(() =>
     db.transaction(async (tx) => {
       const claimed = await tx
         .update(tables.lessons)
@@ -119,33 +117,28 @@ export async function publishAlphabetLesson({
         throw new AlphabetClaimLostError();
       }
 
-      const version = await saveAlphabetVersion(tx, {
+      return saveAlphabetVersion(tx, {
         lesson,
         lessonId,
         steps: steps.map((step) => ({ ...step, provenance })),
-      });
-
-      await oweFollowUps({
-        db: tx,
-        followUps: [{ input: { lessonId, version }, kind: "reviewAlphabetLesson" }],
-        userId,
       });
     }),
   );
 
   if (error instanceof AlphabetClaimLostError) {
-    return false;
+    return null;
   }
 
   if (error) {
     throw error;
   }
 
-  revalidateCourseContent([getLibraryLessonCacheTag(lessonId)]);
-  return true;
+  const outlineTags = await getLessonOutlineCacheTags(lessonId);
+  revalidateCourseContent([getLibraryLessonCacheTag(lessonId), ...outlineTags]);
+  return version;
 }
 
-/** Internal, for a workflow step: frees the run's claim so the pair's next learner writes it. */
+/** Internal, for a workflow step: frees the run's claim so another run writes it. */
 export async function failAlphabetLesson({
   lessonId,
   workflowRunId,
@@ -161,135 +154,87 @@ export async function failAlphabetLesson({
   });
 }
 
-async function findOrCreateAlphabetLesson({
-  learnerLanguage,
-  targetLanguage,
-  workflowRunId,
+/** A card for a sign the lesson doesn't teach is left out, and one it should teach is never missing. */
+function matchSigns({
+  lesson,
+  signs,
 }: {
-  learnerLanguage: string;
-  targetLanguage: string;
-  workflowRunId: string;
-}) {
-  const { lesson } = await createLibraryLesson({
-    description: "",
-    estimatedMinutes: ALPHABET_LESSON_MINUTES,
-    homeChapterId: null,
-    identityKey: getAlphabetIdentityKey(targetLanguage),
-    language: learnerLanguage,
-    level: "beginner",
-    ownerId: null,
-    provenance: {
-      generatedAt: new Date(),
-      model: "pending",
-      promptVersion: "pending",
-      runId: workflowRunId,
-    },
-    skillIds: [],
-    targetLanguage,
-    title: getAlphabetIdentityKey(targetLanguage),
-  });
+  lesson: PublishedAlphabetLesson;
+  signs: readonly string[];
+}): { lesson: PublishedAlphabetLesson; missing: string[] } {
+  const bySymbol = new Map(
+    lesson.letters.map((letter) => [letter.symbol.trim().normalize("NFC"), letter]),
+  );
 
-  return lesson;
+  return {
+    lesson: {
+      ...lesson,
+      letters: signs.flatMap((symbol) => {
+        const letter = bySymbol.get(symbol.normalize("NFC"));
+        return letter ? [{ ...letter, symbol }] : [];
+      }),
+    },
+    missing: signs.filter((symbol) => !bySymbol.has(symbol.normalize("NFC"))),
+  };
 }
 
-async function writeClaimedLesson({
+/**
+ * Internal workflow bridge: writes the reading lesson whose content claim `workflowRunId` holds,
+ * from its chapter's words and the signs code picked. The run keeps the claim until it publishes the
+ * lesson or fails it.
+ */
+export async function writeAlphabetLesson({
   analytics,
-  learnerLanguage,
   lessonId,
-  targetLanguage,
+  serviceTier,
   workflowRunId,
 }: {
   analytics?: Analytics;
-  learnerLanguage: string;
   lessonId: string;
-  targetLanguage: string;
+  serviceTier?: ServiceTier;
   workflowRunId: string;
 }): Promise<WriteAlphabetLessonResult> {
+  const inputs = await loadReadingLessonInputs({ lessonId, workflowRunId });
+
+  if (!inputs) {
+    return { status: "notClaimed" };
+  }
+
+  const { learnerLanguage, targetLanguage, writerInput } = inputs;
+
   const { data, provenance } = await generateAlphabetLesson({
+    ...writerInput,
     analytics: { contentScope: "shared", traceId: workflowRunId, ...analytics },
     learnerLanguage,
-    serviceTier: WRITE_TIER,
+    serviceTier,
     targetLanguage,
   });
 
-  const steps = buildAlphabetLessonSteps({ audioUrls: new Map(), content: data });
-  const hasAlphabet = steps.some((step) => step.kind === "alphabet");
+  const { lesson, missing } = matchSigns({ lesson: data, signs: writerInput.signs });
 
   await recordLessonQualityDecision({
-    blocking: hasAlphabet
-      ? []
-      : [
-          {
-            code: "emptyAlphabet",
-            problem: "The lesson did not contain any usable alphabet symbols.",
-            screen: null,
-            source: "code",
-          },
-        ],
+    blocking: missing.map((symbol) => ({
+      code: "missingSign",
+      problem: `The lesson has no card for “${symbol}”.`,
+      screen: null,
+      source: "code" as const,
+    })),
     lessonId,
     phase: "codeCheck",
     writerRunId: provenance.runId,
   });
 
-  if (!hasAlphabet) {
+  if (missing.length > 0) {
     await failAlphabetLesson({ lessonId, workflowRunId });
-    return { lessonId, status: "heldBack" };
+    return { status: "heldBack" };
   }
 
   return {
-    clips: listAlphabetClips({ letters: data.letters, targetLanguage }),
-    lesson: data,
-    lessonId,
+    clips: listAlphabetClips({ letters: lesson.letters, targetLanguage }),
+    lesson,
     provenance,
+    reading: buildReadingWordChecks(writerInput),
     status: "written",
-  };
-}
-
-/**
- * Internal workflow bridge; callers must authorize the language pair before starting generation.
- * A `written` lesson's run holds its claim until it publishes the lesson or fails it.
- */
-export async function writeAlphabetLesson({
-  analytics,
-  learnerLanguage,
-  targetLanguage,
-  workflowRunId,
-}: {
-  analytics?: Analytics;
-  learnerLanguage: string;
-  targetLanguage: string;
-  workflowRunId: string;
-}): Promise<WriteAlphabetLessonResult> {
-  if (!usesNonLatinScript(targetLanguage)) {
-    return { status: "notNeeded" };
-  }
-
-  const lesson = await findOrCreateAlphabetLesson({
-    learnerLanguage,
     targetLanguage,
-    workflowRunId,
-  });
-
-  const claim = await claimLibraryGeneration({
-    id: lesson.id,
-    target: "lessonContent",
-    workflowRunId,
-  });
-
-  if (claim !== "claimed") {
-    return { lessonId: lesson.id, status: claim === "completed" ? "ready" : "running" };
-  }
-
-  try {
-    return await writeClaimedLesson({
-      analytics,
-      learnerLanguage,
-      lessonId: lesson.id,
-      targetLanguage,
-      workflowRunId,
-    });
-  } catch (error) {
-    await failAlphabetLesson({ lessonId: lesson.id, workflowRunId });
-    throw error;
-  }
+  };
 }

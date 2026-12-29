@@ -62,6 +62,7 @@ import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.FirstLineIcon
 import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.theme.ZoonkRadius
+import com.zoonk.android.ui.theme.zoonkType
 
 /**
  * A lesson's language: what the learner reads in ([learner]) and what they're learning ([target]); a lesson that
@@ -140,7 +141,19 @@ fun LanguageStepView(
 
         StepKind.MultipleChoice -> {
             (exercise.content as? ExerciseContent.MultipleChoice)?.let {
-                MultipleChoiceView(it.content, (answer as? LessonAnswer.MultipleChoice)?.optionId, result, locked, select, part)
+                MultipleChoiceView(
+                    it.content,
+                    (answer as? LessonAnswer.MultipleChoice)?.optionId,
+                    result,
+                    locked,
+                    select,
+                    part,
+                    textLanguage = languages.target.takeIf { languages.isLanguageLesson },
+                    sound =
+                        exercise.sentence?.audioUrl?.let { url ->
+                            prompt?.let { { PromptAudioInlineButton(url, it) } }
+                        },
+                )
             }
         }
 
@@ -190,7 +203,9 @@ fun LanguageStepView(
                         locked = locked,
                         language = languages.target,
                         speech = speech,
-                        onAnswer = select,
+                        onAnswer = { words ->
+                            select(if (words == null && spokenFallback) LessonAnswer.Reading(emptyList()) else words)
+                        },
                         onRestore = restore,
                         prompt = question,
                     )
@@ -234,6 +249,7 @@ fun LanguageStepView(
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Eyebrow(stringResource(R.string.player_language_translate))
                                 QuestionText(stripWrappingQuotes(sentence.sentence))
+                                Romanization(sentence.romanization)
                             }
                         }
                         // Without its sound the screen still works: it shows the sentence to translate, unless that's the answer.
@@ -494,6 +510,29 @@ private fun ChoicePicture(
 /** Four forms to a row once the column is wide enough, as main's grid does from `sm`. */
 private val WIDE_FORMS = 520.dp
 
+/**
+ * Main's `TextToRead`: a short text in the language with a question under it, or, with no question, one
+ * word to make out by its signs. It's read at the learner's own pace and heard when they ask.
+ */
+@Composable
+private fun TextToRead(
+    text: String,
+    language: String,
+    asked: Boolean,
+    sound: (@Composable () -> Unit)?,
+) {
+    val style =
+        if (asked) {
+            MaterialTheme.zoonkType.lessonText
+        } else {
+            MaterialTheme.typography.displayLarge.copy(fontSize = 48.sp, lineHeight = 60.sp)
+        }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(inLanguage(text, language), style = style.copy(textDirection = TextDirection.Content))
+        sound?.let { Row { it() } }
+    }
+}
+
 @Composable
 private fun MultipleChoiceView(
     content: MultipleChoiceContent,
@@ -502,6 +541,8 @@ private fun MultipleChoiceView(
     locked: Boolean,
     select: (LessonAnswer?) -> Unit,
     part: StepPart,
+    textLanguage: String?,
+    sound: (@Composable () -> Unit)?,
 ) {
     QuestionScene {
         if (part.showsScreen) {
@@ -509,7 +550,12 @@ private fun MultipleChoiceView(
             if (image != null || content.context != null) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     image?.let { ChoicePicture(it.url, it.prompt) }
-                    ContextText(content.context?.let(::stripWrappingQuotes))
+                    val text = content.context
+                    if (text != null && textLanguage != null) {
+                        TextToRead(text, textLanguage, asked = content.question != null, sound)
+                    } else {
+                        ContextText(text?.let(::stripWrappingQuotes))
+                    }
                 }
             }
         }
@@ -524,6 +570,17 @@ private fun MultipleChoiceView(
                 pickedCorrect = result?.isCorrect,
                 isGuess = false,
                 locked = locked,
+                optionContent =
+                    if (content.options.any { it.romanization != null }) {
+                        { option ->
+                            Column {
+                                Text(option.text, style = MaterialTheme.typography.bodyLarge)
+                                Romanization(content.options.find { it.id == option.id }?.romanization)
+                            }
+                        }
+                    } else {
+                        null
+                    },
                 onSelect = { id -> select(id?.let(LessonAnswer::MultipleChoice)) },
             )
         }

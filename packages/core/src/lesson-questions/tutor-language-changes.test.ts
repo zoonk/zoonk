@@ -8,11 +8,15 @@ import { refreshGoalPath } from "../plans/refresh-goal-path";
 import { lessonQuestionItem } from "../sessions/_utils/lesson-question";
 import { showChoiceInBlock } from "../sessions/_utils/session-items";
 import { answerStudyQuestion } from "../sessions/answer-study-question";
-import { readBlockPayload } from "../sessions/block-payload";
 import { finishStudyBlock } from "../sessions/finish-study-block";
 import { languageBlockFixture, nounLesson } from "../stops/_test-utils/language-block";
 import { PATH_NOW, pathGoalFixture } from "../stops/_test-utils/path-goal";
-import { readNext, skippedStop, startedStop } from "../stops/_test-utils/play-stop";
+import {
+  openedNextBlock,
+  readNext,
+  skippedStop,
+  startedStop,
+} from "../stops/_test-utils/play-stop";
 import { askBuddy, endBuddyAnswer } from "./_test-utils/ask-buddy";
 import { planRequest } from "./_test-utils/plan-request";
 import { parseLessonQuestionContextSnapshot } from "./_utils/context-snapshot-schema";
@@ -107,23 +111,9 @@ describe("a language learner's requests to their buddy", () => {
 
     expect(change.operations).toMatchObject([{ kind: "addEasyRound", title: CURRENT }]);
 
-    const { nextKey, review } = await readNext(goal.id);
+    const { ids, lessonQuestions, nextKey, review } = await openedNextBlock(goal.id);
 
     expect(review).toMatchObject({ easier: true, key: nextKey, kind: "review", status: "todo" });
-
-    const { opening } = await startedStop({ goalId: goal.id, stopKey: nextKey ?? "" });
-
-    if (opening.kind !== "session" || !opening.blockId) {
-      throw new Error("Expected the round to open");
-    }
-
-    const ids = { blockId: opening.blockId, sessionId: opening.sessionId };
-
-    const block = foundRow(
-      await db.query.studySessionBlocks.findFirst({ where: { id: ids.blockId } }),
-    );
-
-    const { lessonQuestions = [] } = readBlockPayload(block);
 
     expect(review?.questions).toBe(lessonQuestions.length);
     expect(lessonQuestions.length).toBeGreaterThanOrEqual(4);

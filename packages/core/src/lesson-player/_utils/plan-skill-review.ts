@@ -3,7 +3,7 @@ import { type TransactionClient, db } from "@zoonk/db";
 import { applyAnswerToLearnerSkill } from "../../learner/_utils/update-learner-skill";
 import { gradeLessonAnswers } from "../../learner/answer-rating";
 import { loadExamWritingSkillIdsForLearner } from "../../learner/writing-skills";
-import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
+import { ANSWERED_IN_PLACE } from "../../mistakes/practice-answer";
 import { isAnswerableStep } from "../lesson-run";
 import { type CompletionStep } from "./load-playable-steps";
 import { type loadPlayedLesson } from "./load-played-lesson";
@@ -36,7 +36,7 @@ export async function loadLessonAttempts({
     },
     orderBy: { answeredAt: "asc" },
     where: {
-      ...NOT_MISTAKE_PRACTICE,
+      ...ANSWERED_IN_PLACE,
       ...(since && { answeredAt: { gte: since } }),
       stepId: { in: [...answerable] },
       userId,

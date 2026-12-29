@@ -8,6 +8,7 @@ import { useMemo, useState } from "react";
 import { LessonPicturesProvider } from "./_components/lesson-pictures";
 import { fromServerCheck, fromSpokenGrade } from "./_utils/lesson-results";
 import { hasWordBank } from "./_utils/lesson-steps";
+import { readMemoryHelp } from "./_utils/memory-help";
 import { BoardMissesContext } from "./feedback/board-misses";
 import { LessonExplain, useExplains } from "./feedback/lesson-explain";
 import { LessonSpokenWords, localTake } from "./feedback/lesson-spoken-words";
@@ -34,7 +35,7 @@ import { useNotebookWork } from "./use-notebook-work";
 import { preloadActivityCanvas } from "./use-preload-activity-canvases";
 
 type Props = Parameters<LessonPracticeRenderer>[0] &
-  Pick<LessonPlayerAdapters, "runCode"> & { sayItAudio?: Blob };
+  Pick<LessonPlayerAdapters, "runCode"> & { takeAudio?: Blob };
 
 export function preloadLessonPractice(lesson: Props["lesson"]) {
   preloadActivityCanvas(lesson.step);
@@ -127,14 +128,14 @@ function PracticeStepScreen({
   onAnswer,
   selected,
   step,
-  sayItAudio,
+  takeAudio,
 }: {
   disabled: boolean;
   graded: LessonStepResult | null;
   notebook: Notebook;
   onAnswer: (answer: LessonPlayerAnswer | null) => void;
   selected: LessonPlayerAnswer | undefined;
-  sayItAudio?: Blob;
+  takeAudio?: Blob;
   step: PlayableLibraryStep;
 }) {
   const [boardMisses, setBoardMisses] = useState<React.ReactNode>(null);
@@ -158,7 +159,7 @@ function PracticeStepScreen({
           heard={graded.heard}
           language={step.content.language}
           key={graded.dispute?.takeId ?? step.id}
-          take={localTake(graded.dispute) ?? sayItAudio}
+          take={localTake(graded.dispute) ?? takeAudio}
         />
       )}
       {verdict && <PracticeVerdict {...notebook} boardMisses={boardMisses} shown={verdict} />}
@@ -186,6 +187,7 @@ export function LessonPracticeStep(props: Props) {
 
   const { step } = lesson;
   const [shown, setShown] = useState(props.draft?.shown ?? 0);
+  const [helped, setHelped] = useState<string[]>([]);
   const work = useNotebookWork(props);
   const selected = answer && "kind" in answer ? answer : undefined;
 
@@ -200,6 +202,7 @@ export function LessonPracticeStep(props: Props) {
     ...initial,
     answers: selected ? { [step.id]: selected } : {},
     checkIssue: recordIssue,
+    helped,
     phase: getPhase({ disabled, graded: graded !== null }),
     results: graded ? { [step.id]: graded } : {},
     resumedPlace: work.resumedPlace,
@@ -240,6 +243,7 @@ export function LessonPracticeStep(props: Props) {
     goBack: idle,
     hintShown: (_, count) => {
       props.onHintShown?.();
+      setHelped([step.id]);
 
       if (count) {
         work.hint(count);
@@ -256,7 +260,7 @@ export function LessonPracticeStep(props: Props) {
     skipWriting: onDontKnow,
     startPractice: idle,
     startRecording: idle,
-    submitSpokenAnswer: onRecord ?? idle,
+    submitSpokenAnswer: (input) => onRecord?.({ ...input, ...readMemoryHelp({ helped, step }) }),
     tryAgain: idle,
   };
 
@@ -306,7 +310,7 @@ export function LessonPracticeStep(props: Props) {
                 notebook={{ explainBar, notes, verdictEnd }}
                 onAnswer={work.select}
                 selected={selected}
-                sayItAudio={props.sayItAudio}
+                takeAudio={props.takeAudio}
                 step={step}
               />
             </LessonPrompt>

@@ -384,6 +384,7 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
                     StepContent.SpokenAnswer(
                         content,
                         listening?.takeIf { it.knownBy(LessonExercise.serializer()) },
+                        fromMemory,
                     ),
                     image,
                     imagePending,

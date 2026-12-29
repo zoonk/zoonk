@@ -6,14 +6,11 @@ import {
   sql,
   tables,
 } from "@zoonk/db";
-import { DAYS_PER_WEEK, MS_PER_DAY } from "@zoonk/utils/date";
+import { MS_PER_DAY } from "@zoonk/utils/date";
+import { WORD_INTERVAL_DAYS } from "../../language/words/word-schedule";
 import { type WordBoard } from "../block-payload";
 import { type QuestionAnswer } from "../contract";
 import { type MatchItem } from "./match-items";
-
-const MONTH = 30;
-const FOUR_MONTHS = 120;
-const INTERVAL_DAYS = [1, 3, DAYS_PER_WEEK, 2 * DAYS_PER_WEEK, MONTH, 2 * MONTH, FOUR_MONTHS];
 
 /** Tells clients a question holds the learner's own words and has no bank item. */
 export const OWN_WORDS_KEY = "wordMeanings";
@@ -86,8 +83,8 @@ export async function scheduleMeanings({
         return null;
       }
 
-      const stage = clean ? Math.min(pair.stage + 1, INTERVAL_DAYS.length - 1) : 0;
-      const days = INTERVAL_DAYS[stage] ?? 1;
+      const stage = clean ? Math.min(pair.stage + 1, WORD_INTERVAL_DAYS.length - 1) : 0;
+      const days = WORD_INTERVAL_DAYS[stage] ?? 1;
 
       const identity = {
         meaning: pair.meaning,

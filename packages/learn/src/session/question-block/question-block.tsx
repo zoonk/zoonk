@@ -2,7 +2,7 @@
 
 import { BottomBarBandSlot } from "@zoonk/ui/components/bottom-bar-band";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
+import { Fragment } from "react";
 import { AnswerFeelContext, useQuestionRunFeel } from "../../_components/answer-feel";
 import { FinishReady } from "../../_components/finish-ready";
 import { QuestionOptionProvider, usePlacedQuestionOption } from "../../_components/question-option";
@@ -17,7 +17,11 @@ import { type QuestionTutor } from "../../questions/question-tutor";
 import { usePreloadMath } from "../../rich-text/use-preload-math";
 import { PendingMoment } from "../pending-moment";
 import { SessionFrame } from "../session-frame";
-import { type SayItRenderer, type StoryMoment, type StudyBlockDetail } from "../session-types";
+import {
+  type BlockScreenRenderer,
+  type StoryMoment,
+  type StudyBlockDetail,
+} from "../session-types";
 import { SessionStory } from "../story/session-story";
 import { getBlockStoryBeats } from "../story/story-beats";
 import { TaskStudyBlockSkipItem, TaskStudyBlockSkipMenu } from "../study-block-skip-menu";
@@ -28,35 +32,25 @@ import { BlockQuestion, useBlockDrill, useDraftAnswer } from "./block-question";
 import { getBlockTutorItem } from "./block-tutor-item";
 import { isWordBoard } from "./is-word-board";
 import { QuestionBlockClose, QuestionBlockHeader } from "./question-block-header";
-import {
-  type QuestionBlockPhase,
-  type QuestionBlockState,
-  type SayItSlot,
-  countSlots,
-} from "./question-block-state";
-import { getSayItRun } from "./say-it-run";
+import { type QuestionBlockPhase, type QuestionBlockState } from "./question-block-state";
 import { SwipeScore } from "./swipe-score";
 import { type QuestionBlockActions, useQuestionBlock } from "./use-question-block";
 
 function getQuestionSegments({
   detail,
-  sayIt,
   state,
 }: {
   detail: StudyBlockDetail;
-  sayIt: SayItSlot | null;
   state: QuestionBlockState;
 }): TaskSegment[] {
-  return Array.from({ length: countSlots(detail, sayIt) }, (_, index): TaskSegment => {
-    const question = detail.questions[index] ?? null;
-    const said = state.saidIt ?? detail.sayIt?.answered ?? null;
-    const answer = question ? (state.answers[question.itemId] ?? question.answered) : said;
+  return detail.questions.map((question, index): TaskSegment => {
+    const answer = state.answers[question.itemId] ?? question.answered;
 
     if (!answer) {
       return index === state.index ? "current" : "ahead";
     }
 
-    if ("blank" in answer && answer.blank) {
+    if (answer.blank) {
       return "done";
     }
 
@@ -119,24 +113,27 @@ function BlockMenu({ target }: { target: VoteTarget }) {
   );
 }
 
-/** Once this device can't say the block's say-it, it stays its questions: a say-it never comes back mid-block. */
-function useStaysOff(on: boolean): boolean {
-  const [off, setOff] = useState(!on);
-
-  if (!on && !off) {
-    setOff(true);
-  }
-
-  return on && !off;
+function drawLessonScreen({
+  renderScreen,
+  run: { question, screenDone, state },
+}: {
+  renderScreen?: BlockScreenRenderer;
+  run: ReturnType<typeof useQuestionBlock>;
+}) {
+  return renderScreen && question?.screen && state.phase.kind === "answering" ? (
+    <Fragment key={question.itemId}>
+      {renderScreen({ itemId: question.itemId, onDone: screenDone, screen: question.screen })}
+    </Fragment>
+  ) : null;
 }
 
 export function QuestionBlock({
   actions,
   buddy,
-  detail: given,
+  detail,
   exitHref,
   lessonHref = null,
-  renderSayIt,
+  renderScreen,
   title = null,
   tutor,
 }: {
@@ -145,15 +142,14 @@ export function QuestionBlock({
   detail: StudyBlockDetail;
   exitHref: string;
   lessonHref?: LessonHref | null;
-  renderSayIt?: SayItRenderer;
+  /** Without it, a question is asked as it is instead of on its lesson screen. */
+  renderScreen?: BlockScreenRenderer;
   /** What the stop these questions are is called; without one they go by what they practice. */
   title?: string | null;
   tutor?: QuestionTutor | null;
 }) {
   const blockTitle = useBlockTitle();
-  const offersSayIt = useStaysOff(Boolean(renderSayIt));
-  const { detail, sayIt } = getSayItRun({ canSayIt: offersSayIt, detail: given });
-  const run = useQuestionBlock({ actions, detail, sayIt });
+  const run = useQuestionBlock({ actions, detail });
   usePreloadBaseMaps(detail);
   usePreloadMath(detail);
   const { phase } = run.state;
@@ -161,7 +157,8 @@ export function QuestionBlock({
   const feel = useBlockFeel({ phase });
   const blockDrill = useBlockDrill({ detail, index: run.state.index });
   const draft = useDraftAnswer(run.state.index);
-  const bankQuestion = question && !isWordBoard(question) ? question : null;
+  const lessonScreen = drawLessonScreen({ renderScreen, run });
+  const bankQuestion = question && !lessonScreen && !isWordBoard(question) ? question : null;
 
   const item = getBlockTutorItem({
     blockDrill,
@@ -202,14 +199,12 @@ export function QuestionBlock({
               }
             />
           }
-          segments={getQuestionSegments({ detail, sayIt, state: run.state })}
+          segments={getQuestionSegments({ detail, state: run.state })}
           title={title ?? blockTitle(detail.block)}
           total={run.total}
         />
 
-        {run.sayingIt && offersSayIt && renderSayIt && given.sayIt ? (
-          renderSayIt({ onDone: run.saidIt, sayIt: given.sayIt })
-        ) : (
+        {lessonScreen ?? (
           <QuestionBlockBody
             askButton={askButton}
             blockDrill={blockDrill}

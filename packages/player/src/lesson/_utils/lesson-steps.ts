@@ -61,7 +61,15 @@ export function givenSpokenMode({ answer, step }: Answered) {
     return "type";
   }
 
-  return answer?.kind === "listening" && step.listening ? "listen" : null;
+  if (!step.listening) {
+    return null;
+  }
+
+  if (answer?.kind === "reading" && step.fromMemory) {
+    return "build";
+  }
+
+  return answer?.kind === "listening" ? "listen" : null;
 }
 
 export function hasWordBank(step: PlayableLibraryStep): boolean {
@@ -69,7 +77,8 @@ export function hasWordBank(step: PlayableLibraryStep): boolean {
 }
 
 export function canSelfCorrect({ answer, step }: Answered): boolean {
-  return hasWordBank(step) || givenSpokenMode({ answer, step }) === "listen";
+  const mode = givenSpokenMode({ answer, step });
+  return hasWordBank(step) || mode === "listen" || mode === "build";
 }
 
 export function isQuestionStep(step: PlayableLibraryStep): boolean {

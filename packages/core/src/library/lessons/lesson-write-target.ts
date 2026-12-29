@@ -1,8 +1,9 @@
 import "server-only";
 import { type LibraryVisibility, db } from "@zoonk/db";
+import { isReadingLesson } from "../language/reading-lesson-identity";
 import { type ImageScope, getImageScope } from "./image-scope";
 
-type LessonWriter = "language" | "lesson";
+type LessonWriter = "language" | "lesson" | "reading";
 
 export type LessonWriteTarget = {
   imageScope: ImageScope;
@@ -11,10 +12,18 @@ export type LessonWriteTarget = {
   writer: LessonWriter;
 };
 
+function getWriter(lesson: { identityKey: string; targetLanguage: string | null }): LessonWriter {
+  if (!lesson.targetLanguage) {
+    return "lesson";
+  }
+
+  return isReadingLesson(lesson) ? "reading" : "language";
+}
+
 /** Which writer a lesson's content needs, whose it is, and how its pictures are drawn. */
 export async function getLessonWriteTarget(lessonId: string): Promise<LessonWriteTarget | null> {
   const lesson = await db.query.lessons.findFirst({
-    columns: { ownerId: true, targetLanguage: true, visibility: true },
+    columns: { identityKey: true, ownerId: true, targetLanguage: true, visibility: true },
     where: { id: lessonId },
     with: { owner: { columns: { isAnonymous: true } } },
   });
@@ -27,7 +36,7 @@ export async function getLessonWriteTarget(lessonId: string): Promise<LessonWrit
     imageScope: getImageScope(lesson),
     ownerId: lesson.ownerId,
     visibility: lesson.visibility,
-    writer: lesson.targetLanguage ? "language" : "lesson",
+    writer: getWriter(lesson),
   };
 }
 

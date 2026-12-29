@@ -1,5 +1,5 @@
 import "server-only";
-import { db, foundRow, inArray, sql, tables } from "@zoonk/db";
+import { db, foundRow, inArray, matching, sql, tables } from "@zoonk/db";
 import { createLibraryChapter } from "../../chapters/create-library-chapter";
 import { claimLibraryGeneration } from "../../claims/generation-claim";
 import { isReadingLesson } from "../../language/reading-lesson-identity";
@@ -140,7 +140,16 @@ export async function deleteUnplacedBands(courseId: string): Promise<void> {
     const chapterIds = rows.map((row) => row.id);
 
     if (chapterIds.length > 0) {
-      await tx.delete(tables.lessons).where(inArray(tables.lessons.homeChapterId, chapterIds));
+      // A script's reading lesson is every course's of the language, so one another chapter has stays.
+      await tx
+        .delete(tables.lessons)
+        .where(
+          matching.lessons({
+            NOT: { chapters: { chapterId: { notIn: chapterIds } } },
+            homeChapterId: { in: chapterIds },
+          }),
+        );
+
       await tx.delete(tables.chapters).where(inArray(tables.chapters.id, chapterIds));
     }
   });

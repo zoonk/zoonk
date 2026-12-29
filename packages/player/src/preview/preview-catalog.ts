@@ -3,7 +3,6 @@ import {
   type PlayableLibraryStep,
 } from "@zoonk/core/lesson-player/playable-lesson";
 import { isExploreTemplate } from "@zoonk/core/library/activities/activity-templates";
-import { type ExerciseKind } from "@zoonk/core/player/contracts/exercise-content";
 import {
   activityFixtureAreas,
   engineModeFixtures,
@@ -18,6 +17,7 @@ import { drawnEntries } from "./preview-drawn-lessons";
 import { type PreviewEntry, type PreviewState, entry } from "./preview-entry";
 import { grammarTipEntries } from "./preview-grammar-tips";
 import { heardListeningStep, heardSpokenSentenceStep } from "./preview-heard";
+import { languageEntries } from "./preview-language";
 import { buildLesson } from "./preview-lesson";
 import { mapEntries } from "./preview-maps";
 import { practiceEntries } from "./preview-practice";
@@ -28,7 +28,6 @@ import {
   contentStep,
   explanationStep,
   inlineImage,
-  languageStep,
   numberedCheckStep,
   pictureCheckStep,
   teachingStep,
@@ -251,36 +250,6 @@ const pictureEntries: PreviewEntry[] = [
   }),
 ];
 
-const LANGUAGE_KINDS: readonly ExerciseKind[] = [
-  "vocabulary",
-  "translation",
-  "reading",
-  "listening",
-  "fillBlank",
-  "matchColumns",
-  "multipleChoice",
-  "alphabet",
-];
-
-/** A word or a letter is read aloud as its screen opens, so its preview has the sound's controls. */
-const READ_ALOUD_KINDS = new Set<ExerciseKind>(["alphabet", "vocabulary"]);
-
-const languageEntries = LANGUAGE_KINDS.map((kind) =>
-  entry({
-    group: "Language",
-    id: `language-${kind}`,
-    label: kind,
-    screen: (id) => languageStep(kind, undefined, { id, sound: READ_ALOUD_KINDS.has(kind) }),
-  }),
-);
-
-const listeningByEar = entry({
-  group: "Language",
-  id: "language-listening-sound",
-  label: "listening: by ear",
-  screen: (id) => languageStep("listening", undefined, { id, sound: true }),
-});
-
 export const previewEntries: readonly PreviewEntry[] = [
   ...activityEntries,
   ...practiceEntries,
@@ -292,7 +261,6 @@ export const previewEntries: readonly PreviewEntry[] = [
   ...languageEntries,
   ...replyEntries,
   ...grammarTipEntries,
-  listeningByEar,
 ];
 
 export function getPreviewEntry(id: string): PreviewEntry | null {

@@ -61,6 +61,24 @@ function moveLearnerSources(context: GuestLinkContext) {
   });
 }
 
+/** A word both learned keeps the schedule of whoever met it last, and the day it was first learned. */
+function moveLearnerWords(context: GuestLinkContext) {
+  const isFresher = sql`
+    COALESCE(EXCLUDED.recalled_on, EXCLUDED.learned_at::date)
+      > COALESCE(learner_words.recalled_on, learner_words.learned_at::date)
+  `;
+
+  return moveRows(context, {
+    key: [tables.learnerWords.wordId],
+    table: tables.learnerWords,
+    update: sql`
+      learned_at = LEAST(learner_words.learned_at, EXCLUDED.learned_at),
+      stage = CASE WHEN ${isFresher} THEN EXCLUDED.stage ELSE learner_words.stage END,
+      due_on = CASE WHEN ${isFresher} THEN EXCLUDED.due_on ELSE learner_words.due_on END,
+      recalled_on = CASE WHEN ${isFresher} THEN EXCLUDED.recalled_on ELSE learner_words.recalled_on END`,
+  });
+}
+
 function moveWordMeaningReviews(context: GuestLinkContext) {
   const { wordMeaningReviews } = tables;
 
@@ -121,7 +139,6 @@ function moveBrandPeople(context: GuestLinkContext) {
 const ACCOUNT_ROW_STAYS = [
   { key: [tables.milestones.kind, tables.milestones.key], table: tables.milestones },
   { key: [tables.certificates.kind, tables.certificates.key], table: tables.certificates },
-  { key: [tables.learnerWords.wordId], table: tables.learnerWords },
   {
     key: [tables.goalUnderstandings.language, tables.goalUnderstandings.normalizedPrompt],
     table: tables.goalUnderstandings,
@@ -145,6 +162,7 @@ export async function moveKeyedRows(context: GuestLinkContext) {
   await moveCodeRuns(context);
   await moveUsageRecords(context);
   await moveLearnerSources(context);
+  await moveLearnerWords(context);
   await moveWordMeaningReviews(context);
   await movePronunciationReviews(context);
   await moveBrandPeople(context);

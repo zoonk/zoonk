@@ -7,7 +7,14 @@ import {
   writesNumberInDigits,
 } from "@zoonk/ai/tasks/language/language-lesson-rules";
 import { findLessonTextProblems } from "@zoonk/ai/tasks/language/learner-text";
-import { listDroppedLanguageActivities } from "@zoonk/core/library/language/_utils/language-lesson-activities";
+import { listDroppedChats } from "@zoonk/core/library/language/_utils/language-lesson-activities";
+import {
+  listFirstLessonProblems,
+  listLongLineProblems,
+  listRomanizationProblems,
+  listUnshownLines,
+  listUnusedWordProblems,
+} from "@zoonk/core/library/language/_utils/lesson-footing";
 import { listLessonScriptProblems } from "@zoonk/core/library/language/_utils/lesson-script";
 import { cleanWrittenLanguageLesson } from "@zoonk/core/library/language/write-language-lesson-content";
 import { isSameLanguage } from "@zoonk/utils/languages";
@@ -57,6 +64,43 @@ function checkScript({
   const problems = listLessonScriptProblems({ content: lesson, targetLanguage });
 
   return { criteria: ["accuracy"], passed: problems.length === 0 ? 1 : 0, problems, total: 1 };
+}
+
+/**
+ * What production blocks a beginner's lesson over: a line of a first lesson with a form nobody
+ * showed, one whose words can't each carry their romanization, and at any level a word taught and
+ * never used. An unshown form later in the band and a line too long to hold only go to
+ * production's fix.
+ */
+function checkFooting({
+  input,
+  lesson,
+}: {
+  input: LanguageLessonInput;
+  lesson: LanguageLessonContent;
+}): CodeCheckResult {
+  const params = { content: lesson, inputs: input };
+
+  const blocking = [
+    ...listFirstLessonProblems(params),
+    ...listRomanizationProblems(params),
+    ...listUnusedWordProblems(lesson),
+  ];
+
+  const unshown = input.firstLesson
+    ? []
+    : listUnshownLines(params).map(
+        ({ forms, line }) => `“${line}” asks for “${forms.join("”, “")}”, which nothing showed.`,
+      );
+
+  const toReview = [...unshown, ...listLongLineProblems(params)];
+
+  return {
+    criteria: ["practiceDesign"],
+    passed: blocking.length + toReview.length === 0 ? 1 : 0,
+    problems: [...blocking, ...toReview],
+    total: 1,
+  };
 }
 
 const QUOTED = /[“"«„「](?<phrase>[^”"»“」]+)[”"»“」]/gu;
@@ -160,13 +204,13 @@ export const checkLanguageLessonOutput: TaskCodeChecks<LanguageLessonExpected> =
 
   const numbers = combineChecks(
     combineChecks(description, checkNumbers(lesson)),
-    checkScript({ lesson: cleaned, targetLanguage: input.targetLanguage }),
+    combineChecks(
+      checkScript({ lesson: cleaned, targetLanguage: input.targetLanguage }),
+      checkFooting({ input, lesson: cleaned }),
+    ),
   );
 
-  const dropped = listDroppedLanguageActivities({
-    content: cleaned,
-    targetLanguage: input.targetLanguage,
-  });
+  const dropped = listDroppedChats({ content: cleaned, targetLanguage: input.targetLanguage });
 
   const checks = combineChecks(combineChecks(rendering, numbers), {
     criteria: ["practiceDesign"],
@@ -179,16 +223,26 @@ export const checkLanguageLessonOutput: TaskCodeChecks<LanguageLessonExpected> =
     ...(isSameLanguage(input) ? combineChecks(checkDefinitions(lesson), checks) : checks),
     ...answerKeyEvidence((label) => ({
       ...cleaned,
-      conversation: cleaned.conversation && {
-        ...cleaned.conversation,
-        turns: cleaned.conversation.turns.map((turn, index) =>
-          label(turn, `conversation.turns[${index}]`),
-        ),
-      },
+      ...Object.fromEntries(
+        (["answer", "conversation", "secondConversation"] as const).map((name) => {
+          const chat = cleaned[name];
+
+          return [
+            name,
+            chat && {
+              ...chat,
+              turns: chat.turns.map((turn, index) => label(turn, `${name}.turns[${index}]`)),
+            },
+          ];
+        }),
+      ),
+      moments: cleaned.moments?.map((item, index) => label(item, `moments[${index}]`)),
+      passage: cleaned.passage && label(cleaned.passage, "passage"),
       practice: cleaned.practice.map((item, index) => label(item, `practice[${index}]`)),
+      rewrites: cleaned.rewrites?.map((item, index) => label(item, `rewrites[${index}]`)),
       sentences: cleaned.sentences.map((sentence, index) => label(sentence, `sentences[${index}]`)),
       words: cleaned.words.map((word, index) => label(word, `words[${index}]`)),
-      writing: label(cleaned.writing, "writing"),
+      writing: cleaned.writing && label(cleaned.writing, "writing"),
     })),
   };
 };

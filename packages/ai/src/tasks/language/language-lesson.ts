@@ -1,4 +1,5 @@
 import "server-only";
+import { getBaseLanguage, isWrittenWithoutSpaces } from "@zoonk/utils/languages";
 import { type z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type Reasoning, type ServedSpeed, type ServiceTier } from "../../provider-options";
@@ -9,6 +10,12 @@ import { runObjectTask } from "../_utils/run-object-task";
 import { toBullets } from "../_utils/to-bullets";
 import { type LessonProblem, formatLessonProblems } from "../lesson-writer/format-lesson-plan";
 import { fillRespellingRules } from "./_utils/respelling-rules";
+import {
+  completeConversation,
+  completeLesson,
+  completePatternTable,
+  toWrittenShape,
+} from "./complete-language-lesson";
 import activitiesPrompt from "./language-lesson-activities.prompt.md";
 import fixPrompt from "./language-lesson-fix.prompt.md";
 import {
@@ -16,12 +23,9 @@ import {
   type LanguageLessonContent,
   buildActivitiesSchema,
   buildLessonSchema,
-  completeConversation,
-  completeLesson,
-  completePatternTable,
   readLessonShape,
-  toWrittenShape,
 } from "./language-lesson-schema";
+import { readStageRules } from "./language-lesson-stage";
 import basePrompt from "./language-lesson.prompt.md";
 
 /**
@@ -40,21 +44,59 @@ export function getSystemPrompt({
   addendum,
   learnerLanguage,
   patternTable = true,
+  planned = false,
   targetLanguage,
   wholeLesson = true,
-}: Pick<LanguageLessonParams, "learnerLanguage" | "targetLanguage"> & {
+  ...place
+}: Pick<
+  LanguageLessonParams,
+  "firstLesson" | "learnerLanguage" | "level" | "scene" | "targetLanguage"
+> & {
   addendum?: string;
   patternTable?: boolean;
+  /** Whether the call plans the lesson too, writing its exchange first. */
+  planned?: boolean;
   wholeLesson?: boolean;
 }): string {
-  const { romanize, sameLanguage } = readLessonShape({ learnerLanguage, targetLanguage });
+  const shape = readLessonShape({ learnerLanguage, targetLanguage, ...place });
+
+  const { picksWrongOptions, romanize, romanizeLines, sameLanguage, scene, stage, usesTiles } =
+    shape;
+
+  // The rules for one lesson's own screens, which a scene and additions to a published one don't have.
+  const teaches = wholeLesson && !scene;
+
+  const template = selectPromptVariants({
+    template: basePrompt,
+    variants: {
+      basic: stage === "basic",
+      bilingual: !sameLanguage,
+      chats: !wholeLesson || usesTiles,
+      first: stage === "first",
+      independent: stage === "independent",
+      kana: stage === "first" && getBaseLanguage(targetLanguage) === "ja",
+      opening: place.firstLesson === 1,
+      patternTable: patternTable && !wholeLesson,
+      picksWrongOptions,
+      planned: planned && (picksWrongOptions || scene),
+      proficient: stage === "proficient",
+      reads: teaches && !picksWrongOptions,
+      romanize,
+      romanizeLines,
+      sameLanguage,
+      scene: wholeLesson && scene,
+      spacedOut: picksWrongOptions && isWrittenWithoutSpaces(targetLanguage),
+      teaches,
+      wholeLesson,
+      writes: shape.writes,
+    },
+  });
 
   const writerPrompt = fillRespellingRules({
     learnerLanguage,
-    template: selectPromptVariants({
-      template: basePrompt,
-      variants: { bilingual: !sameLanguage, patternTable, romanize, sameLanguage, wholeLesson },
-    }),
+    template: template
+      .replaceAll("{{MAX_TILES}}", String(shape.maxTiles))
+      .replaceAll("{{MAX_SAID_WORDS}}", String(shape.maxSaidWords)),
   });
 
   const fullAddendum = addendum
@@ -84,7 +126,19 @@ export type LanguageLessonInputs = {
   lessonTitle: string;
   lessonDescription: string;
   lessonCanDo?: string | null;
-  /** Words taught earlier in the course: another reading can still be new. */
+  /** 1 to 5 for the lessons that open a beginner course; null for every other lesson. */
+  firstLesson?: number | null;
+  /**
+   * What the chapter's earlier lessons showed, the only earlier forms a beginner builds with: a
+   * learner's own path may have skipped or moved any other chapter.
+   */
+  chapterLines?: string[];
+  chapterWords?: string[];
+  /** The new words of the lesson just before it in the chapter, which this one brings back. */
+  lastWords?: string[];
+  /** The lesson that closes its chapter: its whole situation, with nothing new. */
+  scene?: boolean;
+  /** Words the level's earlier chapters taught: another reading can still be new. */
   knownWords?: string[];
 };
 
@@ -96,6 +150,33 @@ export type LanguageLessonParams = LanguageLessonInputs & {
   reasoning?: Reasoning;
   analytics?: AiGenerationContext;
 };
+
+function formatList(name: string, values: readonly string[]): string {
+  return `    ${name}:\n${toBullets(values)}`;
+}
+
+function formatTaughtBefore(params: LanguageLessonInputs): string {
+  const { picksWrongOptions, stage } = readStageRules(params);
+
+  const {
+    chapterLines = [],
+    chapterWords = [],
+    firstLesson,
+    knownWords = [],
+    lastWords = [],
+    scene,
+  } = params;
+
+  const older = scene ? chapterWords : chapterWords.filter((word) => !lastWords.includes(word));
+
+  return [
+    ...(firstLesson ? [`    LESSON_NUMBER: ${firstLesson}`] : []),
+    ...(scene ? [] : [formatList("LAST_LESSON_WORDS", lastWords)]),
+    formatList("CHAPTER_WORDS", older),
+    ...(picksWrongOptions || scene ? [formatList("CHAPTER_LINES", chapterLines)] : []),
+    ...(stage === "first" ? [] : [formatList("KNOWN_WORDS", knownWords)]),
+  ].join("\n");
+}
 
 export function formatLanguageLessonInputs(params: LanguageLessonInputs): string {
   const languages = getLanguagePromptContext({
@@ -114,8 +195,7 @@ ${toBullets(params.unitCanDos)}
     LESSON_TITLE: ${params.lessonTitle}
     LESSON_DESCRIPTION: ${params.lessonDescription}
     LESSON_CAN_DO: ${params.lessonCanDo ?? "none"}
-    KNOWN_WORDS:
-${toBullets(params.knownWords)}
+${formatTaughtBefore(params)}
   `;
 }
 
@@ -174,7 +254,7 @@ export async function runLanguageLessonTask<TOutput, TData>({
 export async function generateLanguageLesson(params: LanguageLessonParams) {
   return runLanguageLessonTask({
     complete: completeLesson,
-    instructions: getSystemPrompt(params),
+    instructions: getSystemPrompt({ ...params, planned: true }),
     output: buildLessonSchema(readLessonShape(params)),
     params,
     task: "language-lesson",
@@ -209,7 +289,7 @@ ${formatLessonProblems(params.problems)}
   return runLanguageLessonTask({
     complete: completeLesson,
     instructions: getSystemPrompt({ ...params, addendum: fixPrompt }),
-    output: buildLessonSchema(shape),
+    output: buildLessonSchema(shape, { planned: false }),
     params,
     task: "language-lesson-fix",
     userPrompt,
@@ -230,9 +310,14 @@ export type LanguageLessonActivitiesParams = LanguageLessonParams & {
 
 /**
  * A published lesson's conversation and, when it has none, its pattern table, each null where it
- * doesn't fit.
+ * doesn't fit. A course's opening
+ * lessons and a chapter's scene take both by the rules of the rest of their level.
  */
-export async function generateLanguageLessonActivities(params: LanguageLessonActivitiesParams) {
+export async function generateLanguageLessonActivities({
+  firstLesson: _opening,
+  scene: _scene,
+  ...params
+}: LanguageLessonActivitiesParams) {
   const patternTable = !params.hasPatternTable;
   const output = buildActivitiesSchema(readLessonShape(params));
 

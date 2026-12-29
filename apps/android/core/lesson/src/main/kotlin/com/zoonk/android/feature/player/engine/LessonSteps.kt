@@ -1,10 +1,13 @@
 package com.zoonk.android.feature.player.engine
 
 import com.zoonk.android.feature.player.language.toExercise
+import com.zoonk.android.feature.player.model.LanguageExercise
 import com.zoonk.android.feature.player.model.LessonAnswer
 import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepKind
+import com.zoonk.api.models.LessonExercise
+import com.zoonk.api.models.LessonExerciseReading
 
 private val READ_KINDS =
     setOf(
@@ -37,9 +40,9 @@ val LessonStep.isReadStep: Boolean
 val LessonStep.isLanguageStep: Boolean get() = content is StepContent.Language
 
 /**
- * A spoken screen uses recording or listening. [Typed] displays a saved text answer.
+ * A spoken screen uses recording or listening, or tiles for a line from memory ([Build]). [Typed] displays a saved text answer.
  */
-enum class SpokenMode { Speak, Listen, Typed }
+enum class SpokenMode { Speak, Listen, Build, Typed }
 
 /**
  * An answered spoken screen keeps the way it was answered, whatever today's choices are now. Null on any other screen, and on one
@@ -57,7 +60,9 @@ fun LessonPlayerState.spokenMode(
         results[step.id]?.heard != null -> SpokenMode.Speak
         answer is LessonAnswer.Spoken && answer.text.isNotEmpty() -> SpokenMode.Typed
         answer is LessonAnswer.Listening && content.listening != null -> SpokenMode.Listen
+        answer is LessonAnswer.Reading && content.building != null -> SpokenMode.Build
         !cantTalk -> SpokenMode.Speak
+        content.building != null -> SpokenMode.Build
         !step.isUnspeakable(cantListen) -> SpokenMode.Listen
         else -> null
     }
@@ -66,6 +71,7 @@ fun LessonPlayerState.spokenMode(
 /** A translation can still be read with listening off, but reading a dictation would give away its answer. */
 fun LessonStep.isUnspeakable(cantListen: Boolean): Boolean {
     val content = content as? StepContent.SpokenAnswer ?: return false
+    if (content.building != null) return false
     val sentence = content.listening?.toExercise()?.sentence ?: return true
     return sentence.readsItself && (cantListen || sentence.audioUrl == null)
 }
@@ -75,15 +81,52 @@ fun LessonPlayerState.shownStep(
     cantTalk: Boolean,
     cantListen: Boolean,
 ): LessonStep {
-    val listening = (step.content as? StepContent.SpokenAnswer)?.listening
-    if (listening == null || spokenMode(step, cantTalk, cantListen) != SpokenMode.Listen) return step
-    return step.copy(content = StepContent.Language(StepKind.Listening, listening, wordHints = null))
+    val spoken = step.content as? StepContent.SpokenAnswer ?: return step
+    val exercise =
+        when (spokenMode(step, cantTalk, cantListen)) {
+            SpokenMode.Listen -> spoken.listening?.let { StepContent.Language(StepKind.Listening, it, wordHints = null) }
+            SpokenMode.Build -> spoken.building?.let { StepContent.Language(StepKind.Reading, it, wordHints = null) }
+            else -> null
+        }
+    return exercise?.let { step.copy(content = it) } ?: step
 }
+
+/** The same line built from tiles: what a learner who can't talk answers when it's from memory. */
+private val StepContent.SpokenAnswer.building: LanguageExercise?
+    get() {
+        val tiles = fromMemory?.tiles ?: return null
+        val line = (listening as? LessonExercise.LessonExerciseListeningValue)?.value ?: return null
+        return LessonExercise.LessonExerciseReadingValue(
+            LessonExerciseReading(
+                content = line.content,
+                fillBlankOptions = line.fillBlankOptions,
+                id = line.id,
+                kind = LessonExerciseReading.Kind.READING,
+                matchColumnsRightItems = line.matchColumnsRightItems,
+                position = line.position,
+                readingPromptWords = line.readingPromptWords,
+                sentence = line.sentence,
+                sentenceWordOptions = line.sentenceWordOptions,
+                translationOptions = line.translationOptions,
+                vocabularyOptions = line.vocabularyOptions,
+                word = line.word,
+                wordBankOptions = tiles,
+            ),
+        )
+    }
+
+/** Every word of a line from memory, for the bar that covers it. */
+val StepContent.SpokenAnswer.coveredWords: List<String>
+    get() {
+        val line = (listening as? LessonExercise.LessonExerciseListeningValue)?.value
+        return line?.sentenceWordOptions?.map { it.word } ?: content.targetText.split(" ")
+    }
 
 val LessonStep.hasWordBank: Boolean get() = isLanguageStep && kind in WORD_BANK_KINDS
 
 fun LessonStep.canSelfCorrect(answer: LessonAnswer?): Boolean =
-    hasWordBank || (answer is LessonAnswer.Listening && (content as? StepContent.SpokenAnswer)?.listening != null)
+    hasWordBank ||
+        ((answer is LessonAnswer.Listening || answer is LessonAnswer.Reading) && (content as? StepContent.SpokenAnswer)?.listening != null)
 
 /** A drawn board never comes back: the learner already put it right. */
 val LessonStep.isRetryStep: Boolean get() = kind in RETRY_KINDS && !isDrawnBoard

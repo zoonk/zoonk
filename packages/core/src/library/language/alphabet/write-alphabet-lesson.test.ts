@@ -1,264 +1,202 @@
 import { generateAlphabetLesson } from "@zoonk/ai/tasks/language/alphabet-lesson";
-import { db, eq, foundRow, tables } from "@zoonk/db";
-import { userFixture } from "@zoonk/testing/fixtures/users";
+import { db, foundRow, tables } from "@zoonk/db";
+import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
+import {
+  chapterLessonFixture,
+  libraryLessonFixture,
+} from "@zoonk/testing/fixtures/library-lessons";
+import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
+import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
-import {
-  type WriteAlphabetLessonResult,
-  publishAlphabetLesson,
-  writeAlphabetLesson,
-} from "./write-alphabet-lesson";
+import { claimLibraryGeneration } from "../../claims/generation-claim";
+import { getReadingLessonKey } from "../reading-lesson-identity";
+import { publishAlphabetLesson, writeAlphabetLesson } from "./write-alphabet-lesson";
 
-type Content = Awaited<ReturnType<typeof generateAlphabetLesson>>["data"];
+type ChapterWord = { romanization: string; translation: string; word: string };
 
-const HANGUL: Content = {
-  canDo: "Read and say five Hangul vowels and consonants",
-  description: "Read the letters every Korean syllable block is built from.",
-  intro: [{ text: "Letters stack into one block per syllable.", title: "Blocks, not a line" }],
-  letters: [
-    ["ㅏ", "a", "아"],
-    ["ㅓ", "eo", " 어 "],
-    ["ㄱ", "g/k", "가"],
-    ["ㄴ", "n", "나"],
-  ].map(([symbol = "", readingAid = "", audioText = ""]) => ({
-    audioText,
-    forms: [],
-    ipa: `/${readingAid}/`,
-    pronunciation: `Like ${readingAid}.`,
-    readingAid,
-    symbol,
-  })),
-  script: "Hangul",
-  summary: ["Each block is one syllable.", "Plain consonants are soft and unaspirated."],
-  title: "Your first Hangul",
-};
-
-function mockContent(data: Content) {
-  vi.mocked(generateAlphabetLesson).mockResolvedValueOnce(
-    taskResult(data, { model: "openai/gpt-6-luna" }),
+/** Writes a card for every sign code asks for, except the ones left out. */
+function mockCards(leaveOut: readonly string[] = []) {
+  vi.mocked(generateAlphabetLesson).mockImplementationOnce(async ({ signs }) =>
+    taskResult(
+      {
+        canDo: "Read two words",
+        description: "Read the first words you know.",
+        intro: [],
+        letters: signs
+          .filter((symbol) => !leaveOut.includes(symbol))
+          .map((symbol) => ({
+            audioText: symbol,
+            forms: [],
+            ipa: "/x/",
+            pronunciation: `You hear ${symbol}.`,
+            readingAid: "x",
+            symbol,
+          })),
+        script: "The script",
+        summary: ["Read one sign at a time."],
+        title: "Read two words",
+      },
+      { model: "openai/gpt-6-luna" },
+    ),
   );
 }
 
-function freshLearnerLanguage(): string {
-  return `x${crypto.randomUUID().slice(0, 8)}`;
+/** A chapter that taught `words`, closed by the pair's reading lesson `number`, already claimed. */
+async function claimReadingLesson({
+  language,
+  number = 1,
+  targetLanguage,
+  words = [],
+}: {
+  language: string;
+  number?: number;
+  targetLanguage: string;
+  words?: ChapterWord[];
+}) {
+  const organization = await aiOrganizationFixture();
+  const chapter = await libraryChapterFixture({ language, targetLanguage });
+
+  const [taught, reading] = await Promise.all([
+    libraryLessonFixture({ homeChapterId: chapter.id, language, targetLanguage }),
+    libraryLessonFixture({
+      homeChapterId: chapter.id,
+      identityKey: getReadingLessonKey({ number, targetLanguage }),
+      language,
+      targetLanguage,
+    }),
+  ]);
+
+  await Promise.all([
+    chapterLessonFixture({ chapterId: chapter.id, lessonId: taught.id, position: 0 }),
+    chapterLessonFixture({ chapterId: chapter.id, lessonId: reading.id, position: 1 }),
+  ]);
+
+  await Promise.all(
+    words.map(async ({ romanization, translation, word }, position) => {
+      const row = await wordFixture({
+        organizationId: organization.id,
+        romanization,
+        targetLanguage,
+        word,
+      });
+
+      await db
+        .insert(tables.lessonWords)
+        .values({
+          lessonId: taught.id,
+          model: "test",
+          position,
+          promptVersion: "test",
+          runId: "test",
+          translation,
+          wordId: row.id,
+        });
+    }),
+  );
+
+  const workflowRunId = crypto.randomUUID();
+  await claimLibraryGeneration({ id: reading.id, target: "lessonContent", workflowRunId });
+  return { lessonId: reading.id, workflowRunId };
 }
 
-function expectWritten(written: WriteAlphabetLessonResult) {
+async function writeAndPublish(claim: { lessonId: string; workflowRunId: string }) {
+  const written = await writeAlphabetLesson(claim);
+
   if (written.status !== "written") {
-    throw new Error(`The alphabet lesson wasn't written: ${written.status}`);
+    throw new Error(`The reading lesson wasn't written: ${written.status}`);
   }
 
-  return written;
+  return publishAlphabetLesson({ ...written, ...claim, audioUrls: {} });
 }
 
-async function writeAndPublish({
-  learnerLanguage,
-  targetLanguage,
-}: {
-  learnerLanguage: string;
-  targetLanguage: string;
-}) {
-  const user = await userFixture();
-  const workflowRunId = crypto.randomUUID();
+const LETTERS = "ghijklmnop";
 
-  const written = expectWritten(
-    await writeAlphabetLesson({ learnerLanguage, targetLanguage, workflowRunId }),
-  );
-
-  await expect(
-    publishAlphabetLesson({ ...written, audioUrls: {}, userId: user.id, workflowRunId }),
-  ).resolves.toBe(true);
-
-  return written.lessonId;
+/** A reader language no other test's lessons have, which a locale still parses. */
+function freshReader(): string {
+  return crypto
+    .randomUUID()
+    .slice(0, 8)
+    .replaceAll(/\d/gu, (digit) => LETTERS[Number(digit)] ?? "");
 }
 
 describe(writeAlphabetLesson, () => {
-  it("writes nothing for a Latin script", async () => {
-    await expect(
-      writeAlphabetLesson({
-        learnerLanguage: "pt",
-        targetLanguage: "es",
-        workflowRunId: crypto.randomUUID(),
-      }),
-    ).resolves.toStrictEqual({ status: "notNeeded" });
+  it("teaches the signs of the chapter's own words, has them read, and never teaches one twice", async () => {
+    const language = freshReader();
+    const key = crypto.randomUUID().slice(0, 4);
 
-    expect(generateAlphabetLesson).not.toHaveBeenCalled();
-  });
+    const claim = await claimReadingLesson({
+      language,
+      targetLanguage: "ja",
+      words: [
+        { romanization: "neko", translation: `cat ${key}`, word: "ねこ" },
+        { romanization: "inu", translation: `dog ${key}`, word: "いぬ" },
+        { romanization: "terebi", translation: `TV ${key}`, word: "テレビ" },
+      ],
+    });
 
-  it("publishes one shared lesson per script and learner language with its clips, reused by later runs", async () => {
-    const user = await userFixture();
-    const learnerLanguage = freshLearnerLanguage();
-    const workflowRunId = crypto.randomUUID();
+    mockCards();
 
-    mockContent(HANGUL);
+    await expect(writeAndPublish(claim)).resolves.toBe(1);
 
-    const written = expectWritten(
-      await writeAlphabetLesson({ learnerLanguage, targetLanguage: "ko-KR", workflowRunId }),
-    );
+    const first = vi.mocked(generateAlphabetLesson).mock.calls[0]?.[0];
 
-    expect(written.clips).toStrictEqual(["아", "어", "가", "나"]);
-
-    await expect(
-      db.query.lessonQualityDecisions.findMany({ where: { lessonId: written.lessonId } }),
-    ).resolves.toMatchObject([
-      {
-        blocking: [],
-        outcome: "passed",
-        phase: "codeCheck",
-        writerRunId: written.provenance.runId,
-      },
-    ]);
-
-    await expect(
-      db.query.lessons.findFirst({ where: { id: written.lessonId } }).then(foundRow),
-    ).resolves.toMatchObject({ contentRunId: workflowRunId, contentStatus: "running" });
-
-    await expect(
-      publishAlphabetLesson({
-        ...written,
-        audioUrls: Object.fromEntries([["아", "https://blob.test/a.mp3"]]),
-        userId: user.id,
-        workflowRunId,
-      }),
-    ).resolves.toBe(true);
+    expect(first?.signs.slice(0, 4)).toStrictEqual(["ね", "こ", "い", "ぬ"]);
+    expect(first?.reads).toStrictEqual(["ねこ", "いぬ"]);
 
     const lesson = foundRow(
       await db.query.lessons.findFirst({
-        where: { id: written.lessonId },
+        where: { id: claim.lessonId },
         with: { steps: { orderBy: { position: "asc" } } },
       }),
     );
 
-    expect(lesson).toMatchObject({
-      canDo: HANGUL.canDo,
-      contentStatus: "completed",
-      identityKey: "alphabet:ko-Kore",
-      language: learnerLanguage,
-      model: "openai/gpt-6-luna",
-      ownerId: null,
-      targetLanguage: "ko-KR",
-      title: HANGUL.title,
+    expect(lesson).toMatchObject({ contentStatus: "completed", title: "Read two words" });
+
+    const cat = lesson.steps.find((step) => step.kind === "multipleChoice");
+
+    expect(cat?.content).toMatchObject({
+      context: "ねこ",
+      options: [
+        { isCorrect: true, romanization: "neko", text: `cat ${key}` },
+        { isCorrect: false, text: `dog ${key}` },
+        { isCorrect: false, text: `TV ${key}` },
+      ],
     });
 
-    expect(lesson.steps.map((step) => step.kind)).toStrictEqual([
-      "explanation",
-      "alphabet",
-      "alphabet",
-      "alphabet",
-      "alphabet",
-      "matchColumns",
-      "summary",
-    ]);
+    mockCards();
+    await writeAndPublish(await claimReadingLesson({ language, number: 2, targetLanguage: "ja" }));
 
-    expect(lesson.steps[1]?.content).toMatchObject({
-      audioUrl: "https://blob.test/a.mp3",
-      symbol: "ㅏ",
-    });
+    const second = vi.mocked(generateAlphabetLesson).mock.calls[1]?.[0];
 
-    expect(lesson.steps[2]?.content).toMatchObject({ audioUrl: null, symbol: "ㅓ" });
-
-    await expect(
-      writeAlphabetLesson({
-        learnerLanguage,
-        targetLanguage: "ko",
-        workflowRunId: crypto.randomUUID(),
-      }),
-    ).resolves.toStrictEqual({ lessonId: lesson.id, status: "ready" });
-
-    expect(generateAlphabetLesson).toHaveBeenCalledOnce();
+    expect(second?.signs.length).toBeGreaterThan(0);
+    expect(second?.signs.filter((sign) => first?.signs.includes(sign))).toStrictEqual([]);
   });
 
-  it("owes the published version's review in the same write, and nothing when its claim was lost", async () => {
-    const user = await userFixture();
-    const learnerLanguage = freshLearnerLanguage();
-    const workflowRunId = crypto.randomUUID();
+  it("holds back a lesson that leaves out one of its signs, which no later lesson would teach", async () => {
+    const claim = await claimReadingLesson({ language: freshReader(), targetLanguage: "ru" });
+    mockCards(["а"]);
 
-    mockContent(HANGUL);
-
-    const written = expectWritten(
-      await writeAlphabetLesson({ learnerLanguage, targetLanguage: "ru", workflowRunId }),
-    );
-
-    const publish = { ...written, audioUrls: {}, userId: user.id };
+    await expect(writeAlphabetLesson(claim)).resolves.toStrictEqual({ status: "heldBack" });
 
     await expect(
-      publishAlphabetLesson({ ...publish, workflowRunId: crypto.randomUUID() }),
-    ).resolves.toBe(false);
-
-    await expect(db.$count(tables.followUps, eq(tables.followUps.userId, user.id))).resolves.toBe(
-      0,
-    );
-
-    await expect(publishAlphabetLesson({ ...publish, workflowRunId })).resolves.toBe(true);
-
-    await expect(publishAlphabetLesson({ ...publish, workflowRunId })).resolves.toBe(false);
-
-    await expect(
-      db.query.followUps.findMany({ where: { userId: user.id } }),
-    ).resolves.toMatchObject([
-      {
-        input: { lessonId: written.lessonId, version: 1 },
-        key: `${written.lessonId}:1`,
-        kind: "reviewAlphabetLesson",
-      },
-    ]);
+      db.query.lessons.findFirst({ where: { id: claim.lessonId } }).then(foundRow),
+    ).resolves.toMatchObject({ contentStatus: "failed" });
   });
 
-  it("holds back a draft without letters so a later run writes it again", async () => {
-    const learnerLanguage = freshLearnerLanguage();
-    mockContent({ ...HANGUL, letters: [] });
+  it("writes and publishes nothing for a run that lost the lesson's claim", async () => {
+    const claim = await claimReadingLesson({ language: freshReader(), targetLanguage: "ko" });
+    const lost = { ...claim, workflowRunId: crypto.randomUUID() };
 
-    const held = await writeAlphabetLesson({
-      learnerLanguage,
-      targetLanguage: "ru",
-      workflowRunId: crypto.randomUUID(),
-    });
+    await expect(writeAlphabetLesson(lost)).resolves.toStrictEqual({ status: "notClaimed" });
 
-    expect(held.status).toBe("heldBack");
+    mockCards();
+    const written = await writeAlphabetLesson(claim);
 
-    const lessonId = "lessonId" in held ? held.lessonId : "";
+    if (written.status !== "written") {
+      throw new Error("Expected a written lesson");
+    }
 
-    await expect(
-      db.query.lessons.findFirst({ where: { id: lessonId }, with: { steps: true } }).then(foundRow),
-    ).resolves.toMatchObject({ contentStatus: "failed", steps: [] });
-
-    await expect(
-      db.query.lessonQualityDecisions.findMany({ where: { lessonId } }),
-    ).resolves.toMatchObject([
-      { blocking: [expect.objectContaining({ code: "emptyAlphabet" })], outcome: "needsFix" },
-    ]);
-
-    mockContent(HANGUL);
-
-    await expect(writeAndPublish({ learnerLanguage, targetLanguage: "ru" })).resolves.toBe(
-      lessonId,
-    );
-  });
-
-  it("frees the claim when writing fails, so a retry or the pair's next learner writes it", async () => {
-    const learnerLanguage = freshLearnerLanguage();
-    vi.mocked(generateAlphabetLesson).mockRejectedValueOnce(new Error("Provider down"));
-
-    await expect(
-      writeAlphabetLesson({
-        learnerLanguage,
-        targetLanguage: "ja",
-        workflowRunId: crypto.randomUUID(),
-      }),
-    ).rejects.toThrow("Provider down");
-
-    const lesson = foundRow(
-      await db.query.lessons.findFirst({
-        where: { identityKey: "alphabet:ja-Jpan", language: learnerLanguage },
-      }),
-    );
-
-    expect(lesson.contentStatus).toBe("failed");
-
-    mockContent(HANGUL);
-
-    await expect(writeAndPublish({ learnerLanguage, targetLanguage: "ja" })).resolves.toBe(
-      lesson.id,
-    );
+    await expect(publishAlphabetLesson({ ...written, ...lost, audioUrls: {} })).resolves.toBeNull();
   });
 });

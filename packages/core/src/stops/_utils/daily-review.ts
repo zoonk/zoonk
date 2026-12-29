@@ -17,7 +17,10 @@ import { toMinutes } from "../../sessions/block-minutes";
 import {
   type BlockCapsule,
   type BlockPayload,
+  type BlockScreen,
   type LessonQuestion,
+  type WordBoard,
+  getBlockItemIds,
   toBlockPayload,
 } from "../../sessions/block-payload";
 import { QUESTION_CAP, takeWholeGroups } from "../../sessions/question-cap";
@@ -26,6 +29,7 @@ import { loadWordBoard } from "./load-word-board";
 import { type PathFacts } from "./path-facts";
 import { getPlanInstrument } from "./plan-instrument";
 import { buildPlayReview, toPlayPayload } from "./play-sets";
+import { loadReviewScreens, takePlaces } from "./review-screens";
 import { loadQuestionFacts } from "./topic-test";
 
 /** A day's Review, as its block holds it once started. */
@@ -33,6 +37,8 @@ export type DailyReview = {
   capsules: BlockCapsule[];
   /** A language Review's questions from the learner's own lessons. */
   lessonQuestions?: LessonQuestion[];
+  /** The lesson screens that take its questions' places, one each. */
+  screens?: Omit<BlockScreen, "itemId">[];
   /** An instrument's Review is a set to play, which asks no questions. */
   play?: BuiltPlaySet;
   questions: number | null;
@@ -86,6 +92,67 @@ async function loadReviewInputs(day: ReviewSources) {
   return { audience, claimSkillIds, plan };
 }
 
+/**
+ * Ten questions on what the learner's lessons taught, a word board and their lines as choices, for
+ * the apps that can't show a screen in a question's place.
+ */
+async function loadLanguageQuestions({
+  facts,
+  goal,
+  readPlan,
+}: ReviewSources): Promise<DailyReview> {
+  const [plan, wordBoard] = await Promise.all([
+    readPlan ? readPlan() : loadGoalPlan(goal.id),
+    loadWordBoard({ ...facts, goal }),
+  ]);
+
+  const skills = await loadReviewSkills({
+    horizon: getReviewHorizon({ localDate: facts.today, timeZone: facts.timeZone }),
+    skillIds: plan.skills.filter((skill) => !skill.removed).map((skill) => skill.id),
+    userId: goal.userId,
+  });
+
+  const lessonQuestions = await loadLanguageReview({
+    count: QUESTION_CAP - Number(Boolean(wordBoard)),
+    exceptWordIds: new Set(wordBoard?.pairs.map((pair) => pair.wordId)),
+    facts,
+    goal,
+    reviewed: skills.map((skill) => skill.skillId),
+  });
+
+  const capsules = wordBoard ? [toBoardCapsule(wordBoard)] : [];
+
+  return {
+    capsules,
+    lessonQuestions,
+    questions: capsules.length + lessonQuestions.length,
+    ...(wordBoard && { wordBoard }),
+  };
+}
+
+/** A language's Review is ten of its lessons' own screens, which bring back the learner's words. */
+async function chooseLanguageReview(day: ReviewSources): Promise<DailyReview | null> {
+  const [screens, asked] = await Promise.all([
+    loadReviewScreens({ count: QUESTION_CAP, facts: day.facts, goal: day.goal }),
+    loadLanguageQuestions(day),
+  ]);
+
+  return screens.length === QUESTION_CAP && asked.questions === QUESTION_CAP
+    ? { ...asked, screens }
+    : null;
+}
+
+function toBoardCapsule(wordBoard: WordBoard): BlockCapsule {
+  return {
+    format: "matchPairs",
+    itemIds: [wordBoard.id],
+    key: OWN_WORDS_KEY,
+    lessonId: null,
+    skillIds: [],
+    title: wordBoard.question,
+  };
+}
+
 async function chooseReview(
   { facts, goal }: ReviewDay,
   { audience, claimSkillIds, plan }: Awaited<ReturnType<typeof loadReviewInputs>>,
@@ -93,20 +160,17 @@ async function chooseReview(
   const kept = plan.skills.filter((skill) => !skill.removed).map((skill) => skill.id);
   const horizon = getReviewHorizon({ localDate: facts.today, timeZone: facts.timeZone });
 
-  const [wordBoard, found] = await Promise.all([
-    loadWordBoard({ ...facts, goal }),
-    loadClaimCapsules({
-      ...audience,
-      claimSkillIds,
-      recordingReview: {
-        skillIds: kept.filter((id) => audience.listeningSkillIds.has(id)),
-        todayStart: horizon.todayStart,
-      },
-    }),
-  ]);
+  const found = await loadClaimCapsules({
+    ...audience,
+    claimSkillIds,
+    recordingReview: {
+      skillIds: kept.filter((id) => audience.listeningSkillIds.has(id)),
+      todayStart: horizon.todayStart,
+    },
+  });
 
   const claims = takeWholeGroups({
-    cap: QUESTION_CAP - Number(Boolean(wordBoard)),
+    cap: QUESTION_CAP,
     groups: found.map((capsule) => capsule.itemIds.map(() => capsule)),
   }).flatMap(([capsule]) => (capsule ? [capsule] : []));
 
@@ -114,55 +178,24 @@ async function chooseReview(
   const skillIds = kept.filter((id) => !claimed.has(id));
   const skills = await loadReviewSkills({ horizon, skillIds, userId: goal.userId });
 
-  if (!wordBoard && claims.length === 0 && !skills.some((skill) => skill.due)) {
+  if (claims.length === 0 && !skills.some((skill) => skill.due)) {
     return null;
   }
 
-  const reviewed = skills.map((skill) => skill.skillId);
   const claimItemIds = claims.flatMap((capsule) => capsule.itemIds);
-  const room = QUESTION_CAP - Number(Boolean(wordBoard)) - claimItemIds.length;
-
-  const lessonQuestions = await loadLanguageReview({
-    count: room,
-    exceptWordIds: new Set(wordBoard?.pairs.map((pair) => pair.wordId)),
-    facts,
-    goal,
-    reviewed,
-  });
 
   const asked = await loadReviewCapsules({
     ...audience,
-    cap: room - lessonQuestions.length,
+    cap: QUESTION_CAP - claimItemIds.length,
     horizon,
     reserved: new Set(claimItemIds),
-    reviewed,
+    reviewed: skills.map((skill) => skill.skillId),
     skillIds,
   });
 
-  const board: BlockCapsule[] = wordBoard
-    ? [
-        {
-          format: "matchPairs",
-          itemIds: [wordBoard.id],
-          key: OWN_WORDS_KEY,
-          lessonId: null,
-          skillIds: [],
-          title: wordBoard.question,
-        },
-      ]
-    : [];
-
-  const capsules = [...board, ...claims, ...asked];
-
-  const questions =
-    capsules.reduce((sum, capsule) => sum + capsule.itemIds.length, 0) + lessonQuestions.length;
-
-  return {
-    capsules,
-    questions,
-    ...(lessonQuestions.length > 0 && { lessonQuestions }),
-    ...(wordBoard && { wordBoard }),
-  };
+  const capsules = [...claims, ...asked];
+  const questions = capsules.reduce((sum, capsule) => sum + capsule.itemIds.length, 0);
+  return { capsules, questions };
 }
 
 /** Recordings are asked whole, so a plan that only listens can't always make ten. */
@@ -171,9 +204,8 @@ function onlyListens({ audience, plan }: Awaited<ReturnType<typeof loadReviewInp
 }
 
 /**
- * The goal's Review for its local day, always ten questions: a word board, then a question on each
- * claim the plan rests on that no answer has confirmed yet, then the skills due and the ones nearest
- * to it. Null when nothing is due, or while its questions aren't all written: it comes once they
+ * The goal's Review for its local day, always ten questions: one on each claim the plan rests on
+ * that no answer has confirmed yet, then the skills due and the ones nearest to it. Null when nothing is due, or while its questions aren't all written: it comes once they
  * are, so a learner never waits for one or gets a short one.
  */
 export async function buildDailyReview(day: ReviewSources): Promise<DailyReview | null> {
@@ -182,6 +214,10 @@ export async function buildDailyReview(day: ReviewSources): Promise<DailyReview 
   if (instrument) {
     const play = await buildPlayReview({ ...day, instrument });
     return play && { capsules: [], play, questions: null };
+  }
+
+  if (day.goal.kind === "language") {
+    return chooseLanguageReview(day);
   }
 
   const inputs = await loadReviewInputs(day);
@@ -200,19 +236,21 @@ export function toReviewPayload(review: DailyReview): BlockPayload {
     return { ...toPlayPayload(review.play), daily: true };
   }
 
-  const lessonQuestions = review.lessonQuestions ?? [];
+  const { capsules, lessonQuestions = [], screens, wordBoard } = review;
 
-  return toBlockPayload({
-    capsules: review.capsules,
+  const payload = toBlockPayload({
+    capsules,
     daily: true,
     itemIds: lessonQuestions.map(({ id }) => id),
     ...(lessonQuestions.length > 0 && { lessonQuestions }),
-    ...(review.wordBoard && { wordBoard: review.wordBoard }),
+    ...(wordBoard && { wordBoard }),
     skillIds: [
       ...new Set([
-        ...review.capsules.flatMap((capsule) => capsule.skillIds),
+        ...capsules.flatMap((capsule) => capsule.skillIds),
         ...lessonQuestions.map(({ skillId }) => skillId),
       ]),
     ],
   });
+
+  return screens ? { ...payload, screens: takePlaces(getBlockItemIds(payload), screens) } : payload;
 }

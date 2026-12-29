@@ -25,11 +25,7 @@ const {
 
 /** The 1-based number the reviewer gives the first screen of `kind` whose content shows `text`. */
 function screenOf(input: LanguageLessonCheckInput, kind: string, text: string): number {
-  const screens = listLanguageReviewScreens({
-    content: input.lesson,
-    learnerLanguage: input.writer.learnerLanguage,
-    targetLanguage: input.writer.targetLanguage,
-  });
+  const screens = listLanguageReviewScreens({ content: input.lesson, place: input.writer });
 
   const index = screens.findIndex(
     (screen) => screen.kind === kind && JSON.stringify(screen.content).includes(text),
@@ -199,15 +195,6 @@ export const TEST_CASES: TestCase<LessonQualityCheckExpected, LanguageLessonChec
     text: "TCHÊ-ra",
   }),
   slip({
-    id: "pt-it-greetings-buonanotte-also-right",
-    input: plantSlip(italianGreetings, (lesson) => ({
-      ...lesson,
-      words: patchAt(lesson.words, 1, { distractors: ["buongiorno", "grazie", "buonanotte"] }),
-    })),
-    kind: "translation",
-    text: "buonanotte",
-  }),
-  slip({
     id: "pt-it-greetings-closed-e-respelled-open",
     input: plantSlip(italianGreetings, (lesson) => ({
       ...lesson,
@@ -249,26 +236,11 @@ export const TEST_CASES: TestCase<LessonQualityCheckExpected, LanguageLessonChec
     id: "pt-en-introductions-own-name-fixed-target",
     input: plantSlip(englishIntroductions, (lesson) => ({
       ...lesson,
+      keyLine: lesson.sentences[0]?.sentence,
       sentences: patchAt(lesson.sentences, 0, { speakingPrompt: "Apresente-se usando seu nome." }),
     })),
     kind: "spokenAnswer",
     text: "Apresente-se usando seu nome",
-  }),
-  slip({
-    id: "pt-en-introductions-letter-gives-answer-away",
-    input: plantSlip(englishIntroductions, (lesson) => ({
-      ...lesson,
-      words: patchAt(lesson.words, 0, {
-        distractors: ["B", "C", "D"],
-        note: null,
-        pronunciation: "ÊI",
-        tip: null,
-        translation: "a letra A",
-        word: "A",
-      }),
-    })),
-    kind: "translation",
-    text: "a letra A",
   }),
   slip({
     id: "pt-en-introductions-split-word-typo",

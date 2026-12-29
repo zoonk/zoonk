@@ -75,6 +75,7 @@ type PlayableStepRows = Awaited<ReturnType<typeof findPlayableStepRows>>;
 export async function loadLessonReplays(
   rows: PlayableStepRows,
   tx: TransactionClient = db,
+  { metBefore }: { metBefore?: boolean } = {},
 ): Promise<Map<string, MistakeLessonReplay[]>> {
   const lessonIds = [...new Set(rows.map((row) => row.lessonId))];
 
@@ -88,7 +89,7 @@ export async function loadLessonReplays(
         return [];
       }
 
-      const steps = await loadPlayableSteps({ lesson: first.lesson, rows: group, tx });
+      const steps = await loadPlayableSteps({ lesson: first.lesson, metBefore, rows: group, tx });
 
       return steps
         .filter((step) => isAnswerableStep(step))

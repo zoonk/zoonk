@@ -865,6 +865,7 @@ class LessonPlayerViewModel(
 
         if (spoken == null || sessions.current != owner) return GradeOutcome.Obsolete
         val opened = work
+        val usedHelp = spoken.fromMemory?.let { stepId in mutableState.value?.helped.orEmpty() }
         firstAnswer()
         activate()
         dispatch(LessonAction.CheckStarted(stepId))
@@ -882,7 +883,7 @@ class LessonPlayerViewModel(
                         shows = ShownFailure.AnswersNotSent,
                         explained = { it.isRecordingProblem },
                     ) { session ->
-                        store.api.speak(session, stepId, recording, studySessionId)
+                        store.api.speak(session, stepId, recording, studySessionId, usedHelp)
                     }.toGradeOutcome()
             } ?: GradeOutcome.Failed
 

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { fillPromptLanguages } from "../_utils/prompt-language";
+import { selectPromptVariants } from "../_utils/prompt-variants";
 import { runObjectTask } from "../_utils/run-object-task";
 import { getLessonCheckModels } from "../quality/lesson-check-models";
 import {
@@ -71,6 +72,8 @@ function toRespellingIssues({
 export type CheckLanguageLessonParams = LanguageLessonInputs & {
   /** Every screen as learners see it, in order. */
   screens: readonly { kind: string; content: unknown }[];
+  /** Lines a beginner builds, says or writes with a form code found nowhere before them. */
+  unshownLines?: readonly { forms: readonly string[]; line: string }[];
   writerModel: string;
   model?: string;
   serviceTier?: ServiceTier;
@@ -78,6 +81,15 @@ export type CheckLanguageLessonParams = LanguageLessonInputs & {
   reasoning?: Reasoning;
   analytics?: AiGenerationContext;
 };
+
+function formatUnshownLines(lines: CheckLanguageLessonParams["unshownLines"] = []): string {
+  return lines.length > 0
+    ? `
+UNSHOWN_FORMS:
+${lines.map(({ forms, line }) => `- “${line}”: ${forms.map((form) => `“${form}”`).join(", ")}`).join("\n")}
+`
+    : "";
+}
 
 export async function checkLanguageLesson(params: CheckLanguageLessonParams) {
   const {
@@ -96,7 +108,10 @@ export async function checkLanguageLesson(params: CheckLanguageLessonParams) {
     targetLanguage: params.targetLanguage,
     template: fillRespellingRules({
       learnerLanguage: params.learnerLanguage,
-      template: promptTemplate,
+      template: selectPromptVariants({
+        template: promptTemplate,
+        variants: { unshownForms: Boolean(params.unshownLines?.length) },
+      }),
     }),
   });
 
@@ -105,7 +120,7 @@ export async function checkLanguageLesson(params: CheckLanguageLessonParams) {
   const userPrompt = `${formatLanguageLessonInputs(params)}
 SCREENS:
 ${JSON.stringify(numbered, null, 1)}
-`;
+${formatUnshownLines(params.unshownLines)}`;
 
   const { provenance, result } = await runObjectTask({
     analytics,
