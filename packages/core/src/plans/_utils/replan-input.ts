@@ -76,6 +76,7 @@ export function shapePlannerInputs<
     Awaited<ReturnType<typeof loadPlannerInputs>>,
     | "bands"
     | "cefrLevels"
+    | "courseStart"
     | "languageStart"
     | "lessonOrders"
     | "lessons"
@@ -116,6 +117,7 @@ export function shapePlannerInputs<
   const { graph: fullGraph, planned } = sizeLanguageGraph({
     bands: loaded.bands,
     cefrLevels: loaded.cefrLevels,
+    courseStart: loaded.courseStart,
     goal: context.goal,
     graph: sized,
     keepSkillIds: new Set([

@@ -3,6 +3,7 @@ import { type CourseLevel, type Goal, db } from "@zoonk/db";
 import { type CefrLevel } from "@zoonk/utils/cefr";
 import { type LanguageFocus } from "@zoonk/utils/language-focus";
 import { type ExamPicks } from "../../exams/choices/exam-choices";
+import { loadStartChapters } from "../../language/aims/course-start";
 import { AIM_BANDS } from "../../language/aims/language-bands";
 import { loadLanguageStart } from "../../language/levels/current-language-level";
 import { knowsScript } from "../../language/reading-lessons/knows-script";
@@ -143,6 +144,14 @@ async function loadReadiness({
   );
 }
 
+/** By topic, whether every chapter that teaches it in the course comes before the learner's start. */
+async function loadCourseStart(courseId: string | null): Promise<Map<string, boolean>> {
+  const chapters = courseId ? await loadStartChapters({ courseId }) : [];
+  const ahead = new Set(chapters.flatMap(({ passed, skillIds }) => (passed ? [] : skillIds)));
+
+  return new Map(chapters.flatMap(({ skillIds }) => skillIds.map((id) => [id, !ahead.has(id)])));
+}
+
 export async function loadPlannerInputs({
   difficultyBias,
   examPicks,
@@ -221,6 +230,11 @@ export async function loadPlannerInputs({
     goal.kind === "language" ? knowsScript({ goal, userId }) : false,
   ]);
 
+  const courseStart =
+    languageStart === "A2"
+      ? await loadCourseStart(goal.primaryCourseId)
+      : new Map<string, boolean>();
+
   const lessons = readsScript ? planned.filter((lesson) => !lesson.reading) : planned;
 
   const { writtenSkillIds, ...examFacts } = exam;
@@ -241,6 +255,8 @@ export async function loadPlannerInputs({
     answeredWrongSkillIds: new Set([...answeredWrong].toSorted()),
     bands,
     cefrLevels,
+    // Absent rather than empty, so a plan no course's start decides keeps the key it was saved with.
+    ...(courseStart.size > 0 && { courseStart }),
     knownSkillIds: new Set([...knownSkillIds].toSorted()),
     languageStart,
     lessonOrders,
