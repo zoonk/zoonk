@@ -250,6 +250,18 @@ function listStaying({
   );
 }
 
+/** A move of one chapter goes with it, and is over once nothing stands for that chapter. */
+function replaceChapterMove(band: BandReplacement, move: ChapterMove): ChapterMove[] {
+  const chapterId = band.replacedBy.get(move.chapterId ?? "");
+  const chapter = band.chapters.find((each) => each.chapterId === chapterId);
+
+  if (chapterId === undefined) {
+    return [move];
+  }
+
+  return chapter ? [{ ...move, chapterId: chapter.chapterId, skillIds: [chapter.skillId] }] : [];
+}
+
 function replaceMoves({
   band,
   kept,
@@ -265,20 +277,25 @@ function replaceMoves({
   const place = (skillIds: readonly string[]) =>
     skillIds.filter((id) => !placed.has(id) && placed.add(id));
 
-  return moves
-    .map(({ skillIds, to }) => ({
-      skillIds: place(
-        skillIds.flatMap((id) => {
-          if (!band.oldChaptersBySkill.has(id) || kept.has(id)) {
-            return [id];
-          }
+  return moves.flatMap((move) => {
+    if (move.chapterId) {
+      return replaceChapterMove(band, move);
+    }
 
-          return toNewSkills(band, id).filter((skillId) => to !== "out" || !staying.has(skillId));
-        }),
-      ),
-      to,
-    }))
-    .filter((move) => move.skillIds.length > 0);
+    const skillIds = place(
+      move.skillIds.flatMap((id) => {
+        if (!band.oldChaptersBySkill.has(id) || kept.has(id)) {
+          return [id];
+        }
+
+        return toNewSkills(band, id).filter(
+          (skillId) => move.to !== "out" || !staying.has(skillId),
+        );
+      }),
+    );
+
+    return skillIds.length > 0 ? [{ skillIds, to: move.to }] : [];
+  });
 }
 
 function replaceDeepenings({

@@ -31,6 +31,8 @@ function withRound(skill: unknown): unknown {
 /** `weight` is the exam weight, 1 to 5, or null. */
 const graphSkillFields = z.object({
   area: z.string().nullable().default(null),
+  /** The learner asked a language plan for it by name, wherever its course teaches it. */
+  asked: z.boolean().optional(),
   courseIds: z.array(z.string()).optional(),
   domain: z
     .object({ estimate: z.int().positive(), name: z.string(), share: z.number().min(0).max(1) })
@@ -138,6 +140,11 @@ const baseChoiceSchema = z.object({
 export const CHAPTER_PLACES = ["next", "later", "out"] as const;
 
 const chapterMoveSchema = z.object({
+  /**
+   * A chapter from before the learner's start (`startChapterId`), whose topics one still ahead can
+   * teach too. Absent for any other.
+   */
+  chapterId: z.string().optional(),
   skillIds: z.array(z.string()).min(1),
   to: z.enum(CHAPTER_PLACES),
 });
@@ -181,6 +188,11 @@ const planSettingsSchema = z.object({
   review: reviewSchema.prefault({}),
   skippedActivities: z.array(z.enum(LANGUAGE_ACTIVITY_TYPES)).default([]),
   skippedAreas: z.array(z.string()).default([]),
+  /**
+   * The chapter of its course a language plan starts on, for a learner who doesn't start from zero:
+   * the ones before it are passed over. Kept from the plan's first layout (`loadPlanStart`).
+   */
+  startChapterId: z.string().optional(),
   /**
    * A language plan studies only the situations up to its aim's band. Plans laid out before that
    * rule keep every band until the learner moves their aim. Absent unless set, so those plans keep
