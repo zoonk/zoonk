@@ -31,7 +31,7 @@ fun LanguagePracticeNotice(
 
     val title = pluralStringResource(R.plurals.language_say_again, pronunciation.count.toInt(), pronunciation.count.toInt())
     val description = formatList(pronunciation.words, currentLocale())
-    val action = stringResource(R.string.language_say_them)
+    val action = stringResource(if (pronunciation.count.toInt() == 1) R.string.language_say_it else R.string.language_say_them)
     val onOpen = { open(AppRoute.Pronunciation(goalId.toString())) }
 
     Suggestion(

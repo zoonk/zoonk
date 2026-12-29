@@ -252,6 +252,8 @@ data class SpokenHeard(
     val transcript: String,
     val words: List<SpokenWordResult>,
     val wordsToPractice: List<SpokenPracticeWord>,
+    /** How the transcript sounds, for a line shown with its sound. */
+    val transcriptRomanization: String? = null,
 )
 
 /**
@@ -333,6 +335,6 @@ fun SpokenAnswerGrade.toStepResult(targetText: String): StepResult =
         feedback = explanation,
         score = score,
         attemptId = attemptId.toString(),
-        heard = SpokenHeard(transcript, words, wordsToPractice),
+        heard = SpokenHeard(transcript, words, wordsToPractice, transcriptRomanization),
         disputeId = disputeId?.toString(),
     )

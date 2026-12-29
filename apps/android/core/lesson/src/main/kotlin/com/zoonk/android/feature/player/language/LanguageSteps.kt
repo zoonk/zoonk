@@ -64,6 +64,7 @@ import com.zoonk.android.feature.player.steps.StepPart
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.FirstLineIcon
 import com.zoonk.android.ui.richtext.RichInlineText
+import com.zoonk.android.ui.richtext.keepWordsWhole
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonkType
 
@@ -398,7 +399,7 @@ private fun VocabularyView(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SoundAfter(sound) { modifier ->
                     Text(
-                        word.word,
+                        keepWordsWhole(word.word),
                         modifier = modifier.semantics { contentDescription = label },
                         style = targetStyle(language, MaterialTheme.typography.displaySmall),
                     )
