@@ -12,7 +12,11 @@ struct BlockScreenView: View {
   let index: Int
   /// Answered elsewhere, or its block isn't open: the block reads again.
   let onRefresh: @MainActor @Sendable () -> Void
-  let onDone: (_ isCorrect: Bool) -> Void
+  /// Its verdict is in, so the question's segment takes its color.
+  let onAnswered: (_ isCorrect: Bool) -> Void
+  /// The learner can neither say nor hear what it asks today, so its question is asked as it is.
+  let onUnplayable: () -> Void
+  let onDone: () -> Void
 
   @Environment(PracticeStore.self) private var practice
   @Environment(\.spokenAnswerRecording) private var recording
@@ -28,7 +32,8 @@ struct BlockScreenView: View {
   init(
     lesson: MistakeLessonReplay, itemId: String, sessionId: String, blockId: String,
     segments: [TaskSegment], index: Int, onRefresh: @escaping @MainActor @Sendable () -> Void,
-    onDone: @escaping (_ isCorrect: Bool) -> Void
+    onAnswered: @escaping (_ isCorrect: Bool) -> Void, onUnplayable: @escaping () -> Void,
+    onDone: @escaping () -> Void
   ) {
     self.lesson = lesson
     self.itemId = itemId
@@ -37,6 +42,8 @@ struct BlockScreenView: View {
     self.segments = segments
     self.index = index
     self.onRefresh = onRefresh
+    self.onAnswered = onAnswered
+    self.onUnplayable = onUnplayable
     self.onDone = onDone
     _state = State(
       initialValue: LessonPlayerState(lessonId: lesson.lessonId, steps: [lesson.step]))
@@ -61,12 +68,12 @@ struct BlockScreenView: View {
         failures: failures, isDone: state.currentResult != nil, take: takes.audio,
         retry: { Task { await send(sent) } }),
       screen: "question-block", speechChecking: $speechChecking,
-      studySessionId: { [sessionId] in sessionId },
+      studySessionId: { [sessionId] in sessionId }, onUnplayable: onUnplayable,
       resolveSpoken: { verdict in
-        state.showReplayResult(lesson.step.id, result: LessonStepResult(verdict, on: lesson.step))
+        show(LessonStepResult(verdict, on: lesson.step))
       },
       check: { Task { await send(state.currentAnswer) } },
-      next: { onDone(state.currentResult?.isCorrect ?? false) }
+      next: onDone
     ) {
     } hints: {
     } second: {
@@ -74,6 +81,11 @@ struct BlockScreenView: View {
     }
     .environment(\.spokenAnswerRecording, blockRecording)
     .trackQuestionTime($shownAt)
+  }
+
+  private func show(_ result: LessonStepResult) {
+    state.showReplayResult(lesson.step.id, result: result)
+    onAnswered(result.isCorrect)
   }
 
   private func send(_ answer: LessonAnswer?) async {
@@ -100,7 +112,7 @@ struct BlockScreenView: View {
     case .done(.answered(var result)):
       failures = 0
       result.answerText = answer.text
-      state.showReplayResult(lesson.step.id, result: result)
+      show(result)
     case .done(.alreadyAnswered), .done(.blockNotActive):
       onRefresh()
     case .failed, .refused:

@@ -33,6 +33,8 @@ struct LessonPracticeStep<Lead: View, Hints: View, Second: View, Ask: View>: Vie
   var studySessionId: @MainActor () -> String? = { nil }
   var mistake: SpokenMistakeTarget? = nil
   var onPracticeGraded: (@MainActor (Components.Schemas.MistakePracticeFeedback) -> Void)? = nil
+  /// Called where the learner can neither say nor hear what the screen asks today.
+  var onUnplayable: (() -> Void)? = nil
   let resolveSpoken: @MainActor (SpokenAnswerVerdict) -> Void
   let check: @MainActor () -> Void
   let next: () -> Void
@@ -83,6 +85,10 @@ struct LessonPracticeStep<Lead: View, Hints: View, Second: View, Ask: View>: Vie
     step.spokenAnswerMode(
       canSpeak: recording.input != nil, cantTalk: cantTalk, cantListen: cantListen,
       answer: state.currentAnswer, heard: state.currentResult?.heard)
+  }
+
+  private var isUnplayable: Bool {
+    state.phase == .playing && (mode == .cantAnswer || (cantListen && step.isDictation))
   }
 
   private var shownPrompt: URL? {
@@ -188,6 +194,9 @@ struct LessonPracticeStep<Lead: View, Hints: View, Second: View, Ask: View>: Vie
     }
     .onChange(of: cantListen) { _, value in
       LessonTodayChoices.standard.setChosenToday(.cantListen, value)
+    }
+    .onChange(of: isUnplayable, initial: true) { _, isUnplayable in
+      if isUnplayable { onUnplayable?() }
     }
     .onChange(of: promptURL, initial: true) { _, url in
       promptAudio.enter(prompt: url, audio: sounds)

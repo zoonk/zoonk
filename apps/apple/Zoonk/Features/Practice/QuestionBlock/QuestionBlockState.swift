@@ -63,6 +63,8 @@ struct QuestionBlockState: Equatable {
   private(set) var index: Int
   private(set) var phase: QuestionBlockPhase
   let questions: [PracticeQuestion]
+  /// The question asked as it is, since the learner can neither say nor hear its lesson screen today.
+  private var plainItemId: String?
 
   init(questions: [PracticeQuestion]) {
     self.questions = questions
@@ -76,9 +78,10 @@ struct QuestionBlockState: Equatable {
   }
 
   /// The lesson screen the question in view is played on, which keeps its own checking and verdict.
-  /// One this version can't play leaves the question asked as it is.
+  /// One this version or the learner can't play leaves the question asked as it is.
   var screen: MistakeLessonReplay? {
-    guard phase == .answering, let screen = question?.screen, screen.step.kind != .unsupported
+    guard phase == .answering, let screen = question?.screen, screen.step.kind != .unsupported,
+      question?.itemId != plainItemId
     else { return nil }
     return screen
   }
@@ -109,10 +112,13 @@ struct QuestionBlockState: Equatable {
     phase = index >= questions.count ? .finishing : .answering
   }
 
-  mutating func screenDone(isCorrect: Bool) {
+  mutating func screenAnswered(isCorrect: Bool) {
     guard let question else { return }
     answers[question.itemId] = PracticeAnsweredMark(blank: false, isCorrect: isCorrect)
-    next()
+  }
+
+  mutating func screenUnplayable() {
+    plainItemId = question?.itemId
   }
 
   mutating func finish() {

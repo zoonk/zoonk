@@ -128,9 +128,11 @@ struct QuestionBlockView: View {
       } else if let screen = run.state.screen, let itemId = run.question?.itemId {
         BlockScreenView(
           lesson: screen, itemId: itemId, sessionId: sessionId, blockId: run.detail.block.id,
-          segments: run.state.segments, index: run.state.index, onRefresh: onRefresh
-        ) { isCorrect in
-          Task { await run.screenDone(isCorrect: isCorrect) }
+          segments: run.state.segments, index: run.state.index, onRefresh: onRefresh,
+          onAnswered: { run.screenAnswered(isCorrect: $0) },
+          onUnplayable: { run.screenUnplayable() }
+        ) {
+          Task { await run.screenDone() }
         }
         .id(itemId)
       } else {

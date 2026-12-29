@@ -83,6 +83,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   /// they count for nothing here: no score, streak, place or progress.
   public private(set) var openerIds: [String]
   public let hasMap: Bool
+  /// Nil outside a language lesson, whose missed lines come back at its end.
+  public let targetLanguage: String?
   public private(set) var queue: [String]
   public private(set) var position = 0
   public private(set) var phase: Phase
@@ -104,7 +106,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   /// The lesson's screens before the furthest one shown, which stay finished when Previous goes
   /// back over them.
   private var passed: Set<String> = []
-  /// Language answers that already had their one chance to self-correct.
+  /// Language answers that already had their one chance to self-correct, until their screen starts
+  /// over.
   public private(set) var selfCorrected: Set<String> = []
   /// How many parts of a worked example are shown.
   public private(set) var revealed: [String: Int] = [:]
@@ -153,9 +156,10 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
 
   public init(
     lessonId: String, steps lessonSteps: [LessonStep], openers: [LessonStep] = [],
-    hasMap: Bool = false, now: Date = .now
+    hasMap: Bool = false, targetLanguage: String? = nil, now: Date = .now
   ) {
     self.lessonId = lessonId
+    self.targetLanguage = targetLanguage
     steps = Dictionary(
       (lessonSteps + openers).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     lessonOrder = lessonSteps.map(\.id)
@@ -877,7 +881,9 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     let list = Self.leftOutList(notice)
     let recorded = self[keyPath: list]
     let added = ahead.reduce(into: [String]()) { added, id in
-      if !recorded.contains(id), !added.contains(id) { added.append(id) }
+      // Writing that only came back after a miss is already answered.
+      let isAnswered = notice == .writingSkipped && firstVerdicts[id] != nil
+      if !isAnswered, !recorded.contains(id), !added.contains(id) { added.append(id) }
     }
     let earlier = skipRestore.flatMap { self.notice == notice && $0.notice == notice ? $0 : nil }
     let restore = SkipRestore(
@@ -920,9 +926,9 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     phase = .playing
   }
 
-  /// Records a verdict. The first one on a screen is what counts. A missed check or activity comes
-  /// back once at the end of the lesson; a missed language answer the learner built gets one chance
-  /// to self-correct first; during "I know this" a miss ends the quick check instead. A hook's
+  /// Records a verdict. The first one on a screen is what counts. A missed screen comes back once at
+  /// the end of the lesson (`LessonStep.comesBack`); a missed language answer the learner built gets
+  /// one chance to self-correct first; during "I know this" a miss ends the quick check instead. A hook's
   /// guess (`counts: false`) only shows its reveal. A verdict only lands on the screen being
   /// answered: one that comes back after the learner left its screen changes nothing.
   public mutating func resolve(
@@ -943,8 +949,12 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       pendingCheck = nil
     }
 
-    if isFirst, isMiss, step.hasWordBank(answer: answers[stepId]), quickCheck == nil {
-      recordFirstVerdict(stepId, isCorrect: false, attemptId: result.attemptId)
+    if isMiss, step.hasWordBank(answer: answers[stepId]), quickCheck == nil,
+      !selfCorrected.contains(stepId)
+    {
+      if isFirst {
+        recordFirstVerdict(stepId, isCorrect: false, attemptId: result.attemptId)
+      }
       checkFailed = false
       missedTry = result
       phase = .playing
@@ -952,9 +962,12 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       return
     }
 
+    // Tiles put right in place were still missed.
+    let wasMissed = isMiss || selfCorrected.contains(stepId)
     let willRetry =
-      isMiss && quickCheck == nil && step.isRetried && !retried.contains(stepId)
-      && !unavailableStepIds.contains(stepId)
+      wasMissed && quickCheck == nil
+      && step.comesBack(answer: answers[stepId], targetLanguage: targetLanguage)
+      && !retried.contains(stepId) && !unavailableStepIds.contains(stepId)
 
     if isFirst {
       recordFirstVerdict(stepId, isCorrect: result.isCorrect, attemptId: result.attemptId)
@@ -981,8 +994,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   }
 
   /// "I said it right": the server took a wrong spoken take back, wherever the learner is now. It
-  /// counts neither way, as an answer that wasn't checked: its first verdict, its miss and the
-  /// streak it broke go, and the screen stays answered, so the sentence isn't asked again.
+  /// counts neither way, as an answer that wasn't checked: its first verdict, its miss, the streak
+  /// it broke and its return at the end go, and the screen stays answered, so the sentence isn't asked again.
   public mutating func dispute(_ stepId: String, attemptId: String) {
     guard var result = results[stepId], result.attemptId == attemptId, !result.isDisputed else {
       return
@@ -998,6 +1011,9 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       misses.remove(at: miss)
     }
 
+    queue = queue.enumerated().filter { index, id in
+      id != stepId || index <= position || queue.firstIndex(of: id) == index
+    }.map(\.element)
     result.countNeitherWay()
     results[stepId] = result
   }
@@ -1051,7 +1067,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     carriedStepIds = Set(runAnswers.filter { $0.answeredAt < startedAt }.map(\.stepId))
     skipSteps(optionalStepIds)
 
-    let known = runAnswers.adding(held: held).filter { steps[$0.stepId] != nil }
+    let known = runAnswers.adding(held: held, on: steps).filter { steps[$0.stepId] != nil }
 
     if keepsScreen {
       fillUntouched(from: known, workedStepIds: workedStepIds)
@@ -1285,6 +1301,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     results[stepId] = nil
     rounds[stepId, default: 0] += 1
     helped.remove(stepId)
+    selfCorrected.remove(stepId)
     if steps[stepId]?.practice != nil {
       revealed[stepId] = nil
       drafts[stepId] = nil
@@ -1574,7 +1591,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     let kept = lesson.enumerated().filter { index, id in
       index <= lessonPosition || !untouched.contains(id) || lesson.firstIndex(of: id) == index
     }.map(\.element)
-    let missed = missedOnce(in: kept, by: saved)
+    let missed = owedReturns(in: kept, by: saved)
     let owed = missed.filter { id in kept.count { $0 == id } == 1 }
 
     if let check = quickCheck {
@@ -1592,15 +1609,25 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     }
   }
 
-  /// Checks and activities with one try, a miss: each comes back once at the end.
-  private func missedOnce(in queue: [String], by known: [LessonRunAnswer]) -> [String] {
-    queue.reduce(into: [String]()) { missed, id in
-      let tries = known.filter { $0.stepId == id && $0.counts }
-      let isMissedOnce =
-        steps[id]?.isRetried == true && tries.count == 1 && tries.first?.isCorrect == false
-        && (steps[id]?.practice == nil || tries.first?.result.isCorrect != true)
-      if isMissedOnce, !missed.contains(id) { missed.append(id) }
+  /// The missed screens the end of the lesson still has to ask again.
+  private func owedReturns(in queue: [String], by known: [LessonRunAnswer]) -> [String] {
+    queue.reduce(into: [String]()) { owed, id in
+      let answers = known.filter { $0.stepId == id }
+      if steps[id]?.owesReturn(answers, targetLanguage: targetLanguage) == true, !owed.contains(id)
+      {
+        owed.append(id)
+      }
     }
+  }
+
+  /// Tiles the learner missed and left before putting them right.
+  private func unfinishedFix(in known: [LessonRunAnswer]) -> LessonRunAnswer? {
+    guard let last = known.last, last.counts, last.result.checked, !last.isCorrect,
+      let answer = last.answer, steps[last.stepId]?.hasWordBank(answer: answer) == true,
+      known.count(where: { $0.stepId == last.stepId && $0.counts }) == 1,
+      queue.contains(last.stepId)
+    else { return nil }
+    return last
   }
 
   private func answeredTwice(in known: [LessonRunAnswer]) -> Set<String> {
@@ -1621,7 +1648,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   }
 
   /// A lesson the learner comes back to continues where they left off: each screen they answered
-  /// shows their last answer and counts with their first, a check they missed once comes back at
+  /// shows their last answer and counts with their first, a missed one comes back at
   /// the end, and the saved place never skips a question still to answer.
   public mutating func resume(from runAnswers: [LessonRunAnswer], place: LessonPlace? = nil) {
     let place = place.flatMap { steps[$0.stepId] != nil ? $0 : nil }
@@ -1639,7 +1666,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     // A skip's way back would return the learner to where it found them, before they were placed.
     skipRestore = nil
 
-    let missedOnce = missedOnce(in: queue, by: known)
+    let fixing = unfinishedFix(in: known)
+    let owed = owedReturns(in: queue, by: known.filter { $0.stepId != fixing?.stepId })
     let answeredMoreThanOnce = answeredTwice(in: known)
     // A disputed take keeps its screen answered and counts neither way: the first verdict is the
     // first take that counts.
@@ -1648,7 +1676,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       counted.firstIndex { $0.stepId == answer.stepId } == index
     }.map(\.element)
     let lessonLength = queue.count
-    queue += missedOnce
+    queue += owed
     firstVerdicts = Dictionary(
       uniqueKeysWithValues: firstCounted.map { ($0.stepId, $0.isCorrect) })
     firstVerdictAttemptIds = Dictionary(
@@ -1656,7 +1684,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
         first.result.attemptId.map { (first.stepId, $0) }
       })
     answerOrder = firstCounted.map(\.stepId)
-    retried = answeredMoreThanOnce.union(missedOnce)
+    retried = answeredMoreThanOnce.union(owed)
 
     for answer in known {
       restoreAnswer(answer)
@@ -1664,15 +1692,11 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
 
     restoreMarks(place)
     halfDone = place
-    if let last = known.last, last.counts, last.result.checked, !last.isCorrect,
-      let answer = last.answer, steps[last.stepId]?.hasWordBank(answer: answer) == true,
-      counted.count(where: { $0.stepId == last.stepId }) == 1,
-      let index = queue.firstIndex(of: last.stepId)
-    {
-      results[last.stepId] = nil
-      selfCorrected.insert(last.stepId)
+    if let fixing, let index = queue.firstIndex(of: fixing.stepId) {
+      results[fixing.stepId] = nil
+      selfCorrected.insert(fixing.stepId)
       enter(index, now: .now)
-      missedTry = last.result
+      missedTry = fixing.result
       return
     }
 
@@ -1683,7 +1707,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       } ?? queue.count
     let last = queue[..<open].lastIndex { steps[$0]?.isAnswerable == true }
     let target: Int
-    if recovery != nil || (place?.atMap == true && hasMap) {
+    if recovery != nil || place?.round == 1 || (place?.atMap == true && hasMap) {
       target = open
     } else {
       let reached = place.flatMap { queue.firstIndex(of: $0.stepId) } ?? 0
@@ -1726,8 +1750,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     -> LessonPlace?
   {
     if practicingAgain && retry?.draft == nil { return nil }
-    guard quickCheck == nil, !isSecondTry || practiceView != nil,
-      phase != .completed,
+    guard quickCheck == nil, phase != .completed,
       let id = phase == .map ? lessonOrder.last : currentStep?.id,
       let index = lessonOrder.firstIndex(of: id)
     else { return nil }
@@ -1753,6 +1776,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       place.round = isSecondTry ? 1 : 0
       place.view = practicingAgain ? .debrief : keptView
       if place.view == .exercise { place.draft = drafts[id] }
+    } else if isSecondTry, phase != .map {
+      place.round = 1
     }
     return place
   }
@@ -1858,10 +1883,43 @@ extension LessonStep {
     !isRead && kind != .hook
   }
 
-  /// Missed checks and activities come back once at the end of the lesson. On a drawn board the
-  /// learner already put each one right.
-  public var isRetried: Bool {
-    kind == .check || (kind == .activity && drawnBoard == nil)
+  /// Whether a miss brings this screen back once at the end of the lesson, as core decides it:
+  /// checks, activities and every line of a language lesson. On a drawn or a match board the
+  /// learner already put each one right, and a line said while reading it asks nothing new.
+  public func comesBack(answer: LessonAnswer?, targetLanguage: String?) -> Bool {
+    switch content {
+    case .check: true
+    case .activity: drawnBoard == nil
+    case .typedAnswer: targetLanguage != nil
+    case .spokenAnswer(let spoken, _):
+      targetLanguage != nil && (spoken.fromMemory != nil || hasWordBank(answer: answer))
+    case .language(let exercise, _):
+      targetLanguage != nil
+        && [.fillBlank, .listening, .multipleChoice, .reading, .reply, .translation]
+          .contains(exercise.kind)
+    default: false
+    }
+  }
+
+  /// Whether a missed screen hasn't been asked again since, from its answers, oldest first. Tiles
+  /// are first put right in place.
+  private func awaitsReturn(_ tries: [LessonRunAnswer]) -> Bool {
+    guard let first = tries.first, !first.isCorrect else { return false }
+    return tries.count <= (hasWordBank(answer: first.answer) ? 2 : 1)
+  }
+
+  /// `answers`: the ones the run has for this screen, oldest first.
+  func owesReturn(_ answers: [LessonRunAnswer], targetLanguage: String?) -> Bool {
+    let tries = answers.filter { !$0.result.isDisputed }
+    guard let first = tries.first, first.counts, practice == nil || !first.result.isCorrect else {
+      return false
+    }
+    return awaitsReturn(tries) && comesBack(answer: first.answer, targetLanguage: targetLanguage)
+  }
+
+  /// Whether a right answer settled this screen, so the server records no more on it.
+  func isSettled(by tries: [LessonRunAnswer]) -> Bool {
+    tries.contains(where: \.isCorrect) && !awaitsReturn(tries)
   }
 
   public var isExplaining: Bool {

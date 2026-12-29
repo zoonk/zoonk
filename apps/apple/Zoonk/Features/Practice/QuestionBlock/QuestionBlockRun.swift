@@ -160,8 +160,16 @@ final class QuestionBlockRun {
     await open()
   }
 
-  func screenDone(isCorrect: Bool) async {
-    state.screenDone(isCorrect: isCorrect)
+  func screenAnswered(isCorrect: Bool) {
+    state.screenAnswered(isCorrect: isCorrect)
+  }
+
+  func screenUnplayable() {
+    state.screenUnplayable()
+  }
+
+  func screenDone() async {
+    state.next()
     await open()
   }
 

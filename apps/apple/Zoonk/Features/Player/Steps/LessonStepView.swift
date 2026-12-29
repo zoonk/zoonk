@@ -155,6 +155,7 @@ struct LessonStepView: View {
       opensKeyboard: state.notice == nil,
       waitsForPicture: step.isRequiredPictureDrawing(openedAt: store.openedAt),
       isHelped: state.helped.contains(step.id),
+      comesBack: step.id == state.currentStep?.id && state.isSecondTry,
       select: { store.select($0) },
       showLine: { store.usedHint(on: step.id) },
       resolveSpoken: { store.resolveSpoken($0, stepId: step.id) },
@@ -233,6 +234,8 @@ struct LessonStepContext {
   let waitsForPicture: Bool
   /// The learner asked to see the line they were to say from memory.
   var isHelped = false
+  /// The learner missed this screen earlier in the lesson, and it's asked again.
+  var comesBack = false
   let select: @MainActor (LessonAnswer?) -> Void
   var showLine: @MainActor () -> Void = {}
   let resolveSpoken: @MainActor (SpokenAnswerVerdict) -> Void
@@ -638,7 +641,8 @@ private struct SpokenAnswerStepView: View {
   private var mode: SpokenAnswerMode {
     step.spokenAnswerMode(
       canSpeak: recording.input != nil, cantTalk: cantTalk, cantListen: cantListen,
-      answer: context.answer, heard: context.result?.heard) ?? .cantAnswer
+      comesBack: context.comesBack, answer: context.answer, heard: context.result?.heard)
+      ?? .cantAnswer
   }
 
   var body: some View {
@@ -729,7 +733,9 @@ private struct SpokenAnswerStepView: View {
   }
 
   private var answerOption: LessonAnswerOption.Kind? {
-    guard recording.input != nil, mode != .typed, recordInBar?.isChecking != true else {
+    guard recording.input != nil, mode != .typed, recordInBar?.isChecking != true,
+      !context.comesBack
+    else {
       return nil
     }
     return mode == .speak
