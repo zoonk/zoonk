@@ -15,7 +15,7 @@ import { usePlayerInteractionState } from "../../player-context";
 import { LessonContext } from "../_components/lesson-step-text";
 import { type DrawnBoardStep } from "../_utils/drawn-steps";
 import { exerciseDraft } from "../_utils/lesson-place";
-import { useBoardBeat } from "../board-beat";
+import { useBoardBeat, useIsOnBoard } from "../board-beat";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type LessonStepViewProps } from "../steps/lesson-step-view-props";
 import { useCheckWhenAnswered } from "../use-check-when-answered";
@@ -141,9 +141,10 @@ function DrawnBoard({
 
   const [made, setMade] = usePracticeState(BOARD_WORK_KEY, boardProgressSchema, NOTHING_TAPPED);
 
-  const progress = answer
-    ? { ...made, landed: situations.length, tried: [] }
-    : reopenBoard(made, situations.length);
+  const isOnBoard = useIsOnBoard();
+  // Nobody answers there, so its last one has nothing to be asked again for.
+  const kept = isOnBoard ? made : reopenBoard(made, situations.length);
+  const progress = answer ? { ...made, landed: situations.length, tried: [] } : kept;
 
   const { landed, tried } = progress;
   const asked = situations[landed];

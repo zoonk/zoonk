@@ -13,6 +13,7 @@ import { DrawingBoard } from "../../drawings/drawing-board";
 import { type DrawingRun } from "../../drawings/use-drawing-run";
 import { isDrawnDone } from "../_utils/drawn-steps";
 import { useBoardBeat, useIsOnBoard } from "../board-beat";
+import { BoardResult } from "../feedback/board-result";
 import { TryResult } from "../feedback/try-result";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type StepOf } from "../steps/lesson-step-view-props";
@@ -138,7 +139,9 @@ export function DrawnTry({
         </QuestionPages>
       </InteractiveStepLayout>
 
-      {isSaid && answer && (
+      {isOnBoard && <BoardResult {...drawn.works} isShown={stage === "answered"} />}
+
+      {!isOnBoard && isSaid && answer && (
         <TryResult
           isReplaying={stage === "replaying"}
           line={answer.line}

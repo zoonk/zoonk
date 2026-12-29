@@ -3,7 +3,7 @@ import { loadScreensToFinish } from "../../lesson-player/_utils/completion-steps
 import { findCompletionLesson } from "../../lesson-player/_utils/lesson-rows";
 import { getLoadedPlayableLesson } from "../../lesson-player/get-playable-library-lesson";
 import { type PlayableLibraryLesson } from "../../lesson-player/playable-lesson";
-import { toAskedQuestion } from "./asked-question";
+import { listAskedQuestions } from "./asked-question";
 import { type AssignmentContent } from "./assignment-content";
 import { playsInSchool } from "./plays-in-school";
 
@@ -36,7 +36,7 @@ export async function loadGivenLesson({
 
 /** What the lesson's questions say on the day it's given. */
 export function toLessonContent(lesson: PlayableLibraryLesson): AssignmentContent<"lesson"> {
-  return { questions: lesson.steps.flatMap((step) => toAskedQuestion(step) ?? []) };
+  return { questions: lesson.steps.flatMap((step) => listAskedQuestions(step)) };
 }
 
 /** The version's screens as they're saved, which a place in the lesson is checked against. */

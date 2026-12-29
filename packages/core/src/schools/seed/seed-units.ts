@@ -24,6 +24,25 @@ const proofsSchema = z.array(
   }),
 );
 
+const iconSchema = z.object({ name: z.string(), smallUrl: z.string().nullable(), url: z.string() });
+
+/** A lesson's drawing, with the library's pictures on it by the names its program calls them. */
+const drawingSchema = z.object({
+  book: z.record(z.string(), z.unknown()),
+  icons: z.record(z.string(), iconSchema),
+  id: z.string(),
+  model: z.string(),
+  parts: z.looseObject({}),
+  program: z.string(),
+  promptVersion: z.string(),
+  words: z.looseObject({}),
+});
+
+/** Its icons by name, since the library keeps each under an id of its own. */
+const summarySchema = z.looseObject({
+  ideas: z.array(z.looseObject({ iconId: z.string().optional() })),
+});
+
 const stepSchema = z.object({
   content: z.record(z.string(), z.unknown()),
   contractVersion: z.int(),
@@ -34,15 +53,17 @@ const stepSchema = z.object({
 const lessonSchema = z.object({
   canDo: z.string(),
   description: z.string(),
+  drawing: drawingSchema.nullish(),
   minutes: z.int(),
   proofs: proofsSchema,
   skills: z.array(z.int()),
   status: z.enum(["ready", "stopped"]),
   steps: z.array(stepSchema),
+  summary: summarySchema.nullish(),
   title: z.string(),
 });
 
-/** What the writer made once, kept as it came out. A lesson's pictures stayed behind, and the questions that need them. */
+/** What the writer made once, kept as it came out. */
 const unitSchema = z.object({
   itemSkills: z.array(z.object({ code: z.string(), skills: z.array(z.int()) })),
   lessons: z.array(lessonSchema),
@@ -72,6 +93,78 @@ const toId = (...parts: string[]) => seededId("school-unit", ...parts);
 
 const toSlug = (words: string) => normalizeString(words).replaceAll(/[^a-z0-9]+/gu, "-");
 
+/** The library's own pictures, which production drew once. Returns their ids by name. */
+async function seedIcons({ lessons }: SeedUnit): Promise<ReadonlyMap<string, string>> {
+  const icons = new Map(
+    lessons
+      .flatMap(({ drawing }) => Object.values(drawing?.icons ?? {}))
+      .map((icon) => [icon.name, icon]),
+  );
+
+  if (icons.size === 0) {
+    return new Map();
+  }
+
+  await db
+    .insert(tables.lessonIcons)
+    .values(
+      [...icons.values()].map((icon) => ({
+        ...icon,
+        description: icon.name,
+        generatedAt: new Date(),
+        runId: "seed",
+        status: "completed" as const,
+        styleVersion: 1,
+      })),
+    )
+    .onConflictDoNothing();
+
+  const rows = await db.query.lessonIcons.findMany({
+    columns: { id: true, name: true },
+    where: { name: { in: [...icons.keys()] } },
+  });
+
+  return new Map(rows.map(({ id, name }) => [name, id]));
+}
+
+function withIcons(summary: z.output<typeof summarySchema>, iconIds: ReadonlyMap<string, string>) {
+  return toJson({
+    ...summary,
+    ideas: summary.ideas.map(({ iconId, ...idea }) => ({
+      ...idea,
+      ...(iconId && { iconId: iconIds.get(iconId) }),
+    })),
+  });
+}
+
+function toDrawingRow({
+  drawing: { book, icons, parts, words, ...drawing },
+  iconIds,
+  lessonId,
+  provenance: { generatedAt, runId },
+}: {
+  drawing: NonNullable<SeedUnit["lessons"][number]["drawing"]>;
+  iconIds: ReadonlyMap<string, string>;
+  lessonId: string;
+  provenance: { generatedAt: Date; runId: string };
+}) {
+  const used = Object.entries(icons).flatMap(([called, { name }]): [string, string][] => {
+    const id = iconIds.get(name);
+    return id ? [[called, id]] : [];
+  });
+
+  return {
+    ...drawing,
+    book: toJson(book),
+    generatedAt,
+    icons: toJson(Object.fromEntries(used)),
+    lessonId,
+    parts: toJson(parts),
+    runId,
+    words: toJson(words),
+  };
+}
+
 export async function writeSeedLessons({
   course,
   file,
@@ -90,6 +183,7 @@ export async function writeSeedLessons({
   const chapterId = toId("chapter", file);
   const skillId = (index: number) => toId("skill", unit.skills[index] ?? "");
   const lessonId = (index: number) => toId("lesson", file, String(index));
+  const iconIds = await seedIcons(unit);
 
   const { id: organizationId } = foundRow(
     await db.query.organizations.findFirst({ where: { slug: AI_ORG_SLUG } }),
@@ -174,6 +268,7 @@ export async function writeSeedLessons({
         slug: toSlug(lesson.title),
         specStatus: "completed" as const,
         stage,
+        ...(lesson.summary && { summary: withIcons(lesson.summary, iconIds) }),
         title: lesson.title,
       })),
     )
@@ -194,6 +289,14 @@ export async function writeSeedLessons({
       ),
     )
     .onConflictDoNothing();
+
+  const drawings = unit.lessons.flatMap(({ drawing }, index) =>
+    drawing ? [toDrawingRow({ drawing, iconIds, lessonId: lessonId(index), provenance })] : [],
+  );
+
+  if (drawings.length > 0) {
+    await db.insert(tables.lessonDrawings).values(drawings).onConflictDoNothing();
+  }
 
   await db
     .insert(tables.steps)

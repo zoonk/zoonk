@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getStepQuestion } from "../../lesson-player/_utils/step-question";
 import { getStepSampleAnswer } from "../../lesson-player/_utils/step-sample-answer";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
+import { listSituationQuestions } from "./situation-questions";
 
 /** A lesson's question as it reads: what a teacher sees beside each answer to it. */
 export const askedQuestionSchema = z.object({
@@ -27,8 +28,7 @@ function getOptions(step: PlayableLibraryStep): string[] {
     : [];
 }
 
-/** Null for a screen that asks nothing. */
-export function toAskedQuestion(step: PlayableLibraryStep): AskedQuestion | null {
+function toAskedQuestion(step: PlayableLibraryStep): AskedQuestion | null {
   const question = getStepQuestion(step);
 
   return question
@@ -40,4 +40,16 @@ export function toAskedQuestion(step: PlayableLibraryStep): AskedQuestion | null
         question,
       }
     : null;
+}
+
+/** What a screen asks, one by one. None for a screen that asks nothing. */
+export function listAskedQuestions(step: PlayableLibraryStep): AskedQuestion[] {
+  const situations = listSituationQuestions(step);
+
+  if (situations) {
+    return situations.map(({ groupId: _group, situationId: _situation, ...question }) => question);
+  }
+
+  const question = toAskedQuestion(step);
+  return question ? [question] : [];
 }

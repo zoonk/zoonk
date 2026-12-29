@@ -34,8 +34,8 @@ A lesson teaches **one idea on one drawing, or on one tool**: the learner watche
 
 `made` says how the lesson can be taught:
 
-- `drawing`: for almost everything. A cause and what comes out of it, a rule and the cases it decides, parts and what each one does, moments in time, places, amounts, how a word or a sentence works, an argument, a picture and how it's built.
-- `tool`: only when doing it means one of these, so a drawing would leave the skill out: hearing or playing music, saying something out loud, writing a text of their own, writing or running code or a query, drawing by hand, or following the screens of a real program or product.
+- `drawing`: for almost everything. A cause and what comes out of it, a rule and the cases it decides, parts and what each one does, moments in time, places, amounts, how a word or a sentence works, an argument, a picture and how it's built.{{#single}} A spreadsheet, a map app or another program the subject uses is drawn too: its cells, what goes in them and what comes out.{{/single}}
+- `tool`: only when doing it means one of these, so a drawing would leave the skill out: hearing or playing music, saying something out loud, writing a text of their own, writing or running code or a query, {{^single}}drawing by hand, or following the screens of a real program or product{{/single}}{{#single}}or drawing by hand{{/single}}.
 
 It's the same for every lesson you return.
 

@@ -3,6 +3,7 @@ import { type Work, type WorkAnswer, asc, sql } from "@zoonk/db";
 import { refuse } from "../access/define-school-capability";
 import { type ReadsOf } from "../access/in-schools";
 import { readAssignment } from "./read-assignment";
+import { joinSituations } from "./situation-answers";
 
 type WorkDb = ReadsOf<"assignments" | "workAnswers" | "works">;
 
@@ -60,7 +61,7 @@ export async function holdLessonWork(db: WorkDb, workId: string): Promise<HeldWo
     where: { workId },
   });
 
-  return { answers, assignment: { id, lessonId, version }, work };
+  return { answers: joinSituations(answers), assignment: { id, lessonId, version }, work };
 }
 
 /** The same, only when it's the lesson and version the screens on their device were read from. */

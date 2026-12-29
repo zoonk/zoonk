@@ -268,7 +268,9 @@ export function HeardScreen({
           style={pictureBoxStyle(DRAWN_PICTURE_SIZE.scene)}
         >
           <HeardPicture className="max-h-full w-full" image={image} loading="eager" priority />
-          {count && <CountedThings count={count} key={turn} onSay={voice.say} />}
+          {count && (
+            <CountedThings count={count} key={turn} onSay={voice.say} showsHand={turn === 0} />
+          )}
         </div>
       )}
       <div className="flex w-full min-w-0 flex-col items-center gap-5 sm:gap-6 [@media(max-height:30rem)]:flex-1 [@media(max-height:30rem)]:gap-3">

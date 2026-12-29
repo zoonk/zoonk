@@ -5,7 +5,7 @@ import { playableStepInclude } from "../../lesson-player/_utils/lesson-rows";
 import { loadPlayableSteps } from "../../lesson-player/_utils/load-playable-steps";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
 import { workInSchool } from "../access/work-in-school";
-import { toAskedQuestion } from "../work/asked-question";
+import { listAskedQuestions } from "../work/asked-question";
 import { pinLesson } from "../work/give-lesson";
 import { toJson } from "../work/to-json";
 import { seededClassId, seededId, seededPersonId, seededSubjectId } from "./seeded-ids";
@@ -65,7 +65,7 @@ export async function giveSeedLesson({
       .values({
         classId,
         classSubjectId,
-        content: toJson({ questions: steps.flatMap((step) => toAskedQuestion(step) ?? []) }),
+        content: toJson({ questions: steps.flatMap((step) => listAskedQuestions(step)) }),
         givenById: seededPersonId(key, teacher),
         id: seededId(key, "assignment", name),
         kind: "lesson",

@@ -10,6 +10,7 @@ import {
 import { type GivenScreens } from "./given-lesson";
 import { holdGivenLesson } from "./hold-work";
 import { type LessonAnswerRow, isScored } from "./lesson-answers";
+import { readSavedAnswer } from "./saved-answer";
 import { toJson } from "./to-json";
 import { type WorkPlace, readWorkPlace, toSavedPlace } from "./work-place";
 
@@ -84,7 +85,11 @@ export function tallyLessonTry({
   const tally = tallyCompletion({
     attempts: answers
       .filter((answer) => isScored(answer))
-      .map((answer) => ({ isCorrect: answer.verdict === "right", stepId: answer.questionKey })),
+      .map((answer) => ({
+        isCorrect: answer.verdict === "right",
+        score: readSavedAnswer(answer.answer).score,
+        stepId: answer.questionKey,
+      })),
     completedStepIds: new Set(
       answers.filter((answer) => !isScored(answer)).map((answer) => answer.questionKey),
     ),

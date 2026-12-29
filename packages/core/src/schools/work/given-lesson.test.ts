@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { activityContentFixtures } from "@zoonk/testing/fixtures/activity-contents";
 import { lessonSkillFixture, libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { playableStepContent } from "@zoonk/testing/fixtures/playable-step-contents";
@@ -29,6 +30,29 @@ import { decideAnswer } from "./record-answers";
 const RIGHT: LessonStepAnswer = { kind: "check", optionId: "likely" };
 const WRONG: LessonStepAnswer = { kind: "check", optionId: "size" };
 const { check } = playableStepContent;
+const { categorize } = activityContentFixtures;
+
+/** The last question of a lesson on one drawing: three things, one after another. */
+const SORT = {
+  ...categorize,
+  fields: {
+    ...categorize.fields,
+    drawn: {
+      asks: categorize.fields.items.map(({ id }) => ({
+        ask: "Where does it go?",
+        icon: "ball",
+        itemId: id,
+      })),
+      drawing: "0199d000-0000-7000-8000-0000000000aa",
+      endings: categorize.fields.groups.map(({ id }, place) => ({
+        groupId: id,
+        part: { height: 60, width: 80, x: 0, y: 0 },
+        place,
+      })),
+      kind: "endings" as const,
+    },
+  },
+};
 
 type SchoolClass = Awaited<ReturnType<typeof schoolClassFixture>>;
 
@@ -248,6 +272,56 @@ describe("a lesson given to a student", () => {
     const work = await readWork(schoolClass, one.work.id);
 
     expect(work.answers.map((answer) => answer.verdict)).toStrictEqual(["right"]);
+  });
+
+  it("counts one thing missed in a lesson's last question as one, and gives the whole answer back", async () => {
+    const { lesson, schoolClass, stepOf } = await setUpLesson([
+      { content: SORT, kind: "activity" },
+    ]);
+
+    const given = await giveLesson(schoolClass, { lessonId: lesson.id });
+    const { work } = await startAs(schoolClass, given);
+    const [missed, ...rest] = categorize.fields.items;
+    const other = categorize.fields.groups.find(({ id }) => id !== missed?.groupId);
+
+    if (!missed || !other) {
+      throw new Error("Expected two groups to sort into.");
+    }
+
+    const pairs = {
+      [missed.id]: other.id,
+      ...Object.fromEntries(rest.map(({ groupId, id }) => [id, groupId])),
+    };
+
+    const answer: LessonStepAnswer = { answer: { kind: "assignment", pairs }, kind: "activity" };
+
+    const press = {
+      answer,
+      attemptId: randomUUID(),
+      stepId: stepOf("activity").id,
+      workId: work.id,
+    };
+
+    const said = await answerAs(schoolClass, press);
+
+    await expect(answerAs(schoolClass, press)).resolves.toStrictEqual(said);
+
+    // The tablet closes and opens again before the end.
+    await expect(startAs(schoolClass, given)).resolves.toMatchObject({
+      run: { answers: [{ answer, isCorrect: false, stepId: press.stepId }] },
+    });
+
+    await expect(finishAs(schoolClass, given, { workId: work.id })).resolves.toMatchObject({
+      finished: { right: rest.length, wrong: 1 },
+      status: "finished",
+    });
+
+    const { answers } = await readWork(schoolClass, work.id);
+
+    expect(answers.map(({ verdict }) => verdict).toSorted()).toStrictEqual([
+      ...rest.map(() => "right"),
+      "wrong",
+    ]);
   });
 
   it("takes no answer after the lesson is done, and gives the same end twice", async () => {

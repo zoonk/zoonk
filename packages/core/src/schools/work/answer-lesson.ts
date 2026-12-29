@@ -28,7 +28,7 @@ import {
   lessonStepCheckResultSchema,
 } from "../../lesson-player/contract";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
-import { toAskedQuestion } from "./asked-question";
+import { listAskedQuestions } from "./asked-question";
 import {
   type LessonAnswerRow,
   type ReadsNext,
@@ -39,13 +39,15 @@ import {
 } from "./lesson-answers";
 import { playsInSchool } from "./plays-in-school";
 import { type AnswerToRecord } from "./record-answers";
+import { keepSituations, splitSituations } from "./situation-answers";
 import { toJson } from "./to-json";
 import { type WorkPlace } from "./work-place";
 
 /** An answer as it's kept, whose it is aside. */
-type AnswerToKeep = Omit<AnswerToRecord, "markedById" | "points" | "round" | "via" | "work"> & {
-  round: number;
-};
+export type AnswerToKeep = Omit<
+  AnswerToRecord,
+  "markedById" | "points" | "round" | "via" | "work"
+> & { round: number };
 
 /** One try at a lesson, held until the transaction ends: a student's work, or a teacher's own training. */
 export type LessonTry = {
@@ -193,16 +195,9 @@ function keep(
 ): Promise<boolean> {
   const { row } = screen;
   const { given, words } = splitWords({ answer, step });
+  const [asked] = listAskedQuestions(step);
 
-  const question = toAskedQuestion(step) ?? {
-    correctAnswer: null,
-    format: step.kind,
-    id: step.id,
-    options: [],
-    question: "",
-  };
-
-  return held.keepAnswer({
+  const kept = {
     answer: {
       durationMs: input.durationMs,
       expectedDurationMs: EXPECTED_ANSWER_MS[getAnsweredKind({ answer, kind: row.kind })],
@@ -213,7 +208,13 @@ function keep(
       usedHelp: input.usedHelp ?? false,
     },
     answeredAt: receivedAt,
-    question,
+    question: asked ?? {
+      correctAnswer: null,
+      format: step.kind,
+      id: step.id,
+      options: [],
+      question: "",
+    },
     round: Math.max(0, ...earlier.map((other) => other.round)) + 1,
     skillId: getAnswerSkillId({
       lessonSkillIds: row.lesson.skills.map((skill) => skill.skillId),
@@ -222,7 +223,10 @@ function keep(
     submissionId: input.attemptId,
     verdict: decided,
     words,
-  });
+  };
+
+  const answers = splitSituations({ answer, step, submissionId: input.attemptId });
+  return answers ? keepSituations({ answers, held, kept, step }) : held.keepAnswer(kept);
 }
 
 /** A practice's unsent work goes once it's sent, and the screen opens on what came of it. */

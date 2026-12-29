@@ -18,6 +18,8 @@ const savedAnswerSchema = z.object({
   picture: z.string().optional(),
   /** Partial credit, from 0 to 1. */
   score: z.number().nullable(),
+  /** The lesson's screen it was given on, when that screen asks several things and this is one of them. */
+  screen: z.string().optional(),
   /** A test's answers measure. They don't teach. */
   teaches: z.boolean(),
   usedHelp: z.boolean(),

@@ -14,6 +14,7 @@ import { type GivenScreens } from "./given-lesson";
 import { getWorkSeed, holdLessonWork } from "./hold-work";
 import { type LessonAnswerRow, type ReadsNext, restoreWorkAnswers } from "./lesson-answers";
 import { findOpenTry, openTry } from "./open-try";
+import { joinSituations } from "./situation-answers";
 import { toJson } from "./to-json";
 import { type WorkPlace, readWorkPlace, toSavedPlace } from "./work-place";
 
@@ -99,7 +100,7 @@ export async function readGivenLesson({
       })
     : [];
 
-  return { answers, round: next, work: latest };
+  return { answers: joinSituations(answers), round: next, work: latest };
 }
 
 /** The lesson's screens as one try shows them, with nothing a private screen keeps to itself. */

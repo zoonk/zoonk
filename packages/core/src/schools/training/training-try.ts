@@ -7,6 +7,7 @@ import { seal, unseal } from "../access/seal";
 import { type LessonTry } from "../work/answer-lesson";
 import { type LessonAnswerRow } from "../work/lesson-answers";
 import { sealWords } from "../work/own-words";
+import { joinSituations } from "../work/situation-answers";
 import { toJson } from "../work/to-json";
 import { type WorkPlace, readWorkPlace, toSavedPlace } from "../work/work-place";
 
@@ -30,7 +31,9 @@ export function readOpenTraining(row: Pick<TrainingLesson, "place" | "startedAt"
   const sealed = savedAnswersSchema.safeParse(row.place).data?.answers;
 
   return {
-    answers: sealed ? z.array(answerRowSchema).parse(JSON.parse(unseal(sealed))) : [],
+    answers: sealed
+      ? joinSituations(z.array(answerRowSchema).parse(JSON.parse(unseal(sealed))))
+      : [],
     sitting: readWorkPlace(row),
   };
 }

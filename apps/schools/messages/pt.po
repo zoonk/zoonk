@@ -9526,13 +9526,6 @@ msgid "Listen again"
 msgstr "Ouvir de novo"
 
 #: src/components/room/class-steps.tsx
-#: src/components/room/room-cards-screen.tsx
-#: src/components/room/room-screen.tsx
-msgctxt "yvhcdb"
-msgid "Show the answer"
-msgstr "Mostrar a resposta"
-
-#: src/components/room/class-steps.tsx
 #: src/components/room/room-screen.tsx
 msgctxt "fGb8JG"
 msgid "Leave the big screen"
@@ -9653,6 +9646,13 @@ msgstr "Escolha um aluno"
 msgctxt "dwXxfI"
 msgid "Save the answers"
 msgstr "Salvar as respostas"
+
+#: src/components/room/room-cards-screen.tsx
+#: src/components/room/room-screen.tsx
+#: src/components/room/show-lesson.tsx
+msgctxt "yvhcdb"
+msgid "Show the answer"
+msgstr "Mostrar a resposta"
 
 #. [button] Asks a class more questions.
 #: src/components/room/room-end.tsx
