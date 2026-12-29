@@ -1,6 +1,5 @@
 import "server-only";
 import { type Goal, type Step, type StepKind, and, db, eq, matching, sql, tables } from "@zoonk/db";
-import { getString } from "@zoonk/utils/json";
 import { countWords } from "@zoonk/utils/string";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { LESSON_RUN_KINDS, findCountedGoals } from "../../lesson-player/_utils/lesson-runs";
@@ -54,8 +53,9 @@ function readLine({ content, kind, sentence, word }: LineRow): FoundLine | null 
     case "translation":
       return word ? { forms: ["choose"], text: word } : null;
     case "typedAnswer": {
-      const text = getString(content, "sampleAnswer") ?? "";
-      return { forms: countWords(text) <= MAX_WRITTEN ? ["write"] : [], text };
+      const typed = safeParseStepContent("typedAnswer", content);
+      const text = typed.success ? typed.data.sampleAnswer : "";
+      return text && countWords(text) <= MAX_WRITTEN ? { forms: ["write"], text } : null;
     }
     case "spokenAnswer":
       // Only a sentence has the tiles a learner who can't talk builds it from.

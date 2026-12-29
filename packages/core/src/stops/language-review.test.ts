@@ -25,6 +25,8 @@ const LESSONS = [
   nounLesson(["desk", "armário"]),
   nounLesson(["lamp", "abajur"]),
   nounLesson(["chair", "assento"]),
+  nounLesson(["clock", "relógio"]),
+  nounLesson(["shelf", "estante"]),
 ];
 
 const YESTERDAY = new Date(PATH_NOW.getTime() - MS_PER_DAY);
@@ -172,6 +174,42 @@ describe("a language Review", () => {
     await expect(finishStudyBlock({ ...ids, input: {} })).resolves.toMatchObject({
       completion: { correct: 9, total: 10 },
     });
+  });
+
+  it("brings the words of a line the learner looked at back tomorrow, even when they build it right", async () => {
+    freezeClock(PATH_NOW);
+    const { goal } = await studiedLanguage(LESSONS);
+    const { ids, screens } = await openedNextBlock(goal.id);
+    const covered = screens.filter(({ lesson }) => lesson.step.kind === "spokenAnswer").slice(0, 2);
+
+    for (const [index, { itemId, lesson }] of covered.entries()) {
+      // oxlint-disable-next-line no-await-in-loop -- One answer at a time, as a learner gives them.
+      await answerBlockScreen({
+        ...ids,
+        input: {
+          answer: rightAnswer({ builds: true, itemId, lesson, skillId: "" }),
+          durationMs: 4000,
+          itemId,
+          timeZone: PATH_ZONE,
+          usedHelp: index === 0,
+        },
+      });
+    }
+
+    const moved = await db.query.learnerWords.findMany({
+      where: { recalledOn: { eq: PATH_TODAY }, userId: goal.userId },
+    });
+
+    const daysUntilDue = covered.map(({ lesson: { step } }) =>
+      moved
+        .filter(
+          ({ text }) =>
+            step.kind === "spokenAnswer" && step.content.targetText.toLowerCase().includes(text),
+        )
+        .map(({ dueOn }) => ((dueOn?.getTime() ?? 0) - PATH_TODAY.getTime()) / MS_PER_DAY),
+    );
+
+    expect(daysUntilDue).toStrictEqual([[1], [3]]);
   });
 
   it("waits while the lessons can't fill it", async () => {

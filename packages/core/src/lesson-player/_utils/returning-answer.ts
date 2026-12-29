@@ -46,7 +46,14 @@ export async function toReturningAnswer({
     verdict,
   });
 
-  const line = toLineRecall({ answer, isCorrect, language: targetLanguage, spelling, step });
+  const line = toLineRecall({
+    answer,
+    isCorrect,
+    language: targetLanguage,
+    looked: usedHelp,
+    spelling,
+    step,
+  });
 
   const learnedIds = line
     ? []

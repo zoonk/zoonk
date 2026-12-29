@@ -3,19 +3,15 @@ import { type Goal, db } from "@zoonk/db";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { loadReturningLines } from "../../language/words/load-returning-lines";
 import { loadReturningScreens } from "../../language/words/load-returning-screens";
-import {
-  type ReturningLine,
-  orderReviewWords,
-  pickReturningLines,
-} from "../../language/words/pick-returning-lines";
+import { orderReviewWords } from "../../language/words/pick-returning-lines";
 import { type BlockScreen } from "../../sessions/block-payload";
 import { type PathFacts } from "./path-facts";
 
 /** A word comes up twice at most, each time in another kind of screen. */
 const TIMES_EACH = 2;
 
-/** The lines a language Review of the day brings back, fewer than `count` when there aren't enough. */
-export async function pickReviewLines({
+/** The screens a language Review of the day plays, fewer than `count` when there aren't enough. */
+export async function loadReviewScreens({
   count,
   facts: { timeZone, today },
   goal,
@@ -23,7 +19,7 @@ export async function pickReviewLines({
   count: number;
   facts: PathFacts;
   goal: Goal;
-}): Promise<ReturningLine[]> {
+}): Promise<Omit<BlockScreen, "itemId">[]> {
   const { language, organizationId, targetLanguage, userId } = goal;
 
   if (goal.kind !== "language" || !targetLanguage) {
@@ -45,29 +41,29 @@ export async function pickReviewLines({
     words,
   });
 
-  return pickReturningLines({
+  const screens = await loadReturningScreens({
     count,
     lines,
     seed: `review:${goal.id}:${today.toISOString()}`,
     timesEach: TIMES_EACH,
+    userId,
     words,
   });
+
+  return screens.map(({ builds, lesson, skillId }) => ({
+    ...(builds && { builds }),
+    lesson,
+    skillId,
+  }));
 }
 
-/** The picked lines' screens, each in the place of one of the block's questions. */
-export async function toBlockScreens({
-  itemIds,
-  lines,
-  userId,
-}: {
-  itemIds: readonly string[];
-  lines: readonly ReturningLine[];
-  userId: string;
-}): Promise<BlockScreen[]> {
-  const screens = await loadReturningScreens({ lines, seed: "", userId });
-
-  return screens.flatMap(({ builds, lesson, skillId }, index) => {
-    const itemId = itemIds[index];
-    return itemId ? [{ ...(builds && { builds }), itemId, lesson, skillId }] : [];
+/** Each screen in the place of one of the block's questions. */
+export function takePlaces(
+  itemIds: readonly string[],
+  screens: readonly Omit<BlockScreen, "itemId">[],
+): BlockScreen[] {
+  return itemIds.flatMap((itemId, index) => {
+    const screen = screens[index];
+    return screen ? [{ ...screen, itemId }] : [];
   });
 }

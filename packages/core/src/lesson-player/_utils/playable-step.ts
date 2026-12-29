@@ -1,4 +1,3 @@
-import { definitionNamesWord } from "@zoonk/ai/tasks/language/language-lesson-rules";
 import { type CourseLevel, type Step, type StepKind } from "@zoonk/db";
 import { getActivityAnswerRules } from "../../library/activities/activity-answers";
 import { getExploreExpected } from "../../library/activities/activity-expected";
@@ -10,7 +9,6 @@ import { type ExerciseKind, isExerciseKind } from "../../player/contracts/exerci
 import {
   type ExerciseResources,
   type SerializedStep,
-  readsItself,
   serializeExerciseSteps,
 } from "../../player/contracts/prepare-lesson-data";
 import {
@@ -27,6 +25,7 @@ import {
 import { withLinesFromMemory } from "./lines-met";
 import { reportUnplayableStep } from "./report-unplayable-step";
 import { getScreenPictures } from "./screen-pictures";
+import { showsOwnAnswer } from "./shows-own-answer";
 import { type CitedRow, getStepCitation, markExplanationsNotInMaterial } from "./step-citation";
 
 export type ScreenRow = Omit<Step, "marks" | "stagedItem"> &
@@ -169,41 +168,6 @@ function toTeachingStep({
       return buildTeachingStep("workedExample", row);
     default:
       return null;
-  }
-}
-
-type ExerciseText = {
-  kind: ExerciseKind;
-  /** The lesson is in the learner's own language (see `isSameLanguage`). */
-  sameLanguage: boolean;
-  sentence: ExerciseResources["lessonSentences"][number] | null;
-  word: ExerciseResources["lessonWords"][number] | null;
-};
-
-function showsOwnAnswer({ kind, sameLanguage, sentence, word }: ExerciseText): boolean {
-  const namesItself = word
-    ? definitionNamesWord({ definition: word.translation, word: word.word })
-    : false;
-
-  const showsItself = sentence ? readsItself(sentence) : false;
-
-  switch (kind) {
-    case "vocabulary":
-      return sameLanguage && namesItself;
-    case "translation":
-      return namesItself;
-    case "reading":
-      return showsItself;
-    case "listening":
-      return showsItself && !sentence?.audioUrl;
-    case "alphabet":
-    case "fillBlank":
-    case "matchColumns":
-    case "reply":
-    case "multipleChoice":
-      return false;
-    default:
-      return false;
   }
 }
 
