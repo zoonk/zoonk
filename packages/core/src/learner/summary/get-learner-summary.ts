@@ -87,6 +87,7 @@ function toSummaryNext(next: GoalAgenda | null): LearnerSummaryNext | null {
 
   return stop
     ? {
+        ...(stop.easier && { easier: true }),
         key: stop.key,
         kind: stop.kind,
         minutes: stop.minutes,

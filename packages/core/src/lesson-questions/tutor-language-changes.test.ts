@@ -109,7 +109,7 @@ describe("a language learner's requests to their buddy", () => {
 
     const { nextKey, review } = await readNext(goal.id);
 
-    expect(review).toMatchObject({ key: nextKey, kind: "review", status: "todo" });
+    expect(review).toMatchObject({ easier: true, key: nextKey, kind: "review", status: "todo" });
 
     const { opening } = await startedStop({ goalId: goal.id, stopKey: nextKey ?? "" });
 

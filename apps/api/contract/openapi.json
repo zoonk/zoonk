@@ -56475,6 +56475,10 @@
         "description": "The active goal's next stop, as `GET /goals/{goalId}/next` names it; null without an active goal or while it has no stop to start",
         "type": "object",
         "properties": {
+          "easier": {
+            "description": "On the review the learner asked for when lessons felt too hard, which only goes back over their current chapter. Absent on every other stop",
+            "type": "boolean"
+          },
           "key": {
             "type": "string",
             "minLength": 1,
@@ -77097,6 +77101,10 @@
               "stage"
             ]
           },
+          "easier": {
+            "description": "On the review the learner asked for when lessons felt too hard, which only goes back over their current chapter. Absent on every other stop",
+            "type": "boolean"
+          },
           "fullPaper": {
             "type": "boolean",
             "description": "A mock with the exam's real paper and clock; false for other stops"
@@ -77360,6 +77368,10 @@
               "block",
               "stage"
             ]
+          },
+          "easier": {
+            "description": "On the review the learner asked for when lessons felt too hard, which only goes back over their current chapter. Absent on every other stop",
+            "type": "boolean"
           },
           "fullPaper": {
             "type": "boolean",
@@ -80610,6 +80622,10 @@
                 "$ref": "#/components/schemas/StudyCheckpoint"
               }
             ]
+          },
+          "easier": {
+            "description": "A review the learner asked for when lessons felt too hard, as its stop's `easier`. Absent otherwise",
+            "type": "boolean"
           },
           "estimatedBrainPower": {
             "type": "integer",

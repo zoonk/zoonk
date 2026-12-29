@@ -109,7 +109,10 @@ export type LearnerSummaryPlaces = {
 };
 
 /** The active goal's next stop as Today shows it, with what starting it takes. */
-export type LearnerSummaryNext = Pick<GoalStop, "key" | "kind" | "minutes" | "number" | "title">;
+export type LearnerSummaryNext = Pick<
+  GoalStop,
+  "easier" | "key" | "kind" | "minutes" | "number" | "title"
+>;
 
 type LearnerSummaryAnalytics = {
   disabled: boolean;

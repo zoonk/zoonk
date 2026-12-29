@@ -292,6 +292,8 @@ struct GoalStop: OmittableAPIContent, Hashable, Identifiable, Sendable {
   let canSkip: Bool
   /// A call's: who the learner talks to, once its situation is written.
   var characterName: String?
+  /// The review they asked for when lessons felt too hard.
+  var easier: Bool?
   let fullPaper: Bool
   /// Core's answer to whether the lesson cap holds it: one already started, from the Library
   /// too, never is.
