@@ -1,16 +1,15 @@
 import "server-only";
 import { db, foundRow } from "@zoonk/db";
-import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getBrandActor } from "../_utils/brand-actor";
 import { type PublishAnswer } from "../changes/publish-answer";
-import { publishSeenEdits } from "../changes/publish-edits";
+import { publishEdits } from "../changes/publish-edits";
 
-/** The page's own fields, and the name of each group of courses by the group's id. */
-const fieldsSchema = z.partialRecord(
-  z.union([z.enum(["color", "example", "line", "name"]), uuidSchema()]),
-  z.string().nullable(),
-);
+const words = z.string().nullable();
+
+const fieldsSchema = z
+  .strictObject({ color: words, line: words, links: z.array(z.string()).nullable(), name: words })
+  .partial();
 
 /** The change engine checks each value; this only keeps out what isn't one of the page's fields. */
 const editSchema = z.strictObject({ language: z.string(), set: fieldsSchema, was: fieldsSchema });
@@ -18,11 +17,11 @@ const editSchema = z.strictObject({ language: z.string(), set: fieldsSchema, was
 type Fields = z.infer<typeof fieldsSchema>;
 
 /** What a field of the form is in the row it belongs to. */
-type FormField = { id: string; key: string; model: string; name: string };
+type FormField = { id: string; model: string; name: keyof Fields };
 
 function pick(values: Fields, row: readonly FormField[]): Fields {
   return Object.fromEntries(
-    row.flatMap(({ key, name }) => (values[name] === undefined ? [] : [[key, values[name]]])),
+    row.flatMap(({ name }) => (values[name] === undefined ? [] : [[name, values[name]]])),
   );
 }
 
@@ -61,21 +60,17 @@ export async function publishBrandPage({
     }),
   ]);
 
-  const toField = (name: string): FormField => {
-    switch (name) {
-      case "name":
-        return { id, key: name, model: "Organization", name };
-      case "color":
-        return { id: site.id, key: name, model: "BrandSite", name };
-      case "example":
-      case "line":
-        return { id: page?.id ?? id, key: name, model: "BrandPage", name };
-      default:
-        return { id: name, key: language, model: "AcademyShelf", name };
-    }
+  const rows = {
+    color: { id: site.id, model: "BrandSite" },
+    line: { id: page?.id ?? id, model: "BrandPage" },
+    links: { id, model: "Organization" },
+    name: { id, model: "Organization" },
   };
 
-  const fields = Object.keys(set).map((name) => toField(name));
+  const fields: FormField[] = fieldsSchema
+    .keyof()
+    .options.filter((name) => set[name] !== undefined)
+    .map((name) => ({ ...rows[name], name }));
 
   const edits = Map.groupBy(fields, (field) => field.id)
     .values()
@@ -88,15 +83,5 @@ export async function publishBrandPage({
         : [];
     });
 
-  const { answer, kept } = await publishSeenEdits({ edits, organizationId });
-
-  return "batchId" in answer && kept.length > 0
-    ? {
-        ...answer,
-        kept: kept.flatMap(
-          (stays) =>
-            fields.find(({ id: row, key }) => row === stays.id && key === stays.field)?.name ?? [],
-        ),
-      }
-    : answer;
+  return publishEdits({ edits, organizationId });
 }

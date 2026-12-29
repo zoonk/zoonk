@@ -118,6 +118,10 @@ export const instrumentWaitlistEntryPathParamsSchema = z
   .object({ entryId: uuidSchema().meta({ description: "Instrument waitlist entry ID" }) })
   .meta({ id: "InstrumentWaitlistEntryPathParams" });
 
+export const passkeyPathParamsSchema = z
+  .object({ passkeyId: uuidSchema().meta({ description: "Passkey ID" }) })
+  .meta({ id: "PasskeyPathParams" });
+
 export const sayingPathParamsSchema = z
   .object({ sayingId: uuidSchema().meta({ description: "Saying ID" }) })
   .meta({ id: "SayingPathParams" });

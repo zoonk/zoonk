@@ -2,7 +2,6 @@ import { OtherCourses } from "@/components/dashboard/courses/other-courses";
 import { PageCourses } from "@/components/dashboard/courses/page-courses";
 import { DashboardRootPage } from "@/components/dashboard/dashboard-page";
 import { ListPages } from "@/components/dashboard/list-pages";
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { PageLanguages } from "@/components/dashboard/your-page/page-languages";
 import { readyOrMissing, toPageNumber, toSearchText } from "@/lib/dashboard-answer";
 import { type BrandAcademy, getBrandAcademy } from "@zoonk/core/brands/academy/get-brand-academy";
@@ -10,15 +9,17 @@ import { listBrandCourses } from "@zoonk/core/brands/courses/list-brand-courses"
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import {
   ListGroup,
-  ListRow,
   ListRowContent,
-  ListRowIcon,
+  ListRowLeading,
+  ListRowLink,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { LearnLink } from "@zoonk/learn/learn-link";
+import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { buttonVariants } from "@zoonk/ui/components/button";
-import { PackageIcon, PlusIcon } from "lucide-react";
+import { ProductMark } from "@zoonk/ui/components/company-mark";
+import { PlusIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 
@@ -33,16 +34,16 @@ async function Products({ products }: Pick<BrandAcademy, "products">) {
       <PageSection>
         <PageSectionTitle>{t("Your products")}</PageSectionTitle>
         <ListGroup as="ul">
-          {products.map(({ id, name }) => (
+          {products.map(({ id, imageUrl, name }) => (
             <li key={id}>
-              <ListRow>
-                <ListRowIcon>
-                  <PackageIcon aria-hidden="true" />
-                </ListRowIcon>
+              <ListRowLink href={`/dashboard/products/${id}`}>
+                <ListRowLeading>
+                  <ProductMark className="size-6" image={imageUrl} name={name} />
+                </ListRowLeading>
                 <ListRowContent>
                   <ListRowTitle>{name}</ListRowTitle>
                 </ListRowContent>
-              </ListRow>
+              </ListRowLink>
             </li>
           ))}
         </ListGroup>
@@ -61,15 +62,10 @@ async function Courses({ searchParams }: Pick<Props, "searchParams">) {
     listBrandCourses({ page: toPageNumber(query.page) }).then(readyOrMissing),
   ]);
 
-  const { color, firstCourses, hidden, languages, products, shelves, waiting } = academy;
+  const { color, hidden, howTo, ideas, languages, loose, pageId, products, topics, waiting } =
+    academy;
 
-  const isEmpty = [firstCourses, hidden, others.courses, shelves].every(
-    (list) => list.length === 0,
-  );
-
-  if (isEmpty) {
-    return <Products products={products} />;
-  }
+  const isEmpty = [hidden, howTo, ideas, others.courses, topics].every((list) => list.length === 0);
 
   return (
     <>
@@ -80,21 +76,25 @@ async function Courses({ searchParams }: Pick<Props, "searchParams">) {
           language: code,
         }))}
       />
-      <PageCourses
-        color={color}
-        key={academy.language}
-        language={academy.language}
-        saved={{ firstCourses, hidden, shelves }}
-        waiting={waiting}
-      >
-        <OtherCourses courses={others.courses} />
-        <ListPages
-          label={t("Pages of courses")}
-          page={others.page}
-          pages={others.pages}
-          toHref={(number) => `/dashboard/courses?language=${academy.language}&page=${number}`}
-        />
-      </PageCourses>
+      {isEmpty ? (
+        <Products products={products} />
+      ) : (
+        <PageCourses
+          color={color}
+          key={academy.language}
+          language={academy.language}
+          saved={{ hidden, howTo, ideas, loose, pageId, topics }}
+          waiting={waiting}
+        >
+          <OtherCourses courses={others.courses} />
+          <ListPages
+            label={t("Pages of courses")}
+            page={others.page}
+            pages={others.pages}
+            toHref={(number) => `/dashboard/courses?language=${academy.language}&page=${number}`}
+          />
+        </PageCourses>
+      )}
     </>
   );
 }

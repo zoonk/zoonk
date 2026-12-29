@@ -88,6 +88,33 @@ export type BrandClaimOutcome = (typeof BrandClaimOutcome)[keyof typeof BrandCla
 export const BrandOpeningStatus = { open: "open", closed: "closed" } as const;
 export type BrandOpeningStatus = (typeof BrandOpeningStatus)[keyof typeof BrandOpeningStatus];
 
+/** In the order a posting's page shows them. */
+export const OpeningSection = {
+  about: "about",
+  does: "does",
+  asks: "asks",
+  plus: "plus",
+  offers: "offers",
+  steps: "steps",
+  company: "company",
+} as const;
+export type OpeningSection = (typeof OpeningSection)[keyof typeof OpeningSection];
+
+export const OpeningEmployment = {
+  fullTime: "fullTime",
+  partTime: "partTime",
+  contract: "contract",
+  internship: "internship",
+  temporary: "temporary",
+} as const;
+export type OpeningEmployment = (typeof OpeningEmployment)[keyof typeof OpeningEmployment];
+
+export const OpeningWorkMode = { onSite: "onSite", hybrid: "hybrid", remote: "remote" } as const;
+export type OpeningWorkMode = (typeof OpeningWorkMode)[keyof typeof OpeningWorkMode];
+
+export const OpeningPayPeriod = { hour: "hour", month: "month", year: "year" } as const;
+export type OpeningPayPeriod = (typeof OpeningPayPeriod)[keyof typeof OpeningPayPeriod];
+
 export const BrandDocumentOrigin = { site: "site", upload: "upload", github: "github" } as const;
 export type BrandDocumentOrigin = (typeof BrandDocumentOrigin)[keyof typeof BrandDocumentOrigin];
 
@@ -251,6 +278,8 @@ export const FollowUpKind = {
   askToCancelSecondStorePlus: "askToCancelSecondStorePlus",
   settleSessionDay: "settleSessionDay",
   settleTestOutPlans: "settleTestOutPlans",
+  expirePersonPage: "expirePersonPage",
+  findRoleBrands: "findRoleBrands",
   makeChapterMindMap: "makeChapterMindMap",
   makeMindMap: "makeMindMap",
   prepareContentFixMedia: "prepareContentFixMedia",
@@ -744,3 +773,28 @@ export type BuddyGlasses = (typeof BuddyGlasses)[keyof typeof BuddyGlasses];
 /** Written like ISO 15924 codes, as `Intl.Locale` names scripts. */
 export const ReadingScript = { Cyrl: "Cyrl", Latn: "Latn" } as const;
 export type ReadingScript = (typeof ReadingScript)[keyof typeof ReadingScript];
+
+export const ProfileRoleKind = { work: "work", school: "school" } as const;
+export type ProfileRoleKind = (typeof ProfileRoleKind)[keyof typeof ProfileRoleKind];
+
+export const InterestVerb = {
+  read: "read",
+  watch: "watch",
+  listen: "listen",
+  play: "play",
+  do: "do",
+  use: "use",
+} as const;
+export type InterestVerb = (typeof InterestVerb)[keyof typeof InterestVerb];
+
+/** Why someone reported a page, and why staff took one down. */
+export const ReportReason = {
+  impersonation: "impersonation",
+  offensive: "offensive",
+  spam: "spam",
+  other: "other",
+} as const;
+export type ReportReason = (typeof ReportReason)[keyof typeof ReportReason];
+
+export const ReportOutcome = { removed: "removed", kept: "kept" } as const;
+export type ReportOutcome = (typeof ReportOutcome)[keyof typeof ReportOutcome];

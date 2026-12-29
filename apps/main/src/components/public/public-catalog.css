@@ -130,6 +130,16 @@
   }
 }
 
+/* The browser parts a name into lines, since only it knows how wide they are. */
+.st-two-tone {
+  display: block;
+  color: var(--st-accent);
+
+  &::first-line {
+    color: var(--st-ink);
+  }
+}
+
 /* Names come in every length: the longer one is, the smaller it's set, so it keeps to a few lines. */
 .st-headline.st-name {
   &[data-fit="medium"] {
@@ -1171,169 +1181,5 @@
   & .st-zu {
     right: 50%;
     translate: 50% 0;
-  }
-}
-
-.st-brand-list {
-  scroll-margin-top: var(--st-header);
-}
-
-.st-brands {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: calc(56 * var(--u)) calc(40 * var(--u));
-
-  @media (width < 64rem) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
-  }
-
-  @media (40rem <= width < 64rem) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.st-brand {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  border-radius: 20px;
-  outline: none;
-
-  &:focus-visible {
-    box-shadow:
-      0 0 0 4px var(--st-paper),
-      0 0 0 6px var(--st-accent);
-  }
-}
-
-.st .st-brand-mark {
-  width: 80px;
-  height: 80px;
-}
-
-.st-brand-words {
-  min-width: 0;
-  display: grid;
-  gap: 2px;
-  overflow-wrap: anywhere;
-
-  & > b {
-    font-size: 21px;
-    line-height: 28px;
-    font-weight: 650;
-    letter-spacing: -0.025em;
-  }
-
-  & > span {
-    color: var(--st-muted);
-    text-wrap: pretty;
-  }
-}
-
-.st-brands-close {
-  padding-block: calc(140 * var(--u)) calc(180 * var(--u));
-}
-
-.st-brands-go {
-  margin-top: calc(44 * var(--u));
-  background: #fff;
-  color: #10121e;
-  gap: 6px;
-
-  & svg {
-    width: 16px;
-    height: 16px;
-  }
-
-  @media (width < 64rem) {
-    margin-top: 28px;
-  }
-}
-
-.st-brand-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  margin-bottom: 20px;
-  font-size: 20px;
-  line-height: 28px;
-  letter-spacing: -0.02em;
-
-  & > b {
-    font-weight: 600;
-    overflow-wrap: anywhere;
-  }
-}
-
-.st .st-brand-follow {
-  border-color: var(--st-line);
-  background: transparent;
-  color: var(--st-ink);
-  letter-spacing: normal;
-}
-
-.st-brand-top {
-  display: grid;
-  justify-items: center;
-  gap: 20px;
-}
-
-/* Follow by the name, then the links to each part of the page. */
-.st-brand-ways {
-  display: grid;
-  justify-items: center;
-  gap: 16px;
-  margin-top: 24px;
-}
-
-/* A company's courses, a part at a time, as its own page spaces them. */
-.st-academy {
-  display: flex;
-  flex-direction: column;
-  gap: calc(72 * var(--u));
-
-  & section {
-    scroll-margin-top: calc(var(--st-header) + 24px);
-  }
-
-  @media (width < 64rem) {
-    gap: 48px;
-  }
-}
-
-.st-brand-courses {
-  margin-top: 28px;
-
-  & li + li {
-    border-top: 1px solid var(--st-line);
-  }
-
-  & a {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    min-height: 64px;
-    font-size: 19px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-  }
-
-  & small {
-    display: block;
-    margin-top: 2px;
-    font-size: 15px;
-    font-weight: 400;
-    letter-spacing: 0;
-    color: var(--st-muted);
-  }
-
-  & svg {
-    flex: none;
-    width: 18px;
-    height: 18px;
-    color: var(--st-muted);
   }
 }

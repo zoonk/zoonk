@@ -32,6 +32,7 @@ import { useLearnRoutes } from "../learn-context";
 import { MissionsRow } from "../missions/missions-row";
 import { MissionsSection } from "../missions/missions-section";
 import { DailyMissionsTomorrow, OnboardingMissionsRow } from "../missions/onboarding-missions-row";
+import { PageMissionRow } from "../missions/page-mission-row";
 import { getLessonAllowance } from "./home-allowance";
 import { HomeChangeNotice } from "./home-change-notice";
 import { useHome } from "./home-context";
@@ -247,9 +248,20 @@ function HomeMissions({ full = false }: { full?: boolean }) {
   return full ? <MissionsSection {...missions} /> : <MissionsRow {...missions} />;
 }
 
+/** Filling one's own page. It follows the missions, so they never move when it leaves. */
+function HomePageMission() {
+  const { actions, learn, person } = useHome();
+
+  return (
+    learn.pageMission && (
+      <PageMissionRow links={actions.pageMission} mission={learn.pageMission} person={person} />
+    )
+  );
+}
+
 /**
  * What else there is to do, under the stage and always in one order, so nothing moves when a row
- * leaves: a decision the plan needs, the missions, then one more at most.
+ * leaves: a decision the plan needs, the missions, one's own page, then one more at most.
  */
 export function HomeList({
   news,
@@ -270,6 +282,9 @@ export function HomeList({
       <div className={`${ROW_CLASS} min-[72rem]:hidden`} data-slot="home-missions">
         <HomeMissions />
       </div>
+      <div className={`${ROW_CLASS} min-[72rem]:hidden`} data-slot="home-page-mission">
+        <HomePageMission />
+      </div>
       <div className={ROW_CLASS} data-slot="home-practice">
         {quiet ? <PracticeRow quiet={quiet} /> : news}
       </div>
@@ -277,13 +292,16 @@ export function HomeList({
   );
 }
 
-/** Beside the stage where there's room: the missions in full, then the week. */
+/** Beside the stage where there's room: the missions in full, one's own page, then the week. */
 export function HomeAside() {
   const { days, today } = useHome().learn.week;
 
   return (
     <>
       <HomeMissions full />
+      <ListGroup className="empty:hidden">
+        <HomePageMission />
+      </ListGroup>
       <WeekDaysSection days={days} today={today}>
         <HomeWeekSheet />
       </WeekDaysSection>

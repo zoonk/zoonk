@@ -139,7 +139,11 @@ async function readLoadedPage(page: Page, traffic: Traffic) {
   const fcpMs = probe?.fcp ?? null;
 
   return {
-    ...measureFrames(probe?.mainFrames ?? [], fcpMs),
+    ...measureFrames({
+      around: probe?.aroundFrames ?? [],
+      fcp: fcpMs,
+      main: probe?.mainFrames ?? [],
+    }),
     ...summarizePrefetches(traffic.requests, probe?.timeOrigin ?? null),
     alignment: await page.evaluate(readAlignment, WEB_TABLE),
     barTops: await page.evaluate(() => globalThis.zoonkBarTops ?? []),

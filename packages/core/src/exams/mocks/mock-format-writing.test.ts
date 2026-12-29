@@ -90,7 +90,7 @@ async function formatsSetup(bank: Bank) {
           content,
           examBlueprintId: blueprint.id,
           format,
-          mockOnly: true,
+          heldFor: "mock",
           skillId: skill.id,
         }),
       ),
@@ -130,7 +130,7 @@ describe("a mock in the exam's own mix of formats", () => {
       content: NUMBER,
       examBlueprintId: goal.examBlueprintId,
       format: "numeric",
-      mockOnly: true,
+      heldFor: "mock",
       skillId: kinematics?.id ?? "",
     });
 

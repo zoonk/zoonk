@@ -6,6 +6,7 @@ import { getEnvironment } from "@zoonk/utils/environment";
 import { safeAsync } from "@zoonk/utils/error";
 import { parseJsonOrNull } from "@zoonk/utils/json";
 import { z } from "zod";
+import { getAndroidAppOrigins } from "../android-app-origins";
 import { GOOGLE_PLAY_PACKAGE_NAME } from "../google/service-account";
 import { hasPlayIntegrityProof } from "../play-integrity/play-integrity";
 import { PLAY_INTEGRITY_HEADERS } from "../play-integrity/play-integrity-contract";
@@ -17,7 +18,6 @@ const SILENT_REGISTRATION = { requireUserPresence: false, requireUserVerificatio
 const SILENT_ASSERTION = { advancedFIDOConfig: { userVerification: "discouraged" } } as const;
 
 const MAX_CREDENTIAL_ID_BYTES = 1023;
-const SHA256_HEX = /^[\da-f]{64}$/iu;
 const ANDROID_APP_ORIGIN = /^android:apk-key-hash:[\w-]+$/u;
 
 const base64urlSchema = z.base64url();
@@ -98,22 +98,12 @@ function readCredentialResponse<T extends { response: { clientDataJSON: string }
   return parsed.success && clientData ? { clientData, response: parsed.data } : null;
 }
 
-function toApkKeyHashOrigin(fingerprint: string): string {
-  const hex = fingerprint.replaceAll(":", "");
-
-  if (!SHA256_HEX.test(hex)) {
-    throw new Error(`This Android signing fingerprint isn't a SHA-256 digest: ${fingerprint}`);
-  }
-
-  return `android:apk-key-hash:${Buffer.from(hex, "hex").toString("base64url")}`;
-}
-
 /**
  * Throws instead of refusing: without the app that made a key, it would look invalid, and the app
  * deletes a key it's told is invalid. Production's keys come from the release app, so production
  * needs its fingerprints; elsewhere either app's will do.
  */
-function getAndroidAppOrigins(): string[] {
+function requireAndroidAppOrigins(): string[] {
   const apps = getAndroidApps();
   const isProduction = getEnvironment() === "production";
 
@@ -129,9 +119,7 @@ function getAndroidAppOrigins(): string[] {
     throw new Error(`Set ${variable} to accept restore keys`);
   }
 
-  return apps
-    .flatMap((app) => app.fingerprints)
-    .map((fingerprint) => toApkKeyHashOrigin(fingerprint));
+  return getAndroidAppOrigins();
 }
 
 /**
@@ -205,7 +193,7 @@ export async function registerRestoreKey({
   registrationResponseJson: string;
   session: { id: string; impersonatedBy?: string | null };
 }): Promise<RestoreKeyRefusal | null> {
-  const expectedOrigin = getAndroidAppOrigins();
+  const expectedOrigin = requireAndroidAppOrigins();
 
   // An admin acting as a learner never leaves behind a key that outlasts the impersonation.
   if (session.impersonatedBy) {
@@ -281,7 +269,7 @@ export async function redeemRestoreKey(
 ): Promise<
   { refusal: RestoreKeyRefusal } | { refusal: null; user: { id: string; isAnonymous: boolean } }
 > {
-  const configuredOrigins = getAndroidAppOrigins();
+  const configuredOrigins = requireAndroidAppOrigins();
 
   const assertion = readCredentialResponse({
     json: authenticationResponseJson,

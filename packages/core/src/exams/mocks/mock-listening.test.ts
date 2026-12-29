@@ -45,9 +45,9 @@ async function listeningSetup({
       const set = await listeningSetFixture({
         content: { ...listeningContent(), task: part.task },
         examBlueprintId: blueprint.id,
+        heldFor: "mock",
         language: goal.language,
         mediaAssetId: media?.id ?? null,
-        mockOnly: true,
       });
 
       const questions = await Promise.all(
@@ -55,7 +55,7 @@ async function listeningSetup({
           itemFixture({
             content: choiceItemContent(`Part ${index + 1}, question ${position + 1}?`),
             examBlueprintId: blueprint.id,
-            mockOnly: true,
+            heldFor: "mock",
             setId: set.id,
             setPosition: position,
             skillId: listeningSkills[index % listeningSkills.length]?.id ?? "",
@@ -221,8 +221,8 @@ describe("a mock's listening section", () => {
 
     const picks = await pickListeningSets({
       examBlueprintId: blueprint.id,
+      heldFor: "mock",
       language: goal.language,
-      mockOnly: true,
       parts: [part, part],
       scriptLanguage: "en",
       userId: goal.userId,

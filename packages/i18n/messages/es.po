@@ -6,11 +6,6 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
-#. Reports a save that keeps failing
-msgctxt "-MRAvz"
-msgid "Report"
-msgstr "Reportar"
-
 #. VoiceOver: the meter while a mind map is read, written and drawn
 msgctxt "-SL0T2"
 msgid "Making your mind map"
@@ -50,7 +45,7 @@ msgctxt "0-YAQs"
 msgid "Not yet"
 msgstr "Aún no"
 
-#. Today for a finished goal
+#. Learn for a finished goal
 msgctxt "0-iixm"
 msgid "You finished your {arg1} goal"
 msgstr "Completaste tu objetivo de {arg1}"
@@ -99,6 +94,11 @@ msgctxt "0coplJ"
 msgid "Account unavailable"
 msgstr "Cuenta no disponible"
 
+#. [under-its-number] The count is already shown above this label.
+msgctxt "0f07OL"
+msgid "topics to go"
+msgstr "temas por cubrir"
+
 #. Accessibility status while the next course page loads.
 msgctxt "0hVy1i"
 msgid "Loading more courses"
@@ -116,6 +116,11 @@ msgstr "{count, plural, one {Primero se prepara {arg1} lección y cuenta para tu
 msgctxt "0pjBaX"
 msgid "{count, plural, one {Review: you can change # more answer.} other {Review: you can change # more answers.}}"
 msgstr "{count, plural, one {Revisión: puedes cambiar # respuesta más.} many {Revisión: puedes cambiar # respuestas más.} other {Revisión: puedes cambiar # respuestas más.}}"
+
+#. [under-its-number] The count is already shown above this label.
+msgctxt "0qO9GT"
+msgid "topic to go"
+msgstr "tema por cubrir"
 
 #. On Today's row of free lessons, beside their cells: how many are left, as in "2 left".
 msgctxt "0sGlTF"
@@ -164,11 +169,6 @@ msgctxt "1SlIW3"
 msgid "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under {arg1} until you review every topic once."
 msgstr "Cada materia cuenta según el valor que tiene en el examen. Su número aumenta a medida que estudias más y respondes mejor, y se mantiene por debajo de {arg1} hasta que repases cada tema una vez."
 
-#. Generic email verification code delivery failure
-msgctxt "1_c0VN"
-msgid "We couldn’t send the code. Try again or email hello@zoonk.com."
-msgstr "No pudimos enviar el código. Inténtalo de nuevo o escribe a contacto@zoonk.com."
-
 msgctxt "1tKzie"
 msgid "Plus can’t be bought on this device right now. Make sure Google Play is installed and signed in."
 msgstr "Por ahora no puedes comprar Plus en este dispositivo. Asegúrate de tener Google Play instalado y de haber iniciado sesión."
@@ -191,6 +191,11 @@ msgstr "Llamadas para practicar la expresión oral, aunque menos que con Plus"
 msgctxt "2L0HS4"
 msgid "Go to today’s practice"
 msgstr "Ir a la práctica de hoy"
+
+#. Shown after someone taps “Log in with passkey” on a phone or tablet that holds none for Zoonk.
+msgctxt "2NvhO_"
+msgid "This device has no passkey for Zoonk. Log in another way."
+msgstr "Este dispositivo no tiene una llave de acceso para Zoonk. Inicia sesión de otra forma."
 
 msgctxt "2SkYI9"
 msgid "More speaking practice calls"
@@ -251,6 +256,11 @@ msgctxt "3D9u8j"
 msgid "The mind map couldn’t be made this time."
 msgstr "Esta vez no se pudo crear el mapa mental."
 
+#. What you do with it.
+msgctxt "3HzlTr"
+msgid "Interest"
+msgstr "Interés"
+
 msgctxt "3NVBlM"
 msgid "{count, plural, one {{arg1} answer} other {{arg1} answers}}"
 msgstr "{count, plural, one {{arg1} respuesta} many {{arg1} respuestas} other {{arg1} respuestas}}"
@@ -274,6 +284,11 @@ msgstr "Simulacro · {arg1}"
 msgctxt "4-mpNS"
 msgid "to add them."
 msgstr "para agregarlos."
+
+#. This email must belong to your workplace.
+msgctxt "41Nf5t"
+msgid "Use your work email."
+msgstr "Usa tu correo del trabajo."
 
 #. A practical part of the exam that the Focus test can't ask about
 msgctxt "47qLFz"
@@ -438,10 +453,6 @@ msgctxt "6TCbaS"
 msgid "From your last {arg1} shorter mock exams"
 msgstr "A partir de tus últimos {arg1} simulacros más cortos"
 
-msgctxt "6WNsnI"
-msgid "Archived goals leave Today and the Plan. What you learned stays in your progress."
-msgstr "Los objetivos archivados ya no aparecen en Hoy ni en el Plan. Lo que aprendiste se conserva en tu progreso."
-
 msgctxt "6ddy7_"
 msgid "Ask {arg1} about this chapter"
 msgstr "Preguntar a {arg1} sobre este capítulo"
@@ -585,15 +596,15 @@ msgctxt "8wq5UZ"
 msgid "In {arg1} days"
 msgstr "En {arg1} días"
 
-#. Days the learner studied before the exam, in "… done."
-msgctxt "8xDbiG"
-msgid "{count, plural, one {# day of study} other {# days of study}}"
-msgstr "{count, plural, one {# día de estudio} other {# días de estudio}}"
-
 #. Not an exam goal
 msgctxt "90jr5D"
 msgid "No mock exams for this goal"
 msgstr "No hay simulacros para este objetivo"
+
+#. A belt's color and the level reached on it, beside the belt itself: “Blue 8” is the eighth level of the blue belt.
+msgctxt "93mG-7"
+msgid "Blue {arg1}"
+msgstr "Azul {arg1}"
 
 #. Button that closes the lesson
 msgctxt "94UJYl"
@@ -639,6 +650,11 @@ msgstr "Revisa la información e inténtalo de nuevo."
 msgctxt "9aNmfK"
 msgid "Lesson not found"
 msgstr "Lección no encontrada"
+
+#. A picture of the project.
+msgctxt "9d50va"
+msgid "Choose a picture"
+msgstr "Elegir una imagen"
 
 #. IRT coherence: easy questions answered wrong
 msgctxt "9gyYPs"
@@ -687,16 +703,6 @@ msgstr "Ir al simulacro de hoy"
 msgctxt "A5RcZT"
 msgid "{count, plural, one {In {arg1} sentence} other {In {arg1} sentences}}"
 msgstr "{count, plural, one {En {arg1} frase} many {En {arg1} frases} other {En {arg1} frases}}"
-
-#. Under a plan revealed before its exam's official documents were read
-msgctxt "A7pdgR"
-msgid "This plan follows the exam’s usual structure while we finish reading its official documents. If they change your plan, you’ll decide on Today."
-msgstr "Este plan sigue la estructura habitual del examen mientras terminamos de leer sus documentos oficiales. Si implican cambios en tu plan, tú decidirás en Hoy."
-
-#. After a finished lesson: how many lessons are left in this part of the plan.
-msgctxt "ALZhQc"
-msgid "{count, plural, one {# lesson left} other {# lessons left}}"
-msgstr "{count, plural, one {# lección restante} other {# lecciones restantes}}"
 
 #. A goal whose target date is today
 msgctxt "AOl4BN"
@@ -790,13 +796,18 @@ msgctxt "C-vNRA"
 msgid "Not in the official guide"
 msgstr "No está en la guía oficial"
 
+#. The DNS records stopped working.
+msgctxt "C3HnYU"
+msgid "Check your records"
+msgstr "Comprobar tus registros"
+
 #. Under the mind map maker box when the learner can't make another map yet
 #. Before the link “Subscribe”, when the learner has made as many new mind maps as they can for now.
 msgctxt "C82MRk"
 msgid "No more new mind maps for now."
 msgstr "Por ahora, no puedes crear más mapas mentales."
 
-#. After the learner dismissed Today's suggestion of the Focus test
+#. After the learner dismissed Learn's suggestion of the Focus test
 msgctxt "CPZuVz"
 msgid "You can take the test from your plan."
 msgstr "Puedes hacer la prueba desde tu plan."
@@ -846,11 +857,6 @@ msgstr "Micrófono activado"
 msgctxt "DGRbAV"
 msgid "speak Spanish to live in Mexico City"
 msgstr "hablar inglés para vivir en Londres"
-
-#. The list's next page didn't load
-msgctxt "Dlievc"
-msgid "That didn’t load. Try again."
-msgstr "No se pudo cargar. Inténtalo de nuevo."
 
 msgctxt "DzOSw0"
 msgid "About your answer to “{arg1}”"
@@ -925,10 +931,15 @@ msgctxt "Fg3nhH"
 msgid "{arg1} (not heard)"
 msgstr "{arg1} (no se escuchó)"
 
-#. Under Today's title once the exam's day passed, over the bar's two answers
-msgctxt "FhyeVO"
-msgid "Your exam is over."
-msgstr "Tu examen terminó."
+#. Your address at the company.
+msgctxt "FmX4kl"
+msgid "Work email"
+msgstr "Correo del trabajo"
+
+#. A belt's color and the level reached on it, beside the belt itself: “White 1” is the first level of the white belt.
+msgctxt "FvmJ9A"
+msgid "White {arg1}"
+msgstr "Blanco {arg1}"
 
 #. A medal of the Fights won trophy not reached yet, with the wins it needs.
 msgctxt "Fx1U2c"
@@ -1074,6 +1085,11 @@ msgctxt "JCFRn7"
 msgid "They say: {arg1}"
 msgstr "Dice: {arg1}"
 
+#. A belt's color and the level reached on it, beside the belt itself.
+msgctxt "JIXAyw"
+msgid "Purple {arg1}"
+msgstr "Morado {arg1}"
+
 #. [topic-list] Says several topics or subjects joined the plan, named as a list
 #. [topic-list] Says several topics or subjects joined the plan. %1$s lists them.
 msgctxt "JJhVIQ"
@@ -1165,7 +1181,6 @@ msgctxt "KaBSk2"
 msgid "Not quite: {arg1}"
 msgstr "No es así: {arg1}"
 
-#. Last row of a short list of lessons: what comes after them. The argument is a chapter's or a topic's title, like "Then: Picking dividend payers".
 #. The last, quiet row of a list of lessons: %1$s names what the lessons after these teach.
 msgctxt "Kd5yQk"
 msgid "Then: {arg1}"
@@ -1239,11 +1254,6 @@ msgctxt "Lly616"
 msgid "By continuing, you agree to our {arg1} and {arg2}."
 msgstr "Al continuar, aceptas nuestros {arg1} y nuestra {arg2}."
 
-#. Opens the exam to add the official result
-msgctxt "LnZBoq"
-msgid "Add your result"
-msgstr "Agregar tu resultado"
-
 #. A rounded gap in years, like "about 2,000 years".
 msgctxt "MCjMuK"
 msgid "{count, plural, one {about {arg1} year} other {about {arg1} years}}"
@@ -1273,6 +1283,11 @@ msgstr "{count, plural, one {Recién terminé {arg1} en Zoonk: {arg2} y aproxima
 msgctxt "MZD3iY"
 msgid "Google Play couldn’t complete the purchase. Try again."
 msgstr "Google Play no pudo completar la compra. Inténtalo de nuevo."
+
+#. A belt's color and the level reached on it, beside the belt itself.
+msgctxt "Mc4tZn"
+msgid "Yellow {arg1}"
+msgstr "Amarillo {arg1}"
 
 #. [item-status] A step of the way to the plan the learner put off
 msgctxt "Mer-F0"
@@ -1308,6 +1323,11 @@ msgstr "{count, plural, one {# lección} other {# lecciones}} · {arg1}"
 msgctxt "N37KRv"
 msgid "Continue with email"
 msgstr "Continuar con correo electrónico"
+
+#. Manage your site address on the web.
+msgctxt "N4cks1"
+msgid "Manage domain"
+msgstr "Administrar dominio"
 
 #. Text the learner can post with their certificate. %1$s is the course's title, %2$s the lessons they studied, such as "12 lessons", and %3$d about how many minutes they studied, under an hour.
 msgctxt "N6RGzd"
@@ -1366,6 +1386,11 @@ msgctxt "NxPfuP"
 msgid "You wrote {arg1} on “{arg2}”"
 msgstr "Escribiste {arg1} en “{arg2}”"
 
+#. When a change didn't save.
+msgctxt "NxTtRQ"
+msgid "That didn’t save. Try again in a moment."
+msgstr "No se guardó. Inténtalo de nuevo en un momento."
+
 #. Beside the cells of uploads a free learner has left, as in "2 uploads left".
 msgctxt "Nzq7pc"
 msgid "{count, plural, one {{arg1} upload left} other {{arg1} uploads left}}"
@@ -1397,6 +1422,11 @@ msgstr "más **mañana**"
 msgctxt "OUSaRf"
 msgid "Nothing you did was lost."
 msgstr "No se perdió nada de lo que hiciste."
+
+#. Connect your own address on the web.
+msgctxt "OelFEl"
+msgid "Connect a domain"
+msgstr "Conectar un dominio"
 
 #. Asks the learner to confirm the days of an exam held over several days
 msgctxt "Oewufd"
@@ -1450,19 +1480,6 @@ msgstr "No se cargó el certificado. Inténtalo de nuevo."
 msgctxt "PcXU2d"
 msgid "Valves {arg1}"
 msgstr "Pistones {arg1}"
-
-#. Spoken for a goal's slot: the goal's name, then the language and country the learner chose, such as “Spanish (Argentina)”
-#. The chapters done, then the ones the learner already knew, on the line they fold under
-#. Read by TalkBack for a goal whose language has a chosen country: %1$s is the goal's title, %2$s the language as that country speaks it, such as "Spanish (Argentina)".
-#. Read by TalkBack for a goal started with a company, whose mark is beside it: %1$s is the goal's title, %2$s the company's name.
-#. TalkBack reads a row's state, then whether it's open: "Studied, Expanded".
-#. TalkBack reads the certificate's picture: what it certifies, then the day it was earned, such as "Ana Souza completed Python, November 3, 2026".
-#. Under a duel's meter of shield plates and miss rings, before it starts: %1$s is challenge_win_line_right, like "7 right to win"; %2$s is challenge_win_line_misses, like "4 misses lose".
-#. Joins "3 chapters done" and "2 skipped because you already know them".
-#. What TalkBack says for a skill's row that moved: "Estimated reading level: B1, up since you started".
-msgctxt "PhKe5F"
-msgid "{arg1}, {arg2}"
-msgstr "{arg1}, {arg2}"
 
 msgctxt "Psjpz0"
 msgid "Guitar frets"
@@ -1527,19 +1544,9 @@ msgctxt "QrIceh"
 msgid "It takes a minute or two. Your first lessons open here as soon as they’re ready."
 msgstr "Tomará uno o dos minutos. Tus primeras lecciones estarán disponibles aquí en cuanto estén listas."
 
-#. [catalog-filter] Category option that shows courses from every category.
-#. [catalog-filter] Shows courses from all categories in the course catalog.
-msgctxt "Qs5x5k"
-msgid "All"
-msgstr "Todas"
-
 msgctxt "R9pUqj"
 msgid "Choose a mock exam"
 msgstr "Elegir un simulacro de examen"
-
-msgctxt "RVfP8P"
-msgid "Keep talking"
-msgstr "Seguir hablando"
 
 #. Recovery guidance when catalog content is temporarily unavailable.
 msgctxt "Ra9Wzu"
@@ -1646,6 +1653,11 @@ msgctxt "SyM6_t"
 msgid "I just finished {arg1} on Zoonk: {arg2}."
 msgstr "Recién terminé {arg1} en Zoonk: {arg2}."
 
+#. The address needs DNS records.
+msgctxt "T2wAD3"
+msgid "Waiting for your records"
+msgstr "Esperando tus registros"
+
 msgctxt "TEGlZl"
 msgid "**{arg1}** of {arg2} left"
 msgstr "**{arg1}** de {arg2} disponibles"
@@ -1659,6 +1671,11 @@ msgstr "Mover a la posición anterior"
 msgctxt "TjmD-4"
 msgid "Not answered"
 msgstr "Sin responder"
+
+#. A belt's color and the level reached on it, beside the belt itself.
+msgctxt "TnxuI9"
+msgid "Brown {arg1}"
+msgstr "Café {arg1}"
 
 #. %1$s and %2$s are the lowest and highest scores, %3$s the step between two scores (10 for the SAT).
 msgctxt "TqsqNN"
@@ -1680,6 +1697,11 @@ msgctxt "U3GViK"
 msgid "Turn off Guided Access to continue with Google."
 msgstr "Desactiva el Acceso guiado para continuar con Google."
 
+#. Your domain is being disconnected.
+msgctxt "UAZNya"
+msgid "Removing…"
+msgstr "Desconectando…"
+
 msgctxt "UDVKIY"
 msgid "You’ve sent as many new goals as your plan allows today. Try again tomorrow."
 msgstr "Alcanzaste el límite de objetivos nuevos que puedes enviar hoy con tu plan. Inténtalo de nuevo mañana."
@@ -1697,6 +1719,11 @@ msgstr "Zoonk no pudo conectarse. Revisa tu conexión e inténtalo de nuevo."
 msgctxt "UP2tDz"
 msgid "{count, plural, one {{arg1} answer, needs {arg2} to count} other {{arg1} answers, needs {arg2} to count}}"
 msgstr "{count, plural, one {{arg1} respuesta, se necesitan {arg2} para que cuente} many {{arg1} respuestas, se necesitan {arg2} para que cuente} other {{arg1} respuestas, se necesitan {arg2} para que cuente}}"
+
+#. On the page of a company that has no courses yet.
+msgctxt "URJYNi"
+msgid "No courses yet."
+msgstr "Aún no hay cursos."
 
 #. Dismisses a subscription status message
 msgctxt "URtgic"
@@ -1920,15 +1947,10 @@ msgctxt "YIxNLD"
 msgid "Try restoring again in a moment."
 msgstr "Intenta restaurar de nuevo en un momento."
 
-#. What the learner did before the exam: days of study, mock exams or both
-msgctxt "YPhK8J"
-msgid "{arg1} done."
-msgstr "Completaste {arg1}."
-
-#. Under Today's title in an exam's last weeks: the exam's name, like ENEM, and about how many days until its likely date
-msgctxt "YU4V2Y"
-msgid "{arg1} in ~{arg2} days"
-msgstr "{arg1} en ~{arg2} días"
+#. Under a test: what passing it gives, where %1$s is a drawn check mark.
+msgctxt "YQztiS"
+msgid "Pass for a {arg1} on your page"
+msgstr "Aprobado en un {arg1} en tu página"
 
 #. A block that moves today's missions
 msgctxt "YimScf"
@@ -1973,6 +1995,11 @@ msgctxt "ZEw8Gj"
 msgid "{arg1} belongs in {arg2}."
 msgstr "{arg1} va en {arg2}."
 
+#. This image couldn’t be used.
+msgctxt "ZIwyqP"
+msgid "Try a different picture."
+msgstr "Prueba con otra imagen."
+
 #. Title in place of a page, a lesson screen, a practice or a drawing that was added to Zoonk after the installed version of the app came out. A button that updates the app can follow it.
 msgctxt "ZL2gZJ"
 msgid "Your version of the app can’t show this yet"
@@ -2004,10 +2031,10 @@ msgctxt "ZuKWtr"
 msgid "Certificate"
 msgstr "Certificado"
 
-#. Today failed to load
-msgctxt "Zw3GLd"
-msgid "Today didn’t load"
-msgstr "No pudimos cargar Hoy"
+#. A belt's color and the level reached on it, beside the belt itself.
+msgctxt "Zw8P99"
+msgid "Red {arg1}"
+msgstr "Rojo {arg1}"
 
 #. The learner’s displayed choice followed by the lesson question or prompt.
 #. %1$s is the displayed answer the learner picked. %2$s is the lesson question or prompt.
@@ -2111,11 +2138,6 @@ msgstr "{count, plural, one {Al máximo durante {arg1} día} many {Al máximo du
 msgctxt "aRqFWD"
 msgid "Create a free account to ask questions"
 msgstr "Crear una cuenta gratis para hacer preguntas"
-
-#. Account deletion verification code field label
-msgctxt "aXZVew"
-msgid "Verification code"
-msgstr "Código de verificación"
 
 #. A written part of the exam, such as the essay, that the Focus test can't ask about
 #. Parts of the exam the Focus test's questions can't ask about, such as the essay.
@@ -2263,11 +2285,6 @@ msgctxt "c9VWAw"
 msgid "Practice stays in each exam’s style."
 msgstr "La práctica mantiene el estilo de cada examen."
 
-#. After a finished lesson: how many lessons are left before the quiz duel against the Trickster that ends this part of the plan.
-msgctxt "cB36-l"
-msgid "{count, plural, one {# lesson to the Trickster} other {# lessons to the Trickster}}"
-msgstr "{count, plural, one {# lección para enfrentar al Tramposo} other {# lecciones para enfrentar al Tramposo}}"
-
 #. Stops a listening question's message while it loads or plays
 msgctxt "cFa008"
 msgid "Stop the message"
@@ -2374,6 +2391,11 @@ msgctxt "dqUF6i"
 msgid "Open the mind map of {arg1}"
 msgstr "Abrir el mapa mental de {arg1}"
 
+#. [under-its-number] The count is already shown above this label.
+msgctxt "duX4Ih"
+msgid "skills to go"
+msgstr "habilidades por desarrollar"
+
 msgctxt "dwtLfl"
 msgid "Your Zoonk data was deleted, but Apple couldn’t confirm that Zoonk was removed from your Apple ID. Remove Zoonk from Sign in with Apple to finish."
 msgstr "Tus datos de Zoonk se eliminaron, pero Apple no pudo confirmar que Zoonk se hubiera quitado de tu Apple ID. Quita Zoonk de Iniciar sesión con Apple para terminar."
@@ -2395,6 +2417,11 @@ msgstr "Siguiente"
 msgctxt "eR_yOv"
 msgid "{count, plural, one {{arg1} of {arg2} lesson} other {{arg1} of {arg2} lessons}}"
 msgstr "{count, plural, one {{arg1} de {arg2} lección} many {{arg1} de {arg2} lecciones} other {{arg1} de {arg2} lecciones}}"
+
+#. Too many requests for now.
+msgctxt "eVqMFo"
+msgid "Try again later."
+msgstr "Vuelve a intentarlo más tarde."
 
 #. A query returned no rows
 msgctxt "eW1muz"
@@ -2442,8 +2469,7 @@ msgctxt "fP0OvU"
 msgid "Allow the microphone in Settings."
 msgstr "Permite el uso del micrófono en Configuración."
 
-#. Placeholder for the account deletion verification code
-#. Placeholder for the email sign-in code
+#. Placeholder for the code we emailed
 msgctxt "fUIFSX"
 msgid "6-digit code"
 msgstr "Código de 6 dígitos"
@@ -2461,6 +2487,16 @@ msgstr "Sobre “{arg1}”"
 msgctxt "flt2fw"
 msgid "An extra mock exam"
 msgstr "Un simulacro de examen extra"
+
+#. No hints on the test.
+msgctxt "fmRTHk"
+msgid "Hints"
+msgstr "Pistas"
+
+#. This list is full.
+msgctxt "fzmL8j"
+msgid "There’s no room for another one."
+msgstr "No hay espacio para agregar otro."
 
 #. Shown for a chapter that isn't in the learner's plan
 msgctxt "g0nkQx"
@@ -2580,6 +2616,7 @@ msgctxt "iHChtF"
 msgid "{count, plural, one {{arg1} lesson map} other {{arg1} lesson maps}}"
 msgstr "{count, plural, one {{arg1} mapa de lección} many {{arg1} mapas de lecciones} other {{arg1} mapas de lecciones}}"
 
+#. Read by screen readers for the button that opens what else there is to do with a company's page.
 #. The study screen's menu of other ways to go.
 msgctxt "iHdnVj"
 msgid "More options"
@@ -2635,11 +2672,6 @@ msgstr "Los temas en común con {arg1} cuentan para ambos exámenes, así que so
 msgctxt "jg-QYd"
 msgid "**{arg1}** study progress"
 msgstr "**{arg1}** de progreso de estudio"
-
-#. Spoken name of the Plan's top
-msgctxt "jqFkz9"
-msgid "Your plan at a glance"
-msgstr "Tu plan de un vistazo"
 
 #. A test's minimum this mock couldn't check; the second argument is like '8 points'
 msgctxt "jrnLMe"
@@ -2711,6 +2743,11 @@ msgstr "más el **{arg1}**"
 msgctxt "lXJoLG"
 msgid "That username is already taken."
 msgstr "Ese nombre de usuario ya está en uso."
+
+#. A belt's color and the level reached on it, beside the belt itself.
+msgctxt "lY7LU7"
+msgid "Gray {arg1}"
+msgstr "Gris {arg1}"
 
 msgctxt "lhVyqD"
 msgid "This map can’t be shown. Continue to the next screen."
@@ -2919,6 +2956,21 @@ msgctxt "rhcVj4"
 msgid "Move later"
 msgstr "Mover a la posición siguiente"
 
+#. A belt's color and the level reached on it, beside the belt itself.
+msgctxt "rjAtf7"
+msgid "Black {arg1}"
+msgstr "Negro {arg1}"
+
+#. A belt's color and the level reached on it, beside the belt itself.
+msgctxt "rv25w3"
+msgid "Orange {arg1}"
+msgstr "Naranja {arg1}"
+
+#. Remove the picture from a project.
+msgctxt "s9qSyk"
+msgid "Remove picture"
+msgstr "Quitar imagen"
+
 #. Said after the title of a lesson that is being made ready
 msgctxt "sFG3YC"
 msgid ", getting ready"
@@ -2943,6 +2995,16 @@ msgstr "Empezar desde este capítulo"
 msgctxt "sY5rHa"
 msgid "Practiced every {arg1} lessons in your plan, each draft graded."
 msgstr "Práctica cada {arg1} lecciones de tu plan, con cada borrador calificado."
+
+#. A belt's color and the level reached on it, beside the belt itself.
+msgctxt "sfxGYc"
+msgid "Green {arg1}"
+msgstr "Verde {arg1}"
+
+#. An edit didn’t save.
+msgctxt "smoTXn"
+msgid "Couldn’t save. Try again."
+msgstr "No se pudo guardar. Inténtalo de nuevo."
 
 #. Title shown when a subject failed to load
 msgctxt "svMqus"
@@ -2970,6 +3032,12 @@ msgstr "Actualiza Zoonk, <em>sigue aprendiendo.</em>"
 msgctxt "tQRtf8"
 msgid "Current"
 msgstr "Actual"
+
+#. The gray example after “I want to” in the box on a brand's page. The value is something it makes, like “Lumen One”.
+#. The gray example after “I want to” in the box on a brand's page. %1$s is something it makes, like “Lumen One”.
+msgctxt "tZGaqw"
+msgid "get started with {arg1}"
+msgstr "empezar a usar {arg1}"
 
 #. Under "Not made yet", while chapter maps are being made. %1$s is how many.
 msgctxt "tiUXwY"
@@ -3044,6 +3112,11 @@ msgctxt "uVhi0X"
 msgid "You say: {arg1}"
 msgstr "Dices: {arg1}"
 
+#. [under-its-number] The count is already shown above this label.
+msgctxt "uWY0vd"
+msgid "skill to go"
+msgstr "habilidad por desarrollar"
+
 #. %1$s is "Terms of Service" and %2$s is "Privacy Policy", each a link.
 msgctxt "uYthMf"
 msgid "By continuing, you agree to the Zoonk {arg1} and {arg2}."
@@ -3072,11 +3145,6 @@ msgstr "{count, plural, one {Queda # tarea sin terminar, así que esta parte no 
 msgctxt "urkkwy"
 msgid "Upload the official guide so your plan follows the real exam."
 msgstr "Sube la guía oficial para que tu plan se ajuste al examen real."
-
-#. Read aloud for a lesson the learner studied before, offered over today's lessons to study again.
-msgctxt "v1zYPT"
-msgid "{arg1}, to study again"
-msgstr "{arg1}, para estudiar otra vez"
 
 #. The purple belt's color, under it on the belt rack
 msgctxt "v2Hdvd"
@@ -3211,11 +3279,6 @@ msgstr "más tarde hoy"
 msgctxt "wl_bDZ"
 msgid "−{arg1} to −{arg2}"
 msgstr "−{arg1} a −{arg2}"
-
-#. Under Today's title in an exam's last weeks: the exam's name, like ENEM, and the days until it
-msgctxt "wp2p3T"
-msgid "{arg1} in {count, plural, one {# day} other {# days}}"
-msgstr "{arg1} en {count, plural, one {# día} other {# días}}"
 
 msgctxt "wq4wgU"
 msgid "{count, plural, one {{arg1} across {arg2} answer} other {{arg1} across {arg2} answers}}"
@@ -3402,7 +3465,6 @@ msgctxt "zXUL0s"
 msgid "Correct answer: {arg1}"
 msgstr "Respuesta correcta: {arg1}"
 
-#. Mock exams the learner took before the exam, in "… done."
 msgctxt "zXdqzO"
 msgid "{count, plural, one {# mock exam} other {# mock exams}}"
 msgstr "{count, plural, one {# simulacro} other {# simulacros}}"

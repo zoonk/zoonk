@@ -176,6 +176,7 @@ function writeMinute({
       compressedMbPerSecond,
       freeGb: round(freemem() / GIGABYTE),
       swapGb: memory.swapGb === undefined ? undefined : round(memory.swapGb),
+      usedGb: memory.usedGb === undefined ? undefined : round(memory.usedGb),
     },
     others: toSeconds(minute.others, TOP_OTHERS),
     // `pnpm dev:load` in a checkout from before December 29, 2026 reads this log too, and crashes without it.

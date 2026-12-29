@@ -1,6 +1,7 @@
 "use client";
 
 import { buttonVariants } from "@zoonk/ui/components/button";
+import { QUIET_ACTION_LINK_CLASS } from "@zoonk/ui/components/quiet-action";
 import { cn } from "@zoonk/ui/lib/utils";
 import { DocumentLink, PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { useExtracted } from "next-intl";
@@ -9,7 +10,6 @@ import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
 import { EnterLink } from "./enter-button";
 import { useGateTitle } from "./gate-title";
-import { OTHER_ACTION_LINK_CLASS } from "./task-action-class";
 import { TaskActions } from "./task-layout";
 
 type GateLink = (props: { children: ReactNode; className?: string; href: string }) => ReactNode;
@@ -103,11 +103,13 @@ export function SubscribeGate({
       data-slot="subscribe-gate"
       role="status"
     >
-      <GateWords
-        line={children}
-        provisional={provisional}
-        title={title && !isLimit ? gateTitle(title) : title}
-      />
+      {(title || children) && (
+        <GateWords
+          line={children}
+          provisional={provisional}
+          title={title && !isLimit ? gateTitle(title) : title}
+        />
+      )}
 
       <div className="flex flex-wrap gap-2 empty:hidden">
         {routes.upgrade && <SubscribeAction href={routes.upgrade} link={LearnLink} />}
@@ -170,7 +172,7 @@ export function LogInLink({ href }: { href: string }) {
   const t = useExtracted();
 
   return (
-    <PendingLink className={OTHER_ACTION_LINK_CLASS} href={href}>
+    <PendingLink className={QUIET_ACTION_LINK_CLASS} href={href}>
       {t("Log in")}
     </PendingLink>
   );

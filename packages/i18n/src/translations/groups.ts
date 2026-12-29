@@ -10,6 +10,7 @@ export const WEB_PACKAGES = [
   "editor",
   "player",
   "sites",
+  "people",
   "api",
 ] as const;
 

@@ -33,6 +33,7 @@ internal class LearnSheets(
     val limit: MutableState<Boolean>,
     val missions: MutableState<Boolean>,
     val onboardingMissions: MutableState<Boolean>,
+    val page: MutableState<Boolean>,
     val week: MutableState<Boolean>,
 )
 
@@ -42,8 +43,9 @@ internal fun rememberLearnSheets(model: LearnModel): LearnSheets {
     val limit = key(model.allowance != null) { rememberSaveable { mutableStateOf(false) } }
     val missions = key(model.read.missions.isNotEmpty()) { rememberSaveable { mutableStateOf(false) } }
     val onboardingMissions = key(model.onboardingMissions != null) { rememberSaveable { mutableStateOf(false) } }
+    val page = key(model.pageMission != null) { rememberSaveable { mutableStateOf(false) } }
     val week = rememberSaveable { mutableStateOf(false) }
-    return remember(limit, missions, onboardingMissions, week) { LearnSheets(limit, missions, onboardingMissions, week) }
+    return remember(limit, missions, onboardingMissions, page, week) { LearnSheets(limit, missions, onboardingMissions, page, week) }
 }
 
 /** What the aside needs beyond the goal: values the screen reads, and where its rows lead. */
@@ -60,6 +62,8 @@ internal class LearnAsideState(
     val navigate: (AppRoute) -> Unit,
     /** The onboarding missions' sheet: its steps open their places, and its skips save. */
     val missions: OnboardingMissionActions? = null,
+    /** The page Learn offers to fill; null without an account. */
+    val page: PageOffer? = null,
     /** What the week adds up to, read once its sheet opens. */
     val weeklyRecap: Resource<WeeklyRecap>? = null,
 )

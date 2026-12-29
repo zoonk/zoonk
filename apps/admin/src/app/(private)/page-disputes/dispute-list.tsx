@@ -4,7 +4,7 @@ import { listPageDisputes } from "@/data/companies/list-companies";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { formatCount, formatDate } from "@/lib/format";
 import { type ClaimDispute } from "@zoonk/core/brands/pages/claim-disputes";
-import { FactSegments } from "@zoonk/learn/_components/task-meta";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { SettleButton } from "./settle-button";
 
 const PROOF = {

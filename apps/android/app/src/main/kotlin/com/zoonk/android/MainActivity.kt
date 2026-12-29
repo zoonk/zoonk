@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.zoonk.android.app.ZoonkApp
 import com.zoonk.android.app.ZoonkApplication
+import com.zoonk.android.app.openInBrowser
 import com.zoonk.android.data.SignInResult
 import com.zoonk.android.data.shownLocale
 import com.zoonk.android.data.value
@@ -53,7 +54,7 @@ class MainActivity : ComponentActivity() {
         // brings a link to open over the restored stacks.
         val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         if (!fromHistory && (savedInstanceState == null || !createdInThisProcess)) {
-            pendingLink = intent.appLink()
+            openLink(intent)
             openReminder(intent)
         }
         createdInThisProcess = true
@@ -91,7 +92,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleAppleLink(intent)
-        intent.appLink()?.let { pendingLink = it }
+        openLink(intent)
         openReminder(intent)
     }
 
@@ -116,6 +117,17 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         (application as ZoonkApplication).container.push.opened()
+    }
+
+    /** A web page the app has no screen for opens in the browser, so a link is never answered with nothing. */
+    private fun openLink(intent: Intent) {
+        if (intent.action != Intent.ACTION_VIEW) return
+        val url = intent.dataString ?: return
+        val route = AppLink.parse(url)
+        when {
+            route != null -> pendingLink = route
+            AppLink.appleCallback(url) == null -> openInBrowser(this, url)
+        }
     }
 
     /**
@@ -151,5 +163,3 @@ class MainActivity : ComponentActivity() {
 /** Whether this process has created the activity before, unlike one Android started to restore it. */
 @VisibleForTesting
 internal var createdInThisProcess = false
-
-private fun Intent.appLink(): AppRoute? = if (action == Intent.ACTION_VIEW) dataString?.let(AppLink::parse) else null

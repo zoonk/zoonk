@@ -1,16 +1,22 @@
 import "server-only";
-import { type Filter, asc, db } from "@zoonk/db";
+import { type Filter, db } from "@zoonk/db";
 import {
   BrandDocumentAudience,
   BrandDocumentOrigin,
   BrandDocumentTopic,
   BrandOpeningStatus,
+  OpeningEmployment,
+  OpeningPayPeriod,
+  OpeningSection,
+  OpeningWorkMode,
 } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { documentsSeenBy } from "../../_utils/team-only";
 import { countSources } from "../../documents/_utils/count-sources";
 import { countPreparing } from "../../openings/_utils/count-preparing";
+import { toOwnSections } from "../../openings/_utils/line-rows";
+import { PRODUCT_ORDER } from "../../products/product-order";
 import { readFindings } from "../../websites/findings";
 import { listOwnWebsites } from "../../websites/own-websites";
 import { nextPageSchema, pageSchema, readPage, toPage } from "../_utils/pages";
@@ -29,9 +35,23 @@ function whereArchived(archived: boolean) {
   } satisfies Filter<"products">;
 }
 
+const useWordsSchema = z.object({ line: z.string().nullable(), title: z.string() });
+
+const useSchema = z.object({
+  id: uuidSchema().meta({ description: "The ProductUse id" }),
+  topicId: uuidSchema()
+    .nullable()
+    .meta({ description: "The BrandTopic whose courses about this product teach it" }),
+  words: z.record(z.string(), useWordsSchema),
+});
+
+const saidSchema = z.object({ about: z.string().nullable(), line: z.string() });
+const productWordsSchema = z.record(z.string(), saidSchema);
+
 export const listProducts = defineCapability({
   command: "products",
-  description: "The company's products, with the ids other tools take.",
+  description:
+    "The company's products in its page's order, with the ids other tools take, what the page says of each and what people do with it.",
   effect: "read",
   input: listInput,
   name: "list_products",
@@ -49,7 +69,13 @@ export const listProducts = defineCapability({
         description: z.string(),
         id: uuidSchema(),
         name: z.string(),
+        uses: z
+          .array(useSchema)
+          .meta({ description: "What people do with it, by language, in its page's order" }),
         website: z.string(),
+        words: productWordsSchema.meta({
+          description: "What the page says of it, by language: ProductWord",
+        }),
       }),
     ),
   }),
@@ -57,13 +83,29 @@ export const listProducts = defineCapability({
   role: "member",
   run: async ({ organizationId }, { archived, page }) => {
     const found = await db.query.products.findMany({
-      orderBy: (row) => [asc(row.name), asc(row.id)],
+      orderBy: PRODUCT_ORDER,
       where: { organizationId, ...whereArchived(archived) },
       ...readPage(page),
+      with: { uses: { orderBy: { position: "asc" }, with: { words: true } }, words: true },
     });
 
     const { nextPage, rows } = toPage(found, page);
-    return { data: { nextPage, products: rows }, status: "ok" };
+
+    const products = rows.map(({ uses, words, ...product }) => ({
+      ...product,
+      uses: uses.map((use) => ({
+        id: use.id,
+        topicId: use.topicId,
+        words: Object.fromEntries(
+          use.words.map(({ language, line, title }) => [language, { line, title }]),
+        ),
+      })),
+      words: Object.fromEntries(
+        words.map(({ about, language, line }) => [language, { about, line }]),
+      ),
+    }));
+
+    return { data: { nextPage, products }, status: "ok" };
   },
   summary: "Your products",
   title: "Products",
@@ -168,39 +210,66 @@ export const listSources = defineCapability({
   title: "Sources",
 });
 
+const openingSchema = z.object({
+  applicantsKnow: z
+    .string()
+    .nullable()
+    .meta({
+      description:
+        "What the job expects applicants to have already, which new lessons start from. null when they start from zero",
+    }),
+  applyUrl: z.string(),
+  closesOn: z.string().nullable().meta({ description: "The last day to apply" }),
+  employment: z.enum(OpeningEmployment).nullable(),
+  id: uuidSchema(),
+  language: z
+    .string()
+    .nullable()
+    .meta({ description: "The one `sections` are in, which the company wrote it in" }),
+  pay: z.string().nullable().meta({ description: "In the posting's words" }),
+  payCurrency: z.string().nullable(),
+  payMax: z.number().nullable(),
+  payMin: z.number().nullable(),
+  payPeriod: z.enum(OpeningPayPeriod).nullable(),
+  place: z.string().nullable(),
+  postedOn: z.string().nullable(),
+  preparing: z.int().meta({ description: "People who made a plan for it" }),
+  productIds: z.array(uuidSchema()),
+  requirements: z
+    .array(z.object({ id: uuidSchema(), text: z.string() }))
+    .meta({
+      description:
+        "The lines of `asks` and `plus`, with the id an OpeningLine's `setCourses` takes to say which of your courses teach one",
+    }),
+  sections: z
+    .record(z.enum(OpeningSection), z.array(z.string()))
+    .meta({
+      description:
+        "What its page says, line by line, as `set` takes it back. A posting is read within a day of its page changing",
+    }),
+  status: z.enum(BrandOpeningStatus),
+  team: z.string().nullable(),
+  title: z.string(),
+  workMode: z.enum(OpeningWorkMode).nullable(),
+});
+
 export const listOpenings = defineCapability({
   command: "openings",
   description: "The company's job openings, and how many people are preparing for each.",
   effect: "read",
   input: z.strictObject({ page: pageSchema, status: z.enum(BrandOpeningStatus).default("open") }),
   name: "list_openings",
-  output: z.object({
-    nextPage: nextPageSchema,
-    openings: z.array(
-      z.object({
-        applicantsKnow: z
-          .string()
-          .nullable()
-          .meta({
-            description:
-              "What the job expects applicants to have already, which new lessons start from. null when they start from zero",
-          }),
-        applyUrl: z.string(),
-        id: uuidSchema(),
-        place: z.string().nullable(),
-        preparing: z.int().meta({ description: "People who made a plan for it" }),
-        status: z.enum(BrandOpeningStatus),
-        team: z.string().nullable(),
-        title: z.string(),
-      }),
-    ),
-  }),
+  output: z.object({ nextPage: nextPageSchema, openings: z.array(openingSchema) }),
   path: "/openings",
   role: "member",
   run: async ({ organizationId }, { page, status }) => {
     const found = await db.query.brandOpenings.findMany({
       orderBy: { id: "desc" },
       where: { organizationId, status },
+      with: {
+        lines: { orderBy: { position: "asc" }, with: { words: true } },
+        products: { orderBy: { productId: "asc" } },
+      },
       ...readPage(page),
     });
 
@@ -210,7 +279,19 @@ export const listOpenings = defineCapability({
     return {
       data: {
         nextPage,
-        openings: rows.map((row) => ({ ...row, preparing: preparing.get(row.id) ?? 0 })),
+        openings: rows.map(({ lines, products, ...row }) => ({
+          ...row,
+          preparing: preparing.get(row.id) ?? 0,
+          productIds: products.map(({ productId }) => productId),
+          requirements: lines
+            .filter(({ section }) => section === "asks" || section === "plus")
+            .flatMap(({ id, words }) =>
+              words
+                .filter(({ language }) => language === row.language)
+                .map(({ text }) => ({ id, text })),
+            ),
+          sections: toOwnSections({ language: row.language, lines }),
+        })),
       },
       status: "ok",
     };

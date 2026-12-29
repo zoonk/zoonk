@@ -26,7 +26,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -359,7 +358,6 @@ private fun ColumnScope.Entry(
     uploads: ShownAllowance?,
 ) {
     val composer = vm.composer
-    val resolver = LocalContext.current.contentResolver
     val words = remember { FocusRequester() }
     val paperclip = remember { FocusRequester() }
     val moveFocus = rememberMoveFocus()
@@ -370,6 +368,7 @@ private fun ColumnScope.Entry(
     }
     // At the upload limit the paperclip leaves the box: the limit shows under it, untapped.
     val canUpload = composer.canUpload(uploads)
+    val receive = rememberPickedFiles { vm.receivePictures(it, canAttach, canUpload, language) }
     val showsPaperclip = !canAttach || canUpload
     if (returnToBox) {
         LaunchedEffect(Unit) {
@@ -431,7 +430,7 @@ private fun ColumnScope.Entry(
                 null
             },
         onPasteMaterial = { vm.paste(it, canAttach, canUpload, language) },
-        onReceiveFiles = { uris -> vm.receivePictures(uris.map { resolver.picked(it) to it.toString() }, canAttach, canUpload, language) },
+        onReceiveFiles = receive,
     )
 
     vm.heldGoal?.let { held ->

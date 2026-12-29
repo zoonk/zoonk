@@ -55,14 +55,14 @@ export async function pickItemSetTargets({
       where: { id: { in: firstSkills.map((skill) => skill.skillId) } },
     }),
     db.query.itemSets.findMany({
-      columns: { content: true, mockOnly: true },
+      columns: { content: true, heldFor: true },
       where: { examBlueprintId: blueprint.id },
       with: { items: { columns: { skillId: true } } },
     }),
   ]);
 
   const covered = new Set(
-    sets.filter((set) => !set.mockOnly).flatMap((set) => set.items.map((item) => item.skillId)),
+    sets.filter((set) => !set.heldFor).flatMap((set) => set.items.map((item) => item.skillId)),
   );
 
   const usedTitles = sets.flatMap((set) => readItemSetTitle(set.content) ?? []);

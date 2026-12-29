@@ -132,12 +132,14 @@ export function WritingEditor({
   countId,
   label,
   onChange,
+  maxLength = MAX_ESSAY_CHARACTERS,
   readOnly = false,
   text,
 }: {
   countId: string;
   label: string;
   onChange: (text: string) => void;
+  maxLength?: number;
   readOnly?: boolean;
   text: string;
 }) {
@@ -156,7 +158,7 @@ export function WritingEditor({
             "whole-lines field-sizing-fixed h-full min-h-0 overscroll-contain [--field-borders:2px] [--field-padding:0.75rem]",
           )}
           id={id}
-          maxLength={MAX_ESSAY_CHARACTERS}
+          maxLength={maxLength}
           onChange={(event) => onChange(event.target.value)}
           readOnly={readOnly}
           spellCheck={false}

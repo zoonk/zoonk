@@ -104,6 +104,7 @@ export function LearnSpecimen({ state }: { state: string }) {
                 buddy={BUDDY}
                 hostRows={HOST_ROWS}
                 learn={readLearn(state)}
+                person={null}
                 picked={picked}
                 readAt={0}
               />

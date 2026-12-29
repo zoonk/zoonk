@@ -66,6 +66,357 @@
       "wait": null
     },
     "onboardingMissions": null,
+    "pageMission": null,
+    "progress": { "done": 42, "level": null, "total": 104, "value": 0.4038 },
+    "quiet": null,
+    "rebuild": null,
+    "road": {
+      "current": { "id": 11, "number": 11 },
+      "stages": [
+        {
+          "closer": {
+            "kind": "trickster",
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7003",
+            "state": "done",
+            "stopKey": "boss:3"
+          },
+          "id": 3,
+          "number": 3,
+          "state": "done",
+          "title": "Shutter speed"
+        },
+        { "closer": null, "id": 4, "number": 4, "state": "done", "title": "Freezing a moment" },
+        { "closer": null, "id": 5, "number": 5, "state": "done", "title": "Showing movement" },
+        {
+          "closer": {
+            "kind": "trickster",
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7006",
+            "state": "done",
+            "stopKey": "boss:6"
+          },
+          "id": 6,
+          "number": 6,
+          "state": "done",
+          "title": "Aperture and depth"
+        },
+        {
+          "closer": null,
+          "id": 7,
+          "number": 7,
+          "state": "done",
+          "title": "Sharp from front to back"
+        },
+        { "closer": null, "id": 8, "number": 8, "state": "done", "title": "Noise in the dark" },
+        {
+          "closer": {
+            "kind": "trickster",
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7009",
+            "state": "done",
+            "stopKey": "boss:9"
+          },
+          "id": 9,
+          "number": 9,
+          "state": "done",
+          "title": "Reading the light"
+        },
+        { "closer": null, "id": 10, "number": 10, "state": "done", "title": "Exposure on purpose" },
+        { "closer": null, "id": 11, "number": 11, "state": "current", "title": "Color at capture" },
+        {
+          "closer": {
+            "kind": "trickster",
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f700c",
+            "state": "todo",
+            "stopKey": "boss:12"
+          },
+          "id": 12,
+          "number": 12,
+          "state": "todo",
+          "title": "Portraits in daylight"
+        },
+        { "closer": null, "id": 13, "number": 13, "state": "todo", "title": "Portraits indoors" },
+        {
+          "closer": null,
+          "id": 14,
+          "number": 14,
+          "state": "todo",
+          "title": "Backgrounds that help"
+        },
+        {
+          "closer": {
+            "kind": "trickster",
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f700f",
+            "state": "todo",
+            "stopKey": "boss:15"
+          },
+          "id": 15,
+          "number": 15,
+          "state": "todo",
+          "title": "Framing a shot"
+        },
+        { "closer": null, "id": 16, "number": 16, "state": "todo", "title": "Leading the eye" },
+        {
+          "closer": null,
+          "id": 17,
+          "number": 17,
+          "state": "todo",
+          "title": "The hour before sunset"
+        },
+        {
+          "closer": {
+            "kind": "trickster",
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7012",
+            "state": "todo",
+            "stopKey": "boss:18"
+          },
+          "id": 18,
+          "number": 18,
+          "state": "todo",
+          "title": "Photos at night"
+        },
+        { "closer": null, "id": 19, "number": 19, "state": "todo", "title": "Using a flash" },
+        { "closer": null, "id": 20, "number": 20, "state": "todo", "title": "Street scenes" },
+        {
+          "closer": {
+            "kind": "trickster",
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7015",
+            "state": "todo",
+            "stopKey": "boss:21"
+          },
+          "id": 21,
+          "number": 21,
+          "state": "todo",
+          "title": "Food on a table"
+        },
+        {
+          "closer": null,
+          "id": 22,
+          "number": 22,
+          "state": "todo",
+          "title": "Landscapes with depth"
+        }
+      ],
+      "total": 27
+    },
+    "sourceChange": null,
+    "stage": {
+      "closer": null,
+      "id": 11,
+      "lessonsDone": 1,
+      "lessonsTotal": 4,
+      "number": 11,
+      "picture": {
+        "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/light-bulb-96-6PjjY5WupbXkThi2fAkIYwxubN89OL.webp",
+        "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/light-bulb-256-4fgYV74aAVV1sei6xYk8eBzE57xLE4.webp"
+      },
+      "state": "current",
+      "stops": [
+        {
+          "answeredShare": 1,
+          "blockId": null,
+          "canSkip": false,
+          "characterName": null,
+          "closes": null,
+          "fullPaper": false,
+          "hold": null,
+          "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6000",
+          "kind": "lesson",
+          "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6000",
+          "line": "Your camera guesses the color of light. Tell it what you see instead.",
+          "minutes": null,
+          "number": null,
+          "picture": {
+            "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/light-bulb-96-6PjjY5WupbXkThi2fAkIYwxubN89OL.webp",
+            "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/light-bulb-256-4fgYV74aAVV1sei6xYk8eBzE57xLE4.webp"
+          },
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6800",
+          "practiceKey": null,
+          "questions": null,
+          "sessionId": null,
+          "stage": null,
+          "status": "done",
+          "summary": "What the white balance presets do and when each one fits.",
+          "title": "White balance settings",
+          "wait": null
+        },
+        {
+          "answeredShare": 0,
+          "blockId": null,
+          "canSkip": true,
+          "characterName": null,
+          "closes": null,
+          "fullPaper": false,
+          "hold": null,
+          "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6001",
+          "kind": "lesson",
+          "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6001",
+          "line": "Why a white plate turns orange under a lamp, and how to fix it.",
+          "minutes": null,
+          "number": null,
+          "picture": {
+            "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/camera-96-TYUAEWqpyLZxCZuYpdnX7WUihu0uAm.webp",
+            "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/camera-256-x7t1PjUpzc5hwroHTY888Q8zkmwWvD.webp"
+          },
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6801",
+          "practiceKey": null,
+          "questions": null,
+          "sessionId": null,
+          "stage": null,
+          "status": "todo",
+          "summary": "How to set a custom white balance from something white in the scene.",
+          "title": "Custom white balance",
+          "wait": null
+        },
+        {
+          "answeredShare": 0,
+          "blockId": null,
+          "canSkip": true,
+          "characterName": null,
+          "closes": null,
+          "fullPaper": false,
+          "hold": null,
+          "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6002",
+          "kind": "lesson",
+          "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6002",
+          "line": "A window on one side, a lamp on the other, and one face between them.",
+          "minutes": null,
+          "number": null,
+          "picture": {
+            "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/window-96-Y4dHJJiiDWyZ0yCPi8tdM6zTWs8CW5.webp",
+            "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/window-256-09A25iylZG0yUvBVpEGIoiGGbmQyQe.webp"
+          },
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6802",
+          "practiceKey": null,
+          "questions": null,
+          "sessionId": null,
+          "stage": null,
+          "status": "todo",
+          "summary": "What to do when a scene has two colors of light.",
+          "title": "Mixed light sources",
+          "wait": null
+        },
+        {
+          "answeredShare": 0,
+          "blockId": null,
+          "canSkip": true,
+          "characterName": null,
+          "closes": null,
+          "fullPaper": false,
+          "hold": null,
+          "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6003",
+          "kind": "lesson",
+          "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6003",
+          "line": "A red coat in a green park pulls every eye to it. See why.",
+          "minutes": null,
+          "number": null,
+          "picture": {
+            "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/umbrella-96-IqQSIxhLRqmxYDeX8FYSGcMgfthqmY.webp",
+            "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/umbrella-256-Foax2Cf13fn2Snl3AWhBr2UYBlkAyS.webp"
+          },
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6803",
+          "practiceKey": null,
+          "questions": null,
+          "sessionId": null,
+          "stage": null,
+          "status": "todo",
+          "summary": "How complementary and neighboring colors change what a photo says.",
+          "title": "Color relationships in composition",
+          "wait": null
+        }
+      ],
+      "subject": null,
+      "title": "Color at capture"
+    },
+    "uploadRequest": null,
+    "userId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f500a",
+    "week": {
+      "days": [
+        { "date": "2026-12-07", "seconds": 420, "studied": true },
+        { "date": "2026-12-08", "seconds": 420, "studied": true },
+        { "date": "2026-12-09", "seconds": 0, "studied": false },
+        { "date": "2026-12-10", "seconds": 420, "studied": true },
+        { "date": "2026-12-11", "seconds": 0, "studied": false },
+        { "date": "2026-12-12", "seconds": 0, "studied": false },
+        { "date": "2026-12-13", "seconds": 0, "studied": false }
+      ],
+      "daysStudied": 3,
+      "today": "2026-12-10"
+    }
+  },
+  "your-page": {
+    "allowance": null,
+    "countdown": null,
+    "cover": "stop",
+    "dailyMissionsTomorrow": false,
+    "exam": null,
+    "examChoice": null,
+    "examOver": false,
+    "finished": null,
+    "focusTest": null,
+    "goal": {
+      "displayName": "Photography",
+      "examDocument": "notice",
+      "id": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5010",
+      "kind": "learn",
+      "title": "Photography"
+    },
+    "lessonStatus": {
+      "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6000": "ready",
+      "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6001": "ready",
+      "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6002": "ready",
+      "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6003": "ready"
+    },
+    "missions": [
+      {
+        "detail": { "title": "Custom white balance" },
+        "done": 0,
+        "kind": "somethingNew",
+        "opens": {
+          "goalId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5010",
+          "kind": "stop",
+          "stopKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6001"
+        },
+        "status": "todo",
+        "total": 1
+      },
+      { "done": 1, "kind": "askBuddy", "opens": { "kind": "buddy" }, "status": "done", "total": 1 }
+    ],
+    "next": {
+      "answeredShare": 0,
+      "blockId": null,
+      "canSkip": true,
+      "characterName": null,
+      "closes": null,
+      "fullPaper": false,
+      "hold": null,
+      "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6001",
+      "kind": "lesson",
+      "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6001",
+      "line": "Why a white plate turns orange under a lamp, and how to fix it.",
+      "minutes": null,
+      "number": null,
+      "picture": {
+        "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/camera-96-TYUAEWqpyLZxCZuYpdnX7WUihu0uAm.webp",
+        "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/camera-256-x7t1PjUpzc5hwroHTY888Q8zkmwWvD.webp"
+      },
+      "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f6801",
+      "practiceKey": null,
+      "questions": null,
+      "sessionId": null,
+      "stage": null,
+      "status": "todo",
+      "summary": "How to set a custom white balance from something white in the scene.",
+      "title": "Custom white balance",
+      "wait": null
+    },
+    "onboardingMissions": null,
+    "pageMission": {
+      "steps": [
+        { "isDone": true, "key": "work" },
+        { "isDone": false, "key": "line" },
+        { "isDone": false, "key": "photo" },
+        { "isDone": false, "key": "publish" }
+      ]
+    },
     "progress": { "done": 42, "level": null, "total": 104, "value": 0.4038 },
     "quiet": null,
     "rebuild": null,
@@ -406,6 +757,7 @@
       "wait": null
     },
     "onboardingMissions": null,
+    "pageMission": null,
     "progress": { "done": 0, "level": null, "total": 104, "value": 0.0 },
     "quiet": null,
     "rebuild": null,
@@ -675,6 +1027,7 @@
       "wait": null
     },
     "onboardingMissions": null,
+    "pageMission": null,
     "progress": { "done": 42, "level": null, "total": 104, "value": 0.4038 },
     "quiet": null,
     "rebuild": null,
@@ -1002,6 +1355,7 @@
       "wait": null
     },
     "onboardingMissions": null,
+    "pageMission": null,
     "progress": { "done": 49, "level": null, "total": 104, "value": 0.4712 },
     "quiet": null,
     "rebuild": null,
@@ -1338,6 +1692,7 @@
       "wait": null
     },
     "onboardingMissions": null,
+    "pageMission": null,
     "progress": { "done": 42, "level": null, "total": 104, "value": 0.4038 },
     "quiet": {
       "kind": "mistakes",
@@ -1707,6 +2062,7 @@
       "wait": null
     },
     "onboardingMissions": null,
+    "pageMission": null,
     "progress": { "done": 42, "level": null, "total": 104, "value": 0.4038 },
     "quiet": {
       "kind": "mistakes",
@@ -2061,6 +2417,7 @@
       "wait": null
     },
     "onboardingMissions": null,
+    "pageMission": null,
     "progress": { "done": 42, "level": null, "total": 104, "value": 0.4038 },
     "quiet": null,
     "rebuild": null,
@@ -2404,6 +2761,7 @@
       "wait": null
     },
     "onboardingMissions": null,
+    "pageMission": null,
     "progress": { "done": 42, "level": null, "total": 104, "value": 0.4038 },
     "quiet": {
       "kind": "returning",
@@ -2796,6 +3154,7 @@
       "wait": null
     },
     "onboardingMissions": null,
+    "pageMission": null,
     "progress": { "done": 42, "level": null, "total": 104, "value": 0.4038 },
     "quiet": { "kind": "allowance", "stop": null },
     "rebuild": null,
@@ -3167,6 +3526,7 @@
       "wait": null
     },
     "onboardingMissions": null,
+    "pageMission": null,
     "progress": { "done": 42, "level": null, "total": 104, "value": 0.4038 },
     "quiet": {
       "kind": "mistakes",
@@ -3571,6 +3931,7 @@
       "wait": null
     },
     "onboardingMissions": null,
+    "pageMission": null,
     "progress": { "done": 3, "level": null, "total": 104, "value": 0.0288 },
     "quiet": null,
     "rebuild": null,
@@ -3892,6 +4253,7 @@
       "wait": "writing"
     },
     "onboardingMissions": null,
+    "pageMission": null,
     "progress": { "done": 42, "level": null, "total": 104, "value": 0.4038 },
     "quiet": null,
     "rebuild": null,
@@ -4214,6 +4576,7 @@
       "wait": "writing"
     },
     "onboardingMissions": null,
+    "pageMission": null,
     "progress": { "done": 49, "level": null, "total": 104, "value": 0.4712 },
     "quiet": null,
     "rebuild": null,
@@ -4452,6 +4815,7 @@
       "wait": null
     },
     "onboardingMissions": null,
+    "pageMission": null,
     "progress": { "done": 49, "level": null, "total": 104, "value": 0.4712 },
     "quiet": null,
     "rebuild": null,
@@ -4708,6 +5072,7 @@
       "wait": null
     },
     "onboardingMissions": null,
+    "pageMission": null,
     "progress": { "done": 103, "level": null, "total": 104, "value": 0.9904 },
     "quiet": null,
     "rebuild": null,
@@ -4958,6 +5323,7 @@
     ],
     "next": null,
     "onboardingMissions": null,
+    "pageMission": null,
     "progress": { "done": 104, "level": null, "total": 104, "value": 1.0 },
     "quiet": null,
     "rebuild": null,
@@ -5152,6 +5518,7 @@
     ],
     "next": null,
     "onboardingMissions": null,
+    "pageMission": null,
     "progress": { "done": 104, "level": null, "total": 104, "value": 1.0 },
     "quiet": null,
     "rebuild": null,
@@ -5317,6 +5684,7 @@
     ],
     "next": null,
     "onboardingMissions": null,
+    "pageMission": null,
     "progress": { "done": 42, "level": null, "total": 42, "value": 1.0 },
     "quiet": null,
     "rebuild": "preparing",
@@ -5461,6 +5829,7 @@
       "wait": null
     },
     "onboardingMissions": null,
+    "pageMission": null,
     "progress": { "done": 42, "level": null, "total": 104, "value": 0.4038 },
     "quiet": { "kind": "rebuild", "stop": null },
     "rebuild": "failed",
@@ -5799,6 +6168,7 @@
       "paper": { "canDefer": true, "day": 1, "requested": false }
     },
     "onboardingMissions": null,
+    "pageMission": null,
     "progress": { "done": 58, "level": null, "total": 410, "value": 0.1415 },
     "quiet": null,
     "rebuild": null,
@@ -6113,6 +6483,7 @@
       "wait": null
     },
     "onboardingMissions": null,
+    "pageMission": null,
     "progress": { "done": 58, "level": null, "total": 410, "value": 0.1415 },
     "quiet": null,
     "rebuild": null,
@@ -6427,6 +6798,7 @@
       "wait": null
     },
     "onboardingMissions": null,
+    "pageMission": null,
     "progress": { "done": 58, "level": null, "total": 410, "value": 0.1415 },
     "quiet": null,
     "rebuild": null,
@@ -6756,6 +7128,7 @@
       "wait": null
     },
     "onboardingMissions": null,
+    "pageMission": null,
     "progress": { "done": 58, "level": null, "total": 410, "value": 0.1415 },
     "quiet": null,
     "rebuild": null,
@@ -7095,6 +7468,7 @@
       "wait": null
     },
     "onboardingMissions": null,
+    "pageMission": null,
     "progress": { "done": 58, "level": null, "total": 410, "value": 0.1415 },
     "quiet": null,
     "rebuild": null,
@@ -7434,6 +7808,7 @@
       "wait": null
     },
     "onboardingMissions": null,
+    "pageMission": null,
     "progress": { "done": 58, "level": null, "total": 410, "value": 0.1415 },
     "quiet": null,
     "rebuild": null,
@@ -7773,6 +8148,7 @@
       "wait": null
     },
     "onboardingMissions": null,
+    "pageMission": null,
     "progress": { "done": 58, "level": null, "total": 410, "value": 0.1415 },
     "quiet": null,
     "rebuild": null,
@@ -8118,6 +8494,7 @@
       "wait": null
     },
     "onboardingMissions": null,
+    "pageMission": null,
     "progress": { "done": 58, "level": null, "total": 410, "value": 0.1415 },
     "quiet": { "kind": "examChoice", "stop": null },
     "rebuild": null,
@@ -8431,6 +8808,7 @@
       "wait": null
     },
     "onboardingMissions": null,
+    "pageMission": null,
     "progress": { "done": 27, "level": "A1", "total": 100, "value": 0.27 },
     "quiet": null,
     "rebuild": null,
@@ -8694,6 +9072,7 @@
       "wait": null
     },
     "onboardingMissions": null,
+    "pageMission": null,
     "progress": { "done": 8, "level": null, "total": 24, "value": 0.3333 },
     "quiet": null,
     "rebuild": null,
@@ -8895,6 +9274,7 @@
       "wait": null
     },
     "onboardingMissions": null,
+    "pageMission": null,
     "progress": null,
     "quiet": null,
     "rebuild": null,

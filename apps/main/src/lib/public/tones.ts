@@ -38,6 +38,7 @@ export const FEATURE_LOOKS: Readonly<Record<FeatureSlug, PosterLook>> = {
   "mind-maps": { art: { prop: "drawing" }, tone: "peach" },
   "mistake-review": { art: { cast: "zu-think" }, tone: "violet" },
   "mock-exams": { art: { prop: "history" }, tone: "blue" },
+  "personal-page": { art: { prop: "laptop-chart" }, tone: "violet" },
   "personal-tutor": { art: { cast: "zu-kind" }, tone: "mint" },
   "short-lessons": { art: { prop: "music" }, tone: "sky" },
   "skip-what-you-know": { art: { prop: "mathematics" }, tone: "sky" },

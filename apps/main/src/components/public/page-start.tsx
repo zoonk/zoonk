@@ -1,10 +1,7 @@
 "use client";
 
 import { Link, useRouter } from "@zoonk/learner-web/i18n/navigation";
-import {
-  type getCourseStartHref,
-  getGoalStartHref,
-} from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
+import { getGoalStartHref } from "@zoonk/learner-web/lib/goals/goal-start-hrefs";
 import { BottomBar } from "@zoonk/ui/components/bottom-bar";
 import { cn } from "@zoonk/ui/lib/utils";
 import { GOAL_PARAM } from "@zoonk/utils/typed-words-params";
@@ -12,7 +9,7 @@ import { type ReactNode, useEffect, useRef, useSyncExternalStore } from "react";
 
 type StartPosition = "floating" | "page";
 type MarkState = { isAbove: boolean; isOnScreen: boolean };
-type StartDestination = { href: ReturnType<typeof getCourseStartHref>; label: string };
+type StartDestination = { href: string; label: string };
 
 const marks = new Map<Element, MarkState>();
 const listeners = new Set<() => void>();
@@ -105,7 +102,7 @@ function readDestination(): StartDestination | null {
   return destinations[0] ?? null;
 }
 
-/** Tells the floating start where the page's own goes (a course or its chapter), so both open the same thing. */
+/** Tells the floating start where the page's own goes (a course, its chapter or one's own page), so both open the same thing. */
 export function PageStartDestination({ href, label }: StartDestination) {
   useEffect(() => {
     const destination = { href, label };
@@ -230,16 +227,14 @@ export function ShownWhenStartAway({
 /**
  * The shared bottom bar, out of the page's flow: it shows only after a scroll, so a bar in the flow
  * would leave an empty band at the page's end. `className` hides it from the width where the page's
- * bar or sidebar holds the button; `rowClassName` gives its row the frame's column.
+ * bar holds the button.
  */
 export function StickyStartBar({
   children,
   className,
-  rowClassName,
 }: {
   children: ReactNode;
   className?: string;
-  rowClassName?: string;
 }) {
   return (
     <ShownWhenStartAway
@@ -248,7 +243,7 @@ export function StickyStartBar({
         className,
       )}
     >
-      <BottomBar className={rowClassName}>{children}</BottomBar>
+      <BottomBar>{children}</BottomBar>
     </ShownWhenStartAway>
   );
 }

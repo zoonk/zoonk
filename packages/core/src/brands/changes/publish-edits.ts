@@ -43,10 +43,12 @@ function without(edit: SeenEdit, changed: readonly EditedField[]): SeenEdit[] {
 type Published = { answer: PublishAnswer; kept: readonly EditedField[] };
 
 async function publishRest({
+  asOne,
   edits,
   kept,
   organizationId,
 }: {
+  asOne: boolean;
   edits: readonly SeenEdit[];
   kept: readonly EditedField[];
   organizationId?: string;
@@ -63,8 +65,9 @@ async function publishRest({
     ),
   });
 
-  if (result.status === "changed") {
+  if (result.status === "changed" && !asOne) {
     return publishRest({
+      asOne,
       edits: edits.flatMap((edit) => without(edit, result.fields)),
       kept: [...kept, ...result.fields],
       organizationId,
@@ -74,33 +77,32 @@ async function publishRest({
   return { answer: toPublishAnswer(result), kept };
 }
 
-/** The same as `publishEdits`, naming the row of each field that stayed out too. */
-export async function publishSeenEdits({
-  edits,
-  organizationId,
-}: {
-  edits: unknown;
-  organizationId?: string;
-}): Promise<Published> {
-  const parsed = editsSchema.safeParse(edits);
-
-  return parsed.success
-    ? publishRest({ edits: parsed.data, kept: [], organizationId })
-    : { answer: { status: "invalid" }, kept: [] };
-}
-
 /**
  * Publishes what a person changed in a form, as one change the team can undo. A field someone else
  * changed since the person saw it stays as it is, and the others go live.
  */
 export async function publishEdits({
+  asOne = false,
   edits,
   organizationId,
 }: {
+  /** Makes no sense in part, such as a course's new topic and its place there: one stale field stops it. */
+  asOne?: boolean;
   edits: unknown;
   organizationId?: string;
 }): Promise<PublishAnswer> {
-  const { answer, kept } = await publishSeenEdits({ edits, organizationId });
+  const parsed = editsSchema.safeParse(edits);
+
+  if (!parsed.success) {
+    return { status: "invalid" };
+  }
+
+  const { answer, kept } = await publishRest({
+    asOne,
+    edits: parsed.data,
+    kept: [],
+    organizationId,
+  });
 
   return "batchId" in answer && kept.length > 0
     ? { ...answer, kept: kept.map(({ field }) => field) }

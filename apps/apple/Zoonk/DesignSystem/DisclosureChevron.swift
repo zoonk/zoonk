@@ -29,10 +29,11 @@ extension View {
 
   /// A button row that starts something new, as main's `RowPlus`: the plus in the chevron's slot,
   /// so the row doesn't read as one more of the items listed under it.
-  func disclosurePlus() -> some View {
+  func disclosurePlus(isBusy: Bool = false) -> some View {
     HStack(spacing: MarkColumnMetrics.gap) {
       self.environment(\.rowHasChevron, true)
       DisclosureMark()
+        .coveredBySpinner(isBusy)
     }
     .contentShape(.rect)
   }

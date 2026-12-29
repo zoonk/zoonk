@@ -1,7 +1,7 @@
+import { getSiteOrigin } from "@/lib/brands/site-return";
 import { getSafeAppRelativePath } from "@zoonk/core/auth/ott-redirect";
 import { continueToSite, getSiteConsent } from "@zoonk/core/brands/sites/consent";
 import { isSameOriginRequest } from "@zoonk/learner-web/lib/http/is-same-origin-request";
-import { isLocalhostSupported } from "@zoonk/utils/environment";
 import { type NextRequest } from "next/server";
 
 function go(location: string) {
@@ -9,31 +9,6 @@ function go(location: string) {
     headers: { "cache-control": "no-store", location, "referrer-policy": "no-referrer" },
     status: 303,
   });
-}
-
-function returnOrigin({ hostname, origin }: { hostname: string; origin: string | null }) {
-  if (origin && URL.canParse(origin)) {
-    const url = new URL(origin);
-
-    if (
-      url.hostname === hostname &&
-      isLocalhostSupported() &&
-      hostname.endsWith(".localhost") &&
-      ["http:", "https:"].includes(url.protocol)
-    ) {
-      return url.origin;
-    }
-
-    if (
-      process.env.VERCEL_ENV === "preview" &&
-      url.protocol === "https:" &&
-      (url.hostname.endsWith("-zoonk.vercel.app") || url.hostname === "sites.zoonk.dev")
-    ) {
-      return url.origin;
-    }
-  }
-
-  return `https://${hostname}`;
 }
 
 async function finish(
@@ -79,7 +54,7 @@ async function finish(
     return go(next);
   }
 
-  const origin = returnOrigin({ hostname: consent.site.hostname, origin: params.get("origin") });
+  const origin = getSiteOrigin({ hostname: consent.site.hostname, origin: params.get("origin") });
   return go(new URL(next, origin).href);
 }
 

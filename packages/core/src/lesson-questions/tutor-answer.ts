@@ -16,11 +16,11 @@ import {
 } from "@zoonk/ai/tasks/tutor/goal-tutor-lookup";
 import { listGoalTutorPages } from "@zoonk/ai/tasks/tutor/goal-tutor-pages";
 import { type PlanChangeRequest } from "@zoonk/ai/tasks/tutor/plan-change-requests";
+import { replaceEmDashes } from "@zoonk/utils/em-dashes";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
 import { keepAllowedMarkdownLinks } from "@zoonk/utils/markdown-links";
 import { inReadingScript } from "@zoonk/utils/reading-script";
-import { replaceEmDashes } from "@zoonk/utils/string";
 import { type MemoryChange } from "../memory/memory-contract";
 import { type PlanChangeView } from "../plans/plan-view-contract";
 import { getLessonScreen } from "./_utils/lesson-screen";

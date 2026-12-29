@@ -13,6 +13,7 @@ import { getSpeechIdea } from "../pages/hands-on-ideas";
 import { getAiLessonsQuestion } from "../pages/shared-questions";
 import { Cast, Piece, Poster, Prop } from "../poster-art";
 import { type SolutionContent } from "../solution-page";
+import { getShowItIdea } from "./career-show-it";
 
 async function getProjectManagerGoal(): Promise<string> {
   const t = await getExtracted("marketing");
@@ -189,17 +190,18 @@ async function Jobs() {
   );
 }
 
-/** What does the job ask for, how do I learn it, what can I skip, and how do I show it. */
+/** What does the job ask for, how do I learn it, what can I skip, and how do I show it to whoever hires. */
 export async function getCareerChangeSolution(): Promise<SolutionContent> {
-  const [t, goals, aiQuestion, handsOn] = await Promise.all([
+  const [t, goals, aiQuestion, handsOn, showIt] = await Promise.all([
     getExtracted("marketing"),
     getExampleGoals(),
     getAiLessonsQuestion(),
     getSpeechIdea(),
+    getShowItIdea(),
   ]);
 
   return {
-    also: ["mistake-review", "personal-tutor", "spaced-review", "trickster"],
+    also: ["mistake-review", "personal-tutor", "certificates", "trickster"],
     closing: t.rich({
       description:
         "The Career change page's last question, over the box where a visitor types their goal. <em> marks the part on its own line.",
@@ -257,28 +259,7 @@ export async function getCareerChangeSolution(): Promise<SolutionContent> {
         ),
         tone: "peach",
       },
-      {
-        feature: "certificates",
-        headline: t.rich({
-          description:
-            "On the Career change page, over a certificate with the learner's name. <em> marks the part on its own line.",
-          message: "Finish it. <em>Show it.</em>",
-          values: { em },
-        }),
-        lead: t("A certificate with your name on it, on a page you can share."),
-        scene: (
-          <Scene height={760} phone={460}>
-            <Piece
-              alt={t("A certificate of completion with the learner’s name.")}
-              at={[20, 130, 560, 3]}
-              name="certificateCourse"
-              phone={[20, 40, 350, 3]}
-            />
-            <Cast at={[360, 420, 260, 6]} layer={4} name="zu-proud" phone={[220, 240, 160, 6]} />
-          </Scene>
-        ),
-        tone: "blue",
-      },
+      showIt,
       { ...handsOn, feature: "hands-on-practice", tone: "mint" },
     ],
     mood: "happy",

@@ -51,6 +51,15 @@ final class AppNavigationTests: XCTestCase {
         "https://www.zoonk.com/pt/buddy/0b9a6f3e-5d1c-4f7a-9a51-2f6c3d8e7b10",
         .buddy(.conversation(id: "0b9a6f3e-5d1c-4f7a-9a51-2f6c3d8e7b10"))
       ),
+      ("https://zoonk.com/@Lia", .route(.person("lia"))),
+      ("https://www.zoonk.com/pt/@ana_s/skills", .route(.person("ana_s", tab: .skills))),
+      ("https://zoonk.com/@ana/projects/p", .route(.personProject(.init(name: "ana", id: "p")))),
+      ("https://zoonk.com/@ana/skills/s", .route(.personSkill(.init(name: "ana", id: "s")))),
+      ("https://zoonk.com/page/projects/p", .route(.ownProject("p"))),
+      ("https://zoonk.com/page/skills/s", .route(.ownPage(tab: .skills, skill: "s"))),
+      ("https://zoonk.com/page?do=work", .route(.ownPage(step: .work))),
+      ("https://zoonk.com/b/zoonk", .route(.brand(slug: "zoonk"))),
+      ("https://zoonk.com/b/zoonk/topics/start-2", .route(.brand(slug: "zoonk", topic: "start-2"))),
       ("https://www.zoonk.com/stats", .route(.statistics())),
       ("https://www.zoonk.com/plan?focus=choose", .sheet(.chooseFocus(goalId: nil))),
       ("https://www.zoonk.com/plan?focus=choose&goal=g", .sheet(.chooseFocus(goalId: "g"))),
@@ -79,6 +88,15 @@ final class AppNavigationTests: XCTestCase {
         "https://www.zoonk.com/mistakes/practice?blockId=b1", .route(.mistakePractice(.block("b1")))
       ),
       ("https://www.zoonk.com/mistakes/practice?mockId=m1", .route(.mistakePractice(.mock("m1")))),
+      ("https://zoonk.com/skill-test/t1", .route(.skillTest(.sitting("t1")))),
+      (
+        "https://zoonk.com/de/skill-test?language=es&level=B2&run=writing",
+        .route(.skillTest(.start(.language("es"), level: "B2", generation: "writing")))
+      ),
+      (
+        "https://zoonk.com/skill-test?course=c&level=advanced&skill=s",
+        .route(.skillTest(.start(.course("c"), level: "advanced", replacing: "s")))
+      ),
       ("https://www.zoonk.com/test-out/t1", .route(.testOut(.sitting(id: "t1")))),
       ("https://www.zoonk.com/start/course/c1", .route(.courseStart(courseId: "c1"))),
       (
@@ -107,6 +125,10 @@ final class AppNavigationTests: XCTestCase {
   func testLinksWithoutAPlaceInTheAppAreLeftAlone() throws {
     for url in [
       "https://www.zoonk.com/call?kind=personal&goalId=\(CallFixtures.goalID)&scenarioId=bad",
+      "https://zoonk.com/@",
+      "https://www.zoonk.com/pt/b/bikes/c/fix-a-chain",
+      "https://www.zoonk.com/b/bikes/c/fix-a-chain/ch/start/l/tools",
+      "https://zoonk.com/@ana/skills/s/extra",
       "https://www.zoonk.com/pricing",
       "https://www.zoonk.com/content/chapters/c1/extra",
       "https://www.zoonk.com/buddy/not-a-conversation",

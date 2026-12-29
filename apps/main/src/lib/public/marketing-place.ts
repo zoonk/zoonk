@@ -15,10 +15,6 @@ export function getMarketingPlace(pathname?: string): MarketingPlace {
     return { section: "pricing" };
   }
 
-  if (pathname === "/brands" || /^\/b\/[^/]+$/u.test(pathname ?? "")) {
-    return { current: "brands", section: "solutions" };
-  }
-
   if (pathname?.startsWith("/courses") || pathname?.startsWith("/b/")) {
     return { current: "courses", section: "solutions" };
   }

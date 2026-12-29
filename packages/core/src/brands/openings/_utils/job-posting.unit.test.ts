@@ -20,14 +20,53 @@ const job = {
   title: "Support Mechanic",
 };
 
+function read(description: string) {
+  return readJobPosting({ html: page({ ...job, description }), now })?.text;
+}
+
 describe(readJobPosting, () => {
-  it("reads the title, the place and the words a job page declares", () => {
-    expect(readJobPosting({ html: page(job), now })).toStrictEqual({
+  it("reads the title, the place, the facts and each line a job page declares", () => {
+    const html = page({
+      ...job,
+      baseSalary: {
+        currency: "eur",
+        value: { maxValue: "32000", minValue: 28_000, unitText: "Year" },
+      },
+      datePosted: "2026-12-01T08:00:00Z",
+      employmentType: ["Full-time"],
+      validThrough: "2026-12-22",
+    });
+
+    expect(readJobPosting({ html, now })).toStrictEqual({
+      facts: {
+        closesOn: "2026-12-22",
+        employment: "fullTime",
+        pay: null,
+        payCurrency: "EUR",
+        payMax: 32_000,
+        payMin: 28_000,
+        payPeriod: "year",
+        postedOn: "2026-12-01",
+        workMode: null,
+      },
       isExpired: false,
       place: "Porto, Portugal",
-      text: "You answer riders. Clear writing",
+      text: "You answer riders.\nClear writing",
       title: "Support Mechanic",
     });
+  });
+
+  it("says nothing of a fact its data leaves open or writes in a way of its own", () => {
+    const html = page({
+      ...job,
+      baseSalary: { currency: "EUR", value: { unitText: "DAY", value: 120 } },
+      datePosted: "yesterday",
+      employmentType: ["FULL_TIME", "PART_TIME"],
+    });
+
+    expect(Object.values(readJobPosting({ html, now })?.facts ?? {})).toStrictEqual(
+      Array.from({ length: 9 }, () => null),
+    );
   });
 
   it("says where a remote job takes people from, and when it stopped taking them", () => {
@@ -49,11 +88,12 @@ describe(readJobPosting, () => {
     });
   });
 
-  it("reads a description whose markup was escaped", () => {
-    const description = "&lt;p&gt;You answer riders.&lt;/p&gt;";
-    const read = readJobPosting({ html: page({ ...job, description }), now });
+  it("keeps the lines of a description whose markup was escaped, or that has none", () => {
+    expect(read("&lt;p&gt;You answer riders.&lt;/p&gt;&lt;p&gt;Every day.&lt;/p&gt;")).toBe(
+      "You answer riders.\nEvery day.",
+    );
 
-    expect(read?.text).toBe("You answer riders.");
+    expect(read("You answer riders.\nEvery day.")).toBe("You answer riders.\nEvery day.");
   });
 
   it("reads a page of unclosed tags in one pass", () => {

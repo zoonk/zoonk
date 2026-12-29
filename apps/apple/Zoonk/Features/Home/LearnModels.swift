@@ -86,6 +86,7 @@ struct LearnView: Decodable, Equatable, Sendable {
   var dailyMissionsTomorrow: Bool
   /// The learner's onboarding missions while they last.
   var onboardingMissions: OnboardingMissions?
+  var pageMission: PageMission?
   let countdown: StudyNext.Exam?
   let cover: Components.Schemas.LearnCover
   let finished: FinishedNext?

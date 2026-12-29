@@ -7,7 +7,7 @@ struct OnboardingMissionsRow: View {
   let open: () -> Void
 
   @Environment(LearnerSummaryStore.self) private var learner
-  @ScaledMetric(relativeTo: .body) private var markSize = 32.0
+  @ScaledMetric(relativeTo: .body) private var markSize = MarkColumnMetrics.width
 
   var body: some View {
     let current = missions.current

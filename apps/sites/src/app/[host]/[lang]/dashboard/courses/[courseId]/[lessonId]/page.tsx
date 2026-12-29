@@ -1,6 +1,5 @@
 import { LessonActions } from "@/components/dashboard/courses/lesson-actions";
 import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { LESSON_EDITOR_ACTIONS } from "@/lib/dashboard/editor-actions";
@@ -8,6 +7,7 @@ import { getBrandLesson } from "@zoonk/core/brands/courses/get-brand-lesson";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { BeingWritten } from "@zoonk/editor/lesson/being-written";
 import { LessonEditor } from "@zoonk/editor/lesson/lesson-editor";
+import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 

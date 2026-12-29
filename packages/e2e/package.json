@@ -17,6 +17,7 @@
     "./full-prefetch": "./src/full-prefetch.ts",
     "./hydration": "./src/hydration.ts",
     "./page-translation": "./src/page-translation.ts",
+    "./passkeys": "./src/passkeys.ts",
     "./unique-tag": "./src/unique-tag.ts"
   },
   "scripts": {

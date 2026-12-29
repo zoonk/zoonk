@@ -8,6 +8,7 @@ import {
   DrawerPopup,
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
+import { type SheetState } from "./use-sheets";
 
 /** What a course, a chapter or a lesson is called fits a list, and what it covers fits two lines. */
 export const MAX_PART_TITLE = 120;
@@ -18,15 +19,15 @@ export function PartDrawer({
   busy,
   children,
   footer,
-  onClose,
   onSubmit,
+  sheet: { isOpen, onClose },
   title,
 }: {
   busy: boolean;
   children: React.ReactNode;
   footer: React.ReactNode;
-  onClose: () => void;
   onSubmit: () => void;
+  sheet: SheetState;
   title: string;
 }) {
   return (
@@ -36,7 +37,7 @@ export function PartDrawer({
           onClose();
         }
       }}
-      open
+      open={isOpen}
     >
       <DrawerPopup>
         <form

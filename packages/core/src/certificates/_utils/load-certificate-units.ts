@@ -180,6 +180,7 @@ export function loadHeldCertificates(client: TransactionClient, goal: UnitGoal) 
         { key: goal.id },
         ...(goal.primaryCourseId ? [{ key: { like: `${goal.primaryCourseId}:%` } }] : []),
       ],
+      completedOn: { isNotNull: true },
       kind: "course",
       userId: goal.userId,
     },

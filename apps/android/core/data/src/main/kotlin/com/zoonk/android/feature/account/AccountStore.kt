@@ -5,6 +5,7 @@ import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.DataDomain
+import com.zoonk.android.data.LoginMethod
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionStore
 import com.zoonk.android.data.ShownFailure
@@ -36,15 +37,16 @@ class AccountStore(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            accountFailure(e.toApiError(), (e as? ApiException)?.code, cause = e, generic = AccountFailure.CodeNotSent)
+            codeNotSent(e, ShownFailure.SignInFailed)
         }
 
     suspend fun signInWithEmailCode(
         email: String,
         code: String,
-    ): SignInResult = sessions.signIn { current -> api.emailSession(email, code, current) }
+    ): SignInResult = sessions.signIn(method = LoginMethod.Email) { current -> api.emailSession(email, code, current) }
 
-    suspend fun signInWithGoogle(idToken: String): SignInResult = sessions.signIn { current -> api.google(idToken, current) }
+    suspend fun signInWithGoogle(idToken: String): SignInResult =
+        sessions.signIn(method = LoginMethod.Google) { current -> api.google(idToken, current) }
 
     suspend fun usernameSuggestion(): String? =
         try {
@@ -72,7 +74,10 @@ class AccountStore(
     ): AccountFailure? =
         cache.save {
             val result =
-                cache.mutate(invalidating = setOf(DataDomain.UserSession), explained = { it.code == USERNAME_TAKEN }) { session ->
+                cache.mutate(invalidating = setOf(DataDomain.UserSession), explained = {
+                    it.code == USERNAME_TAKEN ||
+                        it.status == WORDS_REFUSED
+                }) { session ->
                     session to
                         api.updateProfile(session, name, username)
                 }
@@ -86,6 +91,7 @@ class AccountStore(
                 is MutationResult.Failed -> {
                     when {
                         result.code == USERNAME_TAKEN -> AccountFailure.UsernameTaken
+                        result.status == WORDS_REFUSED -> AccountFailure.NameRefused
                         result.error == ApiError.Network -> AccountFailure.Network
                         else -> AccountFailure.Save
                     }
@@ -167,17 +173,17 @@ class AccountStore(
     }
 
     /** Null when the code went out. */
-    suspend fun sendDeletionCode(
+    suspend fun sendConfirmationCode(
         session: AuthenticatedSession,
         email: String,
     ): AccountFailure? =
         try {
-            api.sendDeletionCode(session, email)
+            api.sendConfirmationCode(session, email)
             null
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            accountFailure(e.toApiError(), (e as? ApiException)?.code, shows = ShownFailure.ChangeNotSaved, cause = e)
+            codeNotSent(e, ShownFailure.ChangeNotSaved)
         }
 
     /** After deletion: the session belonged to an account that no longer exists. */
@@ -219,10 +225,16 @@ enum class AccountFailure {
     CodeExpired,
     CodeLocked,
     UsernameTaken,
+
+    /** Their page is public, and the name or the username can't be on it. */
+    NameRefused,
     Save,
     SignIn,
     CodeNotSent,
     Delete,
+    PasskeyDeleted,
+    NoPasskeyHere,
+    PasskeyChange,
 }
 
 /**
@@ -253,20 +265,12 @@ fun accountFailure(
             AccountFailure.RateLimited
         }
 
-        code == "EMAIL_SIGN_IN_CODE_INVALID" -> {
-            AccountFailure.WrongCode
-        }
-
-        code == "EMAIL_SIGN_IN_CODE_EXPIRED" -> {
-            AccountFailure.CodeExpired
-        }
-
-        code == "EMAIL_SIGN_IN_CODE_LOCKED" -> {
-            AccountFailure.CodeLocked
+        code == "PASSKEY_NOT_FOUND" -> {
+            AccountFailure.PasskeyDeleted
         }
 
         else -> {
-            generic.also {
+            emailCodeFailure(code) ?: generic.also {
                 if (cause !=
                     null
                 ) {
@@ -278,4 +282,23 @@ fun accountFailure(
         }
     }
 
+/** A lost connection is a code that wasn't sent, which says more than "Check your connection". */
+private fun codeNotSent(
+    cause: Exception,
+    shows: ShownFailure,
+): AccountFailure {
+    val failure =
+        accountFailure(cause.toApiError(), (cause as? ApiException)?.code, shows, cause, generic = AccountFailure.CodeNotSent)
+    return if (failure == AccountFailure.Network) AccountFailure.CodeNotSent else failure
+}
+
+internal fun emailCodeFailure(code: String?): AccountFailure? =
+    when (code) {
+        "EMAIL_SIGN_IN_CODE_INVALID" -> AccountFailure.WrongCode
+        "EMAIL_SIGN_IN_CODE_EXPIRED" -> AccountFailure.CodeExpired
+        "EMAIL_SIGN_IN_CODE_LOCKED" -> AccountFailure.CodeLocked
+        else -> null
+    }
+
 private const val USERNAME_TAKEN = "CONFLICT"
+private const val WORDS_REFUSED = 422

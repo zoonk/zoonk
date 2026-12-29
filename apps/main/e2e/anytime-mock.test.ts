@@ -446,7 +446,7 @@ test.describe("Mocks whenever the learner wants", () => {
             itemFixture({
               content: choiceItemContent(`${skill.name}, question ${index + 1}?`),
               examBlueprintId: blueprint.id,
-              mockOnly: true,
+              heldFor: "mock",
               skillId: skill.id,
             }),
           ),

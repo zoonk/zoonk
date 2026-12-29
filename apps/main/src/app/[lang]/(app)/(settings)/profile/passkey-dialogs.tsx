@@ -80,12 +80,7 @@ export function DeleteDialog({
         <AlertDialogHeader>
           <AlertDialogTitle>{t("Delete “{name}”?", { name })}</AlertDialogTitle>
           <AlertDialogDescription>
-            {t({
-              description:
-                "Under “Delete “MacBook”?”, for a passkey. Any of the person's passkeys, that one too, confirms the deletion.",
-              message:
-                "You won’t be able to approve changes with it. To delete it, confirm with any of your passkeys.",
-            })}
+            {t("You won’t be able to log in with it.")}
           </AlertDialogDescription>
         </AlertDialogHeader>
 

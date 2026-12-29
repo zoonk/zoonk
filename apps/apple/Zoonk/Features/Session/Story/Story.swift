@@ -270,14 +270,9 @@ struct Story: View {
       }
 
       if case .certificate(let certificate) = beat {
-        PracticeSecondaryButton(
-          title: LocalizedStringResource(
-            "View", table: "Session", comment: "Opens the certificate the learner just earned."),
-          icon: nil
-        ) {
+        CertificateAction(facts: certificate.certificate) {
           certificateShown = CertificateCode(id: certificate.code)
         }
-        .accessibilityLabel(Text("View certificate", tableName: "Plan"))
       }
 
       if let choice {
@@ -579,5 +574,39 @@ struct ResultContinueButton: View {
       title: LocalizedStringResource(
         "Continue", table: "Session", comment: "Moves to the story's next screen"),
       isBusy: isBusy, action: action)
+  }
+}
+
+private struct CertificateAction: View {
+  @Environment(SkillTestStore.self) private var tests
+  @Environment(AppRouter.self) private var router
+  let facts: CertificateFacts
+  let view: () -> Void
+
+  var body: some View {
+    if facts.testedAt == nil, let language = facts.targetLanguage, let level = facts.level {
+      let options = tests.options(.language(language))
+      button(
+        options.value?.options.first { $0.target.level == level && $0.testedAt == nil }?.route(
+          replacing: nil)
+      ).loads(options)
+    } else {
+      button(facts.skillTest)
+    }
+  }
+
+  @ViewBuilder private func button(_ route: SkillTestRoute?) -> some View {
+    if let route {
+      PracticeSecondaryButton(title: SkillTestRoute.take, icon: nil) {
+        router.open(.skillTest(route))
+      }
+    } else {
+      PracticeSecondaryButton(
+        title: LocalizedStringResource(
+          "View", table: "Session", comment: "Opens the certificate the learner just earned."),
+        icon: nil, action: view
+      )
+      .accessibilityLabel(Text("View certificate", tableName: "Plan"))
+    }
   }
 }

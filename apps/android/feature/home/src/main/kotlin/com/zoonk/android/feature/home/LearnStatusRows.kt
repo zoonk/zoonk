@@ -150,6 +150,18 @@ internal fun LearnOnboardingMissionsSheet(
     if (open) OnboardingMissionsSheet(missions, aside.buddyName, actions, onDismiss = { open = false })
 }
 
+/** The sheet of one's own page, above the panes as the missions' is. */
+@Composable
+internal fun LearnPageMissionSheet(
+    model: LearnModel,
+    aside: LearnAsideState,
+) {
+    var open by aside.sheets.page
+    val mission = model.pageMission ?: return
+    val offer = aside.page ?: return
+    if (open) PageMissionSheet(mission, offer, aside.navigate, onDismiss = { open = false })
+}
+
 /** The onboarding missions while one this app can show is still open. */
 internal val LearnModel.onboardingMissions: OnboardingMissions?
     get() =

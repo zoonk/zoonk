@@ -18,6 +18,8 @@ struct GenerationWait: Equatable, Sendable {
     case writingPrompt
     /// The run writing the paper of a mock the learner waits to start.
     case mockPaper
+    /// The run filling the learner's own page from their CV.
+    case cvImport
   }
 
   enum PhaseState: Equatable, Sendable {
@@ -430,6 +432,11 @@ struct GenerationWait: Equatable, Sendable {
         "writeMockTexts": .phase("texts"), "writeMockQuestions": .phase("questions"),
         "recordMockListening": .phase("listening"), "mockPaperReady": .done,
       ]
+    case .cvImport:
+      [
+        "openCv": .phase("open"), "findWork": .phase("find"), "fillPage": .phase("fill"),
+        "cvReady": .done,
+      ]
     }
   }
 
@@ -591,8 +598,27 @@ struct GenerationWait: Equatable, Sendable {
       ]
     case .writingPrompt:
       [Phase(id: "question", label: writingQuestion, isOptional: false, seconds: 45)]
+    case .cvImport:
+      [
+        Phase(id: "open", label: readingCV, isOptional: false, seconds: 6),
+        Phase(
+          id: "find",
+          label: LocalizedStringResource(
+            "Finding your jobs and schools", table: "People",
+            comment: "While somebody's CV is read to fill their page."),
+          isOptional: false, seconds: 18),
+        Phase(
+          id: "fill",
+          label: LocalizedStringResource(
+            "Filling your page", table: "People",
+            comment: "While somebody's CV is read: what it said goes on their page."),
+          isOptional: false, seconds: 2),
+      ]
     }
   }
+
+  fileprivate static let readingCV = LocalizedStringResource(
+    "Reading your CV", table: "People", comment: "While somebody's CV is read to fill their page.")
 
   fileprivate static let writingQuestion = LocalizedStringResource(
     "Writing your question", table: "Session",
@@ -641,6 +667,8 @@ struct GenerationFollower<Content: View>: View {
   /// For a caller that waits for the whole run too: the wait follows the run past `readResult` and
   /// calls this once it ends.
   var onRunEnd: (() -> Void)?
+  /// Why a run without `restart` stopped, when it said, before its result is read.
+  var onStop: ((_ reason: String?) -> Void)?
   @ViewBuilder let content: (FollowedRun) -> Content
 
   @Environment(OnboardingStore.self) private var onboarding
@@ -693,7 +721,7 @@ struct GenerationFollower<Content: View>: View {
     case ready
     /// Followed to its end, its result read on the way.
     case ended
-    case stopped
+    case stopped(reason: String?)
     /// The stream broke and gave up reconnecting: the run may still be working.
     case lost
   }
@@ -720,7 +748,8 @@ struct GenerationFollower<Content: View>: View {
 
       return current.isDone ? .ended : .ready
     } catch {
-      return GenerationStopped.endsRun(error) ? .stopped : .lost
+      return GenerationStopped.endsRun(error)
+        ? .stopped(reason: (error as? GenerationStopped)?.reason) : .lost
     }
   }
 
@@ -736,7 +765,8 @@ struct GenerationFollower<Content: View>: View {
       onRunEnd?()
     case .stopped where restart != nil:
       failure = .generation
-    case .stopped:
+    case .stopped(let reason):
+      onStop?(reason)
       await read()
     case .lost:
       failure = .connection
@@ -976,6 +1006,8 @@ struct GenerationTimeline: View {
 
 struct GenerationWaitBar: View {
   let wait: GenerationWait
+  /// A title over the bar already says what the wait is for, so a step with the same words is left out.
+  var isTitled = true
 
   var body: some View {
     TimelineView(.periodic(from: .now, by: 1)) { context in
@@ -985,7 +1017,7 @@ struct GenerationWaitBar: View {
         label: Text(wait.kind.name), share: wait.shownShare(at: context.date),
         weights: phases.map(\.seconds), states: phases.map(\.state),
         step: step.flatMap {
-          String(localized: $0) == String(localized: wait.kind.name) ? nil : Text($0)
+          isTitled && String(localized: $0) == String(localized: wait.kind.name) ? nil : Text($0)
         },
         compact: wait.kind == .mockPaper
       )
@@ -1098,6 +1130,8 @@ extension GenerationWait.Kind {
       GenerationWait.writingQuestion
     case .mockPaper:
       LocalizedStringResource("Getting your mock exam ready", table: "Mock")
+    case .cvImport:
+      GenerationWait.readingCV
     }
   }
 }

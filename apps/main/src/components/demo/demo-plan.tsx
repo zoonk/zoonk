@@ -14,6 +14,7 @@ export function DemoPlan({ learn }: { learn: GoalLearnView }) {
         buddy: null,
         hostRows: { pronunciation: null, uploadRequest: null },
         learn,
+        person: null,
         rereading: false,
       }}
     >

@@ -34,6 +34,10 @@ extension AppRoute {
       AppTab.mindMaps.title
     case .collection:
       CollectionCopy.title
+    case .ownPage, .ownProject:
+      LocalizedStringResource("Your page", table: "People")
+    case .ownDomain:
+      LocalizedStringResource("Your address", table: "People")
     default:
       studyTab?.title ?? StagesScreen.title
     }
@@ -81,6 +85,14 @@ extension AppRoute {
       LocalizedStringResource(
         "Glasses for your buddy and a medal each time you beat the Trickster.", table: "Buddy",
         comment: "What the collection page shows, under its title until someone logs in")
+    case .ownPage, .ownProject:
+      LocalizedStringResource(
+        "Your work, your skills and what you like, to show whoever you choose.", table: "People",
+        comment: "Under “Your page”, to somebody who has no account to keep one yet.")
+    case .ownDomain:
+      LocalizedStringResource(
+        "Open your page at a web address that’s yours.", table: "People",
+        comment: "Under “Your address”, to somebody who isn't logged in.")
     default:
       nil
     }
@@ -125,10 +137,19 @@ extension AppRoute {
       SpeakingScreen()
     case .statistics(let section):
       StatisticsScreen(section: section)
+    case .skillTest(let route): SkillTestScreen(route: route)
+    case .ownPage(let tab, let step, let skill): OwnPageScreen(tab: tab, step: step, skill: skill)
+    case .ownProject(let id): OwnProjectScreen(id: id)
+    case .person(let name, let tab): PersonScreen(name: name, tab: tab)
+    case .personProject(let item): PersonProjectScreen(item: item)
+    case .personSkill(let item): PersonSkillScreen(item: item)
+    case .ownDomain: PersonDomainScreen()
     case .brands:
       BrandsScreen()
-    case .brand(let slug):
-      BrandScreen(slug: slug)
+    case .brand(let slug, let tab, let topic):
+      BrandScreen(slug: slug, tab: tab, topic: topic)
+    case .product(let slug, let brandSlug, let tab):
+      ProductScreen(slug: slug, brandSlug: brandSlug, tab: tab)
     case .brandCourse(let slug, let brandSlug):
       BrandCourseScreen(slug: slug, brandSlug: brandSlug)
     case .job(let slug, let brandSlug):

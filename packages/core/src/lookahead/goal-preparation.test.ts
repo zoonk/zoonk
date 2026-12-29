@@ -1,10 +1,13 @@
 import { db, eq, matching, tables } from "@zoonk/db";
+import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { studiedLessonsFixture } from "@zoonk/testing/fixtures/goals";
+import { courseChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
+import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { examBlueprintFixture } from "@zoonk/testing/fixtures/sources";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
-import { PATH_NOW, pathGoalFixture, pick } from "../stops/_test-utils/path-goal";
+import { PATH_NOW, pathGoalFixture, pick, settleItems } from "../stops/_test-utils/path-goal";
 import { startedStop } from "../stops/_test-utils/play-stop";
 import { listGoalPreparation } from "./goal-preparation";
 
@@ -16,6 +19,33 @@ function unwrite(lessonIds: string[]) {
 }
 
 describe(listGoalPreparation, () => {
+  it("prepares a shared bank only once the learner nears the end of a Library level", async () => {
+    freezeClock(PATH_NOW);
+    const org = await aiOrganizationFixture();
+    const course = await courseFixture({ isPublished: true, organizationId: org.id });
+
+    const { goal, items, chapters } = await pathGoalFixture({
+      chapters: [{ lessons: 4, title: "Reading a map" }],
+      goal: { kind: "learn", language: "en", primaryCourseId: course.id },
+    });
+
+    await courseChapterFixture({ chapterId: pick(chapters, 0).chapter.id, courseId: course.id });
+    const prepare = () => listGoalPreparation({ goalId: goal.id, userId: goal.userId });
+    const lessons = items.filter((item) => item.kind === "lesson");
+    await settleItems({ ids: [pick(lessons, 0).id] });
+
+    expect((await prepare()).testBank).toBeUndefined();
+
+    await settleItems({ ids: [pick(lessons, 1).id] });
+
+    await expect(prepare()).resolves.toMatchObject({
+      testBank: {
+        batches: expect.arrayContaining([expect.objectContaining({ count: 12 })]),
+        scope: `en:${course.id}:beginner`,
+      },
+    });
+  });
+
   it("writes the stage's lessons, and two past the one being studied as the stage runs out", async () => {
     freezeClock(PATH_NOW);
 

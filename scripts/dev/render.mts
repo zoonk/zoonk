@@ -7,7 +7,7 @@ import { isJsonObject } from "../../packages/utils/src/json.ts";
 import { readProcesses } from "./load-machine.mts";
 import { applyCommandExit, getTypedLaunch, runForegroundCommand } from "./process.mts";
 import { queueDirectory } from "./queue.mts";
-import { joinLine } from "./ticket-line.mts";
+import { type Ticket, joinLine } from "./ticket-line.mts";
 
 // Three of a task's renders side by side finish sooner than one after another. Renders of two tasks
 // at once hang the GPU, which freezes a render or leaves a wrong picture that looks complete.
@@ -22,8 +22,8 @@ function getTask(): string {
   return createHash("sha256").update(name).digest("hex").slice(0, 12);
 }
 
-function canRender({ ahead, task }: { ahead: string[]; task: string }): boolean {
-  return ahead.length < RENDERS_AT_ONCE && ahead.every((ticket) => ticket.endsWith(`-${task}`));
+function canRender({ ahead, task }: { ahead: Ticket[]; task: string }): boolean {
+  return ahead.length < RENDERS_AT_ONCE && ahead.every(({ name }) => name.endsWith(`-${task}`));
 }
 
 /** The process macOS says lost its GPU work, from a line of `log stream --style ndjson`. */
@@ -133,7 +133,7 @@ async function runRender(): Promise<void> {
     process.stderr.write("Waiting for a turn: other renders are on the GPU.\n");
   }
 
-  await line.waitSeconds((ahead) => canRender({ ahead, task }));
+  await line.waitSeconds(({ ahead }) => canRender({ ahead, task }));
   const watch = process.platform === "darwin" ? stopOnGpuError() : undefined;
 
   try {

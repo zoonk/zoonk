@@ -19,6 +19,8 @@ import { checkClipEndingTask } from "./check-clip-ending/task";
 import { checkClipReadingTask } from "./check-clip-reading/task";
 import { checkExamReadingTask } from "./check-exam-reading/task";
 import { checkLevelTestQuestionsTask } from "./check-level-test-questions/task";
+import { checkPagePictureTask } from "./check-page-picture/task";
+import { checkPageWordsTask } from "./check-page-words/task";
 import { checkRecallOverlapTask } from "./check-recall-overlap/task";
 import { checkScreenFigureTask } from "./check-screen-figure/task";
 import { checkSentenceOrdersTask } from "./check-sentence-orders/task";
@@ -32,6 +34,8 @@ import { courseIconTask } from "./course-icon/task";
 import { courseOutlineTask } from "./course-outline/task";
 import { coverageCheckTask } from "./coverage-check/task";
 import { describeBrandTask } from "./describe-brand/task";
+import { describeCoursePicturesTask } from "./describe-course-pictures/task";
+import { describeProductTask } from "./describe-product/task";
 import { drawFigureTask } from "./draw-figure/task";
 import { drawLessonTask } from "./draw-lesson/task";
 import { examIdentityDecisionTask } from "./exam-identity-decision/task";
@@ -52,6 +56,7 @@ import { findOfficialSourcesTask } from "./find-official-sources/task";
 import { findOnBrandSiteTask } from "./find-on-brand-site/task";
 import { findPartNumbersTask } from "./find-part-numbers/task";
 import { findProductPagesTask } from "./find-product-pages/task";
+import { findRoleBrandTask } from "./find-role-brand/task";
 import { findSubjectQuestionsTask } from "./find-subject-questions/task";
 import { findTargetCutoffTask } from "./find-target-cutoff/task";
 import { findTopicFrequencyTask } from "./find-topic-frequency/task";
@@ -103,6 +108,7 @@ import { librarySearchTermsTask } from "./library-search-terms/task";
 import { liveConversationTask } from "./live-conversation/task";
 import { matchBrandProblemsTask } from "./match-brand-problems/task";
 import { matchClipReadingTask } from "./match-clip-reading/task";
+import { matchOpeningSkillsTask } from "./match-opening-skills/task";
 import { memberCoverageTask } from "./member-coverage/task";
 import { memoryExtractionTask } from "./memory-extraction/task";
 import { memoryGateTask } from "./memory-gate/task";
@@ -116,6 +122,7 @@ import { mindMapTopicTask } from "./mind-map-topic/task";
 import { mistakeCauseTask } from "./mistake-cause/task";
 import { mistakePatternTask } from "./mistake-pattern/task";
 import { nameDataTask } from "./name-data/task";
+import { organizeAcademyTask } from "./organize-academy/task";
 import { ownMaterialTask } from "./own-material/task";
 import { pastQuestionsTask } from "./past-questions/task";
 import { pickCompanyPagesTask } from "./pick-company-pages/task";
@@ -125,6 +132,7 @@ import { planEditIntentTask } from "./plan-edit-intent/task";
 import { practitionerAudienceTask } from "./practitioner-audience/task";
 import { questionGeneralityTask } from "./question-generality/task";
 import { quickExplanationTask } from "./quick-explanation/task";
+import { readCvTask } from "./read-cv/task";
 import { readDataTableTask } from "./read-data-table/task";
 import { readJobPostingTask } from "./read-job-posting/task";
 import { readProductPagesTask } from "./read-product-pages/task";
@@ -149,6 +157,7 @@ import { transcribeMaterialTask } from "./transcribe-material/task";
 import { transcribeSpeechTask } from "./transcribe-speech/task";
 import { translateAcademyTask } from "./translate-academy/task";
 import { translateExamWordsTask } from "./translate-exam-words/task";
+import { translateJobPostingTask } from "./translate-job-posting/task";
 import { understandBrandNeedTask } from "./understand-brand-need/task";
 import { understandGoalTask } from "./understand-goal/task";
 import { unsafePromptTask } from "./unsafe-prompt/task";
@@ -186,6 +195,9 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       checkAcademyLinesTask,
       checkBrandAddressTask,
       describeBrandTask,
+      describeCoursePicturesTask,
+      describeProductTask,
+      organizeAcademyTask,
       groupBrandTicketsTask,
       findChangedLessonsTask,
       findOnBrandSiteTask,
@@ -197,6 +209,8 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       writeOpeningPathTask,
       writeTeamPathTask,
       readJobPostingTask,
+      matchOpeningSkillsTask,
+      translateJobPostingTask,
       changingFactsTask,
       goalSpecificityTask,
       goalOpeningTask,
@@ -215,9 +229,11 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
     tasks: [
       researchPlanTask,
       sourceResearchPlanTask,
+      readCvTask,
       readDataTableTask,
       findOfficialSourcesTask,
       findProductPagesTask,
+      findRoleBrandTask,
       readProductPagesTask,
       compareReleaseLessonsTask,
       findExamDateTask,
@@ -299,6 +315,8 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
     tasks: [
       generateItemsTask,
       generateMockItemsTask,
+      checkPagePictureTask,
+      checkPageWordsTask,
       checkRecallOverlapTask,
       placementItemsTask,
       statuteDrillsTask,

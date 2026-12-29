@@ -19,7 +19,7 @@ async function listTypedParts(where: Filter<"items">): Promise<MockTypedPart[]> 
 
 export function loadBankTypedParts(examBlueprintId: string | null): Promise<MockTypedPart[]> {
   return examBlueprintId
-    ? listTypedParts({ examBlueprintId, mockOnly: true, retiredAt: { isNull: true } })
+    ? listTypedParts({ examBlueprintId, heldFor: "mock", retiredAt: { isNull: true } })
     : Promise.resolve([]);
 }
 

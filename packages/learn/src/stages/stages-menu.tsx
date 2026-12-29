@@ -19,7 +19,7 @@ import {
   LibraryIcon,
   ListRestartIcon,
   MessageCircleQuestionIcon,
-  Share2Icon,
+  ShareIcon,
 } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useBuddyName } from "../buddies/use-buddy-name";
@@ -223,7 +223,7 @@ export function StagesMenu({
 
         {plan.shareable !== false && (
           <DropdownMenuItem onClick={() => void share()}>
-            <Share2Icon aria-hidden="true" />
+            <ShareIcon aria-hidden="true" />
             {t("Share the plan")}
           </DropdownMenuItem>
         )}

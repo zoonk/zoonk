@@ -1,6 +1,7 @@
 import { hasSessionCookie } from "@zoonk/auth/cookies";
 import { getTodayBrandNews } from "@zoonk/core/brands/following/list-followed-brands";
 import { listCurrentUserGoalPaths } from "@zoonk/core/goals/list-current-user-goals";
+import { getPageMission } from "@zoonk/core/people/mission/get-page-mission";
 import { getUnfinishedOnboardingDraft } from "@zoonk/core/view-models/onboarding/get-unfinished-onboarding-draft";
 import {
   CURRENT_ROW_CLASS,
@@ -31,6 +32,7 @@ import { readReadyLessons } from "../lib/ready-lessons/read-ready-lessons";
 import { LazyStartClient, LazyStartClientOnRead } from "../onboarding/lazy-start-client";
 import { DRAFT_PARAM } from "../onboarding/start-params";
 import { loadStartView } from "../onboarding/start-view";
+import { FirstGoalPageMission } from "./first-goal-page-mission";
 import { HomeGoalPaused } from "./home-goal-paused";
 import { HomeSetup } from "./home-setup";
 import { loadHome } from "./home-view";
@@ -112,8 +114,13 @@ async function UnfinishedGoalOffer({
 async function loadFirstGoalView(draftId: string | null) {
   "use cache: private";
 
-  const [start, explanation] = await Promise.all([loadStartView(draftId), loadOpenExplanation()]);
-  return { explanation, start };
+  const [start, explanation, page] = await Promise.all([
+    loadStartView(draftId),
+    loadOpenExplanation(),
+    getPageMission(),
+  ]);
+
+  return { explanation, pageMission: page.status === "ready" ? page.pageMission : null, start };
 }
 
 async function FirstGoal({
@@ -123,7 +130,7 @@ async function FirstGoal({
   draftId?: string;
   unfinished?: React.ReactNode;
 }) {
-  const [title, { start, explanation }, readyLessons] = await Promise.all([
+  const [title, { start, explanation, pageMission }, readyLessons] = await Promise.all([
     getPageName(),
     loadFirstGoalView(draftId ?? null),
     readReadyLessons(),
@@ -145,10 +152,11 @@ async function FirstGoal({
         <>
           <HomePageHeader title={title} />
           {explanation && <ExplanationContinue explanation={explanation} />}
+          {pageMission && <FirstGoalPageMission mission={pageMission} />}
         </>
       }
       initialDraft={draft}
-      keepsTitle={explanation !== null}
+      keepsTitle={explanation !== null || pageMission !== null}
       needsAccount={needsAccount}
       planId={null}
       readyLessons={readyLessons}

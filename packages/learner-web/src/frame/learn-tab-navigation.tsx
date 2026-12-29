@@ -1,101 +1,30 @@
 "use client";
 
-import { type LearnBuddy } from "@zoonk/learn/buddies/use-buddy-name";
 import { markAppEntry } from "@zoonk/learn/shell/app-history";
-import {
-  LearnBottomNavigation,
-  LearnSideNavigation,
-  type LearnTabMissions,
-} from "@zoonk/learn/shell/learn-navigation";
 import { LearnShellMain } from "@zoonk/learn/shell/learn-shell";
-import { type LearnTab } from "@zoonk/learn/shell/learn-tabs";
 import { useGoalSwitchPending } from "@zoonk/learn/shell/use-goal-switch";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useSelectedLayoutSegments } from "next/navigation";
 import { Suspense, useLayoutEffect } from "react";
-import { useLearnerSite } from "../components/learn/learner-site";
 import { useFrameLearner } from "../components/learner/learner-seed-provider";
+import { SignedInOnly } from "../components/learner/signed-in-only";
 import { VisitorLook } from "../components/learner/visitor-look";
 import { usePathname } from "../i18n/navigation";
-import { getActiveTab, getPhoneTab } from "../lib/learn/active-tab";
-import { useTabMissions } from "../lib/learn/tab-missions-provider";
 import { type LearnerSummaryState } from "../lib/learner/learner-snapshot";
 import { VisitorSideLinks } from "./learn-sidebar-learner";
+import { useDrawnLearnerParts, useLearnerParts } from "./learner-parts";
 
-const TAB_ROOTS = new Set<string>(["buddy", "jobs", "learn", "news", "practice", "products"]);
-
-function useIsOnboarding(): boolean {
-  return useSelectedLayoutSegments().includes("(onboarding)");
-}
-
-/** By the path, not the layout's segment: a pushed page belongs to the tab it opens from. */
-function useActiveTab(): LearnTab | null {
-  const pathname = usePathname();
-  const onboarding = useIsOnboarding();
-
-  return onboarding ? null : getActiveTab(pathname);
-}
-
-type TabsProps = { buddy?: LearnBuddy | null; missions?: LearnTabMissions };
-
-function getSummaryTabs(learner: LearnerSummaryState) {
-  if (learner.status === "ready") {
-    const { buddy, missions, readAt } = learner.summary;
-    return { buddy, missions, readAt };
-  }
-
-  if (learner.status === "visitor") {
-    return { buddy: null, missions: null };
-  }
-
-  return {};
-}
-
-function useFrameTabs(learner: LearnerSummaryState): TabsProps {
-  const { buddy, ...read } = getSummaryTabs(learner);
-  return { buddy, missions: useTabMissions(read) };
-}
+const TAB_ROOTS = new Set<string>(["brands", "buddy", "jobs", "learn", "practice", "products"]);
 
 const UNREAD: LearnerSummaryState = { status: "not-loaded" };
 
-function CurrentSideTabs(tabs: TabsProps & { listsPractice: boolean }) {
-  return <LearnSideNavigation {...tabs} activeTab={useActiveTab()} />;
+/** What the server draws for someone with a session until they're read. A visitor's stays as it came. */
+function UnreadSideTabs() {
+  return useDrawnLearnerParts()?.((parts) => <parts.LearnerSideTabs learner={UNREAD} />);
 }
 
-/** Onboarding has no tab bar: until the plan exists the tabs would only lead to a half-made one. */
-function CurrentBottomTabs({ buddy, missions }: TabsProps) {
-  const activeTab = getPhoneTab(usePathname());
-  const { openSearch } = useLearnerSite();
-
-  if (useIsOnboarding()) {
-    return null;
-  }
-
-  return (
-    <LearnBottomNavigation
-      activeTab={activeTab}
-      buddy={buddy}
-      missions={missions}
-      onSearch={openSearch}
-    />
-  );
-}
-
-/** `contents` keeps the bar sticky to the frame. */
-const ONBOARDING_FIRST_PAINT_CLASS =
-  "contents [[data-slot=learn-shell-content]:has([data-onboarding-bar])_&]:hidden";
-
-/** A page with its own id has a path only known once it's open, so the tabs are unmarked until then. */
-function LearnerSideTabs({ learner }: { learner: LearnerSummaryState }) {
-  const { company } = useLearnerSite();
-  // A company's sidebar lists its own pages there instead.
-  const tabs = { ...useFrameTabs(learner), listsPractice: !company };
-
-  return (
-    <Suspense fallback={<LearnSideNavigation {...tabs} activeTab={null} />}>
-      <CurrentSideTabs {...tabs} />
-    </Suspense>
-  );
+function UnreadBottomTabs() {
+  return useDrawnLearnerParts()?.((parts) => <parts.LearnerBottomTabs learner={UNREAD} />);
 }
 
 /**
@@ -104,24 +33,28 @@ function LearnerSideTabs({ learner }: { learner: LearnerSummaryState }) {
  * signed-in mark picks which to draw.
  */
 function SideTabs({ learner }: { learner: LearnerSummaryState }) {
+  const drawParts = useLearnerParts(learner);
+
   if (learner.status === "visitor") {
     return <VisitorSideLinks />;
   }
 
-  if (learner.status !== "ready") {
+  if (learner.status !== "ready" || !drawParts) {
     return (
       <>
         <VisitorLook>
           <VisitorSideLinks />
         </VisitorLook>
-        <div className="signed-in:contents hidden">
-          <LearnerSideTabs learner={learner} />
-        </div>
+        <SignedInOnly>
+          <Suspense>
+            <UnreadSideTabs />
+          </Suspense>
+        </SignedInOnly>
       </>
     );
   }
 
-  return <LearnerSideTabs learner={learner} />;
+  return drawParts((parts) => <parts.LearnerSideTabs learner={learner} />);
 }
 
 function FrameSideTabs() {
@@ -136,43 +69,25 @@ export function LearnSideTabs() {
   );
 }
 
-function LearnerBottomTabs({ learner }: { learner: LearnerSummaryState }) {
-  const { buddy, missions } = useFrameTabs(learner);
-  const { openSearch } = useLearnerSite();
-
-  return (
-    <Suspense
-      fallback={
-        <div className={ONBOARDING_FIRST_PAINT_CLASS}>
-          <LearnBottomNavigation
-            activeTab={null}
-            buddy={buddy}
-            missions={missions}
-            onSearch={openSearch}
-          />
-        </div>
-      }
-    >
-      <CurrentBottomTabs buddy={buddy} missions={missions} />
-    </Suspense>
-  );
-}
-
 /** No tab bar for someone without a session: the top bar holds what they can use. */
 function BottomTabs({ learner }: { learner: LearnerSummaryState }) {
+  const drawParts = useLearnerParts(learner);
+
   if (learner.status === "visitor") {
     return null;
   }
 
-  if (learner.status !== "ready") {
+  if (learner.status !== "ready" || !drawParts) {
     return (
-      <div className="signed-in:contents hidden" data-signed-in-only>
-        <LearnerBottomTabs learner={learner} />
-      </div>
+      <SignedInOnly>
+        <Suspense>
+          <UnreadBottomTabs />
+        </Suspense>
+      </SignedInOnly>
     );
   }
 
-  return <LearnerBottomTabs learner={learner} />;
+  return drawParts((parts) => <parts.LearnerBottomTabs learner={learner} />);
 }
 
 function FrameBottomTabs() {

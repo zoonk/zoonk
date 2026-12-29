@@ -6,12 +6,13 @@ import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { sitePageTags } from "../sites/get-site";
 import { saveMainWebsite } from "../websites/main-website";
+import { saveFoundLinks } from "../words/save-found-links";
 import { holdsPassage } from "./brand-page-claims";
 import { type PageRun, type PageToPublish, sourceKey } from "./generation";
 import { type BrandSite } from "./read-brand-site";
 import { saveProducts } from "./save-products";
 
-type Reading = PageRun & { site: BrandSite };
+type Reading = Pick<PageRun, "language" | "runId"> & { site: BrandSite };
 
 /** The company's name and what it offers. A name its website never writes gives way to the site's own. */
 export async function describeCompany({
@@ -87,6 +88,10 @@ export async function saveFoundCompany(input: Found): Promise<boolean> {
         .where(eq(tables.organizations.id, organizationId))
         .returning({ id: tables.organizations.id }),
     );
+
+    if (site.links) {
+      await saveFoundLinks(tx, { links: site.links, organizationId });
+    }
 
     foundRow(
       await tx

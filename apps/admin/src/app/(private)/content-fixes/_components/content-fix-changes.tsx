@@ -10,54 +10,23 @@ import { PlanChange } from "./content-fix-plan";
 import { Restored } from "./content-fix-restored";
 import { ScreenListChange } from "./content-fix-screens";
 import { type FieldChange, FieldChanges, type Names } from "./content-fix-values";
+import { MODEL_LABELS } from "./model-labels";
 
 /** A lesson's plan and screen list each have their own view; every other change reads as fields. */
 type FieldsChange = Exclude<StoredChange, { op: "setPlan" | "setScreens" }>;
 
-const MODEL_LABELS: Record<StoredChange["model"], string> = {
-  AcademyCourse: "Course on the page",
-  AcademyShelf: "Group of courses",
-  AnswerExplanation: "Answer explanation",
-  BrandDocument: "Document",
-  BrandOpening: "Job opening",
-  BrandPage: "Brand page",
-  BrandProblem: "Problem",
-  BrandSite: "Brand page settings",
-  Chapter: "Chapter",
-  ChapterMindMap: "Chapter mind map",
-  ConversationScenario: "Conversation scenario",
-  Course: "Course",
-  ExamBlueprint: "Exam blueprint",
-  ExamBlueprintWords: "Exam words",
-  ExamCourseWeights: "Exam course weights",
-  ExamSkillGraph: "Exam skill graph",
-  Item: "Practice question",
-  ItemSet: "Question set",
-  LanguageLevelTest: "Level test",
-  LanguageSkillGraph: "Language skill graph",
-  Lesson: "Lesson",
-  LessonIcon: "Lesson icon",
-  LessonSentence: "Lesson sentence",
-  LessonSource: "Lesson citations",
-  LessonWord: "Lesson word",
-  MediaAsset: "Media asset",
-  MindMap: "Topic mind map",
-  Organization: "Brand",
-  Product: "Product",
-  ProductRelease: "Product release",
-  Sentence: "Sentence",
-  SharedGrade: "Saved grade",
-  Skill: "Skill",
-  Source: "Source",
-  SourceChangeNotice: "Source notice",
-  Step: "Screen",
-  StepSource: "Screen citations",
-  TargetCutoff: "Target cutoff",
-  TutorFigure: "Tutor drawing",
-  TutorSharedAnswer: "Shared tutor answer",
-  Word: "Word",
-  WordPronunciation: "Pronunciation guide",
-};
+type PageOrder = "setCourses" | "setProducts" | "setTopics" | "setUses";
+
+const PAGE_ORDERS: ReadonlySet<string> = new Set<PageOrder>([
+  "setCourses",
+  "setProducts",
+  "setTopics",
+  "setUses",
+]);
+
+function isPageOrder(change: FieldsChange): change is Extract<FieldsChange, { op: PageOrder }> {
+  return PAGE_ORDERS.has(change.op);
+}
 
 const ORDERED: ReadonlySet<string> = new Set(["setChapters", "setLessons"]);
 
@@ -95,7 +64,7 @@ function ChangeBody({
     );
   }
 
-  if (change.op === "setCourses") {
+  if (isPageOrder(change)) {
     return change.fields.map((field) => (
       <CollectionChange field={field} isOrdered key={field.field} names={names} />
     ));
@@ -156,7 +125,7 @@ function OperationChange({
   names,
   pictures,
 }: {
-  change: Exclude<FieldsChange, { model: "ItemSet" } | { op: "mergeInto" | "setCourses" }>;
+  change: Exclude<FieldsChange, { model: "ItemSet" } | { op: PageOrder | "mergeInto" }>;
   compact: boolean;
   media: ReviewMedia;
   names: Names;

@@ -4,8 +4,10 @@ import { db, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { type LibraryProvenance, toProvenanceData } from "../../library/_utils/library-rows";
 import { owePageAcademy } from "../academy/owe-academy";
-import { getProductLines } from "../directory/_utils/page-line";
+import { type ProductLine, writeProductLines } from "../products/product-lines";
+import { PRODUCT_ORDER } from "../products/product-order";
 import { sitePageTags } from "../sites/get-site";
+import { oweProductWords, oweTopics } from "../words/owe-words";
 import { type PageRun } from "./generation";
 
 /** The page as its main language says it. Null unless this language was turned on and isn't written. */
@@ -18,21 +20,40 @@ async function findMainPage({ language, organizationId }: PageRun) {
       removedAt: { isNull: true },
       state: "ready",
     },
-    with: { organization: { with: { brandPages: true } } },
+    with: {
+      organization: {
+        with: {
+          brandPages: true,
+          products: {
+            columns: { id: true },
+            orderBy: PRODUCT_ORDER,
+            where: { archivedAt: { isNull: true } },
+            with: { words: { columns: { language: true, line: true } } },
+          },
+        },
+      },
+    },
   });
 
   const pages = site?.organization.brandPages ?? [];
   const main = pages.find((page) => page.language === site?.languages[0]);
 
   return site && main && !pages.some((page) => page.language === language)
-    ? { company: site.organization.name, page: main }
+    ? {
+        company: site.organization.name,
+        page: main,
+        products: site.organization.products.flatMap(({ id, words }) => {
+          const line = words.find((said) => said.language === main.language)?.line;
+          return line ? [{ line, productId: id }] : [];
+        }),
+      }
     : null;
 }
 
 export type TranslatedPage = {
   example: string;
   line: string | null;
-  productLines: { line: string; productId: string }[];
+  products: ProductLine[];
   provenance: LibraryProvenance;
 };
 
@@ -44,8 +65,7 @@ export async function translatePage(run: PageRun): Promise<TranslatedPage | null
     return null;
   }
 
-  const { company, page } = found;
-  const products = getProductLines(page);
+  const { company, page, products } = found;
 
   const lines: AcademyLine[] = [
     ...(page.line ? [{ kind: "page" as const, text: page.line }] : []),
@@ -70,7 +90,7 @@ export async function translatePage(run: PageRun): Promise<TranslatedPage | null
   return {
     example,
     line,
-    productLines: products.map((product, index) => ({
+    products: products.map((product, index) => ({
       ...product,
       line: productTexts[index] ?? product.line,
     })),
@@ -82,7 +102,7 @@ export async function translatePage(run: PageRun): Promise<TranslatedPage | null
 export async function publishTranslatedPage({
   language,
   organizationId,
-  translated: { provenance, ...words },
+  translated: { products, provenance, ...words },
 }: PageRun & { translated: TranslatedPage }): Promise<void> {
   await db.transaction(async (tx) => {
     await tx
@@ -90,7 +110,11 @@ export async function publishTranslatedPage({
       .values({ ...toProvenanceData(provenance), ...words, language, organizationId })
       .onConflictDoNothing();
 
+    await writeProductLines(tx, { language, lines: products });
+
     await owePageAcademy(tx, { organizationId });
+    await oweTopics(tx, organizationId);
+    await oweProductWords(tx, { archivedAt: { isNull: true }, organizationId });
   });
 
   revalidateCourseContent(sitePageTags(organizationId));

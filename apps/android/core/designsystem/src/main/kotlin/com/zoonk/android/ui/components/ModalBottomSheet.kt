@@ -8,12 +8,15 @@ import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import com.zoonk.android.app.SnackbarLayer
 import com.zoonk.android.ui.scaffold.HoldUntilFoldsRead
 import com.zoonk.android.ui.scaffold.screenSplit
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,10 +48,19 @@ fun ModalBottomSheet(
                 .toDp()
         }
     val fold = screenSplit(window)
+    val scope = rememberCoroutineScope()
 
     SnackbarLayerOver {
         androidx.compose.material3.ModalBottomSheet(
-            onDismissRequest = onDismissRequest,
+            onDismissRequest = {
+                onDismissRequest()
+                // Material has slid it away by now. One that stays open (a save still on its way) comes back, or it would sit
+                // unseen over the page and take its presses; one that closed takes this with it.
+                scope.launch {
+                    repeat(FRAMES_TO_CLOSE) { withFrameNanos {} }
+                    sheetState.show()
+                }
+            },
             // Material centers the sheet in the window; half the fold's end moves it onto the page after it.
             modifier = if (fold == null) modifier else modifier.offset(x = fold.end / 2),
             sheetState = sheetState,
@@ -66,3 +78,6 @@ fun ModalBottomSheet(
         }
     }
 }
+
+/** A screen's own answer to a dismissal is drawn by then. */
+private const val FRAMES_TO_CLOSE = 2

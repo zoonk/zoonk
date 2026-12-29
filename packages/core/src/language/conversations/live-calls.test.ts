@@ -1,4 +1,3 @@
-import { setTimeout as delay } from "node:timers/promises";
 import { checkCallGoodbye } from "@zoonk/ai/tasks/language/call-goodbye";
 import { GEMINI_LIVE_MODEL } from "@zoonk/ai/tasks/language/gemini-live/gemini-live-model";
 import {
@@ -18,6 +17,7 @@ import { taskResult } from "@zoonk/testing/task-result";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { freezeClock } from "../../_test-utils/frozen-clock";
+import { holdLock, waitForBlockedStatement } from "../../_test-utils/learner-lock";
 import { mockSession } from "../../_test-utils/mock-session";
 import { lockUsageForViewer } from "../../entitlements/_utils/usage-lock";
 import {
@@ -75,7 +75,12 @@ function offer(
   conversationId: string,
   turns?: ConversationTurn[],
 ) {
-  return redeemLiveCallSdp({ connectionId, conversationId, input: { sdp: "test-offer", turns } });
+  return redeemLiveCallSdp({
+    connectionId,
+    conversationId,
+    hearCall: null,
+    input: { sdp: "test-offer", turns },
+  });
 }
 
 const CALL_SO_FAR: ConversationTurn[] = [
@@ -810,27 +815,29 @@ describe("live calls", () => {
   it("[2] ends the session a start saved while an End was already settling it", async () => {
     const { conversation, user } = await learner();
     const setup = await reserved(conversation.id);
-    const saved = Promise.withResolvers<null>();
 
-    const starting = db.transaction(async (transaction) => {
-      await lockUsageForViewer({ transaction, userId: user.id });
-
-      await transaction
-        .update(tables.liveCallConnections)
-        .set({
-          liveModel: GEMINI_LIVE_MODEL,
-          providerSessionId: "session-saved",
-          state: "starting",
-        })
-        .where(eq(tables.liveCallConnections.id, setup.connectionId));
-
-      await saved.promise;
+    const starting = holdLock({
+      beforeCommit: (transaction) =>
+        transaction
+          .update(tables.liveCallConnections)
+          .set({
+            liveModel: GEMINI_LIVE_MODEL,
+            providerSessionId: "session-saved",
+            state: "starting",
+          })
+          .where(eq(tables.liveCallConnections.id, setup.connectionId)),
+      lock: (transaction) => lockUsageForViewer({ transaction, userId: user.id }),
     });
 
+    const pid = await starting.pid;
     const ending = hangUp(setup, conversation.id);
-    await delay(200);
-    saved.resolve(null);
-    await Promise.all([starting, ending]);
+
+    try {
+      await waitForBlockedStatement(pid, /pg_advisory_xact_lock/u);
+    } finally {
+      starting.release();
+      await Promise.all([starting.done, ending]);
+    }
 
     expect(closeGeminiLiveSession).toHaveBeenCalledExactlyOnceWith("session-saved");
     await expect(connection(setup.connectionId)).resolves.toMatchObject({ state: "ended" });

@@ -16,7 +16,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@zoonk/auth", () => ({
   auth: { api: { deleteUser: mocks.deleteUser } },
-  reauthorizeEmailForAccountDeletion: mocks.reauthorizeEmail,
+  reauthorizeEmail: mocks.reauthorizeEmail,
 }));
 
 vi.mock("@zoonk/auth/account-deletion", () => ({

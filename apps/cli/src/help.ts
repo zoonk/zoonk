@@ -36,6 +36,12 @@ Disputed recordings
                                            base64, for eval:spoken-grading to hold in memory.
                                            A learner's voice: never save the output.
 
+Account repairs
+  staff repair-birth-year <userId> [--apply]
+                                           Whether the birth year this person gave keeps them from
+                                           publishing their page ("preview"). With --apply, clear
+                                           it, so they're asked again. Never prints the year.
+
 Release repairs
   staff repair-exam-reading <examBlueprintId> [--apply]
                                            Name the shared exam whose notice would be read again.

@@ -1,10 +1,9 @@
 "use client";
 
 import { MOCK_ABANDONMENT_DELAY_MS } from "@zoonk/core/exams/mocks/mock-limits";
-import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent } from "react";
-import { formatClock } from "../_utils/clock";
+import { TaskClock } from "../_components/task-clock";
 import { useTimeLeft } from "../_utils/use-time-left";
 import { useMockScreen } from "./mock-context";
 import { useMockTitle } from "./mock-labels";
@@ -52,10 +51,8 @@ export function useRefreshPastMockDeadline({
   }, [refreshAfter, refresh]);
 }
 
-/** A timer isn't a live region, so it never reads every second. */
 function SectionClock({ deadline }: { deadline: string }) {
   const t = useExtracted();
-  const remaining = useTimeLeft({ deadline });
   const pace = useMockPace();
 
   const paceLine =
@@ -74,29 +71,12 @@ function SectionClock({ deadline }: { deadline: string }) {
     }[pace.verdict];
 
   return (
-    <div className="flex flex-col items-center">
-      {/* The server renders the clock a moment before the browser takes over. */}
-      <p
-        aria-label={t("Time left")}
-        className="text-foreground text-readout text-2xl leading-9"
-        role="timer"
-        suppressHydrationWarning
-      >
-        {formatClock(remaining)}
-      </p>
-      <p
-        aria-hidden="true"
-        className={cn(
-          "text-muted-foreground text-2xs leading-3.5",
-          pace?.verdict === "speedUp" && "text-warning-text font-medium",
-        )}
-      >
-        {paceLine ?? t("time left")}
-      </p>
+    <>
+      <TaskClock deadline={deadline} isUrgent={pace?.verdict === "speedUp"} line={paceLine} />
       <p className="sr-only" role="status">
         {paceLine}
       </p>
-    </div>
+    </>
   );
 }
 

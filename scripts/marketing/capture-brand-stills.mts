@@ -13,15 +13,17 @@ import { parseArgs } from "node:util";
 import { type Browser, chromium } from "@playwright/test";
 import sharp from "sharp";
 import { z } from "zod";
-import { CAST, PIECES } from "../../apps/brands/src/lib/pieces.ts";
+import { CAST, ENDS_WITH_ITS_WORDS, PIECES } from "../../apps/brands/src/lib/pieces.ts";
 import { SUPPORTED_LOCALES } from "../../packages/utils/src/locale.ts";
 import { type Theme, openScreen, runJobs, save, sorted } from "./still-capture.mts";
+import { measureLines } from "./still-crops.mts";
 
 const ROOT = resolve(import.meta.dirname, "../../apps/brands");
 const MAIN_CAST = resolve(import.meta.dirname, "../../apps/main/public/marketing/cast");
 const MANIFEST = join(ROOT, "src/lib/pieces.json");
 const AT_ONCE = 6;
 const SCREEN = { height: 780, width: 360 };
+const MARGIN = 20;
 const SHARE_CARD = { height: 630, width: 1200 };
 const SHARE_CARD_QUALITY = 88;
 const SHARE_CARD_NAME = "shareCard";
@@ -45,19 +47,25 @@ const { values } = parseArgs({
 });
 
 async function capture({
+  isWhole = true,
   size,
   ...options
 }: {
   base: string;
   browser: Browser;
+  /** False for a screen that ends with its last line, however many lines a language takes. */
+  isWhole?: boolean;
   locale: string;
   scale: number;
   screen: string;
   size: { height: number; width: number };
   theme: Theme;
 }) {
-  const { context, screenshot } = await openScreen({ ...options, size });
-  const image = await screenshot();
+  const { context, page, screenshot } = await openScreen({ ...options, size });
+  const lines = isWhole ? [] : await measureLines(page);
+  const end = Math.max(...lines.map(({ bottom }) => bottom)) + MARGIN;
+  const height = isWhole ? size.height : Math.min(size.height, end);
+  const image = await screenshot({ clip: { height, width: size.width, x: 0, y: 0 } });
   await context.close();
   return image;
 }
@@ -82,6 +90,7 @@ async function main() {
           const image = await capture({
             base,
             browser,
+            isWhole: !ENDS_WITH_ITS_WORDS.has(name),
             locale,
             scale: 3,
             screen,

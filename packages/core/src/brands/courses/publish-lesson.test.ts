@@ -421,8 +421,13 @@ describe("a lesson's whole content, changed by hand", () => {
     const { organizationId } = world;
     const { skillId } = world.bankItem;
     await itemFixture({ organizationId, skillId });
+    await itemFixture({ heldFor: "test", organizationId, skillId });
+    await itemFixture({ heldFor: "mock", organizationId, skillId });
 
     const lesson = await readLesson(world);
+
+    expect(lesson.questions).toHaveLength(2);
+
     const [first, second] = lesson.questions;
     const before = await readWhole(world);
 

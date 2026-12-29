@@ -7,6 +7,7 @@ import { registerGuestLinkSink } from "@zoonk/auth/guests/guest-link-sink";
 import { registerOwedWorkStarter } from "@zoonk/auth/owed-work";
 import { registerCompanyEventHandler } from "@zoonk/auth/stripe/company-events";
 import {
+  registerPlusEndSink,
   registerPlusGrantSink,
   registerSubscriptionChangeSink,
 } from "@zoonk/auth/stripe/subscription-events";
@@ -51,8 +52,13 @@ export function registerServerSinks(): void {
   });
 
   registerPlusGrantSink(async (tx, userId) => {
-    const { owePlusMocks } = await import("./subscriptions/owe-plus-mocks");
-    await owePlusMocks(tx, userId);
+    const { owePlusStart } = await import("./subscriptions/owe-plus-change");
+    await owePlusStart(tx, userId);
+  });
+
+  registerPlusEndSink(async (tx, userId) => {
+    const { owePlusEnd } = await import("./subscriptions/owe-plus-change");
+    await owePlusEnd(tx, userId);
   });
 
   registerCompanyEventHandler(async (event) => {

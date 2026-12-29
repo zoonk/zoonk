@@ -21,6 +21,7 @@ import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryBuddy
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PathSyllabus
+import com.zoonk.api.models.PersonSummary
 import java.text.Normalizer
 import java.util.Locale
 import java.util.UUID
@@ -73,6 +74,7 @@ internal data class SearchSources(
     val summary: LearnerSummary?,
     val signedIn: Boolean,
     val catalog: CatalogSearchResponse?,
+    val people: List<PersonSummary>,
     val syllabus: PathSyllabus?,
     val mocks: List<ExamMockSummary>,
 )
@@ -116,7 +118,13 @@ internal fun searchGroups(
     val searched =
         if (searching) {
             val plan = planGroup(query, sources.syllabus)
-            listOf(plan, mocksGroup(query, sources.mocks), catalogGroup(query, sources.catalog, plan.items.map { it.id }.toSet()))
+            listOf(
+                plan,
+                mocksGroup(query, sources.mocks),
+                peopleGroup(sources.people),
+                brandsGroup(sources.catalog),
+                catalogGroup(query, sources.catalog, plan.items.map { it.id }.toSet()),
+            )
         } else {
             emptyList()
         }
@@ -410,6 +418,12 @@ private fun settingsItems(isLoggedIn: Boolean): List<SearchItem> {
     return listOfNotNull(
         SearchItem("settings", keyword, SearchAction.Open(AppRoute.Settings), R.drawable.ic_settings),
         SearchItem(
+            "ownPage",
+            stringResource(R.string.people_your_page),
+            SearchAction.Open(AppRoute.Person()),
+            R.drawable.ic_account_circle,
+        ).takeIf { isLoggedIn },
+        SearchItem(
             "profile",
             stringResource(R.string.search_profile),
             SearchAction.Open(AppRoute.Profile),
@@ -550,6 +564,38 @@ private fun catalogGroup(
     )
 }
 
+/** Whoever has what's typed in their name, with what they do. */
+@Composable
+private fun peopleGroup(people: List<PersonSummary>): SearchGroup =
+    SearchGroup(
+        PEOPLE_GROUP,
+        stringResource(R.string.brands_people),
+        people.map {
+            SearchItem(
+                "person-${it.username}",
+                it.name,
+                SearchAction.Open(AppRoute.Person(it.username)),
+                R.drawable.ic_person,
+                it.now?.title,
+            )
+        },
+    )
+
+/** The brands with what's typed in their name, then the products. */
+@Composable
+private fun brandsGroup(results: CatalogSearchResponse?): SearchGroup {
+    val brands =
+        results?.brands.orEmpty().map {
+            SearchItem("brand-${it.id}", it.name, SearchAction.Open(AppRoute.Brand(it.slug)), PlaceIcon.Brands.icon)
+        }
+    val products =
+        results?.products.orEmpty().map {
+            val page = AppRoute.Product(it.brandSlug, it.slug)
+            SearchItem("product-${it.id}", it.name, SearchAction.Open(page), R.drawable.ic_package_2, it.brandName)
+        }
+    return SearchGroup(BRANDS_GROUP, stringResource(R.string.navigation_brands), brands + products)
+}
+
 @Composable
 private fun fallbackGroup(
     question: String,
@@ -582,9 +628,11 @@ private fun fallbackGroup(
     )
 }
 
+private const val PEOPLE_GROUP = "people"
+private const val BRANDS_GROUP = "brands"
 private const val FALLBACK_GROUP = "fallback"
 private val PLACE_GROUPS = setOf("pages", "goals", "explanations")
-private val ASKED_GROUPS = setOf("catalog", FALLBACK_GROUP)
+private val ASKED_GROUPS = setOf(PEOPLE_GROUP, BRANDS_GROUP, "catalog", FALLBACK_GROUP)
 private val COMBINING_ACCENTS = Regex("[\\u0300-\\u036f]")
 private val SPACES = Regex("\\s+")
 private const val MAX_PLAN_SUBJECTS = 4

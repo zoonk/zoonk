@@ -2,7 +2,7 @@
 
 import { cn } from "@zoonk/ui/lib/utils";
 import { useLimitText } from "../../_components/comes-back-words";
-import { useLiveLimit } from "../../_components/help-limit-notice";
+import { useLiveLimit } from "../../_components/live-limit";
 import { ChangeSaveError } from "../../_components/save-error";
 import { LogInLink, SignUpLinks, SignUpMainLink } from "../../_components/subscribe-gate";
 import { useHeldSlot } from "../../_utils/use-held-slot";
