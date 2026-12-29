@@ -472,7 +472,7 @@ final class LessonPlayerStore {
     originalPractice = nil
     var state = LessonPlayerState(
       lessonId: lesson.id, steps: playable(lesson.steps, of: lesson),
-      openers: firstAnswer == nil ? playable(lesson.openers, of: lesson) : [],
+      openers: firstAnswer == nil ? openers(of: lesson) : [],
       hasMap: lesson.summary != nil)
     leaveOutDictation(&state)
     localPlace = nil
@@ -870,6 +870,11 @@ final class LessonPlayerStore {
 
   private func playable(_ steps: [LessonStep], of lesson: PlayableLesson) -> [LessonStep] {
     steps.map { playable($0.drawable(on: drawing?.book, hasIcons: lesson.icons != nil)) }
+  }
+
+  /// The lesson is whole without one this build can't play.
+  private func openers(of lesson: PlayableLesson) -> [LessonStep] {
+    playable(lesson.openers, of: lesson).filter { $0.kind != .unsupported }
   }
 
   /// The screen's own play on the drawing, kept while the lesson is open. One passed on an earlier
@@ -1513,7 +1518,9 @@ final class LessonPlayerStore {
         .onboardingProgressed(.firstAnswer(goalID: goalID, lessonID: lessonId), at: .now))
     }
 
-    if step.kind == .hook || (fromCatalog && firstAnswer == nil && state.position == 0) {
+    if step.kind == .hook
+      || (fromCatalog && firstAnswer == nil && step.id == state.lessonOrder.first)
+    {
       UsageAnalytics.track(.hookAnswered(lessonID: state.lessonId))
     }
 

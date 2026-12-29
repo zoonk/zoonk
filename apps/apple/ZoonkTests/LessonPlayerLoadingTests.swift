@@ -1406,8 +1406,8 @@ final class LessonPlayerLoadingTests: XCTestCase {
 
   func testOnlyAnOpenersRecordingNamesTheRunItOpens() async throws {
     var lesson = try dictationLesson()
-    lesson.openers = [try XCTUnwrap(try checkLesson(["opener"]).steps.first)]
-    let store = try openingPlayer(
+    lesson.openers = [try XCTUnwrap(checkLesson(["opener"]).steps.first)]
+    let store = openingPlayer(
       lesson, transport: OpeningStartTransport(holds: false, clockIds: [nil]))
     await store.load()
 
