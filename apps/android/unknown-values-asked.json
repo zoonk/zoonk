@@ -429,6 +429,7 @@
     "PathOnboarding.languageAim.aim",
     "PathOnboarding.languageAim.choices.aim",
     "PathOnboardingDraft.materialIntent",
+    "PathPlanOperationOutputMoveChapters.moves.to",
     "PathPlanOperationOutputRestoreActivities.activities",
     "PathPlanOperationOutputSetAim.aim",
     "PathPlanOperationOutputSetAreaStart.start",
