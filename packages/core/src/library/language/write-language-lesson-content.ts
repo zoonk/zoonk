@@ -31,7 +31,7 @@ import {
   saveBankWords,
   saveSharedVocabulary,
 } from "./_utils/shared-vocabulary";
-import { readTileRomanizations } from "./_utils/tile-romanizations";
+import { readTileRomanizations, readWordSounds } from "./_utils/tile-romanizations";
 import { type SilentRow, listLessonSilentAudio } from "./silent-audio";
 
 type Analytics = Parameters<typeof generateLanguageLesson>[0]["analytics"];
@@ -270,7 +270,17 @@ export async function storeLanguageLessonDraft({
   const organization = await getSharedOrganization();
 
   const sentences = listLessonSentences({ content, targetLanguage: inputs.targetLanguage });
-  const romanizations = readTileRomanizations({ ...content, sentences });
+
+  // A wrong tile can come from a line of an earlier lesson, which its own lines don't sound out.
+  const earlier = (inputs.writerInput.chapterWording ?? []).map(({ romanization, text }) => ({
+    line: text,
+    romanization: romanization ?? null,
+  }));
+
+  const romanizations = new Map([
+    ...readWordSounds(earlier),
+    ...readTileRomanizations({ ...content, sentences }),
+  ]);
 
   const shared = await saveSharedVocabulary({
     content: { ...content, sentences },
