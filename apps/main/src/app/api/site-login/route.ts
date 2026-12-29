@@ -26,9 +26,13 @@ async function finish(
   }
 
   if (consent.status === "login") {
-    // Asked once: whoever they log in as now is who answers, so two accounts can't send them in circles.
-    params.delete("user");
-    return go(`/login?next=${encodeURIComponent(`${request.nextUrl.pathname}?${params}`)}`);
+    return go(
+      `/login?next=${encodeURIComponent(request.nextUrl.pathname + request.nextUrl.search)}`,
+    );
+  }
+
+  if (consent.status === "otherAccount") {
+    return go(`/continue${request.nextUrl.search}`);
   }
 
   if (consent.site.subscribed && !consent.consented && !confirmation) {

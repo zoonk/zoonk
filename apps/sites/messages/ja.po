@@ -691,7 +691,6 @@ msgid "The page’s owner"
 msgstr "ページのオーナー"
 
 #: src/components/claim-owner.tsx
-#: src/components/dashboard/use-another-account.tsx
 msgctxt "xULGyE"
 msgid "Use another account"
 msgstr "別のアカウントを使う"
@@ -3043,11 +3042,6 @@ msgstr "チケットの中に、お客さまから繰り返し寄せられる質
 msgctxt "tkOdfW"
 msgid "View problem"
 msgstr "課題を見る"
-
-#: src/components/dashboard/use-another-account.tsx
-msgctxt "b1GSJE"
-msgid "Couldn’t log you out. Try again."
-msgstr "ログアウトできませんでした。もう一度お試しください。"
 
 #: src/components/dashboard/use-brand-action.ts
 msgctxt "Xo33TH"

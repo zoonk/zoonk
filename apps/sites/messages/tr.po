@@ -691,7 +691,6 @@ msgid "The page’s owner"
 msgstr "Sayfanın sahibi"
 
 #: src/components/claim-owner.tsx
-#: src/components/dashboard/use-another-account.tsx
 msgctxt "xULGyE"
 msgid "Use another account"
 msgstr "Başka bir hesap kullan"
@@ -3043,11 +3042,6 @@ msgstr "Bu destek taleplerinde müşterilerin tekrar tekrar sorduğu bir soru bu
 msgctxt "tkOdfW"
 msgid "View problem"
 msgstr "Sorunu görüntüle"
-
-#: src/components/dashboard/use-another-account.tsx
-msgctxt "b1GSJE"
-msgid "Couldn’t log you out. Try again."
-msgstr "Oturumunu kapatamadık. Tekrar dene."
 
 #: src/components/dashboard/use-brand-action.ts
 msgctxt "Xo33TH"

@@ -2041,6 +2041,16 @@ msgid "Which company?"
 msgstr "Hangi şirket?"
 
 #: src/app/[lang]/continue/page.tsx
+msgctxt "8eJRYQ"
+msgid "Log in with the account you use at {brand}"
+msgstr "{brand} için kullandığın hesapla giriş yap"
+
+#: src/app/[lang]/continue/page.tsx
+msgctxt "3TYyDv"
+msgid "You’re logged in to Zoonk as {email}."
+msgstr "Zoonk’ta {email} olarak oturum açtın."
+
+#: src/app/[lang]/continue/page.tsx
 #: src/app/global-not-found.tsx
 msgctxt "QRccCM"
 msgid "Page not found"
@@ -2312,11 +2322,6 @@ msgstr "Bu davet bu hesap için değil"
 msgctxt "ToevCK"
 msgid "You’re logged in as {email}. It may be for another email, or it may have expired."
 msgstr "{email} adresiyle giriş yaptın. Davet başka bir e-posta adresine gönderilmiş ya da süresi dolmuş olabilir."
-
-#: src/app/[lang]/join/[invitationId]/page.tsx
-msgctxt "xULGyE"
-msgid "Use another account"
-msgstr "Başka bir hesap kullan"
 
 #: src/app/[lang]/join/[invitationId]/page.tsx
 msgctxt "Ct0v6w"

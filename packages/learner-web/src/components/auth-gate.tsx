@@ -26,9 +26,10 @@ import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { LockIcon, LogInIcon, UserPlusIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { getAppLocale } from "../i18n/locale";
-import { Link, redirect } from "../i18n/navigation";
-import { type AppHref, getLoginPath, loginHref } from "../lib/auth/login-href";
+import { Link, getPathname } from "../i18n/navigation";
+import { type AppHref, getLoginPath } from "../lib/auth/login-href";
 import { LearnerProvider } from "./learn/learner-provider";
 import { LearnerDocumentLink } from "./learner-document-link";
 
@@ -48,7 +49,9 @@ async function readGate({ ended, next }: { ended?: boolean; next: AppHref }): Pr
   const login = getLoginPath({ locale, next });
 
   if (!session && (await needsSiteConsent())) {
-    redirect({ href: loginHref({ locale, next }), locale });
+    // Not through the login, which would swap this account for the one zoonk.com last logged in.
+    const query = new URLSearchParams({ next: getPathname({ href: next, locale }) });
+    redirect(`/api/site-login?${query.toString()}`);
   }
 
   if (session?.user.isAnonymous) {

@@ -225,8 +225,8 @@ describe("Company boundaries", () => {
     visit("www.zoonk.com");
 
     // Zoonk.com is on another account of theirs, which must not be the one that agrees.
-    await expect(getSiteConsent(hostname, randomUUID())).resolves.toStrictEqual({
-      status: "login",
+    await expect(getSiteConsent(hostname, randomUUID())).resolves.toMatchObject({
+      status: "otherAccount",
     });
 
     await expect(

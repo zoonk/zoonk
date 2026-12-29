@@ -19,8 +19,18 @@ export async function getSiteConsent(hostname: string, askedOf?: string | null) 
     return null;
   }
 
-  if (!account || account.user.isAnonymous || (askedOf && account.user.id !== askedOf)) {
+  if (!account || account.user.isAnonymous) {
     return { status: "login" as const };
+  }
+
+  if (askedOf && account.user.id !== askedOf) {
+    return {
+      company: isPrivateSite(site)
+        ? { color: null, logo: null, name: site.website ?? site.hostname }
+        : { color: site.color, logo: site.logo, name: site.name },
+      status: "otherAccount" as const,
+      user: account.user,
+    };
   }
 
   const userId = account.user.id;
