@@ -41,7 +41,7 @@ function useBlockTitle() {
   };
 }
 
-export function LessonsDone({ count }: { count: number }) {
+function LessonsDone({ count }: { count: number }) {
   const t = useExtracted();
   const format = useFormatter();
 
@@ -60,8 +60,8 @@ export function LessonsDone({ count }: { count: number }) {
 }
 
 /**
- * A finished block: its stops as a line of checks running on to the next block's first stop, its
- * name and what it earned. A readout with nothing earned isn't drawn.
+ * A quick explanation that's over: its lessons as a line of checks, its name and what it earned. A
+ * readout with nothing earned isn't drawn.
  */
 export function SetDoneScreen({ arrives, beat }: { arrives: boolean; beat: BlockBeat }) {
   const title = useBlockTitle();

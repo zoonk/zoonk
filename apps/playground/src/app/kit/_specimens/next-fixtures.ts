@@ -5,7 +5,7 @@ import { completionStorySchema } from "@zoonk/core/sessions/completion-story-con
 import { goalMissionSchema } from "@zoonk/core/sessions/mission-contract";
 import { goalNextSchema } from "@zoonk/core/stops/goal-next-contract";
 import { type GoalNextStudy } from "@zoonk/learn/session/set-stops";
-import { type StoryBeat } from "@zoonk/learn/session/story/story-beats";
+import { type StoryBeat, getShownBeats } from "@zoonk/learn/session/story/story-beats";
 
 /** The states core's own tests and the native apps decode, so every platform draws the same ones. */
 export function readGoalNext(name: string) {
@@ -21,7 +21,7 @@ export function readSet(name: string): GoalNextStudy | null {
 type StoryName = Exclude<keyof typeof stories, "no-story">;
 
 export function readStory(name: StoryName): readonly StoryBeat[] {
-  return completionStorySchema.parse(stories[name].story).beats;
+  return getShownBeats(completionStorySchema.parse(stories[name].story).beats);
 }
 
 /** One screen of a fixture's story. */

@@ -53,26 +53,14 @@ function getEndSteps({ stages, total }: { stages: readonly RoadStage[]; total: n
     return [];
   }
 
-  const isFinished = stages.every(
-    ({ closer, state }) => state === "done" && (!closer || closer.state === "done"),
-  );
+  // A fight put off is still there to win, and doesn't hold the learner back from the flag.
+  const isFinished = isPassed(stages) && stages.every(({ closer }) => closer?.state !== "now");
 
   return isFinished ? [{ kind: "gap" }, { kind: "flag" }] : [{ kind: "flag" }];
 }
 
-function isBehind(step: Step): boolean {
-  return (
-    (step.kind === "stage" && step.stage.state === "done") ||
-    (step.kind === "closer" && step.closer.state === "done")
-  );
-}
-
-function getReached({ buddy, steps }: { buddy: number; steps: readonly Step[] }): number | null {
-  if (buddy !== -1) {
-    return buddy;
-  }
-
-  return steps.some((step) => isBehind(step)) ? Infinity : null;
+function isPassed(stages: readonly RoadStage[]): boolean {
+  return stages.every(({ state }) => state === "done");
 }
 
 /**
@@ -100,7 +88,9 @@ export function getRoadPlaces({
   const looked = steps.findIndex((step) => step.kind === "stage" && step.stage.id === seen);
   const center = Math.max(0, looked === -1 ? buddy : looked);
   const flag = steps.findIndex(({ kind }) => kind === "flag");
-  const reached = getReached({ buddy, steps });
+  // Everything before the learner is done, so a place still ahead means they haven't come this far.
+  const past = isPassed(stages) ? Infinity : null;
+  const reached = buddy === -1 ? past : buddy;
 
   return {
     buddy: buddy === -1 ? null : { offset: buddy - center, on: gap === -1 ? "stage" : "road" },

@@ -671,6 +671,11 @@ msgctxt "A7pdgR"
 msgid "This plan follows the exam’s usual structure while we finish reading its official documents. If they change your plan, you’ll decide on Today."
 msgstr "공식 문서를 다 읽기 전까지는 시험의 일반적인 구성에 맞춘 계획이에요. 문서 내용에 따라 계획을 바꿀 필요가 생기면 오늘 화면에서 변경 여부를 결정할 수 있어요."
 
+#. After a finished lesson: how many lessons are left in this part of the plan.
+msgctxt "ALZhQc"
+msgid "{count, plural, one {# lesson left} other {# lessons left}}"
+msgstr "{count, plural, other {앞으로 레슨 #개}}"
+
 #. A goal whose target date is today
 msgctxt "AOl4BN"
 msgid "The day is here"
@@ -2218,6 +2223,11 @@ msgstr "{count, plural, other {안경 {arg1}개}}"
 msgctxt "c9VWAw"
 msgid "Practice stays in each exam’s style."
 msgstr "연습은 각 시험의 형식에 맞춰 진행돼요."
+
+#. After a finished lesson: how many lessons are left before the quiz duel against the Trickster that ends this part of the plan.
+msgctxt "cB36-l"
+msgid "{count, plural, one {# lesson to the Trickster} other {# lessons to the Trickster}}"
+msgstr "{count, plural, other {트릭스터와 대결까지 레슨 #개}}"
 
 #. Stops a listening question's message while it loads or plays
 msgctxt "cFa008"

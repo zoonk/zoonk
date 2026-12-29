@@ -162,7 +162,7 @@ function RoadBuddy({
  * the Trickster or a call after every group, and the goal's flag at the end. It takes the width it's
  * given and shows as many places as fit. With `hrefFor` each mark opens its stage, and `seen` is the
  * one looked at; without it the road is a picture, which its screen's words say. `arrives` moves it
- * on one place, once, under the buddy's hop.
+ * on one place, once, under the buddy's hop, or lands the check of a stage finished ahead (`landed`).
  */
 export function Road({
   arrives = false,
@@ -170,6 +170,7 @@ export function Road({
   className,
   daysLeft,
   hrefFor,
+  landed,
   seen,
   size = "page",
   stages,
@@ -181,6 +182,8 @@ export function Road({
   /** For an exam that's near. */
   daysLeft?: number;
   hrefFor?: (stage: RoadStage) => string;
+  /** A stage just finished ahead of the learner's own: the road is about it, and nobody moves. */
+  landed?: RoadStage["id"];
   seen?: RoadStage["id"];
   size?: keyof typeof SIZE;
   /** The learner's part of the plan, in order; it can stop before the plan does. */
@@ -190,7 +193,8 @@ export function Road({
 }) {
   const t = useExtracted();
   const placeName = usePlaceName();
-  const places = getRoadPlaces({ seen, stages, total });
+  const places = getRoadPlaces({ seen: seen ?? landed, stages, total });
+  const moves = arrives && landed === undefined;
   const isOnRoad = places.buddy?.on === "road";
   // Where the buddy stands on the road, it and what it faces share the middle.
   const center = isOnRoad ? "fifths" : SIZE[size].center;
@@ -203,7 +207,16 @@ export function Road({
     const shown = getPlaceClass({ center, offset: room });
     const isSeen = seen === stage.id && kind === "stage";
     const isShown = isSeen || (offset === 0 && kind === "stage");
-    const mark = <PlaceMark arrives={arrives} isSeen={isSeen} place={place} />;
+    const isLanded = landed === stage.id && kind === "stage";
+
+    const mark = (
+      <PlaceMark
+        arrives={moves || (arrives && isLanded)}
+        isLanded={isLanded}
+        isSeen={isSeen}
+        place={place}
+      />
+    );
 
     return (
       shown && (
@@ -211,7 +224,7 @@ export function Road({
           className={cn(
             "absolute inset-y-0 w-0 place-items-center justify-center",
             shown,
-            arrives && !(isOnRoad && offset > 0) && TRAVELS,
+            moves && !(isOnRoad && offset > 0) && TRAVELS,
           )}
           key={`${kind}-${stage.id}`}
           style={{ insetInlineStart: getPosition(offset) }}
@@ -252,13 +265,13 @@ export function Road({
           ROAD_CENTER_CLASS[center],
         )}
       >
-        <Line arrives={arrives} places={places} />
+        <Line arrives={moves} places={places} />
         <ol
           className={cn(
             "absolute inset-x-0 bottom-0 h-[4em]",
             isPicture && "mask-l-from-[calc(100%-1.1em)] mask-l-to-[calc(100%-0.875em)]",
             // What comes into view slides out from behind the dots.
-            arrives && !isOnRoad && "mask-r-from-[calc(100%-4.75em)] mask-r-to-[calc(100%-4.5em)]",
+            moves && !isOnRoad && "mask-r-from-[calc(100%-4.75em)] mask-r-to-[calc(100%-4.5em)]",
           )}
         >
           {marks}
@@ -266,7 +279,7 @@ export function Road({
         <RoadEnd center={center} daysLeft={daysLeft} flag={places.flag} />
         {places.buddy && (
           <RoadBuddy
-            arrives={arrives}
+            arrives={moves}
             buddy={buddy}
             center={center}
             size={size}

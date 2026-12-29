@@ -671,6 +671,11 @@ msgctxt "A7pdgR"
 msgid "This plan follows the exam’s usual structure while we finish reading its official documents. If they change your plan, you’ll decide on Today."
 msgstr "Ten plan opiera się na typowym układzie egzaminu, dopóki nie skończymy czytać oficjalnych dokumentów. Jeśli wynikną z nich zmiany w planie, zdecydujesz o nich na ekranie Dziś."
 
+#. After a finished lesson: how many lessons are left in this part of the plan.
+msgctxt "ALZhQc"
+msgid "{count, plural, one {# lesson left} other {# lessons left}}"
+msgstr "{count, plural, one {jeszcze # lekcja do końca etapu} few {jeszcze # lekcje do końca etapu} other {jeszcze # lekcji do końca etapu}}"
+
 #. A goal whose target date is today
 msgctxt "AOl4BN"
 msgid "The day is here"
@@ -2218,6 +2223,11 @@ msgstr "{count, plural, one {{arg1} para okularów} few {{arg1} pary okularów} 
 msgctxt "c9VWAw"
 msgid "Practice stays in each exam’s style."
 msgstr "Ćwiczenia są dopasowane do formy danego egzaminu."
+
+#. After a finished lesson: how many lessons are left before the quiz duel against the Trickster that ends this part of the plan.
+msgctxt "cB36-l"
+msgid "{count, plural, one {# lesson to the Trickster} other {# lessons to the Trickster}}"
+msgstr "{count, plural, one {# lekcja do pojedynku ze Spryciarzem} few {# lekcje do pojedynku ze Spryciarzem} other {# lekcji do pojedynku ze Spryciarzem}}"
 
 #. Stops a listening question's message while it loads or plays
 msgctxt "cFa008"

@@ -15,11 +15,14 @@ export const HOP_LANDS_MS = HOP_LANDS_BEATS * BEAT_MS;
 
 const LANDS = { animationDelay: `${HOP_LANDS_MS}ms` };
 
+const LARGE_DISC = "bg-success text-background ring-success/25 size-[2.75em] ring-[0.375em]";
+
 const DISC = {
   ahead:
     "bg-background text-foreground ring-foreground/30 size-[2.25em] ring-1 ring-inset contrast-more:ring-foreground",
   done: "bg-success text-background size-[2.25em]",
-  now: "bg-success text-background ring-success/25 size-[2.75em] ring-[0.375em]",
+  landed: LARGE_DISC,
+  now: LARGE_DISC,
   seen: "bg-background text-foreground ring-foreground size-[2.75em] ring-2 ring-inset",
 } as const;
 
@@ -41,10 +44,14 @@ function StageDisc({
         DISC[look],
         arrives && "animate-settle",
       )}
-      style={arrives ? LANDS : undefined}
+      // No hop comes before a landed one, so its check waits for nothing.
+      style={arrives && look !== "landed" ? LANDS : undefined}
     >
-      {look === "done" ? (
-        <CheckIcon aria-hidden="true" className="size-[1.125em]" />
+      {look === "done" || look === "landed" ? (
+        <CheckIcon
+          aria-hidden="true"
+          className={look === "landed" ? "size-[1.375em]" : "size-[1.125em]"}
+        />
       ) : (
         <span className={isLarge ? "text-[1em]" : "text-[0.875em]"}>{number}</span>
       )}
@@ -95,16 +102,31 @@ function CloserMark({
   );
 }
 
-function getLook({ isSeen, stage }: { isSeen: boolean; stage: RoadStage }): keyof typeof DISC {
+function getLook({
+  isLanded,
+  isSeen,
+  stage,
+}: {
+  isLanded: boolean;
+  isSeen: boolean;
+  stage: RoadStage;
+}): keyof typeof DISC {
+  if (isLanded) {
+    return "landed";
+  }
+
   return isSeen && stage.state !== "now" ? "seen" : stage.state;
 }
 
 export function PlaceMark({
   arrives,
+  isLanded,
   isSeen,
   place,
 }: {
   arrives: boolean;
+  /** Just finished ahead of the learner's own: its check is what the road is about. */
+  isLanded: boolean;
   isSeen: boolean;
   place: RoadPlace;
 }) {
@@ -113,12 +135,12 @@ export function PlaceMark({
   }
 
   const { number } = place.stage;
-  const look = getLook({ isSeen, stage: place.stage });
+  const look = getLook({ isLanded, isSeen, stage: place.stage });
 
-  return arrives && look === "now" ? (
+  return arrives && (look === "landed" || look === "now") ? (
     <>
       <StageDisc look="ahead" number={number} />
-      <StageDisc arrives look="now" number={number} />
+      <StageDisc arrives look={look} number={number} />
     </>
   ) : (
     <StageDisc look={look} number={number} />

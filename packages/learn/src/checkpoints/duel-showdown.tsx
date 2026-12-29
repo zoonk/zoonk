@@ -13,7 +13,6 @@ import { type AnswerMark, AnswerMarks, StageBrainPower } from "../_components/st
 import { BuddyArt } from "../buddies/buddy-art";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { useChallengeWinsLabel } from "../collection/use-challenge-wins-label";
-import { PathStageComplete, type WonPathStage } from "../session/story/story-stage-won";
 import { getEndingBeat, getShieldCracks } from "./duel-ending";
 import { TricksterArt } from "./trickster-art";
 
@@ -25,8 +24,6 @@ export type DuelShowdownFacts = {
   badge: boolean;
   /** What the learner earned: their answers' Brain Power plus the prize on a win. */
   brainPower: number;
-  /** The stage this win completed. */
-  completes?: WonPathStage | null;
   correct: number;
   outcome: DuelDecision;
   passMark: number;
@@ -131,20 +128,6 @@ function Won({
   );
 }
 
-/** The stage he ended, won: he's the one beaten on it, and what comes after is under him. */
-function WonPathStageEnd({ arrives, stage }: { arrives: boolean; stage: WonPathStage }) {
-  return (
-    <PathStageComplete arrives={arrives} stage={stage}>
-      <TricksterArt
-        cracks={2}
-        outcome="won"
-        reaction={arrives ? { act: getEndingBeat(true).act } : undefined}
-        size="stage"
-      />
-    </PathStageComplete>
-  );
-}
-
 function Lost({ arrives, facts }: { arrives: boolean; facts: DuelShowdownFacts }) {
   const t = useExtracted();
   const format = useFormatter();
@@ -204,9 +187,5 @@ export function DuelShowdown({
     return <Lost arrives={arrives} facts={facts} />;
   }
 
-  return facts.completes ? (
-    <WonPathStageEnd arrives={arrives} stage={facts.completes} />
-  ) : (
-    <Won arrives={arrives} buddy={buddy} facts={facts} />
-  );
+  return <Won arrives={arrives} buddy={buddy} facts={facts} />;
 }

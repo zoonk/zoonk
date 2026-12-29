@@ -54,7 +54,7 @@ export const KIT_PIECES = [
     id: "story",
     states: STORY_STATES,
     summary:
-      "What a finished task earned, one screen per thing in the order core sends: Done, the week's rings once a day, a level, Energy, missions, a milestone, a certificate, a chapter, a finished block or stage, the next level, then Up next. Each screen plays once as Continue opens it; Back and a later read are still.",
+      "What a finished task earned, one screen per thing in the order core sends: Done, the week's rings once a day, a level, Energy, missions, a milestone, a certificate, a chapter, the end of a stage, the next level, then Up next. Each screen plays once as Continue opens it; Back and a later read are still.",
     title: "Story",
   },
   {

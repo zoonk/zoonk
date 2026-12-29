@@ -236,6 +236,7 @@ export function NextStopScreen({
       bar={
         <NextStopActionBar
           alternative={alternative}
+          kind={stop.kind}
           limit={limit}
           skip={stop.skip}
           start={starting}

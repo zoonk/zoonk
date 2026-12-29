@@ -19,3 +19,4 @@ What a learner is asked to do beyond the next lesson: the onboarding missions a 
 ## Daily missions
 
 - Three a day, picked from the goal's path when the day's record is saved: one row (`MissionsRow`: the ring and "1 of 3"), its sheet listing the three. No mission pays Brain Power.
+- **The day's lesson is to finish a stage** once its last one or two lessons are left (`finishChapter`, named by the stage), and a new lesson otherwise: a mission never asks for a whole stage at once.

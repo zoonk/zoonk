@@ -21,8 +21,8 @@ A new step or board gets an entry in the player's preview catalog (`packages/pla
 Every task ends with one full screen per reward. `Story` draws each in turn, never in a dialog. `ResultStory` opens results with their own page, such as a mock's report or a call's stars.
 
 - **One layout, the stage** (`Stage`): one object in the middle of the room (`StageObject`), a title (`StageTitle`), at most one label (`StageLabel`) or one row of up to three readouts (`StageReadouts`), and one action in the bar. The rooms are the same on every screen, so a step moves only what a screen shows.
-- **The order** comes from core's `inStoryOrder`. After Done or the showdown come the week, a level, Energy, missions, a milestone, a certificate, a block or stage completion, the next level, then Up next. Show only what was earned.
-- **Done** fills the lesson's part of the bar when it advances the stage. Show how many lessons remain to the Trickster, the call or the end, then "Lesson complete" for the last one. Brain Power is the only readout. Other tasks keep the buddy, Brain Power and answer marks or mistakes fixed.
+- **The order** comes from core's `inStoryOrder`. After Done or the showdown come the week, a level, Energy, missions, a milestone, a certificate, a stage's end, the next level, then Up next. Show only what was earned.
+- **Done** lands the lesson's check beside the others of its stage, over how many lessons of the goal are done ("41 lessons done"). Brain Power is the only readout. Other tasks keep the buddy, Brain Power and answer marks or mistakes fixed.
 - **A drawing shows the fact it celebrates.** The object is the thing earned, drawn from the learner's real state: the buddy wearing the belt just earned (`BuddyArt`), the certificate with its real title, the mission that was done. A belt is the knotted `Belt` and Energy the `EnergyBattery`, wherever drawn. A picture that contradicts its title is a bug, in a specimen or a fixture too.
 - **Warmer, never busier.** Louder means a solid fill or a tint whose color is the reward and one short motion ([motion](../../zoonk-motion/SKILL.md)), never a new color. A graded result leads with its number, the words naming it small above.
 - **Once.** A screen plays its beat, sound and haptic when Continue first opens it. Back, a reload, a revisit and another device show it still and silent, opening on the last screen. Sound waits for the learner's Sounds setting and motion for Reduce Motion ([sound](../../zoonk-motion/references/sound.md)).
@@ -30,9 +30,15 @@ Every task ends with one full screen per reward. `Story` draws each in turn, nev
 
 **The week** (`WeekScreen`) plays after the day's first finished activity in any goal, with the week of the goal it was studied in, as Today draws it. After their own plan's first lesson (never a tried one) it asks about the reminder once: "Same time tomorrow?" with a bell on tomorrow's ring, one channel (push on the phones, email on the web), "Not now" and "Remind me". The phone's permission dialog shows only after "Remind me".
 
-**A finished block** shows its chapter title, checks running on to the next stop, lessons done and Brain Power. A skipped stop stays an open ring. When the stage ends, show its number, lessons done and Brain Power with the next stage's number, first chapter and length if one follows. The buddy celebrates unless the showdown already shows the win. A chapter's end offers no mind map: one takes minutes, so it waits on Mind maps.
+**A stage's end** (`StageEndScreen`) plays once, with the stage's last lesson, and never waits for what closes its group: the buddy hops along the road to the next place, in front of the Trickster or the call when it's their turn, then the goal's percent counts up from where the stage found it. It says "43% of Photography", "27% of A1" (a language's own level) and "14.2% of ENEM 2027 studied", since a bare percent of an exam reads as a score. One decimal shows when the whole number wouldn't change.
 
-**Up next** (`NextStopScreen`) shows one stop's tile, title and a line of facts. While it's written, a ring holds the time left, a line names the step and Start stays, disabled. If that fails, put Skip beside Try again. Show a [limit](limits.md#a-cap) in the stop's place. An unwritten lesson's page is this stage (`LessonStage`): Start writes it, it opens itself (no button in its wait), and nothing says "not ready".
+- **A stage finished ahead of the learner's own** lands its check in the middle of the road and moves nobody: the buddy stands where the learner is.
+- **A quick explanation** has no road: it ends on its title, its checks, lessons done and Brain Power (`SetDoneScreen`).
+- **A fight or a call shows its own result,** then Up next: no road, and nothing says the stage again.
+- Core fixes all of it in the write that finished the lesson, so a replay, a retry and another device show the same road and percent, wherever the learner is by then.
+- It offers no mind map: one takes minutes, so it waits on Mind maps.
+
+**Up next** (`NextStopScreen`) shows the next stop as Learn's cover does: its picture (a kind's mark where it has none), name, line and size, and Start, or Fight for the Trickster. While it's written, a ring holds the time left, a line names the step and Start stays, disabled. If that fails, put Skip beside Try again. Show a [limit](limits.md#a-cap) in the stop's place. An unwritten lesson's page is this stage (`LessonStage`): Start writes it, it opens itself (no button in its wait), and nothing says "not ready".
 
 ## The Trickster
 
@@ -40,7 +46,7 @@ His fights come where [the path](plan-and-progress.md#the-path-and-its-stages) s
 
 - **His intro is a stage** (`DuelIntro`): him, the title, his shield as the plates it takes to break, and the prize.
 - **An answer is a beat of the fight** (`DuelBand`), never "Correct" or "Not quite" and never the right answer, which waits for the end. A hit cracks the shield and lands a plate; a block lands a ring; one count says what's left. He reacts in the band on a phone and in the aside from `lg`.
-- **The showdown** (`DuelShowdown`) pays the prize on a win. A rematch that finishes no stage celebrates the win alone. A loss shows how many answers were right and how many would win, with Later and Rematch. Leave Brain Power off that screen. "See answers" lives in the header's ⋯ menu.
+- **The showdown** (`DuelShowdown`) pays the prize on a win. The win is the whole screen, whatever stages it ends. A loss shows how many answers were right and how many would win, with Later and Rematch. Leave Brain Power off that screen. "See answers" lives in the header's ⋯ menu.
 
 ## One place per role
 

@@ -79,8 +79,9 @@ export const LEARN_KIT_PIECES = [
       { id: "first", label: "The first stage" },
       { id: "trickster", label: "Then the Trickster" },
       { id: "call", label: "Then a call" },
-      { id: "decimal", label: "A big exam" },
+      { id: "exam", label: "An exam" },
       { id: "last", label: "The last stage" },
+      { id: "ahead", label: "Studied ahead" },
       { id: "long", label: "Long words" },
     ],
     summary:

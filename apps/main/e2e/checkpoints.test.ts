@@ -37,7 +37,7 @@ test.describe("A stage's fight", () => {
     await playDuel(page);
 
     await expect(
-      page.getByRole("heading", { level: 1, name: /^Stage \d+ complete$/u }),
+      page.getByRole("heading", { level: 1, name: "You beat the Trickster!" }),
     ).toBeVisible();
 
     const enter = () => page.keyboard.press("Enter");
