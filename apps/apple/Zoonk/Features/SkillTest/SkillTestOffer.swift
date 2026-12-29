@@ -23,19 +23,13 @@ struct SkillTestOffer: View {
           symbol: "pencil", perform: edit) : nil
     ) {
       if let options = tests.value {
-        if ready.count > 1 {
+        // One they passed at a level says so over the other levels.
+        if !skill.skillFacts.isEmpty {
+          Text(verbatim: skill.skillFacts.joinedFacts()).foregroundStyle(.mutedForeground)
+            .listRowSeparator(.hidden)
+        } else if ready.count > 1 {
           Text("Pick a level to test", tableName: "SkillTest").foregroundStyle(.mutedForeground)
             .listRowSeparator(.hidden)
-        } else if let lessons = skill.lessons {
-          let level = personSkillLevel(skill.level?.rawValue, skill.courseLevel?.rawValue)
-          let day = lessons.finishedOn
-          Text(
-            verbatim: [
-              level, planLessonCount(lessons.count),
-              PlanDate.format(day, .rowMonth, today: day, year: .always),
-            ].compactMap { $0 }
-              .joinedFacts()
-          ).foregroundStyle(.mutedForeground)
         }
         if ready.isEmpty, let missed = options.options.first(where: { $0.retryAt != nil }),
           let retry = missed.retryAt

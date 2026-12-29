@@ -94,6 +94,8 @@ struct PageFields<Content: View>: View {
   @Environment(PeopleStore.self) private var store
   @Environment(SessionStore.self) private var session
   let title: Text
+  /// What's known of it that can't be changed here, such as the level they passed.
+  var detail = ""
   let request: PageSave
   var ready = true
   var removal: PageEdit?
@@ -112,7 +114,7 @@ struct PageFields<Content: View>: View {
           if issue != nil { scroll.scrollTo("pageIssue", anchor: .bottom) }
         }
       }.disabled(request.busy)
-        .navigationTitle(title).toolbarTitleDisplayMode(.inline)
+        .navigationTitle(title).navigationSubtitle(detail).toolbarTitleDisplayMode(.inline)
         .sheetClose(isDisabled: request.busy) { dismiss() }
         .interactiveDismissDisabled(request.busy)
         .navigationDestination(for: ProfileSettings.self) { _ in

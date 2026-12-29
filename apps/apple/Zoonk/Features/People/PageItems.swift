@@ -175,7 +175,7 @@ struct SkillEditor: View {
   }
   var body: some View {
     PageFields(
-      title: heading, request: request,
+      title: heading, detail: skill?.skillFacts.joinedFacts() ?? "", request: request,
       ready: !typed || (!title.pageWords.isEmpty && title.utf16.count <= 80),
       removal: typed ? id.map(PageEdit.removeSkill) : nil, save: save
     ) {
