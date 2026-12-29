@@ -8,7 +8,7 @@ import { writingBlockSchema, writingPacingSchema } from "../exams/essays/writing
 import { playFieldsSchema } from "../library/instruments/play-contract";
 import { brainPowerRewardSchema } from "../milestones/milestone-reward";
 import { MISTAKE_DRILL_KINDS } from "../mistakes/mistake-drills";
-import { type MistakeLessonReplay } from "../mistakes/mistake-replay";
+import { type LessonReplay } from "../mistakes/mistake-replay";
 import { focusTimingSchema } from "../player/contracts/completion-duration";
 import { longTaskSchema, mockIdentitySchema, returningLessonSchema } from "./block-identity";
 import { CAPSULE_FORMATS, MAX_LIGHT_MATCH_PAIRS } from "./capsules";
@@ -85,7 +85,7 @@ const checkpointSchema = z.object({
 /**
  * A lesson's own screen, whole, so a block already open keeps it when its lesson is written again.
  */
-const screenLessonSchema = z.custom<MistakeLessonReplay>(
+const screenLessonSchema = z.custom<LessonReplay>(
   (value) => isJsonObject(value) && typeof value.lessonId === "string" && isJsonObject(value.step),
 );
 

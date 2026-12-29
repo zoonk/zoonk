@@ -3,7 +3,7 @@ import { inLearnerScript } from "../../language/reading-script/_utils/learner-sc
 import { toReturningStep } from "../../language/words/load-returning-screens";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { showStepOptions } from "../../lesson-player/_utils/shown-step-options";
-import { type MistakeLessonReplay } from "../../mistakes/mistake-replay";
+import { type LessonReplay } from "../../mistakes/mistake-replay";
 import { type BlockPayload, type BlockScreen, readBlockPayload } from "../block-payload";
 import { type StudySessionRow, findOwnedStudyBlock } from "./study-session-access";
 
@@ -60,7 +60,7 @@ export async function showBlockScreens({
   blockId: string;
   payload: BlockPayload;
   userId: string;
-}): Promise<ReadonlyMap<string, MistakeLessonReplay>> {
+}): Promise<ReadonlyMap<string, LessonReplay>> {
   const screens = payload.screens ?? [];
 
   const shown = await inLearnerScript(

@@ -269,7 +269,7 @@ struct PracticeQuestion: Identifiable, Hashable, Sendable, Decodable {
   var right: [String]
   /// A lesson's own screen that takes the question's place, bringing back words the learner was
   /// taught.
-  var screen: MistakeLessonReplay?
+  var screen: LessonReplay?
   var select: PracticeSelect
   var set: PracticeItemSet?
   var unit: PracticeNumericUnit?
@@ -316,7 +316,7 @@ struct PracticeQuestion: Identifiable, Hashable, Sendable, Decodable {
     question = try container.decode(String.self, forKey: .question)
     quoted = try container.decodeIfPresent(Bool.self, forKey: .quoted) ?? false
     right = try container.decodeIfPresent([String].self, forKey: .right) ?? []
-    screen = try container.decodeIfPresent(MistakeLessonReplay.self, forKey: .screen)
+    screen = try container.decodeIfPresent(LessonReplay.self, forKey: .screen)
     select = try container.decodeIfPresent(PracticeSelect.self, forKey: .select) ?? .one
     set = try container.decodeIfPresent(PracticeItemSet.self, forKey: .set)
     unit = try container.decodeIfPresent(PracticeNumericUnit.self, forKey: .unit)

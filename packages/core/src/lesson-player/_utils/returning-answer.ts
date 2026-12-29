@@ -3,7 +3,7 @@ import { findRecognizedWords } from "../../language/words/find-recognized-words"
 import { type GivenAnswer, toLineRecall } from "../../language/words/line-recall";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { type LearnerAnswer } from "../../learner/record-learner-answer";
-import { type MistakeLessonReplay } from "../../mistakes/mistake-replay";
+import { type LessonReplay } from "../../mistakes/mistake-replay";
 import { BROUGHT_BACK_BY } from "../../mistakes/practice-answer";
 import { type LessonAnswerVerdict } from "./grade-lesson-answer";
 import { getAnsweredKind, lessonMistakeSnapshot } from "./lesson-mistake-snapshot";
@@ -30,7 +30,7 @@ export async function toReturningAnswer({
   durationMs: number;
   learner: LearnerScope;
   receivedAt: Date;
-  replay: MistakeLessonReplay;
+  replay: LessonReplay;
   skillId: string | null;
   timeZone: string;
   usedHelp?: boolean;

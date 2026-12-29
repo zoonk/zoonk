@@ -8,6 +8,7 @@ import { getAnswerAttemptId } from "../learner/_utils/answer-once";
 import { gradeCachedRecording } from "../library/language/_utils/grade-cached-recording";
 import { readSpokenGrade } from "../library/language/_utils/grade-spoken-recording";
 import { type SpokenAudio, isValidSpokenAudio } from "../library/language/_utils/spoken-audio";
+import { toSpokenMistake } from "../library/language/_utils/spoken-mistake";
 import { TakeClips } from "../library/language/_utils/take-clips";
 import {
   type GradeSpokenAnswerResult,
@@ -35,7 +36,6 @@ async function recordTake({
   }
 
   const { language: targetLanguage, prompt, targetText } = step.content;
-  const question = `${prompt}\n${targetText}`;
 
   const reviewWords = await findPronunciationReviewWords({
     lessonId: lesson.lessonId,
@@ -58,17 +58,13 @@ async function recordTake({
       },
       itemId,
       language: lesson.language,
-      mistake: {
-        questionText: question,
-        snapshot: {
-          answer: grade.transcript,
-          correctAnswer: targetText,
-          explanation: grade.explanation,
-          format: "spoken",
-          question,
-          replay: { kind: "lesson", lesson },
-        },
-      },
+      mistake: toSpokenMistake({
+        explanation: grade.explanation,
+        prompt,
+        replay: { kind: "lesson", lesson },
+        targetText,
+        transcript: grade.transcript,
+      }),
       purpose: "learning",
       recall: toSpokenRecall({
         grade,

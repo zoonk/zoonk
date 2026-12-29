@@ -80,9 +80,9 @@ final class QuestionBlockStateTests: XCTestCase {
     XCTAssertNil(QuestionBlockState(questions: [question]).screen)
   }
 
-  private func lessonScreen(kind: String) throws -> MistakeLessonReplay {
+  private func lessonScreen(kind: String) throws -> LessonReplay {
     try JSONDecoder().decode(
-      MistakeLessonReplay.self,
+      LessonReplay.self,
       from: Data(
         """
         {"lessonId": "lesson", "language": "en", "targetLanguage": "es", "level": "beginner",

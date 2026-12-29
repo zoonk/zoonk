@@ -4,7 +4,7 @@ import SwiftUI
 /// Main's `BlockScreen`: a block's question played on a lesson's own screen, which brings back words
 /// the learner was taught. Its answer is the question's one answer.
 struct BlockScreenView: View {
-  let lesson: MistakeLessonReplay
+  let lesson: LessonReplay
   let itemId: String
   let sessionId: String
   let blockId: String
@@ -30,7 +30,7 @@ struct BlockScreenView: View {
   @State private var shownAt = Date.now
 
   init(
-    lesson: MistakeLessonReplay, itemId: String, sessionId: String, blockId: String,
+    lesson: LessonReplay, itemId: String, sessionId: String, blockId: String,
     segments: [TaskSegment], index: Int, onRefresh: @escaping @MainActor @Sendable () -> Void,
     onAnswered: @escaping (_ isCorrect: Bool) -> Void, onUnplayable: @escaping () -> Void,
     onDone: @escaping () -> Void

@@ -54,7 +54,7 @@ enum TestOutStart: Equatable, Sendable {
   case started(TestOutSitting, generationId: String?)
 }
 
-struct MistakeLessonReplay: Hashable, Sendable, Decodable {
+struct LessonReplay: Hashable, Sendable, Decodable {
   let lessonId: String
   let language: String
   let targetLanguage: String?
@@ -75,7 +75,7 @@ struct MistakePracticeEntry: Equatable, Identifiable {
     let answer: ActivityAnswer
     let grade: MistakePracticeGrade
   }
-  var lesson: MistakeLessonReplay? = nil
+  var lesson: LessonReplay? = nil
   var draft: PracticeDraft?
   var submitted: Submission?
   var tutorAvailable = true

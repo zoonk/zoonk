@@ -17,7 +17,7 @@ struct LessonPracticeStep<Lead: View, Hints: View, Second: View, Ask: View>: Vie
     var retry: () -> Void
   }
 
-  let lesson: MistakeLessonReplay
+  let lesson: LessonReplay
   @Binding var state: LessonPlayerState
   let work: ActivityWork
   let segments: [TaskSegment]

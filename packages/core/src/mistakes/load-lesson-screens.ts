@@ -1,10 +1,10 @@
 import "server-only";
 import { findPlayableStepRows, getAnswerSkillId } from "../lesson-player/_utils/lesson-rows";
-import { type MistakeLessonReplay, loadLessonReplays } from "./mistake-replay";
+import { type LessonReplay, loadLessonReplays } from "./mistake-replay";
 
 export type LessonScreen = {
   /** The screen as its lesson stores it. */
-  lesson: MistakeLessonReplay;
+  lesson: LessonReplay;
   /** What an answer to it trains. */
   skillId: string | null;
 };

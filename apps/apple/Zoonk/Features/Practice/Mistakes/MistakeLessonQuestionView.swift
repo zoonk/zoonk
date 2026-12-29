@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct MistakeLessonQuestionView: View {
-  let replay: MistakeLessonReplay
+  let replay: LessonReplay
   let entry: MistakePracticeEntry
   let segments: [TaskSegment]
   let index: Int
@@ -30,7 +30,7 @@ struct MistakeLessonQuestionView: View {
   @State private var dispute: SpokenTakeDispute?
 
   init(
-    replay: MistakeLessonReplay, entry: MistakePracticeEntry, segments: [TaskSegment], index: Int,
+    replay: LessonReplay, entry: MistakePracticeEntry, segments: [TaskSegment], index: Int,
     run: MistakeRun, onStale: @escaping @MainActor @Sendable () -> Void,
     waitForAnswer: @escaping @MainActor () async -> Bool,
     checking: @escaping () -> Void,

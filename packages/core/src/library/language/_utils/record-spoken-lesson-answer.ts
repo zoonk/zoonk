@@ -27,6 +27,7 @@ import { recordLessonWindowAnswer } from "../../../sessions/_utils/record-lesson
 import { HELD_TAKE_GONE, claimHeldTake } from "../../../spoken-takes/_utils/held-takes";
 import { type SpokenWordResult } from "../spoken-answer-match";
 import { type SpokenStep } from "./find-spoken-step";
+import { toSpokenMistake } from "./spoken-mistake";
 
 /**
  * Everything counting a lesson's spoken take reads, kept with a held take so it counts later
@@ -152,7 +153,6 @@ export async function recordSpokenLessonAnswer({
   userId: string;
 }): Promise<RecordedOutcome | RefusedOutcome<string>> {
   const { broughtBackBy, step } = answer;
-  const question = `${step.prompt}\n${step.targetText}`;
   const answeredAt = new Date(answer.receivedAt);
 
   const [evidence, reviewWords] = await Promise.all([
@@ -186,17 +186,13 @@ export async function recordSpokenLessonAnswer({
         usedHint: answer.usedHelp ?? false,
       },
       language: step.learnerLanguage,
-      mistake: {
-        questionText: question,
-        snapshot: {
-          answer: answer.transcript,
-          correctAnswer: step.targetText,
-          explanation: answer.explanation,
-          format: "spoken",
-          question,
-          replay: step.replay,
-        },
-      },
+      mistake: toSpokenMistake({
+        explanation: answer.explanation,
+        prompt: step.prompt,
+        replay: step.replay,
+        targetText: step.targetText,
+        transcript: answer.transcript,
+      }),
       ...(answer.runStartedAt
         ? { lessonRun: { lessonId: step.lessonId, startedAt: new Date(answer.runStartedAt) } }
         : { evidence: broughtBackBy ? "independent" : "guided" }),

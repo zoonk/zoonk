@@ -79,7 +79,7 @@ struct QuestionBlockState: Equatable {
 
   /// The lesson screen the question in view is played on, which keeps its own checking and verdict.
   /// One this version or the learner can't play leaves the question asked as it is.
-  var screen: MistakeLessonReplay? {
+  var screen: LessonReplay? {
     guard phase == .answering, let screen = question?.screen, screen.step.kind != .unsupported,
       question?.itemId != plainItemId
     else { return nil }

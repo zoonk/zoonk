@@ -14,7 +14,7 @@ import {
 import { lineRecallSchema } from "../../language/words/line-recall";
 import { NOTHING_REACHED } from "../../sessions/reached";
 import { HELD_TAKE_GONE, claimHeldTake } from "../../spoken-takes/_utils/held-takes";
-import { type MistakeLessonReplay } from "../mistake-replay";
+import { type LessonReplay } from "../mistake-replay";
 import { readMistakeSnapshot } from "../mistake-snapshot";
 import { type MistakePracticeFeedback, mistakePracticeFeedbackSchema } from "../practice-feedback";
 import { type finishPracticeAnswer } from "./practice-feedback";
@@ -37,7 +37,7 @@ export const spokenPracticeAnswerSchema = z.object({
   }),
   /** The verdict after the drill's rules, which is what counts. */
   isCorrect: z.boolean(),
-  lesson: z.custom<MistakeLessonReplay>((value) => isJsonObject(value)),
+  lesson: z.custom<LessonReplay>((value) => isJsonObject(value)),
   practiceBlockId: z.string().nullable(),
   recall: lineRecallSchema.optional(),
   /**

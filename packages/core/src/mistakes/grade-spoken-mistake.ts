@@ -32,7 +32,7 @@ import { heldPracticeFeedback, recordSpokenPracticeAnswer } from "./_utils/recor
 import { type RecordingInput, replaySpokenPractice } from "./_utils/spoken-practice-grade";
 import { startPracticeRound } from "./_utils/start-practice-round";
 import { mistakesOf, visibleMistakeWhere } from "./_utils/visible-mistake";
-import { type MistakeLessonReplay, loadMistakeReplay } from "./mistake-replay";
+import { type LessonReplay, loadMistakeReplay } from "./mistake-replay";
 import { type MistakePracticeFeedback } from "./practice-feedback";
 
 export async function gradeSpokenMistake({
@@ -141,7 +141,7 @@ type SpokenPractice = {
   attemptId: string;
   fields: SpokenAnswerFields;
   input: RecordingInput;
-  lesson: MistakeLessonReplay;
+  lesson: LessonReplay;
   mistake: Mistake;
   step: Extract<PlayableLibraryStep, { kind: "spokenAnswer" }>;
   userId: string;
