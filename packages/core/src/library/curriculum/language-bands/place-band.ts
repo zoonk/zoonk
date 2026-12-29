@@ -17,6 +17,7 @@ import { readReachedLevel } from "../../../language/levels/reached-level";
 import { markPlansChanged } from "../../../learner/_utils/mark-learner-changed";
 import { type PlanGraph, parsePlanGraph, parsePlanSettings } from "../../../plans/path/plan-state";
 import { listCoursePlans, loadAddedSkills, loadOldChapters } from "./band-inputs";
+import { moveChapters } from "./move-chapters";
 import { type PassedChapter, listPassedChapters } from "./passed-chapters";
 import {
   type BandReplacement,
@@ -35,41 +36,6 @@ type Placing = {
 };
 
 type OldChapters = Awaited<ReturnType<typeof loadOldChapters>>;
-
-/** The old chapters give their places to the new ones; any the band got since follows them. */
-async function moveChapters(
-  tx: TransactionClient,
-  { chapters, courseId, level, old }: Omit<Placing, "matches"> & { old: OldChapters },
-): Promise<void> {
-  await tx
-    .delete(tables.courseChapters)
-    .where(
-      matching.courseChapters({
-        chapterId: { in: old.map((chapter) => chapter.chapterId) },
-        courseId,
-      }),
-    );
-
-  const kept = await tx.query.courseChapters.findMany({
-    columns: { chapterId: true, position: true },
-    orderBy: { position: "desc" },
-    where: { courseId, level },
-  });
-
-  const shift = chapters.length;
-
-  for (const { chapterId, position } of kept) {
-    // oxlint-disable-next-line no-await-in-loop -- From the last one, so no two ever share a place.
-    await tx
-      .update(tables.courseChapters)
-      .set({ position: position + shift })
-      .where(matching.courseChapters({ chapterId, courseId }));
-  }
-
-  await tx
-    .insert(tables.courseChapters)
-    .values(chapters.map(({ chapterId }, position) => ({ chapterId, courseId, level, position })));
-}
 
 /**
  * Each graph's own topics of the band: what its old chapters teach, and what's planned at its level
@@ -342,7 +308,13 @@ export async function placeBand({ chapters, courseId, level, matches }: Placing)
     }
 
     const old = await loadOldChapters(tx, { courseId, level });
-    await moveChapters(tx, { chapters, courseId, level, old });
+
+    await moveChapters(tx, {
+      chapters,
+      courseId,
+      level,
+      oldIds: old.map((chapter) => chapter.chapterId),
+    });
 
     // Once the old chapters left, what the course still teaches elsewhere stays in every plan.
     const readBand = await createBandReader(tx, { chapters, courseId, level, matches, old });
