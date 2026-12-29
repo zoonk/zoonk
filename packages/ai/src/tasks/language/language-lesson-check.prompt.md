@@ -15,6 +15,7 @@ Report only these in `issues`:
 
 - The cue asks for something the answer doesn't say, leaves out something it says, or gets a detail wrong. A name or a courtesy the learner could leave out isn't missing from the cue.
 - The answer can be copied from the cue or a line in the thread, even as part of a longer line. When both languages are the same, the cue must describe the intent in other words. Giving back a greeting, a goodbye or an introduction with one's own name in it ("Hi, I'm Ben", "Hi, I'm Mia") is how people talk, never a copy to report.
+- Two people part right after giving their names, with nothing in the cue saying that time has passed. The fix is a cue that says it's later.
 - A reply doesn't fit the exchange, their next line ignores what the learner just said, or their final line and the learner's reply leave the matter open.
 - The bank builds a reply that says something else and still meets the cue. Quote it using only available tiles, each at most as often as shown. A greeting or a thank-you added to the answer isn't something else. The fix names the extra tile to leave out, never words to add to the cue.
 
