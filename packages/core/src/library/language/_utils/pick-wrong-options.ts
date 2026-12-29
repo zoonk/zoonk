@@ -233,8 +233,12 @@ function withPickedOptions({
   const chats = listChatLines({ content, targetLanguage });
   const screens = orderLessonScreens({ chats, content, place });
 
+  // A scene is made of what earlier lessons taught, so all of it has been shown by its first screen.
+  const listShown = ({ kinds, line }: { kinds: readonly LessonScreen["kind"][]; line: string }) =>
+    place.scene ? screens : listScreensBefore({ kinds, line, screens });
+
   const tilesFor = (line: string) => {
-    const before = listScreensBefore({ kinds: ["build", "reply"], line, screens });
+    const before = listShown({ kinds: ["build", "reply"], line });
 
     return listTiles({
       lines: [
@@ -251,7 +255,7 @@ function withPickedOptions({
   };
 
   const meaningsFor = (line: string) =>
-    listScreensBefore({ kinds: ["hear"], line, screens }).flatMap((screen) => {
+    listShown({ kinds: ["hear"], line }).flatMap((screen) => {
       if (screen.kind === "card") {
         return toLearnerTiles(content.words[screen.index]?.translation ?? "");
       }

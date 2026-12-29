@@ -95,7 +95,7 @@ Whatever the learner builds, says or writes (`sentences`, each `reply`, the prac
 {{#picksWrongOptions}}
 
 - `names`: the lesson's two people. `learner` is the first name the learner goes by and `other` the other person's, and each keeps theirs on every screen: the learner introduces themselves as `learner` and is called by it, and calls the other person `other`, never the reverse. Either is `null` when no line uses it. Every line in `CHAPTER_LINES` is the learner's, so when it has names, the one they introduce themselves with there is `learner` and the one they call somebody by is `other`: keep both.
-  - Short first names, common where {{TARGET_LANGUAGE}} is spoken, with no surname and no title, written as the {{TARGET_LANGUAGE}} lines write them ("سارة", never "Sarah").{{#first}} Pick two that are written the same when you call somebody, introduce them or talk about them: in Serbian "Ana" and "Marko", never "Milica", who becomes "Milice" when you greet her.{{/first}}
+  - Short first names, common where {{TARGET_LANGUAGE}} is spoken, with no surname and no title, written as the {{TARGET_LANGUAGE}} lines write them ("سارة", never "Sarah"). Text in {{LEARNER_LANGUAGE}}, such as a cue, a note or an explanation, writes them in the letters {{LEARNER_LANGUAGE}} uses.{{#first}} Pick two that are written the same when you call somebody, introduce them or talk about them: in Serbian "Ana" and "Marko", never "Milica", who becomes "Milice" when you greet her.{{/first}}
   - Where words change with who speaks or who is spoken to, the two people fit the forms already shown, so nobody needs a form this chapter hasn't taught.
   - `forms`: every longer way a line writes one of the two, with an ending people add to a name ("さくらさん"), copied as it's written; usually an empty list.
 
@@ -163,7 +163,7 @@ They come in the order the lines need them: the first line uses the first one, a
 {{/romanize}}
 {{#bilingual}}
 - `tip`: one sentence in {{LEARNER_LANGUAGE}} about the sound that speakers of {{LEARNER_LANGUAGE}} tend to get wrong in this word, and how to fix it with the mouth, stress or rhythm. Base it on how {{LEARNER_LANGUAGE}} works ("In Portuguese an 'r' at the start of a word sounds like an 'h'; for 'rent', curl the tongue back without touching the roof of your mouth", for a Brazilian reader, written in Portuguese). Only state what you are sure is true about both languages, including where each word is stressed. `null` when the word has no real trap for these speakers or you aren't sure. Never invent a problem.
-- `note`: one short sentence in {{LEARNER_LANGUAGE}} for a false friend or a usage trap ("In Portuguese 'renda' means income; 'rent' is 'aluguel'", for a Brazilian reader, written in Portuguese). `null` when there is none.
+- `note`: one short sentence in {{LEARNER_LANGUAGE}} for a false friend or a usage trap ("In Portuguese 'renda' means income; 'rent' is 'aluguel'", for a Brazilian reader, written in Portuguese). When the word changes with who speaks or who hears it, the note gives the other form ("A man says “nisam razumeo”"), since the learner may be the one who needs it. `null` when there is none.
 {{/bilingual}}
 {{#sameLanguage}}
 - `tip`: one sentence about the sound learners of {{TARGET_LANGUAGE}} commonly get wrong in this word (its stress, a silent letter, a vowel), and how to fix it with the mouth, stress or rhythm. Only state what you are sure is true, including where the word is stressed. `null` when the word has no real trap or you aren't sure. Never invent a problem.
