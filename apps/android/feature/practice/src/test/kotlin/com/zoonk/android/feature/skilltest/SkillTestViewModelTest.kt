@@ -22,6 +22,7 @@ import com.zoonk.api.models.SkillTestTarget
 import com.zoonk.api.models.SkillTestTargetLanguageLevel
 import com.zoonk.api.models.SkillTestText
 import com.zoonk.api.models.SkillTestWriting
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
@@ -54,6 +55,9 @@ class SkillTestViewModelTest {
     private val answers = mutableListOf<SkillTestAnswer>()
     private val texts = mutableListOf<SkillTestText>()
     private var refusal: ApiException? = null
+
+    /** Holds a read, with what the server had as it was asked. */
+    private var heldRead: CompletableDeferred<Unit>? = null
 
     @get:Rule
     val mainDispatcher = MainDispatcherRule(dispatcher)
@@ -109,7 +113,11 @@ class SkillTestViewModelTest {
             override suspend fun sitting(
                 session: AuthenticatedSession,
                 id: UUID,
-            ) = server
+            ): SkillTest {
+                val asked = server
+                heldRead?.await()
+                return asked
+            }
 
             override suspend fun answer(
                 session: AuthenticatedSession,
@@ -263,5 +271,24 @@ class SkillTestViewModelTest {
             test.endTalk(wasLive = true)
             runCurrent()
             assertNotNull(test.sitting?.result)
+        }
+
+    @Test
+    fun aReadFromBeforeAnAnswerNeverTakesTheTestBack() =
+        runTest(dispatcher) {
+            val test = opened(sitting(SkillTest.Stage.QUESTION, question))
+            val held = CompletableDeferred<Unit>()
+            heldRead = held
+            test.onReturn()
+            runCurrent()
+
+            val next = question.copy(itemId = UUID.randomUUID())
+            server = sitting(SkillTest.Stage.QUESTION, next)
+            test.answer(Answer.Choice(0), AnswerSender.Check)
+            runCurrent()
+            held.complete(Unit)
+            runCurrent()
+            assertEquals(next.itemId, test.sitting?.next?.itemId)
+            assertEquals(1L, test.sitting?.answered)
         }
 }

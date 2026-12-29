@@ -105,6 +105,7 @@ internal class SkillTestViewModel(
 
     private var unsent: SentAnswer? = null
     private var unsaved = false
+    private var reading: Job? = null
     private var saving: Job? = null
     private var clock: Job? = null
     val questionClock = QuestionClock(now)
@@ -137,6 +138,12 @@ internal class SkillTestViewModel(
         val next = (answer as? SittingAnswer.Read)?.sitting ?: return false
         show(next)
         return true
+    }
+
+    /** A read still on its way is from before this, so it never takes the test back. */
+    private fun begin(part: SittingPart) {
+        reading?.cancel()
+        busy = part
     }
 
     private suspend fun show(next: SkillTest) {
@@ -223,7 +230,7 @@ internal class SkillTestViewModel(
     /** The last answer opens the result with it, on the button that sent it. */
     private suspend fun sendUnsent() {
         val sent = unsent ?: return
-        busy = SittingPart.Question
+        begin(SittingPart.Question)
         val answered = store.answer(id, sent.itemId, sent.answer, sent.durationMs)
         val isLast = (answered as? SittingAnswer.Read)?.sitting?.stage == SkillTest.Stage.FINISH && !isOver
         val finished = if (isLast) finishSitting() as? SittingAnswer.Read else null
@@ -285,7 +292,7 @@ internal class SkillTestViewModel(
     private suspend fun sendWords() {
         val words = text ?: return
         saving?.cancel()
-        busy = SittingPart.Writing
+        begin(SittingPart.Writing)
         val isSent = keep(store.text(id, words, isDone = true))
         if (isSent) {
             unsaved = false
@@ -295,6 +302,7 @@ internal class SkillTestViewModel(
     }
 
     fun onTalk() {
+        reading?.cancel()
         isSilent = false
         isTalking = true
     }
@@ -308,7 +316,7 @@ internal class SkillTestViewModel(
     private fun sendTalk() {
         if (busy != null) return
         hasTalked = true
-        busy = SittingPart.Talk
+        begin(SittingPart.Talk)
         viewModelScope.launch {
             val answer = store.talk(id)
             val next = (answer as? SittingAnswer.Read)?.sitting
@@ -326,7 +334,8 @@ internal class SkillTestViewModel(
 
     /** The call failed or dropped, which stops the sitting's clock when it was our doing. */
     fun readAgain() {
-        viewModelScope.launch { keep(store.read(id)) }
+        reading?.cancel()
+        reading = viewModelScope.launch { keep(store.read(id)) }
     }
 
     fun onReturn() {
@@ -335,7 +344,7 @@ internal class SkillTestViewModel(
 
     fun resume() {
         if (busy != null) return
-        busy = SittingPart.Pause
+        begin(SittingPart.Pause)
         viewModelScope.launch { done(keep(store.resume(id))) }
     }
 
@@ -345,7 +354,7 @@ internal class SkillTestViewModel(
     }
 
     private suspend fun grade() {
-        busy = SittingPart.Result
+        begin(SittingPart.Result)
         done(keep(finishSitting()))
     }
 
