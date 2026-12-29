@@ -66,7 +66,8 @@ async function loadTaught({
     )`;
 
   const isMet = and(
-    sql`(${lessons.id} = ANY(${sql.param([...lessonIds])}::uuid[]) OR ${lessons.id} IN (${finished}))`,
+    // One list, so the read starts from the learner's lessons and not from every one in the language.
+    sql`${lessons.id} IN (${finished} UNION ALL SELECT unnest(${sql.param([...lessonIds])}::uuid[]))`,
     matching.lessons({ language, targetLanguage }),
   );
 

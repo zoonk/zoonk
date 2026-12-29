@@ -298,18 +298,19 @@ export async function getPlayableLibraryLesson({
     readReadingScripts(userId),
   ]);
 
-  const figures = await appliedFigures({
-    learner,
-    lessonId,
-    stepIds: lesson.steps.filter((step) => step.kind === "explanation").map((step) => step.id),
-  });
-
-  const steps = await withTaughtWordings({
-    languages: lesson,
-    lessonIds: [lesson.id],
-    steps: filterSkippedSteps({ activities: skippedActivities ?? [], steps: lesson.steps }),
-    userId,
-  });
+  const [figures, steps] = await Promise.all([
+    appliedFigures({
+      learner,
+      lessonId,
+      stepIds: lesson.steps.filter((step) => step.kind === "explanation").map((step) => step.id),
+    }),
+    withTaughtWordings({
+      languages: lesson,
+      lessonIds: [lesson.id],
+      steps: filterSkippedSteps({ activities: skippedActivities ?? [], steps: lesson.steps }),
+      userId,
+    }),
+  ]);
 
   const reader = getReaderScriptView({
     language: lesson.targetLanguage,
