@@ -15,6 +15,7 @@ import {
   getClassLearning,
 } from "@zoonk/core/schools/day/get-class-learning";
 import { getClass } from "@zoonk/core/schools/day/get-day";
+import { listSkillsToGive } from "@zoonk/core/schools/work/get-to-give";
 import { PendingTitle, PlaceChildPage } from "@zoonk/learn/shell/place-page";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
@@ -98,12 +99,21 @@ async function Class({ params }: Props) {
     )
     .toSorted((a, b) => b.group.personIds.length - a.group.personIds.length);
 
+  const practice = stuck
+    ? await listSkillsToGive({
+        classSubjectId: stuck.id,
+        personIds: stuck.group.personIds,
+        skillIds: [stuck.group.skillId],
+      })
+    : [];
+
   return (
     <ClassPage seen={seen} tab="students">
       {stuck && (
         <StuckGroup
           classSubjectId={stuck.id}
           group={stuck.group}
+          hasPractice={practice.length > 0}
           seen={seen}
           skills={stuck.skills}
         />

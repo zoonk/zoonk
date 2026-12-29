@@ -30,6 +30,10 @@ const classTestSchema = z
     of: z.int(),
     /** The day it opens, for one that stays open until `day`. */
     opensOn: z.iso.date().nullable(),
+    /** Only for somebody who works at more than one. */
+    school: z
+      .object({ color: z.string().nullable(), crestUrl: z.string().nullable(), name: z.string() })
+      .nullable(),
     subjectKey: z.string(),
     subjectName: localizedSchema,
     title: z.string(),
@@ -89,6 +93,12 @@ export const listClassTests = defineSchoolList({
   run: async ({ now, personIds, reach, schools }) => {
     const taught = await listTaughtSubjects({ now, personIds, reach, schools });
     const zoneOf = new Map(schools.map(({ id, timeZone }) => [id, timeZone]));
+
+    const crestOf = new Map(
+      schools.length > 1
+        ? schools.map(({ color, crestUrl, id, name }) => [id, { color, crestUrl, name }])
+        : [],
+    );
 
     const where = {
       ...(taught.length > 0 && { classSubjectId: { in: taught.map(({ subject }) => subject.id) } }),
@@ -166,6 +176,7 @@ export const listClassTests = defineSchoolList({
           }),
           of: takers.length,
           opensOn: findOpensOn(row, timeZone) ?? (givenById ? null : (window?.firstDay ?? null)),
+          school: crestOf.get(row.schoolId) ?? null,
           subjectKey,
           subjectName: rules.subjects.find(({ key }) => key === subjectKey)?.name ?? {
             en: subjectKey,

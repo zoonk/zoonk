@@ -317,21 +317,21 @@ export async function getToGive({
   );
 }
 
-/** Which of these skills there's practice on for one student, so nothing about them leads to an empty page. */
+/** Which of these skills there's practice on for some students, so nothing about them leads to an empty page. */
 export async function listSkillsToGive({
   classSubjectId,
-  personId,
+  personIds,
   skillIds,
 }: {
   classSubjectId: string;
-  personId: string;
+  personIds: string[];
   skillIds: string[];
 }): Promise<string[]> {
   "use cache: private";
 
   const answer = await askSchool(seeToGive, { classSubjectId });
   const room = answer.status === "ready" ? answer.data : null;
-  const age = room?.hasLessons ? getYoungestOf({ personIds: [personId], ...room }) : null;
+  const age = room?.hasLessons ? (getYoungestOf({ personIds, ...room }) ?? getOldest(room)) : null;
 
   return age === null
     ? []

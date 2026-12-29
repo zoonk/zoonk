@@ -65,6 +65,7 @@ export function PasteTimetable({
         placeholder={example.map((line) => line.join("\t")).join("\n")}
         rows={SHOWN}
         value={text}
+        wrap="off"
       />
       {text !== "" && (
         <FieldError>{t("We found no table with the days of the week in it.")}</FieldError>

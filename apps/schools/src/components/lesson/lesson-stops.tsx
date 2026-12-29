@@ -38,6 +38,17 @@ export async function LessonNotFound() {
   );
 }
 
+/** A page that fills the screen and isn't there, or isn't this person's to open. */
+export async function ScreenNotFound() {
+  const t = await getExtracted();
+
+  return (
+    <LessonStop icon={<SearchXIcon aria-hidden="true" />} title={t("Page not found")}>
+      <EnterLink href="/today">{t("Today")}</EnterLink>
+    </LessonStop>
+  );
+}
+
 /** `next` is where an adult comes back to. A student's lesson opens again from their own Today. */
 export async function LessonSignIn({ next }: { next: AppHref | null }) {
   const [t, locale, isGone] = await Promise.all([

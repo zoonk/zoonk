@@ -15,6 +15,8 @@ import {
   getToGive,
 } from "@zoonk/core/schools/work/get-to-give";
 import { PlaceChildPage } from "@zoonk/learn/shell/place-page";
+import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
+import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -36,7 +38,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-/** One thing about to be given, with whom it's for and by when. */
+/** One thing about to be given, with whom it's for and by when. What isn't there opens what else there is for them. */
 async function GiveOne({
   classId,
   classSubjectId,
@@ -68,6 +70,15 @@ async function GiveOne({
     makes === "writing" ? getRubrics({ classSubjectId }) : null,
   ]);
 
+  const given = readyOrMissing(toGive) ?? notFound();
+
+  if (!given.what && !makes) {
+    return redirect({
+      href: getGivePath({ classId, personIds: forIds, subjectId: classSubjectId }),
+      locale: await getAppLocale(),
+    });
+  }
+
   const readAloud = textId && {
     href: getGivePath({ classId, make: "readAloud", subjectId: classSubjectId }),
     label: t({ description: "[noun] A text a child reads out loud.", message: "Reading aloud" }),
@@ -90,7 +101,7 @@ async function GiveOne({
       classId={classId}
       classSubjectId={classSubjectId}
       forIds={forIds}
-      given={readyOrMissing(toGive) ?? notFound()}
+      given={given}
       key={`${lessonId}:${skillId}:${textId}:${taskId}:${make}`}
       make={makes}
       rubrics={rubrics && readyOrMissing(rubrics)}
@@ -117,6 +128,10 @@ async function Give({ params, searchParams }: Props) {
   const [lessonId, skillId] = [readId(query.lesson), readId(query.skill)];
   const textId = readId(query.text);
   const taskId = readId(query.task);
+
+  const forIds =
+    typeof query.for === "string" ? query.for.split(",").filter((id) => isUuid(id)) : [];
+
   const make = MAKES.find((one) => one === query.make);
 
   if (query.make === "readAloud" && !textId) {
@@ -143,13 +158,16 @@ async function Give({ params, searchParams }: Props) {
         back={{ href: getClassWorkPath(classId), label: name }}
         title={hasLessons ? t("Give work") : t("New test")}
       >
-        <GiveMenu classId={classId} current={classSubjectId} menu={menu} subjects={subjects} />
+        <GiveMenu
+          classId={classId}
+          current={classSubjectId}
+          menu={menu}
+          personIds={forIds}
+          subjects={subjects}
+        />
       </PlaceChildPage>
     );
   }
-
-  const forIds =
-    typeof query.for === "string" ? query.for.split(",").filter((id) => isUuid(id)) : [];
 
   return (
     <GiveOne {...{ classId, classSubjectId, forIds, lessonId, make, skillId, taskId, textId }} />

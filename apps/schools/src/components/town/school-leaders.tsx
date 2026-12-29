@@ -18,7 +18,7 @@ import { useRoleName } from "../people/role-name";
 
 type Leader = NonNullable<SeenTownSchool["leaders"]>[number];
 
-function LeaderRow({ leader: { email, isIn, name, phone } }: { leader: Leader }) {
+function LeaderRow({ leader: { email, isIn, name, phone, phoneShown } }: { leader: Leader }) {
   const t = useExtracted();
   const nameRole = useRoleName();
   const reach = buttonVariants({ size: "icon", variant: "outline" });
@@ -34,7 +34,7 @@ function LeaderRow({ leader: { email, isIn, name, phone } }: { leader: Leader })
           {nameRole("principal")}
           {/* A phone calls and writes with the buttons. */}
           <span className="max-sm:hidden">
-            {[email, phone].flatMap((address) => (address ? [` · ${address}`] : []))}
+            {[email, phoneShown].flatMap((address) => (address ? [` · ${address}`] : []))}
           </span>
         </ListRowDescription>
         {!isIn && (

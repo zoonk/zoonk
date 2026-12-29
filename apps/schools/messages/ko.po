@@ -175,7 +175,6 @@ msgstr "반 설정"
 #: src/components/class/class-page.tsx
 #: src/components/search/use-class-tasks.ts
 #: src/components/tests/test-draft.tsx
-#: src/components/work/give-work.tsx
 msgctxt "2KSXxU"
 msgid "Give work"
 msgstr "과제 내기"
@@ -603,6 +602,7 @@ msgid "My grades"
 msgstr "내 성적"
 
 #: src/app/[lang]/(app)/not-found.tsx
+#: src/components/lesson/lesson-stops.tsx
 #: src/components/site/not-found-page.tsx
 msgctxt "QRccCM"
 msgid "Page not found"
@@ -3317,6 +3317,12 @@ msgstr "두 번 연속 오답"
 msgctxt "U_dC4_"
 msgid "Give practice"
 msgstr "연습 문제 내기"
+
+#: src/components/class/stuck-group.tsx
+#: src/components/tests/test-steps.tsx
+msgctxt "n1Oje6"
+msgid "Teach it again"
+msgstr "다시 가르치기"
 
 #. [button] Asks the whole class questions on a skill some students are missing.
 #: src/components/class/stuck-group.tsx
@@ -12895,11 +12901,6 @@ msgctxt "lJn7b1"
 msgid "{count, plural, one {Check #} other {Check #}}"
 msgstr "{count, plural, other {#개 채점하기}}"
 
-#: src/components/tests/test-steps.tsx
-msgctxt "n1Oje6"
-msgid "Teach it again"
-msgstr "다시 가르치기"
-
 #. A student who began the work and hasn't ended it.
 #: src/components/tests/test-students.tsx
 #: src/components/work/given-students.tsx
@@ -14170,11 +14171,6 @@ msgstr "직접 만들기"
 msgctxt "oitVVR"
 msgid "Something to hand in"
 msgstr "제출할 과제"
-
-#: src/components/work/give-work.tsx
-msgctxt "434Gm9"
-msgid "Nothing to practice this with yet"
-msgstr "아직 이 내용을 연습할 문제가 없어요"
 
 #: src/components/work/given-students.tsx
 msgctxt "Rr2D-n"

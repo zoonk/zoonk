@@ -175,7 +175,6 @@ msgstr "Paramètres de la classe"
 #: src/components/class/class-page.tsx
 #: src/components/search/use-class-tasks.ts
 #: src/components/tests/test-draft.tsx
-#: src/components/work/give-work.tsx
 msgctxt "2KSXxU"
 msgid "Give work"
 msgstr "Donner"
@@ -603,6 +602,7 @@ msgid "My grades"
 msgstr "Mes notes"
 
 #: src/app/[lang]/(app)/not-found.tsx
+#: src/components/lesson/lesson-stops.tsx
 #: src/components/site/not-found-page.tsx
 msgctxt "QRccCM"
 msgid "Page not found"
@@ -3317,6 +3317,12 @@ msgstr "Deux mauvaises réponses de suite"
 msgctxt "U_dC4_"
 msgid "Give practice"
 msgstr "Donner des exercices"
+
+#: src/components/class/stuck-group.tsx
+#: src/components/tests/test-steps.tsx
+msgctxt "n1Oje6"
+msgid "Teach it again"
+msgstr "Refaire ce cours"
 
 #. [button] Asks the whole class questions on a skill some students are missing.
 #: src/components/class/stuck-group.tsx
@@ -12895,11 +12901,6 @@ msgctxt "lJn7b1"
 msgid "{count, plural, one {Check #} other {Check #}}"
 msgstr "{count, plural, one {En corriger #} other {En corriger #}}"
 
-#: src/components/tests/test-steps.tsx
-msgctxt "n1Oje6"
-msgid "Teach it again"
-msgstr "Refaire ce cours"
-
 #. A student who began the work and hasn't ended it.
 #: src/components/tests/test-students.tsx
 #: src/components/work/given-students.tsx
@@ -14170,11 +14171,6 @@ msgstr "Votre propre travail"
 msgctxt "oitVVR"
 msgid "Something to hand in"
 msgstr "Un travail à rendre"
-
-#: src/components/work/give-work.tsx
-msgctxt "434Gm9"
-msgid "Nothing to practice this with yet"
-msgstr "Pas encore d’exercices sur ce point"
 
 #: src/components/work/given-students.tsx
 msgctxt "Rr2D-n"

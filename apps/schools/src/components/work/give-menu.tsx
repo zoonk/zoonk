@@ -25,11 +25,14 @@ export function GiveMenu({
   classId,
   current,
   menu,
+  personIds,
   subjects,
 }: {
   classId: string;
   current: string;
   menu: Menu;
+  /** Whom the teacher came here for. */
+  personIds: readonly string[];
   subjects: SeenClass["subjects"];
 }) {
   const t = useExtracted();
@@ -37,18 +40,14 @@ export function GiveMenu({
   const { canListen, goAhead, hasLessons, languages, lessons, skills, topics } = menu;
 
   const to = (what: Partial<Parameters<typeof getGivePath>[0]>) =>
-    getGivePath({ classId, subjectId: current, ...what });
+    getGivePath({ classId, personIds, subjectId: current, ...what });
 
   return (
     <>
       {subjects.length > 1 && (
         <PageTabs label={t("Subjects")}>
           {subjects.map(({ id, name }) => (
-            <PageTab
-              current={id === current}
-              href={getGivePath({ classId, subjectId: id })}
-              key={id}
-            >
+            <PageTab current={id === current} href={to({ subjectId: id })} key={id}>
               {readName({ language, languages, name })}
             </PageTab>
           ))}

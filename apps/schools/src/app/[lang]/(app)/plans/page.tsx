@@ -28,7 +28,8 @@ async function Plans({ readsFor, schoolId }: { readsFor: string | null; schoolId
     readsFor ? getPlansToRead({ schoolId: readsFor }) : null,
   ]);
 
-  const { coming, past, suggested, today, uncharted } = readyOrMissing(answer);
+  const { coming, past, schools, suggested, today, uncharted } = readyOrMissing(answer);
+  const several = schools.length > 1 ? schools : [];
   const waiting = toRead?.status === "ready" ? toRead.data : [];
 
   const isEmpty = coming.length + past.length + suggested.length + waiting.length === 0;
@@ -44,11 +45,11 @@ async function Plans({ readsFor, schoolId }: { readsFor: string | null; schoolId
   return (
     <div className="flex flex-col gap-10">
       {waiting.length > 0 && <PlansToRead plans={waiting} today={today} />}
-      <ComingPlans plans={{ coming, suggested, today }} showsClass />
+      <ComingPlans plans={{ coming, suggested, today }} schools={several} showsClass />
       {past.length > 0 && (
         <PageSection>
           <PageSectionTitle>{t("Taught")}</PageSectionTitle>
-          <DiaryRows past={past.slice(0, MOST_PAST)} showsClass today={today} />
+          <DiaryRows past={past.slice(0, MOST_PAST)} schools={several} showsClass today={today} />
         </PageSection>
       )}
       <ListCredits items={suggested.map(({ item }) => item)} />
