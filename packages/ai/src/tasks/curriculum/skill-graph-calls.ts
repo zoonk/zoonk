@@ -7,6 +7,7 @@ import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { runTaskGeneration } from "../../provenance/run-task-generation";
 import { type TaskProvenance } from "../../provenance/task-provenance";
 import { type Reasoning, type ServiceTier, buildProviderOptions } from "../../provider-options";
+import { pieceForEachObject } from "../_utils/answer-pieces";
 import { getPromptLanguageName } from "../_utils/prompt-language";
 import { getVerbForm } from "../_utils/verb-form";
 import { buildsBoundedPath, getGraphCourseLevel } from "./_utils/bounded-path";
@@ -243,6 +244,7 @@ async function writePart<TOutput>({
 
       return finishStreamedPart({
         generation: streamText({
+          experimental_transform: pieceForEachObject,
           instructions: systemPrompt,
           model,
           onError: ({ error }) => {
