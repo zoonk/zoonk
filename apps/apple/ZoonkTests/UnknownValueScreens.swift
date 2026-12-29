@@ -51,7 +51,7 @@ enum UnknownValueScreens {
           var bowed = new
           bowed.family = .bowed
           return PlayedLevel(new) == .played
-            && !drawsAlike(new, bowed) { InstrumentMark(instrument: $0) }
+            && drawsApart(new, bowed) { InstrumentMark(instrument: $0) }
         })
       let courses = check(
         CourseInstrument.self, isNew: { !$0.isSung }, isLeftOut: { PlayedLevel($0) == .played })
@@ -239,28 +239,56 @@ enum UnknownValueScreens {
   private static func drawsAlike<Value>(
     _ one: Value, _ other: Value, @ViewBuilder _ screen: (Value) -> some View
   ) -> Bool {
-    guard let drawn = picture(screen(one)) else { return false }
+    guard let drawn = visiblePicture(screen(one)) else { return false }
     return drawn == picture(screen(other))
   }
 
-  /// The view's pixels, or nil when nothing was drawn. `uiImage` isn't used: SwiftUI changes how it
-  /// rasterizes a moment after launch, so one view's image can differ by a shade from the next one.
+  private static func drawsApart<Value>(
+    _ one: Value, _ other: Value, @ViewBuilder _ screen: (Value) -> some View
+  ) -> Bool {
+    guard let drawn = visiblePicture(screen(one)), let otherDrawn = visiblePicture(screen(other))
+    else { return false }
+    return drawn != otherDrawn
+  }
+
+  private static func visiblePicture(_ view: some View) -> Data? {
+    picture(view).flatMap { pixels in pixels.contains { $0 != 0 } ? pixels : nil }
+  }
+
+  /// The view's pixels, or nil when it takes no space. Neither `ImageRenderer` nor `drawHierarchy`
+  /// is used: SwiftUI changes how it rasterizes a moment after launch, so one view's image can
+  /// differ by a shade from the next one, and before macOS 27.3 (CI's Mac) `ImageRenderer` draws
+  /// nothing for a view with `accessibilityFocused`.
   private static func picture(_ view: some View) -> Data? {
-    var pixels: Data?
-    let view = view.frame(width: 360).environment(AppRouter())
-
-    ImageRenderer(content: view).render { size, draw in
-      guard
-        let context = CGContext(
-          data: nil, width: Int(size.width.rounded(.up)), height: Int(size.height.rounded(.up)),
-          bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
-          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
-      else { return }
-      draw(context)
-      pixels = context.makeImage()?.dataProvider?.data as Data?
+    guard
+      let scene = UIApplication.shared.connectedScenes.first(where: { $0 is UIWindowScene })
+        as? UIWindowScene
+    else { return nil }
+    let page = UIHostingController(
+      rootView: view.frame(width: 360).environment(AppRouter()))
+    page.safeAreaRegions = []
+    page.view.backgroundColor = .clear
+    let window = UIWindow(windowScene: scene)
+    window.frame.size = page.sizeThatFits(
+      in: CGSize(width: 360, height: CGFloat.greatestFiniteMagnitude))
+    window.rootViewController = page
+    window.isHidden = false
+    defer {
+      window.isHidden = true
+      window.rootViewController = nil
+      window.windowScene = nil
     }
+    window.layoutIfNeeded()
 
-    return pixels.flatMap { drawn in drawn.contains { $0 != 0 } ? drawn : nil }
+    guard
+      let context = CGContext(
+        data: nil, width: Int(window.bounds.width.rounded(.up)),
+        height: Int(window.bounds.height.rounded(.up)), bitsPerComponent: 8, bytesPerRow: 0,
+        space: CGColorSpaceCreateDeviceRGB(),
+        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+    else { return nil }
+    window.layer.render(in: context)
+    return context.makeImage()?.dataProvider?.data as Data?
   }
 
   /// A map's drawing is asked for by the name the API sent, so one added later loads like any other
