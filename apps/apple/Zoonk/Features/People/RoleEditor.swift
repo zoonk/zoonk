@@ -118,9 +118,9 @@ struct RoleEditor: View {
         title: school
           ? Text("What you studied", tableName: "People", comment: "A course or degree.")
           : Text(
-            LocalizedStringResource(
-              "jobTitle", defaultValue: "Title", table: "People",
-              comment: "[job-title] The field for a job's title.")), value: $title,
+            "Job title", tableName: "People",
+            comment: "[own-job] The field for the title of a job somebody has or had."),
+        value: $title,
         limit: 100, issue: request.issue)
       company
       RoleDateField(

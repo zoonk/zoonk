@@ -564,17 +564,8 @@
     "Your page is still private. Try again." : {
       "comment" : "Over the button that makes somebody's page public, after a press that failed."
     },
-    "jobTitle" : {
-      "comment" : "[job-title] The field for a job's title.",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Title"
-          }
-        }
-      }
+    "Job title" : {
+      "comment" : "[own-job] The field for the title of a job somebody has or had."
     }
   },
   "version" : "1.0"
