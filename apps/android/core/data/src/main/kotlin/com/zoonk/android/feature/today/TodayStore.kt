@@ -24,10 +24,6 @@ import com.zoonk.api.models.MistakeListAvailability
 import com.zoonk.api.models.ResearchUploadRequest
 import com.zoonk.api.models.StudyWeek
 import com.zoonk.api.models.Today
-import java.util.UUID
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -43,6 +39,10 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
+import java.util.UUID
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 /** What `GET /today` says, its "no" answers included. */
 sealed interface TodayRead {

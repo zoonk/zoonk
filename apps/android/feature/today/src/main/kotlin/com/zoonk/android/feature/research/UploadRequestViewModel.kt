@@ -23,8 +23,8 @@ import com.zoonk.android.feature.onboarding.start.KeptChip
 import com.zoonk.android.feature.onboarding.start.MaterialComposer
 import com.zoonk.api.models.ResearchUploadRequest
 import com.zoonk.api.models.SourceReadStatus
-import java.util.UUID
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 internal enum class UploadWork { Sending, Dismissing }
 
