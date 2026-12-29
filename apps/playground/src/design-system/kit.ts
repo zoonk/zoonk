@@ -179,16 +179,17 @@ export const KIT_PIECES = [
     title: "Week row",
   },
   {
-    file: "packages/learn/src/_components/exam-date.tsx",
-    id: "exam-date",
+    file: "packages/learn/src/stages/stage-list.tsx",
+    id: "stage-list",
     states: [
-      { id: "confirmed", label: "Confirmed" },
-      { id: "estimated", label: "Estimated" },
-      { id: "month", label: "A month" },
+      { id: "course", label: "A course" },
+      { id: "exam", label: "An exam" },
+      { id: "language", label: "A language" },
+      { id: "topics", label: "Topics ahead" },
     ],
     summary:
-      "An exam's day as the Plan's second readout: a flag, the day and month, the year small. A date that isn't confirmed is gray behind a \"~\".",
-    title: "Exam date",
+      "Every stage of a plan down one line to the goal's flag: done ones behind in color, the learner's stage larger with how far they are, the ones ahead as line drawings, and the Trickster or a call between groups. Stages nobody outlined yet share one long mark.",
+    title: "Stage list",
   },
   {
     file: "packages/ui/src/components/date-leaf.tsx",

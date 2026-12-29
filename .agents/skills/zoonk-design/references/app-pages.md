@@ -4,15 +4,25 @@ Every app page is one of these templates, built from the kit in `packages/learn/
 
 ## Tab root and section hub
 
-Today, Plan and the buddy; Settings and Statistics: `Page` > `PageHeader` with the page's name as its title (`PageTitle`), nothing over it, and at most one line under it (`PageSubtitle`). A tab root has no bar of its own, so its own actions end its title row in the small size (the Plan's "Adjust plan" and "…", the buddy's "…"), and the main action is in the bottom bar.
+Today, Practice and the buddy; Settings and Statistics: `Page` > `PageHeader` with the page's name as its title (`PageTitle`), nothing over it, and at most one line under it (`PageSubtitle`). A tab root has no bar of its own, so its own actions end its title row in the small size (the buddy's "…"), and the main action is in the bottom bar.
 
 - **Today** starts or continues the next stop. Only an exam in its last 30 days gets a line under the title. Show the stage number, lesson count and bar, then the chapter title with an exam's subject chip. The set that follows is named under this one only when it's next and has another name: never past a fight, never the same chapter again. A returning lesson sits above that title, outside the count. Highlight the next stop, show finished ones with a check and omit minutes on lesson rows. End with "Then:" and the next block's title and lesson count. Start or Continue sits in the bottom bar with any failure in its note. A long task takes the tile alone with its real length, Skip and Start. A finished goal shows its next-level offer and any fights still to win together.
   - Coming back after days away shows this same screen: nothing on Today reports time left, a pace, a rest day or lessons from earlier days.
   - Keep the notice core picks (`pickGoalTodayNotice`) for the visit once touched, so the learner sees what their answer did. Show Missions and the week in full beside the block on wide screens and as two rows below it on phones. The week, its sheet included, counts only the selected goal; Statistics has the totals across goals.
   - The reminder's ask is never on Today: it is the week's screen after the first finished lesson ([study loop](study-loop.md#a-tasks-end-is-a-story)). A learner or visitor without a goal gets the start form in Today's place.
-- **Plan** opens with "Adjust plan" and the goal's "…", then the goal's measure and meter (an exam's date beside it). The readout opens the measure's sheet. "Adjust plan" holds content choices and an exam's date. Its aside holds suggestions, tests and links to the plan's other pages.
-  - Give every goal one path of numbered stages ending at the goal flag. Open the current stage on its chapters and what closes them. Mark the stage with a filled number tile and the chapter with a highlight and lesson cells. Fold finished runs where they sit, keep the next two unfinished stages visible and fold the rest behind their count when at least three would fold.
-  - An exam's Subjects follow the path and give access to every topic, so distant stages need only numbers and counts. Put [Skipped](plan-and-progress.md#the-path-and-its-stages) last.
+- **Practice** is a plain list of what there is to go back over, each row with how much its page holds (a mock exam with its real length) and only when it applies. It's the one place the Mistakes notebook shows a count. On a computer the sidebar lists the same pages.
+
+## All stages
+
+`/plan`, a pushed page from Learn at every size: the whole plan down one line to the goal's flag (`StageList`), numbers, names and pictures, with the Trickster or a call between groups.
+
+- **Its title is in its bar** (`LearnPageBar`'s `heading`): the way back as a chevron, the goal's name and its number, "Adjust plan" and "…". Nothing goes between the bar and the line, so the page starts at the stages.
+- **It opens at the learner's row,** before the first paint and on every new visit; going back finds the list where they left it (`useOpensHere`).
+- **A stage opens on Learn**, a fight its intro. Stages nobody outlined yet share one long mark from the first number to the last.
+- **An exam's subjects, or a plan's modules, are tabs that stay under the bar,** each with its share. One shows only its stages; pressed again, it leads on to its own page, which its chevron says. A subject the plan leaves out leads straight to its page.
+- **What the plan asks or tells the learner now sits on the line, over their row** (new lessons on their way, a choice the exam leaves open, a change to undo). Past the flag, it's the next level and the certificate.
+- **Everything else about the plan is behind the "…":** its chapters or units, the exam and its date, skipped lessons, the tests that skip what they know, certificates, sharing, and what acts on the goal. The number opens what it counts.
+- An exam's preparation, its estimated score and its subjects side by side are on the exam's page, since they measure readiness, not how much of the plan is done.
 
 ## Detail page
 

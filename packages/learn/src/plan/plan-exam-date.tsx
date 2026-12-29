@@ -120,7 +120,7 @@ function ExamDateForm({ examDate, onSaved }: { examDate: ExamDate; onSaved: () =
   );
 }
 
-/** The Plan's top and Adjust plan each open their own, so it always lands over what opened it. */
+/** All stages and Adjust plan each open their own, so it always lands over what opened it. */
 export function ExamDateSheet({
   onOpenChange,
   open,
@@ -145,7 +145,7 @@ export function ExamDateSheet({
   );
 }
 
-function ExamDateValue({ examDate }: { examDate: ExamDate }) {
+export function ExamDateValue({ examDate }: { examDate: ExamDate }) {
   const t = useExtracted();
   const formatDate = useFormatIsoDate();
   const { date, estimated, namedMonth } = examDate;

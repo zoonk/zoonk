@@ -6,8 +6,8 @@ import { type LearnerSummary } from "@zoonk/core/learner/summary/learner-summary
 import { changeOwnLevel } from "@zoonk/core/plans/change-own-level";
 import { ownLevelChangeInputSchema } from "@zoonk/core/plans/own-level-contract";
 import { unlessPlanConflict } from "@zoonk/core/plans/plan-conflict";
-import { type GoalStatusOutcome } from "@zoonk/learn/journey/journey-screen";
 import { type PlanMissions } from "@zoonk/learn/plan/plan-context";
+import { type GoalStatusOutcome } from "@zoonk/learn/stages/stages-screen";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { isUuid } from "@zoonk/utils/uuid";
 import { readLearnerSummary } from "../lib/learner/read-learner-summary";

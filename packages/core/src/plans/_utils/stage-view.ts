@@ -221,12 +221,12 @@ function isSameRun(last: ListedStage, stage: ListedStage): boolean {
 /** Every stage as a row, the ones not outlined yet that share a title and no closer parts as one. */
 export function toStageRows({
   cards,
-  isExam,
+  hasSubjects,
   items,
   stages,
 }: {
   cards: StageCards;
-  isExam: boolean;
+  hasSubjects: boolean;
   items: readonly PathItem[];
   stages: readonly Stage<PathItem>[];
 }): GoalStageRow[] {
@@ -235,7 +235,7 @@ export function toStageRows({
 
   for (const stage of listNumberedStages(stages)) {
     const { id, number } = stage;
-    const view = toStageView({ cards, isExam, next, stage });
+    const view = toStageView({ cards, isExam: hasSubjects, next, stage });
 
     const added = {
       row: { ...view, id, lastNumber: number, number },
@@ -259,7 +259,7 @@ export function toStageRows({
   return listed.map(({ row }) => row);
 }
 
-/** An exam's subjects in its own order, each with the path's lessons in it. */
+/** An exam's subjects, or a plan's modules, in its own order, each with the path's lessons in it. */
 export function groupBySubject({
   graph,
   items,

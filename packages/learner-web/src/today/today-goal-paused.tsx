@@ -2,7 +2,7 @@ import { getCurrentGoal } from "@zoonk/core/goals/get-active-goal-id";
 import { getActiveGoalPractice } from "@zoonk/core/goals/get-active-goal-settings";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { Page } from "@zoonk/learn/_components/page";
-import { ResumeGoalBar } from "@zoonk/learn/journey/resume-goal-bar";
+import { ResumeGoalBar } from "@zoonk/learn/stages/resume-goal-bar";
 import {
   TitleBuddy,
   TodayAtRest,

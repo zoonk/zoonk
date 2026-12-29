@@ -61,7 +61,7 @@ function useTabName(href: string): string | undefined {
   }
 
   if (href === routes.journey) {
-    return t("Plan");
+    return t("All stages");
   }
 
   if (href === routes.buddy) {
@@ -122,9 +122,11 @@ function LearnBackLink({
 export function LearnPageBar({
   back,
   children,
+  heading,
   listed,
   root = false,
   title,
+  under,
 }: {
   back: { href: string; label?: string };
   /**
@@ -133,13 +135,18 @@ export function LearnPageBar({
    * title's end (`LearnTitleEnd`).
    */
   children?: React.ReactNode;
+  /** The page's own title, for a page whose content starts right under its bar. */
+  heading?: React.ReactNode;
   listed?: ListedBy;
   root?: boolean | "tab";
   title?: string;
+  /** A row that stays with the bar, such as filters over a long list. */
+  under?: React.ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const titleAway = useTitleScrolledAway(ref);
   const hidden = noWayBack([listed, root === "tab" ? "tabs" : root && "learner"]);
+  const isNamed = Boolean(heading) || Boolean(title && titleAway);
 
   return (
     <PageTopBar
@@ -163,11 +170,13 @@ export function LearnPageBar({
           <LearnBackLink
             className={cn(
               hidden.back,
-              title && titleAway && "*:data-[slot=back-link-label]:sr-only [&]:shrink-0 [&]:pe-0",
+              isNamed && "*:data-[slot=back-link-label]:sr-only [&]:shrink-0 [&]:pe-0",
             )}
             href={back.href}
             label={back.label}
           />
+
+          {heading && <div className="-ms-2 flex min-w-0 items-center gap-2.5">{heading}</div>}
 
           {title && titleAway && (
             <span
@@ -180,6 +189,7 @@ export function LearnPageBar({
         </>
       }
       ref={ref}
+      under={under}
     />
   );
 }

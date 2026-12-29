@@ -42,7 +42,7 @@ import {
   changePlanAction,
   chooseExamOptionAction,
   decidePlanChangeAction,
-} from "../plan/journey-actions";
+} from "../plan/plan-actions";
 import { CompanyLessonsNotice } from "./company-lessons-notice";
 import { type TodayScreenData } from "./today-view";
 import { toHostUpload, useUploadAnswer } from "./use-upload-answer";

@@ -1,0 +1,88 @@
+import { type GoalStageRow, type StageCloser } from "@zoonk/core/plans/stage-contract";
+
+export type StageRow = Pick<
+  GoalStageRow,
+  | "lastNumber"
+  | "lessonsDone"
+  | "lessonsTotal"
+  | "number"
+  | "picture"
+  | "state"
+  | "subject"
+  | "title"
+> & { closer: Pick<StageCloser, "kind" | "planItemId" | "state"> | null; id: number };
+
+/** One place on the line, in order: a stage (or a run of them) or what closes a group. */
+export type StagePlace =
+  | { isHere: boolean; isReached: boolean; kind: "stage"; stage: StageRow }
+  | {
+      closer: NonNullable<StageRow["closer"]>;
+      isHere: boolean;
+      isReached: boolean;
+      kind: "closer";
+      stage: StageRow;
+    };
+
+/** Where the learner stands: in their stage or in front of its closer. */
+export type Here = { id: number; kind: StagePlace["kind"]; number: number };
+
+/** Null once the learner is past everything. */
+export function findHere(stages: readonly StageRow[]): Here | null {
+  for (const { closer, id, number, state } of stages) {
+    if (state === "current") {
+      return { id, kind: "stage", number };
+    }
+
+    if (closer?.state === "current") {
+      return { id, kind: "closer", number };
+    }
+  }
+
+  return null;
+}
+
+/** Before a plan's first stage, for a plan nobody walked yet. */
+export const NOWHERE_YET: Here = { id: 0, kind: "stage", number: 0 };
+
+/**
+ * The places of `stages`, all of the plan's or one subject's. The line is blue up to where the
+ * learner stands in the whole plan, so a subject's list reaches as far as they've been.
+ */
+export function listStagePlaces({
+  here,
+  stages,
+}: {
+  here: Here | null;
+  stages: readonly StageRow[];
+}): StagePlace[] {
+  const end = here ? here.number : Infinity;
+
+  return stages.flatMap((stage): StagePlace[] => {
+    const isOwn = here?.id === stage.id;
+
+    const place: StagePlace = {
+      isHere: isOwn && here.kind === "stage",
+      isReached: stage.number <= end,
+      kind: "stage",
+      stage,
+    };
+
+    return stage.closer
+      ? [
+          place,
+          {
+            closer: stage.closer,
+            isHere: isOwn && here.kind === "closer",
+            isReached: stage.number < end || (isOwn && here.kind === "closer"),
+            kind: "closer",
+            stage,
+          },
+        ]
+      : [place];
+  });
+}
+
+/** Where a list opens: where the learner stands, or the first place after it when that isn't listed. */
+export function findOpening(places: readonly StagePlace[]): StagePlace | undefined {
+  return places.find(({ isHere }) => isHere) ?? places.find(({ isReached }) => !isReached);
+}

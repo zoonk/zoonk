@@ -55,7 +55,7 @@ export function ExamSubjects() {
   return (
     <PageSection aria-labelledby="exam-subjects-title" className="gap-2.5">
       <PageSectionHeader>
-        <PageSectionTitle id="exam-subjects-title">{t("By subject")}</PageSectionTitle>
+        <PageSectionTitle id="exam-subjects-title">{t("Mock exams by subject")}</PageSectionTitle>
         {exam.mocks.length > 0 && exam.mocks.every((mock) => mock.scoring === "net") && (
           <PageSectionDetail>{rightAnswers}</PageSectionDetail>
         )}

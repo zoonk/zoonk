@@ -11,7 +11,7 @@ import {
   pageMeasureClass,
 } from "@zoonk/learn/_components/page";
 import { toMindMapsPage } from "@zoonk/learn/mind-maps/_utils/mind-maps-page";
-import { JourneyPageBar } from "@zoonk/learner-web/components/learn/journey-page-bar";
+import { StagesPageBar } from "@zoonk/learner-web/components/learn/stages-page-bar";
 import { LearnNoGoal } from "@zoonk/learner-web/frame/learn-no-goal";
 import { LearnNotFound } from "@zoonk/learner-web/frame/learn-not-found";
 import { DetailHero, DetailHeroText } from "@zoonk/ui/components/detail";
@@ -35,7 +35,7 @@ async function MindMapsBody() {
 
     return (
       <LearnNoGoal
-        bar={<JourneyPageBar root title={t("Mind maps")} />}
+        bar={<StagesPageBar root title={t("Mind maps")} />}
         description={t("Each chapter’s ideas on one map, to review how they connect.")}
         next="/mind-maps"
         title={t("Mind maps")}
@@ -95,7 +95,7 @@ async function MindMapsSkeleton() {
 
   return (
     <div aria-busy="true" className="flex flex-col gap-8">
-      <JourneyPageBar root />
+      <StagesPageBar root />
       <div
         className={cn(
           PAGE_COLUMN_CLASS,
