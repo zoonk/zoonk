@@ -379,7 +379,7 @@ describe("mocks a learner dates through the buddy", () => {
     // The paper the sitting asks is written: its questions are kept for mocks.
     await db
       .update(tables.items)
-      .set({ mockOnly: true })
+      .set({ heldFor: "mock" })
       .where(matching.items({ examBlueprintId: sameAs(goal.examBlueprintId) }));
 
     const dated = await changeGoalPath({

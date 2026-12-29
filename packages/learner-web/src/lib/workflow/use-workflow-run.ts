@@ -214,6 +214,7 @@ export function useWorkflowRun({
     clockOffsetMs: state.clockOffsetMs ?? undefined,
     ended: state.ended,
     failure: state.failure,
+    failureReason: state.failureReason ?? undefined,
     firstLesson: state.firstLesson ?? undefined,
     id: runId,
     retry: getRetry(),

@@ -34,6 +34,7 @@ msgstr "La tua risposta e quella corretta"
 #: src/mock/mock-question.tsx
 #: src/questions/numeric-answer-field.tsx
 #: src/questions/typed-answer-field.tsx
+#: src/skill-test/skill-test-writing.tsx
 #: src/writing/writing-criterion-items.tsx
 #: src/writing/writing-write-screen.tsx
 msgctxt "1nJY2_"
@@ -345,6 +346,7 @@ msgstr "{days, plural, one {Manca circa # giorno} other {Mancano circa # giorni}
 #: src/session/next-stop-bar.tsx
 #: src/session/question-block/question-block.tsx
 #: src/session/story/result-story.tsx
+#: src/skill-test/skill-test-call-stopped.tsx
 #: src/syllabus/subject-write-bar.tsx
 #: src/today/today-action.tsx
 #: src/writing/writing-refused.tsx
@@ -371,6 +373,7 @@ msgstr "Continua"
 #: src/placement-test/placement-test-offers.tsx
 #: src/placement-test/test-offer.tsx
 #: src/session/next-stop-bar.tsx
+#: src/skill-test/skill-test-start-actions.tsx
 #: src/today/today-action.tsx
 msgctxt "mOFG3K"
 msgid "Start"
@@ -397,7 +400,7 @@ msgstr "Non siamo riusciti a preparare il file da scaricare. Riprova."
 #: src/journey/goal-actions.tsx
 #: src/language/conversation/call-control.tsx
 #: src/mind-maps/own-map-controls.tsx
-#: src/missions/onboarding-missions-sheet.tsx
+#: src/missions/onboarding-missions-list.tsx
 #: src/onboarding/start-over-menu.tsx
 #: src/onboarding/understood/understood-screen.tsx
 #: src/onboarding/understood/understood-words.tsx
@@ -713,6 +716,7 @@ msgstr "Nel tuo piano"
 #: src/ready-lessons/ready-lesson-list.tsx
 #: src/session/failed-moment.tsx
 #: src/session/next-stop-bar.tsx
+#: src/skill-test/skill-test-start-actions.tsx
 #: src/speech/speech-parts.tsx
 #: src/today/today-action.tsx
 #: src/topic-outline/far-topic-sheet.tsx
@@ -1030,6 +1034,7 @@ msgstr "Segnala un problema"
 
 #: src/_components/save-error.tsx
 #: src/generation/generation-failure-notice.tsx
+#: src/skill-test/skill-test-writing.tsx
 #: src/wait/wait-strip.tsx
 msgctxt "CN_B_k"
 msgid "Connection lost"
@@ -1056,7 +1061,7 @@ msgstr "Il salvataggio non è riuscito. Riprova."
 #: src/_components/zoom-dialog.tsx
 #: src/country/country-picker.tsx
 #: src/explain/explain-waiting.tsx
-#: src/missions/onboarding-missions-sheet.tsx
+#: src/missions/onboarding-missions-list.tsx
 #: src/onboarding/entry/pasted-text-sheet.tsx
 #: src/onboarding/understood/edit-material-popup.tsx
 #: src/plan/plan-editor.tsx
@@ -1081,10 +1086,31 @@ msgctxt "limits.m_DHa2"
 msgid "Take a short break. You can try again in {minutes, plural, one {# minute} other {# minutes}}."
 msgstr "Fai una breve pausa. Puoi riprovare tra {minutes, plural, one {# minuto} other {# minuti}}."
 
+#: src/_components/sortable-groups-drag.tsx
 #: src/_components/sortable-list-drag.tsx
 msgctxt "TkDZ5b"
 msgid "Stopped moving {item}. It stays where it was."
 msgstr "Spostamento di {item} annullato. Resta dov’era."
+
+#: src/_components/sortable-groups-drag.tsx
+msgctxt "a3yMk6"
+msgid "{item} dropped at position {position} of {group}."
+msgstr "{item} è stato spostato alla posizione {position} del gruppo {group}."
+
+#: src/_components/sortable-groups-drag.tsx
+msgctxt "InmULr"
+msgid "{item} is over position {position} of {group}."
+msgstr "{item} si trova sopra la posizione {position} del gruppo {group}."
+
+#: src/_components/sortable-groups-drag.tsx
+msgctxt "m9PwVR"
+msgid "Picked up {item} at position {position} of {group}."
+msgstr "Hai preso {item} dalla posizione {position} del gruppo {group}."
+
+#: src/_components/sortable-list-drag.tsx
+msgctxt "NNTjVW"
+msgid "To move an item, press Space or Enter, use the arrow keys to move it, then press Space or Enter again to drop it. Press Escape to cancel."
+msgstr "Per spostare un elemento, premi Spazio o Invio, usa i tasti freccia per spostarlo, poi premi di nuovo Spazio o Invio per rilasciarlo. Premi Esc per annullare."
 
 #: src/_components/sortable-list-drag.tsx
 msgctxt "wTHLxD"
@@ -1100,11 +1126,6 @@ msgstr "{item} è sopra la posizione {position}."
 msgctxt "hTsP3H"
 msgid "Picked up {item} at position {position}."
 msgstr "Hai sollevato {item} dalla posizione {position}."
-
-#: src/_components/sortable-list-drag.tsx
-msgctxt "NNTjVW"
-msgid "To move an item, press Space or Enter, use the arrow keys to move it, then press Space or Enter again to drop it. Press Escape to cancel."
-msgstr "Per spostare un elemento, premi Spazio o Invio, usa i tasti freccia per spostarlo, poi premi di nuovo Spazio o Invio per rilasciarlo. Premi Esc per annullare."
 
 #. {date} is a month and year, like "May 2026".
 #: src/_components/sources-chip.tsx
@@ -1149,6 +1170,7 @@ msgstr "Passaggio {current, number} di {total, number}"
 
 #: src/_components/step-open-failed.tsx
 #: src/collection/collection-open.ts
+#: src/missions/mission-sheet-row.tsx
 #: src/session/next-stop-bar.tsx
 msgctxt "kIrDAE"
 msgid "We couldn’t open this step. Try again."
@@ -1160,6 +1182,7 @@ msgstr "Non siamo riusciti ad aprire questo passaggio. Riprova."
 #: src/language/level-test/level-test-questions.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/missions/onboarding-mission-steps.tsx
+#: src/missions/page-mission-sheet.tsx
 #: src/onboarding/steps/placement-waiting.tsx
 #: src/onboarding/steps/step-form.tsx
 #: src/plan/plan-bases-choices.tsx
@@ -1176,6 +1199,7 @@ msgstr "Salta"
 #: src/mistakes/mistake-practice-run.tsx
 #: src/mistakes/practice-done.tsx
 #: src/onboarding/onboarding-bar.tsx
+#: src/skill-test/skill-test-start.tsx
 msgctxt "cyR7Kh"
 msgid "Back"
 msgstr "Indietro"
@@ -1282,6 +1306,7 @@ msgstr "Poi: {title}"
 #: src/focus-test/focus-test-result.tsx
 #: src/questions/test-out-aside.tsx
 #: src/session/story/story-stage-won.tsx
+#: src/skill-test/skill-test-end.tsx
 #: src/syllabus/subject-aside.tsx
 #: src/topic-outline/use-far-topic-line.ts
 msgctxt "n7xPkB"
@@ -1302,12 +1327,29 @@ msgctxt "FgydNe"
 msgid "View"
 msgstr "Visualizza"
 
+#: src/_components/task-clock.tsx
+msgctxt "nKFjcP"
+msgid "Time left"
+msgstr "Tempo rimasto"
+
+#: src/_components/task-clock.tsx
+#: src/skill-test/skill-test-paused.tsx
+msgctxt "_Romna"
+msgid "time left"
+msgstr "tempo rimasto"
+
 #: src/_components/task-close.tsx
 #: src/mock/mock-runner-view.tsx
+#: src/skill-test/skill-test-frame.tsx
 #: src/writing/writing-write-screen.tsx
 msgctxt "fnihsY"
 msgid "Leave"
 msgstr "Esci"
+
+#: src/_components/task-header-menu-button.tsx
+msgctxt "y7b8vA"
+msgid "Screen options"
+msgstr "Opzioni della schermata"
 
 #: src/_components/task-header.tsx
 msgctxt "eOJ4QU"
@@ -1318,11 +1360,6 @@ msgstr "Comprimi la barra laterale"
 msgctxt "1JgBls"
 msgid "Expand sidebar"
 msgstr "Espandi la barra laterale"
-
-#: src/_components/task-header.tsx
-msgctxt "y7b8vA"
-msgid "Screen options"
-msgstr "Opzioni della schermata"
 
 #: src/_components/test-out-start-link.tsx
 msgctxt "1SAg7b"
@@ -1362,6 +1399,7 @@ msgid "Start the test"
 msgstr "Inizia il test"
 
 #: src/_components/test-ways-out.tsx
+#: src/skill-test/skill-test-frame.tsx
 msgctxt "RR9rGR"
 msgid "Leave the test?"
 msgstr "Uscire dal test?"
@@ -1706,6 +1744,12 @@ msgctxt "hAInJW"
 msgid "{title}, page {page}"
 msgstr "{title}, pagina {page}"
 
+#. When the browser refuses to copy something that's on screen, such as an address.
+#: src/_utils/use-copy.ts
+msgctxt "EDoR8j"
+msgid "That didn’t copy. Select it instead."
+msgstr "Copia non riuscita. Seleziona il testo."
+
 #: src/_utils/use-format-number.ts
 msgctxt "SryZKb"
 msgid "{count, plural, =0 {seconds} one {second} other {seconds}}"
@@ -1732,6 +1776,12 @@ msgctxt "zU_q1N"
 msgid "Link copied"
 msgstr "Link copiato"
 
+#: src/_utils/use-share-link.ts
+#: src/mind-maps/own-map-controls.tsx
+msgctxt "q5ea5K"
+msgid "We couldn’t copy the link."
+msgstr "Non è stato possibile copiare il link."
+
 #. [skill-status] A status indicating that the learner is currently acquiring the skill.
 #: src/_utils/use-state-label.ts
 msgctxt "BkpBqH"
@@ -1747,6 +1797,36 @@ msgstr "Solido"
 msgctxt "V8VdhC"
 msgid "Mastered"
 msgstr "Padroneggiato"
+
+#: src/account/username-field.tsx
+msgctxt "R76cpj"
+msgid "{username} is already taken"
+msgstr "{username} è già in uso"
+
+#: src/account/username-field.tsx
+msgctxt "dJOFyo"
+msgid "3–30 characters. Letters a–z, numbers, and underscores only."
+msgstr "Da 3 a 30 caratteri. Solo lettere da a a z, numeri e trattini bassi."
+
+#: src/account/username-field.tsx
+msgctxt "9N4_rz"
+msgid "{username} is available"
+msgstr "{username} è disponibile"
+
+#: src/account/username-field.tsx
+msgctxt "JCIgkj"
+msgid "Username"
+msgstr "Nome utente"
+
+#: src/account/username-field.tsx
+msgctxt "_uOlza"
+msgid "This username can’t be a web address"
+msgstr "Questo nome utente non può essere un indirizzo web"
+
+#: src/account/username-field.tsx
+msgctxt "vpxZRA"
+msgid "With a subscription"
+msgstr "Con un abbonamento"
 
 #: src/appearance/appearance-screen.tsx
 msgctxt "DPBZhR"
@@ -2282,6 +2362,12 @@ msgctxt "95stPq"
 msgid "Completed"
 msgstr "Data di completamento"
 
+#. [certificate-fact] A certificate's fact: the day its owner passed the level's test.
+#: src/certificates/certificate-details.tsx
+msgctxt "gqZWKx"
+msgid "Test passed"
+msgstr "Test superato"
+
 #: src/certificates/certificate-details.tsx
 #: src/journey/preparation/use-preparation-parts.ts
 msgctxt "mrBiB2"
@@ -2430,6 +2516,12 @@ msgstr "Apri LinkedIn"
 msgctxt "8-fi4_"
 msgid "Names aren’t checked against an ID."
 msgstr "I nomi non vengono verificati con un documento d’identità."
+
+#. On a certificate for finishing a level's lessons, when its owner also passed the level's test.
+#: src/certificates/certificate-meaning.tsx
+msgctxt "p2Sy_z"
+msgid "And for passing its test alone, with a time limit and no hints."
+msgstr "E per aver superato il test senza aiuti e rispettando il tempo limite."
 
 #: src/certificates/certificate-meaning.tsx
 msgctxt "s94wjH"
@@ -2652,6 +2744,7 @@ msgstr "{time} · Livello {level}"
 #: src/mock/mock-result-essays.tsx
 #: src/onboarding/setup-intro.tsx
 #: src/onboarding/steps/placement-screens.tsx
+#: src/skill-test/skill-test-start-actions.tsx
 #: src/writing/writing-rewrite.tsx
 msgctxt "WWsHJW"
 msgid "That didn’t go through. Try again in a moment."
@@ -2802,6 +2895,7 @@ msgstr "Hai risposto a tutte le domande."
 #: src/checkpoints/checkpoint-duel-view.tsx
 #: src/questions/choice-questions-run.tsx
 #: src/session/question-block/question-block-header.tsx
+#: src/skill-test/skill-test-frame.tsx
 msgctxt "4hxgCC"
 msgid "Question {current, number} of {total, number}"
 msgstr "Domanda {current, number} su {total, number}"
@@ -2840,6 +2934,8 @@ msgstr "Ha vinto il Briccone"
 #: src/mock/mock-review-row.tsx
 #: src/questions/choice-questions-run.tsx
 #: src/session/question-block/question-block.tsx
+#: src/skill-test/skill-test-question.tsx
+#: src/skill-test/skill-test-writing.tsx
 #: src/writing/writing-feedback-menu.tsx
 msgctxt "xOcdty"
 msgid "Question options"
@@ -3469,6 +3565,7 @@ msgstr "Mantieni la data ufficiale"
 #: src/research/upload-request-card.tsx
 #: src/session/level-check-offer.tsx
 #: src/session/story/story-bar.tsx
+#: src/skill-test/skill-test-end.tsx
 #: src/today/today-focus-test.tsx
 msgctxt "dUCA4K"
 msgid "Not now"
@@ -3486,8 +3583,10 @@ msgctxt "JQ5vQE"
 msgid "Test: {chapter}"
 msgstr "Test: {chapter}"
 
+#. Opens the test of somebody's skill. A button.
 #: src/conversation/tutor-tool-offer.tsx
 #: src/session/level-check-offer.tsx
+#: src/session/story/story-bar.tsx
 msgctxt "May4OJ"
 msgid "Take the test"
 msgstr "Fai il test"
@@ -3651,6 +3750,7 @@ msgid "Not saved yet. It’s kept on this device."
 msgstr "Non è ancora salvato. Rimane su questo dispositivo."
 
 #: src/essay/essay-word-count.tsx
+#: src/skill-test/skill-test-writing.tsx
 #: src/writing/writing-editor.tsx
 msgctxt "-8LNI4"
 msgid "{count, plural, one {# word} other {# words}}"
@@ -4135,7 +4235,7 @@ msgstr "Una risposta sbagliata toglie il {share} dei punti di una risposta corre
 #: src/focus-test/focus-test-result.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/language/pronunciation/pronunciation-round-end.tsx
-#: src/missions/onboarding-missions-sheet.tsx
+#: src/missions/onboarding-missions-list.tsx
 #: src/mistakes/practice-done.tsx
 #: src/onboarding/understood/understood-screen.tsx
 #: src/placement-test/placement-test-flow.tsx
@@ -4236,6 +4336,17 @@ msgctxt "feedback.e60J1V"
 msgid "Ask a question, report a problem or share an idea. We answer by email."
 msgstr "Fai una domanda, segnala un problema o condividi un’idea. Ti rispondiamo via email."
 
+#. Already written in the message to Zoonk's team when someone gave a wrong year of birth and can't publish their page.
+#: src/feedback/feedback-form.tsx
+msgctxt "feedback.97o2lG"
+msgid "I gave the wrong birth year. Can you clear it?"
+msgstr "Ho indicato l’anno di nascita sbagliato. Potete correggerlo?"
+
+#: src/feedback/feedback-form.tsx
+msgctxt "feedback.fnywnK"
+msgid "I couldn’t save my answers."
+msgstr "Non riesco a salvare le mie risposte."
+
 #: src/feedback/feedback-form.tsx
 msgctxt "feedback.Xx0WZV"
 msgid "Send message"
@@ -4245,11 +4356,6 @@ msgstr "Invia messaggio"
 msgctxt "feedback.lknSi2"
 msgid "This screen is attached"
 msgstr "Questa schermata è allegata"
-
-#: src/feedback/feedback-form.tsx
-msgctxt "feedback.fnywnK"
-msgid "I couldn’t save my answers."
-msgstr "Non riesco a salvare le mie risposte."
 
 #: src/feedback/feedback-form.tsx
 msgctxt "feedback.T7Ry38"
@@ -4750,6 +4856,24 @@ msgctxt "kO-7vs"
 msgid "Writing the texts"
 msgstr "Stiamo scrivendo i testi"
 
+#. While somebody's CV is read to fill their page.
+#: src/generation/use-generation-copy.ts
+msgctxt "ZeAn_G"
+msgid "Reading your CV"
+msgstr "Lettura del CV"
+
+#. While somebody's CV is read: what it said goes on their page.
+#: src/generation/use-generation-copy.ts
+msgctxt "St3-lo"
+msgid "Filling your page"
+msgstr "Compilazione della tua pagina"
+
+#. While somebody's CV is read to fill their page.
+#: src/generation/use-generation-copy.ts
+msgctxt "85xXh-"
+msgid "Finding your jobs and schools"
+msgstr "Ricerca di esperienze lavorative e studi"
+
 #: src/generation/use-generation-copy.ts
 msgctxt "xwzlmV"
 msgid "Writing your question"
@@ -4941,7 +5065,7 @@ msgstr ", in corso"
 #. [other-options] A menu or section of other options and links, like an app's “More” menu.
 #: src/journey/plan-sections.tsx
 #: src/mind-maps/own-map-controls.tsx
-#: src/missions/onboarding-missions-sheet.tsx
+#: src/missions/onboarding-missions-list.tsx
 #: src/onboarding/start-over-menu.tsx
 msgctxt "I5NMJ8"
 msgid "More"
@@ -5177,6 +5301,7 @@ msgid "From full mock exams"
 msgstr "Dalle simulazioni complete"
 
 #: src/journey/preparation/written-projection.tsx
+#: src/skill-test/skill-test-start.tsx
 #: src/syllabus/subject-write-bar.tsx
 #: src/writing/writing-screen.tsx
 #: src/writing/writing-start.tsx
@@ -5231,9 +5356,11 @@ msgid "Your progress"
 msgstr "I tuoi progressi"
 
 #. Button that starts the next level of a plan the learner just finished.
+#. Stays in a test somebody was about to leave. A button.
 #: src/journey/study-next.tsx
 #: src/mock/mock-speaking.tsx
 #: src/session/story/use-beat-choice.ts
+#: src/skill-test/skill-test-frame.tsx
 #: src/today/today-action.tsx
 msgctxt "JiaScE"
 msgid "Keep going"
@@ -5526,11 +5653,13 @@ msgid "Help"
 msgstr "Aiuto"
 
 #: src/language/conversation/call-control.tsx
+#: src/skill-test/skill-test-live-footer.tsx
 msgctxt "x82IOl"
 msgid "Mute"
 msgstr "Disattiva il microfono"
 
 #: src/language/conversation/call-control.tsx
+#: src/skill-test/skill-test-live-footer.tsx
 msgctxt "3JVa6k"
 msgid "End"
 msgstr "Termina"
@@ -5552,6 +5681,11 @@ msgid "Check that a microphone is connected and no other app is using it, or do 
 msgstr "Controlla che ci sia un microfono collegato e che nessun’altra app lo stia usando, oppure partecipa alla conversazione scrivendo."
 
 #: src/language/conversation/call-intro-footer.tsx
+msgctxt "F_Geut"
+msgid "Check that a microphone is connected and no other app is using it."
+msgstr "Controlla che il microfono sia collegato e che nessun’altra app lo stia usando."
+
+#: src/language/conversation/call-intro-footer.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 msgctxt "K_5HK9"
 msgid "We can’t use your microphone"
@@ -5561,6 +5695,11 @@ msgstr "Non riusciamo a usare il tuo microfono"
 msgctxt "doNUkv"
 msgid "Allow the microphone for Zoonk in your browser settings to talk with {name}, or do this call by typing."
 msgstr "Consenti a Zoonk di usare il microfono nelle impostazioni del browser per parlare con {name}, oppure scrivi le tue risposte."
+
+#: src/language/conversation/call-intro-footer.tsx
+msgctxt "1UOdGe"
+msgid "Allow the microphone for Zoonk in your browser settings."
+msgstr "Consenti l’uso del microfono per Zoonk nelle impostazioni del browser."
 
 #: src/language/conversation/call-intro-footer.tsx
 msgctxt "lLV_X_"
@@ -5651,6 +5790,7 @@ msgid "This happens sometimes. Try again in a moment."
 msgstr "A volte succede. Riprova tra un momento."
 
 #: src/language/conversation/call-problem.tsx
+#: src/skill-test/skill-test-call-stopped.tsx
 msgctxt "pAnIgK"
 msgid "The call didn’t connect"
 msgstr "Impossibile connettersi alla conversazione"
@@ -5889,6 +6029,7 @@ msgid "Review"
 msgstr "Ripasso"
 
 #: src/language/conversation/dropped-call-screen.tsx
+#: src/skill-test/skill-test-call-stopped.tsx
 msgctxt "VCAZn4"
 msgid "The call dropped"
 msgstr "La conversazione si è interrotta"
@@ -5904,6 +6045,7 @@ msgid "Leave call"
 msgstr "Esci dalla conversazione"
 
 #: src/language/conversation/dropped-call-screen.tsx
+#: src/skill-test/skill-test-call-stopped.tsx
 msgctxt "p5AWJt"
 msgid "Call again"
 msgstr "Riprendi la conversazione"
@@ -7532,10 +7674,15 @@ msgctxt "inl5xi"
 msgid "Mission done"
 msgstr "Missione completata"
 
+#: src/missions/mission-sheet-row.tsx
+msgctxt "QwQ2nI"
+msgid "Next: {step}"
+msgstr "A seguire: {step}"
+
 #: src/missions/missions-row.tsx
 #: src/missions/missions-section.tsx
+#: src/missions/onboarding-missions-list.tsx
 #: src/missions/onboarding-missions-row.tsx
-#: src/missions/onboarding-missions-sheet.tsx
 msgctxt "6Fd8_d"
 msgid "Missions"
 msgstr "Missioni"
@@ -7711,53 +7858,74 @@ msgctxt "ATDuSB"
 msgid "After a few lessons"
 msgstr "Dopo qualche lezione"
 
-#: src/missions/onboarding-missions-row.tsx
-msgctxt "QwQ2nI"
-msgid "Next: {step}"
-msgstr "A seguire: {step}"
+#: src/missions/onboarding-missions-list.tsx
+msgctxt "oiftrw"
+msgid "Bring this mission back"
+msgstr "Ripristina questa missione"
+
+#: src/missions/onboarding-missions-list.tsx
+msgctxt "OS6nio"
+msgid "Skip this mission"
+msgstr "Salta questa missione"
+
+#. [mission-status] An onboarding mission the learner skipped.
+#: src/missions/onboarding-missions-list.tsx
+msgctxt "missionSkipped"
+msgid "Skipped"
+msgstr "Saltata"
+
+#: src/missions/onboarding-missions-list.tsx
+msgctxt "3U9H5n"
+msgid "Skip a step"
+msgstr "Salta un passaggio"
+
+#. Skips every remaining question about the learner in this setup.
+#: src/missions/onboarding-missions-list.tsx
+#: src/onboarding/start-over-menu.tsx
+msgctxt "kIHftM"
+msgid "Skip all"
+msgstr "Salta tutto"
+
+#: src/missions/onboarding-missions-list.tsx
+msgctxt "Xb5cX6"
+msgid "Skip every mission?"
+msgstr "Saltare tutte le missioni?"
+
+#: src/missions/onboarding-missions-list.tsx
+msgctxt "v8enB4"
+msgid "Daily missions start tomorrow instead."
+msgstr "Le missioni giornaliere iniziano domani."
 
 #: src/missions/onboarding-missions-row.tsx
 msgctxt "g5pc3a"
 msgid "Daily missions start tomorrow."
 msgstr "Le missioni giornaliere iniziano domani."
 
-#: src/missions/onboarding-missions-sheet.tsx
-msgctxt "oiftrw"
-msgid "Bring this mission back"
-msgstr "Ripristina questa missione"
+#: src/missions/page-mission-row.tsx
+#: src/missions/page-mission-sheet.tsx
+msgctxt "Tgo-3c"
+msgid "Your page"
+msgstr "La tua pagina"
 
-#: src/missions/onboarding-missions-sheet.tsx
-msgctxt "OS6nio"
-msgid "Skip this mission"
-msgstr "Salta questa missione"
+#: src/missions/page-mission-words.ts
+msgctxt "cf6TJW"
+msgid "Say what you do"
+msgstr "Descrivi cosa fai"
 
-#. [mission-status] An onboarding mission the learner skipped.
-#: src/missions/onboarding-missions-sheet.tsx
-msgctxt "missionSkipped"
-msgid "Skipped"
-msgstr "Saltata"
+#: src/missions/page-mission-words.ts
+msgctxt "XoZsd5"
+msgid "Add a photo"
+msgstr "Aggiungi una foto"
 
-#: src/missions/onboarding-missions-sheet.tsx
-msgctxt "3U9H5n"
-msgid "Skip a step"
-msgstr "Salta un passaggio"
+#: src/missions/page-mission-words.ts
+msgctxt "syEQFE"
+msgid "Publish"
+msgstr "Pubblica"
 
-#. Skips every remaining question about the learner in this setup.
-#: src/missions/onboarding-missions-sheet.tsx
-#: src/onboarding/start-over-menu.tsx
-msgctxt "kIHftM"
-msgid "Skip all"
-msgstr "Salta tutto"
-
-#: src/missions/onboarding-missions-sheet.tsx
-msgctxt "Xb5cX6"
-msgid "Skip every mission?"
-msgstr "Saltare tutte le missioni?"
-
-#: src/missions/onboarding-missions-sheet.tsx
-msgctxt "v8enB4"
-msgid "Daily missions start tomorrow instead."
-msgstr "Le missioni giornaliere iniziano domani."
+#: src/missions/page-mission-words.ts
+msgctxt "ljLu0h"
+msgid "Add your work"
+msgstr "Aggiungi la tua esperienza lavorativa"
 
 #: src/mistakes/drill/drill-answer-notes.tsx
 msgctxt "EAPzKr"
@@ -8079,16 +8247,6 @@ msgstr "in tempo"
 msgctxt "S6gY8E"
 msgid "speed up"
 msgstr "accelera"
-
-#: src/mock/mock-clock.tsx
-msgctxt "nKFjcP"
-msgid "Time left"
-msgstr "Tempo rimasto"
-
-#: src/mock/mock-clock.tsx
-msgctxt "_Romna"
-msgid "time left"
-msgstr "tempo rimasto"
 
 #: src/mock/mock-entry.tsx
 msgctxt "yUTXFh"
@@ -8798,6 +8956,7 @@ msgstr "Simulazione consegnata"
 
 #: src/mock/mock-screen.tsx
 #: src/session/question-block/question-block-header.tsx
+#: src/skill-test/skill-test-finish.tsx
 msgctxt "ni-x13"
 msgid "Your answers are saved."
 msgstr "Le tue risposte sono state salvate."
@@ -8807,7 +8966,9 @@ msgctxt "J4nOaT"
 msgid "Checking your answers"
 msgstr "Stiamo controllando le tue risposte"
 
+#. A test's clock reached zero.
 #: src/mock/mock-screen.tsx
+#: src/skill-test/skill-test-finish.tsx
 msgctxt "HCKMxP"
 msgid "Time’s up"
 msgstr "Tempo scaduto"
@@ -12492,6 +12653,213 @@ msgctxt "goalSwitcher.o1VjoE"
 msgid "We couldn’t switch goals. Try again."
 msgstr "Non siamo riusciti a cambiare obiettivo. Riprova."
 
+#. Read by screen readers for a bar with a part for each question of a test, its right ones filled.
+#: src/skill-test/question-meter.tsx
+msgctxt "9dlw6A"
+msgid "{right, number} of {total, number} right"
+msgstr "{right, number} su {total, number} corrette"
+
+#. Under “Calls are paused”, in a speaking test: a problem on our side, and the test waits for its call.
+#. Under “Leave the test?”, in a test whose clock is stopped.
+#: src/skill-test/skill-test-call-stopped.tsx
+#: src/skill-test/skill-test-frame.tsx
+msgctxt "kMfSoV"
+msgid "Your time is stopped. Come back any time to finish it."
+msgstr "Il tempo è in pausa. Torna quando vuoi per finire la prova."
+
+#. Under “Your call time is up”, in a speaking test whose call can't go on.
+#: src/skill-test/skill-test-call-stopped.tsx
+msgctxt "LjRQHQ"
+msgid "What you said so far counts."
+msgstr "Quello che hai detto finora viene conteggiato."
+
+#. In a speaking test, once the minutes its call had are used.
+#: src/skill-test/skill-test-call-stopped.tsx
+msgctxt "dlBddz"
+msgid "Your call time is up"
+msgstr "Il tempo per la conversazione è terminato"
+
+#. Under “We didn’t hear you”, after a speaking test's call in which nothing was said.
+#: src/skill-test/skill-test-call-stopped.tsx
+msgctxt "JBFMwv"
+msgid "Check your microphone, then call again."
+msgstr "Controlla il microfono, poi riprova a chiamare."
+
+#: src/skill-test/skill-test-call-stopped.tsx
+msgctxt "mvdYIm"
+msgid "We didn’t hear you"
+msgstr "Non ti abbiamo sentito"
+
+#. After a speaking test's call dropped. The time they already talked isn't given back or lost.
+#: src/skill-test/skill-test-call-stopped.tsx
+msgctxt "NVDBks"
+msgid "Call again to go on from where you were."
+msgstr "Richiama per riprendere da dove eri rimasto."
+
+#. After a speaking test's call dropped: hands in what was said so far instead of calling again. A button.
+#: src/skill-test/skill-test-call-stopped.tsx
+msgctxt "-ClKsa"
+msgid "Finish here"
+msgstr "Consegna qui"
+
+#. While a language test's text and call are being graded.
+#: src/skill-test/skill-test-checking.tsx
+msgctxt "FpyV6E"
+msgid "Checking your writing and speaking"
+msgstr "Controllo della scrittura e del parlato"
+
+#. On somebody's skill: they passed its test on Zoonk.
+#: src/skill-test/skill-test-end.tsx
+msgctxt "4SfHYA"
+msgid "Tested"
+msgstr "Test superato"
+
+#. After somebody passed a skill's test: puts it, with its check, on their own page. A button.
+#: src/skill-test/skill-test-end.tsx
+msgctxt "-wUvcp"
+msgid "Show on my page"
+msgstr "Mostra sul mio profilo"
+
+#: src/skill-test/skill-test-end.tsx
+#: src/skill-test/skill-test-start.tsx
+msgctxt "u22cr5"
+msgid "You passed"
+msgstr "Hai superato il test"
+
+#. Beside a date: when somebody can take a test again.
+#: src/skill-test/skill-test-end.tsx
+msgctxt "17e32E"
+msgid "Your next try"
+msgstr "Il tuo prossimo tentativo"
+
+#. Under “Your next try”: that test won't repeat this one's questions.
+#: src/skill-test/skill-test-end.tsx
+msgctxt "uoHx4s"
+msgid "New questions"
+msgstr "Nuove domande"
+
+#. After a test somebody didn't pass: opens the first lesson on what's left.
+#: src/skill-test/skill-test-end.tsx
+msgctxt "8Orgfi"
+msgid "Start learning"
+msgstr "Inizia a studiare"
+
+#. [under-its-number] The number is drawn above and never repeated here: how many topics somebody still has to learn to pass a test.
+#: src/skill-test/skill-test-end.tsx
+msgctxt "y_mpv5"
+msgid "{count, plural, one {topic to go} other {topics to go}}"
+msgstr "{count, plural, one {argomento da studiare} other {argomenti da studiare}}"
+
+#. [under-its-number] The number is drawn above and never repeated here: how many of reading, listening, writing and speaking somebody still has to reach a language level in.
+#: src/skill-test/skill-test-end.tsx
+msgctxt "djSQ_-"
+msgid "{count, plural, one {skill to go} other {skills to go}}"
+msgstr "{count, plural, one {abilità da raggiungere} other {abilità da raggiungere}}"
+
+#. Somebody answered everything in a test.
+#: src/skill-test/skill-test-finish.tsx
+msgctxt "MtGSwA"
+msgid "That’s everything"
+msgstr "Hai risposto a tutto"
+
+#: src/skill-test/skill-test-frame.tsx
+msgctxt "9XajMx"
+msgid "Part {current, number} of {total, number}"
+msgstr "Parte {current, number} di {total, number}"
+
+#. Under “Leave the test?”. The test has a time limit that doesn't pause.
+#: src/skill-test/skill-test-frame.tsx
+msgctxt "fBLouu"
+msgid "The clock keeps running. Come back before it ends to go on."
+msgstr "Il tempo continua a scorrere. Torna prima che finisca per riprendere."
+
+#. Asked before somebody ends the call in a speaking test early.
+#: src/skill-test/skill-test-live-footer.tsx
+msgctxt "ivQdn9"
+msgid "End the call now?"
+msgstr "Vuoi terminare la conversazione?"
+
+#. Under “End the call now?”, in a speaking test.
+#: src/skill-test/skill-test-live-footer.tsx
+msgctxt "v_V1M6"
+msgid "You can’t call again, and there’s still time to talk."
+msgstr "Non potrai richiamare e hai ancora tempo per parlare."
+
+#. Stays in the call of a speaking test. A button.
+#: src/skill-test/skill-test-live-footer.tsx
+msgctxt "mbFNuX"
+msgid "Keep talking"
+msgstr "Continua a parlare"
+
+#. Starts a stopped test's clock again, where it was. A button.
+#: src/skill-test/skill-test-paused.tsx
+msgctxt "RTVXrA"
+msgid "Go on"
+msgstr "Riprendi"
+
+#. Over the minutes left in a test that a problem on our side interrupted. Nothing they did is lost.
+#: src/skill-test/skill-test-paused.tsx
+msgctxt "zgD616"
+msgid "We had a problem, so your time stopped."
+msgstr "C’è stato un problema, quindi il timer si è fermato."
+
+#: src/skill-test/skill-test-start-actions.tsx
+msgctxt "9jbhRG"
+msgid "This test needs a subscription"
+msgstr "Per questo test serve un abbonamento"
+
+#. While the browser asks for the microphone, before a language test.
+#: src/skill-test/skill-test-start-actions.tsx
+msgctxt "nZaq1K"
+msgid "Allow the microphone. The test ends with a call."
+msgstr "Consenti l’uso del microfono. Il test prevede una conversazione."
+
+#. Beside “24 questions”, before a test: how many right answers pass it.
+#: src/skill-test/skill-test-start.tsx
+msgctxt "j7BpRM"
+msgid "{count, number} to pass"
+msgstr "{count, number} per superare il test"
+
+#: src/skill-test/skill-test-start.tsx
+msgctxt "eF6aGp"
+msgid "Read and listen"
+msgstr "Leggi e ascolta"
+
+#. Beside “Write”, before a test: how long the text has to be.
+#: src/skill-test/skill-test-start.tsx
+msgctxt "s95Pa5"
+msgid "At least {count, plural, one {# word} other {# words}}"
+msgstr "Almeno {count, plural, one {# parola} other {# parole}}"
+
+#: src/skill-test/skill-test-start.tsx
+msgctxt "zEYkgY"
+msgid "Talk"
+msgstr "Parlato"
+
+#. Under a test's name, before it starts: no help from anyone or anything, and its time doesn't pause.
+#: src/skill-test/skill-test-start.tsx
+msgctxt "qakqev"
+msgid "On your own. Once you start, the clock runs."
+msgstr "Senza aiuti. Quando inizi, il tempo scorre."
+
+#. A switch before a test: doubles its time, for who needs it.
+#: src/skill-test/skill-test-start.tsx
+msgctxt "rdrFUn"
+msgid "More time"
+msgstr "Più tempo"
+
+#. After “Connection lost.”, while somebody writes a text in a test.
+#: src/skill-test/skill-test-writing.tsx
+msgctxt "0UObG8"
+msgid "Your text is kept on this device."
+msgstr "Il testo viene salvato su questo dispositivo."
+
+#. Under a text somebody writes in a test: how many words it has so far, and the fewest it needs.
+#: src/skill-test/skill-test-writing.tsx
+msgctxt "wFhS3A"
+msgid "{count, number} of at least {total, plural, one {# word} other {# words}}"
+msgstr "{count, number} su almeno {total, plural, one {# parola} other {# parole}}"
+
 #: src/speech/heard-word.tsx
 msgctxt "xdf2SR"
 msgid "(not heard)"
@@ -12502,6 +12870,7 @@ msgctxt "aUHSNM"
 msgid "(heard as {heard})"
 msgstr "(sentita come {heard})"
 
+#. [play-sound] A button that plays a sound.
 #: src/speech/listen-buttons.tsx
 msgctxt "zhvWvI"
 msgid "Listen"

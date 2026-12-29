@@ -1,10 +1,13 @@
 import { normalizeString } from "@zoonk/utils/string";
-import { type TransactionClient, foundRow, tables } from "../../index";
+import { OpeningSection } from "../../enums";
+import { type TransactionClient, eq, foundRow, tables } from "../../index";
+import { type Localized, SEED_LANGUAGES, t } from "../_utils/localize";
 import { SEED_PROVENANCE } from "../_utils/provenance";
 import { seedId } from "../_utils/seed-id";
 import { seedAccounts } from "../accounts";
 import { libraryIds } from "../library/library-ids";
 import { writeLibraryCourse } from "../library/write-course";
+import { writeSeedPeople } from "../people/write-people";
 import { writeAcademy } from "./company-academy";
 import { PAID_ON_TIME, paidOnTimeCourse } from "./company-course";
 
@@ -35,6 +38,11 @@ async function writeOrganization(db: TransactionClient): Promise<string> {
   const data = {
     description: "Marlowick makes invoicing software for people who work for themselves.",
     domain: "marlowick.example",
+    links: [
+      "https://www.linkedin.com/company/marlowick",
+      "https://www.instagram.com/marlowick",
+      "https://www.youtube.com/@marlowick",
+    ],
     name: "Marlowick",
     website: WEBSITE,
   };
@@ -139,6 +147,7 @@ async function writeProduct(db: TransactionClient, organizationId: string): Prom
     name,
     normalizedName: "marlowickinvoices",
     organizationId,
+    position: 0,
     slug: "marlowick-invoices",
     website: `${WEBSITE}/invoices`,
     websiteDocumentId: await writeWebsite(db, organizationId),
@@ -150,48 +159,68 @@ async function writeProduct(db: TransactionClient, organizationId: string): Prom
     .values({ id, ...data })
     .onConflictDoUpdate({ set: data, target: tables.products.id });
 
+  const about = t(
+    "Write an invoice from a job you finished, send it from your phone and see when your customer opens it. It reminds them before the day it’s due, so you don’t have to.",
+    "Crie uma fatura a partir de um trabalho pronto, envie pelo celular e veja quando seu cliente abrir. Ele recebe um lembrete antes do vencimento, sem você precisar cobrar.",
+  );
+
+  const line = t(
+    "Sends the invoice and reminds your customer for you.",
+    "Envia a fatura e lembra seu cliente por você.",
+  );
+
+  await Promise.all(
+    SEED_LANGUAGES.map((language) => {
+      const words = { about: about.in(language), line: line.in(language) };
+
+      return db
+        .insert(tables.productWords)
+        .values({ ...words, language, productId: id })
+        .onConflictDoUpdate({
+          set: words,
+          target: [tables.productWords.productId, tables.productWords.language],
+        });
+    }),
+  );
+
   return id;
 }
 
-async function writePage({
-  organizationId,
-  db,
-  productId,
-}: {
-  organizationId: string;
-  db: TransactionClient;
-  productId: string;
-}): Promise<void> {
+async function writePage(db: TransactionClient, organizationId: string): Promise<void> {
   const site = {
     claimProof: "dns" as const,
     claimedAt: new Date("2026-12-01T00:00:00.000Z"),
     color: "#1f6f5c",
-    languages: [LANGUAGE],
+    languages: [...SEED_LANGUAGES],
     paysJobPrep: true,
     removedAt: null,
     siteKind: "business",
     state: "ready" as const,
   };
 
-  const page = {
-    example: "get paid by my customers on time",
-    line: "Invoices for people who work for themselves, and how to get them paid.",
-    productLines: [{ line: "Sends the invoice and reminds your customer for you.", productId }],
-    ...SEED_PROVENANCE,
-  };
+  const example = t("get paid by my customers on time", "receber dos meus clientes em dia");
+
+  const line = t(
+    "Invoices for people who work for themselves, and how to get them paid.",
+    "Faturas para quem trabalha por conta própria, e como receber por elas.",
+  );
 
   await Promise.all([
     db
       .insert(tables.brandSites)
       .values({ ...site, organizationId, previewKey: companyId("preview") })
       .onConflictDoUpdate({ set: site, target: tables.brandSites.organizationId }),
-    db
-      .insert(tables.brandPages)
-      .values({ ...page, language: LANGUAGE, organizationId })
-      .onConflictDoUpdate({
-        set: page,
-        target: [tables.brandPages.organizationId, tables.brandPages.language],
-      }),
+    ...SEED_LANGUAGES.map((language) => {
+      const page = { example: example.in(language), line: line.in(language), ...SEED_PROVENANCE };
+
+      return db
+        .insert(tables.brandPages)
+        .values({ ...page, language, organizationId })
+        .onConflictDoUpdate({
+          set: page,
+          target: [tables.brandPages.organizationId, tables.brandPages.language],
+        });
+    }),
   ]);
 }
 
@@ -241,46 +270,118 @@ async function writeProblem({
       target: [tables.brandProblemProducts.problemId, tables.brandProblemProducts.productId],
     });
 
-  await writeAcademy({
-    companyId,
-    db,
-    language: LANGUAGE,
-    leadId: data.courseId,
-    organizationId,
-    productId,
-  });
+  await writeAcademy({ companyId, db, leadId: data.courseId, organizationId, productId });
 }
 
-async function writeOpening(db: TransactionClient, organizationId: string): Promise<void> {
+/** As the company posted it, and as it reads to someone who uses Zoonk in Portuguese. */
+const OPENING_LINES = {
+  about: [
+    t(
+      "Small businesses write to us when an invoice worries them. You’re the person who answers, finds out what happened and leaves them calmer than they came.",
+      "Pequenos negócios escrevem para a gente quando uma fatura preocupa. É você quem responde, descobre o que aconteceu e deixa a pessoa mais tranquila do que chegou.",
+    ),
+  ],
+  asks: [
+    t("You have answered customers in writing before", "Você já atendeu clientes por escrito"),
+    t(
+      "Clear, friendly writing, even when someone is upset",
+      "Escrita clara e simpática, mesmo quando a pessoa está irritada",
+    ),
+    t("2 years in support or in accounting", "2 anos em atendimento ou em contabilidade"),
+    t("You find your way around a spreadsheet", "Você se vira bem com planilhas"),
+  ],
+  company: [
+    t(
+      "Marlowick makes invoicing software for people who work for themselves. We’re 24 people in Lisbon and Porto.",
+      "A Marlowick faz um sistema de faturas para quem trabalha por conta própria. Somos 24 pessoas em Lisboa e no Porto.",
+    ),
+  ],
+  does: [
+    t(
+      "Answer customers by email and chat, in plain words",
+      "Responder clientes por e-mail e chat, em palavras simples",
+    ),
+    t("Find out why an invoice wasn’t paid", "Descobrir por que uma fatura não foi paga"),
+    t(
+      "Tell the product team what customers keep asking for",
+      "Contar para a equipe de produto o que os clientes mais pedem",
+    ),
+  ],
+  offers: [
+    t("25 days of vacation", "25 dias de férias"),
+    t("A laptop and a desk at home", "Um notebook e uma mesa em casa"),
+  ],
+  plus: [t("A second language", "Um segundo idioma")],
+  steps: [
+    t("Send us a page about you", "Envie uma página sobre você"),
+    t("A call with the support team", "Uma conversa com a equipe de atendimento"),
+    t("Our answer within a week", "Nossa resposta em até uma semana"),
+  ],
+} satisfies Record<OpeningSection, Localized[]>;
+
+async function writeOpening(
+  db: TransactionClient,
+  { now, organizationId }: { now: Date; organizationId: string },
+): Promise<void> {
   const slug = "customer-support-specialist";
 
   const data = {
     applicantsKnow: "They have answered customers in writing before.",
     applyUrl: `${WEBSITE}/jobs/${slug}`,
-    asks: {
-      [LANGUAGE]: [
-        "Answer customers by email and chat, in plain words",
-        "Find out why an invoice wasn’t paid",
-        "Tell the product team what customers keep asking for",
-      ],
-    },
-    place: "Remote",
+    employment: "fullTime" as const,
+    language: LANGUAGE,
+    payCurrency: "EUR",
+    payMax: 42_000,
+    payMin: 36_000,
+    payPeriod: "year" as const,
+    place: "Lisbon, Portugal",
+    postedOn: now.toISOString().slice(0, 10),
     status: "open" as const,
     team: "Support",
     title: "Customer support specialist",
+    workMode: "hybrid" as const,
     ...SEED_PROVENANCE,
   };
 
+  const { id: openingId } = foundRow(
+    await db
+      .insert(tables.brandOpenings)
+      .values({ ...data, organizationId, slug })
+      .onConflictDoUpdate({
+        set: data,
+        target: [tables.brandOpenings.organizationId, tables.brandOpenings.slug],
+      })
+      .returning(),
+  );
+
+  await db.delete(tables.openingLines).where(eq(tables.openingLines.openingId, openingId));
+
+  const lines = Object.values(OpeningSection).flatMap((section) =>
+    OPENING_LINES[section].map((_text, position) => ({ position, section })),
+  );
+
+  const rows = await db
+    .insert(tables.openingLines)
+    .values(lines.map((line) => ({ ...line, openingId })))
+    .returning();
+
   await db
-    .insert(tables.brandOpenings)
-    .values({ ...data, organizationId, slug })
-    .onConflictDoUpdate({
-      set: data,
-      target: [tables.brandOpenings.organizationId, tables.brandOpenings.slug],
-    });
+    .insert(tables.openingLineWords)
+    .values(
+      rows.flatMap(({ id, position, section }) =>
+        SEED_LANGUAGES.map((language) => ({
+          language,
+          lineId: id,
+          text: OPENING_LINES[section][position ?? 0]?.in(language) ?? "",
+        })),
+      ),
+    );
 }
 
-/** An invented company, claimed and subscribed, with one of each thing its page and dashboard show. */
+/**
+ * An invented company, claimed and subscribed, with one of each thing its page and dashboard show, and
+ * invented people, one of whom it confirms worked there.
+ */
 export async function writeSeedCompany(
   db: TransactionClient,
   { now }: { now: Date },
@@ -291,8 +392,9 @@ export async function writeSeedCompany(
   await Promise.all([
     writeTeam(db, organizationId),
     writeSubscription({ db, now, organizationId }),
-    writePage({ db, organizationId, productId }),
+    writePage(db, organizationId),
     writeProblem({ db, organizationId, productId }),
-    writeOpening(db, organizationId),
+    writeOpening(db, { now, organizationId }),
+    writeSeedPeople(db, { companyId: organizationId, now }),
   ]);
 }

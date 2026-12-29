@@ -12,33 +12,29 @@ msgid "Stop sharing with {brand}"
 msgstr "{brand}와(과) 공유 중지"
 
 #: src/app/[host]/[lang]/(site)/(company)/jobs/page.tsx
-#: src/app/[host]/[lang]/dashboard/jobs/[jobId]/edit/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/new/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/page.tsx
 #: src/app/[host]/[lang]/dashboard/jobs/page/page.tsx
-#: src/components/company-home.tsx
 #: src/components/dashboard/dashboard-pages.ts
+#: src/components/dashboard/jobs/job-editor.tsx
 msgctxt "9AcATF"
 msgid "Jobs"
 msgstr "채용"
 
-#: src/app/[host]/[lang]/(site)/(company)/news/page.tsx
 #: src/app/[host]/[lang]/(site)/(company)/products/[productSlug]/page.tsx
-#: src/components/company-home.tsx
 msgctxt "m_7Y4k"
 msgid "What’s new"
 msgstr "새 소식"
 
-#. Opens the newest thing a company released, from its list of what's new.
-#: src/app/[host]/[lang]/(site)/(company)/news/page.tsx
-msgctxt "dHYx3w"
-msgid "Try the newest"
-msgstr "최신 항목 보기"
-
 #: src/app/[host]/[lang]/(site)/(company)/products/page.tsx
+#: src/app/[host]/[lang]/dashboard/products/[productId]/page.tsx
+#: src/app/[host]/[lang]/dashboard/products/page.tsx
+#: src/components/dashboard/dashboard-pages.ts
+#: src/components/dashboard/products/product-rows.tsx
+#: src/components/dashboard/products/product-screen.tsx
 #: src/components/dashboard/sources/found-products.tsx
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "7NFfmz"
 msgid "Products"
 msgstr "제품"
@@ -119,7 +115,7 @@ msgstr "이전 변경 사항"
 #: src/app/[host]/[lang]/dashboard/settings/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
 #: src/components/dashboard/settings/settings-page.tsx
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "D3idYv"
 msgid "Settings"
 msgstr "설정"
@@ -131,7 +127,8 @@ msgstr "설정"
 #: src/components/dashboard/courses/course-frame.tsx
 #: src/components/dashboard/courses/page-courses.tsx
 #: src/components/dashboard/dashboard-pages.ts
-#: src/components/site-palette.tsx
+#: src/components/site-menu.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "R85gsW"
 msgid "Courses"
 msgstr "코스"
@@ -172,15 +169,10 @@ msgctxt "CYxjGC"
 msgid "Pages of courses"
 msgstr "코스 페이지"
 
-#: src/app/[host]/[lang]/dashboard/jobs/[jobId]/edit/page.tsx
-msgctxt "i_wj7z"
-msgid "Edit job"
-msgstr "채용 공고 수정"
-
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
-msgctxt "wudLpU"
-msgid "{count, plural, one {# person is preparing} other {# people are preparing}}"
-msgstr "{count, plural, other {#명 준비 중}}"
+msgctxt "aE2rmH"
+msgid "People preparing"
+msgstr "준비 중인 이용자"
 
 #: src/app/[host]/[lang]/dashboard/jobs/[jobId]/page.tsx
 #: src/app/[host]/[lang]/dashboard/people/[personId]/page.tsx
@@ -192,6 +184,7 @@ msgid "People"
 msgstr "이용자"
 
 #: src/app/[host]/[lang]/dashboard/jobs/new/page.tsx
+#: src/components/dashboard/jobs/job-editor.tsx
 #: src/components/dashboard/jobs/no-jobs.tsx
 msgctxt "vXYeQn"
 msgid "Add a job"
@@ -199,8 +192,14 @@ msgstr "채용 공고 추가"
 
 #. Adds a job to a company's jobs.
 #. Adds a website or a file to a company's sources.
+#. Adds a topic to a company's page.
+#. Adds something people do with a product to its page.
+#. Adds a link to a company's page.
 #: src/app/[host]/[lang]/dashboard/jobs/page.tsx
 #: src/app/[host]/[lang]/dashboard/sources/page.tsx
+#: src/components/dashboard/courses/topic-drawer.tsx
+#: src/components/dashboard/products/product-uses.tsx
+#: src/components/dashboard/your-page/links-field.tsx
 #: src/components/setup/add-questions.tsx
 #: src/components/setup/material-list.tsx
 msgctxt "2_2yg-"
@@ -441,8 +440,10 @@ msgctxt "Tgo-3c"
 msgid "Your page"
 msgstr "페이지 요금"
 
+#. The team a job is in, such as Support.
 #. The people who manage a company's page.
 #: src/app/[host]/[lang]/dashboard/settings/team/page.tsx
+#: src/components/dashboard/jobs/job-fact-rows.tsx
 #: src/components/dashboard/settings/settings-list.tsx
 msgctxt "wsUmh9"
 msgid "Team"
@@ -471,7 +472,7 @@ msgid "Show it’s yours"
 msgstr "소유권 증명"
 
 #: src/app/[host]/[lang]/dashboard/sources/[sourceId]/page.tsx
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "CxfKLC"
 msgid "Pages"
 msgstr "페이지"
@@ -616,9 +617,7 @@ msgid "Check your email"
 msgstr "이메일을 확인하세요"
 
 #. Asks us to look on the person's website or domain now.
-#. Looks for the DNS records a company added.
 #: src/components/claim-client.tsx
-#: src/components/dashboard/settings/own-domain.tsx
 #: src/components/dashboard/sources/prove-website.tsx
 msgctxt "bXsKZ1"
 msgid "Check now"
@@ -782,12 +781,6 @@ msgstr "파일 업로드"
 msgctxt "h3gBkU"
 msgid "Add a tag to your home page"
 msgstr "메인 페이지에 태그 추가"
-
-#. Under a company's courses, over a box where someone writes what they want to do instead.
-#: src/components/company-home.tsx
-msgctxt "L-7uUM"
-msgid "Something else in mind?"
-msgstr "다른 생각이 있으신가요?"
 
 #: src/components/dashboard/asked-count.tsx
 msgctxt "11DUhG"
@@ -967,6 +960,7 @@ msgid "Still open. Learners use their own Zoonk plan."
 msgstr "아직 열려 있어요. 학습자에게는 각자의 Zoonk 요금제가 적용돼요."
 
 #: src/components/dashboard/changes/change-decision.tsx
+#: src/components/dashboard/claimed-jobs.tsx
 #: src/components/dashboard/courses/study-course-bar.tsx
 #: src/components/dashboard/courses/use-write-course.ts
 #: src/components/dashboard/jobs/jobs-options.tsx
@@ -1045,30 +1039,29 @@ msgctxt "k4m7GM"
 msgid "Changes waiting"
 msgstr "대기 중인 변경 사항"
 
-#: src/components/dashboard/confirm-dialog.tsx
-#: src/components/dashboard/settings/team-list.tsx
-#: src/components/setup/edit-company.tsx
-#: src/components/site-palette.tsx
-msgctxt "47FYwb"
-msgid "Cancel"
-msgstr "취소"
+#. [pass-option] A company's answer about somebody who says they had a job there: they didn't.
+#: src/components/dashboard/claimed-jobs.tsx
+msgctxt "oUWADl"
+msgid "No"
+msgstr "아니요"
 
-#: src/components/dashboard/copy-button.tsx
-msgctxt "Hkv-rQ"
-msgid "Copy {what}"
-msgstr "{what} 복사"
+#. A company's answer about somebody who says they had a job there: they did, with that title and those years.
+#: src/components/dashboard/claimed-jobs.tsx
+msgctxt "N2IrpM"
+msgid "Confirm"
+msgstr "확인"
 
-#: src/components/dashboard/copy-button.tsx
-#: src/components/dashboard/courses/ask-your-ai.tsx
-msgctxt "4l6vz1"
-msgid "Copy"
-msgstr "복사"
+#: src/components/dashboard/claimed-jobs.tsx
+#: src/components/dashboard/use-brand-action.ts
+msgctxt "JbTbZy"
+msgid "This changed since you opened the page. Try again."
+msgstr "페이지를 연 뒤 내용이 바뀌었어요. 다시 시도해 보세요."
 
-#: src/components/dashboard/copy-button.tsx
-#: src/components/dashboard/courses/ask-your-ai.tsx
-msgctxt "p556q3"
-msgid "Copied"
-msgstr "복사됨"
+#. On a company's list, over people who say they had a job there.
+#: src/components/dashboard/claimed-jobs.tsx
+msgctxt "2-N4qB"
+msgid "Did they do this job?"
+msgstr "이 일을 했나요?"
 
 #: src/components/dashboard/counted-people.tsx
 msgctxt "DZjxti"
@@ -1133,6 +1126,16 @@ msgctxt "47BW_P"
 msgid "What the lesson covers"
 msgstr "레슨에서 다룰 내용"
 
+#: src/components/dashboard/courses/ask-your-ai.tsx
+msgctxt "p556q3"
+msgid "Copied"
+msgstr "복사됨"
+
+#: src/components/dashboard/courses/ask-your-ai.tsx
+msgctxt "4l6vz1"
+msgid "Copy"
+msgstr "복사"
+
 #. Under “Connect a tool”: title over the words to paste into it once it's there.
 #: src/components/dashboard/courses/ask-your-ai.tsx
 msgctxt "Eqa_mD"
@@ -1144,6 +1147,16 @@ msgstr "그다음 이 내용을 붙여넣으세요"
 msgctxt "Wy1Cm4"
 msgid "the request"
 msgstr "요청"
+
+#: src/components/dashboard/courses/change-menu.tsx
+msgctxt "wmFdws"
+msgid "Move up"
+msgstr "위로 이동"
+
+#: src/components/dashboard/courses/change-menu.tsx
+msgctxt "H_r5m6"
+msgid "Move down"
+msgstr "아래로 이동"
 
 #: src/components/dashboard/courses/chapter-map.tsx
 msgctxt "CH4Ec8"
@@ -1172,7 +1185,9 @@ msgstr "표시할 내용"
 #: src/components/dashboard/courses/chapter-map.tsx
 #: src/components/dashboard/courses/course-words.tsx
 #: src/components/dashboard/courses/edit-part.tsx
-#: src/components/dashboard/jobs/job-form.tsx
+#: src/components/dashboard/jobs/job-editor.tsx
+#: src/components/dashboard/products/product-screen.tsx
+#: src/components/dashboard/products/use-drawer.tsx
 #: src/components/dashboard/your-page/page-form.tsx
 msgctxt "syEQFE"
 msgid "Publish"
@@ -1191,6 +1206,9 @@ msgstr "마인드맵 삭제하기"
 #: src/components/dashboard/courses/chapter-map.tsx
 #: src/components/dashboard/courses/course-words.tsx
 #: src/components/dashboard/courses/edit-part.tsx
+#: src/components/dashboard/courses/topic-drawer.tsx
+#: src/components/dashboard/products/product-screen.tsx
+#: src/components/dashboard/products/use-drawer.tsx
 msgctxt "xrk6zg"
 msgid "Updated"
 msgstr "업데이트했어요"
@@ -1228,11 +1246,10 @@ msgid "Column {number, number}"
 msgstr "열 {number, number}"
 
 #. [item-name] The name of a company or something it has.
-#. [item-name] A DNS record's name.
 #. [item-name] A company's name.
 #: src/components/dashboard/courses/chapter-map.tsx
 #: src/components/dashboard/courses/edit-part.tsx
-#: src/components/dashboard/settings/record-card.tsx
+#: src/components/dashboard/courses/topic-drawer.tsx
 #: src/components/dashboard/your-page/page-form.tsx
 #: src/components/setup/edit-company.tsx
 msgctxt "itemName"
@@ -1262,6 +1279,7 @@ msgstr "숨기기"
 #: src/components/dashboard/courses/course-screen.tsx
 #: src/components/dashboard/courses/lesson-actions.tsx
 #: src/components/dashboard/courses/page-course-row.tsx
+#: src/components/dashboard/courses/topic-heading.tsx
 msgctxt "gipTS-"
 msgid "Change “{title}”"
 msgstr "“{title}” 변경"
@@ -1283,7 +1301,6 @@ msgid "People will be able to"
 msgstr "사람들이 할 수 있게 될 일"
 
 #: src/components/dashboard/courses/course-box.tsx
-#: src/components/dashboard/page-preview.tsx
 #: src/components/describe-page.tsx
 msgctxt "mibtMa"
 msgid "Add a file or link"
@@ -1373,6 +1390,7 @@ msgstr "레슨을 삭제했어요"
 
 #. Saves the address of a company's own jobs page.
 #: src/components/dashboard/courses/order-drawer.tsx
+#: src/components/dashboard/courses/topic-drawer.tsx
 #: src/components/dashboard/jobs/jobs-page-form.tsx
 #: src/components/dashboard/settings/page-address.tsx
 #: src/components/setup/edit-company.tsx
@@ -1408,39 +1426,50 @@ msgid "Have your own AI write it"
 msgstr "자체 AI로 작성하기"
 
 #: src/components/dashboard/courses/page-course-row.tsx
-#: src/components/dashboard/jobs/job-actions.tsx
 #: src/components/private-bar.tsx
 #: src/components/setup/is-this-you.tsx
 msgctxt "wEQDC6"
 msgid "Edit"
 msgstr "수정"
 
+#. Over the topics a course on a company's page can be on.
 #: src/components/dashboard/courses/page-course-row.tsx
-msgctxt "wmFdws"
-msgid "Move up"
-msgstr "위로 이동"
+msgctxt "courseTopic"
+msgid "Topic"
+msgstr "주제"
 
 #: src/components/dashboard/courses/page-course-row.tsx
-msgctxt "H_r5m6"
-msgid "Move down"
-msgstr "아래로 이동"
-
-#: src/components/dashboard/courses/page-course-row.tsx
+#: src/components/dashboard/jobs/job-lines.tsx
+#: src/components/dashboard/products/product-rows.tsx
+#: src/components/dashboard/products/product-uses.tsx
+#: src/components/dashboard/your-page/links-field.tsx
 msgctxt "rGhJSn"
 msgid "Move “{title}”"
 msgstr "“{title}” 이동"
 
-#. Over the numbered courses that teach one product to someone who has it. {product} is its name, like “Halden Pump”.
+#. Over the courses that teach how to use one of a company's products. {product} is its name.
 #: src/components/dashboard/courses/page-courses.tsx
-msgctxt "TJ_eKs"
-msgid "How to use {product}"
-msgstr "{product} 사용 방법"
+msgctxt "q3MMDe"
+msgid "Start here: {product}"
+msgstr "여기서 시작: {product}"
 
-#. Over the first courses for people who just got one of a company's products, one card for each.
+#. The first topic of a company's courses, which teach how to use its products, in order.
 #: src/components/dashboard/courses/page-courses.tsx
-msgctxt "_aBLH2"
-msgid "Get started"
-msgstr "시작하기"
+#: src/components/dashboard/page-preview.tsx
+msgctxt "xmtnm9"
+msgid "Start here"
+msgstr "여기서 시작하기"
+
+#. Over a company's courses that aren't on any of its page's topics.
+#: src/components/dashboard/courses/page-courses.tsx
+msgctxt "Rhenwx"
+msgid "No topic"
+msgstr "주제 없음"
+
+#: src/components/dashboard/courses/page-courses.tsx
+msgctxt "xJmzNe"
+msgid "Add a topic"
+msgstr "주제 추가"
 
 #: src/components/dashboard/courses/part-menu.tsx
 msgctxt "EWFB2Q"
@@ -1483,6 +1512,45 @@ msgctxt "UTFsoN"
 msgid "Study"
 msgstr "학습"
 
+#: src/components/dashboard/courses/topic-drawer.tsx
+msgctxt "X1JV3G"
+msgid "Topic added"
+msgstr "주제를 추가했어요"
+
+#: src/components/dashboard/courses/topic-drawer.tsx
+msgctxt "ngaVsi"
+msgid "Rename topic"
+msgstr "주제 이름 바꾸기"
+
+#: src/components/dashboard/courses/topic-drawer.tsx
+msgctxt "6841ph"
+msgid "New topic"
+msgstr "새 주제"
+
+#: src/components/dashboard/courses/topic-drawer.tsx
+msgctxt "LZhyik"
+msgid "You already have this topic."
+msgstr "이미 같은 주제가 있어요."
+
+#: src/components/dashboard/courses/topic-heading.tsx
+msgctxt "iXNbPf"
+msgid "Rename"
+msgstr "이름 바꾸기"
+
+#. [company-content] Takes something off a company's page.
+#. [company-content] Takes one line out of a job.
+#. [company-content] Takes a website or a file out of a company's sources.
+#. [company-content] Takes a company's logo off its page.
+#: src/components/dashboard/courses/topic-heading.tsx
+#: src/components/dashboard/jobs/job-lines.tsx
+#: src/components/dashboard/products/use-drawer.tsx
+#: src/components/dashboard/sources/document-actions.tsx
+#: src/components/dashboard/your-page/logo-field.tsx
+#: src/components/setup/source-sheet.tsx
+msgctxt "removeCompanyContent"
+msgid "Remove"
+msgstr "삭제"
+
 #: src/components/dashboard/courses/use-course-edits.ts
 msgctxt "wwN3zd"
 msgid "Chapter deleted"
@@ -1500,6 +1568,8 @@ msgstr "코스에는 레슨이 하나 이상 있어야 해요. 코스를 삭제�
 
 #: src/components/dashboard/courses/use-course-edits.ts
 #: src/components/dashboard/courses/use-page-courses.ts
+#: src/components/dashboard/products/product-rows.tsx
+#: src/components/dashboard/products/product-uses.tsx
 msgctxt "3hIC51"
 msgid "New order saved"
 msgstr "새 순서를 저장했어요"
@@ -1513,6 +1583,24 @@ msgstr "새 순서를 저장했어요"
 msgctxt "qmok0Y"
 msgid "That didn’t go through. Try again."
 msgstr "처리하지 못했어요. 다시 시도해 보세요."
+
+#. Once a course moved to another topic of a company's page. {topic} is its name, like “Exams”.
+#: src/components/dashboard/courses/use-page-courses.ts
+msgctxt "prbqrl"
+msgid "Moved to {topic}"
+msgstr "{topic}(으)로 이동했어요"
+
+#. Once a course left its topic on a company's page.
+#: src/components/dashboard/courses/use-page-courses.ts
+msgctxt "tJD2B0"
+msgid "Moved"
+msgstr "이동됨"
+
+#. Once someone took a topic off a company's page. Its courses are still there, on no topic.
+#: src/components/dashboard/courses/use-page-courses.ts
+msgctxt "9utLdp"
+msgid "Topic removed"
+msgstr "주제를 제거했어요"
 
 #: src/components/dashboard/courses/use-write-course.ts
 msgctxt "W9ZMyB"
@@ -1604,6 +1692,7 @@ msgid "Send it to your customers"
 msgstr "고객에게 보내기"
 
 #: src/components/dashboard/fresh-home.tsx
+#: src/components/dashboard/jobs/job-actions.tsx
 msgctxt "OKhRC6"
 msgid "Share"
 msgstr "공유"
@@ -1681,6 +1770,12 @@ msgctxt "uUSyIN"
 msgid "Hide {title}"
 msgstr "{title} 숨기기"
 
+#. In a list of choices, when a company doesn't say.
+#: src/components/dashboard/jobs/fact-row.tsx
+msgctxt "p5ubmC"
+msgid "Not said"
+msgstr "미기재"
+
 #: src/components/dashboard/jobs/job-actions.tsx
 msgctxt "71mwon"
 msgid "The job is closed"
@@ -1701,60 +1796,179 @@ msgctxt "FMkGJo"
 msgid "Open again"
 msgstr "다시 열기"
 
-#: src/components/dashboard/jobs/job-facts.tsx
-msgctxt "FU7UiP"
-msgid "Link to share"
-msgstr "공유 링크"
+#: src/components/dashboard/jobs/job-actions.tsx
+msgctxt "1VZVgJ"
+msgid "See on your page"
+msgstr "내 페이지에서 보기"
 
-#: src/components/dashboard/jobs/job-facts.tsx
-msgctxt "6-jz3N"
-msgid "Apply at"
-msgstr "지원 링크"
+#: src/components/dashboard/jobs/job-editor.tsx
+msgctxt "xvKlMX"
+msgid "About the job"
+msgstr "직무 소개"
 
-#. A job that no longer takes applications.
-#: src/components/dashboard/jobs/job-facts.tsx
-#: src/components/dashboard/jobs/job-rows.tsx
-msgctxt "Fv1ZSz"
-msgid "Closed"
-msgstr "마감"
+#. [job-asks-company] Over what a company asks of whoever takes its job, read by the company.
+#: src/components/dashboard/jobs/job-editor.tsx
+msgctxt "jobAsksCompany"
+msgid "You ask for"
+msgstr "요구 사항"
 
-#: src/components/dashboard/jobs/job-form.tsx
+#. Over what a company says of itself, at the end of its job.
+#: src/components/dashboard/jobs/job-editor.tsx
+msgctxt "44aBGX"
+msgid "About the company"
+msgstr "기업 소개"
+
+#. Over the work of a company's job, read by the company.
+#: src/components/dashboard/jobs/job-editor.tsx
+msgctxt "dF7FOV"
+msgid "What they’ll do"
+msgstr "담당 업무"
+
+#. Over what a company gives whoever takes its job, read by the company.
+#: src/components/dashboard/jobs/job-editor.tsx
+msgctxt "yno5EH"
+msgid "What they get"
+msgstr "제공 사항"
+
+#. Over what helps to get a job and isn't required.
+#: src/components/dashboard/jobs/job-editor.tsx
+msgctxt "rJ4fmQ"
+msgid "Nice to have"
+msgstr "우대 사항"
+
+#. Over the steps a company takes to hire someone, in order.
+#: src/components/dashboard/jobs/job-editor.tsx
+msgctxt "b3hUio"
+msgid "How hiring works"
+msgstr "채용 절차"
+
+#: src/components/dashboard/jobs/job-editor.tsx
 msgctxt "ryqytZ"
 msgid "The job is updated"
 msgstr "채용 공고를 수정했어요"
 
-#: src/components/dashboard/jobs/job-form.tsx
+#: src/components/dashboard/jobs/job-editor.tsx
 msgctxt "N1El6x"
 msgid "The job is on your page"
 msgstr "채용 공고를 페이지에 올렸어요"
 
-#. The name of a job, such as “Designer”.
-#: src/components/dashboard/jobs/job-form.tsx
+#: src/components/dashboard/jobs/job-editor.tsx
+msgctxt "PJNEWi"
+msgid "Add job"
+msgstr "채용 공고 추가"
+
+#. Adds what a job pays.
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "e6IHxb"
+msgid "Add the pay"
+msgstr "급여 추가"
+
+#. What a job pays.
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "lD3-8a"
+msgid "Pay"
+msgstr "급여"
+
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "BfgPvD"
+msgid "Last day to apply"
+msgstr "지원 마감일"
+
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "WpSK5m"
+msgid "Add a date"
+msgstr "날짜 추가"
+
+#. Adds a job's hours or where it's done from.
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "TuQ18m"
+msgid "Choose"
+msgstr "선택"
+
+#. Whether a job is at the company's place, from home or both.
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "CRsjEl"
+msgid "On site or remote"
+msgstr "근무 방식"
+
+#. Whether a job is full time or part time.
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "j9Y9nu"
+msgid "Hours"
+msgstr "근무 시간"
+
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "mw9jVA"
+msgid "Add a title"
+msgstr "제목 추가"
+
+#. [opening] The name of a job a company hires for, such as “Designer”.
+#: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "HsQ3BK"
 msgid "Job title"
 msgstr "직무명"
 
-#: src/components/dashboard/jobs/job-form.tsx
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "pauNwo"
+msgid "Give the job a title."
+msgstr "공고 제목을 입력해 주세요."
+
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "D6w2LC"
+msgid "Add a place"
+msgstr "장소 추가"
+
+#. Where a job is, such as a city.
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "VfktxJ"
+msgid "Place"
+msgstr "근무지"
+
+#. Adds the team a job is in, such as Support.
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "QYwZK4"
+msgid "Add a team"
+msgstr "팀 추가"
+
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "ipADu4"
+msgid "Add an address"
+msgstr "주소 추가"
+
+#: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "9Bc4py"
 msgid "Where people apply"
 msgstr "지원 링크"
 
-#. A field a person can leave empty: where a job is.
-#: src/components/dashboard/jobs/job-form.tsx
-msgctxt "hCs4Bp"
-msgid "Place (optional)"
-msgstr "근무지(선택)"
+#. Under the field for the web address where people apply for a job, when it's empty or isn't one. The example stays as it is.
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "txQ74s"
+msgid "Add a web address, such as example.com/careers."
+msgstr "웹 주소를 추가해 주세요. 예: example.com/careers."
 
-#. A field a person can leave empty: the team a job is in.
-#: src/components/dashboard/jobs/job-form.tsx
-msgctxt "tQVZ96"
-msgid "Team (optional)"
-msgstr "팀(선택)"
+#: src/components/dashboard/jobs/job-lines.tsx
+#: src/components/dashboard/jobs/taught-in.tsx
+msgctxt "zIrg-X"
+msgid "Remove “{title}”"
+msgstr "“{title}” 삭제"
 
-#: src/components/dashboard/jobs/job-form.tsx
-msgctxt "PJNEWi"
-msgid "Add job"
-msgstr "채용 공고 추가"
+#: src/components/dashboard/jobs/job-lines.tsx
+#: src/components/dashboard/people-list.tsx
+msgctxt "n7xPkB"
+msgid "{count, plural, one {# lesson} other {# lessons}}"
+msgstr "{count, plural, other {레슨 #개}}"
+
+#. Adds a line to a part of a job, such as a benefit.
+#: src/components/dashboard/jobs/job-lines.tsx
+msgctxt "wG3DMI"
+msgid "Add a line"
+msgstr "항목 추가"
+
+#. A job that no longer takes applications.
+#: src/components/dashboard/jobs/job-rows.tsx
+msgctxt "Fv1ZSz"
+msgid "Closed"
+msgstr "마감"
 
 #. How many people are getting ready for a job.
 #: src/components/dashboard/jobs/job-rows.tsx
@@ -1860,6 +2074,56 @@ msgstr "채용 공고가 있는 페이지를 추가해 주세요. 공고가 여�
 msgctxt "TJFyAm"
 msgid "Add one job yourself"
 msgstr "직접 채용 공고 추가"
+
+#. The least a job pays.
+#: src/components/dashboard/jobs/pay-fields.tsx
+msgctxt "TNrydW"
+msgid "Pay, from"
+msgstr "최저 급여"
+
+#. The most a job pays.
+#: src/components/dashboard/jobs/pay-fields.tsx
+msgctxt "pEgH6o"
+msgid "Pay, up to"
+msgstr "최고 급여"
+
+#: src/components/dashboard/jobs/pay-fields.tsx
+msgctxt "55hdQy"
+msgid "Currency"
+msgstr "통화"
+
+#. What a job's pay is for: an hour, a month or a year.
+#: src/components/dashboard/jobs/pay-fields.tsx
+msgctxt "xv8edp"
+msgid "Paid by"
+msgstr "급여 지급 기준"
+
+#: src/components/dashboard/jobs/pay-fields.tsx
+msgctxt "b11WUZ"
+msgid "Hour"
+msgstr "시간"
+
+#: src/components/dashboard/jobs/pay-fields.tsx
+msgctxt "TBovrx"
+msgid "Month"
+msgstr "월"
+
+#: src/components/dashboard/jobs/pay-fields.tsx
+msgctxt "IFo1oo"
+msgid "Year"
+msgstr "년"
+
+#. Before the names of the courses that teach what a job asks for.
+#: src/components/dashboard/jobs/taught-in.tsx
+msgctxt "3rTMRY"
+msgid "Taught in"
+msgstr "관련 코스"
+
+#. [lesson-course] A company's course of lessons.
+#: src/components/dashboard/jobs/taught-in.tsx
+msgctxt "lessonCourse"
+msgid "Course"
+msgstr "코스"
 
 #: src/components/dashboard/list-pages.tsx
 msgctxt "shDN4n"
@@ -1971,10 +2235,17 @@ msgctxt "Ky0en1"
 msgid "Add tickets"
 msgstr "티켓 추가"
 
+#. [catalog-filter] The first in a row of topics over a company's courses: shows every course.
 #: src/components/dashboard/page-preview.tsx
-msgctxt "UTU-oM"
-msgid "Build my plan"
-msgstr "내 계획 만들기"
+msgctxt "zQvVDJ"
+msgid "All"
+msgstr "전체"
+
+#. In the empty field over a company's courses. What someone types there finds a course as they type, or is sent to have a plan made.
+#: src/components/dashboard/page-preview.tsx
+msgctxt "uS3qEu"
+msgid "What do you want to do?"
+msgstr "무엇을 하고 싶으세요?"
 
 #: src/components/dashboard/people-list.tsx
 #: src/components/dashboard/person-learning.tsx
@@ -1982,10 +2253,12 @@ msgctxt "4oqkt-"
 msgid "A personal plan"
 msgstr "개인 계획"
 
-#: src/components/dashboard/people-list.tsx
-msgctxt "n7xPkB"
-msgid "{count, plural, one {# lesson} other {# lessons}}"
-msgstr "{count, plural, other {레슨 #개}}"
+#. On a company's list, over the people its public page shows work there.
+#: src/components/dashboard/people-on-page.tsx
+#: src/components/dashboard/sources/website-products.tsx
+msgctxt "fVnpDM"
+msgid "On your page"
+msgstr "내 페이지에서"
 
 #: src/components/dashboard/people-views.tsx
 msgctxt "2XDuH4"
@@ -2007,6 +2280,12 @@ msgstr "팀"
 msgctxt "uNejtk"
 msgid "Preparing for a job"
 msgstr "취업 준비"
+
+#. The tab with the people who say on their own page that they work, or worked, at the company.
+#: src/components/dashboard/people-views.tsx
+msgctxt "QPH1XJ"
+msgid "Work here"
+msgstr "재직 중"
 
 #: src/components/dashboard/person-facts.tsx
 msgctxt "JCIgkj"
@@ -2061,20 +2340,74 @@ msgctxt "JzQxyB"
 msgid "In their words"
 msgstr "직접 한 말"
 
-#: src/components/dashboard/settings/address-list.tsx
-msgctxt "5vRdzM"
-msgid "We can’t find its DNS records anymore"
-msgstr "더 이상 DNS 레코드를 찾을 수 없어요"
+#: src/components/dashboard/products/no-products.tsx
+msgctxt "txkmSX"
+msgid "No products yet"
+msgstr "아직 제품이 없어요"
 
-#: src/components/dashboard/settings/address-list.tsx
-msgctxt "y46LUG"
-msgid "Being disconnected"
-msgstr "연결 해제 중"
+#: src/components/dashboard/products/no-products.tsx
+msgctxt "83hYP9"
+msgid "We find them on your website."
+msgstr "웹사이트에서 제품을 찾아요."
 
-#: src/components/dashboard/settings/address-list.tsx
-msgctxt "uogIEz"
-msgid "Waiting for your DNS records"
-msgstr "DNS 레코드를 기다리고 있어요"
+#: src/components/dashboard/products/no-products.tsx
+msgctxt "zUzlZG"
+msgid "Add a website"
+msgstr "웹사이트 추가"
+
+#: src/components/dashboard/products/product-screen.tsx
+msgctxt "4JthKC"
+msgid "Line under its name"
+msgstr "이름 아래 문구"
+
+#. A short text on a product's page that says what the product is.
+#: src/components/dashboard/products/product-screen.tsx
+msgctxt "gy4m8V"
+msgid "What it is"
+msgstr "제품 설명"
+
+#: src/components/dashboard/products/product-uses.tsx
+#: src/components/dashboard/products/use-drawer.tsx
+msgctxt "85shNN"
+msgid "What people do with it"
+msgstr "제품 사용 방식"
+
+#. Once something left a company's page.
+#: src/components/dashboard/products/product-uses.tsx
+#: src/components/dashboard/sources/document-actions.tsx
+#: src/components/setup/source-sheet.tsx
+msgctxt "KGzfLt"
+msgid "Removed"
+msgstr "삭제됨"
+
+#. Which topic's courses show beside something people do with a product, on its page.
+#: src/components/dashboard/products/use-drawer.tsx
+msgctxt "biF5su"
+msgid "Courses shown with it"
+msgstr "함께 표시할 코스"
+
+#. No course shows.
+#: src/components/dashboard/products/use-drawer.tsx
+msgctxt "450Fty"
+msgid "None"
+msgstr "없음"
+
+#: src/components/dashboard/products/use-drawer.tsx
+msgctxt "rIAJlE"
+msgid "Added"
+msgstr "추가됨"
+
+#. Something people do with a product, such as “Get paid on time”.
+#: src/components/dashboard/products/use-drawer.tsx
+msgctxt "FT4a4Y"
+msgid "What they do"
+msgstr "하는 일"
+
+#. A field a person can leave empty: one sentence on how a product helps with this.
+#: src/components/dashboard/products/use-drawer.tsx
+msgctxt "5ue7iM"
+msgid "How it helps (optional)"
+msgstr "도움이 되는 점 (선택 사항)"
 
 #: src/components/dashboard/settings/connected-tools.tsx
 msgctxt "ipTA5m"
@@ -2098,9 +2431,7 @@ msgid "Disconnect {name}"
 msgstr "{name} 연결 해제"
 
 #. Stops an AI tool from reaching a company's page.
-#. Stops using a company's own web address.
 #: src/components/dashboard/settings/disconnect-tool.tsx
-#: src/components/dashboard/settings/own-domain.tsx
 msgctxt "qj1uhz"
 msgid "Disconnect"
 msgstr "연결 해제"
@@ -2138,64 +2469,6 @@ msgctxt "sqZ1KN"
 msgid "Opens in a new tab"
 msgstr "새 탭에서 열기"
 
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "ayl9xI"
-msgid "Use your own domain"
-msgstr "내 도메인 사용"
-
-#. Connects a company's own web address.
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "-vVZ_G"
-msgid "Connect"
-msgstr "연결"
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "wQ6R2U"
-msgid "Another page already uses this address."
-msgstr "다른 페이지에서 이미 이 주소를 사용하고 있어요."
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "-oF-cm"
-msgid "We can’t see the records yet. They can take an hour to show."
-msgstr "레코드가 아직 표시되지 않아요. 표시되기까지 최대 1시간 걸릴 수 있어요."
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "_ia19C"
-msgid "Add this where you manage {domain}"
-msgstr "{domain}을(를) 관리하는 곳에 추가하세요"
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "09S4d7"
-msgid "We couldn’t load the other records. Come back in a few minutes."
-msgstr "나머지 레코드를 불러오지 못했어요. 몇 분 후에 다시 확인해 주세요."
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "SzUdRd"
-msgid "Disconnect {hostname}"
-msgstr "{hostname} 연결 해제"
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "L1WmMM"
-msgid "Links to it stop working. Your zoonk.app address stays."
-msgstr "이 도메인으로 연결되는 링크는 작동하지 않게 돼요. zoonk.app 주소는 계속 사용할 수 있어요."
-
-#: src/components/dashboard/settings/own-domain.tsx
-msgctxt "6eX0Ms"
-msgid "Stop using this domain?"
-msgstr "이 도메인 사용을 중지할까요?"
-
-#. A DNS record's type, such as CNAME.
-#: src/components/dashboard/settings/record-card.tsx
-msgctxt "-U6ozc"
-msgid "Type"
-msgstr "유형"
-
-#. A DNS record's value.
-#: src/components/dashboard/settings/record-card.tsx
-msgctxt "GufXy5"
-msgid "Value"
-msgstr "값"
-
 #: src/components/dashboard/settings/role-words.ts
 msgctxt "RGaFUy"
 msgid "Also approves changes and exports people"
@@ -2208,9 +2481,9 @@ msgid "Admin"
 msgstr "관리자"
 
 #: src/components/dashboard/settings/role-words.ts
-msgctxt "j8PsWw"
-msgid "Reads everything and edits courses"
-msgstr "모든 내용을 확인하고 코스를 수정할 수 있어요"
+msgctxt "HbKfCy"
+msgid "Sees people, and edits the page, products, courses and jobs"
+msgstr "이용자를 확인하고 페이지, 제품, 코스, 채용 공고를 수정할 수 있음"
 
 #. A role on a company's team.
 #: src/components/dashboard/settings/role-words.ts
@@ -2297,6 +2570,13 @@ msgstr "{role}(으)로 변경"
 msgctxt "x-ICEY"
 msgid "Cancel the invitation to {email}"
 msgstr "{email} 초대 취소"
+
+#: src/components/dashboard/settings/team-list.tsx
+#: src/components/setup/edit-company.tsx
+#: src/components/site-palette-dialog.tsx
+msgctxt "47FYwb"
+msgid "Cancel"
+msgstr "취소"
 
 #: src/components/dashboard/settings/team-list.tsx
 msgctxt "qJje_s"
@@ -2394,21 +2674,6 @@ msgctxt "Hvp-_6"
 msgid "Replace"
 msgstr "교체"
 
-#: src/components/dashboard/sources/document-actions.tsx
-#: src/components/setup/source-sheet.tsx
-msgctxt "KGzfLt"
-msgid "Removed"
-msgstr "삭제됨"
-
-#. [company-content] Takes a website or a file out of a company's sources.
-#. [company-content] Takes a company's logo off its page.
-#: src/components/dashboard/sources/document-actions.tsx
-#: src/components/dashboard/your-page/logo-field.tsx
-#: src/components/setup/source-sheet.tsx
-msgctxt "removeCompanyContent"
-msgid "Remove"
-msgstr "삭제"
-
 #. Before a company takes out one of its websites: the products it brought, and their courses, go too. {products} is one name or a list.
 #: src/components/dashboard/sources/document-actions.tsx
 msgctxt "oolv48"
@@ -2442,7 +2707,7 @@ msgid "Last read"
 msgstr "마지막으로 읽은 날짜"
 
 #: src/components/dashboard/sources/document-facts.tsx
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "iqLF8D"
 msgid "Lessons"
 msgstr "레슨"
@@ -2683,11 +2948,6 @@ msgctxt "-i7KS2"
 msgid "Nothing new here for your page."
 msgstr "페이지에 추가할 새 항목이 없어요."
 
-#: src/components/dashboard/sources/website-products.tsx
-msgctxt "fVnpDM"
-msgid "On your page"
-msgstr "내 페이지에서"
-
 #: src/components/dashboard/subscribe-invite.tsx
 msgctxt "bDXVWK"
 msgid "Once an owner subscribes, you’ll see names and emails as new learners join."
@@ -2806,11 +3066,6 @@ msgid "You’re already subscribed."
 msgstr "이미 구독 중이에요."
 
 #: src/components/dashboard/use-brand-action.ts
-msgctxt "JbTbZy"
-msgid "This changed since you opened the page. Try again."
-msgstr "페이지를 연 뒤 내용이 바뀌었어요. 다시 시도해 보세요."
-
-#: src/components/dashboard/use-brand-action.ts
 msgctxt "aE6NgL"
 msgid "Your page is already in this language."
 msgstr "페이지가 이미 이 언어로 되어 있어요."
@@ -2819,6 +3074,12 @@ msgstr "페이지가 이미 이 언어로 되어 있어요."
 msgctxt "Poq8aW"
 msgid "Make someone else an owner first."
 msgstr "먼저 다른 사람을 소유자로 지정하세요."
+
+#. Read out once a line or a link is taken out of a list. {name} is what it said.
+#: src/components/dashboard/use-removal.tsx
+msgctxt "DIk9QX"
+msgid "“{name}” removed"
+msgstr "“{name}” 삭제됨"
 
 #: src/components/dashboard/weekly-finishers.tsx
 msgctxt "irFBKn"
@@ -2885,6 +3146,31 @@ msgctxt "iMM4hm"
 msgid "Another color"
 msgstr "다른 색"
 
+#: src/components/dashboard/your-page/links-field.tsx
+msgctxt "T0e6Lh"
+msgid "Remove {name}"
+msgstr "{name} 제거"
+
+#: src/components/dashboard/your-page/links-field.tsx
+msgctxt "lNx5yt"
+msgid "Social links"
+msgstr "소셜 링크"
+
+#: src/components/dashboard/your-page/links-field.tsx
+msgctxt "gWgi63"
+msgid "That’s {network}’s own page. Add the address of yours."
+msgstr "이건 {network}의 공식 페이지예요. 내 페이지 주소를 추가해 주세요."
+
+#: src/components/dashboard/your-page/links-field.tsx
+msgctxt "_zM2tU"
+msgid "You already have {network}. Remove it first."
+msgstr "이미 {network}이 있어요. 먼저 삭제해 주세요."
+
+#: src/components/dashboard/your-page/links-field.tsx
+msgctxt "ZnD9vP"
+msgid "Add a page on a social network, such as LinkedIn or Instagram."
+msgstr "LinkedIn이나 Instagram 같은 소셜 네트워크 페이지를 추가해 주세요."
+
 #: src/components/dashboard/your-page/logo-field.tsx
 msgctxt "gnPmty"
 msgid "That picture is over 4 MB. Choose a smaller one."
@@ -2920,22 +3206,6 @@ msgstr "페이지가 업데이트됐어요"
 msgctxt "DAh-fj"
 msgid "Line under your name"
 msgstr "이름 아래 문구"
-
-#: src/components/dashboard/your-page/page-form.tsx
-msgctxt "j0Wbhq"
-msgid "Example answer"
-msgstr "예시 답변"
-
-#. Over the names of the groups of courses on a company's page, one for each kind of customer.
-#: src/components/dashboard/your-page/page-form.tsx
-msgctxt "QX-gfi"
-msgid "Groups of courses"
-msgstr "코스 그룹"
-
-#: src/components/dashboard/your-page/page-form.tsx
-msgctxt "lM1Dyj"
-msgid "Group {number}"
-msgstr "그룹 {number}"
 
 #. [language-label] Label for choosing which language of a company's page to edit.
 #. [language-label] Label for choosing the app language.
@@ -3326,7 +3596,7 @@ msgid "Terms"
 msgstr "이용약관"
 
 #: src/components/site-menu.tsx
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "zWgbGg"
 msgid "Today"
 msgstr "오늘"
@@ -3336,47 +3606,47 @@ msgctxt "tKMlOc"
 msgid "Menu"
 msgstr "메뉴"
 
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "fz0z4c"
 msgid "Plan"
 msgstr "계획"
 
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "g3GlDw"
 msgid "Mistakes notebook"
 msgstr "오답 노트"
 
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "cSY-ZN"
 msgid "Your lessons"
 msgstr "내 레슨"
 
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "60v8Pt"
 msgid "Search or ask"
 msgstr "검색 또는 질문"
 
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "z5av6z"
 msgid "Go to a page, run an action or ask a question."
 msgstr "페이지로 이동하거나 기능을 실행하거나 질문해 보세요."
 
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "qpMObd"
 msgid "Search or ask…"
 msgstr "검색하거나 물어보기…"
 
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "BSij1a"
 msgid "close"
 msgstr "닫기"
 
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "3ATcmQ"
 msgid "move"
 msgstr "이동"
 
-#: src/components/site-palette.tsx
+#: src/components/site-palette-dialog.tsx
 msgctxt "-9qP4Y"
 msgid "open"
 msgstr "열기"

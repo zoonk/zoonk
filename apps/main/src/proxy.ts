@@ -9,6 +9,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { proxyApiRequest } from "./lib/api-proxy";
 import { getBillingCurrency } from "./lib/billing-currency";
 import { getCourseCopyPathname } from "./lib/course-copy-path";
+import { getPersonPathname } from "./lib/people/person-path";
 import { MARKDOWN_SITE } from "./lib/public/markdown-site";
 
 const localizedMiddleware = createMiddleware(routing);
@@ -37,6 +38,9 @@ function dropLocaleCookie(response: NextResponse) {
   response.headers.delete("x-middleware-set-cookie");
 }
 
+/** Somebody's page is in the language they wrote it in, and says so itself. */
+const PERSON_PATH = new RegExp(`^/(?:(?:${SUPPORTED_LOCALES.join("|")})/)?@`, "u");
+
 const PRICING_PATH = new RegExp(`^/(?<locale>${SUPPORTED_LOCALES.join("|")})/pricing/?$`, "u");
 
 /** The variant names `/pricing` as canonical with its own alternates, so next-intl's for its address go. */
@@ -52,6 +56,7 @@ function namesItsOwnLinks({ headers, nextUrl: { pathname } }: NextRequest): bool
   return (
     (asksForMarkdown && hasMarkdown(MARKDOWN_SITE, pathname)) ||
     CATALOG_PATH.test(pathname) ||
+    PERSON_PATH.test(pathname) ||
     PRICING_VARIANT_PATH.test(pathname)
   );
 }
@@ -131,6 +136,7 @@ export default async function proxy(request: NextRequest) {
 
   return (
     rewriteTo({ getPathname: getCourseCopyPathname, request, response }) ??
+    rewriteTo({ getPathname: getPersonPathname, request, response }) ??
     rewriteTo({ getPathname: getPricingPathname, request, response }) ??
     response
   );

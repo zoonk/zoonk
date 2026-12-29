@@ -44,7 +44,7 @@ export async function checkItemKeys<Item extends GeneratedItem>({
   analytics,
   items,
   language,
-  mockOnly,
+  heldFor,
   optionCount = null,
   optionLanguage = null,
   select,
@@ -54,7 +54,7 @@ export async function checkItemKeys<Item extends GeneratedItem>({
   analytics?: AiGenerationContext;
   items: readonly Item[];
   language: string;
-  mockOnly?: boolean;
+  heldFor?: "mock" | "test" | null;
   optionCount?: number | null;
   optionLanguage?: string | null;
   select?: OptionSelect;
@@ -83,7 +83,7 @@ export async function checkItemKeys<Item extends GeneratedItem>({
   const solutions = await solve({
     analytics,
     items: passing.map(({ item }) => item),
-    ...(mockOnly && { mockOnly }),
+    ...(heldFor && { heldFor }),
     select,
     serviceTier,
     stimulus,

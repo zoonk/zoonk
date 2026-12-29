@@ -258,7 +258,7 @@ struct CallButtonTitle: View {
 struct CallMicrophoneOff: View {
   @Environment(\.openURL) private var openURL
 
-  let onType: () -> Void
+  let onType: (() -> Void)?
 
   static var title: Text {
     Text(
@@ -284,10 +284,12 @@ struct CallMicrophoneOff: View {
     }
     .buttonStyle(.outline)
 
-    Button(action: onType) {
-      Text("Type instead", tableName: "Voice")
+    if let onType {
+      Button(action: onType) {
+        Text("Type instead", tableName: "Voice")
+      }
+      .buttonStyle(.mainAction)
     }
-    .buttonStyle(.mainAction)
   }
 }
 

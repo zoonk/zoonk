@@ -245,6 +245,7 @@ describe("a call's memory note", () => {
     const redeemed = redeemLiveCallSdp({
       connectionId,
       conversationId: conversation.id,
+      hearCall: null,
       input: { sdp: "test-offer" },
     });
 

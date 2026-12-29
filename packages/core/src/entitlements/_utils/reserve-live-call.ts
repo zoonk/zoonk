@@ -1,5 +1,6 @@
 import {
   type LanguageConversation,
+  type SkillTest,
   type TransactionClient,
   foundRow,
   matching,
@@ -8,6 +9,7 @@ import {
 } from "@zoonk/db";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import {
+  connectedTalkSeconds,
   getEndingCharge,
   getTalkEndsAt,
 } from "../../language/conversations/_utils/live-call-money";
@@ -18,6 +20,9 @@ import {
   type LiveCallRefusal,
   type LiveCallReservationResult,
 } from "../../language/conversations/live-call-contract";
+import { wasHeard } from "../../skill-tests/heard-calls";
+import { resumeClock } from "../../skill-tests/resume-clock";
+import { canTalk } from "../../skill-tests/sitting-close";
 import {
   LIVE_CALL_ATTEMPTS_PER_DAY,
   LIVE_CALL_WRAP_UP_SECONDS,
@@ -46,10 +51,12 @@ type RequestedCall = { reconnect: boolean; seconds: number };
 async function requestCall({
   conversation,
   now,
+  test,
   transaction,
 }: {
   conversation: LanguageConversation;
   now: Date;
+  test: Pick<SkillTest, "heard"> | null;
   transaction: TransactionClient;
 }): Promise<RequestedCall | null> {
   const connected = await transaction.query.liveCallConnections.findMany({
@@ -60,6 +67,12 @@ async function requestCall({
       startedAt: { isNotNull: true },
     },
   });
+
+  if (test) {
+    const heard = connected.filter((call) => wasHeard(test.heard, call));
+    const seconds = conversation.minutes * SECONDS_PER_MINUTE - connectedTalkSeconds(heard, now);
+    return seconds > 0 ? { reconnect: heard.length > 0, seconds } : null;
+  }
 
   const windowEndsAt = connected.reduce<number | null>(
     (endsAt, connection) =>
@@ -155,6 +168,11 @@ export async function reserveLiveCall({
 }): Promise<LiveCallReservationResult> {
   const conversation = await transaction.query.languageConversations.findFirst({
     where: { id: conversationId, userId: viewer.userId },
+    with: {
+      skillTest: {
+        columns: { dueAt: true, finishedAt: true, heard: true, id: true, pausedAt: true },
+      },
+    },
   });
 
   if (!conversation) {
@@ -167,6 +185,15 @@ export async function reserveLiveCall({
 
   if (isPlusOnlyLiveCall(conversation) && viewer.tier !== "plus") {
     return { status: "plusRequired" };
+  }
+
+  const test = conversation.skillTest;
+
+  if (
+    test &&
+    !(await canTalk(transaction, { conversationId, now, sitting: test, userId: viewer.userId }))
+  ) {
+    return { status: "conversationEnded" };
   }
 
   const open = await clearOpenConnection({
@@ -192,16 +219,29 @@ export async function reserveLiveCall({
     return { period: "day", status: "connectionLimitReached" };
   }
 
-  const call = await requestCall({ conversation, now, transaction });
+  const call = await requestCall({ conversation, now, test, transaction });
 
   if (!call) {
     return { status: "conversationEnded" };
   }
 
-  return holdCallTime({ ...call, conversation, now, provider, transaction, viewer });
+  if (test) {
+    await resumeClock(transaction, test);
+  }
+
+  return holdCallTime({
+    prepaid: Boolean(test),
+    ...call,
+    conversation,
+    now,
+    provider,
+    transaction,
+    viewer,
+  });
 }
 
 async function holdCallTime({
+  prepaid,
   conversation,
   now,
   provider,
@@ -210,6 +250,7 @@ async function holdCallTime({
   transaction,
   viewer,
 }: RequestedCall & {
+  prepaid: boolean;
   conversation: LanguageConversation;
   now: Date;
   provider: LiveCallProvider;
@@ -219,20 +260,22 @@ async function holdCallTime({
   const id = await newConnectionId(transaction);
   const costMicros = getLiveCallReservationMicros(seconds);
 
-  const { decision } = await claimUsageInTransaction({
-    continuing: reconnect,
-    costMicros,
-    generated: false,
-    kind: "conversation",
-    now,
-    seconds,
-    targetId: id,
-    transaction,
-    viewer,
-  });
+  if (!prepaid) {
+    const { decision } = await claimUsageInTransaction({
+      continuing: reconnect,
+      costMicros,
+      generated: false,
+      kind: "conversation",
+      now,
+      seconds,
+      targetId: id,
+      transaction,
+      viewer,
+    });
 
-  if (decision.status !== "allowed") {
-    return decision;
+    if (decision.status !== "allowed") {
+      return decision;
+    }
   }
 
   const connection = foundRow(

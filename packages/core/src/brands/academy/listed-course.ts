@@ -5,7 +5,6 @@ const PLACED = {
   kind: { isNotNull: true },
   position: { isNotNull: true },
   product: { archivedAt: { isNull: true } },
-  shelfId: { isNotNull: true },
 } satisfies Filter<"academyCourses">;
 
 /**

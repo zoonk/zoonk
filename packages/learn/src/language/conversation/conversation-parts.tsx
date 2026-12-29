@@ -1,11 +1,11 @@
 "use client";
 
 import { Button } from "@zoonk/ui/components/button";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { firstCharacter } from "@zoonk/ui/lib/first-character";
 import { cn } from "@zoonk/ui/lib/utils";
 import { Volume2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { FactSegments } from "../../_components/task-meta";
 import { SpeechStatusIcon, useSpeechActionLabel } from "../../speech/speech-parts";
 import { useSpokenAudio } from "../../speech/use-spoken-audio";
 

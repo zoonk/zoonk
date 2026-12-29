@@ -7,6 +7,7 @@ import { createContext, use } from "react";
 import { type StopOpen } from "../_components/stop-row";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type MissionLinks } from "../missions/mission-links";
+import { type PageMissionLinks } from "../missions/page-mission-links";
 import { type LessonReadiness } from "../session/session-types";
 import { type NextCourse, type NextLevel } from "../session/story/story-next-level";
 
@@ -37,6 +38,7 @@ export type TodayActions = {
   lessonsHref: string;
   missionLinks: MissionLinks;
   mistakesHref: string;
+  pageMission: PageMissionLinks;
   /** A written lesson opens its page at once; any other stop starts first. */
   open: (stop: GoalStop) => StopOpen;
   /** Asks for what's next to be prepared, when nobody is preparing it. */
@@ -75,6 +77,8 @@ type TodayScreenValue = {
   actions: TodayActions;
   buddy: LearnBuddy | null;
   notices: TodayHostNotices;
+  /** Whose Today it is. Null where the host doesn't say. */
+  person: { image: string | null; name: string } | null;
   /** The next lessons are being made ready now; false once that takes too long to wait for. */
   preparing: boolean;
   today: GoalTodayView;

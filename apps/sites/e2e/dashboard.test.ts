@@ -5,6 +5,7 @@ import { waitForFullPrefetch } from "@zoonk/e2e/full-prefetch";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
+import { brandTopicFixture } from "@zoonk/testing/fixtures/products";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { type Account, CURRENT, ELSEWHERE, siteAccount } from "./site-account";
 import { fillRoute, siteRoutes } from "./site-routes";
@@ -28,7 +29,7 @@ async function nameRecords({ answer, organization, problem, product }: Company, 
 
   const learner = await userFixture({ name: words });
 
-  const [document, opening, fix, shelf] = await Promise.all([
+  const [document, opening, fix, topic] = await Promise.all([
     db
       .insert(tables.brandDocuments)
       .values({
@@ -68,11 +69,7 @@ async function nameRecords({ answer, organization, problem, product }: Company, 
       })
       .returning()
       .then(foundRow),
-    db
-      .insert(tables.academyShelves)
-      .values({ organizationId, position: 0 })
-      .returning()
-      .then(foundRow),
+    brandTopicFixture({ organizationId, words: { en: words } }),
     db
       .update(tables.courses)
       .set({ title: words })
@@ -92,6 +89,12 @@ async function nameRecords({ answer, organization, problem, product }: Company, 
       .returning()
       .then(foundRow),
     db
+      .update(tables.products)
+      .set({ name: words })
+      .where(eq(tables.products.id, product.id))
+      .returning()
+      .then(foundRow),
+    db
       .insert(tables.brandPeople)
       .values({ consentedAt: new Date(), organizationId, userId: learner.id })
       .returning()
@@ -99,14 +102,11 @@ async function nameRecords({ answer, organization, problem, product }: Company, 
     subscribeCompany(organizationId),
   ]);
 
-  await db
-    .insert(tables.academyShelfTitles)
-    .values({ language: "en", shelfId: shelf.id, title: words });
-
   const course = foundRow(
     await db
       .insert(tables.courses)
       .values({
+        brandTopicId: topic.id,
         language: "en",
         normalizedTitle: words,
         organizationId,
@@ -127,7 +127,6 @@ async function nameRecords({ answer, organization, problem, product }: Company, 
       plan: [{ does: null, title: words }],
       position: 0,
       productId: product.id,
-      shelfId: shelf.id,
     });
 
   await goalFixture({
@@ -144,6 +143,7 @@ async function nameRecords({ answer, organization, problem, product }: Company, 
     lessonId: first.lesson.id,
     personId: learner.id,
     problemId: problem.id,
+    productId: product.id,
     sourceId: document.id,
   };
 }
@@ -208,7 +208,10 @@ test.describe("someone on the team of two companies", () => {
 
   // A read that isn't in the link's prefetch leaves a skeleton on every press.
   [
-    { links: ["problems", "courses", "sources", "people", "jobs", "settings"], page: "/dashboard" },
+    {
+      links: ["problems", "courses", "products", "sources", "people", "jobs", "settings"],
+      page: "/dashboard",
+    },
     {
       links: [
         "settings/page",

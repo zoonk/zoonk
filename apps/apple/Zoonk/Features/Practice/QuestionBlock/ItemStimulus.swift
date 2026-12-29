@@ -32,7 +32,9 @@ struct ItemSetStimulusView: View {
 private struct SetPlace: View {
   let set: PracticeItemSet
 
-  var body: some View { Chip(label) }
+  var body: some View {
+    if set.count > 1 { Chip(label) }
+  }
 
   private var label: Text {
     let position = set.position + 1

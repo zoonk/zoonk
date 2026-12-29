@@ -13,7 +13,7 @@ import { getExtracted } from "next-intl/server";
 import { CurrentPageLoginLink } from "../components/current-page-login-link";
 import { CompanyDashboardLink } from "./company-links";
 import { LearnGoalMenu } from "./learn-goal-menu";
-import { LearnerSections, SidebarAccount } from "./learn-sidebar-learner";
+import { SidebarAccount, SidebarSections } from "./learn-sidebar-learner";
 import { LearnSidebarFeedback, LearnSidebarSearch } from "./learn-sidebar-links";
 
 async function VisitorAccount() {
@@ -57,7 +57,7 @@ export async function LearnAppSidebar({
 
       <SidebarBody className="gap-4">
         {tabs}
-        <LearnerSections />
+        <SidebarSections />
       </SidebarBody>
 
       <SidebarFooter>

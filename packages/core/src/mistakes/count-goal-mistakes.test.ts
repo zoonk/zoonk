@@ -143,7 +143,7 @@ describe("goal mistake counts", () => {
         .values({ conditions: {}, sectionStartedAt: new Date(), userId: user.id })
         .returning()
         .then(foundRow),
-      itemFixture({ mockOnly: true, skillId }),
+      itemFixture({ heldFor: "mock", skillId }),
     ]);
 
     const attempt = await attemptFixture({

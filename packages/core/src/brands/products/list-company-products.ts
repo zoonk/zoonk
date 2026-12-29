@@ -1,10 +1,11 @@
 import "server-only";
-import { asc, db } from "@zoonk/db";
-import { getProductLines } from "../directory/_utils/page-line";
+import { db } from "@zoonk/db";
+import { productWordsIn } from "../directory/_utils/offered-language";
+import { PRODUCT_ORDER } from "./product-order";
 
 /**
- * Everything a company offers, in its page's order and then the oldest first, each with the line its
- * page says in this language, or null.
+ * Everything a company offers, in its page's order, each with the line its page says in this
+ * language, or null.
  */
 export async function listCompanyProducts({
   language,
@@ -13,25 +14,17 @@ export async function listCompanyProducts({
   language: string;
   organizationId: string;
 }) {
-  const [products, page] = await Promise.all([
-    db.query.products.findMany({
-      columns: { description: true, id: true, imageUrl: true, name: true, slug: true },
-      orderBy: (row) => [asc(row.createdAt), asc(row.id)],
-      where: { archivedAt: { isNull: true }, organizationId },
-    }),
-    db.query.brandPages.findFirst({
-      columns: { productLines: true },
-      where: { language, organizationId },
-    }),
-  ]);
+  const products = await db.query.products.findMany({
+    columns: { description: true, id: true, imageUrl: true, name: true, slug: true },
+    orderBy: PRODUCT_ORDER,
+    where: { archivedAt: { isNull: true }, organizationId },
+    with: { words: productWordsIn(language) },
+  });
 
-  const lines = getProductLines(page);
-  const written = new Map(lines.map(({ line, productId }, place) => [productId, { line, place }]));
-  const placeOf = (id: string) => written.get(id)?.place ?? lines.length;
-
-  return products
-    .map((product) => ({ ...product, line: written.get(product.id)?.line ?? null }))
-    .toSorted((first, second) => placeOf(first.id) - placeOf(second.id));
+  return products.map(({ words: [words], ...product }) => ({
+    ...product,
+    line: words?.line ?? null,
+  }));
 }
 
 export type CompanyProduct = Awaited<ReturnType<typeof listCompanyProducts>>[number];

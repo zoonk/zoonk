@@ -1,14 +1,13 @@
 import { ColumnScreen } from "@/components/public/column-screen";
 import { type CliLoginAccess } from "@zoonk/core/staff/decide-cli-login";
 import { getSession } from "@zoonk/core/users/get-session";
+import { UserAvatar } from "@zoonk/learner-web/components/account/user-avatar";
 import { LearnerDocumentLink } from "@zoonk/learner-web/components/learner-document-link";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
-import { Avatar, AvatarFallback, AvatarImage } from "@zoonk/ui/components/avatar";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { EmailAddress } from "@zoonk/ui/components/email-address";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { firstCharacter } from "@zoonk/ui/lib/first-character";
 import { ArrowRightIcon, UserRoundIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -88,15 +87,6 @@ function CliLoginSkeleton() {
   );
 }
 
-function AccountAvatar({ image, name }: { image?: string | null; name: string }) {
-  return (
-    <Avatar className="size-full text-2xl">
-      <AvatarImage src={image || undefined} />
-      <AvatarFallback>{firstCharacter(name).toUpperCase()}</AvatarFallback>
-    </Avatar>
-  );
-}
-
 async function CliLoginBody({ searchParams }: Pick<Props, "searchParams">) {
   const t = await getExtracted();
 
@@ -146,7 +136,7 @@ async function CliLoginBody({ searchParams }: Pick<Props, "searchParams">) {
     <>
       <LoginHeader
         access={access}
-        account={<AccountAvatar image={image} name={name || email} />}
+        account={<UserAvatar image={image} name={name || email} />}
         code={userCode}
         email={
           <p>

@@ -298,15 +298,15 @@ describe("Company boundaries", () => {
     account.mockResolvedValue({ session: { id: randomUUID() }, user });
 
     await db
-      .insert(tables.brandDomains)
+      .insert(tables.siteDomains)
       .values({ challenge: randomUUID(), hostname, organizationId });
 
     await expect(getSite(hostname)).resolves.toBeNull();
 
     await db
-      .update(tables.brandDomains)
+      .update(tables.siteDomains)
       .set({ verifiedAt: new Date() })
-      .where(eq(tables.brandDomains.organizationId, organizationId));
+      .where(eq(tables.siteDomains.organizationId, organizationId));
 
     await expect(getSite(hostname)).resolves.toBeNull();
 

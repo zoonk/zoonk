@@ -25,6 +25,7 @@ import {
 } from "../../library/sources/goal-upload-request";
 import { listGoalChangeNotices } from "../../library/sources/source-change-notices";
 import { loadOnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-view";
+import { loadPageMission } from "../../people/mission/load-page-mission";
 import { countLessonProgress } from "../../plans/_utils/work-progress";
 import { readPathItems } from "../../plans/path/path-items";
 import { isPathLesson, listPathBlocks } from "../../plans/path/path-stages";
@@ -164,10 +165,11 @@ async function readAdmittedToday({
     return { goal: { displayName, id, kind, title }, status: "preparing", userId };
   }
 
-  const [lessonStatus, onboardingMissions, dailyMissionsTomorrow] = await Promise.all([
+  const [lessonStatus, onboardingMissions, dailyMissionsTomorrow, pageMission] = await Promise.all([
     loadLessonStatus(next),
     loadOnboardingMissionsView({ goalId: id, stops: next, userId }),
     endedOnboardingToday({ goal, now }),
+    loadPageMission({ now, userId }),
   ]);
 
   const { practice, ...shown } = notices;
@@ -187,6 +189,7 @@ async function readAdmittedToday({
       next,
       notice: pickGoalTodayNotice({ ...shown, focusTest, practice }),
       onboardingMissions,
+      pageMission,
       progress,
       userId,
       week,

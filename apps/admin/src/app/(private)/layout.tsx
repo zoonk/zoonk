@@ -24,6 +24,7 @@ export default function PrivateLayout({ children }: LayoutProps<"/">) {
     disputedRecordings: count("disputedRecordings"),
     feedback: count("feedback"),
     pageDisputes: count("pageDisputes"),
+    reports: count("reports"),
     sourceChanges: count("sourceChanges"),
   };
 

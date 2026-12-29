@@ -25,6 +25,8 @@ const REASONS: Record<string, string> = {
   "core/data DraftStore.launch(block)": "The store's own work on its scope, from other stores.",
   "core/data MindMapStore.watchReads(arrived)":
     "MindMapViewModel's own listener on its maps' state, held by the view model, never a frame.",
+  "core/data OwnPageStore.change(edit)":
+    "What the page looks like with the change, worked out from the page alone: a transformation, never a screen's callback.",
   "core/data PasskeyStore.askToSignIn(host)":
     "The view model's own window holder, asked for when the passkey prompt opens; no frame passes it.",
   "core/data PasskeyStore.carryOn(host)":
@@ -41,6 +43,8 @@ const REASONS: Record<string, string> = {
     "PlanStore's own pause, awaited on the view model's scope; it sets only the view model's state, never a frame.",
   "feature/onboarding StartGoalViewModel.settle(explanation)":
     "Called in the same frame, before anything suspends: it builds the goal's input.",
+  "feature/people OwnPageViewModel.change(edit)":
+    "What the page looks like with the change, handed to the store as it is.",
 };
 
 const ROOT = path.join(import.meta.dirname, "..");

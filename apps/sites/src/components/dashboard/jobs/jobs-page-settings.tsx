@@ -2,13 +2,13 @@
 
 import { saveJobsPageAction } from "@/lib/dashboard/job-actions";
 import { type CompanyJobs } from "@zoonk/core/brands/openings/list-company-jobs";
+import { ConfirmDialog } from "@zoonk/learner-web/components/confirm-dialog";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { Button } from "@zoonk/ui/components/button";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { useExtracted } from "next-intl";
 import { useState, useTransition } from "react";
-import { ConfirmDialog } from "../confirm-dialog";
 import { JobsPageForm } from "./jobs-page-form";
 
 function StopReading({ onStopped }: { onStopped: () => void }) {
@@ -35,7 +35,12 @@ function StopReading({ onStopped }: { onStopped: () => void }) {
 
   return (
     <>
-      <Button className="self-start" onClick={() => setOpen(true)} variant="outline">
+      <Button
+        aria-haspopup="dialog"
+        className="self-start"
+        onClick={() => setOpen(true)}
+        variant="outline"
+      >
         {label}
       </Button>
       <ConfirmDialog

@@ -10,6 +10,7 @@ import {
 } from "@zoonk/db";
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { lockBrandProducts } from "../../../library/products/brand-lock";
+import { type OpeningFacts } from "./opening-facts";
 
 export function getPostingKeys(organizationId: string): string {
   return `brand-opening:${organizationId}:`;
@@ -30,10 +31,12 @@ export async function createOpening(
   tx: TransactionClient,
   {
     organizationId,
+    facts,
     posting: { place, title },
     source,
     url,
   }: {
+    facts: OpeningFacts;
     organizationId: string;
     posting: { place: string | null; title: string };
     source: Pick<Source, "contentHash" | "id">;
@@ -48,6 +51,7 @@ export async function createOpening(
   return tx
     .insert(tables.brandOpenings)
     .values({
+      ...facts,
       applyUrl: url,
       organizationId,
       place,
@@ -74,7 +78,9 @@ export async function writeUneditedOpening(
     data,
     id,
   }: {
-    data: Partial<Pick<BrandOpening, "applicantsKnow" | "place" | "status" | "title">>;
+    data: Partial<
+      OpeningFacts & Pick<BrandOpening, "applicantsKnow" | "place" | "status" | "title">
+    >;
     id: string;
   },
 ): Promise<void> {

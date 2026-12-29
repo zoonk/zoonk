@@ -1,7 +1,7 @@
-import { CompanyPage } from "@/components/company-page";
-import { JobList } from "@/components/job-list";
 import { getPublicPageMetadata } from "@/lib/public-page-metadata";
 import { getCompanySite, readSitePage } from "@/lib/site";
+import { JobRows } from "@zoonk/learner-web/company/job-rows";
+import { CompanyPageMain, CompanyPageTitle } from "@zoonk/ui/patterns/company-page/company-page";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -21,9 +21,10 @@ async function Jobs() {
   }
 
   return (
-    <CompanyPage list title={t("Jobs")}>
-      <JobList jobs={jobs} />
-    </CompanyPage>
+    <CompanyPageMain>
+      <CompanyPageTitle>{t("Jobs")}</CompanyPageTitle>
+      <JobRows home="" jobs={jobs} />
+    </CompanyPageMain>
   );
 }
 

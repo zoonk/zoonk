@@ -1,5 +1,7 @@
 import { defineRelations } from "drizzle-orm";
-import * as tables from "./index";
+import * as schema from "./index";
+
+const { academyShelfTitles: _shelfTitles, academyShelves: _shelves, ...tables } = schema;
 
 export const relations = defineRelations(tables, (r) => ({
   academyCourses: {
@@ -10,29 +12,9 @@ export const relations = defineRelations(tables, (r) => ({
       to: r.academyCourses.courseId,
     }),
     product: r.one.products({ from: r.academyCourses.productId, to: r.products.id }),
-    shelf: r.one.academyShelves({ from: r.academyCourses.shelfId, to: r.academyShelves.id }),
     translations: r.many.academyCourses({
       from: r.academyCourses.courseId,
       to: r.academyCourses.originalId,
-    }),
-  },
-  academyShelfTitles: {
-    shelf: r.one.academyShelves({
-      from: r.academyShelfTitles.shelfId,
-      optional: false,
-      to: r.academyShelves.id,
-    }),
-  },
-  academyShelves: {
-    courses: r.many.academyCourses({ from: r.academyShelves.id, to: r.academyCourses.shelfId }),
-    organization: r.one.organizations({
-      from: r.academyShelves.organizationId,
-      optional: false,
-      to: r.organizations.id,
-    }),
-    titles: r.many.academyShelfTitles({
-      from: r.academyShelves.id,
-      to: r.academyShelfTitles.shelfId,
     }),
   },
   academyWrites: {
@@ -77,11 +59,26 @@ export const relations = defineRelations(tables, (r) => ({
     studySession: r.one.studySessions({ from: r.attempts.studySessionId, to: r.studySessions.id }),
     user: r.one.users({ from: r.attempts.userId, optional: false, to: r.users.id }),
   },
+  blocks: {
+    blocked: r.one.users({
+      alias: "blocked",
+      from: r.blocks.blockedId,
+      optional: false,
+      to: r.users.id,
+    }),
+    user: r.one.users({ alias: "blocker", from: r.blocks.userId, optional: false, to: r.users.id }),
+  },
   brandBillNotices: {
     period: r.one.brandPeriods({
       from: r.brandBillNotices.periodId,
       optional: false,
       to: r.brandPeriods.id,
+    }),
+  },
+  brandLookups: {
+    organization: r.one.organizations({
+      from: r.brandLookups.organizationId,
+      to: r.organizations.id,
     }),
   },
   brandCharges: {
@@ -124,13 +121,6 @@ export const relations = defineRelations(tables, (r) => ({
       to: r.brandDocumentSources.documentId,
     }),
   },
-  brandDomains: {
-    organization: r.one.organizations({
-      from: r.brandDomains.organizationId,
-      optional: false,
-      to: r.organizations.id,
-    }),
-  },
   brandGuestSpendDays: {
     organization: r.one.organizations({
       from: r.brandGuestSpendDays.organizationId,
@@ -159,6 +149,7 @@ export const relations = defineRelations(tables, (r) => ({
       from: r.brandHandovers.id,
       to: r.brandHandoverAgreements.handoverId,
     }),
+    follows: r.many.follows({ from: r.brandHandovers.id, to: r.follows.handoverId }),
     hidden: r.one.organizations({
       from: r.brandHandovers.hiddenId,
       optional: false,
@@ -185,11 +176,18 @@ export const relations = defineRelations(tables, (r) => ({
   brandOpenings: {
     course: r.one.courses({ from: r.brandOpenings.courseId, to: r.courses.id }),
     goals: r.many.goals({ from: r.brandOpenings.id, to: r.goals.brandOpeningId }),
+    /** Without the ones the company took out, which nobody reads and no model is asked about. */
+    lines: r.many.openingLines({
+      from: r.brandOpenings.id,
+      to: r.openingLines.openingId,
+      where: { position: { isNotNull: true } },
+    }),
     organization: r.one.organizations({
       from: r.brandOpenings.organizationId,
       optional: false,
       to: r.organizations.id,
     }),
+    products: r.many.openingProducts({ from: r.brandOpenings.id, to: r.openingProducts.openingId }),
     source: r.one.sources({ from: r.brandOpenings.sourceId, to: r.sources.id }),
   },
   brandPages: {
@@ -272,9 +270,30 @@ export const relations = defineRelations(tables, (r) => ({
       to: r.organizations.id,
     }),
   },
+  brandTopicWords: {
+    topic: r.one.brandTopics({
+      from: r.brandTopicWords.topicId,
+      optional: false,
+      to: r.brandTopics.id,
+    }),
+  },
+  brandTopics: {
+    courses: r.many.courses({ from: r.brandTopics.id, to: r.courses.brandTopicId }),
+    organization: r.one.organizations({
+      from: r.brandTopics.organizationId,
+      optional: false,
+      to: r.organizations.id,
+    }),
+    uses: r.many.productUses({ from: r.brandTopics.id, to: r.productUses.topicId }),
+    words: r.many.brandTopicWords({ from: r.brandTopics.id, to: r.brandTopicWords.topicId }),
+  },
   certificates: {
     course: r.one.courses({ from: r.certificates.courseId, to: r.courses.id }),
     goal: r.one.goals({ from: r.certificates.goalId, to: r.goals.id }),
+    profileSkills: r.many.profileSkills({
+      from: r.certificates.id,
+      to: r.profileSkills.certificateId,
+    }),
     user: r.one.users({ from: r.certificates.userId, optional: false, to: r.users.id }),
   },
   chapterLessons: {
@@ -374,6 +393,7 @@ export const relations = defineRelations(tables, (r) => ({
     academyCourse: r.one.academyCourses({ from: r.courses.id, to: r.academyCourses.courseId }),
     brandOpenings: r.many.brandOpenings({ from: r.courses.id, to: r.brandOpenings.courseId }),
     brandProblems: r.many.brandProblems({ from: r.courses.id, to: r.brandProblems.courseId }),
+    brandTopic: r.one.brandTopics({ from: r.courses.brandTopicId, to: r.brandTopics.id }),
     categories: r.many.courseCategories({ from: r.courses.id, to: r.courseCategories.courseId }),
     certificates: r.many.certificates({ from: r.courses.id, to: r.certificates.courseId }),
     courseChapters: r.many.courseChapters({ from: r.courses.id, to: r.courseChapters.courseId }),
@@ -487,6 +507,18 @@ export const relations = defineRelations(tables, (r) => ({
     user: r.one.users({ from: r.feedback.userId, to: r.users.id }),
   },
   followUps: { user: r.one.users({ from: r.followUps.userId, optional: false, to: r.users.id }) },
+  follows: {
+    handover: r.one.brandHandovers({ from: r.follows.handoverId, to: r.brandHandovers.id }),
+    organization: r.one.organizations({ from: r.follows.organizationId, to: r.organizations.id }),
+    person: r.one.users({ alias: "followedPerson", from: r.follows.personId, to: r.users.id }),
+    product: r.one.products({ from: r.follows.productId, to: r.products.id }),
+    user: r.one.users({
+      alias: "follower",
+      from: r.follows.userId,
+      optional: false,
+      to: r.users.id,
+    }),
+  },
   goalSources: {
     goal: r.one.goals({ from: r.goalSources.goalId, optional: false, to: r.goals.id }),
     source: r.one.sources({ from: r.goalSources.sourceId, optional: false, to: r.sources.id }),
@@ -560,6 +592,10 @@ export const relations = defineRelations(tables, (r) => ({
       to: r.users.id,
     }),
   },
+  interests: {
+    product: r.one.products({ from: r.interests.productId, to: r.products.id }),
+    user: r.one.users({ from: r.interests.userId, optional: false, to: r.users.id }),
+  },
   invitations: {
     organization: r.one.organizations({
       from: r.invitations.organizationId,
@@ -603,6 +639,10 @@ export const relations = defineRelations(tables, (r) => ({
     steps: r.many.steps({ from: r.items.id, to: r.steps.itemId }),
   },
   languageConversations: {
+    skillTest: r.one.skillTests({
+      from: r.languageConversations.id,
+      to: r.skillTests.conversationId,
+    }),
     chapter: r.one.chapters({ from: r.languageConversations.chapterId, to: r.chapters.id }),
     goal: r.one.goals({ from: r.languageConversations.goalId, to: r.goals.id }),
     memoryFact: r.one.memoryFacts({
@@ -948,10 +988,46 @@ export const relations = defineRelations(tables, (r) => ({
   onboardingMissions: {
     user: r.one.users({ from: r.onboardingMissions.userId, optional: false, to: r.users.id }),
   },
+  openingLineSkills: {
+    line: r.one.openingLines({
+      from: r.openingLineSkills.lineId,
+      optional: false,
+      to: r.openingLines.id,
+    }),
+    skill: r.one.skills({ from: r.openingLineSkills.skillId, optional: false, to: r.skills.id }),
+  },
+  openingLineWords: {
+    line: r.one.openingLines({
+      from: r.openingLineWords.lineId,
+      optional: false,
+      to: r.openingLines.id,
+    }),
+  },
+  openingLines: {
+    opening: r.one.brandOpenings({
+      from: r.openingLines.openingId,
+      optional: false,
+      to: r.brandOpenings.id,
+    }),
+    skills: r.many.openingLineSkills({ from: r.openingLines.id, to: r.openingLineSkills.lineId }),
+    words: r.many.openingLineWords({ from: r.openingLines.id, to: r.openingLineWords.lineId }),
+  },
+  openingProducts: {
+    opening: r.one.brandOpenings({
+      from: r.openingProducts.openingId,
+      optional: false,
+      to: r.brandOpenings.id,
+    }),
+    product: r.one.products({
+      from: r.openingProducts.productId,
+      optional: false,
+      to: r.products.id,
+    }),
+  },
   organizations: {
-    academyShelves: r.many.academyShelves({
+    brandLookups: r.many.brandLookups({
       from: r.organizations.id,
-      to: r.academyShelves.organizationId,
+      to: r.brandLookups.organizationId,
     }),
     brandClaims: r.many.brandClaimDisputes({
       from: r.organizations.id,
@@ -960,10 +1036,6 @@ export const relations = defineRelations(tables, (r) => ({
     brandDocuments: r.many.brandDocuments({
       from: r.organizations.id,
       to: r.brandDocuments.organizationId,
-    }),
-    brandDomain: r.one.brandDomains({
-      from: r.organizations.id,
-      to: r.brandDomains.organizationId,
     }),
     brandGuestSpend: r.many.brandGuestSpendDays({
       from: r.organizations.id,
@@ -988,8 +1060,10 @@ export const relations = defineRelations(tables, (r) => ({
       to: r.brandProblems.organizationId,
     }),
     brandSite: r.one.brandSites({ from: r.organizations.id, to: r.brandSites.organizationId }),
+    brandTopics: r.many.brandTopics({ from: r.organizations.id, to: r.brandTopics.organizationId }),
     chapters: r.many.chapters({ from: r.organizations.id, to: r.chapters.organizationId }),
     courses: r.many.courses({ from: r.organizations.id, to: r.courses.organizationId }),
+    follows: r.many.follows({ from: r.organizations.id, to: r.follows.organizationId }),
     goals: r.many.goals({ from: r.organizations.id, to: r.goals.organizationId }),
     hiddenFrom: r.one.brandHandovers({ from: r.organizations.id, to: r.brandHandovers.hiddenId }),
     invitations: r.many.invitations({ from: r.organizations.id, to: r.invitations.organizationId }),
@@ -1006,16 +1080,24 @@ export const relations = defineRelations(tables, (r) => ({
       to: r.brandPastAddresses.organizationId,
     }),
     products: r.many.products({ from: r.organizations.id, to: r.products.organizationId }),
+    profileRoles: r.many.profileRoles({
+      from: r.organizations.id,
+      to: r.profileRoles.organizationId,
+    }),
+    reports: r.many.reports({ from: r.organizations.id, to: r.reports.organizationId }),
     sentences: r.many.sentences({ from: r.organizations.id, to: r.sentences.organizationId }),
+    siteDomain: r.one.siteDomains({ from: r.organizations.id, to: r.siteDomains.organizationId }),
     skills: r.many.skills({ from: r.organizations.id, to: r.skills.organizationId }),
     sources: r.many.sources({ from: r.organizations.id, to: r.sources.organizationId }),
     words: r.many.words({ from: r.organizations.id, to: r.words.organizationId }),
   },
+  pageChecks: { user: r.one.users({ from: r.pageChecks.userId, optional: false, to: r.users.id }) },
   pageRequests: {
     course: r.one.courses({ from: r.pageRequests.courseId, to: r.courses.id }),
     requestedBy: r.one.users({ from: r.pageRequests.requestedById, to: r.users.id }),
   },
   passkeys: { user: r.one.users({ from: r.passkeys.userId, optional: false, to: r.users.id }) },
+  pastUsernames: { user: r.one.users({ from: r.pastUsernames.userId, to: r.users.id }) },
   planChangeSnapshots: {
     change: r.one.planChanges({
       from: r.planChangeSnapshots.changeId,
@@ -1055,6 +1137,28 @@ export const relations = defineRelations(tables, (r) => ({
     }),
     source: r.one.sources({ from: r.productReleases.sourceId, to: r.sources.id }),
   },
+  productUseWords: {
+    use: r.one.productUses({
+      from: r.productUseWords.useId,
+      optional: false,
+      to: r.productUses.id,
+    }),
+  },
+  productUses: {
+    product: r.one.products({ from: r.productUses.productId, optional: false, to: r.products.id }),
+    topic: r.one.brandTopics({ from: r.productUses.topicId, to: r.brandTopics.id }),
+    words: r.many.productUseWords({ from: r.productUses.id, to: r.productUseWords.useId }),
+  },
+  productWords: {
+    product: r.one.products({ from: r.productWords.productId, optional: false, to: r.products.id }),
+  },
+  postingWork: {
+    organization: r.one.organizations({
+      from: r.postingWork.organizationId,
+      optional: false,
+      to: r.organizations.id,
+    }),
+  },
   products: {
     academyCourses: r.many.academyCourses({ from: r.products.id, to: r.academyCourses.productId }),
     academyWrites: r.many.academyWrites({ from: r.products.id, to: r.academyWrites.productId }),
@@ -1064,7 +1168,10 @@ export const relations = defineRelations(tables, (r) => ({
     }),
     courses: r.many.courses({ from: r.products.id, to: r.courses.productId }),
     docsSource: r.one.sources({ from: r.products.docsSourceId, to: r.sources.id }),
+    follows: r.many.follows({ from: r.products.id, to: r.follows.productId }),
     goals: r.many.goals({ from: r.products.id, to: r.goals.productId }),
+    interests: r.many.interests({ from: r.products.id, to: r.interests.productId }),
+    openings: r.many.openingProducts({ from: r.products.id, to: r.openingProducts.productId }),
     organization: r.one.organizations({
       from: r.products.organizationId,
       optional: false,
@@ -1072,19 +1179,75 @@ export const relations = defineRelations(tables, (r) => ({
     }),
     releases: r.many.productReleases({ from: r.products.id, to: r.productReleases.productId }),
     releasesSource: r.one.sources({ from: r.products.releasesSourceId, to: r.sources.id }),
+    uses: r.many.productUses({ from: r.products.id, to: r.productUses.productId }),
     websiteDocument: r.one.brandDocuments({
       from: r.products.websiteDocumentId,
       to: r.brandDocuments.id,
     }),
     websiteSource: r.one.sources({ from: r.products.websiteSourceId, to: r.sources.id }),
+    words: r.many.productWords({ from: r.products.id, to: r.productWords.productId }),
   },
   profileAnswers: {
     user: r.one.users({ from: r.profileAnswers.userId, optional: false, to: r.users.id }),
+  },
+  profileLinks: {
+    user: r.one.users({ from: r.profileLinks.userId, optional: false, to: r.users.id }),
+  },
+  profileRoles: {
+    confirmedBy: r.one.users({
+      alias: "confirmedRole",
+      from: r.profileRoles.confirmedById,
+      to: r.users.id,
+    }),
+    organization: r.one.organizations({
+      from: r.profileRoles.organizationId,
+      to: r.organizations.id,
+    }),
+    projects: r.many.projects({ from: r.profileRoles.id, to: r.projects.roleId }),
+    skillUses: r.many.profileSkillUses({ from: r.profileRoles.id, to: r.profileSkillUses.roleId }),
+    user: r.one.users({
+      alias: "ownRole",
+      from: r.profileRoles.userId,
+      optional: false,
+      to: r.users.id,
+    }),
+  },
+  profileSkillUses: {
+    project: r.one.projects({ from: r.profileSkillUses.projectId, to: r.projects.id }),
+    role: r.one.profileRoles({ from: r.profileSkillUses.roleId, to: r.profileRoles.id }),
+    skill: r.one.profileSkills({
+      from: r.profileSkillUses.skillId,
+      optional: false,
+      to: r.profileSkills.id,
+    }),
+  },
+  profileSkills: {
+    certificate: r.one.certificates({ from: r.profileSkills.certificateId, to: r.certificates.id }),
+    user: r.one.users({ from: r.profileSkills.userId, optional: false, to: r.users.id }),
+    uses: r.many.profileSkillUses({ from: r.profileSkills.id, to: r.profileSkillUses.skillId }),
+  },
+  profiles: { user: r.one.users({ from: r.profiles.userId, optional: false, to: r.users.id }) },
+  projects: {
+    reports: r.many.reports({ from: r.projects.id, to: r.reports.projectId }),
+    role: r.one.profileRoles({ from: r.projects.roleId, to: r.profileRoles.id }),
+    skillUses: r.many.profileSkillUses({ from: r.projects.id, to: r.profileSkillUses.projectId }),
+    user: r.one.users({ from: r.projects.userId, optional: false, to: r.users.id }),
   },
   pronunciationReviews: {
     sentence: r.one.sentences({ from: r.pronunciationReviews.sentenceId, to: r.sentences.id }),
     user: r.one.users({ from: r.pronunciationReviews.userId, optional: false, to: r.users.id }),
     word: r.one.words({ from: r.pronunciationReviews.wordId, optional: false, to: r.words.id }),
+  },
+  reports: {
+    organization: r.one.organizations({ from: r.reports.organizationId, to: r.organizations.id }),
+    person: r.one.users({ alias: "reportedPerson", from: r.reports.personId, to: r.users.id }),
+    project: r.one.projects({ from: r.reports.projectId, to: r.projects.id }),
+    reporter: r.one.users({ alias: "reporter", from: r.reports.reporterId, to: r.users.id }),
+    resolvedBy: r.one.users({
+      alias: "reportResolver",
+      from: r.reports.resolvedById,
+      to: r.users.id,
+    }),
   },
   restoreKeys: {
     session: r.one.sessions({ from: r.restoreKeys.sessionId, optional: false, to: r.sessions.id }),
@@ -1131,6 +1294,13 @@ export const relations = defineRelations(tables, (r) => ({
     item: r.one.items({ from: r.sharedGrades.itemId, to: r.items.id }),
     step: r.one.steps({ from: r.sharedGrades.stepId, to: r.steps.id }),
   },
+  siteDomains: {
+    organization: r.one.organizations({
+      from: r.siteDomains.organizationId,
+      to: r.organizations.id,
+    }),
+    user: r.one.users({ from: r.siteDomains.userId, to: r.users.id }),
+  },
   skillOutlineAsks: {
     goal: r.one.goals({ from: r.skillOutlineAsks.goalId, optional: false, to: r.goals.id }),
   },
@@ -1155,6 +1325,7 @@ export const relations = defineRelations(tables, (r) => ({
     mergedInto: r.one.skills({ from: r.skills.mergedIntoId, to: r.skills.id }),
     mergedSkills: r.many.skills({ from: r.skills.id, to: r.skills.mergedIntoId }),
     mistakes: r.many.mistakes({ from: r.skills.id, to: r.mistakes.skillId }),
+    openingLines: r.many.openingLineSkills({ from: r.skills.id, to: r.openingLineSkills.skillId }),
     organization: r.one.organizations({ from: r.skills.organizationId, to: r.organizations.id }),
     owner: r.one.users({ from: r.skills.ownerId, to: r.users.id }),
     planItems: r.many.planItems({ from: r.skills.id, to: r.planItems.skillId }),
@@ -1322,6 +1493,13 @@ export const relations = defineRelations(tables, (r) => ({
     saying: r.one.learnerSayings({ from: r.teachingChanges.sayingId, to: r.learnerSayings.id }),
     user: r.one.users({ from: r.teachingChanges.userId, optional: false, to: r.users.id }),
   },
+  skillTests: {
+    user: r.one.users({ from: r.skillTests.userId, optional: false, to: r.users.id }),
+    conversation: r.one.languageConversations({
+      from: r.skillTests.conversationId,
+      to: r.languageConversations.id,
+    }),
+  },
   testOuts: {
     goal: r.one.goals({ from: r.testOuts.goalId, optional: false, to: r.goals.id }),
     user: r.one.users({ from: r.testOuts.userId, optional: false, to: r.users.id }),
@@ -1355,6 +1533,8 @@ export const relations = defineRelations(tables, (r) => ({
     accounts: r.many.accounts({ from: r.users.id, to: r.accounts.userId }),
     aiCalls: r.many.aiCalls({ from: r.users.id, to: r.aiCalls.userId }),
     attempts: r.many.attempts({ from: r.users.id, to: r.attempts.userId }),
+    blocked: r.many.blocks({ alias: "blocker", from: r.users.id, to: r.blocks.userId }),
+    blockedBy: r.many.blocks({ alias: "blocked", from: r.users.id, to: r.blocks.blockedId }),
     brandAgreements: r.many.brandHandoverAgreements({
       from: r.users.id,
       to: r.brandHandoverAgreements.userId,
@@ -1367,12 +1547,23 @@ export const relations = defineRelations(tables, (r) => ({
     brandPeople: r.many.brandPeople({ from: r.users.id, to: r.brandPeople.userId }),
     certificates: r.many.certificates({ from: r.users.id, to: r.certificates.userId }),
     codeRuns: r.many.codeRuns({ from: r.users.id, to: r.codeRuns.userId }),
+    confirmedRoles: r.many.profileRoles({
+      alias: "confirmedRole",
+      from: r.users.id,
+      to: r.profileRoles.confirmedById,
+    }),
     dailyProgress: r.many.dailyProgress({ from: r.users.id, to: r.dailyProgress.userId }),
     decidedContentFixes: r.many.contentFixes({ from: r.users.id, to: r.contentFixes.deciderId }),
     evaluationRuns: r.many.evaluationRuns({ from: r.users.id, to: r.evaluationRuns.userId }),
     examResults: r.many.examResults({ from: r.users.id, to: r.examResults.userId }),
     feedback: r.many.feedback({ from: r.users.id, to: r.feedback.userId }),
     followUps: r.many.followUps({ from: r.users.id, to: r.followUps.userId }),
+    followers: r.many.follows({
+      alias: "followedPerson",
+      from: r.users.id,
+      to: r.follows.personId,
+    }),
+    follows: r.many.follows({ alias: "follower", from: r.users.id, to: r.follows.userId }),
     goalUnderstandings: r.many.goalUnderstandings({
       from: r.users.id,
       to: r.goalUnderstandings.userId,
@@ -1382,6 +1573,7 @@ export const relations = defineRelations(tables, (r) => ({
       from: r.users.id,
       to: r.instrumentWaitlistEntries.userId,
     }),
+    interests: r.many.interests({ from: r.users.id, to: r.interests.userId }),
     invitations: r.many.invitations({ from: r.users.id, to: r.invitations.inviterId }),
     labeledSpokenTakes: r.many.spokenTakes({ from: r.users.id, to: r.spokenTakes.labeledById }),
     languageConversations: r.many.languageConversations({
@@ -1454,9 +1646,20 @@ export const relations = defineRelations(tables, (r) => ({
     ownedMediaAssets: r.many.mediaAssets({ from: r.users.id, to: r.mediaAssets.ownerId }),
     ownedSkills: r.many.skills({ from: r.users.id, to: r.skills.ownerId }),
     ownedSources: r.many.sources({ from: r.users.id, to: r.sources.ownerId }),
+    pageChecks: r.many.pageChecks({ from: r.users.id, to: r.pageChecks.userId }),
     passkeys: r.many.passkeys({ from: r.users.id, to: r.passkeys.userId }),
+    pastUsernames: r.many.pastUsernames({ from: r.users.id, to: r.pastUsernames.userId }),
+    profile: r.one.profiles({ from: r.users.id, to: r.profiles.userId }),
     profileAnswers: r.many.profileAnswers({ from: r.users.id, to: r.profileAnswers.userId }),
+    profileLinks: r.many.profileLinks({ from: r.users.id, to: r.profileLinks.userId }),
+    profileRoles: r.many.profileRoles({
+      alias: "ownRole",
+      from: r.users.id,
+      to: r.profileRoles.userId,
+    }),
+    profileSkills: r.many.profileSkills({ from: r.users.id, to: r.profileSkills.userId }),
     progress: r.one.userProgress({ from: r.users.id, to: r.userProgress.userId }),
+    projects: r.many.projects({ from: r.users.id, to: r.projects.userId }),
     pronunciationReviews: r.many.pronunciationReviews({
       from: r.users.id,
       to: r.pronunciationReviews.userId,
@@ -1470,8 +1673,15 @@ export const relations = defineRelations(tables, (r) => ({
       from: r.users.id,
       to: r.lessonQuestionThreads.userId,
     }),
+    reports: r.many.reports({ alias: "reportedPerson", from: r.users.id, to: r.reports.personId }),
+    resolvedReports: r.many.reports({
+      alias: "reportResolver",
+      from: r.users.id,
+      to: r.reports.resolvedById,
+    }),
     savedLessons: r.many.savedLessons({ from: r.users.id, to: r.savedLessons.userId }),
     savedMindMaps: r.many.savedMindMaps({ from: r.users.id, to: r.savedMindMaps.userId }),
+    sentReports: r.many.reports({ alias: "reporter", from: r.users.id, to: r.reports.reporterId }),
     sessions: r.many.sessions({ from: r.users.id, to: r.sessions.userId }),
     settledBrandClaims: r.many.brandClaimDisputes({
       from: r.users.id,
@@ -1483,8 +1693,10 @@ export const relations = defineRelations(tables, (r) => ({
     stepExampleLines: r.many.stepExampleLines({ from: r.users.id, to: r.stepExampleLines.userId }),
     studyReminder: r.one.studyReminders({ from: r.users.id, to: r.studyReminders.userId }),
     studySessions: r.many.studySessions({ from: r.users.id, to: r.studySessions.userId }),
+    siteDomain: r.one.siteDomains({ from: r.users.id, to: r.siteDomains.userId }),
     subscriptions: r.many.subscriptions({ from: r.users.id, to: r.subscriptions.userId }),
     teachingChanges: r.many.teachingChanges({ from: r.users.id, to: r.teachingChanges.userId }),
+    skillTests: r.many.skillTests({ from: r.users.id, to: r.skillTests.userId }),
     testOuts: r.many.testOuts({ from: r.users.id, to: r.testOuts.userId }),
     usageRecords: r.many.usageRecords({ from: r.users.id, to: r.usageRecords.userId }),
     wordMeaningReviews: r.many.wordMeaningReviews({

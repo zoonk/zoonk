@@ -206,11 +206,13 @@ function getExam(role: NonNullable<ReturnType<typeof toLiveRole>>) {
 /** Null when the conversation can't be called; otherwise builds its call, new or continued. */
 export function getLiveCallBuilder({
   delegates = false,
+  isSkillTest = false,
   learnerNote,
   readingScript = null,
   row,
 }: {
   delegates?: boolean;
+  isSkillTest?: boolean;
   learnerNote?: string;
   readingScript?: ReadingScript | null;
   row: Pick<
@@ -239,6 +241,7 @@ export function getLiveCallBuilder({
   const params = {
     ...role,
     delegates,
+    isSkillTest,
     learnerLanguage: row.language,
     learnerNote,
     level: row.level,

@@ -21,6 +21,12 @@ const toggleVariants = cva(
   },
 );
 
+/** A choice that's a page of its own: a link that looks as pressed on the page it opens. */
+export const TOGGLE_LINK_CLASS = cn(
+  toggleVariants({ variant: "outline" }),
+  "group/busy aria-[current=page]:bg-selected-tint aria-[current=page]:text-foreground aria-[current=page]:hover:bg-selected-tint contrast-more:aria-[current=page]:border-input data-held:bg-selected-tint data-held:text-foreground has-data-link-pending:bg-selected-tint shrink-0 aria-[current=page]:border-transparent",
+);
+
 /**
  * Base UI's Toggle has no `focusableWhenDisabled`, so it's added here to match Button. A press made
  * before the page hydrates draws the state it asks for, its label under the spinner until the press

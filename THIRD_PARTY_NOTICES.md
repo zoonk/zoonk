@@ -2,7 +2,7 @@
 
 ## Brand icons
 
-Most brand icon paths in `packages/ui/src/components/brand-icons.tsx` are adapted from Simple Icons 16.21.0, which is released under CC0 1.0. Brand names and logos remain subject to their owners' trademark and usage guidelines. Source: https://github.com/simple-icons/simple-icons
+Most brand icon paths in `packages/ui/src/components/brand-icons.tsx` and `packages/ui/src/components/social-icons.tsx` are adapted from Simple Icons 16.21.0, which is released under CC0 1.0. Brand names and logos remain subject to their owners' trademark and usage guidelines. Source: https://github.com/simple-icons/simple-icons
 
 The LinkedIn path is adapted from Font Awesome Free 7.3.0, copyright Fonticons, Inc., and licensed under CC BY 4.0. Source: https://github.com/FortAwesome/Font-Awesome
 

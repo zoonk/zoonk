@@ -46,5 +46,7 @@
   "teamInvitationAction": "Join the team",
   "teamInvitationExpiry": "This invitation works for 7 days.",
   "teamInvitationIntro": "{inviter} invited you to work on {company}’s learning page.",
-  "teamInvitationSubject": "Join {company} on Zoonk"
+  "teamInvitationSubject": "Join {company} on Zoonk",
+  "workEmailCodeIntro": "Your code to add {company}’s logo and link to your job",
+  "workEmailCodeSubject": "{code} is your code for {company}"
 }

@@ -5,64 +5,53 @@ import {
   ListRow,
   ListRowContent,
   ListRowDescription,
-  ListRowIcon,
   ListRowLeading,
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSection, PageSectionTitle, PageTitle } from "@zoonk/learn/_components/page";
 import { CourseCard } from "@zoonk/learner-web/company/course-card";
-import {
-  BugIcon,
-  FileTextIcon,
-  GaugeIcon,
-  LinkIcon,
-  type LucideIcon,
-  MessageSquareReplyIcon,
-  WrenchIcon,
-} from "lucide-react";
+import { GaugeIcon, LinkIcon, type LucideIcon, WrenchIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
 import { STAND_INS, type StandIn } from "../../../../../apps/brands/src/lib/stand-ins";
-import { AcademyFrame, ProblemBox, SiteFrame, StepFrame } from "./brand-frame";
+import { FinderField, SiteFrame, StepFrame } from "./brand-frame";
 
-type Course = { line: string; picture: string; title: string };
+type Course = { lessonCount: number; picture: string; title: string };
 
-function toCard({ line, picture, title }: Course) {
-  return { imageUrl: `/marketing/brand-courses/${picture}.webp`, line, title };
+function toCard({ lessonCount, picture, title }: Course) {
+  return { imageUrl: `/marketing/brand-courses/${picture}.webp`, lessonCount, title };
 }
 
 /** A company's academy as it opens on a phone, down to where the screen ends. */
 function AcademyPage({
   company,
-  courses: [lead, ...others],
+  courses,
   line,
+  photo,
+  typed,
 }: {
   company: StandIn;
-  courses: [Course, ...Course[]];
+  /** The ones it opens on, or the ones about what's `typed`. */
+  courses: readonly Course[];
   /** What the company offers. */
   line: string;
+  photo?: string;
+  typed?: string;
 }) {
-  const t = useExtracted("brandDemo");
   const { color } = STAND_INS[company];
 
   return (
-    <AcademyFrame company={company}>
-      <main className="flex flex-1 flex-col gap-8 px-4">
-        <div className="flex flex-col gap-1.5 text-center">
-          <h1 className="text-title">
-            {t({
-              description: "The title of an example page: the visitor's own academy.",
-              message: "Your Academy",
-            })}
-          </h1>
-          <p className="text-muted-foreground text-base text-balance">{line}</p>
+    <SiteFrame company={company}>
+      <main className="flex flex-1 flex-col gap-6 px-4 pt-5">
+        <h1 className="text-xl leading-7 font-semibold tracking-tight text-balance">{line}</h1>
+        <FinderField photo={photo} typed={typed} />
+        <div className="grid gap-5">
+          {courses.map((course) => (
+            <CourseCard color={color} course={toCard(course)} href="/" key={course.picture} />
+          ))}
         </div>
-        <CourseCard color={color} course={toCard(lead)} href="/" size="lead" />
-        {others.map((course) => (
-          <CourseCard color={color} course={toCard(course)} href="/" key={course.picture} />
-        ))}
       </main>
-    </AcademyFrame>
+    </SiteFrame>
   );
 }
 
@@ -73,21 +62,9 @@ export function RoasteryPage() {
     <AcademyPage
       company="roastery"
       courses={[
-        {
-          line: t("Brew it stronger. The ice is part of your water."),
-          picture: "iced-coffee",
-          title: t("Iced coffee that isn’t watery"),
-        },
-        {
-          line: t("Sour means it’s under-brewed. Grind finer first."),
-          picture: "sour-coffee",
-          title: t("Why today’s cup tastes sour"),
-        },
-        {
-          line: t("Keep the bag shut and out of the fridge."),
-          picture: "coffee-bag",
-          title: t("Make a bag taste good to the end"),
-        },
+        { lessonCount: 5, picture: "iced-coffee", title: t("Iced coffee that isn’t watery") },
+        { lessonCount: 6, picture: "sour-coffee", title: t("Why today’s cup tastes sour") },
+        { lessonCount: 4, picture: "coffee-bag", title: t("Make a bag taste good to the end") },
       ]}
       line={t("Fresh coffee, and how to brew it at home.")}
     />
@@ -101,21 +78,9 @@ export function RobotsPage() {
     <AcademyPage
       company="robots"
       courses={[
-        {
-          line: t("One tray lasts minutes. Count how many a night needs."),
-          picture: "night-shift",
-          title: t("Keep a machine running all night"),
-        },
-        {
-          line: t("Move the base before you buy a longer arm."),
-          picture: "robot-reach",
-          title: t("The arm can’t reach the second box"),
-        },
-        {
-          line: t("Rubber fingers hold with less force than steel ones."),
-          picture: "robot-grip",
-          title: t("Pick up a part without marking it"),
-        },
+        { lessonCount: 5, picture: "night-shift", title: t("Keep a machine running all night") },
+        { lessonCount: 6, picture: "robot-reach", title: t("The arm can’t reach the second box") },
+        { lessonCount: 4, picture: "robot-grip", title: t("Pick up a part without marking it") },
       ]}
       line={t("Robot arms for small factories, and how to put them to work.")}
     />
@@ -129,66 +94,33 @@ export function BookingPage() {
     <AcademyPage
       company="booking"
       courses={[
+        { lessonCount: 5, picture: "no-show", title: t("Clients who don’t show up") },
         {
-          line: t("Remind them the day before, while they can still move it."),
-          picture: "no-show",
-          title: t("Clients who don’t show up"),
-        },
-        {
-          line: t("Show your hours in their time, not yours."),
+          lessonCount: 6,
           picture: "two-cities",
           title: t("Get booked by clients in other cities"),
         },
-        {
-          line: t("Block the break first, then open the rest of the day."),
-          picture: "lunch",
-          title: t("Stop working through lunch"),
-        },
+        { lessonCount: 4, picture: "lunch", title: t("Stop working through lunch") },
       ]}
       line={t("A booking page for people who work by the hour.")}
     />
   );
 }
 
-/** The end of a bike shop's academy: its last courses, and the box for anything else. */
+/** A bike shop's academy, once someone typed their problem and added a photo of it. */
 export function BikesPage() {
   const t = useExtracted("brandDemo");
-  const { color } = STAND_INS.bikes;
-
-  const courses = [
-    {
-      line: t("Ease off the pedals for one turn as you shift."),
-      picture: "bike-hill",
-      title: t("Shift before the hill, not on it"),
-    },
-    {
-      line: t("Find what’s in the tire first, or it goes flat again."),
-      picture: "bike-flat",
-      title: t("Fix a flat without a shop"),
-    },
-    {
-      line: t("Clean the rim or the disc before you buy new pads."),
-      picture: "bike-brakes",
-      title: t("Brakes that scream in the rain"),
-    },
-  ];
 
   return (
-    <SiteFrame company="bikes">
-      <main className="flex flex-1 flex-col gap-6 px-4 pt-2">
-        {courses.map((course) => (
-          <CourseCard color={color} course={toCard(course)} href="/" key={course.picture} />
-        ))}
-        <section className="flex flex-col gap-5 pt-6">
-          <h2 className="text-section text-center">{t("Something else in mind?")}</h2>
-          <ProblemBox
-            label={t("I want to")}
-            photo={t({ description: "A photo's file name.", message: "my-chain.jpg" })}
-            typed={t("stop my chain slipping on hills")}
-          />
-        </section>
-      </main>
-    </SiteFrame>
+    <AcademyPage
+      company="bikes"
+      courses={[
+        { lessonCount: 4, picture: "bike-hill", title: t("Shift before the hill, not on it") },
+      ]}
+      line={t("Bikes for getting around town, and how to keep them rolling.")}
+      photo={t({ description: "A photo's file name.", message: "my-chain.jpg" })}
+      typed={t("stop my chain slipping on hills")}
+    />
   );
 }
 
@@ -249,42 +181,6 @@ export function BikeUnderstood() {
           why={t("Pick one that fits your gears")}
         />
         <ProductRow icon={WrenchIcon} name={t("Chain tool")} why={t("Swap it at home")} />
-      </StepSection>
-    </StepFrame>
-  );
-}
-
-function DutyRow({ children, icon: Icon }: { children: ReactNode; icon: LucideIcon }) {
-  return (
-    <ListRow>
-      <ListRowIcon>
-        <Icon aria-hidden="true" />
-      </ListRowIcon>
-      <ListRowContent>
-        <ListRowTitle>{children}</ListRowTitle>
-      </ListRowContent>
-    </ListRow>
-  );
-}
-
-export function JobOpening() {
-  const t = useExtracted("brandDemo");
-
-  return (
-    <StepFrame company="company">
-      <PageTitle variant="headline">{t("Developer Support Engineer")}</PageTitle>
-      <div className="mt-8">
-        <Fact label={t({ description: "Where a job is done.", message: "Where" })}>
-          {t({ description: "A job done from home.", message: "Remote" })}
-        </Fact>
-        <Fact label={t({ description: "The team a job is in.", message: "Team" })}>
-          {t({ description: "A company's customer support team.", message: "Support" })}
-        </Fact>
-      </div>
-      <StepSection title={t("What you’d do")}>
-        <DutyRow icon={MessageSquareReplyIcon}>{t("Answer app developers")}</DutyRow>
-        <DutyRow icon={BugIcon}>{t("Find out why a purchase failed")}</DutyRow>
-        <DutyRow icon={FileTextIcon}>{t("Turn answers into docs")}</DutyRow>
       </StepSection>
     </StepFrame>
   );

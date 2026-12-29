@@ -1,3 +1,4 @@
+import { type listenToGptLiveSession } from "@zoonk/ai/tasks/language/gpt-live/gpt-live-sideband";
 import { type ConversationTurn, type LiveCallProtocol } from "../conversation-contract";
 
 export type LiveCallClosing = "alreadyEnded" | "ended" | "held" | "hungUp";
@@ -41,6 +42,11 @@ export type LiveCallProvider = {
   delegates: boolean;
   getCostMicros: (seconds: number) => number;
   isAvailable: () => boolean;
+  /**
+   * Hears a call from the provider itself, whatever its app says of it, until it's over. Null where
+   * a call takes one connection, which is its app's, so our server never knows what was said.
+   */
+  listen: typeof listenToGptLiveSession | null;
   /**
    * Where `close` cuts off whoever is on the call: whether someone may be, without touching it. Null
    * where only the app can end a call, so `close` says it.

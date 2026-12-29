@@ -215,6 +215,7 @@ class TodayStore(
             setOf(
                 DataDomain.Goals,
                 DataDomain.LearningProfile,
+                DataDomain.OwnPage,
                 DataDomain.UserProgress,
                 DataDomain.UserSession,
                 DataDomain.UserSubscription,

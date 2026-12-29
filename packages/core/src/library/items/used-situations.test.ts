@@ -12,7 +12,7 @@ function caseItem({ context, ...attrs }: Parameters<typeof itemFixture>[0] & { c
 describe(loadUsedSituations, () => {
   it("only includes the mock reserve when a writer requests it", async () => {
     const skill = await skillFixture();
-    await caseItem({ context: "Reserved case.", mockOnly: true, skillId: skill.id });
+    await caseItem({ context: "Reserved case.", heldFor: "mock", skillId: skill.id });
 
     const [practice, writing] = await Promise.all([
       loadUsedSituations({ bank: LIBRARY_BANK, skillIds: [skill.id] }),

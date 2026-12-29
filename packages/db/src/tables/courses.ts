@@ -14,6 +14,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { organizations, users } from "./accounts";
+import { brandTopics } from "./brands";
 import { appNow } from "./column-types";
 import { contentAudience, courseFormat, generationStatus, libraryVisibility } from "./enums";
 import { productReleases, products } from "./products";
@@ -25,6 +26,8 @@ export const courses = pgTable(
     /** Its company took it out. It leaves every list at once, and the plans people started keep it. */
     archivedAt: timestamp("archived_at", { precision: 3 }),
     audience: contentAudience(),
+    /** Where its brand's page lists it. A company's course in another language stands where its original does. */
+    brandTopicId: uuid("brand_topic_id"),
     country: varchar({ length: 2 }),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     description: text(),
@@ -106,6 +109,13 @@ export const courses = pgTable(
       .onUpdate("cascade")
       .onDelete("restrict"),
     foreignKey({
+      columns: [t.brandTopicId],
+      foreignColumns: [brandTopics.id],
+      name: "courses_brand_topic_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("set null"),
+    foreignKey({
       columns: [t.familyId],
       foreignColumns: [courseFamilies.id],
       name: "courses_family_id_fkey",
@@ -144,6 +154,7 @@ export const courses = pgTable(
       .onUpdate("cascade")
       .onDelete("cascade"),
     uniqueIndex("courses_exam_blueprint_id_language_key").on(t.examBlueprintId, t.language),
+    index("courses_brand_topic_id_idx").on(t.brandTopicId),
     index("courses_family_id_language_idx").on(t.familyId, t.language),
     uniqueIndex("courses_instrument_language_key").on(t.instrument, t.language),
     index("courses_is_published_language_created_at_id_idx").on(

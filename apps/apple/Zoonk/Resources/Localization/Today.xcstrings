@@ -256,7 +256,7 @@
       "comment" : "[schedule-label] The day's next block"
     },
     "Next: %@" : {
-      "comment" : "Under Today's Missions row: the next onboarding mission step to do"
+      "comment" : "The next step on your own page.\nUnder Today's Missions row: the next onboarding mission step to do"
     },
     "Not now" : {
       "comment" : "Dismisses the ask for a document"

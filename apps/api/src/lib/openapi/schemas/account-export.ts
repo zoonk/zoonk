@@ -99,6 +99,22 @@ export const accountDataExportSchema = z
       .meta({
         description: "The account address's newsletter subscription; null when it never had one",
       }),
+    page: z
+      .object({
+        blocked: rowsSchema,
+        interests: rowsSchema,
+        links: rowsSchema,
+        pastUsernames: rowsSchema,
+        projects: rowsSchema,
+        reports: rowsSchema,
+        roles: rowsSchema,
+        skills: rowsSchema,
+        top: z.record(z.string(), z.unknown()).nullable(),
+      })
+      .meta({
+        description:
+          "Their own page as they wrote it, shown or not, the usernames they had, and the people they blocked or reported",
+      }),
     profile: learningProfileSchema,
     profileAnswers: z
       .array(

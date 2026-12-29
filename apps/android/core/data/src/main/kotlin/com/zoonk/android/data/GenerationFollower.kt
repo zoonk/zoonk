@@ -50,6 +50,8 @@ data class GenerationRun(
     val firstLesson: GenerationFirstLesson? = null,
     val id: String? = null,
     val ended: Boolean = false,
+    /** Why the run says it failed; null for one that stopped without saying. */
+    val failureReason: String? = null,
 ) {
     enum class Status { Waiting, Following, Ready, Failed }
 }
@@ -281,7 +283,10 @@ class GenerationFollower(
 
     private fun apply(event: GenerationEvent): Ending? {
         val place = kind.steps[event.step]
-        if (event.status == "error" || event.step == "workflowError") return Ending.Stopped
+        if (event.status == "error" || event.step == "workflowError") {
+            state.update { it.copy(failureReason = event.reason) }
+            return Ending.Stopped
+        }
         if (place == StepPlace.Join) return event.entityId?.takeUnless { it == followed }?.let(Ending::Joined)
         val step = if (event.status == "completed") StepState.Completed else StepState.Started
 

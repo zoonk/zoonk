@@ -93,6 +93,7 @@ export async function runSearchTask<T>({
     searchCalls: result.steps
       .flatMap((step) => step.toolCalls)
       .filter((call) => call.providerExecuted).length,
+    steps: result.steps,
     usage: result.usage,
   };
 }

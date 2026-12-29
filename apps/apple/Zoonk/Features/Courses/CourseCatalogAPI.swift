@@ -277,7 +277,13 @@ private func makeCatalogSearchResults(
 ) -> CatalogSearchResults {
   CatalogSearchResults(
     chapters: payload.chapters.map(makeCatalogChapterSearchResult),
-    courses: payload.courses.map(makeCatalogCourseSearchResult))
+    courses: payload.courses.map(makeCatalogCourseSearchResult),
+    companies: payload.brands.map { .init(id: $0.id, name: $0.name, slug: $0.slug) }
+      + payload.products.map {
+        .init(
+          id: $0.id, name: $0.name, slug: $0.brandSlug, productSlug: $0.slug,
+          brandName: $0.brandName)
+      })
 }
 
 private func makeCatalogChapterSearchResult(

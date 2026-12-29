@@ -1,77 +1,60 @@
 package com.zoonk.android.feature.brands
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.createSavedStateHandle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
-import com.zoonk.android.data.SessionState
+import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
-import com.zoonk.android.data.value
-import com.zoonk.android.feature.account.VisitorBarLinks
-import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
-import com.zoonk.android.feature.onboarding.start.GoalSenderViewModel
-import com.zoonk.android.feature.onboarding.start.SentGoalOpens
+import com.zoonk.android.feature.people.PeopleList
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
+import com.zoonk.android.navigation.BrandTab
 import com.zoonk.android.ui.components.CompanyMark
-import com.zoonk.android.ui.components.GoalBox
-import com.zoonk.android.ui.components.LIST_ITEM_INSET
-import com.zoonk.android.ui.components.ListDivider
+import com.zoonk.android.ui.components.CountTab
+import com.zoonk.android.ui.components.EmptyState
 import com.zoonk.android.ui.components.ListRow
-import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.ProductMark
 import com.zoonk.android.ui.components.companyMarkSize
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.currentLocale
-import com.zoonk.android.ui.scaffold.BeforeFold
-import com.zoonk.android.ui.scaffold.DETAIL_GAP
-import com.zoonk.android.ui.scaffold.PageScaffold
+import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.scaffold.ResourceScaffold
-import com.zoonk.android.ui.scaffold.centeredColumn
-import com.zoonk.android.ui.scaffold.pagePadding
-import com.zoonk.android.ui.scaffold.pageTitle
-import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.BrandOpeningSummary
+import com.zoonk.api.models.BrandProductSummary
 import com.zoonk.api.models.BrandProfile
-import com.zoonk.api.models.BrandProfileCoursesInner
 import kotlinx.coroutines.launch
 
-/**
- * Main's page of one brand: a company's own courses, then its box, or, for a brand Zoonk wrote about, a goal of the
- * learner's own; then the courses Zoonk wrote about what it makes, and its open jobs.
- */
+/** Main's page of one brand: who it is, then its courses, products, jobs and people, all always there. */
 @Composable
 fun BrandScreen(
-    slug: String,
+    route: AppRoute.Brand,
     app: AppContainer,
     navigator: AppNavigator,
 ) {
-    val profile = app.brands.profile[BrandInLanguage(slug, currentLocale().language)]
+    val profile = app.brands.profile[BrandInLanguage(route.slug, currentLocale().language)]
     val state by profile.collectShown()
     val scope = rememberCoroutineScope()
 
@@ -80,7 +63,7 @@ fun BrandScreen(
         onBack = { navigator.back() },
         onRetry = { scope.launch { profile.refresh() } },
         onGoHome = { navigator.showRoot(AppTab.Today) },
-    ) { BrandProfileScreen(it, app, navigator) }
+    ) { BrandProfileScreen(it, app, navigator, route.tab, route.topic) }
 }
 
 @Composable
@@ -88,218 +71,200 @@ internal fun BrandProfileScreen(
     brand: BrandProfile,
     app: AppContainer,
     navigator: AppNavigator,
+    opensOn: BrandTab = BrandTab.Courses,
+    topic: String? = null,
 ) {
-    val follows = viewModel { FollowViewModel(app.brands, createSavedStateHandle()) }
-    val follow by app.brands.followState[brand.id].collectShown()
-    val session by app.sessions.state.collectAsStateWithLifecycle()
-    val language = currentLocale().language
-    val listed = remember(brand.id) { app.brands.isListedAsFollowed(brand.id, language) }
-    val jobs =
-        if (brand.kind.isByZoonk) {
-            null
-        } else {
-            app.brands.jobs[brand.slug]
-                .collectShown()
-                .value.value
-        }
-    FollowVisit(follows, app.snackbars) { brand.mark }
+    var tab by rememberSaveable { mutableStateOf(opensOn) }
+    val finder = rememberCourseFinder(brand, app, topic)
+    val jobs = openJobs(brand.slug, brand.hasJobs, app)
+    val people = rememberPeople(PeopleList.Company(brand.slug), isShown = tab == BrandTab.People, app)
 
-    BrandPage(
-        brand = brand,
-        jobs = jobs.orEmpty(),
-        following = follow.value?.following ?: listed,
-        saving = brand.id in follows.saving,
-        onFollow = {
-            if (session is SessionState.SignedOut) {
-                navigator.open(AppRoute.Login)
-            } else {
-                follows.press(brand.id, follow.value?.let { Follow(it.following, it.needsAgreement) } ?: Follow(listed))
+    ProfilePage(
+        name = brand.name,
+        tabs = BrandTab.entries.map { CountTab(it.label()) },
+        tab = tab.ordinal,
+        onTab = { tab = BrandTab.entries[it] },
+        onBack = { navigator.back() },
+        follow = { PageFollow(FollowTarget(brand.id, FollowTarget.Kind.Brand), brand.name, brand.mark, app, navigator) },
+        menu = { ProfileMenu(brand.name, "/b/${brand.slug}", site = brand.url) },
+        header = { BrandHeader(brand) },
+        columns = {
+            when (tab) {
+                BrandTab.Products -> productColumns(it)
+                BrandTab.People -> peopleColumns(it)
+                BrandTab.Courses, BrandTab.Jobs -> courseColumns(it)
             }
         },
-        navigate = navigator::open,
-        onBack = { navigator.back() },
-        actions = { VisitorBarLinks(app, navigator, beside = 160.dp) },
-    ) { example ->
-        if (brand.kind.isCompany) {
-            CompanyBox(brand.slug, example, app, navigator) { navigator.open(AppRoute.Ask(it)) }
-        } else {
-            OwnGoalBox(brand, example, app, navigator)
-        }
-    }
-}
+    ) { width ->
+        when (tab) {
+            BrandTab.Courses -> {
+                courses(brand, finder, width, app, navigator)
+            }
 
-/** A brand that takes no requests, as far as this build knows: what's typed starts a goal of the learner's own. */
-@Composable
-private fun OwnGoalBox(
-    brand: BrandProfile,
-    example: String,
-    app: AppContainer,
-    navigator: AppNavigator,
-) {
-    val language = currentLocale().language
-    val goal = rememberTextFieldState()
-    val sender = viewModel(key = "brand-goal") { GoalSenderViewModel(app.onboarding, app.analytics) }
-    SentGoalOpens(sender, goal, navigator)
+            BrandTab.Products -> {
+                products(
+                    brand.products,
+                    across =
+                        productColumns(width),
+                ) { navigator.open(AppRoute.Product(brand.slug, it.slug)) }
+            }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        GoalBox(
-            state = goal,
-            onSubmit = { sender.send(it, language) },
-            isSubmitting = sender.isSending,
-            onPasteMaterial = { sender.pasteToStart(it, goal.text.toString()) },
-            placeholder = example,
-            note = madeByNote(brand),
-        )
-        GoalErrorAlert(sender.error, navigator::open)
-    }
-}
+            BrandTab.Jobs -> {
+                jobs(jobs, brand.slug, brand.name, navigator::open)
+            }
 
-@Composable
-internal fun madeByNote(brand: BrandProfile): String? =
-    if (brand.kind.isByZoonk) stringResource(R.string.brands_not_made_by, brand.name) else null
-
-@Composable
-internal fun BrandPage(
-    brand: BrandProfile,
-    jobs: List<BrandOpeningSummary>,
-    following: Boolean,
-    saving: Boolean,
-    onFollow: () -> Unit,
-    navigate: (AppRoute) -> Unit,
-    onBack: () -> Unit,
-    actions: @Composable () -> Unit = {},
-    box: @Composable (example: String) -> Unit,
-) {
-    // A brand Zoonk wrote about is known by something it makes.
-    val subject =
-        brand.products
-            .firstOrNull()
-            ?.name
-            ?.takeIf { brand.kind.isByZoonk } ?: brand.name
-
-    PageScaffold(
-        onBack = onBack,
-        title = { Text(brand.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        actions = { actions() },
-        columnWidth = BRAND_COLUMN_WIDTH,
-    ) { padding ->
-        BeforeFold(Modifier.padding(padding).consumeWindowInsets(padding).imePadding()) { beforeFold ->
-            Box(beforeFold.verticalScroll(rememberScrollState())) {
-                Column(
-                    Modifier.centeredColumn(BRAND_COLUMN_WIDTH).padding(pagePadding()),
-                    verticalArrangement = Arrangement.spacedBy(DETAIL_GAP),
-                ) {
-                    val ownBox = @Composable { box(brand.example ?: stringResource(R.string.brands_example, subject)) }
-                    if (brand.kind.isByZoonk) {
-                        Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                            NameRow(brand, following, saving, onFollow)
-                            Text(
-                                stringResource(R.string.brands_question, subject),
-                                Modifier.pageTitle(),
-                                style = MaterialTheme.typography.displaySmall,
-                            )
-                            ownBox()
-                        }
-                    } else {
-                        CompanyTop(brand, following, saving, onFollow)
-                        BrandCourses(brand, navigate)
-                        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                            if (brand.ownCourses.isNotEmpty()) PartTitle(stringResource(R.string.brands_something_else))
-                            ownBox()
-                        }
-                    }
-                    Courses(brand.courses, navigate)
-                    Jobs(brand.slug, jobs, navigate)
+            BrandTab.People -> {
+                people(people, peopleColumns(width), onOpen = { navigator.open(AppRoute.Person(it.username)) }) {
+                    NoPeople(brand.name, brand.isClaimed, onOwnPage = { navigator.open(AppRoute.Person()) })
                 }
             }
         }
     }
 }
 
-/** Whose page it is and what it offers, with Follow by the name. */
 @Composable
-private fun CompanyTop(
-    brand: BrandProfile,
-    following: Boolean,
-    saving: Boolean,
-    onFollow: () -> Unit,
-) = Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        CompanyMark(brand.mark, size = companyMarkSize(56.dp))
-        FollowButton(brand.name, following, saving, onFollow)
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(brand.name, Modifier.pageTitle(), style = MaterialTheme.typography.displaySmall)
-        brand.line?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.zoonkType.lead) }
-    }
-}
-
-/** Whose page it is, with Follow beside the name, or under it when both don't fit. */
-@Composable
-private fun NameRow(
-    brand: BrandProfile,
-    following: Boolean,
-    saving: Boolean,
-    onFollow: () -> Unit,
-) {
-    FlowRow(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(
-            Modifier.padding(end = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            CompanyMark(brand.mark)
-            Text(brand.name, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
-        }
-        FollowButton(brand.name, following, saving, onFollow)
-    }
-}
+private fun BrandTab.label(): String =
+    stringResource(
+        when (this) {
+            BrandTab.Courses -> R.string.brands_courses
+            BrandTab.Products -> R.string.brands_products_tab
+            BrandTab.Jobs -> R.string.brands_jobs
+            BrandTab.People -> R.string.brands_people
+        },
+    )
 
 @Composable
-private fun Courses(
-    courses: List<BrandProfileCoursesInner>,
-    navigate: (AppRoute) -> Unit,
-) = LinkList(stringResource(R.string.brands_courses), courses) { course ->
-    ListRow(headline = { Text(course.title) }, onClick = { navigate(AppRoute.CatalogCourse(course.id.toString())) })
-}
-
-/** The company's open jobs, each with a plan to get ready for it. */
-@Composable
-private fun Jobs(
-    brandSlug: String,
-    jobs: List<BrandOpeningSummary>,
-    navigate: (AppRoute) -> Unit,
-) = LinkList(stringResource(R.string.brands_jobs), jobs) { job ->
-    ListRow(
-        headline = { Text(job.title) },
-        onClick = { navigate(AppRoute.Job(brandSlug, job.slug)) },
-        supporting = listRowDescription(job.place),
+private fun BrandHeader(brand: BrandProfile) {
+    val domain = brand.domain
+    ProfileHeader(
+        name = brand.name,
+        mark = { CompanyMark(brand.mark, size = it) },
+        line = brand.line,
+        isVerified = brand.isVerified,
+        facts =
+            if (domain == null && brand.links.isEmpty() && brand.isClaimed) {
+                null
+            } else {
+                {
+                    domain?.let { WebsiteFact("https://$it", it) }
+                    SocialFacts(brand.links)
+                    if (!brand.isClaimed) {
+                        ZoonkFact()
+                        LinkFact(BRANDS_URL, stringResource(R.string.brands_is_yours))
+                    }
+                }
+            },
     )
 }
 
-@Composable
-private fun <T> LinkList(
-    title: String,
-    items: List<T>,
-    row: @Composable (T) -> Unit,
+private fun LazyGridScope.courses(
+    brand: BrandProfile,
+    finder: CourseFinder,
+    width: Dp,
+    app: AppContainer,
+    navigator: AppNavigator,
 ) {
-    if (items.isEmpty()) return
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        PartTitle(title)
-        Column(Modifier.bleed(LIST_ITEM_INSET)) {
-            items.forEachIndexed { index, item ->
-                if (index > 0) ListDivider()
-                row(item)
+    wide(key = "finder") {
+        Box(Modifier.padding(top = 20.dp, bottom = 16.dp)) { CourseFinderBar(finder, width, app, navigator) }
+    }
+    val shown = finder.courses
+    if (shown.isEmpty()) {
+        wide(key = "none") {
+            Text(
+                stringResource(if (finder.isSearching) R.string.brands_course_not_found else R.string.brands_courses_empty),
+                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    } else {
+        courseCards("courses", shown, brand.color, courseColumns(width)) { navigator.open(it.route(brand.slug)) }
+    }
+}
+
+/** What a company makes, each by its picture, its name and what it's for. */
+private fun LazyGridScope.products(
+    products: List<BrandProductSummary>,
+    across: Int,
+    onOpen: (BrandProductSummary) -> Unit,
+) {
+    if (products.isEmpty()) {
+        empty { EmptyState(stringResource(R.string.brands_products_empty), description = null, R.drawable.ic_package_2) }
+        return
+    }
+    itemsIndexed(
+        products,
+        key = { _, product -> product.id.toString() },
+        contentType = { _, _ -> "product" },
+    ) { index, product ->
+        PictureRow(
+            product.name,
+            product.line,
+            Modifier.padding(top = if (index < across) 16.dp else 8.dp),
+            mark = { ProductMark(product.name, product.imageUrl, size = companyMarkSize(64.dp)) },
+            isAmongOthers = across > 1,
+        ) { onOpen(product) }
+    }
+}
+
+/** The jobs of a company's page, read as it opens so their tab has them at once; none for one that has none. */
+@Composable
+internal fun openJobs(
+    brandSlug: String,
+    hasJobs: Boolean,
+    app: AppContainer,
+): OpenJobs {
+    if (!hasJobs) return OpenJobs(LoadState.Empty) {}
+    val resource = app.brands.jobs[brandSlug]
+    val state by resource.collectShown()
+    val scope = rememberCoroutineScope()
+    return OpenJobs(state) { scope.launch { resource.refresh() } }
+}
+
+internal class OpenJobs(
+    val state: LoadState<List<BrandOpeningSummary>>,
+    val retry: () -> Unit,
+)
+
+/** The open jobs, each once with everywhere it is and its team. [name] is what someone can follow to hear of the first one. */
+internal fun LazyGridScope.jobs(
+    jobs: OpenJobs,
+    brandSlug: String,
+    name: String,
+    navigate: (AppRoute) -> Unit,
+    /** The company's own, for a list of only some of them. */
+    others: CompanyJobs? = null,
+    isShown: (BrandOpeningSummary) -> Boolean = { true },
+) {
+    when (val state = jobs.state) {
+        LoadState.Idle, LoadState.Loading -> {
+            wide(key = "loading") {
+                Box(Modifier.fillMaxWidth().padding(top = 48.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            }
+        }
+
+        is LoadState.Failed -> {
+            wide(key = "failed") { LoadFailedMessage(onRetry = jobs.retry, inBar = false) }
+        }
+
+        LoadState.Empty -> {
+            empty { NoJobs(name) }
+        }
+
+        is LoadState.Loaded -> {
+            val shown = state.value.filter(isShown)
+            if (shown.isEmpty()) empty { NoJobs(name, others) }
+            rows(shown, key = { it.id }) { job ->
+                ListRow(
+                    headline = { Text(job.title) },
+                    onClick = { navigate(AppRoute.Job(brandSlug, job.slug)) },
+                    supporting = listRowDescription(job.places.map { it.place }.factsLine()),
+                    meta = job.team?.let { { Text(it, style = MaterialTheme.typography.bodySmall) } },
+                )
             }
         }
     }
 }
+
+/** Main's `lg` page has room for two. */
+private fun productColumns(width: Dp): Int = if (width < 840.dp) 1 else 2

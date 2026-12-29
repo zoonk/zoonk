@@ -30,6 +30,31 @@ async function send(email: { html: string; replyTo?: string; subject: string; to
 }
 
 /** Replies go nowhere: a help desk that turns mail into tickets can't answer with the code in it. */
+async function sendCode({
+  code,
+  facts,
+  intro,
+  replyTo,
+  subject,
+  to,
+}: {
+  code: string;
+  facts: string;
+  intro: string;
+  replyTo: string;
+  subject: string;
+  to: string;
+}): Promise<void> {
+  const t = await getRequestTranslation();
+
+  await send({
+    html: `<p style="margin:0 0 6px;color:${EMAIL_MUTED_COLOR}">${escapeHtml(intro)}</p><p style="margin:0 0 20px;font-family:${EMAIL_MONO_FONT};font-size:36px;line-height:1.1;font-weight:600;letter-spacing:0.08em">${code}</p><p style="margin:0 0 24px">${escapeHtml(facts)}</p>${quiet(t.brandClaimCodeDisclaimer)}`,
+    replyTo,
+    subject,
+    to,
+  });
+}
+
 export async function sendBrandClaimCode({
   code,
   domain,
@@ -49,13 +74,37 @@ export async function sendBrandClaimCode({
 }): Promise<void> {
   const t = await getRequestTranslation();
   const words = proves === "page" ? t.brandClaimCodeIntro : t.brandWebsiteCodeIntro;
-  const intro = escapeHtml(fill(words, { domain }));
-  const facts = [t.brandClaimCodeExpiry, ...(signsIn ? [t.brandClaimCodeSignsIn] : [])].join(" ");
 
-  await send({
-    html: `<p style="margin:0 0 6px;color:${EMAIL_MUTED_COLOR}">${intro}</p><p style="margin:0 0 20px;font-family:${EMAIL_MONO_FONT};font-size:36px;line-height:1.1;font-weight:600;letter-spacing:0.08em">${code}</p><p style="margin:0 0 24px">${escapeHtml(facts)}</p>${quiet(t.brandClaimCodeDisclaimer)}`,
+  await sendCode({
+    code,
+    facts: [t.brandClaimCodeExpiry, ...(signsIn ? [t.brandClaimCodeSignsIn] : [])].join(" "),
+    intro: fill(words, { domain }),
     replyTo,
     subject: fill(t.brandClaimCodeSubject, { code, domain }),
+    to,
+  });
+}
+
+/** To the work address someone says is theirs: it shows a company's logo on their own page. */
+export async function sendWorkEmailCode({
+  code,
+  company,
+  replyTo,
+  to,
+}: {
+  code: string;
+  company: string;
+  replyTo: string;
+  to: string;
+}): Promise<void> {
+  const t = await getRequestTranslation();
+
+  await sendCode({
+    code,
+    facts: t.brandClaimCodeExpiry,
+    intro: fill(t.workEmailCodeIntro, { company }),
+    replyTo,
+    subject: fill(t.workEmailCodeSubject, { code, company }),
     to,
   });
 }

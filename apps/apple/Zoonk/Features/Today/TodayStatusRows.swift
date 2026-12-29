@@ -7,6 +7,7 @@ enum TodaySheet: Identifiable {
   case examMoment
   case focusTest
   case limit
+  case page
   case missions
   case upload
   case week
@@ -71,6 +72,10 @@ struct TodayStatusSection<Lead: View>: View {
         MissionsRow(missions: view.missions) { open(.missions) }
           .focused($keyboard, equals: .missions)
           .accessibilityFocused($voiceOver, equals: .missions)
+      }
+
+      if let mission = view.pageMission, !mission.steps.isEmpty {
+        PageMissionRow(mission: mission) { open(.page) }
       }
 
       if !isBeside {

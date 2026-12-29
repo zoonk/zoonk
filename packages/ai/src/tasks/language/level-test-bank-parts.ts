@@ -7,7 +7,12 @@ import { LEVEL_TEST_SKILLS, type LevelTestSkill } from "./level-test-levels";
 const QUESTIONS_PER_SKILL = 12;
 const QUESTIONS_PER_CALL = 4;
 
-type QuestionBatch = { count: number; offset: number; skill: LevelTestSkill };
+type QuestionBatch = {
+  independent?: boolean;
+  count: number;
+  offset: number;
+  skill: LevelTestSkill;
+};
 export type LevelTestBankPart = QuestionBatch | "confirmations";
 
 export function getLevelTestQuestionBatches(

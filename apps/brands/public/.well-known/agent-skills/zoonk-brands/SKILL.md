@@ -27,7 +27,7 @@ Use the tools of the MCP server at `https://api.zoonk.com/mcp`. When they're the
 6. Give the person the `approveAt` link, and say plainly that nothing changed yet.
 7. When they say they approved it, `get_changes`. Only `applied` means published.
 
-"Put this course first", "hide it until spring" and "rename this group" change the page, not the course: `AcademyShelf` and `AcademyCourse`. Hide a course instead of removing it, since people may be in the middle of it.
+"Put this course first", "hide it until spring" and "group these under Returns" change the page, not the course: `BrandPage`, `AcademyCourse` and `BrandTopic`. What the page says of a product is `ProductWord`, and what people do with it `ProductUse`, both in `list_products`. Hide a course instead of removing it, since people may be in the middle of it.
 
 A new picture or recording is made only after an admin asks for it at `approveAt`, since it's on the company's bill. When `get_changes` says `waitsForMedia`, tell the person that comes first.
 

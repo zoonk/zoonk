@@ -15,15 +15,15 @@ import com.zoonk.api.models.AcademyCoursePlanInput
 import com.zoonk.api.models.BrandCourse
 import com.zoonk.api.models.BrandCourseProduct
 import com.zoonk.api.models.BrandFollowState
-import com.zoonk.api.models.BrandKind
 import com.zoonk.api.models.BrandOpening
 import com.zoonk.api.models.BrandOpeningSummary
+import com.zoonk.api.models.BrandProduct
 import com.zoonk.api.models.BrandProfile
 import com.zoonk.api.models.BrandRequest
 import com.zoonk.api.models.BrandRequestInput
 import com.zoonk.api.models.BrandSummary
-import com.zoonk.api.models.FollowableBrand
 import com.zoonk.api.models.FollowedBrand
+import com.zoonk.api.models.FollowedProduct
 import com.zoonk.api.models.OpeningPlanInput
 import com.zoonk.api.models.SharedCompany
 import kotlinx.coroutines.CoroutineScope
@@ -45,48 +45,36 @@ class BrandsStoreTest {
     private val halden = UUID.fromString("00000000-0000-4000-8000-0000000000b1")
 
     @Test
-    fun aBrandFollowedFromTheListStaysOnItsRowUntilTheListIsOpenedAgain() =
+    fun followingAProductShowsItAtOnceAndReadsItsCompanyAgainForTheAgreementTheyShare() =
         runTest(dispatcher) {
-            val api = FakeBrandsApi(halden)
-            val store = BrandsStore(api, cache)
-            val brands = store.followed["en"]
-            val shown = launch { brands.shown.collect {} }
+            val company = FollowTarget(halden, FollowTarget.Kind.Brand)
+            val bike = FollowTarget(UUID.fromString("00000000-0000-4000-8000-0000000000b2"), FollowTarget.Kind.Product)
+            val store = BrandsStore(FakeBrandsApi(halden), cache)
+            val pages = listOf(company, bike).map { page -> launch { store.followState[page].shown.collect {} } }
+            val list = launch { store.followed["en"].shown.collect {} }
             advanceUntilIdle()
 
-            assertEquals(MutationResult.Done(FollowAnswer.AgreementNeeded), store.follow(halden, agreed = false))
-            assertEquals(
-                false,
-                brands.state.value.value
-                    ?.more
-                    ?.single()
-                    ?.followed,
-            )
+            val state = { page: FollowTarget ->
+                store.followState[page]
+                    .state.value.value
+            }
+            assertEquals(BrandFollowState(following = false, needsAgreement = true), state(company))
 
-            assertEquals(MutationResult.Done(FollowAnswer.Saved), store.follow(halden, agreed = true))
-            advanceUntilIdle()
-            assertEquals(
-                listOf(true),
-                brands.state.value.value
-                    ?.more
-                    ?.map { it.followed },
-            )
-            assertEquals(
-                emptyList<FollowedBrand>(),
-                brands.state.value.value
-                    ?.following,
-            )
+            assertEquals(MutationResult.Done(FollowAnswer.AgreementNeeded), store.follow(bike, agreed = false))
+            assertEquals(BrandFollowState(following = false, needsAgreement = true), state(bike))
 
-            shown.cancel()
+            assertEquals(MutationResult.Done(FollowAnswer.Saved), store.follow(bike, agreed = true))
+            assertEquals(BrandFollowState(following = true, needsAgreement = false), state(bike))
+
             advanceUntilIdle()
-            val opened = launch { brands.shown.collect {} }
+            assertEquals(BrandFollowState(following = false, needsAgreement = false), state(company))
+            assertEquals(true, store.isListedAsFollowed(bike, "en"))
+
+            assertEquals(MutationResult.Done(Unit), store.unfollow(bike))
             advanceUntilIdle()
-            assertEquals(
-                listOf(halden),
-                brands.state.value.value
-                    ?.following
-                    ?.map { it.id },
-            )
-            opened.cancel()
+            assertEquals(BrandFollowState(following = false, needsAgreement = true), state(company))
+            assertEquals(false, store.isListedAsFollowed(bike, "en"))
+            (pages + list).forEach { it.cancel() }
         }
 
     @Test
@@ -147,30 +135,35 @@ class BrandsStoreTest {
 
     private fun course(slug: String) =
         BrandCourse(
+            byZoonk = false,
             id = UUID.nameUUIDFromBytes(slug.toByteArray()),
             imageUrl = null,
+            isHowTo = false,
+            lessonCount = 1,
             lessons = listOf(slug),
             line = slug,
             product = BrandCourseProduct(UUID.nameUUIDFromBytes(byteArrayOf()), "Bikes", "bikes"),
             slug = slug,
             title = slug,
+            topicId = null,
         )
 
     private fun profile(course: BrandCourse) =
         BrandProfile(
+            allCourses = listOf(course),
             color = null,
-            courses = emptyList(),
             domain = null,
-            example = null,
-            firstCourses = listOf(course),
+            hasJobs = false,
             id = UUID.randomUUID(),
-            kind = BrandKind.COMPANY,
+            isClaimed = true,
+            isVerified = true,
             line = null,
+            links = emptyList(),
             logo = null,
             name = "Halden Bikes",
             products = emptyList(),
-            shelves = emptyList(),
             slug = "halden",
+            topics = emptyList(),
             url = null,
         )
 
@@ -212,39 +205,55 @@ private class FakeBrandsApi(
     private val id: UUID,
     private val linked: Map<String, BrandCourse> = emptyMap(),
 ) : BrandsApi {
-    private var following = false
+    private var followed = emptySet<FollowTarget>()
     var restFails = false
 
     override suspend fun followed(
         session: AuthenticatedSession,
         language: String,
-    ) = if (following) {
-        FollowedBrands(
-            listOf(FollowedBrand(null, null, id, BrandKind.COMPANY, null, null, "Halden Bikes", "halden", false, null, emptyList())),
-            emptyList(),
-        )
-    } else {
-        FollowedBrands(
-            emptyList(),
-            listOf(
-                BrandToFollow(FollowableBrand(null, null, id, BrandKind.COMPANY, null, null, "Halden Bikes", "halden", true, emptyList())),
-            ),
-        )
-    }
+    ) = FollowedBrands(
+        following = emptyList(),
+        products =
+            followed.map { target ->
+                FollowedProduct(
+                    brand = brand(id, "Halden Bikes"),
+                    id = target.id,
+                    imageUrl = null,
+                    isNew = false,
+                    line = null,
+                    name = "Rain Bike",
+                    news = null,
+                    slug = "rain-bike",
+                )
+            },
+    )
+
+    override suspend fun followState(
+        session: AuthenticatedSession,
+        target: FollowTarget,
+    ) = BrandFollowState(following = target in followed, needsAgreement = followed.isEmpty())
 
     override suspend fun follow(
         session: AuthenticatedSession,
-        id: UUID,
+        target: FollowTarget,
         agreed: Boolean,
     ): FollowAnswer {
         if (!agreed) return FollowAnswer.AgreementNeeded
-        following = true
+        followed += target
         return FollowAnswer.Saved
+    }
+
+    override suspend fun unfollow(
+        session: AuthenticatedSession,
+        target: FollowTarget,
+    ) {
+        followed -= target
     }
 
     override suspend fun brands(
         list: BrandList,
         cursor: String?,
+        limit: Int?,
     ): BrandPage {
         if (cursor == null) return BrandPage(listOf(brand(id, "Halden Bikes")), nextCursor = "1")
         if (restFails) throw ApiException(ApiError.Network)
@@ -255,7 +264,7 @@ private class FakeBrandsApi(
     private fun brand(
         id: UUID,
         name: String,
-    ) = BrandSummary(null, null, id, BrandKind.COMPANY, null, null, name, name.lowercase())
+    ) = BrandSummary(null, null, id, true, true, null, null, name, name.lowercase())
 
     override suspend fun profile(
         slug: String,
@@ -271,24 +280,21 @@ private class FakeBrandsApi(
         language: String,
     ): BrandOpening = unused()
 
+    override suspend fun product(product: ProductInLanguage): BrandProduct = unused()
+
+    override suspend fun knownLines(
+        session: AuthenticatedSession,
+        openingId: UUID,
+    ): Set<UUID> = unused()
+
     override suspend fun news(
         session: AuthenticatedSession,
         language: String,
     ): FollowedBrand? = null
 
-    override suspend fun followState(
-        session: AuthenticatedSession,
-        id: UUID,
-    ): BrandFollowState = unused()
-
-    override suspend fun unfollow(
-        session: AuthenticatedSession,
-        id: UUID,
-    ): Unit = unused()
-
     override suspend fun newsSeen(
         session: AuthenticatedSession,
-        id: UUID,
+        target: FollowTarget,
     ): Unit = unused()
 
     override suspend fun sharing(session: AuthenticatedSession): List<SharedCompany> = emptyList()

@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.account
 
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -15,12 +14,8 @@ import androidx.lifecycle.viewmodel.compose.saveable
 import com.zoonk.android.data.Visit
 import com.zoonk.api.models.MeUser
 import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
-
-enum class UsernameStatus { Idle, Checking, Available, Taken, Invalid }
 
 /**
  * A name and a username, as main's profile setup and profile page edit them: the username is
@@ -33,26 +28,22 @@ class ProfileFormViewModel(
     handle: SavedStateHandle,
 ) : ViewModel() {
     private var savedName = user.name.trim()
-    private var savedUsername = user.username.orEmpty()
-
-    val nameField = handle.saveable(key = "nameField", saver = TextFieldState.Saver) { TextFieldState(user.name, TextRange.Zero) }
-    val name get() = nameField.text.toString()
-    val usernameField = handle.saveable(key = "usernameField", saver = TextFieldState.Saver) { TextFieldState(savedUsername) }
-
-    /** What the field holds as core keeps it (`normalizeUsername`), so the field never rewrites the learner's typing. */
-    val username get() =
-        usernameField.text
-            .trim()
-            .toString()
-            .lowercase()
-    var usernameStatus by mutableStateOf(UsernameStatus.Idle)
-        private set
-    var isSaving by mutableStateOf(false)
-        private set
 
     val visit = Visit()
 
     private val saveFailure = visit.outcome<AccountFailure>()
+
+    val nameField = handle.saveable(key = "nameField", saver = TextFieldState.Saver) { TextFieldState(user.name, TextRange.Zero) }
+    val name get() = nameField.text.toString()
+    val usernameField = handle.saveable(key = "usernameField", saver = TextFieldState.Saver) { TextFieldState(user.username.orEmpty()) }
+
+    /** Checked as it's typed; a change takes back why the last save failed. */
+    val choice = UsernameChoice(account, user.username.orEmpty(), usernameField, viewModelScope) { saveFailure.clear() }
+    val username get() = choice.username
+    val usernameStatus get() = choice.status
+
+    var isSaving by mutableStateOf(false)
+        private set
 
     /** Why the save didn't go through, on this visit. */
     val failure get() = saveFailure.value
@@ -60,54 +51,19 @@ class ProfileFormViewModel(
     /** A save that went through on this visit, which the page says once in the app's snackbars. */
     val saved = visit.outcome<Unit>()
 
-    private var check: Job? = null
-
     val isChanged: Boolean
-        get() = name.trim() != savedName || username != savedUsername
+        get() = name.trim() != savedName || username != choice.saved
 
     val isNameTooLong: Boolean
         get() = isNameChangeTooLong(name, savedName)
 
     val canSave: Boolean
-        get() =
-            !isSaving && name.isNotBlank() && !isNameTooLong && isUsernameSyntaxValid(username) &&
-                usernameStatus != UsernameStatus.Taken && usernameStatus != UsernameStatus.Checking
+        get() = !isSaving && name.isNotBlank() && !isNameTooLong && choice.canSave
 
     init {
         viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
             snapshotFlow { name }.drop(1).collect { saveFailure.clear() }
         }
-        viewModelScope.launch(start = CoroutineStart.UNDISPATCHED) {
-            snapshotFlow { username }.collect(::checkUsername)
-        }
-        if (username.isEmpty()) {
-            viewModelScope.launch {
-                val suggestion = account.usernameSuggestion() ?: return@launch
-                if (username.isEmpty()) usernameField.setTextAndPlaceCursorAtEnd(suggestion)
-            }
-        }
-    }
-
-    private fun checkUsername(normalized: String) {
-        saveFailure.clear()
-        check?.cancel()
-        usernameStatus =
-            when {
-                normalized == savedUsername -> UsernameStatus.Idle
-                !isUsernameSyntaxValid(normalized) -> if (normalized.isEmpty()) UsernameStatus.Idle else UsernameStatus.Invalid
-                else -> UsernameStatus.Checking
-            }
-        if (usernameStatus != UsernameStatus.Checking) return
-        check =
-            viewModelScope.launch {
-                delay(USERNAME_CHECK_DELAY_MS)
-                usernameStatus =
-                    when (account.isUsernameAvailable(normalized)) {
-                        true -> UsernameStatus.Available
-                        false -> UsernameStatus.Taken
-                        null -> UsernameStatus.Idle
-                    }
-            }
     }
 
     fun save() {
@@ -119,12 +75,11 @@ class ProfileFormViewModel(
         viewModelScope.launch {
             try {
                 val failure = account.saveProfile(trimmedName.takeIf { it != savedName }, submittedUsername)
-                if (failure == AccountFailure.UsernameTaken) usernameStatus = UsernameStatus.Taken
+                if (failure == AccountFailure.UsernameTaken) choice.taken()
                 if (failure == null) saveFailure.clear() else saveFailure.send(started, failure)
                 if (failure == null) {
                     savedName = trimmedName
-                    savedUsername = submittedUsername
-                    usernameStatus = UsernameStatus.Idle
+                    choice.saved(submittedUsername)
                     saved.send(started, Unit)
                 }
             } finally {
@@ -132,14 +87,4 @@ class ProfileFormViewModel(
             }
         }
     }
-
-    private companion object {
-        const val USERNAME_CHECK_DELAY_MS = 300L
-    }
 }
-
-/** `@zoonk/auth/username-rules`: 3 to 30 letters, numbers or underscores. */
-internal fun isUsernameSyntaxValid(username: String): Boolean =
-    username.length in 3..USERNAME_MAX_LENGTH && username.all { it in 'a'..'z' || it in '0'..'9' || it == '_' }
-
-internal const val USERNAME_MAX_LENGTH = 30

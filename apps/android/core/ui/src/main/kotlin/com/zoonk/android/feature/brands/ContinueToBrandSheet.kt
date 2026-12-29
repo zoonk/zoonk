@@ -48,12 +48,14 @@ import com.zoonk.api.models.MeUser
 internal fun ContinueToBrandSheet(
     plan: CompanyPlanViewModel,
     company: BrandMark,
+    isHiring: Boolean,
     app: AppContainer,
 ) {
     val session by app.sessions.state.collectAsStateWithLifecycle()
     val user = (session as? SessionState.SignedIn)?.account?.user ?: return
     ContinueToBrandSheet(
         company = company,
+        isHiring = isHiring,
         user = user,
         isStarting = plan.isStarting,
         stop = plan.stop,
@@ -65,6 +67,7 @@ internal fun ContinueToBrandSheet(
 @Composable
 fun ContinueToBrandSheet(
     company: BrandMark,
+    isHiring: Boolean,
     user: MeUser,
     isStarting: Boolean,
     stop: CompanyPlanStop?,
@@ -116,6 +119,10 @@ fun ContinueToBrandSheet(
                 ListDivider()
                 SeenRow(stringResource(R.string.brands_sees_asks, company.name)) { SeenIcon(R.drawable.ic_chat_bubble) }
                 ListDivider()
+                if (isHiring) {
+                    SeenRow(stringResource(R.string.brands_sees_jobs)) { SeenIcon(R.drawable.ic_work) }
+                    ListDivider()
+                }
                 SeenRow(stringResource(R.string.brands_sees_progress)) { SeenIcon(R.drawable.ic_bar_chart) }
             }
         }

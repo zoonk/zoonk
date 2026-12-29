@@ -160,15 +160,16 @@ test.describe("Course certificates", () => {
       })
       .not.toBeNull();
 
-    await page.getByRole("link", { name: "View" }).click();
+    await expect(page.getByRole("link", { name: "Take the test" })).toBeVisible();
+
+    const certificate = await readCertificate(goal.id);
+    await page.goto(`/c/${certificate.code}`);
 
     await expect(
       page.getByRole("heading", { level: 1, name: "Certificates need a subscription" }),
     ).toBeVisible();
 
     await expect(page.getByRole("button", { name: "Share" })).toBeHidden();
-
-    const certificate = await readCertificate(goal.id);
 
     await page.getByRole("link", { name: "Subscribe" }).click();
 

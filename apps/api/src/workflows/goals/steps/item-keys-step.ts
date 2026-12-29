@@ -10,7 +10,7 @@ export async function checkItemKeysStep<Item extends GeneratedItem>({
   analytics: AiGenerationContext;
   items: Item[];
   language: string;
-  mockOnly?: boolean;
+  heldFor?: "mock" | "test" | null;
   optionCount?: number | null;
   optionLanguage?: string | null;
   select?: OptionSelect;
