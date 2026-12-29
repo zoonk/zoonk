@@ -106,17 +106,17 @@ const OWNERS: Record<string, string> = {
     "The plan reveal, which holds its onboarding pane column; Start's request is its own.",
   "Features/Onboarding/UnderstoodView.swift: saving":
     "Leaving the draft's buddy question ends its retry and continuation. The store finishes the write.",
-  "Features/People/OwnPageScreen.swift: reading, request, review":
-    "The page above its split follows the import and shows the result of a save or a review request. LearnerSaves finishes the writes.",
-  "Features/People/PageEditor.swift: request.visit":
+  "Features/People/OwnPageScreen.swift: reading, request, review, switches":
+    "The page above its split follows the import and shows the result of a save, a switch or a review request. LearnerSaves finishes the writes.",
+  "Features/People/PageEditor.swift: request":
     "The edit form in its own sheet. LearnerSaves finishes its edits.",
-  "Features/People/PageEditor.swift: request.visit #2":
+  "Features/People/PageEditor.swift: request #2":
     "The photo sheet. LearnerSaves finishes a change to the photo.",
-  "Features/People/PageEditor.swift: request.visit #3":
+  "Features/People/PageEditor.swift: request #3":
     "The CV sheet starts the import. The page follows it after the sheet closes.",
   "Features/People/PageMissionRow.swift: request":
     "The checklist sheet above Today's panes. LearnerSaves finishes skipping the checklist.",
-  "Features/People/PagePublication.swift: request.visit":
+  "Features/People/PagePublication.swift: request":
     "The publication sheet above the page's split. LearnerSaves finishes the change.",
   "Features/People/PersonScreen.swift: blocking, following":
     "The visitor's page holds both actions above its split. LearnerSaves finishes them.",
@@ -169,14 +169,6 @@ const OWNERS: Record<string, string> = {
   "Features/Search/SearchScreen.swift: continuing, goalSwitch":
     "Search, which holds its PaneSplit.",
   "Features/Session/SessionScreen.swift: playback": "The session's screen, which has no split.",
-  "Features/SkillTest/SkillTestEnd.swift: showing":
-    "The result holds the request to show a skill. Leaving it ends the jump to the page, while the learner’s edit still saves.",
-  "Features/SkillTest/SkillTestRun.swift: request, saving":
-    "The sitting owns answers and drafts above every question and split. Leaving it drops the responses, while LearnerSaves finishes the writes.",
-  "Features/SkillTest/SkillTestScreen.swift: starting":
-    "The offer owns the start. A reply after leaving it cannot open a sitting.",
-  "Features/SkillTest/SkillTestTalk.swift: call, connecting":
-    "Leaving the spoken part ends its connection and the use of the microphone, including a connection still starting.",
   "Features/Session/Story/Story.swift: keepingGoing, reminding, wearing":
     "The story owns its screens' choices (glasses, the reminder, the next level) above the beat's layout.",
   "Features/Session/UpNextScreen.swift: moving, starting, undoSkip":
@@ -191,6 +183,14 @@ const OWNERS: Record<string, string> = {
     "Privacy, a page of the account sheet's stack, which keeps its identity beside the list or alone.",
   "Features/Settings/SharedCompanies.swift: stopping":
     "Privacy's companies, on the same page; the store finishes a stop.",
+  "Features/SkillTest/SkillTestEnd.swift: showing":
+    "The result holds the request to show a skill. Leaving it ends the jump to the page, while the learner’s edit still saves.",
+  "Features/SkillTest/SkillTestRun.swift: request, saving":
+    "The sitting owns answers and drafts above every question and split. Leaving it drops the responses, while LearnerSaves finishes the writes.",
+  "Features/SkillTest/SkillTestScreen.swift: starting":
+    "The offer owns the start. A reply after leaving it cannot open a sitting.",
+  "Features/SkillTest/SkillTestTalk.swift: call, connecting":
+    "Leaving the spoken part ends its connection and the use of the microphone, including a connection still starting.",
   "Features/Today/StudySkipOptions.swift: action":
     "A task's toolbar, above its panes or holding no split; the store finishes a submitted skip.",
   "Features/Today/TodayGoalView.swift: examChoice, examOver, focusTestDismissal, rebuildRetry, tapTask, undoSkip, uploadDismissal":

@@ -146,7 +146,7 @@ struct RoleEditor: View {
             : Text("What you did there", tableName: "People", comment: "What a past job involved."),
         value: $line, limit: 400, issue: request.issue, long: true)
       if let role {
-        PageSwitch(role.id, shown: role.isShown, section: .roles, request: request)
+        PageSwitch(role.id, shown: role.isShown, section: .roles, switches: request.switches)
         if organization == role.organizationId && !school {
           WorkProof(role: role, company: place, request: request)
         }

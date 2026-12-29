@@ -14,6 +14,8 @@ final class PeopleStore {
   private let api: PeopleAPI
   private let cache: AppCache
   private let saves: LearnerSaves
+  /// The switches moved and not saved yet, in the order they were.
+  private var moved: [Move] = []
   @ObservationIgnored private var persons: [String: Resource<Person>] = [:]
   @ObservationIgnored private var lists: [PeopleList: Resource<PeopleBatch>] = [:]
   @ObservationIgnored private var ties: [String: Resource<PeopleSchema.PersonTie>] = [:]
@@ -23,6 +25,12 @@ final class PeopleStore {
   struct Item: Hashable, Identifiable {
     let name: String
     let id: String
+  }
+
+  private struct Move {
+    let id = UUID()
+    let owner: AuthenticatedSession?
+    let edit: PageEdit
   }
 
   init(api: PeopleAPI, cache: AppCache) {
@@ -117,6 +125,27 @@ final class PeopleStore {
 
   func save(_ edit: PageEdit) async -> PageIssue? {
     await change { _, _ in edit }
+  }
+
+  /// One's own page as last read, with each switch still saving where it was moved to. A read or
+  /// another save landing meanwhile never moves it back.
+  var page: OwnPage? {
+    own.value.map { page in
+      moved.filter { $0.owner == cache.session.authenticatedSession }
+        .reduce(page) { $1.edit.moving($0) }
+    }
+  }
+
+  /// Shows a switch where it was moved to at once and sends it after the changes made before it. It
+  /// goes on whoever stops waiting for it, and goes back when it isn't taken.
+  func move(_ edit: PageEdit) -> Task<PageIssue?, Never> {
+    let move = Move(owner: cache.session.authenticatedSession, edit: edit)
+    moved.append(move)
+    return Task {
+      let issue = await save(edit)
+      moved.removeAll { $0.id == move.id }
+      return issue
+    }
   }
 
   private func change(_ prepare: @escaping (String, String) async throws -> PageEdit) async

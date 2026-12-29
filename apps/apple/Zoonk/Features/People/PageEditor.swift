@@ -41,7 +41,7 @@ struct PageEditor: View {
   let form: PageForm
   let published: () -> Void
   var body: some View {
-    if let page = store.own.value {
+    if let page = store.page {
       switch form {
       case .details: PageDetailsEditor(page: page)
       case .photo: PagePhoto(page: page)
@@ -67,24 +67,18 @@ struct PageEditor: View {
   let visit = VisitRequest<PageIssue>()
   var issue: PageIssue? { visit.outcome }
   var busy: Bool { visit.isRunning }
-  var refusedRows = Set<String>()
-
-  func toggle(_ id: String?, work: @escaping @MainActor () async -> PageIssue?) {
-    guard !busy else { return }
-    if let id { refusedRows.remove(id) }
-    visit.run(work) { issue in
-      if let id, case .refused = issue {
-        self.refusedRows.insert(id)
-        self.visit.outcome = nil
-      }
-    }
-  }
+  let switches = PageSwitches()
 
   func run(
     _ work: @escaping @MainActor () async -> PageIssue?, then: @escaping @MainActor () -> Void = {}
   ) {
     guard !busy else { return }
     visit.run(work) { issue in if issue == nil { then() } }
+  }
+
+  func leave() {
+    visit.leave()
+    switches.leave()
   }
 }
 
@@ -150,7 +144,7 @@ struct PageFields<Content: View>: View {
             Text("Save", tableName: "People", comment: "Save changes to your page.")
           }
           .buttonStyle(.mainAction).disabled(!ready)
-        }.onVisitEnd { request.visit.leave() }
+        }.onVisitEnd { request.leave() }
     }
   }
 }
@@ -204,46 +198,6 @@ extension String {
   }
 }
 
-struct PageSwitch: View {
-  @Environment(PeopleStore.self) private var store
-  let row: PageRow
-  let request: PageSave
-  var body: some View {
-    Toggle(
-      isOn: Binding(
-        get: { row.shown },
-        set: { on in
-          request.toggle(row.id) {
-            await store.save(.visibility(.init(id: row.id, isShown: on, section: row.section)))
-          }
-        })
-    ) {
-      VStack(alignment: .leading, spacing: 4) {
-        Text(verbatim: row.title).typeStyle(.rowTitle)
-          .foregroundStyle(row.shown ? Color.primary : Color.mutedForeground)
-        if let detail = row.detail {
-          Text(verbatim: detail).typeStyle(.meta).foregroundStyle(.mutedForeground)
-        }
-        if request.refusedRows.contains(row.id) {
-          PageIssueNote(issue: .refused(ids: [row.id], texts: []))
-        }
-      }.fixedSize(horizontal: false, vertical: true)
-    }.disabled(request.busy)
-  }
-
-  init(row: PageRow, request: PageSave) {
-    self.row = row
-    self.request = request
-  }
-
-  init(_ id: String, shown: Bool, section: VisibilitySection, request: PageSave) {
-    self.init(
-      row: PageRow(
-        id: id, title: String(localized: "On your page", table: "People"), shown: shown,
-        section: section), request: request)
-  }
-}
-
 struct PageDetailsEditor: View {
   @Environment(PeopleStore.self) private var store
   @State private var request: PageSave
@@ -287,7 +241,7 @@ struct PageDetailsEditor: View {
             PageSwitch(
               row: PageRow(
                 id: item.id, title: item.url.replacing(#/^https?:\/\//#, with: ""),
-                shown: item.isShown, section: .links), request: request)
+                shown: item.isShown, section: .links), switches: request.switches)
             Button(role: .destructive) {
               request.run { await store.save(.removeLink(item.id)) }
             } label: {
@@ -347,7 +301,7 @@ private struct PagePhoto: View {
     DetailsSheet(title: Text("Your photo", tableName: "People")) {
       PhotoControls(page: page, request: request)
       if let issue = request.issue { PageIssueNote(issue: issue) }
-    }.onVisitEnd { request.visit.leave() }
+    }.onVisitEnd { request.leave() }
   }
 }
 
@@ -378,11 +332,13 @@ private struct PhotoControls: View {
       }
     }.disabled(request.busy)
     if page.photoState != .needsUpload {
-      Toggle(
-        isOn: Binding(
-          get: { page.photoState == .shown },
-          set: { value in request.run { await store.save(.details(.init(showsPhoto: value))) } })
-      ) { Text("On your page", tableName: "People") }
+      PageToggle(
+        id: "photo", isOn: page.photoState == .shown, switches: request.switches
+      ) {
+        .details(.init(showsPhoto: $0))
+      } label: {
+        Text("On your page", tableName: "People")
+      }
       Button(role: .destructive) {
         request.run { await store.save(.removePhoto) }
       } label: {
@@ -439,7 +395,7 @@ private struct PageFile: View {
         return
       }
       request.run({ await store.importCV(url) }) { dismiss() }
-    }.onVisitEnd { request.visit.leave() }
+    }.onVisitEnd { request.leave() }
   }
 }
 

@@ -78,7 +78,7 @@ struct PagePublication: View {
         PageDetailsEditor(page: page, issue: request.issue)
       }
     )
-    .onVisitEnd { request.visit.leave() }
+    .onVisitEnd { request.leave() }
   }
 
   private var address: some View {
@@ -171,7 +171,7 @@ struct PagePublication: View {
         let rows = page.rows(tab)
         if !rows.isEmpty {
           Section {
-            ForEach(rows) { row in PageSwitch(row: row, request: request) }
+            ForEach(rows) { row in PageSwitch(row: row, switches: request.switches) }
           } header: {
             tab.title
           }
@@ -182,7 +182,7 @@ struct PagePublication: View {
           ForEach(page.links, id: \.id) { link in
             PageSwitch(
               row: .init(id: link.id, title: link.url, shown: link.isShown, section: .links),
-              request: request)
+              switches: request.switches)
           }
         } header: {
           Text("Links", tableName: "People")
@@ -190,7 +190,7 @@ struct PagePublication: View {
       }
       personal
       Section {
-        Toggle(isOn: toggle(page.isSearchable) { .init(isSearchable: $0) }) {
+        toggle("searchable", page.isSearchable, change: { .init(isSearchable: $0) }) {
           Text(
             "On Google and other searches", tableName: "People",
             comment: "Allow search engines to find your page.")
@@ -209,11 +209,7 @@ struct PagePublication: View {
             comment: "Review the items you are about to publish.")
       )
       .bottomBar {
-        if page.state == ._public {
-          if let issue = request.issue { PageIssueNote(issue: issue) }
-        } else {
-          publication
-        }
+        if page.state != ._public { publication }
       }
   }
 
@@ -255,41 +251,41 @@ struct PagePublication: View {
   }
 
   private func toggle(
-    _ value: Bool, id: String? = nil, change: @escaping (Bool) -> PeopleSchema.PageDetailsInput
-  )
-    -> Binding<Bool>
-  {
-    Binding(
-      get: { value }, set: { on in request.toggle(id) { await store.save(.details(change(on))) } })
+    _ id: String, _ isOn: Bool, change: @escaping (Bool) -> PeopleSchema.PageDetailsInput,
+    @ViewBuilder label: () -> some View
+  ) -> some View {
+    PageToggle(
+      id: id, isOn: isOn, switches: request.switches, edit: { .details(change($0)) }, label: label)
   }
 
   @ViewBuilder private var personal: some View {
     if page.belt != nil || page.photoState != .needsUpload || page.place != nil {
       Section {
         if page.photoState != .needsUpload {
-          Toggle(isOn: toggle(page.photoState == .shown) { .init(showsPhoto: $0) }) {
+          toggle("photo", page.photoState == .shown, change: { .init(showsPhoto: $0) }) {
             Text("Your photo", tableName: "People")
           }
         }
         if let belt = page.belt?.value1, let color = ProgressBelt(rawValue: belt.color.rawValue) {
-          Toggle(isOn: toggle(page.showsBelt) { .init(showsBelt: $0) }) {
+          toggle("belt", page.showsBelt, change: { .init(showsBelt: $0) }) {
             Text("Your belt", tableName: "People", comment: "Show your level on your page.")
-            Text(verbatim: "\(String(localized: color.shortTitle)) \(belt.level)")
+            detail("\(String(localized: color.shortTitle)) \(belt.level)")
           }
         }
         if let place = page.place {
-          Toggle(isOn: toggle(page.showsPlace, id: "place") { .init(showsPlace: $0) }) {
+          toggle("place", page.showsPlace, change: { .init(showsPlace: $0) }) {
             Text("Where you live", tableName: "People")
-            Text(verbatim: place)
-            if request.refusedRows.contains("place") {
-              PageIssueNote(issue: .refused(ids: ["place"], texts: []))
-            }
+            detail(place)
           }
         }
       } header: {
         Text("Beside your name", tableName: "People", comment: "Details in your public heading.")
       }
     }
+  }
+
+  private func detail(_ words: String) -> some View {
+    Text(verbatim: words).typeStyle(.meta).foregroundStyle(.mutedForeground)
   }
 
   private func publish() {
@@ -300,7 +296,7 @@ struct PagePublication: View {
     request.visit.run {
       await store.save(.publish(input))
     } then: { issue in
-      if case .refused(let ids, _) = issue { request.refusedRows = Set(ids) }
+      if case .refused(let ids, _) = issue { request.switches.refuse(ids) }
       switch issue {
       case .month: monthRequested = true
       case .refused(let ids, _) where ids.contains("line") || ids.contains("contact"):

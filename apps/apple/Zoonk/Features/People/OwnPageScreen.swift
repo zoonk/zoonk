@@ -9,10 +9,13 @@ struct OwnPageScreen: View {
 
   var body: some View {
     Group {
-      switch store.own.state {
-      case .loaded(let page): OwnPageView(page: page, tab: tab, step: step, skill: skill)
-      case .failed, .empty: BrandPageFailure { await store.own.refresh() }
-      default: PageLoading()
+      if let page = store.page {
+        OwnPageView(page: page, tab: tab, step: step, skill: skill)
+      } else {
+        switch store.own.state {
+        case .failed, .empty: BrandPageFailure { await store.own.refresh() }
+        default: PageLoading()
+        }
       }
     }.loads(store.own).id(session.authenticatedSession).barTitleAfterHero(
       store.own.value?.name ?? "")
@@ -76,6 +79,7 @@ private struct OwnPageView: View {
   @State private var review = VisitRequest<Bool>()
   @State private var reading = VisitRequest<Bool>()
   @State private var request = VisitRequest<PageIssue>()
+  @State private var switches = PageSwitches()
   let page: OwnPage
 
   init(page: OwnPage, tab: PersonTab, step: PageStep?, skill: String?) {
@@ -185,6 +189,7 @@ private struct OwnPageView: View {
       reading.leave()
       review.leave()
       request.leave()
+      switches.leave()
     }
   }
 
@@ -381,15 +386,18 @@ private struct OwnPageView: View {
     action: @escaping () -> Void,
     @ViewBuilder label: () -> Content
   ) -> some View {
-    HStack(alignment: section == .projects ? .top : .center, spacing: 12) {
-      Button(action: action) {
-        label().foregroundStyle(shown ? Color(.foreground) : Color.mutedForeground).contentShape(
-          .rect)
-      }.buttonStyle(.plain)
-      Toggle(
-        isOn: Binding(
-          get: { shown }, set: { save(.visibility(.init(id: id, isShown: $0, section: section))) })
-      ) { Text(verbatim: name) }.labelsHidden().disabled(request.isRunning)
+    let row = PageRow(id: id, title: name, shown: shown, section: section)
+    return VStack(alignment: .leading, spacing: 4) {
+      HStack(alignment: section == .projects ? .top : .center, spacing: 12) {
+        Button(action: action) {
+          label().foregroundStyle(shown ? Color(.foreground) : Color.mutedForeground).contentShape(
+            .rect)
+        }.buttonStyle(.plain)
+        Toggle(
+          isOn: Binding(get: { shown }, set: { switches.move(id, row.showing($0), in: store) })
+        ) { Text(verbatim: name) }.labelsHidden()
+      }
+      if let issue = switches.issue(id) { PageIssueNote(issue: issue) }
     }
   }
 

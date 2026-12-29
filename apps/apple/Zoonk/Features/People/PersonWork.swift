@@ -249,7 +249,7 @@ struct OwnProjectScreen: View {
 
   var body: some View {
     Group {
-      if let page = store.own.value {
+      if let page = store.page {
         if let project = page.projects.first(where: { $0.id == id }) {
           ProjectDetails(
             title: project.title, image: project.imageUrl, words: project.about ?? project.line,
