@@ -13,6 +13,11 @@ extension GoalStop {
 
   private var coverLine: String {
     if let hold { return hold.helpLimit.words(.lessons).said }
+    if kind == .trickster {
+      return String(
+        localized: "“Think you know it? Show me.”", table: "Home",
+        comment: "The Trickster invites the learner to a fight")
+    }
     if let line { return line }
     switch kind {
     case .mock, .test, .essay:
@@ -23,10 +28,6 @@ extension GoalStop {
       return String(
         localized: "\(questions) questions on what you’ve learned.", table: "Home",
         comment: "The review on the cover")
-    case .trickster:
-      return String(
-        localized: "“Think you’ve got all this? Show me.”", table: "Home",
-        comment: "The Trickster invites the learner to a fight")
     case .lesson where lessonId == nil && wait == .writing:
       return String(localized: "Getting your next lessons ready…", table: "Home")
     default:
@@ -60,13 +61,18 @@ struct LearnStageView<Cover: View>: View {
   @Environment(\.listRowGutter) private var gutter
   @Environment(AppRouter.self) private var router
   let view: LearnView
-  var picked: PickedStage?
+  var pick: Resource<PickedStage>?
+  private var picked: PickedStage? { pick?.value }
+  private var selection: Components.Schemas.RoadStage? {
+    guard pick != nil else { return nil }
+    return road?.stages.first { $0.id == router.pickedStageID }
+  }
   let buddy: BuddyLook
   let open: (GoalStop) -> Void
   @ViewBuilder let cover: () -> Cover
 
   private var road: Components.Schemas.Road? { picked?.road ?? view.road }
-  private var stage: LearnStage? { picked?.stage ?? view.stage }
+  private var stage: LearnStage? { pick == nil ? view.stage : picked?.stage }
   private var days: String? {
     guard let countdown = view.countdown, (2...30).contains(countdown.daysLeft) else { return nil }
     return String(
@@ -75,25 +81,20 @@ struct LearnStageView<Cover: View>: View {
   }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 16) {
+    VStack(alignment: .leading, spacing: 0) {
       if let road {
         StageRoad(
           road: road.drawing(buddy: buddy, title: view.goal.displayName, days: days),
-          selected: picked?.stage.number
+          selected: selection?.number
         ) { place in
           switch place {
           case .stage(let number), .closer(let number):
             guard let id = road.stages.first(where: { $0.number == number })?.id else { return }
-            if id == road.current?.id {
-              router.showRoot(of: .learn)
-            } else {
-              router.open(.stage(id))
-            }
+            router.showStage(id == road.current?.id ? nil : id)
           case .flag: router.open(.stages())
           }
         }
         .padding(.horizontal, -gutter)
-
       }
 
       AccessibilityStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -110,7 +111,9 @@ struct LearnStageView<Cover: View>: View {
               }
             }
           } else {
-            Text(view.goal.displayName).typeStyle(.sectionTitle).accessibilityAddTraits(.isHeader)
+            Text(selection?.title ?? view.goal.displayName).typeStyle(
+              .snugReading.weight(.semibold)
+            ).accessibilityAddTraits(.isHeader)
           }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -126,22 +129,49 @@ struct LearnStageView<Cover: View>: View {
         }
         .buttonStyle(.plain)
       }
-      if picked == nil { cover() }
+      if let pick {
+        switch pick.state {
+        case .idle, .loading: ProgressView().frame(maxWidth: .infinity)
+        case .failed: GoalLoadFailure { await pick.refresh() }
+        case .loaded, .empty: EmptyView()
+        }
+      } else {
+        cover()
+      }
       if let stage {
-        let remaining = stage.stops.filter {
-          $0.key != view.coverStop?.key || view.shownCover != .stop
+        let rows = stage.stops.filter {
+          pick != nil || $0.key != view.coverStop?.key || view.shownCover != .stop
         }
-        let rows =
-          picked == nil
-          ? remaining.filter { !$0.isOver } + remaining.filter(\.isOver)
-          : stage.stops
-        StageLessons(
-          lessons: rows.map {
-            .init(id: $0.key, title: $0.displayTitle, art: $0.coverArt, done: $0.isOver)
+        if !rows.isEmpty {
+          StageLessons(
+            lessons: rows.map {
+              .init(id: $0.key, title: $0.displayTitle, art: $0.coverArt, done: $0.isOver)
+            }
+          ) { lesson in
+            if let stop = rows.first(where: { $0.key == lesson.id }) { open(stop) }
+          }.padding(.top, pick == nil ? 16 : 0)
+        }
+      }
+      if pick != nil {
+        Button {
+          router.showStage(nil)
+        } label: {
+          Label {
+            if let current = view.road?.current {
+              Text(
+                "Back to Stage \(current.number)", tableName: "Home",
+                comment: "Returns to the learner’s current stage")
+            } else {
+              Text(AppTab.learn.title)
+            }
+          } icon: {
+            Image(systemName: "chevron.backward")
           }
-        ) { lesson in
-          if let stop = rows.first(where: { $0.key == lesson.id }) { open(stop) }
         }
+        .buttonStyle(.outline)
+        .controlSize(.large)
+        .frame(maxWidth: .infinity)
+        .padding(.top, 24)
       }
     }
     .fixedSize(horizontal: false, vertical: true)
@@ -149,8 +179,8 @@ struct LearnStageView<Cover: View>: View {
 
   private func name(_ stage: LearnStage) -> some View {
     Text(withSigns: stage.title)
-      .typeStyle(.sectionTitle)
-      .wholeWords(stage.title, in: .sectionTitle)
+      .typeStyle(.snugReading.weight(.semibold))
+      .wholeWords(stage.title, in: .snugReading.weight(.semibold))
       .accessibilityAddTraits(.isHeader)
   }
 

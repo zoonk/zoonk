@@ -2,13 +2,14 @@ import SwiftUI
 
 struct LearnActions: View {
   let next: GoalNext
+  let stop: GoalStop?
   let busy: LearnGoalView.Tap?
   /// Opening the next stop failed, so it can be tried again or skipped.
   let failed: Bool
   let tap: (LearnGoalView.Tap) -> Void
 
   var body: some View {
-    if let stop = next.upNext {
+    if let stop, stop.kind != .lesson || stop.lessonId != nil {
       stopActions(stop)
     } else {
       lessonsAction

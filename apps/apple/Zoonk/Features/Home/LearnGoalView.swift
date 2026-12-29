@@ -12,7 +12,13 @@ struct LearnGoalView: View {
   @Environment(OnboardingMissionsStore.self) private var onboardingMissions
 
   let view: LearnView
-  var picked: PickedStage?
+  var pick: Resource<PickedStage>?
+  private var picked: PickedStage? { pick?.value }
+  private var isPicking: Bool {
+    guard let pick else { return false }
+    if case .empty = pick.state { return false }
+    return true
+  }
 
   enum Tap: Equatable {
     case keepGoing
@@ -53,28 +59,17 @@ struct LearnGoalView: View {
     } content: { isBeside in
       ZoonkList {
         if !isBeside { main }
-        if picked == nil {
-          status(isBeside: isBeside)
-          quiet
+        if !isPicking {
           UnfinishedGoalSection()
-          news
+          status(isBeside: isBeside)
+          if view.quiet == nil { news }
         }
       }
     }
-    .bottomBar(note: barNote) {
-      if picked != nil, let current = view.road?.current {
-        Button {
-          router.showRoot(of: .learn)
-        } label: {
-          Label {
-            Text(
-              "Back to Stage \(current.number)", tableName: "Home",
-              comment: "Returns to the learner’s current stage")
-          } icon: {
-            Image(systemName: "arrow.backward")
-          }
-        }.buttonStyle(.outline)
-      }
+    .bottomBar(note: barNote) { EmptyView() }
+    .onChange(of: router.pickedStageID) {
+      tapTask.leave()
+      busy = nil
     }
     .presentsSheet(item: $sheet, onDismiss: finishSheet, content: sheetContent)
     .onChange(of: sheet.map(canShow) == false) { _, isGone in
@@ -157,29 +152,44 @@ struct LearnGoalView: View {
   @ViewBuilder private var main: some View {
     Section {
       LearnStageView(
-        view: view, picked: picked, buddy: learner.summary.value?.buddy ?? BuddyLook(),
+        view: view, pick: isPicking ? pick : nil,
+        buddy: learner.summary.value?.buddy ?? BuddyLook(),
         open: openRow
       ) { next }
       .listRowSeparator(.hidden)
+      .rowInsets(.all, 0)
       if case .stop = failed {
         FailureLine(message: .didntSave)
       }
-    }
-    if picked == nil {
+    }.sectionSpacing(12)
+    if !isPicking {
       companyNotice
       notice
       if let finished = view.shownFinish {
-        ForEach(finished.offer?.courses ?? []) { course in
-          PageLink(route: .course(courseId: course.courseId, title: course.title)) {
-            finished.offer?.courseRow(course)
-          }
-        }
-        ForEach(finished.fights) { stop in
+        ForEach(finished.fights.filter { $0.key != view.coverStop?.key }) { stop in
           Button {
             openRow(stop)
           } label: {
-            StopRow(
-              stop: stop, detail: stop.stage.map(PathStage.name), isBusy: busy == .stop(stop.key))
+            ListRow(Text(verbatim: stop.displayTitle)) {
+              stop.coverArt.mark(side: 32)
+            } trailing: {
+              if let number = stop.stage { Text(verbatim: PathStage.name(number)) }
+            }.coveredBySpinner(busy == .stop(stop.key), alignment: .trailing)
+          }.tint(.primary)
+        }
+        if view.coverStop != nil {
+          Button {
+            router.open(.startGoal())
+          } label: {
+            Text("New goal", tableName: "Navigation")
+          }
+          .buttonStyle(.outline)
+          .controlSize(.large)
+          .frame(maxWidth: .infinity)
+        }
+        ForEach(finished.offer?.courses ?? []) { course in
+          PageLink(route: .course(courseId: course.courseId, title: course.title)) {
+            finished.offer?.courseRow(course)
           }
         }
       }
@@ -258,22 +268,26 @@ struct LearnGoalView: View {
         }
       }
     case .finished:
-      NextCover(
-        cover: StudyCover(
-          art: .finish,
-          title: view.shownFinish?.offer?.title
-            ?? String(localized: "You finished your plan.", table: "Home"),
-          line: view.shownFinish?.offer?.isOneStep == true
-            ? String(localized: "Starts where you finished.", table: "Session") : "")
-      ) {
-        if view.shownFinish?.offer?.isOneStep == true {
-          actions
-        } else {
-          Button {
-            router.open(.startGoal())
-          } label: {
-            Text("New goal", tableName: "Navigation")
-          }.buttonStyle(.mainAction)
+      if let fight = view.coverStop {
+        NextCover(cover: fight.cover()) { actions }
+      } else {
+        NextCover(
+          cover: StudyCover(
+            art: .finish,
+            title: view.shownFinish?.offer?.coverTitle
+              ?? String(localized: "You finished your plan.", table: "Home"),
+            line: view.shownFinish?.offer?.isOneStep == true
+              ? String(localized: "Starts where you finished.", table: "Session") : "")
+        ) {
+          if view.shownFinish?.offer?.isOneStep == true {
+            actions
+          } else {
+            Button {
+              router.open(.startGoal())
+            } label: {
+              Text("New goal", tableName: "Navigation")
+            }.buttonStyle(.mainAction)
+          }
         }
       }
     case .rebuild, .unrecognized:
@@ -291,28 +305,33 @@ struct LearnGoalView: View {
   }
 
   private var actions: some View {
-    LearnActions(next: view.sessionNext, busy: busy, failed: failed == .main, tap: act)
+    LearnActions(
+      next: view.sessionNext, stop: view.coverStop, busy: busy, failed: failed == .main, tap: act)
   }
 
   @ViewBuilder private var quiet: some View {
     if let stop = view.quiet?.stop {
-      Section {
-        Button {
-          openRow(stop)
-        } label: {
-          ListRow(Text(verbatim: stop.displayTitle)) {
-            KindMark(kind: stop.kind == .lesson ? .review : stop.learnKind)
-          } trailing: {
-            if stop.status == .active {
-              Text("Continue", tableName: "Home")
-            } else if let count = stop.questionCount {
-              Text(count)
-            }
-          }.disclosureChevron().coveredBySpinner(busy == .stop(stop.key), alignment: .trailing)
-        }.tint(.primary)
-      }
+      Button {
+        openRow(stop)
+      } label: {
+        ListRow(
+          view.notice == .mistakes
+            ? Text(
+              "Practice your mistakes", tableName: "Home",
+              comment: "Opens today's mistakes practice")
+            : Text(verbatim: stop.displayTitle)
+        ) {
+          KindMark(kind: stop.kind == .lesson ? .review : stop.learnKind)
+        } trailing: {
+          if stop.status == .active {
+            Text("Continue", tableName: "Home")
+          } else if let count = stop.questionCount {
+            Text(count)
+          }
+        }.disclosureChevron().coveredBySpinner(busy == .stop(stop.key), alignment: .trailing)
+      }.tint(.primary)
     } else if view.notice == .pronunciation {
-      LearnLanguagePracticeSection(view: view, language: language)
+      LearnLanguagePracticeRow(view: view, language: language)
     }
   }
 
@@ -347,6 +366,8 @@ struct LearnGoalView: View {
       if view.cover != .rebuild, noticeIsRow, let rebuild = view.rebuild {
         LearnRebuildRow(goalID: view.goal.id, rebuild: rebuild, retry: rebuildRetry)
       }
+    } quiet: {
+      quiet
     }
   }
 
@@ -586,7 +607,7 @@ struct LearnGoalView: View {
       guard case .finished(let next, _) = view.sessionNext, let offer = next.offer else { return }
       save(tap) { await offer.accept(plans: plans, learner: learner) }
     case .main:
-      if let stop = view.sessionNext.upNext { start(stop, as: tap) }
+      if let stop = view.coverStop { start(stop, as: tap) }
     case .prepare:
       save(tap) {
         if case .failed = await store.prepareNext(goalID: view.goal.id) { false } else { true }

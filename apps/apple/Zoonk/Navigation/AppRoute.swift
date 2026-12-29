@@ -2,7 +2,6 @@ import Foundation
 
 enum AppRoute: Hashable, Identifiable {
   case stages(chapters: Bool = false)
-  case stage(Int)
   case subject(subjectKey: String)
   case chapter(chapterId: String)
   case languageUnit(chapterId: String)
@@ -110,7 +109,7 @@ enum AppRoute: Hashable, Identifiable {
 
   var presentation: Presentation {
     switch self {
-    case .stage, .stages, .subject, .chapter, .languageUnit, .mindMaps, .exam, .mockChooser,
+    case .stages, .subject, .chapter, .languageUnit, .mindMaps, .exam, .mockChooser,
       .mistakes,
       .lessons, .speaking, .statistics, .catalog, .course, .search, .collection, .brands, .brand,
       .brandCourse, .job:
@@ -128,7 +127,7 @@ enum AppRoute: Hashable, Identifiable {
       .resolvedSession
     case .mistakes, .lessons:
       .history
-    case .stage, .stages, .subject, .exam, .mockChooser, .speaking:
+    case .stages, .subject, .exam, .mockChooser, .speaking:
       .followedGoal
     // Every learner makes maps of their own, whatever their goal.
     case .chapter, .languageUnit, .mindMaps, .statistics, .collection, .ownMindMap:

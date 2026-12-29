@@ -2,6 +2,7 @@ import Foundation
 
 enum AppLink: Equatable {
   case tab(AppTab)
+  case stage(Int)
   case route(AppRoute)
   case block(blockId: String)
   case sheet(AppSheet)
@@ -51,7 +52,7 @@ enum AppLink: Equatable {
 
     switch (path.count, paddedPath[0], paddedPath[1], paddedPath[2]) {
     case (1, "learn", _, _), (1, "today", _, _):
-      if let id = value("stage").flatMap(Int.init), id > 0 { return .route(.stage(id)) }
+      if let id = value("stage").flatMap(Int.init), id > 0 { return .stage(id) }
       return .tab(.learn)
     case (1, "practice", _, _): return .tab(.practice)
     case (1, "plan", _, _):

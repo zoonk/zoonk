@@ -444,7 +444,7 @@
       "comment" : "New topics learned this week"
     },
     "Next level" : {
-      "comment" : "Over the title of an offer to study the next level of a finished goal."
+      "comment" : "Over the title of an offer to study the next level of a finished goal.\nThe next level of a finished goal on Learn."
     },
     "Next: %@" : {
       "comment" : "The mission after the one just finished, such as Next: Study tools"
@@ -615,8 +615,7 @@
     },
     "of %@ studied" : {
       "comment" : "After the percent of the exam plan studied, such as 14.5% of ENEM 2027 studied."
-    },
-    "Up next" : {}
+    }
   },
   "version" : "1.0"
 }

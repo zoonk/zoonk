@@ -21,7 +21,7 @@ enum LearnAfterSheet {
   case subscribe
 }
 
-struct LearnStatusSection<Lead: View>: View {
+struct LearnStatusSection<Lead: View, Quiet: View>: View {
   let view: LearnView
   let busy: LearnGoalView.Tap?
   let failed: LearnGoalView.Tap?
@@ -31,6 +31,7 @@ struct LearnStatusSection<Lead: View>: View {
   let open: (LearnSheet) -> Void
   let openMission: (StudyMission) -> Void
   @ViewBuilder let lead: Lead
+  @ViewBuilder let quiet: Quiet
 
   private enum Row { case allowance, missions, week }
   @Environment(\.isCoveredByTask) private var isCovered
@@ -51,7 +52,7 @@ struct LearnStatusSection<Lead: View>: View {
   }
 
   @ViewBuilder private var sections: some View {
-    PageSection {
+    Section {
       lead
 
       if let missions = view.onboardingMissions, !missions.areOver {
@@ -66,9 +67,16 @@ struct LearnStatusSection<Lead: View>: View {
           .accessibilityFocused($voiceOver, equals: .missions)
       }
 
-    } header: {
-      EmptyView()
+      if let shown = view.allowance?.shown(.lessonStart), view.notice == .allowance {
+        LearnLimitRow(allowance: shown.allowance, limit: shown.limit) { open(.limit) }
+          .focused($keyboard, equals: .allowance)
+          .accessibilityFocused($voiceOver, equals: .allowance)
+      } else {
+        quiet
+      }
     }
+    .sectionSpacing(12)
+    .sectionTopSeparator()
 
     if isBeside {
       if view.onboardingMissions == nil, !view.missions.isEmpty {
@@ -83,13 +91,6 @@ struct LearnStatusSection<Lead: View>: View {
       WeekSection(week: view.week) { open(.week) }
         .focused($keyboard, equals: .week)
         .accessibilityFocused($voiceOver, equals: .week)
-    }
-    if view.notice == .allowance, let shown = view.allowance?.shown(.lessonStart) {
-      Section {
-        LearnLimitRow(allowance: shown.allowance, limit: shown.limit) { open(.limit) }
-          .focused($keyboard, equals: .allowance)
-          .accessibilityFocused($voiceOver, equals: .allowance)
-      }
     }
   }
 

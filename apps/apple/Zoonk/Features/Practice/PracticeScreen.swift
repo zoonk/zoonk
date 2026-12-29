@@ -67,7 +67,7 @@ struct PracticePlaces: View {
         }
       }
     }
-    if showsMaps {
+    if showsMaps || practice.mindMaps.value1.count > 0 {
       PageLink(route: .mindMaps()) {
         ListRow(Text(AppTab.mindMaps.title)) {
           RowSymbol(AppTab.mindMaps.systemImage)
@@ -83,7 +83,7 @@ struct PracticePlaces: View {
   }
 }
 
-struct LearnLanguagePracticeSection: View {
+struct LearnLanguagePracticeRow: View {
   @Environment(AppRouter.self) private var router
 
   let view: LearnView
@@ -91,26 +91,24 @@ struct LearnLanguagePracticeSection: View {
 
   var body: some View {
     if let pronunciation = language?.pronunciation {
-      Section {
-        SuggestionLine {
-          SuggestionMark(kind: .symbol("mic"))
-        } summary: {
+      SuggestionLine {
+        SuggestionMark(kind: .symbol("mic"))
+      } summary: {
+        Text(
+          "Say \(pronunciation.count) words again", tableName: "Home",
+          comment: "Mispronounced words due to be said again today")
+      } action: {
+        Button {
+          router.open(.pronunciation(goalId: view.goal.id))
+        } label: {
           Text(
-            "Say \(pronunciation.count) words again", tableName: "Home",
-            comment: "Mispronounced words due to be said again today")
-        } action: {
-          Button {
-            router.open(.pronunciation(goalId: view.goal.id))
-          } label: {
-            Text(
-              "Say them", tableName: "Home",
-              comment: "Opens the words to say aloud again; \"them\" is the words")
-          }
-          .buttonStyle(.outline)
-          .controlSize(.small)
+            "Say them", tableName: "Home",
+            comment: "Opens the words to say aloud again; \"them\" is the words")
         }
-        .listRowSeparator(.hidden)
+        .buttonStyle(.outline)
+        .controlSize(.small)
       }
+
     }
   }
 }

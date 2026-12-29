@@ -36,7 +36,7 @@ final class AppNavigationTests: XCTestCase {
       ("https://www.zoonk.com/pt/plan", .route(.stages())),
       ("https://www.zoonk.com/plan?focus=chapters", .route(.stages(chapters: true))),
       ("https://www.zoonk.com/learn", .tab(.learn)),
-      ("https://www.zoonk.com/de/learn?stage=18", .route(.stage(18))),
+      ("https://www.zoonk.com/de/learn?stage=18", .stage(18)),
       ("https://www.zoonk.com/practice", .tab(.practice)),
       ("https://www.zoonk.com/pt/buddy/earlier-questions?cursor=old", .tab(.buddy)),
       ("https://www.zoonk.com/buddy", .tab(.buddy)),
@@ -215,10 +215,16 @@ final class AppNavigationTests: XCTestCase {
   @MainActor
   func testAnotherGoalLeavesOnlyThePageOnScreen() {
     let router = AppRouter()
+    router.open(.stages())
+    router.open(link: .stage(18))
+    XCTAssertTrue(router.path(for: .learn).wrappedValue.isEmpty)
+    XCTAssertEqual(router.pickedStageID, 18)
+
     router.open(.exam())
     router.select(.practice)
     router.open(.catalog)
     router.activeGoalChanged()
+    XCTAssertNil(router.pickedStageID)
 
     XCTAssertTrue(router.path(for: .learn).wrappedValue.isEmpty)
     XCTAssertEqual(router.path(for: .practice).wrappedValue.count, 1, "The page on screen closed")

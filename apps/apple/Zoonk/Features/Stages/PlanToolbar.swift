@@ -1,7 +1,5 @@
 import SwiftUI
 
-/// A ready plan's own items in the "…" options, which its header draws beside its title with
-/// "Adjust plan" (`PlanHeaderActions`), as main's Plan has them at every width.
 struct PlanToolbar: ViewModifier {
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
@@ -12,7 +10,19 @@ struct PlanToolbar: ViewModifier {
 
   func body(content: Content) -> some View {
     content
-      .modifier(GoalOptionsToolbar(goal: context.goal, inPageHeader: true) { planItems })
+      .taskAction(isShown: context.plan.state != .finished) {
+        Button {
+          context.adjust(.top)
+        } label: {
+          Label {
+            Text(
+              "Adjust plan", tableName: "Plan", comment: "Opens the plan's settings to change them")
+          } icon: {
+            Image(systemName: "slider.horizontal.3")
+          }
+        }
+      }
+      .modifier(GoalOptionsToolbar(goal: context.goal) { planItems })
       .reportProblemSheet($reporting)
   }
 
@@ -74,30 +84,5 @@ struct PlanToolbar: ViewModifier {
 
   private var shareURL: URL {
     URL(string: "https://www.zoonk.com/plan-link/\(context.plan.planId)")!
-  }
-}
-
-/// Main's `PlanHeader`: "Adjust plan" and the "…" options after the title. A finished plan has
-/// nothing left to adjust: its next level is the way on.
-struct PlanHeaderActions: View {
-  @Environment(\.pageOptions) private var options
-
-  let context: PlanContext
-
-  var body: some View {
-    HStack(spacing: 8) {
-      if context.plan.state != .finished {
-        Button {
-          context.adjust(.top)
-        } label: {
-          Text(
-            "Adjust plan", tableName: "Plan", comment: "Opens the plan's settings to change them")
-        }
-        .buttonStyle(.outline)
-        .controlSize(.small)
-      }
-
-      options
-    }
   }
 }

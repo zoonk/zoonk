@@ -50,6 +50,7 @@ struct StageRoad: View {
   }
 
   @Environment(\.colorSchemeContrast) private var contrast
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.dynamicTypeSize) private var size
   @ScaledMetric(relativeTo: .callout) private var diameter: CGFloat = 44
 
@@ -67,8 +68,7 @@ struct StageRoad: View {
 
       ZStack(alignment: .topLeading) {
         line(layout)
-        ForEach(road.marks.indices, id: \.self) { index in
-          let mark = road.marks[index]
+        ForEach(road.marks.enumerated(), id: \.element.id) { index, mark in
           let x = layout.x(index)
           if mark.id != .flag, x >= side / 2, x <= layout.last {
             target(mark, here: layout.here == mark.id) {
@@ -116,6 +116,7 @@ struct StageRoad: View {
         }
       }
       .frame(width: layout.width, height: proxy.size.height, alignment: .topLeading)
+      .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: selection)
     }
     .frame(height: axis + side / 2 + (road.days == nil ? 8 : TypeStyle.meta.rowHeight(size)))
   }
@@ -231,7 +232,7 @@ private struct RoadLayout {
     let space = gap == nil ? 0 : step * progress
     self.space = space
     let mid =
-      arrival == nil && selectedIndex == nil && width < 640
+      arrival == nil && width < 640
       ? min(width * 0.42, max(side / 2, width - step - side - 50)) : width / 2
     let center =
       gap == focus ? min(width * (width < 640 ? 0.42 : 0.5), width - step - side - 50) : mid

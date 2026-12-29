@@ -41,7 +41,7 @@ extension AppRoute {
 
   private var gateDescription: LocalizedStringResource? {
     switch self {
-    case .stages, .stage, .subject:
+    case .stages, .subject:
       Self.planDescription
     case .chapter:
       LocalizedStringResource(
@@ -96,8 +96,6 @@ extension AppRoute {
     switch self {
     case .stages(let chapters):
       StagesScreen(chapters: chapters)
-    case .stage(let id):
-      LearnScreen(stageID: id)
     case .subject(let subjectKey):
       SubjectScreen(subjectKey: subjectKey)
         .detailLayout()

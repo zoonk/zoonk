@@ -217,7 +217,7 @@
       "comment" : "Says one subject starts from its basics"
     },
     "%@, %@" : {
-      "comment" : "The chapters done, then the ones the learner already knew, on the line they fold under",
+      "comment" : "Spoken current stage and its lesson count\nThe chapters done, then the ones the learner already knew, on the line they fold under",
       "localizations" : {
         "en" : {
           "stringUnit" : {

@@ -139,7 +139,6 @@ private struct ShownFailureReporting: ViewModifier {
 extension AppRoute {
   var failureScreen: FailureScreen {
     switch self {
-    case .stage: .learn
     case .stages, .subject: .plan
     case .chapter, .languageUnit: .content
     case .mindMaps, .mindMap, .mindMapStudy, .ownMindMap: .mindMaps
