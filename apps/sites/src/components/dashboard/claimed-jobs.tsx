@@ -19,18 +19,22 @@ function ClaimedJobRow({ job, onAnswer }: { job: ClaimedJob; onAnswer: (didIt: b
 
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-3">
-      <PersonPhoto className="size-11" name={job.name} photo={job.photoUrl} />
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <span className="flex min-w-0 flex-1">
         <PersonAnchor
-          className="self-start text-[0.9375rem] leading-snug font-semibold tracking-tight wrap-anywhere"
+          className="flex min-w-0 items-center gap-3.5 hover:no-underline"
           username={job.username}
         >
-          {job.name}
+          <PersonPhoto className="size-11" name={job.name} photo={job.photoUrl} />
+          <span className="flex min-w-0 flex-col gap-0.5">
+            <span className="text-[0.9375rem] leading-snug font-semibold tracking-tight wrap-anywhere">
+              {job.name}
+            </span>
+            <span className="text-muted-foreground text-compact flex flex-wrap items-baseline gap-x-2.5">
+              <span className="wrap-anywhere">{job.title}</span>
+              {years && <span className="font-mono text-xs tabular-nums">{years}</span>}
+            </span>
+          </span>
         </PersonAnchor>
-        <span className="text-muted-foreground text-compact flex flex-wrap items-baseline gap-x-2.5">
-          <span className="wrap-anywhere">{job.title}</span>
-          {years && <span className="font-mono text-xs tabular-nums">{years}</span>}
-        </span>
       </span>
       <span className="ml-auto flex shrink-0 items-center gap-2">
         <Button onClick={() => onAnswer(false)} variant="ghost">

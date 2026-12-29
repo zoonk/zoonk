@@ -54,11 +54,11 @@ function PreviewFinder({ courses, topics }: Pick<EditableBrandPage, "courses" | 
         <PaperclipIcon className="size-4 shrink-0" />
       </span>
       {courses.length >= COURSES_WITH_TOPICS && (
-        <span className="flex gap-1.5 overflow-hidden">
+        <span className="flex h-6.5 flex-wrap gap-1.5 overflow-hidden">
           {chips.map(({ id, name }, index) => (
             <span
               className={cn(
-                "text-muted-foreground shrink-0 rounded-md border px-2 py-1 text-xs",
+                "text-muted-foreground max-w-full truncate rounded-md border px-2 py-1 text-xs",
                 index === 0 && "bg-muted text-foreground border-transparent",
               )}
               key={id}

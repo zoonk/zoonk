@@ -130,7 +130,7 @@ function ClosedLine({
     return (
       <button
         {...AFTER_REMOVAL}
-        className={cn(LINE_BUTTON_CLASS, "py-1")}
+        className={cn(LINE_BUTTON_CLASS, "min-h-11 py-1")}
         onClick={onOpen}
         type="button"
       >
