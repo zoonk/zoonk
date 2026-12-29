@@ -1,8 +1,10 @@
+import { randomUUID } from "node:crypto";
 import { type GoalCurriculumInputs } from "@zoonk/core/library/curriculum/goal-curriculum-inputs";
 import { requestLessonGenerationFor } from "@zoonk/core/lookahead/request-lesson-generation";
-import { db, eq, matching, tables } from "@zoonk/db";
+import { db, eq, matching, sql, tables } from "@zoonk/db";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { sleep } from "workflow";
 import {
   pathGoalFixture,
   pick,
@@ -141,4 +143,52 @@ describe("a goal's own lesson launches for a guest", () => {
       expect(startedLessons()).toContain(input.next.id);
     },
   );
+
+  it("writes an account's moving first lesson three times at most, however many are written ahead", async () => {
+    const { goal, plan, user } = await pathGoalFixture({
+      chapters: [{ lessons: 8, title: "A" }],
+      signIn: false,
+    });
+
+    const lessonsOfPlan = { planItems: { plan: { goalId: goal.id } } };
+
+    await Promise.all([
+      db
+        .update(tables.lessons)
+        .set({ contentStatus: "pending" })
+        .where(matching.lessons(lessonsOfPlan)),
+      db
+        .insert(tables.usageRecords)
+        .values(
+          Array.from({ length: 20 }, () => ({
+            generated: true,
+            kind: "lessonStart" as const,
+            targetId: randomUUID(),
+            userId: user.id,
+          })),
+        ),
+    ]);
+
+    vi.mocked(sleep).mockImplementation(async () => {
+      const first = await db.query.planItems.findFirst({
+        orderBy: { position: "asc" },
+        where: { kind: "lesson", planId: plan.id, status: "todo" },
+      });
+
+      await db
+        .update(tables.planItems)
+        .set({ status: "skipped" })
+        .where(eq(tables.planItems.id, first?.id ?? randomUUID()));
+
+      await db
+        .update(tables.plans)
+        .set({ version: sql`${tables.plans.version} + 1` })
+        .where(eq(tables.plans.id, plan.id));
+    });
+
+    const inputs = { goal, isGuest: false } as unknown as GoalCurriculumInputs;
+    await followPlanStart({ context: { analytics: {} }, inputs, started: [] });
+
+    expect(startedLessons()).toHaveLength(3);
+  });
 });
