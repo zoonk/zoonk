@@ -17,9 +17,11 @@ import { type Saved, changeSitting } from "./change-sitting";
 import { ownUser, targetOf } from "./levels";
 import { timeLeftMs } from "./resume-clock";
 import { type Ungraded, claimGrading, gradeAndSettle, settle } from "./settle-sitting";
+import { isHandedIn } from "./sitting-close";
 import { getResult } from "./sitting-result";
-import { type State, answerRow, loadState } from "./sitting-state";
+import { type State, answerRow, isBeingGraded, loadState } from "./sitting-state";
 import { WRITING_WORDS } from "./skill-test-contract";
+import { toTalk } from "./submissions";
 import { writingTask } from "./talk";
 import { fitsQuestion, gradeTestItem, readTestItem } from "./test-item";
 
@@ -160,6 +162,20 @@ export async function resumeSkillTest(id: string): Promise<Saved> {
   return changeSitting(id, async () => ({ status: "ready" }));
 }
 
+/** A call our server heard counts even when the app closed before handing it in. */
+async function withHeardTalk(tx: TransactionClient, state: State): Promise<State> {
+  const { sitting, speaking, writing } = state;
+  const isWaiting = !speaking && isHandedIn(writing?.answer) && !isBeingGraded(writing?.answer);
+  const talk = isWaiting ? toTalk(sitting) : null;
+
+  return talk?.spoke
+    ? {
+        ...state,
+        speaking: foundRow(await tx.insert(tables.attempts).values(talk.row).returning()),
+      }
+    : state;
+}
+
 /**
  * Grades what was written and said, then settles the sitting. While another device's request is
  * grading it, the sitting still reads as `finish`.
@@ -174,7 +190,7 @@ export async function finishSkillTest(id: string): Promise<Saved> {
   const claim = await writeLearnerChange<
     Saved | { rows: Ungraded[]; sitting: SkillTest; status: "grade" }
   >({ userId }, async (tx) => {
-    const state = await loadState(tx, { id, userId });
+    const state = await loadState(tx, { id, isFinishing: true, userId });
 
     if (!state) {
       return unchanged({ status: "notFound" });
@@ -188,7 +204,7 @@ export async function finishSkillTest(id: string): Promise<Saved> {
       return unchanged({ status: "invalidItem" });
     }
 
-    const rows = await claimGrading(tx, state);
+    const rows = await claimGrading(tx, await withHeardTalk(tx, state));
 
     if (!rows) {
       return unchanged({ status: "ready" });

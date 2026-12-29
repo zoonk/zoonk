@@ -240,6 +240,24 @@ async function sit() {
   return { conversationId: foundRow(sitting.conversationId), id: sitting.id, sitting, user };
 }
 
+async function sitToTheCall() {
+  const { conversationId, id, sitting } = await sit();
+  await answerAll(sitting);
+  await submitSkillTestText(id, { isDone: true, text: TEXT });
+  return { connectionId: await connectionOf(conversationId), id };
+}
+
+/** The test's time was up a minute ago, a second after this call was made. */
+async function runOutDuring({ connectionId, id }: { connectionId: string; id: string }) {
+  const dueAt = new Date(Date.now() - 60_000);
+  await db.update(tables.skillTests).set({ dueAt }).where(eq(tables.skillTests.id, id));
+
+  await db
+    .update(tables.liveCallConnections)
+    .set({ createdAt: new Date(dueAt.getTime() - 1000) })
+    .where(eq(tables.liveCallConnections.id, connectionId));
+}
+
 // Handing a call in waits for its last words, which these calls already had or never will.
 vi.mock("node:timers/promises", () => ({ setTimeout: async () => null }));
 
@@ -335,13 +353,7 @@ describe("a language sitting", () => {
     await expect(callSeconds(user.id)).resolves.toBe(120);
 
     // The time runs out during the call, which is heard out.
-    const dueAt = new Date(Date.now() - 60_000);
-    await db.update(tables.skillTests).set({ dueAt }).where(eq(tables.skillTests.id, id));
-
-    await db
-      .update(tables.liveCallConnections)
-      .set({ createdAt: new Date(dueAt.getTime() - 1000) })
-      .where(eq(tables.liveCallConnections.id, resumedId));
+    await runOutDuring({ connectionId: resumedId, id });
 
     await expect(getSkillTest(id)).resolves.toMatchObject({ sitting: { stage: "speaking" } });
 
@@ -570,10 +582,7 @@ describe("a language sitting", () => {
   });
 
   it("goes on with a call its line dropped from, without saying anything twice", async () => {
-    const { conversationId, id, sitting } = await sit();
-    await answerAll(sitting);
-    await submitSkillTestText(id, { isDone: true, text: TEXT });
-    const connectionId = await connectionOf(conversationId);
+    const { connectionId, id } = await sitToTheCall();
     await talked(connectionId, 60);
 
     vi.mocked(listenToGptLiveSession).mockImplementationOnce(async ({ onJoin, onSpeech }) => {
@@ -649,6 +658,31 @@ describe("a language sitting", () => {
     expect(vi.mocked(gradeWritingEvidence).mock.calls.at(-1)?.[0]).toMatchObject({
       context: expect.stringMatching(/50\D+1\b/u),
       text: "Hi.",
+    });
+  });
+
+  it("gives the result once the last call ended after the time was up, with what was said in it", async () => {
+    const { connectionId, id } = await sitToTheCall();
+    await talked(connectionId, 30, "live");
+    await hears(connectionId, [CHARACTER, LEARNER]);
+    await runOutDuring({ connectionId, id });
+
+    await expect(finishSkillTest(id)).resolves.toStrictEqual({ status: "invalidItem" });
+
+    await db
+      .update(tables.liveCallConnections)
+      .set({ endedAt: new Date(), state: "ended" })
+      .where(eq(tables.liveCallConnections.id, connectionId));
+
+    // One that dropped ends the same way, and they can still call back.
+    await expect(getSkillTest(id)).resolves.toMatchObject({ sitting: { stage: "speaking" } });
+
+    gradesAtTheirLevel();
+
+    await expect(finishSkillTest(id)).resolves.toStrictEqual({ status: "ready" });
+
+    await expect(getSkillTest(id)).resolves.toMatchObject({
+      sitting: { result: { passed: true } },
     });
   });
 

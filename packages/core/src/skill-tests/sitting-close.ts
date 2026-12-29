@@ -3,14 +3,20 @@ import { isJsonObject } from "@zoonk/utils/json";
 
 /**
  * A call reserved in time is heard out, and one that reconnects after that adds no time of its own.
- * Never while its clock is stopped.
+ * Never while its clock is stopped. A call that dropped ends as one they hung up does, so its time
+ * stays open for them to call back, until they ask for their result (`isFinishing`) with no call on.
  */
 export function getClosingTime(
   { dueAt, pausedAt }: Pick<SkillTest, "dueAt" | "pausedAt">,
-  calls: readonly Pick<LiveCallConnection, "createdAt" | "deadlineAt">[],
+  calls: readonly Pick<LiveCallConnection, "createdAt" | "deadlineAt" | "endedAt">[],
+  { isFinishing = false }: { isFinishing?: boolean } = {},
 ) {
   if (pausedAt) {
     return Infinity;
+  }
+
+  if (isFinishing && calls.every((call) => call.endedAt)) {
+    return dueAt.getTime();
   }
 
   const inTime = calls.filter((call) => call.createdAt < dueAt);
@@ -42,7 +48,7 @@ export async function canTalk(
       where: { focusTestId: sitting.id, itemId: { isNull: true }, userId },
     }),
     tx.query.liveCallConnections.findMany({
-      columns: { createdAt: true, deadlineAt: true },
+      columns: { createdAt: true, deadlineAt: true, endedAt: true },
       where: { conversationId, userId },
     }),
   ]);

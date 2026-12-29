@@ -1,6 +1,6 @@
 import "server-only";
 import { setTimeout as delay } from "node:timers/promises";
-import { type TransactionClient, db, eq, tables } from "@zoonk/db";
+import { type SkillTest, type TransactionClient, db, eq, tables } from "@zoonk/db";
 import { isCefrLevel } from "@zoonk/utils/cefr";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { countWords } from "@zoonk/utils/string";
@@ -81,6 +81,22 @@ async function waitForLastWords(test: Test, tries = LAST_WORDS_TRIES): Promise<v
   }
 }
 
+/** What our server heard of a test's calls, as the answer it hands in. */
+export function toTalk(sitting: SkillTest) {
+  const { spokenSeconds, turns } = readHeard(sitting.heard);
+  const spoke = turns.some((turn) => turn.speaker === "learner");
+
+  const row = {
+    ...answerRow(sitting),
+    answer: { kind: "speaking", spokenSeconds, turns },
+    durationMs: spokenSeconds * MS_PER_SECOND,
+    isCorrect: false,
+    score: spoke ? null : 0,
+  };
+
+  return { row, spoke };
+}
+
 /** Hands in the call from what our server heard of it: what the app says was said is never read. */
 export async function submitSkillTestTalk(id: string): Promise<Saved> {
   const userId = await ownUser();
@@ -123,27 +139,18 @@ export async function submitSkillTestTalk(id: string): Promise<Saved> {
       !wasHeard(sitting.heard, last) &&
       now.getTime() - last.startedAt.getTime() >= REACHED_BY_MS;
 
-    const { spokenSeconds, turns } = readHeard(sitting.heard);
-    const spoke = turns.some((turn) => turn.speaker === "learner");
+    const talk = toTalk(sitting);
 
     if (isLost) {
       return unchanged({ status: "lost" as const });
     }
 
     // Silence with time left is a microphone to fix, not an answer.
-    if (!spoke && connectedTalkSeconds(heard, now) < passRules.callSeconds) {
+    if (!talk.spoke && connectedTalkSeconds(heard, now) < passRules.callSeconds) {
       return unchanged(INVALID);
     }
 
-    await tx
-      .insert(tables.attempts)
-      .values({
-        ...answerRow(sitting),
-        answer: { kind: "speaking", spokenSeconds, turns },
-        durationMs: spokenSeconds * MS_PER_SECOND,
-        isCorrect: false,
-        score: spoke ? null : 0,
-      });
+    await tx.insert(tables.attempts).values(talk.row);
 
     return READY;
   });

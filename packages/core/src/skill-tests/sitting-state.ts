@@ -19,10 +19,13 @@ export async function loadState(
   tx: TransactionClient,
   {
     id,
+    isFinishing = false,
     isLate = false,
     userId,
   }: {
     id: string;
+    /** The learner asks for the result, so a call that ended holds it back no more. */
+    isFinishing?: boolean;
     /** For saving an answer, never for reading or finishing: what was on its way as the time ran out still counts. */
     isLate?: boolean;
     userId: string;
@@ -51,14 +54,16 @@ export async function loadState(
 
   const calls = sitting.conversationId
     ? await tx.query.liveCallConnections.findMany({
-        columns: { createdAt: true, deadlineAt: true },
+        columns: { createdAt: true, deadlineAt: true, endedAt: true },
         where: { conversationId: sitting.conversationId, userId },
       })
     : [];
 
   const stage = stageOf({
     isOver:
-      getClosingTime(sitting, calls) + (isLate ? LATE_SECONDS * MS_PER_SECOND : 0) <= Date.now(),
+      getClosingTime(sitting, calls, { isFinishing }) +
+        (isLate ? LATE_SECONDS * MS_PER_SECOND : 0) <=
+      Date.now(),
     next: Boolean(next),
     sitting,
     speaking: Boolean(speaking),
