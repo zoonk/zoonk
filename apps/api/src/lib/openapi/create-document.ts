@@ -55,6 +55,7 @@ import { instrumentWaitlistPaths } from "./paths/instrument-waitlist";
 import { languagePaths } from "./paths/language";
 import { languageConversationPaths } from "./paths/language-conversations";
 import { languageGoalPaths } from "./paths/language-goal";
+import { learnPaths } from "./paths/learn";
 import { learnViewPaths } from "./paths/learn-views";
 import { learnerProfilePaths } from "./paths/learner-profile";
 import { learnerSummaryPaths } from "./paths/learner-summary";
@@ -211,6 +212,7 @@ const paths = withOperationDefaultsForPaths({
   ...tagPaths("Goals", goalPaths),
   ...goalMapPaths,
   ...tagPaths("Goal path", goalNextPaths),
+  ...tagPaths("Goal path", learnPaths),
   ...tagPaths("Plans", planPaths),
   ...tagPaths("Plans", planAdvicePaths),
   ...tagPaths("Plans", planChangedSincePaths),

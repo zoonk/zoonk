@@ -65,21 +65,21 @@ final class GoalNextTests: XCTestCase {
     }
   }
 
-  /// The day's mistakes are over its block, or over the wait for its lessons, and come first.
-  func testTheDaysMistakesComeNextOverTheBlock() throws {
-    for name in ["mistakes-next", "mistakes-under-way"] {
+  /// The day's mistakes are listed over the block, a run under way included, and a lesson comes next.
+  func testTheDaysMistakesWaitOverTheBlock() throws {
+    for name in ["mistakes-waiting", "mistakes-under-way"] {
       let next = try study(name)
       let mistakes = try XCTUnwrap(next.mistakes, name)
 
       XCTAssertEqual(mistakes.kind, .mistakes, name)
-      XCTAssertEqual(next.next?.key, mistakes.key, name)
+      XCTAssertEqual(next.next?.kind, .lesson, name)
       XCTAssertEqual(next.stops.first?.key, mistakes.key, name)
       XCTAssertTrue(next.isOwn(mistakes), name)
       XCTAssertFalse(next.blockStops.contains { $0.key == mistakes.key }, name)
       XCTAssertEqual(next.startableStop(mistakes.key)?.key, mistakes.key, name)
     }
 
-    let mistakes = try XCTUnwrap(try study("mistakes-next").mistakes)
+    let mistakes = try XCTUnwrap(try study("mistakes-waiting").mistakes)
     let preparing = GoalNext.preparing(writing: false, mistakes: mistakes)
 
     XCTAssertEqual(preparing.upNext?.key, mistakes.key)

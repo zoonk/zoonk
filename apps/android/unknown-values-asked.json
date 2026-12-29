@@ -481,5 +481,23 @@
   "Only in the answers of call operations earlier builds use and this one doesn't.": [
     "GptLiveCue.channel",
     "GptLiveEndResponse.endReason"
+  ],
+  "No screen of the app reads it yet. The one that does decides.": [
+    "GoalNumber.level",
+    "GoalStage.state",
+    "GoalStageRow.state",
+    "Learn.cover",
+    "Learn.goal.examDocument",
+    "Learn.goal.kind",
+    "Learn.lessonStatus",
+    "Learn.rebuild",
+    "Learn.uploadRequest.examDocument",
+    "Learn.uploadRequest.goalKind",
+    "Learn.uploadRequest.reason",
+    "LearnQuietRow.kind",
+    "PickedStage.lessonStatus",
+    "RoadStage.state",
+    "StageCloser.kind",
+    "StageCloser.state"
   ]
 }

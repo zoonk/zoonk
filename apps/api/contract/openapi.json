@@ -17337,6 +17337,318 @@
         }
       }
     },
+    "/goals/{goalId}/stages": {
+      "get": {
+        "description": "Every stage of a goal in order, with what closes a group of them, how much of the goal is done and, for an exam, how much of each subject. It answers for a goal of any status and only reads.",
+        "operationId": "getGoalStages",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "List a goal's stages",
+        "tags": [
+          "Goal path"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "goalId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Goal ID"
+            },
+            "required": true,
+            "description": "Goal ID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The goal's stages",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoalStages"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The goal's plan isn't built yet (PLAN_NOT_READY).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/goals/{goalId}/stages/{stageId}": {
+      "get": {
+        "description": "One stage of a goal with its stops, each free to start with `POST /goals/{goalId}/stops`, and the stages around it. It only reads: looking at a stage changes nothing. A stage whose lessons were all skipped isn't found.",
+        "operationId": "getGoalStage",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Get one stage of a goal",
+        "tags": [
+          "Goal path"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "goalId",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+              "description": "Goal ID"
+            },
+            "required": true,
+            "description": "Goal ID"
+          },
+          {
+            "in": "path",
+            "name": "stageId",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "exclusiveMinimum": true,
+              "maximum": 9007199254740991,
+              "description": "A stage's `id` in the goal"
+            },
+            "required": true,
+            "description": "A stage's `id` in the goal"
+          },
+          {
+            "in": "query",
+            "name": "timeZone",
+            "schema": {
+              "description": "The device's IANA time zone, used to determine the local study day",
+              "type": "string"
+            },
+            "description": "The device's IANA time zone, used to determine the local study day"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The stage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PickedStage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The goal is paused, completed or archived (GOAL_NOT_ACTIVE), or its plan isn't built yet (PLAN_NOT_READY).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/learn": {
+      "get": {
+        "description": "The learner's home: what comes next, the stage they're in with all its lessons, the stages around it, how much of the goal is done, its missions and the learner-local week. The active goal is used when no goal is specified. The read uses `timeZone` when supplied and makes no changes.",
+        "operationId": "getLearn",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "summary": "Get Learn",
+        "tags": [
+          "Goal path"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "goalId",
+            "schema": {
+              "description": "The goal to read; defaults to the active goal",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "description": "The goal to read; defaults to the active goal"
+          },
+          {
+            "in": "query",
+            "name": "timeZone",
+            "schema": {
+              "description": "The device's IANA time zone. Today previews this zone until study has started in the saved day.",
+              "type": "string"
+            },
+            "description": "The device's IANA time zone. Today previews this zone until study has started in the saved day."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Learn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Learn"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The goal doesn't exist, or the learner has no active goal yet (only quick explanations count as none). Error code without a goal: NO_ACTIVE_GOAL.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The goal is paused, completed or archived (GOAL_NOT_ACTIVE), or its plan isn't ready (PLAN_NOT_READY, with the goal in `details`): either it hasn't been shown yet (`planRevealed` false on `GET /goals/{goalId}/onboarding`, whose `firstLesson` the learner can start meanwhile), or it's still being built and a later request gets it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/goals/{goalId}/plan": {
       "get": {
         "description": "The learning path by stage, including chapter progress, what closes each block, what the learner skipped, the next lesson, areas of study and changes awaiting a decision.",
@@ -76853,7 +77165,7 @@
           },
           "nextKey": {
             "nullable": true,
-            "description": "The `key` of the stop that comes next: one under way, then the dated mock, then the day's mistakes, then its review once it's due, then the first one to do. A lesson that can't start now keeps its place and carries why in `hold` or `wait`",
+            "description": "The `key` of the stop that comes next: one under way, then the dated mock, then the day's review once it's due, then the first one to do. The day's mistakes are never it. A lesson that can't start now keeps its place and carries why in `hold` or `wait`",
             "type": "string"
           },
           "returning": {
@@ -76997,6 +77309,11 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "line": {
+            "nullable": true,
+            "description": "What a lesson is about or a call's situation, in a sentence that makes someone want to open it. Null for every other stop, and until its lesson or its situation is written",
+            "type": "string"
+          },
           "minutes": {
             "nullable": true,
             "description": "The full length of a mock, a test or an essay, and a call's minutes. Null for every other stop, and when unknown",
@@ -77019,6 +77336,9 @@
                 "$ref": "#/components/schemas/GoalStopPaper"
               }
             ]
+          },
+          "picture": {
+            "$ref": "#/components/schemas/LessonIcon"
           },
           "planItemId": {
             "nullable": true,
@@ -77101,8 +77421,10 @@
           "key",
           "kind",
           "lessonId",
+          "line",
           "minutes",
           "number",
+          "picture",
           "planItemId",
           "practiceKey",
           "questions",
@@ -77261,6 +77583,11 @@
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
+          "line": {
+            "nullable": true,
+            "description": "What a lesson is about or a call's situation, in a sentence that makes someone want to open it. Null for every other stop, and until its lesson or its situation is written",
+            "type": "string"
+          },
           "minutes": {
             "nullable": true,
             "description": "The full length of a mock, a test or an essay, and a call's minutes. Null for every other stop, and when unknown",
@@ -77283,6 +77610,9 @@
                 "$ref": "#/components/schemas/GoalStopPaper"
               }
             ]
+          },
+          "picture": {
+            "$ref": "#/components/schemas/LessonIcon"
           },
           "planItemId": {
             "nullable": true,
@@ -77370,8 +77700,10 @@
           "key",
           "kind",
           "lessonId",
+          "line",
           "minutes",
           "number",
+          "picture",
           "planItemId",
           "practiceKey",
           "questions",
@@ -83134,12 +83466,20 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
             "description": "Open it at GET /v1/library/lessons/{lessonId}"
           },
+          "line": {
+            "nullable": true,
+            "description": "What the lesson is about, in a sentence that makes someone want to open it; null while only its title is known",
+            "type": "string"
+          },
           "minutes": {
             "type": "integer",
             "minimum": 0,
             "exclusiveMinimum": true,
             "maximum": 9007199254740991,
             "description": "How long the lesson takes"
+          },
+          "picture": {
+            "$ref": "#/components/schemas/LessonIcon"
           },
           "status": {
             "type": "string",
@@ -83157,7 +83497,9 @@
         },
         "required": [
           "id",
+          "line",
           "minutes",
+          "picture",
           "status",
           "title"
         ],
@@ -85680,6 +86022,1295 @@
         ],
         "additionalProperties": false
       },
+      "GoalStages": {
+        "type": "object",
+        "properties": {
+          "goalId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/GoalNumber"
+          },
+          "stages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GoalStageRow"
+            },
+            "description": "In path order"
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubjectShare"
+            },
+            "description": "An exam's subjects, as `stages` names them; empty for every other goal"
+          }
+        },
+        "required": [
+          "goalId",
+          "progress",
+          "stages",
+          "subjects"
+        ],
+        "additionalProperties": false
+      },
+      "GoalNumber": {
+        "type": "object",
+        "properties": {
+          "done": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Lessons studied or known"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Without the skipped ones"
+          },
+          "value": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "`done` of `total`"
+          },
+          "level": {
+            "nullable": true,
+            "description": "A language goal's: the level its plan is at, whose lessons alone are counted. Null for every other goal, and while the plan's lessons have no level",
+            "type": "string",
+            "enum": [
+              "A1",
+              "A2",
+              "B1",
+              "B2",
+              "C1",
+              "C2"
+            ]
+          }
+        },
+        "required": [
+          "done",
+          "total",
+          "value",
+          "level"
+        ],
+        "additionalProperties": false,
+        "description": "How much of the goal's plan is done"
+      },
+      "GoalStageRow": {
+        "type": "object",
+        "properties": {
+          "lessonsDone": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Lessons studied or known"
+          },
+          "lessonsTotal": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Without the skipped ones"
+          },
+          "picture": {
+            "$ref": "#/components/schemas/LessonIcon"
+          },
+          "subject": {
+            "nullable": true,
+            "description": "An exam's subject; null otherwise",
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "description": "The chapter's title when the goal gives it one stage, otherwise what this part of the chapter is about. The topic's title until its lessons are outlined, which several stages can share"
+          },
+          "closer": {
+            "nullable": true,
+            "description": "What comes after the stage, on a place of its own; null for most stages",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StageCloser"
+              }
+            ]
+          },
+          "id": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "Names the stage in its goal. It never changes or goes to another stage"
+          },
+          "lastNumber": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "Its own `number`, or the last stage's of a run nobody outlined yet: they share a title and nothing closes one before the next, so they're one row"
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "Its place among the goal's stages that hold a lesson, from 1"
+          },
+          "state": {
+            "$ref": "#/components/schemas/StageState"
+          }
+        },
+        "required": [
+          "lessonsDone",
+          "lessonsTotal",
+          "picture",
+          "subject",
+          "title",
+          "closer",
+          "id",
+          "lastNumber",
+          "number",
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "StageCloser": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "trickster",
+              "call"
+            ],
+            "description": "`trickster`: the Trickster's fight. `call`: a language goal's call, for a learner with Plus"
+          },
+          "planItemId": {
+            "nullable": true,
+            "description": "Opens its intro; null until the plan is saved",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "todo",
+              "current",
+              "done",
+              "skipped"
+            ],
+            "description": "`current`: it's the next thing on the path. `skipped`: the learner passed it over or lost the fight, and it can still be played"
+          },
+          "stopKey": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Starts or skips it"
+          }
+        },
+        "required": [
+          "kind",
+          "planItemId",
+          "state",
+          "stopKey"
+        ],
+        "additionalProperties": false
+      },
+      "StageState": {
+        "type": "string",
+        "enum": [
+          "todo",
+          "current",
+          "done"
+        ],
+        "description": "`current`: it holds the next lesson of the path. `done`: every lesson is studied, known or skipped"
+      },
+      "SubjectShare": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/LessonShare"
+          }
+        },
+        "required": [
+          "name",
+          "progress"
+        ],
+        "additionalProperties": false
+      },
+      "LessonShare": {
+        "type": "object",
+        "properties": {
+          "done": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Lessons studied or known"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Without the skipped ones"
+          },
+          "value": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "`done` of `total`"
+          }
+        },
+        "required": [
+          "done",
+          "total",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "PickedStage": {
+        "type": "object",
+        "properties": {
+          "lessonStatus": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LessonGenerationStatus"
+            },
+            "description": "Whether each lesson of the block is written, and the one that came back, by the lesson's id"
+          },
+          "road": {
+            "description": "The stages around the one asked for",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Road"
+              }
+            ]
+          },
+          "stage": {
+            "$ref": "#/components/schemas/GoalStage"
+          }
+        },
+        "required": [
+          "lessonStatus",
+          "road",
+          "stage"
+        ],
+        "additionalProperties": false
+      },
+      "RoadStage": {
+        "type": "object",
+        "properties": {
+          "closer": {
+            "nullable": true,
+            "description": "What comes after the stage, on a place of its own; null for most stages",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StageCloser"
+              }
+            ]
+          },
+          "id": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "Names the stage in its goal. It never changes or goes to another stage"
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "Its place among the goal's stages that hold a lesson, from 1"
+          },
+          "state": {
+            "$ref": "#/components/schemas/StageState"
+          },
+          "title": {
+            "type": "string",
+            "description": "The chapter's title when the goal gives it one stage, otherwise what this part of the chapter is about. The topic's title until its lessons are outlined, which several stages can share"
+          }
+        },
+        "required": [
+          "closer",
+          "id",
+          "number",
+          "state",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "Road": {
+        "type": "object",
+        "properties": {
+          "current": {
+            "nullable": true,
+            "description": "The stage the learner is in, or the one whose closer comes next. It can be outside `stages`. Null once nothing on the path is left",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991,
+                "description": "Names the stage in its goal. It never changes or goes to another stage"
+              },
+              "number": {
+                "type": "integer",
+                "minimum": 0,
+                "exclusiveMinimum": true,
+                "maximum": 9007199254740991,
+                "description": "Its place among the goal's stages that hold a lesson, from 1"
+              }
+            },
+            "required": [
+              "id",
+              "number"
+            ],
+            "additionalProperties": false
+          },
+          "stages": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoadStage"
+            },
+            "description": "In order, the ones around the learner or around the stage asked for. The goal ends right after them when the last one's `number` is `total`"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "How many stages the goal has"
+          }
+        },
+        "required": [
+          "current",
+          "stages",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "GoalStage": {
+        "type": "object",
+        "properties": {
+          "lessonsDone": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Lessons studied or known"
+          },
+          "lessonsTotal": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Without the skipped ones"
+          },
+          "picture": {
+            "$ref": "#/components/schemas/LessonIcon"
+          },
+          "subject": {
+            "nullable": true,
+            "description": "An exam's subject; null otherwise",
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "description": "The chapter's title when the goal gives it one stage, otherwise what this part of the chapter is about. The topic's title until its lessons are outlined, which several stages can share"
+          },
+          "closer": {
+            "nullable": true,
+            "description": "What comes after the stage, on a place of its own; null for most stages",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StageCloser"
+              }
+            ]
+          },
+          "id": {
+            "nullable": true,
+            "description": "Null for a quick explanation, which has no stages",
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
+          "number": {
+            "nullable": true,
+            "description": "Null for a quick explanation, which has no stages",
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
+          "state": {
+            "$ref": "#/components/schemas/StageState"
+          },
+          "stops": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GoalStop"
+            },
+            "description": "Its lessons in path order, without the skipped ones, then an instrument's set to play. Its closer isn't one of them. A topic nobody outlined yet is one stop with no `lessonId`"
+          }
+        },
+        "required": [
+          "lessonsDone",
+          "lessonsTotal",
+          "picture",
+          "subject",
+          "title",
+          "closer",
+          "id",
+          "number",
+          "state",
+          "stops"
+        ],
+        "additionalProperties": false
+      },
+      "Learn": {
+        "type": "object",
+        "properties": {
+          "dailyMissionsTomorrow": {
+            "type": "boolean",
+            "description": "Every onboarding mission ended on this local day, so the daily missions start tomorrow"
+          },
+          "dayEndsAt": {
+            "description": "The start of the next study day, in milliseconds since the epoch",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "examChoice": {
+            "nullable": true,
+            "description": "One of the exam's choices the learner hasn't picked yet, such as ENEM's foreign language: the plan studies none of its options before. Null when every choice is picked or the exam has none",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExamChoice"
+              }
+            ]
+          },
+          "examOver": {
+            "type": "boolean",
+            "description": "The exam's last day passed with something left on the path, and the learner hasn't chosen to keep studying (the `setFullCourse` plan change) or archived the goal"
+          },
+          "focusTest": {
+            "nullable": true,
+            "description": "An exam goal's Focus test, until the goal's first block is finished, the test is started or Today's suggestion is dismissed. Null otherwise",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TodayFocusTest"
+              }
+            ]
+          },
+          "goal": {
+            "type": "object",
+            "properties": {
+              "displayName": {
+                "type": "string"
+              },
+              "examDocument": {
+                "$ref": "#/components/schemas/ExamDocument"
+              },
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "learn",
+                  "explain",
+                  "language",
+                  "exam"
+                ]
+              },
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "displayName",
+              "examDocument",
+              "id",
+              "kind",
+              "title"
+            ],
+            "additionalProperties": false
+          },
+          "lessonStatus": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LessonGenerationStatus"
+            },
+            "description": "Whether each lesson of the block is written, and the one that came back, by the lesson's id"
+          },
+          "missions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GoalMission"
+            },
+            "description": "The day's missions; empty while `onboardingMissions` is set and on the day it ends"
+          },
+          "onboardingMissions": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingMissions"
+              }
+            ]
+          },
+          "rebuild": {
+            "nullable": true,
+            "description": "New lessons for the goal (another content country or audience, or an onboarding answer) while they're written, `failed` when writing them stopped, `limitReached` when the day's AI allowance refused them, or `signUpRequired` when a guest needs an account for them. Null when none are owed",
+            "type": "string",
+            "enum": [
+              "preparing",
+              "failed",
+              "limitReached",
+              "signUpRequired"
+            ]
+          },
+          "sourceChange": {
+            "nullable": true,
+            "description": "The newest change to the source material the goal follows, in a sentence; null without one",
+            "type": "string"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "The authenticated viewer who produced this read"
+          },
+          "week": {
+            "$ref": "#/components/schemas/StudyWeek"
+          },
+          "countdown": {
+            "nullable": true,
+            "description": "The goal's exam in its last 30 days; null outside them",
+            "type": "object",
+            "properties": {
+              "daysLeft": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Whole days until it, in the learner's zone; 0 on the day"
+              },
+              "estimated": {
+                "type": "boolean",
+                "description": "The date is the exam's likely day, not a confirmed one"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "daysLeft",
+              "estimated",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "cover": {
+            "$ref": "#/components/schemas/LearnCover"
+          },
+          "finished": {
+            "nullable": true,
+            "description": "Set once nothing on the path is left to do",
+            "type": "object",
+            "properties": {
+              "fights": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/GoalStop"
+                },
+                "description": "The Trickster's fights the learner lost or put off, still to win, in order"
+              },
+              "offer": {
+                "nullable": true,
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/NextLevelOffer"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "fights",
+              "offer"
+            ],
+            "additionalProperties": false
+          },
+          "next": {
+            "nullable": true,
+            "description": "What comes next: one under way, then a mock the learner dated, then a long task that's due, then the day's review once it's due, then the path's first stop to do. A lesson that can't start now keeps its place and says why in `hold` or `wait`. One with no `lessonId` isn't outlined: `POST /goals/{goalId}/next/preparations` asks for it. Null once nothing is left to do",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalStop"
+              }
+            ]
+          },
+          "progress": {
+            "nullable": true,
+            "description": "How much of the goal is done. Null for a quick explanation",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalNumber"
+              }
+            ]
+          },
+          "quiet": {
+            "nullable": true,
+            "description": "The one thing worth offering beside what's next; null without any",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LearnQuietRow"
+              }
+            ]
+          },
+          "road": {
+            "nullable": true,
+            "description": "Null for a quick explanation",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Road"
+              }
+            ]
+          },
+          "stage": {
+            "nullable": true,
+            "description": "The stage the learner is in, whatever `next` is; null once nothing on the path is left",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalStage"
+              }
+            ]
+          },
+          "allowance": {
+            "nullable": true,
+            "description": "What the learner's plan has left to use",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AllowanceResponse"
+              }
+            ]
+          },
+          "exam": {
+            "nullable": true,
+            "description": "An exam goal's day before, exam day and every day after it; null otherwise",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExamMoment"
+              }
+            ]
+          },
+          "uploadRequest": {
+            "nullable": true,
+            "description": "The official document or class material research couldn't read, until the learner uploads or dismisses it; null when research needs nothing",
+            "type": "object",
+            "properties": {
+              "examDocument": {
+                "$ref": "#/components/schemas/ExamDocument"
+              },
+              "goalId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "goalKind": {
+                "type": "string",
+                "enum": [
+                  "learn",
+                  "explain",
+                  "language",
+                  "exam"
+                ]
+              },
+              "language": {
+                "type": "string",
+                "description": "The goal's language, to send with uploads as `language`"
+              },
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "noOfficialSource",
+                  "unverified",
+                  "classMaterial"
+                ],
+                "description": "`noOfficialSource`: research found no official notice or source. `unverified`: research found documents but couldn't read the exam's details from them, because they didn't match the exam or the reading failed. `classMaterial`: a teacher's test that only the class's material describes"
+              },
+              "unreadableUpload": {
+                "nullable": true,
+                "description": "The latest upload that answered this request and yielded no readable text. Null when there is none",
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "title"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "examDocument",
+              "goalId",
+              "goalKind",
+              "language",
+              "reason",
+              "unreadableUpload"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "dailyMissionsTomorrow",
+          "examChoice",
+          "examOver",
+          "focusTest",
+          "goal",
+          "lessonStatus",
+          "missions",
+          "onboardingMissions",
+          "rebuild",
+          "sourceChange",
+          "userId",
+          "week",
+          "countdown",
+          "cover",
+          "finished",
+          "next",
+          "progress",
+          "quiet",
+          "road",
+          "stage",
+          "allowance",
+          "exam",
+          "uploadRequest"
+        ],
+        "additionalProperties": false
+      },
+      "ExamChoice": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": "string"
+          },
+          "leftOut": {
+            "type": "object",
+            "properties": {
+              "examPoints": {
+                "nullable": true,
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "examQuestions": {
+                "nullable": true,
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "name": {
+                "type": "string"
+              },
+              "points": {
+                "nullable": true,
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "questions": {
+                "nullable": true,
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "examPoints",
+              "examQuestions",
+              "name",
+              "points",
+              "questions"
+            ],
+            "additionalProperties": false,
+            "description": "Kept for installed clients. Only the name of the test or choice is populated. The counts are always null."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fixedPick": {
+                  "nullable": true,
+                  "description": "The options a candidate who takes this one takes, itself included and no other, in the notice's order: itself alone when it fills every place, or the options it's taken together with. Null when it combines with any other option, up to `take`",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "name": {
+                  "type": "string"
+                },
+                "shortName": {
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "fixedPick",
+                "name",
+                "shortName"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": {
+            "type": "boolean",
+            "description": "True when the options make up the whole exam (each a whole version candidates sit one of), so the plan has nothing to study until one is picked; false when the rest of the exam can be studied while it waits"
+          },
+          "section": {
+            "description": "The exam heading shared by all the options, when there is one.",
+            "type": "string"
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The options the learner picked, in the notice's order; empty while unpicked"
+          },
+          "take": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "How many of the options each candidate takes; a pick has one to this many, or is one option's whole `fixedPick`"
+          },
+          "unavailable": {
+            "description": "Previously selected options or a stated subject that could not be matched to the current exam. A subject replacement uses the original subject as the group.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "group",
+          "leftOut",
+          "options",
+          "required",
+          "subjects",
+          "take"
+        ],
+        "additionalProperties": false
+      },
+      "TodayFocusTest": {
+        "type": "object",
+        "properties": {
+          "minutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "About how long its questions take"
+          }
+        },
+        "required": [
+          "minutes"
+        ],
+        "additionalProperties": false
+      },
+      "GoalMission": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "type": "object",
+            "properties": {
+              "areaTitle": {
+                "type": "string"
+              },
+              "chapterTitle": {
+                "type": "string"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "rematch": {
+                "type": "boolean"
+              },
+              "title": {
+                "description": "The title of its stop",
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "done": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "review",
+              "somethingNew",
+              "finishChapter",
+              "challenge",
+              "mock",
+              "essay",
+              "practice",
+              "pronunciation",
+              "call",
+              "askBuddy",
+              "weakSpot",
+              "practiceMistakes"
+            ]
+          },
+          "opens": {
+            "description": "Where the learner can complete the mission",
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "goalId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "stop"
+                    ]
+                  },
+                  "stopKey": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "goalId",
+                  "kind",
+                  "stopKey"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "pronunciation"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "chapterId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "call"
+                    ]
+                  }
+                },
+                "required": [
+                  "chapterId",
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "buddy"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "areaId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "areaPractice"
+                    ]
+                  }
+                },
+                "required": [
+                  "areaId",
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "mockChooser"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "mistakePractice"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              }
+            ],
+            "type": "object"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "todo",
+              "done"
+            ]
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "done",
+          "kind",
+          "status",
+          "total"
+        ],
+        "additionalProperties": false,
+        "description": "One of the day's missions, as it stands now"
+      },
+      "StudyWeek": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "minItems": 7,
+            "maxItems": 7,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TodayWeekDay"
+            },
+            "description": "Monday first"
+          },
+          "daysStudied": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          },
+          "today": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          }
+        },
+        "required": [
+          "days",
+          "daysStudied",
+          "today"
+        ],
+        "additionalProperties": false,
+        "description": "The learner-local week that holds `today`"
+      },
+      "TodayWeekDay": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "seconds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Time spent in activities finished that day"
+          },
+          "studied": {
+            "type": "boolean",
+            "description": "Whether the learner finished an activity that day in this goal"
+          }
+        },
+        "required": [
+          "date",
+          "seconds",
+          "studied"
+        ],
+        "additionalProperties": false
+      },
+      "LearnCover": {
+        "type": "string",
+        "enum": [
+          "stop",
+          "examDay",
+          "examOver",
+          "rebuild",
+          "finished"
+        ],
+        "description": "What the goal comes down to now. `stop`: `next`. `examDay`: the exam's eve or its day, with `exam.checklist`. `examOver`: its last day passed, and the learner hasn't chosen to keep studying (the `setFullCourse` plan change). `rebuild`: nothing can be studied until `rebuild` ends. `finished`: nothing on the path is left, with `finished`"
+      },
+      "LearnQuietRow": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "rebuild",
+              "sourceChange",
+              "uploadRequest",
+              "examChoice",
+              "focusTest",
+              "mistakes",
+              "returning",
+              "pronunciation",
+              "allowance"
+            ],
+            "description": "`rebuild`, `sourceChange`, `uploadRequest`, `examChoice` and `focusTest`: the field of that name. `mistakes`: the goal's own mistakes from earlier days, and `returning`: a lesson that came back, both in `stop`. `pronunciation`: sounds of the goal's language due for practice. `allowance`: few free lessons are left, in `allowance`"
+          },
+          "stop": {
+            "nullable": true,
+            "description": "Null when the kind isn't a stop",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GoalStop"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "stop"
+        ],
+        "additionalProperties": false
+      },
+      "ExamMoment": {
+        "type": "object",
+        "properties": {
+          "checklist": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "documents",
+                "blackPen",
+                "route",
+                "examTime",
+                "sleep",
+                "materials"
+              ]
+            },
+            "description": "Rehearsing the real exam day: keys ticked off on the device (a class test gets materials and sleep)"
+          },
+          "day": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExamDay"
+              }
+            ]
+          },
+          "examName": {
+            "type": "string"
+          },
+          "mocksTaken": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "resultReported": {
+            "type": "boolean",
+            "description": "Once the exam is over, whether its result is reported. False before then"
+          },
+          "sessionsDone": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Local days the learner finished something for this goal"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "dayBefore",
+              "examDay",
+              "afterExam"
+            ]
+          },
+          "timeZone": {
+            "nullable": true,
+            "type": "string"
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What the notice lets candidates use or gives them (calculator, formula sheet, legislation), beside the checklist; empty without it"
+          }
+        },
+        "required": [
+          "checklist",
+          "day",
+          "examName",
+          "mocksTaken",
+          "resultReported",
+          "sessionsDone",
+          "stage",
+          "timeZone",
+          "tools"
+        ],
+        "additionalProperties": false
+      },
       "Plan": {
         "type": "object",
         "properties": {
@@ -86858,121 +88489,6 @@
         ],
         "additionalProperties": false
       },
-      "ExamChoice": {
-        "type": "object",
-        "properties": {
-          "group": {
-            "type": "string"
-          },
-          "leftOut": {
-            "type": "object",
-            "properties": {
-              "examPoints": {
-                "nullable": true,
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
-              "examQuestions": {
-                "nullable": true,
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
-              "name": {
-                "type": "string"
-              },
-              "points": {
-                "nullable": true,
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              },
-              "questions": {
-                "nullable": true,
-                "type": "integer",
-                "minimum": -9007199254740991,
-                "maximum": 9007199254740991
-              }
-            },
-            "required": [
-              "examPoints",
-              "examQuestions",
-              "name",
-              "points",
-              "questions"
-            ],
-            "additionalProperties": false,
-            "description": "Kept for installed clients. Only the name of the test or choice is populated. The counts are always null."
-          },
-          "options": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "fixedPick": {
-                  "nullable": true,
-                  "description": "The options a candidate who takes this one takes, itself included and no other, in the notice's order: itself alone when it fills every place, or the options it's taken together with. Null when it combines with any other option, up to `take`",
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                },
-                "name": {
-                  "type": "string"
-                },
-                "shortName": {
-                  "nullable": true,
-                  "type": "string"
-                }
-              },
-              "required": [
-                "fixedPick",
-                "name",
-                "shortName"
-              ],
-              "additionalProperties": false
-            }
-          },
-          "required": {
-            "type": "boolean",
-            "description": "True when the options make up the whole exam (each a whole version candidates sit one of), so the plan has nothing to study until one is picked; false when the rest of the exam can be studied while it waits"
-          },
-          "section": {
-            "description": "The exam heading shared by all the options, when there is one.",
-            "type": "string"
-          },
-          "subjects": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "The options the learner picked, in the notice's order; empty while unpicked"
-          },
-          "take": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 9007199254740991,
-            "description": "How many of the options each candidate takes; a pick has one to this many, or is one option's whole `fixedPick`"
-          },
-          "unavailable": {
-            "description": "Previously selected options or a stated subject that could not be matched to the current exam. A subject replacement uses the original subject as the group.",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "group",
-          "leftOut",
-          "options",
-          "required",
-          "subjects",
-          "take"
-        ],
-        "additionalProperties": false
-      },
       "LanguageAim": {
         "type": "object",
         "properties": {
@@ -87976,211 +89492,6 @@
           "today"
         ],
         "additionalProperties": false
-      },
-      "GoalMission": {
-        "type": "object",
-        "properties": {
-          "detail": {
-            "type": "object",
-            "properties": {
-              "areaTitle": {
-                "type": "string"
-              },
-              "chapterTitle": {
-                "type": "string"
-              },
-              "count": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
-              "rematch": {
-                "type": "boolean"
-              },
-              "title": {
-                "description": "The title of its stop",
-                "type": "string"
-              }
-            },
-            "additionalProperties": false
-          },
-          "done": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "review",
-              "somethingNew",
-              "finishChapter",
-              "challenge",
-              "mock",
-              "essay",
-              "practice",
-              "pronunciation",
-              "call",
-              "askBuddy",
-              "weakSpot",
-              "practiceMistakes"
-            ]
-          },
-          "opens": {
-            "description": "Where the learner can complete the mission",
-            "oneOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "goalId": {
-                    "type": "string",
-                    "format": "uuid",
-                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                  },
-                  "kind": {
-                    "type": "string",
-                    "enum": [
-                      "stop"
-                    ]
-                  },
-                  "stopKey": {
-                    "type": "string",
-                    "minLength": 1
-                  }
-                },
-                "required": [
-                  "goalId",
-                  "kind",
-                  "stopKey"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "kind": {
-                    "type": "string",
-                    "enum": [
-                      "pronunciation"
-                    ]
-                  }
-                },
-                "required": [
-                  "kind"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "chapterId": {
-                    "type": "string",
-                    "format": "uuid",
-                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                  },
-                  "kind": {
-                    "type": "string",
-                    "enum": [
-                      "call"
-                    ]
-                  }
-                },
-                "required": [
-                  "chapterId",
-                  "kind"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "kind": {
-                    "type": "string",
-                    "enum": [
-                      "buddy"
-                    ]
-                  }
-                },
-                "required": [
-                  "kind"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "areaId": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 100
-                  },
-                  "kind": {
-                    "type": "string",
-                    "enum": [
-                      "areaPractice"
-                    ]
-                  }
-                },
-                "required": [
-                  "areaId",
-                  "kind"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "kind": {
-                    "type": "string",
-                    "enum": [
-                      "mockChooser"
-                    ]
-                  }
-                },
-                "required": [
-                  "kind"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "kind": {
-                    "type": "string",
-                    "enum": [
-                      "mistakePractice"
-                    ]
-                  }
-                },
-                "required": [
-                  "kind"
-                ],
-                "additionalProperties": false
-              }
-            ],
-            "type": "object"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "todo",
-              "done"
-            ]
-          },
-          "total": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          }
-        },
-        "required": [
-          "done",
-          "kind",
-          "status",
-          "total"
-        ],
-        "additionalProperties": false,
-        "description": "One of the day's missions, as it stands now"
       },
       "BuddyDiet": {
         "type": "object",
@@ -97769,6 +99080,39 @@
             },
             "description": "The day's missions; empty while `onboardingMissions` is set and on the day it ends"
           },
+          "onboardingMissions": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OnboardingMissions"
+              }
+            ]
+          },
+          "rebuild": {
+            "nullable": true,
+            "description": "New lessons for the goal (another content country or audience, or an onboarding answer) while they're written, `failed` when writing them stopped, `limitReached` when the day's AI allowance refused them, or `signUpRequired` when a guest needs an account for them. Null when none are owed",
+            "type": "string",
+            "enum": [
+              "preparing",
+              "failed",
+              "limitReached",
+              "signUpRequired"
+            ]
+          },
+          "sourceChange": {
+            "nullable": true,
+            "description": "The newest change to the source material the goal follows, in a sentence; null without one",
+            "type": "string"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "The authenticated viewer who produced this read"
+          },
+          "week": {
+            "$ref": "#/components/schemas/StudyWeek"
+          },
           "next": {
             "$ref": "#/components/schemas/GoalNext"
           },
@@ -97784,14 +99128,6 @@
               "rebuild",
               "sourceChange",
               "uploadRequest"
-            ]
-          },
-          "onboardingMissions": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/OnboardingMissions"
-              }
             ]
           },
           "progress": {
@@ -97874,31 +99210,6 @@
             ],
             "type": "object"
           },
-          "rebuild": {
-            "nullable": true,
-            "description": "New lessons for the goal (another content country or audience, or an onboarding answer) while they're written, `failed` when writing them stopped, `limitReached` when the day's AI allowance refused them, or `signUpRequired` when a guest needs an account for them. Null when none are owed",
-            "type": "string",
-            "enum": [
-              "preparing",
-              "failed",
-              "limitReached",
-              "signUpRequired"
-            ]
-          },
-          "sourceChange": {
-            "nullable": true,
-            "description": "The newest change to the source material the goal follows, in a sentence; null without one",
-            "type": "string"
-          },
-          "userId": {
-            "type": "string",
-            "format": "uuid",
-            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-            "description": "The authenticated viewer who produced this read"
-          },
-          "week": {
-            "$ref": "#/components/schemas/StudyWeek"
-          },
           "allowance": {
             "nullable": true,
             "description": "What the learner's plan has left to use",
@@ -97914,16 +99225,6 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/ExamMoment"
-              }
-            ]
-          },
-          "insight": {
-            "nullable": true,
-            "deprecated": true,
-            "description": "Always null: apps built from v2.13.0 read it.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/MemoryInsight"
               }
             ]
           },
@@ -97986,6 +99287,16 @@
               "unreadableUpload"
             ],
             "additionalProperties": false
+          },
+          "insight": {
+            "nullable": true,
+            "deprecated": true,
+            "description": "Always null: apps built from v2.13.0 read it.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MemoryInsight"
+              }
+            ]
           }
         },
         "required": [
@@ -97996,167 +99307,18 @@
           "goal",
           "lessonStatus",
           "missions",
-          "next",
-          "notice",
           "onboardingMissions",
-          "progress",
           "rebuild",
           "sourceChange",
           "userId",
           "week",
+          "next",
+          "notice",
+          "progress",
           "allowance",
           "exam",
-          "insight",
-          "uploadRequest"
-        ],
-        "additionalProperties": false
-      },
-      "TodayFocusTest": {
-        "type": "object",
-        "properties": {
-          "minutes": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "About how long its questions take"
-          }
-        },
-        "required": [
-          "minutes"
-        ],
-        "additionalProperties": false
-      },
-      "StudyWeek": {
-        "type": "object",
-        "properties": {
-          "days": {
-            "minItems": 7,
-            "maxItems": 7,
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TodayWeekDay"
-            },
-            "description": "Monday first"
-          },
-          "daysStudied": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 7
-          },
-          "today": {
-            "type": "string",
-            "format": "date",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-          }
-        },
-        "required": [
-          "days",
-          "daysStudied",
-          "today"
-        ],
-        "additionalProperties": false,
-        "description": "The learner-local week that holds `today`"
-      },
-      "TodayWeekDay": {
-        "type": "object",
-        "properties": {
-          "date": {
-            "type": "string",
-            "format": "date",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
-          },
-          "seconds": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "Time spent in activities finished that day"
-          },
-          "studied": {
-            "type": "boolean",
-            "description": "Whether the learner finished an activity that day in this goal"
-          }
-        },
-        "required": [
-          "date",
-          "seconds",
-          "studied"
-        ],
-        "additionalProperties": false
-      },
-      "ExamMoment": {
-        "type": "object",
-        "properties": {
-          "checklist": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "documents",
-                "blackPen",
-                "route",
-                "examTime",
-                "sleep",
-                "materials"
-              ]
-            },
-            "description": "Rehearsing the real exam day: keys ticked off on the device (a class test gets materials and sleep)"
-          },
-          "day": {
-            "nullable": true,
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ExamDay"
-              }
-            ]
-          },
-          "examName": {
-            "type": "string"
-          },
-          "mocksTaken": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "resultReported": {
-            "type": "boolean",
-            "description": "Once the exam is over, whether its result is reported. False before then"
-          },
-          "sessionsDone": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991,
-            "description": "Local days the learner finished something for this goal"
-          },
-          "stage": {
-            "type": "string",
-            "enum": [
-              "dayBefore",
-              "examDay",
-              "afterExam"
-            ]
-          },
-          "timeZone": {
-            "nullable": true,
-            "type": "string"
-          },
-          "tools": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "What the notice lets candidates use or gives them (calculator, formula sheet, legislation), beside the checklist; empty without it"
-          }
-        },
-        "required": [
-          "checklist",
-          "day",
-          "examName",
-          "mocksTaken",
-          "resultReported",
-          "sessionsDone",
-          "stage",
-          "timeZone",
-          "tools"
+          "uploadRequest",
+          "insight"
         ],
         "additionalProperties": false
       },
