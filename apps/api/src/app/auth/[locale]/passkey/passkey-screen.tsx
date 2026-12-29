@@ -1,6 +1,8 @@
+import { AuthBar } from "@/components/auth-bar";
 import { AuthDescription, AuthHeader, AuthTitle } from "@/components/auth-form";
 import { AuthFrame } from "@/components/auth-frame";
 import { mayOfferPasskey } from "@zoonk/core/users/passkeys";
+import { QuietAction } from "@zoonk/ui/components/quiet-action";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { ScanFaceIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
@@ -23,10 +25,11 @@ async function PasskeyOffer({ redirectTo }: { redirectTo: Promise<string | null>
 
 function PasskeyOfferSkeleton() {
   return (
-    <div aria-hidden="true" className="flex w-full flex-col gap-2">
-      <Skeleton className="h-control w-full rounded-lg" />
-      <Skeleton className="h-control w-full rounded-lg" />
-    </div>
+    <AuthBar>
+      {/* Holds Skip's line, so nothing moves when the buttons arrive. */}
+      <QuietAction className="invisible" />
+      <Skeleton className="h-11 w-full rounded-lg lg:w-40" />
+    </AuthBar>
   );
 }
 
@@ -42,6 +45,12 @@ export async function PasskeyScreen({
     <AuthFrame
       appName={frame?.appName}
       appUrl={redirectTo.then(getReturnAppUrl)}
+      centered
+      footer={
+        <Suspense fallback={<PasskeyOfferSkeleton />}>
+          <PasskeyOffer redirectTo={redirectTo} />
+        </Suspense>
+      }
       logo={frame?.logo ?? <ScanFaceIcon aria-hidden="true" className="size-12" />}
     >
       <AuthHeader>
@@ -60,10 +69,6 @@ export async function PasskeyScreen({
           })}
         </AuthDescription>
       </AuthHeader>
-
-      <Suspense fallback={<PasskeyOfferSkeleton />}>
-        <PasskeyOffer redirectTo={redirectTo} />
-      </Suspense>
     </AuthFrame>
   );
 }

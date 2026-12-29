@@ -1,9 +1,10 @@
 "use client";
 
-import { AuthStatus } from "@/components/auth-form";
+import { AuthBar } from "@/components/auth-bar";
 import { addPasskey } from "@zoonk/auth/passkeys/passkey-client";
-import { Button } from "@zoonk/ui/components/button";
 import { EnterButton } from "@zoonk/ui/components/enter-button";
+import { InputError } from "@zoonk/ui/components/input";
+import { QuietAction } from "@zoonk/ui/components/quiet-action";
 import { safeAsync } from "@zoonk/utils/error";
 import { reportFailure } from "@zoonk/utils/logger";
 import { useExtracted } from "next-intl";
@@ -32,17 +33,21 @@ export function CreatePasskey({ redirectTo }: { redirectTo: string | null }) {
   };
 
   return (
-    <div className="flex w-full flex-col gap-2">
-      <EnterButton busy={status === "pending"} className="w-full" onClick={create} type="button">
+    <AuthBar
+      note={
+        status === "failed" && (
+          <InputError role="alert">
+            {t("That didn’t work. Try again, or add one later in your settings.")}
+          </InputError>
+        )
+      }
+    >
+      <QuietAction onClick={openApp} type="button">
+        {t("Skip")}
+      </QuietAction>
+      <EnterButton busy={status === "pending"} onClick={create} size="xl" type="button">
         {t("Create passkey")}
       </EnterButton>
-      <Button className="w-full" onClick={openApp} size="lg" type="button" variant="ghost">
-        {t("Skip")}
-      </Button>
-      <AuthStatus className="mt-0 text-center">
-        {status === "failed" &&
-          t("That didn’t work. Try again, or add one later in your settings.")}
-      </AuthStatus>
-    </div>
+    </AuthBar>
   );
 }

@@ -236,9 +236,9 @@ msgid "Enter the code we sent to <address>{email}</address>."
 msgstr "Gib den Code ein, den wir an <address>{email}</address> gesendet haben."
 
 #: src/app/auth/[locale]/passkey/create-passkey.tsx
-msgctxt "M1PHRw"
-msgid "Create passkey"
-msgstr "Passkey erstellen"
+msgctxt "CCbD4T"
+msgid "That didn’t work. Try again, or add one later in your settings."
+msgstr "Das hat nicht geklappt. Versuch es noch einmal oder füge später in deinen Einstellungen einen Passkey hinzu."
 
 #: src/app/auth/[locale]/passkey/create-passkey.tsx
 msgctxt "_4tOwT"
@@ -246,9 +246,9 @@ msgid "Skip"
 msgstr "Überspringen"
 
 #: src/app/auth/[locale]/passkey/create-passkey.tsx
-msgctxt "CCbD4T"
-msgid "That didn’t work. Try again, or add one later in your settings."
-msgstr "Das hat nicht geklappt. Versuch es noch einmal oder füge später in deinen Einstellungen einen Passkey hinzu."
+msgctxt "M1PHRw"
+msgid "Create passkey"
+msgstr "Passkey erstellen"
 
 #. A title that invites the learner, right after signing up, to set up a passkey.
 #: src/app/auth/[locale]/passkey/passkey-screen.tsx
