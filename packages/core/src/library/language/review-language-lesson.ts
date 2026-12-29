@@ -23,6 +23,7 @@ import {
 } from "./_utils/lesson-footing";
 import { listLessonScriptProblems } from "./_utils/lesson-script";
 import { listRepeatedTurnProblems } from "./_utils/repeated-turns";
+import { listRespelledLines } from "./_utils/tile-romanizations";
 import { listWordingProblems } from "./_utils/wording-problems";
 import {
   type LanguageLessonDraft,
@@ -89,6 +90,10 @@ function findBlockingProblems(draft: LanguageLessonDraft): LessonProblem[] {
 function findShapeProblems({ inputs, lesson }: LanguageLessonDraft): LessonProblem[] {
   return [
     ...listBareSignProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
+    ...listRespelledLines(lesson).map(
+      ({ line, romanization }) =>
+        `The romanization of “${line}” is “${romanization}”, a respelling. Fix: write its standard romanization, as the chapter's other lines have it.`,
+    ),
     ...listNameProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
     ...listWordingProblems({ content: lesson, place: readLessonPlace(inputs) }),
     ...listLongCueProblems(lesson),

@@ -54,6 +54,7 @@ class LessonOrder {
   private readonly unused: Sentence[];
   private readonly met = new Set<number>();
   private answered = false;
+  private tipAt = 0;
   private lastUse: "build" | "hear" | null = null;
 
   constructor(input: OrderInput) {
@@ -154,6 +155,22 @@ class LessonOrder {
       }
 
       this.use(line, wanted === "build" || this.lastUse === "hear" ? "build" : "hear");
+      return;
+    }
+
+    this.tryChatLine(index);
+  }
+
+  /** A word only the chat uses is still used right after its card: the chat's own line, built. */
+  private tryChatLine(index: number): void {
+    const line = this.input.chats.conversation?.find(({ sentence }) => {
+      const needs = this.needs(sentence);
+      return needs.includes(index) && needs.every((word) => this.met.has(word));
+    });
+
+    if (line && this.canBuild(line)) {
+      this.lastUse = "build";
+      this.screens.push({ kind: "build", line });
     }
   }
 
@@ -283,6 +300,7 @@ class LessonOrder {
     }
 
     this.meetWords();
+    this.tipAt = this.screens.length;
     this.practiceTip();
     this.useTheRest();
   }
@@ -300,9 +318,10 @@ class LessonOrder {
     return withRepeats({
       content: this.input.content,
       parts: {
-        before: this.screens.slice(0, chatAt),
+        beforeTip: this.screens.slice(0, this.tipAt),
         chat: this.screens.slice(chatAt),
         ending: this.endFromMemory(),
+        fromTip: this.screens.slice(this.tipAt, chatAt),
       },
       rules: {
         canBuild: (line) => this.rules.usesTiles && this.canBuild(line),

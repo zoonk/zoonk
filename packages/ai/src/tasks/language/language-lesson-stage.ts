@@ -37,7 +37,7 @@ const LINE_LENGTHS: Record<LanguageLessonStage, { said: number; tiles: number }>
  */
 const OPENING_LINE = { said: 5, tiles: 5 };
 
-const MAX_SCREENS = { first: 15, later: 17 };
+const MAX_SCREENS = 17;
 
 export type LanguageLessonStageRules = {
   /** The most words a line said out loud has. */
@@ -99,7 +99,7 @@ export function readStageRules({
 
   return {
     maxSaidWords: said,
-    maxScreens: stage === "first" ? MAX_SCREENS.first : MAX_SCREENS.later,
+    maxScreens: MAX_SCREENS,
     maxTiles: tiles,
     picksWrongOptions,
     romanize,

@@ -50,6 +50,20 @@ export function listUnalignedLines(content: RomanizedContent): RomanizedLine[] {
   return listTileLines(content).filter((line) => !alignLine(line));
 }
 
+/** "kohn-nee-chee-wah" tells an English reader how to say it; "konnichiwa" is how it's romanized. */
+const RESPELLED = /\p{L}+-\p{L}+-\p{L}+/u;
+
+/** Lines whose romanization is a card's kind of respelling, the other person's lines included. */
+export function listRespelledLines(content: RomanizedContent): RomanizedLine[] {
+  const theirs = [content.answer, content.conversation, content.secondConversation]
+    .flatMap((chat) => chat?.turns ?? [])
+    .map(({ them }) => ({ line: them.text, romanization: them.romanization }));
+
+  return [...listTileLines(content), ...theirs].filter(
+    ({ romanization }) => romanization && RESPELLED.test(romanization),
+  );
+}
+
 /** How each word of the lesson's lines is read, by the word as a tile shows it. */
 export function readTileRomanizations(content: RomanizedContent): Map<string, string> {
   return new Map(listTileLines(content).flatMap((line) => alignLine(line) ?? []));

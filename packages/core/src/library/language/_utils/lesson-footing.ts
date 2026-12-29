@@ -183,12 +183,17 @@ export function listLongCueProblems(content: LanguageLessonContent): string[] {
     );
 }
 
-/** Lines longer than a learner holds in their head. The writer is asked for shorter ones once. */
+/** Lines longer than a learner holds in their head, but for one they've made before. The writer is asked for shorter ones once. */
 export function listLongLineProblems(params: FootingParams): string[] {
   const { maxTiles } = readStageRules(params.inputs);
+  const { chapterLines = [] } = params.inputs;
 
   return [...new Set([...listBuiltSentences(params), ...listReplies(params.content)])]
-    .filter((line) => segmentWords(line).length > maxTiles)
+    .filter(
+      (line) =>
+        segmentWords(line).length > maxTiles &&
+        !chapterLines.some((shown) => isSameText(shown, line)),
+    )
     .map(
       (line) =>
         `“${line}” has ${segmentWords(line).length} words, and a line to build or say here has at most ${maxTiles}. Fix: say it in fewer, or split the thought over two turns.`,

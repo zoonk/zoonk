@@ -262,7 +262,7 @@ describe(writeLanguageLessonDraft, () => {
       [`Utilities are included ${key}`, "As contas estão incluídas"],
     ]);
 
-    expect(saved.steps).toHaveLength(11);
+    expect(saved.steps).toHaveLength(13);
     expect(saved.steps.every((step) => step.skillId === skill.id)).toBe(true);
 
     for (const { content, contractVersion, kind } of saved.steps) {

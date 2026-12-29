@@ -7,6 +7,7 @@ import { type Wording, joinCardWords } from "./join-card-words";
 import {
   NOTE,
   type WordingParams,
+  hasMeaning,
   hasOneWording,
   listChatTurns,
   listMeanings,
@@ -59,6 +60,7 @@ function readFirstWordings({ content, place }: WordingParams) {
 
   const meanings = new Map<string, string>();
   const lines = new Map<string, Wording>();
+  const readings = new Map<string, string>();
 
   for (const wording of all) {
     const key = toLineKey(wording.text);
@@ -68,6 +70,10 @@ function readFirstWordings({ content, place }: WordingParams) {
       : listMeanings(wording)) {
       const said = toLineKey(text);
       meanings.set(said, meanings.get(said) ?? translation);
+    }
+
+    if (wording.romanization) {
+      readings.set(wording.text, readings.get(wording.text) ?? wording.romanization);
     }
 
     // A card is written as a piece of a line, so only a line says how one is written.
@@ -85,7 +91,7 @@ function readFirstWordings({ content, place }: WordingParams) {
 
     return {
       explanation: flips ? first.explanation : line.explanation,
-      romanization: first?.romanization ?? line.romanization,
+      romanization: first?.romanization ?? readings.get(line.text) ?? line.romanization,
       text: first?.text ?? line.text,
       translation: meaning
         ? withCaseOf({ text: meaning, written: line.translation })
@@ -254,7 +260,15 @@ export function withOneWording({ content, place }: WordingParams): LanguageLesso
     keyLines: content.keyLines?.map((item) => ({ ...item, line: toLine(item.line) })),
     secondConversation: rewordChat(content.secondConversation ?? null, toFirst),
     sentences: uniqueBy(
-      content.sentences.map((sentence) => rewordSentence(sentence, toFirst)),
+      content.sentences.map((sentence, index) => {
+        const reworded = rewordSentence(sentence, toFirst);
+
+        // A scene's first and last lines are the other person's, in the words they use to the learner.
+        const isTheirs = place.scene && index !== 1;
+        const same = hasMeaning({ meaning: reworded.translation, text: sentence.translation });
+
+        return isTheirs && same ? { ...reworded, translation: sentence.translation } : reworded;
+      }),
       ({ sentence }) => normalizeDistractorKey(sentence),
     ),
     tip: rewordTip(content.tip, toFirst),

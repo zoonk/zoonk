@@ -73,14 +73,19 @@ function formatTaughtBefore(params: LanguageLessonInputs): string {
     theirLines = [],
   } = params;
 
+  // A scene has no cards, and a respelling it's shown ends up where a romanization goes.
+  const wording = scene
+    ? chapterWording.map((item) => ({ ...item, pronunciation: null }))
+    : chapterWording;
+
   const older = scene ? chapterWords : chapterWords.filter((word) => !lastWords.includes(word));
 
   return [
     ...(firstLesson ? [`    LESSON_NUMBER: ${firstLesson}`] : []),
-    ...(scene ? [] : [formatList("LAST_LESSON_WORDS", withWording(lastWords, chapterWording))]),
-    formatList("CHAPTER_WORDS", withWording(older, chapterWording)),
+    ...(scene ? [] : [formatList("LAST_LESSON_WORDS", withWording(lastWords, wording))]),
+    formatList("CHAPTER_WORDS", withWording(older, wording)),
     ...(picksWrongOptions || scene
-      ? [formatList("CHAPTER_LINES", withWording(chapterLines, chapterWording))]
+      ? [formatList("CHAPTER_LINES", withWording(chapterLines, wording))]
       : []),
     ...(stage === "first"
       ? [formatList("THEIR_LINES", theirLines)]

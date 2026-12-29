@@ -335,9 +335,11 @@ describe(checkLanguageDraft, () => {
     const lesson = await publishedLesson(uniqueDraft());
     const published = await stepsOf(lesson.id);
 
-    const firstTurn = published.findIndex(({ kind }) =>
-      ["spokenAnswer", "typedAnswer", "summary"].includes(kind),
-    );
+    // The chat goes before what the lesson ends on: a line said earlier is one asked for again.
+    const firstTurn =
+      published.findLastIndex(
+        ({ kind }) => !["spokenAnswer", "typedAnswer", "summary"].includes(kind),
+      ) + 1;
 
     mockActivities({ conversation: languageConversation(), patternTable: null });
     mockCheck([{ fix: "Change the cue.", problem: "Ambiguous.", screen: firstTurn }]);
