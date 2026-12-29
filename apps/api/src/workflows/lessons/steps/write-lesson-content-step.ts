@@ -15,6 +15,10 @@ import {
   isLessonSavedByRun,
 } from "@zoonk/core/library/generation/lesson-generation-state";
 import {
+  type WrittenAlphabetLesson,
+  writeAlphabetLesson,
+} from "@zoonk/core/library/language/alphabet/write-alphabet-lesson";
+import {
   type LanguageLessonDraft,
   writeLanguageLessonDraft,
 } from "@zoonk/core/library/language/write-language-lesson-content";
@@ -55,14 +59,21 @@ export type LanguageDraftStage = {
   status: "languageDrafted";
 };
 
+export type ReadingDraftStage = {
+  analytics: ReturnType<typeof toContentAnalytics>;
+  status: "readingDrafted";
+  written: WrittenAlphabetLesson;
+};
+
 type WriteResult =
   | Exclude<LessonWriteOutcome, { status: "heldBack" }>
   | { status: "heldBack" }
+  | ReadingDraftStage
   | { draft: LessonDraftState; imageScope: ImageScope; status: "drafted" }
   | LanguageDraftStage;
 export type LessonWriteStage =
   | LessonWriteOutcome
-  | Extract<WriteResult, { status: "drafted" | "languageDrafted" }>;
+  | Extract<WriteResult, { status: "drafted" | "languageDrafted" | "readingDrafted" }>;
 
 export type WriteInput = {
   planGoalId?: string;
@@ -90,6 +101,15 @@ async function write({
 }): Promise<WriteResult> {
   const analytics = toContentAnalytics({ ...input, scope: lesson });
   const serviceTier = chooseServiceTier({ wait: input.wait ?? "soon" });
+
+  if (lesson.writer === "reading") {
+    const { lessonId, workflowRunId } = input;
+    const result = await writeAlphabetLesson({ analytics, lessonId, serviceTier, workflowRunId });
+
+    return result.status === "written"
+      ? { analytics, status: "readingDrafted", written: result }
+      : toOutcome(result.status);
+  }
 
   const speed = await getLessonWriterSpeed({
     goalId: input.analytics?.goalId,

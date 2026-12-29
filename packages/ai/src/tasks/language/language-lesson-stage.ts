@@ -5,7 +5,7 @@ import { getReadingScripts } from "@zoonk/utils/reading-script";
  * What a lesson asks of its learner follows where it sits: the `first` five lessons of a beginner
  * course, the rest of its A1-A2 band (`basic`), B1-B2 (`independent`) and C1-C2 (`proficient`).
  */
-export type LanguageLessonStage = "basic" | "first" | "independent" | "proficient";
+type LanguageLessonStage = "basic" | "first" | "independent" | "proficient";
 
 export type LanguageLessonPlace = {
   /** 1 to 5 for the lessons that open a beginner course; null for every other lesson. */

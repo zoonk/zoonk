@@ -1,22 +1,12 @@
 import {
-  type WriteAlphabetLessonResult,
   discardUnsavedAlphabetClips,
   failAlphabetLesson,
   publishAlphabetLesson,
-  writeAlphabetLesson,
 } from "@zoonk/core/library/language/alphabet/write-alphabet-lesson";
-
-export async function writeAlphabetLessonStep(
-  input: Parameters<typeof writeAlphabetLesson>[0],
-): Promise<WriteAlphabetLessonResult> {
-  "use step";
-
-  return writeAlphabetLesson(input);
-}
 
 export async function publishAlphabetLessonStep(
   input: Parameters<typeof publishAlphabetLesson>[0],
-): Promise<boolean> {
+): Promise<number | null> {
   "use step";
 
   return publishAlphabetLesson(input);

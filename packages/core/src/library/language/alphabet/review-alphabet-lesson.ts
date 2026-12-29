@@ -98,7 +98,9 @@ async function loadPublishedAlphabetLesson({
     return null;
   }
 
-  const contentOf = <Kind extends "alphabet" | "explanation" | "summary">(kind: Kind) =>
+  const contentOf = <Kind extends "alphabet" | "explanation" | "multipleChoice" | "summary">(
+    kind: Kind,
+  ) =>
     lesson.steps.flatMap((step) =>
       step.kind === kind ? [parseStepContent(kind, step.content)] : [],
     );
@@ -124,6 +126,7 @@ async function loadPublishedAlphabetLesson({
     audioUrls: new Map(letters.map((letter) => [letter.audioText, letter.audioUrl])),
     content,
     learnerLanguage: lesson.language,
+    reading: contentOf("multipleChoice"),
     repairBase,
     steps: lesson.steps,
     targetLanguage: lesson.targetLanguage,
@@ -253,11 +256,18 @@ export async function publishAlphabetFix({
     ...Object.entries(voiced),
   ]);
 
-  const steps = buildAlphabetLessonSteps({ audioUrls, content: lesson }).map((step, position) => {
-    const previous = published.steps[position];
-    const kept = previous?.kind === step.kind && isDeepStrictEqual(previous.content, step.content);
-    return { ...step, provenance: kept ? previous : provenance };
-  });
+  const { reading } = published;
+
+  const steps = buildAlphabetLessonSteps({ audioUrls, content: lesson, reading }).map(
+    (step, position) => {
+      const previous = published.steps[position];
+
+      const kept =
+        previous?.kind === step.kind && isDeepStrictEqual(previous.content, step.content);
+
+      return { ...step, provenance: kept ? previous : provenance };
+    },
+  );
 
   const { data: version, error } = await safeAsync(() =>
     db.transaction(async (tx) => {
