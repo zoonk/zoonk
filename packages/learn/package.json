@@ -184,6 +184,7 @@
     "./home/home-preparing": "./src/home/home-preparing.tsx",
     "./home/home-screen": "./src/home/home-screen.tsx",
     "./home/home-shell": "./src/home/home-shell.tsx",
+    "./home/still-home-actions": "./src/home/still-home-actions.ts",
     "./journey/journey-links": "./src/journey/journey-links.ts",
     "./journey/journey-path-list": "./src/journey/journey-path-list.tsx",
     "./journey/journey-planless": "./src/journey/journey-planless.tsx",

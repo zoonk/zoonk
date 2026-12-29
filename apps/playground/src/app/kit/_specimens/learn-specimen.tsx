@@ -4,51 +4,13 @@ import learnFixtures from "@zoonk/core/fixtures/learn.json";
 import pickedFixtures from "@zoonk/core/fixtures/picked-stage.json";
 import { type GoalLearnView } from "@zoonk/core/view-models/learn/get-learn";
 import { learnViewSchema, pickedStageSchema } from "@zoonk/core/view-models/learn/learn-contract";
-import { type HomeActions } from "@zoonk/learn/home/home-context";
 import { HomeScreen } from "@zoonk/learn/home/home-screen";
 import { HomeShell } from "@zoonk/learn/home/home-shell";
+import { STILL_HOME_ACTIONS } from "@zoonk/learn/home/still-home-actions";
 import { PronunciationRow } from "@zoonk/learn/language/pronunciation-row";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { LearnShell, LearnShellContent, LearnShellMain } from "@zoonk/learn/shell/learn-shell";
 import { ADAPTERS, BUDDY } from "../../design/moments/celebration-specimens";
-
-const succeed = () => Promise.resolve(true);
-
-const ACTIONS: HomeActions = {
-  acceptNextLevel: succeed,
-  chooseExamOption: () => Promise.resolve({ change: { canUndo: true, id: "change" } }),
-  collectionHref: "#",
-  courseHref: () => "#",
-  dismissFocusTest: succeed,
-  examHref: "#",
-  keepStudying: succeed,
-  lessonAgainHref: () => "#",
-  missionLinks: {
-    hrefs: {
-      areaPractice: () => "#",
-      buddy: "#",
-      call: () => "#",
-      mistakePractice: "#",
-      mockChooser: "#",
-      pronunciation: "#",
-    },
-    openStop: succeed,
-  },
-  newGoalHref: "#",
-  open: () => ({ href: "#" }),
-  openStage: () => null,
-  prepare: succeed,
-  readLesson: () => Promise.resolve(null),
-  readStageAhead: () => null,
-  refresh: () => null,
-  reread: () => null,
-  retryRebuild: succeed,
-  skip: succeed,
-  stageHref: () => "#",
-  startFocusTest: succeed,
-  startStop: succeed,
-  undoExamChoice: succeed,
-};
 
 const LESSON_LIMIT = 10;
 
@@ -138,7 +100,7 @@ export function LearnSpecimen({ state }: { state: string }) {
               <HomeShell />
             ) : (
               <HomeScreen
-                actions={ACTIONS}
+                actions={STILL_HOME_ACTIONS}
                 buddy={BUDDY}
                 hostRows={HOST_ROWS}
                 learn={readLearn(state)}

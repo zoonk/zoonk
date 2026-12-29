@@ -1,10 +1,25 @@
 import { instant } from "@next/playwright";
 import { waitForFullPrefetch } from "@zoonk/e2e/full-prefetch";
 import { expectHydrated } from "@zoonk/e2e/hydration";
-import { expect, test } from "./fixtures";
+import { type Page, expect, test } from "./fixtures";
 import { ANSWERED } from "./onboarding-fixtures";
 import { openAs } from "./study-flow";
 import { createStudySet, findLearnCover, findLearnStart } from "./study-set";
+
+/** Opens a page and waits until a tap on its Learn tab needs nothing more from the server. */
+async function openWithLearnReady(page: Page, path: string) {
+  const prefetched = waitForFullPrefetch(page, "/learn");
+  await page.goto(path);
+
+  const learn = page
+    .getByRole("navigation", { name: "Learning tabs" })
+    .getByRole("link", { name: /^Learn\b/u });
+
+  // A tap before hydration would load the page as a document, which the lock stops at its shell.
+  await expectHydrated(learn);
+  await prefetched;
+  return learn;
+}
 
 /**
  * Under `instant()` nothing the server reads at tap time arrives, so a read that drops out of the
@@ -14,17 +29,7 @@ test.describe("Learn's instant tab", () => {
   test("a tap on Learn shows the learner's stage from its prefetch", async ({ browser }) => {
     const { lesson, user } = await createStudySet();
     const page = await openAs(browser, user);
-    const prefetched = waitForFullPrefetch(page, "/learn");
-
-    await page.goto("/plan");
-
-    const learn = page
-      .getByRole("navigation", { name: "Learning tabs" })
-      .getByRole("link", { name: /^Learn\b/u });
-
-    // A tap before hydration would load the page as a document, which the lock stops at its shell.
-    await expectHydrated(learn);
-    await prefetched;
+    const learn = await openWithLearnReady(page, "/plan");
 
     await instant(page, async () => {
       await learn.click();
@@ -77,16 +82,7 @@ test.describe("Learn's instant tab", () => {
     });
 
     const page = await openAs(browser, user);
-    const prefetched = waitForFullPrefetch(page, "/learn");
-
-    await page.goto("/level");
-
-    const learn = page
-      .getByRole("navigation", { name: "Learning tabs" })
-      .getByRole("link", { name: /^Learn\b/u });
-
-    await expectHydrated(learn);
-    await prefetched;
+    const learn = await openWithLearnReady(page, "/level");
 
     await instant(page, async () => {
       await learn.click();

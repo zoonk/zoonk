@@ -298,16 +298,23 @@ test.describe("Learn", () => {
   });
 });
 
+/** An exam learner on Plus whose mock is due as `seedMock` puts it. */
+async function createMockLearner(seedMock: (goalId: string) => Promise<unknown>) {
+  const blueprint = await examBlueprintFixture({ structure: getStructure({ written: false }) });
+  const learner = await createStudySet({ goal: { examBlueprintId: blueprint.id, kind: "exam" } });
+
+  await Promise.all([
+    seedMock(learner.goal.id),
+    subscriptionFixture({ referenceId: learner.user.id }),
+  ]);
+
+  return learner;
+}
+
 test("a mock comes before the stage's lessons and skipping it leaves them next", async ({
   browser,
 }) => {
-  const blueprint = await examBlueprintFixture({ structure: getStructure({ written: false }) });
-
-  const { goal, lesson, user } = await createStudySet({
-    goal: { examBlueprintId: blueprint.id, kind: "exam" },
-  });
-
-  await Promise.all([seedMockStop(goal.id), subscriptionFixture({ referenceId: user.id })]);
+  const { goal, lesson, user } = await createMockLearner(seedMockStop);
 
   const page = await openAs(browser, user);
   await page.goto("/learn");
@@ -336,13 +343,7 @@ test("a mock comes before the stage's lessons and skipping it leaves them next",
 test("a mock the learner dated comes before their lessons, and Later keeps it for tomorrow", async ({
   browser,
 }) => {
-  const blueprint = await examBlueprintFixture({ structure: getStructure({ written: false }) });
-
-  const { goal, lesson, user } = await createStudySet({
-    goal: { examBlueprintId: blueprint.id, kind: "exam" },
-  });
-
-  await Promise.all([seedDatedMock(goal.id), subscriptionFixture({ referenceId: user.id })]);
+  const { goal, lesson, user } = await createMockLearner(seedDatedMock);
 
   const page = await openAs(browser, user);
   await page.goto("/learn");

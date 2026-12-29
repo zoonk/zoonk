@@ -2,25 +2,20 @@
 
 import { type PickedStage } from "@zoonk/core/view-models/learn/learn-contract";
 import { useStepOpenFailedToast } from "@zoonk/learn/_components/step-open-failed";
-import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { getFromBrowser } from "../lib/api/browser-api";
+import { readFromBrowser } from "../lib/api/read-from-browser";
 import { getStageHref, readStageParam } from "./stage-param";
 
-async function readStage(goalId: string, stageId: number): Promise<PickedStage | null> {
-  const contract = safeAsync(() => import("@zoonk/core/view-models/learn/learn-contract"));
+function readStage(goalId: string, stageId: number) {
   const query = new URLSearchParams({ timeZone: getLocalTimeZone() });
-  const response = await getFromBrowser(`/v1/goals/${goalId}/stages/${stageId}?${query}`);
 
-  if (!response?.ok) {
-    return null;
-  }
-
-  const { data: body } = await safeAsync<unknown>(() => response.json());
-  const { data: schemas } = await contract;
-  return schemas?.pickedStageSchema.safeParse(body).data ?? null;
+  return readFromBrowser(`/v1/goals/${goalId}/stages/${stageId}?${query}`, () =>
+    import("@zoonk/core/view-models/learn/learn-contract").then(
+      ({ pickedStageSchema }) => pickedStageSchema,
+    ),
+  );
 }
 
 type Reads = { of: number; stages: ReadonlyMap<number, PickedStage> };
@@ -91,7 +86,7 @@ export function usePickedStage({
   const servedView = served?.stage.id === id ? served : null;
   const readView = id !== null && reads.of === readAt ? (reads.stages.get(id) ?? null) : null;
   const view = servedView ?? readView;
-  const isMissing = id !== null && view === null;
+  const isMissing = id !== null && !view;
 
   const readNow = useEffectEvent(read);
 
@@ -106,7 +101,7 @@ export function usePickedStage({
   });
 
   useEffect(() => {
-    if (!isMissing || id === null) {
+    if (!isMissing) {
       return;
     }
 

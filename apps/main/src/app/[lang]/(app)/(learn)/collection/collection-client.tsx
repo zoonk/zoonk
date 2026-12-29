@@ -11,10 +11,9 @@ import {
   type CollectionView,
 } from "@zoonk/learn/collection/collection-screen";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
-import { getFromBrowser } from "@zoonk/learner-web/lib/api/browser-api";
+import { readFromBrowser } from "@zoonk/learner-web/lib/api/read-from-browser";
 import { useOpenStop } from "@zoonk/learner-web/lib/session/use-stop-taps";
 import { wearBuddyGlassesAction } from "@zoonk/learner-web/settings/appearance-actions";
-import { safeAsync } from "@zoonk/utils/error";
 
 function hrefOf(opens: Exclude<CollectionOpens, { kind: "stop" }>): string {
   switch (opens.kind) {
@@ -39,20 +38,12 @@ function hrefOf(opens: Exclude<CollectionOpens, { kind: "stop" }>): string {
   }
 }
 
-async function readWins(cursor: string): Promise<MilestoneWinsPage | null> {
-  const contract = safeAsync(() => import("@zoonk/core/milestones/collection-contract"));
-
-  const response = await getFromBrowser(
-    `/v1/me/milestones/wins?cursor=${encodeURIComponent(cursor)}`,
+function readWins(cursor: string): Promise<MilestoneWinsPage | null> {
+  return readFromBrowser(`/v1/me/milestones/wins?cursor=${encodeURIComponent(cursor)}`, () =>
+    import("@zoonk/core/milestones/collection-contract").then(
+      ({ milestoneWinsResponseSchema }) => milestoneWinsResponseSchema,
+    ),
   );
-
-  if (!response?.ok) {
-    return null;
-  }
-
-  const { data: body } = await safeAsync<unknown>(() => response.json());
-  const { data: schemas } = await contract;
-  return schemas?.milestoneWinsResponseSchema.safeParse(body).data ?? null;
 }
 
 export function CollectionClient({
