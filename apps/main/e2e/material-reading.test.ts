@@ -701,6 +701,14 @@ test.describe("Material that's read after it's added", () => {
     }) => {
       const { finishAdding, words } = await sendWhileAdding(page, (route) => route.continue());
 
+      const actions: string[] = [];
+
+      page.on("request", (request) => {
+        if (request.headers()["next-action"]) {
+          actions.push(request.url());
+        }
+      });
+
       const level = page.getByRole("link", { exact: true, name: "Level" });
 
       if (timing === "while adding") {
@@ -739,14 +747,6 @@ test.describe("Material that's read after it's added", () => {
       finishAdding();
 
       await expect(page).toHaveURL(/\/level$/u);
-
-      const actions: string[] = [];
-
-      page.on("request", (request) => {
-        if (request.headers()["next-action"]) {
-          actions.push(request.url());
-        }
-      });
 
       await page.goBack();
 
