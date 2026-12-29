@@ -61,7 +61,11 @@ struct PersonHeader: View {
         } else {
           avatar.accessibilityHidden(true)
         }
-        HeroTitle(name)
+        if own?.hasName == false {
+          HeroTitle(String(localized: "Your page", table: "People"))
+        } else {
+          HeroTitle(name)
+        }
       }
       VStack(alignment: .leading, spacing: 4) {
         if let headline { PersonHeadline(value: headline) }

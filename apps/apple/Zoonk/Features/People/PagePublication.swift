@@ -45,6 +45,7 @@ struct PagePublication: View {
   @ScaledMetric(relativeTo: .body) private var yearWidth = 106
   @State private var monthRequested = false
   private var asksMonth: Bool { page.ageNeeded == .birthMonth || monthRequested }
+  @State private var name = ""
   @State private var username = ""
   @State private var check: UsernameCheck?
   @State private var adultOn: String?
@@ -66,7 +67,7 @@ struct PagePublication: View {
       } else {
         NavigationStack {
           Group {
-            if page.username == nil { address } else { review }
+            if page.isSignedUp { review } else { address }
           }
           .toolbarTitleDisplayMode(.inline)
           .sheetClose(isDisabled: request.busy) { dismiss() }
@@ -85,15 +86,28 @@ struct PagePublication: View {
 
   private var address: some View {
     let candidate = username.pageWords.lowercased()
-    let status = UsernameStatus.of(candidate, current: "", check: check)
+    let status = UsernameStatus.of(
+      candidate, current: (page.username ?? "").lowercased(), check: check)
     return Form {
+      if !page.hasName {
+        PageField(
+          title: Text(
+            "Name", tableName: "Account",
+            comment: "[profile-or-buddy-name] Profile name field label"),
+          value: $name, limit: ProfileName.maxLength
+        ).textContentType(.name)
+      }
       Section {
         TextField(text: $username) { Text("Username", tableName: "Account") }
           .textInputAutocapitalization(.never).autocorrectionDisabled().textContentType(.username)
+      } header: {
+        Text("Username", tableName: "Account")
       } footer: {
-        UsernameHint(normalizedUsername: candidate, usernameStatus: status)
-        if UsernameStatus.isWellFormed(candidate), status != .taken {
-          UsernameAddresses(name: candidate)
+        VStack(alignment: .leading, spacing: 8) {
+          UsernameHint(normalizedUsername: candidate, usernameStatus: status)
+          if UsernameStatus.isWellFormed(candidate), status != .taken {
+            UsernameAddresses(name: candidate)
+          }
         }
       }
       if let issue = request.issue { PageIssueNote(issue: issue) }
@@ -103,7 +117,11 @@ struct PagePublication: View {
         "Choose your address", tableName: "People", comment: "Pick a username before publishing.")
     )
     .task {
-      if let suggested = await session.usernameSuggestion(), !Task.isCancelled, username.isEmpty {
+      if let saved = page.username {
+        username = saved
+      } else if let suggested = await session.usernameSuggestion(), !Task.isCancelled,
+        username.isEmpty
+      {
         username = suggested
         check = UsernameCheck(username: suggested, status: .available)
       }
@@ -114,7 +132,8 @@ struct PagePublication: View {
     .bottomBar {
       BusyButton(isBusy: request.busy) {
         request.run {
-          let result = await session.updateProfile(name: page.name, username: candidate)
+          let result = await session.updateProfile(
+            name: page.hasName ? page.name : name.pageWords, username: candidate)
           guard !Task.isCancelled else { return .failed }
           if result == .failed(.usernameTaken) {
             check = UsernameCheck(username: candidate, status: .taken)
@@ -122,12 +141,15 @@ struct PagePublication: View {
           }
           guard result == .saved else { return .failed }
           await store.own.refresh()
-          return store.own.value?.username == nil ? .failed : nil
+          return store.own.value?.isSignedUp == true ? nil : .failed
         }
       } label: {
         Text("Continue", tableName: "People", comment: "Save your username and review the page.")
       }.buttonStyle(.mainAction).disabled(
-        !UsernameStatus.isWellFormed(candidate) || !status.canSave)
+        !UsernameStatus.isWellFormed(candidate) || !status.canSave
+          || !page.hasName
+            && (name.pageWords.isEmpty || ProfileName.isChangeTooLong(name, saved: page.name))
+      )
     }
   }
 

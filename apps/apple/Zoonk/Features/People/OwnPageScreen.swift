@@ -28,6 +28,9 @@ extension OwnPage {
       && experience.isEmpty && interests.isEmpty && projects.isEmpty && photoState != .shown
       && !skills.contains { $0.isTyped || $0.isShown }
   }
+  var hasName: Bool { !name.pageWords.isEmpty }
+  /// Somebody who left before the end of signing up has no name or no username.
+  var isSignedUp: Bool { username != nil && hasName }
   var roles: [PeopleSchema.OwnRole] { experience.flatMap(\.roles) }
 
   /// `now` without a job they hid, for what they hold up to somebody else.

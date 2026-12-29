@@ -28,7 +28,8 @@ struct AccountAvatar: View {
   }
 
   init(name: String, image: String?, size: CGFloat) {
-    initials = Self.initials(of: name)
+    let initials = Self.initials(of: name)
+    self.initials = initials.isEmpty ? nil : initials
     imageURL = image.flatMap(URL.init(string:))
     self.size = size
   }
