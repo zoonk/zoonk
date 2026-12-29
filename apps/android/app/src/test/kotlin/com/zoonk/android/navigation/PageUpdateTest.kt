@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -120,7 +121,7 @@ class PageUpdateTest {
                             if (state is LoadState.Failed) LoadFailedMessage(onRetry = { scope.launch { other.refresh() } })
                         }
                     },
-                    mutableStateOf(LearnerAccess.Visitor),
+                    remember { mutableStateOf(LearnerAccess.Visitor) },
                     app,
                     navigator,
                 )

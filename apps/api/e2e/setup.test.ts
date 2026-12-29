@@ -1,4 +1,4 @@
-import { type Page } from "@playwright/test";
+import { type Locator, type Page } from "@playwright/test";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
@@ -43,6 +43,25 @@ async function signInToSetup({
   await page.getByRole("textbox", { name: "Code from the email" }).fill(otp);
 
   await page.waitForURL(/\/auth\/en\/setup/u);
+}
+
+/** Sends the form and goes past the passkey offer, back to the app they came from. */
+async function finishSetup({
+  email,
+  page,
+  submit,
+}: {
+  email: string;
+  page: Page;
+  submit: Locator;
+}) {
+  const handoff = waitForHandoff(page);
+
+  await submit.click();
+  await skipPasskey(page);
+  await handoff;
+
+  return foundRow(await db.query.users.findFirst({ where: { email } }));
 }
 
 test.describe("Profile Setup Flow", () => {
@@ -114,13 +133,7 @@ test.describe("Profile Setup Flow", () => {
     await expect(page.getByText("We couldn’t save your profile. Try again.")).toBeVisible();
     await expect(name).toHaveValue("Named Learner");
 
-    const handoff = waitForHandoff(page);
-
-    await submit.click();
-    await skipPasskey(page);
-    await handoff;
-
-    const saved = foundRow(await db.query.users.findFirst({ where: { email } }));
+    const saved = await finishSetup({ email, page, submit });
 
     expect(saved).toMatchObject({ name: "Named Learner", username: prefix });
 
@@ -134,6 +147,42 @@ test.describe("Profile Setup Flow", () => {
     await expect(
       db.query.users.findFirst({ where: { email } }).then(foundRow),
     ).resolves.toStrictEqual(saved);
+
+    await cleanupVerifications(email);
+  });
+
+  test("a username somebody has can't be chosen, and a free one is saved as typed", async ({
+    page,
+  }) => {
+    const prefix = `e2echosen${Date.now()}`;
+    const email = `${prefix}@zoonk.test`;
+    const taken = `${prefix}_taken`;
+
+    await db
+      .insert(tables.users)
+      .values({ email: `other-${email}`, emailVerified: true, name: "Other", username: taken });
+
+    await signInToSetup({ email, page });
+
+    const username = page.getByRole("textbox", { name: "Username" });
+    const submit = page.getByRole("button", { name: /^continue$/iu });
+
+    await expect(username).toHaveValue(prefix);
+
+    await expectHydrated(username);
+    await page.getByRole("textbox", { exact: true, name: "Name" }).fill("Ana Souza");
+    await username.fill(taken);
+
+    await expect(page.getByText(`${taken} is already taken`)).toBeVisible();
+    await expect(submit).toBeDisabled();
+
+    await username.fill(`${prefix}_ana`);
+
+    await expect(page.getByText(`${prefix.replaceAll("_", "-")}-ana.zoonk.me`)).toBeVisible();
+
+    const saved = await finishSetup({ email, page, submit });
+
+    expect(saved.username).toBe(`${prefix}_ana`);
 
     await cleanupVerifications(email);
   });

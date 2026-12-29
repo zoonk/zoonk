@@ -3,6 +3,7 @@ import { type TransactionClient, db, matching, tables } from "@zoonk/db";
 import { lockLearner } from "@zoonk/db/learner-writes";
 import { chunk } from "@zoonk/utils/chunk";
 import { getEnvironment } from "@zoonk/utils/environment";
+import { getPagePictureFolder } from "@zoonk/utils/page-pictures";
 import { getPrivateBlobStore, isPrivateBlobStoreConfigured } from "@zoonk/utils/private-blob-store";
 import { getPrivateImageFolder, getUserBlobFolders } from "@zoonk/utils/user-blobs";
 
@@ -34,9 +35,11 @@ async function listFolderPages({
 }: {
   cursor?: string;
   prefix: string;
-  store: PrivateStore;
+  /** Without one, the public store. */
+  store?: PrivateStore;
 }): Promise<string[][]> {
   const page = await list({ cursor, limit: PAGE_SIZE, prefix, ...store });
+
   const urls = page.blobs.map((blob) => blob.url);
 
   return page.hasMore && page.cursor
@@ -160,6 +163,19 @@ export async function prepareUserBlobDeletion(folderOwners: string[]) {
       await deleteTakesAndRecordings(tx, { store, userIds });
     }
   };
+}
+
+/**
+ * Everything someone put on their page, which the public store keeps under their own folder. Nobody
+ * can add a picture where uploads have no store.
+ */
+export async function deletePagePictures(userId: string): Promise<void> {
+  if (getEnvironment() === "e2e" || !isPrivateBlobStoreConfigured()) {
+    return;
+  }
+
+  const pages = await listFolderPages({ prefix: getPagePictureFolder(userId) });
+  await Promise.all(pages.filter((urls) => urls.length > 0).map((urls) => del(urls)));
 }
 
 /**

@@ -48,6 +48,8 @@ export function useCourseEdits(saved: BrandCourseDetail) {
   }
 
   function remove({ id, model }: Pick<CoursePart, "id" | "model">) {
+    const change = { archive: true as const, id, model };
+
     publish({
       message: deleted[model],
       onPublished: () => {
@@ -56,10 +58,10 @@ export function useCourseEdits(saved: BrandCourseDetail) {
         }
       },
       onStart: () => show(without(course, id)),
-      save: () =>
+      save: (keyOf) =>
         model === "Chapter"
-          ? publishEditAction({ archive: true, id, model, was: { lessonIds: listLessonIds(id) } })
-          : publishChangeAction({ archive: true, id, model }),
+          ? publishEditAction({ ...change, was: { lessonIds: listLessonIds(id) } })
+          : publishChangeAction(change, keyOf(change)),
     });
   }
 

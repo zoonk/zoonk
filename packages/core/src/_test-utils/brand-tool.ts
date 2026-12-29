@@ -70,7 +70,7 @@ export async function customerFixture({
       .then(foundRow),
     db
       .insert(tables.brandPeople)
-      .values({ consentedAt, followedAt: new Date(), organizationId, userId: user.id })
+      .values({ consentedAt, organizationId, userId: user.id })
       .returning()
       .then(foundRow),
   ]);

@@ -202,11 +202,11 @@ describe(prepareSkillExamFormatItems, () => {
 
     await expect(
       db.query.items.findMany({
-        columns: { content: true, mockOnly: true },
+        columns: { content: true, heldFor: true },
         where: { skillId: mock.id },
       }),
     ).resolves.toStrictEqual([
-      { content: expect.objectContaining({ statement: statements[2] }), mockOnly: true },
+      { content: expect.objectContaining({ statement: statements[2] }), heldFor: "mock" },
     ]);
   });
 
@@ -244,13 +244,13 @@ describe(prepareSkillExamFormatItems, () => {
 
     await expect(
       db.query.items.findMany({
-        columns: { content: true, mockOnly: true },
+        columns: { content: true, heldFor: true },
         orderBy: { id: "asc" },
         where: { skillId: pick.skill.id },
       }),
     ).resolves.toStrictEqual([
-      { content: expect.objectContaining({ acceptedAnswers: ["chloride"] }), mockOnly: true },
-      { content: expect.objectContaining({ acceptedAnswers: ["sodium"] }), mockOnly: true },
+      { content: expect.objectContaining({ acceptedAnswers: ["chloride"] }), heldFor: "mock" },
+      { content: expect.objectContaining({ acceptedAnswers: ["sodium"] }), heldFor: "mock" },
     ]);
   });
 

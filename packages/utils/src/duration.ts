@@ -29,6 +29,11 @@ function formatUnit({
     .replaceAll(" ", isUnspaced(locale) ? "" : "\u00A0");
 }
 
+/** A set time in minutes alone, as an exam gives its own: "90 min", never "1 hr 30 min". */
+export function formatMinutes({ locale, minutes }: { locale: string; minutes: number }): string {
+  return formatUnit({ locale, unit: "minute", value: minutes });
+}
+
 export function formatDuration({
   locale,
   totalSeconds,

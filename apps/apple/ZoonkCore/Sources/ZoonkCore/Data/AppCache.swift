@@ -17,8 +17,8 @@ public final class AppCache {
     session.subscriptionChanged = { [weak self] in
       self?.invalidate([.allowance, .userSubscription])
     }
-    // Main expires the session's tag on a rename: certificates and the buddy say the name.
-    session.nameChanged = { [weak self] in
+    // Certificates and the buddy say the name, and the learner's page and its code the username.
+    session.profileChanged = { [weak self] in
       self?.invalidate([.userSession])
     }
   }

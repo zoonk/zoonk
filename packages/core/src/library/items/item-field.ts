@@ -62,7 +62,7 @@ const IN_BANK = { retiredAt: { isNull: true } } satisfies Filter<"items">;
 const FREE = {
   exam: { examBlueprintId: { isNull: true } },
   field: { field: { isNull: true } },
-  mock: { mockOnly: false },
+  mock: { heldFor: { isNull: true } },
   set: { setId: { isNull: true } },
 } satisfies Record<string, Filter<"items">>;
 
@@ -70,6 +70,7 @@ const FREE = {
 function askedInFinishedMock(userId: string): Filter<"items"> {
   return {
     attempts: { mockExam: { status: "finished" }, userId },
+    heldFor: "mock",
     mockUses: { mockExam: { status: "finished" }, userId },
   };
 }
@@ -87,7 +88,7 @@ export function getAskedItemFilter({
     AND: [
       getBankFilter(bank),
       ...(includeMockReserve
-        ? []
+        ? [{ OR: [FREE.mock, { heldFor: "mock" as const }] }]
         : [{ OR: [FREE.mock, ...(userId ? [askedInFinishedMock(userId)] : [])] }]),
       { OR: [FREE.field, ...(field ? [{ field }] : [])] },
       { OR: [FREE.exam, ...(examBlueprintId ? [{ examBlueprintId }] : [])] },
@@ -140,6 +141,7 @@ export function getPublicMaterialFilters() {
   const visible = { visibility: "public" } satisfies Filter<"sources">;
 
   return [
+    { OR: [FREE.mock, { heldFor: "mock" }] },
     { OR: [{ mediaAssetId: { isNull: true } }, { mediaAsset: visible }] },
     { OR: [{ examBlueprintId: { isNull: true } }, { examBlueprint: visible }] },
   ] satisfies Filter<"items">[];

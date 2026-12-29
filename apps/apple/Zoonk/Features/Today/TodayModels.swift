@@ -91,6 +91,7 @@ struct TodayView: Decodable, Equatable, Sendable {
   var dailyMissionsTomorrow: Bool
   /// The learner's onboarding missions while they last.
   var onboardingMissions: OnboardingMissions?
+  var pageMission: PageMission?
   var next: GoalNext
   let notice: Notice?
   /// The goal's new lessons (another country or audience, or an onboarding answer) while they're

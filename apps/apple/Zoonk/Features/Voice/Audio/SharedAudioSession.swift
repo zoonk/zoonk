@@ -41,6 +41,14 @@ enum SharedAudioSession {
     try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
   }
 
+  /// `onInterruption`, for as long as a view's task listens.
+  static func interruptions() -> AsyncStream<Void> {
+    AsyncStream { continuation in
+      nonisolated(unsafe) let observer = onInterruption { continuation.yield() }
+      continuation.onTermination = { _ in NotificationCenter.default.removeObserver(observer) }
+    }
+  }
+
   /// Runs `action` each time a call, Siri or the like takes the audio, until the caller removes the
   /// observer.
   static func onInterruption(

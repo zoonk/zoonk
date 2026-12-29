@@ -157,6 +157,7 @@ export function TodayScreen({
   mockEntry = null,
   news = null,
   notices = NO_TODAY_HOST_NOTICES,
+  person,
   readAt,
   speakingEntry = null,
   today,
@@ -171,6 +172,7 @@ export function TodayScreen({
   /** Under the block: something new from outside the plan, which is never next. */
   news?: React.ReactNode;
   notices?: TodayHostNotices;
+  person: { image: string | null; name: string } | null;
   readAt: number;
   speakingEntry?: React.ReactNode;
   today: GoalTodayView;
@@ -190,7 +192,7 @@ export function TodayScreen({
   const preparing = useNextLessonsPreparing({ actions, next: today.next, readAt });
 
   return (
-    <TodayScreenContext value={{ actions, buddy, notices, preparing, today }}>
+    <TodayScreenContext value={{ actions, buddy, notices, person, preparing, today }}>
       <TodayPage
         aside={
           <>

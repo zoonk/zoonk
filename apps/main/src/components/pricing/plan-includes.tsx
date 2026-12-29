@@ -1,7 +1,7 @@
 import { CheckItem } from "@/components/public/check-mark";
 import { PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
-import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { cn } from "@zoonk/ui/lib/utils";
 
 /** A number never ends a line apart from the word it counts, such as "10 messages". */

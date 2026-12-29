@@ -128,6 +128,8 @@ const operations = new Map<string, string>([
   ["me/completed-lessons", "GET"],
   ["me/learning-profile", "GET,PATCH"],
   ["me/onboarding-resume", "GET"],
+  ["me/openings/:id/known-lines", "GET"],
+  ["me/products/:id/follow", "DELETE,GET,PUT"],
   ["me/summary", "GET"],
   ["mocks/:id/answers", "PUT"],
   ["mocks/:id/break-ends", "POST"],

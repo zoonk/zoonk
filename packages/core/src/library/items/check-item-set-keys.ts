@@ -41,9 +41,9 @@ export async function checkItemSetKeys({
 
   const { kept } = await checkItemKeys({
     analytics,
+    heldFor: set.heldFor,
     items: items.map(({ item }) => item),
     language,
-    mockOnly: set.mockOnly,
     optionCount,
     optionLanguage,
     serviceTier,

@@ -61,6 +61,7 @@ async function call(providers: readonly LiveCallProvider[] = GEMINI_FIRST) {
     redeemLiveCallSdp({
       connectionId,
       conversationId: conversation.id,
+      hearCall: null,
       input: { sdp: "test-offer" },
       providers,
     });

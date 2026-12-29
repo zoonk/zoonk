@@ -6,11 +6,13 @@ export type SubscriptionChange = {
   plan: string;
   referenceId: string;
 };
+type PlusSink = (tx: TransactionClient, userId: string) => Promise<void>;
 type SubscriptionChangeSink = (event: SubscriptionChange) => Promise<void>;
 
 declare global {
   /** Next.js bundles instrumentation and routes separately, so a module variable set in `register()` isn't the one routes read. */
-  var zoonkPlusGrantSink: ((tx: TransactionClient, userId: string) => Promise<void>) | undefined;
+  var zoonkPlusEndSink: PlusSink | undefined;
+  var zoonkPlusGrantSink: PlusSink | undefined;
   var zoonkSubscriptionChangeSink: SubscriptionChangeSink | undefined;
 }
 
@@ -30,7 +32,15 @@ export async function reportSubscriptionChange(event: SubscriptionChange): Promi
   await safeAsync(() => sink(event));
 }
 
-export function registerPlusGrantSink(sink: NonNullable<typeof globalThis.zoonkPlusGrantSink>) {
+export function registerPlusEndSink(sink: PlusSink) {
+  globalThis.zoonkPlusEndSink = sink;
+}
+
+export async function handlePlusEnd(tx: TransactionClient, userId: string) {
+  await globalThis.zoonkPlusEndSink?.(tx, userId);
+}
+
+export function registerPlusGrantSink(sink: PlusSink) {
   globalThis.zoonkPlusGrantSink = sink;
 }
 

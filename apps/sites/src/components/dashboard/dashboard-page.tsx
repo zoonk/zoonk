@@ -6,12 +6,12 @@ import {
   PageTitle,
 } from "@zoonk/learn/_components/page";
 import { NO_WAY_BACK } from "@zoonk/learn/shell/learn-shell";
+import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { PageTopBar } from "@zoonk/ui/components/page-top";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { DashboardBarAccount } from "./dashboard-account";
 import { DashboardBack } from "./dashboard-back";
 import { DashboardCompany } from "./dashboard-company";
-import { RowsSkeleton } from "./rows-skeleton";
 
 type PageProps = Pick<React.ComponentProps<typeof Page>, "children" | "className" | "measure">;
 

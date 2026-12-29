@@ -1,0 +1,185 @@
+import { type BrandCourse } from "@zoonk/core/brands/directory/contract";
+import { type SupportedLocale } from "@zoonk/utils/locale";
+import { describe, expect, it } from "vitest";
+import { findCourses, indexCourses, listCourseTopics } from "./find-courses";
+
+const TOPICS = [
+  { id: "business", name: "Business" },
+  { id: "exams", name: "Exams" },
+  { id: "languages", name: "Languages" },
+];
+
+function course(values: Partial<BrandCourse> & Pick<BrandCourse, "title">): BrandCourse {
+  return {
+    byZoonk: false,
+    id: values.title,
+    imageUrl: null,
+    isHowTo: false,
+    lessonCount: values.lessons?.length ?? 0,
+    lessons: [],
+    line: "",
+    product: { id: "app", name: "Lumen", slug: "lumen" },
+    slug: values.title,
+    topicId: null,
+    ...values,
+  };
+}
+
+const COURSES = [
+  course({
+    line: "Rereading makes notes feel familiar to you.",
+    title: "Why you blank on what you studied",
+    topicId: "exams",
+  }),
+  course({
+    lessons: ["Hear the fare", "Ask for a receipt"],
+    line: "Words you know on paper can sound new to you.",
+    title: "Catch what the taxi driver just said",
+    topicId: "languages",
+  }),
+  course({
+    line: "Your competitor’s price covers their rent, not yours.",
+    title: "Set your price without copying a competitor",
+    topicId: "business",
+  }),
+  course({ isHowTo: true, line: "Leave out what you know.", title: "Turn your goal into a plan" }),
+  course({
+    line: "Learn it inside a sentence.",
+    title: "Words you’ll never say",
+    topicId: "languages",
+  }),
+  course({ line: "Read for one decision.", title: "Put that book to work", topicId: "business" }),
+  course({
+    line: "Turn on the clock.",
+    title: "A practice exam under real time",
+    topicId: "exams",
+  }),
+  course({ line: "Say it out loud.", title: "Practice a real conversation", topicId: "languages" }),
+  course({ line: "Keep it to one page.", title: "Fit your slides on one page", topicId: "exams" }),
+];
+
+const index = indexCourses({ courses: COURSES, topics: TOPICS });
+
+const find = (words: string) =>
+  findCourses({ index, language: "en", words }).map(({ title }) => title);
+
+describe(findCourses, () => {
+  it("answers a whole sentence with the course about it, not with every course that says “your”", () => {
+    expect(find("set a price for your cakes")).toStrictEqual([
+      "Set your price without copying a competitor",
+    ]);
+  });
+
+  it("finds a course by a lesson, its topic, its product and half a word", () => {
+    expect(find("receipt")).toStrictEqual(["Catch what the taxi driver just said"]);
+    expect(find("business")).toHaveLength(2);
+    expect(find("lumen")).toHaveLength(COURSES.length);
+    expect(find("rece or taxi")).toStrictEqual(["Catch what the taxi driver just said"]);
+    expect(find("compet")).toStrictEqual(["Set your price without copying a competitor"]);
+  });
+
+  it("finds nothing for what no course is about", () => {
+    expect(find("fix my bicycle")).toStrictEqual([]);
+  });
+
+  it("reads words in a script without spaces and past accents", () => {
+    const own = indexCourses({
+      courses: [
+        course({ title: "値段の決め方" }),
+        course({ title: "タクシーで話す" }),
+        course({ line: "Você não precisa brigar.", title: "Cobre sem vergonha" }),
+      ],
+      topics: [],
+    });
+
+    const titles = (words: string, language: SupportedLocale) =>
+      findCourses({ index: own, language, words }).map(({ title }) => title);
+
+    expect(titles("値段", "ja")).toStrictEqual(["値段の決め方"]);
+    expect(titles("nao preciso", "pt")).toStrictEqual(["Cobre sem vergonha"]);
+  });
+
+  it.each<[SupportedLocale, string, string, string]>([
+    ["en", "why does my lamp flicker", "Stop a lamp that flickers", "Hang a lamp from a hook"],
+    ["it", "pulire il paralume", "Pulisci i paralumi di stoffa", "Appendi il lampadario"],
+    ["pt", "cartões para comprar", "Compre sem usar o cartão", "Guarde para viajar"],
+    ["ko", "복도가 어두워요", "밤에 복도를 밝히기", "전구를 갈기"],
+    ["pl", "wymiana żarówek", "Wymieniaj żarówki raz na lata", "Powieś żyrandol"],
+  ])("in %s, finds “%s” under other endings", (language, words, title, other) => {
+    const own = indexCourses({
+      courses: [other, title].map((name) => course({ title: name })),
+      topics: [],
+    });
+
+    expect(findCourses({ index: own, language, words })[0]).toMatchObject({ title });
+  });
+
+  it.each<[SupportedLocale, string, string]>([
+    ["en", "AI", "Write with AI"],
+    ["en", "Go", "Build servers in Go"],
+    ["en", "car", "Repair a car"],
+    ["fr", "car", "Louer un car"],
+    ["fr", "C++", "Les pointeurs en C++"],
+    ["en", "learn C#", "Classes in C#"],
+  ])("in %s, finds a course about “%s”", (language, words, title) => {
+    const own = indexCourses({
+      courses: ["How to sing", "Drawing in C", title].map((name) => course({ title: name })),
+      topics: [],
+    });
+
+    expect(findCourses({ index: own, language, words }).map((found) => found.title)).toStrictEqual([
+      title,
+    ]);
+  });
+
+  it("finds a word inside a sentence's small words only where it's whole", () => {
+    const own = indexCourses({
+      courses: [course({ title: "Rest after a run" }), course({ title: "Aftercare for tattoos" })],
+      topics: [],
+    });
+
+    expect(
+      findCourses({ index: own, language: "en", words: "aftercare" }).map(({ title }) => title),
+    ).toStrictEqual(["Aftercare for tattoos"]);
+  });
+
+  it("still finds what most of a page is about", () => {
+    const own = indexCourses({
+      courses: ["Lift at the gym", "Rest at the gym", "Eat before the gym", "Join a gym"].map(
+        (title) => course({ title }),
+      ),
+      topics: [],
+    });
+
+    expect(findCourses({ index: own, language: "en", words: "my gym" })).toHaveLength(4);
+
+    expect(
+      findCourses({ index: own, language: "en", words: "learn to play the guitar" }),
+    ).toStrictEqual([]);
+  });
+});
+
+describe(listCourseTopics, () => {
+  it("starts with how to use the products and leaves out a topic with no course", () => {
+    expect(
+      listCourseTopics({
+        courses: COURSES,
+        startName: "Start here",
+        topics: [...TOPICS, { id: "empty", name: "Empty" }],
+      }).map(({ slug }) => slug),
+    ).toStrictEqual(["start", "business", "exams", "languages"]);
+  });
+
+  it.each([[["Start", "Exams!", "Exams"]], [["Start 2", "Start 3", "Start"]]])(
+    "gives topics that read alike addresses of their own: %j",
+    (names) => {
+      const slugs = listCourseTopics({
+        courses: COURSES,
+        startName: "Start here",
+        topics: TOPICS.map(({ id }, place) => ({ id, name: names[place] ?? "" })),
+      }).map(({ slug }) => slug);
+
+      expect(new Set(slugs).size).toBe(slugs.length);
+    },
+  );
+});

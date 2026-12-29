@@ -143,7 +143,7 @@ export function mockQuestionFixtures({
       itemFixture({
         content: choiceItemContent(),
         examBlueprintId: blueprintId,
-        mockOnly: true,
+        heldFor: "mock",
         skillId,
       }),
     ),

@@ -22,7 +22,7 @@ const feedbackContentKinds = {
 
 export const feedbackContentKindSchema = z.enum(feedbackContentKinds);
 const feedbackPlatformSchema = z.enum(["android", "ios", "web"]);
-export const feedbackReportTypeSchema = z.enum(["saveFailure"]);
+export const feedbackReportTypeSchema = z.enum(["birthYear", "saveFailure"]);
 /** What a message sent from Help is: the learner picks it beside the message. */
 export const feedbackTopicSchema = z.enum(FEEDBACK_TOPICS);
 

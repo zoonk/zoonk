@@ -10,16 +10,16 @@ import {
   DrawerPopup,
   DrawerTitle,
 } from "@zoonk/ui/components/drawer";
-import { useClipboard } from "@zoonk/ui/hooks/use-clipboard";
 import { CheckIcon, CopyIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { SheetHeader } from "../_components/sheet-header";
+import { useCopy } from "../_utils/use-copy";
 import { toWholeUrl } from "../_utils/whole-url";
 import { toMindMapSrc } from "./_utils/mind-map-urls";
 
 function LinkAddress({ page }: { page: string }) {
   return (
-    <p className="text-muted-foreground truncate font-mono text-xs" dir="ltr">
+    <p className="text-muted-foreground font-mono text-xs wrap-anywhere select-text" dir="ltr">
       {toWholeUrl(page)}
     </p>
   );
@@ -48,7 +48,7 @@ export function MindMapShareSheet({
   title: string;
 }) {
   const t = useExtracted();
-  const { copy, isCopied } = useClipboard();
+  const { copy, isCopied } = useCopy();
 
   return (
     <Drawer onOpenChange={onOpenChange} open={open}>
@@ -87,7 +87,7 @@ export function MindMapShareSheet({
           <Button
             disabled={!page}
             icon={isCopied ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}
-            onClick={() => page && void copy(toWholeUrl(page)).catch(() => null)}
+            onClick={() => page && void copy(toWholeUrl(page))}
             size="lg"
           >
             <span aria-live="polite">{isCopied ? t("Copied") : t("Copy link")}</span>

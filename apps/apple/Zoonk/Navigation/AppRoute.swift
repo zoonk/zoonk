@@ -15,9 +15,16 @@ enum AppRoute: Hashable, Identifiable {
   case speaking
   /// `section` opens that statistics page beside the overview where the window has room.
   case statistics(section: StatsSection? = nil)
-  /// The brands the learner follows, and more to follow.
+  case skillTest(SkillTestRoute)
+  case ownPage(tab: PersonTab = .experience, step: PageStep? = nil, skill: String? = nil)
+  case ownProject(String)
+  case person(String, tab: PersonTab? = nil)
+  case personProject(PeopleStore.Item)
+  case personSkill(PeopleStore.Item)
+  case ownDomain
   case brands
-  case brand(slug: String)
+  case brand(slug: String, tab: BrandTab = .courses, topic: String? = nil)
+  case product(slug: String, brandSlug: String, tab: ProductTab = .about)
   /// One of the courses on a company's page.
   case brandCourse(slug: String, brandSlug: String)
   case job(slug: String, brandSlug: String)
@@ -110,7 +117,8 @@ enum AppRoute: Hashable, Identifiable {
     switch self {
     case .subject, .chapter, .languageUnit, .mindMaps, .exam, .mockChooser, .mistakes,
       .lessons, .speaking, .statistics, .catalog, .course, .search, .collection, .brands, .brand,
-      .brandCourse, .job:
+      .brandCourse, .product, .job, .person, .personProject, .personSkill, .ownPage, .ownProject,
+      .ownDomain:
       .push
     default:
       .task
@@ -128,7 +136,10 @@ enum AppRoute: Hashable, Identifiable {
     case .subject, .exam, .mockChooser, .speaking:
       .followedGoal
     // Every learner makes maps of their own, whatever their goal.
-    case .chapter, .languageUnit, .mindMaps, .statistics, .collection, .ownMindMap:
+    case .skillTest, .chapter, .languageUnit, .mindMaps, .statistics, .collection, .ownMindMap,
+      .ownPage,
+      .ownProject,
+      .ownDomain:
       .account
     default:
       .none

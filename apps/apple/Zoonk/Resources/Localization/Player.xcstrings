@@ -432,6 +432,7 @@
       "comment" : "Hint on the first miss while arranging words by ear"
     },
     "listenInstead" : {
+      "comment" : "[play-sound] A button that plays a sound",
       "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {

@@ -26,7 +26,7 @@ type SetItem =
 
 export type ItemSetToStore<Question = SetItem> = {
   content: object;
-  mockOnly?: boolean;
+  heldFor?: "mock" | "test" | null;
   examBlueprintId?: string | null;
   items: readonly Question[];
   kind: ItemSetKind;
@@ -43,7 +43,7 @@ export type ItemSetToStore<Question = SetItem> = {
 export async function createItemSet({
   content,
   examBlueprintId = null,
-  mockOnly = false,
+  heldFor = null,
   items,
   kind,
   language,
@@ -74,15 +74,15 @@ export async function createItemSet({
     return null;
   }
 
-  const shared = { examBlueprintId, language, mockOnly };
+  const shared = { examBlueprintId, heldFor, language };
 
   return db.transaction(async (transaction) => {
     const existing = await transaction.query.itemSets.findFirst({
       where: {
         RAW: (row) => jsonAt(row.content).eq(content),
         examBlueprintId: sameAs(examBlueprintId),
+        heldFor: sameAs(heldFor),
         kind,
-        mockOnly,
         runId: provenance.runId,
       },
       with: { items: { orderBy: { setPosition: "asc" } } },

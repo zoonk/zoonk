@@ -38,7 +38,7 @@ function compile({ minify, sheet }: { minify: boolean; sheet: string }) {
 }
 
 function importsTheme(text: string) {
-  return text.includes("@zoonk/ui/styles/globals.css");
+  return /@zoonk\/ui\/styles\/(?:base|globals)\.css/u.test(text);
 }
 
 function scans(text: string) {
@@ -101,7 +101,10 @@ function checkScopedSheet({ write }: (typeof SCOPED_SHEETS)[number]) {
 
 function checkSources() {
   const problems = [];
-  const theme = readFileSync(join(root, "packages/ui/src/styles/globals.css"), "utf8");
+
+  const theme = ["base", "globals"]
+    .map((name) => readFileSync(join(root, `packages/ui/src/styles/${name}.css`), "utf8"))
+    .join("\n");
 
   if (theme.includes("@source") || !theme.includes("source(none)")) {
     problems.push(
@@ -153,7 +156,9 @@ function checkSources() {
     const app = config.split(sep)[1];
 
     if (app && !apps.has(app)) {
-      problems.push(`${app} needs an app stylesheet importing @zoonk/ui/styles/globals.css.`);
+      problems.push(
+        `${app} needs an app stylesheet importing @zoonk/ui/styles/globals.css or base.css.`,
+      );
     }
   }
 

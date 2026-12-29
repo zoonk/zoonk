@@ -4,7 +4,7 @@ import { SectionNavSkeleton } from "../components/learn/section-nav";
 import { SectionPage } from "../components/learn/section-page";
 import { LearnerClock } from "../components/learner/learner-clock";
 import { LearnerSummarySeed } from "../components/learner/learner-summary-seed";
-import { getMenu } from "../lib/menu";
+import { MENU_URLS } from "../lib/menu-urls";
 import { SettingsAccountAction } from "./settings-account-action";
 import { SettingsAside } from "./settings-aside";
 import { SettingsAsideSkeleton, SettingsAsideSlot } from "./settings-aside-slot";
@@ -27,7 +27,7 @@ export async function SettingsLayout({
       <SectionPage
         aside={
           <SettingsAsideSlot helpAside={helpAside}>
-            <Suspense fallback={<SettingsAsideSkeleton on={getMenu("profile").url} />}>
+            <Suspense fallback={<SettingsAsideSkeleton on={MENU_URLS.profile} />}>
               <SettingsAside>{accountAside}</SettingsAside>
             </Suspense>
           </SettingsAsideSlot>
@@ -38,13 +38,13 @@ export async function SettingsLayout({
             <SettingsAccountAction />
           </Suspense>
         }
-        hub={{ href: getMenu("settings").url, title: t("Settings") }}
+        hub={{ href: MENU_URLS.settings, title: t("Settings") }}
         nav={
           <Suspense fallback={<SectionNavSkeleton />}>
             <SettingsNavbar />
           </Suspense>
         }
-        parents={[{ href: getMenu("aboutYou").url, title: t("About you") }]}
+        parents={[{ href: MENU_URLS.aboutYou, title: t("About you") }]}
       >
         <LearnerClock>{children}</LearnerClock>
       </SectionPage>

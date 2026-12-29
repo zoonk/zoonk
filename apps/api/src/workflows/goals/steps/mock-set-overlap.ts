@@ -51,9 +51,9 @@ export async function screenMockSet({
 
   return {
     ...set,
+    heldFor: "mock",
     items: set.items.filter(({ item, skillId }) =>
       accepted.get(skillId)?.delete(JSON.stringify(item)),
     ),
-    mockOnly: true,
   };
 }

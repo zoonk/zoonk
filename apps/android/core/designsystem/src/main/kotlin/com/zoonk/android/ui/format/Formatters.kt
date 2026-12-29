@@ -179,6 +179,17 @@ fun formatTotalDuration(
     return "~" + formatDuration(hours * MINUTES_PER_HOUR * SECONDS_PER_MINUTE, locale)
 }
 
+/** Minutes however many, as a test's time is given: "90 min". */
+fun formatWholeMinutes(
+    minutes: Int,
+    locale: Locale,
+): String =
+    MeasureFormat
+        .getInstance(ULocale.forLocale(locale), MeasureFormat.FormatWidth.SHORT)
+        .format(Measure(minutes, MeasureUnit.MINUTE))
+        // As [formatDuration] spaces them.
+        .replace(" ", if (locale.language == "ja") "" else NO_BREAK_SPACE.toString())
+
 fun formatMinutes(
     minutes: Int,
     locale: Locale,
@@ -239,6 +250,9 @@ enum class DateStyle(
 
     /** "November", and "November 2025" once it isn't this year's: a month that heads a list of its days. */
     MonthName("LLLL", yearWhenAnotherYear = true),
+
+    /** "Nov", and "Nov 2025" once it isn't this year's. */
+    MonthShortName("LLL", yearWhenAnotherYear = true),
 
     MonthShort("yMMM"),
 

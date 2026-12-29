@@ -13,11 +13,17 @@ async function getPartWords(): Promise<ReviewWords["parts"]> {
     applicantsKnow: t("What applicants already know"),
     applyUrl: t("Apply link"),
     audience: t("Who can open it"),
+    brandTopic: t({
+      description:
+        "In a change to a company's page: what its courses are grouped by, such as “Exams”.",
+      message: "Topic",
+    }),
     canDo: t({
       description: "In a change to a course: what someone who finishes it is able to do.",
       message: "What people learn to do",
     }),
     chapter: t("Chapter"),
+    closesOn: t("Last day to apply"),
     color: t("Color"),
     course: t({
       description: "[lesson-course] A company's course of lessons.",
@@ -30,6 +36,7 @@ async function getPartWords(): Promise<ReviewWords["parts"]> {
       description: "In a change to a lesson: what was asked for when its picture was drawn.",
       message: "What the picture was asked to show",
     }),
+    employment: t({ description: "Whether a job is full time or part time.", message: "Hours" }),
     example: t("Example answer"),
     explorer: t("Something to play with"),
     highlight: t({
@@ -54,7 +61,16 @@ async function getPartWords(): Promise<ReviewWords["parts"]> {
       message: "Name",
     }),
     origin: t({ description: "Where a document comes from, such as a website.", message: "From" }),
+    pay: t({ description: "What a job pays.", message: "Pay" }),
+    payCurrency: t("Currency"),
+    payMax: t({ description: "The most a job pays.", message: "Pay, up to" }),
+    payMin: t({ description: "The least a job pays.", message: "Pay, from" }),
+    payPeriod: t({
+      description: "What a job's pay is for: an hour, a month or a year.",
+      message: "Paid by",
+    }),
     place: t({ description: "Where a job is, such as a city.", message: "Place" }),
+    postedOn: t({ description: "The day a company published a job.", message: "Posted on" }),
     problem: t({
       description: "In a change that adds a course: what customers struggle with that it answers.",
       message: "Answers",
@@ -64,10 +80,6 @@ async function getPartWords(): Promise<ReviewWords["parts"]> {
       description:
         "The question a company's page asks its visitors, such as “What do you want to do with Marlowick?”.",
       message: "Your page’s question",
-    }),
-    shelf: t({
-      description: "In a change to a company's page: the name of a group of courses.",
-      message: "Group of courses",
     }),
     source: t({
       description: "In a change to a lesson: where what a screen says comes from.",
@@ -83,6 +95,10 @@ async function getPartWords(): Promise<ReviewWords["parts"]> {
     title: t("Title"),
     topic: t("Topic"),
     website: t("Website"),
+    workMode: t({
+      description: "Whether a job is at the company's place, from home or both.",
+      message: "On site or remote",
+    }),
   };
 }
 
@@ -103,15 +119,52 @@ export async function getReviewWords(): Promise<ReviewWords> {
     ideas: t("Ideas in this lesson"),
     languages: LOCALE_LABELS,
     lists: {
+      about: t("About the job"),
+      asks: t({
+        description:
+          "[job-asks-company] Over what a company asks of whoever takes its job, read by the company.",
+        id: "jobAsksCompany",
+        message: "You ask for",
+      }),
       chapters: t("Chapters"),
+      company: t({
+        description: "Over what a company says of itself, at the end of its job.",
+        message: "About the company",
+      }),
       courses: t("Courses"),
+      does: t("What you’ll do"),
       languages: t({
         description: "[language-list] The languages a company's page is in.",
         id: "languageList",
         message: "Languages",
       }),
       lessons: t("Lessons"),
+      links: t({
+        description: "In a change to a company's page: its pages on social networks.",
+        message: "Social links",
+      }),
+      offers: t({
+        description: "Over what a company gives whoever takes its job, read by the company.",
+        message: "What they get",
+      }),
+      plus: t({
+        description: "Over what helps to get a job and isn't required.",
+        message: "Nice to have",
+      }),
       products: t("Products"),
+      steps: t({
+        description: "Over the steps a company takes to hire someone, in order.",
+        message: "How hiring works",
+      }),
+      topics: t({
+        description: "In a change to a company's page: what its courses are grouped by.",
+        message: "Topics",
+      }),
+      uses: t({
+        description:
+          "In a change to a product's page: the things people do with it, such as “Get paid on time”.",
+        message: "What people do with it",
+      }),
     },
     merges: { into: t("Counted together with"), out: t("No longer counted together with") },
     mistakes: {
@@ -157,8 +210,17 @@ export async function getReviewWords(): Promise<ReviewWords> {
     unseen: t("Part of how this works also changes."),
     values: {
       audience: { public: t("Everyone"), team: t("Only your team") },
+      // copied-on-purpose: a job's page reads the same words in the browser, with a hook.
+      employment: {
+        contract: t({ description: "[employment] A job for a freelancer.", message: "Contract" }),
+        fullTime: t({ description: "[employment] A job's hours.", message: "Full time" }),
+        internship: t({ description: "[employment] A kind of job.", message: "Internship" }),
+        partTime: t({ description: "[employment] A job's hours.", message: "Part time" }),
+        temporary: t({ description: "[employment] A job that ends.", message: "Temporary" }),
+      },
       language: LOCALE_LABELS,
       origin: { github: "GitHub", site: t("Website") },
+      payPeriod: { hour: t("Hour"), month: t("Month"), year: t("Year") },
       status: {
         closed: t("Closed"),
         open: t({
@@ -169,6 +231,11 @@ export async function getReviewWords(): Promise<ReviewWords> {
       },
       suggestion: Object.fromEntries(suggestions.map(({ id, label }) => [id, label])),
       topic: { culture: t("How you work"), product: t("Help with your products") },
+      workMode: {
+        hybrid: t({ description: "[work-mode] Some days at home.", message: "Hybrid" }),
+        onSite: t({ description: "[work-mode] At the company's place.", message: "On site" }),
+        remote: t({ description: "[work-mode] From home.", message: "Remote" }),
+      },
     },
     words: t("Words in this lesson"),
   };

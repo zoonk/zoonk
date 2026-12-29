@@ -12,7 +12,6 @@ export type TranslateAcademyExpected = {
 const BIKES: AcademyLine[] = [
   { kind: "page", text: "Bikes and parts for hilly places, and how to keep them rolling." },
   { kind: "example", text: "ride to work without sweating" },
-  { kind: "shelf", text: "Riders" },
   { kind: "title", text: "You're oiling a dirty chain" },
   { kind: "line", text: "Oil on a dirty chain turns into a paste that grinds it down." },
   { kind: "lesson", text: "Clean the chain before you oil it" },
@@ -31,6 +30,39 @@ const CLINIC: AcademyLine[] = [
   { kind: "line", text: "Ficar parado na mesma posição cansa mais do que a cadeira." },
   { kind: "lesson", text: "Descubra o que piora a dor" },
   { kind: "lesson", text: "Ajuste a cadeira ao seu corpo" },
+];
+
+const AUTOMATION: AcademyLine[] = [
+  {
+    kind: "product",
+    text: "Pallet systems and robots that load and unload parts on cutting machines.",
+  },
+  {
+    kind: "about",
+    text: "They work with CNC machines, which are computer-controlled machine tools, and are often run from the machine's own control. Options range from standard handling to customized systems.",
+  },
+  { kind: "use", text: "Keep the machine cutting overnight and weekends" },
+  { kind: "useLine", text: "Pallets or robots change the parts while no one is there." },
+  { kind: "use", text: "Run a robot with no programming skills" },
+  {
+    kind: "useLine",
+    text: "Software such as MATRIS or Robo2Go handles the control, matched to the machine.",
+  },
+  { kind: "use", text: "Make small batches and one-off parts" },
+  { kind: "useLine", text: "Most setups suit short runs, so you don't need mass production." },
+];
+
+const ACCOUNT: AcademyLine[] = [
+  { kind: "product", text: "Uma conta digital para cuidar do seu dinheiro pelo celular." },
+  { kind: "use", text: "Pagar, receber e transferir na hora" },
+  { kind: "useLine", text: "Dá para fazer Pix por texto, áudio ou aproximação na maquininha." },
+  { kind: "use", text: "Juntar dinheiro para cada plano" },
+  {
+    kind: "useLine",
+    text: "Nas Caixinhas, o dinheiro fica separado por objetivo e rende todo dia.",
+  },
+  { kind: "use", text: "Ficar de olho nas contas a vencer" },
+  { kind: "useLine", text: "Alertas automáticos mostram os boletos no seu CPF." },
 ];
 
 const EXPECTATIONS =
@@ -75,6 +107,22 @@ export const TEST_CASES = [
     keeps: ["Chain Checker"],
     language: "de",
     lines: BIKES,
+  }),
+  ...["pt", "pl", "ja"].map((language) =>
+    toCase({
+      company: "DMG MORI",
+      id: `${language}-product-page`,
+      keeps: ["MATRIS", "Robo2Go"],
+      language,
+      lines: AUTOMATION,
+    }),
+  ),
+  toCase({
+    company: "Nubank",
+    id: "en-product-page-from-portuguese",
+    keeps: ["Pix", "Caixinhas"],
+    language: "en",
+    lines: ACCOUNT,
   }),
   toCase({
     company: "Clínica Vale Claro",

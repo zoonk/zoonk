@@ -53,7 +53,7 @@ async function examGoalFixture({
 
   await db
     .update(tables.items)
-    .set({ examBlueprintId: blueprint.id, mockOnly: plus })
+    .set({ examBlueprintId: blueprint.id, heldFor: plus ? "mock" : null })
     .where(matching.items({ skillId: { in: fixture.skills.map((skill) => skill.id) } }));
 
   if (plus) {

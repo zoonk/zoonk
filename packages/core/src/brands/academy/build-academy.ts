@@ -1,9 +1,11 @@
 import "server-only";
-import { type BrandSite, type TransactionClient, asc, db, eq, foundRow, tables } from "@zoonk/db";
+import { type BrandSite, type TransactionClient, db, eq, foundRow, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { toNameKey } from "../../library/products/product-keys";
 import { getBrandActor } from "../_utils/brand-actor";
+import { writeProductLines } from "../products/product-lines";
+import { PRODUCT_ORDER } from "../products/product-order";
 import { sitePageTags } from "../sites/get-site";
 import { lockTeam } from "../team/lock-team";
 import { askForAcademy, oweAcademy } from "./owe-academy";
@@ -11,7 +13,7 @@ import { askForAcademy, oweAcademy } from "./owe-academy";
 /** A company we found nothing to sell for still has itself: its courses are about what it does. */
 async function listProducts(tx: TransactionClient, organizationId: string) {
   const products = await tx.query.products.findMany({
-    orderBy: (row) => [asc(row.createdAt), asc(row.id)],
+    orderBy: PRODUCT_ORDER,
     where: { archivedAt: { isNull: true }, organizationId },
   });
 
@@ -61,18 +63,15 @@ async function openAcademy(tx: TransactionClient, site: BrandSite): Promise<void
 
   const key = { language: languages[0] ?? "en", organizationId };
 
-  const productLines = products.map((product) => ({
-    line: product.description,
-    productId: product.id,
-  }));
-
   await tx
     .insert(tables.brandPages)
-    .values({ ...key, example: "", line: description, productLines })
-    .onConflictDoUpdate({
-      set: { productLines },
-      target: [tables.brandPages.organizationId, tables.brandPages.language],
-    });
+    .values({ ...key, example: "", line: description })
+    .onConflictDoNothing();
+
+  await writeProductLines(tx, {
+    language: key.language,
+    lines: products.map((product) => ({ line: product.description, productId: product.id })),
+  });
 
   foundRow(
     await tx

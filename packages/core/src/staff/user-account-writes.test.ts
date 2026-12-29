@@ -4,6 +4,7 @@ import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { signInStaffWithPasskey, withApproval } from "../_test-utils/staff-approval";
+import { clearBirthYearForAdmin } from "./clear-birth-year";
 import {
   banUserForAdmin,
   changePlanForAdmin,
@@ -37,10 +38,11 @@ describe("account writes in Admin", () => {
       revokeSessionsForAdmin({ userId: learner.id }),
       setAnalyticsDisabledForAdmin({ analyticsDisabled: true, userId: learner.id }),
       changePlanForAdmin({ plan: "plus", userId: learner.id }),
+      clearBirthYearForAdmin({ userId: learner.id }),
     ]);
 
     expect(results.map((result) => result.status)).toStrictEqual(
-      Array.from({ length: 4 }, () => "approvalNeeded"),
+      Array.from({ length: 5 }, () => "approvalNeeded"),
     );
 
     await expect(
@@ -97,6 +99,24 @@ describe("account writes in Admin", () => {
     ).resolves.toStrictEqual({ status: "adminProtected" });
 
     await expect(db.$count(tables.sessions, eq(tables.sessions.userId, admin.id))).resolves.toBe(1);
+  });
+
+  it("clears a mistyped birth year, so its person is asked again", async () => {
+    const learner = await userFixture();
+
+    await db
+      .insert(tables.profiles)
+      .values({ adultOn: new Date("2099-01-01T00:00:00Z"), userId: learner.id });
+
+    const { key } = await signInStaffWithPasskey();
+
+    await expect(
+      withApproval(key, (approval) => clearBirthYearForAdmin({ approval, userId: learner.id })),
+    ).resolves.toStrictEqual({ status: "done" });
+
+    await expect(
+      db.query.profiles.findFirst({ columns: { adultOn: true }, where: { userId: learner.id } }),
+    ).resolves.toStrictEqual({ adultOn: null });
   });
 
   it("signs a person out everywhere and turns their analytics off", async () => {

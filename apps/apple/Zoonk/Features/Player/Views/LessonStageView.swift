@@ -989,7 +989,8 @@ private struct ToolSoundButton: View {
     .accessibilityLabel(
       Text(
         "Listen", tableName: "ActivitiesMusic",
-        comment: "Button that plays the sound, tune or rhythm the lesson's screen is about"))
+        comment:
+          "[play-sound] Button that plays the sound, tune or rhythm the lesson's screen is about"))
   }
 }
 

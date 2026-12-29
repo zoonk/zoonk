@@ -51,6 +51,7 @@ import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.account.VisitorWelcome
+import com.zoonk.android.feature.brands.FollowTarget
 import com.zoonk.android.feature.brands.route
 import com.zoonk.android.feature.mock.MockStore
 import com.zoonk.android.feature.onboarding.GoalError
@@ -316,9 +317,10 @@ private fun TodayRead(
                                 .collectShown()
                                 .value.value,
                         onOpenNews = { brand ->
-                            scope.launch { app.brands.openNews(brand.id) }
+                            scope.launch { app.brands.openNews(FollowTarget(brand.id, FollowTarget.Kind.Brand)) }
                             navigator.open(brand.route)
                         },
+                        page = summary.value?.pageOffer(app),
                     )
                 }
 
@@ -374,8 +376,26 @@ private fun FirstGoal(
         onSend = { words -> sender.send(words, language) },
         onPasteMaterial = { sender.pasteToStart(it, goal.text.toString()) },
         navigate = navigator::open,
+        page = { summary?.pageOffer(app)?.let { FirstGoalPageMission(it, navigator::open) } },
         unfinished = { UnfinishedGoal(app.onboarding, navigator::open) },
     )
+}
+
+/** Null for a guest, who has no page until there's an account to keep it. */
+private fun LearnerSummary.pageOffer(app: AppContainer): PageOffer? =
+    if (identity.isAnonymous) null else PageOffer(app.ownPage, account.name, account.image)
+
+/** Filling one's own page, on a Today with no missions for its row to sit over. */
+@Composable
+private fun FirstGoalPageMission(
+    offer: PageOffer,
+    navigate: (AppRoute) -> Unit,
+) {
+    val state by offer.store.mission.collectShown()
+    var open by rememberSaveable { mutableStateOf(false) }
+    val mission = state.value?.known() ?: return
+    PageMissionRow(mission, offer, Modifier.bleed(LIST_ITEM_INSET)) { open = true }
+    if (open) PageMissionSheet(mission, offer, navigate, onDismiss = { open = false })
 }
 
 /**
@@ -395,6 +415,7 @@ internal fun FirstGoalPage(
     onSend: (String) -> Unit,
     navigate: (AppRoute) -> Unit,
     places: LearnerSummaryPlaces? = null,
+    page: @Composable () -> Unit = {},
     unfinished: @Composable () -> Unit = {},
     onPasteMaterial: ((PastedMaterial) -> Boolean)? = null,
 ) {
@@ -405,6 +426,7 @@ internal fun FirstGoalPage(
         TodayPage(PaddingValues()) {
             TodayPageHeader(stringResource(R.string.today_title))
             if (explanation != null) ExplanationContinue(explanation, navigate)
+            page()
             if (history != null) {
                 TodayPracticeRows(
                     history.mistakes,

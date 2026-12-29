@@ -67,7 +67,12 @@ async function openOnSite({ chapters, goal, lessons, skills, user }: Fixture) {
       .update(tables.items)
       .set(owned)
       // A mock's questions are its exam's, whoever prepares for it.
-      .where(matching.items({ mockOnly: false, skillId: { in: skills.map((skill) => skill.id) } })),
+      .where(
+        matching.items({
+          heldFor: { isNull: true },
+          skillId: { in: skills.map((skill) => skill.id) },
+        }),
+      ),
   ]);
 
   mockSiteSession({ organizationId, userId: user.id });
@@ -225,7 +230,7 @@ const REACHED: Record<Exclude<GoalStop["kind"], "practice">, () => Promise<Reach
       subscriptionFixture({ referenceId: fixture.user.id }),
       db
         .update(tables.items)
-        .set({ examBlueprintId: blueprint.id, mockOnly: true })
+        .set({ examBlueprintId: blueprint.id, heldFor: "mock" })
         .where(matching.items({ skillId: { in: fixture.skills.map((skill) => skill.id) } })),
     ]);
 

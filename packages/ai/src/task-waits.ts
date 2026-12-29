@@ -24,6 +24,8 @@ export const TASK_WAITS = {
   "check-clip-reading": "soon",
   "check-exam-reading": "learner",
   "check-level-test-questions": "soon",
+  "check-page-picture": "learner",
+  "check-page-words": "learner",
   "check-recall-overlap": "soon",
   "check-screen-figure": "learner",
   "check-sentence-orders": "soon",
@@ -38,6 +40,8 @@ export const TASK_WAITS = {
   "coverage-check": "learner",
   "crop-endings": "learner",
   "describe-brand": "learner",
+  "describe-course-pictures": "soon",
+  "describe-product": "soon",
   "draw-figure": "learner",
   "draw-lesson": "learner",
   "exam-identity-decision": "learner",
@@ -58,6 +62,7 @@ export const TASK_WAITS = {
   "find-on-brand-site": "learner",
   "find-part-numbers": "learner",
   "find-product-pages": "learner",
+  "find-role-brand": "soon",
   "find-subject-questions": "soon",
   "find-target-cutoff": "soon",
   // Research joins every subject, and Gemini Flash on flex holds nearly every call (#3914).
@@ -111,6 +116,8 @@ export const TASK_WAITS = {
   /** `understand-brand-need` and the library judge, matching one request after another. */
   "match-brand-problems": "learner",
   "match-clip-reading": "soon",
+  /** After a job's lessons are written, while the person is already in the first one. */
+  "match-opening-skills": "soon",
   "member-coverage": "learner",
   "memory-extraction": "soon",
   "memory-gate": "later",
@@ -124,6 +131,7 @@ export const TASK_WAITS = {
   "mistake-cause": "later",
   "mistake-pattern": "later",
   "name-data": "learner",
+  "organize-academy": "soon",
   "own-material": "learner",
   "past-questions": "soon",
   // The answer it's for has someone waiting for its plan.
@@ -134,6 +142,7 @@ export const TASK_WAITS = {
   "practitioner-audience": "learner",
   "question-generality": "learner",
   "quick-explanation": "learner",
+  "read-cv": "learner",
   "read-data-table": "soon",
   "read-drawn-lesson": "learner",
   /** Read when a company's jobs page changes, with nobody waiting. */
@@ -163,6 +172,7 @@ export const TASK_WAITS = {
   "transcribe-speech": "learner",
   "translate-academy": "learner",
   "translate-exam-words": "learner",
+  "translate-job-posting": "later",
   "understand-brand-need": "learner",
   "understand-goal": "learner",
   "unsafe-prompt": "learner",

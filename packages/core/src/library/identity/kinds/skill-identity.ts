@@ -60,6 +60,7 @@ async function findSkillCandidateIds({
       AND s.target_language IS NOT DISTINCT FROM ${request.targetLanguage}
       AND s.merged_into_id IS NULL
       AND NOT starts_with(s.identity_key, ${INSTRUMENT_IDENTITY_PREFIX})
+      AND NOT starts_with(s.identity_key, 'test:')
       AND s.visibility = 'public'`,
     search,
   });

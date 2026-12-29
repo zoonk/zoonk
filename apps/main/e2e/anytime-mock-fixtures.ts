@@ -95,7 +95,7 @@ export async function createAnytimeMockLearner({
       itemFixture({
         content: question.content,
         examBlueprintId: blueprint.id,
-        mockOnly: true,
+        heldFor: "mock",
         skillId: question.skill.id,
       }),
     ),

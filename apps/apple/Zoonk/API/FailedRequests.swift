@@ -100,6 +100,7 @@ extension FailedRequests {
 /// Passes the refusal's body on, for the feature to read its code.
 struct RefusalMiddleware: ClientMiddleware {
   let failures: FailedRequests
+  var onRefusal: (@Sendable (Int, Components.Schemas._Error?) throws -> Void)?
 
   func intercept(
     _ request: HTTPRequest,
@@ -114,6 +115,7 @@ struct RefusalMiddleware: ClientMiddleware {
     guard response.status.code >= 400, response.status != .unauthorized,
       response.status != .notFound
     else {
+      if response.status.code >= 400 { try onRefusal?(response.status.code, nil) }
       return (response, responseBody)
     }
 
@@ -121,12 +123,14 @@ struct RefusalMiddleware: ClientMiddleware {
     defer { failures.heard(refusal) }
 
     guard let responseBody else {
+      try onRefusal?(response.status.code, nil)
       return (response, nil)
     }
 
     let data = try await Data(collecting: responseBody, upTo: .max)
     let answer = try? JSONDecoder().decode(Components.Schemas._Error.self, from: data)
     refusal.code = answer?.error.code
+    try onRefusal?(response.status.code, answer)
 
     return (response, HTTPBody(data))
   }

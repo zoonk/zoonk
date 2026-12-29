@@ -1,0 +1,174 @@
+/*
+ * What every page of ours needs: the theme, its neutral colors and the plain rules for text, focus
+ * and edges. `globals.css` adds what the apps draw. A small site that draws none of it imports this
+ * alone, so its visitors don't download the rest.
+ */
+@layer theme, base, components, utilities;
+
+@import "./theme.css";
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+/* What `scroll-fade-x` animates. It sits here, since every sheet that generates classes imports `theme.css` and would repeat it. */
+@property --scroll-fade-s {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --scroll-fade-e {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* What each token means and where it goes: `apps/playground/src/design-system/color.ts`. */
+:root {
+  --radius: 0.625rem;
+  --press-scale: 0.97;
+
+  --background: var(--color-white);
+  --foreground: oklch(0.185 0.004 286);
+  --primary: oklch(0.185 0.004 286);
+  --primary-foreground: oklch(0.985 0.001 106);
+  --muted: oklch(0.96 0.002 106);
+  --muted-foreground: oklch(0.505 0.012 286);
+  --success: oklch(0.66 0.14 252);
+  --border: oklch(0 0 0 / 7%);
+  --input: oklch(0 0 0 / 13%);
+  --ring: var(--color-primary);
+}
+
+@media (prefers-color-scheme: light) and (prefers-contrast: more) {
+  :root {
+    --foreground: var(--color-black);
+    --primary: var(--color-black);
+    --primary-foreground: var(--color-white);
+    --muted: var(--color-neutral-200);
+    --muted-foreground: var(--color-neutral-700);
+    --success: var(--color-blue-800);
+    --border: var(--color-neutral-950);
+    --input: var(--color-neutral-950);
+  }
+}
+
+:root {
+  @variant dark {
+    --background: oklch(0.145 0.0025 286);
+    --foreground: oklch(0.94 0.003 286);
+    --primary: oklch(0.94 0.003 286);
+    --primary-foreground: oklch(0.145 0.0025 286);
+    --muted: oklch(0.225 0.005 286);
+    --muted-foreground: oklch(0.653 0.015 286);
+    --success: oklch(0.77 0.11 248);
+    --border: oklch(1 0 0 / 7.5%);
+    --input: oklch(1 0 0 / 13%);
+  }
+}
+
+:root {
+  @variant dark {
+    @media (prefers-contrast: more) {
+      --background: var(--color-black);
+      --foreground: var(--color-white);
+      --primary: var(--color-white);
+      --primary-foreground: var(--color-black);
+      --muted: var(--color-neutral-800);
+      --muted-foreground: oklch(0.78 0 0);
+      --success: var(--color-blue-200);
+      --border: var(--color-neutral-50);
+      --input: var(--color-neutral-50);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --press-scale: 1;
+  }
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  /*
+   * An element with nothing in it is a drawing made of its fill (a meter's part, a chart's bar, a
+   * dot), which forced colors would paint as the page. It keeps its own colors there, as an SVG does.
+   */
+  @media (forced-colors: active) {
+    :is(div, span):empty {
+      forced-color-adjust: none;
+    }
+  }
+
+  /*
+   * Forced colors (Windows' contrast themes) drop every shadow, and a focus ring is one, so there
+   * focus is an outline, over a control's own `outline-none`. It goes where the ring would: on the
+   * box around a see-through control or a grouped field, the code field's next slot, the row a
+   * search's arrow keys are on, and inside an edge that would cut it. A title or a region that only
+   * a script focuses, and that draws no ring, stays bare.
+   */
+  @media (forced-colors: active) {
+    :focus-visible:not(
+      [tabindex="-1"]:not([class*="focus-visible:"]),
+      [data-slot="input-group-control"],
+      [data-slot="input-otp"],
+      [data-slot="command-input"],
+      [class*="focus-within:ring-ring"] *
+    ),
+    [class*="focus-within:ring-ring"]:focus-within,
+    :has(> :is(.sr-only, .opacity-0, .opacity-0\!):focus-visible),
+    :has(> :is(.opacity-0, .opacity-0\!) :focus-visible),
+    [data-slot="input-group"]:has([data-slot="input-group-control"]:focus-visible),
+    [data-slot="slider-thumb"]:has(:focus-visible),
+    [data-slot="input-otp-slot"][data-active="true"],
+    [data-slot="command-search-field"]:has(
+      [data-slot="command-input"]:focus-visible:not([aria-activedescendant])
+    ),
+    :root:has([data-slot="command-input"]:focus-visible)
+      :is([data-slot="command-item"][data-highlighted], [role="option"][data-active]) {
+      outline: 2px solid Highlight !important;
+      outline-offset: 1px;
+    }
+
+    [class*="focus-visible:ring-inset"],
+    [class*="focus-within:ring-inset"] {
+      outline-offset: -2px !important;
+    }
+  }
+
+  /* Every line of text avoids leaving a word alone on its last line; titles' type roles balance theirs instead. */
+  body {
+    @apply bg-background text-foreground;
+    letter-spacing: -0.006em;
+    text-wrap-style: pretty;
+  }
+
+  /* Preflight sets bold text to `bolder`, which is 700; the heaviest weight here is 600. */
+  b,
+  strong {
+    @apply font-semibold;
+  }
+
+  /* Browsers break Korean inside words by default; Korean wraps between them, at the spaces. */
+  :lang(ko) {
+    word-break: keep-all;
+  }
+
+  /* A spaced word kept whole (`keepSpacedMarks` for Japanese and Chinese) still breaks when it's wider than its line. */
+  :lang(ja),
+  :lang(ko),
+  :lang(zh) {
+    overflow-wrap: break-word;
+  }
+}
+
+::selection {
+  @apply bg-primary text-primary-foreground;
+}

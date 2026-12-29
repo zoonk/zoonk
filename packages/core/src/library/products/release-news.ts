@@ -27,7 +27,7 @@ export async function listReleaseNews({
   /** Only each product's newest. */
   newestOfEach?: boolean;
   now: Date;
-  product: { id: string } | { organizationId: string | { in: string[] } };
+  product: { id: string | { in: string[] } } | { organizationId: string | { in: string[] } };
   take?: number;
 }): Promise<ReleaseNews[]> {
   const rows = await db.query.productReleases.findMany({
