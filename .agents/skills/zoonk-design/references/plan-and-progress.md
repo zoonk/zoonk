@@ -31,7 +31,7 @@ A percentage beside a goal or one of its subjects always means the goal's measur
 
 ## On screen
 
-- Every goal shows its structure in the learner's terms, each part with its progress: an exam's subjects and topics in its official guide's own words and order (grouped as the guide groups them), a course's chapters, a language's levels and units.
+- Every goal shows its structure in the learner's terms, each part with its progress: an exam's subjects and topics in its official guide's own words and order (grouped as the guide groups them), a course's chapters, a language's levels and [chapters](language-courses.md).
 - The goal's meter shows one fill. Keep its measure separate from the count of lessons in the current stage.
 - The details behind a number (preparation, progress, level) open in a sheet: its parts at a glance, the estimate only when there's evidence for it, and at most two things still to do.
 - One date rule: `Jan 24` this year, `Jan 24, 2028` in any other year, so the same day a year ahead never reads as today. An estimated date has no tilde (a screen reader still hears "About …"). An exam's day is a `DateLeaf`.
