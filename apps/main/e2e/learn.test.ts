@@ -278,7 +278,7 @@ test.describe("Learn", () => {
       .toMatchObject({
         inputsKey: expect.stringMatching(/^stages:/u),
         items: expect.arrayContaining([
-          expect.objectContaining({ lessonId: lesson.id, stage: 1, status: "todo" }),
+          expect.objectContaining({ lessonId: lesson.id, stageId: 1, status: "todo" }),
         ]),
       });
 

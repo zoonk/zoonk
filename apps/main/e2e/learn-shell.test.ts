@@ -90,9 +90,9 @@ test.describe("Learning tabs frame", () => {
 
     await expect.poll(bars.refused).toBeGreaterThan(0);
 
-    await page.getByRole("link", { exact: true, name: "Plan" }).click();
+    await page.getByRole("link", { exact: true, name: "Zu" }).click();
 
-    await expect(page).toHaveURL(/\/plan$/u);
+    await expect(page).toHaveURL(/\/buddy$/u);
 
     const refusedBefore = bars.refused();
 
