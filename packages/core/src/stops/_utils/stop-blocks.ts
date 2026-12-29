@@ -238,7 +238,7 @@ async function planEasyRound({
   now,
   round,
 }: StopInput & { round: EasyRound }): Promise<StopBlockPlan> {
-  const content = await buildEasyRound({ goal, items, now, round, settings });
+  const content = await buildEasyRound({ goal, items, now, settings });
 
   return content
     ? {

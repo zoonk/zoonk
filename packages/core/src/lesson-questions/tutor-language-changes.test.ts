@@ -1,9 +1,10 @@
 import { type PlanChangeRequest } from "@zoonk/ai/tasks/tutor/plan-change-requests";
-import { db, foundRow } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { loadPlanChangeView } from "../plans/_utils/owned-plan";
 import { decidePathChange } from "../plans/path/decide-path-change";
+import { parsePlanSettings } from "../plans/path/plan-state";
 import { refreshGoalPath } from "../plans/refresh-goal-path";
 import { lessonQuestionItem } from "../sessions/_utils/lesson-question";
 import { showChoiceInBlock } from "../sessions/_utils/session-items";
@@ -145,6 +146,24 @@ describe("a language learner's requests to their buddy", () => {
     });
 
     await expect(nextTitle(goal.id)).resolves.toBe(`${CURRENT} 3`);
+  });
+
+  it.each([
+    { kind: "spokenAnswer", off: "speaking" },
+    { kind: "listening", off: "listening" },
+  ])("never brings back $off in the round once they turned it off", async ({ kind, off }) => {
+    const { goal, plan } = await learner();
+
+    await db
+      .update(tables.plans)
+      .set({ settings: { ...parsePlanSettings(plan.settings), skippedActivities: [off] } })
+      .where(eq(tables.plans.id, plan.id));
+
+    await accept({ goalId: goal.id, request: { kind: "addEasyRound" } });
+
+    const { screens } = await openedNextBlock(goal.id);
+
+    expect(screens.map(({ lesson }) => lesson.step.kind)).not.toContain(kind);
   });
 
   it("lets the learner pass over the round they asked for", async () => {

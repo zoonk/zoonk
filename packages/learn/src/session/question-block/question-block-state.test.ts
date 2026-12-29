@@ -86,11 +86,9 @@ describe(createQuestionBlockState, () => {
 });
 
 describe(questionBlockReducer, () => {
-  const reduce = questionBlockReducer(2);
-
-  const start: QuestionBlockState = createQuestionBlockState(
-    detailWith([question("a"), question("b")]),
-  );
+  const detail = detailWith([question("a"), question("b")]);
+  const reduce = questionBlockReducer(detail);
+  const start: QuestionBlockState = createQuestionBlockState(detail);
 
   it("shows the grade after an answer", () => {
     const checking = reduce(start, {
@@ -122,6 +120,17 @@ describe(questionBlockReducer, () => {
     const end = reduce(second, { type: "next" });
 
     expect(end).toMatchObject({ index: 2, phase: { kind: "finishing" } });
+  });
+
+  it("goes past what was answered before when an earlier question is open again", () => {
+    const answered = { blank: false, isCorrect: true };
+    const reopened = detailWith([question("a"), question("b", answered), question("c")]);
+
+    const next = questionBlockReducer(reopened)(createQuestionBlockState(reopened), {
+      type: "next",
+    });
+
+    expect(next).toMatchObject({ index: 2, phase: { kind: "answering" } });
   });
 
   it("keeps the question open when an answer couldn't be saved, to send again as it was first sent", () => {

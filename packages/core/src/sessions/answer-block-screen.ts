@@ -54,6 +54,7 @@ async function gradeScreen({
 /**
  * Answers a question of the block on the lesson screen that takes its place, once: the answer is
  * the question's own, so a block opened on an app that can't show the screen goes on from there.
+ * One nobody could check leaves the question unanswered.
  */
 export async function answerBlockScreen({
   blockId,
@@ -91,32 +92,33 @@ export async function answerBlockScreen({
   const { answer, durationMs, verdict } = graded.grade;
   const { session, timeZone, userId } = found;
 
-  const recorded = await recordSessionAttempt({
-    blockId,
-    input: {
-      ...(await toReturningAnswer({
-        answer,
-        attemptId: itemId,
-        broughtBackBy: blockId,
-        durationMs,
-        learner: { userId },
-        receivedAt,
-        replay: lesson,
-        skillId,
-        timeZone,
-        usedHelp: input.usedHelp,
-        verdict,
-      })),
-      itemId,
-      studySessionId: session.id,
-    },
+  const returning = await toReturningAnswer({
+    answer,
+    attemptId: itemId,
+    broughtBackBy: blockId,
+    durationMs,
+    learner: { userId },
+    receivedAt,
+    replay: lesson,
+    skillId,
+    timeZone,
+    usedHelp: input.usedHelp,
+    verdict,
   });
 
-  if (recorded.status !== "ready") {
+  const recorded =
+    returning &&
+    (await recordSessionAttempt({
+      blockId,
+      input: { ...returning, itemId, studySessionId: session.id },
+    }));
+
+  if (recorded && recorded.status !== "ready") {
     return recorded;
   }
 
-  const result = toCheckResult({ savedMistake: recorded.recorded.mistake !== null, verdict });
+  const savedMistake = Boolean(recorded?.recorded.mistake);
+  const result = toCheckResult({ savedMistake, verdict });
 
   return {
     result: await inLearnerScript(result, {

@@ -64,13 +64,27 @@ final class QuestionBlockStateTests: XCTestCase {
     var state = QuestionBlockState(questions: [played, makeQuestion("b")])
     XCTAssertNotNil(state.screen)
 
-    state.screenAnswered(isCorrect: false)
+    state.screenAnswered(.init(blank: false, isCorrect: false))
     XCTAssertEqual(state.segments, [.wrong, .ahead])
     state.next()
 
     XCTAssertNil(state.screen)
     XCTAssertEqual(state.question?.itemId, "b")
     XCTAssertEqual(state.segments, [.wrong, .current])
+  }
+
+  func testAnAnswerNobodyCheckedIsNeitherRightNorWrongAndGoesPastWhatWasAnsweredBefore() {
+    var state = QuestionBlockState(questions: [
+      makeQuestion("a"),
+      makeQuestion("b", answered: .init(blank: false, isCorrect: true)),
+      makeQuestion("c"),
+    ])
+
+    state.screenAnswered(.init(blank: true, isCorrect: false))
+    state.next()
+
+    XCTAssertEqual(state.question?.itemId, "c")
+    XCTAssertEqual(state.segments, [.done, .right, .current])
   }
 
   func testAScreenThisVersionCantPlayLeavesItsQuestionAskedAsItIs() throws {

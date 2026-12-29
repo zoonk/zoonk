@@ -22,6 +22,7 @@ import {
   listPassedChapters,
   replaceBandInGraph,
   replaceBandInSettings,
+  toNewEdge,
 } from "./replace-band";
 
 type Placing = {
@@ -121,6 +122,7 @@ async function createBandReader(
     return {
       chapters,
       courseId,
+      oldChapterIds: old.map((chapter) => chapter.chapterId),
       oldChaptersBySkill: new Map(
         own.flatMap(({ skillId }) =>
           oldBySkill.has(skillId) || atLevel.has(skillId)
@@ -211,7 +213,7 @@ async function addPlanItems(
   }
 }
 
-/** A goal started from the course's page begins at a chapter of it. */
+/** A goal started from the course's page begins at a chapter of it, and can end at one. */
 async function moveCourseStart(
   tx: TransactionClient,
   { band, goal }: { band: BandReplacement; goal: { details: unknown; id: string } },
@@ -219,18 +221,23 @@ async function moveCourseStart(
   const details = isJsonObject(goal.details) ? goal.details : {};
   const start = readCourseStart(details);
 
-  if (!start?.chapterId || !band.replacedBy.has(start.chapterId)) {
+  if (!start) {
     return;
   }
 
+  const { chapterId, endChapterId } = start;
+
+  const moved = {
+    ...start,
+    chapterId: chapterId && toNewEdge({ band, chapterId, edge: "start" }),
+    ...(endChapterId && {
+      endChapterId: toNewEdge({ band, chapterId: endChapterId, edge: "end" }),
+    }),
+  };
+
   await tx
     .update(tables.goals)
-    .set({
-      details: {
-        ...details,
-        courseStart: { ...start, chapterId: band.replacedBy.get(start.chapterId) ?? null },
-      },
-    })
+    .set({ details: { ...details, courseStart: moved } })
     .where(matching.goals({ id: goal.id }));
 }
 

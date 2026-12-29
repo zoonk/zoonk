@@ -9,7 +9,7 @@ import { mockSession } from "../../../_test-utils/mock-session";
 import { languagePlanFixture } from "../../../plans/_test-utils/language-plan";
 import { loadPlanAtToken } from "../../../plans/_utils/plan-token";
 import { applyPathEdit } from "../../../plans/path/edit-path";
-import { parsePlanGraph } from "../../../plans/path/plan-state";
+import { type PlanSettings, parsePlanGraph } from "../../../plans/path/plan-state";
 import { refreshGoalPath } from "../../../plans/refresh-goal-path";
 import { addEnglishChapter } from "../_test-utils/english-chapter";
 import { type OutlineChapter } from "../save-outline-chapter";
@@ -94,10 +94,17 @@ async function oldCourse() {
     );
   }
 
-  const learner = async () =>
+  /** Someone who studies the level, or only some of its chapters. */
+  const learner = async ({
+    settings,
+    titles = OLD,
+  }: { settings?: Partial<PlanSettings>; titles?: readonly (typeof OLD)[number][] } = {}) =>
     languagePlanFixture({
       courseId: course.id,
-      situations: skills.map(({ id, name }) => ({ id, lessons: 2, name })),
+      settings,
+      situations: skills
+        .filter((_, index) => titles.some((title) => title === OLD[index]))
+        .map(({ id, name }) => ({ id, lessons: 2, name })),
     });
 
   return { chapters, course, learner, skills };
@@ -111,6 +118,11 @@ async function readAhead(planId: string): Promise<string[]> {
   });
 
   return items.map((item) => item.titleSnapshot);
+}
+
+async function readStored(id: string): Promise<string[]> {
+  const stored = foundRow(await db.query.languageSkillGraphs.findFirst({ where: { id } }));
+  return parsePlanGraph(stored.graph).skills.map((skill) => skill.name);
 }
 
 async function finishLessons(planId: string, titles: readonly string[]) {
@@ -140,10 +152,19 @@ function lessonsOf(title: (typeof NEW)[number]): string[] {
 describe("outlining a language band again", () => {
   it("moves every learner to the new chapters with what they finished and chose", async () => {
     const { chapters, course, learner, skills } = await oldCourse();
-    const newcomer = await learner();
+
+    // They added a chapter's lessons from its page, then took them back.
+    const newcomer = await learner({
+      settings: {
+        chapterLessons: [
+          { chapterId: chapters[3]?.id ?? "", included: false, lessonIds: [randomUUID()] },
+        ],
+      },
+    });
+
     const finisher = await learner();
     const mover = await learner();
-
+    const visitor = await learner({ titles: ["Food words"] });
     await finishLessons(finisher.plan.id, ["Letters and sounds 1", "Letters and sounds 2"]);
     await finishLessons(finisher.plan.id, ["Greetings 1", "Greetings 2"]);
     await finishLessons(mover.plan.id, ["Greetings 1"]);
@@ -179,12 +200,15 @@ describe("outlining a language band again", () => {
       "Definite articles 2",
     ]);
 
-    const stored = await languageSkillGraphFixture({
-      graph: foundRow(await db.query.plans.findFirst({ where: { id: newcomer.plan.id } }))
-        .graph as object,
-      primaryCourseId: course.id,
-      promptKey: randomUUID(),
-    });
+    const store = async ({ plan }: typeof newcomer) =>
+      languageSkillGraphFixture({
+        graph: foundRow(await db.query.plans.findFirst({ where: { id: plan.id } })).graph as object,
+        primaryCourseId: course.id,
+        promptKey: randomUUID(),
+      });
+
+    const stored = await store(newcomer);
+    const storedVisit = await store(visitor);
 
     const target = { courseId: course.id, level: "beginner" as const };
 
@@ -194,7 +218,7 @@ describe("outlining a language band again", () => {
     await expect(listed()).resolves.toMatchObject({
       chapters: 4,
       forExam: false,
-      learners: 3,
+      learners: 4,
       level: "beginner",
     });
 
@@ -223,7 +247,7 @@ describe("outlining a language band again", () => {
     await placeBand(placing);
     await placeBand(placing);
 
-    const goalIds = [newcomer, finisher, mover].map(({ goal }) => goal.id);
+    const goalIds = [newcomer, finisher, mover, visitor].map(({ goal }) => goal.id);
 
     await expect(listed()).resolves.toBeUndefined();
     await expect(listPlansBehindCourse(course.id)).resolves.toStrictEqual(goalIds.toSorted());
@@ -238,6 +262,8 @@ describe("outlining a language band again", () => {
     await expect(readAhead(newcomer.plan.id)).resolves.toStrictEqual(
       NEW.flatMap((title) => lessonsOf(title)),
     );
+
+    await expect(readAhead(visitor.plan.id)).resolves.toStrictEqual(lessonsOf("Order a drink"));
 
     // Past the greetings, so past the chapter that teaches them now, and still without the food.
     await expect(readAhead(finisher.plan.id)).resolves.toStrictEqual(
@@ -262,8 +288,7 @@ describe("outlining a language band again", () => {
       ),
     );
 
-    const next = await db.query.languageSkillGraphs.findFirst({ where: { id: stored.id } });
-
-    expect(parsePlanGraph(next?.graph).skills.map((skill) => skill.name)).toStrictEqual([...NEW]);
+    await expect(readStored(stored.id)).resolves.toStrictEqual([...NEW]);
+    await expect(readStored(storedVisit.id)).resolves.toStrictEqual(["Order a drink"]);
   });
 });

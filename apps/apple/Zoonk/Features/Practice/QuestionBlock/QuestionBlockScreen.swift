@@ -129,7 +129,7 @@ struct QuestionBlockView: View {
         BlockScreenView(
           lesson: screen, itemId: itemId, sessionId: sessionId, blockId: run.detail.block.id,
           segments: run.state.segments, index: run.state.index, onRefresh: onRefresh,
-          onAnswered: { run.screenAnswered(isCorrect: $0) },
+          onAnswered: { run.screenAnswered($0) },
           onUnplayable: { run.screenUnplayable() }
         ) {
           Task { await run.screenDone() }

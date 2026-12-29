@@ -23,7 +23,12 @@ export type NewBandChapter = {
 export type BandReplacement = {
   chapters: readonly NewBandChapter[];
   courseId: string;
-  /** The band's old chapters that teach each skill; none for a skill nobody had outlined. */
+  /** Every old chapter of the band, in course order, whoever's plan teaches it. */
+  oldChapterIds: readonly string[];
+  /**
+   * The graph's own skills of the band, with the old chapters that teach each; none for a skill
+   * nobody had outlined.
+   */
   oldChaptersBySkill: ReadonlyMap<string, readonly string[]>;
   /**
    * By old chapter, and by skill for one nobody had outlined: null when no new chapter teaches it.
@@ -33,11 +38,14 @@ export type BandReplacement = {
 
 type Choices = Pick<PlanSettings, "chapterMoves" | "deepenings">;
 
-function listNewChapters(band: BandReplacement, skillId: string): string[] {
+/** What `replacedBy` knows a skill by: its old chapters, or itself while it had none. */
+function listKeys(band: BandReplacement, skillId: string): readonly string[] {
   const old = band.oldChaptersBySkill.get(skillId) ?? [];
-  const keys = old.length > 0 ? old : [skillId];
+  return old.length > 0 ? old : [skillId];
+}
 
-  return [...new Set(keys.flatMap((key) => band.replacedBy.get(key) ?? []))];
+function listNewChapters(band: BandReplacement, skillId: string): string[] {
+  return [...new Set(listKeys(band, skillId).flatMap((key) => band.replacedBy.get(key) ?? []))];
 }
 
 function toNewSkills(band: BandReplacement, skillId: string): string[] {
@@ -49,8 +57,18 @@ function toNewSkills(band: BandReplacement, skillId: string): string[] {
 }
 
 /**
- * What the learner asked for by name (`added`, a chapter to go first, a topic to go deeper into)
- * and no new chapter teaches stays in their plan, to be outlined on its own.
+ * Whether the graph taught the level, not a few of its chapters, such as a trip's: at least half of
+ * the chapters the course had. A skill nobody had outlined was a chapter to come.
+ */
+function teachesLevel(band: BandReplacement): boolean {
+  const own = new Set([...band.oldChaptersBySkill.keys()].flatMap((id) => listKeys(band, id)));
+  return own.size * 2 >= band.oldChapterIds.length;
+}
+
+/**
+ * What no new chapter teaches and stays in the plan, to be outlined on its own: what the learner
+ * asked for by name (`added`, a chapter to go first, a topic to go deeper into), and in a graph of
+ * a few chapters, the ones still to come.
  */
 function listKeptSkills({
   added,
@@ -61,10 +79,13 @@ function listKeptSkills({
   band: BandReplacement;
   settings: Choices;
 }): Set<string> {
+  const toCome = [...band.oldChaptersBySkill].flatMap(([id, old]) => (old.length > 0 ? [] : [id]));
+
   const asked = [
     ...added,
     ...chapterMoves.flatMap((move) => (move.to === "next" ? move.skillIds : [])),
     ...deepenings.map((deepening) => deepening.skillId),
+    ...(teachesLevel(band) ? [] : toCome),
   ];
 
   return new Set(
@@ -73,32 +94,82 @@ function listKeptSkills({
 }
 
 /**
- * A graph made for one purpose, such as a trip, teaches only the new chapters that stand for its
- * own; one that taught most of the band teaches all of it, what's new included.
+ * The new chapter a plan starts or ends at, in place of an old one. One nothing replaces gives way
+ * to the nearest that has a replacement inside the plan, and the level's first or last chapter to
+ * its new first or last.
+ */
+export function toNewEdge({
+  band,
+  chapterId,
+  edge,
+}: {
+  band: BandReplacement;
+  chapterId: string;
+  edge: "end" | "start";
+}): string {
+  const inward = edge === "start" ? band.oldChapterIds : band.oldChapterIds.toReversed();
+  const outermost = band.chapters.at(edge === "start" ? 0 : -1)?.chapterId ?? chapterId;
+  const place = inward.indexOf(chapterId);
+
+  if (place === -1) {
+    return chapterId;
+  }
+
+  const replaced = inward.map((id) => band.replacedBy.get(id) ?? null);
+
+  return place === 0
+    ? outermost
+    : (replaced.slice(place).find((id) => id !== null) ??
+        replaced.slice(0, place).findLast((id) => id !== null) ??
+        outermost);
+}
+
+function replaceOutline({
+  band,
+  outline,
+}: {
+  band: BandReplacement;
+  outline: NonNullable<PlanGraph["courseOutline"]>;
+}): NonNullable<PlanGraph["courseOutline"]> {
+  const { endChapterId, startChapterId } = outline;
+
+  return {
+    ...outline,
+    ...(endChapterId && {
+      endChapterId: toNewEdge({ band, chapterId: endChapterId, edge: "end" }),
+    }),
+    startChapterId: startChapterId && toNewEdge({ band, chapterId: startChapterId, edge: "start" }),
+  };
+}
+
+/**
+ * The new chapters in a graph's own scope: the ones between its start and its end when it follows a
+ * course, all of them when it taught the level, or else only those that stand for its own. A graph
+ * whose few chapters all went without a replacement gets the level, so its plan still teaches.
  */
 function pickChapters({
   band,
+  kept,
+  outline,
   replaced,
 }: {
   band: BandReplacement;
+  kept: ReadonlySet<string>;
+  outline: PlanGraph["courseOutline"];
   replaced: readonly PlanGraphSkill[];
 }): readonly NewBandChapter[] {
-  const old = new Set([...band.oldChaptersBySkill.values()].flat());
+  if (outline?.courseId === band.courseId) {
+    const ids = band.chapters.map((chapter) => chapter.chapterId);
+    const start = Math.max(0, ids.indexOf(outline.startChapterId ?? ""));
+    const end = ids.indexOf(outline.endChapterId ?? "");
 
-  const taught = new Set(
-    replaced.flatMap(({ skillId }) => band.oldChaptersBySkill.get(skillId) ?? []),
-  );
+    return band.chapters.slice(start, end < start ? undefined : end + 1);
+  }
 
   const named = new Set(replaced.flatMap(({ skillId }) => listNewChapters(band, skillId)));
   const own = band.chapters.filter((chapter) => named.has(chapter.chapterId));
 
-  return taught.size * 2 >= old.size || own.length === 0 ? band.chapters : own;
-}
-
-function toStart(band: BandReplacement, chapterId: string | null): string | null {
-  return chapterId && band.replacedBy.has(chapterId)
-    ? (band.replacedBy.get(chapterId) ?? null)
-    : chapterId;
+  return teachesLevel(band) || own.length + kept.size === 0 ? band.chapters : own;
 }
 
 /**
@@ -129,8 +200,9 @@ export function replaceBandInGraph({
 
   const outlined = replaced.every((skill) => skill.outlined);
   const round = Math.min(...replaced.map((skill) => skill.round));
+  const outline = graph.courseOutline && replaceOutline({ band, outline: graph.courseOutline });
 
-  const skills = pickChapters({ band, replaced }).map(
+  const skills = pickChapters({ band, kept, outline, replaced }).map(
     ({ lessons, skillId, title }): PlanGraphSkill => ({
       area: first.area,
       courseIds: [band.courseId],
@@ -146,90 +218,67 @@ export function replaceBandInGraph({
   const index = graph.skills.indexOf(first);
   const others = graph.skills.filter((skill) => !replaced.includes(skill));
   const before = others.filter((skill) => graph.skills.indexOf(skill) < index);
-  const outline = graph.courseOutline;
-  const end = outline?.endChapterId && toStart(band, outline.endChapterId);
 
   return {
     ...graph,
-    ...(outline && {
-      courseOutline: {
-        courseId: outline.courseId,
-        ...(end && { endChapterId: end }),
-        ...(outline.instrument && { instrument: outline.instrument }),
-        levels: outline.levels,
-        startChapterId: toStart(band, outline.startChapterId),
-      },
-    }),
+    ...(outline && { courseOutline: outline }),
     skills: [...before, ...skills, ...others.slice(before.length)],
   };
 }
 
-/** A new chapter leaves the plan only when every old one it stands for had. */
-function isLeftOut({
+/**
+ * The situations that also stand for something the learner left in their plan, so they stay in it
+ * when the rest of what they stand for was taken out.
+ */
+function listStaying({
   band,
-  chapter,
-  out,
+  moves,
 }: {
   band: BandReplacement;
-  chapter: NewBandChapter;
-  out: ReadonlySet<string>;
-}): boolean {
-  const old = [...band.replacedBy].flatMap(([key, chapterId]) =>
-    chapterId === chapter.chapterId ? [key] : [],
+  moves: readonly ChapterMove[];
+}): Set<string> {
+  const out = new Set(
+    moves
+      .filter((move) => move.to === "out")
+      .flatMap((move) => move.skillIds.flatMap((id) => listKeys(band, id))),
   );
 
-  return old.every((key) => out.has(key));
+  return new Set(
+    [...band.oldChaptersBySkill.keys()]
+      .filter((id) => !listKeys(band, id).every((key) => out.has(key)))
+      .flatMap((id) => toNewSkills(band, id)),
+  );
 }
 
 function replaceMoves({
   band,
   kept,
-  leftOutChapters,
   moves,
 }: {
   band: BandReplacement;
   kept: ReadonlySet<string>;
-  leftOutChapters: readonly string[];
   moves: readonly ChapterMove[];
 }): ChapterMove[] {
-  const out = new Set([
-    ...leftOutChapters,
-    ...moves
-      .filter((move) => move.to === "out")
-      .flatMap(({ skillIds }) =>
-        skillIds.flatMap((id) => [id, ...(band.oldChaptersBySkill.get(id) ?? [])]),
-      ),
-  ]);
-
-  const leaving = new Set(
-    band.chapters
-      .filter((chapter) => isLeftOut({ band, chapter, out }))
-      .map((each) => each.skillId),
-  );
-
+  const staying = listStaying({ band, moves });
   const placed = new Set<string>();
 
   const place = (skillIds: readonly string[]) =>
     skillIds.filter((id) => !placed.has(id) && placed.add(id));
 
-  const moved = moves.map(({ skillIds, to }) => ({
-    skillIds: place(
-      skillIds.flatMap((id) => {
-        if (!band.oldChaptersBySkill.has(id) || kept.has(id)) {
-          return [id];
-        }
+  return moves
+    .map(({ skillIds, to }) => ({
+      skillIds: place(
+        skillIds.flatMap((id) => {
+          if (!band.oldChaptersBySkill.has(id) || kept.has(id)) {
+            return [id];
+          }
 
-        return toNewSkills(band, id).filter((skillId) => to !== "out" || leaving.has(skillId));
-      }),
-    ),
-    to,
-  }));
-
-  const added = place([...leaving].filter((id) => leftOutChapters.length > 0 && !placed.has(id)));
-
-  return [...moved, { skillIds: added, to: "out" as const }].filter(
-    (move) => move.skillIds.length > 0,
-  );
+          return toNewSkills(band, id).filter((skillId) => to !== "out" || !staying.has(skillId));
+        }),
+      ),
+      to,
+    }))
+    .filter((move) => move.skillIds.length > 0);
 }
 
 function replaceDeepenings({
@@ -260,12 +309,10 @@ export function replaceBandInSettings({
   const { chapterLessons = [], chapterMoves = [], deepenings, ...others } = settings;
   const newChapter = (id: string) => band.chapters.find((each) => each.chapterId === id);
 
-  const choices = chapterLessons.map((choice) => ({
-    choice,
-    replacement: newChapter(band.replacedBy.get(choice.chapterId) ?? ""),
-  }));
+  // Lessons they added and took back were never in the plan, so the choice goes with its chapter.
+  const lessons = chapterLessons.flatMap((choice) => {
+    const replacement = newChapter(band.replacedBy.get(choice.chapterId) ?? "");
 
-  const lessons = choices.flatMap(({ choice, replacement }) => {
     if (!replacement) {
       return [choice];
     }
@@ -281,19 +328,14 @@ export function replaceBandInSettings({
       : [];
   });
 
-  const moves = replaceMoves({
-    band,
-    kept: listKeptSkills({ added, band, settings }),
-    leftOutChapters: choices.flatMap(({ choice, replacement }) =>
-      replacement && !choice.included ? [choice.chapterId] : [],
-    ),
-    moves: chapterMoves,
-  });
+  const kept = listKeptSkills({ added, band, settings });
 
   return {
     ...others,
     ...(settings.chapterLessons && { chapterLessons: lessons }),
-    ...((settings.chapterMoves || moves.length > 0) && { chapterMoves: moves }),
+    ...(settings.chapterMoves && {
+      chapterMoves: replaceMoves({ band, kept, moves: chapterMoves }),
+    }),
     ...(deepenings && { deepenings: replaceDeepenings({ band, deepenings }) }),
   };
 }

@@ -135,10 +135,14 @@ export function BlockScreen({
     setPhase({ kind: "failed", retry, selected });
   };
 
-  const showVerdict = (selected: Answer | null, isCorrect: boolean, verdict: Verdict) => {
+  const showVerdict = (
+    selected: Answer | null,
+    given: { blank: boolean; isCorrect: boolean },
+    verdict: Verdict,
+  ) => {
     setFailures(0);
     setPhase({ ...verdict, kind: "feedback", selected });
-    onAnswered({ isCorrect });
+    onAnswered(given);
   };
 
   const check = async (answer: Answer) => {
@@ -154,7 +158,9 @@ export function BlockScreen({
       .catch(() => ({ status: "failed" as const }));
 
     if (outcome.status === "answered") {
-      showVerdict(answer, outcome.result.isCorrect, { result: outcome.result, spoken: undefined });
+      const { result } = outcome;
+      const given = { blank: !result.checked, isCorrect: result.isCorrect };
+      showVerdict(answer, given, { result, spoken: undefined });
     } else if (outcome.status === "failed") {
       fail(answer, () => void check(answer));
     } else {
@@ -179,13 +185,17 @@ export function BlockScreen({
     activeTake.current = null;
 
     if (outcome.status === "graded") {
-      showVerdict(said, outcome.grade.isCorrect, {
-        audio: outcome.grade.wordsToPractice.some((word) => word.takeClip)
-          ? recording.audio
-          : undefined,
-        result: null,
-        spoken: outcome.grade,
-      });
+      showVerdict(
+        said,
+        { blank: false, isCorrect: outcome.grade.isCorrect },
+        {
+          audio: outcome.grade.wordsToPractice.some((word) => word.takeClip)
+            ? recording.audio
+            : undefined,
+          result: null,
+          spoken: outcome.grade,
+        },
+      );
     } else if (outcome.status === "limitReached" || outcome.status === "signUpRequired") {
       if (withoutSpeaking(lesson.step) === lesson.step) {
         onUnplayable();

@@ -1,6 +1,7 @@
 import "server-only";
 import { type Goal, asc, db, jsonAt } from "@zoonk/db";
 import { countWords } from "@zoonk/utils/string";
+import { withoutSkippedSteps } from "../../language/activities/language-activities";
 import { getStepLine } from "../../lesson-player/_utils/step-line";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
@@ -78,8 +79,9 @@ const EASY_KINDS = ["listening", "spokenAnswer", "fillBlank", "translation"] as 
 type EasyScreen = LessonScreen & { line: string };
 
 /**
- * Turns through the kinds, the shortest line of each first, so no kind or line comes twice in a
- * row.
+ * Turns through the kinds, the shortest line of each first, so no line comes twice, nor a kind
+ * twice in a row unless that leaves too little: a learner who turned speaking off mostly has lines
+ * to hear.
  */
 function pickEasyScreens(screens: readonly EasyScreen[]): EasyScreen[] {
   const kinds = EASY_KINDS.map((kind) =>
@@ -95,27 +97,33 @@ function pickEasyScreens(screens: readonly EasyScreen[]): EasyScreen[] {
     kinds.flatMap((ofKind) => ofKind[turn] ?? []),
   ).flat();
 
-  return turns
-    .filter((screen, index) => screen.lesson.step.kind !== turns[index - 1]?.lesson.step.kind)
-    .slice(0, ROUND_QUESTIONS);
+  const varied = turns.filter(
+    (screen, index) => screen.lesson.step.kind !== turns[index - 1]?.lesson.step.kind,
+  );
+
+  return (varied.length < MIN_QUESTIONS ? turns : varied).slice(0, ROUND_QUESTIONS);
 }
 
 async function loadEasyScreens({
   lessonIds,
   reached,
+  skippedActivities,
   userId,
-}: {
+}: Pick<PathFacts["settings"], "skippedActivities"> & {
   lessonIds: readonly string[];
   reached: ReachedScreens | null;
   userId: string;
 }): Promise<EasyScreen[]> {
   const steps = await db.query.steps.findMany({
-    columns: { id: true, lessonId: true },
+    columns: { id: true, kind: true, lessonId: true },
     orderBy: (row) => [asc(row.lessonId), asc(row.position)],
     where: { kind: { in: [...EASY_KINDS] }, lessonId: { in: [...lessonIds] }, ...CURRENT_STEPS },
   });
 
-  const met = steps.filter((step) => isScreenMet({ reached, step }));
+  const met = withoutSkippedSteps({ activities: skippedActivities, steps }).filter((step) =>
+    isScreenMet({ reached, step }),
+  );
+
   const screens = await loadLessonScreens({ stepIds: met.map((step) => step.id), userId });
 
   return pickEasyScreens(
@@ -150,7 +158,8 @@ async function fillRound({
   goal,
   length,
   reached,
-}: {
+  skippedActivities,
+}: Pick<PathFacts["settings"], "skippedActivities"> & {
   finished: readonly string[];
   goal: Goal;
   length: number;
@@ -164,7 +173,7 @@ async function fillRound({
 
   const [questions, screens] = await Promise.all([
     loadLessonQuestions({ count: ROUND_QUESTIONS, goal, lessonIds, reached, seed: goal.id }),
-    loadEasyScreens({ lessonIds, reached, userId: goal.userId }),
+    loadEasyScreens({ lessonIds, reached, skippedActivities, userId: goal.userId }),
   ]);
 
   const count = Math.min(questions.length, screens.length);
@@ -174,36 +183,32 @@ async function fillRound({
   }
 
   return length < finished.length
-    ? fillRound({ finished, goal, length: length + ROUND_LESSONS, reached })
+    ? fillRound({ finished, goal, length: length + ROUND_LESSONS, reached, skippedActivities })
     : null;
 }
 
 /**
- * Only recognizing and repeating what the learner has met: the lessons they finished, up to the
- * round's chapter, and the screens they reached in the one they have open. No model call, and
- * nothing new. Null when that's too little.
+ * Only recognizing and repeating what the learner has met: the lessons they finished before the
+ * next one, and the screens they reached in that one. No model call, and nothing new. Null when
+ * that's too little.
  */
 export async function buildEasyRound({
   client = db,
   goal,
   items,
   now,
-  round,
   settings,
 }: Pick<PathFacts, "items" | "settings"> & {
   client?: StopClient;
   goal: Goal;
   now: Date;
-  round: Pick<EasyRound, "chapterId">;
 }): Promise<RoundContent | null> {
-  const end = items.findLastIndex((item) => item.chapterId === round.chapterId);
-  const path = items.slice(0, end + 1);
+  const next = items.find((item) => item.status === "todo" && item.lessonId);
+  const openId = next?.lessonId;
 
-  const finished = path.flatMap((item) =>
-    item.status === "done" && item.lessonId ? [item.lessonId] : [],
-  );
-
-  const openId = path.find((item) => item.status === "todo" && item.lessonId)?.lessonId;
+  const finished = items
+    .slice(0, next && items.indexOf(next))
+    .flatMap((item) => (item.status === "done" && item.lessonId ? [item.lessonId] : []));
 
   const stepIds = openId
     ? await loadReachedScreenIds({ client, facts: { settings }, goal, lessonId: openId, now })
@@ -214,6 +219,7 @@ export async function buildEasyRound({
     goal,
     length: ROUND_LESSONS,
     reached: openId && stepIds?.size ? { lessonId: openId, stepIds } : null,
+    skippedActivities: settings.skippedActivities,
   });
 }
 
