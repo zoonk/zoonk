@@ -9,7 +9,7 @@ import { type ContentAnalytics } from "../_shared/content-analytics";
 import { retryPlanConflicts } from "../_shared/plan-conflict-retry";
 import { repeatUntil } from "../_shared/repeat-until";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
-import { claimPlanLessons } from "../sessions/claim-plan-lessons";
+import { requestPlanLessonStep } from "../sessions/steps/preparation-decision-step";
 import { listGoalPreparationStep } from "../sessions/steps/session-preparation-steps";
 import { type LessonRun, reportPlanLesson } from "./first-lesson-progress";
 import {
@@ -20,6 +20,12 @@ import {
 const OUTLINE_POLL = "5s";
 const MAX_OUTLINE_POLLS = 48;
 const FOLLOW_POLLS = 60;
+
+/**
+ * The goal's own claim pays for its first lessons, so a plan whose start keeps moving gets only
+ * this many more here. Every plan change also owes a preparation, which claims what it writes.
+ */
+const MAX_MOVED_STARTS = 3;
 
 type Opening = PlanOpening & { preparation: GoalPreparation | null };
 
@@ -53,7 +59,7 @@ function waitForOpening(goalId: string): Promise<Opening> {
   });
 }
 
-type LessonWriter = { analytics: ContentAnalytics; forExam: boolean; learner: GoalLearner };
+type LessonWriter = { analytics: ContentAnalytics; forExam: boolean; guestId: string | null };
 
 function toWriter({
   context,
@@ -64,7 +70,25 @@ function toWriter({
   inputs: GoalCurriculumInputs;
   learner: GoalLearner;
 }): LessonWriter {
-  return { analytics: context.analytics, forExam: inputs.goal.kind === "exam", learner };
+  return {
+    analytics: context.analytics,
+    forExam: inputs.goal.kind === "exam",
+    guestId: learner.isGuest ? learner.userId : null,
+  };
+}
+
+/** A guest gets the one lesson they're about to start, as their session preparation does. */
+async function admitForWriter(writer: LessonWriter, lessonIds: string[]): Promise<string[]> {
+  const { guestId } = writer;
+  const [next] = lessonIds;
+
+  if (!guestId || !next) {
+    return guestId ? [] : lessonIds;
+  }
+
+  const admitted = await requestPlanLessonStep({ lessonId: next, userId: guestId });
+
+  return admitted ? [next] : [];
 }
 
 async function writeLessons({
@@ -83,16 +107,15 @@ async function writeLessons({
       ? await retryPlanConflicts(createGoalGenerationManifestStep, { goalId, lessonIds })
       : null;
 
-  const { analytics, forExam, learner } = writer;
+  const admitted = await admitForWriter(
+    writer,
+    planManifest?.targets.map((target) => target.lessonId) ?? [],
+  );
 
-  const claimed = await claimPlanLessons({
-    guest: learner.isGuest,
-    lessonIds: planManifest?.targets.map((target) => target.lessonId) ?? [],
-    userId: learner.userId,
-  });
+  const { analytics, forExam } = writer;
 
   return Promise.all(
-    claimed.map(async (lessonId) => ({
+    admitted.map(async (lessonId) => ({
       lessonId,
       run: await start(lessonContentWorkflow, [
         { analytics, forExam, lessonId, planGoalId: goalId, planManifest, wait },
@@ -160,7 +183,7 @@ export async function followPlanStart({
     // A guest's start is followed once, for placement moving it: later lessons go through the
     // guest's lesson limit as they ask for them.
     done: ({ opening, started: followed }) =>
-      Boolean(opening?.learner?.isGuest) && followed.length > started.length,
+      followed.length - started.length >= (opening?.learner?.isGuest ? 1 : MAX_MOVED_STARTS),
     run: async (previous = initial) => {
       const opening = await readOpening(goalId, previous.opening);
 
