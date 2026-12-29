@@ -130,6 +130,8 @@ function compareRanks(a: readonly number[], b: readonly number[]): number {
 /**
  * The screens that bring words back, for the words in order. A line comes once, and a kind of
  * screen never twice in a row. A word only recognized is one no screen has the learner make.
+ * Past a few, words learned before they had a schedule only fill what nothing else can, the
+ * newest first, so whoever learned theirs back then still gets a Review.
  */
 export function pickReturningLines({
   count,
@@ -175,14 +177,8 @@ export function pickReturningLines({
       .toSorted((a, b) => compareRanks(a.rank, b.rank))[0]?.line;
   };
 
-  const findNext = (): Picked | undefined => {
-    const unscheduled = picked.filter((pick) => !pick.word.dueOn).length;
-
-    const open = words
-      .filter((word) => word.dueOn !== null || unscheduled < MAX_UNSCHEDULED)
-      .toSorted((a, b) => listForms(a.id).length - listForms(b.id).length);
-
-    for (const word of open) {
+  const findAmong = (candidates: readonly ReturningWord[]): Picked | undefined => {
+    for (const word of candidates) {
       const line = findLine(word);
 
       if (line) {
@@ -191,6 +187,18 @@ export function pickReturningLines({
     }
 
     return undefined;
+  };
+
+  const newestUnscheduled = words.filter((word) => !word.dueOn).toReversed();
+
+  const findNext = (): Picked | undefined => {
+    const unscheduled = picked.filter((pick) => !pick.word.dueOn).length;
+
+    const open = words
+      .filter((word) => word.dueOn !== null || unscheduled < MAX_UNSCHEDULED)
+      .toSorted((a, b) => listForms(a.id).length - listForms(b.id).length);
+
+    return findAmong(open) ?? findAmong(newestUnscheduled);
   };
 
   while (picked.length < count) {

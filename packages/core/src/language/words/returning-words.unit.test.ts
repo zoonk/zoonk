@@ -117,21 +117,21 @@ describe(pickReturningLines, () => {
     expect(picked.map((item) => item.form)).toStrictEqual(["build", "reply", "hear", "build"]);
   });
 
-  it("asks a Review for at most three words from before words had a schedule", () => {
-    const words = orderReviewWords({
-      today: TODAY,
-      words: ["a", "b", "c", "d", "e"].map((text) => word(text, null)),
-    });
+  it("fills a Review with words from before the schedule only when nothing else can", () => {
+    const forms = ["build", "reply", "say", "write"] as const;
+    const old = ["a", "b", "c", "d", "e"].map((text) => word(text, null));
 
-    const forms = ["build", "reply", "say", "write", "build"] as const;
+    const soon = ["f", "g"].map((text) => word(text, day(2), { recalledOn: day(-1), stage: 1 }));
 
-    expect(
+    const pick = (words: ReturnType<typeof word>[]) =>
       pickReturningLines({
         count: 5,
-        lines: words.map(({ id }, index) => line(forms[index] ?? "build", id, id)),
+        lines: words.flatMap(({ id }, index) => line(forms[index % forms.length] ?? "say", id, id)),
         seed: "",
-        words,
-      }),
-    ).toHaveLength(3);
+        words: orderReviewWords({ today: TODAY, words }),
+      }).map(({ text }) => text);
+
+    expect(pick([...old, ...soon]).toSorted()).toStrictEqual(["a", "b", "c", "f", "g"]);
+    expect(pick(old).toSorted()).toStrictEqual(["a", "b", "c", "d", "e"]);
   });
 });
