@@ -223,46 +223,56 @@ struct ZoonkSchoolUITests {
     try start(as: "lesson")
     defer { app.terminate() }
 
-    try #require(app.staticTexts["More jugs, same taste"].waitForExistence(timeout: 30))
-    look("1-explanation")
+    try #require(app.staticTexts["What you’ll learn in this lesson"].waitForExistence(timeout: 30))
+    look("1-start")
+    try press("Continue")
     try press("Continue")
 
-    // A number and its unit are joined by a no-break space.
-    let option = app.buttons.matching(NSPredicate(format: "label == %@", "12\u{00A0}cups"))
-      .firstMatch
-    try #require(option.waitForExistence(timeout: 10))
-    option.tap()
-    try press("Check")
-    try verdict("Correct!")
-    look("2-question")
-    try press("Continue")
-
-    for (blue, yellow) in [(4, 6), (6, 9), (10, 15)] {
-      try pick("\(blue)?cups of blue")
-      try pick("\(yellow)?cups of yellow")
+    let mix = "Mix the paint"
+    for came in ["The mural's green", "Same green", "Too blue", "All three match", "More yellow"] {
+      try press(mix)
+      try verdict(came)
+      look("2-watched")
+      try press("Continue")
     }
-    try verdict("Correct!")
-    look("3-activity")
+
+    try press("9 scoops")
+    try press(mix)
+    try verdict("Short on yellow")
+    look("3-missed")
+    try press("12 scoops")
+    try press(mix)
+    try verdict("Same green")
     try press("Continue")
 
-    try write("10")
-    try verdict("Correct!")
+    try press("10 scoops")
+    try press(mix)
+    try verdict("Same green")
     try press("Continue")
 
-    try write("Both have to grow by the same number of times.")
-    try verdict("Your teacher will read this")
-    look("4-written")
+    try press("Mix A is more blue")
+    try press(mix)
+    try verdict("Mix A is bluer")
     try press("Continue")
 
-    try verdict("A mix stays the same when every part grows by the same number of times.")
+    // The first miss counts, and says why.
+    try press("Same mix")
+    try verdict("Two batches would need 6")
+    look("4-question")
+    for place in ["Too much of the first", "Same mix", "More of the second"] {
+      try pick(place)
+    }
+    try verdict("A mix stays the same only when both amounts are multiplied")
+    try press("Continue")
+    look("5-map")
     try press("Continue")
 
     try #require(
-      app.staticTexts["3 right answers"].waitForExistence(timeout: 20),
-      "Expected the lesson's end with a mark for each answer")
-    #expect(app.staticTexts["1 for your teacher"].exists)
+      app.staticTexts["2 right answers"].waitForExistence(timeout: 20),
+      "Expected the lesson's end with a mark for each thing they put in its place")
+    #expect(app.staticTexts["1 to see again"].exists)
     #expect(app.buttons["Done"].isEnabled)
-    look("5-end")
+    look("6-end")
   }
 
   @Test func aStudentsCardAsksBeforeItEndsAnAdultsSession() throws {
@@ -458,21 +468,11 @@ struct ZoonkSchoolUITests {
     button.tap()
   }
 
-  /// A card to match. `?` stands for the space beside a number, which may be a no-break one.
-  private func pick(_ card: String) throws {
-    let button = app.buttons.matching(NSPredicate(format: "label LIKE %@", card)).firstMatch
-    try #require(button.waitForExistence(timeout: 10), "Expected a “\(card)” card")
+  /// A button by how its name starts, since it also says what was put there.
+  private func pick(_ name: String) throws {
+    let button = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
+    try #require(button.waitForExistence(timeout: 10), "Expected a “\(name)” button")
     button.tap()
-  }
-
-  private func write(_ words: String) throws {
-    let field = app.textFields.firstMatch
-    let box = app.textViews.firstMatch
-    try waitUntil("a field to write in") { field.exists || box.exists }
-    let shown = field.exists ? field : box
-    shown.tap()
-    shown.type(words)
-    try press("Check")
   }
 
   /// A verdict's words are a line of their own or a group's label.

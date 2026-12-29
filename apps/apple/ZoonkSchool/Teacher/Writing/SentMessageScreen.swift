@@ -168,7 +168,8 @@ private struct SentPage: View {
         count: families.count { $0.answer?.value1.choice == "file" }, of: families.count)
     case "tells":
       AnswerCount(
-        label: Text("Read", tableName: "Teacher", comment: "[message-read] A family opened a message."),
+        label: Text(
+          "Read", tableName: "Teacher", comment: "[message-read] A family opened a message."),
         count: families.count { !$0.isLost && $0.isOpened }, of: families.count)
     default: EmptyView()
     }
@@ -231,7 +232,8 @@ private struct FamilyLine: View {
         Image(systemName: "checkmark")
           .foregroundStyle(Color(.success))
           .accessibilityLabel(
-            Text("Read", tableName: "Teacher", comment: "[message-read] A family opened a message."))
+            Text("Read", tableName: "Teacher", comment: "[message-read] A family opened a message.")
+          )
       }
     }
   }

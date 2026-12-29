@@ -136,7 +136,8 @@ struct FollowedPeopleSection: View {
             }.tint(.primary).listRowSeparator(.hidden)
           }
         } header: {
-          SectionTitle(Text("People", tableName: "People", comment: "[on-zoonk] People you follow."))
+          SectionTitle(
+            Text("People", tableName: "People", comment: "[on-zoonk] People you follow."))
         }
       }
     } else if store.following.lastReadFailed {

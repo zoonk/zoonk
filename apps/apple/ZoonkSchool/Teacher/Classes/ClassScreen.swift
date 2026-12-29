@@ -85,7 +85,8 @@ private struct ClassMenu: ViewModifier {
       if may?.seeWork == true {
         link(
           seen?.hasLessons == true
-            ? Text("Work", tableName: "Teacher", comment: "[class-work] What a class was given to do.")
+            ? Text(
+              "Work", tableName: "Teacher", comment: "[class-work] What a class was given to do.")
             : Text("Tests", tableName: "Teacher"), to: "work")
       }
       if may?.seeMarks == true {
