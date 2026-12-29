@@ -10,10 +10,7 @@ type PathRow = Pick<PathItem, "chapterId" | "key" | "kind" | "skillId" | "status
 
 type MovedPath = { heldKeys: ReadonlySet<string>; items: readonly PathRow[] };
 
-/**
- * The lessons of each chapter that can still move, in path order. A lesson the learner has open
- * goes on first whatever moves, so it says nothing about what comes next.
- */
+/** The lessons of each chapter that can still move, in path order. */
 function listOpenChapters({ heldKeys, items }: MovedPath): Map<string, PathRow[]> {
   return Map.groupBy(
     items.filter(

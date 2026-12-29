@@ -169,12 +169,12 @@ describe("a language learner's requests to their buddy", () => {
     await expect(ask({ goalId: goal.id, request })).resolves.toMatchObject({ status: "proposed" });
   });
 
-  it("puts what they ask for ahead of the rest while a lesson is open", async () => {
+  it("lets an open lesson wait behind what they ask for, and goes on with it after", async () => {
     const { goal } = await learner();
     const goalId = goal.id;
     const { nextKey: openKey } = await readNext(goalId);
 
-    await startedStop({ goalId, stopKey: openKey ?? "" });
+    const opened = await startedStop({ goalId, stopKey: openKey ?? "" });
 
     const { change, undo } = await accept({
       goalId,
@@ -185,16 +185,20 @@ describe("a language learner's requests to their buddy", () => {
       chapters: { next: [AHEAD], out: [], waiting: [CURRENT] },
     });
 
-    await expect(nextTitle(goalId)).resolves.toBe(`${CURRENT} 3`);
+    await expect(nextTitle(goalId)).resolves.toBe(`${AHEAD} 1`);
 
-    const [, afterOpen] = await db.query.planItems.findMany({
-      orderBy: { position: "asc" },
-      where: { kind: "lesson", plan: { goalId }, status: "todo" },
-    });
+    await refreshGoalPath({ goalId });
 
-    expect(afterOpen?.titleSnapshot).toBe(`${AHEAD} 1`);
+    await expect(nextTitle(goalId)).resolves.toBe(`${AHEAD} 1`);
+
+    const waiting = await startedStop({ goalId, stopKey: openKey ?? "" });
+
+    expect(waiting.opening).toStrictEqual(opened.opening);
 
     await undo();
+
+    await expect(readNext(goalId)).resolves.toMatchObject({ nextKey: openKey });
+
     await accept({ goalId, request: { kind: "addEasyRound" } });
 
     await expect(nextTitle(goalId)).resolves.toBe("review");
