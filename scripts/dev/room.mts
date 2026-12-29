@@ -15,29 +15,28 @@ const OPEN_FILES_GB = 6;
 const CALM_MB_PER_SECOND = 200;
 
 export type Reading = MemoryCounters & { at: number };
-/** A job in line, with how long its command usually takes. */
-export type Job = { seconds: number; startedAt: number };
+export type Job = { startedAt: number; usualSeconds: number };
 
-const memoryFor = (seconds: number) => (seconds <= QUICK_SECONDS ? QUICK_JOB_GB : LONG_JOB_GB);
+const memoryFor = (usualSeconds: number) =>
+  usualSeconds <= QUICK_SECONDS ? QUICK_JOB_GB : LONG_JOB_GB;
 
 function compressedMbPerSecond(before: Reading, after: Reading): number {
   const pages = (after.compressions ?? Infinity) - (before.compressions ?? 0);
   return (pages * (after.pageBytes ?? 0)) / MEGABYTE / ((after.at - before.at) / 1000);
 }
 
-/** Whether a job that usually takes `seconds` fits beside the `running` ones. */
 export function fitsOneMore({
   before,
   now,
   running,
-  seconds,
   totalGb,
+  usualSeconds,
 }: {
   before: Reading;
   now: Reading;
   running: Job[];
-  seconds: number;
   totalGb: number;
+  usualSeconds: number;
 }): boolean {
   if (now.usedGb === undefined) {
     return false;
@@ -46,11 +45,11 @@ export function fitsOneMore({
   // As a job grows, its memory moves from what's still to come into what's in use.
   const stillToCome = running.reduce((total, job) => {
     const grown = Math.min(1, (now.at - job.startedAt) / GROWING_MS);
-    return total + memoryFor(job.seconds) * (1 - grown);
+    return total + memoryFor(job.usualSeconds) * (1 - grown);
   }, 0);
 
   return (
-    totalGb - now.usedGb - OPEN_FILES_GB >= memoryFor(seconds) + stillToCome &&
+    totalGb - now.usedGb - OPEN_FILES_GB >= memoryFor(usualSeconds) + stillToCome &&
     compressedMbPerSecond(before, now) < CALM_MB_PER_SECOND
   );
 }
@@ -60,7 +59,7 @@ export function fitsOneMore({
  * it takes two readings to know how hard the machine is compressing. Only macOS says enough about its
  * memory, so anywhere else the answer stays no.
  */
-export function watchRoom(seconds: number): (running: Job[]) => boolean {
+export function watchRoom(usualSeconds: number): (running: Job[]) => boolean {
   const state: { before?: Reading } = {};
 
   return (running) => {
@@ -69,7 +68,7 @@ export function watchRoom(seconds: number): (running: Job[]) => boolean {
     state.before = now;
 
     return before
-      ? fitsOneMore({ before, now, running, seconds, totalGb: totalmem() / GIGABYTE })
+      ? fitsOneMore({ before, now, running, totalGb: totalmem() / GIGABYTE, usualSeconds })
       : false;
   };
 }

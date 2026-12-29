@@ -5,7 +5,6 @@ import { type Ticket, getNeighbors } from "./ticket-line.mts";
 const NOW = 1_800_000_000_000;
 const MINUTE = 60_000;
 
-/** What a ticket says about its job. An older checkout's says nothing. */
 const SAYS = { nothing: undefined, runs: NOW, waits: false } as const;
 
 const getTickets = (says: (keyof typeof SAYS)[]): Ticket[] =>
@@ -44,8 +43,8 @@ const BUILD = 120;
 const FOCUSED_TEST = 10;
 
 const getBuilds = (age: number): Job[] => [
-  { seconds: BUILD, startedAt: NOW - age },
-  { seconds: BUILD, startedAt: NOW - age },
+  { startedAt: NOW - age, usualSeconds: BUILD },
+  { startedAt: NOW - age, usualSeconds: BUILD },
 ];
 
 describe(fitsOneMore, () => {
@@ -55,24 +54,24 @@ describe(fitsOneMore, () => {
   const fits = ({
     compressions = 0,
     running = [],
-    seconds = BUILD,
     usedGb,
+    usualSeconds = BUILD,
   }: {
     compressions?: number;
     running?: Job[];
-    seconds?: number;
     usedGb?: number;
+    usualSeconds?: number;
   }) => {
     const now: Reading = { at: NOW, compressions, pageBytes: PAGE_BYTES, usedGb };
     const before: Reading = { ...now, at: NOW - 2000, compressions: 0 };
-    return fitsOneMore({ before, now, running, seconds, totalGb: TOTAL_GB });
+    return fitsOneMore({ before, now, running, totalGb: TOTAL_GB, usualSeconds });
   };
 
   it("holds memory back for jobs still growing, more for a build than for a focused test", () => {
     expect(fits({ running: getBuilds(5 * MINUTE), usedGb: 50 })).toBe(true);
     expect(fits({ running: getBuilds(0), usedGb: 42 })).toBe(false);
     expect(fits({ running: getBuilds(MINUTE / 2), usedGb: 42 })).toBe(true);
-    expect(fits({ running: getBuilds(0), seconds: FOCUSED_TEST, usedGb: 42 })).toBe(true);
+    expect(fits({ running: getBuilds(0), usedGb: 42, usualSeconds: FOCUSED_TEST })).toBe(true);
   });
 
   it("adds nothing while the machine compresses hard, or when it can't tell", () => {

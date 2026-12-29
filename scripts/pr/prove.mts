@@ -4,7 +4,13 @@ import { join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { baseCheckoutOf, lockBase, prepareBase, removeBase } from "./prove-base.mts";
 import { OUT, PROOF, ProveError, REPOSITORY, git, runLogged, shortSha } from "./prove-shell.mts";
-import { type Measure, type Pictures, captureEachSide, picturesDiffer } from "./prove-sides.mts";
+import {
+  type Measure,
+  type Pictures,
+  captureEachSide,
+  picturesDiffer,
+  saveComparison,
+} from "./prove-sides.mts";
 import { writeSection } from "./section.mts";
 
 const USAGE = `Usage: pnpm pr:prove <path...> | --steps <file> [capture options]
@@ -201,8 +207,12 @@ async function runRequest({
       return 0;
     }
 
-    await captureEachSide({ base, baseCommit, baseLabel, headCommit, measure, pictures });
+    await captureEachSide({ base, baseCommit, measure, pictures });
     await requireUnmoved(headCommit);
+
+    if (measure) {
+      await saveComparison({ baseLabel, head: headCommit });
+    }
 
     console.log(await writeSection({ out: OUT, repository: REPOSITORY }));
 

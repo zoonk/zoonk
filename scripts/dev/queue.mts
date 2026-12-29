@@ -87,10 +87,10 @@ function recordQueueEvent(event: QueueRecord): void {
 /** How long a ticket's command usually takes, which ends its name. */
 const secondsOf = ({ name }: Ticket) => Number(name.split("-")[2] ?? Infinity);
 
-/** One that still waits takes all its memory from now on. */
+/** One that waits takes all its memory from now on, and an older checkout's may have just started. */
 const toJob = (ticket: Ticket): Job => ({
-  seconds: secondsOf(ticket),
-  startedAt: ticket.startedAt === false ? Date.now() : (ticket.startedAt ?? ticket.createdAt),
+  startedAt: ticket.startedAt || Date.now(),
+  usualSeconds: secondsOf(ticket),
 });
 
 const roundTenth = (value: number) => Math.round(value * ROUND) / ROUND;
@@ -115,7 +115,7 @@ function stopForGitHub({ ahead, workflow }: { ahead: number; workflow: string })
 }
 
 const SHELL = /^(?:ba|da|z)?sh$/u;
-const INLINE_COMMAND = /^-\w*c$/u;
+const INLINE_COMMAND = /^-\w*c/u;
 
 /** `bash round.sh` or `./round.sh`, but not `sh -c "…"`. */
 function isScriptFile(command: string, args: string[]): boolean {
@@ -201,7 +201,7 @@ export async function waitForTurn({
 
   function canStart(place: Place): boolean {
     const neighbors = getNeighbors({ always: queueSlots, place });
-    state.beside = neighbors.length;
+    state.beside = neighbors.filter(({ startedAt }) => startedAt !== false).length;
 
     return (
       neighbors.length < queueSlots ||

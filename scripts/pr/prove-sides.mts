@@ -7,6 +7,7 @@ import { join, relative } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { MS_PER_MINUTE, MS_PER_SECOND } from "../../packages/utils/src/date.ts";
 import { getServiceUrl } from "../dev/config.mts";
+import { waitForTurn } from "../dev/queue.mts";
 import { isAppAnswer } from "../dev/ready.mts";
 import { analyzeDevelopmentDatabase } from "../worktree/databases.mts";
 import { type CaptureOptions, captureFrom } from "./capture-side.mts";
@@ -100,13 +101,14 @@ async function serve({
 
   const stream = createWriteStream(log, { flags: "a" });
   await once(stream, "open");
+  const turn = await waitForTurn();
 
   const child = spawn(
     process.execPath,
     ["scripts/dev/start.mts", "--production", ...services.map((service) => service.app)],
     {
       cwd: checkout,
-      env: { ...process.env, ZOONK_NO_AI_SPEND: "1" },
+      env: { ...process.env, ...turn?.environment, ZOONK_NO_AI_SPEND: "1" },
       stdio: ["ignore", stream, stream],
     },
   );
@@ -135,6 +137,8 @@ async function serve({
   } catch (error) {
     await stop(child);
     throw error;
+  } finally {
+    turn?.release();
   }
 }
 
@@ -215,7 +219,7 @@ async function measureSide({
 }
 
 /** The head report's comparison with the base's run, for the Proof section. */
-async function saveComparison({ baseLabel, head }: { baseLabel: string; head: string }) {
+export async function saveComparison({ baseLabel, head }: { baseLabel: string; head: string }) {
   const report = await readFile(join(OUT, "pages", "head", "report.md"), "utf8");
   const start = report.indexOf(COMPARED);
   const next = report.indexOf("\n## ", start + COMPARED.length);
@@ -243,15 +247,11 @@ async function noSetUp(): Promise<void> {
 export async function captureEachSide({
   base,
   baseCommit,
-  baseLabel,
-  headCommit,
   measure,
   pictures,
 }: {
   base: BaseCheckout;
   baseCommit: string;
-  baseLabel: string;
-  headCommit: string;
   measure?: Measure;
   pictures?: Pictures;
 }): Promise<void> {
@@ -307,10 +307,6 @@ export async function captureEachSide({
       // oxlint-disable-next-line no-await-in-loop -- puts the base back before this branch's side
       await prepareBase({ base, commit: baseCommit, owner: REPOSITORY, setUp: noSetUp });
     }
-  }
-
-  if (measure) {
-    await saveComparison({ baseLabel, head: headCommit });
   }
 }
 
