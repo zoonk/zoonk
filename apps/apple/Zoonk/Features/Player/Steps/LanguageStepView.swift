@@ -289,8 +289,9 @@ private struct VocabularyView: View {
         // Main names the step only for a screen reader, as its region's name.
         VStack(alignment: .leading, spacing: 4) {
           AccessibilityStack(spacing: 8) {
-            Text(word.word)
+            Text(word.word.keepingWordsWhole)
               .typeStyle(.heroTitle)
+              .accessibilityLabel(Text(verbatim: word.word))
             LessonInlineAudio(url: exercise.promptAudio)
           }
           if let romanization = word.romanization {
@@ -415,7 +416,7 @@ private struct LessonTextToRead: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
-      Text(text)
+      Text(text.keepingWordsWhole)
         .typeStyle(asked ? .lessonText : .letterReadout)
         .dynamicTypeSize(...DynamicTypeSize.accessibility5)
         .accessibilityAddTraits(asked ? [] : .isHeader)
@@ -819,7 +820,7 @@ struct ArrangeWordsView: View {
                   Text([ListeningFailedNote.audioDidntPlay, intro].joinedSentences())
                     .typeStyle(.note)
                     .foregroundStyle(.mutedForeground)
-                  Text(sentence.sentence)
+                  Text(sentence.sentence.keepingWordsWhole)
                     .typeStyle(.body)
                 }
               }

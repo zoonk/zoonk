@@ -71,9 +71,13 @@ struct TodayLanguagePracticeSection: View {
           Button {
             router.open(.pronunciation(goalId: view.goal.id))
           } label: {
-            Text(
-              "Say them", tableName: "Today",
-              comment: "Opens the words to say aloud again; \"them\" is the words")
+            pronunciation.count == 1
+              ? Text(
+                "Say it", tableName: "Today",
+                comment: "Opens the word to say aloud again; \"it\" is the word")
+              : Text(
+                "Say them", tableName: "Today",
+                comment: "Opens the words to say aloud again; \"them\" is the words")
           }
           .buttonStyle(.outline)
           .controlSize(.small)
