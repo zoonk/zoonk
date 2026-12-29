@@ -14,6 +14,8 @@ final class PeopleStore {
   private let api: PeopleAPI
   private let cache: AppCache
   private let saves: LearnerSaves
+  /// The file each run reads, named on the page while it's read. One sent from elsewhere has no name.
+  private(set) var cvNames: [String: String] = [:]
   /// The switches moved and not saved yet, in the order they were.
   private var moved: [Move] = []
   @ObservationIgnored private var persons: [String: Resource<Person>] = [:]
@@ -226,6 +228,7 @@ final class PeopleStore {
       return answer.map { result in
         switch result {
         case .success(let id):
+          cvNames[id] = url.lastPathComponent
           own.update { page in
             var updated = page
             updated.cvGenerationId = id
@@ -240,20 +243,11 @@ final class PeopleStore {
     return .failed
   }
 
-  func followCV(_ id: String) async -> Bool {
-    guard let identity = cache.session.authenticatedSession else { return false }
-    var success = true
-    do {
-      for try await _ in api.clients.generationEvents(id: id, token: identity.bearerToken) {
-        try Task.checkCancellation()
-      }
-    } catch { success = false }
-    guard !Task.isCancelled, cache.session.authenticatedSession == identity,
-      own.value?.cvGenerationId == id
-    else { return true }
+  /// The page again once the run reading its CV ended, filled or not.
+  func readAfterCV() async -> Bool {
     cache.invalidate([.pageMission, .publicPages])
     await own.refresh()
-    return success && !own.lastReadFailed
+    return !own.lastReadFailed
   }
 
   func sendCode(email: String, role: String) async -> Result<String, PageIssue> {

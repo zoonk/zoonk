@@ -317,9 +317,6 @@
     "Read" : {
       "comment" : "[read-interest] A kind of interest: books."
     },
-    "Reading your CV…" : {
-      "comment" : "Your document is being read."
-    },
     "Reason" : {
       "comment" : "Why you are reporting this."
     },
@@ -553,6 +550,21 @@
     },
     "This username can’t be a web address" : {
       "comment" : "Unavailable address under a username."
+    },
+    "Filling your page" : {
+      "comment" : "While somebody's CV is read: what it said goes on their page."
+    },
+    "Finding your jobs and schools" : {
+      "comment" : "While somebody's CV is read to fill their page."
+    },
+    "Reading your CV" : {
+      "comment" : "While somebody's CV is read to fill their page."
+    },
+    "We couldn’t read your CV. Try again, or add your jobs here." : {
+      "comment" : "When something went wrong while reading the CV somebody gave. “Here” is their own page."
+    },
+    "Your CV" : {
+      "comment" : "Beside a CV that's being read, once its file's name isn't known."
     }
   },
   "version" : "1.0"

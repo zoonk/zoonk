@@ -92,7 +92,8 @@ private struct OwnPageView: View {
   @State private var share = false
   @State private var justPublished = false
   @State private var review = VisitRequest<Bool>()
-  @State private var reading = VisitRequest<Bool>()
+  @State private var reading = VisitRequest<CVProblem>()
+  @State private var stoppedRun: String?
   @State private var request = VisitRequest<PageIssue>()
   @State private var switches = PageSwitches()
   let page: OwnPage
@@ -112,6 +113,10 @@ private struct OwnPageView: View {
       initialValue: page.skills.first { $0.id == skill }.map { .skill($0.id) } ?? opened)
   }
 
+  private var readingRun: String? {
+    page.cvGenerationId == stoppedRun ? nil : page.cvGenerationId
+  }
+
   var body: some View {
     ProfileColumns {
       Section {
@@ -127,20 +132,15 @@ private struct OwnPageView: View {
         }.rowInsets(.top, 24)
       }.sectionSpacing(20)
     } details: {
-      if page.cvGenerationId != nil && reading.outcome != false {
+      if let run = readingRun {
         Section {
-          ProgressView {
-            Text("Reading your CV…", tableName: "People", comment: "Your document is being read.")
+          CVReading(run: run) {
+            reading.outcome = $0
+            stoppedRun = run
           }
-          .frame(maxWidth: .infinity).listRowSeparator(.hidden)
         }
       } else {
-        if reading.outcome == false {
-          Text(
-            "We couldn’t find your jobs in that file. Try another one, or add them here.",
-            tableName: "People", comment: "No jobs were found in the file."
-          ).foregroundStyle(.destructiveText)
-        }
+        if let problem = reading.outcome { problem.message.foregroundStyle(.destructiveText) }
         if let issue = request.outcome { PageIssueNote(issue: issue) }
         rows
       }
@@ -149,7 +149,7 @@ private struct OwnPageView: View {
     .bottomBar {
       if page.state == .removed {
         ReviewButton(request: review, asked: page.isReviewAsked || review.outcome == true)
-      } else if page.state == ._private && page.cvGenerationId == nil {
+      } else if page.state == ._private && readingRun == nil {
         Button {
           form = page.unbegun ? .cv : .publish
         } label: {
@@ -197,8 +197,8 @@ private struct OwnPageView: View {
         if store.own.lastReadFailed { return }
       }
     }
-    .onChange(of: page.cvGenerationId, initial: true) { _, id in
-      if let id { reading.run { await store.followCV(id) } }
+    .onChange(of: page.cvGenerationId) { _, run in
+      if run != nil { reading.outcome = nil }
     }
     .onVisitEnd {
       reading.leave()
@@ -239,7 +239,7 @@ private struct OwnPageView: View {
           form = .cv
         } label: {
           Text("Add your CV", tableName: "People")
-        }.disabled(page.cvGenerationId != nil)
+        }.disabled(readingRun != nil)
         if tab != .experience && page.rows(tab).count > 1 {
           Button {
             form = .order(tab)
