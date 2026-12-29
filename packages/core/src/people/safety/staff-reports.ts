@@ -11,6 +11,7 @@ import {
   foundRow,
   matching,
   min,
+  sql,
   tables,
 } from "@zoonk/db";
 import { type ReportOutcome, type ReportReason } from "@zoonk/db/enums";
@@ -82,11 +83,32 @@ function toSaid({
   };
 }
 
+/** Every page's oldest report comes before any page's second, so many about one never hide another. */
+async function listOldestOfEachPage(): Promise<string[]> {
+  const { createdAt, id, organizationId, personId, projectId } = tables.reports;
+  const page = sql`COALESCE(${personId}, ${tables.projects.userId}, ${organizationId})`;
+
+  const rows = await db
+    .select({ id })
+    .from(tables.reports)
+    .leftJoin(tables.projects, eq(tables.projects.id, projectId))
+    .where(matching.reports(OPEN))
+    .orderBy(
+      sql`row_number() OVER (PARTITION BY ${page} ORDER BY ${createdAt}, ${id})`,
+      asc(createdAt),
+      asc(id),
+    )
+    .limit(LIST_LIMIT);
+
+  return rows.map((row) => row.id);
+}
+
 async function readOpenReports() {
+  const ids = await listOldestOfEachPage();
+
   return db.query.reports.findMany({
-    limit: LIST_LIMIT,
     orderBy: (row) => [asc(row.createdAt), asc(row.id)],
-    where: OPEN,
+    where: { id: { in: ids } },
     with: {
       organization: { columns: { id: true, logo: true, name: true, slug: true } },
       person: PERSON,

@@ -241,6 +241,30 @@ describe("what staff do about a page", () => {
     await expect(getPublicPerson(person.username)).resolves.not.toBeNull();
   });
 
+  it("lists every reported page, however many reports another one has", async () => {
+    const [noisy, reported] = await Promise.all([personFixture(), personFixture()]);
+
+    await db
+      .insert(tables.reports)
+      .values(
+        Array.from({ length: 301 }, () => ({
+          createdAt: new Date(0),
+          personId: noisy.id,
+          reason: "spam" as const,
+        })),
+      );
+
+    mockSession(null);
+    await report({ kind: "person", username: reported.username });
+    await signInStaffWithPasskey();
+    const open = await listOpenReports();
+    await db.delete(tables.reports).where(eq(tables.reports.personId, noisy.id));
+
+    expect(open.status === "ready" && open.people.map(({ person }) => person.id)).toStrictEqual(
+      expect.arrayContaining([noisy.id, reported.id]),
+    );
+  });
+
   it("closes the reports of a page they keep, and leaves it up", async () => {
     const [person, company] = await Promise.all([personFixture(), brandSiteFixture()]);
     mockSession(null);
