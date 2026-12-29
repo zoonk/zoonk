@@ -2525,10 +2525,6 @@ msgctxt "g64lG1"
 msgid "Upload the official notice so your plan follows the real exam."
 msgstr "Envie o edital oficial para que seu plano siga a prova real."
 
-msgctxt "gI-mxF"
-msgid "Pass for a ✓ on your page"
-msgstr "Passe para ter um ✓ na sua página"
-
 #. On one exam's plan. The names are the learner's other exams that test some of the same topics
 msgctxt "gKK_ze"
 msgid "Topics shared with {arg1} count for every exam that has them, so you study them once."

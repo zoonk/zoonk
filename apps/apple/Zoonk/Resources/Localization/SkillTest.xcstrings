@@ -31,7 +31,6 @@
         }
       }
     },
-    "Pass for a ✓ on your page" : {},
     "Pick a level to test" : {},
     "Read and listen" : {},
     "See result" : {},
@@ -134,6 +133,9 @@
           }
         }
       }
+    },
+    "Pass for a <check></check> on your page" : {
+      "comment" : "On the one test a skill has: what passing gives. <check></check> is a check mark."
     }
   },
   "version" : "1.0"

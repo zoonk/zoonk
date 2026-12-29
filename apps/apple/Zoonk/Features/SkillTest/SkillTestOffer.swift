@@ -115,13 +115,26 @@ struct SkillTestOffer: View {
     }.loads(tests)
   }
 
+  private static func pass(_ mark: String) -> String {
+    String(
+      localized: "Pass for a <check></check> on your page", table: "SkillTest",
+      comment: "On the one test a skill has: what passing gives. <check></check> is a check mark."
+    ).replacing("<check></check>", with: mark)
+  }
+
+  private static var markedPass: AttributedString {
+    var text = AttributedString(pass("✓"))
+    if let mark = text.range(of: "✓") { text[mark].foregroundColor = .success }
+    return text
+  }
+
   private func card(
     _ option: SkillOption, ready: [SkillOption], options: SkillOptions
   ) -> TestOfferCard {
     if ready.count == 1 {
       return TestOfferCard(
         id: .testOut,
-        label: String(localized: "Pass for a ✓ on your page", table: "SkillTest"),
+        label: Self.pass("✓"), title: Text(Self.markedPass),
         minutes: options.moreTime ? options.passRules.extendedMinutes : options.passRules.minutes)
     }
     let level = option.target.levelName
