@@ -29,7 +29,6 @@ export function HiringIdea() {
                 "A job on a company’s page: the pay, the work and what they ask for, with the lessons that teach it.",
             })}
             at={[230, 60, 370, 3]}
-            cut={590}
             layer={3}
             name="job"
             phone={[118, 20, 256, 3]}
@@ -85,7 +84,6 @@ export function ProfileIdea() {
                 "A booking app’s page on Zoonk: its website and links, and what each of its products is for.",
             })}
             at={[0, 60, 350, -4]}
-            cut={510}
             name="products"
             phone={[14, 20, 240, -4]}
           />
@@ -95,7 +93,6 @@ export function ProfileIdea() {
               message: "The people who work at the booking app, with their jobs.",
             })}
             at={[270, 380, 330, 4]}
-            cut={375}
             layer={3}
             name="team"
             phone={[140, 296, 236, 4]}

@@ -210,10 +210,6 @@ export function PersonJob() {
             description: "What somebody would do in a data analyst's job at a grocery company.",
             message: "Find out why a product stops selling",
           }),
-          t({
-            description: "What somebody would do in a data analyst's job at a grocery company.",
-            message: "Show store managers what to order",
-          }),
         ]}
         employment="fullTime"
         mark={

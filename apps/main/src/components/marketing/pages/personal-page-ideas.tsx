@@ -72,7 +72,6 @@ async function getProjectsIdea(): Promise<Idea> {
             message: "Things they made, each with a picture and a line about it.",
           })}
           at={[250, 60, 350, 4]}
-          cut={760}
           name="personProjects"
           phone={[138, 20, 240, 4]}
         />
@@ -118,7 +117,6 @@ async function getStartIdea(): Promise<Idea> {
               "Who can find the page, where they worked and what they made, each with a switch.",
           })}
           at={[220, 180, 370, 3]}
-          cut={550}
           layer={3}
           name="personSwitches"
           phone={[118, 120, 256, 3]}

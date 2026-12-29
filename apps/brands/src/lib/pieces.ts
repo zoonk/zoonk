@@ -21,6 +21,12 @@ export const PIECES = {
   understood: "brand-understood",
 } as const satisfies Record<string, string>;
 
+/**
+ * The ones that end with their last line instead of the phone's height, since some languages take more.
+ * @lintignore
+ */
+export const ENDS_WITH_ITS_WORDS: ReadonlySet<string> = new Set(["job", "products", "team"]);
+
 export type PieceName = keyof typeof PIECES;
 
 /**
