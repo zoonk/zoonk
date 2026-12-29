@@ -3,8 +3,8 @@ import { getLearnerSession } from "@zoonk/core/users/get-session";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 import { DetailSkeleton } from "../components/learn/detail-skeleton";
-import { JourneyPageBar } from "../components/learn/journey-page-bar";
 import { SiteTitle } from "../components/learn/site-title";
+import { StagesPageBar } from "../components/learn/stages-page-bar";
 import { LearnNoGoal } from "../frame/learn-no-goal";
 import { type RouteProps } from "../i18n/route-props";
 import { SubjectScreenClient } from "./subject-screen-client";
@@ -25,7 +25,7 @@ async function SubjectBody({ params }: Props) {
       <>
         <SiteTitle>{t("Plan")}</SiteTitle>
         <LearnNoGoal
-          bar={<JourneyPageBar root={Boolean(session)} />}
+          bar={<StagesPageBar root={Boolean(session)} />}
           description={t("What you’ll study until your goal, and what it covers.")}
           next={`/plan/${key}`}
           title={t("Plan")}

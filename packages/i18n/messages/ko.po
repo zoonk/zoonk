@@ -39,6 +39,12 @@ msgctxt "-gJeb_"
 msgid "Your plan starts past their basics. A quick test places you in the rest."
 msgstr "잘 아는 과목은 기초를 건너뛰어요. 나머지 과목은 간단한 테스트로 어디서 시작할지 정해요."
 
+#. Read aloud for an exam's confirmed date.
+#. Read aloud for an exam's confirmed date, such as "Exam day: March 14, 2027".
+msgctxt "-ibRMj"
+msgid "Exam day: {arg1}"
+msgstr "시험일: {arg1}"
+
 #. [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet.
 msgctxt "0-YAQs"
 msgid "Not yet"
@@ -314,6 +320,12 @@ msgctxt "4eKZ5I"
 msgid "Purchase linked to another account"
 msgstr "구매 내역이 다른 계정에 연결되어 있어요"
 
+#. Read aloud for an exam's date that isn't confirmed yet, such as “Exam day: about March 14, 2027”.
+#. Read aloud for an exam's date that isn't confirmed yet, such as "Exam day: about March 14, 2027".
+msgctxt "4kpEa_"
+msgid "Exam day: about {arg1}"
+msgstr "시험일: {arg1}쯤"
+
 msgctxt "4pq4tQ"
 msgid "{arg1} study days in the past {arg2} months"
 msgstr "{arg1}일 학습 (최근 {arg2}개월)"
@@ -425,6 +437,10 @@ msgstr "최근 {arg1}개월간 학습 없음"
 msgctxt "6TCbaS"
 msgid "From your last {arg1} shorter mock exams"
 msgstr "최근에 본 짧은 모의고사 {arg1}회에서"
+
+msgctxt "6WNsnI"
+msgid "Archived goals leave Today and the Plan. What you learned stays in your progress."
+msgstr "보관한 목표는 오늘과 계획에 표시되지 않아요. 배운 내용은 진도에 남아요."
 
 msgctxt "6ddy7_"
 msgid "Ask {arg1} about this chapter"
@@ -867,6 +883,11 @@ msgstr "입력, {arg2}줄 중 {arg1}줄 읽음"
 msgctxt "F1OvsA"
 msgid "No mind maps yet"
 msgstr "아직 마인드맵이 없어요"
+
+#. [stage-status] Read aloud after a stage's name in the plan: a test showed the learner already knew all its lessons.
+msgctxt "F3tSLn"
+msgid ", skipped"
+msgstr ", 건너뜀"
 
 msgctxt "F5lSeB"
 msgid "Choose a call"
@@ -2592,6 +2613,11 @@ msgctxt "jg-QYd"
 msgid "**{arg1}** study progress"
 msgstr "학습 진도 **{arg1}**"
 
+#. Spoken name of the Plan's top
+msgctxt "jqFkz9"
+msgid "Your plan at a glance"
+msgstr "내 계획 한눈에 보기"
+
 #. A test's minimum this mock couldn't check; the second argument is like '8 points'
 msgctxt "jrnLMe"
 msgid "{arg1} needs {arg2} and isn’t in this mock exam."
@@ -2720,6 +2746,11 @@ msgstr "{count, plural, other {#개 질문}}"
 msgctxt "nQxr2A"
 msgid "hide the answer"
 msgstr "답변 숨기기"
+
+#. [skipped-fold] Title of the list of skipped lessons at the end of a learner's plan, beside how many lessons it holds.
+msgctxt "nX1W3y"
+msgid "Skipped"
+msgstr "건너뜀"
 
 #. Saving the buddy failed
 msgctxt "ndm8NW"

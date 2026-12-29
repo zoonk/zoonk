@@ -1084,6 +1084,13 @@ msgctxt "d12dsY"
 msgid "This page isn’t here"
 msgstr "Bu sayfa bulunamadı"
 
+#: src/components/learn/stages-page-bar.tsx
+#: src/plan/stages-no-goal.tsx
+#: src/plan/stages-page.tsx
+msgctxt "1dhGuO"
+msgid "All stages"
+msgstr ""
+
 #: src/components/learn/upload-request-client.tsx
 msgctxt "Hv1OVQ"
 msgid "Your plan needs a document"
@@ -1178,7 +1185,7 @@ msgid "Skip to content"
 msgstr "İçeriğe geç"
 
 #: src/frame/learn-no-goal.tsx
-#: src/plan/plan-no-goal.tsx
+#: src/plan/stages-no-goal.tsx
 msgctxt "gvxNIt"
 msgid "Tell us what you want to learn, and we’ll plan your lessons until you get there."
 msgstr "Ne öğrenmek istediğini bize söyle, hedeflerine ulaşana kadar derslerini planlayalım."
@@ -1508,25 +1515,27 @@ msgid "A unit of your language plan, with its lessons and how far you are."
 msgstr "Dil planındaki bir ünitenin dersleri ve o ünitedeki ilerlemen."
 
 #: src/plan/missing-subject.tsx
-#: src/plan/plan-no-goal.tsx
-#: src/plan/plan-page.tsx
-#: src/plan/plan-skeleton.tsx
 #: src/plan/subject-data.tsx
 #: src/plan/subject-page.tsx
 msgctxt "fz0z4c"
 msgid "Plan"
 msgstr "Plan"
 
-#: src/plan/plan-no-goal.tsx
+#: src/plan/stages-no-goal.tsx
 #: src/plan/subject-page.tsx
 msgctxt "u5_tO9"
 msgid "What you’ll study until your goal, and what it covers."
 msgstr "Hedefine ulaşana kadar neler çalışacağın ve hedefinin neleri kapsadığı."
 
-#: src/plan/plan-skeleton.tsx
-msgctxt "wRaHK-"
-msgid "Your plan at a glance"
-msgstr "Bir bakışta planın"
+#: src/practice/practice-page.tsx
+msgctxt "KV-O0y"
+msgid "Practice"
+msgstr ""
+
+#: src/practice/practice-page.tsx
+msgctxt "eELVuB"
+msgid "Your mistakes, past lessons and mind maps, to go back to anytime."
+msgstr ""
 
 #: src/pronunciation/pronunciation-page.tsx
 msgctxt "mSmk6Q"

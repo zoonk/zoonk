@@ -1,0 +1,89 @@
+"use client";
+
+import { TricksterFace } from "@zoonk/ui/components/trickster-face";
+import { cn } from "@zoonk/ui/lib/utils";
+import { KindIcon } from "../_components/kind-tile";
+import { RoadCloserMark, StageDisc, WIDE_NUMBER } from "../_components/road-marks";
+import { type StagePlace, type StageRow } from "./stage-rows";
+
+const LINE_CLASS = {
+  ahead: "bg-surface-3",
+  behind: "bg-success",
+  here: "from-success to-surface-3 bg-linear-to-b from-50% to-50%",
+} as const;
+
+/** The road from the row above to the row below, blue up to where the learner stands. */
+export function Line({
+  isFirst = false,
+  isLast = false,
+  look,
+}: {
+  isFirst?: boolean;
+  isLast?: boolean;
+  look: keyof typeof LINE_CLASS;
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "absolute inset-y-0 inset-s-[calc(50%-1.5px)] w-[3px] forced-color-adjust-none",
+        LINE_CLASS[look],
+        isFirst && "top-1/2",
+        isLast && "bottom-1/2",
+      )}
+    />
+  );
+}
+
+/** Stages nobody outlined yet, as one long place on the road from the first to the last of them. */
+function RunDisc({ first, last }: { first: number; last: number }) {
+  return (
+    <span
+      className={cn(
+        "bg-background ring-foreground/30 contrast-more:ring-foreground relative grid min-h-18 w-9 place-items-center content-between rounded-full py-2 font-semibold tabular-nums ring-1 ring-inset",
+        last < WIDE_NUMBER ? "text-compact" : "text-xs tracking-tight",
+      )}
+    >
+      <span>{first}</span>
+      <span className="bg-foreground/20 h-3 w-[3px] rounded-full" />
+      <span>{last}</span>
+    </span>
+  );
+}
+
+export function StageMark({ isHere, stage }: { isHere: boolean; stage: StageRow }) {
+  if (stage.lastNumber > stage.number) {
+    return <RunDisc first={stage.number} last={stage.lastNumber} />;
+  }
+
+  const ahead = stage.state === "done" ? "done" : "ahead";
+
+  return (
+    <span className="relative grid text-base">
+      <StageDisc look={isHere ? "now" : ahead} number={stage.number} />
+    </span>
+  );
+}
+
+export function CloserMark({
+  closer,
+  isHere,
+}: Pick<Extract<StagePlace, { kind: "closer" }>, "closer" | "isHere">) {
+  if (isHere) {
+    return (
+      <span className="relative grid place-items-center text-sm">
+        <RoadCloserMark closer={{ kind: closer.kind, state: "now" }} />
+      </span>
+    );
+  }
+
+  return (
+    <span className="bg-background relative grid size-9 place-items-center rounded-full">
+      {closer.kind === "trickster" ? (
+        <TricksterFace className="size-7" />
+      ) : (
+        <KindIcon className="size-5" kind="conversation" />
+      )}
+    </span>
+  );
+}

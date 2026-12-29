@@ -3,7 +3,7 @@
 import { useHearMissions } from "@zoonk/learn/missions/mission-done-context";
 import { type NextLevel } from "@zoonk/learn/session/story/story-next-level";
 import { useRouter } from "../../i18n/navigation";
-import { changePlanAction, continueNextLevelAction } from "../../plan/journey-actions";
+import { changePlanAction, continueNextLevelAction } from "../../plan/plan-actions";
 import { noteAppWrite } from "../http/app-write-ledger";
 import { answerHere, openingHere } from "./tap-answer";
 

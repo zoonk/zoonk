@@ -6,7 +6,7 @@ import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
 import { Suspense } from "react";
-import { JourneyPageBar } from "../components/learn/journey-page-bar";
+import { StagesPageBar } from "../components/learn/stages-page-bar";
 import { LearnNoGoal } from "../frame/learn-no-goal";
 import { redirect } from "../i18n/navigation";
 import { type RouteProps } from "../i18n/route-props";
@@ -32,7 +32,7 @@ async function PlacementTestContent({ searchParams }: Props) {
 
     return (
       <LearnNoGoal
-        bar={<JourneyPageBar root />}
+        bar={<StagesPageBar root />}
         description={t("Skip lessons you already know")}
         next="/placement-test"
         title={t("Test what you know")}

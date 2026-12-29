@@ -132,16 +132,11 @@ const PIECES: Piece[] = [
       rows: "[data-slot=sidebar-item], a, button",
     },
   },
-  // The Plan's stages, those folded behind a finished run or the far count with those that aren't.
-  // No gap: a stage's row holds its open chapters under it.
+  // A plan's stages down one line. No gap: a run of stages nobody outlined yet is a taller row.
   {
-    name: "journey-path",
+    name: "stage-list",
     relations: ["label-start", "mark-axis", "end-edge", "line", "helper"],
-    web: {
-      group: "[data-slot=journey-path-list]",
-      parts: LIST_PARTS,
-      rows: "[data-slot=path-stage-row], [data-slot=path-fold-row]",
-    },
+    web: { group: "[data-slot=stage-list]", parts: LIST_PARTS, rows: ":scope > li > *" },
   },
   // A top bar's buttons and text links that are actions share one type. The back link is its own
   // part, quieter by the kit's design, and an icon alone has no type to compare.

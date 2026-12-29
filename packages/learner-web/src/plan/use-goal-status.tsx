@@ -1,6 +1,6 @@
 "use client";
 
-import { type GoalStatusControl } from "@zoonk/learn/journey/journey-screen";
+import { type GoalStatusControl } from "@zoonk/learn/stages/stages-screen";
 import { useState } from "react";
 import { renameGoalAction, setGoalStatusAction } from "../frame/goal-status-action";
 import { LearnGoalMenu } from "../frame/learn-goal-menu";

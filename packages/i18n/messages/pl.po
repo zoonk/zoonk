@@ -39,6 +39,12 @@ msgctxt "-gJeb_"
 msgid "Your plan starts past their basics. A quick test places you in the rest."
 msgstr "Twój plan pomija podstawy tych przedmiotów. Krótki test określa twój poziom z pozostałych."
 
+#. Read aloud for an exam's confirmed date.
+#. Read aloud for an exam's confirmed date, such as "Exam day: March 14, 2027".
+msgctxt "-ibRMj"
+msgid "Exam day: {arg1}"
+msgstr "Dzień egzaminu: {arg1}"
+
 #. [ability-status] Read by TalkBack after the next thing the learner will be able to do, which they can't do yet.
 msgctxt "0-YAQs"
 msgid "Not yet"
@@ -314,6 +320,12 @@ msgctxt "4eKZ5I"
 msgid "Purchase linked to another account"
 msgstr "Zakup przypisany do innego konta"
 
+#. Read aloud for an exam's date that isn't confirmed yet, such as “Exam day: about March 14, 2027”.
+#. Read aloud for an exam's date that isn't confirmed yet, such as "Exam day: about March 14, 2027".
+msgctxt "4kpEa_"
+msgid "Exam day: about {arg1}"
+msgstr "Przybliżony dzień egzaminu: {arg1}"
+
 msgctxt "4pq4tQ"
 msgid "{arg1} study days in the past {arg2} months"
 msgstr "{arg1} dni nauki w ciągu ostatnich {arg2} miesięcy"
@@ -425,6 +437,10 @@ msgstr "Brak nauki w ciągu ostatnich {arg1} miesięcy"
 msgctxt "6TCbaS"
 msgid "From your last {arg1} shorter mock exams"
 msgstr "Na podstawie twoich ostatnich {arg1} krótszych egzaminów próbnych"
+
+msgctxt "6WNsnI"
+msgid "Archived goals leave Today and the Plan. What you learned stays in your progress."
+msgstr "Zarchiwizowane cele znikają z zakładek Dziś i Plan. Zachowujesz postępy w nauce."
 
 msgctxt "6ddy7_"
 msgid "Ask {arg1} about this chapter"
@@ -867,6 +883,11 @@ msgstr "Wejście, odczytano {arg1} z {arg2} wierszy"
 msgctxt "F1OvsA"
 msgid "No mind maps yet"
 msgstr "Nie ma jeszcze map myśli"
+
+#. [stage-status] Read aloud after a stage's name in the plan: a test showed the learner already knew all its lessons.
+msgctxt "F3tSLn"
+msgid ", skipped"
+msgstr ", pominięty"
 
 msgctxt "F5lSeB"
 msgid "Choose a call"
@@ -2592,6 +2613,11 @@ msgctxt "jg-QYd"
 msgid "**{arg1}** study progress"
 msgstr "**{arg1}** postępu w nauce"
 
+#. Spoken name of the Plan's top
+msgctxt "jqFkz9"
+msgid "Your plan at a glance"
+msgstr "Twój plan w skrócie"
+
 #. A test's minimum this mock couldn't check; the second argument is like '8 points'
 msgctxt "jrnLMe"
 msgid "{arg1} needs {arg2} and isn’t in this mock exam."
@@ -2720,6 +2746,11 @@ msgstr "{count, plural, few {# pytania} many {# pytań} one {# pytanie} other {#
 msgctxt "nQxr2A"
 msgid "hide the answer"
 msgstr "ukryj odpowiedź"
+
+#. [skipped-fold] Title of the list of skipped lessons at the end of a learner's plan, beside how many lessons it holds.
+msgctxt "nX1W3y"
+msgid "Skipped"
+msgstr "Pominięte"
 
 #. Saving the buddy failed
 msgctxt "ndm8NW"

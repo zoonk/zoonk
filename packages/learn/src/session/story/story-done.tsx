@@ -14,7 +14,7 @@ import {
 import { useLessonsToStageEnd, usePathStageText } from "../../_components/use-path-stage-text";
 import { BuddyArt } from "../../buddies/buddy-art";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
-import { usePathStageName } from "../../journey/path-stage-row";
+import { usePathStageName } from "../../stages/stage-name";
 import { type StoryBeat } from "./story-beats";
 
 type Beat<Kind extends StoryBeat["kind"]> = Extract<StoryBeat, { kind: Kind }>;

@@ -12,7 +12,7 @@ import { useExtracted } from "next-intl";
 import { useCallback } from "react";
 import { useLearnerSite } from "../../components/learn/learner-site";
 import { useRouter } from "../../i18n/navigation";
-import { addBackToPlanAction } from "../../plan/journey-actions";
+import { addBackToPlanAction } from "../../plan/plan-actions";
 import { noteAppWrite } from "../http/app-write-ledger";
 import { MOCK_ENTRY_HREFS } from "../mocks/mock-entry-hrefs";
 import { type StopWait } from "./session-stop-param";

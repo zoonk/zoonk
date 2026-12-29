@@ -16,7 +16,7 @@ import { SiteTitle } from "../components/learn/site-title";
 import { useRouter } from "../i18n/navigation";
 import { useWriteNow } from "../lib/essays/use-write-now";
 import { useTopicOutlineActions } from "../lib/topic-outlines/use-topic-outline-actions";
-import { changePlanAction } from "./journey-actions";
+import { changePlanAction } from "./plan-actions";
 
 type Subject = React.ComponentProps<typeof SubjectScreen>["subject"];
 

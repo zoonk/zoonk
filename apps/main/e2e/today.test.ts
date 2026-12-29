@@ -253,7 +253,7 @@ test.describe("Today", () => {
 
     await page.goto("/plan");
 
-    const path = main.getByRole("region", { name: "Your path" });
+    const path = main.getByRole("list", { name: "Stages" });
 
     await expect(path.getByText("Percentages", { exact: true })).toBeVisible();
     await expect(main).not.toContainText(RETIRED_PLAN_WORDS, { useInnerText: true });

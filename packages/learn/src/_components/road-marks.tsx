@@ -23,7 +23,19 @@ const DISC = {
   seen: "bg-background text-foreground ring-foreground size-[2.75em] ring-2 ring-inset",
 } as const;
 
-function StageDisc({
+/** From here a number is wider than its disc at the usual size. */
+export const WIDE_NUMBER = 1000;
+
+function getNumberSize({ isLarge, number }: { isLarge: boolean; number: number }): string {
+  if (number >= WIDE_NUMBER) {
+    return isLarge ? "text-[0.875em]" : "text-[0.75em]";
+  }
+
+  return isLarge ? "text-[1em]" : "text-[0.875em]";
+}
+
+/** A stage's mark on every drawing of the plan, drawn in `em`. */
+export function StageDisc({
   arrives = false,
   look,
   number,
@@ -46,7 +58,7 @@ function StageDisc({
       {look === "done" ? (
         <CheckIcon aria-hidden="true" className="size-[1.125em]" />
       ) : (
-        <span className={isLarge ? "text-[1em]" : "text-[0.875em]"}>{number}</span>
+        <span className={getNumberSize({ isLarge, number })}>{number}</span>
       )}
     </span>
   );
@@ -54,11 +66,12 @@ function StageDisc({
 
 const CLOSER_HALO = { call: "bg-kind-conversation/25", trickster: "bg-trickster/25" } as const;
 
-function CloserMark({
-  arrives,
+/** What closes a group of stages: the Trickster's face or a call, on the line. */
+export function RoadCloserMark({
+  arrives = false,
   closer: { kind, state },
 }: {
-  arrives: boolean;
+  arrives?: boolean;
   closer: NonNullable<RoadStage["closer"]>;
 }) {
   const isLit = state === "now";
@@ -109,7 +122,7 @@ export function PlaceMark({
   place: RoadPlace;
 }) {
   if (place.kind === "closer") {
-    return <CloserMark arrives={arrives} closer={place.closer} />;
+    return <RoadCloserMark arrives={arrives} closer={place.closer} />;
   }
 
   const { number } = place.stage;

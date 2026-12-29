@@ -8,7 +8,7 @@ import { StageBrainPower } from "../../_components/stage-readouts";
 import { Surface } from "../../_components/surface";
 import { BuddyArt } from "../../buddies/buddy-art";
 import { type LearnBuddy } from "../../buddies/use-buddy-name";
-import { usePathStageName } from "../../journey/path-stage-row";
+import { usePathStageName } from "../../stages/stage-name";
 import { STORY_BUDDY_CLASS } from "./story-done";
 import { LessonsDone } from "./story-set-done";
 
