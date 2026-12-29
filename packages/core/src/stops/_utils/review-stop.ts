@@ -73,7 +73,8 @@ async function loadEasyRound({
   client,
   facts,
   goal,
-}: Pick<NextContext, "client" | "facts" | "goal">): Promise<DayReview | null> {
+  now,
+}: Pick<NextContext, "client" | "facts" | "goal" | "now">): Promise<DayReview | null> {
   const round = facts.settings.easyRound;
 
   if (!round) {
@@ -92,7 +93,15 @@ async function loadEasyRound({
     return null;
   }
 
-  const content = await buildEasyRound({ goal, items: facts.items, round });
+  const content = await buildEasyRound({
+    client,
+    goal,
+    items: facts.items,
+    now,
+    round,
+    settings: facts.settings,
+  });
+
   return content && { ...fields, block: null, questions: content.questions.length, status: "due" };
 }
 
@@ -106,15 +115,16 @@ export async function loadDayReview({
   facts,
   goal,
   longTask,
+  now,
   readReview,
   readReviewClaims,
   readReviewPlan,
   readBlueprint,
-}: Omit<NextContext, "now"> & {
+}: NextContext & {
   /** The open stop is a mock, an essay or a test, which the Review has no place beside. */
   longTask: boolean;
 }): Promise<DayReview | null> {
-  const easyRound = longTask ? null : await loadEasyRound({ client, facts, goal });
+  const easyRound = longTask ? null : await loadEasyRound({ client, facts, goal, now });
 
   if (easyRound) {
     return easyRound;

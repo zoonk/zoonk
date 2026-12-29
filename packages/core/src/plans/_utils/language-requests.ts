@@ -105,7 +105,9 @@ async function resolveEasyRound({ context }: Facts): Promise<Resolved> {
   const content = await buildEasyRound({
     goal: context.goal,
     items: context.items.flatMap((item) => readPathItem(item) ?? []),
+    now: new Date(),
     round: { chapterId },
+    settings: context.state.settings,
   });
 
   return content

@@ -10,7 +10,8 @@ import {
   type LessonQuestion,
   toBlockPayload,
 } from "../../sessions/block-payload";
-import { loadLessonQuestions } from "./language-review";
+import { type ReachedScreens, isScreenMet, loadLessonQuestions } from "./language-review";
+import { loadReachedScreenIds } from "./lesson-stop-progress";
 import { type ActiveBlock, type PathFacts, type StopClient } from "./path-facts";
 import { takePlaces } from "./review-screens";
 
@@ -20,7 +21,7 @@ const EASY_ROUND_KEY = "easyRound:";
 const ROUND_QUESTIONS = 7;
 const MIN_QUESTIONS = 4;
 
-/** Enough of the chapter to fill the round, the lessons nearest to where the learner is first. */
+/** Enough to fill the round, the lessons nearest to where the learner is first. */
 const ROUND_LESSONS = 3;
 
 export type EasyRound = NonNullable<PathFacts["settings"]["easyRound"]>;
@@ -101,21 +102,24 @@ function pickEasyScreens(screens: readonly EasyScreen[]): EasyScreen[] {
 
 async function loadEasyScreens({
   lessonIds,
+  reached,
   userId,
 }: {
   lessonIds: readonly string[];
+  reached: ReachedScreens | null;
   userId: string;
 }): Promise<EasyScreen[]> {
   const steps = await db.query.steps.findMany({
-    columns: { id: true },
+    columns: { id: true, lessonId: true },
     orderBy: (row) => [asc(row.lessonId), asc(row.position)],
     where: { kind: { in: [...EASY_KINDS] }, lessonId: { in: [...lessonIds] }, ...CURRENT_STEPS },
   });
 
-  const screens = await loadLessonScreens({ stepIds: steps.map((step) => step.id), userId });
+  const met = steps.filter((step) => isScreenMet({ reached, step }));
+  const screens = await loadLessonScreens({ stepIds: met.map((step) => step.id), userId });
 
   return pickEasyScreens(
-    steps.flatMap(({ id }) => {
+    met.flatMap(({ id }) => {
       const { lesson, skillId = null } = screens.get(id) ?? {};
       const line = lesson && getStepLine(lesson.step);
 
@@ -138,36 +142,79 @@ function withLineInView(step: PlayableLibraryStep): PlayableLibraryStep {
 type RoundContent = { questions: LessonQuestion[]; screens: EasyScreen[] };
 
 /**
- * Only recognizing and repeating what the chapter's written lessons already show, the ones the
- * learner has done or is in first. No model call, and nothing new. Null when they hold too little.
+ * Lessons are nearest first. A chapter that has just begun holds too little, so a round it can't
+ * fill looks further back.
  */
-export async function buildEasyRound({
+async function fillRound({
+  finished,
   goal,
-  items,
-  round,
-}: Pick<PathFacts, "items"> & {
+  length,
+  reached,
+}: {
+  finished: readonly string[];
   goal: Goal;
-  round: Pick<EasyRound, "chapterId">;
+  length: number;
+  reached: ReachedScreens | null;
 }): Promise<RoundContent | null> {
-  const lessons = items.filter((item) => item.chapterId === round.chapterId && item.lessonId);
-  const next = lessons.findIndex((item) => item.status === "todo");
-  const met = next === -1 ? lessons : lessons.slice(0, next + 1);
-  const lessonIds = met.slice(-ROUND_LESSONS).flatMap((item) => item.lessonId ?? []);
+  const lessonIds = [...(reached ? [reached.lessonId] : []), ...finished.slice(0, length)];
 
   if (lessonIds.length === 0) {
     return null;
   }
 
   const [questions, screens] = await Promise.all([
-    loadLessonQuestions({ count: ROUND_QUESTIONS, goal, lessonIds, seed: goal.id }),
-    loadEasyScreens({ lessonIds, userId: goal.userId }),
+    loadLessonQuestions({ count: ROUND_QUESTIONS, goal, lessonIds, reached, seed: goal.id }),
+    loadEasyScreens({ lessonIds, reached, userId: goal.userId }),
   ]);
 
-  const length = Math.min(questions.length, screens.length);
+  const count = Math.min(questions.length, screens.length);
 
-  return length >= MIN_QUESTIONS
-    ? { questions: questions.slice(0, length), screens: screens.slice(0, length) }
+  if (count >= MIN_QUESTIONS) {
+    return { questions: questions.slice(0, count), screens: screens.slice(0, count) };
+  }
+
+  return length < finished.length
+    ? fillRound({ finished, goal, length: length + ROUND_LESSONS, reached })
     : null;
+}
+
+/**
+ * Only recognizing and repeating what the learner has met: the lessons they finished, up to the
+ * round's chapter, and the screens they reached in the one they have open. No model call, and
+ * nothing new. Null when that's too little.
+ */
+export async function buildEasyRound({
+  client = db,
+  goal,
+  items,
+  now,
+  round,
+  settings,
+}: Pick<PathFacts, "items" | "settings"> & {
+  client?: StopClient;
+  goal: Goal;
+  now: Date;
+  round: Pick<EasyRound, "chapterId">;
+}): Promise<RoundContent | null> {
+  const end = items.findLastIndex((item) => item.chapterId === round.chapterId);
+  const path = items.slice(0, end + 1);
+
+  const finished = path.flatMap((item) =>
+    item.status === "done" && item.lessonId ? [item.lessonId] : [],
+  );
+
+  const openId = path.find((item) => item.status === "todo" && item.lessonId)?.lessonId;
+
+  const stepIds = openId
+    ? await loadReachedScreenIds({ client, facts: { settings }, goal, lessonId: openId, now })
+    : null;
+
+  return fillRound({
+    finished: finished.toReversed(),
+    goal,
+    length: ROUND_LESSONS,
+    reached: openId && stepIds?.size ? { lessonId: openId, stepIds } : null,
+  });
 }
 
 export function toEasyRoundPayload({
