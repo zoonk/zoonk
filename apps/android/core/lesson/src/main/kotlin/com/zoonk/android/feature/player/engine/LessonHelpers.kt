@@ -20,7 +20,7 @@ fun LessonPlayerState.hyperdriveStreak(stepId: String): Int? {
     var shown: Int? = null
 
     for ((id, isCorrect) in firstVerdicts) {
-        if (id in carried) continue
+        if (id in carried || id in openerIds) continue
         val isNew = id !in known
         streak =
             if (!isCorrect) {

@@ -222,7 +222,7 @@ private fun LessonPlayerState.missesAfter(
     isCorrect: Boolean,
     step: LessonStep?,
 ): List<Miss> {
-    if (!counts || step == null) return misses
+    if (!counts || step == null || step.id in openerIds) return misses
     return if (isCorrect) emptyList() else misses + Miss(step.id, step.skillId)
 }
 

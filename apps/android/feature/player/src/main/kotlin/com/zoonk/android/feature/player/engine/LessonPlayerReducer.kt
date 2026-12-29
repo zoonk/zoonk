@@ -361,7 +361,8 @@ private fun LessonPlayerState.resumeFrom(
     now: Long,
     place: LessonPlace?,
 ): LessonPlayerState {
-    val fresh = LessonPlayerState.initial(lessonId, steps.values.toList(), now = now)
+    val (openers, own) = steps.values.partition { it.id in openerIds }
+    val fresh = LessonPlayerState.initial(lessonId, own, now, openers.takeUnless { phase == LessonPhase.Completed }.orEmpty())
     val restore = skillRestore.takeIf { notice == LessonNotice.SkillSkipped }
     val before = restore?.let(::putBack) ?: this
     val skipped = before.skippedWritingStepIds.filterNot { it in before.results }
