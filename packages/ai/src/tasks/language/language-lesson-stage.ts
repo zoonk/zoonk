@@ -119,7 +119,8 @@ export type LanguageLessonStageRules = {
   /** Lines are built from tiles, alone and in a chat. From C1 up, only a scene's still are. */
   usesTiles: boolean;
   /**
-   * The learner types a line of the language, never yet in a script they're only starting to read.
+   * The learner types a line of the language. In a script that's new to them, only from B1 up: a
+   * beginner is still learning to read it.
    */
   writes: boolean;
 };
@@ -195,6 +196,6 @@ export function readStageRules({
     scene,
     stage,
     usesTiles: scene || stage !== "proficient",
-    writes: first ? lesson >= FIRST_WRITING_LESSON && !typesNewScript : true,
+    writes: !(picksWrongOptions && typesNewScript) && (!first || lesson >= FIRST_WRITING_LESSON),
   };
 }
