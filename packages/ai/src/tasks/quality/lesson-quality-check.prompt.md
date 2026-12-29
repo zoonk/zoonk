@@ -54,7 +54,7 @@ The lesson plan was written by another model and its facts can be wrong. A misma
 
 # Alphabet lessons
 
-This lesson teaches learners to recognize some signs of the script the language in `COURSE_TITLE` is written in, taken from words they already say, and the app adds matching games between its cards and has them read those words at the end, so explanations and cards without checks are by design. Each `alphabet` screen is a letter card: its `symbol`, its romanization in `readingAid`, the text its audio plays in `audioText`, and a sound cue in `pronunciation`, written in `LANGUAGE`. In Chinese the card holds a whole word, and `pronunciation` gives its meaning and something to know it by.
+This lesson teaches learners to recognize some signs of the script the language in `COURSE_TITLE` is written in. They already say every word in `WORDS` and know what it means, since the lessons before this one taught them by sound, so a screen can lean on one with no introduction. The app adds matching games between the cards and has learners read some of those words at the end, so explanations and cards without checks are by design. Each `alphabet` screen is a letter card: its `symbol`, its romanization in `readingAid`, the text its audio plays in `audioText`, and a sound cue in `pronunciation`, written in `LANGUAGE`. In Chinese the card holds a whole word, and `pronunciation` gives its meaning and something to know it by.
 
 Check every card's sound as a phonetician who knows both languages well:
 

@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 import {
   type FixAlphabetLessonParams,
   type PublishedAlphabetLesson,
+  type ReadingWord,
   fixAlphabetLesson,
 } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
@@ -28,6 +29,8 @@ type ReviewContext = {
   analytics?: Analytics;
   lessonId: string;
   version: number;
+  /** What the lesson's writer was given: the words its chapter taught by then. */
+  words: readonly ReadingWord[];
   workflowRunId: string;
 };
 
@@ -39,7 +42,7 @@ type Problems = FixAlphabetLessonParams["problems"];
 export type ReadingReview = { problems: Problems; repairBase: string };
 
 export type ReadingFix =
-  | { status: "replaced" | "unfixed" }
+  | { status: "replaced" | "unchanged" | "unfixed" }
   | {
       clips: string[];
       lesson: PublishedAlphabetLesson;
@@ -142,9 +145,7 @@ function toTaskAnalytics({ analytics, workflowRunId }: ReviewContext): Analytics
 }
 
 /** Internal workflow bridge: null when `version` is no longer the published version. */
-export async function reviewReadingLesson(
-  context: ReviewContext & { lesson?: PublishedAlphabetLesson },
-): Promise<ReadingReview | null> {
+export async function reviewReadingLesson(context: ReviewContext): Promise<ReadingReview | null> {
   const published = await loadPublishedReadingLesson(context);
 
   if (!published) {
@@ -154,8 +155,9 @@ export async function reviewReadingLesson(
   const { data, provenance } = await checkLessonQuality({
     ...toReadingLessonCheck({
       learnerLanguage: published.learnerLanguage,
-      lesson: context.lesson ?? published.content,
+      lesson: published.content,
       targetLanguage: published.targetLanguage,
+      words: context.words,
     }),
     analytics: toTaskAnalytics(context),
     serviceTier: BACKGROUND_TIER,
@@ -168,22 +170,21 @@ export async function reviewReadingLesson(
     source: "review" as const,
   }));
 
-  if (!context.lesson) {
-    await recordLessonQualityDecision({
-      blocking: problems,
-      lessonId: context.lessonId,
-      phase: "firstReview",
-      reviewerRunId: provenance.runId,
-      writerRunId: published.writerRunId,
-    });
-  }
+  await recordLessonQualityDecision({
+    blocking: problems,
+    lessonId: context.lessonId,
+    phase: "firstReview",
+    reviewerRunId: provenance.runId,
+    writerRunId: published.writerRunId,
+  });
 
   return { problems, repairBase: published.repairBase };
 }
 
 /**
- * Internal workflow bridge: rewrites only the parts `problems` name in `version`. A fix that leaves
- * one of them as it was or fails the lesson's checks is `unfixed`.
+ * Internal workflow bridge: rewrites only the parts `problems` name in `version`. The writer may
+ * leave the lesson unchanged when it finds them wrong, and its answer is final: a second full review
+ * finds something new in most lessons. A fix that breaks what the lesson had right is `unfixed`.
  */
 export async function writeReadingFix({
   problems,
@@ -205,14 +206,14 @@ export async function writeReadingFix({
     problems,
     serviceTier: BACKGROUND_TIER,
     targetLanguage,
+    words: context.words,
   });
 
-  const checks = checkReadingFix({
-    fixed: data,
-    lesson: published.content,
-    problems,
-    targetLanguage,
-  });
+  const checks = checkReadingFix({ fixed: data, lesson: published.content, targetLanguage });
+
+  if (isDeepStrictEqual(data, published.content)) {
+    return { status: "unchanged" };
+  }
 
   if (checks.some((check) => !check.passed)) {
     return { status: "unfixed" };

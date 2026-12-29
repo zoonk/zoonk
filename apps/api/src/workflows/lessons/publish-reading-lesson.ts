@@ -24,7 +24,7 @@ export async function publishReadingLesson({
   input: WriteInput;
   stage: ReadingDraftStage;
 }): Promise<LessonWriteOutcome> {
-  const { clips, lesson, provenance, reading, targetLanguage } = written;
+  const { clips, lesson, provenance, reading, targetLanguage, words } = written;
   let audioUrls: Record<string, string> = {};
   let version: number | null = null;
 
@@ -54,7 +54,7 @@ export async function publishReadingLesson({
     return { status: "notWritten" };
   }
 
-  await start(readingReviewWorkflow, [{ analytics, lessonId, version }]);
+  await start(readingReviewWorkflow, [{ analytics, lessonId, version, words }]);
 
   return { check: null, imageScope: null, isLanguage: false, status: "published" };
 }

@@ -70,7 +70,7 @@ export type AlphabetLessonInputs = {
   reads: string[];
   /** What the lesson teaches, chosen by code, as each card shows it. */
   signs: string[];
-  words: ReadingWord[];
+  words: readonly ReadingWord[];
 };
 
 export type GenerateAlphabetLessonParams = AlphabetTaskParams & AlphabetLessonInputs;
@@ -79,12 +79,16 @@ function formatWord({ romanization, translation, word }: ReadingWord): string {
   return `${word}${romanization ? ` (${romanization})` : ""}: ${translation}`;
 }
 
+/** The words the chapter taught by sound, for whoever writes, reviews or fixes its reading lesson. */
+export function formatReadingWords(words: readonly ReadingWord[]): string {
+  return `WORDS:\n${toBullets(words.map((word) => formatWord(word)))}`;
+}
+
 function formatInputs({ lesson, reads, signs, words }: AlphabetLessonInputs): string {
   return `
     LESSON_NUMBER: ${lesson}
     SIGNS: ${signs.join(" | ")}
-    WORDS:
-${toBullets(words.map((word) => formatWord(word)))}
+    ${formatReadingWords(words)}
     READS: ${reads.join(" | ") || "none"}
   `;
 }
@@ -239,12 +243,15 @@ export type FixAlphabetLessonParams = AlphabetTaskParams & {
   lesson: PublishedAlphabetLesson;
   /** `screen` indexes `listAlphabetScreens(lesson)`, or is null for the whole lesson. */
   problems: LessonProblem[];
+  words: readonly ReadingWord[];
 };
 
 export async function fixAlphabetLesson(params: FixAlphabetLessonParams) {
-  const { lesson, problems } = params;
+  const { lesson, problems, words } = params;
 
   const userPrompt = `${formatLanguages(params)}
+${formatReadingWords(words)}
+
 PUBLISHED_LESSON:
 ${formatPublishedLesson(lesson)}
 

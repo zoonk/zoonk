@@ -2,6 +2,7 @@ import "server-only";
 import { type ServiceTier } from "@zoonk/ai/provider-options";
 import {
   type PublishedAlphabetLesson,
+  type ReadingWord,
   generateAlphabetLesson,
 } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import { type Filter, db, matching, tables } from "@zoonk/db";
@@ -29,6 +30,7 @@ export type WrittenReadingLesson = {
   provenance: LibraryProvenance;
   reading: MultipleChoiceStepContent[];
   targetLanguage: string;
+  words: readonly ReadingWord[];
 };
 
 export type WriteReadingLessonResult =
@@ -237,5 +239,6 @@ export async function writeReadingLesson({
     reading: buildReadingWordChecks(writerInput),
     status: "written",
     targetLanguage,
+    words: writerInput.words,
   };
 }

@@ -38,17 +38,18 @@ You write a short reading lesson of a {{TARGET_LANGUAGE}} course for adults who 
 {{^wholeWords}}
 - `readingAid`: its romanization in the standard system (Hepburn, Revised Romanization, the usual transliteration), the one `WORDS` uses.
 - `ipa`: its main sound in IPA, between slashes. The learner never sees it: write it first so the cue matches the real sound.
-- `audioText`: the exact {{TARGET_LANGUAGE}} text a voice should say for this card: the sign itself when it can be said alone (a vowel, a syllable), or the simplest syllable with it for a consonant that can't.
+- `audioText`: the exact {{TARGET_LANGUAGE}} text a voice should say for this card: the sign itself when it can be said alone (a vowel, a syllable), or, for a consonant or a mark that can't, the simplest syllable with it and no other sound.
 - `pronunciation`: one short sound cue in {{LEARNER_LANGUAGE}} for the sound in `ipa`. Best, the word from `WORDS` they already say that has it, named by its romanization ("the first sound of privet" for an English reader), and never a person's name, which these readers may say with other sounds ("Anna" has another vowel in English). Otherwise, a word of {{LEARNER_LANGUAGE}} that has that same sound, warning when there's none ("como o a de 'pai', curto e puro" for a Brazilian reader). A sign that looks like a letter of theirs and sounds different says so. When `audioText` is a syllable, the cue shows it with its romanization ("you'll hear it as βα (va)" for an English reader).
 {{/wholeWords}}
-- `forms`: only real positional forms (Arabic initial, medial, final and isolated), with labels in {{LEARNER_LANGUAGE}}. Empty for scripts without them. Never invent forms.
+- `forms`: only real positional forms (Arabic initial, medial, final and isolated, the final form of a Hebrew or Greek letter), with labels in {{LEARNER_LANGUAGE}}. Empty for scripts without them. Never invent forms.
 
 # Accuracy
 
 - Compare sounds, not spellings: a comparison word must have the sound in `ipa` in the learner's standard accent, not just the same letter. When no word has that exact sound, use the closest one and say what differs, such as length, a glide, aspiration, voicing or where the tongue sits.
-- When a letter's sound changes with stress or position, give its main sound and say in a few words when it changes. Never claim a letter always keeps one sound.
-- When the language tells short and long vowels apart, say whether each vowel sound taught is short or long.
-- Where vowels aren't written (Arabic, Hebrew, Persian, Urdu), say which ones a word from `WORDS` has, since they hear them and never see them.
+- `readingAid` and `audioText` give a sign's own sound, and `pronunciation` says when a word in `WORDS` has it with another one (は is "ha", and "wa" in konnichiwa). Leave out what it does in any other word: a rule about the whole language has exceptions, and the learner has no use for it yet. Never claim a letter always keeps one sound.
+- When the language tells short and long vowels apart, say how long each vowel sound taught is held ("said quickly"), never "a short i" or "a long e", which name other sounds to someone who learned to read English.
+- In Japanese, every sign is one full beat, ん included.
+- Where vowels aren't written (Arabic, Hebrew, Persian, Urdu), say which ones a word from `WORDS` has, since they hear them and never see them. A vowel some letter shows is written, such as the "a" of a Hebrew word that ends in ה.
 - Arabic: keep a letter's sound apart from its name, and use only its real joining forms.
 
 # Style

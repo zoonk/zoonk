@@ -56,6 +56,7 @@ function fix(problems: { problem: string; screen: number | null }[]) {
     lesson: published,
     problems: problems.map((problem) => ({ ...problem, source: "review" as const })),
     targetLanguage: "ru",
+    words: [],
   });
 }
 

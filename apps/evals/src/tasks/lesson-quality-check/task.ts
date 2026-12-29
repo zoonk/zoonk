@@ -29,10 +29,11 @@ function reviewReadingLesson({
   alphabet,
   learnerLanguage,
   targetLanguage,
+  words,
   ...options
 }: AlphabetCheckInput & ModelOptions) {
   return checkLessonQuality({
-    ...toReadingLessonCheck({ learnerLanguage, lesson: alphabet, targetLanguage }),
+    ...toReadingLessonCheck({ learnerLanguage, lesson: alphabet, targetLanguage, words }),
     country: null,
     ...options,
     writerModel: ALPHABET_WRITER_MODEL,
