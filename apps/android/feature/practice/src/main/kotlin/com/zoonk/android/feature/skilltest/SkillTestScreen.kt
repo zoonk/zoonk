@@ -347,7 +347,11 @@ private fun Writing(
             val field = rememberTextFieldState(text)
             field.ObserveEdits(test::write)
             val counted =
-                pluralStringResource(R.plurals.skilltest_word_count, needed, formatNumber(count.toDouble(), currentLocale()), needed)
+                if (isWritten) {
+                    pluralStringResource(R.plurals.skilltest_words, count, count)
+                } else {
+                    pluralStringResource(R.plurals.skilltest_word_count, needed, formatNumber(count.toDouble(), currentLocale()), needed)
+                }
             val answer = stringResource(R.string.skilltest_your_answer)
             // Most of the page is theirs to write on, however much of it the keyboard leaves.
             val room = ((LocalStepViewHeight.current ?: 0.dp) * WRITING_SHARE).coerceAtLeast(WRITING_HEIGHT)
