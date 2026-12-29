@@ -7,6 +7,7 @@ import {
   FoldChevron,
 } from "@zoonk/ui/components/collapsible";
 import { Drawer, DrawerContent, DrawerPopup, DrawerTitle } from "@zoonk/ui/components/drawer";
+import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import { BookOpenIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -144,6 +145,7 @@ function ChapterRow({ chapter, links }: { chapter: PlanChapter; links: StagesLin
         trigger={<button className={LIST_ROW_INTERACTIVE_CLASS} type="button" />}
       >
         <ChapterContent chapter={chapter} />
+        <RowChevron />
       </FarTopicSheet>
     );
   }
