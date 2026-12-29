@@ -62,6 +62,25 @@ function standsApart({ line, phrase }: { line: string; phrase: string }): boolea
   return splitPhrases(phrase).every((part) => parts.includes(part));
 }
 
+/** A card that means what an earlier one does, for the writer to spend on something new. */
+export function listTaughtAgainProblems({ content, place }: WordingParams): string[] {
+  const earlier = new Map(
+    (place.chapterWording ?? [])
+      .filter(({ text }) => place.chapterWords?.includes(text))
+      .map(({ text, translation }) => [toTokens(translation).join(" "), text]),
+  );
+
+  return hasOneWording(place)
+    ? content.words.flatMap(({ translation, word }) => {
+        const known = earlier.get(toTokens(translation).join(" "));
+
+        return known
+          ? `“${word}” is a new card for “${translation}”, which the learner already says as “${known}”. Fix: say “${known}” in its place, and teach something they can't say yet or nothing. When the two aren't the same thing, the card's meaning says what tells them apart.`
+          : [];
+      })
+    : [];
+}
+
 /**
  * Lines whose translation gives a taught phrase another meaning than its card, for the writer to
  * settle.

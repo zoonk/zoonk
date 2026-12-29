@@ -26,7 +26,7 @@ import {
 import { listLessonScriptProblems } from "./_utils/lesson-script";
 import { listRepeatedTurnProblems } from "./_utils/repeated-turns";
 import { listRespelledLines } from "./_utils/tile-romanizations";
-import { listWordingProblems } from "./_utils/wording-problems";
+import { listTaughtAgainProblems, listWordingProblems } from "./_utils/wording-problems";
 import {
   type LanguageLessonDraft,
   cleanWrittenLanguageLesson,
@@ -102,6 +102,7 @@ function findShapeProblems({ inputs, lesson }: LanguageLessonDraft): LessonProbl
     ),
     ...listNameProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
     ...listWordingProblems({ content: lesson, place: readLessonPlace(inputs) }),
+    ...listTaughtAgainProblems({ content: lesson, place: readLessonPlace(inputs) }),
     ...listLongCueProblems(lesson),
     ...listLongLineProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
     ...listTheirLongLineProblems({ content: lesson, inputs: readLessonPlace(inputs) }),

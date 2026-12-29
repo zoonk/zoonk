@@ -17,7 +17,7 @@ Here the learner reads the app in {{TARGET_LANGUAGE}} itself, the language they'
 {{/first}}
 {{#teaches}}
 - `LAST_LESSON_WORDS`: what the lesson just before this one in the chapter taught, or `none`. A word met once is forgotten by tomorrow, so they come back in this lesson's lines, all but one that has no place in this scene ("I'm Ana", to someone who already knows her).
-- `CHAPTER_WORDS`: what the chapter's earlier lessons taught, or `none`. At least 3 of them come back too, the ones that fit. Never teach any of these again unless this meaning has a different reading, nor a piece of one ("감사합니다" after "잘 지내요. 감사합니다"), nor another way to say what one of them says ("Dank u wel" after "Goed, bedankt"): a learner who can already say it gets nothing from the card. When `LESSON_CAN_DO` names it, a line uses it as it was taught, and the cards go to what they can't say yet.
+- `CHAPTER_WORDS`: what the chapter's earlier lessons taught, or `none`. At least 3 of them come back too, the ones that fit. Never teach any of these again unless this meaning has a different reading, nor a piece of one ("감사합니다" after "잘 지내요. 감사합니다"), nor another way to say what one of them says ("muchas gracias" after "gracias"): a learner who can already say it gets nothing from the card. When `LESSON_CAN_DO` names it, a line uses it as it was taught, and the cards go to what they can't say yet.
 {{/teaches}}
 {{#scene}}
 - `CHAPTER_WORDS` and `CHAPTER_LINES`: everything the chapter taught and the lines it showed. This lesson is made of them.
