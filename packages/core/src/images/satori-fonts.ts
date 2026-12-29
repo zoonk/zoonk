@@ -28,15 +28,6 @@ const [regular, medium, title, latin, latinTitle, japanese, japaneseTitle, korea
     readFile(join(process.cwd(), "../../packages/core/src/images/satori-fonts/NotoSansKR-640.ttf")),
   ]);
 
-/** Asked for 500, Satori takes the bold cut over the regular one, so the regular one answers for both. */
-function getFallbackFonts(name: string, cuts: { regular: Buffer; title: Buffer }): SatoriFont[] {
-  return [
-    { data: cuts.regular, name, style: "normal", weight: 400 },
-    { data: cuts.regular, name, style: "normal", weight: 500 },
-    { data: cuts.title, name, style: "normal", weight: SATORI_TITLE_WEIGHT },
-  ];
-}
-
 /**
  * Every picture `next/og` draws takes these: it downloads any letter it has no font for, and when
  * that fails it draws the picture without the letter and without an error.
@@ -45,7 +36,10 @@ export const satoriFonts: SatoriFont[] = [
   { data: regular, name: "Geist", style: "normal", weight: 400 },
   { data: medium, name: "Geist", style: "normal", weight: 500 },
   { data: title, name: "Geist", style: "normal", weight: SATORI_TITLE_WEIGHT },
-  ...getFallbackFonts("Noto Sans", { regular: latin, title: latinTitle }),
-  ...getFallbackFonts("Noto Sans JP", { regular: japanese, title: japaneseTitle }),
-  ...getFallbackFonts("Noto Sans KR", { regular: korean, title: koreanTitle }),
+  { data: latin, name: "Noto Sans", style: "normal", weight: 400 },
+  { data: latinTitle, name: "Noto Sans", style: "normal", weight: SATORI_TITLE_WEIGHT },
+  { data: japanese, name: "Noto Sans JP", style: "normal", weight: 400 },
+  { data: japaneseTitle, name: "Noto Sans JP", style: "normal", weight: SATORI_TITLE_WEIGHT },
+  { data: korean, name: "Noto Sans KR", style: "normal", weight: 400 },
+  { data: koreanTitle, name: "Noto Sans KR", style: "normal", weight: SATORI_TITLE_WEIGHT },
 ];
