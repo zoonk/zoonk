@@ -1,0 +1,317 @@
+import SwiftUI
+
+struct StudyRoad {
+  enum Place: Hashable {
+    case stage(Int)
+    case closer(Int)
+    case flag
+  }
+
+  struct Mark: Identifiable {
+    let id: Place
+    let title: String
+    var call = false
+    var done = false
+
+    var name: String {
+      switch id {
+      case .stage(let number):
+        [PathStage.name(number), title].filter { !$0.isEmpty }.joined(separator: ", ")
+      case .closer(let number):
+        [PathStage.name(number), call ? LearnKind.conversation.name : LearnKind.challenge.name]
+          .joined(separator: ", ")
+      case .flag: title
+      }
+    }
+  }
+
+  let marks: [Mark]
+  let current: Place
+  let buddy: BuddyLook
+  var days: String?
+  var continues = false
+}
+
+struct StageRoad: View {
+  let road: StudyRoad
+  var selected: Int?
+  var open: ((StudyRoad.Place) -> Void)?
+  var arrival: Arrival?
+
+  private var selection: StudyRoad.Place? {
+    let place = selected.map(StudyRoad.Place.stage)
+    return place == road.current ? nil : place
+  }
+
+  struct Arrival {
+    let from: Int
+    let progress: Double
+  }
+
+  @Environment(\.colorSchemeContrast) private var contrast
+  @Environment(\.dynamicTypeSize) private var size
+  @ScaledMetric(relativeTo: .callout) private var diameter: CGFloat = 44
+
+  private var side: CGFloat { min(58, max(44, diameter)) }
+  private var buddyHeight: CGFloat { arrival == nil ? 84 : 144 }
+  private var axis: CGFloat {
+    let ink = BuddyArt(look: road.buddy, crop: .ink).viewBox
+    return max(100, ink.height * buddyHeight / 120 + side / 2 + (arrival == nil ? 8 : 44))
+  }
+
+  var body: some View {
+    GeometryReader { proxy in
+      let layout = RoadLayout(
+        width: proxy.size.width, side: side, road: road, selected: selection, arrival: arrival)
+
+      ZStack(alignment: .topLeading) {
+        line(layout)
+        ForEach(road.marks.indices, id: \.self) { index in
+          let mark = road.marks[index]
+          let x = layout.x(index)
+          if mark.id != .flag, x >= side / 2, x <= layout.last {
+            target(mark, here: layout.here == mark.id) {
+              RoadMark(
+                mark: mark, side: side, here: layout.here == mark.id,
+                selected: selection == mark.id,
+                done: mark.done && layout.here != mark.id)
+            }
+            .opacity(
+              arrival == nil || arrival?.progress == 1 || layout.here == mark.id
+                ? 1 : min(1, min(x - side / 2, layout.last - x) / 8)
+            )
+            .position(x: x, y: axis)
+          }
+        }
+        if let flag = road.marks.last, flag.id == .flag {
+          target(flag, here: road.current == .flag) {
+            Image(systemName: "flag")
+              .resizable().scaledToFit()
+              .frame(width: side / 2, height: side / 2)
+              .foregroundStyle(Color(.foreground))
+          }
+          .position(x: layout.flag, y: axis)
+        }
+        if let days = road.days {
+          Text(verbatim: days)
+            .typeStyle(.meta.weight(.semibold).monospacedDigit())
+            .padding(.horizontal, 8)
+            .frame(
+              width: min(layout.width, max(layout.width / 2, layout.flag + side / 2)),
+              alignment: .trailing
+            )
+            .offset(y: axis + side / 2)
+            .accessibilityHidden(true)
+        }
+        if let x = layout.buddy, x >= side / 2, x <= layout.width - side / 2 {
+          BuddyFigure(
+            look: road.buddy, height: buddyHeight,
+            expression: arrival == nil || arrival?.progress != 1 ? .happy : .cheer,
+            reaction: arrival != nil && arrival?.progress != 1 ? ActReaction(act: .cheer) : nil,
+            lift: layout.lift
+          )
+          .frame(width: 0, height: 0, alignment: .bottom)
+          .position(x: x, y: axis - layout.above)
+        }
+      }
+      .frame(width: layout.width, height: proxy.size.height, alignment: .topLeading)
+    }
+    .frame(height: axis + side / 2 + (road.days == nil ? 8 : TypeStyle.meta.rowHeight(size)))
+  }
+
+  @ViewBuilder private func target(
+    _ mark: StudyRoad.Mark, here: Bool, @ViewBuilder content: () -> some View
+  ) -> some View {
+    if let open {
+      Button {
+        open(mark.id)
+      } label: {
+        content()
+          .frame(width: side, height: side)
+          .contentShape(.rect)
+          .accessibilityHidden(true)
+      }
+      .buttonStyle(.plain)
+      .accessibilityLabel(Text(verbatim: mark.name))
+      .accessibilityValue(Text(verbatim: value(mark, here: here)))
+      .accessibilityRemoveTraits(selection == mark.id ? [] : .isSelected)
+      .accessibilityAddTraits(selection == mark.id ? .isSelected : [])
+    } else {
+      content()
+    }
+  }
+
+  private func value(_ mark: StudyRoad.Mark, here: Bool) -> String {
+    if here {
+      return String(
+        localized: "You are here", table: "Plan", comment: "Spoken on the learner's current phase")
+    }
+    if mark.id == .flag { return road.days ?? "" }
+    return mark.done
+      ? String(
+        localized: "Done", table: "Plan",
+        comment: "[completion-status] Spoken state of a lesson done")
+      : ""
+  }
+
+  private func line(_ layout: RoadLayout) -> some View {
+    let length = max(0, layout.end - layout.start)
+    return Rectangle()
+      .fill(.surface3)
+      .frame(width: length, height: 3)
+      .overlay(alignment: .leading) {
+        Rectangle()
+          .fill(.success)
+          .frame(width: min(length, max(0, layout.blue - layout.start)))
+      }
+      .mask(alignment: .leading) {
+        HStack(spacing: 0) {
+          if layout.start == 0 {
+            LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing)
+              .frame(width: min(length, 40))
+          }
+          Rectangle()
+        }
+      }
+      .overlay(alignment: .trailing) {
+        if layout.more {
+          HStack(spacing: 7) {
+            Circle().frame(width: 7, height: 7)
+            Circle().frame(width: 5, height: 5)
+            Circle().frame(width: 4, height: 4)
+          }
+          .foregroundStyle(Color.studyTrack(contrast))
+          .offset(x: 26)
+        }
+      }
+      .position(x: layout.start + length / 2, y: axis)
+      .accessibilityHidden(true)
+  }
+}
+
+private struct RoadLayout {
+  let width: CGFloat
+  let step: CGFloat
+  let origin: CGFloat
+  let gap: Int?
+  let space: CGFloat
+  let flag: CGFloat
+  let more: Bool
+  let last: CGFloat
+  let here: StudyRoad.Place
+  let buddy: CGFloat?
+  let lift: CGFloat
+  let above: CGFloat
+  let start: CGFloat
+  let blue: CGFloat
+  var end: CGFloat { flag - (more ? 42 : 8) }
+
+  init(
+    width: CGFloat, side: CGFloat, road: StudyRoad, selected: StudyRoad.Place?,
+    arrival: StageRoad.Arrival?
+  ) {
+    self.width = width
+    let marks = road.marks
+    let step = side + 22
+    self.step = step
+    let current = marks.firstIndex { $0.id == road.current }
+    let selectedIndex = marks.firstIndex { $0.id == selected }
+    let from = arrival.flatMap { arrival in marks.firstIndex { $0.id == .stage(arrival.from) } }
+    let progress = CGFloat(arrival?.progress ?? 1)
+    let gap: Int? = if case .closer = road.current { current } else { nil }
+    self.gap = gap
+    let focus = selectedIndex ?? current ?? 0
+    let space = gap == nil ? 0 : step * progress
+    self.space = space
+    let mid =
+      arrival == nil && selectedIndex == nil
+      ? min(width * 0.42, max(side / 2, width - step - side - 50)) : width / 2
+    let center = gap == focus ? min(mid, width - step - side - 58) : mid
+    let target = CGFloat(focus) * step + ((gap ?? focus) < focus ? space : 0)
+    let source = CGFloat(from ?? focus) * step
+    let origin = mid + (center - mid) * progress - (source + (target - source) * progress)
+    self.origin = origin
+    let finish = origin + CGFloat(marks.count - 1) * step + space
+    let edge = width - side / 2
+    more = road.continues || finish - step > edge - side
+    flag = more ? edge : min(edge, finish)
+    last = flag - (more ? 42 + side / 2 + 8 : side)
+    start = marks.first?.id == .stage(1) ? max(0, origin) : 0
+    here = if let from, progress < 1 { marks[from].id } else { road.current }
+    let position: CGFloat? = current.map {
+      origin + source + (CGFloat($0) * step - source) * progress
+    }
+    if road.current == .flag && progress == 1 {
+      buddy = more ? nil : flag
+    } else if let position, position <= last || arrival != nil {
+      buddy = position
+    } else {
+      buddy = nil
+    }
+    blue = position ?? (marks.first?.done == true ? width : 0)
+    lift = 32 * 4 * progress * (1 - progress)
+    above = side / 2 + 2 - (gap == nil ? 0 : (side / 2 + 3) * progress)
+  }
+
+  func x(_ index: Int) -> CGFloat {
+    origin + CGFloat(index) * step + (gap.map { index >= $0 } == true ? space : 0)
+  }
+}
+
+private struct RoadMark: View {
+  let mark: StudyRoad.Mark
+  let side: CGFloat
+  let here: Bool
+  let selected: Bool
+  let done: Bool
+
+  @Environment(\.colorSchemeContrast) private var contrast
+
+  var body: some View {
+    let diameter = here || selected ? side : side - 8
+    Group {
+      if case .stage(let number) = mark.id {
+        Group {
+          if done && !selected {
+            Image(systemName: "checkmark").font(.system(size: diameter * 0.43, weight: .bold))
+          } else {
+            Text(verbatim: String(number))
+              .typeStyle(
+                (here || selected ? TypeStyle.readoutTarget : .sectionTitle).monospacedDigit()
+              )
+              .lineLimit(1).minimumScaleFactor(0.3)
+              .padding(.horizontal, diameter * 0.14)
+          }
+        }
+        .foregroundStyle((here || done) && !selected ? .boxBackground : Color(.foreground))
+        .frame(width: diameter, height: diameter)
+        .background((here || done) && !selected ? Color.success : .boxBackground, in: .circle)
+        .overlay {
+          if selected || !(here || done) {
+            Circle().strokeBorder(
+              Color(.foreground).opacity(selected || contrast == .increased ? 1 : 0.3),
+              lineWidth: selected ? 2 : 1)
+          }
+        }
+      } else {
+        StudyCover.Art.activity(mark.call ? .conversation : .challenge)
+          .mark(side: diameter)
+          .opacity(done ? 0.4 : 1)
+          .frame(width: diameter + 4, height: diameter + 4)
+          .background(.boxBackground, in: .circle)
+      }
+    }
+    .background {
+      if here {
+        Circle().fill(halo).padding(-6)
+      }
+    }
+  }
+
+  private var halo: Color {
+    if case .closer = mark.id {
+      return mark.call ? LearnKind.conversation.color.opacity(0.25) : .trickster.opacity(0.22)
+    }
+    return .success.opacity(0.25)
+  }
+}

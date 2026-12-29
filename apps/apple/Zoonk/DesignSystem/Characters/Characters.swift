@@ -6,10 +6,12 @@ struct BuddyCharacter: View {
   var crop = BuddyArt.Crop.whole
   var reaction: ActReaction<BuddyAct>?
   var cue: ActCue<BuddyAct>?
+  var lift: CGFloat = 0
 
   var body: some View {
     CharacterActor(
-      art: BuddyArt(look: look, crop: crop), expression: expression ?? look.everydayExpression,
+      art: BuddyArt(look: look, crop: crop, lift: lift),
+      expression: expression ?? look.everydayExpression,
       reaction: reaction, cue: cue)
   }
 }
@@ -21,13 +23,16 @@ struct BuddyFigure: View {
   var height: CGFloat = 96
   var expression: BuddyExpression?
   var reaction: ActReaction<BuddyAct>?
+  var lift: CGFloat = 0
 
   var body: some View {
     let ink = BuddyArt(look: look, crop: .ink).viewBox
     let scale = height / BuddyArt(look: look).viewBox.height
 
-    BuddyCharacter(look: look, expression: expression, crop: .ink, reaction: reaction)
-      .frame(width: ink.width * scale, height: ink.height * scale)
+    BuddyCharacter(
+      look: look, expression: expression, crop: .ink, reaction: reaction, lift: lift / scale
+    )
+    .frame(width: ink.width * scale, height: ink.height * scale)
   }
 }
 

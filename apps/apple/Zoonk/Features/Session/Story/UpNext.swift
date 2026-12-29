@@ -292,3 +292,21 @@ extension GoalStop {
     }
   }
 }
+
+struct UpNextCover: View {
+  let cover: StudyCover
+  @ScaledMetric(relativeTo: .body) private var lineWidth = 320.0
+
+  var body: some View {
+    Stage(title: cover.title) {
+      cover.art.tile(height: 176, rounded: true, side: 128)
+        .frame(maxWidth: 256)
+    } readouts: {
+      Text(verbatim: cover.line)
+        .stageLabel()
+        .foregroundStyle(.mutedForeground)
+        .balancedLines()
+        .frame(maxWidth: lineWidth)
+    }
+  }
+}
