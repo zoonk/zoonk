@@ -2,18 +2,18 @@ package com.zoonk.android.feature.story
 
 import androidx.compose.runtime.Immutable
 import com.zoonk.android.feature.audio.SoundCue
+import com.zoonk.android.feature.home.StudiedDay
+import com.zoonk.android.feature.home.StudiedWeek
 import com.zoonk.android.feature.missions.current
 import com.zoonk.android.feature.missions.known
-import com.zoonk.android.feature.plan.PathStageView
-import com.zoonk.android.feature.plan.toView
 import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopStatus
 import com.zoonk.android.feature.session.stopStatus
 import com.zoonk.android.feature.session.toDayMission
 import com.zoonk.android.feature.session.toNextLevel
 import com.zoonk.android.feature.session.toStopKind
-import com.zoonk.android.feature.today.StudiedDay
-import com.zoonk.android.feature.today.StudiedWeek
+import com.zoonk.android.feature.stages.PathStageView
+import com.zoonk.android.feature.stages.toView
 import com.zoonk.android.ui.characters.BuddyGlasses
 import com.zoonk.android.ui.components.AnswerMark
 import com.zoonk.android.ui.components.Belt

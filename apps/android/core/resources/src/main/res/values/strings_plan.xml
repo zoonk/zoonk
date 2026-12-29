@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="plan_title">Plan</string>
+    <string name="plan_title">All stages</string>
     <string name="plan_day_is_here">The day is here</string>
     <plurals name="plan_days_left">
         <item quantity="one">%d day left</item>
@@ -475,4 +475,5 @@
     </plurals>
     <!-- Button on a row of the plan's "Skipped" fold: puts that lesson, chapter, subject or stage back in the plan. -->
     <string name="plan_add_back">Add back</string>
+    <string name="plan_details">Plan details</string>
 </resources>

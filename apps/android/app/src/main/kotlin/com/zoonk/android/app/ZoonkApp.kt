@@ -182,14 +182,14 @@ fun ZoonkApp(
     var shown by rememberSaveable(stateSaver = ShownLearner.Saver) { mutableStateOf(ShownLearner()) }
 
     // As main reloads its tabs when someone signs in: another learner's screens aren't theirs. Logging out closes the
-    // learner's screens there and then, on Today, a visitor's home in a frame with no tabs; an ended session keeps them
+    // learner's screens there and then, on Learn, a visitor's home in a frame with no tabs; an ended session keeps them
     // under its gate for the same learner's return.
     LaunchedEffect(session) {
         val current = session
         if (current is SessionState.SignedIn && shown.startsAnother(current)) navigator.popToRoots(keeping = AppRoute.Login)
         if (current is SessionState.SignedOut && !current.sessionEnded && shown.accountId != null) {
             navigator.popToRoots()
-            navigator.showRoot(AppTab.Today)
+            navigator.showRoot(AppTab.Learn)
         }
         shown = shown.after(current)
     }

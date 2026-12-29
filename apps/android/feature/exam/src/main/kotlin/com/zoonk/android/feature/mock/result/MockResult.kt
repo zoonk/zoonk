@@ -404,7 +404,7 @@ private fun MainAction(
 /** Main's `continueHref`: the session it was played in, else Today. */
 private fun AppNavigator.continueAfter(route: AppRoute.Mock) {
     if (route.sessionId == null) {
-        showRoot(AppTab.Today)
+        showRoot(AppTab.Learn)
     } else {
         closeTask()
         if (currentRoute !is AppRoute.Session) open(AppRoute.Session())

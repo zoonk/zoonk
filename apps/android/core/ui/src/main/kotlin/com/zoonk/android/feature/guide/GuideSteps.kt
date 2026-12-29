@@ -104,7 +104,7 @@ private fun GuideRow(
 ) {
     val state =
         when (step.mark) {
-            GuideMark.Done -> stringResource(R.string.today_step_done)
+            GuideMark.Done -> stringResource(R.string.learn_step_done)
             GuideMark.Current -> stringResource(R.string.onboarding_guide_now)
             GuideMark.Later, GuideMark.Todo -> null
         }

@@ -17,10 +17,10 @@ import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.focusSittingOf
 import com.zoonk.android.feature.onboarding.focusTestOf
 import com.zoonk.android.feature.onboarding.placementOf
-import com.zoonk.android.feature.plan.FakePlanApi
-import com.zoonk.android.feature.plan.PlanApi
-import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.session.decodeFixture
+import com.zoonk.android.feature.stages.FakePlanApi
+import com.zoonk.android.feature.stages.PlanApi
+import com.zoonk.android.feature.stages.PlanStore
 import com.zoonk.api.models.FocusTestFocus
 import com.zoonk.api.models.PathPlanChangeDecisionInput
 import com.zoonk.api.models.Placement

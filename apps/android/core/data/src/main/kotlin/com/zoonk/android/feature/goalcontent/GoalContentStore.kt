@@ -10,7 +10,7 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.perform
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.plan.PlanStore
+import com.zoonk.android.feature.stages.PlanStore
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.api.models.AreaPractice
 import com.zoonk.api.models.AreaPracticeInput
@@ -164,6 +164,6 @@ private val AreaPractice.route: AppRoute
         return when {
             block.kind != StudyBlock.Kind.LEARN -> AppRoute.QuestionBlock(sessionId = sessionId.toString(), blockId = block.id.toString())
             lessonId != null -> AppRoute.Lesson(lessonId = lessonId.toString(), sessionId = sessionId.toString())
-            else -> AppRoute.Today
+            else -> AppRoute.Learn
         }
     }

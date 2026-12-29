@@ -260,7 +260,7 @@ internal fun StartActions(
                     }
 
                     CourseContinue.Today -> {
-                        navigator.showRoot(AppTab.Today)
+                        navigator.showRoot(AppTab.Learn)
                     }
 
                     is CourseContinue.Switch -> {

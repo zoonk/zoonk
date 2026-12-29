@@ -64,10 +64,10 @@ import com.zoonk.android.feature.placementtest.TestTitle
 import com.zoonk.android.feature.placementtest.TestWaysOut
 import com.zoonk.android.feature.placementtest.closeTest
 import com.zoonk.android.feature.placementtest.rememberWaysOut
-import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.profile.profileQuestion
 import com.zoonk.android.feature.session.GoalStopStore
+import com.zoonk.android.feature.stages.PlanStore
 import com.zoonk.android.feature.wait.LessonOne
 import com.zoonk.android.feature.wait.TryLessons
 import com.zoonk.android.feature.wait.rememberGoalTries
@@ -139,7 +139,7 @@ fun GoalSetupScreen(
             app.plans,
             navigator,
             tries = rememberGoalTries(app, route.goalId, navigator::open),
-            prepareToday = { app.today.today.refresh() },
+            prepareLearn = { app.home.learn.refresh() },
             stops = app.goalStops,
             onReportPlacement = placementReport::open,
             onReportLevelTest = levelTestReport::open,
@@ -155,7 +155,7 @@ fun GoalSetupScreen(
     plans: PlanStore,
     navigator: AppNavigator,
     tries: TryLessons? = null,
-    prepareToday: suspend () -> Unit = {},
+    prepareLearn: suspend () -> Unit = {},
     stops: GoalStopStore? = null,
     onReportPlacement: () -> Unit = {},
     onReportLevelTest: () -> Unit = {},
@@ -207,7 +207,7 @@ fun GoalSetupScreen(
     if (openedRevealed == true) {
         LaunchedEffect(Unit) {
             navigator.closeSection()
-            navigator.showRoot(AppTab.Today)
+            navigator.showRoot(AppTab.Learn)
         }
     }
     if (view?.goal?.kind == PathGoal.Kind.EXPLAIN) {
@@ -226,7 +226,7 @@ fun GoalSetupScreen(
             if (pastCard) navigator.closeSection() else navigator.back()
         } else {
             if (exit == SetupExit.CloseTest) testing?.asking?.let { tracker.track(it.left) }
-            navigator.showRoot(AppTab.Today)
+            navigator.showRoot(AppTab.Learn)
         }
     }
     val waysOut = rememberWaysOut()
@@ -324,7 +324,7 @@ fun GoalSetupScreen(
                                         store,
                                         plans,
                                         navigator,
-                                        RevealDoors(prepareToday, stops),
+                                        RevealDoors(prepareLearn, stops),
                                         announce,
                                         run,
                                         lessonOne,
@@ -339,7 +339,7 @@ fun GoalSetupScreen(
                             is LoadState.Failed -> {
                                 SetupContent {
                                     if (shown.error == ApiError.NotFound) {
-                                        NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Today) })
+                                        NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Learn) })
                                     } else {
                                         LoadFailedMessage(onRetry = { vm.reload() })
                                     }
@@ -351,7 +351,7 @@ fun GoalSetupScreen(
                             }
 
                             LoadState.Empty -> {
-                                SetupContent { NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Today) }) }
+                                SetupContent { NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Learn) }) }
                             }
                         }
                     }

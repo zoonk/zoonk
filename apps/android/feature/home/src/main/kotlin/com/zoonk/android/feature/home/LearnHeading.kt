@@ -1,0 +1,82 @@
+package com.zoonk.android.feature.home
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import com.zoonk.android.ui.characters.BuddyExpression
+import com.zoonk.android.ui.characters.BuddyLook
+import com.zoonk.android.ui.characters.TitleBuddy
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.PageTitleRow
+import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.format.spaceAfterSentence
+
+/** The page's title, under the buddy where [buddy] is given, wearing [expression]. */
+@Composable
+internal fun LearnPageHeader(
+    title: String,
+    buddy: BuddyLook? = null,
+    expression: BuddyExpression? = null,
+) {
+    Column {
+        buddy?.let { TitleBuddy(it, expression ?: it.everydayExpression) }
+        PageTitleRow(title)
+    }
+}
+
+/** A status, so one that changes while the learner is here is announced. */
+@Composable
+internal fun LearnStatusLine(
+    @DrawableRes icon: Int?,
+    sentence: String,
+    clause: String?,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
+        HorizontalDivider()
+        ListRow(
+            modifier = Modifier.bleed(LIST_ITEM_INSET),
+            leading =
+                icon?.let { symbol ->
+                    {
+                        Icon(
+                            painterResource(symbol),
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
+            headline = {
+                val muted = MaterialTheme.colorScheme.onSurfaceVariant
+                Text(
+                    text =
+                        buildAnnotatedString {
+                            append(sentence)
+                            if (clause != null) {
+                                append(spaceAfterSentence(sentence))
+                                withStyle(SpanStyle(color = muted, fontWeight = FontWeight.Normal)) { append(clause) }
+                            }
+                        },
+                )
+            },
+        )
+        HorizontalDivider()
+    }
+}

@@ -25,7 +25,7 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.today.TodayRead
+import com.zoonk.android.feature.home.LearnRead
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -38,7 +38,7 @@ import kotlinx.coroutines.launch
 enum class StopSkipSurface(
     val value: String,
 ) {
-    Today("today"),
+    Learn("learn"),
     NextStop("nextStop"),
     Task("task"),
 }
@@ -58,9 +58,9 @@ class SkipUndo(
 ) {
     fun offer(stop: StopRef) {
         app.scope.launch {
-            val answer = app.snackbars.showForResult(R.string.today_lesson_skipped, R.string.plan_undo)
+            val answer = app.snackbars.showForResult(R.string.learn_lesson_skipped, R.string.plan_undo)
             if (answer != SnackbarResult.ActionPerformed) return@launch
-            if (app.plans.addBack(stop.goalId, stop.key) is MutationResult.Failed) app.snackbars.show(R.string.today_save_failed)
+            if (app.plans.addBack(stop.goalId, stop.key) is MutationResult.Failed) app.snackbars.show(R.string.learn_save_failed)
         }
     }
 }
@@ -135,7 +135,7 @@ fun StopSkipVisit(
     snackbars: AppSnackbars,
 ) {
     VisitOf(model.visit)
-    ActOn(model.failed) { snackbars.show(R.string.today_save_failed) }
+    ActOn(model.failed) { snackbars.show(R.string.learn_save_failed) }
     ActOn(model.undoable) { stop -> model.undo?.offer(stop) }
 }
 
@@ -154,18 +154,18 @@ fun studyBlockSkip(
     ActOn(model.skipped) { left ->
         val story = left.story
         if (story == null) {
-            navigator.showRoot(AppTab.Today)
+            navigator.showRoot(AppTab.Learn)
         } else {
             navigator.closeTask()
             navigator.open(story)
         }
     }
 
-    val today by app.today.today.collectShown()
-    val read = today.value as? TodayRead.Day
+    val today by app.home.learn.collectShown()
+    val read = today.value as? LearnRead.Day
     val stop = read?.next?.rows?.firstOrNull { it.canSkip && select(it) }
     if (!canSkip || stop == null) return StudyBlockSkipAction(busy = model.busy)
-    val ref = stop.ref(read.today.goal.id)
+    val ref = stop.ref(read.learn.goal.id)
     return StudyBlockSkipAction(model.busy, stop.kind.skipNoun) { model.skip(ref, stop.kind, StopSkipSurface.Task) }
 }
 
@@ -208,7 +208,7 @@ fun TaskBlockMenu(
             ) {
                 stringResource(R.string.feedback_more)
             } else {
-                stringResource(R.string.today_step_more_options, stopTitle(stop))
+                stringResource(R.string.learn_step_more_options, stopTitle(stop))
             }
     StudyBlockOptions(description, enabled = !action.busy) { close ->
         other?.invoke(close)

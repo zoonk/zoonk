@@ -9,7 +9,7 @@
     <string name="missions_something_new">Do a new lesson</string>
     <!-- %1$s is a chapter's title. -->
     <string name="missions_finish_chapter_named">Finish “%1$s”</string>
-    <string name="missions_finish_chapter">Finish the chapter</string>
+    <string name="missions_finish_chapter">Finish the stage</string>
     <string name="missions_rematch">Rematch the Trickster</string>
     <!-- [label] Name of the mission to beat the Trickster. -->
     <string name="missions_challenge">Beat the Trickster</string>
@@ -27,7 +27,7 @@
     <!-- What TalkBack says a tap on a mission does: "Double tap to go to today's review". -->
     <string name="missions_open_review">Go to today’s review</string>
     <string name="missions_open_new_lesson">Go to today’s new lesson</string>
-    <string name="missions_open_chapter">Go to the chapter’s next lesson</string>
+    <string name="missions_open_chapter">Go to the stage’s next lesson</string>
     <string name="missions_open_challenge">Go to the Trickster</string>
     <string name="missions_open_mock_chooser">Choose a mock exam</string>
     <string name="missions_open_mock">Go to today’s mock</string>

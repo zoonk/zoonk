@@ -64,8 +64,8 @@ import com.zoonk.android.feature.feedback.ReportProblemItem
 import com.zoonk.android.feature.feedback.ReportProblemMenu
 import com.zoonk.android.feature.feedback.rememberReportProblem
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
+import com.zoonk.android.feature.home.LearnRead
 import com.zoonk.android.feature.missions.celebrate
-import com.zoonk.android.feature.plan.planGoal
 import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.player.leaveTaskFor
 import com.zoonk.android.feature.practice.RunColumn
@@ -79,10 +79,10 @@ import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StudyBlockSkipAction
 import com.zoonk.android.feature.session.TaskBlockMenu
 import com.zoonk.android.feature.session.studyBlockSkip
+import com.zoonk.android.feature.stages.planGoal
 import com.zoonk.android.feature.story.StoryKeys
 import com.zoonk.android.feature.subscription.GateWords
 import com.zoonk.android.feature.subscription.LogInAction
-import com.zoonk.android.feature.today.TodayRead
 import com.zoonk.android.feature.writing.WritingTaskName
 import com.zoonk.android.feature.writing.toName
 import com.zoonk.android.feature.writing.writingTaskTitle
@@ -206,13 +206,13 @@ private fun WritingDayStart(
     app: AppContainer,
     navigator: AppNavigator,
 ) {
-    val resource = app.today.today
+    val resource = app.home.learn
     val day by resource.collectShown()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val close = navigator::closeTask
     when (val read = day) {
         is LoadState.Loaded -> {
-            val next = (read.value as? TodayRead.Day)?.next
+            val next = (read.value as? LearnRead.Day)?.next
             val stop = next?.rows?.firstOrNull { it.blockId == blockId && it.kind == StopKind.Essay }
             if (stop == null) {
                 WritingRemoved(onClose = close)
@@ -810,7 +810,7 @@ internal fun WritingResultScreen(
     onReportSaveFailure: () -> Unit,
 ) {
     val grade = remember(latest.grade) { latest.grade.toGrade() }
-    val exit = { navigator.showRoot(AppTab.Today) }
+    val exit = { navigator.showRoot(AppTab.Learn) }
     val skipped = essay.status == Essay.Status.SKIPPED
     val rewriteNow = !skipped && (grade?.turnedBack == true || ui.unsent != null)
     val first =
@@ -1000,7 +1000,7 @@ private fun SkippedEssay(
         bottomBar = {
             TaskActionBar {
                 TaskActions { width ->
-                    Button(onClick = { navigator.showRoot(AppTab.Today) }, modifier = width) {
+                    Button(onClick = { navigator.showRoot(AppTab.Learn) }, modifier = width) {
                         Text(stringResource(R.string.essay_back_to_today))
                     }
                 }

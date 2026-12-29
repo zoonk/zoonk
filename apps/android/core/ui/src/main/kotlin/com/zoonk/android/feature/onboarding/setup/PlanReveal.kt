@@ -35,14 +35,11 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.home.StopRow
+import com.zoonk.android.feature.home.StopRows
 import com.zoonk.android.feature.missions.celebrate
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
-import com.zoonk.android.feature.plan.PLAN_REBUILD_REFRESH
-import com.zoonk.android.feature.plan.PathStageList
-import com.zoonk.android.feature.plan.PlanStore
-import com.zoonk.android.feature.plan.WhileShown
-import com.zoonk.android.feature.plan.planGoal
 import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.GoalStopStore
 import com.zoonk.android.feature.session.PathStop
@@ -52,8 +49,11 @@ import com.zoonk.android.feature.session.StopStatus
 import com.zoonk.android.feature.session.lineStop
 import com.zoonk.android.feature.session.ref
 import com.zoonk.android.feature.session.setProgressWords
-import com.zoonk.android.feature.today.StopRow
-import com.zoonk.android.feature.today.StopRows
+import com.zoonk.android.feature.stages.PLAN_REBUILD_REFRESH
+import com.zoonk.android.feature.stages.PathStageList
+import com.zoonk.android.feature.stages.PlanStore
+import com.zoonk.android.feature.stages.WhileShown
+import com.zoonk.android.feature.stages.planGoal
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
@@ -91,7 +91,7 @@ internal data class Revealed(
  * sets, whose first stop Start opens. Without [stops] the reveal has no first set and Start leads to Today.
  */
 class RevealDoors(
-    val prepareToday: suspend () -> Unit = {},
+    val prepareLearn: suspend () -> Unit = {},
     val stops: GoalStopStore? = null,
 )
 
@@ -169,7 +169,7 @@ class RevealViewModel internal constructor(
     ) {
         val stops = doors.stops
         if (stop == null || stops == null) {
-            doors.prepareToday()
+            doors.prepareLearn()
             revealed.send(started, Revealed(missions = missions))
             return
         }
@@ -177,7 +177,7 @@ class RevealViewModel internal constructor(
             is MutationResult.Done -> {
                 // A stop that changed shows the set it's in now, for the next press.
                 (result.value as? StopStart.Open)?.let {
-                    doors.prepareToday()
+                    doors.prepareLearn()
                     revealed.send(started, Revealed(it.route, missions))
                 }
             }
@@ -215,7 +215,7 @@ internal fun leadToRevealed(
     revealed: Revealed,
 ) {
     navigator.closeSection()
-    navigator.open(AppRoute.Today)
+    navigator.open(AppRoute.Learn)
     revealed.step?.let(navigator::open)
     // A mission the reveal finished plays first; its Continue uncovers the stop Start opened.
     navigator.celebrate(revealed.missions)
@@ -467,7 +467,7 @@ fun RevealShown.barNote(): (@Composable () -> Unit)? =
 @Composable
 private fun RevealFailureLine(failure: RevealFailure) {
     Text(
-        stringResource(if (failure == RevealFailure.Save) R.string.onboarding_save_failed else R.string.today_step_open_failed),
+        stringResource(if (failure == RevealFailure.Save) R.string.onboarding_save_failed else R.string.learn_step_open_failed),
         color = MaterialTheme.colorScheme.error,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
     )
@@ -492,7 +492,7 @@ fun rememberTabReveal(
     val summary by app.learnerSummary.summary.collectShown()
     return rememberReveal(
         app.onboarding,
-        RevealDoors({ app.today.today.refresh() }, app.goalStops),
+        RevealDoors({ app.home.learn.refresh() }, app.goalStops),
         navigator,
         key = "reveal-${summary.value?.planGoal?.id}",
     )

@@ -191,7 +191,7 @@ internal fun BlockFinished(
             action = stringResource(R.string.practice_continue),
             saving = true,
             onClose = onClose,
-            headerTitle = stringResource(R.string.navigation_today),
+            headerTitle = stringResource(R.string.navigation_learn),
         ) {}
         return
     }

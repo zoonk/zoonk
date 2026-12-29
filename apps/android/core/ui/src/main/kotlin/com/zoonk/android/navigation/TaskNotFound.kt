@@ -9,6 +9,6 @@ import com.zoonk.android.ui.scaffold.TaskScaffold
 @Composable
 fun TaskNotFound(navigator: AppNavigator) {
     TaskScaffold(onClose = navigator::closeTask) { padding ->
-        NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Today) }, Modifier.padding(padding))
+        NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Learn) }, Modifier.padding(padding))
     }
 }

@@ -16,8 +16,11 @@ class AppLinkTest {
 
     private val mainPages: List<Pair<String, AppRoute>> =
         listOf(
-            "/" to AppRoute.Today,
-            "/today" to AppRoute.Today,
+            "/" to AppRoute.Learn,
+            "/today" to AppRoute.Learn,
+            "/learn" to AppRoute.Learn,
+            "/pt/learn?stage=710" to AppRoute.Stage(710),
+            "/practice" to AppRoute.Practice,
             "/plan" to AppRoute.Plan(),
             "/plan?focus=choose" to AppRoute.Plan(focus = "choose"),
             "/plan?focus=choose&goal=goal-1" to AppRoute.Plan(focus = "choose", focusGoalId = "goal-1"),
@@ -165,7 +168,7 @@ class AppLinkTest {
     fun dropsMainsLanguagePrefix() {
         listOf("de", "en", "es", "fr", "it", "ja", "ko", "pl", "pt", "tr").forEach { language ->
             assertEquals(AppRoute.PlanLink("plan-1"), AppLink.parse("https://zoonk.com/$language/plan-link/plan-1"))
-            assertEquals(AppRoute.Today, AppLink.parse("https://zoonk.com/$language"))
+            assertEquals(AppRoute.Learn, AppLink.parse("https://zoonk.com/$language"))
             assertEquals(AppRoute.Subject("history"), AppLink.parse("/$language/plan/history"))
         }
 
@@ -191,7 +194,8 @@ class AppLinkTest {
         assertEquals(AppRoute.Buddy(ask = "a + b"), AppLink.parse("/buddy?ask=a+%2B+b"))
         assertEquals(AppRoute.Exam(), AppLink.parse("/exam#notice"))
         assertEquals(AppRoute.Exam(), AppLink.parse("/exam/"))
-        assertEquals(AppRoute.Exam(speaking = true), AppLink.parse("/exam?section=speaking"))
+        assertEquals(AppRoute.Exam(AppRoute.Exam.Section.Result), AppLink.parse("/exam?section=result"))
+        assertEquals(AppRoute.Exam(AppRoute.Exam.Section.Speaking), AppLink.parse("/exam?section=speaking"))
     }
 
     @Test

@@ -40,9 +40,9 @@ import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.ReportProblemMenu
 import com.zoonk.android.feature.mock.MockEntryButton
 import com.zoonk.android.feature.mock.mockEntryRoute
-import com.zoonk.android.feature.plan.planGoal
 import com.zoonk.android.feature.speaking.SpeakingMockCard
 import com.zoonk.android.feature.speaking.SpeakingPaperSection
+import com.zoonk.android.feature.stages.planGoal
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
@@ -66,13 +66,13 @@ import java.util.UUID
 fun ExamScreen(
     app: AppContainer,
     navigator: AppNavigator,
-    opensAtSpeaking: Boolean = false,
+    section: AppRoute.Exam.Section? = null,
 ) {
     val summary by app.learnerSummary.summary.collectShown()
     val goalId = summary.value?.planGoal?.id
 
     if (goalId != null) {
-        key(goalId) { GoalExam(goalId, app, navigator, opensAtSpeaking = opensAtSpeaking) }
+        key(goalId) { GoalExam(goalId, app, navigator, section = section) }
         return
     }
 
@@ -81,7 +81,7 @@ fun ExamScreen(
         when {
             summary is LoadState.Failed -> LoadFailedMessage(onRetry = { scope.launch { app.learnerSummary.summary.refresh() } })
             summary.value == null -> PageLoading()
-            else -> NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Today) })
+            else -> NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Learn) })
         }
     }
 }
@@ -91,7 +91,7 @@ internal fun GoalExam(
     goalId: UUID,
     app: AppContainer,
     navigator: AppNavigator,
-    opensAtSpeaking: Boolean = false,
+    section: AppRoute.Exam.Section? = null,
 ) {
     val exam = app.exams.exam[goalId]
     val mocks = app.mocks.options[goalId]
@@ -105,12 +105,17 @@ internal fun GoalExam(
     TrackBarEdge(listState)
     val refresh: () -> Unit = { listOf(exam, mocks).forEach { scope.launch { it.refresh() } } }
     val loaded = state.value
-    // Main's `?section=speaking`: once, as the exam first shows, its Speaking section is at the top.
-    var landed by rememberSaveable { mutableStateOf(!opensAtSpeaking) }
+    var landed by rememberSaveable { mutableStateOf(section == null) }
     LaunchedEffect(loaded != null) {
         if (landed || loaded == null) return@LaunchedEffect
         landed = true
-        speakingItem(loaded)?.let { listState.scrollToItem(it) }
+        val target =
+            when (section) {
+                AppRoute.Exam.Section.Speaking -> ExamSection.Speaking
+                AppRoute.Exam.Section.Result -> ExamSection.Result
+                null -> return@LaunchedEffect
+            }
+        examSections(loaded).indexOf(target).takeIf { it >= 0 }?.let { listState.scrollToItem(it + 1) }
     }
 
     val runningId =
@@ -146,7 +151,7 @@ internal fun GoalExam(
 
                 current is LoadState.Failed || current is LoadState.Empty -> {
                     NotFoundMessage(
-                        onGoHome = { navigator.showRoot(AppTab.Today) },
+                        onGoHome = { navigator.showRoot(AppTab.Learn) },
                     )
                 }
 
@@ -234,7 +239,6 @@ private fun examSections(exam: ExamView): List<ExamSection> =
     }
 
 /** The Speaking section's item, after the hero; null when the exam has none. */
-private fun speakingItem(exam: ExamView): Int? = examSections(exam).indexOf(ExamSection.Speaking).takeIf { it >= 0 }?.plus(1)
 
 private fun LazyListScope.examSections(
     exam: ExamView,

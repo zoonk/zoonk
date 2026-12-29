@@ -307,7 +307,7 @@ private fun ReadyNow(
 
             is ReadyAlternative.ReadyAlternativeReviewValue -> {
                 val skills = alternative.value.dueSkills.toInt()
-                pluralStringResource(R.plurals.player_review_ideas, skills, count(skills)) to { exits.replace(AppRoute.Today) }
+                pluralStringResource(R.plurals.player_review_ideas, skills, count(skills)) to { exits.replace(AppRoute.Learn) }
             }
         }
 

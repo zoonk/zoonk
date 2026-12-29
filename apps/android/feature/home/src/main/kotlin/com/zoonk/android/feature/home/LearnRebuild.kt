@@ -1,0 +1,66 @@
+package com.zoonk.android.feature.home
+
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.zoonk.android.R
+import com.zoonk.android.feature.stages.StoppedRebuildAction
+import com.zoonk.android.feature.stages.shown
+import com.zoonk.android.feature.stages.stoppedMark
+import com.zoonk.android.feature.stages.stoppedTint
+import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.NoticeListRow
+import com.zoonk.android.ui.components.PlaceMark
+import com.zoonk.android.ui.components.bleed
+
+/**
+ * Main's `LearnRebuild`: new lessons the learner asked for, as one row in the offer's slot until they're in: being
+ * written, or stopped with its way on (Try again, or an account for a guest). Plan says the same in the same words.
+ */
+@Composable
+internal fun LearnRebuildRow(state: LearnNoticeState) {
+    val viewModel = state.viewModel
+    val rebuild =
+        state.read.learn.rebuild
+            ?.shown ?: return
+    val retry = viewModel.rebuildRetry(state.read)
+
+    NoticeListRow(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { rowModifier ->
+        ListRow(
+            headline = { Text(stringResource(rebuild.title)) },
+            modifier = rowModifier.bleed(LIST_ITEM_INSET),
+            // The way on is a line of its own under the words, as Plan's notice has it, and counts as one of the row's
+            // lines: beside a title and a line its mark sits on the title's, beside a guest's lone title it's centered.
+            supporting = {
+                val line = if (rebuild.stopped && retry == RebuildRetryPhase.Failed) R.string.suggestion_save_failed else rebuild.body
+                line?.let { Text(stringResource(it)) }
+                if (rebuild.stopped) {
+                    StoppedRebuildAction(
+                        rebuild,
+                        retrying = retry == RebuildRetryPhase.Pending,
+                        onRetry = { viewModel.retryRebuild(state.read) },
+                        onCreateAccount = { state.navigate(AppRoute.Login) },
+                    )
+                }
+            },
+            leading = {
+                if (rebuild.stopped) {
+                    PlaceMark(rebuild.stoppedMark, tint = rebuild.stoppedTint(MaterialTheme.colorScheme.onSurfaceVariant))
+                } else {
+                    CircularProgressIndicator(Modifier.size(20.dp).semantics { hideFromAccessibility() }, strokeWidth = 2.dp)
+                }
+            },
+        )
+    }
+}

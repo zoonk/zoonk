@@ -31,14 +31,16 @@ fun MissionsRow(
     buddy: BuddyLook,
     modifier: Modifier = Modifier,
     opened: MutableState<Boolean> = rememberSaveable { mutableStateOf(false) },
+    next: String? = null,
     content: @Composable ColumnScope.(close: () -> Unit) -> Unit,
 ) {
-    val title = stringResource(R.string.today_missions_row)
+    val title = stringResource(R.string.learn_missions_row)
     SheetRow(
         title = title,
         row = { open ->
             ListRow(
                 headline = { Text(title) },
+                supporting = next?.let { { Text(it) } },
                 modifier = modifier,
                 onClick = open,
                 leadingIsGlyph = false,

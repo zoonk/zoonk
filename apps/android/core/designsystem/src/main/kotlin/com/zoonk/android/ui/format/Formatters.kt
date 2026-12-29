@@ -14,7 +14,7 @@ import android.icu.util.ULocale
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalConfiguration
-import com.zoonk.android.feature.plan.isInAnotherYear
+import com.zoonk.android.feature.stages.isInAnotherYear
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId

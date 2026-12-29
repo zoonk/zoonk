@@ -152,14 +152,14 @@ fun ChallengeScreen(
 
         is LoadState.Failed -> {
             if (read.error == ApiError.NotFound) {
-                ToToday(navigator)
+                ToLearn(navigator)
             } else {
                 RunLoadFailed(navigator::closeTask, onRetry = { scope.launch { app.challenges.challenges[ui.planItemId].refresh() } })
             }
         }
 
         LoadState.Empty -> {
-            ToToday(navigator)
+            ToLearn(navigator)
         }
 
         else -> {
@@ -170,8 +170,8 @@ fun ChallengeScreen(
 
 /** As main does, a challenge that isn't there, like one a move replaced, opens Today. */
 @Composable
-private fun ToToday(navigator: AppNavigator) {
-    LaunchedEffect(Unit) { navigator.showRoot(AppTab.Today) }
+private fun ToLearn(navigator: AppNavigator) {
+    LaunchedEffect(Unit) { navigator.showRoot(AppTab.Learn) }
     RunLoading(navigator::closeTask)
 }
 

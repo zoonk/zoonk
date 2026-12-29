@@ -17,9 +17,9 @@ import com.zoonk.android.feature.onboarding.setup.item
 import com.zoonk.android.feature.onboarding.setup.refreshed
 import com.zoonk.android.feature.placementtest.AskedStart
 import com.zoonk.android.feature.placementtest.TestVisit
-import com.zoonk.android.feature.plan.PlanStore
 import com.zoonk.android.feature.questions.Answer
 import com.zoonk.android.feature.questions.tap
+import com.zoonk.android.feature.stages.PlanStore
 import com.zoonk.api.models.FocusTest
 import com.zoonk.api.models.FocusTestSitting
 import com.zoonk.api.models.OnboardingMissions

@@ -2,8 +2,8 @@ package com.zoonk.android.feature.session
 
 import androidx.compose.runtime.Immutable
 import com.zoonk.android.data.recode
-import com.zoonk.android.feature.plan.PathStageView
-import com.zoonk.android.feature.plan.toView
+import com.zoonk.android.feature.stages.PathStageView
+import com.zoonk.android.feature.stages.toView
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.reached
 import com.zoonk.api.models.GoalBlock
@@ -31,6 +31,8 @@ data class PathStop(
     /** Null when its kind names it. */
     val title: String? = null,
     val summary: String? = null,
+    val picture: com.zoonk.api.models.LessonIcon? = null,
+    val line: String? = null,
     val minutes: Int? = null,
     val questions: Int? = null,
     val number: Int? = null,
@@ -128,7 +130,7 @@ sealed interface GoalNextView {
     val rows: List<PathStop> get() = listOfNotNull(datedMock, mistakes)
 
     /** The stop that comes next: without a block to study, a dated mock, then the day's mistakes. */
-    val next: PathStop? get() = datedMock ?: mistakes
+    val next: PathStop? get() = datedMock
 
     /** The stage the next stop is in; null for a goal with no stages. */
     val stage: PathStageView? get() = null
@@ -263,6 +265,8 @@ fun GoalStop.toPathStop(): PathStop? {
         status = stopStatus(status.value) ?: return null,
         title = title,
         summary = summary,
+        picture = picture,
+        line = line,
         minutes = minutes?.toInt(),
         questions = questions?.toInt(),
         number = number?.toInt(),

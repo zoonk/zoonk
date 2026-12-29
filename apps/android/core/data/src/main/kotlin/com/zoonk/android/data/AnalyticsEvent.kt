@@ -146,7 +146,11 @@ sealed class AnalyticsEvent(
 
     data object HomeViewed : AnalyticsEvent("Home Viewed")
 
-    data object TodayViewed : AnalyticsEvent("Today Viewed")
+    data object PracticeViewed : AnalyticsEvent("Practice Viewed")
+
+    data object StagesViewed : AnalyticsEvent("Stages Viewed")
+
+    data object LearnViewed : AnalyticsEvent("Learn Viewed")
 
     data class StudyBlockSkipped(
         val kind: String,

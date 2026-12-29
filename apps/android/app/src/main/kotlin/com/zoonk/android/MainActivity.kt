@@ -125,7 +125,7 @@ class MainActivity : ComponentActivity() {
     private fun openReminder(intent: Intent) {
         val goalId = intent.reminderGoalId() ?: return
         val app = (application as ZoonkApplication).container
-        pendingLink = AppRoute.Today
+        pendingLink = AppRoute.Learn
         val active =
             app.learnerSummary.summary.state.value.value
                 ?.activeGoalId

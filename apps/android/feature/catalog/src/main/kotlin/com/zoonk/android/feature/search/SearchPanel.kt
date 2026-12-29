@@ -182,7 +182,7 @@ internal fun SearchPanel(
     ActOn(switching.failed) { app.snackbars.show(R.string.goal_switcher_failed) }
     ActOn(stops.continued) { continued ->
         when (continued) {
-            is Continued.Open -> if (continued.route == null) navigator.showRoot(AppTab.Today) else navigator.open(continued.route)
+            is Continued.Open -> if (continued.route == null) navigator.showRoot(AppTab.Learn) else navigator.open(continued.route)
             Continued.Failed -> app.snackbars.show(R.string.search_continue_failed)
         }
     }

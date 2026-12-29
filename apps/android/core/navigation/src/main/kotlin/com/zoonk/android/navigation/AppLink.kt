@@ -102,13 +102,17 @@ object AppLink {
 
         return when (path.size) {
             0 -> {
-                AppRoute.Today
+                AppRoute.Learn
             }
 
             1 -> {
                 when (first) {
-                    "today" -> {
-                        AppRoute.Today
+                    "today", "learn" -> {
+                        query["stage"]?.toLongOrNull()?.takeIf { it > 0 }?.let { AppRoute.Stage(it) } ?: AppRoute.Learn
+                    }
+
+                    "practice" -> {
+                        AppRoute.Practice
                     }
 
                     "plan" -> {
@@ -124,7 +128,13 @@ object AppLink {
                     }
 
                     "exam" -> {
-                        AppRoute.Exam(speaking = query["section"] == "speaking")
+                        AppRoute.Exam(
+                            when (query["section"]) {
+                                "speaking" -> AppRoute.Exam.Section.Speaking
+                                "result" -> AppRoute.Exam.Section.Result
+                                else -> null
+                            },
+                        )
                     }
 
                     "mind-maps" -> {

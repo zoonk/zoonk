@@ -29,6 +29,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -51,6 +52,9 @@ import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.color
 import com.zoonk.android.ui.components.glyphScale
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.factsLine
+import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.scaffold.pageMargin
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.balanced
@@ -216,7 +220,7 @@ internal fun CoverArt(
 }
 
 @Composable
-private fun LessonPicture(
+fun LessonPicture(
     picture: LessonIcon?,
     size: Dp,
     outline: Boolean,
@@ -252,7 +256,7 @@ fun StageRows(
                 headline = {
                     Text(lesson.title, color = if (lesson.done) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified)
                 },
-                leading = { LessonPicture(lesson.picture, 28.dp, !lesson.done) },
+                leading = { LessonPicture(lesson.picture, 32.dp, !lesson.done) },
                 leadingIsGlyph = false,
                 stateDescription = if (lesson.done) stringResource(R.string.plan_done) else null,
                 trailing =
@@ -266,4 +270,32 @@ fun StageRows(
             )
         }
     }
+}
+
+@Composable
+fun PathStop.cover(): Cover {
+    val description =
+        when (kind) {
+            StopKind.Trickster -> {
+                stringResource(R.string.learn_trickster_line)
+            }
+
+            StopKind.Review -> {
+                questions?.let { pluralStringResource(R.plurals.learn_review_line, it, it) }
+            }
+
+            StopKind.Mock, StopKind.Test, StopKind.Essay -> {
+                listOfNotNull(
+                    minutes?.let {
+                        formatMinutes(it, currentLocale())
+                    },
+                    stopQuestionCount(this),
+                ).factsLine()
+            }
+
+            else -> {
+                line ?: stopLine(this)
+            }
+        }
+    return Cover(stopTitle(this), description.orEmpty(), kind.learnKind, picture, held = hold != null)
 }

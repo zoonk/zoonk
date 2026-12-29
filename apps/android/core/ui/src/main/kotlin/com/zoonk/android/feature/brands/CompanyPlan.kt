@@ -147,7 +147,7 @@ fun CompanyPlanVisit(
     navigator: AppNavigator,
 ) {
     VisitOf(plan.visit)
-    ActOn(plan.started) { navigator.showRoot(AppTab.Today) }
+    ActOn(plan.started) { navigator.showRoot(AppTab.Learn) }
     if (plan.asksConsent) ContinueToBrandSheet(plan, company, app)
 }
 

@@ -458,8 +458,8 @@ private fun BusyButtons() {
 private fun Navigation() {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         NavigationBar {
-            listOf(PlaceIcon.Today to "Today", PlaceIcon.Plan to "Plan", PlaceIcon.Buddy to "Buddy").forEach { (place, label) ->
-                val selected = place == PlaceIcon.Today
+            listOf(PlaceIcon.Learn to "Learn", PlaceIcon.Practice to "Practice", PlaceIcon.Buddy to "Buddy").forEach { (place, label) ->
+                val selected = place == PlaceIcon.Learn
                 NavigationBarItem(
                     selected = selected,
                     onClick = {},

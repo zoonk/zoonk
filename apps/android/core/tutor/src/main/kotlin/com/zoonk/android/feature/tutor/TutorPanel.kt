@@ -58,7 +58,7 @@ import com.zoonk.android.data.SessionState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.onboarding.sendAttempt
-import com.zoonk.android.feature.plan.WhileShown
+import com.zoonk.android.feature.stages.WhileShown
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button

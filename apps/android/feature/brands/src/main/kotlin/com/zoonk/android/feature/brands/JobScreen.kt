@@ -69,7 +69,7 @@ fun JobScreen(
             scope.launch { opening.refresh() }
             scope.launch { profile.refresh() }
         },
-        onGoHome = { navigator.showRoot(AppTab.Today) },
+        onGoHome = { navigator.showRoot(AppTab.Learn) },
     ) { (shown, company) ->
         val context = LocalContext.current
         val plan =

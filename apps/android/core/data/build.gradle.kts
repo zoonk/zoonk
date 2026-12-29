@@ -104,7 +104,7 @@ dependencies {
 val rootDir = isolated.rootProject.projectDirectory
 val nativeProfileFixtures = rootDir.file("../../packages/core/src/profile/questions/profile-native-fixtures.json").asFile
 val goalNextFixtures = rootDir.file("../../packages/core/fixtures/goal-next.json").asFile
-val todayFixtures = rootDir.file("../../packages/core/fixtures/today.json").asFile
+val learnFixtures = rootDir.file("../../packages/core/fixtures/learn.json").asFile
 val playSets = rootDir.file("../../packages/core/fixtures/play-sets.json").asFile
 val drawnLessons = rootDir.file("../../packages/core/fixtures/drawn-lessons").asFile
 val codeRunEvents = rootDir.file("../../packages/core/src/library/activities/programs/code-run-events.json").asFile
@@ -114,6 +114,6 @@ tasks.withType<Test>().configureEach {
     fixturePath("zoonk.codeRunEvents", codeRunEvents)
     fixturePath("zoonk.drawnLessons", drawnLessons)
     fixturePath("zoonk.goalNextFixtures", goalNextFixtures)
-    fixturePath("zoonk.todayFixtures", todayFixtures)
+    fixturePath("zoonk.learnFixtures", learnFixtures)
     fixturePath("zoonk.playSets", playSets)
 }

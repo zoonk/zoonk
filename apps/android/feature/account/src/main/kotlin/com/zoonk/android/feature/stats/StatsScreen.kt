@@ -98,7 +98,7 @@ fun StatsScreen(
                 {
                     TaskActionBar {
                         TaskActions { main ->
-                            Button(onClick = { navigator.showRoot(AppTab.Today) }, modifier = main) { Text(stringResource(label)) }
+                            Button(onClick = { navigator.showRoot(AppTab.Learn) }, modifier = main) { Text(stringResource(label)) }
                         }
                     }
                 }
