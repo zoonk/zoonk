@@ -10,6 +10,7 @@ export type ReturningLine = {
   /** How many words the learner arranges, says or writes. */
   size: number;
   stepId: string;
+  /** Its words alone, so two screens that only punctuate it differently ask one line. */
   text: string;
   /** The learned words it holds. */
   wordIds: ReadonlySet<string>;
@@ -140,7 +141,7 @@ export function pickReturningLines({
   count: number;
   lines: readonly ReturningLine[];
   seed: string;
-  /** How many screens may hold a word, each in another form. */
+  /** How many screens may bring a word back, each in another form. Another word's line can hold it too. */
   timesEach?: number;
   words: readonly ReturningWord[];
 }): ReturningLine[] {
@@ -154,24 +155,25 @@ export function pickReturningLines({
   const listForms = (wordId: string) =>
     picked.filter(({ line }) => line.wordIds.has(wordId)).map(({ line }) => line.form);
 
-  const fits = (line: ReturningLine) =>
-    line.form !== picked.at(-1)?.line.form &&
-    picked.every((pick) => pick.line.text !== line.text && pick.line.stepId !== line.stepId) &&
-    [...line.wordIds].every((id) => {
-      const forms = listForms(id);
-      return forms.length < timesEach && !forms.includes(line.form);
-    });
+  const findLine = (word: ReturningWord): ReturningLine | undefined => {
+    const forms = listForms(word.id);
 
-  const findLine = (word: ReturningWord): ReturningLine | undefined =>
-    lines
+    if (forms.length >= timesEach) {
+      return undefined;
+    }
+
+    return lines
       .filter(
         (line) =>
           line.wordIds.has(word.id) &&
           !(recognizesLine(line.form) && made.has(word.id)) &&
-          fits(line),
+          line.form !== picked.at(-1)?.line.form &&
+          !forms.includes(line.form) &&
+          picked.every((pick) => pick.line.text !== line.text && pick.line.stepId !== line.stepId),
       )
       .map((line) => ({ line, rank: rankLine({ line, picked, seed, wanted, word }) }))
       .toSorted((a, b) => compareRanks(a.rank, b.rank))[0]?.line;
+  };
 
   const findNext = (): Picked | undefined => {
     const unscheduled = picked.filter((pick) => !pick.word.dueOn).length;

@@ -102,7 +102,10 @@ describe("the words that open a language lesson", () => {
     expect(others).toStrictEqual([]);
 
     expect(opener).toMatchObject({
-      exercise: { sentence: { sentence: "How much is the rent?" } },
+      exercise: {
+        readingPromptWords: [{ translation: null, word: "Quanto é o aluguel?" }],
+        sentence: { sentence: "How much is the rent?" },
+      },
       kind: "reading",
     });
 

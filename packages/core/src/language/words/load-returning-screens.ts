@@ -1,7 +1,7 @@
 import "server-only";
 import { findPlayableStepRows, getAnswerSkillId } from "../../lesson-player/_utils/lesson-rows";
 import { showStepOptions } from "../../lesson-player/_utils/shown-step-options";
-import { toBuildingStep } from "../../lesson-player/grade-step-answer";
+import { toBuildingStep, toPlainPrompt } from "../../lesson-player/grade-step-answer";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
 import { type MistakeLessonReplay, loadLessonReplays } from "../../mistakes/mistake-replay";
 import { type ReturningLine } from "./pick-returning-lines";
@@ -15,10 +15,20 @@ type ReturningScreen = {
   skillId: string | null;
 };
 
-/** A line to say, built from tiles instead. */
-export function toBuiltLine(step: PlayableLibraryStep): PlayableLibraryStep {
-  return step.kind === "spokenAnswer" && step.fromMemory && step.listening
-    ? toBuildingStep({ listening: step.listening, step, tiles: step.fromMemory.tiles })
+/** The screen as it comes back, asked from memory. `builds` has a line to say built from tiles. */
+export function toReturningStep({
+  builds = false,
+  step,
+}: {
+  builds?: boolean;
+  step: PlayableLibraryStep;
+}): PlayableLibraryStep {
+  if (builds && step.kind === "spokenAnswer" && step.fromMemory && step.listening) {
+    return toBuildingStep({ listening: step.listening, step, tiles: step.fromMemory.tiles });
+  }
+
+  return step.kind === "reading" && "exercise" in step
+    ? { ...step, exercise: { ...step.exercise, readingPromptWords: toPlainPrompt(step.exercise) } }
     : step;
 }
 
@@ -47,7 +57,7 @@ export async function loadReturningScreens({
     }
 
     const builds = form === "build" && lesson.step.kind === "spokenAnswer" ? true : undefined;
-    const step = builds ? toBuiltLine(lesson.step) : lesson.step;
+    const step = toReturningStep({ builds, step: lesson.step });
 
     const skillId = getAnswerSkillId({
       lessonSkillIds: row.lesson.skills.map((skill) => skill.skillId),

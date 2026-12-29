@@ -1,6 +1,6 @@
 import "server-only";
 import { inLearnerScript } from "../../language/reading-script/_utils/learner-script";
-import { toBuiltLine } from "../../language/words/load-returning-screens";
+import { toReturningStep } from "../../language/words/load-returning-screens";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { showStepOptions } from "../../lesson-player/_utils/shown-step-options";
 import { type MistakeLessonReplay } from "../../mistakes/mistake-replay";
@@ -69,7 +69,7 @@ export async function showBlockScreens({
       step: showStepOptions({
         lesson: screen.lesson,
         seed: blockId,
-        step: screen.builds ? toBuiltLine(screen.lesson.step) : screen.lesson.step,
+        step: toReturningStep({ builds: screen.builds, step: screen.lesson.step }),
       }),
     })),
     { language: screens[0]?.lesson.targetLanguage ?? null, userId },

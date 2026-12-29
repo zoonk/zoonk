@@ -21,7 +21,7 @@ export const lineRecallSchema = z.object({
 export type LineRecall = z.infer<typeof lineRecallSchema>;
 
 /** A line's words in a row, with a space at each end so a match starts and ends on whole words. */
-function toLineKey({ language, text }: { language: string; text: string }): string {
+export function toLineKey({ language, text }: { language: string; text: string }): string {
   const words = text
     .normalize("NFC")
     .toLocaleLowerCase(language)

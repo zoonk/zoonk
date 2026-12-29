@@ -10,7 +10,7 @@ import { CAPSULE_LEDGER_KIND } from "../../milestones/award-milestones";
 import { fillBlankSentence } from "../../player/contracts/check-answer";
 import { filterSkippedSteps } from "../activities/language-activities";
 import { loadSkippedActivities } from "../activities/skipped-activities";
-import { createWordFinder } from "./line-recall";
+import { createWordFinder, toLineKey } from "./line-recall";
 import { type LineForm, type ReturningLine } from "./pick-returning-lines";
 
 const MAX_SAID = 6;
@@ -156,7 +156,7 @@ export async function loadReturningLines({
           form,
           size: countWords(line.text),
           stepId: row.id,
-          text: line.text,
+          text: toLineKey({ language: targetLanguage, text: line.text }),
           wordIds: new Set(held.map((word) => word.id)),
         }))
       : [];
