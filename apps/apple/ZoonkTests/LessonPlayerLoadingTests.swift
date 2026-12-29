@@ -39,7 +39,7 @@ final class LessonPlayerLoadingTests: XCTestCase {
   func testAnAlphabetSavedButNotReadAgainKeepsTheOldLettersAndSaysSo() async throws {
     var lesson = try markedLesson()
     lesson.scripts = ReadingScripts(
-      language: "sr", current: nil,
+      language: "sr", current: ReadingScript(rawValue: "Cyrl"),
       choices: [
         Components.Schemas.ScriptChoice(
           code: try XCTUnwrap(ReadingScript(rawValue: "Cyrl")), name: "Cyrillic", sample: "Здраво"),
