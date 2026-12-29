@@ -25,6 +25,8 @@ const LESSONS = [
   nounLesson(["desk", "armário"]),
   nounLesson(["lamp", "abajur"]),
   nounLesson(["chair", "assento"]),
+  nounLesson(["clock", "relógio"]),
+  nounLesson(["shelf", "estante"]),
 ];
 
 const YESTERDAY = new Date(PATH_NOW.getTime() - MS_PER_DAY);
