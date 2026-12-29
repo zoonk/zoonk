@@ -16,6 +16,7 @@ import { SEED_TRANSACTION } from "../_utils/seed-transaction";
 import { buildLessonSpec } from "./lesson-spec";
 import { libraryIds } from "./library-ids";
 import { type SeedChapter, type SeedCourse, type SeedLesson } from "./types";
+import { writeLessonPictures } from "./write-lesson-pictures";
 import { writeLevelTest } from "./write-level-test";
 import { type SkillIds, skillIdOf, writeItems, writeSkills, writeVocabulary } from "./write-skills";
 
@@ -31,6 +32,7 @@ type CourseContext = {
   courseId: string;
   language: SeedLanguage;
   db: TransactionClient;
+  pictureIds: ReadonlyMap<string, string>;
   sentenceIds: ReadonlyMap<string, string>;
   skillIds: SkillIds;
   wordIds: ReadonlyMap<string, string>;
@@ -142,6 +144,17 @@ async function writeSteps(
   }, SEED_TRANSACTION);
 }
 
+function coverOf({ course, language, pictureIds }: CourseContext, lesson: SeedLesson) {
+  const cover = course.covers[lesson.key];
+  const iconId = cover && pictureIds.get(cover.picture);
+
+  if (!iconId) {
+    throw new Error(`Seed lesson "${lesson.key}" has no cover, or its picture isn't in the seed.`);
+  }
+
+  return { coverLine: cover.line.in(language), iconId, setTitle: cover.setTitle.in(language) };
+}
+
 function validateLessonVocabulary(lesson: SeedLesson) {
   const words = new Set(lesson.steps?.map((step) => step.word));
   const sentences = new Set(lesson.steps?.map((step) => step.sentence));
@@ -239,6 +252,7 @@ async function writeLesson(
       : null;
 
   const outline = {
+    ...coverOf(context, lesson),
     description: lesson.description.in(language),
     homeChapterId,
     identityKey: buildLessonIdentityKey({
@@ -503,6 +517,8 @@ export async function writeLibraryCourse({
   organizationId: string;
   db: TransactionClient;
 }): Promise<void> {
+  const pictureIds = await writeLessonPictures({ courses: [course], db });
+
   const lessons = course.chapters.flatMap((chapter) => chapter.lessons);
 
   [...lessons, ...(course.explanations ?? [])].forEach((lesson) =>
@@ -528,7 +544,14 @@ export async function writeLibraryCourse({
         writeVocabulary({ ...base, organizationId }),
       ]);
 
-      const context: CourseContext = { ...base, company, courseId, skillIds, ...vocabulary };
+      const context: CourseContext = {
+        ...base,
+        company,
+        courseId,
+        pictureIds,
+        skillIds,
+        ...vocabulary,
+      };
 
       await Promise.all([
         ...course.chapters.map((chapter) => writeChapter(context, chapter)),

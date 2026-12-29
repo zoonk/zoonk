@@ -67,6 +67,7 @@ function languageCourse(): SeedCourse {
   return {
     category: "languages",
     chapters: [],
+    covers: {},
     description: t("A language", "Um idioma"),
     format: "language",
     items: [],

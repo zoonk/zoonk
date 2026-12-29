@@ -1,5 +1,6 @@
 import { t } from "../../_utils/localize";
 import { outlineLesson, withPractice } from "../content";
+import { stockMarketCovers } from "../covers/stock-market-covers";
 import { type SeedCourse } from "../types";
 import { juneBudget } from "./lessons/june-budget";
 import { ownAShareLesson } from "./lessons/own-a-share";
@@ -253,6 +254,7 @@ export const stockMarketCourse: SeedCourse = {
       title: t("Investing for the long run", "Investir no longo prazo"),
     },
   ],
+  covers: stockMarketCovers,
   description: t(
     "What a stock is, where its price comes from and how people invest for the long run.",
     "O que é uma ação, de onde vem o preço dela e como as pessoas investem no longo prazo.",
