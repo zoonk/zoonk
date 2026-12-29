@@ -2017,11 +2017,12 @@ msgctxt "ShnU8G"
 msgid "Only you see this"
 msgstr "Privata"
 
-#. Over the ways to add an interest to one's own page.
+#. Adds something somebody likes to their page.
 #: src/people/own/add-interest-sheet.tsx
-msgctxt "atS83s"
-msgid "Add to your page"
-msgstr "Aggiungi alla tua pagina"
+#: src/people/own/own-interests.tsx
+msgctxt "fLdtNG"
+msgid "Add an interest"
+msgstr "Aggiungi un interesse"
 
 #. Takes the school's link off a person's education and keeps the name they entered.
 #: src/people/own/company-field.tsx
@@ -2061,7 +2062,7 @@ msgctxt "x_N2Xf"
 msgid "Your CV, or your LinkedIn page saved as a PDF"
 msgstr "Il tuo CV o la tua pagina LinkedIn salvata in PDF"
 
-#. Takes one web address off somebody's page. {name} is the site.
+#. Takes one web address off somebody's page. {name} is the address.
 #: src/people/own/details-sheet.tsx
 msgctxt "T0e6Lh"
 msgid "Remove {name}"
@@ -2079,6 +2080,13 @@ msgstr "Link"
 msgctxt "2_2yg-"
 msgid "Add"
 msgstr "Aggiungi"
+
+#. Opens the settings where somebody changes both.
+#: src/people/own/details-sheet.tsx
+#: src/people/own/own-menu-open.tsx
+msgctxt "Xpyb1b"
+msgid "Name and username"
+msgstr "Nome e nome utente"
 
 #. Over what's at the top of one's own page.
 #: src/people/own/details-sheet.tsx
@@ -2121,6 +2129,7 @@ msgstr "Città, paese"
 
 #. The field for how people reach somebody, from the button on their own site.
 #: src/people/own/details-sheet.tsx
+#: src/people/own/what-people-see.tsx
 msgctxt "zFegDD"
 msgid "Contact"
 msgstr "Contatti"
@@ -2205,24 +2214,6 @@ msgctxt "aRVbYX"
 msgid "Add a line about you"
 msgstr "Aggiungi una frase su di te"
 
-#. Adds something somebody likes to their page.
-#: src/people/own/own-interests.tsx
-msgctxt "fLdtNG"
-msgid "Add an interest"
-msgstr "Aggiungi un interesse"
-
-#. On one's own page with no interests yet.
-#: src/people/own/own-interests.tsx
-msgctxt "pnfMtJ"
-msgid "What you like to read, watch and do"
-msgstr "Cosa ti piace leggere, guardare e fare"
-
-#. Opens the settings where somebody changes both.
-#: src/people/own/own-menu-open.tsx
-msgctxt "Xpyb1b"
-msgid "Name and username"
-msgstr "Nome e nome utente"
-
 #. Opens, and is over, everything on somebody's own public page.
 #: src/people/own/own-menu-open.tsx
 #: src/people/own/publish-sheet.tsx
@@ -2237,12 +2228,6 @@ msgctxt "hIbP7A"
 msgid "Make it private"
 msgstr "Rendila privata"
 
-#. When words somebody wrote for their public page break the rules, such as an insult.
-#: src/people/own/own-page-context.tsx
-msgctxt "RdcLnI"
-msgid "Those words can’t go on a public page. Try different ones."
-msgstr "Quelle parole non possono comparire su una pagina pubblica. Prova con altre."
-
 #. When somebody's page already holds as many things as it can.
 #: src/people/own/own-page-context.tsx
 msgctxt "5mbg5_"
@@ -2255,6 +2240,12 @@ msgstr "La tua pagina è piena. Rimuovi prima qualcosa."
 msgctxt "lpJH5Z"
 msgid "That’s a lot of changes for one day. Try again tomorrow."
 msgstr "Hai fatto molte modifiche in un solo giorno. Riprova domani."
+
+#. When words somebody wrote for their public page break the rules, such as an insult.
+#: src/people/own/own-page-context.tsx
+msgctxt "RdcLnI"
+msgid "Those words can’t go on a public page. Try different ones."
+msgstr "Quelle parole non possono comparire su una pagina pubblica. Prova con altre."
 
 #. Makes somebody's own page public. A button.
 #: src/people/own/own-profile.tsx
@@ -2288,18 +2279,6 @@ msgstr "Condividi"
 msgctxt "kJVA4l"
 msgid "Add a project"
 msgstr "Aggiungi un progetto"
-
-#. On one's own page with no projects yet: what a project can be.
-#: src/people/own/own-projects.tsx
-msgctxt "WjE1qJ"
-msgid "Something you made or did"
-msgstr "Qualcosa che hai fatto o realizzato"
-
-#. Under “Something you made or did”, over the button that adds one.
-#: src/people/own/own-projects.tsx
-msgctxt "PjlkNK"
-msgid "A photo and a sentence are enough."
-msgstr "Bastano una foto e una frase."
 
 #. Adds something somebody can do.
 #: src/people/own/own-skills.tsx
@@ -2420,6 +2399,12 @@ msgctxt "tmu18x"
 msgid "YYYY"
 msgstr "AAAA"
 
+#. Over the button that makes somebody's page public, after a press that failed.
+#: src/people/own/publish-sheet.tsx
+msgctxt "t0dPP2"
+msgid "Your page is still private. Try again."
+msgstr "La tua pagina è ancora privata. Riprova."
+
 #. Over everything on somebody's page, before it's public.
 #: src/people/own/publish-sheet.tsx
 msgctxt "OW1ysV"
@@ -2456,11 +2441,11 @@ msgctxt "qIlkbM"
 msgid "It looks like spam."
 msgstr "Sembra spam."
 
-#. Why Zoonk took somebody's page down.
+#. Why Zoonk took somebody's page down. <rules></rules> links to what a page can't have.
 #: src/people/own/removed-page.tsx
-msgctxt "qYBclK"
-msgid "Something on it breaks our rules."
-msgstr "Contiene qualcosa che viola le nostre regole."
+msgctxt "2Orvlc"
+msgid "Something on it breaks <rules>our rules</rules>."
+msgstr "Qualcosa nella pagina viola <rules>le nostre regole</rules>."
 
 #. After somebody asks Zoonk to look again at a page it took down.
 #: src/people/own/removed-page.tsx
@@ -2632,20 +2617,6 @@ msgctxt "BbiBVX"
 msgid "Code for {address}"
 msgstr "Codice per {address}"
 
-#. Over somebody's projects, to pick the ones a skill was used in.
-#: src/people/own/skill-sheets.tsx
-msgctxt "T9hImB"
-msgid "Projects you used it in"
-msgstr "Progetti in cui hai usato questa competenza"
-
-#. Over somebody's jobs and schools, to pick the ones a skill was used in.
-#. On somebody's own skill: the jobs, schools and projects it's tied to.
-#: src/people/own/skill-sheets.tsx
-#: src/skill-test/own-skill-sheet.tsx
-msgctxt "WlVj5q"
-msgid "Where you used it"
-msgstr "Dove l’hai usata"
-
 #. The field for a skill.
 #: src/people/own/skill-sheets.tsx
 msgctxt "rTFm2h"
@@ -2654,6 +2625,7 @@ msgstr "Cosa sai fare"
 
 #. Over the fields of something somebody can do.
 #: src/people/own/skill-sheets.tsx
+#: src/skill-test/own-skill-sheet.tsx
 msgctxt "xsrj8z"
 msgid "Edit skill"
 msgstr "Modifica competenza"
@@ -2712,6 +2684,12 @@ msgctxt "auYlZI"
 msgid "We couldn’t find your jobs in that file. Try another one, or add them here."
 msgstr "Non abbiamo trovato esperienze lavorative in quel file. Prova con un altro o aggiungile qui."
 
+#. When something went wrong while reading the CV somebody gave. “Here” is their own page.
+#: src/people/own/use-cv-import.ts
+msgctxt "vZFGmM"
+msgid "We couldn’t read your CV. Try again, or add your jobs here."
+msgstr "Non siamo riusciti a leggere il tuo CV. Riprova oppure aggiungi qui le tue esperienze lavorative."
+
 #. When somebody gave too many CVs to read today.
 #: src/people/own/use-cv-import.ts
 msgctxt "GpjBkm"
@@ -2758,6 +2736,12 @@ msgstr "La tua cintura"
 msgctxt "hthlBR"
 msgid "Beside your name"
 msgstr "Accanto al tuo nome"
+
+#. Over the email people write to from somebody's own site. It opens where they change it.
+#: src/people/own/what-people-see.tsx
+msgctxt "DR-23P"
+msgid "Contact email"
+msgstr "Email di contatto"
 
 #. A switch: whether Google and other search engines may list somebody's page.
 #: src/people/own/what-people-see.tsx
@@ -3098,12 +3082,6 @@ msgctxt "v9voib"
 msgid "{answered} of {total}"
 msgstr "{answered} su {total}"
 
-#. The test of somebody's skill, such as “Chemistry test”.
-#: src/skill-test/own-skill-sheet.tsx
-msgctxt "hcBgvF"
-msgid "{skill} test"
-msgstr "Test di {skill}"
-
 #: src/skill-test/own-skill-sheet.tsx
 msgctxt "7e1aYM"
 msgid "Pass for a <check></check> on your page"
@@ -3113,6 +3091,12 @@ msgstr "Un pass per un <check></check> sulla tua pagina"
 msgctxt "17e32E"
 msgid "Your next try"
 msgstr "Il tuo prossimo tentativo"
+
+#. On somebody's own skill: the jobs, schools and projects it's tied to.
+#: src/skill-test/own-skill-sheet.tsx
+msgctxt "WlVj5q"
+msgid "Where you used it"
+msgstr "Dove l’hai usata"
 
 #. A row on somebody's own skill: opens the projects and jobs to tie it to.
 #: src/skill-test/own-skill-sheet.tsx
