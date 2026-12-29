@@ -4,6 +4,8 @@ import { DemoLearnProvider } from "@/components/demo/demo-learn-provider";
 import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { DoneMark } from "@zoonk/learn/_components/status-mark";
 import { SeenGroup, SeenRow } from "@zoonk/learner-web/people/own/seen-row";
+import { useSeenNames } from "@zoonk/learner-web/people/own/use-seen-names";
+import { useBeltName } from "@zoonk/learner-web/people/person-belt";
 import { PersonHeader } from "@zoonk/learner-web/people/person-header";
 import { PersonHeadline } from "@zoonk/learner-web/people/person-headline";
 import { PersonTabContent } from "@zoonk/learner-web/people/person-tab-content";
@@ -123,19 +125,32 @@ function SwitchRow({ detail, id, title }: { detail?: string; id: string; title: 
 
 /** Everything on their page with its switch, before it goes public. */
 export function PersonSwitches({ name }: Props) {
-  const { experience, projects, skills } = useExamplePerson(name);
+  const { belt, experience, projects, skills } = useExamplePerson(name);
+  const seen = useSeenNames();
+  const getBelt = useBeltName();
   const names = usePersonTabNames();
   const getDetail = useSkillDetail();
   const getName = useSkillName();
 
   return (
     <PersonScreen className="gap-7">
+      <SeenGroup title={seen.find}>
+        <SwitchRow id="search" title={seen.search} />
+      </SeenGroup>
+      <SeenGroup title={seen.top}>
+        {belt && <SwitchRow detail={getBelt(belt)} id="belt" title={seen.belt} />}
+      </SeenGroup>
       <SeenGroup title={names.experience}>
         {experience.flatMap((place) =>
           place.roles.map(({ id, title }) => (
             <SwitchRow detail={place.name} id={id} key={id} title={title} />
           )),
         )}
+      </SeenGroup>
+      <SeenGroup title={names.projects}>
+        {projects.map(({ id, title }) => (
+          <SwitchRow id={id} key={id} title={title} />
+        ))}
       </SeenGroup>
       <SeenGroup title={names.skills}>
         {skills.map((skill) => (
@@ -145,11 +160,6 @@ export function PersonSwitches({ name }: Props) {
             key={skill.id}
             title={getName(skill)}
           />
-        ))}
-      </SeenGroup>
-      <SeenGroup title={names.projects}>
-        {projects.map(({ id, title }) => (
-          <SwitchRow id={id} key={id} title={title} />
         ))}
       </SeenGroup>
     </PersonScreen>

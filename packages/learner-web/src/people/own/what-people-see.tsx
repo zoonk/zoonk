@@ -16,6 +16,7 @@ import { RowSwitch } from "./row-switch";
 import { SeenButton, SeenGroup, SeenRow } from "./seen-row";
 import { toAddressLabel } from "./to-web-address";
 import { type RefusedRows } from "./use-refused-rows";
+import { useSeenNames } from "./use-seen-names";
 import { useShowPhoto } from "./use-show-photo";
 import { useShowPlace } from "./use-show-place";
 
@@ -68,12 +69,12 @@ function TopGroup({
   refused: RefusedRows;
 }) {
   const t = useExtracted();
+  const names = useSeenNames();
   const getBelt = useBeltName();
   const { save } = usePageSave();
   const showPhoto = useShowPhoto();
   const showPlace = useShowPlace({ marked: refused.forRow("place") });
   const photo = t({ description: "A switch over what others see.", message: "Your photo" });
-  const belt = t({ description: "A switch over what others see.", message: "Your belt" });
   const city = t({ description: "A switch over what others see.", message: "Where you live" });
 
   // Nobody sees it anywhere else.
@@ -84,12 +85,7 @@ function TopGroup({
   }
 
   return (
-    <SeenGroup
-      title={t({
-        description: "Over the switches for what shows at the top of somebody's page.",
-        message: "Beside your name",
-      })}
-    >
+    <SeenGroup title={names.top}>
       {page.photoState !== "needsUpload" && (
         <SeenRow isOn={page.photoState === "shown"} title={photo}>
           <Switch
@@ -100,9 +96,9 @@ function TopGroup({
         </SeenRow>
       )}
       {page.belt && (
-        <SeenRow detail={getBelt(page.belt)} isOn={page.showsBelt} title={belt}>
+        <SeenRow detail={getBelt(page.belt)} isOn={page.showsBelt} title={names.belt}>
           <Switch
-            aria-label={belt}
+            aria-label={names.belt}
             checked={page.showsBelt}
             onCheckedChange={(showsBelt) =>
               save({
@@ -147,24 +143,14 @@ function TopGroup({
 }
 
 function SearchGroup({ page }: { page: OwnPage }) {
-  const t = useExtracted();
+  const names = useSeenNames();
   const { save } = usePageSave();
 
-  const label = t({
-    description: "A switch: whether Google and other search engines may list somebody's page.",
-    message: "On Google and other searches",
-  });
-
   return (
-    <SeenGroup
-      title={t({
-        description: "Over the switch for whether search engines may list somebody's page.",
-        message: "Who can find it",
-      })}
-    >
-      <SeenRow isOn={page.isSearchable} title={label}>
+    <SeenGroup title={names.find}>
+      <SeenRow isOn={page.isSearchable} title={names.search}>
         <Switch
-          aria-label={label}
+          aria-label={names.search}
           checked={page.isSearchable}
           onCheckedChange={(isSearchable) =>
             save({

@@ -5061,9 +5061,9 @@ msgstr "이력서를 추가하면 페이지를 채워 드려요. 직접 작성�
 
 #. Describes a picture of what somebody chooses to show on their page.
 #: src/components/marketing/pages/personal-page-ideas.tsx
-msgctxt "marketing.ygDy-4"
-msgid "Where they worked and what they can do, each with a switch, two of them off."
-msgstr "일한 곳과 할 수 있는 일, 각각 표시 여부를 바꾸는 스위치가 있고 두 개는 꺼져 있어요."
+msgctxt "marketing.VhBAzB"
+msgid "Who can find the page, where they worked and what they made, each with a switch."
+msgstr ""
 
 #. On the Personal page page, over a code that opens the page when somebody scans it. <em> marks the part on its own line.
 #: src/components/marketing/pages/personal-page-ideas.tsx

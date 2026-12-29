@@ -310,7 +310,7 @@ msgid "Team"
 msgstr "Equipe"
 
 #. The field for a project's name.
-#. The field for a job's title.
+#. [job-title] The field for a job's title.
 #: src/brands/review-words.ts
 #: src/people/own/project-fields.tsx
 #: src/people/own/role-sheet.tsx
@@ -2708,6 +2708,30 @@ msgctxt "E-828k"
 msgid "We couldn’t open that file. Use a JPEG, PNG or WebP picture."
 msgstr "Não conseguimos abrir esse arquivo. Use uma imagem JPEG, PNG ou WebP."
 
+#. A switch over what others see.
+#: src/people/own/use-seen-names.ts
+msgctxt "Oz3WOE"
+msgid "Your belt"
+msgstr "Sua faixa"
+
+#. Over the switch for whether search engines may list somebody's page.
+#: src/people/own/use-seen-names.ts
+msgctxt "9z0wY1"
+msgid "Who can find it"
+msgstr "Quem pode encontrar"
+
+#. A switch: whether Google and other search engines may list somebody's page.
+#: src/people/own/use-seen-names.ts
+msgctxt "a1xT35"
+msgid "On Google and other searches"
+msgstr "No Google e em outros buscadores"
+
+#. Over the switches for what shows at the top of somebody's page.
+#: src/people/own/use-seen-names.ts
+msgctxt "hthlBR"
+msgid "Beside your name"
+msgstr "Ao lado do seu nome"
+
 #: src/people/own/username-step.tsx
 msgctxt "R76cpj"
 msgid "{username} is already taken"
@@ -2725,35 +2749,11 @@ msgctxt "HAlOn1"
 msgid "Name"
 msgstr "Nome"
 
-#. A switch over what others see.
-#: src/people/own/what-people-see.tsx
-msgctxt "Oz3WOE"
-msgid "Your belt"
-msgstr "Sua faixa"
-
-#. Over the switches for what shows at the top of somebody's page.
-#: src/people/own/what-people-see.tsx
-msgctxt "hthlBR"
-msgid "Beside your name"
-msgstr "Ao lado do seu nome"
-
 #. Over the email people write to from somebody's own site. It opens where they change it.
 #: src/people/own/what-people-see.tsx
 msgctxt "DR-23P"
 msgid "Contact email"
 msgstr "E-mail de contato"
-
-#. A switch: whether Google and other search engines may list somebody's page.
-#: src/people/own/what-people-see.tsx
-msgctxt "a1xT35"
-msgid "On Google and other searches"
-msgstr "No Google e em outros buscadores"
-
-#. Over the switch for whether search engines may list somebody's page.
-#: src/people/own/what-people-see.tsx
-msgctxt "9z0wY1"
-msgid "Who can find it"
-msgstr "Quem pode encontrar"
 
 #. In the empty field that searches the people who work at a company.
 #: src/people/people-list.tsx

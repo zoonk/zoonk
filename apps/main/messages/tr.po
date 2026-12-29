@@ -5061,9 +5061,9 @@ msgstr "CV’ni ekle, sayfanı biz dolduralım ya da kendin yaz. Yayımlayana ka
 
 #. Describes a picture of what somebody chooses to show on their page.
 #: src/components/marketing/pages/personal-page-ideas.tsx
-msgctxt "marketing.ygDy-4"
-msgid "Where they worked and what they can do, each with a switch, two of them off."
-msgstr "Çalıştıkları yerler ve yapabildikleri şeyler; her birinin yanında bir açma kapama düğmesi var, ikisi kapalı."
+msgctxt "marketing.VhBAzB"
+msgid "Who can find the page, where they worked and what they made, each with a switch."
+msgstr ""
 
 #. On the Personal page page, over a code that opens the page when somebody scans it. <em> marks the part on its own line.
 #: src/components/marketing/pages/personal-page-ideas.tsx
