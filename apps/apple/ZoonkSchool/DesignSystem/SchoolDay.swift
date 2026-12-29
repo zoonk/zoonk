@@ -19,11 +19,7 @@ enum SchoolDay {
   /// "today", "tomorrow", or its name, written for the middle of a line.
   static func inLine(_ day: String, today: String) -> String {
     let days = PlanDate.days(from: today, to: day)
-    guard days == 0 || days == 1 else { return coming(day, today: today) }
-    let words = RelativeDateTimeFormatter()
-    words.locale = .appLanguage
-    words.dateTimeStyle = .named
-    return words.localizedString(from: DateComponents(day: days))
+    return days == 0 || days == 1 ? PlanDate.nearDay(days) : coming(day, today: today)
   }
 
   /// "Friday 25" for the last few days, and with its month before that.
@@ -46,11 +42,14 @@ enum SchoolDay {
   /// until. Before it opens, both ends show, and once it did, how long there still is.
   static func test(_ last: String, on day: String, opensOn: String?, today: String) -> String {
     guard let opensOn, day > today else { return last }
-    return opensOn > today
-      ? "\(coming(opensOn, today: today)) – \(last)"
-      : String(
-        localized: "Until \(last)", table: "School",
-        comment: "How long a test stays open. The placeholder is a weekday or a date.")
+    return opensOn > today ? "\(coming(opensOn, today: today)) – \(last)" : until(last)
+  }
+
+  /// `last` is written for the middle of a line.
+  static func until(_ last: String) -> String {
+    String(
+      localized: "Until \(last)", table: "School",
+      comment: "How long a test stays open. The placeholder is a weekday or a date.")
   }
 
   /// An hour of the timetable as its reader writes one, from the school's `HH:mm`.

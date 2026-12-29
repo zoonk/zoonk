@@ -17,8 +17,20 @@ struct StudentDayPage: View {
   }
 }
 
+extension StudentToday {
+  /// What day it is at their school. A day kept for an opening with no signal may be yesterday's,
+  /// whose "tomorrow" is today.
+  fileprivate func today(at now: Date, in school: SchoolHere?) -> String {
+    let known = school.flatMap {
+      SchoolDays(at: now, zones: [$0.id: $0.timeZone]).today(at: $0.id)
+    }
+    return max(today, known ?? today)
+  }
+}
+
 /// The one thing to do now, or the way back in for whoever was away, with their buddy on its edge.
 private struct FirstCard: View {
+  @Environment(SchoolDependencies.self) private var dependencies
   @Environment(SchoolSessions.self) private var sessions
 
   private static let buddyHeight: CGFloat = 64
@@ -31,7 +43,9 @@ private struct FirstCard: View {
 
     Group {
       if let now = order.now {
-        NowCard(item: now, languages: day.languages, opener: opener, today: day.today)
+        NowCard(
+          item: now, languages: day.languages, opener: opener,
+          today: day.today(at: dependencies.clock.now, in: sessions.here.school))
       } else if let away = day.catchUp {
         AwayCard(away: away, isFirst: order.isAwayFirst)
       }
@@ -55,13 +69,8 @@ private struct StudentDay: View {
   let opener: ItemOpener
   let day: StudentToday
 
-  /// What day it is at their school. A day kept for an opening with no signal may be yesterday's,
-  /// whose "tomorrow" is today.
   private var today: String {
-    let now = sessions.here.school.flatMap {
-      SchoolDays(at: dependencies.clock.now, zones: [$0.id: $0.timeZone]).today(at: $0.id)
-    }
-    return max(day.today, now ?? day.today)
+    day.today(at: dependencies.clock.now, in: sessions.here.school)
   }
 
   /// Without lessons there's nothing to do here, only days to know about.
@@ -144,7 +153,8 @@ private struct StudentDay: View {
 extension StudentItem {
   fileprivate func days(until last: String, today: String) -> String {
     SchoolDay.test(
-      SchoolDay.coming(last, today: today), on: last, opensOn: opensOn, today: today)
+      SchoolDay.inLine(last, today: today), on: last, opensOn: opensOn, today: today
+    ).labelCased(.appLanguage)
   }
 }
 
@@ -164,10 +174,13 @@ private struct NowCard: View {
   let opener: ItemOpener
   let today: String
 
-  /// How long there still is matters only for a test they don't have to take today.
+  /// How long there still is. A test is on its days, and anything else is done by its own. Something
+  /// late is simply next, so its day is left out.
   private var days: String? {
-    guard item.opensOn != nil, let last = item.dueOn, last > today else { return nil }
-    return item.days(until: last, today: today)
+    guard let last = item.dueOn, last >= today else { return nil }
+    return item.kind == .test
+      ? item.days(until: last, today: today)
+      : SchoolDay.until(SchoolDay.inLine(last, today: today))
   }
 
   var body: some View {
@@ -179,7 +192,8 @@ private struct NowCard: View {
       Text(withSigns: item.title)
         .typeStyle(.section)
         .accessibilityAddTraits(.isHeader)
-      if let detail = item.length ?? days { DayDetail(words: detail) }
+      let detail = [item.length, days].compactMap(\.self).joinedFacts()
+      if !detail.isEmpty { DayDetail(words: detail) }
       StartButton(item: item, opener: opener)
         .buttonStyle(.mainAction)
         .controlSize(.large)
