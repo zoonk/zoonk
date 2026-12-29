@@ -633,6 +633,12 @@ msgctxt "9kPajz"
 msgid "Create your free account to continue."
 msgstr "続けるには、無料アカウントを作成してください。"
 
+#. Opens the words to say aloud again; "them" is the words
+#. Button that opens the words to say aloud again; "them" is those words.
+msgctxt "9oOLxm"
+msgid "Say them"
+msgstr "声に出して言う"
+
 #. Row with an exam's dates over several days
 #. An exam's dates when it takes several days.
 msgctxt "9sBVj-"
@@ -872,6 +878,11 @@ msgctxt "F5lSeB"
 msgid "Choose a call"
 msgstr "会話を選ぶ"
 
+#. Under Today's title in an exam's last weeks: the exam's name and about how many days until its likely date.
+msgctxt "FC8S_y"
+msgid "{count, plural, one {{arg1} in ~# day} other {{arg1} in ~# days}}"
+msgstr "{count, plural, other {{arg1}まであと約#日}}"
+
 #. What the plan shows, under its title until it can open
 msgctxt "FFbfwY"
 msgid "What you’ll study to reach your goal, and what it covers."
@@ -892,6 +903,12 @@ msgstr "コースを選んで始めるか、何に向けて準備しているか
 msgctxt "Fg3nhH"
 msgid "{arg1} (not heard)"
 msgstr "{arg1}（聞こえませんでした）"
+
+#. Under Today's title once the exam's day passed, over the bar's two answers
+#. Under Today's title once the exam's day passed, over the bar's two answers.
+msgctxt "FhyeVO"
+msgid "Your exam is over."
+msgstr "試験は終わりました。"
 
 #. A medal of the Fights won trophy not reached yet, with the wins it needs.
 msgctxt "Fx1U2c"
@@ -1195,6 +1212,11 @@ msgstr "ここまでに話した内容へのフィードバックを受け取れ
 msgctxt "Lly616"
 msgid "By continuing, you agree to our {arg1} and {arg2}."
 msgstr "続けると、{arg1}と{arg2}に同意したことになります。"
+
+#. Opens the exam to add the official result
+msgctxt "LnZBoq"
+msgid "Add your result"
+msgstr "結果を入力する"
 
 #. A rounded gap in years, like "about 2,000 years".
 msgctxt "MCjMuK"
@@ -3157,6 +3179,11 @@ msgstr "今日の後半"
 msgctxt "wl_bDZ"
 msgid "−{arg1} to −{arg2}"
 msgstr "−{arg1}〜−{arg2}"
+
+#. Under Today's title in an exam's last weeks: the exam's name, like ENEM, and the days until it
+msgctxt "wp2p3T"
+msgid "{arg1} in {count, plural, one {# day} other {# days}}"
+msgstr "{arg1}まであと{count, plural, other {#日}}"
 
 msgctxt "wq4wgU"
 msgid "{count, plural, one {{arg1} across {arg2} answer} other {{arg1} across {arg2} answers}}"

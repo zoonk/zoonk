@@ -277,6 +277,7 @@ msgstr "Załóż bezpłatne konto"
 
 #: src/_components/create-account-link.tsx
 #: src/_components/subscribe-gate.tsx
+#: src/home/home-cover.tsx
 msgctxt "odXlk8"
 msgid "Log in"
 msgstr "Zaloguj się"
@@ -331,6 +332,8 @@ msgstr "{days, plural, one {Został mniej więcej # dzień} few {Zostały mniej 
 #: src/collection/collection-labels.tsx
 #: src/exam/mock-columns.tsx
 #: src/focus-test/focus-test-screens.tsx
+#: src/home/home-cover.tsx
+#: src/home/home-list.tsx
 #: src/journey/journey-planless.tsx
 #: src/language/conversation/call-result-steps.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
@@ -352,7 +355,6 @@ msgstr "{days, plural, one {Został mniej więcej # dzień} few {Zostały mniej 
 #: src/session/question-block/question-block.tsx
 #: src/session/story/result-story.tsx
 #: src/syllabus/subject-write-bar.tsx
-#: src/today/today-action.tsx
 #: src/writing/writing-refused.tsx
 #: src/writing/writing-result-actions.tsx
 #: src/writing/writing-screen.tsx
@@ -368,6 +370,8 @@ msgstr "Kontynuuj"
 #: src/challenge/challenge-footer.tsx
 #: src/focus-test/focus-test-plan-rows.tsx
 #: src/focus-test/focus-test-screens.tsx
+#: src/home/home-cover.tsx
+#: src/home/home-preparing.tsx
 #: src/mistakes/drill/drill-intro.tsx
 #: src/mock/mock-chooser-page.tsx
 #: src/mock/mock-speaking.tsx
@@ -377,7 +381,6 @@ msgstr "Kontynuuj"
 #: src/placement-test/placement-test-offers.tsx
 #: src/placement-test/test-offer.tsx
 #: src/session/next-stop-bar.tsx
-#: src/today/today-action.tsx
 msgctxt "mOFG3K"
 msgid "Start"
 msgstr "Zacznij"
@@ -702,6 +705,7 @@ msgstr "W twoim planie"
 #: src/explain/explain-waiting.tsx
 #: src/generation/generation-failure-notice.tsx
 #: src/generation/generation-wait.tsx
+#: src/home/home-cover.tsx
 #: src/language/conversation/call-intro-footer.tsx
 #: src/language/conversation/call-problem.tsx
 #: src/language/conversation/dropped-call-screen.tsx
@@ -720,7 +724,6 @@ msgstr "W twoim planie"
 #: src/session/failed-moment.tsx
 #: src/session/next-stop-bar.tsx
 #: src/speech/speech-parts.tsx
-#: src/today/today-action.tsx
 #: src/topic-outline/far-topic-sheet.tsx
 #: src/wait/wait-strip.tsx
 #: src/writing/writing-start.tsx
@@ -769,6 +772,7 @@ msgstr "{count, plural, one {+# lekcja} few {+# lekcje} many {+# lekcji} other {
 #: src/_components/lesson-plan-action.tsx
 #: src/conversation/tutor-plan-change.tsx
 #: src/focus-test/focus-test-result.tsx
+#: src/home/home-exam-choice.tsx
 #: src/memory/memory-updated.tsx
 #: src/memory/use-memory-notes.ts
 #: src/plan/plan-change-applied.tsx
@@ -776,7 +780,6 @@ msgstr "{count, plural, one {+# lekcja} few {+# lekcje} many {+# lekcji} other {
 #: src/plan/plan-suggestion-context.tsx
 #: src/plan/tested-out-change-card.tsx
 #: src/questions/undo-button.tsx
-#: src/today/today-exam-choice.tsx
 msgctxt "JkS37H"
 msgid "Undo"
 msgstr "Cofnij"
@@ -1181,6 +1184,7 @@ msgstr "Otwórz źródło"
 #: src/_components/stage-lessons.tsx
 #: src/explain/explain-ending.tsx
 #: src/focus-test/focus-test-result.tsx
+#: src/home/home-week-added.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
 #: src/language/pronunciation/pronunciation-round-end.tsx
 #: src/missions/onboarding-missions-sheet.tsx
@@ -1189,7 +1193,6 @@ msgstr "Otwórz źródło"
 #: src/placement-test/placement-test-flow.tsx
 #: src/placement-test/placement-test-screens.tsx
 #: src/plan/plan-change-applied.tsx
-#: src/today/today-week-added.tsx
 #: src/writing/writing-result-actions.tsx
 msgctxt "JXdbo8"
 msgid "Done"
@@ -1222,6 +1225,7 @@ msgstr "Nie udało się przejść do tego kroku. Spróbuj ponownie."
 
 #: src/_components/steps-bar.tsx
 #: src/essay/essay-skip-button.tsx
+#: src/home/home-cover.tsx
 #: src/language/level-test/level-test-offer.tsx
 #: src/language/level-test/level-test-questions.tsx
 #: src/language/pronunciation/pronunciation-review-screen.tsx
@@ -1230,7 +1234,6 @@ msgstr "Nie udało się przejść do tego kroku. Spróbuj ponownie."
 #: src/onboarding/steps/step-form.tsx
 #: src/plan/plan-bases-choices.tsx
 #: src/session/study-block-skip-menu.tsx
-#: src/today/today-action.tsx
 msgctxt "_4tOwT"
 msgid "Skip"
 msgstr "Pomiń"
@@ -1356,7 +1359,7 @@ msgstr "{count, plural, one {# lekcja} few {# lekcje} other {# lekcji}}"
 
 #: src/_components/subscribe-gate.tsx
 #: src/conversation/tutor-feature-offers.tsx
-#: src/today/today-status-rows.tsx
+#: src/home/home-list.tsx
 msgctxt "gczcC5"
 msgid "Subscribe"
 msgstr "Subskrybuj"
@@ -1421,8 +1424,8 @@ msgid "Pass the test to skip the rest of this chapter."
 msgstr "Zdaj test, aby pominąć resztę tego rozdziału."
 
 #: src/_components/test-out-start-link.tsx
+#: src/home/home-focus-test.tsx
 #: src/questions/test-out-preparing.tsx
-#: src/today/today-focus-test.tsx
 msgctxt "SKxNcp"
 msgid "Start the test"
 msgstr "Rozpocznij test"
@@ -1622,7 +1625,7 @@ msgid "Explain"
 msgstr "Wyjaśnienie"
 
 #: src/_components/week-days-row.tsx
-#: src/today/today-week-sheet.tsx
+#: src/home/home-week-sheet.tsx
 msgctxt "PtxhIN"
 msgid "This week"
 msgstr "W tym tygodniu"
@@ -2810,8 +2813,6 @@ msgstr "W tym rozdziale nie ma jeszcze nic do przećwiczenia."
 #: src/chapter/chapter-header.tsx
 #: src/journey/plan-header.tsx
 #: src/language/unit/unit-header.tsx
-#: src/shell/learn-bar.tsx
-#: src/shell/learn-navigation.tsx
 #: src/syllabus/subject-screen.tsx
 msgctxt "fz0z4c"
 msgid "Plan"
@@ -3358,6 +3359,7 @@ msgstr "Gotowy kurs w katalogu"
 
 #. Under the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot.
 #: src/conversation/tutor-feature-offers.tsx
+#: src/home/home-goal-cover.tsx
 #: src/onboarding/entry/goal-outcomes.tsx
 #: src/onboarding/entry/new-goal-slots.tsx
 msgctxt "Q25Oon"
@@ -3409,7 +3411,7 @@ msgid "Mistakes notebook"
 msgstr "Zeszyt błędów"
 
 #: src/conversation/tutor-feature-offers.tsx
-#: src/language/today/language-today-section.tsx
+#: src/language/pronunciation-row.tsx
 msgctxt "QuYMQ2"
 msgid "{count, plural, one {Say # word again} other {Say # words again}}"
 msgstr "{count, plural, one {Powiedz jeszcze raz # słowo} few {Powiedz jeszcze raz # słowa} other {Powiedz jeszcze raz # słów}}"
@@ -3523,6 +3525,7 @@ msgstr "Zachowaj oficjalny termin"
 #: src/conversation/tutor-plan-change.tsx
 #: src/focus-test/focus-test-proposal.tsx
 #: src/focus-test/focus-test-screens.tsx
+#: src/home/home-focus-test.tsx
 #: src/language/level-test/level-test-offer.tsx
 #: src/onboarding/entry/own-material-step.tsx
 #: src/onboarding/steps/placement-waiting.tsx
@@ -3530,7 +3533,6 @@ msgstr "Zachowaj oficjalny termin"
 #: src/research/upload-request-card.tsx
 #: src/session/level-check-offer.tsx
 #: src/session/story/story-bar.tsx
-#: src/today/today-focus-test.tsx
 msgctxt "dUCA4K"
 msgid "Not now"
 msgstr "Nie teraz"
@@ -3585,9 +3587,9 @@ msgid "Mock exams need a subscription"
 msgstr "Egzaminy próbne wymagają subskrypcji"
 
 #: src/conversation/tutor-tool-offer.tsx
+#: src/home/home-exam-choice.tsx
 #: src/onboarding/understood/purpose-picker.tsx
 #: src/plan/plan-exam-choices.tsx
-#: src/today/today-exam-choice.tsx
 msgctxt "TuQ18m"
 msgid "Choose"
 msgstr "Wybierz"
@@ -3718,6 +3720,7 @@ msgid "{count, plural, one {# word} other {# words}}"
 msgstr "{count, plural, one {# słowo} many {# słów} other {# słowa}}"
 
 #: src/exam/exam-checklist.tsx
+#: src/home/home-goal-cover.tsx
 msgctxt "56-8Dh"
 msgid "For exam day"
 msgstr "Na dzień egzaminu"
@@ -3791,12 +3794,6 @@ msgid "{days, plural, one {In # day} other {In # days}}"
 msgstr "{days, plural, one {Za # dzień} few {Za # dni} many {Za # dni} other {Za # dnia}}"
 
 #: src/exam/exam-hero.tsx
-#: src/session/session-shell.tsx
-#: src/shell/learn-bar.tsx
-#: src/shell/learn-navigation.tsx
-#: src/today/today-heading.tsx
-#: src/today/today-preparing.tsx
-#: src/today/today-shell.tsx
 msgctxt "zWgbGg"
 msgid "Today"
 msgstr "Dziś"
@@ -4378,9 +4375,9 @@ msgstr "Zakres planu"
 #: src/focus-test/focus-test-proposal.tsx
 #: src/focus-test/focus-test-result.tsx
 #: src/focus-test/focus-test-screens.tsx
+#: src/home/home-focus-test.tsx
 #: src/plan/plan-focus-test.tsx
 #: src/plan/plan-focus.tsx
-#: src/today/today-focus-test.tsx
 msgctxt "-3M8u-"
 msgid "Focus test"
 msgstr "Test priorytetów"
@@ -4798,6 +4795,195 @@ msgctxt "xwzlmV"
 msgid "Writing your question"
 msgstr "Przygotowujemy twoje pytanie"
 
+#: src/home/home-change-notice.tsx
+msgctxt "ZoDO4s"
+msgid "What changed"
+msgstr "Co się zmieniło"
+
+#. Button that starts the fight with the Trickster.
+#: src/home/home-cover.tsx
+msgctxt "9MbMKM"
+msgid "Fight"
+msgstr ""
+
+#: src/home/home-cover.tsx
+#: src/session/action-failed.tsx
+msgctxt "YYrJ_0"
+msgid "We couldn’t open the next step. Try again."
+msgstr "Nie udało nam się otworzyć kolejnego kroku. Spróbuj ponownie."
+
+#: src/home/home-cover.tsx
+msgctxt "Gobi9-"
+msgid "Getting your next lessons ready…"
+msgstr "Przygotowujemy twoje kolejne lekcje…"
+
+#: src/home/home-cover.tsx
+#: src/questions/test-out-result.tsx
+msgctxt "FAEHQ7"
+msgid "Your next lessons"
+msgstr "Twoje kolejne lekcje"
+
+#. Button that asks for the next lessons to be made ready.
+#: src/home/home-cover.tsx
+msgctxt "vjjzth"
+msgid "Get lessons"
+msgstr "Przygotuj lekcje"
+
+#. After the learner picked which of the exam's options they take, such as Spanish. {subjects} names what they picked.
+#: src/home/home-exam-choice.tsx
+msgctxt "9xkM8-"
+msgid "{subjects} is in your plan."
+msgstr "{subjects} jest w twoim planie."
+
+#: src/home/home-exam-choice.tsx
+msgctxt "SVKPfj"
+msgid "Exam choice"
+msgstr "Wybór egzaminu"
+
+#: src/home/home-focus-test.tsx
+msgctxt "44Z30Y"
+msgid "Noted. You can take the test from your plan."
+msgstr "Jasne. Możesz rozwiązać test w swoim planie."
+
+#: src/home/home-focus-test.tsx
+msgctxt "KYliMN"
+msgid "The Focus test shows what to study most."
+msgstr "Test priorytetów pokazuje, którym przedmiotom poświęcić najwięcej czasu."
+
+#: src/home/home-goal-cover.tsx
+msgctxt "0LZY2s"
+msgid "See your exam"
+msgstr "Zobacz swój egzamin"
+
+#: src/home/home-goal-cover.tsx
+msgctxt "SfBlXx"
+msgid "Keep going from where you are."
+msgstr ""
+
+#: src/home/home-goal-cover.tsx
+msgctxt "VB6qPU"
+msgid "Add your result, or keep going from where you are."
+msgstr ""
+
+#: src/home/home-goal-cover.tsx
+msgctxt "N1xQnX"
+msgid "Your exam is over"
+msgstr ""
+
+#: src/home/home-goal-cover.tsx
+msgctxt "K44Zv4"
+msgid "Add result"
+msgstr ""
+
+#: src/home/home-goal-cover.tsx
+#: src/mock/mock-chooser-page.tsx
+#: src/plan/exam-over-actions.tsx
+msgctxt "t9hafN"
+msgid "Keep studying"
+msgstr "Ucz się dalej"
+
+#. Under the name of a plan's next level, which a learner who just finished the plan can go on to.
+#: src/home/home-goal-cover.tsx
+msgctxt "PHUzlZ"
+msgid "The next level starts where you finished."
+msgstr ""
+
+#. Button that starts the next level of a plan the learner just finished.
+#: src/home/home-goal-cover.tsx
+#: src/journey/study-next.tsx
+#: src/mock/mock-speaking.tsx
+#: src/session/story/use-beat-choice.ts
+msgctxt "JiaScE"
+msgid "Keep going"
+msgstr "Kontynuuj"
+
+#: src/home/home-goal-cover.tsx
+msgctxt "bGbW_K"
+msgid "You finished your plan."
+msgstr "Udało ci się ukończyć plan."
+
+#. On Learn's row of free lessons, beside their cells: how many are left, as in “2 left”.
+#: src/home/home-list.tsx
+msgctxt "4JBtJN"
+msgid "{count, plural, one {# left} other {# left}}"
+msgstr "{count, plural, one {# do wykorzystania} few {# do wykorzystania} many {# do wykorzystania} other {# do wykorzystania}}"
+
+#: src/home/home-list.tsx
+msgctxt "AFQMLq"
+msgid "Practice your mistakes"
+msgstr ""
+
+#. On another stage of the learner's plan: goes back to the stage they're in, by its number.
+#: src/home/home-picked-stage.tsx
+msgctxt "bNTu-z"
+msgid "Back to Stage {number, number}"
+msgstr ""
+
+#. Over the first lesson of a plan still being made.
+#: src/home/home-preparing.tsx
+#: src/onboarding/goal-overview.tsx
+#: src/onboarding/steps/plan-wait.tsx
+msgctxt "-Hh-eG"
+msgid "Lesson 1"
+msgstr "Lekcja 1"
+
+#: src/home/home-screen.tsx
+#: src/journey/standing-sheet.tsx
+#: src/syllabus/subject-written-score.tsx
+msgctxt "dcRwV1"
+msgid "Your progress"
+msgstr "Twoje postępy"
+
+#. [study-duration] Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”.
+#: src/home/home-week-added.tsx
+msgctxt "oXgNDY"
+msgid "{time} more"
+msgstr "{time} więcej"
+
+#. [question-count] Under the week's questions: how many more than the week before, after an up arrow, such as “12 more”.
+#: src/home/home-week-added.tsx
+msgctxt "_DUZki"
+msgid "{count, number} more"
+msgstr "o {count, number} więcej"
+
+#: src/home/home-week-added.tsx
+msgctxt "t1zI4h"
+msgid "New topics"
+msgstr "Nowe tematy"
+
+#: src/home/home-week-added.tsx
+msgctxt "IWrblK"
+msgid "Reviews done"
+msgstr "Ukończone powtórki"
+
+#: src/home/home-week-added.tsx
+msgctxt "mioNGq"
+msgid "Mistakes fixed"
+msgstr "Poprawione błędy"
+
+#. A topic and how its share of right answers grew in a week: "Fractions · 40% to 85%".
+#: src/home/home-week-added.tsx
+msgctxt "HZneUP"
+msgid "{topic} · {from} to {to}"
+msgstr "{topic} · z {from} do {to}"
+
+#: src/home/home-week-added.tsx
+msgctxt "YZYqtB"
+msgid "Most improved"
+msgstr "Największy postęp"
+
+#. Under “Review”, on the screen that offers it as what to do next.
+#: src/home/use-cover-words.ts
+msgctxt "b-rA5O"
+msgid "{count, plural, one {# question on what you’ve learned.} other {# questions on what you’ve learned.}}"
+msgstr ""
+
+#. What the Trickster, a playful rival the learner fights with right answers, says under his name to dare them. In quotation marks, as his own words.
+#: src/home/use-cover-words.ts
+msgctxt "DlZ5a2"
+msgid "“Think you’ve got all this? Show me.”"
+msgstr ""
+
 #: src/journey/course-certificate.tsx
 msgctxt "n-Px0T"
 msgid "Get your certificate"
@@ -5009,7 +5195,6 @@ msgstr "Mapy myśli"
 
 #: src/journey/plan-sections.tsx
 #: src/onboarding/use-step-label.ts
-#: src/today/today-exam-moment.tsx
 msgctxt "9HjIgh"
 msgid "Your exam"
 msgstr "Twój egzamin"
@@ -5264,23 +5449,6 @@ msgstr "Wznów"
 msgctxt "BcEbrR"
 msgid "Your preparation"
 msgstr "Twoje przygotowanie"
-
-#: src/journey/standing-sheet.tsx
-#: src/syllabus/subject-written-score.tsx
-#: src/today/today-screen.tsx
-#: src/today/today-shell.tsx
-msgctxt "dcRwV1"
-msgid "Your progress"
-msgstr "Twoje postępy"
-
-#. Button that starts the next level of a plan the learner just finished.
-#: src/journey/study-next.tsx
-#: src/mock/mock-speaking.tsx
-#: src/session/story/use-beat-choice.ts
-#: src/today/today-action.tsx
-msgctxt "JiaScE"
-msgid "Keep going"
-msgstr "Kontynuuj"
 
 #: src/journey/study-next.tsx
 msgctxt "uNzqcn"
@@ -6747,11 +6915,6 @@ msgctxt "ukxc4H"
 msgid "The sentence to say"
 msgstr "Zdanie do powiedzenia"
 
-#: src/language/today/language-today-section.tsx
-msgctxt "mEBzEG"
-msgid "Say them"
-msgstr "Powiedz je"
-
 #: src/language/unit/language-unit-screen.tsx
 msgctxt "gHReMQ"
 msgid "Grammar tips"
@@ -6839,7 +7002,6 @@ msgid "Learn to read it"
 msgstr "Naucz się czytać"
 
 #: src/language/units/alphabet-row.tsx
-#: src/today/today-practice.tsx
 msgctxt "8Ax9BM"
 msgid "Practice anytime"
 msgstr "Ćwiczenia w dowolnej chwili"
@@ -7577,7 +7739,6 @@ msgstr "Misja ukończona"
 
 #: src/missions/missions-row.tsx
 #: src/missions/missions-section.tsx
-#: src/missions/onboarding-missions-row.tsx
 #: src/missions/onboarding-missions-sheet.tsx
 msgctxt "6Fd8_d"
 msgid "Missions"
@@ -7753,11 +7914,6 @@ msgstr "Z kontem"
 msgctxt "ATDuSB"
 msgid "After a few lessons"
 msgstr "Po kilku lekcjach"
-
-#: src/missions/onboarding-missions-row.tsx
-msgctxt "QwQ2nI"
-msgid "Next: {step}"
-msgstr "Dalej: {step}"
 
 #: src/missions/onboarding-missions-row.tsx
 msgctxt "g5pc3a"
@@ -8093,12 +8249,6 @@ msgstr "Przygotowujemy ten egzamin próbny"
 msgctxt "KT7dYt"
 msgid "We couldn’t start the mock exam. Try again."
 msgstr "Nie udało nam się rozpocząć egzaminu próbnego. Spróbuj ponownie."
-
-#: src/mock/mock-chooser-page.tsx
-#: src/plan/exam-over-actions.tsx
-msgctxt "t9hafN"
-msgid "Keep studying"
-msgstr "Ucz się dalej"
 
 #: src/mock/mock-chooser.tsx
 msgctxt "fxqPQZ"
@@ -9438,12 +9588,6 @@ msgid "Set a goal · {answers}"
 msgstr "Ustal cel · {answers}"
 
 #: src/onboarding/goal-overview.tsx
-#: src/onboarding/steps/plan-wait.tsx
-msgctxt "-Hh-eG"
-msgid "Lesson 1"
-msgstr "Lekcja 1"
-
-#: src/onboarding/goal-overview.tsx
 msgctxt "nk547p"
 msgid "Play lesson 1"
 msgstr "Rozpocznij lekcję 1"
@@ -9865,7 +10009,6 @@ msgid "Let’s see what comes after your first lesson."
 msgstr "Zobaczmy, co czeka cię po pierwszej lekcji."
 
 #: src/onboarding/steps/plan-wait.tsx
-#: src/today/today-preparing.tsx
 msgctxt "z2snrT"
 msgid "Start lesson 1"
 msgstr "Rozpocznij lekcję 1"
@@ -11575,14 +11718,6 @@ msgctxt "zwHQ3W"
 msgid "You passed the test"
 msgstr "Test zaliczony"
 
-#. On Today, over the button that makes them ready: the lessons the learner studies next.
-#: src/questions/test-out-result.tsx
-#: src/today/today-next-wait.tsx
-#: src/today/today-screen.tsx
-msgctxt "FAEHQ7"
-msgid "Your next lessons"
-msgstr "Twoje kolejne lekcje"
-
 #: src/questions/test-out-result.tsx
 msgctxt "Gc9Inh"
 msgid "{correct, number} right"
@@ -11996,12 +12131,6 @@ msgstr "Nie udało się usunąć tej lekcji. Spróbuj ponownie."
 msgctxt "VxP4Dh"
 msgid "Couldn’t save this lesson. Try again."
 msgstr "Nie udało się zapisać tej lekcji. Spróbuj ponownie."
-
-#: src/session/action-failed.tsx
-#: src/today/today-action.tsx
-msgctxt "YYrJ_0"
-msgid "We couldn’t open the next step. Try again."
-msgstr "Nie udało nam się otworzyć kolejnego kroku. Spróbuj ponownie."
 
 #: src/session/failed-moment.tsx
 msgctxt "37tDXQ"
@@ -12452,6 +12581,12 @@ msgctxt "goalSwitcher.OXDyuT"
 msgid "Your goals"
 msgstr "Twoje cele"
 
+#. Beside a language goal's name: how much of its current level is done, such as “A1 27%”.
+#: src/shell/goal-switcher-trigger.tsx
+msgctxt "goalSwitcher.cicA6O"
+msgid "{level} {percent}"
+msgstr ""
+
 #: src/shell/goal-switcher-trigger.tsx
 msgctxt "goalSwitcher.GuLJJS"
 msgid ", current goal. Switch goal"
@@ -12547,6 +12682,23 @@ msgstr "Subskrybuj"
 msgctxt "goalSwitcher.o1VjoE"
 msgid "We couldn’t switch goals. Try again."
 msgstr "Nie udało się zmienić celu. Spróbuj ponownie."
+
+#. The name of the app's home, where the learner's next lesson is. A verb.
+#: src/shell/use-page-names.ts
+msgctxt "learnPage"
+msgid "Learn"
+msgstr ""
+
+#. The name of the app's page that lists what to practice: mistakes, mock exams, calls and past lessons.
+#: src/shell/use-page-names.ts
+msgctxt "practicePage"
+msgid "Practice"
+msgstr ""
+
+#: src/shell/use-page-names.ts
+msgctxt "1dhGuO"
+msgid "All stages"
+msgstr ""
 
 #: src/speech/heard-word.tsx
 msgctxt "xdf2SR"
@@ -12983,117 +13135,6 @@ msgstr "{count, plural, one {# lekcja, którą już znasz} few {# lekcje, które
 msgctxt "jrDQIZ"
 msgid "{total, plural, one {{done, number} of # lesson} other {{done, number} of # lessons}}"
 msgstr "{total, plural, other {{done, number} z # lekcji}}"
-
-#. Button that asks for the next lessons to be made ready.
-#: src/today/today-action.tsx
-msgctxt "vjjzth"
-msgid "Get lessons"
-msgstr "Przygotuj lekcje"
-
-#: src/today/today-change-notice.tsx
-msgctxt "ZoDO4s"
-msgid "What changed"
-msgstr "Co się zmieniło"
-
-#. After the learner picked which of the exam's options they take, such as Spanish. {subjects} names what they picked.
-#: src/today/today-exam-choice.tsx
-msgctxt "9xkM8-"
-msgid "{subjects} is in your plan."
-msgstr "{subjects} jest w twoim planie."
-
-#: src/today/today-exam-choice.tsx
-msgctxt "SVKPfj"
-msgid "Exam choice"
-msgstr "Wybór egzaminu"
-
-#: src/today/today-exam-moment.tsx
-msgctxt "GDT0eI"
-msgid "Add your result"
-msgstr "Dodaj swój wynik"
-
-#: src/today/today-exam-moment.tsx
-msgctxt "0LZY2s"
-msgid "See your exam"
-msgstr "Zobacz swój egzamin"
-
-#: src/today/today-finished.tsx
-msgctxt "bGbW_K"
-msgid "You finished your plan."
-msgstr "Udało ci się ukończyć plan."
-
-#: src/today/today-focus-test.tsx
-msgctxt "44Z30Y"
-msgid "Noted. You can take the test from your plan."
-msgstr "Jasne. Możesz rozwiązać test w swoim planie."
-
-#: src/today/today-focus-test.tsx
-msgctxt "KYliMN"
-msgid "The Focus test shows what to study most."
-msgstr "Test priorytetów pokazuje, którym przedmiotom poświęcić najwięcej czasu."
-
-#: src/today/today-heading.tsx
-msgctxt "jgcSVI"
-msgid "{exam} in {days, plural, one {~# day} other {~# days}}"
-msgstr "{exam} za {days, plural, one {~# dzień} few {~# dni} many {~# dni} other {~# dnia}}"
-
-#: src/today/today-heading.tsx
-msgctxt "Viq1rs"
-msgid "{exam} in {days, plural, one {# day} other {# days}}"
-msgstr "{exam} za {days, plural, one {# dzień} other {# dni}}"
-
-#: src/today/today-heading.tsx
-msgctxt "J-LOc5"
-msgid "Your exam is over."
-msgstr "Twój egzamin już się skończył."
-
-#: src/today/today-next-wait.tsx
-msgctxt "Gobi9-"
-msgid "Getting your next lessons ready…"
-msgstr "Przygotowujemy twoje kolejne lekcje…"
-
-#. On Today's row of free lessons, beside their cells: how many are left, as in “2 left”.
-#: src/today/today-status-rows.tsx
-msgctxt "4JBtJN"
-msgid "{count, plural, one {# left} other {# left}}"
-msgstr "{count, plural, one {# do wykorzystania} few {# do wykorzystania} many {# do wykorzystania} other {# do wykorzystania}}"
-
-#. [study-duration] Under the week's study time: how much more than the week before, after an up arrow, such as “4 hr 1 min more”.
-#: src/today/today-week-added.tsx
-msgctxt "oXgNDY"
-msgid "{time} more"
-msgstr "{time} więcej"
-
-#. [question-count] Under the week's questions: how many more than the week before, after an up arrow, such as “12 more”.
-#: src/today/today-week-added.tsx
-msgctxt "_DUZki"
-msgid "{count, number} more"
-msgstr "o {count, number} więcej"
-
-#: src/today/today-week-added.tsx
-msgctxt "t1zI4h"
-msgid "New topics"
-msgstr "Nowe tematy"
-
-#: src/today/today-week-added.tsx
-msgctxt "IWrblK"
-msgid "Reviews done"
-msgstr "Ukończone powtórki"
-
-#: src/today/today-week-added.tsx
-msgctxt "mioNGq"
-msgid "Mistakes fixed"
-msgstr "Poprawione błędy"
-
-#. A topic and how its share of right answers grew in a week: "Fractions · 40% to 85%".
-#: src/today/today-week-added.tsx
-msgctxt "HZneUP"
-msgid "{topic} · {from} to {to}"
-msgstr "{topic} · z {from} do {to}"
-
-#: src/today/today-week-added.tsx
-msgctxt "YZYqtB"
-msgid "Most improved"
-msgstr "Największy postęp"
 
 #. After the link “Create a free account”, under material a visitor without one added to a free tool's box (a file, a photo or pasted text) that's past what a visitor can add: more than one page, too much text or too big. “It” is that material, whatever its kind, so never call it a file. {count} is how many such pieces.
 #: src/tools/tool-attachments.tsx

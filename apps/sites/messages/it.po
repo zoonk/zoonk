@@ -3326,20 +3326,9 @@ msgid "Terms"
 msgstr "Termini"
 
 #: src/components/site-menu.tsx
-#: src/components/site-palette.tsx
-msgctxt "zWgbGg"
-msgid "Today"
-msgstr "Oggi"
-
-#: src/components/site-menu.tsx
 msgctxt "tKMlOc"
 msgid "Menu"
 msgstr "Menu"
-
-#: src/components/site-palette.tsx
-msgctxt "fz0z4c"
-msgid "Plan"
-msgstr "Piano"
 
 #: src/components/site-palette.tsx
 msgctxt "g3GlDw"

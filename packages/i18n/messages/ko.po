@@ -633,6 +633,12 @@ msgctxt "9kPajz"
 msgid "Create your free account to continue."
 msgstr "계속 이용하려면 무료 계정을 만드세요."
 
+#. Opens the words to say aloud again; "them" is the words
+#. Button that opens the words to say aloud again; "them" is those words.
+msgctxt "9oOLxm"
+msgid "Say them"
+msgstr "소리 내어 말하기"
+
 #. Row with an exam's dates over several days
 #. An exam's dates when it takes several days.
 msgctxt "9sBVj-"
@@ -872,6 +878,11 @@ msgctxt "F5lSeB"
 msgid "Choose a call"
 msgstr "대화 선택하기"
 
+#. Under Today's title in an exam's last weeks: the exam's name and about how many days until its likely date.
+msgctxt "FC8S_y"
+msgid "{count, plural, one {{arg1} in ~# day} other {{arg1} in ~# days}}"
+msgstr "{arg1}까지 약 {count, plural, other {#일}}"
+
 #. What the plan shows, under its title until it can open
 msgctxt "FFbfwY"
 msgid "What you’ll study to reach your goal, and what it covers."
@@ -892,6 +903,12 @@ msgstr "코스를 골라 시작하거나, 무엇을 준비하고 있는지 Zoonk
 msgctxt "Fg3nhH"
 msgid "{arg1} (not heard)"
 msgstr "{arg1} (들리지 않음)"
+
+#. Under Today's title once the exam's day passed, over the bar's two answers
+#. Under Today's title once the exam's day passed, over the bar's two answers.
+msgctxt "FhyeVO"
+msgid "Your exam is over."
+msgstr "시험이 끝났어요."
 
 #. A medal of the Fights won trophy not reached yet, with the wins it needs.
 msgctxt "Fx1U2c"
@@ -1195,6 +1212,11 @@ msgstr "지금까지 말한 내용에 대한 피드백을 받을 수 있어요."
 msgctxt "Lly616"
 msgid "By continuing, you agree to our {arg1} and {arg2}."
 msgstr "계속하면 {arg1} 및 {arg2}에 동의하게 돼요."
+
+#. Opens the exam to add the official result
+msgctxt "LnZBoq"
+msgid "Add your result"
+msgstr "결과 입력하기"
 
 #. A rounded gap in years, like "about 2,000 years".
 msgctxt "MCjMuK"
@@ -3157,6 +3179,11 @@ msgstr "오늘 늦게"
 msgctxt "wl_bDZ"
 msgid "−{arg1} to −{arg2}"
 msgstr "−{arg1}에서 −{arg2}까지"
+
+#. Under Today's title in an exam's last weeks: the exam's name, like ENEM, and the days until it
+msgctxt "wp2p3T"
+msgid "{arg1} in {count, plural, one {# day} other {# days}}"
+msgstr "{arg1}까지 {count, plural, other {#일}}"
 
 msgctxt "wq4wgU"
 msgid "{count, plural, one {{arg1} across {arg2} answer} other {{arg1} across {arg2} answers}}"

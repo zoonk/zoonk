@@ -633,6 +633,12 @@ msgctxt "9kPajz"
 msgid "Create your free account to continue."
 msgstr "Erstelle dein kostenloses Konto, um weiterzumachen."
 
+#. Opens the words to say aloud again; "them" is the words
+#. Button that opens the words to say aloud again; "them" is those words.
+msgctxt "9oOLxm"
+msgid "Say them"
+msgstr "Wörter aussprechen"
+
 #. Row with an exam's dates over several days
 #. An exam's dates when it takes several days.
 msgctxt "9sBVj-"
@@ -872,6 +878,11 @@ msgctxt "F5lSeB"
 msgid "Choose a call"
 msgstr "Gespräch auswählen"
 
+#. Under Today's title in an exam's last weeks: the exam's name and about how many days until its likely date.
+msgctxt "FC8S_y"
+msgid "{count, plural, one {{arg1} in ~# day} other {{arg1} in ~# days}}"
+msgstr "{arg1} in {count, plural, one {~# Tag} other {~# Tagen}}"
+
 #. What the plan shows, under its title until it can open
 msgctxt "FFbfwY"
 msgid "What you’ll study to reach your goal, and what it covers."
@@ -892,6 +903,12 @@ msgstr "Fang mit einem Kurs an oder sag Zoonk, worauf du dich vorbereitest."
 msgctxt "Fg3nhH"
 msgid "{arg1} (not heard)"
 msgstr "{arg1} (nicht gehört)"
+
+#. Under Today's title once the exam's day passed, over the bar's two answers
+#. Under Today's title once the exam's day passed, over the bar's two answers.
+msgctxt "FhyeVO"
+msgid "Your exam is over."
+msgstr "Deine Prüfung ist vorbei."
 
 #. A medal of the Fights won trophy not reached yet, with the wins it needs.
 msgctxt "Fx1U2c"
@@ -1195,6 +1212,11 @@ msgstr "Du bekommst Feedback zu dem, was du bisher gesagt hast."
 msgctxt "Lly616"
 msgid "By continuing, you agree to our {arg1} and {arg2}."
 msgstr "Wenn du fortfährst, akzeptierst du unsere {arg1} und {arg2}."
+
+#. Opens the exam to add the official result
+msgctxt "LnZBoq"
+msgid "Add your result"
+msgstr "Ergebnis eintragen"
 
 #. A rounded gap in years, like "about 2,000 years".
 msgctxt "MCjMuK"
@@ -3157,6 +3179,11 @@ msgstr "später heute"
 msgctxt "wl_bDZ"
 msgid "−{arg1} to −{arg2}"
 msgstr "−{arg1} bis −{arg2}"
+
+#. Under Today's title in an exam's last weeks: the exam's name, like ENEM, and the days until it
+msgctxt "wp2p3T"
+msgid "{arg1} in {count, plural, one {# day} other {# days}}"
+msgstr "{arg1} in {count, plural, one {# Tag} other {# Tagen}}"
 
 msgctxt "wq4wgU"
 msgid "{count, plural, one {{arg1} across {arg2} answer} other {{arg1} across {arg2} answers}}"
