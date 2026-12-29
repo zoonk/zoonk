@@ -4,11 +4,15 @@ import { getAndroidAppOrigins } from "../android-app-origins";
 
 const LOCAL_DOMAIN = /[^.]+\.localhost$/u;
 
+/**
+ * A page elsewhere may use this address's passkeys once a browser reads the address's
+ * `/.well-known/webauthn`, over HTTPS and without cookies. Local servers have no HTTPS, so there our
+ * apps share a domain. Previews are behind Vercel's login, so each keeps its own passkeys.
+ */
 function getRelyingPartyId(): string {
-  const { hostname } = new URL(API_URL);
+  const own = new URL(getBaseUrl()).hostname;
+  const { hostname } = new URL(own.endsWith(".vercel.app") ? getBaseUrl() : API_URL);
 
-  // Our other pages use passkeys of this address through its `/.well-known/webauthn`, which
-  // browsers read only over HTTPS. Local servers have none, so there the apps share a domain.
   return process.env.PASSKEY_RP_ID || (LOCAL_DOMAIN.exec(hostname)?.[0] ?? hostname);
 }
 
