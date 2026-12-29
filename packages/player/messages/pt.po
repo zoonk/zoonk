@@ -2425,25 +2425,6 @@ msgid "Change your answer, then check it again."
 msgstr "Altere sua resposta e confira de novo."
 
 #: src/lesson/lesson-aside.tsx
-#: src/lesson/steps/worked-example-content.tsx
-msgctxt "huCHmk"
-msgid "Steps"
-msgstr "Passos"
-
-#: src/lesson/lesson-aside.tsx
-#: src/lesson/steps/worked-example-content.tsx
-msgctxt "ZpQ6us"
-msgid "Result"
-msgstr "Resultado"
-
-#. Heading of the panel that recaps the lesson, not a button.
-#: src/lesson/lesson-aside.tsx
-#: src/questions/tutor-dock.tsx
-msgctxt "C9sbYe"
-msgid "From the lesson"
-msgstr "Da aula"
-
-#: src/lesson/lesson-aside.tsx
 msgctxt "aEhjYg"
 msgid "Outline"
 msgstr "Roteiro"
@@ -2544,6 +2525,25 @@ msgstr "Progresso da aula"
 msgctxt "ZHEKO0"
 msgid "Lesson content"
 msgstr "Conteúdo da aula"
+
+#: src/lesson/lesson-recap.tsx
+#: src/lesson/steps/worked-example-content.tsx
+msgctxt "huCHmk"
+msgid "Steps"
+msgstr "Passos"
+
+#: src/lesson/lesson-recap.tsx
+#: src/lesson/steps/worked-example-content.tsx
+msgctxt "ZpQ6us"
+msgid "Result"
+msgstr "Resultado"
+
+#. Heading of the panel that recaps the lesson, not a button.
+#: src/lesson/lesson-recap.tsx
+#: src/questions/tutor-dock.tsx
+msgctxt "C9sbYe"
+msgid "From the lesson"
+msgstr "Da aula"
 
 #: src/lesson/lesson-screen-menu.tsx
 msgctxt "_fpJc0"

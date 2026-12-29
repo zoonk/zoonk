@@ -21,12 +21,12 @@ import { LESSON_CONTENT_ID } from "./_utils/lesson-focus";
 import { hasWordBank, isLanguageStep } from "./_utils/lesson-steps";
 import { BoardMissesContext } from "./feedback/board-misses";
 import { LessonSpokenWords, localTake } from "./feedback/lesson-spoken-words";
-import { LessonRecapRow } from "./lesson-aside";
 import { LessonNotice } from "./lesson-notice";
 import { useLessonPlayer, useLessonPlayerConfig } from "./lesson-player-context";
 import { type LessonPlayerState } from "./lesson-player-state";
 import { type PlayableLibraryStep } from "./lesson-player-types";
 import { usePresentedStep } from "./lesson-prompt";
+import { LessonRecapRow } from "./lesson-recap";
 import { ScreenArrivalContext, useArrivalOf, useScreenArrival } from "./screen-arrival";
 import { LessonStepView } from "./steps/lesson-step-view";
 

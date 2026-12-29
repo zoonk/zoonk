@@ -1,33 +1,23 @@
 "use client";
 
 import { type PlayedSet } from "@zoonk/core/library/instruments/play-contract";
-import { type CompletionStory } from "@zoonk/core/sessions/completion-story-contract";
-import { type GoalNext, type GoalStop } from "@zoonk/core/stops/goal-next-contract";
+import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { useStopTitle } from "@zoonk/learn/_components/stop-copy";
-import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { QuestionBlock } from "@zoonk/learn/session/question-block/question-block";
 import { type StudyBlockDetail } from "@zoonk/learn/session/session-types";
-import { GoalStory } from "@zoonk/learn/session/story/session-story";
-import { type StoryEnd } from "@zoonk/learn/session/story/story";
 import { useBlockTitle } from "@zoonk/learn/session/use-block-copy";
-import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
-import { type ComponentProps, useEffect } from "react";
-import { type QuestionTutorViewer, useQuestionTutor } from "../components/learn/use-question-tutor";
-import { GoalUpNext } from "../components/session/goal-up-next";
+import { type QuestionTutorViewer } from "../components/learn/use-question-tutor";
 import { TaskStudyBlockSkip } from "../components/session/task-study-block-skip";
-import { redirect, useRouter } from "../i18n/navigation";
+import { useRouter } from "../i18n/navigation";
 import { noteAppWrite } from "../lib/http/app-write-ledger";
-import { type LearnerBuddy } from "../lib/learn/learner-buddy";
 import { useLessonPlayerHref } from "../lib/lessons/use-lesson-player-href";
 import { type ShownStop } from "../lib/session/read-stop-skip";
-import { forgetHandedStory, readHandedStory } from "../lib/session/story-handoff";
 import { sendStudyAnswer } from "../lib/session/study-answer-request";
 import { finishStudyBlockAction } from "../lib/session/study-session-actions";
 import { useContinueStudy } from "../lib/session/use-study-navigation";
 import { setLeftHandedAction } from "../settings/appearance-actions";
-import { BlockScreenPreload, LazySessionBlockScreen } from "./lazy-block-screen";
 import { LazyPlayBlock } from "./lazy-play-block";
+import { LazyQuestionBlock, LazyScreenBlock } from "./lazy-session-parts";
 import { SESSION_EXIT_HREF } from "./session-exit";
 
 export function SessionBlockClient({
@@ -49,11 +39,11 @@ export function SessionBlockClient({
   const continueStudy = useContinueStudy();
   const router = useRouter();
   const lessonHref = useLessonPlayerHref();
-  const questionTutor = useQuestionTutor(tutor);
   const stopTitle = useStopTitle();
   const blockTitle = useBlockTitle();
   const ids = { blockId: detail.block.id, sessionId };
-  const firstUnanswered = detail.questions.find((question) => question.answered === null)?.itemId;
+  const firstUnanswered = detail.questions.find((question) => question.answered === null);
+  const Block = firstUnanswered?.screen ? LazyScreenBlock : LazyQuestionBlock;
 
   // Expiring the router's pages would draw the screen again over the moment, so it's noted for later.
   const finish = (played?: PlayedSet) =>
@@ -83,96 +73,21 @@ export function SessionBlockClient({
 
   return (
     <TaskStudyBlockSkip offer={offer}>
-      <BlockScreenPreload holdsScreens={detail.questions.some((question) => question.screen)} />
-      <QuestionBlock
+      <Block
         actions={{
           answer: (input) => sendStudyAnswer({ ...ids, ...input }),
           continueSession: continueStudy,
           finish: () => finish(),
           refresh: () => router.refresh(),
         }}
-        buddy={tutor.buddy}
         detail={detail}
         exitHref={SESSION_EXIT_HREF}
-        key={`${detail.block.id}:${firstUnanswered ?? "answered"}`}
+        key={`${detail.block.id}:${firstUnanswered?.itemId ?? "answered"}`}
         lessonHref={lessonHref}
-        renderScreen={(props) => (
-          <LazySessionBlockScreen {...props} {...ids} refresh={() => router.refresh()} />
-        )}
+        sessionId={sessionId}
         title={title}
-        tutor={questionTutor}
+        viewer={tutor}
       />
     </TaskStudyBlockSkip>
-  );
-}
-
-/** The story a tap handed over plays once here; the page it's on keeps it while it stays open. */
-function useHandedStory(storyId: string | null): CompletionStory | null {
-  const story = useFirstValue(readHandedStory(storyId));
-
-  useEffect(() => {
-    if (storyId) {
-      forgetHandedStory(storyId);
-    }
-  }, [storyId]);
-
-  return story;
-}
-
-type UpNextProps = Omit<ComponentProps<typeof GoalUpNext>, "goalId" | "next" | "stop" | "story">;
-
-/**
- * Up next for a goal. A story a tap handed over (`storyId`) plays before it, and the story of the
- * finished task the address names (`readback`) is read back, still. Without a next stop the story
- * goes on to Today.
- */
-export function SessionNextClient({
-  buddy,
-  goalId,
-  next,
-  readback = null,
-  stop,
-  storyId,
-  ...facts
-}: UpNextProps & {
-  buddy: LearnerBuddy;
-  goalId: string;
-  readback?: CompletionStory | null;
-  storyId: string | null;
-} & ({ next: GoalNext; stop: GoalStop } | { next?: undefined; stop?: undefined })) {
-  const router = useRouter();
-  const locale = useAppLocale();
-  const handed = useHandedStory(storyId);
-  const story = handed ?? readback;
-
-  // A story handed over in another tab, or before a reload, isn't here: what's next is Today.
-  if (!story && !next) {
-    redirect({ href: SESSION_EXIT_HREF, locale });
-  }
-
-  const toToday = () => {
-    router.replace(SESSION_EXIT_HREF);
-    return Promise.resolve(true);
-  };
-
-  const upNext = next
-    ? (end: StoryEnd | null) => (
-        <GoalUpNext {...facts} goalId={goalId} next={next} rereads stop={stop} story={end} />
-      )
-    : undefined;
-
-  if (!story) {
-    return upNext?.(null);
-  }
-
-  return (
-    <GoalStory
-      beats={story.beats}
-      buddy={buddy}
-      exitHref={SESSION_EXIT_HREF}
-      live={handed !== null}
-      onDone={toToday}
-      renderEnd={upNext}
-    />
   );
 }

@@ -25,6 +25,7 @@ import {
   type SpokenAnswerOutcome,
 } from "./lesson-player-types";
 import { LessonPracticeStep } from "./lesson-practice-step";
+import { ReturningStepView } from "./steps/returning-step-view";
 
 type PracticeProps = Parameters<LessonPracticeRenderer>[0];
 type Answer = NonNullable<PracticeProps["answer"]>;
@@ -252,6 +253,7 @@ export function BlockScreen({
       <BottomBarBandSlot>
         <TaskBody className="pb-6">
           <LessonPracticeStep
+            StepView={ReturningStepView}
             answer={phase.selected}
             disabled={phase.kind === "checking"}
             dispute={null}

@@ -31,7 +31,8 @@ export function getFocusAfterMenu(trigger: HTMLElement | null): HTMLElement | bo
   }
 
   const body = header.parentElement?.querySelector<HTMLElement>('[data-slot="task-frame-body"]');
-  const first = firstTaskControl(body);
+  // A block's screens have no frame of their own, so their body is what follows the header.
+  const first = firstTaskControl(body ?? header.nextElementSibling);
 
   // The menu follows the body's first tab stop but can only focus HTML elements itself.
   if (first instanceof SVGElement) {
@@ -39,5 +40,5 @@ export function getFocusAfterMenu(trigger: HTMLElement | null): HTMLElement | bo
     return false;
   }
 
-  return body ?? true;
+  return body ?? first ?? true;
 }

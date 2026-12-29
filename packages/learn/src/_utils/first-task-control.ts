@@ -1,4 +1,4 @@
-export function firstTaskControl(body: HTMLElement | null | undefined) {
+export function firstTaskControl(body: Element | null | undefined) {
   const controls = body?.querySelectorAll<HTMLElement | SVGElement>(
     "button, input, select, textarea, a[href], [tabindex]",
   );
