@@ -152,6 +152,8 @@ internal fun MistakeLessonQuestion(
         object : StepActions {
             override fun hint(stepId: String) = viewModel.showHint(stepId)
 
+            override fun showLine(stepId: String) = viewModel.showLine(stepId)
+
             override fun editPractice(
                 stepId: String,
                 key: String,

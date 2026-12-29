@@ -47,71 +47,47 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LocalOptionKeys
 import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.components.TaskSegment
 import com.zoonk.android.ui.components.focusOnShow
 
-/** The run's meter with the say-it's segment after the questions. */
-@Composable
-internal fun BlockSegments(
-    read: BlockQuestions,
-    run: QuestionRun,
-    sayIt: SayItState?,
-) {
-    if (read.sayIt == null) {
-        if (read.questions.isNotEmpty()) RunMeter(run.index, read.questions.size, segments(read.questions, run))
-        return
-    }
-    val said = sayIt?.isCorrect ?: read.sayItAnswered
-    val slot =
-        when {
-            said == true -> TaskSegment.Right
-            said == false -> TaskSegment.Wrong
-            run.index == read.sayItIndex -> TaskSegment.Current
-            else -> TaskSegment.Ahead
-        }
-    RunMeter(run.index, read.questions.size + 1, segments(read.questions, run) + slot)
-}
-
 /**
- * Main's `SayItStep`: a practice or review block's sentence to say out loud, on the lesson's own speaking screen
- * (Record, "I can't talk now"). It becomes the screen's listening version when the learner can't talk today or a
- * spoken answer's check is refused for its help limit.
+ * Main's `BlockScreen`: one question of a block, played on a lesson's own screen, so a Review plays like a lesson. The question's
+ * place in the run, its segment and its result stay the question's.
  */
 @Composable
-internal fun SayItStep(
+internal fun BlockScreenStep(
     read: BlockQuestions,
     run: QuestionRun,
-    state: SayItState,
+    state: ScreenState,
     viewModel: QuestionBlockViewModel,
     app: AppContainer,
     navigator: AppNavigator,
     onClose: () -> Unit,
 ) {
-    val task = state.task
+    val step = state.step
     val lesson = state.lesson
+    val answered = state.result != null
     val screen = lesson.screen()
     val stepKeys = remember { StepKeys() }
     val actions =
         object : StepActions {
-            override fun select(answer: LessonAnswer?) = viewModel.selectSayIt(answer)
+            override fun select(answer: LessonAnswer?) = viewModel.selectOnScreen(answer)
 
             override fun takeKeyPicks(pick: ((LessonAnswer?) -> Unit)?) = stepKeys.takePicks(pick)
 
             override fun takeNumberKeys(keys: ((Int) -> Boolean)?) = stepKeys.takeNumbers(keys)
 
             override fun runPrimary() {
-                val current = viewModel.sayIt.value ?: return
+                val current = viewModel.screen.value ?: return
+                val primary = current.lesson.screen().primary
                 when {
-                    current.answered -> viewModel.sayItDone()
-
-                    current.lesson
-                        .screen()
-                        .primary
-                        ?.enabled == true -> viewModel.checkSayIt()
+                    current.result != null -> viewModel.screenDone()
+                    primary?.enabled == true -> viewModel.checkScreen()
                 }
             }
 
-            override fun dontKnow(stepId: String) = viewModel.selectSayIt(null)
+            override fun showLine(stepId: String) = viewModel.showLine(stepId)
+
+            override fun dontKnow(stepId: String) = Unit
 
             override fun explainFirst() = Unit
 
@@ -126,24 +102,24 @@ internal fun SayItStep(
             override suspend fun gradeSpoken(
                 stepId: String,
                 recording: VoiceRecording,
-            ): GradeOutcome<Unit> = viewModel.gradeSayIt(recording)
+            ): GradeOutcome<Unit> = viewModel.gradeOnScreen(recording)
 
             override fun exampleLine(stepId: String): Resource<String>? = null
         }
     val checking = lesson.phase == LessonPhase.Checking
-    val records = !state.answered && !checking && recordsInBar(task.step, lesson, actions)
-    val language = rememberLessonLanguage(task.language, task.targetLanguage, app.speech)
+    val records = !answered && !checking && recordsInBar(step, lesson, actions)
+    val language = rememberLessonLanguage(state.screen.language, state.screen.targetLanguage, app.speech)
     val boardMisses = rememberBoardMisses(run.index)
     val saveReport = rememberSaveFailureReport(app, "question-block")
     language.prompt?.let {
-        PromptAudioEffect(task.step.takeIf { viewModel.todayChoicesRead }, lesson, viewModel.cantTalk, viewModel.cantListen, it)
+        PromptAudioEffect(step.takeIf { viewModel.todayChoicesRead }, lesson, viewModel.cantTalk, viewModel.cantListen, it)
     }
     val verdict =
         practiceVerdict(
             lesson.shownVerdict(viewModel.cantTalk, viewModel.cantListen),
             feedback = null,
             index = run.index,
-            language = task.language,
+            language = state.screen.language,
             targetLanguage = language.languages.target,
             dispute = null,
             onDispute = {},
@@ -162,26 +138,30 @@ internal fun SayItStep(
         onClose = onClose,
         mainAction = actions::runPrimary,
         report = null,
-        progress = { BlockSegments(read, run, state) },
-        note = if (state.answered) null else lessonBarNote(task.step, lesson, actions),
+        progress = { RunMeter(run.index, read.questions.size, segments(read.questions, run)) },
+        note = if (answered) null else lessonBarNote(step, lesson, actions),
         onNumberKey = { index ->
-            !state.answered && lesson.phase == LessonPhase.Playing &&
-                stepKeys.press(task.step, index, lesson, actions::select)
+            !answered && lesson.phase == LessonPhase.Playing &&
+                stepKeys.press(step, index, lesson, actions::select)
         },
         actions = {
-            if (state.failures > 0 && !checking) SaveErrorText(state.failures, onRetry = viewModel::checkSayIt, onReport = saveReport::open)
+            if (state.failures > 0 &&
+                !checking
+            ) {
+                SaveErrorText(state.failures, onRetry = viewModel::checkScreen, onReport = saveReport::open)
+            }
             TaskActions { width ->
-                language.prompt?.let { PromptAudioBarButton(task.step, lesson, actions, it) }
+                language.prompt?.let { PromptAudioBarButton(step, lesson, actions, it) }
                 if (records) {
-                    SpokenRecordAction(task.step, actions, width)
+                    SpokenRecordAction(step, actions, width)
                 } else {
                     Button(
                         onClick = actions::runPrimary,
-                        modifier = if (state.answered || checking) width.focusOnShow() else width,
-                        enabled = state.answered || (screen.primary?.enabled == true && !checking),
+                        modifier = if (answered || checking) width.focusOnShow() else width,
+                        enabled = answered || (screen.primary?.enabled == true && !checking),
                         busy = checking,
                     ) {
-                        Text(stringResource(if (state.answered) R.string.practice_continue else R.string.practice_check))
+                        Text(stringResource(if (answered) R.string.practice_continue else R.string.practice_check))
                     }
                 }
             }
@@ -199,8 +179,8 @@ internal fun SayItStep(
                 (if (part.showsTurn) Modifier.focusOnShow() else Modifier).heightIn(min = LocalStepViewHeight.current ?: 0.dp),
                 PAGE_SPACING,
             ) {
-                StepView(task.step, lesson, screen, actions, navigator, language, part, writingOptions = false)
-                if (part.showsTurn) HeardWords(lesson, task.step, state.take)
+                StepView(step, lesson, screen, actions, navigator, language, part, writingOptions = false)
+                if (part.showsTurn) HeardWords(lesson, step, state.take)
             }
         }
     }

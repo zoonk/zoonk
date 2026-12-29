@@ -5,10 +5,10 @@ import com.zoonk.android.data.knownValue
 import com.zoonk.android.data.unknownValue
 import com.zoonk.android.feature.completedlessons.title
 import com.zoonk.android.feature.mistakes.toQuestions
-import com.zoonk.android.feature.practice.block.toTask
+import com.zoonk.android.feature.practice.block.toQuestions
 import com.zoonk.api.models.CompletedLessonFilter
 import com.zoonk.api.models.MistakePractice
-import com.zoonk.api.models.StudyBlockSayIt
+import com.zoonk.api.models.StudyBlockDetail
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -27,8 +27,8 @@ class PracticeUnknownValuesTest {
             unknownValue<MistakePractice>("MistakePractice.practice.cause").toQuestions(),
         )
         assertEquals(
-            knownValue<StudyBlockSayIt>("StudyBlockSayIt.lesson.level").toTask(),
-            unknownValue<StudyBlockSayIt>("StudyBlockSayIt.lesson.level").toTask(),
+            knownValue<StudyBlockDetail>("StudyBlockDetail.questions.screen.level").toQuestions().screens,
+            unknownValue<StudyBlockDetail>("StudyBlockDetail.questions.screen.level").toQuestions().screens,
         )
     }
 

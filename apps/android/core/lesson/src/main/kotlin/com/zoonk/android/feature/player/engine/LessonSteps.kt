@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.player.engine
 
+import com.zoonk.android.feature.player.language.ReadingPromptWord
 import com.zoonk.android.feature.player.language.toExercise
 import com.zoonk.android.feature.player.model.LanguageExercise
 import com.zoonk.android.feature.player.model.LessonAnswer
@@ -104,7 +105,8 @@ private val StepContent.SpokenAnswer.building: LanguageExercise?
                 kind = LessonExerciseReading.Kind.READING,
                 matchColumnsRightItems = line.matchColumnsRightItems,
                 position = line.position,
-                readingPromptWords = line.readingPromptWords,
+                // The meaning alone: its words' own translations would hand over the word asked for.
+                readingPromptWords = listOfNotNull(line.sentence?.let { ReadingPromptWord(translation = null, word = it.translation) }),
                 sentence = line.sentence,
                 sentenceWordOptions = line.sentenceWordOptions,
                 translationOptions = line.translationOptions,
