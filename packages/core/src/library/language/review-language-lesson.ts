@@ -22,6 +22,7 @@ import {
   listUnusedWordProblems,
 } from "./_utils/lesson-footing";
 import { listLessonScriptProblems } from "./_utils/lesson-script";
+import { listRepeatedTurnProblems } from "./_utils/repeated-turns";
 import { listWordingProblems } from "./_utils/wording-problems";
 import {
   type LanguageLessonDraft,
@@ -92,6 +93,7 @@ function findShapeProblems({ inputs, lesson }: LanguageLessonDraft): LessonProbl
     ...listWordingProblems({ content: lesson, place: readLessonPlace(inputs) }),
     ...listLongCueProblems(lesson),
     ...listLongLineProblems({ content: lesson, inputs: readLessonPlace(inputs) }),
+    ...listRepeatedTurnProblems(lesson),
     ...listChatProblems({ content: lesson, targetLanguage: inputs.targetLanguage }),
   ].map((problem) => ({ problem, screen: null, source: "check" }));
 }
