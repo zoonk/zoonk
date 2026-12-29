@@ -45,7 +45,20 @@ struct StageEnd: View {
   let road: StudyRoad
   let before: Double
   let after: Double
-  let goalLine: String
+  let goal: String
+  var exam = false
+
+  private var goalLine: String {
+    if exam {
+      return String(
+        localized: "of \(goal) studied", table: "Session",
+        comment: "After the percent of the exam plan studied, such as 14.5% of ENEM 2027 studied.")
+    }
+    return String(
+      localized: "of \(goal)", table: "Session",
+      comment:
+        "After a percent, the course or language level it measures, such as 43% of Photography.")
+  }
 
   @Environment(\.celebrates) private var celebrates
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -54,15 +67,18 @@ struct StageEnd: View {
   @State private var finished = false
 
   private var plays: Bool { celebrates && !reduceMotion && !finished }
-  private var duration: TimeInterval { .settle + .fill }
+  private var landing: TimeInterval { 2.5 * .beat }
+  private var duration: TimeInterval { landing + .fill }
 
   var body: some View {
     TimelineView(.animation(paused: !plays || started == nil)) { timeline in
       let elapsed = plays ? started.map { timeline.date.timeIntervalSince($0) } ?? 0 : duration
       let progress =
-        elapsed >= .settle
-        ? 1 : ActEase.swing.value(at: (elapsed - .stagger) / (.settle - .stagger))
-      let count = elapsed >= duration ? 1 : ActEase.out.value(at: (elapsed - .settle) / .fill)
+        elapsed >= landing
+        ? 1
+        : ActEase.swing.value(
+          at: (elapsed * CharacterAct<BuddyExpression>.framesPerSecond - 5) / 10)
+      let count = elapsed >= duration ? 1 : ActEase.out.value(at: (elapsed - landing) / .fill)
       Stage(
         title: LocalizedStringResource(
           "Stage \(number) complete", table: "Session", locale: .appLanguage,
@@ -88,16 +104,21 @@ struct StageEnd: View {
   }
 
   private func share(_ progress: Double) -> some View {
-    let close =
-      (before * 100).rounded(.down) == (after * 100).rounded(.down)
-      || before.formatted(.share()) == after.formatted(.share())
+    func steps(_ share: Double, _ total: Double) -> Double {
+      share < 1 ? min(total - 1, (share * total).rounded()) : total
+    }
+    let close = steps(before, 100) == steps(after, 100)
+    let scale = close ? 1000.0 : 100.0
+    let from = steps(before, scale)
+    let to = steps(after, scale)
+    let value = (from + ((to - from) * progress).rounded()) / scale
     let format = FloatingPointFormatStyle<Double>.Percent.share().precision(
       .fractionLength(close ? 1 : 0))
     return FlowLayout(spacing: 6, rowAlignment: .center) {
-      Text(after, format: format)
+      Text(to / scale, format: format)
         .hidden()
         .overlay {
-          Text(before + (after - before) * progress, format: format)
+          Text(value, format: format)
             .fixedSize()
         }
         .stageSmallReadoutStyle()
@@ -107,6 +128,6 @@ struct StageEnd: View {
         .foregroundStyle(.mutedForeground)
     }
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(Text(verbatim: "\(after.formatted(format)) \(goalLine)"))
+    .accessibilityLabel(Text(verbatim: "\((to / scale).formatted(format)) \(goalLine)"))
   }
 }

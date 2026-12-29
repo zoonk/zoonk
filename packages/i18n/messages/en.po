@@ -779,6 +779,11 @@ msgctxt "CRUUB5"
 msgid "The lessons are back in your plan."
 msgstr "The lessons are back in your plan."
 
+#. After a percent, the course or language level it measures, such as 43% of Photography.
+msgctxt "CT1LSK"
+msgid "of {arg1}"
+msgstr "of {arg1}"
+
 msgctxt "CcxAq8"
 msgid "In your mock exams: {arg1} of {arg2} right when sure, {arg3} of {arg4} right when not sure."
 msgstr "In your mock exams: {arg1} of {arg2} right when sure, {arg3} of {arg4} right when not sure."
@@ -1147,6 +1152,11 @@ msgstr "We couldn’t load your material."
 msgctxt "KywBn6"
 msgid "Go to {arg1}"
 msgstr "Go to {arg1}"
+
+#. Starts a fight with the Trickster
+msgctxt "L8aAL6"
+msgid "Fight"
+msgstr "Fight"
 
 #. Free plan: the study buddy's daily messages
 msgctxt "L92lUb"
@@ -1601,6 +1611,11 @@ msgstr "I just finished {arg1} on Zoonk: {arg2}."
 msgctxt "TEGlZl"
 msgid "**{arg1}** of {arg2} left"
 msgstr "**{arg1}** of {arg2} left"
+
+#. After the percent of the exam plan studied, such as 14.5% of ENEM 2027 studied.
+msgctxt "TJSlux"
+msgid "of {arg1} studied"
+msgstr "of {arg1} studied"
 
 #. VoiceOver action that moves a placed word one place earlier
 #. Screen reader action that moves a placed word one place earlier in the answer.

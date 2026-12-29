@@ -655,6 +655,15 @@
     },
     "You beat the Trickster!" : {
       "comment" : "A won Trickster duel."
+    },
+    "Fight" : {
+      "comment" : "Starts a fight with the Trickster"
+    },
+    "of %@" : {
+      "comment" : "After a percent, the course or language level it measures, such as 43% of Photography."
+    },
+    "of %@ studied" : {
+      "comment" : "After the percent of the exam plan studied, such as 14.5% of ENEM 2027 studied."
     }
   },
   "version" : "1.0"

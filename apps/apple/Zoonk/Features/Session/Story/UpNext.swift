@@ -266,6 +266,8 @@ struct UpNextActions: View {
         Text(
           "Try again", tableName: "Session",
           comment: "Starts writing a lesson that didn't finish")
+      } else if stop.kind == .trickster {
+        Text("Fight", tableName: "Session", comment: "Starts a fight with the Trickster")
       } else if stop.status == .active {
         Text("Continue", tableName: "Session", comment: "Opens the session's next block")
       } else {

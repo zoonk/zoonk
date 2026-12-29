@@ -7,7 +7,6 @@ struct BuddyArt: CharacterArt {
 
   let look: BuddyLook
   var crop = Crop.whole
-  var lift: CGFloat = 0
 
   /// Growth scales around the feet so a buddy always stands on the same ground line.
   private static let ground = CGPoint(x: 60, y: 116)
@@ -26,7 +25,7 @@ struct BuddyArt: CharacterArt {
     }
   }
 
-  var overflow: CGFloat { crop == .face ? 0 : lift > 0 ? 0.65 : 0.25 }
+  var overflow: CGFloat { crop == .face ? 0 : crop == .ink ? 0.5 : 0.25 }
 
   /// Main's body outline. The glow and glasses can draw past it without moving the figure.
   private static func ink(kind: BuddyKind, stage: BuddyStage) -> CGRect {
@@ -74,14 +73,6 @@ struct BuddyArt: CharacterArt {
       ] {
         poses[part] = .hidden
       }
-      painter = ArtPainter(context: painter.context, poses: poses)
-    }
-
-    if lift > 0 {
-      var poses = painter.poses
-      poses[.body, default: .still].translate.y -= lift / look.stage.scale
-      poses[.feet, default: .still].translate.y -= lift / look.stage.scale
-      poses[.shadow, default: .still].opacity *= max(0, 1 - lift / 32)
       painter = ArtPainter(context: painter.context, poses: poses)
     }
 

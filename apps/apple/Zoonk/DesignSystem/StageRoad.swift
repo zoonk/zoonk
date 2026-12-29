@@ -52,7 +52,7 @@ struct StageRoad: View {
   @Environment(\.dynamicTypeSize) private var size
   @ScaledMetric(relativeTo: .callout) private var diameter: CGFloat = 44
 
-  private var side: CGFloat { min(58, max(44, diameter)) }
+  private var side: CGFloat { min(58, max(arrival == nil ? 44 : 54, diameter)) }
   private var buddyHeight: CGFloat { arrival == nil ? 84 : 144 }
   private var axis: CGFloat {
     let ink = BuddyArt(look: road.buddy, crop: .ink).viewBox
@@ -77,7 +77,7 @@ struct StageRoad: View {
                 done: mark.done && layout.here != mark.id)
             }
             .opacity(
-              arrival == nil || arrival?.progress == 1 || layout.here == mark.id
+              arrival == nil || arrival?.progress == 1 || road.current == mark.id
                 ? 1 : min(1, min(x - side / 2, layout.last - x) / 8)
             )
             .position(x: x, y: axis)
@@ -106,9 +106,8 @@ struct StageRoad: View {
         if let x = layout.buddy, x >= side / 2, x <= layout.width - side / 2 {
           BuddyFigure(
             look: road.buddy, height: buddyHeight,
-            expression: arrival == nil || arrival?.progress != 1 ? .happy : .cheer,
-            reaction: arrival != nil && arrival?.progress != 1 ? ActReaction(act: .cheer) : nil,
-            lift: layout.lift
+            expression: .happy,
+            reaction: arrival != nil && arrival?.progress != 1 ? ActReaction(act: .hop) : nil
           )
           .frame(width: 0, height: 0, alignment: .bottom)
           .position(x: x, y: axis - layout.above)
@@ -198,9 +197,8 @@ private struct RoadLayout {
   let flag: CGFloat
   let more: Bool
   let last: CGFloat
-  let here: StudyRoad.Place
+  let here: StudyRoad.Place?
   let buddy: CGFloat?
-  let lift: CGFloat
   let above: CGFloat
   let start: CGFloat
   let blue: CGFloat
@@ -218,18 +216,19 @@ private struct RoadLayout {
     let selectedIndex = marks.firstIndex { $0.id == selected }
     let from = arrival.flatMap { arrival in marks.firstIndex { $0.id == .stage(arrival.from) } }
     let progress = CGFloat(arrival?.progress ?? 1)
-    let gap: Int? = if case .closer = road.current { current } else { nil }
+    let gap: Int? = if case .stage = road.current { nil } else { current }
     self.gap = gap
     let focus = selectedIndex ?? current ?? 0
     let space = gap == nil ? 0 : step * progress
     self.space = space
     let mid =
-      arrival == nil && selectedIndex == nil
+      arrival == nil && selectedIndex == nil && width < 640
       ? min(width * 0.42, max(side / 2, width - step - side - 50)) : width / 2
-    let center = gap == focus ? min(mid, width - step - side - 58) : mid
+    let center =
+      gap == focus ? min(width * (width < 640 ? 0.42 : 0.5), width - step - side - 50) : mid
     let target = CGFloat(focus) * step + ((gap ?? focus) < focus ? space : 0)
     let source = CGFloat(from ?? focus) * step
-    let origin = mid + (center - mid) * progress - (source + (target - source) * progress)
+    let origin = center - (source + (target - source) * progress)
     self.origin = origin
     let finish = origin + CGFloat(marks.count - 1) * step + space
     let edge = width - side / 2
@@ -237,19 +236,16 @@ private struct RoadLayout {
     flag = more ? edge : min(edge, finish)
     last = flag - (more ? 42 + side / 2 + 8 : side)
     start = marks.first?.id == .stage(1) ? max(0, origin) : 0
-    here = if let from, progress < 1 { marks[from].id } else { road.current }
+    here = progress < 1 ? nil : road.current
     let position: CGFloat? = current.map {
       origin + source + (CGFloat($0) * step - source) * progress
     }
-    if road.current == .flag && progress == 1 {
-      buddy = more ? nil : flag
-    } else if let position, position <= last || arrival != nil {
+    if let position, position <= last || arrival != nil {
       buddy = position
     } else {
       buddy = nil
     }
     blue = position ?? (marks.first?.done == true ? width : 0)
-    lift = 32 * 4 * progress * (1 - progress)
     above = side / 2 + 2 - (gap == nil ? 0 : (side / 2 + 3) * progress)
   }
 
@@ -296,7 +292,7 @@ private struct RoadMark: View {
       } else {
         StudyCover.Art.activity(mark.call ? .conversation : .challenge)
           .mark(side: diameter)
-          .opacity(done ? 0.4 : 1)
+          .opacity(done ? (contrast == .increased ? 0.6 : 0.4) : 1)
           .frame(width: diameter + 4, height: diameter + 4)
           .background(.boxBackground, in: .circle)
       }
@@ -310,7 +306,8 @@ private struct RoadMark: View {
 
   private var halo: Color {
     if case .closer = mark.id {
-      return mark.call ? LearnKind.conversation.color.opacity(0.25) : .trickster.opacity(0.22)
+      return mark.call
+        ? LearnKind.conversation.color.opacity(0.25) : Color(.trickster).opacity(0.25)
     }
     return .success.opacity(0.25)
   }

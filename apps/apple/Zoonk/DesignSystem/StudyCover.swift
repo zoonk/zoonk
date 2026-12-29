@@ -10,7 +10,7 @@ struct StudyCover {
       switch self {
       case .lesson(_, true): Color(.foreground)
       case .lesson, .finish: .success
-      case .activity(.challenge): .trickster
+      case .activity(.challenge): Color(.trickster)
       case .activity(let kind): kind.color
       }
     }
@@ -67,10 +67,6 @@ struct StudyCover {
   let art: Art
   let title: String
   let line: String
-}
-
-extension Color {
-  static let trickster = Color(art: 0x7C4DFF)
 }
 
 struct NextCover<Actions: View>: View {

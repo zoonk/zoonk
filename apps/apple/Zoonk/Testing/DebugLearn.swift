@@ -4,7 +4,8 @@
   struct DebugLearn: View {
     enum Piece: String, CaseIterable {
       case learn, first, halfway, fight, call, review, mock, essay, test, examEnd, held, finish
-      case nearFlag, anotherStage, lessonDone, stageEnd, beforeFight, beforeCall, atFlag, upNext
+      case nearFlag, anotherStage, lessonDone, stageEnd, beforeFight, beforeCall, atFlag, stageExam,
+        upNext, upNextFight, upNextCall, upNextMock
     }
 
     let piece: Piece
@@ -28,7 +29,8 @@
       let call = piece == .call || piece == .beforeCall
       let atCloser = call || piece == .fight || piece == .beforeFight
       let finished = piece == .finish || piece == .atFlag
-      let current = first ? 1 : atCloser || finished || piece == .stageEnd ? 12 : 11
+      let current =
+        first ? 1 : piece == .stageExam ? 18 : atCloser || finished || piece == .stageEnd ? 12 : 11
       var marks = [StudyRoad.Mark]()
       for n in 1...(finished ? 12 : piece == .nearFlag ? 11 : 30) {
         let title = n == 12 ? "Portraits in daylight" : "Color at capture"
@@ -51,18 +53,18 @@
 
     private var cover: StudyCover {
       switch piece {
-      case .call:
+      case .call, .upNextCall:
         .init(
           art: .activity(.conversation), title: "Call with Giulia",
           line: "Giulia wants to meet for coffee. Agree on a time with her.")
-      case .fight:
+      case .fight, .upNextFight:
         .init(
           art: .activity(.challenge), title: "The Trickster",
           line: "“Think you know light? Show me.”")
       case .review:
         .init(
           art: .activity(.review), title: "Review", line: "10 questions on what you’ve learned.")
-      case .mock:
+      case .mock, .upNextMock:
         .init(art: .activity(.mock), title: "Mock exam", line: "5 h 30 · 90 questions")
       case .essay:
         .init(art: .activity(.essay), title: "Writing", line: "What makes a photograph memorable?")
@@ -122,6 +124,17 @@
       ]
     }
 
+    private var upNextStop: GoalStop? {
+      var stop = DebugGoalNext.firstBlock.next
+      switch piece {
+      case .upNextFight: stop?.kind = .trickster
+      case .upNextCall: stop?.kind = .call
+      case .upNextMock: return DebugGoalNext.mockNext.next
+      default: break
+      }
+      return stop
+    }
+
     var body: some View {
       ScrollView {
         content
@@ -132,18 +145,26 @@
 
     @ViewBuilder var content: some View {
       switch piece {
+      case .stageExam:
+        StageEnd(
+          number: 17, road: road, before: 0.142, after: 0.1448, goal: "ENEM 2027", exam: true)
       case .stageEnd, .beforeFight, .beforeCall, .atFlag:
         StageEnd(
           number: piece == .stageEnd ? 11 : 12, road: road,
-          before: piece == .atFlag ? 0.97 : piece == .beforeCall ? 0.142 : 0.4,
-          after: piece == .atFlag ? 1 : piece == .beforeCall ? 0.146 : 0.43,
-          goalLine: piece == .beforeCall ? "of A1" : "of Photography")
+          before: piece == .atFlag ? 0.97 : piece == .beforeCall ? 0.23 : 0.4,
+          after: piece == .atFlag ? 1 : piece == .beforeCall ? 0.27 : 0.43,
+          goal: piece == .beforeCall ? "A1" : "Photography")
       case .lessonDone:
         LessonDoneStage(
           number: 11, lessons: [.init(.done), .init(.done), .init(.later), .init(.later)],
           lessonsDone: 39, brainPower: 18)
-      case .upNext:
-        UpNextCover(cover: cover)
+      case .upNext, .upNextFight, .upNextCall, .upNextMock:
+        VStack(spacing: 24) {
+          UpNextCover(cover: cover)
+          if let stop = upNextStop {
+            UpNextActions(stop: stop) {}
+          }
+        }
       default:
         VStack(spacing: 16) {
           if piece != .examEnd {
