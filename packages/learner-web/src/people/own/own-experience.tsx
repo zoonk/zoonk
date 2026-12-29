@@ -1,48 +1,23 @@
 "use client";
 
 import { type OwnPage } from "@zoonk/core/people/profile/contract";
-import { RowChevron, RowPlus } from "@zoonk/ui/components/row-chevron";
+import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import {
   Timeline,
   TimelinePlace,
   TimelineRoleWords,
 } from "@zoonk/ui/patterns/person-page/timeline";
-import { BriefcaseIcon, GraduationCapIcon, type LucideIcon, PlusIcon } from "lucide-react";
+import { BriefcaseIcon, GraduationCapIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { BrandNameLink } from "../brand-name-link";
 import { RolePictures } from "../role-pictures";
 import { useRoleWords } from "../use-role-words";
+import { AddTile } from "./own-list";
 import { useOwnPage } from "./own-page-context";
 import { roleSheet } from "./own-sheets";
 import { type EditedRole } from "./role-sheet";
-
-/** Something to add, in the shape it takes once it's there. */
-function AddPlace({
-  icon: Icon,
-  onClick,
-  title,
-}: {
-  icon: LucideIcon;
-  onClick: () => void;
-  title: string;
-}) {
-  return (
-    <button
-      {...roleSheet.opener}
-      className="group press focus-visible:ring-ring/50 flex w-full items-center gap-4 rounded-xl text-left outline-none [--press-scale:0.99] focus-visible:ring-[3px] sm:gap-5"
-      onClick={onClick}
-      type="button"
-    >
-      <span className="border-input text-muted-foreground group-hover:bg-muted/50 flex size-12 shrink-0 items-center justify-center rounded-[22%] border border-dashed transition-colors sm:size-14">
-        <Icon aria-hidden="true" className="size-5" />
-      </span>
-      <span className="flex-1 text-base font-semibold tracking-tight sm:text-lg">{title}</span>
-      {Icon !== PlusIcon && <RowPlus />}
-    </button>
-  );
-}
 
 /** A job as others see it, which opens to change it. One they hid is faint. */
 function OwnRole({
@@ -123,7 +98,8 @@ export function OwnExperience() {
         </Timeline>
       )}
       {page.experience.length > 0 ? (
-        <AddPlace
+        <AddTile
+          {...roleSheet.opener}
           icon={PlusIcon}
           onClick={() => add("work")}
           title={t({
@@ -133,8 +109,18 @@ export function OwnExperience() {
         />
       ) : (
         <div className="flex flex-col gap-5">
-          <AddPlace icon={BriefcaseIcon} onClick={() => add("work")} title={addJob} />
-          <AddPlace icon={GraduationCapIcon} onClick={() => add("school")} title={addSchool} />
+          <AddTile
+            {...roleSheet.opener}
+            icon={BriefcaseIcon}
+            onClick={() => add("work")}
+            title={addJob}
+          />
+          <AddTile
+            {...roleSheet.opener}
+            icon={GraduationCapIcon}
+            onClick={() => add("school")}
+            title={addSchool}
+          />
         </div>
       )}
       {edited && (
