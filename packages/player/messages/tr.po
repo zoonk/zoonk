@@ -2425,25 +2425,6 @@ msgid "Change your answer, then check it again."
 msgstr "Cevabını değiştir, sonra tekrar kontrol et."
 
 #: src/lesson/lesson-aside.tsx
-#: src/lesson/steps/worked-example-content.tsx
-msgctxt "huCHmk"
-msgid "Steps"
-msgstr "Adımlar"
-
-#: src/lesson/lesson-aside.tsx
-#: src/lesson/steps/worked-example-content.tsx
-msgctxt "ZpQ6us"
-msgid "Result"
-msgstr "Sonuç"
-
-#. Heading of the panel that recaps the lesson, not a button.
-#: src/lesson/lesson-aside.tsx
-#: src/questions/tutor-dock.tsx
-msgctxt "C9sbYe"
-msgid "From the lesson"
-msgstr "Dersten"
-
-#: src/lesson/lesson-aside.tsx
 msgctxt "aEhjYg"
 msgid "Outline"
 msgstr "Ders akışı"
@@ -2544,6 +2525,25 @@ msgstr "Ders ilerlemesi"
 msgctxt "ZHEKO0"
 msgid "Lesson content"
 msgstr "Ders içeriği"
+
+#: src/lesson/lesson-recap.tsx
+#: src/lesson/steps/worked-example-content.tsx
+msgctxt "huCHmk"
+msgid "Steps"
+msgstr "Adımlar"
+
+#: src/lesson/lesson-recap.tsx
+#: src/lesson/steps/worked-example-content.tsx
+msgctxt "ZpQ6us"
+msgid "Result"
+msgstr "Sonuç"
+
+#. Heading of the panel that recaps the lesson, not a button.
+#: src/lesson/lesson-recap.tsx
+#: src/questions/tutor-dock.tsx
+msgctxt "C9sbYe"
+msgid "From the lesson"
+msgstr "Dersten"
 
 #: src/lesson/lesson-screen-menu.tsx
 msgctxt "_fpJc0"

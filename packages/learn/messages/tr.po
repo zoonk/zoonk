@@ -342,7 +342,8 @@ msgstr "{days, plural, other {Yaklaşık # gün kaldı}}"
 #: src/questions/test-out-result.tsx
 #: src/session/lesson-moment.tsx
 #: src/session/next-stop-bar.tsx
-#: src/session/question-block/question-block.tsx
+#: src/session/question-block/question-block-frame.tsx
+#: src/session/story/late-session-story.tsx
 #: src/session/story/result-story.tsx
 #: src/syllabus/subject-write-bar.tsx
 #: src/today/today-action.tsx
@@ -953,7 +954,7 @@ msgstr "Onayla"
 
 #. [finish-button] Completes an activity, submits answers, or closes the summary.
 #: src/_components/question-actions.tsx
-#: src/session/question-block/block-finish-ready.tsx
+#: src/session/question-block/block-finish.tsx
 msgctxt "2O2sfp"
 msgid "Finish"
 msgstr "Bitir"
@@ -2844,7 +2845,7 @@ msgstr "Hilebaz kazandı"
 #: src/mistakes/mistake-practice-run.tsx
 #: src/mock/mock-review-row.tsx
 #: src/questions/choice-questions-run.tsx
-#: src/session/question-block/question-block.tsx
+#: src/session/question-block/question-block-frame.tsx
 #: src/writing/writing-feedback-menu.tsx
 msgctxt "xOcdty"
 msgid "Question options"

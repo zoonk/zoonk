@@ -1,4 +1,5 @@
 import { QuestionBlock } from "@zoonk/learn/session/question-block/question-block";
+import { ScreenBlock } from "@zoonk/learn/session/question-block/screen-block";
 import { type ComponentProps } from "react";
 import { vi } from "vitest";
 import { BlockScreen, type BlockScreenActions } from "../lesson/block-screen";
@@ -121,7 +122,7 @@ export function openScreenBlock({
   const finish = vi.fn<Props["actions"]["finish"]>(() => Promise.withResolvers<never>().promise);
 
   renderLearnScreen(
-    <QuestionBlock
+    <ScreenBlock
       actions={{ answer: vi.fn(), continueSession: vi.fn(), finish, refresh: vi.fn() }}
       detail={{
         block: { ...BLOCK, questions: questions.length },
