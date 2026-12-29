@@ -6,7 +6,6 @@ import { type CheckpointKind } from "../../sessions/brain-power";
 import { getLearnerSession } from "../../users/get-session";
 import { inLearnerScript } from "../reading-script/_utils/learner-script";
 import { deliverConversationView } from "./_utils/conversation-access";
-import { conversationLearnerText } from "./_utils/conversation-script";
 import { type ConversationRow } from "./_utils/conversation-view";
 import { type LanguageConversationView } from "./conversation-contract";
 
@@ -78,7 +77,6 @@ export async function getLanguageConversation(
   return {
     conversation: await inLearnerScript(conversation, {
       language: conversation.targetLanguage,
-      learnerText: conversationLearnerText,
       userId: session.user.id,
     }),
     status: "ready",
