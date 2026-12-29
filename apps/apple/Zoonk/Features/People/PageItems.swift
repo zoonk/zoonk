@@ -101,7 +101,8 @@ struct ProjectEditor: View {
         }
       }
       PageField(
-        title: Text("Title", tableName: "People"), value: $title, limit: 100, issue: request.issue)
+        title: Text("Title", tableName: "People", comment: "The field for a project's name."),
+        value: $title, limit: 100, issue: request.issue)
       PageField(
         title: Text("In one line", tableName: "People", comment: "Short project summary."),
         value: $line, limit: 200, issue: request.issue)
