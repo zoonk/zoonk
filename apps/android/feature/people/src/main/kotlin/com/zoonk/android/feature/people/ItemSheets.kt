@@ -204,6 +204,7 @@ internal fun EditSkillSheet(
                 isTyped -> stringResource(R.string.people_edit_skill)
                 else -> skill.facts.shownName()
             },
+        line = skill?.facts?.detail()?.ifEmpty { null },
         pages = pages,
         isReady = !isTyped || name.words.isNotEmpty(),
         onSave = {

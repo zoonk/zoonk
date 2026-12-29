@@ -69,11 +69,14 @@ internal fun EditSheet(
     pages: OwnPageViewModel,
     isReady: Boolean,
     onSave: () -> Unit,
+    /** What's known of it that can't be changed here, such as the level they passed. */
+    line: String? = null,
     onRemove: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) = TitledSheet(
     title,
     onDismiss = pages::close,
+    line = line,
     menu = onRemove?.let { remove -> { RemoveMenu(isBusy = pages.saving != null, remove) } },
     footer = {
         SheetFooter(failure = pages.problem?.let { stringResource(it.words) }) {
