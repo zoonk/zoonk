@@ -1,10 +1,12 @@
 import "server-only";
 import { db } from "@zoonk/db";
 import { isUuid } from "@zoonk/utils/uuid";
+import { readReadingScripts } from "../../learner/facts/reading-scripts";
 import { readBlockPayload } from "../../sessions/block-payload";
 import { type CheckpointKind } from "../../sessions/brain-power";
 import { getLearnerSession } from "../../users/get-session";
-import { inLearnerScript } from "../reading-script/_utils/learner-script";
+import { inReaderScript } from "../reading-script/_utils/in-reader-script";
+import { getReaderScript } from "../reading-script/_utils/reader-script";
 import { deliverConversationView } from "./_utils/conversation-access";
 import { type ConversationRow } from "./_utils/conversation-view";
 import { type LanguageConversationView } from "./conversation-contract";
@@ -74,11 +76,18 @@ export async function getLanguageConversation(
     return { status: "notFound" };
   }
 
+  const { targetLanguage } = conversation;
+
+  const readingScript = getReaderScript({
+    language: targetLanguage,
+    scripts: await readReadingScripts(userId),
+  });
+
   return {
-    conversation: await inLearnerScript(conversation, {
-      language: conversation.targetLanguage,
-      userId: session.user.id,
-    }),
+    conversation: inReaderScript(
+      { ...conversation, readingScript },
+      { language: targetLanguage, script: readingScript },
+    ),
     status: "ready",
   };
 }
