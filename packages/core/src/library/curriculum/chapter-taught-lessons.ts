@@ -5,7 +5,7 @@ import { type PlannerLesson } from "../../plans/path/plan-units";
 import { libraryRowsVisibleTo } from "../_utils/library-visibility";
 import { needsTool } from "../chapters/chapter-tools";
 import { type QuestionBank, getBankChapterFilter } from "../items/question-bank";
-import { isReadingLesson } from "../language/reading-lesson-identity";
+import { isReadingLesson } from "../language/reading/reading-lesson-identity";
 
 const LEVEL_RANK = new Map(Object.values(CourseLevel).map((level, index) => [level, index]));
 

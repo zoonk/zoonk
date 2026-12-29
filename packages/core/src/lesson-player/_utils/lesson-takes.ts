@@ -2,6 +2,7 @@ import "server-only";
 import { type SpokenTake, asc, db } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { stepsOfVersion } from "../../library/lessons/lesson-versions";
+import { wasLineCovered } from "./screen-try";
 
 export type LessonTake = Pick<
   SpokenTake,
@@ -61,7 +62,7 @@ export async function loadLessonTakes({
     .filter((take) => stepIds.has(take.questionId))
     .map(({ context, ...take }) => ({
       ...take,
-      fromMemory: isJsonObject(context) && typeof context.usedHelp === "boolean",
+      fromMemory: wasLineCovered(context),
       score: isJsonObject(context) && typeof context.score === "number" ? context.score : null,
     }));
 }

@@ -1,14 +1,12 @@
 import "server-only";
 import { type Goal, asc, db, jsonAt } from "@zoonk/db";
 import { countWords } from "@zoonk/utils/string";
-import { findPlayableStepRows, getAnswerSkillId } from "../../lesson-player/_utils/lesson-rows";
+import { getStepLine } from "../../lesson-player/_utils/step-line";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
-import { type MistakeLessonReplay, loadLessonReplays } from "../../mistakes/mistake-replay";
-import { fillBlankSentence } from "../../player/contracts/check-answer";
+import { type LessonScreen, loadLessonScreens } from "../../mistakes/load-lesson-screens";
 import {
   type BlockPayload,
-  type BlockScreen,
   type LessonQuestion,
   toBlockPayload,
 } from "../../sessions/block-payload";
@@ -76,23 +74,7 @@ export async function isEasyRoundOver({
 /** The screens that only ask to recognize a line or to repeat one in view, the liveliest first. */
 const EASY_KINDS = ["listening", "spokenAnswer", "fillBlank", "translation"] as const;
 
-type EasyScreen = Omit<BlockScreen, "itemId"> & { line: string };
-
-function readEasyLine({ step }: MistakeLessonReplay): string {
-  if (step.kind === "spokenAnswer") {
-    return step.content.targetText;
-  }
-
-  if (!("exercise" in step)) {
-    return "";
-  }
-
-  const { content, sentence, word } = step.exercise;
-
-  return "template" in content
-    ? fillBlankSentence(content.template, content.answers)
-    : (sentence?.sentence ?? word?.word ?? "");
-}
+type EasyScreen = LessonScreen & { line: string };
 
 /** Turns through the kinds, the shortest line of each first, so no kind or line comes twice in a row. */
 function pickEasyScreens(screens: readonly EasyScreen[]): EasyScreen[] {
@@ -123,28 +105,19 @@ async function loadEasyScreens({
 }): Promise<EasyScreen[]> {
   const steps = await db.query.steps.findMany({
     columns: { id: true },
-    orderBy: (row) => [asc(row.position)],
+    orderBy: (row) => [asc(row.lessonId), asc(row.position)],
     where: { kind: { in: [...EASY_KINDS] }, lessonId: { in: [...lessonIds] }, ...CURRENT_STEPS },
   });
 
-  const rows = await findPlayableStepRows({ stepIds: steps.map((step) => step.id), userId });
-  const replays = await loadLessonReplays(rows);
+  const screens = await loadLessonScreens({ stepIds: steps.map((step) => step.id), userId });
 
   return pickEasyScreens(
-    rows.flatMap(({ id, lesson: { skills } }) => {
-      const lesson = replays.get(id)?.[0];
+    steps.flatMap(({ id }) => {
+      const { lesson, skillId = null } = screens.get(id) ?? {};
+      const line = lesson && getStepLine(lesson.step);
 
-      return lesson
-        ? [
-            {
-              lesson: { ...lesson, step: withLineInView(lesson.step) },
-              line: readEasyLine(lesson),
-              skillId: getAnswerSkillId({
-                lessonSkillIds: skills.map((skill) => skill.skillId),
-                stepSkillId: lesson.step.skillId,
-              }),
-            },
-          ]
+      return line
+        ? [{ lesson: { ...lesson, step: withLineInView(lesson.step) }, line, skillId }]
         : [];
     }),
   );

@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "@zoonk/db";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
+import { getStepLine } from "../../lesson-player/_utils/step-line";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
 import { createWordFinder } from "./line-recall";
 import { loadReturningLines } from "./load-returning-lines";
@@ -11,17 +12,8 @@ function getRecognizedLine(step: PlayableLibraryStep): string | null {
     return null;
   }
 
-  const { content, sentence, word } = step.exercise;
-
-  if (step.kind === "listening") {
-    return sentence?.sentence ?? null;
-  }
-
-  if (step.kind === "translation") {
-    return word?.word ?? null;
-  }
-
-  return "answers" in content ? content.answers.join(" ") : null;
+  const { content } = step.exercise;
+  return "answers" in content ? content.answers.join(" ") : getStepLine(step);
 }
 
 /**

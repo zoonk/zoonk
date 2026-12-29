@@ -3,10 +3,10 @@ import {
   findPronunciationReviewWords,
   schedulePronunciationReviews,
 } from "../language/pronunciation/schedule-pronunciation-reviews";
+import { toSpokenRecall } from "../language/words/line-recall";
 import { getAnswerAttemptId } from "../learner/_utils/answer-once";
 import { gradeCachedRecording } from "../library/language/_utils/grade-cached-recording";
 import { readSpokenGrade } from "../library/language/_utils/grade-spoken-recording";
-import { recalled } from "../library/language/_utils/record-spoken-lesson-answer";
 import { type SpokenAudio, isValidSpokenAudio } from "../library/language/_utils/spoken-audio";
 import { TakeClips } from "../library/language/_utils/take-clips";
 import {
@@ -70,9 +70,10 @@ async function recordTake({
         },
       },
       purpose: "learning",
-      ...recalled({
+      recall: toSpokenRecall({
         grade,
-        step: { targetLanguage, targetText },
+        language: targetLanguage,
+        line: targetText,
         usedHelp: step.fromMemory && (fields.usedHelp ?? false),
       }),
       skillId,

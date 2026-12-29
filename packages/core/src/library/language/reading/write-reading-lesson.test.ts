@@ -10,8 +10,8 @@ import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { taskResult } from "@zoonk/testing/task-result";
 import { describe, expect, it, vi } from "vitest";
 import { claimLibraryGeneration } from "../../claims/generation-claim";
-import { getReadingLessonKey } from "../reading-lesson-identity";
-import { publishAlphabetLesson, writeAlphabetLesson } from "./write-alphabet-lesson";
+import { getReadingLessonKey } from "./reading-lesson-identity";
+import { saveReadingLesson, writeReadingLesson } from "./write-reading-lesson";
 
 type ChapterWord = { romanization: string; translation: string; word: string };
 
@@ -101,13 +101,13 @@ async function claimReadingLesson({
 }
 
 async function writeAndPublish(claim: { lessonId: string; workflowRunId: string }) {
-  const written = await writeAlphabetLesson(claim);
+  const written = await writeReadingLesson(claim);
 
   if (written.status !== "written") {
     throw new Error(`The reading lesson wasn't written: ${written.status}`);
   }
 
-  return publishAlphabetLesson({ ...written, ...claim, audioUrls: {} });
+  return saveReadingLesson({ ...written, ...claim, audioUrls: {} });
 }
 
 const LETTERS = "ghijklmnop";
@@ -120,7 +120,7 @@ function freshReader(): string {
     .replaceAll(/\d/gu, (digit) => LETTERS[Number(digit)] ?? "");
 }
 
-describe(writeAlphabetLesson, () => {
+describe(writeReadingLesson, () => {
   it("teaches the signs of the chapter's own words, has them read, and never teaches one twice", async () => {
     const language = freshReader();
     const key = crypto.randomUUID().slice(0, 4);
@@ -177,7 +177,7 @@ describe(writeAlphabetLesson, () => {
     const claim = await claimReadingLesson({ language: freshReader(), targetLanguage: "ru" });
     mockCards(["а"]);
 
-    await expect(writeAlphabetLesson(claim)).resolves.toStrictEqual({ status: "heldBack" });
+    await expect(writeReadingLesson(claim)).resolves.toStrictEqual({ status: "heldBack" });
 
     await expect(
       db.query.lessons.findFirst({ where: { id: claim.lessonId } }).then(foundRow),
@@ -188,15 +188,15 @@ describe(writeAlphabetLesson, () => {
     const claim = await claimReadingLesson({ language: freshReader(), targetLanguage: "ko" });
     const lost = { ...claim, workflowRunId: crypto.randomUUID() };
 
-    await expect(writeAlphabetLesson(lost)).resolves.toStrictEqual({ status: "notClaimed" });
+    await expect(writeReadingLesson(lost)).resolves.toStrictEqual({ status: "notClaimed" });
 
     mockCards();
-    const written = await writeAlphabetLesson(claim);
+    const written = await writeReadingLesson(claim);
 
     if (written.status !== "written") {
       throw new Error("Expected a written lesson");
     }
 
-    await expect(publishAlphabetLesson({ ...written, ...lost, audioUrls: {} })).resolves.toBeNull();
+    await expect(saveReadingLesson({ ...written, ...lost, audioUrls: {} })).resolves.toBeNull();
   });
 });

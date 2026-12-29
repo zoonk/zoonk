@@ -6,8 +6,8 @@ import { toWords } from "@/lib/format";
  */
 const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "activity-hint": "Hints at the next move on a code exercise",
-  "alphabet-lesson": "Writes the first lesson of a new alphabet",
-  "alphabet-lesson-fix": "Fixes what a reviewer flagged in an alphabet lesson",
+  "alphabet-lesson": "Writes a lesson on reading a new script",
+  "alphabet-lesson-fix": "Fixes what a reviewer flagged in a reading lesson",
   "answer-brand-problem":
     "Writes the lessons that solve a customer's need with a company's products",
   "answer-from-material": "Answers a question from the learner's own material",

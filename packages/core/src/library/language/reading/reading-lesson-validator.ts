@@ -3,11 +3,11 @@ import {
   type PublishedAlphabetLesson,
   pickWholeLesson,
 } from "@zoonk/ai/tasks/language/alphabet-lesson";
-import { hasLatinLetter } from "@zoonk/utils/languages";
+import { getScript, hasLatinLetter } from "@zoonk/utils/languages";
 import { matchingScreenIndexes } from "../../quality/lesson-review-problems";
-import { buildAlphabetLessonSteps } from "./alphabet-lesson-steps";
+import { buildReadingLessonSteps } from "./reading-lesson-steps";
 
-export type AlphabetCheck = { passed: boolean; problem: string };
+export type ReadingCheck = { passed: boolean; problem: string };
 
 type Letter = PublishedAlphabetLesson["letters"][number];
 
@@ -36,8 +36,8 @@ function checkForms({
 }: {
   letters: readonly Letter[];
   targetLanguage: string;
-}): AlphabetCheck[] {
-  const { script = "" } = new Intl.Locale(targetLanguage).maximize();
+}): ReadingCheck[] {
+  const script = getScript(targetLanguage);
   const withForms = letters.some((letter) => letter.forms.length > 0);
 
   const scriptRule = JOINING_SCRIPTS.has(script)
@@ -61,7 +61,7 @@ function checkForms({
 }
 
 function keepsEveryScreen(lesson: PublishedAlphabetLesson): boolean {
-  const kinds = buildAlphabetLessonSteps({ audioUrls: new Map(), content: lesson }).map(
+  const kinds = buildReadingLessonSteps({ audioUrls: new Map(), content: lesson }).map(
     (step) => step.kind,
   );
 
@@ -74,13 +74,13 @@ function keepsEveryScreen(lesson: PublishedAlphabetLesson): boolean {
   );
 }
 
-export function checkAlphabetLesson({
+export function checkReadingLesson({
   lesson,
   targetLanguage,
 }: {
   lesson: PublishedAlphabetLesson;
   targetLanguage: string;
-}): AlphabetCheck[] {
+}): ReadingCheck[] {
   const symbols = lesson.letters.map((letter) => letter.symbol.trim());
 
   return [
@@ -110,13 +110,13 @@ export function checkAlphabetLesson({
 }
 
 function reviewScreens(content: PublishedAlphabetLesson) {
-  return buildAlphabetLessonSteps({ audioUrls: new Map(), content }).filter(
+  return buildReadingLessonSteps({ audioUrls: new Map(), content }).filter(
     (step) => step.kind === "explanation" || step.kind === "alphabet",
   );
 }
 
 /** A fix passes when it changed every part a problem names and the fixed lesson passes its checks. */
-export function checkAlphabetFix({
+export function checkReadingFix({
   fixed,
   lesson,
   problems,
@@ -126,7 +126,7 @@ export function checkAlphabetFix({
   lesson: PublishedAlphabetLesson;
   problems: readonly { screen: number | null }[];
   targetLanguage: string;
-}): AlphabetCheck[] {
+}): ReadingCheck[] {
   const before = reviewScreens(lesson);
   const after = reviewScreens(fixed);
 
@@ -145,6 +145,6 @@ export function checkAlphabetFix({
             problem: `Screen ${screen + 1} wasn't changed.`,
           },
     ),
-    ...checkAlphabetLesson({ lesson: fixed, targetLanguage }),
+    ...checkReadingLesson({ lesson: fixed, targetLanguage }),
   ];
 }

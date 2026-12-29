@@ -266,11 +266,11 @@ export async function findPlayableStepRow({ stepId, userId }: { stepId: string; 
 
 /** Untagged screens train the lesson's first skill, so misses remain schedulable in the notebook. */
 export function getAnswerSkillId({
-  lessonSkillIds,
-  stepSkillId,
+  lesson,
+  skillId,
 }: {
-  lessonSkillIds: string[];
-  stepSkillId: string | null;
+  lesson: { skills: readonly { skillId: string }[] };
+  skillId: string | null;
 }): string | null {
-  return stepSkillId ?? lessonSkillIds[0] ?? null;
+  return skillId ?? lesson.skills[0]?.skillId ?? null;
 }

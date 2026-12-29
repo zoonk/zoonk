@@ -1,6 +1,6 @@
 import "server-only";
 import { type LibraryVisibility, db } from "@zoonk/db";
-import { isReadingLesson } from "../language/reading-lesson-identity";
+import { isReadingLesson } from "../language/reading/reading-lesson-identity";
 import { type ImageScope, getImageScope } from "./image-scope";
 
 type LessonWriter = "language" | "lesson" | "reading";

@@ -2,7 +2,7 @@ import "server-only";
 import { type CourseLevel, db } from "@zoonk/db";
 import { scopeIdentityKey } from "@zoonk/utils/identity-key";
 import { type LibraryProvenance } from "../_utils/library-rows";
-import { getChapterReadingKey } from "../language/reading-lesson-identity";
+import { getChapterReadingKey } from "../language/reading/reading-lesson-identity";
 import { getSceneKey } from "../language/scene-lesson-identity";
 import { createLibraryLesson } from "../lessons/create-library-lesson";
 import { type CurriculumScope } from "./curriculum-scope";

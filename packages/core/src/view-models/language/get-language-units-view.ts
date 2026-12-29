@@ -1,5 +1,8 @@
 import "server-only";
-import { type ReadingLink, loadReadingLink } from "../../language/alphabet/load-reading-link";
+import {
+  type ReadingLink,
+  loadReadingLink,
+} from "../../language/reading-lessons/load-reading-link";
 import { inLearnerScript } from "../../language/reading-script/_utils/learner-script";
 import { loadDoneUnitIds } from "../../language/units/can-do-events";
 import { readReadingScripts } from "../../learner/facts/reading-scripts";

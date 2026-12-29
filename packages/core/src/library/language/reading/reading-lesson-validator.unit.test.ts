@@ -1,10 +1,6 @@
 import { type PublishedAlphabetLesson } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import { describe, expect, it } from "vitest";
-import {
-  type AlphabetCheck,
-  checkAlphabetFix,
-  checkAlphabetLesson,
-} from "./alphabet-lesson-validator";
+import { type ReadingCheck, checkReadingFix, checkReadingLesson } from "./reading-lesson-validator";
 
 type Letter = PublishedAlphabetLesson["letters"][number];
 
@@ -27,7 +23,7 @@ const CYRILLIC: PublishedAlphabetLesson = {
   title: "First Russian letters",
 };
 
-function failures(checks: readonly AlphabetCheck[]): string[] {
+function failures(checks: readonly ReadingCheck[]): string[] {
   return checks.flatMap((check) => (check.passed ? [] : [check.problem]));
 }
 
@@ -41,10 +37,10 @@ function withLetter(lesson: PublishedAlphabetLesson, index: number, changes: Par
 }
 
 function checkRussian(lesson: PublishedAlphabetLesson) {
-  return failures(checkAlphabetLesson({ lesson, targetLanguage: "ru" }));
+  return failures(checkReadingLesson({ lesson, targetLanguage: "ru" }));
 }
 
-describe(checkAlphabetLesson, () => {
+describe(checkReadingLesson, () => {
   it("passes a lesson whose letters are all real and whole", () => {
     expect(checkRussian(CYRILLIC)).toStrictEqual([]);
   });
@@ -72,7 +68,7 @@ describe(checkAlphabetLesson, () => {
     const forms = [{ label: "final", symbol: "ך" }];
     const hebrew = withLetter(CYRILLIC, 0, { forms, symbol: "כ" });
 
-    expect(failures(checkAlphabetLesson({ lesson: CYRILLIC, targetLanguage: "ar" }))).toContain(
+    expect(failures(checkReadingLesson({ lesson: CYRILLIC, targetLanguage: "ar" }))).toContain(
       "A connected script's letters have no joining forms.",
     );
 
@@ -80,25 +76,23 @@ describe(checkAlphabetLesson, () => {
       "Letters of a script without positional forms have forms.",
     ]);
 
-    expect(failures(checkAlphabetLesson({ lesson: hebrew, targetLanguage: "he" }))).toStrictEqual(
+    expect(failures(checkReadingLesson({ lesson: hebrew, targetLanguage: "he" }))).toStrictEqual(
       [],
     );
   });
 });
 
 function checkFix(fixed: PublishedAlphabetLesson, screen: number | null, lesson = CYRILLIC) {
-  return failures(
-    checkAlphabetFix({ fixed, lesson, problems: [{ screen }], targetLanguage: "ru" }),
-  );
+  return failures(checkReadingFix({ fixed, lesson, problems: [{ screen }], targetLanguage: "ru" }));
 }
 
-describe(checkAlphabetFix, () => {
+describe(checkReadingFix, () => {
   it("rejects a fix that only swaps two flagged letters", () => {
     const fixed = { ...CYRILLIC, letters: CYRILLIC.letters.toReversed() };
     const problems = [{ screen: 1 }, { screen: 3 }];
 
     expect(
-      failures(checkAlphabetFix({ fixed, lesson: CYRILLIC, problems, targetLanguage: "ru" })),
+      failures(checkReadingFix({ fixed, lesson: CYRILLIC, problems, targetLanguage: "ru" })),
     ).toStrictEqual(["Screen 2 wasn't changed.", "Screen 4 wasn't changed."]);
   });
 

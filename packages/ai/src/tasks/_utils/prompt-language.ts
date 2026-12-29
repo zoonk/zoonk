@@ -84,7 +84,7 @@ export function getLanguagePromptContext(params: {
 
 /**
  * How a prompt treats the letters of a language stored in one of its two scripts: content never
- * teaches them, a tutor answers when asked, and an alphabet lesson teaches them without the rule.
+ * teaches them, a tutor answers when asked, and a reading lesson teaches them without the rule.
  */
 export type LettersRule = "avoid" | "onRequest" | "teach";
 

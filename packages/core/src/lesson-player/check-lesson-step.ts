@@ -225,10 +225,7 @@ async function checkRunStep(submission: Submission): Promise<LessonStepCheckOutc
     receivedAt,
     row,
     run,
-    skillId: getAnswerSkillId({
-      lessonSkillIds: row.lesson.skills.map((skill) => skill.skillId),
-      stepSkillId: row.skillId,
-    }),
+    skillId: getAnswerSkillId(row),
     step,
     timeZone: await getLearnerTimeZone({ timeZone: input.timeZone, userId }),
     userId,

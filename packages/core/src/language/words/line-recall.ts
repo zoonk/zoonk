@@ -1,11 +1,17 @@
+import { type StepKind } from "@zoonk/db";
 import { NO_SPACE_SCRIPT, countWords } from "@zoonk/utils/string";
 import { z } from "zod";
+import { getStepLine } from "../../lesson-player/_utils/step-line";
 import { type LessonStepAnswer } from "../../lesson-player/contract";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
 import { type SpokenWordResult } from "../../library/language/spoken-answer-match";
 
 /** A longer text to write asks for ideas, so a word missing from it wasn't forgotten. */
-const MAX_LINE_WORDS = 8;
+export function isLineToWrite(text: string): boolean {
+  return countWords(text) <= MAX_WRITTEN_WORDS;
+}
+
+const MAX_WRITTEN_WORDS = 8;
 
 /**
  * A line the learner came up with without seeing or hearing it, in the script its lesson stores.
@@ -85,19 +91,24 @@ export function judgeWords<TWord extends { text: string }>({
   ];
 }
 
+/** What a recording recalled: nothing without `usedHelp`, which only one of a covered line has. */
 export function toSpokenRecall({
   grade: { isCorrect, transcript, words },
   language,
   line,
-  looked,
+  usedHelp,
 }: {
   grade: { isCorrect: boolean; transcript: string; words: readonly SpokenWordResult[] };
   language: string;
   line: string;
-  /** The learner uncovered the line before saying it. */
-  looked: boolean;
-}): LineRecall {
-  if (looked) {
+  /** Whether the learner uncovered the line before saying it. */
+  usedHelp?: boolean;
+}): LineRecall | undefined {
+  if (usedHelp === undefined) {
+    return undefined;
+  }
+
+  if (usedHelp) {
     return { asked: line, isRight: false, language, made: [] };
   }
 
@@ -111,20 +122,12 @@ export function toSpokenRecall({
   };
 }
 
+const MADE_LINES = new Set<StepKind>(["reading", "reply", "spokenAnswer", "typedAnswer"]);
+
 /** The line a screen has the learner come up with. Null for one that only has them recognize it. */
 function getAskedLine(step: PlayableLibraryStep): string | null {
-  if (step.kind === "spokenAnswer") {
-    return step.content.targetText;
-  }
-
-  if (step.kind === "typedAnswer") {
-    const { sampleAnswer } = step.content;
-    return countWords(sampleAnswer) <= MAX_LINE_WORDS ? sampleAnswer : "";
-  }
-
-  return (step.kind === "reading" || step.kind === "reply") && "exercise" in step
-    ? (step.exercise.sentence?.sentence ?? null)
-    : null;
+  const line = MADE_LINES.has(step.kind) ? getStepLine(step) : null;
+  return step.kind === "typedAnswer" && line && !isLineToWrite(line) ? "" : line;
 }
 
 function readMadeLine(answer: GivenAnswer): string[] | null {

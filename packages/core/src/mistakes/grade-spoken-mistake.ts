@@ -1,5 +1,6 @@
 import "server-only";
 import { type Mistake, db } from "@zoonk/db";
+import { toSpokenRecall } from "../language/words/line-recall";
 import { findSavedAttempt, getAnswerAttemptId } from "../learner/_utils/answer-once";
 import { getLearnerScope } from "../learner/_utils/learner-scope";
 import { runAnswerGrade } from "../learner/_utils/run-answer-grade";
@@ -9,7 +10,6 @@ import {
   gradeSpokenRecording,
   readSpokenGrade,
 } from "../library/language/_utils/grade-spoken-recording";
-import { recalled } from "../library/language/_utils/record-spoken-lesson-answer";
 import { type SpokenAudio, isValidSpokenAudio } from "../library/language/_utils/spoken-audio";
 import { TakeClips } from "../library/language/_utils/take-clips";
 import {
@@ -279,9 +279,10 @@ async function recordSpokenPractice({
     isCorrect: grade.isCorrect,
     lesson,
     practiceBlockId: input.run?.blockId ?? null,
-    ...recalled({
+    recall: toSpokenRecall({
       grade,
-      step: { targetLanguage: step.content.language, targetText: step.content.targetText },
+      language: step.content.language,
+      line: step.content.targetText,
       usedHelp: fields.usedHelp,
     }),
     run: input.run ?? null,

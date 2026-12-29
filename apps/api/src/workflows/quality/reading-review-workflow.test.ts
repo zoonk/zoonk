@@ -15,12 +15,12 @@ import {
   CYRILLIC,
   publishCyrillic,
   writtenCyrillic,
-} from "../_test-utils/published-alphabet-lesson";
+} from "../_test-utils/published-reading-lesson";
 import { serveStoredFiles } from "../_test-utils/stored-files";
-import * as initialSteps from "../language/steps/alphabet-lesson-steps";
+import * as initialSteps from "../language/steps/reading-lesson-steps";
 import { publishReadingLesson } from "../lessons/publish-reading-lesson";
-import { alphabetReviewWorkflow } from "./alphabet-review-workflow";
-import * as reviewSteps from "./steps/alphabet-review-steps";
+import { readingReviewWorkflow } from "./reading-review-workflow";
+import * as reviewSteps from "./steps/reading-review-steps";
 
 const SILENT_H = { problem: "The h of “hora” is silent.", screen: 2 } as const;
 
@@ -71,7 +71,7 @@ async function expectSetAside(lessonId: string) {
   expect(steps.every((step) => step.version === 1 && step.retiredAt === null)).toBe(true);
 }
 
-describe(alphabetReviewWorkflow, () => {
+describe(readingReviewWorkflow, () => {
   beforeEach(() => {
     serveStoredFiles();
 
@@ -83,10 +83,10 @@ describe(alphabetReviewWorkflow, () => {
     async (outcome) => {
       const { lessonId, workflowRunId, written } = await writtenCyrillic();
       // Simulate the workflow losing a step result after commit or exhausting its save attempts.
-      const publish = initialSteps.publishAlphabetLessonStep;
+      const publish = initialSteps.saveReadingLessonStep;
 
       const save = vi
-        .spyOn(initialSteps, "publishAlphabetLessonStep")
+        .spyOn(initialSteps, "saveReadingLessonStep")
         .mockImplementationOnce(async (input) => {
           if (outcome === "failed") {
             throw new Error("Save failed");
@@ -133,10 +133,10 @@ describe(alphabetReviewWorkflow, () => {
         .mockResolvedValue(review([]));
 
       fixX({ audioText: "хо", pronunciation: "Como o r de “rato”, mais áspero; ouça хо (kho)." });
-      const publish = reviewSteps.publishAlphabetFixStep;
+      const publish = reviewSteps.publishReadingFixStep;
 
       const save = vi
-        .spyOn(reviewSteps, "publishAlphabetFixStep")
+        .spyOn(reviewSteps, "publishReadingFixStep")
         .mockImplementationOnce(async (input) => {
           if (outcome === "failed") {
             throw new Error("Save failed");
@@ -160,7 +160,7 @@ describe(alphabetReviewWorkflow, () => {
           return publish(input);
         });
 
-      const run = alphabetReviewWorkflow({ lessonId, version: 1 });
+      const run = readingReviewWorkflow({ lessonId, version: 1 });
       const { data, error } = await safeAsync(() => run);
       const results = { committed: "Result lost", failed: "Save failed", lost: "replaced" };
 
@@ -178,7 +178,7 @@ describe(alphabetReviewWorkflow, () => {
 
     vi.mocked(checkLessonQuality).mockResolvedValue(review([]));
 
-    await expect(alphabetReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("passed");
+    await expect(readingReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("passed");
 
     await expect(
       db.query.lessonQualityDecisions.findMany({ where: { lessonId, phase: "firstReview" } }),
@@ -203,7 +203,7 @@ describe(alphabetReviewWorkflow, () => {
   it("leaves a lesson whose reviewed version was replaced", async () => {
     const { lessonId } = await publishCyrillic();
 
-    await expect(alphabetReviewWorkflow({ lessonId, version: 2 })).resolves.toBe("replaced");
+    await expect(readingReviewWorkflow({ lessonId, version: 2 })).resolves.toBe("replaced");
     expect(checkLessonQuality).not.toHaveBeenCalled();
   });
 
@@ -212,7 +212,7 @@ describe(alphabetReviewWorkflow, () => {
     vi.mocked(checkLessonQuality).mockResolvedValue(review([SILENT_H]));
     fixX({ audioText: "хо", pronunciation: "Como o r de rato; ouça хо (kho)." });
 
-    await expect(alphabetReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("setAside");
+    await expect(readingReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("setAside");
     expect(checkLessonQuality).toHaveBeenCalledTimes(2);
     expect(voiceClipWithModel).not.toHaveBeenCalled();
   });
@@ -227,7 +227,7 @@ describe(alphabetReviewWorkflow, () => {
 
     fixX({ audioText: "хо", pronunciation: "Como o r de “rato”, mais áspero; ouça хо (kho)." });
 
-    await expect(alphabetReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("republished");
+    await expect(readingReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("republished");
 
     expect(fixAlphabetLesson).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
@@ -293,7 +293,7 @@ describe(alphabetReviewWorkflow, () => {
       return taskResult(lesson, { model: "openai/gpt-6-luna" });
     });
 
-    await expect(alphabetReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("replaced");
+    await expect(readingReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("replaced");
 
     const [lesson, steps] = await Promise.all([
       db.query.lessons.findFirst({ where: { id: lessonId } }).then(foundRow),
@@ -324,7 +324,7 @@ describe(alphabetReviewWorkflow, () => {
       taskResult({ ...lesson, ...words }),
     );
 
-    await expect(alphabetReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("republished");
+    await expect(readingReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("republished");
     expect(voiceClipWithModel).not.toHaveBeenCalled();
 
     const [lesson, steps] = await Promise.all([
@@ -353,7 +353,7 @@ describe(alphabetReviewWorkflow, () => {
       taskResult(lesson, { model: "openai/gpt-6-luna" }),
     );
 
-    await expect(alphabetReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("setAside");
+    await expect(readingReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("setAside");
 
     expect(voiceClipWithModel).not.toHaveBeenCalled();
 
@@ -371,7 +371,7 @@ describe(alphabetReviewWorkflow, () => {
 
     vi.mocked(voiceClipWithModel).mockResolvedValue({ reason: "TTS failed", status: "rejected" });
 
-    await expect(alphabetReviewWorkflow({ lessonId, version: 1 })).rejects.toThrow();
+    await expect(readingReviewWorkflow({ lessonId, version: 1 })).rejects.toThrow();
 
     await expectSetAside(lessonId);
   });
@@ -385,7 +385,7 @@ describe(alphabetReviewWorkflow, () => {
 
     fixX({ pronunciation: "Como o r de “rato”; ouça ха (kha).", readingAid: "  " });
 
-    await expect(alphabetReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("setAside");
+    await expect(readingReviewWorkflow({ lessonId, version: 1 })).resolves.toBe("setAside");
 
     expect(voiceClipWithModel).not.toHaveBeenCalled();
 

@@ -4,9 +4,9 @@ import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { type LibraryProvenance } from "../../_utils/library-rows";
 import { toStepData } from "../../lessons/_utils/step-data";
 import { startLessonVersion } from "../../lessons/lesson-versions";
-import { type AlphabetStepToSave } from "./alphabet-lesson-steps";
+import { type ReadingStepToSave } from "./reading-lesson-steps";
 
-export async function saveAlphabetVersion(
+export async function saveReadingVersion(
   tx: TransactionClient,
   {
     lesson,
@@ -15,7 +15,7 @@ export async function saveAlphabetVersion(
   }: {
     lesson: PublishedAlphabetLesson;
     lessonId: string;
-    steps: readonly (AlphabetStepToSave & { provenance: LibraryProvenance })[];
+    steps: readonly (ReadingStepToSave & { provenance: LibraryProvenance })[];
   },
 ): Promise<number> {
   foundRow(

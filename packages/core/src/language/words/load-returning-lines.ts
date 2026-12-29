@@ -9,11 +9,10 @@ import { CAPSULE_LEDGER_KIND } from "../../milestones/award-milestones";
 import { fillBlankSentence } from "../../player/contracts/check-answer";
 import { filterSkippedSteps } from "../activities/language-activities";
 import { loadSkippedActivities } from "../activities/skipped-activities";
-import { createWordFinder, toLineKey } from "./line-recall";
+import { createWordFinder, isLineToWrite, toLineKey } from "./line-recall";
 import { type LineForm, type ReturningLine } from "./pick-returning-lines";
 
 const MAX_SAID = 6;
-const MAX_WRITTEN = 8;
 
 const LINE_KINDS = [
   "fillBlank",
@@ -55,7 +54,7 @@ function readLine({ content, kind, sentence, word }: LineRow): FoundLine | null 
     case "typedAnswer": {
       const typed = safeParseStepContent("typedAnswer", content);
       const text = typed.success ? typed.data.sampleAnswer : "";
-      return text && countWords(text) <= MAX_WRITTEN ? { forms: ["write"], text } : null;
+      return text && isLineToWrite(text) ? { forms: ["write"], text } : null;
     }
     case "spokenAnswer":
       // Only a sentence has the tiles a learner who can't talk builds it from.

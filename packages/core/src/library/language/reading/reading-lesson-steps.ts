@@ -4,7 +4,7 @@ import { chunk } from "@zoonk/utils/chunk";
 import { type MultipleChoiceStepContent } from "../../steps/contract/language-exercises";
 import { safeParseStepContent } from "../../steps/contract/step-contract";
 
-export type AlphabetStepToSave = { content: object; kind: StepKind };
+export type ReadingStepToSave = { content: object; kind: StepKind };
 
 type Letter = PublishedAlphabetLesson["letters"][number];
 
@@ -18,7 +18,7 @@ function toCard({
 }: {
   audioUrls: ReadonlyMap<string, string>;
   letter: Letter;
-}): AlphabetStepToSave {
+}): ReadingStepToSave {
   return {
     content: {
       audioText: letter.audioText,
@@ -32,7 +32,7 @@ function toCard({
   };
 }
 
-function toMatch(letters: readonly Letter[]): AlphabetStepToSave[] {
+function toMatch(letters: readonly Letter[]): ReadingStepToSave[] {
   const pairs = letters
     .filter(
       (letter, index) =>
@@ -55,7 +55,7 @@ function toGroups(letters: readonly Letter[]): Letter[][] {
   return chunk(letters, size);
 }
 
-export function buildAlphabetLessonSteps({
+export function buildReadingLessonSteps({
   audioUrls,
   content,
   reading = [],
@@ -64,7 +64,7 @@ export function buildAlphabetLessonSteps({
   content: Pick<PublishedAlphabetLesson, "intro" | "letters" | "summary">;
   /** The words the learner reads once they've met the signs. */
   reading?: readonly MultipleChoiceStepContent[];
-}): AlphabetStepToSave[] {
+}): ReadingStepToSave[] {
   const letters = content.letters
     .map((letter) => ({
       ...letter,
@@ -74,7 +74,7 @@ export function buildAlphabetLessonSteps({
     }))
     .filter((letter) => letter.symbol && letter.readingAid);
 
-  const steps: AlphabetStepToSave[] = [
+  const steps: ReadingStepToSave[] = [
     ...content.intro.map((screen) => ({
       content: { text: screen.text, title: screen.title },
       kind: "explanation" as const,

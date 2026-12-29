@@ -74,8 +74,7 @@ type PlayableStepRows = Awaited<ReturnType<typeof findPlayableStepRows>>;
 
 export async function loadLessonReplays(
   rows: PlayableStepRows,
-  tx: TransactionClient = db,
-  { metBefore }: { metBefore?: boolean } = {},
+  { metBefore, tx = db }: { metBefore?: boolean; tx?: TransactionClient } = {},
 ): Promise<Map<string, MistakeLessonReplay[]>> {
   const lessonIds = [...new Set(rows.map((row) => row.lessonId))];
 
@@ -273,7 +272,7 @@ export async function loadMistakeReplays<TMistake extends ReplaySource & { id: s
   const attemptById = new Map(attempts.map((attempt) => [attempt.id, attempt.answer]));
   const itemById = new Map(items.map((item) => [item.id, item]));
   const parentIds = new Set(parents.map((lesson) => lesson.id));
-  const lessonReplays = await loadLessonReplays(rows, tx);
+  const lessonReplays = await loadLessonReplays(rows, { tx });
 
   const stepById = new Map(
     [...lessonReplays].map(([stepId, replays]) => [

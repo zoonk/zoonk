@@ -107,10 +107,7 @@ export async function checkOpener({
       learner,
       receivedAt,
       replay: { ...lesson, lessonId: row.lessonId, step },
-      skillId: getAnswerSkillId({
-        lessonSkillIds: lesson.skills.map((skill) => skill.skillId),
-        stepSkillId: row.skillId,
-      }),
+      skillId: getAnswerSkillId(row),
       timeZone: await getLearnerTimeZone({ timeZone: input.timeZone, userId }),
       usedHelp: input.usedHelp,
       verdict,

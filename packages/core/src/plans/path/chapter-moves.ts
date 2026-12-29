@@ -206,11 +206,16 @@ export function dropMovedSkills({
   });
 }
 
-/** The topics a change moves, or undefined for a change that moves no chapter. */
-export function getMovingSkillIds(operations: readonly PlanOperation[]): Set<string> | undefined {
-  const moves = operations.flatMap((operation) =>
+/** The chapters a change moves, in the order the learner named them. */
+export function listAskedMoves(operations: readonly PlanOperation[]) {
+  return operations.flatMap((operation) =>
     operation.kind === "moveChapters" ? operation.moves : [],
   );
+}
+
+/** The topics a change moves, or undefined for a change that moves no chapter. */
+export function getMovingSkillIds(operations: readonly PlanOperation[]): Set<string> | undefined {
+  const moves = listAskedMoves(operations);
 
   return moves.length > 0 ? new Set(moves.flatMap((move) => move.skillIds)) : undefined;
 }

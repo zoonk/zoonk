@@ -1,7 +1,7 @@
 import { toGraphemes } from "./graphemes";
-import { getBaseLanguage } from "./languages";
+import { getBaseLanguage, getScript } from "./languages";
 import { countReadingLessons } from "./reading-lessons";
-import { WORD_SCRIPTS, getScript, listBasicSigns, listCharacters } from "./script-sign-sets";
+import { WORD_SCRIPTS, codeOf, listBasicSigns, listCharacters } from "./script-sign-sets";
 
 const MAX_SIGNS = 10;
 /** Where lessons go on past the basic set, each teaches a middling number. */
@@ -49,10 +49,6 @@ const HANGUL_PIECES = [
   { first: "\u1161", letters: listCharacters(HANGUL_VOWELS) },
   { first: "\u11A8", letters: HANGUL_ENDINGS },
 ];
-
-function codeOf(sign: string): number {
-  return sign.codePointAt(0) ?? 0;
-}
 
 /** A Korean block as the letters it's built from: "한" is ㅎ, ㅏ and ㄴ. */
 function toHangulLetter(char: string): string[] {

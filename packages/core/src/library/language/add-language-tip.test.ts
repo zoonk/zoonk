@@ -354,7 +354,7 @@ describe("drafting a tip for a published lesson", () => {
 
   it.each([
     { attrs: { targetLanguage: null }, reason: "Not a language lesson.", written: true },
-    { attrs: { identityKey: "alphabet:tip-test" }, reason: "An alphabet lesson.", written: true },
+    { attrs: { identityKey: "alphabet:tip-test" }, reason: "A reading lesson.", written: true },
     { attrs: { contentStatus: "pending" as const }, reason: "Not written yet.", written: false },
     { attrs: {}, reason: "Has no readable explanation screen.", written: true },
   ])("skips $reason without model calls", async ({ attrs, reason, written }) => {

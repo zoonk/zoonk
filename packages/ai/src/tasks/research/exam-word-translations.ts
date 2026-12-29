@@ -1,3 +1,4 @@
+import { getScript } from "@zoonk/utils/languages";
 import { groupingMark, joinDigitGroups } from "@zoonk/utils/localized-number";
 import { ITEM_NUMBER, replaceEmDashes } from "@zoonk/utils/string";
 
@@ -119,7 +120,7 @@ function listScripts(language: string | null): string[] {
     return [];
   }
 
-  const script = new Intl.Locale(language).maximize().script ?? "Latn";
+  const script = getScript(language);
   return [...(SCRIPT_SETS[script] ?? [script])];
 }
 

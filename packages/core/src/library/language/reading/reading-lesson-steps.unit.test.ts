@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildAlphabetLessonSteps } from "./alphabet-lesson-steps";
+import { buildReadingLessonSteps } from "./reading-lesson-steps";
 
 const HIRAGANA = [
   ["あ", "a"],
@@ -35,9 +35,9 @@ const content = {
   title: "Your first hiragana",
 };
 
-describe(buildAlphabetLessonSteps, () => {
+describe(buildReadingLessonSteps, () => {
   it("lays out the intro, a card per letter with its clip, a match and the summary, without empty letters", () => {
-    const steps = buildAlphabetLessonSteps({
+    const steps = buildReadingLessonSteps({
       audioUrls: new Map([["あ", "https://audio.test/a.mp3"]]),
       content: {
         ...content,
@@ -68,7 +68,7 @@ describe(buildAlphabetLessonSteps, () => {
   });
 
   it("teaches seven letters as four cards and a match, then three cards and a match", () => {
-    const steps = buildAlphabetLessonSteps({
+    const steps = buildReadingLessonSteps({
       audioUrls: new Map(),
       content: { ...content, letters: HIRAGANA.map((pair) => letter(pair)) },
     });
@@ -92,7 +92,7 @@ describe(buildAlphabetLessonSteps, () => {
   });
 
   it("keeps a romanization shared by two letters out of their match, so each pair has one answer", () => {
-    const steps = buildAlphabetLessonSteps({
+    const steps = buildReadingLessonSteps({
       audioUrls: new Map(),
       content: {
         ...content,

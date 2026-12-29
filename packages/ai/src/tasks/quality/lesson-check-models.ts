@@ -12,7 +12,7 @@ const WRITTEN_REVIEWERS = [
 ] as const;
 
 /**
- * Terra writes alphabet lessons; Sonnet blocked every planted mistake in the review eval and passed
+ * Terra writes reading lessons; Sonnet blocked every planted mistake in the review eval and passed
  * the clean ones, and 5.6 ties 5.5. Gemini 4 Hydrogen tied it, slower and dearer.
  */
 const ALPHABET_REVIEWERS = [

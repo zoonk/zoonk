@@ -1,7 +1,7 @@
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { generateAlphabetLesson } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import { generateLanguageLesson } from "@zoonk/ai/tasks/language/language-lesson";
-import { getReadingLessonKey } from "@zoonk/core/library/language/reading-lesson-identity";
+import { getReadingLessonKey } from "@zoonk/core/library/language/reading/reading-lesson-identity";
 import { db, foundRow } from "@zoonk/db";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { taskResult } from "@zoonk/testing/task-result";
@@ -9,7 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { mockClipVoice } from "../../../../../packages/core/src/audio/_test-utils/clip-voice";
 import { serveStoredFiles } from "../_test-utils/stored-files";
-import { alphabetReviewWorkflow } from "../quality/alphabet-review-workflow";
+import { readingReviewWorkflow } from "../quality/reading-review-workflow";
 import { lessonContentWorkflow } from "./lesson-content-workflow";
 
 describe("a chapter's reading lesson", () => {
@@ -62,7 +62,7 @@ describe("a chapter's reading lesson", () => {
     expect(voiceClipWithModel).toHaveBeenCalledTimes(lesson.steps.length);
     expect(generateLanguageLesson).not.toHaveBeenCalled();
 
-    expect(start).toHaveBeenCalledWith(alphabetReviewWorkflow, [
+    expect(start).toHaveBeenCalledWith(readingReviewWorkflow, [
       expect.objectContaining({ lessonId, version: 1 }),
     ]);
   });

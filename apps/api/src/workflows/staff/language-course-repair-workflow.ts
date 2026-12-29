@@ -2,7 +2,7 @@ import { PLAN_REFRESHES_AT_ONCE } from "@zoonk/core/plans/plan-refresh-waves";
 import { type CourseLevel } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { inWaves } from "@zoonk/utils/waves";
-import { getWorkflowMetadata, sleep } from "workflow";
+import { getWorkflowMetadata } from "workflow";
 import { start } from "workflow/api";
 import { deliverCourseContent } from "../_shared/course-content-notification";
 import { retryPlanConflicts } from "../_shared/plan-conflict-retry";
@@ -26,7 +26,6 @@ import {
 } from "./steps/language-course-repair-steps";
 
 const COURSES_AT_ONCE = 4;
-const BUSY_WAIT = "15s";
 const MAX_CLAIM_TRIES = 40;
 
 async function rewriteBand({
@@ -86,7 +85,6 @@ export async function languageCourseRewriteWorkflow({
   const { claimed } = await claimCourseWhenFree({
     courseId,
     tries: MAX_CLAIM_TRIES,
-    wait: () => sleep(BUSY_WAIT),
     workflowRunId,
   });
 

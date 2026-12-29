@@ -1,11 +1,18 @@
 import { countReadingLessons } from "@zoonk/utils/reading-lessons";
-import { ALPHABET_IDENTITY_PREFIX, getAlphabetIdentityKey } from "./alphabet/alphabet-identity";
+
+export const READING_IDENTITY_PREFIX = "alphabet:";
+
+/** A reading lesson's `identityKey`, as a database filter. */
+export const IS_READING_LESSON = { identityKey: { like: `${READING_IDENTITY_PREFIX}%` } } as const;
 
 export function isReadingLesson({ identityKey }: { identityKey: string }): boolean {
-  return identityKey.startsWith(ALPHABET_IDENTITY_PREFIX);
+  return identityKey.startsWith(READING_IDENTITY_PREFIX);
 }
 
-/** One per writing system and place, so `number` counts from 1 in course order. */
+/**
+ * One per writing system and place, so `number` counts from 1 in course order, and simplified (`zh`)
+ * and traditional (`zh-TW`) Chinese get their own.
+ */
 export function getReadingLessonKey({
   number,
   targetLanguage,
@@ -13,7 +20,8 @@ export function getReadingLessonKey({
   number: number;
   targetLanguage: string;
 }): string {
-  return `${getAlphabetIdentityKey(targetLanguage)}:${number}`;
+  const { language, script } = new Intl.Locale(targetLanguage).maximize();
+  return `${READING_IDENTITY_PREFIX}${language}-${script}:${number}`;
 }
 
 /** A chapter's own reading lesson, by its place in the band; null past the script's last one. */

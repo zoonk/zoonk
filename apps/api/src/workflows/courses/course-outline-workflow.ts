@@ -34,7 +34,6 @@ import { writeClaimedBands } from "./write-course-bands";
 
 /** Each turn waits for a whole run, so a request still missing bands after this many is stuck, not busy. */
 const MAX_OUTLINE_TURNS = 10;
-const BUSY_WAIT = "15s";
 const MAX_CLAIM_TRIES = 20;
 
 async function takeNextTurn({
@@ -168,7 +167,6 @@ async function writeOutline({
   const claim = await claimCourseWhenFree({
     courseId: input.courseId,
     tries: MAX_CLAIM_TRIES,
-    wait: () => sleep(BUSY_WAIT),
     workflowRunId,
   });
 

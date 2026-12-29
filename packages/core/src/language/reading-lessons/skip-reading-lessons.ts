@@ -7,14 +7,14 @@ import { findOwnedGoal } from "../../learner/_utils/owned-goal";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
 import { loadReadingScripts } from "../reading-script/_utils/reader-script";
-import { ALPHABET_INTRO_DETAIL, meetsNewScript } from "./knows-script";
+import { READING_LESSONS_DETAIL, meetsNewScript } from "./knows-script";
 
-export type SkipAlphabetIntroResult = {
+export type SkipReadingLessonsResult = {
   status: "notFound" | "notLanguage" | "skipped" | "unauthorized";
 };
 
 /** The learner already reads the script, so the reading lessons they haven't done leave their plan. */
-export async function skipAlphabetIntro(goalId: string): Promise<SkipAlphabetIntroResult> {
+export async function skipReadingLessons(goalId: string): Promise<SkipReadingLessonsResult> {
   const owned = await findOwnedGoal(goalId);
 
   if (owned.status !== "ready") {
@@ -23,7 +23,7 @@ export async function skipAlphabetIntro(goalId: string): Promise<SkipAlphabetInt
 
   const { goal, userId } = owned;
 
-  const result = await writeLearnerChange<SkipAlphabetIntroResult>(
+  const result = await writeLearnerChange<SkipReadingLessonsResult>(
     { planInputs: true, userId },
     async (tx) => {
       await tx.execute(sql`
@@ -45,14 +45,14 @@ export async function skipAlphabetIntro(goalId: string): Promise<SkipAlphabetInt
 
       const details = isJsonObject(current.details) ? current.details : {};
 
-      if (details[ALPHABET_INTRO_DETAIL] === "skipped") {
+      if (details[READING_LESSONS_DETAIL] === "skipped") {
         return unchanged({ status: "skipped" } as const);
       }
 
       foundRow(
         await tx
           .update(tables.goals)
-          .set({ details: { ...details, [ALPHABET_INTRO_DETAIL]: "skipped" } })
+          .set({ details: { ...details, [READING_LESSONS_DETAIL]: "skipped" } })
           .where(eq(tables.goals.id, goal.id))
           .returning({ id: tables.goals.id }),
       );

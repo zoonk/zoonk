@@ -7,9 +7,9 @@ import { taskResult } from "@zoonk/testing/task-result";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { start } from "workflow/api";
 import { voicedClip } from "../../../../../packages/core/src/audio/_test-utils/clip-voice";
-import { publishCyrillic } from "../_test-utils/published-alphabet-lesson";
+import { publishCyrillic } from "../_test-utils/published-reading-lesson";
 import { serveStoredFiles } from "../_test-utils/stored-files";
-import { alphabetReviewWorkflow } from "./alphabet-review-workflow";
+import { readingReviewWorkflow } from "./reading-review-workflow";
 
 vi.mock("@zoonk/ai/tasks/audio/voice-clip-with-model", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -47,7 +47,7 @@ function review(screens: number[]) {
   });
 }
 
-describe(alphabetReviewWorkflow, () => {
+describe(readingReviewWorkflow, () => {
   beforeEach(() => {
     serveStoredFiles();
     vi.mocked(checkLessonQuality).mockReset();
@@ -83,7 +83,7 @@ describe(alphabetReviewWorkflow, () => {
       failing.delete(text) ? { reason: "TTS failed", status: "rejected" } : voicedClip(),
     );
 
-    const run = await start(alphabetReviewWorkflow, [{ lessonId, version: 1 }]);
+    const run = await start(readingReviewWorkflow, [{ lessonId, version: 1 }]);
 
     await expect(run.returnValue).resolves.toBe("republished");
 

@@ -1,20 +1,18 @@
+import { sleep } from "workflow";
 import { deliverCourseContent } from "../_shared/course-content-notification";
 import { repeatUntil } from "../_shared/repeat-until";
 import { claimCourseOutlineStep } from "./steps/course-outline-steps";
 
-/**
- * `waited` says the course may have changed since the caller planned its bands. Workflow code only:
- * `wait` sleeps between tries.
- */
+const BUSY_WAIT = "15s";
+
+/** `waited` says the course may have changed since the caller planned its bands. Workflow code only. */
 export async function claimCourseWhenFree({
   courseId,
   tries,
-  wait,
   workflowRunId,
 }: {
   courseId: string;
   tries: number;
-  wait: () => Promise<unknown>;
   workflowRunId: string;
 }): Promise<{ claimed: boolean; waited: boolean }> {
   const first = await deliverCourseContent(claimCourseOutlineStep({ courseId, workflowRunId }));
@@ -26,7 +24,7 @@ export async function claimCourseWhenFree({
   const claim = await repeatUntil({
     done: (result) => result === "claimed",
     run: async () => {
-      await wait();
+      await sleep(BUSY_WAIT);
       return deliverCourseContent(claimCourseOutlineStep({ courseId, workflowRunId }));
     },
     times: tries,

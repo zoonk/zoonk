@@ -7,16 +7,16 @@ import {
 } from "@zoonk/core/language/conversations/call-page-contract";
 import { languageConversationSetupSchema } from "@zoonk/core/language/conversations/conversation-contract";
 import { languageLevelTestViewSchema } from "@zoonk/core/language/level-test/level-test-contract";
-import { getReadingLessonKey } from "@zoonk/core/library/language/reading-lesson-identity";
+import { getReadingLessonKey } from "@zoonk/core/library/language/reading/reading-lesson-identity";
 import { type Filter, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { goalFixture, planItemFixture } from "@zoonk/testing/fixtures/goals";
 import {
   LIVE_CALL_SDP_OFFER,
   RENTING_SCENARIO,
-  alphabetLessonFixture,
   languageConversationFixture,
   languageGoalFixture,
+  readingLessonFixture,
 } from "@zoonk/testing/fixtures/language";
 import { mistakeFixture } from "@zoonk/testing/fixtures/learner";
 import { levelTestQuestions } from "@zoonk/testing/fixtures/level-tests";
@@ -94,7 +94,7 @@ test.describe("Language goal API", () => {
 
     const [{ goal, plan }, lesson, other] = await Promise.all([
       languageGoalFixture({ userId: user.id }),
-      alphabetLessonFixture({
+      readingLessonFixture({
         identityKey: getReadingLessonKey({ number: 1, targetLanguage: "ru" }),
       }),
       goalFixture({ userId: user.id }),

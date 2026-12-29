@@ -1,3 +1,5 @@
+import { getScript, usesNonLatinScript } from "./languages";
+
 const DEFAULT_LESSONS = 8;
 
 /**
@@ -21,10 +23,6 @@ const LESSONS_BY_SCRIPT: Record<string, number> = {
   Tibt: 5,
 };
 
-function getScript(language: string): string | undefined {
-  return new Intl.Locale(language).maximize().script;
-}
-
 /**
  * Whether people who read one language meet new signs in another: Cyrillic for a reader of English,
  * never Latin letters, which readers of every language the app speaks know. A Japanese reader
@@ -37,8 +35,9 @@ export function hasNewScript({
   readerLanguage: string;
   targetLanguage: string;
 }): boolean {
-  const script = getScript(targetLanguage);
-  return script !== undefined && script !== "Latn" && script !== getScript(readerLanguage);
+  return (
+    usesNonLatinScript(targetLanguage) && getScript(targetLanguage) !== getScript(readerLanguage)
+  );
 }
 
 /**
@@ -49,6 +48,7 @@ export function countReadingLessons(pair: {
   readerLanguage: string;
   targetLanguage: string;
 }): number {
-  const script = getScript(pair.targetLanguage);
-  return hasNewScript(pair) && script ? (LESSONS_BY_SCRIPT[script] ?? DEFAULT_LESSONS) : 0;
+  return hasNewScript(pair)
+    ? (LESSONS_BY_SCRIPT[getScript(pair.targetLanguage)] ?? DEFAULT_LESSONS)
+    : 0;
 }

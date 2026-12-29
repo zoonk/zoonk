@@ -16,14 +16,14 @@ import { getLessonOutlineCacheTags } from "../../chapters/chapter-cache-tags";
 import { finishLibraryGeneration } from "../../claims/generation-claim";
 import { recordLessonQualityDecision } from "../../quality/lesson-quality-decision";
 import { type MultipleChoiceStepContent } from "../../steps/contract/language-exercises";
-import { buildAlphabetLessonSteps } from "./alphabet-lesson-steps";
 import { loadReadingLessonInputs } from "./reading-lesson-inputs";
+import { buildReadingLessonSteps } from "./reading-lesson-steps";
 import { buildReadingWordChecks } from "./reading-word-checks";
-import { saveAlphabetVersion } from "./save-alphabet-version";
+import { saveReadingVersion } from "./save-reading-version";
 
 type Analytics = Parameters<typeof generateAlphabetLesson>[0]["analytics"];
 
-export type WrittenAlphabetLesson = {
+export type WrittenReadingLesson = {
   clips: string[];
   lesson: PublishedAlphabetLesson;
   provenance: LibraryProvenance;
@@ -32,12 +32,12 @@ export type WrittenAlphabetLesson = {
   targetLanguage: string;
 };
 
-export type WriteAlphabetLessonResult =
+export type WriteReadingLessonResult =
   | { status: "heldBack" | "notClaimed" }
-  | (WrittenAlphabetLesson & { status: "written" });
+  | (WrittenReadingLesson & { status: "written" });
 
 /** The audio texts still to voice, or none when no voice speaks the language. */
-export function listAlphabetClips({
+export function listReadingClips({
   letters,
   targetLanguage,
   voiced = new Set(),
@@ -55,7 +55,7 @@ export function listAlphabetClips({
 }
 
 /** A lost save result can belong to a committed version, including one already retired. */
-export async function discardUnsavedAlphabetClips({
+export async function discardUnsavedReadingClips({
   lessonId,
   urls,
 }: {
@@ -74,22 +74,22 @@ export async function discardUnsavedAlphabetClips({
   await discardClipCandidates({ urls: urls.filter((url) => !saved.has(url)) });
 }
 
-class AlphabetClaimLostError extends Error {
-  override name = "AlphabetClaimLostError";
+class ReadingClaimLostError extends Error {
+  override name = "ReadingClaimLostError";
 }
 
 /**
  * Internal, for a workflow step: saves the written lesson and returns its version, for its review.
  * Null when the run no longer holds the lesson's claim.
  */
-export async function publishAlphabetLesson({
+export async function saveReadingLesson({
   audioUrls,
   lesson,
   lessonId,
   provenance,
   reading,
   workflowRunId,
-}: Pick<WrittenAlphabetLesson, "lesson" | "provenance" | "reading"> & {
+}: Pick<WrittenReadingLesson, "lesson" | "provenance" | "reading"> & {
   audioUrls: Readonly<Record<string, string>>;
   lessonId: string;
   workflowRunId: string;
@@ -100,7 +100,7 @@ export async function publishAlphabetLesson({
     id: lessonId,
   } satisfies Filter<"lessons">;
 
-  const steps = buildAlphabetLessonSteps({
+  const steps = buildReadingLessonSteps({
     audioUrls: new Map(Object.entries(audioUrls)),
     content: lesson,
     reading,
@@ -114,10 +114,10 @@ export async function publishAlphabetLesson({
         .where(matching.lessons(claim));
 
       if (!claimed.rowCount) {
-        throw new AlphabetClaimLostError();
+        throw new ReadingClaimLostError();
       }
 
-      return saveAlphabetVersion(tx, {
+      return saveReadingVersion(tx, {
         lesson,
         lessonId,
         steps: steps.map((step) => ({ ...step, provenance })),
@@ -125,7 +125,7 @@ export async function publishAlphabetLesson({
     }),
   );
 
-  if (error instanceof AlphabetClaimLostError) {
+  if (error instanceof ReadingClaimLostError) {
     return null;
   }
 
@@ -139,7 +139,7 @@ export async function publishAlphabetLesson({
 }
 
 /** Internal, for a workflow step: frees the run's claim so another run writes it. */
-export async function failAlphabetLesson({
+export async function failReadingLesson({
   lessonId,
   workflowRunId,
 }: {
@@ -183,7 +183,7 @@ function matchSigns({
  * from its chapter's words and the signs code picked. The run keeps the claim until it publishes the
  * lesson or fails it.
  */
-export async function writeAlphabetLesson({
+export async function writeReadingLesson({
   analytics,
   lessonId,
   serviceTier,
@@ -193,7 +193,7 @@ export async function writeAlphabetLesson({
   lessonId: string;
   serviceTier?: ServiceTier;
   workflowRunId: string;
-}): Promise<WriteAlphabetLessonResult> {
+}): Promise<WriteReadingLessonResult> {
   const inputs = await loadReadingLessonInputs({ lessonId, workflowRunId });
 
   if (!inputs) {
@@ -225,12 +225,12 @@ export async function writeAlphabetLesson({
   });
 
   if (missing.length > 0) {
-    await failAlphabetLesson({ lessonId, workflowRunId });
+    await failReadingLesson({ lessonId, workflowRunId });
     return { status: "heldBack" };
   }
 
   return {
-    clips: listAlphabetClips({ letters: lesson.letters, targetLanguage }),
+    clips: listReadingClips({ letters: lesson.letters, targetLanguage }),
     lesson,
     provenance,
     reading: buildReadingWordChecks(writerInput),

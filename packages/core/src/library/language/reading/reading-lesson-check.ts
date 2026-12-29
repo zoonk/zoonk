@@ -5,9 +5,9 @@ import {
 import { type CheckLessonQualityParams } from "@zoonk/ai/tasks/quality/lesson-quality-check";
 import { getLanguageName } from "@zoonk/utils/languages";
 
-const ALPHABET_LESSON_MINUTES = 5;
+const READING_LESSON_MINUTES = 5;
 
-type AlphabetLessonCheck = Pick<
+type ReadingLessonCheck = Pick<
   CheckLessonQualityParams,
   | "activityTemplates"
   | "alphabet"
@@ -21,10 +21,10 @@ type AlphabetLessonCheck = Pick<
 >;
 
 /**
- * An alphabet lesson is written without a lesson plan, so the reviewer reads it as the first
+ * A reading lesson is written without a lesson plan, so the reviewer reads it as the first
  * beginner lesson of the language's course, with its letters as the screens.
  */
-export function toAlphabetLessonCheck({
+export function toReadingLessonCheck({
   learnerLanguage,
   lesson,
   targetLanguage,
@@ -32,7 +32,7 @@ export function toAlphabetLessonCheck({
   learnerLanguage: string;
   lesson: PublishedAlphabetLesson;
   targetLanguage: string;
-}): AlphabetLessonCheck {
+}): ReadingLessonCheck {
   return {
     activityTemplates: [],
     alphabet: true,
@@ -48,7 +48,7 @@ export function toAlphabetLessonCheck({
     spec: {
       canDo: lesson.canDo,
       description: lesson.description,
-      estimatedMinutes: ALPHABET_LESSON_MINUTES,
+      estimatedMinutes: READING_LESSON_MINUTES,
       screens: [],
       skills: [],
       title: lesson.title,

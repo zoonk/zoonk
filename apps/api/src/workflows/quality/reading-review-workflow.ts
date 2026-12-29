@@ -1,21 +1,21 @@
 import { getWorkflowMetadata } from "workflow";
 import { type ContentAnalytics } from "../_shared/content-analytics";
-import { voiceAlphabetClips } from "../language/alphabet-lesson";
-import { discardUnsavedAlphabetClipsStep } from "../language/steps/alphabet-lesson-steps";
-import {
-  publishAlphabetFixStep,
-  reviewAlphabetLessonStep,
-  writeAlphabetFixStep,
-} from "./steps/alphabet-review-steps";
+import { discardUnsavedReadingClipsStep } from "../language/steps/reading-lesson-steps";
+import { voiceReadingClips } from "../language/voice-reading-clips";
 import { setAsidePublishedLessonStep } from "./steps/lesson-check-steps";
+import {
+  publishReadingFixStep,
+  reviewReadingLessonStep,
+  writeReadingFixStep,
+} from "./steps/reading-review-steps";
 
-type AlphabetReviewStatus = "passed" | "replaced" | "republished" | "setAside";
+type ReadingReviewStatus = "passed" | "replaced" | "republished" | "setAside";
 
 /**
- * A language's alphabet lesson is published before its review so its first learner doesn't wait;
+ * A reading lesson is published before its review so its first learner doesn't wait;
  * a real error found here is fixed for the learners after them.
  */
-export async function alphabetReviewWorkflow({
+export async function readingReviewWorkflow({
   analytics,
   lessonId,
   version,
@@ -23,12 +23,12 @@ export async function alphabetReviewWorkflow({
   analytics?: ContentAnalytics;
   lessonId: string;
   version: number;
-}): Promise<AlphabetReviewStatus> {
+}): Promise<ReadingReviewStatus> {
   "use workflow";
 
   const { workflowRunId } = getWorkflowMetadata();
   const context = { analytics, lessonId, version, workflowRunId };
-  const review = await reviewAlphabetLessonStep(context);
+  const review = await reviewReadingLessonStep(context);
 
   if (!review) {
     return "replaced";
@@ -39,7 +39,7 @@ export async function alphabetReviewWorkflow({
   }
 
   const { repairBase } = review;
-  const fix = await writeAlphabetFixStep({ ...context, ...review });
+  const fix = await writeReadingFixStep({ ...context, ...review });
 
   if (fix.status === "unfixed") {
     const setAside = await setAsidePublishedLessonStep({ lessonId, repairBase, version });
@@ -50,7 +50,7 @@ export async function alphabetReviewWorkflow({
     return "replaced";
   }
 
-  const remaining = await reviewAlphabetLessonStep({ ...context, lesson: fix.lesson });
+  const remaining = await reviewReadingLessonStep({ ...context, lesson: fix.lesson });
 
   if (!remaining) {
     return "replaced";
@@ -64,13 +64,13 @@ export async function alphabetReviewWorkflow({
   let audioUrls: Record<string, string> = {};
 
   try {
-    audioUrls = await voiceAlphabetClips({
+    audioUrls = await voiceReadingClips({
       ...(analytics ? { analytics } : {}),
       clips: fix.clips,
       targetLanguage: fix.targetLanguage,
     });
 
-    const published = await publishAlphabetFixStep({
+    const published = await publishReadingFixStep({
       audioUrls,
       lesson: fix.lesson,
       lessonId,
@@ -87,7 +87,7 @@ export async function alphabetReviewWorkflow({
     const urls = Object.values(audioUrls);
 
     if (urls.length > 0) {
-      await discardUnsavedAlphabetClipsStep({ lessonId, urls });
+      await discardUnsavedReadingClipsStep({ lessonId, urls });
     }
   }
 }

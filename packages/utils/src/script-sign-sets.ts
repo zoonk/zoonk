@@ -1,4 +1,4 @@
-import { getBaseLanguage } from "./languages";
+import { getBaseLanguage, getScript } from "./languages";
 
 /** A text's characters one by one, marks apart from the letters they sit on. */
 export function listCharacters(text: string): string[] {
@@ -79,7 +79,7 @@ function interleave(consonants: readonly string[], signs: readonly string[]): st
   ];
 }
 
-function codeOf(sign: string): number {
+export function codeOf(sign: string): number {
   return sign.codePointAt(0) ?? 0;
 }
 
@@ -150,10 +150,6 @@ const SIGNS_BY_SCRIPT: Record<string, string> = {
 
 /** Scripts whose words are learned whole, a few with every chapter, and never finished. */
 export const WORD_SCRIPTS: ReadonlySet<string> = new Set(["Hans", "Hant"]);
-
-export function getScript(language: string): string {
-  return new Intl.Locale(language).maximize().script ?? "Latn";
-}
 
 const LAST_BASIC_CODE_POINT = "\uFFFF";
 

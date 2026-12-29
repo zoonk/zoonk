@@ -4,7 +4,7 @@ import { db } from "@zoonk/db";
 import { type ReadingLessonSigns, pickReadingSigns } from "@zoonk/utils/script-signs";
 import { CURRENT_STEPS } from "../../lessons/lesson-versions";
 import { parseStepContent } from "../../steps/contract/step-contract";
-import { getReadingLessonKey } from "../reading-lesson-identity";
+import { getReadingLessonKey } from "./reading-lesson-identity";
 
 const MAX_WORDS = 40;
 

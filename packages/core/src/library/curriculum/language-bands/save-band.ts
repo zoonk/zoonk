@@ -2,7 +2,7 @@ import "server-only";
 import { db, foundRow, inArray, matching, sql, tables } from "@zoonk/db";
 import { createLibraryChapter } from "../../chapters/create-library-chapter";
 import { claimLibraryGeneration } from "../../claims/generation-claim";
-import { isReadingLesson } from "../../language/reading-lesson-identity";
+import { isReadingLesson } from "../../language/reading/reading-lesson-identity";
 import { toNameKey } from "../../products/product-keys";
 import { createSkill } from "../../skills/create-skill";
 import { type OutlineProvenance } from "../band-outline";

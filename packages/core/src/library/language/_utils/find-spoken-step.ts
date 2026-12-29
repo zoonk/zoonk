@@ -39,10 +39,7 @@ export async function findSpokenStep({ stepId, userId }: { stepId: string; userI
     retiredAt: row.retiredAt,
     romanization: content.romanization,
     sentenceId: row.sentenceId,
-    skillId: getAnswerSkillId({
-      lessonSkillIds: row.lesson.skills.map((skill) => skill.skillId),
-      stepSkillId: step.skillId,
-    }),
+    skillId: getAnswerSkillId(row),
     storedContent: row.content,
     targetLanguage: content.language,
     targetText: content.targetText,

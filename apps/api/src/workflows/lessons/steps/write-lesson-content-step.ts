@@ -15,9 +15,9 @@ import {
   isLessonSavedByRun,
 } from "@zoonk/core/library/generation/lesson-generation-state";
 import {
-  type WrittenAlphabetLesson,
-  writeAlphabetLesson,
-} from "@zoonk/core/library/language/alphabet/write-alphabet-lesson";
+  type WrittenReadingLesson,
+  writeReadingLesson,
+} from "@zoonk/core/library/language/reading/write-reading-lesson";
 import {
   type LanguageLessonDraft,
   writeLanguageLessonDraft,
@@ -62,7 +62,7 @@ export type LanguageDraftStage = {
 export type ReadingDraftStage = {
   analytics: ReturnType<typeof toContentAnalytics>;
   status: "readingDrafted";
-  written: WrittenAlphabetLesson;
+  written: WrittenReadingLesson;
 };
 
 type WriteResult =
@@ -104,7 +104,7 @@ async function write({
 
   if (lesson.writer === "reading") {
     const { lessonId, workflowRunId } = input;
-    const result = await writeAlphabetLesson({ analytics, lessonId, serviceTier, workflowRunId });
+    const result = await writeReadingLesson({ analytics, lessonId, serviceTier, workflowRunId });
 
     return result.status === "written"
       ? { analytics, status: "readingDrafted", written: result }

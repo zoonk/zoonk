@@ -12,11 +12,7 @@ import {
   findPronunciationReviewWords,
   schedulePronunciationReviews,
 } from "../../../language/pronunciation/schedule-pronunciation-reviews";
-import {
-  type LineRecall,
-  lineRecallSchema,
-  toSpokenRecall,
-} from "../../../language/words/line-recall";
+import { lineRecallSchema, toSpokenRecall } from "../../../language/words/line-recall";
 import {
   type RecordedOutcome,
   type RefusedOutcome,
@@ -68,28 +64,6 @@ export const spokenLessonAnswerSchema = z.object({
 
 export type SpokenLessonAnswer = z.infer<typeof spokenLessonAnswerSchema>;
 
-/** Only a recording that says whether the learner looked comes from a screen that hid the line. */
-export function recalled({
-  grade,
-  step: { targetLanguage, targetText },
-  usedHelp,
-}: {
-  grade: Parameters<typeof toSpokenRecall>[0]["grade"];
-  step: { targetLanguage: string; targetText: string };
-  usedHelp?: boolean;
-}): { recall?: LineRecall } {
-  return usedHelp === undefined
-    ? {}
-    : {
-        recall: toSpokenRecall({
-          grade,
-          language: targetLanguage,
-          line: targetText,
-          looked: usedHelp,
-        }),
-      };
-}
-
 export async function toSpokenLessonAnswer({
   broughtBackBy,
   durationMs,
@@ -125,8 +99,13 @@ export async function toSpokenLessonAnswer({
     durationMs,
     explanation: grade.explanation,
     isCorrect: grade.isCorrect,
-    // Only an app that hides the line can play an opener.
-    ...recalled({ grade, step, usedHelp: usedHelp ?? (broughtBackBy ? false : undefined) }),
+    recall: toSpokenRecall({
+      grade,
+      language: step.targetLanguage,
+      line: step.targetText,
+      // Only an app that hides the line can play an opener.
+      usedHelp: usedHelp ?? (broughtBackBy ? false : undefined),
+    }),
     receivedAt,
     runStartedAt: run ? run.startedAt.toISOString() : null,
     score: grade.score,

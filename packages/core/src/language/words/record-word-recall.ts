@@ -1,5 +1,6 @@
 import "server-only";
 import { type LearnerWord, type TransactionClient, sql } from "@zoonk/db";
+import { toIsoDate } from "../../plans/path/plan-date";
 import { type LineRecall, judgeWords } from "./line-recall";
 import { type WordSchedule, moveSchedule } from "./word-schedule";
 
@@ -38,10 +39,6 @@ function judge(recall: WordRecall, words: readonly LearnerWord[]) {
     : judgeWords({ recall, words });
 }
 
-function toDay(day: Date | null): string | null {
-  return day && day.toISOString().slice(0, 10);
-}
-
 async function saveSchedules(
   tx: TransactionClient,
   moved: readonly { id: string; schedule: WordSchedule }[],
@@ -56,8 +53,8 @@ async function saveSchedules(
     FROM unnest(
       ${sql.param(moved.map(({ id }) => id))}::uuid[],
       ${sql.param(moved.map(({ schedule }) => schedule.stage))}::smallint[],
-      ${sql.param(moved.map(({ schedule }) => toDay(schedule.dueOn)))}::date[],
-      ${sql.param(moved.map(({ schedule }) => toDay(schedule.recalledOn)))}::date[]
+      ${sql.param(moved.map(({ schedule }) => schedule.dueOn && toIsoDate(schedule.dueOn)))}::date[],
+      ${sql.param(moved.map(({ schedule }) => schedule.recalledOn && toIsoDate(schedule.recalledOn)))}::date[]
     ) AS moved(id, stage, due_on, recalled_on)
     WHERE word.id = moved.id
   `);

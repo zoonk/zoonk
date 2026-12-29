@@ -1,6 +1,7 @@
 import "server-only";
 import { loadChapterTitles } from "../_utils/plan-view";
 import { type PlanOperation } from "../plan-contract";
+import { listAskedMoves } from "./chapter-moves";
 import { chapterKey } from "./chapter-turns";
 import { type ChaptersMoved } from "./path-effect-contract";
 import { type PathItem } from "./path-item";
@@ -37,9 +38,7 @@ export async function readChaptersMoved({
   before: MovedPath;
   operations: readonly PlanOperation[];
 }): Promise<ChaptersMoved | null> {
-  const moves = operations.flatMap((operation) =>
-    operation.kind === "moveChapters" ? operation.moves : [],
-  );
+  const moves = listAskedMoves(operations);
 
   if (moves.length === 0) {
     return null;

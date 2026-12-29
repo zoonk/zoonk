@@ -1,7 +1,9 @@
 import "server-only";
 import { type Goal, db } from "@zoonk/db";
-import { ALPHABET_IDENTITY_PREFIX } from "../../library/language/alphabet/alphabet-identity";
-import { getReadingLessonKey } from "../../library/language/reading-lesson-identity";
+import {
+  IS_READING_LESSON,
+  getReadingLessonKey,
+} from "../../library/language/reading/reading-lesson-identity";
 import { type ReadingScripts } from "../reading-script/_utils/reader-script";
 import { meetsNewScript } from "./knows-script";
 
@@ -47,10 +49,7 @@ export async function loadReadingLink({
   const items = await db.query.planItems.findMany({
     columns: { status: true },
     orderBy: { position: "asc" },
-    where: {
-      lesson: { identityKey: { like: `${ALPHABET_IDENTITY_PREFIX}%` } },
-      plan: { goalId: goal.id },
-    },
+    where: { lesson: IS_READING_LESSON, plan: { goalId: goal.id } },
     with: { lesson: { columns: LESSON_COLUMNS } },
   });
 

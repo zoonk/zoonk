@@ -1,11 +1,11 @@
 import { start } from "workflow/api";
-import { voiceAlphabetClips } from "../language/alphabet-lesson";
 import {
-  discardUnsavedAlphabetClipsStep,
-  failAlphabetLessonStep,
-  publishAlphabetLessonStep,
-} from "../language/steps/alphabet-lesson-steps";
-import { alphabetReviewWorkflow } from "../quality/alphabet-review-workflow";
+  discardUnsavedReadingClipsStep,
+  failReadingLessonStep,
+  saveReadingLessonStep,
+} from "../language/steps/reading-lesson-steps";
+import { voiceReadingClips } from "../language/voice-reading-clips";
+import { readingReviewWorkflow } from "../quality/reading-review-workflow";
 import {
   type LessonWriteOutcome,
   type ReadingDraftStage,
@@ -29,9 +29,9 @@ export async function publishReadingLesson({
   let version: number | null = null;
 
   try {
-    audioUrls = await voiceAlphabetClips({ analytics, clips, targetLanguage });
+    audioUrls = await voiceReadingClips({ analytics, clips, targetLanguage });
 
-    version = await publishAlphabetLessonStep({
+    version = await saveReadingLessonStep({
       audioUrls,
       lesson,
       lessonId,
@@ -40,13 +40,13 @@ export async function publishReadingLesson({
       workflowRunId,
     });
   } catch (error) {
-    await failAlphabetLessonStep({ lessonId, workflowRunId });
+    await failReadingLessonStep({ lessonId, workflowRunId });
     throw error;
   } finally {
     const urls = Object.values(audioUrls);
 
     if (urls.length > 0) {
-      await discardUnsavedAlphabetClipsStep({ lessonId, urls });
+      await discardUnsavedReadingClipsStep({ lessonId, urls });
     }
   }
 
@@ -54,7 +54,7 @@ export async function publishReadingLesson({
     return { status: "notWritten" };
   }
 
-  await start(alphabetReviewWorkflow, [{ analytics, lessonId, version }]);
+  await start(readingReviewWorkflow, [{ analytics, lessonId, version }]);
 
   return { check: null, imageScope: null, isLanguage: false, status: "published" };
 }

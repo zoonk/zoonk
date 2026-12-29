@@ -26,7 +26,7 @@ import { analytics } from "../../_test-utils/test-boundaries";
 import { uniqueLanguage } from "../../_test-utils/unique-language";
 import * as ownedGoalFact from "../../learner/facts/owned-goal";
 import { decidePathChange } from "../../plans/path/decide-path-change";
-import { skipAlphabetIntro } from "../alphabet/skip-alphabet-intro";
+import { skipReadingLessons } from "../reading-lessons/skip-reading-lessons";
 import { showLevelTestOptions } from "./_utils/level-test-shown-order";
 import { readLevelTestProgress } from "./_utils/level-test-state";
 import { answerLanguageLevelTest } from "./answer-language-level-test";
@@ -155,7 +155,7 @@ describe("language level test", () => {
         test: { showAlphabetNote, status: "ready" },
       });
 
-      await expect(skipAlphabetIntro(goal.id)).resolves.toStrictEqual({
+      await expect(skipReadingLessons(goal.id)).resolves.toStrictEqual({
         status: showAlphabetNote ? "skipped" : "notLanguage",
       });
     },

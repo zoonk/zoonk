@@ -1,6 +1,7 @@
 import { type ContextPlanItem } from "../_utils/plan-context";
 import { type PlanOperation } from "../plan-contract";
 import { readPathItem } from "./build-path";
+import { listAskedMoves } from "./chapter-moves";
 import { type PathItem } from "./path-item";
 import { listPathStages } from "./path-stages";
 
@@ -27,10 +28,7 @@ export function passOwedCalls({
   items: readonly ContextPlanItem[];
   operations: readonly PlanOperation[];
 }): ContextPlanItem[] {
-  const asksNext = operations.some(
-    (operation) =>
-      operation.kind === "moveChapters" && operation.moves.some((move) => move.to === "next"),
-  );
+  const asksNext = listAskedMoves(operations).some((move) => move.to === "next");
 
   const owed = asksNext ? listOwedCalls(items.flatMap((item) => readPathItem(item) ?? [])) : [];
   const passed = new Set(owed.map((call) => call.id));

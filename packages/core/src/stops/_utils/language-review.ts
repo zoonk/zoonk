@@ -3,9 +3,8 @@ import { type Goal, asc, db, sameAs } from "@zoonk/db";
 import { seededShuffle } from "@zoonk/utils/seeded-random";
 import { getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { inLearnerScript } from "../../language/reading-script/_utils/learner-script";
-import { findPlayableStepRows, getAnswerSkillId } from "../../lesson-player/_utils/lesson-rows";
 import { CURRENT_STEPS } from "../../library/lessons/lesson-versions";
-import { loadLessonReplays } from "../../mistakes/mistake-replay";
+import { loadLessonScreens } from "../../mistakes/load-lesson-screens";
 import { type PathItem } from "../../plans/path/path-item";
 import { type LessonQuestion } from "../../sessions/block-payload";
 import {
@@ -36,17 +35,11 @@ async function loadTaughtSteps({
     },
   });
 
-  const rows = await findPlayableStepRows({ stepIds: steps.map((step) => step.id), userId });
-  const replays = await loadLessonReplays(rows);
+  const screens = await loadLessonScreens({ stepIds: steps.map((step) => step.id), userId });
 
   const taught = steps.flatMap(({ id, lessonId }) => {
-    const step = replays.get(id)?.[0]?.step;
-    const lesson = rows.find((row) => row.id === id)?.lesson;
-
-    const skillId = getAnswerSkillId({
-      lessonSkillIds: lesson?.skills.map((skill) => skill.skillId) ?? [],
-      stepSkillId: step?.skillId ?? null,
-    });
+    const { lesson, skillId } = screens.get(id) ?? {};
+    const step = lesson?.step;
 
     return step && "exercise" in step && skillId ? [{ language, lessonId, skillId, step }] : [];
   });

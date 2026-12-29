@@ -1,18 +1,14 @@
 import "server-only";
-import { findPlayableStepRows, getAnswerSkillId } from "../../lesson-player/_utils/lesson-rows";
 import { showStepOptions } from "../../lesson-player/_utils/shown-step-options";
 import { toBuildingStep, toPlainPrompt } from "../../lesson-player/grade-step-answer";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
-import { type MistakeLessonReplay, loadLessonReplays } from "../../mistakes/mistake-replay";
+import { type LessonScreen, loadLessonScreens } from "../../mistakes/load-lesson-screens";
 import { type ReturningLine, pickReturningLines } from "./pick-returning-lines";
 
-type ReturningScreen = {
+type ReturningScreen = LessonScreen & {
   /** Its line is one to say, built from tiles this time. */
   builds: true | undefined;
-  /** The screen as its lesson stores it. */
-  lesson: MistakeLessonReplay;
   shown: PlayableLibraryStep;
-  skillId: string | null;
 };
 
 /** The screen as it comes back, asked from memory. `builds` has a line to say built from tiles. */
@@ -42,27 +38,24 @@ async function loadScreens({
   seed: string;
   userId: string;
 }): Promise<(readonly [ReturningLine, ReturningScreen | null])[]> {
-  const rows = await findPlayableStepRows({ stepIds: lines.map((line) => line.stepId), userId });
-  const replays = await loadLessonReplays(rows, undefined, { metBefore: true });
+  const screens = await loadLessonScreens({
+    metBefore: true,
+    stepIds: lines.map((line) => line.stepId),
+    userId,
+  });
 
   return lines.map((line) => {
-    const { form, stepId } = line;
-    const lesson = replays.get(stepId)?.[0];
-    const row = rows.find((candidate) => candidate.id === stepId);
+    const screen = screens.get(line.stepId);
 
-    if (!lesson || !row || (lesson.step.kind === "spokenAnswer" && !lesson.step.fromMemory)) {
+    if (!screen || (screen.lesson.step.kind === "spokenAnswer" && !screen.lesson.step.fromMemory)) {
       return [line, null];
     }
 
-    const builds = form === "build" && lesson.step.kind === "spokenAnswer" ? true : undefined;
+    const { lesson } = screen;
+    const builds = line.form === "build" && lesson.step.kind === "spokenAnswer" ? true : undefined;
     const step = toReturningStep({ builds, step: lesson.step });
 
-    const skillId = getAnswerSkillId({
-      lessonSkillIds: row.lesson.skills.map((skill) => skill.skillId),
-      stepSkillId: row.skillId,
-    });
-
-    return [line, { builds, lesson, shown: showStepOptions({ lesson, seed, step }), skillId }];
+    return [line, { ...screen, builds, shown: showStepOptions({ lesson, seed, step }) }];
   });
 }
 

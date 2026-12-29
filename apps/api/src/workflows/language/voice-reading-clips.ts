@@ -4,7 +4,7 @@ import { discardClipCandidatesStep } from "../audio/steps/voice-clip-steps";
 import { voiceClip } from "../audio/voice-clip";
 
 /** Every card needs its clip: when one can't be voiced, the others' files are deleted too. */
-export async function voiceAlphabetClips({
+export async function voiceReadingClips({
   analytics,
   clips,
   targetLanguage,
@@ -35,7 +35,7 @@ export async function voiceAlphabetClips({
   if (candidates.length < clips.length) {
     await discardClipCandidatesStep(candidates.map(({ url }) => url));
     const rejected = voiced.find((result) => result.status === "rejected");
-    throw rejected?.reason ?? new Error("An alphabet card's clip couldn't be voiced");
+    throw rejected?.reason ?? new Error("A reading card's clip couldn't be voiced");
   }
 
   return Object.fromEntries(clips.map((text, index) => [text, candidates[index]?.url ?? ""]));

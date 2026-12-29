@@ -1,5 +1,6 @@
 import { type LearnerWord } from "@zoonk/db";
-import { DAYS_PER_WEEK, MS_PER_DAY, toUTCMidnight } from "@zoonk/utils/date";
+import { DAYS_PER_WEEK, toUTCMidnight } from "@zoonk/utils/date";
+import { addDays, daysBetween } from "../../plans/path/plan-date";
 
 const MONTH = 30;
 const FOUR_MONTHS = 120;
@@ -18,10 +19,6 @@ const LAST_STAGE = WORD_INTERVAL_DAYS.length - 1;
 
 /** Every day is the learner's own, at UTC midnight. */
 export type WordSchedule = Pick<LearnerWord, "dueOn" | "recalledOn" | "stage">;
-
-function addDays(day: Date, days: number): Date {
-  return new Date(day.getTime() + days * MS_PER_DAY);
-}
 
 function dueAfter(day: Date, stage: number): Date {
   return addDays(day, WORD_INTERVAL_DAYS[stage] ?? 1);
@@ -54,7 +51,7 @@ export function moveSchedule({
   today: Date;
   word: WordSchedule & Pick<LearnerWord, "learnedAt">;
 }): WordSchedule | null {
-  const days = Math.round((today.getTime() - getLastMetOn(word).getTime()) / MS_PER_DAY);
+  const days = daysBetween(getLastMetOn(word), today);
   const wasTaughtToday = word.recalledOn === null && days <= 0;
 
   if (days < 0 || wasTaughtToday || (isRight && days === 0)) {

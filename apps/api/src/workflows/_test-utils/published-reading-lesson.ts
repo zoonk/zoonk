@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { type AlphabetLessonContent } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import { claimLibraryGeneration } from "@zoonk/core/library/claims/generation-claim";
-import { publishAlphabetLesson } from "@zoonk/core/library/language/alphabet/write-alphabet-lesson";
-import { getReadingLessonKey } from "@zoonk/core/library/language/reading-lesson-identity";
+import { getReadingLessonKey } from "@zoonk/core/library/language/reading/reading-lesson-identity";
+import { saveReadingLesson } from "@zoonk/core/library/language/reading/write-reading-lesson";
 import { libraryLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { taskResult } from "@zoonk/testing/task-result";
 
@@ -70,7 +70,7 @@ export async function writtenCyrillic() {
 export async function publishCyrillic() {
   const { lessonId, workflowRunId, written } = await writtenCyrillic();
 
-  await publishAlphabetLesson({
+  await saveReadingLesson({
     ...written,
     audioUrls: Object.fromEntries(written.clips.map((text) => [text, `https://blob.test/${text}`])),
     lessonId,

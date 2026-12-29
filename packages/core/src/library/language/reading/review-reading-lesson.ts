@@ -16,11 +16,11 @@ import { CURRENT_STEPS, lockCurrentLessonVersion } from "../../lessons/lesson-ve
 import { BACKGROUND_TIER } from "../../quality/_utils/published-versions";
 import { recordLessonQualityDecision } from "../../quality/lesson-quality-decision";
 import { parseStepContent } from "../../steps/contract/step-contract";
-import { toAlphabetLessonCheck } from "./alphabet-lesson-check";
-import { buildAlphabetLessonSteps } from "./alphabet-lesson-steps";
-import { checkAlphabetFix } from "./alphabet-lesson-validator";
-import { saveAlphabetVersion } from "./save-alphabet-version";
-import { listAlphabetClips } from "./write-alphabet-lesson";
+import { toReadingLessonCheck } from "./reading-lesson-check";
+import { buildReadingLessonSteps } from "./reading-lesson-steps";
+import { checkReadingFix } from "./reading-lesson-validator";
+import { saveReadingVersion } from "./save-reading-version";
+import { listReadingClips } from "./write-reading-lesson";
 
 type Analytics = Parameters<typeof checkLessonQuality>[0]["analytics"];
 
@@ -34,9 +34,9 @@ type ReviewContext = {
 type Problems = FixAlphabetLessonParams["problems"];
 
 /** `repairBase` fingerprints the content the review read; a staff fix approved in place changes it. */
-export type AlphabetReview = { problems: Problems; repairBase: string };
+export type ReadingReview = { problems: Problems; repairBase: string };
 
-export type AlphabetFix =
+export type ReadingFix =
   | { status: "replaced" | "unfixed" }
   | {
       clips: string[];
@@ -46,12 +46,12 @@ export type AlphabetFix =
       targetLanguage: string;
     };
 
-class AlphabetFixLostError extends Error {
-  override name = "AlphabetFixLostError";
+class ReadingFixLostError extends Error {
+  override name = "ReadingFixLostError";
 }
 
 /** Reads the fingerprint before the content, so a fix landing between them reads as a change. */
-async function loadPublishedAlphabetLesson({
+async function loadPublishedReadingLesson({
   lessonId,
   version,
 }: {
@@ -140,17 +140,17 @@ function toTaskAnalytics({ analytics, workflowRunId }: ReviewContext): Analytics
 }
 
 /** Internal workflow bridge: null when `version` is no longer the published version. */
-export async function reviewAlphabetLesson(
+export async function reviewReadingLesson(
   context: ReviewContext & { lesson?: PublishedAlphabetLesson },
-): Promise<AlphabetReview | null> {
-  const published = await loadPublishedAlphabetLesson(context);
+): Promise<ReadingReview | null> {
+  const published = await loadPublishedReadingLesson(context);
 
   if (!published) {
     return null;
   }
 
   const { data, provenance } = await checkLessonQuality({
-    ...toAlphabetLessonCheck({
+    ...toReadingLessonCheck({
       learnerLanguage: published.learnerLanguage,
       lesson: context.lesson ?? published.content,
       targetLanguage: published.targetLanguage,
@@ -183,12 +183,12 @@ export async function reviewAlphabetLesson(
  * Internal workflow bridge: rewrites only the parts `problems` name in `version`. A fix that leaves
  * one of them as it was or fails the lesson's checks is `unfixed`.
  */
-export async function writeAlphabetFix({
+export async function writeReadingFix({
   problems,
   repairBase,
   ...context
-}: ReviewContext & AlphabetReview): Promise<AlphabetFix> {
-  const published = await loadPublishedAlphabetLesson(context);
+}: ReviewContext & ReadingReview): Promise<ReadingFix> {
+  const published = await loadPublishedReadingLesson(context);
 
   if (published?.repairBase !== repairBase) {
     return { status: "replaced" };
@@ -205,7 +205,7 @@ export async function writeAlphabetFix({
     targetLanguage,
   });
 
-  const checks = checkAlphabetFix({
+  const checks = checkReadingFix({
     fixed: data,
     lesson: published.content,
     problems,
@@ -217,11 +217,7 @@ export async function writeAlphabetFix({
   }
 
   return {
-    clips: listAlphabetClips({
-      letters: data.letters,
-      targetLanguage,
-      voiced: published.audioUrls,
-    }),
+    clips: listReadingClips({ letters: data.letters, targetLanguage, voiced: published.audioUrls }),
     lesson: data,
     provenance,
     status: "fixed",
@@ -230,7 +226,7 @@ export async function writeAlphabetFix({
 }
 
 /** Internal workflow bridge: null when `replaces` was replaced or changed in place since `repairBase`. */
-export async function publishAlphabetFix({
+export async function publishReadingFix({
   audioUrls: voiced,
   lesson,
   lessonId,
@@ -245,7 +241,7 @@ export async function publishAlphabetFix({
   repairBase: string;
   replaces: number;
 }): Promise<number | null> {
-  const published = await loadPublishedAlphabetLesson({ lessonId, version: replaces });
+  const published = await loadPublishedReadingLesson({ lessonId, version: replaces });
 
   if (!published) {
     return null;
@@ -258,7 +254,7 @@ export async function publishAlphabetFix({
 
   const { reading } = published;
 
-  const steps = buildAlphabetLessonSteps({ audioUrls, content: lesson, reading }).map(
+  const steps = buildReadingLessonSteps({ audioUrls, content: lesson, reading }).map(
     (step, position) => {
       const previous = published.steps[position];
 
@@ -275,14 +271,14 @@ export async function publishAlphabetFix({
         (await lockCurrentLessonVersion(tx, lessonId)) !== replaces ||
         (await readLessonRepairBase({ lessonId, version: replaces }, tx)) !== repairBase
       ) {
-        throw new AlphabetFixLostError();
+        throw new ReadingFixLostError();
       }
 
-      return saveAlphabetVersion(tx, { lesson, lessonId, steps });
+      return saveReadingVersion(tx, { lesson, lessonId, steps });
     }),
   );
 
-  if (error instanceof AlphabetFixLostError) {
+  if (error instanceof ReadingFixLostError) {
     return null;
   }
 

@@ -13,10 +13,10 @@ import fixPrompt from "./alphabet-lesson-fix.prompt.md";
 import promptTemplate from "./alphabet-lesson.prompt.md";
 
 /**
- * Few of these lessons are ever written and every learner of the script reads them, so quality wins:
- * readers from two makers preferred Terra's sounds and intros over Luna's
- * (`alphabet-lesson/reading-lessons-terra`). No other family passed the Portuguese floor, so Flash is
- * only an outage route.
+ * Writes a script's reading lessons, under the name its calls and eval results are stored by. Few
+ * are ever written and every learner of the script reads them, so quality wins: readers from two
+ * makers preferred Terra's sounds and intros over Luna's (`alphabet-lesson/reading-lessons-terra`).
+ * No other family passed the Portuguese floor, so Flash is only an outage route.
  */
 const defaultModel = "openai/gpt-6.1-terra";
 const fallbackModels = ["openai/gpt-6-luna", "google/gemini-3.8-flash"] as const;

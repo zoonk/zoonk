@@ -6,7 +6,7 @@ import { db, matching, tables } from "@zoonk/db";
 import { formatLevels } from "../../../language/levels/skill-level-rules";
 import { CURRENT_STEPS } from "../../lessons/lesson-versions";
 import { safeParseStepContent } from "../../steps/contract/step-contract";
-import { ALPHABET_IDENTITY_PREFIX } from "../alphabet/alphabet-identity";
+import { IS_READING_LESSON } from "../reading/reading-lesson-identity";
 import { isSceneLesson } from "../scene-lesson-identity";
 
 const MAX_KNOWN_WORDS = 80;
@@ -49,7 +49,7 @@ async function findPlacement({ homeChapter, id }: LessonRow) {
       // A reading lesson has its own number, so it never moves the ones after it.
       matching.chapterLessons({
         chapterId,
-        lesson: { NOT: { identityKey: { like: `${ALPHABET_IDENTITY_PREFIX}%` } } },
+        lesson: { NOT: IS_READING_LESSON },
         position: { lt: placement.position },
       }),
     ),

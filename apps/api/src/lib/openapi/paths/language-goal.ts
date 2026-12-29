@@ -109,11 +109,11 @@ export const languageGoalPaths = {
   "/goals/{goalId}/alphabet-skips": {
     post: {
       description:
-        "The learner already reads the script of a language goal whose script isn't Latin: their sessions stop opening with its alphabet lesson, starting with today's if it hasn't begun. The lesson stays open as practice. Skipping again changes nothing.",
+        "The learner already reads the script of a language goal: the reading lessons they haven't done leave their plan. The ones already written stay open as practice. Skipping again changes nothing.",
       operationId: "skipAlphabetIntro",
       requestParams: { path: goalPathParamsSchema },
       responses: { "204": { description: "Skipped" }, ...readErrors },
-      summary: "Skip the alphabet intro",
+      summary: "Skip the reading lessons",
     },
   },
   "/goals/{goalId}/language-progress": {

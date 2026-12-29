@@ -2,7 +2,7 @@ import "server-only";
 import { db } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { getBandRank } from "../../learner/placement/placement-graph";
-import { ALPHABET_IDENTITY_PREFIX } from "../../library/language/alphabet/alphabet-identity";
+import { IS_READING_LESSON } from "../../library/language/reading/reading-lesson-identity";
 import { chapterKey } from "../path/chapter-turns";
 import { LEARN_KINDS } from "../path/plan-item-rules";
 import { type PlanContext } from "./plan-context";
@@ -25,10 +25,7 @@ type Item = PlanContext["items"][number];
 async function withoutReadingLessons(items: readonly Item[]): Promise<Item[]> {
   const reading = await db.query.lessons.findMany({
     columns: { id: true },
-    where: {
-      id: { in: items.flatMap((item) => item.lessonId ?? []) },
-      identityKey: { like: `${ALPHABET_IDENTITY_PREFIX}%` },
-    },
+    where: { ...IS_READING_LESSON, id: { in: items.flatMap((item) => item.lessonId ?? []) } },
   });
 
   const ids = new Set(reading.map((lesson) => lesson.id));

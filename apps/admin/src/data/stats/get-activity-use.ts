@@ -1,7 +1,7 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
 import { getZonedRange } from "@/lib/zoned-range";
-import { ALPHABET_IDENTITY_PREFIX } from "@zoonk/core/library/language/alphabet/alphabet-identity";
+import { READING_IDENTITY_PREFIX } from "@zoonk/core/library/language/reading/reading-lesson-identity";
 import { db, sql } from "@zoonk/db";
 import { type CourseCategory } from "@zoonk/utils/categories";
 
@@ -41,7 +41,7 @@ const EMPTY_ROW: ActivityUseRow = {
  * Lessons dated by when their current screens were first written, since that's when their activities
  * were chosen. Only lessons written from a plan count toward planned and kept: a language lesson's
  * writer picks its own activities and ignores any old plan. Explanation lessons have no
- * plan, and alphabet lessons' writer never uses activities, so they're left out. A planned lesson
+ * plan, and reading lessons' writer never uses activities, so they're left out. A planned lesson
  * counts under each subject of its home course and a language lesson under languages; the
  * all-subjects row counts each lesson once.
  */
@@ -73,7 +73,7 @@ export async function getActivityUse(start: Date, end: Date, timeZone: string) {
       LEFT JOIN library_chapters chapters ON chapters.id = lessons.home_chapter_id
       WHERE CASE
         WHEN lessons.target_language IS NULL THEN jsonb_typeof(lessons.spec->'screens') = 'array'
-        ELSE NOT starts_with(lessons.identity_key, ${ALPHABET_IDENTITY_PREFIX})
+        ELSE NOT starts_with(lessons.identity_key, ${READING_IDENTITY_PREFIX})
       END
     ),
     planned AS (

@@ -20,14 +20,14 @@ import {
   waitForBlockedStatement,
 } from "../../_test-utils/learner-lock";
 import { mockSession } from "../../_test-utils/mock-session";
-import { getReadingLessonKey } from "../../library/language/reading-lesson-identity";
+import { getReadingLessonKey } from "../../library/language/reading/reading-lesson-identity";
 import { languagePlanFixture } from "../../plans/_test-utils/language-plan";
 import { loadPlanAtToken } from "../../plans/_utils/plan-token";
 import { applyPathEdit } from "../../plans/path/edit-path";
 import { refreshGoalPath } from "../../plans/refresh-goal-path";
 import { getLanguageUnitsView } from "../../view-models/language/get-language-units-view";
 import { setReadingScript } from "../reading-script/set-reading-script";
-import { skipAlphabetIntro } from "./skip-alphabet-intro";
+import { skipReadingLessons } from "./skip-reading-lessons";
 
 const TIME_ZONE = "UTC";
 
@@ -196,7 +196,7 @@ describe("reading lessons", () => {
       pending: true,
     });
 
-    await skipAlphabetIntro(goal.id);
+    await skipReadingLessons(goal.id);
 
     await expect(readPath(plan.id)).resolves.toStrictEqual([
       ...FIRST,
@@ -260,7 +260,7 @@ describe("reading lessons", () => {
 
     await expect(readPath(plan.id)).resolves.toStrictEqual(SPOKEN.flat());
     await expect(readingLink(goal.id)).resolves.toBeNull();
-    await expect(skipAlphabetIntro(goal.id)).resolves.toStrictEqual({ status: "notLanguage" });
+    await expect(skipReadingLessons(goal.id)).resolves.toStrictEqual({ status: "notLanguage" });
 
     await readSerbianIn("Cyrl");
 
@@ -283,19 +283,19 @@ describe("reading lessons", () => {
 
     mockSession(null);
 
-    await expect(skipAlphabetIntro(goal.id)).resolves.toStrictEqual({ status: "unauthorized" });
+    await expect(skipReadingLessons(goal.id)).resolves.toStrictEqual({ status: "unauthorized" });
 
     mockSession(other.id);
 
-    await expect(skipAlphabetIntro(goal.id)).resolves.toStrictEqual({ status: "notFound" });
+    await expect(skipReadingLessons(goal.id)).resolves.toStrictEqual({ status: "notFound" });
 
     mockSession(english.user.id);
 
-    await expect(skipAlphabetIntro(english.goal.id)).resolves.toStrictEqual({
+    await expect(skipReadingLessons(english.goal.id)).resolves.toStrictEqual({
       status: "notLanguage",
     });
 
-    await expect(skipAlphabetIntro(topic.id)).resolves.toStrictEqual({ status: "notLanguage" });
+    await expect(skipReadingLessons(topic.id)).resolves.toStrictEqual({ status: "notLanguage" });
   });
 });
 
@@ -318,7 +318,7 @@ describe("alphabet skip admission", () => {
     });
 
     const pid = await holder.pid;
-    const skips = Promise.all([skipAlphabetIntro(goal.id), skipAlphabetIntro(goal.id)]);
+    const skips = Promise.all([skipReadingLessons(goal.id), skipReadingLessons(goal.id)]);
 
     try {
       await waitForBlockedStatement(pid, LEARNER_LOCK);
@@ -340,7 +340,7 @@ describe("alphabet skip admission", () => {
       details: { alphabetIntro: "skipped", concurrent: "kept", targetLevel: "B1+" },
     });
 
-    await skipAlphabetIntro(goal.id);
+    await skipReadingLessons(goal.id);
   });
 
   it("rolls back admission if the goal becomes ineligible while it waits", async () => {
@@ -358,7 +358,7 @@ describe("alphabet skip admission", () => {
     });
 
     const pid = await holder.pid;
-    const skip = skipAlphabetIntro(goal.id);
+    const skip = skipReadingLessons(goal.id);
 
     try {
       await waitForBlockedStatement(pid, LEARNER_LOCK);

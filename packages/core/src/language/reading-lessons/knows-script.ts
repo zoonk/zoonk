@@ -12,7 +12,7 @@ import {
 
 const READS_SCRIPT_SCORE = 1;
 
-export const ALPHABET_INTRO_DETAIL = "alphabetIntro";
+export const READING_LESSONS_DETAIL = "alphabetIntro";
 
 /** Whether the learner reads the language in a script other than Latin, as its lessons are stored. */
 export function readsNonLatinScript({
@@ -84,7 +84,7 @@ export async function knowsScript({
   }
 
   return (
-    (isJsonObject(goal.details) && goal.details[ALPHABET_INTRO_DETAIL] === "skipped") ||
+    (isJsonObject(goal.details) && goal.details[READING_LESSONS_DETAIL] === "skipped") ||
     scoredReading({ language: targetLanguage, userId })
   );
 }
