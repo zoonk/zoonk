@@ -11,6 +11,7 @@ import { repeatUntil } from "../_shared/repeat-until";
 import { claimRunToken, startOnce, waitForRun } from "../_shared/run-token";
 import { settle } from "../_shared/workflow-report";
 import { getSkillLevelsToken, skillLevelsWorkflow } from "../language/skill-levels-workflow";
+import { startGoalCovers } from "../lessons/lesson-covers-workflow";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
 import { claimCourseWhenFree } from "./claim-course-when-free";
 import {
@@ -134,6 +135,7 @@ export async function courseOutlineWorkflow(
     handedOn = Boolean("nextRunId" in result && result.nextRunId);
     await courseOutlineProgressStep(getLastEvent(result), { last: true });
     await finishCourseAhead({ input, status: result.status });
+    await startCovers({ handedOn, input });
     return result;
   } catch (error) {
     await courseOutlineProgressStep(
@@ -250,6 +252,19 @@ async function finishCourseAhead({
 }): Promise<void> {
   if (status === "written" && !ahead && !forGuest && !scope.ownerId) {
     await settle("courseLevelsStart", [startCourseLevels(courseId)]);
+  }
+}
+
+/** Only for the plan that asked: a level written ahead gets its covers when a plan comes near it. */
+async function startCovers({
+  handedOn,
+  input: { ahead, analytics },
+}: {
+  handedOn: boolean;
+  input: CourseOutlineInput;
+}): Promise<void> {
+  if (analytics?.goalId && !ahead && !handedOn) {
+    await startGoalCovers({ goalId: analytics.goalId, platform: analytics.platform });
   }
 }
 

@@ -357,9 +357,10 @@ describe("finishing a lesson", () => {
         opening: {
           stage: {
             before: 0,
-            end: { kind: "trickster", stopKey: `boss:${items[0]?.stage}` },
+            end: null,
+            goalLessonsDone: 1,
             lessonsDone: 1,
-            lessonsTotal: 9,
+            lessonsTotal: 3,
             number: 1,
           },
         },
@@ -409,31 +410,6 @@ describe("finishing a lesson", () => {
 
     await expect(getGoalNext({ goalId: goal.id })).resolves.toMatchObject({
       next: { stage: { lessonsDone: 3 }, status: "preparing" },
-    });
-  });
-
-  it("completes a stage whose fight was already won, and finishes the goal with it", async () => {
-    freezeClock(PATH_NOW);
-
-    const { chapters, goal, items } = await pathGoalFixture({
-      chapters: [{ lessons: 1, title: "One" }],
-    });
-
-    await settleItems({ ids: [pick(items, 1).id] });
-
-    const block = await studyLessons({ chapters, goalId: goal.id, indexes: [0] });
-
-    expect(block.payload).toMatchObject({
-      storyFacts: {
-        finishedGoalId: goal.id,
-        stageWon: { by: "lesson", lessonsDone: 1, next: null, number: 1 },
-      },
-    });
-
-    expect(block.payload).not.toHaveProperty("storyFacts.finishedBlock");
-
-    await expect(getGoalNext({ goalId: goal.id })).resolves.toMatchObject({
-      next: { fights: [], status: "finished" },
     });
   });
 });

@@ -3,7 +3,7 @@ import { type ContentFixDetail, rowKeyOf } from "@/data/content-fixes/get-conten
 import { type StoredChange } from "@zoonk/core/content-fixes/contract";
 import { iconMediaKey, stepMarksKey } from "@zoonk/core/content-fixes/media-schema";
 import { CollectionChange } from "./content-fix-collection";
-import { IconDrawings, IconPicture } from "./content-fix-icon";
+import { CoverPictures, IconDrawings, IconPicture } from "./content-fix-icon";
 import { FixMarks } from "./content-fix-marks";
 import { LibraryPicture, type MediaItem, type ReviewPictures } from "./content-fix-media-item";
 import { PlanChange } from "./content-fix-plan";
@@ -197,7 +197,10 @@ function OperationChange({
       return (
         <>
           {icon && <IconPicture url={icon.url} />}
-          {fieldChanges(change.fields)}
+          {change.model === "Lesson" && (
+            <CoverPictures fields={change.fields} pictures={pictures} />
+          )}
+          {fieldChanges(change.fields.filter(({ field }) => field !== "iconId"))}
           <Restored change={change} />
         </>
       );

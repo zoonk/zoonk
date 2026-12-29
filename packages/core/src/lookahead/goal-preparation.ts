@@ -26,7 +26,17 @@ const OUTLINED_BLOCKS_AHEAD = 2;
 /** The one being studied and the one after it. */
 const COMPANY_LESSONS = 2;
 
-export type GoalPreparation = SessionPreparation & { mockAhead: boolean };
+export type GoalPreparation = SessionPreparation & {
+  mockAhead: boolean;
+  /** Written or not, the lessons a learner sees named and pictured now or soon. */
+  shownLessonIds: string[];
+};
+
+const NOTHING_AHEAD: GoalPreparation = {
+  ...NOTHING_TO_PREPARE,
+  mockAhead: false,
+  shownLessonIds: [],
+};
 
 const isTodo = (item: PathItem) => item.status === "todo";
 
@@ -96,10 +106,10 @@ async function prepareCompanyPlan({
   const planned = (guest ? lessons.slice(0, 1) : lessons).flatMap((item) => item.lessonId ?? []);
 
   return {
-    ...NOTHING_TO_PREPARE,
+    ...NOTHING_AHEAD,
     lessonIds: guest ? planned : filterUnwritten({ lessonIds: planned, states }),
-    mockAhead: false,
     plannedLessonIds: planned,
+    shownLessonIds: next.flatMap((item) => item.lessonId ?? []),
   };
 }
 
@@ -123,7 +133,7 @@ export async function listGoalPreparation({
   const facts = goal?.status === "active" ? await loadPathFacts({ goal, now: new Date() }) : null;
 
   if (!goal || !facts) {
-    return { ...NOTHING_TO_PREPARE, mockAhead: false };
+    return NOTHING_AHEAD;
   }
 
   const guest = tier === "guest";
@@ -135,6 +145,7 @@ export async function listGoalPreparation({
   const [current, ...following] = listBlocksLeft(facts);
   const ahead = guest ? [] : following.slice(0, OUTLINED_BLOCKS_AHEAD);
   const next = listNextLessons({ block: current, facts }).slice(0, guest ? 1 : undefined);
+  const shown = [current, ...ahead].flatMap((block) => block?.lessons ?? []);
   const plannedLessonIds = [...new Set(next.flatMap((item) => item.lessonId ?? []))];
   const states = await getLessonGenerationStates(plannedLessonIds);
 
@@ -146,10 +157,7 @@ export async function listGoalPreparation({
     personalized:
       !guest && plannedLessonIds.length > 0 && (await hasPersonalLayer({ goal, userId })),
     plannedLessonIds,
-    standInSkillIds: [
-      ...new Set(
-        listUnoutlinedSkills([current, ...ahead].flatMap((block) => block?.lessons ?? [])),
-      ),
-    ],
+    shownLessonIds: shown.flatMap((item) => item.lessonId ?? []),
+    standInSkillIds: [...new Set(listUnoutlinedSkills(shown))],
   };
 }

@@ -25,6 +25,8 @@
               DebugDuelAnswer(hit: section == "duelHit")
             } else if section == "composer" {
               DebugComposer()
+            } else if let piece = DebugLearn.Piece(rawValue: section) {
+              DebugLearn(piece: piece)
             } else if section == "today" {
               DebugTodaySet()
             } else if section == "iconButtons" {

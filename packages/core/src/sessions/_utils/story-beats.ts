@@ -23,23 +23,23 @@ export function inStoryOrder(beats: readonly (StoryBeat | null | undefined)[]): 
     .toSorted((first, second) => BEAT_ORDER[first.kind] - BEAT_ORDER[second.kind]);
 }
 
-/** What a finish ended: its stage, or else its block, then where a finished goal goes on. */
+/** What a finish ended: its stage, then where a finished goal goes on. */
 export function getEndingBeats({
   completionId,
-  facts: { finishedBlock, stageWon },
+  facts: { finishedBlock },
   offer,
 }: {
   completionId: string;
-  facts: Pick<StoryFacts, "finishedBlock" | "stageWon">;
+  facts: Pick<StoryFacts, "finishedBlock">;
   offer?: NextLevelOffer | null;
 }): StoryBeat[] {
   return [
-    stageWon ?? finishedBlock,
+    finishedBlock,
     offer && { id: `nextLevel:${completionId}`, kind: "nextLevel" as const, offer },
   ].filter((beat) => beat !== undefined && beat !== null);
 }
 
-/** A skip that ended its block plays what the block earned, with nothing done of its own to open on. */
+/** A skip that ended its stage plays what the stage earned, with nothing done of its own to open on. */
 export function buildSkipStory({
   completionId,
   facts,

@@ -9,6 +9,7 @@ import { type ContentAnalytics } from "../_shared/content-analytics";
 import { retryPlanConflicts } from "../_shared/plan-conflict-retry";
 import { repeatUntil } from "../_shared/repeat-until";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
+import { startGoalCovers } from "../lessons/lesson-covers-workflow";
 import { requestGuestLessonStep } from "../sessions/steps/preparation-decision-step";
 import { listGoalPreparationStep } from "../sessions/steps/session-preparation-steps";
 import { type LessonRun, reportPlanLesson } from "./first-lesson-progress";
@@ -172,6 +173,8 @@ export async function followPlanStart({
 }): Promise<void> {
   const goalId = inputs.goal.id;
   const initial: Followed = { opening: undefined, started };
+
+  await startGoalCovers({ goalId, platform: context.analytics.platform });
 
   await repeatUntil<Followed>({
     // A guest's start is followed once, for placement moving it: later lessons go through the

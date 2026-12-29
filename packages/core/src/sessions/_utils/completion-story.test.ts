@@ -63,6 +63,7 @@ const FINISHED_BLOCK = {
   kind: "block",
   lessonsDone: 2,
   nextKind: null,
+  stage: null,
   stops: [
     { kind: "lesson", status: "done" },
     { kind: "lesson", status: "known" },

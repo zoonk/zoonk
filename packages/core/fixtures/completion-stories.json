@@ -32,16 +32,12 @@
           "total": 3,
           "netScore": null,
           "stage": {
-            "before": 3,
-            "end": {
-              "kind": "trickster",
-              "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5301",
-              "state": "todo",
-              "stopKey": "boss:2"
-            },
-            "lessonsDone": 4,
-            "lessonsTotal": 9,
-            "number": 2
+            "before": 1,
+            "end": null,
+            "goalLessonsDone": 43,
+            "lessonsDone": 2,
+            "lessonsTotal": 4,
+            "number": 11
           }
         }
       ]
@@ -244,56 +240,6 @@
       ]
     }
   },
-  "chapter-end": {
-    "blockId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a05",
-    "brainPower": 30,
-    "capsulesOpened": 0,
-    "ceremony": null,
-    "certificates": [],
-    "checkpoint": null,
-    "completedMissions": [],
-    "correct": 2,
-    "milestones": [],
-    "missions": [],
-    "netScore": null,
-    "onboardingMissions": null,
-    "reached": { "energy": null, "level": null },
-    "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
-    "held": null,
-    "topHyperdrive": 0,
-    "total": 3,
-    "finishedChapter": null,
-    "goalId": null,
-    "story": {
-      "version": 1,
-      "completionId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a05",
-      "beats": [
-        {
-          "id": "done:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a05",
-          "kind": "done",
-          "taskKind": "learn",
-          "brainPower": 30,
-          "correct": 2,
-          "total": 3,
-          "netScore": null,
-          "stage": null
-        },
-        {
-          "brainPower": 55,
-          "id": "block:chapter",
-          "kind": "block",
-          "lessonsDone": 3,
-          "nextKind": "lesson",
-          "stops": [
-            { "kind": "lesson", "status": "done" },
-            { "kind": "lesson", "status": "done" },
-            { "kind": "lesson", "status": "done" }
-          ],
-          "title": "Waves"
-        }
-      ]
-    }
-  },
   "duel-won": {
     "blockId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a06",
     "brainPower": 550,
@@ -336,9 +282,9 @@
           "badgeId": "707a332f-2ff3-441d-88e8-f010dbb2b657",
           "completes": {
             "brainPower": 640,
-            "lessonsDone": 9,
-            "next": { "lessons": 8, "number": 3, "title": "Picking dividend payers" },
-            "number": 2
+            "lessonsDone": 11,
+            "next": { "lessons": 4, "number": 13, "title": "Portraits indoors" },
+            "number": 12
           }
         }
       ]
@@ -943,7 +889,7 @@
     }
   },
   "block-done": {
-    "blockId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a32",
+    "blockId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b01",
     "brainPower": 30,
     "capsulesOpened": 0,
     "ceremony": null,
@@ -964,30 +910,132 @@
     "goalId": null,
     "story": {
       "version": 1,
-      "completionId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a32",
+      "completionId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b01",
       "beats": [
         {
-          "id": "done:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a32",
+          "id": "done:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b01",
           "kind": "done",
           "taskKind": "learn",
           "brainPower": 30,
           "correct": 2,
           "total": 3,
           "netScore": null,
-          "stage": null
+          "stage": {
+            "before": 3,
+            "end": null,
+            "goalLessonsDone": 41,
+            "lessonsDone": 4,
+            "lessonsTotal": 4,
+            "number": 10
+          }
         },
         {
           "kind": "block",
-          "title": "How shares work",
+          "title": "Exposure on purpose",
           "stops": [
+            { "kind": "lesson", "status": "done" },
             { "kind": "lesson", "status": "done" },
             { "kind": "lesson", "status": "done" },
             { "kind": "lesson", "status": "done" }
           ],
-          "lessonsDone": 3,
+          "lessonsDone": 4,
           "brainPower": 86,
           "nextKind": "lesson",
-          "id": "block:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a32"
+          "id": "block:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b01",
+          "stage": {
+            "goal": {
+              "after": 0.3942,
+              "before": 0.3558,
+              "displayName": "Photography",
+              "kind": "learn",
+              "level": null
+            },
+            "number": 10,
+            "road": {
+              "current": { "id": 11, "number": 11 },
+              "stages": [
+                {
+                  "closer": null,
+                  "id": 8,
+                  "number": 8,
+                  "state": "done",
+                  "title": "Noise in the dark"
+                },
+                {
+                  "closer": {
+                    "kind": "trickster",
+                    "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7009",
+                    "state": "done",
+                    "stopKey": "boss:9"
+                  },
+                  "id": 9,
+                  "number": 9,
+                  "state": "done",
+                  "title": "Reading the light"
+                },
+                {
+                  "closer": null,
+                  "id": 10,
+                  "number": 10,
+                  "state": "done",
+                  "title": "Exposure on purpose"
+                },
+                {
+                  "closer": null,
+                  "id": 11,
+                  "number": 11,
+                  "state": "current",
+                  "title": "Color at capture"
+                },
+                {
+                  "closer": {
+                    "kind": "trickster",
+                    "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f700c",
+                    "state": "todo",
+                    "stopKey": "boss:12"
+                  },
+                  "id": 12,
+                  "number": 12,
+                  "state": "todo",
+                  "title": "Portraits in daylight"
+                },
+                {
+                  "closer": null,
+                  "id": 13,
+                  "number": 13,
+                  "state": "todo",
+                  "title": "Portraits indoors"
+                },
+                {
+                  "closer": null,
+                  "id": 14,
+                  "number": 14,
+                  "state": "todo",
+                  "title": "Backgrounds that help"
+                },
+                {
+                  "closer": {
+                    "kind": "trickster",
+                    "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f700f",
+                    "state": "todo",
+                    "stopKey": "boss:15"
+                  },
+                  "id": 15,
+                  "number": 15,
+                  "state": "todo",
+                  "title": "Framing a shot"
+                },
+                {
+                  "closer": null,
+                  "id": 16,
+                  "number": 16,
+                  "state": "todo",
+                  "title": "Leading the eye"
+                }
+              ],
+              "total": 27
+            }
+          }
         }
       ]
     },
@@ -1150,7 +1198,8 @@
           "lessonsDone": 2,
           "brainPower": 60,
           "nextKind": "lesson",
-          "id": "block:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a33"
+          "id": "block:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a33",
+          "stage": null
         }
       ]
     },
@@ -1209,12 +1258,58 @@
         },
         {
           "kind": "block",
-          "title": "How shares work",
-          "stops": [{ "kind": "trickster", "status": "done" }],
-          "lessonsDone": 0,
-          "brainPower": 40,
+          "title": "Living off dividends",
+          "stops": [
+            { "kind": "lesson", "status": "done" },
+            { "kind": "lesson", "status": "done" },
+            { "kind": "lesson", "status": "done" }
+          ],
+          "lessonsDone": 3,
+          "brainPower": 66,
           "nextKind": null,
-          "id": "block:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a34"
+          "id": "block:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4a34",
+          "stage": {
+            "goal": {
+              "after": 1,
+              "before": 0.7,
+              "displayName": "Living on dividends",
+              "kind": "learn",
+              "level": null
+            },
+            "number": 3,
+            "road": {
+              "current": null,
+              "stages": [
+                {
+                  "closer": null,
+                  "id": 1,
+                  "number": 1,
+                  "state": "done",
+                  "title": "How shares work"
+                },
+                {
+                  "closer": null,
+                  "id": 2,
+                  "number": 2,
+                  "state": "done",
+                  "title": "Picking dividend payers"
+                },
+                {
+                  "closer": {
+                    "kind": "trickster",
+                    "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7103",
+                    "state": "done",
+                    "stopKey": "boss:3"
+                  },
+                  "id": 3,
+                  "number": 3,
+                  "state": "done",
+                  "title": "Living off dividends"
+                }
+              ],
+              "total": 3
+            }
+          }
         },
         {
           "kind": "nextLevel",
@@ -1299,7 +1394,8 @@
             },
             "lessonsDone": 4,
             "lessonsTotal": 9,
-            "number": 2
+            "number": 2,
+            "goalLessonsDone": null
           }
         },
         {
@@ -1312,6 +1408,1742 @@
           "number": 6
         }
       ]
+    }
+  },
+  "stage-end-first": {
+    "blockId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b02",
+    "brainPower": 30,
+    "capsulesOpened": 0,
+    "ceremony": null,
+    "certificates": [],
+    "checkpoint": null,
+    "completedMissions": [],
+    "correct": 2,
+    "milestones": [],
+    "missions": [],
+    "netScore": null,
+    "onboardingMissions": null,
+    "reached": { "energy": null, "level": null },
+    "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
+    "held": null,
+    "topHyperdrive": 0,
+    "total": 3,
+    "finishedChapter": null,
+    "goalId": null,
+    "story": {
+      "version": 1,
+      "completionId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b02",
+      "beats": [
+        {
+          "id": "done:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b02",
+          "kind": "done",
+          "taskKind": "learn",
+          "brainPower": 30,
+          "correct": 2,
+          "total": 3,
+          "netScore": null,
+          "stage": {
+            "before": 1,
+            "end": null,
+            "goalLessonsDone": 2,
+            "lessonsDone": 2,
+            "lessonsTotal": 2,
+            "number": 1
+          }
+        },
+        {
+          "kind": "block",
+          "title": "Your first photos",
+          "stops": [
+            { "kind": "lesson", "status": "done" },
+            { "kind": "lesson", "status": "done" }
+          ],
+          "lessonsDone": 2,
+          "brainPower": 48,
+          "nextKind": "lesson",
+          "id": "block:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b02",
+          "stage": {
+            "goal": {
+              "after": 0.0192,
+              "before": 0,
+              "displayName": "Photography",
+              "kind": "learn",
+              "level": null
+            },
+            "number": 1,
+            "road": {
+              "current": { "id": 2, "number": 2 },
+              "stages": [
+                {
+                  "closer": null,
+                  "id": 1,
+                  "number": 1,
+                  "state": "done",
+                  "title": "Your first photos"
+                },
+                {
+                  "closer": null,
+                  "id": 2,
+                  "number": 2,
+                  "state": "current",
+                  "title": "What the buttons do"
+                },
+                {
+                  "closer": {
+                    "kind": "trickster",
+                    "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7003",
+                    "state": "todo",
+                    "stopKey": "boss:3"
+                  },
+                  "id": 3,
+                  "number": 3,
+                  "state": "todo",
+                  "title": "Shutter speed"
+                },
+                {
+                  "closer": null,
+                  "id": 4,
+                  "number": 4,
+                  "state": "todo",
+                  "title": "Freezing a moment"
+                },
+                {
+                  "closer": null,
+                  "id": 5,
+                  "number": 5,
+                  "state": "todo",
+                  "title": "Showing movement"
+                },
+                {
+                  "closer": {
+                    "kind": "trickster",
+                    "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7006",
+                    "state": "todo",
+                    "stopKey": "boss:6"
+                  },
+                  "id": 6,
+                  "number": 6,
+                  "state": "todo",
+                  "title": "Aperture and depth"
+                },
+                {
+                  "closer": null,
+                  "id": 7,
+                  "number": 7,
+                  "state": "todo",
+                  "title": "Sharp from front to back"
+                },
+                {
+                  "closer": null,
+                  "id": 8,
+                  "number": 8,
+                  "state": "todo",
+                  "title": "Noise in the dark"
+                },
+                {
+                  "closer": {
+                    "kind": "trickster",
+                    "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7009",
+                    "state": "todo",
+                    "stopKey": "boss:9"
+                  },
+                  "id": 9,
+                  "number": 9,
+                  "state": "todo",
+                  "title": "Reading the light"
+                }
+              ],
+              "total": 27
+            }
+          }
+        }
+      ]
+    },
+    "goalNext": {
+      "block": {
+        "kind": "lessons",
+        "stops": [
+          {
+            "answeredShare": 0,
+            "blockId": null,
+            "canSkip": true,
+            "characterName": null,
+            "closes": null,
+            "fullPaper": false,
+            "hold": null,
+            "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+            "kind": "lesson",
+            "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+            "line": "A share is a small piece of a company, with a say and a part of its profit.",
+            "minutes": 5,
+            "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/pie-chart-96-f4e3olcLin2tqaCcqLZ7YJUGO5NLFA.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/pie-chart-256-DAceuUFTuEnw1Gx66mOm3dJJ26dlz9.webp"
+            },
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5201",
+            "practiceKey": null,
+            "questions": null,
+            "sessionId": null,
+            "stage": null,
+            "status": "todo",
+            "summary": "A share is a small piece of a company, with a say and a part of its profit.",
+            "title": "What you own when you buy a share",
+            "wait": null
+          },
+          {
+            "answeredShare": 0,
+            "blockId": null,
+            "canSkip": true,
+            "characterName": null,
+            "closes": null,
+            "fullPaper": false,
+            "hold": null,
+            "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
+            "kind": "lesson",
+            "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
+            "line": "A price is what the last buyer and seller agreed on, which is why it moves all day.",
+            "minutes": 6,
+            "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/price-tag-96-X5TVOQGgkL5tRcOaf0KakUlrfAeVls.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/price-tag-256-SerSG80gRpoVAVWHnGFugppTBMsPbj.webp"
+            },
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5202",
+            "practiceKey": null,
+            "questions": null,
+            "sessionId": null,
+            "stage": null,
+            "status": "todo",
+            "summary": "A price is what the last buyer and seller agreed on, which is why it moves all day.",
+            "title": "Where a price comes from",
+            "wait": null
+          },
+          {
+            "answeredShare": 0,
+            "blockId": null,
+            "canSkip": true,
+            "characterName": null,
+            "closes": null,
+            "fullPaper": false,
+            "hold": null,
+            "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
+            "kind": "lesson",
+            "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
+            "line": "A company that earns more than it can use well sends part of it to its owners.",
+            "minutes": 5,
+            "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/wallet-96-1DOJRputaqNCCYLCYa6dUFbva0r0YQ.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/wallet-256-HTPdnAhrQ4VA7UdIp6zYejdsOdl4zn.webp"
+            },
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5203",
+            "practiceKey": null,
+            "questions": null,
+            "sessionId": null,
+            "stage": null,
+            "status": "todo",
+            "summary": "A company that earns more than it can use well sends part of it to its owners.",
+            "title": "Why companies pay dividends",
+            "wait": null
+          }
+        ],
+        "subject": null,
+        "title": "How shares work"
+      },
+      "exam": null,
+      "following": { "lessons": 3, "title": "Picking dividend payers" },
+      "mistakes": null,
+      "nextKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+      "returning": null,
+      "review": null,
+      "stage": {
+        "end": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5301",
+          "state": "todo",
+          "stopKey": "boss:2"
+        },
+        "lessonsDone": 0,
+        "lessonsTotal": 9,
+        "number": 2
+      },
+      "status": "study",
+      "datedMock": null
+    }
+  },
+  "stage-end-trickster": {
+    "blockId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b03",
+    "brainPower": 30,
+    "capsulesOpened": 0,
+    "ceremony": null,
+    "certificates": [],
+    "checkpoint": null,
+    "completedMissions": [],
+    "correct": 2,
+    "milestones": [],
+    "missions": [],
+    "netScore": null,
+    "onboardingMissions": null,
+    "reached": { "energy": null, "level": null },
+    "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
+    "held": null,
+    "topHyperdrive": 0,
+    "total": 3,
+    "finishedChapter": null,
+    "goalId": null,
+    "story": {
+      "version": 1,
+      "completionId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b03",
+      "beats": [
+        {
+          "id": "done:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b03",
+          "kind": "done",
+          "taskKind": "learn",
+          "brainPower": 30,
+          "correct": 2,
+          "total": 3,
+          "netScore": null,
+          "stage": {
+            "before": 3,
+            "end": {
+              "kind": "trickster",
+              "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f700c",
+              "state": "todo",
+              "stopKey": "boss:12"
+            },
+            "goalLessonsDone": 49,
+            "lessonsDone": 4,
+            "lessonsTotal": 4,
+            "number": 12
+          }
+        },
+        {
+          "kind": "block",
+          "title": "Portraits in daylight",
+          "stops": [
+            { "kind": "lesson", "status": "done" },
+            { "kind": "lesson", "status": "done" },
+            { "kind": "lesson", "status": "done" },
+            { "kind": "lesson", "status": "done" }
+          ],
+          "lessonsDone": 4,
+          "brainPower": 90,
+          "nextKind": "trickster",
+          "id": "block:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b03",
+          "stage": {
+            "goal": {
+              "after": 0.4712,
+              "before": 0.4327,
+              "displayName": "Photography",
+              "kind": "learn",
+              "level": null
+            },
+            "number": 12,
+            "road": {
+              "current": { "id": 12, "number": 12 },
+              "stages": [
+                {
+                  "closer": {
+                    "kind": "trickster",
+                    "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7009",
+                    "state": "done",
+                    "stopKey": "boss:9"
+                  },
+                  "id": 9,
+                  "number": 9,
+                  "state": "done",
+                  "title": "Reading the light"
+                },
+                {
+                  "closer": null,
+                  "id": 10,
+                  "number": 10,
+                  "state": "done",
+                  "title": "Exposure on purpose"
+                },
+                {
+                  "closer": null,
+                  "id": 11,
+                  "number": 11,
+                  "state": "done",
+                  "title": "Color at capture"
+                },
+                {
+                  "closer": {
+                    "kind": "trickster",
+                    "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f700c",
+                    "state": "current",
+                    "stopKey": "boss:12"
+                  },
+                  "id": 12,
+                  "number": 12,
+                  "state": "done",
+                  "title": "Portraits in daylight"
+                },
+                {
+                  "closer": null,
+                  "id": 13,
+                  "number": 13,
+                  "state": "todo",
+                  "title": "Portraits indoors"
+                },
+                {
+                  "closer": null,
+                  "id": 14,
+                  "number": 14,
+                  "state": "todo",
+                  "title": "Backgrounds that help"
+                },
+                {
+                  "closer": {
+                    "kind": "trickster",
+                    "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f700f",
+                    "state": "todo",
+                    "stopKey": "boss:15"
+                  },
+                  "id": 15,
+                  "number": 15,
+                  "state": "todo",
+                  "title": "Framing a shot"
+                },
+                {
+                  "closer": null,
+                  "id": 16,
+                  "number": 16,
+                  "state": "todo",
+                  "title": "Leading the eye"
+                },
+                {
+                  "closer": null,
+                  "id": 17,
+                  "number": 17,
+                  "state": "todo",
+                  "title": "The hour before sunset"
+                }
+              ],
+              "total": 27
+            }
+          }
+        }
+      ]
+    },
+    "goalNext": {
+      "block": {
+        "kind": "lessons",
+        "stops": [
+          {
+            "answeredShare": 0,
+            "blockId": null,
+            "canSkip": true,
+            "characterName": null,
+            "closes": null,
+            "fullPaper": false,
+            "hold": null,
+            "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+            "kind": "lesson",
+            "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+            "line": "A share is a small piece of a company, with a say and a part of its profit.",
+            "minutes": 5,
+            "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/pie-chart-96-f4e3olcLin2tqaCcqLZ7YJUGO5NLFA.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/pie-chart-256-DAceuUFTuEnw1Gx66mOm3dJJ26dlz9.webp"
+            },
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5201",
+            "practiceKey": null,
+            "questions": null,
+            "sessionId": null,
+            "stage": null,
+            "status": "todo",
+            "summary": "A share is a small piece of a company, with a say and a part of its profit.",
+            "title": "What you own when you buy a share",
+            "wait": null
+          },
+          {
+            "answeredShare": 0,
+            "blockId": null,
+            "canSkip": true,
+            "characterName": null,
+            "closes": null,
+            "fullPaper": false,
+            "hold": null,
+            "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
+            "kind": "lesson",
+            "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
+            "line": "A price is what the last buyer and seller agreed on, which is why it moves all day.",
+            "minutes": 6,
+            "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/price-tag-96-X5TVOQGgkL5tRcOaf0KakUlrfAeVls.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/price-tag-256-SerSG80gRpoVAVWHnGFugppTBMsPbj.webp"
+            },
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5202",
+            "practiceKey": null,
+            "questions": null,
+            "sessionId": null,
+            "stage": null,
+            "status": "todo",
+            "summary": "A price is what the last buyer and seller agreed on, which is why it moves all day.",
+            "title": "Where a price comes from",
+            "wait": null
+          },
+          {
+            "answeredShare": 0,
+            "blockId": null,
+            "canSkip": true,
+            "characterName": null,
+            "closes": null,
+            "fullPaper": false,
+            "hold": null,
+            "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
+            "kind": "lesson",
+            "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
+            "line": "A company that earns more than it can use well sends part of it to its owners.",
+            "minutes": 5,
+            "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/wallet-96-1DOJRputaqNCCYLCYa6dUFbva0r0YQ.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/wallet-256-HTPdnAhrQ4VA7UdIp6zYejdsOdl4zn.webp"
+            },
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5203",
+            "practiceKey": null,
+            "questions": null,
+            "sessionId": null,
+            "stage": null,
+            "status": "todo",
+            "summary": "A company that earns more than it can use well sends part of it to its owners.",
+            "title": "Why companies pay dividends",
+            "wait": null
+          }
+        ],
+        "subject": null,
+        "title": "How shares work"
+      },
+      "exam": null,
+      "following": { "lessons": 3, "title": "Picking dividend payers" },
+      "mistakes": null,
+      "nextKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+      "returning": null,
+      "review": null,
+      "stage": {
+        "end": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5301",
+          "state": "todo",
+          "stopKey": "boss:2"
+        },
+        "lessonsDone": 0,
+        "lessonsTotal": 9,
+        "number": 2
+      },
+      "status": "study",
+      "datedMock": null
+    }
+  },
+  "stage-end-call": {
+    "blockId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b04",
+    "brainPower": 30,
+    "capsulesOpened": 0,
+    "ceremony": null,
+    "certificates": [],
+    "checkpoint": null,
+    "completedMissions": [],
+    "correct": 2,
+    "milestones": [],
+    "missions": [],
+    "netScore": null,
+    "onboardingMissions": null,
+    "reached": { "energy": null, "level": null },
+    "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
+    "held": null,
+    "topHyperdrive": 0,
+    "total": 3,
+    "finishedChapter": null,
+    "goalId": null,
+    "story": {
+      "version": 1,
+      "completionId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b04",
+      "beats": [
+        {
+          "id": "done:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b04",
+          "kind": "done",
+          "taskKind": "learn",
+          "brainPower": 30,
+          "correct": 2,
+          "total": 3,
+          "netScore": null,
+          "stage": {
+            "before": 2,
+            "end": {
+              "kind": "call",
+              "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7009",
+              "state": "todo",
+              "stopKey": "checkpoint:lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7809"
+            },
+            "goalLessonsDone": 27,
+            "lessonsDone": 3,
+            "lessonsTotal": 3,
+            "number": 9
+          }
+        },
+        {
+          "kind": "block",
+          "title": "Telling the time",
+          "stops": [
+            { "kind": "lesson", "status": "done" },
+            { "kind": "lesson", "status": "done" },
+            { "kind": "lesson", "status": "done" }
+          ],
+          "lessonsDone": 3,
+          "brainPower": 66,
+          "nextKind": "call",
+          "id": "block:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b04",
+          "stage": {
+            "goal": {
+              "after": 0.27,
+              "before": 0.24,
+              "displayName": "Italian",
+              "kind": "language",
+              "level": "A1"
+            },
+            "number": 9,
+            "road": {
+              "current": { "id": 9, "number": 9 },
+              "stages": [
+                {
+                  "closer": {
+                    "kind": "call",
+                    "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7006",
+                    "state": "done",
+                    "stopKey": "checkpoint:lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7806"
+                  },
+                  "id": 6,
+                  "number": 6,
+                  "state": "done",
+                  "title": "Paying"
+                },
+                { "closer": null, "id": 7, "number": 7, "state": "done", "title": "Your family" },
+                { "closer": null, "id": 8, "number": 8, "state": "done", "title": "What you do" },
+                {
+                  "closer": {
+                    "kind": "call",
+                    "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7009",
+                    "state": "current",
+                    "stopKey": "checkpoint:lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7809"
+                  },
+                  "id": 9,
+                  "number": 9,
+                  "state": "done",
+                  "title": "Telling the time"
+                },
+                {
+                  "closer": null,
+                  "id": 10,
+                  "number": 10,
+                  "state": "todo",
+                  "title": "Making plans"
+                },
+                { "closer": null, "id": 11, "number": 11, "state": "todo", "title": "On the bus" },
+                {
+                  "closer": {
+                    "kind": "call",
+                    "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f700c",
+                    "state": "todo",
+                    "stopKey": "checkpoint:lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f780c"
+                  },
+                  "id": 12,
+                  "number": 12,
+                  "state": "todo",
+                  "title": "Asking the way"
+                },
+                {
+                  "closer": null,
+                  "id": 13,
+                  "number": 13,
+                  "state": "todo",
+                  "title": "At the market"
+                },
+                {
+                  "closer": {
+                    "kind": "call",
+                    "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f700e",
+                    "state": "todo",
+                    "stopKey": "checkpoint:lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f780e"
+                  },
+                  "id": 14,
+                  "number": 14,
+                  "state": "todo",
+                  "title": "Your home"
+                }
+              ],
+              "total": 16
+            }
+          }
+        }
+      ]
+    },
+    "goalNext": {
+      "block": {
+        "kind": "lessons",
+        "stops": [
+          {
+            "answeredShare": 0,
+            "blockId": null,
+            "canSkip": true,
+            "characterName": null,
+            "closes": null,
+            "fullPaper": false,
+            "hold": null,
+            "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+            "kind": "lesson",
+            "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+            "line": "A share is a small piece of a company, with a say and a part of its profit.",
+            "minutes": 5,
+            "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/pie-chart-96-f4e3olcLin2tqaCcqLZ7YJUGO5NLFA.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/pie-chart-256-DAceuUFTuEnw1Gx66mOm3dJJ26dlz9.webp"
+            },
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5201",
+            "practiceKey": null,
+            "questions": null,
+            "sessionId": null,
+            "stage": null,
+            "status": "todo",
+            "summary": "A share is a small piece of a company, with a say and a part of its profit.",
+            "title": "What you own when you buy a share",
+            "wait": null
+          },
+          {
+            "answeredShare": 0,
+            "blockId": null,
+            "canSkip": true,
+            "characterName": null,
+            "closes": null,
+            "fullPaper": false,
+            "hold": null,
+            "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
+            "kind": "lesson",
+            "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
+            "line": "A price is what the last buyer and seller agreed on, which is why it moves all day.",
+            "minutes": 6,
+            "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/price-tag-96-X5TVOQGgkL5tRcOaf0KakUlrfAeVls.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/price-tag-256-SerSG80gRpoVAVWHnGFugppTBMsPbj.webp"
+            },
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5202",
+            "practiceKey": null,
+            "questions": null,
+            "sessionId": null,
+            "stage": null,
+            "status": "todo",
+            "summary": "A price is what the last buyer and seller agreed on, which is why it moves all day.",
+            "title": "Where a price comes from",
+            "wait": null
+          },
+          {
+            "answeredShare": 0,
+            "blockId": null,
+            "canSkip": true,
+            "characterName": null,
+            "closes": null,
+            "fullPaper": false,
+            "hold": null,
+            "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
+            "kind": "lesson",
+            "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
+            "line": "A company that earns more than it can use well sends part of it to its owners.",
+            "minutes": 5,
+            "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/wallet-96-1DOJRputaqNCCYLCYa6dUFbva0r0YQ.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/wallet-256-HTPdnAhrQ4VA7UdIp6zYejdsOdl4zn.webp"
+            },
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5203",
+            "practiceKey": null,
+            "questions": null,
+            "sessionId": null,
+            "stage": null,
+            "status": "todo",
+            "summary": "A company that earns more than it can use well sends part of it to its owners.",
+            "title": "Why companies pay dividends",
+            "wait": null
+          }
+        ],
+        "subject": null,
+        "title": "How shares work"
+      },
+      "exam": null,
+      "following": { "lessons": 3, "title": "Picking dividend payers" },
+      "mistakes": null,
+      "nextKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+      "returning": null,
+      "review": null,
+      "stage": {
+        "end": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5301",
+          "state": "todo",
+          "stopKey": "boss:2"
+        },
+        "lessonsDone": 0,
+        "lessonsTotal": 9,
+        "number": 2
+      },
+      "status": "study",
+      "datedMock": null
+    }
+  },
+  "stage-end-exam": {
+    "blockId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b05",
+    "brainPower": 30,
+    "capsulesOpened": 0,
+    "ceremony": null,
+    "certificates": [],
+    "checkpoint": null,
+    "completedMissions": [],
+    "correct": 2,
+    "milestones": [],
+    "missions": [],
+    "netScore": null,
+    "onboardingMissions": null,
+    "reached": { "energy": null, "level": null },
+    "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
+    "held": null,
+    "topHyperdrive": 0,
+    "total": 3,
+    "finishedChapter": null,
+    "goalId": null,
+    "story": {
+      "version": 1,
+      "completionId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b05",
+      "beats": [
+        {
+          "id": "done:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b05",
+          "kind": "done",
+          "taskKind": "learn",
+          "brainPower": 30,
+          "correct": 2,
+          "total": 3,
+          "netScore": null,
+          "stage": {
+            "before": 1,
+            "end": null,
+            "goalLessonsDone": 58,
+            "lessonsDone": 2,
+            "lessonsTotal": 2,
+            "number": 16
+          }
+        },
+        {
+          "kind": "block",
+          "title": "Food chains",
+          "stops": [
+            { "kind": "lesson", "status": "done" },
+            { "kind": "lesson", "status": "done" }
+          ],
+          "lessonsDone": 2,
+          "brainPower": 44,
+          "nextKind": "mock",
+          "id": "block:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b05",
+          "stage": {
+            "goal": {
+              "after": 0.1415,
+              "before": 0.1366,
+              "displayName": "ENEM 2027",
+              "kind": "exam",
+              "level": null
+            },
+            "number": 16,
+            "road": {
+              "current": { "id": 17, "number": 17 },
+              "stages": [
+                {
+                  "closer": null,
+                  "id": 14,
+                  "number": 14,
+                  "state": "done",
+                  "title": "Areas and tiles"
+                },
+                {
+                  "closer": {
+                    "kind": "trickster",
+                    "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f700f",
+                    "state": "done",
+                    "stopKey": "boss:15"
+                  },
+                  "id": 15,
+                  "number": 15,
+                  "state": "done",
+                  "title": "Work and strikes"
+                },
+                { "closer": null, "id": 16, "number": 16, "state": "done", "title": "Food chains" },
+                {
+                  "closer": null,
+                  "id": 17,
+                  "number": 17,
+                  "state": "current",
+                  "title": "Percentages"
+                },
+                {
+                  "closer": {
+                    "kind": "trickster",
+                    "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7012",
+                    "state": "todo",
+                    "stopKey": "boss:18"
+                  },
+                  "id": 18,
+                  "number": 18,
+                  "state": "todo",
+                  "title": "Reading between the lines"
+                },
+                {
+                  "closer": null,
+                  "id": 19,
+                  "number": 19,
+                  "state": "todo",
+                  "title": "Rivers and dams"
+                },
+                {
+                  "closer": {
+                    "kind": "trickster",
+                    "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7014",
+                    "state": "todo",
+                    "stopKey": "boss:20"
+                  },
+                  "id": 20,
+                  "number": 20,
+                  "state": "todo",
+                  "title": "Acids in the kitchen"
+                },
+                { "closer": null, "id": 21, "number": 21, "state": "todo", "title": "Chance" },
+                {
+                  "closer": {
+                    "kind": "trickster",
+                    "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7016",
+                    "state": "todo",
+                    "stopKey": "boss:22"
+                  },
+                  "id": 22,
+                  "number": 22,
+                  "state": "todo",
+                  "title": "Borders of Latin America"
+                }
+              ],
+              "total": 22
+            }
+          }
+        }
+      ]
+    },
+    "goalNext": {
+      "block": {
+        "kind": "lessons",
+        "stops": [
+          {
+            "answeredShare": 0,
+            "blockId": null,
+            "canSkip": true,
+            "characterName": null,
+            "closes": null,
+            "fullPaper": false,
+            "hold": null,
+            "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+            "kind": "lesson",
+            "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+            "line": "A share is a small piece of a company, with a say and a part of its profit.",
+            "minutes": 5,
+            "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/pie-chart-96-f4e3olcLin2tqaCcqLZ7YJUGO5NLFA.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/pie-chart-256-DAceuUFTuEnw1Gx66mOm3dJJ26dlz9.webp"
+            },
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5201",
+            "practiceKey": null,
+            "questions": null,
+            "sessionId": null,
+            "stage": null,
+            "status": "todo",
+            "summary": "A share is a small piece of a company, with a say and a part of its profit.",
+            "title": "What you own when you buy a share",
+            "wait": null
+          },
+          {
+            "answeredShare": 0,
+            "blockId": null,
+            "canSkip": true,
+            "characterName": null,
+            "closes": null,
+            "fullPaper": false,
+            "hold": null,
+            "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
+            "kind": "lesson",
+            "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
+            "line": "A price is what the last buyer and seller agreed on, which is why it moves all day.",
+            "minutes": 6,
+            "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/price-tag-96-X5TVOQGgkL5tRcOaf0KakUlrfAeVls.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/price-tag-256-SerSG80gRpoVAVWHnGFugppTBMsPbj.webp"
+            },
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5202",
+            "practiceKey": null,
+            "questions": null,
+            "sessionId": null,
+            "stage": null,
+            "status": "todo",
+            "summary": "A price is what the last buyer and seller agreed on, which is why it moves all day.",
+            "title": "Where a price comes from",
+            "wait": null
+          },
+          {
+            "answeredShare": 0,
+            "blockId": null,
+            "canSkip": true,
+            "characterName": null,
+            "closes": null,
+            "fullPaper": false,
+            "hold": null,
+            "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
+            "kind": "lesson",
+            "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
+            "line": "A company that earns more than it can use well sends part of it to its owners.",
+            "minutes": 5,
+            "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/wallet-96-1DOJRputaqNCCYLCYa6dUFbva0r0YQ.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/wallet-256-HTPdnAhrQ4VA7UdIp6zYejdsOdl4zn.webp"
+            },
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5203",
+            "practiceKey": null,
+            "questions": null,
+            "sessionId": null,
+            "stage": null,
+            "status": "todo",
+            "summary": "A company that earns more than it can use well sends part of it to its owners.",
+            "title": "Why companies pay dividends",
+            "wait": null
+          }
+        ],
+        "subject": null,
+        "title": "How shares work"
+      },
+      "exam": null,
+      "following": { "lessons": 3, "title": "Picking dividend payers" },
+      "mistakes": null,
+      "nextKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+      "returning": null,
+      "review": null,
+      "stage": {
+        "end": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5301",
+          "state": "todo",
+          "stopKey": "boss:2"
+        },
+        "lessonsDone": 0,
+        "lessonsTotal": 9,
+        "number": 2
+      },
+      "status": "study",
+      "datedMock": null
+    }
+  },
+  "stage-end-ahead": {
+    "blockId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b06",
+    "brainPower": 30,
+    "capsulesOpened": 0,
+    "ceremony": null,
+    "certificates": [],
+    "checkpoint": null,
+    "completedMissions": [],
+    "correct": 2,
+    "milestones": [],
+    "missions": [],
+    "netScore": null,
+    "onboardingMissions": null,
+    "reached": { "energy": null, "level": null },
+    "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
+    "held": null,
+    "topHyperdrive": 0,
+    "total": 3,
+    "finishedChapter": null,
+    "goalId": null,
+    "story": {
+      "version": 1,
+      "completionId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b06",
+      "beats": [
+        {
+          "id": "done:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b06",
+          "kind": "done",
+          "taskKind": "learn",
+          "brainPower": 30,
+          "correct": 2,
+          "total": 3,
+          "netScore": null,
+          "stage": {
+            "before": 3,
+            "end": null,
+            "goalLessonsDone": 46,
+            "lessonsDone": 4,
+            "lessonsTotal": 4,
+            "number": 14
+          }
+        },
+        {
+          "kind": "block",
+          "title": "Backgrounds that help",
+          "stops": [
+            { "kind": "lesson", "status": "done" },
+            { "kind": "lesson", "status": "done" },
+            { "kind": "lesson", "status": "done" },
+            { "kind": "lesson", "status": "done" }
+          ],
+          "lessonsDone": 4,
+          "brainPower": 88,
+          "nextKind": "lesson",
+          "id": "block:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b06",
+          "stage": {
+            "goal": {
+              "after": 0.4423,
+              "before": 0.4038,
+              "displayName": "Photography",
+              "kind": "learn",
+              "level": null
+            },
+            "number": 14,
+            "road": {
+              "current": { "id": 11, "number": 11 },
+              "stages": [
+                {
+                  "closer": null,
+                  "id": 11,
+                  "number": 11,
+                  "state": "current",
+                  "title": "Color at capture"
+                },
+                {
+                  "closer": {
+                    "kind": "trickster",
+                    "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f700c",
+                    "state": "todo",
+                    "stopKey": "boss:12"
+                  },
+                  "id": 12,
+                  "number": 12,
+                  "state": "todo",
+                  "title": "Portraits in daylight"
+                },
+                {
+                  "closer": null,
+                  "id": 13,
+                  "number": 13,
+                  "state": "todo",
+                  "title": "Portraits indoors"
+                },
+                {
+                  "closer": null,
+                  "id": 14,
+                  "number": 14,
+                  "state": "done",
+                  "title": "Backgrounds that help"
+                },
+                {
+                  "closer": {
+                    "kind": "trickster",
+                    "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f700f",
+                    "state": "todo",
+                    "stopKey": "boss:15"
+                  },
+                  "id": 15,
+                  "number": 15,
+                  "state": "todo",
+                  "title": "Framing a shot"
+                },
+                {
+                  "closer": null,
+                  "id": 16,
+                  "number": 16,
+                  "state": "todo",
+                  "title": "Leading the eye"
+                },
+                {
+                  "closer": null,
+                  "id": 17,
+                  "number": 17,
+                  "state": "todo",
+                  "title": "The hour before sunset"
+                },
+                {
+                  "closer": {
+                    "kind": "trickster",
+                    "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7012",
+                    "state": "todo",
+                    "stopKey": "boss:18"
+                  },
+                  "id": 18,
+                  "number": 18,
+                  "state": "todo",
+                  "title": "Photos at night"
+                },
+                {
+                  "closer": null,
+                  "id": 19,
+                  "number": 19,
+                  "state": "todo",
+                  "title": "Using a flash"
+                }
+              ],
+              "total": 27
+            }
+          }
+        }
+      ]
+    },
+    "goalNext": {
+      "block": {
+        "kind": "lessons",
+        "stops": [
+          {
+            "answeredShare": 0,
+            "blockId": null,
+            "canSkip": true,
+            "characterName": null,
+            "closes": null,
+            "fullPaper": false,
+            "hold": null,
+            "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+            "kind": "lesson",
+            "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+            "line": "A share is a small piece of a company, with a say and a part of its profit.",
+            "minutes": 5,
+            "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/pie-chart-96-f4e3olcLin2tqaCcqLZ7YJUGO5NLFA.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/pie-chart-256-DAceuUFTuEnw1Gx66mOm3dJJ26dlz9.webp"
+            },
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5201",
+            "practiceKey": null,
+            "questions": null,
+            "sessionId": null,
+            "stage": null,
+            "status": "todo",
+            "summary": "A share is a small piece of a company, with a say and a part of its profit.",
+            "title": "What you own when you buy a share",
+            "wait": null
+          },
+          {
+            "answeredShare": 0,
+            "blockId": null,
+            "canSkip": true,
+            "characterName": null,
+            "closes": null,
+            "fullPaper": false,
+            "hold": null,
+            "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
+            "kind": "lesson",
+            "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
+            "line": "A price is what the last buyer and seller agreed on, which is why it moves all day.",
+            "minutes": 6,
+            "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/price-tag-96-X5TVOQGgkL5tRcOaf0KakUlrfAeVls.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/price-tag-256-SerSG80gRpoVAVWHnGFugppTBMsPbj.webp"
+            },
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5202",
+            "practiceKey": null,
+            "questions": null,
+            "sessionId": null,
+            "stage": null,
+            "status": "todo",
+            "summary": "A price is what the last buyer and seller agreed on, which is why it moves all day.",
+            "title": "Where a price comes from",
+            "wait": null
+          },
+          {
+            "answeredShare": 0,
+            "blockId": null,
+            "canSkip": true,
+            "characterName": null,
+            "closes": null,
+            "fullPaper": false,
+            "hold": null,
+            "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
+            "kind": "lesson",
+            "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
+            "line": "A company that earns more than it can use well sends part of it to its owners.",
+            "minutes": 5,
+            "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/wallet-96-1DOJRputaqNCCYLCYa6dUFbva0r0YQ.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/wallet-256-HTPdnAhrQ4VA7UdIp6zYejdsOdl4zn.webp"
+            },
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5203",
+            "practiceKey": null,
+            "questions": null,
+            "sessionId": null,
+            "stage": null,
+            "status": "todo",
+            "summary": "A company that earns more than it can use well sends part of it to its owners.",
+            "title": "Why companies pay dividends",
+            "wait": null
+          }
+        ],
+        "subject": null,
+        "title": "How shares work"
+      },
+      "exam": null,
+      "following": { "lessons": 3, "title": "Picking dividend payers" },
+      "mistakes": null,
+      "nextKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+      "returning": null,
+      "review": null,
+      "stage": {
+        "end": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5301",
+          "state": "todo",
+          "stopKey": "boss:2"
+        },
+        "lessonsDone": 0,
+        "lessonsTotal": 9,
+        "number": 2
+      },
+      "status": "study",
+      "datedMock": null
+    }
+  },
+  "stage-end-last": {
+    "blockId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b07",
+    "brainPower": 30,
+    "capsulesOpened": 0,
+    "ceremony": null,
+    "certificates": [],
+    "checkpoint": null,
+    "completedMissions": [],
+    "correct": 2,
+    "milestones": [],
+    "missions": [],
+    "netScore": null,
+    "onboardingMissions": null,
+    "reached": { "energy": null, "level": null },
+    "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
+    "held": null,
+    "topHyperdrive": 0,
+    "total": 3,
+    "finishedChapter": null,
+    "goalId": null,
+    "story": {
+      "version": 1,
+      "completionId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b07",
+      "beats": [
+        {
+          "id": "done:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b07",
+          "kind": "done",
+          "taskKind": "learn",
+          "brainPower": 30,
+          "correct": 2,
+          "total": 3,
+          "netScore": null,
+          "stage": {
+            "before": 3,
+            "end": {
+              "kind": "trickster",
+              "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f701b",
+              "state": "done",
+              "stopKey": "boss:27"
+            },
+            "goalLessonsDone": 104,
+            "lessonsDone": 4,
+            "lessonsTotal": 4,
+            "number": 27
+          }
+        },
+        {
+          "kind": "block",
+          "title": "A series that tells a story",
+          "stops": [
+            { "kind": "lesson", "status": "done" },
+            { "kind": "lesson", "status": "done" },
+            { "kind": "lesson", "status": "done" },
+            { "kind": "lesson", "status": "done" }
+          ],
+          "lessonsDone": 4,
+          "brainPower": 92,
+          "nextKind": null,
+          "id": "block:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b07",
+          "stage": {
+            "goal": {
+              "after": 1,
+              "before": 0.9615,
+              "displayName": "Photography",
+              "kind": "learn",
+              "level": null
+            },
+            "number": 27,
+            "road": {
+              "current": null,
+              "stages": [
+                {
+                  "closer": null,
+                  "id": 19,
+                  "number": 19,
+                  "state": "done",
+                  "title": "Using a flash"
+                },
+                {
+                  "closer": null,
+                  "id": 20,
+                  "number": 20,
+                  "state": "done",
+                  "title": "Street scenes"
+                },
+                {
+                  "closer": {
+                    "kind": "trickster",
+                    "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7015",
+                    "state": "done",
+                    "stopKey": "boss:21"
+                  },
+                  "id": 21,
+                  "number": 21,
+                  "state": "done",
+                  "title": "Food on a table"
+                },
+                {
+                  "closer": null,
+                  "id": 22,
+                  "number": 22,
+                  "state": "done",
+                  "title": "Landscapes with depth"
+                },
+                {
+                  "closer": null,
+                  "id": 23,
+                  "number": 23,
+                  "state": "done",
+                  "title": "Choosing your best"
+                },
+                {
+                  "closer": {
+                    "kind": "trickster",
+                    "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f7018",
+                    "state": "done",
+                    "stopKey": "boss:24"
+                  },
+                  "id": 24,
+                  "number": 24,
+                  "state": "done",
+                  "title": "Editing light"
+                },
+                {
+                  "closer": null,
+                  "id": 25,
+                  "number": 25,
+                  "state": "done",
+                  "title": "Editing color"
+                },
+                {
+                  "closer": null,
+                  "id": 26,
+                  "number": 26,
+                  "state": "done",
+                  "title": "Printing a photo"
+                },
+                {
+                  "closer": {
+                    "kind": "trickster",
+                    "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f701b",
+                    "state": "done",
+                    "stopKey": "boss:27"
+                  },
+                  "id": 27,
+                  "number": 27,
+                  "state": "done",
+                  "title": "A series that tells a story"
+                }
+              ],
+              "total": 27
+            }
+          }
+        }
+      ]
+    },
+    "goalNext": {
+      "block": {
+        "kind": "lessons",
+        "stops": [
+          {
+            "answeredShare": 0,
+            "blockId": null,
+            "canSkip": true,
+            "characterName": null,
+            "closes": null,
+            "fullPaper": false,
+            "hold": null,
+            "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+            "kind": "lesson",
+            "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+            "line": "A share is a small piece of a company, with a say and a part of its profit.",
+            "minutes": 5,
+            "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/pie-chart-96-f4e3olcLin2tqaCcqLZ7YJUGO5NLFA.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/pie-chart-256-DAceuUFTuEnw1Gx66mOm3dJJ26dlz9.webp"
+            },
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5201",
+            "practiceKey": null,
+            "questions": null,
+            "sessionId": null,
+            "stage": null,
+            "status": "todo",
+            "summary": "A share is a small piece of a company, with a say and a part of its profit.",
+            "title": "What you own when you buy a share",
+            "wait": null
+          },
+          {
+            "answeredShare": 0,
+            "blockId": null,
+            "canSkip": true,
+            "characterName": null,
+            "closes": null,
+            "fullPaper": false,
+            "hold": null,
+            "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
+            "kind": "lesson",
+            "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
+            "line": "A price is what the last buyer and seller agreed on, which is why it moves all day.",
+            "minutes": 6,
+            "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/price-tag-96-X5TVOQGgkL5tRcOaf0KakUlrfAeVls.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/price-tag-256-SerSG80gRpoVAVWHnGFugppTBMsPbj.webp"
+            },
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5202",
+            "practiceKey": null,
+            "questions": null,
+            "sessionId": null,
+            "stage": null,
+            "status": "todo",
+            "summary": "A price is what the last buyer and seller agreed on, which is why it moves all day.",
+            "title": "Where a price comes from",
+            "wait": null
+          },
+          {
+            "answeredShare": 0,
+            "blockId": null,
+            "canSkip": true,
+            "characterName": null,
+            "closes": null,
+            "fullPaper": false,
+            "hold": null,
+            "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
+            "kind": "lesson",
+            "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
+            "line": "A company that earns more than it can use well sends part of it to its owners.",
+            "minutes": 5,
+            "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/wallet-96-1DOJRputaqNCCYLCYa6dUFbva0r0YQ.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/wallet-256-HTPdnAhrQ4VA7UdIp6zYejdsOdl4zn.webp"
+            },
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5203",
+            "practiceKey": null,
+            "questions": null,
+            "sessionId": null,
+            "stage": null,
+            "status": "todo",
+            "summary": "A company that earns more than it can use well sends part of it to its owners.",
+            "title": "Why companies pay dividends",
+            "wait": null
+          }
+        ],
+        "subject": null,
+        "title": "How shares work"
+      },
+      "exam": null,
+      "following": { "lessons": 3, "title": "Picking dividend payers" },
+      "mistakes": null,
+      "nextKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+      "returning": null,
+      "review": null,
+      "stage": {
+        "end": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5301",
+          "state": "todo",
+          "stopKey": "boss:2"
+        },
+        "lessonsDone": 0,
+        "lessonsTotal": 9,
+        "number": 2
+      },
+      "status": "study",
+      "datedMock": null
+    }
+  },
+  "explanation-end": {
+    "blockId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b08",
+    "brainPower": 30,
+    "capsulesOpened": 0,
+    "ceremony": null,
+    "certificates": [],
+    "checkpoint": null,
+    "completedMissions": [],
+    "correct": 2,
+    "milestones": [],
+    "missions": [],
+    "netScore": null,
+    "onboardingMissions": null,
+    "reached": { "energy": null, "level": null },
+    "sessionId": "5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d02",
+    "held": null,
+    "topHyperdrive": 0,
+    "total": 3,
+    "finishedChapter": null,
+    "goalId": null,
+    "story": {
+      "version": 1,
+      "completionId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b08",
+      "beats": [
+        {
+          "id": "done:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b08",
+          "kind": "done",
+          "taskKind": "learn",
+          "brainPower": 30,
+          "correct": 2,
+          "total": 3,
+          "netScore": null,
+          "stage": null
+        },
+        {
+          "kind": "block",
+          "title": "Why the sky is blue",
+          "stops": [
+            { "kind": "lesson", "status": "done" },
+            { "kind": "lesson", "status": "done" }
+          ],
+          "lessonsDone": 2,
+          "brainPower": 36,
+          "nextKind": null,
+          "id": "block:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f4b08",
+          "stage": null
+        }
+      ]
+    },
+    "goalNext": {
+      "block": {
+        "kind": "lessons",
+        "stops": [
+          {
+            "answeredShare": 0,
+            "blockId": null,
+            "canSkip": true,
+            "characterName": null,
+            "closes": null,
+            "fullPaper": false,
+            "hold": null,
+            "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+            "kind": "lesson",
+            "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+            "line": "A share is a small piece of a company, with a say and a part of its profit.",
+            "minutes": 5,
+            "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/pie-chart-96-f4e3olcLin2tqaCcqLZ7YJUGO5NLFA.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/pie-chart-256-DAceuUFTuEnw1Gx66mOm3dJJ26dlz9.webp"
+            },
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5201",
+            "practiceKey": null,
+            "questions": null,
+            "sessionId": null,
+            "stage": null,
+            "status": "todo",
+            "summary": "A share is a small piece of a company, with a say and a part of its profit.",
+            "title": "What you own when you buy a share",
+            "wait": null
+          },
+          {
+            "answeredShare": 0,
+            "blockId": null,
+            "canSkip": true,
+            "characterName": null,
+            "closes": null,
+            "fullPaper": false,
+            "hold": null,
+            "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
+            "kind": "lesson",
+            "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5102",
+            "line": "A price is what the last buyer and seller agreed on, which is why it moves all day.",
+            "minutes": 6,
+            "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/price-tag-96-X5TVOQGgkL5tRcOaf0KakUlrfAeVls.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/price-tag-256-SerSG80gRpoVAVWHnGFugppTBMsPbj.webp"
+            },
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5202",
+            "practiceKey": null,
+            "questions": null,
+            "sessionId": null,
+            "stage": null,
+            "status": "todo",
+            "summary": "A price is what the last buyer and seller agreed on, which is why it moves all day.",
+            "title": "Where a price comes from",
+            "wait": null
+          },
+          {
+            "answeredShare": 0,
+            "blockId": null,
+            "canSkip": true,
+            "characterName": null,
+            "closes": null,
+            "fullPaper": false,
+            "hold": null,
+            "key": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
+            "kind": "lesson",
+            "lessonId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5103",
+            "line": "A company that earns more than it can use well sends part of it to its owners.",
+            "minutes": 5,
+            "number": null,
+            "picture": {
+              "smallUrl": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/wallet-96-1DOJRputaqNCCYLCYa6dUFbva0r0YQ.webp",
+              "url": "https://to3kaoi21m60hzgu.public.blob.vercel-storage.com/library/icons/wallet-256-HTPdnAhrQ4VA7UdIp6zYejdsOdl4zn.webp"
+            },
+            "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5203",
+            "practiceKey": null,
+            "questions": null,
+            "sessionId": null,
+            "stage": null,
+            "status": "todo",
+            "summary": "A company that earns more than it can use well sends part of it to its owners.",
+            "title": "Why companies pay dividends",
+            "wait": null
+          }
+        ],
+        "subject": null,
+        "title": "How shares work"
+      },
+      "exam": null,
+      "following": { "lessons": 3, "title": "Picking dividend payers" },
+      "mistakes": null,
+      "nextKey": "lesson:2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5101",
+      "returning": null,
+      "review": null,
+      "stage": {
+        "end": {
+          "kind": "trickster",
+          "planItemId": "2b4c3e1a-1c2d-4e5f-8a9b-0c1d2e3f5301",
+          "state": "todo",
+          "stopKey": "boss:2"
+        },
+        "lessonsDone": 0,
+        "lessonsTotal": 9,
+        "number": 2
+      },
+      "status": "study",
+      "datedMock": null
     }
   }
 }

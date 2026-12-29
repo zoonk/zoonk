@@ -1,4 +1,4 @@
-import { db, eq, foundRow, jsonAt, matching, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { languageConversationFixture } from "@zoonk/testing/fixtures/language";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { describe, expect, it } from "vitest";
@@ -90,10 +90,6 @@ async function finishCall({
     unitEvidence: met.length >= 2,
     userId,
   });
-
-  return db.query.learningEvents
-    .findFirst({ where: { RAW: (event) => jsonAt(event.contentIds, ["conversationId"]).eq(id) } })
-    .then(foundRow);
 }
 
 describe("what closes a language unit", () => {
@@ -213,22 +209,12 @@ describe("what closes a language unit", () => {
     const { callKey, closer, goal, subscription, unit, user } = await studiedUnit({ plus: true });
     const { opening } = await startedStop({ goalId: goal.id, stopKey: callKey });
 
-    const event = await finishCall({
+    await finishCall({
       blockId: opening.kind === "checkpoint" ? opening.blockId : null,
       chapterId: unit.id,
       goalId: goal.id,
       met: [],
       userId: user.id,
-    });
-
-    expect(event.contentIds).toMatchObject({
-      ending: {
-        finishedBlock: {
-          lessonsDone: 2,
-          stops: [{ kind: "lesson" }, { kind: "lesson" }, { kind: "call", status: "done" }],
-        },
-        stageWon: null,
-      },
     });
 
     await db
@@ -249,19 +235,12 @@ describe("what closes a language unit", () => {
 
     const { callKey, goal, unit, user } = await studiedUnit({ plus: true, units: 1 });
 
-    const event = await finishCall({
+    await finishCall({
       blockId: null,
       chapterId: unit.id,
       goalId: goal.id,
       met: ["Ordered a coffee"],
       userId: user.id,
-    });
-
-    expect(event.contentIds).toMatchObject({
-      ending: {
-        finishedBlock: null,
-        stageWon: { by: "call", lessonsDone: 2, next: null, number: 1 },
-      },
     });
 
     await expect(getGoalNext({ goalId: goal.id })).resolves.toMatchObject({

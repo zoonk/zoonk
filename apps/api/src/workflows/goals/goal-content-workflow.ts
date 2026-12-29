@@ -10,6 +10,7 @@ import { closeStepStream } from "../_shared/stream-status";
 import { settle } from "../_shared/workflow-report";
 import { waitForGoalAnswer } from "../brands/problems/start-answer";
 import { findHoldStep } from "../brands/steps/hold-steps";
+import { startGoalCovers } from "../lessons/lesson-covers-workflow";
 import { startExamPages } from "../pages/start-exam-pages";
 import { updateCoursesBehind } from "../products/product-releases";
 import { ensureExamWords } from "../research/steps/exam-words-steps";
@@ -105,16 +106,22 @@ async function reconcileRestartedResearch({
   await reconcileStoredPlan({ context, curriculum, inputs, researchId, scope });
 }
 
-/** Every lesson is ready, and no question places the learner, so the plan only settles its setup. */
-async function finishInstrumentPlan(goalId: string): Promise<GoalContentResult> {
-  await setUpPlan({ goalId, tasks: await listPlanSetupTasksStep(goalId) });
-
+async function finishReadyPlan({ goalId, platform }: GoalContentInput): Promise<GoalContentResult> {
   await goalProgressStep(
     { entityId: goalId, status: "completed", step: GOAL_READY_STEP },
     { last: true },
   );
 
+  await startGoalCovers({ goalId, platform });
+
   return { goalId, speculativeLessonIds: [], status: "ready" };
+}
+
+/** Every lesson is ready, and no question places the learner, so the plan only settles its setup. */
+async function finishInstrumentPlan(input: GoalContentInput): Promise<GoalContentResult> {
+  const { goalId } = input;
+  await setUpPlan({ goalId, tasks: await listPlanSetupTasksStep(goalId) });
+  return finishReadyPlan(input);
 }
 
 async function prepareExistingPlan({
@@ -133,13 +140,9 @@ async function prepareExistingPlan({
   await setUpPlan({ goalId, tasks: await listPlanSetupTasksStep(goalId) });
 
   if (await isPlanPreparedStep(goalId)) {
-    await goalProgressStep(
-      { entityId: goalId, status: "completed", step: GOAL_READY_STEP },
-      { last: true },
-    );
-
+    const ready = await finishReadyPlan({ goalId, platform: context.analytics.platform });
     await reconcileRestartedResearch({ context, inputs, researchId });
-    return { goalId, speculativeLessonIds: [], status: "ready" };
+    return ready;
   }
 
   await outlinePlanAhead({ context, forGuest: inputs.isGuest, goalId });
@@ -332,7 +335,7 @@ export async function goalContentWorkflow(input: GoalContentInput): Promise<Goal
   const { context, firstStop, initial } = loaded;
 
   if (initial.isInstrumentPlan) {
-    return finishInstrumentPlan(goalId);
+    return finishInstrumentPlan(input);
   }
 
   if (initial.hasPlanGraph && !input.rebuild) {

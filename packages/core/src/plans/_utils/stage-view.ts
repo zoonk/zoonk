@@ -1,4 +1,5 @@
 import "server-only";
+import { type TransactionClient } from "@zoonk/db";
 import { type LessonCover, loadLessonCovers } from "../../library/lessons/lesson-covers";
 import { chapterKey } from "../path/chapter-turns";
 import { type LessonSubject, subjectsBySkill } from "../path/lesson-subject";
@@ -19,9 +20,11 @@ import {
 } from "../stage-contract";
 import { loadChapterTitles } from "./plan-view";
 
-/** A wide screen's road holds about this many, with the learner at two fifths of it. */
+/** A wide screen's road holds about this many, and a story's column a third of it. */
 const ROAD_STAGES = 20;
-const ROAD_STAGES_BEHIND = 8;
+export const STORY_ROAD_STAGES = 9;
+/** Where the learner is on the road. */
+const ROAD_CENTER = 0.4;
 
 const CLOSER_STATES = {
   done: "done",
@@ -60,10 +63,12 @@ export type StageCards = {
 
 /** What names and pictures `shown`, with `stages` the whole path's. */
 export async function loadStageCards({
+  client,
   graph,
   shown,
   stages,
 }: {
+  client?: TransactionClient;
   graph: PlanGraph;
   shown: readonly Stage<PathItem>[];
   stages: readonly Stage<PathItem>[];
@@ -71,8 +76,8 @@ export async function loadStageCards({
   const first = shown.flatMap(({ lessons }) => lessons[0] ?? []);
 
   const [covers, titles] = await Promise.all([
-    loadLessonCovers({ lessonIds: first.flatMap((item) => item.lessonId ?? []) }),
-    loadChapterTitles([...new Set(first.flatMap((item) => item.chapterId ?? []))]),
+    loadLessonCovers({ client, lessonIds: first.flatMap((item) => item.lessonId ?? []) }),
+    loadChapterTitles([...new Set(first.flatMap((item) => item.chapterId ?? []))], client),
   ]);
 
   return {
@@ -84,7 +89,10 @@ export async function loadStageCards({
   };
 }
 
-function getTitle({ cards, first }: { cards: StageCards; first: PathItem | undefined }): string {
+export function getStageTitle({
+  cards,
+  lessons: [first],
+}: Pick<Stage<PathItem>, "lessons"> & { cards: StageCards }): string {
   if (!first) {
     return "";
   }
@@ -129,7 +137,7 @@ export function toStageView({
     picture: cards.covers.get(first?.lessonId ?? "")?.picture ?? null,
     state: stage.state,
     subject: isExam ? getItemSubject({ item: first, subjects: cards.subjects }) : null,
-    title: getTitle({ cards, first }),
+    title: getStageTitle({ cards, lessons: stage.lessons }),
   };
 }
 
@@ -146,19 +154,21 @@ export function findCurrentStage({
   );
 }
 
-/** Up to `ROAD_STAGES` around `center`, and as many at either end of the path. */
+/** Up to `count` stages around `center`, and as many at either end of the path. */
 export function listRoadStages({
   center,
+  count = ROAD_STAGES,
   stages,
 }: {
   center: NumberedStage<PathItem> | undefined;
+  count?: number;
   stages: readonly NumberedStage<PathItem>[];
 }): NumberedStage<PathItem>[] {
   const place = center ? stages.indexOf(center) : stages.length - 1;
-  const last = Math.max(0, stages.length - ROAD_STAGES);
-  const start = Math.min(Math.max(0, place - ROAD_STAGES_BEHIND), last);
+  const last = Math.max(0, stages.length - count);
+  const start = Math.min(Math.max(0, place - Math.floor(count * ROAD_CENTER)), last);
 
-  return stages.slice(start, start + ROAD_STAGES);
+  return stages.slice(start, start + count);
 }
 
 /** Null for a goal without stages, such as a quick explanation. */
@@ -180,12 +190,12 @@ export function toRoad({
     ? null
     : {
         current: current ? { id: current.id, number: current.number } : null,
-        stages: shown.map(({ closer, id, lessons: [first], number, state }) => ({
+        stages: shown.map(({ closer, id, lessons, number, state }) => ({
           closer: toStageCloser({ closer, next }),
           id,
           number,
           state,
-          title: getTitle({ cards, first }),
+          title: getStageTitle({ cards, lessons }),
         })),
         total: stages.length,
       };

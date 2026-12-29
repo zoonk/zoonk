@@ -25,7 +25,7 @@ type Access = GoalPreparationAccess;
 type ReadyAccess = Extract<Access, { goalId: string }>;
 
 export type PreparationDecision =
-  | { goalId: string; status: "guest" }
+  | { goalId: string; status: "guest" | "nothingToWrite" }
   | { status: "skipped" }
   | {
       challengeQuestions: ChallengeQuestions | null;
@@ -81,6 +81,10 @@ export async function decidePreparationStep(
 
   if (access.status === "guest") {
     return { goalId: access.goalId, status: "guest" };
+  }
+
+  if (access.status === "nothingToWrite") {
+    return { goalId: request.goalId, status: "nothingToWrite" };
   }
 
   if (access.status !== "ready") {

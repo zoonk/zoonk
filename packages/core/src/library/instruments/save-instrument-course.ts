@@ -4,6 +4,7 @@ import { type SupportedLocale } from "@zoonk/utils/locale";
 import { normalizeString } from "@zoonk/utils/string";
 import { getAvailableCourseSlug } from "../_utils/available-course-slug";
 import { toProvenanceData } from "../_utils/library-rows";
+import { oweRewordedCover } from "../lessons/owed-covers";
 import { instrumentIdentityKey } from "./contract";
 import {
   type InstrumentChapter,
@@ -242,13 +243,14 @@ async function saveLessons(
         unchanged.add(lesson.key);
       }
 
-      foundRow(
-        await tx
-          .update(tables.lessons)
-          .set(written(lesson))
-          .where(eq(tables.lessons.id, row.id))
-          .returning({ id: tables.lessons.id }),
-      );
+      await oweRewordedCover(tx, { ...written(lesson), id: row.id });
+
+      await tx
+        .update(tables.lessons)
+        .set(written(lesson))
+        .where(eq(tables.lessons.id, row.id))
+        .returning({ id: tables.lessons.id })
+        .then(foundRow);
     },
   });
 

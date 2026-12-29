@@ -276,13 +276,20 @@ function toSkipStory({
   ended: Extract<SkipOutcome, { status: "skipped" }>["ended"];
   next: GoalNext;
 }): CompletionStory | null {
-  return ended?.facts.finishedBlock?.stops.some((stop) => stop.status === "done")
-    ? buildSkipStory({
-        completionId: ended.itemId,
-        facts: ended.facts,
-        offer: next.status === "finished" ? next.offer : null,
-      })
-    : null;
+  if (!ended) {
+    return null;
+  }
+
+  const { finishedBlock, finishedGoalId } = ended.facts;
+  const studied = finishedBlock?.stops.some((stop) => stop.status === "done");
+
+  const story = buildSkipStory({
+    completionId: ended.itemId,
+    facts: { finishedBlock: studied ? finishedBlock : undefined },
+    offer: finishedGoalId && next.status === "finished" ? next.offer : null,
+  });
+
+  return story.beats.length > 0 ? story : null;
 }
 
 async function skipOwnedStop({

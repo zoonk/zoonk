@@ -17,6 +17,7 @@ import { lessonCheckWorkflow } from "../quality/lesson-check-workflow";
 import { waitForMaterialReading } from "../research/wait-for-material-reading";
 import { drawAndWriteLesson } from "./draw-lesson";
 import { type LessonContentResult, getLessonContentHookToken } from "./lesson-content-result";
+import { startGoalCovers } from "./lesson-covers-workflow";
 import { drawMarkedLesson, markAndDraw } from "./mark-and-draw";
 import { publishLanguageDraft } from "./publish-language-draft";
 import { readLessonData } from "./read-lesson-data";
@@ -356,6 +357,11 @@ async function writeAndPublish(run: LessonRun): Promise<LessonContentResult> {
 
   if (isLanguage) {
     await startLanguageLessonRuns({ analytics, lessonId });
+  }
+
+  // Planning it can split it into several lessons or rename it.
+  if (run.input.planGoalId) {
+    await startGoalCovers({ goalId: run.input.planGoalId, platform: analytics?.platform });
   }
 
   if (check && (check.review || check.cite)) {

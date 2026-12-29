@@ -16,10 +16,10 @@ import { type GoalAgenda } from "../../stops/goal-next-contract";
 import { type Mission } from "../missions";
 import { hasMissionAllowance } from "./candidate-allowance";
 import { type MissionDocument, type MissionPick, readMissionDocument } from "./catalog";
-import { withChapterTitles } from "./chapter-titles";
 import { countMissionDone, loadDayActivity } from "./goal-mission-activity";
 import { type GoalMission, toGoalMission } from "./goal-mission-view";
 import { languageCandidates } from "./language-candidates";
+import { withMissionTitles } from "./mission-titles";
 import { type GoalMissionFacts, pickGoalMissions } from "./pick-goal-missions";
 import { practiceMistakesCandidate } from "./practice-mistakes";
 import { weakAreaCandidate } from "./weak-area";
@@ -216,7 +216,7 @@ export async function loadMissionDocument({
     input,
   );
 
-  return { picks: await withChapterTitles(picks), version: 1 };
+  return { picks: await withMissionTitles({ items, picks }), version: 1 };
 }
 
 export type DayMissionPick = { done: number; pick: MissionPick };

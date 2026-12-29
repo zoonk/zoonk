@@ -26,6 +26,8 @@ import { sentences, words } from "./vocabulary";
 export const chapters = pgTable(
   "library_chapters",
   {
+    /** Tries at writing its lessons' covers since the last that worked, claimed before each one pays. */
+    coverAttempts: smallint("cover_attempts").default(0).notNull(),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     description: text().notNull(),
     generatedAt: timestamp("generated_at", { precision: 3 })

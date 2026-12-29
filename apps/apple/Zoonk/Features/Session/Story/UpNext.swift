@@ -266,6 +266,8 @@ struct UpNextActions: View {
         Text(
           "Try again", tableName: "Session",
           comment: "Starts writing a lesson that didn't finish")
+      } else if stop.kind == .trickster {
+        Text("Fight", tableName: "Session", comment: "Starts a fight with the Trickster")
       } else if stop.status == .active {
         Text("Continue", tableName: "Session", comment: "Opens the session's next block")
       } else {
@@ -289,6 +291,24 @@ extension GoalStop {
     case .known: StopsLine.Stop(.known, kind: learnKind)
     case .skipped: StopsLine.Stop(.skipped, kind: learnKind)
     case .active, .later, .todo: StopsLine.Stop(.later, kind: learnKind)
+    }
+  }
+}
+
+struct UpNextCover: View {
+  let cover: StudyCover
+  @ScaledMetric(relativeTo: .body) private var lineWidth = 320.0
+
+  var body: some View {
+    Stage(title: cover.title) {
+      cover.art.tile(height: 176, rounded: true, side: 128)
+        .frame(maxWidth: 256)
+    } readouts: {
+      Text(verbatim: cover.line)
+        .stageLabel()
+        .foregroundStyle(.mutedForeground)
+        .balancedLines()
+        .frame(maxWidth: lineWidth)
     }
   }
 }

@@ -1,6 +1,7 @@
 import { type TransactionClient, eq, foundRow, tables } from "@zoonk/db";
 import { z } from "zod";
 import { parseCourseLandingPageContent } from "../../courses/course-landing-page";
+import { oweLessonCover } from "../../library/lessons/owed-covers";
 import { retitleLessonPlanItems } from "../../plans/_utils/retitle-lesson-plan-items";
 import { type FixScope, isPrivateTo } from "../_utils/fix-scope";
 import {
@@ -24,7 +25,14 @@ import {
   toRevertedSet,
   toSetProposal,
 } from "./fix-handler";
-import { clearedDescription, extraData, summaryProblem, textData } from "./text-row-fields";
+import { COVER_FIELDS, COVER_RULES, coverIconProblem, owesCover } from "./lesson-cover-fields";
+import {
+  clearedDescription,
+  extraData,
+  isClearable,
+  summaryProblem,
+  textData,
+} from "./text-row-fields";
 
 type TextModel = "Chapter" | "Course" | "Lesson";
 
@@ -39,21 +47,15 @@ const TABLES = {
 const FIELDS = {
   Chapter: ["title", "description", "objectives"],
   Course: ["title", "description", "landingPage"],
-  Lesson: ["title", "description", "summary", "canDo", "relatedQuestions"],
+  Lesson: ["title", "description", "summary", "canDo", "relatedQuestions", ...COVER_FIELDS],
 } as const satisfies Record<TextModel, readonly string[]>;
 
 const RULES = {
   Chapter: "Public chapters only. Its address keeps its slug.",
   Course:
     "Public courses only. Its address keeps its slug. One on a company's page changes its title and line with AcademyCourse instead.",
-  Lesson:
-    "A public lesson that isn't being written, with no new version waiting. Until it's written, only title, description and canDo, which its writer reads. summary keeps its shape and its ideas in order; each idea may change only its label and text.",
+  Lesson: `A public lesson that isn't being written, with no new version waiting. Until it's written, only title, description and canDo, which its writer reads, and its cover. summary keeps its shape and its ideas in order; each idea may change only its label and text. ${COVER_RULES}`,
 } as const satisfies Record<TextModel, string>;
-
-/** A course may have no description, so reverting one added to it writes null again. */
-function isClearable({ field, model }: { field: string; model: TextModel }): boolean {
-  return model === "Course" && field === "description";
-}
 
 function fieldProblem({
   after,
@@ -84,10 +86,6 @@ function fieldProblem({
     return parsed.success && Array.isArray(before) && parsed.data.length === before.length
       ? null
       : `${field} must keep its count and contain nonblank text.`;
-  }
-
-  if (field === "canDo" && after === null) {
-    return null;
   }
 
   if (field === "summary") {
@@ -149,9 +147,12 @@ async function loadTextRow(db: TransactionClient, { id, model }: { id: string; m
   const lesson = await db.query.lessons.findFirst({
     columns: {
       canDo: true,
+      coverLine: true,
       description: true,
+      iconId: true,
       ownerId: true,
       relatedQuestions: true,
+      setTitle: true,
       summary: true,
       title: true,
       visibility: true,
@@ -167,16 +168,14 @@ function toEffects({
   id,
   model,
 }: {
-  fields: readonly { field: string }[];
+  fields: readonly FieldChange[];
   id: string;
   model: TextModel;
 }): ContentFixEffect[] {
   return [
-    fields.some((change) => change.field === "title") && { id, kind: "slugKept" as const, model },
-    fields.some((change) => change.field === "summary") && {
-      kind: "marksKept" as const,
-      lessonId: id,
-    },
+    fields.some(({ field }) => field === "title") && { id, kind: "slugKept" as const, model },
+    fields.some(({ field }) => field === "summary") && { kind: "marksKept" as const, lessonId: id },
+    model === "Lesson" && owesCover(fields) && { kind: "coverOwed" as const, lessonId: id },
   ].filter((effect) => effect !== false);
 }
 
@@ -219,9 +218,10 @@ async function resolveTextRow<Model extends TextModel>(
 
   const row = z.record(z.string(), z.json()).parse(toJson(loaded.row));
 
-  const problem = Object.entries(set)
-    .map(([field, after]) => fieldProblem({ after, before: row[field], field, model }))
-    .find((found) => found !== null);
+  const problem =
+    Object.entries(set)
+      .map(([field, after]) => fieldProblem({ after, before: row[field], field, model }))
+      .find((found) => found !== null) ?? (await coverIconProblem(db, set));
 
   if (problem) {
     return refuse(problem);
@@ -270,6 +270,10 @@ async function applyText(
     );
 
     return;
+  }
+
+  if (owesCover(fields)) {
+    await oweLessonCover(tx, id);
   }
 
   const data = textData(fields);

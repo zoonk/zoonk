@@ -7,6 +7,7 @@ import {
   activityBrainPowerSchema,
   activityMissionsShape,
 } from "../../sessions/completion-contract";
+import { blockBeatSchema, stageWonBeatSchema } from "../../sessions/completion-story-contract";
 import { progressCelebrationShape } from "../../sessions/progress-celebration";
 import {
   examSpeakingFeedbackSchema,
@@ -14,7 +15,6 @@ import {
   examTaskSnapshotSchema,
   examTaskViewSchema,
 } from "../exam-speaking/speaking-contract";
-import { callEndingSchema } from "./_utils/call-ending";
 import { isWebRtcAudioOffer } from "./_utils/webrtc-offer";
 import { callFeedbackSchema, speakingMockFeedbackSchema } from "./call-feedback-contract";
 import { conversationTurnsSchema } from "./conversation-turn-contract";
@@ -227,8 +227,16 @@ export const languageConversationViewSchema = z
 
 export type LanguageConversationView = z.infer<typeof languageConversationViewSchema>;
 
+const ENDS_NOTHING =
+  "Always null, since a stage ends with its last lesson: apps up to v2.16.1 read it.";
+
 export const completedLanguageConversationSchema = languageConversationViewSchema
-  .extend({ ...progressCelebrationShape, ...callEndingSchema.shape, ...activityMissionsShape })
+  .extend({
+    ...progressCelebrationShape,
+    ...activityMissionsShape,
+    finishedBlock: blockBeatSchema.nullable().meta({ description: ENDS_NOTHING }),
+    stageWon: stageWonBeatSchema.nullable().meta({ description: ENDS_NOTHING }),
+  })
   .meta({ id: "CompletedLanguageConversation" });
 
 export type CompletedLanguageConversation = z.infer<typeof completedLanguageConversationSchema>;

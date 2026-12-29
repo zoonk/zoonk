@@ -29,6 +29,7 @@ export const PALETTE_TOKENS = [
   "brain",
   "brain-text",
   "energy",
+  "trickster",
   "kind-review",
   "kind-mock",
   "kind-conversation",

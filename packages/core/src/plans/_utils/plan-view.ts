@@ -1,4 +1,4 @@
-import { db } from "@zoonk/db";
+import { type TransactionClient, db } from "@zoonk/db";
 import { getExamAreaColor } from "../../exams/exam-area-colors";
 import { getSkillArea } from "../path/graph-areas";
 import { type PlanGraph, type PlanSettings } from "../path/plan-state";
@@ -35,8 +35,11 @@ export function buildAreas({
   }));
 }
 
-export async function loadChapterTitles(chapterIds: string[]): Promise<Map<string, string>> {
-  const chapters = await db.query.chapters.findMany({
+export async function loadChapterTitles(
+  chapterIds: string[],
+  client: TransactionClient = db,
+): Promise<Map<string, string>> {
+  const chapters = await client.query.chapters.findMany({
     columns: { id: true, title: true },
     where: { id: { in: [...chapterIds] } },
   });
