@@ -225,8 +225,25 @@ describe("passkey changes", () => {
       status: 403,
     });
 
+    // The list would give it the other session's token, and so its confirmation.
+    await expect(other.request("/list-sessions")).resolves.toMatchObject({ status: 404 });
+
     await expect(browser.register(makeRestoreKey())).resolves.toMatchObject({ status: 200 });
     await expect(browser.passkeys()).resolves.toHaveLength(2);
+  });
+
+  it("refuses a browser that was signed out from elsewhere, whatever it had confirmed", async () => {
+    const browser = await signUp();
+    await browser.registerFirst(makeRestoreKey());
+    const [passkey] = await browser.passkeys();
+    await browser.enterCode();
+    await db.delete(tables.sessions).where(eq(tables.sessions.userId, browser.userId));
+
+    await expect(
+      browser.request("/passkey-change/delete", { passkeyId: passkey?.id }),
+    ).resolves.toMatchObject({ status: 401 });
+
+    await expect(browser.passkeys()).resolves.toHaveLength(1);
   });
 
   it("refuses a confirmation without user verification, from another person's passkey, or used twice", async () => {

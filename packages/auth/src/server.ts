@@ -121,6 +121,8 @@ export const baseAuthConfig: Omit<BetterAuthOptions, "rateLimit"> = {
   disabledPaths: [
     // Device authorization's own token endpoint would turn a CLI login into a full session.
     "/device/token",
+    // It names every session's token, so one session could act as another.
+    "/list-sessions",
     // It asks for no confirmation; `/passkey-change/delete` does.
     "/passkey/delete-passkey",
   ],

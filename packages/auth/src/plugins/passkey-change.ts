@@ -1,6 +1,6 @@
 import { type PasskeyOptions } from "@better-auth/passkey";
 import { type BetterAuthPlugin } from "better-auth";
-import { APIError, createAuthEndpoint, sessionMiddleware } from "better-auth/api";
+import { APIError, createAuthEndpoint, sensitiveSessionMiddleware } from "better-auth/api";
 import {
   confirmPasskeyChange,
   deleteConfirmedPasskey,
@@ -51,7 +51,7 @@ export function passkeyChangePlugin() {
     endpoints: {
       confirmPasskeyChange: createAuthEndpoint(
         "/passkey-change/approval",
-        { body: passkeyChangeApprovalSchema, method: "POST", use: [sessionMiddleware] },
+        { body: passkeyChangeApprovalSchema, method: "POST", use: [sensitiveSessionMiddleware] },
         async (context) => {
           const confirmed = await confirmPasskeyChange({
             ...context.body,
@@ -71,7 +71,7 @@ export function passkeyChangePlugin() {
       ),
       deleteConfirmedPasskey: createAuthEndpoint(
         "/passkey-change/delete",
-        { body: passkeyDeletionSchema, method: "POST", use: [sessionMiddleware] },
+        { body: passkeyDeletionSchema, method: "POST", use: [sensitiveSessionMiddleware] },
         async (context) => {
           const { session, user } = context.context.session;
 
@@ -90,7 +90,7 @@ export function passkeyChangePlugin() {
       ),
       startPasskeyChange: createAuthEndpoint(
         "/passkey-change/options",
-        { body: passkeyChangeSchema, method: "POST", use: [sessionMiddleware] },
+        { body: passkeyChangeSchema, method: "POST", use: [sensitiveSessionMiddleware] },
         async (context) => {
           const { session, user } = context.context.session;
 
