@@ -72,7 +72,10 @@ struct PagePublication: View {
             if page.isSignedUp { review } else { address }
           }
           .toolbarTitleDisplayMode(.inline)
-          .sheetClose(isDisabled: request.busy) { dismiss() }
+          .sheetClose(isDisabled: request.busy && !store.isMoving) {
+            request.leave()
+            dismiss()
+          }
         }
       }
     }
@@ -226,9 +229,10 @@ struct PagePublication: View {
         } header: {
           Text("Who can find it", tableName: "People", comment: "Search visibility.")
         }
-      }.onChange(of: refused) {
-        if let refused { withAnimation { scroll.scrollTo(refused, anchor: .center) } }
-      }
+      }.onChange(of: unsaved) { if let unsaved { refused = unsaved } }
+        .onChange(of: refused) {
+          if let refused { withAnimation { scroll.scrollTo(refused, anchor: .center) } }
+        }
     }.disabled(request.busy)
       .navigationTitle(
         page.state == ._public
@@ -245,7 +249,13 @@ struct PagePublication: View {
   }
 
   private var switchIDs: [String] {
-    PersonTab.allCases.flatMap(page.rows).map(\.id) + page.links.map(\.id) + ["place"]
+    PersonTab.allCases.flatMap(page.rows).map(\.id) + page.links.map(\.id)
+      + ["photo", "belt", "place", "searchable"]
+  }
+
+  private var unsaved: String? {
+    request.issue == .switchNotSaved
+      ? switchIDs.first { request.switches.issue($0) != nil } : nil
   }
 
   private var asksAge: Bool {
@@ -344,7 +354,7 @@ struct PagePublication: View {
     writesYear = false
     refused = nil
     request.visit.run {
-      await store.save(.publish(input))
+      await store.publish(input)
     } then: { issue in
       if case .refused(let ids, _) = issue {
         request.switches.refuse(ids)

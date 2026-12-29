@@ -28,9 +28,10 @@ final class PeopleStore {
   }
 
   private struct Move {
-    let id = UUID()
+    let id: UUID
     let owner: AuthenticatedSession?
     let edit: PageEdit
+    let saving: Task<PageIssue?, Never>
   }
 
   init(api: PeopleAPI, cache: AppCache) {
@@ -131,21 +132,37 @@ final class PeopleStore {
   /// another save landing meanwhile never moves it back.
   var page: OwnPage? {
     own.value.map { page in
-      moved.filter { $0.owner == cache.session.authenticatedSession }
-        .reduce(page) { $1.edit.moving($0) }
+      saving.reduce(page) { $1.edit.moving($0) }
     }
+  }
+
+  var isMoving: Bool { !saving.isEmpty }
+
+  private var saving: [Move] {
+    moved.filter { $0.owner == cache.session.authenticatedSession }
   }
 
   /// Shows a switch where it was moved to at once and sends it after the changes made before it. It
   /// goes on whoever stops waiting for it, and goes back when it isn't taken.
   func move(_ edit: PageEdit) -> Task<PageIssue?, Never> {
-    let move = Move(owner: cache.session.authenticatedSession, edit: edit)
-    moved.append(move)
-    return Task {
+    let id = UUID()
+    let saving = Task {
       let issue = await save(edit)
-      moved.removeAll { $0.id == move.id }
+      moved.removeAll { $0.id == id }
       return issue
     }
+    moved.append(
+      Move(id: id, owner: cache.session.authenticatedSession, edit: edit, saving: saving))
+    return saving
+  }
+
+  /// Waits for the switches still saving: one that hides something and fails would make it public.
+  /// Nothing is published then, nor for a caller that left meanwhile.
+  func publish(_ input: PeopleSchema.PagePublicationInput) async -> PageIssue? {
+    var allSaved = true
+    for move in saving where await move.saving.value != nil { allSaved = false }
+    guard !Task.isCancelled else { return .failed }
+    return allSaved ? await save(.publish(input)) : .switchNotSaved
   }
 
   private func change(_ prepare: @escaping (String, String) async throws -> PageEdit) async

@@ -8,12 +8,8 @@ import Testing
 @MainActor
 struct PeopleStoreTests {
   @Test func eachSwitchShowsAsPressedAndOnlyTheOneNotTakenGoesBack() async throws {
-    let server = PageSwitchServer()
-    let store = PeopleStore(
-      api: PeopleAPI(clients: .test(server)),
-      cache: AppCache(session: .preview(account: .planTestAccount)))
+    let (server, store) = try await openPage()
     let switches = PageSwitches()
-    await store.own.load()
 
     switches.move("a", hiding("a"), in: store)
     switches.move("refused", hiding("refused"), in: store)
@@ -33,11 +29,44 @@ struct PeopleStoreTests {
     #expect(switches.issue("b") == nil)
   }
 
+  @Test func aPageGoesPublicOnlyOnceEverySwitchBeforeItIsSaved() async throws {
+    for (hidden, isPublic) in [(["a", "b"], true), (["a", "refused"], false)] {
+      let (server, store) = try await openPage()
+      for id in hidden { _ = store.move(hiding(id)) }
+      let publishing = Task { await store.publish(.init(language: .en)) }
+      try await server.held.waitUntilHeld()
+      server.held.release()
+      #expect(await publishing.value == (isPublic ? nil : .switchNotSaved))
+      #expect(await server.isPublished == isPublic)
+    }
+  }
+
+  @Test func leavingWhileASwitchSavesPublishesNothing() async throws {
+    let (server, store) = try await openPage()
+    let saving = store.move(hiding("a"))
+    let publishing = Task { await store.publish(.init(language: .en)) }
+    try await server.held.waitUntilHeld()
+    publishing.cancel()
+    server.held.release()
+    _ = await publishing.value
+    #expect(await saving.value == nil)
+    #expect(await server.isPublished == false)
+  }
+
   @Test func aHiddenJobStaysOffWhatIsShownToSomebodyElse() async throws {
     let server = PageSwitchServer()
     let page = try await PeopleAPI(clients: .test(server)).page(token: "t")
     #expect(page.now?.value1.title == "Baker")
     #expect(page.shownNow?.title == "Pottery")
+  }
+
+  private func openPage() async throws -> (PageSwitchServer, PeopleStore) {
+    let server = PageSwitchServer()
+    let store = PeopleStore(
+      api: PeopleAPI(clients: .test(server)),
+      cache: AppCache(session: .preview(account: .planTestAccount)))
+    await store.own.load()
+    return (server, store)
   }
 
   private func hiding(_ id: String) -> PageEdit {
@@ -55,10 +84,16 @@ private actor PageSwitchServer: ClientTransport {
   nonisolated let held = HeldReply()
   private var hidden: Set<String> = []
   private var isFirst = true
+  private(set) var isPublished = false
 
   func send(
     _ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String
   ) async throws -> (HTTPResponse, HTTPBody?) {
+    if operationID == "publishOwnPage" {
+      isPublished = true
+      return jsonResponse(#"{"changed":true,"id":null,"page":\#(page)}"#)
+    }
+
     guard operationID == "setPageVisibility", let body else { return jsonResponse(page) }
 
     struct Input: Decodable { let id: String }
