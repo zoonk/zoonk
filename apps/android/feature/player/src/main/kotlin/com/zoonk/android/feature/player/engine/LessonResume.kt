@@ -30,7 +30,7 @@ private fun LessonPlayerState.resumePosition(lessonLength: Int): Int {
     if (firstOpen >= 0 && queue[firstOpen] in recovery) return firstOpen
 
     val reached = resumedPlace?.let { queue.indexOf(it.stepId.toString()) } ?: -1
-    if (resumedPlace?.atMap == true && LESSON_MAP_STEP_ID in steps) return bound
+    if (resumedPlace?.round == 1L || (resumedPlace?.atMap == true && LESSON_MAP_STEP_ID in steps)) return bound
     val last = queue.take(bound).indexOfLast { steps[it]?.isAnswerable == true }
     val id = queue.getOrNull(last)
     val keepFeedback = id != null && (id in skippedWritingStepIds || steps[id]?.practice != null)

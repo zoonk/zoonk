@@ -382,7 +382,7 @@ fun resultNext(
 ): ResultNext =
     ResultNext(
         save = result.save,
-        willReturn = !result.isCorrect && !result.disputed && state.queue.drop(state.position + 1).contains(stepId),
+        willReturn = !result.disputed && state.queue.drop(state.position + 1).contains(stepId),
     )
 
 /**

@@ -59,8 +59,9 @@ val LessonStep.isLanguageStep: Boolean get() = content is StepContent.Language
 enum class SpokenMode { Speak, Listen, Build, Typed }
 
 /**
- * An answered spoken screen keeps the way it was answered, whatever today's choices are now. A line missed from memory comes back
- * as tiles, since what went wrong may have been the sound. Null on any other screen, and on one
+ * An answered spoken screen keeps the way it was answered, whatever today's choices are now. A line asked again isn't asked aloud
+ * while there's another way to ask it: one missed from memory is built from tiles, since what went wrong may have been the sound, and any other was missed by
+ * ear. Null on any other screen, and on one
  * the learner can neither say nor hear today, which the lesson leaves out.
  */
 fun LessonPlayerState.spokenMode(
@@ -70,13 +71,16 @@ fun LessonPlayerState.spokenMode(
 ): SpokenMode? {
     val content = step.content as? StepContent.SpokenAnswer ?: return null
     val answer = answers[step.id]
+    val comesBack = isReturn && currentStep?.id == step.id
 
     return when {
         results[step.id]?.heard != null -> SpokenMode.Speak
         answer is LessonAnswer.Spoken && answer.text.isNotEmpty() -> SpokenMode.Typed
         answer is LessonAnswer.Listening && content.listening != null -> SpokenMode.Listen
         answer is LessonAnswer.Reading && content.building != null -> SpokenMode.Build
-        !cantTalk && !(content.building != null && currentStep?.id == step.id && isReturn) -> SpokenMode.Speak
+        comesBack && content.building != null -> SpokenMode.Build
+        comesBack && !step.isUnspeakable(cantListen) -> SpokenMode.Listen
+        !cantTalk -> SpokenMode.Speak
         content.building != null -> SpokenMode.Build
         !step.isUnspeakable(cantListen) -> SpokenMode.Listen
         else -> null
