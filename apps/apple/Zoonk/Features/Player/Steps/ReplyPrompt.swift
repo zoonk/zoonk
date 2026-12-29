@@ -82,9 +82,10 @@ struct ReplyPrompt: View {
               Group {
                 if let meaning = latest.translation, meaning != latest.text {
                   HintedWord(
-                    word: latest.text, translation: meaning, isShown: $shown, presents: false)
+                    word: latest.text.keepingWordsWhole, translation: meaning, isShown: $shown,
+                    presents: false)
                 } else {
-                  Text(latest.text)
+                  Text(latest.text.keepingWordsWhole)
                 }
               }
               .accessibilityLabel(latest.spoken)
@@ -157,7 +158,7 @@ struct ReplyPrompt: View {
 
   private func earlier(_ text: String, reading: String?) -> some View {
     VStack(alignment: .leading, spacing: 2) {
-      Text(verbatim: text)
+      Text(verbatim: text.keepingWordsWhole)
       if let reading {
         Text(verbatim: reading).typeStyle(.note)
       }
@@ -231,7 +232,7 @@ struct ReplyExplanation: View {
     meaning: String?
   ) -> some View {
     let words = VStack(alignment: .leading, spacing: 2) {
-      Text(text)
+      Text(text.keepingWordsWhole)
         .typeStyle(.reading)
         .accessibilityLabel(speaker.label(text))
       if let reading {

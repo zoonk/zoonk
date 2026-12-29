@@ -81,12 +81,16 @@ function mockHeard({ heard, word }: { heard: string; word: string }) {
   const transcript = sentenceOf(heard);
   mockTranscripts(transcript, transcript);
 
+  if (isCorrect) {
+    return;
+  }
+
   judgeHears({
     transcript,
     words: sentenceOf(word)
       .split(" ")
       .map((text) =>
-        text === word && !isCorrect
+        text === word
           ? { heard, issue: "sound", status: "different", text }
           : { heard: null, issue: null, status: "correct", text },
       ),
@@ -670,7 +674,7 @@ describe(answerPronunciationReview, () => {
       });
     };
 
-    await expect(answer("hent")).rejects.toThrow("provider down");
+    await expect(answer("hent")).rejects.toThrow("could hear the recording");
     await expect(answer(word.word)).resolves.toMatchObject({ grade: { isCorrect: true } });
 
     expect(transcribeSpeech).toHaveBeenCalledWith(expect.objectContaining({ language: "en" }));

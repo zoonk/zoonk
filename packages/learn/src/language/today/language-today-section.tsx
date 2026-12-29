@@ -70,12 +70,20 @@ export function PronunciationNotice({
     count: pronunciation.count,
   });
 
+  const action =
+    pronunciation.count === 1
+      ? t({
+          description: "Button that opens the word to say aloud again; “it” is that word.",
+          message: "Say it",
+        })
+      : t("Say them");
+
   return (
     <Suggestion label={title} mark={<MicIcon />}>
       <SuggestionLine>
         <SuggestionSummary>{title}</SuggestionSummary>
         <SuggestionLinkAction className="shrink-0" href={href} variant="outline">
-          {t("Say them")}
+          {action}
         </SuggestionLinkAction>
       </SuggestionLine>
 
@@ -86,7 +94,7 @@ export function PronunciationNotice({
         </SuggestionDescription>
         <SuggestionActions>
           <SuggestionLinkAction href={href} variant="outline">
-            {t("Say them")}
+            {action}
           </SuggestionLinkAction>
         </SuggestionActions>
       </SuggestionContent>

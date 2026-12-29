@@ -22,6 +22,24 @@ describe(keepSpacedMarks, () => {
   });
 });
 
+describe("a beginner's line in a script without spaces", () => {
+  it("breaks between its words, never inside one", () => {
+    expect(keepSpacedMarks("わたしは アンナです").replaceAll("\u2060", "|")).toBe(
+      "わ|た|し|は ア|ン|ナ|で|す",
+    );
+  });
+
+  it.each([
+    ["わたしはアンナです", "わたしはアンナです"],
+    [
+      "日本です。 毎年たくさんの人が春に桜を見に行きます。",
+      "毎年たくさんの人が春に桜を見に行きます。",
+    ],
+  ])("still breaks inside a clause nobody spaced: %s", (text, clause) => {
+    expect(keepSpacedMarks(text)).toContain(clause);
+  });
+});
+
 describe(splitMarkAtStart, () => {
   it("takes the closing marks after a box, with or without a space, and never part of a word", () => {
     const marks = [`${NBSP}: trois`, "\u202F? Oui", ".", "), puis", "’s", ".5", " « oui »", " et"];

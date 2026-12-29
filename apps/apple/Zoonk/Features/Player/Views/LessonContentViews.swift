@@ -46,8 +46,9 @@ struct LessonRichText: View {
     let options = AttributedString.MarkdownParsingOptions(
       interpretedSyntax: .inlineOnlyPreservingWhitespace,
       failurePolicy: .returnPartiallyParsedIfPossible)
+    let words = text.keepingWordsWhole
     let parsed = CodeBreaks.inserted(
-      into: (try? AttributedString(markdown: text, options: options)) ?? AttributedString(text))
+      into: (try? AttributedString(markdown: words, options: options)) ?? AttributedString(words))
     let quoted = RichTextTypography.italicizingAngleQuotes(in: parsed)
     return RichInline(text: literalNumbers ? quoted : RichTextTypography.typesetNumbers(in: quoted))
   }

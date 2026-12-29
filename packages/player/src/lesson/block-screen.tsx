@@ -81,6 +81,29 @@ function BlockScreenAction({
   );
 }
 
+/** Rendered inside the slot's provider, whose note a recording places. */
+function BlockScreenBar({
+  children,
+  failures,
+  phase,
+}: {
+  children: React.ReactNode;
+  failures: number;
+  phase: Phase;
+}) {
+  const checkNote = useCheckNote({ checking: phase.kind === "checking" });
+  const placedNote = usePlacedMainActionNote();
+
+  return (
+    <TaskActionBar note={phase.kind === "failed" ? null : (checkNote ?? placedNote)}>
+      {phase.kind === "failed" && <AnswersSaveError failures={failures} onRetry={phase.retry} />}
+      <QuestionActions>
+        <MainActionSlot>{children}</MainActionSlot>
+      </QuestionActions>
+    </TaskActionBar>
+  );
+}
+
 /** A learner past their help limit answers a speaking screen without a check that costs any. */
 function withoutSpeaking(step: PlayableLibraryStep): PlayableLibraryStep {
   if (step.kind !== "spokenAnswer" || !step.listening) {
@@ -118,8 +141,6 @@ export function BlockScreen({
   const clock = useQuestionClock();
   const activeTake = useRef<string | null>(null);
   const helped = useRef(false);
-  const checkNote = useCheckNote({ checking: phase.kind === "checking" });
-  const placedNote = usePlacedMainActionNote();
 
   useEffect(
     () => () => {
@@ -249,14 +270,9 @@ export function BlockScreen({
           />
         </TaskBody>
 
-        <TaskActionBar note={phase.kind === "failed" ? null : (checkNote ?? placedNote)}>
-          {phase.kind === "failed" && (
-            <AnswersSaveError failures={failures} onRetry={phase.retry} />
-          )}
-          <QuestionActions>
-            <MainActionSlot>{mainAction}</MainActionSlot>
-          </QuestionActions>
-        </TaskActionBar>
+        <BlockScreenBar failures={failures} phase={phase}>
+          {mainAction}
+        </BlockScreenBar>
       </BottomBarBandSlot>
     </MainActionSlotProvider>
   );

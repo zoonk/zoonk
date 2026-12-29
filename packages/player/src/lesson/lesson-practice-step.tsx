@@ -164,8 +164,8 @@ function PracticeStepScreen({
       {graded?.heard && step.kind === "spokenAnswer" && !graded.disputed && (
         <LessonSpokenWords
           heard={graded.heard}
-          language={step.content.language}
           key={graded.dispute?.takeId ?? step.id}
+          step={step}
           take={localTake(graded.dispute) ?? takeAudio}
         />
       )}

@@ -43,9 +43,27 @@ public struct SpokenHeard: Hashable, Sendable {
 
   public let words: [Word]
   public let wordsToPractice: [PracticeWord]
+  /// How the transcript sounds, for a line shown with its sound.
+  public let transcriptRomanization: String?
 
-  public init(words: [Word], wordsToPractice: [PracticeWord]) {
+  public init(
+    words: [Word], wordsToPractice: [PracticeWord], transcriptRomanization: String? = nil
+  ) {
     self.words = words
     self.wordsToPractice = wordsToPractice
+    self.transcriptRomanization = transcriptRomanization
+  }
+
+  /// The line, with the words that came out as others marked. Nil with none of its words said, since
+  /// there's nothing to tell apart.
+  public func markedLine(_ line: String) -> [VerdictDiff.Part]? {
+    guard words.contains(where: { $0.status == .correct }) else { return nil }
+    let missed = Set(words.filter { $0.status != .correct }.map(\.text))
+
+    return line.split(whereSeparator: \.isWhitespace).enumerated().flatMap { index, word in
+      let part = VerdictDiff.Part(
+        kind: missed.contains(String(word)) ? .right : .same, text: String(word))
+      return index == 0 ? [part] : [VerdictDiff.Part(kind: .same, text: " "), part]
+    }
   }
 }

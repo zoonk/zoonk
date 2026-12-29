@@ -80,7 +80,7 @@ export async function gradeSpokenRecording({
         fromMemory,
         language: step.targetLanguage,
         learnerLanguage: step.learnerLanguage,
-        onMiss: (miss) => tips.start(miss),
+        onDoubt: (words) => tips.start(words),
         romanization: step.romanization,
         userId,
       }),
@@ -91,7 +91,7 @@ export async function gradeSpokenRecording({
     return { refusal: heard };
   }
 
-  const { match, transcript } = heard.value;
+  const { match, transcript, transcriptRomanization } = heard.value;
 
   const missedStart =
     !match.isCorrect &&
@@ -119,7 +119,7 @@ export async function gradeSpokenRecording({
       targetLanguage: step.targetLanguage,
       words: picked,
     }),
-    tips.read({ transcript, words: picked }),
+    tips.readWritten(picked),
   ]);
 
   return {
@@ -128,6 +128,7 @@ export async function gradeSpokenRecording({
       isCorrect: match.isCorrect,
       score: match.score,
       transcript,
+      transcriptRomanization: transcriptRomanization ?? null,
       words: match.words,
       wordsToPractice,
     },

@@ -132,6 +132,14 @@ extension ShownVerdict {
     return result.corrections
   }
 
+  /// A line to say is on the screen itself, with what went wrong marked in it.
+  var isLineOnScreen: Bool {
+    guard case .spokenAnswer = step.content else { return false }
+    if case .reading = answer { return false }
+    if case .listening = answer { return false }
+    return true
+  }
+
   @MainActor
   func barAnswer(answersOnCanvas: Bool) -> BarAnswer? {
     guard let result, !fixing, !isSolution, !step.checksEachPair, !answersOnCanvas else {
@@ -350,7 +358,7 @@ struct LessonBarVerdict: View {
 
       }
 
-      if let answer, !revealed,
+      if let answer, !revealed, !shown.isLineOnScreen,
         shown.result?.checked != true || answer != visibleAnswer.map(BarAnswer.text)
       {
         let line = answer.line

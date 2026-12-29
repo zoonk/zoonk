@@ -65825,6 +65825,11 @@
           "transcript": {
             "type": "string"
           },
+          "transcriptRomanization": {
+            "description": "How the transcript of a wrong take sounds, in Latin letters. Null for a line without a romanization, and when it couldn't be written",
+            "nullable": true,
+            "type": "string"
+          },
           "words": {
             "type": "array",
             "items": {

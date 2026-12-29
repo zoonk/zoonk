@@ -106,7 +106,6 @@ async function gradeTake({
 }) {
   const { match, transcript } = await hearSpokenSentence({
     audio,
-    check: "thorough",
     expected: sentence.sentence,
     language: review.language,
     learnerLanguage: review.userLanguage,

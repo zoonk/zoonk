@@ -1,16 +1,20 @@
 import "server-only";
-import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
 import {
   type AssessPronunciationSchema,
   assessPronunciation,
 } from "@zoonk/ai/tasks/language/assess-pronunciation";
 import { toError } from "@zoonk/utils/error";
-import { getBaseLanguage } from "@zoonk/utils/languages";
 import { logWarning } from "@zoonk/utils/logger";
-import { type SpokenAnswerMatch, withWords } from "../spoken-answer-match";
+import { type SpokenAnswerMatch } from "../spoken-answer-match";
+import { firstMatching } from "./first-matching";
 import { type SpokenAudio } from "./spoken-audio";
 
-export type HeardSentence = { match: SpokenAnswerMatch; transcript: string };
+export type HeardSentence = {
+  match: SpokenAnswerMatch;
+  transcript: string;
+  /** How the transcript sounds, for a line shown with its sound. */
+  transcriptRomanization?: string | null;
+};
 
 export type HearInput = {
   audio: SpokenAudio;
@@ -26,79 +30,67 @@ export type HearInput = {
   userId: string;
 };
 
-/**
- * A word is wrong only when both listens hear it wrong. A listen that fails leaves the other to
- * grade alone.
- */
+/** Its answers vary by seconds and one alone can mishear, so two listen at once. */
 const JUDGE_LISTENS = 2;
 
-function countFlagged({ words }: AssessPronunciationSchema): number {
-  return words.filter((word) => word.status !== "correct").length;
+type Listen = { data: AssessPronunciationSchema | null };
+
+async function listenOnce(input: HearInput & { transcriberHeard?: string }): Promise<Listen> {
+  try {
+    const { data } = await assessPronunciation({
+      analytics: { contentScope: "personal", distinctId: input.userId },
+      audio: input.audio.bytes,
+      expectedText: input.expected,
+      language: input.language,
+      learnerLanguage: input.learnerLanguage,
+      mediaType: input.audio.mediaType,
+      romanization: input.romanization,
+      transcriberHeard: input.transcriberHeard,
+    });
+
+    return { data };
+  } catch (error) {
+    logWarning("A pronunciation listen failed", toError(error).name);
+    return { data: null };
+  }
 }
 
-/** Fewer flagged words, then a transcript with words, so silence never outranks heard speech. */
-function isKinder(listen: AssessPronunciationSchema, than: AssessPronunciationSchema): boolean {
-  const flagged = countFlagged(listen) - countFlagged(than);
-  return flagged < 0 || (flagged === 0 && !normalizeTypedAnswer(than.transcript));
-}
+/** Two listens to one recording, started when it's made. */
+export class RecordingJudge {
+  readonly done: Promise<unknown>;
+  private readonly answered: Listen[] = [];
+  private readonly listens: Promise<Listen>[];
 
-async function listenTwice(input: HearInput & { transcriberHeard?: string }) {
-  // oxlint-disable-next-line zoonk/no-silent-catch -- Every rejection is read below: thrown when no listen answered, warned when another did.
-  const settled = await Promise.allSettled(
-    Array.from({ length: JUDGE_LISTENS }, async () => {
-      const { data } = await assessPronunciation({
-        analytics: { contentScope: "personal", distinctId: input.userId },
-        audio: input.audio.bytes,
-        expectedText: input.expected,
-        language: input.language,
-        learnerLanguage: input.learnerLanguage,
-        mediaType: input.audio.mediaType,
-        romanization: input.romanization,
-        transcriberHeard: input.transcriberHeard,
-      });
+  constructor(input: HearInput & { transcriberHeard?: string }) {
+    this.listens = Array.from({ length: JUDGE_LISTENS }, async () => {
+      const listen = await listenOnce(input);
+      this.answered.push(listen);
+      return listen;
+    });
 
-      return data;
-    }),
-  );
-
-  const listens = settled.flatMap((listen) =>
-    listen.status === "fulfilled" ? [listen.value] : [],
-  );
-
-  const [failure] = settled.flatMap((listen) => (listen.status === "rejected" ? [listen] : []));
-
-  if (listens.length === 0 && failure) {
-    throw failure.reason;
+    this.done = Promise.all(this.listens);
   }
 
-  if (failure) {
-    logWarning(
-      "A pronunciation listen failed; grading with the other",
-      toError(failure.reason).name,
-    );
+  /**
+   * The first listen that `clears` the recording, or, with none by the time it's `up`, one that
+   * doesn't. Null when none answered in time, and an error when every one failed.
+   */
+  async decide({
+    clears,
+    up,
+  }: {
+    clears: (listen: AssessPronunciationSchema) => boolean;
+    up: Promise<void>;
+  }): Promise<AssessPronunciationSchema | null> {
+    const cleared = firstMatching(this.listens, ({ data }) => data !== null && clears(data));
+
+    const decided = await Promise.race([cleared, up]);
+    const heard = decided ? decided.data : this.answered.find(({ data }) => data)?.data;
+
+    if (!heard && this.answered.length === JUDGE_LISTENS) {
+      throw new Error("No pronunciation listen could hear the recording");
+    }
+
+    return heard ?? null;
   }
-
-  return listens;
-}
-
-export async function assessWordByWord(
-  input: HearInput & { transcriberHeard?: string },
-): Promise<HeardSentence> {
-  const listens = await listenTwice(input);
-
-  const kindest = listens.reduce((kinder, listen) => (isKinder(listen, kinder) ? listen : kinder));
-
-  const words = kindest.words.map(({ heard, status, text }, index) =>
-    listens.every((listen) => listen.words[index]?.status !== "correct")
-      ? { heard, status, text }
-      : { heard: null, status: "correct" as const, text },
-  );
-
-  return {
-    match: withWords(
-      words,
-      normalizeTypedAnswer(kindest.transcript, getBaseLanguage(input.language)),
-    ),
-    transcript: kindest.transcript,
-  };
 }

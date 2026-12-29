@@ -1,6 +1,6 @@
 import { ONE_SECOND_RECORDING } from "@zoonk/testing/fixtures/recordings";
 
-/** @public Next's E2E alias for transcription names its no-speech check; the fake answers every model alike. */
+/** @public Next's E2E alias for transcription names its second model; the fake answers every model alike. */
 export const NO_SPEECH_CHECK_MODEL = "e2e/no-speech-check";
 
 function assertFixtureRecording(audio: Uint8Array) {
@@ -25,8 +25,11 @@ export async function assessPronunciation(input: { audio: Uint8Array; expectedTe
   };
 }
 
-/** @public Next's E2E alias replaces only paid transcription, which hears the fixture recording as speech. */
+/**
+ * @public Next's E2E alias replaces only paid transcription. It hears a number, which no transcript
+ * settles, so the grader above decides every line.
+ */
 export async function transcribeSpeech(input: { audio: Uint8Array }) {
   assertFixtureRecording(input.audio);
-  return { data: { text: "fixture recording" } };
+  return { data: { text: "fixture recording 1" } };
 }

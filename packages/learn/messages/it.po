@@ -6710,6 +6710,12 @@ msgctxt "ukxc4H"
 msgid "The sentence to say"
 msgstr "La frase da dire"
 
+#. Button that opens the word to say aloud again; “it” is that word.
+#: src/language/today/language-today-section.tsx
+msgctxt "qJ8L1l"
+msgid "Say it"
+msgstr "Dillo"
+
 #: src/language/today/language-today-section.tsx
 msgctxt "mEBzEG"
 msgid "Say them"

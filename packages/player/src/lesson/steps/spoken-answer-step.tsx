@@ -11,18 +11,11 @@ import {
   type Recording,
   useVoiceRecorder,
 } from "@zoonk/learn/speech/use-voice-recorder";
-import { Button } from "@zoonk/ui/components/button";
 import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
-import { cn } from "@zoonk/ui/lib/utils";
-import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
-import { segmentWords } from "@zoonk/utils/string";
-import { EyeIcon, MicIcon, MicOffIcon } from "lucide-react";
+import { MicIcon, MicOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { PromptAudioAfterText } from "../../components/prompt-audio-button";
-import { QuestionText } from "../../components/question-text";
 import { InteractiveStepLayout } from "../../components/step-layouts";
-import { usePromptAudio } from "../../player-audio-context";
 import { LessonHelpLimitNotice } from "../_components/help-limit-notice";
 import { splitQuestionData } from "../_utils/lesson-aside";
 import { isLanguageStep } from "../_utils/lesson-steps";
@@ -32,130 +25,7 @@ import { useLessonPrompt } from "../lesson-prompt";
 import { ExerciseStepView } from "./exercise-step";
 import { LessonAnswerField } from "./lesson-answer-field";
 import { type LessonStepViewProps, type StepOf } from "./lesson-step-view-props";
-
-/** Wide enough to tell a short word from a long one, never which word it is. */
-const WORD_WIDTHS = ["w-8", "w-12", "w-16", "w-20"] as const;
-const LETTERS_PER_WIDTH = 3;
-
-function getWordWidth(word: string) {
-  const step = Math.ceil(word.length / LETTERS_PER_WIDTH) - 1;
-  return WORD_WIDTHS[Math.min(Math.max(step, 0), WORD_WIDTHS.length - 1)];
-}
-
-/** One bar over each word of the line, and the button that shows it. */
-function CoveredLine({
-  disabled,
-  onShow,
-  text,
-}: {
-  disabled: boolean;
-  onShow: () => void;
-  text: string;
-}) {
-  const t = useExtracted();
-
-  return (
-    <>
-      {segmentWords(text).map((word, index) => (
-        <span
-          aria-hidden="true"
-          className={cn("bg-muted h-6 rounded-md", getWordWidth(word))}
-          // oxlint-disable-next-line react/no-array-index-key -- A line's words are fixed and can repeat, so their place is their identity.
-          key={index}
-        />
-      ))}
-
-      <Button
-        aria-label={t({
-          description:
-            "Button beside a sentence the learner has to say from memory. It shows the hidden sentence.",
-          message: "Show the sentence",
-        })}
-        disabled={disabled}
-        onClick={onShow}
-        size="icon"
-        variant="ghost"
-      >
-        <EyeIcon aria-hidden="true" className="size-5" />
-      </Button>
-    </>
-  );
-}
-
-/**
- * The line and its sound. The sound waits while the microphone is on, or it would be in the take.
- */
-function SpokenLine({
-  as: Tag,
-  className,
-  recording,
-  step,
-}: {
-  as: "h2" | "p";
-  className: string;
-  recording: boolean;
-  step: StepOf<"spokenAnswer">;
-}) {
-  const audio = usePromptAudio();
-  const { language, targetText } = step.content;
-
-  return (
-    <div className={className}>
-      <Tag className="inline" lang={language}>
-        {keepSpacedMarks(targetText)}
-      </Tag>
-      {audio && <PromptAudioAfterText audio={audio} disabled={recording} />}
-    </div>
-  );
-}
-
-/** A line the learner already met, asked for by its meaning. Shown, it takes the bars' place. */
-function LineFromMemory({
-  covered,
-  onShow,
-  recording,
-  step,
-}: {
-  covered: boolean;
-  onShow: () => void;
-  recording: boolean;
-  step: StepOf<"spokenAnswer">;
-}) {
-  const { prompt, romanization, targetText, translation } = step.content;
-
-  return (
-    <div className="flex flex-col gap-4">
-      <QuestionText>{translation ?? prompt}</QuestionText>
-
-      <div aria-live="polite" className="flex min-h-9 flex-wrap items-center gap-1.5">
-        {covered ? (
-          // Shown, the line plays, so it can't be while the microphone is on.
-          <CoveredLine disabled={recording} onShow={onShow} text={targetText} />
-        ) : (
-          <div>
-            <SpokenLine as="p" className="text-lg" recording={recording} step={step} />
-            {romanization && <p className="text-muted-foreground text-sm">{romanization}</p>}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function TargetText({ recording, step }: { recording: boolean; step: StepOf<"spokenAnswer"> }) {
-  const { romanization, targetText, translation } = step.content;
-  const showsTranslation = translation && translation.trim() !== targetText.trim();
-
-  return (
-    <div className="flex flex-col gap-1">
-      <SpokenLine as="h2" className="text-spoken" recording={recording} step={step} />
-      {romanization && <p className="text-muted-foreground text-sm">{romanization}</p>}
-      {showsTranslation && (
-        <p className="text-muted-foreground text-sm">{keepSpacedMarks(translation)}</p>
-      )}
-    </div>
-  );
-}
+import { LineFromMemory, TargetText } from "./spoken-line";
 
 function splitIssue(issue: LessonPlayerState["checkIssue"]) {
   if (issue?.status === "missedStart" || issue?.status === "noSpeech") {
@@ -287,6 +157,7 @@ function SayLine({
   answerMode: { canSpeak, mode },
   isLocked,
   onAnswer,
+  result,
   step,
 }: LessonStepViewProps<StepOf<"spokenAnswer">> & { answerMode: ReturnType<typeof useAnswerMode> }) {
   const t = useExtracted();
@@ -299,10 +170,11 @@ function SayLine({
       covered={!isLocked && !state.helped.includes(step.id)}
       onShow={() => actions.hintShown(step.id)}
       recording={take.isRecording}
+      result={result}
       step={step}
     />
   ) : (
-    <TargetText recording={take.isRecording} step={step} />
+    <TargetText recording={take.isRecording} result={result} step={step} />
   );
 
   return (

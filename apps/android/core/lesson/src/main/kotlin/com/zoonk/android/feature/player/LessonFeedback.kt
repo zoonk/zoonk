@@ -440,7 +440,8 @@ fun LessonVerdict(
         SolutionVerdict(shown, comesBack, language, onExplain, explainFocus)
         return
     }
-    val answer = shown.barAnswer()
+    // The screen itself shows the line, with what went wrong marked in it.
+    val answer = shown.barAnswer().takeUnless { shown.step.content is StepContent.SpokenAnswer }
     val unchecked =
         when {
             result.checked || result.answerText == null -> null

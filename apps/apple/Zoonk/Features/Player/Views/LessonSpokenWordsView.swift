@@ -8,17 +8,26 @@ struct LessonSpokenWordsView: View {
 
   let heard: SpokenHeard
   let language: String
+  /// Whether the learner still reads the line by its sound.
+  var needsSound = false
   var transcript: String?
   var take: Data?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
-      if let transcript, !transcript.isEmpty {
+      if let transcript = readable {
         Text("What we heard", tableName: "Player")
           .typeStyle(.body.weight(.medium))
           .foregroundStyle(.mutedForeground)
-        Text(verbatim: transcript)
-          .typeStyle(.section.weight(.regular))
+        VStack(alignment: .leading, spacing: 4) {
+          Text(verbatim: transcript.keepingWordsWhole)
+            .typeStyle(.section.weight(.regular))
+          if needsSound, !transcript.isWrittenInLatin, let sound = heard.transcriptRomanization {
+            Text(verbatim: sound)
+              .typeStyle(.body)
+              .foregroundStyle(.mutedForeground)
+          }
+        }
       }
 
       if heard.wordsToPractice.count > 1 || heard.wordsToPractice.first.map(canCompare) == true {
@@ -53,6 +62,14 @@ struct LessonSpokenWordsView: View {
     }
     .onChange(of: take) { playback.leave(audio) }
     .onDisappear { playback.leave(audio) }
+  }
+
+  /// Nothing the learner can't read: another script needs its sound under it.
+  private var readable: String? {
+    guard let transcript, !transcript.isEmpty else { return nil }
+    let isUnread =
+      needsSound && !transcript.isWrittenInLatin && heard.transcriptRomanization == nil
+    return isUnread ? nil : transcript
   }
 
   private func practice(_ word: SpokenHeard.PracticeWord) -> some View {

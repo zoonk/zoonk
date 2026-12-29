@@ -50,6 +50,7 @@ import com.zoonk.android.feature.player.model.SpokenHeard
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.richtext.RichText
+import com.zoonk.android.ui.richtext.keepWordsWhole
 import com.zoonk.android.ui.theme.LocalMoreContrast
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
@@ -74,7 +75,44 @@ fun HeardWords(
             ?.heard
             ?.takeIf { state.phase == LessonPhase.Feedback } ?: return
     val spoken = step.content as? StepContent.SpokenAnswer ?: return
-    SpokenWords(heard, spoken.content.language, take?.takeUnless { state.reviewing })
+    SpokenWords(
+        heard,
+        spoken.content.language,
+        needsSound = spoken.content.romanization != null,
+        take = take?.takeUnless { state.reviewing },
+    )
+}
+
+private val OTHER_SCRIPT = Regex("[\\p{L}&&[^\\p{IsLatin}]]")
+
+/** What we heard, with its sound under it where the line has its own. Nothing the learner can't read. */
+@Composable
+private fun Transcript(
+    heard: SpokenHeard,
+    language: String,
+    needsSound: Boolean,
+) {
+    val isUnread = needsSound && OTHER_SCRIPT.containsMatchIn(heard.transcript)
+    if (heard.transcript.isBlank() || (isUnread && heard.transcriptRomanization == null)) return
+
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            stringResource(R.string.player_what_we_heard),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelLarge,
+        )
+        Text(
+            keepWordsWhole(heard.transcript),
+            style = MaterialTheme.typography.titleMedium.copy(localeList = LocaleList(language)),
+        )
+        if (isUnread) {
+            Text(
+                heard.transcriptRomanization.orEmpty(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
 }
 
 /**
@@ -85,6 +123,8 @@ fun HeardWords(
 fun SpokenWords(
     heard: SpokenHeard,
     language: String,
+    /** Whether the learner still reads the line by its sound. */
+    needsSound: Boolean,
     take: VoiceRecording? = null,
 ) {
     val practice = heard.wordsToPractice
@@ -115,14 +155,7 @@ fun SpokenWords(
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (heard.transcript.isNotBlank()) {
-            Text(
-                stringResource(R.string.player_what_we_heard),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.labelLarge,
-            )
-            Text(heard.transcript, style = MaterialTheme.typography.titleMedium.copy(localeList = LocaleList(language)))
-        }
+        Transcript(heard, language, needsSound)
         if (practice.size > 1 || (word != null && replay(word) != null)) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                 practice.forEachIndexed { index, item ->

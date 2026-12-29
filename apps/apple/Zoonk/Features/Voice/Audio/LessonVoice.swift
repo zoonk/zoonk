@@ -82,6 +82,7 @@ extension SpokenHeard {
             let clip = $0.value1
             return clip.startMs >= 0 && clip.startMs < clip.endMs ? clip.startMs..<clip.endMs : nil
           })
-      })
+      },
+      transcriptRomanization: grade.transcriptRomanization)
   }
 }

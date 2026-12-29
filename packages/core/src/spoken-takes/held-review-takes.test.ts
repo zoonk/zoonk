@@ -254,14 +254,16 @@ describe("held pronunciation review takes", () => {
       const resume = Promise.withResolvers<null>();
       const transcribe = vi.mocked(transcribeSpeech);
 
-      transcribe.mockImplementationOnce(async (input) => {
+      const waitToHear: typeof transcribeSpeech = async (input) => {
         grading.resolve(null);
         await resume.promise;
 
         const hear = transcribe.getMockImplementation();
         assert(hear);
         return hear(input);
-      });
+      };
+
+      transcribe.mockImplementationOnce(waitToHear).mockImplementationOnce(waitToHear);
 
       const pending = sayReview({ ...round, heard: verdict === "correct" ? word.word : "hent" });
       await grading.promise;

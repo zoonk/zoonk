@@ -56,6 +56,50 @@ describe("a line said from memory", () => {
     await expect.poll(() => gradeSpokenAnswer.mock.calls[1]?.[0].usedHelp).toBe(true);
   });
 
+  it("shows a missed line once, marked, over what we heard with its sound", async () => {
+    allowMicrophone();
+
+    const line = { language: "ja", romanization: "mōichido onegaishimasu" };
+    const step = spokenFromMemoryStep();
+    const targetText = "もういちど おねがいします";
+    const content = { ...step.content, ...line, targetText };
+
+    const gradeSpokenAnswer = vi.fn<GradeSpokenAnswer>().mockResolvedValue({
+      grade: {
+        attemptId: crypto.randomUUID(),
+        disputeId: null,
+        explanation: null,
+        isCorrect: false,
+        score: 0.5,
+        transcript: "ゆっくりお願いします",
+        transcriptRomanization: "yukkuri onegaishimasu",
+        words: [
+          { heard: "yukkuri", status: "different", text: "もういちど" },
+          { heard: null, status: "correct", text: "おねがいします" },
+        ],
+        wordsToPractice: [],
+      },
+      status: "graded",
+    });
+
+    const lesson = buildLesson([{ ...step, content }, teachingStep("summary")], {
+      targetLanguage: "ja",
+    });
+
+    renderLessonPlayer({ adapters: buildAdapters(lesson, { gradeSpokenAnswer }), lesson });
+    await sayIt();
+
+    await expect.element(page.getByText("yukkuri onegaishimasu")).toBeVisible();
+
+    const marked = [...document.querySelectorAll("ins")].filter((mark) => mark.checkVisibility());
+
+    expect(marked.map((mark) => mark.textContent.replaceAll("\u2060", ""))).toStrictEqual([
+      "もういちど",
+    ]);
+
+    await expect.element(page.getByText("mōichido onegaishimasu")).toBeVisible();
+  });
+
   it("asks a missed one again at the end, built from tiles", async () => {
     const gradeSpokenAnswer = openLesson();
 
