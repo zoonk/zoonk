@@ -5063,7 +5063,7 @@ msgstr "履歴書を追加するとページを作成します。自分で書く
 #: src/components/marketing/pages/personal-page-ideas.tsx
 msgctxt "marketing.VhBAzB"
 msgid "Who can find the page, where they worked and what they made, each with a switch."
-msgstr ""
+msgstr "ページを見つけられる人、働いた場所、作ったものを、それぞれスイッチで表示設定できます。"
 
 #. On the Personal page page, over a code that opens the page when somebody scans it. <em> marks the part on its own line.
 #: src/components/marketing/pages/personal-page-ideas.tsx
@@ -7299,9 +7299,9 @@ msgstr "解約するとどうなりますか？"
 
 #. “Back to free” means using Zoonk without paying again. Don't call it a “free plan” or use your language's word for the learner's study plan.
 #: src/components/pricing/plus-questions.tsx
-msgctxt "nGjhBf"
-msgid "You keep Plus until the end of the period you already paid for. Then you’re back to free, and your goals and progress stay with you."
-msgstr "お支払い済みの期間が終わるまでPlusを利用できます。その後は無料での利用に戻り、目標や学習の進み具合はそのまま残ります。"
+msgctxt "IHZ56C"
+msgid "You keep Plus until the end of the period you already paid for. Then you’re back to free, and your goals, your progress and your page at zoonk.com stay with you."
+msgstr "支払い済みの期間が終わるまではPlusを利用できます。その後は無料で使えるようになり、目標や進捗、zoonk.comのページはそのまま残ります。"
 
 #: src/components/pricing/plus-questions.tsx
 msgctxt "94whIk"

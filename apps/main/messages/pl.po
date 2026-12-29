@@ -5063,7 +5063,7 @@ msgstr "Dodaj CV, a uzupełnimy twoją stronę, albo napisz ją samodzielnie. N
 #: src/components/marketing/pages/personal-page-ideas.tsx
 msgctxt "marketing.VhBAzB"
 msgid "Who can find the page, where they worked and what they made, each with a switch."
-msgstr ""
+msgstr "Kto może znaleźć stronę, gdzie ktoś pracował i co stworzył. Każda z tych opcji ma przełącznik."
 
 #. On the Personal page page, over a code that opens the page when somebody scans it. <em> marks the part on its own line.
 #: src/components/marketing/pages/personal-page-ideas.tsx
@@ -7299,9 +7299,9 @@ msgstr "Co się stanie, jeśli zrezygnuję?"
 
 #. “Back to free” means using Zoonk without paying again. Don't call it a “free plan” or use your language's word for the learner's study plan.
 #: src/components/pricing/plus-questions.tsx
-msgctxt "nGjhBf"
-msgid "You keep Plus until the end of the period you already paid for. Then you’re back to free, and your goals and progress stay with you."
-msgstr "Zachowasz Plus do końca opłaconego okresu. Potem znów będziesz korzystać z Zoonka bezpłatnie, a twoje cele i postępy zostaną z tobą."
+msgctxt "IHZ56C"
+msgid "You keep Plus until the end of the period you already paid for. Then you’re back to free, and your goals, your progress and your page at zoonk.com stay with you."
+msgstr "Zachowujesz Plus do końca opłaconego okresu. Potem znów korzystasz z Zoonk bezpłatnie, a twoje cele, postępy i strona na zoonk.com zostają z tobą."
 
 #: src/components/pricing/plus-questions.tsx
 msgctxt "94whIk"
