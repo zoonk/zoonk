@@ -26,3 +26,35 @@ struct RowOptionsMenu<Items: View>: View {
     .layoutPart(.end, words: false)
   }
 }
+
+/// Changes a row's words, from its options.
+struct RowEditButton: View {
+  let title: Text
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      Label {
+        title
+      } icon: {
+        Image(systemName: "pencil")
+      }
+    }
+  }
+}
+
+/// Deletes a row, from its options and on a swipe.
+struct RowDeleteButton: View {
+  let title: Text
+  let action: () -> Void
+
+  var body: some View {
+    Button(role: .destructive, action: action) {
+      Label {
+        title
+      } icon: {
+        Image(systemName: "trash")
+      }
+    }
+  }
+}

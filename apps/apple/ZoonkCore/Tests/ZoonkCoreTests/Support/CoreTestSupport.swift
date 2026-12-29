@@ -156,7 +156,11 @@ func withTestVoidContinuation(
   _ = try? await withTestContinuation(isolation: isolation, file: file, line: line, register)
 }
 
-private struct UnimplementedAccountAPI: AccountAPIClient {
+private struct UnimplementedAccountAPI: AccountAPIClient {}
+
+/// What a test's own account API leaves out.
+@MainActor
+extension AccountAPIClient {
   func deleteAccount(
     token: String, appleCredentials: AppleSignInCredentials?,
     emailCredentials: EmailReauthenticationCredentials?

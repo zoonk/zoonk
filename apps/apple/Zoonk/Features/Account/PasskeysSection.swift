@@ -153,23 +153,12 @@ private struct PasskeyRow: View {
         title: Text("Options for “\(passkey.displayName)”", tableName: "Account"),
         isBusy: isDeleting
       ) {
-        Button(action: rename) {
-          Label {
-            Text("Rename", tableName: "Account")
-          } icon: {
-            Image(systemName: "pencil")
-          }
-        }
-
-        Button(role: .destructive, action: delete) {
-          deleteLabel
-        }
+        RowEditButton(title: Text("Rename", tableName: "Account"), action: rename)
+        deleteButton
       }
     }
     .swipeActions {
-      Button(role: .destructive, action: delete) {
-        deleteLabel
-      }
+      deleteButton
     }
   }
 
@@ -179,12 +168,8 @@ private struct PasskeyRow: View {
     }
   }
 
-  private var deleteLabel: some View {
-    Label {
-      Text("Delete", tableName: "Account")
-    } icon: {
-      Image(systemName: "trash")
-    }
+  private var deleteButton: some View {
+    RowDeleteButton(title: Text("Delete", tableName: "Account"), action: delete)
   }
 }
 

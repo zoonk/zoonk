@@ -1410,28 +1410,6 @@ private final class RequestGate<Value: Sendable> {
 }
 
 @MainActor
-extension AccountAPIClient {
-  func signInWithApple(_ credentials: AppleSignInCredentials, guestToken: String?) async throws
-    -> String
-  {
-    throw AccountAPIError.invalidResponse
-  }
-
-  func signInWithGoogle(idToken: String, guestToken: String?) async throws -> String {
-    throw AccountAPIError.invalidResponse
-  }
-
-  func getUsernameSuggestion(token: String) async throws -> String? {
-    throw AccountAPIError.invalidResponse
-  }
-
-  func isUsernameAvailable(_ username: String) async throws -> Bool {
-    throw AccountAPIError.invalidResponse
-  }
-
-}
-
-@MainActor
 private final class PasskeySigningSpy: PasskeyPrompting {
   let canCreate = true
   let deviceName = "iPhone"

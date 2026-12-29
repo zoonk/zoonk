@@ -61,27 +61,26 @@ struct PasskeysAPI: PasskeysAPIClient {
 
   private func startAdding(proof: PasskeyProof?, token: String) async throws -> PasskeyAnswer {
     try await clients.perform(token: token) { client in
-      switch try await client.createPasskeyAttempt(body: .json(.init(proof))) {
-      case .ok(let response):
-        let answer = try response.body.json
+      let answer = try await client.createPasskeyAttempt(body: .json(.init(proof)))
 
-        if let confirmation = answer.confirmation?.value1 {
+      switch answer {
+      case .ok(let response):
+        let started = try response.body.json
+
+        if let confirmation = started.confirmation?.value1 {
           return .proofNeeded(PasskeyConfirmation(confirmation))
         }
 
-        guard let attempt = answer.attempt?.value1 else {
+        guard let attempt = started.attempt?.value1 else {
           throw APIError.unavailable
         }
 
         return .attempt(PasskeyAttempt(attempt))
-      case .badRequest(let response):
-        return try refusal(response.body.json)
-      case .forbidden(let response):
-        return try refusal(response.body.json)
       case .unauthorized:
         throw APIError.unauthorized
       default:
-        throw APIError.unavailable
+        return try refusal(
+          (try? answer.badRequest.body.json) ?? (try? answer.forbidden.body.json))
       }
     }
   }
@@ -90,35 +89,35 @@ struct PasskeysAPI: PasskeysAPIClient {
     -> PasskeyAnswer
   {
     try await clients.perform(token: token) { client in
-      switch try await client.deletePasskey(
+      let answer = try await client.deletePasskey(
         path: .init(passkeyId: id), body: .json(.init(proof)))
-      {
+
+      switch answer {
       case .ok(let response):
         return try response.body.json.confirmation.map {
           .proofNeeded(PasskeyConfirmation($0.value1))
         } ?? .deleted
       case .notFound:
         return .deleted
-      case .badRequest(let response):
-        return try refusal(response.body.json)
-      case .forbidden(let response):
-        return try refusal(response.body.json)
       case .unauthorized:
         throw APIError.unauthorized
       default:
-        throw APIError.unavailable
+        return try refusal(
+          (try? answer.badRequest.body.json) ?? (try? answer.forbidden.body.json))
       }
     }
   }
 }
 
 @Sendable
-private func refusal(_ payload: Components.Schemas._Error) throws -> PasskeyAnswer {
-  if payload.error.code == "PASSKEY_CONFIRMATION_REQUIRED" {
+private func refusal(_ payload: Components.Schemas._Error?) throws -> PasskeyAnswer {
+  let code = payload?.error.code ?? ""
+
+  if code == "PASSKEY_CONFIRMATION_REQUIRED" {
     return .unproved
   }
 
-  switch EmailCodeRefusal(rawValue: payload.error.code) {
+  switch EmailCodeRefusal(rawValue: code) {
   case .expired: return .codeRefused(.expiredCode)
   case .invalid: return .codeRefused(.invalidCode)
   case .locked: return .codeRefused(.lockedCode)

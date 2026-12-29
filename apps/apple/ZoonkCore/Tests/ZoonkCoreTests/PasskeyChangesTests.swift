@@ -229,27 +229,4 @@ private final class AccountAPIStub: AccountAPIClient, @unchecked Sendable {
   }
   func signInWithEmailCode(email: String, code: String, guestToken: String?) async throws -> String
   { "other" }
-  func deleteAccount(
-    token: String, appleCredentials: AppleSignInCredentials?,
-    emailCredentials: EmailReauthenticationCredentials?
-  ) async throws -> AccountDeletionResponse { throw AccountAPIError.invalidResponse }
-  func signInWithApple(_ credentials: AppleSignInCredentials, guestToken: String?) async throws
-    -> String
-  { throw AccountAPIError.invalidResponse }
-  func signInAsGuest() async throws -> String { throw AccountAPIError.invalidResponse }
-  func signInWithGoogle(idToken: String, guestToken: String?) async throws -> String {
-    throw AccountAPIError.invalidResponse
-  }
-  func signInWithPasskey(_ responseJson: String, attemptToken: String, guestToken: String?)
-    async throws -> String
-  { throw AccountAPIError.invalidResponse }
-  func signOut(token: String) async throws {}
-  func startPasskeySignIn() async throws -> PasskeyAttempt { throw AccountAPIError.invalidResponse }
-  func synchronizeAppleSubscription(token: String, signedTransaction: String) async throws
-    -> AppleSubscriptionSynchronization
-  { throw AccountAPIError.invalidResponse }
-  func updateProfile(token: String, name: String?, username: String?) async throws -> CurrentAccount
-  { throw AccountAPIError.invalidResponse }
-  func getUsernameSuggestion(token: String) async throws -> String? { nil }
-  func isUsernameAvailable(_ username: String) async throws -> Bool { false }
 }

@@ -29,35 +29,25 @@ struct TextItemRow: View {
           }
         }
 
-        Button(action: edit) {
-          Label {
-            Text(
-              "Edit", tableName: "Settings",
-              comment: "Corrects one of the learner's own sentences, such as a remembered fact")
-          } icon: {
-            Image(systemName: "pencil")
-          }
-        }
+        RowEditButton(
+          title: Text(
+            "Edit", tableName: "Settings",
+            comment: "Corrects one of the learner's own sentences, such as a remembered fact"),
+          action: edit)
 
-        Button(role: .destructive, action: delete) {
-          deleteLabel
-        }
+        deleteButton
       }
     }
     .swipeActions {
-      Button(role: .destructive, action: delete) {
-        deleteLabel
-      }
+      deleteButton
     }
   }
 
-  private var deleteLabel: some View {
-    Label {
-      Text(
+  private var deleteButton: some View {
+    RowDeleteButton(
+      title: Text(
         "Delete", tableName: "Settings",
-        comment: "Deletes one of the learner's own sentences, such as a remembered fact")
-    } icon: {
-      Image(systemName: "trash")
-    }
+        comment: "Deletes one of the learner's own sentences, such as a remembered fact"),
+      action: delete)
   }
 }
