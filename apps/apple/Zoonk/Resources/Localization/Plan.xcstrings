@@ -2223,7 +2223,40 @@
     "Study the topics that count most" : {},
     "Take your first mock exam" : {},
     "Topics studied" : {},
-    "Topics you already knew" : {}
+    "Topics you already knew" : {},
+    "An easier round on “%@” comes first." : {
+      "comment" : "After a learner asked for easier lessons: the round over this chapter now comes before anything new. The argument is its title."
+    },
+    "An easier round on “%@” first?" : {
+      "comment" : "Asks a learner who found lessons too hard whether to go over a chapter again, only recognizing and repeating, before anything new. The argument is its title."
+    },
+    "Change what comes next?" : {
+      "comment" : "Over a list of the chapters a plan change puts first and the ones that wait"
+    },
+    "Comes later" : {
+      "comment" : "Screen reader label of a chapter a plan change puts after others"
+    },
+    "Comes next" : {
+      "comment" : "Screen reader label of a chapter a plan change puts first"
+    },
+    "Leave this for later?" : {
+      "comment" : "Over the chapters a plan change moves to later in the course"
+    },
+    "Leaves your plan" : {
+      "comment" : "Screen reader label of a chapter a plan change takes out"
+    },
+    "Take this out of your plan?" : {
+      "comment" : "Over the chapters a plan change takes out of the learner's plan"
+    },
+    "This comes later now." : {
+      "comment" : "Over the chapters a plan change moved to later in the course"
+    },
+    "This is out of your plan." : {
+      "comment" : "Over the chapters a plan change took out of the learner's plan"
+    },
+    "What comes next has changed." : {
+      "comment" : "Over a list of the chapters a plan change put first and the ones that wait"
+    }
   },
   "version" : "1.0"
 }

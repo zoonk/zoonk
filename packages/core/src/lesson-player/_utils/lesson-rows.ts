@@ -7,7 +7,7 @@ import {
   stepsPlayableBy,
 } from "../../library/lessons/lesson-versions";
 import { citedSourceSelect } from "../../library/sources/source-citation";
-import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
+import { ANSWERED_IN_PLACE } from "../../mistakes/practice-answer";
 import { type LessonPlace } from "../lesson-place-contract";
 
 export const playableStepInclude = {
@@ -165,7 +165,7 @@ export async function findOpenedVersion({
         columns: {},
         orderBy: { answeredAt: "desc" },
         where: {
-          ...NOT_MISTAKE_PRACTICE,
+          ...ANSWERED_IN_PLACE,
           answeredAt: { gte: since },
           step: { lessonId, staged: false },
           userId,

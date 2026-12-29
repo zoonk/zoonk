@@ -259,11 +259,21 @@ export function toBuildingStep({
 }): PlayableLanguageStep {
   return {
     ...toListeningStep({
-      listening: { ...listening, kind: "reading", wordBankOptions: tiles },
+      listening: {
+        ...listening,
+        kind: "reading",
+        readingPromptWords: toPlainPrompt(listening),
+        wordBankOptions: tiles,
+      },
       step,
     }),
     kind: "reading",
   };
+}
+
+/** What a line means, without the translations its words open: one would hand over the word asked for. */
+export function toPlainPrompt({ sentence }: SerializedStep): SerializedStep["readingPromptWords"] {
+  return sentence ? [{ translation: null, word: sentence.translation }] : [];
 }
 
 /** Returns null for mismatched answers and for typed/spoken answers requiring server grading. */

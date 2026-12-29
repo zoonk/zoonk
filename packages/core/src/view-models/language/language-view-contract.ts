@@ -252,19 +252,22 @@ export const languageUnitsViewSchema = z
     alphabet: z
       .object({
         canDo: z.string().nullable(),
-        lessonId: uuidSchema().meta({ description: "Open it anytime to practice the letters" }),
+        lessonId: uuidSchema().meta({
+          description:
+            "The next reading lesson of the plan, or the last one studied when none is left",
+        }),
         pending: z
           .boolean()
           .meta({
             description:
-              "The learner's sessions still open with it: not finished, not skipped, and the level test didn't show they read the script",
+              "The plan still has reading lessons to do. False for a learner who said they read the script or whose level test showed it, since their plan has none",
           }),
         title: z.string(),
       })
       .nullable()
       .meta({
         description:
-          "The alphabet lesson of a language whose script isn't Latin, once written; null otherwise",
+          "Where the learner is in the lessons that teach the language's script, which end the first chapters of a course from zero. Null when the script isn't new to them",
       }),
     goalId: uuidSchema(),
     units: z.array(

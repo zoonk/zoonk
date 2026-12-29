@@ -38,6 +38,25 @@ export async function startedStop({ goalId, stopKey }: { goalId: string; stopKey
   return { ...result, next: expectStudy(result.next) };
 }
 
+/** Starts the goal's next stop when it's played as a block of questions, and reads the block it made. */
+export async function openedNextBlock(goalId: string) {
+  const { nextKey, review } = await readNext(goalId);
+  const { opening } = await startedStop({ goalId, stopKey: nextKey ?? "" });
+
+  if (opening.kind !== "session" || !opening.blockId) {
+    throw new Error("Expected the stop to open as a block");
+  }
+
+  const ids = { blockId: opening.blockId, sessionId: opening.sessionId };
+
+  const block = foundRow(
+    await db.query.studySessionBlocks.findFirst({ where: { id: ids.blockId } }),
+  );
+
+  const { lessonQuestions = [], screens = [] } = readBlockPayload(block);
+  return { ids, lessonQuestions, nextKey, review, screens };
+}
+
 export async function skippedStop({ goalId, stopKey }: { goalId: string; stopKey: string }) {
   const result = await skipStop({ goalId, stopKey, timeZone: PATH_ZONE });
 

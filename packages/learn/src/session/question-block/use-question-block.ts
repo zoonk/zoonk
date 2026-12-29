@@ -10,9 +10,7 @@ import {
   type StudyQuestionAnswer,
 } from "../session-types";
 import {
-  type SayItSlot,
   type SentAnswer,
-  countSlots,
   createQuestionBlockState,
   questionBlockReducer,
 } from "./question-block-state";
@@ -32,21 +30,20 @@ export type QuestionBlockActions = {
 export function useQuestionBlock({
   actions,
   detail,
-  sayIt = null,
 }: {
   actions: QuestionBlockActions;
   detail: StudyBlockDetail;
-  sayIt?: SayItSlot | null;
 }) {
-  const total = countSlots(detail, sayIt);
+  const total = detail.questions.length;
 
-  const [state, dispatch] = useReducer(questionBlockReducer(total), detail, (initial) =>
-    createQuestionBlockState(initial, sayIt),
+  const [state, dispatch] = useReducer(
+    questionBlockReducer(total),
+    detail,
+    createQuestionBlockState,
   );
 
   const clock = useQuestionClock();
   const question = detail.questions[state.index] ?? null;
-  const sayingIt = sayIt?.index === state.index && state.phase.kind === "answering";
 
   const finish = useEffectEvent(async () => {
     const outcome = await actions.finish().catch(() => FAILED);
@@ -121,11 +118,13 @@ export function useQuestionBlock({
       }
     },
     retryFinish: () => dispatch({ type: "finish" }),
-    saidIt: ({ isCorrect }: { isCorrect: boolean }) => {
+    screenDone: ({ isCorrect }: { isCorrect: boolean }) => {
       clock.restart();
-      dispatch({ isCorrect, type: "saidIt" });
+
+      if (question) {
+        dispatch({ isCorrect, itemId: question.itemId, type: "screenDone" });
+      }
     },
-    sayingIt,
     state,
     submit,
     total,

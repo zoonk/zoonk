@@ -4,14 +4,14 @@ import { sizeLanguageGraph } from "./language-size";
 import { type PlanGraph } from "./plan-state";
 
 const SITUATIONS: [lessons: number, band: CourseLevel][] = [
-  [10, "beginner"],
-  [12, "beginner"],
-  [13, "beginner"],
-  [14, "intermediate"],
-  [15, "intermediate"],
-  [16, "intermediate"],
-  [17, "advanced"],
-  [18, "advanced"],
+  [5, "beginner"],
+  [3, "beginner"],
+  [6, "beginner"],
+  [4, "intermediate"],
+  [8, "intermediate"],
+  [5, "intermediate"],
+  [7, "advanced"],
+  [8, "advanced"],
 ];
 
 const GRAPH: PlanGraph = {
@@ -60,21 +60,20 @@ describe(sizeLanguageGraph, () => {
     expect(lessonsOf(size({ aim: "C1", level: "none" }).planned)).toStrictEqual(lessonsOf(GRAPH));
   });
 
-  it("shrinks a band to a narrow gap's hours, and sizes it from the graph again for a higher aim", () => {
+  it("caps a situation an older graph gave weeks of lessons, but not a course's own chapter", () => {
     const wideGraph = {
       ...GRAPH,
-      skills: GRAPH.skills.map((skill) => ({ ...skill, lessons: skill.lessons * 20 })),
+      skills: GRAPH.skills.map((skill, index) => ({
+        ...skill,
+        lessons: 25,
+        ...(index === 0 && { outlined: true }),
+      })),
     };
 
-    const narrow = size({ aim: "B1", graph: wideGraph, level: "A2+" });
-    const intermediate = narrow.planned.skills.map((skill) => skill.lessons);
-
-    expect(intermediate.reduce((sum, lessons) => sum + lessons, 0)).toBe(694);
-    expect(intermediate).toStrictEqual([216, 231, 247]);
-
-    const raised = size({ aim: "B2", graph: narrow.graph, level: "A2+" });
-
-    expect(lessonsOf(raised.planned)).toStrictEqual({ s4: 280, s5: 300, s6: 320 });
-    expect(raised.graph.skills.every((skill) => skill.graphLessons === undefined)).toBe(true);
+    expect(lessonsOf(size({ aim: "A2", graph: wideGraph, level: "none" }).planned)).toStrictEqual({
+      s1: 25,
+      s2: 8,
+      s3: 8,
+    });
   });
 });

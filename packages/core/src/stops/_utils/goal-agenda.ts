@@ -17,6 +17,7 @@ import { findShownLesson, loadBlockTitle } from "./block-title";
 import { type CurrentBlock, findCurrentBlock, findFollowingBlock } from "./current-block";
 import { loadDailyMistakes } from "./daily-mistakes";
 import { type DailyReview } from "./daily-review";
+import { isEasyRoundKey } from "./easy-round";
 import { type PathFacts, type ReadBlueprint, type StopClient, loadPathFacts } from "./path-facts";
 import { loadReturningLesson } from "./returning-lesson";
 import { loadDayReview, placeReview } from "./review-stop";
@@ -106,7 +107,8 @@ type PathAgenda =
     };
 
 /**
- * What's under way goes on first; otherwise the mock the learner dated, then the day's
+ * What's under way goes on first, except that a learner who asked for an easier round has just said
+ * the open lesson is too hard, so the round comes before it; otherwise the mock the learner dated, then the day's
  * mistakes, then its Review once it's due, before the rest.
  */
 function pickNextKey({
@@ -125,8 +127,11 @@ function pickNextKey({
   const shown = [datedMock, mistakes, ...stops, review].filter((stop) => stop !== null);
   const active = shown.find((stop) => stop.status === "active");
   const due = [datedMock, mistakes, review?.status === "todo" ? review : null];
+  const easier = review && isEasyRoundKey(review.key) ? review : null;
 
-  return (active ?? due.find((stop) => stop !== null))?.key ?? stops[nextIndex]?.key ?? null;
+  return (
+    (easier ?? active ?? due.find((stop) => stop !== null))?.key ?? stops[nextIndex]?.key ?? null
+  );
 }
 
 export async function loadPathAgenda(context: NextContext): Promise<PathAgenda> {

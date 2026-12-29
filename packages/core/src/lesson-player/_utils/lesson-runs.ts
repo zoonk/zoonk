@@ -11,7 +11,7 @@ import {
 import { getString } from "@zoonk/utils/json";
 import { LESSON_PROGRESS_WINDOW_MS, stepsOfVersion } from "../../library/lessons/lesson-versions";
 import { CAPSULE_LEDGER_KIND } from "../../milestones/award-milestones";
-import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
+import { ANSWERED_IN_PLACE } from "../../mistakes/practice-answer";
 
 export const LESSON_RUN_KINDS = ["lesson", "review"] as const satisfies LearningEvent["kind"][];
 
@@ -29,30 +29,38 @@ export function getRunStudySessionId(run: Pick<LearningEvent, "contentIds">): st
   return getString(run.contentIds, "studySessionId");
 }
 
+type OwnRun = {
+  client?: TransactionClient;
+  organizationId?: string;
+  runId: string;
+  userId: string;
+};
+
 /** Returns null for another learner's run or a run of another lesson. */
 export async function findLessonRun({
-  client = db,
-  organizationId,
   lessonId,
-  runId,
-  userId,
-}: {
-  lessonId: string;
-  runId: string;
-  organizationId?: string;
-  userId: string;
-  client?: TransactionClient;
-}): Promise<LearningEvent | null> {
+  ...own
+}: OwnRun & { lessonId: string }): Promise<LearningEvent | null> {
+  const run = await findOwnRun(own);
+  return run && getRunLessonId(run) === lessonId ? run : null;
+}
+
+/** The run a screen of another lesson came back in, and the lesson it plays. */
+export async function findOpenedRun(
+  own: OwnRun,
+): Promise<{ lessonId: string; run: LearningEvent } | null> {
+  const run = await findOwnRun(own);
+  const lessonId = run && getRunLessonId(run);
+  return lessonId ? { lessonId, run } : null;
+}
+
+async function findOwnRun({ client = db, organizationId, runId, userId }: OwnRun) {
   const run = await client.query.learningEvents.findFirst({
     where: { id: runId, kind: { in: [...LESSON_RUN_KINDS] }, userId },
   });
 
-  if (!run || getRunLessonId(run) !== lessonId) {
-    return null;
-  }
-
-  if (!organizationId) {
-    return run;
+  if (!run || !organizationId) {
+    return run ?? null;
   }
 
   const goal =
@@ -112,7 +120,7 @@ export async function hasAnswerSince(
   const later = await transaction.query.attempts.findFirst({
     columns: { id: true },
     where: {
-      ...NOT_MISTAKE_PRACTICE,
+      ...ANSWERED_IN_PLACE,
       answeredAt: { gt: since },
       stepId,
       userId,
@@ -316,7 +324,7 @@ export async function loadProgressAnswers({
     },
     orderBy: { answeredAt: "asc" },
     where: {
-      ...NOT_MISTAKE_PRACTICE,
+      ...ANSWERED_IN_PLACE,
       answeredAt: { gte: since },
       step: { lessonId, ...stepsOfVersion(version) },
       userId,

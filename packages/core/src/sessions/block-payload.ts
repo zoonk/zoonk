@@ -5,7 +5,6 @@ import { reportFailure } from "@zoonk/utils/logger";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { writingBlockSchema, writingPacingSchema } from "../exams/essays/writing-contract";
-import { type PlayableSpokenAnswerStep } from "../lesson-player/playable-lesson";
 import { playFieldsSchema } from "../library/instruments/play-contract";
 import { brainPowerRewardSchema } from "../milestones/milestone-reward";
 import { MISTAKE_DRILL_KINDS } from "../mistakes/mistake-drills";
@@ -83,21 +82,18 @@ const checkpointSchema = z.object({
   written: z.literal(true).optional(),
 });
 
-export type SayItLesson = Omit<MistakeLessonReplay, "step"> & { step: PlayableSpokenAnswerStep };
+/** A lesson's own screen, whole, so a block already open keeps it when its lesson is written again. */
+const screenLessonSchema = z.custom<MistakeLessonReplay>(
+  (value) => isJsonObject(value) && typeof value.lessonId === "string" && isJsonObject(value.step),
+);
 
-function isSpokenLesson(value: unknown): boolean {
-  return isJsonObject(value) && isJsonObject(value.step) && value.step.kind === "spokenAnswer";
-}
-
-const sayItLessonSchema = z.custom<SayItLesson>(isSpokenLesson);
-
-const sayItSchema = z.object({
-  attemptId: uuidSchema().optional(),
-  lesson: z.json().refine(isSpokenLesson),
-  /** The questions it takes the place of; they stay in the block, so apps that can't show it ask them. */
-  replacesItemIds: z.array(z.string()).min(1),
-  skillId: z.string(),
-  source: z.enum(["missed", "due"]),
+const blockScreenSchema = z.object({
+  /** A line to say that's built from tiles instead, as an easier way to come up with it. */
+  builds: z.literal(true).optional(),
+  /** The question it takes the place of, whose answer it is. Apps that can't show it ask that. */
+  itemId: uuidSchema(),
+  lesson: screenLessonSchema,
+  skillId: uuidSchema().nullable(),
 });
 
 /** A story the release before this one saved as it was switched off reads as none, so its block still opens. */
@@ -127,6 +123,8 @@ const blockPayloadSchema = z.object({
   /** The goal's one Review of its local day: mistakes first, then the claims to confirm, then the skills due. */
   daily: z.literal(true).optional(),
   drills: z.array(drillSchema).default([]),
+  /** The easy round the learner asked for (`PlanSettings.easyRound`): one block each, done or skipped. */
+  easyRoundId: z.string().optional(),
   /** Extra study earns capped Brain Power. */
   extra: z.boolean().default(false),
   /** Stands in for a missing mock as preparation's test in real conditions. */
@@ -164,7 +162,7 @@ const blockPayloadSchema = z.object({
   /** A short lesson before a boss rematch, on the skills the lost duel missed. */
   reinforcement: z.boolean().default(false),
   returning: returningLessonSchema.nullable().default(null),
-  sayIt: sayItSchema.optional(),
+  screens: z.array(blockScreenSchema).optional(),
   separatesMatches: z.literal(true).optional(),
   settledBySkip: z.literal(true).optional(),
   /** Lays out its questions' options in an order of its own. Unset on blocks made before that, whose answers point into the stored order. */
@@ -212,7 +210,7 @@ export type WordBoard = NonNullable<BlockPayload["wordBoard"]>;
 export type LessonQuestion = z.infer<typeof lessonQuestionSchema>;
 export type BlockCapsule = z.infer<typeof capsuleSchema>;
 export type BlockCheckpoint = z.infer<typeof checkpointSchema>;
-export type BlockSayIt = z.infer<typeof sayItSchema>;
+export type BlockScreen = z.infer<typeof blockScreenSchema>;
 
 export function isCallCheckpoint({
   checkpoint,
@@ -290,11 +288,6 @@ export function readBlockPayload(
   }
 
   return parsed.data;
-}
-
-/** Only core writes a say-it, always from a `SayItLesson`. */
-export function readSayItLesson(sayIt: BlockSayIt): SayItLesson {
-  return sayItLessonSchema.parse(sayIt.lesson);
 }
 
 /** In the order the block asks them: the day's Review leads with the learner's mistakes. */

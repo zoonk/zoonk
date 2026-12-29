@@ -1,4 +1,5 @@
 import { chunk } from "@zoonk/utils/chunk";
+import { type ChapterMoves, moveChapters } from "./chapter-moves";
 import { type ChapterLesson, type ChapterOrder, chapterKey } from "./chapter-turns";
 import { type CutPathStage, type LessonBlock, isReached, keepStages } from "./keep-stages";
 import { type Slice, lessonBlocks, runsOf } from "./lesson-blocks";
@@ -149,6 +150,8 @@ type StageInput<Item> = {
   prerequisites: ReadonlyMap<string, readonly string[]>;
   order: ChapterOrder;
   maxStage?: number;
+  /** The chapters the learner moved, which wait for nothing they build on. */
+  chapterMoves?: ChapterMoves;
   studiedSkillIds?: ReadonlySet<string>;
 };
 
@@ -219,6 +222,7 @@ function orderFromFirst<Item extends ChapterLesson>({
 }
 
 function buildStages<Item extends ChapterLesson>({
+  chapterMoves,
   items,
   oneStage = false,
   openingKey,
@@ -232,14 +236,12 @@ function buildStages<Item extends ChapterLesson>({
   );
 
   const first = items.find((item) => item.key === openingKey);
+  const ordering = { order, prerequisites, studiedSkillIds };
 
-  const ordered = orderFromFirst({
-    first,
-    items,
-    order,
-    prerequisites,
-    saved: { fixed, stops: saved },
-    studiedSkillIds,
+  const { ahead, items: ordered } = moveChapters({
+    chapterMoves,
+    items: orderFromFirst({ ...ordering, first, items, saved: { fixed, stops: saved } }),
+    started: new Set(saved.flatMap((stop) => (stop.started ? [stop.key] : []))),
   });
 
   if (oneStage) {
@@ -255,10 +257,11 @@ function buildStages<Item extends ChapterLesson>({
   const sliced = levels(ordered).flatMap((level) => lessonBlocks(level).flat());
 
   const sections = keepStages({
+    ahead,
     fixed,
     items: sliced,
     most: BLOCKS_PER_STAGE + 1,
-    opening: first?.key ?? null,
+    opening: ahead.size > 0 ? null : (first?.key ?? null),
     prerequisites,
     saved,
     studiedSkillIds,
@@ -302,6 +305,7 @@ function getCloserKind({
 }
 
 export function cutPathStages<Item extends ChapterLesson>({
+  chapterMoves,
   items,
   oneStage,
   openingKey,
@@ -321,6 +325,7 @@ export function cutPathStages<Item extends ChapterLesson>({
   }
 
   const stages = buildStages({
+    chapterMoves,
     items,
     oneStage,
     openingKey,

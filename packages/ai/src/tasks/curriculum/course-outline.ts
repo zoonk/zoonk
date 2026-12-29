@@ -1,6 +1,5 @@
 import "server-only";
 import { Output, streamText } from "ai";
-import { z } from "zod";
 import { formatUntrustedInput } from "../../evaluate/untrusted-input";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { streamTaskGeneration } from "../../provenance/run-task-generation";
@@ -15,7 +14,7 @@ import { selectPromptVariants } from "../_utils/prompt-variants";
 import { runObjectTask } from "../_utils/run-object-task";
 import { getVerbForm } from "../_utils/verb-form";
 import { type CourseLevel } from "./_utils/course-levels";
-import { chapterSchema } from "./_utils/course-outline-schema";
+import { teachesSituations, toOutlineSchema, toReadingChapters } from "./_utils/language-outline";
 import { type CourseOutline, normalizeCourseOutline } from "./_utils/normalize-course-outline";
 import {
   type MixedAreaChapter,
@@ -31,6 +30,7 @@ import {
 } from "./_utils/outline-skill-lines";
 import { readStreamedChapter } from "./_utils/streamed-chapter";
 import template from "./course-outline.prompt.md";
+import { withLanguageCourseRules } from "./language-course-rules";
 
 /**
  * Shared courses are reused, so coverage is worth paying for: in its eval, Terra covered every
@@ -41,8 +41,6 @@ import template from "./course-outline.prompt.md";
 const defaultModel = "openai/gpt-6.1-terra";
 const fallbackModels = ["openai/gpt-6-luna", "anthropic/claude-haiku-5.5"] as const;
 
-const schema = z.object({ chapters: z.array(chapterSchema) });
-
 export type CourseOutlineParams = {
   practitioner?: boolean;
   language: string;
@@ -52,6 +50,8 @@ export type CourseOutlineParams = {
   targetLanguage?: string | null;
   courseTitle: string;
   level: CourseLevel;
+  /** How many chapters of the band are already written, whose reading lessons these go on from. */
+  chaptersBefore?: number;
   requiredSkills?: RequiredSkill[];
   extendSkills?: ExtendSkill[];
   otherLevelChapters?: string[];
@@ -89,10 +89,11 @@ function toPromptVariants(params: CourseOutlineParams) {
 
   return {
     areas: toSkillAreas(params).length > 0,
+    examLanguage: Boolean(params.targetLanguage) && !teachesSituations(params),
     examSkills: exams || withoutTools,
     exams,
     extend: Boolean(params.extendSkills?.length),
-    languageCourse: Boolean(params.targetLanguage),
+    languageCourse: teachesSituations(params),
     material: Boolean(params.material),
     practitioner: Boolean(params.practitioner),
     product: Boolean(params.product),
@@ -102,12 +103,19 @@ function toPromptVariants(params: CourseOutlineParams) {
 }
 
 function buildSystemPrompt(params: CourseOutlineParams, redraft = false): string {
+  const rules = withLanguageCourseRules({
+    levels: [params.level],
+    readingChapters: toReadingChapters(params),
+    template,
+    writes: "outline",
+  });
+
   return fillPromptLanguages({
     learnerLanguage: params.language,
     targetLanguage: params.targetLanguage ?? undefined,
     template: selectPromptVariants({
-      template,
-      variants: { ...toPromptVariants(params), redraft },
+      template: rules.template,
+      variants: { ...rules.variants, ...toPromptVariants(params), redraft },
     }),
   });
 }
@@ -184,7 +192,7 @@ async function draftOutline({
     libraryInput: true,
     model,
     reasoning,
-    schema,
+    schema: toOutlineSchema(params),
     serviceTier,
     systemPrompt,
     task: "course-outline",
@@ -195,6 +203,7 @@ async function draftOutline({
   const data: CourseOutline = normalizeCourseOutline({
     level: params.level,
     raw: result.output,
+    readingChapters: toReadingChapters(params),
     requiredSkillKeys: toRequiredSkillKeys(params),
     skillAreas,
   });
@@ -246,6 +255,7 @@ export async function streamCourseOutline<T>({
   const systemPrompt = buildSystemPrompt(params);
   const userPrompt = buildUserPrompt(params);
   const requiredSkillKeys = toRequiredSkillKeys(params);
+  const readingChapters = toReadingChapters(params);
   const skillAreas = toSkillAreas(params);
   const earlyChapter = Promise.withResolvers<Omit<StreamedChapter, "provenance"> | null>();
 
@@ -257,7 +267,7 @@ export async function streamCourseOutline<T>({
         experimental_transform: pieceForEachObject,
         instructions: systemPrompt,
         model,
-        output: Output.object({ schema }),
+        output: Output.object({ schema: toOutlineSchema(params) }),
         prompt: userPrompt,
         providerOptions: buildProviderOptions({ fallbackModels, model, serviceTier, useFallback }),
         reasoning,
@@ -281,7 +291,9 @@ export async function streamCourseOutline<T>({
         chapters: partial.chapters,
         isWanted: isEarlyChapter,
         level: params.level,
+        readingChapters,
         requiredSkillKeys,
+        scene: teachesSituations(params),
         skillAreas,
       });
 
@@ -298,6 +310,7 @@ export async function streamCourseOutline<T>({
       data: normalizeCourseOutline({
         level: params.level,
         raw: output,
+        readingChapters,
         requiredSkillKeys,
         skillAreas,
       }),

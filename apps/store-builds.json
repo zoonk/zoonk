@@ -221,6 +221,92 @@
         ]
       },
       "why": "Only StepSolver reads it, a deleted lesson tool no lesson has any more, and both apps read a missing one as no picks."
+    },
+    {
+      "builds": [
+        "ios-v2.16.1",
+        "ios-v2.16.0",
+        "ios-v2.14.0",
+        "ios-v2.13.0",
+        "android-v2.16.1",
+        "android-v2.16.0",
+        "android-v2.13.0"
+      ],
+      "changes": {
+        "PathPlanOperationOutput kind=moveChapters": [
+          "GET /chapters/{chapterId}/questions",
+          "POST /chapters/{chapterId}/questions",
+          "GET /goals/{goalId}/buddy/conversations/{conversationId}/questions",
+          "POST /goals/{goalId}/buddy/conversations/{conversationId}/questions",
+          "GET /goals/{goalId}/placement",
+          "POST /goals/{goalId}/placement/answers",
+          "POST /goals/{goalId}/placement/completion",
+          "POST /goals/{goalId}/placement/sittings",
+          "GET /goals/{goalId}/plan",
+          "POST /goals/{goalId}/plan/changes",
+          "POST /goals/{goalId}/plan/changes/{changeId}",
+          "POST /goals/{goalId}/plan/exam-choices",
+          "POST /goals/{goalId}/plan/own-level",
+          "GET /goals/{goalId}/subjects/{subjectKey}/questions",
+          "POST /goals/{goalId}/subjects/{subjectKey}/questions",
+          "GET /items/{itemId}/questions",
+          "POST /items/{itemId}/questions",
+          "GET /language-conversations/{conversationId}/questions",
+          "POST /language-conversations/{conversationId}/questions",
+          "GET /lessons/{lessonId}/questions",
+          "POST /lessons/{lessonId}/questions",
+          "GET /mocks/{blockId}/questions",
+          "POST /mocks/{blockId}/questions",
+          "GET /questions/{questionId}"
+        ],
+        "PathPlanOperationOutput kind=addEasyRound": [
+          "GET /chapters/{chapterId}/questions",
+          "POST /chapters/{chapterId}/questions",
+          "GET /goals/{goalId}/buddy/conversations/{conversationId}/questions",
+          "POST /goals/{goalId}/buddy/conversations/{conversationId}/questions",
+          "GET /goals/{goalId}/placement",
+          "POST /goals/{goalId}/placement/answers",
+          "POST /goals/{goalId}/placement/completion",
+          "POST /goals/{goalId}/placement/sittings",
+          "GET /goals/{goalId}/plan",
+          "POST /goals/{goalId}/plan/changes",
+          "POST /goals/{goalId}/plan/changes/{changeId}",
+          "POST /goals/{goalId}/plan/exam-choices",
+          "POST /goals/{goalId}/plan/own-level",
+          "GET /goals/{goalId}/subjects/{subjectKey}/questions",
+          "POST /goals/{goalId}/subjects/{subjectKey}/questions",
+          "GET /items/{itemId}/questions",
+          "POST /items/{itemId}/questions",
+          "GET /language-conversations/{conversationId}/questions",
+          "POST /language-conversations/{conversationId}/questions",
+          "GET /lessons/{lessonId}/questions",
+          "POST /lessons/{lessonId}/questions",
+          "GET /mocks/{blockId}/questions",
+          "POST /mocks/{blockId}/questions",
+          "GET /questions/{questionId}"
+        ]
+      },
+      "why": "Both read an operation's kind with a fallback (PlanChangeWords.swift's default, PlanOp.Unknown): the card asks \"Change your plan?\" under the buddy's own words, with Change my plan, Not now and Undo working. Only a language goal's buddy proposes one."
+    },
+    {
+      "builds": [
+        "ios-v2.16.1",
+        "ios-v2.16.0",
+        "ios-v2.14.0",
+        "ios-v2.13.0",
+        "android-v2.16.1",
+        "android-v2.16.0",
+        "android-v2.13.0"
+      ],
+      "changes": {
+        "StudyBlockDetail.sayIt removed": [
+          "GET /study-sessions/{sessionId}/blocks/{blockId}"
+        ],
+        "operation removed": [
+          "POST /study-sessions/{sessionId}/blocks/{blockId}/say-it-answers"
+        ]
+      },
+      "why": "Optional, and no block has held one since #4038. Without it both apps ask every one of the block's questions, and only its screen sends the POST."
     }
   ]
 }

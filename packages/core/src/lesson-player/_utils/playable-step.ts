@@ -320,12 +320,14 @@ function toSpokenFallbacks({
 export function toPlayableSteps({
   languages,
   level,
+  metBefore = false,
   resources,
   rows,
   sameLanguage,
 }: {
   languages: LessonLanguages;
   level: CourseLevel;
+  metBefore?: boolean;
   resources: LessonPairResources;
   rows: PlayableStepRow[];
   sameLanguage: boolean;
@@ -347,6 +349,7 @@ export function toPlayableSteps({
     steps: withLinesFromMemory({
       building: toSpokenFallbacks({ ...spoken, kind: "reading" }),
       level,
+      metBefore,
       steps,
     }),
   });

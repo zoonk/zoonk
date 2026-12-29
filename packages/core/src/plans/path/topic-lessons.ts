@@ -11,7 +11,10 @@ export type SkillLessonOrders = ReadonlyMap<string, readonly string[]>;
  */
 const SPARE_LESSONS = 2;
 
-/** A language situation keeps to its size, since a level's lessons are counted by it. */
+/**
+ * A language situation is always counted, so each lesson stays with the one it was settled under;
+ * its chapter still keeps a lesson or two over its size (`countKept`).
+ */
 export function getSpareLessons(goal: { kind: string }): number {
   return goal.kind === "language" ? 0 : SPARE_LESSONS;
 }
@@ -26,6 +29,11 @@ function compareCourseOrder(a: PlannerLesson, b: PlannerLesson): number {
     (a.courseOrder?.round ?? 0) - (b.courseOrder?.round ?? 0) ||
     (a.courseOrder?.position ?? 0) - (b.courseOrder?.position ?? 0)
   );
+}
+
+/** Cutting a chapter's last lesson or two would leave its scene out, so only a longer one is cut. */
+function countKept({ lessons, written }: { lessons: number; written: number }): number {
+  return written <= lessons + SPARE_LESSONS ? Math.max(lessons, written) : lessons;
 }
 
 function listCountedSkills({
@@ -112,7 +120,17 @@ export function keepTopicLessons<Lesson extends PlannerLesson>({
     return [...lessons];
   }
 
-  const room = new Map(counted.map((skill) => [skill.skillId, skill.lessons]));
+  const written = Map.groupBy(
+    pinned.filter((lesson) => !lesson.reading && !deeper.has(lesson.lessonId)),
+    (lesson) => assigned.get(lesson.lessonId),
+  );
+
+  const room = new Map(
+    counted.map(({ lessons: size, skillId }) => [
+      skillId,
+      countKept({ lessons: size, written: written.get(skillId)?.length ?? 0 }),
+    ]),
+  );
 
   const places = new Map(
     counted.map(({ skillId }) => [
@@ -139,7 +157,7 @@ export function keepTopicLessons<Lesson extends PlannerLesson>({
         const skillId = assigned.get(lesson.lessonId) ?? "";
         const left = room.get(skillId);
 
-        if (left === undefined || deeper.has(lesson.lessonId)) {
+        if (left === undefined || lesson.reading || deeper.has(lesson.lessonId)) {
           return [];
         }
 

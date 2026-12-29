@@ -49,33 +49,48 @@ function listMetLines(steps: readonly PlayableLibraryStep[]): ReadonlySet<string
   return known;
 }
 
+/** The most words a learner says from memory. */
+const MAX_HIDDEN_WORDS = { beginner: 6, later: 8 };
+
 /**
  * A lesson from before `inView` can't say it's the course's first, so at the beginner band it only
  * hides what a newcomer can hold.
  */
-const MAX_HIDDEN_WORDS = { beginner: 4, later: 8 };
+const MAX_HIDDEN_UNMARKED = 4;
 
+/** `inView` keeps the line of a course's first lesson in view there, and never once it's finished. */
 function staysInView({
   content: { inView, targetText },
   level,
-}: Pick<PlayableSpokenAnswerStep, "content"> & { level: CourseLevel }): boolean {
+  metBefore,
+}: Pick<PlayableSpokenAnswerStep, "content"> & {
+  level: CourseLevel;
+  metBefore: boolean;
+}): boolean {
   const isBeginner = level === "beginner" || level === "overview";
-  const limit = isBeginner ? MAX_HIDDEN_WORDS.beginner : MAX_HIDDEN_WORDS.later;
+  const words = segmentWords(targetText).length;
 
-  return inView ?? segmentWords(targetText).length > limit;
+  if (metBefore) {
+    return words > (isBeginner ? MAX_HIDDEN_WORDS.beginner : MAX_HIDDEN_WORDS.later);
+  }
+
+  return inView ?? words > (isBeginner ? MAX_HIDDEN_UNMARKED : MAX_HIDDEN_WORDS.later);
 }
 
 /** A line the lesson already showed whole is said from memory: seeing it again would only be reading. */
 export function withLinesFromMemory({
   building,
   level,
+  metBefore,
   steps,
 }: {
   building: ReadonlyMap<string, SerializedStep>;
   level: CourseLevel;
+  /** The learner met every line in a lesson they finished. */
+  metBefore: boolean;
   steps: PlayableLibraryStep[];
 }): PlayableLibraryStep[] {
-  const met = listMetLines(steps);
+  const met = metBefore ? new Set(steps.map((step) => step.id)) : listMetLines(steps);
 
   return steps.map((step) => {
     const tiles = building.get(step.id)?.wordBankOptions;
@@ -83,7 +98,7 @@ export function withLinesFromMemory({
     return step.kind === "spokenAnswer" &&
       tiles &&
       met.has(step.id) &&
-      !staysInView({ content: step.content, level })
+      !staysInView({ content: step.content, level, metBefore })
       ? { ...step, fromMemory: { tiles } }
       : step;
   });

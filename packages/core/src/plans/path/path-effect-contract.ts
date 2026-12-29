@@ -5,6 +5,23 @@ export const audienceMoveSchema = z.object({
   before: z.enum(["general", "practitioner"]),
 });
 
+const chaptersMovedSchema = z
+  .object({
+    next: z
+      .array(z.string())
+      .meta({ description: "The chapters the learner studies next, in order" }),
+    out: z.array(z.string()).meta({ description: "The chapters that leave the plan" }),
+    waiting: z
+      .array(z.string())
+      .meta({
+        description:
+          "The chapters that come later than they did: the one that was next, and those put off",
+      }),
+  })
+  .meta({ id: "PathChaptersMoved" });
+
+export type ChaptersMoved = z.infer<typeof chaptersMovedSchema>;
+
 export const pathEffectSchema = z
   .object({
     audience: audienceMoveSchema
@@ -12,6 +29,12 @@ export const pathEffectSchema = z
       .meta({
         description:
           "For a switch of whom lessons are written for: practitioner lessons assume the learner works in the goal's field, general ones don't. The lessons ahead are written again for `after`; finished lessons stay done. The lesson counts are unknown until they're written, so they read zero",
+      }),
+    chapters: chaptersMovedSchema
+      .optional()
+      .meta({
+        description:
+          "For a change of the chapters' order: their titles. It can move no lesson in or out, so the lesson counts read zero",
       }),
     lessonsAdded: z.int().nonnegative(),
     lessonsRemoved: z.int().nonnegative(),

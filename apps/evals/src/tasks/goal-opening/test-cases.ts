@@ -17,7 +17,8 @@ const LANGUAGE_EXPECTATIONS = `
   - The skill is a real situation the learner carries out speaking with someone, the first one of the band, worded as a can-do, and shared by every learner of the language: never a grammar point, the alphabet, pronunciation, a list of words, an introduction to the language or culture, and never the learner's own reason, job or country
   - The skill's name says what the learner does, never the language ("Greet someone and introduce yourself", never "in Czech")
   - The course is titled with the language's own name in the learner's language, with no variety, country or purpose in the title
-  - The chapter's first lesson starts on the first thing said in the situation, never on the alphabet, the sounds of the language or a survey of the chapter; every lesson is one part of the situation of 2 to 5 minutes, and no two lessons teach the same thing
+  - The chapter's first lesson starts on the first thing said in the situation, never on the alphabet, the sounds of the language or a survey of the chapter; every lesson is one part of the situation of 2 to 5 minutes, and its last, marked \`scene\`, plays the whole of it with nothing new. No two others teach the same thing
+  - Where the script is new to the learner, one lesson marked \`reading\` comes just before the scene
   - Every title, description, objective and can-do line is in the learner's language; words of the language being learned appear only as examples
   - Don't evaluate JSON formatting
 `;

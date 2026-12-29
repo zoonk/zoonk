@@ -36,6 +36,7 @@ type SpokenInput = {
   audio: Blob;
   durationMs: number;
   micStartupMs?: number;
+  runId?: string;
   stepId: string;
   studySessionId: string | null;
   usedHelp?: boolean;
@@ -49,7 +50,8 @@ type SpokenInput = {
     answerIds: string[];
     practiceDurationMs: number;
   };
-  sayItBlockId?: string;
+  /** The block one of whose questions this screen takes the place of. */
+  blockId?: string;
 };
 
 type PracticeOutcome = SpokenAnswerOutcome | { status: "stale" };
@@ -64,10 +66,11 @@ export async function requestSpokenGrade({
   audio,
   durationMs,
   micStartupMs,
+  runId,
   stepId,
   studySessionId,
   practice,
-  sayItBlockId,
+  blockId,
   usedHelp,
 }: SpokenInput): Promise<PracticeOutcome> {
   const form = new FormData();
@@ -102,8 +105,16 @@ export async function requestSpokenGrade({
     form.set("studySessionId", studySessionId);
   }
 
-  if (sayItBlockId) {
-    form.set("blockId", sayItBlockId);
+  if (usedHelp !== undefined) {
+    form.set("usedHelp", String(usedHelp));
+  }
+
+  if (runId) {
+    form.set("runId", runId);
+  }
+
+  if (blockId) {
+    form.set("blockId", blockId);
   }
 
   const response = await postFromBrowser({

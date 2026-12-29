@@ -15,6 +15,7 @@ function isUnderWay(target: Exclude<Startable, { kind: "mistakes" | "review" }>)
       return target.longTask.active !== null;
     case "turn":
       return Boolean(target.turn.blockId);
+    case "easyRound":
     case "path":
     case "returning":
       return target.active !== null;
@@ -73,5 +74,7 @@ export async function planTarget({
     return "resume";
   }
 
-  return review?.status === "todo" ? planReviewBlock(await day.readReview()) : { status: "gone" };
+  return review?.status === "todo"
+    ? planReviewBlock({ review: await day.readReview(), userId: day.goal.userId })
+    : { status: "gone" };
 }

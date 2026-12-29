@@ -5,6 +5,7 @@ import { getBlockItemIds, readBlockPayload } from "../../sessions/block-payload"
 import { getReviewKey } from "../day-keys";
 import { type GoalNext, type GoalStop } from "../goal-next-contract";
 import { buildDailyReview } from "./daily-review";
+import { buildEasyRound, findEasyRoundBlock, getEasyRoundKey, isEasyRoundOver } from "./easy-round";
 import { type NextContext } from "./goal-agenda";
 import { toReviewFields } from "./stop-view";
 
@@ -64,8 +65,36 @@ export function placeReview({
   };
 }
 
+/** The round the learner asked for when lessons felt too hard, before any other stop until it's over. */
+async function loadEasyRound({
+  client,
+  facts,
+  goal,
+}: Pick<NextContext, "client" | "facts" | "goal">): Promise<DayReview | null> {
+  const round = facts.settings.easyRound;
+
+  if (!round) {
+    return null;
+  }
+
+  const block = findEasyRoundBlock({ active: facts.active, round });
+  const fields = { key: getEasyRoundKey(round), lessonDone: true };
+
+  if (block) {
+    const questions = getBlockItemIds(block.payload).length;
+    return { ...fields, block, questions, status: "active" };
+  }
+
+  if (await isEasyRoundOver({ client, goalId: goal.id, round })) {
+    return null;
+  }
+
+  const content = await buildEasyRound({ goal, items: facts.items, round });
+  return content && { ...fields, block: null, questions: content.questions.length, status: "due" };
+}
+
 /**
- * The goal's one Review of its local day. Before it's claimed it's worked out from what's due; once
+ * The goal's one Review of its local day, or in its place the round they asked for. Before it's claimed it's worked out from what's due; once
  * started it reads from its block for the rest of the day, and a skipped one is gone.
  */
 export async function loadDayReview({
@@ -81,6 +110,12 @@ export async function loadDayReview({
   /** The open stop is a mock, an essay or a test, which the Review has no place beside. */
   longTask: boolean;
 }): Promise<DayReview | null> {
+  const easyRound = longTask ? null : await loadEasyRound({ client, facts, goal });
+
+  if (easyRound) {
+    return easyRound;
+  }
+
   const { lessonDone, record, studied } = await loadReviewDay({ client, facts, goal });
   const key = getReviewKey(toIsoDate(facts.today));
 

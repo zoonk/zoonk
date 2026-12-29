@@ -49,11 +49,12 @@ Pick the one skill a learner with this goal, purpose and level studies first: th
 {{#language}}
 Pick the first situation a learner who starts {{TARGET_LANGUAGE}} at `COURSE_LEVEL` meets: the first step of the path a good teacher would lay out, which gets them speaking with someone in their first lessons.
 
-- It's a real situation with a can-do, spoken with another person, the way the learner's whole path is written: at `beginner`, a first meeting (greeting someone, saying who you are, asking them to repeat); at `intermediate`, a conversation that goes past the basics, such as telling what happened or explaining a problem; at `advanced`, holding your own in a discussion, such as giving and defending an opinion.
 - It's where the band starts, so it builds on nothing the band teaches, and a learner at the band's first CEFR level can do all of it after its lessons.
-- Never a grammar point, the alphabet, pronunciation, a list of words, an introduction to the language or its culture, or study tips as the skill: grammar, words and sounds are taught inside the situation, as each lesson needs them.
-- Its name says what the learner does in the situation, never the language ("Greet someone and introduce yourself", never "…in Czech"): the course already says which language it is.
+- It's spoken with another person.{{#beginner}} At `beginner`, it's always the first meeting described below.{{/beginner}}{{#intermediate}} At `intermediate`, it goes one step past the basics, such as telling what happened or explaining a problem.{{/intermediate}}{{#advanced}} At `advanced`, the learner holds their own in it, such as giving an opinion and defending it.{{/advanced}}
+- Its name says what the learner does, never the language ("Meet someone for the first time", never "…in Czech"): the course already says which language it is.
 - `GOAL` and `CONTEXT` may name why the learner wants the language. The first situation is still the band's first, shared by every learner of the language at this band, so it never names the learner's reason, job or country.
+
+{{LANGUAGE_COURSE_RULES}}
 
 {{/language}}
 For `skill`:
@@ -98,13 +99,13 @@ For `skill`:
 - `lessons`: 4 to 8 lessons in study order, each relying only on earlier lessons and {{^practitioner}}everyday life{{/practitioner}}{{#practitioner}}the learner's training in the field{{/practitioner}}. Every lesson teaches one idea in about 3 minutes (2 to 5), and each teaches something the others don't. {{#field}}The first lesson starts on the subject's basic object itself, what it is and what defines it, through a concrete case (in a subject the learner does, making one and seeing it work), never with an idea it rests on, an introduction or a survey of what the chapter covers.{{/field}}{{#bounded}}The first lesson starts on what `GOAL` asks, through a concrete case, never with an idea it rests on, an introduction or a survey of what the chapter covers. {{^practitioner}}Every later lesson keeps working on it in a new case, such as another thing the condition changes or another place the term shows up, never the subject's general version of the topic.{{/practitioner}}{{#practitioner}}The lessons follow that case from start to finish, one step of the decision each, never the subject's general version of the topic.{{/practitioner}} An idea a lesson rests on is explained inside it, in plain words and well enough to use, not only named.{{/bounded}}
 {{/learn}}
 {{#language}}
-- `lessons`: 4 to 6 lessons in the order the situation happens, each relying only on earlier lessons. Every lesson teaches one small part of it in about 3 minutes (2 to 5), with the phrases it needs and the one point of grammar or sound those phrases call for, and each teaches something the others don't. The first lesson starts on the first thing said in the situation (at `beginner`, saying hello), never on the alphabet, the sounds of the language or a survey of what the chapter covers: sounds and spelling are taught inside the lessons that use them. The situations happen where {{TARGET_LANGUAGE}} is spoken.
+- `lessons`: {{#beginner}}the first 4 lessons of the first meeting, in their order{{/beginner}}{{#above}}3 to 7 lessons in the order the situation happens{{/above}}, which the `scene` then closes. Each relies only on earlier lessons, teaches one small part in about 3 minutes (2 to 5) and teaches something the others don't. The first lesson starts on the first thing said in the situation, never on a survey of what the chapter covers.
 {{/language}}
 
 For each lesson:
 
-- `title`: the canonical, searchable name of its topic, the way a serious learner would search for it.{{#language}} For a language, the part of the situation it teaches, such as "Greetings and farewells" or "Saying where you're from".{{/language}}
-- `description`: one plain sentence on what the lesson covers and why it's useful. Don't start with "Introduces", "Presents", "Explains" or "Covers".{{#language}} Say what the learner does in the situation without naming words or phrases of {{TARGET_LANGUAGE}}: they can't read them yet, and the lesson's own are chosen when it's written.{{/language}}
+- `title`: {{#learn}}the canonical, searchable name of its topic, the way a serious learner would search for it.{{/learn}}{{#language}}what people say or do in this part of the situation, in a few words.{{/language}}
+- `description`: one plain sentence on what the lesson covers and why it's useful. Don't start with "Introduces", "Presents", "Explains" or "Covers".
 - `canDo`: what the learner can do afterwards, a short action worded in `VERB_FORM`, up to 12 words.
 - `estimatedMinutes`: 2 to 5.
 - `skills`: the 1 to 3 skills the lesson teaches, each an action worded in `VERB_FORM`, up to 8 words, named generically.
@@ -122,5 +123,5 @@ For each lesson:
 Before answering, verify that the skill is the right first step for this goal at this level and builds on nothing the path teaches, the course has a catalog title, {{#field}}the skill teaches the subject's basic objects rather than assuming them, the chapter tags the first skill and its first lesson starts on the basic object itself{{/field}}{{#bounded}}the skill is what `GOAL` asks rather than the subject around it{{#practitioner}}, worked through whole in one straightforward case{{/practitioner}}, the chapter tags the first skill and its first lesson starts on the ask itself{{/bounded}}, not on an idea it rests on, and no lesson is filler or repeats another.
 {{/learn}}
 {{#language}}
-Before answering, verify that the skill is a real situation spoken with someone and the first of `COURSE_LEVEL`, at `COURSE_LEVEL`, the course is titled with the language's own name, the chapter tags the skill, its first lesson starts on the first thing said in the situation, and no lesson is a list of words, the alphabet or sounds alone, filler or a repeat of another.
+Before answering, verify that the skill is a real situation spoken with someone and the first of `COURSE_LEVEL`, at `COURSE_LEVEL`, the course is titled with the language's own name, the chapter tags the skill, {{#beginner}}its lessons and `scene` are the 5 of the first meeting in their order{{/beginner}}{{#above}}its first lesson starts on the first thing said in the situation and its `scene` plays it whole{{/above}}, and no lesson is a list of words, grammar, the alphabet or sounds, filler or a repeat of another.
 {{/language}}

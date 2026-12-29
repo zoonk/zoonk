@@ -10,12 +10,19 @@ export function hasSavedPath(inputsKey: string | null): boolean {
   return inputsKey?.startsWith("stages:") ?? false;
 }
 
-type EffectItem = Pick<BuiltPath["items"][number], "key" | "lessonId" | "lessons" | "skillId">;
+type EffectItem = Pick<
+  BuiltPath["items"][number],
+  "key" | "lessonId" | "lessons" | "skillId" | "status"
+>;
 
-/** A topic not outlined yet counts once, however many slices the path cuts it into. */
+/**
+ * A topic not outlined yet counts once, however many slices the path cuts it into. A lesson left
+ * out isn't in the plan, though its row stays to be added back.
+ */
 function sizeLessons(items: readonly EffectItem[]) {
-  const groups = Map.groupBy(items, (item) =>
-    item.lessonId ? item.key : (item.skillId ?? item.key),
+  const groups = Map.groupBy(
+    items.filter((item) => item.status !== "skipped"),
+    (item) => (item.lessonId ? item.key : (item.skillId ?? item.key)),
   );
 
   return new Map(
@@ -101,12 +108,14 @@ export function pathInputsKey({
 
 export async function computePath({
   context,
+  movingSkillIds,
   now = new Date(),
   preview,
   relearnSkillIds,
   state = context.state,
 }: {
   context: PathContext;
+  movingSkillIds?: ReadonlySet<string>;
   now?: Date;
   /** A change's preview, which counts the quick lessons its save creates before they exist. */
   preview?: boolean;
@@ -115,6 +124,7 @@ export async function computePath({
 }) {
   const loaded = await loadPathInputs({
     context,
+    movingSkillIds,
     now,
     quickLessonStandIns: preview,
     relearnSkillIds,

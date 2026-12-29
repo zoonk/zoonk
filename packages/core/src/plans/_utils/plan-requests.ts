@@ -10,6 +10,7 @@ import { loadPaperDays } from "../../stops/_utils/long-task-size";
 import { isPathOperation } from "../path/path-operations";
 import { type PlanOperation, anyPlanOperationSchema } from "../plan-contract";
 import { type OpenDeepening, type PlanEditLesson, type PlannedTopic } from "./deepen-request";
+import { findLanguageResolver } from "./language-requests";
 import { type PlanContext } from "./plan-context";
 import { toPlanEditInput } from "./plan-edit-input";
 import {
@@ -153,7 +154,12 @@ async function resolveWords({
 }
 
 function resolveSetting(facts: Facts, request: PlanChangeRequest): Promise<Resolved> | Resolved {
-  return (findSettingResolver(request.kind) ?? resolveTyped)(facts, request);
+  const resolve =
+    findSettingResolver(request.kind) ??
+    findLanguageResolver({ goalKind: facts.context.goal.kind, kind: request.kind }) ??
+    resolveTyped;
+
+  return resolve(facts, request);
 }
 
 const MAX_WORDS_CHANGES = 3;
@@ -282,11 +288,13 @@ export async function resolvePlanRequests({
       return { kind: request.kind, result: resolved.reason };
     }
 
+    const leftOut = words?.leftOut ?? resolved.leftOut ?? [];
+
     return {
       ...(resolved.dates && { dates: resolved.dates }),
       ...(resolved.datesLeftOut && { datesLeftOut: resolved.datesLeftOut }),
       kind: request.kind,
-      ...(words?.leftOut.length && { leftOut: words.leftOut }),
+      ...(leftOut.length > 0 && { leftOut }),
       result: "included",
     };
   });

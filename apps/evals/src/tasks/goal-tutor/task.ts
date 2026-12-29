@@ -18,6 +18,8 @@ import { createAnswerLinks } from "@zoonk/core/lesson-questions/tutor-app-links"
 import { LEARNER_NEEDS_CASES } from "../lesson-question/learner-needs-cases";
 import { QUANTUM_PLAN } from "../lesson-question/screen-contexts";
 import { PLAIN_LANGUAGE_CRITERION } from "../plain-language-criterion";
+import { LANGUAGE_CHAPTER_CASES } from "./language-chapter-cases";
+import { type ExpectedPlanChange, checkPlanChange } from "./scorer";
 import { TEST_CASES } from "./test-cases";
 
 type GoalTutorOutput = {
@@ -207,7 +209,8 @@ async function generate({
   };
 }
 
-export const goalTutorTask: Task<GoalTutorInput, GoalTutorOutput> = {
+export const goalTutorTask: Task<GoalTutorInput, GoalTutorOutput, ExpectedPlanChange> = {
+  codeChecks: checkPlanChange,
   criteria: [PLAIN_LANGUAGE_CRITERION],
   description:
     "The learner's buddy as their tutor for a goal: answer doubts, explain the plan, and propose plan changes asked for in plain words",
@@ -225,8 +228,10 @@ export const goalTutorTask: Task<GoalTutorInput, GoalTutorOutput> = {
   },
   testCases: [
     ...TEST_CASES,
+    ...LANGUAGE_CHAPTER_CASES,
     ...LEARNER_NEEDS_CASES.map((testCase) => ({
       ...testCase,
+      expected: undefined,
       userInput: {
         contextSnapshot: { ...QUANTUM_PLAN, screen: testCase.userInput.contextSnapshot },
         learnerNeeds: testCase.userInput.learnerNeeds,

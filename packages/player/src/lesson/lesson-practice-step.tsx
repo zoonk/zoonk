@@ -34,7 +34,7 @@ import { useNotebookWork } from "./use-notebook-work";
 import { preloadActivityCanvas } from "./use-preload-activity-canvases";
 
 type Props = Parameters<LessonPracticeRenderer>[0] &
-  Pick<LessonPlayerAdapters, "runCode"> & { sayItAudio?: Blob };
+  Pick<LessonPlayerAdapters, "runCode"> & { takeAudio?: Blob };
 
 export function preloadLessonPractice(lesson: Props["lesson"]) {
   preloadActivityCanvas(lesson.step);
@@ -127,14 +127,14 @@ function PracticeStepScreen({
   onAnswer,
   selected,
   step,
-  sayItAudio,
+  takeAudio,
 }: {
   disabled: boolean;
   graded: LessonStepResult | null;
   notebook: Notebook;
   onAnswer: (answer: LessonPlayerAnswer | null) => void;
   selected: LessonPlayerAnswer | undefined;
-  sayItAudio?: Blob;
+  takeAudio?: Blob;
   step: PlayableLibraryStep;
 }) {
   const [boardMisses, setBoardMisses] = useState<React.ReactNode>(null);
@@ -158,7 +158,7 @@ function PracticeStepScreen({
           heard={graded.heard}
           language={step.content.language}
           key={graded.dispute?.takeId ?? step.id}
-          take={localTake(graded.dispute) ?? sayItAudio}
+          take={localTake(graded.dispute) ?? takeAudio}
         />
       )}
       {verdict && <PracticeVerdict {...notebook} boardMisses={boardMisses} shown={verdict} />}
@@ -306,7 +306,7 @@ export function LessonPracticeStep(props: Props) {
                 notebook={{ explainBar, notes, verdictEnd }}
                 onAnswer={work.select}
                 selected={selected}
-                sayItAudio={props.sayItAudio}
+                takeAudio={props.takeAudio}
                 step={step}
               />
             </LessonPrompt>

@@ -8,10 +8,11 @@ type StreakStep = { builds: boolean; streak: number };
 function getStreaks(state: LessonPlayerState): Map<string, StreakStep> {
   const { run } = state;
   const start = run.status === "started" ? run.hyperdrive : { knownStepIds: [], streak: 0 };
-  const carried = new Set(run.status === "started" ? run.carriedStepIds : []);
+  const carried = run.status === "started" ? run.carriedStepIds : [];
+  const uncounted = new Set([...state.openerIds, ...carried]);
   const known = new Set(start.knownStepIds);
 
-  const verdicts = Object.entries(state.firstVerdicts).filter(([stepId]) => !carried.has(stepId));
+  const verdicts = Object.entries(state.firstVerdicts).filter(([stepId]) => !uncounted.has(stepId));
 
   const { steps } = verdicts.reduce(
     (current, [stepId, isCorrect]) => {

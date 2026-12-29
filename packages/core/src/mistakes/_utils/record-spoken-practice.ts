@@ -11,6 +11,7 @@ import {
   findPronunciationReviewWords,
   schedulePronunciationReviews,
 } from "../../language/pronunciation/schedule-pronunciation-reviews";
+import { lineRecallSchema } from "../../language/words/line-recall";
 import { NOTHING_REACHED } from "../../sessions/reached";
 import { HELD_TAKE_GONE, claimHeldTake } from "../../spoken-takes/_utils/held-takes";
 import { type MistakeLessonReplay } from "../mistake-replay";
@@ -38,6 +39,7 @@ export const spokenPracticeAnswerSchema = z.object({
   isCorrect: z.boolean(),
   lesson: z.custom<MistakeLessonReplay>((value) => isJsonObject(value)),
   practiceBlockId: z.string().nullable(),
+  recall: lineRecallSchema.optional(),
   /**
    * The run the take was part of, so a take nobody moved past settles its run as the learner's next
    * answer would have.
@@ -130,6 +132,7 @@ export async function recordSpokenPracticeAnswer({
         },
       },
       practiceQuestion: { id: step.id, kind: "lesson" },
+      recall: answer.recall,
       skillId: mistake.skillId,
       stepId: mistake.stepId,
       targetLanguage: lesson.targetLanguage,

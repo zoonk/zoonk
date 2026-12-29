@@ -204,6 +204,7 @@ export function useStepGrading(options: Grading) {
                 audio,
                 durationMs: spokenMs,
                 ...(measured && { micStartupMs }),
+                ...(state.openerIds.includes(stepId) && { runId: run.runId }),
                 stepId,
                 ...readMemoryHelp({ helped: state.helped, step }),
               })
