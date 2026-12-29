@@ -3,6 +3,8 @@ import path from "node:path";
 
 export type QueueRecord = {
   at: string;
+  /** How many other jobs it started beside. */
+  beside?: number;
   command: string;
   deferred?: string;
   ranSec?: number;

@@ -258,6 +258,26 @@ describe("pnpm dev:queue", { timeout: SPAWNING_TEST_TIMEOUT_MS }, () => {
     expect(narrowed.stderr).toContain("Waiting for a turn");
   });
 
+  it("refuses a script file, which would hold its turn from its first step to its last", () => {
+    const directory = createDirectory();
+    const queue = join(directory, "queue");
+    const script = join(directory, "round.sh");
+    writeFileSync(script, "echo ran");
+
+    const { status, stderr, stdout } = spawnSync(process.execPath, [QUEUE_SCRIPT, "bash", script], {
+      encoding: "utf8",
+      env: { ...process.env, ZOONK_QUEUE_DIR: queue },
+    });
+
+    expect({ joined: existsSync(queue), status, stdout }).toStrictEqual({
+      joined: false,
+      status: 64,
+      stdout: "",
+    });
+
+    expect(stderr).toContain("before each heavy command");
+  });
+
   it("runs a queued step inside a queued job from its own folder", () => {
     const directory = createDirectory();
     const inner = join(directory, "inner");

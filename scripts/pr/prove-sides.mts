@@ -72,12 +72,10 @@ async function stop(child: ChildProcess | undefined): Promise<void> {
 async function serve({
   app,
   checkout,
-  environment,
   log,
 }: {
   app: string;
   checkout: string;
-  environment: NodeJS.ProcessEnv;
   log: string;
 }): Promise<ChildProcess> {
   const services = [...new Set([app, "api"])].map((name) => ({
@@ -108,7 +106,7 @@ async function serve({
     ["scripts/dev/start.mts", "--production", ...services.map((service) => service.app)],
     {
       cwd: checkout,
-      env: { ...environment, ZOONK_NO_AI_SPEND: "1" },
+      env: { ...process.env, ZOONK_NO_AI_SPEND: "1" },
       stdio: ["ignore", stream, stream],
     },
   );
@@ -147,7 +145,6 @@ async function personaEmail({ args, checkout }: { args: string; checkout: string
   const code = await runLogged({
     args: ["dev:persona", ...args.split(/\s+/u).filter(Boolean)],
     checkout,
-    environment: process.env,
     log,
   });
 
@@ -177,12 +174,10 @@ const COMPARED = "## Compared with the baseline";
 
 async function measureSide({
   checkout,
-  environment,
   measure,
   name,
 }: {
   checkout: string;
-  environment: NodeJS.ProcessEnv;
   measure: Measure;
   name: "base" | "head";
 }): Promise<void> {
@@ -203,7 +198,6 @@ async function measureSide({
       ...measure.paths,
     ],
     checkout: REPOSITORY,
-    environment,
     log,
   });
 
@@ -250,7 +244,6 @@ export async function captureEachSide({
   base,
   baseCommit,
   baseLabel,
-  environment,
   headCommit,
   measure,
   pictures,
@@ -258,7 +251,6 @@ export async function captureEachSide({
   base: BaseCheckout;
   baseCommit: string;
   baseLabel: string;
-  environment: NodeJS.ProcessEnv;
   headCommit: string;
   measure?: Measure;
   pictures?: Pictures;
@@ -281,7 +273,7 @@ export async function captureEachSide({
 
       console.log(`Serving ${app} from ${label}…`);
       // oxlint-disable-next-line no-await-in-loop -- one side's servers at a time
-      child = await serve({ app, checkout, environment, log: join(PROOF, `${name}-server.log`) });
+      child = await serve({ app, checkout, log: join(PROOF, `${name}-server.log`) });
 
       if (pictures) {
         const email = pictures.persona
@@ -304,7 +296,7 @@ export async function captureEachSide({
 
       if (measure) {
         // oxlint-disable-next-line no-await-in-loop -- one side at a time
-        await measureSide({ checkout, environment, measure, name });
+        await measureSide({ checkout, measure, name });
       }
     } finally {
       // oxlint-disable-next-line no-await-in-loop -- one side's servers at a time
