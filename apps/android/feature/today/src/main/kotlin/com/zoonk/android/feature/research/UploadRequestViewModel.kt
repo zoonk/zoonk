@@ -21,10 +21,10 @@ import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.start.KeptChip
 import com.zoonk.android.feature.onboarding.start.MaterialComposer
+import com.zoonk.api.models.ResearchUploadRequest
 import com.zoonk.api.models.SourceReadStatus
-import com.zoonk.api.models.TodayUploadRequest
-import kotlinx.coroutines.launch
 import java.util.UUID
+import kotlinx.coroutines.launch
 
 internal enum class UploadWork { Sending, Dismissing }
 
@@ -32,7 +32,7 @@ internal enum class UploadWork { Sending, Dismissing }
 internal data class UploadAnswer(
     val visit: Int,
     /** The ask as it was answered on this visit, still shown once Today no longer lists it. */
-    val answered: TodayUploadRequest? = null,
+    val answered: ResearchUploadRequest? = null,
     /** The upload that answered it, followed while it's still being read. */
     val sent: AttachedSource? = null,
     val dismissed: Boolean = false,
@@ -97,7 +97,7 @@ internal class UploadRequestViewModel(
 
     fun addFile(
         visit: Int,
-        request: TodayUploadRequest,
+        request: ResearchUploadRequest,
         file: PickedFile,
         preview: String?,
     ) {
@@ -108,7 +108,7 @@ internal class UploadRequestViewModel(
 
     fun paste(
         visit: Int,
-        request: TodayUploadRequest,
+        request: ResearchUploadRequest,
         material: PastedMaterial,
         canUpload: Boolean,
     ): Boolean {
@@ -121,7 +121,7 @@ internal class UploadRequestViewModel(
     /** The box's one piece answers the ask: its chip once registered, or the words as text. */
     fun send(
         visit: Int,
-        request: TodayUploadRequest,
+        request: ResearchUploadRequest,
     ) {
         val typed = words.text.trim().toString()
         if (work != null || composer.isAdding || (composer.chips.isEmpty() && typed.isEmpty())) return
@@ -150,7 +150,7 @@ internal class UploadRequestViewModel(
 
     /** What answers the ask; null when a chip couldn't be registered, which the box says itself. */
     private suspend fun material(
-        request: TodayUploadRequest,
+        request: ResearchUploadRequest,
         typed: String,
     ): WriteOutcome<AttachedSource>? {
         if (composer.chips.isEmpty()) return store.attachText(typed, request.language)
@@ -160,7 +160,7 @@ internal class UploadRequestViewModel(
 
     private suspend fun answerWith(
         visit: Int,
-        request: TodayUploadRequest,
+        request: ResearchUploadRequest,
         source: AttachedSource,
     ) {
         when (val answered = store.answerUploadRequest(goalId, listOf(source.id))) {

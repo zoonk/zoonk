@@ -167,8 +167,8 @@ class StoresUnknownValuesTest {
 
     @Test
     fun todaySaysNothingAboutAnExamsNewStageOrANewReasonToAskForAFile() {
-        val asked = unknownValue<Today>("Today.uploadRequest.reason").copy(exam = unknownValue<ExamMoment>("ExamMoment.stage"))
-        val known = knownValue<Today>("Today.uploadRequest.reason").copy(exam = knownValue<ExamMoment>("ExamMoment.stage"))
+        val asked = unknownValue<Today>("ResearchUploadRequest.reason").copy(exam = unknownValue<ExamMoment>("ExamMoment.stage"))
+        val known = knownValue<Today>("ResearchUploadRequest.reason").copy(exam = knownValue<ExamMoment>("ExamMoment.stage"))
 
         assertNull(asked.toRead().today.uploadRequest)
         assertNull(asked.toRead().today.exam)

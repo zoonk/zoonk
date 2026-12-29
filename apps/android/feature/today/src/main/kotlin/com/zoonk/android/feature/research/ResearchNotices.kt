@@ -46,8 +46,8 @@ import com.zoonk.android.ui.components.SuggestionSaveError
 import com.zoonk.android.ui.theme.balanced
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.ExamDocument
+import com.zoonk.api.models.ResearchUploadRequest
 import com.zoonk.api.models.SourceReadStatus
-import com.zoonk.api.models.TodayUploadRequest
 import java.util.UUID
 
 /**
@@ -57,7 +57,7 @@ import java.util.UUID
 @Composable
 fun UploadRequestNotice(
     goalId: UUID,
-    request: TodayUploadRequest?,
+    request: ResearchUploadRequest?,
     store: OnboardingStore,
     visit: Int,
     layout: SuggestionLayout,
@@ -133,7 +133,7 @@ private fun SuggestionContentScope.UploadBox(
     vm: UploadRequestViewModel,
     store: OnboardingStore,
     visit: Int,
-    request: TodayUploadRequest,
+    request: ResearchUploadRequest,
     action: String,
     idle: Boolean,
     uploads: ShownAllowance?,
@@ -225,11 +225,11 @@ private class RequestCopy(
 )
 
 @Composable
-private fun requestCopy(request: TodayUploadRequest): RequestCopy {
+private fun requestCopy(request: ResearchUploadRequest): RequestCopy {
     val notice = request.examDocument == ExamDocument.NOTICE
 
     return when {
-        request.reason == TodayUploadRequest.Reason.CLASS_MATERIAL && request.goalKind != TodayUploadRequest.GoalKind.EXAM -> {
+        request.reason == ResearchUploadRequest.Reason.CLASS_MATERIAL && request.goalKind != ResearchUploadRequest.GoalKind.EXAM -> {
             RequestCopy(
                 stringResource(R.string.own_material_title),
                 stringResource(R.string.own_material_body),
@@ -237,7 +237,7 @@ private fun requestCopy(request: TodayUploadRequest): RequestCopy {
             )
         }
 
-        request.reason == TodayUploadRequest.Reason.CLASS_MATERIAL -> {
+        request.reason == ResearchUploadRequest.Reason.CLASS_MATERIAL -> {
             RequestCopy(
                 stringResource(R.string.research_class_title),
                 stringResource(R.string.research_class_body),
@@ -245,7 +245,7 @@ private fun requestCopy(request: TodayUploadRequest): RequestCopy {
             )
         }
 
-        request.goalKind != TodayUploadRequest.GoalKind.EXAM -> {
+        request.goalKind != ResearchUploadRequest.GoalKind.EXAM -> {
             RequestCopy(
                 stringResource(R.string.research_source_title),
                 stringResource(R.string.research_source_body),
@@ -253,7 +253,7 @@ private fun requestCopy(request: TodayUploadRequest): RequestCopy {
             )
         }
 
-        request.reason == TodayUploadRequest.Reason.UNVERIFIED -> {
+        request.reason == ResearchUploadRequest.Reason.UNVERIFIED -> {
             RequestCopy(
                 stringResource(R.string.research_unverified_title),
                 stringResource(if (notice) R.string.research_notice_body else R.string.research_guide_body),

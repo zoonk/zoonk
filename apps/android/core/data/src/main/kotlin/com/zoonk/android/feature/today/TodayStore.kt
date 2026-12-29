@@ -21,9 +21,13 @@ import com.zoonk.api.models.GoalMission
 import com.zoonk.api.models.LanguageToday
 import com.zoonk.api.models.LessonReadiness
 import com.zoonk.api.models.MistakeListAvailability
+import com.zoonk.api.models.ResearchUploadRequest
 import com.zoonk.api.models.StudyWeek
 import com.zoonk.api.models.Today
-import com.zoonk.api.models.TodayUploadRequest
+import java.util.UUID
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -39,10 +43,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
-import java.util.UUID
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.Instant
 
 /** What `GET /today` says, its "no" answers included. */
 sealed interface TodayRead {
@@ -262,7 +262,7 @@ fun Today.toRead(): TodayRead.Day =
         today =
             copy(
                 exam = exam?.takeIf { it.stage != ExamMoment.Stage.UNKNOWN_DEFAULT_OPEN_API },
-                uploadRequest = uploadRequest?.takeIf { it.reason != TodayUploadRequest.Reason.UNKNOWN_DEFAULT_OPEN_API },
+                uploadRequest = uploadRequest?.takeIf { it.reason != ResearchUploadRequest.Reason.UNKNOWN_DEFAULT_OPEN_API },
             ),
         next = next.toView() ?: throw ApiException(ApiError.UpdateNeeded),
         missions = missions.mapNotNull(GoalMission::toDayMission),

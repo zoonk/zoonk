@@ -63,13 +63,15 @@ export const goalDaySchema = z.object({
       description:
         "An exam goal's Focus test, until the goal's first block is finished, the test is started or Today's suggestion is dismissed. Null otherwise",
     }),
-  goal: z.object({
-    displayName: z.string(),
-    examDocument: examDocumentSchema,
-    id: uuidSchema(),
-    kind: z.enum(GoalKind),
-    title: z.string(),
-  }),
+  goal: z
+    .object({
+      displayName: z.string(),
+      examDocument: examDocumentSchema,
+      id: uuidSchema(),
+      kind: z.enum(GoalKind),
+      title: z.string(),
+    })
+    .meta({ id: "HomeGoal" }),
   lessonStatus: z
     .record(uuidSchema(), lessonGenerationStatusSchema)
     .meta({

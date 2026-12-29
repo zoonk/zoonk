@@ -131,12 +131,12 @@ import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.scaffold.supportingPaneBeside
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.android.ui.theme.zoonkType
+import com.zoonk.api.models.HomeGoal
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.LearnerSummaryPlaces
 import com.zoonk.api.models.OnboardingResumeResume.OnboardingResumeResumeDraftValue
 import com.zoonk.api.models.PathOnboarding
-import com.zoonk.api.models.TodayGoal
 import kotlinx.coroutines.launch
 
 /** Today's tab: the day's session, or what stands in for it (no goal, a paused goal, a plan being built). */
@@ -259,7 +259,7 @@ private fun TodayRead(
 
                     val buddy = summary.value?.buddy?.look() ?: BuddyLook()
                     val language =
-                        if (read.today.goal.kind == TodayGoal.Kind.LANGUAGE) {
+                        if (read.today.goal.kind == HomeGoal.Kind.LANGUAGE) {
                             app.today.language[read.today.goal.id]
                                 .collectShown()
                                 .value
@@ -289,7 +289,7 @@ private fun TodayRead(
                                 app.today,
                                 app.mocks,
                                 read.today.goal.id,
-                                isExam = read.today.goal.kind == TodayGoal.Kind.EXAM,
+                                isExam = read.today.goal.kind == HomeGoal.Kind.EXAM,
                                 speaking = summary.value?.places?.speaking == true,
                                 lessons = summary.value?.places?.lessons == true,
                                 mockIsNext = read.next.next?.kind == StopKind.Mock,

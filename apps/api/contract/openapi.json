@@ -86508,40 +86508,7 @@
             ]
           },
           "goal": {
-            "type": "object",
-            "properties": {
-              "displayName": {
-                "type": "string"
-              },
-              "examDocument": {
-                "$ref": "#/components/schemas/ExamDocument"
-              },
-              "id": {
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-              },
-              "kind": {
-                "type": "string",
-                "enum": [
-                  "learn",
-                  "explain",
-                  "language",
-                  "exam"
-                ]
-              },
-              "title": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "displayName",
-              "examDocument",
-              "id",
-              "kind",
-              "title"
-            ],
-            "additionalProperties": false
+            "$ref": "#/components/schemas/HomeGoal"
           },
           "lessonStatus": {
             "type": "object",
@@ -86712,62 +86679,11 @@
           "uploadRequest": {
             "nullable": true,
             "description": "The official document or class material research couldn't read, until the learner uploads or dismisses it; null when research needs nothing",
-            "type": "object",
-            "properties": {
-              "examDocument": {
-                "$ref": "#/components/schemas/ExamDocument"
-              },
-              "goalId": {
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-              },
-              "goalKind": {
-                "type": "string",
-                "enum": [
-                  "learn",
-                  "explain",
-                  "language",
-                  "exam"
-                ]
-              },
-              "language": {
-                "type": "string",
-                "description": "The goal's language, to send with uploads as `language`"
-              },
-              "reason": {
-                "type": "string",
-                "enum": [
-                  "noOfficialSource",
-                  "unverified",
-                  "classMaterial"
-                ],
-                "description": "`noOfficialSource`: research found no official notice or source. `unverified`: research found documents but couldn't read the exam's details from them, because they didn't match the exam or the reading failed. `classMaterial`: a teacher's test that only the class's material describes"
-              },
-              "unreadableUpload": {
-                "nullable": true,
-                "description": "The latest upload that answered this request and yielded no readable text. Null when there is none",
-                "type": "object",
-                "properties": {
-                  "title": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "title"
-                ],
-                "additionalProperties": false
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResearchUploadRequest"
               }
-            },
-            "required": [
-              "examDocument",
-              "goalId",
-              "goalKind",
-              "language",
-              "reason",
-              "unreadableUpload"
-            ],
-            "additionalProperties": false
+            ]
           }
         },
         "required": [
@@ -86924,6 +86840,42 @@
         },
         "required": [
           "minutes"
+        ],
+        "additionalProperties": false
+      },
+      "HomeGoal": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string"
+          },
+          "examDocument": {
+            "$ref": "#/components/schemas/ExamDocument"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "learn",
+              "explain",
+              "language",
+              "exam"
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "displayName",
+          "examDocument",
+          "id",
+          "kind",
+          "title"
         ],
         "additionalProperties": false
       },
@@ -87308,6 +87260,64 @@
           "stage",
           "timeZone",
           "tools"
+        ],
+        "additionalProperties": false
+      },
+      "ResearchUploadRequest": {
+        "type": "object",
+        "properties": {
+          "examDocument": {
+            "$ref": "#/components/schemas/ExamDocument"
+          },
+          "goalId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "goalKind": {
+            "type": "string",
+            "enum": [
+              "learn",
+              "explain",
+              "language",
+              "exam"
+            ]
+          },
+          "language": {
+            "type": "string",
+            "description": "The goal's language, to send with uploads as `language`"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "noOfficialSource",
+              "unverified",
+              "classMaterial"
+            ],
+            "description": "`noOfficialSource`: research found no official notice or source. `unverified`: research found documents but couldn't read the exam's details from them, because they didn't match the exam or the reading failed. `classMaterial`: a teacher's test that only the class's material describes"
+          },
+          "unreadableUpload": {
+            "nullable": true,
+            "description": "The latest upload that answered this request and yielded no readable text. Null when there is none",
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "title"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "examDocument",
+          "goalId",
+          "goalKind",
+          "language",
+          "reason",
+          "unreadableUpload"
         ],
         "additionalProperties": false
       },
@@ -99031,40 +99041,7 @@
             ]
           },
           "goal": {
-            "type": "object",
-            "properties": {
-              "displayName": {
-                "type": "string"
-              },
-              "examDocument": {
-                "$ref": "#/components/schemas/ExamDocument"
-              },
-              "id": {
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-              },
-              "kind": {
-                "type": "string",
-                "enum": [
-                  "learn",
-                  "explain",
-                  "language",
-                  "exam"
-                ]
-              },
-              "title": {
-                "type": "string"
-              }
-            },
-            "required": [
-              "displayName",
-              "examDocument",
-              "id",
-              "kind",
-              "title"
-            ],
-            "additionalProperties": false
+            "$ref": "#/components/schemas/HomeGoal"
           },
           "lessonStatus": {
             "type": "object",
@@ -99231,62 +99208,11 @@
           "uploadRequest": {
             "nullable": true,
             "description": "The official document or class material research couldn't read, until the learner uploads or dismisses it; null when research needs nothing",
-            "type": "object",
-            "properties": {
-              "examDocument": {
-                "$ref": "#/components/schemas/ExamDocument"
-              },
-              "goalId": {
-                "type": "string",
-                "format": "uuid",
-                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-              },
-              "goalKind": {
-                "type": "string",
-                "enum": [
-                  "learn",
-                  "explain",
-                  "language",
-                  "exam"
-                ]
-              },
-              "language": {
-                "type": "string",
-                "description": "The goal's language, to send with uploads as `language`"
-              },
-              "reason": {
-                "type": "string",
-                "enum": [
-                  "noOfficialSource",
-                  "unverified",
-                  "classMaterial"
-                ],
-                "description": "`noOfficialSource`: research found no official notice or source. `unverified`: research found documents but couldn't read the exam's details from them, because they didn't match the exam or the reading failed. `classMaterial`: a teacher's test that only the class's material describes"
-              },
-              "unreadableUpload": {
-                "nullable": true,
-                "description": "The latest upload that answered this request and yielded no readable text. Null when there is none",
-                "type": "object",
-                "properties": {
-                  "title": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "title"
-                ],
-                "additionalProperties": false
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResearchUploadRequest"
               }
-            },
-            "required": [
-              "examDocument",
-              "goalId",
-              "goalKind",
-              "language",
-              "reason",
-              "unreadableUpload"
-            ],
-            "additionalProperties": false
+            ]
           },
           "insight": {
             "nullable": true,
