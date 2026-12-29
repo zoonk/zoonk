@@ -6,7 +6,7 @@ import { LearnLink } from "@zoonk/learn/learn-link";
 import { CoursePicture } from "@zoonk/learner-web/company/course-card";
 import { CopyButton } from "@zoonk/learner-web/components/copy-button";
 import { Button, buttonVariants } from "@zoonk/ui/components/button";
-import { PrinterIcon, Share2Icon } from "lucide-react";
+import { PrinterIcon, ShareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { type HomePictureCourse } from "./home-card-pictures";
 
@@ -57,7 +57,7 @@ export function FreshHome({
         </h2>
         <div className="flex items-center gap-1">
           <Button onClick={() => void share({ title, url })} size="lg">
-            <Share2Icon aria-hidden="true" data-icon="inline-start" />
+            <ShareIcon aria-hidden="true" data-icon="inline-start" />
             {t("Share")}
           </Button>
           <CopyButton label={t("address")} value={url} />

@@ -54,7 +54,7 @@ export function PhotoSheet({ onClose }: { onClose: () => void }) {
 
   return (
     <Drawer onOpenChange={(open) => !open && !isPending && onClose()} open>
-      <DrawerPopup initialFocus={false}>
+      <DrawerPopup opensOnField={false}>
         <SheetHeader>
           <DrawerTitle>
             {t({ description: "Over somebody's own photo for their page.", message: "Your photo" })}

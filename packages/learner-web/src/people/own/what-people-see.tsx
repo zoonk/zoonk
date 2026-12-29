@@ -8,11 +8,13 @@ import { useExtracted } from "next-intl";
 import { useBeltName } from "../person-belt";
 import { usePersonTabNames } from "../use-person-tab-names";
 import { useSkillDetail, useSkillName } from "../use-skill-words";
+import { isEmail } from "./contact-value";
 import { savePageDetailsAction } from "./own-page-actions";
 import { useOwnPage, usePageSave } from "./own-page-context";
 import { RefusedNote } from "./refused-note";
 import { RowSwitch } from "./row-switch";
-import { SeenGroup, SeenRow } from "./seen-row";
+import { SeenButton, SeenGroup, SeenRow } from "./seen-row";
+import { toAddressLabel } from "./to-web-address";
 import { type RefusedRows } from "./use-refused-rows";
 import { useShowPhoto } from "./use-show-photo";
 import { useShowPlace } from "./use-show-place";
@@ -55,8 +57,16 @@ function RowsGroup({
   );
 }
 
-/** What's at the top: their photo, belt and city, and whether a search engine may list it all. */
-function TopGroup({ page, refused }: { page: OwnPage; refused: RefusedRows }) {
+/** What's at the top: their photo, belt and city, and how people reach them on their own site. */
+function TopGroup({
+  onEdit,
+  page,
+  refused,
+}: {
+  onEdit: () => void;
+  page: OwnPage;
+  refused: RefusedRows;
+}) {
   const t = useExtracted();
   const getBelt = useBeltName();
   const { save } = usePageSave();
@@ -66,7 +76,10 @@ function TopGroup({ page, refused }: { page: OwnPage; refused: RefusedRows }) {
   const belt = t({ description: "A switch over what others see.", message: "Your belt" });
   const city = t({ description: "A switch over what others see.", message: "Where you live" });
 
-  if (page.photoState === "needsUpload" && !page.belt && !page.place) {
+  // Nobody sees it anywhere else.
+  const contact = page.addresses?.siteState === "ready" ? page.contact : null;
+
+  if (page.photoState === "needsUpload" && !page.belt && !page.place && !contact) {
     return null;
   }
 
@@ -110,6 +123,25 @@ function TopGroup({ page, refused }: { page: OwnPage; refused: RefusedRows }) {
           <Switch aria-label={city} checked={page.showsPlace} onCheckedChange={showPlace} />
         </SeenRow>
       )}
+      {contact && (
+        <SeenButton
+          detail={toAddressLabel(contact)}
+          onClick={onEdit}
+          title={
+            isEmail(contact)
+              ? t({
+                  description:
+                    "Over the email people write to from somebody's own site. It opens where they change it.",
+                  message: "Contact email",
+                })
+              : t({
+                  description:
+                    "The field for how people reach somebody, from the button on their own site.",
+                  message: "Contact",
+                })
+          }
+        />
+      )}
     </SeenGroup>
   );
 }
@@ -147,7 +179,7 @@ function SearchGroup({ page }: { page: OwnPage }) {
 }
 
 /** Everything on the page, each thing with its switch. `refused`: what can't be public. */
-export function WhatPeopleSee({ refused }: { refused: RefusedRows }) {
+export function WhatPeopleSee({ onEdit, refused }: { onEdit: () => void; refused: RefusedRows }) {
   const t = useExtracted();
   const { page } = useOwnPage();
   const names = usePersonTabNames();
@@ -156,6 +188,8 @@ export function WhatPeopleSee({ refused }: { refused: RefusedRows }) {
 
   return (
     <>
+      <SearchGroup page={page} />
+      <TopGroup onEdit={onEdit} page={page} refused={refused} />
       <RowsGroup
         refused={refused}
         rows={page.experience.flatMap(({ name, roles }) =>
@@ -194,16 +228,15 @@ export function WhatPeopleSee({ refused }: { refused: RefusedRows }) {
       />
       <RowsGroup
         refused={refused}
-        rows={page.links.map((link) => ({
-          id: link.id,
-          isShown: link.isShown,
-          title: getLinkName(link.url),
-        }))}
+        rows={page.links.map(({ id, isShown, url }) => {
+          const title = getLinkName(url);
+          const address = toAddressLabel(url);
+
+          return { detail: address === title ? null : address, id, isShown, title };
+        })}
         section="links"
         title={t({ description: "Over somebody's other web addresses.", message: "Links" })}
       />
-      <TopGroup page={page} refused={refused} />
-      <SearchGroup page={page} />
     </>
   );
 }

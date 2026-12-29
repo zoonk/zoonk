@@ -1,5 +1,6 @@
 "use client";
 
+import { getLanguageName } from "@zoonk/utils/languages";
 import { countWords } from "@zoonk/utils/string";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
@@ -7,6 +8,7 @@ import { QuestionActions, QuestionMainAction } from "../_components/question-act
 import { QuestionTitle } from "../_components/question-title";
 import { AnswersSaveError } from "../_components/save-error";
 import { TaskBody } from "../_components/task-layout";
+import { useAppLocale } from "../_utils/locale";
 import { useTimeLeft } from "../_utils/use-time-left";
 import { ReportProblemMenu } from "../feedback/content-feedback-menu";
 import { WritingEditor } from "../writing/writing-editor";
@@ -34,6 +36,7 @@ export function SkillTestWriting({
   writing: NonNullable<SkillTestView["writing"]>;
 }) {
   const t = useExtracted();
+  const locale = useAppLocale();
   const countId = useId();
   const draft = useTextDraft({ id: view.id, save: onSave, saved: writing.text });
   const [failures, setFailures] = useState(0);
@@ -106,12 +109,22 @@ export function SkillTestWriting({
         <p className="text-muted-foreground -mt-3 font-mono text-xs tabular-nums" id={countId}>
           {isWritten
             ? t("{count, plural, one {# word} other {# words}}", { count })
-            : t({
-                description:
-                  "Under a text somebody writes in a test: how many words it has, of how many it needs.",
-                message: "{count, number} of {total, plural, one {# word} other {# words}}",
-                values: { count, total: writing.words },
-              })}
+            : [
+                t({
+                  description:
+                    "Under a text somebody writes in a test: how many words it has so far, and the fewest it needs.",
+                  message:
+                    "{count, number} of at least {total, plural, one {# word} other {# words}}",
+                  values: { count, total: writing.words },
+                }),
+                view.target.kind === "languageLevel" &&
+                  getLanguageName({
+                    targetLanguage: view.target.targetLanguage,
+                    userLanguage: locale,
+                  }),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
         </p>
       </TaskBody>
     </SkillTestFrame>

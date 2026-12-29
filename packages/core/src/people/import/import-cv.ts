@@ -84,8 +84,10 @@ export async function endCvReading({ cv, runId }: { cv: CvImport; runId: string 
 
 export type CvImportOutcome =
   | { added: FilledPage; status: "filled" }
-  /** Not a file we can read, or one with no job, school, project or skill in it. */
-  | { status: "nothing" };
+  /** Read to its end, with no job, school, project or skill in it. */
+  | { status: "nothing" }
+  /** A file that doesn't open, or with no words in it. */
+  | { status: "unreadable" };
 
 /**
  * Internal, for the run that reads a CV. From the file to the page in one go, so neither the CV nor
@@ -103,7 +105,7 @@ export async function importCv({
   const text = blob && (await openCv({ blob, userId }));
 
   if (!text) {
-    return { status: "nothing" };
+    return { status: "unreadable" };
   }
 
   await onStep("findWork");

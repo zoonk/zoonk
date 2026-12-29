@@ -11,6 +11,7 @@ import { SubscribeGate } from "@zoonk/learn/_components/subscribe-gate";
 import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
 import { AuthGatePage } from "@zoonk/learner-web/components/auth-gate";
 import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
+import { GlobeIcon } from "lucide-react";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -34,7 +35,25 @@ async function Address({ username }: Pick<OwnPage, "username">) {
   const stays = site ?? (username ? getPersonAddress(username).label : "zoonk.com");
 
   if (!subscription && !domain) {
-    return <SubscribeGate title={t("Open your page at an address of your own")} />;
+    return (
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center gap-3">
+          <GlobeIcon aria-hidden="true" className="text-muted-foreground size-5 shrink-0" />
+          <span className="flex min-w-0 flex-col gap-0.5">
+            <span className="text-base font-semibold tracking-tight wrap-anywhere">
+              {site ??
+                t({
+                  description:
+                    "Beside the address of somebody's page: opens where they get one of their own, such as yourname.com.",
+                  message: "Get your own address",
+                })}
+            </span>
+            <span className="text-muted-foreground text-sm">{t("With a subscription")}</span>
+          </span>
+        </div>
+        <SubscribeGate />
+      </div>
+    );
   }
 
   return <OwnAddresses domain={domain} site={site} stays={stays} />;

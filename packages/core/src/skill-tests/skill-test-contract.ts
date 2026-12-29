@@ -93,6 +93,12 @@ export const skillTestOptionsSchema = z
     options: z.array(
       z
         .object({
+          failedId: uuidSchema()
+            .nullable()
+            .meta({
+              description:
+                "The sitting they didn't pass, set until `retryAt`. Its result has what's left to learn",
+            }),
           isSuggested: z
             .boolean()
             .meta({
@@ -141,6 +147,17 @@ const skillTestResultSchema = z
       }),
     passed: z.boolean(),
     retryAt: z.iso.datetime().nullable(),
+    score: z
+      .object({
+        questions: z.int().positive(),
+        right: z.int().nonnegative(),
+        toPass: z.int().positive().meta({ description: "How many right answers pass it" }),
+      })
+      .nullable()
+      .meta({
+        description: "After a fail in a course's test. Null for a language, which isn't a count",
+        id: "SkillTestScore",
+      }),
     skillId: uuidSchema()
       .nullable()
       .meta({
@@ -167,7 +184,7 @@ const skillTestResultSchema = z
   })
   .meta({
     description:
-      "What's still to go after a fail is `topics` for a course and `skills` for a language. No mark is ever given",
+      "What's still to go after a fail is `topics` for a course and `skills` for a language",
     id: "SkillTestResult",
   });
 

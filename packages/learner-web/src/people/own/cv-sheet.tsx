@@ -19,7 +19,7 @@ export function CvSheet({
 
   return (
     <Drawer onOpenChange={(open) => !open && onClose()} open>
-      <DrawerPopup initialFocus={false}>
+      <DrawerPopup opensOnField={false}>
         <SheetHeader>
           <DrawerTitle>
             {t({

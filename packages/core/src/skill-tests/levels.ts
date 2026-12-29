@@ -57,9 +57,12 @@ export function progress(history: History[], target: SkillTestTarget) {
     ? new Date(last.getTime() + (failed.length > 1 ? RETRY_DAYS : 3) * DAY_MS)
     : null;
 
+  const isWaiting = date !== null && date.getTime() > Date.now();
+
   return {
+    failedId: (isWaiting && failed[0]?.id) || null,
     openId: own.find((row) => !row.finishedAt)?.id ?? null,
-    retryAt: date && date.getTime() > Date.now() ? date.toISOString() : null,
+    retryAt: isWaiting ? date.toISOString() : null,
     testedAt: own.find((row) => row.passed)?.finishedAt?.toISOString() ?? null,
   };
 }

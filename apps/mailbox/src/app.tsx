@@ -174,11 +174,7 @@ function SignInCode({ code }: { code: string }) {
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         <p className="font-mono text-4xl font-semibold tracking-[0.08em] tabular-nums">{code}</p>
-        <Button
-          onClick={() => void copyText(code).catch(() => null)}
-          type="button"
-          variant="outline"
-        >
+        <Button onClick={() => void copyText(code)} type="button" variant="outline">
           <SwapLabel
             current={isCopied ? copy.copied : copy.copyCode}
             labels={[copy.copyCode, copy.copied]}

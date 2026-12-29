@@ -9,9 +9,9 @@ import {
 import { ImageIcon, PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
-import { ProfileEmpty } from "../../profile/profile-empty";
 import { PersonLink } from "../person-link";
 import { PROJECT_GRID_SIZES, ProjectGrid } from "../project-grid";
+import { AddTile } from "./own-list";
 import { useOwnPage } from "./own-page-context";
 import { projectSheet } from "./own-sheets";
 import { RowSwitch } from "./row-switch";
@@ -36,17 +36,6 @@ export function OwnProjects() {
     description: "Adds something somebody made to their page.",
     message: "Add a project",
   });
-
-  const add = (
-    <Button
-      {...projectSheet.opener}
-      icon={<PlusIcon aria-hidden="true" />}
-      onClick={() => setIsAdding(true)}
-      variant="outline"
-    >
-      {addProject}
-    </Button>
-  );
 
   return (
     <>
@@ -77,22 +66,24 @@ export function OwnProjects() {
               </li>
             ))}
           </ProjectGrid>
-          {add}
+          <Button
+            {...projectSheet.opener}
+            icon={<PlusIcon aria-hidden="true" />}
+            onClick={() => setIsAdding(true)}
+            variant="outline"
+          >
+            {addProject}
+          </Button>
         </div>
       ) : (
-        <ProfileEmpty
-          action={add}
-          icon={ImageIcon}
-          title={t({
-            description: "On one's own page with no projects yet: what a project can be.",
-            message: "Something you made or did",
-          })}
-        >
-          {t({
-            description: "Under “Something you made or did”, over the button that adds one.",
-            message: "A photo and a sentence are enough.",
-          })}
-        </ProfileEmpty>
+        <div className="max-w-form w-full">
+          <AddTile
+            {...projectSheet.opener}
+            icon={ImageIcon}
+            onClick={() => setIsAdding(true)}
+            title={addProject}
+          />
+        </div>
       )}
       {isAdding && <projectSheet.Sheet onClose={() => setIsAdding(false)} project={null} />}
     </>
