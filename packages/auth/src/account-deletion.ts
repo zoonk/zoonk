@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { type TransactionClient, db, eq, matching, tables } from "@zoonk/db";
 import { anonymizeLearnerRecords } from "@zoonk/db/anonymous-records";
+import { lockLearner } from "@zoonk/db/learner-writes";
 import { normalizeEmailAddress } from "@zoonk/utils/string";
 import { leaveCompanies } from "./leave-companies";
 import { revokeStoredAppleAuthorization } from "./providers/apple-revocation";
@@ -9,7 +10,10 @@ import { stripeClient } from "./stripe/client";
 
 type DeletedUser = { email: string; emailVerified: boolean; id: string };
 
+type OweClosedPage = (tx: TransactionClient, userId: string) => Promise<void>;
+
 type AccountDeletionCleanup = {
+  oweClosedPage: OweClosedPage;
   reportAppleAuthorizationRevocation: (revoked: boolean | null) => void;
 };
 
@@ -23,17 +27,19 @@ const ANONYMIZE_TIMEOUT_MS = 60_000;
 
 /**
  * Better Auth ignores `beforeDelete`'s return value, so the request-local channel reports Apple's
- * revocation result.
+ * revocation result. `oweClosedPage` records, as the page closes, what the apps showing it must drop.
  */
 export async function captureAccountDeletionCleanup<Result>({
   operation,
+  oweClosedPage,
 }: {
   operation: () => Promise<Result>;
+  oweClosedPage: OweClosedPage;
 }) {
   const appleRevocation = Promise.withResolvers<boolean | null>();
 
   const result = await accountDeletionCleanup.run(
-    { reportAppleAuthorizationRevocation: appleRevocation.resolve },
+    { oweClosedPage, reportAppleAuthorizationRevocation: appleRevocation.resolve },
     operation,
   );
 
@@ -152,10 +158,15 @@ async function cancelStripeSubscriptions(userId: string) {
 
 /** Nobody reads their page while its pictures and rows go. */
 async function closePage(userId: string): Promise<void> {
-  await db
-    .update(tables.profiles)
-    .set({ publishedAt: null })
-    .where(eq(tables.profiles.userId, userId));
+  await db.transaction(async (tx) => {
+    await lockLearner(tx, { userId });
+    await accountDeletionCleanup.getStore()?.oweClosedPage(tx, userId);
+
+    await tx
+      .update(tables.profiles)
+      .set({ publishedAt: null })
+      .where(eq(tables.profiles.userId, userId));
+  });
 }
 
 export async function deleteUserDependenciesBeforeAuthDelete(user: DeletedUser) {

@@ -135,6 +135,7 @@ const MODEL_NAMES = {
   openingProducts: "OpeningProduct",
   organizations: "Organization",
   pageChecks: "PageCheck",
+  pageRemovals: "PageRemoval",
   pageRequests: "PageRequest",
   passkeys: "Passkey",
   pastUsernames: "PastUsername",

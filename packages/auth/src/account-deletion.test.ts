@@ -258,6 +258,7 @@ describe(deleteUserDependenciesBeforeAuthDelete, () => {
 
     await captureAccountDeletionCleanup({
       operation: () => deleteUserDependenciesBeforeAuthDelete(user),
+      oweClosedPage: vi.fn(),
     });
 
     expect(mocks.cancelStripeSubscription).toHaveBeenCalledExactlyOnceWith(
@@ -314,6 +315,7 @@ describe(deleteUserDependenciesBeforeAuthDelete, () => {
         await deleteUserDependenciesBeforeAuthDelete(user);
         return "deleted" as const;
       },
+      oweClosedPage: vi.fn(),
     });
 
     expect(cleanup).toStrictEqual({ appleAuthorizationRevoked: false, result: "deleted" });

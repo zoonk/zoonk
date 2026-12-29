@@ -1049,6 +1049,7 @@
     "./people/public/list-searchable-people": "./src/people/public/list-searchable-people.ts",
     "./people/publish/contract": "./src/people/publish/contract.ts",
     "./people/publish/page-notice": "./src/people/publish/page-notice.ts",
+    "./people/publish/page-removal": "./src/people/publish/page-removal.ts",
     "./people/publish/publish-page": "./src/people/publish/publish-page.ts",
     "./people/safety/block": "./src/people/safety/block.ts",
     "./people/safety/contract": "./src/people/safety/contract.ts",

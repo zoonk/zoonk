@@ -1,5 +1,4 @@
 import "server-only";
-import { deletePagePictures } from "@zoonk/auth/user-blobs";
 import { type TransactionClient, db } from "@zoonk/db";
 import { safeAsync } from "@zoonk/utils/error";
 import { logWarning } from "@zoonk/utils/logger";
@@ -20,8 +19,11 @@ import { oweFollowUps, recordFollowUps } from "../../follow-ups/owe-follow-ups";
  * and every list they can be on. A list may not hold them yet, or they may just have hidden what put
  * them there, so what they hide counts too.
  */
-async function readPageTags(userId: string): Promise<string[]> {
-  const user = await db.query.users.findFirst({
+export async function readPageTags(
+  userId: string,
+  client: TransactionClient = db,
+): Promise<string[]> {
+  const user = await client.query.users.findFirst({
     columns: { username: true },
     where: { id: userId },
     with: {
@@ -52,20 +54,12 @@ async function readPageTags(userId: string): Promise<string[]> {
   ];
 }
 
-/** The same for an account about to close, whose rows won't say it later. None without a public page. */
-export async function readPublicPageTags(userId: string): Promise<string[]> {
-  const profile = await db.query.profiles.findFirst({
-    columns: { userId: true },
-    where: { publishedAt: { isNotNull: true }, userId },
-  });
-
-  return profile ? readPageTags(userId) : [];
-}
-
 /** Right after the answer, since the owed notice waits its turn in a queue for seconds. */
 function tellOtherApps(userId: string): void {
   after(async () => {
-    const { error } = await safeAsync(async () => notifyPersonTags(await readPageTags(userId)));
+    const { error } = await safeAsync(async () =>
+      notifyPersonTags({ tags: await readPageTags(userId) }),
+    );
 
     if (error) {
       logWarning("The other apps hear of a page's change from its owed notice:", error);
@@ -82,16 +76,6 @@ export async function owePageNotice(
   { userId }: { userId: string },
 ): Promise<void> {
   await oweFollowUps({ db: tx, followUps: [{ input: {}, kind: "expirePersonPage" }], userId });
-  tellOtherApps(userId);
-}
-
-/** The same for a page staff took down, whose pictures are deleted too, whatever becomes of it next. */
-export async function owePageRemoval(
-  tx: TransactionClient,
-  { removedAt, userId }: { removedAt: Date; userId: string },
-): Promise<void> {
-  const input = { picturesBefore: removedAt.toISOString() };
-  await oweFollowUps({ db: tx, followUps: [{ input, kind: "expirePersonPage" }], userId });
   tellOtherApps(userId);
 }
 
@@ -123,22 +107,9 @@ export async function expirePage({ userId }: { userId: string }): Promise<void> 
   revalidateCacheTags(await readPageTags(userId));
 }
 
-/**
- * Internal, for the follow-ups workflow, which only the API runs: it alone reaches the pictures'
- * store. Throws until the pictures are gone and every app answers.
- */
-export async function deliverPageNotice({
-  picturesBefore,
-  userId,
-}: {
-  picturesBefore?: string;
-  userId: string;
-}): Promise<void> {
+/** Internal, for the follow-ups workflow. Throws until every app answers. */
+export async function deliverPageNotice({ userId }: { userId: string }): Promise<void> {
   const tags = await readPageTags(userId);
   revalidateCacheTags(tags);
-
-  await Promise.all([
-    notifyPersonTags(tags),
-    picturesBefore && deletePagePictures(userId, { before: new Date(picturesBefore) }),
-  ]);
+  await notifyPersonTags({ tags });
 }

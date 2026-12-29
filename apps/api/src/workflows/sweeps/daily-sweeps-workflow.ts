@@ -41,6 +41,7 @@ import { startOwedMindMapRedraws } from "../mind-maps/start-owed-mind-map-redraw
 import { releaseEndedMapsStep } from "../mind-maps/steps/chapter-mind-map-steps";
 import { startExamPages } from "../pages/start-exam-pages";
 import { startOwedPageRequests } from "../pages/start-page-request";
+import { startOwedPageRemovals } from "../people/page-removal-workflow";
 import { writeOwedGoalConnections } from "../plans/goal-connections-workflow";
 import { updateCoursesBehind } from "../products/product-releases";
 import {
@@ -268,6 +269,7 @@ function sweep() {
       Promise.all(goals.map((goal) => startMockSupply(goal))),
     ),
     ownDomains: checkOwnDomains(),
+    pageRemovals: startOwedPageRemovals(),
     pageRequests: startOwedPageRequests(),
     pictureRedraws: redrawRemovedPictures(),
     pictures: checkOwedPictures(),

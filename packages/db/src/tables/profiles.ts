@@ -455,3 +455,19 @@ export const reports = pgTable(
   ],
 );
 export type Report = typeof reports.$inferSelect;
+
+/**
+ * What was taken off a page for good, or a closed account's whole page, until every app dropped its
+ * copies of it. It names no account, since it outlives the one it was owed for.
+ */
+export const pageRemovals = pgTable("page_removals", {
+  id: uuid()
+    .default(sql`uuidv7()`)
+    .primaryKey(),
+  owedAt: timestamp("owed_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+  /** Addresses in the public store whose files go too. */
+  pictures: text().array().notNull(),
+  /** The cached reads that showed it. */
+  tags: text().array().notNull(),
+});
+export type PageRemoval = typeof pageRemovals.$inferSelect;

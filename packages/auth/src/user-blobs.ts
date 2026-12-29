@@ -29,12 +29,10 @@ async function withoutSharedUploads(tx: TransactionClient, urls: string[]): Prom
 }
 
 async function listFolderPages({
-  before,
   cursor,
   prefix,
   store,
 }: {
-  before?: Date;
   cursor?: string;
   prefix: string;
   /** Without one, the public store. */
@@ -42,12 +40,10 @@ async function listFolderPages({
 }): Promise<string[][]> {
   const page = await list({ cursor, limit: PAGE_SIZE, prefix, ...store });
 
-  const urls = page.blobs
-    .filter((blob) => !before || blob.uploadedAt < before)
-    .map((blob) => blob.url);
+  const urls = page.blobs.map((blob) => blob.url);
 
   return page.hasMore && page.cursor
-    ? [urls, ...(await listFolderPages({ before, cursor: page.cursor, prefix, store }))]
+    ? [urls, ...(await listFolderPages({ cursor: page.cursor, prefix, store }))]
     : [urls];
 }
 
@@ -170,18 +166,15 @@ export async function prepareUserBlobDeletion(folderOwners: string[]) {
 }
 
 /**
- * Everything someone put on their page, which the public store keeps under their own folder, or what
- * was there `before` a moment. Nobody can add a picture where uploads have no store.
+ * Everything someone put on their page, which the public store keeps under their own folder. Nobody
+ * can add a picture where uploads have no store.
  */
-export async function deletePagePictures(
-  userId: string,
-  { before }: { before?: Date } = {},
-): Promise<void> {
+export async function deletePagePictures(userId: string): Promise<void> {
   if (getEnvironment() === "e2e" || !isPrivateBlobStoreConfigured()) {
     return;
   }
 
-  const pages = await listFolderPages({ before, prefix: getPagePictureFolder(userId) });
+  const pages = await listFolderPages({ prefix: getPagePictureFolder(userId) });
   await Promise.all(pages.filter((urls) => urls.length > 0).map((urls) => del(urls)));
 }
 

@@ -11,6 +11,7 @@ import sharp from "sharp";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { storedAt, toGetResult } from "../../_test-utils/blob-uploads";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
+import { deliverPageRemovals } from "../../_test-utils/page-removals";
 import { removePageRow } from "../profile/remove";
 import { getPublicPerson } from "../public/get-public-person";
 import { type PictureTarget, removePagePicture, savePagePicture } from "./save-picture";
@@ -133,6 +134,7 @@ describe(savePagePicture, () => {
     });
 
     await savePagePicture({ pathname: await sendPicture(person.id), target: PHOTO });
+    await deliverPageRemovals(person.id);
 
     expect([...publicFiles.keys()]).toStrictEqual([await readImage(person.id)]);
   });
@@ -216,6 +218,7 @@ describe(savePagePicture, () => {
     expect(publicFiles.size).toBe(1);
 
     await removePageRow({ id, section: "projects" });
+    await deliverPageRemovals(person.id);
 
     expect(publicFiles.size).toBe(0);
   });
@@ -230,6 +233,9 @@ describe(savePagePicture, () => {
     expect(publicFiles.size).toBe(1);
 
     await expect(removePagePicture(target)).resolves.toMatchObject({ status: "saved" });
+
+    await deliverPageRemovals(person.id);
+
     expect(publicFiles.size).toBe(0);
 
     await expect(getPublicPerson(person.username)).resolves.toMatchObject({
@@ -245,6 +251,10 @@ describe(savePagePicture, () => {
 
     expect(answers.map(({ status }) => status)).toStrictEqual(["saved", "saved"]);
     expect(checkPagePicture).toHaveBeenCalledOnce();
+
+    // The one that stored its copy second has it deleted.
+    await deliverPageRemovals(person.id);
+
     expect([...publicFiles.keys()]).toStrictEqual([await readImage(person.id)]);
 
     await expect(
@@ -317,6 +327,8 @@ describe(savePagePicture, () => {
     await expect(
       savePagePicture({ pathname: await sendPicture(person.id), target: PHOTO }),
     ).resolves.toMatchObject({ change: { page: { photoUrl: null } }, status: "saved" });
+
+    await deliverPageRemovals(person.id);
 
     await expect(readImage(person.id)).resolves.toBeNull();
     expect([publicFiles.size, uploads.size]).toStrictEqual([0, 0]);

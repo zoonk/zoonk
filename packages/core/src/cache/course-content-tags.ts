@@ -32,5 +32,7 @@ function isSharedTag(tag: string): boolean {
 }
 
 export const courseContentTagsSchema = z.object({
+  /** Deleted files, whose resized copies the app drops. */
+  pictures: z.array(z.url()).default([]),
   tags: z.array(z.string().max(MAX_CACHE_TAG_LENGTH).refine(isSharedTag)).min(1),
 });

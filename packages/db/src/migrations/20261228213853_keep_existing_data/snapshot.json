@@ -2,7 +2,7 @@
   "type": "diff",
   "version": "10",
   "dialect": "postgres",
-  "id": "16793aab-18d1-4297-b37c-1f30da197b74",
+  "id": "79161b18-58e3-486f-8866-32b746563433",
   "prevIds": ["eecc4767-c476-4e05-abd6-e5f4feb7e256"],
   "footprints": [
     {
@@ -292,6 +292,19 @@
         "n|rel|public.page_checks",
         "n|type|public.page_checks",
         "n|rel|public.page_checks_pkey"
+      ],
+      "reads": ["n|sch|public"]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": ["table", "public", "page_removals"],
+      "writes": [
+        "s|tbl|public.page_removals",
+        "n|tbl|public.page_removals",
+        "e|tbl|public.page_removals",
+        "n|rel|public.page_removals",
+        "n|type|public.page_removals",
+        "n|rel|public.page_removals_pkey"
       ],
       "reads": ["n|sch|public"]
     },
@@ -2356,6 +2369,15 @@
       "op": "create",
       "row": {
         "schema": "public",
+        "name": "page_removals",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
         "name": "past_usernames",
         "isRlsEnabled": false,
         "entityType": "tables"
@@ -3964,6 +3986,70 @@
         "typeSchema": null,
         "notNull": true,
         "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "page_removals",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "uuidv7()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "page_removals",
+        "name": "owed_at",
+        "type": "timestamp(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "page_removals",
+        "name": "pictures",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "page_removals",
+        "name": "tags",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
         "default": null,
         "generated": null,
         "identity": null,
@@ -7745,6 +7831,17 @@
         "schema": "public",
         "table": "interests",
         "name": "interests_pkey",
+        "columns": ["id"],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "page_removals",
+        "name": "page_removals_pkey",
         "columns": ["id"],
         "nameExplicit": false,
         "entityType": "pks"

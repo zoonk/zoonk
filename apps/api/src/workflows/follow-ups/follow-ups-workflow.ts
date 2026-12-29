@@ -117,7 +117,7 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
     case "findRoleBrands":
       return startRoleBrands(followUp);
     case "expirePersonPage":
-      return expirePersonPageStep({ ...followUp.input, userId });
+      return expirePersonPageStep({ userId });
     case "settleTestOutPlans":
       return settleTestOutPlansStep({ ...followUp.input, userId });
     case "refreshPath":

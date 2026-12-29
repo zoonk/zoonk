@@ -73,16 +73,19 @@ export async function notifyCourseContent(tags: readonly string[]): Promise<void
   ]);
 }
 
-/** Throws unless every other app that shows people's pages dropped these. */
-export async function notifyPersonTags(tags: readonly string[]): Promise<void> {
+/** Throws unless every other app that shows people's pages dropped these, and its copies of `pictures`. */
+export async function notifyPersonTags(drop: {
+  pictures?: readonly string[];
+  tags: readonly string[];
+}): Promise<void> {
   const peopleUrl = process.env.PEOPLE_APP_URL;
   const ownAccess = await getApiDeploymentHeaders();
 
   await Promise.all([
     process.env.ZOONK_APP !== "main" &&
-      notify({ access: mainAccess(), app: "Main", tags, url: MAIN_URL }),
+      notify({ ...drop, access: mainAccess(), app: "Main", url: MAIN_URL }),
     // The People project trusts these apps' own deployments, as Sites does.
-    peopleUrl && notify({ access: ownAccess, app: "People", tags, url: peopleUrl }),
+    peopleUrl && notify({ ...drop, access: ownAccess, app: "People", url: peopleUrl }),
   ]);
 }
 
@@ -94,11 +97,13 @@ function mainAccess(): Record<string, string> {
 async function notify({
   access,
   app,
+  pictures,
   tags,
   url,
 }: {
   access: Record<string, string>;
   app: string;
+  pictures?: readonly string[];
   tags: readonly string[];
   url: string;
 }) {
@@ -109,7 +114,7 @@ async function notify({
   }
 
   const response = await fetch(new URL("/api/cache/tags", url), {
-    body: JSON.stringify({ tags }),
+    body: JSON.stringify({ pictures, tags }),
     cache: "no-store",
     headers: {
       [COURSE_CACHE_SECRET_HEADER]: secret,

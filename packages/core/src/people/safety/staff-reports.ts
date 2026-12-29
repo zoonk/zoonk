@@ -21,9 +21,9 @@ import { getUserSessionCacheTag } from "../../cache/tags";
 import { type StaffSessionRefusal, getStaffSessionUser } from "../../staff/_utils/staff-session";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
 import { type StaffWriteHold } from "../../staff/staff-write-hold";
-import { isUploadedPicture } from "../_utils/uploaded-picture";
 import { readPageWords } from "../publish/_utils/page-words";
-import { expirePage, owePageNotice, owePageRemoval } from "../publish/page-notice";
+import { expirePage, owePageNotice } from "../publish/page-notice";
+import { owePictureRemoval, readPagePictures } from "../publish/page-removal";
 import { dropWaiting } from "./waiting-changes";
 
 const OPEN = { resolvedAt: { isNull: true } } satisfies Filter<"reports">;
@@ -208,13 +208,14 @@ function aboutPerson(personId: string) {
   return { OR: [{ personId }, { project: { userId: personId } }] } satisfies Filter<"reports">;
 }
 
-/** The page's own rows say whose files these were, so the addresses go with the files. */
-async function dropPictureAddresses(tx: TransactionClient, userId: string): Promise<void> {
-  const user = await tx.query.users.findFirst({ columns: { image: true }, where: { id: userId } });
+async function removePictures(tx: TransactionClient, userId: string): Promise<void> {
+  const pictures = await readPagePictures(tx, userId);
+  await owePictureRemoval(tx, { pictures, userId });
 
-  if (isUploadedPicture(user?.image ?? null)) {
-    await tx.update(tables.users).set({ image: null }).where(eq(tables.users.id, userId));
-  }
+  await tx
+    .update(tables.users)
+    .set({ image: null })
+    .where(matching.users({ id: userId, image: { in: pictures } }));
 
   await tx
     .update(tables.projects)
@@ -223,8 +224,8 @@ async function dropPictureAddresses(tx: TransactionClient, userId: string): Prom
 }
 
 /**
- * Takes someone's whole page away from everyone but them. The notice it owes deletes its pictures,
- * whose addresses people may have kept. They read why, and can ask staff to look again.
+ * Takes someone's whole page away from everyone but them, and its pictures for good, whose addresses
+ * people may have kept. They read why, and can ask staff to look again.
  */
 export async function takeDownPersonPage({
   approval,
@@ -255,15 +256,13 @@ export async function takeDownPersonPage({
 
   await db.transaction(async (tx) => {
     await lockLearner(tx, { userId: personId });
-    // Under the lock, so it's after every picture already saved.
-    const removedAt = new Date();
 
     await tx
       .update(tables.profiles)
-      .set({ removedAt, removedReason: reason })
+      .set({ removedAt: new Date(), removedReason: reason })
       .where(eq(tables.profiles.userId, personId));
 
-    await dropPictureAddresses(tx, personId);
+    await removePictures(tx, personId);
     await dropWaiting(tx, personId);
 
     await resolveReports(tx, {
@@ -272,7 +271,7 @@ export async function takeDownPersonPage({
       where: aboutPerson(personId),
     });
 
-    await owePageRemoval(tx, { removedAt, userId: personId });
+    await owePageNotice(tx, { userId: personId });
   });
 
   revalidateCacheTags([getUserSessionCacheTag(personId)]);

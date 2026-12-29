@@ -132,6 +132,12 @@ CREATE TABLE "page_checks" (
 	CONSTRAINT "page_checks_pkey" PRIMARY KEY("user_id","key")
 );
 
+CREATE TABLE "page_removals" (
+	"id" uuid PRIMARY KEY DEFAULT uuidv7(),
+	"owed_at" timestamp(3) DEFAULT now() NOT NULL,
+	"pictures" text[] NOT NULL,
+	"tags" text[] NOT NULL
+);
 CREATE TABLE "past_usernames" (
 	"created_at" timestamp(3) DEFAULT now() NOT NULL,
 	"user_id" uuid,

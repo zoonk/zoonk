@@ -1,6 +1,6 @@
 import "server-only";
 import { and, eq } from "@zoonk/db";
-import { dropPicture } from "../pictures/_utils/drop-picture";
+import { owePictureRemoval } from "../publish/page-removal";
 import { changeOwnPage } from "./_utils/change-own-page";
 import { SECTION_TABLES, shownAbout, wordsAbout } from "./_utils/page-writes";
 import { type PageSection } from "./inputs";
@@ -10,9 +10,7 @@ import { type PageSection } from "./inputs";
  * to never having been chosen. One that's gone already answers the same.
  */
 export async function removePageRow({ id, section }: { id: string; section: PageSection }) {
-  const picture: { url: string | null } = { url: null };
-
-  const result = await changeOwnPage(
+  return changeOwnPage(
     { about: [wordsAbout(id), shownAbout(id)], input: null },
     async ({ tx, userId }) => {
       const table = SECTION_TABLES[section];
@@ -23,7 +21,7 @@ export async function removePageRow({ id, section }: { id: string; section: Page
           where: { id, userId },
         });
 
-        picture.url = project?.imageUrl ?? null;
+        await owePictureRemoval(tx, { pictures: [project?.imageUrl ?? null], userId });
       }
 
       const removed = await tx
@@ -34,10 +32,4 @@ export async function removePageRow({ id, section }: { id: string; section: Page
       return { changed: removed.length > 0, id, status: "saved" };
     },
   );
-
-  if (picture.url && result.status === "saved") {
-    await dropPicture(picture.url);
-  }
-
-  return result;
 }

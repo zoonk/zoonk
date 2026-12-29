@@ -17,6 +17,7 @@ import { loadOwnPage } from "../profile/_utils/own-page";
 import { readPageOwner } from "../profile/_utils/page-owner";
 import { type OwnPageWriteResult } from "../profile/write-result";
 import { expirePage, owePageNotice } from "../publish/page-notice";
+import { owePictureRemoval } from "../publish/page-removal";
 import {
   type PageChange,
   askForCheck,
@@ -28,7 +29,6 @@ import {
   runOwnCheck,
   toPageChange,
 } from "../safety/waiting-changes";
-import { dropPicture } from "./_utils/drop-picture";
 import { preparePicture } from "./_utils/prepare-picture";
 
 export type PictureTarget = { kind: "photo" } | { id: string; kind: "project" };
@@ -77,10 +77,7 @@ function toPictureChange({ input, target, userId }: Place & { input: string | nu
   return toPageChange({ about, input, userId });
 }
 
-type Replaced =
-  | { status: "gone" }
-  | { status: "overtaken" }
-  | { status: "put"; was: string | null };
+type Replaced = { status: "gone" } | { status: "overtaken" } | { hadOne: boolean; status: "put" };
 
 /**
  * Puts `url` there, or takes the picture off. `gone`: there's no such project anymore. `overtaken`:
@@ -130,8 +127,9 @@ async function replacePicture({
       await owePageNotice(tx, { userId });
     }
 
+    await owePictureRemoval(tx, { pictures: [current.url], userId });
     await settlePageMission(tx, { userId });
-    return { status: "put", was: current.url };
+    return { hadOne: current.url !== null, status: "put" };
   });
 }
 
@@ -201,7 +199,11 @@ async function storePicture({
   }
 
   const replaced = await replacePicture({ change, isChecked: true, target, url, userId });
-  await dropPicture(replaced.status === "put" ? replaced.was : url);
+
+  if (replaced.status !== "put") {
+    await owePictureRemoval(db, { pictures: [url], userId });
+  }
+
   return replaced;
 }
 
@@ -348,6 +350,5 @@ export async function removePagePicture(target: PictureTarget): Promise<OwnPageW
     return { status: "notFound" };
   }
 
-  await dropPicture(removed.was);
-  return finish({ ...place, changed: removed.was !== null });
+  return finish({ ...place, changed: removed.hadOne });
 }

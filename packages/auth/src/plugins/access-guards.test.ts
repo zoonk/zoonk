@@ -227,6 +227,7 @@ describe("access guards", () => {
 
     await captureAccountDeletionCleanup({
       operation: () => organizationAuth.api.deleteUser({ body: {}, headers }),
+      oweClosedPage: vi.fn(),
     });
 
     await expect(

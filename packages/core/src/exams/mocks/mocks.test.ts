@@ -330,7 +330,7 @@ describe(finishMock, () => {
     await finishMock({ blockId, input: {} });
 
     const flush = runDeferredWork();
-    const starter = vi.fn(async (_userId: string) => null);
+    const starter = vi.fn<Parameters<typeof registerFollowUpStarter>[0]>(async () => null);
     registerFollowUpStarter(starter);
 
     onTestFinished(() => {
@@ -344,7 +344,7 @@ describe(finishMock, () => {
 
     await flush();
 
-    expect(starter).toHaveBeenCalledExactlyOnceWith(userId);
+    expect(starter).toHaveBeenCalledExactlyOnceWith({ userId });
 
     await settleHandedInMocks(userId);
     await flush();
