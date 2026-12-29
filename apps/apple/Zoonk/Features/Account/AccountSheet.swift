@@ -65,6 +65,13 @@ private struct AccountDeletionDestination: Hashable {
   let subscription: AccountSubscription?
 }
 
+/// The passkey a new account is offered once its name is saved.
+private struct PasskeyOffer {
+  let accountID: String
+  /// A sheet that closes after signing in keeps the offer on screen while it goes.
+  var isAnswered = false
+}
+
 /// Changing the view tree when the session ends would discard the deletion result.
 private struct AccountSheetSizing: PresentationSizing {
   let showsHub: Bool
@@ -88,12 +95,14 @@ struct AccountSheet: View {
 
   @Environment(\.dismiss) private var dismiss
   @Environment(LearnerSummaryStore.self) private var learner
+  @Environment(PasskeysStore.self) private var passkeys
   @Environment(SessionStore.self) private var session
   @State private var isFeedbackPresented = false
   @State private var isPlainFeedbackPresented = false
   @State private var path = [AccountDestination]()
   @State private var isBeside = false
   @State private var opensAt: AccountDestination?
+  @State private var passkeyOffer: PasskeyOffer?
   @State private var signingOut = VisitRequest<AccountFailure>()
 
   /// `page` opens over the hub as if picked there, so back leads to the hub.
@@ -119,7 +128,7 @@ struct AccountSheet: View {
           }
         }
         .toolbar {
-          if !isBeside, !requiresProfileSetup {
+          if !isBeside, !isSettingUp {
             ToolbarItem(placement: .topBarTrailing) {
               closeButton
             }
@@ -161,9 +170,9 @@ struct AccountSheet: View {
 
       openDefaultSectionBeside()
     }
-    .interactiveDismissDisabled(requiresProfileSetup)
+    .interactiveDismissDisabled(isSettingUp)
     .presentationDetents([.large])
-    .presentationDragIndicator(requiresProfileSetup ? .hidden : .visible)
+    .presentationDragIndicator(isSettingUp ? .hidden : .visible)
     .presentationSizing(AccountSheetSizing(showsHub: isShowingHub))
     .helpSheet(isPresented: $isFeedbackPresented)
     .feedbackSheet(
@@ -191,7 +200,7 @@ struct AccountSheet: View {
   /// A visitor has the settings that need no account, as on main.
   private var isShowingHub: Bool {
     switch session.state {
-    case .signedIn(let account): isGuest ? !signsIn : !account.needsProfileSetup
+    case .signedIn: isGuest ? !signsIn : !isSettingUp
     case .signedOut: !signsIn
     case .restoring, .unavailable: false
     }
@@ -291,7 +300,7 @@ struct AccountSheet: View {
   private var isSignedInForGood: Bool? {
     switch session.state {
     case .restoring, .unavailable: nil
-    case .signedIn(let account): !isGuest && !account.needsProfileSetup
+    case .signedIn: !isGuest && !isSettingUp
     case .signedOut: false
     }
   }
@@ -313,12 +322,13 @@ struct AccountSheet: View {
     learner.summary.value?.identity.isAnonymous == true
   }
 
-  private var requiresProfileSetup: Bool {
+  private var isSettingUp: Bool {
     guard case .signedIn(let account) = session.state, !isGuest else {
       return false
     }
 
     return account.needsProfileSetup
+      || (passkeyOffer?.accountID == account.user.id && passkeyOffer?.isAnswered == false)
   }
 
   @ViewBuilder
@@ -336,8 +346,16 @@ struct AccountSheet: View {
     case .signedIn(let account):
       // A guest's anonymous account has no name to set up: the hub offers "Create a free account".
       if account.needsProfileSetup, !isGuest {
-        ProfileEditorView(account: account, isRequiredSetup: true)
-          .id(account.user.id)
+        ProfileEditorView(account: account, isRequiredSetup: true) {
+          passkeyOffer =
+            await passkeys.mayOffer(with: PasskeyPrompt())
+            ? PasskeyOffer(accountID: account.user.id) : nil
+        }
+        .id(account.user.id)
+      } else if let passkeyOffer, passkeyOffer.accountID == account.user.id, !isGuest,
+        signsIn || !passkeyOffer.isAnswered
+      {
+        PasskeyOfferView { self.passkeyOffer?.isAnswered = true }
       } else {
         settingsHub(account: account, sectionOpen: sectionOpen)
       }

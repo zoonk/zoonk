@@ -2,25 +2,14 @@ import SwiftUI
 
 struct LoginView: View {
   @Environment(SessionStore.self) private var session
+  @State private var hasOfferedPasskey = false
+  @State private var passkeyPrompt = PasskeyPrompt()
   @State private var signingIn = VisitRequest<AccountFailure>()
 
   var body: some View {
     ScrollView {
       VStack(spacing: 24) {
-        VStack(spacing: 8) {
-          Image(systemName: "person.crop.circle.badge.checkmark")
-            .typeStyle(.heroTitle.weight(.regular).symbol())
-            .imageScale(.large)
-            .symbolRenderingMode(.hierarchical)
-            .foregroundStyle(.tint)
-            .accessibilityHidden(true)
-
-          Text(title)
-            .typeStyle(.section)
-            .multilineTextAlignment(.center)
-            .accessibilityAddTraits(.isHeader)
-            .heroTitle()
-        }
+        AccountHero(title: title, symbol: "person.crop.circle.badge.checkmark")
 
         VStack(spacing: 12) {
           AppleAuthorizationButton(
@@ -29,7 +18,7 @@ struct LoginView: View {
             onCredentials: { credentials in
               signingIn.run { [session] in await session.signInWithApple(credentials) }
             },
-            onStart: { signingIn.outcome = nil },
+            onStart: { signingIn.leave() },
             onFailure: {
               switch $0 {
               case .noAppleAccount:
@@ -48,6 +37,19 @@ struct LoginView: View {
             }
             .lastUsedMark(session.lastLoginMethod == .google)
           }
+
+          Button {
+            signInWithPasskey()
+          } label: {
+            HStack(spacing: 12) {
+              Image(systemName: "key")
+                .accessibilityHidden(true)
+
+              Text("Log in with passkey", tableName: "Account")
+            }
+          }
+          .buttonStyle(AuthenticationButtonStyle())
+          .lastUsedMark(session.lastLoginMethod == .passkey)
 
           NavigationLink {
             EmailLoginView()
@@ -92,7 +94,20 @@ struct LoginView: View {
       .frame(maxWidth: .infinity)
     }
     .barTitleAfterHero(title)
+    .presents(from: passkeyPrompt.presenter)
     .onVisitEnd { signingIn.leave() }
+    .onAppear {
+      if !hasOfferedPasskey {
+        hasOfferedPasskey = true
+        signInWithPasskey(isOffer: true)
+      }
+    }
+  }
+
+  private func signInWithPasskey(isOffer: Bool = false) {
+    signingIn.run { [session, passkeyPrompt] in
+      await session.signInWithPasskey(passkeyPrompt, isOffer: isOffer)
+    }
   }
 
   private var title: String {
@@ -197,6 +212,23 @@ struct AccountFailureMessage: View {
     case .network:
       LocalizedStringResource(
         "Check your connection and try again.",
+        table: "Account")
+    case .passkeyAlreadyAdded:
+      LocalizedStringResource(
+        "This device already has a passkey for your account.",
+        table: "Account")
+    case .passkeyChange:
+      LocalizedStringResource(
+        "That didn’t work. Try again in a moment.",
+        table: "Account",
+        comment: "A passkey couldn't be added or deleted")
+    case .passkeyDeleted:
+      LocalizedStringResource(
+        "That passkey was deleted. Log in another way.",
+        table: "Account")
+    case .passkeyUnconfirmed:
+      LocalizedStringResource(
+        "That wasn’t confirmed with one of your passkeys. Try again.",
         table: "Account")
     case .rateLimited:
       LocalizedStringResource(

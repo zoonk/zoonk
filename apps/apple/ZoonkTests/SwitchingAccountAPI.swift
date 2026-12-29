@@ -71,6 +71,16 @@ extension AccountAPIClient {
     throw AccountAPIError.invalidResponse
   }
 
+  func signInWithPasskey(_ responseJson: String, attemptToken: String, guestToken: String?)
+    async throws -> String
+  {
+    throw AccountAPIError.invalidResponse
+  }
+
+  func startPasskeySignIn() async throws -> PasskeyAttempt {
+    throw AccountAPIError.invalidResponse
+  }
+
   func updateProfile(token: String, name: String?, username: String?) async throws
     -> CurrentAccount
   {
