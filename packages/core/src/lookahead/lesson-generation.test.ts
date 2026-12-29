@@ -4,9 +4,12 @@ import { goalFixture, planFixture, planItemFixture } from "@zoonk/testing/fixtur
 import { learnerSkillFixture } from "@zoonk/testing/fixtures/learner";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { learningProfileFixture } from "@zoonk/testing/fixtures/learning-profiles";
+import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
+  chapterLessonFixture,
   heldBackDraftFixture,
   libraryLessonFixture,
+  libraryLessonsFixture,
 } from "@zoonk/testing/fixtures/library-lessons";
 import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -495,6 +498,37 @@ describe(requestLessonGeneration, () => {
         where: { userId: guest.id },
       }),
     ).resolves.toStrictEqual([{ generated: true, targetId: first.id }]);
+  });
+
+  it("claims from a guest the cost of every lesson the run they ask for writes in a language chapter", async () => {
+    const [guest, chapter] = await Promise.all([
+      userFixture(),
+      libraryChapterFixture({ targetLanguage: "de" }),
+    ]);
+
+    const [lessons] = await Promise.all([
+      libraryLessonsFixture(4, { homeChapterId: chapter.id, targetLanguage: "de" }),
+      db.update(tables.users).set({ isAnonymous: true }).where(eq(tables.users.id, guest.id)),
+    ]);
+
+    await Promise.all(
+      lessons.map((lesson, position) =>
+        chapterLessonFixture({ chapterId: chapter.id, lessonId: lesson.id, position }),
+      ),
+    );
+
+    mockGuestSession(guest.id);
+
+    // The second lesson, the one before it and the one after, but not the fourth.
+    await expect(
+      requestLessonGeneration({ lessonId: lessons[1]?.id ?? "" }),
+    ).resolves.toMatchObject({ status: "start" });
+
+    await expect(
+      db.query.usageRecords.findFirst({ where: { userId: guest.id } }),
+    ).resolves.toMatchObject({
+      guestSpendMicros: 3 * getEstimatedCostMicros({ generated: true, kind: "lessonStart" }),
+    });
   });
 
   it("moves a guest's one new lesson once to the lesson their path starts with instead", async () => {

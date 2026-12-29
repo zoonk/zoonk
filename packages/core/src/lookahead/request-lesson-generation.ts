@@ -19,6 +19,7 @@ import {
   type LessonGenerationState,
   getLessonGenerationState,
 } from "../library/generation/lesson-generation-state";
+import { countLessonsToWrite } from "../library/language/chapter-lesson-order";
 import { isSecondTakeIdentityKey } from "../library/second-takes/second-take-identity";
 import { findViewerLesson } from "./_utils/viewer-lesson";
 
@@ -139,6 +140,8 @@ async function admitWriting({
     return { status: "unauthorized" };
   }
 
+  const pieces = await countLessonsToWrite(lessonId);
+
   const result = await writeLearnerChange<Stop | null>({ userId }, async (transaction) => {
     await lockUsageForViewer({ transaction, userId });
     const joined = await lockLessonWriters(transaction, [lessonId], userId);
@@ -160,6 +163,7 @@ async function admitWriting({
       generated: true,
       kind: "lessonStart",
       now: new Date(),
+      pieces,
       preparing,
       subject: { goalId },
       targetId: lessonId,

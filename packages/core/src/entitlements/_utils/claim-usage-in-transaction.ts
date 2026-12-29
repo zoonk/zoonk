@@ -231,6 +231,7 @@ export async function claimUsageInTransaction({
   preparing = false,
   kind,
   now,
+  pieces = 1,
   runCostMicros,
   seconds,
   subject,
@@ -247,6 +248,8 @@ export async function claimUsageInTransaction({
   preparing?: boolean;
   kind: UsageKind;
   now: Date;
+  /** How many of them the run this starts writes, such as a language lesson and those before it. */
+  pieces?: number;
   /** What a company that pays sets aside for the whole run this starts, when it's more than a call. */
   runCostMicros?: number;
   seconds?: number;
@@ -287,7 +290,8 @@ export async function claimUsageInTransaction({
 
   const costMicros =
     reservedCost ??
-    estimateCost({ company: sponsor !== null || siteId !== null, generated, kind, seconds });
+    pieces *
+      estimateCost({ company: sponsor !== null || siteId !== null, generated, kind, seconds });
 
   const decision: UsageDecision =
     continuing || sponsor

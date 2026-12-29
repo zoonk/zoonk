@@ -76,6 +76,16 @@ export async function findLessonBefore(lessonId: string): Promise<LessonToWaitFo
   return { lessonId: id, runId: state?.status === "generating" ? state.runId : null };
 }
 
+/**
+ * How many lessons the run a learner asks for writes: theirs, the ones before it nobody has written
+ * and the one after. What admits the run claims the cost of them all.
+ */
+export async function countLessonsToWrite(lessonId: string): Promise<number> {
+  const { after, before } = await findNeighbors(lessonId);
+  const around = after ? [...before, after] : before;
+  return 1 + around.filter(({ state }) => canRedraftLesson(state)).length;
+}
+
 /** Internal workflow bridge: the chapter's next lesson, when nobody has written it or is writing it. */
 export async function findUnwrittenLessonAfter(lessonId: string): Promise<string | null> {
   const { after } = await findNeighbors(lessonId);
