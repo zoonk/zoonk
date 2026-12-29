@@ -695,41 +695,76 @@ test.describe("Material that's read after it's added", () => {
     await expect(page.locator('[data-slot="uploads-left"]')).toHaveText("2 uploads left");
   });
 
-  test("a goal sent while its material is being added isn't sent once the learner leaves and comes back", async ({
-    userWithoutProgress: page,
-  }) => {
-    const { finishAdding, words } = await sendWhileAdding(page, (route) => route.continue());
+  for (const timing of ["while adding", "as the upload finishes"]) {
+    test(`leaving ${timing} cancels the waiting goal even after Back`, async ({
+      userWithoutProgress: page,
+    }) => {
+      const { finishAdding, words } = await sendWhileAdding(page, (route) => route.continue());
 
-    // Leaving waits for the material: the navigation's transition ends with the add's.
-    await page.getByRole("link", { exact: true, name: "Level" }).click();
-    finishAdding();
+      const level = page.getByRole("link", { exact: true, name: "Level" });
 
-    await expect(page).toHaveURL(/\/level$/u);
+      if (timing === "while adding") {
+        await level.click();
+      } else {
+        // Queue the click behind the upload's promise handlers and ahead of React's next render.
+        await level.evaluate((link) => {
+          if (!(link instanceof HTMLAnchorElement)) {
+            throw new TypeError("Expected the Level link");
+          }
 
-    const actions: string[] = [];
+          // oxlint-disable-next-line typescript/unbound-method -- Called with the response as `this`.
+          const parse = Response.prototype.json;
 
-    page.on("request", (request) => {
-      if (request.headers()["next-action"]) {
-        actions.push(request.url());
+          Response.prototype.json = async function json() {
+            const body: unknown = await parse.call(this);
+
+            if (this.url.endsWith("/v1/uploads")) {
+              Response.prototype.json = parse;
+              const channel = new MessageChannel();
+
+              channel.port1.addEventListener("message", () => {
+                link.click();
+                channel.port1.close();
+              });
+
+              channel.port1.start();
+              channel.port2.postMessage(null);
+            }
+
+            return body;
+          };
+        });
       }
+
+      finishAdding();
+
+      await expect(page).toHaveURL(/\/level$/u);
+
+      const actions: string[] = [];
+
+      page.on("request", (request) => {
+        if (request.headers()["next-action"]) {
+          actions.push(request.url());
+        }
+      });
+
+      await page.goBack();
+
+      await expect(page.getByRole("list", { name: "Your material" })).toBeVisible();
+
+      const send = page.getByRole("button", { name: "Continue" });
+
+      await expect(send).toBeEnabled();
+      await expect(send).not.toHaveAttribute("aria-busy", "true");
+      await expect(page.getByRole("textbox", { name: "I want to" })).toHaveValue(words);
+      await expect(page).toHaveURL(/\/start$/u);
+      expect(actions).toEqual([]);
+
+      await expect(
+        db.$count(tables.onboardingDrafts, eq(tables.onboardingDrafts.prompt, words)),
+      ).resolves.toBe(0);
     });
-
-    await page.goBack();
-
-    await expect(page.getByRole("list", { name: "Your material" })).toBeVisible();
-
-    const send = page.getByRole("button", { name: "Continue" });
-
-    await expect(send).toBeEnabled();
-    await expect(send).not.toHaveAttribute("aria-busy", "true");
-    await expect(page.getByRole("textbox", { name: "I want to" })).toHaveValue(words);
-    await expect(page).toHaveURL(/\/start$/u);
-    expect(actions).toEqual([]);
-
-    await expect(
-      db.$count(tables.onboardingDrafts, eq(tables.onboardingDrafts.prompt, words)),
-    ).resolves.toBe(0);
-  });
+  }
 });
 
 async function openUploads(page: Page) {
