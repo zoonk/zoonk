@@ -208,6 +208,7 @@ extension String {
 
 struct PageDetailsEditor: View {
   @Environment(PeopleStore.self) private var store
+  @Environment(SessionStore.self) private var session
   @State private var request: PageSave
   @State private var line: String
   @State private var place: String
@@ -237,6 +238,22 @@ struct PageDetailsEditor: View {
       save: save
     ) {
       PhotoControls(page: page, request: request)
+      if let account = session.account {
+        NavigationLink {
+          ProfileEditorView(account: account, isRequiredSetup: false)
+        } label: {
+          VStack(alignment: .leading, spacing: 4) {
+            if page.hasName {
+              Text(verbatim: page.name).typeStyle(.rowTitle)
+            } else {
+              Text("Name and username", tableName: "People").typeStyle(.rowTitle)
+            }
+            if let username = page.username {
+              Text(verbatim: "@\(username)").typeStyle(.meta).foregroundStyle(.mutedForeground)
+            }
+          }
+        }
+      }
       PageField(
         title: Text("A line about you", tableName: "People", comment: "Short introduction."),
         value: $line, limit: 160, issue: request.issue, long: true)
@@ -338,7 +355,7 @@ private struct PhotoControls: View {
           return await store.picture(data, project: nil)
         }
       }
-    }.disabled(request.busy)
+    }.disabled(request.busy).alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
     if page.photoState != .needsUpload {
       PageToggle(
         id: "photo", isOn: page.photoState == .shown, switches: request.switches
