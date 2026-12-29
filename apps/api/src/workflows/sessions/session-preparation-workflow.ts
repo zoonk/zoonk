@@ -16,6 +16,7 @@ import {
 } from "../goals/steps/field-items-steps";
 import { loadGoalCurriculumStep } from "../goals/steps/goal-curriculum-steps";
 import { endLessonsAskStep } from "../goals/steps/goal-lookahead-steps";
+import { startGoalCovers } from "../lessons/lesson-covers-workflow";
 import { startChallengeQuestions } from "./challenge-question-starts";
 import { prepareExampleLines } from "./prepare-example-lines";
 import {
@@ -175,7 +176,13 @@ async function prepareLessons({
     lessonsAskedAt: input.lessonsAskedAt,
     run: async (started) => {
       const preparation = await selected;
-      return preparation ? outlineAndReselect({ analytics, input, preparation, started }) : null;
+
+      if (!preparation) {
+        return null;
+      }
+
+      await startGoalCovers({ goalId: input.goalId, platform: analytics.platform });
+      return outlineAndReselect({ analytics, input, preparation, started });
     },
   });
 
@@ -226,13 +233,17 @@ export async function sessionPreparationWorkflow(
   const { lessonsAskedAt } = request;
   const decision = await decidePreparationStep(request);
 
-  if (decision.status === "skipped") {
+  if (decision.status === "skipped" || decision.status === "nothingToWrite") {
     if (lessonsAskedAt) {
       await endLessonsAskStep({
         askedAt: lessonsAskedAt,
         goalId: request.goalId,
         startedCourseIds: [],
       });
+    }
+
+    if (decision.status === "nothingToWrite") {
+      await startGoalCovers({ goalId: decision.goalId, platform });
     }
 
     return { status: "skipped" };
