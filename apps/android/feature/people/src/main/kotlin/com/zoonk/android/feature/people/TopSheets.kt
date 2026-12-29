@@ -23,7 +23,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -37,7 +36,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
-import com.zoonk.android.feature.onboarding.start.picked
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
@@ -215,11 +213,7 @@ internal fun PhotoSheet(
     page: OwnPage,
     pages: OwnPageViewModel,
 ) {
-    val resolver = LocalContext.current.contentResolver
-    val library =
-        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-            uri?.let { pages.save(PageChange.Picture(resolver.picked(it)), closes = false) }
-        }
+    val library = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -> uri?.let(pages::savePhoto) }
     val hasPhoto = page.photoState != OwnPage.PhotoState.NEEDS_UPLOAD
 
     TitledSheet(
@@ -261,9 +255,7 @@ internal fun PhotoSheet(
 /** The file that fills the page, and where LinkedIn keeps one. */
 @Composable
 internal fun CvSheet(pages: OwnPageViewModel) {
-    val resolver = LocalContext.current.contentResolver
-    val files =
-        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { pages.readCv(resolver.picked(it)) } }
+    val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let(pages::readCv) }
     TitledSheet(stringResource(R.string.people_add_cv), onDismiss = pages::close) {
         val shape = RoundedCornerShape(ZoonkRadius.xl)
         Column(

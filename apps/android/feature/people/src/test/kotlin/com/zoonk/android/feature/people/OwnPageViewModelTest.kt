@@ -45,7 +45,7 @@ class OwnPageViewModelTest {
     val mainDispatcher = MainDispatcherRule(dispatcher)
 
     private val pages by lazy {
-        OwnPageViewModel(OwnPageStore(api, cache), generations, SavedStateHandle())
+        OwnPageViewModel(OwnPageStore(api, cache), generations, SavedStateHandle()) { error("Not picked here") }
     }
 
     private fun switch(

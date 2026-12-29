@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.people
 
+import android.net.Uri
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +37,7 @@ internal class OwnPageViewModel(
     private val store: OwnPageStore,
     generations: GenerationSource,
     handle: SavedStateHandle,
+    private val readPicked: suspend (Uri) -> PickedFile,
 ) : ViewModel() {
     private var opened by handle.saveable(key = "sheets") { mutableStateOf("[]") }
 
@@ -146,12 +148,18 @@ internal class OwnPageViewModel(
         typed: List<String?> = emptyList(),
         work: PageWork = PageWork.Save,
         closes: Boolean = true,
-        /** Goes once the first saved, and keeps the sheet open on what it says: a picture for something just added. */
-        andThen: PageChange? = null,
+        /** Goes once the first saved, for the project it saved, and keeps the sheet open on what it says. */
+        picture: Uri? = null,
     ) = send(typed, work, closes) {
         val saved = store.change(change)
-        if (saved == PageOutcome.Saved && andThen != null) store.change(andThen) else saved
+        if (saved == PageOutcome.Saved && picture != null && change is PageChange.Project) {
+            store.change(PageChange.Picture(readPicked(picture), change.id))
+        } else {
+            saved
+        }
     }
+
+    fun savePhoto(picture: Uri) = send(closes = false) { store.change(PageChange.Picture(readPicked(picture))) }
 
     private fun send(
         typed: List<String?> = emptyList(),
@@ -306,13 +314,14 @@ internal class OwnPageViewModel(
     }
 
     /** Fills the page from a file. */
-    fun readCv(file: PickedFile) {
+    fun readCv(picked: Uri) {
         if (isSendingCv) return
         show(emptyList())
-        cvName = file.name
         isSendingCv = true
         val started = visit.number
         viewModelScope.launch {
+            val file = readPicked(picked)
+            cvName = file.name
             val start = store.readCv(file)
             isSendingCv = false
             if (start is CvStart.Reading) {

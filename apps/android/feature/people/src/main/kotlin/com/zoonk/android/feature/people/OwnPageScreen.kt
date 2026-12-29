@@ -59,6 +59,7 @@ import com.zoonk.android.feature.brands.MenuItem
 import com.zoonk.android.feature.brands.ProfileHeader
 import com.zoonk.android.feature.brands.ProfilePage
 import com.zoonk.android.feature.brands.wide
+import com.zoonk.android.feature.onboarding.start.picked
 import com.zoonk.android.feature.plan.WhileShown
 import com.zoonk.android.navigation.AppLink
 import com.zoonk.android.navigation.AppNavigator
@@ -138,7 +139,11 @@ internal fun OwnPageFrame(
 /** Its sheets and saves, with what they say where no sheet can. */
 @Composable
 internal fun rememberOwnPage(app: AppContainer): OwnPageViewModel {
-    val pages = viewModel(key = "own-page") { OwnPageViewModel(app.ownPage, app.onboarding.generations, createSavedStateHandle()) }
+    val resolver = LocalContext.current.applicationContext.contentResolver
+    val pages =
+        viewModel(key = "own-page") {
+            OwnPageViewModel(app.ownPage, app.onboarding.generations, createSavedStateHandle()) { resolver.picked(it) }
+        }
     VisitOf(pages.visit)
     ActOn(pages.refusal) { app.snackbars.show(it.words) }
     ActOn(pages.reviewAsked) { app.snackbars.show(R.string.people_review_thanks) }
