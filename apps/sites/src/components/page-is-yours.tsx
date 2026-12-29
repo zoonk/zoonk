@@ -6,6 +6,7 @@ import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { EnterButton } from "@zoonk/ui/components/enter-button";
 import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/frame-gutter-class";
+import { Spinner } from "@zoonk/ui/components/spinner";
 import { useLeavePage } from "@zoonk/ui/hooks/use-leave-page";
 import { cn } from "@zoonk/ui/lib/utils";
 import { logWarning } from "@zoonk/utils/logger";
@@ -59,16 +60,21 @@ export function PageIsYours({ href }: { href: string }) {
             message: "This page is yours",
           })}
         </h1>
+        <div className="min-h-control flex items-center">
+          {leaving && <Spinner aria-label={t("Loading")} className="size-5" />}
+        </div>
       </main>
 
-      {/* Busy while the dashboard opens; Back restores this screen with its way on. */}
-      <BottomBar>
-        <BottomBarActions>
-          <EnterButton busy={leaving} className="grow lg:grow-0" onClick={() => leave(href)}>
-            {t("Continue")}
-          </EnterButton>
-        </BottomBarActions>
-      </BottomBar>
+      {/* It opens the dashboard by itself; Back restores this screen, which then needs a way on. */}
+      {!leaving && (
+        <BottomBar>
+          <BottomBarActions>
+            <EnterButton className="grow lg:grow-0" onClick={() => leave(href)}>
+              {t("Continue")}
+            </EnterButton>
+          </BottomBarActions>
+        </BottomBar>
+      )}
     </div>
   );
 }
