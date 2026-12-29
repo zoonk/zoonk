@@ -33,13 +33,6 @@ export function splitPhrases(line: string): string[] {
     .filter(Boolean);
 }
 
-/** What people also say apart from phrases already taught: "danke" from "Gut, danke. Und Ihnen?". */
-export function listPhraseParts(phrases: readonly string[]): string[] {
-  return phrases
-    .map((phrase) => phrase.split(PHRASE_END).filter(Boolean))
-    .flatMap((parts) => (parts.length > 1 ? parts : []));
-}
-
 /** Korean, Turkish or Finnish write an ending on to a name, so what follows one is read apart. */
 function setNamesApart({ line, names }: { line: string; names: readonly string[] }): string {
   return names.reduce(

@@ -25,7 +25,6 @@ import {
   withoutWordsOf,
 } from "./clean-lesson-text";
 import { MAX_TIP_STEPS } from "./grammar-tip";
-import { listPhraseParts } from "./shown-forms";
 import { cleanMarks } from "./tip-marks";
 import { readingKey } from "./word-reading";
 
@@ -46,16 +45,8 @@ function cleanWords({
 }: CleanLessonInput): LanguageLessonContent["words"] {
   const known = new Set(knownWords.map((word) => normalizeDistractorKey(word)));
 
-  const knownParts = new Set(
-    listPhraseParts(knownWords).map((part) => normalizeDistractorKey(part)),
-  );
-
   function alreadyKnown(card: LanguageLessonContent["words"][number]) {
     const key = normalizeDistractorKey(card.word);
-
-    if (knownParts.has(key)) {
-      return true;
-    }
 
     if (!known.has(key) || !knownReadings) {
       return known.has(key);
