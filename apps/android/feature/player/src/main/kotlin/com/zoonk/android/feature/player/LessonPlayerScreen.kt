@@ -314,8 +314,7 @@ fun LessonPlayer(
         viewModel.retryFailedFinish()
         onStopOrDispose { if (activity?.isChangingConfigurations != true) viewModel.leave() }
     }
-    var reviewed by rememberSaveable(lesson.id) { mutableStateOf(false) }
-    val deferred = remember(lesson.id) { lesson.deferredPractice }?.takeUnless { reviewed }
+    val deferred = viewModel.deferredPractice
     val exercise = if (deferred == null) screen?.step else lesson.steps.find { it.id == deferred.stepId }
     val sketch = (exercise?.content as? StepContent.Activity)?.content as? SketchContent
     val spoken = (exercise?.content as? StepContent.Activity)?.content as? SpeakContent
@@ -539,7 +538,8 @@ fun LessonPlayer(
                     { viewModel.uploadSketch(it, exercise.id, deferred.runId) },
                     exits::close,
                     askButton,
-                ) { reviewed = true }
+                    review = viewModel::reviewLesson,
+                )
             }
             return@SpreadScreen
         }
@@ -567,7 +567,8 @@ fun LessonPlayer(
                             ScreenMenu(state, screen, viewModel, blockSkip, stepReport, soundsEnabled, latinLetters, item)
                         }
                     },
-                ) { reviewed = true }
+                    review = viewModel::reviewLesson,
+                )
             }
             return@SpreadScreen
         }
