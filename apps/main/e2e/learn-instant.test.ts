@@ -35,34 +35,34 @@ test.describe("Learn's instant tab", () => {
     await expect(page).toHaveURL(/\/learn$/u);
   });
 
-  test("another stage opens from the road's prefetch, and Back returns to the learner's own", async ({
+  test("a stage tapped on the road opens on the page, and Back returns to the learner's own", async ({
     browser,
   }) => {
     const { lesson, user } = await createStudySet();
     const page = await openAs(browser, user);
-    const prefetched = waitForFullPrefetch(page, "/learn?stage=2");
-
     await page.goto("/learn");
 
     const road = page.getByRole("navigation", { name: "Stages" });
     const second = road.getByRole("link", { name: /^Stage 2\b/u });
 
     await expectHydrated(second);
-    await prefetched;
 
-    await instant(page, async () => {
-      await second.click();
+    const read = page.waitForResponse(/\/v1\/goals\/[^/]+\/stages\/\d+/u);
+    await second.hover();
+    await read;
+    await second.click();
 
-      await expect(second).toHaveAttribute("aria-current", "page");
-      await expect(page.getByRole("link", { name: "Back to Stage 1" })).toBeVisible();
-    });
+    const back = page.getByRole("link", { name: "Back to Stage 1" });
 
+    await expect(second).toHaveAttribute("aria-current", "page");
+    await expect(back).toBeVisible();
+    await expect(page.locator("[data-slot=stage-lessons] a").first()).toBeVisible();
     await expect(findLearnStart(page)).toHaveCount(0);
 
     // The server draws the same stage on a hard load.
     await page.reload();
 
-    await expect(second).toHaveAttribute("aria-current", "page");
+    await expect(back).toBeVisible();
 
     await page.goBack();
 

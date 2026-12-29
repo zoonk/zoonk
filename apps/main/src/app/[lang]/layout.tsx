@@ -112,6 +112,7 @@ export const instant = {
         scenarioId: null,
         session: null,
         skill: null,
+        stage: null,
         status: null,
         stop: null,
         stripe_checkout: null,

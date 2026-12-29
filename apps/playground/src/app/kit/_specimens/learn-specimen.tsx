@@ -36,8 +36,10 @@ const ACTIONS: HomeActions = {
   },
   newGoalHref: "#",
   open: () => ({ href: "#" }),
+  openStage: () => null,
   prepare: succeed,
   readLesson: () => Promise.resolve(null),
+  readStageAhead: () => null,
   refresh: () => null,
   reread: () => null,
   retryRebuild: succeed,
@@ -120,10 +122,12 @@ const HOST_ROWS = {
 
 /** The whole page inside the frame's main column, in every state core's fixtures hold. */
 export function LearnSpecimen({ state }: { state: string }) {
-  const picked =
+  const view =
     state === "another-stage" || state === "another-stage-done"
       ? pickedStageSchema.parse(pickedFixtures[state === "another-stage" ? "ahead" : "done"])
       : null;
+
+  const picked = view?.stage.id ? { id: view.stage.id, view } : null;
 
   return (
     <LearnProvider adapters={ADAPTERS}>

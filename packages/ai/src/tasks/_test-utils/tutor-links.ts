@@ -25,7 +25,7 @@ export const TEST_TUTOR_LINKS: GoalTutorLinks = {
     stats: "/stats",
     subscription: "/subscription",
     support: "/support",
-    today: "/learn",
+    today: "/today",
   },
   toLink: (link) => {
     switch (link.kind) {

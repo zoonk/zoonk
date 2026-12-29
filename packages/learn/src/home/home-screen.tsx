@@ -2,28 +2,30 @@
 
 import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { type GoalLearnView } from "@zoonk/core/view-models/learn/get-learn";
-import { type PickedStage } from "@zoonk/core/view-models/learn/learn-contract";
-import { buttonVariants } from "@zoonk/ui/components/button";
-import { ChevronLeftIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect } from "react";
 import { Page } from "../_components/page";
-import { Road } from "../_components/road";
-import { toRoadStages } from "../_components/road-view";
 import { StageLesson, StageLessons } from "../_components/stage-lessons";
 import { useStopTitle } from "../_components/stop-copy";
 import { usePoll } from "../_utils/use-poll";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { usePathStageName } from "../journey/path-stage-row";
 import { useLearnAnalytics } from "../learn-context";
-import { LearnLink } from "../learn-link";
 import { getStopKind } from "../session/set-stops";
 import { PageWithAside } from "../shell/learn-shell";
-import { type HomeActions, HomeContext, type HomeHostRows, useHome } from "./home-context";
+import {
+  type HomeActions,
+  HomeContext,
+  type HomeHostRows,
+  type HomePickedStage,
+  useHome,
+} from "./home-context";
 import { NextCover } from "./home-cover";
 import { ExamDayCover, ExamOverCover, FinishedCover, RebuildCover } from "./home-goal-cover";
-import { HOME_COLUMN_CLASS, HOME_ROAD_CLASS } from "./home-layout";
+import { HOME_COLUMN_CLASS } from "./home-layout";
 import { HomeAside, HomeList } from "./home-list";
+import { PickedStageView } from "./home-picked-stage";
+import { HomeRoad } from "./home-road";
 import { StageHeading, StageRows } from "./home-stage";
 import { useRereadWhenLessonsReturn } from "./use-reread-when-lessons-return";
 
@@ -81,33 +83,6 @@ function usePlanBeingWritten({
     startNow: false,
     timeoutMs: Number.POSITIVE_INFINITY,
   });
-}
-
-/** The exam's eve and its day are the cover's, which says the day. */
-const LAST_COUNTED_DAY = 2;
-
-function HomeRoad({ picked }: { picked: PickedStage | null }) {
-  const { actions, buddy, learn } = useHome();
-  const road = picked?.road ?? learn.road;
-
-  if (!road) {
-    return null;
-  }
-
-  const current = road.current?.id;
-  const daysLeft = learn.countdown?.daysLeft ?? 0;
-
-  return (
-    <Road
-      buddy={buddy}
-      className={HOME_ROAD_CLASS}
-      daysLeft={daysLeft >= LAST_COUNTED_DAY ? daysLeft : undefined}
-      hrefFor={({ id }) => actions.stageHref(id === current ? null : Number(id))}
-      seen={picked?.stage.id ?? undefined}
-      stages={toRoadStages(road)}
-      total={road.total}
-    />
-  );
 }
 
 /** What the page comes down to now, with the page's one button. */
@@ -174,37 +149,6 @@ function HomeStage() {
   );
 }
 
-function BackToStage({ number }: { number: number }) {
-  const t = useExtracted();
-  const { actions } = useHome();
-
-  return (
-    <LearnLink
-      className={buttonVariants({ className: "mt-2 self-center", size: "lg", variant: "outline" })}
-      href={actions.stageHref(null)}
-    >
-      <ChevronLeftIcon aria-hidden="true" data-icon="inline-start" />
-      {t({
-        description:
-          "On another stage of the learner's plan: goes back to the stage they're in, by its number.",
-        message: "Back to Stage {number, number}",
-        values: { number },
-      })}
-    </LearnLink>
-  );
-}
-
-/** Another stage: its lessons, each one free to start, and the way back to the learner's own. */
-function PickedStageView({ picked: { road, stage } }: { picked: PickedStage }) {
-  return (
-    <>
-      <StageHeading hasStages subject={stage.subject} title={stage.title} />
-      <StageRows stage={stage} />
-      {road.current && <BackToStage number={road.current.number} />}
-    </>
-  );
-}
-
 /** The page itself: the road, then the learner's stage or the one they picked. */
 export function HomeMain({
   children,
@@ -212,13 +156,16 @@ export function HomeMain({
 }: {
   /** Under the learner's own stage. */
   children?: React.ReactNode;
-  picked: PickedStage | null;
+  picked: HomePickedStage | null;
 }) {
+  const { learn } = useHome();
+  const road = picked?.view?.road ?? learn.road;
+
   return (
     <>
-      <HomeRoad picked={picked} />
+      {road && <HomeRoad picked={picked} road={road} />}
       <div className={HOME_COLUMN_CLASS}>
-        {picked ? <PickedStageView picked={picked} /> : <HomeStage />}
+        {picked && road ? <PickedStageView picked={picked} road={road} /> : <HomeStage />}
         {!picked && children}
       </div>
     </>
@@ -232,7 +179,7 @@ function HomePage({
 }: {
   banner: React.ReactNode;
   list: React.ReactNode;
-  picked: PickedStage | null;
+  picked: HomePickedStage | null;
 }) {
   const t = useExtracted();
 
@@ -273,7 +220,7 @@ export function HomeScreen({
   hostRows: HomeHostRows;
   learn: GoalLearnView;
   news?: React.ReactNode;
-  picked?: PickedStage | null;
+  picked?: HomePickedStage | null;
   readAt: number;
   rereading?: boolean;
   unfinishedGoal?: React.ReactNode;

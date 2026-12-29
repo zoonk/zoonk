@@ -100,7 +100,7 @@ describe(createGoalTutorMessages, () => {
     );
 
     expect(context?.text[0]).toContain(
-      '"challenges":[{"link":"/challenge/item-1"},{"link":"/learn"}]',
+      '"challenges":[{"link":"/challenge/item-1"},{"link":"/today"}]',
     );
   });
 });

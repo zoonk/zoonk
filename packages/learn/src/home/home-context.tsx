@@ -3,6 +3,7 @@
 import { type WeekSummary } from "@zoonk/core/milestones/contract";
 import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { type GoalLearnView } from "@zoonk/core/view-models/learn/get-learn";
+import { type PickedStage } from "@zoonk/core/view-models/learn/learn-contract";
 import { createContext, use } from "react";
 import { type StopOpen } from "../_components/stop-row";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
@@ -37,6 +38,8 @@ export type HomeActions = {
   newGoalHref: string;
   /** A written lesson opens its page at once; any other stop starts first. */
   open: (stop: GoalStop) => StopOpen;
+  /** Shows a stage on this page, at its address. */
+  openStage: (stageId: number | null) => void;
   /** Asks for what's next to be prepared, when nobody is preparing it. */
   prepare: () => Promise<boolean>;
   readLesson: (lessonId: string) => Promise<LessonReadiness | null>;
@@ -53,6 +56,8 @@ export type HomeActions = {
   skip: (stop: GoalStop) => Promise<boolean>;
   /** Another stage's address; null for the learner's own, which is Learn itself. */
   stageHref: (stageId: number | null) => string;
+  /** Gets a stage ready before it's opened. */
+  readStageAhead: (stageId: number) => unknown;
   /** Starts the Focus test and opens its first question; false when it didn't start. */
   startFocusTest: () => Promise<boolean>;
   startStop: StartStop;
@@ -61,6 +66,9 @@ export type HomeActions = {
 
 /** Learn shows the one row its read picked (`quiet`), so the host passes those only it can draw. */
 export type HomeHostRows = { pronunciation: React.ReactNode; uploadRequest: React.ReactNode };
+
+/** Another stage than the learner's; `view` is null while it's still on its way. */
+export type HomePickedStage = { id: number; view: PickedStage | null };
 
 type HomeValue = {
   actions: HomeActions;

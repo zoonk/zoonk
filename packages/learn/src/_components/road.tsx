@@ -170,6 +170,9 @@ export function Road({
   className,
   daysLeft,
   hrefFor,
+  onNear,
+  onOpen,
+  ref,
   seen,
   size = "page",
   stages,
@@ -181,6 +184,12 @@ export function Road({
   /** For an exam that's near. */
   daysLeft?: number;
   hrefFor?: (stage: RoadStage) => string;
+  /** A pointer, a finger or the keyboard is on a stage's mark. */
+  onNear?: (stage: RoadStage) => void;
+  /** Shows a stage on the page itself, instead of loading its address. */
+  onOpen?: (stage: RoadStage) => void;
+  /** The list of its marks. */
+  ref?: React.Ref<HTMLOListElement>;
   seen?: RoadStage["id"];
   size?: keyof typeof SIZE;
   /** The learner's part of the plan, in order; it can stop before the plan does. */
@@ -213,6 +222,7 @@ export function Road({
             shown,
             arrives && !(isOnRoad && offset > 0) && TRAVELS,
           )}
+          data-stage={stage.id}
           key={`${kind}-${stage.id}`}
           style={{ insetInlineStart: getPosition(offset) }}
         >
@@ -222,6 +232,17 @@ export function Road({
               aria-label={placeName(place)}
               className={cn(MARK_CLASS, LINK_CLASS)}
               href={hrefFor(stage)}
+              onFocus={onNear && (() => onNear(stage))}
+              onMouseEnter={onNear && (() => onNear(stage))}
+              onNavigate={
+                onOpen &&
+                ((event) => {
+                  event.preventDefault();
+                  onOpen(stage);
+                })
+              }
+              onTouchStart={onNear && (() => onNear(stage))}
+              prefetch={onOpen ? false : undefined}
             >
               {mark}
             </LearnLink>
@@ -254,6 +275,7 @@ export function Road({
       >
         <Line arrives={arrives} places={places} />
         <ol
+          ref={ref}
           className={cn(
             "absolute inset-x-0 bottom-0 h-[4em]",
             isPicture && "mask-l-from-[calc(100%-1.1em)] mask-l-to-[calc(100%-0.875em)]",

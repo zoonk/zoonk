@@ -1,6 +1,8 @@
 "use client";
 
 import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
+import { type GoalLearnView } from "@zoonk/core/view-models/learn/get-learn";
+import { type PickedStage } from "@zoonk/core/view-models/learn/learn-contract";
 import { type StopOpen } from "@zoonk/learn/_components/stop-row";
 import { type HomeHostRows } from "@zoonk/learn/home/home-context";
 import { HomeScreen, listHomeStops } from "@zoonk/learn/home/home-screen";
@@ -37,6 +39,7 @@ import {
 import { CompanyLessonsNotice } from "./company-lessons-notice";
 import { type HomeData } from "./home-view";
 import { getStageHref } from "./stage-param";
+import { openStage, usePickedStage } from "./use-picked-stage";
 import { toHostUpload, useUploadAnswer } from "./use-upload-answer";
 import { writtenLessonHref } from "./written-lesson-href";
 
@@ -111,11 +114,13 @@ function opensUpNext(stop: GoalStop): boolean {
  * holds opens Up next, which says when more come back.
  */
 function toStopOpen({
-  data: { learn, picked },
+  learn,
+  picked,
   start,
   stop,
 }: {
-  data: HomeData;
+  learn: GoalLearnView;
+  picked?: PickedStage | null;
   start: StartStop;
   stop: GoalStop;
 }): StopOpen {
@@ -147,9 +152,16 @@ export function HomeClient({
   const router = useRouter();
   const [rereading, startReread] = useTransition();
   const refresh = useCallback(() => startReread(() => router.refresh()), [router]);
-  const { learn, picked } = data;
+  const { learn } = data;
   const { goal, userId } = learn;
   const goalId = goal.id;
+
+  const { picked, readAhead } = usePickedStage({
+    currentId: learn.road?.current?.id ?? null,
+    goalId,
+    readAt,
+    served: data.picked,
+  });
 
   const { company, homeHref } = useLearnerSite();
   const taps = useStopTaps({ goalId, learner: userId, onNext: refresh });
@@ -210,9 +222,11 @@ export function HomeClient({
           lessonAgainHref: (lessonId) => getLessonAgainHref({ lessonId, origin: "/learn" }),
           missionLinks,
           newGoalHref: company ? homeHref : "/start",
-          open: (stop) => toStopOpen({ data, start: taps.start, stop }),
+          open: (stop) => toStopOpen({ learn, picked: picked?.view, start: taps.start, stop }),
+          openStage,
           prepare: taps.prepare,
           readLesson: readLessonReadiness,
+          readStageAhead: readAhead,
           readWeeklyRecap: company
             ? undefined
             : () => readWeeklyRecap({ goalId, weekStart: learn.week.today }),

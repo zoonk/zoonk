@@ -4,6 +4,7 @@ import { type StageCloser } from "@zoonk/core/plans/stage-contract";
 import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { type StageWithStops } from "@zoonk/core/view-models/learn/learn-contract";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
+import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CHIP_CLASS } from "../_components/chip";
 import { StageLesson, StageLessons } from "../_components/stage-lessons";
@@ -85,6 +86,20 @@ function CloserLesson({ closer }: { closer: StageCloser }) {
       picture={null}
       title={title({ kind, number: null, title: null })}
     />
+  );
+}
+
+/** A stage's lessons on their way: as many as a stage usually has, each in the room it takes. */
+export function StageRowsSkeleton() {
+  return (
+    <StageLessons aria-hidden="true">
+      {["one", "two", "three"].map((row) => (
+        <li className="flex h-12 items-center gap-3" key={row}>
+          <Skeleton className="size-8 rounded-lg" />
+          <Skeleton className="h-3 w-40 rounded-sm" />
+        </li>
+      ))}
+    </StageLessons>
   );
 }
 
