@@ -2302,11 +2302,6 @@ msgctxt "c05D46"
 msgid "Saved {arg1}"
 msgstr "Saved {arg1}"
 
-#. [job-title] The field for a job's title.
-msgctxt "c7eQ8K"
-msgid "Title"
-msgstr "Title"
-
 msgctxt "c98vUI"
 msgid "We couldn’t save that. Try again."
 msgstr "We couldn’t save that. Try again."

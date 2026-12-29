@@ -6,7 +6,7 @@ import { Input } from "@zoonk/ui/components/input";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { usePersonTabNames } from "../use-person-tab-names";
-import { useSkillName } from "../use-skill-words";
+import { useSkillDetail, useSkillName } from "../use-skill-words";
 import { EditSheet, LabeledField } from "./edit-sheet";
 import { addPageSkillAction, removePageRowAction, savePageSkillAction } from "./own-page-actions";
 import { useOwnPage, usePageSave } from "./own-page-context";
@@ -103,6 +103,7 @@ export function AddSkillSheet({ onClose }: { onClose: () => void }) {
 export function EditSkillSheet({ onClose, skill: opened }: { onClose: () => void; skill: Skill }) {
   const t = useExtracted();
   const getName = useSkillName();
+  const getDetail = useSkillDetail();
   const { page } = useOwnPage();
   const skill = page.skills.find((row) => row.id === opened.id) ?? opened;
   const { id, isShown, isTyped } = skill;
@@ -117,6 +118,7 @@ export function EditSkillSheet({ onClose, skill: opened }: { onClose: () => void
 
   return (
     <EditSheet
+      detail={getDetail(skill)}
       isBusy={isPending}
       isReady={Boolean(name.trim())}
       startsTyping={false}

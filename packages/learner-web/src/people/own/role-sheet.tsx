@@ -17,66 +17,13 @@ import { useOwnPage, usePageSave } from "./own-page-context";
 import { RoleProof } from "./role-proof";
 import { ShownRow } from "./shown-row";
 import { SwitchRow } from "./switch-row";
+import { useRoleWords } from "./use-role-words";
 import { useRowId } from "./use-row-id";
 
 type Place = OwnPage["experience"][number];
 type Role = Place["roles"][number];
 
 export type EditedRole = { kind: NewRole["kind"]; place: Place | null; role: Role | null };
-
-function useWords(kind: NewRole["kind"]) {
-  const t = useExtracted();
-
-  return kind === "work"
-    ? {
-        add: t({
-          description: "Over the fields of a job somebody has or had, on their own page.",
-          message: "Add your work",
-        }),
-        current: t({
-          description: "A switch in a job's fields: the person still has it.",
-          message: "I work here now",
-        }),
-        edit: t({
-          description: "Over the fields of a job, on one's own page.",
-          message: "Edit job",
-        }),
-        line: t({
-          description: "The field for a job's one line, on one's own page.",
-          message: "What you do there",
-        }),
-        pastLine: t({
-          description: "The field for the one line of a job somebody left, on one's own page.",
-          message: "What you did there",
-        }),
-        place: t({ description: "The field for where a job is.", message: "Company" }),
-        title: t({ description: "[job-title] The field for a job's title.", message: "Title" }),
-      }
-    : {
-        add: t({
-          description: "Over the fields of a school or course, on one's own page.",
-          message: "Add a school",
-        }),
-        current: t({
-          description: "A switch in a school's fields: the person still studies there.",
-          message: "I study here now",
-        }),
-        edit: t({
-          description: "Over the fields of a school or course, on one's own page.",
-          message: "Edit school",
-        }),
-        line: t({
-          description: "The field for one line about what somebody studied.",
-          message: "More about it",
-        }),
-        pastLine: null,
-        place: t({ description: "The field for where somebody studied.", message: "School" }),
-        title: t({
-          description: "The field for a course, a degree or a subject somebody studied.",
-          message: "What you studied",
-        }),
-      };
-}
 
 function getPicked(place: Place | null, role: Role | null): PickedCompany {
   return role?.organizationId ? { id: role.organizationId, mark: place?.brand ?? null } : null;
@@ -181,7 +128,7 @@ function RoleFields({
   onChange: (next: Partial<Draft>) => void;
 }) {
   const t = useExtracted();
-  const words = useWords(kind);
+  const words = useRoleWords(kind);
 
   return (
     <>
@@ -270,7 +217,7 @@ function toDraft({ kind, place, role }: EditedRole): Draft {
 export function RoleSheet({ edited, onClose }: { edited: EditedRole; onClose: () => void }) {
   const { role } = edited;
   const [kind, setKind] = useState(edited.kind);
-  const words = useWords(kind);
+  const words = useRoleWords(kind);
   const { page } = useOwnPage();
   const id = useRowId(role?.id);
   // The sheet stays open while its switch and its proof change what the page has.
