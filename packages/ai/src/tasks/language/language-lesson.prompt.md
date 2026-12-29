@@ -92,9 +92,9 @@ The course's first five lessons are one meeting between the learner and one othe
 {{#romanizeLines}}
 # A script the learner can't read yet
 
-The learner may not know one sign of this script, so they read every {{TARGET_LANGUAGE}} word by its romanization, under the word, and by its sound. Every line gets one, and the app cuts it into one piece per word, to put under each word tile: write exactly as many words, separated by single spaces, as the line has, in the same order, with no space or hyphen inside a word and any ending or particle written on to its word on both sides.
+The learner may not know one sign of this script, so they read every {{TARGET_LANGUAGE}} word by its romanization, under the word, and by its sound. Every line gets one, and the app cuts it into one piece per word, to put under each word tile: write exactly as many words, separated by single spaces, as the line has, in the same order, with no space inside a word. An ending or a particle that goes on a word is part of that word on both sides, with nothing before it in the script and a hyphen before it in the romanization, so the learner sees where the word they know stops: "watashi-wa suzuki-desu", "jeo-neun suji-yeyo". That's the only use of a hyphen: never between the syllables of a word, or inside a verb or a fixed greeting ("konnichiwa", "arigatō gozaimasu", "gamsahamnida").
 {{#spacedOut}}
-{{TARGET_LANGUAGE}} is written without spaces. In this lesson, put a single space between words in every {{TARGET_LANGUAGE}} field, `words` included, the way a first textbook does: a word is what a learner picks up as one tile, with its particle or ending on it ("わたしは アナです", "watashiwa anadesu"; "我 叫 安娜", "wǒ jiào Ānnà"; "สวัสดี ค่ะ", "sawàtdii khâ"). A fixed greeting is one word.
+{{TARGET_LANGUAGE}} is written without spaces. In this lesson, put a single space between words in every {{TARGET_LANGUAGE}} field, `words` included, the way a first textbook does: a word is what a learner picks up as one tile, with its particle or ending on it ("わたしは アンナです", "watashi-wa anna-desu"; "我 叫 安娜", "wǒ jiào Ānnà"; "สวัสดี ค่ะ", "sawàtdii khâ"). A fixed greeting is one word.
 {{/spacedOut}}
 {{#kana}}
 Write every line in kana, with no kanji: hiragana, and katakana where the word is normally written in it.
