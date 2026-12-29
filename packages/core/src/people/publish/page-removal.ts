@@ -24,7 +24,7 @@ export async function readPagePictures(tx: TransactionClient, userId: string): P
   });
 
   const urls = [user?.image ?? null, ...(user?.projects ?? []).map(({ imageUrl }) => imageUrl)];
-  return [...new Set(urls)].filter((url) => isUploadedPicture(url));
+  return [...new Set(urls)].filter((url) => isUploadedPicture(url, userId));
 }
 
 async function owe(
@@ -51,7 +51,7 @@ export async function owePictureRemoval(
   tx: TransactionClient,
   { pictures, userId }: { pictures: readonly (string | null)[]; userId: string },
 ): Promise<void> {
-  const uploaded = pictures.filter((url) => isUploadedPicture(url));
+  const uploaded = pictures.filter((url) => isUploadedPicture(url, userId));
 
   if (uploaded.length > 0) {
     await owe(tx, { pictures: uploaded, tags: [getPersonCacheTag(userId)] });
@@ -82,7 +82,7 @@ function findRemoval(id: string) {
  * makes one.
  */
 async function blankPicture(url: string): Promise<void> {
-  await put(decodeURIComponent(new URL(url).pathname.slice(1)), BLANK_PICTURE, {
+  await put(new URL(url).pathname.slice(1), BLANK_PICTURE, {
     access: "public",
     addRandomSuffix: false,
     allowOverwrite: true,

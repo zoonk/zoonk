@@ -5,12 +5,13 @@ import { isUploadedPicture } from "./uploaded-picture";
 
 /** Someone in a row or at the top of their page, from rows that hold only what they show. */
 export function toPersonSummary({
+  id,
   image,
   name,
   profile,
   profileRoles,
   username,
-}: Pick<PageRows, "image" | "name" | "profileRoles"> & {
+}: Pick<PageRows, "id" | "image" | "name" | "profileRoles"> & {
   profile: Pick<NonNullable<PageRows["profile"]>, "line" | "showsPhoto">;
   username: string;
 }): PersonSummary {
@@ -18,7 +19,7 @@ export function toPersonSummary({
     line: profile.line,
     name,
     now: findNow(profileRoles),
-    photoUrl: profile.showsPhoto && isUploadedPicture(image) ? image : null,
+    photoUrl: profile.showsPhoto && isUploadedPicture(image, id) ? image : null,
     username,
   };
 }

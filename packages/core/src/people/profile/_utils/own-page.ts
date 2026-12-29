@@ -109,8 +109,12 @@ function getState(profile: Profile | null) {
   return profile?.publishedAt ? "public" : "private";
 }
 
-function getPhotoState({ image, showsPhoto }: { image: string | null; showsPhoto: boolean }) {
-  if (!isUploadedPicture(image)) {
+function getPhotoState({
+  id,
+  image,
+  showsPhoto,
+}: Pick<PageRows, "id" | "image"> & { showsPhoto: boolean }) {
+  if (!isUploadedPicture(image, id)) {
     return "needsUpload";
   }
 
@@ -195,7 +199,7 @@ export async function loadOwnPage(userId: string): Promise<OwnPage> {
     name: page.name,
     // As others read it: it's also over the code they hold up for somebody to scan.
     now: findNow(page.profileRoles.filter(({ isShown }) => isShown)),
-    photoState: getPhotoState({ image: page.image, showsPhoto: profile.showsPhoto }),
+    photoState: getPhotoState({ id: page.id, image: page.image, showsPhoto: profile.showsPhoto }),
     photoUrl: page.image,
     place: profile.place,
     projects: page.projects.map((project) => toOwnProject({ page, project })),

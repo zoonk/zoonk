@@ -9,9 +9,26 @@ import { PUBLIC_IMAGE_HOSTS } from "@zoonk/utils/public-image-hosts";
 import { describe, expect, it } from "vitest";
 import { deliverPageRemovals, listPageRemovals } from "../../_test-utils/page-removals";
 import { getPersonNameCacheTag } from "../../cache/tags";
-import { oweClosedPage } from "./page-removal";
+import { oweClosedPage, owePictureRemoval } from "./page-removal";
 
 describe(oweClosedPage, () => {
+  it("leaves a picture that isn't theirs, whatever address they signed up with", async () => {
+    const [person, other] = await Promise.all([personFixture(), personFixture()]);
+    const store = `https://${PUBLIC_IMAGE_HOSTS[0]}`;
+    const own = getPagePictureFolder(person.id);
+
+    const pictures = [
+      `${store}/courses/cover.webp`,
+      `${store}/${getPagePictureFolder(other.id)}photo.webp`,
+      `${store}/${own}..%2F..%2Fcourses%2Fcover.webp`,
+      `https://example.com/${own}photo.webp`,
+    ];
+
+    await db.transaction((tx) => owePictureRemoval(tx, { pictures, userId: person.id }));
+
+    await expect(listPageRemovals(person.id)).resolves.toStrictEqual([]);
+  });
+
   it("outlives the account until every app dropped its page and its pictures", async () => {
     const person = await personFixture();
     const photo = `https://${PUBLIC_IMAGE_HOSTS[0]}/${getPagePictureFolder(person.id)}photo.webp`;

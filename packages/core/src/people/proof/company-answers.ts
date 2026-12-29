@@ -67,7 +67,7 @@ async function readClaimedJobs({
         id: role.id,
         isCurrent: role.isCurrent,
         name,
-        photoUrl: profile?.showsPhoto && isUploadedPicture(image) ? image : null,
+        photoUrl: profile?.showsPhoto && isUploadedPicture(image, role.userId) ? image : null,
         title: role.title,
         username,
       },

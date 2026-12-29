@@ -4,6 +4,7 @@ import { db, eq, foundRow, tables } from "@zoonk/db";
 import { waitForStaticPagePrefetch } from "@zoonk/e2e/full-prefetch";
 import { personFixture } from "@zoonk/testing/fixtures/people";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
+import { getPagePictureFolder } from "@zoonk/utils/page-pictures";
 import { PUBLIC_IMAGE_HOSTS } from "@zoonk/utils/public-image-hosts";
 import { CACHE_SECRET } from "./cache-secret";
 
@@ -138,7 +139,7 @@ test("an address leads on when its owner moved or stopped paying, and shows noth
 /** A subscriber whose page others can open, with a photo they show. */
 async function subscriber() {
   const person = await personFixture({ profile: { line: "I bake bread.", showsPhoto: true } });
-  const photo = `https://${PUBLIC_IMAGE_HOSTS[0]}/people/${person.id}.webp`;
+  const photo = `https://${PUBLIC_IMAGE_HOSTS[0]}/${getPagePictureFolder(person.id)}photo.webp`;
 
   await Promise.all([
     db.update(tables.users).set({ image: photo }).where(eq(tables.users.id, person.id)),

@@ -15,6 +15,7 @@ import { certificateFixture } from "@zoonk/testing/fixtures/certificates";
 import { personFixture } from "@zoonk/testing/fixtures/people";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { getPagePictureFolder } from "@zoonk/utils/page-pictures";
 import { PUBLIC_IMAGE_HOSTS } from "@zoonk/utils/public-image-hosts";
 import { describe, expect, it } from "vitest";
 import { signInAs } from "../../_test-utils/brand-member";
@@ -286,10 +287,11 @@ describe("what's public", () => {
     const testedAt = new Date("2026-11-20T10:00:00Z");
     const certificate = await certificateFixture({ testedAt, userId });
     const google = "https://lh3.googleusercontent.com/a/photo";
+    const photo = `https://${PUBLIC_IMAGE_HOSTS[0]}/${getPagePictureFolder(userId)}photo.webp`;
 
     await Promise.all([
       addSkill({ certificateId: certificate.id, id: certificate.id, userId }),
-      db.update(tables.users).set({ image: UPLOAD }).where(eq(tables.users.id, userId)),
+      db.update(tables.users).set({ image: photo }).where(eq(tables.users.id, userId)),
     ]);
 
     await expect(getPublicPerson(username)).resolves.toMatchObject({
@@ -315,7 +317,7 @@ describe("what's public", () => {
     await expect(getPublicPerson(username)).resolves.toMatchObject({
       addresses: { site: { label: `${username.replaceAll("_", "-")}.zoonk.me` } },
       contact: "mailto:lena@harbor.example",
-      photoUrl: UPLOAD,
+      photoUrl: photo,
       skills: [{ test: { testedOn: "2026-11-20" } }],
     });
 

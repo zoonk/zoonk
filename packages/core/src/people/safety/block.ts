@@ -106,7 +106,7 @@ export async function listBlockedPeople(): Promise<
       const photo = photos.get(id) ?? null;
 
       return username
-        ? [{ name, photoUrl: isUploadedPicture(photo) ? photo : null, username }]
+        ? [{ name, photoUrl: isUploadedPicture(photo, id) ? photo : null, username }]
         : [];
     }),
     status: "ready",

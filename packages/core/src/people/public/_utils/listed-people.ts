@@ -67,7 +67,7 @@ export async function readListedPeople({
       return [];
     }
 
-    const summary = toPersonSummary({ ...person, profile, username });
+    const summary = toPersonSummary({ ...person, id, profile, username });
 
     return [
       {

@@ -34,7 +34,7 @@ export async function readPageSteps({
   return [
     { isDone: user.profileRoles.length > 0, key: "work" },
     { isDone: Boolean(profile?.line), key: "line" },
-    { isDone: isUploadedPicture(user.image), key: "photo" },
+    { isDone: isUploadedPicture(user.image, userId), key: "photo" },
     ...(isMinor ? [] : [{ isDone: Boolean(profile?.publishedAt), key: "publish" as const }]),
   ];
 }

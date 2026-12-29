@@ -48,7 +48,7 @@ function toWords({ next, saved }: { next: Top; saved: Top }): PageWord[] {
 /** Only a photo of ours can be shown, so a switch turned on now never publishes one sent later. */
 async function canShowPhoto({ tx, userId }: PageWriter): Promise<boolean> {
   const user = await tx.query.users.findFirst({ columns: { image: true }, where: { id: userId } });
-  return isUploadedPicture(user?.image ?? null);
+  return isUploadedPicture(user?.image ?? null, userId);
 }
 
 /** The words and switches at the top of one's own page. Only what's sent changes. */

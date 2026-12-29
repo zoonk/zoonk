@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { db, eq, tables } from "@zoonk/db";
 import { learningEventFixture } from "@zoonk/testing/fixtures/learning-events";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { getPagePictureFolder } from "@zoonk/utils/page-pictures";
 import { PUBLIC_IMAGE_HOSTS } from "@zoonk/utils/public-image-hosts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
@@ -16,8 +17,6 @@ import { skipPageMission } from "./skip-page-mission";
 
 /** What checks words is a model, which these tests don't run. */
 vi.mock("../safety/check-page", () => ({ checkPageWords: vi.fn() }));
-
-const OWN_PHOTO = `https://${PUBLIC_IMAGE_HOSTS[0]}/people/ana.webp`;
 
 async function learnerFixture() {
   const user = await userFixture();
@@ -49,7 +48,8 @@ async function addWork() {
 }
 
 function addPhoto(userId: string) {
-  return db.update(tables.users).set({ image: OWN_PHOTO }).where(eq(tables.users.id, userId));
+  const image = `https://${PUBLIC_IMAGE_HOSTS[0]}/${getPagePictureFolder(userId)}ana.webp`;
+  return db.update(tables.users).set({ image }).where(eq(tables.users.id, userId));
 }
 
 async function filledFixture() {

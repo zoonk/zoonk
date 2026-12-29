@@ -87,7 +87,7 @@ describe(blockPerson, () => {
       personFixture(),
     ]);
 
-    const photo = `https://${PUBLIC_IMAGE_HOSTS[0]}/people/photo.webp`;
+    const photo = `https://${PUBLIC_IMAGE_HOSTS[0]}/${getPagePictureFolder(one.id)}photo.webp`;
     await db.update(tables.users).set({ image: photo }).where(eq(tables.users.id, one.id));
     mockSession(other.id);
     await blockPerson(one.username);
