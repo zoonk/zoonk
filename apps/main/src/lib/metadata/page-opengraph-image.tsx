@@ -22,7 +22,7 @@ const PLAN_INSET = 44;
 const SUMMARY_SIZE = 24;
 
 /**
- * Each subject's picture, read and converted while the module loads, as `shareCardFonts` are: Next
+ * Each subject's picture, read and converted while the module loads, as `satoriFonts` are: Next
  * doesn't wait for a file read when it prerenders a card, and leaves one still waiting on it to
  * render on every request.
  */

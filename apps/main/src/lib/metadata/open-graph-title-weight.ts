@@ -1,4 +1,4 @@
-import { FONT_WEIGHTS } from "@/lib/certificates/certificate-spec";
+import { SATORI_TITLE_WEIGHT } from "@zoonk/core/images/satori-fonts";
 
 const REGULAR_WEIGHT = 400;
 
@@ -10,5 +10,5 @@ const GEIST_DRAWS =
  * it is regular throughout: a bold "?" after regular Korean reads as a mistake.
  */
 export function getOpenGraphTitleWeight(title: string): number {
-  return GEIST_DRAWS.test(title) ? FONT_WEIGHTS.title : REGULAR_WEIGHT;
+  return GEIST_DRAWS.test(title) ? SATORI_TITLE_WEIGHT : REGULAR_WEIGHT;
 }

@@ -391,6 +391,7 @@
     "./images/drawable-image": "./src/images/drawable-image.ts",
     "./images/image-quality": "./src/images/image-quality.ts",
     "./images/optimize-image": "./src/images/optimize-image.ts",
+    "./images/satori-fonts": "./src/images/satori-fonts.ts",
     "./images/text-fonts": "./src/images/text-fonts.ts",
     "./images/upload-image": "./src/images/upload-image.ts",
     "./instrument-waitlist/instrument-waitlist-contract": "./src/instrument-waitlist/instrument-waitlist-contract.ts",

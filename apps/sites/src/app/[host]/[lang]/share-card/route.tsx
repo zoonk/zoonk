@@ -3,6 +3,7 @@ import { toCompany } from "@/lib/site";
 import { getAcademyCourse } from "@zoonk/core/brands/academy/get-academy";
 import { getRequestSite } from "@zoonk/core/brands/sites/get-site";
 import { fetchImage, getPngDataUrl } from "@zoonk/core/images/drawable-image";
+import { satoriFonts } from "@zoonk/core/images/satori-fonts";
 import { getOpenGraphTextSize } from "@zoonk/learner-web/lib/open-graph/text-size";
 import {
   getOpenGraphText,
@@ -13,6 +14,9 @@ import { getCompanyInk } from "@zoonk/ui/lib/company-ink";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { ImageResponse } from "next/og";
 import { type NextRequest } from "next/server";
+
+/** Vercel bundles routes by their limits, so one of its own keeps sharp and fonts out of every other route's function. */
+export const maxDuration = 10;
 
 const SIZE = { height: 630, width: 1200 };
 const INK = "#111113";
@@ -108,6 +112,6 @@ export async function GET(
       </div>
       <div style={{ color: MUTED, display: "flex", fontSize: 32 }}>{site.canonicalHost}</div>
     </div>,
-    SIZE,
+    { ...SIZE, fonts: satoriFonts },
   );
 }

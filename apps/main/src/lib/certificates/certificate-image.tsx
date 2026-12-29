@@ -5,7 +5,7 @@ import { type CertificateImageVariant } from "@zoonk/utils/certificate-links";
 import { getSupportedLocaleFromLanguage } from "@zoonk/utils/locale";
 import { ImageResponse } from "next/og";
 import { fitLink, fitPost, fitSheet } from "./certificate-fit";
-import { getCertificateFonts } from "./certificate-fonts";
+import { certificateFonts } from "./certificate-fonts";
 import { CertificateLink, CertificatePost } from "./certificate-share";
 import { CertificateSheet } from "./certificate-sheet";
 import { CERTIFICATE_SIZES, SHEET_SCALES, TEXT } from "./certificate-spec";
@@ -49,8 +49,7 @@ export async function renderCertificateImage({
 }): Promise<ImageResponse> {
   const locale = getSupportedLocaleFromLanguage(facts.language);
 
-  const [view, fonts] = await Promise.all([getCertificateView(facts), getCertificateFonts(locale)]);
-
+  const view = await getCertificateView(facts);
   const content = await DRAWINGS[variant]({ locale, view });
 
   return new ImageResponse(
@@ -67,6 +66,6 @@ export async function renderCertificateImage({
     >
       {content}
     </div>,
-    { ...CERTIFICATE_SIZES[variant], fonts },
+    { ...CERTIFICATE_SIZES[variant], fonts: certificateFonts },
   );
 }

@@ -58,7 +58,7 @@ const SHOWN = new Map(
 );
 
 /**
- * Every picture a card draws, read and converted while the module loads, as `shareCardFonts` are:
+ * Every picture a card draws, read and converted while the module loads, as `satoriFonts` are:
  * Next doesn't wait for a file read when it prerenders a card, and leaves one still waiting on it to
  * render on every request.
  */
