@@ -54,6 +54,7 @@ test("a page opens on experience, and each tab opens from what was loaded ahead"
   await expect(page).toHaveURL(urlOf(NORA, "/skills"));
 
   const english = page.getByRole("listitem").filter({ hasText: "English" });
+
   await expect(english).toContainText(/B2.*Tested.*Oct 2026/u);
 
   await tabs.getByRole("link", { name: "Projects" }).click();
