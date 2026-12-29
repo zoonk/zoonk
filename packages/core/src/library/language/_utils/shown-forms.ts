@@ -16,6 +16,8 @@ export type ChapterForms = {
   theirLines?: readonly string[];
 };
 
+export const QUESTION = /[?？؟]/u;
+
 /** "Gut, danke. Und Ihnen?" shows three things people also say apart. */
 const PHRASE_END = /(?<=[.,;!?。、，；！？؟،؛।])\s*/u;
 

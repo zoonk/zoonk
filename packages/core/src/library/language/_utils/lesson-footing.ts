@@ -11,7 +11,13 @@ import { usesWord } from "../../../language/words/find-words";
 import { isLineToWrite } from "../../../language/words/line-recall";
 import { isSameText } from "./grammar-tip";
 import { listChatTurns } from "./lesson-chats";
-import { type ChapterForms, listNames, listUnshownForms, splitPhrases } from "./shown-forms";
+import {
+  type ChapterForms,
+  QUESTION,
+  listNames,
+  listUnshownForms,
+  splitPhrases,
+} from "./shown-forms";
 import { countBeginnerTiles, listUnalignedLines } from "./tile-romanizations";
 
 export type FootingParams = {
@@ -116,8 +122,6 @@ export function listUnusedWordProblems({ content, inputs }: FootingParams): stri
         `“${word}” is taught and then, in that form, in no short line the learner builds, answers, says or writes. Fix: use it exactly as it's taught in at least two of them, or teach the form or the word the lines do use in its place.`,
     );
 }
-
-const QUESTION = /[?？؟]/u;
 
 /**
  * "You live here?" beside "You live here": on a line that's built or heard nothing shows it's a

@@ -1,6 +1,5 @@
 import { type SpokenLimits } from "../language-lesson-stage";
 
-/** A prompt says each limit with its unit: "11 syllables", "16 beats". */
 export function fillSpokenLimits({
   limits,
   template,

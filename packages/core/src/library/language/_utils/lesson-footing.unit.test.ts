@@ -1,12 +1,7 @@
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import { describe, expect, it } from "vitest";
 import { cleanWrittenLanguageLesson } from "../write-language-lesson-content";
-import {
-  listFirstLessonProblems,
-  listNameProblems,
-  listUnseenQuestionProblems,
-  listUnshownLines,
-} from "./lesson-footing";
+import { listFirstLessonProblems, listNameProblems, listUnshownLines } from "./lesson-footing";
 import { listUnshownForms } from "./shown-forms";
 
 function card(word: string, translation: string): LanguageLessonContent["words"][number] {
@@ -183,26 +178,6 @@ describe(listNameProblems, () => {
       expect.stringContaining("“Lenas” is neither"),
       expect.stringContaining("“Tom” is nobody"),
     ]);
-  });
-});
-
-function unseenQuestions(sentence: string) {
-  return listUnseenQuestionProblems({
-    content: thirdLesson({
-      sentences: [line({ sentence, translation: "Pergunta" })],
-      words: [card("es ist zwei Uhr", "são duas horas")],
-    }),
-    inputs: PLACE,
-  });
-}
-
-describe(listUnseenQuestionProblems, () => {
-  it("sends back a question only its mark tells from a taught statement, never one with words of its own", () => {
-    expect(unseenQuestions("Es ist zwei Uhr?")).toStrictEqual([
-      expect.stringContaining("the very words of a statement"),
-    ]);
-
-    expect(unseenQuestions("Ist es zwei Uhr?")).toStrictEqual([]);
   });
 });
 

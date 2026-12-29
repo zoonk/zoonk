@@ -12,11 +12,9 @@ import {
   hasOneWording,
   listMeanings,
 } from "./phrase-meanings";
-import { splitPhrases } from "./shown-forms";
+import { QUESTION, splitPhrases } from "./shown-forms";
 
 type Conversation = LanguageLessonContent["conversation"];
-
-const QUESTION = /[?？؟]/u;
 
 /**
  * The same for "Bye, Marko" and "Marko, bye", never for a question and the line that repeats it.
