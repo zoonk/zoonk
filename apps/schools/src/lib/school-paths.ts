@@ -105,14 +105,15 @@ export function getShowLessonPath({
   subjectId,
 }: {
   classId: string;
-  /** Where it was picked, which its end goes back to: asking the class, or what it was given. Planning otherwise. */
-  from?: "asking" | { givenId: string };
+  /** Where it was picked, which its end goes back to: asking the class, what it was given, or its topic. Planning otherwise. */
+  from?: "asking" | { givenId: string } | { itemId: string };
   lessonId: string;
   subjectId: string;
 }) {
   return `/classes/${classId}/show/${lessonId}${toQuery({
     asking: from === "asking" ? 1 : null,
-    given: typeof from === "object" ? from.givenId : null,
+    given: typeof from === "object" && "givenId" in from ? from.givenId : null,
+    item: typeof from === "object" && "itemId" in from ? from.itemId : null,
     subject: subjectId,
   })}` as const;
 }

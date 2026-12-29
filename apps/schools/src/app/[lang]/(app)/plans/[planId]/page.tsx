@@ -33,7 +33,14 @@ async function ReadyLessons(asked: { classSubjectId: string; itemId: string; sch
   const { item, lessons, moreLessons, track } = answer.data;
 
   return (
-    <ReadyList item={item} lessons={lessons} moreLessons={moreLessons} plan={null} track={track} />
+    <ReadyList
+      board={track}
+      item={item}
+      lessons={lessons}
+      moreLessons={moreLessons}
+      plan={null}
+      track={track}
+    />
   );
 }
 

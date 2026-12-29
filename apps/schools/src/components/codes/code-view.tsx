@@ -29,6 +29,7 @@ function CodeHero({ page }: { page: PublicCodePage }) {
           <div className="st-card bg-background text-foreground flex flex-col gap-8 rounded-3xl p-6 sm:p-9">
             <OfficialText item={item} />
             <ReadyList
+              board={null}
               isOnPage
               item={item}
               lessons={lessons}

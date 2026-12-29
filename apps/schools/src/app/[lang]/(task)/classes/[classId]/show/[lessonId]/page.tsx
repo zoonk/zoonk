@@ -1,7 +1,13 @@
 import { LessonNotFound, LessonSignIn } from "@/components/lesson/lesson-stops";
 import { LazyShowLesson } from "@/components/room/lazy-room";
 import { readId } from "@/lib/read-query";
-import { getAskPath, getClassPlanPath, getGivenPath, getShowLessonPath } from "@/lib/school-paths";
+import {
+  getAskPath,
+  getClassPlanPath,
+  getGivenPath,
+  getItemPath,
+  getShowLessonPath,
+} from "@/lib/school-paths";
 import { getBoardLesson } from "@zoonk/core/schools/room/board-lesson";
 import { LessonPlayerSkeleton } from "@zoonk/learner-web/lesson/lesson-player-skeleton";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -16,8 +22,32 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("Show a lesson") };
 }
 
+function getExit({
+  classId,
+  givenId,
+  isAsking,
+  itemId,
+  subjectId,
+}: {
+  classId: string;
+  givenId: ReturnType<typeof readId>;
+  isAsking: boolean;
+  itemId: ReturnType<typeof readId>;
+  subjectId: string;
+}) {
+  if (givenId) {
+    return getGivenPath(givenId);
+  }
+
+  if (itemId) {
+    return getItemPath({ itemId, subjectId });
+  }
+
+  return isAsking ? getAskPath({ classId, subjectId }) : getClassPlanPath(classId);
+}
+
 async function Lesson({ params, searchParams }: Props) {
-  const [{ classId, lessonId }, { asking, given, subject }] = await Promise.all([
+  const [{ classId, lessonId }, { asking, given, item, subject }] = await Promise.all([
     params,
     searchParams,
   ]);
@@ -32,9 +62,13 @@ async function Lesson({ params, searchParams }: Props) {
     return <LessonSignIn next={getShowLessonPath({ classId, lessonId, subjectId: subject })} />;
   }
 
-  const givenId = readId(given);
-  const planning = asking ? getAskPath({ classId, subjectId: subject }) : getClassPlanPath(classId);
-  const exit = givenId ? getGivenPath(givenId) : planning;
+  const exit = getExit({
+    classId,
+    givenId: readId(given),
+    isAsking: Boolean(asking),
+    itemId: readId(item),
+    subjectId: subject,
+  });
 
   return answer.status === "ready" && answer.data ? (
     <LazyShowLesson classSubjectId={subject} exit={exit} key={lessonId} shown={answer.data} />

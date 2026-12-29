@@ -83,6 +83,7 @@ function OnTheWay({ icon: Icon, name }: { icon: LucideIcon; name: string }) {
  * or further down the one everybody reads.
  */
 export function ReadyList({
+  board,
   isOnPage = false,
   item,
   lessons,
@@ -92,7 +93,7 @@ export function ReadyList({
   questions = 0,
   task = null,
   track,
-}: Pick<LibraryPage, "item" | "lessons" | "moreLessons" | "track"> & {
+}: Pick<LibraryPage, "board" | "item" | "lessons" | "moreLessons" | "track"> & {
   isOnPage?: boolean;
   /** Something to write is on its way. */
   moreWriting?: boolean;
@@ -122,11 +123,12 @@ export function ReadyList({
         {lessons.map(({ id, minutes, title }) => (
           <Piece
             href={
-              track &&
+              board &&
               getShowLessonPath({
-                classId: track.classId,
+                classId: board.classId,
+                from: { itemId: item.id },
                 lessonId: id,
-                subjectId: track.classSubjectId,
+                subjectId: board.classSubjectId,
               })
             }
             icon={BookOpenIcon}

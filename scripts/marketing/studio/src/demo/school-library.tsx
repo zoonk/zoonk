@@ -108,6 +108,7 @@ function CodeScreen({
 }) {
   const { language } = item;
   const content = useMixingClass();
+  const track = useTrack(className);
 
   return (
     <SchoolApp at="/library">
@@ -115,6 +116,7 @@ function CodeScreen({
         gradeNames={{}}
         page={{
           asksAbout: [],
+          board: track,
           item: {
             credit: null,
             curriculum: "",
@@ -147,7 +149,7 @@ function CodeScreen({
           questions: 0,
           task: null,
           time: null,
-          track: useTrack(className),
+          track,
           wait: null,
         }}
         standing={null}

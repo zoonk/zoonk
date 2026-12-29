@@ -172,9 +172,20 @@ function pickTrack({
   return { others: fits.filter((one) => one !== track), track };
 }
 
+/** The class whose board a lesson opens on: the one it's for, or the oldest of theirs when none follows the item. */
+function pickBoard(
+  track: TeachingTrack | null,
+  tracks: readonly TeachingTrack[],
+): LibraryPage["board"] {
+  const [oldest = null] = tracks.toSorted((a, b) => (b.age ?? 0) - (a.age ?? 0));
+  return track ?? oldest;
+}
+
 export type LibraryPage = {
   /** For a code of an exam's own list, the topics it asks about. Nobody plans from the code itself. */
   asksAbout: FoundItem[];
+  /** Whose board a lesson opens on. Null for whoever has no class. */
+  board: Pick<TeachingTrack, "classId" | "classSubjectId"> | null;
   item: LibraryItem;
   lessons: WrittenLesson[];
   /** Some of its lessons aren't ready, and the ones here can be used meanwhile. */
@@ -212,6 +223,7 @@ async function getExamPage(item: LibraryItem): Promise<SchoolAnswer<LibraryPage>
         gradeKey: gradeKeys.length === 1 ? (gradeKeys[0] ?? null) : null,
         isWritten: written.has(named.id),
       })),
+      board: null,
       item,
       lessons: [],
       moreLessons: false,
@@ -332,6 +344,7 @@ export async function getLibraryPage({
   return {
     data: {
       asksAbout: [],
+      board: pickBoard(track, tracks),
       item,
       lessons: [...own, ...shared],
       ...(await readMoreToCome({ age, hasLessons: shared.length > 0, itemId, language, saysMore })),
