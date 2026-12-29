@@ -16,6 +16,7 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -205,7 +206,20 @@ private fun PublishStep(
         stringResource(R.string.people_will_see),
         onDismiss = pages::close,
         footer = {
-            SheetFooter(failure = pages.problem?.let { stringResource(it.words) }) {
+            SheetFooter(
+                failure =
+                    pages.problem?.let {
+                        stringResource(
+                            if (it ==
+                                PageOutcome.Failed
+                            ) {
+                                R.string.people_still_private
+                            } else {
+                                it.words
+                            },
+                        )
+                    },
+            ) {
                 if (asksAge) BirthFields(asksMonth, year, month) { month = it }
                 Button(
                     onClick = {
@@ -450,7 +464,7 @@ private fun SeenRow(
                 {
                     Column {
                         detail?.let { Text(it) }
-                        RowProblem(problem)
+                        RowProblem(problem, LocalTextStyle.current)
                     }
                 }
             },

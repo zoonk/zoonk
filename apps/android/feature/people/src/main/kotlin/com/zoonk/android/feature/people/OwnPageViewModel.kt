@@ -267,7 +267,10 @@ internal class OwnPageViewModel(
             viewModelScope.launch {
                 val areSaved = store.untilSaved()
                 isWaitingToPublish = false
-                if (!areSaved) return@launch
+                if (!areSaved) {
+                    problem = PageOutcome.Failed
+                    return@launch
+                }
                 saving = PageWork.Save
                 val input =
                     PagePublicationInput(
@@ -275,7 +278,13 @@ internal class OwnPageViewModel(
                         birthMonth = birthMonth?.toLong(),
                         birthYear = birthYear?.toLong(),
                     )
-                val outcome = store.change(PageChange.Publish(input))
+                val sent = store.change(PageChange.Publish(input))
+                // An answer lost on its way back may have published it all the same.
+                if (sent == PageOutcome.Failed) store.page.refresh()
+                val isPublic =
+                    store.page.state.value.value
+                        ?.state == OwnPage.State.PUBLIC
+                val outcome = if (sent == PageOutcome.Failed && isPublic) PageOutcome.Saved else sent
                 saving = null
                 when {
                     started == visit.number -> published(outcome)

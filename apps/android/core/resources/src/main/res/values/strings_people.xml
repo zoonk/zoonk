@@ -127,6 +127,8 @@
     <string name="people_make_private">Make it private</string>
     <!-- Makes somebody's own page public. A button. -->
     <string name="people_publish">Publish</string>
+    <!-- Over the button that makes somebody's page public, after a press that failed. -->
+    <string name="people_still_private">Your page is still private. Try again.</string>
     <!-- Beside something on one's own page that nobody else can see. -->
     <string name="people_only_you">Only you see this</string>
     <!-- Beside the address of somebody's page: opens where they get one of their own, such as yourname.com. -->
