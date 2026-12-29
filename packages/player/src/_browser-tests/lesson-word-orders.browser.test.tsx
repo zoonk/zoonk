@@ -109,9 +109,8 @@ describe("word orders", () => {
       words.length,
     );
 
-    await expect.element(feedback.getByText(EXPLANATION)).toBeVisible();
-
     await expectOtherVersion(SENTENCE);
+    await expectCount(feedback.getByText(EXPLANATION), 0);
   });
 });
 

@@ -121,6 +121,15 @@ export function getBarReason(
   return getVerdictReason({ feedback: getBarFeedback(shown), language });
 }
 
+/** Screens where the learner builds, says, hears or answers one line of the language. */
+const LINE_KINDS = new Set<PlayableLibraryStep["kind"]>([
+  "listening",
+  "reading",
+  "reply",
+  "spokenAnswer",
+  "translation",
+]);
+
 function getBarFeedback(shown: ShownVerdict) {
   const { result, step } = shown;
 
@@ -132,8 +141,8 @@ function getBarFeedback(shown: ShownVerdict) {
     return result.answerText === null ? result.feedback : null;
   }
 
-  // The lesson's reason explains its own reply; beside another right one it reads in Explain.
-  if (step.kind === "reply" && result.isCorrect && result.correctAnswer) {
+  // The note says what the learner just showed they know, or argues with another right line.
+  if (result.isCorrect && LINE_KINDS.has(step.kind)) {
     return null;
   }
 
