@@ -1,5 +1,5 @@
 import "server-only";
-import { type TransactionClient, db, desc } from "@zoonk/db";
+import { type CourseLevel, type TransactionClient, db, desc } from "@zoonk/db";
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import { spelledInAnyCase } from "../../library/language/_utils/any-case";
@@ -254,7 +254,7 @@ export async function loadPlayableSteps({
   rows,
   tx = db,
 }: {
-  lesson: ExerciseLesson;
+  lesson: ExerciseLesson & { level: CourseLevel };
   rows: PlayableStepRow[];
   tx?: TransactionClient;
 }): Promise<PlayableLibraryStep[]> {
@@ -267,5 +267,5 @@ export async function loadPlayableSteps({
     targetLanguage: lesson.targetLanguage ?? lesson.language,
   };
 
-  return toPlayableSteps({ languages, resources, rows, sameLanguage });
+  return toPlayableSteps({ languages, level: lesson.level, resources, rows, sameLanguage });
 }

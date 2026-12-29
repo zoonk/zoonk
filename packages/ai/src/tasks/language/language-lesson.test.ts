@@ -122,14 +122,13 @@ describe(generateLanguageLesson, () => {
     const schema = await readSchema();
 
     expect(schema).not.toContain('"translationDistractors"');
-    expect(schema).not.toContain('"labelMeaning"');
 
     expect(data.sentences[0]).toMatchObject({
       translation: "How much is the rent?",
       translationDistractors: ["many"],
     });
 
-    expect(data.tip.steps.map((step) => [step.translation, step.romanization])).toStrictEqual([
+    expect(data.tip?.steps.map((step) => [step.translation, step.romanization])).toStrictEqual([
       ["How much is it?", null],
       ["How much is the rent?", null],
     ]);
@@ -140,7 +139,6 @@ describe(generateLanguageLesson, () => {
     const schema = await readSchema();
 
     expect(schema).toContain('"translationDistractors"');
-    expect(schema).toContain('"labelMeaning"');
   });
 
   it("sends fast speed to the gateway on the same writer model", async () => {

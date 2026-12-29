@@ -2,7 +2,7 @@ import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-le
 import { normalizeDistractorKey } from "@zoonk/utils/distractors";
 import { type GrammarTip } from "../../steps/contract/grammar-tip-schema";
 
-type WrittenTip = LanguageLessonContent["tip"];
+type WrittenTip = NonNullable<LanguageLessonContent["tip"]>;
 type Range = { end: number; start: number };
 
 /** A tip is read on a phone in one glance: three steps at most, one crossed-out mistake. */

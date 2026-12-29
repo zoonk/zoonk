@@ -4,43 +4,58 @@ import {
   readStageRules,
 } from "@zoonk/ai/tasks/language/language-lesson-stage";
 import { isSameLanguage } from "@zoonk/utils/languages";
-import { countWords, segmentLearnerWords, segmentWords } from "@zoonk/utils/string";
+import { segmentLearnerWords, segmentWords } from "@zoonk/utils/string";
 import { isSameText } from "./grammar-tip";
-import { listSentenceUses } from "./sentence-uses";
 import { type ChapterForms, listNames, listUnshownForms } from "./shown-forms";
 import { listUnalignedLines } from "./tile-romanizations";
+import { usesWord } from "./word-uses";
 
 type FootingParams = { content: LanguageLessonContent; inputs: ChapterForms & LanguageLessonPlace };
 
 export type UnshownLine = { forms: string[]; line: string };
 
-const MIN_FIRST_WORDS = 3;
+const CHATS = ["answer", "conversation", "secondConversation"] as const;
 
-function listRepliesOf({ conversation }: LanguageLessonContent): string[] {
-  return conversation?.turns.map(({ reply }) => reply.sentence) ?? [];
+function listTurns(content: LanguageLessonContent) {
+  return CHATS.flatMap((name) => content[name]?.turns ?? []);
+}
+
+function listReplies(content: LanguageLessonContent): string[] {
+  return listTurns(content).map(({ reply }) => reply.sentence);
+}
+
+function listTipLines({ tip }: LanguageLessonContent): string[] {
+  return tip?.steps.map(({ sentence }) => sentence) ?? [];
+}
+
+/** A scene opens and breaks on a line the learner only hears; every other line may be built. */
+function listBuiltSentences({ content, inputs }: FootingParams): string[] {
+  const lines = content.sentences.map(({ sentence }) => sentence);
+  return inputs.scene ? lines.slice(1, 2) : lines;
 }
 
 /** The lines a learner builds from tiles, says or writes. */
-function listOwnLines({ content, inputs }: FootingParams): string[] {
-  const { built, said } = listSentenceUses({ content, place: inputs });
+function listOwnLines(params: FootingParams): string[] {
+  const { content } = params;
 
   return [
-    ...built.map(({ sentence }) => sentence),
-    ...listRepliesOf(content),
-    ...said.map(({ sentence }) => sentence),
+    ...listBuiltSentences(params),
+    ...listReplies(content),
     ...content.practice.map(({ answer }) => answer),
     ...(content.writing?.answers.slice(0, 1) ?? []),
   ];
 }
 
-/** Every line a complete beginner meets: they can't understand a word nobody showed them either. */
+/**
+ * Every line a complete beginner builds, says, writes or has to understand. What the other person
+ * says in a chat isn't one: the cue asks for the reply, and the line's meaning is a tap away.
+ */
 function listEveryLine(content: LanguageLessonContent): string[] {
   return [
     ...content.sentences.map(({ sentence }) => sentence),
-    ...content.tip.steps.map(({ sentence }) => sentence),
+    ...listTipLines(content),
     ...(content.moments ?? []).map(({ answer }) => answer),
-    ...(content.conversation?.turns.flatMap(({ reply, them }) => [them.text, reply.sentence]) ??
-      []),
+    ...listReplies(content),
     ...(content.writing?.answers.slice(0, 1) ?? []),
   ];
 }
@@ -50,7 +65,8 @@ function listEveryLine(content: LanguageLessonContent): string[] {
  * lessons counts; later in the band, only what the learner builds, says or writes, where a tip's
  * sentences have shown their forms by then. Above that, nothing is checked.
  */
-export function listUnshownLines({ content, inputs }: FootingParams): UnshownLine[] {
+export function listUnshownLines(params: FootingParams): UnshownLine[] {
+  const { content, inputs } = params;
   const { picksWrongOptions, stage } = readStageRules(inputs);
   const { chapterLines = [], chapterWords = [] } = inputs;
 
@@ -59,64 +75,120 @@ export function listUnshownLines({ content, inputs }: FootingParams): UnshownLin
   }
 
   const isFirst = stage === "first";
-  const lines = isFirst ? listEveryLine(content) : listOwnLines({ content, inputs });
 
   const shown = [
     ...content.words.map(({ word }) => word),
     ...chapterWords,
     ...chapterLines,
-    ...(isFirst ? [] : content.tip.steps.map(({ sentence }) => sentence)),
+    ...(isFirst ? [] : listTipLines(content)),
   ];
 
-  return [...new Set(lines)].flatMap((line) => {
+  return [...new Set(isFirst ? listEveryLine(content) : listOwnLines(params))].flatMap((line) => {
     const forms = listUnshownForms({ line, names: listNames(content), shown });
     return forms.length > 0 ? [{ forms, line }] : [];
   });
 }
 
+/** The lines the learner makes with each new word: builds, answers, says, writes or completes. */
+function listMadeLines(content: LanguageLessonContent): string[] {
+  return [
+    ...content.sentences.map(({ sentence }) => sentence),
+    ...listReplies(content),
+    ...content.practice.map(({ answer, template }) => template.replace("[BLANK]", answer)),
+    ...(content.rewrites ?? []).flatMap(({ answers }) => answers.slice(0, 1)),
+    ...(content.writing?.answers.slice(0, 1) ?? []),
+  ];
+}
+
+/** A word in no line the learner makes is one they only looked at, and forget. */
+export function listUnusedWordProblems(content: LanguageLessonContent): string[] {
+  const lines = listMadeLines(content);
+  const names = listNames(content);
+
+  return content.words
+    .filter(({ word }) => !lines.some((line) => usesWord({ line, names, word })))
+    .map(
+      ({ word }) =>
+        `“${word}” is taught and then in no line the learner builds, answers, says or writes. Fix: use it in at least two of them, or teach a word the lines do use in its place.`,
+    );
+}
+
+const FEWEST_LINES = 2;
+
+/** What the writer is asked for once: new words in more than one line, and the last lesson's back. */
+export function listThinWordProblems({ content, inputs }: FootingParams): string[] {
+  const names = listNames(content);
+  const made = listMadeLines(content);
+  const met = [...made, ...listTurns(content).map(({ them }) => them.text)];
+
+  const thin = content.words
+    .map(({ word }) => ({
+      lines: made.filter((line) => usesWord({ line, names, word })).length,
+      word,
+    }))
+    .filter(({ lines }) => lines > 0 && lines < FEWEST_LINES)
+    .map(
+      ({ word }) =>
+        `The learner builds, answers, says or writes “${word}” only once. Fix: put it in another line or reply where people would say it.`,
+    );
+
+  const gone = (inputs.lastWords ?? []).filter(
+    (word) => !met.some((line) => usesWord({ line, names, word })),
+  );
+
+  return gone.length > 0
+    ? [
+        ...thin,
+        `Nothing in this lesson brings back “${gone.join("”, “")}”, from the lesson before it. Fix: put each one the scene can use in a line, a reply or what the other person says.`,
+      ]
+    : thin;
+}
+
+/** Lines longer than a learner holds in their head. The writer is asked for shorter ones once. */
+export function listLongLineProblems(params: FootingParams): string[] {
+  const { maxTiles } = readStageRules(params.inputs);
+
+  return [...new Set([...listBuiltSentences(params), ...listReplies(params.content)])]
+    .filter((line) => segmentWords(line).length > maxTiles)
+    .map(
+      (line) =>
+        `“${line}” has ${segmentWords(line).length} words, and a line to build or say here has at most ${maxTiles}. Fix: say it in fewer, or split the thought over two turns.`,
+    );
+}
+
 function listShortBuilds({ content, inputs }: FootingParams): string[] {
-  const { built, heard } = listSentenceUses({ content, place: inputs });
-  const sameLanguage = isSameLanguage(inputs);
+  const split = isSameLanguage(inputs) ? segmentWords : segmentLearnerWords;
 
   const banks = [
-    ...built.map(({ sentence }) => ({ line: sentence, tiles: segmentWords(sentence) })),
-    ...listRepliesOf(content).map((line) => ({ line, tiles: segmentWords(line) })),
-    ...heard.map(({ sentence, translation }) => ({
+    ...content.sentences.map(({ sentence, translation }) => ({
       line: sentence,
-      tiles: sameLanguage ? segmentWords(sentence) : segmentLearnerWords(translation),
+      tiles: Math.min(segmentWords(sentence).length, split(translation).length),
     })),
+    ...listReplies(content).map((line) => ({ line, tiles: segmentWords(line).length })),
   ];
 
   return banks
-    .filter(({ tiles }) => tiles.length < 2)
+    .filter(({ tiles }) => tiles < 2)
     .map(
       ({ line }) =>
-        `“${line}” is built from a single tile, so there's nothing to build. Fix: use a line with at least two words, in both languages when it's heard.`,
+        `“${line}” is built from a single tile, so there's nothing to build. Fix: use a line with at least two words, in both languages.`,
     );
 }
 
 function listMissingParts({ content, inputs }: FootingParams): string[] {
-  const { builds, writes } = readStageRules(inputs);
-  const { built, said } = listSentenceUses({ content, place: inputs });
+  const { scene, writes } = readStageRules(inputs);
   const [written] = content.writing?.answers ?? [];
-  const builtLines = [...built.map(({ sentence }) => sentence), ...listRepliesOf(content)];
+  const lines = [...content.sentences.map(({ sentence }) => sentence), ...listReplies(content)];
 
   return [
-    content.words.length < MIN_FIRST_WORDS &&
-      `The lesson teaches ${content.words.length} phrases. Fix: teach at least ${MIN_FIRST_WORDS}, none already in CHAPTER_WORDS.`,
-    !content.moments?.length &&
+    !scene &&
+      !content.moments?.length &&
       "No moment asks which phrase to say. Fix: write one whose answer is a phrase the lesson teaches.",
-    said.length === 0 &&
-      "The learner says nothing out loud. Fix: give a speakingPrompt to one line of at least two words.",
-    inputs.firstLesson === 1 &&
-      said.some(({ sentence }) => countWords(sentence) > 2) &&
-      "The line to say out loud is too long for a first lesson. Fix: choose one with two words.",
-    builds &&
-      !content.conversation &&
+    !content.conversation &&
       "The lesson has no conversation. Fix: write one with two turns, taken from its lines.",
     writes &&
-      !(written && builtLines.some((line) => isSameText(line, written))) &&
-      `The writing asks for “${written ?? ""}”, which the learner hasn't built. Fix: ask for one of the lines built from tiles, word for word.`,
+      !(written && lines.some((line) => isSameText(line, written))) &&
+      `The writing asks for “${written ?? ""}”, which the learner hasn't built. Fix: ask for one of \`sentences\` or a reply, word for word.`,
   ].filter((problem) => typeof problem === "string");
 }
 

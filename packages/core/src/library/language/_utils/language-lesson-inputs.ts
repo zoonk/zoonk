@@ -3,6 +3,8 @@ import { type LanguageLessonParams } from "@zoonk/ai/tasks/language/language-les
 import { FIRST_LESSONS } from "@zoonk/ai/tasks/language/language-lesson-stage";
 import { db, matching, tables } from "@zoonk/db";
 import { formatLevels } from "../../../language/levels/skill-level-rules";
+import { ALPHABET_IDENTITY_PREFIX } from "../alphabet/alphabet-identity";
+import { isSceneLesson } from "../scene-lesson-identity";
 
 const MAX_KNOWN_WORDS = 80;
 
@@ -41,7 +43,12 @@ async function findPlacement({ homeChapter, id }: LessonRow) {
   const [lessonsBefore, chapter] = await Promise.all([
     db.$count(
       tables.chapterLessons,
-      matching.chapterLessons({ chapterId, position: { lt: placement.position } }),
+      // A reading lesson has its own number, so it never moves the ones after it.
+      matching.chapterLessons({
+        chapterId,
+        lesson: { NOT: { identityKey: { like: `${ALPHABET_IDENTITY_PREFIX}%` } } },
+        position: { lt: placement.position },
+      }),
     ),
     homeCourseId
       ? db.query.courseChapters.findFirst({ where: { chapterId, courseId: homeCourseId } })
@@ -64,7 +71,7 @@ async function findChapterForms({
   const chapterId = placement?.chapterId ?? lesson.homeChapter?.id;
 
   if (!chapterId) {
-    return { chapterLines: [], knownReadings: [] };
+    return { chapterLines: [], knownReadings: [], lastWords: [] };
   }
 
   const before = placement ? { position: { lt: placement.position } } : {};
@@ -76,7 +83,13 @@ async function findChapterForms({
       // oxlint-disable-next-line zoonk/ordered-sort -- A related table's column can't be in a list.
       orderBy: { lesson: { createdAt: "asc" }, position: "asc" },
       where: earlier,
-      with: { word: { columns: { readingKey: true, romanization: true, word: true } } },
+      with: {
+        lesson: {
+          columns: {},
+          with: { chapters: { columns: { position: true }, where: { chapterId } } },
+        },
+        word: { columns: { readingKey: true, romanization: true, word: true } },
+      },
     }),
     db.query.lessonSentences.findMany({
       columns: {},
@@ -88,9 +101,15 @@ async function findChapterForms({
     }),
   ]);
 
+  const positionOf = (row: (typeof words)[number]) => row.lesson.chapters[0]?.position ?? -1;
+  const lastPosition = Math.max(...words.map((row) => positionOf(row)));
+
   return {
     chapterLines: [...new Set(sentences.map((row) => row.sentence.sentence))],
     knownReadings: words.map((row) => row.word),
+    lastWords: placement
+      ? words.filter((row) => positionOf(row) === lastPosition).map((row) => row.word.word)
+      : [],
   };
 }
 
@@ -164,7 +183,7 @@ async function toInputs(
   const unit = lesson.homeChapter;
   const placement = await findPlacement(lesson);
 
-  const [{ chapterLines, knownReadings }, knownWords, firstLesson] = await Promise.all([
+  const [{ chapterLines, knownReadings, lastWords }, knownWords, firstLesson] = await Promise.all([
     findChapterForms({ lesson, placement }),
     findBandWords(placement),
     findFirstLesson(placement),
@@ -188,11 +207,13 @@ async function toInputs(
       chapterWords: [...new Set(knownReadings.map((row) => row.word))],
       firstLesson,
       knownWords,
+      lastWords,
       learnerLanguage: lesson.language,
       lessonCanDo: lesson.canDo,
       lessonDescription: lesson.description,
       lessonTitle: lesson.title,
       level: formatLevels({ band: lesson.level, levels }),
+      scene: isSceneLesson(lesson),
       targetLanguage: lesson.targetLanguage,
       unitCanDos: unit?.objectives ?? [],
       unitTitle: unit?.title ?? lesson.title,

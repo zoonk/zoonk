@@ -2,7 +2,15 @@ import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-le
 import { NO_SPACE_SCRIPT, segmentWords, stripPunctuation } from "@zoonk/utils/string";
 
 /** What the chapter's earlier lessons showed, given to the writer and checked against its lines. */
-export type ChapterForms = { chapterLines?: readonly string[]; chapterWords?: readonly string[] };
+export type ChapterForms = {
+  chapterLines?: readonly string[];
+  chapterWords?: readonly string[];
+  /** What the lesson before this one taught, which this one brings back. */
+  lastWords?: readonly string[];
+};
+
+/** "Gut, danke. Und Ihnen?" shows two things people also say apart. */
+const SENTENCE_END = /(?<=[.!?。！？؟।])\s*/u;
 
 const LETTER = /[\p{L}\p{M}\p{N}]/u;
 
@@ -70,12 +78,23 @@ export function listUnshownForms({
   names: readonly string[];
   shown: readonly string[];
 }): string[] {
-  const text = setNamesApart({
-    line: normalizeForm(line),
-    names: names.map((name) => normalizeForm(name)).filter(Boolean),
-  });
+  const apart = (phrase: string) =>
+    setNamesApart({
+      line: normalizeForm(phrase),
+      names: names.map((name) => normalizeForm(name)).filter(Boolean),
+    });
 
-  const phrases = [...new Set(shown.map((phrase) => normalizeForm(phrase)))].filter(Boolean);
+  const text = apart(line);
+
+  // Someone shown "ich bin Mia" can say it of Ben.
+  const phrases = [
+    ...new Set(
+      shown
+        .flatMap((phrase) => [phrase, ...phrase.split(SENTENCE_END)])
+        .flatMap((phrase) => [normalizeForm(phrase), apart(phrase).trim()]),
+    ),
+  ].filter(Boolean);
+
   const covers: Cover[] = [];
 
   for (let at = text.length - 1; at >= 0; at -= 1) {

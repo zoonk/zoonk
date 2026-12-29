@@ -6,6 +6,13 @@ import { repairPlainText } from "@zoonk/ai/tasks/language/learner-text";
 import { normalizeDistractorKey, sanitizeDistractors } from "@zoonk/utils/distractors";
 import { uniqueBy } from "@zoonk/utils/unique-by";
 import {
+  cleanKeyLines,
+  cleanMoments,
+  cleanPassage,
+  cleanRewrites,
+  cleanWriting,
+} from "./clean-lesson-parts";
+import {
   cleanAlsoRight,
   cleanOptional,
   cleanPlainLine,
@@ -61,6 +68,7 @@ function cleanWords({
       .map((word) => ({
         ...word,
         translation: cleanText(word.translation),
+        ...(word.use && { use: cleanPlainLine(word.use) }),
         word: cleanText(word.word),
       }))
       .filter((word) => normalizeDistractorKey(word.word)),
@@ -151,61 +159,6 @@ function cleanPractice({
     .filter((item) => item.answer && item.feedback && item.template.split(BLANK).length === 2);
 }
 
-function cleanMoments({ moments = [] }: LanguageLessonContent): LanguageLessonContent["moments"] {
-  return moments
-    .map((item) => ({
-      ...item,
-      ...cleanAlsoRight(item),
-      answer: cleanText(item.answer),
-      feedback: cleanProse(item.feedback),
-      moment: cleanPlainLine(item.moment),
-    }))
-    .filter((item) => item.answer && item.feedback && item.moment);
-}
-
-function cleanPassage({ passage }: LanguageLessonContent): LanguageLessonContent["passage"] {
-  if (!passage) {
-    return null;
-  }
-
-  const answer = cleanText(passage.answer);
-
-  const cleaned = {
-    answer,
-    distractors: sanitizeDistractors({
-      distractors: passage.distractors.map((value) => repairPlainText(value)),
-      input: answer,
-      shape: "any",
-    }),
-    feedback: cleanProse(passage.feedback),
-    question: cleanText(passage.question),
-    text: cleanText(passage.text),
-    translation: cleanText(passage.translation),
-  };
-
-  return cleaned.distractors.length > 0 && Object.values(cleaned).every((value) => value.length > 0)
-    ? cleaned
-    : null;
-}
-
-function cleanWriting({ writing }: LanguageLessonContent): LanguageLessonContent["writing"] {
-  if (!writing) {
-    return null;
-  }
-
-  const answers = uniqueBy(
-    writing.answers.map(cleanText).filter((answer) => normalizeDistractorKey(answer)),
-    (answer) => normalizeDistractorKey(answer),
-  );
-
-  return {
-    answers,
-    keyPoints: writing.keyPoints.map(cleanProse).filter(Boolean),
-    prompt: cleanText(writing.prompt),
-    romanization: cleanOptional(writing.romanization ?? null),
-  };
-}
-
 function cleanPatternTable(
   table: LanguageLessonContent["patternTable"],
 ): LanguageLessonContent["patternTable"] {
@@ -253,18 +206,18 @@ function cleanConversation(
   );
 }
 
-type WrittenTipStep = LanguageLessonContent["tip"]["steps"][number];
+type LessonTip = NonNullable<LanguageLessonContent["tip"]>;
 
 export function cleanLanguageTip({
   tip,
   sameLanguage,
   targetLanguage,
 }: {
-  tip: LanguageLessonContent["tip"];
+  tip: LessonTip;
   sameLanguage: boolean;
   targetLanguage: string;
-}): LanguageLessonContent["tip"] {
-  const steps = tip.steps.map((step): WrittenTipStep => {
+}): LessonTip {
+  const steps = tip.steps.map((step): LessonTip["steps"][number] => {
     const sentence = cleanText(step.sentence);
     const mistake = cleanOptional(step.mistake);
 
@@ -307,29 +260,23 @@ export function cleanLanguageActivities(
   };
 }
 
-const RECAP_PHRASE_DASH = /^(?<phrase>["'`“‘„«»「『][^—]*["'`”’“»«」』])\s*—\s*(?=[^—]*$)/u;
-
-/**
- * A recap line is a quoted phrase and what it means, so a dash between them becomes a colon. The
- * comma that replaces other em dashes would split the phrase from its verb: “Is that right?”, asks…
- */
-function cleanRecapLine(line: string): string {
-  return cleanProse(line).replace(RECAP_PHRASE_DASH, "$<phrase>: ");
-}
-
 export function cleanLanguageLesson(input: CleanLessonInput): LanguageLessonContent {
   const { content, sameLanguage, targetLanguage } = input;
 
   return {
     ...cleanLanguageActivities(content, targetLanguage),
+    answer: cleanConversation(content.answer ?? null, targetLanguage),
     description: cleanPlainLine(content.description),
+    keyLine: content.keyLine && cleanText(content.keyLine),
+    keyLines: cleanKeyLines(content),
     moments: cleanMoments(content),
     names: (content.names ?? []).map((name) => cleanText(name)).filter(Boolean),
     passage: cleanPassage(content),
     practice: cleanPractice(input),
+    rewrites: cleanRewrites(content),
+    secondConversation: cleanConversation(content.secondConversation ?? null, targetLanguage),
     sentences: cleanSentences(input),
-    summary: content.summary.map(cleanRecapLine).filter(Boolean),
-    tip: cleanLanguageTip({ sameLanguage, targetLanguage, tip: content.tip }),
+    tip: content.tip && cleanLanguageTip({ sameLanguage, targetLanguage, tip: content.tip }),
     words: cleanWords(input),
     writing: cleanWriting(content),
   };

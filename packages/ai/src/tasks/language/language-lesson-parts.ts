@@ -9,6 +9,7 @@ export const alsoRight = z.array(z.string());
 export const wordSchema = z.object({
   word: z.string(),
   translation: z.string(),
+  use: z.string().optional(),
   pronunciation: z.string(),
   readingIpa: z.string().nullable().optional(),
   romanization: z.string().nullable(),
@@ -113,7 +114,7 @@ export const turnSchema = z.object({ them: theirLineSchema, cue: z.string(), rep
 
 export const conversationSchema = z.object({
   partner: z.string(),
-  turns: z.array(turnSchema).min(2).max(3),
+  turns: z.array(turnSchema).min(1).max(3),
 });
 
 export const writingSchema = z.object({
@@ -124,19 +125,37 @@ export const writingSchema = z.object({
   keyPoints: z.array(z.string()).min(1),
 });
 
+/** Something already said to put another way, for another person or in another register. */
+export const rewriteSchema = z.object({
+  prompt: z.string(),
+  answers: z.array(z.string()).min(1),
+  keyPoints: z.array(z.string()).min(1),
+});
+
+/** A line the chapter leaves the learner with, and what they say it for. */
+export const keyLineSchema = z.object({ line: z.string(), use: z.string() });
+
 export const lessonSchema = z.object({
   /** The first names the lesson's lines use, which no phrase teaches. */
   names: z.array(z.string()).optional(),
   passage: passageSchema.nullable().optional(),
-  words: z.array(wordSchema).min(1),
+  words: z.array(wordSchema),
   sentences: z.array(sentenceSchema).min(1),
-  tip: z.object({ title: z.string(), steps: z.array(tipStepSchema).min(2) }),
+  /** One turn, the first use of a word the learner has just met. */
+  answer: conversationSchema.nullable().optional(),
+  tip: z.object({ title: z.string(), steps: z.array(tipStepSchema).min(1) }).nullable(),
   moments: z.array(momentSchema).optional(),
   practice: z.array(practiceSchema),
+  rewrites: z.array(rewriteSchema).optional(),
   patternTable: patternTableSchema.nullable(),
   conversation: conversationSchema.nullable(),
+  /** A scene's other half, where what went wrong gets solved. */
+  secondConversation: conversationSchema.nullable().optional(),
   writing: writingSchema.nullable(),
-  summary: z.array(z.string()).min(1),
+  /** The line of the lesson most worth saying from memory at its end. */
+  keyLine: z.string().optional(),
+  /** What a scene, which has no words of its own, leaves the learner with. */
+  keyLines: z.array(keyLineSchema).optional(),
   description: z.string(),
 });
 /* oxlint-enable eslint/sort-keys */

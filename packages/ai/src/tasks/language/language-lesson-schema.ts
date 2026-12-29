@@ -4,12 +4,14 @@ import {
   alsoRight,
   conversationSchema,
   exchangeSchema,
+  keyLineSchema,
   type lessonSchema,
   momentSchema,
   passageSchema,
   patternTableSchema,
   practiceSchema,
   replySchema,
+  rewriteSchema,
   sentenceSchema,
   tableRowSchema,
   theirLineSchema,
@@ -37,13 +39,14 @@ export function readLessonShape(place: LanguageLessonPlace): LessonShape {
 
 export type LanguageLessonContent = z.infer<typeof lessonSchema>;
 export type LanguageLessonActivities = Pick<LanguageLessonContent, "conversation" | "patternTable">;
-export type LanguageLessonTip = Pick<LanguageLessonContent, "tip">;
+export type LanguageLessonTip = { tip: LessonTip };
+export type LessonTip = NonNullable<LanguageLessonContent["tip"]>;
 
 type Optional<TValue, TKey extends keyof TValue> = Omit<TValue, TKey> & Partial<Pick<TValue, TKey>>;
 type PatternTable = NonNullable<LanguageLessonContent["patternTable"]>;
 
-export type WrittenTip = Omit<LanguageLessonContent["tip"], "steps"> & {
-  steps: Optional<LanguageLessonContent["tip"]["steps"][number], "romanization" | "translation">[];
+export type WrittenTip = Omit<LessonTip, "steps"> & {
+  steps: Optional<LessonTip["steps"][number], "romanization" | "translation">[];
 };
 
 export type WrittenPatternTable = Optional<
@@ -68,19 +71,20 @@ type Passage = NonNullable<LanguageLessonContent["passage"]>;
 
 export type WrittenLanguageLesson = Pick<
   LanguageLessonContent,
-  "description" | "names" | "summary"
+  "description" | "keyLine" | "keyLines" | "names" | "rewrites"
 > & {
+  answer?: WrittenConversation;
   conversation?: WrittenConversation | null;
   moments?: Optional<NonNullable<LanguageLessonContent["moments"]>[number], WrongOptions>[];
   passage?: Optional<Passage, "translation">;
-  patternTable?: WrittenPatternTable | null;
   practice?: Optional<LanguageLessonContent["practice"][number], WrongOptions>[];
+  secondConversation?: WrittenConversation;
   sentences: Optional<
     LanguageLessonContent["sentences"][number],
-    WrongOptions | "romanization" | "translation" | "translationDistractors"
+    WrongOptions | "romanization" | "speakingPrompt" | "translation" | "translationDistractors"
   >[];
-  tip: WrittenTip;
-  words: Optional<LanguageLessonContent["words"][number], WrongOptions | "romanization">[];
+  tip?: WrittenTip;
+  words?: Optional<LanguageLessonContent["words"][number], WrongOptions | "romanization">[];
   writing?: LanguageLessonContent["writing"];
 };
 
@@ -94,7 +98,7 @@ function unwrittenOptions({ picksWrongOptions }: Pick<LessonShape, "picksWrongOp
 const bothOptions = { alsoRight, distractors: z.array(z.string()).min(1) };
 
 /** A same-language table has no meanings to give: its words and labels are already the learner's. */
-export function buildPatternTableSchema({
+function buildPatternTableSchema({
   sameLanguage,
 }: Pick<LessonShape, "sameLanguage">): z.ZodType<WrittenPatternTable> {
   return sameLanguage
@@ -110,15 +114,20 @@ function buildTipSchema({ romanizeLines, sameLanguage }: LessonShape): z.ZodType
     ...(sameLanguage ? { translation: true } : {}),
   });
 
-  return z.object({ title: z.string(), steps: z.array(steps).min(2) });
+  return z.object({ title: z.string(), steps: z.array(steps).min(1) });
 }
 
 export function buildTipOnlySchema(shape: LessonShape) {
   return z.object({ tip: buildTipSchema(shape) });
 }
 
-function buildConversationSchema(shape: LessonShape): z.ZodType<WrittenConversation> {
-  const { romanizeLines, sameLanguage, stage } = shape;
+const MAX_TURNS = 3;
+
+function buildConversationSchema(
+  shape: LessonShape,
+  { max = MAX_TURNS, min = 2 }: { max?: number; min?: number } = {},
+): z.ZodType<WrittenConversation> {
+  const { romanizeLines, sameLanguage } = shape;
 
   const turn = turnSchema.extend({
     them: romanizeLines ? theirLineSchema : theirLineSchema.omit({ romanization: true }),
@@ -131,21 +140,15 @@ function buildConversationSchema(shape: LessonShape): z.ZodType<WrittenConversat
       }),
   });
 
-  return conversationSchema.extend({
-    turns: z
-      .array(turn)
-      .min(2)
-      .max(stage === "first" ? 2 : 3),
-  });
+  return conversationSchema.extend({ turns: z.array(turn).min(min).max(max) });
 }
 
-function buildWordsSchema(shape: LessonShape) {
+function buildWordsSchema({ romanize }: LessonShape) {
   const word = wordSchema
-    .required({ readingIpa: true })
-    .extend(bothOptions)
-    .omit({ ...unwrittenOptions(shape), ...(shape.romanize ? {} : { romanization: true }) });
+    .required({ readingIpa: true, use: true })
+    .omit({ alsoRight: true, distractors: true, ...(romanize ? {} : { romanization: true }) });
 
-  return z.array(word).min(1);
+  return z.array(word).min(2);
 }
 
 function buildSentencesSchema(shape: LessonShape) {
@@ -156,7 +159,7 @@ function buildSentencesSchema(shape: LessonShape) {
     .omit({
       ...unwrittenOptions(shape),
       ...(romanizeLines ? {} : { romanization: true }),
-      ...(sameLanguage ? { translation: true } : {}),
+      ...(sameLanguage ? { translation: true } : { speakingPrompt: true }),
       ...(sameLanguage || picksWrongOptions ? { translationDistractors: true } : {}),
     });
 
@@ -174,27 +177,39 @@ function buildPracticeSchema(shape: LessonShape) {
 
 /** What a call at the lesson's stage doesn't write. */
 function listUnwritten(shape: LessonShape, planned: boolean) {
-  const { builds, picksWrongOptions, stage, writes } = shape;
+  const { picksWrongOptions, scene, stage, usesTiles, writes } = shape;
+  const reads = !scene && !picksWrongOptions;
   const isFirst = stage === "first";
-  const hasTable = stage === "basic" || stage === "independent";
 
   return {
-    ...(picksWrongOptions ? { passage: true as const } : { names: true as const }),
-    ...(picksWrongOptions && planned ? {} : { exchange: true as const }),
-    ...(isFirst ? { practice: true as const } : { moments: true as const }),
-    ...(hasTable ? {} : { patternTable: true as const }),
-    ...(builds && stage !== "proficient" ? {} : { conversation: true as const }),
+    ...(planned && !reads ? {} : { exchange: true as const }),
+    ...(picksWrongOptions ? {} : { names: true as const }),
+    ...(reads ? {} : { passage: true as const }),
+    ...(scene
+      ? { answer: true as const, keyLine: true as const, tip: true as const, words: true as const }
+      : { keyLines: true as const, secondConversation: true as const }),
+    ...(isFirst && !scene ? {} : { moments: true as const }),
+    ...(isFirst || scene ? { practice: true as const } : {}),
+    ...(stage === "proficient" && !scene ? {} : { rewrites: true as const }),
+    ...(usesTiles ? {} : { answer: true as const, conversation: true as const }),
     ...(writes ? {} : { writing: true as const }),
   };
 }
+
+const MIN_CHAT_TURNS: Record<LessonShape["stage"], number> = {
+  basic: 3,
+  first: 2,
+  independent: 3,
+  proficient: 3,
+};
 
 /** A fix leaves out the exchange a lesson was planned from: its lines are already in the lesson. */
 export function buildLessonSchema(
   shape: LessonShape,
   { planned = true }: { planned?: boolean } = {},
 ): z.ZodType<WrittenLanguageLesson> {
-  const { romanize, sameLanguage, stage } = shape;
-  const conversation = buildConversationSchema(shape);
+  const { romanize, sameLanguage, scene, stage } = shape;
+  const chat = buildConversationSchema(shape, { min: scene ? MAX_TURNS : MIN_CHAT_TURNS[stage] });
 
   return z
     .object({
@@ -203,15 +218,18 @@ export function buildLessonSchema(
       passage: passageSchema.omit(sameLanguage ? { translation: true } : {}),
       words: buildWordsSchema(shape),
       sentences: buildSentencesSchema(shape),
+      answer: buildConversationSchema(shape, { max: 1, min: 1 }),
       tip: buildTipSchema(shape),
       moments: z.array(momentSchema.extend(bothOptions).omit(unwrittenOptions(shape))).min(1),
       practice: buildPracticeSchema(shape),
-      patternTable: buildPatternTableSchema(shape).nullable(),
-      conversation: stage === "first" ? conversation : conversation.nullable(),
+      rewrites: z.array(rewriteSchema).min(1),
+      conversation: chat,
+      secondConversation: chat,
       writing: writingSchema
         .required({ romanization: true })
         .omit(romanize ? {} : { romanization: true }),
-      summary: z.array(z.string()).min(1),
+      keyLine: z.string(),
+      keyLines: z.array(keyLineSchema).min(2),
       description: z.string(),
     })
     .omit(listUnwritten(shape, planned));

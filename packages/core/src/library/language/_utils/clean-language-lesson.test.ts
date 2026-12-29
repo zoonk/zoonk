@@ -48,31 +48,6 @@ describe(cleanLanguageLesson, () => {
     expect(cleanWrittenLanguageLesson({ content, inputs })).toBeNull();
   });
 
-  it("joins a recap's phrase to its meaning with a colon, never the comma other dashes become", () => {
-    const { summary } = cleanLanguageLesson({
-      content: languageLessonDraft({
-        summary: [
-          "“Is that right?” — pergunte se você entendeu.",
-          "'It's next to the bank' — diga que fica ao lado do banco.",
-          "`Is that right?` — pergunte se você entendeu.",
-          "“Could you…?” — mesmo entre amigos — soa educado.",
-          "“Actually” corrige: em “Monday—actually, Tuesday”, o dia é terça.",
-        ],
-      }),
-      knownWords: [],
-      sameLanguage: false,
-      targetLanguage: "en",
-    });
-
-    expect(summary).toStrictEqual([
-      "“Is that right?”: pergunte se você entendeu.",
-      "'It's next to the bank': diga que fica ao lado do banco.",
-      "`Is that right?`: pergunte se você entendeu.",
-      "“Could you…?” — mesmo entre amigos — soa educado.",
-      "“Actually” corrige: em “Monday—actually, Tuesday”, o dia é terça.",
-    ]);
-  });
-
   it("drops wrong options that are right: the word itself, another new word, or a word of the sentence", () => {
     const draft = languageLessonDraft();
     const [rent, deposit] = draft.words;
@@ -244,10 +219,10 @@ describe(cleanLanguageLesson, () => {
       targetLanguage: "en",
     });
 
-    expect(cleaned.tip.steps).toHaveLength(3);
-    expect(cleaned.tip.steps[0]?.marks).toStrictEqual(["How much is", "the rent?"]);
+    expect(cleaned.tip?.steps).toHaveLength(3);
+    expect(cleaned.tip?.steps[0]?.marks).toStrictEqual(["How much is", "the rent?"]);
 
-    expect(cleaned.tip.steps.map((step) => step.mistake)).toStrictEqual([
+    expect(cleaned.tip?.steps.map((step) => step.mistake)).toStrictEqual([
       "How much are the rent?",
       null,
       null,

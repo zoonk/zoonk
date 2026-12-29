@@ -16,20 +16,31 @@ import { start } from "workflow/api";
 import {
   languageConversation,
   languageLessonDraft,
-  languagePatternTable,
 } from "../../../../../packages/core/src/library/language/_test-utils/language-lesson-draft";
 import { getLessonClipsToken, lessonClipsWorkflow } from "./lesson-clips-workflow";
 import { lessonContentWorkflow } from "./lesson-content-workflow";
 
 /**
- * The mocked review skips the task's 1-based numbering, so these are indexes: three word cards, then
- * the translation choices, second word first.
+ * The mocked review skips the task's 1-based numbering, so these are indexes: each word card is
+ * followed by the line that uses it.
  */
 const FIRST_CARD = 0;
-const SECOND_CARD = 1;
-const FIRST_WORD_CHOICE = 5;
+const FIRST_LINE = 1;
+const SECOND_CARD = 2;
 
-const DRAFT = languageLessonDraft();
+/** Every word in two lines, so code finds nothing to ask the writer for. */
+const DRAFT = languageLessonDraft({
+  practice: [
+    {
+      answer: "covers",
+      distractors: ["cover", "covering"],
+      feedback: "'Deposit' é singular, então usamos 'covers'.",
+      question: null,
+      template: "The deposit [BLANK] the utilities",
+    },
+    ...languageLessonDraft().practice,
+  ],
+});
 
 const OUTLINE_CAN_DO = "Perguntar quanto é o aluguel";
 const OUTLINE_MINUTES = 3;
@@ -47,12 +58,10 @@ function fixWith(edit: (lesson: LanguageLessonContent) => LanguageLessonContent)
   );
 }
 
-function withDistractors(lesson: LanguageLessonContent, index: number, distractors: string[]) {
+function withNote(lesson: LanguageLessonContent, index: number, note: string) {
   return {
     ...lesson,
-    words: lesson.words.map((word, position) =>
-      position === index ? { ...word, distractors } : word,
-    ),
+    words: lesson.words.map((word, position) => (position === index ? { ...word, note } : word)),
   };
 }
 
@@ -154,8 +163,11 @@ describe("a language lesson's review", () => {
         learnerLanguage: "pt",
         screens: expect.arrayContaining([
           {
-            content: expect.objectContaining({ options: expect.any(Array), prompt: "o aluguel" }),
-            kind: "translation",
+            content: expect.objectContaining({
+              answer: "How much is the rent?",
+              prompt: "Quanto é o aluguel?",
+            }),
+            kind: "reading",
           },
         ]),
         targetLanguage: "en",
@@ -189,12 +201,12 @@ describe("a language lesson's review", () => {
     });
   });
 
-  it("publishes the conversation and pattern table the writer wrote, reviewed with the other screens", async () => {
+  it("publishes the conversation the writer wrote, reviewed with the other screens", async () => {
     vi.mocked(checkLanguageLesson).mockResolvedValue(review([]));
 
     const { lessonId } = await writeLanguageLesson([
       taskResult(
-        { ...DRAFT, conversation: languageConversation(), patternTable: languagePatternTable() },
+        { ...DRAFT, conversation: languageConversation() },
         { model: "openai/gpt-6.1-terra" },
       ),
     ]);
@@ -202,11 +214,10 @@ describe("a language lesson's review", () => {
     const activities = await db.query.steps.findMany({
       columns: { clipsOwedAt: true, content: true },
       orderBy: { position: "asc" },
-      where: { kind: { in: ["activity", "reply"] }, lessonId },
+      where: { kind: "reply", lessonId },
     });
 
     expect(activities).toMatchObject([
-      { clipsOwedAt: null, content: { template: "patternTable" } },
       { clipsOwedAt: expect.any(Date), content: { cue: "Pergunte o valor do aluguel." } },
       { clipsOwedAt: expect.any(Date), content: { cue: "Diga que vai ficar com o apartamento." } },
     ]);
@@ -243,8 +254,9 @@ describe("a language lesson's review", () => {
     );
   });
 
-  it("publishes the lesson without a conversation it can't grade, and records why", async () => {
+  it("publishes the lesson without a conversation its writer can't put right, and records why", async () => {
     vi.mocked(checkLanguageLesson).mockResolvedValue(review([]));
+    fixWith((lesson) => lesson);
     const conversation = languageConversation();
     conversation.turns[1]!.reply.sentence = "Thanks!";
 
@@ -253,6 +265,8 @@ describe("a language lesson's review", () => {
     ]);
 
     expect(result).toStrictEqual({ lessonId, status: "ready" });
+
+    expect(fixLanguageLesson).toHaveBeenCalledOnce();
 
     await expect(
       db.$count(tables.steps, matching.steps({ kind: "reply", lessonId })),
@@ -283,12 +297,12 @@ describe("a language lesson's review", () => {
   it("publishes the writer's fix without reviewing it again", async () => {
     vi.mocked(checkLanguageLesson).mockResolvedValue(
       review([
-        { problem: "“grand inava” isn't a word.", screen: FIRST_WORD_CHOICE },
+        { problem: "“grand inava” isn't a word.", screen: FIRST_LINE },
         { problem: "This option may be right too.", screen: SECOND_CARD },
       ]),
     );
 
-    fixWith((lesson) => withDistractors(lesson, 0, ["the salary", "the fee", "the bill"]));
+    fixWith((lesson) => withNote(lesson, 0, "Só se usa para moradia."));
 
     const { lessonId, result } = await writeLanguageLesson();
 
@@ -297,12 +311,12 @@ describe("a language lesson's review", () => {
 
     expect(fixLanguageLesson).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
-        lesson: expect.objectContaining({ summary: DRAFT.summary }),
+        lesson: expect.objectContaining({ description: DRAFT.description }),
         model: "openai/gpt-6.1-terra",
         problems: [
           {
             problem: "“grand inava” isn't a word. Fix: Use another form.",
-            screen: FIRST_WORD_CHOICE,
+            screen: FIRST_LINE,
             source: "review",
           },
           {
@@ -316,7 +330,7 @@ describe("a language lesson's review", () => {
 
     const saved = await readLesson(lessonId);
 
-    expect(saved.words[0]?.distractors).toStrictEqual(["the salary", "the fee", "the bill"]);
+    expect(saved.words[0]?.note).toBe("Só se usa para moradia.");
   });
 
   it("shows the description the fixed lesson has, not the one its outline promised", async () => {
@@ -402,7 +416,7 @@ describe("a language lesson's review", () => {
   });
 
   it("holds the lesson back when its fix comes back without a usable lesson", async () => {
-    const flagged = { problem: "The option is right too.", screen: FIRST_WORD_CHOICE };
+    const flagged = { problem: "The option is right too.", screen: FIRST_LINE };
 
     vi.mocked(checkLanguageLesson).mockResolvedValue(review([flagged]));
     fixWith((lesson) => ({ ...lesson, words: [] }));
@@ -427,10 +441,7 @@ describe("a language lesson's review", () => {
       expect.arrayContaining([
         expect.objectContaining({
           problems: [
-            {
-              problem: "The option is right too. Fix: Use another form.",
-              screen: FIRST_WORD_CHOICE,
-            },
+            { problem: "The option is right too. Fix: Use another form.", screen: FIRST_LINE },
           ],
         }),
       ]),
@@ -457,29 +468,23 @@ describe("a language lesson's review", () => {
     expect(held.words).toStrictEqual([]);
   });
 
-  it("holds the lesson back when its fix replaces a sentence the recap still quotes", async () => {
+  it("holds the lesson back when its fix leaves a word in no line the learner makes", async () => {
     vi.mocked(checkLanguageLesson).mockResolvedValue(
-      review([{ problem: "The sentence asks about the wrong thing.", screen: null }]),
+      review([{ problem: "“Utilities” isn't the word here.", screen: null }]),
     );
 
     fixWith((lesson) => ({
       ...lesson,
-      sentences: lesson.sentences.map((sentence, index) =>
-        index === 0 ? { ...sentence, sentence: "How much is the deposit?" } : sentence,
-      ),
+      words: lesson.words.map((word, index) => (index === 2 ? { ...word, word: "bills" } : word)),
     }));
 
-    const { lessonId, result } = await writeLanguageLesson();
+    const { result } = await writeLanguageLesson();
 
     expect(result.status).toBe("heldBack");
-
-    const held = await readLesson(lessonId);
-
-    expect(held.contentStatus).not.toBe("completed");
   });
 
   it("records both first reviews when a language lesson needs a redraft", async () => {
-    const flagged = { problem: "The option is right too.", screen: FIRST_WORD_CHOICE };
+    const flagged = { problem: "The option is right too.", screen: FIRST_LINE };
 
     vi.mocked(checkLanguageLesson)
       .mockResolvedValueOnce(review([flagged]))

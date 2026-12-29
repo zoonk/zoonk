@@ -4,7 +4,6 @@ import {
   type LanguageLessonContent,
   generateLanguageLesson,
 } from "@zoonk/ai/tasks/language/language-lesson";
-import { readStageRules } from "@zoonk/ai/tasks/language/language-lesson-stage";
 import { findLessonTextProblems } from "@zoonk/ai/tasks/language/learner-text";
 import { db, foundRow } from "@zoonk/db";
 import { isSameLanguage } from "@zoonk/utils/languages";
@@ -18,16 +17,13 @@ import { type LibraryProvenance } from "../_utils/library-rows";
 import { finishLibraryGeneration } from "../claims/generation-claim";
 import { recordLessonQualityDecision } from "../quality/lesson-quality-decision";
 import { cleanLanguageLesson } from "./_utils/clean-language-lesson";
-import {
-  buildLanguageActivities,
-  listDroppedLanguageActivities,
-} from "./_utils/language-lesson-activities";
+import { listDroppedChats } from "./_utils/language-lesson-activities";
 import {
   type LanguageLessonInputs,
   loadLanguageLessonInputs,
 } from "./_utils/language-lesson-inputs";
 import { buildLanguageLessonSteps, listLessonSentences } from "./_utils/language-lesson-steps";
-import { withPickedOptions } from "./_utils/pick-wrong-options";
+import { withWrongOptions } from "./_utils/pick-wrong-options";
 import { saveLanguageLesson } from "./_utils/save-language-lesson";
 import {
   type SharedVocabulary,
@@ -92,7 +88,7 @@ export type WrittenLessonInputs = Pick<LanguageLessonInputs, "knownReadings"> & 
   targetLanguage: string;
   writerInput: Pick<
     LanguageLessonInputs["writerInput"],
-    "chapterLines" | "chapterWords" | "firstLesson" | "level"
+    "chapterLines" | "chapterWords" | "firstLesson" | "lastWords" | "level" | "scene"
   >;
 };
 
@@ -102,8 +98,18 @@ export function readLessonPlace({
   targetLanguage,
   writerInput,
 }: Pick<WrittenLessonInputs, "learnerLanguage" | "targetLanguage" | "writerInput">) {
-  const { chapterLines, chapterWords, firstLesson, level } = writerInput;
-  return { chapterLines, chapterWords, firstLesson, learnerLanguage, level, targetLanguage };
+  const { chapterLines, chapterWords, firstLesson, lastWords, level, scene } = writerInput;
+
+  return {
+    chapterLines,
+    chapterWords,
+    firstLesson,
+    lastWords,
+    learnerLanguage,
+    level,
+    scene,
+    targetLanguage,
+  };
 }
 
 function cleanAndPick({
@@ -123,10 +129,7 @@ function cleanAndPick({
     targetLanguage: inputs.targetLanguage,
   });
 
-  const picked = readStageRules(place).picksWrongOptions
-    ? withPickedOptions({ ...place, content: cleaned })
-    : cleaned;
-
+  const picked = withWrongOptions({ content: cleaned, place });
   return { ...picked, practice: picked.practice.filter((item) => item.distractors.length > 0) };
 }
 
@@ -139,16 +142,24 @@ function checkWrittenLanguageLesson({
 }) {
   const cleaned = cleanAndPick({ content, inputs });
 
+  // A scene teaches no word and no pattern.
+  const teaches =
+    inputs.writerInput.scene === true || (cleaned.words.length > 0 && Boolean(cleaned.tip?.title));
+
   const usable =
-    cleaned.words.length > 0 &&
-    cleaned.sentences.length >= MIN_SENTENCES &&
-    Boolean(cleaned.tip.title) &&
-    cleaned.tip.steps.length > 0;
+    teaches && cleaned.sentences.length >= MIN_SENTENCES && cleaned.tip?.steps.length !== 0;
 
   // Optional screens have their own checks and can be left out without losing the lesson.
-  const problems = findLessonTextProblems({ ...cleaned, conversation: null, patternTable: null });
+  const problems = findLessonTextProblems({
+    ...cleaned,
+    answer: null,
+    conversation: null,
+    patternTable: null,
+    secondConversation: null,
+  });
 
-  const blocking = problems.map((problem) => ({
+  // A word is also a wrong choice beside the others, so one tag would be reported for each.
+  const blocking = [...new Set(problems)].map((problem) => ({
     code: "unrenderedText",
     problem,
     screen: null,
@@ -207,7 +218,7 @@ export async function writeLanguageLessonDraft({
   const { blocking, lesson } = checkWrittenLanguageLesson({ content: written.data, inputs });
 
   const dropped = lesson
-    ? listDroppedLanguageActivities({ content: lesson, targetLanguage: inputs.targetLanguage })
+    ? listDroppedChats({ content: lesson, targetLanguage: inputs.targetLanguage })
     : [];
 
   await recordLessonQualityDecision({
@@ -270,12 +281,7 @@ export async function storeLanguageLessonDraft({
   const { inputs, lesson: content, provenance } = draft;
   const organization = await getSharedOrganization();
 
-  const { conversation } = buildLanguageActivities({
-    content,
-    targetLanguage: inputs.targetLanguage,
-  });
-
-  const sentences = listLessonSentences(content, conversation);
+  const sentences = listLessonSentences({ content, targetLanguage: inputs.targetLanguage });
   const romanizations = readTileRomanizations({ ...content, sentences });
 
   const shared = await saveSharedVocabulary({
@@ -328,6 +334,7 @@ export async function storeLanguageLessonDraft({
       sentenceIds: stored.sentenceIds,
       skillId: inputs.skillId,
       steps,
+      targetLanguage: inputs.targetLanguage,
       wordIds: stored.wordIds,
     },
     silent,

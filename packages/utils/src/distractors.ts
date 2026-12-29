@@ -1,4 +1,5 @@
 import {
+  NO_SPACE_SCRIPT,
   normalizePunctuation,
   segmentLearnerWords,
   segmentWords,
@@ -18,6 +19,13 @@ export function normalizeDistractorKey(text: string): string {
   return stripPunctuation(text.normalize("NFC")).toLowerCase().replaceAll(/\s+/gu, " ").trim();
 }
 
+/** "ありがとうございます" is one word to a learner, whatever pieces a segmenter cuts it into. */
+const MAX_WORD_PIECES = 3;
+
+function isUnspacedWord({ text, words }: { text: string; words: readonly string[] }): boolean {
+  return NO_SPACE_SCRIPT.test(text) && !text.includes(" ") && words.length <= MAX_WORD_PIECES;
+}
+
 function hasSupportedShape(params: { distractor: string; shape: DistractorShape }): boolean {
   if (params.shape === "any") {
     return true;
@@ -28,7 +36,7 @@ function hasSupportedShape(params: { distractor: string; shape: DistractorShape 
       ? segmentLearnerWords(params.distractor)
       : segmentWords(params.distractor);
 
-  return words.length === 1;
+  return words.length === 1 || isUnspacedWord({ text: params.distractor, words });
 }
 
 export function sanitizeDistractors(params: {
