@@ -32,6 +32,9 @@ function isMainAction(context, node) {
   return /size:\s*["'](?:lg|xl)["']/u.test(options) && !options.includes("variant");
 }
 
+/** Lays a bar's buttons out without being the bar, so what's around it decides. */
+const ACTION_ROWS = new Set(["BottomBarActions", "TaskActions"]);
+
 /** False where nothing around it is drawn here: a helper whose caller places it. */
 function sitsInPage(node) {
   let isPlacedHere = false;
@@ -42,7 +45,7 @@ function sitsInPage(node) {
       return false;
     }
 
-    if (parent.type === "JSXElement") {
+    if (parent.type === "JSXElement" && !ACTION_ROWS.has(elementName(parent.openingElement))) {
       const opening = parent.openingElement;
 
       if (HOLDS_ITS_ACTION.test(elementName(opening))) {

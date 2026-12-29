@@ -8,9 +8,11 @@ import com.android.tools.lint.detector.api.JavaContext
 import com.android.tools.lint.detector.api.Scope
 import com.android.tools.lint.detector.api.Severity
 import com.android.tools.lint.detector.api.SourceCodeScanner
+import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiMethod
 import com.intellij.psi.util.PsiTreeUtil
 import org.jetbrains.uast.UCallExpression
+import org.jetbrains.uast.UElement
 import org.jetbrains.uast.UMethod
 import org.jetbrains.uast.UVariable
 
@@ -39,7 +41,7 @@ class MainActionInPageDetector :
         /** The parameter that takes what the button is in. */
         val slot: String?,
     ) {
-        fun holdsActions() = name in HOLDERS || HOLDER_SUFFIXES.any(name::endsWith) || slot in SLOTS
+        fun holdsActions() = name != ACTION_ROW && (name in HOLDERS || HOLDER_SUFFIXES.any(name::endsWith) || slot in SLOTS)
     }
 
     /** The calls the button is an argument of, out to the function or the value they're in: past it, a caller places it. */
@@ -54,7 +56,7 @@ class MainActionInPageDetector :
             val call = parent as? UCallExpression
             if (call != null) {
                 val slots = call.resolve()?.let { context.evaluator.computeArgumentMapping(call, it) }.orEmpty()
-                val slot = slots.entries.firstOrNull { (argument) -> argument.sourcePsi?.let { PsiTreeUtil.isAncestor(it, source, false) } == true }
+                val slot = slots.entries.firstOrNull { source in it.key }
                 around += Around(call.methodName.orEmpty(), slot?.value?.name)
             }
             parent = parent.uastParent
@@ -62,9 +64,14 @@ class MainActionInPageDetector :
         return around
     }
 
+    private operator fun UElement.contains(source: PsiElement) = sourcePsi?.let { PsiTreeUtil.isAncestor(it, source, false) } == true
+
     companion object {
         private const val DESIGN_SYSTEM = "com.zoonk.android.ui.components"
         private const val BAR_ACTION = "barAction("
+
+        /** Lays a bar's buttons out without being the bar, so what's around it decides. */
+        private const val ACTION_ROW = "TaskActions"
 
         private val LAYOUTS = setOf("Box", "Column", "FlowRow", "LazyColumn", "Row", "item")
 

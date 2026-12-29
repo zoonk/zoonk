@@ -609,11 +609,12 @@ const FIXTURES: Fixture[] = [
       'export const C = () => <Frame><PendingLink className={buttonVariants({ size: "lg" })} href="/x">x</PendingLink></Frame>;',
       'export const D = () => <form className="flex"><EnterButton type="submit">Verify</EnterButton></form>;',
       'export const E = () => <div>{failed ? <Button size="xl" variant="default">Try again</Button> : null}</div>;',
+      "export const F = () => <section><TaskActions><EnterButton>Save</EnterButton></TaskActions></section>;",
     ],
     good: [
       "export const A = () => <main><h1>Join?</h1><BottomBar><BottomBarActions><EnterButton>Join</EnterButton></BottomBarActions></BottomBar></main>;",
       "export const B = () => <StepScreen actions={<EnterButton>Yes</EnterButton>} />;",
-      "export const C = () => <EnterButton>A helper its bar places</EnterButton>;",
+      "export const C = () => <TaskActions><EnterButton>A helper its bar places</EnterButton></TaskActions>;",
       'export const D = () => <div><Button size="lg" variant="outline">Print</Button><Button variant={style} size="lg">x</Button></div>;',
       'export const E = () => <form className="contents"><EnterButton type="submit">Keep studying</EnterButton></form>;',
       "export const F = () => <AlertDialog><AlertDialogFooter><EnterButton>Delete</EnterButton></AlertDialogFooter></AlertDialog>;",

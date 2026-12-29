@@ -114,17 +114,20 @@ export function readWords(): PageText {
     };
   }
 
-  // oxlint-disable-next-line unicorn/consistent-function-scoping -- The probe is sent as one function.
   function pinned(element: Element) {
     const box = element.getBoundingClientRect();
 
-    if (box.top < 0 || box.bottom > innerHeight || box.bottom <= innerHeight / 2) {
+    if (box.top < 0 || box.bottom > innerHeight) {
       return false;
     }
 
     for (let current: Element | null = element; current; current = current.parentElement) {
-      if (["fixed", "sticky"].includes(getComputedStyle(current).position)) {
-        return true;
+      const style = getComputedStyle(current);
+
+      if (["fixed", "sticky"].includes(style.position)) {
+        // At the screen's bottom, or on what's docked there (a phone's tab bar), which `bottom` holds.
+        const end = innerHeight - current.getBoundingClientRect().bottom - pixels(style.bottom);
+        return Math.abs(end) <= 1;
       }
     }
 
@@ -180,9 +183,15 @@ export function readWords(): PageText {
       ),
   );
 
-  const unpinned = filled.some((button) => button.closest("[data-slot=bottom-bar]"))
-    ? null
-    : loose.find((button) => !button.closest("section, li"));
+  // A bar may sit beside `main`, as a company page's step draws it.
+  const inBar = [
+    ...document.querySelectorAll<HTMLElement>("[data-slot=bottom-bar] :is(button, a)"),
+  ].filter((button) => shown(button) && isPrimary(button));
+
+  const unpinned =
+    inBar.length > 0
+      ? inBar.find((button) => !pinned(button))
+      : loose.find((button) => !button.closest("section:not([data-slot=onboarding-column]), li"));
 
   const [only] = actions;
   const bar = only?.closest("[data-slot=bottom-bar]");

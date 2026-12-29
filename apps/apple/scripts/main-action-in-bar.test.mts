@@ -14,7 +14,9 @@ const LAYOUT =
 
 /** The page's bar, or a piece that puts what it's given in one or beside its own field. */
 const HOLDS_ACTIONS =
-  /(?:\.bottom(?:Bar|SafeAreaBar)|\.pinnedStart|(?:^|[^.\w])MaterialBox)\s*(?:\([^{}]*\))?\s*$|\b(?:actions|bar|buttons|footer):\s*$/u;
+  /(?:\.bottom(?:Bar|SafeAreaBar)|\.pinnedStart|(?:^|[^.\w])(?:MaterialBox|PracticeActionRow))\s*(?:\([^{}]*\))?\s*$|\b(?:actions|bar|buttons|footer):\s*$/u;
+
+const LABELED = /^\s*\w+:\s*$/u;
 
 const DECLARES = /\b(?:class|enum|extension|func|init|struct)\b|\bvar\s+\w+\s*:/u;
 
@@ -41,25 +43,84 @@ function openersAround(code: string, at: number): string[] {
         return openers;
       }
 
-      openers.push(opener);
+      // A section's `footer:` is among the page's content; a sheet's is its bar.
+      const isSection =
+        LABELED.test(opener) && /\bSection\s*(?:\([^{}]*\))?\s*$/u.test(callBefore(code, before));
+
+      openers.push(isSection ? "Section" : opener);
     }
   }
 
   return openers;
 }
 
-/** The lines that draw a main action straight among a page's content. A helper's is its caller's to place. */
+/** What a labeled closure's own call opened with, back past the closures between them. */
+function callBefore(code: string, end: number): string {
+  let close = end;
+
+  while (code[close] === "}") {
+    let depth = 0;
+    let open = close;
+
+    for (; open >= 0; open -= 1) {
+      depth += code[open] === "}" ? 1 : 0;
+      depth -= code[open] === "{" ? 1 : 0;
+
+      if (depth === 0) {
+        break;
+      }
+    }
+
+    const before = Math.max(code.lastIndexOf("{", open - 1), code.lastIndexOf("}", open - 1));
+    const opener = code.slice(before + 1, open);
+
+    if (!LABELED.test(opener)) {
+      return opener;
+    }
+
+    close = before;
+  }
+
+  return "";
+}
+
+/** The property a main action is drawn alone in, for the page that uses it to place. */
+function helperAround(code: string, at: number): string | null {
+  const declared = [...code.slice(0, at).matchAll(/\bvar\s+(?<name>\w+)\s*:\s*some\s+View\s*\{/gu)];
+  return declared.at(-1)?.groups?.name ?? null;
+}
+
+/**
+ * The lines that draw a main action straight among a page's content, itself or through a property of
+ * its own. A view of its own is its caller's to place.
+ */
 function mainActionsInPage(source: string): number[] {
   const code = codeOnly(source);
   const lines = source.split("\n");
 
+  const isInPage = (at: number) => {
+    const openers = openersAround(code, at);
+
+    return (
+      openers.some((opener) => LAYOUT.test(opener)) &&
+      !openers.some((opener) => HOLDS_ACTIONS.test(opener))
+    );
+  };
+
   return [...code.matchAll(MAIN_ACTION)].flatMap((match) => {
-    const openers = openersAround(code, match.index);
+    const helper =
+      openersAround(code, match.index).length === 0 ? helperAround(code, match.index) : null;
+
+    const uses =
+      helper === null || helper === "body"
+        ? []
+        : [...code.matchAll(new RegExp(`(?<![.\\w])${helper}\\b(?!\\s*[:(=])`, "gu"))].map(
+            (use) => use.index,
+          );
+
     const line = code.slice(0, match.index).split("\n").length;
 
-    return openers.some((opener) => LAYOUT.test(opener)) &&
-      !openers.some((opener) => HOLDS_ACTIONS.test(opener)) &&
-      !IN_PAGE.test(lines[line - 2] ?? "")
+    return [match.index, ...uses].some((at) => isInPage(at)) && !IN_PAGE.test(lines[line - 2] ?? "")
       ? [line]
       : [];
   });
@@ -87,13 +148,15 @@ describe("a screen's main action", () => {
   it.each([
     `var body: some View { ScrollView { VStack(spacing: 8) { Text("x")\n${BUTTON} } } }`,
     `var body: some View { ZoonkList { if changed { Section {\n${BUTTON} } } } }`,
+    `var body: some View { ScrollView { VStack { save } } }\nprivate var save: some View {\n${BUTTON} }`,
+    `var body: some View { List { Section { Text("x") } footer: {\n${BUTTON} } } }`,
   ])("is found among a page's content", (source) => {
     expect(mainActionsInPage(source)).toHaveLength(1);
   });
 
   it.each([
     `var body: some View { ZoonkList { Section { Text("x") } }.bottomBar(note: note) { VStack {\n${BUTTON} } } }`,
-    `private var save: some View {\n${BUTTON} }`,
+    `var body: some View { ScrollView { Text("x") }.bottomBar { save } }\nprivate var save: some View {\n${BUTTON} }`,
     `var body: some View { DetailsSheet { Section { Text("x") } } footer: {\n${BUTTON} } }`,
     'var body: some View { HStack { Button("Save") { save() }\n// main-action-in-page -- The field\'s own Save.\n.buttonStyle(.mainAction) } }',
   ])("is left alone where a bar or a caller places it", (source) => {
