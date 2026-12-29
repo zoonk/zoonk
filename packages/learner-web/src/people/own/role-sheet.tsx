@@ -50,7 +50,11 @@ function useWords(kind: NewRole["kind"]) {
           message: "What you did there",
         }),
         place: t({ description: "The field for where a job is.", message: "Company" }),
-        title: t({ description: "[job-title] The field for a job's title.", message: "Title" }),
+        title: t({
+          description: "[job-title] The field for a job's title.",
+          id: "jobTitle",
+          message: "Title",
+        }),
       }
     : {
         add: t({
