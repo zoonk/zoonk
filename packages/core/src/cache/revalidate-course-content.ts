@@ -5,6 +5,7 @@ import { MAIN_URL } from "@zoonk/utils/url";
 import { revalidateTag } from "next/cache";
 import { after } from "next/server";
 import { COURSE_CACHE_SECRET_HEADER, isCourseContentTag } from "./course-content-tags";
+import { isSiteTag } from "./tags";
 
 const NOTIFICATION_TIMEOUT_MS = 30_000;
 const NOTIFYING_APPS = new Set(["admin", "api", "main", "sites"]);
@@ -31,7 +32,7 @@ export function revalidateCourseContent(tags: readonly string[]): void {
 
   if (
     !NOTIFYING_APPS.has(process.env.ZOONK_APP ?? "") ||
-    (process.env.ZOONK_APP === "main" && !process.env.SITES_APP_URL)
+    (process.env.ZOONK_APP === "main" && !process.env.SITES_APP_URL && !process.env.PEOPLE_APP_URL)
   ) {
     return;
   }
@@ -54,8 +55,11 @@ export function revalidateCourseContent(tags: readonly string[]): void {
 
 export async function notifyCourseContent(tags: readonly string[]): Promise<void> {
   const current = process.env.ZOONK_APP;
+  const peopleUrl = process.env.PEOPLE_APP_URL;
   const sitesUrl = process.env.SITES_APP_URL;
   const ownAccess = await getApiDeploymentHeaders();
+  // A person's page names companies and their products, and nothing of a course's.
+  const companyTags = tags.filter((tag) => isSiteTag(tag));
 
   await Promise.all([
     current !== "main" && notify({ access: mainAccess(), app: "Main", tags, url: MAIN_URL }),
@@ -63,6 +67,9 @@ export async function notifyCourseContent(tags: readonly string[]): Promise<void
     current !== "sites" &&
       sitesUrl &&
       notify({ access: ownAccess, app: "Sites", tags, url: sitesUrl }),
+    peopleUrl &&
+      companyTags.length > 0 &&
+      notify({ access: ownAccess, app: "People", tags: companyTags, url: peopleUrl }),
   ]);
 }
 

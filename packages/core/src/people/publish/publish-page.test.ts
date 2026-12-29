@@ -289,6 +289,26 @@ describe("the owner's last choice", () => {
     vi.useRealTimers();
   });
 
+  it("charges once for a Publish pressed again while its slow check runs", async () => {
+    const person = await privatePerson();
+    const { release, started } = holdNextCheck();
+    const first = publishOwnPage(ADULT);
+    await started;
+    vi.setSystemTime(Date.now() + LATE_CHECK_MS);
+
+    await expect(publishOwnPage(ADULT)).resolves.toMatchObject({ status: "saved" });
+
+    release();
+    vi.useRealTimers();
+
+    await expect(first).resolves.toMatchObject({ status: "saved" });
+    await expect(getPublicPerson(person.username)).resolves.not.toBeNull();
+
+    await expect(
+      db.query.usageRecords.findMany({ where: { kind: "assist", userId: person.id } }),
+    ).resolves.toHaveLength(1);
+  });
+
   it("keeps the page private when it's made private before its first check ends", async () => {
     const person = await privatePerson();
     const { release, started } = holdNextCheck();

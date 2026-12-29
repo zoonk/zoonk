@@ -6,9 +6,10 @@ import { useIsMounted } from "@zoonk/ui/hooks/use-is-mounted";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { cn } from "@zoonk/ui/lib/utils";
 import { GripVertical } from "lucide-react";
-import { createContext, use, useCallback, useRef } from "react";
+import { createContext, use, useCallback, useEffect, useRef } from "react";
 import { focusWhenLost } from "../_utils/is-focus-lost";
 import { SpokenMath } from "../rich-text/spoken-math";
+import { PressMovesProvider, PressedRow, usePressMoves } from "./pressed-row";
 
 export type SortableItem = { id: string; label: string };
 
@@ -17,6 +18,22 @@ export type SortableItem = { id: string; label: string };
  * and the server's rows hydrate as they are.
  */
 const sortableDrag = createOnDemand(() => import("./sortable-list-drag"));
+
+/** A load that failed is asked for again. */
+function loadDrag() {
+  void sortableDrag.load();
+}
+
+/** Asks for the drag code at a run's start, so a question to put in order later finds it here. */
+export function usePreloadSorting(questions: readonly { format: string }[]) {
+  const sorts = questions.some(({ format }) => format === "order");
+
+  useEffect(() => {
+    if (sorts) {
+      loadDrag();
+    }
+  }, [sorts]);
+}
 
 const ROW_CLASS = "bg-background rounded-xl border";
 const ROW_FACE_CLASS = "flex min-h-11 w-full items-start gap-3 rounded-xl px-3 py-2 text-left";
@@ -46,11 +63,11 @@ export function SortedRow({
 }
 
 export type RowDrag = {
-  attributes: DraggableAttributes;
+  attributes: DraggableAttributes | { "aria-pressed": boolean };
   isDragging: boolean;
   listeners: DraggableSyntheticListeners;
-  setNodeRef: (node: HTMLElement | null) => void;
-  style: React.CSSProperties;
+  setNodeRef?: (node: HTMLElement | null) => void;
+  style?: React.CSSProperties;
 };
 
 export function SortableRow({
@@ -209,8 +226,28 @@ export function useKeptRow() {
 }
 
 export function SortableList(props: Omit<SortableListProps, "ref">) {
+  const { items, onReorder, ...rest } = props;
   const DraggableList = sortableDrag.useModule({ enabled: useIsMounted() })?.DraggableList;
   const keepRow = useKeptRow();
-  const Rows = DraggableList ?? SortableRows;
-  return <Rows {...props} ref={keepRow} />;
+  const moves = usePressMoves({ ids: items.map(({ id }) => id), onReorder });
+
+  // A row picked up before the drag code came is put down first.
+  if (DraggableList && moves.heldId === null) {
+    return <DraggableList {...props} ref={keepRow} />;
+  }
+
+  return (
+    <PressMovesProvider
+      value={{
+        ...moves,
+        onPointerLeave: loadDrag,
+        onPress: (id) => {
+          loadDrag();
+          moves.onPress(id);
+        },
+      }}
+    >
+      <SortableRows {...rest} items={items} ref={keepRow} wrap={PressedRow} />
+    </PressMovesProvider>
+  );
 }

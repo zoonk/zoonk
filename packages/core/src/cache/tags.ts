@@ -116,6 +116,10 @@ export function siteTag(organizationId: string): string {
   return `site:${organizationId}`;
 }
 
+export function isSiteTag(tag: string): boolean {
+  return tag.startsWith("site:");
+}
+
 /** What only a company's team sees, in its dashboard. */
 export function brandTeamTag(organizationId: string): string {
   return `brand-team:${organizationId}`;

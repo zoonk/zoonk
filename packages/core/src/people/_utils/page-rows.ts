@@ -54,6 +54,7 @@ export async function readPageRows({
       interests: {
         orderBy: (interest) => [asc(interest.position), asc(interest.id)],
         where: visible,
+        with: { product: { columns: { organizationId: true } } },
       },
       profile: true,
       profileLinks: { orderBy: (link) => [asc(link.position), asc(link.id)], where: visible },

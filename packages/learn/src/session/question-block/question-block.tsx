@@ -6,6 +6,7 @@ import { useState } from "react";
 import { AnswerFeelContext, useQuestionRunFeel } from "../../_components/answer-feel";
 import { FinishReady } from "../../_components/finish-ready";
 import { QuestionOptionProvider, usePlacedQuestionOption } from "../../_components/question-option";
+import { usePreloadSorting } from "../../_components/sortable-list";
 import { type TaskSegment } from "../../_components/task-header";
 import { TaskBody } from "../../_components/task-layout";
 import { useScreenAtTop } from "../../_utils/use-screen-at-top";
@@ -156,6 +157,7 @@ export function QuestionBlock({
   const run = useQuestionBlock({ actions, detail, sayIt });
   usePreloadBaseMaps(detail);
   usePreloadMath(detail);
+  usePreloadSorting(detail.questions);
   const { phase } = run.state;
   const { question } = run;
   const feel = useBlockFeel({ phase });
