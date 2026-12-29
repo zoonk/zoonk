@@ -153,13 +153,20 @@ describe("a language learner's requests to their buddy", () => {
   it("lets the learner pass over the round they asked for", async () => {
     const { goal } = await learner();
 
-    await accept({ goalId: goal.id, request: { kind: "addEasyRound" } });
+    const request = { kind: "addEasyRound" } as const;
+    await accept({ goalId: goal.id, request });
+
+    await expect(ask({ goalId: goal.id, request })).resolves.toMatchObject({
+      entries: [{ result: "alreadySet" }],
+      status: "notUnderstood",
+    });
 
     const { nextKey } = await readNext(goal.id);
 
     await skippedStop({ goalId: goal.id, stopKey: nextKey ?? "" });
 
     await expect(nextTitle(goal.id)).resolves.toBe(`${CURRENT} 3`);
+    await expect(ask({ goalId: goal.id, request })).resolves.toMatchObject({ status: "proposed" });
   });
 
   it("puts what they ask for ahead of the rest while a lesson is open", async () => {

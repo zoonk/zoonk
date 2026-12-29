@@ -23,6 +23,10 @@ function listOpenChapters({ heldKeys, items }: MovedPath): Map<string, PathRow[]
   );
 }
 
+function listTopics(chapters: ReadonlyMap<string, PathRow[]>) {
+  return new Set([...chapters.values()].flat().map((row) => row.skillId));
+}
+
 /**
  * What a change of the chapters' order does, read from the path before and after it, so the card
  * never names a move the path didn't make. Null for a change that moves no chapter.
@@ -47,9 +51,6 @@ export async function readChaptersMoved({
   const [was, now] = [listOpenChapters(before), listOpenChapters(after)];
   const [wasNext] = was.keys();
 
-  const listTopics = (chapters: ReadonlyMap<string, PathRow[]>) =>
-    new Set([...chapters.values()].flat().map((row) => row.skillId));
-
   const [topicsBefore, topicsNow] = [listTopics(was), listTopics(now)];
 
   /** The chapters asked to go one way that did, as the learner knows them. */
@@ -69,14 +70,14 @@ export async function readChaptersMoved({
     [...(isNext ? [isNext] : []), ...interrupted].flatMap(([, rows]) => rows[0]?.chapterId ?? []),
   );
 
-  const nameOf = ([, [row]]: [string, PathRow[]]) =>
-    row ? [titles.get(row.chapterId ?? "") ?? row.title] : [];
+  const toNames = (chapters: typeof staying) =>
+    chapters.flatMap(([, [row]]) => (row ? [titles.get(row.chapterId ?? "") ?? row.title] : []));
 
   const toTitles = (named: typeof moves) => [...new Set(named.map((move) => move.title))];
 
   return {
-    next: asked.length > 0 ? toTitles(asked) : staying.slice(0, 1).flatMap(nameOf),
+    next: asked.length > 0 ? toTitles(asked) : toNames(staying.slice(0, 1)),
     out: toTitles(out),
-    waiting: [...interrupted.flatMap(nameOf), ...toTitles(later)],
+    waiting: [...toNames(interrupted), ...toTitles(later)],
   };
 }

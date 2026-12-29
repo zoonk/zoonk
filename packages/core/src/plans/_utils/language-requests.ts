@@ -1,8 +1,8 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { type PlanChangeRequest } from "@zoonk/ai/tasks/tutor/plan-change-requests";
-import { type GoalKind } from "@zoonk/db";
-import { buildEasyRound } from "../../stops/_utils/easy-round";
+import { type GoalKind, db } from "@zoonk/db";
+import { buildEasyRound, isEasyRoundOver } from "../../stops/_utils/easy-round";
 import { readPathItem } from "../path/build-path";
 import { type PlanOperation } from "../plan-contract";
 import {
@@ -86,6 +86,13 @@ async function resolveEasierLevel({ context }: Facts): Promise<Resolved> {
 }
 
 async function resolveEasyRound({ context }: Facts): Promise<Resolved> {
+  const { easyRound: asked } = context.state.settings;
+
+  // The one they asked for before still comes first.
+  if (asked && !(await isEasyRoundOver({ client: db, goalId: context.goal.id, round: asked }))) {
+    return { reason: "alreadySet" };
+  }
+
   const chapters = await listPlanChapters(context);
   const current = chapters.find((chapter) => chapter.place === "ahead" && chapter.chapterId);
 

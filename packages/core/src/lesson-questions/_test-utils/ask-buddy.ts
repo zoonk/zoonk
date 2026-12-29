@@ -32,7 +32,6 @@ export function lookUp(
 
 export const BUDDY_ANSWER = "Prepared it: nothing changes until you confirm it on the card.";
 
-/** Ends the answer `askBuddy` left claimed, so the learner can ask again. */
 export async function endBuddyAnswer(asked: Awaited<ReturnType<typeof askBuddy>>) {
   await completeLessonQuestionAnswer({
     ...asked,
