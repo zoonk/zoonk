@@ -46,6 +46,9 @@ function PracticeWordButton({
       type="button"
     >
       {word.text}
+      {word.romanization && (
+        <span className="text-muted-foreground block text-sm">{word.romanization}</span>
+      )}
     </button>
   );
 }
@@ -73,7 +76,12 @@ function PracticePanel({
       role="region"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <SoundsLike language={language} respelling={word.respelling} word={word.text} />
+        <SoundsLike
+          language={language}
+          respelling={word.respelling}
+          romanization={word.romanization}
+          word={word.text}
+        />
         <span className="flex flex-wrap gap-1.5">
           {onReplay && (
             <Button onClick={onReplay} size="sm" variant="outline">

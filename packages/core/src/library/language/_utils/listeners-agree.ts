@@ -1,9 +1,7 @@
 import { type SpokenAnswerMatch, type SpokenWordResult } from "../spoken-answer-match";
-import { countLetters, isSameSpelling, shareOfLetters, soundsNear } from "./heard-letters";
+import { countLetters, isSameSpelling, soundsNear, soundsSomethingLike } from "./heard-letters";
 import { isMandarin } from "./mandarin";
 
-/** Under this, a listener heard nothing like the word, whichever other word each one wrote. */
-const SOMETHING_LIKE_IT = 0.4;
 /** Transcribers do drop a word this short that was said, most of all the first ("Ho tempo"). */
 const MAX_DROPPED_LETTERS = 2;
 
@@ -11,14 +9,6 @@ const MAX_DROPPED_LETTERS = 2;
 export type AgreedWord = SpokenWordResult & { near?: true };
 
 type Read = { language: string; word: string; heard: readonly SpokenWordResult[] };
-
-function closeness({ heard, language, word }: Read): number {
-  return Math.max(
-    ...heard.map((said) =>
-      said.heard === null ? 0 : shareOfLetters({ heard: said.heard, language, word }),
-    ),
-  );
-}
 
 function hearSameWord({ heard, language }: Read): boolean {
   const [first] = heard;
@@ -56,7 +46,11 @@ function readWord(read: Read): WordVerdict {
     return isNear ? "near" : "another";
   }
 
-  return closeness(read) < SOMETHING_LIKE_IT ? "unlike" : "unclear";
+  const isLikeIt = heard.some(
+    (said) => said.heard !== null && soundsSomethingLike({ heard: said.heard, language, word }),
+  );
+
+  return isLikeIt ? "unclear" : "unlike";
 }
 
 /**

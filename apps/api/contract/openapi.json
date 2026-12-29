@@ -65840,7 +65840,7 @@
             "items": {
               "$ref": "#/components/schemas/SpokenPracticeWord"
             },
-            "description": "At most two words worth hearing again, as written in the sentence; each has its respelling and tip in `words`"
+            "description": "At most two words that came out wrong, worth hearing again, as written in the sentence without the marks around them. Empty when the learner said other words instead"
           }
         },
         "required": [
@@ -66447,7 +66447,12 @@
           },
           "respelling": {
             "nullable": true,
-            "description": "How it sounds, spelled for the learner's language (\"rént\")",
+            "description": "How it sounds, spelled for the learner's language (\"rént\"). Null when that would only repeat the word",
+            "type": "string"
+          },
+          "romanization": {
+            "description": "How it's read in Latin letters, as in the sentence's `romanization`. Null for a sentence without one",
+            "nullable": true,
             "type": "string"
           },
           "takeClip": {

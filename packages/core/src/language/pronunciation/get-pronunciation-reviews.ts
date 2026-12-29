@@ -3,6 +3,7 @@ import { asc, db } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { getDateInTimeZone, getStartOfLocalDay } from "@zoonk/utils/time-zone";
 import { getAnswerTimeZone } from "../../learner/_utils/owned-goal";
+import { tellingRespelling } from "../../library/language/_utils/telling-respelling";
 import { resolveViewGoal } from "../../view-models/_utils/resolve-view-goal";
 import { inLearnerScript } from "../reading-script/_utils/learner-script";
 import { type PronunciationReviewsView } from "./pronunciation-contract";
@@ -150,7 +151,7 @@ export async function getPronunciationReviews(
           audioUrl: row.sentence.audioUrl,
           id: row.id,
           pieces: row.pieces,
-          respelling: guide?.pronunciation ?? null,
+          respelling: tellingRespelling({ respelling: guide?.pronunciation, word: row.word.word }),
           romanization: row.sentence.romanization,
           tip: guide?.tip ?? null,
           word: row.word.word,

@@ -4,6 +4,7 @@ import { isSameLanguage } from "@zoonk/utils/languages";
 import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import { spelledInAnyCase } from "../../library/language/_utils/any-case";
 import { readPhrase } from "../../library/language/_utils/read-phrase";
+import { tellingRespelling } from "../../library/language/_utils/telling-respelling";
 import { MAX_SENTENCE_ORDERS_ATTEMPTS } from "../../library/language/sentence-orders-constants";
 import { listTargetBankWords } from "../../player/contracts/build-word-bank-options";
 import {
@@ -61,7 +62,10 @@ function toWordData({
     audioUrl: word.audioUrl,
     distractors,
     id: word.id,
-    pronunciation: pronunciation ?? word.pronunciations[0]?.pronunciation ?? null,
+    pronunciation: tellingRespelling({
+      respelling: pronunciation ?? word.pronunciations[0]?.pronunciation,
+      word: word.word,
+    }),
     romanization: word.romanization,
     translation,
     word: word.word,
