@@ -1,8 +1,8 @@
 import { getAndroidApps } from "@zoonk/utils/android-apps";
 
 /**
- * Tells Android which apps may use this address's passkeys. Google asks for both relations, and a
- * password manager may check either (https://developer.android.com/identity/credential-manager/prerequisites).
+ * Tells Android which apps may use this address's passkeys. Google Password Manager saves none
+ * without both relations (https://developer.android.com/identity/credential-manager/prerequisites).
  * The apps claim no link here, so `handle_all_urls` opens none in them.
  */
 export function GET() {
