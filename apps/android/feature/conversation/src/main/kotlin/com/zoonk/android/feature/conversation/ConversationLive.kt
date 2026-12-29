@@ -752,6 +752,7 @@ private fun Control(
 
 /** A call's feedback takes a few seconds, an exam's grade about half a minute. */
 @Composable
+@Suppress("MainActionInPage") // Drawn where the call's controls were, at the bottom.
 private fun EndedStatus(ended: EndedCall) {
     if (ended.save == CallSave.Saving) {
         val slow by produceState(false) {

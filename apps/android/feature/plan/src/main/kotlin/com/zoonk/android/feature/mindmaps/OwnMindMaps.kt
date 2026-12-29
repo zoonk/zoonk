@@ -33,6 +33,8 @@ import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitTier
 import com.zoonk.android.ui.components.LinkText
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.TaskActionBar
+import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.theme.balanced
@@ -145,8 +147,8 @@ internal fun MindMapMaker(
 }
 
 /**
- * Main's `MapRetry`: a failed map's Try again sends the learner's own request again, its files included, which the box
- * can't hold. A file that's gone from their library leaves the [box], its words in it, to add the file again.
+ * Main's `MapRetry`: what a failed map's Try again ([MapRetryAction]) came to. It sends the learner's own request again, its
+ * files included, which the box can't hold. A file that's gone from their library leaves the [box], its words in it, to add the file again.
  */
 @Composable
 internal fun MapRetry(
@@ -166,11 +168,21 @@ internal fun MapRetry(
         navigate(AppRoute.OwnMindMap(it.id.toString()))
         it.missions.doneRoutes().forEach(navigate)
     }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Button(onClick = { maker.retry(map.id, map.words) }, busy = maker.isRetrying) {
-            Text(stringResource(R.string.mindmaps_try_again))
+    Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { MakerRefusal(maker.refusal, navigate) }
+}
+
+/** [MapRetry]'s Try again, for the page's bar. */
+@Composable
+internal fun MapRetryAction(
+    maker: MindMapMakerViewModel,
+    map: OwnMindMap,
+) {
+    TaskActionBar {
+        TaskActions { main ->
+            Button(onClick = { maker.retry(map.id, map.words) }, modifier = main, busy = maker.isRetrying) {
+                Text(stringResource(R.string.mindmaps_try_again))
+            }
         }
-        Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { MakerRefusal(maker.refusal, navigate) }
     }
 }
 

@@ -116,6 +116,7 @@ private class PasteAsMaterial(
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
+@Suppress("MainActionInPage") // The box's own send.
 fun GoalBox(
     state: TextFieldState,
     onSubmit: (String) -> Unit,

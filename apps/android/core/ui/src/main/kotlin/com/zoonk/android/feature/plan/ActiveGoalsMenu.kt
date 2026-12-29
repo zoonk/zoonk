@@ -16,6 +16,7 @@ import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.api.models.LearnerSummaryGoal
 
 @Composable
+@Suppress("MainActionInPage") // Opens a menu, which its caller places.
 fun ActiveGoalsMenu(
     goals: List<LearnerSummaryGoal>,
     onSwitchGoal: (LearnerSummaryGoal) -> Unit,

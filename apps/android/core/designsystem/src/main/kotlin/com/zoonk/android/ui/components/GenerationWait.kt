@@ -263,6 +263,7 @@ fun WritingWait(
 }
 
 @Composable
+@Suppress("MainActionInPage") // A notice, in the place of what didn't come.
 fun GenerationFailureNotice(
     failure: GenerationFailure,
     onRetry: (() -> Unit)?,
