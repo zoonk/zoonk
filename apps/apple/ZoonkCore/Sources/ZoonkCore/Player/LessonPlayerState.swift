@@ -79,6 +79,9 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   public let lessonId: String
   public private(set) var steps: [String: LessonStep]
   public let lessonOrder: [String]
+  /// The screens of earlier lessons this one opens with. The learner plays them like any other, and
+  /// they count for nothing here: no score, streak, place or progress.
+  public private(set) var openerIds: [String]
   public let hasMap: Bool
   public private(set) var queue: [String]
   public private(set) var position = 0
@@ -111,6 +114,10 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   /// Writing left out of this run, without a verdict ("I don't know yet", "Skip writing questions
   /// today").
   public private(set) var skippedWritingStepIds: [String] = []
+  /// The writing left out that the lesson's completion names.
+  public var skippedOwnWritingStepIds: [String] {
+    skippedWritingStepIds.filter { !openerIds.contains($0) }
+  }
   /// Screens this build can't play, which the learner passes with Continue. Sent with the lesson's
   /// completion, so the server finishes it without them.
   public var unplayableStepIds: [String] {
@@ -145,13 +152,16 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   public private(set) var stepStartedAt: Date
 
   public init(
-    lessonId: String, steps lessonSteps: [LessonStep], hasMap: Bool = false, now: Date = .now
+    lessonId: String, steps lessonSteps: [LessonStep], openers: [LessonStep] = [],
+    hasMap: Bool = false, now: Date = .now
   ) {
     self.lessonId = lessonId
-    steps = Dictionary(lessonSteps.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    steps = Dictionary(
+      (lessonSteps + openers).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     lessonOrder = lessonSteps.map(\.id)
+    openerIds = openers.map(\.id)
     self.hasMap = hasMap
-    queue = lessonOrder
+    queue = openerIds + lessonOrder
     phase = lessonOrder.isEmpty ? .completed : .playing
     completion = lessonOrder.isEmpty ? Completion(status: .ready) : nil
     stepStartedAt = now
@@ -522,7 +532,8 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
 
   /// A drawn board asks about several things on one screen, so each of its first taps counts.
   public var score: (correct: Int, answered: Int) {
-    firstVerdicts.reduce(into: (correct: 0, answered: 0)) { score, verdict in
+    firstVerdicts.filter { !openerIds.contains($0.key) }.reduce(into: (correct: 0, answered: 0)) {
+      score, verdict in
       let taps = firstTaps(on: verdict.key) ?? (correct: verdict.value ? 1 : 0, asked: 1)
       score.correct += taps.correct
       score.answered += taps.asked
@@ -562,10 +573,11 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     return answers[step.id] == nil
   }
 
-  /// "Explain first" on a question that comes before its explanation.
+  /// "Explain first" on a question that comes before its explanation. An opener's was in its own
+  /// lesson, so what follows it here explains something else.
   public var canExplainFirst: Bool {
     guard phase == .playing, quickCheck == nil, !isRefused, let step = currentStep,
-      step.isQuestion, answers[step.id] == nil
+      step.isQuestion, answers[step.id] == nil, !openerIds.contains(step.id)
     else {
       return false
     }
@@ -582,7 +594,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
 
     var streak = hyperdriveStart.streak
 
-    for id in answerOrder where !carriedStepIds.contains(id) {
+    for id in answerOrder where !carriedStepIds.contains(id) && !openerIds.contains(id) {
       guard let isCorrect = firstVerdicts[id] else {
         continue
       }
@@ -948,7 +960,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
       recordFirstVerdict(stepId, isCorrect: result.isCorrect, attemptId: result.attemptId)
     }
 
-    if counts {
+    if counts, !openerIds.contains(stepId) {
       misses = result.isCorrect ? [] : misses + [Miss(stepId: stepId, skillId: step.skillId)]
     }
 
@@ -1089,9 +1101,10 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     }
 
     skipSteps(optionalStepIds)
-    let known = runAnswers.filter { steps[$0.stepId] != nil }
-    let answered = Set(known.map(\.stepId))
     var recovered = restoringPictures(from: lesson, optionalStepIds: optionalStepIds)
+    recovered.leaveOutOpeners()
+    let known = runAnswers.filter { recovered.steps[$0.stepId] != nil }
+    let answered = Set(known.map(\.stepId))
     recovered.resetForResume()
     recovered.resume(from: known, place: place)
     if let last = lessonOrder.last {
@@ -1475,7 +1488,7 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   private mutating func resetForResume() {
     skippedWritingStepIds.removeAll { results[$0]?.isSampleAnswer == true }
     let leftOut = unavailableStepIds + skippedWritingStepIds
-    queue = lessonOrder.filter { !leftOut.contains($0) }
+    queue = (openerIds + lessonOrder).filter { !leftOut.contains($0) }
     position = 0
     phase = queue.isEmpty ? .completed : .playing
     answers = [:]
@@ -1595,6 +1608,12 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
     return Set(ids.enumerated().filter { ids.firstIndex(of: $1) != $0 }.map(\.element))
   }
 
+  private mutating func leaveOutOpeners() {
+    queue.removeAll(where: openerIds.contains)
+    for id in openerIds { steps[id] = nil }
+    openerIds = []
+  }
+
   private mutating func restoreAnswer(_ answer: LessonRunAnswer) {
     let id = answer.stepId
     results[id] = answer.result
@@ -1604,8 +1623,15 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
   /// A lesson the learner comes back to continues where they left off: each screen they answered
   /// shows their last answer and counts with their first, a check they missed once comes back at
   /// the end, and the saved place never skips a question still to answer.
-  public mutating func resume(from known: [LessonRunAnswer], place: LessonPlace? = nil) {
+  public mutating func resume(from runAnswers: [LessonRunAnswer], place: LessonPlace? = nil) {
     let place = place.flatMap { steps[$0.stepId] != nil ? $0 : nil }
+
+    // A lesson already under way goes on from its own screens.
+    if place != nil || runAnswers.contains(where: { !openerIds.contains($0.stepId) }) {
+      leaveOutOpeners()
+    }
+
+    let known = runAnswers.filter { steps[$0.stepId] != nil }
     guard !queue.isEmpty, !known.isEmpty || place != nil else {
       return
     }

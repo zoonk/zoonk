@@ -231,7 +231,7 @@
   "SpeakingTask.stimulus",
   "StudyBlock.screen",
   "StudyBlockCompletion.completedMissions",
-  "StudyBlockSayIt.lesson.level",
+  "StudyBlockDetail.questions.screen.level",
   "StudyMission.kind",
   "StudyMission.status",
   "StudyReminder.push.phone.platform",

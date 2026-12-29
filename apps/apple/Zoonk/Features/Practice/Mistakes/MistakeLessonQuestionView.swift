@@ -16,30 +16,17 @@ struct MistakeLessonQuestionView: View {
   let next: () -> Void
 
   @Environment(PracticeStore.self) private var practice
-  @Environment(\.lessonAudio) private var audio
-  @Environment(\.activityRenderers) private var activityRenderers
   @Environment(\.spokenAnswerRecording) private var recording
   @State private var state: LessonPlayerState
   @State private var work: ActivityWork
-  @State private var prompt = LessonPromptAudio()
-  @State private var soundOwner = UUID().uuidString
-  @State private var cantTalk = LessonTodayChoices.standard.isChosenToday(.cantTalk)
-  @State private var cantListen = LessonTodayChoices.standard.isChosenToday(.cantListen)
   @State private var attemptId = UUID().uuidString.lowercased()
   @State private var sent: LessonAnswer?
   @State private var sentDuration: Int?
   @State private var sentDontKnow = false
   @State private var speechChecking = false
-  /// A spoken question's Record takes Check's place in the bar, as in the lesson.
-  @State private var recordInBar = RecordInBar()
-  /// The same for a tool's own action, such as Run.
-  @State private var toolInBar = ToolInBar()
-  @State private var showsSaveReport = false
   @State private var grade: MistakePracticeGrade?
   @State private var failures = 0
-  @State private var openedAt = Date.now
   @State private var shownAt = Date.now
-  @State private var isExplaining = false
   @State private var dispute: SpokenTakeDispute?
 
   init(
@@ -77,26 +64,6 @@ struct MistakeLessonQuestionView: View {
     _work = State(initialValue: ActivityWork(template: template, fields: entry.draft?.work ?? [:]))
   }
 
-  private var context: LessonStepContext {
-    LessonStepContext(
-      lessonId: replay.lessonId, answer: state.currentAnswer,
-      result: state.currentResult,
-      isLocked: state.phase != .playing, waitsForPicture: false,
-      select: { state.select($0, for: replay.step.id) }, resolveSpoken: resolveSpoken,
-      check: canCheck ? check : nil,
-      complete: { answer in
-        state.select(answer, for: replay.step.id)
-        check()
-      })
-  }
-
-  private var announcement: String? {
-    guard let shown = ShownVerdict(state) else { return nil }
-    return LessonBarVerdict.announcement(
-      shown, language: nil, answersOnCanvas: shown.answersOnCanvas(activityRenderers),
-      comesBack: false)
-  }
-
   private var notes: MistakeAnswerNotes? {
     grade.flatMap {
       MistakeAnswerNotes(
@@ -104,60 +71,9 @@ struct MistakeLessonQuestionView: View {
     }
   }
 
-  private var band: BarBand? {
-    if state.phase == .playing, let said = toolInBar.said {
-      return BarBand(tone: said.tone, arrives: true) {
-        ToolResult(said: said, replay: toolInBar.canReplay ? toolInBar.replayed : nil)
-      }
-    }
-
-    guard let shown = ShownVerdict(state) else { return nil }
-
-    let tone = dispute?.tone(otherwise: shown.verdict.tone) ?? shown.verdict.tone
-
-    return BarBand(tone: tone, arrives: true, dispute: dispute) {
-      LessonBarVerdict(
-        shown: shown, language: nil,
-        save: grade?.notebookMark, dispute: dispute,
-        explain: explains(shown) ? { isExplaining = true } : nil)
-    }
-  }
-
-  private func explains(_ shown: ShownVerdict) -> Bool {
-    notes != nil
-      || shown.explains(
-        language: nil, answersOnCanvas: shown.answersOnCanvas(activityRenderers),
-        boardMisses: LessonExplainView.boardSays(shown, renderers: activityRenderers, work: work),
-        hasRecap: false,
-        canExplainAnswer: false)
-  }
-
   private func goOn() {
-    isExplaining = false
-    dispute?.release()
     if replay.step.practice != nil { practice.savePlace(nil, mistakeId: entry.mistakeId, run: run) }
     next()
-  }
-
-  private var sounds: LessonAudio {
-    audio.owned(by: soundOwner)
-  }
-
-  private var mode: SpokenAnswerMode? {
-    replay.step.spokenAnswerMode(
-      canSpeak: recording.input != nil, cantTalk: cantTalk, cantListen: cantListen,
-      answer: state.currentAnswer,
-      heard: state.currentResult?.heard)
-  }
-
-  private var shownPrompt: URL? {
-    return replay.step.shownPromptAudio(spokenMode: mode, cantListen: cantListen)
-  }
-
-  private var destination: PracticeFocus? {
-    if grade != nil { return .next }
-    if state.phase == .checking { return sentDontKnow ? .notSure : .check }
-    return failures > 0 ? .retry : .answer
   }
 
   private var tutorAnswer: LessonAnswer? {
@@ -179,26 +95,30 @@ struct MistakeLessonQuestionView: View {
 
   private func check() { Task { await send() } }
 
-  private var canCheck: Bool {
-    !speechChecking && state.phase == .playing
-      && replay.step.canCheck(state.currentAnswer, openedAt: openedAt)
-  }
-
   var body: some View {
-    let promptURL = shownPrompt
-
-    PracticeTaskLayout(
-      reading: replay.step.reading, segments: segments, index: index,
-      note: recordInBar.note ?? dispute?.barNote,
-      band: band,
-      fillsHeight: replay.step.hasWordBank(answer: state.currentAnswer, spokenMode: mode)
+    LessonPracticeStep(
+      lesson: replay, state: $state, work: work, segments: segments, index: index,
+      sending: .init(
+        failures: failures, isDone: grade != nil, isNotSure: sentDontKnow, dispute: dispute,
+        save: grade?.notebookMark, retry: { Task { await send(retry: true) } }),
+      screen: "mistake-practice", prompt: entry.missedQuestion, notes: notes.map { AnyView($0) },
+      speechChecking: Binding {
+        speechChecking
+      } set: { busy in
+        speechChecking = busy
+        if busy { checking() } else if grade == nil { failed() }
+      },
+      waitForRun: waitForAnswer,
+      mistake: SpokenMistakeTarget(
+        mistakeId: entry.mistakeId, attemptId: attemptId,
+        run: run, onStale: onStale, questionStartedAt: shownAt),
+      onPracticeGraded: { show(MistakePracticeGrade($0)) },
+      resolveSpoken: resolveSpoken, check: check, next: goOn
     ) {
       if !entry.drill.isIdeaFirst {
         DrillNoteView(drill: entry.drill)
       }
-      content(.screen)
-    } response: {
-      content(.turn)
+    } hints: {
       if grade == nil {
         PracticeHints(state: state, next: { state.nextHint() }) {
           state.usedHint(on: replay.step.id)
@@ -206,136 +126,9 @@ struct MistakeLessonQuestionView: View {
           check()
         }
       }
-
-      if case .spokenAnswer(let content, _) = replay.step.content,
-        let heard = state.currentResult?.heard, dispute?.isDisputed != true
-      {
-        LessonSpokenWordsView(
-          heard: heard, language: content.language, transcript: state.currentResult?.answerText,
-          take: dispute?.localTake)
-      }
-    } actions: {
-      if grade == nil, state.phase == .playing, failures > 0 {
-        PracticeSaveError(
-          failures: failures, onReport: { showsSaveReport = true },
-          retry: { Task { await send(retry: true) } })
-      }
-
-      actionRow
-    }
-    .environment(work)
-    .onChange(of: work.fields) { state.editPractice(work: work.fields) }
-    .onChange(of: state.drafts[replay.step.id]) { _, draft in
-      if let draft, state.phase == .playing {
-        practice.savePlace(draft, mistakeId: entry.mistakeId, run: run)
-      }
-    }
-    .environment(\.replyLine, ReplyLine(step: replay.step, language: replay.targetLanguage))
-    .environment(recordInBar)
-    .environment(toolInBar)
-    .trackQuestionTime($shownAt)
-    .environment(prompt)
-    .environment(\.lessonAudio, sounds)
-    .announcesStatus(announcement ?? toolInBar.said?.spoken)
-    .answerSounds(
-      answer: state.currentAnswer,
-      verdict: state.countedVerdict(replay.step.id).map(SoundCue.verdict)
-    )
-    .practiceFlow(destination, lessonPrompt: entry.missedQuestion)
-    .feedbackSheet(
-      isPresented: $showsSaveReport,
-      context: FeedbackContext(screen: "mistake-practice", reportType: .saveFailure), isReport: true
-    )
-    .onChange(of: cantTalk) { _, value in
-      LessonTodayChoices.standard.setChosenToday(.cantTalk, value)
-    }
-    .onChange(of: cantListen) { _, value in
-      LessonTodayChoices.standard.setChosenToday(.cantListen, value)
-    }
-    .onChange(of: promptURL, initial: true) { _, url in
-      prompt.enter(prompt: url, audio: sounds)
-    }
-    .onDisappear { sounds.stop() }
-    .presentsSheet(isPresented: $isExplaining) {
-      if let shown = ShownVerdict(state) {
-        PracticeExplainSheet(close: { isExplaining = false }) {
-          LessonExplainView(
-            shown: shown, store: nil, recap: nil,
-            notes: notes.map { AnyView($0) })
-        } bar: {
-          actionRow
-        }
-        .environment(work)
-        .environment(recordInBar)
-        .environment(prompt)
-        .environment(\.lessonAudio, sounds)
-      }
-    }
-  }
-
-  private var actionRow: some View {
-    PracticeActionRow {
-      if grade?.answerId != nil, case .activity(let content) = replay.step.content,
-        content.practice != nil
-      {
-        PracticeRetryButton {
-          isExplaining = false
-          state.repeatPractice(round: (state.rounds[replay.step.id] ?? 0) + 1)
-          work = ActivityWork(template: content.template, fields: [:])
-          grade = nil
-          attemptId = UUID().uuidString.lowercased()
-          sentDuration = nil
-          failures = 0
-        }
-      } else if grade == nil, replay.step.practice == nil {
-        PracticeNotSureButton(
-          drill: entry.drill,
-          freeResponse: [.typedAnswer, .spokenAnswer, .fillBlank].contains(replay.step.kind)
-            || replay.step.checksEachPair,
-          isBusy: state.phase == .checking && sentDontKnow,
-          isDisabled: speechChecking || state.phase != .playing
-        ) {
-          Task { await send(dontKnow: true) }
-        }
-      }
-      if let promptURL = shownPrompt {
-        LessonAudioButton(url: promptURL, style: .bar)
-      }
-      if grade != nil {
-        PracticeMainButton(
-          title: LocalizedStringResource(
-            "Continue", table: "Practice"),
-          action: goOn
-        )
-        .practiceFocus(.next)
-      } else if state.phase == .playing, let action = toolInBar.action {
-        PracticeMainButton(
-          title: action.title, isBusy: action.isBusy, isDisabled: action.isDisabled,
-          action: toolInBar.pressed
-        )
-        .practiceFocus(.check)
-      } else if let record = recordInBar.button, !speechChecking {
-        recordInBar.resendButton
-        record
-          .practiceMainAction()
-      } else {
-        // A board checked pair by pair sends itself with its last pair, so its action waits as
-        // Continue.
-        PracticeMainButton(
-          title: replay.step.kind == .reply
-            ? LessonActionBar.sendTitle
-            : replay.step.checksEachPair
-              ? LocalizedStringResource(
-                "Continue", table: "Practice")
-              : LocalizedStringResource(
-                "Check", table: "Practice"),
-          isBusy: (state.phase == .checking && !sentDontKnow) || speechChecking,
-          isDisabled: !canCheck
-        ) {
-          Task { await send() }
-        }
-        .practiceFocus(.check)
-      }
+    } second: {
+      secondAnswer
+    } ask: {
       if entry.tutorAvailable {
         TutorAskButton(
           scope: .step(
@@ -348,25 +141,47 @@ struct MistakeLessonQuestionView: View {
         .tutorAskIcon()
       }
     }
+    .onChange(of: work.fields) { state.editPractice(work: work.fields) }
+    .onChange(of: state.drafts[replay.step.id]) { _, draft in
+      if let draft, state.phase == .playing {
+        practice.savePlace(draft, mistakeId: entry.mistakeId, run: run)
+      }
+    }
+    .trackQuestionTime($shownAt)
   }
 
-  private func content(_ part: LessonStepPart) -> some View {
-    LessonQuestionStepView(
-      step: replay.step, context: context, part: part,
-      cantTalk: $cantTalk, cantListen: $cantListen,
-      waitForRun: waitForAnswer,
-      mistake: SpokenMistakeTarget(
-        mistakeId: entry.mistakeId, attemptId: attemptId,
-        run: run, onStale: onStale, questionStartedAt: shownAt),
-      onPracticeGraded: { show(MistakePracticeGrade($0)) },
-      onCheckingChanged: { busy in
-        speechChecking = busy
-        if busy { checking() } else if grade == nil { failed() }
+  @ViewBuilder
+  private var secondAnswer: some View {
+    if grade?.answerId != nil, case .activity(let content) = replay.step.content,
+      content.practice != nil
+    {
+      PracticeRetryButton {
+        state.repeatPractice(round: (state.rounds[replay.step.id] ?? 0) + 1)
+        work = ActivityWork(template: content.template, fields: [:])
+        grade = nil
+        attemptId = UUID().uuidString.lowercased()
+        sentDuration = nil
+        failures = 0
       }
-    )
-    .id(state.rounds[replay.step.id])
-    .environment(\.lessonLanguage, replay.targetLanguage)
-    .environment(\.contentLocale, formattingLocale(replay.language))
+    } else if grade == nil, replay.step.practice == nil {
+      PracticeNotSureButton(
+        drill: entry.drill,
+        freeResponse: [.typedAnswer, .spokenAnswer, .fillBlank].contains(replay.step.kind)
+          || replay.step.checksEachPair,
+        isBusy: state.phase == .checking && sentDontKnow,
+        isDisabled: speechChecking || state.phase != .playing
+      ) {
+        Task { await send(dontKnow: true) }
+      }
+    }
+  }
+
+  private var mode: SpokenAnswerMode? {
+    let today = LessonTodayChoices.standard
+    return replay.step.spokenAnswerMode(
+      canSpeak: recording.input != nil, cantTalk: today.isChosenToday(.cantTalk),
+      cantListen: today.isChosenToday(.cantListen), answer: state.currentAnswer,
+      heard: state.currentResult?.heard)
   }
 
   private func show(_ feedback: MistakePracticeGrade) {
@@ -388,7 +203,7 @@ struct MistakeLessonQuestionView: View {
   }
 
   private func send(retry: Bool = false, dontKnow: Bool = false) async {
-    guard !speechChecking, state.phase == .playing, dontKnow || retry || canCheck else { return }
+    guard !speechChecking, state.phase == .playing else { return }
     let isDontKnow = retry ? sentDontKnow : dontKnow
     let answer = isDontKnow ? nil : (retry ? sent : state.currentAnswer)
     if sentDuration != nil && (sent != answer || sentDontKnow != isDontKnow) {

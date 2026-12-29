@@ -22,6 +22,7 @@
     "PathGoalDraftOutput.instrument",
     "PathOnboarding.contentCountry.suggested.tag",
     "PathPlanOperationOutput",
+    "PathPlanOperationOutputMoveChapters.moves.to",
     "PathPlanOperationOutputRestoreActivities.activities",
     "PathPlanOperationOutputSetAreaStart.start",
     "PathPlanOperationOutputSetAudience.audience",
@@ -104,6 +105,7 @@
   ],
   "A level or a skill the page is built from.": [
     "Challenge.call.level",
+    "Checkpoint.questions.screen.level",
     "CompletedLanguageConversation.reached.level.color",
     "CurrentUserLevelResponse.level.belt",
     "CurrentUserLevelResponse.level.nextBelt.belt",

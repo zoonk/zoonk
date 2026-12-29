@@ -58,32 +58,39 @@ final class QuestionBlockStateTests: XCTestCase {
     XCTAssertEqual(tally?.net, 0)
   }
 
-  func testResumesAtTheSayItOnceTheQuestionsBeforeItAreAnswered() {
-    let answered = makeQuestion("a", answered: .init(blank: false, isCorrect: true))
+  func testAQuestionPlayedOnItsLessonScreenGoesOnWithThatAnswer() throws {
+    var played = makeQuestion("a")
+    played.screen = try lessonScreen(kind: "reading")
+    var state = QuestionBlockState(questions: [played, makeQuestion("b")])
+    XCTAssertNotNil(state.screen)
 
-    let waiting = QuestionBlockState(questions: [answered], sayIt: SayItSlot(answer: nil))
-    XCTAssertEqual(waiting.index, 1)
-    XCTAssertTrue(waiting.isSayingIt)
-    XCTAssertNil(waiting.question)
-    XCTAssertEqual(waiting.segments, [.right, .current])
+    state.screenDone(isCorrect: false)
 
-    let said = QuestionBlockState(questions: [answered], sayIt: SayItSlot(answer: false))
-    XCTAssertEqual(said.phase, .finishReady)
-    XCTAssertEqual(said.segments, [.right, .wrong])
+    XCTAssertNil(state.screen)
+    XCTAssertEqual(state.question?.itemId, "b")
+    XCTAssertEqual(state.segments, [.wrong, .current])
   }
 
-  func testTheSayItGoesOnWithItsAnswerToTheEndWhenItsLast() {
-    var state = QuestionBlockState(questions: [makeQuestion("a")], sayIt: SayItSlot(answer: nil))
+  func testAScreenThisVersionCantPlayLeavesItsQuestionAskedAsItIs() throws {
+    var question = makeQuestion("a")
+    question.screen = try lessonScreen(kind: "aKindMadeLater")
 
-    state.answered(.choice(0), feedback: makeFeedback(isCorrect: true), itemId: "a")
-    state.next()
-    XCTAssertTrue(state.isSayingIt)
-
-    state.saidIt(isCorrect: true)
-    XCTAssertEqual(state.phase, .finishing)
-    XCTAssertEqual(state.segments, [.right, .right])
+    XCTAssertNil(QuestionBlockState(questions: [question]).screen)
   }
 
+  private func lessonScreen(kind: String) throws -> MistakeLessonReplay {
+    try JSONDecoder().decode(
+      MistakeLessonReplay.self,
+      from: Data(
+        """
+        {"lessonId": "lesson", "language": "en", "targetLanguage": "es", "level": "beginner",
+         "step": {"id": "line", "position": 0, "kind": "\(kind)", "exercise": {
+           "id": "line", "kind": "\(kind)", "content": {}, "sentence": null, "word": null,
+           "wordBankOptions": [], "sentenceWordOptions": [], "readingPromptWords": [],
+           "fillBlankOptions": [], "translationOptions": [], "vocabularyOptions": [],
+           "matchColumnsRightItems": []}}}
+        """.utf8))
+  }
 }
 
 @MainActor
