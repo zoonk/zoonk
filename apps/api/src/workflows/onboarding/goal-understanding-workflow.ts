@@ -1,4 +1,3 @@
-import { startLevelTestBank } from "@/lib/level-test-bank";
 import { type AnalyticsPlatform } from "@zoonk/core/analytics/shared-properties";
 import { GOAL_UNDERSTANDING_READY_STEP } from "@zoonk/core/library/generation/generation-steps";
 import {
@@ -7,7 +6,6 @@ import {
   type GoalReading,
   type StoredExam,
   type UnderstandingRunDraft,
-  type UnderstoodLanguagePair,
 } from "@zoonk/core/view-models/onboarding/goal-understanding-run";
 import { WORKFLOW_ERROR_STEP } from "@zoonk/core/workflows/steps";
 import { getWorkflowMetadata } from "workflow";
@@ -29,19 +27,6 @@ import {
   understandGoalStep,
   understandingProgressStep,
 } from "./steps/goal-understanding-steps";
-
-async function startLevelTests({
-  pairs,
-  userId,
-}: {
-  pairs: UnderstoodLanguagePair[];
-  userId: string;
-}) {
-  // oxlint-disable-next-line zoonk/no-silent-catch -- A head start: the learner's level test starts its bank again when they open it.
-  await Promise.allSettled(
-    pairs.map((pair) => startLevelTestBank({ analytics: { distinctId: userId }, pair })),
-  );
-}
 
 async function readGoal(draft: UnderstandingRunDraft): Promise<GoalReading> {
   const kept = await findKeptReadingStep(draft);
@@ -165,16 +150,16 @@ async function findExams({
 async function understandDraft(
   draft: UnderstandingRunDraft,
   platform?: AnalyticsPlatform | null,
-): Promise<UnderstoodLanguagePair[]> {
+): Promise<void> {
   if (draft.status === "understood") {
-    return [];
+    return;
   }
 
   try {
     const reading = await readGoal(draft);
     const exams = await findExams({ draft, reading });
 
-    return await completeUnderstandingStep({
+    await completeUnderstandingStep({
       draft,
       exams,
       platform: platform ?? null,
@@ -226,14 +211,12 @@ export async function goalUnderstandingWorkflow({
     return { draftId, status: "missing" };
   }
 
-  const pairs = await understandDraft(draft, platform);
+  await understandDraft(draft, platform);
 
   await understandingProgressStep(
     { entityId: draftId, status: "completed", step: GOAL_UNDERSTANDING_READY_STEP },
     { last: true },
   );
-
-  await startLevelTests({ pairs, userId: draft.userId });
 
   return { draftId, status: "understood" };
 }

@@ -328,10 +328,6 @@ test.describe("Learner model API", () => {
     expect(started).toMatchObject({ generationId: expect.any(String), questions: [], total: 0 });
     expect(writing.headers().location).toBe(`/v1/generations/${started.generationId}`);
 
-    await expect(
-      db.$count(tables.usageRecords, matching.usageRecords({ kind: "assist", userId: user.id })),
-    ).resolves.toBe(1);
-
     const hidden = await other.apiContext.post(path, { data: { chapterId: chapter.id } });
 
     expect(hidden.status()).toBe(404);

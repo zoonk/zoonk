@@ -129,6 +129,10 @@ export type ChallengeQuestionWrite = {
   target: number;
 };
 
+export function countWrittenQuestions(writes: readonly ChallengeQuestionWrite[]): number {
+  return writes.reduce((sum, write) => sum + write.questionsPerSkill * write.skillIds.length, 0);
+}
+
 /** Input order breaks ties between equally short skills. */
 export function planChallengeWrites(
   counts: readonly { questions: number; skillId: string }[],

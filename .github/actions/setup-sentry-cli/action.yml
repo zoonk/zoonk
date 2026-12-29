@@ -1,0 +1,18 @@
+name: Set up sentry-cli
+description: Puts Sentry's command-line tool on a Mac runner's path.
+
+runs:
+  using: composite
+  steps:
+    - name: Install sentry-cli
+      shell: bash
+      env:
+        SENTRY_CLI: https://github.com/getsentry/sentry-cli/releases/download/3.8.4/sentry-cli-Darwin-universal
+        SENTRY_CLI_SHA256: b13d1efc827ba06b202e539c44e3ba3633b9b3f028e415de3392f320225ed91b
+      run: |
+        folder="$RUNNER_TEMP/sentry-cli"
+        mkdir -p "$folder"
+        curl --fail --silent --show-error --location --output "$folder/sentry-cli" "$SENTRY_CLI"
+        echo "$SENTRY_CLI_SHA256  $folder/sentry-cli" | shasum -a 256 --check
+        chmod +x "$folder/sentry-cli"
+        echo "$folder" >> "$GITHUB_PATH"

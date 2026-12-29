@@ -1,0 +1,13 @@
+// What `make store-app` builds, on top of Release.xcconfig. The API client compiles file by file: as one unit, which is
+// every Swift package's Release default, any change to the API contract compiles all of it again, and it alone takes more
+// memory than a CI Mac has.
+SWIFT_OPTIMIZATION_LEVEL = $(ZOONK_OPTIMIZATION_$(TARGET_NAME):default=$(inherited))
+SWIFT_COMPILATION_MODE = $(ZOONK_COMPILATION_$(TARGET_NAME):default=$(inherited))
+ZOONK_OPTIMIZATION_ZoonkAPI = -O
+ZOONK_COMPILATION_ZoonkAPI = singlefile
+// What an archive does and a build doesn't: it strips the app, and leaves out the counters for test coverage.
+DEPLOYMENT_POSTPROCESSING = YES
+CLANG_COVERAGE_MAPPING = NO
+// `make archive` puts the release's numbers here.
+MARKETING_VERSION = 0
+CURRENT_PROJECT_VERSION = 0
