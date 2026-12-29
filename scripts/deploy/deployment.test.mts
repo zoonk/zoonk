@@ -430,7 +430,7 @@ describe("preview course cache access", () => {
 
     await deploy("preview");
 
-    const [api, main, admin, brands, sites, people] = PROJECTS.map(
+    const [api, main, admin, brands, sites, schools, people] = PROJECTS.map(
       (project) => submissions.get(project.id)?.body.env,
     );
 
@@ -468,7 +468,7 @@ describe("preview course cache access", () => {
       })
       .parse(sites);
 
-    for (const env of [api, main, admin, sites]) {
+    for (const env of [api, main, admin, sites, schools]) {
       expect(env).toMatchObject(signedIn);
     }
 
