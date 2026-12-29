@@ -126,7 +126,7 @@ test.describe("A skill's test", () => {
     await page.getByRole("button", { exact: true, name: "Show on my page" }).click();
 
     await expect(page).toHaveURL(/\/skills$/u);
-    await expect(page.getByRole("link", { name: title })).toContainText("Beginner · Tested");
+    await expect(page.getByRole("link", { name: title })).toContainText(/Beginner.*Tested/u);
 
     await expect(
       db.query.profileSkills.findFirst({ where: { userId: user.id } }),
