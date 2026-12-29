@@ -9,6 +9,7 @@ import {
 } from "@zoonk/testing/fixtures/library-chapters";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { MS_PER_DAY, MS_PER_MINUTE } from "@zoonk/utils/date";
@@ -21,8 +22,15 @@ import { listSkillTests } from "./levels";
 import { answerSkillTest, finishSkillTest, getSkillTest } from "./sitting";
 import { startSkillTest } from "./start";
 
-async function setup() {
+/** Somebody who subscribes, as starting a test takes. */
+async function subscriberFixture() {
   const user = await userFixture();
+  await subscriptionFixture({ referenceId: user.id });
+  return user;
+}
+
+async function setup() {
+  const user = await subscriberFixture();
   mockSession(user.id);
   const org = await aiOrganizationFixture();
   const course = await courseFixture({ isPublished: true, organizationId: org.id });
@@ -127,6 +135,32 @@ describe("skill tests", () => {
     ]);
   });
 
+  it("starts only for a subscriber, and goes on once the subscription ends", async () => {
+    const { fill, input, user } = await setup();
+    await fill();
+
+    const access = async () =>
+      (await listSkillTests({ courseId: input.target.courseId, language: "en" }))?.access;
+
+    await expect(access()).resolves.toBe("open");
+
+    const id = await open(input);
+
+    await db.delete(tables.subscriptions).where(eq(tables.subscriptions.referenceId, user.id));
+
+    await expect(access()).resolves.toBe("plusRequired");
+    await expect(startSkillTest(input)).resolves.toStrictEqual({ id, status: "ready" });
+
+    const other = await userFixture();
+    mockSession(other.id);
+
+    await expect(startSkillTest(input)).resolves.toStrictEqual({ status: "plusRequired" });
+
+    await expect(
+      db.query.skillTests.findFirst({ where: { userId: other.id } }),
+    ).resolves.toBeUndefined();
+  });
+
   it("keeps the shared bank available when one learner reports questions", async () => {
     const { input, fill } = await setup();
     const items = await fill();
@@ -150,7 +184,7 @@ describe("skill tests", () => {
 
     expect(retired).toStrictEqual([]);
 
-    mockSession((await userFixture()).id);
+    mockSession((await subscriberFixture()).id);
 
     await expect(startSkillTest(input)).resolves.toMatchObject({ status: "ready" });
   });
@@ -220,7 +254,7 @@ describe("skill tests", () => {
       title: course.title,
     });
 
-    mockSession((await userFixture()).id);
+    mockSession((await subscriberFixture()).id);
 
     await expect(getSkillTest(id)).resolves.toStrictEqual({ status: "notFound" });
     await expect(finishSkillTest(id)).resolves.toStrictEqual({ status: "notFound" });
@@ -231,7 +265,7 @@ describe("skill tests", () => {
     const userId = user.id;
 
     await usageRecordsFixture({
-      costMicros: getDailySpendBudgetMicros("free") - 1_200_000,
+      costMicros: getDailySpendBudgetMicros("plus") - 1_200_000,
       count: 1,
       userId,
     });
@@ -256,7 +290,7 @@ describe("skill tests", () => {
 
     expect(slots).toHaveLength(1);
 
-    const other = await userFixture();
+    const other = await subscriberFixture();
     mockSession(other.id);
 
     await expect(startSkillTest(input)).resolves.toMatchObject({ status: "write" });

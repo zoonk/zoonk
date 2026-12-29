@@ -2,7 +2,7 @@ import "server-only";
 import { type SkillTest, type TransactionClient, db, foundRow, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { claimUsageInTransaction } from "../entitlements/_utils/claim-usage-in-transaction";
-import { getEntitlementViewerFor } from "../entitlements/_utils/entitlement-viewer";
+import { type EntitlementViewer } from "../entitlements/_utils/entitlement-viewer";
 import { getCallTimeLeft } from "../entitlements/_utils/evaluate-usage";
 import { countUsage } from "../entitlements/_utils/usage-counts";
 import { lockUsageForViewer } from "../entitlements/_utils/usage-lock";
@@ -28,16 +28,12 @@ export async function writingTask(sitting: SkillTest) {
 }
 export async function reserveTalk(
   tx: TransactionClient,
-  userId: string,
+  viewer: EntitlementViewer,
   language: string,
   target: Extract<SkillTestTarget, { kind: "languageLevel" }>,
   questions: SkillTest["questions"],
 ) {
-  const viewer = await getEntitlementViewerFor(userId, tx);
-
-  if (!viewer) {
-    return { status: "unauthorized" as const };
-  }
+  const { userId } = viewer;
 
   const scenario = conversationScenarioSchema.parse(
     (await contentFor(tx, foundRow(questions[passRules.questionsPerSkill]).id))?.scenario,

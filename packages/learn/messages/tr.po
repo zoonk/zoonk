@@ -12803,6 +12803,11 @@ msgctxt "zgD616"
 msgid "We had a problem, so your time stopped."
 msgstr "Bir sorun yaşadık, bu yüzden süren durdu."
 
+#: src/skill-test/skill-test-start-actions.tsx
+msgctxt "9jbhRG"
+msgid "This test needs a subscription"
+msgstr "Bu test için paket gerekiyor"
+
 #. While the browser asks for the microphone, before a language test.
 #: src/skill-test/skill-test-start-actions.tsx
 msgctxt "nZaq1K"

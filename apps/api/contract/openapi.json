@@ -15710,7 +15710,7 @@
             }
           },
           "402": {
-            "description": "A free learner reached today's AI budget (`USAGE_LIMIT_REACHED`)",
+            "description": "Starting a test comes with Plus. Error code: PLUS_REQUIRED",
             "content": {
               "application/json": {
                 "schema": {
@@ -90267,6 +90267,14 @@
       "SkillTestOptions": {
         "type": "object",
         "properties": {
+          "access": {
+            "type": "string",
+            "enum": [
+              "open",
+              "plusRequired"
+            ],
+            "description": "`plusRequired`: starting a test comes with Plus. The levels stay listed, and one already started goes on"
+          },
           "moreTime": {
             "type": "boolean",
             "description": "Whether the learner has asked for accommodations"
@@ -90282,6 +90290,7 @@
           }
         },
         "required": [
+          "access",
           "moreTime",
           "options",
           "passRules"

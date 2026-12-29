@@ -11,3 +11,4 @@ The test that puts a check on a skill of someone's own page (`packages/learn/src
 - **Its level is always beside it,** in every row and in news of it: a Beginner pass never looks like an Advanced one. An overview has no test.
 - **A pass changes no plan** and shows on the page only once they press "Show on my page". Visitors read the date, how many questions, that there were no hints and what it covered, never the minutes: more time says someone has a condition.
 - **It's offered in two places:** one's own skill, and the certificate's screen when a level ends. Never on a job, on Today or in a banner.
+- **It comes with a subscription,** in a course or a language. A free learner sees the same offer and the same start screen, and Start shows the gate there, before it asks for a microphone. A test already started goes on after a subscription ends, and a check once earned stays.

@@ -249,6 +249,7 @@
     "ScorePatternVerdict.kind",
     "SkillOutline.status",
     "SkillTest.stage",
+    "SkillTestOptions.access",
     "SkillTestTarget",
     "Source.readStatus",
     "SpeakingPaper.access",

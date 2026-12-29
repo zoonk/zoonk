@@ -23,8 +23,12 @@ const CHOICES = 16;
 const QUESTIONS = 24;
 
 /** A course's level with its questions written, and somebody who never studied it. */
-async function createTestTaker() {
-  const [user, org] = await Promise.all([createE2EUser(getBaseURL()), aiOrganizationFixture()]);
+async function createTestTaker({ withSubscription = true } = {}) {
+  const [user, org] = await Promise.all([
+    createE2EUser(getBaseURL(), { withSubscription }),
+    aiOrganizationFixture(),
+  ]);
+
   const title = `Reading maps ${crypto.randomUUID()}`;
 
   const [course, chapter, skill] = await Promise.all([
@@ -164,6 +168,25 @@ test.describe("A skill's test", () => {
     await expect(
       db.query.profileSkills.findFirst({ where: { userId: user.id } }),
     ).resolves.toMatchObject({ isShown: true, showsTest: true });
+  });
+
+  test("asks a free learner to subscribe once they press Start", async ({ browser }) => {
+    const { start, title, user } = await createTestTaker({ withSubscription: false });
+    const page = await openAs(browser, user);
+
+    await page.goto(start);
+
+    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+
+    await page.getByRole("button", { exact: true, name: "Start" }).click();
+
+    await expect(page.getByText("This test needs a subscription")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Subscribe" })).toBeVisible();
+    await expect(page.getByRole("button", { exact: true, name: "Start" })).toBeHidden();
+
+    await expect(
+      db.query.skillTests.findFirst({ where: { userId: user.id } }),
+    ).resolves.toBeUndefined();
   });
 
   test("names what's left to learn after a fail, and opens again only on its day", async ({

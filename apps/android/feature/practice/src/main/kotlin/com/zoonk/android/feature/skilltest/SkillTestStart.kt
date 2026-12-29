@@ -41,10 +41,12 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.ContentWritingWait
 import com.zoonk.android.data.GenerationKind
 import com.zoonk.android.data.GenerationRun
 import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.WritingWaits
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.feature.audio.MicrophoneOffNote
@@ -52,6 +54,7 @@ import com.zoonk.android.feature.catalog.toUuidOrNull
 import com.zoonk.android.feature.practice.RunLoadFailed
 import com.zoonk.android.feature.practice.RunLoading
 import com.zoonk.android.feature.speaking.CallsPaused
+import com.zoonk.android.feature.subscription.GateWords
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.TaskNotFound
@@ -76,6 +79,7 @@ import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatWholeMinutes
 import com.zoonk.api.models.SkillTestOption
+import com.zoonk.api.models.SkillTestOptions
 import com.zoonk.api.models.SkillTestPassRules
 import com.zoonk.api.models.SkillTestStart
 import com.zoonk.api.models.SkillTestTarget
@@ -186,7 +190,7 @@ internal fun SkillTestStart(
                             profileSkillId = route.profileSkillId?.toUuidOrNull(),
                         )
                     route.run?.let { run -> LaunchedEffect(run) { start.follow(run, input) } }
-                    Ready(option, tests.passRules, moreTime, onMoreTime = { moreTime = it }, start, navigator) { start.start(input) }
+                    Ready(option, tests.access == SkillTestOptions.Access.OPEN, tests.passRules, moreTime, onMoreTime = { moreTime = it }, start, navigator) { start.start(input) }
                 }
             }
         }
@@ -247,6 +251,7 @@ private fun AlreadyPassed(
 @Composable
 private fun Ready(
     option: SkillTestOption,
+    isOpen: Boolean,
     rules: SkillTestPassRules,
     moreTime: Boolean,
     onMoreTime: (Boolean) -> Unit,
@@ -259,7 +264,7 @@ private fun Ready(
     val run by start.writing.run.collectAsStateWithLifecycle()
     val isWriting = generationId != null
     val words = option.writingWords
-    val needsMicrophone = option.target is SkillTestTarget.SkillTestTargetLanguageLevelValue
+    val needsMicrophone = isOpen && option.target is SkillTestTarget.SkillTestTargetLanguageLevelValue
 
     StillPage(
         navigator::closeTask,
@@ -268,7 +273,7 @@ private fun Ready(
             if (isWriting && run.status == GenerationRun.Status.Failed) {
                 null
             } else {
-                { StartBar(start, navigator, isWriting, needsMicrophone, onStart) }
+                { StartBar(start, navigator, isOpen, isWriting, needsMicrophone, onStart) }
             },
     ) {
         TestTitle(skillTestName(option.target, option.title), stringResource(R.string.skilltest_rule))
@@ -369,6 +374,7 @@ private fun PartRow(
 private fun StartBar(
     start: SkillTestStartViewModel,
     navigator: AppNavigator,
+    isOpen: Boolean,
     isWriting: Boolean,
     needsMicrophone: Boolean,
     onStart: () -> Unit,
@@ -383,6 +389,17 @@ private fun StartBar(
             onCreateAccount = { navigator.open(AppRoute.Login) },
             onSubscribe = { navigator.open(AppRoute.Subscription) },
         )
+        return
+    }
+    // A subscription bought meanwhile brings Start back.
+    if (refusal == SkillTestRefusal.PlusRequired && !isOpen) {
+        TrackShown(AnalyticsEvent.SubscriptionGateShown)
+        GateWords(stringResource(R.string.skilltest_gate), line = null, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        TaskActions { width ->
+            Button(onClick = { navigator.open(AppRoute.Subscription) }, modifier = width) {
+                Text(stringResource(R.string.subscription_subscribe))
+            }
+        }
         return
     }
 
@@ -400,7 +417,7 @@ private fun StartBar(
     }
 
     if (isRefused) MicrophoneOffNote(stringResource(R.string.skilltest_microphone_off))
-    val shown = refusal.takeUnless { isRefused || start.isStarting }
+    val shown = refusal.takeUnless { isRefused || start.isStarting || it == SkillTestRefusal.PlusRequired }
     when (shown) {
         SkillTestRefusal.CallsPaused -> {
             CallsPaused(Modifier.semantics { liveRegion = LiveRegionMode.Polite })
@@ -416,7 +433,7 @@ private fun StartBar(
         }
 
         // A limit whose day has come.
-        is SkillTestRefusal.Limited, null -> {}
+        is SkillTestRefusal.Limited, SkillTestRefusal.PlusRequired, null -> {}
     }
     TaskActions { width ->
         Button(

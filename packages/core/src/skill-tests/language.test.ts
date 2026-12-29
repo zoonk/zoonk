@@ -15,6 +15,7 @@ import { scoreSpeaking } from "@zoonk/ai/tasks/language/speaking-score";
 import { type LiveCallConnection, type SkillTest, db, eq, foundRow, tables } from "@zoonk/db";
 import { RENTING_SCENARIO } from "@zoonk/testing/fixtures/language";
 import { mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
+import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { usageRecordsFixture } from "@zoonk/testing/fixtures/usage";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { taskResult } from "@zoonk/testing/task-result";
@@ -23,6 +24,7 @@ import { isJsonObject } from "@zoonk/utils/json";
 import { describe, expect, it, vi } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { getSpeechClipKey } from "../audio/speech-clip-key";
+import { getLongestCallSeconds } from "../entitlements/limits";
 import { connectLanguageConversation } from "../language/conversations/connect-language-conversation";
 import { getLanguageConversation } from "../language/conversations/get-language-conversation";
 import { redeemGptLiveSdp } from "../language/conversations/gpt-live/gpt-live-calls";
@@ -32,6 +34,7 @@ import { saveLanguageQuestions } from "./language-bank";
 import { pickBank } from "./question-bank";
 import { answerSkillTest, finishSkillTest, getSkillTest, resumeSkillTest } from "./sitting";
 import { answerRow } from "./sitting-state";
+import { passRules } from "./skill-test-contract";
 import { startSkillTest } from "./start";
 import { submitSkillTestTalk, submitSkillTestText } from "./submissions";
 
@@ -231,9 +234,16 @@ function callsAreBack() {
   vi.mocked(isGptLiveAvailable).mockReturnValue(true);
 }
 
+/** Somebody who subscribes, as starting a test takes. */
+async function subscriberFixture() {
+  const user = await userFixture();
+  await subscriptionFixture({ referenceId: user.id });
+  return user;
+}
+
 async function sit() {
   await fill();
-  const user = await userFixture();
+  const user = await subscriberFixture();
   mockSession(user.id);
   await startSkillTest(input);
   const sitting = foundRow(await db.query.skillTests.findFirst({ where: { userId: user.id } }));
@@ -264,9 +274,15 @@ vi.mock("node:timers/promises", () => ({ setTimeout: async () => null }));
 describe("a language sitting", () => {
   it("requires two full minutes, protects the reserved call, and requires all four skills independently", async () => {
     await fill();
-    const first = await userFixture();
+    const first = await subscriberFixture();
     mockSession(first.id);
-    await usageRecordsFixture({ count: 1, kind: "conversation", seconds: 1, userId: first.id });
+
+    await usageRecordsFixture({
+      count: 1,
+      kind: "conversation",
+      seconds: getLongestCallSeconds("plus") - passRules.callSeconds + 1,
+      userId: first.id,
+    });
 
     await expect(startSkillTest(input)).resolves.toMatchObject({
       decision: { limit: { resource: "callSeconds" }, status: "limitReached" },
@@ -277,7 +293,7 @@ describe("a language sitting", () => {
       db.query.skillTests.findFirst({ where: { userId: first.id } }),
     ).resolves.toBeUndefined();
 
-    const user = await userFixture();
+    const user = await subscriberFixture();
     mockSession(user.id);
     const opened = await startSkillTest(input);
 
@@ -385,7 +401,7 @@ describe("a language sitting", () => {
   });
 
   it("writes and holds nothing for a test whose call couldn't start", async () => {
-    const user = await userFixture();
+    const user = await subscriberFixture();
     mockSession(user.id);
     callsPause();
 

@@ -151,5 +151,7 @@
     <string name="subscription_added_by_zoonk">Added by Zoonk</string>
     <string name="subscription_write_to_us">Write to us</string>
     <!-- A benefit of Plus: a page about them at an address of their own. “name” stands for the person’s name in the address; “.zoonk.me” never changes. -->
+    <!-- A benefit of Plus: tests of what somebody knows. Passing one puts a check mark beside that skill on their page. -->
+    <string name="subscription_benefit_tests">Skill tests, with a check on your page when you pass</string>
     <string name="subscription_benefit_page">Your own page at name.zoonk.me</string>
 </resources>

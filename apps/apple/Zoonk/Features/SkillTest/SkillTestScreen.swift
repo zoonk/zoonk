@@ -205,8 +205,21 @@ private struct SkillTestStart: View {
     }.onVisitEnd { starting.leave() }
   }
 
+  /// Start was pressed without a subscription, and there's still none: one bought meanwhile brings
+  /// Start back.
+  private var isGated: Bool {
+    guard case .refused(let refusal) = starting.outcome else { return false }
+    return refusal.isPlusRequired && options.access != .open
+  }
+
   @ViewBuilder private var actions: some View {
-    if case .refused(let refusal) = starting.outcome, let limit = refusal.limit {
+    if isGated {
+      let title = LocalizedStringResource(
+        "This test needs a subscription", table: "SkillTest",
+        comment: "Over Subscribe, once a free learner pressed Start.")
+      GateWords(title: Text(title)).announcesAlert(String(localized: title))
+      SubscribeButton().buttonStyle(.mainAction).keyboardShortcut(.defaultAction)
+    } else if case .refused(let refusal) = starting.outcome, let limit = refusal.limit {
       if refusal.resource == "callSeconds" {
         LimitNotice(limit: limit, kind: .callTime)
       } else {
@@ -245,7 +258,9 @@ private struct SkillTestStart: View {
   private func start() {
     failed = false
     starting.run {
-      if option.target.isLanguage, !(await AVAudioApplication.requestRecordPermission()) {
+      if option.target.isLanguage, options.access == .open,
+        !(await AVAudioApplication.requestRecordPermission())
+      {
         return .microphone
       }
       guard !Task.isCancelled else { return nil }
@@ -258,7 +273,7 @@ private struct SkillTestStart: View {
       switch result {
       case .opened(let test): open(test)
       case .writing(let id): writing = id
-      case .refused(let refusal): failed = refusal.limit == nil
+      case .refused(let refusal): failed = refusal.limit == nil && !refusal.isPlusRequired
       case .failed: failed = true
       default: break
       }

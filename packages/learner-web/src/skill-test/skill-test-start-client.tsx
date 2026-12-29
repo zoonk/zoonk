@@ -37,6 +37,7 @@ function SkillTestWriting({
 }
 
 export function SkillTestStartClient({
+  access,
   exitHref,
   generationId,
   moreTime,
@@ -44,6 +45,7 @@ export function SkillTestStartClient({
   profileSkillId,
   rules,
 }: {
+  access: SkillTestOptions["access"];
   exitHref: string;
   generationId: string | null;
   moreTime: boolean;
@@ -101,6 +103,7 @@ export function SkillTestStartClient({
   };
 
   const screen = {
+    access,
     exitHref,
     moreTime,
     onStart: (hasMoreTime: boolean) =>

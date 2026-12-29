@@ -1,3 +1,4 @@
+import { LESSON_PLAYER_ERROR_CODES } from "@zoonk/core/lesson-player/error-codes";
 import { type SkillTestStart } from "@zoonk/core/skill-tests/skill-test-contract";
 import { type SkillTestRefusal } from "@zoonk/learn/skill-test/skill-test-start-actions";
 import { httpStatus } from "@zoonk/utils/http-status";
@@ -12,14 +13,22 @@ type SkillTestOpening =
   | { status: "later" }
   | SkillTestRefusal;
 
+function errorOf(body: unknown) {
+  return isJsonObject(body) ? body.error : null;
+}
+
 function isAboutCalls(body: unknown) {
-  const error = isJsonObject(body) ? body.error : null;
+  const error = errorOf(body);
   const details = isJsonObject(error) ? error.details : null;
   const limit = isJsonObject(details) ? details.limit : null;
   return getString(limit, "resource") === "callSeconds";
 }
 
 function readRefusal(body: unknown, status: number): SkillTestRefusal {
+  if (getString(errorOf(body), "code") === LESSON_PLAYER_ERROR_CODES.plusRequired) {
+    return { status: "plusRequired" };
+  }
+
   const limit = readRefusedLimit({ body, status });
 
   if (limit?.status === "limitReached" && isAboutCalls(body)) {

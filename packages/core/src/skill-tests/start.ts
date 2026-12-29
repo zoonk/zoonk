@@ -5,9 +5,13 @@ import { isTTSSupportedLanguage, toCanonicalLanguage } from "@zoonk/utils/langua
 import { isValidLocale } from "@zoonk/utils/locale";
 import { revalidateCacheTags } from "../cache/revalidate-cache-tags";
 import { getAllowanceCacheTag } from "../cache/tags";
-import { getEntitlementViewerFor } from "../entitlements/_utils/entitlement-viewer";
+import {
+  type EntitlementViewer,
+  getEntitlementViewerFor,
+} from "../entitlements/_utils/entitlement-viewer";
 import { claimUsageInWrite } from "../entitlements/claim-usage";
 import { type RefusedUsage } from "../entitlements/contract";
+import { includesSkillTests } from "../entitlements/limits";
 import { areTestCallsAvailable } from "../language/conversations/_utils/live-call-providers";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
 import { BANK_COST_MICROS } from "./bank-spend";
@@ -19,22 +23,18 @@ import { reserveTalk } from "./talk";
 const MINUTE_MS = 60_000;
 
 type StartResult =
-  | { status: "unauthorized" | "notFound" | "retryLater" | "paused" }
+  | { status: "unauthorized" | "notFound" | "retryLater" | "paused" | "plusRequired" }
   | { status: "refused"; decision: RefusedUsage }
   | { status: "write"; request: BankRequest; userId: string }
   | { status: "ready"; id: string };
 
 async function admitWriter(
   tx: TransactionClient,
-  userId: string,
+  viewer: EntitlementViewer,
   request: BankRequest,
   targetId: string,
 ): Promise<StartResult> {
-  const viewer = await getEntitlementViewerFor(userId, tx);
-
-  if (!viewer) {
-    return { status: "unauthorized" };
-  }
+  const { userId } = viewer;
 
   const { decision, recordId } = await claimUsageInWrite({
     costMicros: BANK_COST_MICROS,
@@ -91,6 +91,17 @@ export async function startSkillTest(asked: SkillTestStart): Promise<StartResult
       return unchanged({ status: "retryLater" });
     }
 
+    const viewer = await getEntitlementViewerFor(userId, tx);
+
+    if (!viewer) {
+      return unchanged({ status: "unauthorized" });
+    }
+
+    // One already started goes on after a subscription ends: only the next start needs one.
+    if (!includesSkillTests(viewer.tier)) {
+      return unchanged({ status: "plusRequired" });
+    }
+
     // Before anything is written or held for a test they couldn't take.
     if (kind === "languageLevel" && !areTestCallsAvailable()) {
       return unchanged({ status: "paused" });
@@ -106,7 +117,7 @@ export async function startSkillTest(asked: SkillTestStart): Promise<StartResult
     const targetId = getHashedUuid(`skill-test:${request.scope}:${history.length}`);
 
     if (request.batches.length > 0 || request.languageBatches.length > 0) {
-      const admission = await admitWriter(tx, userId, request, targetId);
+      const admission = await admitWriter(tx, viewer, request, targetId);
       return admission.status === "write" ? admission : unchanged(admission);
     }
 
@@ -119,7 +130,7 @@ export async function startSkillTest(asked: SkillTestStart): Promise<StartResult
 
     const talk =
       target.kind === "languageLevel"
-        ? await reserveTalk(tx, userId, language, target, questions)
+        ? await reserveTalk(tx, viewer, language, target, questions)
         : null;
 
     if (talk && talk.status !== "reserved") {

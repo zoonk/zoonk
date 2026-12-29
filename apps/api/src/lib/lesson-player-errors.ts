@@ -52,7 +52,7 @@ export function usageDecisionError(decision: RefusedUsage) {
 export function plusRequiredError() {
   return createErrorResponse({
     code: LESSON_PLAYER_ERROR_CODES.plusRequired,
-    message: "The rest of this exam plan comes with Plus",
+    message: "This comes with Plus",
     status: httpStatus.paymentRequired,
   });
 }

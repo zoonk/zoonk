@@ -55,6 +55,7 @@ async function StartBody({ searchParams }: RouteProps) {
   return (
     <LearnerProvider>
       <SkillTestStartClient
+        access={tests.access}
         exitHref="/page"
         generationId={generationId}
         moreTime={tests.moreTime}

@@ -1,6 +1,6 @@
 import { accessError, errors, httpStatus, quietServerError } from "@/lib/api-errors";
 import { withApiErrorBoundary } from "@/lib/api-handler";
-import { usageDecisionError } from "@/lib/lesson-player-errors";
+import { plusRequiredError, usageDecisionError } from "@/lib/lesson-player-errors";
 import { readBody, readQueryParams } from "@/lib/request-input";
 import { skillTestResponse } from "@/lib/skill-test-response";
 import { startTestBank } from "@/workflows/goals/start-test-bank";
@@ -30,6 +30,8 @@ async function start(request: Request) {
   switch (opened.status) {
     case "refused":
       return usageDecisionError(opened.decision);
+    case "plusRequired":
+      return plusRequiredError();
     case "retryLater":
       return errors.conflict("The waiting period has not ended");
     case "paused":

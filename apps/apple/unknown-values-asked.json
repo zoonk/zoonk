@@ -379,6 +379,7 @@
     "PlanPlacementTestLearn.state",
     "SkillOutline.status",
     "SkillTest.stage",
+    "SkillTestOptions.access",
     "Source.readStatus",
     "SpeakingPaper.access",
     "SpeakingSection.tasks.status",

@@ -154,6 +154,7 @@ function AlreadyPassed({
 
 /** Before the clock starts: how long, how much, and the one thing worth choosing first. */
 export function SkillTestStart({
+  access,
   exitHref,
   moreTime,
   onStart,
@@ -163,6 +164,7 @@ export function SkillTestStart({
   run,
   starting,
 }: {
+  access: SkillTestOptions["access"];
   exitHref: string;
   /** On already for a learner who told us about a condition. */
   moreTime: boolean;
@@ -192,8 +194,8 @@ export function SkillTestStart({
       footer={
         run?.status === "failed" ? null : (
           <StartActions
-            isLanguage={isLanguage}
             isWriting={run !== null}
+            needsMicrophone={isLanguage && access === "open"}
             onStart={() => onStart(hasMoreTime)}
             refusal={refusal}
             starting={starting}

@@ -33,6 +33,8 @@
     <string name="skilltest_start">Start</string>
     <!-- Tries again what didn't go through. A button. -->
     <string name="skilltest_try_again">Try again</string>
+    <!-- Over Subscribe, once a free learner pressed Start. -->
+    <string name="skilltest_gate">This test needs a subscription</string>
     <!-- When starting a test didn't go through. -->
     <string name="skilltest_start_failed">That didn’t go through. Try again in a moment.</string>
     <!-- When a language's test can't start with the microphone off: it ends with a call. -->

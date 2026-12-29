@@ -23,7 +23,7 @@ export async function getPersonalPageQuestions(): Promise<MarketingQuestion[]> {
         description:
           "Answers “Do I need a subscription?” on the Personal page page. Addresses: “zoonk.com/@” never changes; in “name.zoonk.me”, “name” stands for the person’s name and the rest never changes.",
         message:
-          "No. Your page is at zoonk.com/@ and your username. With a subscription it also has an address of its own: name.zoonk.me, or a domain you own.",
+          "No. Your page is at zoonk.com/@ and your username. With a subscription you can also take skill tests, and your page has an address of its own: name.zoonk.me, or a domain you own.",
       }),
       id: "address",
       more: "pricing",
@@ -37,7 +37,7 @@ export async function getPersonalPageQuestions(): Promise<MarketingQuestion[]> {
         description:
           "Answers “Can I take a test on something I learned elsewhere?” “It” is a skill.",
         message:
-          "Yes, if we have a course on it. Add it to your page, pick your level and take the test.",
+          "Yes, with a subscription, if we have a course on it. Add it to your page, pick your level and take the test.",
       }),
       id: "elsewhere",
       question: t({

@@ -5097,9 +5097,9 @@ msgstr "이걸 이력서로 쓸 수 있나요?"
 
 #. Answers “Do I need a subscription?” on the Personal page page. Addresses: “zoonk.com/@” never changes; in “name.zoonk.me”, “name” stands for the person’s name and the rest never changes.
 #: src/components/marketing/pages/personal-page-questions.ts
-msgctxt "marketing.9FuVZA"
-msgid "No. Your page is at zoonk.com/@ and your username. With a subscription it also has an address of its own: name.zoonk.me, or a domain you own."
-msgstr "아니요. 내 페이지 주소는 zoonk.com/@와 사용자 이름이에요. 구독하면 name.zoonk.me 같은 전용 주소나 내가 소유한 도메인도 쓸 수 있어요."
+msgctxt "marketing.JZFo8S"
+msgid "No. Your page is at zoonk.com/@ and your username. With a subscription you can also take skill tests, and your page has an address of its own: name.zoonk.me, or a domain you own."
+msgstr "아니요. 내 페이지 주소는 zoonk.com/@사용자 이름이에요. 요금제를 구독하면 기술 테스트도 볼 수 있고, 내 페이지 주소를 이름.zoonk.me나 내가 소유한 도메인으로 설정할 수도 있어요."
 
 #. On the Personal page page: whether having a page takes paying.
 #: src/components/marketing/pages/personal-page-questions.ts
@@ -5109,9 +5109,9 @@ msgstr "구독해야 하나요?"
 
 #. Answers “Can I take a test on something I learned elsewhere?” “It” is a skill.
 #: src/components/marketing/pages/personal-page-questions.ts
-msgctxt "marketing.rK7P5o"
-msgid "Yes, if we have a course on it. Add it to your page, pick your level and take the test."
-msgstr "네, 해당 기술을 다루는 코스가 있다면요. 페이지에 추가하고 레벨을 선택한 다음 테스트를 보세요."
+msgctxt "marketing.xI4rCR"
+msgid "Yes, with a subscription, if we have a course on it. Add it to your page, pick your level and take the test."
+msgstr "네, 구독 중이고 해당 기술 코스가 있으면 가능해요. 내 페이지에 추가하고 레벨을 선택한 다음 테스트를 보면 돼요."
 
 #. On the Personal page page: a skill learned outside Zoonk.
 #: src/components/marketing/pages/personal-page-questions.ts
@@ -7174,6 +7174,12 @@ msgstr "name.zoonk.me에 나만의 페이지"
 msgctxt "J84WfZ"
 msgid "Your whole study plan, with no monthly limit on lessons"
 msgstr "레슨 월간 제한 없이 학습 계획 전체 이용"
+
+#. A benefit of Plus: tests of what somebody knows. Passing one puts a check mark beside that skill on their page.
+#: src/components/pricing/plus-benefits.tsx
+msgctxt "Zw-yZR"
+msgid "Skill tests, with a check on your page when you pass"
+msgstr "기술 테스트, 통과하면 내 페이지에 확인 표시"
 
 #. Button for a subscriber: opens the page where they change or cancel Plus.
 #: src/components/pricing/plus-plan.tsx

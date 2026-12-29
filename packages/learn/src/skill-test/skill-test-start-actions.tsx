@@ -1,11 +1,11 @@
 "use client";
 
 import { useExtracted } from "next-intl";
+import { useGateTitle } from "../_components/gate-title";
 import {
   type CallLimit,
   type HelpLimit,
   HelpLimitWords,
-  LimitMainAction,
   useCallLimitLine,
   useLiveLimit,
 } from "../_components/help-limit-notice";
@@ -22,7 +22,7 @@ import { TaskMainButton } from "../shell/task-frame";
 export type SkillTestRefusal =
   | { limit: HelpLimit; status: "limit" }
   | { limit: CallLimit; status: "callLimit" }
-  | { status: "failed" | "paused" };
+  | { status: "failed" | "paused" | "plusRequired" };
 
 function CallLimitGate({ limit }: { limit: CallLimit }) {
   const title = useCallLimitTitle(limit);
@@ -31,6 +31,7 @@ function CallLimitGate({ limit }: { limit: CallLimit }) {
 
 function Refusal({ refusal }: { refusal: SkillTestRefusal }) {
   const copy = useRefusalCopy();
+  const gateTitle = useGateTitle();
   const t = useExtracted();
 
   switch (refusal.status) {
@@ -40,6 +41,8 @@ function Refusal({ refusal }: { refusal: SkillTestRefusal }) {
       return <CallLimitGate limit={refusal.limit} />;
     case "paused":
       return <GateWords line={copy.callsPaused.text} title={copy.callsPaused.title} />;
+    case "plusRequired":
+      return <GateWords title={gateTitle(t("This test needs a subscription"))} />;
     case "failed":
       return (
         <ChangeSaveError>{t("That didn’t go through. Try again in a moment.")}</ChangeSaveError>
@@ -47,22 +50,6 @@ function Refusal({ refusal }: { refusal: SkillTestRefusal }) {
     default:
       return refusal satisfies never;
   }
-}
-
-/** What ran out, over the way on. */
-function LimitActions({ refusal }: { refusal: Extract<SkillTestRefusal, { limit: unknown }> }) {
-  return (
-    <>
-      <StatusRegion>
-        <Refusal refusal={refusal} />
-      </StatusRegion>
-      {refusal.status === "limit" ? (
-        <LimitMainAction limit={refusal.limit} />
-      ) : (
-        refusal.limit.tier === "free" && <SubscribeMainAction />
-      )}
-    </>
-  );
 }
 
 function PressActions({
@@ -148,15 +135,15 @@ function CheckedStart({
 
 /** Start, or what stands between the learner and it. */
 export function StartActions({
-  isLanguage,
   isWriting,
+  needsMicrophone,
   onStart,
   refusal,
   starting,
 }: {
-  isLanguage: boolean;
   /** The questions are being written: Start waits where it is. */
   isWriting: boolean;
+  needsMicrophone: boolean;
   onStart: () => void;
   refusal: SkillTestRefusal | null;
   starting: boolean;
@@ -165,14 +152,29 @@ export function StartActions({
   const limit = useLiveLimit<HelpLimit | CallLimit>(limited?.limit ?? null);
 
   if (limited && limit) {
-    return <LimitActions refusal={limited} />;
+    return (
+      <StatusRegion>
+        <Refusal refusal={limited} />
+      </StatusRegion>
+    );
+  }
+
+  if (refusal?.status === "plusRequired") {
+    return (
+      <>
+        <StatusRegion>
+          <Refusal refusal={refusal} />
+        </StatusRegion>
+        <SubscribeMainAction />
+      </>
+    );
   }
 
   const failed = !limited && !starting ? refusal : null;
   const press = { busy: starting, isAgain: failed !== null, isWriting };
   const note = failed && <Refusal refusal={failed} />;
 
-  return isLanguage ? (
+  return needsMicrophone ? (
     <CheckedStart {...press} onStart={onStart}>
       {note}
     </CheckedStart>

@@ -5097,9 +5097,9 @@ msgstr "Can I use it as my resume?"
 
 #. Answers “Do I need a subscription?” on the Personal page page. Addresses: “zoonk.com/@” never changes; in “name.zoonk.me”, “name” stands for the person’s name and the rest never changes.
 #: src/components/marketing/pages/personal-page-questions.ts
-msgctxt "marketing.9FuVZA"
-msgid "No. Your page is at zoonk.com/@ and your username. With a subscription it also has an address of its own: name.zoonk.me, or a domain you own."
-msgstr "No. Your page is at zoonk.com/@ and your username. With a subscription it also has an address of its own: name.zoonk.me, or a domain you own."
+msgctxt "marketing.JZFo8S"
+msgid "No. Your page is at zoonk.com/@ and your username. With a subscription you can also take skill tests, and your page has an address of its own: name.zoonk.me, or a domain you own."
+msgstr "No. Your page is at zoonk.com/@ and your username. With a subscription you can also take skill tests, and your page has an address of its own: name.zoonk.me, or a domain you own."
 
 #. On the Personal page page: whether having a page takes paying.
 #: src/components/marketing/pages/personal-page-questions.ts
@@ -5109,9 +5109,9 @@ msgstr "Do I need a subscription?"
 
 #. Answers “Can I take a test on something I learned elsewhere?” “It” is a skill.
 #: src/components/marketing/pages/personal-page-questions.ts
-msgctxt "marketing.rK7P5o"
-msgid "Yes, if we have a course on it. Add it to your page, pick your level and take the test."
-msgstr "Yes, if we have a course on it. Add it to your page, pick your level and take the test."
+msgctxt "marketing.xI4rCR"
+msgid "Yes, with a subscription, if we have a course on it. Add it to your page, pick your level and take the test."
+msgstr "Yes, with a subscription, if we have a course on it. Add it to your page, pick your level and take the test."
 
 #. On the Personal page page: a skill learned outside Zoonk.
 #: src/components/marketing/pages/personal-page-questions.ts
@@ -7174,6 +7174,12 @@ msgstr "Your own page at name.zoonk.me"
 msgctxt "J84WfZ"
 msgid "Your whole study plan, with no monthly limit on lessons"
 msgstr "Your whole study plan, with no monthly limit on lessons"
+
+#. A benefit of Plus: tests of what somebody knows. Passing one puts a check mark beside that skill on their page.
+#: src/components/pricing/plus-benefits.tsx
+msgctxt "Zw-yZR"
+msgid "Skill tests, with a check on your page when you pass"
+msgstr "Skill tests, with a check on your page when you pass"
 
 #. Button for a subscriber: opens the page where they change or cancel Plus.
 #: src/components/pricing/plus-plan.tsx

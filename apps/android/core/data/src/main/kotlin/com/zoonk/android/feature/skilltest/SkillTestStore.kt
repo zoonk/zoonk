@@ -156,6 +156,9 @@ sealed interface SkillTestRefusal {
     /** No provider takes calls now, and a language's test needs one. */
     data object CallsPaused : SkillTestRefusal
 
+    /** Starting one comes with Plus. */
+    data object PlusRequired : SkillTestRefusal
+
     data object Failed : SkillTestRefusal
 }
 
@@ -196,7 +199,7 @@ class SkillTestStore(
     private val cache: AppCache,
 ) {
     val options =
-        cache.keyed<SkillTestQuery, SkillTestOptions>(Audience.SignedIn, setOf(DataDomain.OwnPage)) { session, query ->
+        cache.keyed<SkillTestQuery, SkillTestOptions>(Audience.SignedIn, setOf(DataDomain.OwnPage, DataDomain.UserSubscription)) { session, query ->
             session?.let { api.options(it, query) }
         }
 
@@ -204,7 +207,7 @@ class SkillTestStore(
         val result =
             cache.request(
                 invalidating = setOf(DataDomain.OwnPage),
-                explained = { it.status == CONFLICT || it.status == UNAVAILABLE || Limit.of(it) != null },
+                explained = { it.status == CONFLICT || it.status == UNAVAILABLE || it.code == PLUS_REQUIRED || Limit.of(it) != null },
             ) { api.start(it, input) }
         return when (result) {
             is MutationResult.Done -> {
@@ -218,6 +221,7 @@ class SkillTestStore(
                 val limit = Limit.of(result)
                 when {
                     limit != null -> SkillTestOpening.Refused(SkillTestRefusal.Limited(limit, result.isAboutCalls))
+                    result.code == PLUS_REQUIRED -> SkillTestOpening.Refused(SkillTestRefusal.PlusRequired)
                     result.status == CONFLICT -> later()
                     result.status == UNAVAILABLE -> SkillTestOpening.Refused(SkillTestRefusal.CallsPaused)
                     else -> SkillTestOpening.Refused(SkillTestRefusal.Failed)
@@ -317,6 +321,7 @@ class SkillTestStore(
         const val CONFLICT = 409
         const val UNPROCESSABLE = 422
         const val UNAVAILABLE = 503
+        const val PLUS_REQUIRED = "PLUS_REQUIRED"
     }
 }
 

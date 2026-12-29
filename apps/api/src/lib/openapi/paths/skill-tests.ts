@@ -76,6 +76,7 @@ export const skillTestPaths = {
         ...responses,
         ...smallAiHelpRefusalResponses,
         "202": contentWritingResponse("Preparing questions before the clock starts"),
+        "402": errorResponse("Starting a test comes with Plus. Error code: PLUS_REQUIRED"),
         "409": errorResponse("A retry is not available yet"),
         "503": errorResponse("Calls are paused"),
       },

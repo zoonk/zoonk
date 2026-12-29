@@ -174,7 +174,9 @@ extension SkillSitting {
 
   func options(_ choice: SkillChoice) -> Resource<SkillOptions> {
     choices.kept(choice) {
-      cache.resource(audience: .signedIn, domains: [.myPage, .certificates], maxAge: .zero) {
+      cache.resource(
+        audience: .signedIn, domains: [.myPage, .certificates, .userSubscription], maxAge: .zero
+      ) {
         [clients] session in
         guard let token = session?.bearerToken else { return nil }
         return try await clients.skillTestOptions(choice, token: token)

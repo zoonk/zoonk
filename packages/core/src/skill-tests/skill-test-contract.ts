@@ -89,6 +89,12 @@ export const passRules = {
 };
 export const skillTestOptionsSchema = z
   .object({
+    access: z
+      .enum(["open", "plusRequired"])
+      .meta({
+        description:
+          "`plusRequired`: starting a test comes with Plus. The levels stay listed, and one already started goes on",
+      }),
     moreTime: z.boolean().meta({ description: "Whether the learner has asked for accommodations" }),
     options: z.array(
       z

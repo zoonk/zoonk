@@ -12,6 +12,8 @@ import {
   getLearningProfileCacheTag,
   getPersonCacheTag,
 } from "../cache/tags";
+import { getEntitlementViewerFor } from "../entitlements/_utils/entitlement-viewer";
+import { includesSkillTests } from "../entitlements/limits";
 import { getSession } from "../users/get-session";
 import {
   type SkillTestOptions,
@@ -216,9 +218,10 @@ export async function listSkillTests({
     return null;
   }
 
-  const [levels, condition] = await Promise.all([
+  const [levels, condition, viewer] = await Promise.all([
     skillId ? skillOptions({ language: query.language, skillId, userId }) : options(query),
     db.query.learnerConditions.findFirst({ columns: { userId: true }, where: { userId } }),
+    getEntitlementViewerFor(userId),
   ]);
 
   const targets = levels.map(({ target }) => target);
@@ -238,6 +241,7 @@ export async function listSkillTests({
   const suggested = studied ?? targets[0];
 
   return {
+    access: viewer && includesSkillTests(viewer.tier) ? "open" : "plusRequired",
     moreTime: Boolean(condition),
     options: levels.map((option) => ({
       ...option,
