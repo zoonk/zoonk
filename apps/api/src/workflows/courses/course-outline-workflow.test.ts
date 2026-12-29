@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { EvaluationTimeoutError } from "@zoonk/ai/evaluate/evaluation-timeout";
+import { MAX_SITUATION_LESSONS } from "@zoonk/ai/tasks/curriculum/_utils/skill-lessons";
 import {
   generateCourseOutline,
   streamCourseOutline,
@@ -491,18 +492,7 @@ describe(courseOutlineWorkflow, () => {
 
       const [[lodging], ...skills] = await Promise.all([
         writtenBand({
-          chapters: [
-            {
-              lessons: [
-                "Datas e hóspedes",
-                "Disponibilidade e reserva",
-                "Condições da hospedagem",
-                "Chegada e check-in",
-                "Pedidos durante a estadia",
-              ],
-              title: "Reserva e hospedagem",
-            },
-          ],
+          chapters: [{ lessons: ["Datas e hóspedes"], title: "Reserva e hospedagem" }],
           courseId: course.id,
         }),
         italianSkill("Hospedar-se em um hotel"),
@@ -512,7 +502,11 @@ describe(courseOutlineWorkflow, () => {
 
       const learners = await Promise.all(
         skills.map(async (skill) => ({
-          goal: await goalWaitingOn({ courseId: course.id, lessons: 14, skillIds: [skill.id] }),
+          goal: await goalWaitingOn({
+            courseId: course.id,
+            lessons: MAX_SITUATION_LESSONS,
+            skillIds: [skill.id],
+          }),
           skill,
         })),
       );
@@ -592,26 +586,8 @@ describe(courseOutlineWorkflow, () => {
       const [, lodging, food] = await Promise.all([
         writtenBand({
           chapters: [
-            {
-              lessons: [
-                "Datas e hóspedes",
-                "Disponibilidade e reserva",
-                "Condições da hospedagem",
-                "Chegada e check-in",
-                "Pedidos durante a estadia",
-              ],
-              title: "Reserva e hospedagem",
-            },
-            {
-              lessons: [
-                "Mesa e cardápio",
-                "Pedir pratos",
-                "Restrições alimentares",
-                "Bebidas",
-                "Pedir a conta",
-              ],
-              title: "No restaurante",
-            },
+            { lessons: ["Datas e hóspedes"], title: "Reserva e hospedagem" },
+            { lessons: ["Mesa e cardápio"], title: "No restaurante" },
           ],
           courseId: course.id,
         }),
@@ -626,7 +602,7 @@ describe(courseOutlineWorkflow, () => {
 
       const goal = await goalWaitingOn({
         courseId: course.id,
-        lessons: 14,
+        lessons: MAX_SITUATION_LESSONS,
         skillIds: [lodging.id, food.id],
       });
 
@@ -1758,7 +1734,7 @@ describe(courseOutlineWorkflow, () => {
     ]);
 
     const written = await Promise.all(
-      ["Formação acadêmica", "Tarefas anteriores"].map((title) =>
+      ["Formação acadêmica"].map((title) =>
         libraryLessonFixture({
           estimatedMinutes: 3,
           homeChapterId: existing.id,
@@ -1800,7 +1776,9 @@ describe(courseOutlineWorkflow, () => {
     await createGoalPath({
       goalId: goal.id,
       graph: {
-        skills: plannedSkills([{ ...skill, area: "Inglês", courseIds: [course.id], lessons: 12 }]),
+        skills: plannedSkills([
+          { ...skill, area: "Inglês", courseIds: [course.id], lessons: MAX_SITUATION_LESSONS },
+        ]),
       },
     });
 
@@ -1873,7 +1851,6 @@ describe(courseOutlineWorkflow, () => {
 
     expect([...new Set(path)]).toStrictEqual([
       "Formação acadêmica",
-      "Tarefas anteriores",
       "Perguntas situacionais Entrevistas com perguntas situacionais",
       "Resultados de um projeto Entrevistas com perguntas situacionais",
       "Pontos fortes Entrevistas com perguntas situacionais",
