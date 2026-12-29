@@ -93,7 +93,9 @@ export const learnerWords = pgTable(
       .primaryKey(),
     language: varchar({ length: 10 }).notNull(),
     learnedAt: timestamp("learned_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
-    /** The learner's last local day they had to come up with it, right or wrong; null until then. */
+    /**
+     * The learner's last local day they had to come up with it, right or wrong; null until then.
+     */
     recalledOn: date("recalled_on", { mode: "date" }),
     /** How far along `WORD_INTERVAL_DAYS` it is. */
     stage: smallint().default(0).notNull(),

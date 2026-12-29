@@ -204,7 +204,10 @@ function VerdictEnd({ end, shown }: { end?: React.ReactNode; shown: ShownVerdict
   );
 }
 
-/** Said with the verdict, tiles put right in place included, since the header's new segment is only drawn. */
+/**
+ * Said with the verdict, tiles put right in place included, since the header's new segment is only
+ * drawn.
+ */
 function ComesBack({ shown }: { shown: ShownVerdict }) {
   const t = useExtracted();
   const { state } = useLessonPlayer();

@@ -2,15 +2,12 @@ import { type TaskCodeChecks } from "@/lib/types";
 import { type PlanChangeRequest } from "@zoonk/ai/tasks/tutor/plan-change-requests";
 import z from "zod";
 
-/** What a learner's words ask of a plan, for the cases code can check. */
 export type ExpectedPlanChange = {
-  /** Null when the message asks for no change at all. */
   kind: PlanChangeRequest["kind"] | null;
   /** The chapters that give what was asked: whatever goes next is one of these. */
   next?: string[];
   /** The chapters the answer may offer as a further step: it names one of these. */
   offers?: string[];
-  /** The chapter that waits or leaves. */
   putOff?: { title: string; to: ("later" | "out")[] };
 };
 
@@ -33,7 +30,6 @@ function readChange(output: string) {
   return { answer, kinds, moves };
 }
 
-/** Whether the buddy asked for the change the learner's words mean, and moved the right chapters. */
 export const checkPlanChange: TaskCodeChecks<ExpectedPlanChange> = ({ output, testCase }) => {
   if (!testCase.expected) {
     return { passed: 0, problems: [], total: 0 };

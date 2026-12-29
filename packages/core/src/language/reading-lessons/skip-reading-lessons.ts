@@ -13,7 +13,9 @@ export type SkipReadingLessonsResult = {
   status: "notFound" | "notLanguage" | "skipped" | "unauthorized";
 };
 
-/** The learner already reads the script, so the reading lessons they haven't done leave their plan. */
+/**
+ * The learner already reads the script, so the reading lessons they haven't done leave their plan.
+ */
 export async function skipReadingLessons(goalId: string): Promise<SkipReadingLessonsResult> {
   const owned = await findOwnedGoal(goalId);
 

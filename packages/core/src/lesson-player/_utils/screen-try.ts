@@ -7,7 +7,6 @@ export function wasLineCovered(saved: unknown): boolean {
   return isJsonObject(saved) && typeof saved.usedHelp === "boolean";
 }
 
-/** A saved answer as the rules for missed screens read it. */
 export function toScreenTry({
   answer,
   isCorrect,

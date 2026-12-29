@@ -33,7 +33,9 @@ type ReviewContext = {
 
 type Problems = FixAlphabetLessonParams["problems"];
 
-/** `repairBase` fingerprints the content the review read; a staff fix approved in place changes it. */
+/**
+ * `repairBase` fingerprints the content the review read; a staff fix approved in place changes it.
+ */
 export type ReadingReview = { problems: Problems; repairBase: string };
 
 export type ReadingFix =
@@ -225,7 +227,10 @@ export async function writeReadingFix({
   };
 }
 
-/** Internal workflow bridge: null when `replaces` was replaced or changed in place since `repairBase`. */
+/**
+ * Internal workflow bridge: null when `replaces` was replaced or changed in place since
+ * `repairBase`.
+ */
 export async function publishReadingFix({
   audioUrls: voiced,
   lesson,

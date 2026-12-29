@@ -6,7 +6,9 @@ import { type OnceGrade, gradeAnswerOnce } from "./grade-answer-once";
 import { type LessonLanguage, asksModel, gradeLessonAnswer } from "./grade-lesson-answer";
 import { findSharedVerdict } from "./grade-typed-step";
 
-/** Grades a lesson's screen answered outside its lesson, asking a model only when code can't tell. */
+/**
+ * Grades a lesson's screen answered outside its lesson, asking a model only when code can't tell.
+ */
 export async function gradeScreenOnce({
   answer,
   attemptId,

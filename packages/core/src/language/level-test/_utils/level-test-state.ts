@@ -214,7 +214,10 @@ type LevelTestViewInput = {
   progress: LevelTestProgress;
 };
 
-/** Written in the script the learner reads the language in, which also decides the note on reading it. */
+/**
+ * Written in the script the learner reads the language in, which also decides the note on reading
+ * it.
+ */
 export async function toLevelTestView(input: LevelTestViewInput): Promise<LanguageLevelTestView> {
   const { goal } = input;
   const scripts = await loadReadingScripts(goal.userId);

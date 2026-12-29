@@ -10,20 +10,24 @@ export type NewBandChapter = {
   chapterId: string;
   /** Every lesson but the script's reading one. */
   lessons: { id: string; title: string }[];
-  /** Teaches signs the next chapters' reading builds on, so a learner past the chapter still gets it. */
+  /**
+   * Teaches signs the next chapters' reading builds on, so a learner past the chapter still gets
+   * it.
+   */
   reading: { id: string; title: string } | null;
   /** The situation it teaches, which plans and stored graphs name it by. */
   skillId: string;
   title: string;
 };
 
-/** A band outlined again: what stands where each of its old chapters stood. */
 export type BandReplacement = {
   chapters: readonly NewBandChapter[];
   courseId: string;
   /** The band's old chapters that teach each skill; none for a skill nobody had outlined. */
   oldChaptersBySkill: ReadonlyMap<string, readonly string[]>;
-  /** By old chapter, and by skill for one nobody had outlined: null when no new chapter teaches it. */
+  /**
+   * By old chapter, and by skill for one nobody had outlined: null when no new chapter teaches it.
+   */
   replacedBy: ReadonlyMap<string, string | null>;
 };
 
@@ -97,14 +101,15 @@ function toStart(band: BandReplacement, chapterId: string | null): string | null
     : chapterId;
 }
 
-/** The graph with the band's new situations, in course order, or null when it teaches none of it. */
+/**
+ * The graph with the band's new situations, in course order, or null when it teaches none of it.
+ */
 export function replaceBandInGraph({
   added = new Set(),
   band,
   graph,
   settings = {},
 }: {
-  /** Topics the learner added to the plan by name. */
   added?: ReadonlySet<string>;
   band: BandReplacement;
   graph: PlanGraph;
@@ -240,7 +245,9 @@ function replaceDeepenings({
   }));
 }
 
-/** What the learner chose about the band's old chapters, said about the ones that stand for them. */
+/**
+ * What the learner chose about the band's old chapters, said about the ones that stand for them.
+ */
 export function replaceBandInSettings({
   added = new Set(),
   band,

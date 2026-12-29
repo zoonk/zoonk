@@ -61,7 +61,9 @@ function moveLearnerSources(context: GuestLinkContext) {
   });
 }
 
-/** A word both learned keeps the schedule of whoever met it last, and the day it was first learned. */
+/**
+ * A word both learned keeps the schedule of whoever met it last, and the day it was first learned.
+ */
 function moveLearnerWords(context: GuestLinkContext) {
   const isFresher = sql`
     COALESCE(EXCLUDED.recalled_on, EXCLUDED.learned_at::date)

@@ -188,8 +188,8 @@ export const typedAnswerContentSchema = z
 export const spokenAnswerContentSchema = z
   .object({
     /**
-     * Whether the line stays in view while it's said, decided when the lesson is written: a course's
-     * first lesson only repeats. Lessons written before it was decided have none.
+     * Whether the line stays in view while it's said, decided when the lesson is written: a
+     * course's first lesson only repeats. Lessons written before it was decided have none.
      */
     inView: z.boolean().optional(),
     language: languageCodeSchema,

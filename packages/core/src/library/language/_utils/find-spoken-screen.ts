@@ -5,7 +5,9 @@ import { type OpenedRun, findOpenerRun } from "../../../lesson-player/_utils/ope
 import { opensHere } from "../../_utils/opens-here";
 import { type SpokenStep, findSpokenStep } from "./find-spoken-step";
 
-/** Null for a screen of the run's own lesson, undefined for a run the screen can't be answered in. */
+/**
+ * Null for a screen of the run's own lesson, undefined for a run the screen can't be answered in.
+ */
 async function findRunItOpens({
   learner,
   runId,
@@ -32,7 +34,9 @@ async function findRunItOpens({
   return opened && !opened.run.endedAt ? opened : undefined;
 }
 
-/** The screen said aloud, and the run of another lesson it opens. Null when it can't be answered. */
+/**
+ * The screen said aloud, and the run of another lesson it opens. Null when it can't be answered.
+ */
 export async function findSpokenScreen({
   learner,
   runId,

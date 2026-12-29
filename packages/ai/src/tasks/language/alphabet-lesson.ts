@@ -51,7 +51,6 @@ export type PublishedAlphabetLesson = Omit<AlphabetLessonContent, "letters" | "s
   letters: Omit<WrittenLetter, "ipa">[];
 };
 
-/** A word the learner already says, which the lesson teaches them to read. */
 export type ReadingWord = { romanization: string | null; translation: string; word: string };
 
 type AlphabetTaskParams = {
@@ -67,13 +66,10 @@ type AlphabetTaskParams = {
 export type AlphabetLessonInputs = {
   /** The script's whole basic set is taught once this lesson is done. */
   completes: boolean;
-  /** 1 for the course's first reading lesson. */
   lesson: number;
-  /** The words the learner reads at the end of it. */
   reads: string[];
   /** What the lesson teaches, chosen by code, as each card shows it. */
   signs: string[];
-  /** What the lessons before it in the chapter taught. */
   words: ReadingWord[];
 };
 
@@ -93,7 +89,6 @@ ${toBullets(words.map((word) => formatWord(word)))}
   `;
 }
 
-/** Which of the prompt's rules a lesson needs. A fix reads the rules of any later lesson. */
 function selectRules({
   completes = false,
   learnerLanguage,

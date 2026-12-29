@@ -28,7 +28,6 @@ export function toReturningStep({
     : step;
 }
 
-/** Each line's own lesson screen, or null when its content can't be shown any more. */
 async function loadScreens({
   lines,
   seed,

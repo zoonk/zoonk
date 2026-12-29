@@ -34,7 +34,6 @@ export type BlockScreenActions = {
     answer: Answer;
     durationMs: number;
     itemId: string;
-    /** The learner uncovered the line before answering. */
     usedHelp?: boolean;
   }) => Promise<ScreenAnswerOutcome>;
   record: (
@@ -100,7 +99,6 @@ function noDispute() {
   return null;
 }
 
-/** One question of a block, played on a lesson's own screen. */
 export function BlockScreen({
   actions,
   itemId,

@@ -19,6 +19,13 @@ export function normalizeDistractorKey(text: string): string {
   return stripPunctuation(text.normalize("NFC")).toLowerCase().replaceAll(/\s+/gu, " ").trim();
 }
 
+/** Each word of a text, as `normalizeDistractorKey` compares it. */
+export function listWordKeys(text: string): string[] {
+  return segmentWords(text)
+    .map((word) => normalizeDistractorKey(word))
+    .filter(Boolean);
+}
+
 /** "ありがとうございます" is one word to a learner, whatever pieces a segmenter cuts it into. */
 const MAX_WORD_PIECES = 3;
 

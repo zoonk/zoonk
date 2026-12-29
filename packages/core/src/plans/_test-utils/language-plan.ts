@@ -4,7 +4,9 @@ import { mockSession } from "../../_test-utils/mock-session";
 import { createGoalPath } from "../create-goal-plan";
 import { unplannedGoalFixture } from "./plan-library";
 
-/** The plan of a learner starting a language from zero, over situations a course already teaches. */
+/**
+ * The plan of a learner starting a language from zero, over situations a course already teaches.
+ */
 export async function languagePlanFixture({
   aim = "A2",
   courseId,

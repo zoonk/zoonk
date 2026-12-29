@@ -18,7 +18,9 @@ const UNWRITTEN = /[\u0591-\u05C7]|[\u064B-\u0652]|\u0640|\u0670/gu;
 const KATAKANA = /[\p{Script=Katakana}ー]/u;
 const LATIN = /\p{Script=Latin}/u;
 
-/** Another shape of a letter learned as itself: at the end of a word, or carrying a glottal stop. */
+/**
+ * Another shape of a letter learned as itself: at the end of a word, or carrying a glottal stop.
+ */
 const OTHER_SHAPES = new Map([
   ["ך", "כ"],
   ["ם", "מ"],
@@ -61,7 +63,9 @@ function toHangulLetter(char: string): string[] {
 
 const ETHIOPIC_ROW = 8;
 
-/** An Ethiopic sign is a consonant's own shape bent for each vowel, so its row is what's learned. */
+/**
+ * An Ethiopic sign is a consonant's own shape bent for each vowel, so its row is what's learned.
+ */
 function toEthiopicRow(char: string): string {
   return String.fromCodePoint(codeOf(char) - (codeOf(char) % ETHIOPIC_ROW));
 }
@@ -140,7 +144,9 @@ const MARKED_LETTERS: Record<string, string> = {
   "\u309A": "はハ",
 };
 
-/** A mark is shown on a letter: the syllable a chapter's word has it in, or one on a known letter. */
+/**
+ * A mark is shown on a letter: the syllable a chapter's word has it in, or one on a known letter.
+ */
 function showSign({
   known,
   language,
@@ -231,7 +237,9 @@ export type ReadingLessonSigns = {
   /** The script's whole basic set is taught once this lesson is done. */
   completes: boolean;
   signs: ReadingSign[];
-  /** The chapter's words a learner can read with these signs and the ones before, shortest first. */
+  /**
+   * The chapter's words a learner can read with these signs and the ones before, shortest first.
+   */
   words: string[];
 };
 
@@ -247,10 +255,8 @@ export function pickReadingSigns({
   words,
 }: {
   learnerLanguage: string;
-  /** 1 for the course's first reading lesson. */
   lesson: number;
   targetLanguage: string;
-  /** What the cards of the reading lessons before it showed. */
   taught: readonly string[];
   /** The chapter's words, in the order it taught them. */
   words: readonly string[];

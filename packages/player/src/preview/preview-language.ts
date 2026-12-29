@@ -13,7 +13,9 @@ const LANGUAGE_KINDS: readonly ExerciseKind[] = [
   "alphabet",
 ];
 
-/** A word or a letter is read aloud as its screen opens, so its preview has the sound's controls. */
+/**
+ * A word or a letter is read aloud as its screen opens, so its preview has the sound's controls.
+ */
 const READ_ALOUD_KINDS = new Set<ExerciseKind>(["alphabet", "vocabulary"]);
 
 function toChoices(options: { romanization?: string; text: string }[]) {
@@ -25,7 +27,10 @@ function toChoices(options: { romanization?: string; text: string }[]) {
   }));
 }
 
-/** What a choice asks about: a text with its question, a word alone, and a moment to say something in. */
+/**
+ * What a choice asks about: a text with its question, a word alone, and a moment to say something
+ * in.
+ */
 const LANGUAGE_CHOICES = {
   moment: {
     options: toChoices([

@@ -60,7 +60,10 @@ const INDIC = {
 const SOUTHERN = new Set(["Knda", "Mlym", "Taml", "Telu"]);
 const INDIC_SOUTH = { consonants: "ऩऱळऴ", signs: "ॆॊ", vowels: "ऎऒ" };
 
-/** The dot under a letter that writes a borrowed sound ("ज़", "ਸ਼"), in the scripts that use it daily. */
+/**
+ * The dot under a letter that writes a borrowed sound ("ज़", "ਸ਼"), in the scripts that use it
+ * daily.
+ */
 const NUKTA = "़";
 const WITH_NUKTA = new Set(["Deva", "Guru"]);
 

@@ -11,7 +11,9 @@ type BandRef = { courseId: string; level: CourseLevel };
 
 type OldChapter = { chapterId: string; description: string; skillIds: string[]; title: string };
 
-/** The band's chapters from before scenes, in course order, with every skill they or a lesson teach. */
+/**
+ * The band's chapters from before scenes, in course order, with every skill they or a lesson teach.
+ */
 export async function loadOldChapters(
   tx: TransactionClient,
   { courseId, level }: BandRef,
@@ -33,7 +35,6 @@ export async function loadOldChapters(
   return rows;
 }
 
-/** The language plans that follow the course, whatever became of their goal. */
 export async function listCoursePlans(tx: TransactionClient, courseId: string): Promise<string[]> {
   const { rows } = await tx.execute<{ id: string }>(sql`
     SELECT p.id FROM plans p JOIN goals g ON g.id = p.goal_id
@@ -49,7 +50,6 @@ export async function listCoursePlans(tx: TransactionClient, courseId: string): 
   return rows.map((row) => row.id);
 }
 
-/** The topics learners added by name, by plan. */
 export async function loadAddedSkills(
   tx: TransactionClient,
   planIds: readonly string[],
@@ -87,9 +87,9 @@ export type BandRewrite = BandRef & {
 };
 
 /**
- * What writing the band again needs, or null once none of its chapters is old. It's asked for whole,
- * with the topics learners added by name, and told only the titles of chapters that stay: naming the
- * old ones would teach the new outline to avoid what it's there to teach.
+ * What writing the band again needs, or null once none of its chapters is old. It's asked for
+ * whole, with the topics learners added by name, and told only the titles of chapters that stay:
+ * naming the old ones would teach the new outline to avoid what it's there to teach.
  */
 export async function loadBandRewrite({ courseId, level }: BandRef): Promise<BandRewrite | null> {
   const [context, old, course, planIds, stored] = await Promise.all([

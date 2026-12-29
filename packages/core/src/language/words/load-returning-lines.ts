@@ -9,7 +9,8 @@ import { CAPSULE_LEDGER_KIND } from "../../milestones/award-milestones";
 import { fillBlankSentence } from "../../player/contracts/check-answer";
 import { filterSkippedSteps } from "../activities/language-activities";
 import { loadSkippedActivities } from "../activities/skipped-activities";
-import { createWordFinder, isLineToWrite, toLineKey } from "./line-recall";
+import { createWordFinder, toLineKey } from "./find-words";
+import { isLineToWrite } from "./line-recall";
 import { type LineForm, type ReturningLine } from "./pick-returning-lines";
 
 const MAX_SAID = 6;

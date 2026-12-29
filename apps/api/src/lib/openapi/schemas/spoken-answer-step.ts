@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { serializedStepSchema, wordBankOptionSchema } from "./language-exercise";
 
-/** What a spoken screen adds to its content: the ways to answer it. */
 export const spokenAnswerShape = {
   fromMemory: z
     .object({

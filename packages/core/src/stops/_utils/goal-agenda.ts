@@ -121,8 +121,8 @@ type PathAgenda =
 
 /**
  * What's under way goes on first, except that a learner who asked for an easier round has just said
- * the open lesson is too hard, so the round comes before it; otherwise the mock the learner dated, then the day's
- * mistakes, then its Review once it's due, before the rest.
+ * the open lesson is too hard, so the round comes before it; otherwise the mock the learner dated,
+ * then the day's mistakes, then its Review once it's due, before the rest.
  */
 function pickNextKey({
   datedMock,

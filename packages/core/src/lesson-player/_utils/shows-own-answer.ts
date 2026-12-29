@@ -10,7 +10,6 @@ type ExerciseText = {
   word: ExerciseResources["lessonWords"][number] | null;
 };
 
-/** Whether a screen would show what it asks for, so it can't be played. */
 export function showsOwnAnswer({ kind, sameLanguage, sentence, word }: ExerciseText): boolean {
   const namesItself = word
     ? definitionNamesWord({ definition: word.translation, word: word.word })

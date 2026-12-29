@@ -3,7 +3,9 @@ import { z } from "zod";
 
 /* oxlint-disable eslint/sort-keys -- Structured output follows schema property order: words come before the sentences that use them, the tip before its practice and pattern, and the description after everything it describes. */
 
-/** Where code picks the wrong options, the writer only names the shown ones that would be right too. */
+/**
+ * Where code picks the wrong options, the writer only names the shown ones that would be right too.
+ */
 export const alsoRight = z.array(z.string());
 
 export const wordSchema = z.object({
@@ -112,9 +114,12 @@ export const replySchema = sentenceSchema.omit({
 
 export const turnSchema = z.object({ them: theirLineSchema, cue: z.string(), reply: replySchema });
 
+/** A thread is read again above each reply, so a chat stays short enough for a phone. */
+export const MAX_CHAT_TURNS = 3;
+
 export const conversationSchema = z.object({
   partner: z.string(),
-  turns: z.array(turnSchema).min(1).max(3),
+  turns: z.array(turnSchema).min(1).max(MAX_CHAT_TURNS),
 });
 
 export const writingSchema = z.object({
@@ -135,7 +140,10 @@ export const rewriteSchema = z.object({
 /** A line the chapter leaves the learner with, and what they say it for. */
 export const keyLineSchema = z.object({ line: z.string(), use: z.string() });
 
-/** Who the lines are about, each null when no line uses the name, and what else the lines write them as. */
+/**
+ * Who the lines are about, each null when no line uses the name, and what else the lines write them
+ * as.
+ */
 export const namesSchema = z.object({
   learner: z.string().nullable(),
   other: z.string().nullable(),
@@ -158,7 +166,6 @@ export const lessonSchema = z.object({
   /** A scene's other half, where what went wrong gets solved. */
   secondConversation: conversationSchema.nullable().optional(),
   writing: writingSchema.nullable(),
-  /** The line of the lesson most worth saying from memory at its end. */
   keyLine: z.string().optional(),
   /** What a scene, which has no words of its own, leaves the learner with. */
   keyLines: z.array(keyLineSchema).optional(),

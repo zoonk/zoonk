@@ -4,12 +4,12 @@ import { capitalizeFirst, splitEdgePunctuation, trimPunctuation } from "@zoonk/u
 import { uniqueBy } from "@zoonk/utils/unique-by";
 import { isSameText } from "./grammar-tip";
 import { type Wording, joinCardWords } from "./join-card-words";
+import { listChatTurns } from "./lesson-chats";
 import {
   NOTE,
   type WordingParams,
   hasMeaning,
   hasOneWording,
-  listChatTurns,
   listMeanings,
 } from "./phrase-meanings";
 import { splitPhrases } from "./shown-forms";
@@ -18,7 +18,9 @@ type Conversation = LanguageLessonContent["conversation"];
 
 const QUESTION = /[?？؟]/u;
 
-/** The same for "Bye, Marko" and "Marko, bye", never for a question and the line that repeats it. */
+/**
+ * The same for "Bye, Marko" and "Marko, bye", never for a question and the line that repeats it.
+ */
 function toLineKey(text: string): string {
   return [...splitPhrases(text).toSorted(), QUESTION.test(text) ? "?" : ""].join("|");
 }
@@ -203,7 +205,9 @@ function readRespellings({ respelling, text }: { respelling: string; text: strin
     : [];
 }
 
-/** "Ich" is spelled the same in "ich heiße" and "ich verstehe nicht", as the first card spelled it. */
+/**
+ * "Ich" is spelled the same in "ich heiße" and "ich verstehe nicht", as the first card spelled it.
+ */
 function rewordPronunciations({ content, place }: WordingParams): LanguageLessonContent["words"] {
   const shown = new Map<string, string>();
 

@@ -2,7 +2,6 @@ import { type CourseLevel } from "@zoonk/db";
 import { normalizeString } from "@zoonk/utils/string";
 import { usesAny } from "./words";
 
-/** A chapter of a language course, or a skill of its graph: one situation. */
 export type Situation = {
   /** Absent from a graph's skill, whose lessons aren't named yet. */
   lessonTexts?: string[];
@@ -19,7 +18,6 @@ const BEGINNER_SIZE = { max: 6, min: 3 };
 const LATER_SIZE = { max: 8, min: 4 };
 const NEWCOMER_SITUATIONS = 3;
 
-/** Words that make a title about the language itself, in the languages the cases read. */
 const FORM_TERMS = [
   "accusative",
   "alphabet*",
@@ -125,9 +123,9 @@ function checkOpening(beginner: readonly Situation[]): SituationCheck[] {
 }
 
 /**
- * What code can tell of a language course's shape: every situation is something people do, in a size
- * a learner gets through, and a course from zero opens on a first meeting. `opens` is false when
- * another call already wrote that meeting.
+ * What code can tell of a language course's shape: every situation is something people do, in a
+ * size a learner gets through, and a course from zero opens on a first meeting. `opens` is false
+ * when another call already wrote that meeting.
  */
 export function checkSituations({
   opens = true,

@@ -1,11 +1,11 @@
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import { uniqueBy } from "@zoonk/utils/unique-by";
+import { listChatTurns } from "./lesson-chats";
 import {
   NOTE,
   type WordingParams,
   hasMeaning,
   hasOneWording,
-  listChatTurns,
   listMeanings,
   toTokens,
 } from "./phrase-meanings";
@@ -13,7 +13,10 @@ import { listNames, splitPhrases } from "./shown-forms";
 
 type Phrase = { run: string[]; text: string; translation: string };
 
-/** The phrases a line has whole, the longest first, so "thanks" isn't read apart from "fine, thanks". */
+/**
+ * The phrases a line has whole, the longest first, so "thanks" isn't read apart from "fine,
+ * thanks".
+ */
 function listPhrasesIn({ line, phrases }: { line: string; phrases: readonly Phrase[] }): Phrase[] {
   const tokens = toTokens(line);
 
@@ -31,7 +34,9 @@ function listPhrasesIn({ line, phrases }: { line: string; phrases: readonly Phra
 }
 
 type TranslatedLine = {
-  /** The other person says more than what was taught, so a phrase counts only where it stands alone. */
+  /**
+   * The other person says more than what was taught, so a phrase counts only where it stands alone.
+   */
   apart: boolean;
   text: string;
   translation: string;
@@ -57,7 +62,10 @@ function standsApart({ line, phrase }: { line: string; phrase: string }): boolea
   return splitPhrases(phrase).every((part) => parts.includes(part));
 }
 
-/** Lines whose translation gives a taught phrase another meaning than its card, for the writer to settle. */
+/**
+ * Lines whose translation gives a taught phrase another meaning than its card, for the writer to
+ * settle.
+ */
 export function listWordingProblems({ content, place }: WordingParams): string[] {
   if (!hasOneWording(place)) {
     return [];

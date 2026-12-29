@@ -82,7 +82,9 @@ const checkpointSchema = z.object({
   written: z.literal(true).optional(),
 });
 
-/** A lesson's own screen, whole, so a block already open keeps it when its lesson is written again. */
+/**
+ * A lesson's own screen, whole, so a block already open keeps it when its lesson is written again.
+ */
 const screenLessonSchema = z.custom<MistakeLessonReplay>(
   (value) => isJsonObject(value) && typeof value.lessonId === "string" && isJsonObject(value.step),
 );
@@ -123,7 +125,10 @@ const blockPayloadSchema = z.object({
   /** The goal's one Review of its local day: mistakes first, then the claims to confirm, then the skills due. */
   daily: z.literal(true).optional(),
   drills: z.array(drillSchema).default([]),
-  /** The easy round the learner asked for (`PlanSettings.easyRound`): one block each, done or skipped. */
+  /**
+   * The easy round the learner asked for (`PlanSettings.easyRound`): one block each, done or
+   * skipped.
+   */
   easyRoundId: z.string().optional(),
   /** Extra study earns capped Brain Power. */
   extra: z.boolean().default(false),

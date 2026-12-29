@@ -15,7 +15,7 @@ export function isSameText(text: string, other: string): boolean {
   return normalizeDistractorKey(text) === normalizeDistractorKey(other);
 }
 
-function isLetterAt(text: string, index: number): boolean {
+export function isLetterAt(text: string, index: number): boolean {
   const char = text[index];
   return char !== undefined && LETTER.test(char);
 }

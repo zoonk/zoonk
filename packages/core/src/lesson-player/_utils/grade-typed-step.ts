@@ -23,7 +23,6 @@ type TypedContent = Extract<PlayableLibraryStep, { kind: "typedAnswer" }>["conte
 
 type TypedAnswer = { answer: string; content: TypedContent; lesson: LessonLanguage };
 
-/** Every word and line the screen's lesson teaches. */
 async function findTaughtForms(stepId: string): Promise<string[]> {
   const step = await db.query.steps.findFirst({
     columns: {},
@@ -182,7 +181,9 @@ export async function gradeTypedStep(input: OpenAnswerGrade): Promise<LessonAnsw
   return toTypedVerdict({ ...typed, grade });
 }
 
-/** The verdict code or a model already gives the same written answer, for this learner or another. */
+/**
+ * The verdict code or a model already gives the same written answer, for this learner or another.
+ */
 export async function findSharedVerdict(
   input: Pick<OpenAnswerGrade, "answer" | "lesson" | "step">,
 ): Promise<LessonAnswerVerdict | null> {

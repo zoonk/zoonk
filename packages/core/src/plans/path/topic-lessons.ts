@@ -31,7 +31,9 @@ function compareCourseOrder(a: PlannerLesson, b: PlannerLesson): number {
   );
 }
 
-/** Cutting a chapter's last lesson or two would leave its scene out, so only a longer one is cut. */
+/**
+ * Cutting a chapter's last lesson or two would leave its scene out, so only a longer one is cut.
+ */
 function countKept({ lessons, written }: { lessons: number; written: number }): number {
   return written <= lessons + SPARE_LESSONS ? Math.max(lessons, written) : lessons;
 }

@@ -10,7 +10,6 @@ import { meetsNewScript } from "./knows-script";
 export type ReadingLink = {
   canDo: string | null;
   lessonId: string;
-  /** Whether the plan still has reading lessons to do. */
   pending: boolean;
   title: string;
 };

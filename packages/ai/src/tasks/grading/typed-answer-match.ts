@@ -2,7 +2,7 @@ import { toGraphemes } from "@zoonk/utils/graphemes";
 import { groupingMark, joinDigitGroups } from "@zoonk/utils/localized-number";
 import { inReadingScript } from "@zoonk/utils/reading-script";
 import { isRoundedAnswer } from "@zoonk/utils/rounded-answer";
-import { NO_SPACE_SCRIPT, removeAccents } from "@zoonk/utils/string";
+import { joinUnspacedWords, removeAccents } from "@zoonk/utils/string";
 
 const APOSTROPHES = /[’‘`´]/gu;
 const MINUS_SIGN = /\u2212/gu;
@@ -267,12 +267,6 @@ function toCaseKeys(text: string, locales: readonly string[] = CASE_LOCALES): st
   return locales.map((locale) => toTypedAnswerKey(text, locale));
 }
 
-/** A beginner's Japanese or Chinese line has spaces between its words, which nobody types. */
-const NO_SPACE_GAP = new RegExp(
-  String.raw`(?<=${NO_SPACE_SCRIPT.source})\s+(?=${NO_SPACE_SCRIPT.source})`,
-  "gu",
-);
-
 const CYRILLIC_LETTER = /\p{Script=Cyrillic}/u;
 
 /**
@@ -333,7 +327,7 @@ export function matchTypedAnswer({
 
   const readKeys = (text: string, locales?: readonly string[]) =>
     toCaseKeys(
-      joinDigitGroups({ mark, text: separateListedNumbers(text.replaceAll(NO_SPACE_GAP, "")) }),
+      joinDigitGroups({ mark, text: separateListedNumbers(joinUnspacedWords(text)) }),
       locales,
     );
 

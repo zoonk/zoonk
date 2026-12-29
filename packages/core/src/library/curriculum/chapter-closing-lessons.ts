@@ -52,7 +52,9 @@ async function saveClosingLesson({
   return saved.lesson.id;
 }
 
-/** The scene practices everything its chapter taught, so an answer in it counts for those skills. */
+/**
+ * The scene practices everything its chapter taught, so an answer in it counts for those skills.
+ */
 async function listTaughtSkillIds(lessonIds: readonly string[]): Promise<string[]> {
   const rows = await db.query.lessonSkills.findMany({
     columns: { skillId: true },

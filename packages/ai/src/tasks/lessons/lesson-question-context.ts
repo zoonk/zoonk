@@ -111,7 +111,8 @@ export type PlanScopeContext = {
   challenges: { link: TutorLink | null }[];
   /**
    * Only on a language goal: the chapters the learner can move, by title. `ahead` has lessons to
-   * do, in path order; `easier` comes from below the level they started at; `leftOut` they took out.
+   * do, in path order; `easier` comes from below the level they started at; `leftOut` they took
+   * out.
    */
   chapters?: { ahead: string[]; easier: string[]; leftOut: string[] };
   /** Null when the plan isn't built from a course. */

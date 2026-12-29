@@ -4,6 +4,7 @@ import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-le
 import { toStoredGrammarTip } from "@zoonk/core/library/language/_utils/grammar-tip";
 import { buildLessonChats } from "@zoonk/core/library/language/_utils/language-lesson-activities";
 import { replyBank } from "@zoonk/core/library/language/_utils/language-review-screens";
+import { type ChatName } from "@zoonk/core/library/language/_utils/lesson-chats";
 import { cleanWrittenLanguageLesson } from "@zoonk/core/library/language/write-language-lesson-content";
 import { type Html, html } from "./html";
 import { type CaseHeader, type OutputRenderer, type Section } from "./output-renderer";
@@ -164,7 +165,7 @@ function conversation({
   targetLanguage,
 }: {
   lesson: Lesson;
-  name: "answer" | "conversation" | "secondConversation";
+  name: ChatName;
   targetLanguage: string;
 }): Html {
   const { content, issues } = buildLessonChats({ content: lesson, targetLanguage })[name];

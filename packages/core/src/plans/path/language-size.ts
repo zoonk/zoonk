@@ -77,10 +77,10 @@ function listLeftOut({
 }
 
 /**
- * A situation teaches what its skill graph says it takes, up to a size a learner gets through before
- * the next one: a graph written before that size could give one 25 lessons. A level's guided hours
- * never stretch it, since they count practice, reviews and calls too. A topic a course outlines is
- * its chapter, which stays whole.
+ * A situation teaches what its skill graph says it takes, up to a size a learner gets through
+ * before the next one: a graph written before that size could give one 25 lessons. A level's guided
+ * hours never stretch it, since they count practice, reviews and calls too. A topic a course
+ * outlines is its chapter, which stays whole.
  */
 function capSituations({
   graph,

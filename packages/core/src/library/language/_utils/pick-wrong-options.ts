@@ -15,13 +15,15 @@ import {
   trimPunctuation,
 } from "@zoonk/utils/string";
 import { uniqueBy } from "@zoonk/utils/unique-by";
+import { createWordFinder } from "../../../language/words/find-words";
+import { fillBlankSentence } from "../../../player/contracts/check-answer";
 import { isSameText } from "./grammar-tip";
 import { listChatLines } from "./language-lesson-activities";
 import { type LessonScreen, orderLessonScreens } from "./lesson-order";
 import { type ChapterForms, listNames } from "./shown-forms";
+import { startAt } from "./start-at";
 import { isSameStem } from "./word-uses";
 
-const BLANK = "[BLANK]";
 const MAX_WRONG_OPTIONS = 3;
 const MAX_EXTRA_TILES = 3;
 
@@ -59,12 +61,6 @@ function toLearnerTiles(text: string): string[] {
     .filter(Boolean);
 }
 
-/** Starts each screen's search at another shown word, so its extra tiles aren't the same every time. */
-function startAt<TItem>(items: readonly TItem[], index: number): TItem[] {
-  const start = items.length > 0 ? index % items.length : 0;
-  return [...items.slice(start), ...items.slice(0, start)];
-}
-
 function pickTiles({
   alsoRight = [],
   answer,
@@ -92,9 +88,16 @@ function pickTiles({
     .slice(0, MAX_EXTRA_TILES);
 }
 
-function isPartOf(phrase: string, whole: string): boolean {
-  const [part, line] = [phrase, whole].map((text) => ` ${normalizeDistractorKey(text)} `);
-  return Boolean(part && line?.includes(part));
+function holds({
+  language,
+  line,
+  phrase,
+}: {
+  language: string;
+  line: string;
+  phrase: string;
+}): boolean {
+  return createWordFinder({ language, words: [{ text: phrase }] })(line).length > 0;
 }
 
 function pickPhrases({
@@ -139,11 +142,11 @@ function pickBlankOptions({
   const candidates = [...answers, ...marks, ...phrases, ...pieces].filter(
     (text) =>
       toTiles(text).length === length &&
-      !right.some((line) => isSameText(line, item.template.replace(BLANK, text))),
+      !right.some((line) => isSameText(line, fillBlankSentence(item.template, [text]))),
   );
 
   // A blank that opens the sentence has a capital, which would point at the answer on its own.
-  const opens = item.template.startsWith(BLANK);
+  const opens = item.template.startsWith("[BLANK]");
 
   return pickPhrases({ ...item, candidates }).map((text) => (opens ? capitalizeFirst(text) : text));
 }
@@ -216,9 +219,9 @@ function listScreensBefore({
 }
 
 /**
- * Every wrong option and extra tile of a beginner's lesson, picked from what earlier screens and the
- * chapter's earlier lessons have shown, so no tile is a word they haven't met yet. A screen has fewer
- * when fewer fit.
+ * Every wrong option and extra tile of a beginner's lesson, picked from what earlier screens and
+ * the chapter's earlier lessons have shown, so no tile is a word they haven't met yet. A screen has
+ * fewer when fewer fit.
  */
 function withPickedOptions({
   content,
@@ -275,7 +278,9 @@ function withPickedOptions({
       distractors: pickPhrases({
         ...moment,
         candidates: [...phrases, ...chapterWords].filter(
-          (word) => !isPartOf(word, moment.answer) && !isPartOf(moment.answer, word),
+          (word) =>
+            !holds({ language: targetLanguage, line: moment.answer, phrase: word }) &&
+            !holds({ language: targetLanguage, line: word, phrase: moment.answer }),
         ),
       }),
     })),
@@ -302,7 +307,10 @@ function withPickedOptions({
   };
 }
 
-/** The wrong choices beside a word, where a question asks for it: the lesson's other words, then its chapter's. */
+/**
+ * The wrong choices beside a word, where a question asks for it: the lesson's other words, then its
+ * chapter's.
+ */
 function withPickedChoices({
   chapterWords = [],
   content,
@@ -321,7 +329,10 @@ function withPickedChoices({
   };
 }
 
-/** Every wrong option code picks at a lesson's stage: above a beginner's, only the ones beside a word. */
+/**
+ * Every wrong option code picks at a lesson's stage: above a beginner's, only the ones beside a
+ * word.
+ */
 export function withWrongOptions({
   content,
   place,

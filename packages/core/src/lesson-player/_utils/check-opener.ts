@@ -17,7 +17,6 @@ import { toReturningAnswer } from "./returning-answer";
 import { getStepQuestion } from "./step-question";
 import { toStoredAnswer } from "./stored-answer";
 
-/** Checks an opener: it's recorded outside both lessons, so neither one's result changes. */
 export async function checkOpener({
   input,
   learner,

@@ -1,7 +1,9 @@
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import { isSameText } from "./grammar-tip";
 
-/** The one-turn chat a lesson practices a word with, asked and answered again in its conversation. */
+/**
+ * The one-turn chat a lesson practices a word with, asked and answered again in its conversation.
+ */
 export function listRepeatedTurnProblems(content: LanguageLessonContent): string[] {
   const [first] = content.answer?.turns ?? [];
 

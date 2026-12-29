@@ -65,7 +65,10 @@ export function placeReview({
   };
 }
 
-/** The round the learner asked for when lessons felt too hard, before any other stop until it's over. */
+/**
+ * The round the learner asked for when lessons felt too hard, before any other stop until it's
+ * over.
+ */
 async function loadEasyRound({
   client,
   facts,
@@ -94,8 +97,9 @@ async function loadEasyRound({
 }
 
 /**
- * The goal's one Review of its local day, or in its place the round they asked for. Before it's claimed it's worked out from what's due; once
- * started it reads from its block for the rest of the day, and a skipped one is gone.
+ * The goal's one Review of its local day, or in its place the round they asked for. Before it's
+ * claimed it's worked out from what's due; once started it reads from its block for the rest of the
+ * day, and a skipped one is gone.
  */
 export async function loadDayReview({
   client,

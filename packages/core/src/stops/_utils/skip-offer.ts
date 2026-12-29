@@ -17,7 +17,10 @@ const LONG_TASK_BLOCKS: Record<LongTaskKind, StudySessionBlock["kind"]> = {
   test: "practice",
 };
 
-/** A long task, a lesson that came back and an easy round aren't on the path, so a block remembers their skip. */
+/**
+ * A long task, a lesson that came back and an easy round aren't on the path, so a block remembers
+ * their skip.
+ */
 export function toSkipOffer(
   target: Extract<StopTarget, { kind: "easyRound" | "longTask" | "returning" }>,
 ): SkipOffer {

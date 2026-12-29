@@ -21,10 +21,10 @@ function dropReturn({ position, queue }: LessonPlayerState, stepId: string): str
 
 /**
  * The server's answer to "I said it right" on the take a screen shows. A disputed take counts
- * neither way, as a take that wasn't checked: its first verdict, its miss, the streak it broke and its
- * return at the end go.
- * An answer that lands after the learner left that verdict arrives dismissed (`dropLeftTake`), even
- * once they came back to it; "I said it right" tapped again on the revisited verdict starts fresh.
+ * neither way, as a take that wasn't checked: its first verdict, its miss, the streak it broke and
+ * its return at the end go. An answer that lands after the learner left that verdict arrives
+ * dismissed (`dropLeftTake`), even once they came back to it; "I said it right" tapped again on the
+ * revisited verdict starts fresh.
  */
 export function changeDispute(
   state: LessonPlayerState,

@@ -10,7 +10,10 @@ const CLOSING = new Set<StepKind>(["spokenAnswer", "typedAnswer", "summary"]);
 
 type PublishedStep = { content: unknown; id: string; kind: StepKind };
 
-/** The table goes right after the tip, the conversation where the old one was or before the lesson's end. */
+/**
+ * The table goes right after the tip, the conversation where the old one was or before the lesson's
+ * end.
+ */
 function findSlots({
   kept,
   steps,

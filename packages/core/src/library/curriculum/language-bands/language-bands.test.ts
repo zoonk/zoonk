@@ -103,7 +103,6 @@ async function oldCourse() {
   return { chapters, course, learner, skills };
 }
 
-/** The titles of what a plan still has to do, in order. */
 async function readAhead(planId: string): Promise<string[]> {
   const items = await db.query.planItems.findMany({
     columns: { titleSnapshot: true },

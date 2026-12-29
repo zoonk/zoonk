@@ -4,19 +4,17 @@ import {
   readStageRules,
 } from "@zoonk/ai/tasks/language/language-lesson-stage";
 import { isSameLanguage } from "@zoonk/utils/languages";
-import { segmentLearnerWords, segmentWords } from "@zoonk/utils/string";
+import { segmentLearnerWords } from "@zoonk/utils/string";
 import { isSameText } from "./grammar-tip";
+import { type ChatName } from "./lesson-chats";
 import { listEnding } from "./lesson-ending";
 import { withRepeats } from "./lesson-repeats";
 import { listNames } from "./shown-forms";
-import { countBeginnerTiles } from "./tile-romanizations";
+import { countBeginnerTiles, countTiles } from "./tile-romanizations";
 import { usesWord } from "./word-uses";
 
 type Sentence = LanguageLessonContent["sentences"][number];
 
-export type ChatName = "answer" | "conversation" | "secondConversation";
-
-/** One screen of a lesson, by what the learner does on it. */
 export type LessonScreen =
   | { kind: "blank" | "moment" | "rewrite"; index: number }
   | { kind: "build" | "hear"; line: Sentence }
@@ -25,7 +23,6 @@ export type LessonScreen =
   | { inView: boolean; kind: "say"; line: Sentence }
   | { kind: "text" | "tip" | "write" };
 
-/** The chats a lesson can show, each reply with the line it sends. */
 type LessonChats = Partial<Record<ChatName, readonly Sentence[]>>;
 
 type OrderInput = {
@@ -38,10 +35,6 @@ type OrderInput = {
 const FIRST_USES = ["build", "hear", "answer"] as const;
 
 type FirstUse = (typeof FIRST_USES)[number];
-
-function countTiles(line: string): number {
-  return segmentWords(line).length;
-}
 
 function canHear(line: Sentence): boolean {
   return segmentLearnerWords(line.translation).length > 1;
@@ -262,7 +255,7 @@ class LessonOrder {
   }
 
   private canSay(line: Sentence): boolean {
-    const words = segmentWords(line.sentence).length;
+    const words = countTiles(line.sentence);
     return words > 1 && words <= this.rules.maxSaidWords;
   }
 

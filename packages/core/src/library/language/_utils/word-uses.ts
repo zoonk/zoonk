@@ -1,5 +1,5 @@
-import { normalizeDistractorKey } from "@zoonk/utils/distractors";
-import { NO_SPACE_SCRIPT, segmentWords } from "@zoonk/utils/string";
+import { listWordKeys, normalizeDistractorKey } from "@zoonk/utils/distractors";
+import { NO_SPACE_SCRIPT } from "@zoonk/utils/string";
 
 const SHARED_STEM = 4;
 /** How much of a phrase has to be there: "make up your mind" is in "I made up my mind". */
@@ -11,12 +11,6 @@ const ARTICLES = new Set(
     " ",
   ),
 );
-
-function toKeys(text: string): string[] {
-  return segmentWords(text)
-    .map((part) => normalizeDistractorKey(part))
-    .filter(Boolean);
-}
 
 /** Two forms of one word ("heiße" and "heißen"). */
 export function isSameStem(one: string, other: string): boolean {
@@ -70,8 +64,8 @@ export function usesWord({
     }
   }
 
-  const keys = toKeys(said);
-  const parts = toKeys(taught);
+  const keys = listWordKeys(said);
+  const parts = listWordKeys(taught);
 
   const words = parts.filter(
     (part, index) => parts.length === 1 || index > 0 || !ARTICLES.has(part),

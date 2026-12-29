@@ -5,6 +5,7 @@ import {
 import { repairPlainText } from "@zoonk/ai/tasks/language/learner-text";
 import { normalizeDistractorKey, sanitizeDistractors } from "@zoonk/utils/distractors";
 import { uniqueBy } from "@zoonk/utils/unique-by";
+import { fillBlankSentence } from "../../../player/contracts/check-answer";
 import {
   cleanKeyLines,
   cleanMoments,
@@ -26,8 +27,6 @@ import {
 import { MAX_TIP_STEPS } from "./grammar-tip";
 import { cleanMarks } from "./tip-marks";
 import { readingKey } from "./word-reading";
-
-const BLANK = "[BLANK]";
 
 type CleanLessonInput = {
   content: LanguageLessonContent;
@@ -153,11 +152,11 @@ function cleanPractice({
       romanization: cleanRomanization({
         language: targetLanguage,
         romanization: item.romanization ?? null,
-        text: cleanText(item.template).replace(BLANK, cleanText(item.answer)),
+        text: fillBlankSentence(cleanText(item.template), [cleanText(item.answer)]),
       }),
       template: cleanText(item.template),
     }))
-    .filter((item) => item.answer && item.feedback && item.template.split(BLANK).length === 2);
+    .filter((item) => item.answer && item.feedback && item.template.split("[BLANK]").length === 2);
 }
 
 function cleanPatternTable(

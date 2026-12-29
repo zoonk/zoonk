@@ -33,7 +33,10 @@ import { type SpokenStep } from "./find-spoken-step";
  * exactly as it would have when it was graded, even after the step changes.
  */
 export const spokenLessonAnswerSchema = z.object({
-  /** The lesson an opener came back in, and when its run started; absent for the lesson's own screen. */
+  /**
+   * The lesson an opener came back in, and when its run started; absent for the lesson's own
+   * screen.
+   */
   broughtBackBy: z.object({ lessonId: z.string(), runStartedAt: z.iso.datetime() }).optional(),
   durationMs: z.number(),
   explanation: z.string().nullable(),
@@ -57,7 +60,9 @@ export const spokenLessonAnswerSchema = z.object({
   studySessionId: z.string().nullable(),
   timeZone: z.string(),
   transcript: z.string(),
-  /** Whether the learner uncovered the line before saying it. Absent for a line that was in view. */
+  /**
+   * Whether the learner uncovered the line before saying it. Absent for a line that was in view.
+   */
   usedHelp: z.boolean().optional(),
   wordsToPractice: z.array(z.string()),
 });

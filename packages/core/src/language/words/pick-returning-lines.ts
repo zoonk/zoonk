@@ -7,12 +7,10 @@ export type LineForm = "blank" | "build" | "choose" | "hear" | "reply" | "say" |
 
 export type ReturningLine = {
   form: LineForm;
-  /** How many words the learner arranges, says or writes. */
   size: number;
   stepId: string;
   /** Its words alone, so two screens that only punctuate it differently ask one line. */
   text: string;
-  /** The learned words it holds. */
   wordIds: ReadonlySet<string>;
 };
 
@@ -143,7 +141,10 @@ export function pickReturningLines({
   count: number;
   lines: readonly ReturningLine[];
   seed: string;
-  /** How many screens may bring a word back, each in another form. Another word's line can hold it too. */
+  /**
+   * How many screens may bring a word back, each in another form. Another word's line can hold it
+   * too.
+   */
   timesEach?: number;
   words: readonly ReturningWord[];
 }): ReturningLine[] {

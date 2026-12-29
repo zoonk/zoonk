@@ -36,7 +36,9 @@ import { type SilentRow, listLessonSilentAudio } from "./silent-audio";
 
 type Analytics = Parameters<typeof generateLanguageLesson>[0]["analytics"];
 
-/** On its own or in a chat: a first lesson's one line can be enough beside what its chat asks for. */
+/**
+ * On its own or in a chat: a first lesson's one line can be enough beside what its chat asks for.
+ */
 const MIN_LINES = 2;
 
 export type LanguageLessonDraft = {

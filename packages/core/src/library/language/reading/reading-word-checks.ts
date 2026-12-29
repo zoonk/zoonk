@@ -1,6 +1,7 @@
 import { type AlphabetLessonInputs } from "@zoonk/ai/tasks/language/alphabet-lesson";
 import { uniqueBy } from "@zoonk/utils/unique-by";
 import { type MultipleChoiceStepContent } from "../../steps/contract/language-exercises";
+import { startAt } from "../_utils/start-at";
 
 const MAX_WORDS_TO_READ = 4;
 const MAX_WRONG_WORDS = 2;
@@ -22,8 +23,7 @@ export function buildReadingWordChecks({
     .slice(0, MAX_WORDS_TO_READ)
     .flatMap((read, index) => {
       const others = known.filter(({ word }) => word !== read.word);
-      const start = others.length > 0 ? index % others.length : 0;
-      const wrong = [...others.slice(start), ...others.slice(0, start)].slice(0, MAX_WRONG_WORDS);
+      const wrong = startAt(others, index).slice(0, MAX_WRONG_WORDS);
 
       return wrong.length > 0
         ? [

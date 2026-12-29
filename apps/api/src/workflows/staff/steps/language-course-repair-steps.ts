@@ -34,7 +34,6 @@ function groupByCourse(bands: readonly { courseId: string; level: CourseLevel }[
   }));
 }
 
-/** The bands learners are on, then the rest, each course's together so its bands go in turn. */
 export async function listBandsToRewriteStep(): Promise<CourseBands[]> {
   "use step";
 

@@ -42,7 +42,9 @@ function freshReader(): string {
 
 const { letters } = CYRILLIC;
 
-/** The course's first reading lesson, written and waiting to be published by the run that holds it. */
+/**
+ * The course's first reading lesson, written and waiting to be published by the run that holds it.
+ */
 export async function writtenCyrillic() {
   const workflowRunId = randomUUID();
 

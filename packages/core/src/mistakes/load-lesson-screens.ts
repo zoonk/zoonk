@@ -9,7 +9,9 @@ export type LessonScreen = {
   skillId: string | null;
 };
 
-/** Lessons' screens to play outside them, by their id. One that can't be shown any more is missing. */
+/**
+ * Lessons' screens to play outside them, by their id. One that can't be shown any more is missing.
+ */
 export async function loadLessonScreens({
   metBefore,
   stepIds,

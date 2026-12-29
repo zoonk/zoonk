@@ -13,7 +13,6 @@ export type StudyBlockDetail = Extract<StudyBlockResult, { status: "ready" }>["d
 
 export type StudyQuestion = StudyBlockDetail["questions"][number];
 
-/** Draws the lesson screen that takes a question's place. */
 export type BlockScreenRenderer = (props: {
   itemId: string;
   /** Its verdict is in, so the question's segment takes its color. */

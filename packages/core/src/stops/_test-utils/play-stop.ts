@@ -38,7 +38,10 @@ export async function startedStop({ goalId, stopKey }: { goalId: string; stopKey
   return { ...result, next: expectStudy(result.next) };
 }
 
-/** Starts the goal's next stop when it's played as a block of questions, and reads the block it made. */
+/**
+ * Starts the goal's next stop when it's played as a block of questions, and reads the block it
+ * made.
+ */
 export async function openedNextBlock(goalId: string) {
   const { nextKey, review } = await readNext(goalId);
   const { opening } = await startedStop({ goalId, stopKey: nextKey ?? "" });

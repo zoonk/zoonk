@@ -36,7 +36,6 @@ export type LanguageLessonInputs = {
   chapterWording?: ShownWording[];
   /** The new words of the lesson just before it in the chapter, which this one brings back. */
   lastWords?: string[];
-  /** The lesson that closes its chapter: its whole situation, with nothing new. */
   scene?: boolean;
   /** What the other person said in the chapter's earlier lessons. The learner never built these. */
   theirLines?: string[];

@@ -111,7 +111,10 @@ export type AnswerAreaProps = {
   onRemove: (index: number) => void;
   placedWords: PlacedWord[];
   result?: StepResult;
-  /** Whether the bank's tiles have a reading under their word, so the row is as tall before the first. */
+  /**
+   * Whether the bank's tiles have a reading under their word, so the row is as tall before the
+   * first.
+   */
   romanized: boolean;
 };
 

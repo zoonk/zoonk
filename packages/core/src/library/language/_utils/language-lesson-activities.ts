@@ -2,6 +2,7 @@ import {
   type LanguageLessonActivities,
   type LanguageLessonContent,
 } from "@zoonk/ai/tasks/language/language-lesson";
+import { MAX_CHAT_TURNS } from "@zoonk/ai/tasks/language/language-lesson-parts";
 import { writesNumberInDigits } from "@zoonk/ai/tasks/language/language-lesson-rules";
 import { findLessonTextProblems } from "@zoonk/ai/tasks/language/learner-text";
 import { normalizeDistractorKey } from "@zoonk/utils/distractors";
@@ -10,7 +11,7 @@ import { type ActivityStepContent } from "../../activities/activity-templates";
 import { validateActivity } from "../../activities/validate-activity";
 import { type StepContentByKind } from "../../steps/contract/step-contract";
 import { isSameText } from "./grammar-tip";
-import { type ChatName } from "./lesson-order";
+import { CHAT_NAMES, type ChatName } from "./lesson-chats";
 import { listActivityScriptProblems } from "./lesson-script";
 
 type PatternTable = NonNullable<LanguageLessonActivities["patternTable"]>;
@@ -19,10 +20,12 @@ type Sentence = LanguageLessonContent["sentences"][number];
 type Line = StepContentByKind["reply"]["thread"][number];
 type Reply = { content: StepContentByKind["reply"]; sentence: Sentence };
 const MIN_CHAT_TURNS = 2;
-const MAX_TURNS = 3;
 const MIN_WORDS = 2;
 const MAX_WORDS = 6;
-/** What a phone's row still holds: a line over the target is asked shorter once, and never costs the chat. */
+/**
+ * What a phone's row still holds: a line over the target is asked shorter once, and never costs the
+ * chat.
+ */
 const MOST_WORDS = 8;
 
 /** A rejected activity leaves its lesson without it; its issues say why. */
@@ -111,10 +114,10 @@ function buildConversation({
     return { content: null, issues, notes };
   }
 
-  if (conversation.turns.length < minTurns || conversation.turns.length > MAX_TURNS) {
+  if (conversation.turns.length < minTurns || conversation.turns.length > MAX_CHAT_TURNS) {
     return {
       content: null,
-      issues: [`A conversation needs ${minTurns} to ${MAX_TURNS} turns.`],
+      issues: [`A conversation needs ${minTurns} to ${MAX_CHAT_TURNS} turns.`],
       notes,
     };
   }
@@ -294,7 +297,6 @@ export function buildLessonChats({
   };
 }
 
-/** The learner's lines in each chat the lesson shows, as its screens order them. */
 export function listChatLines(input: Parameters<typeof buildLessonChats>[0]) {
   const chats = buildLessonChats(input);
   const linesOf = (name: ChatName) => chats[name].content?.map(({ sentence }) => sentence);
@@ -306,29 +308,29 @@ export function listChatLines(input: Parameters<typeof buildLessonChats>[0]) {
   };
 }
 
-const CHAT_NAMES: Record<ChatName, string> = {
+const CHAT_LABELS: Record<ChatName, string> = {
   answer: "one-turn chat",
   conversation: "conversation",
   secondConversation: "second conversation",
 };
 
-const CHAT_ORDER = ["answer", "conversation", "secondConversation"] as const;
-
 export function listDroppedChats(input: Parameters<typeof buildLessonChats>[0]): string[] {
   const chats = buildLessonChats(input);
 
-  return CHAT_ORDER.flatMap((name) =>
+  return CHAT_NAMES.flatMap((name) =>
     chats[name].issues.length > 0
-      ? [`The ${CHAT_NAMES[name]} was left out: ${chats[name].issues.join("; ")}`]
+      ? [`The ${CHAT_LABELS[name]} was left out: ${chats[name].issues.join("; ")}`]
       : [],
   );
 }
 
-/** What the writer is asked to better once: a chat left out, a reply to copy, one line asked twice. */
+/**
+ * What the writer is asked to better once: a chat left out, a reply to copy, one line asked twice.
+ */
 export function listChatProblems(input: Parameters<typeof buildLessonChats>[0]): string[] {
   const chats = buildLessonChats(input);
 
-  const twice = CHAT_ORDER.flatMap((name) => {
+  const twice = CHAT_NAMES.flatMap((name) => {
     const replies = chats[name].content?.map(({ sentence }) => sentence.sentence) ?? [];
 
     return replies.filter(
@@ -338,7 +340,7 @@ export function listChatProblems(input: Parameters<typeof buildLessonChats>[0]):
 
   return [
     ...listDroppedChats(input),
-    ...CHAT_ORDER.flatMap((name) => chats[name].notes),
+    ...CHAT_NAMES.flatMap((name) => chats[name].notes),
     ...[...new Set(twice)].map(
       (line) =>
         `The learner answers “${line}” twice in one chat. Fix: give one of the two turns another reply, and something else to answer.`,

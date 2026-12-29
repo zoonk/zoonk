@@ -3,7 +3,7 @@ import { db } from "@zoonk/db";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { getStepLine } from "../../lesson-player/_utils/step-line";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
-import { createWordFinder } from "./line-recall";
+import { createWordFinder } from "./find-words";
 import { loadReturningLines } from "./load-returning-lines";
 import { recognizesLine } from "./pick-returning-lines";
 

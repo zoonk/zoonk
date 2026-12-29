@@ -16,7 +16,9 @@ const CHAPTERS = ["Meet someone", "Say your address", "Order a drink", "Tell a s
 type Title = (typeof CHAPTERS)[number];
 type Move = Extract<PlanOperation, { kind: "moveChapters" }>["moves"][number];
 
-/** Four chapters of three lessons: three from zero, each built on the one before, and a later one. */
+/**
+ * Four chapters of three lessons: three from zero, each built on the one before, and a later one.
+ */
 async function setup() {
   const course = await courseFixture({ format: "language", language: "pt", targetLanguage: "en" });
 

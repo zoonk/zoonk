@@ -311,8 +311,8 @@ async function replaceInPlan(
 /**
  * Swaps the band's chapters in one transaction with the stored graphs and every plan that follows
  * them, so nobody opens a course or a plan with a hole in it. Each plan keeps what the learner
- * finished, moved, left out or added; its path is laid out again afterwards (`listPlansBehindCourse`).
- * A second call for the same chapters changes nothing.
+ * finished, moved, left out or added; its path is laid out again afterwards
+ * (`listPlansBehindCourse`). A second call for the same chapters changes nothing.
  */
 export async function placeBand({ chapters, courseId, level, matches }: Placing): Promise<void> {
   await db.transaction(async (tx) => {

@@ -12,9 +12,10 @@ const MAX_CHAPTER_TOOLS = 4;
 type RawLesson = RawOutlineChapter["lessons"][number];
 
 type OutlineLesson = RawLesson & {
-  /** Where learners read signs of a script that's new to them, once the chapter's words are taught. */
+  /**
+   * Where learners read signs of a script that's new to them, once the chapter's words are taught.
+   */
   reading?: true;
-  /** A language chapter's last lesson: its whole situation, with nothing new. */
   scene?: true;
 };
 

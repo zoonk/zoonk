@@ -271,7 +271,10 @@ export function toBuildingStep({
   };
 }
 
-/** What a line means, without the translations its words open: one would hand over the word asked for. */
+/**
+ * What a line means, without the translations its words open: one would hand over the word asked
+ * for.
+ */
 export function toPlainPrompt({ sentence }: SerializedStep): SerializedStep["readingPromptWords"] {
   return sentence ? [{ translation: null, word: sentence.translation }] : [];
 }

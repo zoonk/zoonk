@@ -217,7 +217,9 @@ async function buildMistakeContext({
   };
 }
 
-/** The lesson a screen that opens another one comes from, which is what a question about it reads. */
+/**
+ * The lesson a screen that opens another one comes from, which is what a question about it reads.
+ */
 async function findOpenersOwnLesson({
   learner,
   openedId,

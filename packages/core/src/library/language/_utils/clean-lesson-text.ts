@@ -2,8 +2,12 @@ import { decodeHtmlEntities } from "@zoonk/ai/tasks/_utils/html-entities";
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import { definitionNamesWord } from "@zoonk/ai/tasks/language/language-lesson-rules";
 import { repairPlainText } from "@zoonk/ai/tasks/language/learner-text";
-import { normalizeDistractorKey, sanitizeDistractors } from "@zoonk/utils/distractors";
-import { normalizePunctuation, segmentWords } from "@zoonk/utils/string";
+import {
+  listWordKeys,
+  normalizeDistractorKey,
+  sanitizeDistractors,
+} from "@zoonk/utils/distractors";
+import { normalizePunctuation } from "@zoonk/utils/string";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
 import { isRomanizationOf, toStoredRomanization } from "./romanization";
 
@@ -34,10 +38,6 @@ export function cleanRomanization({
   return toStoredRomanization({ language, romanization: written, text });
 }
 
-function toWordKeys(text: string): Set<string> {
-  return new Set(segmentWords(text).map((word) => normalizeDistractorKey(word)));
-}
-
 export function withoutWordsOf({
   distractors,
   text,
@@ -45,7 +45,7 @@ export function withoutWordsOf({
   distractors: string[];
   text: string;
 }): string[] {
-  const keys = toWordKeys(text);
+  const keys = new Set(listWordKeys(text));
 
   return sanitizeDistractors({
     distractors: distractors.map((value) => repairPlainText(value)),

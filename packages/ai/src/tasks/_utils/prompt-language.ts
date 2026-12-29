@@ -124,7 +124,6 @@ function appendStoredScriptRule({
   return `${template.trimEnd()}\n\n${rule}`;
 }
 
-/** Appends which form of the language is taught, unless the call already names a country's own. */
 function appendTaughtVarietyRule({
   targetLanguage,
   targetRegion,

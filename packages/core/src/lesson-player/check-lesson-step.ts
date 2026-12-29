@@ -39,7 +39,10 @@ export type LessonStepCheckOutcome =
 
 type PlayableStepRow = NonNullable<Awaited<ReturnType<typeof findPlayableStepRow>>>;
 
-/** Requires an open run of the screen's lesson, or of one it opens; reuse attemptId to replay its saved verdict. Over-cap or unrecognized code-only answers are not recorded. */
+/**
+ * Requires an open run of the screen's lesson, or of one it opens; reuse attemptId to replay its
+ * saved verdict. Over-cap or unrecognized code-only answers are not recorded.
+ */
 export async function checkLessonStep({
   input,
   stepId,

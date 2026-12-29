@@ -14,7 +14,9 @@ const READS_SCRIPT_SCORE = 1;
 
 export const READING_LESSONS_DETAIL = "alphabetIntro";
 
-/** Whether the learner reads the language in a script other than Latin, as its lessons are stored. */
+/**
+ * Whether the learner reads the language in a script other than Latin, as its lessons are stored.
+ */
 export function readsNonLatinScript({
   language,
   scripts,

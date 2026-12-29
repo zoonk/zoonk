@@ -1,6 +1,8 @@
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import { isWrittenInLatin } from "@zoonk/utils/languages";
 import { NO_SPACE_SCRIPT, segmentWords, trimPunctuation } from "@zoonk/utils/string";
+import { fillBlankSentence } from "../../../player/contracts/check-answer";
+import { listChatTurns } from "./lesson-chats";
 
 export type RomanizedLine = { line: string; romanization: string | null };
 
@@ -8,12 +10,20 @@ function splitRomanization(romanization: string): string[] {
   return romanization.split(/\s+/u).filter((word) => trimPunctuation(word));
 }
 
-/** Beginners' lines have spaces between words in every script, so one without any is a single tile. */
-export function countBeginnerTiles(line: string): number {
-  return NO_SPACE_SCRIPT.test(line) && !line.trim().includes(" ") ? 1 : segmentWords(line).length;
+export function countTiles(line: string): number {
+  return segmentWords(line).length;
 }
 
-/** Each word of a line with its own romanization, or null when the two don't have the same words. */
+/**
+ * Beginners' lines have spaces between words in every script, so one without any is a single tile.
+ */
+export function countBeginnerTiles(line: string): number {
+  return NO_SPACE_SCRIPT.test(line) && !line.trim().includes(" ") ? 1 : countTiles(line);
+}
+
+/**
+ * Each word of a line with its own romanization, or null when the two don't have the same words.
+ */
 function alignLine({ line, romanization }: RomanizedLine): [string, string][] | null {
   const read = romanization ? splitRomanization(romanization) : [];
   const isOneWord = read.length === 1 && countBeginnerTiles(line) === 1;
@@ -29,16 +39,19 @@ type RomanizedContent = Pick<
   "answer" | "conversation" | "practice" | "secondConversation" | "sentences" | "words"
 >;
 
-/** The lines a learner builds from tiles or fills in, and the words that turn up among their tiles. */
+/**
+ * The lines a learner builds from tiles or fills in, and the words that turn up among their tiles.
+ */
 function listTileLines(content: RomanizedContent): RomanizedLine[] {
   const lines = [
     ...content.words.map(({ romanization, word }) => ({ line: word, romanization })),
     ...content.sentences.map(({ romanization, sentence }) => ({ line: sentence, romanization })),
-    ...[content.answer, content.conversation, content.secondConversation]
-      .flatMap((chat) => chat?.turns ?? [])
-      .map(({ reply }) => ({ line: reply.sentence, romanization: reply.romanization })),
+    ...listChatTurns(content).map(({ reply }) => ({
+      line: reply.sentence,
+      romanization: reply.romanization,
+    })),
     ...content.practice.map(({ answer, romanization, template }) => ({
-      line: template.replace("[BLANK]", answer),
+      line: fillBlankSentence(template, [answer]),
       romanization: romanization ?? null,
     })),
   ];
@@ -50,7 +63,9 @@ export function listUnalignedLines(content: RomanizedContent): RomanizedLine[] {
   return listTileLines(content).filter((line) => !alignLine(line));
 }
 
-/** "kohn-nee-chee-wah" tells an English reader how to say it; "konnichiwa" is how it's romanized. */
+/**
+ * "kohn-nee-chee-wah" tells an English reader how to say it; "konnichiwa" is how it's romanized.
+ */
 const RESPELLED = /\p{L}+-\p{L}+-\p{L}+/u;
 
 /** Lines whose romanization is a card's kind of respelling, the other person's lines included. */

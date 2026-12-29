@@ -43,7 +43,10 @@ function notScored(
   };
 }
 
-/** The lesson's own speech isn't sent with its run, so the learner's open run of it tells when they started. */
+/**
+ * The lesson's own speech isn't sent with its run, so the learner's open run of it tells when they
+ * started.
+ */
 async function isFixedDuringRun({
   opened,
   step,

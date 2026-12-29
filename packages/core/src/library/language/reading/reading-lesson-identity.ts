@@ -10,8 +10,8 @@ export function isReadingLesson({ identityKey }: { identityKey: string }): boole
 }
 
 /**
- * One per writing system and place, so `number` counts from 1 in course order, and simplified (`zh`)
- * and traditional (`zh-TW`) Chinese get their own.
+ * One per writing system and place, so `number` counts from 1 in course order, and simplified
+ * (`zh`) and traditional (`zh-TW`) Chinese get their own.
  */
 export function getReadingLessonKey({
   number,

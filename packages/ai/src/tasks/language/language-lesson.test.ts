@@ -46,7 +46,6 @@ const WRITTEN = {
       speakingPrompt: null,
     },
   ],
-  summary: [],
   tip: {
     steps: [
       {

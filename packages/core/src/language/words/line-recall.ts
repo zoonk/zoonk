@@ -1,10 +1,11 @@
 import { type StepKind } from "@zoonk/db";
-import { NO_SPACE_SCRIPT, countWords } from "@zoonk/utils/string";
+import { countWords } from "@zoonk/utils/string";
 import { z } from "zod";
 import { getStepLine } from "../../lesson-player/_utils/step-line";
 import { type LessonStepAnswer } from "../../lesson-player/contract";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
 import { type SpokenWordResult } from "../../library/language/spoken-answer-match";
+import { createWordFinder } from "./find-words";
 
 /** A longer text to write asks for ideas, so a word missing from it wasn't forgotten. */
 export function isLineToWrite(text: string): boolean {
@@ -25,46 +26,6 @@ export const lineRecallSchema = z.object({
 });
 
 export type LineRecall = z.infer<typeof lineRecallSchema>;
-
-/** A line's words in a row, with a space at each end so a match starts and ends on whole words. */
-export function toLineKey({ language, text }: { language: string; text: string }): string {
-  const words = text
-    .normalize("NFC")
-    .toLocaleLowerCase(language)
-    .match(/[\p{L}\p{M}\p{N}]+/gu);
-
-  return ` ${(words ?? []).join(" ")} `;
-}
-
-/** Finds which learned words and phrases a line holds, whole and in the form they were taught. */
-export function createWordFinder<TWord extends { text: string }>({
-  language,
-  words,
-}: {
-  language: string;
-  words: readonly TWord[];
-}): (line: string) => TWord[] {
-  const keyed = words
-    .map((word) => ({
-      key: toLineKey({ language, text: word.text }),
-      unspaced: NO_SPACE_SCRIPT.test(word.text),
-      word,
-    }))
-    .filter(({ key }) => key.trim());
-
-  return (line) => {
-    const key = toLineKey({ language, text: line });
-    const unspacedKey = key.replaceAll(" ", "");
-
-    return keyed.flatMap(({ key: wanted, unspaced, word }) => {
-      const found = unspaced
-        ? unspacedKey.includes(wanted.replaceAll(" ", ""))
-        : key.includes(wanted);
-
-      return found ? [word] : [];
-    });
-  };
-}
 
 /**
  * Each learned word the answer says something about, judged by itself. A right answer that words it
@@ -101,7 +62,6 @@ export function toSpokenRecall({
   grade: { isCorrect: boolean; transcript: string; words: readonly SpokenWordResult[] };
   language: string;
   line: string;
-  /** Whether the learner uncovered the line before saying it. */
   usedHelp?: boolean;
 }): LineRecall | undefined {
   if (usedHelp === undefined) {

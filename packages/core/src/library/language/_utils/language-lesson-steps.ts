@@ -3,6 +3,7 @@ import { type LanguageLessonPlace } from "@zoonk/ai/tasks/language/language-less
 import { type StepKind } from "@zoonk/db";
 import { normalizeDistractorKey } from "@zoonk/utils/distractors";
 import { uniqueBy } from "@zoonk/utils/unique-by";
+import { fillBlankSentence } from "../../../player/contracts/check-answer";
 import { type MultipleChoiceStepContent } from "../../steps/contract/language-exercises";
 import { safeParseStepContent } from "../../steps/contract/step-contract";
 import { grammarTipText, isSameText, toStoredGrammarTip } from "./grammar-tip";
@@ -53,7 +54,9 @@ function getTipStep({ content: { tip: written }, place }: LanguageLessonStepsInp
   return [step("explanation", { text: grammarTipText(tip), tip, title: written.title })];
 }
 
-/** Said from memory, a line is asked for by its meaning; in the learner's own language, by a prompt. */
+/**
+ * Said from memory, a line is asked for by its meaning; in the learner's own language, by a prompt.
+ */
 function toSpokenContent({
   inView,
   language,
@@ -148,7 +151,9 @@ type WrittenTask = Pick<
   "answers" | "keyPoints" | "prompt" | "romanization"
 >;
 
-/** A right answer may be typed in the language's romanization; the script's own is what it's shown. */
+/**
+ * A right answer may be typed in the language's romanization; the script's own is what it's shown.
+ */
 function getTypedStep(task: WrittenTask | null | undefined) {
   const [sampleAnswer] = task?.answers ?? [];
 
@@ -178,7 +183,7 @@ function getBlankRomanizations({
   const read = romanizationOf?.(answer);
 
   return romanization && read
-    ? { romanizations: { [answer]: read, [template.replace("[BLANK]", answer)]: romanization } }
+    ? { romanizations: { [answer]: read, [fillBlankSentence(template, [answer])]: romanization } }
     : {};
 }
 
@@ -221,7 +226,6 @@ export function listLessonSentences({
   );
 }
 
-/** The lesson's screens, in the order the learner needs them. */
 export function buildLanguageLessonSteps(input: LanguageLessonStepsInput): LanguageStepToSave[] {
   const { content, place, romanizationOf, sentenceIds, wordIds } = input;
   const { targetLanguage } = place;

@@ -49,7 +49,9 @@ function isUntouched({
   return item.status === "todo" && !started.has(item.key);
 }
 
-/** A lesson that was already open when the learner moved chapters waits, or leaves, with its own. */
+/**
+ * A lesson that was already open when the learner moved chapters waits, or leaves, with its own.
+ */
 export function holdsPlace({
   settings: { chaptersMovedAt },
   startedAt,
@@ -206,7 +208,6 @@ export function dropMovedSkills({
   });
 }
 
-/** The chapters a change moves, in the order the learner named them. */
 export function listAskedMoves(operations: readonly PlanOperation[]) {
   return operations.flatMap((operation) =>
     operation.kind === "moveChapters" ? operation.moves : [],

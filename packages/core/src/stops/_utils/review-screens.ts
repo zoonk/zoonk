@@ -57,7 +57,6 @@ export async function loadReviewScreens({
   }));
 }
 
-/** Each screen in the place of one of the block's questions. */
 export function takePlaces(
   itemIds: readonly string[],
   screens: readonly Omit<BlockScreen, "itemId">[],

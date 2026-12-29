@@ -5,7 +5,9 @@ import { claimCourseOutlineStep } from "./steps/course-outline-steps";
 
 const BUSY_WAIT = "15s";
 
-/** `waited` says the course may have changed since the caller planned its bands. Workflow code only. */
+/**
+ * `waited` says the course may have changed since the caller planned its bands. Workflow code only.
+ */
 export async function claimCourseWhenFree({
   courseId,
   tries,

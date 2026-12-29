@@ -129,9 +129,9 @@ export async function languageCourseRewriteWorkflow({
 }
 
 /**
- * Outlines again every language band an older prompt wrote, the ones learners are on first, and lays
- * their plans out over the new chapters. What it finished isn't listed again, so starting it after
- * one that stopped does only what's left.
+ * Outlines again every language band an older prompt wrote, the ones learners are on first, and
+ * lays their plans out over the new chapters. What it finished isn't listed again, so starting it
+ * after one that stopped does only what's left.
  */
 async function languageCourseRepairWorkflow(): Promise<{ failed: string[] }> {
   "use workflow";

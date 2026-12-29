@@ -37,7 +37,6 @@ function isTileAnswer(answerKind: string | null | undefined): boolean {
 
 type AskedScreen = { kind: StepKind; targetLanguage: string | null };
 
-/** Whether missing this kind of screen can bring it back at the lesson's end. */
 export function canComeBack({ kind, targetLanguage }: AskedScreen): boolean {
   return (
     kind === "activity" || kind === "check" || (targetLanguage !== null && LINE_KINDS.has(kind))
@@ -47,7 +46,9 @@ export function canComeBack({ kind, targetLanguage }: AskedScreen): boolean {
 /** `answerKind` is null for a recording. `fromMemory`: it was said with its line covered. */
 type GivenAnswer = { answerKind: string | null; fromMemory: boolean };
 
-/** Saying a line again while reading it asks nothing new, so only one said from memory comes back. */
+/**
+ * Saying a line again while reading it asks nothing new, so only one said from memory comes back.
+ */
 export function comesBackAfterMiss({
   answerKind,
   fromMemory,
@@ -70,7 +71,6 @@ export function awaitsReturn(tries: readonly Omit<ScreenTry, "fromMemory">[]): b
   return tries.length <= (isTileAnswer(first.answerKind) ? 2 : 1);
 }
 
-/** Whether the end of the lesson still has this screen to ask again. */
 export function owesReturn({
   tries,
   ...screen

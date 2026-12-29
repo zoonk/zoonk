@@ -55,7 +55,6 @@ async function finish({ lesson, steps, word }: Taught) {
   return completeLibraryLesson({ input: { runId, timeZone: "UTC" }, lessonId: lesson.id });
 }
 
-/** A learner who finished one lesson today and has the next one to play. */
 async function finishedLesson() {
   freezeClock(NOW);
 

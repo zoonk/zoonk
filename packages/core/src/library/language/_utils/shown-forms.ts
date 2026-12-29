@@ -1,6 +1,12 @@
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import { type ShownWording } from "@zoonk/ai/tasks/language/language-lesson-inputs";
-import { NO_SPACE_SCRIPT, segmentWords, stripPunctuation } from "@zoonk/utils/string";
+import {
+  NO_SPACE_SCRIPT,
+  joinUnspacedWords,
+  segmentWords,
+  stripPunctuation,
+} from "@zoonk/utils/string";
+import { isLetterAt } from "./grammar-tip";
 
 /** What the chapter's earlier lessons showed, given to the writer and checked against its lines. */
 export type ChapterForms = {
@@ -13,18 +19,10 @@ export type ChapterForms = {
 /** "Gut, danke. Und Ihnen?" shows three things people also say apart. */
 const PHRASE_END = /(?<=[.,;!?。、，；！？؟،؛।])\s*/u;
 
-const LETTER = /[\p{L}\p{M}\p{N}]/u;
-
-/** A beginner's Japanese or Chinese line has spaces between its words, which nobody writes. */
-const NO_SPACE_GAP = new RegExp(
-  `(?<=${NO_SPACE_SCRIPT.source}) (?=${NO_SPACE_SCRIPT.source})`,
-  "gu",
-);
-
 /** Forms are compared as they're spelled: only case, punctuation and spacing are put aside. */
 function normalizeForm(text: string): string {
   const spaced = text.normalize("NFC").toLowerCase().replaceAll(/[-–/]/gu, " ");
-  return stripPunctuation(spaced).replaceAll(/\s+/gu, " ").replaceAll(NO_SPACE_GAP, "").trim();
+  return joinUnspacedWords(stripPunctuation(spaced).replaceAll(/\s+/gu, " ")).trim();
 }
 
 /** The phrases of a line, each as `normalizeForm` spells it: "Bye, Marko" is "bye" and "marko". */
@@ -50,18 +48,15 @@ function setNamesApart({ line, names }: { line: string; names: readonly string[]
   );
 }
 
-/** A phrase starts and ends between words: "ich" isn't in "nicht". Unspaced scripts have no such edge. */
+/**
+ * A phrase starts and ends between words: "ich" isn't in "nicht". Unspaced scripts have no such
+ * edge.
+ */
 function isWordEdge(text: string, index: number): boolean {
-  const before = text[index - 1];
-  const after = text[index];
-
   return (
-    before === undefined ||
-    after === undefined ||
-    !LETTER.test(before) ||
-    !LETTER.test(after) ||
-    NO_SPACE_SCRIPT.test(before) ||
-    NO_SPACE_SCRIPT.test(after)
+    !isLetterAt(text, index - 1) ||
+    !isLetterAt(text, index) ||
+    NO_SPACE_SCRIPT.test(text.slice(Math.max(0, index - 1), index + 1))
   );
 }
 
@@ -75,8 +70,8 @@ type Cover = { missing: number; next: number; shown: boolean };
 
 /**
  * What a line says that no shown phrase covers, laying the phrases over it so the least is left:
- * "ich heiße Ana und du" with "ich heiße" shown and Ana a name leaves "und du". It compares text, so
- * a script without spaces needs no word splitting.
+ * "ich heiße Ana und du" with "ich heiße" shown and Ana a name leaves "und du". It compares text,
+ * so a script without spaces needs no word splitting.
  */
 export function listUnshownForms({
   line,
@@ -108,7 +103,7 @@ export function listUnshownForms({
 
   for (let at = text.length - 1; at >= 0; at -= 1) {
     const after = (index: number) => covers[index]?.missing ?? 0;
-    const cost = LETTER.test(text[at] ?? "") ? 1 : 0;
+    const cost = isLetterAt(text, at) ? 1 : 0;
 
     const covered = phrases
       .filter((phrase) => fits({ at, line: text, phrase }))

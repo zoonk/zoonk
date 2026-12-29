@@ -65,7 +65,6 @@ async function accept({ goalId, request }: { goalId: string; request: Request })
   };
 }
 
-/** The title of the stop the learner starts now. */
 async function nextTitle(goalId: string) {
   const { block, nextKey, review } = await readNext(goalId);
   const stop = [...block.stops, review].find((each) => each?.key === nextKey);

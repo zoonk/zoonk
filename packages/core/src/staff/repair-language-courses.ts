@@ -8,7 +8,9 @@ import {
 import { listStudiedGoals } from "../library/curriculum/language-bands/relay-plan";
 import { getRepairActor } from "./_utils/repair-actor";
 
-/** What a band outlined again spends: its outline, matching its old chapters, tagging its skills. */
+/**
+ * What a band outlined again spends: its outline, matching its old chapters, tagging its skills.
+ */
 const BAND_TASKS = ["course-outline", "teaching-chapters", "skill-levels"] as const;
 
 const PRICED_CALLS = 100;
@@ -23,7 +25,9 @@ export type LanguageCourseRepair =
       heldForExams: Omit<OldLanguageBand, "forExam">[];
       /** Plans whose next lessons are still in chapters an earlier run replaced. */
       plansBehind: number;
-      /** Goals studied in the last month, whose next two lessons are written on top of `costUsd`. */
+      /**
+       * Goals studied in the last month, whose next two lessons are written on top of `costUsd`.
+       */
       plansStudied: number;
       status: "nothingLeft" | "preview" | "start";
     };
@@ -48,9 +52,9 @@ async function getBandCost(): Promise<number | null> {
 
 /**
  * Finds the bands of shared language courses an older outline wrote, for a release repair by a
- * staff login. A preview lists them and starts nothing; `start` tells the API to outline them again,
- * which needs the repair scope. A band done once isn't listed again, so a repair that stopped goes
- * on where it was.
+ * staff login. A preview lists them and starts nothing; `start` tells the API to outline them
+ * again, which needs the repair scope. A band done once isn't listed again, so a repair that
+ * stopped goes on where it was.
  */
 export async function repairLanguageCourses({
   apply,

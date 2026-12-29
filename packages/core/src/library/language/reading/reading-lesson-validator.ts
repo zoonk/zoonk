@@ -115,7 +115,9 @@ function reviewScreens(content: PublishedAlphabetLesson) {
   );
 }
 
-/** A fix passes when it changed every part a problem names and the fixed lesson passes its checks. */
+/**
+ * A fix passes when it changed every part a problem names and the fixed lesson passes its checks.
+ */
 export function checkReadingFix({
   fixed,
   lesson,

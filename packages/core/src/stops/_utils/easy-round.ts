@@ -76,7 +76,10 @@ const EASY_KINDS = ["listening", "spokenAnswer", "fillBlank", "translation"] as 
 
 type EasyScreen = LessonScreen & { line: string };
 
-/** Turns through the kinds, the shortest line of each first, so no kind or line comes twice in a row. */
+/**
+ * Turns through the kinds, the shortest line of each first, so no kind or line comes twice in a
+ * row.
+ */
 function pickEasyScreens(screens: readonly EasyScreen[]): EasyScreen[] {
   const kinds = EASY_KINDS.map((kind) =>
     screens
@@ -137,7 +140,6 @@ type RoundContent = { questions: LessonQuestion[]; screens: EasyScreen[] };
 /**
  * Only recognizing and repeating what the chapter's written lessons already show, the ones the
  * learner has done or is in first. No model call, and nothing new. Null when they hold too little.
- * Apps that can't show a lesson's screen in a question's place ask the question.
  */
 export async function buildEasyRound({
   goal,

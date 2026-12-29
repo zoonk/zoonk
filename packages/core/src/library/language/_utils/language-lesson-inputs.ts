@@ -63,12 +63,14 @@ async function findPlacement({ homeChapter, id }: LessonRow) {
 
 type Placement = Awaited<ReturnType<typeof findPlacement>>;
 
-/** Where a row's lesson sits in the chapter. */
 function positionOf(row: { lesson: { chapters: { position: number }[] } }): number {
   return row.lesson.chapters[0]?.position ?? -1;
 }
 
-/** What the chapter's earlier lessons taught and showed, the only earlier forms a beginner builds with. */
+/**
+ * What the chapter's earlier lessons taught and showed, the only earlier forms a beginner builds
+ * with.
+ */
 async function findChapterForms({
   lesson,
   placement,

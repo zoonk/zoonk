@@ -6,7 +6,9 @@ import { type LanguageLessonInputs } from "./language-lesson-inputs";
 import { withPickedReplies } from "./pick-wrong-options";
 import { type StoredLanguageLesson, taughtSentences } from "./published-language-lesson";
 
-/** The written screens as the lesson would show them, with a beginner's extra tiles picked from it. */
+/**
+ * The written screens as the lesson would show them, with a beginner's extra tiles picked from it.
+ */
 export function prepareDraftScreens({
   inputs: { targetLanguage, writerInput },
   lesson,

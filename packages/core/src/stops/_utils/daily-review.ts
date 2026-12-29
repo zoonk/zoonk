@@ -93,8 +93,10 @@ async function loadReviewInputs(day: ReviewSources) {
 }
 
 /**
- * Ten questions on what the learner's lessons taught, a word board and their lines as choices, for
- * the apps that can't show a screen in a question's place.
+ * What the store builds up to v2.16.1 ask in the place of each lesson screen, which they can't
+ * show: a word board, and the learner's own lines as choices. Once those builds are retired, this
+ * goes with `language-review.ts`, `language-questions.ts`, `load-word-board.ts` and
+ * `word_meaning_reviews`.
  */
 async function loadLanguageQuestions({
   facts,
@@ -205,8 +207,9 @@ function onlyListens({ audience, plan }: Awaited<ReturnType<typeof loadReviewInp
 
 /**
  * The goal's Review for its local day, always ten questions: one on each claim the plan rests on
- * that no answer has confirmed yet, then the skills due and the ones nearest to it. Null when nothing is due, or while its questions aren't all written: it comes once they
- * are, so a learner never waits for one or gets a short one.
+ * that no answer has confirmed yet, then the skills due and the ones nearest to it. Null when
+ * nothing is due, or while its questions aren't all written: it comes once they are, so a learner
+ * never waits for one or gets a short one.
  */
 export async function buildDailyReview(day: ReviewSources): Promise<DailyReview | null> {
   const instrument = getPlanInstrument(day.facts);

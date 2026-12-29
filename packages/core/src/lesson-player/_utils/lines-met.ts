@@ -58,7 +58,9 @@ const MAX_HIDDEN_WORDS = { beginner: 6, later: 8 };
  */
 const MAX_HIDDEN_UNMARKED = 4;
 
-/** `inView` keeps the line of a course's first lesson in view there, and never once it's finished. */
+/**
+ * `inView` keeps the line of a course's first lesson in view there, and never once it's finished.
+ */
 function staysInView({
   content: { inView, targetText },
   level,
@@ -77,7 +79,10 @@ function staysInView({
   return inView ?? words > (isBeginner ? MAX_HIDDEN_UNMARKED : MAX_HIDDEN_WORDS.later);
 }
 
-/** A line the lesson already showed whole is said from memory: seeing it again would only be reading. */
+/**
+ * A line the lesson already showed whole is said from memory: seeing it again would only be
+ * reading.
+ */
 export function withLinesFromMemory({
   building,
   level,

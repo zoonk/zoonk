@@ -12,12 +12,6 @@ export type WordingParams = {
   place: ChapterForms & LanguageLessonPlace;
 };
 
-const CHATS = ["answer", "conversation", "secondConversation"] as const;
-
-export function listChatTurns(content: LanguageLessonContent) {
-  return CHATS.flatMap((name) => content[name]?.turns ?? []);
-}
-
 export function hasOneWording(place: LanguageLessonPlace): boolean {
   return readStageRules(place).picksWrongOptions && !isSameLanguage(place);
 }
@@ -25,7 +19,9 @@ export function hasOneWording(place: LanguageLessonPlace): boolean {
 /** A meaning with a note on it ("Oi (formal)") reads as that note inside a line. */
 export const NOTE = /\([^)]*\)/u;
 
-/** "Obrigado" and "obrigada", "o senhor" and "a senhora": one meaning, said by or to someone else. */
+/**
+ * "Obrigado" and "obrigada", "o senhor" and "a senhora": one meaning, said by or to someone else.
+ */
 function isSameWord(one: string, other: string): boolean {
   const [short = "", long = ""] = [one, other].toSorted((a, b) => a.length - b.length);
   const stem = long.slice(0, -1);

@@ -25,8 +25,9 @@ function spokenMode({
   cantListen: boolean;
   cantTalk: boolean;
   /**
-   * A line asked again isn't asked aloud while there's another way to ask it: one missed from memory is built from tiles, since what
-   * went wrong may have been the sound, and any other was missed by ear.
+   * A line asked again isn't asked aloud while there's another way to ask it: one missed from
+   * memory is built from tiles, since what went wrong may have been the sound, and any other was
+   * missed by ear.
    */
   comesBack: boolean;
 }) {

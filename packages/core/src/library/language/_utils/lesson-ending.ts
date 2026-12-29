@@ -15,7 +15,6 @@ type EndingInput = {
   screens: readonly LessonScreen[];
 };
 
-/** What the lesson ends on, the learner hasn't seen for this many screens. */
 const SCREENS_BETWEEN = 3;
 
 /** The lines short enough to say, by where the learner last saw each one whole. */
@@ -70,7 +69,6 @@ function pickToSay({
   )?.line;
 }
 
-/** A line with the words the lesson's last two screens leave out. */
 function pickWhatsLeft({ ends, input }: { ends: string[]; input: EndingInput }) {
   const { content, needs, screens } = input;
   const covered = new Set(ends.flatMap((line) => needs(line)));

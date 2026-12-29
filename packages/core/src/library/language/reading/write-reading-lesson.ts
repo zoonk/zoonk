@@ -27,7 +27,6 @@ export type WrittenReadingLesson = {
   clips: string[];
   lesson: PublishedAlphabetLesson;
   provenance: LibraryProvenance;
-  /** The words the learner reads at the end. */
   reading: MultipleChoiceStepContent[];
   targetLanguage: string;
 };
@@ -154,7 +153,9 @@ export async function failReadingLesson({
   });
 }
 
-/** A card for a sign the lesson doesn't teach is left out, and one it should teach is never missing. */
+/**
+ * A card for a sign the lesson doesn't teach is left out, and one it should teach is never missing.
+ */
 function matchSigns({
   lesson,
   signs,
@@ -180,8 +181,8 @@ function matchSigns({
 
 /**
  * Internal workflow bridge: writes the reading lesson whose content claim `workflowRunId` holds,
- * from its chapter's words and the signs code picked. The run keeps the claim until it publishes the
- * lesson or fails it.
+ * from its chapter's words and the signs code picked. The run keeps the claim until it publishes
+ * the lesson or fails it.
  */
 export async function writeReadingLesson({
   analytics,

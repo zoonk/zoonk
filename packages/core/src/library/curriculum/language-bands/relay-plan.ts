@@ -30,7 +30,6 @@ export async function listStudiedGoals(
   return goals.map((goal) => goal.id);
 }
 
-/** Lays the goal's path out again over its course's new chapters. Throws if another write wins. */
 export async function relayPlan(goalId: string): Promise<void> {
   const goal = await db.query.goals.findFirst({ columns: { userId: true }, where: { id: goalId } });
 

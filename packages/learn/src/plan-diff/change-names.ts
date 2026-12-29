@@ -9,7 +9,10 @@ type PathEffect = NonNullable<PathChangeView["effect"]>;
 
 export type AudienceMove = NonNullable<NonNullable<PlanChangeView["effect"]>["audience"]>;
 
-/** What a change does to a plan: its lessons and topics, its chapters' order, or whom the lessons ahead are written for. */
+/**
+ * What a change does to a plan: its lessons and topics, its chapters' order, or whom the lessons
+ * ahead are written for.
+ */
 export type ChangeEffect = Pick<PathEffect, "lessonsAdded" | "lessonsRemoved"> & {
   audience?: AudienceMove;
   chapters?: PathEffect["chapters"];

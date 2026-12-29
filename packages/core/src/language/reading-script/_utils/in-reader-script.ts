@@ -76,7 +76,10 @@ function keepsRomanization(texts: readonly string[], romanization: string): bool
   return texts.length === 0 || texts.some((text) => isRomanizationOf({ romanization, text }));
 }
 
-/** Only words, sentences and tiles hold a null romanization: a lesson screen's own content has it or not. */
+/**
+ * Only words, sentences and tiles hold a null romanization: a lesson screen's own content has it or
+ * not.
+ */
 function isVocabularyRow(value: Record<string, unknown>): boolean {
   return "word" in value || "sentence" in value;
 }

@@ -1,6 +1,7 @@
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { z } from "zod";
 import {
+  MAX_CHAT_TURNS,
   alsoRight,
   conversationSchema,
   exchangeSchema,
@@ -28,8 +29,8 @@ import {
 } from "./language-lesson-stage";
 
 /**
- * What the call writes depends on the lesson's stage and on the pair. A learner who reads the app in
- * the language they're learning gets definitions instead of translations, nothing compared with
+ * What the call writes depends on the lesson's stage and on the pair. A learner who reads the app
+ * in the language they're learning gets definitions instead of translations, nothing compared with
  * another language, and no copy of a sentence as its own translation, which code fills in.
  */
 export type LessonShape = LanguageLessonStageRules & { sameLanguage: boolean };
@@ -122,11 +123,9 @@ export function buildTipOnlySchema(shape: LessonShape) {
   return z.object({ tip: buildTipSchema(shape) });
 }
 
-const MAX_TURNS = 3;
-
 function buildConversationSchema(
   shape: LessonShape,
-  { max = MAX_TURNS, min = 2 }: { max?: number; min?: number } = {},
+  { max = MAX_CHAT_TURNS, min = 2 }: { max?: number; min?: number } = {},
 ): z.ZodType<WrittenConversation> {
   const { romanizeLines, sameLanguage } = shape;
 
@@ -176,7 +175,6 @@ function buildPracticeSchema(shape: LessonShape) {
   return z.array(item).min(1);
 }
 
-/** What a call at the lesson's stage doesn't write. */
 function listUnwritten(shape: LessonShape, planned: boolean) {
   const { picksWrongOptions, scene, stage, usesTiles, writes } = shape;
   const reads = !scene && !picksWrongOptions;
@@ -209,7 +207,7 @@ export function buildLessonSchema(
   { planned = true }: { planned?: boolean } = {},
 ): z.ZodType<WrittenLanguageLesson> {
   const { romanize, sameLanguage, scene, stage } = shape;
-  const min = stage === "first" && !scene ? FIRST_CHAT_TURNS : MAX_TURNS;
+  const min = stage === "first" && !scene ? FIRST_CHAT_TURNS : MAX_CHAT_TURNS;
   const chat = buildConversationSchema(shape, { min });
 
   return z

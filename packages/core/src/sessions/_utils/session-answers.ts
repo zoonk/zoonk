@@ -37,7 +37,10 @@ type SessionAnswerRow = AnswerRow & {
   writingVersion: string | null;
 };
 
-/** Capsule and drill questions, and the screens that bring words back, are due today; they build Hyperdrive like new material. */
+/**
+ * Capsule and drill questions, and the screens that bring words back, are due today; they build
+ * Hyperdrive like new material.
+ */
 function getDueItemIds(blocks: readonly StudySessionBlock[]): Set<string> {
   return new Set(
     blocks.flatMap((block) => {

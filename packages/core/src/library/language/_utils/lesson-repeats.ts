@@ -1,5 +1,6 @@
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import { uniqueBy } from "@zoonk/utils/unique-by";
+import { fillBlankSentence } from "../../../player/contracts/check-answer";
 import { isSameText } from "./grammar-tip";
 import { type LessonScreen } from "./lesson-order";
 
@@ -17,9 +18,7 @@ type RepeatRules = {
 };
 
 type LessonParts = {
-  /** Each word met and first used. */
   beforeTip: readonly LessonScreen[];
-  /** The tip, its practice and the lines left. */
   fromTip: readonly LessonScreen[];
   chat: readonly LessonScreen[];
   ending: readonly LessonScreen[];
@@ -47,18 +46,17 @@ function isSameScreen(screen: LessonScreen, repeat: Repeat): boolean {
   );
 }
 
-function fillBlank(item?: LanguageLessonContent["practice"][number]): string | null {
-  return item ? item.template.replace("[BLANK]", item.answer) : null;
-}
-
-/** The line a screen has the learner make: built, answered, completed, reworded, said or written. */
+/**
+ * The line a screen has the learner make: built, answered, completed, reworded, said or written.
+ */
 function madeLine(screen: LessonScreen, content: LanguageLessonContent): string | null {
   if ("line" in screen) {
     return screen.kind === "hear" ? null : screen.line.sentence;
   }
 
   if (screen.kind === "blank") {
-    return fillBlank(content.practice[screen.index]);
+    const item = content.practice[screen.index];
+    return item ? fillBlankSentence(item.template, [item.answer]) : null;
   }
 
   if (screen.kind === "rewrite") {
@@ -72,7 +70,6 @@ function shownLine(screen: LessonScreen, content: LanguageLessonContent): string
   return screen.kind === "hear" ? screen.line.sentence : madeLine(screen, content);
 }
 
-/** How many of the times each new word is due the learner makes it. */
 function countTimesMade({
   content,
   rules,
@@ -88,7 +85,6 @@ function countTimesMade({
     .reduce((sum, times) => sum + times, 0);
 }
 
-/** How far each screen is from the last one that showed its line, for the ones that had one. */
 function awayFromLast({
   at,
   content,
@@ -111,7 +107,10 @@ function awayFromLast({
   return last === -1 ? Infinity : at - last;
 }
 
-/** A repeat has to come after its line was lost sight of, and so does the next screen with that line. */
+/**
+ * A repeat has to come after its line was lost sight of, and so does the next screen with that
+ * line.
+ */
 function fits({
   content,
   repeats,
@@ -184,7 +183,6 @@ function listRuns({ repeats, room }: { repeats: readonly Repeat[]; room: number 
   ];
 }
 
-/** Every way to put a run of repeats before the tip, before the chat and after it, in their order. */
 function listPlacings({ parts, repeats }: { parts: LessonParts; repeats: LessonScreen[] }) {
   const { beforeTip, chat, ending, fromTip } = parts;
   const places = Array.from({ length: repeats.length + 1 }, (_, place) => place);
@@ -210,8 +208,8 @@ function listPlacings({ parts, repeats }: { parts: LessonParts; repeats: LessonS
 /**
  * Asks for lines again, in a form they haven't had yet, until the learner has made every new word
  * three times and the line that closes the lesson has been out of sight for a while. They go around
- * the lesson's tip and its chat, where nothing they need is still to be met, and the shortest lesson
- * that does it wins.
+ * the lesson's tip and its chat, where nothing they need is still to be met, and the shortest
+ * lesson that does it wins.
  */
 export function withRepeats(input: RepeatInput): LessonScreen[] {
   const { content, parts, rules } = input;

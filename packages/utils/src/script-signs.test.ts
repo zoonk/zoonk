@@ -5,7 +5,9 @@ import { listBasicSigns } from "./script-sign-sets";
 import { listSigns, pickReadingSigns } from "./script-signs";
 
 const LEARNER = "en";
-/** Japanese goes on into kanji, so its kana have to be done well before a beginner's last chapter. */
+/**
+ * Japanese goes on into kanji, so its kana have to be done well before a beginner's last chapter.
+ */
 const KANA_LESSONS = 14;
 
 function takeCourse(targetLanguage: string) {

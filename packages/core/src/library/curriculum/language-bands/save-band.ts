@@ -104,7 +104,9 @@ async function saveChapter({
   };
 }
 
-/** Saves the band's new chapters out of the course: nobody sees one until all of them are placed. */
+/**
+ * Saves the band's new chapters out of the course: nobody sees one until all of them are placed.
+ */
 export async function saveBand({
   chapters,
   ...saving
