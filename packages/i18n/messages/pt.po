@@ -1839,11 +1839,6 @@ msgctxt "VgH7Fo"
 msgid "You know this"
 msgstr "Você já sabe"
 
-#. The value is the company name.
-msgctxt "Vg_n8x"
-msgid "People at {arg1} show up once they add it to their profile."
-msgstr "As pessoas da {arg1} aparecem aqui quando adicionam a empresa ao perfil."
-
 msgctxt "Vi3-Ts"
 msgid "Ask {arg1} about this call"
 msgstr "Pergunte para {arg1} sobre esta conversa"
@@ -2608,11 +2603,6 @@ msgctxt "gxYLwH"
 msgid "The answer didn’t load"
 msgstr "A resposta não carregou"
 
-#. Opens the site where a company can claim its page.
-msgctxt "h39cio"
-msgid "Claim this page"
-msgstr "Assumir esta página"
-
 #. VoiceOver: a map activity's map, its number of places, then each place
 msgctxt "h81X5N"
 msgid "{arg1} with {count, plural, one {# place} other {# places}} to explore: {arg2}."
@@ -2713,11 +2703,6 @@ msgstr "Abrir configurações"
 msgctxt "jMJex3"
 msgid "{arg1} to add a PDF, a photo of your notes or any text to your goal."
 msgstr "{arg1} para adicionar um PDF, uma foto das suas anotações ou qualquer texto ao seu objetivo."
-
-#. People tab of a brand nobody claimed.
-msgctxt "jZGA7n"
-msgid "If this is your company, your team can show up here."
-msgstr "Se esta é sua empresa, sua equipe pode aparecer aqui."
 
 #. On one exam's plan. The name is the learner's other exam that tests some of the same topics
 msgctxt "jf0uvm"

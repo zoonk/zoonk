@@ -77,7 +77,7 @@ private struct BrandPage: View {
               Text(
                 "Courses by Zoonk", tableName: "Brands",
                 comment: "The company has no part in these courses.")
-              if let url = ProfileEmpty.claimURL {
+              if let url = URL(string: "https://brands.zoonk.com") {
                 Link(destination: url) {
                   Text(
                     "Is this your company?", tableName: "Brands",

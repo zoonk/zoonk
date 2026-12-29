@@ -167,12 +167,11 @@ struct SocialLinks: View {
   }
 }
 
-struct ProfileEmpty: View {
+struct ProfileEmpty<Action: View>: View {
   let icon: String
   let title: Text
   var detail: Text?
-  var claim = false
-  static let claimURL = URL(string: "https://brands.zoonk.com")
+  @ViewBuilder let action: Action
 
   var body: some View {
     Section {
@@ -185,31 +184,16 @@ struct ProfileEmpty: View {
       } description: {
         detail
       } actions: {
-        if claim, let url = Self.claimURL {
-          Link(destination: url) {
-            Text(
-              "Claim this page", tableName: "Brands",
-              comment: "Opens the site where a company can claim its page.")
-          }
-          .buttonStyle(.outline)
-        }
+        action.buttonStyle(.outline)
       }
       .listRowSeparator(.hidden)
     }
   }
+}
 
-  static func people(_ brand: Brand) -> Self {
-    Self(
-      icon: "person.2",
-      title: Text(
-        "Nobody here yet", tableName: "Brands", comment: "Empty list of people at a company."),
-      detail: brand.kind == .company
-        ? Text(
-          "People at \(brand.name) show up once they add it to their profile.", tableName: "Brands",
-          comment: "The value is the company name.")
-        : Text(
-          "If this is your company, your team can show up here.", tableName: "Brands",
-          comment: "People tab of a brand nobody claimed."), claim: brand.kind == .zoonk)
+extension ProfileEmpty where Action == EmptyView {
+  init(icon: String, title: Text, detail: Text? = nil) {
+    self.init(icon: icon, title: title, detail: detail) {}
   }
 }
 
@@ -218,6 +202,54 @@ struct NoCourses: View {
     ProfileEmpty(
       icon: "book",
       title: Text("No courses yet", tableName: "Brands", comment: "A brand without courses."))
+  }
+}
+
+struct NoPeople: View {
+  @Environment(AppRouter.self) private var router
+  let brand: Brand
+  /// On the page of one of its products, which names whoever says they use it.
+  var product: ProductSummary?
+
+  var body: some View {
+    ProfileEmpty(
+      icon: "person.2",
+      title: Text(
+        "Nobody here yet", tableName: "Brands", comment: "Empty list of people at a company."),
+      detail: detail
+    ) {
+      // Somebody who works there says so on their own page, which asks a guest to sign in first.
+      if brand.kind == .zoonk && product == nil {
+        Button {
+          router.open(.ownPage())
+        } label: {
+          Text(
+            "Add it to your page", tableName: "Brands",
+            comment:
+              "Under “People at Acme show up once they add it to their page.”, to somebody who works there: opens the reader's own page."
+          )
+        }
+      }
+    }
+  }
+
+  private var detail: Text {
+    if let product {
+      Text(
+        "People who use \(product.name) show up once they add it to their page.",
+        tableName: "Brands",
+        comment: "Under “Nobody here yet”, on a product's page. The value is its name.")
+    } else if brand.kind == .company {
+      Text(
+        "People at \(brand.name) show up once they prove they work here.", tableName: "Brands",
+        comment: "Under “Nobody here yet”, on a company's page. The value is the company's name.")
+    } else {
+      Text(
+        "People at \(brand.name) show up once they add it to their page.", tableName: "Brands",
+        comment:
+          "Under “Nobody here yet”, on the page of a company nobody runs yet. The value is its name."
+      )
+    }
   }
 }
 

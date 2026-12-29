@@ -71,7 +71,7 @@ struct ProductScreen: View {
       case .about: about(product)
       case .updates: updates(product)
       case .jobs: CompanyJobs(brand: brand, product: summary)
-      case .people: CompanyPeople(visit: people, brand: brand, product: summary.slug)
+      case .people: CompanyPeople(visit: people, brand: brand, product: summary)
       }
     }
     .onVisitEnd { people.next.leave() }

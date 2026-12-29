@@ -1839,11 +1839,6 @@ msgctxt "VgH7Fo"
 msgid "You know this"
 msgstr "すでに知っています"
 
-#. The value is the company name.
-msgctxt "Vg_n8x"
-msgid "People at {arg1} show up once they add it to their profile."
-msgstr "プロフィールに追加すると、{arg1}の利用者として表示されます。"
-
 msgctxt "Vi3-Ts"
 msgid "Ask {arg1} about this call"
 msgstr "{arg1}にこの会話について質問する"
@@ -2608,11 +2603,6 @@ msgctxt "gxYLwH"
 msgid "The answer didn’t load"
 msgstr "解答を読み込めませんでした"
 
-#. Opens the site where a company can claim its page.
-msgctxt "h39cio"
-msgid "Claim this page"
-msgstr "このページのオーナーとして登録する"
-
 #. VoiceOver: a map activity's map, its number of places, then each place
 msgctxt "h81X5N"
 msgid "{arg1} with {count, plural, one {# place} other {# places}} to explore: {arg2}."
@@ -2713,11 +2703,6 @@ msgstr "設定を開く"
 msgctxt "jMJex3"
 msgid "{arg1} to add a PDF, a photo of your notes or any text to your goal."
 msgstr "{arg1}すると、目標にPDFやノートの写真、テキストを追加できます。"
-
-#. People tab of a brand nobody claimed.
-msgctxt "jZGA7n"
-msgid "If this is your company, your team can show up here."
-msgstr "この企業の方なら、チームがここに表示されます。"
 
 #. On one exam's plan. The name is the learner's other exam that tests some of the same topics
 msgctxt "jf0uvm"

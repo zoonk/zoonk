@@ -34,6 +34,10 @@ extension AppRoute {
       AppTab.mindMaps.title
     case .collection:
       CollectionCopy.title
+    case .ownPage, .ownProject:
+      LocalizedStringResource("Your page", table: "People")
+    case .ownDomain:
+      LocalizedStringResource("Your address", table: "People")
     default:
       studyTab?.title ?? AppTab.plan.title
     }
@@ -81,6 +85,14 @@ extension AppRoute {
       LocalizedStringResource(
         "Glasses for your buddy and a medal each time you beat the Trickster.", table: "Buddy",
         comment: "What the collection page shows, under its title until someone logs in")
+    case .ownPage, .ownProject:
+      LocalizedStringResource(
+        "Your work, your skills and what you like, to show whoever you choose.", table: "People",
+        comment: "Under “Your page”, to somebody who has no account to keep one yet.")
+    case .ownDomain:
+      LocalizedStringResource(
+        "Open your page at a web address that’s yours.", table: "People",
+        comment: "Under “Your address”, to somebody who isn't logged in.")
     default:
       nil
     }

@@ -42,9 +42,9 @@ struct CompanyPeople: View {
   @Environment(PeopleStore.self) private var store
   @Bindable var visit: CompanyPeopleVisit
   let brand: Brand
-  var product: String?
+  var product: ProductSummary?
   private var key: PeopleList {
-    if let product { return .product(brand.slug, product) }
+    if let product { return .product(brand.slug, product.slug) }
     return .company(brand.slug, query: visit.requested)
   }
   var body: some View {
@@ -62,7 +62,7 @@ struct CompanyPeople: View {
       if let value = read.value {
         if value.people.isEmpty {
           if visit.requested.isEmpty {
-            ProfileEmpty.people(brand)
+            NoPeople(brand: brand, product: product)
           } else {
             Text(
               "Nobody by that name or job.", tableName: "People",

@@ -565,6 +565,13 @@
     },
     "Your CV" : {
       "comment" : "Beside a CV that's being read, once its file's name isn't known."
+    },
+    "Open your page at a web address that’s yours." : {
+      "comment" : "Under “Your address”, to somebody who isn't logged in."
+    },
+    "Your address" : {},
+    "Your work, your skills and what you like, to show whoever you choose." : {
+      "comment" : "Under “Your page”, to somebody who has no account to keep one yet."
     }
   },
   "version" : "1.0"
