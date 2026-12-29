@@ -413,7 +413,6 @@ struct LessonStageView: View {
         .preference(key: PaneSplitKey.self, value: spread != nil || isPanelBeside)
         .environment(\.passageBeside, spread?.passageBeside == true)
         .onPreferenceChange(VisibleRightAnswer.self) { visibleRightAnswer = $0 }
-        .environment(\.isLessonStepChecked, isChecked)
         .environment(\.answerArrives, !state.reviewing)
         .environment(
           \.lessonScreenHeight,
