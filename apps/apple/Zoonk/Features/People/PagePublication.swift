@@ -36,11 +36,13 @@ struct UsernameAddresses: View {
 
 struct PagePublication: View {
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(PeopleStore.self) private var store
   @Environment(SessionStore.self) private var session
   @State private var request = PageSave()
   @State private var month = 0
   @State private var year = ""
+  @ScaledMetric(relativeTo: .body) private var yearWidth = 106
   @State private var monthRequested = false
   private var asksMonth: Bool { page.ageNeeded == .birthMonth || monthRequested }
   @State private var username = ""
@@ -167,6 +169,7 @@ struct PagePublication: View {
 
   private var review: some View {
     Form {
+      if asksAge && asksInList { Section { age } }
       ForEach(PersonTab.allCases, id: \.self) { tab in
         let rows = page.rows(tab)
         if !rows.isEmpty {
@@ -213,33 +216,42 @@ struct PagePublication: View {
       }
   }
 
+  private var asksAge: Bool {
+    page.state != ._public && (page.ageNeeded != nil || asksMonth)
+  }
+
+  /// In the bar at these sizes it wouldn't fit over the keyboard, which iOS then closes.
+  private var asksInList: Bool { typeSize.isAccessibilitySize }
+
+  private var age: some View {
+    AccessibilityStack(spacing: 12) {
+      VStack(alignment: .leading) {
+        if asksMonth {
+          Text(
+            "What month were you born?", tableName: "People",
+            comment: "Month of birth if the year alone cannot establish eligibility.")
+        } else {
+          Text(
+            "What year were you born?", tableName: "People",
+            comment: "Year of birth for publishing.")
+        }
+        Text("Never shown", tableName: "People", comment: "Your answer stays private.")
+          .typeStyle(.meta).foregroundStyle(.mutedForeground)
+      }
+      Spacer()
+      if asksMonth {
+        MonthChoice(month: $month)
+      } else {
+        TextField(text: $year) {
+          Text("YYYY", tableName: "People", comment: "Four digits of your birth year.")
+        }.keyboardType(.numberPad).textFieldStyle(.roundedBorder).frame(maxWidth: yearWidth)
+      }
+    }.frame(maxWidth: .infinity, alignment: .leading)
+  }
+
   private var publication: some View {
     VStack(spacing: 12) {
-      if page.ageNeeded != nil || asksMonth {
-        AccessibilityStack(spacing: 12) {
-          VStack(alignment: .leading) {
-            if asksMonth {
-              Text(
-                "What month were you born?", tableName: "People",
-                comment: "Month of birth if the year alone cannot establish eligibility.")
-            } else {
-              Text(
-                "What year were you born?", tableName: "People",
-                comment: "Year of birth for publishing.")
-            }
-            Text("Never shown", tableName: "People", comment: "Your answer stays private.")
-              .typeStyle(.meta).foregroundStyle(.mutedForeground)
-          }
-          Spacer()
-          if asksMonth {
-            MonthChoice(month: $month)
-          } else {
-            TextField(text: $year) {
-              Text("YYYY", tableName: "People", comment: "Four digits of your birth year.")
-            }.keyboardType(.numberPad).textFieldStyle(.roundedBorder).frame(maxWidth: 106)
-          }
-        }
-      }
+      if asksAge && !asksInList { age }
       if let issue = request.issue, issue != .month { PageIssueNote(issue: issue) }
       BusyButton(isBusy: request.busy, action: publish) { Text("Publish", tableName: "People") }
         .buttonStyle(.mainAction)
