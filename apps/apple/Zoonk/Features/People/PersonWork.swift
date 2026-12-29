@@ -126,6 +126,9 @@ struct PersonSkillScreen: View {
     let name = personSkillName(skill.name, skill.targetLanguage)
     let goal = String(
       localized: "Learn \(name)", table: "People", comment: "The new goal names the skill.")
+    let covered =
+      skill.topics.isEmpty && skill.test != nil && skill.targetLanguage != nil
+      ? ["reading", "listening", "writing", "speaking"].map(languageSkillName) : skill.topics
     return ZoonkList {
       Section {
         HStack {
@@ -168,9 +171,9 @@ struct PersonSkillScreen: View {
             ].compactMap { $0 })
         }
       }
-      if !skill.topics.isEmpty {
+      if covered.contains(where: { $0.localizedCaseInsensitiveCompare(name) != .orderedSame }) {
         Section {
-          ForEach(skill.topics, id: \.self) { topic in Text(verbatim: topic) }
+          ForEach(covered, id: \.self) { topic in Text(verbatim: topic) }
         } header: {
           SectionTitle(
             Text("What it covered", tableName: "People", comment: "Topics in this skill."))
