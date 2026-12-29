@@ -29,12 +29,15 @@ describe("a beginner's line in a script without spaces", () => {
     );
   });
 
-  it.each(["わたしはアンナです", "日本では、毎年たくさんの人が春に桜を見に行きます。 そして写真"])(
-    "still breaks inside a clause nobody spaced: %s",
-    (text) => {
-      expect(keepSpacedMarks(text)).toContain(text.slice(0, "わたしはア".length));
-    },
-  );
+  it.each([
+    ["わたしはアンナです", "わたしはアンナです"],
+    [
+      "日本です。 毎年たくさんの人が春に桜を見に行きます。",
+      "毎年たくさんの人が春に桜を見に行きます。",
+    ],
+  ])("still breaks inside a clause nobody spaced: %s", (text, clause) => {
+    expect(keepSpacedMarks(text)).toContain(clause);
+  });
 });
 
 describe(splitMarkAtStart, () => {
