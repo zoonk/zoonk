@@ -243,38 +243,24 @@ enum UnknownValueScreens {
     return drawn == picture(screen(other))
   }
 
+  /// The view's pixels, or nil when nothing was drawn. `uiImage` isn't used: SwiftUI changes how it
+  /// rasterizes a moment after launch, so one view's image can differ by a shade from the next one.
   private static func picture(_ view: some View) -> Data? {
+    var pixels: Data?
     let view = view.frame(width: 360).environment(AppRouter())
-    return ImageRenderer(content: view).uiImage?.pngData() ?? pictureInWindow(view)
-  }
 
-  /// Before macOS 27.3 (CI's Mac), `ImageRenderer` draws nothing for a view that moves VoiceOver's
-  /// focus with `accessibilityFocused`, such as the tutor's teaching card. A window draws it as the
-  /// app shows it, but it isn't the first choice: a few screens come out a few pixels apart from
-  /// one window to the next.
-  private static func pictureInWindow(_ view: some View) -> Data? {
-    guard
-      let scene = UIApplication.shared.connectedScenes.first(where: { $0 is UIWindowScene })
-        as? UIWindowScene
-    else { return nil }
-    let page = UIHostingController(rootView: view)
-    page.safeAreaRegions = []
-    let window = UIWindow(windowScene: scene)
-    window.frame.size = page.sizeThatFits(
-      in: CGSize(width: 360, height: CGFloat.greatestFiniteMagnitude))
-    window.rootViewController = page
-    window.isHidden = false
-    defer {
-      window.isHidden = true
-      window.rootViewController = nil
-      window.windowScene = nil
+    ImageRenderer(content: view).render { size, draw in
+      guard
+        let context = CGContext(
+          data: nil, width: Int(size.width.rounded(.up)), height: Int(size.height.rounded(.up)),
+          bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+      else { return }
+      draw(context)
+      pixels = context.makeImage()?.dataProvider?.data as Data?
     }
-    window.layoutIfNeeded()
-    var isComplete = false
-    let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
-      isComplete = window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
-    }
-    return isComplete ? image.pngData() : nil
+
+    return pixels.flatMap { drawn in drawn.contains { $0 != 0 } ? drawn : nil }
   }
 
   /// A map's drawing is asked for by the name the API sent, so one added later loads like any other
