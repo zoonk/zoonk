@@ -289,13 +289,18 @@
 
 /* ================= words ================= */
 .st-headline {
-  @apply long-words;
   --fit: 1;
   font-size: calc(var(--size) * var(--fit) * var(--u));
   font-weight: 730;
   line-height: 1.01;
   letter-spacing: -0.056em;
   text-wrap: balance;
+  /* A headline grows with the screen, so the same words are too long at every width (`long-words`). */
+  hyphens: auto;
+  -webkit-hyphenate-limit-before: 7;
+  -webkit-hyphenate-limit-after: 7;
+  hyphenate-limit-chars: 14 7 7;
+  overflow-wrap: break-word;
 
   & em {
     display: block;
@@ -334,6 +339,13 @@
 
   &:lang(de) {
     --fit: 0.8;
+  }
+
+  /* "Kompozisyonlarına" is wider than half a wide screen, and browsers can't hyphenate Turkish. */
+  &:lang(tr) {
+    @media (width >= 64rem) {
+      --fit: 0.8;
+    }
   }
 
   &:is(:lang(ja), :lang(ko)) {

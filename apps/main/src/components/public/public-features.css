@@ -10,6 +10,13 @@
     --fit: 0.62;
   }
 
+  /* "Pegadinha." and "Spryciarza." stay whole. */
+  &:is(:lang(pl), :lang(pt)) {
+    @media (width >= 64rem) {
+      --fit: 0.82;
+    }
+  }
+
   @media (width < 64rem) {
     --size: 74;
   }

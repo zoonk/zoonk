@@ -340,7 +340,7 @@ const FIXTURES: Fixture[] = [
     bad: [
       "export const A = <h1 className='text-title hyphens-auto' />;",
       "export const B = cn('sm:hyphens-auto', 'font-medium');",
-      "export const C = `text-title hyphens-auto`;",
+      "export const C = `text-title hyphens-auto!`;",
     ],
     good: [
       "export const A = <h1 className='text-title long-words' />;",

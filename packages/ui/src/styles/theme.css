@@ -718,12 +718,19 @@
 }
 
 /*
- * A title's word can be wider than a phone's column ("Prüfungsvorbereitung"). `hyphens: auto` alone
- * splits any word at a line's end ("pla-no"), so only words too long for most lines may hyphenate, by
- * the page's `lang`; any other word too wide for its line breaks at the column. Safari 26 reads only
- * the `-webkit-` limits. Text enlarged to about 200% leaves a phone under 15rem, where far shorter
- * words fill the line.
+ * `hyphens: auto` alone splits any word at a line's end ("pla-no"), so only a word long enough to be
+ * wider than its line may hyphenate, by the page's `lang`: from 17 letters in a title
+ * ("Prüfungsvorbereitung"), from 10 in a narrow box. Safari 26 reads only the `-webkit-` limits. Text
+ * enlarged to about 200% leaves a phone under 15rem, where a title's line is as short as a box's.
  */
+@utility narrow-words {
+  hyphens: auto;
+  -webkit-hyphenate-limit-before: 4;
+  -webkit-hyphenate-limit-after: 4;
+  hyphenate-limit-chars: 10 4 4;
+  overflow-wrap: break-word;
+}
+
 @utility long-words {
   hyphens: auto;
   -webkit-hyphenate-limit-before: 7;
@@ -732,9 +739,7 @@
   overflow-wrap: break-word;
 
   @media (width < 15rem) {
-    -webkit-hyphenate-limit-before: 4;
-    -webkit-hyphenate-limit-after: 4;
-    hyphenate-limit-chars: 10 4 4;
+    @apply narrow-words;
   }
 }
 

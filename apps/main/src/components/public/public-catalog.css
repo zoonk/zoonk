@@ -1039,8 +1039,6 @@
     --size: 28;
     line-height: 1.06;
     letter-spacing: -0.045em;
-    /* "Computerhardware" is wider than this narrow column. */
-    hyphenate-limit-chars: 14 7 7;
 
     &[data-long] {
       --size: 24;
