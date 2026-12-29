@@ -1,5 +1,4 @@
 import { type GoalPreparation } from "@zoonk/core/lookahead/goal-preparation";
-import { type PlanGenerationManifest } from "@zoonk/core/lookahead/speculative-lessons";
 import { createHook } from "workflow";
 import { start } from "workflow/api";
 import { type ContentAnalytics } from "../_shared/content-analytics";
@@ -10,7 +9,7 @@ import { waitForOutline } from "../courses/wait-for-outline";
 import { listPlanOutlines, startAll, startPlanOutline } from "../goals/goal-outlines";
 import { getLessonContentHookToken } from "../lessons/lesson-content-result";
 import { lessonContentWorkflow } from "../lessons/lesson-content-workflow";
-import { requestGuestLessonStep } from "./steps/preparation-decision-step";
+import { claimPlanLessons } from "./claim-plan-lessons";
 import {
   createSessionGenerationManifestStep,
   listGoalPreparationStep,
@@ -22,34 +21,6 @@ export type PlanLessonPreparationInput = {
   lessonsAskedAt: number | null;
   userId: string;
 };
-
-async function startGuestLesson({
-  analytics,
-  input,
-  lessonId,
-  planManifest,
-}: {
-  analytics: ContentAnalytics;
-  input: PlanLessonPreparationInput;
-  lessonId: string | undefined;
-  planManifest: PlanGenerationManifest | null;
-}): Promise<void> {
-  if (!lessonId) {
-    return;
-  }
-
-  const lesson = await requestGuestLessonStep({ lessonId, userId: input.userId });
-
-  if (lesson) {
-    const plan = planManifest ? { planGoalId: input.goalId, planManifest } : {};
-
-    await startOnce(
-      lessonContentWorkflow,
-      [{ ...plan, analytics, forExam: lesson.forExam, lessonId, wait: "learner" }],
-      getLessonContentHookToken(lessonId),
-    );
-  }
-}
 
 async function startLessonWork({
   analytics,
@@ -78,25 +49,33 @@ async function startLessonWork({
 
   const planManifest = manifest.value;
   const admitted = new Set(planManifest?.targets.map((target) => target.lessonId));
-  const toWrite = lessonIds.filter((id) => admitted.has(id));
 
-  if (input.guest) {
-    const [next] = toWrite;
+  const toWrite = await claimPlanLessons({
+    guest: input.guest,
+    lessonIds: lessonIds.filter((id) => admitted.has(id)),
+    userId: input.userId,
+  });
 
-    await startGuestLesson({ analytics, input, lessonId: next, planManifest });
-  } else {
-    const content = {
-      analytics,
-      forExam: preparation.forExam,
-      planGoalId: input.goalId,
-      planManifest,
-    };
+  const content = {
+    analytics,
+    forExam: preparation.forExam,
+    planGoalId: input.goalId,
+    planManifest,
+  };
 
-    await startAll(
-      toWrite.map((lessonId) => start(lessonContentWorkflow, [{ ...content, lessonId }])),
-    );
-  }
+  await startAll(
+    toWrite.map((lessonId) =>
+      input.guest
+        ? startOnce(
+            lessonContentWorkflow,
+            [{ ...content, lessonId, wait: "learner" }],
+            getLessonContentHookToken(lessonId),
+          )
+        : start(lessonContentWorkflow, [{ ...content, lessonId }]),
+    ),
+  );
 
+  const writing = new Set(toWrite);
   const requested = new Set(lessonIds);
 
   return {
@@ -105,7 +84,7 @@ async function startLessonWork({
       ...preparation,
       lessonIds: [...(previous?.lessonIds ?? []), ...toWrite],
       plannedLessonIds: preparation.plannedLessonIds.filter(
-        (id) => !requested.has(id) || admitted.has(id),
+        (id) => !requested.has(id) || writing.has(id),
       ),
     },
   };
