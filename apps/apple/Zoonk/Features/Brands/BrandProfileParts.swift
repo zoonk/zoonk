@@ -134,7 +134,7 @@ struct SocialLinks: View {
     ForEach(links, id: \.self) { url in
       Link(destination: url) {
         Group {
-          if let name = network(url) {
+          if let name = Self.network(url) {
             Image("Brands/\(name.lowercased())").resizable().scaledToFit()
               .accessibilityLabel(Text(verbatim: name))
           } else {
@@ -151,7 +151,7 @@ struct SocialLinks: View {
     }
   }
 
-  private func network(_ url: URL) -> String? {
+  static func network(_ url: URL) -> String? {
     switch url.host()?.lowercased().split(separator: ".").suffix(2).joined(separator: ".") {
     case "facebook.com", "fb.com": "Facebook"
     case "github.com": "GitHub"

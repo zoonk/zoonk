@@ -198,6 +198,17 @@ struct PagePublication: View {
     ScrollViewReader { scroll in
       Form {
         if asksAge && asksInList { Section { age } }
+        // What's private leads: whoever publishes may never scroll to the end.
+        Section {
+          toggle("searchable", page.isSearchable, change: { .init(isSearchable: $0) }) {
+            Text(
+              "On Google and other searches", tableName: "People",
+              comment: "Allow search engines to find your page.")
+          }
+        } header: {
+          Text("Who can find it", tableName: "People", comment: "Search visibility.")
+        }
+        personal
         ForEach(PersonTab.allCases, id: \.self) { tab in
           let rows = page.rows(tab)
           if !rows.isEmpty {
@@ -212,22 +223,12 @@ struct PagePublication: View {
           Section {
             ForEach(page.links, id: \.id) { link in
               PageSwitch(
-                row: .init(id: link.id, title: link.url, shown: link.isShown, section: .links),
+                row: linkRow(link),
                 switches: request.switches)
             }
           } header: {
             Text("Links", tableName: "People")
           }
-        }
-        personal
-        Section {
-          toggle("searchable", page.isSearchable, change: { .init(isSearchable: $0) }) {
-            Text(
-              "On Google and other searches", tableName: "People",
-              comment: "Allow search engines to find your page.")
-          }
-        } header: {
-          Text("Who can find it", tableName: "People", comment: "Search visibility.")
         }
       }.onChange(of: unsaved) { if let unsaved { refused = unsaved } }
         .onChange(of: refused) {
@@ -249,8 +250,17 @@ struct PagePublication: View {
   }
 
   private var switchIDs: [String] {
-    PersonTab.allCases.flatMap(page.rows).map(\.id) + page.links.map(\.id)
-      + ["photo", "belt", "place", "searchable"]
+    ["searchable", "photo", "belt", "place"] + PersonTab.allCases.flatMap(page.rows).map(\.id)
+      + page.links.map(\.id)
+  }
+
+  /// Two accounts on one site differ only in their address.
+  private func linkRow(_ link: PeopleSchema.OwnLink) -> PageRow {
+    let address = link.url.webAddress
+    let network = URL(string: link.url).flatMap(SocialLinks.network)
+    return PageRow(
+      id: link.id, title: network ?? address, detail: network == nil ? nil : address,
+      shown: link.isShown, section: .links)
   }
 
   private var unsaved: String? {
@@ -317,7 +327,9 @@ struct PagePublication: View {
   }
 
   @ViewBuilder private var personal: some View {
-    if page.belt != nil || page.photoState != .needsUpload || page.place != nil {
+    // Nobody sees it anywhere but on their own address.
+    let contact = page.addresses?.siteState == .ready ? page.contact : nil
+    if page.belt != nil || page.photoState != .needsUpload || page.place != nil || contact != nil {
       Section {
         if page.photoState != .needsUpload {
           toggle("photo", page.photoState == .shown, change: { .init(showsPhoto: $0) }) {
@@ -335,6 +347,24 @@ struct PagePublication: View {
             Text("Where you live", tableName: "People")
             detail(place)
           }
+        }
+        if let contact {
+          Button {
+            fixDetails = true
+          } label: {
+            VStack(alignment: .leading, spacing: 4) {
+              if contact.isEmailAddress {
+                Text(
+                  "Contact email", tableName: "People",
+                  comment:
+                    "Over the email people write to from somebody's own site. It opens where they change it."
+                )
+              } else {
+                Text("Contact", tableName: "People", comment: "Your email or website.")
+              }
+              detail(contact.webAddress)
+            }.frame(maxWidth: .infinity, alignment: .leading).disclosureChevron()
+          }.tint(.primary)
         }
       } header: {
         Text("Beside your name", tableName: "People", comment: "Details in your public heading.")

@@ -193,9 +193,13 @@ extension String {
 
   var pageContact: String? {
     let words = pageWords
-    if words.isEmpty || words.wholeMatch(of: /[^\s@]+@[^\s@]+\.[^\s@]+/) != nil { return words }
+    if words.isEmpty || words.isEmailAddress { return words }
     return pageURL
   }
+
+  var isEmailAddress: Bool { wholeMatch(of: /[^\s@]+@[^\s@]+\.[^\s@]+/) != nil }
+  /// A web address as people write it.
+  var webAddress: String { replacing(#/^https?:\/\/(www\.)?|\/$/#, with: "") }
 }
 
 struct PageDetailsEditor: View {
@@ -240,7 +244,7 @@ struct PageDetailsEditor: View {
           HStack {
             PageSwitch(
               row: PageRow(
-                id: item.id, title: item.url.replacing(#/^https?:\/\//#, with: ""),
+                id: item.id, title: item.url.webAddress,
                 shown: item.isShown, section: .links), switches: request.switches)
             Button(role: .destructive) {
               request.run { await store.save(.removeLink(item.id)) }
