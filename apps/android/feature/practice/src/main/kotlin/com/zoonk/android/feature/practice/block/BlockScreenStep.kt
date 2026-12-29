@@ -1,6 +1,7 @@
 package com.zoonk.android.feature.practice.block
 
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -16,6 +17,7 @@ import com.zoonk.android.feature.activities.code.LocalCodeSandbox
 import com.zoonk.android.feature.audio.GradeOutcome
 import com.zoonk.android.feature.audio.VoiceRecording
 import com.zoonk.android.feature.feedback.rememberSaveFailureReport
+import com.zoonk.android.feature.mistakes.LESSON_BANK_GAP
 import com.zoonk.android.feature.mistakes.practiceVerdict
 import com.zoonk.android.feature.player.HeardWords
 import com.zoonk.android.feature.player.LocalLessonSpeech
@@ -36,6 +38,7 @@ import com.zoonk.android.feature.player.steps.StepView
 import com.zoonk.android.feature.player.steps.lessonBarNote
 import com.zoonk.android.feature.player.steps.recordsInBar
 import com.zoonk.android.feature.player.steps.rememberBoardMisses
+import com.zoonk.android.feature.practice.PAGE_PADDING
 import com.zoonk.android.feature.practice.PAGE_SPACING
 import com.zoonk.android.feature.practice.QuestionRun
 import com.zoonk.android.feature.practice.RunFrame
@@ -47,6 +50,7 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LocalOptionKeys
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.enterHint
 import com.zoonk.android.ui.components.focusOnShow
 
 /**
@@ -160,6 +164,8 @@ internal fun BlockScreenStep(
                         modifier = if (answered || checking) width.focusOnShow() else width,
                         enabled = answered || (screen.primary?.enabled == true && !checking),
                         busy = checking,
+                        focusableWhenDisabled = checking,
+                        trailingIcon = enterHint(),
                     ) {
                         Text(stringResource(if (answered) R.string.practice_continue else R.string.practice_check))
                     }
@@ -176,7 +182,9 @@ internal fun BlockScreenStep(
             LocalOptionKeys provides true,
         ) {
             FillingColumn(
-                (if (part.showsTurn) Modifier.focusOnShow() else Modifier).heightIn(min = LocalStepViewHeight.current ?: 0.dp),
+                (if (part.showsTurn) Modifier.focusOnShow() else Modifier)
+                    .heightIn(min = LocalStepViewHeight.current ?: 0.dp)
+                    .padding(bottom = LESSON_BANK_GAP - PAGE_PADDING),
                 PAGE_SPACING,
             ) {
                 StepView(step, lesson, screen, actions, navigator, language, part, writingOptions = false)

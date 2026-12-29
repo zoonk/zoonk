@@ -374,7 +374,7 @@ internal fun MistakeLessonQuestion(
 }
 
 /** The lesson's gap between a word bank and the actions under it. */
-private val LESSON_BANK_GAP = 16.dp
+internal val LESSON_BANK_GAP = 16.dp
 
 /**
  * The lesson's verdict in the notebook's bar (main's `PracticeVerdict`), with the notebook's own mark at its line's end, and
