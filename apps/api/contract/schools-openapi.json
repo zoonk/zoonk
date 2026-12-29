@@ -22870,6 +22870,10 @@
                 "phone": {
                   "nullable": true,
                   "type": "string"
+                },
+                "phoneShown": {
+                  "nullable": true,
+                  "type": "string"
                 }
               },
               "required": [
@@ -22877,7 +22881,8 @@
                 "id",
                 "isIn",
                 "name",
-                "phone"
+                "phone",
+                "phoneShown"
               ],
               "additionalProperties": false
             }

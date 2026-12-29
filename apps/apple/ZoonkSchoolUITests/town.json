@@ -195,7 +195,8 @@
               "id": "p1",
               "isIn": true,
               "name": "Dana Whitlock",
-              "phone": "+15555550123"
+              "phone": "+15555550123",
+              "phoneShown": "(555) 555-0123"
             }
           ],
           "tests": [
