@@ -188,7 +188,7 @@ struct LessonQuestionStepView: View {
 
   var body: some View {
     content.transformPreference(LessonAnswerOptionKey.self) { value in
-      if context.isLocked { value = nil }
+      if context.isLocked { value = [] }
     }
   }
 
@@ -648,7 +648,9 @@ private struct SpokenAnswerStepView: View {
   var body: some View {
     if mode == .listen, let listening {
       ArrangeWordsView(
-        exercise: listening, context: context, part: part, cantListen: $cantListen)
+        exercise: listening, context: context, part: part, cantListen: $cantListen
+      )
+      .lessonAnswerOption(part == .screen ? answerOption : nil, choose: switchTalking)
     } else if mode == .build, let listening, let memory = content.fromMemory {
       ArrangeWordsView(
         exercise: listening.building(memory), context: context, part: part,

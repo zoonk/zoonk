@@ -147,7 +147,7 @@ private struct LessonPlayerContent: View {
   /// True where a host plays the lesson its own way, as an explanation: it saves no lesson and
   /// reports no screen, as main's.
   let isHosted: Bool
-  @State private var answerOption: LessonAnswerOption?
+  @State private var answerOptions: [LessonAnswerOption] = []
   @State private var playing: PlayingSetKey.Playing?
   @State private var isLeaving = false
   @State private var reviewed = false
@@ -196,7 +196,7 @@ private struct LessonPlayerContent: View {
         )
         .toolbar(removing: isUnwritten ? .title : nil)
         .taskClose { closeButton }
-        .onPreferenceChange(LessonAnswerOptionKey.self) { answerOption = $0 }
+        .onPreferenceChange(LessonAnswerOptionKey.self) { answerOptions = $0 }
         .onPreferenceChange(PlayingSetKey.self) { playing = $0 }
         .studySkipOptions(
           store.state?.phase == .completed ? nil : skipSource,
@@ -642,7 +642,7 @@ private struct LessonPlayerContent: View {
       .disabled(state.phase == .checking)
     }
 
-    answerOption?.button
+    LessonAnswerOptionItems(options: answerOptions)
 
     if let playing {
       PlayMenuItems(set: playing.set)

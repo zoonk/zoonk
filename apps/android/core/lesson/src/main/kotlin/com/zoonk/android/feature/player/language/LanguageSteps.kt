@@ -59,13 +59,14 @@ import com.zoonk.android.feature.player.steps.QuestionScene
 import com.zoonk.android.feature.player.steps.QuestionText
 import com.zoonk.android.feature.player.steps.ReadScene
 import com.zoonk.android.feature.player.steps.StepActions
-import com.zoonk.android.feature.player.steps.StepMenuOption
+import com.zoonk.android.feature.player.steps.StepMenuChoice
+import com.zoonk.android.feature.player.steps.StepMenuOptions
 import com.zoonk.android.feature.player.steps.StepPart
-import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.ButtonEdge
+import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.FirstLineIcon
-import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.components.iconButtonEdge
+import com.zoonk.android.ui.richtext.RichInlineText
 import com.zoonk.android.ui.richtext.keepWordsWhole
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonkType
@@ -121,6 +122,8 @@ fun LanguageStepView(
     actions: StepActions,
     part: StepPart,
     spokenFallback: Boolean = false,
+    /** Set where this screen stands in for a line to say, which its menu offers to say again. */
+    talkOption: StepMenuChoice? = null,
     thread: List<ReplyLine>? = null,
 ) {
     val languages = language.languages
@@ -216,6 +219,7 @@ fun LanguageStepView(
                         prompt = question,
                     )
                 }
+                if (part.showsTurn && !locked) talkOption?.let { StepMenuOptions(listOf(it)) }
             }
         }
 
@@ -277,7 +281,9 @@ fun LanguageStepView(
                                 text = stripWrappingQuotes(sentence.sentence).takeUnless { sentence.readsItself },
                             )
                         }
-                        if (!locked && sentence.audioUrl != null) ListenMenuOption(actions)
+                        if (!locked) {
+                            StepMenuOptions(listOfNotNull(talkOption, listenChoice(actions).takeIf { sentence.audioUrl != null }))
+                        }
                     }
                 }
                 QuestionWithTurn(part, listen) { question ->
@@ -331,9 +337,9 @@ fun LanguageStepView(
 }
 
 @Composable
-private fun ListenMenuOption(actions: StepActions) {
+private fun listenChoice(actions: StepActions): StepMenuChoice {
     val cantListen = actions.cantListen
-    StepMenuOption(
+    return StepMenuChoice(
         if (cantListen) R.drawable.ic_hearing else R.drawable.ic_hearing_disabled,
         stringResource(if (cantListen) R.string.player_can_listen_now else R.string.player_cant_listen_now),
     ) { actions.setCantListen(!cantListen) }
