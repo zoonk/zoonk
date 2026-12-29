@@ -16,7 +16,7 @@ export function PersonBlocked({ name, username }: { name: string; username: stri
   return (
     <>
       <LearnPageBar back={{ href: "/today" }} />
-      <Page className="items-start gap-4">
+      <Page className="gap-4">
         <BanIcon aria-hidden="true" className="text-muted-foreground size-6" />
         <h1 className="text-xl font-semibold tracking-tight wrap-anywhere">
           {t({
