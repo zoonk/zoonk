@@ -1,20 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@ test" : {
-      "comment" : "Test of the named skill."
-    },
-    "%lld of %lld words" : {
-      "comment" : "Words written and the number needed.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld of %2$lld words"
-          }
-        }
-      }
-    },
     "%lld to pass" : {
       "comment" : "How many correct answers pass a test."
     },
@@ -92,7 +78,63 @@
     "Finish here" : {},
     "We didn’t hear you" : {},
     "What you said so far counts." : {},
-    "Your call time is up" : {}
+    "Your call time is up" : {},
+    "%lld of at least %lld words" : {
+      "comment" : "Under a text somebody writes in a test: how many words it has so far, and the fewest it needs.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of at least %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg word"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg words"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "At least %lld words" : {
+      "comment" : "Beside “Write”, before a test: how long the text has to be.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "At least %lld word"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "At least %lld words"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
   },
   "version" : "1.0"
 }

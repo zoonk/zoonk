@@ -191,11 +191,6 @@ msgctxt "2L0HS4"
 msgid "Go to today’s practice"
 msgstr "Bugünkü pratiğe git"
 
-#. How to describe a project.
-msgctxt "2R8o7j"
-msgid "A photo and a sentence are enough."
-msgstr "Bir fotoğraf ve bir cümle yeter."
-
 msgctxt "2SkYI9"
 msgid "More speaking practice calls"
 msgstr "Konuşma pratiği için daha fazla sohbet"
@@ -402,11 +397,6 @@ msgstr "Hâlâ kararsız mısın? {arg1}."
 msgctxt "5coPPK"
 msgid "This certificate didn’t load."
 msgstr "Bu sertifika yüklenmedi."
-
-#. The web address of your own page.
-msgctxt "5fWxiA"
-msgid "Your own address"
-msgstr "Kendi adresin"
 
 #. A free learner studies as many goals at once as their plan allows; it's about goals at the same time, not new goals started per day or month. Pausing a goal keeps its progress
 msgctxt "5nm9iw"
@@ -1082,11 +1072,6 @@ msgctxt "JCFRn7"
 msgid "They say: {arg1}"
 msgstr "Şöyle diyor: {arg1}"
 
-#. Projects that show a skill.
-msgctxt "JE00YD"
-msgid "Projects you used it in"
-msgstr "Bu beceriyi kullandığın projeler"
-
 #. A belt's color and the level reached on it, beside the belt itself.
 msgctxt "JIXAyw"
 msgid "Purple {arg1}"
@@ -1544,11 +1529,6 @@ msgstr "Bir iki dakika sürer. İlk derslerin hazır olur olmaz burada açılır
 msgctxt "R9pUqj"
 msgid "Choose a mock exam"
 msgstr "Deneme sınavı seç"
-
-#. Test of the named skill.
-msgctxt "RNELxm"
-msgid "{arg1} test"
-msgstr "{arg1} testi"
 
 #. Recovery guidance when catalog content is temporarily unavailable.
 msgctxt "Ra9Wzu"
@@ -2618,11 +2598,6 @@ msgctxt "hQgTIk"
 msgid "{count, plural, one {about {arg1} of {arg2} line · the end won’t be read} other {about {arg1} of {arg2} lines · the end won’t be read}}"
 msgstr "{count, plural, one {yaklaşık {arg1}/{arg2} satır · sonu okunmayacak} other {yaklaşık {arg1}/{arg2} satır · sonu okunmayacak}}"
 
-#. A project on an empty page.
-msgctxt "hQkKZf"
-msgid "Something you made or did"
-msgstr "Yaptığın veya ürettiğin bir şey"
-
 #. The reader opened on a tab without maps that open
 msgctxt "h_Amyt"
 msgid "No mind maps to study here yet."
@@ -3399,11 +3374,6 @@ msgctxt "xiT8Ef"
 msgid "Restore Purchases"
 msgstr "Satın alınanları geri yükle"
 
-#. Words written and the number needed.
-msgctxt "xm12eY"
-msgid "{arg1} of {arg2} words"
-msgstr "{arg1} / {arg2} kelime"
-
 #. The right answer in words, under a wrong answer's verdict.
 msgctxt "xxStM1"
 msgid "Right answer: {arg1}"
@@ -3473,11 +3443,6 @@ msgstr "Girişini tamamlayamadık. Tekrar dene veya hello@zoonk.com adresine e-p
 msgctxt "yqmoOq"
 msgid "We’ll make a new plan for {arg1}. Finished lessons stay done."
 msgstr "{arg1} için yeni bir plan hazırlayacağız. Bitirdiğin dersler yine tamamlanmış sayılır."
-
-#. An empty list of interests.
-msgctxt "yub-rt"
-msgid "What you like to read, watch and do"
-msgstr "Okumayı, izlemeyi ve yapmayı sevdiklerin"
 
 #. On a written task the learner skipped, opened again from a link.
 msgctxt "yzLzip"

@@ -191,11 +191,6 @@ msgctxt "2L0HS4"
 msgid "Go to today’s practice"
 msgstr "Ir para a prática de hoje"
 
-#. How to describe a project.
-msgctxt "2R8o7j"
-msgid "A photo and a sentence are enough."
-msgstr "Uma foto e uma frase já bastam."
-
 msgctxt "2SkYI9"
 msgid "More speaking practice calls"
 msgstr "Mais conversas para praticar a fala"
@@ -402,11 +397,6 @@ msgstr "Ainda tem dúvidas? {arg1}."
 msgctxt "5coPPK"
 msgid "This certificate didn’t load."
 msgstr "Não foi possível carregar este certificado."
-
-#. The web address of your own page.
-msgctxt "5fWxiA"
-msgid "Your own address"
-msgstr "Seu próprio endereço"
 
 #. A free learner studies as many goals at once as their plan allows; it's about goals at the same time, not new goals started per day or month. Pausing a goal keeps its progress
 msgctxt "5nm9iw"
@@ -1082,11 +1072,6 @@ msgctxt "JCFRn7"
 msgid "They say: {arg1}"
 msgstr "A outra pessoa diz: {arg1}"
 
-#. Projects that show a skill.
-msgctxt "JE00YD"
-msgid "Projects you used it in"
-msgstr "Projetos em que você usou"
-
 #. A belt's color and the level reached on it, beside the belt itself.
 msgctxt "JIXAyw"
 msgid "Purple {arg1}"
@@ -1544,11 +1529,6 @@ msgstr "Leva um ou dois minutos. Suas primeiras aulas aparecem aqui assim que es
 msgctxt "R9pUqj"
 msgid "Choose a mock exam"
 msgstr "Escolher um simulado"
-
-#. Test of the named skill.
-msgctxt "RNELxm"
-msgid "{arg1} test"
-msgstr "Teste de {arg1}"
 
 #. Recovery guidance when catalog content is temporarily unavailable.
 msgctxt "Ra9Wzu"
@@ -2618,11 +2598,6 @@ msgctxt "hQgTIk"
 msgid "{count, plural, one {about {arg1} of {arg2} line · the end won’t be read} other {about {arg1} of {arg2} lines · the end won’t be read}}"
 msgstr "{count, plural, one {cerca de {arg1} de {arg2} linha · o final não será lido} many {cerca de {arg1} de {arg2} linhas · o final não será lido} other {cerca de {arg1} de {arg2} linhas · o final não será lido}}"
 
-#. A project on an empty page.
-msgctxt "hQkKZf"
-msgid "Something you made or did"
-msgstr "Algo que você criou ou fez"
-
 #. The reader opened on a tab without maps that open
 msgctxt "h_Amyt"
 msgid "No mind maps to study here yet."
@@ -3399,11 +3374,6 @@ msgctxt "xiT8Ef"
 msgid "Restore Purchases"
 msgstr "Restaurar compras"
 
-#. Words written and the number needed.
-msgctxt "xm12eY"
-msgid "{arg1} of {arg2} words"
-msgstr "{arg1} de {arg2} palavras"
-
 #. The right answer in words, under a wrong answer's verdict.
 msgctxt "xxStM1"
 msgid "Right answer: {arg1}"
@@ -3473,11 +3443,6 @@ msgstr "Não deu para entrar na sua conta. Tente de novo ou envie um e-mail para
 msgctxt "yqmoOq"
 msgid "We’ll make a new plan for {arg1}. Finished lessons stay done."
 msgstr "A gente vai criar um novo plano para {arg1}. Você mantém as aulas já concluídas."
-
-#. An empty list of interests.
-msgctxt "yub-rt"
-msgid "What you like to read, watch and do"
-msgstr "O que você gosta de ler, assistir e fazer"
 
 #. On a written task the learner skipped, opened again from a link.
 msgctxt "yzLzip"

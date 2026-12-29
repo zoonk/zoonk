@@ -191,11 +191,6 @@ msgctxt "2L0HS4"
 msgid "Go to today’s practice"
 msgstr "今日の練習に進む"
 
-#. How to describe a project.
-msgctxt "2R8o7j"
-msgid "A photo and a sentence are enough."
-msgstr "写真と一言があれば十分です。"
-
 msgctxt "2SkYI9"
 msgid "More speaking practice calls"
 msgstr "会話練習の回数が増えます"
@@ -402,11 +397,6 @@ msgstr "まだ迷っていますか？「{arg1}」からご相談ください。
 msgctxt "5coPPK"
 msgid "This certificate didn’t load."
 msgstr "この証明書を読み込めませんでした。"
-
-#. The web address of your own page.
-msgctxt "5fWxiA"
-msgid "Your own address"
-msgstr "独自のアドレス"
 
 #. A free learner studies as many goals at once as their plan allows; it's about goals at the same time, not new goals started per day or month. Pausing a goal keeps its progress
 msgctxt "5nm9iw"
@@ -1082,11 +1072,6 @@ msgctxt "JCFRn7"
 msgid "They say: {arg1}"
 msgstr "相手の発言：{arg1}"
 
-#. Projects that show a skill.
-msgctxt "JE00YD"
-msgid "Projects you used it in"
-msgstr "このスキルを使ったプロジェクト"
-
 #. A belt's color and the level reached on it, beside the belt itself.
 msgctxt "JIXAyw"
 msgid "Purple {arg1}"
@@ -1544,11 +1529,6 @@ msgstr "1〜2分ほどかかります。準備ができたレッスンからこ�
 msgctxt "R9pUqj"
 msgid "Choose a mock exam"
 msgstr "模試を選ぶ"
-
-#. Test of the named skill.
-msgctxt "RNELxm"
-msgid "{arg1} test"
-msgstr "{arg1}のテスト"
 
 #. Recovery guidance when catalog content is temporarily unavailable.
 msgctxt "Ra9Wzu"
@@ -2618,11 +2598,6 @@ msgctxt "hQgTIk"
 msgid "{count, plural, one {about {arg1} of {arg2} line · the end won’t be read} other {about {arg1} of {arg2} lines · the end won’t be read}}"
 msgstr "{count, plural, other {約{arg1}行／{arg2}行 · 末尾は読まれません}}"
 
-#. A project on an empty page.
-msgctxt "hQkKZf"
-msgid "Something you made or did"
-msgstr "作ったもの・取り組んだこと"
-
 #. The reader opened on a tab without maps that open
 msgctxt "h_Amyt"
 msgid "No mind maps to study here yet."
@@ -3399,11 +3374,6 @@ msgctxt "xiT8Ef"
 msgid "Restore Purchases"
 msgstr "購入を復元する"
 
-#. Words written and the number needed.
-msgctxt "xm12eY"
-msgid "{arg1} of {arg2} words"
-msgstr "{arg2}語中{arg1}語"
-
 #. The right answer in words, under a wrong answer's verdict.
 msgctxt "xxStM1"
 msgid "Right answer: {arg1}"
@@ -3473,11 +3443,6 @@ msgstr "ログインできませんでした。もう一度試すか、hello@zoo
 msgctxt "yqmoOq"
 msgid "We’ll make a new plan for {arg1}. Finished lessons stay done."
 msgstr "{arg1}向けに新しい学習計画を作成します。完了したレッスンはそのまま引き継がれます。"
-
-#. An empty list of interests.
-msgctxt "yub-rt"
-msgid "What you like to read, watch and do"
-msgstr "読むもの、見るもの、すること"
 
 #. On a written task the learner skipped, opened again from a link.
 msgctxt "yzLzip"
