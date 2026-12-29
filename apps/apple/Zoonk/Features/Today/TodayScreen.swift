@@ -25,13 +25,13 @@ struct TodayScreen: View {
     case .signedOut(sessionEnded: true):
       // The plan is still in the account, so this leads back to it instead of a first goal built
       // again as a guest.
-      SignInGate(sessionEnded: true)
-        .described(
-          by: LocalizedStringResource(
+      SignInGate(
+        sessionEnded: true,
+        page: .init(
+          TodayTitle.today,
+          LocalizedStringResource(
             "Your next lessons, reviews and practice for your goal.", table: "Today",
-            comment: "What Today is for, above the way to log back in after a session ended")
-        )
-        .lonePage()
+            comment: "What Today is for, above the way to log back in after a session ended")))
     case .signedOut(sessionEnded: false):
       // Signed out, Today is the app's front door, as main's home page is the web's.
       TodayStartGoal(isVisitor: true)
@@ -406,14 +406,12 @@ private struct TodayGoalPaused: View {
 
   var body: some View {
     if goal.status == .completed {
-      StateMessage {
-        Label {
-          Text(
+      EmptyPage(title: TodayTitle.today) {
+        EmptyMessage(
+          title: Text(
             "You finished your \(goal.displayName) goal", tableName: "Today",
-            comment: "Today for a finished goal")
-        } icon: {
-          Image(systemName: "flag.checkered")
-        }
+            comment: "Today for a finished goal"),
+          systemImage: "flag.checkered")
       }
       .bottomBar {
         newGoal(prominent: true)

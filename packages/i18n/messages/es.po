@@ -872,11 +872,6 @@ msgctxt "F5lSeB"
 msgid "Choose a call"
 msgstr "Elegir una llamada"
 
-#. What the plan shows, under its title until it can open
-msgctxt "FFbfwY"
-msgid "What you’ll study to reach your goal, and what it covers."
-msgstr "Lo que estudiarás para alcanzar tu objetivo y lo que incluye."
-
 #. Title when the public course catalog cannot be loaded.
 msgctxt "FR8umG"
 msgid "Courses are unavailable"
@@ -2408,10 +2403,6 @@ msgctxt "ffOozV"
 msgid "About “{arg1}”"
 msgstr "Sobre “{arg1}”"
 
-msgctxt "flt2fw"
-msgid "An extra mock exam"
-msgstr "Un simulacro de examen extra"
-
 #. Shown for a chapter that isn't in the learner's plan
 msgctxt "g0nkQx"
 msgid "This chapter isn’t in your plan"
@@ -3047,11 +3038,6 @@ msgstr "Abre la imagen para ampliarla."
 msgctxt "vTQ1bR"
 msgid "{count, plural, one {# mission done} other {# missions done}}"
 msgstr "{count, plural, one {# misión completada} other {# misiones completadas}}"
-
-#. What the mind maps page shows, under its title until it can open
-msgctxt "vbxemZ"
-msgid "Mind maps of any topic or your own notes, and of each chapter you study."
-msgstr "Mapas mentales de cualquier tema o de tus propios apuntes, y de cada capítulo que estudias."
 
 #. A mock exam's size when the exam's official guide doesn't state it
 #. %2$s is a duration, such as "4 hr".

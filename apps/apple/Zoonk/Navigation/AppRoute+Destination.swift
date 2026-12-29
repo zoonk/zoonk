@@ -25,13 +25,13 @@ extension AppRoute {
     case .exam:
       LocalizedStringResource("Your exam", table: "Exam", comment: "Exam page title")
     case .mockChooser:
-      LocalizedStringResource("An extra mock exam", table: "Mock")
+      LocalizedStringResource(
+        "Take a mock exam", table: "Mock",
+        comment: "Title shown instead of the page that starts a mock exam until it can open")
     case .lessons:
       AppTab.lessons.title
     case .speaking:
       AppTab.speaking.title
-    case .ownMindMap:
-      AppTab.mindMaps.title
     case .collection:
       CollectionCopy.title
     default:
@@ -87,7 +87,7 @@ extension AppRoute {
   }
 
   fileprivate static let planDescription = LocalizedStringResource(
-    "What you’ll study to reach your goal, and what it covers.", table: "Navigation",
+    "What you’ll study until your goal, and what it covers.", table: "Navigation",
     comment: "What the plan shows, under its title until it can open")
 
   @MainActor
@@ -223,7 +223,9 @@ extension AppTab {
       }
     case .buddy:
       ShellGate(
-        requirement: .account, title: title,
+        requirement: .account,
+        title: LocalizedStringResource(
+          "Your buddy", table: "Buddy", comment: "Title of the Buddy tab"),
         description: LocalizedStringResource(
           "Your buddy answers your questions and adjusts your plan.", table: "Navigation",
           comment: "What the buddy is for, under its title until someone logs in")

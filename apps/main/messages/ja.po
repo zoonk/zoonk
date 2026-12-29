@@ -428,9 +428,9 @@ msgid "We couldn’t find this map"
 msgstr "このマインドマップが見つかりませんでした"
 
 #: src/app/[lang]/(app)/(learn)/mind-maps/page.tsx
-msgctxt "VrVzoC"
-msgid "Each chapter’s ideas on one map, to review how they connect."
-msgstr "章ごとにポイントを1枚のマップで見渡し、つながりを復習できます。"
+msgctxt "5AlwIX"
+msgid "Mind maps of any topic or your own notes, and of each chapter you study."
+msgstr "好きなトピックや自分の資料、学習中の各章のマインドマップを作成できます。"
 
 #: src/app/[lang]/(app)/(settings)/_components/follow-us.tsx
 msgctxt "l1XTI5"

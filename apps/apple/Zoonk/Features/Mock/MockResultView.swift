@@ -61,7 +61,8 @@ struct MockResultView: View {
   var body: some View {
     ResultStory(earned: view.earned(finishing: run.onboardingMissions)) { page in
       ResultSteps(
-        page: page, steps: steps, ask: .mock(blockId: view.blockId),
+        page: page, steps: steps, title: MockLabels.title(number: view.number),
+        ask: .mock(blockId: view.blockId),
         aside: aside,
         countsEarned: false, waits: view.settling, leave: { dismiss() },
         quietFinal: { AnyView(quietActions($0)) }
@@ -69,7 +70,6 @@ struct MockResultView: View {
         actions
       }
       .announcesStatus(gradesEssays ? MockEssaySections.grading : nil)
-      .navigationTitle(MockLabels.title(number: view.number))
       .toolbar {
         ToolbarItem(placement: .topBarTrailing) {
           Button {
@@ -1105,17 +1105,19 @@ private struct MockEssaySections: View {
     let place = MockLabels.writtenPlace(essay.writing, area: essay.area)
 
     Section {
-      VStack(alignment: .leading, spacing: 6) {
-        Text(essay.writing.title)
-          .typeStyle(.rowTitle)
-        if essay.unsure {
-          FactSegments(facts: [.unsure])
-            .typeStyle(.note)
+      VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: 6) {
+          PageHeader(essay.writing.title, chip: Chip(Text(verbatim: place)))
+          if essay.unsure {
+            FactSegments(facts: [.unsure])
+              .typeStyle(.note)
+          }
         }
+
         status
+          .typeStyle(.reading)
       }
-    } header: {
-      SectionTitle(Text(verbatim: place))
+      .listBlock()
     }
   }
 

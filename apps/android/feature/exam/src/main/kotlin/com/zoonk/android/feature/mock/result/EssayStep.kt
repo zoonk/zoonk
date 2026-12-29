@@ -3,6 +3,7 @@ package com.zoonk.android.feature.mock.result
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -26,10 +27,12 @@ import com.zoonk.android.feature.essay.WritingWalk
 import com.zoonk.android.feature.essay.toGrade
 import com.zoonk.android.feature.mock.runner.EssayGrading
 import com.zoonk.android.feature.mock.runner.StepDetail
+import com.zoonk.android.feature.mock.runner.StepHeader
 import com.zoonk.android.feature.mock.runner.writtenPlace
 import com.zoonk.android.feature.result.InnerSteps
 import com.zoonk.android.feature.result.ResultStep
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.stepHeading
@@ -80,8 +83,8 @@ internal fun EssayStep.resultStep(
                 null
             },
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            StepDetail(place)
+        StepHeader {
+            Eyebrow(place, Modifier.padding(bottom = 6.dp))
             StepTitle(writing.title, Modifier.stepHeading())
             if (essay.status == MockEssay.Status.BLANK) StepDetail(stringResource(R.string.mock_result_left_blank))
             if (essay.unsure) EssayUnsure()

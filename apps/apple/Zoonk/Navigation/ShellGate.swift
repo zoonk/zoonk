@@ -43,6 +43,9 @@ struct ShellGate<Content: View>: View {
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
   @State private var goal = SentGoal(words: "")
+  /// A task the learner is in keeps its screen: a guest's session ends just before the account they
+  /// sign in to arrives, and the router closes the task when no one is coming.
+  @State private var isTaskOpen = false
 
   let requirement: AppRoute.Requirement
   let title: LocalizedStringResource
@@ -52,16 +55,28 @@ struct ShellGate<Content: View>: View {
   var isTask = false
   @ViewBuilder let content: Content
 
-  var body: some View {
+  private var access: LearnerAccess {
     let access = LearnerAccess(
       session: session, summary: learner.summary.value, requirement: requirement)
+    let isSignedOut = access == .visitor || access == .sessionEnded
 
-    if isTask, access != .allowed, access != .loadingGoal {
-      NavigationStack {
-        gate(access).closesTask()
+    return isTaskOpen && isSignedOut ? .allowed : access
+  }
+
+  var body: some View {
+    let access = access
+
+    Group {
+      if isTask, access != .allowed, access != .loadingGoal {
+        NavigationStack {
+          gate(access).closesTask()
+        }
+      } else {
+        gate(access)
       }
-    } else {
-      gate(access)
+    }
+    .onChange(of: isTask && access == .allowed, initial: true) { _, isOpen in
+      if isOpen { isTaskOpen = true }
     }
   }
 
@@ -72,27 +87,26 @@ struct ShellGate<Content: View>: View {
       GoalLoading()
     case .allowed:
       content
-    case .unavailable where requirement == .resolvedSession:
+    case .unavailable where isTask || requirement == .resolvedSession:
       AccountUnavailable()
     case .unavailable:
       AccountUnavailable()
         .barTitleAfterHero(String(localized: title))
-    case .restoring where requirement == .resolvedSession:
+    case .restoring where isTask || requirement == .resolvedSession:
       ProgressView()
     case .restoring:
       Color.clear
         .barTitleAfterHero(String(localized: title))
-    case .visitor, .sessionEnded:
+    case .visitor where isTask, .sessionEnded where isTask:
       SignInGate(sessionEnded: access == .sessionEnded)
-        .described(by: description)
-        .lonePage()
+    case .visitor, .sessionEnded:
+      SignInGate(sessionEnded: access == .sessionEnded, page: .init(title, description))
         .barTitleAfterHero(String(localized: title))
     case .noGoal where startsGoalHere:
       goalBox
         .barTitleAfterHero(String(localized: title))
     case .noGoal:
       startGoalGate
-        .lonePage()
         .barTitleAfterHero(String(localized: title))
     }
   }
@@ -105,25 +119,18 @@ struct ShellGate<Content: View>: View {
   }
 
   private var startGoalGate: some View {
-    ZoonkList {
-      Section {
-        PageHeader(title, supporting: goalDescription)
-      }
-      Section {
-        StopsLine(
-          stops: [
-            .init(.later), .init(.later), .init(.later, kind: .review),
-            .init(.later, kind: .challenge),
-          ],
-          next: 0,
-          label: Text(
-            "Start with a goal", tableName: "Navigation",
-            comment: "Title shown instead of a page that needs a goal, to a learner without one")
-        )
-        .padding(8)
-        .listRowBackground(Color.clear)
-        .listRowSeparator(.hidden)
-      }
+    EmptyPage(title: title, description: goalDescription) {
+      StopsLine(
+        stops: [
+          .init(.later), .init(.later), .init(.later, kind: .review),
+          .init(.later, kind: .challenge),
+        ],
+        next: 0,
+        label: Text(
+          "Start with a goal", tableName: "Navigation",
+          comment: "Title shown instead of a page that needs a goal, to a learner without one")
+      )
+      .padding(8)
     }
     // Main's: the way on is the page's main action, in its bar.
     .bottomBar {
@@ -192,31 +199,53 @@ private struct GoalLoading: View {
   }
 }
 
-/// Main's `AuthGate`.
+/// Main's `AuthGate`: under the title and line of the page it stands in, or, with no `page`, main's
+/// `AuthGateScreen`, a task's whole screen.
 struct SignInGate: View {
+  struct Page {
+    let title: LocalizedStringResource
+    let description: LocalizedStringResource?
+
+    init(_ title: LocalizedStringResource, _ description: LocalizedStringResource?) {
+      self.title = title
+      self.description = description
+    }
+  }
+
   @Environment(AppRouter.self) private var router
 
   let sessionEnded: Bool
+  var page: Page?
+
+  private var title: Text {
+    sessionEnded
+      ? Text(
+        "You’ve been logged out", tableName: "Navigation",
+        comment:
+          "Title shown instead of a page that needs an account, to someone whose session ended")
+      : Text(
+        "Log in to continue", tableName: "Navigation",
+        comment: "Title shown instead of a page that needs an account, to someone signed out")
+  }
+
+  @ViewBuilder private var line: some View {
+    if sessionEnded {
+      Text(
+        "Log in to get back to your plan.", tableName: "Navigation",
+        comment: "Tells someone whose session ended that their plan is still in their account")
+    }
+  }
 
   var body: some View {
-    StateMessage {
-      Label {
-        sessionEnded
-          ? Text(
-            "You’ve been logged out", tableName: "Navigation",
-            comment:
-              "Title shown instead of a page that needs an account, to someone whose session ended")
-          : Text(
-            "Log in to continue", tableName: "Navigation",
-            comment: "Title shown instead of a page that needs an account, to someone signed out")
-      } icon: {
-        Image(systemName: "lock")
-      }
-    } description: {
-      if sessionEnded {
-        Text(
-          "Log in to get back to your plan.", tableName: "Navigation",
-          comment: "Tells someone whose session ended that their plan is still in their account")
+    Group {
+      if let page {
+        EmptyPage(title: page.title, description: page.description.map { Text($0) }) {
+          EmptyMessage(title: title, systemImage: "lock") { line }
+        }
+      } else {
+        GateScreen(title: title, symbol: "lock") { line }
+          .lonePage()
+          .barName(title)
       }
     }
     .bottomBar {

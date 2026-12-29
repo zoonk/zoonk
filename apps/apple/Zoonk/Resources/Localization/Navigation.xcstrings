@@ -189,9 +189,6 @@
     "We couldn’t switch goals. Try again." : {
       "comment" : "Switching to another goal in the goal switcher didn't go through"
     },
-    "What you’ll study to reach your goal, and what it covers." : {
-      "comment" : "What the plan shows, under its title until it can open"
-    },
     "While you study" : {
       "comment" : "Group of keyboard shortcuts that work in lessons, practice and mock exams"
     },
@@ -226,6 +223,9 @@
     },
     "Brands" : {
       "comment" : "Study place with the brands the learner follows, and more to follow"
+    },
+    "What you’ll study until your goal, and what it covers." : {
+      "comment" : "What the plan shows, under its title until it can open"
     }
   },
   "version" : "1.0"

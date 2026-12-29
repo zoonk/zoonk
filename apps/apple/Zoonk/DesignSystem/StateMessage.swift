@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// A page's state with nothing to list (empty, failed, signed out, nothing to start with): the
+/// What stands in a page's middle when it can't show what it's for (it failed, or isn't there): the
 /// system's `ContentUnavailableView` with its words in main's `Empty` roles, the title one step
 /// above its line, each line no longer than a readable measure. The page keeps its own title over
-/// it (`barTitleAfterHero(_:)`); a task's gate, which is the whole screen, is a `GateScreen`. Its way
-/// on is the page's main action, in the page's `bottomBar`, so it takes none of its own.
+/// it (`barTitleAfterHero(_:)`); a page that only has nothing yet is an `EmptyPage`, and a task's gate,
+/// which is the whole screen, a `GateScreen`. Its way on is the page's main action, in the page's `bottomBar`, so it takes none of its own.
 struct StateMessage<Label: View, Line: View>: View {
   @ViewBuilder let label: Label
   @ViewBuilder let line: Line
@@ -37,7 +37,7 @@ extension StateMessage where Line == EmptyView {
 }
 
 /// The state's one mark over its title, in place of the system's larger pair.
-private struct StateLabelStyle: LabelStyle {
+struct StateLabelStyle: LabelStyle {
   func makeBody(configuration: Configuration) -> some View {
     VStack(alignment: .leading, spacing: 12) {
       configuration.icon

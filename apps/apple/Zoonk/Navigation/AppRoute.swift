@@ -117,8 +117,7 @@ enum AppRoute: Hashable, Identifiable {
     }
   }
 
-  /// The catalog has its own signed-out view, and task screens bring their own gates (main's
-  /// `AuthGateScreen`).
+  /// The catalog has its own signed-out view.
   var requirement: Requirement {
     switch self {
     case .courseStart, .startGoal, .lesson, .planLink:
@@ -128,9 +127,13 @@ enum AppRoute: Hashable, Identifiable {
     case .subject, .exam, .mockChooser, .speaking:
       .followedGoal
     // Every learner makes maps of their own, whatever their goal.
-    case .chapter, .languageUnit, .mindMaps, .statistics, .collection, .ownMindMap:
+    case .chapter, .languageUnit, .mindMaps, .statistics, .collection, .ownMindMap,
+      .session, .questionBlock, .mistakePractice, .testOut, .focusTest, .placementTest, .levelTest,
+      .challenge, .checkpoint, .essay, .writingAnswer, .mock, .mindMap, .mindMapStudy,
+      .pronunciation, .call, .conversation, .goalSetup, .explain:
       .account
-    default:
+    case .catalog, .course, .search, .brands, .brand, .brandCourse, .job, .publicMindMap,
+      .sharedMindMap, .ask, .missionDone:
       .none
     }
   }

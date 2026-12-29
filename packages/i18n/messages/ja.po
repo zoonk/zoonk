@@ -872,11 +872,6 @@ msgctxt "F5lSeB"
 msgid "Choose a call"
 msgstr "会話を選ぶ"
 
-#. What the plan shows, under its title until it can open
-msgctxt "FFbfwY"
-msgid "What you’ll study to reach your goal, and what it covers."
-msgstr "目標に向けて学ぶ内容と、その範囲"
-
 #. Title when the public course catalog cannot be loaded.
 msgctxt "FR8umG"
 msgid "Courses are unavailable"
@@ -2408,10 +2403,6 @@ msgctxt "ffOozV"
 msgid "About “{arg1}”"
 msgstr "「{arg1}」について"
 
-msgctxt "flt2fw"
-msgid "An extra mock exam"
-msgstr "追加の模試"
-
 #. Shown for a chapter that isn't in the learner's plan
 msgctxt "g0nkQx"
 msgid "This chapter isn’t in your plan"
@@ -3047,11 +3038,6 @@ msgstr "画像を開いて拡大できます。"
 msgctxt "vTQ1bR"
 msgid "{count, plural, one {# mission done} other {# missions done}}"
 msgstr "{count, plural, other {#件のミッション完了}}"
-
-#. What the mind maps page shows, under its title until it can open
-msgctxt "vbxemZ"
-msgid "Mind maps of any topic or your own notes, and of each chapter you study."
-msgstr "好きなトピックや自分の資料、学習中の各章のマインドマップを作成できます。"
 
 #. A mock exam's size when the exam's official guide doesn't state it
 #. %2$s is a duration, such as "4 hr".
