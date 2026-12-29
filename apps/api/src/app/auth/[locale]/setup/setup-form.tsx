@@ -2,6 +2,7 @@
 
 import { AuthField, AuthForm, AuthStatus, AuthSubmit } from "@/components/auth-form";
 import { isNameChangeTooLong } from "@zoonk/auth/name-rules";
+import { supportsPasskeys } from "@zoonk/auth/passkeys/passkey-support";
 import { useUsernameAvailability } from "@zoonk/core/auth/hooks/use-username-availability";
 import { Input } from "@zoonk/ui/components/input";
 import { Label } from "@zoonk/ui/components/label";
@@ -11,6 +12,7 @@ import { useExtracted } from "next-intl";
 import { unstable_rethrow } from "next/navigation";
 import { useActionState, useId, useState } from "react";
 import { type SetupState, setupProfileAction } from "./actions";
+import { OFFER_PASSKEY_FIELD } from "./offer-passkey";
 import { SetupUsername } from "./setup-username";
 
 export function SetupProfileForm({
@@ -31,7 +33,10 @@ export function SetupProfileForm({
   const [state, formAction] = useActionState<SetupState, FormData>(
     async (previous, formData) => {
       const result = await untilNavigation(
-        setupProfileAction(redirectTo, suggestedUsername, previous, formData),
+        supportsPasskeys().then((canOffer) => {
+          formData.set(OFFER_PASSKEY_FIELD, canOffer ? "true" : "");
+          return setupProfileAction(redirectTo, suggestedUsername, previous, formData);
+        }),
       ).catch((error: unknown): SetupState => {
         unstable_rethrow(error);
         return { status: "error" };

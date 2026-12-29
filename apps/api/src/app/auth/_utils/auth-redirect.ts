@@ -29,6 +29,10 @@ export function getSetupHref({ locale, redirectTo }: AuthPageTarget) {
   return withRedirectTo(`/auth/${locale}/setup`, redirectTo);
 }
 
+export function getPasskeyHref({ locale, redirectTo }: AuthPageTarget) {
+  return withRedirectTo(`/auth/${locale}/passkey`, redirectTo);
+}
+
 export function getLoginHref({ locale, redirectTo }: AuthPageTarget) {
   return withRedirectTo(`/auth/${locale}/login`, redirectTo);
 }

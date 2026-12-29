@@ -9,105 +9,46 @@ import {
 } from "@zoonk/auth/passkeys/passkey-client";
 import { sendEmailCode } from "@zoonk/core/auth/hooks/use-email-code";
 import { type PasskeyView } from "@zoonk/core/users/passkeys";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowDescription,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
-import { SettingRow } from "@zoonk/learn/_components/setting-rows";
-import { useFormatMomentDate } from "@zoonk/learn/_utils/iso-date";
+import { ListGroup } from "@zoonk/learn/_components/list-group";
+import { RevealWhenShown } from "@zoonk/learn/_components/reveal-when-shown";
 import { findRowMenu, useKeepFocus } from "@zoonk/learn/_utils/use-keep-focus";
-import { Button } from "@zoonk/ui/components/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@zoonk/ui/components/dropdown-menu";
 import { showErrorToast } from "@zoonk/ui/components/toast";
 import { safeAsync } from "@zoonk/utils/error";
 import { LEFT, currentVisit, untilNavigation } from "@zoonk/utils/page-visit";
-import { EllipsisIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import dynamic from "next/dynamic";
-import { useState, useTransition } from "react";
-import { SignInAgainDialog } from "../_components/sign-in-again-dialog";
-import { DeleteDialog, RenameDialog, usePasskeyName } from "./passkey-dialogs";
+import { Suspense, useState, useTransition } from "react";
+import { DeleteDialog, RenameDialog } from "./passkey-dialogs";
+import { AddPasskeyRow, PasskeyRow, UnconfirmedChange } from "./passkey-rows";
 
-const loadFirstPasskeySheet = () => import("@/components/passkeys/first-passkey-sheet");
+const loadSheets = () => import("@/components/passkeys/passkey-sheets");
+const PasskeySetupSheet = dynamic(() => loadSheets().then((mod) => mod.PasskeySetupSheet));
+const PasskeyCodeSheet = dynamic(() => loadSheets().then((mod) => mod.PasskeyCodeSheet));
 
-const FirstPasskeySheet = dynamic(() =>
-  loadFirstPasskeySheet().then((mod) => mod.FirstPasskeySheet),
-);
+type Failure = PasskeyChangeFailure | "codeNotSent";
+type PlainFailure = Exclude<Failure, "cancelled" | "codeNeeded" | "codeWorks">;
 
-type PlainFailure = Exclude<PasskeyChangeFailure, "cancelled" | "codeNeeded" | "signInAgain">;
+type Person = { email: string; image?: string | null; name: string };
+
+/** Adding a passkey, or deleting the one with this id. */
+type Change = { action: "add" } | { action: "delete"; id: string };
 
 function useFailureMessage(): (failure: PlainFailure) => string {
   const t = useExtracted();
 
   const messages: Record<PlainFailure, string> = {
     alreadyAdded: t("This device already has a passkey for your account."),
+    codeNotSent: t("We couldn’t send a code. Try again."),
     failed: t("That didn’t work. Try again in a moment."),
     notConfirmed: t("That wasn’t confirmed with one of your passkeys. Try again."),
+    outdated: t("Update this browser to add a passkey."),
   };
 
   return (failure) => messages[failure];
 }
 
-function PasskeyRow({
-  onDelete,
-  onRename,
-  passkey,
-}: {
-  onDelete: () => void;
-  onRename: () => void;
-  passkey: PasskeyView;
-}) {
-  const t = useExtracted();
-  const formatDate = useFormatMomentDate();
-  const name = usePasskeyName(passkey);
-
-  return (
-    <ListRow className="items-center gap-x-4">
-      <ListRowContent>
-        <ListRowTitle>{name}</ListRowTitle>
-        {passkey.createdAt && (
-          <ListRowDescription>
-            {t("Added {date}", { date: formatDate(passkey.createdAt, "row", { year: "always" }) })}
-          </ListRowDescription>
-        )}
-      </ListRowContent>
-
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              aria-label={t("Options for “{name}”", { name })}
-              className="text-muted-foreground shrink-0"
-              edge="end"
-              size="icon"
-              variant="ghost"
-            />
-          }
-        >
-          <EllipsisIcon aria-hidden="true" />
-        </DropdownMenuTrigger>
-
-        <DropdownMenuContent align="end" className="w-44">
-          <DropdownMenuItem aria-haspopup="dialog" onClick={onRename}>
-            <PencilIcon aria-hidden="true" />
-            {t("Rename")}
-          </DropdownMenuItem>
-          <DropdownMenuItem aria-haspopup="dialog" onClick={onDelete} variant="destructive">
-            <Trash2Icon aria-hidden="true" />
-            {t("Delete")}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </ListRow>
-  );
+function runChange(change: Change): Promise<PasskeyChangeFailure | "added" | "deleted"> {
+  return change.action === "add" ? addPasskey() : deletePasskey(change.id);
 }
 
 type OpenDialog = { kind: "delete" | "rename"; passkey: PasskeyView };
@@ -121,24 +62,59 @@ function findAddPasskey() {
   return findPasskeyList()?.querySelector<HTMLElement>("button[type=submit]");
 }
 
+/** The sheet takes the change from the code on. */
+function ChangeCodeSheet({
+  change,
+  onAdded,
+  onClose,
+  onConfirmed,
+  person,
+}: {
+  change: Change;
+  onAdded: () => void;
+  onClose: () => void;
+  onConfirmed: (id: string) => void;
+  person: Person;
+}) {
+  return (
+    // Its code loads as it opens, which would hide the page around it, focus and all.
+    <Suspense>
+      {change.action === "add" ? (
+        <PasskeySetupSheet onAdded={onAdded} onClose={onClose} person={person} />
+      ) : (
+        <PasskeyCodeSheet
+          email={person.email}
+          onClose={onClose}
+          onSignedIn={() => onConfirmed(change.id)}
+        />
+      )}
+    </Suspense>
+  );
+}
+
 /** `passkeys` comes from the server again after every change, so the list keeps no copy of it. */
 export function PasskeyList({
+  footer,
   passkeys,
   person,
 }: {
+  footer: React.ReactNode;
   passkeys: PasskeyView[];
-  person: { email: string; image?: string | null; name: string };
+  person: Person;
 }) {
-  const t = useExtracted();
   const [isPending, startTransition] = useTransition();
-  const [asksLogin, setAsksLogin] = useState(false);
   const [dialog, setDialog] = useState<OpenDialog | null>(null);
-  const [isFirst, setIsFirst] = useState(false);
+  const [running, setRunning] = useState<Change | null>(null);
+  /** What none of their passkeys confirmed, and a code still can. */
+  const [unconfirmed, setUnconfirmed] = useState<Change | null>(null);
+  /** A toast would cover the button that asks for another. */
+  const [isCodeUnsent, setIsCodeUnsent] = useState(false);
+  const [waitsForCode, setWaitsForCode] = useState<Change | null>(null);
   const failureMessage = useFailureMessage();
   const keepFocus = useKeepFocus(passkeys, findAddPasskey);
 
   /** Resolves to whether it changed; a failure has been said by then. */
-  const settle = async (run: () => Promise<PasskeyChangeFailure | null>) => {
+  const settle = async (run: () => Promise<Failure | null>, change?: Change) => {
     const failure = await untilNavigation(
       safeAsync(run).then(async ({ data, error }) => {
         await safeAsync(refreshPasskeysAction);
@@ -150,20 +126,26 @@ export function PasskeyList({
       return false;
     }
 
-    if (failure === "signInAgain" || failure === "codeNeeded") {
-      setDialog(null);
-      setAsksLogin(true);
-    } else if (failure && failure !== "cancelled") {
+    if (failure === "codeWorks" && change) {
+      setUnconfirmed(change);
+    } else if (
+      failure &&
+      failure !== "cancelled" &&
+      failure !== "codeNeeded" &&
+      failure !== "codeWorks"
+    ) {
       showErrorToast(failureMessage(failure));
     }
 
     return failure === null;
   };
 
-  const change = (run: () => Promise<PasskeyChangeFailure | null>) => {
+  const start = (change: Change, run: () => Promise<Failure | null>) => {
+    setRunning(change);
+
     startTransition(async () => {
       const here = currentVisit();
-      await safeAsync(() => settle(run));
+      await safeAsync(() => settle(run, change));
 
       if (here()) {
         setDialog((current) => (current === dialog ? null : current));
@@ -171,32 +153,45 @@ export function PasskeyList({
     });
   };
 
-  /** The first one needs a code we email, then the sheet takes it from there. */
-  const startFirst = async (): Promise<PasskeyChangeFailure | null> => {
-    const [sent] = await Promise.all([sendEmailCode(person.email), loadFirstPasskeySheet()]);
-    setIsFirst(sent === "sent");
-    return sent === "sent" ? "cancelled" : "failed";
+  const emailCode = async (change: Change): Promise<Failure | null> => {
+    const [sent] = await Promise.all([sendEmailCode(person.email), loadSheets()]);
+
+    if (sent !== "sent") {
+      return "codeNotSent";
+    }
+
+    setWaitsForCode(change);
+    return "cancelled";
   };
 
-  const add = () =>
-    change(async () => {
-      const added = await addPasskey();
+  const emailUnconfirmed = (change: Change) => {
+    setIsCodeUnsent(false);
 
-      if (added.status === "codeNeeded") {
-        return startFirst();
+    start(change, async () => {
+      setIsCodeUnsent((await emailCode(change)) === "codeNotSent");
+      return "cancelled";
+    });
+  };
+
+  const make = (change: Change) => {
+    setUnconfirmed(null);
+    setIsCodeUnsent(false);
+
+    start(change, async () => {
+      const result = await runChange(change);
+
+      if (result === "codeNeeded") {
+        return emailCode(change);
       }
 
-      return added.status === "added" ? null : added.status;
+      return result === "added" || result === "deleted" ? null : result;
     });
+  };
 
   const remove = (id: string) => {
     const index = passkeys.findIndex((passkey) => passkey.id === id);
     keepFocus(() => findRowMenu(findPasskeyList(), index));
-
-    change(async () => {
-      const deleted = await deletePasskey(id);
-      return deleted === "deleted" ? null : deleted;
-    });
+    make({ action: "delete", id });
   };
 
   /** In the rename sheet's own save, which keeps the name typed if it didn't go through. */
@@ -207,7 +202,7 @@ export function PasskeyList({
     });
 
   return (
-    <div className="flex flex-col gap-2" data-slot="passkey-list">
+    <div className="flex flex-col gap-3" data-slot="passkey-list">
       <ListGroup>
         {passkeys.map((passkey) => (
           <PasskeyRow
@@ -218,36 +213,44 @@ export function PasskeyList({
           />
         ))}
 
-        <SettingRow
-          description={
-            passkeys.length > 0
-              ? t("You’ll confirm with one of your passkeys first")
-              : t("Your fingerprint, face or screen lock on this device")
-          }
-          label={t("Add a passkey")}
-        >
-          <form action={add} className="contents">
-            <Button
-              aria-label={t("Add a passkey")}
-              busy={isPending && !dialog}
-              icon={<PlusIcon aria-hidden="true" />}
-              size="lg"
-              type="submit"
-              variant="outline"
-            >
-              {t("Add")}
-            </Button>
-          </form>
-        </SettingRow>
+        <AddPasskeyRow
+          isAdding={isPending && !unconfirmed && running?.action === "add"}
+          needsPasskey={passkeys.length > 0 && !unconfirmed}
+          onAdd={() => make({ action: "add" })}
+        />
       </ListGroup>
 
-      {asksLogin && (
-        <SignInAgainDialog onClose={() => setAsksLogin(false)}>
-          {t("For your security, log in again, then add your passkey.")}
-        </SignInAgainDialog>
-      )}
+      <div className="flex flex-col gap-3">
+        {unconfirmed && (
+          <>
+            <RevealWhenShown />
+            <UnconfirmedChange
+              isCodeUnsent={isCodeUnsent}
+              isPending={isPending}
+              onEmail={() => emailUnconfirmed(unconfirmed)}
+            />
+          </>
+        )}
 
-      {isFirst && <FirstPasskeySheet onClose={() => setIsFirst(false)} person={person} />}
+        {footer}
+      </div>
+
+      {waitsForCode && (
+        <ChangeCodeSheet
+          change={waitsForCode}
+          onAdded={() => {
+            keepFocus(findAddPasskey);
+            setUnconfirmed(null);
+            setWaitsForCode(null);
+          }}
+          onClose={() => setWaitsForCode(null)}
+          onConfirmed={(id) => {
+            setWaitsForCode(null);
+            remove(id);
+          }}
+          person={person}
+        />
+      )}
 
       {dialog?.kind === "rename" && (
         <RenameDialog

@@ -3,6 +3,7 @@ import { classSource, elementName, literalProp } from "../utils/jsx.js";
 
 /** The pieces a screen's bottom bar is drawn with, and the props that pass one. */
 const BAR = new Set([
+  "AuthBar",
   "BottomBar",
   "BottomBarActions",
   "GoalActions",

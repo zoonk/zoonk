@@ -47,7 +47,7 @@ The Makefile shortcuts require GNU Make and a POSIX shell. On native Windows, us
 Several agents share one machine (a Play Store AVD takes more of its memory than `Zoonk_ATD_37`). The emulator's hang detector kills one that stops responding; before blaming load, search its crash report (on macOS, `~/Library/Logs/DiagnosticReports/qemu-system-*.ips`) for `netsim::packet::GetChannel`. A thread waiting there couldn't reach the emulator's network helper, usually because macOS cleaned the temp folder that says where it is: start the emulator with the launcher, which keeps its own folder.
 
 - Use existing AVDs (`emulator -list-avds`); don't create AVDs per task. `ZOONK_EMULATOR_GPU` overrides the GPU mode the launchers set. For an agent, boot with `-- --headless`, then attach the device tool to that serial. Shut yours down when done; the sweep reclaims orphaned `zoonk-test-*` emulators and idle ones unused for 2 hours.
-- Never sign an account into or set a screen lock on any AVD but `Play_Billing`: a PIN keeps every app but Android's own from starting, and the launch scripts stop on it. Play Billing checks that need the owner's license-tester Google account boot `Play_Billing` by name; its PIN is `1111` because the account's Workspace requires a screen lock.
+- Never sign an account into or set a screen lock on any AVD but `Play_Billing`: a PIN keeps every app but Android's own from starting, and the launch scripts stop on it. A headless boot throws its changes away, so a PIN set there is fine ([real passkeys](../../.agents/guides/real-passkeys.md#android)). Play Billing checks that need the owner's license-tester Google account boot `Play_Billing` by name; its PIN is `1111` because the account's Workspace requires a screen lock.
 - Boot windowed only for TalkBack gestures; on macOS, run `pnpm dev:close-device-crash-alerts` before ending that task. If an emulator exits without `~/.cache/zoonk/sweep.log` listing it, run `pnpm dev:queue` before rebooting.
 - Run at most 2 emulators and at most 2 Gradle builds at once. Never run `./gradlew --stop`.
 
@@ -68,6 +68,8 @@ adb shell am broadcast -a com.zoonk.debug.SIGN_IN -n com.zoonk.debug/com.zoonk.a
 ```
 
 The broadcast replaces any account already signed in, works only after the app has run once, and logs why it failed under the `ZoonkSession` tag (`adb logcat -s ZoonkSession`). `pm clear` also revokes `ACCESS_LOCAL_NETWORK` and drops the app's language, so grant the permission again, set the language with `cmd locale set-app-locales`, and open the app before broadcasting.
+
+A passkey needs a public address that names the app: [real passkeys on a local build](../../.agents/guides/real-passkeys.md).
 
 To open a page, send main's URL to `MainActivity` by name; a running app takes it in place, so don't force-stop the app first:
 

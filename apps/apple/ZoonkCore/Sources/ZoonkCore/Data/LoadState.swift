@@ -33,6 +33,7 @@ public enum DataDomain: Hashable, Sendable {
   /// The learner's own maps, which main reads uncached: only this app's writes change them here.
   case ownMindMaps
   case myPage, pageMission, publicPages, pageAddress, followedPeople, blockedPeople
+  case passkeys
   case savedLessons
   case savedMindMaps
   case studyReminder

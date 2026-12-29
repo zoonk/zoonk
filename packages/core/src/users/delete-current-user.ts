@@ -1,5 +1,5 @@
 import "server-only";
-import { auth, reauthorizeEmailForAccountDeletion } from "@zoonk/auth";
+import { auth, reauthorizeEmail } from "@zoonk/auth";
 import { captureAccountDeletionCleanup } from "@zoonk/auth/account-deletion";
 import { type EmailAccountDeletionCredentials } from "@zoonk/auth/email-deletion-contract";
 import {
@@ -51,7 +51,7 @@ async function getAccountDeletionAuthorization({
   userId: string;
 }): Promise<AccountDeletionAuthorization> {
   if (emailCredentials) {
-    const result = await reauthorizeEmailForAccountDeletion({
+    const result = await reauthorizeEmail({
       credentials: emailCredentials,
       expectedUserId: userId,
     });

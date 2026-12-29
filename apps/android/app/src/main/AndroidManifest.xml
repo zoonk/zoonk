@@ -34,6 +34,11 @@
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@drawable/ic_stat_zoonk" />
 
+        <!-- Passkeys belong to the login page's address, whose assetlinks.json names this app. -->
+        <meta-data
+            android:name="asset_statements"
+            android:resource="@string/asset_statements" />
+
         <activity
             android:name="com.zoonk.android.MainActivity"
             android:exported="true"

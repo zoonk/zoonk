@@ -133,10 +133,9 @@ msgid "Temporary emails don’t work. Use another."
 msgstr "임시 이메일은 사용할 수 없어요. 다른 이메일을 사용해 주세요."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
-#: src/app/auth/[locale]/login/social-login.tsx
-msgctxt "MRfZ5L"
-msgid "We couldn’t log you in. Try again."
-msgstr "로그인하지 못했어요. 다시 시도해 보세요."
+msgctxt "cKqq4z"
+msgid "We couldn’t send a code. Try again."
+msgstr "코드를 보내지 못했어요. 다시 시도해 보세요."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 msgctxt "TBZNYA"
@@ -184,6 +183,12 @@ msgctxt "FazwRl"
 msgid "Try again"
 msgstr "다시 시도"
 
+#. A small mark on one of the login buttons: the one this person logged in with last time.
+#: src/app/auth/[locale]/login/last-used.tsx
+msgctxt "iQhFxR"
+msgid "Last used"
+msgstr "마지막 사용"
+
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "B04QDm"
 msgid "Logging in took too long. Try again."
@@ -199,6 +204,22 @@ msgctxt "V3Izs2"
 msgid "By continuing, you agree to our <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>."
 msgstr "계속 진행하면 <terms>이용약관</terms>과 <privacy>개인정보 처리방침</privacy>에 동의하게 돼요."
 
+#: src/app/auth/[locale]/login/passkey-login.tsx
+msgctxt "c4g19v"
+msgid "That passkey was deleted. Log in another way."
+msgstr "해당 패스키가 삭제됐어요. 다른 방법으로 로그인해 보세요."
+
+#: src/app/auth/[locale]/login/passkey-login.tsx
+#: src/app/auth/[locale]/login/social-login.tsx
+msgctxt "MRfZ5L"
+msgid "We couldn’t log you in. Try again."
+msgstr "로그인하지 못했어요. 다시 시도해 보세요."
+
+#: src/app/auth/[locale]/login/passkey-login.tsx
+msgctxt "HqSoDC"
+msgid "Log in with passkey"
+msgstr "패스키로 로그인"
+
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "FJ6r9E"
 msgid "Continue with Google"
@@ -213,6 +234,33 @@ msgstr "Apple로 계속하기"
 msgctxt "xNDAQj"
 msgid "Enter the code we sent to <address>{email}</address>."
 msgstr "<address>{email}</address>에 보낸 코드를 입력하세요."
+
+#: src/app/auth/[locale]/passkey/create-passkey.tsx
+msgctxt "TzDg9w"
+msgid "That didn’t work. Try again in a moment."
+msgstr "문제가 생겼어요. 잠시 후 다시 시도해 보세요."
+
+#: src/app/auth/[locale]/passkey/create-passkey.tsx
+msgctxt "_4tOwT"
+msgid "Skip"
+msgstr "건너뛰기"
+
+#: src/app/auth/[locale]/passkey/create-passkey.tsx
+msgctxt "M1PHRw"
+msgid "Create passkey"
+msgstr "패스키 만들기"
+
+#. A title that invites the learner, right after signing up, to set up a passkey.
+#: src/app/auth/[locale]/passkey/passkey-screen.tsx
+msgctxt "gtIoJq"
+msgid "Log in faster next time"
+msgstr "다음번엔 더 빠르게 로그인하기"
+
+#. Under “Log in faster next time”, telling the learner how: with a passkey, right after signing up. A sentence that addresses them.
+#: src/app/auth/[locale]/passkey/passkey-screen.tsx
+msgctxt "2HSbwD"
+msgid "Use your face, fingerprint or screen lock."
+msgstr "얼굴, 지문 또는 화면 잠금을 사용하세요."
 
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "3r-8pk"

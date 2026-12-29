@@ -163,11 +163,6 @@ msgctxt "1SlIW3"
 msgid "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under {arg1} until you review every topic once."
 msgstr "Każdy przedmiot jest uwzględniany w wyniku egzaminu zgodnie ze swoją wagą. Jego wskaźnik rośnie, gdy uczysz się więcej i lepiej odpowiadasz, ale pozostaje poniżej {arg1}, dopóki nie powtórzysz każdego tematu."
 
-#. Generic email verification code delivery failure
-msgctxt "1_c0VN"
-msgid "We couldn’t send the code. Try again or email hello@zoonk.com."
-msgstr "Nie udało się wysłać kodu. Spróbuj ponownie lub napisz na hello@zoonk.com."
-
 msgctxt "1tKzie"
 msgid "Plus can’t be bought on this device right now. Make sure Google Play is installed and signed in."
 msgstr "Teraz nie można kupić Plus na tym urządzeniu. Sprawdź, czy masz zainstalowane Google Play i czy masz w nim zalogowane konto."
@@ -190,6 +185,11 @@ msgstr "Rozmowy do ćwiczenia mówienia, ale mniej niż w pakiecie Plus"
 msgctxt "2L0HS4"
 msgid "Go to today’s practice"
 msgstr "Przejdź do dzisiejszych ćwiczeń"
+
+#. Shown after someone taps “Log in with passkey” on a phone or tablet that holds none for Zoonk.
+msgctxt "2NvhO_"
+msgid "This device has no passkey for Zoonk. Log in another way."
+msgstr "Na tym urządzeniu nie ma klucza dostępu do Zoonk. Zaloguj się w inny sposób."
 
 msgctxt "2SkYI9"
 msgid "More speaking practice calls"
@@ -2140,11 +2140,6 @@ msgctxt "aRqFWD"
 msgid "Create a free account to ask questions"
 msgstr "Załóż bezpłatne konto, aby zadawać pytania"
 
-#. Account deletion verification code field label
-msgctxt "aXZVew"
-msgid "Verification code"
-msgstr "Kod weryfikacyjny"
-
 #. A written part of the exam, such as the essay, that the Focus test can't ask about
 #. Parts of the exam the Focus test's questions can't ask about, such as the essay.
 msgctxt "a_ylNW"
@@ -2480,8 +2475,7 @@ msgctxt "fP0OvU"
 msgid "Allow the microphone in Settings."
 msgstr "Zezwól na dostęp do mikrofonu w Ustawieniach."
 
-#. Placeholder for the account deletion verification code
-#. Placeholder for the email sign-in code
+#. Placeholder for the code we emailed
 msgctxt "fUIFSX"
 msgid "6-digit code"
 msgstr "6-cyfrowy kod"

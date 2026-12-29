@@ -1244,6 +1244,8 @@
     "./users/get-session": "./src/users/get-session.ts",
     "./users/message-language-contract": "./src/users/message-language-contract.ts",
     "./users/name-refused-error": "./src/users/name-refused-error.ts",
+    "./users/passkey-changes": "./src/users/passkey-changes.ts",
+    "./users/passkey-proof-contract": "./src/users/passkey-proof-contract.ts",
     "./users/passkeys": "./src/users/passkeys.ts",
     "./users/set-message-language": "./src/users/set-message-language.ts",
     "./users/user-search": "./src/users/user-search.ts",

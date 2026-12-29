@@ -82,6 +82,7 @@ final class FailedRequests: Sendable {
 enum SignInProvider: String {
   case apple = "Sign in with Apple"
   case google = "Sign in with Google"
+  case passkey = "Passkey"
 }
 
 extension FailedRequests {

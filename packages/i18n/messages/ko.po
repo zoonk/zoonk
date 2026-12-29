@@ -163,11 +163,6 @@ msgctxt "1SlIW3"
 msgid "Each subject counts as much as it’s worth on the exam. Its number grows as you study more of it and answer better, and stays under {arg1} until you review every topic once."
 msgstr "과목별 수치는 시험에서 해당 과목이 차지하는 비중을 반영해요. 해당 과목을 더 공부하고 문제를 더 잘 풀수록 수치가 올라가며, 모든 주제를 한 번씩 복습할 때까지는 {arg1} 미만으로 유지돼요."
 
-#. Generic email verification code delivery failure
-msgctxt "1_c0VN"
-msgid "We couldn’t send the code. Try again or email hello@zoonk.com."
-msgstr "코드를 보내지 못했어요. 다시 시도해 보거나 hello@zoonk.com으로 문의해 주세요."
-
 msgctxt "1tKzie"
 msgid "Plus can’t be bought on this device right now. Make sure Google Play is installed and signed in."
 msgstr "지금은 이 기기에서 Plus를 구독할 수 없어요. Google Play가 설치되어 있는지, 로그인했는지 확인하세요."
@@ -190,6 +185,11 @@ msgstr "말하기 연습 대화(Plus보다 적은 횟수)"
 msgctxt "2L0HS4"
 msgid "Go to today’s practice"
 msgstr "오늘의 연습으로 이동"
+
+#. Shown after someone taps “Log in with passkey” on a phone or tablet that holds none for Zoonk.
+msgctxt "2NvhO_"
+msgid "This device has no passkey for Zoonk. Log in another way."
+msgstr "이 기기에는 Zoonk 패스키가 없어요. 다른 방법으로 로그인해 보세요."
 
 msgctxt "2SkYI9"
 msgid "More speaking practice calls"
@@ -2140,11 +2140,6 @@ msgctxt "aRqFWD"
 msgid "Create a free account to ask questions"
 msgstr "무료 계정 만들고 질문하기"
 
-#. Account deletion verification code field label
-msgctxt "aXZVew"
-msgid "Verification code"
-msgstr "인증 코드"
-
 #. A written part of the exam, such as the essay, that the Focus test can't ask about
 #. Parts of the exam the Focus test's questions can't ask about, such as the essay.
 msgctxt "a_ylNW"
@@ -2480,8 +2475,7 @@ msgctxt "fP0OvU"
 msgid "Allow the microphone in Settings."
 msgstr "설정에서 마이크 사용을 허용해 주세요."
 
-#. Placeholder for the account deletion verification code
-#. Placeholder for the email sign-in code
+#. Placeholder for the code we emailed
 msgctxt "fUIFSX"
 msgid "6-digit code"
 msgstr "6자리 코드"

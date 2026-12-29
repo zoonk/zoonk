@@ -23,6 +23,7 @@ struct AppDependencies {
   let mindMapsStore: MindMapsStore
   let ownMindMapsStore: OwnMindMapsStore
   let onboardingStore: OnboardingStore
+  let passkeysStore: PasskeysStore
   let planStore: PlanStore
   let practiceStore: PracticeStore
   let progressStore: ProgressStore
@@ -46,7 +47,8 @@ struct AppDependencies {
       api: AccountAPI(clients: clients),
       credentialStore: SessionCredentialStore(),
       googleAuthentication: GoogleAuthenticationClient(),
-      buddyTabMemory: BuddyTabMemory(defaults: .standard))
+      buddyTabMemory: BuddyTabMemory(defaults: .standard),
+      lastLogin: LastLoginMemory(defaults: .standard))
     let codeLanguageAPI = CodeLanguageAPI(clients: clients)
     CodeLanguages.shared.connect { await codeLanguageAPI.fetch() }
 
@@ -126,6 +128,7 @@ struct AppDependencies {
       api: OwnMindMapsAPI(clients: clients, moments: moments), cache: cache)
     onboardingStore = OnboardingStore(
       clients: clients, cache: cache, session: session, moments: moments)
+    passkeysStore = PasskeysStore(api: PasskeysAPI(clients: clients), cache: cache)
     planStore = PlanStore(api: PlanAPI(clients: clients, moments: moments), cache: cache)
     practiceStore = PracticeStore(api: PracticeAPI(clients: clients), cache: cache)
     progressStore = ProgressStore(
@@ -169,6 +172,7 @@ extension View {
       .environment(dependencies.learnerSummaryStore)
       .environment(dependencies.mindMapsStore)
       .environment(dependencies.ownMindMapsStore)
+      .environment(dependencies.passkeysStore)
       .environment(dependencies.planStore)
       .environment(dependencies.onboardingStore)
       .environment(dependencies.practiceStore)

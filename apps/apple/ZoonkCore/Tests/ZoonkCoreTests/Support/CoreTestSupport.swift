@@ -156,7 +156,10 @@ func withTestVoidContinuation(
   _ = try? await withTestContinuation(isolation: isolation, file: file, line: line, register)
 }
 
-private struct UnimplementedAccountAPI: AccountAPIClient {
+private struct UnimplementedAccountAPI: AccountAPIClient {}
+
+@MainActor
+extension AccountAPIClient {
   func deleteAccount(
     token: String, appleCredentials: AppleSignInCredentials?,
     emailCredentials: EmailReauthenticationCredentials?
@@ -174,7 +177,11 @@ private struct UnimplementedAccountAPI: AccountAPIClient {
   func signInWithGoogle(idToken: String, guestToken: String?) async throws -> String {
     throw AccountAPIError.invalidResponse
   }
+  func signInWithPasskey(_ responseJson: String, attemptToken: String, guestToken: String?)
+    async throws -> String
+  { throw AccountAPIError.invalidResponse }
   func signOut(token: String) async throws {}
+  func startPasskeySignIn() async throws -> PasskeyAttempt { throw AccountAPIError.invalidResponse }
   func synchronizeAppleSubscription(token: String, signedTransaction: String) async throws
     -> AppleSubscriptionSynchronization
   { throw AccountAPIError.invalidResponse }

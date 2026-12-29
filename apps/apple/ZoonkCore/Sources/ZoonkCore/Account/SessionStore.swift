@@ -45,6 +45,7 @@ public final class SessionStore {
   private let credentialStore: any SessionCredentialStoring
   public let googleAuthentication: any GoogleAuthenticating
   private let buddyTabMemory: BuddyTabMemory?
+  private let lastLogin: LastLoginMemory?
   private let launchToken: String?
   private let skipsCredentialReconciliation: Bool
   private var interactiveOperationRevision = UUID()
@@ -75,13 +76,15 @@ public final class SessionStore {
     credentialStore: any SessionCredentialStoring,
     googleAuthentication: any GoogleAuthenticating,
     skipsCredentialReconciliation: Bool = false,
-    buddyTabMemory: BuddyTabMemory? = nil
+    buddyTabMemory: BuddyTabMemory? = nil,
+    lastLogin: LastLoginMemory? = nil
   ) {
     self.api = api
     self.credentialStore = credentialStore
     self.googleAuthentication = googleAuthentication
     self.skipsCredentialReconciliation = skipsCredentialReconciliation
     self.buddyTabMemory = buddyTabMemory
+    self.lastLogin = lastLogin
     launchToken = buddyTabMemory == nil ? nil : try? credentialStore.read()
   }
 
@@ -145,6 +148,10 @@ public final class SessionStore {
 
     markInteractiveOperationStarted()
     _ = clearLocalSession(sessionEnded: true)
+  }
+
+  public var lastLoginMethod: LoginMethod? {
+    lastLogin?.method
   }
 
   public var isGoogleSignInAvailable: Bool {
@@ -248,11 +255,11 @@ public final class SessionStore {
       try await api.sendEmailCode(email: email)
       return nil
     } catch {
-      return getFailure(error, fallback: .emailCodeDelivery)
+      return getEmailCodeFailure(error)
     }
   }
 
-  public func sendAccountDeletionEmailCode() async -> EmailCodeDelivery {
+  public func sendAccountEmailCode() async -> EmailCodeDelivery {
     guard let authenticatedSession, let account else { return .dropped }
 
     markInteractiveOperationStarted()
@@ -267,12 +274,12 @@ public final class SessionStore {
       guard isCurrentAccountOperation(authenticatedSession, revision: revision) else {
         return .dropped
       }
-      return .failed(getFailure(error, fallback: .emailCodeDelivery))
+      return .failed(getEmailCodeFailure(error))
     }
   }
 
   public func signInWithEmailCode(email: String, code: String) async -> AccountFailure? {
-    await signIn { [api] guestToken in
+    await signIn(.email) { [api] guestToken in
       try await api.signInWithEmailCode(email: email, code: code, guestToken: guestToken)
     }
   }
@@ -311,7 +318,7 @@ public final class SessionStore {
   }
 
   public func signInWithApple(_ credentials: AppleSignInCredentials) async -> AccountFailure? {
-    await signIn { [api] guestToken in
+    await signIn(.apple) { [api] guestToken in
       try await api.signInWithApple(credentials, guestToken: guestToken)
     }
   }
@@ -319,15 +326,62 @@ public final class SessionStore {
   public func signInWithGoogle(
     acquireToken: @escaping @MainActor () async throws -> String
   ) async -> AccountFailure? {
-    await signIn { [api] guestToken in
+    await signIn(.google) { [api] guestToken in
       let identityToken = try await acquireToken()
       return try await api.signInWithGoogle(idToken: identityToken, guestToken: guestToken)
     }
   }
 
+  /// `isOffer` when the page asks by itself: the prompt then shows only to someone with a passkey on
+  /// this device, no button waits for it, and it fails in silence until they pick one.
+  public func signInWithPasskey(
+    _ prompt: any PasskeyPrompting, isOffer: Bool = false
+  ) async -> AccountFailure? {
+    let workingRevision = isOffer ? nil : startWorkingOperation()
+    defer {
+      if let workingRevision {
+        finishWorkingOperation(workingRevision)
+      }
+    }
+
+    let attempt: PasskeyAttempt
+    let responseJson: String
+
+    do {
+      attempt = try await api.startPasskeySignIn()
+      responseJson = try await prompt.sign(requestJson: attempt.requestJson, onlyIfHere: isOffer)
+    } catch PasskeyPromptError.canceled {
+      return nil
+    } catch {
+      return isOffer ? nil : getFailure(error)
+    }
+
+    guard !Task.isCancelled else {
+      return nil
+    }
+
+    let failure = await signIn(.passkey) { [api] guestToken in
+      try await api.signInWithPasskey(
+        responseJson, attemptToken: attempt.attemptToken, guestToken: guestToken)
+    }
+
+    if failure == .passkeyDeleted {
+      lastLogin?.forgetPasskey()
+
+      if let passkey = DeletedPasskey(
+        requestJson: attempt.requestJson, responseJson: responseJson)
+      {
+        prompt.forget(passkey)
+      }
+    }
+
+    return failure
+  }
+
   /// Nil once they're signed in, or after a cancel. It finishes even when the page that asked goes
   /// away: the server may have moved a guest's plan to the account already.
   private func signIn(
+    _ method: LoginMethod,
     _ requestToken: @escaping @MainActor (_ guestToken: String?) async throws -> String
   ) async -> AccountFailure? {
     markInteractiveOperationStarted()
@@ -339,6 +393,7 @@ public final class SessionStore {
 
       do {
         try await completeSignIn(token: requestToken(guestToken))
+        lastLogin?.remember(method)
         return nil
       } catch GoogleAuthenticationError.canceled {
         return nil
@@ -779,6 +834,12 @@ public final class SessionStore {
     accountRefreshRevision = UUID()
   }
 
+  /// A lost connection is a code that wasn't sent, which says more than "Check your connection".
+  private func getEmailCodeFailure(_ error: Error) -> AccountFailure {
+    let failure = getFailure(error, fallback: .emailCodeDelivery)
+    return failure == .network ? .emailCodeDelivery : failure
+  }
+
   private func getFailure(_ error: Error, fallback: AccountFailure = .signIn) -> AccountFailure {
     guard let apiError = error as? AccountAPIError else {
       return fallback
@@ -799,6 +860,8 @@ public final class SessionStore {
       return .invalidEmail
     case .network:
       return .network
+    case .passkeyDeleted:
+      return .passkeyDeleted
     case .rateLimited:
       return .rateLimited
     case .nameRefused:

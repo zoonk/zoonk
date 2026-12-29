@@ -51,6 +51,7 @@
       "NODE_OPTIONS",
       "PEOPLE_DOMAINS_TOKEN",
       "npm_lifecycle_event",
+      "PASSKEY_RP_ID",
       "PNPM_CONFIG_RUNTIME",
       "STORE_REVIEW_CODE",
       "STORE_REVIEW_EMAIL",

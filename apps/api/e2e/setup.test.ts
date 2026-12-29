@@ -1,14 +1,23 @@
-import { type Page } from "@playwright/test";
-import { db, foundRow, tables } from "@zoonk/db";
+import { type Locator, type Page } from "@playwright/test";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
 import { expectHydrated, holdScripts } from "@zoonk/e2e/hydration";
 import { translatePage } from "@zoonk/e2e/page-translation";
+import { addAuthenticator, skipPasskey } from "@zoonk/e2e/passkeys";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { cleanupVerifications } from "./helpers/db";
 import { clickWithConnectionDown } from "./helpers/server-actions";
 
 const REDIRECT_URL = `${MAIN_URL}/test`;
+
+/** The app the learner goes back to isn't running, so its request is as far as a test sees. */
+function waitForHandoff(page: Page) {
+  return page.waitForRequest((request) => {
+    const url = request.url();
+    return url.startsWith(REDIRECT_URL) && new URL(url).searchParams.has("token");
+  });
+}
 
 async function signInToSetup({
   email,
@@ -19,6 +28,7 @@ async function signInToSetup({
   page: Page;
   redirectTo?: string;
 }) {
+  await addAuthenticator(page);
   await page.goto(`/auth/login?redirectTo=${encodeURIComponent(redirectTo)}`);
   await page.getByLabel(/email/iu).fill(email);
   await page.getByRole("button", { name: /^continue$/iu }).click();
@@ -35,12 +45,23 @@ async function signInToSetup({
   await page.waitForURL(/\/auth\/en\/setup/u);
 }
 
-/** The app the person came from, opened with the token that signs them in there. */
-function waitForHandoff(page: Page) {
-  return page.waitForRequest((req) => {
-    const url = req.url();
-    return url.startsWith(REDIRECT_URL) && new URL(url).searchParams.has("token");
-  });
+/** Sends the form and goes past the passkey offer, back to the app they came from. */
+async function finishSetup({
+  email,
+  page,
+  submit,
+}: {
+  email: string;
+  page: Page;
+  submit: Locator;
+}) {
+  const handoff = waitForHandoff(page);
+
+  await submit.click();
+  await skipPasskey(page);
+  await handoff;
+
+  return foundRow(await db.query.users.findFirst({ where: { email } }));
 }
 
 test.describe("Profile Setup Flow", () => {
@@ -68,6 +89,7 @@ test.describe("Profile Setup Flow", () => {
 
     await submit.click();
     await loadScripts();
+    await skipPasskey(page);
     await handoff;
 
     const saved = foundRow(await db.query.users.findFirst({ where: { email } }));
@@ -111,12 +133,7 @@ test.describe("Profile Setup Flow", () => {
     await expect(page.getByText("We couldn’t save your profile. Try again.")).toBeVisible();
     await expect(name).toHaveValue("Named Learner");
 
-    const handoff = waitForHandoff(page);
-
-    await submit.click();
-    await handoff;
-
-    const saved = foundRow(await db.query.users.findFirst({ where: { email } }));
+    const saved = await finishSetup({ email, page, submit });
 
     expect(saved).toMatchObject({ name: "Named Learner", username: prefix });
 
@@ -163,12 +180,7 @@ test.describe("Profile Setup Flow", () => {
 
     await expect(page.getByText(`${prefix.replaceAll("_", "-")}-ana.zoonk.me`)).toBeVisible();
 
-    const handoff = waitForHandoff(page);
-
-    await submit.click();
-    await handoff;
-
-    const saved = foundRow(await db.query.users.findFirst({ where: { email } }));
+    const saved = await finishSetup({ email, page, submit });
 
     expect(saved.username).toBe(`${prefix}_ana`);
 
@@ -199,7 +211,61 @@ test.describe("Profile Setup Flow", () => {
     const handoff = waitForHandoff(page);
 
     await page.getByRole("button", { name: /^\[continue\]/iu }).click();
+    await skipPasskey(page);
     await handoff;
+
+    await cleanupVerifications(email);
+  });
+
+  test("a passkey made while signing up logs the learner in from the email field, until it's deleted", async ({
+    baseURL,
+    context,
+    page,
+  }) => {
+    const email = `e2epasskey${Date.now()}@zoonk.test`;
+    // A page that answers, unlike the app's: an error page would interrupt the next one opened.
+    const redirectTo = `${baseURL}/robots.txt`;
+    const login = `/auth/en/login?redirectTo=${encodeURIComponent(redirectTo)}`;
+    const returns = () => page.waitForURL(/\/robots\.txt\?token=/u);
+    const lastUsed = page.getByText("Last used").filter({ visible: true });
+
+    await signInToSetup({ email, page, redirectTo });
+    await page.getByRole("textbox", { exact: true, name: "Name" }).fill("Passkey Learner");
+    await page.getByRole("button", { name: /^continue$/iu }).click();
+    await page.getByRole("button", { name: "Create passkey" }).click();
+    await returns();
+
+    // This device picks the suggested passkey as soon as the page offers it.
+    await context.clearCookies({ name: /session/u });
+    await page.goto(login, { waitUntil: "commit" });
+    await returns();
+
+    const user = foundRow(await db.query.users.findFirst({ where: { email } }));
+    await db.delete(tables.passkeys).where(eq(tables.passkeys.userId, user.id));
+    await context.clearCookies({ name: /session/u });
+
+    const offer = Promise.withResolvers<null>();
+
+    await page.route("**/passkey/generate-authenticate-options", async (route) => {
+      await offer.promise;
+      await route.continue();
+    });
+
+    await page.goto(login);
+
+    await expect(lastUsed).toHaveCount(1);
+
+    offer.resolve(null);
+
+    const notifications = page.getByRole("region", { name: "Notifications" });
+
+    await expect(notifications.getByText("That passkey was deleted")).toBeVisible();
+    await expect(lastUsed).toHaveCount(0);
+
+    await page.reload();
+
+    await expect(page.getByLabel(/email/iu)).toBeVisible();
+    await expect(lastUsed).toHaveCount(0);
 
     await cleanupVerifications(email);
   });

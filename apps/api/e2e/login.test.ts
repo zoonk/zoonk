@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { getOTPForEmail } from "@zoonk/e2e/fixtures/login-codes";
 import { holdScripts } from "@zoonk/e2e/hydration";
+import { addAuthenticator, skipPasskey } from "@zoonk/e2e/passkeys";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { cleanupVerifications } from "./helpers/db";
 import { clickWithConnectionDown } from "./helpers/server-actions";
@@ -16,6 +17,7 @@ test.describe("Login Page", () => {
     const emailField = page.getByLabel(/email/iu);
     const sendCode = page.getByRole("button", { name: /^continue$/iu });
 
+    await addAuthenticator(page);
     const loadScripts = await holdScripts(page);
     await page.goto("/auth/login", { waitUntil: "domcontentloaded" });
     await emailField.fill("a@b");
@@ -28,7 +30,7 @@ test.describe("Login Page", () => {
     await emailField.fill(email);
     await clickWithConnectionDown(sendCode);
 
-    await expect(page.getByText(/We couldn’t log you in/u)).toBeVisible();
+    await expect(page.getByText("We couldn’t send a code. Try again.")).toBeVisible();
     await expect(emailField).toHaveValue(email);
 
     await sendCode.click();
@@ -58,6 +60,7 @@ test.describe("Login Page", () => {
     );
 
     await page.getByRole("button", { name: /^continue$/iu }).click();
+    await skipPasskey(page);
     const redirect = await mainLogin;
 
     expect(redirect.status()).toBe(307);

@@ -76,6 +76,7 @@ import { onboardingMissionPaths } from "./paths/onboarding-missions";
 import { ownMindMapPaths } from "./paths/own-mind-maps";
 import { ownPagePaths } from "./paths/own-page";
 import { ownPagePublicationPaths } from "./paths/own-page-publication";
+import { passkeyPaths } from "./paths/passkeys";
 import { peoplePaths } from "./paths/people";
 import { placementPaths } from "./paths/placement";
 import { planAdvicePaths } from "./paths/plan-advice";
@@ -210,6 +211,7 @@ const paths = withOperationDefaultsForPaths({
   ...tagPaths("Sessions", sessionPaths),
   ...tagPaths("Lessons", exampleLinePaths),
   ...tagPaths("Subscriptions", subscriptionPaths),
+  ...tagPaths("Passkeys", passkeyPaths),
   ...learnViewPaths,
   ...tagPaths("Learner", placementPaths),
   ...tagPaths("Learner", skillTestPaths),
