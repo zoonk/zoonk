@@ -35,8 +35,18 @@ export async function loadLessonRun({
 
   const { inputs } = state;
 
-  const { chapterLessons, country, courseTitle, exams, isShared, language, level, spec, stage } =
-    inputs;
+  const {
+    chapterLessons,
+    country,
+    courseTitle,
+    exams,
+    fromSchoolFile,
+    isShared,
+    language,
+    level,
+    spec,
+    stage,
+  } = inputs;
 
   const { material, sources, usedSituations } = toWritingContext(inputs);
 
@@ -48,6 +58,7 @@ export async function loadLessonRun({
       courseTitle,
       curriculum: spec.curriculum,
       exams,
+      fromSchoolFile,
       ...brief,
       language,
       level,

@@ -1,6 +1,6 @@
 import "server-only";
 import { changeWords } from "@zoonk/ai/tasks/drawn-lesson/answer-blocks";
-import { endingOf } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-prompt";
+import { endingOf, isForSchool } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-prompt";
 import { LIBRARY_PICTURES } from "@zoonk/ai/tasks/drawn-lesson/library-pictures";
 import { readToolLesson } from "@zoonk/ai/tasks/tool-lesson/read-tool-lesson";
 import { type ToolLesson } from "@zoonk/ai/tasks/tool-lesson/tool-lesson-schema";
@@ -49,6 +49,7 @@ export async function checkToolWords({
 
   const built = await buildToolLesson({
     ending: endingOf(brief),
+    forSchool: isForSchool(brief),
     icons: LIBRARY_PICTURES,
     language: brief.language,
     lesson,
@@ -77,7 +78,7 @@ async function toWords({
 
 /** Internal workflow bridge: the whole lesson, on the tool its brief picked or on questions. */
 export async function writeToolWords({ run, tool: asked }: Making): Promise<ToolWords> {
-  const tool = describeLessonTool(asked);
+  const tool = describeLessonTool(asked, { forSchool: isForSchool(run.brief) });
   const { provenance, written } = await writeToolLesson({ ...run, tool });
   return toWords({ answer: written, provenance, run, tool: tool?.id ?? null });
 }
@@ -103,7 +104,7 @@ export async function repairToolWords({
   const { changes } = await repairToolLesson({
     ...run,
     problems: [...missing, ...problems.broken, ...problems.weak],
-    tool: describeLessonTool(tool),
+    tool: describeLessonTool(tool, { forSchool: isForSchool(run.brief) }),
     written: answer,
   });
 

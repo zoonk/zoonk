@@ -260,14 +260,14 @@ describe("a lesson given to a student", () => {
     const given = await giveLesson(schoolClass, { lessonId: lesson.id });
     const { work } = await startAs(schoolClass, given);
     const [missed, ...rest] = categorize.fields.items;
-    const other = categorize.fields.groups.find(({ id }) => id !== missed?.groupId);
+    const wrongPlace = categorize.fields.groups.find(({ id }) => id !== missed?.groupId);
 
-    if (!missed || !other) {
+    if (!missed || !wrongPlace) {
       throw new Error("Expected two groups to sort into.");
     }
 
     const pairs = {
-      [missed.id]: other.id,
+      [missed.id]: wrongPlace.id,
       ...Object.fromEntries(rest.map(({ groupId, id }) => [id, groupId])),
     };
 
@@ -284,9 +284,31 @@ describe("a lesson given to a student", () => {
 
     await expect(answerAs(schoolClass, press)).resolves.toStrictEqual(said);
 
+    // Another tab, still on the question, gets everything right. The first answer stands.
+    const other = {
+      ...press,
+      answer: {
+        answer: {
+          kind: "assignment" as const,
+          pairs: Object.fromEntries(
+            categorize.fields.items.map(({ groupId, id }) => [id, groupId]),
+          ),
+        },
+        kind: "activity" as const,
+      },
+      attemptId: randomUUID(),
+    };
+
+    const alsoSaid = await answerAs(schoolClass, other);
+
     // The tablet closes and opens again before the end.
     await expect(startAs(schoolClass, given)).resolves.toMatchObject({
-      run: { answers: [{ answer, isCorrect: false, stepId: press.stepId }] },
+      run: {
+        answers: [
+          { answer, isCorrect: false, stepId: press.stepId },
+          { answer: other.answer, isCorrect: true },
+        ],
+      },
     });
 
     await expect(finishAs(schoolClass, given, { workId: work.id })).resolves.toMatchObject({
@@ -294,12 +316,17 @@ describe("a lesson given to a student", () => {
       status: "finished",
     });
 
+    // Its reply was lost on the way.
+    await expect(answerAs(schoolClass, other)).resolves.toStrictEqual(alsoSaid);
+
     const { answers } = await readWork(schoolClass, work.id);
 
-    expect(answers.map(({ verdict }) => verdict).toSorted()).toStrictEqual([
-      ...rest.map(() => "right"),
-      "wrong",
-    ]);
+    expect(
+      answers
+        .filter(({ round }) => round === 1)
+        .map(({ verdict }) => verdict)
+        .toSorted(),
+    ).toStrictEqual([...rest.map(() => "right"), "wrong"]);
   });
 
   it("takes no answer after the lesson is done, and gives the same end twice", async () => {

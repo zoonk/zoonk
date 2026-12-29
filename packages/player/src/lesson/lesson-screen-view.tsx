@@ -1,6 +1,7 @@
 "use client";
 
 import { SpeechPlayerProvider } from "@zoonk/learn/speech/speech-player-provider";
+import { useState } from "react";
 import { type PlayerLinkComponent } from "../player-context";
 import { VisitChoicesProvider } from "../preview/visit-choices";
 import { BoardBeatContext } from "./board-beat";
@@ -66,13 +67,20 @@ export function LessonScreenView({
   /** Says a screen that's heard again each time it changes. Null where nothing speaks. */
   turn?: number | null;
 }) {
+  const [shown, setShown] = useState({ beat, opened: 0 });
+
+  // Going back hides what was shown, so the screen starts again.
+  if (shown.beat !== beat) {
+    setShown({ beat, opened: beat < shown.beat ? shown.opened + 1 : shown.opened });
+  }
+
   return (
     <VisitChoicesProvider>
       <SpeechPlayerProvider voice={null}>
         <div data-slot="lesson-to-look-at" inert>
           <LessonPlayerProvider
             adapters={NOBODY}
-            key={lesson.steps[0]?.id}
+            key={`${lesson.steps[0]?.id ?? ""}:${String(shown.opened)}`}
             lesson={lesson}
             linkComponent={linkComponent}
             routes={NOWHERE}

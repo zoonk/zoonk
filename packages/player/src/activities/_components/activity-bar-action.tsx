@@ -5,12 +5,12 @@ import { MainActionInBar } from "@zoonk/learn/_components/main-action-slot";
 import { TaskActionLabel } from "@zoonk/learn/_components/task-layout";
 import { PlayIcon } from "lucide-react";
 import { LESSON_PRIMARY_ID } from "../../lesson/_utils/lesson-focus";
-import { useIsOnBoard } from "../../lesson/board-beat";
+import { useBoardPress } from "../../lesson/board-beat";
 
 /**
  * The bar's main action while the screen waits for something other than Check: a program to run, a
  * drawing to play, a sound to hear. The screen has one main action at a time and its order needs no
- * words.
+ * words. On a class's board, whoever shows the screen presses it from their own device.
  */
 export function ActivityBarAction({
   busy,
@@ -26,7 +26,7 @@ export function ActivityBarAction({
   /** Pressing it makes something happen on the screen, to be watched or heard. */
   plays?: boolean;
 }) {
-  if (useIsOnBoard()) {
+  if (useBoardPress({ disabled, onPress })) {
     return null;
   }
 

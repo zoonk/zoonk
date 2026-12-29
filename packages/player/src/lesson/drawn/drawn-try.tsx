@@ -139,22 +139,26 @@ export function DrawnTry({
         </QuestionPages>
       </InteractiveStepLayout>
 
-      {isOnBoard && <BoardResult {...drawn.works} isShown={stage === "answered"} />}
+      {isOnBoard ? (
+        <BoardResult {...drawn.works} isShown={stage === "answered"} />
+      ) : (
+        <>
+          {isSaid && answer && (
+            <TryResult
+              isReplaying={stage === "replaying"}
+              line={answer.line}
+              onReplay={film.some((frame) => frame.picture !== picture) ? replay : undefined}
+              tone={answer.tone}
+              word={answer.word}
+            />
+          )}
 
-      {!isOnBoard && isSaid && answer && (
-        <TryResult
-          isReplaying={stage === "replaying"}
-          line={answer.line}
-          onReplay={film.some((frame) => frame.picture !== picture) ? replay : undefined}
-          tone={answer.tone}
-          word={answer.word}
-        />
-      )}
-
-      {!isDone && (
-        <ActivityBarAction plays disabled={isFilmOn} onPress={tryIt}>
-          {press}
-        </ActivityBarAction>
+          {!isDone && (
+            <ActivityBarAction plays disabled={isFilmOn} onPress={tryIt}>
+              {press}
+            </ActivityBarAction>
+          )}
+        </>
       )}
     </>
   );

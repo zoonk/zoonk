@@ -72,20 +72,26 @@ export async function keepSituations({
   return isKept;
 }
 
-/** The rows as the player gave them: the things of one screen are one answer, right when all of them are. */
-export function joinSituations<Row extends Pick<WorkAnswer, "answer" | "questionKey" | "verdict">>(
-  rows: readonly Row[],
-): Row[] {
-  const screenOf = (row: Row) => readSavedAnswer(row.answer).screen;
-  const byScreen = Map.groupBy(rows, screenOf);
+/**
+ * The rows as the player gave them: the things of one screen sent together are one answer, right when all of
+ * them are. Sent again, as another tab does, they're another answer to it.
+ */
+export function joinSituations<
+  Row extends Pick<WorkAnswer, "answer" | "questionKey" | "round" | "verdict">,
+>(rows: readonly Row[]): Row[] {
+  const bySending = Map.groupBy(
+    rows,
+    (row) => `${readSavedAnswer(row.answer).screen ?? row.questionKey}:${String(row.round)}`,
+  );
 
   return rows.flatMap((row): Row[] => {
     const { screen, ...saved } = readSavedAnswer(row.answer);
-    const all = screen ? (byScreen.get(screen) ?? []) : [];
 
     if (!screen) {
       return [row];
     }
+
+    const all = bySending.get(`${screen}:${String(row.round)}`) ?? [];
 
     const right = all.filter(({ verdict }) => verdict === "right").length;
 

@@ -50,6 +50,18 @@ describe(checkToolWords, () => {
     expect(left?.lesson?.practice).toHaveLength(1);
   });
 
+  it("sends back a program no school's device can run, before anything runs it", async () => {
+    const { problems } = await checkToolWords({
+      answer: toolLesson({ fields: { language: "c" } }),
+      brief: { ...run.brief, stage: "youngTeens" },
+      tool: "codeRunner",
+    });
+
+    expect(problems.broken).toStrictEqual([
+      expect.stringMatching(/^practice\[1\]: .*doesn't run at a school/u),
+    ]);
+  });
+
   it("gives up on the tool when no try is left", async () => {
     const [first] = toolLesson({ fields: { expectedOutput: "8" } }).practice.slice(1);
     const words = await check(toolLesson({ practice: first ? [first] : [] }));

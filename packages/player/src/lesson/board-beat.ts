@@ -1,7 +1,7 @@
 "use client";
 
 import { type PlayableLibraryStep } from "@zoonk/core/lesson-player/playable-lesson";
-import { createContext, use, useEffect, useEffectEvent } from "react";
+import { createContext, use, useEffect, useEffectEvent, useRef } from "react";
 import { getDrawnPlay, isDrawnBoard } from "./_utils/drawn-steps";
 import { isHeardStep } from "./heard/heard-step";
 
@@ -26,6 +26,37 @@ export function useBoardBeat(onBeat: (beat: number) => void): void {
       play(beat);
     }
   }, [beat]);
+}
+
+/**
+ * The screen's own button, pressed as the first beat comes: at once, or when what it needs is loaded. True on a
+ * board, where the button isn't drawn.
+ */
+export function useBoardPress({
+  disabled,
+  onPress,
+}: {
+  disabled: boolean;
+  onPress: () => void;
+}): boolean {
+  const beat = use(BoardBeatContext);
+  const isDue = Boolean(beat) && !disabled;
+  const wasPressed = useRef(false);
+
+  const press = useEffectEvent(() => {
+    if (!wasPressed.current) {
+      wasPressed.current = true;
+      onPress();
+    }
+  });
+
+  useEffect(() => {
+    if (isDue) {
+      press();
+    }
+  }, [isDue]);
+
+  return beat !== null;
 }
 
 /** What there is to show on a screen before a class goes on: a case, a try, or each thing to put in its place. */

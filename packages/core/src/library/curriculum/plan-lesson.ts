@@ -1,6 +1,7 @@
 import "server-only";
 import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
 import { type LessonCurriculum } from "@zoonk/ai/tasks/_utils/lesson-curriculum";
+import { isForSchool } from "@zoonk/ai/tasks/drawn-lesson/drawn-lesson-prompt";
 import {
   type BriefedLesson,
   type LESSON_MAKINGS,
@@ -101,7 +102,7 @@ export async function planBriefedLesson({
     libraryInput: !isPrivateScope(inputs.scope),
     serviceTier: chooseServiceTier({ wait }),
     stage: inputs.stage,
-    tools: listLessonTools({ forSchool: Boolean(curriculum ?? inputs.stage) }),
+    tools: listLessonTools({ forSchool: isForSchool({ ...inputs, curriculum }) }),
   });
 
   return {

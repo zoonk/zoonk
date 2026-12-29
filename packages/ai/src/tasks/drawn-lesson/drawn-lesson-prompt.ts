@@ -33,6 +33,8 @@ export type LessonBrief = {
   practice: LessonPractice;
   /** The age it's written for. Null for teens and adults. */
   stage?: ContentStage | null;
+  /** Made from a teacher's own file, for their school alone. */
+  fromSchoolFile?: boolean;
   title: string;
   /** Whether the exams it's for take short written answers. */
   writtenAnswers?: boolean;
@@ -96,6 +98,15 @@ export function formatBrief({
 /** What a screen aims for: whole, before the press that runs a case, and after it. */
 const SCREEN_CHARACTERS = { AFTER: 150, BEFORE: 120, SCREEN: 170 } as const;
 
+/** Whether students get it at school, where a servers' program and a scored recording have no home yet. */
+export function isForSchool({
+  curriculum,
+  fromSchoolFile = false,
+  stage,
+}: Pick<LessonBrief, "curriculum" | "fromSchoolFile" | "stage">): boolean {
+  return Boolean(curriculum ?? stage) || fromSchoolFile;
+}
+
 /** Fills a prompt for one lesson. Everything in it but its variants and language is the same for all. */
 export function fillLessonPrompt({
   brief,
@@ -131,7 +142,7 @@ export function fillLessonPrompt({
         exams: (brief.exams?.length ?? 0) > 0,
         material,
         ownPictures: brief.ownPictures,
-        school: Boolean(brief.curriculum ?? brief.stage),
+        school: isForSchool(brief),
         stage: Boolean(brief.stage),
         written: ending === "written",
         ...variants,

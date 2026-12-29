@@ -22,6 +22,7 @@ import { type LessonWritingContext } from "../../quality/lesson-quality-gate";
 import { formatThematicMapIds } from "../../quality/map-visuals";
 import { getSiblingsChapterId } from "../../quick-lessons/quick-lesson-identity";
 import { type MaterialPage, formatMaterialPages } from "../../sources/material-pages";
+import { isFileLessonIdentityKey } from "../file-lesson-identity";
 import { type ChapterLesson, loadChapterLessons } from "./chapter-lessons";
 import { loadLessonExams, loadLessonShortAnswers } from "./lesson-exams";
 import { getTeamName, loadLessonDocuments } from "./lesson-sources";
@@ -41,6 +42,7 @@ export type LessonWritingInputs = {
   courseTitle: string;
   data: NonNullable<LessonWritingContext["data"]>;
   exams: NonNullable<LessonWritingContext["exams"]>;
+  fromSchoolFile: boolean;
   heldBackDrafts: HeldBackDraft[];
   /** Everyone's, so nothing in it is one learner's or one team's. */
   isShared: boolean;
@@ -152,6 +154,7 @@ async function toWritingState(lesson: LessonToWrite): Promise<LessonWritingState
       courseTitle: course?.title ?? lesson.homeChapter?.title ?? lesson.title,
       data,
       exams: material.length > 0 ? [] : exams,
+      fromSchoolFile: isFileLessonIdentityKey(lesson.identityKey),
       heldBackDrafts: parseHeldBackDrafts(lesson.heldBackDrafts),
       isShared: !isPrivateScope(lesson),
       language: lesson.language,

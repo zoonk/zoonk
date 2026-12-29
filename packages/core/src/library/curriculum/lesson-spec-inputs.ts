@@ -29,6 +29,7 @@ type SpecPrompt = Omit<LessonSpecParams, "analytics" | "model" | "reasoning" | "
 export type LessonSpecInputs = {
   /** A company's lesson, which its people can change line by line. */
   forCompany: boolean;
+  fromSchoolFile: boolean;
   prompt: SpecPrompt;
   homeChapterId: string | null;
   scope: CurriculumScope;
@@ -36,12 +37,10 @@ export type LessonSpecInputs = {
   stage: ContentStage | null;
 };
 
-function isCompanyLesson(
-  lesson: Parameters<typeof getContentOwner>[0] & { identityKey: string },
-): boolean {
-  return (
-    getContentOwner(lesson).organizationId !== null && !isFileLessonIdentityKey(lesson.identityKey)
-  );
+function readMaker(lesson: Parameters<typeof getContentOwner>[0] & { identityKey: string }) {
+  const fromSchoolFile = isFileLessonIdentityKey(lesson.identityKey);
+  const isOwned = getContentOwner(lesson).organizationId !== null;
+  return { forCompany: isOwned && !fromSchoolFile, fromSchoolFile };
 }
 
 async function loadSecondTakeSpecInputs({
@@ -98,7 +97,7 @@ async function loadSecondTakeSpecInputs({
   ]);
 
   return {
-    forCompany: isCompanyLesson(lesson),
+    ...readMaker(lesson),
     homeChapterId: null,
     prompt: {
       ...surroundings,
@@ -212,7 +211,7 @@ async function loadDeepeningSpecInputs({
   ]);
 
   return {
-    forCompany: isCompanyLesson(lesson),
+    ...readMaker(lesson),
     homeChapterId: null,
     prompt: {
       ...surroundings,
@@ -303,7 +302,7 @@ async function loadOrdinarySpecInputs(lesson: LessonForSpec): Promise<LessonSpec
   ]);
 
   return {
-    forCompany: isCompanyLesson(lesson),
+    ...readMaker(lesson),
     homeChapterId: lesson.homeChapterId,
     prompt: {
       ...prompt,
