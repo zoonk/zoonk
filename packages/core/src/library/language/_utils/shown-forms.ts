@@ -9,8 +9,8 @@ export type ChapterForms = {
   lastWords?: readonly string[];
 };
 
-/** "Gut, danke. Und Ihnen?" shows two things people also say apart. */
-const SENTENCE_END = /(?<=[.!?。！？؟।])\s*/u;
+/** "Gut, danke. Und Ihnen?" shows three things people also say apart. */
+const PHRASE_END = /(?<=[.,;!?。、，；！？؟،؛।])\s*/u;
 
 const LETTER = /[\p{L}\p{M}\p{N}]/u;
 
@@ -90,7 +90,7 @@ export function listUnshownForms({
   const phrases = [
     ...new Set(
       shown
-        .flatMap((phrase) => [phrase, ...phrase.split(SENTENCE_END)])
+        .flatMap((phrase) => [phrase, ...phrase.split(PHRASE_END)])
         .flatMap((phrase) => [normalizeForm(phrase), apart(phrase).trim()]),
     ),
   ].filter(Boolean);
@@ -129,7 +129,16 @@ export function listUnshownForms({
     .filter(Boolean);
 }
 
+/** "さくらさん", the longest a name is with the ending people add to it. */
+const LONGEST_UNSPACED_NAME = 7;
+
 /** The first names a lesson's lines use. A name is one word, so a phrase can't pass as one. */
 export function listNames(content: Pick<LanguageLessonContent, "names">): string[] {
-  return (content.names ?? []).filter((name) => segmentWords(name).length === 1);
+  return (content.names ?? [])
+    .filter((name) =>
+      NO_SPACE_SCRIPT.test(name)
+        ? !name.includes(" ") && name.length <= LONGEST_UNSPACED_NAME
+        : segmentWords(name).length === 1,
+    )
+    .toSorted((one, other) => other.length - one.length);
 }

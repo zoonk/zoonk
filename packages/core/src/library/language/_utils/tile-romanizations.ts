@@ -1,6 +1,6 @@
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import { isWrittenInLatin } from "@zoonk/utils/languages";
-import { segmentWords, trimPunctuation } from "@zoonk/utils/string";
+import { NO_SPACE_SCRIPT, segmentWords, trimPunctuation } from "@zoonk/utils/string";
 
 export type RomanizedLine = { line: string; romanization: string | null };
 
@@ -8,10 +8,16 @@ function splitRomanization(romanization: string): string[] {
   return romanization.split(/\s+/u).filter((word) => trimPunctuation(word));
 }
 
+/** Beginners' lines have spaces between words in every script, so one without any is a single tile. */
+export function countBeginnerTiles(line: string): number {
+  return NO_SPACE_SCRIPT.test(line) && !line.trim().includes(" ") ? 1 : segmentWords(line).length;
+}
+
 /** Each word of a line with its own romanization, or null when the two don't have the same words. */
 function alignLine({ line, romanization }: RomanizedLine): [string, string][] | null {
-  const words = segmentWords(line).filter((word) => trimPunctuation(word));
   const read = romanization ? splitRomanization(romanization) : [];
+  const isOneWord = read.length === 1 && countBeginnerTiles(line) === 1;
+  const words = (isOneWord ? [line] : segmentWords(line)).filter((word) => trimPunctuation(word));
 
   return words.length === read.length
     ? words.map((word, index) => [trimPunctuation(word), trimPunctuation(read[index] ?? "")])

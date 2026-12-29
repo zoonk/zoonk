@@ -249,6 +249,7 @@ fun LanguageStepView(
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Eyebrow(stringResource(R.string.player_language_translate))
                                 QuestionText(stripWrappingQuotes(sentence.sentence))
+                                Romanization(sentence.romanization)
                             }
                         }
                         // Without its sound the screen still works: it shows the sentence to translate, unless that's the answer.

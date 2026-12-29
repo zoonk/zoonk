@@ -834,6 +834,9 @@ struct ArrangeWordsView: View {
                 "Translate", tableName: "Player"
               ))
             LessonQuestionText(text: sentence.sentence)
+            if let romanization = sentence.romanization {
+              Text(romanization).foregroundStyle(.mutedForeground)
+            }
           }
         }
       }
