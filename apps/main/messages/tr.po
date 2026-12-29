@@ -2029,7 +2029,7 @@ msgstr "{brand} şirketinden istediğin yardım"
 #: src/app/[lang]/continue/page.tsx
 msgctxt "yE9Ib9"
 msgid "The jobs you prepare for"
-msgstr ""
+msgstr "Hazırlandığın iş ilanları"
 
 #: src/app/[lang]/continue/page.tsx
 msgctxt "l4DAyZ"
