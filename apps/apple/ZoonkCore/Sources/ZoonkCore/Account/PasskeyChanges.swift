@@ -9,7 +9,13 @@ public final class PasskeyChanges {
   /// someone who lost the device with their passkey has time to reach the code.
   public private(set) var unconfirmed: PasskeyChange?
   /// The emailed code a change waits for; nil closes its sheet.
-  public var codeEntry: EmailCodeEntry?
+  public var codeEntry: EmailCodeEntry? {
+    didSet {
+      if codeEntry !== oldValue {
+        oldValue?.leave()
+      }
+    }
+  }
   private var latest: PasskeyChange?
   private let request = VisitRequest<AccountFailure>()
 
@@ -42,7 +48,6 @@ public final class PasskeyChanges {
 
   public func leave() {
     request.leave()
-    codeEntry?.leave()
     codeEntry = nil
     unconfirmed = nil
   }

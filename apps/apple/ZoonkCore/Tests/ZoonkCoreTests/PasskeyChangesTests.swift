@@ -82,6 +82,31 @@ struct PasskeyChangesTests {
     #expect(page.changes.codeEntry == nil)
   }
 
+  @Test func aCodeCheckedAfterItsSheetClosedAsksForNothingMore() async throws {
+    let api = PasskeysAPIStub()
+    api.confirmation = PasskeyConfirmation(emailCodeWorks: true, requestJson: nil)
+    let page = await Page(api: api)
+    let checked = TestGate()
+    let answered = TestGate()
+    api.beforeCheckingCode = {
+      await checked.wait()
+      answered.open()
+    }
+
+    page.changes.start(.add, in: page.store, with: page.prompt)
+    try await waitForTestCondition { page.changes.codeEntry != nil }
+    let entry = try #require(page.changes.codeEntry)
+    entry.code.text = PasskeysAPIStub.code
+    entry.submit()
+    page.changes.codeEntry = nil
+    checked.open()
+    await answered.wait()
+    for _ in 0..<20 { await Task.yield() }
+
+    #expect(!page.prompt.isCreating)
+    #expect(page.changes.running == nil)
+  }
+
   @Test func aCodeSentAfterThePageClosedOpensNothing() async throws {
     let api = PasskeysAPIStub()
     api.confirmation = PasskeyConfirmation(emailCodeWorks: true, requestJson: nil)
@@ -148,6 +173,7 @@ private final class PasskeysAPIStub: PasskeysAPIClient, @unchecked Sendable {
 
   var confirmation: PasskeyConfirmation? = PasskeyConfirmation(
     emailCodeWorks: true, requestJson: "request")
+  var beforeCheckingCode: @MainActor () async -> Void = {}
   private(set) var asked = [(change: PasskeyChange, token: String)]()
   private var passkeys = [Passkey(id: "phone", name: "iPhone", createdAt: nil)]
 
@@ -157,6 +183,10 @@ private final class PasskeysAPIStub: PasskeysAPIClient, @unchecked Sendable {
     -> PasskeyAnswer
   {
     asked.append((change, token))
+
+    if case .emailCode = proof {
+      await beforeCheckingCode()
+    }
 
     switch proof {
     case .emailCode(Self.code): break
