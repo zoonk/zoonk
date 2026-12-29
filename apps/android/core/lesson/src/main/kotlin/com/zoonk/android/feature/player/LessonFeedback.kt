@@ -26,6 +26,7 @@ import com.zoonk.android.feature.player.engine.practice
 import com.zoonk.android.feature.player.engine.shownStep
 import com.zoonk.android.feature.player.language.ExerciseContent
 import com.zoonk.android.feature.player.language.ReplyLine
+import com.zoonk.android.feature.player.language.Romanization
 import com.zoonk.android.feature.player.language.replyLines
 import com.zoonk.android.feature.player.language.toExercise
 import com.zoonk.android.feature.player.model.AnswerCorrection
@@ -210,6 +211,29 @@ fun ShownVerdict.barAnswer(): BarAnswer? =
         result.isCorrect -> result.spelling?.let(BarAnswer::Text)
         else -> missAnswer()
     }
+
+/** Main's `getAnswerRomanization`: how the right answer sounds, for a learner who can't read its script yet. */
+internal fun ShownVerdict.answerRomanization(): String? {
+    val correct = result.correctAnswer ?: return null
+    if (step.kind == StepKind.Listening) return null
+    val exercise = (step.content as? StepContent.Language)?.exercise?.toExercise() ?: return null
+    return when (val content = exercise.content) {
+        is ExerciseContent.MultipleChoice -> {
+            content.content.options
+                .firstOrNull { it.text == correct }
+                ?.romanization
+        }
+
+        is ExerciseContent.FillBlank -> {
+            content.content.romanizations?.get(correct)
+        }
+
+        else -> {
+            exercise.sentence?.takeIf { it.sentence == correct }?.romanization
+                ?: exercise.word?.takeIf { it.word == correct }?.romanization
+        }
+    }
+}
 
 /** The corrections the answer doesn't already show in the learner's own sentence. */
 fun ShownVerdict.unplacedCorrections(): List<AnswerCorrection> =
@@ -471,6 +495,7 @@ fun LessonVerdict(
 
             null -> {}
         }
+        if (answer != null && !revealed && result.correctAnswer != visibleAnswer) Romanization(shown.answerRomanization())
 
         if (listenAgain) VerdictReason(stringResource(R.string.player_listen_again))
         unchecked?.let { VerdictReason(it) }

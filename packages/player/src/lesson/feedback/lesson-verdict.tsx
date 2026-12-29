@@ -5,7 +5,6 @@ import {
   VERDICT_TONE,
   type Verdict,
   VerdictBar,
-  VerdictBarAnswer,
   VerdictBarCount,
   VerdictBarHeader,
   VerdictBarReason,
@@ -38,12 +37,12 @@ import {
 } from "../lesson-player-types";
 import { usePresentedStep } from "../lesson-prompt";
 import {
-  BarAnswerText,
   getBarAnswer,
   getBarReason,
   revealsGuess,
   useVisibleCorrection,
 } from "./lesson-correction";
+import { VerdictRightAnswer } from "./verdict-right-answer";
 
 /**
  * A check's verdict on the screen in view. `fixing` is a first miss the learner fixes themselves:
@@ -300,12 +299,7 @@ export function LessonVerdict({
 
       {listenAgain && <VerdictBarReason>{t("Listen again")}</VerdictBarReason>}
       {answer && !revealed && (
-        <VerdictBarAnswer
-          className={visible ? "sr-only" : undefined}
-          missing={answer.kind === "missing"}
-        >
-          <BarAnswerText answer={answer} />
-        </VerdictBarAnswer>
+        <VerdictRightAnswer answer={answer} hidden={Boolean(visible)} shown={shown} />
       )}
 
       {(unchecked ?? reason) && (

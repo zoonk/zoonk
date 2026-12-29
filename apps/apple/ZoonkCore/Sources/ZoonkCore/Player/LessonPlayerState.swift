@@ -319,12 +319,12 @@ public struct LessonPlayerEngine<CompletionSummary: Equatable & Sendable>: Equat
 
   /// What the learner sent on the turns of `step`'s conversation this device saw them get right,
   /// keyed by the lesson's sentence for each turn, so the chat shows their own reply instead.
-  public func sentReplies(in step: LessonStep) -> [String: String] {
+  public func sentReplies(in step: LessonStep) -> [String: SentReply] {
     guard case .language(let current, _) = step.content, current.kind == .reply,
       let partner = current.content.partner
     else { return [:] }
 
-    var sent: [String: String] = [:]
+    var sent: [String: SentReply] = [:]
     for (id, turn) in steps {
       guard results[id]?.isCorrect == true, let answer = answers[id],
         case .language(let exercise, _) = turn.content, exercise.content.partner == partner,

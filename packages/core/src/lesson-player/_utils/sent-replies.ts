@@ -60,7 +60,7 @@ export async function loadSentReplies({
       }
 
       const exercise = withTileWords({ exercise: step.exercise, lesson: row.lesson });
-      const sent = writeSentReply({ arrangedWords: answer.arrangedWords, exercise });
+      const sent = writeSentReply({ arrangedWords: answer.arrangedWords, exercise })?.text;
 
       return sent ? [[step.exercise.sentence.sentence, sent] as const] : [];
     }),

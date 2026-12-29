@@ -1,6 +1,7 @@
 "use client";
 
 import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
+import { type SentReply } from "@zoonk/core/player/contracts/sent-reply";
 import { Bubble, BubbleContent } from "@zoonk/ui/components/bubble";
 import { LearnerBubble } from "@zoonk/ui/components/message";
 import { useHugLines } from "@zoonk/ui/hooks/use-hug-lines";
@@ -51,7 +52,7 @@ export function ConversationLine({
       <span dir={getTextDirection(language)} lang={language}>
         {keepSpacedMarks(line.text)}
       </span>
-      {!muted && <RomanizationText>{line.romanization}</RomanizationText>}
+      <RomanizationText>{line.romanization}</RomanizationText>
       {!muted && line.translation && line.translation !== line.text && (
         <span className="text-muted-foreground text-sm">{keepSpacedMarks(line.translation)}</span>
       )}
@@ -84,11 +85,9 @@ export function ConversationLine({
   );
 }
 
-/** The learner's line as they sent it; another reply's romanization and meaning would read wrong under it. */
-function sentLine(line: Line, sent: string | null | undefined): Line {
-  return sent && sent !== line.text
-    ? { ...line, romanization: null, text: sent, translation: undefined }
-    : line;
+/** The learner's line as they sent it; another reply's meaning would read wrong under it. */
+function sentLine(line: Line, sent: SentReply | null | undefined): Line {
+  return sent && sent.text !== line.text ? { ...line, ...sent, translation: undefined } : line;
 }
 
 /**
