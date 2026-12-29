@@ -82,6 +82,11 @@ function buildMergedWordMetadataLookup(
 type WordOptionSources = {
   distractorWords: DistractorWord[];
   language: string;
+  /**
+   * How the lesson's own lines read each word. A word's shared row was written for another lesson,
+   * which may spell its sound another way, so it only reads words no line here has.
+   */
+  lineSounds: ReadonlyMap<string, string>;
   lessonWords: SerializedWord[];
   sentenceWordMap: Map<string, WordDataInput>;
 };
@@ -133,10 +138,11 @@ function createWordOptionBuilder(params: WordOptionSources): (word: string) => W
 
   return (word) => {
     const metadata = metadataLookup.get(normalizeWordKey({ language: params.language, word }));
+    const sound = params.lineSounds.get(trimPunctuation(word)) ?? metadata?.romanization ?? null;
 
     return {
       audioUrl: metadata?.audioUrl ?? null,
-      romanization: getTileRomanization({ romanization: metadata?.romanization ?? null, word }),
+      romanization: getTileRomanization({ romanization: sound, word }),
       translation: metadata?.translation ?? null,
       word,
     };
@@ -237,13 +243,14 @@ function getWordBankConfig(
   };
 }
 
-export function buildWordBankOptions(
-  step: SerializedStep,
-  lessonWords: SerializedWord[],
-  distractorWords: DistractorWord[],
-  sentenceWordMap: Map<string, WordDataInput>,
-  languages: LessonLanguages,
-): WordBankOption[] {
+export function buildWordBankOptions({
+  languages,
+  step,
+  ...sources
+}: Omit<WordOptionSources, "language"> & {
+  languages: LessonLanguages;
+  step: SerializedStep;
+}): WordBankOption[] {
   const config = getWordBankConfig(step, languages);
 
   if (!config) {
@@ -257,12 +264,7 @@ export function buildWordBankOptions(
   });
 
   const buildOption = config.usesTargetLanguageMetadata
-    ? createWordOptionBuilder({
-        distractorWords,
-        language: languages.targetLanguage,
-        lessonWords,
-        sentenceWordMap,
-      })
+    ? createWordOptionBuilder({ ...sources, language: languages.targetLanguage })
     : emptyWordOption;
 
   return hideAnswerOrder({ bank: words.map((word) => buildOption(word)), screen: step });
