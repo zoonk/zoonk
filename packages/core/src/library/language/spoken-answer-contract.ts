@@ -177,6 +177,14 @@ export const spokenAnswerGradeSchema = z
     practice: mistakePracticeFeedbackSchema.optional(),
     score: z.number().min(0).max(1).meta({ description: "Share of words heard as expected" }),
     transcript: z.string(),
+    transcriptRomanization: z
+      .string()
+      .nullable()
+      .optional()
+      .meta({
+        description:
+          "How the transcript of a wrong take sounds, in Latin letters. Null for a line without a romanization, and when it couldn't be written",
+      }),
     words: z.array(spokenWordResultSchema),
     wordsToPractice: z
       .array(spokenPracticeWordSchema)

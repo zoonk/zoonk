@@ -139,6 +139,7 @@ const AI_TASK_DESCRIPTIONS: Record<string, string> = {
   "read-written-grading": "Reads how an exam marks each written task",
   "research-plan": "Names the exam and where its notice is published",
   "rewrite-lesson-line": "Rewrites a line of a company's lesson as its team asked",
+  "romanize-speech": "Writes how something a learner said sounds, in Latin letters",
   "search-brand-site": "Searches a company's website",
   "sketch-feedback": "Checks the taught shapes in a drawing",
   "skill-graph": "Turns a goal into its skills and their order",

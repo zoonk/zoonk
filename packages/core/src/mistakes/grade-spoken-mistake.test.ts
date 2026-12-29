@@ -455,17 +455,17 @@ describe("Original notebook questions", () => {
   it("returns a failed recording’s help and admits the retry before hearing it again", async () => {
     const { mistake, step, user } = await setup();
 
+    const outage = new Error("Speech provider unavailable");
+
     vi.mocked(transcribeSpeech)
-      .mockRejectedValueOnce(new Error("Speech provider unavailable"))
+      .mockRejectedValueOnce(outage)
+      .mockRejectedValueOnce(outage)
       .mockResolvedValueOnce(transcribed(TARGET_TEXT))
       .mockResolvedValueOnce(transcribed(TARGET_TEXT));
 
-    const outage = new Error("Speech provider unavailable");
-    vi.mocked(assessPronunciation).mockRejectedValueOnce(outage).mockRejectedValueOnce(outage);
-
     const input = spokenInput({ mistake, step });
 
-    await expect(gradeSpokenAnswer(input)).rejects.toThrow("Speech provider unavailable");
+    await expect(gradeSpokenAnswer(input)).rejects.toThrow("Nobody could listen");
 
     await expect(assistsUsed()).resolves.toBe(0);
 

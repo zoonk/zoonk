@@ -1,33 +1,35 @@
 import { normalizeTypedAnswer } from "@zoonk/ai/tasks/grading/typed-answer-match";
-import { getBaseLanguage } from "@zoonk/utils/languages";
+import { getBaseLanguage, isWrittenInLatin } from "@zoonk/utils/languages";
+import { NO_SPACE_SCRIPT } from "@zoonk/utils/string";
+import { type SpokenAnswerMatch, matchSpokenAnswer } from "../spoken-answer-match";
+import { isSameSpelling } from "./heard-letters";
+import { isMandarin } from "./mandarin";
+import { type SoundOfSpeech } from "./sound-of-speech";
 
-function inHiragana(text: string, language: string): string {
-  if (language === "ja") {
-    const katakanaOffset = 0x60;
+const HAS_DIGIT = /\p{N}/u;
 
-    return text.replaceAll(/[ァ-ヶ]/gu, (char) => {
-      const point = char.codePointAt(0);
-      return point === undefined ? char : String.fromCodePoint(point - katakanaOffset);
-    });
-  }
+function inHiragana(text: string): string {
+  const katakanaOffset = 0x60;
 
-  return text;
+  return text.replaceAll(/[ァ-ヶ]/gu, (char) => {
+    const point = char.codePointAt(0);
+    return point === undefined ? char : String.fromCodePoint(point - katakanaOffset);
+  });
 }
 
-function isMandarin(language: string): boolean {
+function toKey(text: string, language: string): string {
   const base = getBaseLanguage(language);
-  return base === "zh" || base === "cmn";
+  const words = normalizeTypedAnswer(text, base);
+  return base === "ja" ? inHiragana(words).replaceAll(" ", "") : words;
 }
+
+type Line = { expected: string; language: string; romanization?: string | null };
 
 export async function needsSurnameCheck({
   expected,
   language,
   romanization,
-}: {
-  expected: string;
-  language: string;
-  romanization?: string | null;
-}): Promise<boolean> {
+}: Line): Promise<boolean> {
   if (!romanization || !isMandarin(language)) {
     return false;
   }
@@ -36,35 +38,79 @@ export async function needsSurnameCheck({
   return hasSurnameReading(expected, romanization);
 }
 
+type Compared = { expected: string; heard: string; match: SpokenAnswerMatch };
+
+/** Compared by sound, the words are the line's as they're romanized. */
+function compareSounds({ expected, heard }: { expected: string; heard: string }): Compared {
+  const match = matchSpokenAnswer({ expected, heard, language: "und" });
+  const isSame = isSameSpelling({ language: "und", one: expected, other: heard });
+  return { expected, heard, match: isSame ? allSaid(match) : match };
+}
+
+function allSaid(match: SpokenAnswerMatch): SpokenAnswerMatch {
+  return {
+    ...match,
+    isCorrect: true,
+    score: 1,
+    words: match.words.map(({ text }) => ({ heard: null, status: "correct", text })),
+  };
+}
+
 /**
- * A transcript spells what the transcriber guessed, so another spelling can still be the sentence
- * said right (a homophone, a silent letter, a number or letter name written another way): only the
- * recording can tell. A Mandarin transcript is the exception, since its tones show other syllables.
+ * A transcript against the line, by spelling where spelling says how a language sounds and by sound
+ * where the same words are written in several ways: Chinese, Japanese and any script the
+ * transcriber didn't write in. Null when only the recording can tell, as for a number.
  */
-export async function transcriptReading({
+export async function compareTranscript({
   expected,
   heard,
   language,
   romanization,
-}: {
-  expected: string;
-  heard: string;
-  language: string;
-  romanization?: string | null;
-}): Promise<"equivalent" | "listen" | "different"> {
-  const base = getBaseLanguage(language);
+  sounds,
+}: Line & { heard: string; sounds: SoundOfSpeech }): Promise<Compared | null> {
+  const match = matchSpokenAnswer({ expected, heard, language });
+  const spelled = { expected, heard, match };
+
+  if (match.isCorrect) {
+    return spelled;
+  }
 
   if (isMandarin(language)) {
-    const { mandarinReading } = await import("./mandarin-reading");
-    return mandarinReading({ expected, heard, romanization });
+    const { mandarinReading, syllablesOf } = await import("./mandarin-reading");
+    const reading = mandarinReading({ expected, heard, romanization });
+
+    if (reading === "listen") {
+      return null;
+    }
+
+    return reading === "equivalent"
+      ? { ...spelled, match: allSaid(match) }
+      : compareSounds({
+          expected: syllablesOf(expected),
+          heard: isWrittenInLatin(heard) ? heard : syllablesOf(heard),
+        });
   }
 
-  const target = inHiragana(normalizeTypedAnswer(expected, base), base);
-  const transcript = inHiragana(normalizeTypedAnswer(heard, base), base);
+  const key = toKey(expected, language);
 
-  if (!target || !transcript) {
-    return "different";
+  if (key && key === toKey(heard, language)) {
+    return { ...spelled, match: allSaid(match) };
   }
 
-  return target === transcript ? "equivalent" : "listen";
+  if (HAS_DIGIT.test(expected) || HAS_DIGIT.test(heard)) {
+    return null;
+  }
+
+  const isUnspaced = NO_SPACE_SCRIPT.test(expected) || NO_SPACE_SCRIPT.test(heard);
+
+  // A language of two scripts is compared in one of them, so another script is one it isn't in.
+  const isOtherScript =
+    Boolean(romanization) && isWrittenInLatin(expected) !== isWrittenInLatin(heard);
+
+  if (!isUnspaced && !isOtherScript) {
+    return spelled;
+  }
+
+  const sound = isWrittenInLatin(heard) ? heard : await sounds.read(heard);
+  return romanization && sound ? compareSounds({ expected: romanization, heard: sound }) : null;
 }

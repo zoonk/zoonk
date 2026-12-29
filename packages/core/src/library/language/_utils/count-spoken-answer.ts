@@ -112,6 +112,7 @@ export async function countSpokenAnswer({
       isCorrect: grade.isCorrect,
       score: grade.score,
       transcript: grade.transcript,
+      transcriptRomanization: grade.transcriptRomanization,
       words: grade.words,
       wordsToPractice: grade.wordsToPractice,
     },
