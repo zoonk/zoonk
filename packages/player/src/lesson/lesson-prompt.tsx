@@ -17,12 +17,15 @@ function spokenMode({
   canSpeak,
   cantListen,
   cantTalk,
+  comesBack,
 }: {
   state: LessonPlayerState;
   step: PlayableLibraryStep;
   canSpeak: boolean;
   cantListen: boolean;
   cantTalk: boolean;
+  /** A line missed from memory is built from tiles, since what went wrong may have been the sound. */
+  comesBack: boolean;
 }) {
   if (step.kind !== "spokenAnswer") {
     return null;
@@ -34,7 +37,12 @@ function spokenMode({
 
   return (
     givenSpokenMode({ answer: state.answers[step.id], step }) ??
-    getSpokenAnswerMode({ canSpeak, cantListen, cantTalk, step })
+    getSpokenAnswerMode({
+      canSpeak,
+      cantListen,
+      cantTalk: cantTalk || (comesBack && step.fromMemory !== undefined),
+      step,
+    })
   );
 }
 
@@ -76,7 +84,7 @@ export function LessonPrompt({
   children: React.ReactNode;
   step: PlayableLibraryStep;
 }) {
-  const { state } = useLessonPlayer();
+  const { screen, state } = useLessonPlayer();
   const canSpeak = useCanSpeak() ?? true;
   const [cantTalk, chooseTalk] = useTodayChoice(CANT_TALK_TODAY);
 
@@ -91,7 +99,15 @@ export function LessonPrompt({
   };
 
   const [cantListen] = useTodayChoice(CANT_LISTEN_TODAY);
-  const mode = spokenMode({ canSpeak, cantListen, cantTalk: cantTalk || restored, state, step });
+
+  const mode = spokenMode({
+    canSpeak,
+    cantListen,
+    cantTalk: cantTalk || restored,
+    comesBack: screen.secondTry,
+    state,
+    step,
+  });
 
   const presented = presentStep({ mode, step });
   const hearing = !cantListen;

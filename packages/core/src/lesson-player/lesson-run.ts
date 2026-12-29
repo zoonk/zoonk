@@ -16,8 +16,67 @@ export function isAnswerableStep(step: { kind: StepKind }): boolean {
   return !READ_ONLY_KINDS.has(step.kind);
 }
 
-export function isRetryStep(step: { kind: StepKind }): boolean {
-  return step.kind === "activity" || step.kind === "check";
+/** The lines a language lesson asks for. A match board isn't one: it's put right as it's played. */
+const LINE_KINDS = new Set<StepKind>([
+  "fillBlank",
+  "listening",
+  "multipleChoice",
+  "reading",
+  "reply",
+  "spokenAnswer",
+  "translation",
+  "typedAnswer",
+]);
+
+/** The answers made of tiles: a first miss is put right in place, on the same screen. */
+const TILE_ANSWERS = new Set<string>(["fillBlank", "listening", "reading", "reply"]);
+
+function isTileAnswer(answerKind: string | null | undefined): boolean {
+  return TILE_ANSWERS.has(answerKind ?? "");
+}
+
+type AskedScreen = { kind: StepKind; targetLanguage: string | null };
+
+/** Whether missing this kind of screen can bring it back at the lesson's end. */
+export function canComeBack({ kind, targetLanguage }: AskedScreen): boolean {
+  return (
+    kind === "activity" || kind === "check" || (targetLanguage !== null && LINE_KINDS.has(kind))
+  );
+}
+
+/** `answerKind` is null for a recording. `fromMemory`: it was said with its line covered. */
+type GivenAnswer = { answerKind: string | null; fromMemory: boolean };
+
+/** Saying a line again while reading it asks nothing new, so only one said from memory comes back. */
+export function comesBackAfterMiss({
+  answerKind,
+  fromMemory,
+  ...screen
+}: AskedScreen & GivenAnswer): boolean {
+  const readAloud = screen.kind === "spokenAnswer" && !fromMemory && !isTileAnswer(answerKind);
+  return canComeBack(screen) && !readAloud;
+}
+
+export type ScreenTry = GivenAnswer & { isCorrect: boolean };
+
+/** Whether a missed screen hasn't been asked again since, from its answers, oldest first. */
+export function awaitsReturn(tries: readonly Omit<ScreenTry, "fromMemory">[]): boolean {
+  const [first] = tries;
+
+  if (!first || first.isCorrect) {
+    return false;
+  }
+
+  return tries.length <= (isTileAnswer(first.answerKind) ? 2 : 1);
+}
+
+/** Whether the end of the lesson still has this screen to ask again. */
+export function owesReturn({
+  tries,
+  ...screen
+}: AskedScreen & { tries: readonly ScreenTry[] }): boolean {
+  const [first] = tries;
+  return first !== undefined && awaitsReturn(tries) && comesBackAfterMiss({ ...screen, ...first });
 }
 
 export type RunAttempt = { isCorrect: boolean; score?: number | null; stepId: string | null };

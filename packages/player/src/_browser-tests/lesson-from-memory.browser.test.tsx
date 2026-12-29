@@ -15,7 +15,11 @@ const LINE = "How much is the rent?";
 function openLesson() {
   allowMicrophone();
   const gradeSpokenAnswer = vi.fn<GradeSpokenAnswer>().mockResolvedValue({ status: "noSpeech" });
-  const lesson = buildLesson([spokenFromMemoryStep(), teachingStep("summary")]);
+
+  const lesson = buildLesson([spokenFromMemoryStep(), teachingStep("summary")], {
+    targetLanguage: "en",
+  });
+
   renderLessonPlayer({ adapters: buildAdapters(lesson, { gradeSpokenAnswer }), lesson });
   return gradeSpokenAnswer;
 }
@@ -39,6 +43,35 @@ describe("a line said from memory", () => {
     await sayIt();
 
     await expect.poll(() => gradeSpokenAnswer.mock.calls[1]?.[0].usedHelp).toBe(true);
+  });
+
+  it("asks a missed one again at the end, built from tiles", async () => {
+    const gradeSpokenAnswer = openLesson();
+
+    gradeSpokenAnswer.mockResolvedValue({
+      grade: {
+        attemptId: crypto.randomUUID(),
+        disputeId: null,
+        explanation: null,
+        isCorrect: false,
+        score: 0.8,
+        transcript: "How much is the tent?",
+        words: [],
+        wordsToPractice: [],
+      },
+      status: "graded",
+    });
+
+    await sayIt();
+    await page.getByRole("button", { name: /^Continue/u }).click();
+    await page.getByRole("button", { name: /^Continue/u }).click();
+
+    await expect.element(page.getByText("Again", { exact: true })).toBeVisible();
+    await expect.element(page.getByRole("heading", { name: "Quanto é o aluguel?" })).toBeVisible();
+
+    const bank = page.getByRole("group", { name: "Word bank" });
+
+    await expect.element(bank.getByRole("button", { name: /^rent/iu })).toBeVisible();
   });
 
   it("has a learner who can't talk build the line from its tiles", async () => {

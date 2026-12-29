@@ -141,7 +141,7 @@ describe("language lesson screens", () => {
     expect(spare.element()).not.toBe(second);
   });
 
-  it("builds sentences from the word bank, fixes a blank once and writes a sentence", async () => {
+  it("builds sentences from the word bank, fixes a blank that comes back at the end and writes a sentence", async () => {
     const writing = teachingStep("typedAnswer");
 
     const lesson = buildLesson(
@@ -225,6 +225,11 @@ describe("language lesson screens", () => {
     await expect.element(page.getByRole("heading", { name: "Summary" })).toBeVisible();
 
     await page.getByRole("button", { name: /^Continue/u }).click();
+
+    await expect.element(page.getByText("Again", { exact: true })).toBeVisible();
+
+    await pickWords(["cloud"]);
+    await checkRightAndContinue();
 
     await expect.element(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
   });

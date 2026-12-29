@@ -194,8 +194,14 @@ export function LessonPracticeStep(props: Props) {
   const graded = getPracticeResult(props);
 
   const initial = useMemo(
-    () => createInitialState({ hasMap: false, id: lesson.lessonId, steps: [step] }),
-    [lesson.lessonId, step],
+    () =>
+      createInitialState({
+        hasMap: false,
+        id: lesson.lessonId,
+        steps: [step],
+        targetLanguage: lesson.targetLanguage,
+      }),
+    [lesson.lessonId, lesson.targetLanguage, step],
   );
 
   const state: LessonPlayerState = {

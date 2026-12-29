@@ -1,10 +1,10 @@
 import "server-only";
 import {
+  type Attempt,
   type LearningEvent,
   type TransactionClient,
   asc,
   db,
-  desc,
   eq,
   foundRow,
   sql,
@@ -16,14 +16,34 @@ import { getUserProgressCacheTag } from "../../cache/tags";
 import { findSavedAttempt, getAnswerAttemptId } from "../../learner/_utils/answer-once";
 import { unchanged, writeLearnerChange } from "../../learner/_utils/write-learner-change";
 import { ANSWERED_IN_PLACE } from "../../mistakes/practice-answer";
+import { awaitsReturn } from "../lesson-run";
 import { loadProgressRuns, lockOpenRun } from "./lesson-runs";
 import { type PracticeAnswer, practiceAnswers } from "./practice-answers";
+import { toScreenTry } from "./screen-try";
 import { readDeferredStepIds } from "./unchecked-answers";
 
 /** Misses on the first answer, a self-correction and the end-of-lesson retry; a right answer after them still counts. */
-export const MAX_MISSES_PER_SCREEN = 3;
+const MAX_MISSES_PER_SCREEN = 3;
 
-/** Leave out `isCorrect` before grading: only a right answer closes the screen then. */
+/**
+ * The answer that settled a screen, from its answers, oldest first: a right one, or its last miss.
+ * Tiles put right in place still leave the screen its return at the end. Leave out `isCorrect`
+ * before grading: only a right answer closes the screen then.
+ */
+export function findSettlingAnswer(
+  answers: readonly Pick<Attempt, "answer" | "id" | "isCorrect">[],
+  isCorrect?: boolean,
+): string | null {
+  const right = answers.find((answer) => answer.isCorrect);
+
+  if (right) {
+    return awaitsReturn(answers.map((answer) => toScreenTry(answer))) ? null : right.id;
+  }
+
+  const missedEnough = isCorrect === false && answers.length >= MAX_MISSES_PER_SCREEN;
+  return missedEnough ? (answers.at(-1)?.id ?? null) : null;
+}
+
 export async function findClosingAnswer({
   attemptId,
   client = db,
@@ -53,9 +73,8 @@ export async function findClosingAnswer({
   const since = runs[0]?.startedAt ?? until;
 
   const answers = await client.query.attempts.findMany({
-    columns: { id: true, isCorrect: true },
-    limit: MAX_MISSES_PER_SCREEN,
-    orderBy: (row) => [desc(row.isCorrect), desc(row.answeredAt), desc(row.id)],
+    columns: { answer: true, id: true, isCorrect: true },
+    orderBy: (row) => [asc(row.answeredAt), asc(row.id)],
     where: {
       ...ANSWERED_IN_PLACE,
       answeredAt: { gte: since },
@@ -65,15 +84,7 @@ export async function findClosingAnswer({
     },
   });
 
-  const right = answers.find((answer) => answer.isCorrect);
-
-  if (right) {
-    return right.id;
-  }
-
-  const missedEnough = isCorrect === false && answers.length >= MAX_MISSES_PER_SCREEN;
-
-  return missedEnough ? (answers[0]?.id ?? null) : null;
+  return findSettlingAnswer(answers, isCorrect);
 }
 
 /** A guest's answers keep their ids once they sign up; an answer sent without a key is a new attempt. */

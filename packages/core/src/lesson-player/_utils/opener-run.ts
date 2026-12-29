@@ -1,8 +1,8 @@
 import "server-only";
-import { type LearningEvent, type TransactionClient, db, jsonAt } from "@zoonk/db";
+import { type LearningEvent, type TransactionClient, asc, db, jsonAt } from "@zoonk/db";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
 import { BROUGHT_BACK_BY } from "../../mistakes/practice-answer";
-import { MAX_MISSES_PER_SCREEN } from "./answer-recording";
+import { findSettlingAnswer } from "./answer-recording";
 import { findOpenedRun, hasFinishedLesson } from "./lesson-runs";
 
 export type OpenedRun = { lessonId: string; run: LearningEvent };
@@ -66,7 +66,8 @@ export async function findClosingOpenerAnswer({
   userId: string;
 }): Promise<string | null> {
   const answers = await client.query.attempts.findMany({
-    columns: { id: true, isCorrect: true },
+    columns: { answer: true, id: true, isCorrect: true },
+    orderBy: (row) => [asc(row.answeredAt), asc(row.id)],
     where: {
       RAW: (row) => jsonAt(row.answer, [BROUGHT_BACK_BY]).eq(lessonId),
       answeredAt: { gte: run.startedAt },
@@ -75,8 +76,5 @@ export async function findClosingOpenerAnswer({
     },
   });
 
-  const right = answers.find((answer) => answer.isCorrect);
-  const last = answers.length >= MAX_MISSES_PER_SCREEN ? answers.at(-1) : undefined;
-
-  return (right ?? last)?.id ?? null;
+  return findSettlingAnswer(answers, false);
 }
