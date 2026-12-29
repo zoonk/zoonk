@@ -238,6 +238,38 @@ describe("current user", () => {
       await expect(getUsernameAvailability(minor.username)).resolves.toMatchObject({
         isAvailable: true,
       });
+
+      const kept = await db.query.users.findFirst({ where: { id: owner.id } }).then(foundRow);
+      await db.delete(tables.users).where(eq(tables.users.id, owner.id));
+
+      await expect(getUsernameAvailability(kept.username ?? "")).resolves.toMatchObject({
+        isAvailable: true,
+      });
+    });
+
+    it("goes back to everyone once they left three others after it", async () => {
+      const owner = await personFixture({ profile: { publishedAt: null } });
+      const names = ["one", "two", "three", "four"].map((word) => newName(word));
+      await signIn(owner);
+
+      for (const username of names) {
+        // oxlint-disable-next-line no-await-in-loop -- One rename after the other, as a person would.
+        await updateCurrentUser({ input: { username } });
+      }
+
+      await signIn(await userFixture());
+
+      await expect(getUsernameAvailability(owner.username)).resolves.toMatchObject({
+        isAvailable: true,
+      });
+
+      const [first = ""] = names;
+
+      await expect(getUsernameAvailability(first)).resolves.toMatchObject({ isAvailable: false });
+
+      await db.delete(tables.users).where(eq(tables.users.id, owner.id));
+
+      await expect(getUsernameAvailability(first)).resolves.toMatchObject({ isAvailable: true });
     });
 
     it("stays theirs once their page was public, after they rename, hide it or close the account", async () => {

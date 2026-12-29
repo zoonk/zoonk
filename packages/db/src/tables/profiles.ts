@@ -327,8 +327,8 @@ export const interests = pgTable(
 export type Interest = typeof interests.$inferSelect;
 
 /**
- * Names an account had and let go, which only that account may take again. A trigger on `users` keeps
- * them when a name changes or an account closes, and refuses them to anyone else.
+ * The last names an account left, which only that account may take again. Triggers on `users` keep
+ * them when a name changes or an account closes, and refuse them to anyone else.
  */
 export const pastUsernames = pgTable(
   "past_usernames",

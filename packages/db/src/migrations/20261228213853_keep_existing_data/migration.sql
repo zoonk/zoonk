@@ -584,7 +584,7 @@ $$;
 CREATE TRIGGER keep_mock_reserve BEFORE INSERT ON items FOR EACH ROW EXECUTE FUNCTION keep_mock_reserve();
 CREATE TRIGGER keep_mock_reserve BEFORE INSERT ON item_sets FOR EACH ROW EXECUTE FUNCTION keep_mock_reserve();
 
--- Check after the unique key settles so a name released by a concurrent write is already reserved.
+-- An account keeps the last three names it left, so old links and printed codes still open its page.
 CREATE FUNCTION keep_past_username() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
   IF TG_OP <> 'DELETE' AND NEW.username IS NOT NULL THEN
@@ -599,25 +599,31 @@ BEGIN
     DELETE FROM past_usernames WHERE username = NEW.username;
   END IF;
 
-  IF OLD.username IS NOT NULL AND (
-    TG_OP = 'DELETE'
-    OR (
-      TG_OP = 'UPDATE'
-      AND NEW.username IS DISTINCT FROM OLD.username
-      AND EXISTS (
-        SELECT 1 FROM profiles page
-        WHERE page.user_id = OLD.id
-          AND (page.published_at IS NOT NULL OR page.adult_on <= (now() AT TIME ZONE 'UTC')::date)
-      )
+  IF OLD.username IS NOT NULL
+    AND (TG_OP = 'DELETE' OR NEW.username IS DISTINCT FROM OLD.username)
+    AND EXISTS (
+      SELECT 1 FROM profiles page
+      WHERE page.user_id = OLD.id
+        AND (page.published_at IS NOT NULL OR page.adult_on <= (now() AT TIME ZONE 'UTC')::date)
     )
-  ) THEN
-    INSERT INTO past_usernames (username, user_id)
-    VALUES (OLD.username, CASE WHEN TG_OP = 'UPDATE' THEN NEW.id END)
-    ON CONFLICT (username) DO UPDATE SET user_id = EXCLUDED.user_id;
+  THEN
+    INSERT INTO past_usernames (username, user_id) VALUES (OLD.username, OLD.id)
+    ON CONFLICT (username) DO UPDATE SET created_at = EXCLUDED.created_at, user_id = EXCLUDED.user_id;
+
+    DELETE FROM past_usernames WHERE username IN (
+      SELECT left_name.username FROM past_usernames left_name
+      WHERE left_name.user_id = OLD.id
+      ORDER BY left_name.created_at DESC, left_name.username
+      OFFSET 3
+    );
   END IF;
 
-  RETURN NULL;
+  RETURN OLD;
 END;
 $$;
-CREATE TRIGGER keep_past_username AFTER INSERT OR DELETE OR UPDATE OF username ON users
+-- After the unique key settles, so a name released by a concurrent write is already reserved.
+CREATE TRIGGER keep_past_username AFTER INSERT OR UPDATE OF username ON users
+FOR EACH ROW EXECUTE FUNCTION keep_past_username();
+-- Before the account's profile goes with it, which says whether anybody could have met the name.
+CREATE TRIGGER keep_closed_username BEFORE DELETE ON users
 FOR EACH ROW EXECUTE FUNCTION keep_past_username();
