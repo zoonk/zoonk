@@ -24,6 +24,7 @@ import {
   type PlayableWordHints,
   type TeachingStepKind,
 } from "../playable-lesson";
+import { withLinesFromMemory } from "./lines-met";
 import { reportUnplayableStep } from "./report-unplayable-step";
 import { getScreenPictures } from "./screen-pictures";
 import { type CitedRow, getStepCitation, markExplanationsNotInMaterial } from "./step-citation";
@@ -287,12 +288,15 @@ function toExerciseSteps({
   );
 }
 
-function toListeningFallbacks({
+/** Each spoken screen's sentence as another exercise on it: heard, or built from tiles. */
+function toSpokenFallbacks({
+  kind,
   languages,
   resources,
   rows,
   sameLanguage,
 }: {
+  kind: "listening" | "reading";
   languages: LessonLanguages;
   resources: LessonPairResources;
   rows: PlayableStepRow[];
@@ -303,17 +307,8 @@ function toListeningFallbacks({
 
     return row.kind === "spokenAnswer" &&
       sentence &&
-      !showsOwnAnswer({ kind: "listening", sameLanguage, sentence, word: null })
-      ? [
-          {
-            content: {},
-            id: row.id,
-            kind: "listening" as const,
-            position: row.position,
-            sentence,
-            word: null,
-          },
-        ]
+      !showsOwnAnswer({ kind, sameLanguage, sentence, word: null })
+      ? [{ content: {}, id: row.id, kind, position: row.position, sentence, word: null }]
       : [];
   });
 
@@ -334,7 +329,8 @@ export function toPlayableSteps({
   sameLanguage: boolean;
 }): PlayableLibraryStep[] {
   const exercises = toExerciseSteps({ languages, resources, rows, sameLanguage });
-  const listening = toListeningFallbacks({ languages, resources, rows, sameLanguage });
+  const spoken = { languages, resources, rows, sameLanguage };
+  const listening = toSpokenFallbacks({ ...spoken, kind: "listening" });
 
   const steps = rows.flatMap((row) => {
     const step = isTeachingKind(row.kind)
@@ -344,5 +340,11 @@ export function toPlayableSteps({
     return step ? [step] : [];
   });
 
-  return markExplanationsNotInMaterial({ rows, steps });
+  return markExplanationsNotInMaterial({
+    rows,
+    steps: withLinesFromMemory({
+      building: toSpokenFallbacks({ ...spoken, kind: "reading" }),
+      steps,
+    }),
+  });
 }

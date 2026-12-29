@@ -82,6 +82,14 @@ export const spokenAnswerFieldsSchema = z
     skillId: uuidSchema().optional(),
     studySessionId: uuidSchema().optional().meta({ description: "Today's study session, if any" }),
     timeZone: answerTimeZoneSchema,
+    usedHelp: z
+      .enum(["true", "false"])
+      .transform((value) => value === "true")
+      .optional()
+      .meta({
+        description:
+          "Whether the learner uncovered the line of a screen that asks for it from memory (`fromMemory`) before saying it",
+      }),
   })
   .strict()
   .refine((fields) => !(fields.mistakeId || fields.blockId) || Boolean(fields.attemptId), {

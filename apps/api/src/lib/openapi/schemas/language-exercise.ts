@@ -2,7 +2,7 @@ import { exerciseContentWith } from "@zoonk/core/player/contracts/exercise-conte
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 
-const wordBankOptionSchema = z.object({
+export const wordBankOptionSchema = z.object({
   audioUrl: z.string().nullable(),
   romanization: z.string().nullable(),
   tileWord: z

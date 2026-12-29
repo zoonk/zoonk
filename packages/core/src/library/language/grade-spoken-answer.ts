@@ -163,6 +163,7 @@ export async function gradeSpokenAnswer({
       status: "heard" as const,
       studySessionId,
       timeZone: getAnswerTimeZone({ goal: null, timeZone: fields.timeZone }),
+      ...(fields.usedHelp && { usedHelp: true }),
     };
   };
 
@@ -229,6 +230,7 @@ const heardRecordingSchema = z.object({
   recording: gradedRecordingSchema,
   studySessionId: z.string().nullable(),
   timeZone: z.string(),
+  usedHelp: z.boolean().optional(),
 });
 
 function trackTipShown({
@@ -268,6 +270,7 @@ async function countOrHold({
   step,
   studySessionId,
   timeZone,
+  usedHelp,
   userId,
 }: z.infer<typeof heardRecordingSchema> & { step: SpokenStep; userId: string }): Promise<
   Extract<GradeSpokenAnswerResult, { status: "graded" }>
@@ -291,6 +294,7 @@ async function countOrHold({
     step,
     studySessionId,
     timeZone,
+    usedHelp,
     userId,
   });
 
