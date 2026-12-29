@@ -59,7 +59,15 @@ async function listUnitSkills({
     .map(({ skillId }) => skillId);
 }
 
-const pickedSchema = z.object({ given: z.object({ selectedIndex: z.int() }) });
+const pickedSchema = z.union([
+  z
+    .object({ given: z.object({ selectedIndex: z.int() }) })
+    .transform(({ given }) => given.selectedIndex),
+  // A lesson's screens say what kind of answer they take.
+  z
+    .object({ given: z.object({ kind: z.string() }), picked: z.string() })
+    .transform(({ picked }) => picked),
+]);
 
 async function listLatestAnswers({
   assignmentIds,
@@ -106,7 +114,7 @@ async function listLatestAnswers({
 
   return rows.map(({ answer, ...row }) => ({
     ...row,
-    picked: pickedSchema.safeParse(answer).data?.given.selectedIndex ?? null,
+    picked: pickedSchema.safeParse(answer).data ?? null,
   }));
 }
 

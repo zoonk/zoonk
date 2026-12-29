@@ -28,7 +28,7 @@ export async function readGivenChoice({
       ({ id }) => id === questionKey,
     );
 
-    const text = asked?.options[picked];
+    const text = typeof picked === "string" ? picked : asked?.options[picked];
     return asked && text ? { misconception: null, picked: text, question: asked.question } : null;
   }
 
@@ -44,7 +44,7 @@ export async function readGivenChoice({
     return null;
   }
 
-  const option = question.content.options[picked];
+  const option = typeof picked === "number" ? question.content.options[picked] : undefined;
 
   return option
     ? {

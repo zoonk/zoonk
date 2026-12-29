@@ -3,8 +3,11 @@ export type LatestAnswer = {
   assignmentId: string;
   isRight: boolean;
   personId: string;
-  /** The choice they made, by its place in the question as it was given. Null for any other kind of answer. */
-  picked: number | null;
+  /**
+   * The choice they made: by its place in the question as it was given, or in a lesson by its words. Null for
+   * any other kind of answer.
+   */
+  picked: number | string | null;
   questionKey: string;
   skillId: string;
 };
@@ -13,7 +16,7 @@ export type StuckGroup = {
   /** The newest answer it comes from. */
   answeredAt: Date;
   /** Set when they all made the same wrong choice. */
-  choice: { assignmentId: string; picked: number; questionKey: string } | null;
+  choice: { assignmentId: string; picked: number | string; questionKey: string } | null;
   personIds: string[];
   skillId: string;
 };

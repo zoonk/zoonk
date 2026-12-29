@@ -40,20 +40,20 @@ const runs = explanationStep({
   title: "The program runs",
 });
 
+const showProgram = (beat: number) => (
+  <LessonScreenView beat={beat} lesson={buildLesson([runs])} linkComponent={PreviewLink} />
+);
+
 const why = () => page.getByText("The quotes only say");
 
 describe(LessonScreenView, () => {
   it("runs a program when whoever shows it says so, and says why on the screen", async () => {
-    const show = (beat: number) => (
-      <LessonScreenView beat={beat} lesson={buildLesson([runs])} linkComponent={PreviewLink} />
-    );
-
-    const { rerender } = render(show(0));
+    const { rerender } = render(showProgram(0));
 
     await expect.element(page.getByText("Watch what the screen shows.")).toBeVisible();
     await expect.element(why()).not.toBeInTheDocument();
 
-    rerender(show(1));
+    rerender(showProgram(1));
 
     await expect.element(why()).toBeVisible();
     await expect.element(page.getByText("It showed Bom dia")).toBeVisible();
