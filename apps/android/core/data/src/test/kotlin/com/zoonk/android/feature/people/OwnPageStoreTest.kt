@@ -19,6 +19,8 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -107,6 +109,24 @@ class OwnPageStoreTest {
             assertEquals(listOf("One"), api.lines)
             assertEquals(emptyList<Any>(), store.edits.value)
             reading.cancel()
+        }
+
+    @Test
+    fun waitingForWhatIsOnItsWaySaysWhetherAllOfItSavedOneMadeMeanwhileToo() =
+        runTest(dispatcher) {
+            assertTrue(store.untilSaved())
+            launch { store.change(line("One"), showing("One")) }
+            val all = async { store.untilSaved() }
+            advanceUntilIdle()
+            launch { store.change(line("Two"), showing("Two")) }
+            advanceUntilIdle()
+
+            api.answer()
+            advanceUntilIdle()
+            assertFalse(all.isCompleted)
+            api.refuse(ApiException(ApiError.Network))
+            advanceUntilIdle()
+            assertFalse(all.await())
         }
 
     private val FakeOwnPageApi.lines get() = changes.map { (it as PageChange.Details).input.line }

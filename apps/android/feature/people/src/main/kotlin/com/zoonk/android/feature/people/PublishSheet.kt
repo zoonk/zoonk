@@ -191,7 +191,7 @@ private fun PublishStep(
                     },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = isAnswered,
-                    busy = pages.saving != null,
+                    busy = pages.isPublishing,
                     size = ButtonSize.Large,
                 ) { Text(stringResource(R.string.people_publish)) }
             }

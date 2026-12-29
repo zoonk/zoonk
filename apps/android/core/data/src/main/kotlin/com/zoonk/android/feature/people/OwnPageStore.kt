@@ -12,6 +12,7 @@ import com.zoonk.api.models.InterestSuggestion
 import com.zoonk.api.models.OwnPage
 import com.zoonk.api.models.OwnShare
 import com.zoonk.api.models.PageMission
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -71,7 +72,9 @@ class OwnPageStore(
     class Pending internal constructor(
         val edit: PageEdit,
         internal val session: AuthenticatedSession,
-    )
+    ) {
+        internal val isSaved = CompletableDeferred<Boolean>()
+    }
 
     private val pending = MutableStateFlow<List<Pending>>(emptyList())
 
@@ -93,13 +96,24 @@ class OwnPageStore(
             val held = edit?.let { Pending(it, session) }
             // What another account left behind never shows over this one's page.
             pending.update { edits -> edits.filter { it.session == session } + listOfNotNull(held) }
+            var outcome: PageOutcome = PageOutcome.Failed
             try {
-                turn.withLock { if (cache.session.current == session) write(change).pageOutcome() else PageOutcome.Failed }
+                turn.withLock { if (cache.session.current == session) outcome = write(change).pageOutcome() }
+                outcome
             } finally {
                 // The page saved with it already shows it, so nothing blinks between the two.
                 pending.update { edits -> edits.filter { it !== held } }
+                held?.isSaved?.complete(outcome == PageOutcome.Saved)
             }
         }
+
+    /** Waits for every change shown before it's saved, one made meanwhile too. False when any of them didn't save. */
+    suspend fun untilSaved(): Boolean {
+        while (true) {
+            val held = pending.value.ifEmpty { return true }
+            if (!held.map { it.isSaved.await() }.all { it }) return false
+        }
+    }
 
     private suspend fun write(change: PageChange): PageWrite =
         cache.mutate(

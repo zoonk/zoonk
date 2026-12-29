@@ -9,6 +9,7 @@ import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.GenerationEvent
 import com.zoonk.android.data.GenerationSource
 import com.zoonk.android.data.MainDispatcherRule
+import com.zoonk.api.models.OwnPage
 import com.zoonk.api.models.PageDetailsInput
 import com.zoonk.api.models.PageInterestInput
 import kotlinx.coroutines.CoroutineScope
@@ -19,6 +20,9 @@ import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.util.UUID
@@ -48,6 +52,66 @@ class OwnPageViewModelTest {
         row: String,
         isOn: Boolean = false,
     ) = pages.change(PageChange.Details(PageDetailsInput(isSearchable = isOn)), edit = { it.copy(isSearchable = isOn) }, row = row)
+
+    private fun publish() = pages.publish(birthYear = null, birthMonth = null, language = "en")
+
+    private val published get() = api.changes.count { it is PageChange.Publish }
+
+    @Test
+    fun publishWaitsForASwitchAndGoesNowhereWhenItDidNotSave() =
+        runTest(dispatcher) {
+            pages.open(PageSheet.Publish)
+            switch(PageRow.SEARCH)
+            publish()
+            runCurrent()
+            assertTrue(pages.isPublishing)
+            assertEquals(0, published)
+
+            api.refuse(ApiException(ApiError.Network))
+            runCurrent()
+            assertEquals(0, published)
+            assertFalse(pages.isPublishing)
+            assertEquals(mapOf(PageRow.SEARCH to PageOutcome.Failed), pages.rowProblems)
+            assertEquals(PageSheet.Publish, pages.sheet)
+
+            publish()
+            runCurrent()
+            api.answer()
+            runCurrent()
+            assertEquals(1, published)
+            assertEquals(PageSheet.Share, pages.sheet)
+        }
+
+    @Test
+    fun publishGoesOnOnceTheSwitchSaved() =
+        runTest(dispatcher) {
+            pages.open(PageSheet.Publish)
+            switch(PageRow.SEARCH)
+            publish()
+            runCurrent()
+            api.answer()
+            runCurrent()
+            assertEquals(1, published)
+            api.answer()
+            runCurrent()
+            assertEquals(OwnPage.State.PUBLIC, api.page.state)
+            assertFalse(api.page.isSearchable)
+        }
+
+    @Test
+    fun closingTheSheetWhilePublishWaitsPublishesNothing() =
+        runTest(dispatcher) {
+            pages.open(PageSheet.Publish)
+            switch(PageRow.SEARCH)
+            publish()
+            runCurrent()
+            pages.close()
+            api.answer()
+            runCurrent()
+            assertNull(pages.sheet)
+            assertEquals(0, published)
+            assertFalse(pages.isPublishing)
+        }
 
     @Test
     fun aFailureStaysOnItsRowWhileAnotherSavesAndGoesOnceItsOwnDoes() =

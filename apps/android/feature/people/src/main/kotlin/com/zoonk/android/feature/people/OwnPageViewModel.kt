@@ -23,6 +23,7 @@ import com.zoonk.api.models.OwnPage
 import com.zoonk.api.models.PageDetailsInput
 import com.zoonk.api.models.PagePublicationInput
 import com.zoonk.api.models.PageVisibilityInput
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
@@ -77,6 +78,12 @@ internal class OwnPageViewModel(
     var saving by mutableStateOf<PageWork?>(null)
         private set
 
+    /** Publish was pressed, and what they switched just before is still on its way. */
+    private var isWaitingToPublish by mutableStateOf(false)
+    private var publishing: Job? = null
+
+    val isPublishing get() = isWaitingToPublish || saving != null
+
     /** What was chosen on this visit. Whoever comes back later sees only that it's being read. */
     var cvName by mutableStateOf<String?>(null)
         private set
@@ -100,6 +107,7 @@ internal class OwnPageViewModel(
     /** A save on its way keeps its sheet: what they typed is only there. */
     fun close() {
         if (saving != null) return
+        stopWaiting()
         show(null)
     }
 
@@ -108,7 +116,14 @@ internal class OwnPageViewModel(
         opened = sheet?.let { Json.encodeToString(PageSheet.serializer(), it) }
     }
 
+    private fun stopWaiting() {
+        if (!isWaitingToPublish) return
+        publishing?.cancel()
+        isWaitingToPublish = false
+    }
+
     private fun leave() {
+        stopWaiting()
         problem = null
         rowProblems = emptyMap()
     }
@@ -217,30 +232,38 @@ internal class OwnPageViewModel(
         row = PageRow.PLACE,
     )
 
-    /** Goes public, or says what's in the way: the fields of a line or a contact, or the row. */
+    /**
+     * Goes public once every switch pressed before it saved, or says what's in the way: the fields of a line or a contact, or
+     * the row. One that didn't save is on again, so nothing goes public until they press again.
+     */
     fun publish(
         birthYear: Int?,
         birthMonth: Int?,
         language: String,
     ) {
-        if (saving != null) return
+        if (isPublishing) return
         val started = visit.number
-        saving = PageWork.Save
+        isWaitingToPublish = true
         problem = null
-        viewModelScope.launch {
-            val input =
-                PagePublicationInput(
-                    language = PagePublicationInput.Language.entries.find { it.value == language } ?: PagePublicationInput.Language.EN,
-                    birthMonth = birthMonth?.toLong(),
-                    birthYear = birthYear?.toLong(),
-                )
-            val outcome = store.change(PageChange.Publish(input))
-            saving = null
-            when {
-                started == visit.number -> published(outcome)
-                outcome == PageOutcome.Saved -> show(null)
+        publishing =
+            viewModelScope.launch {
+                val areSaved = store.untilSaved()
+                isWaitingToPublish = false
+                if (!areSaved) return@launch
+                saving = PageWork.Save
+                val input =
+                    PagePublicationInput(
+                        language = PagePublicationInput.Language.entries.find { it.value == language } ?: PagePublicationInput.Language.EN,
+                        birthMonth = birthMonth?.toLong(),
+                        birthYear = birthYear?.toLong(),
+                    )
+                val outcome = store.change(PageChange.Publish(input))
+                saving = null
+                when {
+                    started == visit.number -> published(outcome)
+                    outcome == PageOutcome.Saved -> show(null)
+                }
             }
-        }
     }
 
     private fun published(outcome: PageOutcome) {
