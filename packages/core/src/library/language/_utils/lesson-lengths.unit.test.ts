@@ -1,7 +1,7 @@
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import { describe, expect, it } from "vitest";
 import { languageLessonDraft } from "../_test-utils/language-lesson-draft";
-import { listHardToSayProblems } from "./lesson-lengths";
+import { listHardToSayProblems, listTheirLongLineProblems } from "./lesson-lengths";
 
 const EMPTY: LanguageLessonContent = {
   ...languageLessonDraft(),
@@ -39,6 +39,14 @@ describe(listHardToSayProblems, () => {
         romanization: "mōichido onegaishimasu",
         word: "もういちど おねがいします",
       }),
+    ).toStrictEqual([expect.stringContaining("takes 12 beats")]);
+
+    expect(
+      hardToTeach({
+        inputs: { ...inputs, firstLesson: null },
+        romanization: "mōichido onegaishimasu",
+        word: "もういちど おねがいします",
+      }),
     ).toStrictEqual([]);
 
     expect(
@@ -73,5 +81,43 @@ describe(listHardToSayProblems, () => {
 
     expect(problems({})).toStrictEqual([]);
     expect(problems({ earlyChapter: true, level: "B1" })).toStrictEqual([]);
+  });
+});
+
+function theirLine({ inputs, ...them }: { inputs: object; romanization?: string; text: string }) {
+  const turn = {
+    cue: "Despeça-se.",
+    reply: SENTENCE!,
+    them: { romanization: null, translation: "Preciso ir", ...them },
+  };
+
+  return listTheirLongLineProblems({
+    content: { ...EMPTY, conversation: { partner: "Vizinho", turns: [turn] } },
+    inputs: { ...THIRD, chapterWords: ["さようなら", "Auf Wiedersehen"], ...inputs },
+  });
+}
+
+describe(listTheirLongLineProblems, () => {
+  it("keeps what a newcomer hears as short as what they say", () => {
+    const inputs = { targetLanguage: "ja" };
+    const long = [expect.stringContaining("too much for a newcomer")];
+
+    expect(
+      theirLine({
+        inputs,
+        romanization: "sorosoro shitsurei shimasu. sayōnara",
+        text: "そろそろ しつれい します。 さようなら",
+      }),
+    ).toStrictEqual(long);
+
+    expect(
+      theirLine({
+        inputs,
+        romanization: "shitsureishimasu. sayōnara",
+        text: "しつれいします。 さようなら",
+      }),
+    ).toStrictEqual([]);
+
+    expect(theirLine({ inputs: {}, text: "Ich muss los. Auf Wiedersehen" })).toStrictEqual([]);
   });
 });

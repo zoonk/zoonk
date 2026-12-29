@@ -47,9 +47,10 @@ const OPENING_LINE = { said: 5, tiles: 5 };
 /**
  * How much a beginner says in one go, in syllables, since a tile can hold one or seven. In lessons
  * walked end to end, the lines that stayed easy took at most 11. The hard ones took more, or had a
- * word past 5.
+ * word past 5. A phrase learned in the first lessons past 7 was the hardest thing in them, and so
+ * was one past 6 that only the other person says.
  */
-const MAX_SYLLABLES = { earlyLine: 11, line: 14, phrase: 9, word: 5 };
+const MAX_SYLLABLES = { earlyLine: 11, firstPhrase: 7, line: 14, phrase: 9, untaught: 6, word: 5 };
 
 /** Japanese counts in beats, shorter than syllables: "konnichiwa" is five. */
 const BEATS_PER_SYLLABLE = 1.5;
@@ -58,18 +59,23 @@ const BEATS_PER_SYLLABLE = 1.5;
 const MAX_MEANING_TILES = 7;
 
 /**
- * A newcomer reads every word the other person says, so a course's first chapters keep each turn to
- * a line they can take in, whatever it takes to end the chat.
+ * A newcomer reads and hears every word the other person says, so a course's first chapters keep
+ * each turn as short as a line of their own, whatever it takes to end the chat.
  */
 const MAX_THEIR_WORDS = 6;
 
 const MAX_SCREENS = 17;
 
-/** The most a learner says in one line, one phrase taught and one word, in `unit`. */
+/**
+ * The most a learner says in one line, one phrase taught and one word, in `unit`. Where the other
+ * person's turns are short too, a turn takes no more than a line, and a phrase nobody taught no more
+ * than `untaught`.
+ */
 export type SpokenLimits = {
   line: number;
   phrase: number;
   unit: "beats" | "syllables";
+  untaught: number;
   word: number;
 };
 
@@ -126,9 +132,11 @@ function readStage({
 
 function readSpokenLimits({
   early,
+  first,
   targetLanguage,
 }: {
   early: boolean;
+  first: boolean;
   targetLanguage: string;
 }): SpokenLimits {
   const inBeats = getBaseLanguage(targetLanguage) === "ja";
@@ -138,8 +146,9 @@ function readSpokenLimits({
 
   return {
     line: toUnit(early ? MAX_SYLLABLES.earlyLine : MAX_SYLLABLES.line),
-    phrase: toUnit(MAX_SYLLABLES.phrase),
+    phrase: toUnit(first ? MAX_SYLLABLES.firstPhrase : MAX_SYLLABLES.phrase),
     unit: inBeats ? "beats" : "syllables",
+    untaught: toUnit(MAX_SYLLABLES.untaught),
     word: toUnit(MAX_SYLLABLES.word),
   };
 }
@@ -155,7 +164,8 @@ export function readStageRules({
   const stage = readStage({ firstLesson, level });
   const lesson = firstLesson ?? FIRST_LESSONS;
   const picksWrongOptions = stage === "first" || stage === "basic";
-  const early = stage === "first" || (stage === "basic" && earlyChapter);
+  const first = stage === "first";
+  const early = first || (stage === "basic" && earlyChapter);
   const { said, tiles } = firstLesson === 1 ? OPENING_LINE : LINE_LENGTHS[stage];
 
   const romanize =
@@ -167,7 +177,7 @@ export function readStageRules({
     maxMeaningTiles: picksWrongOptions ? MAX_MEANING_TILES : null,
     maxSaidWords: said,
     maxScreens: MAX_SCREENS,
-    maxSpoken: picksWrongOptions ? readSpokenLimits({ early, targetLanguage }) : null,
+    maxSpoken: picksWrongOptions ? readSpokenLimits({ early, first, targetLanguage }) : null,
     maxTheirWords: early ? MAX_THEIR_WORDS : null,
     maxTiles: tiles,
     picksWrongOptions,
@@ -176,6 +186,6 @@ export function readStageRules({
     scene,
     stage,
     usesTiles: scene || stage !== "proficient",
-    writes: stage === "first" ? lesson >= FIRST_WRITING_LESSON && !typesNewScript : true,
+    writes: first ? lesson >= FIRST_WRITING_LESSON && !typesNewScript : true,
   };
 }

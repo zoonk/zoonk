@@ -27,7 +27,7 @@ Report only these in `issues`:
 {{/first}}
 {{#shortTurns}}
 
-A newcomer reads every word the other person says here, so the correct version you give for one of their turns has at most {{MAX_THEIR_WORDS}} words{{#first}}, with one short phrase nobody taught at most ("I have to go. Goodbye, Ana"){{/first}}.
+A newcomer has to catch every word the other person says here, so the correct version you give for one of their turns has at most {{MAX_THEIR_WORDS}} words and {{MAX_LINE_LENGTH}}{{#first}}, with one phrase nobody taught at most, of {{MAX_UNTAUGHT_LENGTH}} at most ("I have to go. Goodbye, Ana"){{/first}}.
 {{/shortTurns}}
 {{#proficient}}
 13. A blank that tests nothing. This learner speaks the language well, so a wrong option has to be a word they'd weigh: one that fits the blank by its grammar and is close to the answer in meaning or register. Report a blank whose wrong options fall at a glance ("medizinische" and "kulinarische" beside "indirekte" for a kind of criticism, or a word the grammar around the blank can't take). The fix names two or three to put there instead, each plainly wrong for what the sentence says, with the sentence changed when it has to rule them out.
