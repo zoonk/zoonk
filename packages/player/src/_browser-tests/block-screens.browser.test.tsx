@@ -160,6 +160,7 @@ describe("a block that plays its questions on lesson screens", () => {
     await recordTake();
 
     await expect.poll(() => record.mock.lastCall?.[0]).toMatchObject({ usedHelp: true });
+    await expect.element(page.getByText("We couldn’t hear any words. Try again.")).toBeVisible();
 
     await chooseScreenOption("I can’t talk now");
     await buildTheLine();
