@@ -154,6 +154,11 @@ const planSettingsSchema = z.object({
     .optional(),
   /** The newest first. Absent unless set, so plans nobody rearranged keep their inputs key. */
   chapterMoves: z.array(chapterMoveSchema).optional(),
+  /**
+   * When the learner last changed the order of their chapters, or took that back. Only a lesson
+   * opened since holds its place (`holdsPlace`). Absent like the moves.
+   */
+  chaptersMovedAt: z.iso.datetime().optional(),
   deepenings: z.array(planDeepeningSchema).optional(),
   difficultyBias: z.enum(DIFFICULTY_BIASES).default("standard"),
   easyRound: easyRoundSchema.optional(),

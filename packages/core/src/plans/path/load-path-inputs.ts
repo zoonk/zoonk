@@ -20,21 +20,27 @@ import { findPathBases, hasPossiblePathBases } from "../path/plan-bases";
 import { type PlanState } from "../path/plan-state";
 import { reopenWrittenTestOuts } from "../path/written-test-outs";
 import { type BuildPathInput } from "./build-path";
+import { holdsPlace } from "./chapter-moves";
 import { withLessonSubjects } from "./lesson-subject";
 import { type SameTitleLinks, listSameTitleLessons } from "./repeated-lessons";
 
-export async function loadStartedItemIds(
+/** The plan's items the learner has open, with when they opened each. */
+export async function loadStartedItems(
   client: TransactionClient,
   goalId: string,
-): Promise<string[]> {
+): Promise<ReadonlyMap<string, Date>> {
   const blocks = await client.query.studySessionBlocks.findMany({
-    columns: { id: true, payload: true },
+    columns: { id: true, payload: true, startedAt: true },
+    orderBy: { startedAt: "asc" },
     where: { session: { goalId }, startedAt: { isNotNull: true }, status: "active" },
   });
 
-  return [
-    ...new Set(blocks.flatMap((block) => readBlockPayload(block).planItemId ?? [])),
-  ].toSorted();
+  return new Map(
+    blocks.flatMap((block) => {
+      const { planItemId } = readBlockPayload(block);
+      return planItemId && block.startedAt ? [[planItemId, block.startedAt] as const] : [];
+    }),
+  );
 }
 
 async function loadHeldLessons({
@@ -164,9 +170,9 @@ export async function loadPathInputs({
 }) {
   const { goal } = context;
 
-  const [{ resolved }, startedItemIds, quickLessons] = await Promise.all([
+  const [{ resolved }, startedItems, quickLessons] = await Promise.all([
     known ?? loadExtraPlanGraph({ context, state, wording }),
-    loadStartedItemIds(client, goal.id),
+    loadStartedItems(client, goal.id),
     loadQuickBaseLessons({ goal, standIns: quickLessonStandIns, state }),
   ]);
 
@@ -278,8 +284,13 @@ export async function loadPathInputs({
     quickLessons,
     sameTitleLinks,
     settings,
-    startedItemIds: new Set(startedItemIds),
+    startedItemIds: new Set(startedItems.keys()),
     unitCallMinutes,
+    waitingItemIds: new Set(
+      [...startedItems].flatMap(([id, startedAt]) =>
+        holdsPlace({ settings, startedAt }) ? [] : [id],
+      ),
+    ),
   };
 
   return {
@@ -288,6 +299,6 @@ export async function loadPathInputs({
     fullGraph,
     input,
     reopenedItemIds,
-    startedItemIds,
+    startedItems,
   };
 }

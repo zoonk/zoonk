@@ -229,6 +229,7 @@ export function toBlockView({
     })),
     chapterId: payload.chapterId,
     checkpoint: toViewCheckpoint({ checkpoint: payload.checkpoint, goalKind }),
+    ...(payload.easyRoundId && { easier: true }),
     estimatedBrainPower: estimateBrainPower(getEstimateOutcome(block)),
     estimatedMinutes,
     fullReview: payload.fullReview,

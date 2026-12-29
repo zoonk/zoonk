@@ -38,10 +38,10 @@ async function loadReviewDay({ client, facts, goal }: Omit<NextContext, "now">) 
 type ReviewStop = NonNullable<Extract<GoalNext, { status: "study" }>["review"]>;
 
 /** The day's Review before it takes its place: `due` is one nobody started. */
-type DayReview = Pick<Parameters<typeof toReviewFields>[0], "block" | "key" | "questions"> & {
-  lessonDone: boolean;
-  status: "active" | "done" | "due";
-};
+type DayReview = Pick<
+  Parameters<typeof toReviewFields>[0],
+  "block" | "easier" | "key" | "questions"
+> & { lessonDone: boolean; status: "active" | "done" | "due" };
 
 /** Puts the day's Review among the block's stops. One that's due waits for the day's first lesson. */
 export function placeReview({
@@ -78,7 +78,7 @@ async function loadEasyRound({
   }
 
   const block = findEasyRoundBlock({ active: facts.active, round });
-  const fields = { key: getEasyRoundKey(round), lessonDone: true };
+  const fields = { easier: true, key: getEasyRoundKey(round), lessonDone: true };
 
   if (block) {
     const questions = getBlockItemIds(block.payload).length;
