@@ -199,7 +199,10 @@ class SkillTestStore(
     private val cache: AppCache,
 ) {
     val options =
-        cache.keyed<SkillTestQuery, SkillTestOptions>(Audience.SignedIn, setOf(DataDomain.OwnPage, DataDomain.UserSubscription)) { session, query ->
+        cache.keyed<SkillTestQuery, SkillTestOptions>(
+            Audience.SignedIn,
+            setOf(DataDomain.OwnPage, DataDomain.UserSubscription),
+        ) { session, query ->
             session?.let { api.options(it, query) }
         }
 

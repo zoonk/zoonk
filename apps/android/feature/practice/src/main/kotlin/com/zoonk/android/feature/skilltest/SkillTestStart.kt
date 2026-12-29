@@ -190,7 +190,15 @@ internal fun SkillTestStart(
                             profileSkillId = route.profileSkillId?.toUuidOrNull(),
                         )
                     route.run?.let { run -> LaunchedEffect(run) { start.follow(run, input) } }
-                    Ready(option, tests.access == SkillTestOptions.Access.OPEN, tests.passRules, moreTime, onMoreTime = { moreTime = it }, start, navigator) { start.start(input) }
+                    Ready(
+                        option,
+                        isOpen = tests.access == SkillTestOptions.Access.OPEN,
+                        tests.passRules,
+                        moreTime,
+                        onMoreTime = { moreTime = it },
+                        start,
+                        navigator,
+                    ) { start.start(input) }
                 }
             }
         }
