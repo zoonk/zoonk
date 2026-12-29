@@ -67,8 +67,11 @@ extension SkillOptions {
 }
 
 extension SkillOption {
+  /// The one with its clock running, or the one they didn't pass, which has what to learn first.
+  var sittingID: String? { openId ?? failedId }
+
   func route(replacing: String?) -> SkillTestRoute? {
-    if let openId { return .sitting(openId) }
+    if let sittingID { return .sitting(sittingID) }
     guard let choice = target.choice, let level = target.level else { return nil }
     return .start(choice, level: level, replacing: replacing)
   }

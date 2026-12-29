@@ -37,11 +37,20 @@ struct SkillTestOffer: View {
               .joinedFacts()
           ).foregroundStyle(.mutedForeground)
         }
-        if ready.isEmpty, let retry = options.options.compactMap(\.retryAt).first {
-          HStack(spacing: 16) {
-            DateLeaf(isoDate: PlanDate.today(retry))
-            Text("Your next try", tableName: "SkillTest")
-          }
+        if ready.isEmpty, let missed = options.options.first(where: { $0.retryAt != nil }),
+          let retry = missed.retryAt
+        {
+          Button {
+            guard let id = missed.failedId else { return }
+            dismiss()
+            router.open(.skillTest(.sitting(id)))
+          } label: {
+            HStack(spacing: 16) {
+              DateLeaf(isoDate: PlanDate.today(retry))
+              Text("Your next try", tableName: "SkillTest")
+              Spacer(minLength: 0)
+            }.disclosureChevron()
+          }.tint(.primary).listRowSeparator(.hidden)
         } else {
           ForEach(ready, id: \.target) { option in
             let card = card(option, ready: ready, options: options)
