@@ -139,6 +139,8 @@ type SeedConversationScenario = { chapter: string; level: string; content: JsonV
 export type SeedLanguageHistory = {
   levels: { skill: LanguageSkill; start: number; score: number }[];
   words: { text: string; day: Day }[];
+  /** Each word is due the day after its lesson, as words learned today are; else it has no schedule. */
+  schedulesWords?: true;
   scenarios: SeedConversationScenario[];
   conversations: {
     chapter: string;
