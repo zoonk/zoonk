@@ -159,7 +159,7 @@ Two or three phrases, in the exact form people say them out loud, taken from `ex
 Three words or fixed chunks the scene can't do without, in the exact form its lines use: "I'd like", "a croissant", "also". Three that work together, never a list of one kind (four colors, left and right), and never two that look alike. Don't spend one on a bare article or preposition; teach it inside a chunk ("with milk") or the tip.
 {{/basic}}
 {{#independent}}
-Three or four collocations and set phrases from the text: words native speakers put together that the learner, translating word by word, wouldn't ("make up your mind", "it turned out that"). The learner already says the basics of any situation (greetings, "my name is", numbers, "thank you") and knows its everyday nouns, so never teach those: teach what someone at `LEVEL` still needs there (in an interview's opening at B1, "Thanks for having me", "I've been working as", "walk you through"). Each is a whole phrase, with the verb or preposition that goes with it.
+Three or four collocations and set phrases from the text: words native speakers put together that the learner, translating word by word, wouldn't ("make up your mind", "it turned out that"). The learner already says the basics of any situation (greetings, "my name is", numbers, "thank you") and knows its everyday nouns, so never teach those: teach what someone at `LEVEL` still needs there (in an interview's opening at B1, "Thanks for having me", "I've been working as", "walk you through"). Each is a whole phrase, with the verb or preposition that goes with it, in the form the lines say it and never a dictionary's ("auf den Zug gewartet", not "auf den Zug warten").
 {{/independent}}
 {{#proficient}}
 Three or four items from the text an advanced speaker still gets wrong or avoids: idioms, near-synonyms that aren't interchangeable, and pairs that say one thing in two registers (what you'd tell a friend and what you'd write to a committee). A pair or two near-synonyms are separate items whose meanings say what tells them apart. Never teach a word of the topic just because it's long or rare.
@@ -314,7 +314,7 @@ One item in `moments`: a moment the learner will really be in, where they choose
 One fill-in-the-blank sentence on the tip, new and short, from the situation.
 {{/proficient}}
 {{#proficient}}
-Fresh sentences with a blank, none from the text: first one for each new item, in the order of `words`, whose blank takes that item in the form the sentence needs; then one on the tip.
+Fresh sentences with a blank, none from the text: first one for each new item, in the order of `words`, whose blank takes that item in the form the sentence needs; then one on the tip. For each, choose the wrong words first: what someone at `LEVEL` might really say in the answer's place and shouldn't, such as a near-synonym or the same thing in another register. Then write a sentence whose own words rule them out.
 {{/proficient}}
 
 - `question`: a short instruction in {{LEARNER_LANGUAGE}}, or `null` when the template is clear on its own. It calls what the learner picks a word or a phrase, never a "chunk", which is a teacher's word.
@@ -327,7 +327,7 @@ Fresh sentences with a blank, none from the text: first one for each new item, i
 - `alsoRight`: see Wrong options. The app offers the other forms the tip marks and the lesson's words, so list each that would also make a correct sentence.
 {{/picksWrongOptions}}
 {{^picksWrongOptions}}
-- `distractors`: 2 or 3 real words a learner would wrongly pick: {{#proficient}}other words, close in meaning or register, that this sentence rules out, and never the answer with another ending, since knowing which word fits is the point ("grundsätzlich" beside "ausnahmslos" and "letztlich", not beside "grundsätzlicher", nor beside "gestern", which nobody at this level would pick){{/proficient}}{{^proficient}}another form of the same word, or the wrong preposition{{/proficient}}. Each one is in a dictionary or a conjugation table, never an ending added to a word that takes none. Put each one in the blank and read the sentence: if it is correct in any reading (a passive, another tense, a different but valid meaning), replace it.
+- `distractors`: 2 or 3 real words a learner would wrongly pick: {{#proficient}}those wrong words. Each fits the blank by its grammar and is close in meaning, so only what the sentence says rules it out ("grundsätzlich" beside "ausnahmslos" and "letztlich", not beside "grundsätzlicher", nor beside "gestern", which nobody at this level would pick){{/proficient}}{{^proficient}}another form of the same word, or the wrong preposition{{/proficient}}. Each one is in a dictionary or a conjugation table, never an ending added to a word that takes none. Put each one in the blank and read the sentence: if it is correct in any reading (a passive, another tense, a different but valid meaning), replace it.
 {{/picksWrongOptions}}
 - `feedback`: one sentence in {{LEARNER_LANGUAGE}} on why the answer fits.
 
