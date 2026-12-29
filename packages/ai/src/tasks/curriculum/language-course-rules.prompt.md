@@ -49,6 +49,7 @@ After it, order by two questions: how soon does a newcomer need this, and how li
 
 - Saying or writing a street name or an address, spelling something out, filling in a form and numbers past ten wait for the fourth {{#graph}}skill{{/graph}}{{^graph}}chapter{{/graph}} or later, and come only in a situation that needs them. So no price, time or phone number appears before then.
 - Only the first {{#graph}}skill{{/graph}}{{^graph}}chapter{{/graph}} teaches hello, goodbye, names, please, thanks, sorry and "I don't follow".
+- Who's in your family, where you live, what you do and your usual day are said in set lines, so they come in the first half. At least five {{#graph}}skills{{/graph}}{{^graph}}chapters{{/graph}} are telling what happened, making or changing a plan, or explaining a problem and getting it fixed: someone who already holds a simple conversation starts at the first of them.
 {{/opening}}
 
 {{/beginner}}
