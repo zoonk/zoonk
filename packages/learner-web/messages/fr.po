@@ -1326,7 +1326,6 @@ msgstr "Explication rapide"
 
 #: src/home/home-page.tsx
 #: src/home/home-setup.tsx
-#: src/home/unfinished-goal-link.tsx
 #: src/lesson/wait-lesson-player.tsx
 #: src/onboarding/course-start-screen.tsx
 msgctxt "acrOoz"
@@ -1368,12 +1367,12 @@ msgctxt "o1VjoE"
 msgid "We couldn’t switch goals. Try again."
 msgstr "Impossible de changer d’objectif. Réessaie."
 
-#: src/home/unfinished-goal-notice.tsx
+#: src/home/unfinished-goal-row.tsx
 msgctxt "_pSoTA"
 msgid "A goal you started"
 msgstr "Un objectif que tu as commencé"
 
-#: src/home/unfinished-goal-notice.tsx
+#: src/home/unfinished-goal-row.tsx
 msgctxt "NEmX0O"
 msgid "You didn’t finish setting this up."
 msgstr "Tu n’as pas terminé de définir cet objectif."

@@ -9,7 +9,11 @@ import { StageLesson, StageLessons } from "../_components/stage-lessons";
 import { useStopTitle } from "../_components/stop-copy";
 import { LearnLink } from "../learn-link";
 import { getStopKind } from "../session/set-stops";
-import { type NextLevel, useNextLevelTitle } from "../session/story/story-next-level";
+import {
+  type NextLevel,
+  useNextLevelChip,
+  useNextLevelTitle,
+} from "../session/story/story-next-level";
 import { useSessionAction } from "../session/use-session-action";
 import { RelatedCourses } from "../stages/related-courses";
 import { usePathStageName } from "../stages/stage-name";
@@ -20,6 +24,7 @@ function NextLevelCover({ offer }: { offer: NextLevel }) {
   const t = useExtracted();
   const { actions } = useHome();
   const title = useNextLevelTitle();
+  const nextLevel = useNextLevelChip();
 
   const { failed, isPending, run } = useSessionAction({
     action: () => actions.acceptNextLevel(offer),
@@ -30,11 +35,12 @@ function NextLevelCover({ offer }: { offer: NextLevel }) {
       line={t({
         description:
           "Under the name of a plan's next level, which a learner who just finished the plan can go on to.",
-        message: "The next level starts where you finished.",
+        message: "Starts where you finished.",
       })}
       note={failed && <ChangeSaveError />}
       subject={{ kind: "goalEnd" }}
-      title={title(offer)}
+      // The heading over it already names the goal.
+      title={offer.kind === "level" ? nextLevel : title(offer)}
     >
       <EnterButton busy={isPending} onClick={run} size="lg">
         {t({

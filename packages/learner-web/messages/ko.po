@@ -1326,7 +1326,6 @@ msgstr "짧은 설명"
 
 #: src/home/home-page.tsx
 #: src/home/home-setup.tsx
-#: src/home/unfinished-goal-link.tsx
 #: src/lesson/wait-lesson-player.tsx
 #: src/onboarding/course-start-screen.tsx
 msgctxt "acrOoz"
@@ -1368,12 +1367,12 @@ msgctxt "o1VjoE"
 msgid "We couldn’t switch goals. Try again."
 msgstr "목표를 바꾸지 못했어요. 다시 시도해 보세요."
 
-#: src/home/unfinished-goal-notice.tsx
+#: src/home/unfinished-goal-row.tsx
 msgctxt "_pSoTA"
 msgid "A goal you started"
 msgstr "시작한 목표"
 
-#: src/home/unfinished-goal-notice.tsx
+#: src/home/unfinished-goal-row.tsx
 msgctxt "NEmX0O"
 msgid "You didn’t finish setting this up."
 msgstr "아직 목표 설정을 마치지 않았어요."

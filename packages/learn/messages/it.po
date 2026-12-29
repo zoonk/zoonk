@@ -4834,10 +4834,13 @@ msgid "Exam choice"
 msgstr "Scelta dell’esame"
 
 #. Under the name of a plan's next level, which a learner who just finished the plan can go on to.
+#. Under the offer of a plan's next level: it goes on from the plan just finished.
 #: src/home/home-finished.tsx
-msgctxt "PHUzlZ"
-msgid "The next level starts where you finished."
-msgstr ""
+#: src/session/story/story-next-level.tsx
+#: src/stages/study-next.tsx
+msgctxt "UdeKF9"
+msgid "Starts where you finished."
+msgstr "Si parte da dove sei arrivato."
 
 #. Button that starts the next level of a plan the learner just finished.
 #: src/home/home-finished.tsx
@@ -12156,13 +12159,6 @@ msgstr "Punta a {level}"
 msgctxt "XiEsMO"
 msgid "Related courses"
 msgstr "Corsi correlati"
-
-#. Under the offer of a plan's next level: it goes on from the plan just finished.
-#: src/session/story/story-next-level.tsx
-#: src/stages/study-next.tsx
-msgctxt "UdeKF9"
-msgid "Starts where you finished."
-msgstr "Si parte da dove sei arrivato."
 
 #: src/session/story/story-onboarding-mission.tsx
 msgctxt "w9K5wR"

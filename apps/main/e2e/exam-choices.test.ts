@@ -171,7 +171,7 @@ test("a choice on Learn leaves one Undo, which can be retried after a failed sav
     await page.setViewportSize({ height: 900, width: 1440 });
     await undo.click();
 
-    await expect(spanish).toBeVisible();
+    await expect(page.getByRole("button", { exact: true, name: "Choose" })).toBeVisible();
     await expect(notice).toBeFocused();
     await expect.poll(() => loadPicks(user.goalId)).toStrictEqual([]);
   });

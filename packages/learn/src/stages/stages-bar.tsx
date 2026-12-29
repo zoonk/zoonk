@@ -20,20 +20,31 @@ function StagesNumber({
 }) {
   const [open, setOpen] = useState(false);
 
+  const percent = (
+    <GoalPercent
+      className="text-sm"
+      progress={progress}
+      // On a small phone the ring gives its room to the goal's name.
+      ringClassName={
+        progress.level ? "@max-[23rem]/page-bar:hidden" : "@max-[22rem]/page-bar:hidden"
+      }
+    />
+  );
+
   if (!standing) {
-    return <GoalPercent className="text-sm" progress={progress} />;
+    return percent;
   }
 
   return (
     <>
       <button
         aria-haspopup="dialog"
-        className="hover:bg-muted/70 held-pressed:bg-muted focus-visible:ring-ring/50 -mx-2 flex h-11 shrink-0 items-center rounded-lg px-2 text-sm transition-colors outline-none focus-visible:ring-[3px]"
+        className="hover:bg-muted/70 held-pressed:bg-muted focus-visible:ring-ring/50 -mx-2 flex h-11 shrink-0 items-center rounded-lg px-2 transition-colors outline-none focus-visible:ring-[3px]"
         data-slot="stages-number"
         onClick={() => setOpen(true)}
         type="button"
       >
-        <GoalPercent progress={progress} />
+        {percent}
       </button>
       <StandingSheet
         levelTest={levelTest}

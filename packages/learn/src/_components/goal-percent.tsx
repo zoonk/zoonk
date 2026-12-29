@@ -10,9 +10,11 @@ import { GoalRing } from "./goal-ring";
 export function GoalPercent({
   className,
   progress: { level, value },
+  ringClassName,
 }: {
   className?: string;
   progress: GoalNumber;
+  ringClassName?: string;
 }) {
   const t = useExtracted();
   const percent = useFormatProgressShare()(value);
@@ -25,12 +27,7 @@ export function GoalPercent({
       )}
       data-slot="goal-percent"
     >
-      {/* In a small phone's page bar the ring gives its room to the goal's name. */}
-      <GoalRing
-        className={level ? "@max-[23rem]/page-bar:hidden" : "@max-[22rem]/page-bar:hidden"}
-        share={value}
-        size="key"
-      />
+      <GoalRing className={ringClassName} share={value} size="key" />
       <span aria-hidden="true">
         {level
           ? t({

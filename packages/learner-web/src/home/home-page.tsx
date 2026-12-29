@@ -38,7 +38,7 @@ import { LazyHomeClient, LazyReminderGoalNotice } from "./lazy-home-client";
 import { PrefetchStudyFrame } from "./prefetch-study-frame";
 import { type ReminderGoal } from "./reminder-goal-notice";
 import { readStageParam } from "./stage-param";
-import { type UnfinishedGoal, UnfinishedGoalNotice } from "./unfinished-goal-notice";
+import { type UnfinishedGoal, UnfinishedGoalRow } from "./unfinished-goal-row";
 import { nextLessonHref } from "./written-lesson-href";
 
 async function getPageName() {
@@ -97,9 +97,15 @@ async function loadOpenExplanation(): Promise<Explanation | null> {
   return explanation ? { id: explanation.id, title: explanation.title } : null;
 }
 
-async function UnfinishedGoalOffer({ goal }: { goal: Promise<UnfinishedGoal | null> }) {
+async function UnfinishedGoalOffer({
+  goal,
+  leads = false,
+}: {
+  goal: Promise<UnfinishedGoal | null>;
+  leads?: boolean;
+}) {
   const unfinished = await goal;
-  return unfinished && <UnfinishedGoalNotice goal={unfinished} />;
+  return unfinished && <UnfinishedGoalRow goal={unfinished} leads={leads} />;
 }
 
 /** The complete no-goal display can prefetch; starting a goal still claims its fresh limit. */
@@ -197,14 +203,12 @@ async function LearnContent({ searchParams }: Pick<RouteProps, "searchParams">) 
   const reminder = reminderGoal && <LazyReminderGoalNotice goal={reminderGoal} />;
 
   // The box would jump if the offer arrived above it later. Learn can stream it separately.
-  const offer = <UnfinishedGoalOffer goal={unfinishedGoal} />;
-  const unfinished = <Suspense>{offer}</Suspense>;
+  const offer = <UnfinishedGoalOffer goal={unfinishedGoal} leads />;
 
-  // With nothing to study, the card leads the page.
   const banner = (
     <>
       {reminder}
-      {unfinished}
+      <Suspense>{offer}</Suspense>
     </>
   );
 
@@ -253,7 +257,11 @@ async function LearnContent({ searchParams }: Pick<RouteProps, "searchParams">) 
           news={brandNews && <BrandNews brand={brandNews} />}
           key={learn.goal.id}
           readAt={result.readAt}
-          unfinishedGoal={unfinished}
+          unfinishedGoal={
+            <Suspense>
+              <UnfinishedGoalOffer goal={unfinishedGoal} />
+            </Suspense>
+          }
         />
       </Suspense>
       {lessonHref && <LessonPlayerPreload />}

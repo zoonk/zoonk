@@ -193,10 +193,10 @@ test.describe("Coming back", () => {
 
     await expect(page).toHaveURL(/\/learn$/u);
     await expect(box).toHaveValue("");
-    // The card starts their words with a capital.
+    // The row starts their words with a capital.
     await expect(offer.getByText(goal)).toBeVisible();
 
-    await offer.getByRole("link", { name: "Continue" }).click();
+    await offer.getByRole("link").click();
 
     await expect(page).toHaveURL(`/start?draft=${draft.id}`);
     await expect(page.getByRole("heading", { level: 1, name: "Quantum physics" })).toBeVisible();

@@ -25,6 +25,7 @@ import { SheetRow } from "../_components/sheet-row";
 import { StepStartRow } from "../_components/step-open-failed";
 import { useQuestionCount } from "../_components/stop-copy";
 import { useFocusOnRemovedControl } from "../_components/suggestion-focus";
+import { SuggestionRows } from "../_components/suggestion-presentation";
 import { WeekDaysSection } from "../_components/week-days-row";
 import { usePageVisit } from "../_utils/use-page-visit";
 import { useLearnRoutes } from "../learn-context";
@@ -213,8 +214,8 @@ function HomeDecision({ fallbackFocus }: { fallbackFocus: React.RefObject<HTMLEl
   useFocusOnRemovedControl(slot, () => fallbackFocus.current);
 
   return (
-    <div className="pb-4 empty:hidden" data-slot="home-decision" onClickCapture={hold} ref={slot}>
-      {kind && <DecisionOfKind key={visit} kind={kind} />}
+    <div className={ROW_CLASS} data-slot="home-decision" onClickCapture={hold} ref={slot}>
+      <SuggestionRows value>{kind && <DecisionOfKind key={visit} kind={kind} />}</SuggestionRows>
     </div>
   );
 }
@@ -264,7 +265,7 @@ export function HomeList({
 
   return (
     <div className={LIST_CLASS} data-slot="home-list" ref={list} tabIndex={-1}>
-      <div className="pb-4 not-has-[>:not(template)]:hidden">{unfinishedGoal}</div>
+      <div className="border-t not-has-[>:not(template)]:hidden">{unfinishedGoal}</div>
       <HomeDecision fallbackFocus={list} />
       <div className={`${ROW_CLASS} min-[72rem]:hidden`} data-slot="home-missions">
         <HomeMissions />
