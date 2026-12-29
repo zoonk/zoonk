@@ -1,4 +1,5 @@
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { ensureGuest } from "@zoonk/e2e/fixtures/guests";
 import { holdScripts } from "@zoonk/e2e/hydration";
 import { pressArrived } from "./arrived-action";
 import { expect, test } from "./fixtures";
@@ -198,6 +199,24 @@ test.describe("Placement and the plan", () => {
       () => page.getByRole("button", { exact: true, name: "Continue" }).click(),
       page.getByRole("heading", { level: 1, name: "Comparing discounts" }),
     );
+  });
+
+  test("a guest who signs up from the reminder keeps the time they picked", async ({ page }) => {
+    const userId = await ensureGuest(page);
+    const { lesson } = await createStudySet({ goal: { userId } });
+
+    await page.goto(`/learn/${lesson.id}`);
+    await playStudyLesson(page);
+    await page.getByRole("button", { exact: true, name: "Continue" }).click();
+    await page.getByRole("combobox", { name: /^Daily email reminder/u }).selectOption("06:45");
+    await page.getByRole("button", { name: "Create a free account" }).last().click();
+
+    await expect(page).toHaveURL(/\/auth\/.*%252Ftoday/u);
+
+    await expect(db.query.studyReminders.findFirst({ where: { userId } })).resolves.toMatchObject({
+      emailOn: true,
+      time: "06:45",
+    });
   });
 
   test("two taps on the first lesson row mark the plan revealed once", async ({ browser }) => {

@@ -1,4 +1,3 @@
-import { type Page } from "@playwright/test";
 import { db, foundRow } from "@zoonk/db";
 import { getAiOrganization } from "@zoonk/e2e/fixtures/orgs";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
@@ -88,47 +87,39 @@ async function createPublicLesson() {
   };
 }
 
-async function finishAsGuest({ lessonPath, page }: { lessonPath: string; page: Page }) {
-  await page.goto(lessonPath);
-  await page.getByRole("button", { name: "No, it's more like a cloud" }).click();
-
-  await expect(page).toHaveURL(/\/learn\/[0-9a-f-]{36}/u);
-
-  await expect(
-    page.getByText("It spreads out into a cloud of places where it could be."),
-  ).toBeVisible();
-
-  await page.getByRole("button", { name: /^Continue/u }).click();
-
-  await page.getByRole("radio", { name: "A cloud" }).click();
-  await page.getByRole("button", { name: /^Check/u }).click();
-
-  await expect(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
-
-  await page.getByRole("button", { name: /^Continue/u }).click();
-
-  await expect(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
-
-  await expect(page.getByText("Brain Power")).toBeVisible();
-}
-
-function findGuest(courseId: string) {
-  return db.query.attempts
-    .findFirst({
-      columns: {},
-      where: { step: { lesson: { homeChapter: { homeCourseId: courseId } } } },
-      with: { user: { columns: { id: true, isAnonymous: true } } },
-    })
-    .then(foundRow);
-}
-
 test.describe("A visitor from a public lesson page", () => {
   test("finishes the lesson as a guest and plans its course", async ({ page }) => {
     const { course, lessonPath } = await createPublicLesson();
 
-    await finishAsGuest({ lessonPath, page });
+    await page.goto(lessonPath);
+    await page.getByRole("button", { name: "No, it's more like a cloud" }).click();
 
-    const guest = await findGuest(course.id);
+    await expect(page).toHaveURL(/\/learn\/[0-9a-f-]{36}/u);
+
+    await expect(
+      page.getByText("It spreads out into a cloud of places where it could be."),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: /^Continue/u }).click();
+
+    await page.getByRole("radio", { name: "A cloud" }).click();
+    await page.getByRole("button", { name: /^Check/u }).click();
+
+    await expect(page.getByRole("status").filter({ hasText: "Correct!" })).toBeVisible();
+
+    await page.getByRole("button", { name: /^Continue/u }).click();
+
+    await expect(page.getByRole("heading", { name: "Lesson complete" })).toBeVisible();
+
+    await expect(page.getByText("Brain Power")).toBeVisible();
+
+    const guest = foundRow(
+      await db.query.attempts.findFirst({
+        columns: {},
+        where: { step: { lesson: { homeChapter: { homeCourseId: course.id } } } },
+        with: { user: { columns: { id: true, isAnonymous: true } } },
+      }),
+    );
 
     expect(guest.user.isAnonymous).toBe(true);
 
@@ -153,28 +144,5 @@ test.describe("A visitor from a public lesson page", () => {
       primaryCourseId: course.id,
       userId: guest.user.id,
     });
-  });
-
-  test("signs up from the reminder's offer with the time they picked saved for the account", async ({
-    page,
-  }) => {
-    const { course, lessonPath } = await createPublicLesson();
-    await finishAsGuest({ lessonPath, page });
-
-    await page.getByRole("button", { exact: true, name: "Continue" }).click();
-
-    await expect(page.getByRole("heading", { name: "Same time tomorrow?" })).toBeVisible();
-
-    await page.getByRole("combobox", { name: /^Daily email reminder/u }).selectOption("06:45");
-    await page.getByRole("button", { name: "Create a free account" }).click();
-
-    await expect(page).toHaveURL(/\/auth\/en\/login/u);
-    expect(decodeURIComponent(decodeURIComponent(page.url()))).toMatch(/next=\/today/u);
-
-    const guest = await findGuest(course.id);
-
-    await expect(
-      db.query.studyReminders.findFirst({ where: { userId: guest.user.id } }),
-    ).resolves.toMatchObject({ emailOn: true, time: "06:45" });
   });
 });
