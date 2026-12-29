@@ -247,7 +247,7 @@ describe(deploy, () => {
     expect(api?.body.env).toMatchObject({
       ADMIN_APP_URL: "https://zoonk-admin-pr-42-zoonk.vercel.app",
       MAIN_APP_URL: "https://zoonk-pr-42-zoonk.vercel.app",
-      NEXT_PUBLIC_API_URL: "",
+      NEXT_PUBLIC_API_URL: "https://zoonk-api-pr-42-zoonk.vercel.app",
     });
 
     expect(admin?.body.env).toHaveProperty("MAIN_APP_URL", "https://zoonk-pr-42-zoonk.vercel.app");

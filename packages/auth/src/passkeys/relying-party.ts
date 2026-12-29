@@ -1,28 +1,32 @@
 import { getBaseUrl } from "@zoonk/utils/origin";
-import { ADMIN_URL } from "@zoonk/utils/url";
+import { ADMIN_URL, API_URL } from "@zoonk/utils/url";
+import { getAndroidAppOrigins } from "../android-app-origins";
 
-const IPV4_ADDRESS = /^\d{1,3}(?:\.\d{1,3}){3}$/u;
-const SHARED_DOMAIN_LABELS = 2;
+const LOCAL_DOMAIN = /[^.]+\.localhost$/u;
 
-/**
- * People add a passkey in Main and use it in Admin, so its RP ID is the domain every app shares
- * (zoonk.com, zoonk.dev, a checkout's `*.localhost`). Vercel's preview hosts share only the public
- * suffix `vercel.app`, which browsers refuse as an RP ID, so a preview's passkeys stay on one app.
- */
-function toRelyingPartyId(hostname: string): string {
-  if (hostname.endsWith(".vercel.app") || IPV4_ADDRESS.test(hostname)) {
-    return hostname;
-  }
+function getRelyingPartyId(): string {
+  const { hostname } = new URL(API_URL);
 
-  return hostname.split(".").slice(-SHARED_DOMAIN_LABELS).join(".");
+  // Our other pages use passkeys of this address through its `/.well-known/webauthn`, which
+  // browsers read only over HTTPS. Local servers have none, so there the apps share a domain.
+  return process.env.PASSKEY_RP_ID || (LOCAL_DOMAIN.exec(hostname)?.[0] ?? hostname);
 }
 
-const ownUrl = new URL(getBaseUrl());
+/**
+ * A passkey belongs to one address for good, so changing this strands every passkey people have.
+ * It's the address they log in at. `zoonk.com` can't be it: it redirects to `www`, and Google
+ * refuses a redirect when it checks which Android apps may use an address's passkeys
+ * (https://developer.android.com/identity/credential-manager/prerequisites).
+ */
+export const PASSKEY_RP_ID = getRelyingPartyId();
 
-export const PASSKEY_RP_ID = toRelyingPartyId(ownUrl.hostname);
+/** Each app registers passkeys, and approves with them, only from its own pages. */
+export const PASSKEY_REGISTRATION_ORIGIN = new URL(getBaseUrl()).origin;
 
-/** Each app registers passkeys, and logs in with them, only from its own pages. */
-export const PASSKEY_REGISTRATION_ORIGIN = ownUrl.origin;
+/** Our iPhone app signs as the passkey's own address, and our Android app as its certificate. */
+export const PASSKEY_LOGIN_ORIGINS = [
+  ...new Set([PASSKEY_REGISTRATION_ORIGIN, `https://${PASSKEY_RP_ID}`, ...getAndroidAppOrigins()]),
+];
 
 /** Content fixes are approved only from Admin's pages. */
 export const PASSKEY_APPROVAL_ORIGIN = new URL(ADMIN_URL).origin;
