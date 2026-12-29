@@ -198,6 +198,31 @@ describe(importCv, () => {
     });
   });
 
+  it("keeps two projects of one name made at two places, and two links that look alike", async () => {
+    const user = await userFixture();
+    const places = [JOB.placeName, "Clínica Aurora"];
+
+    mockReading({
+      links: ["https://code.example/ana/foo-bar", "https://code.example/ana/foobar"],
+      projects: places.map((placeName) => ({
+        line: null,
+        placeName,
+        title: "Patient portal",
+        url: null,
+      })),
+      roles: places.map((placeName) => ({ ...JOB, placeName })),
+      skills: [],
+    });
+
+    await expect(importCv({ cv: cvOf(user.id), onStep })).resolves.toMatchObject({
+      added: { links: 2, projects: 2 },
+    });
+
+    await expect(importCv({ cv: cvOf(user.id), onStep })).resolves.toMatchObject({
+      added: { links: 0, projects: 0 },
+    });
+  });
+
   it("sends the current city only for current jobs and keeps the guesses private", async () => {
     const person = await personFixture({ profile: { place: "Lisboa, PT" } });
     const names = ["Apple", "Mayo Clinic", "Embraer", "Netflix", "Unicamp", "Shopify"];
