@@ -71,6 +71,26 @@ function makeRoomForDroppedLessons({
   };
 }
 
+/**
+ * What the first lesson of a learner past A1 teaches. A goal's own topics join the course's chapters
+ * once its plan is made, which can move the start past the lesson they were just told is ready.
+ */
+function listOpeningSkills({
+  cefrLevels,
+  languageStart,
+  lessons,
+  startLessonId,
+}: Pick<
+  Awaited<ReturnType<typeof loadPlannerInputs>>,
+  "cefrLevels" | "languageStart" | "lessons" | "startLessonId"
+>): string[] {
+  return languageStart === "A2"
+    ? lessons
+        .filter((lesson) => lesson.lessonId === startLessonId)
+        .flatMap((lesson) => lesson.skillIds.filter((id) => cefrLevels?.get(id) === "A2"))
+    : [];
+}
+
 export function shapePlannerInputs<
   Loaded extends Pick<
     Awaited<ReturnType<typeof loadPlannerInputs>>,
@@ -123,6 +143,7 @@ export function shapePlannerInputs<
     keepSkillIds: new Set([
       ...loaded.missedSkillIds,
       ...getStartedSkillIds(context.items),
+      ...listOpeningSkills(loaded),
       // An easier chapter the learner asked for, from below the level they started at.
       ...listMovedSkills({ moves: state.settings.chapterMoves ?? [], to: "next" }),
     ]),

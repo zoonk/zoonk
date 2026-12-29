@@ -21,8 +21,8 @@ function getBandAt(hours: number): CourseLevel {
   return BAND_ORDER.find((band) => reaches(band)) ?? "advanced";
 }
 
-/** By situation, whether the course's chapters that teach it come before a learner past A1 starts. */
-type CourseStart = ReadonlyMap<string, boolean>;
+/** By situation, its place in the course, or null when it comes before a learner past A1 starts. */
+type CourseStart = ReadonlyMap<string, number | null>;
 
 /**
  * The beginner situations a learner past A1 passes over. The course decides, so their plan and their
@@ -39,7 +39,10 @@ function listPassedInBand({
   skillIds: readonly string[];
 }): Set<string> {
   if (courseStart.size > 0) {
-    return new Set(skillIds.filter((id) => courseStart.get(id) ?? cefrLevels.get(id) === "A1"));
+    const isPassed = (id: string) =>
+      courseStart.has(id) ? courseStart.get(id) === null : cefrLevels.get(id) === "A1";
+
+    return new Set(skillIds.filter((id) => isPassed(id)));
   }
 
   const levels = skillIds.map((id) => {
@@ -147,6 +150,34 @@ function capSituations({
   };
 }
 
+/**
+ * The situations the course has chapters for, in its order: a learner who starts inside a band would
+ * otherwise get an easy errand from its end second, where their own graph lists it. Any other keeps
+ * its place among them.
+ */
+function followCourse({
+  courseStart,
+  graph,
+}: {
+  courseStart: CourseStart;
+  graph: PlanGraph;
+}): PlanGraph {
+  const placeOf = (skill: PlanGraphSkill) => courseStart.get(skill.skillId) ?? null;
+
+  const inOrder = graph.skills
+    .filter((skill) => placeOf(skill) !== null)
+    .toSorted((one, other) => (placeOf(one) ?? 0) - (placeOf(other) ?? 0))
+    .values();
+
+  return {
+    ...graph,
+    skills: graph.skills.map((skill) => {
+      const next = placeOf(skill) === null ? null : inOrder.next().value;
+      return next ? { ...next, round: skill.round } : skill;
+    }),
+  };
+}
+
 function markPastLevel({ covered, graph }: { covered: ReadonlySet<string>; graph: PlanGraph }) {
   return {
     ...graph,
@@ -189,7 +220,10 @@ export function sizeLanguageGraph({
     return { graph: given, planned: given };
   }
 
-  const graph = capSituations({ graph: given, settledSkillIds });
+  const graph = followCourse({
+    courseStart,
+    graph: capSituations({ graph: given, settledSkillIds }),
+  });
 
   // Without an aim, every band from the learner's start on is planned.
   const aimScore = parseCefrScore(state.goal.aim);
