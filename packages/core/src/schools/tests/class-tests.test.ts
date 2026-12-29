@@ -1,4 +1,5 @@
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { getIsoDay } from "@zoonk/utils/calendar-day";
 import { describe, expect, it } from "vitest";
 import { toMathTeacher } from "../_test-utils/math-teacher";
 import { signInToSchool } from "../_test-utils/sign-in";
@@ -15,7 +16,7 @@ describe("the tests of a teacher's classes", () => {
   it("has one somebody else made, as what it needs from being made to being graded", async () => {
     const teacher = await userFixture({ name: "Grace Lin" });
     const school = await makeTestSchool({ staff: [toMathTeacher(teacher.email)] });
-    const today = new Date().toISOString().slice(0, 10);
+    const today = getIsoDay({ now: new Date(), timeZone: "America/Chicago" });
 
     // The principal's, whose teacher never pressed anything.
     const toFinish = await school.draft();
