@@ -2,13 +2,17 @@ import {
   languageCourseRewriteWorkflow,
   startLanguageCourseRepair,
 } from "@/workflows/staff/language-course-repair-workflow";
-import {
-  OLD_CHAPTER_SQL,
-  listOldLanguageBands,
-} from "@zoonk/core/library/curriculum/language-bands/old-bands";
+import { listOldLanguageBands } from "@zoonk/core/library/curriculum/language-bands/old-bands";
 import { db, sql } from "@zoonk/db";
 import { NextResponse } from "next/server";
 import { start } from "workflow/api";
+
+const OLD_CHAPTER_SQL = sql`(
+  ch.owner_id IS NULL AND ch.organization_id IS NULL AND NOT EXISTS (
+    SELECT 1 FROM chapter_lessons closing JOIN library_lessons scene ON scene.id = closing.lesson_id
+    WHERE closing.chapter_id = ch.id AND starts_with(scene.identity_key, 'scene:')
+  )
+)`;
 
 /** The shared chapters of a language course as they are now, with where each lesson came from. */
 async function readChapters(target: string, language: string) {
