@@ -1,21 +1,33 @@
 import "server-only";
-import { db, matching, tables } from "@zoonk/db";
+import { db } from "@zoonk/db";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { oweGoalLessons } from "../../../follow-ups/owe-goal-lessons";
 import { refreshGoalPath } from "../../../plans/refresh-goal-path";
 
 const STUDYING_DAYS = 30;
 
-/** Someone back within a month finds their next lessons written; anyone else's wait for their visit. */
-async function isStudying(goalId: string): Promise<boolean> {
+/**
+ * The goals studied in the last month among these courses' learners. They find their next lessons
+ * written when they're back; anyone else's are written once they come.
+ */
+export async function listStudiedGoals(
+  where: { goalId: string } | { courseIds: readonly string[] },
+): Promise<string[]> {
   const since = new Date(Date.now() - STUDYING_DAYS * MS_PER_DAY);
 
-  return (
-    (await db.$count(
-      tables.studySessionBlocks,
-      matching.studySessionBlocks({ session: { goalId }, startedAt: { gte: since } }),
-    )) > 0
-  );
+  const goals = await db.query.goals.findMany({
+    columns: { id: true },
+    where: {
+      ...("goalId" in where
+        ? { id: where.goalId }
+        : { primaryCourseId: { in: [...where.courseIds] } }),
+      kind: "language",
+      status: "active",
+      studySessions: { blocks: { startedAt: { gte: since } } },
+    },
+  });
+
+  return goals.map((goal) => goal.id);
 }
 
 /** Lays the goal's path out again over its course's new chapters. Throws if another write wins. */
@@ -26,10 +38,10 @@ export async function relayPlan(goalId: string): Promise<void> {
     return;
   }
 
-  const studying = await isStudying(goalId);
+  const studied = await listStudiedGoals({ goalId });
 
   await refreshGoalPath({
-    ...(studying && {
+    ...(studied.length > 0 && {
       extraWrites: (tx) => oweGoalLessons({ db: tx, goalId, userId: goal.userId }),
     }),
     goalId,

@@ -5,6 +5,7 @@ import {
   listOldLanguageBands,
   listPlansBehindCourse,
 } from "../library/curriculum/language-bands/old-bands";
+import { listStudiedGoals } from "../library/curriculum/language-bands/relay-plan";
 import { getRepairActor } from "./_utils/repair-actor";
 
 /** What a band outlined again spends: its outline, matching its old chapters, tagging its skills. */
@@ -22,6 +23,8 @@ export type LanguageCourseRepair =
       heldForExams: Omit<OldLanguageBand, "forExam">[];
       /** Plans whose next lessons are still in chapters an earlier run replaced. */
       plansBehind: number;
+      /** Goals studied in the last month, whose next two lessons are written on top of `costUsd`. */
+      plansStudied: number;
       status: "nothingLeft" | "preview" | "start";
     };
 
@@ -78,6 +81,8 @@ export async function repairLanguageCourses({
   const asked = apply ? "start" : "preview";
   const status = bands.length + behind.length > 0 ? asked : "nothingLeft";
 
+  const studied = await listStudiedGoals({ courseIds: bands.map((band) => band.courseId) });
+
   audit({ bands: bands.length, plansBehind: behind.length, status });
 
   return {
@@ -85,6 +90,7 @@ export async function repairLanguageCourses({
     costUsd: bandCost === null ? null : Number((bandCost * bands.length).toFixed(2)),
     heldForExams: pick(true),
     plansBehind: behind.length,
+    plansStudied: studied.length,
     status,
   };
 }

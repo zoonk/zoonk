@@ -8,8 +8,10 @@ import {
 
 export type NewBandChapter = {
   chapterId: string;
-  /** Every lesson but the script's reading one, which the plan holds on its own. */
+  /** Every lesson but the script's reading one. */
   lessons: { id: string; title: string }[];
+  /** Teaches signs the next chapters' reading builds on, so a learner past the chapter still gets it. */
+  reading: { id: string; title: string } | null;
   /** The situation it teaches, which plans and stored graphs name it by. */
   skillId: string;
   title: string;

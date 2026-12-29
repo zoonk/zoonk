@@ -185,11 +185,12 @@ async function addPlanItems(
   const planned = new Set(items.map((item) => item.lessonId));
   const last = Math.max(-1, ...items.map((item) => item.position));
 
-  const added = rows.flatMap(({ chapter, status }) =>
-    chapter.lessons.flatMap((lesson) =>
-      planned.has(lesson.id) ? [] : [{ chapter, lesson, status }],
-    ),
-  );
+  const added = rows
+    .flatMap(({ chapter, status }) => [
+      ...chapter.lessons.map((lesson) => ({ chapter, lesson, status })),
+      ...(chapter.reading ? [{ chapter, lesson: chapter.reading, status: "todo" as const }] : []),
+    ])
+    .filter(({ lesson }) => !planned.has(lesson.id));
 
   if (added.length > 0) {
     await tx

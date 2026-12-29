@@ -26,6 +26,7 @@ export const POST = withApiErrorBoundary(
           bands: result.bands.length,
           costUsd: result.costUsd,
           plansBehind: result.plansBehind,
+          plansStudied: result.plansStudied,
           runId: await startLanguageCourseRepair(),
           status: "started",
         })

@@ -47,11 +47,13 @@ Release repairs
                                            outline wrote, the ones learners are on first: their
                                            chapters, written lessons, learners, and what
                                            outlining them all again costs. With --apply, start
-                                           that and print its workflow run. A course changes only
-                                           once a band's new chapters are complete, and learners
-                                           keep what they finished and chose. Run it without
-                                           --apply to see what's left; one that stopped goes on
-                                           when applied again.
+                                           that and print its workflow run. It also writes the
+                                           next two lessons of each goal studied in the last
+                                           month ("plansStudied"), at a lesson's usual cost. A
+                                           course changes only once a band's new chapters are
+                                           complete, and learners keep what they finished and
+                                           chose. Run it without --apply to see what's left; one
+                                           that stopped goes on when applied again.
   staff repair-language-plan-sizes [--apply]
                                            List the language plans whose situations their sizing
                                            stretched past the skill graph's lessons; with --apply,

@@ -90,12 +90,15 @@ async function saveChapter({
     where: { id: { in: [...lessonIds] } },
   });
 
+  const inOrder = lessonIds.flatMap((id) => lessons.find((lesson) => lesson.id === id) ?? []);
+  const reading = inOrder.find((lesson) => isReadingLesson(lesson));
+
   return {
     chapterId: saved.id,
-    lessons: lessonIds.flatMap((id) => {
-      const lesson = lessons.find((row) => row.id === id);
-      return lesson && !isReadingLesson(lesson) ? [{ id, title: lesson.title }] : [];
-    }),
+    lessons: inOrder
+      .filter((lesson) => !isReadingLesson(lesson))
+      .map(({ id, title }) => ({ id, title })),
+    reading: reading ? { id: reading.id, title: reading.title } : null,
     skillId: skill.id,
     title: chapter.title,
   };
