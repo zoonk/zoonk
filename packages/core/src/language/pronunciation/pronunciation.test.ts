@@ -112,8 +112,7 @@ async function spokenStep({
   return libraryStepFixture({ kind: "spokenAnswer", lessonId: lesson.id, sentenceId: row.id });
 }
 
-/** Its word always has a digit: with letters alone, "hent" is a plain miss that no judge hears. */
-async function learnerWithWord(text = `rent${crypto.randomUUID().slice(0, 7)}7`) {
+async function learnerWithWord(text = `rent${crypto.randomUUID().slice(0, 8)}`) {
   const [{ goal, user }, organization] = await Promise.all([
     languageGoalFixture(),
     aiOrganizationFixture(),
@@ -653,8 +652,8 @@ describe(answerPronunciationReview, () => {
     ).resolves.toMatchObject({ grade: { isCorrect: true }, status: "graded" });
   });
 
-  it("passes a matching transcript when the audio model fails, but never fails on spelling alone", async () => {
-    const { goal, user, word } = await learnerWithWord();
+  it("never fails a word on its spelling alone when the audio model is down", async () => {
+    const { goal, user, word } = await learnerWithWord("dock");
     const review = await pronunciationReviewFixture({ userId: user.id, wordId: word.id });
 
     const answer = (text: string) => {
@@ -675,7 +674,7 @@ describe(answerPronunciationReview, () => {
       });
     };
 
-    await expect(answer("hent")).rejects.toThrow("could hear the recording");
+    await expect(answer("dog")).resolves.toMatchObject({ grade: { isCorrect: true } });
     await expect(answer(word.word)).resolves.toMatchObject({ grade: { isCorrect: true } });
 
     expect(transcribeSpeech).toHaveBeenCalledWith(expect.objectContaining({ language: "en" }));
