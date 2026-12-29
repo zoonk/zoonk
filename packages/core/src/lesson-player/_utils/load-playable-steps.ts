@@ -5,7 +5,6 @@ import { readDatabaseFacts } from "../../_utils/read-database-facts";
 import { spelledInAnyCase } from "../../library/language/_utils/any-case";
 import { readPhrase } from "../../library/language/_utils/read-phrase";
 import { tellingRespelling } from "../../library/language/_utils/telling-respelling";
-import { MAX_SENTENCE_ORDERS_ATTEMPTS } from "../../library/language/sentence-orders-constants";
 import { listTargetBankWords } from "../../player/contracts/build-word-bank-options";
 import {
   type ExerciseResources,
@@ -32,12 +31,7 @@ const NO_RESOURCES: LessonPairResources = {
   wordHints: new Map(),
 };
 
-type ExerciseLesson = {
-  id: string;
-  language: string;
-  sentenceOrdersAttempts: number;
-  targetLanguage: string | null;
-};
+type ExerciseLesson = { id: string; language: string; targetLanguage: string | null };
 
 type WordRow = {
   audioUrl: string | null;
@@ -164,8 +158,8 @@ async function loadExerciseResources({
       distractors: link.distractors,
       explanation: link.explanation,
       id: link.sentence.id,
-      ordersPending:
-        link.ordersOwedAt !== null && lesson.sentenceOrdersAttempts < MAX_SENTENCE_ORDERS_ATTEMPTS,
+      // Even once writing it was given up on: no list says which other orders are wrong.
+      ordersPending: link.ordersOwedAt !== null,
       otherSentenceOrders: link.otherSentenceOrders,
       otherTranslationOrders: link.otherTranslationOrders,
       romanization: link.sentence.romanization,
