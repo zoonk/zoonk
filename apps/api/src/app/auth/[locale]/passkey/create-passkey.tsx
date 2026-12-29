@@ -20,12 +20,13 @@ export function CreatePasskey({ redirectTo }: { redirectTo: string | null }) {
     setStatus("pending");
     const { data: added, error } = await safeAsync(addPasskey);
 
-    if (added?.status === "added") {
+    // An earlier try may have saved it and lost the connection before saying so.
+    if (added === "added" || added === "alreadyAdded") {
       openApp();
-    } else if (added?.status === "cancelled") {
+    } else if (added === "cancelled") {
       setStatus("idle");
     } else {
-      reportFailure("Passkey setup failed", { error, key: added?.status });
+      reportFailure("Passkey setup failed", { error, key: added ?? undefined });
       setStatus("failed");
     }
   };

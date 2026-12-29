@@ -17,7 +17,8 @@ export const passkeyAttemptSchema = z
     attemptToken: z
       .string()
       .meta({
-        description: "Names the single-use challenge in `requestJson`, which lasts five minutes",
+        description:
+          "Names the single-use challenge in `requestJson`, which lasts a day to sign in and five minutes to add a passkey",
       }),
     requestJson: z
       .string()

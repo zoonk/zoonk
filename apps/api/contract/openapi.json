@@ -80889,7 +80889,7 @@
         "properties": {
           "attemptToken": {
             "type": "string",
-            "description": "Names the single-use challenge in `requestJson`, which lasts five minutes"
+            "description": "Names the single-use challenge in `requestJson`, which lasts a day to sign in and five minutes to add a passkey"
           },
           "requestJson": {
             "type": "string",

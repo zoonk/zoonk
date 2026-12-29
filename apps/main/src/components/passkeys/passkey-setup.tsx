@@ -158,14 +158,14 @@ function CreatePasskey({
     startTransition(async () => {
       const { data: added } = await safeAsync(() => untilNavigation(addPasskey()));
 
-      if (added === LEFT || (added && added.status === "cancelled")) {
+      if (added === LEFT || added === "cancelled") {
         return;
       }
 
-      if (added?.status === "added") {
+      if (added === "added") {
         await safeAsync(refreshPasskeysAction);
         onAdded();
-      } else if (added?.status === "codeNeeded") {
+      } else if (added === "codeNeeded") {
         const { data: sent } = await safeAsync(() => sendEmailCode(person.email));
 
         if (sent === "sent") {
@@ -179,7 +179,7 @@ function CreatePasskey({
         }
       } else {
         setProblem(
-          added?.status === "outdated"
+          added === "outdated"
             ? t("Update this browser to add a passkey.")
             : t("That didn’t work. Try again."),
         );

@@ -3,6 +3,7 @@ import { db, eq, tables } from "@zoonk/db";
 import { getString, isJsonObject, parseJsonOrNull } from "@zoonk/utils/json";
 import { callNativeAuthHandler, sendNativeAuthRequest } from "./native-auth-handler";
 import { readPasskeyAttemptToken, withPasskeyAttempt } from "./passkeys/passkey-attempt";
+import { PASSKEY_REGISTRATION_ORIGIN } from "./passkeys/relying-party";
 
 function getSessionToken(response: unknown) {
   const token = getString(response, "token");
@@ -124,10 +125,17 @@ export async function createPasskeySession({
   requestURL: string;
   responseJson: string;
 }) {
+  const attempt = withPasskeyAttempt({ attemptToken, headers });
+
+  // Better Auth takes a cookie only from a page it knows, and an app has none to name.
+  if (!attempt.has("origin")) {
+    attempt.set("origin", PASSKEY_REGISTRATION_ORIGIN);
+  }
+
   const response = await callNativeAuthHandler({
     body: { response: parseJsonOrNull(responseJson) },
     handler: auth.handler,
-    headers: withPasskeyAttempt({ attemptToken, headers }),
+    headers: attempt,
     path: "/passkey/verify-authentication",
     requestURL,
   });

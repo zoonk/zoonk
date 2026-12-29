@@ -46,6 +46,7 @@ import { freshLoginPlugin } from "./plugins/fresh-login";
 import { guestPlugin } from "./plugins/guest";
 import { nextCookiesPlugin } from "./plugins/next-cookies";
 import { oAuthPlugins } from "./plugins/oauth";
+import { passkeyAttemptPlugin } from "./plugins/passkey-attempt";
 import { confirmedRegistration, passkeyChangePlugin } from "./plugins/passkey-change";
 import { restoreKeyPlugin } from "./plugins/restore-key";
 import { sessionHintPlugin } from "./plugins/session-hint";
@@ -195,6 +196,7 @@ export const fullPlugins = [
     rpID: PASSKEY_RP_ID,
     rpName: "Zoonk",
   }),
+  passkeyAttemptPlugin(),
   passkeyChangePlugin(),
   lastLoginMethod({ cookieName: LAST_LOGIN_COOKIE, maxAge: LAST_LOGIN_SECONDS }),
   ...oAuthPlugins,

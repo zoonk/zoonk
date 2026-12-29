@@ -1,9 +1,9 @@
 import { isPasskeyAttemptToken } from "./passkey-attempt-contract";
-import { PASSKEY_REGISTRATION_ORIGIN } from "./relying-party";
 
 /**
- * Better Auth keeps a passkey's challenge in a signed cookie, which our apps don't keep. They hold
- * it as this token instead, and `withPasskeyAttempt` hands it back.
+ * Better Auth keeps a passkey's challenge in one signed cookie, which every tab of a browser shares
+ * and our apps don't keep. Whoever opens a prompt holds it as this token instead, and
+ * `withPasskeyAttempt` hands it back.
  */
 export function readPasskeyAttemptToken(headers: Headers): string {
   const token = headers
@@ -18,7 +18,6 @@ export function readPasskeyAttemptToken(headers: Headers): string {
   return token;
 }
 
-/** Better Auth takes a cookie only from a page it knows, and an app has none to name. */
 export function withPasskeyAttempt({
   attemptToken,
   headers,
@@ -26,12 +25,11 @@ export function withPasskeyAttempt({
   attemptToken: string;
   headers: Headers;
 }): Headers {
+  const name = attemptToken.slice(0, attemptToken.indexOf("=") + 1);
+  const cookies = headers.get("cookie")?.split("; ") ?? [];
+  const others = cookies.filter((cookie) => !cookie.startsWith(name));
+
   const attempt = new Headers(headers);
-  attempt.set("cookie", [headers.get("cookie"), attemptToken].filter(Boolean).join("; "));
-
-  if (!attempt.has("origin")) {
-    attempt.set("origin", PASSKEY_REGISTRATION_ORIGIN);
-  }
-
+  attempt.set("cookie", [...others, attemptToken].join("; "));
   return attempt;
 }

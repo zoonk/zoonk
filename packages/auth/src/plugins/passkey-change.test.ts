@@ -10,6 +10,7 @@ import {
   signApproval,
   signRegistration,
 } from "../passkeys/_test-utils/passkey-authenticator";
+import { PASSKEY_ATTEMPT_HEADER } from "../passkeys/passkey-attempt-contract";
 import { PASSKEY_REGISTRATION_ORIGIN as ORIGIN } from "../passkeys/relying-party";
 import {
   type RestoreKeyAuthenticator,
@@ -64,7 +65,7 @@ async function signUp({
     }
 
     const json: unknown = await response.json().catch(() => null);
-    return { body: json, status: response.status };
+    return { body: json, headers: response.headers, status: response.status };
   }
 
   const email = existingEmail ?? `passkey-change-${randomUUID()}@example.test`;
@@ -177,7 +178,7 @@ describe("passkey changes", () => {
 
     await expect(
       browser.request("/passkey-change/options", { action: "add" }),
-    ).resolves.toStrictEqual({
+    ).resolves.toMatchObject({
       body: { codeNeeded: true, codeWorks: true, options: null },
       status: 200,
     });
@@ -392,6 +393,35 @@ describe("passkey changes", () => {
     });
 
     await expect(learner.passkeys()).resolves.toHaveLength(1);
+  });
+
+  it("logs in once from a login page opened hours earlier, before another tab's", async () => {
+    const learner = await signUp();
+    const key = makeRestoreKey();
+    await learner.registerFirst(key);
+    const visitor = await signUp();
+    await visitor.request("/sign-out", {});
+
+    const { body, headers } = await visitor.request("/passkey/generate-authenticate-options");
+    const { challenge } = body as { challenge: string };
+    const attempt = { [PASSKEY_ATTEMPT_HEADER]: headers.get(PASSKEY_ATTEMPT_HEADER) ?? "" };
+    await visitor.request("/passkey/generate-authenticate-options");
+
+    vi.useFakeTimers({ now: Date.now() + 120 * MS_PER_MINUTE, toFake: ["Date"] });
+
+    const answer = () =>
+      visitor.request(
+        "/passkey/verify-authentication",
+        { response: signApproval({ challenge, key, origin: ORIGIN }) },
+        attempt,
+      );
+
+    await expect(answer()).resolves.toMatchObject({
+      body: { user: { id: learner.userId } },
+      status: 200,
+    });
+
+    await expect(answer()).resolves.not.toMatchObject({ status: 200 });
   });
 
   it("logs in with a passkey, but not a deleted one or without the person's own unlock", async () => {

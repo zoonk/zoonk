@@ -25,16 +25,17 @@ export type PasskeyChangeFailure =
   | "notConfirmed"
   | "outdated";
 
-export type AddedPasskey = { createdAt: Date; id: string; name: string | null };
-
 const FAILURES_BY_CODE: Partial<Record<string, PasskeyChangeFailure>> = {
   ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED: "alreadyAdded",
   ERROR_CEREMONY_ABORTED: "cancelled",
   PASSKEY_CONFIRMATION_REQUIRED: "notConfirmed",
 };
 
+/** A person who closes the browser's prompt, or leaves it too long, gets WebAuthn's "not allowed". */
 function toFailure(error: unknown): PasskeyChangeFailure {
-  return FAILURES_BY_CODE[getString(error, "code") ?? ""] ?? "failed";
+  return getString(error, "name") === "NotAllowedError"
+    ? "cancelled"
+    : (FAILURES_BY_CODE[getString(error, "code") ?? ""] ?? "failed");
 }
 
 async function confirmChange(change: PasskeyChange) {
@@ -76,28 +77,15 @@ export async function needsCodeForPasskey(): Promise<boolean> {
   return started.data?.codeNeeded ?? true;
 }
 
-export async function addPasskey(): Promise<
-  { passkey: AddedPasskey; status: "added" } | { status: PasskeyChangeFailure }
-> {
+export async function addPasskey(): Promise<PasskeyChangeFailure | "added"> {
   const { failure, prompts } = await confirmChange({ action: "add" });
 
   if (failure) {
-    return { status: failure };
+    return failure;
   }
 
-  const added = await prompts.register();
-
-  if (!added.data) {
-    return { status: toFailure(added.error) };
-  }
-
-  const { createdAt, id } = added.data;
-  const name = getDeviceName();
-
-  // Better Auth would show a name given while it's made as the account's own in the device's prompts.
-  const renamed = name ? await renamePasskey({ id, name }) : "failed";
-
-  return { passkey: { createdAt, id, name: renamed === "renamed" ? name : null }, status: "added" };
+  const { error } = await prompts.register({ name: getDeviceName() ?? undefined });
+  return error ? toFailure(error) : "added";
 }
 
 export async function deletePasskey(id: string): Promise<PasskeyChangeFailure | "deleted"> {

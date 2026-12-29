@@ -43,9 +43,7 @@ function useFailureMessage(): (failure: PlainFailure) => string {
 }
 
 function runChange(change: Change): Promise<PasskeyChangeFailure | "added" | "deleted"> {
-  return change.action === "add"
-    ? addPasskey().then(({ status }) => status)
-    : deletePasskey(change.id);
+  return change.action === "add" ? addPasskey() : deletePasskey(change.id);
 }
 
 type OpenDialog = { kind: "delete" | "rename"; passkey: PasskeyView };
