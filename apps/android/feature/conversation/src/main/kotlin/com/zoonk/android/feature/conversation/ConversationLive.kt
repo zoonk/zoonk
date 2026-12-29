@@ -431,11 +431,11 @@ private fun LiveBar(
     }
 }
 
-private enum class TurnState { Calling, Reconnecting, Goodbye, Character, Muted, Typed, Listening, Yours }
+private enum class TurnState { Calling, Reconnecting, Goodbye, Character, Muted, Typed, Listening, Yours, Ended }
 
 /**
  * Main's turn row: whose turn it is, and what to do. It's read when TalkBack reaches it; only the
- * wrap-up line and reconnecting announce themselves, since every other change is already heard.
+ * wrap-up line, reconnecting and the end announce themselves, since every other change is already heard.
  */
 @Composable
 internal fun CallTurn(
@@ -445,6 +445,8 @@ internal fun CallTurn(
 ) {
     val state =
         when {
+            call.phase == LiveCallPhase.Ended -> TurnState.Ended
+
             // The intro says the character answers first: until it does, the call is still ringing.
             call.phase != LiveCallPhase.Live || !call.answered -> if (call.reconnecting) TurnState.Reconnecting else TurnState.Calling
 
@@ -471,11 +473,12 @@ internal fun CallTurn(
             TurnState.Muted -> stringResource(R.string.conversation_muted)
             TurnState.Typed, TurnState.Yours -> stringResource(R.string.conversation_your_turn)
             TurnState.Listening -> stringResource(R.string.conversation_listening)
+            TurnState.Ended -> stringResource(R.string.conversation_call_ended)
         }
     val detail =
         when (state) {
             TurnState.Calling -> stringResource(R.string.conversation_answers_first, name)
-            TurnState.Reconnecting, TurnState.Goodbye -> null
+            TurnState.Reconnecting, TurnState.Goodbye, TurnState.Ended -> null
             TurnState.Character -> wrapUp ?: stringResource(R.string.conversation_listen_then_answer).takeIf { firstTurn }
             TurnState.Muted -> wrapUp ?: stringResource(R.string.conversation_muted_detail)
             TurnState.Typed -> wrapUp ?: stringResource(R.string.conversation_type_below)
@@ -489,7 +492,11 @@ internal fun CallTurn(
             Column {
                 Text(
                     title,
-                    Modifier.semantics { if (state == TurnState.Reconnecting) liveRegion = LiveRegionMode.Polite },
+                    Modifier.semantics {
+                        if (state == TurnState.Reconnecting || state == TurnState.Ended) {
+                            liveRegion = LiveRegionMode.Polite
+                        }
+                    },
                     style = MaterialTheme.typography.titleSmall,
                 )
                 if (detail != null) {
@@ -597,6 +604,10 @@ private fun TurnMark(
 
         TurnState.Muted -> {
             MarkDisc(R.drawable.ic_mic_off, MaterialTheme.colorScheme.surfaceContainerHigh)
+        }
+
+        TurnState.Ended -> {
+            MarkDisc(R.drawable.ic_call_end, MaterialTheme.colorScheme.surfaceContainerHigh)
         }
 
         TurnState.Typed -> {
