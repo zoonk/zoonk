@@ -5099,7 +5099,7 @@ msgstr "Posso usar a página como currículo?"
 #: src/components/marketing/pages/personal-page-questions.ts
 msgctxt "marketing.JZFo8S"
 msgid "No. Your page is at zoonk.com/@ and your username. With a subscription you can also take skill tests, and your page has an address of its own: name.zoonk.me, or a domain you own."
-msgstr "Não. Sua página fica em zoonk.com/@ e no seu nome de usuário. Com uma assinatura, você também pode fazer testes de habilidades, e sua página ganha um endereço próprio: name.zoonk.me ou um domínio seu."
+msgstr "Não. Sua página fica em zoonk.com/@ e no seu nome de usuário. Com uma assinatura, você também pode fazer testes de habilidades, e sua página ganha um endereço próprio: nome.zoonk.me ou um domínio seu."
 
 #. On the Personal page page: whether having a page takes paying.
 #: src/components/marketing/pages/personal-page-questions.ts
@@ -7168,7 +7168,7 @@ msgstr "Simulados com tempo marcado, como na prova de verdade"
 #: src/components/pricing/plus-benefits.tsx
 msgctxt "BO-YFZ"
 msgid "Your own page at name.zoonk.me"
-msgstr "Sua própria página em name.zoonk.me"
+msgstr "Sua própria página em nome.zoonk.me"
 
 #: src/components/pricing/plus-benefits.tsx
 msgctxt "J84WfZ"

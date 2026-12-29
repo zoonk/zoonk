@@ -7168,7 +7168,7 @@ msgstr "Gerçek sınavla aynı süre sınırına sahip deneme sınavları"
 #: src/components/pricing/plus-benefits.tsx
 msgctxt "BO-YFZ"
 msgid "Your own page at name.zoonk.me"
-msgstr "name.zoonk.me adresinde kendi sayfan"
+msgstr "adın.zoonk.me adresinde kendi sayfan"
 
 #: src/components/pricing/plus-benefits.tsx
 msgctxt "J84WfZ"

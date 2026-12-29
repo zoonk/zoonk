@@ -5099,7 +5099,7 @@ msgstr "履歴書として使えますか？"
 #: src/components/marketing/pages/personal-page-questions.ts
 msgctxt "marketing.JZFo8S"
 msgid "No. Your page is at zoonk.com/@ and your username. With a subscription you can also take skill tests, and your page has an address of its own: name.zoonk.me, or a domain you own."
-msgstr "いいえ。ページのアドレスはzoonk.com/@にユーザー名を続けたものです。サブスクリプションに登録すると、スキルテストも受けられます。また、ページには専用のアドレスが設定され、name.zoonk.meや所有しているドメインを使えます。"
+msgstr "いいえ。ページのアドレスはzoonk.com/@にユーザー名を続けたものです。サブスクリプションに登録すると、スキルテストも受けられます。また、ページには専用のアドレスが設定され、名前.zoonk.meや所有しているドメインを使えます。"
 
 #. On the Personal page page: whether having a page takes paying.
 #: src/components/marketing/pages/personal-page-questions.ts
@@ -7168,7 +7168,7 @@ msgstr "本番と同じ制限時間の模試"
 #: src/components/pricing/plus-benefits.tsx
 msgctxt "BO-YFZ"
 msgid "Your own page at name.zoonk.me"
-msgstr "name.zoonk.meに自分のページを作成"
+msgstr "名前.zoonk.meに自分のページを作成"
 
 #: src/components/pricing/plus-benefits.tsx
 msgctxt "J84WfZ"

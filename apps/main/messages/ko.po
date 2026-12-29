@@ -7168,7 +7168,7 @@ msgstr "실제 시험과 시간 제한이 같은 모의고사"
 #: src/components/pricing/plus-benefits.tsx
 msgctxt "BO-YFZ"
 msgid "Your own page at name.zoonk.me"
-msgstr "name.zoonk.me에 나만의 페이지"
+msgstr "이름.zoonk.me에 나만의 페이지"
 
 #: src/components/pricing/plus-benefits.tsx
 msgctxt "J84WfZ"
