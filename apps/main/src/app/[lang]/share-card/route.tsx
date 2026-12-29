@@ -46,7 +46,7 @@ function GoalField({ action, example, lead }: { action: string; example: string;
         alignItems: "center",
         background: PAPER_COLORS.paper,
         borderRadius: 32,
-        bottom: 72,
+        bottom: 56,
         boxShadow: "0 24px 60px rgba(0, 16, 61, 0.26)",
         color: SHARE_CARD_TONES.sky.ink,
         display: "flex",
@@ -137,11 +137,13 @@ export async function GET(_request: Request, { params }: RouteContext<"/[lang]/s
           alignItems: "center",
           display: "flex",
           flexDirection: "column",
-          fontSize: 128,
+          fontSize: 112,
           fontWeight: getOpenGraphTitleWeight(`${question.lead}${question.accent ?? ""}`),
+          // Two lines end above the character, however wide a language makes them.
+          height: 338,
+          justifyContent: "center",
           letterSpacing: "-0.055em",
           lineHeight: 1.01,
-          paddingTop: 76,
           width: "100%",
         }}
       >
@@ -156,7 +158,7 @@ export async function GET(_request: Request, { params }: RouteContext<"/[lang]/s
         )}
       </div>
 
-      <ShareCardFigure art={{ cast: "zu-cheer" }} bottom={186} right={124} size={200} />
+      <ShareCardFigure art={{ cast: "zu-cheer" }} bottom={170} right={124} size={200} />
 
       <GoalField
         action={t("Build my plan")}
