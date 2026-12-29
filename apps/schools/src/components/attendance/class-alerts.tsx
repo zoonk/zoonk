@@ -4,14 +4,12 @@ import { type Roll } from "@zoonk/core/schools/attendance/see-roll";
 import {
   ListGroup,
   ListRow,
-  ListRowButton,
   ListRowContent,
   ListRowDescription,
-  ListRowIcon,
   ListRowTitle,
-  ListRowTrailing,
 } from "@zoonk/learn/_components/list-group";
 import { SheetHeader } from "@zoonk/learn/_components/sheet-header";
+import { Button } from "@zoonk/ui/components/button";
 import {
   Drawer,
   DrawerContent,
@@ -43,8 +41,8 @@ function AlertList({ students }: Pick<Roll, "students">) {
 }
 
 /**
- * What everyone with these students must know, over their faces so somebody new to the class meets it first. Whose
- * it is opens in a sheet, since the class may be looking at the same screen.
+ * What everyone with these students must know, at the top so somebody new to the class meets it first. Whose it is
+ * opens in a sheet, since the class may be looking at the same screen.
  */
 export function ClassAlerts({ students }: Pick<Roll, "students">) {
   const t = useExtracted();
@@ -60,15 +58,11 @@ export function ClassAlerts({ students }: Pick<Roll, "students">) {
       <Drawer>
         <DrawerTrigger
           render={
-            <ListRowButton>
-              <ListRowIcon className="text-warning">
-                <CircleAlertIcon aria-hidden="true" />
-              </ListRowIcon>
-              <ListRowContent>
-                <ListRowTitle>{title}</ListRowTitle>
-              </ListRowContent>
-              <ListRowTrailing>{alerted.length}</ListRowTrailing>
-            </ListRowButton>
+            <Button size="bar" variant="outline">
+              <CircleAlertIcon aria-hidden="true" className="text-warning" />
+              <span className="max-sm:sr-only">{title}</span>
+              <span className="tabular-nums">{alerted.length}</span>
+            </Button>
           }
         />
         <DrawerPopup>

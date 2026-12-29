@@ -239,6 +239,11 @@ export function TeacherDay({
   });
 
   const owed = [...untaken, ...today.untaken];
+  const unsent = waiting.filter(({ tried }) => tried);
+
+  const isUnsent = ({ classId, day: on, roll }: TodayMeeting) =>
+    roll !== null &&
+    unsent.some(({ input }) => isSameRoll(input, { classId, day: on, slot: roll.slot }));
 
   const isNothing =
     !hasMore &&
@@ -248,8 +253,6 @@ export function TeacherDay({
 
   return (
     <div className="flex flex-col gap-10 empty:hidden">
-      {waiting.some(({ tried }) => tried) && <SavedOnPhone />}
-
       {top && <WaitingCard line={top} />}
 
       {current.length > 0 && (
@@ -264,6 +267,7 @@ export function TeacherDay({
               }
               hasLessons={hasOurs(today.schools, meeting.schoolId)}
               isKept={isKept}
+              isUnsent={isUnsent(meeting)}
               key={getMeetingKey(meeting)}
               meeting={meeting}
               onSaidHowItWent={() => setSaid((earlier) => [...earlier, getMeetingKey(meeting)])}
@@ -333,6 +337,9 @@ export function TeacherDay({
           today: dayAt(one.schoolId),
         }))}
       />
+
+      {/* Of a class with no card here. Last, so nothing moves when it's sent. */}
+      {unsent.length > current.filter((meeting) => isUnsent(meeting)).length && <SavedOnPhone />}
     </div>
   );
 }

@@ -17,7 +17,6 @@ import { useState } from "react";
 import { FaceGrid } from "../class/face-grid";
 import { AttendanceBar, CardsBar } from "./attendance-bar";
 import { AttendanceFace } from "./attendance-face";
-import { ClassAlerts } from "./class-alerts";
 import { FoundStudents } from "./found-students";
 import { MissingReadout } from "./missing-readout";
 import { RollActions } from "./roll-actions";
@@ -31,7 +30,6 @@ import {
   putTaps,
   tapTo,
 } from "./roll-marks";
-import { SavedOnPhone } from "./saved-on-phone";
 import { useRollCards } from "./use-roll-cards";
 
 const LazyRollCamera = dynamic(() => import("./roll-camera"));
@@ -257,6 +255,7 @@ export function AttendanceScreen({
           <AttendanceBar
             code={picked ? codeOf(picked.enrollmentId) : null}
             isFull={marks.size === 0}
+            isKeptHere={base.waiting?.tried === true}
             isTaken={base.isTaken}
             onDone={finish}
             onPick={(code) => picked && mark(picked.enrollmentId, code)}
@@ -271,7 +270,6 @@ export function AttendanceScreen({
       title={t("Who’s missing?")}
     >
       {slots.length > 1 && <RollSlots roll={roll} />}
-      {base.waiting?.tried && <SavedOnPhone />}
       {cards.seen && <LazyRollCamera onSeen={cards.see} seen={cards.seen} students={students} />}
       <FoundStudents
         students={students.filter(({ enrollmentId, found }) => {
@@ -279,7 +277,6 @@ export function AttendanceScreen({
           return found?.words && meaning && meaning !== "late" && meaning !== "present";
         })}
       />
-      {isOpen && <ClassAlerts students={students} />}
       {isOpen ? (
         <FaceGrid label={t("Who’s missing?")}>
           {students.map((student) => {

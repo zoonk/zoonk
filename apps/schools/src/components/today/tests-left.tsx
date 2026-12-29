@@ -15,6 +15,7 @@ import {
   PageSectionHeader,
   PageSectionTitle,
 } from "@zoonk/learn/_components/page";
+import { useExtracted } from "next-intl";
 import { useClassesDone } from "../rounds/use-classes-done";
 import { useTestDays } from "../tests/use-test-days";
 
@@ -23,6 +24,7 @@ const MOST_CLASSES = 5;
 
 /** Tests the school gives in many classes, each with the ones that still have to take it and whose they are. */
 export function TestsLeft({ tests, today }: Left) {
+  const t = useExtracted();
   const sayDone = useClassesDone();
   const showDays = useTestDays();
 
@@ -39,7 +41,18 @@ export function TestsLeft({ tests, today }: Left) {
           <ListRowLink href={getTestPath(assignmentId)} key={assignmentId}>
             <ListRowContent>
               <ListRowTitle>{name}</ListRowTitle>
-              {teacher && <ListRowDescription>{teacher}</ListRowDescription>}
+              <ListRowDescription>
+                {[
+                  t({
+                    description:
+                      "Of a class whose teacher still has to give it a test the school gives in many.",
+                    message: "Not given yet",
+                  }),
+                  teacher,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </ListRowDescription>
             </ListRowContent>
           </ListRowLink>
         ))}

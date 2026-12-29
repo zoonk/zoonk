@@ -32,18 +32,21 @@ function useAskLabel() {
   const locale = useAppLocale();
   const list = new Intl.ListFormat(locale, { type: "conjunction" });
 
-  return (students: readonly GradeStudent[]) =>
+  return ({ students, title }: { students: readonly GradeStudent[]; title: string }) =>
     students.length <= FEW
       ? t({
           description:
-            "Puts work a student still owes on their page. {names} is one or two first names.",
-          message: "Ask {names} to hand it in",
-          values: { names: list.format(students.map(({ name }) => name.short)) },
+            "[button] Puts work a student still owes on their page. {names} is one or two first names and {title} the work.",
+          message: "Ask {names} for “{title}”",
+          values: { names: list.format(students.map(({ name }) => name.short)), title },
         })
-      : t(
-          "{count, plural, one {Ask # student to hand it in} other {Ask # students to hand it in}}",
-          { count: students.length },
-        );
+      : t({
+          description:
+            "[button] Puts work some students still owe on their pages. {title} is the work.",
+          message:
+            "{count, plural, one {Ask # student for “{title}”} other {Ask # students for “{title}”}}",
+          values: { count: students.length, title },
+        });
 }
 
 /** After the term is closed: when everyone sees it, or the button that sends it on its way. */
@@ -205,7 +208,7 @@ export function GradesBar({
             )
           }
         >
-          {askLabel(toAsk.students)}
+          {askLabel({ students: toAsk.students, title: toAsk.column.title })}
         </EnterButton>
       </BottomBar>
     );

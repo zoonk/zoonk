@@ -14,6 +14,7 @@ import { ItemLine } from "@zoonk/learn/questions/item-text";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { formatClockTime } from "@zoonk/utils/date-format";
+import { CloudOffIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { SchoolCrest } from "../class/school-crest";
 import { CardFrame } from "./card-frame";
@@ -163,6 +164,7 @@ export function ClassCard({
   day,
   hasLessons,
   isKept,
+  isUnsent,
   meeting,
   onSaidHowItWent,
   school,
@@ -175,6 +177,8 @@ export function ClassCard({
   day?: string;
   hasLessons: boolean;
   isKept: boolean;
+  /** Its attendance is on this phone and nowhere else yet. */
+  isUnsent: boolean;
   meeting: TodayMeeting;
   onSaidHowItWent: () => void;
   school: School | null;
@@ -216,11 +220,15 @@ export function ClassCard({
         )}
         {roll?.taken && (
           <LearnLink
-            className="focus-visible:ring-ring/50 hit-area relative flex w-fit items-center gap-2 rounded-md text-base font-medium outline-none focus-visible:ring-[3px]"
+            className="focus-visible:ring-ring/50 hit-area relative flex w-fit max-w-full items-center gap-2 rounded-md text-base font-medium outline-none focus-visible:ring-[3px]"
             href={getRollPath(place)}
           >
-            <DoneMark />
-            <span>
+            {isUnsent ? (
+              <CloudOffIcon aria-hidden="true" className="size-4 shrink-0" />
+            ) : (
+              <DoneMark />
+            )}
+            <span className="shrink-0">
               <span className="sr-only">{t("Attendance")}</span>{" "}
               {t({
                 description: "How many students are here, of how many in the class.",
@@ -228,6 +236,11 @@ export function ClassCard({
                 values: roll.taken,
               })}
             </span>
+            {isUnsent && (
+              <span className="text-muted-foreground truncate text-sm font-normal" role="status">
+                {t("Saved on this device")}
+              </span>
+            )}
           </LearnLink>
         )}
       </CardHead>

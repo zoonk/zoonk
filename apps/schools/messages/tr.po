@@ -2930,6 +2930,7 @@ msgid "Use their cards"
 msgstr "Kartlarla al"
 
 #: src/components/attendance/saved-on-phone.tsx
+#: src/components/today/class-card.tsx
 msgctxt "92JtiG"
 msgid "Saved on this device"
 msgstr "Bu cihaza kaydedildi"
@@ -7077,16 +7078,17 @@ msgctxt "zgdwQ-"
 msgid "{term} isn’t closed yet"
 msgstr "{term} henüz kapatılmadı"
 
-#. Puts work a student still owes on their page. {names} is one or two first names.
+#. [button] Puts work a student still owes on their page. {names} is one or two first names and {title} the work.
 #: src/components/marks/grades-bar.tsx
-msgctxt "EXLQI7"
-msgid "Ask {names} to hand it in"
-msgstr "Ödevi şu öğrencilerden iste: {names}"
+msgctxt "FyD6pi"
+msgid "Ask {names} for “{title}”"
+msgstr "“{title}” ödevini iste: {names}"
 
+#. [button] Puts work some students still owe on their pages. {title} is the work.
 #: src/components/marks/grades-bar.tsx
-msgctxt "x54Zg-"
-msgid "{count, plural, one {Ask # student to hand it in} other {Ask # students to hand it in}}"
-msgstr "{count, plural, one {# öğrenciden ödevi iste} other {# öğrenciden ödevi iste}}"
+msgctxt "7SIlmx"
+msgid "{count, plural, one {Ask # student for “{title}”} other {Ask # students for “{title}”}}"
+msgstr "{count, plural, one {# öğrenciden “{title}” ödevini iste} other {# öğrenciden “{title}” ödevini iste}}"
 
 #: src/components/marks/grades-bar.tsx
 #: src/components/marks/year-bar.tsx
@@ -13405,6 +13407,12 @@ msgstr "Sizi bekleyen bir şey yok"
 msgctxt "vhwYA0"
 msgid "Later today"
 msgstr "Bugün, daha sonra"
+
+#. Of a class whose teacher still has to give it a test the school gives in many.
+#: src/components/today/tests-left.tsx
+msgctxt "7-kn4V"
+msgid "Not given yet"
+msgstr "Henüz verilmedi"
 
 #: src/components/today/use-office-lines.ts
 msgctxt "rH72Gq"

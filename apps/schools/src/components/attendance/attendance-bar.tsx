@@ -7,10 +7,12 @@ import { Button } from "@zoonk/ui/components/button";
 import { useExtracted } from "next-intl";
 import { PickedStudent } from "./picked-student";
 import { type RollCode } from "./roll-marks";
+import { SavedOnPhone } from "./saved-on-phone";
 
 export function AttendanceBar({
   code,
   isFull,
+  isKeptHere,
   isTaken,
   onDone,
   onPick,
@@ -19,6 +21,8 @@ export function AttendanceBar({
 }: {
   code: RollCode | null;
   isFull: boolean;
+  /** It's on this phone and nowhere else yet. */
+  isKeptHere: boolean;
   /** Somebody said "Done" before, so no marks means everyone was here. */
   isTaken: boolean;
   onDone: () => void;
@@ -43,7 +47,8 @@ export function AttendanceBar({
               student={picked}
             />
           )}
-          {!picked && (isFull || !isTaken) && (
+          {!picked && isKeptHere && <SavedOnPhone />}
+          {!picked && !isKeptHere && (isFull || !isTaken) && (
             <span className="text-muted-foreground text-sm">
               {isTaken ? t("Everyone’s here") : t("Not taken yet")}
             </span>

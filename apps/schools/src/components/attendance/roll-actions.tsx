@@ -5,8 +5,9 @@ import { Button } from "@zoonk/ui/components/button";
 import { ScanLineIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { AttendanceDay } from "./attendance-day";
+import { ClassAlerts } from "./class-alerts";
 
-/** What ends the bar of a class's attendance: its cards, and another day. */
+/** What ends the bar of a class's attendance: what to know about its students, its cards, and another day. */
 export function RollActions({
   isKept,
   onCards,
@@ -22,6 +23,7 @@ export function RollActions({
 
   return (
     <>
+      {roll.isOpen && <ClassAlerts students={roll.students} />}
       {onCards && (
         <Button onClick={onCards} size="bar" variant="outline">
           <ScanLineIcon aria-hidden="true" />
