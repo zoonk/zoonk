@@ -72,11 +72,14 @@ import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.writingAreaColors
 import com.zoonk.android.ui.components.writingAreaFocusRing
 import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.factsLine
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.format.formatWholeMinutes
+import com.zoonk.android.ui.format.languageName
 import com.zoonk.android.ui.scaffold.TaskScaffold
 import com.zoonk.api.models.SkillTest
 import com.zoonk.api.models.SkillTestQuestion
+import com.zoonk.api.models.SkillTestTarget
 import kotlinx.coroutines.delay
 import kotlinx.serialization.builtins.serializer
 import java.util.UUID
@@ -350,7 +353,12 @@ private fun Writing(
                 if (isWritten) {
                     pluralStringResource(R.plurals.skilltest_words, count, count)
                 } else {
-                    pluralStringResource(R.plurals.skilltest_word_count, needed, formatNumber(count.toDouble(), currentLocale()), needed)
+                    val locale = currentLocale()
+                    val language = (sitting.target as? SkillTestTarget.SkillTestTargetLanguageLevelValue)?.value?.targetLanguage
+                    factsLine(
+                        pluralStringResource(R.plurals.skilltest_word_count, needed, formatNumber(count.toDouble(), locale), needed),
+                        language?.let { languageName(it, locale) },
+                    )
                 }
             val answer = stringResource(R.string.skilltest_your_answer)
             // Most of the page is theirs to write on, however much of it the keyboard leaves.

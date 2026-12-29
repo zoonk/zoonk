@@ -13,7 +13,12 @@
     <string name="skilltest_read_listen">Read and listen</string>
     <!-- A part of a language's test, over how many words to write. -->
     <string name="skilltest_write">Write</string>
-    <!-- How long a text to write is. -->
+    <!-- Beside “Write”, before a test: how long the text has to be. -->
+    <plurals name="skilltest_words_at_least">
+        <item quantity="one">At least %1$d word</item>
+        <item quantity="other">At least %1$d words</item>
+    </plurals>
+    <!-- Under a text somebody wrote in a test: how long it is. -->
     <plurals name="skilltest_words">
         <item quantity="one">%1$d word</item>
         <item quantity="other">%1$d words</item>
@@ -60,8 +65,8 @@
     <string name="skilltest_your_answer">Your answer</string>
     <!-- Under a text somebody writes in a test: how many words it has, of how many it needs. -->
     <plurals name="skilltest_word_count">
-        <item quantity="one">%1$s of %2$d word</item>
-        <item quantity="other">%1$s of %2$d words</item>
+        <item quantity="one">%1$s of at least %2$d word</item>
+        <item quantity="other">%1$s of at least %2$d words</item>
     </plurals>
     <!-- After “Connection lost.”, while somebody writes a text in a test. -->
     <string name="skilltest_text_kept">Your text is kept on this device.</string>

@@ -290,7 +290,7 @@ private fun Ready(
                 PartRow(
                     R.drawable.ic_edit,
                     stringResource(R.string.skilltest_write),
-                    pluralStringResource(R.plurals.skilltest_words, words.toInt(), words.toInt()),
+                    pluralStringResource(R.plurals.skilltest_words_at_least, words.toInt(), words.toInt()),
                 )
                 ListDivider()
                 PartRow(R.drawable.ic_mic, stringResource(R.string.skilltest_talk), formatMinutes(rules.callSeconds / 60.0, locale))
