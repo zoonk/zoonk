@@ -202,7 +202,7 @@ struct FamilyRulesTests {
   @Test func anAbsenceNeverEndsBeforeItStartsNorGoesPastWhatASchoolTakes() {
     let day = 86_400.0
     let today = Date(timeIntervalSince1970: 20_000 * day)
-    var away = AwayDays(today: today)
+    var away = AwayDays(today: today, firstDay: today)
     away.start(on: today.addingTimeInterval(3 * day))
     #expect(away.ends == away.starts)
     away.end(on: today.addingTimeInterval(90 * day))

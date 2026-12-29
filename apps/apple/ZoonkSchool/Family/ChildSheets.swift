@@ -12,6 +12,8 @@ final class TellingAway {
 struct SayAwayPage: SchoolPage {
   let childID: String
   let name: String
+  /// The next one with class.
+  let firstDay: String
   /// The school's own day.
   let today: String
   let telling: TellingAway
@@ -44,7 +46,9 @@ private struct SayAwaySheet: View {
 
   init(page: SayAwayPage) {
     self.page = page
-    _days = State(initialValue: AwayDays(today: PlanDate.date(page.today) ?? .now))
+    let today = PlanDate.date(page.today) ?? .now
+    _days = State(
+      initialValue: AwayDays(today: today, firstDay: PlanDate.date(page.firstDay) ?? today))
   }
 
   var body: some View {

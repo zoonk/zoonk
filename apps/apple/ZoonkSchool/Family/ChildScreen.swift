@@ -133,8 +133,13 @@ struct ChildParts: View {
   var body: some View {
     let details = dependencies.family.child(child.id)
 
-    DaysAtSchool(read: details.value?.days) {
-      sayAway.listBlock().rowInsets(.bottom, 8).listRowSeparator(.hidden)
+    DaysAtSchool(
+      read: details.value?.days, hasAhead: child.nextClassDay != nil || !child.saidAway.isEmpty
+    ) {
+      // Once the school year has no class left, there's no day to be away from.
+      if let day = child.nextClassDay {
+        sayAway(from: day).listBlock().rowInsets(.bottom, 8).listRowSeparator(.hidden)
+      }
 
       ForEach(child.saidAway, id: \.startsOn) { days in
         SaidAwayRow(
@@ -166,11 +171,12 @@ struct ChildParts: View {
     }
   }
 
-  private var sayAway: some View {
+  private func sayAway(from day: String) -> some View {
     Button {
       router.show(
         sheet: SayAwayPage(
-          childID: child.id, name: child.name, today: child.today.day, telling: visit.telling))
+          childID: child.id, name: child.name, firstDay: day, today: child.today.day,
+          telling: visit.telling))
     } label: {
       Label {
         Text(

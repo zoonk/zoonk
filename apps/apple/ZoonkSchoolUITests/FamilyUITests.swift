@@ -24,7 +24,7 @@ struct FamilyUITests {
     try press("Away or late")
     try press("Tell the school")
     try find("The school knows")
-    // The wrong day was told, which is easy: the form starts on today.
+    // The wrong day was told, which is easy: the form starts on the next one with class.
     try press("Undo")
     #expect(app.buttons["Undo"].firstMatch.waitForNonExistence(timeout: 10))
 
