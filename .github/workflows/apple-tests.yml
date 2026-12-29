@@ -83,3 +83,12 @@ jobs:
             COMPILER_INDEX_STORE_ENABLE=NO
             GCC_GENERATE_DEBUGGING_SYMBOLS=NO
         run: make -C apps/apple ui-test APP_SCHEME=ZoonkSchool
+
+      # A test only sees that the app is gone. The system says who ended it and why.
+      - name: Say why an app stopped
+        if: failure()
+        shell: bash
+        run: |
+          find "$HOME/Library/Logs/DiagnosticReports" -name '*.ips' -print0 | while IFS= read -r -d '' report; do
+            tail -n +2 "$report" | jq -r '[.procName, .procLaunch, .captureTime, .exception.type, .termination.namespace, (.termination.code | tostring), ((.termination.reasons // []) | join(" ")), .termination.indicator, ((.asi // {}) | tostring)] | map(. // "-") | join(" | ")' || true
+          done
