@@ -63,7 +63,7 @@ test("a company that pays gives anyone the plan for its open job, on its own sit
   await page.getByRole("button", { name: "Prepare for it" }).click();
   await page.waitForURL(`${origin}/learn`);
 
-  await expect(page.getByRole("navigation", { name: "Stages" })).toBeVisible();
+  await expect(page.getByText("Getting lesson 1 ready")).toBeVisible();
   expect(await countPlans(organizationId)).toBe(1);
 
   await page.goto(`${origin}/jobs/buyer`);

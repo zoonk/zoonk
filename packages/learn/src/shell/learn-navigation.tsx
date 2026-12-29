@@ -139,8 +139,6 @@ function TabIcon({
   );
 }
 
-const SIDE_TABS = LEARN_TABS.filter((tab) => tab !== "practice");
-
 const SIDE_TAB_ITEM_CLASS = cn(
   SIDEBAR_ITEM_CLASS,
   "has-data-link-pending:bg-muted has-data-link-pending:text-foreground data-held:bg-muted data-held:text-foreground",
@@ -169,8 +167,14 @@ function SideTab({ activeTab, buddy, missions, tab }: LearnNavigationProps & { t
   );
 }
 
-/** Place it inside `Sidebar`, which lists what Practice holds under a title of its own. */
-export function LearnSideNavigation(props: LearnNavigationProps) {
+/** Place it inside `Sidebar`. */
+export function LearnSideNavigation({
+  listsPractice = false,
+  ...props
+}: LearnNavigationProps & {
+  /** The sidebar lists what Practice holds under a title of its own, in the tab's place. */
+  listsPractice?: boolean;
+}) {
   const t = useExtracted();
   const locale = useAppLocale();
 
@@ -182,7 +186,7 @@ export function LearnSideNavigation(props: LearnNavigationProps) {
       lang={locale}
     >
       <ul className="flex flex-col gap-0.5">
-        {SIDE_TABS.map((tab) => (
+        {LEARN_TABS.filter((tab) => tab !== "practice" || !listsPractice).map((tab) => (
           <li key={tab}>
             <SideTab {...props} tab={tab} />
           </li>
