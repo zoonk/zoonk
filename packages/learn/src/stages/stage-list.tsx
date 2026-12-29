@@ -4,6 +4,7 @@ import { OpenPageHere } from "@zoonk/ui/components/open-page-here";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { LineDrawings } from "../_components/lesson-icon";
 import { LessonPicture } from "../_components/lesson-picture";
 import {
   LIST_ROW_CLASS,
@@ -283,11 +284,13 @@ export function StageList({ className, ...props }: React.ComponentProps<"ol">) {
   const t = useExtracted();
 
   return (
-    <ol
-      aria-label={t("Stages")}
-      className={cn("flex flex-col [--stages-open:15rem]", className)}
-      data-slot="stage-list"
-      {...props}
-    />
+    <LineDrawings>
+      <ol
+        aria-label={t("Stages")}
+        className={cn("flex flex-col [--stages-open:15rem]", className)}
+        data-slot="stage-list"
+        {...props}
+      />
+    </LineDrawings>
   );
 }

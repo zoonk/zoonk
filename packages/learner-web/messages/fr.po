@@ -1085,8 +1085,11 @@ msgid "This page isn’t here"
 msgstr "Cette page n’existe pas"
 
 #: src/components/learn/stages-page-bar.tsx
+#: src/plan/missing-subject.tsx
 #: src/plan/stages-no-goal.tsx
 #: src/plan/stages-page.tsx
+#: src/plan/subject-data.tsx
+#: src/plan/subject-page.tsx
 msgctxt "1dhGuO"
 msgid "All stages"
 msgstr ""
@@ -1139,6 +1142,7 @@ msgstr "Entraînement à la rédaction"
 #: src/exam/exam-page.tsx
 #: src/frame/learn-sidebar-learner.tsx
 #: src/mock/mock-chooser-page.tsx
+#: src/plan/subject-screen-client.tsx
 msgctxt "9HjIgh"
 msgid "Your exam"
 msgstr "Ton examen"
@@ -1513,13 +1517,6 @@ msgstr "Unité"
 msgctxt "9dC4eV"
 msgid "A unit of your language plan, with its lessons and how far you are."
 msgstr "Une unité de ton plan de langue, avec ses leçons et ta progression."
-
-#: src/plan/missing-subject.tsx
-#: src/plan/subject-data.tsx
-#: src/plan/subject-page.tsx
-msgctxt "fz0z4c"
-msgid "Plan"
-msgstr "Plan"
 
 #: src/plan/stages-no-goal.tsx
 #: src/plan/subject-page.tsx

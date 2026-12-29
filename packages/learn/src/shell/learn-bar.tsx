@@ -61,7 +61,7 @@ function useTabName(href: string): string | undefined {
   }
 
   if (href === routes.journey) {
-    return t("Plan");
+    return t("All stages");
   }
 
   if (href === routes.buddy) {

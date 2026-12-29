@@ -2796,11 +2796,10 @@ msgstr "Bu ünitede henüz alıştırma yapabileceğin bir şey yok."
 #: src/chapter/chapter-header.tsx
 #: src/language/unit/unit-header.tsx
 #: src/shell/learn-bar.tsx
-#: src/shell/learn-navigation.tsx
 #: src/syllabus/subject-screen.tsx
-msgctxt "fz0z4c"
-msgid "Plan"
-msgstr "Plan"
+msgctxt "1dhGuO"
+msgid "All stages"
+msgstr ""
 
 #: src/chapter/chapter-header.tsx
 msgctxt "uPK7mm"
@@ -12266,6 +12265,11 @@ msgstr "Bu hedefi başlatamadık. Tekrar dene."
 msgctxt "goalSwitcher.eclXxO"
 msgid "Quick explanations"
 msgstr "Kısa açıklamalar"
+
+#: src/shell/learn-navigation.tsx
+msgctxt "fz0z4c"
+msgid "Plan"
+msgstr "Plan"
 
 #: src/shell/learn-navigation.tsx
 msgctxt "lgkU1s"

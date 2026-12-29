@@ -2796,11 +2796,10 @@ msgstr "이 챕터에는 아직 연습할 내용이 없어요."
 #: src/chapter/chapter-header.tsx
 #: src/language/unit/unit-header.tsx
 #: src/shell/learn-bar.tsx
-#: src/shell/learn-navigation.tsx
 #: src/syllabus/subject-screen.tsx
-msgctxt "fz0z4c"
-msgid "Plan"
-msgstr "계획"
+msgctxt "1dhGuO"
+msgid "All stages"
+msgstr ""
 
 #: src/chapter/chapter-header.tsx
 msgctxt "uPK7mm"
@@ -12266,6 +12265,11 @@ msgstr "이 목표를 시작하지 못했어요. 다시 시도해 보세요."
 msgctxt "goalSwitcher.eclXxO"
 msgid "Quick explanations"
 msgstr "간단한 설명"
+
+#: src/shell/learn-navigation.tsx
+msgctxt "fz0z4c"
+msgid "Plan"
+msgstr "계획"
 
 #: src/shell/learn-navigation.tsx
 msgctxt "lgkU1s"

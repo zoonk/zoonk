@@ -2796,11 +2796,10 @@ msgstr "W tym rozdziale nie ma jeszcze nic do przećwiczenia."
 #: src/chapter/chapter-header.tsx
 #: src/language/unit/unit-header.tsx
 #: src/shell/learn-bar.tsx
-#: src/shell/learn-navigation.tsx
 #: src/syllabus/subject-screen.tsx
-msgctxt "fz0z4c"
-msgid "Plan"
-msgstr "Plan"
+msgctxt "1dhGuO"
+msgid "All stages"
+msgstr ""
 
 #: src/chapter/chapter-header.tsx
 msgctxt "uPK7mm"
@@ -12266,6 +12265,11 @@ msgstr "Nie udało się rozpocząć pracy nad tym celem. Spróbuj ponownie."
 msgctxt "goalSwitcher.eclXxO"
 msgid "Quick explanations"
 msgstr "Szybkie wyjaśnienia"
+
+#: src/shell/learn-navigation.tsx
+msgctxt "fz0z4c"
+msgid "Plan"
+msgstr "Plan"
 
 #: src/shell/learn-navigation.tsx
 msgctxt "lgkU1s"

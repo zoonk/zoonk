@@ -2796,11 +2796,10 @@ msgstr "Ainda não há nada para praticar neste capítulo."
 #: src/chapter/chapter-header.tsx
 #: src/language/unit/unit-header.tsx
 #: src/shell/learn-bar.tsx
-#: src/shell/learn-navigation.tsx
 #: src/syllabus/subject-screen.tsx
-msgctxt "fz0z4c"
-msgid "Plan"
-msgstr "Plano"
+msgctxt "1dhGuO"
+msgid "All stages"
+msgstr ""
 
 #: src/chapter/chapter-header.tsx
 msgctxt "uPK7mm"
@@ -12266,6 +12265,11 @@ msgstr "A gente não conseguiu começar esse objetivo. Tente de novo."
 msgctxt "goalSwitcher.eclXxO"
 msgid "Quick explanations"
 msgstr "Explicações rápidas"
+
+#: src/shell/learn-navigation.tsx
+msgctxt "fz0z4c"
+msgid "Plan"
+msgstr "Plano"
 
 #: src/shell/learn-navigation.tsx
 msgctxt "lgkU1s"

@@ -2796,11 +2796,10 @@ msgstr "この章には、まだ練習できる内容がありません。"
 #: src/chapter/chapter-header.tsx
 #: src/language/unit/unit-header.tsx
 #: src/shell/learn-bar.tsx
-#: src/shell/learn-navigation.tsx
 #: src/syllabus/subject-screen.tsx
-msgctxt "fz0z4c"
-msgid "Plan"
-msgstr "学習計画"
+msgctxt "1dhGuO"
+msgid "All stages"
+msgstr ""
 
 #: src/chapter/chapter-header.tsx
 msgctxt "uPK7mm"
@@ -12266,6 +12265,11 @@ msgstr "この目標を始められませんでした。もう一度お試しく
 msgctxt "goalSwitcher.eclXxO"
 msgid "Quick explanations"
 msgstr "クイック解説"
+
+#: src/shell/learn-navigation.tsx
+msgctxt "fz0z4c"
+msgid "Plan"
+msgstr "学習計画"
 
 #: src/shell/learn-navigation.tsx
 msgctxt "lgkU1s"
