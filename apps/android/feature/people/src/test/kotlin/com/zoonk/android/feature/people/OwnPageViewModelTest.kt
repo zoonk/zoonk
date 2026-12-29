@@ -149,6 +149,23 @@ class OwnPageViewModelTest {
         }
 
     @Test
+    fun aSheetOverAnotherGoesBackToItAndASaveClosesTheOneThatAsked() =
+        runTest(dispatcher) {
+            pages.open(PageSheet.Details)
+            pages.openOver(PageSheet.Photo)
+            assertEquals(listOf(PageSheet.Details, PageSheet.Photo), pages.sheets)
+            pages.close()
+            assertEquals(listOf(PageSheet.Details), pages.sheets)
+
+            pages.save(PageChange.Details(PageDetailsInput(line = "New")))
+            runCurrent()
+            pages.openOver(PageSheet.Photo)
+            api.answer()
+            runCurrent()
+            assertEquals(listOf(PageSheet.Photo), pages.sheets)
+        }
+
+    @Test
     fun aTypedInterestThatDidNotSaveComesBackToItsField() =
         runTest(dispatcher) {
             pages.open(PageSheet.AddInterest)

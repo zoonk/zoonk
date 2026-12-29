@@ -4,7 +4,7 @@ import com.zoonk.android.navigation.PersonTab
 import kotlinx.serialization.Serializable
 import java.util.UUID
 
-/** What's open over one's own page, one at a time. Something new has its id from the start, so a save sent twice adds it once. */
+/** What's open over one's own page. Something new has its id from the start, so a save sent twice adds it once. */
 @Serializable
 internal sealed interface PageSheet {
     @Serializable

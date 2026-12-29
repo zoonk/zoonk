@@ -82,7 +82,7 @@ internal fun DetailsSheet(
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
             PersonPhoto(page.name, page.ownPhoto, 64.dp)
-            OutlinedButton(onClick = { pages.open(PageSheet.Photo) }) {
+            OutlinedButton(onClick = { pages.openOver(PageSheet.Photo) }) {
                 val needsOne = page.photoState == OwnPage.PhotoState.NEEDS_UPLOAD
                 Text(stringResource(if (needsOne) R.string.people_choose_photo else R.string.people_change_photo))
             }

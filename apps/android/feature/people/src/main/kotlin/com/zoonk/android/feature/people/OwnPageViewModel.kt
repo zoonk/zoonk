@@ -26,6 +26,7 @@ import com.zoonk.api.models.PageVisibilityInput
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import java.util.UUID
 
@@ -36,9 +37,12 @@ internal class OwnPageViewModel(
     generations: GenerationSource,
     handle: SavedStateHandle,
 ) : ViewModel() {
-    private var opened by handle.saveable(key = "sheet") { mutableStateOf<String?>(null) }
+    private var opened by handle.saveable(key = "sheets") { mutableStateOf("[]") }
 
-    val sheet: PageSheet? by derivedStateOf { opened?.let { Json.decodeFromString(PageSheet.serializer(), it) } }
+    /** What's open, each over the one before it, which keeps what was typed there. */
+    val sheets: List<PageSheet> by derivedStateOf { Json.decodeFromString(PAGE_SHEETS, opened) }
+
+    val sheet: PageSheet? get() = sheets.lastOrNull()
 
     val visit = Visit(onEnd = ::leave)
 
@@ -101,19 +105,24 @@ internal class OwnPageViewModel(
 
     fun open(sheet: PageSheet) {
         rowProblems = emptyMap()
-        show(sheet)
+        show(listOf(sheet))
+    }
+
+    /** Over the open sheet, which is back once this one closes. */
+    fun openOver(sheet: PageSheet) {
+        if (sheet !in sheets) show(sheets + sheet)
     }
 
     /** A save on its way keeps its sheet: what they typed is only there. */
     fun close() {
         if (saving != null) return
         stopWaiting()
-        show(null)
+        show(sheets.dropLast(1))
     }
 
-    private fun show(sheet: PageSheet?) {
+    private fun show(sheets: List<PageSheet>) {
         problem = null
-        opened = sheet?.let { Json.encodeToString(PageSheet.serializer(), it) }
+        opened = Json.encodeToString(PAGE_SHEETS, sheets)
     }
 
     private fun stopWaiting() {
@@ -152,6 +161,7 @@ internal class OwnPageViewModel(
     ) {
         if (saving != null) return
         val started = visit.number
+        val asker = sheet
         saving = work
         problem = null
         viewModelScope.launch {
@@ -160,7 +170,7 @@ internal class OwnPageViewModel(
             if (outcome == PageOutcome.Saved) {
                 refusedWords = emptySet()
                 rowProblems = emptyMap()
-                if (closes) close()
+                if (closes) show(sheets.filter { it != asker })
             } else if (started == visit.number) {
                 tell(outcome, typed)
             }
@@ -198,7 +208,7 @@ internal class OwnPageViewModel(
             }
             if (started != visit.number) return@launch
             if (change is PageChange.Interest && change.input.title in typed) unsavedInterest.send(started, change.input.title)
-            if (asker != null && asker == sheet) tell(outcome, typed, row) else refusal.send(started, outcome)
+            if (asker != null && asker in sheets) tell(outcome, typed, row) else refusal.send(started, outcome)
         }
     }
 
@@ -261,7 +271,7 @@ internal class OwnPageViewModel(
                 saving = null
                 when {
                     started == visit.number -> published(outcome)
-                    outcome == PageOutcome.Saved -> show(null)
+                    outcome == PageOutcome.Saved -> show(emptyList())
                 }
             }
     }
@@ -285,7 +295,7 @@ internal class OwnPageViewModel(
                 rowProblems = outcome.ids.associateWith { outcome }
                 refusedWords = outcome.texts
                 // Neither has a row here, so it opens their fields; their name and username are changed elsewhere.
-                if (outcome.ids.any { it in TOP_WORDS }) open(PageSheet.Details)
+                if (outcome.ids.any { it in TOP_WORDS }) openOver(PageSheet.Details)
                 if (outcome.ids.any { it in ACCOUNT_WORDS }) problem = outcome
             }
 
@@ -298,7 +308,7 @@ internal class OwnPageViewModel(
     /** Fills the page from a file. */
     fun readCv(file: PickedFile) {
         if (isSendingCv) return
-        show(null)
+        show(emptyList())
         cvName = file.name
         isSendingCv = true
         val started = visit.number
@@ -354,6 +364,7 @@ internal class OwnPageViewModel(
     private companion object {
         val TOP_WORDS = setOf("line", "contact")
         val ACCOUNT_WORDS = setOf("name", "username")
+        val PAGE_SHEETS = ListSerializer(PageSheet.serializer())
     }
 }
 
