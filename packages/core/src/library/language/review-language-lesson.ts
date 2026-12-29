@@ -11,10 +11,16 @@ import { holdBackLessonDraft } from "../generation/hold-back-lesson";
 import { recordLessonQualityDecision } from "../quality/lesson-quality-decision";
 import { toReviewProblems } from "../quality/lesson-review-problems";
 import { listDigitTileScreens, listLanguageReviewScreens } from "./_utils/language-review-screens";
+import {
+  listFirstLessonProblems,
+  listRomanizationProblems,
+  listUnshownLines,
+} from "./_utils/lesson-footing";
 import { listLessonScriptProblems } from "./_utils/lesson-script";
 import {
   type LanguageLessonDraft,
   cleanWrittenLanguageLesson,
+  readLessonPlace,
 } from "./write-language-lesson-content";
 
 type Analytics = Parameters<typeof checkLanguageLesson>[0]["analytics"];
@@ -33,18 +39,8 @@ export type LanguageLessonFix =
   | { status: "unfixed" }
   | { draft: LanguageLessonDraft; status: "fixed" };
 
-function listScreens({
-  inputs,
-  lesson,
-}: {
-  inputs: LanguageLessonDraft["inputs"];
-  lesson: LanguageLessonContent;
-}) {
-  return listLanguageReviewScreens({
-    content: lesson,
-    learnerLanguage: inputs.learnerLanguage,
-    targetLanguage: inputs.targetLanguage,
-  });
+function toPlaced({ inputs, lesson }: Pick<LanguageLessonDraft, "inputs" | "lesson">) {
+  return { content: lesson, place: readLessonPlace(inputs) };
 }
 
 /** The lesson's own description, which replaced the one its outline had before it was written. */
@@ -52,12 +48,8 @@ function toLessonInputs({ inputs, lesson }: LanguageLessonDraft) {
   return { ...inputs.writerInput, lessonDescription: lesson.description };
 }
 
-function findDigitTiles({ inputs, lesson }: LanguageLessonDraft): LessonProblem[] {
-  return listDigitTileScreens({
-    content: lesson,
-    learnerLanguage: inputs.learnerLanguage,
-    targetLanguage: inputs.targetLanguage,
-  }).map(({ screen, sentence }) => ({
+function findDigitTiles(draft: LanguageLessonDraft): LessonProblem[] {
+  return listDigitTileScreens(toPlaced(draft)).map(({ screen, sentence }) => ({
     problem: `"${sentence}" or its translation writes a number in digits, which look the same in both languages, so the learner picks that tile by sight. Fix: write the number in words in both.`,
     screen,
     source: "check",
@@ -70,6 +62,20 @@ function findScriptProblems({ inputs, lesson }: LanguageLessonDraft): LessonProb
   );
 }
 
+/** A beginner is never shown a line they can't read, or asked for a word nobody showed them. */
+function findFootingProblems({ inputs, lesson }: LanguageLessonDraft): LessonProblem[] {
+  const params = { content: lesson, inputs: readLessonPlace(inputs) };
+
+  return [...listFirstLessonProblems(params), ...listRomanizationProblems(params)].map(
+    (problem) => ({ problem, screen: null, source: "check" }),
+  );
+}
+
+/** What a fix has to have settled: a lesson that still has one is never published. */
+function findBlockingProblems(draft: LanguageLessonDraft): LessonProblem[] {
+  return [...findScriptProblems(draft), ...findFootingProblems(draft)];
+}
+
 /** Internal workflow bridge: the errors in a written lesson, before anyone sees it. */
 export async function reviewLanguageLessonDraft(
   context: ReviewContext & { lessonId?: string },
@@ -79,14 +85,18 @@ export async function reviewLanguageLessonDraft(
   const { data, provenance } = await checkLanguageLesson({
     ...toLessonInputs(draft),
     analytics: context.analytics,
-    screens: listScreens(draft),
+    screens: listLanguageReviewScreens(toPlaced(draft)),
     serviceTier: context.serviceTier,
+    unshownLines: listUnshownLines({
+      content: draft.lesson,
+      inputs: readLessonPlace(draft.inputs),
+    }),
     writerModel: draft.provenance.model,
   });
 
   const problems = [
     ...findDigitTiles(draft),
-    ...findScriptProblems(draft),
+    ...findBlockingProblems(draft),
     ...toReviewProblems(data.issues),
   ];
 
@@ -129,7 +139,7 @@ function quotesReplacedSentence({
 /**
  * Internal workflow bridge: the lesson's writer fixes what `problems` name. It may leave the lesson
  * unchanged when it finds them wrong; its answer is final. A fix code can't use, one whose recap
- * quotes a sentence it replaced, or one still writing outside its language's stored script, is
+ * quotes a sentence it replaced, or one that still has what no lesson is published with, is
  * `unfixed`.
  */
 export async function fixLanguageLessonDraft({
@@ -145,7 +155,7 @@ export async function fixLanguageLessonDraft({
     lesson: draft.lesson,
     model: draft.provenance.model,
     problems,
-    screens: listScreens(draft),
+    screens: listLanguageReviewScreens(toPlaced(draft)),
     serviceTier: context.serviceTier,
     speed,
   });
@@ -155,7 +165,7 @@ export async function fixLanguageLessonDraft({
   if (
     !lesson ||
     quotesReplacedSentence({ after: lesson, before: draft.lesson }) ||
-    findScriptProblems({ ...draft, lesson }).length > 0
+    findBlockingProblems({ ...draft, lesson }).length > 0
   ) {
     return { status: "unfixed" };
   }

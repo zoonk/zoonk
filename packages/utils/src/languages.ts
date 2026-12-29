@@ -281,6 +281,22 @@ export function usesNonLatinScript(language: string): boolean {
   return script !== undefined && script !== "Latn";
 }
 
+const SCRIPTS_WITHOUT_SPACES = new Set([
+  "Hans",
+  "Hant",
+  "Jpan",
+  "Khmr",
+  "Laoo",
+  "Mymr",
+  "Thai",
+  "Tibt",
+]);
+
+/** Whether the language runs its words together, as Japanese, Chinese and Thai do. */
+export function isWrittenWithoutSpaces(language: string): boolean {
+  return SCRIPTS_WITHOUT_SPACES.has(new Intl.Locale(language).maximize().script ?? "");
+}
+
 /** Digits, punctuation and marks shared by every script (ー, ʿ) don't count as another script. */
 const NON_LATIN_LETTER = /[^\P{L}\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u;
 

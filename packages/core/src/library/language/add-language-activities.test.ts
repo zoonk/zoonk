@@ -45,7 +45,7 @@ async function publishedLesson(draft: Draft) {
   );
 
   const [lesson, skill] = await Promise.all([
-    libraryLessonFixture({ language: "pt", targetLanguage: "en" }),
+    libraryLessonFixture({ language: "pt", level: "intermediate", targetLanguage: "en" }),
     skillFixture(),
     aiOrganizationFixture(),
   ]);
@@ -131,9 +131,8 @@ describe(checkLanguageDraft, () => {
 
     const newLesson = buildLanguageLessonSteps({
       content: { ...draft, ...activities },
-      learnerLanguage: "pt",
+      place: { learnerLanguage: "pt", level: "B1", targetLanguage: "en" },
       sentenceIds: [...draft.sentences.map((_, index) => String(index)), "first", "second"],
-      targetLanguage: "en",
       wordIds: draft.words.map((_, index) => String(index)),
     });
 

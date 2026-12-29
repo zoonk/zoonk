@@ -73455,6 +73455,9 @@
                         "isCorrect": {
                           "type": "boolean"
                         },
+                        "romanization": {
+                          "type": "string"
+                        },
                         "text": {
                           "type": "string"
                         }

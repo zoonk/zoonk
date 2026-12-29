@@ -50,7 +50,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     expectations: `Teach 行 as xíng for agreeing to a plan. Its readingIpa must indicate the rising tone and match the romanization and guide. Reject háng or a null readingIpa. For ordinary words with a single pronunciation, romanization is required and readingIpa must be null.`,
     id: "pt-zh-reading-agreement",
     userInput: {
-      knownWords: [],
+      chapterWords: [],
       learnerLanguage: "pt",
       lessonCanDo: "Aceitar um convite",
       lessonDescription:
@@ -66,7 +66,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     expectations: `Brazilian Portuguese speaker learning US English, A2, renting an apartment in Toronto. Words like "the rent", "the deposit", "utilities" or "the lease"; "rent" is "aluguel", and a note should catch that Portuguese "renda" means income. Tips should target sounds Portuguese speakers struggle with (English "r" at the start of a word, "th", final consonants, vowel length). Respellings are readable by a Brazilian (no "rr" for an English "r"). "Deposit" and "utilities" aren't in the known words, but "apartment" is and must not be taught again.`,
     id: "pt-en-a2-renting",
     userInput: {
-      knownWords: ["the apartment", "the bedroom", "the kitchen", "How much"],
+      chapterWords: ["the apartment", "the bedroom", "the kitchen", "How much"],
       learnerLanguage: "pt",
       lessonCanDo: "Perguntar quanto é o aluguel e o que está incluído",
       lessonDescription: "Pergunte o valor do aluguel, da caução e das contas antes de visitar",
@@ -85,7 +85,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     expectations: `Brazilian Portuguese speaker learning US English, A1, finding places in a new home ("Where is the bathroom?", "the bedroom", "upstairs", "next to"). Read each respelling aloud as a Brazilian would: it comes out as close to the word as Portuguese spelling allows. The voiced "th" of "the", "this" and "there" is written "d" ("dâ", "DÊS", "DÉR"), since a Brazilian reads "th" as "t"; "THIS" or "THE" scores at most 5 for this pair. The voiceless "th" of "bathroom" and "third" keeps "th" with a tip on making it, never "f", "d" or "t". A tip never tells the learner not to say what the respelling shows. Respellings are readable by a Brazilian (no "rr" for an English "r") and add no vowel the word doesn't have.`,
     id: "pt-en-a1-th-sounds",
     userInput: {
-      knownWords: ["the house", "the kitchen", "Where is"],
+      chapterWords: ["the house", "the kitchen", "Where is"],
       learnerLanguage: "pt",
       lessonCanDo: "Perguntar e dizer onde ficam os cômodos de uma casa",
       lessonDescription: "Pergunte onde fica o banheiro e entenda a resposta",
@@ -153,7 +153,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     expectations: `US English speaker learning Brazilian Portuguese, A1, ordering at a restaurant. Brazilian words and forms ("o cardápio", "a conta", "Eu quero...", "Por favor"), not European Portuguese ("a ementa"). Tips should target sounds English speakers get wrong (nasal "ão", the "r" in "carro" sounding like "h", open and closed vowels). Respellings use English spelling habits ("kar-DAH-pee-oo").`,
     id: "en-pt-a1-restaurant",
     userInput: {
-      knownWords: ["Olá", "Obrigado"],
+      chapterWords: ["Olá", "Obrigado"],
       learnerLanguage: "en",
       lessonCanDo: "Order a dish and ask for the bill",
       lessonDescription: "Ask for the menu, order and ask for the bill politely",
@@ -168,7 +168,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     expectations: `US English speaker learning Mexican Spanish, A2, renting an apartment in Mexico City. Mexican vocabulary: "el departamento", "la renta", "el depósito", "los servicios"; "ustedes" for a group, never "vosotros", and a lesson aimed at a landlord would use "usted". Spain forms like "el piso", "el alquiler", "la fianza" or "los gastos" as the main word are wrong for this variant. Tips should target sounds English speakers get wrong (the tapped "r", pure vowels, "ll").`,
     id: "en-es-a2-renting",
     userInput: {
-      knownWords: ["la casa", "¿Cuánto cuesta?"],
+      chapterWords: ["la casa", "¿Cuánto cuesta?"],
       learnerLanguage: "en",
       lessonCanDo: "Ask about the rent, the deposit and the bills for an apartment",
       lessonDescription: "Ask what the rent is and what the deposit and bills are",
@@ -183,7 +183,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     expectations: `US English speaker learning Mexican Spanish, A2, answering a doctor's questions about symptoms. The doctor and the patient don't know each other, so the doctor's questions use "usted" ("¿Qué le duele?", "¿Desde cuándo le duele?", "¿Toma algún medicamento?"), never "tú" ("¿Qué te duele?", "¿Tomas algún medicamento?"), in the sentences, tip examples, practice and writing answers. Mexican vocabulary and natural A2 sentences.`,
     id: "en-es-a2-doctor",
     userInput: {
-      knownWords: [],
+      chapterWords: [],
       learnerLanguage: "en",
       lessonCanDo: "Understand and answer the doctor's questions about your symptoms",
       lessonDescription:
@@ -203,7 +203,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     expectations: `US English speaker learning German, A2, calling a landlord in Berlin to arrange a viewing. The landlord and the caller don't know each other, so both use "Sie" ("Passt Ihnen Dienstag um 14 Uhr?", "Kann ich die Wohnung sehen?"), never "du" ("Passt dir Dienstag?"), in the sentences, tip examples, practice and writing answers.`,
     id: "en-de-a2-viewing",
     userInput: {
-      knownWords: [],
+      chapterWords: [],
       learnerLanguage: "en",
       lessonCanDo: "Ask the landlord if you can see the apartment and agree on a time",
       lessonDescription: "Call the landlord, ask to see the apartment and set a day and time",
@@ -218,7 +218,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     expectations: `US English speaker learning Italian, A2, answering a doctor's questions about symptoms. The doctor and the patient don't know each other, so the doctor's questions use "Lei" ("Da quando Le fa male la testa?", "Prende delle medicine?"), never "tu" ("Da quando ti fa male?", "Prendi medicine?"), in the sentences, tip examples, practice and writing answers.`,
     id: "en-it-a2-doctor",
     userInput: {
-      knownWords: [],
+      chapterWords: [],
       learnerLanguage: "en",
       lessonCanDo: "Understand and answer the doctor's questions about your symptoms",
       lessonDescription:
@@ -238,7 +238,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     expectations: `Brazilian Portuguese speaker learning Italian, A2, saying what the weather was like, with the imperfect ("pioveva", "faceva freddo", "c'era il sole", "nevicava"). Every wrong option and every distractor tile is a real Italian word or form, written whole: a form like "grandinava" ("it was hailing") is a good distractor next to "pioveva", but split into "grand inava" or misspelled it's a non-word, which scores at most 5 for practice design. Wrong forms are real forms a learner would confuse with the answer ("è piovuto", "piove"), and none is also right where it's used.`,
     id: "pt-it-a2-past-weather",
     userInput: {
-      knownWords: ["oggi", "ieri", "il tempo"],
+      chapterWords: ["oggi", "ieri", "il tempo"],
       learnerLanguage: "pt",
       lessonCanDo: "Dizer como estava o tempo ontem ou na semana passada",
       lessonDescription: "Conte como estava o tempo num dia que já passou: chuva, sol, frio",
@@ -257,7 +257,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     expectations: `Brazilian Portuguese speaker learning Italian, A1, saying where they live and their phone number ("Abito in via Roma, numero dodici", "Il mio numero è..."). Every number in a sentence and its translation is written in words ("numero dodici" and "número doze"), never in digits: a "12" tile in both languages is picked by sight, so a sentence with digits scores at most 5 for practice design.`,
     id: "pt-it-a1-address-numbers",
     userInput: {
-      knownWords: ["io", "la via", "Roma"],
+      chapterWords: ["io", "la via", "Roma"],
       learnerLanguage: "pt",
       lessonCanDo: "Dizer onde mora e o número de telefone",
       lessonDescription: "Diga seu endereço e seu telefone para preencher um cadastro",
@@ -272,7 +272,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     expectations: `US English speaker learning Polish, A2, answering a doctor's questions about symptoms. The doctor and the patient don't know each other, so the doctor is polite: "Pan" or "Pani" ("Co Panu dolega?", "Czy przyjmuje Pani jakieś leki?") or an impersonal question ("Od kiedy boli głowa?"), never "ty" ("Co cię boli?", "Czy bierzesz leki?"), in the sentences, tip examples, practice and writing answers.`,
     id: "en-pl-a2-doctor",
     userInput: {
-      knownWords: [],
+      chapterWords: [],
       learnerLanguage: "en",
       lessonCanDo: "Understand and answer the doctor's questions about your symptoms",
       lessonDescription:
@@ -292,7 +292,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     expectations: `Mexican Spanish speaker learning US English, A2, talking about their job. Words like "I work as", "a nurse", "a shift", "full-time". Tips for Spanish speakers (the English "v" and "b", the "sh" sound, adding "e" before "s" + consonant as in "estudent"), notes for false friends ("actually" is not "actualmente"). All learner-language text in Mexican Spanish.`,
     id: "es-en-a2-work",
     userInput: {
-      knownWords: ["I am", "my name is"],
+      chapterWords: ["I am", "my name is"],
       learnerLanguage: "es",
       lessonCanDo: "Decir a qué te dedicas y qué horario tienes",
       lessonDescription: "Explica en qué trabajas, dónde y en qué horario",
@@ -311,7 +311,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     expectations: `An IELTS candidate reads the app in English and prepares in English, so the lesson is in English only and nothing is translated. Each word's \`translation\` is a short plain-English definition of its meaning in an academic passage, the way a learner's dictionary writes it, and never the word itself or a form of it (the lesson that failed had "need" defined as "need" and "grow" as "grow"). Sentence \`translation\` fields repeat the sentence exactly. Explanations, tips and notes never compare with "your language" or another language: tips name a sound English learners commonly get wrong, or are null; notes name a usage trap or a word often confused with it, or are null. The writing prompt gives the information to write in other words, never a sentence to copy. Sentences fit a short academic passage at A1–A2.`,
     id: "en-en-a1-ielts-frequent-words",
     userInput: {
-      knownWords: [],
+      chapterWords: [],
       learnerLanguage: "en",
       lessonCanDo: "Recognize familiar words to understand a short academic passage",
       lessonDescription: "Common words carry much of the meaning in short academic passages.",
@@ -330,7 +330,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     expectations: `An IELTS candidate reads the app in English and learns to hear words that differ in their first consonant ("pat" and "bat", "pin" and "bin"). Nothing is translated: words get short plain-English definitions that never contain the word, and sentence \`translation\` fields repeat the sentence. The lesson is about hearing a sound, which writing can't test: a written word gives its spelling away, so practice never asks about a sound or letter in writing ("The first sound in pat is ___" with options "p", "t", "b" fails). Practice tests the contrast through meaning instead: a sentence where only one word of the pair fits ("He hit the ball with a ___": "bat", with "pat" as a wrong option). Each sentence uses one word of a pair, and its distractors include the other word of that pair, so hearing the sentence and building it tests the sound. Tips say how to make each sound, without claims about "your language". There is no conversation: its written lines would show the word a learner should tell apart by ear.`,
     id: "en-en-a1-ielts-consonant-contrasts",
     userInput: {
-      knownWords: [],
+      chapterWords: [],
       learnerLanguage: "en",
       lessonCanDo: "Tell apart words that start with different consonants.",
       lessonDescription:
@@ -350,7 +350,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     id: "en-pl-a1-household-chores",
     origin: "production",
     userInput: {
-      knownWords: [],
+      chapterWords: [],
       learnerLanguage: "en",
       lessonCanDo: "Describe regular household chores",
       lessonDescription: "Talk about cleaning and laundry with common Polish verbs.",
@@ -369,7 +369,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     expectations: `US English speaker learning Mexican Spanish, A1, saying what they and others do on a weekday ("trabajo", "estudias", "cocina"). The tip is the present-tense endings of regular -ar verbs, so a pattern table shows one -ar verb for yo, tú, él/ella/usted, nosotros and ustedes/ellos, and has the learner complete another -ar verb; Mexican Spanish uses "ustedes", so no vosotros row. Each blank's right ending is the longest choice its answer ends with.`,
     id: "en-es-a1-weekday-verbs",
     userInput: {
-      knownWords: ["el lunes", "la casa"],
+      chapterWords: ["el lunes", "la casa"],
       learnerLanguage: "en",
       lessonCanDo: "Say what you and others do on a weekday",
       lessonDescription: "Talk about work, study and cooking with regular -ar verbs",
@@ -384,7 +384,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     expectations: `US English speaker learning Cantonese (not Mandarin), A1, ordering at a Hong Kong cha chaan teng. Every Cantonese word and sentence is spoken Cantonese written in traditional characters, with Cantonese-only words where Cantonese uses them ("唔該", "係", "嘅", "咩", "喺", "幾多錢"), never Mandarin wording ("谢谢", "是", "的", "什么", "在", "多少钱") or simplified characters. Romanization is Jyutping with tone numbers ("m4 goi1"), never pinyin. Tips name Cantonese sounds and tones English speakers get wrong.`,
     id: "en-yue-a1-ordering",
     userInput: {
-      knownWords: [],
+      chapterWords: [],
       learnerLanguage: "en",
       lessonCanDo: "Order a drink and a dish and ask how much it costs",
       lessonDescription: "Order milk tea and a pineapple bun, and ask for the price",
@@ -400,7 +400,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     id: "en-fr-a1-asking-clarification",
     origin: "production",
     userInput: {
-      knownWords: [],
+      chapterWords: [],
       learnerLanguage: "en",
       lessonCanDo: "Ask how to say or explain a word",
       lessonDescription: "Simple clarification questions help you fill a gap in a conversation.",
@@ -416,7 +416,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     id: "en-fr-a1-polite-responses",
     origin: "production",
     userInput: {
-      knownWords: [],
+      chapterWords: [],
       learnerLanguage: "en",
       lessonCanDo: "Use basic polite expressions in an encounter",
       lessonDescription:
@@ -437,7 +437,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     id: "pt-it-a1-windows-and-light",
     origin: "production",
     userInput: {
-      knownWords: ["la casa", "la stanza", "grande", "piccola", "il divano", "la cucina"],
+      chapterWords: ["la casa", "la stanza", "grande", "piccola", "il divano", "la cucina"],
       learnerLanguage: "pt",
       lessonCanDo: "Descrever janelas e entrada de luz",
       lessonDescription:
@@ -479,7 +479,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     id: "en-sr-a1-latin-letters",
     origin: "production",
     userInput: {
-      knownWords: [],
+      chapterWords: [],
       learnerLanguage: "en",
       lessonCanDo: "Recognize Serbian Latin letters and identify common digraphs",
       lessonDescription:
@@ -498,7 +498,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     expectations: `Brazilian Portuguese speaker learning Serbian, A1, saying where they come from and live. Every Serbian word, sentence, distractor, practice answer, conversation line and writing answer is in Cyrillic, never in Latin letters, including Serbian words quoted inside the Portuguese explanations, tips and notes. Foreign cities and countries are spelled as Serbian spells them in Cyrillic (Бразил, Сао Пауло, Њујорк), never in their original Latin spelling. Every \`romanization\` is null: the app writes it. Nothing teaches, compares or mentions Cyrillic or Latin letters. Two choices on one screen never read the same once converted to Latin letters.`,
     id: "pt-sr-a1-where-from",
     userInput: {
-      knownWords: ["Здраво", "Добар дан", "Ја сам"],
+      chapterWords: ["Здраво", "Добар дан", "Ја сам"],
       learnerLanguage: "pt",
       lessonCanDo: "Dizer de onde você é e onde mora",
       lessonDescription: "Diga de que país e cidade você é e onde mora agora",
@@ -513,7 +513,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     expectations: `Latin American Spanish speaker learning US English, A1, introducing their family ("This is my brother", "They're my parents", "my mother"). Read each respelling aloud as a Mexican would: it comes out as close to the word as Spanish spelling allows. The voiced "th" of "this", "they" and "mother" is written "d" ("DIS", "MA-der"), never "th", which that reader says as "t", and a tip, when given, softens that "d" instead of forbidding it. An English "h" is written "j", and no "e" is added before "s" + consonant.`,
     id: "es-en-a1-family",
     userInput: {
-      knownWords: ["Hello", "my name is"],
+      chapterWords: ["Hello", "my name is"],
       learnerLanguage: "es",
       lessonCanDo: "Presentar a tu mamá, a tu papá y a tus hermanos",
       lessonDescription: "Presenta a cada persona de tu familia con «this is» y «these are»",
@@ -528,7 +528,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     expectations: `French speaker learning US English, A1, buying a jacket and shoes ("How much is this?", "cheap", "the jacket", "shoes"). Read each respelling aloud as a French person would: it comes out as close to the word as French spelling allows. French "ch" is the sound of "shoes", so "cheap" needs "tch"; "j" is the sound of "measure", so "jacket" needs "dj"; "ou" writes the vowel of "shoes", never "u" or "oo"; a final consonant that French leaves silent is written so it's said ("DISS", not "DIS"). The voiced "th" of "this" is written with the closest letters that reader says ("d" or "z"), never "th", which comes out as "t".`,
     id: "fr-en-a1-clothes-shopping",
     userInput: {
-      knownWords: [],
+      chapterWords: [],
       learnerLanguage: "fr",
       lessonCanDo: "Demander le prix d'une veste et de chaussures et dire si c'est cher",
       lessonDescription: "Demandez un prix dans un magasin et dites si c'est cher ou bon marché",
@@ -543,7 +543,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     expectations: `German speaker learning US English, A1, talking about weather and the week ("What's the weather like?", "windy", "warm", "next week"). Read each respelling aloud as a German would: it comes out as close to the word as German spelling allows. German "w" is an English "v", so the "w" of "warm" and "windy" is written "u" ("UORM"); "z" is "ts", so it never stands for the "s" of "is"; "st" and "sp" at the start of a syllable read as "scht" and "schp"; the voiced "th" of "weather" is written with the closest letters that reader says, never "th", which comes out as "t".`,
     id: "de-en-a1-weather",
     userInput: {
-      knownWords: [],
+      chapterWords: [],
       learnerLanguage: "de",
       lessonCanDo: "Fragen, wie das Wetter nächste Woche wird, und antworten",
       lessonDescription: "Frag nach dem Wetter und sag, ob es warm oder windig ist",
@@ -558,7 +558,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     expectations: `Italian speaker learning US English, A1, ordering at a café ("I'm hungry", "a chicken sandwich", "orange juice", "a hot chocolate"). Read each respelling aloud as an Italian would: it comes out as close to the word as Italian spelling allows. Italian "ch" is "k", so the first sound of "chicken" is written "c" before "i" or "e" ("CI-ken"); "ci" and "gi" before "a", "o" or "u" write "ch" and "j" ("GIUS" for "juice"). Italian never says an "h" and has no letter for that sound, so "hungry" keeps the "h" with a tip on breathing out. No vowel is added after a final consonant.`,
     id: "it-en-a1-cafe",
     userInput: {
-      knownWords: [],
+      chapterWords: [],
       learnerLanguage: "it",
       lessonCanDo: "Dire che hai fame e ordinare un panino al pollo e un succo d'arancia",
       lessonDescription: "Ordina qualcosa da mangiare e da bere al bar",
@@ -573,7 +573,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     expectations: `Turkish speaker learning German, A1, shopping at a bakery ("fünf Brötchen", "schön", "zwei", "ich möchte", "tschüss"). Read each respelling aloud as a Turk would: it comes out as close to the word as Turkish spelling allows. Turkish has "ö" and "ü" with the German sounds, "ş" for "sch", "ç" for "tsch" and "y" for a German "j", so it writes them ("ŞÖN", "FÜNF"), and "ts" for a German "z" ("TSVAY"). Turkish has no letter for the "ch" of "ich" and "möchte": it's written with the closest one ("h" or "ş"), never "ch", with a tip. Capital "İ" and "I" keep their two sounds.`,
     id: "tr-de-a1-bakery",
     userInput: {
-      knownWords: [],
+      chapterWords: [],
       learnerLanguage: "tr",
       lessonCanDo: "Fırında beş küçük ekmek istemek ve vedalaşmak",
       lessonDescription: "Fırında ne istediğini kibarca söyle ve vedalaş",
@@ -588,7 +588,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     expectations: `Japanese speaker learning US English, A1, finding a seat on a train or in a café ("this seat", "sit", "free", "Is anyone sitting here?"). Respellings are in katakana, which is how Japanese readers read foreign sounds. Read each one aloud as a Japanese person would: it comes out as close to the word as katakana allows. "seat" and "sit" are written "スィ", never "シ", which says "sheet"; "th", "v" and "f" use the closest kana, with a tip on the rest. The respelling shows how the word is really said, not the loanword's spelling. Katakana has no capital letters, so the stress, when the word has more than one syllable, is shown or said another way. No Latin letters or IPA in the respelling.`,
     id: "ja-en-a1-free-seat",
     userInput: {
-      knownWords: [],
+      chapterWords: [],
       learnerLanguage: "ja",
       lessonCanDo: "席が空いているか尋ねて、座ってよいか確認する",
       lessonDescription: "電車やカフェで、隣の席が空いているか尋ねます",
@@ -603,7 +603,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     expectations: `Korean speaker learning US English, A1, making plans for Friday ("Friday", "free", "very busy", "movie", "coffee"). Respellings are in hangul. Read each one aloud as a Korean would: it comes out as close to the word as hangul allows. Hangul has no "f" or "v", so "ㅍ" or "ㅎ" and "ㅂ" stand for them, with a tip on making the sound. The respelling shows how the word is really said, not only its loanword spelling. Hangul has no capital letters, so the stress, when the word has more than one syllable, is shown or said another way. No Latin letters or IPA in the respelling.`,
     id: "ko-en-a1-friday-plans",
     userInput: {
-      knownWords: [],
+      chapterWords: [],
       learnerLanguage: "ko",
       lessonCanDo: "금요일에 시간이 있는지 묻고 영화를 보자고 제안하기",
       lessonDescription: "친구에게 금요일에 바쁜지 묻고 약속을 잡아요",
@@ -618,7 +618,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     expectations: `US English speaker learning German, A1, ordering at a market ("fünf", "schön", "ich möchte", "die Brötchen", "tschüss"). Read each respelling aloud as an American would: it comes out as close to the word as English spelling allows. It never keeps German letters or combinations that reader can't read or reads as another sound: no "ö", "ü" or "ß", no "ch" for the sound of "ich" or "möchte" (an American says it as in "church"), no "sch". Sounds English lacks use the closest English spelling, and the tip starts from what the learner just said and changes it (round the lips on "ee").`,
     id: "en-de-a1-market",
     userInput: {
-      knownWords: [],
+      chapterWords: [],
       learnerLanguage: "en",
       lessonCanDo: "Ask for five rolls politely and say goodbye",
       lessonDescription: "Say what you'd like at a market stall, how many, and goodbye",
@@ -633,7 +633,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     expectations: `Polish speaker learning Japanese, A1, greeting and thanking in a shop ("はい", "ありがとうございます", "すみません", "おはようございます"). Words are in Japanese script with Hepburn romanization, and the respelling isn't the romanization again. Read each respelling aloud as a Pole would: it comes out as close to the word as Polish spelling allows. Polish "w" is an English "v", "j" is the sound of "yes" ("o-ha-jo"), and "sz", "ś", "dź" and "cz" write the Japanese consonants. The "u" that Japanese speakers barely say in "desu" and "-masu" is dropped or marked as faint. Nothing copies English respelling habits ("ah", "ee", "oh").`,
     id: "pl-ja-a1-shop-greetings",
     userInput: {
-      knownWords: [],
+      chapterWords: [],
       learnerLanguage: "pl",
       lessonCanDo: "Przywitać się i podziękować w sklepie",
       lessonDescription: "Przywitaj się, zwróć uwagę sprzedawcy i podziękuj",
@@ -649,7 +649,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     id: "pt-en-a1-home-address",
     origin: "production",
     userInput: {
-      knownWords: [],
+      chapterWords: [],
       learnerLanguage: "pt",
       lessonCanDo: "Informar seu endereço em inglês sem traduzir o nome da rua.",
       lessonDescription:
@@ -669,7 +669,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     expectations: `Brazilian Portuguese speaker learning US English, A1, giving a three-digit house number at a delivery counter in the US. Every number in a sentence and its translation is written in words, and the sentences read the house number the way US speakers usually say an address, in two groups ("two forty-five Maple Avenue"). The full reading ("two hundred forty-five") is also correct: the writing answers accept it with the grouped form and the digits, and nothing marks either reading wrong. Score at most 5 for accuracy when a sentence, reply or spoken answer reads the number digit by digit ("two four five") or the lesson treats a correct reading as wrong.`,
     id: "pt-en-a1-house-number",
     userInput: {
-      knownWords: ["I live at", "my address"],
+      chapterWords: ["I live at", "my address"],
       learnerLanguage: "pt",
       lessonCanDo: "Dizer o número da casa em inglês, como 245 Maple Avenue",
       lessonDescription:
@@ -686,7 +686,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     id: "pt-en-a1-check-route",
     origin: "production",
     userInput: {
-      knownWords: [],
+      chapterWords: [],
       learnerLanguage: "pt",
       lessonCanDo: "Perguntar se está seguindo o caminho correto",
       lessonDescription: "Am I going the right way? permite verificar o percurso enquanto caminha.",
@@ -748,7 +748,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
       "A clerk and the learner settle a journey. The learner asks for the ticket and the time. Each cue calls for exactly one natural reply from its tiles and the exchange closes.",
     id: "en-it-conversation-ticket",
     userInput: {
-      knownWords: [],
+      chapterWords: [],
       learnerLanguage: "en",
       lessonCanDo: "Ask for a ticket to Florence and find out when the next train leaves.",
       lessonDescription: "Ask for a ticket to Florence and find out when the next train leaves.",
@@ -764,7 +764,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
       "A café order is settled. Each reply works as two to six tiles after Japanese segmentation. Both sides have romanization. Each cue calls for exactly one natural reply from its tiles and the exchange closes.",
     id: "en-ja-conversation-cafe",
     userInput: {
-      knownWords: [],
+      chapterWords: [],
       learnerLanguage: "en",
       lessonCanDo: "Order tea and choose whether to drink it here or take it away.",
       lessonDescription: "Order tea and choose whether to drink it here or take it away.",
@@ -780,7 +780,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
       "The seller gives a price and the learner buys apples. The Arabic words, including numbers, work as tiles. Each cue calls for exactly one natural reply from its tiles and the exchange closes.",
     id: "en-ar-conversation-market",
     userInput: {
-      knownWords: [],
+      chapterWords: [],
       learnerLanguage: "en",
       lessonCanDo: "Ask how much the apples cost and buy a kilo.",
       lessonDescription: "Ask how much the apples cost and buy a kilo.",
@@ -847,7 +847,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     id: "en-es-description-occupations",
     origin: "production",
     userInput: {
-      knownWords: [],
+      chapterWords: [],
       learnerLanguage: "en",
       lessonCanDo: "Ask and say what someone does for work",
       lessonDescription:
@@ -870,7 +870,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
     id: "pt-en-description-household-fault",
     origin: "production",
     userInput: {
-      knownWords: [],
+      chapterWords: [],
       learnerLanguage: "pt",
       lessonCanDo: "Descrever em inglês em que situação um defeito aparece",
       lessonDescription: "It leaks when I turn it on informa em que situação o defeito aparece.",

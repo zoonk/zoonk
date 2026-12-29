@@ -4,10 +4,12 @@ import {
   type LanguageLessonContent,
   generateLanguageLesson,
 } from "@zoonk/ai/tasks/language/language-lesson";
+import { readStageRules } from "@zoonk/ai/tasks/language/language-lesson-stage";
 import { findLessonTextProblems } from "@zoonk/ai/tasks/language/learner-text";
 import { db, foundRow } from "@zoonk/db";
 import { isSameLanguage } from "@zoonk/utils/languages";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
+import { segmentWords, trimPunctuation } from "@zoonk/utils/string";
 import {
   listVoicedBankWords,
   normalizeWordKey,
@@ -25,12 +27,14 @@ import {
   loadLanguageLessonInputs,
 } from "./_utils/language-lesson-inputs";
 import { buildLanguageLessonSteps, listLessonSentences } from "./_utils/language-lesson-steps";
+import { withPickedOptions } from "./_utils/pick-wrong-options";
 import { saveLanguageLesson } from "./_utils/save-language-lesson";
 import {
   type SharedVocabulary,
   saveBankWords,
   saveSharedVocabulary,
 } from "./_utils/shared-vocabulary";
+import { readTileRomanizations } from "./_utils/tile-romanizations";
 import { type SilentRow, listLessonSilentAudio } from "./silent-audio";
 
 type Analytics = Parameters<typeof generateLanguageLesson>[0]["analytics"];
@@ -82,22 +86,58 @@ function withSharedIds({
   };
 }
 
+/** What the lesson's code checks and the options code picks read of its inputs. */
+export type WrittenLessonInputs = Pick<LanguageLessonInputs, "knownReadings"> & {
+  learnerLanguage: string;
+  targetLanguage: string;
+  writerInput: Pick<
+    LanguageLessonInputs["writerInput"],
+    "chapterLines" | "chapterWords" | "firstLesson" | "level"
+  >;
+};
+
+/** Where the lesson sits, for the rules of its stage. */
+export function readLessonPlace({
+  learnerLanguage,
+  targetLanguage,
+  writerInput,
+}: Pick<WrittenLessonInputs, "learnerLanguage" | "targetLanguage" | "writerInput">) {
+  const { chapterLines, chapterWords, firstLesson, level } = writerInput;
+  return { chapterLines, chapterWords, firstLesson, learnerLanguage, level, targetLanguage };
+}
+
+function cleanAndPick({
+  content,
+  inputs,
+}: {
+  content: LanguageLessonContent;
+  inputs: WrittenLessonInputs;
+}): LanguageLessonContent {
+  const place = readLessonPlace(inputs);
+
+  const cleaned = cleanLanguageLesson({
+    content,
+    knownReadings: inputs.knownReadings,
+    knownWords: place.chapterWords ?? [],
+    sameLanguage: isSameLanguage(inputs),
+    targetLanguage: inputs.targetLanguage,
+  });
+
+  const picked = readStageRules(place).picksWrongOptions
+    ? withPickedOptions({ ...place, content: cleaned })
+    : cleaned;
+
+  return { ...picked, practice: picked.practice.filter((item) => item.distractors.length > 0) };
+}
+
 function checkWrittenLanguageLesson({
   content,
   inputs,
 }: {
   content: LanguageLessonContent;
-  inputs: Pick<LanguageLessonInputs, "learnerLanguage" | "targetLanguage" | "knownReadings"> & {
-    writerInput: Pick<LanguageLessonInputs["writerInput"], "knownWords">;
-  };
+  inputs: WrittenLessonInputs;
 }) {
-  const cleaned = cleanLanguageLesson({
-    content,
-    knownReadings: inputs.knownReadings,
-    knownWords: inputs.writerInput.knownWords ?? [],
-    sameLanguage: isSameLanguage(inputs),
-    targetLanguage: inputs.targetLanguage,
-  });
+  const cleaned = cleanAndPick({ content, inputs });
 
   const usable =
     cleaned.words.length > 0 &&
@@ -197,6 +237,24 @@ export async function writeLanguageLessonDraft({
   return { draft: { inputs, lesson, provenance: written.provenance }, status: "drafted" };
 }
 
+/** How a phrase the lesson shows is read: by the lesson's own words first, then its chapter's. */
+function readPhrase({
+  knownReadings = [],
+  romanizations,
+  text,
+}: Pick<LanguageLessonInputs, "knownReadings"> & {
+  romanizations: ReadonlyMap<string, string>;
+  text: string;
+}): string | null {
+  const words = segmentWords(text).flatMap(
+    (word) => romanizations.get(trimPunctuation(word)) ?? [],
+  );
+
+  return words.length > 0 && words.length === segmentWords(text).length
+    ? words.join(" ")
+    : (knownReadings.find((row) => row.word === text)?.romanization ?? null);
+}
+
 /**
  * Internal workflow bridge, before the lesson's audio is voiced: saves its shared words and
  * sentences once, so the version saved after the audio reads the same rows, and returns those rows
@@ -218,6 +276,7 @@ export async function storeLanguageLessonDraft({
   });
 
   const sentences = listLessonSentences(content, conversation);
+  const romanizations = readTileRomanizations({ ...content, sentences });
 
   const shared = await saveSharedVocabulary({
     content: { ...content, sentences },
@@ -237,8 +296,9 @@ export async function storeLanguageLessonDraft({
         content.sentences.includes(sentence),
       ),
     },
-    learnerLanguage: inputs.learnerLanguage,
-    targetLanguage: inputs.targetLanguage,
+    place: readLessonPlace(inputs),
+    romanizationOf: (text) =>
+      readPhrase({ knownReadings: inputs.knownReadings, romanizations, text }),
   });
 
   const toKey = (word: string) => normalizeWordKey({ language: inputs.targetLanguage, word });
@@ -247,6 +307,7 @@ export async function storeLanguageLessonDraft({
   const bankWordIds = await saveBankWords({
     organizationId: organization.id,
     provenance,
+    romanizations,
     targetLanguage: inputs.targetLanguage,
     texts: listVoicedBankWords({ sentences: stored.sentencesById, steps }).filter(
       (word) => !lessonWordKeys.has(toKey(word)),

@@ -18,6 +18,10 @@ Report only these in `issues`:
 - A reply doesn't fit the exchange, their next line ignores what the learner just said, or their final line and the learner's reply leave the matter open.
 - The bank builds another natural reply that meets the same cue in this situation. Try substituting extra tiles and leaving words out. Quote the alternative using only available tiles, each at most as often as shown. Ignore capitalization, punctuation and mere reordering of the same words, which is checked separately.
 
+{{#unshownForms}}
+11. A word a beginner is asked to produce before anyone showed it to them. `UNSHOWN_FORMS` lists, for each line the learner builds, says or writes, the forms code found on no card or tip of this lesson and in no earlier lesson of its chapter. Report each one a beginner couldn't be expected to know, on the screen that asks for it, with a fix that takes it out of the line or teaches it. Leave out what they'd get anyway: a word that looks and means the same in {{LEARNER_LANGUAGE}}, a proper name, a number or an ending the tip has just taught them to build.
+{{/unshownForms}}
+
 Don't report style, tone, length, difficulty, missing detail, or choices a careful teacher could reasonably make, such as which words to teach. Report something only when you can say exactly what is wrong and what the correct version is. If nothing is wrong, return an empty list; that is a normal result.
 
 Write each issue in English. Quote the exact words at fault as the lesson writes them.
@@ -40,6 +44,7 @@ Each screen has a `kind` and the `content` the learner sees:
 - `translation`: shows `prompt` and asks which option means it. `options` lists every option, with `isCorrect` on the only one accepted.
 - `explanation`: the lesson's tip about one pattern, as numbered `steps`: each a short line (`text`) over a {{TARGET_LANGUAGE}} sentence in `parts`, with the pattern's parts `mark`ed (underlined), its `translation` and `romanization`, and on the step about a common mistake, `mistake`: the wrong sentence, shown crossed out above the right one. An older lesson's tip is a `text` with examples instead.
 - `fillBlank`: a `template` with a blank and an optional `question`. `options` lists every option, with `isCorrect` on the accepted ones; `feedback` shows after the answer.
+- `multipleChoice`: shows `question` in {{LEARNER_LANGUAGE}} and `options`, with `isCorrect` on the only one accepted. With a `context`, that {{TARGET_LANGUAGE}} text is read and heard first and the question is about it: judge the text like any other sentence and check that only one option is right for it. Without one, the question sets up a moment and each option is a {{TARGET_LANGUAGE}} phrase: report any other option people could just as well say in that moment.
 - `reading`: shows `prompt` in {{LEARNER_LANGUAGE}}; the learner builds the {{TARGET_LANGUAGE}} sentence in `answer` from its words plus `extraTiles`. Only that word order is accepted. `explanation` shows after the answer.
 - `listening`: plays `audio`, a {{TARGET_LANGUAGE}} sentence; the learner builds its {{LEARNER_LANGUAGE}} translation in `answer` from its words plus `extraTiles`. `explanation` shows after the answer.
 - `spokenAnswer`: shows `prompt` (and `translation` when given); the learner says it out loud and passes when what they say matches `targetText`.

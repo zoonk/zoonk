@@ -21,7 +21,7 @@ const MIN_TURNS = 2;
 const MAX_TURNS = 3;
 const MIN_WORDS = 2;
 const MAX_WORDS = 6;
-const MIN_DISTRACTORS = 2;
+const MIN_DISTRACTORS = 1;
 
 /** A rejected activity leaves its lesson without it; its issues say why. */
 type BuiltActivity = { content: ActivityStepContent | null; issues: string[] };
@@ -152,7 +152,7 @@ function buildConversation({
       correctWords.length > MAX_WORDS ||
       distractors.length < MIN_DISTRACTORS
     ) {
-      issues.push("A reply needs two to six words and at least two different extra tiles.");
+      issues.push("A reply needs two to six words and at least one extra tile.");
     }
 
     if (

@@ -92,6 +92,7 @@ async function writeLanguageLesson(
     estimatedMinutes: OUTLINE_MINUTES,
     homeChapterId: chapter.id,
     language: "pt",
+    level: "intermediate",
     specStatus,
     targetLanguage,
     ...(setAside && {

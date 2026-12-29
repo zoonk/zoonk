@@ -269,7 +269,11 @@ export function serializeExerciseSteps({
 }): SerializedStep[] {
   const serializedLessonWords = serializeWords(resources.lessonWords);
 
-  const distractorLookup = buildDistractorWordLookup(resources.distractorWords);
+  // A beginner's wrong choices are the lesson's own words, so they keep their sound and reading too.
+  const distractorLookup = buildDistractorWordLookup([
+    ...resources.distractorWords,
+    ...serializedLessonWords,
+  ]);
 
   const sentenceWordMap = new Map(
     resources.lessonWords.map((word) => [normalizeDistractorKey(word.word), word]),

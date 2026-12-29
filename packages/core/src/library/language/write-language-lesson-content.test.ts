@@ -1,8 +1,10 @@
 import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
 import { generateLanguageLesson } from "@zoonk/ai/tasks/language/language-lesson";
-import { db, foundRow, tables } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
+import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   chapterSkillFixture,
+  courseChapterFixture,
   libraryChapterFixture,
 } from "@zoonk/testing/fixtures/library-chapters";
 import {
@@ -57,12 +59,14 @@ function mockDraft(draft: Draft, runId: string = crypto.randomUUID()) {
 async function claimLanguageLesson(attrs: {
   language: string;
   chapterId?: string;
+  level?: "beginner" | "intermediate";
   targetLanguage?: string;
 }) {
   const lesson = await libraryLessonFixture({
     canDo: "Ask how much the rent is",
     description: "Ask about the rent and the deposit",
     language: attrs.language,
+    level: attrs.level ?? "intermediate",
     targetLanguage: attrs.targetLanguage ?? "en",
     title: "Asking about the rent",
     ...(attrs.chapterId ? { homeChapterId: attrs.chapterId } : {}),
@@ -72,6 +76,20 @@ async function claimLanguageLesson(attrs: {
   await claimLibraryGeneration({ id: lesson.id, target: "lessonContent", workflowRunId });
 
   return { lesson, workflowRunId };
+}
+
+async function writeInChapter(chapterId: string, position: number, draft: Draft) {
+  const claimed = await claimLanguageLesson({ chapterId, language: "pt", level: "beginner" });
+  await chapterLessonFixture({ chapterId, lessonId: claimed.lesson.id, position });
+  mockDraft(draft);
+  mockClipVoice();
+
+  await writeAndPublishLanguageLesson({
+    lessonId: claimed.lesson.id,
+    workflowRunId: claimed.workflowRunId,
+  });
+
+  return vi.mocked(generateLanguageLesson).mock.calls.at(-1)?.[0];
 }
 
 describe(writeLanguageLessonDraft, () => {
@@ -169,7 +187,7 @@ describe(writeLanguageLessonDraft, () => {
     expect(vi.mocked(generateLanguageLesson).mock.calls[0]?.[0]).toMatchObject({
       learnerLanguage: "pt",
       lessonCanDo: "Ask how much the rent is",
-      level: "A1–A2",
+      level: "B1–B2",
       speed: "fast",
       targetLanguage: "en",
       unitCanDos: ["Alugar um apartamento"],
@@ -923,6 +941,52 @@ describe(writeLanguageLessonDraft, () => {
     expect(rows.map((row) => row.word).toSorted()).toStrictEqual([taught, voicedSie!.word]);
   });
 
+  it("tells a beginner's writer which of the course's first lessons it is and what its chapter showed", async () => {
+    await aiOrganizationFixture();
+    const key = crypto.randomUUID();
+
+    const [course, opening, second] = await Promise.all([
+      courseFixture({ language: "pt", targetLanguage: "en" }),
+      libraryChapterFixture({ language: "pt", targetLanguage: "en" }),
+      libraryChapterFixture({ language: "pt", targetLanguage: "en" }),
+    ]);
+
+    await Promise.all(
+      [opening, second].map(async (chapter, position) => {
+        await db
+          .update(tables.chapters)
+          .set({ homeCourseId: course.id })
+          .where(eq(tables.chapters.id, chapter.id))
+          .returning();
+
+        await courseChapterFixture({ chapterId: chapter.id, courseId: course.id, position });
+      }),
+    );
+
+    const draft = uniqueDraft(key);
+    const words = draft.words.map(({ word }) => word);
+
+    await expect(writeInChapter(opening.id, 0, draft)).resolves.toMatchObject({
+      chapterLines: [],
+      chapterWords: [],
+      firstLesson: 1,
+      knownWords: [],
+    });
+
+    await expect(writeInChapter(opening.id, 1, uniqueDraft())).resolves.toMatchObject({
+      chapterLines: draft.sentences.map(({ sentence }) => sentence),
+      chapterWords: words,
+      firstLesson: 2,
+      knownWords: [],
+    });
+
+    await expect(writeInChapter(second.id, 0, uniqueDraft())).resolves.toMatchObject({
+      chapterWords: [],
+      firstLesson: null,
+      knownWords: expect.arrayContaining(words),
+    });
+  });
+
   it("doesn't teach words the unit's earlier lessons taught", async () => {
     await aiOrganizationFixture();
     const key = crypto.randomUUID();
@@ -948,7 +1012,7 @@ describe(writeLanguageLessonDraft, () => {
       workflowRunId: later.workflowRunId,
     });
 
-    expect(vi.mocked(generateLanguageLesson).mock.calls[1]?.[0].knownWords).toStrictEqual([
+    expect(vi.mocked(generateLanguageLesson).mock.calls[1]?.[0].chapterWords).toStrictEqual([
       draft.words[0]!.word,
     ]);
 

@@ -57,6 +57,8 @@ function toLessonSentences({
             distractors: sentence.distractors,
             explanation: sentence.explanation,
             lessonId,
+            // Nobody arranges the words of a lesson's text, so it has no other orders to accept.
+            ...(sentence.sentence === content.passage?.text ? { ordersOwedAt: null } : {}),
             position,
             sentenceId,
             translation: sentence.translation,
