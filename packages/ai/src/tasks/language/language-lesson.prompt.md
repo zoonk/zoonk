@@ -350,7 +350,7 @@ Three turns that play the scene with the new words and older ones, where somethi
 {{/first}}
 {{/teaches}}
 {{#scene}}
-Two chats, `conversation` and `secondConversation`, three turns each, with the same `partner`. The first plays the situation from its start to the moment before it goes wrong. The second starts from what went wrong, which the learner has just heard, and ends with it settled and a goodbye. The learner never says the same line twice, and answers what they're asked before asking for something else. Together they use as much of the chapter as fits, some of it from its first lesson.
+Two chats, `conversation` and `secondConversation`, three turns each, with the same `partner`. It's one meeting: the first plays it from its start to the moment before it goes wrong, so nobody says goodbye in it.{{#first}} Here they meet as if for the first time: they say hello, give their names and ask how the other is, each asked and answered once, whatever of that the chapter taught.{{/first}} The second starts from what went wrong, which the learner has just heard, and ends with it settled and a goodbye. The learner never says the same line twice, and answers what they're asked before asking for something else. Together they use as much of the chapter as fits, some of it from its first lesson.
 {{/scene}}
 {{#picksWrongOptions}}
 {{#wholeLesson}}

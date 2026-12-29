@@ -184,7 +184,7 @@ export function listThinWordProblems({ content, inputs }: FootingParams): string
   return gone.length > 1
     ? [
         ...thin,
-        `Nothing in this lesson brings back “${gone.join("”, “")}”, from the lesson before it. Fix: put each one the scene can use in a line, a reply or what the other person says.`,
+        `Nothing in this lesson brings back “${gone.join("”, “")}”, from the lesson before it. Fix: use the ones that have a natural place in this scene, in a line, a reply or what the other person says, and never add a turn only for them.`,
       ]
     : thin;
 }
