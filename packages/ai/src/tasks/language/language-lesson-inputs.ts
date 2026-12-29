@@ -2,6 +2,7 @@ import { formatLocalContext } from "../_utils/language-context";
 import { getLanguagePromptContext } from "../_utils/prompt-language";
 import { toBullets } from "../_utils/to-bullets";
 import { readStageRules } from "./language-lesson-stage";
+import { getLearnerName } from "./learner-names";
 
 /** How an earlier lesson of the chapter worded what comes back: what it means and how it sounds. */
 export type ShownWording = {
@@ -37,7 +38,7 @@ export type LanguageLessonInputs = {
   /** The new words of the lesson just before it in the chapter, which this one brings back. */
   lastWords?: string[];
   scene?: boolean;
-  /** What the other person said in the chapter's earlier lessons. The learner never built these. */
+  /** What the other people said in the chapter's earlier lessons. The learner never built these. */
   theirLines?: string[];
   /** Words the level's earlier chapters taught: another reading can still be new. */
   knownWords?: string[];
@@ -86,13 +87,14 @@ function formatTaughtBefore(params: LanguageLessonInputs): string {
     ...(picksWrongOptions || scene
       ? [formatList("CHAPTER_LINES", withWording(chapterLines, wording))]
       : []),
-    ...(stage === "first"
-      ? [formatList("THEIR_LINES", theirLines)]
-      : [formatList("KNOWN_WORDS", knownWords)]),
+    formatList("THEIR_LINES", theirLines),
+    ...(stage === "first" ? [] : [formatList("KNOWN_WORDS", knownWords)]),
   ].join("\n");
 }
 
 export function formatLanguageLessonInputs(params: LanguageLessonInputs): string {
+  const learnerName = getLearnerName(params.targetLanguage);
+
   const languages = getLanguagePromptContext({
     targetLanguage: params.targetLanguage,
     userLanguage: params.learnerLanguage,
@@ -109,6 +111,6 @@ ${toBullets(params.unitCanDos)}
     LESSON_TITLE: ${params.lessonTitle}
     LESSON_DESCRIPTION: ${params.lessonDescription}
     LESSON_CAN_DO: ${params.lessonCanDo ?? "none"}
-${formatTaughtBefore(params)}
+${learnerName ? `    LEARNER_NAME: ${learnerName}\n` : ""}${formatTaughtBefore(params)}
   `;
 }

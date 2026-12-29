@@ -74,6 +74,24 @@ function inStoredScript({
 }
 
 /**
+ * A shared word keeps the reading it has, but for one that sets its ending apart: "watashi-wa" for
+ * "watashiwa".
+ */
+function improvesReading({
+  romanization,
+  stored,
+}: {
+  romanization: string | null | undefined;
+  stored: string | null;
+}): boolean {
+  return (
+    Boolean(romanization) &&
+    romanization !== stored &&
+    (stored === null || romanization?.replaceAll("-", "") === stored)
+  );
+}
+
+/**
  * A tile shows its own text and only borrows its row's audio, so a bank word reuses a row that
  * differs only in case (a voiced one first). Lesson words keep rows of their exact text instead:
  * their screens show the row's text, and German "Sie" isn't "sie".
@@ -118,14 +136,14 @@ export async function saveBankWords({
 
   await Promise.all(
     existing.flatMap((row) => {
-      const romanization = row.romanization ? null : romanizationOf(row.word);
+      const romanization = romanizationOf(row.word);
 
-      return romanization
+      return improvesReading({ romanization, stored: row.romanization })
         ? [
             db
               .update(tables.words)
               .set({ romanization })
-              .where(matching.words({ id: row.id, romanization: { isNull: true } })),
+              .where(matching.words({ id: row.id, romanization: sameAs(row.romanization) })),
           ]
         : [];
     }),
@@ -206,7 +224,11 @@ async function saveWords({
       rows.flatMap((row) => {
         const romanization = data.find((item) => item.word === row.word)?.romanization;
 
-        if (!romanization || romanization === row.romanization || (!computed && row.romanization)) {
+        const changes = computed
+          ? romanization && romanization !== row.romanization
+          : improvesReading({ romanization, stored: row.romanization });
+
+        if (!changes) {
           return [];
         }
 

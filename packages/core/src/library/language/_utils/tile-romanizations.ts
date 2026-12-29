@@ -63,10 +63,20 @@ export function listUnalignedLines(content: RomanizedContent): RomanizedLine[] {
   return listTileLines(content).filter((line) => !alignLine(line));
 }
 
+const HYPHENATED = /\p{L}+-\p{L}+-\p{L}+/u;
+
+/** How a respelling writes a vowel or its stress, and a romanization doesn't: "nah", "ní", "WAH". */
+const RESPELLED = /[aeiou]h(?![aeiouāēīōū])|[áâãéêíóôõú]|\p{Lu}{2}/u;
+
 /**
- * "kohn-nee-chee-wah" tells an English reader how to say it; "konnichiwa" is how it's romanized.
+ * "kohn-nee-chee-wah" tells an English reader how to say it, and "konnichiwa" is how it's romanized.
+ * A name with its endings has hyphens too: "tanaka-san-wa".
  */
-const RESPELLED = /\p{L}+-\p{L}+-\p{L}+/u;
+function isRespelled(romanization: string): boolean {
+  return romanization
+    .split(/\s+/u)
+    .some((word) => HYPHENATED.test(word) && RESPELLED.test(word.normalize("NFC")));
+}
 
 /** Lines whose romanization is a card's kind of respelling, the other person's lines included. */
 export function listRespelledLines(content: RomanizedContent): RomanizedLine[] {
@@ -75,7 +85,7 @@ export function listRespelledLines(content: RomanizedContent): RomanizedLine[] {
     .map(({ them }) => ({ line: them.text, romanization: them.romanization }));
 
   return [...listTileLines(content), ...theirs].filter(
-    ({ romanization }) => romanization && RESPELLED.test(romanization),
+    ({ romanization }) => romanization && isRespelled(romanization),
   );
 }
 

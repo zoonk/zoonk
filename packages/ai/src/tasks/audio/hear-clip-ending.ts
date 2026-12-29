@@ -6,6 +6,12 @@ import { isOpenPhrase } from "./clip-voicing-plan";
 
 export type ClipAddition = Exclude<ClipEndingCheck["added"], "none">;
 
+/**
+ * A new lesson waits for its clips. The slowest of 116 checks took 12 seconds, and the next one
+ * never answered.
+ */
+const ENDING_CHECK_TIMEOUT_MS = 20_000;
+
 /** `unchecked` when the check couldn't answer. */
 export type ClipEnding = ClipAddition | "clean" | "unchecked";
 
@@ -30,7 +36,14 @@ export async function hearClipEnding({
   }
 
   const { data, error } = await safeAsync(() =>
-    checkClipEnding({ analytics, audio, language, mediaType: "audio/mpeg", text }),
+    checkClipEnding({
+      abortSignal: AbortSignal.timeout(ENDING_CHECK_TIMEOUT_MS),
+      analytics,
+      audio,
+      language,
+      mediaType: "audio/mpeg",
+      text,
+    }),
   );
 
   if (error) {
