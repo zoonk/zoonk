@@ -200,7 +200,7 @@ private fun OwnPageContent(
     }
 
     ProfilePage(
-        name = page.name,
+        name = page.name.ifBlank { stringResource(R.string.people_your_page) },
         tabs =
             PersonTab.entries.map { each ->
                 // Where nobody would think to look: what they learned here is there already.
@@ -330,7 +330,7 @@ private fun OwnHeader(
     val isPublic = page.state == OwnPage.State.PUBLIC
     if (page.state == OwnPage.State.REMOVED) RemovedNotice(page.removedReason)
     ProfileHeader(
-        name = page.name,
+        name = page.name.ifBlank { stringResource(R.string.people_your_page) },
         mark = { size -> OwnPhoto(page, size) { pages.open(PageSheet.Photo) } },
         line = page.line,
         headline = page.now?.let { now -> { PersonHeadline(now, onBrand = { navigator.open(AppRoute.Brand(it)) }) } },

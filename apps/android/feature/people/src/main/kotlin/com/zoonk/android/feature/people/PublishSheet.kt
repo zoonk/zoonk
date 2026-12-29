@@ -11,6 +11,8 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.ButtonDefaults
@@ -26,10 +28,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -55,6 +62,7 @@ import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
+import com.zoonk.android.ui.components.OutlinedTextField
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.TextButton
@@ -84,18 +92,19 @@ internal fun PublishSheet(
     val day = pages.adultOn?.let(LocalDate::parse) ?: heard
     when {
         day != null -> NotYet(day, onDismiss = pages::close, onWrongYear)
-        page.username == null -> UsernameStep(app, pages)
+        page.username == null || page.name.isBlank() -> UsernameStep(page, app, pages)
         else -> PublishStep(page, pages)
     }
 }
 
-/** Before publishing, for whoever has no username: a public page's address needs one. */
+/** Before publishing, for whoever left before the end of signing up: it asks for the same two. */
 @Composable
 private fun UsernameStep(
+    page: OwnPage,
     app: AppContainer,
     pages: OwnPageViewModel,
 ) {
-    val step = viewModel(key = "publish-username") { UsernameStepViewModel(app.account, app.ownPage, createSavedStateHandle()) }
+    val step = viewModel(key = "publish-username") { UsernameStepViewModel(app.account, app.ownPage, page, createSavedStateHandle()) }
     val failure =
         when (step.failure) {
             null, AccountFailure.UsernameTaken -> null
@@ -110,7 +119,7 @@ private fun UsernameStep(
                 Button(
                     onClick = step::save,
                     modifier = Modifier.fillMaxWidth(),
-                    enabled = step.choice.canSave,
+                    enabled = step.canSave,
                     busy = step.isSaving,
                     size = ButtonSize.Large,
                 ) { Text(stringResource(R.string.people_continue)) }
@@ -118,6 +127,17 @@ private fun UsernameStep(
         },
     ) {
         val summary by app.learnerSummary.summary.collectShown()
+        if (page.name.isBlank()) {
+            OutlinedTextField(
+                state = step.name,
+                modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.PersonFullName },
+                label = stringResource(R.string.account_name),
+                maxLength = NAME_MAX_LENGTH,
+                lineLimits = TextFieldLineLimits.SingleLine,
+                readOnly = step.isSaving,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
+            )
+        }
         UsernameField(
             step.choice,
             hasPlus = summary.value?.tier == LearnerSummary.Tier.PLUS,
@@ -131,6 +151,7 @@ private fun UsernameStep(
 internal class UsernameStepViewModel(
     private val account: AccountStore,
     private val pages: OwnPageStore,
+    page: OwnPage,
     handle: SavedStateHandle,
 ) : ViewModel() {
     var failure by mutableStateOf<AccountFailure?>(null)
@@ -138,21 +159,26 @@ internal class UsernameStepViewModel(
     var isSaving by mutableStateOf(false)
         private set
 
+    val name = handle.saveable(key = "name", saver = TextFieldState.Saver) { TextFieldState(page.name) }
+
     val choice =
         UsernameChoice(
             account,
-            saved = "",
-            handle.saveable(key = "username", saver = TextFieldState.Saver) { TextFieldState() },
+            saved = page.username.orEmpty(),
+            handle.saveable(key = "username", saver = TextFieldState.Saver) { TextFieldState(page.username.orEmpty()) },
             viewModelScope,
         ) { failure = null }
 
+    val canSave get() = name.words.isNotEmpty() && choice.canSave
+
     /** The page is read again with its address, which goes on to the next step. */
     fun save() {
-        if (isSaving || !choice.canSave) return
+        if (isSaving || !canSave) return
         isSaving = true
+        failure = null
         val username = choice.username
         viewModelScope.launch {
-            val refused = account.saveProfile(name = null, username)
+            val refused = account.saveProfile(name.words, username)
             if (refused == AccountFailure.UsernameTaken) choice.taken()
             if (refused == null) pages.page.refresh()
             failure = refused
@@ -431,6 +457,9 @@ private fun SeenRow(
         trailing = { Switch(checked = isOn, onCheckedChange = null) },
     )
 }
+
+/** `@zoonk/auth/name-rules`. */
+private const val NAME_MAX_LENGTH = 150
 
 private val YEAR_WIDTH = 104.dp
 private val MONTH_WIDTH = 152.dp
