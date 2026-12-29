@@ -1,68 +1,52 @@
 "use client";
 
-import { type RoadStage } from "@zoonk/learn/_components/road";
 import { StageEndScreen } from "@zoonk/learn/session/story/story-stage-end";
 import { StageLessonScreen } from "@zoonk/learn/session/story/story-stage-lesson";
 import { useState } from "react";
 import { BUDDY } from "../../design/moments/celebration-specimens";
-import { getStages } from "./learn-fixtures";
+import { readBeat } from "./next-fixtures";
 import { StageScreen } from "./stage-screen";
 
-type End = Omit<React.ComponentProps<typeof StageEndScreen>, "arrives" | "buddy">;
+type End = React.ComponentProps<typeof StageEndScreen>["end"];
 
-const TOTAL = 28;
+function readEnd(name: Parameters<typeof readBeat>[0]): End {
+  const { stage } = readBeat(name, "block");
 
-function finish({
-  closer,
-  goal,
-  number,
-  next = number + 1,
-  total = TOTAL,
-}: {
-  closer?: NonNullable<RoadStage["closer"]>["kind"];
-  goal: End["goal"];
-  next?: number;
-  number: number;
-  total?: number;
-}): End {
-  return { goal, number, stages: getStages({ at: next, closer, total }), total };
+  if (!stage) {
+    throw new Error(`The ${name} story ends no stage`);
+  }
+
+  return stage;
 }
 
-const PHOTOGRAPHY = { from: 0.396, name: "Photography", to: 0.427 };
+const STAGE = readEnd("block-done");
 
 const ENDS: Readonly<Record<string, End>> = {
-  call: finish({
-    closer: "call",
-    goal: { from: 0.24, name: "A1", to: 0.27 },
-    next: 9.5,
-    number: 9,
-  }),
-  decimal: finish({ goal: { from: 0.142, name: "ENEM 2027", to: 0.1446 }, number: 17, total: 260 }),
-  first: finish({ goal: { from: 0, name: "Photography", to: 0.021 }, number: 1 }),
-  last: finish({
-    goal: { from: 0.93, name: "Photography", to: 1 },
-    next: 12,
-    number: 11,
-    total: 11,
-  }),
-  long: finish({
-    goal: { from: 0.442, name: "Wahrscheinlichkeitsrechnung und Statistik", to: 0.4454 },
-    number: 117,
-    total: 260,
-  }),
-  stage: finish({ goal: PHOTOGRAPHY, number: 11 }),
-  trickster: finish({
-    goal: { from: 0.44, name: "Photography", to: 0.47 },
-    next: 12.5,
-    number: 12,
-  }),
+  ahead: readEnd("stage-end-ahead"),
+  call: readEnd("stage-end-call"),
+  exam: readEnd("stage-end-exam"),
+  first: readEnd("stage-end-first"),
+  last: readEnd("stage-end-last"),
+  long: {
+    ...STAGE,
+    goal: {
+      ...STAGE.goal,
+      after: 0.4454,
+      before: 0.442,
+      displayName: "Wahrscheinlichkeitsrechnung und Statistik",
+    },
+  },
+  stage: STAGE,
+  trickster: readEnd("stage-end-trickster"),
 };
 
-/** Each Continue finishes the next stage, so the one motion plays; the Trickster stands after every third. */
+/** Each Continue finishes another stage, so each one's motion plays. */
 const LIVE: readonly End[] = [
-  finish({ goal: { from: 0.36, name: "Photography", to: 0.396 }, number: 10 }),
-  finish({ goal: PHOTOGRAPHY, number: 11 }),
-  finish({ goal: { from: 0.427, name: "Photography", to: 0.47 }, next: 12.5, number: 12 }),
+  readEnd("stage-end-first"),
+  STAGE,
+  readEnd("stage-end-trickster"),
+  readEnd("stage-end-ahead"),
+  readEnd("stage-end-last"),
 ];
 
 function Live() {
@@ -75,7 +59,7 @@ function Live() {
         current={0}
         key={turn}
         onContinue={() => setTurn(turn + 1)}
-        shot={{ body: <StageEndScreen {...end} arrives={turn > 0} buddy={BUDDY} /> }}
+        shot={{ body: <StageEndScreen arrives={turn > 0} buddy={BUDDY} end={end} /> }}
         total={1}
       />
     )
@@ -87,16 +71,14 @@ export function StageEndSpecimen({ state }: { state: string }) {
     return <Live />;
   }
 
-  const end = ENDS[state] ?? ENDS.stage;
+  const end = ENDS[state] ?? STAGE;
 
   return (
-    end && (
-      <StageScreen
-        current={0}
-        shot={{ body: <StageEndScreen {...end} arrives={false} buddy={BUDDY} /> }}
-        total={1}
-      />
-    )
+    <StageScreen
+      current={0}
+      shot={{ body: <StageEndScreen arrives={false} buddy={BUDDY} end={end} /> }}
+      total={1}
+    />
   );
 }
 
