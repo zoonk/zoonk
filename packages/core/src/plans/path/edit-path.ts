@@ -1,6 +1,6 @@
 import "server-only";
 import { trackPlanEdited } from "../../analytics/track-plan-edited";
-import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
+import { owePlanStartLessons } from "../../follow-ups/owe-goal-lessons";
 import { checkMockTurns } from "../../stops/_utils/dated-mocks";
 import { findOfficialDate } from "../_utils/official-date-conflict";
 import { findOwnedPlan } from "../_utils/owned-plan";
@@ -203,7 +203,7 @@ async function commitPathEdit({
       });
 
       await extraWrites?.(tx);
-      await oweGoalLessons({ db: tx, goalId: context.goal.id, userId: context.goal.userId });
+      await owePlanStartLessons({ db: tx, goalId: context.goal.id, userId: context.goal.userId });
     },
   });
 }

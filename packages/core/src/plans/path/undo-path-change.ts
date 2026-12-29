@@ -2,7 +2,7 @@ import "server-only";
 import { type PlanChange, db, matching, tables } from "@zoonk/db";
 import { type TestEventContext } from "../../analytics/test-event-catalog";
 import { testEventContext, trackTestEvents } from "../../analytics/test-events";
-import { oweGoalLessons } from "../../follow-ups/owe-goal-lessons";
+import { owePlanStartLessons } from "../../follow-ups/owe-goal-lessons";
 import { forgetAssumedSkills, loadPlanItemSkillIds } from "../../learner/_utils/known-skills";
 import { findOldTestFocus, keepTestFocus } from "../../learner/placement/_utils/focus-test-record";
 import { readFocusTestRecord } from "../../learner/placement/focus-test-state";
@@ -226,7 +226,7 @@ export async function undoPathChange({
         });
       }
 
-      await oweGoalLessons({ db: tx, goalId: context.goal.id, userId: context.goal.userId });
+      await owePlanStartLessons({ db: tx, goalId: context.goal.id, userId: context.goal.userId });
     },
   });
 
