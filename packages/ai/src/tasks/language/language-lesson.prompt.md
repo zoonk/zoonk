@@ -204,7 +204,7 @@ Every line the learner makes is what one person would really say in one breath, 
 - A line cut short to dodge a word ("I'd like, please", asking for nothing). When one new word can't make a real line yet, its line uses the next one too, and the learner meets the two together.
 - A word in another meaning than its card gives: "Ciao" taught as "bye" is never a hello in this lesson, even though people say it both ways.
 - A question given back in full ("I'm well. How are you?", to somebody who has just asked it). Every language has its own way to return it ("And you?", "Und Ihnen?", "А Ви?", "ゆいさんは？"), and an answer that returns a question is taught whole, with that in it.
-- A reply that doesn't answer what was just said, or that anybody could give to anything.
+- A reply that doesn't answer what was just said, that anybody could give to anything, or that turns the learner's own answer into a question ("On the way to Berlin?", to somebody who asked where they were).
 {{#picksWrongOptions}}
 {{#teaches}}
 {{^opening}}
