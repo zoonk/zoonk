@@ -2,7 +2,7 @@ import "server-only";
 import { type OnboardingDraft, db, matching, tables } from "@zoonk/db";
 import { getContentLocale } from "@zoonk/utils/locale";
 import { getCountryDetails } from "../../../goals/_utils/goal-content-country";
-import { findOpening } from "../../../goals/find-opening";
+import { findOpening, opensOnUnwrittenPlan } from "../../../goals/find-opening";
 import { NO_PLACEMENT } from "../../../goals/instrument-level";
 import { inReaderScript } from "../../../language/reading-script/_utils/in-reader-script";
 import {
@@ -76,12 +76,14 @@ async function readDraftGuide({
   found,
   instrumentLesson,
   userId,
+  waitsForPlan,
 }: {
   details: Record<string, unknown>;
   draft: UnderstoodGoalView["draft"];
   found: Awaited<ReturnType<typeof findOpening>>;
   instrumentLesson: string | null;
   userId: string;
+  waitsForPlan: boolean;
 }): Promise<OnboardingGuide> {
   const [profile, profileState, earlierGoals] = await Promise.all([
     findLearningProfileView({ knownProfile: readLearningProfile(userId), userId }),
@@ -112,7 +114,7 @@ async function readDraftGuide({
     firstGoal: earlierGoals === 0,
     goalAnswers: [],
     lesson: {
-      preparationMinutes: ready ? null : getPreparationMinutes(draft),
+      preparationMinutes: ready ? null : getPreparationMinutes({ ...draft, waitsForPlan }),
       state: ready ? "ready" : "writing",
       title: found?.lesson.title ?? instrumentLesson,
     },
@@ -166,7 +168,7 @@ export async function readDraftOpening({
     ...(start && { courseStart: { chapterId: null }, ...NO_PLACEMENT }),
   };
 
-  const stored = await findOpening({
+  const openingGoal = {
     audience: null,
     contentCountry: goal.contentCountry?.code ?? draft.contentCountry ?? null,
     details,
@@ -178,7 +180,9 @@ export async function readDraftOpening({
     targetLanguage: draft.targetLanguage ?? null,
     title: draft.title,
     userId,
-  });
+  };
+
+  const stored = await findOpening(openingGoal);
 
   const found = inReaderScript(stored, {
     language: draft.targetLanguage ?? null,
@@ -191,6 +195,7 @@ export async function readDraftOpening({
     found,
     instrumentLesson: start?.firstLesson ?? null,
     userId,
+    waitsForPlan: !stored && (await opensOnUnwrittenPlan(openingGoal)),
   });
 
   if (!found?.ready) {

@@ -5,9 +5,11 @@ import { type SupportedLocale } from "@zoonk/utils/locale";
 import { getDateInTimeZone } from "@zoonk/utils/time-zone";
 import { toCountryChoice } from "../../goals/_utils/content-country-view";
 import { findActiveGoalId, loadGoalViews } from "../../goals/_utils/goal-view";
+import { opensOnUnwrittenPlan } from "../../goals/find-opening";
 import { findInstrumentChoice } from "../../goals/match-instrument";
 import { readGoalOpening } from "../../goals/read-goal-opening";
 import { LANGUAGE_REASON_VIEWS, toLanguageAimView } from "../../language/aims/language-aims";
+import { loadLanguageStart } from "../../language/levels/current-language-level";
 import { type OwnedGoal, findOwnedGoal, getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readLearningProfile } from "../../learner/facts/learning-profile";
 import { readProfileQuestionState } from "../../learner/facts/profile-questions";
@@ -141,6 +143,33 @@ async function readGoalInstrument({
   return findInstrumentChoice({ id: course?.instrument ?? null, language });
 }
 
+/** Whether the plan can be called ready yet, and whether lesson 1 comes only after it. */
+async function readLessonWait({
+  firstLesson,
+  goal,
+  planReadiness,
+}: {
+  firstLesson: OnboardingView["firstLesson"];
+  goal: Goal;
+  planReadiness: Awaited<ReturnType<typeof readPlanReadiness>>;
+}): Promise<{ readiness: OnboardingView["planReadiness"]; waitsForPlan: boolean }> {
+  // A first lesson taken from the plan has no skill of its own, so the wait for it stays the plan's.
+  const isPlanFirst = async () =>
+    firstLesson
+      ? goal.kind === "language" && (await loadLanguageStart(goal)) === "A2"
+      : opensOnUnwrittenPlan({ ...goal, hasMaterial: false });
+
+  const [coming, waitsForPlan] = await Promise.all([
+    planReadiness?.ready ? isFirstLessonComing({ firstLesson, goal }) : true,
+    goal.openingSkill === null && isPlanFirst(),
+  ]);
+
+  return {
+    readiness: { readingNotice: planReadiness?.readingNotice ?? false, ready: !coming },
+    waitsForPlan,
+  };
+}
+
 type OnboardingOptions = {
   includeCurrentTest?: boolean;
   locale?: SupportedLocale;
@@ -218,8 +247,7 @@ export async function readPathOnboarding({
     return { status: "notFound" };
   }
 
-  const ready =
-    planReadiness?.ready === true && !(await isFirstLessonComing({ firstLesson, goal }));
+  const { readiness, waitsForPlan } = await readLessonWait({ firstLesson, goal, planReadiness });
 
   const dateProblem = getDateProblem({ goalDate, noSitting: notice.noSitting, today });
   const bookedExam = isBookedExam({ details, kind: goal.kind });
@@ -283,6 +311,7 @@ export async function readPathOnboarding({
         plannedSteps,
         required,
         testMinutes: readLevelTestMinutes({ goal, steps: plannedSteps }),
+        waitsForPlan,
       }),
       instrument,
       languageAim:
@@ -292,7 +321,7 @@ export async function readPathOnboarding({
               reasons: LANGUAGE_REASON_VIEWS,
             }
           : null,
-      planReadiness: { readingNotice: planReadiness?.readingNotice ?? false, ready },
+      planReadiness: readiness,
       profile: toProfileQuestionsView({ locale, state: profileState }),
       quickTestMinutes,
       required: required.filter((step) => steps.includes(step)),

@@ -217,7 +217,8 @@ private struct PlanWaitView: View {
 
     switch wait {
     case .lesson(let phase):
-      let seconds = SetupWait.lessonOneSeconds(view.goal.kind)
+      let seconds = SetupWait.lessonOneSeconds(
+        view.goal.kind, preparationMinutes: guide.lesson.preparationMinutes)
       let started = run.wait.runStartedAt ?? since
       let share = WaitEstimate.share(since: started, seconds: seconds, at: date)
       lesson = GuideStep(
