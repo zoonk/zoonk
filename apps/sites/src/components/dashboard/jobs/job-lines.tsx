@@ -31,7 +31,7 @@ function toPastedLines(text: string): string[] {
 }
 
 const LINE_BUTTON_CLASS =
-  "focus-visible:ring-ring/50 flex min-w-0 flex-1 items-center gap-3 rounded-md text-left outline-none focus-visible:ring-[3px]";
+  "focus-visible:ring-ring/50 ring-offset-background flex min-w-0 flex-1 items-center gap-3 rounded-md text-left ring-offset-4 outline-none focus-visible:ring-[3px]";
 
 function OpenLine({
   children,
