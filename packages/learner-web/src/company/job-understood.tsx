@@ -66,30 +66,10 @@ export function JobUnderstood({
   const { busy, start, stop } = useStartPlan({ companySlug: company.slug, jobSlug: opening.slug });
   const closed = stop?.kind === "closed" ? stop : null;
 
-  const preparing = (
-    <p className="text-muted-foreground text-sm">
-      {opening.isPaidByCompany
-        ? t({
-            description:
-              "Over the button that makes a plan to get ready for a company's job, when the company pays for the lessons. {company} is its name.",
-            message: "{company} pays for your lessons and will see that you’re preparing.",
-            values: { company: company.name },
-          })
-        : t({
-            description:
-              "Over the button that makes a plan to get ready for a company's job. {company} is its name.",
-            message: "{company} will see that you’re preparing.",
-            values: { company: company.name },
-          })}
-    </p>
-  );
-
   return (
     <OnboardingColumn
       bar={
-        <OnboardingActions
-          note={stop ? stop.kind !== "closed" && <JobNote stop={stop} /> : preparing}
-        >
+        <OnboardingActions note={<JobNote companyName={company.name} job={opening} stop={stop} />}>
           <OnboardingSecondaryButton disabled={busy} onClick={onChange}>
             {t("Fix something")}
           </OnboardingSecondaryButton>

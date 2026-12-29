@@ -25,10 +25,9 @@ import com.zoonk.android.feature.brands.CompanyPlanVisit
 import com.zoonk.android.feature.brands.Fact
 import com.zoonk.android.feature.brands.FactList
 import com.zoonk.android.feature.brands.OpenJobsButton
-import com.zoonk.android.feature.brands.companyPlanNote
+import com.zoonk.android.feature.brands.jobPlanNote
 import com.zoonk.android.feature.brands.mark
 import com.zoonk.android.feature.brands.otherJobs
-import com.zoonk.android.feature.subscription.GateWords
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.CompanyMark
@@ -61,7 +60,7 @@ internal fun ColumnScope.JobUnderstood(
         viewModel(key = "job-${job.brandSlug}-${job.slug}") {
             CompanyPlanViewModel(createSavedStateHandle()) { agreed, _ -> app.brandRequests.prepare(job, agreed, language) }
         }
-    CompanyPlanVisit(plan, named.company.mark, app, navigator)
+    CompanyPlanVisit(plan, named.company.mark, isHiring = true, app, navigator)
     val isOpen = named.opening.isOpen && plan.stop != CompanyPlanStop.Closed
     JobUnderstood(named, isOpen, plan, navigator::open, onChange, onOtherJobs = otherJobs(job, isOpen, app, navigator))
 }
@@ -87,7 +86,7 @@ internal fun ColumnScope.JobUnderstood(
     JobAsks(opening)
     if (!isOpen) ClosedJobNote()
 
-    OnboardingActions(note = if (isOpen) jobPlanNote(plan, named.company.name, opening.isPaidByCompany) else null) {
+    OnboardingActions(note = if (isOpen) jobPlanNote(plan, named.company.name, opening) else null) {
         TaskActions { main ->
             QuietAction(onClick = onChange, enabled = !plan.isStarting) { Text(stringResource(R.string.onboarding_fix_something)) }
             if (isOpen) {
@@ -119,20 +118,6 @@ private fun JobAsks(opening: BrandOpening) {
         }
     }
 }
-
-/** What stopped the plan, else what the company sees once it starts. */
-@Composable
-private fun jobPlanNote(
-    plan: CompanyPlanViewModel,
-    company: String,
-    isPaidByCompany: Boolean,
-): @Composable () -> Unit =
-    companyPlanNote(plan.stop.takeIf { !plan.asksConsent }) ?: {
-        GateWords(
-            title = null,
-            line = stringResource(if (isPaidByCompany) R.string.brands_job_paid_note else R.string.brands_job_note, company),
-        )
-    }
 
 /** The company with the website it proved is its own, since a company writes its own name. */
 @Composable

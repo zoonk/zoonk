@@ -24650,7 +24650,7 @@
     },
     "/me/page/imports": {
       "post": {
-        "description": "Reads a CV and adds what's new in it to the person's own page. The file is uploaded first with `POST /uploads/tokens` and `purpose` set to `page`. It's deleted once read, and nothing of it is kept but the rows. Rows that are there never change, and on a public page the new ones are added hidden. `cvGenerationId` on the page names the run until it ends. A second CV sent while one is read answers with the run that's going. The run's stream sends `openCv`, `findWork`, `fillPage` and `cvReady`, or `workflowError` with `contentValidationFailed` for a file with nothing to add from.",
+        "description": "Reads a CV and adds what's new in it to the person's own page. The file is uploaded first with `POST /uploads/tokens` and `purpose` set to `page`. It's deleted once read, and nothing of it is kept but the rows. Rows that are there never change, and on a public page the new ones are added hidden. `cvGenerationId` on the page names the run until it ends. A second CV sent while one is read answers with the run that's going. The run's stream sends `openCv`, `findWork`, `fillPage` and `cvReady`, or `workflowError` with `contentValidationFailed` for a file it read to the end and found nothing to add from. Any other reason means the file couldn't be read.",
         "operationId": "importPageCv",
         "security": [
           {
@@ -90291,6 +90291,13 @@
       "SkillTestOption": {
         "type": "object",
         "properties": {
+          "failedId": {
+            "nullable": true,
+            "description": "The sitting they didn't pass, set until `retryAt`. Its result has what's left to learn",
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
           "isSuggested": {
             "type": "boolean",
             "description": "The one to open on: the level they last studied, else the first"
@@ -90336,6 +90343,7 @@
           }
         },
         "required": [
+          "failedId",
           "isSuggested",
           "openId",
           "retryAt",
@@ -90536,6 +90544,9 @@
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           },
+          "score": {
+            "$ref": "#/components/schemas/SkillTestScore"
+          },
           "skillId": {
             "nullable": true,
             "description": "After a pass, the skill on the learner's page it earned, shown only once they switch it on",
@@ -90572,13 +90583,45 @@
           "goalId",
           "passed",
           "retryAt",
+          "score",
           "skillId",
           "skills",
           "testedAt",
           "topics"
         ],
         "additionalProperties": false,
-        "description": "What's still to go after a fail is `topics` for a course and `skills` for a language. No mark is ever given"
+        "description": "What's still to go after a fail is `topics` for a course and `skills` for a language"
+      },
+      "SkillTestScore": {
+        "nullable": true,
+        "description": "After a fail in a course's test. Null for a language, which isn't a count",
+        "type": "object",
+        "properties": {
+          "questions": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991
+          },
+          "right": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "toPass": {
+            "type": "integer",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 9007199254740991,
+            "description": "How many right answers pass it"
+          }
+        },
+        "required": [
+          "questions",
+          "right",
+          "toPass"
+        ],
+        "additionalProperties": false
       },
       "SkillTestTopic": {
         "type": "object",
@@ -104772,6 +104815,10 @@
             "type": "boolean",
             "description": "The company pays for everyone who prepares for its jobs. Otherwise it takes the person's own Plus"
           },
+          "isSharedWithCompany": {
+            "type": "boolean",
+            "description": "The company sees who prepares for it, as its subscription lets it"
+          },
           "language": {
             "nullable": true,
             "description": "The language `sections` are in: the one asked for when they're translated into it, else `writtenIn`. Null while there are none",
@@ -104837,6 +104884,7 @@
           "employment",
           "isOpen",
           "isPaidByCompany",
+          "isSharedWithCompany",
           "language",
           "pay",
           "place",

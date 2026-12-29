@@ -1818,10 +1818,11 @@ msgctxt "44aBGX"
 msgid "About the company"
 msgstr "Informazioni sull’azienda"
 
+#. Over the work of a company's job, read by the company.
 #: src/components/dashboard/jobs/job-editor.tsx
-msgctxt "ZvzB0J"
-msgid "What you’ll do"
-msgstr "Cosa farai"
+msgctxt "dF7FOV"
+msgid "What they’ll do"
+msgstr "Cosa farà"
 
 #. Over what a company gives whoever takes its job, read by the company.
 #: src/components/dashboard/jobs/job-editor.tsx
@@ -1908,6 +1909,11 @@ msgid "Job title"
 msgstr "Titolo dell’offerta"
 
 #: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "pauNwo"
+msgid "Give the job a title."
+msgstr "Dai un titolo all’offerta."
+
+#: src/components/dashboard/jobs/job-fact-rows.tsx
 msgctxt "D6w2LC"
 msgid "Add a place"
 msgstr "Aggiungi una sede"
@@ -1933,6 +1939,18 @@ msgstr "Aggiungi un indirizzo"
 msgctxt "9Bc4py"
 msgid "Where people apply"
 msgstr "Dove candidarsi"
+
+#. Under the field for the web address where people apply for a job, when it's empty or isn't one. The example stays as it is.
+#: src/components/dashboard/jobs/job-fact-rows.tsx
+msgctxt "txQ74s"
+msgid "Add a web address, such as example.com/careers."
+msgstr "Aggiungi un indirizzo web, ad esempio example.com/careers."
+
+#: src/components/dashboard/jobs/job-lines.tsx
+#: src/components/dashboard/jobs/taught-in.tsx
+msgctxt "zIrg-X"
+msgid "Remove “{title}”"
+msgstr "Rimuovi “{title}”"
 
 #: src/components/dashboard/jobs/job-lines.tsx
 #: src/components/dashboard/people-list.tsx
@@ -2100,11 +2118,6 @@ msgstr "Anno"
 msgctxt "3rTMRY"
 msgid "Taught in"
 msgstr "Si impara in"
-
-#: src/components/dashboard/jobs/taught-in.tsx
-msgctxt "zIrg-X"
-msgid "Remove “{title}”"
-msgstr "Rimuovi “{title}”"
 
 #. [lesson-course] A company's course of lessons.
 #: src/components/dashboard/jobs/taught-in.tsx
@@ -2468,9 +2481,9 @@ msgid "Admin"
 msgstr "Amministratore"
 
 #: src/components/dashboard/settings/role-words.ts
-msgctxt "j8PsWw"
-msgid "Reads everything and edits courses"
-msgstr "Legge tutto e modifica i corsi"
+msgctxt "HbKfCy"
+msgid "Sees people, and edits the page, products, courses and jobs"
+msgstr "Visualizza le persone e modifica la pagina, i prodotti, i corsi e le offerte di lavoro"
 
 #. A role on a company's team.
 #: src/components/dashboard/settings/role-words.ts
@@ -3061,6 +3074,12 @@ msgstr "La tua pagina è già in questa lingua."
 msgctxt "Poq8aW"
 msgid "Make someone else an owner first."
 msgstr "Assegna prima il ruolo di proprietario a qualcun altro."
+
+#. Read out once a line or a link is taken out of a list. {name} is what it said.
+#: src/components/dashboard/use-removal.tsx
+msgctxt "DIk9QX"
+msgid "“{name}” removed"
+msgstr "“{name}” rimosso"
 
 #: src/components/dashboard/weekly-finishers.tsx
 msgctxt "irFBKn"

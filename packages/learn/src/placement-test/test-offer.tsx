@@ -28,7 +28,7 @@ import { useShown } from "./use-test-analytics";
 export type TestPressed = "main" | "other" | null;
 
 export type TestOfferCard<Value extends string> = {
-  label: string;
+  label: React.ReactNode;
   line?: React.ReactNode;
   mark?: "lesson" | "test";
   minutes?: number | null;

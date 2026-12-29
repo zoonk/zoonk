@@ -596,6 +596,7 @@ msgstr "삭제됨"
 #. Somebody's own page about themselves.
 #: src/brands/review-words.ts
 #: src/components/account/user-dropdown-menu.tsx
+#: src/people/own/own-header.tsx
 msgctxt "Tgo-3c"
 msgid "Your page"
 msgstr "페이지 요금"
@@ -1030,6 +1031,18 @@ msgctxt "WxKZm2"
 msgid "Subscribe to prepare for this job."
 msgstr "이 직무를 준비하려면 구독하세요."
 
+#. Over the button that makes a plan to get ready for a company's job, when the company pays for the lessons. {company} is its name.
+#: src/company/job-plan.tsx
+msgctxt "KJhwyu"
+msgid "{company} pays for your lessons and will see that you’re preparing."
+msgstr "레슨 비용은 {company}에서 내고, 준비 중인 것도 알게 돼요."
+
+#. Over the button that makes a plan to get ready for a company's job. {company} is its name.
+#: src/company/job-plan.tsx
+msgctxt "t5-Gua"
+msgid "{company} will see that you’re preparing."
+msgstr "준비 중인 걸 {company}에서 알게 돼요."
+
 #. In a company's job that no longer takes applications.
 #: src/company/job-plan.tsx
 msgctxt "FErtWN"
@@ -1060,18 +1073,6 @@ msgstr "받을 수 있는 혜택"
 msgctxt "6-_dOC"
 msgid "Learned here"
 msgstr "Zoonk에서 배움"
-
-#. Over the button that makes a plan to get ready for a company's job, when the company pays for the lessons. {company} is its name.
-#: src/company/job-understood.tsx
-msgctxt "KJhwyu"
-msgid "{company} pays for your lessons and will see that you’re preparing."
-msgstr "레슨 비용은 {company}에서 내고, 준비 중인 것도 알게 돼요."
-
-#. Over the button that makes a plan to get ready for a company's job. {company} is its name.
-#: src/company/job-understood.tsx
-msgctxt "t5-Gua"
-msgid "{company} will see that you’re preparing."
-msgstr "준비 중인 걸 {company}에서 알게 돼요."
 
 #. The button beside “Build my plan”, for a person to correct what we understood of what they want.
 #: src/company/job-understood.tsx
@@ -1107,17 +1108,17 @@ msgctxt "i5kB6Z"
 msgid "Lessons from {company} are back on {date}"
 msgstr "{company}에서 {date}부터 레슨을 다시 이용할 수 있어요"
 
-#. Over the last courses on a product's page, after the ones for each thing people do with it.
-#: src/company/product-uses.tsx
-msgctxt "iteS1w"
-msgid "More courses"
-msgstr "더 많은 코스"
-
 #. Over the numbered courses that teach one product to someone who has it. {product} is its name, like “Halden Pump”.
 #: src/company/product-uses.tsx
 msgctxt "TJ_eKs"
 msgid "How to use {product}"
 msgstr "{product} 사용 방법"
+
+#. Over the last courses on a product's page, after the ones for each thing people do with it.
+#: src/company/product-uses.tsx
+msgctxt "iteS1w"
+msgid "More courses"
+msgstr "더 많은 코스"
 
 #. On the page of a company that has no courses yet.
 #: src/company/profile-empties.tsx
@@ -1153,6 +1154,12 @@ msgstr "다음 출시 소식을 받아보려면 {name}을(를) 팔로우하세�
 msgctxt "txkmSX"
 msgid "No products yet"
 msgstr "아직 제품이 없어요"
+
+#. Under “People at Acme show up once they add it to their page.”, to somebody who works there: opens the reader's own page.
+#: src/company/profile-empties.tsx
+msgctxt "oB8FgH"
+msgid "Add it to your page"
+msgstr "내 페이지에 추가하기"
 
 #. Where the people who work at a company will be, while there are none.
 #: src/company/profile-empties.tsx
@@ -2733,6 +2740,12 @@ msgstr "{username}은(는) 이미 사용 중이에요"
 msgctxt "Erqvf0"
 msgid "Choose your address"
 msgstr "주소 선택하기"
+
+#. [profile-or-buddy-name] Label for the learner’s profile name.
+#: src/people/own/username-step.tsx
+msgctxt "HAlOn1"
+msgid "Name"
+msgstr "이름"
 
 #. A switch over what others see.
 #: src/people/own/what-people-see.tsx

@@ -422,6 +422,7 @@ msgstr "{brand} kullanmayı öğren"
 
 #. A search result's title for a company's open jobs. {brand} is its name.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/jobs/page.tsx
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/jobs/page.tsx
 msgctxt "xTKK7D"
 msgid "Jobs at {brand}"
 msgstr "{brand} iş ilanları"
@@ -2024,6 +2025,12 @@ msgctxt "t84KFp"
 msgid "What you ask {brand} for"
 msgstr "{brand} şirketinden istediğin yardım"
 
+#. In the list of what a company sees about someone: which of its jobs they're getting ready for.
+#: src/app/[lang]/continue/page.tsx
+msgctxt "yE9Ib9"
+msgid "The jobs you prepare for"
+msgstr "Hazırlandığın iş ilanları"
+
 #: src/app/[lang]/continue/page.tsx
 msgctxt "l4DAyZ"
 msgid "Your progress here"
@@ -2519,12 +2526,6 @@ msgstr "Zoonk’ın hazırladığı kurslar"
 msgctxt "le8UtS"
 msgid "Is this your company?"
 msgstr "Bu şirket senin mi?"
-
-#. On the page of a company nobody runs yet, to someone who works there.
-#: src/components/brands/claim-link.tsx
-msgctxt "4obLf1"
-msgid "Claim this page"
-msgstr "Bu sayfayı sahiplen"
 
 #: src/components/brands/profile-menu-open.tsx
 msgctxt "OKhRC6"

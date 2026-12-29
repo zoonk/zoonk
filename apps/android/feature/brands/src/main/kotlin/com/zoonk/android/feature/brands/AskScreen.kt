@@ -123,7 +123,8 @@ private fun Ask(
     val run by ask.run.collectAsStateWithLifecycle()
     LaunchedEffect(request.status, request.generationId) { ask.follow(request) }
     VisitOf(ask.visit)
-    CompanyPlanVisit(plan, request.company.mark, app, navigator)
+    val company by app.brands.profile[BrandInLanguage(request.company.slug, currentLocale().language)].collectShown()
+    CompanyPlanVisit(plan, request.company.mark, isHiring = company.value?.hasJobs == true, app, navigator)
 
     val status = ask.status(request, run)
     if (ask.changing || status == BrandRequest.Status.UNCLEAR) {

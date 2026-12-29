@@ -49,10 +49,30 @@ export type CvImport = {
   run: GenerationRun;
 };
 
+function useProblemWords() {
+  const t = useExtracted();
+
+  return {
+    empty: t({
+      description: "When a file somebody gave as their CV had no job, school or skill in it.",
+      message: "We couldn’t find your jobs in that file. Try another one, or add them here.",
+    }),
+    failed: t({
+      description:
+        "When something went wrong while reading the CV somebody gave. “Here” is their own page.",
+      message: "We couldn’t read your CV. Try again, or add your jobs here.",
+    }),
+    limited: t({
+      description: "When somebody gave too many CVs to read today.",
+      message: "That’s a lot of files for one day. Try again tomorrow.",
+    }),
+  };
+}
+
 /** From the chosen file to the filled page. Leaving and coming back finds the reading going on. */
 export function useCvImport(): CvImport {
-  const t = useExtracted();
-  const saveFailed = useChangeSaveFailed();
+  const problems = useProblemWords();
+  const readFailed = useChangeSaveFailed(problems.failed);
   const { page } = useOwnPage();
   const [fileName, setFileName] = useState<string | null>(null);
   const [started, setStarted] = useState<string | null>(null);
@@ -88,12 +108,11 @@ export function useCvImport(): CvImport {
 
     finish(generationId);
 
-    showErrorToast(
-      t({
-        description: "When a file somebody gave as their CV had no job, school or skill in it.",
-        message: "We couldn’t find your jobs in that file. Try another one, or add them here.",
-      }),
-    );
+    if (run.failureReason === "contentValidationFailed") {
+      showErrorToast(problems.empty);
+    } else {
+      readFailed();
+    }
   });
 
   const isStopped = generationId !== null && run.failure === "generation";
@@ -120,14 +139,9 @@ export function useCvImport(): CvImport {
         setFileName(null);
 
         if (result.problem === "failed") {
-          saveFailed();
+          readFailed();
         } else {
-          showErrorToast(
-            t({
-              description: "When somebody gave too many CVs to read today.",
-              message: "That’s a lot of files for one day. Try again tomorrow.",
-            }),
-          );
+          showErrorToast(problems.limited);
         }
       });
     });

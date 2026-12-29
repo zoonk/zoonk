@@ -422,6 +422,7 @@ msgstr "{brand} 활용법 배우기"
 
 #. A search result's title for a company's open jobs. {brand} is its name.
 #: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/(profile)/jobs/page.tsx
+#: src/app/[lang]/(app)/(catalog)/b/[brandSlug]/products/[productSlug]/jobs/page.tsx
 msgctxt "xTKK7D"
 msgid "Jobs at {brand}"
 msgstr "{brand}의 채용 정보"
@@ -2024,6 +2025,12 @@ msgctxt "t84KFp"
 msgid "What you ask {brand} for"
 msgstr "{brand}에 요청한 내용"
 
+#. In the list of what a company sees about someone: which of its jobs they're getting ready for.
+#: src/app/[lang]/continue/page.tsx
+msgctxt "yE9Ib9"
+msgid "The jobs you prepare for"
+msgstr "준비 중인 모집 분야"
+
 #: src/app/[lang]/continue/page.tsx
 msgctxt "l4DAyZ"
 msgid "Your progress here"
@@ -2519,12 +2526,6 @@ msgstr "Zoonk에서 만든 코스"
 msgctxt "le8UtS"
 msgid "Is this your company?"
 msgstr "이 기업에서 일하시나요?"
-
-#. On the page of a company nobody runs yet, to someone who works there.
-#: src/components/brands/claim-link.tsx
-msgctxt "4obLf1"
-msgid "Claim this page"
-msgstr "페이지 소유자로 등록하기"
 
 #: src/components/brands/profile-menu-open.tsx
 msgctxt "OKhRC6"

@@ -1,5 +1,6 @@
 "use client";
 
+import { FieldError } from "@zoonk/ui/components/field";
 import { Input } from "@zoonk/ui/components/input";
 import { NativeSelect } from "@zoonk/ui/components/native-select";
 import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
@@ -41,7 +42,7 @@ export function FactRow({
       {isOpen ? (
         <fieldset
           aria-labelledby={id}
-          className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:gap-4"
+          className="flex flex-col gap-2 py-2 sm:flex-row sm:items-baseline sm:gap-4"
           ref={startsOpen ? undefined : focusField}
         >
           <span className="text-muted-foreground w-40 shrink-0 text-sm" id={id}>
@@ -72,6 +73,7 @@ export function TextFactRow({
   field,
   name,
   onChange,
+  problem,
   shown,
   value,
   ...row
@@ -79,19 +81,30 @@ export function TextFactRow({
   /** What its field takes, beside its words. */
   field?: Omit<React.ComponentProps<typeof Input>, "onChange" | "value">;
   onChange: (value: string) => void;
+  /** What's wrong with what's typed. */
+  problem?: string | false;
   /** Its words at rest, when they aren't read as they're typed. */
   shown?: string;
   value: string;
 }) {
+  const problemId = useId();
+
   return (
     <FactRow name={name} value={shown ?? value} {...row}>
       <Input
+        aria-describedby={problem ? problemId : undefined}
+        aria-invalid={problem ? true : undefined}
         aria-label={name}
         className="flex-1"
         onChange={(event) => onChange(event.target.value)}
         value={value}
         {...field}
       />
+      {problem && (
+        <FieldError className="basis-full" id={problemId}>
+          {problem}
+        </FieldError>
+      )}
     </FactRow>
   );
 }

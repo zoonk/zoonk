@@ -35,7 +35,12 @@ function StopReading({ onStopped }: { onStopped: () => void }) {
 
   return (
     <>
-      <Button className="self-start" onClick={() => setOpen(true)} variant="outline">
+      <Button
+        aria-haspopup="dialog"
+        className="self-start"
+        onClick={() => setOpen(true)}
+        variant="outline"
+      >
         {label}
       </Button>
       <ConfirmDialog

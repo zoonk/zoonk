@@ -33,7 +33,7 @@ export function TopicHeading({
         {title}
       </PageSectionTitle>
       <ChangeMenu className="-my-1.5" label={t("Change “{title}”", { title })}>
-        <DropdownMenuItem onClick={onRename}>
+        <DropdownMenuItem aria-haspopup="dialog" onClick={onRename}>
           <PencilIcon aria-hidden="true" />
           {t("Rename")}
         </DropdownMenuItem>

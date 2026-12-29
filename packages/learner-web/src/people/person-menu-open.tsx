@@ -3,7 +3,7 @@
 import { type MenuPress, TaskHeaderMenu } from "@zoonk/learn/_components/task-header-menu";
 import { useShareLink } from "@zoonk/learn/_utils/use-share-link";
 import { DropdownMenuItem, DropdownMenuSeparator } from "@zoonk/ui/components/dropdown-menu";
-import { BanIcon, FlagIcon, Share2Icon } from "lucide-react";
+import { BanIcon, FlagIcon, ShareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { createOnDemandSheet } from "../components/on-demand-sheet";
@@ -63,7 +63,7 @@ export function PersonMenuOpen({
             });
           }}
         >
-          <Share2Icon aria-hidden="true" />
+          <ShareIcon aria-hidden="true" />
           {t("Share")}
         </DropdownMenuItem>
         <DropdownMenuSeparator />

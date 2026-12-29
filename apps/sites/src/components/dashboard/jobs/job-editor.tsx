@@ -6,10 +6,10 @@ import { TheirChange } from "@zoonk/editor/changes/their-change";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import { useRouter } from "@zoonk/learner-web/i18n/navigation";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
-import { isWebUrl } from "@zoonk/utils/is-web-url";
 import { isSameList } from "@zoonk/utils/same-list";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
+import { flushSync } from "react-dom";
 import { DashboardChildPage } from "../dashboard-page";
 import { useDraft } from "../use-draft";
 import { usePublish } from "../use-publish";
@@ -17,6 +17,7 @@ import { JobFactRows } from "./job-fact-rows";
 import { JobLines } from "./job-lines";
 import { type JobSection, type JobWords, NEW_JOB, cleanJob, toJobWords } from "./job-words";
 import { TaughtIn } from "./taught-in";
+import { isApplyAddress } from "./web-address";
 
 const NO_COURSES: readonly { id: string; title: string }[] = [];
 const SECTIONS = ["about", "does", "asks", "plus", "offers", "steps", "company"] as const;
@@ -36,7 +37,10 @@ function useSectionTitles(): Record<JobSection, string> {
       description: "Over what a company says of itself, at the end of its job.",
       message: "About the company",
     }),
-    does: t("What you’ll do"),
+    does: t({
+      description: "Over the work of a company's job, read by the company.",
+      message: "What they’ll do",
+    }),
     offers: t({
       description: "Over what a company gives whoever takes its job, read by the company.",
       message: "What they get",
@@ -100,6 +104,7 @@ export function JobEditor({
   const t = useExtracted();
   const router = useRouter();
   const formId = useId();
+  const fieldIds = { applyUrl: `${formId}-address`, title: `${formId}-title` };
   const titles = useSectionTitles();
   const { publish, publishing } = usePublish();
   const saved = job ? toJobWords(job) : NEW_JOB;
@@ -113,7 +118,9 @@ export function JobEditor({
   const taught = useTaught(job?.lessons ?? {});
 
   const isChanged = Object.keys(set).length > 0 || taught.edits.length > 0;
-  const isComplete = ready.title !== "" && isWebUrl(cleanJob(words).applyUrl);
+  const missing = ready.title === "" ? "title" : !isApplyAddress(words.applyUrl) && "applyUrl";
+  /** Set once someone presses with something missing, which its field then says. */
+  const [asked, setAsked] = useState(false);
 
   const noteOf = (...fields: (keyof JobWords)[]) => {
     const theirs = fields.filter((field) => isTheirs(field));
@@ -126,7 +133,13 @@ export function JobEditor({
   };
 
   const submit = () => {
-    if (!isComplete || !isChanged || publishing) {
+    if (!isChanged || publishing) {
+      return;
+    }
+
+    if (missing) {
+      flushSync(() => setAsked(true));
+      document.querySelector<HTMLElement>(`#${CSS.escape(fieldIds[missing])}`)?.focus();
       return;
     }
 
@@ -169,7 +182,7 @@ export function JobEditor({
             <EnterButton
               busy={publishing}
               className="w-full lg:w-auto"
-              disabled={!isComplete || !isChanged}
+              disabled={!isChanged}
               form={formId}
               size="lg"
               type="submit"
@@ -192,7 +205,14 @@ export function JobEditor({
           }}
         >
           <fieldset className="flex min-w-0 flex-col gap-10" disabled={publishing}>
-            <JobFactRows edit={edit} isNew={!job} noteOf={noteOf} words={words} />
+            <JobFactRows
+              asked={asked}
+              edit={edit}
+              ids={fieldIds}
+              isNew={!job}
+              noteOf={noteOf}
+              words={words}
+            />
             {SECTIONS.map((section) => (
               <JobLines
                 countLessons={(line) => job?.lessons[line]?.count ?? 0}

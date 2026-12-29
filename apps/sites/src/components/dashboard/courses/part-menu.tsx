@@ -27,19 +27,19 @@ export function PartMenu({
   return (
     <ChangeMenu label={label}>
       {onEdit && (
-        <DropdownMenuItem onClick={onEdit}>
+        <DropdownMenuItem aria-haspopup="dialog" onClick={onEdit}>
           <PencilIcon aria-hidden="true" />
           {t("Name and description")}
         </DropdownMenuItem>
       )}
       {onOrder && (
-        <DropdownMenuItem onClick={onOrder}>
+        <DropdownMenuItem aria-haspopup="dialog" onClick={onOrder}>
           <ArrowDownUpIcon aria-hidden="true" />
           {t("Change the order")}
         </DropdownMenuItem>
       )}
       {onMap && (
-        <DropdownMenuItem onClick={onMap}>
+        <DropdownMenuItem aria-haspopup="dialog" onClick={onMap}>
           <NetworkIcon aria-hidden="true" />
           {t({
             description: "A drawing of a chapter's main ideas and how they connect.",

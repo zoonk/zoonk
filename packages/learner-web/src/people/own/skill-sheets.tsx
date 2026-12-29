@@ -5,6 +5,7 @@ import { PAGE_TEXT_LIMITS } from "@zoonk/core/people/profile/page-limits";
 import { Input } from "@zoonk/ui/components/input";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
+import { usePersonTabNames } from "../use-person-tab-names";
 import { useSkillName } from "../use-skill-words";
 import { EditSheet, LabeledField } from "./edit-sheet";
 import { addPageSkillAction, removePageRowAction, savePageSkillAction } from "./own-page-actions";
@@ -21,23 +22,18 @@ type Work = { projectIds: string[]; roleIds: string[] };
 function WorkPicks({ onChange, work }: { onChange: (work: Work) => void; work: Work }) {
   const t = useExtracted();
   const { page } = useOwnPage();
+  const names = usePersonTabNames();
 
   return (
     <>
       <Picks
-        label={t({
-          description: "Over somebody's projects, to pick the ones a skill was used in.",
-          message: "Projects you used it in",
-        })}
+        label={names.projects}
         onChange={(projectIds) => onChange({ ...work, projectIds })}
         options={page.projects.map(({ id, title }) => ({ id, name: title }))}
         picked={work.projectIds}
       />
       <Picks
-        label={t({
-          description: "Over somebody's jobs and schools, to pick the ones a skill was used in.",
-          message: "Where you used it",
-        })}
+        label={names.experience}
         onChange={(roleIds) => onChange({ ...work, roleIds })}
         options={page.experience.flatMap(({ name, roles }) =>
           roles.map(({ id, title }) => ({

@@ -29,6 +29,7 @@ export function JobPosting({
     id: "job",
     isOpen: true,
     isPaidByCompany: true,
+    isSharedWithCompany: true,
     language: null,
     place: null,
     places: [],

@@ -65,7 +65,7 @@ export async function findRoleBrand({
     ...(country && { country }),
   });
 
-  const { isSearched, output, provenance, usage } = await runSearchTask({
+  const { isSearched, output, provenance, steps, usage } = await runSearchTask({
     analytics,
     fallbackModels,
     model,
@@ -78,6 +78,11 @@ export async function findRoleBrand({
     useFallback,
     userPrompt,
   });
+
+  // It has one search, so one that failed says nothing about whether the place has a site.
+  if (steps.some(({ content }) => content.some(({ type }) => type === "tool-error"))) {
+    throw new Error("The search for a workplace's or a school's site failed");
+  }
 
   return {
     data: { website: toHome(output.website, isSearched) },

@@ -7,13 +7,13 @@ import { SortableList } from "@zoonk/learn/_components/sortable-list";
 import { Button } from "@zoonk/ui/components/button";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useState } from "react";
 import { HiddenCourses } from "./hidden-courses";
 import { NO_TOPIC, type PageCoursesState, listTopicCourses } from "./move-course";
 import { PageCourseRow } from "./page-course-row";
 import { TopicDrawer } from "./topic-drawer";
 import { TopicHeading } from "./topic-heading";
 import { usePageCourses } from "./use-page-courses";
+import { useSheets } from "./use-sheets";
 
 type Look = Pick<BrandAcademy, "color" | "language" | "waiting">;
 
@@ -117,7 +117,7 @@ export function PageCourses({
   });
 
   /** The topic being named, or a new one. */
-  const [naming, setNaming] = useState<{ topicId: string | null } | null>(null);
+  const naming = useSheets<{ topicId: string | null }>();
   const { hidden, howTo, topics } = state;
 
   const otherName =
@@ -165,7 +165,7 @@ export function PageCourses({
                   language={language}
                   onDown={index < topics.length - 1 ? () => moveTopic(id, 1) : undefined}
                   onRemove={() => removeTopic(id)}
-                  onRename={() => setNaming({ topicId: id })}
+                  onRename={() => naming.open({ topicId: id })}
                   onUp={index > 0 ? () => moveTopic(id, -1) : undefined}
                   topic={topic}
                 />
@@ -214,7 +214,8 @@ export function PageCourses({
         className="self-start"
         edge="start"
         icon={<PlusIcon aria-hidden="true" />}
-        onClick={() => setNaming({ topicId: null })}
+        aria-haspopup="dialog"
+        onClick={() => naming.open({ topicId: null })}
         variant="ghost"
       >
         {t("Add a topic")}
@@ -223,14 +224,21 @@ export function PageCourses({
       {hidden.length > 0 && (
         <HiddenCourses color={look.color} courses={hidden} language={language} onShow={show} />
       )}
-      {naming && (
-        <TopicDrawer
-          language={language}
-          onClose={() => setNaming(null)}
-          topic={topics.find(({ id }) => id === naming.topicId)}
-          topics={topics}
-        />
-      )}
+      {naming.sheets.map(({ key, state: sheet, subject }) => {
+        const topic = topics.find(({ id }) => id === subject.topicId);
+
+        return (
+          (topic || subject.topicId === null) && (
+            <TopicDrawer
+              key={key}
+              language={language}
+              sheet={sheet}
+              topic={topic}
+              topics={topics}
+            />
+          )
+        );
+      })}
     </>
   );
 }

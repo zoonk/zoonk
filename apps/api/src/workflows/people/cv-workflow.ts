@@ -59,7 +59,11 @@ async function readCvWorkflow(cv: CvImport): Promise<void> {
     await progressStep(
       status === "filled"
         ? { status: "completed", step: CV_READY_STEP }
-        : { reason: "contentValidationFailed", status: "error", step: WORKFLOW_ERROR_STEP },
+        : {
+            reason: status === "nothing" ? "contentValidationFailed" : "notFound",
+            status: "error",
+            step: WORKFLOW_ERROR_STEP,
+          },
       { last: true },
     );
   } catch (error) {
