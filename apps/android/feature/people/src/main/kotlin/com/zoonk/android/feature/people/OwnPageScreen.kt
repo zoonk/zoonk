@@ -415,9 +415,9 @@ private fun Addresses(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         MarkIcon(R.drawable.ic_language, size = FACT_ICON)
-        Text(label, Modifier.weight(1f, fill = false))
-        if (needsPlus) {
-            Text(stringResource(R.string.account_with_subscription), style = MaterialTheme.typography.bodySmall)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+            Text(label)
+            if (needsPlus) Text(stringResource(R.string.account_with_subscription), style = MaterialTheme.typography.bodySmall)
         }
     }
 }
