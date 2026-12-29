@@ -2594,7 +2594,6 @@ msgid "The answer didn’t load"
 msgstr "답변을 불러오지 못했어요"
 
 #. Opens the site where a company can claim its page.
-#. On the page of a company nobody runs yet, to someone who works there.
 msgctxt "h39cio"
 msgid "Claim this page"
 msgstr "페이지 소유자로 등록하기"

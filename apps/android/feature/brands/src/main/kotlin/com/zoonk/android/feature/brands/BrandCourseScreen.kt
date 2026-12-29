@@ -103,7 +103,7 @@ private fun StartableCourse(
                 }
             }
         }
-    CompanyPlanVisit(plan, brand.mark, app, navigator)
+    CompanyPlanVisit(plan, brand.mark, brand.hasJobs, app, navigator)
     BrandCoursePage(
         course = course,
         company = brand.mark,

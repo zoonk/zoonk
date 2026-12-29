@@ -2594,7 +2594,6 @@ msgid "The answer didn’t load"
 msgstr "La risposta non si è caricata"
 
 #. Opens the site where a company can claim its page.
-#. On the page of a company nobody runs yet, to someone who works there.
 msgctxt "h39cio"
 msgid "Claim this page"
 msgstr "Rivendica questa pagina"

@@ -115,7 +115,7 @@ internal fun BrandProfileScreen(
 
             BrandTab.People -> {
                 people(people, peopleColumns(width), onOpen = { navigator.open(AppRoute.Person(it.username)) }) {
-                    NoPeople(brand.name, brand.isClaimed)
+                    NoPeople(brand.name, brand.isClaimed, onOwnPage = { navigator.open(AppRoute.Person()) })
                 }
             }
         }
@@ -232,6 +232,8 @@ internal fun LazyGridScope.jobs(
     brandSlug: String,
     name: String,
     navigate: (AppRoute) -> Unit,
+    /** The company's own, for a list of only some of them. */
+    others: CompanyJobs? = null,
     isShown: (BrandOpeningSummary) -> Boolean = { true },
 ) {
     when (val state = jobs.state) {
@@ -251,7 +253,7 @@ internal fun LazyGridScope.jobs(
 
         is LoadState.Loaded -> {
             val shown = state.value.filter(isShown)
-            if (shown.isEmpty()) empty { NoJobs(name) }
+            if (shown.isEmpty()) empty { NoJobs(name, others) }
             rows(shown, key = { it.id }) { job ->
                 ListRow(
                     headline = { Text(job.title) },

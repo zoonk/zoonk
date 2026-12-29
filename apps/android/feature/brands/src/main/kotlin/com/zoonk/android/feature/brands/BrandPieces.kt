@@ -67,18 +67,35 @@ internal fun ProfileMenu(
     }
 }
 
+/** [name] is what someone can follow to hear of the first one, unless [others] has something to open now. */
 @Composable
-internal fun NoJobs(name: String) =
-    EmptyState(stringResource(R.string.brands_jobs_empty), stringResource(R.string.brands_jobs_empty_follow, name), R.drawable.ic_work)
+internal fun NoJobs(
+    name: String,
+    others: CompanyJobs? = null,
+) = EmptyState(
+    title = stringResource(R.string.brands_jobs_empty),
+    description = if (others == null) stringResource(R.string.brands_jobs_empty_follow, name) else null,
+    icon = R.drawable.ic_work,
+    action =
+        others?.let {
+            { OutlinedButton(onClick = it.onOpen) { Text(stringResource(R.string.brands_jobs_at, it.company)) } }
+        },
+)
+
+/** What the company that makes a product hires for, when none of it is about the product. */
+internal class CompanyJobs(
+    val company: String,
+    val onOpen: () -> Unit,
+)
 
 @Composable
 internal fun NoPeople(
     company: String,
     isClaimed: Boolean,
+    onOwnPage: () -> Unit,
     /** What the page is about, when it's one of the company's products. */
     product: String? = null,
 ) {
-    val context = LocalContext.current
     EmptyState(
         title = stringResource(R.string.brands_people_empty),
         description =
@@ -92,9 +109,8 @@ internal fun NoPeople(
             if (isClaimed || product != null) {
                 null
             } else {
-                {
-                    OutlinedButton(onClick = { openWebPage(context, BRANDS_URL) }) { Text(stringResource(R.string.brands_claim)) }
-                }
+                // Somebody who works there says so on their own page, which asks a guest to sign in first.
+                { OutlinedButton(onClick = onOwnPage) { Text(stringResource(R.string.brands_add_to_page)) } }
             },
     )
 }
