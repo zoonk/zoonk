@@ -265,7 +265,7 @@ test("a finished goal offers its next level from Learn and the Plan", async ({
   const next = await readNext();
 
   await expect(other).toHaveURL(/\/learn$/u);
-  await expect(other.getByRole("heading", { level: 1, name: /^Atoms up close\b/u })).toBeVisible();
+  await expect(other.getByRole("button", { name: /^Atoms up close\b/u })).toBeVisible();
 
   await expect(
     db.query.userLearningProfiles.findFirst({ where: { userId: noProgressUser.id } }),

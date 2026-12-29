@@ -3720,7 +3720,6 @@ msgid "{count, plural, one {# word} other {# words}}"
 msgstr "{count, plural, one {# palabra} other {# palabras}}"
 
 #: src/exam/exam-checklist.tsx
-#: src/home/home-goal-cover.tsx
 msgctxt "56-8Dh"
 msgid "For exam day"
 msgstr "Para el día del examen"
@@ -4854,6 +4853,11 @@ msgstr "La Prueba de enfoque te muestra qué estudiar más."
 msgctxt "0LZY2s"
 msgid "See your exam"
 msgstr "Ver tu examen"
+
+#: src/home/home-goal-cover.tsx
+msgctxt "1nEfMW"
+msgid "See the checklist"
+msgstr ""
 
 #: src/home/home-goal-cover.tsx
 msgctxt "SfBlXx"

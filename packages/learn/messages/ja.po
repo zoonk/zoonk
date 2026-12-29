@@ -3720,7 +3720,6 @@ msgid "{count, plural, one {# word} other {# words}}"
 msgstr "{count, plural, other {#語}}"
 
 #: src/exam/exam-checklist.tsx
-#: src/home/home-goal-cover.tsx
 msgctxt "56-8Dh"
 msgid "For exam day"
 msgstr "試験当日の準備"
@@ -4854,6 +4853,11 @@ msgstr "重点診断で、重点的に学ぶ科目がわかります。"
 msgctxt "0LZY2s"
 msgid "See your exam"
 msgstr "試験を見る"
+
+#: src/home/home-goal-cover.tsx
+msgctxt "1nEfMW"
+msgid "See the checklist"
+msgstr ""
 
 #: src/home/home-goal-cover.tsx
 msgctxt "SfBlXx"

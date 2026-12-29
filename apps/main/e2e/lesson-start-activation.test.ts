@@ -1,5 +1,5 @@
 import { expect, test } from "./fixtures";
-import { createStudySet } from "./study-set";
+import { createStudySet, findLearnStart } from "./study-set";
 
 // A trace's DOM snapshots read each page load's title through an evaluate sent as a user gesture,
 // which activates the page before the learner acts, and Playwright declined to change that
@@ -9,7 +9,7 @@ test.use({ trace: { mode: "on-first-retry", snapshots: false } });
 test("a reload sends no start until the first action, then sends the stop its address names", async ({
   browser,
 }) => {
-  const { lesson, user } = await createStudySet();
+  const { user } = await createStudySet();
 
   const context = await browser.newContext({
     hasTouch: true,
@@ -18,16 +18,16 @@ test("a reload sends no start until the first action, then sends the stop its ad
     viewport: { height: 844, width: 390 },
   });
 
-  const today = await context.newPage();
-  await today.goto("/learn");
+  const learn = await context.newPage();
+  await learn.goto("/learn");
 
-  const href = await today.getByRole("link", { name: lesson.title }).getAttribute("href");
+  const href = await findLearnStart(learn).getAttribute("href");
 
   if (!href) {
     throw new Error("Expected the lesson's study link");
   }
 
-  await today.close();
+  await learn.close();
   const page = await context.newPage();
   const sent: unknown[] = [];
 

@@ -3720,7 +3720,6 @@ msgid "{count, plural, one {# word} other {# words}}"
 msgstr "{count, plural, one {# słowo} many {# słów} other {# słowa}}"
 
 #: src/exam/exam-checklist.tsx
-#: src/home/home-goal-cover.tsx
 msgctxt "56-8Dh"
 msgid "For exam day"
 msgstr "Na dzień egzaminu"
@@ -4854,6 +4853,11 @@ msgstr "Test priorytetów pokazuje, którym przedmiotom poświęcić najwięcej 
 msgctxt "0LZY2s"
 msgid "See your exam"
 msgstr "Zobacz swój egzamin"
+
+#: src/home/home-goal-cover.tsx
+msgctxt "1nEfMW"
+msgid "See the checklist"
+msgstr ""
 
 #: src/home/home-goal-cover.tsx
 msgctxt "SfBlXx"

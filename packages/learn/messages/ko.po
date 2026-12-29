@@ -3720,7 +3720,6 @@ msgid "{count, plural, one {# word} other {# words}}"
 msgstr "{count, plural, other {#단어}}"
 
 #: src/exam/exam-checklist.tsx
-#: src/home/home-goal-cover.tsx
 msgctxt "56-8Dh"
 msgid "For exam day"
 msgstr "시험 당일 준비"
@@ -4854,6 +4853,11 @@ msgstr "집중 진단으로 공부가 가장 필요한 과목을 알 수 있어�
 msgctxt "0LZY2s"
 msgid "See your exam"
 msgstr "내 시험 보기"
+
+#: src/home/home-goal-cover.tsx
+msgctxt "1nEfMW"
+msgid "See the checklist"
+msgstr ""
 
 #: src/home/home-goal-cover.tsx
 msgctxt "SfBlXx"

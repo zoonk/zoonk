@@ -229,7 +229,7 @@ export async function createStudySet({
 }
 
 export function findLearnStart(page: Page) {
-  const name = /^(?:Start|Continue)$/u;
+  const name = /^(?:Start|Continue|Fight)$/u;
   const main = page.getByRole("main");
   return main.getByRole("button", { name }).or(main.getByRole("link", { name }));
 }

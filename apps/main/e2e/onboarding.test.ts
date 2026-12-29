@@ -194,9 +194,9 @@ test.describe("Onboarding from a typed goal", () => {
 
     await reachGoalOverview(page);
 
-    await page.getByRole("link", { exact: true, name: "Plan" }).click();
+    await page.getByRole("link", { exact: true, name: "Mistakes notebook" }).click();
 
-    await expect(page).toHaveURL(/\/plan$/u);
+    await expect(page).toHaveURL(/\/mistakes$/u);
 
     await page.getByRole("link", { exact: true, name: "Level" }).click();
 
@@ -213,7 +213,7 @@ test.describe("Onboarding from a typed goal", () => {
 
     await page.goBack();
 
-    await expect(page).toHaveURL(/\/plan$/u);
+    await expect(page).toHaveURL(/\/mistakes$/u);
 
     await page.goBack();
 

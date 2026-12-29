@@ -47,7 +47,7 @@ export function ExamDayCover({ exam }: { exam: ExamMomentView }) {
     <CoverFrame line={exam.day && dayText(exam.day)} subject={{ kind: "goalEnd" }} title={title}>
       {exam.checklist.length > 0 ? (
         <Drawer>
-          <DrawerTrigger render={<EnterButton size="lg" />}>{t("For exam day")}</DrawerTrigger>
+          <DrawerTrigger render={<EnterButton size="lg" />}>{t("See the checklist")}</DrawerTrigger>
           <DrawerPopup>
             <SheetHeader>
               <DrawerTitle>{title}</DrawerTitle>

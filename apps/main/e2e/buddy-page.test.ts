@@ -225,9 +225,9 @@ test.describe("Buddy tab", () => {
 
       await page.goto(`/buddy/${chat.id}`);
       await expectHydrated(page.getByRole("textbox", { name: "Message Otto" }));
-      await page.getByRole("link", { exact: true, name: "Plan" }).first().click();
+      await page.getByRole("link", { exact: true, name: "Learn" }).first().click();
 
-      await expect(page).toHaveURL(/\/plan$/u);
+      await expect(page).toHaveURL(/\/learn$/u);
 
       await page.goBack();
       const menu = page.getByRole("button", { exact: true, name: "Otto" });
@@ -242,7 +242,7 @@ test.describe("Buddy tab", () => {
 
       await page.goForward();
 
-      await expect(page).toHaveURL(/\/plan$/u);
+      await expect(page).toHaveURL(/\/learn$/u);
 
       await page.goBack();
 
