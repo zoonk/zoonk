@@ -206,13 +206,14 @@ export function OwnSkillSheet({
 
   const picked = ready.find((option) => toValue(option) === value);
 
+  // One they passed at a level says so over the other levels.
   const line =
-    ready.length > 1
-      ? t({
-          description: "Under a skill somebody typed, over the levels its test comes in.",
-          message: "Pick a level to test",
-        })
-      : getDetail(skill);
+    getDetail(skill) ||
+    (ready.length > 1 &&
+      t({
+        description: "Under a skill somebody typed, over the levels its test comes in.",
+        message: "Pick a level to test",
+      }));
 
   return (
     <Drawer onOpenChange={(open) => !open && onClose()} open>

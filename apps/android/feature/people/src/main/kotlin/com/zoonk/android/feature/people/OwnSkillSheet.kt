@@ -112,7 +112,7 @@ private fun SkillToTest(
     TitledSheet(
         name,
         onDismiss = pages::close,
-        line = if (ready.size > 1) stringResource(R.string.skilltest_pick_level) else skill.facts.detail().ifEmpty { null },
+        line = skill.facts.detail().ifEmpty { if (ready.size > 1) stringResource(R.string.skilltest_pick_level) else null },
         menu =
             if (skill.isTyped) {
                 {
