@@ -8447,14 +8447,14 @@ msgid "It hasn’t been graded yet."
 msgstr "Ainda não foi corrigida."
 
 #: src/mock/mock-result-essays.tsx
-msgctxt "BtvKCA"
-msgid "Grade it"
-msgstr "Corrigir"
-
-#: src/mock/mock-result-essays.tsx
 msgctxt "f31iBH"
 msgid "You left it blank."
 msgstr "Você deixou em branco."
+
+#: src/mock/mock-result-essays.tsx
+msgctxt "BtvKCA"
+msgid "Grade it"
+msgstr "Corrigir"
 
 #. Opens the feedback on one written answer of a mock exam, one part at a time.
 #: src/mock/mock-result-essays.tsx

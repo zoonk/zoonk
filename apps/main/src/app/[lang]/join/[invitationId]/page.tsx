@@ -2,14 +2,13 @@ import { AccountActions, AccountContent, AccountFrame } from "@/components/accou
 import { getTeamInvitation } from "@zoonk/core/brands/team/invitations";
 import { type BrandRole } from "@zoonk/core/brands/team/roles";
 import { getSession } from "@zoonk/core/users/get-session";
-import { EnterLink } from "@zoonk/learn/_components/enter-button";
+import { LearnerDocumentLink } from "@zoonk/learner-web/components/learner-document-link";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { getLoginPath, loginHref } from "@zoonk/learner-web/lib/auth/login-href";
 import { BottomBarSkeleton } from "@zoonk/ui/components/bottom-bar";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -51,9 +50,9 @@ async function Invitation({ params }: Props) {
           </p>
         </AccountContent>
         <AccountActions>
-          <EnterLink href={getLoginPath({ locale, next })} link={PendingLink}>
+          <LearnerDocumentLink href={getLoginPath({ locale, next })}>
             {t("Use another account")}
-          </EnterLink>
+          </LearnerDocumentLink>
         </AccountActions>
       </AccountFrame>
     );

@@ -1,10 +1,14 @@
+import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { LearnLink } from "@zoonk/learn/learn-link";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { buttonVariants } from "@zoonk/ui/components/button";
-import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 
+const BILLING = "/dashboard/settings/billing";
+
 /**
- * What paying adds, where it would be. Someone who learned before it stays a number until they accept
+ * What paying adds, where it would be; with `isMain`, subscribing is the page's one way on, in its
+ * bar, whatever the page lists after it. Someone who learned before it stays a number until they accept
  * what the company sees, so it promises names only for who comes next.
  */
 export function SubscribeInvite({
@@ -37,12 +41,29 @@ export function SubscribeInvite({
     tools: t("Subscribe to work on your page from your own AI."),
   };
 
+  if (isMain) {
+    return (
+      <>
+        <p className="text-sm">{offers[reason]}</p>
+        <div className="contents *:order-last">
+          <BottomBar>
+            <BottomBarActions>
+              <EnterLink href={BILLING} size="lg">
+                {t("Subscribe")}
+              </EnterLink>
+            </BottomBarActions>
+          </BottomBar>
+        </div>
+      </>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <p className="text-sm">{offers[reason]}</p>
       <LearnLink
-        className={cn(buttonVariants({ variant: isMain ? "default" : "outline" }), "shrink-0")}
-        href="/dashboard/settings/billing"
+        className={buttonVariants({ className: "shrink-0", variant: "outline" })}
+        href={BILLING}
       >
         {t("Subscribe")}
       </LearnLink>

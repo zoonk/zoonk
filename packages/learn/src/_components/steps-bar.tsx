@@ -109,7 +109,6 @@ export function StepsBar({
   return (
     <TaskActions ask={ask} back={backButton} secondary={isLastWide && isLastHere && final.second}>
       {isLastWide && !isLastHere && <WideOnly when>{final.second}</WideOnly>}
-      {shown.action}
       {!isLastHere &&
         (shown.skippable ? (
           quietContinue
@@ -119,6 +118,7 @@ export function StepsBar({
           </TaskMainButton>
         ))}
       {isLastWide && <WideOnly when={!isLastHere}>{final.main}</WideOnly>}
+      {shown.action}
     </TaskActions>
   );
 }

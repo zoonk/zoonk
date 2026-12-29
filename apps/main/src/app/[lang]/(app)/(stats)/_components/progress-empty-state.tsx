@@ -22,7 +22,7 @@ export async function ProgressEmptyState({
   const { icon: Icon } = getMenu("stats");
 
   if (!isAuthenticated) {
-    return <AuthGate bar next={next} />;
+    return <AuthGate next={next} />;
   }
 
   return (

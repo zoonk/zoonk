@@ -128,6 +128,7 @@ function EmailCode({
           <EnterButton
             autoFocus
             busy={code.isSending}
+            key="resend"
             onClick={code.sendNewCode}
             size="xl"
             type="button"
@@ -139,6 +140,7 @@ function EmailCode({
             busy={code.isChecking}
             disabled={!code.canSubmit}
             enter="host"
+            key="verify"
             size="xl"
             type="submit"
           >

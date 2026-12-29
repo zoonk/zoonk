@@ -24,7 +24,7 @@ import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { cacheTag } from "next/cache";
 import { Suspense } from "react";
-import { AuthGate } from "../components/auth-gate";
+import { AuthGateBar, AuthGateWords } from "../components/auth-gate";
 import { LoginBarLink } from "../components/login-bar-link";
 import { redirect } from "../i18n/navigation";
 import { type RouteProps } from "../i18n/route-props";
@@ -51,11 +51,12 @@ export async function getOnboardingStepsMetadata(): Promise<Metadata> {
 /** Logging in comes back to the same setup, tailoring included. */
 async function StepsGate({ goalId, tailor }: { goalId: string; tailor: boolean }) {
   const t = await getExtracted();
+  const next = tailor ? getTailorHref(goalId) : getGoalSetupHref(goalId);
 
   return (
     <OnboardingPage backHref="/" barEnd={<LoginBarLink className="lg:hidden" edge="end" />}>
       <OnboardingFrame>
-        <OnboardingColumn>
+        <OnboardingColumn bar={<AuthGateBar next={next} />}>
           <OnboardingHeading>
             <OnboardingTitle>{t("Your plan")}</OnboardingTitle>
             <OnboardingDescription>
@@ -63,7 +64,7 @@ async function StepsGate({ goalId, tailor }: { goalId: string; tailor: boolean }
             </OnboardingDescription>
           </OnboardingHeading>
 
-          <AuthGate next={tailor ? getTailorHref(goalId) : getGoalSetupHref(goalId)} />
+          <AuthGateWords next={next} />
         </OnboardingColumn>
       </OnboardingFrame>
     </OnboardingPage>

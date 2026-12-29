@@ -2,6 +2,7 @@ import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { getLoginPath } from "@zoonk/learner-web/lib/auth/login-href";
 import { buttonVariants } from "@zoonk/ui/components/button";
+import { QUIET_ACTION_LINK_CLASS } from "@zoonk/ui/components/quiet-action";
 import { cn } from "@zoonk/ui/lib/utils";
 import { StepScreen } from "@zoonk/ui/patterns/company-page/step-screen";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
@@ -23,10 +24,7 @@ export async function SetupGate({ loggedOut, website }: { loggedOut: boolean; we
     <StepScreen
       actions={
         <>
-          <Link
-            className={cn(buttonVariants({ size: "lg", variant: "outline" }), ACTION_CLASS)}
-            href="/claim"
-          >
+          <Link className={QUIET_ACTION_LINK_CLASS} href="/claim">
             {t("Show it’s your website")}
           </Link>
           {loggedOut ? (

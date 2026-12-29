@@ -21,30 +21,32 @@ export function CountedPeople({
   const toNumber = useRoughNumber();
 
   return (
-    <div className="max-w-column flex flex-col gap-9">
-      <div className="flex flex-col gap-1">
-        <BigQuantity>{format.number(recentLearners)}</BigQuantity>
-        <span className="text-muted-foreground text-sm">
-          {t(
-            "{people, plural, =0 {learners in the last 7 days} one {learner in the last 7 days} other {learners in the last 7 days}}",
-            { people: recentLearners },
-          )}
-        </span>
+    <>
+      <div className="max-w-column flex flex-col gap-9">
+        <div className="flex flex-col gap-1">
+          <BigQuantity>{format.number(recentLearners)}</BigQuantity>
+          <span className="text-muted-foreground text-sm">
+            {t(
+              "{people, plural, =0 {learners in the last 7 days} one {learner in the last 7 days} other {learners in the last 7 days}}",
+              { people: recentLearners },
+            )}
+          </span>
+        </div>
+        {problems.length > 0 && (
+          <PageSection>
+            <PageSectionTitle>{t("What they need help with")}</PageSectionTitle>
+            <BarList
+              rows={problems.map((problem) => ({
+                display: toNumber(problem.people),
+                key: problem.id,
+                name: problem.title,
+                value: problem.people,
+              }))}
+            />
+          </PageSection>
+        )}
       </div>
-      {problems.length > 0 && (
-        <PageSection>
-          <PageSectionTitle>{t("What they need help with")}</PageSectionTitle>
-          <BarList
-            rows={problems.map((problem) => ({
-              display: toNumber(problem.people),
-              key: problem.id,
-              name: problem.title,
-              value: problem.people,
-            }))}
-          />
-        </PageSection>
-      )}
       <SubscribeInvite isMain isOwner={isOwner} />
-    </div>
+    </>
   );
 }

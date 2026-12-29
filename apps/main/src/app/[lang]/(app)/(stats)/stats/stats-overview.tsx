@@ -119,7 +119,7 @@ export async function StatsOverview() {
   ]);
 
   if (!session) {
-    return <AuthGate bar next={getMenu("stats").url} />;
+    return <AuthGate next={getMenu("stats").url} />;
   }
 
   const studied = Boolean(progress && (progress.activity.learningDays > 0 || progress.level));

@@ -1,7 +1,6 @@
 import { AccountActions, AccountContent, AccountFrame } from "@/components/account/account-frame";
 import { getBrandChangeReview } from "@zoonk/core/brands/changes/get-brand-change-review";
 import { getSession } from "@zoonk/core/users/get-session";
-import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import {
   ProposedBy,
   ReviewReason,
@@ -10,6 +9,7 @@ import {
   isMakingMedia,
   listNeeded,
 } from "@zoonk/learner-web/brands/reviewed-changes";
+import { LearnerDocumentLink } from "@zoonk/learner-web/components/learner-document-link";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { loginHref } from "@zoonk/learner-web/lib/auth/login-href";
@@ -106,9 +106,7 @@ async function Review({ params }: Props) {
             </MakeMediaActions>
           ) : (
             <AccountActions>
-              <EnterLink href={review.returnTo} link={PendingLink}>
-                {done}
-              </EnterLink>
+              <LearnerDocumentLink href={review.returnTo}>{done}</LearnerDocumentLink>
             </AccountActions>
           )}
         </>

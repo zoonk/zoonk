@@ -1,8 +1,7 @@
-import { EnterLink } from "@zoonk/learn/_components/enter-button";
 import { getNotFoundWords } from "@zoonk/learner-web/components/learn/not-found-words";
+import { LearnerDocumentLink } from "@zoonk/learner-web/components/learner-document-link";
 import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
 import { StepScreen } from "@zoonk/ui/patterns/company-page/step-screen";
-import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { BRANDS_URL } from "@zoonk/utils/url";
 import { getExtracted } from "next-intl/server";
 
@@ -13,13 +12,13 @@ export async function NoCompany() {
   return (
     <StepScreen
       actions={
-        <EnterLink className="grow lg:grow-0" href={BRANDS_URL} link={DocumentLink} size="lg">
+        <LearnerDocumentLink href={BRANDS_URL}>
           {t({
             description:
               "On an address where no company has a page: opens the site where a company builds its own.",
             message: "Build an academy for your company",
           })}
-        </EnterLink>
+        </LearnerDocumentLink>
       }
       mark={<ZoonkLogo className="size-7" />}
       title={title}
