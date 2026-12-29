@@ -65,6 +65,13 @@ private struct AccountDeletionDestination: Hashable {
   let subscription: AccountSubscription?
 }
 
+/// The passkey a new account is offered once its name is saved.
+private struct PasskeyOffer {
+  let accountID: String
+  /// A sheet that closes after signing in keeps the offer on screen while it goes.
+  var isAnswered = false
+}
+
 /// Changing the view tree when the session ends would discard the deletion result.
 private struct AccountSheetSizing: PresentationSizing {
   let showsHub: Bool
@@ -95,8 +102,7 @@ struct AccountSheet: View {
   @State private var path = [AccountDestination]()
   @State private var isBeside = false
   @State private var opensAt: AccountDestination?
-  /// The new account that's offered a passkey once its name is saved.
-  @State private var passkeyOfferAccount: String?
+  @State private var passkeyOffer: PasskeyOffer?
   @State private var signingOut = VisitRequest<AccountFailure>()
 
   /// `page` opens over the hub as if picked there, so back leads to the hub.
@@ -321,7 +327,8 @@ struct AccountSheet: View {
       return false
     }
 
-    return account.needsProfileSetup || passkeyOfferAccount == account.user.id
+    return account.needsProfileSetup
+      || (passkeyOffer?.accountID == account.user.id && passkeyOffer?.isAnswered == false)
   }
 
   @ViewBuilder
@@ -340,12 +347,15 @@ struct AccountSheet: View {
       // A guest's anonymous account has no name to set up: the hub offers "Create a free account".
       if account.needsProfileSetup, !isGuest {
         ProfileEditorView(account: account, isRequiredSetup: true) {
-          passkeyOfferAccount =
-            await passkeys.mayOffer(with: PasskeyPrompt()) ? account.user.id : nil
+          passkeyOffer =
+            await passkeys.mayOffer(with: PasskeyPrompt())
+            ? PasskeyOffer(accountID: account.user.id) : nil
         }
         .id(account.user.id)
-      } else if passkeyOfferAccount == account.user.id, !isGuest {
-        PasskeyOfferView { passkeyOfferAccount = nil }
+      } else if let passkeyOffer, passkeyOffer.accountID == account.user.id, !isGuest,
+        signsIn || !passkeyOffer.isAnswered
+      {
+        PasskeyOfferView { self.passkeyOffer?.isAnswered = true }
       } else {
         settingsHub(account: account, sectionOpen: sectionOpen)
       }
