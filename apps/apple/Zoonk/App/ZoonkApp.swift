@@ -44,8 +44,9 @@ struct ZoonkApp: App {
         .task(id: dependencies.learnerSummaryStore.summary.value?.nextChangeAt) {
           await dependencies.learnerSummaryStore.refreshAtNextChange()
         }
-        .onChange(of: dependencies.sessionStore.authenticatedSession) {
+        .onChange(of: dependencies.sessionStore.authenticatedSession) { previous, _ in
           dependencies.cache.followSession()
+          if previous != nil { dependencies.imageLoader.forgetPictures() }
         }
         .appDependencies(dependencies)
         .environment(\.shownFailures, shownFailures)
