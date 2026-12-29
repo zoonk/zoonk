@@ -45,6 +45,7 @@ function cleanWords({
   targetLanguage,
 }: CleanLessonInput): LanguageLessonContent["words"] {
   const known = new Set(knownWords.map((word) => normalizeDistractorKey(word)));
+
   const knownParts = new Set(
     listPhraseParts(knownWords).map((part) => normalizeDistractorKey(part)),
   );
