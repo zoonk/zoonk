@@ -99,11 +99,30 @@ function onlyNew<Item>({
 
 type Writer = { isShown: boolean; page: Page; tx: TransactionClient; userId: string };
 
+type DatedRole = Pick<CvReading["roles"][number], "kind" | "placeName" | "startedYear" | "title">;
+
+const toRoleKey = ({ kind, placeName, title }: DatedRole) => toKey(kind, title, placeName);
+
+const toStintKey = (role: DatedRole) =>
+  toKey(toRoleKey(role), role.startedYear === null ? null : String(role.startedYear));
+
+/** Somebody can have the same job twice. One without its year could be either time, so it's no other. */
+function isSameStint(role: DatedRole, other: DatedRole): boolean {
+  return (
+    toRoleKey(role) === toRoleKey(other) &&
+    (role.startedYear === null ||
+      other.startedYear === null ||
+      role.startedYear === other.startedYear)
+  );
+}
+
 async function addRoles({ isShown, page, reading, tx, userId }: Writer & { reading: CvReading }) {
   const roles = onlyNew({
-    items: reading.roles,
-    keyOf: (role) => toKey(role.kind, role.title, role.placeName),
-    known: page.profileRoles.map((role) => toKey(role.kind, role.title, role.placeName)),
+    items: reading.roles.filter(
+      (role) => !page.profileRoles.some((known) => isSameStint(role, known)),
+    ),
+    keyOf: toStintKey,
+    known: page.profileRoles.map((role) => toStintKey(role)),
     section: "roles",
   });
 

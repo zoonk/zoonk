@@ -175,6 +175,29 @@ describe(importCv, () => {
     expect(page.projects).toMatchObject([{ roleId: page.experience[0]?.roles[0]?.id }]);
   });
 
+  it("keeps the same job at the same place twice when somebody went back to it", async () => {
+    const user = await userFixture();
+
+    mockReading({
+      ...READING,
+      projects: [],
+      roles: [2015, 2020].map((startedYear) => ({
+        ...JOB,
+        endedYear: startedYear + 1,
+        isCurrent: false,
+        startedYear,
+      })),
+    });
+
+    await expect(importCv({ cv: cvOf(user.id), onStep })).resolves.toMatchObject({
+      added: { roles: 2 },
+    });
+
+    await expect(importCv({ cv: cvOf(user.id), onStep })).resolves.toMatchObject({
+      added: { roles: 0 },
+    });
+  });
+
   it("sends the current city only for current jobs and keeps the guesses private", async () => {
     const person = await personFixture({ profile: { place: "Lisboa, PT" } });
     const names = ["Apple", "Mayo Clinic", "Embraer", "Netflix", "Unicamp", "Shopify"];
