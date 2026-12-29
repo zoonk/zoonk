@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -210,13 +211,16 @@ internal fun SwitchLine(
 
 /** Why a row's last change didn't save, under it. */
 @Composable
-internal fun RowProblem(problem: PageOutcome?) {
+internal fun RowProblem(
+    problem: PageOutcome?,
+    style: TextStyle = MaterialTheme.typography.bodyMedium,
+) {
     problem?.let {
         Text(
             stringResource(it.rowWords),
             Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodyMedium,
+            style = style,
         )
     }
 }
@@ -250,6 +254,9 @@ internal fun webAddress(typed: String): String? {
     val uri = runCatching { URI("https://$rest") }.getOrNull() ?: return null
     return uri.toString().takeIf { uri.host?.contains('.') == true }
 }
+
+/** A saved web address as people read it. */
+internal fun addressLabel(url: String): String = url.removePrefix("https://").removePrefix("www.").removeSuffix("/")
 
 private val WEB_SCHEME = Regex("^https?://", RegexOption.IGNORE_CASE)
 

@@ -70,8 +70,10 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.glyphScale
+import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.api.models.LearnerSummary
+import com.zoonk.api.models.OwnAddresses
 import com.zoonk.api.models.OwnPage
 import com.zoonk.api.models.PageDetailsInput
 import com.zoonk.api.models.ProfileBelt
@@ -321,6 +323,16 @@ private fun WhatPeopleSee(
     page: OwnPage,
     pages: OwnPageViewModel,
 ) {
+    SeenGroup(stringResource(R.string.people_who_finds)) {
+        SeenRow(stringResource(R.string.people_on_google), null, page.isSearchable, pages, PageRow.SEARCH) { isSearchable ->
+            pages.change(
+                PageChange.Details(PageDetailsInput(isSearchable = isSearchable)),
+                edit = { it.copy(isSearchable = isSearchable) },
+                row = PageRow.SEARCH,
+            )
+        }
+    }
+    BesideName(page, pages)
     Shown(
         stringResource(R.string.people_tab_experience),
         page.experience.flatMap { place -> place.roles.map { SeenItem(it.id, it.title, place.name, it.isShown) } },
@@ -347,20 +359,13 @@ private fun WhatPeopleSee(
     )
     Shown(
         stringResource(R.string.people_links),
-        page.links.map { SeenItem(it.id, linkName(it.url), null, it.isShown) },
+        page.links.map { link ->
+            val name = linkName(link.url)
+            SeenItem(link.id, name, addressLabel(link.url).takeIf { it != name }, link.isShown)
+        },
         pages,
         PageSection.Links,
     )
-    BesideName(page, pages)
-    SeenGroup(stringResource(R.string.people_who_finds)) {
-        SeenRow(stringResource(R.string.people_on_google), null, page.isSearchable, pages, PageRow.SEARCH) { isSearchable ->
-            pages.change(
-                PageChange.Details(PageDetailsInput(isSearchable = isSearchable)),
-                edit = { it.copy(isSearchable = isSearchable) },
-                row = PageRow.SEARCH,
-            )
-        }
-    }
 }
 
 private class SeenItem(
@@ -386,7 +391,7 @@ private fun Shown(
     }
 }
 
-/** What's at the top: their photo, belt and city. */
+/** What's at the top: their photo, belt and city, and how people reach them on their own site. */
 @Composable
 private fun BesideName(
     page: OwnPage,
@@ -395,7 +400,9 @@ private fun BesideName(
     val place = page.place
     val hasPhoto = page.photoState != OwnPage.PhotoState.NEEDS_UPLOAD
     val belt = page.belt?.takeIf { it.color != ProfileBelt.Color.UNKNOWN_DEFAULT_OPEN_API }
-    if (!hasPhoto && belt == null && place == null) return
+    // Nobody sees it anywhere else.
+    val contact = page.contact?.takeIf { page.addresses?.siteState == OwnAddresses.SiteState.READY }
+    if (!hasPhoto && belt == null && place == null && contact == null) return
 
     SeenGroup(stringResource(R.string.people_beside_name)) {
         if (hasPhoto) {
@@ -421,6 +428,15 @@ private fun BesideName(
         if (place != null) {
             if (hasPhoto || belt != null) ListDivider()
             SeenRow(stringResource(R.string.people_lives), place, page.showsPlace, pages, PageRow.PLACE) { pages.showPlace(it) }
+        }
+        if (contact != null) {
+            if (hasPhoto || belt != null || place != null) ListDivider()
+            // It has no switch: it goes away where it's written.
+            ListRow(
+                headline = { Text(stringResource(if (isEmail(contact)) R.string.people_contact_email else R.string.people_contact)) },
+                onClick = { pages.openOver(PageSheet.Details) },
+                supporting = listRowDescription(addressLabel(contact)),
+            )
         }
     }
 }

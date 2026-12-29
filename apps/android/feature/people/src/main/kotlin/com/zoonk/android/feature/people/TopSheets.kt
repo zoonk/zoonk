@@ -5,6 +5,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,18 +34,23 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.data.AnalyticsEvent
+import com.zoonk.android.data.TrackShown
+import com.zoonk.android.feature.subscription.SubscribeButton
+import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
+import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.dashedBorder
+import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.api.models.NewPageLink
 import com.zoonk.api.models.OwnAddresses
@@ -61,6 +67,7 @@ import java.util.UUID
 internal fun DetailsSheet(
     page: OwnPage,
     pages: OwnPageViewModel,
+    navigate: (AppRoute) -> Unit,
 ) {
     val line = rememberTextFieldState(page.line.orEmpty())
     val place = rememberTextFieldState(page.place.orEmpty())
@@ -85,6 +92,13 @@ internal fun DetailsSheet(
                 Text(stringResource(if (needsOne) R.string.people_choose_photo else R.string.people_change_photo))
             }
         }
+        ListRow(
+            headline = { Text(page.name.ifBlank { stringResource(R.string.people_name_and_username) }) },
+            modifier = Modifier.bleed(LIST_ITEM_INSET),
+            onClick = { navigate(AppRoute.Profile) },
+            headlineStyle = MaterialTheme.typography.titleMedium,
+            supporting = listRowDescription(page.username?.let { "@$it" }),
+        )
         PageField(line, pages, PageLimits.LINE, label = stringResource(R.string.people_line), minLines = 2)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             PageField(
@@ -120,7 +134,9 @@ internal fun DetailsSheet(
 }
 
 /** An email as it is, and anything else as a web address. Null when it's neither. */
-private fun contactOf(typed: String): String? = if (typed.isEmpty() || EMAIL.matches(typed)) typed else webAddress(typed)
+private fun contactOf(typed: String): String? = if (typed.isEmpty() || isEmail(typed)) typed else webAddress(typed)
+
+internal fun isEmail(contact: String): Boolean = EMAIL.matches(contact)
 
 @Composable
 private fun LinksField(
@@ -177,19 +193,14 @@ private fun LinkLine(
     link: OwnLink,
     pages: OwnPageViewModel,
 ) = Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-    val name = linkName(link.url)
+    val address = addressLabel(link.url)
     MarkIcon(linkIcon(link.url), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     Text(
-        link.url
-            .removePrefix("https://")
-            .removePrefix("www.")
-            .removeSuffix("/"),
-        Modifier.weight(1f),
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
+        address,
+        Modifier.weight(1f).padding(vertical = 10.dp),
         style = MaterialTheme.typography.titleSmall,
     )
-    RowSwitch(name, link.isShown) { pages.show(PageSection.Links, link.id, it) }
+    RowSwitch(address, link.isShown) { pages.show(PageSection.Links, link.id, it) }
     IconButton(
         onClick = {
             pages.change(
@@ -201,7 +212,7 @@ private fun LinkLine(
     ) {
         Icon(
             painterResource(R.drawable.ic_close),
-            contentDescription = stringResource(R.string.people_remove_named, name),
+            contentDescription = stringResource(R.string.people_remove_named, address),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -240,7 +251,7 @@ internal fun PhotoSheet(
             }
         },
     ) {
-        PersonPhoto(page.name, page.ownPhoto, PHOTO, Modifier.align(Alignment.CenterHorizontally))
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { PersonPhoto(page.name, page.ownPhoto, PHOTO) }
         if (hasPhoto) {
             SwitchLine(
                 stringResource(R.string.people_on_your_page),
@@ -251,6 +262,32 @@ internal fun PhotoSheet(
         }
     }
 }
+
+/** An address of their own, before the subscription it takes. */
+@Composable
+internal fun AddressSheet(
+    page: OwnPage,
+    pages: OwnPageViewModel,
+    onSubscribe: () -> Unit,
+) = TitledSheet(
+    page.addresses?.site?.label ?: stringResource(R.string.people_own_address),
+    onDismiss = pages::close,
+    mark = { MarkIcon(R.drawable.ic_language, size = 32.dp, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+    line = stringResource(R.string.account_with_subscription),
+    footer = {
+        TrackShown(AnalyticsEvent.SubscriptionGateShown)
+        SheetFooter(failure = null) {
+            SubscribeButton(
+                onClick = {
+                    pages.close()
+                    onSubscribe()
+                },
+                modifier = Modifier.fillMaxWidth(),
+                size = ButtonSize.Large,
+            )
+        }
+    },
+) {}
 
 /** The file that fills the page, and where LinkedIn keeps one. */
 @Composable

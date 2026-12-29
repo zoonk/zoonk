@@ -21,6 +21,7 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.rememberReportProblem
 import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.ButtonIcon
@@ -50,12 +51,13 @@ internal fun OwnPageSheets(
         key(sheet) {
             when (sheet) {
                 PageSheet.Cv -> CvSheet(pages)
-                PageSheet.Details -> DetailsSheet(page, pages)
+                PageSheet.Details -> DetailsSheet(page, pages, navigator::open)
                 is PageSheet.Order -> OrderSheet(sheet.tab, page, pages)
                 PageSheet.Photo -> PhotoSheet(page, pages)
                 PageSheet.Publish -> PublishSheet(page, pages, app, onWrongYear = wrongYear::open)
                 PageSheet.Seen -> SeenSheet(page, pages)
                 PageSheet.Share -> ShareSheet(page, pages, app)
+                PageSheet.Address -> AddressSheet(page, pages) { navigator.open(AppRoute.Subscription) }
                 PageSheet.MakePrivate -> MakePrivateDialog(pages)
                 is PageSheet.Role -> RoleSheet(sheet, page, pages, app, navigator::open)
                 is PageSheet.Project -> ProjectSheet(sheet, page, pages)

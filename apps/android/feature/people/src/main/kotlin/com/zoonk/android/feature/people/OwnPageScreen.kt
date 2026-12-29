@@ -353,7 +353,7 @@ private fun OwnHeader(
         page.place?.takeIf { page.showsPlace }?.let { PlainFact(it) }
         page.belt?.takeIf { page.showsBelt }?.let { BeltFact(it) }
         PersonLinks(page.links.filter { it.isShown }.map { it.url })
-        page.addresses?.let { Addresses(it, app, navigator) }
+        page.addresses?.let { Addresses(it, app, pages) }
     }
 }
 
@@ -385,7 +385,7 @@ internal val OwnPage.ownPhoto: String? get() = photoUrl.takeUnless { photoState 
 private fun Addresses(
     addresses: OwnAddresses,
     app: AppContainer,
-    navigator: AppNavigator,
+    pages: OwnPageViewModel,
 ) = FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
     PlainFact(addresses.page.label, R.drawable.ic_stat_zoonk)
     val label = addresses.site?.label ?: stringResource(R.string.people_own_address)
@@ -404,7 +404,7 @@ private fun Addresses(
             OwnAddresses.SiteState.UNKNOWN_DEFAULT_OPEN_API -> return@FlowRow
         }
     val open: () -> Unit = {
-        if (needsPlus) navigator.open(AppRoute.Subscription) else openWebPage(context, AppLink.webUrl(OWN_DOMAIN_PATH, language))
+        if (needsPlus) pages.open(PageSheet.Address) else openWebPage(context, AppLink.webUrl(OWN_DOMAIN_PATH, language))
     }
     Row(
         Modifier

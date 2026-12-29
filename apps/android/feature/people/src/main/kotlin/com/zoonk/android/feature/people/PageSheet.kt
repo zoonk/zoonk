@@ -31,6 +31,10 @@ internal sealed interface PageSheet {
     @Serializable
     data object Share : PageSheet
 
+    /** An address of their own, and what it takes. */
+    @Serializable
+    data object Address : PageSheet
+
     @Serializable
     data object MakePrivate : PageSheet
 
