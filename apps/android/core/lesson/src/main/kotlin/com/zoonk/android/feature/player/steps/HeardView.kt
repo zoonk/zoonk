@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -122,6 +123,8 @@ internal fun HeardView(
         }
     // What was said last, kept through a rotation so nothing is said twice.
     var said by rememberSaveable(step.id) { mutableStateOf<String?>(null) }
+    var counted by rememberSaveable(step.id) { mutableStateOf(emptyList<Int>()) }
+    var showsHand by rememberSaveable(step.id) { mutableStateOf(true) }
 
     fun say(url: String?) {
         if (url != null && !cantListen) audio?.speak(listOf(SpokenText(null, recording = url)))
@@ -153,12 +156,16 @@ internal fun HeardView(
 
     val picture: @Composable (Modifier) -> Unit = { modifier ->
         step.image?.let {
-            HeardPicture(
-                it,
-                if (check == null) PictureFrame.Hero else PictureFrame.Question,
-                PictureShape.Landscape,
-                modifier.heightIn(max = if (check == null) ALONE_HEIGHT else ASKED_HEIGHT),
-            )
+            Box(modifier.heightIn(max = if (check == null) ALONE_HEIGHT else ASKED_HEIGHT), Alignment.Center) {
+                HeardPicture(it, if (check == null) PictureFrame.Hero else PictureFrame.Question, PictureShape.Landscape) {
+                    CountedThings(step.voice?.count.orEmpty(), counted, showsHand, Modifier.matchParentSize()) { touched, number ->
+                        actions.engage()
+                        counted = touched
+                        showsHand = false
+                        say(number.audioUrl)
+                    }
+                }
+            }
         }
     }
     val rest: @Composable () -> Unit = {
@@ -173,6 +180,7 @@ internal fun HeardView(
                     audio?.state == SpeechState.Playing || audio?.state == SpeechState.Loading,
             ) {
                 actions.engage()
+                counted = emptyList()
                 say(reasonUrl ?: step.voice?.audioUrl)
             }
         }
@@ -210,16 +218,17 @@ internal fun HeardView(
 
 /**
  * A child can't ask for a picture that didn't come, so it's asked for again by itself. Until it's here, an answer says
- * in its place what the voice calls it.
+ * in its place what the voice calls it. [over] lies on exactly the picture.
  */
 @Composable
 private fun HeardPicture(
     image: StepImage,
     frame: PictureFrame,
     shape: PictureShape,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     alt: String? = image.alt,
     word: String? = null,
+    over: @Composable BoxScope.() -> Unit = {},
 ) {
     var missing by remember(image.url) { mutableStateOf(false) }
 
@@ -239,7 +248,10 @@ private fun HeardPicture(
             }
         }
     } else {
-        PrivatePicture(image.url, alt, image.width, image.height, frame, modifier, shape, onFail = { missing = true })
+        Box {
+            PrivatePicture(image.url, alt, image.width, image.height, frame, modifier, shape, onFail = { missing = true })
+            over()
+        }
     }
 }
 

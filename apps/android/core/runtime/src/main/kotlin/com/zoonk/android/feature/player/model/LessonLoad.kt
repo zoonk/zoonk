@@ -468,7 +468,11 @@ private fun PlayableLibraryStep.supportedStep(): LessonStep? =
 
 @Suppress("LongParameterList")
 private fun PlayableLibraryStepCheckVoice.toStepVoice() =
-    StepVoice(audioUrl, options.orEmpty().mapValues { (_, option) -> OptionVoice(option.audioUrl, option.reasonAudioUrl) })
+    StepVoice(
+        audioUrl,
+        options.orEmpty().mapValues { (_, option) -> OptionVoice(option.audioUrl, option.reasonAudioUrl) },
+        count.orEmpty().map { CountedPlace(it.left, it.top, it.width, it.height, it.text, it.audioUrl) },
+    )
 
 private fun teaching(
     id: String,

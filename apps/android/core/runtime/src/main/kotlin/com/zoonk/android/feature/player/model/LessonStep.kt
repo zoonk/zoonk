@@ -232,9 +232,27 @@ data class LessonStep(
 data class StepVoice(
     val audioUrl: String?,
     val options: Map<String, OptionVoice> = emptyMap(),
+    val count: List<CountedPlace> = emptyList(),
 ) {
-    val urls: List<String> get() = listOfNotNull(audioUrl) + options.values.flatMap { listOfNotNull(it.audioUrl, it.reasonAudioUrl) }
+    val urls: List<String>
+        get() =
+            listOfNotNull(audioUrl) + count.mapNotNull { it.audioUrl } +
+                options.values.flatMap { listOfNotNull(it.audioUrl, it.reasonAudioUrl) }
 }
+
+/**
+ * The box one of the things on a picture to count has to itself, as shares of the picture, in the order they're counted: the
+ * first one's [text] and clip say one, whichever thing is touched first.
+ */
+@Immutable
+data class CountedPlace(
+    val left: Double,
+    val top: Double,
+    val width: Double,
+    val height: Double,
+    val text: String,
+    val audioUrl: String?,
+)
 
 /** An answer's name, for when it's touched, and its reason, for after the check. */
 @Immutable
