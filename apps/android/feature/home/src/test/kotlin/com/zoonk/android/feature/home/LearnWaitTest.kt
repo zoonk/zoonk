@@ -136,7 +136,7 @@ class LearnWaitTest {
         api.answers = listOf(learnResponse("lessons-not-outlined"))
         api.changed = true
         rule.mainClock.advanceTimeBy(6.seconds.inWholeMilliseconds)
-        rule.onNodeWithText(appString(R.string.learn_next_lessons)).assertExists()
+        rule.onNodeWithText(appString(R.string.learn_next_preparing)).assertDoesNotExist()
         rule.onNodeWithText(appString(R.string.learn_get_lessons)).assertExists()
         val asks = api.asked.size
 

@@ -123,7 +123,6 @@ import com.zoonk.android.ui.scaffold.rememberBarScrollState
 import com.zoonk.android.ui.scaffold.supportingPaneBeside
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.LearnerSummaryGoal
-import com.zoonk.api.models.LearnerSummaryPlaces
 import com.zoonk.api.models.OnboardingResumeResume.OnboardingResumeResumeDraftValue
 import com.zoonk.api.models.PathOnboarding
 import kotlinx.coroutines.launch
@@ -352,7 +351,6 @@ private fun FirstGoal(
         padding = padding,
         goal = goal,
         explanation = explanation,
-        places = summary?.places,
         // Main names the box where other sections stand beside it, or where the goal menu doesn't start a goal.
         titled = explanation != null || summary?.waitingGoals?.isNotEmpty() == true,
         guest = summary?.identity?.isAnonymous == true,
@@ -381,29 +379,18 @@ internal fun FirstGoalPage(
     error: GoalError?,
     onSend: (String) -> Unit,
     navigate: (AppRoute) -> Unit,
-    places: LearnerSummaryPlaces? = null,
     unfinished: @Composable () -> Unit = {},
     onPasteMaterial: ((PastedMaterial) -> Boolean)? = null,
 ) {
-    val history = places?.takeIf { it.lessons || it.mistakes }
     // A guest's material needs an account: their paperclip says so under the box, as main's does.
     var signUpAsked by rememberSaveable { mutableStateOf(false) }
     Box(Modifier.padding(padding)) {
         LearnPage(PaddingValues()) {
             LearnPageHeader(stringResource(R.string.learn_title))
             if (explanation != null) ExplanationContinue(explanation, navigate)
-            if (history != null) {
-                LearnPracticeRows(
-                    history.mistakes,
-                    null,
-                    speaking = false,
-                    lessons = history.lessons,
-                    navigate = navigate,
-                )
-            }
             unfinished()
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (titled || history != null) {
+                if (titled) {
                     SectionHeader(title = stringResource(R.string.learn_start_goal))
                 }
                 GoalBox(
@@ -497,7 +484,6 @@ private fun GoalAtRest(
     GoalAtRestPage(
         goal = goal,
         activeGoals = { modifier -> ActiveGoalsMenu(summary?.goals.orEmpty(), selectGoal, modifier) },
-        lessons = summary?.places?.lessons == true,
         viewModel = viewModel,
         padding = padding,
         navigate = navigator::open,
@@ -511,7 +497,6 @@ private fun GoalAtRest(
 internal fun GoalAtRestPage(
     goal: LearnerSummaryGoal?,
     activeGoals: @Composable (Modifier) -> Unit,
-    lessons: Boolean,
     viewModel: LearnViewModel,
     padding: PaddingValues,
     navigate: (AppRoute) -> Unit,
@@ -545,12 +530,7 @@ internal fun GoalAtRestPage(
             null
         }
 
-    PausedPage(padding, buddy, failure, banner = banner, other = other, practice = {
-        if (goal?.status == LearnerSummaryGoal.Status.PAUSED) {
-            // A mock or a call starts only on an active goal, so a paused one offers neither.
-            LearnPracticeRows(true, null, speaking = false, lessons = lessons, navigate = navigate)
-        }
-    }) { main ->
+    PausedPage(padding, buddy, failure, banner = banner, other = other) { main ->
         if (limited) {
             activeGoals(main)
         } else if (goal != null) {
@@ -571,7 +551,6 @@ internal fun PausedPage(
     failure: String?,
     banner: @Composable () -> Unit = {},
     other: (@Composable () -> Unit)? = null,
-    practice: @Composable () -> Unit = {},
     main: @Composable (Modifier) -> Unit,
 ) {
     LearnPage(
@@ -581,7 +560,6 @@ internal fun PausedPage(
     ) {
         banner()
         LearnPageHeader(stringResource(R.string.learn_paused_title), buddy = buddy, expression = BuddyExpression.Sleepy)
-        practice()
     }
 }
 

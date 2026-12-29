@@ -19,11 +19,13 @@ class RoadLayoutTest {
     }
 
     @Test
-    fun finishingAheadShowsBothTheFinishedStageAndThePlaceToReturnTo() {
+    fun finishingAheadCentersItsCheckWithoutMovingTheLearner() {
         val road = Road((11L..19L).map { RoadMark(it, "") }, current = 0, goal = "Photography", reachesGoal = false)
-        val layout = RoadLayout(road, 390.dp, null, false, story = true)
-        val visible = layout.visible(layout.here - layout.x(3))
-        assertTrue(0 in visible && 3 in visible)
+        val layout = RoadLayout(road, 390.dp, null, false, fromStage = 14)
+        assertEquals(195.dp, layout.x(layout.finished))
+        assertEquals(layout.x(0), layout.here)
+        assertEquals(0.dp, layout.travel)
+        assertTrue(3 in layout.visible())
     }
 
     @Test
@@ -33,7 +35,7 @@ class RoadLayoutTest {
             for (width in 320..1000) {
                 val road = Road(stages, current = 0, goal = "", reachesGoal = true)
                 val layout = RoadLayout(road, width.dp, null, large)
-                val visible = layout.visible(0.dp)
+                val visible = layout.visible()
                 val centers = visible.map { layout.x(it) } + layout.flag
                 assertTrue("Missing next stage at $width dp", 0 in visible && 1 in visible)
                 assertTrue("Overlapping targets at $width dp", centers.zipWithNext().all { (a, b) -> b - a >= layout.target })

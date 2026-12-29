@@ -7,6 +7,7 @@ import com.zoonk.api.models.LanguageToday
 import com.zoonk.api.models.Learn
 import com.zoonk.api.models.LessonReadiness
 import com.zoonk.api.models.MistakeListAvailability
+import com.zoonk.api.models.Practice
 import kotlinx.coroutines.CompletableDeferred
 import java.util.UUID
 import kotlin.time.Instant
@@ -18,6 +19,11 @@ class FakeLearnApi(
     var changed = false
     var offline = false
     val asked = mutableListOf<Instant>()
+
+    override suspend fun practice(
+        session: AuthenticatedSession,
+        goalId: UUID?,
+    ): Practice = error("Not used")
 
     override suspend fun stage(
         session: AuthenticatedSession,

@@ -1,11 +1,11 @@
 package com.zoonk.android.feature.home
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,6 +18,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.language.LanguagePracticeNotice
 import com.zoonk.android.feature.missions.DailyMissionsTomorrow
 import com.zoonk.android.feature.missions.MissionRows
 import com.zoonk.android.feature.missions.MissionsRow
@@ -28,7 +29,6 @@ import com.zoonk.android.feature.missions.known
 import com.zoonk.android.feature.missions.over
 import com.zoonk.android.feature.session.DayMission
 import com.zoonk.android.feature.session.MissionOpens
-import com.zoonk.android.feature.session.StopMark
 import com.zoonk.android.feature.session.StopStatus
 import com.zoonk.android.feature.session.ref
 import com.zoonk.android.feature.session.stopQuestionCount
@@ -41,11 +41,14 @@ import com.zoonk.android.ui.characters.Buddy
 import com.zoonk.android.ui.characters.BuddyCrop
 import com.zoonk.android.ui.components.AllowanceCells
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.PlaceMark
 import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SheetRow
+import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.comesBackDay
 import com.zoonk.android.ui.format.currentLocale
@@ -55,70 +58,55 @@ import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LearnQuietRow
 import com.zoonk.api.models.OnboardingMissions
 
-/**
- * Main's `LearnStatusRows`: the free lessons when few are left, the missions, and the week. Each opens a sheet titled by its
- * row while the page is one column; [beside] the page, the missions and the week are drawn in full.
- */
 @Composable
-internal fun LearnStatusRows(
+internal fun LearnMissions(
     model: LearnModel,
     aside: LearnAsideState,
-    beside: Boolean,
-    modifier: Modifier = Modifier,
+    full: Boolean,
 ) {
     val missions = model.read.missions
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(if (beside) 36.dp else 0.dp)) {
-        val onboarding = model.onboardingMissions
-        if (onboarding != null && aside.missions != null) {
-            OnboardingMissionsRow(onboarding, aside.buddy, aside.buddyName, Modifier.bleed(LIST_ITEM_INSET)) {
-                aside.sheets.onboardingMissions.value = true
+    val onboarding = model.onboardingMissions
+    if (onboarding != null && aside.missions != null) {
+        OnboardingMissionsRow(onboarding, aside.buddy, aside.buddyName, Modifier.bleed(LIST_ITEM_INSET)) {
+            aside.sheets.onboardingMissions.value = true
+        }
+    } else if (model.dailyMissionsTomorrow) {
+        DailyMissionsTomorrow(Modifier.bleed(LIST_ITEM_INSET))
+    } else if (missions.isNotEmpty()) {
+        if (full) {
+            val locale = currentLocale()
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Buddy(aside.buddy, Modifier.size(20.dp), crop = BuddyCrop.Face)
+                    SectionHeader(
+                        stringResource(R.string.learn_missions_row),
+                        Modifier.weight(1f),
+                        detail =
+                            stringResource(
+                                R.string.missions_done_of,
+                                formatNumber(missions.count(DayMission::done).toDouble(), locale),
+                                formatNumber(missions.size.toDouble(), locale),
+                            ),
+                    )
+                }
+                DailyMissions(missions, aside)
             }
-        } else if (model.dailyMissionsTomorrow) {
-            DailyMissionsTomorrow(Modifier.bleed(LIST_ITEM_INSET))
-        } else if (missions.isNotEmpty()) {
-            if (beside) {
-                val locale = currentLocale()
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Buddy(aside.buddy, Modifier.size(20.dp), crop = BuddyCrop.Face)
-                        SectionHeader(
-                            stringResource(R.string.learn_missions_row),
-                            Modifier.weight(1f),
-                            detail =
-                                stringResource(
-                                    R.string.missions_done_of,
-                                    formatNumber(missions.count(DayMission::done).toDouble(), locale),
-                                    formatNumber(missions.size.toDouble(), locale),
-                                ),
-                        )
-                    }
-                    DailyMissions(missions, aside)
-                }
-            } else {
-                MissionsRow(
-                    missions.count(DayMission::done),
-                    missions.size,
-                    aside.buddy,
-                    Modifier.bleed(LIST_ITEM_INSET),
-                    aside.sheets.missions,
-                    next =
-                        missions.firstOrNull { !it.done }?.let {
-                            com.zoonk.android.feature.missions
-                                .missionName(it, aside.buddyName)
-                        },
-                ) {
-                    DailyMissions(missions, aside)
-                }
+        } else {
+            MissionsRow(
+                missions.count(DayMission::done),
+                missions.size,
+                aside.buddy,
+                Modifier.bleed(LIST_ITEM_INSET),
+                aside.sheets.missions,
+                next =
+                    missions.firstOrNull { !it.done }?.let {
+                        com.zoonk.android.feature.missions
+                            .missionName(it, aside.buddyName)
+                    },
+            ) {
+                DailyMissions(missions, aside)
             }
         }
-        val quiet = model.read.learn.quiet
-        if (!beside && (onboarding != null || model.dailyMissionsTomorrow || missions.isNotEmpty()) &&
-            (quiet?.stop != null || quiet?.kind == LearnQuietRow.Kind.ALLOWANCE)
-        ) {
-            HorizontalDivider()
-        }
-        QuietRow(model, aside)
-        if (beside) LearnWeekRow(model.read.week, aside.weeklyRecap, Modifier, aside.navigate, aside.sheets.week, full = true)
     }
 }
 
@@ -183,7 +171,8 @@ private fun LimitRow(
                 headline = { Text(label) },
                 modifier = Modifier.bleed(LIST_ITEM_INSET),
                 onClick = open,
-                leading = { PlaceMark(R.drawable.ic_lock) },
+                leadingIsGlyph = false,
+                leading = { Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) { PlaceMark(R.drawable.ic_lock) } },
                 meta = {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         AllowanceCells(shown.left, shown.total)
@@ -207,23 +196,36 @@ private fun LimitRow(
 }
 
 @Composable
-private fun QuietRow(
+internal fun QuietRow(
     model: LearnModel,
     aside: LearnAsideState,
 ) {
     val quiet = model.read.learn.quiet ?: return
-    if (quiet.kind ==
-        LearnQuietRow.Kind.ALLOWANCE
-    ) {
+    if (quiet.kind == LearnQuietRow.Kind.PRONUNCIATION) {
+        LanguagePracticeNotice(model.goalId, aside.pronunciation, SuggestionLayout.Line, aside.navigate)
+    }
+    if (quiet.kind == LearnQuietRow.Kind.ALLOWANCE) {
         model.allowance?.let { LimitRow(it, aside.sheets.limit) { aside.navigate(AppRoute.Subscription) } }
     }
     val stop = quiet.stop?.toPathStop() ?: return
     val action = MissionOpens.Stop(stop.ref(model.goalId))
+    val mistakes = quiet.kind == LearnQuietRow.Kind.MISTAKES
+    val detail =
+        when {
+            !mistakes -> null
+            stop.status == StopStatus.Active -> stringResource(R.string.learn_continue_session)
+            else -> stopQuestionCount(stop)
+        }
     ListRow(
-        headline = { Text(if (stop.status == StopStatus.Active) stringResource(R.string.learn_continue_session) else stopTitle(stop)) },
+        headline = { Text(if (mistakes) stringResource(R.string.search_practice_mistakes) else stopTitle(stop)) },
         modifier = Modifier.bleed(LIST_ITEM_INSET),
-        leading = { StopMark(stop) },
-        meta = stopQuestionCount(stop)?.let { { Text(it) } },
+        leadingIsGlyph = false,
+        leading = {
+            Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
+                KindMark(if (mistakes) LearnKind.Mistakes else LearnKind.Review)
+            }
+        },
+        meta = detail?.let { { Text(it) } },
         onClick = { if (aside.canStart()) aside.onMission(action) },
     )
 }

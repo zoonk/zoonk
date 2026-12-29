@@ -5,7 +5,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.ui.res.stringResource
 import com.zoonk.android.R
-import com.zoonk.android.feature.language.LanguagePracticeNotice
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.research.SourceChangeNotice
 import com.zoonk.android.feature.research.UploadRequestNotice
@@ -31,7 +30,6 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatList
 import com.zoonk.android.ui.format.formatMinutes
 import com.zoonk.api.models.ExamMoment
-import com.zoonk.api.models.LanguageToday
 import com.zoonk.api.models.LearnQuietRow
 import com.zoonk.api.models.TodayFocusTest
 
@@ -42,7 +40,6 @@ internal class LearnNoticeState(
     val settled: Boolean,
     val viewModel: LearnViewModel,
     val navigate: (AppRoute) -> Unit,
-    val language: LanguageToday? = null,
     val onboarding: OnboardingStore? = null,
     val ticks: LearnNoticeTicks? = null,
 )
@@ -65,7 +62,7 @@ internal fun LearnNotice(
 ) {
     val read = state.read
     val viewModel = state.viewModel
-    val picked = if (read.learn.cover == com.zoonk.api.models.LearnCover.REBUILD) LearnQuietRow.Kind.REBUILD else read.learn.quiet?.kind
+    val picked = read.learn.quiet?.kind
     val opens = state.settled || viewModel.isSavingExamChoice
     LaunchedEffect(read.learn.goal.id, read.week.today, picked, opens) {
         viewModel.holdNotice(read, picked, opens)
@@ -84,12 +81,6 @@ internal fun LearnNotice(
         LearnQuietRow.Kind.FOCUS_TEST -> {
             val dismissed = viewModel.focusTestDismissed?.takeIf { it.visit == read.noticeVisit() }
             (read.learn.focusTest ?: dismissed?.test)?.let { FocusTestNotice(it, dismissed != null, state, layout) }
-        }
-
-        LearnQuietRow.Kind.PRONUNCIATION -> {
-            state.language?.let {
-                LanguagePracticeNotice(read.learn.goal.id, it.pronunciation, layout, state.navigate)
-            }
         }
 
         LearnQuietRow.Kind.SOURCE_CHANGE -> {
@@ -113,6 +104,7 @@ internal fun LearnNotice(
             }
         }
 
+        LearnQuietRow.Kind.PRONUNCIATION,
         LearnQuietRow.Kind.MISTAKES,
         LearnQuietRow.Kind.RETURNING,
         LearnQuietRow.Kind.ALLOWANCE,

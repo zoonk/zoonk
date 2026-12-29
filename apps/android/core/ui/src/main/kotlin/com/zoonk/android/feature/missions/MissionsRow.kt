@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.missions
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
@@ -8,8 +9,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.buddy.MissionsRing
 import com.zoonk.android.ui.characters.Buddy
@@ -44,18 +47,27 @@ fun MissionsRow(
                 modifier = modifier,
                 onClick = open,
                 leadingIsGlyph = false,
-                leading = {
-                    val size = rowMarkSize()
-                    MissionsRing(done, total, Modifier.size(size)) {
-                        Buddy(buddy, Modifier.size(size * 0.75f), crop = BuddyCrop.Face)
-                    }
-                },
+                leading = { MissionMark(done, total, buddy) },
                 meta = { DoneOfTotal(done, total) },
             )
         },
         opened = opened,
         content = content,
     )
+}
+
+@Composable
+internal fun MissionMark(
+    done: Int,
+    total: Int,
+    buddy: BuddyLook,
+) {
+    val size = rowMarkSize() * 1.5f
+    Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
+        MissionsRing(done, total, Modifier.size(size)) {
+            Buddy(buddy, Modifier.size(size * 0.75f), crop = BuddyCrop.Face)
+        }
+    }
 }
 
 @Composable

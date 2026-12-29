@@ -5,26 +5,7 @@
     <!-- %1$s is the exam's name, such as ENEM. -->
     <string name="exam_today">%1$s is today</string>
     <string name="exam_how_did_it_go">How did it go?</string>
-    <string name="exam_add_result_detail">Add your official result when it comes out.</string>
-    <plurals name="exam_work_days">
-        <item quantity="one">%d day of study done.</item>
-        <item quantity="other">%d days of study done.</item>
-    </plurals>
-    <!-- What the learner did before the exam, when it was only mock exams. -->
-    <plurals name="exam_work_mocks">
-        <item quantity="one">%d mock exam done.</item>
-        <item quantity="other">%d mock exams done.</item>
-    </plurals>
-    <!-- %1$s is a count of days, such as "12 days"; %2$s a count of mock exams, such as "3 mock exams". -->
-    <string name="exam_work_days_and_mocks">%1$s of study and %2$s done.</string>
-    <plurals name="exam_days">
-        <item quantity="one">%d day</item>
-        <item quantity="other">%d days</item>
-    </plurals>
-    <plurals name="exam_mocks">
-        <item quantity="one">%d mock exam</item>
-        <item quantity="other">%d mock exams</item>
-    </plurals>
+    <string name="exam_see_checklist">See the checklist</string>
     <!-- %1$s is the exam's date, %2$s the time it starts. -->
     <string name="exam_day_time">%1$s · %2$s</string>
     <string name="exam_checklist_title">For exam day</string>

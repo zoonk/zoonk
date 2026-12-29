@@ -2,6 +2,7 @@
 <resources>
     <string name="learn_title">Learn</string>
     <string name="learn_exam_over">Your exam is over</string>
+    <string name="learn_exam_reported_line">Keep going from where you are.</string>
     <string name="learn_exam_over_line">Add your result, or keep going from where you are.</string>
     <string name="learn_add_result">Add result</string>
     <string name="learn_trickster_line">“Think you know it? Show me.”</string>
@@ -54,7 +55,6 @@
     <!-- [day-status] Marks a calendar day on which the learner studied. -->
     <string name="learn_week_studied">studied</string>
     <string name="learn_week_today">today</string>
-    <string name="learn_practice_anytime">Practice anytime</string>
     <string name="learn_mistakes_notebook">Mistakes notebook</string>
     <string name="learn_continue_mock">Continue your mock exam</string>
     <string name="learn_undo">Undo</string>

@@ -183,7 +183,7 @@ fun LearnGoalPage(
     StopSkipVisit(skips, snackbars)
     // A skip that ended the block tells its story; any other already shows what's next.
     ActOn(skips.skipped) { left -> left.story?.let(navigator::open) }
-    TrackShown(AnalyticsEvent.LearnViewed)
+    if (picked == null) TrackShown(AnalyticsEvent.LearnViewed)
     val scope = rememberCoroutineScope()
     var pulled by remember { mutableStateOf(false) }
     val list = rememberLazyListState()
@@ -249,7 +249,6 @@ fun LearnGoalPage(
                             fresh is LoadState.Loaded || fresh is LoadState.Failed,
                             viewModel,
                             navigator::open,
-                            language?.value,
                             onboarding,
                             ticks,
                         ),
@@ -258,6 +257,7 @@ fun LearnGoalPage(
                     )
                     if (onboarding != null) UnfinishedGoal(onboarding, navigator::open)
                 },
+                pronunciation = language?.value?.pronunciation,
                 sheets = sheets,
                 canStart = actions.canStart,
                 onMission = actions.openMission,
@@ -307,12 +307,10 @@ fun LearnGoalPage(
                 if (picked != null) {
                     item(key = "back", contentType = "back") { BackToStage(model, actions) }
                 } else {
-                    if (!beside) {
-                        item(key = "aside", contentType = "aside") {
-                            LearnAside(model, aside, beside = false, modifier = Modifier.pageItem().padding(top = 12.dp))
-                        }
+                    item(key = "list", contentType = "list") {
+                        LearnList(model, aside, beside, Modifier.pageItem().padding(top = 12.dp))
                     }
-                    news?.let { brand ->
+                    news?.takeIf { read.learn.quiet == null }?.let { brand ->
                         item(key = "brand-news", contentType = "brand-news") {
                             FollowedBrandRow(brand, Modifier.pageRow().padding(top = 20.dp)) { onOpenNews(brand) }
                         }

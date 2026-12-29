@@ -13,12 +13,17 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
+import com.zoonk.android.feature.session.Cover
+import com.zoonk.android.feature.session.CoverAction
+import com.zoonk.android.feature.session.LearnCover
+import com.zoonk.android.feature.stages.PlanRebuild
 import com.zoonk.android.feature.stages.StoppedRebuildAction
 import com.zoonk.android.feature.stages.shown
 import com.zoonk.android.feature.stages.stoppedMark
 import com.zoonk.android.feature.stages.stoppedTint
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.NoticeListRow
 import com.zoonk.android.ui.components.PlaceMark
@@ -63,4 +68,48 @@ internal fun LearnRebuildRow(state: LearnNoticeState) {
             },
         )
     }
+}
+
+@Composable
+internal fun RebuildCover(
+    read: LearnRead.Day,
+    viewModel: LearnViewModel,
+    actions: LearnActions,
+) {
+    val rebuild = read.learn.rebuild?.shown ?: return
+    val retry = viewModel.rebuildRetry(read)
+    val line =
+        when {
+            !rebuild.stopped -> null
+            retry == RebuildRetryPhase.Failed -> R.string.suggestion_save_failed
+            else -> rebuild.body
+        }
+    val action =
+        when (rebuild) {
+            PlanRebuild.Preparing -> {
+                null
+            }
+
+            PlanRebuild.SignUpRequired -> {
+                CoverAction(stringResource(R.string.limit_create_account), { actions.navigate(AppRoute.Login) })
+            }
+
+            else -> {
+                CoverAction(
+                    stringResource(R.string.plan_try_again),
+                    { viewModel.retryRebuild(read) },
+                    retry == RebuildRetryPhase.Pending,
+                )
+            }
+        }
+    LearnCover(
+        Cover(
+            stringResource(rebuild.title),
+            line?.let { stringResource(it) }.orEmpty(),
+            LearnKind.Lesson,
+            held = !rebuild.stopped,
+        ),
+        action,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
 }

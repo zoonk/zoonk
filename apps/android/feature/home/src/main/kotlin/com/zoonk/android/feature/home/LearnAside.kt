@@ -3,9 +3,11 @@ package com.zoonk.android.feature.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableState
@@ -14,7 +16,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.data.Resource
 import com.zoonk.android.feature.missions.OnboardingMissionActions
@@ -26,6 +30,7 @@ import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.rememberMoveFocus
 import com.zoonk.android.ui.scaffold.pageMargin
+import com.zoonk.api.models.LanguageTodayPronunciation
 import com.zoonk.api.models.WeeklyRecap
 
 /** Which of the aside's rows have their sheet open, kept above the panes: unfolding moves the rows to another one. */
@@ -51,6 +56,7 @@ internal class LearnAsideState(
     val buddy: BuddyLook,
     val buddyName: String,
     val notice: @Composable (SuggestionLayout, onDismissed: () -> Unit) -> Unit,
+    val pronunciation: LanguageTodayPronunciation?,
     val sheets: LearnSheets,
     val canStart: () -> Boolean,
     val onMission: (MissionOpens) -> Unit,
@@ -65,7 +71,7 @@ internal class LearnAsideState(
 )
 
 @Composable
-internal fun LearnAside(
+internal fun LearnList(
     model: LearnModel,
     aside: LearnAsideState,
     beside: Boolean,
@@ -73,29 +79,37 @@ internal fun LearnAside(
 ) {
     val status = remember { FocusRequester() }
     val moveFocus = rememberMoveFocus()
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(ASIDE_GAP)) {
-        Column {
-            CompositionLocalProvider(LocalSuggestionListGap provides ASIDE_GAP) {
-                aside.notice(if (beside) SuggestionLayout.Panel else SuggestionLayout.Line) { moveFocus(status) }
-            }
-            if (!beside) androidx.compose.material3.HorizontalDivider()
-            LearnStatusRows(model, aside, beside, Modifier.focusMoveTarget(status))
+    Column(modifier) {
+        CompositionLocalProvider(LocalSuggestionListGap provides 28.dp) {
+            LearnRow { aside.notice(SuggestionLayout.Line) { moveFocus(status) } }
+        }
+        Column(Modifier.focusMoveTarget(status)) {
+            if (!beside) LearnRow { LearnMissions(model, aside, full = false) }
+            LearnRow { QuietRow(model, aside) }
         }
     }
 }
 
-/** The aside beside the page, scrolled on its own. */
+@Composable
+private fun LearnRow(content: @Composable () -> Unit) {
+    val line = MaterialTheme.colorScheme.outlineVariant
+    Column(
+        Modifier.fillMaxWidth().drawBehind {
+            if (size.height > 0f) drawLine(line, Offset.Zero, Offset(size.width, 0f), 1.dp.toPx())
+        },
+    ) { content() }
+}
+
 @Composable
 internal fun LearnAsidePane(
     model: LearnModel,
     aside: LearnAsideState,
 ) {
-    LearnAside(
-        model,
-        aside,
-        beside = true,
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = pageMargin(), vertical = 24.dp),
-    )
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = pageMargin(), vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(36.dp),
+    ) {
+        LearnMissions(model, aside, full = true)
+        LearnWeekRow(model.read.week, aside.weeklyRecap, Modifier, aside.navigate, aside.sheets.week, full = true)
+    }
 }
-
-private val ASIDE_GAP = 28.dp

@@ -70,7 +70,7 @@ internal fun PlanHeader(
                     size = ButtonSize.Small,
                 ) { Text(stringResource(R.string.plan_adjust_plan)) }
             }
-            GoalMenu(page.goal, atGoalLimit, isSaving, onSetStatus, rename) { closing ->
+            GoalMenu(page.goal, atGoalLimit, isSaving, onSetStatus, rename, Modifier.iconButtonEdge(ButtonEdge.End)) { closing ->
                 PlanItems(page, links, report, examInMenu, closing)
                 HorizontalDivider()
             }
@@ -97,6 +97,7 @@ internal fun GoalMenu(
     isSaving: Boolean,
     onSetStatus: (LearnerSummaryGoal.Status) -> Unit,
     rename: GoalRename?,
+    modifier: Modifier = Modifier,
     planItems: @Composable (closing: (() -> Unit) -> () -> Unit) -> Unit = {},
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -108,7 +109,7 @@ internal fun GoalMenu(
         }
     }
 
-    Box(Modifier.iconButtonEdge(ButtonEdge.End)) {
+    Box(modifier) {
         MoreButton(onClick = { expanded = true }, contentDescription = stringResource(R.string.plan_options))
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             planItems(closing)

@@ -1,10 +1,12 @@
 package com.zoonk.android.feature.home
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -19,12 +21,13 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.brands.mark
 import com.zoonk.android.feature.exam.ExamChecklist
+import com.zoonk.android.feature.exam.examDayText
 import com.zoonk.android.feature.exam.examMomentTitle
-import com.zoonk.android.feature.exam.examMomentWords
 import com.zoonk.android.feature.session.Cover
 import com.zoonk.android.feature.session.CoverAction
 import com.zoonk.android.feature.session.LearnCover
@@ -43,15 +46,28 @@ import com.zoonk.android.feature.session.stopTitle
 import com.zoonk.android.feature.session.toNextLevel
 import com.zoonk.android.feature.session.toPathStop
 import com.zoonk.android.feature.stages.StageRoad
+import com.zoonk.android.feature.stages.stageName
 import com.zoonk.android.feature.stages.toRoad
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.BuddyLook
+import com.zoonk.android.ui.characters.Trickster
+import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.ButtonEdge
+import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.ButtonSize
+import com.zoonk.android.ui.components.Eyebrow
+import com.zoonk.android.ui.components.ForwardIcon
 import com.zoonk.android.ui.components.InlineFailure
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LimitSubject
+import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
+import com.zoonk.android.ui.components.WholeWordsText
+import com.zoonk.android.ui.components.bleed
+import com.zoonk.android.ui.components.comesBackLine
+import com.zoonk.android.ui.components.gateSentence
 import com.zoonk.android.ui.components.limitWords
 import com.zoonk.android.ui.components.needsAccount
 import com.zoonk.android.ui.scaffold.pageMargin
@@ -90,31 +106,40 @@ internal fun LearnStage(
         }
         Column(Modifier.padding(horizontal = pageMargin())) {
             if (road != null) {
-                Row(
+                FlowRow(
                     Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
+                    itemVerticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Column(Modifier.weight(1f)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        itemVerticalAlignment = Alignment.CenterVertically,
+                    ) {
                         if (day.cover != Turn.EXAM_OVER || picked != null) {
-                            stage?.title?.let {
-                                Text(it, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
-                            }
-                            stage?.subject?.let {
-                                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
+                            val title = stage?.title ?: day.goal.displayName
+                            WholeWordsText(
+                                title,
+                                modifier = Modifier.semantics { heading() },
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                            )
+                            stage?.subject?.let { Eyebrow(it, filled = true) }
                         }
                     }
-                    TextButton(onClick = all, edge = ButtonEdge.End) { Text(stringResource(R.string.navigation_plan)) }
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                        TextButton(onClick = all, edge = ButtonEdge.End, trailingIcon = ForwardIcon, size = ButtonSize.Small) {
+                            Text(stringResource(R.string.navigation_plan))
+                        }
+                    }
                 }
             }
             if (picked == null) {
                 when (day.cover) {
                     Turn.STOP -> lead?.let { StopCover(it, model, viewModel, actions, skipping) }
-                    Turn.EXAM_DAY -> day.exam?.let { ExamDayCover(it, ticks) }
+                    Turn.EXAM_DAY -> day.exam?.let { ExamDayCover(it, ticks, actions) }
                     Turn.EXAM_OVER -> ExamOverCover(model, viewModel, actions)
-                    Turn.FINISHED -> FinishedCover(model, viewModel, actions)
-                    Turn.REBUILD, Turn.UNKNOWN_DEFAULT_OPEN_API -> Unit
+                    Turn.FINISHED -> FinishedCover(model, viewModel, actions, skipping)
+                    Turn.REBUILD -> RebuildCover(model.read, viewModel, actions)
+                    Turn.UNKNOWN_DEFAULT_OPEN_API -> Unit
                 }
                 OpeningWaitLine(rememberWaitState(viewModel.pending == LearnTap.Next))
             }
@@ -124,23 +149,25 @@ internal fun LearnStage(
                     .orEmpty()
                     .mapNotNull { it.toPathStop() }
                     .filter { it.key != lead?.key }
-            StageRows(
-                rows.map { stop ->
-                    val replay = stop.lessonId?.takeIf { stop.isOver }
-                    StageLesson(
-                        stopTitle(stop),
-                        stop.picture,
-                        stop.isOver,
-                        when {
-                            replay != null -> ({ actions.navigate(AppRoute.Lesson(replay.toString())) })
-                            stop.kind == StopKind.Lesson && stop.lessonId == null -> actions.prepare.takeIf { picked == null }
-                            stop.canStart -> ({ actions.start(stop, LearnTap.Stop(stop.key)) })
-                            else -> null
-                        },
-                    )
-                },
-                Modifier.padding(top = 16.dp),
-            )
+            if (rows.isNotEmpty()) {
+                StageRows(
+                    rows.map { stop ->
+                        val replay = stop.lessonId?.takeIf { stop.isOver }
+                        StageLesson(
+                            stopTitle(stop),
+                            stop.picture,
+                            stop.isOver,
+                            when {
+                                replay != null -> ({ actions.navigate(AppRoute.Lesson(replay.toString())) })
+                                stop.kind == StopKind.Lesson && stop.lessonId == null -> actions.prepare.takeIf { picked == null }
+                                stop.canStart -> ({ actions.start(stop, LearnTap.Stop(stop.key)) })
+                                else -> null
+                            },
+                        )
+                    },
+                    Modifier.padding(top = 16.dp),
+                )
+            }
             if (viewModel.failed != null && viewModel.failed !is LearnTap.Mission) {
                 InlineFailure(stringResource(R.string.learn_open_failed))
             }
@@ -170,14 +197,16 @@ private fun StopCover(
                     if (limit.needsAccount) {
                         stringResource(R.string.limit_lessons_guest_line)
                     } else {
-                        words.line ?: words.title.orEmpty()
+                        gateSentence(words.title.orEmpty(), if (words.opened) null else comesBackLine(limit, mentionSubscription = false))
                     }
                 cover.copy(line = line)
             }
 
             waiting -> {
-                val line = if (model.preparing) R.string.learn_next_preparing else R.string.learn_next_lessons
-                cover.copy(line = stringResource(line))
+                cover.copy(
+                    title = stop.title ?: stringResource(R.string.learn_next_lessons),
+                    line = if (model.preparing) stringResource(R.string.learn_next_preparing) else "",
+                )
             }
 
             else -> {
@@ -227,7 +256,9 @@ internal fun BackToStage(
         model.read.learn.road
             ?.current
             ?.number
-    OutlinedButton(onClick = { actions.navigate(AppRoute.Learn) }, Modifier.padding(top = 24.dp)) {
+    OutlinedButton(onClick = {
+        actions.navigate(AppRoute.Learn)
+    }, Modifier.padding(top = 24.dp), leadingIcon = { ButtonIcon(R.drawable.ic_chevron_left) }) {
         Text(if (number != null) stringResource(R.string.learn_back_to_stage, number) else stringResource(R.string.navigation_learn))
     }
 }
@@ -236,14 +267,28 @@ internal fun BackToStage(
 private fun ExamDayCover(
     exam: com.zoonk.api.models.ExamMoment,
     ticks: LearnNoticeTicks,
+    actions: LearnActions,
 ) {
     var show by rememberSaveable(exam.stage) { mutableStateOf(false) }
     val title = examMomentTitle(exam)
+    val viewExam = { actions.navigate(AppRoute.Exam()) }
+    val checklist = exam.checklist.isNotEmpty()
     LearnCover(
-        Cover(title, examMomentWords(exam)?.text.orEmpty(), null),
-        CoverAction(stringResource(R.string.exam_see_exam), { show = true }),
+        Cover(title, exam.day?.let { examDayText(it) }.orEmpty(), null),
+        if (checklist) {
+            CoverAction(stringResource(R.string.exam_see_checklist), { show = true })
+        } else {
+            CoverAction(stringResource(R.string.exam_see_exam), viewExam)
+        },
     )
-    if (show) TitledSheet(title, { show = false }) { ExamChecklist(exam.checklist, exam.tools, ticks.examChecklist) }
+    if (show && checklist) {
+        TitledSheet(title, { show = false }, footer = {
+            Button(onClick = {
+                show = false
+                viewExam()
+            }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.exam_see_exam)) }
+        }) { ExamChecklist(exam.checklist, exam.tools, ticks.examChecklist) }
+    }
 }
 
 @Composable
@@ -266,7 +311,19 @@ private fun ExamOverCover(
             )
         }
     LearnCover(
-        Cover(stringResource(R.string.learn_exam_over), stringResource(R.string.learn_exam_over_line), null),
+        Cover(
+            stringResource(R.string.learn_exam_over),
+            stringResource(
+                if (result ==
+                    null
+                ) {
+                    R.string.learn_exam_reported_line
+                } else {
+                    R.string.learn_exam_over_line
+                },
+            ),
+            null,
+        ),
         CoverAction(stringResource(R.string.plan_keep_studying), { viewModel.keepStudying(model.goalId) }, busy = busy),
         second = result,
     )
@@ -277,31 +334,61 @@ private fun FinishedCover(
     model: LearnModel,
     viewModel: LearnViewModel,
     actions: LearnActions,
+    skipping: Boolean,
 ) {
-    val day = model.read.learn
-    val offer = day.finished?.offer?.toNextLevel()
-    val title =
-        when (offer) {
-            is NextLevel.Level -> offer.title
-            is NextLevel.Aim -> stringResource(R.string.story_next_level_aim, offer.to)
-            else -> stringResource(R.string.learn_plan_finished)
+    val finished = model.learn.finished
+    val offer = finished?.offer?.toNextLevel()
+    val next = offer?.takeUnless { it is NextLevel.Related }
+    val fights = finished?.fights.orEmpty().mapNotNull { it.toPathStop() }
+    val first = fights.firstOrNull()?.takeIf { next == null }
+    val newGoal = CoverAction(stringResource(R.string.gate_start_goal), { actions.navigate(AppRoute.StartGoal()) })
+    when {
+        next != null -> {
+            val title =
+                if (next is NextLevel.Aim) {
+                    stringResource(
+                        R.string.story_next_level_aim,
+                        next.to,
+                    )
+                } else {
+                    stringResource(R.string.story_next_level)
+                }
+            LearnCover(
+                Cover(title, stringResource(R.string.story_next_level_line), null),
+                CoverAction(
+                    stringResource(R.string.story_next_level_keep_going),
+                    { viewModel.keepGoing(model.read, next) },
+                    viewModel.pending == LearnTap.KeepGoing,
+                ),
+            )
         }
-    if (offer != null && offer !is NextLevel.Related) {
-        LearnCover(
-            Cover(title, stringResource(R.string.story_next_level_line), null),
-            CoverAction(
-                stringResource(R.string.story_next_level_keep_going),
-                { viewModel.keepGoing(model.read, offer) },
-                viewModel.pending == LearnTap.KeepGoing,
-            ),
+
+        first != null -> {
+            StopCover(first, model, viewModel, actions, skipping)
+        }
+
+        else -> {
+            LearnCover(Cover(stringResource(R.string.learn_plan_finished), "", null), newGoal)
+        }
+    }
+    for (fight in fights) {
+        if (fight == first) continue
+        ListRow(
+            modifier = Modifier.bleed(LIST_ITEM_INSET),
+            headline = { Text(stopTitle(fight)) },
+            leading = { Trickster(Modifier.size(32.dp), face = true) },
+            leadingIsGlyph = false,
+            meta = fight.stage?.let { { Text(stageName(it.toLong())) } },
+            chevron = false,
+            onClick = { actions.start(fight, LearnTap.Stop(fight.key)) },
         )
-    } else {
-        Text(title, style = MaterialTheme.typography.titleLarge)
+    }
+    if (first != null) {
+        Column(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            OutlinedButton(onClick = newGoal.onClick, size = ButtonSize.Large) { Text(newGoal.label) }
+        }
     }
     offer?.courses?.forEach { course ->
         TextButton(onClick = { actions.navigate(AppRoute.CatalogCourse(course.courseId.toString())) }) { Text(course.title) }
-    }
-    day.finished?.fights.orEmpty().mapNotNull { it.toPathStop() }.forEach { fight ->
-        TextButton(onClick = { actions.start(fight, LearnTap.Stop(fight.key)) }) { Text(stopTitle(fight)) }
     }
 }

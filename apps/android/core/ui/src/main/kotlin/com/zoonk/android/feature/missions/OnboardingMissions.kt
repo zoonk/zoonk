@@ -44,13 +44,10 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.Visit
-import com.zoonk.android.feature.buddy.MissionsRing
 import com.zoonk.android.feature.story.doneBeats
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.VisitOf
-import com.zoonk.android.ui.characters.Buddy
-import com.zoonk.android.ui.characters.BuddyCrop
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.AlertDialog
 import com.zoonk.android.ui.components.BusyContent
@@ -67,7 +64,6 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.fadingVerticalScroll
 import com.zoonk.android.ui.components.glyphScale
-import com.zoonk.android.ui.components.rowMarkSize
 import com.zoonk.android.ui.scaffold.CloseButton
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
@@ -279,12 +275,7 @@ fun OnboardingMissionsRow(
         modifier = modifier,
         onClick = open,
         leadingIsGlyph = false,
-        leading = {
-            val size = rowMarkSize()
-            MissionsRing(current.done.toInt(), current.total.toInt(), Modifier.size(size)) {
-                Buddy(buddy, Modifier.size(size * 0.75f), crop = BuddyCrop.Face)
-            }
-        },
+        leading = { MissionMark(current.done.toInt(), current.total.toInt(), buddy) },
         supporting =
             missions.next?.let { next ->
                 { Text(stringResource(R.string.missions_next, onboardingStepName(next.step.value, buddyName))) }
