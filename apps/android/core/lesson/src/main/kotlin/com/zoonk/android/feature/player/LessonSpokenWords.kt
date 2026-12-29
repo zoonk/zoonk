@@ -31,6 +31,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -86,6 +87,11 @@ fun HeardWords(
 private fun String.hasOtherScript(): Boolean =
     codePoints().anyMatch { Character.isLetter(it) && Character.UnicodeScript.of(it) != Character.UnicodeScript.LATIN }
 
+/** Regular, as the line itself is: only what went wrong is marked. */
+@Composable
+private fun heardStyle(language: String) =
+    MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Normal, localeList = LocaleList(language))
+
 /** What we heard, with its sound under it where the line has its own. Nothing the learner can't read. */
 @Composable
 internal fun Transcript(
@@ -104,7 +110,7 @@ internal fun Transcript(
         )
         Text(
             keepWordsWhole(heard.transcript),
-            style = MaterialTheme.typography.titleMedium.copy(localeList = LocaleList(language)),
+            style = heardStyle(language),
         )
         if (isUnread) {
             Text(
@@ -230,7 +236,7 @@ private fun PracticeWord(
             border = if (selected && LocalMoreContrast.current) BorderStroke(2.dp, MaterialTheme.colorScheme.error) else null,
         ) {
             Column(Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
-                Text(word.text, style = MaterialTheme.typography.titleMedium.copy(localeList = LocaleList(language)))
+                Text(word.text, style = heardStyle(language))
                 word.romanization?.let {
                     Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 }
