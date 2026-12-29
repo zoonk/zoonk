@@ -29,9 +29,9 @@ const GRAPH: PlanGraph = {
 
 const BANDS = new Map(SITUATIONS.map(([, band], index) => [`s${index + 1}`, band]));
 
-/** The second situation is one of A1's set phrases, the third one where the learner tells something. */
+/** The first two are A1's set phrases, the third is where the learner tells something. */
 const CEFR = new Map<string, CefrLevel>([
-  ["s1", "A2"],
+  ["s1", "A1"],
   ["s2", "A1"],
   ["s3", "A2"],
 ]);
@@ -98,6 +98,13 @@ describe(sizeLanguageGraph, () => {
       ).toStrictEqual(["s1", "s2", "s3"].filter((id) => !planning.includes(id)));
     },
   );
+
+  it("keeps the learner's own opening, which their graph puts first", () => {
+    const cefrLevels = new Map<string, CefrLevel>([...CEFR, ["s1", "A2"]]);
+    const { planned } = size({ aim: "A2", cefrLevels, start: "A2" });
+
+    expect(planned.skills.map((skill) => skill.skillId)).toStrictEqual(["s1", "s3"]);
+  });
 
   it("passes over only the first meeting while nobody has tagged the band", () => {
     const { planned } = size({ aim: "A2", cefrLevels: new Map(), start: "A2" });

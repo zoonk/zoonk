@@ -13,8 +13,8 @@ export const AIM_BANDS: Readonly<Record<CefrLevel, CourseLevel>> = {
 };
 
 /**
- * A learner who starts at A2 passes over its band's A1 situations: the first one, a meeting, and
- * every one tagged A1. A situation nobody tagged yet stays, since it could be either.
+ * A learner who starts at A2 passes over its band's A1 situations. One nobody tagged yet stays, since
+ * it could be either, unless the band opens on it: that's the first meeting.
  */
 export function isBelowStart({
   isBandFirst,
@@ -25,7 +25,7 @@ export function isBelowStart({
   level: CefrLevel | null | undefined;
   start: LanguageStart;
 }): boolean {
-  return start === "A2" && (isBandFirst || level === "A1");
+  return start === "A2" && (level ? level === "A1" : isBandFirst);
 }
 
 const AIMED_BANDS = [...new Set(LANGUAGE_AIMS.map((aim) => AIM_BANDS[aim]))];
