@@ -33,9 +33,14 @@ import { LessonStepView } from "./steps/lesson-step-view";
 import { NO_EXAMPLE_LINES } from "./use-example-lines";
 import { useNotebookWork } from "./use-notebook-work";
 import { preloadActivityCanvas } from "./use-preload-activity-canvases";
+import { useUnplayable } from "./use-unplayable";
 
 type Props = Parameters<LessonPracticeRenderer>[0] &
-  Pick<LessonPlayerAdapters, "runCode"> & { takeAudio?: Blob };
+  Pick<LessonPlayerAdapters, "runCode"> & {
+    /** Called where the learner can neither say nor hear what the screen asks today. */
+    onUnplayable?: () => void;
+    takeAudio?: Blob;
+  };
 
 export function preloadLessonPractice(lesson: Props["lesson"]) {
   preloadActivityCanvas(lesson.step);
@@ -126,10 +131,11 @@ function PracticeStepScreen({
   graded,
   notebook,
   onAnswer,
+  onUnplayable,
   selected,
   step,
   takeAudio,
-}: {
+}: Pick<Props, "onUnplayable"> & {
   disabled: boolean;
   graded: LessonStepResult | null;
   notebook: Notebook;
@@ -140,6 +146,7 @@ function PracticeStepScreen({
 }) {
   const [boardMisses, setBoardMisses] = useState<React.ReactNode>(null);
   const verdict = usePracticeVerdict();
+  useUnplayable({ answered: graded !== null, onUnplayable, step });
   const reveal = verdict && !verdict.answer && hasWordBank(verdict.step);
 
   return (
@@ -315,6 +322,7 @@ export function LessonPracticeStep(props: Props) {
                 graded={graded}
                 notebook={{ explainBar, notes, verdictEnd }}
                 onAnswer={work.select}
+                onUnplayable={props.onUnplayable}
                 selected={selected}
                 takeAudio={props.takeAudio}
                 step={step}

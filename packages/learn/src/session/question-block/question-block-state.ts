@@ -28,6 +28,8 @@ export type QuestionBlockState = {
   failures: number;
   index: number;
   phase: QuestionBlockPhase;
+  /** The question asked as it is, since the learner can't answer its lesson screen today. */
+  plainItemId?: string;
 };
 
 type QuestionBlockAction =
@@ -39,7 +41,8 @@ type QuestionBlockAction =
   | { type: "finish" }
   | { type: "finishFailed" }
   | { moment: StudyMomentView; type: "finished" }
-  | { isCorrect: boolean; itemId: string; type: "screenDone" };
+  | { isCorrect: boolean; itemId: string; type: "screenAnswered" }
+  | { itemId: string; type: "screenUnplayable" };
 
 function firstUnanswered({ questions }: StudyBlockDetail): number {
   const index = questions.findIndex((question) => question.answered === null);
@@ -115,14 +118,12 @@ export function questionBlockReducer(
         return { ...state, failures: state.failures + 1, phase: { kind: "finishFailed" } };
       case "finished":
         return { ...state, failures: 0, phase: { kind: "finished", moment: action.moment } };
-      case "screenDone": {
+      case "screenAnswered": {
         const answer = { answer: null, blank: false, isCorrect: action.isCorrect };
-
-        return advance({
-          state: { ...state, answers: { ...state.answers, [action.itemId]: answer } },
-          total,
-        });
+        return { ...state, answers: { ...state.answers, [action.itemId]: answer } };
       }
+      case "screenUnplayable":
+        return { ...state, plainItemId: action.itemId };
       default:
         return state;
     }

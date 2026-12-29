@@ -49,7 +49,7 @@ type Phase =
   | { kind: "answering"; selected: Answer | null }
   | { kind: "checking"; selected: Answer | null }
   | { kind: "failed"; retry: () => void; selected: Answer | null }
-  | ({ isCorrect: boolean; kind: "feedback"; selected: Answer | null } & Verdict);
+  | ({ kind: "feedback"; selected: Answer | null } & Verdict);
 
 function BlockScreenAction({
   onCheck,
@@ -57,16 +57,11 @@ function BlockScreenAction({
   phase,
 }: {
   onCheck: (answer: Answer) => void;
-  onDone: (answer: { isCorrect: boolean }) => void;
+  onDone: () => void;
   phase: Phase;
 }) {
   if (phase.kind === "feedback") {
-    return (
-      <QuestionMainAction
-        action="continue"
-        onPress={() => onDone({ isCorrect: phase.isCorrect })}
-      />
-    );
+    return <QuestionMainAction action="continue" onPress={onDone} />;
   }
 
   const { selected } = phase;
@@ -109,7 +104,9 @@ function noDispute() {
 export function BlockScreen({
   actions,
   itemId,
+  onAnswered,
   onDone,
+  onUnplayable,
   runCode,
   screen: lesson,
 }: Parameters<BlockScreenRenderer>[0] & {
@@ -142,7 +139,8 @@ export function BlockScreen({
 
   const showVerdict = (selected: Answer | null, isCorrect: boolean, verdict: Verdict) => {
     setFailures(0);
-    setPhase({ ...verdict, isCorrect, kind: "feedback", selected });
+    setPhase({ ...verdict, kind: "feedback", selected });
+    onAnswered({ isCorrect });
   };
 
   const check = async (answer: Answer) => {
@@ -191,6 +189,11 @@ export function BlockScreen({
         spoken: outcome.grade,
       });
     } else if (outcome.status === "limitReached" || outcome.status === "signUpRequired") {
+      if (withoutSpeaking(lesson.step) === lesson.step) {
+        onUnplayable();
+        return;
+      }
+
       setRefused(true);
       setPhase({ kind: "answering", selected: null });
     } else if (outcome.status === "missedStart" || outcome.status === "noSpeech") {
@@ -220,13 +223,14 @@ export function BlockScreen({
             notes={null}
             onAnswer={(answer) => setPhase({ kind: "answering", selected: answer })}
             onCheck={(answer) => void check(answer)}
-            onContinue={() => onDone({ isCorrect: feedback?.isCorrect ?? false })}
+            onContinue={onDone}
             onDispute={noDispute}
             onDontKnow={() => void check({ dontKnow: true })}
             onHintShown={() => {
               helped.current = true;
             }}
             onRecord={(recording) => void record(recording)}
+            onUnplayable={onUnplayable}
             recordIssue={recordIssue}
             result={feedback?.result ?? null}
             runCode={runCode}
