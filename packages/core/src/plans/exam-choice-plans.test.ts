@@ -223,8 +223,8 @@ describe("plans of an exam with choices of subject", () => {
           itemFixture({
             content: choiceItemContent(),
             examBlueprintId: blueprint.id,
+            heldFor: "mock",
             language: "es",
-            mockOnly: true,
             skillId: skill.skillId,
           }),
         ),

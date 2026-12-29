@@ -16,7 +16,7 @@ Each package's code imports only the ones listed before it; the one exception is
 - `testing` and `e2e`: test helpers (database fixtures, the test clock, statement counting) and Playwright's shared setup. Tests import them, and so do the player's previews, which reuse the fixtures.
 - `ui`: the design system's components, patterns, hooks, styles and interaction helpers ([boundary](../../AGENTS.md#architecture-shared-by-all-workspaces), [README](../../packages/ui/README.md)).
 - `auth`: Better Auth's setup, sessions, accounts and subscriptions.
-- `core`: every business rule, permission check, read, write, admission and follow-up ([core](../../packages/core/AGENTS.md)). Apps call it; it never imports an app.
+- `core`: every business rule, permission check, read, write, admission and follow-up ([core](../../packages/core/AGENTS.md)). Apps call it; it never imports an app. What others may see of a person, and every change to someone's own page, follows [people's pages](people-pages.md).
 - `learn`: the learner's screens (Today, Plan, Progress, exams, onboarding and the rest) as components that render core's view models; an app injects routes, auth and data ([README](../../packages/learn/README.md)).
 - `player`: the lesson player that runs a lesson's screens ([README](../../packages/player/README.md)).
 - `review`: a content change before and after, and the bar that decides on it. Admin, Zoonk's approval page and a company's dashboard pass in their own words and actions.
@@ -30,6 +30,7 @@ Apps deliver: routes, HTTP, pages, translations and metadata. They never import 
 
 - `main`: the web app learners use ([main](../../apps/main/AGENTS.md)).
 - `sites`: every company's learning site, from one app: its proxy puts the request's host before the language (`[host]/[lang]`).
+- `people`: somebody's own page, at `name.zoonk.me` or their own domain: one app for everyone's, static, with no sign-in and no script of ours ([people](../../apps/people/AGENTS.md)).
 - `api`: the public API the native apps call, plus every workflow that generates content ([api](../../apps/api/AGENTS.md)).
 - `apple` and `android`: the native apps, built on the API's contract ([Apple](../../apps/apple/AGENTS.md), [Android](../../apps/android/AGENTS.md)).
 - `admin`: the staff web app for production data ([admin](../../apps/admin/AGENTS.md)).

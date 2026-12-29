@@ -10,6 +10,7 @@ import {
   getStandaloneMindMapToken,
 } from "@/workflows/mind-maps/map-tokens";
 import { standaloneMindMapWorkflow } from "@/workflows/mind-maps/standalone-mind-map-workflow";
+import { startPageRemoval } from "@/workflows/people/page-removal-workflow";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -18,6 +19,7 @@ const followUpsRequestSchema = z.union([
   z.object({ userId: uuidSchema() }),
   z.object({ chapterId: uuidSchema() }),
   z.object({ mindMapId: uuidSchema() }),
+  z.object({ pageRemovalId: uuidSchema() }),
 ]);
 
 function startRun(input: z.infer<typeof followUpsRequestSchema>) {
@@ -37,10 +39,14 @@ function startRun(input: z.infer<typeof followUpsRequestSchema>) {
     );
   }
 
+  if ("pageRemovalId" in input) {
+    return startPageRemoval(input.pageRemovalId);
+  }
+
   return startOnce(followUpsWorkflow, [input], getFollowUpsToken(input.userId));
 }
 
-/** Core asks this after a learner's write owed work; the run reads the work from the database. */
+/** Core asks this after a write owed work; the run reads the work from the database. */
 async function acceptFollowUps(request: Request) {
   if (!isFromOurApps(request)) {
     return errors.unauthorized();

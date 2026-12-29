@@ -1,6 +1,6 @@
 "use client";
 
-import { showSuccessToast } from "@zoonk/ui/components/toast";
+import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { useClipboard } from "@zoonk/ui/hooks/use-clipboard";
 import { useExtracted } from "next-intl";
 
@@ -25,7 +25,10 @@ export function useShareLink() {
       }
     }
 
-    await copy(url);
-    showSuccessToast(t("Link copied"));
+    if (await copy(url)) {
+      showSuccessToast(t("Link copied"));
+    } else {
+      showErrorToast(t("We couldn’t copy the link."));
+    }
   };
 }

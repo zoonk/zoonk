@@ -70,7 +70,7 @@ final class AppUpdateTests: XCTestCase {
     window.speakingTask = "1"
     XCTAssertFalse(update.isDue(opening: window))
     window.speakingTask = nil
-    window.isRestoringTestOut = true
+    window.isRestoringTest = true
     XCTAssertFalse(update.isDue(opening: window))
   }
 

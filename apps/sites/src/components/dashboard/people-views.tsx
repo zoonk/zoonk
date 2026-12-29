@@ -3,9 +3,19 @@
 import { type PeopleList, type PeopleView } from "@zoonk/core/brands/people/list-brand-people";
 import { PageTab, PageTabs } from "@zoonk/learn/_components/page-tabs";
 import { useExtracted } from "next-intl";
+import { WORK_HERE } from "./work-here";
 
-/** Everyone and followers always show; a view nobody is in yet stays out until someone is. */
-export function PeopleViews({ counts, view }: Pick<PeopleList, "counts" | "view">) {
+/** A view nobody is in yet stays out until someone is. */
+export function PeopleViews({
+  counts,
+  unnamed,
+  view,
+  workHere,
+}: Pick<PeopleList, "counts" | "unnamed"> & {
+  view: PeopleView | typeof WORK_HERE;
+  /** How many work here, by what they say. Null for whoever can't answer about them. */
+  workHere: number | null;
+}) {
   const t = useExtracted();
 
   const views: { label: string; view: PeopleView }[] = [
@@ -23,7 +33,11 @@ export function PeopleViews({ counts, view }: Pick<PeopleList, "counts" | "view"
   ];
 
   const shown = views.filter(
-    (entry) => entry.view === view || entry.view === "everyone" || counts[entry.view] > 0,
+    (entry) =>
+      entry.view === view ||
+      counts[entry.view] > 0 ||
+      // Who learns without a name to show is still somebody.
+      (entry.view === "everyone" && unnamed > 0),
   );
 
   return (
@@ -40,6 +54,19 @@ export function PeopleViews({ counts, view }: Pick<PeopleList, "counts" | "view"
           {entry.label}
         </PageTab>
       ))}
+      {workHere !== null && (workHere > 0 || view === WORK_HERE) && (
+        <PageTab
+          count={workHere}
+          current={view === WORK_HERE}
+          href={`/dashboard/people?show=${WORK_HERE}`}
+        >
+          {t({
+            description:
+              "The tab with the people who say on their own page that they work, or worked, at the company.",
+            message: "Work here",
+          })}
+        </PageTab>
+      )}
     </PageTabs>
   );
 }

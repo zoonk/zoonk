@@ -1,6 +1,6 @@
 /**
- * The probe records a frame when the main region's skeleton or word count changes; times are ms
- * since the document's navigation started.
+ * The probe records a frame when a region's skeleton or word count changes, for the main region and
+ * for what's around it; times are ms since the document's navigation started.
  */
 export type MainFrame = { at: number; skeleton: boolean; words: number };
 
@@ -52,10 +52,30 @@ function shellWords(frames: MainFrame[], fcp: number | null): number | null {
   return atPaint?.words ?? null;
 }
 
-export function measureFrames(frames: MainFrame[], fcp: number | null) {
+/** In the bars, a placeholder drawn in a place held empty takes nothing away. */
+function countBarFlashes(frames: MainFrame[]): number {
+  let most = 0;
+
+  const taking = frames.map((frame) => {
+    most = Math.max(most, frame.words);
+    return { ...frame, skeleton: frame.skeleton && frame.words < most };
+  });
+
+  return countFlashes(taking, 0);
+}
+
+export function measureFrames({
+  around,
+  fcp,
+  main,
+}: {
+  around: MainFrame[];
+  fcp: number | null;
+  main: MainFrame[];
+}) {
   return {
-    contentMs: contentFrameAt(frames, 0),
-    flashes: countFlashes(frames, 0),
-    shellWords: shellWords(frames, fcp),
+    contentMs: contentFrameAt(main, 0),
+    flashes: countFlashes(main, 0) + countBarFlashes(around),
+    shellWords: shellWords(main, fcp),
   };
 }

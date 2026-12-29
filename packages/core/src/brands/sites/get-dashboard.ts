@@ -57,8 +57,8 @@ export async function getBrandDashboard(
         columns: { logo: true, name: true },
         where: { id: reader.organizationId },
         with: {
-          brandDomain: { columns: { hostname: true, verifiedAt: true } },
           brandSite: { columns: { color: true, languages: true } },
+          siteDomain: { columns: { hostname: true, verifiedAt: true } },
         },
       })
       .then(foundRow),
@@ -73,8 +73,8 @@ export async function getBrandDashboard(
   return {
     company: {
       address:
-        reader.subscribed && company.brandDomain?.verifiedAt
-          ? company.brandDomain.hostname
+        reader.subscribed && company.siteDomain?.verifiedAt
+          ? company.siteDomain.hostname
           : `${reader.slug}.zoonk.app`,
       color: company.brandSite?.color ?? null,
       id: reader.organizationId,

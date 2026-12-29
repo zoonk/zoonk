@@ -4,24 +4,13 @@ import { escapeLike } from "@zoonk/db/utils";
 import { normalizeString } from "@zoonk/utils/string";
 import { cacheLife, cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
-import { type ReleaseNews, listReleaseNews } from "../../library/products/release-news";
 import { getAcademy } from "../academy/get-academy";
+import { readPageParts } from "../directory/_utils/page-parts";
+import { type ProductParts, readProductParts } from "../directory/_utils/product-parts";
 import { PUBLIC_ANSWER } from "../problems/_utils/answered-problem";
 import { listCompanyProducts } from "../products/list-company-products";
 
 type Place = { language: string; organizationId: string };
-
-const NEWS_LIMIT = 50;
-
-function toRelease({ id, name, releasedAt, releasedMonthOnly }: ReleaseNews) {
-  return {
-    id,
-    isThisYear: releasedAt.getUTCFullYear() === new Date().getUTCFullYear(),
-    name,
-    releasedMonthOnly,
-    releasedOn: releasedAt.toISOString(),
-  };
-}
 
 /** What a company offers, in its page's order, each with the line its page says in this language. */
 export async function listSiteProducts({ language, organizationId }: Place) {
@@ -33,58 +22,32 @@ export async function listSiteProducts({ language, organizationId }: Place) {
   return products.map(({ description: _description, ...product }) => product);
 }
 
-/** One product and what's new in it. */
+/** What the company's own page is made of. Whoever calls it checks that the reader may open it. */
+export async function getSiteProfile({ language, organizationId }: Place) {
+  "use cache";
+  cacheLife("catalog");
+  cacheTag(siteTag(organizationId));
+
+  const [parts, { writing }] = await Promise.all([
+    readPageParts({ from: { company: true, zoonk: false }, language, organizationId }),
+    getAcademy({ language, organizationId }),
+  ]);
+
+  return { ...parts, writing };
+}
+
+/** One product of the company's own page, on the same rule. */
 export async function getSiteProduct({
-  organizationId,
   productSlug,
-}: Pick<Place, "organizationId"> & { productSlug: string }) {
+  ...place
+}: Place & { productSlug: string }): Promise<ProductParts | null> {
   "use cache";
   cacheLife("catalog");
-  cacheTag(siteTag(organizationId));
+  cacheTag(siteTag(place.organizationId));
 
-  const product = await db.query.products.findFirst({
-    columns: { id: true, imageUrl: true, name: true, slug: true },
-    where: { archivedAt: { isNull: true }, organizationId, slug: productSlug },
-  });
-
-  if (!product) {
-    return null;
-  }
-
-  const releases = await listReleaseNews({
-    now: new Date(),
-    product: { id: product.id },
-    take: NEWS_LIMIT,
-  });
-
-  return {
-    id: product.id,
-    imageUrl: product.imageUrl,
-    name: product.name,
-    releases: releases.map((release) => toRelease(release)),
-    slug: product.slug,
-  };
+  const page = await getSiteProfile(place);
+  return readProductParts({ language: place.language, page, productSlug });
 }
-
-/** A company's releases, the newest first. */
-export async function listSiteNews({ organizationId }: Pick<Place, "organizationId">) {
-  "use cache";
-  cacheLife("catalog");
-  cacheTag(siteTag(organizationId));
-
-  const releases = await listReleaseNews({
-    now: new Date(),
-    product: { organizationId },
-    take: NEWS_LIMIT,
-  });
-
-  return releases.map((release) => {
-    const { imageUrl, name, slug } = release.product;
-    return { ...toRelease(release), product: { imageUrl, name, slug } };
-  });
-}
-
-export type SiteProductPage = NonNullable<Awaited<ReturnType<typeof getSiteProduct>>>;
 
 const SEARCH_LIMIT = 5;
 

@@ -61,6 +61,7 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/[host
     challenge,
     host: site.hostname,
     locale,
+    next,
     state,
     ...(saves && { [SAVE_PLAN_PARAM]: "1" }),
   }).toString();

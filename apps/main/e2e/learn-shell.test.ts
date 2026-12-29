@@ -1,3 +1,4 @@
+import { type Page } from "@playwright/test";
 import { db } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
@@ -21,6 +22,34 @@ async function createTwoGoalLearner() {
   ]);
 
   return { first, second, user };
+}
+
+/** A word only the code of a learner's tabs, goals and account has, since a build names its files itself. */
+const LEARNER_BARS_CODE = "data-onboarding-bar";
+
+/** Refuses the file with a learner's bars, as a dropped connection does, until `letThrough`. */
+async function refuseLearnerBars(page: Page) {
+  const state = { isRefusing: true, refused: 0 };
+
+  await page.route(/\/_next\/static\/chunks\/.+\.js/u, async (route) => {
+    const response = await route.fetch();
+    const body = await response.text();
+
+    if (state.isRefusing && body.includes(LEARNER_BARS_CODE)) {
+      state.refused += 1;
+      await route.abort();
+      return;
+    }
+
+    await route.fulfill({ body, response });
+  });
+
+  return {
+    letThrough: () => {
+      state.isRefusing = false;
+    },
+    refused: () => state.refused,
+  };
 }
 
 async function readActiveGoalId(userId: string) {
@@ -48,6 +77,42 @@ test.describe("Learning tabs frame", () => {
     await expect(page).toHaveURL(/\/buddy$/u);
 
     await expect(page.getByRole("button", { name: /^Learn to cook.*Switch goal$/u })).toBeVisible();
+
+    await page.context().close();
+  });
+
+  test("the bars stay while their code can't load, and work once it can", async ({ browser }) => {
+    const { user } = await createTwoGoalLearner();
+    const page = await openAs(browser, user);
+    const bars = await refuseLearnerBars(page);
+
+    await page.goto("/today");
+
+    await expect.poll(bars.refused).toBeGreaterThan(0);
+
+    await page.getByRole("link", { exact: true, name: "Plan" }).click();
+
+    await expect(page).toHaveURL(/\/plan$/u);
+
+    const refusedBefore = bars.refused();
+
+    await expect.poll(bars.refused).toBeGreaterThan(refusedBefore);
+
+    await page.evaluate(() => {
+      document.documentElement.dataset.samePage = "";
+    });
+
+    bars.letThrough();
+
+    await expect(async () => {
+      await page.getByRole("button", { name: /^Bake sourdough bread.*Switch goal$/u }).click();
+
+      await expect(page.getByRole("menuitemradio", { name: "Learn to cook" })).toBeVisible({
+        timeout: 1000,
+      });
+    }).toPass();
+
+    await expect(page.locator("html[data-same-page]")).toBeAttached();
 
     await page.context().close();
   });

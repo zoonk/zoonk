@@ -217,6 +217,7 @@ public enum AccountFailure: Hashable, Sendable {
   case rateLimited
   case signIn
   case signOut
+  case nameRefused
   case usernameTaken
   case validation
 }

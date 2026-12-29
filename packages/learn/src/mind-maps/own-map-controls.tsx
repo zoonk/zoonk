@@ -21,7 +21,7 @@ import {
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { useClipboard } from "@zoonk/ui/hooks/use-clipboard";
 import { cn } from "@zoonk/ui/lib/utils";
-import { EllipsisIcon, Share2Icon, TextIcon } from "lucide-react";
+import { EllipsisIcon, ShareIcon, TextIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useState } from "react";
 import { toWholeUrl } from "../_utils/whole-url";
@@ -52,13 +52,10 @@ export function useShare({
 
   const start = async () => {
     if (map.slug) {
-      const copied = await copy(toWholeUrl(links.publicPage(map.slug))).then(
-        () => true,
-        () => false,
-      );
-
-      if (copied) {
+      if (await copy(toWholeUrl(links.publicPage(map.slug)))) {
         showSuccessToast(t("Link copied"));
+      } else {
+        showErrorToast(t("We couldn’t copy the link."));
       }
 
       return;
@@ -218,7 +215,7 @@ export function MapActions({
       <Button
         busy={sharing}
         className="min-w-0"
-        icon={<Share2Icon aria-hidden="true" />}
+        icon={<ShareIcon aria-hidden="true" />}
         onClick={onShare}
         size="lg"
         variant="outline"

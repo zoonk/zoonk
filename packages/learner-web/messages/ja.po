@@ -6,33 +6,82 @@ msgstr ""
 "X-Generator: @eloqnt/format-po\n"
 "X-Message-Key: msgctxt\n"
 
+#. Shown when no brand on the list matches what the visitor typed in its search. {query} is what they typed.
+#: src/brands/brand-directory.tsx
+msgctxt "bKArji"
+msgid "“{query}” isn’t here yet."
+msgstr "「{query}」に一致するブランドはまだありません。"
+
+#: src/brands/brand-directory.tsx
+msgctxt "58U15N"
+msgid "No brands here yet."
+msgstr "ブランドはまだありません。"
+
+#: src/brands/brand-directory.tsx
+msgctxt "ng8fsM"
+msgid "Start a goal"
+msgstr "目標を始める"
+
+#: src/brands/brand-directory.tsx
+msgctxt "aPu-Gx"
+msgid "Search brands"
+msgstr "ブランドを検索"
+
+#. In the empty field that searches the list of brands.
+#: src/brands/brand-directory.tsx
+msgctxt "eOps07"
+msgid "Brand or product"
+msgstr "企業・製品"
+
+#: src/brands/brand-directory.tsx
+msgctxt "jWfWEA"
+msgid "Brands"
+msgstr "ブランド"
+
+#. Over the list of every brand, under the ones the person follows.
+#: src/brands/brand-directory.tsx
+msgctxt "7YWPvj"
+msgid "All brands"
+msgstr "すべての企業"
+
 #. Read by screen readers for the dot beside a brand with something the person hasn't opened yet.
-#: src/brands/brand-row.tsx
+#: src/brands/brand-newness.tsx
 #: src/brands/review-words.ts
 msgctxt "bW7B87"
 msgid "New"
 msgstr "新規"
 
-#: src/brands/follow-button.tsx
+#. Under a company someone follows: a job it just posted. {job} is its title.
+#: src/brands/brand-newness.tsx
+msgctxt "FZVmD6"
+msgid "New job: {job}"
+msgstr "新着求人：{job}"
+
+#: src/brands/follow-agreement.tsx
 msgctxt "DoRoGn"
 msgid "Follow {brand}?"
 msgstr "{brand}をフォローしますか？"
 
 #. Asked once, before someone first follows a company: what the company will see about them.
-#: src/brands/follow-button.tsx
+#: src/brands/follow-agreement.tsx
 msgctxt "kzjD7o"
 msgid "{brand} sees your name and email."
 msgstr "{brand}には名前とメールアドレスが表示されます。"
 
-#: src/brands/follow-button.tsx
+#: src/brands/follow-agreement.tsx
 #: src/brands/shared-companies-section.tsx
+#: src/components/confirm-dialog.tsx
+#: src/people/block-dialog.tsx
+#: src/people/own/unpublish-dialog.tsx
 msgctxt "47FYwb"
 msgid "Cancel"
 msgstr "キャンセル"
 
 #. The button that follows a brand.
+#: src/brands/follow-agreement.tsx
 #: src/brands/follow-button.tsx
 #: src/brands/profile-follow.tsx
+#: src/people/person-follow.tsx
 msgctxt "ieGrWo"
 msgid "Follow"
 msgstr "フォローする"
@@ -48,64 +97,14 @@ msgid "Follow {brand}"
 msgstr "{brand}をフォロー"
 
 #. On a button beside one brand, once the person follows it: the same words as “Following (brand)”, without the name.
+#. Over the brands, products and people the person follows.
+#. The button beside somebody the person follows. Pressing it stops that.
 #: src/brands/follow-button.tsx
+#: src/brands/followed-brands-list.tsx
+#: src/people/person-follow.tsx
 msgctxt "cPIKU2"
 msgid "Following"
 msgstr "フォロー中"
-
-#: src/brands/following-client.tsx
-msgctxt "UaRGHD"
-msgid "Made by Zoonk"
-msgstr "Zoonk制作"
-
-#. Shown when no brand on the list matches what the visitor typed in its search. {query} is what they typed.
-#: src/brands/following-client.tsx
-msgctxt "bKArji"
-msgid "“{query}” isn’t here yet."
-msgstr "「{query}」に一致するブランドはまだありません。"
-
-#: src/brands/following-client.tsx
-msgctxt "58U15N"
-msgid "No brands here yet."
-msgstr "ブランドはまだありません。"
-
-#: src/brands/following-client.tsx
-msgctxt "ng8fsM"
-msgid "Start a goal"
-msgstr "目標を始める"
-
-#: src/brands/following-client.tsx
-msgctxt "aPu-Gx"
-msgid "Search brands"
-msgstr "ブランドを検索"
-
-#. Over the list of brands the person follows.
-#: src/brands/following-client.tsx
-msgctxt "HvJkf6"
-msgid "Brands you follow"
-msgstr "フォロー中のブランド"
-
-#. Over the brands the person doesn't follow yet, under the ones they do.
-#: src/brands/following-client.tsx
-msgctxt "44oJPp"
-msgid "More to follow"
-msgstr "ほかにフォローできるブランド"
-
-#. Over the list of brands when the person follows none yet.
-#: src/brands/following-client.tsx
-msgctxt "v-bxqD"
-msgid "Brands to follow"
-msgstr "フォローするブランド"
-
-#: src/brands/following-page.tsx
-msgctxt "jWfWEA"
-msgid "Brands"
-msgstr "ブランド"
-
-#: src/brands/following-page.tsx
-msgctxt "HArUHG"
-msgid "Follow the brands you use, and see what’s new to learn from them."
-msgstr "利用しているブランドをフォローして、新しく学べることをチェックしましょう。"
 
 #: src/brands/review-words.ts
 msgctxt "Jf6UtZ"
@@ -122,6 +121,12 @@ msgctxt "BH_-Eb"
 msgid "Who can open it"
 msgstr "閲覧できる人"
 
+#. In a change to a company's page: what its courses are grouped by, such as “Exams”.
+#: src/brands/review-words.ts
+msgctxt "UdtpV7"
+msgid "Topic"
+msgstr "トピック"
+
 #. In a change to a course: what someone who finishes it is able to do.
 #: src/brands/review-words.ts
 msgctxt "Qqur-e"
@@ -133,6 +138,11 @@ msgstr "できるようになること"
 msgctxt "dOgCSN"
 msgid "Chapter"
 msgstr "章"
+
+#: src/brands/review-words.ts
+msgctxt "BfgPvD"
+msgid "Last day to apply"
+msgstr "応募締切日"
 
 #: src/brands/review-words.ts
 msgctxt "uMhpKe"
@@ -160,6 +170,12 @@ msgstr "説明"
 msgctxt "DGAGhT"
 msgid "What the picture was asked to show"
 msgstr "画像に描くよう指定された内容"
+
+#. Whether a job is full time or part time.
+#: src/brands/review-words.ts
+msgctxt "j9Y9nu"
+msgid "Hours"
+msgstr "勤務時間"
 
 #: src/brands/review-words.ts
 msgctxt "j0Wbhq"
@@ -196,7 +212,11 @@ msgid "Line"
 msgstr "紹介文"
 
 #. [item-name] The name of a company or something it has.
+#. [item-name] A DNS record's name.
+#. [item-name] What somebody likes.
 #: src/brands/review-words.ts
+#: src/own-domain/record-card.tsx
+#: src/people/own/interest-sheet.tsx
 msgctxt "itemName"
 msgid "Name"
 msgstr "名前"
@@ -207,11 +227,46 @@ msgctxt "dM-p3_"
 msgid "From"
 msgstr "出典"
 
+#. What a job pays.
+#: src/brands/review-words.ts
+msgctxt "lD3-8a"
+msgid "Pay"
+msgstr "給与"
+
+#: src/brands/review-words.ts
+msgctxt "55hdQy"
+msgid "Currency"
+msgstr "通貨"
+
+#. The most a job pays.
+#: src/brands/review-words.ts
+msgctxt "pEgH6o"
+msgid "Pay, up to"
+msgstr "給与（上限）"
+
+#. The least a job pays.
+#: src/brands/review-words.ts
+msgctxt "TNrydW"
+msgid "Pay, from"
+msgstr "給与（下限）"
+
+#. What a job's pay is for: an hour, a month or a year.
+#: src/brands/review-words.ts
+msgctxt "xv8edp"
+msgid "Paid by"
+msgstr "支給単位"
+
 #. Where a job is, such as a city.
 #: src/brands/review-words.ts
 msgctxt "VfktxJ"
 msgid "Place"
 msgstr "勤務地"
+
+#. The day a company published a job.
+#: src/brands/review-words.ts
+msgctxt "KT-fHU"
+msgid "Posted on"
+msgstr "掲載日"
 
 #. In a change that adds a course: what customers struggle with that it answers.
 #: src/brands/review-words.ts
@@ -229,12 +284,6 @@ msgstr "製品"
 msgctxt "l2xfg6"
 msgid "Your page’s question"
 msgstr "ページの質問"
-
-#. In a change to a company's page: the name of a group of courses.
-#: src/brands/review-words.ts
-msgctxt "TBCSFe"
-msgid "Group of courses"
-msgstr "コースグループ"
 
 #. In a change to a lesson: where what a screen says comes from.
 #: src/brands/review-words.ts
@@ -255,27 +304,28 @@ msgid "When someone taps"
 msgstr "選択したとき"
 
 #. The team a job is in, such as Support.
-#. Over the team of a company that a job is in, such as “Support”.
 #: src/brands/review-words.ts
-#: src/company/job-client.tsx
 msgctxt "wsUmh9"
 msgid "Team"
 msgstr "チーム"
 
+#. The field for a project's name.
 #: src/brands/review-words.ts
+#: src/people/own/project-fields.tsx
 msgctxt "9a9-ww"
 msgid "Title"
 msgstr "タイトル"
 
 #: src/brands/review-words.ts
-msgctxt "UdtpV7"
-msgid "Topic"
-msgstr "トピック"
-
-#: src/brands/review-words.ts
 msgctxt "JkLHGw"
 msgid "Website"
 msgstr "ウェブサイト"
+
+#. Whether a job is at the company's place, from home or both.
+#: src/brands/review-words.ts
+msgctxt "CRsjEl"
+msgid "On site or remote"
+msgstr "勤務形態"
 
 #: src/brands/review-words.ts
 msgctxt "fa5n3n"
@@ -313,15 +363,43 @@ msgid "Ideas in this lesson"
 msgstr "このレッスンのポイント"
 
 #: src/brands/review-words.ts
+#: src/company/job-sections.tsx
+msgctxt "xvKlMX"
+msgid "About the job"
+msgstr "職種について"
+
+#. [job-asks-company] Over what a company asks of whoever takes its job, read by the company.
+#: src/brands/review-words.ts
+msgctxt "jobAsksCompany"
+msgid "You ask for"
+msgstr "求める条件"
+
+#: src/brands/review-words.ts
 msgctxt "Do1Pfd"
 msgid "Chapters"
 msgstr "章"
 
+#. Over what a company says of itself, at the end of its job.
 #: src/brands/review-words.ts
+#: src/company/job-sections.tsx
+msgctxt "44aBGX"
+msgid "About the company"
+msgstr "企業について"
+
+#. Names a company's list of courses.
+#: src/brands/review-words.ts
+#: src/company/course-finder.tsx
+#: src/company/product-uses.tsx
 #: src/frame/learn-sidebar-learner.tsx
 msgctxt "R85gsW"
 msgid "Courses"
 msgstr "コース"
+
+#: src/brands/review-words.ts
+#: src/company/job-sections.tsx
+msgctxt "ZvzB0J"
+msgid "What you’ll do"
+msgstr "仕事内容"
 
 #. [language-list] The languages a company's page is in.
 #: src/brands/review-words.ts
@@ -334,11 +412,51 @@ msgctxt "iqLF8D"
 msgid "Lessons"
 msgstr "レッスン"
 
+#. In a change to a company's page: its pages on social networks.
+#: src/brands/review-words.ts
+msgctxt "lNx5yt"
+msgid "Social links"
+msgstr "SNSリンク"
+
+#. Over what a company gives whoever takes its job, read by the company.
+#: src/brands/review-words.ts
+msgctxt "yno5EH"
+msgid "What they get"
+msgstr "待遇"
+
+#. Over what helps to get a job and isn't required.
+#: src/brands/review-words.ts
+#: src/company/job-sections.tsx
+msgctxt "rJ4fmQ"
+msgid "Nice to have"
+msgstr "歓迎条件"
+
 #: src/brands/review-words.ts
 #: src/frame/company-links.tsx
 msgctxt "7NFfmz"
 msgid "Products"
 msgstr "製品"
+
+#. Over the steps a company takes to hire someone, in order.
+#: src/brands/review-words.ts
+#: src/company/job-sections.tsx
+msgctxt "b3hUio"
+msgid "How hiring works"
+msgstr "採用の流れ"
+
+#. In a change to a company's page: what its courses are grouped by.
+#. Names the row of topics a company's courses can be narrowed to.
+#: src/brands/review-words.ts
+#: src/company/course-topics.tsx
+msgctxt "kc79d3"
+msgid "Topics"
+msgstr "トピック"
+
+#. In a change to a product's page: the things people do with it, such as “Get paid on time”.
+#: src/brands/review-words.ts
+msgctxt "85shNN"
+msgid "What people do with it"
+msgstr "商品でできること"
 
 #: src/brands/review-words.ts
 msgctxt "ynVq6x"
@@ -473,7 +591,10 @@ msgctxt "KGzfLt"
 msgid "Removed"
 msgstr "削除"
 
+#. Somebody's own page about themselves.
 #: src/brands/review-words.ts
+#: src/components/account/user-dropdown-menu.tsx
+#: src/people/own/own-header.tsx
 msgctxt "Tgo-3c"
 msgid "Your page"
 msgstr "ページ"
@@ -503,6 +624,59 @@ msgctxt "pgShkF"
 msgid "Only your team"
 msgstr "チームのみ"
 
+#. [employment] A job for a freelancer.
+#: src/brands/review-words.ts
+#: src/company/job-facts.tsx
+msgctxt "nV7Cv-"
+msgid "Contract"
+msgstr "業務委託"
+
+#. [employment] A job's hours.
+#: src/brands/review-words.ts
+#: src/company/job-facts.tsx
+msgctxt "Lxd1L6"
+msgid "Full time"
+msgstr "フルタイム"
+
+#. [employment] A kind of job.
+#: src/brands/review-words.ts
+#: src/company/job-facts.tsx
+msgctxt "RRu1ll"
+msgid "Internship"
+msgstr "インターンシップ"
+
+#. [employment] A job's hours.
+#: src/brands/review-words.ts
+#: src/company/job-facts.tsx
+msgctxt "7TBrAO"
+msgid "Part time"
+msgstr "パートタイム"
+
+#. [employment] A job that ends.
+#: src/brands/review-words.ts
+#: src/company/job-facts.tsx
+msgctxt "ahBCor"
+msgid "Temporary"
+msgstr "有期雇用"
+
+#: src/brands/review-words.ts
+msgctxt "b11WUZ"
+msgid "Hour"
+msgstr "時間"
+
+#. The empty choice in a list of the year's months.
+#: src/brands/review-words.ts
+#: src/people/own/month-select.tsx
+msgctxt "TBovrx"
+msgid "Month"
+msgstr "月"
+
+#: src/brands/review-words.ts
+#: src/people/own/date-field.tsx
+msgctxt "IFo1oo"
+msgid "Year"
+msgstr "年"
+
 #: src/brands/review-words.ts
 msgctxt "Fv1ZSz"
 msgid "Closed"
@@ -523,6 +697,27 @@ msgstr "働き方"
 msgctxt "ohq57F"
 msgid "Help with your products"
 msgstr "製品についてのサポート"
+
+#. [work-mode] Some days at home.
+#: src/brands/review-words.ts
+#: src/company/job-facts.tsx
+msgctxt "P9wcwt"
+msgid "Hybrid"
+msgstr "ハイブリッド"
+
+#. [work-mode] At the company's place.
+#: src/brands/review-words.ts
+#: src/company/job-facts.tsx
+msgctxt "bC-TWQ"
+msgid "On site"
+msgstr "出社"
+
+#. [work-mode] From home.
+#: src/brands/review-words.ts
+#: src/company/job-facts.tsx
+msgctxt "JJBzhX"
+msgid "Remote"
+msgstr "リモート"
 
 #: src/brands/review-words.ts
 msgctxt "FjohA5"
@@ -698,23 +893,30 @@ msgctxt "zWgbGg"
 msgid "Today"
 msgstr "今日"
 
-#. Over the numbered courses that teach one product to someone who has it. {product} is its name, like “Halden Pump”.
-#: src/company/academy-parts.tsx
-msgctxt "TJ_eKs"
-msgid "How to use {product}"
-msgstr "{product}の使い方"
+#: src/company/course-card.tsx
+#: src/company/job-sections.tsx
+#: src/people/use-skill-words.ts
+msgctxt "n7xPkB"
+msgid "{count, plural, one {# lesson} other {# lessons}}"
+msgstr "{count, plural, other {#レッスン}}"
 
-#. Names the links that jump to each group of courses on a company's page.
-#: src/company/academy-parts.tsx
-msgctxt "TM7OHi"
-msgid "On this page"
-msgstr "このページ"
+#. Under the field over a company's courses, when none of them is about what someone typed. The button beside the field makes a plan for it.
+#: src/company/course-finder.tsx
+msgctxt "HO9CY2"
+msgid "No course on this yet."
+msgstr "この内容のコースはまだありません。"
 
-#. Over the first courses for people who just got one of a company's products, one card for each.
-#: src/company/academy-parts.tsx
-msgctxt "_aBLH2"
-msgid "Get started"
-msgstr "はじめに"
+#. The first topic over a company's courses, for someone who just got its product: the courses that teach how to use it, in order.
+#: src/company/course-finder.tsx
+msgctxt "xmtnm9"
+msgid "Start here"
+msgstr "ここで始める"
+
+#: src/company/course-finder.tsx
+#: src/frame/learn-sidebar-links.tsx
+msgctxt "xmcVZ0"
+msgid "Search"
+msgstr "検索"
 
 #. [start-button] Starts a course from its page.
 #. [start-button] Button that starts a learning activity.
@@ -725,11 +927,44 @@ msgctxt "mOFG3K"
 msgid "Start"
 msgstr "始める"
 
-#. Over the place a job is in.
-#: src/company/job-client.tsx
-msgctxt "ujaB7H"
-msgid "Where"
-msgstr "志望校"
+#. [catalog-filter] The first in a row of topics over a company's courses: shows every course.
+#. [catalog-filter] A filter's first choice: interests of every kind.
+#: src/company/course-topics.tsx
+#: src/people/person-tab-content.tsx
+msgctxt "zQvVDJ"
+msgid "All"
+msgstr "すべて"
+
+#: src/company/course-topics.tsx
+msgctxt "jzFcrt"
+msgid "Scroll left"
+msgstr "左にスクロールする"
+
+#: src/company/course-topics.tsx
+msgctxt "-lsh8v"
+msgid "Scroll right"
+msgstr "右にスクロールする"
+
+#. In the empty field over a company's courses. What someone types there finds a course as they type, or is sent to have a plan made.
+#: src/company/finder-field.tsx
+msgctxt "uS3qEu"
+msgid "What do you want to do?"
+msgstr "何をしたいですか？"
+
+#: src/company/finder-field.tsx
+msgctxt "mibtMa"
+msgid "Add a file or link"
+msgstr "ファイルまたはリンクを追加"
+
+#: src/company/finder-field.tsx
+#: src/company/job-understood.tsx
+#: src/company/request-actions.tsx
+#: src/components/auth-gate.tsx
+#: src/lesson/guest-plan-start.tsx
+#: src/plan/plan-goal-start.tsx
+msgctxt "UTU-oM"
+msgid "Build my plan"
+msgstr "学習計画を作る"
 
 #. [job] The button that opens a company's own page to apply for a job.
 #: src/company/job-client.tsx
@@ -739,21 +974,33 @@ msgstr "応募する"
 
 #. The button on a company's job that makes a short plan to get ready for it.
 #: src/company/job-client.tsx
-msgctxt "7L8f4X"
-msgid "Prepare for it"
-msgstr "この仕事に向けて準備する"
+msgctxt "EFQqvm"
+msgid "Get ready"
+msgstr "準備する"
 
-#. Over the main things someone would do in a company's job.
-#: src/company/job-client.tsx
-msgctxt "x6gKF7"
-msgid "What you’d do"
-msgstr "仕事内容"
+#. What a job pays. {amounts} is money, one amount or from one to another.
+#: src/company/job-facts.tsx
+msgctxt "PlRdRn"
+msgid "{amounts} an hour"
+msgstr "{amounts}/時"
 
-#: src/company/job-plan.tsx
-#: src/company/start-academy-course.ts
-msgctxt "DLxv8Z"
-msgid "We couldn’t start your plan. Try again."
-msgstr "学習計画を開始できませんでした。もう一度お試しください。"
+#. What a job pays. {amounts} is money, one amount or from one to another.
+#: src/company/job-facts.tsx
+msgctxt "O4dKQ9"
+msgid "{amounts} a month"
+msgstr "{amounts}/月"
+
+#. What a job pays. {amounts} is money, one amount or from one to another.
+#: src/company/job-facts.tsx
+msgctxt "wAzSH0"
+msgid "{amounts} a year"
+msgstr "{amounts}/年"
+
+#. On a company's job shown in the reader's language: opens it as the company wrote it. {language} is a language's name.
+#: src/company/job-facts.tsx
+msgctxt "tTbhbJ"
+msgid "Posted in {language}"
+msgstr "原文（{language}）"
 
 #: src/company/job-plan.tsx
 #: src/components/course-start/course-start-failure.tsx
@@ -769,6 +1016,12 @@ msgstr "登録する"
 msgctxt "d82w2J"
 msgid "Create a free account"
 msgstr "無料アカウントを作成する"
+
+#: src/company/job-plan.tsx
+#: src/company/start-academy-course.ts
+msgctxt "DLxv8Z"
+msgid "We couldn’t start your plan. Try again."
+msgstr "学習計画を開始できませんでした。もう一度お試しください。"
 
 #. Under a company's job, when preparing for it takes the person's own subscription. Never name the plan: only the verb subscribe.
 #: src/company/job-plan.tsx
@@ -800,21 +1053,31 @@ msgctxt "Ee4XGh"
 msgid "See open jobs"
 msgstr "募集中の求人を見る"
 
+#. Over the main things a company's job asks someone to do or know.
+#: src/company/job-sections.tsx
+#: src/company/job-understood.tsx
+msgctxt "fmgx_f"
+msgid "They ask for"
+msgstr "求められること"
+
+#. Over what a company gives whoever takes its job: pay, vacation and so on.
+#: src/company/job-sections.tsx
+msgctxt "AVXjrv"
+msgid "What you get"
+msgstr "待遇"
+
+#. Beside a check: marks what a job asks for that the person learned on Zoonk.
+#: src/company/job-sections.tsx
+msgctxt "6-_dOC"
+msgid "Learned here"
+msgstr "ここで学習済み"
+
 #. The button beside “Build my plan”, for a person to correct what we understood of what they want.
 #: src/company/job-understood.tsx
 #: src/company/request-actions.tsx
 msgctxt "An59dM"
 msgid "Fix something"
 msgstr "内容を修正する"
-
-#: src/company/job-understood.tsx
-#: src/company/request-actions.tsx
-#: src/components/auth-gate.tsx
-#: src/lesson/guest-plan-start.tsx
-#: src/plan/plan-goal-start.tsx
-msgctxt "UTU-oM"
-msgid "Build my plan"
-msgstr "学習計画を作る"
 
 #. Title over what we understood from what a person wrote or sent to a company: their goal, what we saw in their file and the products that help.
 #: src/company/job-understood.tsx
@@ -830,16 +1093,12 @@ msgid "Job"
 msgstr "求人"
 
 #. Over the name of a company.
+#. The field for where a job is.
 #: src/company/job-understood.tsx
+#: src/people/own/use-role-words.ts
 msgctxt "9YazHG"
 msgid "Company"
 msgstr "企業"
-
-#. Over the main things a company's job asks someone to do or know.
-#: src/company/job-understood.tsx
-msgctxt "fmgx_f"
-msgid "They ask for"
-msgstr "求められること"
 
 #. Title when a company paid for as many lessons as it wanted to this month. {company} is its name and {date} the day it pays for lessons again, like “January 1”.
 #: src/company/lessons-back.tsx
@@ -847,21 +1106,82 @@ msgctxt "i5kB6Z"
 msgid "Lessons from {company} are back on {date}"
 msgstr "{company}のレッスンが{date}に再開します"
 
-#. When someone pressed one of the things a company suggests, and the company took it away meanwhile.
-#: src/company/problem-start.tsx
-msgctxt "L1B2he"
-msgid "This one isn’t here anymore. Pick another, or write your own."
-msgstr "これはもうありません。別のものを選ぶか、自分で入力してください。"
+#. Over the numbered courses that teach one product to someone who has it. {product} is its name, like “Halden Pump”.
+#: src/company/product-uses.tsx
+msgctxt "TJ_eKs"
+msgid "How to use {product}"
+msgstr "{product}の使い方"
 
-#: src/company/problem-start.tsx
-msgctxt "ojy0Aw"
-msgid "Your photo"
-msgstr "写真"
+#. Over the last courses on a product's page, after the ones for each thing people do with it.
+#: src/company/product-uses.tsx
+msgctxt "iteS1w"
+msgid "More courses"
+msgstr "ほかのコース"
 
-#: src/company/problem-start.tsx
-msgctxt "_n9ikB"
-msgid "Your file"
-msgstr "ファイル"
+#. On the page of a company that has no courses yet.
+#: src/company/profile-empties.tsx
+msgctxt "BDHWkf"
+msgid "No courses yet"
+msgstr "コースはまだありません"
+
+#: src/company/profile-empties.tsx
+msgctxt "gnWW4l"
+msgid "No jobs here yet"
+msgstr "求人はまだありません"
+
+#. Under “No jobs here yet”, on the page of a company or a product, which has a Follow button. {name} is its name.
+#: src/company/profile-empties.tsx
+msgctxt "NRW35v"
+msgid "Follow {name} to hear about the next one."
+msgstr "次の求人情報を受け取るには、{name}をフォローしてください。"
+
+#. On a product's page, when its maker hasn't released anything we know of.
+#: src/company/profile-empties.tsx
+msgctxt "T8WScR"
+msgid "Nothing new yet"
+msgstr "新着情報はまだありません"
+
+#. Under “Nothing new yet”, on the page of a product, which has a Follow button. {name} is its name.
+#: src/company/profile-empties.tsx
+msgctxt "aborcy"
+msgid "Follow {name} to hear what comes out next."
+msgstr "次の新着情報を受け取るには、{name}をフォローしてください。"
+
+#. On a company's page, when it hasn't added anything it makes.
+#: src/company/profile-empties.tsx
+msgctxt "txkmSX"
+msgid "No products yet"
+msgstr "商品はまだありません"
+
+#. Under “People at Acme show up once they add it to their page.”, to somebody who works there: opens the reader's own page.
+#: src/company/profile-empties.tsx
+msgctxt "oB8FgH"
+msgid "Add it to your page"
+msgstr "ページに追加"
+
+#. Where the people who work at a company will be, while there are none.
+#: src/company/profile-empties.tsx
+msgctxt "AX3juQ"
+msgid "Nobody here yet"
+msgstr "利用者はまだいません"
+
+#. Under “Nobody here yet”, on a product's page. {product} is its name, and “Interests” the part of somebody's page it goes in.
+#: src/company/profile-empties.tsx
+msgctxt "wRgfjf"
+msgid "People who use {product} show up once they add it to their page."
+msgstr "{product}をプロフィールに追加すると、利用者がここに表示されます。"
+
+#. Under “Nobody here yet”, on a company's page. {name} is the company's name.
+#: src/company/profile-empties.tsx
+msgctxt "IxOeC6"
+msgid "People at {name} show up once they prove they work here."
+msgstr "{name}で働いていることを確認すると、利用者がここに表示されます。"
+
+#. Under “Nobody here yet”, on the page of a company nobody runs yet.
+#: src/company/profile-empties.tsx
+msgctxt "dHiIW_"
+msgid "People at {name} show up once they add it to their page."
+msgstr "プロフィールに追加すると、{name}の利用者がここに表示されます。"
 
 #: src/company/request-actions.tsx
 msgctxt "-JBw-b"
@@ -921,6 +1241,27 @@ msgctxt "Ub1lE8"
 msgid "What should we change?"
 msgstr "どこを変更しますか？"
 
+#. When someone pressed one of the things a company suggests, and the company took it away meanwhile.
+#: src/company/use-problem-box.ts
+msgctxt "L1B2he"
+msgid "This one isn’t here anymore. Pick another, or write your own."
+msgstr "これはもうありません。別のものを選ぶか、自分で入力してください。"
+
+#. Over somebody's own photo for their page.
+#. A switch over what others see.
+#: src/company/use-problem-box.ts
+#: src/people/own/own-header.tsx
+#: src/people/own/photo-sheet.tsx
+#: src/people/own/what-people-see.tsx
+msgctxt "ojy0Aw"
+msgid "Your photo"
+msgstr "写真"
+
+#: src/company/use-problem-box.ts
+msgctxt "_n9ikB"
+msgid "Your file"
+msgstr "ファイル"
+
 #: src/components/account/account-dropdown-item.tsx
 #: src/components/auth-gate.tsx
 #: src/components/login-bar-link.tsx
@@ -944,7 +1285,7 @@ msgid "Search or ask…"
 msgstr "検索・質問…"
 
 #: src/components/account/user-avatar-menu.tsx
-#: src/frame/learn-sidebar-learner.tsx
+#: src/frame/learner-account-row.tsx
 msgctxt "6b2CRH"
 msgid "User menu"
 msgstr "ユーザーメニュー"
@@ -969,7 +1310,7 @@ msgid "Plus"
 msgstr "Plus"
 
 #: src/components/account/user-dropdown-menu.tsx
-#: src/frame/learn-sidebar-learner.tsx
+#: src/frame/learner-sections.tsx
 msgctxt "H3eDAS"
 msgid "Statistics"
 msgstr "統計"
@@ -995,6 +1336,7 @@ msgstr "アプリをダウンロード"
 
 #. [support] The help area for contacting Zoonk.
 #: src/components/account/user-dropdown-menu.tsx
+#: src/profile/product-header.tsx
 #: src/settings/settings-links.tsx
 msgctxt "SENRqu"
 msgid "Help"
@@ -1027,6 +1369,23 @@ msgstr "ログアウトしました"
 msgctxt "acWSVG"
 msgid "Log in to continue"
 msgstr "ログインして続ける"
+
+#: src/components/copy-button.tsx
+msgctxt "Hkv-rQ"
+msgid "Copy {what}"
+msgstr "{what}をコピーする"
+
+#: src/components/copy-button.tsx
+#: src/people/own/share-sheet.tsx
+msgctxt "4l6vz1"
+msgid "Copy"
+msgstr "コピー"
+
+#: src/components/copy-button.tsx
+#: src/people/own/share-sheet.tsx
+msgctxt "p556q3"
+msgid "Copied"
+msgstr "コピーしました"
 
 #: src/components/course-start/course-start-failure.tsx
 #: src/lesson/see-plan-press.tsx
@@ -1119,6 +1478,11 @@ msgctxt "publicFrame.sjzLbX"
 msgid "Accept"
 msgstr "同意する"
 
+#: src/components/use-load-failed.ts
+msgctxt "hjea_j"
+msgid "That didn’t load. Try again."
+msgstr "読み込めませんでした。もう一度試してください。"
+
 #: src/essay/answer-page.tsx
 msgctxt "1nJY2_"
 msgid "Your answer"
@@ -1130,7 +1494,7 @@ msgid "Writing practice"
 msgstr "文章を書く練習"
 
 #: src/exam/exam-page.tsx
-#: src/frame/learn-sidebar-learner.tsx
+#: src/frame/learner-sections.tsx
 #: src/mock/mock-chooser-page.tsx
 msgctxt "9HjIgh"
 msgid "Your exam"
@@ -1163,11 +1527,6 @@ msgid "Jobs"
 msgstr "採用情報"
 
 #: src/frame/company-links.tsx
-msgctxt "m_7Y4k"
-msgid "What’s new"
-msgstr "最新情報"
-
-#: src/frame/company-links.tsx
 msgctxt "hzSNj4"
 msgid "Dashboard"
 msgstr "ダッシュボード"
@@ -1197,64 +1556,9 @@ msgid "New goal"
 msgstr "新しい目標"
 
 #: src/frame/learn-sidebar-learner.tsx
-#: src/mistakes/mistakes-page.tsx
-msgctxt "g3GlDw"
-msgid "Mistakes notebook"
-msgstr "間違いノート"
-
-#: src/frame/learn-sidebar-learner.tsx
-#: src/mind-maps/mind-map-study-page.tsx
-msgctxt "Z9Sg5E"
-msgid "Mind maps"
-msgstr "マインドマップ"
-
-#: src/frame/learn-sidebar-learner.tsx
-#: src/mock/mock-page.tsx
-msgctxt "6ppMud"
-msgid "Mock exam"
-msgstr "模試"
-
-#: src/frame/learn-sidebar-learner.tsx
-#: src/speaking/speaking-page.tsx
-msgctxt "ONqlu6"
-msgid "Speaking"
-msgstr "スピーキング"
-
-#: src/frame/learn-sidebar-learner.tsx
-#: src/your-lessons/lessons-page.tsx
-msgctxt "cSY-ZN"
-msgid "Your lessons"
-msgstr "レッスン一覧"
-
-#: src/frame/learn-sidebar-learner.tsx
-msgctxt "UTFsoN"
-msgid "Study"
-msgstr "学習"
-
-#: src/frame/learn-sidebar-learner.tsx
 msgctxt "tKMlOc"
 msgid "Menu"
 msgstr "メニュー"
-
-#: src/frame/learn-sidebar-learner.tsx
-msgctxt "vj_mVz"
-msgid "{belt}, level {level}"
-msgstr "{belt}、レベル{level}"
-
-#: src/frame/learn-sidebar-learner.tsx
-msgctxt "bzSrZ6"
-msgid "Level {level}"
-msgstr "レベル{level}"
-
-#: src/frame/learn-sidebar-learner.tsx
-msgctxt "zF7Cth"
-msgid "Guest"
-msgstr "ゲスト"
-
-#: src/frame/learn-sidebar-links.tsx
-msgctxt "xmcVZ0"
-msgid "Search"
-msgstr "検索"
 
 #: src/frame/learn-sidebar-links.tsx
 msgctxt "G5YSJR"
@@ -1276,7 +1580,58 @@ msgctxt "1JgBls"
 msgid "Expand sidebar"
 msgstr "サイドバーを展開する"
 
+#: src/frame/learner-account-row.tsx
+msgctxt "vj_mVz"
+msgid "{belt}, level {level}"
+msgstr "{belt}、レベル{level}"
+
+#: src/frame/learner-account-row.tsx
+msgctxt "bzSrZ6"
+msgid "Level {level}"
+msgstr "レベル{level}"
+
+#: src/frame/learner-account-row.tsx
+msgctxt "zF7Cth"
+msgid "Guest"
+msgstr "ゲスト"
+
+#: src/frame/learner-sections.tsx
+#: src/mistakes/mistakes-page.tsx
+msgctxt "g3GlDw"
+msgid "Mistakes notebook"
+msgstr "間違いノート"
+
+#: src/frame/learner-sections.tsx
+#: src/mind-maps/mind-map-study-page.tsx
+msgctxt "Z9Sg5E"
+msgid "Mind maps"
+msgstr "マインドマップ"
+
+#: src/frame/learner-sections.tsx
+#: src/mock/mock-page.tsx
+msgctxt "6ppMud"
+msgid "Mock exam"
+msgstr "模試"
+
+#: src/frame/learner-sections.tsx
+#: src/speaking/speaking-page.tsx
+msgctxt "ONqlu6"
+msgid "Speaking"
+msgstr "スピーキング"
+
+#: src/frame/learner-sections.tsx
+#: src/your-lessons/lessons-page.tsx
+msgctxt "cSY-ZN"
+msgid "Your lessons"
+msgstr "レッスン一覧"
+
+#: src/frame/learner-sections.tsx
+msgctxt "UTFsoN"
+msgid "Study"
+msgstr "学習"
+
 #: src/frame/stats-pages.ts
+#: src/skill-test/own-skill-sheet.tsx
 msgctxt "y1Qr81"
 msgid "Level"
 msgstr "レベル"
@@ -1346,6 +1701,7 @@ msgstr "レッスン1を作成しています…"
 
 #: src/lesson/wait-lesson-player.tsx
 #: src/onboarding/course-start-screen.tsx
+#: src/people/own/username-step.tsx
 #: src/today/today-page.tsx
 #: src/today/today-setup.tsx
 #: src/today/unfinished-goal-link.tsx
@@ -1365,6 +1721,7 @@ msgid "Lesson skipped"
 msgstr "レッスンをスキップしました"
 
 #: src/lib/session/use-stop-taps.ts
+#: src/people/person-blocked.tsx
 msgctxt "JkS37H"
 msgid "Undo"
 msgstr "元に戻す"
@@ -1492,6 +1849,1130 @@ msgctxt "G4ZsrK"
 msgid "Start with your goal"
 msgstr "目標から始める"
 
+#: src/own-domain/domain-field.tsx
+msgctxt "ayl9xI"
+msgid "Use your own domain"
+msgstr "独自ドメインを使用する"
+
+#. Connects somebody's own web address.
+#: src/own-domain/domain-field.tsx
+msgctxt "-vVZ_G"
+msgid "Connect"
+msgstr "接続する"
+
+#. Stops using somebody's own web address.
+#: src/own-domain/domain-row.tsx
+msgctxt "qj1uhz"
+msgid "Disconnect"
+msgstr "接続を解除"
+
+#: src/own-domain/domain-row.tsx
+msgctxt "SzUdRd"
+msgid "Disconnect {hostname}"
+msgstr "{hostname}の接続を解除"
+
+#. {address} is the one their page always has, such as ana.zoonk.me.
+#: src/own-domain/domain-row.tsx
+msgctxt "5RjByw"
+msgid "Links to it stop working. Your page stays at {address}."
+msgstr "リンクは使えなくなります。ページは{address}のままです。"
+
+#: src/own-domain/domain-row.tsx
+msgctxt "6eX0Ms"
+msgid "Stop using this domain?"
+msgstr "このドメインの使用をやめますか？"
+
+#: src/own-domain/domain-row.tsx
+msgctxt "5vRdzM"
+msgid "We can’t find its DNS records anymore"
+msgstr "DNSレコードを確認できなくなりました"
+
+#: src/own-domain/domain-row.tsx
+msgctxt "y46LUG"
+msgid "Being disconnected"
+msgstr "接続を解除しています"
+
+#: src/own-domain/domain-steps.tsx
+msgctxt "8RplvC"
+msgid "We couldn’t load the next record. Come back in a few minutes."
+msgstr "次のレコードを読み込めませんでした。数分後にもう一度お試しください。"
+
+#: src/own-domain/domain-steps.tsx
+msgctxt "owdZS7"
+msgid "Your records are there. It opens in a few minutes."
+msgstr "レコードが見つかりました。数分後に開けるようになります。"
+
+#: src/own-domain/domain-steps.tsx
+msgctxt "_ia19C"
+msgid "Add this where you manage {domain}"
+msgstr "{domain}を管理している場所に追加"
+
+#: src/own-domain/domain-steps.tsx
+msgctxt "wQ6R2U"
+msgid "Another page already uses this address."
+msgstr "このアドレスはすでに別のページで使われています。"
+
+#: src/own-domain/domain-steps.tsx
+msgctxt "ZsyLbG"
+msgid "We can’t see it yet. It can take an hour to show."
+msgstr "まだ確認できません。表示されるまで1時間ほどかかることがあります。"
+
+#. Looks for the DNS record somebody added.
+#: src/own-domain/domain-steps.tsx
+msgctxt "bXsKZ1"
+msgid "Check now"
+msgstr "今すぐ確認"
+
+#. A DNS record's type, such as CNAME.
+#: src/own-domain/record-card.tsx
+msgctxt "-U6ozc"
+msgid "Type"
+msgstr "種類"
+
+#. A DNS record's value.
+#: src/own-domain/record-card.tsx
+msgctxt "GufXy5"
+msgid "Value"
+msgstr "値"
+
+#. Asked before somebody blocks {name}.
+#: src/people/block-dialog.tsx
+msgctxt "GMmP4g"
+msgid "Block {name}?"
+msgstr "{name}をブロックしますか？"
+
+#. What blocking somebody does. They aren't told.
+#: src/people/block-dialog.tsx
+msgctxt "tSW6WT"
+msgid "You won’t see each other on Zoonk. We don’t tell them."
+msgstr "Zoonkでお互いのページが表示されなくなります。相手には知らせません。"
+
+#. Keeps the reader and somebody else from seeing each other.
+#: src/people/block-dialog.tsx
+#: src/people/person-menu-open.tsx
+msgctxt "Up5U7K"
+msgid "Block"
+msgstr "ブロック"
+
+#. Lets the reader and somebody they blocked see each other again.
+#: src/people/blocked-people-section.tsx
+msgctxt "DWm9JM"
+msgid "Unblock {name}"
+msgstr "{name}のブロックを解除"
+
+#. Lets the reader and somebody they blocked see each other again. A button.
+#: src/people/blocked-people-section.tsx
+msgctxt "nDejmx"
+msgid "Unblock"
+msgstr "ブロックを解除"
+
+#. Over the people the reader blocked, in Settings, Privacy.
+#: src/people/blocked-people-section.tsx
+msgctxt "aQIYnF"
+msgid "Blocked people"
+msgstr "ブロックした人"
+
+#. The newest thing about somebody the person follows: a test they passed. {skill} is what it was on.
+#: src/people/followed-person-card.tsx
+msgctxt "KqokXw"
+msgid "Passed the {skill} test"
+msgstr "{skill}のテストに合格"
+
+#. Under somebody's work or skill: starts a plan to learn to do the same. A button.
+#: src/people/learn-this.tsx
+msgctxt "mEmPw-"
+msgid "Learn this"
+msgstr "これを学ぶ"
+
+#. On a company's job, over the people who have that job there now.
+#: src/people/opening-people.tsx
+msgctxt "5YFs0H"
+msgid "People who do it"
+msgstr "この職種で働く人"
+
+#. A switch: whether others see this on somebody's page.
+#: src/people/own/add-interest-sheet.tsx
+#: src/people/own/details-sheet.tsx
+#: src/people/own/interest-sheet.tsx
+#: src/people/own/own-list.tsx
+#: src/people/own/photo-sheet.tsx
+#: src/people/own/shown-row.tsx
+msgctxt "fVnpDM"
+msgid "On your page"
+msgstr "ページに掲載中"
+
+#. Over things somebody told Zoonk about themselves, which they can add to their page.
+#: src/people/own/add-interest-sheet.tsx
+msgctxt "dXRodb"
+msgid "From what you told Zoonk"
+msgstr "Zoonkに教えたこと"
+
+#. Beside something on one's own page that nobody else can see.
+#: src/people/own/add-interest-sheet.tsx
+#: src/people/own/own-header.tsx
+#: src/people/own/own-project.tsx
+msgctxt "ShnU8G"
+msgid "Only you see this"
+msgstr "非公開"
+
+#. Adds something somebody likes to their page.
+#: src/people/own/add-interest-sheet.tsx
+#: src/people/own/own-interests.tsx
+msgctxt "fLdtNG"
+msgid "Add an interest"
+msgstr "興味・関心を追加"
+
+#. Takes the school's link off a person's education and keeps the name they entered.
+#: src/people/own/company-field.tsx
+msgctxt "p29CGg"
+msgid "Not this school"
+msgstr "この学校ではない"
+
+#. Takes the company's link off a job and keeps the name the person entered.
+#: src/people/own/company-field.tsx
+msgctxt "9tKkHK"
+msgid "Not this company"
+msgstr "この企業ではない"
+
+#. Beside a CV that's being read, once its file's name isn't known.
+#: src/people/own/cv-reading.tsx
+msgctxt "mqrshO"
+msgid "Your CV"
+msgstr "履歴書"
+
+#. Fills somebody's page from their CV. A button.
+#: src/people/own/cv-sheet.tsx
+#: src/people/own/own-menu-open.tsx
+#: src/people/own/own-profile.tsx
+msgctxt "WrXqn8"
+msgid "Add your CV"
+msgstr "履歴書を追加"
+
+#. Opens the files on the device.
+#: src/people/own/cv-sheet.tsx
+msgctxt "h_ftND"
+msgid "Choose a file"
+msgstr "ファイルを選ぶ"
+
+#. Under “Choose a file”: which files fill somebody's page. LinkedIn is the site.
+#: src/people/own/cv-sheet.tsx
+msgctxt "x_N2Xf"
+msgid "Your CV, or your LinkedIn page saved as a PDF"
+msgstr "履歴書、またはPDFで保存したLinkedInページ"
+
+#. Takes one web address off somebody's page. {name} is the address.
+#: src/people/own/details-sheet.tsx
+msgctxt "T0e6Lh"
+msgid "Remove {name}"
+msgstr "{name}を取り除く"
+
+#. Over somebody's other web addresses.
+#: src/people/own/details-sheet.tsx
+#: src/people/own/what-people-see.tsx
+msgctxt "qCcwo3"
+msgid "Links"
+msgstr "リンク"
+
+#: src/people/own/details-sheet.tsx
+#: src/people/own/typed-interest.tsx
+msgctxt "2_2yg-"
+msgid "Add"
+msgstr "追加"
+
+#. Opens the settings where somebody changes both.
+#: src/people/own/details-sheet.tsx
+#: src/people/own/own-menu-open.tsx
+msgctxt "Xpyb1b"
+msgid "Name and username"
+msgstr "名前とユーザー名"
+
+#. Over what's at the top of one's own page.
+#: src/people/own/details-sheet.tsx
+msgctxt "X9-yui"
+msgid "Edit your page"
+msgstr "ページを編集"
+
+#. Opens the pictures on the device.
+#: src/people/own/details-sheet.tsx
+#: src/people/own/photo-sheet.tsx
+msgctxt "I-JbXe"
+msgid "Choose a photo"
+msgstr "写真を選ぶ"
+
+#. Changes one's own photo.
+#: src/people/own/details-sheet.tsx
+msgctxt "xLs7Jb"
+msgid "Change photo"
+msgstr "写真を変更"
+
+#. The field for what somebody says about themselves.
+#: src/people/own/details-sheet.tsx
+msgctxt "KAfWsI"
+msgid "A line about you"
+msgstr "自己紹介"
+
+#. The field for somebody's city.
+#. A switch over what others see.
+#: src/people/own/details-sheet.tsx
+#: src/people/own/what-people-see.tsx
+msgctxt "h4cg3V"
+msgid "Where you live"
+msgstr "住んでいる国"
+
+#. In the empty field for somebody's city.
+#: src/people/own/details-sheet.tsx
+msgctxt "s3gfjg"
+msgid "City, country"
+msgstr "市区町村、国"
+
+#. The field for how people reach somebody, from the button on their own site.
+#: src/people/own/details-sheet.tsx
+#: src/people/own/what-people-see.tsx
+msgctxt "zFegDD"
+msgid "Contact"
+msgstr "連絡先"
+
+#. In the empty field for how people reach somebody.
+#: src/people/own/details-sheet.tsx
+msgctxt "USttKt"
+msgid "Email or web address"
+msgstr "メールアドレスまたはウェブアドレス"
+
+#. [page-content] Takes something off somebody's own page.
+#: src/people/own/edit-sheet.tsx
+#: src/people/own/photo-sheet.tsx
+msgctxt "removePageContent"
+msgid "Remove"
+msgstr "削除"
+
+#: src/people/own/edit-sheet.tsx
+msgctxt "jvo0vs"
+msgid "Save"
+msgstr "保存"
+
+#. Over the fields of something somebody likes, on their own page.
+#: src/people/own/interest-sheet.tsx
+msgctxt "tQaVgD"
+msgid "Edit interest"
+msgstr "興味を編集"
+
+#. The field for who wrote, made or sings something somebody likes.
+#: src/people/own/interest-sheet.tsx
+msgctxt "iSbzVe"
+msgid "Who it’s by"
+msgstr "作者・アーティスト"
+
+#. A switch: whether the page of a product somebody uses names them there. {product} is the product.
+#: src/people/own/interest-sheet.tsx
+msgctxt "1ElZiD"
+msgid "On {product}’s page"
+msgstr "{product}のページに表示"
+
+#. Over a list somebody puts in the order they want.
+#: src/people/own/order-sheet.tsx
+#: src/people/own/own-menu-open.tsx
+msgctxt "EWFB2Q"
+msgid "Change the order"
+msgstr "順序を変更"
+
+#. Over the fields of a job somebody has or had, on their own page.
+#: src/people/own/own-experience.tsx
+#: src/people/own/use-role-words.ts
+msgctxt "ljLu0h"
+msgid "Add your work"
+msgstr "職歴を追加"
+
+#. Over the fields of a school or course, on one's own page.
+#: src/people/own/own-experience.tsx
+#: src/people/own/use-role-words.ts
+msgctxt "Tr1V9V"
+msgid "Add a school"
+msgstr "学校を追加"
+
+#. On one's own page, under the jobs and schools that are there.
+#: src/people/own/own-experience.tsx
+msgctxt "6DKanM"
+msgid "Add a job or school"
+msgstr "職歴または学歴を追加"
+
+#. Beside the address of somebody's page: opens where they get one of their own, such as yourname.com.
+#: src/people/own/own-header.tsx
+msgctxt "viphxH"
+msgid "Get your own address"
+msgstr "ページのアドレスを取得"
+
+#: src/people/own/own-header.tsx
+msgctxt "vpxZRA"
+msgid "With a subscription"
+msgstr "サブスクリプションに登録すると"
+
+#. On one's own page, in the place of a line they haven't written yet.
+#: src/people/own/own-header.tsx
+msgctxt "aRVbYX"
+msgid "Add a line about you"
+msgstr "ひとことを追加"
+
+#. Opens, and is over, everything on somebody's own public page.
+#: src/people/own/own-menu-open.tsx
+#: src/people/own/publish-sheet.tsx
+msgctxt "lfhu6B"
+msgid "What people see"
+msgstr "公開ページで見える内容"
+
+#. Takes somebody's own page back from others.
+#: src/people/own/own-menu-open.tsx
+#: src/people/own/unpublish-dialog.tsx
+msgctxt "hIbP7A"
+msgid "Make it private"
+msgstr "非公開にする"
+
+#. When somebody's page already holds as many things as it can.
+#: src/people/own/own-page-context.tsx
+msgctxt "5mbg5_"
+msgid "Your page is full. Remove something first."
+msgstr "ページがいっぱいです。先に何か削除してください。"
+
+#. When somebody changed their public page too many times today.
+#: src/people/own/own-page-context.tsx
+#: src/people/own/use-picture-outcome.ts
+msgctxt "lpJH5Z"
+msgid "That’s a lot of changes for one day. Try again tomorrow."
+msgstr "今日は変更が多すぎます。明日もう一度お試しください。"
+
+#. When words somebody wrote for their public page break the rules, such as an insult.
+#: src/people/own/own-page-context.tsx
+msgctxt "RdcLnI"
+msgid "Those words can’t go on a public page. Try different ones."
+msgstr "その言葉は公開ページに載せられません。別の言葉を試してください。"
+
+#. Makes somebody's own page public. A button.
+#: src/people/own/own-profile.tsx
+#: src/people/own/publish-sheet.tsx
+msgctxt "syEQFE"
+msgid "Publish"
+msgstr "公開する"
+
+#. Over somebody's own page while they hold a file over it.
+#: src/people/own/own-profile.tsx
+msgctxt "xO3Qii"
+msgid "Drop your CV here"
+msgstr "ここに履歴書をドロップ"
+
+#: src/people/own/own-profile.tsx
+#: src/people/own/own-project.tsx
+msgctxt "wEQDC6"
+msgid "Edit"
+msgstr "編集"
+
+#: src/people/own/own-profile.tsx
+#: src/people/own/share-sheet.tsx
+#: src/people/person-menu-open.tsx
+msgctxt "OKhRC6"
+msgid "Share"
+msgstr "共有する"
+
+#. Adds something somebody made to their page.
+#: src/people/own/own-projects.tsx
+#: src/people/own/project-sheet.tsx
+msgctxt "kJVA4l"
+msgid "Add a project"
+msgstr "プロジェクトを追加"
+
+#. Adds something somebody can do.
+#: src/people/own/own-skills.tsx
+#: src/people/own/skill-sheets.tsx
+msgctxt "cs_WX-"
+msgid "Add a skill"
+msgstr "スキルを追加"
+
+#. Chooses another picture.
+#: src/people/own/photo-sheet.tsx
+#: src/people/own/project-picture-field.tsx
+msgctxt "BY343C"
+msgid "Change"
+msgstr "変更"
+
+#. The choice for something somebody made on their own, not at a job.
+#: src/people/own/project-fields.tsx
+msgctxt "5Exud6"
+msgid "On my own"
+msgstr "個人で"
+
+#. One of somebody's jobs in a list to choose from.
+#: src/people/own/project-fields.tsx
+#: src/people/own/skill-sheets.tsx
+msgctxt "rOaPMv"
+msgid "{title}, {place}"
+msgstr "{title}、{place}"
+
+#. The field for what a project was, in one sentence.
+#: src/people/own/project-fields.tsx
+msgctxt "2zOwGP"
+msgid "In one line"
+msgstr "一言で"
+
+#. The field for the whole story of a project.
+#. The field for one line about what somebody studied.
+#: src/people/own/project-fields.tsx
+#: src/people/own/use-role-words.ts
+msgctxt "Xzo5uj"
+msgid "More about it"
+msgstr "詳しく"
+
+#. The field for a project's web address.
+#: src/people/own/project-fields.tsx
+msgctxt "JBWS0c"
+msgid "Link"
+msgstr "リンク"
+
+#. The field for which of their jobs somebody made something at.
+#: src/people/own/project-fields.tsx
+msgctxt "vp3G_f"
+msgid "Made at"
+msgstr "制作した職場"
+
+#. Over the skills somebody used in a project of theirs.
+#: src/people/own/project-fields.tsx
+#: src/people/project-page.tsx
+msgctxt "qFHvF9"
+msgid "Skills in it"
+msgstr "活用したスキル"
+
+#. Chooses a picture of something somebody made.
+#: src/people/own/project-picture-field.tsx
+msgctxt "x7-IxE"
+msgid "Add a picture"
+msgstr "画像を追加"
+
+#. Over the fields of something somebody made.
+#: src/people/own/project-sheet.tsx
+msgctxt "qwCflo"
+msgid "Edit project"
+msgstr "プロジェクトを編集"
+
+#. To somebody under 18 who tried to make their page public.
+#: src/people/own/publish-age.tsx
+msgctxt "n2hlIm"
+msgid "Just for you, for now"
+msgstr "今は自分だけに表示されています"
+
+#. To somebody under 18 who tried to make their page public. The day is drawn beside it.
+#: src/people/own/publish-age.tsx
+msgctxt "sdj_yX"
+msgid "Public pages are for people 18 and over. You can publish yours from this day."
+msgstr "公開プロフィールを利用できるのは18歳以上です。この日からプロフィールを公開できます。"
+
+#. Under the day somebody can publish their page from: it opens a message that says they gave the wrong year of birth.
+#: src/people/own/publish-age.tsx
+msgctxt "OG95yJ"
+msgid "Wrong year?"
+msgstr "生まれた年が違いますか？"
+
+#: src/people/own/publish-age.tsx
+msgctxt "NYTGIb"
+msgid "Got it"
+msgstr "OK"
+
+#. Asked once before somebody's page is public, to know they're 18.
+#: src/people/own/publish-age.tsx
+msgctxt "draYBV"
+msgid "What month were you born?"
+msgstr "何月生まれですか？"
+
+#. Asked once before somebody's page is public, to know they're 18.
+#: src/people/own/publish-age.tsx
+msgctxt "wqPXuM"
+msgid "What year were you born?"
+msgstr "何年生まれですか？"
+
+#. Under the question for somebody's birth year: nobody sees the answer.
+#: src/people/own/publish-age.tsx
+msgctxt "DyZbLk"
+msgid "Never shown"
+msgstr "表示されません"
+
+#. In the empty field for a year: four letters that stand for its digits.
+#: src/people/own/publish-age.tsx
+msgctxt "tmu18x"
+msgid "YYYY"
+msgstr "YYYY"
+
+#. Over the button that makes somebody's page public, after a press that failed.
+#: src/people/own/publish-sheet.tsx
+msgctxt "t0dPP2"
+msgid "Your page is still private. Try again."
+msgstr "ページはまだ非公開です。もう一度お試しください。"
+
+#. Over everything on somebody's page, before it's public.
+#: src/people/own/publish-sheet.tsx
+msgctxt "OW1ysV"
+msgid "What people will see"
+msgstr "公開される内容"
+
+#. Under words somebody wrote for their public page, such as an insult, that break the rules.
+#: src/people/own/refused-note.tsx
+msgctxt "4nN9co"
+msgid "These words can’t go on a public page."
+msgstr "この内容は公開ページに掲載できません。"
+
+#. On one's own page, after Zoonk hid it from others for breaking a rule.
+#: src/people/own/removed-page.tsx
+msgctxt "h9NFMQ"
+msgid "We took your page down"
+msgstr "ページを非公開にしました"
+
+#. Why Zoonk took somebody's page down.
+#: src/people/own/removed-page.tsx
+msgctxt "ClUs3q"
+msgid "It looks like it’s about someone else."
+msgstr "本人以外の人について書かれているようです。"
+
+#. Why Zoonk took somebody's page down.
+#: src/people/own/removed-page.tsx
+msgctxt "Z_RW1B"
+msgid "Something on it is offensive."
+msgstr "不適切な内容が含まれています。"
+
+#. Why Zoonk took somebody's page down.
+#: src/people/own/removed-page.tsx
+msgctxt "qIlkbM"
+msgid "It looks like spam."
+msgstr "スパムのようです。"
+
+#. Why Zoonk took somebody's page down. <rules></rules> links to what a page can't have.
+#: src/people/own/removed-page.tsx
+msgctxt "2Orvlc"
+msgid "Something on it breaks <rules>our rules</rules>."
+msgstr "ページに<rules>ルール</rules>違反の内容があります。"
+
+#. After somebody asks Zoonk to look again at a page it took down.
+#: src/people/own/removed-page.tsx
+msgctxt "GZFrRg"
+msgid "Thanks. We’ll look at it again."
+msgstr "ありがとうございます。もう一度確認します。"
+
+#. In the place of a button somebody pressed to ask for another look.
+#: src/people/own/removed-page.tsx
+msgctxt "H2IP9u"
+msgid "Asked for a review"
+msgstr "再審査を依頼済み"
+
+#. Asks Zoonk to look again at a page it took down. A button.
+#: src/people/own/removed-page.tsx
+msgctxt "SQsxV5"
+msgid "Ask for a review"
+msgstr "再審査を依頼する"
+
+#. Under a work email that isn't at the company's own domain.
+#: src/people/own/role-proof.tsx
+msgctxt "vSHSLB"
+msgid "Use your own address at {domain}."
+msgstr "{domain}の自分のメールアドレスを使ってください。"
+
+#: src/people/own/role-proof.tsx
+msgctxt "pmnIjP"
+msgid "That code expired. Send a new one."
+msgstr "コードの有効期限が切れました。新しいコードを送信してください。"
+
+#. When somebody asked for too many emailed codes today.
+#: src/people/own/role-proof.tsx
+msgctxt "GDOCcD"
+msgid "That’s a lot of codes for one day. Try again tomorrow."
+msgstr "今日はコードのリクエストが多すぎます。明日もう一度お試しください。"
+
+#: src/people/own/role-proof.tsx
+msgctxt "5ZwYlU"
+msgid "That code isn’t right."
+msgstr "コードが正しくありません。"
+
+#. Over the field for a work email: once it's proved, they're among the people on {company}'s page.
+#: src/people/own/role-proof.tsx
+msgctxt "ZdogJh"
+msgid "Appear on {company}’s page"
+msgstr "{company}のページに表示"
+
+#: src/people/own/role-proof.tsx
+msgctxt "zTpKYz"
+msgid "Enter the code we sent to {email}"
+msgstr "{email}に送信したコードを入力"
+
+#: src/people/own/role-proof.tsx
+msgctxt "h2vipu"
+msgid "Code"
+msgstr "コード"
+
+#. Under the title over the field for somebody's work email.
+#: src/people/own/role-proof.tsx
+msgctxt "zzplqH"
+msgid "We’ll email a code to your work address."
+msgstr "仕事用メールアドレスにコードを送信します。"
+
+#: src/people/own/role-proof.tsx
+msgctxt "MTwUmz"
+msgid "Send code"
+msgstr "コードを送信"
+
+#: src/people/own/role-proof.tsx
+msgctxt "oxxGx5"
+msgid "Use another address"
+msgstr "別のメールアドレスを使う"
+
+#. In a job's fields: they showed they work there with an address there.
+#: src/people/own/role-proof.tsx
+msgctxt "0aWOI2"
+msgid "Proved with your work email"
+msgstr "仕事用メールで確認済み"
+
+#. What the blue check beside somebody's job means. {company} is where they worked.
+#: src/people/own/role-proof.tsx
+#: src/people/use-role-words.ts
+msgctxt "jDDdzJ"
+msgid "Confirmed by {company}"
+msgstr "{company}による確認済み"
+
+#. One of two kinds of thing to add: somewhere they worked.
+#: src/people/own/role-sheet.tsx
+msgctxt "GcPFLS"
+msgid "Work"
+msgstr "職歴"
+
+#. One of two kinds of thing to add: somewhere they studied.
+#. The field for where somebody studied.
+#: src/people/own/role-sheet.tsx
+#: src/people/own/use-role-words.ts
+msgctxt "c9n6Sh"
+msgid "School"
+msgstr "学校"
+
+#. When a job or a course started.
+#: src/people/own/role-sheet.tsx
+msgctxt "n5QvJy"
+msgid "Start date"
+msgstr "開始日"
+
+#. In the place of a job's end, while somebody still has it.
+#: src/people/own/role-sheet.tsx
+msgctxt "tgvES0"
+msgid "Now"
+msgstr "現在"
+
+#. When a job or a course ended.
+#: src/people/own/role-sheet.tsx
+msgctxt "Humfno"
+msgid "End date"
+msgstr "終了日"
+
+#. Under the dates of a job, when its end is earlier than its start.
+#: src/people/own/role-sheet.tsx
+msgctxt "s8D9E7"
+msgid "This ends before it starts."
+msgstr "終了日が開始日より前です。"
+
+#. Read by screen readers for a code that opens an address when scanned.
+#: src/people/own/share-sheet.tsx
+msgctxt "BbiBVX"
+msgid "Code for {address}"
+msgstr "{address}を開くコード"
+
+#. The field for a skill.
+#: src/people/own/skill-sheets.tsx
+msgctxt "rTFm2h"
+msgid "What you can do"
+msgstr "できること"
+
+#. Over the fields of something somebody can do.
+#: src/people/own/skill-sheets.tsx
+#: src/skill-test/own-skill-sheet.tsx
+msgctxt "xsrj8z"
+msgid "Edit skill"
+msgstr "スキルを編集"
+
+#. In the empty field for something somebody does for fun.
+#: src/people/own/typed-interest.tsx
+msgctxt "ujwUYm"
+msgid "A sport or a hobby"
+msgstr "スポーツや趣味"
+
+#. In the empty field for something somebody listens to.
+#: src/people/own/typed-interest.tsx
+msgctxt "kOU9Ee"
+msgid "An artist or a podcast"
+msgstr "アーティストやポッドキャスト"
+
+#. In the empty field for something somebody plays.
+#: src/people/own/typed-interest.tsx
+msgctxt "dtiG6N"
+msgid "A game or an instrument"
+msgstr "ゲームや楽器"
+
+#. In the empty field for something somebody reads.
+#: src/people/own/typed-interest.tsx
+msgctxt "GWPG04"
+msgid "A book or a writer"
+msgstr "本や作家"
+
+#. In the empty field for something somebody uses.
+#: src/people/own/typed-interest.tsx
+msgctxt "KKjD9f"
+msgid "An app or a tool"
+msgstr "アプリやツール"
+
+#. In the empty field for something somebody watches.
+#: src/people/own/typed-interest.tsx
+msgctxt "7IKSTq"
+msgid "A show or a film"
+msgstr "番組や映画"
+
+#. Asked before somebody takes their own page back from others.
+#: src/people/own/unpublish-dialog.tsx
+msgctxt "716lLy"
+msgid "Make your page private?"
+msgstr "ページを非公開にしますか？"
+
+#. What happens when somebody takes their own page back from others.
+#: src/people/own/unpublish-dialog.tsx
+msgctxt "KORJ09"
+msgid "Nobody else will see it. Everything on it stays here for you."
+msgstr "ほかの人には見えなくなります。ページの内容はすべてここに残ります。"
+
+#. When a file somebody gave as their CV had no job, school or skill in it.
+#: src/people/own/use-cv-import.ts
+msgctxt "auYlZI"
+msgid "We couldn’t find your jobs in that file. Try another one, or add them here."
+msgstr "そのファイルから職歴を見つけられませんでした。別のファイルを試すか、ここで追加してください。"
+
+#. When something went wrong while reading the CV somebody gave. “Here” is their own page.
+#: src/people/own/use-cv-import.ts
+msgctxt "vZFGmM"
+msgid "We couldn’t read your CV. Try again, or add your jobs here."
+msgstr "職務経歴書を読み取れませんでした。もう一度お試しいただくか、ここに職歴を追加してください。"
+
+#. When somebody gave too many CVs to read today.
+#: src/people/own/use-cv-import.ts
+msgctxt "GpjBkm"
+msgid "That’s a lot of files for one day. Try again tomorrow."
+msgstr "今日はファイルが多すぎます。明日もう一度お試しください。"
+
+#. When a picture somebody chose for their public page breaks the rules.
+#: src/people/own/use-picture-outcome.ts
+msgctxt "AtLBJ6"
+msgid "That picture can’t go on a public page. Try another one."
+msgstr "その写真は公開ページに掲載できません。別の写真をお試しください。"
+
+#. When a file somebody chose as a picture isn't one we can open.
+#: src/people/own/use-picture-outcome.ts
+msgctxt "E-828k"
+msgid "We couldn’t open that file. Use a JPEG, PNG or WebP picture."
+msgstr "そのファイルを開けませんでした。JPEG、PNG、WebP形式の写真をお使いください。"
+
+#. A switch in a job's fields: the person still has it.
+#: src/people/own/use-role-words.ts
+msgctxt "a-5hfv"
+msgid "I work here now"
+msgstr "現在もここで働いている"
+
+#. Over the fields of a job, on one's own page.
+#: src/people/own/use-role-words.ts
+msgctxt "i_wj7z"
+msgid "Edit job"
+msgstr "職歴を編集"
+
+#. The field for a job's one line, on one's own page.
+#: src/people/own/use-role-words.ts
+msgctxt "cgZ1SZ"
+msgid "What you do there"
+msgstr "ここでしていること"
+
+#. The field for the one line of a job somebody left, on one's own page.
+#: src/people/own/use-role-words.ts
+msgctxt "SQ9Wfa"
+msgid "What you did there"
+msgstr "そこでの仕事内容"
+
+#. [own-job] The field for the title of a job somebody has or had.
+#: src/people/own/use-role-words.ts
+msgctxt "ownJobTitle"
+msgid "Job title"
+msgstr "役職"
+
+#. A switch in a school's fields: the person still studies there.
+#: src/people/own/use-role-words.ts
+msgctxt "bFIPof"
+msgid "I study here now"
+msgstr "現在もここで学んでいる"
+
+#. Over the fields of a school or course, on one's own page.
+#: src/people/own/use-role-words.ts
+msgctxt "AQ9i33"
+msgid "Edit school"
+msgstr "学歴を編集"
+
+#. The field for a course, a degree or a subject somebody studied.
+#: src/people/own/use-role-words.ts
+msgctxt "OjNboG"
+msgid "What you studied"
+msgstr "学んだ内容"
+
+#. A switch over what others see.
+#: src/people/own/use-seen-names.ts
+msgctxt "Oz3WOE"
+msgid "Your belt"
+msgstr "帯"
+
+#. Over the switch for whether search engines may list somebody's page.
+#: src/people/own/use-seen-names.ts
+msgctxt "9z0wY1"
+msgid "Who can find it"
+msgstr "検索で見つけられる人"
+
+#. A switch: whether Google and other search engines may list somebody's page.
+#: src/people/own/use-seen-names.ts
+msgctxt "a1xT35"
+msgid "On Google and other searches"
+msgstr "Googleなどの検索結果に表示"
+
+#. Over the switches for what shows at the top of somebody's page.
+#: src/people/own/use-seen-names.ts
+msgctxt "hthlBR"
+msgid "Beside your name"
+msgstr "名前の横"
+
+#: src/people/own/username-step.tsx
+msgctxt "R76cpj"
+msgid "{username} is already taken"
+msgstr "{username}はすでに使われています"
+
+#. To somebody with no username, before their page is public: its address needs one.
+#: src/people/own/username-step.tsx
+msgctxt "Erqvf0"
+msgid "Choose your address"
+msgstr "ページのアドレスを選ぶ"
+
+#. [profile-or-buddy-name] Label for the learner’s profile name.
+#: src/people/own/username-step.tsx
+msgctxt "HAlOn1"
+msgid "Name"
+msgstr "名前"
+
+#. Over the email people write to from somebody's own site. It opens where they change it.
+#: src/people/own/what-people-see.tsx
+msgctxt "DR-23P"
+msgid "Contact email"
+msgstr "連絡先メールアドレス"
+
+#. In the empty field that searches the people who work at a company.
+#: src/people/people-list.tsx
+msgctxt "KVAf3a"
+msgid "Name or job"
+msgstr "名前または職種"
+
+#. When nobody at a company has the name or the job somebody searched for.
+#: src/people/people-list.tsx
+msgctxt "9qlqHq"
+msgid "Nobody by that name or job."
+msgstr "該当する名前や職種の人はいません。"
+
+#: src/people/people-list.tsx
+msgctxt "aWpBzj"
+msgid "Show more"
+msgstr "もっと見る"
+
+#. A belt's color and the level reached on it, beside the belt itself: “Blue 8” is the eighth level of the blue belt.
+#: src/people/person-belt.tsx
+msgctxt "64x-Qy"
+msgid "{color, select, white {White {level}} yellow {Yellow {level}} orange {Orange {level}} green {Green {level}} blue {Blue {level}} purple {Purple {level}} brown {Brown {level}} red {Red {level}} gray {Gray {level}} black {Black {level}} other {{level}}}"
+msgstr "{color, select, white {白帯{level}} yellow {黄帯{level}} orange {オレンジ帯{level}} green {緑帯{level}} blue {青帯{level}} purple {紫帯{level}} brown {茶帯{level}} red {赤帯{level}} gray {グレー帯{level}} black {黒帯{level}} other {{level}}}"
+
+#. In the place of the page of somebody the reader blocked.
+#: src/people/person-blocked.tsx
+msgctxt "oohpkh"
+msgid "You blocked {name}"
+msgstr "{name}をブロックしました"
+
+#. [job-at-company] Under somebody's name: their job and where. “Application engineer at Harbor Machines”.
+#: src/people/person-headline.tsx
+msgctxt "CG-pY-"
+msgid "{title} at <place>{placeName}</place>"
+msgstr "<place>{placeName}</place>の{title}"
+
+#. A button, as on a social network: denounces somebody's page for breaking the rules.
+#: src/people/person-menu-open.tsx
+#: src/people/report-sheet.tsx
+msgctxt "x5Tz6M"
+msgid "Report"
+msgstr "通報"
+
+#. A tab on somebody's page: what they like to read, watch, listen to and do.
+#: src/people/person-tab-content.tsx
+#: src/people/use-person-tab-names.ts
+msgctxt "dDDm0f"
+msgid "Interests"
+msgstr "興味・関心"
+
+#. A reason to report somebody's page: it says it's another person's.
+#: src/people/report-sheet.tsx
+msgctxt "2W6yEg"
+msgid "Pretending to be someone"
+msgstr "なりすまし"
+
+#. A reason to report somebody's page.
+#: src/people/report-sheet.tsx
+msgctxt "gkFYji"
+msgid "Offensive"
+msgstr "不適切な内容"
+
+#. A reason to report somebody's page.
+#: src/people/report-sheet.tsx
+msgctxt "qm_eL5"
+msgid "Something else"
+msgstr "その他"
+
+#. A reason to report somebody's page.
+#: src/people/report-sheet.tsx
+msgctxt "LseLoM"
+msgid "Spam"
+msgstr "スパム"
+
+#. After somebody reports a page.
+#: src/people/report-sheet.tsx
+msgctxt "iTtrFj"
+msgid "Thanks. We’ll take a look."
+msgstr "ありがとうございます。確認します。"
+
+#. The title over the reasons to report a page. {name} is the person or their work.
+#: src/people/report-sheet.tsx
+msgctxt "I1FGLA"
+msgid "Report {name}"
+msgstr "{name}を報告"
+
+#. Read by screen readers over the reasons to report a page.
+#: src/people/report-sheet.tsx
+msgctxt "AkCxS_"
+msgid "Reason"
+msgstr "理由"
+
+#. The field where somebody says what's wrong with a page.
+#: src/people/report-sheet.tsx
+msgctxt "gOFd68"
+msgid "What’s wrong"
+msgstr "問題の内容"
+
+#. Under a skill somebody passed the test of. {date} is a whole date.
+#: src/people/skill-proof.tsx
+msgctxt "-efHnQ"
+msgid "Tested on {date}"
+msgstr "受験日：{date}"
+
+#. Under a number: how many questions somebody's test had.
+#: src/people/skill-proof.tsx
+msgctxt "kMa1fw"
+msgid "{count, plural, one {question} other {questions}}"
+msgstr "{count, plural, other {問題}}"
+
+#. Under a zero: nobody gets hints in a test.
+#: src/people/skill-proof.tsx
+msgctxt "4hLwZk"
+msgid "hints"
+msgstr "ヒント"
+
+#. Over what the test somebody passed, or the lessons they finished, covered.
+#: src/people/skill-proof.tsx
+msgctxt "4E5HkY"
+msgid "What it covered"
+msgstr "テストの範囲"
+
+#. Over the work and jobs a skill of somebody's went into. {name} is theirs.
+#: src/people/skill-sheet.tsx
+msgctxt "3-TVrd"
+msgid "Where {name} did it"
+msgstr "{name}が活かした場所"
+
+#. The goal somebody's plan starts from, in the learner's own voice. {skill} is what they want to learn.
+#: src/people/skill-sheet.tsx
+#: src/skill-test/own-skill-sheet.tsx
+#: src/skill-test/skill-test-client.tsx
+msgctxt "DWiuWa"
+msgid "Learn {skill}"
+msgstr "{skill}を学ぶ"
+
+#. [do-interest] A kind of interest: things somebody does.
+#: src/people/use-interest-names.ts
+msgctxt "interestKinds.0ceNqw"
+msgid "Do"
+msgstr "すること"
+
+#. [listen-interest] A kind of interest: music and podcasts.
+#: src/people/use-interest-names.ts
+msgctxt "interestKinds.zhvWvI"
+msgid "Listen"
+msgstr "聴く"
+
+#. [play-interest] A kind of interest: games, sports and instruments.
+#: src/people/use-interest-names.ts
+msgctxt "interestKinds.J3ca41"
+msgid "Play"
+msgstr "遊ぶ"
+
+#. [read-interest] A kind of interest: books.
+#: src/people/use-interest-names.ts
+msgctxt "interestKinds.filwqD"
+msgid "Read"
+msgstr "読む"
+
+#. [use-interest] A kind of interest: tools and products somebody uses.
+#: src/people/use-interest-names.ts
+msgctxt "interestKinds.yqpcOa"
+msgid "Use"
+msgstr "使う"
+
+#. [watch-interest] A kind of interest: films and shows.
+#: src/people/use-interest-names.ts
+msgctxt "interestKinds.aaiLWk"
+msgid "Watch"
+msgstr "観る"
+
+#. A tab on somebody's page: where they worked and studied.
+#: src/people/use-person-tab-names.ts
+msgctxt "qmJ3Wd"
+msgid "Experience"
+msgstr "経歴"
+
+#. A tab on somebody's page: the work they made.
+#: src/people/use-person-tab-names.ts
+msgctxt "UxTJRa"
+msgid "Projects"
+msgstr "プロジェクト"
+
+#. A tab on somebody's page: what they can do.
+#: src/people/use-person-tab-names.ts
+msgctxt "EJSVsO"
+msgid "Skills"
+msgstr "スキル"
+
+#. The goal somebody's plan starts from, in the learner's own voice: to do work like somebody else's. {title} and {line} are that work's title and one line about it.
+#: src/people/use-project-goal.ts
+msgctxt "xnO5Lc"
+msgid "Learn to do something like “{title}”: {line}"
+msgstr "「{title}」のような仕事ができるようになる：{line}"
+
+#. The goal somebody's plan starts from, in the learner's own voice: to do work like somebody else's. {title} is that work's title.
+#: src/people/use-project-goal.ts
+msgctxt "L-7-th"
+msgid "Learn to do something like “{title}”"
+msgstr "「{title}」のような仕事ができるようになる"
+
+#. The years of a job someone still has. {year} is when it started.
+#: src/people/use-role-years.ts
+msgctxt "qXR2TA"
+msgid "{year} – now"
+msgstr "{year}年〜現在"
+
+#. On somebody's skill: they passed its test on Zoonk.
+#: src/people/use-skill-words.ts
+msgctxt "4SfHYA"
+msgid "Tested"
+msgstr "テスト合格"
+
 #: src/plan/chapter-page.tsx
 msgctxt "LzFnTo"
 msgid "A chapter of your plan, with its lessons and how far you are."
@@ -1527,6 +3008,12 @@ msgstr "目標に向けて学ぶことと、その範囲。"
 msgctxt "wRaHK-"
 msgid "Your plan at a glance"
 msgstr "学習計画の概要"
+
+#. Read by screen readers for the blue check after a company's name: Zoonk checked that the page is the company's own.
+#: src/profile/verified-mark.tsx
+msgctxt "Z8971h"
+msgid "Verified"
+msgstr "認証済み"
 
 #: src/pronunciation/pronunciation-page.tsx
 msgctxt "mSmk6Q"
@@ -1600,13 +3087,47 @@ msgctxt "v9voib"
 msgid "{answered} of {total}"
 msgstr "{answered}/{total}"
 
+#: src/skill-test/own-skill-sheet.tsx
+msgctxt "7e1aYM"
+msgid "Pass for a <check></check> on your page"
+msgstr "合格するとページに<check></check>が付きます"
+
+#: src/skill-test/own-skill-sheet.tsx
+msgctxt "17e32E"
+msgid "Your next try"
+msgstr "次の挑戦"
+
+#. On somebody's own skill: the jobs, schools and projects it's tied to.
+#: src/skill-test/own-skill-sheet.tsx
+msgctxt "WlVj5q"
+msgid "Where you used it"
+msgstr "活用した場所"
+
+#. A row on somebody's own skill: opens the projects and jobs to tie it to.
+#: src/skill-test/own-skill-sheet.tsx
+msgctxt "KV6WI8"
+msgid "Show where you used it"
+msgstr "活かした場所を表示"
+
+#. Under a skill somebody typed, over the levels its test comes in.
+#: src/skill-test/own-skill-sheet.tsx
+msgctxt "iBwVn_"
+msgid "Pick a level to test"
+msgstr "テストするレベルを選ぶ"
+
+#. Opens the test of somebody's skill. A button.
+#: src/skill-test/own-skill-sheet.tsx
+msgctxt "May4OJ"
+msgid "Take the test"
+msgstr "テストを受ける"
+
 #: src/speaking/speaking-page.tsx
 msgctxt "M-d2lK"
 msgid "Calls in the language you’re learning, at your level."
 msgstr "学習中の言語で、レベルに合った会話練習ができます。"
 
 #. [step-kind] A test-out page's title in the browser.
-#: src/test-out/test-out-page.tsx
+#: src/test-out/test-out-metadata.ts
 msgctxt "stepKinds.xu6eM8"
 msgid "Test"
 msgstr "テスト"

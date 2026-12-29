@@ -31,7 +31,7 @@ function preloadLiveCall() {
  * The tap asks for the microphone before anything is reserved: Safari on iOS asks only during a
  * tap, and a call the learner can’t speak in shouldn’t start on its own.
  */
-function useMicrophoneAsk({
+export function useMicrophoneAsk({
   onAudio,
   problem,
 }: {
@@ -94,11 +94,14 @@ function useMicrophoneAsk({
  * Its status region is mounted from the start, so a line that replaces a refused Start is read out.
  */
 export function CallIntroFooter({
+  canType = true,
   conversation,
   microphoneProblem = null,
   onStart,
   start,
 }: {
+  /** False in a test of speaking: without a microphone there's nothing to do but fix it. */
+  canType?: boolean;
   conversation: Pick<LanguageConversationIntro, "character" | "examTask" | "kind">;
   microphoneProblem?: MicrophoneProblem | null;
   onStart: (audio: CallAudio) => void;
@@ -119,7 +122,9 @@ export function CallIntroFooter({
   return (
     <>
       <StatusRegion className="outline-none" ref={status} tabIndex={-1}>
-        {microphone.problem && <MicrophoneOff name={name} problem={microphone.problem} />}
+        {microphone.problem && (
+          <MicrophoneOff canType={canType} name={name} problem={microphone.problem} />
+        )}
 
         {microphone.prompting && (
           <p className="text-muted-foreground text-sm">
@@ -128,7 +133,15 @@ export function CallIntroFooter({
         )}
       </StatusRegion>
 
-      {microphone.problem ? (
+      {microphone.problem && !canType && (
+        <TaskActions>
+          <TaskMainButton asks="microphone" onClick={microphone.call}>
+            {t("Try again")}
+          </TaskMainButton>
+        </TaskActions>
+      )}
+
+      {microphone.problem && canType && (
         <TaskActions>
           <Button
             className="shrink-0"
@@ -142,7 +155,9 @@ export function CallIntroFooter({
           </Button>
           <TaskMainButton onClick={microphone.typeInstead}>{t("Type instead")}</TaskMainButton>
         </TaskActions>
-      ) : (
+      )}
+
+      {!microphone.problem && (
         <CallIntroActions
           callsCharacter={callsCharacter(conversation)}
           name={name}
@@ -156,32 +171,42 @@ export function CallIntroFooter({
 
 /** What stopped the microphone and what to do, for a call’s footer or a dropped call’s screen. */
 export function useMicrophoneOffWords({
+  canType = true,
   name,
   problem,
 }: {
-  name: string;
+  canType?: boolean;
+  /** Who they'd talk to; null before anyone is named. */
+  name: string | null;
   problem: MicrophoneProblem;
 }): { text: string; title: string } {
   const t = useExtracted();
 
-  return problem === "unavailable"
-    ? {
-        text: t(
-          "Check that a microphone is connected and no other app is using it, or do this call by typing.",
-        ),
-        title: t("We can’t use your microphone"),
-      }
-    : {
-        text: t(
-          "Allow the microphone for Zoonk in your browser settings to talk with {name}, or do this call by typing.",
-          { name },
-        ),
-        title: t("Your microphone is off"),
-      };
+  if (problem === "unavailable") {
+    return {
+      text: canType
+        ? t(
+            "Check that a microphone is connected and no other app is using it, or do this call by typing.",
+          )
+        : t("Check that a microphone is connected and no other app is using it."),
+      title: t("We can’t use your microphone"),
+    };
+  }
+
+  return {
+    text:
+      canType && name
+        ? t(
+            "Allow the microphone for Zoonk in your browser settings to talk with {name}, or do this call by typing.",
+            { name },
+          )
+        : t("Allow the microphone for Zoonk in your browser settings."),
+    title: t("Your microphone is off"),
+  };
 }
 
-function MicrophoneOff({ name, problem }: { name: string; problem: MicrophoneProblem }) {
-  const words = useMicrophoneOffWords({ name, problem });
+export function MicrophoneOff(props: Parameters<typeof useMicrophoneOffWords>[0]) {
+  const words = useMicrophoneOffWords(props);
 
   return (
     <div className="flex flex-col gap-1 pb-1">

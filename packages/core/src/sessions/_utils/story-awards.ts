@@ -91,7 +91,7 @@ export function loadEarnedAwards(
       ? tx.query.certificates.findMany({
           ...CERTIFICATE_FACTS_INCLUDE,
           orderBy: (row) => [asc(row.createdAt), asc(row.code)],
-          where: { code: { in: [...codes] }, userId },
+          where: { code: { in: [...codes] }, completedOn: { isNotNull: true }, userId },
         })
       : [],
   ]);

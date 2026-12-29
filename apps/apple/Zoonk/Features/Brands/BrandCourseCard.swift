@@ -48,121 +48,40 @@ struct BrandCoursePicture: View {
   }
 }
 
-/// Main's `CourseCard`. `isLead` is a group's one large thing, a card; the others are rows with their
-/// picture beside the words, which end in the chevron every row that opens a page does.
 struct BrandCourseRow: View {
-  @Environment(AppRouter.self) private var router
-  @ScaledMetric(relativeTo: .body) private var side = 96.0
-
+  @ScaledMetric(relativeTo: .body) private var width = 104.0
   let course: BrandCourse
   let company: Brand
-  var isLead = false
-  /// Says what the course is about, where its group doesn't.
-  var namesProduct = false
+  var group: String?
+  var step: Int?
 
   var body: some View {
-    let route = AppRoute.brandCourse(slug: course.slug, brandSlug: company.slug)
-
-    Group {
-      if isLead {
-        Button {
-          router.open(route)
-        } label: {
-          VStack(alignment: .leading, spacing: 16) {
-            BrandCoursePicture(imageURL: course.imageURL, color: company.color)
-              .aspectRatio(3 / 2, contentMode: .fit)
-
-            words(title: .spokenSentence, line: .reading, spacing: 6)
+    let route: AppRoute =
+      course.byZoonk
+      ? .course(courseId: course.id, title: course.title)
+      : .brandCourse(slug: course.slug, brandSlug: company.slug)
+    let facts = [group, course.lessonCount.map(planLessonCount)].compactMap { $0 }
+    PageLink(route: route) {
+      AccessibilityStack(spacing: 16, stackedSpacing: 12) {
+        BrandCoursePicture(imageURL: course.imageURL, color: company.color)
+          .frame(width: width, height: width * 9 / 13)
+        VStack(alignment: .leading, spacing: 4) {
+          HStack(alignment: .firstTextBaseline, spacing: 8) {
+            if let step {
+              Text(step, format: .number).typeStyle(.data).foregroundStyle(.mutedForeground)
+            }
+            Text(verbatim: course.title).typeStyle(.reading.weight(.semibold)).foregroundStyle(
+              Color(.foreground))
           }
-          .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-      } else {
-        PageLink(route: route) {
-          AccessibilityStack(spacing: 16, stackedSpacing: 12) {
-            BrandCoursePicture(imageURL: course.imageURL, color: company.color)
-              .frame(width: side, height: side)
-
-            words(title: .reading.weight(.semibold), line: .body, spacing: 4)
+          if !facts.isEmpty {
+            FactSegments(facts).typeStyle(.meta).foregroundStyle(.mutedForeground)
           }
         }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
       }
     }
     .listRowSeparator(.hidden)
-  }
-
-  private func words(title: TypeStyle, line: TypeStyle, spacing: Double) -> some View {
-    VStack(alignment: .leading, spacing: spacing) {
-      if namesProduct {
-        Text(verbatim: course.productName)
-          .typeStyle(.meta)
-          .foregroundStyle(.mutedForeground)
-      }
-
-      Text(verbatim: course.title)
-        .typeStyle(title)
-        .foregroundStyle(Color(.foreground))
-
-      Text(verbatim: course.line)
-        .typeStyle(line)
-        .foregroundStyle(.mutedForeground)
-    }
-    .fixedSize(horizontal: false, vertical: true)
-    .frame(maxWidth: .infinity, alignment: .leading)
-  }
-}
-
-/// A company's courses for each kind of customer, each followed by how to use what they have, then
-/// the first courses, as main's `listAcademyParts`.
-struct BrandCourseSections: View {
-  let profile: BrandProfile
-
-  var body: some View {
-    ForEach(profile.shelves) { shelf in
-      if !shelf.courses.isEmpty {
-        // One kind of customer needs no name: the page is all for them.
-        ShelfSection(
-          title: profile.shelves.count > 1 ? shelf.title : nil, courses: shelf.courses,
-          company: profile.brand)
-      }
-
-      ForEach(shelf.guides) { guide in
-        GuideSection(guide: guide, company: profile.brand)
-      }
-    }
-
-    if !profile.firstCourses.isEmpty {
-      Section {
-        ForEach(profile.firstCourses) { course in
-          BrandCourseRow(course: course, company: profile.brand, namesProduct: true)
-        }
-      } header: {
-        SectionTitle(
-          Text(
-            "Get started", tableName: "Brands",
-            comment:
-              "Over the first courses for people who just got one of a company's products, one card for each."
-          ), role: .section)
-      }
-    }
-  }
-}
-
-private struct ShelfSection: View {
-  let title: String?
-  let courses: [BrandCourse]
-  let company: Brand
-
-  var body: some View {
-    Section {
-      ForEach(courses) { course in
-        BrandCourseRow(course: course, company: company, isLead: course.id == courses.first?.id)
-      }
-    } header: {
-      if let title {
-        SectionTitle(Text(verbatim: title), role: .section)
-      }
-    }
   }
 }
 
@@ -186,31 +105,5 @@ struct NumberedRow: View {
     } trailing: {
       EmptyView()
     }
-  }
-}
-
-/// A product's courses in the order someone needs them, so they're numbered instead of pictured.
-private struct GuideSection: View {
-  let guide: BrandShelf.Guide
-  let company: Brand
-
-  var body: some View {
-    Section {
-      ForEach(Array(guide.courses.enumerated()), id: \.element.id) { index, course in
-        PageLink(route: .brandCourse(slug: course.slug, brandSlug: company.slug)) {
-          NumberedRow(number: index + 1, title: course.title, line: course.line)
-        }
-      }
-    } header: {
-      SectionTitle(title, role: .section)
-    }
-  }
-
-  private var title: Text {
-    Text(
-      "How to use \(guide.productName)", tableName: "Brands",
-      comment:
-        "Over the numbered courses that teach one product to someone who has it. The value is its name, like “Halden Pump”."
-    )
   }
 }

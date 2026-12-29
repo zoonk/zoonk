@@ -8,6 +8,7 @@ import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { companyWorld } from "../../_test-utils/company-world";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
 import { giveBrandPage } from "../pages/give-page";
+import { listCompanyProducts } from "../products/list-company-products";
 import { takeBackDomain } from "./drop-proofs";
 import { type FoundProduct } from "./findings";
 
@@ -84,12 +85,8 @@ function listFrom(websiteDocumentId: string) {
     .then((products) => products.map((product) => product.name));
 }
 
-async function readPage(organizationId: string) {
-  const page = foundRow(
-    await db.query.brandPages.findFirst({ where: { language: "en", organizationId } }),
-  );
-
-  return page.productLines as { line: string; productId: string }[];
+function readPage(organizationId: string) {
+  return listCompanyProducts({ language: "en", organizationId });
 }
 
 describe("taking what a website brings", () => {
@@ -175,19 +172,15 @@ describe("taking what a website brings", () => {
     const { organizationId } = world;
     await subscriptionFixture({ plan: "brand", referenceId: organizationId });
 
-    const page = foundRow(
-      await db.query.brandPages.findFirst({ where: { language: "en", organizationId } }),
-    );
-
     const line = "Cards our own printer makes.";
-    const lines = await readPage(organizationId);
-
-    const productLines = lines.map((entry) =>
-      entry.line === "Tidewater Cards in one line." ? { ...entry, line } : entry,
-    );
+    const cards = (await readPage(organizationId)).find(({ name }) => name === "Tidewater Cards");
 
     await publishBrandChanges({
-      input: { fixes: [{ changes: [{ id: page.id, model: "BrandPage", set: { productLines } }] }] },
+      input: {
+        fixes: [
+          { changes: [{ id: cards?.id ?? "", model: "ProductWord", set: { en: { line } } }] },
+        ],
+      },
       organizationId,
     });
 

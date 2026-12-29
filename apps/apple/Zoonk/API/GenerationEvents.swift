@@ -40,6 +40,9 @@ enum GenerationStatus: Sendable {
 
 /// The run reported an error, or reads failed or cancelled.
 struct GenerationStopped: Error {
+  /// Why, when the run said.
+  var reason: String?
+
   /// A run that stopped, or one the API can't find, won't come back by reconnecting: its way on is
   /// starting it again.
   static func endsRun(_ error: any Error) -> Bool {
@@ -57,7 +60,7 @@ extension APIClientFactory {
   /// A run's stream ends with its last event: one of these when it's ready, an error, or a join
   /// naming the run already doing the same work.
   private static let readySteps: Set<String> = [
-    "callReady", "challengeQuestionsReady", "explanationReady", "lessonReady",
+    "callReady", "challengeQuestionsReady", "cvReady", "explanationReady", "lessonReady",
     "levelTestBankReady", "mockPaperReady", "ready", "signUpRequired",
     "testOutQuestionsReady", "understandingReady", "writeWritingPrompt",
   ]
@@ -84,7 +87,7 @@ extension APIClientFactory {
 
   private enum StreamEnd {
     case ready
-    case stopped
+    case stopped(reason: String?)
     case joined(String)
     /// Without its last event, as when a function times out: the run's status says what's next.
     case closed(GenerationStatus)
@@ -196,8 +199,8 @@ extension APIClientFactory {
       switch end {
       case .ready:
         return
-      case .stopped:
-        throw GenerationStopped()
+      case .stopped(let reason):
+        throw GenerationStopped(reason: reason)
       case .closed(.completed) where runEnded:
         return
       case .closed(.stopped) where runEnded:
@@ -238,7 +241,7 @@ extension APIClientFactory {
       event.clockOffset = clockOffset
 
       if event.status == "error" || event.step == "workflowError" {
-        return .stopped
+        return .stopped(reason: event.reason)
       }
 
       if Self.joinSteps.contains(event.step), let joined = event.entityID, joined != run {

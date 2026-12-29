@@ -1,7 +1,7 @@
 "use client";
 
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { useExtracted } from "next-intl";
-import { FactSegments } from "../../_components/task-meta";
 import { useTrueFalseLabels } from "../../questions/use-true-false-labels";
 import { type StudyBlockDetail, type StudyQuestion } from "../session-types";
 import { getNetTally } from "./net-tally";

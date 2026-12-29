@@ -129,6 +129,7 @@ async function startPortlessDevelopment(startedApps: string[]): Promise<CommandR
     MAILBOX_URL: getMailboxCaptureUrl(mailboxUrl),
     MAIN_APP_URL: mainUrl,
     NEXT_PUBLIC_API_URL: apiUrl,
+    PEOPLE_APP_URL: getServiceUrl({ ...service, serviceName: "people" }),
     SITES_APP_URL: getServiceUrl({ ...service, serviceName: "sites" }),
     // Vercel's name for a run on this machine (as in `vercel dev`), so production builds keep local sign-in and mail.
     VERCEL_ENV: "development",

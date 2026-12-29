@@ -27,6 +27,7 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.scaffold.BarError
+import com.zoonk.api.models.BrandOpening
 import kotlinx.coroutines.launch
 
 /** What stopped a plan with a company. */
@@ -54,8 +55,11 @@ sealed interface CompanyPlanStop {
 @OptIn(SavedStateHandleSaveableApi::class)
 class CompanyPlanViewModel(
     handle: SavedStateHandle,
-    private val request: suspend (agreed: Boolean) -> WriteOutcome<CompanyPlanStart>,
+    private val request: suspend (agreed: Boolean, place: String?) -> WriteOutcome<CompanyPlanStart>,
 ) : ViewModel() {
+    /** The opening picked for a job in several places, kept while the learner is asked to accept what the company sees. */
+    private var place by handle.saveable(key = "place") { mutableStateOf<String?>(null) }
+
     /** The learner is asked to accept what the company sees. */
     var asksConsent by handle.saveable(key = "asksConsent") { mutableStateOf(false) }
         private set
@@ -71,13 +75,17 @@ class CompanyPlanViewModel(
     var isStarting by mutableStateOf(false)
         private set
 
-    fun start(agreed: Boolean = false) {
+    fun start(
+        agreed: Boolean = false,
+        place: String? = this.place,
+    ) {
         if (isStarting) return
         isStarting = true
+        this.place = place
         stopped.clear()
         val visited = visit.number
         viewModelScope.launch {
-            val outcome = request(agreed)
+            val outcome = request(agreed, place)
             isStarting = false
             when (outcome) {
                 is WriteOutcome.Done -> {
@@ -143,12 +151,14 @@ class CompanyPlanViewModel(
 fun CompanyPlanVisit(
     plan: CompanyPlanViewModel,
     company: BrandMark,
+    /** It has open jobs, and sees who prepares for them too. */
+    isHiring: Boolean,
     app: AppContainer,
     navigator: AppNavigator,
 ) {
     VisitOf(plan.visit)
     ActOn(plan.started) { navigator.showRoot(AppTab.Today) }
-    if (plan.asksConsent) ContinueToBrandSheet(plan, company, app)
+    if (plan.asksConsent) ContinueToBrandSheet(plan, company, isHiring, app)
 }
 
 val CompanyPlanStop?.needsAccount: Boolean get() = this is CompanyPlanStop.Refused && error.needsAccount
@@ -179,6 +189,19 @@ fun CompanyPlanAction(
             Button(onClick = { plan.start() }, modifier = modifier, busy = plan.isStarting && !plan.asksConsent) { Text(label) }
         }
     }
+}
+
+/** Over a job's actions: what stopped the plan, else who pays and what the company learns if someone prepares. */
+@Composable
+fun jobPlanNote(
+    plan: CompanyPlanViewModel,
+    company: String,
+    job: BrandOpening,
+): (@Composable () -> Unit)? {
+    val stop = plan.stop.takeIf { !plan.asksConsent }
+    if (stop != null || !job.isSharedWithCompany) return companyPlanNote(stop)
+    val line = stringResource(if (job.isPaidByCompany) R.string.brands_job_paid_note else R.string.brands_job_note, company)
+    return { GateWords(title = null, line = line) }
 }
 
 /** What the bar says over its actions; null when nothing stopped the plan, or the page says it. */

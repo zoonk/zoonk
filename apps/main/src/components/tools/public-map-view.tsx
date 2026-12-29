@@ -29,7 +29,7 @@ import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { showErrorToast, showSuccessToast } from "@zoonk/ui/components/toast";
 import { useClipboard } from "@zoonk/ui/hooks/use-clipboard";
 import { cn } from "@zoonk/ui/lib/utils";
-import { Share2Icon } from "lucide-react";
+import { ShareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useEffect, useState } from "react";
 import { z } from "zod";
@@ -168,11 +168,12 @@ function ShareButton({ className }: { className?: string }) {
   return (
     <Button
       className={cn("min-w-0", className)}
-      icon={<Share2Icon aria-hidden="true" />}
+      icon={<ShareIcon aria-hidden="true" />}
       onClick={() =>
-        void copy(`${globalThis.location.origin}${pathname}`).then(
-          () => showSuccessToast(t("Link copied")),
-          () => showErrorToast(t("We couldn’t copy the link.")),
+        void copy(`${globalThis.location.origin}${pathname}`).then((isDone) =>
+          isDone
+            ? showSuccessToast(t("Link copied"))
+            : showErrorToast(t("We couldn’t copy the link.")),
         )
       }
       size="lg"

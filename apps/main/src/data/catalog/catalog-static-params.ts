@@ -56,9 +56,35 @@ export async function getBrandStaticParams(lang: string) {
   );
 }
 
+/** One tab of a company's page: only the page itself is built ahead, and each tab on its first request. */
+export function getBrandTabStaticParams() {
+  return [{ brandSlug: UNLISTED_ROUTE.brandSlug }];
+}
+
+export function getTopicStaticParams() {
+  return [{ brandSlug: UNLISTED_ROUTE.brandSlug, topic: UNLISTED_ROUTE.topic }];
+}
+
+export function getProductStaticParams() {
+  return [{ brandSlug: UNLISTED_ROUTE.brandSlug, productSlug: UNLISTED_ROUTE.productSlug }];
+}
+
 /** Jobs come and go daily, so each page is written on its first request. */
 export function getOpeningStaticParams() {
   return [{ brandSlug: UNLISTED_ROUTE.brandSlug, openingSlug: UNLISTED_ROUTE.openingSlug }];
+}
+
+/** People come and go, so each page is written on its first visit. */
+export function getPersonStaticParams() {
+  return [{ username: UNLISTED_ROUTE.username }];
+}
+
+export function getPersonProjectStaticParams() {
+  return [{ projectId: UNLISTED_ROUTE.projectId, username: UNLISTED_ROUTE.username }];
+}
+
+export function getPersonSkillStaticParams() {
+  return [{ skillId: UNLISTED_ROUTE.skillId, username: UNLISTED_ROUTE.username }];
 }
 
 /** No card is drawn at build: one placeholder makes Next keep each course's card from its first request. */

@@ -79,7 +79,7 @@ async function toSetRewrite({
 
   const itemIds = set.items.map((item) => item.id);
 
-  if (set.mockOnly || !isSetFormat(format)) {
+  if (set.heldFor || !isSetFormat(format)) {
     return { itemIds, kind: "retire", preparedAt };
   }
 

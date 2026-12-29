@@ -2,8 +2,8 @@ import "server-only";
 import { sendBrandClaimNews } from "@zoonk/auth/brand-claim-emails";
 import { reportFailure } from "@zoonk/utils/logger";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
+import { finishDomain } from "../../domains/lifecycle";
 import { endLostPlan } from "../billing/handle-company-event";
-import { finishDomain } from "../domains/lifecycle";
 import { type FormerTeam } from "./give-page";
 
 type News = Omit<Parameters<typeof sendBrandClaimNews>[0], "to">;

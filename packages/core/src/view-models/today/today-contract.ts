@@ -7,6 +7,7 @@ import { examDocumentSchema } from "../../exams/exam-document-schema";
 import { goalRebuildSchema } from "../../goals/country-contract";
 import { todayFocusTestSchema } from "../../learner/placement/focus-test-contract";
 import { onboardingMissionsSchema } from "../../onboarding-missions/onboarding-missions-contract";
+import { pageMissionSchema } from "../../people/mission/contract";
 import { lessonGenerationStatusSchema } from "../../sessions/block-view-contract";
 import { goalMissionSchema } from "../../sessions/mission-contract";
 import { goalNextSchema } from "../../stops/goal-next-contract";
@@ -92,6 +93,12 @@ export const todayViewSchema = z.object({
     .nullable()
     .meta({ description: "The most pressing of the goal's notices; null when none applies" }),
   onboardingMissions: onboardingMissionsSchema.nullable(),
+  pageMission: pageMissionSchema
+    .nullable()
+    .meta({
+      description:
+        "Offered from the first finished lesson, whatever the goal, until every step is done or it's skipped, and never again after. Null for a guest",
+    }),
   progress: z
     .discriminatedUnion("measure", [
       z.object({

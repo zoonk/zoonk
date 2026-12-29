@@ -49,7 +49,8 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- The pages main's assetlinks.json lets the app open: shared plans, mind maps and the sign-in return. -->
+            <!-- The pages main's assetlinks.json lets the app open: shared plans, mind maps and the sign-in return.
+                 People's (/@) and companies' (/b/) pages join both lists once the oldest version we keep opens them. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
 

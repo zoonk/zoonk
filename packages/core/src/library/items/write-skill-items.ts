@@ -1,5 +1,4 @@
 import { type CallWait, chooseServiceTier } from "@zoonk/ai/provider-options";
-import "server-only";
 import {
   type GenerateItemsParams,
   type ItemDrawing,
@@ -10,6 +9,8 @@ import {
   type PlacementSkillItems,
   generatePlacementItems,
 } from "@zoonk/ai/tasks/items/placement-items";
+import "server-only";
+import { type CourseLevel } from "@zoonk/db";
 import { type MockWritingSkill } from "../../exams/mocks/prepare-mock-questions";
 import { type PlacementQuickFormat } from "../../learner/placement/placement-quick-format";
 import { type PlacementItemPick, isTapWorthStoring } from "../../lookahead/placement-item-skills";
@@ -20,6 +21,7 @@ import { FIELD_ITEMS_PER_SKILL, type FieldItemTarget } from "./field-items";
 import { type ItemGuideline } from "./item-guideline";
 import { drawGeneratedItems } from "./item-visuals";
 import { type ItemWritingSkill } from "./item-writing-skill";
+import { loadTestSkill } from "./load-test-skill";
 import { type PlacementSkillWrite } from "./placement-item-batches";
 
 async function writeSkillItems({
@@ -280,4 +282,34 @@ export async function writePlacementDrawing({
   });
 
   return { items, provenance };
+}
+
+export async function writeTestItems({
+  count,
+  drawing,
+  skillId,
+  analytics,
+  workflowRunId,
+  level,
+}: WriteContext & { count: number; drawing?: ItemDrawing; skillId: string; level: CourseLevel }) {
+  const { skill, usedSituations } = await loadTestSkill(skillId);
+
+  const written = await writeSkillItems({
+    analytics,
+    count,
+    drawing,
+    format: "multipleChoice",
+    level,
+    purpose: "mock",
+    skill,
+    usedSituations,
+    workflowRunId,
+  });
+
+  return {
+    items: written.items.filter((item) => item.format === "multipleChoice" && !item.image),
+    language: skill.language,
+    provenance: written.provenance,
+    requests: written.requests,
+  };
 }

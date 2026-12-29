@@ -231,6 +231,11 @@ private struct BottomBarPlacement<Actions: View>: ViewModifier {
 
               bar
             }
+            .background {
+              GeometryReader { room in
+                Color.clear.preference(key: BarHeightKey.self, value: room.size.height)
+              }
+            }
           }
         }
         .bandArrival(band)
@@ -309,6 +314,15 @@ struct BarMoreBelowKey: PreferenceKey {
 
   static func reduce(value: inout Bool, nextValue: () -> Bool) {
     value = value || nextValue()
+  }
+}
+
+/// How tall a bar is over the home indicator's room, for the sheet that grows to show it.
+struct BarHeightKey: PreferenceKey {
+  static let defaultValue: CGFloat = 0
+
+  static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+    value = max(value, nextValue())
   }
 }
 

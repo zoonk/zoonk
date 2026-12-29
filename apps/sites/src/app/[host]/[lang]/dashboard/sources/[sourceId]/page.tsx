@@ -1,7 +1,6 @@
 import { BeingReadSpinner } from "@/components/being-read-spinner";
 import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
 import { ListPages } from "@/components/dashboard/list-pages";
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { DocumentActions } from "@/components/dashboard/sources/document-actions";
 import { DocumentFacts } from "@/components/dashboard/sources/document-facts";
 import { DocumentPages } from "@/components/dashboard/sources/document-pages";
@@ -17,6 +16,7 @@ import {
 } from "@zoonk/core/brands/documents/list-brand-documents";
 import { type BrandDashboard, getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { RefreshUntilReady } from "@zoonk/learner-web/lib/http/refresh-until-ready";
 import { SoftBreaks } from "@zoonk/ui/components/soft-breaks";
 import { getExtracted } from "next-intl/server";

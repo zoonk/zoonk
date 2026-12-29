@@ -1,9 +1,9 @@
 import { type LibraryChapterRoute } from "@/data/catalog/resolve-catalog-route";
 import { getChapterHref } from "@/lib/public/public-hrefs";
 import { getLevelLabels } from "@/lib/public/public-labels";
-import { FactSegments } from "@zoonk/learn/_components/task-meta";
 import { getCourseHref } from "@zoonk/learner-web/data/courses/course-href";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { ChevronRightIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";

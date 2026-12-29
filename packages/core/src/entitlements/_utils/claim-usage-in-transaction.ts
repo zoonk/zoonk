@@ -142,11 +142,13 @@ function retriesPaidMessage(existing: UsageRecord | undefined, revision?: number
 function readAttempt({
   existing,
   generated,
+  spendOnly,
   targetId,
   tutorRevision,
 }: {
   existing: UsageRecord | undefined;
   generated: boolean;
+  spendOnly?: boolean;
   targetId: string;
   tutorRevision?: number;
 }) {
@@ -156,6 +158,10 @@ function readAttempt({
 
   if (existing?.kind === "outline" || existing?.kind === "mindMap") {
     return { holdTarget: targetId, recordTarget: randomUUID(), retry: true };
+  }
+
+  if (spendOnly && !existing) {
+    return { holdTarget: targetId, recordTarget: targetId, retry: true };
   }
 
   const retry = retriesPaidMessage(existing, tutorRevision);
@@ -224,6 +230,7 @@ async function recordUse({
 
 export async function claimUsageInTransaction({
   continuing = false,
+  spendOnly,
   costMicros: reservedCost,
   expiresAt,
   tutorRevision,
@@ -240,6 +247,8 @@ export async function claimUsageInTransaction({
 }: {
   /** Continues a start the limits already admitted, so only its use is recorded. */
   continuing?: boolean;
+  /** A background run or retry spends without taking another learner slot. */
+  spendOnly?: boolean;
   costMicros?: number;
   expiresAt?: Date;
   tutorRevision?: number;
@@ -263,6 +272,7 @@ export async function claimUsageInTransaction({
   const { holdTarget, recordTarget, retry, rewritten } = readAttempt({
     existing,
     generated,
+    spendOnly,
     targetId,
     tutorRevision,
   });

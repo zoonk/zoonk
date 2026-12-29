@@ -110,7 +110,7 @@ async function formatsSetup() {
         content: item.content,
         examBlueprintId: blueprint.id,
         format: item.format,
-        mockOnly: true,
+        heldFor: "mock",
         skillId: skill.id,
       }),
     ),

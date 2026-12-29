@@ -269,12 +269,16 @@
         "apps/admin/src/**",
         "apps/brands/src/**",
         "apps/main/src/**",
+        "apps/people/src/**",
         "apps/sites/src/**",
         "packages/learner-web/src/**"
       ],
       "rules": { "zoonk/app-link": "error" }
     },
-    { "files": ["apps/admin/src/components/link.tsx"], "rules": { "zoonk/app-link": "off" } },
+    {
+      "files": ["apps/admin/src/components/link.tsx", "apps/people/src/components/page-link.tsx"],
+      "rules": { "zoonk/app-link": "off" }
+    },
     { "files": ["apps/admin/src/data/**"], "rules": { "zoonk/admin-read": "error" } },
     { "files": ["apps/admin/src/data/*/_utils/**"], "rules": { "zoonk/admin-read": "off" } },
     { "files": ["packages/ai/**/*.test.ts"], "rules": { "zoonk/no-prompt-wording": "error" } },
@@ -555,7 +559,8 @@
         "packages/editor/**/*.tsx",
         "packages/learner-web/**/*.tsx",
         "apps/api/**/*.tsx",
-        "apps/brands/**/*.tsx"
+        "apps/brands/**/*.tsx",
+        "apps/people/**/*.tsx"
       ],
       "rules": { "zoonk/no-hardcoded-aria-label": "error" }
     },
@@ -568,6 +573,7 @@
         "apps/api/src/**",
         "apps/brands/src/**",
         "apps/main/src/**",
+        "apps/people/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "packages/ai/src/**",
@@ -583,6 +589,7 @@
         "apps/api/src/**",
         "apps/brands/src/**",
         "apps/main/src/**",
+        "apps/people/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "packages/ai/src/**",
@@ -600,6 +607,7 @@
         "apps/api/src/**",
         "apps/brands/src/**",
         "apps/main/src/**",
+        "apps/people/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "apps/playground/src/**"
@@ -640,6 +648,7 @@
       "files": [
         "apps/brands/**",
         "apps/main/**",
+        "apps/people/**",
         "packages/editor/**",
         "packages/learner-web/**",
         "apps/api/**",
@@ -658,7 +667,8 @@
         "apps/main/src/components/marketing/**",
         "apps/main/src/components/pricing/**",
         "apps/main/src/components/public/**",
-        "apps/playground/**"
+        "apps/playground/**",
+        "scripts/marketing/**"
       ],
       "rules": { "zoonk/main-action-in-bar": "off" }
     },
@@ -674,6 +684,7 @@
       "files": [
         "apps/brands/src/**",
         "apps/main/src/**",
+        "apps/people/src/**",
         "packages/editor/src/**",
         "packages/learner-web/src/**",
         "apps/admin/src/**",

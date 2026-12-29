@@ -3,12 +3,12 @@ import { OwnAIRow } from "@/components/dashboard/courses/own-ai-row";
 import { PeopleAskFor } from "@/components/dashboard/courses/people-ask-for";
 import { StartCourseRow } from "@/components/dashboard/courses/start-course";
 import { DashboardChildPage } from "@/components/dashboard/dashboard-page";
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { listBrandProblems } from "@zoonk/core/brands/problems/list-brand-problems";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { ListGroup } from "@zoonk/learn/_components/list-group";
+import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
 

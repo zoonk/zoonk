@@ -1,22 +1,18 @@
 "use client";
 
+import { type BrandOpeningView } from "@zoonk/core/brands/openings/contract";
 import { EnterButton, EnterLink } from "@zoonk/learn/_components/enter-button";
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { received } from "@zoonk/learn/_components/live-limit";
+import { ChangeSaveError } from "@zoonk/learn/_components/save-error";
 import { GateWords } from "@zoonk/learn/_components/subscribe-gate";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
-import { GoalErrorMessage } from "@zoonk/learn/onboarding/entry/goal-error";
-import { type GoalError, useGoalLimitError } from "@zoonk/learn/onboarding/goal-errors";
+import { type GoalLimit, needsAccountFor } from "@zoonk/learn/onboarding/onboarding-actions";
 import { useLeavePage } from "@zoonk/ui/hooks/use-leave-page";
 import { DocumentLink } from "@zoonk/ui/patterns/links/pending-link";
 import { safeAsync } from "@zoonk/utils/error";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useExtracted } from "next-intl";
+import dynamic from "next/dynamic";
 import { useState, useTransition } from "react";
 import { useSignUpHref } from "../components/learn/use-sign-up-href";
 import { Link, useRouter } from "../i18n/navigation";
@@ -24,22 +20,25 @@ import { noteAppWrite } from "../lib/http/app-write-ledger";
 import { getConsentPath } from "./consent-path";
 import { prepareForJobAction } from "./job-actions";
 
+/** Only after the API refuses a plan, so nobody who just reads a job downloads it. */
+const JobLimitNote = dynamic(() => import("./job-limit-note"));
+
 /** What stopped the plan. A job the company closed meanwhile shows as closed. */
 export type Stop =
-  | { error: GoalError; kind: "error" }
+  | { kind: "failed" }
+  | { kind: "limit"; limit: GoalLimit }
   | { hasOpenJobs: boolean; kind: "closed" }
   | { kind: "subscribe" };
 
 export function useStartPlan({ companySlug, jobSlug }: { companySlug: string; jobSlug: string }) {
-  const t = useExtracted();
   const router = useRouter();
   const locale = useAppLocale();
-  const limitError = useGoalLimitError();
   const [stop, setStop] = useState<Stop | null>(null);
   const [asking, startTransition] = useTransition();
   const { leave, leaving } = useLeavePage();
 
-  const start = () =>
+  /** `chosen` is the opening in the place someone picked, for a job in several. */
+  const start = (chosen = jobSlug) =>
     startTransition(async () => {
       setStop(null);
 
@@ -47,7 +46,7 @@ export function useStartPlan({ companySlug, jobSlug }: { companySlug: string; jo
         noteAppWrite(
           prepareForJobAction({
             companySlug,
-            jobSlug,
+            jobSlug: chosen,
             language: locale,
             timeZone: getLocalTimeZone(),
           }),
@@ -61,7 +60,7 @@ export function useStartPlan({ companySlug, jobSlug }: { companySlug: string; jo
           router.push("/today");
           return;
         case "consentNeeded": {
-          const next = `/b/${companySlug}/jobs/${jobSlug}`;
+          const next = `/b/${companySlug}/jobs/${chosen}`;
           leave(getConsentPath({ companySlug, locale, next }));
           return;
         }
@@ -74,13 +73,11 @@ export function useStartPlan({ companySlug, jobSlug }: { companySlug: string; jo
         case "subscriptionNeeded":
           setStop({ kind: "subscribe" });
           return;
-        case "failed": {
-          const message = t("We couldn’t start your plan. Try again.");
-          setStop({ error: { message, needsAccount: false }, kind: "error" });
+        case "failed":
+          setStop({ kind: "failed" });
           return;
-        }
         case "limitReached":
-          setStop({ error: limitError(outcome), kind: "error" });
+          setStop({ kind: "limit", limit: received(outcome) });
           return;
         default:
           outcome satisfies never;
@@ -116,7 +113,7 @@ export function PrepareAction({
     );
   }
 
-  if (stop?.kind === "error" && stop.error.needsAccount) {
+  if (stop?.kind === "limit" && needsAccountFor(stop.limit.reason)) {
     return (
       <EnterLink className={className} href={signUpHref} link={DocumentLink} size="lg">
         {t("Create a free account")}
@@ -125,77 +122,70 @@ export function PrepareAction({
   }
 
   return (
-    <EnterButton busy={busy} className={className} onClick={onPrepare} size="lg">
+    <EnterButton busy={busy} className={className} onClick={() => onPrepare()} size="lg">
       {children}
     </EnterButton>
   );
 }
 
-/** Over a job's actions: what starting means for the person, or what stopped it. */
+function StopNote({ stop }: { stop: Exclude<Stop, { kind: "closed" }> }) {
+  const t = useExtracted();
+
+  if (stop.kind === "limit") {
+    return <JobLimitNote limit={stop.limit} />;
+  }
+
+  return stop.kind === "failed" ? (
+    <ChangeSaveError>{t("We couldn’t start your plan. Try again.")}</ChangeSaveError>
+  ) : (
+    <div role="alert">
+      <GateWords
+        line={t({
+          description:
+            "Under a company's job, when preparing for it takes the person's own subscription. Never name the plan: only the verb subscribe.",
+          message: "Subscribe to prepare for this job.",
+        })}
+      />
+    </div>
+  );
+}
+
+/**
+ * Over a job's actions: who pays and what the company learns if someone prepares, then what stopped
+ * the plan. A company that doesn't subscribe sees nobody, so there's nothing to say.
+ */
 export function JobNote({
   companyName,
-  isPaidByCompany,
+  job,
   stop,
 }: {
   companyName: string;
-  isPaidByCompany: boolean;
+  job: Pick<BrandOpeningView, "isPaidByCompany" | "isSharedWithCompany">;
   stop: Stop | null;
 }) {
   const t = useExtracted();
 
-  if (stop?.kind === "error") {
-    return <GoalErrorMessage error={stop.error} />;
-  }
-
-  if (stop?.kind === "subscribe") {
-    return (
-      <div role="alert">
-        <GateWords
-          line={t({
-            description:
-              "Under a company's job, when preparing for it takes the person's own subscription. Never name the plan: only the verb subscribe.",
-            message: "Subscribe to prepare for this job.",
-          })}
-        />
-      </div>
-    );
+  if (stop) {
+    return stop.kind !== "closed" && <StopNote stop={stop} />;
   }
 
   return (
-    <p className="text-muted-foreground text-sm">
-      {isPaidByCompany
-        ? t({
-            description:
-              "Over the button that makes a plan to get ready for a company's job, when the company pays for the lessons. {company} is its name.",
-            message: "{company} pays for your lessons and will see that you’re preparing.",
-            values: { company: companyName },
-          })
-        : t({
-            description:
-              "Over the button that makes a plan to get ready for a company's job. {company} is its name.",
-            message: "{company} will see that you’re preparing.",
-            values: { company: companyName },
-          })}
-    </p>
-  );
-}
-
-/** What the job asks for, under the words that fit where it shows. */
-export function JobWork({ asks, title }: { asks: readonly string[]; title: string }) {
-  return (
-    asks.length > 0 && (
-      <PageSection>
-        <PageSectionTitle className="text-base">{title}</PageSectionTitle>
-        <ListGroup>
-          {asks.map((ask) => (
-            <ListRow key={ask}>
-              <ListRowContent>
-                <ListRowTitle>{ask}</ListRowTitle>
-              </ListRowContent>
-            </ListRow>
-          ))}
-        </ListGroup>
-      </PageSection>
+    job.isSharedWithCompany && (
+      <p className="text-muted-foreground text-sm">
+        {job.isPaidByCompany
+          ? t({
+              description:
+                "Over the button that makes a plan to get ready for a company's job, when the company pays for the lessons. {company} is its name.",
+              message: "{company} pays for your lessons and will see that you’re preparing.",
+              values: { company: companyName },
+            })
+          : t({
+              description:
+                "Over the button that makes a plan to get ready for a company's job. {company} is its name.",
+              message: "{company} will see that you’re preparing.",
+              values: { company: companyName },
+            })}
+      </p>
     )
   );
 }

@@ -4,10 +4,8 @@ import { MAX_GOAL_SOURCES } from "@zoonk/core/goals/goal-input-limits";
 import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { PaperclipIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useLearnerAllowance } from "../../_components/allowance-context";
-import { findShownAllowance } from "../../_components/allowance-item";
 import { toHelpLimit } from "../../_components/comes-back-words";
-import { HelpLimitNotice, useLiveLimit } from "../../_components/help-limit-notice";
+import { HelpLimitNotice } from "../../_components/help-limit-notice";
 import { type Allowance, AllowanceCells } from "../../_components/limit-row";
 import { useLearnRoutes } from "../../learn-context";
 import { LearnLink } from "../../learn-link";
@@ -15,6 +13,7 @@ import { type AttachedSource } from "../onboarding-actions";
 import { UnreadableNote, useMaterialFullLine } from "./attached-chips";
 import { type StartAttachment } from "./material-goal";
 import { type AttachFailure } from "./material-items";
+import { useShownUploads } from "./use-shown-uploads";
 
 /** Every uploads limit draws what it limits, at the cap and on a refused add alike. */
 const UPLOADS_MARK = <PaperclipIcon aria-hidden="true" />;
@@ -147,13 +146,6 @@ function UploadsLeft({ allowance }: { allowance: Allowance }) {
       })}
     </p>
   );
-}
-
-/** A free learner's uploads, once three or fewer are left, and the limit once none are. */
-export function useShownUploads() {
-  const uploads = findShownAllowance({ allowance: useLearnerAllowance(), kind: "upload" });
-  const limit = useLiveLimit(uploads?.limit ?? null);
-  return uploads?.limit && !limit ? null : uploads;
 }
 
 /** At the upload limit the paperclip leaves the box, and this takes its place under it, untapped. */

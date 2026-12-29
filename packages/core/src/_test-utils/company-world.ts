@@ -1,12 +1,17 @@
 import { randomUUID } from "node:crypto";
 import { type Organization, db, eq, foundRow, tables } from "@zoonk/db";
-import { brandSiteFixture, companyCourseFixture } from "@zoonk/testing/fixtures/brands";
+import {
+  brandSiteFixture,
+  companyCourseFixture,
+  openingFixture,
+} from "@zoonk/testing/fixtures/brands";
 import {
   courseChapterFixture,
   libraryChapterFixture,
 } from "@zoonk/testing/fixtures/library-chapters";
 import { chapterLessonFixture } from "@zoonk/testing/fixtures/library-lessons";
 import { answerExplanationFixture, mediaAssetFixture } from "@zoonk/testing/fixtures/library-steps";
+import { productFixture } from "@zoonk/testing/fixtures/products";
 import { itemFixture } from "@zoonk/testing/fixtures/skills";
 import { sourceFixture } from "@zoonk/testing/fixtures/sources";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
@@ -129,16 +134,12 @@ export async function companyWorld() {
       })
       .returning()
       .then(foundRow),
-    db
-      .insert(tables.brandOpenings)
-      .values({
-        applyUrl: "https://jobs.example/support",
-        organizationId,
-        slug: `support-${randomUUID()}`,
-        title: "Support specialist",
-      })
-      .returning()
-      .then(foundRow),
+    openingFixture({
+      applyUrl: "https://jobs.example/support",
+      lines: { asks: ["You write to customers kindly"] },
+      organizationId,
+      title: "Support specialist",
+    }),
     db
       .insert(tables.brandProblems)
       .values({
@@ -207,10 +208,19 @@ export async function companyWorld() {
     stepId: worked.id,
   });
 
-  const [website, page] = await Promise.all([
+  const [website, page, secondProduct, openingLine] = await Promise.all([
     secondWebsite(site.organization),
     companyAcademy({ organizationId, productId: site.product.id }),
+    productFixture({ name: "Papertrail Quotes", organizationId }),
+    db.query.openingLines.findFirst({ where: { openingId: opening.id } }).then(foundRow),
   ]);
+
+  // The one course of the page someone started, so it has lessons.
+  await courseChapterFixture({
+    chapterId: extra.chapter.id,
+    courseId: page.courses.other.id,
+    position: 0,
+  });
 
   return {
     ...site,
@@ -225,12 +235,14 @@ export async function companyWorld() {
     drawing,
     lessonId: first.lesson.id,
     opening,
+    openingLine,
     organizationId,
     otherChapterId: chapter.id,
     otherChapterLessonId,
     otherLessonId: second.lesson.id,
     otherProblem,
     screens: { check, explanation, hook, worked },
+    secondProduct,
     skillId: first.skillId,
     stepIds: steps.map((step) => step.id),
     website,

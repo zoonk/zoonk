@@ -60,8 +60,7 @@ export async function findLeadCourse(organizationId: string): Promise<string | n
       where: { course: { courseChapters: true, organizationId } },
     }),
     db.query.academyCourses.findFirst({
-      // oxlint-disable-next-line zoonk/ordered-sort, sort-keys -- A related table's column can't be in a list.
-      orderBy: { shelf: { position: "asc", id: "asc" }, position: "asc" },
+      orderBy: (row) => [asc(row.position), asc(row.courseId)],
       where: {
         AND: [LISTED_COURSE, { course: { organizationId } }],
         kind: "idea",

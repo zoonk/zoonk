@@ -1,9 +1,9 @@
 import { PastChanges, WaitingChanges } from "@/components/dashboard/changes/change-list";
 import { DashboardChildPage } from "@/components/dashboard/dashboard-page";
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { readyOrMissing, toSearchText } from "@/lib/dashboard-answer";
 import { listBrandChanges } from "@zoonk/core/brands/changes/list-brand-changes";
 import { LearnLink } from "@zoonk/learn/learn-link";
+import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";

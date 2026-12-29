@@ -83,6 +83,6 @@ export async function getSolutionsMenuPages(current?: MarketingPlace["current"])
 
   return [
     { current: current === "courses", href: "/courses", name: t("Courses") },
-    { current: current === "brands", href: "/brands", name: t("Brands") },
+    { current: false, href: "/brands", name: t("Brands") },
   ] as const;
 }

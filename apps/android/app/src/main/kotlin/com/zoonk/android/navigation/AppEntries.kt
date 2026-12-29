@@ -13,6 +13,7 @@ import com.zoonk.android.feature.challenge.challengeEntries
 import com.zoonk.android.feature.checkpoint.checkpointEntries
 import com.zoonk.android.feature.collection.collectionEntries
 import com.zoonk.android.feature.conversation.LanguageCheckpointCall
+import com.zoonk.android.feature.conversation.SkillTestTalk
 import com.zoonk.android.feature.conversation.conversationEntries
 import com.zoonk.android.feature.essay.essayEntries
 import com.zoonk.android.feature.exam.examEntries
@@ -30,6 +31,7 @@ import com.zoonk.android.feature.onboarding.course.onboardingCourseEntries
 import com.zoonk.android.feature.onboarding.setup.onboardingSetupEntries
 import com.zoonk.android.feature.onboarding.start.DeclinedGoalPage
 import com.zoonk.android.feature.onboarding.start.onboardingStartEntries
+import com.zoonk.android.feature.people.peopleEntries
 import com.zoonk.android.feature.placementtest.placementTestEntries
 import com.zoonk.android.feature.plan.planEntries
 import com.zoonk.android.feature.planlink.planLinkEntries
@@ -40,6 +42,7 @@ import com.zoonk.android.feature.session.missionDoneEntries
 import com.zoonk.android.feature.session.sessionEntries
 import com.zoonk.android.feature.settings.licensesEntries
 import com.zoonk.android.feature.settings.settingsEntries
+import com.zoonk.android.feature.skilltest.skillTestEntries
 import com.zoonk.android.feature.speaking.speakingEntries
 import com.zoonk.android.feature.stats.statsEntries
 import com.zoonk.android.feature.subscription.subscriptionEntries
@@ -79,6 +82,7 @@ fun appEntries(
         })
         challengeEntries(app, navigator)
         testOutEntries(app, navigator)
+        skillTestEntries(app, navigator, call = { SkillTestTalk(it, app) })
         focusTestEntries(app, navigator)
         placementTestEntries(app, navigator)
         essayEntries(app, navigator)
@@ -96,5 +100,6 @@ fun appEntries(
         collectionEntries(app, navigator)
         catalogEntries(app, navigator)
         brandsEntries(app, navigator)
+        peopleEntries(app, navigator)
         statsEntries(app, navigator)
     }
