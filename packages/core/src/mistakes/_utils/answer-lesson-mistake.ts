@@ -268,6 +268,7 @@ async function answerStoredLessonMistake({
               answer: canonicalAnswer,
               isCorrect: verdict.isCorrect,
               language: lesson.targetLanguage,
+              looked: input.usedHelp,
               spelling: verdict.spelling,
               step: lesson.step,
             })

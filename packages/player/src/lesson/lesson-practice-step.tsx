@@ -8,6 +8,7 @@ import { useMemo, useState } from "react";
 import { LessonPicturesProvider } from "./_components/lesson-pictures";
 import { fromServerCheck, fromSpokenGrade } from "./_utils/lesson-results";
 import { hasWordBank } from "./_utils/lesson-steps";
+import { readMemoryHelp } from "./_utils/memory-help";
 import { BoardMissesContext } from "./feedback/board-misses";
 import { LessonExplain, useExplains } from "./feedback/lesson-explain";
 import { LessonSpokenWords, localTake } from "./feedback/lesson-spoken-words";
@@ -186,6 +187,7 @@ export function LessonPracticeStep(props: Props) {
 
   const { step } = lesson;
   const [shown, setShown] = useState(props.draft?.shown ?? 0);
+  const [helped, setHelped] = useState<string[]>([]);
   const work = useNotebookWork(props);
   const selected = answer && "kind" in answer ? answer : undefined;
 
@@ -200,6 +202,7 @@ export function LessonPracticeStep(props: Props) {
     ...initial,
     answers: selected ? { [step.id]: selected } : {},
     checkIssue: recordIssue,
+    helped,
     phase: getPhase({ disabled, graded: graded !== null }),
     results: graded ? { [step.id]: graded } : {},
     resumedPlace: work.resumedPlace,
@@ -240,6 +243,7 @@ export function LessonPracticeStep(props: Props) {
     goBack: idle,
     hintShown: (_, count) => {
       props.onHintShown?.();
+      setHelped([step.id]);
 
       if (count) {
         work.hint(count);
@@ -256,7 +260,7 @@ export function LessonPracticeStep(props: Props) {
     skipWriting: onDontKnow,
     startPractice: idle,
     startRecording: idle,
-    submitSpokenAnswer: onRecord ?? idle,
+    submitSpokenAnswer: (input) => onRecord?.({ ...input, ...readMemoryHelp({ helped, step }) }),
     tryAgain: idle,
   };
 

@@ -3,6 +3,7 @@ import { page } from "vitest/browser";
 import { allowMicrophone } from "../_test-utils/microphone";
 import { choiceQuestion, openScreenBlock } from "../_test-utils/question-block";
 import { runAnswer } from "../_test-utils/render-lesson-player";
+import { chooseScreenOption } from "../_test-utils/screen-options";
 import { startTodayAtNoon } from "../_test-utils/today-at-noon";
 import { type BlockScreenActions } from "../lesson/block-screen";
 import { CANT_TALK_TODAY, setChosenToday } from "../lesson/use-today-choice";
@@ -51,7 +52,7 @@ async function goOn() {
   await page.getByRole("button", { name: /^Continue/u }).click();
 }
 
-async function record() {
+async function recordTake() {
   await page.getByRole("button", { exact: true, name: "Record" }).click();
   await page.getByRole("button", { name: /^Stop/u }).click();
 }
@@ -100,7 +101,7 @@ describe("a block that plays its questions on lesson screens", () => {
 
     await expect.element(page.getByRole("progressbar", { name: "Question 2 of 2" })).toBeVisible();
 
-    await record();
+    await recordTake();
 
     await expect
       .element(page.getByRole("button", { name: "I said it right" }))
@@ -120,11 +121,35 @@ describe("a block that plays its questions on lesson screens", () => {
 
     await buildTheLine();
     await goOn();
-    await record();
+    await recordTake();
     await buildTheLine();
 
     await expect
       .poll(() => answer.mock.lastCall?.[0])
       .toMatchObject({ answer: { kind: "reading" }, itemId: "say" });
+  });
+
+  it("shows a covered line when asked, and says so with whatever answers it", async () => {
+    allowMicrophone();
+
+    const record = vi.fn<BlockScreenActions["record"]>().mockResolvedValue({ status: "noSpeech" });
+    const { answer } = screenBlock({ record });
+
+    await buildTheLine();
+    await goOn();
+    await page.getByRole("button", { name: "Show the sentence" }).click();
+
+    await expect.element(page.getByText("How much is the rent?")).toBeVisible();
+
+    await recordTake();
+
+    await expect.poll(() => record.mock.lastCall?.[0]).toMatchObject({ usedHelp: true });
+
+    await chooseScreenOption("I can’t talk now");
+    await buildTheLine();
+
+    await expect
+      .poll(() => answer.mock.lastCall?.[0])
+      .toMatchObject({ itemId: "say", usedHelp: true });
   });
 });

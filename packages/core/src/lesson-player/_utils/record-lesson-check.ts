@@ -89,6 +89,7 @@ export async function recordCheck({
         answer: input.answer,
         isCorrect: verdict.isCorrect,
         language: row.lesson.targetLanguage,
+        looked: input.usedHelp,
         spelling: verdict.spelling,
         step,
       }),

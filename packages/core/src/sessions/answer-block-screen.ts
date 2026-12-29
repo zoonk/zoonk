@@ -104,6 +104,7 @@ export async function answerBlockScreen({
         replay: lesson,
         skillId,
         timeZone,
+        usedHelp: input.usedHelp,
         verdict,
       })),
       itemId,

@@ -34,6 +34,8 @@ export type BlockScreenActions = {
     answer: Answer;
     durationMs: number;
     itemId: string;
+    /** The learner uncovered the line before answering. */
+    usedHelp?: boolean;
   }) => Promise<ScreenAnswerOutcome>;
   record: (
     input: Recording & { attemptId: string; stepId: string },
@@ -120,6 +122,7 @@ export function BlockScreen({
   const [recordIssue, setRecordIssue] = useState<PracticeProps["recordIssue"]>(null);
   const clock = useQuestionClock();
   const activeTake = useRef<string | null>(null);
+  const helped = useRef(false);
   const checkNote = useCheckNote({ checking: phase.kind === "checking" });
   const placedNote = usePlacedMainActionNote();
 
@@ -146,7 +149,12 @@ export function BlockScreen({
     setPhase({ kind: "checking", selected: answer });
 
     const outcome = await actions
-      .answer({ answer, durationMs: clock.durationMs(), itemId })
+      .answer({
+        answer,
+        durationMs: clock.durationMs(),
+        itemId,
+        ...(helped.current && { usedHelp: true }),
+      })
       .catch(() => ({ status: "failed" as const }));
 
     if (outcome.status === "answered") {
@@ -215,6 +223,9 @@ export function BlockScreen({
             onContinue={() => onDone({ isCorrect: feedback?.isCorrect ?? false })}
             onDispute={noDispute}
             onDontKnow={() => void check({ dontKnow: true })}
+            onHintShown={() => {
+              helped.current = true;
+            }}
             onRecord={(recording) => void record(recording)}
             recordIssue={recordIssue}
             result={feedback?.result ?? null}

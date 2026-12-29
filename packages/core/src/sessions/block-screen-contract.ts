@@ -1,7 +1,7 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { answerDurationSchema, answerTimeZoneSchema } from "../learner/contract";
-import { lessonStepAnswerSchema } from "../lesson-player/contract";
+import { lessonStepAnswerSchema, lessonStepCheckInputSchema } from "../lesson-player/contract";
 
 export const blockScreenAnswerInputSchema = z
   .object({
@@ -15,6 +15,7 @@ export const blockScreenAnswerInputSchema = z
     durationMs: answerDurationSchema,
     itemId: uuidSchema().meta({ description: "The question whose screen (`screen`) this answers" }),
     timeZone: answerTimeZoneSchema,
+    usedHelp: lessonStepCheckInputSchema.shape.usedHelp,
   })
   .strict()
   .meta({ id: "BlockScreenAnswerInput" });

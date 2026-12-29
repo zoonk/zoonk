@@ -9,7 +9,13 @@ import {
   type PracticeStep,
 } from "./mistake-practice-state";
 
-type RecordingInput = { audio: Blob; durationMs: number; micStartupMs?: number };
+type RecordingInput = {
+  audio: Blob;
+  durationMs: number;
+  micStartupMs?: number;
+  /** Whether a line to say from memory was shown first; absent for any other line. */
+  usedHelp?: boolean;
+};
 
 type RecordingIssue =
   | { status: "missedStart" }

@@ -7,6 +7,7 @@ import { useAnswerAttempts } from "@zoonk/learn/_utils/use-answer-attempts";
 import { settleWithin } from "@zoonk/utils/timeout";
 import { type Dispatch, useRef } from "react";
 import { fromServerCheck, fromSpokenGrade } from "./_utils/lesson-results";
+import { readMemoryHelp } from "./_utils/memory-help";
 import { type UngradedAnswers } from "./_utils/ungraded-answers";
 import { type LessonPlayerAction, type LessonPlayerState } from "./lesson-player-state";
 import { type LessonPlayerAdapters, type PlayableLibraryStep } from "./lesson-player-types";
@@ -80,13 +81,6 @@ function usePracticeRetry({ adapters, dispatch, ensureRun, resendUnsaved, state 
     dispatch({ answer, position, result, stepId: step.id, type: "practiceRetried" });
     return true;
   };
-}
-
-/** Sent as false too: an app that shows the whole line sends nothing, so only false says it was from memory. */
-function readMemoryHelp({ helped, step }: { helped: string[]; step: PlayableLibraryStep }) {
-  return step.kind === "spokenAnswer" && step.fromMemory
-    ? { usedHelp: helped.includes(step.id) }
-    : {};
 }
 
 export function useStepGrading(options: Grading) {

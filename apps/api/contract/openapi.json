@@ -37761,6 +37761,10 @@
           "timeZone": {
             "description": "The device's IANA time zone, used to determine the local study day",
             "type": "string"
+          },
+          "usedHelp": {
+            "description": "The learner saw a hint or explanation before answering",
+            "type": "boolean"
           }
         },
         "required": [

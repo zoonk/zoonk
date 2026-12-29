@@ -144,18 +144,21 @@ export type GivenAnswer = LessonStepAnswer | { dontKnow: true };
 
 /**
  * What an answer the learner built, sent or typed recalled. Null for one that only recognized a
- * line, such as a choice or a meaning put together from what was heard.
+ * line, such as a choice or a meaning put together from what was heard. `looked`: they saw a hint
+ * first, which on a covered line is the line itself.
  */
 export function toLineRecall({
   answer,
   isCorrect,
   language,
+  looked = false,
   spelling,
   step,
 }: {
   answer: GivenAnswer;
   isCorrect: boolean;
   language: string | null;
+  looked?: boolean;
   /** How a right answer with a typo is written. */
   spelling?: string | null;
   step: PlayableLibraryStep;
@@ -163,7 +166,11 @@ export function toLineRecall({
   const asked = getAskedLine(step);
   const made = readMadeLine(answer);
 
-  return language && asked !== null && made
-    ? { asked, isRight: isCorrect, language, made: spelling ? [...made, spelling] : made }
-    : null;
+  if (!language || asked === null || !made) {
+    return null;
+  }
+
+  return looked && step.kind === "spokenAnswer"
+    ? { asked, isRight: false, language, made: [] }
+    : { asked, isRight: isCorrect, language, made: spelling ? [...made, spelling] : made };
 }
