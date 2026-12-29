@@ -236,6 +236,11 @@ export const lessons = pgTable(
      */
     ownerId: uuid("owner_id"),
     promptVersion: text("prompt_version").notNull(),
+    /**
+     * The signs a reading lesson teaches, picked before it's written: no other lesson of its script
+     * teaches them.
+     */
+    readingSigns: text("reading_signs").array().notNull().default([]),
     /** They belong to the lesson, not the goal that first asked, so every reuse gets them. */
     relatedQuestions: text("related_questions").array().notNull().default([]),
     runId: text("run_id").notNull(),

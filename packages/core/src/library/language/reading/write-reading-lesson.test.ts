@@ -121,7 +121,7 @@ function freshReader(): string {
 }
 
 describe(writeReadingLesson, () => {
-  it("teaches the signs of the chapter's own words, has them read, and never teaches one twice", async () => {
+  it("teaches the signs of the chapter's own words, has them read, and never teaches one twice, even in two lessons written at once", async () => {
     const language = freshReader();
     const key = crypto.randomUUID().slice(0, 4);
 
@@ -164,13 +164,18 @@ describe(writeReadingLesson, () => {
       ],
     });
 
+    const later = await Promise.all(
+      [2, 3].map((number) => claimReadingLesson({ language, number, targetLanguage: "ja" })),
+    );
+
     mockCards();
-    await writeAndPublish(await claimReadingLesson({ language, number: 2, targetLanguage: "ja" }));
+    mockCards();
+    await Promise.all(later.map((next) => writeAndPublish(next)));
 
-    const second = vi.mocked(generateAlphabetLesson).mock.calls[1]?.[0];
+    const taught = vi.mocked(generateAlphabetLesson).mock.calls.map(([{ signs }]) => signs);
 
-    expect(second?.signs.length).toBeGreaterThan(0);
-    expect(second?.signs.filter((sign) => first?.signs.includes(sign))).toStrictEqual([]);
+    expect(taught.map((signs) => signs.length > 0)).toStrictEqual([true, true, true]);
+    expect(new Set(taught.flat()).size).toBe(taught.flat().length);
   });
 
   it("holds back a lesson that leaves out one of its signs, which no later lesson would teach", async () => {
