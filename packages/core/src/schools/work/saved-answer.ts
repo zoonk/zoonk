@@ -25,8 +25,18 @@ const savedAnswerSchema = z.object({
 
 export type SavedAnswer = z.infer<typeof savedAnswerSchema> & { given: JsonObject | null };
 
+/** One whose time was over. Whether it was right stays beside it, and nothing says how it was answered. */
+const ERASED: z.infer<typeof savedAnswerSchema> = {
+  durationMs: null,
+  given: null,
+  picked: null,
+  score: null,
+  teaches: true,
+  usedHelp: false,
+};
+
 export function readSavedAnswer(value: unknown) {
-  return savedAnswerSchema.parse(value);
+  return value === null ? ERASED : savedAnswerSchema.parse(value);
 }
 
 export function toGradedAnswer({

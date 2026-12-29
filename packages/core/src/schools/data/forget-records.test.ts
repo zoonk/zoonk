@@ -4,6 +4,7 @@ import { type SchoolDue, db, eq, foundRow, matching, sql, tables } from "@zoonk/
 import { closedSchoolModels } from "@zoonk/db/school-models";
 import { withTestDatabaseOwner } from "@zoonk/db/test-database";
 import { sendEmail } from "@zoonk/mailer";
+import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { MS_PER_DAY } from "@zoonk/utils/date";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { keepBlobStoreInMemory, storedAt } from "../../_test-utils/blob-uploads";
@@ -18,6 +19,7 @@ import { workInSchool } from "../access/work-in-school";
 import { isSealed } from "../history/shown-changes";
 import { sealContent } from "../imports/import-content";
 import { sealWords } from "../work/own-words";
+import { rebuildMastery } from "../work/rebuild-mastery";
 import { deleteAsOwner } from "./as-owner";
 import { CHILD_RECORDS } from "./child-records";
 import { deleteClosedSchool, tendClosedSchool } from "./delete-closed-school";
@@ -475,6 +477,33 @@ describe("records whose time is over", () => {
       await expect(
         database.query.schoolHistories.findMany({ where: { capability: "x" } }),
       ).resolves.toMatchObject([{ after: null }, { after: null }, { after: null }]);
+    });
+  });
+
+  it("leave what a student knew to go on from, when they answer the same skill again", async () => {
+    const { personId, schoolId } = world.home;
+    const { id: skillId } = await skillFixture();
+    keepFiles(await writeLife(world.home, "ZEBRAVOX"));
+
+    await workInSchool(schoolId, async ({ db: database }) => {
+      await database
+        .update(tables.workAnswers)
+        .set({ skillId })
+        .where(eq(tables.workAnswers.personId, personId));
+    });
+
+    await forgetOldRecords({ now: YEARS_LATER, schoolId });
+
+    await workInSchool(schoolId, async ({ db: database }) => {
+      const pairs = [{ personId, skillId }];
+      await rebuildMastery({ db: database, pairs, timeZone: "America/Chicago" });
+
+      await expect(
+        database.query.masteries.findMany({
+          columns: { reps: true },
+          where: { personId, skillId },
+        }),
+      ).resolves.toStrictEqual([{ reps: 1 }]);
     });
   });
 

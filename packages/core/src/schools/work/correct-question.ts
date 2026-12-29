@@ -10,9 +10,9 @@ import { type recordAnswers } from "./record-answers";
 import { readSavedAnswer } from "./saved-answer";
 import { toJson } from "./to-json";
 
-/** Where a person decided, their word stands. */
+/** Where a person decided, their word stands, and so does how it went once nobody knows what was answered. */
 function regrade(answer: WorkAnswer, question: GivenQuestion) {
-  if (answer.markedById && answer.via !== "tap") {
+  if ((answer.markedById && answer.via !== "tap") || answer.answer === null) {
     return { ...answer, points: question.everyoneGetsPoints ? question.points : answer.points };
   }
 
