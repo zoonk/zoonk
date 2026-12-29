@@ -3,7 +3,7 @@ import { getFreePlanLimits } from "@zoonk/core/entitlements/plan-limits";
 import { db, matching, tables } from "@zoonk/db";
 import { type Page, expect, test } from "./fixtures";
 import { goOnTo, openAs, playStudyLesson } from "./study-flow";
-import { createStudySet, findTodayStart } from "./study-set";
+import { createStudySet, findLearnStart } from "./study-set";
 
 /** `startedLessonId` is a lesson the learner started elsewhere, such as the Library, with one of them. */
 async function useUpFreeLessons(userId: string, startedLessonId?: string) {
@@ -28,7 +28,7 @@ async function expectUsedUp(page: Page) {
 }
 
 test.describe("A free learner out of lessons", () => {
-  test("offers Subscribe on Today and explains the limit on the locked lesson", async ({
+  test("offers Subscribe on Learn and explains the limit on the locked lesson", async ({
     browser,
   }) => {
     const { goal, user } = await createStudySet();
@@ -40,16 +40,16 @@ test.describe("A free learner out of lessons", () => {
 
     await page.getByRole("link", { name: "Leave" }).click();
 
-    await expect(page).toHaveURL((url) => url.pathname === "/today");
+    await expect(page).toHaveURL((url) => url.pathname === "/learn");
 
     await expect(page.getByRole("link", { name: /^Subscribe/u })).toHaveAttribute(
       "href",
       /\/subscription$/u,
     );
 
-    await expect(findTodayStart(page)).toHaveCount(0);
+    await expect(findLearnStart(page)).toHaveCount(0);
 
-    await page.getByRole("link", { name: /^Discounts in your head/u }).click();
+    await page.getByRole("link", { name: /^Finding the new price/u }).click();
 
     await expect(page).toHaveURL((url) => url.pathname === "/session");
 
@@ -68,13 +68,13 @@ test.describe("A free learner out of lessons", () => {
     await page.context().close();
   });
 
-  test("still opens from Today a lesson they started in the Library", async ({ browser }) => {
+  test("still opens from Learn a lesson they started in the Library", async ({ browser }) => {
     const { lesson, user } = await createStudySet();
     await useUpFreeLessons(user.id, lesson.id);
     const page = await openAs(browser, user);
 
-    await page.goto("/today");
-    await findTodayStart(page).click();
+    await page.goto("/learn");
+    await findLearnStart(page).click();
     await playStudyLesson(page);
     await goOnTo(page, "You’ve used your free lessons");
     await page.getByRole("button", { name: "More options for Finding the new price" }).click();

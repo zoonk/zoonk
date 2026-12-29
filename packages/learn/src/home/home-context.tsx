@@ -2,26 +2,25 @@
 
 import { type WeekSummary } from "@zoonk/core/milestones/contract";
 import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
-import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
+import { type GoalLearnView } from "@zoonk/core/view-models/learn/get-learn";
 import { createContext, use } from "react";
 import { type StopOpen } from "../_components/stop-row";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type MissionLinks } from "../missions/mission-links";
 import { type LessonReadiness } from "../session/session-types";
+import { type StartStop } from "../session/set-stops";
 import { type NextCourse, type NextLevel } from "../session/story/story-next-level";
 
-/** The change an exam choice made to the plan, as far as Today needs it to undo it. */
+/** The change an exam choice made to the plan, as far as Learn needs it to undo it. */
 export type ExamChoiceChange = { canUndo: boolean; id: string };
 
 /**
  * Each action resolves to whether it worked, or what it saved. One that stops because the learner
  * left (another page or goal) resolves true: it has nothing to report, even when they come back.
  */
-export type TodayActions = {
+export type HomeActions = {
   /** Starts the next level of a finished goal and opens it. */
   acceptNextLevel: (offer: NextLevel) => Promise<boolean>;
-  /** Today reads itself again once the goal is archived, and shows the learner's next goal. */
-  archiveGoal: () => Promise<boolean>;
   /** Null when it wasn't saved. */
   chooseExamOption: (input: {
     group: string;
@@ -34,9 +33,8 @@ export type TodayActions = {
   /** After the exam's day: goes on with the lessons left. */
   keepStudying: () => Promise<boolean>;
   lessonAgainHref: (lessonId: string) => string;
-  lessonsHref: string;
   missionLinks: MissionLinks;
-  mistakesHref: string;
+  newGoalHref: string;
   /** A written lesson opens its page at once; any other stop starts first. */
   open: (stop: GoalStop) => StopOpen;
   /** Asks for what's next to be prepared, when nobody is preparing it. */
@@ -47,46 +45,39 @@ export type TodayActions = {
    * since it counts everything the learner does on Zoonk.
    */
   readWeeklyRecap?: () => Promise<WeekSummary | null>;
-  /** Reads Today again only when the plan changed since it was read. */
+  /** Reads Learn again only when the plan changed since it was read. */
   refresh: () => unknown;
   reread: () => void;
   /** Starts the goal's stopped rebuild again; resolves to whether it started. */
   retryRebuild: () => Promise<boolean>;
   skip: (stop: GoalStop) => Promise<boolean>;
+  /** Another stage's address; null for the learner's own, which is Learn itself. */
+  stageHref: (stageId: number | null) => string;
   /** Starts the Focus test and opens its first question; false when it didn't start. */
   startFocusTest: () => Promise<boolean>;
+  startStop: StartStop;
   undoExamChoice: (changeId: string) => Promise<boolean>;
 };
 
-/** Today shows the one notice its read picked (`today.notice`), so the host passes every one it has. */
-export type TodayHostNotices = {
-  practice: React.ReactNode | null;
-  sourceChange: React.ReactNode | null;
-  uploadRequest: React.ReactNode | null;
-};
+/** Learn shows the one row its read picked (`quiet`), so the host passes those only it can draw. */
+export type HomeHostRows = { pronunciation: React.ReactNode; uploadRequest: React.ReactNode };
 
-export const NO_TODAY_HOST_NOTICES: TodayHostNotices = {
-  practice: null,
-  sourceChange: null,
-  uploadRequest: null,
-};
-
-type TodayScreenValue = {
-  actions: TodayActions;
+type HomeValue = {
+  actions: HomeActions;
   buddy: LearnBuddy | null;
-  notices: TodayHostNotices;
-  /** The next lessons are being made ready now; false once that takes too long to wait for. */
-  preparing: boolean;
-  today: GoalTodayView;
+  hostRows: HomeHostRows;
+  learn: GoalLearnView;
+  /** Learn is being read again after something the learner did. */
+  rereading: boolean;
 };
 
-export const TodayScreenContext = createContext<TodayScreenValue | null>(null);
+export const HomeContext = createContext<HomeValue | null>(null);
 
-export function useTodayScreen(): TodayScreenValue {
-  const value = use(TodayScreenContext);
+export function useHome(): HomeValue {
+  const value = use(HomeContext);
 
   if (!value) {
-    throw new Error("Today components must be used within TodayScreen");
+    throw new Error("Learn's parts must be used within HomeScreen");
   }
 
   return value;

@@ -1,13 +1,10 @@
 import { Page, PageHeader, PageHeaderContent, PageTitle } from "../_components/page";
 import { BuddyArt } from "../buddies/buddy-art";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
-import { TodayStatusLine, TodayStatusSentence } from "./today-status-line";
-
-export { TodayPractice } from "./today-practice";
 
 /**
- * The learner's buddy over a title: asleep on a day off and while a goal is paused, awake on a
- * return with no goal, cheering over a plan that's ready.
+ * The learner's buddy over a title: asleep while a goal is paused, awake on a return with no goal,
+ * cheering over a plan that's ready.
  */
 export function TitleBuddy({
   buddy,
@@ -26,7 +23,7 @@ export function TitleBuddy({
   );
 }
 
-export function TodayPageHeader({ art, title }: { art?: React.ReactNode; title: string }) {
+export function HomePageHeader({ art, title }: { art?: React.ReactNode; title: string }) {
   return (
     <PageHeader>
       <PageHeaderContent className="w-full">
@@ -37,29 +34,24 @@ export function TodayPageHeader({ art, title }: { art?: React.ReactNode; title: 
   );
 }
 
-/** `bottomBar` is the state's `BottomBar`, with its one way on. */
-export function TodayAtRest({
+/** Learn with nothing to study now, such as a paused goal: the buddy, what's so and one way on. */
+export function HomeAtRest({
   banner = null,
   bottomBar,
-  icon,
-  sentence,
+  buddy,
+  sleeping,
   title,
 }: {
   banner?: React.ReactNode;
   bottomBar: React.ReactNode;
-  icon: React.ReactNode;
-  sentence: string;
+  buddy: LearnBuddy | null;
+  sleeping?: boolean;
   title: string;
 }) {
   return (
-    <Page className="gap-5" data-slot="today-goal-at-rest">
+    <Page className="gap-5" data-slot="home-at-rest">
       {banner}
-      <TodayPageHeader title={title} />
-
-      <TodayStatusLine icon={icon}>
-        <TodayStatusSentence>{sentence}</TodayStatusSentence>
-      </TodayStatusLine>
-
+      <HomePageHeader art={<TitleBuddy buddy={buddy} sleeping={sleeping} />} title={title} />
       {bottomBar}
     </Page>
   );

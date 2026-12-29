@@ -5,6 +5,7 @@ import {
   type LearnerSummaryPlaces,
 } from "@zoonk/core/learner/summary/learner-summary-contract";
 import { BeltLevel } from "@zoonk/learn/shell/level-link";
+import { usePageNames } from "@zoonk/learn/shell/use-page-names";
 import { Belt } from "@zoonk/ui/components/belt";
 import { DropdownMenu, DropdownMenuTrigger } from "@zoonk/ui/components/dropdown-menu";
 import { SIDEBAR_ACCOUNT_CLASS, SidebarSection } from "@zoonk/ui/components/sidebar";
@@ -108,11 +109,11 @@ function StudySectionView({
   level?: LearnerSummary["level"];
   places?: LearnerSummaryPlaces;
 }) {
-  const t = useExtracted();
+  const { practice } = usePageNames();
 
   return (
     <>
-      <SidebarSection aria-label={t("Study")} label={t("Study")}>
+      <SidebarSection aria-label={practice} label={practice}>
         <StudyLinksView places={places} />
       </SidebarSection>
       <StatsLinks level={level} />

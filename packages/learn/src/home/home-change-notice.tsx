@@ -11,7 +11,7 @@ import {
   SuggestionSummary,
 } from "../_components/suggestion";
 
-export function TodayChangeNotice({ message }: { message: string }) {
+export function HomeChangeNotice({ message }: { message: string }) {
   const t = useExtracted();
 
   return (

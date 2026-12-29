@@ -10,9 +10,9 @@ import {
 } from "@zoonk/ui/components/collapsible";
 import { useExtracted } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
+import { FoldRow, focusRevealedRow } from "../_components/fold-row";
 import { StepRow, StepRows } from "../_components/step-card";
 import { useFormatRange } from "../_utils/range";
-import { FoldRow, focusRevealedRow } from "../today/today-fold-row";
 import { BandScale } from "./band-scale";
 import { useMockNumber } from "./mock-labels";
 import { ResultSection } from "./mock-result-section";

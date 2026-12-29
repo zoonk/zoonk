@@ -23,7 +23,7 @@ import { switchGoal } from "./switch-goal";
 import { toSwitcherGoals, toSwitcherWaitingGoals, useMenuStartsGoal } from "./switcher-goals";
 
 /** The pages whose own goal box starts a goal, so a phone's bar doesn't offer "New goal" again. */
-const GOAL_BOX_PATHS: ReadonlySet<string> = new Set(["/start", "/today"]);
+const GOAL_BOX_PATHS: ReadonlySet<string> = new Set(["/start", "/learn"]);
 
 function PendingAppGoalMenu(props: GoalMenuProps) {
   return (
@@ -133,7 +133,11 @@ function GoalMenu({ activeOnly, placement, visitor }: MenuProps) {
       explanationHref="/explain"
       exploreHref={places.courses}
       goalRoom={goalRoom}
-      goals={toSwitcherGoals(goals).map((goal) => (company ? { ...goal, company: null } : goal))}
+      goals={toSwitcherGoals(goals).map((goal) => ({
+        ...goal,
+        company: company ? null : goal.company,
+        progress: goal.id === learner.summary.activeGoalId ? learner.summary.progress : null,
+      }))}
       hasAccount={!learner.summary.identity.isAnonymous}
       newGoalHref={company ? homeHref : "/start"}
       onSelect={switchGoal}

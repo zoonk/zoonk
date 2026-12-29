@@ -130,7 +130,7 @@ function ChooserMainAction({
 
   if (preparing) {
     return (
-      <EnterLink className={DETAIL_PRIMARY_CLASS} href={routes.today} size="lg">
+      <EnterLink className={DETAIL_PRIMARY_CLASS} href={routes.learn} size="lg">
         {t("Keep studying")}
       </EnterLink>
     );

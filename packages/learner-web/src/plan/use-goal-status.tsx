@@ -36,7 +36,7 @@ export function useGoalStatus({
       }
 
       if (outcome === "saved" && next === "archived") {
-        router.push("/today");
+        router.push("/learn");
       } else if (outcome === "saved") {
         router.refresh();
       }

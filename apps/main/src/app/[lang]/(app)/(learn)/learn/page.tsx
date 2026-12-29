@@ -1,4 +1,4 @@
 export {
-  TodayPage as default,
-  getTodayMetadata as generateMetadata,
-} from "@zoonk/learner-web/today/today-page";
+  LearnPage as default,
+  getLearnMetadata as generateMetadata,
+} from "@zoonk/learner-web/home/home-page";

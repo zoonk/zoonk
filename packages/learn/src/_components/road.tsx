@@ -277,3 +277,30 @@ export function Road({
     </Frame>
   );
 }
+
+/** The road's line and the learner's place on it, before their plan is read. */
+export function RoadSkeleton({ className }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        "@container/road relative w-full shrink-0 overflow-x-clip",
+        SIZE.page.road,
+        className,
+      )}
+      data-slot="road-skeleton"
+    >
+      <div className={cn("absolute inset-0", ROAD_CENTER_CLASS[SIZE.page.center])}>
+        <span className="absolute inset-x-0 bottom-0 grid h-[4em] items-center">
+          <span className="bg-surface-3 h-[0.1875em]" />
+        </span>
+        <span
+          className="absolute bottom-0 grid h-[4em] w-0 place-items-center justify-center"
+          style={{ insetInlineStart: getPosition(0) }}
+        >
+          <span className="bg-surface-3 size-[2.75em] rounded-full" />
+        </span>
+      </div>
+    </div>
+  );
+}

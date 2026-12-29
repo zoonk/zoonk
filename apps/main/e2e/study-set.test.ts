@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { waitForFullPrefetch } from "@zoonk/e2e/full-prefetch";
 import { expectHydrated } from "@zoonk/e2e/hydration";
-import { type Page, expect, test } from "./fixtures";
+import { expect, test } from "./fixtures";
 import { type StreamEvent, followRun } from "./generation-run";
 import { confirmLessonWriter } from "./lesson-writer";
 import {
@@ -14,22 +14,18 @@ import {
   waitForLessonStart,
   writeStudyLesson,
 } from "./study-flow";
-import { createStudySet, findTodayStart, seedAnsweredReview } from "./study-set";
-
-function stageHeading(page: Page, lessonsDone: number) {
-  return page.getByRole("heading", { name: `Stage 1, ${lessonsDone} of 9 lessons` });
-}
+import { createStudySet, findLearnCover, findLearnStart, seedAnsweredReview } from "./study-set";
 
 test.describe("A block of lessons", () => {
-  test("starts and resumes a lesson from Today, then its last lesson opens the next block", async ({
+  test("starts and resumes a lesson from Learn, then its last lesson opens the next block", async ({
     browser,
   }) => {
     const { lesson, user } = await createStudySet();
     const page = await openAs(browser, user);
     const prefetched = waitForFullPrefetch(page, `/learn/${lesson.id}`);
-    await page.goto("/today");
+    await page.goto("/learn");
 
-    await expect(stageHeading(page, 0)).toBeVisible();
+    await expect(findLearnCover(page, lesson.title)).toBeVisible();
 
     // React marks the link before the screen's Enter shortcut is listening.
     await prefetched;
@@ -44,9 +40,9 @@ test.describe("A block of lessons", () => {
 
     await page.getByRole("link", { name: "Leave" }).click();
 
-    await expect(findTodayStart(page)).toHaveAccessibleName("Continue");
+    await expect(findLearnStart(page)).toHaveAccessibleName("Continue");
 
-    await findTodayStart(page).click();
+    await findLearnStart(page).click();
     await playStudyLesson(page);
 
     await goOnTo(page, "Finding the new price");
@@ -55,9 +51,9 @@ test.describe("A block of lessons", () => {
 
     await page.getByRole("link", { name: "Leave" }).click();
 
-    await expect(stageHeading(page, 1)).toBeVisible();
+    await expect(findLearnCover(page, "Finding the new price")).toBeVisible();
 
-    await findTodayStart(page).click();
+    await findLearnStart(page).click();
     await playStudyLesson(page);
     await goOnTo(page, "Comparing discounts");
 
@@ -66,9 +62,7 @@ test.describe("A block of lessons", () => {
     await goOnTo(page, "Reading a ratio");
     await page.getByRole("link", { name: "Leave" }).click();
 
-    await expect(stageHeading(page, 3)).toBeVisible();
-    await expect(page.getByRole("region", { name: "Ratios" })).toBeVisible();
-    await expect(page.getByRole("link", { exact: true, name: "Reading a ratio" })).toBeVisible();
+    await expect(findLearnCover(page, "Reading a ratio")).toBeVisible();
   });
 
   test("a reload keeps an answered review waiting for Finish", async ({ browser }) => {
@@ -121,10 +115,9 @@ test.describe("A block of lessons", () => {
 
     await expect.poll(status).toBe("todo");
 
-    await page.goto("/today");
+    await page.goto("/learn");
 
-    await expect(stageHeading(page, 0)).toBeVisible();
-    await expect(page.getByRole("link", { name: lesson.title })).toBeVisible();
+    await expect(findLearnCover(page, lesson.title)).toBeVisible();
 
     await page.context().close();
   });

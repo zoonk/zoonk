@@ -11,7 +11,7 @@ import { LessonAllowance } from "@zoonk/learn/_components/lesson-allowance";
 import { LogInLink } from "@zoonk/learn/_components/subscribe-gate";
 import { TaskActionBar, TaskActions } from "@zoonk/learn/_components/task-layout";
 import { useReportShownFailure } from "@zoonk/learn/_utils/use-report-shown-failure";
-import { TitleBuddy } from "@zoonk/learn/today/today-at-rest";
+import { TitleBuddy } from "@zoonk/learn/home/home-at-rest";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { CircleAlertIcon, HourglassIcon, UserRoundPlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
@@ -221,7 +221,7 @@ function Unavailable({
     return (
       <AccessLayout
         actions={
-          <EnterLink href="/today" link={linkComponent}>
+          <EnterLink href="/learn" link={linkComponent}>
             {t("Today")}
           </EnterLink>
         }

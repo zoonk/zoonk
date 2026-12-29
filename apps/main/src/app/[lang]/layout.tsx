@@ -167,7 +167,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
     <html className={FONT_VARIABLES} lang={locale} suppressHydrationWarning>
       <head>
         <SignedInHintScript />
-        <InlineScript script={timeZoneCookieScript(["/today", "/session"])} />
+        <InlineScript script={timeZoneCookieScript(["/learn", "/session"])} />
         <UsageNoticeScript />
         <AppBannerScript />
         <SidebarStateScript />

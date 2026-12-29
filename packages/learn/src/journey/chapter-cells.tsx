@@ -2,7 +2,7 @@
 
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
-import { AHEAD_STEP_CLASS } from "../today/day-segments";
+import { AHEAD_STEP_CLASS } from "../_components/day-segments";
 import { type PathChapterView } from "./path-stages";
 
 type Cell = NonNullable<PathChapterView["cells"]>[number];

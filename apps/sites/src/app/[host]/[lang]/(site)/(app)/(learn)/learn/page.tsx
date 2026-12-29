@@ -1,15 +1,15 @@
 import { NeedsPlan } from "@/components/needs-plan";
 import { PauseNotice } from "@/components/pause-notice";
-import { TodayShell } from "@zoonk/learn/today/today-shell";
-import { TodayPage } from "@zoonk/learner-web/today/today-page";
+import { HomeShell } from "@zoonk/learn/home/home-shell";
+import { LearnPage } from "@zoonk/learner-web/home/home-page";
 
-export { getTodayMetadata as generateMetadata } from "@zoonk/learner-web/today/today-page";
+export { getLearnMetadata as generateMetadata } from "@zoonk/learner-web/home/home-page";
 
-export default function Today(props: PageProps<"/[host]/[lang]/today">) {
+export default function Learn(props: PageProps<"/[host]/[lang]/learn">) {
   return (
-    <NeedsPlan fallback={<TodayShell />}>
+    <NeedsPlan fallback={<HomeShell />}>
       <PauseNotice />
-      <TodayPage {...props} />
+      <LearnPage {...props} />
     </NeedsPlan>
   );
 }

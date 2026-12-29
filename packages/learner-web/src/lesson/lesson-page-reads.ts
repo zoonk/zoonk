@@ -61,14 +61,14 @@ export async function readOpenedFrom({
             firstLesson,
             generationId,
             goalId: goal.id,
+            home: origin.path === "/learn",
             kind: goal.kind,
             name: goal.displayName,
-            today: origin.path === "/today",
           },
   };
 }
 
-const SESSION_ROUTING: LessonRouting = { exit: "/today", exitTo: null, nextLesson: null };
+const SESSION_ROUTING: LessonRouting = { exit: "/learn", exitTo: null, nextLesson: null };
 
 /** A catalog page is gone back to only for a lesson without a chapter; an app place always. */
 export async function getRouting({
@@ -101,7 +101,7 @@ export async function getRouting({
 }
 
 export function isTriedLesson(origin: LessonOrigin | null, goalId: string | null): boolean {
-  return origin?.kind === "entry" || (origin?.path === "/today" && goalId === null);
+  return origin?.kind === "entry" || (origin?.path === "/learn" && goalId === null);
 }
 
 /**

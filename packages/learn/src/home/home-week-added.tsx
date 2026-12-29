@@ -27,7 +27,7 @@ import { useFormatShare } from "../_utils/percent";
 import { useFormatDuration } from "../_utils/time-format";
 import { useChallengeWinsLabel } from "../collection/use-challenge-wins-label";
 import { usePathStageName } from "../journey/path-stage-row";
-import { useTodayScreen } from "./today-context";
+import { useHome } from "./home-context";
 import { type WeeklyRecapState } from "./use-weekly-recap";
 
 const SKELETON_ROWS = 3;
@@ -129,7 +129,7 @@ function AddedRow({
 function ChallengeWinsRow({ total, week }: { total: number; week: number }) {
   const format = useFormatter();
   const label = useChallengeWinsLabel();
-  const { collectionHref } = useTodayScreen().actions;
+  const { collectionHref } = useHome().actions;
   const trophy = getTrophy(total);
 
   return (

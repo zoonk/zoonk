@@ -35,11 +35,12 @@ export function useUploadAnswer() {
 }
 
 export function toHostUpload({
+  offered,
   state,
-  today,
 }: {
+  /** What Learn's latest read asks for. */
+  offered: GoalUploadRequest | null;
   state: UploadAnswer["state"] | null;
-  today: GoalUploadRequest | null;
 }): HostUpload {
   if (state?.kind === "dismissed") {
     return { answered: null, request: null };
@@ -56,5 +57,5 @@ export function toHostUpload({
     };
   }
 
-  return { answered: null, request: today };
+  return { answered: null, request: offered };
 }

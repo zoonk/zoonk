@@ -164,7 +164,7 @@ export function useGoToStudyDestination() {
           return true;
         case "changed":
         case "today":
-          router.push("/today");
+          router.push("/learn");
           return true;
         default:
           return destination satisfies never;
@@ -187,7 +187,7 @@ export function useContinueStudy() {
     router.push(
       moment?.goalId && next && getUpNext(next)
         ? getSessionHref({ goalId: moment.goalId, limit: null })
-        : "/today",
+        : "/learn",
     );
 
     return Promise.resolve(true);

@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "../i18n/navigation";
 import { getSessionHref } from "../lib/session/use-study-navigation";
 
-/** Give the next stop a head start while Today hydrates, before the other tabs fill the connection. */
+/** Give the next stop a head start while Learn hydrates, before the other tabs fill the connection. */
 export function PrefetchStudyFrame({
   goalId,
   lessonHref,

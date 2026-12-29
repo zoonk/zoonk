@@ -2,7 +2,7 @@
 
 import { type WeekSummary } from "@zoonk/core/milestones/contract";
 import { useEffect, useEffectEvent, useState } from "react";
-import { useTodayScreen } from "./today-context";
+import { useHome } from "./home-context";
 
 export type WeeklyRecapState =
   | { recap: WeekSummary; status: "ready" }
@@ -10,9 +10,9 @@ export type WeeklyRecapState =
 
 const LOADING: WeeklyRecapState = { recap: null, status: "loading" };
 
-/** Read each time the week opens, never with Today. */
+/** Read each time the week opens, never with Learn. */
 export function useWeeklyRecap({ enabled }: { enabled: boolean }) {
-  const { readWeeklyRecap } = useTodayScreen().actions;
+  const { readWeeklyRecap } = useHome().actions;
   const [state, setState] = useState<WeeklyRecapState>(LOADING);
   const offered = readWeeklyRecap !== undefined;
   const needed = enabled && offered && state.status === "loading";

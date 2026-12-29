@@ -101,6 +101,7 @@
     "./frame/pending-goal-menu": "./src/frame/pending-goal-menu.tsx",
     "./frame/stats-pages": "./src/frame/stats-pages.ts",
     "./frame/switch-goal": "./src/frame/switch-goal.ts",
+    "./home/home-page": "./src/home/home-page.tsx",
     "./i18n/locale": "./src/i18n/locale.ts",
     "./i18n/merge-messages": "./src/i18n/merge-messages.ts",
     "./i18n/messages-provider": "./src/i18n/messages-provider.tsx",
@@ -198,7 +199,6 @@
     "./speaking/speaking-page": "./src/speaking/speaking-page.tsx",
     "./styles/theme.css": "./src/styles/theme.css",
     "./test-out/test-out-page": "./src/test-out/test-out-page.tsx",
-    "./today/today-page": "./src/today/today-page.tsx",
     "./your-lessons/lessons-page": "./src/your-lessons/lessons-page.tsx"
   },
   "scripts": {

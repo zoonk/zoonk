@@ -1,21 +1,21 @@
 "use client";
 
-import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
+import { type GoalLearnView } from "@zoonk/core/view-models/learn/get-learn";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import { cn } from "@zoonk/ui/lib/utils";
 import { isoDateToUtc } from "@zoonk/utils/date-format";
 import { useExtracted, useFormatter } from "next-intl";
 import { WEEK_ROW_CLASS, WeekDayLetter, useWeekDayText } from "../_components/week-row";
 import { useFormatDuration } from "../_utils/time-format";
-import { useTodayScreen } from "./today-context";
-import { WeekAdded, WeekGain, WeekQuestions } from "./today-week-added";
+import { useHome } from "./home-context";
+import { WeekAdded, WeekGain, WeekQuestions } from "./home-week-added";
 import { useWeeklyRecap } from "./use-weekly-recap";
 
 const SECONDS_PER_MINUTE = 60;
 const PERCENT = 100;
 const LEAST_FILL = 8;
 
-type WeekDay = GoalTodayView["week"]["days"][number];
+type WeekDay = GoalLearnView["week"]["days"][number];
 
 /** Whole minutes, so a day with any time never reads as none. */
 function toMinutes(seconds: number): number {
@@ -32,7 +32,7 @@ function WeekDayColumn({ day, isToday, most }: { day: WeekDay; isToday: boolean;
   const drawn = minutes > 0 || day.studied;
 
   return (
-    <li className="flex min-w-0 flex-1 flex-col items-center gap-1.5" data-slot="today-week-day">
+    <li className="flex min-w-0 flex-1 flex-col items-center gap-1.5" data-slot="home-week-day">
       <span className="sr-only">{dayText({ date, isToday, studied: day.studied })}</span>
       {minutes > 0 && <span className="sr-only">{formatDuration(minutes)}</span>}
       <span aria-hidden="true" className="text-2xs h-4 font-mono tabular-nums">
@@ -56,7 +56,7 @@ function WeekDayColumn({ day, isToday, most }: { day: WeekDay; isToday: boolean;
 
 function WeekDayColumns() {
   const t = useExtracted();
-  const { days, today: localDate } = useTodayScreen().today.week;
+  const { days, today: localDate } = useHome().learn.week;
   const most = Math.max(1, ...days.map((day) => day.seconds));
 
   return (
@@ -68,10 +68,10 @@ function WeekDayColumns() {
   );
 }
 
-/** The week behind Today's row: its time, each day's share of it, then what it added up to. */
-export function TodayWeekSheet() {
+/** The week behind Learn's side panel: its time, each day's share of it, then what it added up to. */
+export function HomeWeekSheet() {
   const formatDuration = useFormatDuration();
-  const { days } = useTodayScreen().today.week;
+  const { days } = useHome().learn.week;
   const seconds = days.reduce((total, day) => total + day.seconds, 0);
   const begun = seconds > 0 || days.some((day) => day.studied);
   const { offered, retry, state } = useWeeklyRecap({ enabled: begun });

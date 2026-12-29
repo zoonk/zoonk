@@ -1,14 +1,14 @@
 "use client";
 
-import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
+import { type GoalLearnView } from "@zoonk/core/view-models/learn/get-learn";
 import { MS_PER_SECOND } from "@zoonk/utils/date";
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useEffect, useEffectEvent } from "react";
 import { isRollingCap, useOpeningDay } from "../_components/comes-back-words";
-import { getLessonAllowance } from "./today-cap";
+import { getLessonAllowance } from "./home-allowance";
 
-function getReturnsAt(today: Pick<GoalTodayView, "allowance">): string | null {
-  const limit = getLessonAllowance(today)?.limit;
+function getReturnsAt(learn: Pick<GoalLearnView, "allowance">): string | null {
+  const limit = getLessonAllowance(learn)?.limit;
   return limit && isRollingCap(limit) ? limit.availableAt : null;
 }
 
@@ -31,20 +31,20 @@ function readWhenSeen(read: () => void): (() => void) | undefined {
 }
 
 /**
- * At the cap, Today reads itself again once when the next free lesson comes back, so the limit's
+ * At the cap, Learn reads itself again once when the next free lesson comes back, so the limit's
  * row, the lesson's lock and Continue change together instead of waiting for a reload.
  */
 export function useRereadWhenLessonsReturn({
   reread,
-  today,
+  learn,
 }: {
   reread: () => void;
-  today: Pick<GoalTodayView, "allowance" | "dayEndsAt">;
+  learn: Pick<GoalLearnView, "allowance" | "dayEndsAt">;
 }) {
-  const returnsAt = getReturnsAt(today);
+  const returnsAt = getReturnsAt(learn);
   const returned = useOpeningDay(returnsAt) === "open";
   const readAgain = useEffectEvent(reread);
-  const { dayEndsAt } = today;
+  const { dayEndsAt } = learn;
 
   useEffect(() => {
     if (!dayEndsAt) {

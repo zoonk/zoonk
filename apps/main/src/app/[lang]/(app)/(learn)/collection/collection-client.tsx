@@ -33,7 +33,7 @@ function hrefOf(opens: Exclude<CollectionOpens, { kind: "stop" }>): string {
     case "pronunciation":
       return `/pronunciation?goal=${opens.goalId}`;
     case "today":
-      return "/today";
+      return "/learn";
     default:
       return opens satisfies never;
   }

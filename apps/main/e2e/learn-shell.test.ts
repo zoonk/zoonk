@@ -33,7 +33,7 @@ test.describe("Learning tabs frame", () => {
     const { second, user } = await createTwoGoalLearner();
     const page = await openAs(browser, user);
 
-    await page.goto("/today");
+    await page.goto("/learn");
 
     const switchGoal = page.getByRole("button", { name: /^Bake sourdough bread.*Switch goal$/u });
     await switchGoal.click();

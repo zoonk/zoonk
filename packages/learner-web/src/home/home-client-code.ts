@@ -1,11 +1,11 @@
 import { createSharedImport } from "@zoonk/utils/shared-import";
-import { type TodayClient } from "./today-client";
+import { type HomeClient } from "./home-client";
 
-export const importToday = createSharedImport<{ TodayClient: typeof TodayClient }>();
+export const importHome = createSharedImport<{ HomeClient: typeof HomeClient }>();
 
-export function preloadToday() {
-  void importToday(() => import("./today-client")).catch(
-    // oxlint-disable-next-line zoonk/no-silent-catch -- A failed preload is forgotten. Opening Today loads it again and handles any error.
+export function preloadHome() {
+  void importHome(() => import("./home-client")).catch(
+    // oxlint-disable-next-line zoonk/no-silent-catch -- A failed preload is forgotten. Opening Learn loads it again and handles any error.
     () => null,
   );
 }

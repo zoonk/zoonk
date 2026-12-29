@@ -1,176 +1,258 @@
 "use client";
 
 import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
-import { Button } from "@zoonk/ui/components/button";
+import { Button, buttonVariants } from "@zoonk/ui/components/button";
+import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { useExtracted } from "next-intl";
+import { useState } from "react";
+import {
+  Cover,
+  CoverActions,
+  CoverArt,
+  CoverBody,
+  CoverLine,
+  CoverProgress,
+  type CoverSubject,
+  CoverTitle,
+} from "../_components/cover";
 import { EnterButton, EnterLink } from "../_components/enter-button";
-import { LimitLogInLink, LimitMainLink, useHasWayOn } from "../_components/help-limit-notice";
+import {
+  type LessonLimit,
+  LimitMainLink,
+  needsAccount,
+  toLessonLimit,
+  useHasWayOn,
+} from "../_components/help-limit-notice";
 import { OpeningWaitLine } from "../_components/opening-wait-line";
 import { ChangeSaveError } from "../_components/save-error";
-import { isLongStop, useStopTitle } from "../_components/stop-copy";
+import { isLongStop } from "../_components/stop-copy";
 import { useSlowWait } from "../_utils/use-slow-wait";
 import { useStopFocus } from "../_utils/use-stop-focus";
-import { getUpNext } from "../session/set-stops";
-import { type NextLevel } from "../session/story/story-next-level";
+import { useLearnRoutes } from "../learn-context";
+import { getStopKind } from "../session/set-stops";
 import { useSessionAction } from "../session/use-session-action";
 import { useGoalSwitchPending } from "../shell/use-goal-switch";
-import { TodayBar } from "./today-bar";
-import { useTodayScreen } from "./today-context";
-import { TodayExamOver } from "./today-exam-over";
+import { useHome } from "./home-context";
+import { useCoverWords } from "./use-cover-words";
+import { useHeldLessonLine } from "./use-held-lesson-line";
 
-function useStartLabel({ status }: GoalStop): string {
+function getSubject(stop: GoalStop): CoverSubject {
+  const kind = getStopKind(stop);
+
+  return kind === "lesson" ? { held: stop.hold !== null, kind, picture: stop.picture } : { kind };
+}
+
+/** The cover's shape for every state: what it's about, one line and its actions. */
+export function CoverFrame({
+  children,
+  line,
+  note,
+  share = 0,
+  subject,
+  title,
+}: {
+  /** The actions, the main one last. */
+  children?: React.ReactNode;
+  line?: React.ReactNode;
+  /** Under the actions, what a press couldn't do. */
+  note?: React.ReactNode;
+  share?: number;
+  subject: CoverSubject;
+  title: string;
+}) {
+  return (
+    <Cover>
+      <CoverArt subject={subject}>{share > 0 && <CoverProgress share={share} />}</CoverArt>
+      <CoverBody>
+        <CoverTitle>{title}</CoverTitle>
+        <CoverLine>{line}</CoverLine>
+        {children && <CoverActions>{children}</CoverActions>}
+        {note && <div className="mt-2 text-sm">{note}</div>}
+      </CoverBody>
+    </Cover>
+  );
+}
+
+function useStartLabel({ kind, status }: GoalStop): string {
   const t = useExtracted();
 
-  return status === "active"
-    ? t("Continue")
+  if (status === "active") {
+    return t("Continue");
+  }
+
+  return kind === "trickster"
+    ? t({ description: "Button that starts the fight with the Trickster.", message: "Fight" })
     : t({
         description: "[start-button] Button that starts a learning activity.",
         message: "Start",
       });
 }
 
-function SkipButton({ disabled, skip }: { disabled: boolean; skip: SessionAction }) {
-  const t = useExtracted();
-
-  return (
-    <Button
-      busy={skip.isPending}
-      disabled={disabled}
-      focusableWhenDisabled
-      onClick={skip.run}
-      size="xl"
-      variant="outline"
-    >
-      {t("Skip")}
-    </Button>
-  );
+/** What takes a while, or what the learner may not want now, can be passed over from here. */
+function offersSkip(stop: GoalStop): boolean {
+  return stop.canSkip && (isLongStop(stop) || stop.kind === "review");
 }
 
-type SessionAction = ReturnType<typeof useSessionAction>;
+/** What a lesson teaches can run past the line's room, and the button under it never moves. */
+const LINE_CLASS = "line-clamp-2 @min-[32rem]/cover:line-clamp-3";
 
-function StartStop({ stop }: { stop: GoalStop }) {
+function StopCover({ stop }: { stop: GoalStop }) {
   const t = useExtracted();
-  const { actions } = useTodayScreen();
+  const { actions, rereading } = useHome();
   const label = useStartLabel(stop);
   const focus = useStopFocus();
-  const title = useStopTitle();
   const switching = useGoalSwitchPending();
+  const words = useCoverWords()(stop);
+  const [skipped, setSkipped] = useState(false);
   const open = actions.open(stop);
 
   const start = useSessionAction({
     action: "start" in open ? open.start : () => Promise.resolve(true),
   });
 
-  const skip = useSessionAction({ action: () => actions.skip(stop) });
-  const wait = useSlowWait(start.isPending);
+  const skip = useSessionAction({
+    action: async () => {
+      const saved = await actions.skip(stop);
+      setSkipped(saved);
+      return saved;
+    },
+  });
 
-  const note = (start.failed || skip.failed || wait !== "none") && (
-    <>
-      <OpeningWaitLine wait={wait} />
-      {start.failed && (
-        <ChangeSaveError>{t("We couldn’t open the next step. Try again.")}</ChangeSaveError>
-      )}
-      {skip.failed && <ChangeSaveError />}
-    </>
-  );
+  const wait = useSlowWait(start.isPending);
+  // The next cover comes with the page's next read, so the press stays busy until then.
+  const isSkipping = skip.isPending || (skipped && rereading);
 
   return (
-    <TodayBar note={note}>
-      {stop.canSkip && (isLongStop(stop) || stop.kind === "call" || start.failed) && (
-        <SkipButton disabled={start.isPending} skip={skip} />
+    <CoverFrame
+      line={words.line && <span className={LINE_CLASS}>{words.line}</span>}
+      note={
+        (start.failed || skip.failed || wait !== "none") && (
+          <>
+            <OpeningWaitLine wait={wait} />
+            {start.failed && (
+              <ChangeSaveError>{t("We couldn’t open the next step. Try again.")}</ChangeSaveError>
+            )}
+            {skip.failed && <ChangeSaveError />}
+          </>
+        )
+      }
+      share={stop.status === "active" ? stop.answeredShare : 0}
+      subject={getSubject(stop)}
+      title={words.title}
+    >
+      {(offersSkip(stop) || (stop.canSkip && start.failed)) && (
+        <Button
+          busy={isSkipping}
+          disabled={start.isPending}
+          focusableWhenDisabled
+          onClick={skip.run}
+          size="lg"
+          variant="outline"
+        >
+          {t("Skip")}
+        </Button>
       )}
 
       {"href" in open ? (
         <EnterLink
-          aria-description={title(stop)}
+          aria-description={words.title}
           enabled={!switching}
           href={open.href}
           lessonWritten={open.lessonWritten}
           ref={focus}
+          size="lg"
         >
           {label}
         </EnterLink>
       ) : (
         <EnterButton
-          aria-description={title(stop)}
+          aria-description={words.title}
           busy={start.isPending}
-          disabled={skip.isPending}
+          disabled={isSkipping}
           onClick={start.run}
           ref={focus}
+          size="lg"
         >
           {start.failed ? t("Try again") : label}
         </EnterButton>
       )}
-    </TodayBar>
+    </CoverFrame>
   );
 }
 
-function KeepGoing({ offer }: { offer: NextLevel }) {
+/** The next lesson keeps its place while a cap holds it: when more come back, and the way on. */
+function HeldCover({ limit, stop }: { limit: LessonLimit; stop: GoalStop }) {
   const t = useExtracted();
-  const { actions } = useTodayScreen();
+  const routes = useLearnRoutes();
+  const hasWayOn = useHasWayOn();
+  const { hidden, text } = useHeldLessonLine(limit);
+  const { title } = useCoverWords()(stop);
+
+  return (
+    <CoverFrame
+      line={<span className={hidden ? "invisible" : undefined}>{text}</span>}
+      subject={getSubject(stop)}
+      title={title}
+    >
+      {hasWayOn(limit) && (
+        <>
+          {needsAccount(limit) && (
+            <PendingLink
+              className={buttonVariants({ size: "lg", variant: "outline" })}
+              href={routes.signUp}
+            >
+              {t("Log in")}
+            </PendingLink>
+          )}
+          <LimitMainLink limit={limit} size="lg" />
+        </>
+      )}
+    </CoverFrame>
+  );
+}
+
+/** The goal has lessons left and the next ones aren't outlined: being got ready, or asked for here. */
+function OutlineCover({ stop }: { stop: GoalStop }) {
+  const t = useExtracted();
+  const { actions, rereading } = useHome();
+  const [asked, setAsked] = useState(false);
 
   const { failed, isPending, run } = useSessionAction({
-    action: () => actions.acceptNextLevel(offer),
+    action: async () => {
+      const prepared = await actions.prepare();
+      setAsked(prepared);
+      return prepared;
+    },
   });
 
-  return (
-    <TodayBar note={failed && <ChangeSaveError />}>
-      <EnterButton busy={isPending} onClick={run}>
-        {t({
-          description: "Button that starts the next level of a plan the learner just finished.",
-          message: "Keep going",
-        })}
-      </EnterButton>
-    </TodayBar>
-  );
-}
-
-function GetLessons() {
-  const t = useExtracted();
-  const { actions } = useTodayScreen();
-  const { failed, isPending, run } = useSessionAction({ action: actions.prepare });
+  const isWriting = stop.wait === "writing";
 
   return (
-    <TodayBar note={failed && <ChangeSaveError />}>
-      <EnterButton busy={isPending} onClick={run}>
+    <CoverFrame
+      line={<span role="status">{isWriting ? t("Getting your next lessons ready…") : null}</span>}
+      note={failed && <ChangeSaveError />}
+      subject={getSubject(stop)}
+      title={stop.title ?? t("Your next lessons")}
+    >
+      <EnterButton busy={isWriting || isPending || (asked && rereading)} onClick={run} size="lg">
         {t({
           description: "Button that asks for the next lessons to be made ready.",
           message: "Get lessons",
         })}
       </EnterButton>
-    </TodayBar>
+    </CoverFrame>
   );
 }
 
-/** Pinned at the page's bottom on a phone and a computer; nothing to start leaves the page without it. */
-export function useTodayAction(): React.ReactNode {
-  const { preparing, today } = useTodayScreen();
-  const { next } = today;
-  const stop = getUpNext(next);
-  const hasWayOn = useHasWayOn();
-
-  if (next.status === "finished" && !stop) {
-    return next.offer && next.offer.kind !== "related" ? <KeepGoing offer={next.offer} /> : null;
+/** What comes next in the goal, whatever it is, with its one button. */
+export function NextCover({ stop }: { stop: GoalStop }) {
+  if (stop.hold) {
+    return <HeldCover limit={toLessonLimit(stop.hold)} stop={stop} />;
   }
 
-  if (today.examOver) {
-    return <TodayExamOver />;
-  }
-
-  if (next.status === "preparing" && !stop) {
-    return preparing ? null : <GetLessons />;
-  }
-
-  if (stop?.hold) {
-    const limit = { status: stop.hold.status, tier: stop.hold.limit.tier };
-
-    return hasWayOn(limit) ? (
-      <TodayBar>
-        <LimitLogInLink limit={limit} />
-        <LimitMainLink limit={limit} />
-      </TodayBar>
-    ) : null;
-  }
-
-  return stop && <StartStop key={stop.key} stop={stop} />;
+  return stop.kind === "lesson" && !stop.lessonId ? (
+    <OutlineCover stop={stop} />
+  ) : (
+    <StopCover stop={stop} />
+  );
 }

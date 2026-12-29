@@ -1,100 +1,123 @@
 "use client";
 
+import { type StageCloser } from "@zoonk/core/plans/stage-contract";
 import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
+import { type StageWithStops } from "@zoonk/core/view-models/learn/learn-contract";
+import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CHIP_CLASS } from "../_components/chip";
-import { PageSectionHeader, PageSectionTitle } from "../_components/page";
-import { ReturningRow } from "../_components/returning-row";
-import { FollowingSetRow, type StopOpen, StopRow, StopRows } from "../_components/stop-row";
-import { type GoalNextStudy, canStartStop, getSetRows, getUpNext } from "../session/set-stops";
-import { useTodayScreen } from "./today-context";
+import { StageLesson, StageLessons } from "../_components/stage-lessons";
+import { useStopTitle } from "../_components/stop-copy";
+import { type StopOpen } from "../_components/stop-row";
+import { useLearnRoutes } from "../learn-context";
+import { LearnLink } from "../learn-link";
+import { canStartStop, getStopKind } from "../session/set-stops";
+import { usePageNames } from "../shell/use-page-names";
+import { useHome } from "./home-context";
 
-const SET_TITLE_ID = "today-set-title";
+/** What the page is about, and the way to every stage. */
+export function StageHeading({
+  hasStages,
+  subject,
+  title,
+}: {
+  /** False for a quick explanation, which has no plan behind it. */
+  hasStages: boolean;
+  subject?: string | null;
+  title: string;
+}) {
+  const routes = useLearnRoutes();
+  const { stages } = usePageNames();
+
+  return (
+    <div className="flex items-baseline justify-between gap-3" data-slot="stage-heading">
+      <h1 className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-base font-semibold wrap-anywhere lg:text-xl lg:tracking-tight">
+        {title}
+        {subject && <span className={cn(CHIP_CLASS, "max-w-full")}>{subject}</span>}
+      </h1>
+      {hasStages && (
+        <LearnLink
+          className="hit-area press group/busy focus-visible:ring-ring/50 relative flex shrink-0 items-center rounded-md text-xs font-medium outline-none focus-visible:ring-[3px] lg:text-sm"
+          href={routes.stages}
+        >
+          {stages}
+          <RowChevron />
+        </LearnLink>
+      )}
+    </div>
+  );
+}
+
+function isLearned({ status }: Pick<GoalStop, "status">): boolean {
+  return status === "done" || status === "known";
+}
 
 function useStopOpen() {
-  const { actions } = useTodayScreen();
+  const { actions } = useHome();
 
   return (stop: GoalStop): StopOpen | undefined => {
-    if (stop.kind === "lesson" && stop.status === "done" && stop.lessonId) {
-      return { href: actions.lessonAgainHref(stop.lessonId), lessonWritten: true };
+    if (stop.kind === "lesson" && !stop.lessonId) {
+      return undefined;
+    }
+
+    if (stop.lessonId && isLearned(stop)) {
+      return {
+        href: actions.lessonAgainHref(stop.lessonId),
+        lessonWritten: stop.status === "done",
+      };
     }
 
     return canStartStop(stop) ? actions.open(stop) : undefined;
   };
 }
 
-function TodayStop({ stop }: { stop: GoalStop }) {
-  const { today } = useTodayScreen();
-  const stopOpen = useStopOpen();
-
-  const mission = today.missions.some(
-    (entry) =>
-      entry.status === "todo" &&
-      entry.opens?.kind === "stop" &&
-      entry.opens.goalId === today.goal.id &&
-      entry.opens.stopKey === stop.key,
-  );
+/** A fight or a call the learner passed over stays theirs to play, after the lessons it closes. */
+function CloserLesson({ closer }: { closer: StageCloser }) {
+  const { actions } = useHome();
+  const title = useStopTitle();
+  const { kind, planItemId, stopKey } = closer;
+  const isFight = kind === "trickster";
 
   return (
-    <StopRow
-      current={getUpNext(today.next)?.key === stop.key ? "tile" : undefined}
-      mission={mission}
-      open={stopOpen(stop)}
-      stop={stop}
+    <StageLesson
+      kind={isFight ? "challenge" : "conversation"}
+      open={{ start: () => actions.startStop({ fightId: isFight ? planItemId : null, stopKey }) }}
+      picture={null}
+      title={title({ kind, number: null, title: null })}
     />
   );
 }
 
-/**
- * A stop the goal offers outside the block, such as a mock the learner dated or the day's
- * mistakes: it isn't part of the block, so it sits above the block's name.
- */
-export function TodayOwnStop({ className, stop }: { className?: string; stop: GoalStop }) {
-  return (
-    <StopRows className={className}>
-      <TodayStop stop={stop} />
-    </StopRows>
-  );
-}
+/** A stage's lessons: what follows, then what's learned. `except` is the one the cover shows. */
+export function StageRows({ except, stage }: { except?: string; stage: StageWithStops }) {
+  const title = useStopTitle();
+  const stopOpen = useStopOpen();
+  const stops = stage.stops.filter(({ key }) => key !== except);
 
-function SetTitle({ block: { subject, title } }: Pick<GoalNextStudy, "block">) {
-  return (
-    title && (
-      <PageSectionHeader className="mb-3">
-        <PageSectionTitle id={SET_TITLE_ID}>{title}</PageSectionTitle>
-        {subject && <span className={cn(CHIP_CLASS, "max-w-full")}>{subject}</span>}
-      </PageSectionHeader>
-    )
-  );
-}
+  const ordered = [
+    ...stops.filter((stop) => !isLearned(stop)),
+    ...stops.filter((stop) => isLearned(stop)),
+  ];
 
-/**
- * What the learner studies now: the block by the name of what it teaches, and its stops with the
- * next one as the tile. A long task is the tile alone. The day's mistakes and a lesson that came
- * back are offered over the block, outside it.
- */
-export function TodaySet({ className, next }: { className?: string; next: GoalNextStudy }) {
-  const { actions } = useTodayScreen();
-  const { block, following, mistakes, returning } = next;
+  const closer = stage.closer?.state === "skipped" ? stage.closer : null;
+
+  if (ordered.length === 0 && !closer) {
+    return null;
+  }
 
   return (
-    <div className={cn("flex min-w-0 flex-col gap-4", className)}>
-      {mistakes && <TodayOwnStop stop={mistakes} />}
-      {returning && <ReturningRow open={actions.open(returning)} stop={returning} />}
-
-      <section
-        aria-labelledby={block.title ? SET_TITLE_ID : undefined}
-        className="flex min-w-0 flex-col"
-        data-slot="today-set"
-      >
-        <SetTitle block={block} />
-        <StopRows>
-          {getSetRows(next).map((stop) => (
-            <TodayStop key={stop.key} stop={stop} />
-          ))}
-          {following && block.kind === "lessons" && <FollowingSetRow following={following} />}
-        </StopRows>
-      </section>
-    </div>
+    <StageLessons>
+      {ordered.map((stop) => (
+        <StageLesson
+          done={isLearned(stop)}
+          key={stop.key}
+          kind={getStopKind(stop)}
+          open={stopOpen(stop)}
+          picture={stop.picture}
+          title={title(stop)}
+        />
+      ))}
+      {closer && <CloserLesson closer={closer} />}
+    </StageLessons>
   );
 }

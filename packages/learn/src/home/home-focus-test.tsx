@@ -21,7 +21,7 @@ import {
   useMainActionVariant,
 } from "../_components/suggestion";
 import { useFocusTestLine, useFocusTestTitle } from "../focus-test/use-focus-test-texts";
-import { useTodayScreen } from "./today-context";
+import { useHome } from "./home-context";
 
 function FocusTestNotice({
   offer,
@@ -32,7 +32,7 @@ function FocusTestNotice({
 }) {
   const t = useExtracted();
   const mainVariant = useMainActionVariant();
-  const { actions } = useTodayScreen();
+  const { actions } = useHome();
   const title = useFocusTestTitle();
   const line = useFocusTestLine();
   const [state, setState] = useState<"dismissed" | "failed" | null>(null);
@@ -120,13 +120,13 @@ function FocusTestNotice({
 }
 
 /**
- * "Not now" refreshes Today, which then no longer carries the offer; the card stays to show what
+ * "Not now" refreshes Learn, which then no longer carries the offer; the card stays to show what
  * the answer did. An offer gone for any other reason, such as a test taken since, is gone here too.
  */
-export function TodayFocusTest() {
-  const { today } = useTodayScreen();
+export function HomeFocusTest() {
+  const { learn } = useHome();
   const [dismissed, setDismissed] = useState<FocusTestOffer | null>(null);
-  const offer = today.focusTest ?? dismissed;
+  const offer = learn.focusTest ?? dismissed;
 
   return offer && <FocusTestNotice offer={offer} onDismiss={setDismissed} />;
 }

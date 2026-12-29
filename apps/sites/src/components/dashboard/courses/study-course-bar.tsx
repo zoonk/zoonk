@@ -25,7 +25,7 @@ export function StudyCourseBar({ courseId }: { courseId: string }) {
       unstable_rethrow(error);
 
       if (data?.isReady) {
-        router.push("/today");
+        router.push("/learn");
       } else {
         showErrorToast(t("That didn’t work. Try again."));
       }

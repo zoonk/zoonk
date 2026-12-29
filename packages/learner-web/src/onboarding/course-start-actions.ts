@@ -119,7 +119,7 @@ function getFormDestination({
     case "started":
       return outcome.opens
         ? getGoalOpensHref({ goalId: outcome.goalId, opens: outcome.opens })
-        : "/today";
+        : "/learn";
     case "signInRequired":
       return loginHref({ locale, next: getCourseStartHref(start) });
     case "limitReached":

@@ -1,8 +1,8 @@
 "use client";
 
 import { type ReadyLessonsPage } from "@zoonk/core/catalog/ready-lesson-contract";
+import { HomePreparing } from "@zoonk/learn/home/home-preparing";
 import { type FirstLessonRead, useFirstLesson } from "@zoonk/learn/onboarding/use-first-lesson";
-import { TodayPreparing } from "@zoonk/learn/today/today-preparing";
 import { type ComponentProps, useState } from "react";
 import { ReadyLessons } from "../components/learn/ready-lessons";
 import { useRouter } from "../i18n/navigation";
@@ -17,12 +17,12 @@ import { retryGenerationAction } from "../onboarding/onboarding-actions";
  * "Try again" starts the run only on the learner's tap. Its own module, so the wait's code loads only
  * for a goal being prepared.
  */
-export function TodayPreparingClient({
+export function HomePreparingClient({
   firstLesson,
   goalId,
   readyLessons,
   ...preparing
-}: Pick<ComponentProps<typeof TodayPreparing>, "banner" | "goalKind"> & {
+}: Pick<ComponentProps<typeof HomePreparing>, "banner" | "goalKind"> & {
   firstLesson: FirstLessonRead["firstLesson"];
   goalId: string;
   readyLessons: ReadyLessonsPage;
@@ -47,11 +47,11 @@ export function TodayPreparingClient({
     readFirstLesson: readFirstLessonAction,
   });
 
-  const place = { goalId, today: true };
+  const place = { goalId, home: true };
 
   return (
     <ReadyLessons firstPage={readyLessons} origin={place}>
-      <TodayPreparing
+      <HomePreparing
         {...preparing}
         firstLesson={lesson.firstLesson}
         lessonHref={(lessonId) => getGoalLessonHref({ lessonId, place })}

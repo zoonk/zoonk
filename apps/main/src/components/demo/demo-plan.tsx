@@ -1,21 +1,14 @@
 "use client";
 
-import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
-import {
-  NO_TODAY_HOST_NOTICES,
-  type TodayActions,
-  TodayScreenContext,
-} from "@zoonk/learn/today/today-context";
-import { TodayHeading } from "@zoonk/learn/today/today-heading";
-import { TodayPathStage } from "@zoonk/learn/today/today-path-stage";
-import { TodaySet } from "@zoonk/learn/today/today-set";
+import { type GoalLearnView } from "@zoonk/core/view-models/learn/get-learn";
+import { type HomeActions, HomeContext } from "@zoonk/learn/home/home-context";
+import { HomeMain } from "@zoonk/learn/home/home-screen";
 
 const nothing = () => Promise.resolve(false);
 
-/** Today's own actions, none of which does anything on a demo: nothing is saved or started. */
-const DEMO_TODAY_ACTIONS: TodayActions = {
+/** Learn's own actions, none of which does anything on a demo: nothing is saved or started. */
+const DEMO_ACTIONS: HomeActions = {
   acceptNextLevel: nothing,
-  archiveGoal: nothing,
   chooseExamOption: () => Promise.resolve(null),
   collectionHref: "#",
   courseHref: () => "#",
@@ -23,7 +16,6 @@ const DEMO_TODAY_ACTIONS: TodayActions = {
   examHref: "#",
   keepStudying: nothing,
   lessonAgainHref: () => "#",
-  lessonsHref: "#",
   missionLinks: {
     hrefs: {
       areaPractice: () => "#",
@@ -35,7 +27,7 @@ const DEMO_TODAY_ACTIONS: TodayActions = {
     },
     openStop: nothing,
   },
-  mistakesHref: "#",
+  newGoalHref: "#",
   open: () => ({ href: "#" }),
   prepare: nothing,
   readLesson: () => Promise.resolve(null),
@@ -44,33 +36,27 @@ const DEMO_TODAY_ACTIONS: TodayActions = {
   reread: () => null,
   retryRebuild: nothing,
   skip: nothing,
+  stageHref: () => "#",
   startFocusTest: nothing,
+  startStop: nothing,
   undoExamChoice: nothing,
 };
 
-/** A plan's next lessons as the learner's Today draws them: its stage, then its block. */
-export function DemoPlan({ today }: { today: GoalTodayView }) {
+/** A plan's next lessons as Learn draws them: the road, then the stage with its next lesson first. */
+export function DemoPlan({ learn }: { learn: GoalLearnView }) {
   return (
-    <TodayScreenContext
+    <HomeContext
       value={{
-        actions: DEMO_TODAY_ACTIONS,
+        actions: DEMO_ACTIONS,
         buddy: null,
-        notices: NO_TODAY_HOST_NOTICES,
-        preparing: false,
-        today,
+        hostRows: { pronunciation: null, uploadRequest: null },
+        learn,
+        rereading: false,
       }}
     >
       <div className="pb-6">
-        <TodayHeading />
-        {today.next.status === "study" && today.next.stage && today.next.stage.lessonsTotal > 0 && (
-          <TodayPathStage className="mt-7" next={today.next} stage={today.next.stage} />
-        )}
-        {today.next.status === "study" && (
-          <div className="mt-7">
-            <TodaySet next={today.next} />
-          </div>
-        )}
+        <HomeMain picked={null} />
       </div>
-    </TodayScreenContext>
+    </HomeContext>
   );
 }

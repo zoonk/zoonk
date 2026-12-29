@@ -17,10 +17,10 @@ import {
   StoppedRebuildMark,
   useRebuildWords,
 } from "../plan/plan-rebuild-notice";
-import { useTodayScreen } from "./today-context";
+import { useHome } from "./home-context";
 
 function StoppedAction({ rebuild }: { rebuild: StoppedRebuild }) {
-  const { actions } = useTodayScreen();
+  const { actions } = useHome();
   const { isPending: retrying, run } = useOptimisticSave();
 
   const retry = () =>
@@ -34,9 +34,9 @@ function StoppedAction({ rebuild }: { rebuild: StoppedRebuild }) {
  * or stopped with its way on (Try again, or an account for a guest). Plan says the same in the same
  * words.
  */
-export function TodayRebuild() {
+export function HomeRebuild() {
   const words = useRebuildWords();
-  const shown = useTodayScreen().today.rebuild;
+  const shown = useHome().learn.rebuild;
 
   if (shown === null) {
     return null;

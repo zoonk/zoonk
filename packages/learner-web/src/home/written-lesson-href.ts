@@ -1,20 +1,23 @@
 import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
-import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
-import { getUpNext } from "@zoonk/learn/session/set-stops";
+import { type GoalLearnView } from "@zoonk/core/view-models/learn/get-learn";
 import { getStopLessonHref } from "../lib/session/stop-lesson-href";
 
-export function writtenLessonHref({ stop, today }: { stop: GoalStop; today: GoalTodayView }) {
+type WrittenLessons = Pick<GoalLearnView, "goal" | "lessonStatus">;
+
+export function writtenLessonHref({
+  learn: { goal, lessonStatus },
+  stop,
+}: {
+  learn: WrittenLessons;
+  stop: GoalStop;
+}) {
   const { lessonId } = stop;
 
-  return !stop.hold &&
-    stop.kind === "lesson" &&
-    lessonId &&
-    today.lessonStatus[lessonId] === "ready"
-    ? getStopLessonHref({ goalId: today.goal.id, stop: { ...stop, lessonId } })
+  return !stop.hold && stop.kind === "lesson" && lessonId && lessonStatus[lessonId] === "ready"
+    ? getStopLessonHref({ goalId: goal.id, stop: { ...stop, lessonId } })
     : null;
 }
 
-export function nextLessonHref(today: GoalTodayView) {
-  const stop = getUpNext(today.next);
-  return stop ? writtenLessonHref({ stop, today }) : null;
+export function nextLessonHref({ cover, next, ...learn }: GoalLearnView) {
+  return cover === "stop" && next ? writtenLessonHref({ learn, stop: next }) : null;
 }

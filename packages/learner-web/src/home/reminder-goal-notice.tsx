@@ -36,7 +36,7 @@ export function ReminderGoalNotice({ goal }: { goal: ReminderGoal }) {
       }
 
       if (switched !== "failed" && switched.answer) {
-        router.replace("/today");
+        router.replace("/learn");
         return;
       }
 

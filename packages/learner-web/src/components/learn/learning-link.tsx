@@ -4,12 +4,12 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { useLinkStatus } from "next/link";
 import { type ComponentProps, useEffect, useRef, useState, useTransition } from "react";
 import { preloadLessonPlayer } from "../../explain/lesson-player-code";
+import { preloadHome } from "../../home/home-client-code";
 import { Link, useRouter } from "../../i18n/navigation";
 import { ensureGuestSession } from "../../lib/guest/ensure-guest-session";
 import { handOverLessonWriting } from "../../lib/lessons/lesson-writing-handoff";
 import { askToWriteLesson } from "../../lib/lessons/lesson-writing-request";
 import { answerHere, openingAsGuest } from "../../lib/session/tap-answer";
-import { preloadToday } from "../../today/today-client-code";
 
 const LESSON_PATH = /^\/learn\/(?<lessonId>[\da-f-]{36})$/u;
 
@@ -64,8 +64,8 @@ export function LearningLink({
 
     if (lessonWritten) {
       preloadLessonPlayer();
-    } else if (href === "/today" && !location.pathname.endsWith("/today")) {
-      preloadToday();
+    } else if (href === "/learn" && !location.pathname.endsWith("/learn")) {
+      preloadHome();
     }
   }, [href, lessonWritten, prefetch]);
 

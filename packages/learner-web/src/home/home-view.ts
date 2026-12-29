@@ -1,70 +1,74 @@
 import "server-only";
-import { getMockOptions } from "@zoonk/core/exams/mocks/get-mock-options";
-import { type MockOptionsView } from "@zoonk/core/exams/mocks/mock-contract";
-import { getActiveGoalPractice } from "@zoonk/core/goals/get-active-goal-settings";
 import { getLanguageTodayView } from "@zoonk/core/view-models/language/get-language-today-view";
 import { type LanguageTodayView } from "@zoonk/core/view-models/language/language-view-contract";
+import { getGoalStage } from "@zoonk/core/view-models/learn/get-goal-stage";
 import {
-  type GoalTodayResult,
-  type GoalTodayView,
-  getToday,
-} from "@zoonk/core/view-models/today/get-today";
+  type GoalLearnResult,
+  type GoalLearnView,
+  getLearn,
+} from "@zoonk/core/view-models/learn/get-learn";
+import { type PickedStage } from "@zoonk/core/view-models/learn/learn-contract";
 import { type LearnerBuddy, getLearnerBuddy } from "../lib/learn/learner-buddy";
 import { getReadAt } from "../lib/learn/read-at";
 import { getStudyTimeZone } from "../lib/learner/learner-clock";
 
-export type TodayScreenData = {
+export type HomeData = {
   buddy: LearnerBuddy;
-  language: LanguageTodayView | null;
-  lessons: boolean;
-  mocks: MockOptionsView | null;
-  today: GoalTodayView;
+  learn: GoalLearnView;
+  /** Another stage, opened from the road or from all of them. */
+  picked: PickedStage | null;
+  pronunciation: LanguageTodayView["pronunciation"];
 };
 
-export type TodayScreenResult =
-  | Exclude<GoalTodayResult, { status: "ready" }>
-  | { data: TodayScreenData; readAt: number; status: "ready" };
+export type HomeResult =
+  | Exclude<GoalLearnResult, { status: "ready" }>
+  | { data: HomeData; readAt: number; status: "ready" };
 
-type Goal = GoalTodayView["goal"];
-
-async function loadLanguageToday(goal: Goal) {
-  if (goal.kind !== "language") {
+/** The words to say again, read only when they're the row Learn offers. */
+async function loadPronunciation({ goal, quiet }: GoalLearnView) {
+  if (quiet?.kind !== "pronunciation") {
     return null;
   }
 
   const result = await getLanguageTodayView({ goalId: goal.id });
-  return result.status === "ready" ? result.today : null;
+  return result.status === "ready" ? result.today.pronunciation : null;
 }
 
-/** Offered to every learner: the chooser says what a subscription unlocks. */
-async function loadTodayMocks(goal: Goal) {
-  if (goal.kind !== "exam") {
+/** An address that names the learner's own stage, or one their plan doesn't have, is Learn itself. */
+async function loadPickedStage({
+  learn: { goal, road },
+  stageId,
+  timeZone,
+}: {
+  learn: GoalLearnView;
+  stageId: number | null;
+  timeZone?: string;
+}): Promise<PickedStage | null> {
+  if (stageId === null || stageId === road?.current?.id) {
     return null;
   }
 
-  const result = await getMockOptions({ goalId: goal.id });
-  const view = result.status === "ready" ? result.view : null;
-
-  return view && (view.running || view.options.length > 0) ? view : null;
+  const result = await getGoalStage({ goalId: goal.id, stageId, timeZone });
+  return result.status === "ready" ? result.picked : null;
 }
 
-/** Only reads: a set that isn't open yet is shown as it will open, and opening it is the learner's own tap. */
-export async function loadTodayScreen(): Promise<TodayScreenResult> {
-  const result = await getToday({ timeZone: await getStudyTimeZone() });
+/** Only reads: a stop that isn't open yet is shown as it will open, and opening it is the learner's own tap. */
+export async function loadHome(stageId: number | null): Promise<HomeResult> {
+  const timeZone = await getStudyTimeZone();
+  const result = await getLearn({ timeZone });
 
   if (result.status !== "ready") {
     return result;
   }
 
-  const { today } = result;
+  const { learn } = result;
 
-  const [buddy, readAt, mocks, practice, language] = await Promise.all([
+  const [buddy, readAt, picked, pronunciation] = await Promise.all([
     getLearnerBuddy(),
     getReadAt(),
-    loadTodayMocks(today.goal),
-    getActiveGoalPractice(today.goal.id),
-    loadLanguageToday(today.goal),
+    loadPickedStage({ learn, stageId, timeZone }),
+    loadPronunciation(learn),
   ]);
 
-  return { data: { buddy, ...practice, language, mocks, today }, readAt, status: "ready" };
+  return { data: { buddy, learn, picked, pronunciation }, readAt, status: "ready" };
 }

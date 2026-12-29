@@ -154,9 +154,9 @@ export async function createWrittenExamGoal({ prompts = true } = {}) {
   return { items, user };
 }
 
-/** Today's Start opens the written question, which the tap admits. */
+/** Learn's Start opens the written question, which the tap admits. */
 export async function startWrittenQuestion(page: Page) {
-  await page.goto("/today");
+  await page.goto("/learn");
   await page.getByRole("main").getByRole("button", { exact: true, name: "Start" }).click();
   await expect(page).toHaveURL(/\/essay\/[\w-]+/u);
 

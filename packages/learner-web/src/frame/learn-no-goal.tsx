@@ -53,7 +53,7 @@ export async function LearnNoGoal({
 
         <BottomBar>
           <BottomBarActions>
-            <EnterLink href="/today">{t("New goal")}</EnterLink>
+            <EnterLink href="/learn">{t("New goal")}</EnterLink>
           </BottomBarActions>
         </BottomBar>
       </GatedPage>

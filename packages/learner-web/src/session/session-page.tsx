@@ -55,7 +55,15 @@ type NamedBlock = { blockId: string; sessionId: string };
 
 export async function getSessionMetadata(): Promise<Metadata> {
   const t = await getExtracted();
-  return { robots: { follow: false, index: false }, title: t("Today") };
+
+  return {
+    robots: { follow: false, index: false },
+    title: t({
+      description: "The name of the app's home, where the learner's next lesson is. A verb.",
+      id: "learnPage",
+      message: "Learn",
+    }),
+  };
 }
 
 function SessionMain({ children }: { children: React.ReactNode }) {

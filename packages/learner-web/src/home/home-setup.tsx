@@ -1,16 +1,15 @@
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
-import { Page } from "@zoonk/learn/_components/page";
-import { TitleBuddy, TodayPageHeader } from "@zoonk/learn/today/today-at-rest";
+import { HomeAtRest } from "@zoonk/learn/home/home-at-rest";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { getExtracted } from "next-intl/server";
 import { loadGoalSetup } from "../frame/load-goal-setup";
 import { getGoalSetupHref } from "../lib/goals/goal-start-hrefs";
 import { getLearnerBuddy } from "../lib/learn/learner-buddy";
-import { LazyTodayPreparingClient } from "./lazy-today-client";
-import { TodayReveal } from "./today-reveal";
+import { HomeReveal } from "./home-reveal";
+import { LazyHomePreparingClient } from "./lazy-home-client";
 
 /** Setup left halfway, such as a test or a required answer, leads back to it. */
-async function TodaySetupLeft({
+async function SetupLeft({
   action,
   banner,
   goalId,
@@ -21,23 +20,23 @@ async function TodaySetupLeft({
   goalId: string;
   title: string;
 }) {
-  const buddy = await getLearnerBuddy();
-
   return (
-    <Page className="gap-5" data-slot="today-goal-at-rest">
-      {banner}
-      <TodayPageHeader art={<TitleBuddy buddy={buddy} />} title={title} />
-
-      <BottomBar>
-        <BottomBarActions>
-          <EnterLink href={getGoalSetupHref(goalId)}>{action}</EnterLink>
-        </BottomBarActions>
-      </BottomBar>
-    </Page>
+    <HomeAtRest
+      banner={banner}
+      bottomBar={
+        <BottomBar>
+          <BottomBarActions>
+            <EnterLink href={getGoalSetupHref(goalId)}>{action}</EnterLink>
+          </BottomBarActions>
+        </BottomBar>
+      }
+      buddy={await getLearnerBuddy()}
+      title={title}
+    />
   );
 }
 
-export async function TodaySetup({ banner, goalId }: { banner: React.ReactNode; goalId: string }) {
+export async function HomeSetup({ banner, goalId }: { banner: React.ReactNode; goalId: string }) {
   const [t, setup] = await Promise.all([getExtracted(), loadGoalSetup(goalId)]);
 
   if (!setup) {
@@ -49,18 +48,13 @@ export async function TodaySetup({ banner, goalId }: { banner: React.ReactNode; 
 
   if (required) {
     return (
-      <TodaySetupLeft
-        action={t("Continue")}
-        banner={banner}
-        goalId={goalId}
-        title={goal.displayName}
-      />
+      <SetupLeft action={t("Continue")} banner={banner} goalId={goalId} title={goal.displayName} />
     );
   }
 
   if (test) {
     return (
-      <TodaySetupLeft
+      <SetupLeft
         action={test.resultReady ? t("See your result") : t("Continue")}
         banner={banner}
         goalId={goalId}
@@ -71,7 +65,7 @@ export async function TodaySetup({ banner, goalId }: { banner: React.ReactNode; 
 
   if (plan) {
     return (
-      <TodayReveal
+      <HomeReveal
         banner={banner}
         goal={{ displayName: goal.displayName, id: goal.id, kind: goal.kind }}
         guide={guide}
@@ -84,7 +78,7 @@ export async function TodaySetup({ banner, goalId }: { banner: React.ReactNode; 
   }
 
   return (
-    <LazyTodayPreparingClient
+    <LazyHomePreparingClient
       banner={banner}
       firstLesson={firstLesson}
       goalId={goal.id}

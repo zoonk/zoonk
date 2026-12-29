@@ -768,7 +768,7 @@ test.describe("Material that's read after it's added", () => {
 });
 
 async function openUploads(page: Page) {
-  await page.goto("/today");
+  await page.goto("/learn");
   const field = page.getByRole("textbox", { name: "Your material" });
   const open = page.getByRole("button", { exact: true, name: "Upload" });
 
@@ -797,7 +797,7 @@ async function attachAs(page: Page, source: { id: string; readStatus: string }) 
   return answers;
 }
 
-test.describe("Today's upload request with material that's read after it's added", () => {
+test.describe("Learn's upload request with material that's read after it's added", () => {
   test("a PDF for an existing goal shows the rolling upload limit", async ({ browser }) => {
     await asPersona(browser, { persona: "stocks" }, async ({ page, user }) => {
       await db
@@ -834,7 +834,7 @@ test.describe("Today's upload request with material that's read after it's added
       const answers = await attachAs(page, { id: notes.id, readStatus: "readable" });
       const release = await holdScripts(page);
 
-      await page.goto("/today", { waitUntil: "domcontentloaded" });
+      await page.goto("/learn", { waitUntil: "domcontentloaded" });
       await page.getByRole("textbox", { name: "Your material" }).fill("My notes");
       await release();
       await page.getByRole("button", { exact: true, name: "Send" }).click();

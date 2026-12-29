@@ -50,16 +50,16 @@ test("a visitor's words become a plan on that company's site, and a refresh keep
     page.getByRole("heading", { level: 1, name: `${company.name} Academy` }),
   ).toBeVisible();
 
-  await expect(page.getByRole("link", { name: "Today" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Learn" })).toHaveCount(0);
 
   await page.goBack();
 
   await page.getByRole("button", { name: "Build my plan" }).click();
-  await page.waitForURL("**/today");
+  await page.waitForURL("**/learn");
 
   // The next day the company's address opens the plan.
   await page.goto(company.url);
-  await page.waitForURL("**/today");
+  await page.waitForURL("**/learn");
 });
 
 test("a problem the company can't solve says so, and changing it keeps the words", async ({
@@ -114,7 +114,7 @@ test("a guest goes from an unclaimed page's private link to a plan and its first
   expect(await page.content()).not.toContain(company.previewKey);
 
   await page.getByRole("button", { name: "Build my plan" }).click();
-  await page.waitForURL("**/today");
+  await page.waitForURL("**/learn");
   await page.getByRole("button", { name: "Start" }).click({ timeout: RUN_TIMEOUT_MS });
   await page.waitForURL("**/learn/**");
 
@@ -476,7 +476,7 @@ test("a visitor starts a course from its page and lands on their day", async ({ 
   const course = await addCourse(company);
   await page.goto(`${company.url}/courses/${course.slug}`);
   await page.getByRole("button", { name: "Start" }).click();
-  await page.waitForURL("**/today");
+  await page.waitForURL("**/learn");
 
   await expect(
     db.$count(
@@ -581,7 +581,7 @@ test("a plan someone built before signing up is the paying company's, not one of
   });
 
   await page.getByRole("button", { name: "Build my plan" }).click();
-  await page.waitForURL("**/today");
+  await page.waitForURL("**/learn");
 
   // This suite has no zoonk.com, so the test signs up and agrees there, then sends them back.
   const asked = page.waitForRequest((request) => request.url().includes("/api/site-login?"));
@@ -611,7 +611,7 @@ test("a plan someone built before signing up is the paying company's, not one of
 
   const callback = new URLSearchParams({ code: code ?? "", state });
   await page.goto(`https://${hostname}/auth/callback?${callback.toString()}`);
-  await page.waitForURL("**/today");
+  await page.waitForURL("**/learn");
 
   await expect(page.getByRole("link", { name }).first()).toBeVisible();
 

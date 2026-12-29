@@ -182,9 +182,9 @@ test.describe("Buddy tab", () => {
       await expect(failure).toBeVisible();
 
       await page.unroute("**/plan");
-      await page.getByRole("link", { exact: true, name: "Today" }).first().click();
+      await page.getByRole("link", { exact: true, name: "Learn" }).first().click();
 
-      await expect(page).toHaveURL(/\/today$/u);
+      await expect(page).toHaveURL(/\/learn$/u);
 
       await page.goBack();
 
@@ -336,7 +336,7 @@ test.describe("Buddy tab", () => {
       });
 
       await stubBuddy({ answers: [{ answer: "Light spreads like a wave." }], page });
-      await page.goto("/today");
+      await page.goto("/learn");
       await page.getByRole("link", { name: /^Otto/u }).first().click();
 
       const conversation = page.getByRole("region", { name: "Conversation with Otto" });
@@ -406,7 +406,7 @@ test.describe("Buddy tab", () => {
     });
   });
 
-  test("a question still on its way when the learner leaves for Today and comes back leaves the next new conversation blank", async ({
+  test("a question still on its way when the learner leaves for Learn and comes back leaves the next new conversation blank", async ({
     browser,
   }) => {
     await asPersona(browser, { persona: "buddy" }, async ({ page, user }) => {
@@ -452,9 +452,9 @@ test.describe("Buddy tab", () => {
       await composer.press("Enter");
       await sent;
 
-      await tabs.getByRole("link", { exact: true, name: "Today" }).click();
+      await tabs.getByRole("link", { exact: true, name: "Learn" }).click();
 
-      await expect(page).toHaveURL(/\/today$/u);
+      await expect(page).toHaveURL(/\/learn$/u);
 
       save(null);
 
@@ -528,9 +528,9 @@ test.describe("Buddy tab", () => {
       await composer.press("Enter");
       await sent;
 
-      await tabs.getByRole("link", { exact: true, name: "Today" }).click();
+      await tabs.getByRole("link", { exact: true, name: "Learn" }).click();
 
-      await expect(page).toHaveURL(/\/today$/u);
+      await expect(page).toHaveURL(/\/learn$/u);
 
       release(null);
 

@@ -53,8 +53,9 @@ function getEndSteps({ stages, total }: { stages: readonly RoadStage[]; total: n
     return [];
   }
 
+  // A fight that was put off is still there to win, and holds nobody back from the flag.
   const isFinished = stages.every(
-    ({ closer, state }) => state === "done" && (!closer || closer.state === "done"),
+    ({ closer, state }) => state === "done" && closer?.state !== "now",
   );
 
   return isFinished ? [{ kind: "gap" }, { kind: "flag" }] : [{ kind: "flag" }];

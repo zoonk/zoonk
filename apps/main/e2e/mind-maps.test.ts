@@ -147,7 +147,7 @@ async function drawMap(chapterId: string) {
  * page's prefetch leaves the tap on its skeleton.
  */
 test.describe("Mind maps' instant taps", () => {
-  test("Mind maps opens from Today with the learner's maps, and their own map opens from the list", async ({
+  test("Mind maps opens from Learn with the learner's maps, and their own map opens from the list", async ({
     browser,
   }) => {
     const { first, user } = await createLearner();
@@ -156,7 +156,7 @@ test.describe("Mind maps' instant taps", () => {
 
     try {
       const prefetched = waitForFullPrefetch(page, "/mind-maps");
-      await page.goto("/today");
+      await page.goto("/learn");
 
       const mindMaps = page
         .getByRole("complementary", { name: "Sidebar" })

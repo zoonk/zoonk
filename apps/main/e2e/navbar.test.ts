@@ -5,7 +5,7 @@ import { expect, test } from "./fixtures";
 test("a guest can create an account after leaving and returning to the app", async ({ page }) => {
   await ensureGuest(page);
   await mockCentralAuthTransport(page);
-  await page.goto("/today");
+  await page.goto("/learn");
 
   const trigger = page.getByRole("button", { name: /Guest.*User menu/iu });
   await trigger.click();
@@ -24,7 +24,7 @@ test("a guest can create an account after leaving and returning to the app", asy
 
   await page.goBack();
 
-  await expect(page).toHaveURL(/\/today$/u);
+  await expect(page).toHaveURL(/\/learn$/u);
 
   await trigger.click();
   await page.getByRole("menuitem", { name: "Create a free account" }).click();

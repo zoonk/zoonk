@@ -131,7 +131,7 @@ test("a new exam goal asks which option the learner takes, saves it for the plan
   ).toBeVisible();
 });
 
-test("a choice on Today leaves one Undo, which can be retried after a failed save", async ({
+test("a choice on Learn leaves one Undo, which can be retried after a failed save", async ({
   browser,
 }) => {
   await asPersona(browser, { persona: "exam" }, async ({ page, user }) => {
@@ -145,7 +145,7 @@ test("a choice on Today leaves one Undo, which can be retried after a failed sav
 
     await page.setViewportSize({ height: 844, width: 390 });
     const release = await holdScripts(page);
-    await page.goto("/today", { waitUntil: "domcontentloaded" });
+    await page.goto("/learn", { waitUntil: "domcontentloaded" });
 
     const spanish = page.getByRole("button", { exact: true, name: "Espanhol" });
     await page.getByRole("button", { exact: true, name: "Choose" }).click();
@@ -159,7 +159,7 @@ test("a choice on Today leaves one Undo, which can be retried after a failed sav
     await expect(notice).toBeFocused();
     await expect(page.getByRole("dialog")).toHaveCount(0);
 
-    await page.route("**/today", (route) => route.abort(), { times: 1 });
+    await page.route("**/learn", (route) => route.abort(), { times: 1 });
     await undo.click();
 
     await expect(page.getByText("That didn’t save. Try again.")).toBeVisible();

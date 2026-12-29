@@ -4,38 +4,72 @@ import { expectHydrated } from "@zoonk/e2e/hydration";
 import { expect, test } from "./fixtures";
 import { ANSWERED } from "./onboarding-fixtures";
 import { openAs } from "./study-flow";
-import { createStudySet } from "./study-set";
+import { createStudySet, findLearnCover, findLearnStart } from "./study-set";
 
 /**
  * Under `instant()` nothing the server reads at tap time arrives, so a read that drops out of the
- * tab's prefetch leaves Today without the set.
+ * tab's prefetch leaves Learn without the stage.
  */
-test.describe("Today's instant tab", () => {
-  test("a tap on Today shows the learner's set from its prefetch", async ({ browser }) => {
+test.describe("Learn's instant tab", () => {
+  test("a tap on Learn shows the learner's stage from its prefetch", async ({ browser }) => {
     const { lesson, user } = await createStudySet();
     const page = await openAs(browser, user);
-    const prefetched = waitForFullPrefetch(page, "/today");
+    const prefetched = waitForFullPrefetch(page, "/learn");
 
     await page.goto("/plan");
 
-    const today = page
+    const learn = page
       .getByRole("navigation", { name: "Learning tabs" })
-      .getByRole("link", { name: /^Today\b/u });
+      .getByRole("link", { name: /^Learn\b/u });
 
     // A tap before hydration would load the page as a document, which the lock stops at its shell.
-    await expectHydrated(today);
+    await expectHydrated(learn);
     await prefetched;
 
     await instant(page, async () => {
-      await today.click();
+      await learn.click();
 
-      await expect(page.getByRole("link", { name: lesson.title })).toBeVisible();
+      await expect(findLearnCover(page, lesson.title)).toBeVisible();
     });
 
-    await expect(page).toHaveURL(/\/today$/u);
+    await expect(page).toHaveURL(/\/learn$/u);
   });
 
-  test("a tap on Today shows a plan waiting for its reveal from its prefetch", async ({
+  test("another stage opens from the road's prefetch, and Back returns to the learner's own", async ({
+    browser,
+  }) => {
+    const { lesson, user } = await createStudySet();
+    const page = await openAs(browser, user);
+    const prefetched = waitForFullPrefetch(page, "/learn?stage=2");
+
+    await page.goto("/learn");
+
+    const road = page.getByRole("navigation", { name: "Stages" });
+    const second = road.getByRole("link", { name: /^Stage 2\b/u });
+
+    await expectHydrated(second);
+    await prefetched;
+
+    await instant(page, async () => {
+      await second.click();
+
+      await expect(second).toHaveAttribute("aria-current", "page");
+      await expect(page.getByRole("link", { name: "Back to Stage 1" })).toBeVisible();
+    });
+
+    await expect(findLearnStart(page)).toHaveCount(0);
+
+    // The server draws the same stage on a hard load.
+    await page.reload();
+
+    await expect(second).toHaveAttribute("aria-current", "page");
+
+    await page.goBack();
+
+    await expect(findLearnCover(page, lesson.title)).toBeVisible();
+  });
+
+  test("a tap on Learn shows a plan waiting for its reveal from its prefetch", async ({
     browser,
   }) => {
     const { lesson, user } = await createStudySet({
@@ -43,19 +77,19 @@ test.describe("Today's instant tab", () => {
     });
 
     const page = await openAs(browser, user);
-    const prefetched = waitForFullPrefetch(page, "/today");
+    const prefetched = waitForFullPrefetch(page, "/learn");
 
     await page.goto("/level");
 
-    const today = page
+    const learn = page
       .getByRole("navigation", { name: "Learning tabs" })
-      .getByRole("link", { name: /^Today\b/u });
+      .getByRole("link", { name: /^Learn\b/u });
 
-    await expectHydrated(today);
+    await expectHydrated(learn);
     await prefetched;
 
     await instant(page, async () => {
-      await today.click();
+      await learn.click();
 
       await expect(
         page.getByRole("heading", { exact: true, name: "Your plan is ready" }),
@@ -67,7 +101,7 @@ test.describe("Today's instant tab", () => {
 });
 
 test.describe("a written lesson's combined start", () => {
-  test("paints from its link while start is held, then goes back to Today when its stop is over", async ({
+  test("paints from its link while start is held, then goes back to Learn when its stop is over", async ({
     browser,
   }) => {
     const { lesson, user } = await createStudySet();
@@ -83,16 +117,14 @@ test.describe("a written lesson's combined start", () => {
     });
 
     const prefetched = waitForFullPrefetch(page, `/learn/${lesson.id}`);
-    await page.goto("/today");
-    const row = page.getByRole("link", { name: lesson.title });
-    await expectHydrated(row);
-
-    await expect(row).toHaveAccessibleName(/, counts toward a mission$/u);
+    await page.goto("/learn");
+    const start = findLearnStart(page);
+    await expectHydrated(start);
 
     await prefetched;
 
     await instant(page, async () => {
-      await row.click();
+      await start.click();
 
       await expect(page.getByText('What does the electron "cloud" show?')).toBeVisible();
     });
@@ -102,7 +134,7 @@ test.describe("a written lesson's combined start", () => {
 
     release.resolve(null);
 
-    await expect(page).toHaveURL(/\/today$/u);
+    await expect(page).toHaveURL(/\/learn$/u);
 
     await page.context().close();
   });

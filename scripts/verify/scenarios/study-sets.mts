@@ -5,7 +5,9 @@ export const FIRST_SET = {
   title: "Inside the atom",
 };
 
-const CURRENT_STOP = "[data-slot=today-set] [data-slot=stop-row][aria-current=step]";
+/** Learn's one button, under the lesson it starts. */
+const COVER = "[data-slot=cover]";
+const COVER_ACTIONS = "[data-slot=cover-actions]";
 
 const FIRST_SET_PERSONA = {
   fixture: "first-set",
@@ -27,7 +29,7 @@ export const STUDY_SET_SCENARIOS: Scenario[] = [
       'h1:text-is("Same time tomorrow?")',
       'text="Daily email reminder"',
     ],
-    from: "/today",
+    from: "/learn",
     id: "lesson.reminder",
     prerequisites: FIRST_SET_PERSONA,
     proof: "Remind me",
@@ -40,7 +42,7 @@ export const STUDY_SET_SCENARIOS: Scenario[] = [
   {
     anchors: [PINNED_ACTION],
     evidence: ['[data-slot=stops-line][aria-label="3 of 3 done"]'],
-    from: "/today",
+    from: "/learn",
     id: "session.block-done",
     prerequisites: FIRST_SET_PERSONA,
     proof: "Continue",
@@ -55,46 +57,36 @@ export const STUDY_SET_SCENARIOS: Scenario[] = [
     writes: true,
   },
   {
-    anchors: [PINNED_ACTION],
-    evidence: [
-      `${CURRENT_STOP} :text-is("Review")`,
-      "[data-slot=today-path-stage] [data-slot=path-stage-bar]",
-    ],
-    id: "today.review",
+    anchors: [],
+    evidence: [`${COVER} :text-is("Review")`, "[data-slot=road]", "[data-slot=stage-lessons]"],
+    id: "learn.review",
     prerequisites: { persona: { flags: ["--locale", "en"], name: "ana" } },
     proof: "Start",
-    proofWithin: "[data-slot=bottom-bar]",
+    proofWithin: COVER_ACTIONS,
     reach: [],
-    screen: "/today",
+    screen: "/learn",
     sizes: PHONE_AND_LAPTOP,
   },
   {
-    anchors: [PINNED_ACTION],
-    evidence: [
-      '[data-slot=bottom-bar] :text-is("Skip")',
-      `${CURRENT_STOP} :text-is("The real paper")`,
-      "[data-slot=today-set]:not(:has([data-slot=following-set]))",
-    ],
-    id: "today.mock",
+    anchors: [],
+    evidence: [`${COVER_ACTIONS} :text-is("Skip")`, "[data-slot=cover-picture][data-kind=mock]"],
+    id: "learn.mock",
     prerequisites: { persona: { flags: ["--locale", "en"], name: "ana" }, state: "mock-ready" },
     proof: "Start",
-    proofWithin: "[data-slot=bottom-bar]",
+    proofWithin: COVER_ACTIONS,
     reach: [],
-    screen: "/today",
+    screen: "/learn",
     sizes: PHONE_AND_LAPTOP,
   },
   {
-    anchors: [PINNED_ACTION],
-    evidence: [
-      '[data-slot=today-finished] :text-is("Next level")',
-      '[data-slot=today-finished] :text-is("Starts where you finished.")',
-    ],
-    id: "today.finished",
+    anchors: [],
+    evidence: [`${COVER} :text-is("The next level starts where you finished.")`],
+    id: "learn.finished",
     prerequisites: { fixture: "finished-goal", persona: { flags: ["--day", "1"], name: "maya" } },
     proof: "Keep going",
-    proofWithin: "[data-slot=bottom-bar]",
+    proofWithin: COVER_ACTIONS,
     reach: [],
-    screen: "/today",
+    screen: "/learn",
     sizes: PHONE_AND_LAPTOP,
   },
 ];

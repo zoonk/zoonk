@@ -1,26 +1,18 @@
 "use client";
-import { type GoalNext, type GoalStop } from "@zoonk/core/stops/goal-next-contract";
-import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
+
+import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { type StopOpen } from "@zoonk/learn/_components/stop-row";
-import { SpeakingPracticeRow } from "@zoonk/learn/language/exam-speaking/speaking-practice-row";
-import { PronunciationNotice } from "@zoonk/learn/language/today/language-today-section";
+import { type HomeHostRows } from "@zoonk/learn/home/home-context";
+import { HomeScreen, listHomeStops } from "@zoonk/learn/home/home-screen";
+import { PronunciationRow } from "@zoonk/learn/language/pronunciation-row";
 import { useHearMissions } from "@zoonk/learn/missions/mission-done-context";
-import { MockEntryRow } from "@zoonk/learn/mock/mock-entry";
-import {
-  type StartStop,
-  getFightId,
-  getNextStops,
-  getStopStarts,
-} from "@zoonk/learn/session/set-stops";
-import { TodayChangeNotice } from "@zoonk/learn/today/today-change-notice";
-import { type TodayHostNotices, TodayScreen } from "@zoonk/learn/today/today-screen";
+import { type StartStop, getFightId, getStopStarts } from "@zoonk/learn/session/set-stops";
 import { currentVisit } from "@zoonk/utils/page-visit";
-import { useCallback, useState } from "react";
+import { useCallback, useTransition } from "react";
 import { useLearnerSite } from "../components/learn/learner-site";
 import { UploadRequestClient } from "../components/learn/upload-request-client";
-import { useFrameLearner } from "../components/learner/learner-seed-provider";
 import { getCourseHref } from "../data/courses/course-href";
-import { retryGoalRebuildAction, setGoalStatusAction } from "../frame/goal-status-action";
+import { retryGoalRebuildAction } from "../frame/goal-status-action";
 import { useRouter } from "../i18n/navigation";
 import { updateFocusTestAction } from "../lib/focus-test/focus-test-controls";
 import { getPlanFocusTestHref } from "../lib/focus-test/focus-test-href";
@@ -29,7 +21,6 @@ import { useReportTabMissions } from "../lib/learn/tab-missions-provider";
 import { useRefreshOnPlanChange } from "../lib/learn/use-refresh-on-plan-change";
 import { getLessonAgainHref } from "../lib/lessons/lesson-origin";
 import { getMenu } from "../lib/menu";
-import { MOCK_ENTRY_HREFS } from "../lib/mocks/mock-entry-hrefs";
 import { readLessonReadiness } from "../lib/session/read-lesson-readiness";
 import { readWeeklyRecap } from "../lib/session/read-weekly-recap";
 import { answerHere, openingHere } from "../lib/session/tap-answer";
@@ -44,41 +35,35 @@ import {
   decidePlanChangeAction,
 } from "../plan/journey-actions";
 import { CompanyLessonsNotice } from "./company-lessons-notice";
-import { type TodayScreenData } from "./today-view";
+import { type HomeData } from "./home-view";
+import { getStageHref } from "./stage-param";
 import { toHostUpload, useUploadAnswer } from "./use-upload-answer";
 import { writtenLessonHref } from "./written-lesson-href";
 
 /**
- * An upload ask answered here shows its thanks while the learner stays, whatever Today read since,
+ * An upload ask answered here shows its thanks while the learner stays, whatever Learn read since,
  * and one dismissed here stays away.
  */
-function toHostNotices({
-  data,
-  goalId,
+function toHostRows({
+  data: { learn, pronunciation },
   onUploadAnswered,
   onUploadDismissed,
   onUploadUnreadable,
   uploadState,
-}: ReturnType<typeof useUploadAnswer> & {
-  data: TodayScreenData;
-  goalId: string;
-}): TodayHostNotices {
-  const { language, today } = data;
-
+}: ReturnType<typeof useUploadAnswer> & { data: HomeData }): HomeHostRows {
   const { answered, request: upload } = toHostUpload({
+    offered: learn.uploadRequest,
     state: uploadState,
-    today: today.uploadRequest,
   });
 
   return {
-    practice: language?.pronunciation ? (
-      <PronunciationNotice
-        href={`/pronunciation?goal=${goalId}`}
-        pronunciation={language.pronunciation}
+    pronunciation: pronunciation && (
+      <PronunciationRow
+        href={`/pronunciation?goal=${learn.goal.id}`}
+        pronunciation={pronunciation}
       />
-    ) : null,
-    sourceChange: today.sourceChange ? <TodayChangeNotice message={today.sourceChange} /> : null,
-    uploadRequest: upload ? (
+    ),
+    uploadRequest: upload && (
       <UploadRequestClient
         answered={answered}
         onAnswered={(source) => onUploadAnswered(upload, source)}
@@ -86,7 +71,7 @@ function toHostNotices({
         onUnreadable={(source) => onUploadUnreadable(upload, source)}
         request={upload}
       />
-    ) : null,
+    ),
   };
 }
 
@@ -117,25 +102,6 @@ function useFocusTestSuggestionActions(goalId: string) {
   };
 }
 
-/** An ask for the next lessons answers without the stage, which is the one already on screen. */
-function keepStage({ next, read }: { next: GoalNext; read: GoalNext }): GoalNext {
-  return next.status === "preparing" && !next.stage && read.status !== "finished"
-    ? { ...next, stage: read.stage }
-    : next;
-}
-
-/** What a tap's answer brought is drawn at once, until Today reads itself again. */
-function useShownNext({ read, refresh }: { read: GoalNext; refresh: () => void }) {
-  const [came, setCame] = useState<{ from: GoalNext; next: GoalNext } | null>(null);
-
-  const onNext = (next: GoalNext) => {
-    setCame({ from: read, next: keepStage({ next, read }) });
-    refresh();
-  };
-
-  return { next: came?.from === read ? came.next : read, onNext };
-}
-
 function opensUpNext(stop: GoalStop): boolean {
   return Boolean(stop.hold) || (stop.kind === "mock" && stop.status === "todo");
 }
@@ -145,26 +111,27 @@ function opensUpNext(stop: GoalStop): boolean {
  * holds opens Up next, which says when more come back.
  */
 function toStopOpen({
+  data: { learn, picked },
   start,
   stop,
-  today,
 }: {
+  data: HomeData;
   start: StartStop;
   stop: GoalStop;
-  today: GoalTodayView;
 }): StopOpen {
-  const { goal } = today;
+  const { goal } = learn;
 
   if (opensUpNext(stop)) {
     return { href: getSessionHref({ goalId: goal.id, limit: null, stopKey: stop.key }) };
   }
 
-  const href = writtenLessonHref({ stop, today });
+  const lessonStatus = { ...learn.lessonStatus, ...picked?.lessonStatus };
+  const href = writtenLessonHref({ learn: { goal, lessonStatus }, stop });
   return href ? { href, lessonWritten: true } : getStopStarts({ start, stop });
 }
 
 /** The page keys it by goal, so a goal switch draws fresh. */
-export function TodayClient({
+export function HomeClient({
   banner,
   data,
   news,
@@ -172,30 +139,27 @@ export function TodayClient({
   unfinishedGoal,
 }: {
   banner: React.ReactNode;
-  data: TodayScreenData;
+  data: HomeData;
   news: React.ReactNode;
   readAt: number;
   unfinishedGoal: React.ReactNode;
 }) {
   const router = useRouter();
-  const refresh = useCallback(() => router.refresh(), [router]);
-  const { next, onNext } = useShownNext({ read: data.today.next, refresh });
-  const today = { ...data.today, next };
-  const { goal, userId } = today;
+  const [rereading, startReread] = useTransition();
+  const refresh = useCallback(() => startReread(() => router.refresh()), [router]);
+  const { learn, picked } = data;
+  const { goal, userId } = learn;
   const goalId = goal.id;
 
-  const { company } = useLearnerSite();
-  const learner = useFrameLearner();
-  const places = learner.status === "ready" ? learner.summary.places : null;
-  const taps = useStopTaps({ goalId, learner: userId, onNext });
-
+  const { company, homeHref } = useLearnerSite();
+  const taps = useStopTaps({ goalId, learner: userId, onNext: refresh });
   const focusTestActions = useFocusTestSuggestionActions(goalId);
 
   const missionLinks = useMissionLinks({
     goalId,
     openStop: (request) => {
       const { goalId: target, stopKey } = request;
-      const stop = getNextStops(next).find((item) => item.key === stopKey);
+      const stop = listHomeStops(learn).find((item) => item.key === stopKey);
 
       if (target !== goalId || (stop && opensUpNext(stop))) {
         router.push(getSessionHref({ goalId: target, limit: null, stopKey }));
@@ -210,8 +174,8 @@ export function TodayClient({
   const acceptNextLevel = useAcceptNextLevel();
 
   useReportTabMissions({
-    day: { goalId, localDate: today.week.today },
-    missions: today.missions,
+    day: { goalId, localDate: learn.week.today },
+    missions: learn.missions,
     readAt,
     userId,
   });
@@ -221,21 +185,11 @@ export function TodayClient({
 
   return (
     <>
-      {today.rebuild === "preparing" && <RebuildFollower goalId={goalId} onSettled={refresh} />}
-      <TodayScreen
+      {learn.rebuild === "preparing" && <RebuildFollower goalId={goalId} onSettled={refresh} />}
+      <HomeScreen
         actions={{
           ...focusTestActions,
           acceptNextLevel,
-          archiveGoal: async () => {
-            const here = currentVisit();
-            const outcome = await setGoalStatusAction(goalId, "archived");
-
-            if (outcome === "saved" && here()) {
-              refresh();
-            }
-
-            return outcome === "saved";
-          },
           chooseExamOption: (input) => hear(chooseExamOptionAction(goalId, input)),
           collectionHref: getMenu("collection").url,
           courseHref: getCourseHref,
@@ -253,20 +207,21 @@ export function TodayClient({
 
             return reply?.status === "applied";
           },
-          lessonAgainHref: (lessonId) => getLessonAgainHref({ lessonId, origin: "/today" }),
-          lessonsHref: "/lessons",
+          lessonAgainHref: (lessonId) => getLessonAgainHref({ lessonId, origin: "/learn" }),
           missionLinks,
-          mistakesHref: "/mistakes",
-          open: (stop) => toStopOpen({ start: taps.start, stop, today }),
+          newGoalHref: company ? homeHref : "/start",
+          open: (stop) => toStopOpen({ data, start: taps.start, stop }),
           prepare: taps.prepare,
           readLesson: readLessonReadiness,
           readWeeklyRecap: company
             ? undefined
-            : () => readWeeklyRecap({ goalId, weekStart: today.week.today }),
+            : () => readWeeklyRecap({ goalId, weekStart: learn.week.today }),
           refresh: refreshOnPlanChange,
           reread: refresh,
           retryRebuild: () => retryGoalRebuildAction(goalId),
           skip: taps.skip,
+          stageHref: getStageHref,
+          startStop: taps.start,
           undoExamChoice: (changeId) =>
             decidePlanChangeAction(goalId, { changeId, status: "undone" }),
         }}
@@ -277,13 +232,12 @@ export function TodayClient({
           </>
         }
         buddy={data.buddy}
-        lessons={data.lessons}
-        mockEntry={data.mocks && <MockEntryRow hrefs={MOCK_ENTRY_HREFS} view={data.mocks} />}
+        hostRows={toHostRows({ ...uploadAnswer, data })}
+        learn={learn}
         news={news}
-        notices={toHostNotices({ ...uploadAnswer, data, goalId })}
+        picked={picked}
         readAt={readAt}
-        speakingEntry={places?.speaking && <SpeakingPracticeRow href="/speaking" />}
-        today={today}
+        rereading={rereading}
         unfinishedGoal={unfinishedGoal}
       />
     </>

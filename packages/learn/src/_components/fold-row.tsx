@@ -1,7 +1,7 @@
 "use client";
 
 import { FoldChevron } from "@zoonk/ui/components/collapsible";
-import { ListRowTitle } from "../_components/list-group";
+import { ListRowTitle } from "./list-group";
 
 /** Opened rows land above the fold row, so focus moves to the first of them. */
 export function focusRevealedRow(row: Element | null | undefined) {

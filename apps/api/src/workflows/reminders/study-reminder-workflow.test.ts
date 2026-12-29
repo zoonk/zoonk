@@ -176,7 +176,7 @@ describe(studyReminderWorkflow, () => {
         ),
         "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
       },
-      htmlBody: expect.stringContaining(`/today?goal=${goal.id}`),
+      htmlBody: expect.stringContaining(`/learn?goal=${goal.id}`),
       sender: "reminders",
       textBody: expect.stringMatching(
         /You get this because you turned on study reminders in Zoonk\.[\s\S]*Change reminder settings: \S+\/settings\/reminders/u,

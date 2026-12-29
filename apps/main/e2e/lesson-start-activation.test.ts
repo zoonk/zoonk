@@ -19,7 +19,7 @@ test("a reload sends no start until the first action, then sends the stop its ad
   });
 
   const today = await context.newPage();
-  await today.goto("/today");
+  await today.goto("/learn");
 
   const href = await today.getByRole("link", { name: lesson.title }).getAttribute("href");
 

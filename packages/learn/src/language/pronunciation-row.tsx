@@ -10,17 +10,7 @@ import {
   ListRowLeading,
   ListRowLink,
   ListRowTitle,
-} from "../../_components/list-group";
-import {
-  Suggestion,
-  SuggestionActions,
-  SuggestionContent,
-  SuggestionDescription,
-  SuggestionHeader,
-  SuggestionLine,
-  SuggestionLinkAction,
-  SuggestionSummary,
-} from "../../_components/suggestion";
+} from "../_components/list-group";
 
 type Pronunciation = NonNullable<LanguageTodayView["pronunciation"]>;
 
@@ -52,44 +42,5 @@ export function PronunciationRow({
         </ListRowDescription>
       </ListRowContent>
     </ListRowLink>
-  );
-}
-
-/** Today's notice when mispronounced words are due to be said again. */
-export function PronunciationNotice({
-  href,
-  pronunciation,
-}: {
-  href: string;
-  pronunciation: Pronunciation;
-}) {
-  const t = useExtracted();
-  const format = useFormatter();
-
-  const title = t("{count, plural, one {Say # word again} other {Say # words again}}", {
-    count: pronunciation.count,
-  });
-
-  return (
-    <Suggestion label={title} mark={<MicIcon />}>
-      <SuggestionLine>
-        <SuggestionSummary>{title}</SuggestionSummary>
-        <SuggestionLinkAction className="shrink-0" href={href} variant="outline">
-          {t("Say them")}
-        </SuggestionLinkAction>
-      </SuggestionLine>
-
-      <SuggestionContent>
-        <SuggestionHeader>{title}</SuggestionHeader>
-        <SuggestionDescription>
-          {format.list(pronunciation.words, { type: "conjunction" })}
-        </SuggestionDescription>
-        <SuggestionActions>
-          <SuggestionLinkAction href={href} variant="outline">
-            {t("Say them")}
-          </SuggestionLinkAction>
-        </SuggestionActions>
-      </SuggestionContent>
-    </Suggestion>
   );
 }

@@ -19,7 +19,7 @@ export function TaskStudyBlockSkip({
 }) {
   const router = useRouter();
   const saveFailed = useChangeSaveFailed();
-  const toToday = useCallback(() => router.replace("/today"), [router]);
+  const toToday = useCallback(() => router.replace("/learn"), [router]);
   const skipStop = useSkipStop({ onNext: toToday, surface: "task" });
 
   return (

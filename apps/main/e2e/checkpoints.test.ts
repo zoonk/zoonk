@@ -8,20 +8,20 @@ import {
 import { expect, test } from "./fixtures";
 import { holdActionAnswer } from "./held-action";
 import { openAs, pressThrough } from "./study-flow";
-import { findTodayStart } from "./study-set";
+import { findLearnStart } from "./study-set";
 
 const question = (number: number) => `Question ${number} of ${CHECKPOINT_QUESTIONS}`;
 
 test.describe("A stage's fight", () => {
-  test("Today starts the stage's fight, and the last fight's story ends on Today", async ({
+  test("Learn starts the stage's fight, and the last fight's story ends on Learn", async ({
     browser,
   }) => {
     const { block, user } = await createCheckpointLearner();
 
     const page = await openAs(browser, user);
-    await page.goto("/today");
+    await page.goto("/learn");
 
-    const start = findTodayStart(page);
+    const start = findLearnStart(page);
     await expectHydrated(start);
     await page.keyboard.press("Enter");
 
@@ -56,7 +56,7 @@ test.describe("A stage's fight", () => {
 
     await pressThrough(page, enter, page.getByText("You finished your plan.", { exact: true }));
 
-    await expect(page).toHaveURL(/\/today$/u);
+    await expect(page).toHaveURL(/\/learn$/u);
 
     await page.context().close();
   });
@@ -101,12 +101,12 @@ test.describe("A stage's fight", () => {
       whileHeld: async () => {
         await page.getByRole("link", { name: "Leave" }).click();
 
-        await expect(page).toHaveURL(/\/today$/u);
+        await expect(page).toHaveURL(/\/learn$/u);
       },
     });
 
     expect(followed).toBe(false);
-    await expect(page).toHaveURL(/\/today$/u);
+    await expect(page).toHaveURL(/\/learn$/u);
 
     await page.context().close();
   });

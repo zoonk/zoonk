@@ -4,7 +4,7 @@ import { PageNotFound } from "../components/learn/page-not-found";
 export function OnboardingNotFound() {
   return (
     <>
-      <LearnPageBar back={{ href: "/today" }} root />
+      <LearnPageBar back={{ href: "/learn" }} root />
       <PageNotFound />
     </>
   );

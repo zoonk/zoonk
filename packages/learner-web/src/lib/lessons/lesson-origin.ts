@@ -9,27 +9,27 @@ export const FIRST_ANSWER_PARAM = "answer";
 /**
  * Only a catalog path or one of the app's own places is read back, so the parameter can't send
  * anyone off the site. Where a lesson was opened from also says how it ends: one tried from where a
- * goal starts (`entry`) offers to build a plan, and one opened from a goal's setup or from Today
+ * goal starts (`entry`) offers to build a plan, and one opened from a goal's setup or from Learn
  * before its plan (`wait`) counts for that goal and leads back where it was opened.
  */
 export const ORIGIN_PARAM = "from";
 
-/** The goal a lesson opened from Today is for, since Today's path doesn't name it. */
+/** The goal a lesson opened from Learn is for, since Learn's path doesn't name it. */
 export const LESSON_GOAL_PARAM = "goal";
 
-const TODAY_PATH = "/today";
+const LEARN_PATH = "/learn";
 
 const CATALOG_PATH =
   /^\/b\/[^\s#/?]+\/c\/[^\s#/?]+(?:\/ch\/[^\s#/?]+(?:\/l\/[^\s#/?]+)?)?(?:#[\w-]+)?$/u;
 
-const APP_ORIGINS = ["/today", "/lessons", "/lessons?tab=saved"] as const;
+const APP_ORIGINS = ["/learn", "/lessons", "/lessons?tab=saved"] as const;
 
 type AppOrigin = (typeof APP_ORIGINS)[number];
 
-/** Where a goal is typed. Today is one too while the learner has no goal. */
+/** Where a goal is typed. Learn is one too while the learner has no goal. */
 const ENTRY_ORIGINS = ["/", "/start", "/buddy"] as const;
 
-export type EntryOrigin = (typeof ENTRY_ORIGINS)[number] | "/today";
+export type EntryOrigin = (typeof ENTRY_ORIGINS)[number] | "/learn";
 
 const WAIT_PATH = /^\/start\/(?<goalId>[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12})$/u;
 
@@ -49,7 +49,7 @@ export function readLessonOrigin(
     return null;
   }
 
-  if (value === TODAY_PATH && typeof goal === "string" && isUuid(goal)) {
+  if (value === LEARN_PATH && typeof goal === "string" && isUuid(goal)) {
     return { goalId: goal, kind: "wait", path: value };
   }
 
@@ -70,17 +70,17 @@ export function readLessonOrigin(
   return CATALOG_PATH.test(value) ? { kind: "catalog", path: value } : null;
 }
 
-/** Where a goal's lesson was opened: its setup, or Today while Today shows the goal's wait. */
-export type GoalPlace = { goalId: string; today?: boolean };
+/** Where a goal's lesson was opened: its setup, or Learn while it shows the goal's wait. */
+export type GoalPlace = { goalId: string; home?: boolean };
 
-export function getGoalPlaceHref({ goalId, today = false }: GoalPlace) {
-  return today ? TODAY_PATH : getGoalSetupHref(goalId);
+export function getGoalPlaceHref({ goalId, home = false }: GoalPlace) {
+  return home ? LEARN_PATH : getGoalSetupHref(goalId);
 }
 
 /** A lesson opened for a goal: the start counts for that goal, and the lesson leads back to the place. */
 export function getGoalLessonHref({ lessonId, place }: { lessonId: string; place: GoalPlace }) {
   const href = withOrigin(`/learn/${lessonId}`, getGoalPlaceHref(place));
-  return place.today ? `${href}&${LESSON_GOAL_PARAM}=${place.goalId}` : href;
+  return place.home ? `${href}&${LESSON_GOAL_PARAM}=${place.goalId}` : href;
 }
 
 export function getReadyLessonHref({

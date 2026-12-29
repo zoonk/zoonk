@@ -29,7 +29,7 @@ const TUTOR_PAGE_PATHS = {
   stats: "/stats",
   subscription: "/subscription",
   support: "/support",
-  today: "/today",
+  today: "/learn",
 } as const satisfies Record<GoalTutorPage, string>;
 
 const BLOCK_PATH = "/session?block=";
@@ -46,6 +46,7 @@ const PAGE_PATHS = new Set<string>([
   // Saved answers can still link to these redirects.
   "/buddy/earlier-questions",
   "/settings/memory",
+  "/today",
 ]);
 
 function toTutorAppPath(link: TutorLink): string {

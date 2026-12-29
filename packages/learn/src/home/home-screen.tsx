@@ -1,53 +1,52 @@
 "use client";
 
-import { type GoalNext } from "@zoonk/core/stops/goal-next-contract";
-import { type GoalTodayView } from "@zoonk/core/view-models/today/get-today";
+import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
+import { type GoalLearnView } from "@zoonk/core/view-models/learn/get-learn";
+import { type PickedStage } from "@zoonk/core/view-models/learn/learn-contract";
+import { buttonVariants } from "@zoonk/ui/components/button";
+import { ChevronLeftIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { Page } from "../_components/page";
-import { PageHasMainAction } from "../_components/suggestion";
+import { Road } from "../_components/road";
+import { toRoadStages } from "../_components/road-view";
+import { StageLesson, StageLessons } from "../_components/stage-lessons";
+import { useStopTitle } from "../_components/stop-copy";
 import { usePoll } from "../_utils/use-poll";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
+import { usePathStageName } from "../journey/path-stage-row";
 import { useLearnAnalytics } from "../learn-context";
-import { getNextStops, getUpNext } from "../session/set-stops";
+import { LearnLink } from "../learn-link";
+import { getStopKind } from "../session/set-stops";
 import { PageWithAside } from "../shell/learn-shell";
-import { useTodayAction } from "./today-action";
-import {
-  NO_TODAY_HOST_NOTICES,
-  type TodayActions,
-  type TodayHostNotices,
-  TodayScreenContext,
-  useTodayScreen,
-} from "./today-context";
-import { TodayFinished } from "./today-finished";
-import { TodayHeading } from "./today-heading";
-import { TODAY_ASIDE_CLASS, TODAY_MAIN_CLASS } from "./today-layout";
-import { TodayNextWait } from "./today-next-wait";
-import { TodayNotice } from "./today-notice";
-import { TodayPathStage } from "./today-path-stage";
-import { TodayPractice } from "./today-practice";
-import { TodayOwnStop, TodaySet } from "./today-set";
-import { TodayStatusRows } from "./today-status-rows";
+import { type HomeActions, HomeContext, type HomeHostRows, useHome } from "./home-context";
+import { NextCover } from "./home-cover";
+import { ExamDayCover, ExamOverCover, FinishedCover, RebuildCover } from "./home-goal-cover";
+import { HOME_COLUMN_CLASS, HOME_ROAD_CLASS } from "./home-layout";
+import { HomeAside, HomeList } from "./home-list";
+import { StageHeading, StageRows } from "./home-stage";
 import { useRereadWhenLessonsReturn } from "./use-reread-when-lessons-return";
-
-export type { TodayHostNotices } from "./today-context";
 
 const WRITING_REFRESH_MS = 5000;
 
-const NOTICE_CLASS = "max-[72rem]:-mt-4";
-
-/** A mock that's the next stop is the tile itself, so "Practice anytime" doesn't offer another. */
-function isMockNext(next: GoalNext): boolean {
-  return getUpNext(next)?.kind === "mock";
+/** Every stop the page shows: what's next, its stage's and the one offered beside them. */
+export function listHomeStops({ next, quiet, stage }: GoalLearnView): GoalStop[] {
+  return [next, ...(stage?.stops ?? []), quiet?.stop ?? null].filter((stop) => stop !== null);
 }
 
-function getLessonsBeingWritten(next: GoalNext): string[] {
-  return getNextStops(next).flatMap((stop) => (stop.wait === "writing" && stop.lessonId) || []);
-}
-
-/** A row says a lesson is being written only while the API confirms it; any other answer reads Today again. */
-function useLessonsBeingWritten({ actions, next }: { actions: TodayActions; next: GoalNext }) {
-  const lessonIds = getLessonsBeingWritten(next);
+/** A lesson is shown as being written only while the API confirms it; any other answer reads Learn again. */
+function useLessonsBeingWritten({
+  actions,
+  learn,
+}: {
+  actions: HomeActions;
+  learn: GoalLearnView;
+}) {
+  const lessonIds = [
+    ...new Set(
+      listHomeStops(learn).flatMap((stop) => (stop.wait === "writing" && stop.lessonId) || []),
+    ),
+  ];
 
   usePoll({
     active: lessonIds.length > 0,
@@ -64,157 +63,241 @@ function useLessonsBeingWritten({ actions, next }: { actions: TodayActions; next
   });
 }
 
-function useNextLessonsPreparing({
+/** What's left to study is being got ready, with no lesson yet to ask about. */
+function usePlanBeingWritten({
   actions,
-  next,
+  learn: { cover, next },
   readAt,
 }: {
-  actions: TodayActions;
-  next: GoalNext;
+  actions: HomeActions;
+  learn: GoalLearnView;
   readAt: number;
-}): boolean {
-  const writing = next.status === "preparing" && next.writing;
-
-  const poll = usePoll({
-    active: writing,
+}) {
+  usePoll({
+    active: cover === "stop" && next?.wait === "writing" && !next.lessonId,
     intervalMs: WRITING_REFRESH_MS,
     key: String(readAt),
     onPoll: actions.refresh,
     startNow: false,
     timeoutMs: Number.POSITIVE_INFINITY,
   });
-
-  return writing && poll.status !== "failed";
 }
 
-function TodayMain() {
-  const t = useExtracted();
-  const { next } = useTodayScreen().today;
-  const { datedMock } = next;
+/** The exam's eve and its day are the cover's, which says the day. */
+const LAST_COUNTED_DAY = 2;
 
-  if (next.status === "finished" && !datedMock) {
-    return (
-      <div className={TODAY_MAIN_CLASS}>
-        <TodayFinished next={next} />
-      </div>
-    );
+function HomeRoad({ picked }: { picked: PickedStage | null }) {
+  const { actions, buddy, learn } = useHome();
+  const road = picked?.road ?? learn.road;
+
+  if (!road) {
+    return null;
   }
 
+  const current = road.current?.id;
+  const daysLeft = learn.countdown?.daysLeft ?? 0;
+
   return (
-    <section aria-label={t("Your next lessons")} className={TODAY_MAIN_CLASS}>
-      <TodayHeading />
-      {datedMock && <TodayOwnStop className="mt-5" stop={datedMock} />}
-      {next.status !== "finished" && next.stage && next.stage.lessonsTotal > 0 && (
-        <TodayPathStage className="mt-7" next={next} stage={next.stage} />
-      )}
-      {next.status === "study" && <TodaySet className="mt-7" next={next} />}
-      {next.status !== "study" && next.mistakes && (
-        <TodayOwnStop className="mt-7" stop={next.mistakes} />
-      )}
-      {next.status === "preparing" && !datedMock && <TodayNextWait className="mt-5" />}
-    </section>
+    <Road
+      buddy={buddy}
+      className={HOME_ROAD_CLASS}
+      daysLeft={daysLeft >= LAST_COUNTED_DAY ? daysLeft : undefined}
+      hrefFor={({ id }) => actions.stageHref(id === current ? null : Number(id))}
+      seen={picked?.stage.id ?? undefined}
+      stages={toRoadStages(road)}
+      total={road.total}
+    />
   );
 }
 
-function TodayPage({
-  aside,
-  asideRef,
-  banner,
-  news,
+/** What the page comes down to now, with the page's one button. */
+function HomeCover() {
+  const { learn } = useHome();
+  const { cover, exam, next } = learn;
+
+  switch (cover) {
+    case "examDay":
+      return exam && <ExamDayCover exam={exam} />;
+    case "examOver":
+      return <ExamOverCover resultReported={exam?.resultReported ?? false} />;
+    case "finished":
+      return <FinishedCover />;
+    case "rebuild":
+      return <RebuildCover />;
+    case "stop":
+      return next && <NextCover key={next.key} stop={next} />;
+    default:
+      return cover satisfies never;
+  }
+}
+
+/** The fights a finished goal still has to win, each by the stage it follows. */
+function FightsLeft() {
+  const { actions, learn } = useHome();
+  const title = useStopTitle();
+  const stageName = usePathStageName();
+  const fights = learn.finished?.fights ?? [];
+
+  return (
+    fights.length > 0 && (
+      <StageLessons>
+        {fights.map((stop) => (
+          <StageLesson
+            detail={stop.stage ? stageName(stop.stage) : undefined}
+            key={stop.key}
+            kind={getStopKind(stop)}
+            // A fight that was lost or put off is as free to start as the rest.
+            open={actions.open({ ...stop, status: stop.status === "active" ? "active" : "todo" })}
+            picture={null}
+            title={title(stop)}
+          />
+        ))}
+      </StageLessons>
+    )
+  );
+}
+
+function HomeStage() {
+  const { cover, goal, next, road, stage } = useHome().learn;
+
+  return (
+    <>
+      <StageHeading
+        hasStages={road !== null}
+        subject={stage?.subject}
+        title={stage?.title ?? goal.displayName}
+      />
+      <HomeCover />
+      {stage && <StageRows except={cover === "stop" ? next?.key : undefined} stage={stage} />}
+      <FightsLeft />
+    </>
+  );
+}
+
+function BackToStage({ number }: { number: number }) {
+  const t = useExtracted();
+  const { actions } = useHome();
+
+  return (
+    <LearnLink
+      className={buttonVariants({ className: "mt-2 self-center", size: "lg", variant: "outline" })}
+      href={actions.stageHref(null)}
+    >
+      <ChevronLeftIcon aria-hidden="true" data-icon="inline-start" />
+      {t({
+        description:
+          "On another stage of the learner's plan: goes back to the stage they're in, by its number.",
+        message: "Back to Stage {number, number}",
+        values: { number },
+      })}
+    </LearnLink>
+  );
+}
+
+/** Another stage: its lessons, each one free to start, and the way back to the learner's own. */
+function PickedStageView({ picked: { road, stage } }: { picked: PickedStage }) {
+  return (
+    <>
+      <StageHeading hasStages subject={stage.subject} title={stage.title} />
+      <StageRows stage={stage} />
+      {road.current && <BackToStage number={road.current.number} />}
+    </>
+  );
+}
+
+/** The page itself: the road, then the learner's stage or the one they picked. */
+export function HomeMain({
+  children,
+  picked,
 }: {
-  aside: React.ReactNode;
-  asideRef: React.RefObject<HTMLElement | null>;
+  /** Under the learner's own stage. */
+  children?: React.ReactNode;
+  picked: PickedStage | null;
+}) {
+  return (
+    <>
+      <HomeRoad picked={picked} />
+      <div className={HOME_COLUMN_CLASS}>
+        {picked ? <PickedStageView picked={picked} /> : <HomeStage />}
+        {!picked && children}
+      </div>
+    </>
+  );
+}
+
+function HomePage({
+  banner,
+  list,
+  picked,
+}: {
   banner: React.ReactNode;
-  news: React.ReactNode;
+  list: React.ReactNode;
+  picked: PickedStage | null;
 }) {
   const t = useExtracted();
-  const action = useTodayAction();
 
   return (
-    <PageHasMainAction value={action !== null}>
-      <PageWithAside
-        aside={aside}
-        asideClassName={TODAY_ASIDE_CLASS}
-        asideLabel={t("Your progress")}
-        asideRef={asideRef}
-        bottomBar={action}
-      >
-        <Page data-slot="today">
-          {banner}
-          <TodayMain />
-          {news}
-        </Page>
-      </PageWithAside>
-    </PageHasMainAction>
+    <PageWithAside
+      aside={<HomeAside />}
+      asideClassName="max-[72rem]:hidden"
+      asideLabel={t("Your progress")}
+    >
+      <Page className="gap-0" data-slot="home">
+        <div className="pb-5 not-has-[>:not(template)]:hidden">{banner}</div>
+        <HomeMain picked={picked}>{list}</HomeMain>
+      </Page>
+    </PageWithAside>
   );
 }
 
-export function TodayScreen({
+/**
+ * Learn: the road, the stage the learner is in with what's next on its cover, and what else there is
+ * to do. `picked` is another stage, opened from the road or from all of them.
+ */
+export function HomeScreen({
   actions,
   banner = null,
   buddy,
-  lessons = false,
-  mockEntry = null,
+  hostRows,
+  learn,
   news = null,
-  notices = NO_TODAY_HOST_NOTICES,
+  picked = null,
   readAt,
-  speakingEntry = null,
-  today,
+  rereading = false,
   unfinishedGoal = null,
 }: {
-  actions: TodayActions;
-  /** Above the block, for what the host needs to say first, such as a reminder's other goal. */
+  actions: HomeActions;
+  /** Over the road, for what the host needs to say first, such as a reminder's other goal. */
   banner?: React.ReactNode;
   buddy: LearnBuddy | null;
-  lessons?: boolean;
-  mockEntry?: React.ReactNode;
-  /** Under the block: something new from outside the plan, which is never next. */
+  hostRows: HomeHostRows;
+  learn: GoalLearnView;
   news?: React.ReactNode;
-  notices?: TodayHostNotices;
+  picked?: PickedStage | null;
   readAt: number;
-  speakingEntry?: React.ReactNode;
-  today: GoalTodayView;
-  /** A goal the learner typed and hasn't confirmed, offered with the page's notice. */
+  rereading?: boolean;
   unfinishedGoal?: React.ReactNode;
 }) {
   const analytics = useLearnAnalytics();
-  const aside = useRef<HTMLElement>(null);
+  const isLearn = picked === null;
 
   useEffect(() => {
-    analytics.track({ name: "Today Viewed" });
-  }, [analytics]);
+    if (isLearn) {
+      analytics.track({ name: "Learn Viewed" });
+    }
+  }, [analytics, isLearn]);
 
-  useLessonsBeingWritten({ actions, next: today.next });
-  useRereadWhenLessonsReturn({ reread: actions.reread, today });
-
-  const preparing = useNextLessonsPreparing({ actions, next: today.next, readAt });
+  useLessonsBeingWritten({ actions, learn });
+  usePlanBeingWritten({ actions, learn, readAt });
+  useRereadWhenLessonsReturn({ learn, reread: actions.reread });
 
   return (
-    <TodayScreenContext value={{ actions, buddy, notices, preparing, today }}>
-      <TodayPage
-        aside={
-          <>
-            <TodayStatusRows
-              notice={
-                <TodayNotice className={NOTICE_CLASS} fallbackFocus={aside}>
-                  {unfinishedGoal}
-                </TodayNotice>
-              }
-            />
-            <TodayPractice
-              lessons={lessons}
-              lessonsHref={actions.lessonsHref}
-              mistakes
-              mistakesHref={actions.mistakesHref}
-              mockEntry={isMockNext(today.next) ? null : mockEntry}
-              speakingEntry={speakingEntry}
-            />
-          </>
-        }
-        asideRef={aside}
+    <HomeContext value={{ actions, buddy, hostRows, learn, rereading }}>
+      <HomePage
         banner={banner}
-        news={news}
+        list={<HomeList news={news} unfinishedGoal={unfinishedGoal} />}
+        picked={picked}
       />
-    </TodayScreenContext>
+    </HomeContext>
   );
 }

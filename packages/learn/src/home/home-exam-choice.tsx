@@ -17,9 +17,9 @@ import {
 } from "../_components/suggestion";
 import { useSave } from "../_components/use-save";
 import { ExamChoiceAnswers, useExamChoiceQuestion } from "../plan/exam-choice-question";
-import { type ExamChoiceChange, useTodayScreen } from "./today-context";
+import { type ExamChoiceChange, useHome } from "./home-context";
 
-type ExamChoice = NonNullable<ReturnType<typeof useTodayScreen>["today"]["examChoice"]>;
+type ExamChoice = NonNullable<ReturnType<typeof useHome>["learn"]["examChoice"]>;
 
 function ChoiceQuestion({
   choice,
@@ -56,7 +56,7 @@ type Picked = { change: ExamChoiceChange | null; subjects: string[] };
 function ChoicePicked({ onUndone, picked }: { onUndone: () => void; picked: Picked }) {
   const t = useExtracted();
   const format = useFormatter();
-  const { actions } = useTodayScreen();
+  const { actions } = useHome();
   const { failed, isPending, save } = useSave();
   const { change, subjects } = picked;
 
@@ -94,12 +94,12 @@ function ChoicePicked({ onUndone, picked }: { onUndone: () => void; picked: Pick
   );
 }
 
-export function TodayExamChoice() {
+export function HomeExamChoice() {
   const t = useExtracted();
-  const { actions, today } = useTodayScreen();
+  const { actions, learn } = useHome();
   const [picked, setPicked] = useState<Picked | null>(null);
   const { failed, isPending, save } = useSave();
-  const choice = today.examChoice;
+  const choice = learn.examChoice;
 
   if (!picked && !choice) {
     return null;

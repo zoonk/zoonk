@@ -13,8 +13,8 @@ import {
   ListRowTitle,
 } from "@zoonk/learn/_components/list-group";
 import { PageSectionTitle } from "@zoonk/learn/_components/page";
-import { TodayPageHeader, TodayPractice } from "@zoonk/learn/today/today-at-rest";
-import { TodayShell } from "@zoonk/learn/today/today-shell";
+import { HomePageHeader } from "@zoonk/learn/home/home-at-rest";
+import { HomeShell } from "@zoonk/learn/home/home-shell";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { PlayIcon } from "lucide-react";
 import { type Metadata } from "next";
@@ -27,32 +27,40 @@ import { LessonPlayerPreload } from "../explain/lazy-lesson-player";
 import { LearnNotFound } from "../frame/learn-not-found";
 import { getAppLocale } from "../i18n/locale";
 import { type RouteProps } from "../i18n/route-props";
-import { readLearnerSummary } from "../lib/learner/read-learner-summary";
-import { getMenu } from "../lib/menu";
 import { readReadyLessons } from "../lib/ready-lessons/read-ready-lessons";
 import { LazyStartClient, LazyStartClientOnRead } from "../onboarding/lazy-start-client";
 import { DRAFT_PARAM } from "../onboarding/start-params";
 import { loadStartView } from "../onboarding/start-view";
-import { LazyReminderGoalNotice, LazyTodayClient } from "./lazy-today-client";
+import { HomeGoalPaused } from "./home-goal-paused";
+import { HomeSetup } from "./home-setup";
+import { loadHome } from "./home-view";
+import { LazyHomeClient, LazyReminderGoalNotice } from "./lazy-home-client";
 import { PrefetchStudyFrame } from "./prefetch-study-frame";
 import { type ReminderGoal } from "./reminder-goal-notice";
-import { TodayGoalPaused } from "./today-goal-paused";
-import { TodaySetup } from "./today-setup";
-import { loadTodayScreen } from "./today-view";
+import { readStageParam } from "./stage-param";
 import { type UnfinishedGoal, UnfinishedGoalNotice } from "./unfinished-goal-notice";
 import { nextLessonHref } from "./written-lesson-href";
 
-export async function getTodayMetadata(): Promise<Metadata> {
+async function getPageName() {
   const t = await getExtracted();
-  return { title: t("Today") };
+
+  return t({
+    description: "The name of the app's home, where the learner's next lesson is. A verb.",
+    id: "learnPage",
+    message: "Learn",
+  });
+}
+
+export async function getLearnMetadata(): Promise<Metadata> {
+  return { title: await getPageName() };
 }
 
 type Explanation = { id: string; title: string };
 
-const EXPLANATION_TITLE_ID = "today-quick-explanation-title";
+const EXPLANATION_TITLE_ID = "home-quick-explanation-title";
 
 /**
- * One row the learner taps to pick the explanation up, highlighted like Today's next row: the goal
+ * One row the learner taps to pick the explanation up, highlighted as a list's current one is: the goal
  * box under it keeps the page's one filled button.
  */
 async function ExplanationContinue({ explanation }: { explanation: Explanation }) {
@@ -98,29 +106,23 @@ async function UnfinishedGoalOffer({ goal }: { goal: Promise<UnfinishedGoal | nu
 async function loadFirstGoalView(draftId: string | null) {
   "use cache: private";
 
-  const [start, explanation, summary] = await Promise.all([
-    loadStartView(draftId),
-    loadOpenExplanation(),
-    readLearnerSummary(),
-  ]);
-
-  return { explanation, places: summary?.places, start };
+  const [start, explanation] = await Promise.all([loadStartView(draftId), loadOpenExplanation()]);
+  return { explanation, start };
 }
 
-async function TodayFirstGoal({
+async function FirstGoal({
   draftId,
   unfinished,
 }: {
   draftId?: string;
   unfinished?: React.ReactNode;
 }) {
-  const [t, { start, explanation, places }, readyLessons] = await Promise.all([
-    getExtracted(),
+  const [title, { start, explanation }, readyLessons] = await Promise.all([
+    getPageName(),
     loadFirstGoalView(draftId ?? null),
     readReadyLessons(),
   ]);
 
-  const history = places && (places.lessons || places.mistakes);
   const { allowance, buddy, canAttach, draft, goalLimit, needsAccount } = start;
   const Client = draft?.status === "understood" ? LazyStartClientOnRead : LazyStartClient;
 
@@ -135,21 +137,12 @@ async function TodayFirstGoal({
       goalLimit={goalLimit}
       header={
         <>
-          <TodayPageHeader title={t("Today")} />
+          <HomePageHeader title={title} />
           {explanation && <ExplanationContinue explanation={explanation} />}
-          {history && (
-            <TodayPractice
-              className="min-[72rem]:flex"
-              lessons={places.lessons}
-              lessonsHref={getMenu("lessons").url}
-              mistakes={places.mistakes}
-              mistakesHref={getMenu("mistakes").url}
-            />
-          )}
         </>
       }
       initialDraft={draft}
-      keepsTitle={explanation !== null || history}
+      keepsTitle={explanation !== null}
       needsAccount={needsAccount}
       planId={null}
       readyLessons={readyLessons}
@@ -158,21 +151,21 @@ async function TodayFirstGoal({
 }
 
 /** The plan is still in the account, so this leads back to it instead of a first goal built again as a guest. */
-async function TodaySessionEnded() {
-  const t = await getExtracted();
+async function SessionEnded() {
+  const [t, title] = await Promise.all([getExtracted(), getPageName()]);
 
   return (
     <AuthGatePage
       description={t("Your next lessons, reviews and practice for your goal.")}
       ended
-      next="/today"
-      title={t("Today")}
+      next="/learn"
+      title={title}
     />
   );
 }
 
 /**
- * A reminder's link names the goal with learning left; Today stays on the active goal and offers
+ * A reminder's link names the goal with learning left; Learn stays on the active goal and offers
  * that one only while it's another of the learner's active goals. Switching is their click.
  */
 async function findReminderGoal(goalParam: unknown): Promise<ReminderGoal | null> {
@@ -190,24 +183,24 @@ async function findReminderGoal(goalParam: unknown): Promise<ReminderGoal | null
     : null;
 }
 
-async function TodayContent({ searchParams }: Pick<RouteProps, "searchParams">) {
+async function LearnContent({ searchParams }: Pick<RouteProps, "searchParams">) {
   const query = await searchParams;
 
   const unfinishedGoal = getUnfinishedOnboardingDraft();
 
   const [result, reminderGoal, brandNews] = await Promise.all([
-    loadTodayScreen(),
+    loadHome(readStageParam(query)),
     findReminderGoal(query.goal),
     getAppLocale().then((language) => getTodayBrandNews({ language })),
   ]);
 
   const reminder = reminderGoal && <LazyReminderGoalNotice goal={reminderGoal} />;
 
-  // The box would jump if the offer arrived above it later. A study day can stream it separately.
+  // The box would jump if the offer arrived above it later. Learn can stream it separately.
   const offer = <UnfinishedGoalOffer goal={unfinishedGoal} />;
   const unfinished = <Suspense>{offer}</Suspense>;
 
-  // With no set to show, the card leads the page.
+  // With nothing to study, the card leads the page.
   const banner = (
     <>
       {reminder}
@@ -220,45 +213,45 @@ async function TodayContent({ searchParams }: Pick<RouteProps, "searchParams">) 
     const draft = query[DRAFT_PARAM] ? await unfinishedGoal : null;
 
     if (draft && draft.draftId === query[DRAFT_PARAM]) {
-      return <TodayFirstGoal draftId={draft.draftId} />;
+      return <FirstGoal draftId={draft.draftId} />;
     }
 
-    return <TodayFirstGoal unfinished={offer} />;
+    return <FirstGoal unfinished={offer} />;
   }
 
   // A cookie without a session behind it is a learner whose session ended, not someone new.
   if (result.status === "unauthorized" && hasSessionCookie(await cookies())) {
-    return <TodaySessionEnded />;
+    return <SessionEnded />;
   }
 
   if (result.status === "unauthorized") {
-    return <TodayFirstGoal />;
+    return <FirstGoal />;
   }
 
   if (result.status === "goalNotActive") {
-    return <TodayGoalPaused banner={banner} />;
+    return <HomeGoalPaused banner={banner} />;
   }
 
   if (result.status === "preparing") {
-    return <TodaySetup banner={banner} goalId={result.goal.id} />;
+    return <HomeSetup banner={banner} goalId={result.goal.id} />;
   }
 
   if (result.status !== "ready") {
     return <LearnNotFound bar={null} />;
   }
 
-  const { today } = result.data;
-  const lessonHref = nextLessonHref(today);
+  const { learn } = result.data;
+  const lessonHref = nextLessonHref(learn);
 
   return (
     <>
-      <PrefetchStudyFrame goalId={today.goal.id} lessonHref={lessonHref} />
-      <Suspense fallback={<TodayShell />}>
-        <LazyTodayClient
+      <PrefetchStudyFrame goalId={learn.goal.id} lessonHref={lessonHref} />
+      <Suspense fallback={<HomeShell />}>
+        <LazyHomeClient
           banner={reminder}
           data={result.data}
           news={brandNews && <BrandNews brand={brandNews} />}
-          key={today.goal.id}
+          key={learn.goal.id}
           readAt={result.readAt}
           unfinishedGoal={unfinished}
         />
@@ -268,10 +261,10 @@ async function TodayContent({ searchParams }: Pick<RouteProps, "searchParams">) 
   );
 }
 
-export function TodayPage({ searchParams }: RouteProps) {
+export function LearnPage({ searchParams }: RouteProps) {
   return (
-    <Suspense fallback={<TodayShell />}>
-      <TodayContent searchParams={searchParams} />
+    <Suspense fallback={<HomeShell />}>
+      <LearnContent searchParams={searchParams} />
     </Suspense>
   );
 }

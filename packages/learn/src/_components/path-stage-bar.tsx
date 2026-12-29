@@ -2,7 +2,7 @@ import { type PathStage, type PathStageEnd } from "@zoonk/core/plans/path-stage-
 import { METER_PARTS_CLASS } from "@zoonk/ui/components/meter";
 import { TricksterFace } from "@zoonk/ui/components/trickster-face";
 import { cn } from "@zoonk/ui/lib/utils";
-import { AHEAD_STEP_CLASS, DaySegment, type DaySegmentState } from "../today/day-segments";
+import { AHEAD_STEP_CLASS, DaySegment, type DaySegmentState } from "./day-segments";
 import { KindIcon } from "./kind-tile";
 import { DoneMark } from "./status-mark";
 

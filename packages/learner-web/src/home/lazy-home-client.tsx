@@ -1,14 +1,14 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { importToday } from "./today-client-code";
+import { importHome } from "./home-client-code";
 
-export const LazyTodayClient = dynamic(() =>
-  importToday(() => import("./today-client")).then((mod) => mod.TodayClient),
+export const LazyHomeClient = dynamic(() =>
+  importHome(() => import("./home-client")).then((mod) => mod.HomeClient),
 );
 
-export const LazyTodayPreparingClient = dynamic(() =>
-  import("./today-preparing-client").then((mod) => mod.TodayPreparingClient),
+export const LazyHomePreparingClient = dynamic(() =>
+  import("./home-preparing-client").then((mod) => mod.HomePreparingClient),
 );
 
 export const LazyReminderGoalNotice = dynamic(() =>

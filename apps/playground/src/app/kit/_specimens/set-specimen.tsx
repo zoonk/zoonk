@@ -8,7 +8,6 @@ import { WeekDaysRow } from "@zoonk/learn/_components/week-days-row";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { MissionsRow } from "@zoonk/learn/missions/missions-row";
 import { type GoalNextStudy, getSetRows } from "@zoonk/learn/session/set-stops";
-import { TodayPathStage } from "@zoonk/learn/today/today-path-stage";
 import { ADAPTERS, BUDDY } from "../../design/moments/celebration-specimens";
 import { TODAY_MISSIONS, TODAY_WEEK, readSet } from "./next-fixtures";
 import { SpecimenPage } from "./specimen-page";
@@ -64,7 +63,6 @@ export function SetSpecimen({ state }: { state: string }) {
   return (
     <LearnProvider adapters={ADAPTERS}>
       <SpecimenPage>
-        {next.stage && <TodayPathStage next={next} stage={next.stage} />}
         {next.mistakes && (
           <StopRows>
             <StopRow

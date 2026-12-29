@@ -131,7 +131,7 @@ test.describe("Mock answers on a bad connection", () => {
     await page.getByRole("alertdialog").getByRole("button", { name: "Leave" }).click();
     await page.clock.fastForward(5000);
 
-    await expect(page).toHaveURL(/\/today/u);
+    await expect(page).toHaveURL(/\/learn/u);
     expect(await countStoredAnswers(user.id)).toBe(0);
 
     offline = false;

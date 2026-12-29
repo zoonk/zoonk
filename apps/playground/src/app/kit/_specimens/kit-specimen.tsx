@@ -10,6 +10,7 @@ import { DuelSpecimen } from "./duel-specimen";
 import { EnergySpecimen } from "./energy-specimen";
 import { ExamDateSpecimen } from "./exam-date-specimen";
 import { GainMeterSpecimen } from "./gain-meter-specimen";
+import { LearnSpecimen } from "./learn-specimen";
 import { LessonPictureSpecimen } from "./lesson-picture-specimen";
 import { LimitRowSpecimen } from "./limit-row-specimen";
 import { RoadSpecimen } from "./road-specimen";
@@ -35,6 +36,7 @@ const SPECIMENS = {
   "exam-date": ExamDateSpecimen,
   explain: ExplainSpecimen,
   "gain-meter": GainMeterSpecimen,
+  learn: LearnSpecimen,
   "lesson-picture": LessonPictureSpecimen,
   "limit-row": LimitRowSpecimen,
   road: RoadSpecimen,
