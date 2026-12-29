@@ -3,7 +3,8 @@
 import { SpeechPlayerProvider } from "@zoonk/learn/speech/speech-player-provider";
 import { type PlayerLinkComponent } from "../player-context";
 import { VisitChoicesProvider } from "../preview/visit-choices";
-import { type HeardBoard, HeardBoardScreen } from "./heard/heard-board-screen";
+import { BoardBeatContext } from "./board-beat";
+import { HeardBoardScreen } from "./heard/heard-board-screen";
 import { isHeardStep } from "./heard/heard-step";
 import { useLessonPlayer } from "./lesson-player-context";
 import { LessonPlayerProvider } from "./lesson-player-provider";
@@ -32,19 +33,17 @@ const NOWHERE: LessonPlayerRoutes = {
   signUp: "/",
 };
 
-const SILENT: HeardBoard = { right: null, turn: null };
-
 const NO_VIEWER = { learnerId: null };
 
 function noMisses() {
   return null;
 }
 
-function OnlyScreen({ heard }: { heard: HeardBoard }) {
+function OnlyScreen({ beat, turn }: { beat: number; turn: number | null }) {
   const { screen } = useLessonPlayer();
 
   return isHeardStep(screen.step) ? (
-    <HeardBoardScreen {...heard} step={screen.step} />
+    <HeardBoardScreen isShown={beat > 0} step={screen.step} turn={turn} />
   ) : (
     screen.step && <LessonStage isShown onBoardMisses={noMisses} step={screen.step} turn={null} />
   );
@@ -52,17 +51,20 @@ function OnlyScreen({ heard }: { heard: HeardBoard }) {
 
 /**
  * One screen of a lesson to look at, such as on a class's board. `lesson` holds only that screen, and
- * nothing in it can be pressed.
+ * nothing in it can be pressed: whoever shows it plays it, a beat at a time.
  */
 export function LessonScreenView({
-  heard = SILENT,
+  beat = 0,
   lesson,
   linkComponent,
+  turn = null,
 }: {
-  /** For a screen that's heard: when it speaks, and the answer once it's shown. */
-  heard?: HeardBoard;
+  /** How much of what happens on the screen was shown (`countBeats`). */
+  beat?: number;
   lesson: PlayableLibraryLesson;
   linkComponent: PlayerLinkComponent;
+  /** Says a screen that's heard again each time it changes. Null where nothing speaks. */
+  turn?: number | null;
 }) {
   return (
     <VisitChoicesProvider>
@@ -77,7 +79,9 @@ export function LessonScreenView({
             showsStreak={false}
             viewer={NO_VIEWER}
           >
-            <OnlyScreen heard={heard} />
+            <BoardBeatContext value={beat}>
+              <OnlyScreen beat={beat} turn={turn} />
+            </BoardBeatContext>
           </LessonPlayerProvider>
         </div>
       </SpeechPlayerProvider>

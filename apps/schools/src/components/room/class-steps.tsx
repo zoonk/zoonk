@@ -28,21 +28,16 @@ export function ClassSteps({
   label,
   length,
   onAt,
+  reveal = null,
   wish,
 }: {
   at: number;
   /** What this step shows the class. */
-  board: Pick<RoomBoard, "screen" | "step">;
+  board: Pick<RoomBoard, "beat" | "screen" | "step">;
   /** What the teacher has in hand. `turn` is null while a board elsewhere speaks, so two never do. */
   children: React.ReactNode | ((turn: number | null) => React.ReactNode);
-  /** A screen that's said aloud, with what its two more buttons do. */
-  heard?: {
-    onAgain: () => void;
-    /** Null on a screen that asks nothing, or whose answer is there already. */
-    onAnswer: (() => void) | null;
-    right: number | null;
-    said: number;
-  };
+  /** A screen that's said aloud, and can be said again. */
+  heard?: { onAgain: () => void; said: number };
   className: string;
   classSubjectId: string;
   doneHref: Parameters<ReturnType<typeof useRouter>["push"]>[0];
@@ -50,6 +45,8 @@ export function ClassSteps({
   label: string;
   length: number;
   onAt: (at: number) => void;
+  /** What there still is to show on this step before the next one. Null when all of it was. */
+  reveal?: { name: string; onPress: () => void } | null;
   /** The same step, as a board elsewhere asks for it. */
   wish: BoardWish;
 }) {
@@ -80,9 +77,9 @@ export function ClassSteps({
         <TaskActionLabel>{t("Back")}</TaskActionLabel>
       </Button>
       <EnterButton
-        onClick={heard?.onAnswer ?? (() => (isLast ? router.push(doneHref) : onAt(at + 1)))}
+        onClick={reveal?.onPress ?? (() => (isLast ? router.push(doneHref) : onAt(at + 1)))}
       >
-        <TaskActionLabel>{heard?.onAnswer ? t("Show the answer") : next}</TaskActionLabel>
+        <TaskActionLabel>{reveal?.name ?? next}</TaskActionLabel>
       </EnterButton>
     </>
   );
@@ -93,7 +90,7 @@ export function ClassSteps({
         actions={actions}
         board={{
           ...board,
-          answer: heard && heard.right !== null ? { bars: null, right: heard.right } : null,
+          answer: null,
           answered: 0,
           at,
           className,

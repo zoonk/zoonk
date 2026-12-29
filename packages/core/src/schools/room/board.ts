@@ -18,6 +18,7 @@ import { hasLessons } from "../plans/school-plan";
 import { toJson } from "../work/to-json";
 import { loadBoardLesson, readClassForLesson } from "./board-lesson";
 import { boardStepSchema, readBoardStep } from "./board-step";
+import { EMPTY, changeBoard } from "./change-board";
 import { CARD_LETTERS, MOST_TEAMS } from "./room-answers";
 import { type RoomQuestionView, listAsked, openRoomSet, showToRoom } from "./room-set";
 
@@ -26,6 +27,8 @@ const SHOWN_FOR_MS = MS_PER_HOUR;
 const MOST_IN_A_ROOM = 200;
 const MOST_QUESTIONS = 16;
 const MOST_SCREENS = 200;
+/** As many as the last question of a lesson has things to put in their place, with room to spare. */
+const MOST_BEATS = 12;
 const MOST_SEALED = 200_000;
 
 const countSchema = z.int().min(0).max(MOST_IN_A_ROOM);
@@ -55,6 +58,8 @@ export const boardSchema = z.object({
   /** How many have answered, of how many here. */
   answered: countSchema,
   at: z.int().min(0),
+  /** How much of what happens on a lesson's screen the teacher has shown. */
+  beat: z.int().min(0).default(0),
   className: z.string(),
   /** At the end of a round, what the class does together this week. */
   goal: classGoalSchema.nullable().default(null),
@@ -86,6 +91,7 @@ const shownSchema = z.discriminatedUnion("kind", [
   }),
   z.strictObject({
     at: z.int().min(0).max(MOST_SCREENS),
+    beat: z.int().min(0).max(MOST_BEATS),
     kind: z.literal("screen"),
     lessonId: uuidSchema(),
     version: z.int().positive(),
@@ -118,7 +124,7 @@ const showOnBoardInput = z.strictObject({
 
 export type ShowOnBoard = z.input<typeof showOnBoardInput>;
 
-type Shown = z.output<typeof shownSchema>;
+export type Shown = z.output<typeof shownSchema>;
 
 function findQuestion({
   classSubjectId,
@@ -139,7 +145,7 @@ function findQuestion({
   return asked ? showToRoom(asked) : null;
 }
 
-type Loaded =
+export type Loaded =
   | { isShared: boolean; lesson: PlayableLibraryLesson; length: number; stage: ContentStage | null }
   | { question: RoomQuestionView }
   | { plan: SharedPlan }
@@ -182,46 +188,6 @@ async function loadShown({
         stage,
       }
     : null;
-}
-
-type Said = Pick<
-  RoomBoard,
-  "answer" | "at" | "goal" | "length" | "question" | "race" | "screen" | "step"
->;
-
-const EMPTY = { answer: null, goal: null, question: null, race: null, screen: null, step: null };
-
-/** What changes on the wall. A count or an answer is about the question that's there. */
-function change({
-  loaded,
-  shown,
-  was,
-}: {
-  loaded: Loaded;
-  shown: Exclude<Shown, { kind: "nothing" | "step" }>;
-  was: RoomBoard | null;
-}): Said | null {
-  switch (shown.kind) {
-    case "answer":
-      return was && { ...was, answer: shown.answer, race: shown.race };
-    case "count":
-      return was;
-    case "finish":
-      return { at: 0, length: 1, ...was, ...EMPTY, race: shown.race };
-    case "question": {
-      const { at, length, race } = shown;
-
-      return loaded && "question" in loaded
-        ? { ...EMPTY, at, length, question: loaded.question, race }
-        : null;
-    }
-    case "screen":
-      return loaded && "lesson" in loaded
-        ? { ...EMPTY, at: shown.at, length: loaded.length, screen: loaded.lesson }
-        : null;
-    default:
-      return shown satisfies never;
-  }
 }
 
 /** The class's goal of the week ends a round, once everything answered counts in it. */
@@ -325,7 +291,7 @@ export const showOnBoard = defineSchoolChange({
     const said =
       shown.kind === "step"
         ? found && { ...EMPTY, ...found, at: shown.at }
-        : change({ loaded, shown, was });
+        : changeBoard({ loaded, shown, was });
 
     const next = said && { ...said, goal };
 

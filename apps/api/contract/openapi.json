@@ -64807,6 +64807,45 @@
                     "description": "What the voice says as the screen opens",
                     "type": "string"
                   },
+                  "count": {
+                    "description": "Set when the screen's picture is things to count: the box each one has to itself, as shares of the picture's width and height, in the order they're counted. A child touches one and hears its number; the next one touched is the next number. Nothing is judged or sent",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "audioUrl": {
+                          "nullable": true,
+                          "description": "Says the number",
+                          "type": "string"
+                        },
+                        "height": {
+                          "type": "number"
+                        },
+                        "left": {
+                          "type": "number"
+                        },
+                        "text": {
+                          "type": "string",
+                          "description": "The number as it's said, such as `two`"
+                        },
+                        "top": {
+                          "type": "number"
+                        },
+                        "width": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "audioUrl",
+                        "height",
+                        "left",
+                        "text",
+                        "top",
+                        "width"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
                   "options": {
                     "description": "A question's options, by option id",
                     "type": "object",
@@ -67866,6 +67905,45 @@
                     "nullable": true,
                     "description": "What the voice says as the screen opens",
                     "type": "string"
+                  },
+                  "count": {
+                    "description": "Set when the screen's picture is things to count: the box each one has to itself, as shares of the picture's width and height, in the order they're counted. A child touches one and hears its number; the next one touched is the next number. Nothing is judged or sent",
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "audioUrl": {
+                          "nullable": true,
+                          "description": "Says the number",
+                          "type": "string"
+                        },
+                        "height": {
+                          "type": "number"
+                        },
+                        "left": {
+                          "type": "number"
+                        },
+                        "text": {
+                          "type": "string",
+                          "description": "The number as it's said, such as `two`"
+                        },
+                        "top": {
+                          "type": "number"
+                        },
+                        "width": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "audioUrl",
+                        "height",
+                        "left",
+                        "text",
+                        "top",
+                        "width"
+                      ],
+                      "additionalProperties": false
+                    }
                   },
                   "options": {
                     "description": "A question's options, by option id",

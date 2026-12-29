@@ -21,6 +21,7 @@ export function listHeardClips(steps: readonly PlayableLibraryStep[]): (string |
     .filter((step) => isHeardStep(step))
     .flatMap(({ voice }) => [
       voice?.audioUrl ?? null,
+      ...(voice?.count ?? []).map(({ audioUrl }) => audioUrl),
       ...Object.values(voice?.options ?? {}).flatMap(({ audioUrl, reasonAudioUrl }) => [
         audioUrl,
         reasonAudioUrl,

@@ -183,6 +183,7 @@ function BoardHere({ onLeave, ...playing }: Playing & { onLeave: () => void }) {
       }
       board={{
         ...wish,
+        beat: 0,
         className: room.className,
         goal: null,
         question: playing.question,

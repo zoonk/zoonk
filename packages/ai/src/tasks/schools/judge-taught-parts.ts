@@ -12,6 +12,7 @@ const schema = z.object({
   parts: z.array(
     z.object({
       part: z.number().int(),
+      here: z.string(),
       shown: z.string(),
       done: z.string(),
       isTaught: z.boolean(),

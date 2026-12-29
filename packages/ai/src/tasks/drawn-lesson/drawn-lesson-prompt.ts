@@ -131,6 +131,7 @@ export function fillLessonPrompt({
         exams: (brief.exams?.length ?? 0) > 0,
         material,
         ownPictures: brief.ownPictures,
+        school: Boolean(brief.curriculum ?? brief.stage),
         stage: Boolean(brief.stage),
         written: ending === "written",
         ...variants,

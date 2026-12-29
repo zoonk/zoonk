@@ -215,8 +215,21 @@ export function RoomBoardView({
   board: RoomBoard;
   exit?: React.ReactNode;
 }) {
-  const { answer, answered, at, className, goal, length, of, question, race, screen, step, turn } =
-    board;
+  const {
+    answer,
+    answered,
+    at,
+    beat,
+    className,
+    goal,
+    length,
+    of,
+    question,
+    race,
+    screen,
+    step,
+    turn,
+  } = board;
 
   return (
     <div
@@ -233,7 +246,7 @@ export function RoomBoardView({
         </header>
         <main aria-live="polite" className="flex min-h-0 flex-1 flex-col">
           <BoardQuestion board={board} />
-          {screen && <FitScreen heard={{ right: answer?.right ?? null, turn }} lesson={screen} />}
+          {screen && <FitScreen beat={beat} lesson={screen} turn={turn} />}
           {step && <BoardStep step={step} />}
           {race && !question && <RaceTrack isOver teams={race.teams} />}
           {goal && !question && <ClassGoalLine className="flex-1" goal={goal} isOnWall />}

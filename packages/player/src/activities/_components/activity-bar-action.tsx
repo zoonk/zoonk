@@ -5,6 +5,7 @@ import { MainActionInBar } from "@zoonk/learn/_components/main-action-slot";
 import { TaskActionLabel } from "@zoonk/learn/_components/task-layout";
 import { PlayIcon } from "lucide-react";
 import { LESSON_PRIMARY_ID } from "../../lesson/_utils/lesson-focus";
+import { useIsOnBoard } from "../../lesson/board-beat";
 
 /**
  * The bar's main action while the screen waits for something other than Check: a program to run, a
@@ -25,6 +26,10 @@ export function ActivityBarAction({
   /** Pressing it makes something happen on the screen, to be watched or heard. */
   plays?: boolean;
 }) {
+  if (useIsOnBoard()) {
+    return null;
+  }
+
   return (
     <MainActionInBar>
       <EnterButton

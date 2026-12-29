@@ -249,7 +249,7 @@ const show = (shown: ShowOnBoard["shown"], turn: number) =>
   changeSchool(showOnBoard, { answered: 2, classSubjectId: classSubjectId(), of: 3, shown, turn });
 
 const putLesson = (lessonId: string, turn: number) =>
-  show({ at: 1, kind: "screen", lessonId, version: 1 }, turn);
+  show({ at: 1, beat: 0, kind: "screen", lessonId, version: 1 }, turn);
 
 describe("a class's board", () => {
   beforeEach(makeRoom);

@@ -10,9 +10,10 @@ const DRAWN_FOR = 640;
 
 /** A lesson's screen as large as the room's screen lets it be, whole and with nothing to scroll. */
 export function FitScreen({
-  heard,
+  beat,
   lesson,
-}: Pick<React.ComponentProps<typeof LessonScreenView>, "heard"> & {
+  turn,
+}: Pick<React.ComponentProps<typeof LessonScreenView>, "beat" | "turn"> & {
   lesson: BoardLesson["lesson"];
 }) {
   const room = useRef<HTMLDivElement>(null);
@@ -48,7 +49,7 @@ export function FitScreen({
         ref={screen}
         style={{ transform: `scale(${scale})`, width: DRAWN_FOR }}
       >
-        <LessonScreenView heard={heard} lesson={lesson} linkComponent={SchoolLink} />
+        <LessonScreenView beat={beat} lesson={lesson} linkComponent={SchoolLink} turn={turn} />
       </div>
     </div>
   );

@@ -7,6 +7,7 @@ import { startActivityAudio } from "../../activities/_utils/activity-audio";
 import { getEndPicture } from "../../drawings/_utils/painted-shapes";
 import { DrawingBoard } from "../../drawings/drawing-board";
 import { isDrawnDone } from "../_utils/drawn-steps";
+import { useBoardBeat } from "../board-beat";
 import { TryResult } from "../feedback/try-result";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type StepOf } from "../steps/lesson-step-view-props";
@@ -42,6 +43,8 @@ export function DrawnWatch({
       setPlays({ ...plays, started: plays.started + 1 });
     }
   };
+
+  useBoardBeat(play);
 
   const settle = () => {
     setPlays({ ...plays, finished: plays.started });

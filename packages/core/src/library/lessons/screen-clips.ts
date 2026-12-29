@@ -4,7 +4,7 @@ import { getReadingScripts, inReadingScript } from "@zoonk/utils/reading-script"
 import { listUnvoicedTexts } from "../../audio/shared-speech-clips";
 import { toPrivateTo } from "../private-to";
 import { replyContentSchema } from "../steps/contract/language-exercises";
-import { listHeardLines } from "./heard/heard-lines";
+import { listCountLines, listHeardLines } from "./heard/heard-lines";
 
 /** A screen whose lines every voice failed this many runs stays silent until a learner taps one. */
 const CLIP_FAILURES = 3;
@@ -97,7 +97,13 @@ async function listSilentHeardLines({
 }: Pick<OwedStepRow, "content" | "lesson">): Promise<SilentLine[]> {
   const { language } = lesson;
   const { teamId } = toPrivateTo(lesson);
-  const texts = await listUnvoicedTexts({ language, teamId, texts: listHeardLines(content) });
+
+  const texts = await listUnvoicedTexts({
+    language,
+    teamId,
+    texts: [...listHeardLines(content), ...listCountLines({ content, language })],
+  });
+
   return texts.map((text) => ({ language, mustSayText: true, teamId, text }));
 }
 

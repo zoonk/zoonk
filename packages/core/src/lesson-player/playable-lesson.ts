@@ -35,10 +35,23 @@ export type PlayableStepImage = {
 /** optionId identifies an option picture; omitted means the screen's main picture. */
 export type LessonPicture = { image: PlayableStepImage; optionId?: string; stepId: string };
 
+/** One thing to count on a screen's picture: the box it has to itself, as shares of the picture, and its number. */
+export type CountedPlace = {
+  audioUrl: string | null;
+  height: number;
+  left: number;
+  /** The number as it's said, such as "two". */
+  text: string;
+  top: number;
+  width: number;
+};
+
 /** The clips of a screen a child hears instead of reading. Null for a line somebody changed that has no clip yet. */
 export type PlayableVoice = {
   /** What the voice says as the screen opens. */
   audioUrl: string | null;
+  /** On a picture of things to count, each one in the order it's counted, for a child to touch. */
+  count?: readonly CountedPlace[];
   /** By option id: its name when it's touched, and its reason after the check. */
   options?: Readonly<Record<string, { audioUrl: string | null; reasonAudioUrl: string | null }>>;
 };

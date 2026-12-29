@@ -15,6 +15,7 @@ import { usePlayerInteractionState } from "../../player-context";
 import { LessonContext } from "../_components/lesson-step-text";
 import { type DrawnBoardStep } from "../_utils/drawn-steps";
 import { exerciseDraft } from "../_utils/lesson-place";
+import { useBoardBeat } from "../board-beat";
 import { useLessonPlayer, useLessonPlayerConfig } from "../lesson-player-context";
 import { type LessonStepViewProps } from "../steps/lesson-step-view-props";
 import { useCheckWhenAnswered } from "../use-check-when-answered";
@@ -173,6 +174,28 @@ function DrawnBoard({
       question.current?.scrollIntoView({ behavior: getScrollBehavior(), block: "nearest" });
     }
   };
+
+  useBoardBeat((beat) => {
+    const put = situations
+      .slice(landed, beat)
+      .reduce(
+        (last, situation) => tapEnding({ groupId: situation.groupId, progress: last, situation }),
+        progress,
+      );
+
+    const last = situations[put.landed - 1];
+
+    if (last && put.landed > landed) {
+      setMade(put);
+
+      setLanding({
+        from: askedIcon.current?.getBoundingClientRect() ?? null,
+        groupId: last.groupId,
+      });
+
+      playSound("right", { silent: !soundsEnabled });
+    }
+  });
 
   useNumberKeys({
     count: endings.length,

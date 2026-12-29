@@ -108,6 +108,7 @@ export function TeachClass(props: Props) {
     <ClassSteps
       at={at}
       board={{
+        beat: 0,
         screen: null,
         step: step
           ? { board: step.board, language, minutes: step.minutes, say: step.say, title: step.title }

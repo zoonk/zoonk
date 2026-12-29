@@ -5,18 +5,18 @@ import { HeardScreen } from "./heard-screen";
 import { type HeardStep, listHeardClips } from "./heard-step";
 import { HeardClipsContext, useHeardVoice } from "./use-heard-voice";
 
-export type HeardBoard = {
-  /** Which answer is right, once the teacher shows it. */
-  right: number | null;
+type HeardBoard = {
+  /** Whether the teacher showed which answer is right. */
+  isShown: boolean;
   /** Says the screen again each time it changes. Null where nothing speaks, as beside a board that does. */
   turn: number | null;
 };
 
 const nothing = () => null;
 
-function Screen({ right, step, turn }: HeardBoard & { step: HeardStep }) {
+function Screen({ isShown, step, turn }: HeardBoard & { step: HeardStep }) {
   const options = step.kind === "check" ? step.content.options : [];
-  const answer = right === null ? null : (options[right] ?? null);
+  const answer = (isShown && options.find(({ isCorrect }) => isCorrect)) || null;
   const reasonUrl = answer && (step.voice?.options?.[answer.id]?.reasonAudioUrl ?? null);
   const isSilent = turn === null;
 

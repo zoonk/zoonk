@@ -50,7 +50,7 @@ Leave out taste, and what would only be nice to have. Finding nothing is a good 
 
 # What you return
 
-Only what changes, already solved, as one json block. Keep the lesson's voice: {{LEARNER_LANGUAGE}}, everyday words{{#stage}} spelled the way a school teaches them{{/stage}}, short sentences, the same length or shorter. When a fact is wrong in one place, change it everywhere it appears.
+Only what changes, already solved, as one json block. Keep the lesson's voice: {{LEARNER_LANGUAGE}}, everyday words{{#school}} spelled the way a school teaches them (in Brazilian Portuguese, “para”, never “pra”){{/school}}, short sentences, the same length or shorter. When a fact is wrong in one place, change it everywhere it appears.
 
 ```json
 [

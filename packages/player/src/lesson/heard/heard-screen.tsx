@@ -3,14 +3,22 @@
 import { useAnswerFeel } from "@zoonk/learn/_components/answer-feel";
 import { AnswerOption, AnswerOptionGroup } from "@zoonk/learn/_components/answer-option";
 import { type AnswerOptionResult } from "@zoonk/learn/_components/answer-tone";
+import {
+  DRAWN_PICTURE_SIZE,
+  PICTURE_BOX_CLASS,
+  pictureBoxStyle,
+} from "@zoonk/learn/_components/picture-box";
 import { Button } from "@zoonk/ui/components/button";
 import { useAudioKey, useNumberKeys } from "@zoonk/ui/hooks/use-keyboard";
 import { shortcutKeys } from "@zoonk/ui/lib/shortcuts";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, Volume2Icon, XIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useState } from "react";
 import { PlayerContentFrame } from "../../components/step-layouts";
+import { useIsOnBoard } from "../board-beat";
 import { type PlayableStepImage } from "../lesson-player-types";
+import { CountedThings } from "./counted-things";
 import { HeardPicture } from "./heard-picture";
 import { type HeardStep } from "./heard-step";
 import { type HeardVoice } from "./use-heard-voice";
@@ -236,6 +244,10 @@ export function HeardScreen({
   // Read instead of heard, what a verdict means takes the question's place, as it does in the voice.
   const says = (showsWords && picked?.reason) || asked;
   const { words } = step.content.heard;
+  const isOnBoard = useIsOnBoard();
+  const count = isOnBoard ? undefined : step.voice?.count;
+  // Hearing it again starts the count over.
+  const [turn, setTurn] = useState(0);
 
   return (
     <PlayerContentFrame
@@ -246,12 +258,18 @@ export function HeardScreen({
       data-slot="heard-screen"
     >
       {image && (
-        <HeardPicture
-          className={cn(options.length > 0 ? ASKED_ABOUT : ALONE, PICTURE_SIDEWAYS)}
-          image={image}
-          loading="eager"
-          priority
-        />
+        <div
+          className={cn(
+            "relative",
+            PICTURE_BOX_CLASS,
+            options.length > 0 ? ASKED_ABOUT : ALONE,
+            PICTURE_SIDEWAYS,
+          )}
+          style={pictureBoxStyle(DRAWN_PICTURE_SIZE.scene)}
+        >
+          <HeardPicture className="max-h-full w-full" image={image} loading="eager" priority />
+          {count && <CountedThings count={count} key={turn} onSay={voice.say} />}
+        </div>
       )}
       <div className="flex w-full min-w-0 flex-col items-center gap-5 sm:gap-6 [@media(max-height:30rem)]:flex-1 [@media(max-height:30rem)]:gap-3">
         {words && (
@@ -265,7 +283,15 @@ export function HeardScreen({
         <h2 className={cn(showsWords ? "text-reading text-center text-balance" : "sr-only")}>
           {says}
         </h2>
-        {onReplay && <EarButton onPress={onReplay} voice={voice} />}
+        {onReplay && (
+          <EarButton
+            onPress={() => {
+              setTurn(turn + 1);
+              onReplay();
+            }}
+            voice={voice}
+          />
+        )}
         {options.length > 0 && (
           <HeardOptions
             hasNumbers={hasNumbers}

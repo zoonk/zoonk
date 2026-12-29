@@ -76,6 +76,7 @@ import { imageCheckTask } from "./image-check/task";
 import { imageChoiceTask } from "./image-choice/task";
 import { imageInputSafetyRewriteTask } from "./image-input-safety-rewrite/task";
 import { imageSceneTask } from "./image-scene/task";
+import { judgeTaughtPartsTask } from "./judge-taught-parts/task";
 import { languageAudioTask } from "./language-audio/task";
 import { languageLessonActivitiesTask } from "./language-lesson-activities/task";
 import { languageLessonCheckTask } from "./language-lesson-check/task";
@@ -199,6 +200,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       reviewWritingTaskTask,
       writeHeardLessonTask,
       reviewHeardLessonTask,
+      judgeTaughtPartsTask,
       writeTestQuestionTask,
       readAsStudentTask,
       readStudentWritingTask,

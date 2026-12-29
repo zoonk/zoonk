@@ -11,9 +11,9 @@ import {
 
 /** A screen of a lesson. */
 type ScreenWish = {
-  /** Which of its answers is right, once the teacher shows it. */
-  answer?: { right: number } | null;
   at: number;
+  /** How much of what happens on it was shown. */
+  beat: number;
   lessonId: string;
   /** How many times the teacher had it said again. */
   said?: number;
@@ -108,15 +108,11 @@ function getQuestionStep(
 /** Sent whole again when it's said again, since a board speaks each time something new arrives. */
 function getScreenStep(
   says: ScreenWish | null,
-  { answer, said = 0, ...screen }: ScreenWish,
+  { said = 0, ...screen }: ScreenWish,
 ): ShowOnBoard["shown"] | null {
-  if (says?.at !== screen.at || (says.said ?? 0) !== said || (says.answer && !answer)) {
-    return { ...screen, kind: "screen" };
-  }
+  const isThere = says?.at === screen.at && says.beat === screen.beat && (says.said ?? 0) === said;
 
-  return answer && !says.answer
-    ? { answer: { bars: null, right: answer.right }, kind: "answer", race: null }
-    : null;
+  return isThere ? null : { ...screen, kind: "screen" };
 }
 
 /** What the board says before this phone has said anything: maybe the last lesson's. */
