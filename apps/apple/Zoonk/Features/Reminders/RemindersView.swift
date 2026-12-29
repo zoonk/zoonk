@@ -132,7 +132,11 @@ struct RemindersView: View {
         title: Text("Email reminders", tableName: "Reminders"),
         description: Text(verbatim: address))
     } else {
-      Button(action: createAccount) {
+      // Asking for email is what the account is for, so it's on once they have one.
+      Button {
+        save(StudyReminderChange(emailOn: true), in: emailSave)
+        createAccount()
+      } label: {
         ListRow(
           Text("Email reminders", tableName: "Reminders"),
           description: Text(

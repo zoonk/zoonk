@@ -1,6 +1,7 @@
 "use client";
 
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
+import { untilStillHere } from "@zoonk/ui/hooks/use-leave-page";
 import { safeAsync } from "@zoonk/utils/error";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 import { ChevronDownIcon } from "lucide-react";
@@ -34,10 +35,27 @@ export type ReminderAsk = { channel: "email" | "push"; time: string; timeZone: s
 export type ReminderAskActions = {
   /** Marks the learner as asked. True only for the call that did. */
   claim: () => Promise<boolean>;
-  /** Where a learner without an account makes one first; null with an account. */
+  /** Where a learner without an account makes one, with what they turned on saved for it; null with one. */
   signUpHref: string | null;
   turnOn: (input: Pick<ReminderAsk, "channel" | "time">) => Promise<boolean>;
 };
+
+/** Saves what the learner turned on, then opens the login; false when it didn't save. */
+export async function saveThenSignUp({
+  save,
+  signUpHref,
+}: {
+  save: () => Promise<boolean>;
+  signUpHref: string;
+}): Promise<boolean> {
+  if (!(await save())) {
+    return false;
+  }
+
+  globalThis.location.assign(signUpHref);
+  await untilStillHere();
+  return true;
+}
 
 /**
  * The ask as a story holds it while its screen and its bar both need the time. `claimOnce` runs as
@@ -58,15 +76,17 @@ export function useReminderAsk({
     return { claimOnce, shown: null };
   }
 
+  const { signUpHref } = actions;
   const time = picked ?? ask.time;
+  const save = () => actions.turnOn({ channel: ask.channel, time });
 
   return {
     claimOnce,
     shown: {
       ask: { ...ask, time },
       setTime: setPicked,
-      signUpHref: actions.signUpHref,
-      turnOn: () => actions.turnOn({ channel: ask.channel, time }),
+      signsUp: signUpHref !== null,
+      turnOn: signUpHref === null ? save : () => saveThenSignUp({ save, signUpHref }),
     },
   };
 }

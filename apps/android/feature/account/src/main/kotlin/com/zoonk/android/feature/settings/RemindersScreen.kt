@@ -93,6 +93,9 @@ class RemindersViewModel(
         save({ email = null }) { reminders.update(emailOn = on) }
     }
 
+    /** A guest's email reminder is saved for the account they make next, and shows as off until then. */
+    fun askForEmail() = save({}) { reminders.update(emailOn = true) }
+
     private var askedBy: AuthenticatedSession? = null
 
     /** The learner tapped to turn push on or use this device: what follows writes for them only. */
@@ -280,7 +283,7 @@ private fun TimeReadout(
     }
 }
 
-/** A guest has no address to email yet. */
+/** A guest has no address to email yet, so asking for it makes an account. */
 @Composable
 private fun EmailRow(
     reminder: StudyReminder,
@@ -292,7 +295,10 @@ private fun EmailRow(
         ListRow(
             headline = { Text(stringResource(R.string.reminders_email)) },
             supporting = listRowDescription(stringResource(R.string.reminders_email_needs_account)),
-            onClick = { navigator.open(AppRoute.Login) },
+            onClick = {
+                viewModel.askForEmail()
+                navigator.open(AppRoute.Login)
+            },
         )
         return
     }
