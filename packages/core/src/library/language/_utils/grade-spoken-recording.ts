@@ -11,6 +11,7 @@ import {
   pickWordsToExplain,
 } from "../spoken-answer-match";
 import { hearSpokenSentence } from "./hear-spoken-sentence";
+import { type LineMeaning, saysTheMeaning } from "./judge-meaning";
 import { loadPracticeWords } from "./practice-words";
 import { type SpokenAudio } from "./spoken-audio";
 import { SpokenTips } from "./spoken-tips";
@@ -47,7 +48,7 @@ export async function gradeSpokenRecording({
   audio: SpokenAudio;
   cacheExplanation?: boolean;
   clips: TakeClips;
-  fromMemory?: Parameters<typeof hearSpokenSentence>[0]["fromMemory"];
+  fromMemory?: LineMeaning;
   micStartupMs?: number;
   step: {
     id: string;
@@ -77,7 +78,11 @@ export async function gradeSpokenRecording({
         audio,
         clips,
         expected: step.targetText,
-        fromMemory,
+        fromMemory: fromMemory && {
+          otherLines: fromMemory.otherLines,
+          saysTheMeaning: (said) =>
+            saysTheMeaning({ heard: said, meaning: fromMemory, step, userId }),
+        },
         language: step.targetLanguage,
         learnerLanguage: step.learnerLanguage,
         onDoubt: (words) => tips.start(words),

@@ -96,7 +96,7 @@ function getShownResult({
 /**
  * A check adds nothing under the question: its verdict is the bottom bar's. What the check judged
  * is marked where the learner answered: on a first miss they fix themselves too, and on the words
- * heard in an answer said out loud, until the learner disputes that take.
+ * heard in a miss said out loud, until the learner disputes that take.
  */
 export function LessonStage({
   isShown,
@@ -161,13 +161,12 @@ export function LessonStage({
         </LessonScreenFrame>
       </ScreenArrivalContext>
 
-      {result?.heard && step.kind === "spokenAnswer" && !result.disputed && (
-        <PlayerContentFrame className="pb-6">
+      {step.kind === "spokenAnswer" && (
+        <PlayerContentFrame className="pb-6 empty:hidden">
           <LessonSpokenWords
-            heard={result.heard}
-            key={result.dispute?.takeId}
+            result={result}
             step={step}
-            take={localTake(result.dispute, isFreshCheck)}
+            take={localTake(result?.dispute, isFreshCheck)}
           />
         </PlayerContentFrame>
       )}

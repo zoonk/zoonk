@@ -162,6 +162,7 @@ function SayLine({
 
   const support = step.fromMemory ? (
     <LineFromMemory
+      busy={take.isRecording}
       covered={!isLocked && !state.helped.includes(step.id)}
       onShow={() => actions.hintShown(step.id)}
       recording={take.isRecording}

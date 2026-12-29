@@ -8,12 +8,15 @@ import { SpeechFailedNote } from "@zoonk/learn/speech/speech-parts";
 import { type SpokenDispute } from "@zoonk/learn/speech/spoken-dispute";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { isWrittenInLatin } from "@zoonk/utils/languages";
-import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
 import { AudioLinesIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { useId, useState } from "react";
-import { type SpokenAnswerHeard } from "../lesson-player-types";
+import {
+  type LessonStepResult,
+  type PlayableLibraryStep,
+  type SpokenAnswerHeard,
+} from "../lesson-player-types";
+import { Transcript } from "./heard-transcript";
 import { usePracticeWordAudio } from "./use-practice-word-audio";
 
 type PracticeWord = SpokenAnswerHeard["wordsToPractice"][number];
@@ -103,34 +106,7 @@ export function localTake(dispute: SpokenDispute | null | undefined, visible = t
     : null;
 }
 
-/** What we heard, with its sound under it where the line has its own. Nothing the learner can't read. */
-function Transcript({
-  heard: { transcript, transcriptRomanization },
-  step,
-}: {
-  heard: SpokenAnswerHeard;
-  step: PlayableSpokenAnswerStep;
-}) {
-  const t = useExtracted();
-  const { language, romanization } = step.content;
-  const needsSound = Boolean(romanization) && !isWrittenInLatin(transcript);
-
-  if (!transcript || (needsSound && !transcriptRomanization)) {
-    return null;
-  }
-
-  return (
-    <div className="flex flex-col gap-1">
-      <p className="text-muted-foreground text-sm font-medium">{t("What we heard")}</p>
-      <p className="text-lg leading-relaxed" lang={language}>
-        {keepSpacedMarks(transcript)}
-      </p>
-      {needsSound && <p className="text-muted-foreground text-sm">{transcriptRomanization}</p>}
-    </div>
-  );
-}
-
-export function LessonSpokenWords({
+function SpokenWords({
   heard,
   step,
   take,
@@ -189,4 +165,24 @@ export function LessonSpokenWords({
       )}
     </div>
   );
+}
+
+/** What we heard in a miss said out loud and the words to practice, until the learner disputes it. */
+export function LessonSpokenWords({
+  result,
+  step,
+  take,
+}: {
+  result: LessonStepResult | null | undefined;
+  step: PlayableLibraryStep;
+  take?: Blob | null;
+}) {
+  return result?.heard && !result.isCorrect && !result.disputed && step.kind === "spokenAnswer" ? (
+    <SpokenWords
+      heard={result.heard}
+      key={result.dispute?.takeId ?? step.id}
+      step={step}
+      take={take}
+    />
+  ) : null;
 }

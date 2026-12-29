@@ -20,10 +20,13 @@ export type HearInput = {
   audio: SpokenAudio;
   expected: string;
   /**
-   * Set for a line said without seeing it: the other lines that are as right (`otherLines`). A line
-   * in view is only right as written.
+   * Set for a line said without seeing it: the other lines that are as right, and whether anything
+   * else says what it means. A line in view is only right as written.
    */
-  fromMemory?: { otherLines: readonly string[] };
+  fromMemory?: {
+    otherLines: readonly string[];
+    saysTheMeaning: (heard: string) => Promise<boolean>;
+  };
   language: string;
   learnerLanguage?: string;
   romanization?: string | null;
