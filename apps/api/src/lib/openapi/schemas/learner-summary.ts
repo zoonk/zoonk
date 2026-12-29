@@ -6,6 +6,7 @@ import {
 } from "@zoonk/core/goals/country-contract";
 import { goalCreateInputSchema, regionChoiceSchema } from "@zoonk/core/goals/goal-contract";
 import { readerScriptFields } from "@zoonk/core/language/reading-script/reading-script-contract";
+import { goalNumberSchema } from "@zoonk/core/plans/goal-number-contract";
 import { stopSchema } from "@zoonk/core/stops/goal-next-contract";
 import { BuddyGlasses, BuddyKind, CourseLevel, GoalKind, GoalStatus } from "@zoonk/db";
 import { BELT_COLORS_ORDER } from "@zoonk/utils/belt-level";
@@ -224,6 +225,12 @@ const learnerSummarySchema = z
       })
       .meta({
         description: "The places beside the tabs: the active goal's own, and the certificates",
+      }),
+    progress: goalNumberSchema
+      .nullable()
+      .meta({
+        description:
+          "How much of the active goal's plan is done, as `GET /learn` has it. Null without an active goal or a plan, and for a quick explanation",
       }),
     readAt: millisecondsSchema,
     tier: z.enum(["free", "guest", "plus"]),
