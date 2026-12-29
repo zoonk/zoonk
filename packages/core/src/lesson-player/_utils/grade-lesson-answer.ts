@@ -1,9 +1,7 @@
 import "server-only";
 import { type TypedAnswerCorrection } from "@zoonk/ai/tasks/grading/grade-typed-answer";
 import { safeAsync } from "@zoonk/utils/error";
-import { isWrittenInLatin } from "@zoonk/utils/languages";
 import { logWarning } from "@zoonk/utils/logger";
-import { inReadingScript } from "@zoonk/utils/reading-script";
 import { matchSpokenAnswer } from "../../library/language/spoken-answer-match";
 import { parseStepContent } from "../../library/steps/contract/step-contract";
 import { withTileWords } from "../../player/contracts/prepare-lesson-data";
@@ -43,19 +41,6 @@ export type OpenAnswerGrade = {
   userId: string;
 };
 
-/** Serbian typed in Latin letters is checked against its Cyrillic sentence written in Latin. */
-function inScriptTyped({
-  language,
-  text,
-  typed,
-}: {
-  language: string;
-  text: string;
-  typed: string;
-}) {
-  return isWrittenInLatin(typed) ? inReadingScript({ language, script: "Latn", text }) : text;
-}
-
 /** Typed speech fallback uses the same word-by-word code as recording grading; no model runs. */
 function gradeSpokenFallback({ answer, step }: OpenAnswerGrade): LessonAnswerVerdict | null {
   if (step.kind !== "spokenAnswer" || answer.kind !== "spokenAnswer") {
@@ -65,11 +50,7 @@ function gradeSpokenFallback({ answer, step }: OpenAnswerGrade): LessonAnswerVer
   const { content } = step;
 
   const match = matchSpokenAnswer({
-    expected: inScriptTyped({
-      language: content.language,
-      text: content.targetText,
-      typed: answer.text,
-    }),
+    expected: content.targetText,
     heard: answer.text,
     language: content.language,
   });

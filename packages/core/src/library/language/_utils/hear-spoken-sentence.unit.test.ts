@@ -6,7 +6,6 @@ import {
 } from "@zoonk/ai/tasks/language/transcribe-speech";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { expectJudgedWith, judgeHears } from "../../../_test-utils/pronunciation-judge";
-import { matchSpokenAnswer } from "../spoken-answer-match";
 import { hearSpokenSentence } from "./hear-spoken-sentence";
 
 vi.mock("@zoonk/ai/tasks/language/assess-pronunciation");
@@ -83,13 +82,11 @@ describe(hearSpokenSentence, () => {
       ).toBe(true);
 
       expect(assessPronunciation).not.toHaveBeenCalled();
-      expect(matchSpokenAnswer({ expected, heard, language }).isCorrect).toBe(false);
     },
   );
 
   it.each([
     ["es", "Hola.", "Ola.", undefined],
-    ["sr", "инјекција", "injekcija", undefined],
     ["zh", "我有三个哥哥", "我有3个哥哥", "Wǒ yǒu sān gè gēge"],
     ["zh", "航", "行", "háng"],
     ["zh", "我叫善平", "我叫单平", "Wǒ jiào Shàn Píng"],
@@ -404,5 +401,58 @@ describe(hearSpokenSentence, () => {
     });
 
     expect(result.match.isCorrect).toBe(false);
+  });
+
+  it.each([
+    ["another sentence", "Добар дан. Како сте?", "Како се зовете?", "Kako se zovete?", 0],
+    ["one word of three", "Где је апотека?", "Апотека.", "apoteka", 1 / 3],
+  ])("tells at once a line forgotten: %s", async (_, expected, first, second, score) => {
+    transcribers({ first, second });
+
+    const result = await hearSpokenSentence({
+      ...recording,
+      expected,
+      fromMemory: { otherLines: [] },
+      language: "sr",
+    });
+
+    expect(result.match).toMatchObject({ isCorrect: false, score });
+    expect(result.match.words.every((word) => word.status !== "different")).toBe(true);
+    expect(assessPronunciation).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["only one listener misses it", "sr", "Где је апотека?", "Апотека.", "Gde je apoteka?"],
+    [
+      "it came out close to the line",
+      "en",
+      "Coffee is for the weak",
+      "Coffee is fourth week",
+      "Coffee is fourth week",
+    ],
+    ["it's written in numbers", "pt", "Vinte e cinco", "25", "25"],
+    ["characters don't spell sounds", "ja", "私はスズキです", "わたしは鈴木", "わたしは鈴木"],
+  ])("lets the recording decide when %s", async (_, language, expected, first, second) => {
+    transcribers({ first, second });
+    verdict(expected, true);
+
+    await hearSpokenSentence({ ...recording, expected, fromMemory: { otherLines: [] }, language });
+
+    expectJudgedWith(expect.objectContaining({ transcriberHeard: first }));
+  });
+
+  it("takes another right line said from memory, and only then", async () => {
+    transcribers({ first: "Хвала.", second: "Hvala." });
+    verdict("Хвала вам", false);
+
+    const line = { ...recording, expected: "Хвала вам", language: "sr" };
+
+    await expect(
+      hearSpokenSentence({ ...line, fromMemory: { otherLines: ["Хвала"] } }),
+    ).resolves.toMatchObject({
+      match: { isCorrect: true, words: [{ status: "correct" }, { status: "missed" }] },
+    });
+
+    await expect(hearSpokenSentence(line)).resolves.toMatchObject({ match: { isCorrect: false } });
   });
 });

@@ -164,8 +164,16 @@ export const spokenAnswerGradeSchema = z
     explanation: z
       .string()
       .nullable()
-      .meta({ description: "What we heard and how to say the words that didn't match" }),
-    isCorrect: z.boolean().meta({ description: "Every word was heard as expected" }),
+      .meta({
+        description:
+          "What we heard and how to say the words that came out as others. Null when the rest weren't said at all",
+      }),
+    isCorrect: z
+      .boolean()
+      .meta({
+        description:
+          "Every word was heard as expected, or a line said from memory was another right way to say it",
+      }),
     practice: mistakePracticeFeedbackSchema.optional(),
     score: z.number().min(0).max(1).meta({ description: "Share of words heard as expected" }),
     transcript: z.string(),

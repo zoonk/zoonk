@@ -22,8 +22,7 @@ const schema = z.object({ explanation: z.string() });
 
 export type ExplainSpokenAnswerSchema = z.infer<typeof schema>;
 
-/** `heard` is null when nothing was heard. */
-type SpokenWordToExplain = { expected: string; heard: string | null; respelling?: string };
+type SpokenWordToExplain = { expected: string; heard: string; respelling?: string };
 
 export type ExplainSpokenAnswerParams = {
   expectedSentence: string;
@@ -39,10 +38,9 @@ export type ExplainSpokenAnswerParams = {
 };
 
 function formatWord(word: SpokenWordToExplain): string {
-  const heard = word.heard ? `"${word.heard}"` : "nothing";
   const respelling = word.respelling ? ` (respelling: ${word.respelling})` : "";
 
-  return `- "${word.expected}"${respelling}: we heard ${heard}`;
+  return `- "${word.expected}"${respelling}: we heard "${word.heard}"`;
 }
 
 /** Stored by step and transcript, so the next learner who says the same thing skips the model. */

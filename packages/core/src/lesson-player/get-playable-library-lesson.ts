@@ -14,6 +14,7 @@ import { inLearnerScript } from "../language/reading-script/_utils/learner-scrip
 import { getReaderScriptView } from "../language/reading-script/_utils/reader-script";
 import { inDefaultScript } from "../language/reading-script/in-default-script";
 import { type ReaderScriptView } from "../language/reading-script/reading-script-contract";
+import { withTaughtWordings } from "../language/words/taught-wordings";
 import { toLearnerScope } from "../learner/_utils/learner-scope";
 import { readAdmittedActiveGoal } from "../learner/facts/learning-profile";
 import {
@@ -303,7 +304,12 @@ export async function getPlayableLibraryLesson({
     stepIds: lesson.steps.filter((step) => step.kind === "explanation").map((step) => step.id),
   });
 
-  const steps = filterSkippedSteps({ activities: skippedActivities ?? [], steps: lesson.steps });
+  const steps = await withTaughtWordings({
+    languages: lesson,
+    lessonIds: [lesson.id],
+    steps: filterSkippedSteps({ activities: skippedActivities ?? [], steps: lesson.steps }),
+    userId,
+  });
 
   const reader = getReaderScriptView({
     language: lesson.targetLanguage,

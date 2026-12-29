@@ -281,7 +281,7 @@ async function loadSubmission(submission: Submission) {
     await countLessonTakesMovedPast({ lessonId: row.lessonId, receivedAt, replayed, userId });
   }
 
-  const loaded = await loadStepToCheck({ row, saved });
+  const loaded = await loadStepToCheck({ row, saved, userId });
 
   if ("outcome" in loaded) {
     return loaded.outcome;

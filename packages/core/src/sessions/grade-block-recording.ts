@@ -7,6 +7,7 @@ import { toSpokenRecall } from "../language/words/line-recall";
 import { getAnswerAttemptId } from "../learner/_utils/answer-once";
 import { gradeCachedRecording } from "../library/language/_utils/grade-cached-recording";
 import { readSpokenGrade } from "../library/language/_utils/grade-spoken-recording";
+import { readFromMemory } from "../library/language/_utils/read-from-memory";
 import { type SpokenAudio, isValidSpokenAudio } from "../library/language/_utils/spoken-audio";
 import { toSpokenMistake } from "../library/language/_utils/spoken-mistake";
 import { TakeClips } from "../library/language/_utils/take-clips";
@@ -146,6 +147,11 @@ export async function gradeBlockRecording({
     audio,
     cacheExplanation: false,
     clips,
+    fromMemory: readFromMemory({
+      opened: Boolean(step.fromMemory),
+      step,
+      usedHelp: fields.usedHelp,
+    }),
     micStartupMs: fields.micStartupMs,
     step: {
       id: step.id,

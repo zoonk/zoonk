@@ -1,8 +1,9 @@
 import { db } from "@zoonk/db";
 import { type FixedRow, findRowsFixedSince } from "../../content-fixes/fixed-since";
+import { withTaughtWordings } from "../../language/words/taught-wordings";
 import { type LessonStepCheckOutcome } from "../check-lesson-step";
-import { isAnswerableStep } from "../lesson-run";
 import "server-only";
+import { isAnswerableStep } from "../lesson-run";
 import { type PlayableLibraryStep } from "../playable-lesson";
 import { NOT_CHECKED, checkSaved, toCheckResult } from "./check-results";
 import { type LessonAnswerVerdict } from "./grade-lesson-answer";
@@ -188,11 +189,18 @@ async function checkUnavailableVocabulary({
 export async function loadStepToCheck({
   row,
   saved,
+  userId,
 }: {
   row: NonNullable<Awaited<ReturnType<typeof findPlayableStepRow>>>;
   saved: Parameters<typeof checkSaved>[0]["saved"] | null;
+  userId: string;
 }): Promise<{ outcome: LessonStepCheckOutcome } | { step: PlayableLibraryStep }> {
-  const [step] = await loadPlayableSteps({ lesson: row.lesson, rows: [row] });
+  const [step] = await withTaughtWordings({
+    languages: row.lesson,
+    lessonIds: [row.lessonId],
+    steps: await loadPlayableSteps({ lesson: row.lesson, rows: [row] }),
+    userId,
+  });
 
   const unavailable = await checkUnavailableVocabulary({ playable: Boolean(step), row, saved });
 

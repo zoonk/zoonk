@@ -66,14 +66,14 @@ export const TEST_CASES: TestCase<unknown, ExplainSpokenAnswerInput>[] = [
     },
   },
   {
-    expectations: `A word wasn't heard at all ("still"). The explanation should remind the learner to say the whole sentence and mention "still", without inventing a pronunciation problem. In Portuguese.`,
-    id: "pt-en-missed-word",
+    expectations: `The sentence was hidden and the learner said another word, "Ana" for "Marko": they remembered another name, so there's no sound to fix. The explanation should say so briefly and give "Marko", without inventing a pronunciation problem or telling them to read the sentence. In US English.`,
+    id: "en-sr-remembered-another",
     userInput: {
-      expectedSentence: "Is the apartment still available?",
-      heard: "Is the apartment available",
-      learnerLanguage: "pt",
-      targetLanguage: "en",
-      words: [{ expected: "still", heard: null }],
+      expectedSentence: "Ja sam Marko",
+      heard: "Ja sam Ana",
+      learnerLanguage: "en",
+      targetLanguage: "sr",
+      words: [{ expected: "Marko", heard: "Ana" }],
     },
   },
   {
