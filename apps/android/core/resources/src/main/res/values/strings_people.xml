@@ -145,16 +145,10 @@
     <string name="people_add_job_or_school">Add a job or school</string>
     <!-- Adds something somebody made to their page. -->
     <string name="people_add_project">Add a project</string>
-    <!-- On one's own page with no projects yet: what a project can be. -->
-    <string name="people_projects_empty">Something you made or did</string>
-    <!-- Under “Something you made or did”, over the button that adds one. -->
-    <string name="people_projects_empty_line">A photo and a sentence are enough.</string>
     <!-- Adds something somebody can do. -->
     <string name="people_add_skill">Add a skill</string>
     <!-- Adds something somebody likes to their page. -->
     <string name="people_add_interest">Add an interest</string>
-    <!-- On one's own page with no interests yet. -->
-    <string name="people_interests_empty">What you like to read, watch and do</string>
     <!-- [page-content] Takes something off somebody's own page. -->
     <string name="people_remove">Remove</string>
     <string name="people_save">Save</string>
