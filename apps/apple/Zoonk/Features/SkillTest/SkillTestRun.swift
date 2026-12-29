@@ -256,7 +256,8 @@ struct SkillTestRun: View {
           }), limit: 4000, axis: .vertical
       ) { text, selection in
         ScrollingTextField(text: text, selection: selection, isFocused: $focused, style: .writing)
-          .disabled(locked).accessibilityLabel(Text("Your answer", tableName: "Essay"))
+          .disabled(locked).autocorrectionDisabled()
+          .accessibilityLabel(Text("Your answer", tableName: "Essay"))
       }.fieldBorder(isFocused: focused, holdsFocus: true).frame(maxHeight: .infinity)
       Group {
         if count >= writing.words {
