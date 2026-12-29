@@ -35,10 +35,14 @@ struct AccountDeletionView: View {
   var body: some View {
     content
       .barTitleAfterHero(
-        String(
-          localized: "Delete account", table: "Account",
-          comment: "Account deletion navigation title")
+        isDeleted
+          ? Self.deletedTitle
+          : String(
+            localized: "Delete account", table: "Account",
+            comment: "Account deletion navigation title")
       )
+      // Nothing is left to go back to.
+      .navigationBarBackButtonHidden(isDeleted)
       .confirmationDialog(
         Text(
           "Delete your account?",
@@ -252,14 +256,9 @@ struct AccountDeletionView: View {
   }
 
   private var deletedContent: some View {
-    StateMessage {
-      Label {
-        accountDeleted
-      } icon: {
-        Image(systemName: "checkmark.circle")
-      }
-    }
-    .bottomBar {
+    GateScreen(title: Text(Self.deletedTitle), symbol: "checkmark.circle")
+      .headsPage()
+      .bottomBar {
       Button(action: dismiss.callAsFunction) {
         Text("Done", tableName: "Account", comment: "[button] Closes successful account deletion")
       }
@@ -269,19 +268,14 @@ struct AccountDeletionView: View {
   }
 
   private var manualAppleRevocationContent: some View {
-    StateMessage {
-      Label {
-        accountDeleted
-      } icon: {
-        Image(systemName: "checkmark.circle")
-      }
-    } description: {
+    GateScreen(title: Text(Self.deletedTitle), symbol: "checkmark.circle") {
       Text(
         "To finish, remove Zoonk from Sign in with Apple.",
         tableName: "Account",
         comment:
           "Explains that Zoonk deletion succeeded but Apple authorization needs manual removal")
     }
+    .headsPage()
     .bottomBar {
       Button(action: dismiss.callAsFunction) {
         Text(
