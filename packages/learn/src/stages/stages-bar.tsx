@@ -16,18 +16,33 @@ const NUMBER_CLASS =
 function NumberContent({ progress }: { progress: GoalNumber }) {
   const t = useExtracted();
   const share = useFormatProgressShare()(progress.value);
+  const { level } = progress;
 
   return (
     <>
-      <GoalRing className="@max-[22rem]/page-bar:hidden" share={progress.value} size="key" />
-      <span aria-hidden="true">{share}</span>
+      {/* On a small phone the ring gives its room to the goal's name. */}
+      <GoalRing
+        className={level ? "@max-[23rem]/page-bar:hidden" : "@max-[22rem]/page-bar:hidden"}
+        share={progress.value}
+        size="key"
+      />
+      <span aria-hidden="true">
+        {level
+          ? t({
+              description:
+                "Beside a language goal's name: how much of its current level is done, such as “A1 27%”.",
+              message: "{level} {percent}",
+              values: { level, percent: share },
+            })
+          : share}
+      </span>
       <span className="sr-only">
-        {progress.level
+        {level
           ? t({
               description:
                 "Read aloud for how much of a language plan's level is done, such as “27% of A1 done”.",
               message: "{percent} of {level} done",
-              values: { level: progress.level, percent: share },
+              values: { level, percent: share },
             })
           : t({
               description: 'How much of the plan is done. {percent} is like "3%".',

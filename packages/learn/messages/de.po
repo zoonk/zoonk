@@ -12596,6 +12596,12 @@ msgctxt "Mu2pW5"
 msgid "Stages {first, number}–{last, number}"
 msgstr "Phasen {first, number}–{last, number}"
 
+#. Beside a language goal's name: how much of its current level is done, such as “A1 27%”.
+#: src/stages/stages-bar.tsx
+msgctxt "cicA6O"
+msgid "{level} {percent}"
+msgstr ""
+
 #. Read aloud for how much of a language plan's level is done, such as “27% of A1 done”.
 #: src/stages/stages-bar.tsx
 msgctxt "Y4K8QI"

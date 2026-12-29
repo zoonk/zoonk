@@ -31,7 +31,7 @@ export function StageListSpecimen({ state }: { state: string }) {
 
   return (
     <LearnProvider adapters={ADAPTERS}>
-      <StageList className="max-w-column">
+      <StageList className="max-w-column px-(--page-gutter,1rem) py-4">
         {listStagePlaces({ here, stages }).map((place, index) => (
           <StageListPlace
             hrefFor={() => "#"}
