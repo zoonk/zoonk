@@ -567,15 +567,27 @@ msgctxt "IlMuZH"
 msgid "That didn’t work. Try again."
 msgstr "うまくいきませんでした。もう一度お試しください。"
 
+#. In the empty field for a web address of somebody's own: an example, with “your name” as one word without accents.
+#: src/app/[lang]/(app)/(learn)/page/domain/own-domain-client.tsx
+msgctxt "F0glrK"
+msgid "yourname.com"
+msgstr "yourname.com"
+
 #: src/app/[lang]/(app)/(learn)/page/domain/page.tsx
 msgctxt "BQu4S8"
 msgid "Your address"
 msgstr "ページのアドレス"
 
+#. Beside the address of somebody's page: opens where they get one of their own, such as yourname.com.
 #: src/app/[lang]/(app)/(learn)/page/domain/page.tsx
-msgctxt "IELpTJ"
-msgid "Open your page at an address of your own"
-msgstr "自分のアドレスでページを公開する"
+msgctxt "viphxH"
+msgid "Get your own address"
+msgstr "ページのアドレスを取得"
+
+#: src/app/[lang]/(app)/(learn)/page/domain/page.tsx
+msgctxt "vpxZRA"
+msgid "With a subscription"
+msgstr "サブスクリプションに登録すると"
 
 #: src/app/[lang]/(app)/(learn)/page/domain/page.tsx
 msgctxt "Z2VLIQ"

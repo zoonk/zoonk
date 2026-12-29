@@ -2017,11 +2017,12 @@ msgctxt "ShnU8G"
 msgid "Only you see this"
 msgstr "非公開"
 
-#. Over the ways to add an interest to one's own page.
+#. Adds something somebody likes to their page.
 #: src/people/own/add-interest-sheet.tsx
-msgctxt "atS83s"
-msgid "Add to your page"
-msgstr "ページに追加"
+#: src/people/own/own-interests.tsx
+msgctxt "fLdtNG"
+msgid "Add an interest"
+msgstr "興味・関心を追加"
 
 #. Takes the school's link off a person's education and keeps the name they entered.
 #: src/people/own/company-field.tsx
@@ -2061,7 +2062,7 @@ msgctxt "x_N2Xf"
 msgid "Your CV, or your LinkedIn page saved as a PDF"
 msgstr "履歴書、またはPDFで保存したLinkedInページ"
 
-#. Takes one web address off somebody's page. {name} is the site.
+#. Takes one web address off somebody's page. {name} is the address.
 #: src/people/own/details-sheet.tsx
 msgctxt "T0e6Lh"
 msgid "Remove {name}"
@@ -2079,6 +2080,13 @@ msgstr "リンク"
 msgctxt "2_2yg-"
 msgid "Add"
 msgstr "追加"
+
+#. Opens the settings where somebody changes both.
+#: src/people/own/details-sheet.tsx
+#: src/people/own/own-menu-open.tsx
+msgctxt "Xpyb1b"
+msgid "Name and username"
+msgstr "名前とユーザー名"
 
 #. Over what's at the top of one's own page.
 #: src/people/own/details-sheet.tsx
@@ -2121,6 +2129,7 @@ msgstr "市区町村、国"
 
 #. The field for how people reach somebody, from the button on their own site.
 #: src/people/own/details-sheet.tsx
+#: src/people/own/what-people-see.tsx
 msgctxt "zFegDD"
 msgid "Contact"
 msgstr "連絡先"
@@ -2205,24 +2214,6 @@ msgctxt "aRVbYX"
 msgid "Add a line about you"
 msgstr "ひとことを追加"
 
-#. Adds something somebody likes to their page.
-#: src/people/own/own-interests.tsx
-msgctxt "fLdtNG"
-msgid "Add an interest"
-msgstr "興味・関心を追加"
-
-#. On one's own page with no interests yet.
-#: src/people/own/own-interests.tsx
-msgctxt "pnfMtJ"
-msgid "What you like to read, watch and do"
-msgstr "読むもの、見るもの、すること"
-
-#. Opens the settings where somebody changes both.
-#: src/people/own/own-menu-open.tsx
-msgctxt "Xpyb1b"
-msgid "Name and username"
-msgstr "名前とユーザー名"
-
 #. Opens, and is over, everything on somebody's own public page.
 #: src/people/own/own-menu-open.tsx
 #: src/people/own/publish-sheet.tsx
@@ -2237,12 +2228,6 @@ msgctxt "hIbP7A"
 msgid "Make it private"
 msgstr "非公開にする"
 
-#. When words somebody wrote for their public page break the rules, such as an insult.
-#: src/people/own/own-page-context.tsx
-msgctxt "RdcLnI"
-msgid "Those words can’t go on a public page. Try different ones."
-msgstr "その言葉は公開ページに載せられません。別の言葉を試してください。"
-
 #. When somebody's page already holds as many things as it can.
 #: src/people/own/own-page-context.tsx
 msgctxt "5mbg5_"
@@ -2255,6 +2240,12 @@ msgstr "ページがいっぱいです。先に何か削除してください。
 msgctxt "lpJH5Z"
 msgid "That’s a lot of changes for one day. Try again tomorrow."
 msgstr "今日は変更が多すぎます。明日もう一度お試しください。"
+
+#. When words somebody wrote for their public page break the rules, such as an insult.
+#: src/people/own/own-page-context.tsx
+msgctxt "RdcLnI"
+msgid "Those words can’t go on a public page. Try different ones."
+msgstr "その言葉は公開ページに載せられません。別の言葉を試してください。"
 
 #. Makes somebody's own page public. A button.
 #: src/people/own/own-profile.tsx
@@ -2288,18 +2279,6 @@ msgstr "共有する"
 msgctxt "kJVA4l"
 msgid "Add a project"
 msgstr "プロジェクトを追加"
-
-#. On one's own page with no projects yet: what a project can be.
-#: src/people/own/own-projects.tsx
-msgctxt "WjE1qJ"
-msgid "Something you made or did"
-msgstr "作ったもの・取り組んだこと"
-
-#. Under “Something you made or did”, over the button that adds one.
-#: src/people/own/own-projects.tsx
-msgctxt "PjlkNK"
-msgid "A photo and a sentence are enough."
-msgstr "写真と一言があれば十分です。"
 
 #. Adds something somebody can do.
 #: src/people/own/own-skills.tsx
@@ -2420,6 +2399,12 @@ msgctxt "tmu18x"
 msgid "YYYY"
 msgstr "YYYY"
 
+#. Over the button that makes somebody's page public, after a press that failed.
+#: src/people/own/publish-sheet.tsx
+msgctxt "t0dPP2"
+msgid "Your page is still private. Try again."
+msgstr "ページはまだ非公開です。もう一度お試しください。"
+
 #. Over everything on somebody's page, before it's public.
 #: src/people/own/publish-sheet.tsx
 msgctxt "OW1ysV"
@@ -2456,11 +2441,11 @@ msgctxt "qIlkbM"
 msgid "It looks like spam."
 msgstr "スパムのようです。"
 
-#. Why Zoonk took somebody's page down.
+#. Why Zoonk took somebody's page down. <rules></rules> links to what a page can't have.
 #: src/people/own/removed-page.tsx
-msgctxt "qYBclK"
-msgid "Something on it breaks our rules."
-msgstr "規約に違反する内容が含まれています。"
+msgctxt "2Orvlc"
+msgid "Something on it breaks <rules>our rules</rules>."
+msgstr "ページに<rules>ルール</rules>違反の内容があります。"
 
 #. After somebody asks Zoonk to look again at a page it took down.
 #: src/people/own/removed-page.tsx
@@ -2632,20 +2617,6 @@ msgctxt "BbiBVX"
 msgid "Code for {address}"
 msgstr "{address}を開くコード"
 
-#. Over somebody's projects, to pick the ones a skill was used in.
-#: src/people/own/skill-sheets.tsx
-msgctxt "T9hImB"
-msgid "Projects you used it in"
-msgstr "このスキルを使ったプロジェクト"
-
-#. Over somebody's jobs and schools, to pick the ones a skill was used in.
-#. On somebody's own skill: the jobs, schools and projects it's tied to.
-#: src/people/own/skill-sheets.tsx
-#: src/skill-test/own-skill-sheet.tsx
-msgctxt "WlVj5q"
-msgid "Where you used it"
-msgstr "活用した場所"
-
 #. The field for a skill.
 #: src/people/own/skill-sheets.tsx
 msgctxt "rTFm2h"
@@ -2654,6 +2625,7 @@ msgstr "できること"
 
 #. Over the fields of something somebody can do.
 #: src/people/own/skill-sheets.tsx
+#: src/skill-test/own-skill-sheet.tsx
 msgctxt "xsrj8z"
 msgid "Edit skill"
 msgstr "スキルを編集"
@@ -2712,6 +2684,12 @@ msgctxt "auYlZI"
 msgid "We couldn’t find your jobs in that file. Try another one, or add them here."
 msgstr "そのファイルから職歴を見つけられませんでした。別のファイルを試すか、ここで追加してください。"
 
+#. When something went wrong while reading the CV somebody gave. “Here” is their own page.
+#: src/people/own/use-cv-import.ts
+msgctxt "vZFGmM"
+msgid "We couldn’t read your CV. Try again, or add your jobs here."
+msgstr "職務経歴書を読み取れませんでした。もう一度お試しいただくか、ここに職歴を追加してください。"
+
 #. When somebody gave too many CVs to read today.
 #: src/people/own/use-cv-import.ts
 msgctxt "GpjBkm"
@@ -2758,6 +2736,12 @@ msgstr "帯"
 msgctxt "hthlBR"
 msgid "Beside your name"
 msgstr "名前の横"
+
+#. Over the email people write to from somebody's own site. It opens where they change it.
+#: src/people/own/what-people-see.tsx
+msgctxt "DR-23P"
+msgid "Contact email"
+msgstr "連絡先メールアドレス"
 
 #. A switch: whether Google and other search engines may list somebody's page.
 #: src/people/own/what-people-see.tsx
@@ -3098,12 +3082,6 @@ msgctxt "v9voib"
 msgid "{answered} of {total}"
 msgstr "{answered}/{total}"
 
-#. The test of somebody's skill, such as “Chemistry test”.
-#: src/skill-test/own-skill-sheet.tsx
-msgctxt "hcBgvF"
-msgid "{skill} test"
-msgstr "{skill}のテスト"
-
 #: src/skill-test/own-skill-sheet.tsx
 msgctxt "7e1aYM"
 msgid "Pass for a <check></check> on your page"
@@ -3113,6 +3091,12 @@ msgstr "合格するとページに<check></check>が付きます"
 msgctxt "17e32E"
 msgid "Your next try"
 msgstr "次の挑戦"
+
+#. On somebody's own skill: the jobs, schools and projects it's tied to.
+#: src/skill-test/own-skill-sheet.tsx
+msgctxt "WlVj5q"
+msgid "Where you used it"
+msgstr "活用した場所"
 
 #. A row on somebody's own skill: opens the projects and jobs to tie it to.
 #: src/skill-test/own-skill-sheet.tsx
