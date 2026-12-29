@@ -35,6 +35,8 @@ The first {{#graph}}skill{{/graph}}{{^graph}}chapter{{/graph}} is a first meetin
 4. Say you don't follow, and ask to hear it again
 5. The whole meeting, from hello to goodbye{{^graph}} (the `scene`){{/graph}}
 
+Each is what people really say there to an adult they've just met. When one of these isn't said to a stranger where {{TARGET_LANGUAGE}} is spoken, that lesson has what is said in its place{{^graph}}, and its title, description and can-do name that instead{{/graph}}: in Japan nobody asks someone they've just met how they are, so the second asks a name and says you're glad to meet them.
+
 {{#outline}}
 When `TAUGHT_ELSEWHERE` or `OTHER_LEVEL_CHAPTERS` already has that meeting, don't write it again: it counts as the first chapter, and yours come after it.
 
