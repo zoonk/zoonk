@@ -7,6 +7,7 @@ import { NotFoundPage } from "@zoonk/learner-web/components/errors/not-found-pag
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
+import { DecisionHeading } from "@zoonk/ui/components/decision-heading";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { QUIET_ACTION_LINK_CLASS } from "@zoonk/ui/components/quiet-action";
 import { OPENS_PAGE_ATTRIBUTE } from "@zoonk/ui/lib/held-press-controls";
@@ -86,15 +87,18 @@ async function Notice({ searchParams }: Pick<Props, "searchParams">) {
   return (
     <AccountFrame person={shown}>
       <AccountContent>
-        <CompanyMark className="size-14" color={site.color} logo={site.logo} name={brand} />
-        <div className="flex flex-col gap-2 wrap-anywhere">
-          <h1 className="text-title text-balance">
-            {name
+        <DecisionHeading
+          mark={
+            <CompanyMark className="size-14" color={site.color} logo={site.logo} name={brand} />
+          }
+          title={
+            name
               ? t("Continue to {brand} as {name}", { brand, name })
-              : t("Continue to {brand}", { brand })}
-          </h1>
+              : t("Continue to {brand}", { brand })
+          }
+        >
           {site.website && <p className="text-muted-foreground text-base">{site.website}</p>}
-        </div>
+        </DecisionHeading>
         <section className="flex flex-col gap-3 text-sm">
           <h2 className="font-semibold">{t("What {brand} sees", { brand })}</h2>
           <ul className="divide-y">

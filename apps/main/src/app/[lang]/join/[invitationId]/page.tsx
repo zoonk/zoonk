@@ -8,6 +8,7 @@ import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { getLoginPath, loginHref } from "@zoonk/learner-web/lib/auth/login-href";
 import { BottomBarSkeleton } from "@zoonk/ui/components/bottom-bar";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
+import { DecisionHeading, DecisionHeadingSkeleton } from "@zoonk/ui/components/decision-heading";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -41,13 +42,14 @@ async function Invitation({ params }: Props) {
     return (
       <AccountFrame person={session.user}>
         <AccountContent>
-          <h1 className="text-title text-balance">{t("This invitation isn’t for this account")}</h1>
-          <p className="wrap-anywhere">
-            {t(
-              "You’re logged in as {email}. It may be for another email, or it may have expired.",
-              { email: session.user.email },
-            )}
-          </p>
+          <DecisionHeading title={t("This invitation isn’t for this account")}>
+            <p>
+              {t(
+                "You’re logged in as {email}. It may be for another email, or it may have expired.",
+                { email: session.user.email },
+              )}
+            </p>
+          </DecisionHeading>
         </AccountContent>
         <AccountActions>
           <LearnerDocumentLink href={getLoginPath({ locale, next })}>
@@ -69,11 +71,12 @@ async function Invitation({ params }: Props) {
   return (
     <AccountFrame person={session.user}>
       <AccountContent>
-        <CompanyMark className="size-12" {...company} />
-        <h1 className="text-title text-balance wrap-anywhere">
-          {t("Join {company}?", { company: company.name })}
-        </h1>
-        <p className="wrap-anywhere">{invitedAs[role]}</p>
+        <DecisionHeading
+          mark={<CompanyMark className="size-12" {...company} />}
+          title={t("Join {company}?", { company: company.name })}
+        >
+          <p>{invitedAs[role]}</p>
+        </DecisionHeading>
       </AccountContent>
       <JoinButton invitationId={invitationId} />
     </AccountFrame>
@@ -86,8 +89,12 @@ export default function JoinPage(props: Props) {
       fallback={
         <AccountFrame person={null}>
           <AccountContent>
-            <Skeleton className="size-12 rounded-xl" />
-            <Skeleton className="h-9 w-60 max-w-full rounded-lg" />
+            <DecisionHeadingSkeleton
+              className="w-60"
+              mark={<Skeleton className="size-12 rounded-xl" />}
+            >
+              <Skeleton className="h-lh w-72 max-w-full" />
+            </DecisionHeadingSkeleton>
           </AccountContent>
           <BottomBarSkeleton />
         </AccountFrame>

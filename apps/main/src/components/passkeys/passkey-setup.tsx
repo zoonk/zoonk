@@ -78,8 +78,10 @@ export function PasskeyEmailCode({
       <Content>
         <div className="flex flex-col gap-3">
           <MailIcon aria-hidden="true" className="size-5" />
-          <Title>{t("Check your email")}</Title>
-          <p className="wrap-anywhere">{t("Enter the code we sent to {email}.", { email })}</p>
+          <div className="flex flex-col gap-2">
+            <Title>{t("Check your email")}</Title>
+            <p className="wrap-anywhere">{t("Enter the code we sent to {email}.", { email })}</p>
+          </div>
         </div>
 
         <div className="flex flex-col gap-2">
@@ -210,7 +212,10 @@ function CreatePasskey({
       <Content>
         <div className="flex flex-col gap-3">
           <KeyRoundIcon aria-hidden="true" className="size-5" />
-          <Title>{t("Set up a passkey")}</Title>
+          <div className="flex flex-col gap-2">
+            <Title>{t("Set up a passkey")}</Title>
+            <p>{use}</p>
+          </div>
         </div>
 
         <div className="flex items-center gap-3">
@@ -220,8 +225,6 @@ function CreatePasskey({
             <span className="text-muted-foreground block">{person.email}</span>
           </p>
         </div>
-
-        <p>{use}</p>
       </Content>
 
       <Actions note={problem && <InputError role="alert">{problem}</InputError>}>

@@ -41,15 +41,15 @@ msgid "Step {current, number} of {total, number}"
 msgstr "Paso {current, number} de {total, number}"
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
+msgctxt "wdrFbL"
+msgid "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves."
+msgstr "{tool} puede leer tu página, tus cursos y lo que preguntan tus clientes, incluidos los nombres y correos que comparten contigo. Puede sugerir cambios, y nada cambia hasta que tu equipo los apruebe."
+
+#: src/app/auth/[locale]/connect/connect-form.tsx
 #: src/app/auth/[locale]/connect/page.tsx
 msgctxt "uk2aYJ"
 msgid "Which company?"
 msgstr "¿Qué empresa?"
-
-#: src/app/auth/[locale]/connect/connect-form.tsx
-msgctxt "wdrFbL"
-msgid "{tool} can read your page, your courses and what customers ask, with the names and emails they share with you. It can suggest edits, and nothing changes until your team approves."
-msgstr "{tool} puede leer tu página, tus cursos y lo que preguntan tus clientes, incluidos los nombres y correos que comparten contigo. Puede sugerir cambios, y nada cambia hasta que tu equipo los apruebe."
 
 #: src/app/auth/[locale]/connect/connect-form.tsx
 msgctxt "47FYwb"

@@ -6,6 +6,7 @@ import { LearnerDocumentLink } from "@zoonk/learner-web/components/learner-docum
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { loginHref } from "@zoonk/learner-web/lib/auth/login-href";
+import { DecisionHeading } from "@zoonk/ui/components/decision-heading";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -27,7 +28,7 @@ async function Ended({ returnTo, title }: { returnTo: string; title: string }) {
   return (
     <>
       <AccountContent>
-        <h1 className="text-title text-balance">{title}</h1>
+        <DecisionHeading title={title} />
       </AccountContent>
       <AccountActions>
         <LearnerDocumentLink href={returnTo}>{t("Go back")}</LearnerDocumentLink>
