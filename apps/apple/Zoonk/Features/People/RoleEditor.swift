@@ -64,7 +64,6 @@ struct RoleEditor: View {
   @State private var place: String
   @State private var line: String
   @State private var pickedCurrent: Bool?
-  @State private var hadCurrentJob: Bool
   @State private var start: RoleDate
   @State private var end: RoleDate
   @State private var picked: Brand?
@@ -83,18 +82,19 @@ struct RoleEditor: View {
     _title = State(initialValue: role?.title ?? "")
     _place = State(initialValue: role?.placeName ?? "")
     _line = State(initialValue: role?.line ?? "")
-    _pickedCurrent = State(initialValue: role?.isCurrent)
-    _hadCurrentJob = State(
-      initialValue: page.experience.contains { place in
-        place.kind == .work && place.roles.contains(where: \.isCurrent)
-      })
     _start = State(initialValue: RoleDate(role?.started?.value1))
     _end = State(initialValue: RoleDate(role?.ended?.value1))
     _picked = State(initialValue: company?.brand?.value1.mark)
     _organization = State(initialValue: role?.organizationId)
   }
 
-  private var current: Bool { pickedCurrent ?? (!school && !hadCurrentJob) }
+  private var current: Bool {
+    let saved = page.roles.first { $0.id == id ?? rowID }
+    return pickedCurrent ?? saved?.isCurrent ?? (!school && !hasCurrentJob)
+  }
+  private var hasCurrentJob: Bool {
+    page.experience.contains { $0.kind == .work && $0.roles.contains(where: \.isCurrent) }
+  }
   private var reversed: Bool {
     guard !current, let first = start.number, let last = end.number else { return false }
     return first * 12 + (start.selectedMonth ?? 1) > last * 12 + (end.selectedMonth ?? 12)
