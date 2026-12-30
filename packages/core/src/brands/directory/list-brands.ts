@@ -1,5 +1,5 @@
 import "server-only";
-import { type Filter, asc, db } from "@zoonk/db";
+import { type Filter, asc, db, getListedCourseWhere } from "@zoonk/db";
 import { AI_ORG_SLUG } from "@zoonk/utils/org";
 import { normalizeString } from "@zoonk/utils/string";
 import { cacheTag } from "next/cache";
@@ -14,6 +14,7 @@ import { getBrandWords } from "./brand-words";
 import { type BrandProductSummary, type BrandSummary } from "./contract";
 
 export type PublicBrand = BrandSummary & {
+  hasCourses: boolean;
   productNames: string[];
   products: BrandProductSummary[];
 };
@@ -42,6 +43,7 @@ export function getPublicBrandWhere() {
 }
 
 export function toSummary({
+  hasCourses: _hasCourses,
   productNames: _productNames,
   products: _products,
   ...brand
@@ -66,6 +68,7 @@ async function readBrands({
     with: {
       ...pageFactsIn(language),
       brandSite: { columns: { claimedAt: true, color: true, state: true } },
+      courses: { columns: { id: true }, limit: 1, where: getListedCourseWhere({ language }) },
       products: productsIn(language),
     },
   });
@@ -84,6 +87,7 @@ async function readBrands({
       return {
         color: getMarkColor(brand),
         domain: brand.domain,
+        hasCourses: brand.courses.length > 0,
         id: brand.id,
         isClaimed: isClaimed(brand),
         isVerified: brand.domain !== null && subscribed.has(brand.id),

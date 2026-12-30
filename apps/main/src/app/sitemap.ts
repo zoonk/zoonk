@@ -1,3 +1,4 @@
+import { warnIfSitemapPageIsFull } from "@/data/sitemaps/sitemap-pages";
 import { getLocalizedUrl } from "@/lib/metadata/localized-url";
 import { MARKETING_PATHS } from "@/lib/public/marketing-pages";
 import { listPublicBrands } from "@zoonk/core/brands/directory/list-brands";
@@ -22,21 +23,24 @@ function getLocalizedEntries(language: SupportedLocale): MetadataRoute.Sitemap {
   return LOCALIZED_PATHS.map((href) => ({ url: getLocalizedUrl({ href, language }) }));
 }
 
-/** A brand's page is in each language it says something in. */
+/** A company's page is in each language it has words or a course in, as its own `robots` says. */
 async function getBrandEntries(language: SupportedLocale): Promise<MetadataRoute.Sitemap> {
   const brands = await listPublicBrands({ language });
 
   return brands
-    .filter(({ line }) => line !== null)
+    .filter(({ hasCourses, line }) => hasCourses || line !== null)
     .map(({ slug }) => ({ url: getLocalizedUrl({ href: `/b/${slug}`, language }) }));
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const brands = await Promise.all(SUPPORTED_LOCALES.map((locale) => getBrandEntries(locale)));
 
-  return [
+  const entries = [
     ...STATIC_PATHS.map((path) => ({ url: `${SITE_URL}${path}` })),
     ...SUPPORTED_LOCALES.flatMap((locale) => getLocalizedEntries(locale)),
     ...brands.flat(),
   ];
+
+  warnIfSitemapPageIsFull({ page: 0, resource: "main", rows: entries.length });
+  return entries;
 }
