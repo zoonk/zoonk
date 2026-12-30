@@ -1,6 +1,7 @@
 import { OpeningSection } from "@zoonk/db/enums";
 import { z } from "zod";
 import { storedScreensSchema } from "../../../content-fixes/handlers/lesson-screens/schema";
+import { newProductWords } from "../../../content-fixes/handlers/product-words";
 import { type ReviewItem, type ReviewPart } from "./review-item";
 import { type ReviewNames } from "./review-names";
 import { lessonScreenItems } from "./review-screens";
@@ -63,6 +64,7 @@ const createdSchema = z.strictObject({
   topic: z.string().optional(),
   url: z.string().optional(),
   website: z.string().optional(),
+  words: newProductWords.optional(),
   workMode: z.string().nullish(),
   written: storedScreensSchema.optional(),
 });
@@ -125,6 +127,10 @@ export function createdItems(created: unknown, names: ReviewNames): ReviewItem[]
     ["payPeriod", row.payPeriod],
     ["postedOn", row.postedOn],
     ["closesOn", row.closesOn],
+    ...Object.values(row.words ?? {}).flatMap(({ about, line }): [ReviewPart, string | null][] => [
+      ["line", line],
+      ["description", about],
+    ]),
   ];
 
   return [
