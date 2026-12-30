@@ -16,8 +16,11 @@ import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "../../activities/_utils/use-reduced-motion";
 import { WHOLE_PICTURE, placeInFrame, placePicture } from "../_utils/picture-place";
 import { type PlayableStepImage } from "../lesson-player-types";
-import { PICTURE_FRAME_CLASS } from "./lesson-step-image";
 import "./product-picture.css";
+
+/** The picture is the lesson, and a phone's screen is tall: it takes all the room its one line leaves. */
+const HEIGHT_CLASS =
+  "[--picture-max-h:68dvh] max-sm:[--picture-max-h:clamp(8.75rem,calc(100dvh_-_17rem),68dvh)]";
 
 const PHONE_WIDTH = 100;
 const COLUMN_WIDTH = 560;
@@ -174,7 +177,7 @@ export function ProductPicture({
       className={cn(
         "bg-muted/40 relative overflow-hidden rounded-xl border",
         PICTURE_BOX_CLASS,
-        PICTURE_FRAME_CLASS.hero,
+        HEIGHT_CLASS,
       )}
       data-slot="product-picture"
       style={pictureBoxStyle({ height: height * frame.height, width: width * frame.width })}
