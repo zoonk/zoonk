@@ -4,6 +4,7 @@ import { type CutStage, type PathSection } from "./keep-stages";
 import { type Closer } from "./opening-chapters";
 import { isAllSkipped } from "./path-stages";
 import { type SavedGroup, isReached } from "./saved-groups";
+import { findCallUnit, repeatsCall } from "./unit-calls";
 
 /** How many stages a fight or a call comes after. */
 const STAGES_PER_CLOSER = 3;
@@ -54,6 +55,8 @@ function closerStatus({
 }
 
 export type CutCloser = Closer & {
+  /** The unit a call is about; null for a fight or a set to play. */
+  chapterId: string | null;
   /** The key it was saved under, which changes with the stage it follows. */
   savedKey?: string;
 };
@@ -80,6 +83,7 @@ export function closerFor({
   const firstLessonKey = keep ? saved.firstLessonKey : first.key;
 
   return {
+    chapterId: kind === "checkpoint" ? findCallUnit(covered) : null,
     firstLessonKey,
     key: kind === "boss" ? `boss:${stage.id}` : `${kind}:${firstLessonKey}`,
     kind,
@@ -95,43 +99,68 @@ export type CutGroup<Item> = {
   closes: boolean;
 };
 
+function listLessons<Item>(groups: readonly Pick<CutGroup<Item>, "stages">[]): Item[] {
+  return groups.flatMap(({ stages }) => stages.flatMap(({ items }) => items));
+}
+
+/** Whether something closes `open`, the stages after `groups`. */
+function canClose<Item extends ChapterLesson>({
+  groups,
+  kind,
+  open,
+}: {
+  groups: readonly CutGroup<Item>[];
+  kind: Closer["kind"];
+  open: CutStage<Item>[];
+}): boolean {
+  if (isAllSkipped(listLessons([{ stages: open }]))) {
+    return false;
+  }
+
+  const last = groups.findLastIndex(({ closes }) => closes);
+
+  return (
+    kind !== "checkpoint" ||
+    !repeatsCall({
+      before: listLessons(groups.slice(Math.max(last, 0), last + 1)),
+      lessons: listLessons([...groups.slice(last + 1), { stages: open }]),
+    })
+  );
+}
+
 /**
  * A closer comes after every third stage and at the end, where a lone last stage joins the group
- * before it. A visit never closes twice when `once`: the closer waits for the first stage of
- * another one.
+ * before it. A call that would repeat waits for the first stage of another unit.
  */
 function groupStages<Item extends ChapterLesson>({
-  closedVisit,
-  once,
+  before,
+  kind,
   stages,
-  visits,
 }: {
-  closedVisit: number | undefined;
-  once: boolean;
+  before: readonly CutGroup<Item>[];
+  kind: Closer["kind"];
   stages: CutStage<Item>[];
-  visits: ReadonlyMap<CutStage<Item>, number>;
 }): CutGroup<Item>[] {
   const groups: CutGroup<Item>[] = [];
   const open: CutStage<Item>[] = [];
-  const closed = { visit: closedVisit };
-  const canClose = (stage: CutStage<Item>) => !once || visits.get(stage) !== closed.visit;
+
+  const isClosed = () => canClose({ groups: [...before, ...groups], kind, open });
 
   for (const stage of stages) {
     open.push(stage);
 
-    if (open.length >= STAGES_PER_CLOSER && canClose(stage)) {
+    if (open.length >= STAGES_PER_CLOSER && isClosed()) {
       groups.push({ closes: true, saved: null, stages: open.splice(0) });
-      closed.visit = visits.get(stage);
     }
   }
 
-  const last = open.at(-1);
-  const before = groups.at(-1);
+  const closes = isClosed();
+  const last = groups.at(-1);
 
-  if (last && before && (open.length === 1 || !canClose(last))) {
-    before.stages.push(...open);
-  } else if (last) {
-    groups.push({ closes: canClose(last), saved: null, stages: open });
+  if (last && (open.length === 1 || !closes)) {
+    last.stages.push(...open);
+  } else if (open.length > 0) {
+    groups.push({ closes, saved: null, stages: open });
   }
 
   return groups;
@@ -155,26 +184,12 @@ export function listGroups<Item extends ChapterLesson>({
     return [{ closes: true, saved, stages }];
   }
 
-  // A topic nobody outlined yet will be several units, so none of its stages is a visit to one.
-  const visits = new Map(
-    runsOf(stages, (stage) => stage.items[0]?.chapterId ?? stage).flatMap((visit, index) =>
-      visit.map((stage) => [stage, index]),
-    ),
-  );
-
   const groups: CutGroup<Item>[] = [];
-  const once = kind === "checkpoint";
-
-  const findClosedVisit = () => {
-    const last = groups.at(-1);
-    const end = last?.closes ? last.stages.at(-1) : undefined;
-    return end && visits.get(end);
-  };
 
   for (const { group, stages: own } of sections) {
-    const last = own.at(-1);
-
     if (kind === "practice") {
+      const last = own.at(-1);
+
       groups.push(
         ...own.map((stage) => ({
           closes: true,
@@ -183,14 +198,12 @@ export function listGroups<Item extends ChapterLesson>({
         })),
       );
     } else if (group) {
-      const repeats = once && last !== undefined && visits.get(last) === findClosedVisit();
-      const closes = !repeats || (group.closer !== null && isReached(group.closer));
+      const isKept = group.closer !== null && isReached(group.closer);
+      const closes = isKept || canClose({ groups, kind, open: own });
       groups.push({ closes, saved: group.closer, stages: own });
     } else {
       for (const level of runsOf(own, ({ items: [first] }) => first?.courseLevel)) {
-        groups.push(
-          ...groupStages({ closedVisit: findClosedVisit(), once, stages: level, visits }),
-        );
+        groups.push(...groupStages({ before: groups, kind, stages: level }));
       }
     }
   }

@@ -6,7 +6,7 @@ import { toPlanChangePayload } from "./_utils/plan-change-payload";
 import { loadPlanContext } from "./_utils/plan-context";
 import { savePlanSnapshot } from "./_utils/plan-snapshot";
 import { countLessons } from "./_utils/stand-in-lessons";
-import { exemptKnownClosers } from "./path/known-closers";
+import { settleClosers } from "./path/settle-closers";
 
 type Input = {
   goalId: string;
@@ -104,7 +104,7 @@ export async function recordTestOutChange(input: Input): Promise<void> {
 
       await savePlanSnapshot({ changeId: change.id, context, tx });
 
-      await exemptKnownClosers(tx, { goalId: goal.id });
+      await settleClosers(tx, { goalId: goal.id });
 
       await owePlanStartLessons({ db: tx, goalId: goal.id, userId });
     }),

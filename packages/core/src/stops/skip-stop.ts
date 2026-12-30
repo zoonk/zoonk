@@ -5,7 +5,6 @@ import {
   type TransactionClient,
   eq,
   foundRow,
-  matching,
   sql,
   tables,
 } from "@zoonk/db";
@@ -14,8 +13,8 @@ import { getGoalsCacheTag, getLearnerModelCacheTag } from "../cache/tags";
 import { studyGoalAt } from "../learner/_utils/goal-time-zone";
 import { findOwnedGoal } from "../learner/_utils/owned-goal";
 import { awardMilestonesIn, trackAwardedMilestones } from "../milestones/award-milestones";
-import { exemptKnownClosers } from "../plans/path/known-closers";
 import { isOnlyPathLesson } from "../plans/path/path-stages";
+import { settleClosers } from "../plans/path/settle-closers";
 import { pausedBlockTiming } from "../sessions/_utils/block-timing";
 import { buildSkipStory } from "../sessions/_utils/story-beats";
 import { readBlockPayload, toBlockPayload } from "../sessions/block-payload";
@@ -161,36 +160,6 @@ async function skipDaily(
   return { status: "skipped" };
 }
 
-/**
- * Closing stops with nothing left to ask once this lesson is skipped, which a rebuilt path wouldn't
- * hold either: its stage's set to play, and the fight or the call that covers its group.
- */
-function listEmptyClosers({
-  facts,
-  target: { group, item, stage },
-}: {
-  facts: PathFacts;
-  target: PathTarget;
-}): string[] {
-  const started = new Set(facts.active.flatMap(({ payload }) => payload.planItemId ?? []));
-
-  const closers = [
-    { closer: stage.practice, covered: stage.lessons },
-    { closer: group.closer, covered: group.stages.flatMap((own) => own.lessons) },
-  ];
-
-  const empty = closers.flatMap(({ closer, covered }) =>
-    closer?.id &&
-    closer.status === "todo" &&
-    covered.every((row) => row.id === item.id || row.status === "skipped") &&
-    !started.has(closer.id)
-      ? [closer.id]
-      : [],
-  );
-
-  return [...new Set(empty)];
-}
-
 async function skipPathStop(
   tx: TransactionClient,
   { facts: before, skip, target }: { facts: PathFacts; skip: Skip; target: PathTarget },
@@ -214,20 +183,14 @@ async function skipPathStop(
       .returning({ id: tables.planItems.id }),
   );
 
+  await settleClosers(tx, { goalId: goal.id });
+
   const facts = await settleFinishedStop(tx, {
     itemId: item.id,
     now,
     outcome: "skipped",
     wasTodo: true,
   });
-
-  const empty = item.kind === "lesson" ? listEmptyClosers({ facts: before, target }) : [];
-
-  if (empty.length > 0) {
-    await tx.delete(tables.planItems).where(matching.planItems({ id: { in: [...empty] } }));
-  }
-
-  await exemptKnownClosers(tx, { goalId: goal.id });
 
   const after = await loadPathFacts({ client: tx, goal, now, timeZone: input.timeZone });
 

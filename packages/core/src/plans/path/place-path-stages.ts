@@ -1,6 +1,7 @@
 import { type ChapterLesson, type ChapterOrder } from "./chapter-turns";
 import { type PathStage, cutPathStages } from "./cut-path-stages";
-import { type Closer, type SavedStop } from "./opening-chapters";
+import { type SavedStop } from "./opening-chapters";
+import { type CutCloser } from "./path-closers";
 import { type CloserKind, type PathItem, isCloser } from "./path-item";
 import { isStandIn } from "./plan-item-rules";
 
@@ -45,24 +46,26 @@ function toSavedStops({
   });
 }
 
+/** A call under way or over keeps the unit it was about. */
 function toCloserItem({
-  chapterId,
   closer,
   previous,
   stageId,
+  startedItemIds,
   unitCallMinutes,
 }: {
-  chapterId: string | null;
-  closer: Closer;
+  closer: CutCloser;
   previous: PathItem | undefined;
   stageId: number | null;
+  startedItemIds: ReadonlySet<string>;
   unitCallMinutes: number | undefined;
 }): PathItem {
   const { firstLessonKey, key } = closer;
   const kind: CloserKind = closer.kind;
+  const isBegun = previous?.status === "done" || startedItemIds.has(previous?.id ?? "");
 
   return {
-    chapterId: kind === "checkpoint" ? chapterId : null,
+    chapterId: (isBegun && previous?.chapterId) || closer.chapterId,
     completedAt: previous?.completedAt ?? null,
     facts: {
       firstLessonKey,
@@ -133,10 +136,10 @@ export function placePathStages({
     ...(closer
       ? [
           toCloserItem({
-            chapterId: rows[0]?.chapterId ?? null,
             closer,
             previous: findSavedCloser({ carried, closer, previous }),
             stageId,
+            startedItemIds,
             unitCallMinutes,
           }),
         ]
