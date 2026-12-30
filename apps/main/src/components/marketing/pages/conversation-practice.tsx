@@ -35,7 +35,7 @@ export async function getConversationPracticePage(): Promise<FeaturePageContent>
             />
             <Cast
               eager
-              at={[180, 370, 290, -5]}
+              at={[180, 415, 290, -5]}
               layer={4}
               name="zu-wow"
               phone={[-22, 120, 125, -8]}

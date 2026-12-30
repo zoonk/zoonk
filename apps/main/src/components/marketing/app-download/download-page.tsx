@@ -117,7 +117,7 @@ async function EveryScreenIdea() {
             phone={[14, 40, 280, -3]}
           />
           <Piece
-            alt={t("A practice call in Spanish on a phone.")}
+            alt={t("A practice call in progress: both sides of the conversation so far.")}
             at={[330, 90, 270, 5]}
             device="iphone"
             layer={3}
