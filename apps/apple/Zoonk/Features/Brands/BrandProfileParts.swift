@@ -37,7 +37,7 @@ struct ProfileHeading<Mark: View, Facts: View>: View {
     VStack(alignment: .leading, spacing: 12) {
       AccessibilityStack(spacing: 16) {
         mark
-        ProfileName(name, verified: verified)
+        VerifiedName(name, verified: verified)
       }
       if let line {
         Text(verbatim: line).typeStyle(.lead).foregroundStyle(.mutedForeground).fixedSize(
@@ -50,7 +50,7 @@ struct ProfileHeading<Mark: View, Facts: View>: View {
 }
 
 /// The name at the top of a company's, a product's or a person's page.
-struct ProfileName: View {
+struct VerifiedName: View {
   let name: String
   let verified: Bool
 
