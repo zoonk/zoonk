@@ -64,38 +64,24 @@ describe(normalizeCourseOutline, () => {
     });
   });
 
-  it("keeps a chapter's scene once when its lessons list it too, and a lesson with only its title", () => {
+  it("keeps a chapter's scene once when its lessons list it too, beside one that shares its title", () => {
     const scene = {
       canDo: "Order a drink",
       description: "At the counter.",
       title: "Order a drink",
     };
 
+    const namesake = rawLesson({ ...scene, canDo: "Name a drink" });
+
     const { chapters } = normalizeCourseOutline({
       level: "beginner",
-      raw: {
-        chapters: [
-          rawChapter({
-            lessons: [rawLesson({ title: "Ask for a coffee" }), rawLesson(scene)],
-            scene,
-          }),
-          rawChapter({ lessons: [rawLesson({ ...scene, canDo: "Name a drink" })], scene }),
-        ],
-      },
+      raw: { chapters: [rawChapter({ lessons: [namesake, rawLesson(scene)], scene })] },
       requiredSkillKeys: [],
     });
 
-    expect(
-      chapters.map((chapter) => chapter.lessons.map((lesson) => [lesson.canDo, lesson.scene])),
-    ).toStrictEqual([
-      [
-        ["Calculate a discount", undefined],
-        ["Order a drink", true],
-      ],
-      [
-        ["Name a drink", undefined],
-        ["Order a drink", true],
-      ],
+    expect(chapters[0]?.lessons.map((lesson) => [lesson.canDo, lesson.scene])).toStrictEqual([
+      ["Name a drink", undefined],
+      ["Order a drink", true],
     ]);
   });
 

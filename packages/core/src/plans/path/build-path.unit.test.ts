@@ -50,8 +50,32 @@ function plannerLessons(ids: readonly string[]): BuildPathInput["lessons"] {
   }));
 }
 
-function chapterLesson(lessonId: string, chapterId: string, skillId: string) {
-  return { chapterId, lessonId, minutes: 4, skillIds: [skillId], title: lessonId };
+/** Two topics of different rounds share the phone situation, and a title is in both situations. */
+function situationInput(overrides: Partial<BuildPathInput> = {}): BuildPathInput {
+  const scene = true as const;
+
+  return pathInput({
+    goal: { kind: "language" },
+    graph: {
+      skills: [
+        skill("greeting"),
+        skill("booking"),
+        skill("pharmacy", { round: 1 }),
+        skill("doctor", { round: 1 }),
+      ],
+    },
+    lessons: [
+      { chapterId: "greetings", lessonId: "hello", skillIds: ["greeting"] },
+      { chapterId: "phone", lessonId: "ask", skillIds: ["booking"] },
+      { chapterId: "phone", lessonId: "confirm", skillIds: ["booking"], title: "Repeat it back" },
+      { chapterId: "phone", lessonId: "call", scene, skillIds: ["doctor"] },
+      { chapterId: "drugstore", lessonId: "dose", skillIds: ["pharmacy"], title: "Repeat it back" },
+      { chapterId: "drugstore", lessonId: "relief", scene, skillIds: ["pharmacy"] },
+    ].map((lesson) => ({ minutes: 4, title: lesson.lessonId, ...lesson })),
+    prerequisites: new Map(),
+    sameTitleLinks: new Map(["confirm", "dose"].map((lessonId) => [lessonId, ["course"]])),
+    ...overrides,
+  });
 }
 
 function save({ items }: BuiltPath): ExistingPlanItem[] {
@@ -142,30 +166,37 @@ describe(buildPath, () => {
     expect(again.items.at(-1)).toMatchObject({ key: "boss:1", status: "todo" });
   });
 
-  it("keeps a language chapter two topics share together, its last lesson before the next one", () => {
-    const built = buildPath(
-      pathInput({
-        goal: { kind: "language" },
-        graph: {
-          skills: [
-            skill("booking"),
-            skill("pharmacy", { round: 1 }),
-            skill("doctor", { round: 1 }),
-          ],
-        },
-        lessons: [
-          chapterLesson("ask", "phone", "booking"),
-          chapterLesson("confirm", "phone", "booking"),
-          chapterLesson("call", "phone", "doctor"),
-          chapterLesson("headache", "drugstore", "pharmacy"),
-          chapterLesson("relief", "drugstore", "pharmacy"),
+  it.each([
+    { input: {}, name: "two topics share" },
+    {
+      input: {
+        items: save(buildPath(situationInput())),
+        settings: parsePlanSettings({
+          chapterLessons: [{ chapterId: "phone", included: true, lessonIds: ["ask"] }],
+        }),
+      },
+      name: "the learner added a lesson of",
+    },
+    { input: { startLessonId: "call" }, name: "the plan opens on the scene of" },
+    {
+      input: {
+        items: [
+          { ...savedLesson("hello", 0), stageId: 1, status: "done" as const },
+          { ...savedLesson("call", 1), chapterId: "phone", stageId: 2 },
         ],
-        prerequisites: new Map(),
-        startLessonId: "ask",
-      }),
-    );
+      },
+      name: "the plan was saved with only the scene of",
+    },
+  ])("studies whole and in order a situation $name", ({ input }) => {
+    const lessons = listLessons(buildPath(situationInput(input)));
 
-    expect(listLessons(built)).toStrictEqual(["ask", "confirm", "call", "headache", "relief"]);
+    expect(lessons.filter((lessonId) => lessonId !== "hello")).toStrictEqual([
+      "ask",
+      "confirm",
+      "call",
+      "dose",
+      "relief",
+    ]);
   });
 
   it("orders undated exam work by weight and weakness within a round", () => {

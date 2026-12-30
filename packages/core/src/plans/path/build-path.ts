@@ -16,7 +16,8 @@ import { type LessonSubject, subjectsBySkill } from "./lesson-subject";
 import { type PathItem, getItemKey, isCloser } from "./path-item";
 import { type BuiltLesson, placePathStages } from "./place-path-stages";
 import { isRetiredCheckpoint } from "./saved-stage-ids";
-import { putOpeningFirst } from "./start-lesson";
+import { completesSituation, listSituations } from "./situations";
+import { findStartLesson, putOpeningFirst } from "./start-lesson";
 import { type TeachingInput, buildTeachingQueue } from "./teaching-queue";
 
 export type BuildPathInput = Omit<TeachingInput, "items"> & {
@@ -55,6 +56,7 @@ type Teaching = {
   openingKey?: string | null;
   order: ChapterOrder;
   prerequisites: ReadonlyMap<string, readonly string[]>;
+  releasesStages: boolean;
   roundOf: (item: PathItem) => number;
 };
 
@@ -174,28 +176,37 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
   const isStarted = (item: PathItem) =>
     item.id !== null && Boolean(input.startedItemIds?.has(item.id));
 
-  // The lesson written for the learner leads until they skip it.
-  const leads = !saved.some(
-    (item) => item.lessonId === input.startLessonId && item.status === "skipped",
-  );
-
-  // An instrument's course keeps its order, wherever the learner's level starts them.
-  const keepsOrder = Boolean(input.graph.courseOutline?.instrument);
-  const startLessonId = leads && !keepsOrder ? input.startLessonId : null;
-  const additions = saved.filter((item) => item.lessonId && included.has(item.lessonId));
-  const chosenKeys = new Set(additions.map((item) => item.key));
   const held = (lessonId: string | null) => lessonId !== null && input.heldLessonIds?.has(lessonId);
+  const lessonsToTeach = selected.lessons.filter((lesson) => !held(lesson.lessonId));
+  const situations = listSituations(lessonsToTeach);
+
+  const startLessonId = findStartLesson({
+    finishedLessons: input.finishedLessons,
+    isStarted,
+    // An instrument's course keeps its order, wherever the learner's level starts them.
+    lessonId: input.graph.courseOutline?.instrument ? null : input.startLessonId,
+    lessons: lessonsToTeach,
+    saved,
+    situations,
+  });
+
   const previous = new Map(saved.map((item) => [item.key, item]));
 
   const { ordered, prerequisites, rounds, units } = buildTeachingQueue({
-    input: {
-      ...selected,
-      lessons: selected.lessons.filter((lesson) => !held(lesson.lessonId)),
-      startLessonId,
-    },
+    input: { ...selected, lessons: lessonsToTeach, startLessonId },
     preserveCourseOrder: !isExam,
   });
 
+  // A lesson added by hand before the plan had its whole situation goes in its place there.
+  const inPlace = new Set(
+    units.flatMap(({ chapterId, key }) => (situations.has(chapterId ?? "") ? [key] : [])),
+  );
+
+  const additions = saved.filter(
+    ({ key, lessonId }) => lessonId && included.has(lessonId) && !inPlace.has(key),
+  );
+
+  const chosenKeys = new Set(additions.map((item) => item.key));
   const planned = new Set(input.graph.skills.map((skill) => skill.skillId));
 
   // A lesson under way stays until it's over, and a skipped one stays where it was for Add back
@@ -217,6 +228,7 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
   const unique = withoutRepeatedLessons({
     kept: input.items.filter((item) => finishedIds.has(item.id)),
     sameTitleLinks: input.sameTitleLinks ?? new Map(),
+    situations,
     units: putOpeningFirst({ lessonId: startLessonId, units }),
   });
 
@@ -228,7 +240,12 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
       !(unit.chapterId && unit.lessonId && excluded.get(unit.chapterId)?.has(unit.lessonId)),
   );
 
-  const roundOf = createRoundOf({ goal: input.goal, lessons: input.lessons, rounds, units: teach });
+  const roundOf = createRoundOf({
+    lessons: input.lessons,
+    situations,
+    topicRounds: rounds,
+    units: teach,
+  });
 
   const toLesson = (item: PathItem): BuiltLesson => {
     const round = roundOf(item);
@@ -267,6 +284,7 @@ function buildTeaching(input: BuildPathInput, saved: readonly PathItem[]): Teach
       skills: ordered,
     }),
     prerequisites,
+    releasesStages: completesSituation({ lessons, saved, situations }),
     roundOf,
   };
 }
@@ -292,6 +310,7 @@ function keepSavedLessons(saved: readonly PathItem[]): Teaching {
     lessons: saved.filter((item) => item.kind === "lesson").map((item) => ({ ...item, round: 0 })),
     order: { kind: "explain" },
     prerequisites: new Map(),
+    releasesStages: false,
     roundOf: () => 0,
   };
 }
@@ -311,7 +330,7 @@ export function buildPath(input: BuildPathInput): BuiltPath {
     lastStage: input.lastStage,
     // Only a company's plan ends inside its course: it's one short path to one need.
     oneFight: Boolean(input.graph.courseOutline?.endChapterId),
-    releasesStages: input.moving !== undefined || input.settlesStart,
+    releasesStages: teaching.releasesStages || input.moving !== undefined || input.settlesStart,
     saved: input.goal.kind === "explain" ? saved.filter((item) => !isCloser(item)) : saved,
     startedItemIds: listHoldingItems(input),
     studiedSkillIds: listStudiedSkills({

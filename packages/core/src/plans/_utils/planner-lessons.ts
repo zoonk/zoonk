@@ -18,12 +18,13 @@ import {
   compareCourseOrder,
   getCourseOrder,
   loadChapterTaughtLessons,
-  loadRestOfChapters,
+  loadRestOfSituations,
   mergePlannerLessons,
 } from "../../library/curriculum/chapter-taught-lessons";
 import { type LearnerExamBlueprint } from "../../library/exams/words/learner-exam";
 import { readQuestionBank } from "../../library/items/load-question-bank";
 import { type QuestionBank, getBankLessonFilter } from "../../library/items/question-bank";
+import { isSceneLesson } from "../../library/language/scene-lesson-identity";
 import { QUICK_LESSON_KEY_WHERE } from "../../library/quick-lessons/quick-lesson-identity";
 import { SECOND_TAKE_KEY_WHERE } from "../../library/second-takes/second-take-identity";
 import { type PlanGraph } from "../path/plan-state";
@@ -73,6 +74,7 @@ async function loadLessons({
           estimatedMinutes: true,
           homeChapterId: true,
           id: true,
+          identityKey: true,
           title: true,
         },
         with: {
@@ -137,6 +139,7 @@ async function loadLessons({
         lessonId: lesson.id,
         minutes: lesson.estimatedMinutes,
         order: getCourseOrder({ lessonPosition: chapter?.position ?? 0, placement }),
+        ...(isSceneLesson(lesson) && { scene: true as const }),
         skillIds: (byLesson.get(lesson.id) ?? []).map((row) => row.skillId),
         title: lesson.title,
       };
@@ -181,8 +184,7 @@ export async function loadSkillLessons({
     }),
   ]);
 
-  const rest =
-    goal.kind === "language" ? await loadRestOfChapters({ db: client, taught, userId }) : [];
+  const rest = await loadRestOfSituations({ chapterTaught, db: client, taught, userId });
 
   return mergePlannerLessons({ chapterTaught: [...chapterTaught, ...rest], taught });
 }
