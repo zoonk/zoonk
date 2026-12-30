@@ -1,6 +1,6 @@
 "use client";
 
-import { TricksterFace } from "@zoonk/ui/components/trickster-face";
+import { SharedTricksterFace } from "@zoonk/ui/components/shared-trickster-face";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon } from "lucide-react";
 import { KindIcon } from "../_components/kind-tile";
@@ -89,11 +89,13 @@ export function CloserMark({
 
   return (
     <span
-      className="bg-background relative grid size-9 place-items-center rounded-full"
+      // An exam's plan has hundreds of faces, so the browser draws only the ones near the screen.
+      // Nothing is lost to a screen reader: the mark is hidden from it, and its size is fixed.
+      className="bg-background relative grid size-9 place-items-center rounded-full [content-visibility:auto]"
       data-slot="list-row-leading"
     >
       {closer.kind === "trickster" ? (
-        <TricksterFace className="size-7" />
+        <SharedTricksterFace className="size-7" />
       ) : (
         <KindIcon className="size-5" kind="conversation" />
       )}
