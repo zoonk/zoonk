@@ -3372,10 +3372,6 @@ msgctxt "xiT8Ef"
 msgid "Restore Purchases"
 msgstr "Przywróć zakupy"
 
-msgctxt "xr4thd"
-msgid "{arg1} of {arg2} studied"
-msgstr "Przerobiono {arg1} z {arg2}"
-
 #. The right answer in words, under a wrong answer's verdict.
 msgctxt "xxStM1"
 msgid "Right answer: {arg1}"
