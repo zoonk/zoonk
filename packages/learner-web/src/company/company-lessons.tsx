@@ -310,7 +310,7 @@ export function CompanyLessons(page: Page) {
             <FinderField onType={setTyped} value={typed} />
             {named.length > 0 && (
               <CourseTopics
-                className="max-lg:-mx-(--page-gutter) max-lg:**:data-[slot=horizontal-scroll-content]:px-(--page-gutter)"
+                className="page-topics"
                 current={words ? null : topicId}
                 home={home}
                 onPick={() => setTyped("")}

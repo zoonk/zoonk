@@ -28,7 +28,7 @@ export function CompanyLessonPage({
 
   return (
     <DrawnMath content={lesson}>
-      <div className="contents print:hidden noscript:hidden">
+      <div className="lesson-played">
         <CompanyLessonPlayer
           company={company}
           counts={counts}
