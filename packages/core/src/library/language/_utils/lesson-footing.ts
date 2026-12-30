@@ -73,8 +73,8 @@ function listEveryLine(content: LanguageLessonContent): string[] {
  */
 export function listUnshownLines(params: FootingParams): UnshownLine[] {
   const { content, inputs } = params;
-  const { picksWrongOptions, stage } = readStageRules(inputs);
-  const { chapterLines = [], chapterWords = [] } = inputs;
+  const { knowsBasics, picksWrongOptions, stage } = readStageRules(inputs);
+  const { chapterLines = [], chapterWords = [], knownWords = [] } = inputs;
 
   if (!picksWrongOptions) {
     return [];
@@ -86,6 +86,7 @@ export function listUnshownLines(params: FootingParams): UnshownLine[] {
     ...content.words.map(({ word }) => word),
     ...chapterWords,
     ...chapterLines,
+    ...(knowsBasics ? knownWords : []),
     ...(isFirst ? [] : listTipLines(content)),
   ];
 
@@ -108,6 +109,22 @@ function listMadeLines(content: LanguageLessonContent): string[] {
     ...content.practice.map(({ answer }) => answer),
     ...written.filter((line) => isLineToWrite(line)),
   ];
+}
+
+export function listStartsOverProblems({ content, inputs }: FootingParams): string[] {
+  const { picksWrongOptions, scene } = readStageRules(inputs);
+  const { lastWords = [], targetLanguage: language } = inputs;
+  const lines = listMadeLines(content);
+
+  const comesBack = lastWords.some((word) =>
+    lines.some((line) => usesWord({ language, line, word })),
+  );
+
+  return !picksWrongOptions || scene || lastWords.length === 0 || comesBack
+    ? []
+    : [
+        `The learner says nothing the last lesson taught (“${lastWords.join("”, “")}”). Fix: in \`conversation\`, have the other person say something they answer with one of these.`,
+      ];
 }
 
 /** A word in no line the learner makes is one they only looked at, and nothing brings it back. */

@@ -13,6 +13,8 @@ export type ChapterForms = {
   chapterLines?: readonly string[];
   chapterWording?: readonly ShownWording[];
   chapterWords?: readonly string[];
+  knownWords?: readonly string[];
+  lastWords?: readonly string[];
   theirLines?: readonly string[];
 };
 

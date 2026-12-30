@@ -2,7 +2,10 @@ import {
   type LanguageLessonActivities,
   type LanguageLessonContent,
 } from "@zoonk/ai/tasks/language/language-lesson";
+import { readStageRules } from "@zoonk/ai/tasks/language/language-lesson-stage";
 import { segmentWords } from "@zoonk/utils/string";
+import { listChatTurns } from "./lesson-chats";
+import { type FootingParams } from "./lesson-footing";
 import { type Template } from "./place-language-activities";
 import { scriptProblem } from "./romanization";
 
@@ -93,6 +96,26 @@ export function listLessonScriptProblems({
   return listScriptGroups(content).flatMap(
     (group) => scriptProblem({ language: targetLanguage, ...group }) ?? [],
   );
+}
+
+const KANJI = /\p{Script=Han}/u;
+
+export function listKanjiProblems({ content, inputs }: FootingParams): string[] {
+  const lines = [
+    ...content.words.map(({ word }) => word),
+    ...content.sentences.map(({ sentence }) => sentence),
+    ...(content.tip?.steps ?? []).map(({ sentence }) => sentence),
+    ...listChatTurns(content).flatMap(({ reply, them }) => [them.text, reply.sentence]),
+  ];
+
+  return readStageRules(inputs).kana
+    ? [...new Set(lines)]
+        .filter((line) => KANJI.test(line))
+        .map(
+          (line) =>
+            `“${line}” has kanji, and this learner is still learning kana. Fix: write it all in kana, in every field that has it.`,
+        )
+    : [];
 }
 
 /** The activities written for a published lesson that break its language's one stored script. */

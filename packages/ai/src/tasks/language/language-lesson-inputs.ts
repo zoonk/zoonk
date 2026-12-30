@@ -25,8 +25,8 @@ export type LanguageLessonInputs = {
   lessonTitle: string;
   lessonDescription: string;
   lessonCanDo?: string | null;
-  /** One of the chapters that open a beginner course. */
-  earlyChapter?: boolean;
+  /** How many chapters of its beginner course come before its own; null outside of one. */
+  chaptersBefore?: number | null;
   /** 1 to 5 for the lessons that open a beginner course; null for every other lesson. */
   firstLesson?: number | null;
   /**

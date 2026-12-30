@@ -169,8 +169,12 @@ function buildSentencesSchema(shape: LessonShape) {
   return z.array(sentence).min(1);
 }
 
+/** A model writes fields in order: the options first, so the sentence is written around them all. */
+const { answer, distractors, ...blank } = practiceSchema.shape;
+const advancedPracticeSchema = z.object({ answer, distractors, ...blank });
+
 function buildPracticeSchema(shape: LessonShape) {
-  const item = practiceSchema
+  const item = (shape.stage === "proficient" ? advancedPracticeSchema : practiceSchema)
     .required({ romanization: true })
     .extend(bothOptions)
     .omit({ ...unwrittenOptions(shape), ...(shape.romanizeLines ? {} : { romanization: true }) });

@@ -122,10 +122,12 @@ function pickBlankOptions({
   item: LanguageLessonContent["practice"][number];
   phrases: Texts;
 }): string[] {
-  const { length } = toTiles(item.answer);
+  const { length } = toBeginnerTiles(item.answer);
   const marks = content.tip?.steps.flatMap((step) => step.marks) ?? [];
   const answers = content.practice.map(({ answer }) => answer);
-  const pieces = length === 1 ? [...marks, ...phrases].flatMap((text) => toTiles(text)) : [];
+
+  const pieces =
+    length === 1 ? [...marks, ...phrases].flatMap((text) => toBeginnerTiles(text)) : [];
 
   const right = [
     ...content.sentences.map(({ sentence }) => sentence),
@@ -134,7 +136,7 @@ function pickBlankOptions({
 
   const candidates = [...answers, ...marks, ...phrases, ...pieces].filter(
     (text) =>
-      toTiles(text).length === length &&
+      toBeginnerTiles(text).length === length &&
       !right.some((line) => isSameText(line, fillBlankSentence(item.template, [text]))),
   );
 

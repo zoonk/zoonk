@@ -22,6 +22,7 @@ import {
   loadLanguageLessonInputs,
 } from "./_utils/language-lesson-inputs";
 import { buildLanguageLessonSteps, listLessonSentences } from "./_utils/language-lesson-steps";
+import { withOneSpelling } from "./_utils/one-spelling";
 import { withOneWording } from "./_utils/one-wording";
 import { withWrongOptions } from "./_utils/pick-wrong-options";
 import { readPhrase } from "./_utils/read-phrase";
@@ -87,7 +88,7 @@ function withSharedIds({
 }
 
 /** What the lesson's code checks and the options code picks read of its inputs. */
-export type WrittenLessonInputs = Pick<LanguageLessonInputs, "knownReadings"> & {
+export type WrittenLessonInputs = Pick<LanguageLessonInputs, "knownReadings" | "knownSpellings"> & {
   learnerLanguage: string;
   targetLanguage: string;
   writerInput: Pick<
@@ -95,8 +96,10 @@ export type WrittenLessonInputs = Pick<LanguageLessonInputs, "knownReadings"> & 
     | "chapterLines"
     | "chapterWording"
     | "chapterWords"
-    | "earlyChapter"
+    | "chaptersBefore"
     | "firstLesson"
+    | "knownWords"
+    | "lastWords"
     | "level"
     | "scene"
     | "theirLines"
@@ -130,7 +133,8 @@ function cleanAndPick({
   });
 
   const worded = withOneWording({ content: cleaned, place });
-  const picked = withWrongOptions({ content: worded, place });
+  const spelled = withOneSpelling({ content: worded, known: inputs.knownSpellings, place });
+  const picked = withWrongOptions({ content: spelled, place });
   return { ...picked, practice: picked.practice.filter((item) => item.distractors.length > 0) };
 }
 
