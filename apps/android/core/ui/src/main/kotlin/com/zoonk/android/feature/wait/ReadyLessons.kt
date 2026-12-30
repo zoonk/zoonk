@@ -60,6 +60,7 @@ import com.zoonk.android.feature.catalog.ReadyLessonsKey
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.ButtonIcon
+import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ListRowChevron
@@ -313,7 +314,7 @@ private fun ReadyLessonsSheet(
                             ->
                             it.lesson.id.toString()
                         }, contentType = { _, _ -> "lesson" }) { index, item ->
-                            Column(Modifier.padding(horizontal = SHEET_MARGIN - 8.dp)) {
+                            Column(Modifier.padding(horizontal = SHEET_MARGIN - LIST_ITEM_INSET)) {
                                 if (index > 0) ListDivider()
                                 ListRow(
                                     headline = { Text(item.course.title) },
