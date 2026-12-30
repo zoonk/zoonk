@@ -136,6 +136,7 @@
     "./brands/lesson-drafts/get-lesson-draft": "./src/brands/lesson-drafts/get-lesson-draft.ts",
     "./brands/lesson-drafts/list-page-lessons": "./src/brands/lesson-drafts/list-page-lessons.ts",
     "./brands/lesson-drafts/merge-draft": "./src/brands/lesson-drafts/merge-draft.ts",
+    "./brands/lesson-drafts/publish-lesson-draft": "./src/brands/lesson-drafts/publish-lesson-draft.ts",
     "./brands/lesson-drafts/save-lesson-draft": "./src/brands/lesson-drafts/save-lesson-draft.ts",
     "./brands/lesson-drafts/start-lesson-draft": "./src/brands/lesson-drafts/start-lesson-draft.ts",
     "./brands/lesson-drafts/to-playable": "./src/brands/lesson-drafts/to-playable.ts",

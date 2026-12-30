@@ -2,6 +2,7 @@ import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { type Filter, type TransactionClient, db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { type AttachedCopies } from "../../brands/attachments/_utils/attached-copies";
+import { clearPublishedDraft } from "../../brands/lesson-drafts/_utils/draft-request-key";
 import { type StoredChange, contentFixChangesSchema } from "../contract";
 import { findStoredHandler } from "../handlers/registry";
 import {
@@ -318,6 +319,7 @@ export async function applyFixesTogether({
           applied.push(written);
         }
 
+        await clearPublishedDraft(tx, fixIds);
         return fixes && applied;
       },
       { timeoutMs: TOGETHER_TIMEOUT_MS },

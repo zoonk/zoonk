@@ -5,7 +5,7 @@ import { MAX_STEP_ID_LENGTH } from "../../library/steps/contract/content-schemas
 import { pictureAreaSchema } from "../../library/steps/contract/product-screen-schemas";
 
 /** Read at a glance, under its picture. */
-export const MAX_LINE = 140;
+export const MAX_LINE = 120;
 export const MAX_LESSON_TITLE = 70;
 export const MAX_BUTTON_WORDS = 30;
 export const MAX_ADDRESS = 2000;
@@ -15,6 +15,9 @@ export const MAX_ALT = 160;
 export const MAX_BARS = 6;
 export const MAX_GUESSES = 4;
 export const MAX_OTHER_WAYS = 3;
+
+/** How many screens people take before they start leaving. */
+export const GOOD_LENGTH: Readonly<Record<AcademyCourseKind, number>> = { howTo: 6, why: 8 };
 
 /** Far past any lesson's, so typing is never refused; `findDraftProblems` says what's too long. */
 const MOST_TEXT = 2000;

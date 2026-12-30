@@ -154,6 +154,11 @@ export function PictureScreen({
       {refused && (
         <PictureProblemNote onAgain={() => pictures.sendAgain(screen.id)} problem={refused} />
       )}
+      {framing && picture.clip && (
+        <p className="text-muted-foreground text-sm">
+          {t("The rest of a clip can still be found. Film without what nobody should see.")}
+        </p>
+      )}
       <div className="flex gap-2">
         <Tools framing={framing} onChange={onChange} onFraming={setFraming} screen={screen} />
       </div>

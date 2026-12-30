@@ -10,6 +10,7 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { AddMenu } from "./add-menu";
 import { ClipDrawer } from "./clip-drawer";
 import { EndScreen } from "./end-screen";
+import { LengthNote } from "./length-note";
 import { END, LessonStrip } from "./lesson-strip";
 import { MakerBar } from "./maker-bar";
 import { type AddedKind, newScreen, placeScreens } from "./new-screen";
@@ -277,9 +278,12 @@ function Maker({ onTry, started, ...props }: MakerProps & { started: KeptDraft }
       <fieldset className="contents" disabled={!canEdit || publishing}>
         {screens.length > 0 && <Strip maker={maker} />}
         {tell("screens") && <FieldError>{tell("screens")}</FieldError>}
+        <LengthNote kind={draft.kind} screens={screens.length} />
         {screens.length === 0 && (
           <PicturePlace multiple onFiles={takeHere} title={t("Add photos, screenshots or clips")}>
-            {t("One for each step, in order")}
+            {draft.kind === "howTo"
+              ? t("Skip the obvious taps. Show what people wouldn’t guess.")
+              : t("In the order you’d tell it")}
           </PicturePlace>
         )}
         <CurrentScreen

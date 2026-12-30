@@ -11,6 +11,7 @@ export async function findDraft(
   id: string;
   lessonId: string | null;
   live: LessonDraft | null;
+  updatedAt: Date;
 } | null> {
   const row = await client.query.brandLessonDrafts.findFirst({
     where: { OR: [{ id }, { lessonId: id }], organizationId },
@@ -22,6 +23,7 @@ export async function findDraft(
         id: row.id,
         lessonId: row.lessonId,
         live: row.live === null ? null : lessonDraftSchema.parse(row.live),
+        updatedAt: row.updatedAt,
       }
     : null;
 }
