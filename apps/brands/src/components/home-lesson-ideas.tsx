@@ -125,7 +125,7 @@ export function NumbersIdea() {
               message: "A lesson’s pictures in a row, with how many people got to each.",
             })}
             at={[0, 40, 330, -4]}
-            cut={600}
+            cut={515}
             name="numbers"
             phone={[14, 20, 216, -4]}
           />

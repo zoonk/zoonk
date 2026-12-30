@@ -20,7 +20,7 @@ export function PicturesIdea() {
       lead={t({
         description: "Under “Five pictures make a lesson.”",
         message:
-          "Add your photos or screenshots. Put a ring on what to press and write one line under each.",
+          "Add your photos or screenshots, put a ring on what to press and write one line under each. Then print its code on your box, your counter or your receipts.",
       })}
       scene={
         <Scene height={780} phone={590}>
@@ -30,10 +30,20 @@ export function PicturesIdea() {
               message:
                 "Making a lesson: its five pictures in a row, one of them large with a ring being placed on it, and the line under it.",
             })}
-            at={[110, 40, 370, 3]}
-            cut={680}
+            at={[0, 40, 350, -4]}
+            cut={625}
             name="maker"
-            phone={[62, 20, 266, 3]}
+            phone={[14, 20, 250, -4]}
+          />
+          <Piece
+            alt={t({
+              description: "Describes a picture for people who can't see it.",
+              message: "The lesson on the company’s page: a code to scan and its address.",
+            })}
+            at={[330, 330, 290, 5]}
+            layer={3}
+            name="published"
+            phone={[196, 330, 184, 5]}
           />
         </Scene>
       }
@@ -95,13 +105,13 @@ export function FilmIdea() {
       headline={t.rich({
         description:
           "On the companies' site, the third way to make a lesson: record a video of the task a single time. <em> marks the part on its own line.",
-        message: "Or film it once. <em>We find the steps.</em>",
+        message: "Or film it once. <em>Get the steps.</em>",
         values: { em },
       })}
       lead={t({
-        description: "Under “Or film it once. We find the steps.”",
+        description: "Under “Or film it once. Get the steps.”",
         message:
-          "Do the task on camera, start to finish. Your video becomes pictures with a line under each, and you check them before anyone sees them.",
+          "Do the task on camera, start to finish. You get a picture and a line for each step, ready to check. The video never leaves your device: AI sees only pictures from it.",
       })}
       scene={
         <Scene height={760} phone={610}>

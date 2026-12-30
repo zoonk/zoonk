@@ -172,6 +172,38 @@ export function useSourCupLesson(): CompanyLessonStory {
   };
 }
 
+const GLASS = { height: 0.82, width: 0.42, x: 0.36, y: 0.1 };
+const ICE = { height: 0.3, width: 0.3, x: 0.41, y: 0.12 };
+const BAG = { height: 0.7, width: 0.3, x: 0.345, y: 0.16 };
+
+/** The roastery's iced coffee, as its video became a lesson. */
+export function useIcedCoffeeLesson(): CompanyLessonStory {
+  const t = useExtracted("brandDemo");
+  const title = t("Iced coffee that isn’t watery");
+  const glass = photo("iced-coffee");
+  const shown = { alt: title, kind: "picture" as const };
+
+  return {
+    screens: [
+      { ...shown, picture: glass, text: t("What you’ll have: cold coffee that stays **strong**.") },
+      {
+        ...shown,
+        frame: ICE,
+        picture: glass,
+        text: t("Use cubes of **frozen coffee**. They melt into more coffee."),
+      },
+      {
+        ...shown,
+        picture: photo("coffee-bag"),
+        ring: BAG,
+        text: t("Take twice the **beans** you use for a hot cup."),
+      },
+      { ...shown, frame: GLASS, picture: glass, text: t("Add milk last.") },
+    ],
+    title,
+  };
+}
+
 const CLIP = { height: 0.27, width: 0.1, x: 0.465, y: 0.14 };
 
 export function useFreshBagLesson(): CompanyLessonStory {

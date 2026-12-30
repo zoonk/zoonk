@@ -18,6 +18,7 @@ export const PIECES = {
   newSpot: "brand-new-spot",
   numbers: "brand-numbers",
   products: "brand-products",
+  published: "brand-published",
   questions: "brand-questions",
   reminders: "brand-reminders",
   roastery: "brand-roastery",
@@ -36,6 +37,7 @@ export const ENDS_WITH_ITS_WORDS: ReadonlySet<string> = new Set([
   "askAI",
   "job",
   "products",
+  "published",
   "team",
 ]);
 

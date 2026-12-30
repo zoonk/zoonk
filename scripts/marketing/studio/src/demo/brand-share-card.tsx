@@ -1,16 +1,17 @@
+import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { SiteLogo } from "@zoonk/ui/components/site-logo";
 import { useExtracted } from "next-intl";
-import { type ReactNode } from "react";
-import { FreshBagLesson, RemindersLesson } from "./brand-lessons";
 
-function Phone({ children, className }: { children: ReactNode; className: string }) {
+/** A lesson as a phone draws it, which a page this wide wouldn't. */
+function Phone({ className, screen }: { className: string; screen: string }) {
   return (
-    <div
-      className={`absolute h-[780px] w-[360px] overflow-hidden rounded-[32px] shadow-2xl ${className}`}
-    >
-      {children}
-    </div>
+    // oxlint-disable-next-line react/iframe-missing-sandbox -- One of the studio's own pages.
+    <iframe
+      className={`absolute h-[780px] w-[360px] rounded-[32px] shadow-2xl ${className}`}
+      src={`/${useAppLocale()}/demo/${screen}`}
+      title={screen}
+    />
   );
 }
 
@@ -37,12 +38,8 @@ export function BrandShareCard() {
             values: { em },
           })}
         </Headline>
-        <Phone className="top-20 right-68 -rotate-6">
-          <FreshBagLesson />
-        </Phone>
-        <Phone className="top-40 -right-24 rotate-6">
-          <RemindersLesson />
-        </Phone>
+        <Phone className="top-20 right-76 -rotate-6" screen="brand-fresh-bag" />
+        <Phone className="top-10 -right-3 rotate-4" screen="brand-reminders" />
       </Field>
     </div>
   );

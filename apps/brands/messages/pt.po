@@ -30,10 +30,10 @@ msgctxt "oJOH6b"
 msgid "Zoonk for Brands: short lessons that show your product working"
 msgstr ""
 
-#. Under “Show your product working.” A “page” is the company's own page of lessons. They are made of the company's photos and screenshots.
+#. Under “Show your product working.” The lessons are on the company's own page and made of its photos and screenshots.
 #: src/app/[lang]/page.tsx
-msgctxt "IAFqcD"
-msgid "A page of short lessons made of your own pictures. People see why it’s worth it, then how to use it."
+msgctxt "Xa2nSb"
+msgid "Short lessons made of your own pictures. People see why it’s worth it and how to use it."
 msgstr ""
 
 #. The companies' site's headline: what a company gets to do, show its product doing its job. <em> marks the part on its own line.
@@ -259,14 +259,20 @@ msgstr ""
 
 #. Under “Five pictures make a lesson.”
 #: src/components/home-making-ideas.tsx
-msgctxt "CE2xAP"
-msgid "Add your photos or screenshots. Put a ring on what to press and write one line under each."
+msgctxt "fwClHM"
+msgid "Add your photos or screenshots, put a ring on what to press and write one line under each. Then print its code on your box, your counter or your receipts."
 msgstr ""
 
 #. Describes a picture for people who can't see it.
 #: src/components/home-making-ideas.tsx
 msgctxt "syXsVt"
 msgid "Making a lesson: its five pictures in a row, one of them large with a ring being placed on it, and the line under it."
+msgstr ""
+
+#. Describes a picture for people who can't see it.
+#: src/components/home-making-ideas.tsx
+msgctxt "cNOlkX"
+msgid "The lesson on the company’s page: a code to scan and its address."
 msgstr ""
 
 #. On the companies' site, after making a lesson by hand: the AI a company already uses can make it. “Ask” is asking it to do that, never asking it a question. <em> marks the part on its own line.
@@ -295,14 +301,14 @@ msgstr "Como conectar sua IA"
 
 #. On the companies' site, the third way to make a lesson: record a video of the task a single time. <em> marks the part on its own line.
 #: src/components/home-making-ideas.tsx
-msgctxt "olN6fa"
-msgid "Or film it <em>once.</em>"
+msgctxt "eD2qV2"
+msgid "Or film it once. <em>Get the steps.</em>"
 msgstr ""
 
-#. Under “Or film it once.”
+#. Under “Or film it once. Get the steps.”
 #: src/components/home-making-ideas.tsx
-msgctxt "zqbMeG"
-msgid "Do the task on camera, start to finish. We cut your video into steps and write a line for each. You check them before anyone else sees them."
+msgctxt "fN4fiG"
+msgid "Do the task on camera, start to finish. You get a picture and a line for each step, ready to check. The video never leaves your device: AI sees only pictures from it."
 msgstr ""
 
 #. Describes a picture for people who can't see it.
@@ -457,8 +463,8 @@ msgstr ""
 
 #. On the prices card: whoever learns on a company's page never pays and needs no account.
 #: src/components/prices.tsx
-msgctxt "MGVoUU"
-msgid "Nothing to pay or sign up for on your page"
+msgctxt "bUELC7"
+msgid "People pay nothing and need no account"
 msgstr ""
 
 #. On the prices card, what a company sees about each of its lessons: how many people opened it, got to each screen and went on to its product.

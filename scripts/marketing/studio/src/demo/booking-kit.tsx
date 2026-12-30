@@ -4,7 +4,7 @@ import { type CSSProperties, type ReactNode } from "react";
 import { type ProductPictureFile, drawScreen } from "./product-drawing";
 
 export const INK = "#1d1633";
-export const MUTED = "#756e8c";
+const MUTED = "#756e8c";
 export const ACCENT = "#5b3fd1";
 export const TINT = "#ece8ff";
 export const LINE = "#e6e1f5";

@@ -373,6 +373,7 @@ msgid "Home"
 msgstr "Home"
 
 #: src/demo/brand-frame.tsx
+#: src/demo/brand-maker.tsx
 #: src/demo/brand-profile.tsx
 msgctxt "brandDemo.iqLF8D"
 msgid "Lessons"
@@ -394,7 +395,18 @@ msgctxt "brandDemo.xmcVZ0"
 msgid "Search"
 msgstr "Search"
 
+#: src/demo/brand-maker.tsx
+msgctxt "brandDemo.gOpVNW"
+msgid "It’s on your page"
+msgstr "It’s on your page"
+
+#: src/demo/brand-maker.tsx
+msgctxt "brandDemo.DoAgAN"
+msgid "Scan to open the lesson"
+msgstr "Scan to open the lesson"
+
 #: src/demo/brand-pages.tsx
+#: src/demo/company-lessons.ts
 msgctxt "brandDemo.IwG5N0"
 msgid "Iced coffee that isn’t watery"
 msgstr "Iced coffee that isn’t watery"
@@ -736,6 +748,26 @@ msgstr "See this week’s beans"
 msgctxt "brandDemo.J6W9pE"
 msgid "Try it with tomorrow’s first cup."
 msgstr "Try it with tomorrow’s first cup."
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.qrx-3w"
+msgid "What you’ll have: cold coffee that stays **strong**."
+msgstr "What you’ll have: cold coffee that stays **strong**."
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.OSUhh9"
+msgid "Use cubes of **frozen coffee**. They melt into more coffee."
+msgstr "Use cubes of **frozen coffee**. They melt into more coffee."
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.JbRwaw"
+msgid "Take twice the **beans** you use for a hot cup."
+msgstr "Take twice the **beans** you use for a hot cup."
+
+#: src/demo/company-lessons.ts
+msgctxt "brandDemo.dYEpgH"
+msgid "Add milk last."
+msgstr "Add milk last."
 
 #: src/demo/company-lessons.ts
 msgctxt "brandDemo.XIIks-"
