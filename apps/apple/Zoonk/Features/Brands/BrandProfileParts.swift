@@ -113,15 +113,28 @@ struct ProfileActions: ToolbarContent {
   }
 }
 
+/// A fact under a name, its icon as large as the social networks' beside it.
+struct ProfileFact<Words: View>: View {
+  let icon: Image
+  @ViewBuilder let words: Words
+  @ScaledMetric(relativeTo: .body) private var side = 16.0
+
+  var body: some View {
+    HStack(spacing: 6) {
+      icon.resizable().scaledToFit().frame(width: side, height: side).accessibilityHidden(true)
+      words
+    }
+  }
+}
+
 struct ProfileWebsite: View {
   let url: URL
   var body: some View {
     Link(destination: url) {
-      HStack(spacing: 6) {
-        Image(systemName: "globe").accessibilityHidden(true)
+      ProfileFact(icon: Image(systemName: "globe")) {
         Text(verbatim: (url.host() ?? url.absoluteString).replacing(#/^www\./#, with: ""))
       }
-      .typeStyle(.meta).frame(minHeight: minimumRowHeight)
+      .typeStyle(.body).frame(minHeight: minimumRowHeight)
     }
   }
 }
@@ -138,7 +151,7 @@ struct SocialLinks: View {
             Image("Brands/\(name.lowercased())").resizable().scaledToFit()
               .accessibilityLabel(Text(verbatim: name))
           } else {
-            Image(systemName: "globe").accessibilityLabel(
+            Image(systemName: "globe").resizable().scaledToFit().accessibilityLabel(
               Text(verbatim: url.host() ?? url.absoluteString))
           }
         }

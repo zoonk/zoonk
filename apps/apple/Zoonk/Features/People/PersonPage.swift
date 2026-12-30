@@ -86,10 +86,8 @@ struct PersonHeader: View {
       }.typeStyle(.reading)
       FlowLayout(spacing: 12, rowSpacing: 6) {
         if let own, own.state != ._public {
-          Label {
+          ProfileFact(icon: Image(systemName: "lock")) {
             Text("Only you see this", tableName: "People", comment: "The page is private.")
-          } icon: {
-            Image(systemName: "lock")
           }
         }
         if let place { Text(verbatim: place) }
@@ -101,10 +99,8 @@ struct PersonHeader: View {
         }
         if let site, let url = URL(string: site.url) {
           Link(destination: url) {
-            Label {
+            ProfileFact(icon: Image(systemName: "globe")) {
               Text(verbatim: site.label)
-            } icon: {
-              Image(systemName: "globe")
             }.contentShape(.rect.inset(by: -10))
           }
         }
@@ -112,15 +108,11 @@ struct PersonHeader: View {
           links: links.filter { $0.webAddress != site?.url.webAddress }
             .compactMap(URL.init(string:)), inline: true)
         if let addresses = own?.addresses {
-          Label {
-            Text(verbatim: addresses.page.label)
-          } icon: {
-            Image(systemName: "at")
-          }
+          ProfileFact(icon: Image(.zoonkMark)) { Text(verbatim: addresses.page.label) }
           Button {
             router.open(.ownDomain)
           } label: {
-            Label {
+            ProfileFact(icon: Image(systemName: "globe")) {
               FlowLayout(spacing: 8, rowSpacing: 4) {
                 if let site = addresses.site?.value1 {
                   Text(verbatim: site.label)
@@ -136,8 +128,6 @@ struct PersonHeader: View {
                   ).typeStyle(.meta)
                 }
               }
-            } icon: {
-              Image(systemName: "globe")
             }.contentShape(.rect.inset(by: -10))
           }.buttonStyle(.plain)
         }
@@ -190,13 +180,19 @@ protocol ExperienceRole {
 extension PeopleSchema.OwnRole: ExperienceRole {}
 extension PeopleSchema.ProfileRole: ExperienceRole {}
 
+/// One job or course: its title, then where it was, with its years at the end. One's own opens as a
+/// whole to change it; on somebody else's page the place opens its own.
 struct PersonRole: View {
+  @Environment(AppRouter.self) private var router
+
   init(
-    _ role: some ExperienceRole, start: Int?, end: Int?, shown: Bool? = nil,
-    open: @escaping (String?) -> Void
+    _ role: some ExperienceRole, at place: String, brand: PeopleSchema.ProfileBrand?, start: Int?,
+    end: Int?, shown: Bool? = nil, open: @escaping (String?) -> Void
   ) {
     title = role.title
     line = role.line
+    self.place = place
+    self.brand = brand
     self.start = start
     self.end = end
     current = role.isCurrent
@@ -209,6 +205,8 @@ struct PersonRole: View {
 
   let title: String
   let line: String?
+  let place: String
+  let brand: PeopleSchema.ProfileBrand?
   let start: Int?
   let end: Int?
   let current: Bool
@@ -230,34 +228,56 @@ struct PersonRole: View {
         summary
       }
       if !pictures.isEmpty {
-        HorizontalScroll {
-          HStack(spacing: 8) {
-            ForEach(pictures, id: \.id) { picture in
+        HStack(spacing: 8) {
+          ForEach(0..<3, id: \.self) { index in
+            if pictures.indices.contains(index) {
               Button {
-                open(picture.id)
+                open(pictures[index].id)
               } label: {
-                ProjectImage(url: picture.imageUrl).frame(width: 96, height: 64)
-              }.buttonStyle(.plain).accessibilityLabel(Text(verbatim: picture.title))
+                ProjectImage(url: pictures[index].imageUrl).aspectRatio(3 / 2, contentMode: .fit)
+              }.buttonStyle(.plain).accessibilityLabel(Text(verbatim: pictures[index].title))
+            } else {
+              Color.clear.aspectRatio(3 / 2, contentMode: .fit)
             }
           }
         }
       }
-    }
+    }.listRowSeparator(.hidden)
   }
 
   private var summary: some View {
-    VStack(alignment: .leading, spacing: 6) {
-      AccessibilityStack(spacing: 8) {
-        HStack(spacing: 6) {
-          Text(verbatim: title).typeStyle(.reading.weight(.semibold))
-          if confirmed { VerifiedMark() }
-          if !shown { HiddenOnPage() }
+    VStack(alignment: .leading, spacing: 2) {
+      HStack(spacing: 6) {
+        Text(verbatim: title).typeStyle(.reading.weight(.medium))
+        if confirmed { VerifiedMark() }
+        if !shown { HiddenOnPage() }
+      }
+      AccessibilityStack(alignment: .top, spacing: 12, stackedSpacing: 2) {
+        if let brand, !editable {
+          Button {
+            router.open(.brand(slug: brand.slug))
+          } label: {
+            placeName.contentShape(.rect.inset(by: -12))
+          }.buttonStyle(.plain)
+        } else {
+          placeName
         }
         Spacer(minLength: 0)
-        years.typeStyle(.data).foregroundStyle(.mutedForeground)
+        years.typeStyle(.body.monospacedDigit()).fixedSize()
+      }.foregroundStyle(.mutedForeground)
+      if let line { Text(verbatim: line).foregroundStyle(.mutedForeground).padding(.top, 6) }
+    }.typeStyle(.body).frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
+  }
+
+  private var placeName: some View {
+    HStack(alignment: .top, spacing: 8) {
+      if let brand {
+        CompanyMark(brand.mark, size: 20)
+      } else {
+        CompanyMark(place: place, size: 20)
       }
-      if let line { Text(verbatim: line).typeStyle(.body).foregroundStyle(.mutedForeground) }
-    }.frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
+      Text(verbatim: place)
+    }
   }
 
   @ViewBuilder private var years: some View {
@@ -291,44 +311,6 @@ struct EducationTitle: View {
 
   var body: some View {
     SectionTitle(Self.name, role: .section).rowInsets(.top, 24).listRowSeparator(.hidden)
-  }
-}
-
-struct PlaceRows<Content: View>: View {
-  @Environment(AppRouter.self) private var router
-  let name: String
-  let brand: PeopleSchema.ProfileBrand?
-  let school: Bool
-  @ViewBuilder let content: Content
-  var body: some View {
-    HStack(alignment: .top, spacing: 16) {
-      if let brand {
-        Button {
-          router.open(.brand(slug: brand.slug))
-        } label: {
-          CompanyMark(brand.mark, size: 48)
-        }
-        .buttonStyle(.plain).accessibilityLabel(Text(verbatim: brand.name))
-      } else {
-        Image(systemName: school ? "graduationcap" : "briefcase").frame(width: 48, height: 48)
-          .background(.muted, in: RoundedRectangle(cornerRadius: Radius.lg)).accessibilityHidden(
-            true)
-      }
-      VStack(alignment: .leading, spacing: 4) {
-        if let brand {
-          Button {
-            router.open(.brand(slug: brand.slug))
-          } label: {
-            Text(verbatim: brand.name).typeStyle(.body.weight(.medium)).foregroundStyle(
-              .mutedForeground)
-          }
-          .buttonStyle(.plain)
-        } else {
-          Text(verbatim: name).typeStyle(.body.weight(.medium)).foregroundStyle(.mutedForeground)
-        }
-        content
-      }.frame(maxWidth: .infinity, alignment: .leading)
-    }.listRowSeparator(.hidden)
   }
 }
 

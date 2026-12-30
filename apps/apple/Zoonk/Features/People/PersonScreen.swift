@@ -152,12 +152,12 @@ private struct VisitorPage: View {
 
   private func places(_ places: [PeopleSchema.ProfilePlace]) -> some View {
     ForEach(places, id: \.roles.first?.id) { place in
-      PlaceRows(name: place.name, brand: place.brand?.value1, school: place.kind == .school) {
-        ForEach(place.roles, id: \.id) { role in
-          PersonRole(role, start: role.started?.value1.year, end: role.ended?.value1.year) {
-            picture in
-            if let picture { router.open(.personProject(.init(name: name, id: picture))) }
-          }
+      ForEach(place.roles, id: \.id) { role in
+        PersonRole(
+          role, at: place.name, brand: place.brand?.value1, start: role.started?.value1.year,
+          end: role.ended?.value1.year
+        ) { picture in
+          if let picture { router.open(.personProject(.init(name: name, id: picture))) }
         }
       }
     }
