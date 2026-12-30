@@ -259,7 +259,7 @@ private fun VerifiedName(name: String) {
             mapOf(
                 CHECK to
                     InlineTextContent(Placeholder(CHECK_EM, CHECK_EM, PlaceholderVerticalAlign.TextCenter)) {
-                        VerifiedMark(Modifier.fillMaxSize())
+                        VerifiedIcon(Modifier.fillMaxSize())
                     },
             ),
         modifier = Modifier.pageTitle(),
@@ -337,7 +337,10 @@ fun MenuItem(
 
 /** The blue check after the name of a company that proved its website and subscribes, or of a person who subscribes. */
 @Composable
-fun VerifiedMark(modifier: Modifier = Modifier.size(companyMarkSize(18.dp))) {
+fun VerifiedMark() = VerifiedIcon(Modifier.size(companyMarkSize(18.dp)))
+
+@Composable
+private fun VerifiedIcon(modifier: Modifier = Modifier) {
     Icon(
         painterResource(R.drawable.ic_verified_filled),
         contentDescription = stringResource(R.string.brands_verified),
