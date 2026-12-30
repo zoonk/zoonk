@@ -38,6 +38,8 @@ import com.zoonk.android.feature.story.StoryEnd
 import com.zoonk.android.feature.subscription.LogInAction
 import com.zoonk.android.feature.wait.PlayLessonNow
 import com.zoonk.android.feature.wait.TryLessons
+import com.zoonk.android.feature.wait.pressGuard
+import com.zoonk.android.feature.wait.rememberPressGuard
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
@@ -217,6 +219,9 @@ internal fun UpNextScreen(
                     (it.status == StopStatus.Todo || it.status == StopStatus.Active)
             }
 
+        // A disabled Start takes no press, so only another button in its place can have one on its way.
+        val startGuard = rememberPressGuard(lessons != null || alternative != null, arrives = true)
+
         LaunchedEffect(stop.key, waiting || failed) {
             if (stop.kind != StopKind.Lesson) return@LaunchedEffect
             if (waiting || failed) viewModel.waitForLesson(stop.key) else viewModel.lessonWritten(stop.key)
@@ -239,7 +244,7 @@ internal fun UpNextScreen(
             modifier = Modifier.onFocusChanged { screenFocused = it.hasFocus },
             title = { story?.let { StoryDots(it) } },
             actions = { if (stop.canSkip) TaskBlockMenu(skip, stop = stop) },
-            // A wait with no step of its own keeps Start in its place, disabled, so nothing moves when the stop is ready.
+            // A wait with no step of its own and no lesson to play keeps Start in its place, disabled, so nothing moves when the stop is ready.
             bottomBar = {
                 TaskActionBar {
                     if (viewModel.failed) {
@@ -256,26 +261,31 @@ internal fun UpNextScreen(
                         }
                         if (failed && stop.canSkip) {
                             OutlinedButton(
-                                onClick = { skips.skip(stop.ref(goalId), stop.kind, StopSkipSurface.NextStop) },
+                                onClick = startGuard.guarded { skips.skip(stop.ref(goalId), stop.kind, StopSkipSurface.NextStop) },
+                                modifier = Modifier.pressGuard(startGuard),
                                 enabled = !busy,
                             ) {
                                 Text(stringResource(R.string.learn_skip))
                             }
                         }
                         if (limit == null && alternative == null && !ready && !failed) {
-                            Button(
-                                onClick = {},
-                                modifier = main,
-                                enabled = false,
-                            ) { Text(stringResource(R.string.session_next_start)) }
+                            if (lessons != null) {
+                                PlayLessonNow(lessons, main)
+                            } else {
+                                Button(
+                                    onClick = {},
+                                    modifier = main,
+                                    enabled = false,
+                                ) { Text(stringResource(R.string.session_next_start)) }
+                            }
                         }
                         if (ready || failed) {
                             LaunchedEffect(written) { if (written && !screenFocused) moveFocus(startFocus) }
                             val open = { start(stop) }
                             Button(
                                 busy = viewModel.starting == stop.key,
-                                onClick = open,
-                                modifier = main.focusMoveTarget(startFocus),
+                                onClick = startGuard.guarded(open),
+                                modifier = main.focusMoveTarget(startFocus).pressGuard(startGuard),
                                 enabled = !busy,
                             ) {
                                 val label =
@@ -405,7 +415,6 @@ internal fun UpNextScreen(
                                 )
                             }
                         }
-                        lessons?.takeUnless { ready }?.let { PlayLessonNow(it, Modifier.padding(top = 24.dp).fillMaxWidth()) }
                         if (ready && extra != null) {
                             Column(Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { extra() }
                         }

@@ -17,6 +17,7 @@ import { useExtracted } from "next-intl";
 import { createOnDemandContent } from "../_components/on-demand-content";
 import { SheetHeader } from "../_components/sheet-header";
 import { SURFACE_CLASS } from "../_components/surface";
+import { TASK_MAIN_ACTION_CLASS } from "../_components/task-action-class";
 import { useReadyLessons } from "./ready-lessons-context";
 
 const lessonList = createOnDemand(() => import("./ready-lesson-list"));
@@ -114,13 +115,13 @@ export function TryLessonRow({ className }: { className?: string }) {
 }
 
 /** A wait's one way out: a lesson that's ready, played while the learner's own is written. */
-export function PlayLessonNowButton({ className }: { className?: string }) {
+export function PlayLessonNowButton() {
   const t = useExtracted();
 
   return (
     <ReadyLessonsSheet>
       <Button
-        className={cn("w-full lg:w-auto", className)}
+        className={TASK_MAIN_ACTION_CLASS}
         icon={<PlayIcon aria-hidden="true" />}
         size="xl"
         variant="outline"
