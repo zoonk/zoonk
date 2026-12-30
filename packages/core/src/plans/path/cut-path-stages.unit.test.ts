@@ -293,6 +293,29 @@ describe(cutPathStages, () => {
     expect(sizes(outlined).slice(3)).toStrictEqual([4, 4]);
   });
 
+  it("splits a started group's place that turns out to hold two units, and closes it where it did", () => {
+    const start = chapter("start", 6);
+    const path = cut([...start, topic("t", 4)], [], LANGUAGE);
+
+    const [first, second] = ["u", "v"].map((id) =>
+      chapter(id, 2).map((lesson) => ({ ...lesson, skillId: "t" })),
+    );
+
+    const units = [...(first ?? []), ...(second ?? [])];
+    const outlined = cut([...start, ...units], save(path, "start:0:0"), LANGUAGE);
+
+    expect(ids(path)).toStrictEqual([1, 2, 3]);
+    expect(ids(outlined)).toStrictEqual([1, 2, 3, 4]);
+    expect(outlined.stages.slice(2).map(({ items }) => items)).toStrictEqual([first, second]);
+
+    expect(outlined.stages.map(({ closer }) => closer?.chapterId)).toStrictEqual([
+      undefined,
+      undefined,
+      undefined,
+      "v",
+    ]);
+  });
+
   it.each([
     ["after it", [...chapter("a", 6), ...chapter("x", 4), ...chapter("z", 12)]],
     ["before it", [...chapter("z", 10), ...chapter("a", 6), ...chapter("x", 4)]],
