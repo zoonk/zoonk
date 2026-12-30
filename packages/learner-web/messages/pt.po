@@ -891,7 +891,7 @@ msgstr "O Pegadinha"
 #: src/session/session-page.tsx
 msgctxt "learnPage"
 msgid "Learn"
-msgstr ""
+msgstr "Aprender"
 
 #: src/company/course-card.tsx
 #: src/company/job-sections.tsx
@@ -1451,7 +1451,7 @@ msgstr "Esta página não existe"
 #: src/plan/subject-page.tsx
 msgctxt "1dhGuO"
 msgid "All stages"
-msgstr ""
+msgstr "Todas as fases"
 
 #: src/components/learn/upload-request-client.tsx
 msgctxt "Hv1OVQ"
@@ -3065,12 +3065,12 @@ msgstr "O que você vai estudar até alcançar seu objetivo e o que ele abrange.
 #: src/practice/practice-page.tsx
 msgctxt "practicePage"
 msgid "Practice"
-msgstr ""
+msgstr "Prática"
 
 #: src/practice/practice-page.tsx
 msgctxt "eELVuB"
 msgid "Your mistakes, past lessons and mind maps, to go back to anytime."
-msgstr ""
+msgstr "Seus erros, aulas anteriores e mapas mentais para consultar quando quiser."
 
 #. Read by screen readers for the blue check after a company's name: Zoonk checked that the page is the company's own.
 #: src/profile/verified-mark.tsx

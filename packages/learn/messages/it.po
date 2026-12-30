@@ -244,7 +244,7 @@ msgstr "Non hai ancora abbastanza lezioni gratuite per questa mappa"
 #: src/_components/cover.tsx
 msgctxt "dYp90P"
 msgid "Lesson progress"
-msgstr ""
+msgstr "Avanzamento della lezione"
 
 #: src/_components/coverage-bar.tsx
 msgctxt "kP0umu"
@@ -519,13 +519,13 @@ msgstr "Qui non è disponibile"
 #: src/_components/goal-percent.tsx
 msgctxt "cicA6O"
 msgid "{level} {percent}"
-msgstr ""
+msgstr "{level} {percent}"
 
 #. Read aloud for how much of a language plan's level is done, such as “27% of A1 done”.
 #: src/_components/goal-percent.tsx
 msgctxt "Y4K8QI"
 msgid "{percent} of {level} done"
-msgstr ""
+msgstr "{percent} di {level} completato"
 
 #. How much of the plan is done. {percent} is like "3%".
 #: src/_components/goal-percent.tsx
@@ -1043,31 +1043,31 @@ msgstr ", da studiare di nuovo"
 #: src/_components/road-marks.tsx
 msgctxt "ZgQRBW"
 msgid "The Trickster, after Stage {number, number}"
-msgstr ""
+msgstr "Il Briccone, dopo la fase {number, number}"
 
 #. Read aloud for a call's mark on the line of a plan's numbered stages: the spoken conversation that comes after that stage.
 #: src/_components/road-marks.tsx
 msgctxt "X-GQaA"
 msgid "Call, after Stage {number, number}"
-msgstr ""
+msgstr "Conversazione, dopo la fase {number, number}"
 
 #. Read aloud for a finished stage on the line of a plan's numbered stages.
 #: src/_components/road-marks.tsx
 msgctxt "NbgomZ"
 msgid "Stage {number, number}, {title}, done"
-msgstr ""
+msgstr "Fase {number, number}, {title}, completata"
 
 #. Read aloud for the stage the learner is in, on the line of a plan's numbered stages.
 #: src/_components/road-marks.tsx
 msgctxt "QVhEwS"
 msgid "Stage {number, number}, {title}, you are here"
-msgstr ""
+msgstr "Fase {number, number}, {title}, sei qui"
 
 #. Read aloud for a stage still ahead on the line of a plan's numbered stages.
 #: src/_components/road-marks.tsx
 msgctxt "PGkxOB"
 msgid "Stage {number, number}, {title}"
-msgstr ""
+msgstr "Fase {number, number}, {title}"
 
 #: src/_components/road.tsx
 #: src/_components/week-days-row.tsx
@@ -1079,7 +1079,7 @@ msgstr "{count, plural, one {# giorno} many {# giorni} other {# giorni}}"
 #: src/stages/stage-list.tsx
 msgctxt "uO5xca"
 msgid "Stages"
-msgstr ""
+msgstr "Fasi"
 
 #: src/_components/save-error.tsx
 #: src/feedback/feedback-form-dialog.tsx
@@ -1351,7 +1351,7 @@ msgstr "{count, plural, one {# domanda} other {# domande}}"
 #: src/_components/stop-copy.ts
 msgctxt "x0QO1R"
 msgid "“Think you know it? Show me.”"
-msgstr ""
+msgstr "«Pensi di saperlo? Dimostramelo.»"
 
 #: src/_components/stop-row.tsx
 #: src/onboarding/steps/reveal-body.tsx
@@ -2070,13 +2070,13 @@ msgstr "Tondi"
 #: src/buddies/buddy-labels.tsx
 msgctxt "fldFy7"
 msgid "Beat the Trickster or reach a call"
-msgstr ""
+msgstr "Sconfiggi il Briccone o arriva a una conversazione"
 
 #. How the learner earns a pair of glasses. Their plan's lessons lead to fights against the Trickster or, in a language, to calls; both count toward the 5.
 #: src/buddies/buddy-labels.tsx
 msgctxt "dDm4rs"
 msgid "Beat the Trickster or reach a call 5 times"
-msgstr ""
+msgstr "Sconfiggi il Briccone o arriva a una conversazione 5 volte"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "CsKiM3"
@@ -2091,7 +2091,7 @@ msgstr "Completa 50 ripassi"
 #: src/buddies/buddy-labels.tsx
 msgctxt "vVVG9p"
 msgid "Finish your plan"
-msgstr ""
+msgstr "Completa il tuo piano"
 
 #: src/buddies/buddy-labels.tsx
 msgctxt "gfAkrN"
@@ -2208,7 +2208,7 @@ msgstr "Zu"
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "VbWmJH"
 msgid "For beating the Trickster or reaching a call."
-msgstr ""
+msgstr "Per aver sconfitto il Briccone o raggiunto una conversazione."
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "XV5HMz"
@@ -2219,7 +2219,7 @@ msgstr "Occhiali a stella!"
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "G15_u_"
 msgid "For beating the Trickster or reaching a call 5 times."
-msgstr ""
+msgstr "Per aver sconfitto il Briccone o raggiunto una conversazione 5 volte."
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "jcEok6"
@@ -2249,7 +2249,7 @@ msgstr "Occhiali rétro!"
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "rSxOur"
 msgid "For finishing your plan."
-msgstr ""
+msgstr "Per aver completato il tuo piano."
 
 #: src/ceremonies/use-ceremony-copy.ts
 msgctxt "9I_V3n"
@@ -2885,7 +2885,7 @@ msgstr "In questo capitolo non c’è ancora nulla su cui esercitarti."
 #: src/syllabus/subject-screen.tsx
 msgctxt "1dhGuO"
 msgid "All stages"
-msgstr ""
+msgstr "Tutte le fasi"
 
 #: src/chapter/chapter-header.tsx
 msgctxt "uPK7mm"
@@ -4161,7 +4161,7 @@ msgstr "Informazioni sull’esame"
 #: src/exam/exam-subjects.tsx
 msgctxt "po8V4d"
 msgid "Mock exams by subject"
-msgstr ""
+msgstr "Simulazioni d’esame per materia"
 
 #: src/exam/mock-columns.tsx
 #: src/mock/mock-labels.tsx
@@ -4920,7 +4920,7 @@ msgstr "Cos’è cambiato"
 #: src/session/next-stop-bar.tsx
 msgctxt "9MbMKM"
 msgid "Fight"
-msgstr ""
+msgstr "Sfida"
 
 #: src/home/home-cover.tsx
 #: src/session/action-failed.tsx
@@ -4999,27 +4999,27 @@ msgstr "Vedi il tuo esame"
 #: src/home/home-goal-cover.tsx
 msgctxt "1nEfMW"
 msgid "See the checklist"
-msgstr ""
+msgstr "Vedi la checklist"
 
 #: src/home/home-goal-cover.tsx
 msgctxt "SfBlXx"
 msgid "Keep going from where you are."
-msgstr ""
+msgstr "Continua da dove sei."
 
 #: src/home/home-goal-cover.tsx
 msgctxt "VB6qPU"
 msgid "Add your result, or keep going from where you are."
-msgstr ""
+msgstr "Aggiungi il risultato o continua da dove sei."
 
 #: src/home/home-goal-cover.tsx
 msgctxt "N1xQnX"
 msgid "Your exam is over"
-msgstr ""
+msgstr "Il tuo esame è finito"
 
 #: src/home/home-goal-cover.tsx
 msgctxt "K44Zv4"
 msgid "Add result"
-msgstr ""
+msgstr "Aggiungi il risultato"
 
 #: src/home/home-goal-cover.tsx
 #: src/mock/mock-chooser-page.tsx
@@ -5037,13 +5037,13 @@ msgstr "{count, plural, one {# rimasta} other {# rimaste}}"
 #: src/home/home-list.tsx
 msgctxt "AFQMLq"
 msgid "Practice your mistakes"
-msgstr ""
+msgstr "Esercitati sui tuoi errori"
 
 #. On another stage of the learner's plan: goes back to the stage they're in, by its number.
 #: src/home/home-picked-stage.tsx
 msgctxt "bNTu-z"
 msgid "Back to Stage {number, number}"
-msgstr ""
+msgstr "Torna alla fase {number, number}"
 
 #. Over the first lesson of a plan still being made.
 #: src/home/home-preparing.tsx
@@ -5064,7 +5064,7 @@ msgstr "I tuoi progressi"
 #: src/home/use-cover-words.ts
 msgctxt "b-rA5O"
 msgid "{count, plural, one {# question on what you’ve learned.} other {# questions on what you’ve learned.}}"
-msgstr ""
+msgstr "{count, plural, one {# domanda su ciò che hai imparato.} other {# domande su ciò che hai imparato.}}"
 
 #: src/language-aim/aim-picker.tsx
 #: src/language-aim/use-aim-words.ts
@@ -9228,12 +9228,12 @@ msgstr "Hai raggiunto il limite di nuovi obiettivi"
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.EyYg-R"
 msgid "Pause one in All stages, or subscribe to study more at once."
-msgstr ""
+msgstr "Metti in pausa un piano in Tutte le fasi o passa a una formula per studiare più cose insieme."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.vgEt1I"
 msgid "Pause one in All stages to start another."
-msgstr ""
+msgstr "Metti in pausa un piano in Tutte le fasi per iniziarne un altro."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.bfkD6F"
@@ -12323,13 +12323,13 @@ msgstr "{count, plural, one {lezione completata} many {lezioni completate} other
 #: src/session/story/story-stage-end.tsx
 msgctxt "0cqDhG"
 msgid "<percent></percent> of {goal} studied"
-msgstr ""
+msgstr "<percent></percent> di {goal} studiato"
 
 #. Under a finished stage's title: how much of the goal the learner has done, such as “43% of Photography” or “26% of A1”. <percent></percent> is the number, drawn large.
 #: src/session/story/story-stage-end.tsx
 msgctxt "EKW7KW"
 msgid "<percent></percent> of {goal}"
-msgstr ""
+msgstr "<percent></percent> di {goal}"
 
 #. The learner finished one of the numbered parts of their plan.
 #: src/session/story/story-stage-end.tsx
@@ -12340,7 +12340,7 @@ msgstr "Fase {number, number} completata"
 #: src/session/story/story-stage-lesson.tsx
 msgctxt "0aYVey"
 msgid "{count, plural, one {# lesson done} other {# lessons done}}"
-msgstr ""
+msgstr "{count, plural, one {# lezione completata} other {# lezioni completate}}"
 
 #. Asks the learner, after today's study, whether to be reminded at this time every day.
 #: src/session/story/story-week.tsx
@@ -12585,13 +12585,13 @@ msgstr "Non siamo riusciti a cambiare obiettivo. Riprova."
 #: src/shell/use-page-names.ts
 msgctxt "learnPage"
 msgid "Learn"
-msgstr ""
+msgstr "Impara"
 
 #. The name of the app's page that lists what to practice: mistakes, mock exams, calls and past lessons.
 #: src/shell/use-page-names.ts
 msgctxt "practicePage"
 msgid "Practice"
-msgstr ""
+msgstr "Esercitazione"
 
 #. Read by screen readers for a bar with a part for each question of a test, its right ones filled.
 #: src/skill-test/question-meter.tsx
@@ -12926,7 +12926,7 @@ msgstr "Registrazione inviata"
 #: src/stages/chapters-sheet.tsx
 msgctxt "A1ykkc"
 msgid "Units"
-msgstr ""
+msgstr "Unità"
 
 #. [course-chapters] The chapters of a learning plan, listed in a sheet.
 #: src/stages/chapters-sheet.tsx
@@ -12993,7 +12993,7 @@ msgstr "Vuoi archiviare questo obiettivo?"
 #: src/stages/goal-actions.tsx
 msgctxt "WNMhjW"
 msgid "Archived goals leave Learn. What you learned stays in your progress."
-msgstr ""
+msgstr "Gli obiettivi archiviati non compaiono più in Impara. Ciò che hai imparato resta nei tuoi progressi."
 
 #: src/stages/goal-actions.tsx
 msgctxt "hrgo-E"
@@ -13031,7 +13031,7 @@ msgstr "Riprendi"
 #: src/stages/skipped-sheet.tsx
 msgctxt "planSkippedLessons"
 msgid "Skipped lessons"
-msgstr ""
+msgstr "Lezioni saltate"
 
 #: src/stages/skipped-sheet.tsx
 msgctxt "j_N7U9"
@@ -13042,13 +13042,13 @@ msgstr "Aggiungi di nuovo"
 #: src/stages/stage-filters.tsx
 msgctxt "allSubjectsStages"
 msgid "All"
-msgstr ""
+msgstr "Tutte"
 
 #. Read aloud on the chosen subject over a plan's stages: pressing it again opens the subject's own page.
 #: src/stages/stage-filters.tsx
 msgctxt "mC_jEc"
 msgid ", see all topics"
-msgstr ""
+msgstr ", vedi tutti gli argomenti"
 
 #: src/stages/stage-list.tsx
 msgctxt "q1Nj4k"

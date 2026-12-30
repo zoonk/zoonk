@@ -676,7 +676,6 @@ msgid "Create your free account to continue."
 msgstr "Create your free account to continue."
 
 #. Opens the words to say aloud again; "them" is the words
-#. Button that opens the words to say aloud again; "them" is those words.
 msgctxt "9oOLxm"
 msgid "Say them"
 msgstr "Say them"
@@ -1049,11 +1048,6 @@ msgctxt "I2fLzl"
 msgid "from {arg1} ({arg2}) to {arg3} ({arg4})"
 msgstr "from {arg1} ({arg2}) to {arg3} ({arg4})"
 
-#. %1$s is a count of days, such as "12 days"; %2$s a count of mock exams, such as "3 mock exams".
-msgctxt "IDUCC0"
-msgid "{arg1} of study and {arg2} done."
-msgstr "{arg1} of study and {arg2} done."
-
 #. A free learner asked for as many quick explanations as allowed today
 msgctxt "IEs3UW"
 msgid "No more quick explanations today. More tomorrow, or subscribe to keep going."
@@ -1099,6 +1093,10 @@ msgstr "Upload the official guide"
 msgctxt "IxHNMm"
 msgid "{arg1} start from the basics."
 msgstr "{arg1} start from the basics."
+
+msgctxt "J6-KDX"
+msgid "Skipped lessons"
+msgstr "Skipped lessons"
 
 #. VoiceOver: the other person's line in a conversation
 msgctxt "JCFRn7"
@@ -2006,10 +2004,6 @@ msgctxt "YimScf"
 msgid "Counts toward a mission"
 msgstr "Counts toward a mission"
 
-msgctxt "YrbMbp"
-msgid "Plan details"
-msgstr "Plan details"
-
 #. VoiceOver: how many more characters a text field takes, near its limit
 #. What TalkBack reads with a text field near its length limit: how many more characters the learner can type.
 msgctxt "Yt-2KP"
@@ -2889,11 +2883,6 @@ msgctxt "ndm8NW"
 msgid "We couldn’t save your buddy. Try again."
 msgstr "We couldn’t save your buddy. Try again."
 
-#. The Trickster invites the learner to a fight
-msgctxt "ng2ePA"
-msgid "“Think you’ve got all this? Show me.”"
-msgstr "“Think you’ve got all this? Show me.”"
-
 msgctxt "ng8-aS"
 msgid "Based on your last mock exam"
 msgstr "Based on your last mock exam"
@@ -3232,6 +3221,10 @@ msgctxt "v2Hdvd"
 msgid "Purple"
 msgstr "Purple"
 
+msgctxt "v6JBbu"
+msgid "Units"
+msgstr "Units"
+
 #. Loading failed
 msgctxt "v9PEe5"
 msgid "Mock exams didn’t load"
@@ -3549,10 +3542,6 @@ msgstr "We couldn’t load this plan"
 msgctxt "zXUL0s"
 msgid "Correct answer: {arg1}"
 msgstr "Correct answer: {arg1}"
-
-msgctxt "zXdqzO"
-msgid "{count, plural, one {# mock exam} other {# mock exams}}"
-msgstr "{count, plural, one {# mock exam} other {# mock exams}}"
 
 #. Follows "3 chapters done, " in one sentence.
 msgctxt "zhiTed"

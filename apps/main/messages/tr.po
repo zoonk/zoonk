@@ -4446,7 +4446,7 @@ msgstr "Bir durumla ilgili birkaç dersten sonra yapılan bir sohbet, öğrendik
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.gRE3Ap"
 msgid "A language plan at its practice call, after the lessons that lead to it."
-msgstr ""
+msgstr "Dil planında, öncesindeki derslerden sonra gelen konuşma pratiği."
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.XgvP-C"
@@ -4897,7 +4897,7 @@ msgstr "On yanlış biriktiğinde planın bunları yeniden sorar; günde en fazl
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.5sfU1Q"
 msgid "A study plan, with mistakes from earlier days to practice beside the next lessons."
-msgstr ""
+msgstr "Önceki günlerden kalan yanlışların sonraki derslerle birlikte çalışıldığı bir plan."
 
 #. On the Mistake review page: a mock exam's mistakes come back too. <em> marks the part on its own line.
 #: src/components/marketing/pages/mistake-review.tsx
@@ -4991,7 +4991,7 @@ msgstr "Derslerinin arasına deneme sınavları eklenir; böylece ilerledikçe d
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.QzaY8F"
 msgid "An exam plan, partway through a stage, with a mock exam up next."
-msgstr ""
+msgstr "Bir aşaması devam eden ve sırada deneme sınavı olan bir sınav planı."
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.9xmOp3"
@@ -5694,7 +5694,7 @@ msgstr "Aralıklı tekrar: öğrendiklerini hatırla | Zoonk"
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.3Rl5UI"
 msgid "A plan to {goal}: how far along its road they are, the next lesson with its picture, ready to start, and the lessons after it."
-msgstr ""
+msgstr "{goal} için bir plan: ne kadar ilerlediği, görseliyle birlikte başlamaya hazır sıradaki ders ve sonraki dersler."
 
 #. On the Study plan page, over three goals, each with the plan it gets. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx
@@ -5722,12 +5722,12 @@ msgstr "Ne kadar ilerlediğini <em>gör.</em>"
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.Ix8e2t"
 msgid "Your plan comes in short stages of a few lessons, so the end of the next one is never far. Nothing is locked, and a lesson you skip waits for you, ready to add back."
-msgstr ""
+msgstr "Planın birkaç dersten oluşan kısa aşamalarla ilerler; sıradaki aşamanın sonu da yakındır. Hiçbir şey kilitli değil; atladığın bir dersi istediğinde plana yeniden ekleyebilirsin."
 
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.Tzj9MF"
 msgid "A plan in numbered stages down one line: the first ones done, the Trickster after a few of them, the next ones ahead, and the lessons it skipped."
-msgstr ""
+msgstr "Tek çizgi üzerinde numaralı aşamalardan oluşan bir plan: ilk aşamalar tamamlanmış, birkaç aşama sonra Hilebaz, ilerideki aşamalar ve atlanan dersler."
 
 #. On the Study plan page: a test skips the lessons the learner knows. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx
@@ -5911,7 +5911,7 @@ msgstr "Hilebaz yenildi: Planın bir aşaması tamamlandı; dersleri ve kazandı
 #: src/components/marketing/pages/trickster.tsx
 msgctxt "marketing.xIthBF"
 msgid "Every few stages of your plan, after the lessons it asks about."
-msgstr ""
+msgstr "Planında birkaç aşamada bir, Hilebaz ilgili derslerden sonra karşına çıkar."
 
 #: src/components/marketing/pages/trickster.tsx
 msgctxt "marketing.H6ZloW"
@@ -5932,7 +5932,7 @@ msgstr "Kaybedersem ne olur?"
 #: src/components/marketing/pages/trickster.tsx
 msgctxt "marketing.LAKEbR"
 msgid "Someone who’d like you to lose. You’ll meet them after your first few stages."
-msgstr ""
+msgstr "Kaybetmeni isteyen biri. İlk birkaç aşamandan sonra onunla karşılaşacaksın."
 
 #: src/components/marketing/pages/trickster.tsx
 msgctxt "marketing.zvN8N0"
@@ -5996,7 +5996,7 @@ msgstr "Derslerin arasında bir kompozisyon yaz ve sonraki adımını öğren."
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.eJj-PO"
 msgid "An exam plan, partway through a stage, with an essay to write up next."
-msgstr ""
+msgstr "Bir aşaması devam eden ve sırada yazılacak bir kompozisyon olan sınav planı."
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.P3U2XF"

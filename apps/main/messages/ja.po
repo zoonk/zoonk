@@ -4446,7 +4446,7 @@ msgstr "ある場面について数レッスン学んだ後、会話練習で実
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.gRE3Ap"
 msgid "A language plan at its practice call, after the lessons that lead to it."
-msgstr ""
+msgstr "練習会話のある言語の学習計画で、その会話につながるレッスンの後です。"
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.XgvP-C"
@@ -4897,7 +4897,7 @@ msgstr "10問たまると、学習計画で再び出題されます。1日に最
 #: src/components/marketing/pages/mistake-review.tsx
 msgctxt "marketing.5sfU1Q"
 msgid "A study plan, with mistakes from earlier days to practice beside the next lessons."
-msgstr ""
+msgstr "学習計画で、前の日のミスを次のレッスンと一緒に復習できます。"
 
 #. On the Mistake review page: a mock exam's mistakes come back too. <em> marks the part on its own line.
 #: src/components/marketing/pages/mistake-review.tsx
@@ -4991,7 +4991,7 @@ msgstr "レッスンの合間に模試があるので、学習を進めながら
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.QzaY8F"
 msgid "An exam plan, partway through a stage, with a mock exam up next."
-msgstr ""
+msgstr "フェーズの途中まで進んだ試験の学習計画で、次は模試です。"
 
 #: src/components/marketing/pages/mock-exams.tsx
 msgctxt "marketing.9xmOp3"
@@ -5694,7 +5694,7 @@ msgstr "間隔を空けた復習で、学んだことを覚えておく | Zoonk"
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.3Rl5UI"
 msgid "A plan to {goal}: how far along its road they are, the next lesson with its picture, ready to start, and the lessons after it."
-msgstr ""
+msgstr "{goal}の学習計画で、どこまで進んだか、次のレッスンの画像、すぐに始められる状態、そしてその後のレッスンを示しています。"
 
 #. On the Study plan page, over three goals, each with the plan it gets. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx
@@ -5722,12 +5722,12 @@ msgstr "ここまでの<em>歩みがわかる。</em>"
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.Ix8e2t"
 msgid "Your plan comes in short stages of a few lessons, so the end of the next one is never far. Nothing is locked, and a lesson you skip waits for you, ready to add back."
-msgstr ""
+msgstr "学習計画は数レッスンずつの短いフェーズに分かれているので、次のフェーズの終わりもすぐです。ロックされるものはなく、スキップしたレッスンはいつでも追加し直せます。"
 
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.Tzj9MF"
 msgid "A plan in numbered stages down one line: the first ones done, the Trickster after a few of them, the next ones ahead, and the lessons it skipped."
-msgstr ""
+msgstr "番号付きのフェーズが一列に並ぶ学習計画で、最初のフェーズは完了し、いくつか進むとトリックスターが登場し、その先に次のフェーズとスキップしたレッスンがあります。"
 
 #. On the Study plan page: a test skips the lessons the learner knows. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx
@@ -5911,7 +5911,7 @@ msgstr "トリックスターに勝利。フェーズが完了し、レッスン
 #: src/components/marketing/pages/trickster.tsx
 msgctxt "marketing.xIthBF"
 msgid "Every few stages of your plan, after the lessons it asks about."
-msgstr ""
+msgstr "学習計画の数フェーズごとに、出題されたレッスンの後で登場します。"
 
 #: src/components/marketing/pages/trickster.tsx
 msgctxt "marketing.H6ZloW"
@@ -5932,7 +5932,7 @@ msgstr "私が負けたらどうなりますか？"
 #: src/components/marketing/pages/trickster.tsx
 msgctxt "marketing.LAKEbR"
 msgid "Someone who’d like you to lose. You’ll meet them after your first few stages."
-msgstr ""
+msgstr "負けてほしいと思っている相手です。最初の数フェーズを終えると出会います。"
 
 #: src/components/marketing/pages/trickster.tsx
 msgctxt "marketing.zvN8N0"
@@ -5996,7 +5996,7 @@ msgstr "レッスンの合間に小論文を書いて、次のステップに進
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.eJj-PO"
 msgid "An exam plan, partway through a stage, with an essay to write up next."
-msgstr ""
+msgstr "フェーズの途中まで進んだ試験の学習計画で、次は小論文の作成です。"
 
 #: src/components/marketing/pages/writing-feedback.tsx
 msgctxt "marketing.P3U2XF"

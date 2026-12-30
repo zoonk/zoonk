@@ -54,6 +54,11 @@ msgctxt "01vSyL"
 msgid "more **later today**"
 msgstr "더 이용 가능: **오늘 늦게**"
 
+#. Mission
+msgctxt "04rjmx"
+msgid "Finish the stage"
+msgstr "단계 완료하기"
+
 #. Under a course's title: what starting the course gives
 msgctxt "0NWcn1"
 msgid "A plan of short lessons, starting at your level"
@@ -671,7 +676,6 @@ msgid "Create your free account to continue."
 msgstr "계속 이용하려면 무료 계정을 만드세요."
 
 #. Opens the words to say aloud again; "them" is the words
-#. Button that opens the words to say aloud again; "them" is those words.
 msgctxt "9oOLxm"
 msgid "Say them"
 msgstr "소리 내어 말하기"
@@ -821,6 +825,11 @@ msgstr "계획에서 집중 진단을 시작할 수 있어요."
 msgctxt "CRUUB5"
 msgid "The lessons are back in your plan."
 msgstr "레슨이 계획에 다시 포함됐어요."
+
+#. After a percent, the course or language level it measures, such as 43% of Photography.
+msgctxt "CT1LSK"
+msgid "of {arg1}"
+msgstr "의 {arg1}"
 
 msgctxt "CcxAq8"
 msgid "In your mock exams: {arg1} of {arg2} right when sure, {arg3} of {arg4} right when not sure."
@@ -1039,11 +1048,6 @@ msgctxt "I2fLzl"
 msgid "from {arg1} ({arg2}) to {arg3} ({arg4})"
 msgstr "{arg1}({arg2})부터 {arg3}({arg4})까지"
 
-#. %1$s is a count of days, such as "12 days"; %2$s a count of mock exams, such as "3 mock exams".
-msgctxt "IDUCC0"
-msgid "{arg1} of study and {arg2} done."
-msgstr "{arg1} 공부하고 {arg2}를 마쳤어요."
-
 #. A free learner asked for as many quick explanations as allowed today
 msgctxt "IEs3UW"
 msgid "No more quick explanations today. More tomorrow, or subscribe to keep going."
@@ -1089,6 +1093,10 @@ msgstr "공식 안내서 올리기"
 msgctxt "IxHNMm"
 msgid "{arg1} start from the basics."
 msgstr "{arg1}의 기초부터 시작해요."
+
+msgctxt "J6-KDX"
+msgid "Skipped lessons"
+msgstr "건너뛴 레슨"
 
 #. VoiceOver: the other person's line in a conversation
 msgctxt "JCFRn7"
@@ -1605,6 +1613,10 @@ msgctxt "S0y9kj"
 msgid "{count, plural, one {{arg1} lesson gets written first, so it takes a few minutes.} other {{arg1} lessons get written first, so it takes a few minutes.}}"
 msgstr "{count, plural, other {레슨 {arg1}개를 먼저 만들어야 해서 몇 분 걸려요.}}"
 
+msgctxt "S5Tldn"
+msgid "Go to the stage’s next lesson"
+msgstr "단계의 다음 레슨으로 이동하기"
+
 msgctxt "SAvbTe"
 msgid "Account deleted"
 msgstr "계정 삭제 완료"
@@ -1676,6 +1688,11 @@ msgstr "레코드를 기다리고 있어요"
 msgctxt "TEGlZl"
 msgid "**{arg1}** of {arg2} left"
 msgstr "전체 {arg2}개 중 **{arg1}**개 남음"
+
+#. After the percent of the exam plan studied, such as 14.5% of ENEM 2027 studied.
+msgctxt "TJSlux"
+msgid "of {arg1} studied"
+msgstr "의 {arg1} 학습 완료"
 
 #. VoiceOver action that moves a placed word one place earlier
 #. Screen reader action that moves a placed word one place earlier in the answer.
@@ -1789,6 +1806,11 @@ msgstr "오늘은 새 목표를 더 추가할 수 없어요. 내일 다시 추�
 msgctxt "UsEhJG"
 msgid "Check your connection."
 msgstr "인터넷 연결을 확인해 보세요."
+
+#. All exam subjects
+msgctxt "UtD7AG"
+msgid "All"
+msgstr "전체 과목"
 
 #. A mock exam of every test of an exam
 #. The option that takes every test of an exam of several tests. %1$d is how many.
@@ -2226,6 +2248,10 @@ msgctxt "bV0q3m"
 msgid "Go to the Trickster"
 msgstr "트릭스터에게 가기"
 
+msgctxt "bYh-QP"
+msgid "Archived goals leave Learn and All stages. What you learned stays in your progress."
+msgstr "보관된 목표는 학습과 모든 단계에서 사라져요. 배운 내용은 진도에 남아 있어요."
+
 #. Under “Your purchase went through”: Zoonk couldn't record the purchase yet, whether the connection or Zoonk failed, and retries when the app is opened again
 msgctxt "ba9-H7"
 msgid "Plus isn’t on yet. We’ll try again when you come back."
@@ -2612,6 +2638,11 @@ msgctxt "hQgTIk"
 msgid "{count, plural, one {about {arg1} of {arg2} line · the end won’t be read} other {about {arg1} of {arg2} lines · the end won’t be read}}"
 msgstr "{count, plural, other {약 {arg1}/{arg2}줄 · 끝부분은 읽지 않아요}}"
 
+#. Learn failed to load
+msgctxt "hZQV4m"
+msgid "Learn didn’t load"
+msgstr "학습을 불러오지 못했어요"
+
 #. The reader opened on a tab without maps that open
 msgctxt "h_Amyt"
 msgid "No mind maps to study here yet."
@@ -2665,6 +2696,11 @@ msgstr "채팅이 열려요"
 msgctxt "ihMAbH"
 msgid "username"
 msgstr "사용자 이름"
+
+#. Under a plan revealed before its exam's official documents were read
+msgctxt "isPMID"
+msgid "This plan follows the exam’s usual structure while we finish reading its official documents. If they change your plan, you’ll decide on Learn."
+msgstr "공식 문서를 아직 다 읽지 않아 이 계획은 시험의 일반적인 구성을 따르고 있어요. 문서 내용에 따라 계획이 바뀌면 학습에서 결정할 수 있어요."
 
 #. Suggested text for sharing a course certificate: the course or its level (Python · Beginner), the lessons studied, then about how long they took, such as "41 hours"
 msgctxt "j-5DYg"
@@ -2932,6 +2968,10 @@ msgctxt "qCrLet"
 msgid "{count, plural, one {{arg1} of {arg2} missions today} other {{arg1} of {arg2} missions today}}"
 msgstr "{count, plural, other {오늘 미션 {arg1}개 완료, 총 {arg2}개}}"
 
+msgctxt "qRQtMA"
+msgid "{count, plural, one {{arg1} lesson done} other {{arg1} lessons done}}"
+msgstr "{count, plural, other {{arg1}개 레슨 완료}}"
+
 #. Undoing a test-out's skip failed.
 msgctxt "qW7mXy"
 msgid "We couldn’t put the lessons back. Try again."
@@ -3181,6 +3221,10 @@ msgctxt "v2Hdvd"
 msgid "Purple"
 msgstr "보라띠"
 
+msgctxt "v6JBbu"
+msgid "Units"
+msgstr "단원"
+
 #. Loading failed
 msgctxt "v9PEe5"
 msgid "Mock exams didn’t load"
@@ -3388,6 +3432,10 @@ msgctxt "xiT8Ef"
 msgid "Restore Purchases"
 msgstr "구매 복원"
 
+msgctxt "xr4thd"
+msgid "{arg1} of {arg2} studied"
+msgstr "전체 {arg2} 중 {arg1} 학습 완료"
+
 #. The right answer in words, under a wrong answer's verdict.
 msgctxt "xxStM1"
 msgid "Right answer: {arg1}"
@@ -3494,10 +3542,6 @@ msgstr "이 계획을 불러오지 못했어요"
 msgctxt "zXUL0s"
 msgid "Correct answer: {arg1}"
 msgstr "정답: {arg1}"
-
-msgctxt "zXdqzO"
-msgid "{count, plural, one {# mock exam} other {# mock exams}}"
-msgstr "{count, plural, other {모의고사 #회}}"
 
 #. Follows "3 chapters done, " in one sentence.
 msgctxt "zhiTed"
