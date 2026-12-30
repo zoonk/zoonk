@@ -52,17 +52,42 @@ export function spotOf(element: Element, { frame }: Sheet): Area & { round: numb
   };
 }
 
+/** An `<svg>` inside another shows only what falls in its own window, wherever its shapes reach. */
+function windowOf(svg: SVGSVGElement, { frame }: Sheet): Area | null {
+  const matrix =
+    svg.parentElement instanceof SVGGraphicsElement && svg.parentElement.getScreenCTM();
+
+  if (!matrix) {
+    return null;
+  }
+
+  const { height, width, x, y } = svg;
+  const corner = new DOMPoint(x.baseVal.value, y.baseVal.value).matrixTransform(matrix);
+
+  return {
+    height: rounded(height.baseVal.value * matrix.d),
+    width: rounded(width.baseVal.value * matrix.a),
+    x: rounded(corner.x - frame.left),
+    y: rounded(corner.y - frame.top),
+  };
+}
+
 /** What cuts an element off: a box above it that hides what leaves it. */
 export function clipOf(element: Element, sheet: Sheet): ShapeBase["clip"] {
   const cut = upTo(element, sheet.box)
     .slice(1)
     .find((one) => {
       const { overflowX, overflowY } = getComputedStyle(one);
-      return one.tagName !== "svg" && /hidden|clip/u.test(overflowX + overflowY);
+      const isWhole = one instanceof SVGSVGElement && !one.ownerSVGElement;
+      return !isWhole && /hidden|clip/u.test(overflowX + overflowY);
     });
 
   if (!cut) {
     return undefined;
+  }
+
+  if (cut instanceof SVGSVGElement) {
+    return windowOf(cut, sheet) ?? undefined;
   }
 
   const { round, ...area } = spotOf(cut, sheet);

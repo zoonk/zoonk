@@ -1,7 +1,7 @@
 import { colorOf, cssNumber, isGray, rounded, toDegrees } from "./css";
 import { type Area, type ShapeBase, type Sheet, type Stroke } from "./flat-picture";
 import { addSvgWords } from "./flatten-svg-words";
-import { opacityOf, tagOf } from "./placing";
+import { clipOf, opacityOf, tagOf } from "./placing";
 import { type ToPanel, outlineOf } from "./svg-path";
 
 /** Turns one SVG element into shapes. Runs in the page. */
@@ -19,7 +19,7 @@ function placeOf(sheet: Sheet, element: SVGGraphicsElement): SvgPlace | null {
 
   return (
     matrix && {
-      base: { opacity: opacityOf(element, sheet) },
+      base: { clip: clipOf(element, sheet), opacity: opacityOf(element, sheet) },
       scale: Math.hypot(matrix.a, matrix.b),
       sheet,
       toPanel: (x, y) => {
