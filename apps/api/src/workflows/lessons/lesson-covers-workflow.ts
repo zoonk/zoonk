@@ -23,8 +23,7 @@ function getChapterCoversToken(chapterId: string): string {
 type ChapterCoversResult = "changed" | "skipped" | "written";
 
 /**
- * Writes the covers one chapter's lessons miss, holding its token through `startOnce`. Zoonk pays
- * for them, a company's own lessons included.
+ * Writes the covers one chapter's lessons miss, holding its token through `startOnce`.
  *
  * @public Tests run it whole.
  */

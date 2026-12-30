@@ -46,7 +46,7 @@ export async function dropLessonCover(tx: TransactionClient, lessonId: string): 
 
 /**
  * For Zoonk's own change to what the lesson is: its chapters get their tries back too. Never for a
- * company's, which is free to make and would have Zoonk pay for a cover each time.
+ * company's, which is free to make, and Zoonk pays for a cover while the company has no plan.
  */
 export async function oweLessonCover(tx: TransactionClient, lessonId: string): Promise<void> {
   await dropLessonCover(tx, lessonId);

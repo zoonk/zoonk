@@ -1,5 +1,6 @@
 import { generateLessonCovers } from "@zoonk/ai/tasks/lessons/lesson-covers";
 import { db, foundRow } from "@zoonk/db";
+import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { libraryChapterFixture } from "@zoonk/testing/fixtures/library-chapters";
 import {
   chapterLessonFixture,
@@ -23,10 +24,14 @@ async function chapterOf(organizationId: string | null) {
   return { chapterId: chapter.id, lessonId: lesson.id };
 }
 
-async function writeCovers(chapterId: string) {
+async function writeCovers(chapterId: string, guestId: string | null = null) {
   const learner = await userFixture();
 
-  return chapterCoversWorkflow({ analytics: { distinctId: learner.id }, chapterId, guestId: null });
+  vi.mocked(generateLessonCovers).mockResolvedValue(
+    taskResult([{ line: LINE, picture: null, setTitle: null }]),
+  );
+
+  return chapterCoversWorkflow({ analytics: { distinctId: learner.id }, chapterId, guestId });
 }
 
 function readLine(lessonId: string) {
@@ -35,21 +40,46 @@ function readLine(lessonId: string) {
     .then(foundRow);
 }
 
+function listHolds(organizationId: string) {
+  return db.query.brandHolds.findMany({ where: { organizationId } });
+}
+
+async function unpaidCompany() {
+  const site = await brandSiteFixture();
+  return { organizationId: site.organization.id };
+}
+
 describe(chapterCoversWorkflow, () => {
-  it("writes a company's own covers at Zoonk's cost", async () => {
+  it("puts a paying company's covers on its bill", async () => {
     const { organizationId } = await payingCompany();
     const { chapterId, lessonId } = await chapterOf(organizationId);
-
-    vi.mocked(generateLessonCovers).mockResolvedValue(
-      taskResult([{ line: LINE, picture: null, setTitle: null }]),
-    );
 
     await expect(writeCovers(chapterId)).resolves.toBe("written");
     await expect(readLine(lessonId)).resolves.toStrictEqual({ coverLine: LINE });
 
-    await expect(
-      db.query.brandHolds.findMany({ where: { organizationId } }),
-    ).resolves.toStrictEqual([]);
+    const [hold, ...others] = await listHolds(organizationId);
+
+    expect(hold?.settledAt).toStrictEqual(expect.any(Date));
+    expect(others).toStrictEqual([]);
+
+    expect(generateLessonCovers).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ analytics: expect.objectContaining({ holdId: hold?.id }) }),
+    );
+  });
+
+  it.each([
+    { company: unpaidCompany, isGuest: false, who: "a company without a plan" },
+    // Less than one new lesson, which any work needs room for.
+    { company: () => payingCompany({ limit: 0.01 }), isGuest: false, who: "a company at its limit" },
+    { company: payingCompany, isGuest: true, who: "a paying company's guest" },
+  ])("writes them at Zoonk's cost for $who", async ({ company, isGuest }) => {
+    const { organizationId } = await company();
+    const { chapterId, lessonId } = await chapterOf(organizationId);
+    const guest = isGuest ? await userFixture({ isAnonymous: true }) : null;
+
+    await expect(writeCovers(chapterId, guest?.id)).resolves.toBe("written");
+    await expect(readLine(lessonId)).resolves.toStrictEqual({ coverLine: LINE });
+    await expect(listHolds(organizationId)).resolves.toStrictEqual([]);
 
     expect(generateLessonCovers).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({

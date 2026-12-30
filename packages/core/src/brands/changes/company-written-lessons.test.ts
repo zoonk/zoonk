@@ -230,7 +230,7 @@ function withScreens(list: unknown[]) {
 }
 
 describe("lessons a company's own AI writes", () => {
-  it("are ready once approved, and only a finish is ever billed", async () => {
+  it("are ready once approved, and bill only a finish and the cover we write", async () => {
     const theirs = await payingBrand();
     const batchId = await suggest(theirs, course([screens]));
     await signInAs(theirs.owner);
@@ -309,7 +309,7 @@ describe("lessons a company's own AI writes", () => {
 
     expect(generateLessonCovers).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
-        analytics: expect.not.objectContaining({ holdId: expect.anything() }),
+        analytics: expect.objectContaining({ holdId: expect.any(String) }),
       }),
     );
 
@@ -330,10 +330,10 @@ describe("lessons a company's own AI writes", () => {
       }),
     ]);
 
-    // Making a plan sets a little aside too. Neither is for writing, nor for a cover.
+    // Making a plan sets a little aside too, and so does the cover. None is for writing the lesson.
     const held = new Set(holds.map((hold) => hold.workKey.split(":")[0]));
 
-    expect(held).toStrictEqual(new Set(["finish", "goal"]));
+    expect(held).toStrictEqual(new Set(["finish", "goal", "system"]));
     expect(charges.map((charge) => charge.kind)).toStrictEqual(["lesson"]);
     expect(owed).toStrictEqual([]);
   });

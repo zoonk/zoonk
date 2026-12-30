@@ -2,6 +2,8 @@ import "server-only";
 import { LIBRARY_PICTURES } from "@zoonk/ai/tasks/drawn-lesson/library-pictures";
 import { generateLessonCovers } from "@zoonk/ai/tasks/lessons/lesson-covers";
 import { db, sql } from "@zoonk/db";
+import { holdBoundedCompanyWork } from "../../brands/billing/hold-company-work";
+import { settleHold } from "../../brands/billing/holds";
 import { claimGuestShare } from "../../entitlements/_utils/guest-spend-budget";
 import { type ContentAnalytics, toContentAnalytics } from "../generation/content-analytics";
 import { findDrawnIcons } from "../icons/drawn-icons";
@@ -64,7 +66,13 @@ type ChapterLessonRow = {
 async function readChapter(chapterId: string) {
   const [chapter, { rows: lessons }] = await Promise.all([
     db.query.chapters.findFirst({
-      columns: { language: true, targetLanguage: true, title: true, visibility: true },
+      columns: {
+        language: true,
+        organizationId: true,
+        targetLanguage: true,
+        title: true,
+        visibility: true,
+      },
       where: { id: chapterId },
       with: { homeCourse: { columns: { audience: true, country: true, title: true } } },
     }),
@@ -97,8 +105,9 @@ export type ChapterCovers = {
 };
 
 /**
- * Internal workflow bridge, the first of a chapter's two covers steps, and the one that pays. The
- * caller holds the chapter's run token. Null when there's nothing to write.
+ * Internal workflow bridge, the first of a chapter's two covers steps, and the one that pays: a
+ * company for its own chapter while its plan is live, Zoonk for the rest and for what a guest is
+ * about to see. The caller holds the chapter's run token. Null when there's nothing to write.
  */
 export async function draftChapterCovers({
   analytics,
@@ -127,10 +136,24 @@ export async function draftChapterCovers({
     return null;
   }
 
-  const { homeCourse, language, lessons, targetLanguage, title, visibility } = chapter;
+  const { homeCourse, language, lessons, organizationId, targetLanguage, title, visibility } =
+    chapter;
+
+  const holdId =
+    organizationId && !guestId
+      ? await holdBoundedCompanyWork({
+          costMicros: CHAPTER_COVERS_MICROS,
+          id: `covers:${workflowRunId}:${attempt}`,
+          organizationId,
+        })
+      : null;
 
   const { data } = await generateLessonCovers({
-    analytics: toContentAnalytics({ analytics, scope: { visibility }, workflowRunId }),
+    analytics: toContentAnalytics({
+      analytics: { ...analytics, ...(holdId && { holdId }) },
+      scope: { visibility },
+      workflowRunId,
+    }),
     chapterTitle: title,
     country: homeCourse?.country ?? null,
     courseTitle: homeCourse?.title ?? title,
@@ -142,7 +165,7 @@ export async function draftChapterCovers({
     })),
     practitioner: homeCourse?.audience === "practitioner",
     targetLanguage,
-  });
+  }).finally(() => holdId && settleHold(holdId));
 
   return {
     attempt,
