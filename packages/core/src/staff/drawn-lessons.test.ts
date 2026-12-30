@@ -20,6 +20,7 @@ import {
   drawnLessonFixture,
 } from "../library/drawings/_test-utils/drawn-lesson";
 import { fakeStage } from "../library/drawings/_test-utils/fake-stage";
+import { drawingBookSchema } from "../library/drawings/drawing-contract";
 import { checkStaffDrawnLesson, getStaffDrawnLesson, markDrawnLessonGood } from "./drawn-lesson";
 import { listDrawnLessonsToFix } from "./drawn-lessons-to-fix";
 
@@ -260,6 +261,32 @@ describe(getStaffDrawnLesson, () => {
     await expect(
       db.$count(tables.lessonDrawings, matching.lessonDrawings({ lessonId })),
     ).resolves.toBe(1);
+  });
+
+  it("photographs the drawing learners have, though the code packs it differently now", async () => {
+    const { drawingId, lesson } = await drawnLessonFixture();
+    await signInProposer([STAFF_READ_SCOPE]);
+
+    const { book } = foundRow(
+      await db.query.lessonDrawings.findFirst({
+        columns: { book: true },
+        where: { id: drawingId },
+      }),
+    );
+
+    await db
+      .update(tables.lessonDrawings)
+      .set({
+        book: { ...drawingBookSchema.parse(book), colors: [{ day: "#123456ff", night: null }] },
+      })
+      .where(matching.lessonDrawings({ id: drawingId }));
+
+    const shoot = vi.spyOn(fakeStage, "shoot");
+    await getStaffDrawnLesson({ lessonId: lesson.id });
+    const shown = shoot.mock.calls.flatMap(([items]) => items).filter(({ markup }) => markup);
+
+    expect(shown.length).toBeGreaterThan(0);
+    expect(shown.every(({ markup }) => markup.includes("#123456"))).toBe(true);
   });
 
   it("answers that a lesson without a drawing has none", async () => {

@@ -8,7 +8,7 @@ export type ScreenOnDrawing = { book: DrawingBook; content: object };
 /** A shape no element of the program owns has a number for a name, which another program counts anew. */
 const UNNAMED = "~";
 
-function createLooks({ colors, pictures, places, shapes }: DrawingBook) {
+function createLooks({ colors, height, pictures, places, shapes }: DrawingBook) {
   const inkOf = (index: number | undefined) => (index === undefined ? null : colors[index]);
 
   const paint = (shape: DrawingShape) => ({
@@ -54,6 +54,7 @@ function createLooks({ colors, pictures, places, shapes }: DrawingBook) {
       return JSON.stringify(
         place && {
           film: place.film.map((frame) => ({ ...frame, picture: pictureOf(frame.picture) })),
+          height,
           label: place.label,
           picture: pictureOf(place.picture),
         },
@@ -61,6 +62,10 @@ function createLooks({ colors, pictures, places, shapes }: DrawingBook) {
     },
     movesAt,
     reach,
+    spotsAt: (at: number, moves: JsonValue | undefined) =>
+      (pictures[places[at]?.picture ?? -1]?.spots ?? []).filter(
+        ({ id }) => !Array.isArray(moves) || moves.includes(id),
+      ),
     wordOf: (id: JsonValue): string => {
       const shape = shapes.find((one) => one.id === id);
       return shape?.kind === "text" ? shape.text : "";
@@ -105,6 +110,7 @@ function wayOf(drawn: JsonValue | undefined, looks: Looks): JsonValue {
         .map((place) =>
           JSON.stringify([
             looks.lookOf(place),
+            looks.spotsAt(place, drawn.moves),
             looks
               .movesAt(place, drawn.moves)
               .map(({ kind, label, stops }) =>
