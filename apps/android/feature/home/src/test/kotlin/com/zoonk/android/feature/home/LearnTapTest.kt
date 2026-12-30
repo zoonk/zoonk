@@ -4,12 +4,17 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.EventTracker
 import com.zoonk.android.data.FakeSession
 import com.zoonk.android.data.MainDispatcherRule
+import com.zoonk.android.data.value
 import com.zoonk.android.feature.session.FakeGoalStopApi
+import com.zoonk.android.feature.session.GoalStopStore
 import com.zoonk.android.feature.session.LEARN_GOAL
 import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.feature.session.NextLevel
+import com.zoonk.android.feature.session.StopSkipSurface
+import com.zoonk.android.feature.session.StopSkipViewModel
 import com.zoonk.android.feature.session.learnRead
 import com.zoonk.android.feature.session.learnResponse
 import com.zoonk.android.feature.session.ref
@@ -25,6 +30,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -54,6 +60,31 @@ class LearnTapTest {
     private fun owed(viewModel: LearnViewModel): List<LearnRoute> = listOfNotNull(viewModel.route.value)
 
     @Test
+    fun aSkippedCoverCannotStartAgainUntilLearnReadsItsReplacement() =
+        runTest(dispatcher) {
+            val cache = AppCache(FakeSession(AuthenticatedSession("ana", "token-a", "local-a")), backgroundScope)
+            val store = LearnStore(learnApi, cache, backgroundScope, { "UTC" })
+            val skips = StopSkipViewModel(GoalStopStore(api, cache, store) { "UTC" }, EventTracker {})
+            val day = learnRead("mock-next")
+            val mock = requireNotNull(day.next.next)
+            store.learn.replace(day)
+
+            skips.skip(mock.ref(day.learn.goal.id), mock.kind, StopSkipSurface.Learn(store.learn))
+            runCurrent()
+            assertTrue(skips.busy)
+            learnApi.offline = true
+            store.learn.refresh()
+            runCurrent()
+            assertEquals(mock.key, (store.learn.state.value.value as LearnRead.Day).learn.next?.key)
+            assertTrue(skips.busy)
+
+            learnApi.offline = false
+            store.learn.refresh()
+            runCurrent()
+            assertFalse(skips.busy)
+        }
+
+    @Test
     fun firstTapOpensTheWrittenLessonBeforeTheStopAnswers() =
         runTest(dispatcher) {
             val firstDay = LearnModel(learnRead("first-visit"))
@@ -63,7 +94,7 @@ class LearnTapTest {
             val capped = LearnModel(learnRead("lesson-held"))
             assertTrue(capped.writtenLessons.isEmpty())
 
-            viewModel.start(firstDay, next, LearnTap.Next)
+            viewModel.start(firstDay, next, LearnTap.Next(next.key))
             runCurrent()
 
             val route = viewModel.route.value?.route as AppRoute.Lesson
@@ -124,7 +155,7 @@ class LearnTapTest {
         runTest(dispatcher) {
             val viewModel = learn()
 
-            viewModel.start(model, lesson.copy(writing = true), LearnTap.Next)
+            viewModel.start(model, lesson.copy(writing = true), LearnTap.Next(lesson.key))
             runCurrent()
 
             assertEquals(emptyList<Any>(), api.starts)

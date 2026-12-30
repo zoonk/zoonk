@@ -320,8 +320,8 @@ private fun Modifier.roadTarget(
     chosen: Boolean,
     click: (() -> Unit)?,
 ): Modifier {
-    if (click == null) return clearAndSetSemantics {}
-    return keyboardRing(CircleShape).clickable(role = Role.Button, onClick = click).clearAndSetSemantics {
+    val target = if (click == null) this else keyboardRing(CircleShape).clickable(role = Role.Button, onClick = click)
+    return target.clearAndSetSemantics {
         contentDescription = name
         if (chosen) selected = true
     }

@@ -8,6 +8,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -33,10 +34,15 @@ internal fun LearnPageHeader(
     title: String,
     buddy: BuddyLook? = null,
     expression: BuddyExpression? = null,
+    allStages: (() -> Unit)? = null,
 ) {
     Column {
         buddy?.let { TitleBuddy(it, expression ?: it.everydayExpression) }
-        PageTitleRow(title)
+        if (allStages == null) {
+            PageTitleRow(title)
+        } else {
+            PageTitleRow(title, verticalAlignment = Alignment.CenterVertically) { AllStagesLink(allStages) }
+        }
     }
 }
 

@@ -125,7 +125,7 @@ internal class HeldStopSkip(
     val stops = GoalStopStore(api, cache, LearnStore(FakeLearnApi(emptyList()), cache, scope, { "UTC" })) { "UTC" }
     val model = StopSkipViewModel(stops, EventTracker {})
 
-    fun submit() = model.skip(STOP, StopKind.Lesson, StopSkipSurface.Learn)
+    fun submit() = model.skip(STOP, StopKind.Lesson, StopSkipSurface.NextStop)
 
     fun fail() {
         api.skip = { throw ApiException(ApiError.Network) }

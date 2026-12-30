@@ -544,7 +544,7 @@ internal fun GoalAtRestPage(
             null
         }
 
-    PausedPage(padding, buddy, failure, banner = banner, other = other) { main ->
+    PausedPage(padding, buddy, failure, allStages = goal?.let { { navigate(AppRoute.Plan()) } }, banner = banner, other = other) { main ->
         if (limited) {
             activeGoals(main)
         } else if (goal != null) {
@@ -563,6 +563,7 @@ internal fun PausedPage(
     padding: PaddingValues,
     buddy: BuddyLook,
     failure: String?,
+    allStages: (() -> Unit)?,
     banner: @Composable () -> Unit = {},
     other: (@Composable () -> Unit)? = null,
     main: @Composable (Modifier) -> Unit,
@@ -573,7 +574,12 @@ internal fun PausedPage(
         bottomBar = { TaskActions(back = other) { modifier -> main(modifier) } },
     ) {
         banner()
-        LearnPageHeader(stringResource(R.string.learn_paused_title), buddy = buddy, expression = BuddyExpression.Sleepy)
+        LearnPageHeader(
+            stringResource(R.string.learn_paused_title),
+            buddy = buddy,
+            expression = BuddyExpression.Sleepy,
+            allStages = allStages,
+        )
     }
 }
 
@@ -586,6 +592,7 @@ private fun Preparing(
     padding: PaddingValues,
     buddy: BuddyLook,
 ) {
+    val allStages = { navigator.open(AppRoute.Plan()) }
     val setup by app.onboarding.onboardings[read.goalId.toString()].collectShown()
     val onboarding = setup.value
     val left = onboarding?.left()
@@ -606,11 +613,11 @@ private fun Preparing(
                     }
                 }
             },
-        ) { LearnPageHeader(read.displayName, buddy = buddy) }
+        ) { LearnPageHeader(read.displayName, buddy = buddy, allStages = allStages) }
         return
     }
     if (onboarding != null) SideEffect { waited = true }
-    val preparing: @Composable () -> Unit = { onboarding?.let { LearnPreparing(app, navigator, it, padding) } }
+    val preparing: @Composable () -> Unit = { onboarding?.let { LearnPreparing(app, navigator, it, padding, allStages) } }
     if (onboarding != null && left != null) {
         if (left == OnboardingLeft.Reveal) {
             TabPlanReveal(
@@ -619,12 +626,12 @@ private fun Preparing(
                 reveal,
                 onboarding.goal,
                 buddy,
-                frame = learnRevealFrame(padding),
+                frame = learnRevealFrame(padding, allStages),
                 fallback = preparing,
                 onTailor = { navigator.open(AppRoute.GoalSetup(goalId, tailor = true)) }.takeIf { onboarding.canTailor },
             )
         } else {
-            SetupLeft(left, buddy, padding) { navigator.open(AppRoute.GoalSetup(goalId)) }
+            SetupLeft(left, buddy, padding, allStages) { navigator.open(AppRoute.GoalSetup(goalId)) }
         }
         return
     }
@@ -632,10 +639,10 @@ private fun Preparing(
     val scope = rememberCoroutineScope()
 
     if (setup is LoadState.Failed) {
-        LoadFailedMessage(
-            onRetry = { scope.launch { app.onboarding.onboardings[read.goalId.toString()].refresh() } },
-            modifier = Modifier.padding(padding),
-        )
+        LearnPage(padding) {
+            LearnPageHeader(read.displayName, allStages = allStages)
+            LoadFailedMessage(onRetry = { scope.launch { app.onboarding.onboardings[goalId].refresh() } })
+        }
         return
     }
 
@@ -643,7 +650,7 @@ private fun Preparing(
 
     if (poll.stalled || onboarding == null) {
         LearnPage(padding) {
-            LearnPageHeader(stringResource(R.string.learn_title))
+            LearnPageHeader(stringResource(R.string.learn_title), allStages = allStages)
             if (poll.stalled) GenerationFailureNotice(GenerationFailure.Connection, poll.restart) else LearnPlanWait(read.displayName)
         }
     } else {
@@ -657,6 +664,7 @@ private fun LearnPreparing(
     navigator: AppNavigator,
     onboarding: PathOnboarding,
     padding: PaddingValues,
+    allStages: () -> Unit,
 ) {
     val goalId = onboarding.goal.id.toString()
     val followed = rememberFollowedLessonOne(app.onboarding, goalId, onboarding, GenerationKind.FirstLesson)
@@ -669,6 +677,7 @@ private fun LearnPreparing(
     val lessons = rememberGoalTries(app, goalId, navigator::open)
     if (ready != null) {
         LearnPage(padding) {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { AllStagesLink(allStages) }
             val lesson = ready.lesson
             val cover =
                 com.zoonk.android.feature.session.Cover(
@@ -698,7 +707,7 @@ private fun LearnPreparing(
             }
         },
     ) {
-        LearnPageHeader(stringResource(R.string.learn_title))
+        LearnPageHeader(stringResource(R.string.learn_title), allStages = allStages)
         LessonOneReadyStatus(false) {
             SetupStrip(wait, onboarding.goal.kind, followed.run, arrives = opened != wait.key, onStartLesson = start)
         }
@@ -709,10 +718,14 @@ private fun LearnPreparing(
  * The plan's reveal itself, in Learn's frame: one press ends it and opens lesson 1. What was chosen goes in a pane
  * beside it where the window has room, as on the setup's reveal.
  */
-internal fun learnRevealFrame(padding: PaddingValues): RevealFrame =
+internal fun learnRevealFrame(
+    padding: PaddingValues,
+    allStages: () -> Unit,
+): RevealFrame =
     { note, bar, aside, content ->
         PageWithSupportingPane(supportingPane = aside, modifier = Modifier.padding(padding).consumeWindowInsets(padding)) { beside ->
             LearnPage(PaddingValues(), note = note, bottomBar = bar) {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { AllStagesLink(allStages) }
                 Column(verticalArrangement = Arrangement.spacedBy(24.dp)) { content(beside) }
             }
         }
@@ -740,6 +753,7 @@ internal fun SetupLeft(
     left: OnboardingLeft,
     buddy: BuddyLook,
     padding: PaddingValues,
+    allStages: () -> Unit,
     onContinue: () -> Unit,
 ) {
     val reveal = left == OnboardingLeft.Reveal
@@ -772,6 +786,7 @@ internal fun SetupLeft(
             ),
             buddy = buddy,
             expression = if (reveal) BuddyExpression.Cheer else null,
+            allStages = allStages,
         )
     }
 }

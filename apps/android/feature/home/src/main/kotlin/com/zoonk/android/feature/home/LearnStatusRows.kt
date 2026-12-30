@@ -29,7 +29,6 @@ import com.zoonk.android.feature.missions.over
 import com.zoonk.android.feature.session.DayMission
 import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.feature.session.StopStatus
-import com.zoonk.android.feature.session.ref
 import com.zoonk.android.feature.session.stopQuestionCount
 import com.zoonk.android.feature.session.stopTitle
 import com.zoonk.android.feature.session.toPathStop
@@ -40,6 +39,7 @@ import com.zoonk.android.ui.characters.Buddy
 import com.zoonk.android.ui.characters.BuddyCrop
 import com.zoonk.android.ui.components.AllowanceCells
 import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.InlineFailure
 import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LearnKind
@@ -50,6 +50,7 @@ import com.zoonk.android.ui.components.SectionHeader
 import com.zoonk.android.ui.components.SheetRow
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.comesBackDay
+import com.zoonk.android.ui.components.revealWhenShown
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.withTabularFigures
@@ -118,8 +119,8 @@ private fun DailyMissions(
         missions,
         aside.buddy,
         aside.buddyName,
-        onOpen = aside.onMission,
-        startsEnabled = aside.canStart(),
+        onOpen = aside.actions.openMission,
+        startsEnabled = aside.actions.canStart(),
         opening = { it.tap != null && it.tap == aside.pending() },
         openFailed = { it.tap != null && it.tap == aside.failed() },
     )
@@ -157,7 +158,7 @@ internal fun LearnPageMissionSheet(
     var open by aside.sheets.page
     val mission = model.pageMission ?: return
     val offer = aside.page ?: return
-    if (open) PageMissionSheet(mission, offer, aside.navigate, onDismiss = { open = false })
+    if (open) PageMissionSheet(mission, offer, aside.actions.navigate, onDismiss = { open = false })
 }
 
 /** The onboarding missions while one this app can show is still open. */
@@ -224,13 +225,13 @@ internal fun QuietRow(
 ) {
     val quiet = model.read.learn.quiet ?: return
     if (quiet.kind == LearnQuietRow.Kind.PRONUNCIATION) {
-        LanguagePracticeNotice(model.goalId, aside.pronunciation, aside.navigate)
+        LanguagePracticeNotice(model.goalId, aside.pronunciation, aside.actions.navigate)
     }
     if (quiet.kind == LearnQuietRow.Kind.ALLOWANCE) {
-        model.allowance?.let { LimitRow(it, aside.sheets.limit) { aside.navigate(AppRoute.Subscription) } }
+        model.allowance?.let { LimitRow(it, aside.sheets.limit) { aside.actions.navigate(AppRoute.Subscription) } }
     }
     val stop = quiet.stop?.toPathStop() ?: return
-    val action = MissionOpens.Stop(stop.ref(model.goalId))
+    val tap = LearnTap.Quiet(stop.key)
     val mistakes = quiet.kind == LearnQuietRow.Kind.MISTAKES
     val detail =
         when {
@@ -248,6 +249,8 @@ internal fun QuietRow(
             }
         },
         meta = detail?.let { { Text(it) } },
-        onClick = { if (aside.canStart()) aside.onMission(action) },
+        busy = aside.pending() == tap,
+        onClick = { aside.actions.start(stop, tap) },
     )
+    if (aside.failed() == tap) InlineFailure(stringResource(R.string.learn_step_open_failed), Modifier.revealWhenShown())
 }

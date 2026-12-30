@@ -6,6 +6,7 @@
     <string name="learn_exam_over_line">Add your result, or keep going from where you are.</string>
     <string name="learn_add_result">Add result</string>
     <string name="learn_trickster_line">“Think you know it? Show me.”</string>
+    <string name="learn_back_to_learn">Back to Learn</string>
     <string name="learn_back_to_stage">Back to Stage %1$d</string>
     <plurals name="learn_review_line">
         <item quantity="one">%d question on what you’ve learned.</item>

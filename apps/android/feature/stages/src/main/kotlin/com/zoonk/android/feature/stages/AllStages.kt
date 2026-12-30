@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -36,6 +37,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -109,7 +111,11 @@ internal fun AllStages(
                 style = MaterialTheme.typography.titleMedium,
             )
             stages?.progress?.let {
-                Box(if (standing != null) Modifier.clickable(onClick = standing).padding(vertical = 12.dp) else Modifier) {
+                val button =
+                    standing?.let { show ->
+                        Modifier.clickable(role = Role.Button, onClick = show).sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                    }
+                Box(button ?: Modifier, contentAlignment = Alignment.Center) {
                     GoalShareMark(it)
                 }
             }

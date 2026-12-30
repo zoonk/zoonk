@@ -157,6 +157,10 @@ internal fun PlanItems(
     val buddy = page.summary.buddy
 
     val exam = links.hasExam
+    val active = page.goal.status == LearnerSummaryGoal.Status.ACTIVE
+    if (active) {
+        MenuItem(R.drawable.ic_event_available, stringResource(R.string.learn_week_title), closing { open(StagesSheet.Week) })
+    }
     if (exam) MenuItem(R.drawable.ic_school, stringResource(R.string.plan_about_exam), closing(links::exam))
     libraryCourse?.let { course ->
         MenuItem(
@@ -189,14 +193,10 @@ internal fun PlanItems(
             closing { links.certificates(certificates) },
         )
     }
-    if (exam || libraryCourse != null || hasChapters || page.plan.examDate != null || skipped ||
+    if (active || exam || libraryCourse != null || hasChapters || page.plan.examDate != null || skipped ||
         placement != null || page.plan.focusTest != null || certificates.isNotEmpty()
     ) {
         HorizontalDivider()
-    }
-
-    if (!page.isPaused) {
-        MenuItem(R.drawable.ic_event_available, stringResource(R.string.learn_week_title), closing { open(StagesSheet.Week) })
     }
 
     // A course a company keeps for its own team has no link to share; an API that doesn't say has one.

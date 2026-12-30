@@ -21,7 +21,9 @@ import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.AppSnackbars
 import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.EventTracker
+import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
+import com.zoonk.android.data.Resource
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
@@ -33,14 +35,19 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.MoreButton
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-enum class StopSkipSurface(
+sealed class StopSkipSurface(
     val value: String,
 ) {
-    Learn("learn"),
-    NextStop("nextStop"),
-    Task("task"),
+    class Learn(
+        val read: Resource<LearnRead>,
+    ) : StopSkipSurface("learn")
+
+    data object NextStop : StopSkipSurface("nextStop")
+
+    data object Task : StopSkipSurface("task")
 }
 
 /** What a skip left: what comes next, or the story of the block it ended. */
@@ -103,6 +110,8 @@ class StopSkipViewModel(
                         if (answer.skipped && kind == StopKind.Lesson) undoable.send(started, stop)
                         val story = answer.story?.takeIf { it.beats.isNotEmpty() && started == visit.number }
                         skipped.send(started, SkippedStop(answer.next, story?.let { stops.tell(stop.goalId, it) }))
+                        // Only Learn draws its cover from a separate read. A failed refresh keeps the old cover.
+                        if (surface is StopSkipSurface.Learn) surface.read.freshState.first { it is LoadState.Loaded }
                     }
 
                     is MutationResult.Failed -> {

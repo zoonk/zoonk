@@ -21,8 +21,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.data.Resource
 import com.zoonk.android.feature.missions.OnboardingMissionActions
-import com.zoonk.android.feature.session.MissionOpens
-import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.rememberMoveFocus
@@ -58,12 +56,10 @@ internal class LearnAsideState(
     val notice: @Composable (onDismissed: () -> Unit) -> Unit,
     val pronunciation: LanguageTodayPronunciation?,
     val sheets: LearnSheets,
-    val canStart: () -> Boolean,
-    val onMission: (MissionOpens) -> Unit,
+    val actions: LearnActions,
     /** The tap Learn waits for and the one that failed, read where a mission row shows them. */
     val pending: () -> LearnTap?,
     val failed: () -> LearnTap?,
-    val navigate: (AppRoute) -> Unit,
     /** The onboarding missions' sheet: its steps open their places, and its skips save. */
     val missions: OnboardingMissionActions? = null,
     /** The page Learn offers to fill; null without an account. */
@@ -115,6 +111,6 @@ internal fun LearnAsidePane(
     ) {
         LearnMissions(model, aside, full = true)
         LearnPageMission(model, aside, besideLessons = false)
-        LearnWeekRow(model.read.week, aside.weeklyRecap, Modifier, aside.navigate, aside.sheets.week, full = true)
+        LearnWeekRow(model.read.week, aside.weeklyRecap, Modifier, aside.actions.navigate, aside.sheets.week, full = true)
     }
 }

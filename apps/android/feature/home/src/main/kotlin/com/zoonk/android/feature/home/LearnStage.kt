@@ -38,8 +38,10 @@ import com.zoonk.android.feature.session.StopKind
 import com.zoonk.android.feature.session.StopStatus
 import com.zoonk.android.feature.session.cover
 import com.zoonk.android.feature.session.isLong
+import com.zoonk.android.feature.session.learnKind
 import com.zoonk.android.feature.session.rememberWaitState
 import com.zoonk.android.feature.session.startLabel
+import com.zoonk.android.feature.session.stopKindName
 import com.zoonk.android.feature.session.stopTitle
 import com.zoonk.android.feature.session.toNextLevel
 import com.zoonk.android.feature.session.toPathStop
@@ -56,10 +58,12 @@ import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.Eyebrow
 import com.zoonk.android.ui.components.ForwardIcon
 import com.zoonk.android.ui.components.InlineFailure
+import com.zoonk.android.ui.components.KindMark
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.LimitSubject
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.RowPicture
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.WholeWordsText
@@ -68,8 +72,17 @@ import com.zoonk.android.ui.components.comesBackLine
 import com.zoonk.android.ui.components.gateSentence
 import com.zoonk.android.ui.components.limitWords
 import com.zoonk.android.ui.components.needsAccount
+import com.zoonk.android.ui.components.revealWhenShown
 import com.zoonk.api.models.LearnerSummaryCompany
+import com.zoonk.api.models.StageCloser
 import com.zoonk.api.models.LearnCover as Turn
+
+@Composable
+internal fun AllStagesLink(onClick: () -> Unit) {
+    TextButton(onClick = onClick, edge = ButtonEdge.End, trailingIcon = ForwardIcon, size = ButtonSize.Small) {
+        Text(stringResource(R.string.navigation_plan))
+    }
+}
 
 @Composable
 internal fun LearnStage(
@@ -125,9 +138,7 @@ internal fun LearnStage(
                             stage?.subject?.let { Eyebrow(it, filled = true) }
                         }
                     }
-                    TextButton(onClick = all, edge = ButtonEdge.End, trailingIcon = ForwardIcon, size = ButtonSize.Small) {
-                        Text(stringResource(R.string.navigation_plan))
-                    }
+                    AllStagesLink(all)
                 }
             }
             if (picked == null) {
@@ -139,7 +150,7 @@ internal fun LearnStage(
                     Turn.REBUILD -> RebuildCover(model.read, viewModel, actions)
                     Turn.UNKNOWN_DEFAULT_OPEN_API -> Unit
                 }
-                OpeningWaitLine(rememberWaitState(viewModel.pending == LearnTap.Next))
+                OpeningWaitLine(rememberWaitState(viewModel.pending is LearnTap.Next))
             }
             val rows =
                 stage
@@ -166,8 +177,19 @@ internal fun LearnStage(
                     Modifier.padding(top = 16.dp),
                 )
             }
-            if (viewModel.failed != null && viewModel.failed !is LearnTap.Mission) {
-                InlineFailure(stringResource(R.string.learn_open_failed))
+            stage?.closer?.takeIf { it.state == StageCloser.State.SKIPPED }?.let { closer ->
+                val kind =
+                    when (closer.kind) {
+                        StageCloser.Kind.CALL -> StopKind.Call
+                        StageCloser.Kind.TRICKSTER -> StopKind.Trickster
+                        StageCloser.Kind.UNKNOWN_DEFAULT_OPEN_API -> return@let
+                    }
+                val stop = PathStop(closer.stopKey, kind, StopStatus.Skipped, planItemId = closer.planItemId)
+                CloserRow(stop, viewModel, actions)
+            }
+            val failure = viewModel.failed
+            if (failure is LearnTap.Stop || failure == LearnTap.Prepare || failure == LearnTap.KeepGoing) {
+                InlineFailure(stringResource(R.string.learn_open_failed), Modifier.revealWhenShown().padding(top = 8.dp))
             }
             company?.lessonsBackAt?.let { CompanyLessonsBack(company.mark, it, Modifier.padding(top = 12.dp)) }
         }
@@ -187,6 +209,8 @@ private fun StopCover(
     val active = stop.status == StopStatus.Active
     val waiting = stop.kind == StopKind.Lesson && stop.lessonId == null
     val busy = viewModel.pending
+    val tap = LearnTap.Next(stop.key)
+    val failed = viewModel.failed == tap
     val shown =
         when {
             limit != null -> {
@@ -230,19 +254,20 @@ private fun StopCover(
             else -> {
                 CoverAction(
                     if (active) stringResource(R.string.learn_continue_session) else cover.startLabel(),
-                    { actions.start(stop, LearnTap.Next) },
-                    busy == LearnTap.Next,
+                    { actions.start(stop, tap) },
+                    busy == tap,
                     actions.canStart(),
                 )
             }
         }
     val skip =
-        if (stop.canSkip && (stop.kind.isLong || stop.kind == StopKind.Review)) {
+        if (stop.canSkip && (stop.kind.isLong || stop.kind == StopKind.Review || failed)) {
             CoverAction(stringResource(R.string.learn_skip), { actions.skip(stop) }, skipping, busy == null)
         } else {
             null
         }
     LearnCover(shown, action, second = skip, progress = stop.answeredShare.takeIf { active })
+    if (failed && !skipping) InlineFailure(stringResource(R.string.learn_open_failed), Modifier.revealWhenShown().padding(top = 8.dp))
 }
 
 @Composable
@@ -257,7 +282,7 @@ internal fun BackToStage(
     OutlinedButton(onClick = {
         actions.navigate(AppRoute.Learn)
     }, Modifier.padding(top = 24.dp), leadingIcon = { ButtonIcon(R.drawable.ic_chevron_left) }) {
-        Text(if (number != null) stringResource(R.string.learn_back_to_stage, number) else stringResource(R.string.navigation_learn))
+        Text(if (number != null) stringResource(R.string.learn_back_to_stage, number) else stringResource(R.string.learn_back_to_learn))
     }
 }
 
@@ -371,15 +396,7 @@ private fun FinishedCover(
     }
     for (fight in fights) {
         if (fight == first) continue
-        ListRow(
-            modifier = Modifier.bleed(LIST_ITEM_INSET),
-            headline = { Text(stopTitle(fight)) },
-            leading = { Trickster(Modifier.size(32.dp), face = true) },
-            leadingIsGlyph = false,
-            meta = fight.stage?.let { { Text(stageName(it.toLong())) } },
-            chevron = false,
-            onClick = { actions.start(fight, LearnTap.Stop(fight.key)) },
-        )
+        CloserRow(fight, viewModel, actions)
     }
     if (first != null) {
         Column(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -389,4 +406,29 @@ private fun FinishedCover(
     offer?.courses?.forEach { course ->
         TextButton(onClick = { actions.navigate(AppRoute.CatalogCourse(course.courseId.toString())) }) { Text(course.title) }
     }
+}
+
+@Composable
+private fun CloserRow(
+    stop: PathStop,
+    viewModel: LearnViewModel,
+    actions: LearnActions,
+) {
+    val tap = LearnTap.Stop(stop.key)
+    ListRow(
+        modifier = Modifier.bleed(LIST_ITEM_INSET),
+        headline = { Text(stop.title ?: stopKindName(stop.kind)) },
+        leading = {
+            if (stop.kind == StopKind.Trickster) {
+                Trickster(Modifier.size(32.dp), face = true)
+            } else {
+                RowPicture { KindMark(stop.kind.learnKind) }
+            }
+        },
+        leadingIsGlyph = false,
+        meta = stop.stage?.let { { Text(stageName(it.toLong())) } },
+        chevron = false,
+        busy = viewModel.pending == tap,
+        onClick = { actions.start(stop, tap) },
+    )
 }

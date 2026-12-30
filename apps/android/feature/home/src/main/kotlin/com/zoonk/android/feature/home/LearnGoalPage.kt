@@ -204,13 +204,13 @@ fun LearnGoalPage(
             )
         }
     val actions =
-        remember(viewModel, skips, navigator, model, switching) {
+        remember(viewModel, skips, navigator, model, switching, learn) {
             val idle = { !switching && !skips.busy }
             LearnActions(
                 canStart = { idle() && viewModel.pending == null },
                 start = { stop, tap -> if (idle()) viewModel.start(model, stop, tap) },
                 skip = { stop ->
-                    if (idle() && viewModel.pending == null) skips.skip(stop.ref(model.goalId), stop.kind, StopSkipSurface.Learn)
+                    if (idle() && viewModel.pending == null) skips.skip(stop.ref(model.goalId), stop.kind, StopSkipSurface.Learn(learn))
                 },
                 openMission = { opens ->
                     if (opens is MissionOpens.Stop) {
@@ -262,11 +262,9 @@ fun LearnGoalPage(
                 },
                 pronunciation = language?.value?.pronunciation,
                 sheets = sheets,
-                canStart = actions.canStart,
-                onMission = actions.openMission,
+                actions = actions,
                 pending = { viewModel.pending },
                 failed = { viewModel.failed },
-                navigate = navigator::open,
                 page = page,
                 missions =
                     OnboardingMissionActions(

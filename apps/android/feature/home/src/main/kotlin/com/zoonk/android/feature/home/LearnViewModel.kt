@@ -34,7 +34,13 @@ import java.util.UUID
 /** What a tap on Learn is waiting for, so only that control shows it. */
 sealed interface LearnTap {
     /** Start or Continue, and Enter. */
-    data object Next : LearnTap
+    data class Next(
+        val key: String,
+    ) : LearnTap
+
+    data class Quiet(
+        val key: String,
+    ) : LearnTap
 
     data class Stop(
         val key: String,
