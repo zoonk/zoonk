@@ -86,7 +86,7 @@ When you're:
 - **Finding, reusing, placing or saving content, whoever's it is:** [Whose content it is](.agents/guides/content-ownership.md)
 - **Reading or changing something of a company's, whoever asks:** [Acting for a company](.agents/guides/company-changes.md)
 - **Changing a company page's lessons:** [A company's lessons](.agents/guides/company-lessons.md)
-- **Starting AI work a company may pay for, or its bill:** [Who pays](.agents/guides/company-billing.md)
+- **AI work a company may pay for, or its bill:** [Who pays](.agents/guides/company-billing.md)
 - **Reading, showing or storing an exam's text:** [Exams in the learner's language](.agents/guides/exam-language.md)
 - **Changing a route, the OpenAPI contract or a workflow:** [API app](apps/api/AGENTS.md)
 - **Changing a page or a Server Action in Main:** [Main app](apps/main/AGENTS.md)
