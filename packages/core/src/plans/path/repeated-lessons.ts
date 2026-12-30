@@ -18,15 +18,18 @@ export function listSameTitleLessons(
 
 /**
  * A title names one thing within a course, but not across them: textual inference in Portuguese
- * isn't textual inference in English. Two courses' lessons also have to teach the same skill.
+ * isn't textual inference in English. Two courses' lessons also have to teach the same skill. In a
+ * situation, "Suggest a time" teaches that situation's own lines.
  */
 export function withoutRepeatedLessons({
   kept,
   sameTitleLinks,
+  situations,
   units,
 }: {
   kept: readonly ExistingPlanItem[];
   sameTitleLinks: SameTitleLinks;
+  situations: ReadonlySet<string>;
   units: readonly QueueUnit[];
 }): QueueUnit[] {
   const listKeys = (lessonId: string, title: string) =>
@@ -38,8 +41,8 @@ export function withoutRepeatedLessons({
     ),
   );
 
-  return units.filter(({ lessonId, title }) => {
-    const keys = lessonId ? listKeys(lessonId, title) : [];
+  return units.filter(({ chapterId, lessonId, title }) => {
+    const keys = lessonId && !situations.has(chapterId ?? "") ? listKeys(lessonId, title) : [];
 
     if (keys.some((key) => heldBy.has(key) && heldBy.get(key) !== lessonId)) {
       return false;

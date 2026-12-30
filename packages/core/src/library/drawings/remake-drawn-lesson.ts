@@ -104,10 +104,10 @@ export async function remakeDrawnLesson({
     const seen =
       shows &&
       (await photographLesson({
-        drawing: made.drawing,
-        lesson: shows === "made" ? { book: made.drawing.book, screens: made.screens } : shows,
+        lesson: shows === "made" ? { ...made, book: made.drawing.book } : shows,
         recorded,
         stage,
+        words: lesson,
       }));
 
     return {

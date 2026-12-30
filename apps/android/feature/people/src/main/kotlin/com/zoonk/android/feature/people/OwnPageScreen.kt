@@ -350,6 +350,7 @@ private fun OwnHeader(
                 style = MaterialTheme.typography.bodyLarge,
             )
         },
+        isVerified = page.isVerified,
         wideMark = WIDE_PHOTO,
     ) {
         if (!isPublic) PlainFact(stringResource(R.string.people_only_you), R.drawable.ic_lock)

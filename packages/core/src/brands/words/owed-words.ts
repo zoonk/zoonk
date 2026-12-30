@@ -2,7 +2,7 @@ import "server-only";
 import { type Filter, type TransactionClient, db, matching, sql, tables } from "@zoonk/db";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { countOnceToday } from "../_utils/daily-count";
-import { getZoonkCourseWhere } from "../directory/_utils/zoonk-courses";
+import { OPEN_ZOONK_COURSE } from "../directory/_utils/zoonk-courses";
 import { getPublicBrandWhere } from "../directory/list-brands";
 import { PRODUCT_ORDER } from "../products/product-order";
 import { findBrandSubscription } from "../sites/subscription";
@@ -28,7 +28,7 @@ export const PLACED_COURSE = {
 
 /** The courses of a brand's page that stand on no topic. A translation stands where its original does. */
 export const UNFILED_COURSE = {
-  OR: [PLACED_COURSE, getZoonkCourseWhere()],
+  OR: [PLACED_COURSE, OPEN_ZOONK_COURSE],
   brandTopicId: { isNull: true },
 } satisfies Filter<"courses">;
 

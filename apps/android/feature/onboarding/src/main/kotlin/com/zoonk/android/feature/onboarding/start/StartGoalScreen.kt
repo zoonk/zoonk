@@ -108,7 +108,7 @@ fun StartGoalScreen(
         sessionKey = signedIn?.session?.localId,
         canAttach = signedIn?.isGuest == false,
         navigator,
-        tries = rememberEntryTries(app, navigator::open),
+        tries = rememberEntryTries(app),
         profile = app.learningProfile.profile,
         saveBuddy = { kind, name -> app.learningProfile.setBuddy(kind, Buddy.Glasses.ROUND, name) },
         heldGoals = summary.value?.goals?.held(),

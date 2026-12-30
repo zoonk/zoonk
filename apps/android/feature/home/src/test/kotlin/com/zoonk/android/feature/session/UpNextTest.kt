@@ -84,7 +84,7 @@ class UpNextTest {
         after(6_000)
 
         assertEquals(0, harness.api.starts.size)
-        rule.onNodeWithText(appString(R.string.session_next_lesson_ready)).assertExists()
+        rule.onNodeWithContentDescription(appString(R.string.session_next_lesson_ready)).assertExists()
         rule.onNodeWithText(appString(R.string.session_next_start)).assertIsNotFocused()
     }
 
@@ -118,7 +118,7 @@ class UpNextTest {
         rule.onNodeWithContentDescription(appString(GenerationKind.Lesson.label)).assertExists()
 
         after(5_000)
-        rule.onNodeWithText(appString(R.string.session_next_lesson_ready)).assertExists()
+        rule.onNodeWithContentDescription(appString(R.string.session_next_lesson_ready)).assertExists()
     }
 
     @Test

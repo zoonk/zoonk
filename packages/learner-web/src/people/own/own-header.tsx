@@ -76,6 +76,7 @@ export function OwnHeader({ onEdit, onPhoto }: { onEdit: () => void; onPhoto: ()
         </>
       }
       headline={page.now && <PersonHeadline now={page.now} />}
+      isVerified={page.isVerified}
       line={
         page.line ?? (
           <button

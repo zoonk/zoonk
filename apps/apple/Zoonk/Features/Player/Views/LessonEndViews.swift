@@ -859,7 +859,7 @@ private struct TriedInWaitAction: View {
 
   @Environment(AppRouter.self) private var router
   @Environment(OnboardingStore.self) private var onboarding
-  @State private var readyAt: Date?
+  @State private var readyAt: ContinuousClock.Instant?
 
   var body: some View {
     let view = onboarding.onboarding(goalID: goalID).value
@@ -870,7 +870,7 @@ private struct TriedInWaitAction: View {
     Group {
       if let ready {
         Button {
-          if let readyAt, Date.now.timeIntervalSince(readyAt) < 0.4 { return }
+          guard !SecondTap.cameUnseen(at: readyAt) else { return }
           router.dismissTask()
           router.open(.lesson(lessonId: ready.id, goalId: goalID))
         } label: {

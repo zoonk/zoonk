@@ -186,7 +186,7 @@ private actor PageSwitchServer: ClientTransport {
 
     return #"""
       {"addresses":{"page":\#(address),"site":null,"siteState":"needsPlus"},"adultOn":null,"ageNeeded":null,"belt":null,"contact":null,
-      "cvGenerationId":null,"interests":[],"isReviewAsked":false,"isSearchable":true,"line":null,
+      "cvGenerationId":null,"interests":[],"isReviewAsked":false,"isSearchable":true,"isVerified":false,"line":null,
       "links":[\#(links)],"name":"Ana Souza","now":\#(now),"photoState":"hidden","photoUrl":null,
       "place":null,"projects":[],"removedReason":null,"showsBelt":true,"showsPlace":true,
       "skills":[],"state":"\#(losesAnswer != nil && !isPublished ? "private" : "public")","username":"\#(username)",

@@ -7,6 +7,7 @@ import { drawingPartsSchema } from "../content-fixes/handlers/lesson-screens/sch
 import { drawingBookSchema } from "../library/drawings/drawing-contract";
 import { drawingOfScreens } from "../library/drawings/drawing-of-screens";
 import { type RemadeProblems, remakeDrawnLesson } from "../library/drawings/remake-drawn-lesson";
+import { readSavedLessonMap } from "../library/lessons/lesson-map";
 import { CURRENT_STEPS } from "../library/lessons/lesson-versions";
 import { drawnLessonCheckSchema, drawnLessonParamsSchema } from "./drawn-lesson-contract";
 import { staffRead } from "./read";
@@ -28,7 +29,7 @@ type DrawnLessonFiles = Seen & {
 
 async function findDrawnLesson(lessonId: string) {
   const lesson = await db.query.lessons.findFirst({
-    columns: { id: true, language: true, title: true },
+    columns: { id: true, language: true, summary: true, title: true },
     where: { id: lessonId },
     with: {
       steps: {
@@ -87,7 +88,12 @@ export function getStaffDrawnLesson(input: unknown) {
       const { language, title } = lesson;
       const parts = drawingPartsSchema.nullable().parse(drawing.parts);
       // What learners have, which the code that packs a drawing may have moved on from.
-      const shows = { book: drawingBookSchema.parse(drawing.book), screens: lesson.steps };
+      const shows = {
+        book: drawingBookSchema.parse(drawing.book),
+        screens: lesson.steps,
+        summary: readSavedLessonMap(lesson.summary),
+      };
+
       const seen = await see({ language, parts, program, shows, words }, drawing);
 
       return {

@@ -208,10 +208,11 @@ export async function companyWorld() {
     stepId: worked.id,
   });
 
-  const [website, page, secondProduct, openingLine] = await Promise.all([
+  const [website, page, secondProduct, removedProduct, openingLine] = await Promise.all([
     secondWebsite(site.organization),
     companyAcademy({ organizationId, productId: site.product.id }),
     productFixture({ name: "Papertrail Quotes", organizationId }),
+    productFixture({ archivedAt: new Date(), name: "Papertrail Stamps", organizationId }),
     db.query.openingLines.findFirst({ where: { openingId: opening.id } }).then(foundRow),
   ]);
 
@@ -234,6 +235,7 @@ export async function companyWorld() {
     document,
     drawing,
     lessonId: first.lesson.id,
+    lessonPicture: asset,
     opening,
     openingLine,
     organizationId,
@@ -241,6 +243,7 @@ export async function companyWorld() {
     otherChapterLessonId,
     otherLessonId: second.lesson.id,
     otherProblem,
+    removedProduct,
     screens: { check, explanation, hook, worked },
     secondProduct,
     skillId: first.skillId,

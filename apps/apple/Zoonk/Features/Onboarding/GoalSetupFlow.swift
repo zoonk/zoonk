@@ -323,6 +323,14 @@ enum SecondTap {
   /// A press longer than this after its touch arrived came from somewhere else, such as a keyboard.
   static let pressLength = Duration.seconds(2)
 
+  /// A press on a control that came by itself at `arrival`, made before anyone could see it: it was
+  /// meant for what was there.
+  static func cameUnseen(
+    at arrival: ContinuousClock.Instant?, now: ContinuousClock.Instant = .now
+  ) -> Bool {
+    arrival.map { now - $0 < window } ?? false
+  }
+
   static func isTouchPress(
     receivedAt: ContinuousClock.Instant, at now: ContinuousClock.Instant
   ) -> Bool {
