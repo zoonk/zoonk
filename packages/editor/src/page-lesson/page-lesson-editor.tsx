@@ -259,7 +259,7 @@ function Maker({ onTry, started, ...props }: MakerProps & { started: KeptDraft }
 
   return (
     <div
-      className="flex flex-1 flex-col gap-5"
+      className="flex flex-1 flex-col gap-4 sm:gap-5"
       onDragOver={(event) => event.preventDefault()}
       onDrop={(event) => {
         event.preventDefault();

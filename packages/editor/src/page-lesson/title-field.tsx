@@ -39,7 +39,7 @@ export function TitleField({
         <textarea
           aria-invalid={problem ? true : undefined}
           aria-label={t({ description: "The name of a lesson.", message: "Name of the lesson" })}
-          className="text-title hover:bg-muted/60 focus-visible:ring-ring/50 aria-invalid:ring-destructive -mx-2 -my-1 field-sizing-content w-[calc(100%+1rem)] resize-none rounded-lg px-2 py-1 text-balance outline-none focus-visible:ring-3 aria-invalid:ring-1"
+          className="text-title hover:bg-muted/60 focus-visible:ring-ring/50 aria-invalid:ring-destructive -mx-2 -my-1 field-sizing-content w-[calc(100%+1rem)] resize-none rounded-lg px-2 py-1 text-balance outline-none focus-visible:ring-3 aria-invalid:ring-1 max-sm:text-xl"
           disabled={disabled}
           lang={language}
           maxLength={MAX_LESSON_TITLE}

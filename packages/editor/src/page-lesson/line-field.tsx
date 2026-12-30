@@ -75,7 +75,7 @@ export function LineField({
           aria-labelledby={id}
           aria-multiline="false"
           className={cn(
-            "border-input text-reading aria-invalid:border-destructive focus-visible:border-ring focus-visible:ring-ring/50 min-h-20 w-full rounded-lg border px-3 py-2.5 whitespace-pre-wrap outline-none focus-visible:ring-[3px] pointer-coarse:text-base",
+            "border-input text-reading aria-invalid:border-destructive focus-visible:border-ring focus-visible:ring-ring/50 min-h-16 w-full rounded-lg border px-3 py-2.5 whitespace-pre-wrap outline-none focus-visible:ring-[3px] pointer-coarse:text-base",
             value === "" &&
               "before:text-muted-foreground before:pointer-events-none before:float-left before:h-0 before:content-[attr(data-hint)]",
           )}
