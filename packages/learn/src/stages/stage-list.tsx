@@ -26,6 +26,10 @@ export type StageHref = (place: StagePlace) => string | null;
 
 const ROW_CLASS = "min-h-14 items-center gap-4";
 
+/** The learner's own row, on a tint under the line and the mark. */
+const HERE_CLASS =
+  "before:bg-success/10 hover:before:bg-success/15 active:before:bg-success/20 before:forced-bar";
+
 /** The marks' column: as wide as a stage's disc, which the line runs down the middle of. */
 const MARK_CLASS =
   "relative grid w-9 shrink-0 place-items-center content-center justify-center self-stretch";
@@ -181,11 +185,11 @@ function PlaceRow({
   );
 
   return href ? (
-    <ListRowLink className={ROW_CLASS} end={false} href={href}>
+    <ListRowLink className={cn(ROW_CLASS, isHere && HERE_CLASS)} end={false} href={href}>
       {content}
     </ListRowLink>
   ) : (
-    <div className={cn(LIST_ROW_CLASS, ROW_CLASS)}>{content}</div>
+    <div className={cn(LIST_ROW_CLASS, ROW_CLASS, isHere && HERE_CLASS)}>{content}</div>
   );
 }
 
