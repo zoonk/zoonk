@@ -20,7 +20,7 @@ Leave out a part only when there's nothing true to put in it.
 
 ## Where it goes
 
-- **X and Threads, in English and Portuguese.** Not LinkedIn or Instagram.
+- **X in English and Threads in Portuguese,** never both languages on one. Not LinkedIn or Instagram.
 - **As long as the explanation needs.** X has no limit to write for; the Threads app stops a message at 500 characters.
 - **A thread when the story has steps,** one step per message. Each message makes sense alone, since people see one without the others.
 - **One picture per message,** horizontal, from the [card tool](../../zoonk-video/references/numbers-cards.md): the chart on the message with the result, a code card on the ones that show the cause, the fix or a check. No vertical version.
