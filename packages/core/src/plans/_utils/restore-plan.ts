@@ -3,16 +3,9 @@ import { isDeepStrictEqual } from "node:util";
 import { db, matching, tables } from "@zoonk/db";
 import { type PlanSnapshot, parsePlanSnapshot } from "./plan-snapshot";
 
-/** `lastStage` is the plan's own now, so a snapshot older than `stageId` never takes an id it gave. */
-export async function loadPlanSnapshot({
-  changeId,
-  lastStage,
-}: {
-  changeId: string;
-  lastStage: number;
-}): Promise<PlanSnapshot | null> {
+export async function loadPlanSnapshot(changeId: string): Promise<PlanSnapshot | null> {
   const stored = await db.query.planChangeSnapshots.findFirst({ where: { changeId } });
-  return stored ? parsePlanSnapshot(stored.plan, { lastStage }) : null;
+  return stored ? parsePlanSnapshot(stored.plan) : null;
 }
 
 function listIds(

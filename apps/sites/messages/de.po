@@ -1983,14 +1983,14 @@ msgstr "Nicht lesbar"
 
 #. Under the switch “Pay for applicants’ lessons” when it's on: what the company pays. {ai} is an estimate that says so, such as “About $0.60”.
 #: src/components/dashboard/jobs/jobs-options.tsx
-msgctxt "8-vGvD"
-msgid "{lesson} for each finished lesson. {ai} for each new one."
+msgctxt "xnbjkv"
+msgid "{lesson} for each completed lesson. {ai} for each new one."
 msgstr "{lesson} für jede abgeschlossene Lektion. {ai} für jede neue Lektion."
 
 #. The same line for someone who can turn the switch off but not on. {ai} is an estimate that says so, such as “About $0.60”.
 #: src/components/dashboard/jobs/jobs-options.tsx
-msgctxt "C7H3yQ"
-msgid "{lesson} for each finished lesson. {ai} for each new one. Only an owner can turn it back on."
+msgctxt "drsO5I"
+msgid "{lesson} for each completed lesson. {ai} for each new one. Only an owner can turn it back on."
 msgstr "{lesson} für jede abgeschlossene Lektion. {ai} für jede neue Lektion. Nur ein Inhaber kann die Zahlung wieder aktivieren."
 
 #: src/components/dashboard/jobs/jobs-options.tsx
@@ -3057,6 +3057,11 @@ msgstr "Diese Person ist bereits im Team."
 msgctxt "8NTsDL"
 msgid "You’re already subscribed."
 msgstr "Du hast bereits ein Abo."
+
+#: src/components/dashboard/use-brand-action.ts
+msgctxt "wQ6R2U"
+msgid "Another page already uses this address."
+msgstr "Eine andere Seite verwendet diese Adresse bereits."
 
 #: src/components/dashboard/use-brand-action.ts
 msgctxt "aE6NgL"

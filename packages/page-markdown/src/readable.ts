@@ -37,7 +37,7 @@ function isLeftOut({ properties, tagName }: Element): boolean {
   );
 }
 
-/** A slider says where it stands: “Lessons finished in a month: 500 finished lessons”. */
+/** A slider says where it stands: “Completed lessons: 10, $1”. */
 function readSlider(node: Element): Element | null {
   const name = getAttribute(node, "ariaLabel");
   const value = getAttribute(node, "ariaValueText");
@@ -104,7 +104,7 @@ function readDetails(node: Element): ElementContent[] {
   );
 }
 
-/** A name and what stands beside it: “Each finished lesson: $0.10 (Once per person)”. */
+/** A name and what stands beside it: “Each completed lesson: $0.10 (Once per person)”. */
 function readTerms(node: Element): Element {
   const items = findAll(node, ({ tagName }) => tagName === "dt" || tagName === "dd");
 

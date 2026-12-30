@@ -66,7 +66,7 @@ describe("a challenge intro is a read", () => {
 
     await db
       .update(tables.planItems)
-      .set({ stage: 2, stageId: 2 })
+      .set({ stageId: 2 })
       .where(matching.planItems({ id: { in: [planItems[1]!.id, planItems[2]!.id] } }));
 
     const boss = await checkpointItemFixture({

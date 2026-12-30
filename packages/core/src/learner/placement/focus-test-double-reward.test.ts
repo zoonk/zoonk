@@ -57,7 +57,7 @@ describe("overlapping Focus tests", () => {
 
       await Promise.all(
         skills.map((skill, position) =>
-          planItemFixture({ planId: otherPlan.id, position, skillId: skill.id, stage: 1 }),
+          planItemFixture({ planId: otherPlan.id, position, skillId: skill.id, stageId: 1 }),
         ),
       );
 

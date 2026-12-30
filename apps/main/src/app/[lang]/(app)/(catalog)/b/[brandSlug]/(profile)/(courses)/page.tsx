@@ -26,12 +26,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           "Say what you want to do with {brand}, and get a short plan of lessons for it. Start free.",
           { brand: brand.name },
         ),
+      // Even with nothing to learn yet: a company that looks itself up finds Zoonk this way.
       isIndexed: brand.allCourses.length > 0 || brand.line !== null,
-      title: t({
-        description: "A search result's title for a brand's page. {brand} is its name.",
-        message: "Learn to use {brand}",
-        values: { brand: brand.name },
-      }),
+      title:
+        brand.isClaimed || brand.allCourses.length > 0 || brand.products.length > 0
+          ? t({
+              description: "A search result's title for a brand's page. {brand} is its name.",
+              message: "Learn to use {brand}",
+              values: { brand: brand.name },
+            })
+          : brand.name,
     }),
     params,
   });

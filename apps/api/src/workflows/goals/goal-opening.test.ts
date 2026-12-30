@@ -1499,7 +1499,7 @@ describe("a learn goal's opening", () => {
           planId: plan.id,
           position: 0,
           skillId: skill.id,
-          stage: 1,
+          stageId: 1,
           status: "todo",
           titleSnapshot: skill.name,
         });

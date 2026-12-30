@@ -27,12 +27,20 @@ function createLooks({ colors, pictures, places, shapes }: DrawingBook) {
       return shape ? [paint(shape)] : [];
     });
 
+  /** Where a finger finds it, before the film and where the film leaves it. */
+  const spotsOf = (id: string, at: number) =>
+    [places[at]?.picture ?? 0, places[at]?.film.at(-1)?.picture ?? 0].map(
+      (index) => pictures[index]?.spots.find((spot) => spot.id === id) ?? null,
+    );
+
   const movesAt = (at: number, moves: JsonValue | undefined) =>
     (places[at]?.moves ?? [])
       .filter(({ id }) => !Array.isArray(moves) || moves.includes(id))
       .map((move) => ({
+        id: move.id,
         kind: move.kind,
         label: move.label,
+        spots: spotsOf(move.id, at),
         stops: move.kind === "tap" ? [{ label: "", to: move.to }] : move.stops,
       }));
 
@@ -107,12 +115,8 @@ function wayOf(drawn: JsonValue | undefined, looks: Looks): JsonValue {
             looks.lookOf(place),
             looks
               .movesAt(place, drawn.moves)
-              .map(({ kind, label, stops }) =>
-                JSON.stringify([
-                  kind,
-                  label,
-                  stops.map((stop) => [stop.label, looks.lookOf(stop.to)]),
-                ]),
+              .map(({ stops, ...move }) =>
+                JSON.stringify([move, stops.map((stop) => [stop.label, looks.lookOf(stop.to)])]),
               )
               .toSorted(),
           ]),
@@ -123,7 +127,15 @@ function wayOf(drawn: JsonValue | undefined, looks: Looks): JsonValue {
 
 function readScreen({ book, content }: ScreenOnDrawing): JsonValue | null {
   const looks = createLooks(book);
-  return isJsonObject(content) ? [unfold(content, looks), wayOf(content.drawn, looks)] : null;
+
+  if (!isJsonObject(content)) {
+    return null;
+  }
+
+  const { drawn } = content;
+  // A small copy on the map or the board is as high as its part, whatever the drawing's height.
+  const height = isJsonObject(drawn) && "drawing" in drawn ? book.height : null;
+  return [unfold(content, looks), wayOf(drawn, looks), height];
 }
 
 /** Whether a learner would read and see the same on both, though one's drawing was made again. */
