@@ -92,7 +92,10 @@ final class LearnStore {
 
   func stages(goalID: String) -> Resource<Components.Schemas.GoalStages> {
     lists.kept(goalID) {
-      cache.resource(audience: .signedIn, domains: Self.stopDomains.union([.userSubscription])) {
+      cache.resource(
+        audience: .signedIn, domains: Self.stopDomains.union([.learnerModel, .userSubscription]),
+        maxAge: PlanStore.planCheckAge
+      ) {
         [api] session in
         guard let session else { return nil }
         return try await api.getStages(token: session.bearerToken, goalID: goalID)

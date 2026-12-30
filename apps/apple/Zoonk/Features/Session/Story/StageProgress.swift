@@ -48,16 +48,32 @@ struct StageEnd: View {
   let goal: String
   var exam = false
 
-  private var goalLine: String {
-    if exam {
-      return String(
-        localized: "of \(goal) studied", table: "Session",
-        comment: "After the percent of the exam plan studied, such as 14.5% of ENEM 2027 studied.")
+  private let stage = StageWidth()
+  @Environment(\.dynamicTypeSize) private var size
+  @Environment(\.legibilityWeight) private var legibility
+
+  private func goalLine(_ percent: String) -> AttributedString {
+    let sentence =
+      exam
+      ? LocalizedStringResource(
+        "\(percent) of \(goal) studied", table: "Session",
+        comment:
+          "At a stage’s end, the share of the exam plan studied, such as “14.5% of ENEM 2027 studied”. The percentage is drawn large."
+      )
+      : LocalizedStringResource(
+        "\(percent) of \(goal) done", table: "Session",
+        comment:
+          "At a stage’s end, the share of the course or level completed, such as “43% of Photography done” or “26% of A1 done”. The percentage is drawn large."
+      )
+    var options = AttributedString.LocalizationOptions()
+    options.applyReplacementIndexAttribute = true
+    var line = AttributedString(localized: sentence, options: options)
+    for (index, range) in line.runs[\.replacementIndex] where index == 1 {
+      line[range].font = Font(stage.smallReadout.uiFont(size, legibility: legibility))
+        .monospacedDigit()
+      line[range].foregroundColor = .successText
     }
-    return String(
-      localized: "of \(goal)", table: "Session",
-      comment:
-        "After a percent, the course or language level it measures, such as 43% of Photography.")
+    return line
   }
 
   @Environment(\.celebrates) private var celebrates
@@ -90,7 +106,7 @@ struct StageEnd: View {
           "Stage \(number) complete", table: "Session", locale: .appLanguage,
           comment:
             "The learner finished one of the numbered parts of their plan."
-        )
+        ), objectSpeaks: true
       ) {
         StageRoad(
           road: road,
@@ -117,27 +133,17 @@ struct StageEnd: View {
       share < 1 ? min(total - 1, (share * total).rounded()) : total
     }
     let scales = [100.0, 1000.0, 10000.0]
-    let decimals = scales.firstIndex { steps(before, $0) != steps(after, $0) } ?? 2
+    let decimals = scales.firstIndex { steps(before, $0) != steps(after, $0) } ?? 0
     let scale = scales[decimals]
     let from = steps(before, scale)
     let to = steps(after, scale)
     let value = (from + ((to - from) * progress).rounded()) / scale
     let format = FloatingPointFormatStyle<Double>.Percent.share().precision(
       .fractionLength(decimals))
-    return FlowLayout(spacing: 6, rowAlignment: .center) {
-      Text(to / scale, format: format)
-        .hidden()
-        .overlay {
-          Text(value, format: format)
-            .fixedSize()
-        }
-        .stageSmallReadoutStyle()
-        .foregroundStyle(.successText)
-      Text(verbatim: goalLine)
-        .stageLabel()
-        .foregroundStyle(.mutedForeground)
-    }
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(Text(verbatim: "\((to / scale).formatted(format)) \(goalLine)"))
+    return Text(goalLine(value.formatted(format)))
+      .stageLabel()
+      .foregroundStyle(.mutedForeground)
+      .multilineTextAlignment(.center)
+      .accessibilityLabel(Text(goalLine((to / scale).formatted(format))))
   }
 }

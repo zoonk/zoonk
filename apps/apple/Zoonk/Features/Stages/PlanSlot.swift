@@ -50,8 +50,7 @@ struct PlanSlotAnswer {
 /// One thing at a time, with "{count} more" bringing up the next, as main's slot does.
 /// An answer that changes the plan says what it did, with Undo, for a moment. In the page's column
 /// each is main's suggestion line, its summary with its own action, or an exam choice's "Choose"
-/// opening its options in a sheet, which the screen presents (`sheetChoice`); beside the page
-/// (`isInline`) it's the whole suggestion.
+/// opening its options in a sheet, which the screen presents (`sheetChoice`).
 struct PlanSuggestionSection: View {
   private enum Focus: Hashable {
     case item
@@ -68,7 +67,6 @@ struct PlanSuggestionSection: View {
 
   let context: PlanContext
   @Binding var answer: PlanSlotAnswer?
-  var isInline = false
   /// The exam choice the screen's sheet shows.
   var sheetChoice: GoalPlan.ExamChoice?
 
@@ -129,14 +127,7 @@ struct PlanSuggestionSection: View {
         // One row whichever shows, so a pointer resting on it stays on it.
         VStack(alignment: .leading, spacing: 8) {
           if let answer, let applied {
-            if isInline {
-              result(answer, change: applied.change, sentence: applied.sentence)
-            } else {
-              resultLine(answer, change: applied.change, sentence: applied.sentence)
-            }
-          } else if isInline {
-            slot(item)
-            answerFailure(item)
+            resultLine(answer, change: applied.change, sentence: applied.sentence)
           } else if item == .finished && context.plan.next != nil {
             // A finished goal's choices show at once in main's card, as its line's card would.
             VStack(alignment: .leading, spacing: 8) {
@@ -166,10 +157,6 @@ struct PlanSuggestionSection: View {
             }
           }
         }
-        .padding(.vertical, isInline ? 4 : 0)
-        // Beside the page a card's actions sit beside its words, so they're small, as main's
-        // panel draws them; the sheet a line opens draws them large.
-        .controlSize(isInline ? .small : .regular)
         .listRowSeparator(.hidden)
         .onHover { isHovering = $0 }
         .task(id: applied?.change.id) {
@@ -178,15 +165,9 @@ struct PlanSuggestionSection: View {
           }
         }
       } header: {
-        // Beside the page it heads the card, so paging to a taller or shorter one never moves it
-        // under the finger; under the line in the column, as main's is.
-        if isInline {
-          pager(index: index, count: items.count, isHidden: applied != nil)
-        }
+        EmptyView()
       } footer: {
-        if !isInline {
-          pager(index: index, count: items.count, isHidden: applied != nil)
-        }
+        pager(index: index, count: items.count, isHidden: applied != nil)
       }
       .disabled(answer?.editor.isSaving == true)
       .onChange(of: applied?.change.id) { _, shown in
@@ -204,36 +185,6 @@ struct PlanSuggestionSection: View {
   /// Only the session and goal that gave it see it.
   private var currentAnswer: PlanSlotAnswer? {
     answer.flatMap { $0.key == store.suggestionKey(goalId: context.goal.id) ? $0 : nil }
-  }
-
-  @ViewBuilder
-  private func result(
-    _ answer: PlanSlotAnswer, change: AppliedPlanChange, sentence: String
-  ) -> some View {
-    // An exam choice keeps its question, as main's does.
-    if case .choice(let choice) = answer.item {
-      SuggestionHeader(
-        Text.examChoiceQuestion(
-          group: choice.group, take: choice.take, unavailable: choice.unavailable)
-      )
-      .accessibilityFocused($focus, equals: .item)
-    }
-
-    SuggestionResult(text: sentence)
-      .accessibilityFocused($focus, equals: .result)
-
-    if change.canUndo {
-      ButtonRow {
-        undoButton(answer)
-      }
-      .buttonStyle(.outline)
-    }
-
-    if answer.editor.failed {
-      SuggestionSaveError()
-    } else if answer.editor.undoRefused {
-      UndoRefusedLine()
-    }
   }
 
   /// Main's answered line: the done mark, what the change did, and Undo.

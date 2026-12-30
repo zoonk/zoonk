@@ -43,6 +43,18 @@ struct PlanToolbar: ViewModifier {
   @ViewBuilder
   private var planItems: some View {
     Section {
+      if context.goal.status == .active, let view = home.view, view.goal.id == context.goal.id {
+        Button {
+          context.show(.week(view.week))
+        } label: {
+          Label {
+            Text("This week", tableName: "Home", comment: "The week's header")
+          } icon: {
+            Image(systemName: "calendar")
+          }
+        }
+      }
+
       if context.goal.kind == .exam {
         Button {
           router.open(.exam())
@@ -69,17 +81,6 @@ struct PlanToolbar: ViewModifier {
         }
       }
 
-      if let view = home.view, view.goal.id == context.goal.id {
-        Button {
-          context.show(.week(view.week))
-        } label: {
-          Label {
-            Text("This week", tableName: "Home", comment: "The week's header")
-          } icon: {
-            Image(systemName: "calendar")
-          }
-        }
-      }
       if !context.plan.stages.isEmpty {
         Button {
           context.show(.chapters)
@@ -121,29 +122,31 @@ struct PlanToolbar: ViewModifier {
       }
     }
 
-    if context.plan.shareable != false {
-      ShareLink(item: shareURL, preview: SharePreview(link: context.goal.displayName)) {
-        Label {
-          Text("Share the plan", tableName: "Plan", comment: "Shares a link to the plan")
-        } icon: {
-          Image(systemName: "square.and.arrow.up")
+    Section {
+      if context.plan.shareable != false {
+        ShareLink(item: shareURL, preview: SharePreview(link: context.goal.displayName)) {
+          Label {
+            Text("Share the plan", tableName: "Plan", comment: "Shares a link to the plan")
+          } icon: {
+            Image(systemName: "square.and.arrow.up")
+          }
         }
       }
-    }
 
-    Button {
-      router.select(.buddy)
-    } label: {
-      Label {
-        Text(
-          "Ask \(learner.buddyDisplayName)", tableName: "Plan")
-      } icon: {
-        Image(systemName: "questionmark.bubble")
+      Button {
+        router.select(.buddy)
+      } label: {
+        Label {
+          Text(
+            "Ask \(learner.buddyDisplayName)", tableName: "Plan")
+        } icon: {
+          Image(systemName: "questionmark.bubble")
+        }
       }
-    }
 
-    ReportProblemItem {
-      reporting = FeedbackContext(contentID: context.plan.planId, contentKind: .plan)
+      ReportProblemItem {
+        reporting = FeedbackContext(contentID: context.plan.planId, contentKind: .plan)
+      }
     }
   }
 

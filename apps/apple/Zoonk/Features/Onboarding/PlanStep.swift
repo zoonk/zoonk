@@ -14,6 +14,7 @@ struct PlanStep: View {
   var offersTailor = false
   /// The title of the page the reveal is part of, over it, as on Plan.
   var pageTitle: LocalizedStringResource?
+  var showsStagesLink = false
 
   @Environment(AppRouter.self) private var router
   @Environment(PlanStore.self) private var plans
@@ -37,14 +38,16 @@ struct PlanStep: View {
 
     Group {
       if let read, shows == .plan {
-        PlanReveal(view: view, plan: read, offersTailor: offersTailor, pageTitle: pageTitle)
+        PlanReveal(
+          view: view, plan: read, offersTailor: offersTailor, pageTitle: pageTitle,
+          showsStagesLink: showsStagesLink)
       } else if read == nil, case .failed = plan.state {
         GoalLoadFailure { await plan.refresh() }
       } else if read == nil || shows == nil {
         StepLoading()
       } else if let read, let setup {
         PlanWaitView(
-          view: view, run: shownRun, wait: setup, notice: read,
+          view: view, run: shownRun, wait: setup, notice: read, showsStagesLink: showsStagesLink,
           onSeePlan: seePlan, startLesson: startLesson)
       }
     }
@@ -118,6 +121,7 @@ private struct PlanWaitView: View {
   let run: FollowedRun
   let wait: SetupWait
   let notice: GoalPlan
+  let showsStagesLink: Bool
   let onSeePlan: () -> Void
   let startLesson: (GenerationWait.FirstLesson) -> Void
 
@@ -130,6 +134,7 @@ private struct PlanWaitView: View {
     TimelineView(.periodic(from: .now, by: 1)) { context in
       ZoonkList {
         StepHeader(title: Text(verbatim: view.goal.displayName), says: says)
+        if showsStagesLink { AllStagesLink() }
 
         Section {
           GuideSteps(steps: steps(at: context.date))
@@ -316,6 +321,7 @@ private struct PlanReveal: View {
   let plan: GoalPlan
   let offersTailor: Bool
   let pageTitle: LocalizedStringResource?
+  let showsStagesLink: Bool
 
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
@@ -365,6 +371,7 @@ private struct PlanReveal: View {
 
             RevealHeading(
               goalName: goal.displayName, preparing: preparing, isTitled: pageTitle != nil)
+            if showsStagesLink { AllStagesLink() }
           }
         }
         .listRowSeparator(.hidden)

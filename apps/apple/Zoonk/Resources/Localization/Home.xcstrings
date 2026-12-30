@@ -516,6 +516,9 @@
     },
     "Practice your mistakes" : {
       "comment" : "Opens today's mistakes practice"
+    },
+    "Back to %@" : {
+      "comment" : "Returns to the named page, such as Learn"
     }
   },
   "version" : "1.0"

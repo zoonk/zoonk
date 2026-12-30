@@ -186,7 +186,7 @@ final class LearnStoreTests: XCTestCase {
   func testSkippingALongTaskShowsWhatFollowsIt() async throws {
     let view = try StudyFixtures.learn("mock-next")
     let stop = try nextStop(of: view)
-    let after = try StudyFixtures.next("first-block")
+    let after = try StudyFixtures.next("preparing")
     let api = StudyAPIStub(
       home: .goal(view), starts: [.success(.waiting(.writing(.mock, run: "run")))],
       skips: StopSkip(next: after, skipped: true, story: nil))
@@ -205,6 +205,8 @@ final class LearnStoreTests: XCTestCase {
     let skipped = await api.skipped
     XCTAssertEqual(skipped.map(\.stopKey), [stop.key])
     XCTAssertEqual(store.view?.sessionNext, after)
+    XCTAssertNil(
+      store.view?.coverStop, "The mock came back while the next lessons were being prepared")
     XCTAssertEqual(store.sessionState(for: request), store.learn.state)
 
     await api.failLearnReads()
@@ -213,6 +215,8 @@ final class LearnStoreTests: XCTestCase {
     await store.learn.refresh()
     XCTAssertEqual(store.learn.freshState, .failed(.network))
     XCTAssertEqual(store.view?.sessionNext, after)
+    XCTAssertNil(
+      store.view?.coverStop, "The mock came back while the next lessons were being prepared")
     XCTAssertEqual(store.sessionState(for: request), store.learn.state)
   }
 

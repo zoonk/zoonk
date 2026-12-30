@@ -29,7 +29,7 @@ struct LearnActions: View {
         .keyboardShortcut(.defaultAction)
         .disabled(busy != nil)
     } else {
-      if stop.isLongTask || stop.kind == .review || failed, stop.canSkip {
+      if busy == .skip || (stop.canSkip && (stop.isLongTask || stop.kind == .review || failed)) {
         button(.skip) {
           Text(
             "Skip", tableName: "Home",

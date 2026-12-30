@@ -122,26 +122,27 @@ struct ExamDateRow: View {
     Button(action: open) {
       SettingRowLabel(
         title: Text("Exam date", tableName: "Plan", comment: "Setting: the exam's date"),
-        systemImage: "flag", value: Text(verbatim: value)
+        systemImage: "flag",
+        value: examDate.label
+          ?? Text(
+            "Not set", tableName: "Plan", comment: "The exam date row while nobody knows the day")
       )
       .disclosureChevron()
     }
   }
+}
 
-  private var value: String {
-    guard let date = examDate.date else {
-      return String(
-        localized: "Not set", table: "Plan", comment: "The exam date row while nobody knows the day"
-      )
-    }
-
+extension GoalPlan.ExamDate {
+  var label: Text? {
+    guard let date else { return nil }
     let written = PlanDate.format(
-      date, examDate.namedMonth ? .rowMonth : .row, today: date, year: .always)
+      date, namedMonth ? .rowMonth : .row, today: date, year: .always)
 
-    return examDate.estimated
-      ? String(
-        localized: "~\(written)", table: "Plan",
-        comment: "An estimated day or month, like '~Nov 20'")
-      : written
+    return Text(
+      verbatim: estimated
+        ? String(
+          localized: "~\(written)", table: "Plan",
+          comment: "An estimated day or month, like '~Nov 20'")
+        : written)
   }
 }

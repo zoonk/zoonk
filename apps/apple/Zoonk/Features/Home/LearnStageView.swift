@@ -75,7 +75,9 @@ struct LearnStageView<Cover: View>: View {
     return road?.stages.first { $0.id == router.pickedStageID }
   }
   let buddy: BuddyLook
+  let busy: String?
   let open: (GoalStop) -> Void
+  let replay: (StopPlace) -> Void
   @ViewBuilder let cover: () -> Cover
 
   private var road: Components.Schemas.Road? { picked?.road ?? view.road }
@@ -108,6 +110,7 @@ struct LearnStageView<Cover: View>: View {
           }
         }
         .padding(.horizontal, -gutter)
+        .layoutBlock(.graphic)
       }
 
       AccessibilityStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -131,17 +134,7 @@ struct LearnStageView<Cover: View>: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         if view.goal.kind != .explain {
-          Button {
-            router.open(.stages())
-          } label: {
-            HStack(spacing: 4) {
-              Text(StagesScreen.title).typeStyle(.note.weight(.medium))
-              Image(systemName: "chevron.forward").imageScale(.small)
-            }
-            .frame(minHeight: 44)
-            .contentShape(.rect)
-          }
-          .buttonStyle(.plain)
+          AllStagesLink()
         }
       }
       if let pick {
@@ -157,13 +150,14 @@ struct LearnStageView<Cover: View>: View {
         let rows = stage.stops.filter {
           pick != nil || $0.key != view.coverStop?.key || view.shownCover != .stop
         }
-        if !rows.isEmpty {
-          StageLessons(
-            lessons: rows.map {
-              .init(id: $0.key, title: $0.displayTitle, art: $0.coverArt, done: $0.isOver)
+        let lessons = stage.lessons(rows)
+        if !lessons.isEmpty {
+          StageLessons(lessons: lessons, busy: busy) { lesson in
+            if let stop = rows.first(where: { $0.key == lesson.id }) {
+              open(stop)
+            } else {
+              replay(StopPlace(goalID: view.goal.id, stopKey: lesson.id))
             }
-          ) { lesson in
-            if let stop = rows.first(where: { $0.key == lesson.id }) { open(stop) }
           }.padding(.top, pick == nil ? 16 : 0)
         }
       }
@@ -177,7 +171,11 @@ struct LearnStageView<Cover: View>: View {
                 "Back to Stage \(current.number)", tableName: "Home",
                 comment: "Returns to the learner’s current stage")
             } else {
-              Text(AppTab.learn.title)
+              let page = String(localized: AppTab.learn.title)
+              Text(
+                "Back to \(page)", tableName: "Home",
+                comment: "Returns to the named page, such as Learn"
+              )
             }
           } icon: {
             Image(systemName: "chevron.backward")
@@ -197,9 +195,43 @@ struct LearnStageView<Cover: View>: View {
       .typeStyle(.snugReading.weight(.semibold))
       .wholeWords(stage.title, in: .snugReading.weight(.semibold))
       .accessibilityAddTraits(.isHeader)
+      .layoutBlock(.heading, text: Text(withSigns: stage.title))
   }
 
   @ViewBuilder private func subject(_ stage: LearnStage) -> some View {
     if let subject = stage.subject { Text(subject).chip(wraps: true) }
+  }
+}
+
+struct AllStagesLink: View {
+  @Environment(AppRouter.self) private var router
+
+  var body: some View {
+    Button {
+      router.open(.stages())
+    } label: {
+      HStack(spacing: 4) {
+        Text(StagesScreen.title).typeStyle(.note.weight(.medium))
+        Image(systemName: "chevron.forward").imageScale(.small)
+      }
+      .frame(minHeight: 44)
+      .contentShape(.rect)
+    }
+    .buttonStyle(.plain)
+  }
+}
+
+extension LearnStage {
+  fileprivate func lessons(_ rows: [GoalStop]) -> [StageLessons.Lesson] {
+    let ordered = rows.filter { !$0.isOver } + rows.filter(\.isOver)
+    var lessons = ordered.map {
+      StageLessons.Lesson(id: $0.key, title: $0.displayTitle, art: $0.coverArt, done: $0.isOver)
+    }
+    if let closer, closer.state == .skipped, closer.kind != .unrecognized {
+      let kind: GoalStop.Kind = closer.kind == .call ? .call : .trickster
+      lessons.append(
+        .init(id: closer.stopKey, title: kind.name, art: .activity(kind.learnKind), done: false))
+    }
+    return lessons
   }
 }
