@@ -13,7 +13,7 @@ export function HeroPieces() {
           message:
             "A roastery’s lesson: a photo of a coffee bag, with a ring on the clip to press.",
         })}
-        at={[-10, 90, 290, -7]}
+        at={[52, 110, 270, -7]}
         eager
         name="freshBag"
         phone={[-24, 60, 200, -7]}
@@ -24,7 +24,7 @@ export function HeroPieces() {
           message:
             "A booking app’s lesson: its real screen, with a ring on the switch to turn on and one line that says so.",
         })}
-        at={[222, 20, 370, 3]}
+        at={[236, 20, 364, 3]}
         eager
         layer={3}
         name="reminders"

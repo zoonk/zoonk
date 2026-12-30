@@ -232,6 +232,10 @@
     color: var(--st-muted);
     outline: none;
 
+    @media (pointer: coarse) {
+      min-height: 44px;
+    }
+
     &:hover {
       color: var(--st-ink);
     }
