@@ -116,7 +116,7 @@ internal class RoadLayout(
             selected >= 0 -> place(selected)
             else -> road.current
         }
-    private val anchor = if (selected >= 0 || finished >= 0 || width >= 640.dp || (story && !onRoad && !large)) width / 2 else width * 0.42f
+    private val anchor = if (finished >= 0 || width >= 640.dp || (story && !onRoad && !large)) width / 2 else width * 0.42f
     private val step =
         when {
             large -> (width * 0.23f).coerceIn(72.dp, 86.dp)
@@ -136,6 +136,9 @@ internal class RoadLayout(
     val flag = if (dots) width - target / 2 else finish
     val end = if (dots) flag - 40.dp else flag
     val start = if (road.marks.firstOrNull()?.stage == 1L) x(0) else null
+
+    /** The ring around the learner's place takes the first dot's room when that place comes last. */
+    val ringMeetsDots = x(road.current) in (end - target / 2 - 14.dp)..(end - target / 2 - 4.dp)
 
     fun visible() =
         road.marks.indices.filter {
@@ -291,7 +294,8 @@ private fun RoadTrack(
                 ?.plus(shift)
                 ?.toPx()
                 ?.coerceAtLeast(0f) ?: 0f
-        val end = (if (layout.dots || layout.onRoad) layout.end else layout.end + shift).toPx()
+        val dots = layout.end.toPx()
+        val end = if (layout.dots) dots - 8.dp.toPx() else (if (layout.onRoad) layout.end else layout.end + shift).toPx()
         val here = if (layout.atGoal) end else layout.here.toPx().coerceIn(0f, end)
         val stroke = 3.dp.toPx()
         scale(direction, 1f) {
@@ -306,8 +310,8 @@ private fun RoadTrack(
                 )
             }
             if (layout.dots) {
-                repeat(3) { i ->
-                    drawCircle(colors.onSurface.copy(alpha = 0.2f), (3.5f - i * 0.75f).dp.toPx(), Offset(end + (i * 12).dp.toPx(), y))
+                for (i in (if (layout.ringMeetsDots) 1 else 0)..2) {
+                    drawCircle(colors.onSurface.copy(alpha = 0.2f), (3.5f - i * 0.75f).dp.toPx(), Offset(dots + (i * 12).dp.toPx(), y))
                 }
             }
         }

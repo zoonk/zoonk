@@ -52,6 +52,15 @@ const STEP: CSSPropertiesWithVariables = {
 
 const DOT_SIZES = ["0.4375em", "0.3125em", "0.25em"];
 
+/** The learner's place and what's next on its turn are larger, so the dots leave it room when it comes last. */
+function getDotSizes({ places }: RoadPlaces): readonly string[] {
+  const hasLargeAhead = places.some(
+    ({ closer, offset, stage }) => offset > 1 && (closer ?? stage).state === "now",
+  );
+
+  return hasLargeAhead ? DOT_SIZES.slice(1) : DOT_SIZES;
+}
+
 const FLAG_SIZE = 1.375;
 
 /** The marks fade out where the road runs on, and come into view from behind the dots. */
@@ -97,7 +106,7 @@ function RoadEnd({
           paddingInlineStart: "0.1875em",
         }}
       >
-        {DOT_SIZES.map((size) => (
+        {getDotSizes(places).map((size) => (
           <span key={size} style={{ height: size, width: size }} />
         ))}
       </span>

@@ -169,6 +169,9 @@ struct StageRoad: View {
 
   private func line(_ layout: RoadLayout) -> some View {
     let length = max(0, layout.end - layout.start)
+    let here = road.marks.firstIndex { $0.id == layout.here }.map(layout.x) ?? 0
+    // The ring around the learner's place takes the first dot's room when that place comes last.
+    let ringMeetsDots = here <= layout.last && here + side / 2 > layout.flag - 56
     return Rectangle()
       .fill(.surface3)
       .frame(width: length, height: 3)
@@ -189,12 +192,12 @@ struct StageRoad: View {
       .overlay(alignment: .trailing) {
         if layout.more {
           HStack(spacing: 7) {
-            Circle().frame(width: 7, height: 7)
+            if !ringMeetsDots { Circle().frame(width: 7, height: 7) }
             Circle().frame(width: 5, height: 5)
             Circle().frame(width: 4, height: 4)
           }
           .foregroundStyle(Color.studyTrack(contrast))
-          .offset(x: 26)
+          .offset(x: 34)
         }
       }
       .position(x: layout.start + length / 2, y: axis)
@@ -216,7 +219,7 @@ private struct RoadLayout {
   let above: CGFloat
   let start: CGFloat
   let blue: CGFloat
-  var end: CGFloat { flag - (more ? 42 : 8) }
+  var end: CGFloat { flag - (more ? 50 : 8) }
 
   init(
     width: CGFloat, side: CGFloat, road: StudyRoad, selected: StudyRoad.Place?,

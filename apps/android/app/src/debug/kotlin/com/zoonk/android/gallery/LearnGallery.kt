@@ -145,7 +145,7 @@ internal val learnPieces =
     listOf(
         GallerySection("Stage road") {
             RoadSample(road(1))
-            RoadSample(road(11), view = 12)
+            RoadSample(road(13), view = 12)
             RoadSample(road(11, days = "12 days"))
             RoadSample(road(12, RoadCloser.Trickster))
             RoadSample(road(12, RoadCloser.Call), BuddyLook(BuddyKind.Noodle, belt = Belt.Green))
