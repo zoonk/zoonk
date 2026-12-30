@@ -13,32 +13,27 @@ import { DashboardChildPage } from "../dashboard-page";
 import { useDraft } from "../use-draft";
 import { usePublish } from "../use-publish";
 import { PageLanguages } from "../your-page/page-languages";
-import { ProductUses } from "./product-uses";
 
 const FORM_ID = "product-words";
 
-type Words = { about: string | null; line: string | null };
+type Words = { line: string | null };
 
-function clean({ about, line }: Words): Words {
-  return { about: about?.trim() || null, line: line?.trim() || null };
+function clean({ line }: Words): Words {
+  return { line: line?.trim() || null };
 }
 
-/** What a product's own page says of it, and what people do with it, in one language. */
+/** What the company's page says of a product, in one language. */
 export function ProductScreen({ saved }: { saved: TeamProduct }) {
   const t = useExtracted();
   const { publish, publishing } = usePublish();
-  const { language, languages, product, topics, uses } = saved;
-  const said: Words = product.words ?? { about: null, line: null };
+  const { language, languages, product } = saved;
 
   const { edit, isTheirs, keep, ready, set, takeTheirs, words } = useDraft<Words>({
     clean,
-    saved: said,
+    saved: { line: product.line },
   });
 
   const isChanged = Object.keys(set).length > 0;
-
-  const toTheirs = (field: keyof Words) =>
-    isTheirs(field) && { onTake: () => takeTheirs(field), words: said[field] };
 
   return (
     <DashboardChildPage
@@ -90,8 +85,7 @@ export function ProductScreen({ saved }: { saved: TeamProduct }) {
           if (isChanged && ready.line && !publishing) {
             publish({
               message: t("Updated"),
-              // The page keeps both in one place, so a colleague's change to either keeps both here.
-              onPublished: (kept) => keep(kept.length > 0 ? ["about", "line"] : []),
+              onPublished: (kept) => keep(kept.length > 0 ? ["line"] : []),
               save: () =>
                 publishPagePartAction({
                   edits: [
@@ -99,7 +93,7 @@ export function ProductScreen({ saved }: { saved: TeamProduct }) {
                       id: product.id,
                       model: "ProductWord",
                       set: { [language]: ready },
-                      was: { [language]: product.words },
+                      was: { [language]: product.line ? { line: product.line } : null },
                     },
                   ],
                 }),
@@ -113,25 +107,12 @@ export function ProductScreen({ saved }: { saved: TeamProduct }) {
             label={t("Line under its name")}
             maxLength={PAGE_LIMITS.line}
             onChange={(line) => edit({ line })}
-            placeholder={product.elsewhere?.line}
-            theirs={toTheirs("line")}
+            placeholder={product.elsewhere ?? undefined}
+            theirs={isTheirs("line") && { onTake: () => takeTheirs("line"), words: product.line }}
             value={words.line ?? ""}
-          />
-          <TextField
-            isLong
-            label={t({
-              description: "A short text on a product's page that says what the product is.",
-              message: "What it is",
-            })}
-            maxLength={PAGE_LIMITS.about}
-            onChange={(about) => edit({ about })}
-            placeholder={product.elsewhere?.about ?? undefined}
-            theirs={toTheirs("about")}
-            value={words.about ?? ""}
           />
         </fieldset>
       </form>
-      <ProductUses language={language} productId={product.id} saved={uses} topics={topics} />
     </DashboardChildPage>
   );
 }

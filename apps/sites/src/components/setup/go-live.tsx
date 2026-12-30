@@ -12,7 +12,7 @@ import { AddressField, useAddressWords } from "../address-field";
 import { type AddressProblem, useAddress } from "../use-address";
 import { SetupBack } from "./setup-back";
 
-/** The last thing before everyone can open the academy: where they open it. */
+/** The last thing before everyone can open the page: where they open it. */
 export function GoLive({ address: suggested }: { address: string }) {
   const t = useExtracted();
   const formId = useId();
@@ -44,21 +44,21 @@ export function GoLive({ address: suggested }: { address: string }) {
           type="submit"
         >
           {t({
-            description: "The button that shows a company's academy to everyone.",
+            description: "The button that shows a company's page to everyone.",
             message: "Go live",
           })}
         </EnterButton>
       }
       line={t({
         description:
-          "Under the title of the last step before a company's academy opens to everyone: what that costs the company, and who pays for learning there.",
-        message: "Free. People learn on their own Zoonk plan.",
+          "Under the title of the last step before a company's page opens to everyone: it costs nothing.",
+        message: "Going live is free.",
       })}
       mark={<SetupBack to="/" />}
       note={problem && <ChangeSaveError>{words(problem)}</ChangeSaveError>}
       title={t({
-        description: "Title over the web address people will open a company's academy at.",
-        message: "Your academy’s address",
+        description: "Title over the web address people will open a company's page at.",
+        message: "Your page’s address",
       })}
     >
       <form
