@@ -19,10 +19,11 @@
 }
 
 /*
- * For small links closer together than that, such as icons in a row or facts on lines that wrap: a
- * press between two opens the nearest. Each reaches back halfway to the one before it and on until
- * it has its room, and the next one lies over the rest. Its own box lies over the line below. They
- * sit 16 to 20px apart side by side and at least 6px from line to line.
+ * For controls closer together than that, such as icons in a row, facts on lines that wrap or a
+ * menu's rows: a press between two opens the nearest. Each reaches back halfway to the one before it
+ * and on until it has its room, and the next one lies over the rest. Its own box lies over the line
+ * below. They sit 16 to 20px apart side by side and at least 6px from line to line; rows closer than
+ * that take `after:inset-0`.
  */
 @utility hit-area-nearest {
   @apply hit-area;

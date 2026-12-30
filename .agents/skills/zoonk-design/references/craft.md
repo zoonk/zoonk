@@ -178,7 +178,7 @@ A page's "…", its way back, a sheet's close and a list's row are one size and 
 
 ### Z3. Targets are 44px and don't overlap
 
-Everything tappable takes 44px each way to press ([36px with a mouse](#exceptions-the-user-granted)), never overlapping. Where that would split a group (icons in a row), a press opens the nearest (`hit-area-nearest`).
+Everything tappable takes 44px each way to press ([36px with a mouse](#exceptions-the-user-granted)), never overlapping. Where that would split a group (icons, menu rows), a press opens the nearest (`hit-area-nearest`).
 
 - **Check.** A press near a control's edge is its own (`Zoonk press area`).
 - **Usual break.** Two 30px buttons 8px apart.
