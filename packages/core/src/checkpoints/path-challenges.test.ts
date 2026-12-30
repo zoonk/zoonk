@@ -60,7 +60,7 @@ describe("a stage's fight opened by its plan item", () => {
     });
 
     const destination = await start(fight.id);
-    const stopKey = `boss:${fight.stage}`;
+    const stopKey = `boss:${fight.stageId}`;
 
     await expect(readyChallenge(fight.id)).resolves.toMatchObject({
       blockId: destination.blockId,

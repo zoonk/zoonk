@@ -17,6 +17,7 @@ import { getPathChapterView } from "../view-models/map/get-path-chapter-view";
 import { changeChapterLessons } from "./change-chapter-lessons";
 import { changeGoalPath } from "./change-goal-plan";
 import { isPathLesson } from "./path/path-stages";
+import { listCoveredLessons } from "./path/stages";
 import { refreshGoalPath } from "./refresh-goal-path";
 
 describe(changeChapterLessons, () => {
@@ -125,13 +126,13 @@ describe(changeChapterLessons, () => {
 
     const rows = await listItems(plan.id);
     const lessons = rows.filter((row) => isPathLesson(row));
-    const stages = Map.groupBy(rows, (row) => row.stage);
-    const sizes = [...Map.groupBy(lessons, (row) => row.stage).values()].map((own) => own.length);
+    const fights = listCoveredLessons(rows);
+    const sizes = fights.map((fight) => fight.lessons.length);
 
     expect(lessons).toHaveLength(30);
     expect(sizes[0]).toBe(9);
     expect(Math.max(...sizes)).toBeLessThanOrEqual(14);
-    expect(rows.filter((row) => row.kind === "boss")).toHaveLength(stages.size);
+    expect(rows.filter((row) => row.kind === "boss")).toHaveLength(fights.length);
   });
 
   it("requires a fresh decision when a unit gains a lesson and never enrolls later lessons", async () => {
