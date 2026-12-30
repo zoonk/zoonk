@@ -144,6 +144,9 @@
     "Enter the code we sent to %@" : {
       "comment" : "Verify your work email."
     },
+    "Education" : {
+      "comment" : "On somebody's page, over the schools and courses, under their jobs."
+    },
     "Experience" : {
       "comment" : "Jobs and schools on a page."
     },

@@ -1,0 +1,23 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "af3cd36b-e4ea-40dc-aaf9-01f68ff246ad",
+  "prevIds": ["2e1a44dc-1b2f-4992-95cc-285cc81feb83", "1c180aec-9749-4a37-b1a0-487df2608324"],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "profiles", "shows_photo"],
+      "writes": ["s|colprop|public.profiles.shows_photo.default"],
+      "reads": ["n|tbl|public.profiles", "n|sch|public", "n|col|public.profiles.shows_photo"],
+      "sqlHash": "2ee3f45bba2fd566"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"profiles\",\"shows_photo\"]",
+      "set": { "default": "true" }
+    }
+  ]
+}

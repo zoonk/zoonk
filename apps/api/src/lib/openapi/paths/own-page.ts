@@ -37,15 +37,15 @@ const accountNeeded = `\`${ownPageErrorCodes.accountNeeded}\`: a guest has no pa
 
 const readErrors = { "401": unauthorizedResponse, "403": errorResponse(accountNeeded) } as const;
 
+const refusedWords = `\`${ownPageErrorCodes.wordsRefused}\`: words others would see can't be on a public page. \`details.ids\` names the things they're in, or \`line\`, \`place\` or \`contact\`, and \`details.texts\` has the words as they were sent. Nothing is saved`;
+
 const writeResponses = {
   "200": jsonResponse(ownPageChangeSchema, "What it changed, and the page after it"),
   ...authenticatedResourceErrors,
   ...smallAiHelpRefusalResponses,
   "403": errorResponse(accountNeeded),
   "409": errorResponse(`\`${ownPageErrorCodes.pageFull}\`: the page holds no more of these`),
-  "422": errorResponse(
-    `\`${ownPageErrorCodes.wordsRefused}\`: words others would see can't be on a public page. \`details.ids\` names the things they're in, or \`line\`, \`place\` or \`contact\`, and \`details.texts\` has the words as they were sent. Nothing is saved`,
-  ),
+  "422": errorResponse(refusedWords),
 };
 
 export const ownPagePaths = {
@@ -59,10 +59,15 @@ export const ownPagePaths = {
     },
     patch: {
       description:
-        "Changes the words and switches at the top of the page. A photo from another account, such as Google's, can't be shown.",
+        "Changes the words and switches at the top of the page. Turning on a photo from the person's Google account, on a page that's public already, copies and checks it as `PUT /me/page/photo` does.",
       operationId: "updateOwnPage",
       requestBody: jsonBody(pageDetailsInputSchema),
-      responses: writeResponses,
+      responses: {
+        ...writeResponses,
+        "422": errorResponse(
+          `${refusedWords}. \`${ownPageErrorCodes.pictureRefused}\`: the photo can't be on a public page. \`${ownPageErrorCodes.pictureUnreadable}\`: Google no longer has it`,
+        ),
+      },
       summary: "Change the top of one's own page",
     },
   },

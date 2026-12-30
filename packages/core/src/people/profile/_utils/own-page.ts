@@ -13,7 +13,7 @@ import {
 import { type PageRows, readInterestProducts, readPageRows } from "../../_utils/page-rows";
 import { toBelt, toInterest, toLink, toProject } from "../../_utils/person-parts";
 import { type SkillRow, findSkillWork, toSkill, toSkillWork } from "../../_utils/skills";
-import { isUploadedPicture } from "../../_utils/uploaded-picture";
+import { isGooglePicture, isUploadedPicture } from "../../_utils/uploaded-picture";
 import { findPersonAddresses } from "../../addresses/find-person-addresses";
 import { readAge } from "../../publish/adult-day";
 import { type OwnPage } from "../contract";
@@ -112,13 +112,17 @@ function getState(profile: Profile | null) {
 function getPhotoState({
   id,
   image,
+  isPublic,
   showsPhoto,
-}: Pick<PageRows, "id" | "image"> & { showsPhoto: boolean }) {
-  if (!isUploadedPicture(image, id)) {
+}: Pick<PageRows, "id" | "image"> & { isPublic: boolean; showsPhoto: boolean }) {
+  const isOurs = isUploadedPicture(image, id);
+
+  if (!isOurs && !isGooglePicture(image)) {
     return "needsUpload";
   }
 
-  return showsPhoto ? "shown" : "hidden";
+  // On a public page, others see Google's only once it's copied.
+  return showsPhoto && (isOurs || !isPublic) ? "shown" : "hidden";
 }
 
 /** Whether staff still have the owner's request to look again at the page they took down. */
@@ -145,7 +149,7 @@ const EMPTY = {
   place: null,
   removedReason: null,
   showsBelt: true,
-  showsPhoto: false,
+  showsPhoto: true,
   showsPlace: true,
 } satisfies Partial<Profile>;
 
@@ -199,7 +203,12 @@ export async function loadOwnPage(userId: string): Promise<OwnPage> {
     name: page.name,
     // As others read it: it's also over the code they hold up for somebody to scan.
     now: findNow(page.profileRoles.filter(({ isShown }) => isShown)),
-    photoState: getPhotoState({ id: page.id, image: page.image, showsPhoto: profile.showsPhoto }),
+    photoState: getPhotoState({
+      id: page.id,
+      image: page.image,
+      isPublic: Boolean(page.profile?.publishedAt),
+      showsPhoto: profile.showsPhoto,
+    }),
     photoUrl: page.image,
     place: profile.place,
     projects: page.projects.map((project) => toOwnProject({ page, project })),

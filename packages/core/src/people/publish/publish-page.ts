@@ -4,6 +4,7 @@ import { lockLearner } from "@zoonk/db/learner-writes";
 import { revalidateCacheTags } from "../../cache/revalidate-cache-tags";
 import { getPersonCacheTag } from "../../cache/tags";
 import { settlePageMission } from "../mission/settle-page-mission";
+import { keepGooglePhoto } from "../pictures/keep-google-photo";
 import { type PageWriter, changeOwnPage } from "../profile/_utils/change-own-page";
 import { readPageOwner } from "../profile/_utils/page-owner";
 import { type OwnPageWriteResult } from "../profile/write-result";
@@ -113,7 +114,22 @@ async function showTests(tx: TransactionClient, userId: string): Promise<void> {
     );
 }
 
-/** Every word they show passes a check first. */
+/**
+ * One Google no longer has, or that can't be public, leaves the page without a photo: they see it
+ * hidden on their page, and choose another.
+ */
+async function keepShownPhoto(userId: string): Promise<void> {
+  const profile = await db.query.profiles.findFirst({
+    columns: { publishedAt: true, showsPhoto: true },
+    where: { userId },
+  });
+
+  if (profile?.showsPhoto && !profile.publishedAt) {
+    await keepGooglePhoto(userId);
+  }
+}
+
+/** Every word they show passes a check first, and so does a photo from their Google account. */
 export async function publishOwnPage(input: PagePublicationInput): Promise<PublishPageResult> {
   const owner = await readPageOwner();
 
@@ -128,6 +144,8 @@ export async function publishOwnPage(input: PagePublicationInput): Promise<Publi
     revalidateCacheTags([getPersonCacheTag(owner.userId)]);
     return refusal;
   }
+
+  await keepShownPhoto(owner.userId);
 
   return changeOwnPage<PublishRefusal>(
     { about: PUBLICATION, input: "public" },

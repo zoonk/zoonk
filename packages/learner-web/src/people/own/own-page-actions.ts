@@ -27,10 +27,12 @@ import { orderPageRows } from "@zoonk/core/people/profile/order";
 import { addPageProject, savePageProject } from "@zoonk/core/people/profile/projects";
 import { removePageRow } from "@zoonk/core/people/profile/remove";
 import { addPageRole, savePageRole } from "@zoonk/core/people/profile/roles";
-import { saveOwnPageDetails } from "@zoonk/core/people/profile/save-details";
+import {
+  type SaveDetailsResult,
+  saveOwnPageDetails,
+} from "@zoonk/core/people/profile/save-details";
 import { addPageSkill, savePageSkill } from "@zoonk/core/people/profile/skills";
 import { setPageVisibility } from "@zoonk/core/people/profile/visibility";
-import { type OwnPageWriteResult } from "@zoonk/core/people/profile/write-result";
 import { type Unchecked } from "@zoonk/utils/unchecked";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -47,7 +49,7 @@ async function change<Input>({
   action: string;
   input: unknown;
   schema: z.ZodType<Input>;
-  write: (input: Input) => Promise<OwnPageWriteResult>;
+  write: (input: Input) => Promise<SaveDetailsResult>;
 }): Promise<OwnPageOutcome> {
   const parsed = schema.safeParse(input);
 

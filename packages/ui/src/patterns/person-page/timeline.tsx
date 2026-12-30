@@ -3,9 +3,41 @@ import { BadgeCheckIcon } from "lucide-react";
 import { CompanyMark } from "../../components/company-mark";
 import { firstCharacter } from "../../lib/first-character";
 
-/** Someone's work and school in one line of time, newest first, grouped by where it was. */
-export function Timeline({ className, ...props }: React.ComponentProps<"ol">) {
-  return <ol className={cn("flex flex-col gap-8 sm:gap-10", className)} {...props} />;
+function Places(props: React.ComponentProps<"ol">) {
+  return <ol className="flex flex-col gap-8 sm:gap-10" {...props} />;
+}
+
+/**
+ * Where someone worked, newest first, then where they studied, under a title of its own: in one line
+ * of time a degree reads as one more job.
+ */
+export function Timeline<Place extends { kind: "school" | "work" }>({
+  children,
+  className,
+  education,
+  places,
+}: {
+  /** Draws one place. */
+  children: (place: Place) => React.ReactNode;
+  className?: string;
+  /** The title over where they studied. */
+  education: string;
+  places: readonly Place[];
+}) {
+  const work = places.filter(({ kind }) => kind === "work");
+  const schools = places.filter(({ kind }) => kind === "school");
+
+  return (
+    <div className={cn("flex flex-col gap-12 sm:gap-16", className)}>
+      {work.length > 0 && <Places>{work.map((place) => children(place))}</Places>}
+      {schools.length > 0 && (
+        <section className="flex flex-col gap-5 sm:gap-6">
+          <h2 className="text-section">{education}</h2>
+          <Places>{schools.map((place) => children(place))}</Places>
+        </section>
+      )}
+    </div>
+  );
 }
 
 export type PersonBrand = {

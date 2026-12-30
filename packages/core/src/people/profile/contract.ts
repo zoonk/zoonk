@@ -145,7 +145,7 @@ export const ownPageSchema = z
       .enum(["hidden", "shown", "needsUpload"])
       .meta({
         description:
-          "`needsUpload` when there's none, or it came from another account, which others never see",
+          "`needsUpload` when they have none. One from their Google account counts as theirs: publishing the page, or `showsPhoto` on a public one, checks it as an upload is",
       }),
     photoUrl: z
       .string()

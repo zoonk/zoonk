@@ -12,9 +12,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { storedAt, toGetResult } from "../../_test-utils/blob-uploads";
 import { mockGuestSession, mockSession } from "../../_test-utils/mock-session";
 import { deliverPageRemovals } from "../../_test-utils/page-removals";
+import { refuseNextPicture } from "../../_test-utils/refuse-next-picture";
 import { removePageRow } from "../profile/remove";
 import { getPublicPerson } from "../public/get-public-person";
-import { type PictureTarget, removePagePicture, savePagePicture } from "./save-picture";
+import { type PictureTarget } from "./_utils/put-picture";
+import { removePagePicture, savePagePicture } from "./save-picture";
 
 const PRIVATE_STORE = "https://store.private.blob.vercel-storage.com";
 const PHOTO = { kind: "photo" } satisfies PictureTarget;
@@ -147,16 +149,7 @@ describe(savePagePicture, () => {
     const person = await personFixture();
     mockSession(person.id);
 
-    vi.mocked(checkPagePicture).mockResolvedValueOnce({
-      latencyMs: 0,
-      model: "",
-      probability: 1,
-      refused: true,
-      requestedModel: "",
-      state: "",
-      systemPrompt: "",
-      usage: { inputTokens: 0, outputTokens: 0 },
-    });
+    refuseNextPicture();
 
     await expect(
       savePagePicture({ pathname: await sendPicture(person.id), target: PHOTO }),
