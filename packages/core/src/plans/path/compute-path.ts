@@ -122,7 +122,10 @@ export async function computePath({
   relearnSkillIds?: ReadonlySet<string>;
   state?: PlanState;
 }) {
-  const state = moving
+  // One added back waits for the chapter underway, so a lesson open in it isn't interrupted.
+  const interrupts = moving?.some((move) => !move.afterCurrent);
+
+  const state = interrupts
     ? { ...asked, settings: { ...asked.settings, chaptersMovedAt: now.toISOString() } }
     : asked;
 

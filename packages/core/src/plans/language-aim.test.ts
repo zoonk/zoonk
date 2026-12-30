@@ -6,6 +6,10 @@ import {
 } from "@zoonk/testing/fixtures/goals";
 import { chapterSkillFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import {
+  studySessionBlockFixture,
+  studySessionFixture,
+} from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -307,7 +311,7 @@ describe("a language goal's aim", () => {
       [meeting, street].map((chapter) => `start:${chapter?.id}`),
     );
 
-    // One added back in the middle of a chapter waits for it.
+    // One added back in the middle of a chapter waits for it, whose first lesson is only open.
     const underWay = foundRow(
       await db.query.planItems.findFirst({
         orderBy: { position: "asc" },
@@ -315,16 +319,31 @@ describe("a language goal's aim", () => {
       }),
     );
 
+    const session = await studySessionFixture({ goalId: goal.id, userId: user.id });
+
+    await studySessionBlockFixture({
+      payload: { planItemId: underWay.id },
+      sessionId: session.id,
+      startedAt: new Date(),
+      status: "active",
+    });
+
+    await addBackToPlan({ goalId: goal.id, key: `start:${street?.id}` });
+
+    await expect(readAhead()).resolves.toStrictEqual(
+      whole(cafe, street, weekend, bar, date, hotel),
+    );
+
     await db
       .update(tables.planItems)
       .set({ completedAt: new Date(), status: "done" })
       .where(eq(tables.planItems.id, underWay.id));
 
-    await addBackToPlan({ goalId: goal.id, key: `start:${street?.id}` });
+    await addBackToPlan({ goalId: goal.id, key: `start:${meeting?.id}` });
 
     await expect(readAhead()).resolves.toStrictEqual([
       ...whole(cafe).slice(1),
-      ...whole(street, weekend, bar, date, hotel),
+      ...whole(meeting, street, weekend, bar, date, hotel),
     ]);
   });
 
