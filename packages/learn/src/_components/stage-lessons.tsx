@@ -102,19 +102,14 @@ function RowPicture({
   );
 }
 
-/** At a row's end, and in a card's corner. */
+/** At a row's end, and in a card's corner: what's there gives way to a spinner while a press waits. */
 function RowEnd({ children }: { children?: React.ReactNode }) {
   return (
     <span
       className="flex shrink-0 items-center @min-[32rem]/cover:absolute"
       style={{ insetInlineEnd: "0.875rem", top: "0.875rem" }}
     >
-      {children || (
-        // Nothing until the press is on its way, so the row ends as quietly as the others.
-        <BusyIcon className="size-4 shrink-0">
-          <span />
-        </BusyIcon>
-      )}
+      <BusyIcon className="min-h-4 min-w-4 items-center">{children}</BusyIcon>
     </span>
   );
 }

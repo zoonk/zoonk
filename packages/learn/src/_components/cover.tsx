@@ -269,7 +269,7 @@ export function CoverActions({ className, ...props }: React.ComponentProps<"div"
   return (
     <div
       className={cn(
-        "flex flex-wrap gap-2 *:min-w-max *:flex-1 *:basis-(--cover-action) @min-[32rem]/cover:self-start",
+        "flex flex-wrap gap-2 *:min-w-fit *:flex-1 *:basis-(--cover-action) @min-[32rem]/cover:self-start",
         className,
       )}
       data-slot="cover-actions"
