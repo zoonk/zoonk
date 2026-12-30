@@ -8,6 +8,7 @@ import { LineDrawings } from "../_components/lesson-icon";
 import { LessonPicture } from "../_components/lesson-picture";
 import {
   LIST_ROW_CLASS,
+  ListRowBody,
   ListRowButton,
   ListRowContent,
   ListRowDescription,
@@ -60,7 +61,7 @@ function RowTitle({
   return (
     <ListRowTitle
       className={cn(
-        "wrap-anywhere",
+        "wrap-break-word",
         isHere && "translate-y-[0.5px] text-base leading-snug font-semibold",
       )}
     >
@@ -93,26 +94,29 @@ function StageContent({
 
   return (
     <>
-      <ListRowContent>
-        <RowTitle isDone={isDone} isHere={isHere}>
-          <span className="sr-only">{`${name}, `}</span>
-          {stage.title}
-        </RowTitle>
-        {showSubject && stage.subject && <ListRowDescription>{stage.subject}</ListRowDescription>}
-      </ListRowContent>
+      <ListRowBody>
+        <ListRowContent>
+          <RowTitle isDone={isDone} isHere={isHere}>
+            <span className="sr-only">{`${name}, `}</span>
+            {stage.title}
+          </RowTitle>
+          {showSubject && stage.subject && <ListRowDescription>{stage.subject}</ListRowDescription>}
+        </ListRowContent>
 
-      {isHere && (
-        <ListRowTrailing>
-          {t("{done, number} of {total, number}", {
-            done: stage.lessonsDone,
-            total: stage.lessonsTotal,
-          })}
-        </ListRowTrailing>
-      )}
+        {isHere && (
+          <ListRowTrailing>
+            {t("{done, number} of {total, number}", {
+              done: stage.lessonsDone,
+              total: stage.lessonsTotal,
+            })}
+          </ListRowTrailing>
+        )}
+      </ListRowBody>
 
       {stage.picture && (
         <LessonPicture
-          className="size-8"
+          // Text set very large takes the picture's room.
+          className="size-8 @max-[14rem]/stages:hidden"
           drawn={!isDone && !isHere}
           picture={stage.picture}
           size={PICTURE_SIZE}
@@ -272,7 +276,7 @@ export function StageList({ className, ...props }: React.ComponentProps<"ol">) {
       <SharedTricksterFaces>
         <ol
           aria-label={t("Stages")}
-          className={cn("flex flex-col", className)}
+          className={cn("@container/stages flex flex-col", className)}
           data-slot="stage-list"
           {...props}
         />

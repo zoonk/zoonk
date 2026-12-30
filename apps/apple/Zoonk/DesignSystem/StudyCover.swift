@@ -114,18 +114,16 @@ struct NextCover<Actions: View>: View {
 
   private func words(wide: Bool) -> some View {
     let title: TypeStyle = wide ? .section : .stepHeading
-    let line: TypeStyle = wide ? .lessonContext : .smallPassage
+    // At the largest sizes the line goes under the buttons, so the main one stays on the first screen.
+    let buttonsFirst = size.isAccessibilitySize
     return VStack(alignment: .leading, spacing: wide ? 8 : 4) {
       Text(verbatim: cover.title)
         .typeStyle(title)
         .wholeWords(cover.title, in: title, balanced: true)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .accessibilityAddTraits(.isHeader)
         .layoutBlock(.heading, text: Text(verbatim: cover.title))
-      Text(verbatim: cover.line)
-        .typeStyle(line)
-        .foregroundStyle(.mutedForeground)
-        .lineLimit(2...(size > .large ? 12 : wide ? 3 : 2))
-        .fixedSize(horizontal: false, vertical: true)
+      if !buttonsFirst { line(wide: wide) }
 
       if wide { Spacer(minLength: 0) }
 
@@ -137,10 +135,19 @@ struct NextCover<Actions: View>: View {
       if let failure {
         FailureLine(message: failure).typeStyle(.note).padding(.top, 4)
       }
+      if buttonsFirst, !cover.line.isEmpty { line(wide: wide).padding(.top, 12) }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(.vertical, wide ? 6 : 0)
     .fixedSize(horizontal: false, vertical: !wide)
+  }
+
+  private func line(wide: Bool) -> some View {
+    Text(verbatim: cover.line)
+      .typeStyle(wide ? .lessonContext : .smallPassage)
+      .foregroundStyle(.mutedForeground)
+      .lineLimit(2...(size > .large ? 12 : wide ? 3 : 2))
+      .fixedSize(horizontal: false, vertical: true)
   }
 }
 

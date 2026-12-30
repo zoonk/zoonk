@@ -40,11 +40,15 @@ function getTint(subject: CoverSubject): string {
 
 const PICTURE_SIZE = 128;
 const PICTURE_CLASS = "max-h-[82%]";
-const MARK_CLASS = "size-14 max-h-[60%]";
+/** Text set very large leaves the picture a strip (`CoverArt`). */
+const MARK_CLASS = "size-14 max-h-[60%] @max-[17rem]/cover:size-10";
 const PERCENT = 100;
 
 function CoverMark({ isLarge, subject }: { isLarge: boolean; subject: CoverSubject }) {
-  const pictureClass = cn(PICTURE_CLASS, isLarge ? "size-32" : "size-28");
+  const pictureClass = cn(
+    PICTURE_CLASS,
+    isLarge ? "size-32" : "size-28 @max-[17rem]/cover:size-13",
+  );
 
   if (subject.kind === "lesson") {
     return (
@@ -139,7 +143,7 @@ export function CoverArt({ className, ...props }: React.ComponentProps<typeof Co
   return (
     <CoverPicture
       className={cn(
-        "-mx-(--page-gutter,0px) h-[clamp(6.5rem,18dvh,9.5rem)] @min-[32rem]/cover:mx-0 @min-[32rem]/cover:h-auto @min-[32rem]/cover:min-h-52 @min-[32rem]/cover:rounded-xl",
+        "-mx-(--page-gutter,0px) h-[clamp(6.5rem,18dvh,9.5rem)] @max-[17rem]/cover:h-16 @min-[32rem]/cover:mx-0 @min-[32rem]/cover:h-auto @min-[32rem]/cover:min-h-52 @min-[32rem]/cover:rounded-xl",
         className,
       )}
       {...props}
@@ -172,12 +176,15 @@ export function CoverTitle({ children, className, ...props }: React.ComponentPro
   );
 }
 
-/** Room for two lines always, so the action under it holds its place from one cover to the next. */
+/**
+ * Room for two lines always, so the action under it holds its place from one cover to the next. Text
+ * set very large puts it under the action instead, which keeps that on the first screen.
+ */
 export function CoverLine({ className, ...props }: React.ComponentProps<"p">) {
   return (
     <p
       className={cn(
-        "text-muted-foreground mt-1 min-h-[2lh] text-sm leading-relaxed text-pretty @min-[32rem]/cover:mt-2 @min-[32rem]/cover:text-base @min-[32rem]/cover:leading-relaxed",
+        "text-muted-foreground mt-1 min-h-[2lh] text-sm leading-relaxed text-pretty @max-[17rem]/cover:order-last @max-[17rem]/cover:mt-4 @max-[17rem]/cover:min-h-0 @min-[32rem]/cover:mt-2 @min-[32rem]/cover:text-base @min-[32rem]/cover:leading-relaxed",
         className,
       )}
       data-slot="cover-line"

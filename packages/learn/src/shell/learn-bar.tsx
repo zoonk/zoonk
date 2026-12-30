@@ -152,7 +152,8 @@ export function LearnPageBar({
 
   return (
     <PageTopBar
-      className={hidden.bare}
+      // Text set large sends the actions to a line of their own rather than squeeze the title away.
+      className={cn(hidden.bare, heading && "[--bar-start-min:6.5rem]")}
       // `data-title-away` (`group-data-title-away/page-bar`) lets an action give way to the page's
       // name on a phone, as a visitor's links (hidden) do.
       actions={

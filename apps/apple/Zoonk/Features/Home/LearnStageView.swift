@@ -196,12 +196,15 @@ struct LearnStageView<Cover: View>: View {
     Text(withSigns: stage.title)
       .typeStyle(.snugReading.weight(.semibold))
       .wholeWords(stage.title, in: .snugReading.weight(.semibold))
+      .dynamicTypeSize(...DynamicTypeSize.accessibility2)
       .accessibilityAddTraits(.isHeader)
       .layoutBlock(.heading, text: Text(withSigns: stage.title))
   }
 
   @ViewBuilder private func subject(_ stage: LearnStage) -> some View {
-    if let subject = stage.subject { Text(subject).chip(wraps: true) }
+    if let subject = stage.subject {
+      Text(subject).chip(wraps: true).dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
   }
 }
 
@@ -216,6 +219,7 @@ struct AllStagesLink: View {
         Text(StagesScreen.title).typeStyle(.note.weight(.medium))
         DisclosureChevron()
       }
+      .dynamicTypeSize(...DynamicTypeSize.accessibility2)
       .frame(minHeight: 44)
       .contentShape(.rect)
     }
