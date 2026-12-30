@@ -10,12 +10,12 @@ const ROWS = ["one", "two", "three"];
 
 export function TabSkeleton() {
   return (
-    <div aria-busy="true" className="max-w-form flex w-full flex-col gap-5 sm:gap-6">
+    <div aria-busy="true" className="max-w-form flex w-full flex-col gap-7">
       {ROWS.map((row) => (
         <div className={cn("relative flex flex-col gap-2 py-1", PERSON_WORDS_CLASS)} key={row}>
-          <Skeleton className="hidden h-3.5 w-16 rounded-sm sm:absolute sm:inset-s-0 sm:block" />
-          <Skeleton className="h-4 w-48 max-w-full rounded-sm" />
           <Skeleton className="h-3.5 w-32 rounded-sm" />
+          <Skeleton className="hidden h-3.5 w-16 rounded-sm sm:absolute sm:inset-s-0 sm:bottom-1 sm:block" />
+          <Skeleton className="h-4 w-48 max-w-full rounded-sm" />
         </div>
       ))}
     </div>

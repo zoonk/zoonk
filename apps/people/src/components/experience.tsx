@@ -53,10 +53,17 @@ function RolePictures({ projects }: Pick<Role, "projects">) {
   );
 }
 
-function PersonRole({ home, place, role }: { home: string; place: Place; role: Role }) {
+function PersonRole({
+  heading,
+  place,
+  role,
+}: {
+  heading: React.ReactNode;
+  place: Place;
+  role: Role;
+}) {
   const t = useExtracted();
   const getYears = useYears();
-  const { brand } = place;
 
   const confirmed = t({
     description: "What the blue check beside somebody's job means. {company} is where they worked.",
@@ -67,17 +74,9 @@ function PersonRole({ home, place, role }: { home: string; place: Place; role: R
   return (
     <TimelineRole
       confirmed={role.isConfirmed ? confirmed : undefined}
+      heading={heading}
+      kind={place.kind}
       line={role.line}
-      place={place}
-      renderPlace={
-        brand
-          ? (content) => (
-              <a className={PLACE_LINK_CLASS} href={`${home}/b/${brand.slug}`}>
-                {content}
-              </a>
-            )
-          : undefined
-      }
       title={role.title}
       years={getYears(role)}
     >
@@ -98,9 +97,20 @@ export function Experience({ person }: { person: PublicPerson }) {
         message: "Education",
       })}
       places={person.experience}
+      renderPlace={({ name, place: { brand } }) =>
+        brand ? (
+          <a className={PLACE_LINK_CLASS} href={`${home}/b/${brand.slug}`}>
+            {name}
+          </a>
+        ) : (
+          name
+        )
+      }
     >
       {/* copied-on-purpose: this page sends no script, so its rows and links are its own. */}
-      {({ place, role }) => <PersonRole home={home} key={role.id} place={place} role={role} />}
+      {({ heading, place, role }) => (
+        <PersonRole heading={heading} key={role.id} place={place} role={role} />
+      )}
     </Timeline>
   );
 }

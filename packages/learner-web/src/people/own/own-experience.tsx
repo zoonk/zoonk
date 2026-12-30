@@ -19,16 +19,18 @@ type Place = OwnPage["experience"][number];
 /** The whole job's press and its fill, behind words that let a press through (craft E7). */
 const OPEN_JOB_CLASS = cn(
   "pointer-events-auto text-left outline-none",
-  "before:-inset-x-bleed before:absolute before:-inset-y-2 before:-z-10 before:rounded-lg before:transition-colors",
+  "before:-inset-x-bleed before:absolute before:-inset-y-2.5 before:-z-10 before:rounded-lg before:transition-colors",
   "hover:before:bg-muted/70 active:before:bg-muted focus-visible:before:ring-ring/50 focus-visible:before:ring-[3px] focus-visible:before:ring-inset",
 );
 
-/** A job as others see it, which opens to change it. One they hid is faint. */
+/** A job as others see it, which opens to change it. */
 function OwnRole({
+  heading,
   onOpen,
   place,
   role,
 }: {
+  heading: React.ReactNode;
   onOpen: () => void;
   place: Place;
   role: Place["roles"][number];
@@ -41,9 +43,11 @@ function OwnRole({
 
   return (
     <TimelineRole
-      className={cn("pointer-events-none transition-opacity", !role.isShown && "opacity-50")}
+      className="pointer-events-none"
       end={<RowChevron />}
-      place={place}
+      heading={heading}
+      isShown={role.isShown}
+      kind={place.kind}
       renderTitle={(title) => (
         <button
           {...roleSheet.opener}
@@ -95,8 +99,9 @@ export function OwnExperience() {
         education={education}
         places={page.experience}
       >
-        {({ place, role }) => (
+        {({ heading, place, role }) => (
           <OwnRole
+            heading={heading}
             key={role.id}
             onOpen={() => setEdited({ kind: place.kind, place, role })}
             place={place}

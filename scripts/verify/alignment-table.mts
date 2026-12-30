@@ -196,7 +196,7 @@ const PIECES: Piece[] = [
     },
   },
   // A person's page has one edge for its words: what's under the name, then every job's title. No
-  // `line`: the years sit on the title's line on a computer and on the place's on a phone.
+  // `line`: a company's mark is on its own line, over the first job there.
   {
     name: "person-timeline",
     relations: ["label-start", "mark-axis"],

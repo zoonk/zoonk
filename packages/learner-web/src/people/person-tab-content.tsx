@@ -27,29 +27,30 @@ function Experience({ person: { experience, username } }: Props) {
   const education = useEducationName();
 
   return (
-    <Timeline className="max-w-form" education={education} places={experience}>
-      {({ place, role }) => {
-        const { brand } = place;
-
-        return (
-          <TimelineRole
-            key={role.id}
-            place={place}
-            renderPlace={
-              brand
-                ? (content) => (
-                    <PersonLink className={PLACE_LINK_CLASS} href={`/b/${brand.slug}`}>
-                      {content}
-                    </PersonLink>
-                  )
-                : undefined
-            }
-            {...getWords({ company: place.name, role })}
-          >
-            <RolePictures home={getPersonHref(username)} projects={role.projects} />
-          </TimelineRole>
-        );
-      }}
+    <Timeline
+      className="max-w-form"
+      education={education}
+      places={experience}
+      renderPlace={({ name, place: { brand } }) =>
+        brand ? (
+          <PersonLink className={PLACE_LINK_CLASS} href={`/b/${brand.slug}`}>
+            {name}
+          </PersonLink>
+        ) : (
+          name
+        )
+      }
+    >
+      {({ heading, place, role }) => (
+        <TimelineRole
+          heading={heading}
+          key={role.id}
+          kind={place.kind}
+          {...getWords({ company: place.name, role })}
+        >
+          <RolePictures home={getPersonHref(username)} projects={role.projects} />
+        </TimelineRole>
+      )}
     </Timeline>
   );
 }
