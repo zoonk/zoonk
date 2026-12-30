@@ -1,0 +1,125 @@
+import {
+  type PlayableLibraryLesson,
+  type PlayableStepImage,
+} from "@zoonk/core/lesson-player/playable-lesson";
+import { type PictureArea } from "@zoonk/core/library/steps/contract/product-screen-schemas";
+import { LessonRichText } from "@zoonk/learn/rich-text/lesson-rich-text";
+import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
+import { StillPicture } from "@zoonk/player/lesson/_components/still-picture";
+
+type Step = PlayableLibraryLesson["steps"][number];
+type StepOf<Kind extends Step["kind"]> = Extract<Step, { kind: Kind }>;
+
+const WIDTHS = { computer: 360, phone: 360 };
+
+function Picture({
+  frame,
+  image,
+  ring,
+}: {
+  frame?: PictureArea;
+  image: PlayableStepImage | null;
+  ring?: PictureArea;
+}) {
+  return (
+    image && (
+      <StillPicture
+        alt={image.alt}
+        className="w-90 max-w-full"
+        isWhole
+        picture={{ ...image, frame: frame ?? null }}
+        ring={ring}
+        widths={WIDTHS}
+      />
+    )
+  );
+}
+
+function Explanation({ step: { content, image } }: { step: StepOf<"explanation"> }) {
+  const { action, compare, frame, ring, text, title, visual } = content;
+
+  return (
+    <>
+      {title && (
+        <h2 className="text-section">
+          <LessonRichText text={title} />
+        </h2>
+      )}
+      <Picture frame={frame} image={image} ring={ring} />
+      <LessonVisual visual={visual} />
+      <p>
+        <LessonRichText text={text} />
+      </p>
+      {compare && (
+        <dl>
+          {[...compare.others, compare.ours].map(({ goodFor, name, stopsAt }) => (
+            <div key={name}>
+              <dt className="font-medium">{name}</dt>
+              <dd>
+                <LessonRichText text={goodFor} />
+              </dd>
+              <dd>
+                <LessonRichText text={stopsAt} />
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {action && <a href={action.url}>{action.label}</a>}
+    </>
+  );
+}
+
+function Hook({ step: { content, image, optionPictures } }: { step: StepOf<"hook"> }) {
+  if (content.variant === "text") {
+    return (
+      <>
+        <Picture image={image} />
+        <p>
+          <LessonRichText text={content.text} />
+        </p>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <h2 className="text-section">
+        <LessonRichText text={content.question} />
+      </h2>
+      <Picture image={image} />
+      <LessonVisual visual={content.visual} />
+      <ul className="list-disc ps-5">
+        {content.options.map(({ id, isCorrect, text }) => (
+          <li className={isCorrect ? "font-semibold" : undefined} key={id}>
+            <Picture image={optionPictures?.[id] ?? null} />
+            <LessonRichText text={text} />
+          </li>
+        ))}
+      </ul>
+      <p>
+        <LessonRichText text={content.reveal} />
+      </p>
+    </>
+  );
+}
+
+/**
+ * Every screen of a lesson on one page: what paper shows, what someone without scripts reads, and
+ * what search engines and AI find in the page's HTML.
+ */
+export function LessonReading({ lesson: { steps, title } }: { lesson: PlayableLibraryLesson }) {
+  return (
+    <article className="mx-auto hidden max-w-2xl flex-col gap-8 p-6 text-base print:flex noscript:flex">
+      <h1 className="text-title">{title}</h1>
+      <ol className="contents">
+        {steps.map((step) => (
+          <li className="flex break-inside-avoid flex-col gap-3" key={step.id}>
+            {step.kind === "explanation" && <Explanation step={step} />}
+            {step.kind === "hook" && <Hook step={step} />}
+          </li>
+        ))}
+      </ol>
+    </article>
+  );
+}

@@ -92,6 +92,16 @@ export function getCourseShareCardStaticParams() {
   return [{ brandSlug: UNLISTED_ROUTE.brandSlug, courseSlug: UNLISTED_ROUTE.courseSlug }];
 }
 
+export function getCompanyLessonStaticParams() {
+  return [
+    {
+      brandSlug: UNLISTED_ROUTE.brandSlug,
+      courseSlug: UNLISTED_ROUTE.courseSlug,
+      place: UNLISTED_ROUTE.place,
+    },
+  ];
+}
+
 export async function getChapterStaticParams(lang: string) {
   const outlines = await getPrerenderedOutlines(lang);
 

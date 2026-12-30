@@ -17,7 +17,7 @@ import { DRAFT_PARAM } from "../onboarding/start-params";
 
 export type UnfinishedGoal = { draftId: string; prompt: string };
 
-/** What they asked a company goes on at its own page; anything else, in the goal box. */
+/** A goal someone typed and left before it was set up, which goes on in the goal box. */
 export function UnfinishedGoalRow({
   goal: { draftId, prompt },
   leads,
@@ -28,11 +28,18 @@ export function UnfinishedGoalRow({
 }) {
   const t = useExtracted();
   const { company } = useLearnerSite();
-  const href = company ? `/ask/${draftId}` : `/start?${DRAFT_PARAM}=${draftId}`;
+
+  // Only zoonk.com has the box it goes on in.
+  if (company) {
+    return null;
+  }
 
   return (
     <section aria-label={t("A goal you started")}>
-      <ListRowLink className={leads ? CURRENT_ROW_CLASS : undefined} href={href}>
+      <ListRowLink
+        className={leads ? CURRENT_ROW_CLASS : undefined}
+        href={`/start?${DRAFT_PARAM}=${draftId}`}
+      >
         <ListRowLeading>
           <ListRowIcon>
             <PenLineIcon />

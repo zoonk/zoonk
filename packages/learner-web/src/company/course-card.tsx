@@ -6,7 +6,7 @@ import {
   COURSE_PICTURE_CLASS,
 } from "@zoonk/ui/patterns/company-page/company-page";
 import { useExtracted } from "next-intl";
-import { type AppRoute, Link } from "../i18n/navigation";
+import { Link } from "../i18n/navigation";
 
 /**
  * Its box is there before the picture is, lit like one on the company's own color, so a card looks
@@ -57,63 +57,36 @@ export function CoursePicture({
 export const PROFILE_CARD_LINK_CLASS =
   "group focus-visible:ring-ring/50 press ring-offset-background flex rounded-xl ring-offset-4 outline-none [--press-scale:0.99] focus-visible:ring-[3px]";
 
-export const PROFILE_CARD_TITLE_CLASS =
+const PROFILE_CARD_TITLE_CLASS =
   "text-reading leading-snug font-semibold tracking-tight wrap-anywhere decoration-1 underline-offset-4 group-hover:underline";
 
-/** `home` is where the app keeps the company's pages: `/b/acme`, or nothing on its own site. */
-export function getCourseHref({
-  course,
+/** One of Zoonk's own courses about a product: beside its picture on a phone, under it on a computer. */
+export function CourseCard({
+  color,
+  course: { imageUrl, lessonCount, slug, title },
+  group,
   home,
 }: {
-  course: Pick<BrandCourse, "byZoonk" | "slug">;
-  home: string;
-}): string {
-  return `${home}/${course.byZoonk ? "c" : "courses"}/${course.slug}`;
-}
-
-/** A course wherever a company or a product lists it: beside its picture on a phone, under it on a computer. */
-export function CourseCard<const Href extends string>({
-  color,
-  course,
-  group,
-  href,
-  isMain = false,
-  step,
-}: {
   color: string | null;
-  course: Pick<BrandCourse, "imageUrl" | "lessonCount" | "title">;
-  /** Its topic or its product, where the list around it doesn't say. */
+  course: Pick<BrandCourse, "imageUrl" | "lessonCount" | "slug" | "title">;
+  /** Its topic, where the list around it doesn't say. */
   group?: string;
-  href: AppRoute<Href>;
-  isMain?: boolean;
-  /** Its place among courses taken in order. */
-  step?: number;
+  /** Where the app keeps the company's pages, such as `/b/acme`. */
+  home: string;
 }) {
   const t = useExtracted();
 
   const facts = [
     group,
-    course.lessonCount !== null &&
-      t("{count, plural, one {# lesson} other {# lessons}}", { count: course.lessonCount }),
+    lessonCount !== null &&
+      t("{count, plural, one {# lesson} other {# lessons}}", { count: lessonCount }),
   ].filter(Boolean);
 
   return (
-    <Link className={cn(PROFILE_CARD_LINK_CLASS, COURSE_CARD_CLASS)} href={href}>
-      <CoursePicture
-        className={COURSE_PICTURE_CLASS}
-        color={color}
-        imageUrl={course.imageUrl}
-        isMain={isMain}
-      />
+    <Link className={cn(PROFILE_CARD_LINK_CLASS, COURSE_CARD_CLASS)} href={`${home}/c/${slug}`}>
+      <CoursePicture className={COURSE_PICTURE_CLASS} color={color} imageUrl={imageUrl} />
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className={cn(PROFILE_CARD_TITLE_CLASS, "text-pretty")}>
-          {step !== undefined && (
-            <span className="text-muted-foreground me-2 inline-block font-mono text-sm font-normal tabular-nums">
-              {step}
-            </span>
-          )}
-          {course.title}
-        </span>
+        <span className={cn(PROFILE_CARD_TITLE_CLASS, "text-pretty")}>{title}</span>
         {facts.length > 0 && (
           <span className="text-muted-foreground text-compact">{facts.join(" · ")}</span>
         )}
