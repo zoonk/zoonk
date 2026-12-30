@@ -84,7 +84,7 @@ export function SiteFrame({ children, company }: { children: ReactNode; company:
     <BrandScreen>
       <header className="flex h-16 shrink-0 items-center justify-between px-4">
         <CompanyName company={company} />
-        <span className="flex items-center gap-1">
+        <span className="flex shrink-0 items-center gap-1">
           <span className={buttonVariants({ size: "sm", variant: "outline" })}>{t("Log in")}</span>
           <span className={buttonVariants({ edge: "end", size: "icon-bar", variant: "ghost" })}>
             <MenuIcon aria-hidden="true" className="size-5" />
