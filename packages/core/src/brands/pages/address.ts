@@ -53,7 +53,6 @@ export function companyAddress(website: string) {
   return { domain, hostname, website: `https://${domain}/` };
 }
 
-/** An address of someone's own that can open their page, and the website it's part of. */
 export function customAddress(input: string) {
   if (/[\s/\\@:#?%]/u.test(input)) {
     return null;
