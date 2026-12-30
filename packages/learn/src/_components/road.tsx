@@ -1,89 +1,52 @@
 "use client";
 
+import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 import { FlagIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { BuddyArt } from "../buddies/buddy-art";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
-import { LearnLink } from "../learn-link";
-import { PlaceMark, usePlaceName } from "./road-marks";
-import { type RoadPlaces, type RoadStage, getRoadPlaces } from "./road-places";
+import { FLAG_FROM, RoadLine, getFlagPosition, getPosition } from "./road-line";
+import { RoadMark } from "./road-mark";
+import { type RoadPlace, type RoadPlaces, type RoadStage, getRoadPlaces } from "./road-places";
 import { ROAD_CENTER_CLASS, type RoadCenter, getDotsClass, getPlaceClass } from "./road-widths";
 
-export type { RoadStage } from "./road-places";
+export type { RoadPlace, RoadStage } from "./road-places";
 
 /** The road is drawn in `em`, so each size only sets its own; both shrink with a very narrow screen. */
 const SIZE = {
   page: {
     buddy: "[--buddy-height:5.25em]",
     center: "fifths",
-    road: "[--road-gutter:var(--page-gutter,1rem)] h-[8.25em] text-[length:min(1rem,4.6vw)]",
+    road: "[--road-beside:2em] [--road-gutter:var(--page-gutter,1rem)] h-[8.25em] text-[length:min(1rem,4.6vw)]",
   },
   story: {
     buddy: "[--buddy-height:7em]",
     center: "center",
-    road: "[--road-gutter:1em] h-[10.5em] text-[length:min(1.25rem,5.1vw)] lg:text-[length:1.5rem] [@media(height<36em)]:h-[8.5em] [@media(height<36em)]:text-[length:min(0.875rem,5.1vw)]",
+    road: "[--road-beside:2.375em] [--road-gutter:1em] h-[10.5em] text-[length:min(1.25rem,5.1vw)] lg:text-[length:1.5rem] [@media(height<36em)]:h-[8.5em] [@media(height<36em)]:text-[length:min(0.875rem,5.1vw)]",
   },
 } as const satisfies Record<string, { buddy: string; center: RoadCenter; road: string }>;
-
-const FLAG_AT_END = "calc(100cqw - var(--road-gutter) - 0.6875em)";
-
-function getPosition(offset: number): string {
-  return `calc(var(--road-center) + ${offset} * var(--road-step))`;
-}
-
-function getFlagPosition(flag: number | null): string {
-  return flag === null ? FLAG_AT_END : `min(${getPosition(flag)}, ${FLAG_AT_END})`;
-}
-
-const MARK_CLASS = "relative grid shrink-0 place-items-center";
-
-const LINK_CLASS =
-  "hit-area press focus-visible:outline-ring/50 rounded-full outline-none focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-offset-2";
-
-function Line({ arrives, places }: { arrives: boolean; places: RoadPlaces }) {
-  const { flag, reached, starts } = places;
-  const first = places.places[0]?.offset ?? 0;
-  const from = starts ? `max(0px, ${getPosition(first)})` : "0px";
-  const end = `calc(${getFlagPosition(flag)} - 1.25em)`;
-  const blue = reached === Infinity ? end : `min(${getPosition(reached ?? 0)}, ${end})`;
-
-  return (
-    <span
-      aria-hidden="true"
-      className="absolute inset-x-0 bottom-0 h-[4em] mask-l-from-[calc(100%-2.5em)]"
-    >
-      {[
-        { className: "bg-surface-3", key: "ahead", width: end },
-        ...(reached === null ? [] : [{ className: "bg-success", key: "behind", width: blue }]),
-      ].map(({ className, key, width }) => (
-        <span
-          className="absolute inset-y-0 inset-s-0 my-auto h-[0.1875em] overflow-hidden forced-color-adjust-none"
-          key={key}
-          style={{ width }}
-        >
-          <span
-            className={cn("absolute inset-y-0 w-[200cqw]", className, arrives && TRAVELS)}
-            style={{ insetInlineStart: starts ? from : "calc(-1 * var(--road-step))" }}
-          />
-        </span>
-      ))}
-    </span>
-  );
-}
 
 const TRAVELS = "animate-travel [--travel-x:var(--road-step)]";
 
 function RoadEnd({
+  arrives,
   center,
   daysLeft,
-  flag,
+  places,
 }: {
+  arrives: boolean;
   center: RoadCenter;
   daysLeft?: number;
-  flag: number | null;
+  places: RoadPlaces;
 }) {
   const t = useExtracted();
+  const { buddy, flag } = places;
+
+  const flagStyle: CSSPropertiesWithVariables = {
+    "--travel-x": buddy?.on === "flag" ? FLAG_FROM : "0px",
+    insetInlineStart: getFlagPosition(places),
+  };
 
   // It spans the road over its marks, which take the presses.
   return (
@@ -101,8 +64,11 @@ function RoadEnd({
         <span className="size-[0.25em]" />
       </span>
       <span
-        className="absolute inset-y-0 grid w-0 place-items-center justify-center"
-        style={{ insetInlineStart: getFlagPosition(flag) }}
+        className={cn(
+          "absolute inset-y-0 grid w-0 place-items-center justify-center",
+          arrives && "animate-travel",
+        )}
+        style={flagStyle}
       >
         <FlagIcon aria-hidden="true" className="size-[1.375em]" />
       </span>
@@ -132,7 +98,7 @@ function RoadBuddy({
   stands: NonNullable<RoadPlaces["buddy"]>;
 }) {
   const shown = getPlaceClass({ center, offset: stands.offset });
-  const isOnRoad = stands.on === "road";
+  const isOnRoad = stands.on !== "stage";
 
   return (
     shown && (
@@ -161,8 +127,8 @@ function RoadBuddy({
 /**
  * The learner's plan as a road of numbered stages: done ones behind, theirs with their buddy on it,
  * the Trickster or a call after every group, and the goal's flag at the end. It takes the width it's
- * given and shows as many places as fit. With `hrefFor` each mark opens its stage, and `seen` is the
- * one looked at; without it the road is a picture, which its screen's words say. `arrives` moves it
+ * given and shows as many places as fit. With `hrefFor` its marks open what they are, and `seen` is the
+ * stage looked at; without it the road is a picture, which its screen's words say. `arrives` moves it
  * on one place, once, under the buddy's hop, or lands the check of a stage finished ahead (`landed`).
  */
 export function Road({
@@ -185,7 +151,8 @@ export function Road({
   className?: string;
   /** For an exam that's near. */
   daysLeft?: number;
-  hrefFor?: (stage: RoadStage) => string;
+  /** Null for a mark that opens nothing. */
+  hrefFor?: (place: RoadPlace) => string | null;
   /** A stage just finished ahead of the learner's own: the road is about it, and nobody moves. */
   landed?: RoadStage["id"];
   /** A pointer, a finger or the keyboard is on a stage's mark. */
@@ -202,10 +169,9 @@ export function Road({
   total: number;
 }) {
   const t = useExtracted();
-  const placeName = usePlaceName();
   const places = getRoadPlaces({ seen: seen ?? landed, stages, total });
   const moves = arrives && landed === undefined;
-  const isOnRoad = places.buddy?.on === "road";
+  const isOnRoad = places.buddy !== null && places.buddy.on !== "stage";
   // Where the buddy stands on the road, it and what it faces share the middle.
   const center = isOnRoad ? "fifths" : SIZE[size].center;
   const isPicture = !hrefFor;
@@ -215,55 +181,22 @@ export function Road({
     // As a picture, the road can run on under its faded edge; a link there couldn't be pressed.
     const room = isPicture && offset < 0 ? offset + 1 : offset;
     const shown = getPlaceClass({ center, offset: room });
-    const isSeen = seen === stage.id && kind === "stage";
-    const isShown = isSeen || (offset === 0 && kind === "stage");
     const isLanded = landed === stage.id && kind === "stage";
-
-    const mark = (
-      <PlaceMark
-        arrives={moves || (arrives && isLanded)}
-        isLanded={isLanded}
-        isSeen={isSeen}
-        place={place}
-      />
-    );
 
     return (
       shown && (
-        <li
-          className={cn(
-            "absolute inset-y-0 w-0 place-items-center justify-center",
-            shown,
-            moves && !(isOnRoad && offset > 0) && TRAVELS,
-          )}
-          data-stage={stage.id}
+        <RoadMark
+          arrives={moves || (arrives && isLanded)}
+          className={cn(shown, moves && !(isOnRoad && offset > 0) && TRAVELS)}
+          href={hrefFor?.(place) ?? null}
+          isLanded={isLanded}
+          isPicture={isPicture}
+          isSeen={seen === stage.id && kind === "stage"}
           key={`${kind}-${stage.id}`}
-          style={{ insetInlineStart: getPosition(offset) }}
-        >
-          {hrefFor ? (
-            <LearnLink
-              aria-current={isShown ? "page" : undefined}
-              aria-label={placeName(place)}
-              className={cn(MARK_CLASS, LINK_CLASS)}
-              href={hrefFor(stage)}
-              onFocus={onNear && (() => onNear(stage))}
-              onMouseEnter={onNear && (() => onNear(stage))}
-              onNavigate={
-                onOpen &&
-                ((event) => {
-                  event.preventDefault();
-                  onOpen(stage);
-                })
-              }
-              onTouchStart={onNear && (() => onNear(stage))}
-              prefetch={onOpen ? false : undefined}
-            >
-              {mark}
-            </LearnLink>
-          ) : (
-            <span className={MARK_CLASS}>{mark}</span>
-          )}
-        </li>
+          onNear={onNear}
+          onOpen={onOpen}
+          place={place}
+        />
       )
     );
   });
@@ -287,7 +220,7 @@ export function Road({
           ROAD_CENTER_CLASS[center],
         )}
       >
-        <Line arrives={moves} places={places} />
+        <RoadLine arrives={moves} places={places} />
         <ol
           ref={ref}
           className={cn(
@@ -299,7 +232,7 @@ export function Road({
         >
           {marks}
         </ol>
-        <RoadEnd center={center} daysLeft={daysLeft} flag={places.flag} />
+        <RoadEnd arrives={moves} center={center} daysLeft={daysLeft} places={places} />
         {places.buddy && (
           <RoadBuddy
             arrives={moves}

@@ -74,7 +74,9 @@ export function getStages({
     const isClosed = number % GROUP === 0 || number === total;
 
     return {
-      closer: isClosed ? { kind: closer, state: getState(number + 1 / 2, at) } : null,
+      closer: isClosed
+        ? { kind: closer, planItemId: null, state: getState(number + 1 / 2, at) }
+        : null,
       id: number,
       number,
       state: getState(number, at),

@@ -1,6 +1,6 @@
 "use client";
 
-import { Road } from "@zoonk/learn/_components/road";
+import { Road, type RoadPlace } from "@zoonk/learn/_components/road";
 import { LearnProvider } from "@zoonk/learn/learn-provider";
 import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/frame-gutter-class";
 import { cn } from "@zoonk/ui/lib/utils";
@@ -18,6 +18,7 @@ const MIDWAY = 11;
 
 const SHOTS: Readonly<Record<string, Shot>> = {
   buddies: { stages: getStages({ at: MIDWAY, total: TOTAL }), total: TOTAL },
+  "buddies-finished": { stages: getStages({ at: 12, total: 11 }), total: 11 },
   call: { stages: getStages({ at: 9.5, closer: "call", total: TOTAL }), total: TOTAL },
   days: { daysLeft: 12, stages: getStages({ at: 17, total: TOTAL }), total: TOTAL },
   end: { stages: getStages({ at: 10, total: 11 }), total: 11 },
@@ -34,8 +35,8 @@ const SHOTS: Readonly<Record<string, Shot>> = {
 const KINDS: readonly BuddyKind[] = ["zu", "beep", "noodle", "otto"];
 const WIDTHS = ["320px", "390px", "640px", "1000px"] as const;
 
-function hrefFor({ id }: { id: number | string }) {
-  return `#stage-${id}`;
+function hrefFor({ stage }: RoadPlace) {
+  return `#stage-${stage.id}`;
 }
 
 /** Press a stage to look at it, or the learner's to come back. */
@@ -67,7 +68,7 @@ function Roads({ state }: { state: string }) {
     return <Live />;
   }
 
-  if (state === "buddies") {
+  if (state.startsWith("buddies")) {
     return KINDS.map((kind) => (
       <Road buddy={{ ...BUDDY, kind }} hrefFor={hrefFor} key={kind} {...shot} />
     ));

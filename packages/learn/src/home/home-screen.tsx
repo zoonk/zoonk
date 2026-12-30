@@ -3,7 +3,7 @@
 import { type GoalStop } from "@zoonk/core/stops/goal-next-contract";
 import { type GoalLearnView } from "@zoonk/core/view-models/learn/get-learn";
 import { useExtracted } from "next-intl";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Page } from "../_components/page";
 import { usePoll } from "../_utils/use-poll";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
@@ -119,6 +119,32 @@ function HomeStage() {
   );
 }
 
+/**
+ * "Back to Stage 11" goes with the stage it leaves, so the keyboard goes on from the mark it leads
+ * to, once the road that holds it is here.
+ */
+function useFocusOnReturn({ currentId, pickedId }: { currentId?: number; pickedId?: number }) {
+  const marks = useRef<HTMLOListElement>(null);
+  const isReturning = useRef(false);
+
+  useEffect(() => {
+    if (pickedId === undefined && isReturning.current) {
+      isReturning.current = false;
+
+      marks.current
+        ?.querySelector<HTMLElement>(`[data-stage="${currentId}"] a`)
+        ?.focus({ preventScroll: true });
+    }
+  }, [currentId, pickedId]);
+
+  return {
+    marks,
+    onReturn: () => {
+      isReturning.current = true;
+    },
+  };
+}
+
 /** The page itself: the road, then the learner's stage or the one they picked. */
 export function HomeMain({
   children,
@@ -131,11 +157,20 @@ export function HomeMain({
   const { learn } = useHome();
   const road = picked?.view?.road ?? learn.road;
 
+  const { marks, onReturn } = useFocusOnReturn({
+    currentId: learn.road?.current?.id,
+    pickedId: picked?.id,
+  });
+
   return (
     <>
-      {road && <HomeRoad picked={picked} road={road} />}
+      {road && <HomeRoad marks={marks} picked={picked} road={road} />}
       <div className={HOME_COLUMN_CLASS}>
-        {picked && road ? <PickedStageView picked={picked} road={road} /> : <HomeStage />}
+        {picked && road ? (
+          <PickedStageView onReturn={onReturn} picked={picked} road={road} />
+        ) : (
+          <HomeStage />
+        )}
         {!picked && children}
       </div>
     </>

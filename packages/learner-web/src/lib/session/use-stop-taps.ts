@@ -15,6 +15,7 @@ import { useRouter } from "../../i18n/navigation";
 import { addBackToPlanAction } from "../../plan/plan-actions";
 import { noteAppWrite } from "../http/app-write-ledger";
 import { MOCK_ENTRY_HREFS } from "../mocks/mock-entry-hrefs";
+import { getFightHref } from "./fight-href";
 import { type StopWait } from "./session-stop-param";
 import {
   type StopStartOutcome,
@@ -69,7 +70,7 @@ export function useStartStop({
       case "writing":
         // His intro waits for his questions itself and opens the fight on its one Start.
         if (fightId && outcome.kind === "questions") {
-          router.push(`/challenge/${fightId}`);
+          router.push(getFightHref(fightId));
           return true;
         }
 

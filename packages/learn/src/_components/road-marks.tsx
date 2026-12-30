@@ -82,7 +82,7 @@ export function RoadCloserMark({
   closer: { kind, state },
 }: {
   arrives?: boolean;
-  closer: NonNullable<RoadStage["closer"]>;
+  closer: Pick<NonNullable<RoadStage["closer"]>, "kind" | "state">;
 }) {
   const isLit = state === "now";
   const mark = cn(state === "done" && "opacity-40 contrast-more:opacity-60");

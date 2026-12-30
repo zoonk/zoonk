@@ -4,23 +4,13 @@ import { type Road as RoadView } from "@zoonk/core/plans/stage-contract";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { ChevronLeftIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { useRef } from "react";
 import { LearnLink } from "../learn-link";
 import { type HomePickedStage, useHome } from "./home-context";
 import { StageHeading, StageRows, StageRowsSkeleton } from "./home-stage";
 
-/** This button goes with the stage it leaves, so the keyboard goes on from the one it goes back to. */
-function focusStage(button: Element | null, id: number) {
-  button
-    ?.closest("[data-slot=home]")
-    ?.querySelector<HTMLElement>(`[data-stage="${id}"] a`)
-    ?.focus({ preventScroll: true });
-}
-
-function BackToStage({ id, number }: { id: number; number: number }) {
+function BackToStage({ number, onReturn }: { number: number; onReturn: () => void }) {
   const t = useExtracted();
   const { actions } = useHome();
-  const link = useRef<HTMLAnchorElement>(null);
 
   return (
     <LearnLink
@@ -28,11 +18,10 @@ function BackToStage({ id, number }: { id: number; number: number }) {
       href={actions.stageHref(null)}
       onNavigate={(event) => {
         event.preventDefault();
-        focusStage(link.current, id);
+        onReturn();
         actions.openStage(null);
       }}
       prefetch={false}
-      ref={link}
     >
       <ChevronLeftIcon aria-hidden="true" data-icon="inline-start" />
       {t({
@@ -47,9 +36,11 @@ function BackToStage({ id, number }: { id: number; number: number }) {
 
 /** Another stage: its lessons, each one free to start, and the way back to the learner's own. */
 export function PickedStageView({
+  onReturn,
   picked: { id, view },
   road,
 }: {
+  onReturn: () => void;
   picked: HomePickedStage;
   road: RoadView;
 }) {
@@ -59,7 +50,7 @@ export function PickedStageView({
     <>
       <StageHeading hasStages subject={view?.stage.subject} title={title} />
       {view ? <StageRows stage={view.stage} /> : <StageRowsSkeleton />}
-      {road.current && <BackToStage {...road.current} />}
+      {road.current && <BackToStage number={road.current.number} onReturn={onReturn} />}
     </>
   );
 }

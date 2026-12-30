@@ -59,6 +59,7 @@ export const LEARN_KIT_PIECES = [
       { id: "finished", label: "Finished" },
       { id: "high", label: "High numbers" },
       { id: "buddies", label: "Every buddy" },
+      { id: "buddies-finished", label: "Every buddy at the flag" },
       { id: "widths", label: "Every width" },
     ],
     summary:

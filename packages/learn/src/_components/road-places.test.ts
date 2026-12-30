@@ -25,7 +25,11 @@ function road({
     return {
       closer:
         number % CLOSES_EVERY === 0
-          ? { kind: "trickster", state: getState(number < at, turn && number === at) }
+          ? {
+              kind: "trickster",
+              planItemId: null,
+              state: getState(number < at, turn && number === at),
+            }
           : null,
       id: number,
       number,
@@ -43,7 +47,9 @@ function draw({ buddy, flag, places }: ReturnType<typeof getRoadPlaces>) {
 
   return [
     ...marks,
-    ...(buddy?.on === "road" ? [{ name: "buddy", offset: buddy.offset }] : []),
+    ...(buddy && buddy.on !== "stage"
+      ? [{ name: `buddy on ${buddy.on}`, offset: buddy.offset }]
+      : []),
     ...(flag === null ? [] : [{ name: "flag", offset: flag }]),
   ]
     .toSorted((one, other) => one.offset - other.offset)
@@ -65,7 +71,7 @@ describe(getRoadPlaces, () => {
       total: 28,
     });
 
-    expect(draw(places)).toBe("-3:10 -2:11 -1:12 0:buddy 1:x 2:13");
+    expect(draw(places)).toBe("-3:10 -2:11 -1:12 0:buddy on road 1:x 2:13");
     expect(places.reached).toBe(0);
   });
 
@@ -90,19 +96,22 @@ describe(getRoadPlaces, () => {
     ).toBeNull();
   });
 
-  it("stands the buddy at the flag once every stage and closer is done", () => {
-    expect(draw(getRoadPlaces({ stages: road({ at: 13, from: 11, to: 12 }), total: 12 }))).toBe(
-      "-3:11 -2:12 -1:x 0:buddy 1:flag",
-    );
+  it("stands the buddy beside the flag, the blue all the way, once every stage and closer is done", () => {
+    const places = getRoadPlaces({ stages: road({ at: 13, from: 11, to: 12 }), total: 12 });
+
+    expect(places.reached).toBe(Infinity);
+    expect(draw(places)).toBe("-3:11 -2:12 -1:x 0:buddy on flag 0:flag");
   });
 
-  it("stands the buddy at the flag past a fight they put off", () => {
+  it("stands the buddy beside the flag past a fight they put off", () => {
     const stages = road({ at: 13, from: 11, to: 12 }).map((stage) => ({
       ...stage,
       closer: stage.closer && { ...stage.closer, state: "ahead" as const },
     }));
 
-    expect(draw(getRoadPlaces({ stages, total: 12 }))).toBe("-3:11 -2:12 -1:x 0:buddy 1:flag");
+    expect(draw(getRoadPlaces({ stages, total: 12 }))).toBe(
+      "-3:11 -2:12 -1:x 0:buddy on flag 0:flag",
+    );
   });
 
   it("runs no blue to a stage finished ahead of a learner who isn't among the ones sent", () => {

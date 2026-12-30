@@ -1,7 +1,8 @@
 "use client";
 
 import { type Road as RoadView } from "@zoonk/core/plans/stage-contract";
-import { useEffect, useEffectEvent, useRef } from "react";
+import { useEffect, useEffectEvent } from "react";
+import { getPlaceHref } from "../_components/place-href";
 import { Road } from "../_components/road";
 import { toRoadStages } from "../_components/road-view";
 import { type HomePickedStage, useHome } from "./home-context";
@@ -32,9 +33,16 @@ function useReadShownStages(road: React.RefObject<HTMLOListElement | null>, curr
   }, [current, road]);
 }
 
-export function HomeRoad({ picked, road }: { picked: HomePickedStage | null; road: RoadView }) {
+export function HomeRoad({
+  marks,
+  picked,
+  road,
+}: {
+  marks: React.RefObject<HTMLOListElement | null>;
+  picked: HomePickedStage | null;
+  road: RoadView;
+}) {
   const { actions, buddy, learn } = useHome();
-  const marks = useRef<HTMLOListElement>(null);
   const current = road.current?.id;
   const daysLeft = learn.countdown?.daysLeft ?? 0;
   const toStage = ({ id }: { id: number | string }) => (id === current ? null : Number(id));
@@ -46,7 +54,18 @@ export function HomeRoad({ picked, road }: { picked: HomePickedStage | null; roa
       buddy={buddy}
       className={HOME_ROAD_CLASS}
       daysLeft={daysLeft >= LAST_COUNTED_DAY ? daysLeft : undefined}
-      hrefFor={(stage) => actions.stageHref(toStage(stage))}
+      hrefFor={({ closer, stage }) =>
+        getPlaceHref({
+          closer,
+          isNext: closer?.state === "now",
+          links: {
+            fight: actions.fightHref,
+            learn: null,
+            stage: (id) => actions.stageHref(toStage({ id })),
+          },
+          stageId: Number(stage.id),
+        })
+      }
       onNear={(stage) => {
         const id = toStage(stage);
 

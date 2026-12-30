@@ -24,6 +24,7 @@ import { useReportTabMissions } from "../lib/learn/tab-missions-provider";
 import { useRefreshOnPlanChange } from "../lib/learn/use-refresh-on-plan-change";
 import { getLessonAgainHref } from "../lib/lessons/lesson-origin";
 import { MENU_URLS } from "../lib/menu-urls";
+import { getFightHref } from "../lib/session/fight-href";
 import { readLessonReadiness } from "../lib/session/read-lesson-readiness";
 import { readWeeklyRecap } from "../lib/session/read-weekly-recap";
 import { answerHere, openingHere } from "../lib/session/tap-answer";
@@ -210,6 +211,7 @@ export function HomeClient({
           collectionHref: MENU_URLS.collection,
           courseHref: getCourseHref,
           examHref: "/exam",
+          fightHref: getFightHref,
           keepStudying: async () => {
             const here = currentVisit();
 

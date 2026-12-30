@@ -8,8 +8,8 @@ export type StagesLinks = {
   focusTest: string;
   levelTest: string;
   placementTest: string;
-  /** A stage opens on Learn, and the Trickster his fight's intro. */
-  place: (place: StagePlace) => string;
+  /** Null for a place that opens nothing. */
+  place: (place: StagePlace) => string | null;
   /** A subject's own page. */
   subject: (key: string) => string;
   /** All stages with only one subject's, or with all of them. */
