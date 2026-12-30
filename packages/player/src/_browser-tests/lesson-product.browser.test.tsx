@@ -1,12 +1,24 @@
-import { describe, expect, it } from "vitest";
-import { page } from "vitest/browser";
+import { describe, expect, it, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
 import { expectAccessibleScreen } from "../_test-utils/accessibility";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { buildLesson } from "../preview/preview-lesson";
-import { explanationStep, inlineImage } from "../preview/preview-steps";
+import { explanationStep, inlineImage, teachingStep } from "../preview/preview-steps";
 
 const image = { alt: "The call, with Help under it", prompt: "The call" };
 const shown = { image: inlineImage({ alt: image.alt }) };
+
+const guessStep = teachingStep("hook", {
+  content: {
+    options: [
+      { id: "a", isCorrect: true, text: "The tucked one" },
+      { id: "b", isCorrect: false, text: "The loose one" },
+    ],
+    question: "Which one stays closed?",
+    reveal: "The flap has to go inside.",
+    variant: "guess",
+  },
+});
 
 describe("a company's lesson on its own product", () => {
   it("goes on when the real button is pressed on the picture, and ends in the product", async () => {
@@ -58,5 +70,66 @@ describe("a company's lesson on its own product", () => {
     await expect
       .element(page.getByRole("link", { name: /^Open Speaking/u }))
       .toHaveAttribute("href", "https://example.com/speaking");
+  });
+
+  it("plays on a company's page as its screens alone, each with one line, and stops at the product", async () => {
+    const onProductOpen = vi.fn<() => void>();
+
+    const lesson = buildLesson([
+      guessStep,
+      explanationStep({
+        text: "Most of them forgot.",
+        visual: {
+          axisStart: null,
+          categories: ["Forgot", "Had no money"],
+          categoryLabel: "Reason",
+          chart: "bar",
+          kind: "chart",
+          series: [{ name: "Late invoices", values: [62, 38] }],
+          source: "A study of late invoices",
+          title: "Why invoices are late",
+          unit: "%",
+          valueLabel: "Late invoices",
+        },
+      }),
+      explanationStep({
+        action: { label: "Open Speaking", url: "https://example.com/speaking" },
+        text: "Your turn.",
+      }),
+    ]);
+
+    renderLessonPlayer({
+      isPageLesson: true,
+      lesson,
+      slots: { onProductOpen, productNext: <a href="/next">Next: another one</a> },
+    });
+
+    await expect
+      .element(page.getByRole("heading", { name: "Which one stays closed?" }))
+      .toBeVisible();
+    await expect.element(page.getByText("Just a guess, it doesn’t count")).not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole("button", { name: "Screen options" }))
+      .not.toBeInTheDocument();
+
+    await page.getByRole("button", { name: /^See answer/u }).click();
+    await page.getByRole("button", { name: /^Continue/u }).click();
+
+    await expect.element(page.getByRole("heading", { name: "Most of them forgot." })).toBeVisible();
+    await expect.element(page.getByText("Source: A study of late invoices")).toBeVisible();
+    await expect.element(page.getByText("Why invoices are late")).not.toBeInTheDocument();
+
+    await expectAccessibleScreen("bars under the one line that says what they mean");
+
+    await page.getByRole("button", { name: /^Continue/u }).click();
+
+    const open = page.getByRole("link", { name: /^Open Speaking/u });
+
+    await expect.element(open).toBeVisible();
+    await expect.element(page.getByRole("link", { name: "Next: another one" })).toBeVisible();
+
+    await userEvent.keyboard("{ArrowRight}");
+
+    await expect.element(open).toBeVisible();
   });
 });
