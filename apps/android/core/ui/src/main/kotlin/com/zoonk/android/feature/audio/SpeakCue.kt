@@ -33,13 +33,15 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.components.reservesRoom
 import com.zoonk.android.ui.theme.animationsOff
 
+/** The line before recording goes while a note over Record ([recordNote]) says what to do, but a missed start is why it's there. */
 @Composable
 fun SpeakCue(
     model: VoiceAnswerModel,
     checking: Boolean = false,
 ) {
-    val refused = model.microphoneOff || model.issue.value == VoiceIssue.Refused
-    val prompt = stringResource(R.string.audio_say_when_cue_appears).takeUnless { refused }
+    val issue = model.issue.value
+    val told = model.microphoneOff || issue == VoiceIssue.Refused || issue == VoiceIssue.NoSpeech
+    val prompt = stringResource(R.string.audio_say_when_cue_appears).takeUnless { told }
     SpeakCue(model.recorder, model.checking || checking, prompt = prompt)
 }
 

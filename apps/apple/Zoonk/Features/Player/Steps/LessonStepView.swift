@@ -688,17 +688,15 @@ private struct SpokenAnswerStepView: View {
         targetText
       }
       if mode == .speak, !context.isLocked {
-        RecordCue(recorder: recordInBar?.recorder, isChecking: recordInBar?.isChecking == true)
+        RecordCue(
+          recorder: recordInBar?.recorder, isChecking: recordInBar?.isChecking == true,
+          prompt: recordInBar?.line == .noSpeech ? nil : RecordCue.sayIt)
       }
     }
     .lessonAnswerOption(answerOption, choose: switchTalking)
   }
 
-  /// It waits while the microphone is on, or it would be in the take.
-  private var isRecording: Bool {
-    guard let recorder = recordInBar?.recorder else { return false }
-    return recorder.status == .acquiring || recorder.isRecording
-  }
+  private var isRecording: Bool { recordInBar?.isRecording == true }
 
   private var sound: URL? {
     step.lineAudio(spokenMode: mode, isShown: context.result != nil || context.isHelped)
@@ -710,7 +708,7 @@ private struct SpokenAnswerStepView: View {
         MarkedLine(text: content.targetText, result: context.result)
           .typeStyle(.spokenSentence)
           .accessibilityAddTraits(.isHeader)
-        LessonInlineAudio(url: sound, takesKey: true)
+        LessonInlineAudio(url: sound)
           .disabled(isRecording)
       }
       if let romanization = content.romanization {
@@ -863,7 +861,7 @@ private struct LineFromMemory: View {
             } else {
               FeedbackLine.alsoCorrect(content.targetText.keepingWordsWhole).typeStyle(.lessonText)
             }
-            LessonInlineAudio(url: sound, takesKey: true)
+            LessonInlineAudio(url: sound)
               .disabled(isRecording)
           }
           if let romanization = content.romanization {

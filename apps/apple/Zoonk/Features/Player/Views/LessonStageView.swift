@@ -378,7 +378,8 @@ struct LessonStageView: View {
               ?? (shown == nil ? nil : store.spokenDisputes[step.id]?.barNote),
             band: band(shown, step: step, explains: explains)
           ) {
-            LessonActionBar(store: store, state: state, step: step, promptAudio: prompt.url)
+            LessonActionBar(
+              store: store, state: state, step: step, promptAudio: prompt.url ?? prompt.line)
           }
           .transformEnvironment(\.windowWidth) { width in
             if isPanelBeside, let pages { width = pages.primary }
@@ -662,6 +663,7 @@ struct LessonActionBar: View {
 
       if let promptAudio {
         LessonAudioButton(url: promptAudio, style: .bar)
+          .disabled(recordInBar?.isRecording == true)
       } else if state.phase == .playing, let toolInBar, toolInBar.hasSound {
         ToolSoundButton(listen: toolInBar.listened)
       }

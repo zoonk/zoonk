@@ -239,8 +239,9 @@ struct LessonPracticeStep<Lead: View, Hints: View, Second: View, Ask: View>: Vie
     PracticeActionRow {
       second
 
-      if let shownPrompt {
-        LessonAudioButton(url: shownPrompt, style: .bar)
+      if let sound = shownPrompt ?? line {
+        LessonAudioButton(url: sound, style: .bar)
+          .disabled(recordInBar.isRecording)
       }
 
       if sending.isDone {
