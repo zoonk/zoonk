@@ -2,13 +2,9 @@ import { describe, expect, it } from "vitest";
 import { TTS_SUPPORTED_LANGUAGE_CODES, usesNonLatinScript } from "./languages";
 import { countReadingLessons } from "./reading-lessons";
 import { listBasicSigns } from "./script-sign-sets";
-import { listSigns, pickReadingSigns } from "./script-signs";
+import { countBasicSignLessons, listSigns, pickReadingSigns } from "./script-signs";
 
 const LEARNER = "en";
-/**
- * Japanese goes on into kanji, so its kana have to be done well before a beginner's last chapter.
- */
-const KANA_LESSONS = 14;
 /** The longest script for its lessons is Bashkir's, 42 letters in four. */
 const MOST_SIGNS = 11;
 
@@ -20,8 +16,9 @@ function takeCourse({
   targetLanguage: string;
   writes?: (lessons: readonly number[]) => readonly number[];
 }) {
-  const planned = countReadingLessons({ readerLanguage: LEARNER, targetLanguage });
-  const count = Number.isFinite(planned) ? planned : KANA_LESSONS;
+  const pair = { readerLanguage: LEARNER, targetLanguage };
+  const planned = countReadingLessons(pair);
+  const count = Number.isFinite(planned) ? planned : countBasicSignLessons(pair);
   const lessons = Array.from({ length: count }, (_, index) => index + 1);
   const picks = new Map<number, string[]>();
 

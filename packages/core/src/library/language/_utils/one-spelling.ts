@@ -1,6 +1,7 @@
 import { type LanguageLessonContent } from "@zoonk/ai/tasks/language/language-lesson";
 import { readStageRules } from "@zoonk/ai/tasks/language/language-lesson-stage";
 import { getBaseLanguage } from "@zoonk/utils/languages";
+import { withoutShortVowels } from "@zoonk/utils/script-signs";
 import { NO_SPACE_SCRIPT, splitEdgePunctuation, trimPunctuation } from "@zoonk/utils/string";
 import { fillBlankSentence } from "../../../player/contracts/check-answer";
 import { listChatTurns } from "./lesson-chats";
@@ -8,8 +9,8 @@ import { type WordingParams } from "./phrase-meanings";
 import { computesRomanization } from "./romanization";
 import { type RomanizedLine, alignLine } from "./tile-romanizations";
 
-/** A mark there is a tone, which tells two readings of one character apart: "hǎo" and "hào". */
-const WRITES_TONES = new Set(["yue", "zh"]);
+/** A mark there is a tone, which tells two readings apart: "hǎo" and "hào", "maa" and "máa". */
+const WRITES_TONES = new Set(["lo", "my", "th", "yue", "zh"]);
 
 const NOT_SOUND = /[^\p{L}\p{M}\p{N}]|\p{Lm}/gu;
 
@@ -47,16 +48,19 @@ function isOnePhrase(parts: readonly string[]): boolean {
   });
 }
 
-type Cuts = { shown: ReadonlyMap<string, readonly string[]>; toKey: (text: string) => string };
+type Cuts = {
+  shown: ReadonlyMap<string, readonly string[]>;
+  toKey: (parts: readonly string[]) => string;
+};
 
-/** The longest phrase that starts the parts, as it was first cut into words. */
+/** The longest phrase that starts the parts and was first cut into more words, or fewer. */
 function findShown({ parts, cuts }: { parts: readonly string[]; cuts: Cuts }) {
   return parts
     .map((_, index) => parts.slice(0, index + 1))
     .toReversed()
     .filter((run) => isOnePhrase(run))
-    .map((run) => ({ run, shown: cuts.shown.get(cuts.toKey(run.join(""))) }))
-    .find(({ shown }) => shown);
+    .map((run) => ({ run, shown: cuts.shown.get(cuts.toKey(run)) }))
+    .find(({ run, shown }) => shown && shown.length !== run.length);
 }
 
 function withMarksOf({ run, shown }: { run: readonly string[]; shown: readonly string[] }) {
@@ -108,11 +112,13 @@ function toFirst<TValue>(entries: readonly (readonly [string, TValue])[]): Map<s
 function readSpellings(params: SpellingParams) {
   const { content, known = [], place } = params;
   const language = place.targetLanguage;
-  const toKey = (text: string) => toSound({ language, reading: text });
+  // Each word's by itself: "o onegai" has a particle that "onegai" doesn't.
+  const toKey = (parts: readonly string[]) =>
+    parts.map((reading) => toSound({ language, reading })).join("");
 
   // Arabic writes one mark before or after its letter ("شكرًا", "شكراً"), and the sound tells the rest.
   const wordKey = (word: string, reading: string) =>
-    `${word.normalize("NFD").replaceAll(/\p{M}/gu, "")}|${toKey(reading)}`;
+    `${withoutShortVowels(word)}|${toKey([reading])}`;
 
   const taught = new Set([
     ...known.map(({ word }) => word),
@@ -132,7 +138,7 @@ function readSpellings(params: SpellingParams) {
 
   const words: Cuts = {
     shown: toFirst(cards.map((card) => [card.words.join(""), card.words] as const)),
-    toKey: trimPunctuation,
+    toKey: (parts) => trimPunctuation(parts.join("")),
   };
 
   const isSpaced = readStageRules(place).picksWrongOptions;
@@ -146,9 +152,7 @@ function readSpellings(params: SpellingParams) {
     const letters = toParts(line).join("");
     const inLine = cards.filter((card) => letters.includes(card.words.join("")));
 
-    const shown = toFirst(
-      inLine.map((card) => [toKey(card.reading.join("")), card.reading] as const),
-    );
+    const shown = toFirst(inLine.map((card) => [toKey(card.reading), card.reading] as const));
 
     return cutAsShown(toParts(romanization.toLowerCase()), { shown, toKey }).join(" ");
   };
