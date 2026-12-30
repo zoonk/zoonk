@@ -20,11 +20,12 @@ function readEnd(name: Parameters<typeof readBeat>[0]): End {
 }
 
 const STAGE = readEnd("block-done");
+const EXAM = readEnd("stage-end-exam");
 
 const ENDS: Readonly<Record<string, End>> = {
   ahead: readEnd("stage-end-ahead"),
   call: readEnd("stage-end-call"),
-  exam: readEnd("stage-end-exam"),
+  exam: EXAM,
   first: readEnd("stage-end-first"),
   last: readEnd("stage-end-last"),
   long: {
@@ -36,7 +37,9 @@ const ENDS: Readonly<Record<string, End>> = {
       displayName: "Wahrscheinlichkeitsrechnung und Statistik",
     },
   },
+  slow: { ...EXAM, goal: { ...EXAM.goal, after: 0.1424, before: 0.1421 } },
   stage: STAGE,
+  start: { ...EXAM, goal: { ...EXAM.goal, after: 0.0003, before: 0 } },
   trickster: readEnd("stage-end-trickster"),
 };
 
