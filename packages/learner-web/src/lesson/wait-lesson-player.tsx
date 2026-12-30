@@ -68,6 +68,7 @@ function OwnLesson({ goal, onRead, onReady, read }: OwnLessonProps) {
     onRequired: () => setSetupFirst(true),
     read,
     readFirstLesson: readFirstLessonAction,
+    rereads: true,
   });
 
   const wait = getSetupWait({ firstLesson, limit, plan: NO_PLAN, stop: getRunStop(run) });

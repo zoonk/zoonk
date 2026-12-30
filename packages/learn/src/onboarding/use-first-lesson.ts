@@ -32,12 +32,15 @@ export function useFirstLesson({
   onRequired,
   read,
   readFirstLesson,
+  rereads = false,
 }: Pick<OnboardingActions, "readFirstLesson"> & {
   generation: GenerationRun | null;
   onRead: (read: FirstLessonRead) => void;
   /** A question the goal can't be planned without came up while waiting: it comes before lesson 1. */
   onRequired: (steps: OnboardingStep[]) => void;
   read: FirstLessonRead;
+  /** `read` is from before a lesson the learner has just started, which may have been their last. */
+  rereads?: boolean;
 }): {
   firstLesson: GenerationFirstLesson | null;
   limit: LessonLimit | null;
@@ -54,6 +57,7 @@ export function useFirstLesson({
 
   const unread = getUnreadLesson({ read: read.firstLesson, run: generation });
   const [readFor, setReadFor] = useState<string | null>(null);
+  const [stale, setStale] = useState(rereads);
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
@@ -73,7 +77,7 @@ export function useFirstLesson({
   const { here } = usePageVisit();
 
   const poll = usePoll({
-    active: visible && ((unread !== null && unread !== readFor) || waits),
+    active: visible && (stale || (unread !== null && unread !== readFor) || waits),
     here,
     intervalMs: 3000,
     key: `${goalId}:${followed}:${unread}`,
@@ -82,6 +86,7 @@ export function useFirstLesson({
 
       if (!signal.aborted) {
         setReadFor(unread);
+        setStale(false);
         onRead({ ...next, generationId: followed, goalId });
 
         if (required.length > 0) {
