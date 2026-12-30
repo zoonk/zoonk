@@ -42,12 +42,10 @@ const FONT_STYLES = `${FONTS.map(
 body { font-family: Geist, "Noto Sans", "Noto Sans CJK", "Noto Sans Math"; margin: 0; }
 #sheet { align-items: start; display: grid; gap: 12px; padding: 12px; }
 figure { box-sizing: border-box; margin: 0; padding: ${String(EDGE)}px; }
-figure > div { margin: -${String(EDGE)}px; padding: ${String(EDGE)}px; }
-figcaption { padding-top: 16px; }
-[data-ring] { border-radius: 10px; outline: 3px solid var(--viz-accent); outline-offset: 3px; }`;
+figcaption { padding-top: 16px; }`;
 
-/** One picture on a sheet, what it's called, and what gets a ring because it can be touched. */
-export type Shown = { label?: string; markup: string; touched?: readonly string[] };
+/** One picture on a sheet, and what it's called. */
+export type Shown = { label?: string; markup: string };
 
 export type Layout = { columns: number; scale?: number; scheme?: "dark" | "light"; width?: number };
 
@@ -94,26 +92,14 @@ function withPictures(markup: string): string {
 function sheetOf(items: readonly Shown[], { columns, width = PANEL.width }: Layout): string {
   const figures = items.map(
     ({ label, markup }, index) =>
-      `<figure><div class="bg-muted/50 rounded-2xl"><div data-picture="${String(index)}" style="width:${String(width)}px">${withPictures(markup)}</div></div>${label ? `<figcaption class="text-muted-foreground text-xs">${escapeHtml(label)}</figcaption>` : ""}</figure>`,
+      `<figure><div data-picture="${String(index)}" style="width:${String(width)}px">${withPictures(markup)}</div>${label ? `<figcaption class="text-muted-foreground text-xs">${escapeHtml(label)}</figcaption>` : ""}</figure>`,
   );
 
   return `<div id="sheet" style="grid-template-columns:repeat(${String(columns)},${String(width + EDGE * 2)}px)">${figures.join("")}</div>`;
 }
 
-/** Runs in the page: rings what can be touched and waits for its fonts and pictures. */
-async function settle(touched: readonly (readonly string[])[]): Promise<void> {
-  for (const [index, ids] of touched.entries()) {
-    for (const id of ids) {
-      const thing = document.querySelector<HTMLElement | SVGElement>(
-        `[data-picture="${String(index)}"] [id="${CSS.escape(id)}"]`,
-      );
-
-      if (thing) {
-        thing.dataset.ring = "";
-      }
-    }
-  }
-
+/** Runs in the page: waits for its fonts and pictures. */
+async function settle(): Promise<void> {
   const pictures = [
     ...document.querySelectorAll<
       HTMLImageElement | (SVGElement & Pick<HTMLImageElement, "decode">)
@@ -159,8 +145,5 @@ export async function layOut({
     { waitUntil: "load" },
   );
 
-  await page.evaluate(
-    settle,
-    items.map(({ touched = [] }) => [...touched]),
-  );
+  await page.evaluate(settle);
 }

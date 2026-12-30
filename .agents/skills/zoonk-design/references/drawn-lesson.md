@@ -4,7 +4,7 @@ Most lessons teach one idea on one moving drawing made for them. The learner loo
 
 - **What it is, what it's for, how it works, then your turn.** In that order: a familiar scene that gives the idea its name, where the learner meets it, what each part of the drawing is, two to four cases to watch, two to four tries, one last question, the map.
 - **One thing per screen.** A new word, a new part of the drawing or a new case, never two at once, and no screen says again what another said.
-- **A drawing on the page is looked at, and one on a panel is touched.** Learners try to move a drawing on a panel, so one that's only looked at sits right on the page, with no handles, and its values are plain words. The panel, the ring or handle and a hand that shows the move come only when it's their turn, and the hand goes at the first touch.
+- **A drawing on the page is looked at, and one on a panel is touched.** Learners try to move a drawing on a panel, so one that's only looked at sits right on the page, with no handles, and its values are plain words. A box where things go keeps its line, or nobody would see it. The panel, the ring or handle and a hand that shows the move come only when it's their turn, and the hand goes at the first touch.
 - **No two screens in a row show the same picture.** While the drawing is being introduced, each screen fades everything but the part its words are about.
 - **Say only what this screen needs.** An exact definition, an exception or a second name that changes nothing the learner does stays out.
 - **Say what's about to happen and where to look, then let it happen.** The learner presses, it moves, it stops, and only then does the bar say what came out and why. A drawing never moves on its own.

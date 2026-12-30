@@ -652,6 +652,7 @@
     "./library/drawings/make-drawing": "./src/library/drawings/make-drawing.ts",
     "./library/drawings/make-drawn-lesson": "./src/library/drawings/make-drawn-lesson.ts",
     "./library/drawings/next-config": "./src/library/drawings/next-config.ts",
+    "./library/drawings/plain-shapes": "./src/library/drawings/plain-shapes.ts",
     "./library/drawings/program/record-drawing": "./src/library/drawings/program/record-drawing.ts",
     "./library/drawings/same-screen": "./src/library/drawings/same-screen.ts",
     "./library/drawings/save-drawn-lesson": "./src/library/drawings/save-drawn-lesson.ts",

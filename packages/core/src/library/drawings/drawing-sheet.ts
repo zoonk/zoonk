@@ -1,6 +1,7 @@
 import "server-only";
+import { type Moment, toShown } from "./book-picture";
+import { type DrawingBook } from "./drawing-contract";
 import { type Stage } from "./page/open-stage";
-import { type Shown } from "./page/sheet";
 import {
   type RecordedDrawing,
   type RecordedPlace,
@@ -19,24 +20,21 @@ function short(value: unknown): string {
   return JSON.stringify(value).replaceAll('"', "");
 }
 
-/** Collects pictures once each, in the order they're asked for. */
-function album(drawing: RecordedDrawing) {
-  const shown: Required<Pick<Shown, "label" | "markup">>[] = [];
-  const touched: string[][] = [];
-  const seen = new Set<number>();
+/** Collects pictures once each, in the order they're asked for, and once more with a ring on it. */
+function album() {
+  const shown: Moment[] = [];
+  const seen = new Set<string>();
 
   return {
-    add: (picture: number | null, label: string, ring: string[] = []) => {
-      const markup = picture === null ? undefined : drawing.pictures[picture];
+    add: ({ picture, touched, ...one }: Moment) => {
+      const key = `${String(picture)}${touched?.length ? " ring" : ""}`;
 
-      if (picture !== null && markup && !seen.has(picture)) {
-        seen.add(picture);
-        shown.push({ label, markup });
-        touched.push(ring);
+      if (picture !== null && !seen.has(key)) {
+        seen.add(key);
+        shown.push({ ...one, picture, touched });
       }
     },
-    items: () =>
-      shown.slice(0, MOST_SHOWN).map((one, index) => ({ ...one, touched: touched[index] ?? [] })),
+    items: () => shown.slice(0, MOST_SHOWN),
     size: () => shown.length,
   };
 }
@@ -54,17 +52,29 @@ function addFilm(pages: Album, places: readonly RecordedPlace[]): void {
         Math.floor((longest.film.length * part) / FILM_PARTS),
       );
 
-      pages.add(
-        longest.film[at]?.picture ?? null,
-        `on the way, from ${short(longest.state)}: moment ${String(at + 1)} of ${String(longest.film.length)}`,
-      );
+      pages.add({
+        label: `on the way, from ${short(longest.state)}: moment ${String(at + 1)} of ${String(longest.film.length)}`,
+        picture: longest.film[at]?.picture ?? null,
+      });
     }
   }
 
   for (const place of places) {
     if (pages.size() < FEW_SHOWN) {
-      pages.add(place.picture, `at ${short(place.state)}`);
+      pages.add({ label: `at ${short(place.state)}`, picture: place.picture });
     }
+  }
+}
+
+function addTry(pages: Album, place: RecordedPlace | undefined, label: string): void {
+  const touched = place?.moves.map(({ id }) => id) ?? [];
+
+  if (place && touched.length > 0) {
+    pages.add({
+      label: `${label}, with a ring on what can be touched`,
+      picture: place.picture,
+      touched,
+    });
   }
 }
 
@@ -75,41 +85,33 @@ function addFilm(pages: Album, places: readonly RecordedPlace[]): void {
 function mainPictures(
   drawing: RecordedDrawing,
   { hasSurprise }: { hasSurprise: boolean },
-): (Required<Pick<Shown, "label" | "markup">> & { touched: string[] })[] {
+): Moment[] {
   const places = Object.values(drawing.places);
   const [first] = places;
-  const pages = album(drawing);
+  const pages = album();
 
   if (!first) {
     return [];
   }
 
-  const ring = first.moves.map(({ id }) => id);
-
-  pages.add(
-    first.picture,
-    `as it opens${ring.length > 0 ? ", with a ring on what can be touched" : ""}`,
-    ring,
-  );
+  pages.add({ label: "as it opens", picture: first.picture });
 
   for (const [index, state] of drawing.cases.entries()) {
     const place = placeAt(drawing, state);
     const isSurprise = hasSurprise && index === drawing.cases.length - 1;
 
-    pages.add(
-      place ? lastPicture(place) : null,
-      `${isSurprise ? "the surprise" : `case ${String(index + 1)}`}, as it ends, from ${short(state)}`,
-    );
+    pages.add({
+      label: `${isSurprise ? "the surprise" : `case ${String(index + 1)}`}, as it ends, from ${short(state)}`,
+      picture: place ? lastPicture(place) : null,
+    });
   }
 
   for (const state of drawing.tries.slice(0, 2)) {
-    const place = placeAt(drawing, state);
+    addTry(pages, placeAt(drawing, state), `a try, as it opens, from ${short(state)}`);
+  }
 
-    pages.add(
-      place?.picture ?? null,
-      `a try, as it opens, with a ring on what can be touched, from ${short(state)}`,
-      place?.moves.map(({ id }) => id),
-    );
+  if (drawing.tries.length === 0) {
+    addTry(pages, first, "as it opens to be touched");
   }
 
   const results = new Map(places.map((place) => [short(place.result), place]));
@@ -117,10 +119,11 @@ function mainPictures(
 
   for (const [result, place] of results) {
     if (pages.size() < enough) {
-      pages.add(
-        lastPicture(place),
-        `${place.film.length > 0 ? "after the button" : "after touching"}, from ${short(place.state)}: ${result}`,
-      );
+      pages.add({
+        label: `${place.film.length > 0 ? "after the button" : "after touching"}, from ${short(place.state)}: ${result}`,
+        picture: lastPicture(place),
+        ...(place.moves.length > 0 && { touched: [] }),
+      });
     }
   }
 
@@ -133,10 +136,12 @@ export type DrawingSheet = { found: string[]; labels: string[]; sheet: Buffer };
 
 /** The drawing's main pictures side by side, what each one is, and what nearly touches in them. */
 export async function photographDrawing({
+  book,
   drawing,
   hasSurprise,
   stage,
 }: {
+  book: DrawingBook;
   drawing: RecordedDrawing;
   hasSurprise: boolean;
   stage: Stage;
@@ -144,9 +149,12 @@ export async function photographDrawing({
   const shown = mainPictures(drawing, { hasSurprise });
 
   return {
-    found: await stage.hints(shown.map(({ markup }) => markup)),
+    found: await stage.hints(shown.map(({ picture }) => drawing.pictures[picture ?? -1] ?? "")),
     labels: shown.map(({ label }) => label),
-    sheet: await stage.shoot(shown, { columns: shown.length > LEAST_RESULTS ? 3 : 2 }),
+    sheet: await stage.shoot(
+      shown.map((moment) => toShown(book, moment)),
+      { columns: shown.length > LEAST_RESULTS ? 3 : 2 },
+    ),
   };
 }
 

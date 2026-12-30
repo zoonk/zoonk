@@ -3,8 +3,8 @@ package com.zoonk.android.feature.player.drawing
 import kotlin.math.abs
 
 /**
- * A picture where it's only looked at, of a drawing whose [touchable] things can be moved somewhere. A handle isn't drawn, and the card
- * around a value that's set later on loses its line and stays as plain words, so nobody takes either for something that answers.
+ * A picture where it's only looked at, of a drawing whose [touchable] things can be moved somewhere. A handle isn't drawn,
+ * nor is the card around a value that's set later on, which stays as plain words, so nobody takes either for something that answers.
  */
 internal fun List<DrawnShape>.toPlain(touchable: Set<String>): List<DrawnShape> {
     val handles =
@@ -13,11 +13,17 @@ internal fun List<DrawnShape>.toPlain(touchable: Set<String>): List<DrawnShape> 
             .filterValues { it.isHandle() }
             .keys
 
-    return filter { it.owner !in handles }.map { shape ->
-        val isCard = shape is DrawnShape.Box && shape.isPage && shape.line?.dash == null && shape.owner in touchable
-        if (isCard) shape.copy(line = null) else shape
+    return filter { shape ->
+        val isCard = shape is DrawnShape.Box && shape.isCard && shape.owner in touchable
+        shape.owner !in handles && !isCard
     }
 }
+
+/** A taller box is a place on the drawing, where things go, and not a card around a value. */
+private const val TALLEST_CARD = 70f
+
+private val DrawnShape.Box.isCard: Boolean
+    get() = isPage && line?.dash == null && area.height <= TALLEST_CARD
 
 /** Nothing of its own to show: a white disc with, at most, arrows on it. */
 private fun List<DrawnShape>.isHandle(): Boolean {
