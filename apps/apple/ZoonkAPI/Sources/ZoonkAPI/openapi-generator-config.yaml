@@ -228,6 +228,7 @@ filter:
     - getOwnMindMap
     - getOwnPage
     - getOwnShare
+    - getPageMission
     - getPerson
     - getPersonFollow
     - getPersonProject

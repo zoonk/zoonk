@@ -1,6 +1,19 @@
 import SwiftUI
 
+extension PlanContext {
+  var chaptersTitle: LocalizedStringResource {
+    goal.kind == .language
+      ? LocalizedStringResource(
+        "Units", table: "Plan",
+        comment: "[course-units] The units of a language plan, listed in a sheet.")
+      : LocalizedStringResource(
+        "Chapters", table: "Plan", comment: "Opens the chapters of the plan")
+  }
+}
+
 struct PlanToolbar: ViewModifier {
+  @Environment(LearnStore.self) private var home
+  @Environment(PlanStore.self) private var store
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
 
@@ -24,6 +37,7 @@ struct PlanToolbar: ViewModifier {
       }
       .modifier(GoalOptionsToolbar(goal: context.goal) { planItems })
       .reportProblemSheet($reporting)
+      .loads(home.learn, refreshable: false)
   }
 
   @ViewBuilder
@@ -53,6 +67,57 @@ struct PlanToolbar: ViewModifier {
             Image(systemName: "books.vertical")
           }
         }
+      }
+
+      if let view = home.view, view.goal.id == context.goal.id {
+        Button {
+          context.show(.week(view.week))
+        } label: {
+          Label {
+            Text("This week", tableName: "Home", comment: "The week's header")
+          } icon: {
+            Image(systemName: "calendar")
+          }
+        }
+      }
+      if !context.plan.stages.isEmpty {
+        Button {
+          context.show(.chapters)
+        } label: {
+          Label {
+            Text(context.chaptersTitle)
+          } icon: {
+            Image(systemName: "book")
+          }
+        }
+      }
+      if context.plan.examDate != nil {
+        Button {
+          context.show(.examDate)
+        } label: {
+          Label {
+            Text("Exam date", tableName: "Plan")
+          } icon: {
+            Image(systemName: "calendar")
+          }
+        }
+      }
+      if !context.plan.skipped.rows.isEmpty {
+        Button {
+          context.show(.skipped)
+        } label: {
+          Label {
+            Text(PlanSkippedSheet.title)
+          } icon: {
+            Image(systemName: "arrow.counterclockwise")
+          }
+        }
+      }
+      if let test = PlanTestRow(goalId: context.goal.id, plan: context.plan) {
+        test.menuItem
+      }
+      if let earned = store.planEnd(goalId: context.goal.id).value?.certificates?.earned {
+        PlanCertificatesButton(context: context, earned: earned)
       }
     }
 

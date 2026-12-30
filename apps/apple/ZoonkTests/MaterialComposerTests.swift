@@ -631,7 +631,8 @@ final class MaterialComposerTests: XCTestCase {
     }
     visit.window.frame.size = CGSize(width: 420, height: 920)
 
-    try await visit.activate(String(localized: "Upload", table: "Home"))
+    try await visit.activate(
+      String(localized: "We couldn’t confirm your exam’s details", table: "Home"))
     try await waitForTestCondition {
       !self.requestViews(PastingTextView.self, in: visit.window).isEmpty
     }
@@ -667,11 +668,10 @@ final class MaterialComposerTests: XCTestCase {
       examDocument: .guide, goalId: "goal", goalKind: .learn, language: "en",
       reason: .classMaterial, unreadableUpload: nil)
     let window = try show(
-      LearnUploadRequestSection(
+      LearnUploadRequestSheet(
         request: request, answer: nil, composer: composer,
-        dismissal: VisitRequest<Bool>(), open: {}, onAnswered: { _ in }, onRead: { _ in }
+        dismissal: VisitRequest<Bool>(), onAnswered: { _ in }
       )
-      .paneSplit(true)
       .environment(
         LearnStore(
           api: StudyAPIStub(), cache: AppCache(session: dependencies.sessionStore))

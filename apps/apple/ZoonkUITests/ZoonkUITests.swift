@@ -99,9 +99,11 @@ struct ZoonkUITests {
     // Learn has no fixture, so it shows the system's `ContentUnavailableView` for being
     // offline, whose title, message and button the audit finds don't follow Dynamic Type all the way.
     let offline = ["Check your connection and try again.", "Try again"]
+    let practice =
+      app.buttons["ToggleSideBar"].firstMatch.exists ? "Mistakes notebook" : "Practice"
     for destination in [
       (tabTitle: "Learn", screenTitle: "Learn", sizedBySystem: ["Learn didn’t load"] + offline),
-      (tabTitle: "Practice", screenTitle: "Practice", sizedBySystem: []),
+      (tabTitle: "Practice", screenTitle: practice, sizedBySystem: []),
       (tabTitle: "Zu", screenTitle: "Zu", sizedBySystem: []),
       (tabTitle: "Search", screenTitle: "Search", sizedBySystem: []),
     ] {
@@ -142,9 +144,8 @@ struct ZoonkUITests {
   /// - Dynamic Type and clipping in system bars and the search field, which keep their size (a long
   ///   press shows the Large Content Viewer) and truncate to their width, and in the elements
   ///   labeled `sizedBySystem`, which another system view sizes.
-  /// - Dynamic Type in labels no element covers, when the window shows iPad's floating tab bar: its
-  ///   tab names are labels inside its buttons, which XCUITest can't find, and keep their size as
-  ///   the iPhone's tab bar does.
+  /// - In iPad's floating bar, XCUITest can't resolve the labels inside its buttons to elements.
+  ///   The tabs keep their size and the goal name truncates beside them, as in a navigation bar.
   /// - Hit areas of elements that aren't controls, such as a chart's key.
   private func performAccessibilityAudit(
     in app: XCUIApplication, skipping skipped: XCUIAccessibilityAuditType = [],
@@ -161,7 +162,7 @@ struct ZoonkUITests {
 
     try app.performAccessibilityAudit(for: .all.subtracting(skipped.union(.contrast))) { issue in
       guard let element = issue.element else {
-        return showsFloatingTabBar && issue.auditType == .dynamicType
+        return showsFloatingTabBar && [.dynamicType, .textClipped].contains(issue.auditType)
       }
 
       switch issue.auditType {

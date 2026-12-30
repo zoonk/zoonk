@@ -98,7 +98,7 @@ struct StageEnd: View {
         )
         .padding(.horizontal, -gutter)
       } readouts: {
-        share(count)
+        if after >= 0.01 { share(count) }
       }
     }
     .task {
@@ -116,13 +116,14 @@ struct StageEnd: View {
     func steps(_ share: Double, _ total: Double) -> Double {
       share < 1 ? min(total - 1, (share * total).rounded()) : total
     }
-    let close = steps(before, 100) == steps(after, 100)
-    let scale = close ? 1000.0 : 100.0
+    let scales = [100.0, 1000.0, 10000.0]
+    let decimals = scales.firstIndex { steps(before, $0) != steps(after, $0) } ?? 2
+    let scale = scales[decimals]
     let from = steps(before, scale)
     let to = steps(after, scale)
     let value = (from + ((to - from) * progress).rounded()) / scale
     let format = FloatingPointFormatStyle<Double>.Percent.share().precision(
-      .fractionLength(close ? 1 : 0))
+      .fractionLength(decimals))
     return FlowLayout(spacing: 6, rowAlignment: .center) {
       Text(to / scale, format: format)
         .hidden()

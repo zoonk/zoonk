@@ -651,7 +651,7 @@
     "Pause another goal to start this one." : {
       "comment" : "Under the one goal a card can't start yet; pausing a goal keeps its progress"
     },
-    "Pause one in your Plan, or subscribe to study more at once." : {
+    "Pause one in All stages, or subscribe to study more at once." : {
       "comment" : "Pausing a goal keeps its progress"
     },
     "Personalize" : {

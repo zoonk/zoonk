@@ -59,7 +59,7 @@ private struct GoalPlanView: View {
     switch plan.state {
     case .loaded(let read) where read.plan.ready:
       let following = !isCovered && scenePhase == .active && read.plan.nextChapter?.writing == true
-      PlanContent(goal: goal, plan: read.plan, showsChapters: chapters)
+      PlanContent(goal: goal, plan: read.plan, chapters: chapters)
         .task(id: following) {
           guard following else { return }
           while !Task.isCancelled {
@@ -225,6 +225,9 @@ private struct PlanSetupLeft: View {
 }
 
 private struct PlanContent: View {
+  @Environment(\.tabBarPlacement) private var tabBarPlacement
+  @Environment(\.topTabsWidth) private var topTabsWidth
+  @State private var barWidth: CGFloat = 0
   @Environment(LearnStore.self) private var home
   @State private var selected: String?
   @Environment(AppRouter.self) private var router
@@ -248,7 +251,8 @@ private struct PlanContent: View {
 
   let goal: LearnerGoal
   let plan: GoalPlan
-  @State var showsChapters: Bool
+  let chapters: Bool
+  @State private var openedChapters = false
 
   var body: some View {
     OpeningClock(availableAt: plan.examDate?.overAt) { now in
@@ -290,15 +294,33 @@ private struct PlanContent: View {
     .onChange(of: goal.rebuild) { old, new in
       rebuildReady = old == .preparing && new == .none
     }
+    .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { barWidth = $0 }
+    .toolbar(removing: tabBarPlacement == .topBar ? .title : nil)
     .toolbar {
-      ToolbarItem(placement: .principal) {
-        goalName
-          .frame(idealWidth: UIView.layoutFittingExpandedSize.width, maxWidth: .infinity)
-          .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+      if tabBarPlacement == .topBar {
+        ToolbarItem(placement: .topBarLeading) {
+          goalName
+            .frame(width: max(84, (barWidth - topTabsWidth) / 2 - 94), alignment: .leading)
+        }
+        .sharedBackgroundVisibility(.hidden)
+      } else {
+        ToolbarItem(placement: .principal) {
+          goalName
+            .frame(idealWidth: UIView.layoutFittingExpandedSize.width, maxWidth: .infinity)
+        }
       }
     }
     .modifier(PlanToolbar(context: context))
+    .onAppear {
+      if chapters, !openedChapters, !plan.stages.isEmpty {
+        openedChapters = true
+        sheet = .chapters
+      }
+    }
     .planSheets($sheet, context: context, slotAnswer: $slotAnswer)
+    .onChange(of: plan.skipped.rows.isEmpty) {
+      if plan.skipped.rows.isEmpty, sheet == .skipped { sheet = nil }
+    }
     .presentsSheet(item: $adjusting, onDismiss: signUpAfterAdjusting) { section in
       AdjustPlanSheet(goal: goal, plan: plan, section: section, store: store) {
         signsUpNext = true
@@ -341,9 +363,7 @@ private struct PlanContent: View {
         structureSections(context: context, structure: structure)
       }
       .onChange(of: current?.id, initial: true) { _, id in
-        if showsChapters, !plan.stages.isEmpty {
-          scroll.scrollTo("chapters", anchor: .top)
-        } else if let id, selected == nil {
+        if let id, selected == nil {
           scroll.scrollTo(id, anchor: .center)
         }
       }
@@ -351,15 +371,11 @@ private struct PlanContent: View {
   }
 
   @ViewBuilder private func settings(context: PlanContext, beside: Bool) -> some View {
-    if context.goal.kind == .exam, let examDate = context.plan.examDate {
-      Section { ExamDateButton(context: context, examDate: examDate) }
-    }
     PlanSuggestionSection(context: context, answer: $slotAnswer, isInline: beside)
     Section {
       PlanPausedRow(context: context)
       PlanAudienceRow(context: context)
     }
-    PlanMoreSection(goal: goal, testRow: PlanTestRow(goalId: goal.id, plan: plan))
   }
 
   private struct TestedOutUndo {
@@ -451,19 +467,15 @@ private struct PlanContent: View {
   }
 
   private func openStage(_ row: GoalStageList.Row, closer: Bool) {
-    if closer, let end = row.closer?.value1, let item = end.planItemId {
-      if end.kind == .trickster {
-        router.open(.challenge(planItemId: item))
-        return
+    if closer {
+      if let challenge = row.closer?.value1.challenge {
+        router.open(challenge)
+      } else if row.closer?.value1.state == .current {
+        router.showStage(nil)
       }
-      if let call = plan.stages.lazy.flatMap(\.chapters).compactMap(\.unitCall)
-        .first(where: { $0.planItemId == item }), let block = call.block
-      {
-        router.open(.checkpoint(blockId: block.blockId, sessionId: block.sessionId))
-        return
-      }
+    } else {
+      router.showStage(row.state == .current ? nil : row.id)
     }
-    router.showStage(row.isCurrent ? nil : row.id)
   }
 
   private var goalName: some View {
@@ -485,6 +497,7 @@ private struct PlanContent: View {
         }
       }
     }
+    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
   }
 
   /// The claim opens what it wrote: the new certificate, or Certificates for several. They count
@@ -522,37 +535,10 @@ private struct PlanContent: View {
       OptionalChapters(chapters: product.chapters)
     }
 
-    if !context.plan.stages.isEmpty {
-      PageSection {
-        if goal.kind == .language,
-          let alphabet = store.languageUnits(goalId: goal.id).value?.alphabet
-        {
-          PlanAlphabetRow(alphabet: alphabet, goalId: goal.id, skip: context.alphabetSkip)
-        }
-        QuietFoldButton(
-          label: Text("Chapters", tableName: "Plan", comment: "Opens the chapters of the plan"),
-          isOpen: $showsChapters
-        )
-        .id("chapters")
-        if showsChapters {
-          ForEach(plan.stages) { stage in
-            ForEach(stage.chapters) { chapter in
-              PlanChapterRow(context: context, chapter: chapter)
-              if let call = chapter.unitCall { PlanUnitCallRow(call: call, context: context) }
-            }
-          }
-        }
-      } header: {
-        EmptyView()
-      }
-    }
-
     if let structure, goal.kind != .exam {
       PlanSyllabusSection(
         goalKind: goal.kind, syllabus: structure, choices: context.plan.examChoices)
     }
-
-    PlanSkippedSection(context: context)
   }
 }
 

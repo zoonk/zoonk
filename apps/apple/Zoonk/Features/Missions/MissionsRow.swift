@@ -4,7 +4,7 @@ import SwiftUI
 /// missions in the sheet it opens.
 struct MissionsRow: View {
   @Environment(LearnerSummaryStore.self) private var learner
-  @ScaledMetric(relativeTo: .body) private var markSize = MarkColumnMetrics.width
+  private let markSize = 24.0
 
   static let title = Text(
     "Missions", tableName: "Home", comment: "Learn's row of the day's missions")
@@ -14,14 +14,14 @@ struct MissionsRow: View {
 
   var body: some View {
     Button(action: open) {
-      ListRow(
-        Self.title,
+      LearnRow(
+        title: Self.title,
         description: missions.first(where: { !$0.isDone }).map {
           Text(verbatim: $0.name(buddy: learner.buddyDisplayName))
         }
       ) {
         MissionsFace(done: missions.count(where: \.isDone), total: missions.count, size: markSize)
-      } trailing: {
+      } value: {
         Text(
           "\(missions.count(where: \.isDone)) of \(missions.count)", tableName: "DesignSystem")
       }.disclosureChevron().paddedAsDividedRow()

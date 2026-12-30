@@ -29,6 +29,8 @@ struct StudyCover {
       switch self {
       case .icon(let url, let held):
         LessonArt(url: url, inColor: !held, side: side)
+      case .lesson(nil, _):
+        LessonPlaceholder(side: side)
       case .lesson(let picture?, let held):
         picture.image(inColor: !held)
           .frame(width: side, height: side)
@@ -135,6 +137,8 @@ struct NextCover<Actions: View>: View {
 }
 
 struct StageLessons: View {
+  static let markSize = 32.0
+
   struct Lesson: Identifiable {
     let id: String
     let title: String
@@ -177,12 +181,12 @@ struct StageLessons: View {
         if case .lesson(let picture?, _) = lesson.art {
           picture.image(inColor: lesson.done)
         } else if case .icon(let url, _) = lesson.art {
-          LessonArt(url: url, inColor: lesson.done, side: 32)
+          LessonArt(url: url, inColor: lesson.done, side: Self.markSize)
         } else {
-          lesson.art.mark(side: 32)
+          lesson.art.mark(side: Self.markSize)
         }
       }
-      .frame(width: 32, height: 32)
+      .frame(width: Self.markSize, height: Self.markSize)
       .layoutPart(.mark)
       .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + cap / 2 }
     } content: {
@@ -203,6 +207,16 @@ struct StageLessons: View {
   }
 }
 
+private struct LessonPlaceholder: View {
+  let side: CGFloat
+
+  var body: some View {
+    Image(systemName: LearnKind.lesson.systemImage)
+      .resizable().scaledToFit().frame(width: side / 2, height: side / 2)
+      .foregroundStyle(.mutedForeground).accessibilityHidden(true)
+  }
+}
+
 struct LessonArt: View {
   let url: String
   let inColor: Bool
@@ -217,9 +231,7 @@ struct LessonArt: View {
       {
         picture.image(inColor: inColor)
       } else {
-        Image(systemName: LearnKind.lesson.systemImage)
-          .resizable().scaledToFit().frame(width: side / 2, height: side / 2)
-          .foregroundStyle(.success).accessibilityHidden(true)
+        LessonPlaceholder(side: side)
       }
     }
     .frame(width: side, height: side)

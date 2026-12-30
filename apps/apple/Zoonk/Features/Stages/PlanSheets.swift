@@ -3,6 +3,9 @@ import SwiftUI
 /// The sheets a plan's rows open. The screen presents them from above its `PaneSplit`: folding
 /// iPhone Duo recreates the panes, and a sheet presented from a row in one closes with it.
 enum PlanSheet: Identifiable, Hashable {
+  case week(StudiedWeek)
+  case chapters
+  case skipped
   case standing(Double)
   case examDate
   /// `lessons` says what its row says: about how many lessons it holds.
@@ -42,6 +45,25 @@ private struct PlanSheets: ViewModifier {
       .presentsSheet(item: $sheet, onDismiss: doThen) { sheet in
         Group {
           switch sheet {
+          case .week(let week):
+            LearnWeekSheet(goalID: context.goal.id, week: week) {
+              then = .open(.collection)
+              self.sheet = nil
+            }
+          case .chapters:
+            DetailsSheet(title: Text(context.chaptersTitle)) {
+              if context.goal.kind == .language,
+                let alphabet = store.languageUnits(goalId: context.goal.id).value?.alphabet
+              {
+                PlanAlphabetRow(
+                  alphabet: alphabet, goalId: context.goal.id, skip: context.alphabetSkip)
+              }
+              ForEach(context.plan.wholeChapters) { chapter in
+                PlanChapterRow(context: context, chapter: chapter)
+              }
+            }
+          case .skipped:
+            PlanSkippedSheet(context: context)
           case .standing(let progress):
             if context.goal.kind == .language,
               let language = store.languageStanding(goalId: context.goal.id).value
@@ -92,5 +114,32 @@ private struct PlanSheets: ViewModifier {
     }
 
     then = nil
+  }
+}
+
+extension GoalPlan {
+  var wholeChapters: [PlanChapter] {
+    var order = [String]()
+    var parts = [String: [PlanChapter]]()
+    for chapter in stages.flatMap(\.chapters) {
+      let key =
+        chapter.skills.isEmpty ? chapter.chapterId ?? chapter.skillId ?? chapter.key : "known"
+      if parts[key] == nil { order.append(key) }
+      parts[key, default: []].append(chapter)
+    }
+
+    return order.compactMap { key in
+      guard let group = parts[key], let first = group.first else { return nil }
+      let state: PlanStage.State =
+        group.contains { $0.state == .current }
+        ? .current : group.allSatisfy { $0.state == .done } ? .done : .upcoming
+      return PlanChapter(
+        cells: nil, closers: [], chapterId: first.chapterId, far: first.far, key: key,
+        lessonsDone: group.reduce(0) { $0 + $1.lessonsDone },
+        lessonsKnown: group.reduce(0) { $0 + ($1.lessonsKnown ?? 0) },
+        lessonsTotal: group.reduce(0) { $0 + $1.lessonsTotal },
+        skillId: first.skillId, skills: group.flatMap(\.skills), state: state, title: first.title,
+        writing: first.writing)
+    }
   }
 }

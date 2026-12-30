@@ -529,7 +529,7 @@ extension PlanSlotCheck {
 }
 
 /// One certificate opens; several open Certificates.
-private struct PlanCertificatesButton: View {
+struct PlanCertificatesButton: View {
   @Environment(AppRouter.self) private var router
 
   let context: PlanContext

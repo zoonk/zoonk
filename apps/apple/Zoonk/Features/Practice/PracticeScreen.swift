@@ -91,24 +91,14 @@ struct LearnLanguagePracticeRow: View {
 
   var body: some View {
     if let pronunciation = language?.pronunciation {
-      SuggestionLine {
-        SuggestionMark(kind: .symbol("mic"))
-      } summary: {
-        Text(
+      LearnDecisionRow(
+        mark: "mic",
+        title: Text(
           "Say \(pronunciation.count) words again", tableName: "Home",
           comment: "Mispronounced words due to be said again today")
-      } action: {
-        Button {
-          router.open(.pronunciation(goalId: view.goal.id))
-        } label: {
-          Text(
-            "Say them", tableName: "Home",
-            comment: "Opens the words to say aloud again; \"them\" is the words")
-        }
-        .buttonStyle(.outline)
-        .controlSize(.small)
+      ) {
+        router.open(.pronunciation(goalId: view.goal.id))
       }
-
     }
   }
 }

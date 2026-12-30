@@ -102,7 +102,7 @@
       "comment" : "Onboarding mission step: pick what an exam plan focuses on"
     },
     "Continue" : {
-      "comment" : "Continues today's session\nOpens the goal the learner typed and hasn't confirmed yet"
+      "comment" : "Continues today's session"
     },
     "Couldn’t save. Check your connection and try again." : {
       "comment" : "Resuming the goal failed"
@@ -291,17 +291,6 @@
         }
       }
     },
-    "Say them" : {
-      "comment" : "Opens the words to say aloud again; \"them\" is the words",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Say them"
-          }
-        }
-      }
-    },
     "See your exam" : {
       "comment" : "Opens the exam"
     },
@@ -389,9 +378,6 @@
           }
         }
       }
-    },
-    "Upload" : {
-      "comment" : "Opens the document request"
     },
     "Upload a document" : {
       "comment" : "Opens the ways to add the goal's official source"

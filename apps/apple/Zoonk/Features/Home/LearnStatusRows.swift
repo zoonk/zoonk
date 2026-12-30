@@ -8,6 +8,7 @@ enum LearnSheet: Identifiable {
   case focusTest
   case limit
   case page
+  case sourceChange
   case missions
   case upload
   case week
@@ -22,81 +23,60 @@ enum LearnAfterSheet {
   case subscribe
 }
 
-struct LearnStatusSection<Lead: View, Quiet: View>: View {
+struct LearnMissions: View {
   let view: LearnView
   let busy: LearnGoalView.Tap?
   let failed: LearnGoalView.Tap?
-  let uploadDismissed: Bool
-  /// Beside the block on a wide screen, the missions and the week are drawn in full.
-  var isBeside = false
+  let isBeside: Bool
   let open: (LearnSheet) -> Void
   let openMission: (StudyMission) -> Void
-  @ViewBuilder let lead: Lead
-  @ViewBuilder let quiet: Quiet
-
-  private enum Row { case allowance, missions, week }
-  @Environment(\.isCoveredByTask) private var isCovered
-  @FocusState private var keyboard: Row?
-  @AccessibilityFocusState private var voiceOver: Row?
 
   var body: some View {
-    Group {
-      sections
-    }
-    .onChange(of: uploadDismissed) { _, dismissed in
-      guard dismissed, !isCovered else { return }
-      let first: Row =
-        view.notice == .allowance ? .allowance : .missions
-      keyboard = first
-      voiceOver = first
-    }
-  }
-
-  @ViewBuilder private var sections: some View {
-    Section {
-      lead
-
-      if let missions = view.onboardingMissions, !missions.areOver {
-        OnboardingMissionsRow(missions: missions) { open(.missions) }
-          .focused($keyboard, equals: .missions)
-          .accessibilityFocused($voiceOver, equals: .missions)
-      } else if view.dailyMissionsTomorrow {
-        DailyMissionsTomorrow()
-      } else if !isBeside, !view.missions.isEmpty {
-        MissionsRow(missions: view.missions) { open(.missions) }
-          .focused($keyboard, equals: .missions)
-          .accessibilityFocused($voiceOver, equals: .missions)
-      }
-
-      if let shown = view.allowance?.shown(.lessonStart), view.notice == .allowance {
-        LearnLimitRow(allowance: shown.allowance, limit: shown.limit) { open(.limit) }
-          .focused($keyboard, equals: .allowance)
-          .accessibilityFocused($voiceOver, equals: .allowance)
-      } else {
-        quiet
-      }
-    }
-    .sectionSpacing(12)
-    .sectionTopSeparator()
-
-    if isBeside {
-      if view.onboardingMissions == nil, !view.missions.isEmpty {
+    if let missions = view.onboardingMissions, !missions.areOver {
+      OnboardingMissionsRow(missions: missions) { open(.missions) }
+    } else if view.dailyMissionsTomorrow {
+      DailyMissionsTomorrow()
+    } else if !view.missions.isEmpty {
+      if isBeside {
         LearnMissionsSection(
           missions: view.missions, busy: mission(busy), startsEnabled: busy == nil,
-          failed: mission(failed), open: openMission
-        )
-        .focused($keyboard, equals: .missions)
-        .accessibilityFocused($voiceOver, equals: .missions)
+          failed: mission(failed), open: openMission)
+      } else {
+        MissionsRow(missions: view.missions) { open(.missions) }
       }
-
-      WeekSection(week: view.week) { open(.week) }
-        .focused($keyboard, equals: .week)
-        .accessibilityFocused($voiceOver, equals: .week)
     }
   }
 
   private func mission(_ tap: LearnGoalView.Tap?) -> StudyMission.Kind? {
     if case .mission(let kind) = tap { kind } else { nil }
+  }
+}
+
+struct LearnRow<Mark: View, Value: View>: View {
+  let title: Text
+  var description: Text?
+  var allowance: Allowance?
+  @ViewBuilder let mark: Mark
+  @ViewBuilder let value: Value
+
+  var body: some View {
+    RowLayout(stackedMarkSpacing: 8) {
+      mark.foregroundStyle(.mutedForeground)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .frame(width: StageLessons.markSize, height: StageLessons.markSize)
+    } words: {
+      title.typeStyle(.rowTitle).foregroundStyle(Color(.foreground))
+        .layoutPart(.label, text: title)
+      if let description {
+        description.typeStyle(.meta).foregroundStyle(.mutedForeground)
+          .layoutPart(.note, text: description)
+      }
+      if let allowance {
+        AllowanceCells(allowance: allowance).padding(.top, 4)
+      }
+    } value: {
+      value.typeStyle(.data).foregroundStyle(.mutedForeground)
+    }
   }
 }
 
@@ -147,23 +127,20 @@ private struct LearnMissionsSection: View {
   }
 }
 
-private struct LearnLimitRow: View {
+struct LearnLimitRow: View {
   let allowance: Allowance
   let limit: HelpLimit?
   let open: () -> Void
 
   var body: some View {
-    SheetRow(title: LearnLimitSheet.title, open: open) {
-      Image(systemName: "lock")
-    } trailing: {
-      HStack(spacing: 12) {
-        AllowanceCells(allowance: allowance)
-
-        if let when {
-          Text(when)
-        }
-      }
+    Button(action: open) {
+      LearnRow(title: LearnLimitSheet.title, allowance: allowance) {
+        RowSymbol("lock")
+      } value: {
+        if let when { Text(when) }
+      }.disclosureChevron()
     }
+    .tint(.primary)
   }
 
   private var when: String? {

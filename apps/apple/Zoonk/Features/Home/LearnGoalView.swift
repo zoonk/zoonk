@@ -49,20 +49,22 @@ struct LearnGoalView: View {
   @State private var uploadDismissal = VisitRequest<Bool>()
   @State private var uploadComposer = MaterialComposer(capacity: 1)
   @State private var rereadForLessonsAt: Date?
+  @FocusState private var keyboard: LearnSheet?
+  @AccessibilityFocusState private var voiceOver: LearnSheet?
   @State private var undoSkip = VisitRequest<Bool>()
 
   private var failed: Tap? { tapTask.outcome }
 
   var body: some View {
     PaneBeside(primaryShare: 0.68) {
-      ZoonkList { main }
+      ZoonkList { main(isBeside: true) }
     } content: { isBeside in
       ZoonkList {
-        if !isBeside { main }
-        if !isPicking {
-          UnfinishedGoalSection()
-          status(isBeside: isBeside)
-          if view.quiet == nil { news }
+        if !isBeside {
+          main(isBeside: false)
+        } else if !isPicking {
+          missions(isBeside: true)
+          WeekSection(week: view.week) { open(.week) }
         }
       }
     }
@@ -74,6 +76,11 @@ struct LearnGoalView: View {
     .presentsSheet(item: $sheet, onDismiss: finishSheet, content: sheetContent)
     .onChange(of: sheet.map(canShow) == false) { _, isGone in
       if isGone { sheet = nil }
+    }
+    .onChange(of: uploadDismissal.outcome) { _, dismissed in
+      guard dismissed == true, !isCovered else { return }
+      keyboard = .missions
+      voiceOver = .missions
     }
     .onAppear(perform: startVisit)
     .onChange(of: isCovered) {
@@ -149,7 +156,7 @@ struct LearnGoalView: View {
     .onDisappear { uploadComposer.leave() }
   }
 
-  @ViewBuilder private var main: some View {
+  @ViewBuilder private func main(isBeside: Bool) -> some View {
     Section {
       LearnStageView(
         view: view, pick: isPicking ? pick : nil,
@@ -164,7 +171,6 @@ struct LearnGoalView: View {
     }.sectionSpacing(12)
     if !isPicking {
       companyNotice
-      notice
       if let finished = view.shownFinish {
         ForEach(finished.fights.filter { $0.key != view.coverStop?.key }) { stop in
           Button {
@@ -193,6 +199,17 @@ struct LearnGoalView: View {
           }
         }
       }
+      UnfinishedGoalSection()
+      Section {
+        notice
+        if !isBeside { missions(isBeside: false) }
+        if let shown = view.allowance?.shown(.lessonStart), view.notice == .allowance {
+          LearnLimitRow(allowance: shown.allowance, limit: shown.limit) { open(.limit) }
+        } else {
+          quiet
+        }
+      }.sectionSpacing(12).sectionTopSeparator()
+      if view.quiet == nil { news }
     }
   }
 
@@ -292,13 +309,14 @@ struct LearnGoalView: View {
       }
     case .rebuild, .unrecognized:
       if let rebuild = view.rebuild, let words = rebuild.words {
-        if rebuild.isStopped {
-          LearnRebuildRow(goalID: view.goal.id, rebuild: rebuild, retry: rebuildRetry)
-        } else {
-          NextCover(
-            cover: StudyCover(
-              art: .lesson(nil, held: true), title: String(localized: words.title), line: "")
-          ) { EmptyView() }
+        NextCover(
+          cover: StudyCover(
+            art: .lesson(nil, held: true), title: String(localized: words.title),
+            line: rebuild.isStopped ? words.body.map { String(localized: $0) } ?? "" : "")
+        ) {
+          if rebuild.isStopped {
+            LearnRebuildAction(goalID: view.goal.id, rebuild: rebuild, retry: rebuildRetry)
+          }
         }
       }
     }
@@ -314,15 +332,16 @@ struct LearnGoalView: View {
       Button {
         openRow(stop)
       } label: {
-        ListRow(
-          view.notice == .mistakes
+        LearnRow(
+          title:
+            view.notice == .mistakes
             ? Text(
               "Practice your mistakes", tableName: "Home",
               comment: "Opens today's mistakes practice")
             : Text(verbatim: stop.displayTitle)
         ) {
           KindMark(kind: stop.kind == .lesson ? .review : stop.learnKind)
-        } trailing: {
+        } value: {
           if stop.status == .active {
             Text("Continue", tableName: "Home")
           } else if let count = stop.questionCount {
@@ -357,17 +376,17 @@ struct LearnGoalView: View {
     }
   }
 
-  private func status(isBeside: Bool) -> some View {
-    LearnStatusSection(
-      view: view, busy: busy, failed: failed,
-      uploadDismissed: uploadDismissal.outcome == true, isBeside: isBeside,
+  @ViewBuilder private func missions(isBeside: Bool) -> some View {
+    LearnMissions(
+      view: view, busy: busy, failed: failed, isBeside: isBeside,
       open: open, openMission: openMission
-    ) {
-      if view.cover != .rebuild, noticeIsRow, let rebuild = view.rebuild {
-        LearnRebuildRow(goalID: view.goal.id, rebuild: rebuild, retry: rebuildRetry)
-      }
-    } quiet: {
-      quiet
+    )
+    .focused($keyboard, equals: .missions)
+    .accessibilityFocused($voiceOver, equals: .missions)
+    if learner.summary.value?.identity.isAnonymous == false, let mission = view.pageMission,
+      mission.next != nil
+    {
+      PageMissionRow(mission: mission) { open(.page) }
     }
   }
 
@@ -391,10 +410,6 @@ struct LearnGoalView: View {
 
   private var language: LanguageTodayView? {
     view.goal.kind == .language ? store.languageToday(goalID: view.goal.id).value : nil
-  }
-
-  private var noticeIsRow: Bool {
-    (shownNotice ?? view.notice) == .rebuild && view.rebuild != nil
   }
 
   private var uploadRequest: LearnView.UploadRequest? {
@@ -427,6 +442,16 @@ struct LearnGoalView: View {
       if let shown = view.allowance?.shown(.lessonStart) {
         LearnLimitSheet(allowance: shown.allowance, limit: shown.limit) {
           close(then: .subscribe)
+        }
+      }
+    case .sourceChange:
+      if let message = view.sourceChange {
+        DetailsSheet(
+          title: Text("What changed", tableName: "Home", comment: "A change to the goal's sources")
+        ) {
+          Text(message)
+        } footer: {
+          EmptyView()
         }
       }
     case .page:
@@ -477,7 +502,8 @@ struct LearnGoalView: View {
       return notice == .focusTest && focusTestDismissal.outcome != true && focusTestOffer != nil
     case .limit:
       return view.allowance?.shown(.lessonStart) != nil
-    case .page: return view.pageMission != nil
+    case .sourceChange: return notice == .sourceChange && view.sourceChange != nil
+    case .page: return view.pageMission?.next != nil
     case .missions:
       if let missions = view.onboardingMissions, !missions.areOver { return true }
       return !view.dailyMissionsTomorrow && !view.missions.isEmpty
@@ -578,30 +604,38 @@ struct LearnGoalView: View {
     switch shownNotice ?? view.notice {
     case .sourceChange:
       if let message = view.sourceChange {
-        LearnSourceChangeSection(message: message)
+        LearnDecisionRow(mark: "clock.arrow.circlepath", title: Text(message)) {
+          open(.sourceChange)
+        }
       }
     case .examChoice:
-      LearnExamChoiceSection(
-        choice: view.examChoice, editor: examChoice, draft: $examChoiceDraft,
-        open: { open(.examChoice) }, pick: pickExamOptions)
+      LearnExamChoiceSection(choice: view.examChoice, editor: examChoice) { open(.examChoice) }
     case .focusTest:
-      LearnFocusTestSection(
-        offer: focusTestOffer, dismissal: focusTestDismissal, open: { open(.focusTest) },
-        start: startFocusTest, dismiss: dismissFocusTest)
+      LearnFocusTestSection(offer: focusTestOffer, dismissal: focusTestDismissal) {
+        open(.focusTest)
+      }
     case .uploadRequest:
       if let uploadRequest {
         LearnUploadRequestSection(
-          request: uploadRequest, answer: answeredUpload, composer: uploadComposer,
-          dismissal: uploadDismissal
-        ) {
-          open(.upload)
-        } onAnswered: { source in
-          answerUpload(uploadRequest, with: source)
-        } onRead: { status in
-          answeredUpload?.source.readStatus = status
-        }
+          request: uploadRequest, answer: answeredUpload, dismissal: uploadDismissal,
+          open: { open(.upload) }, onRead: { answeredUpload?.source.readStatus = $0 })
       }
-    case .rebuild, .pronunciation, .unrecognized, .allowance, .returning, .mistakes, nil:
+    case .rebuild:
+      if view.cover != .rebuild, let rebuild = view.rebuild, let words = rebuild.words {
+        LearnRow(title: Text(words.title), description: words.body.map { Text($0) }) {
+          if rebuild.isStopped {
+            StoppedRebuildMark(rebuild: rebuild)
+          } else {
+            ProgressView().controlSize(.small)
+          }
+        } value: {
+          if rebuild.isStopped {
+            LearnRebuildAction(goalID: view.goal.id, rebuild: rebuild, retry: rebuildRetry)
+          }
+        }
+        .announcesStatus(String(localized: words.title))
+      }
+    case .pronunciation, .unrecognized, .allowance, .returning, .mistakes, nil:
       EmptyView()
     }
   }

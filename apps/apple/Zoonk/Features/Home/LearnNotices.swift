@@ -1,31 +1,19 @@
 import SwiftUI
 
-/// Main's `LearnChangeNotice`: a correction to the source material the goal follows.
-struct LearnSourceChangeSection: View {
-  let message: String
-  @Environment(\.isPaneSplit) private var isBeside
+struct LearnDecisionRow: View {
+  let mark: String
+  let title: Text
+  let open: () -> Void
 
   var body: some View {
-    Section {
-      if isBeside {
-        LearnSuggestionCard {
-          SuggestionHeader(
-            Text("What changed", tableName: "Home", comment: "A change to the goal's sources"))
-          SuggestionDescription(Text(message), color: Color(.foreground))
-        }
-      } else {
-        SuggestionLine {
-          SuggestionMark(kind: .symbol("clock.arrow.circlepath"))
-        } summary: {
-          Text(message)
-            .typeWeight(.medium)
-            .lineLimit(nil)
-        } action: {
-          EmptyView()
-        }
-        .listRowSeparator(.hidden)
+    Button(action: open) {
+      LearnRow(title: title) {
+        RowSymbol(mark)
+      } value: {
+        EmptyView()
       }
-    }
+      .disclosureChevron()
+    }.tint(.primary)
   }
 }
 
@@ -35,39 +23,24 @@ struct LearnExamChoiceSection: View {
   let choice: LearnView.ExamChoice?
   /// Learn's, kept above the panes with the options ticked, so folding keeps both.
   let editor: PlanEditor?
-  @Binding var draft: [String]
   let open: () -> Void
-  let pick: ([String]) -> Void
 
   var body: some View {
     if let editor, case .applied(let change, let sentence) = editor.latest {
-      Section {
-        LearnAnswer(text: sentence, mark: "signpost.right") {
-          if change.canUndo {
-            BusyButton(isBusy: editor.isSaving, icon: .undo) {
-              editor.run { await editor.undo() }
-            } label: {
-              Text("Undo", tableName: "Home", comment: "Undoes a plan change the learner applied")
-            }
-            .buttonStyle(.outline)
+      LearnAnswer(text: sentence, mark: "signpost.right") {
+        if change.canUndo {
+          BusyButton(isBusy: editor.isSaving, icon: .undo) {
+            editor.run { await editor.undo() }
+          } label: {
+            Text("Undo", tableName: "Home", comment: "Undoes a plan change the learner applied")
           }
+          .buttonStyle(.outline)
         }
+      }
 
-        failure
-      }
+      failure
     } else if let choice {
-      let form = LearnExamChoiceSheet(choice: choice, editor: editor, draft: $draft, pick: pick)
-      LearnPromptSection(
-        mark: "signpost.right",
-        label: Text("Choose", tableName: "Plan", comment: "Opens an exam choice's options"),
-        failed: editor?.failed == true, open: open
-      ) {
-        Text.examChoiceQuestion(choice)
-      } details: {
-        form.options
-      } actions: {
-        form.save
-      }
+      LearnDecisionRow(mark: "signpost.right", title: Text.examChoiceQuestion(choice), open: open)
     }
   }
 
@@ -168,64 +141,16 @@ private struct LearnPromptSheet<Details: View, Actions: View>: View {
   }
 }
 
-/// A prompt as the list draws it: a line that opens its sheet, or the whole card in a pane.
-private struct LearnPromptSection<Summary: View, Details: View, Actions: View>: View {
-  @Environment(\.isPaneSplit) private var isBeside
-  let mark: String
-  var label: Text?
-  var failed = false
-  let open: () -> Void
-  @ViewBuilder let summary: Summary
-  @ViewBuilder let details: Details
-  @ViewBuilder let actions: Actions
-
-  var body: some View {
-    Section {
-      if isBeside {
-        LearnSuggestionCard {
-          details
-          ButtonRow(wraps: true) { actions }
-          if failed { SuggestionSaveError() }
-        }
-        .controlSize(.small)
-      } else {
-        SuggestionLine {
-          SuggestionMark(kind: .symbol(mark))
-        } summary: {
-          summary
-        } action: {
-          SuggestionViewButton(label: label, action: open)
-        }
-        .listRowSeparator(.hidden)
-      }
-    }
-  }
-}
-
 private struct LearnAnswer<Action: View>: View {
-  @Environment(\.isPaneSplit) private var isBeside
   let text: String
   let mark: String
   @ViewBuilder let action: Action
 
   var body: some View {
-    Group {
-      if isBeside {
-        LearnSuggestionCard {
-          SuggestionResult(text: text)
-          action
-        }
-      } else {
-        SuggestionLine {
-          SuggestionMark(kind: .symbol(mark))
-        } summary: {
-          SuggestionResult(text: text)
-            .lineLimit(nil)
-        } action: {
-          action
-        }
-        .listRowSeparator(.hidden)
-      }
+    LearnRow(title: Text(verbatim: text)) {
+      RowSymbol(mark)
+    } value: {
+      action
     }
     .controlSize(.small)
   }
@@ -251,12 +176,8 @@ struct LearnUploadRequestSection: View {
   /// Answered here, it thanks the learner while they stay and it's being read, whatever Learn
   /// reads since.
   let answer: AnsweredUpload?
-  /// Learn's, with room for one piece: typed words, or one file, photo, link or long paste.
-  let composer: MaterialComposer
-  /// Learn's, ended as its visit ends; true once Not now saved.
   let dismissal: VisitRequest<Bool>
   let open: () -> Void
-  let onAnswered: (AttachedSource) -> Void
   /// Once reading the answer ends: readable, or with nothing to read on it.
   let onRead: (SourceReadStatus) -> Void
 
@@ -268,31 +189,14 @@ struct LearnUploadRequestSection: View {
     if dismissal.outcome != true {
       Group {
         if answered {
-          Section {
-            LearnAnswer(text: thanks, mark: "doc.text.magnifyingglass") { EmptyView() }
-          }
+          LearnAnswer(text: thanks, mark: "doc.text.magnifyingglass") { EmptyView() }
         } else {
-          // A picker opened from the wide card stays presented when the card folds into a line.
-          MaterialPicker(composer: composer, language: request.language) { picker in
-            LearnPromptSection(
-              mark: "doc.text.magnifyingglass",
-              label: Text("Upload", tableName: "Home", comment: "Opens the document request"),
-              failed: dismissal.outcome == false, open: open
-            ) {
-              if let unreadableTitle = request.unreadableTitle(answer) {
-                Text(LocalizedStringResource.unreadableMaterial(title: unreadableTitle))
-                  .lineLimit(nil)
-              } else {
-                Text(request.title)
-              }
-            } details: {
-              LearnUploadForm(
-                request: request, answer: answer, composer: composer, dismissal: dismissal,
-                picker: picker, onAnswered: onAnswered)
-            } actions: {
-              LearnUploadNotNow(request: request, composer: composer, dismissal: dismissal)
-            }
-          }
+          LearnDecisionRow(
+            mark: "doc.text.magnifyingglass",
+            title: request.unreadableTitle(answer).map {
+              Text(LocalizedStringResource.unreadableMaterial(title: $0))
+            } ?? Text(request.title),
+            open: open)
         }
       }
       .announcesStatus(answered ? thanks : nil)
@@ -363,13 +267,11 @@ private struct LearnUploadForm: View {
   @Environment(OnboardingStore.self) private var onboarding
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SettingsStore.self) private var settings
-  @Environment(\.isInSuggestionSheet) private var isInSheet
 
   let request: LearnView.UploadRequest
   let answer: AnsweredUpload?
   let composer: MaterialComposer
   let dismissal: VisitRequest<Bool>
-  var picker: Binding<MaterialPick?>?
   let onAnswered: (AttachedSource) -> Void
 
   var body: some View {
@@ -397,8 +299,8 @@ private struct LearnUploadForm: View {
     MaterialBox(
       words: words, composer: composer, language: request.language,
       label: Text("Your material", tableName: "Onboarding", comment: "The learner's material"),
-      limit: PastedMaterial.maxTextLength, style: isInSheet ? .sheetText : .meta,
-      returnKey: .send, uploadLabel: Text(request.action), picker: picker,
+      limit: PastedMaterial.maxTextLength, style: .sheetText,
+      returnKey: .send, uploadLabel: Text(request.action),
       isReadOnly: composer.isSending,
       onSubmit: send
     ) {
@@ -581,28 +483,19 @@ struct LearnFocusTestSection: View {
   /// true once Not now saved.
   let dismissal: VisitRequest<Bool>
   let open: () -> Void
-  let start: () -> Void
-  let dismiss: () -> Void
-
   private var dismissed: Bool { dismissal.outcome == true }
 
   var body: some View {
     if dismissed || offer != nil {
       Group {
         if dismissed {
-          Section {
-            LearnAnswer(text: String(localized: Self.noted), mark: "scope") { EmptyView() }
-          }
-        } else if let offer {
-          LearnPromptSection(mark: "scope", failed: dismissal.outcome == false, open: open) {
-            Text(
+          LearnAnswer(text: String(localized: Self.noted), mark: "scope") { EmptyView() }
+        } else {
+          LearnDecisionRow(
+            mark: "scope",
+            title: Text(
               "The Focus test shows what to study most.", tableName: "Home",
-              comment: "Learn's suggestion of the Focus test, in one line")
-          } details: {
-            LearnFocusTestDetails(offer: offer)
-          } actions: {
-            LearnFocusTestActions(isDismissing: dismissal.isRunning, start: start, dismiss: dismiss)
-          }
+              comment: "Learn's suggestion of the Focus test, in one line"), open: open)
         }
       }
       .announcesStatus(dismissed ? String(localized: Self.noted) : nil)

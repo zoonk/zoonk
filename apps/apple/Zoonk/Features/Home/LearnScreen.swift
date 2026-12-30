@@ -104,8 +104,15 @@ private struct LearnStartGoal: View {
   @Environment(AppRouter.self) private var router
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(OnboardingStore.self) private var onboarding
-  @State private var goal = SentGoal(words: "")
+  @Environment(PeopleStore.self) private var people
+  @State private var showsPage = false
+  @State private var step: PageStep?
   @State private var composer = MaterialComposer()
+  @State private var goal = SentGoal(words: "")
+
+  private var page: Resource<PageMission>? {
+    !isVisitor && learner.summary.value?.identity.isAnonymous == false ? people.mission : nil
+  }
 
   var body: some View {
     ZoonkList {
@@ -115,8 +122,28 @@ private struct LearnStartGoal: View {
         keepsTitle: hasExplanation,
         notesFreeStart: isVisitor || learner.summary.value?.identity.isAnonymous == true,
         goal: $goal, composer: composer)
+      if let mission = page?.value, mission.next != nil {
+        PageMissionRow(mission: mission) { showsPage = true }
+      }
     }
     .lonePage()
+    .loads(page.map { [$0] } ?? [], refreshable: false)
+    .onChange(of: page?.value?.next) {
+      if page?.value?.next == nil { showsPage = false }
+    }
+    .presentsSheet(isPresented: $showsPage) {
+      if let step {
+        self.step = nil
+        router.open(.ownPage(step: step))
+      }
+    } content: {
+      if let mission = page?.value {
+        PageMissionSheet(mission: mission) {
+          step = $0
+          showsPage = false
+        }
+      }
+    }
     .loads(onboarding.resume, refreshable: false)
     .onDisappear { composer.leave() }
   }
@@ -151,7 +178,7 @@ private struct LearnStartGoal: View {
   }
 }
 
-/// A goal card typed after the learner's newest goal and not confirmed yet, offered back where it
+/// A goal typed after the learner's newest goal and not confirmed yet, offered back where it
 /// was left, so a learner who paused a goal to make room for it doesn't type it again.
 struct UnfinishedGoalSection: View {
   @Environment(OnboardingStore.self) private var onboarding
@@ -159,9 +186,8 @@ struct UnfinishedGoalSection: View {
   var body: some View {
     if let draft = onboarding.resume.value?.draft {
       Section {
-        UnfinishedGoalCard(draft: draft)
+        UnfinishedGoalRow(draft: draft)
       }
-      // Main keeps it with the day's notice, a card's small gap under it.
       .sectionSpacing(12)
     }
   }
@@ -173,44 +199,34 @@ private struct UnfinishedGoalPanel: View {
 
   var body: some View {
     if let draft = onboarding.resume.value?.draft {
-      UnfinishedGoalCard(draft: draft)
+      UnfinishedGoalRow(draft: draft)
         .padding(.horizontal, 16)
         .padding(.top, 8)
     }
   }
 }
 
-/// Main's `UnfinishedGoalNotice`: the goal's words, what's left, and Continue.
-private struct UnfinishedGoalCard: View {
+private struct UnfinishedGoalRow: View {
   @Environment(AppRouter.self) private var router
 
   let draft: OnboardingResume.Draft
 
   var body: some View {
-    LearnSuggestionCard(mark: .symbol("pencil.line")) {
-      VStack(alignment: .leading, spacing: 2) {
-        Text(draft.prompt.labelCased())
-          .typeStyle(.body.weight(.medium))
-          .lineLimit(2)
-
-        Text(
+    Button {
+      router.open(.startGoal(draftId: draft.draftId))
+    } label: {
+      LearnRow(
+        title: Text(draft.prompt.labelCased()),
+        description: Text(
           "You didn’t finish setting this up.", tableName: "Home",
-          comment: "Under a goal the learner typed and didn't confirm"
-        )
-        .typeStyle(.note)
-        .foregroundStyle(.mutedForeground)
+          comment: "Under a goal the learner typed and didn't confirm")
+      ) {
+        RowSymbol("pencil.line")
+      } value: {
+        EmptyView()
       }
-
-      Button {
-        router.open(.startGoal(draftId: draft.draftId))
-      } label: {
-        Text(
-          "Continue", tableName: "Home",
-          comment: "Opens the goal the learner typed and hasn't confirmed yet")
-      }
-      .buttonStyle(.outline)
-      .controlSize(.small)
-    }
+      .disclosureChevron()
+    }.tint(.primary)
   }
 }
 
@@ -440,10 +456,12 @@ private struct LearnGoalPaused: View {
       }
       .sectionSpacing(.compact)
 
-      Button {
-        router.open(.stages())
-      } label: {
-        Text(StagesScreen.title)
+      if goal.kind != .explain {
+        Button {
+          router.open(.stages())
+        } label: {
+          Text(StagesScreen.title)
+        }
       }
     }
     .bottomBar(note: failureNote) {

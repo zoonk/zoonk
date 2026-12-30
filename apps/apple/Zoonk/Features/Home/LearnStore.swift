@@ -59,6 +59,15 @@ final class LearnStore {
     }
   }
 
+  func hidePageMission() {
+    guard view?.pageMission != nil else { return }
+    learn.update { content in
+      guard case .goal(var view) = content else { return content }
+      view.pageMission = nil
+      return .goal(view)
+    }
+  }
+
   func languageToday(goalID: String) -> Resource<LanguageTodayView> {
     languageTodays.kept(goalID) {
       cache.resource(

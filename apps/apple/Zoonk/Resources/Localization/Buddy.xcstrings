@@ -53,17 +53,8 @@
     "Aviator" : {
       "comment" : "A pair of the buddy's glasses"
     },
-    "Beat 5 stages" : {
-      "comment" : "How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages."
-    },
     "Beat the Trickster" : {
       "comment" : "[label] Collection button that opens the Trickster's next fight."
-    },
-    "Beat your first stage" : {
-      "comment" : "How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages."
-    },
-    "Beat your plan’s last stage" : {
-      "comment" : "How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages."
     },
     "Can I skip what I already know?" : {
       "comment" : "A question to the buddy, sent with one tap"
@@ -257,6 +248,15 @@
     },
     "Last stage" : {
       "comment" : "A win on the learner's list of fights won against the Trickster: the one that ended the plan's last numbered stage."
+    },
+    "Beat the Trickster or reach a call" : {
+      "comment" : "How the learner earns a pair of glasses."
+    },
+    "Beat the Trickster or reach a call 5 times" : {
+      "comment" : "How the learner earns a pair of glasses."
+    },
+    "Finish your plan" : {
+      "comment" : "How the learner earns a pair of glasses."
     }
   },
   "version" : "1.0"

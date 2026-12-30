@@ -569,7 +569,9 @@ struct GoalSwitcher: View {
         }
       }
       .accessibilityLabel(shownGoal.map { Text(verbatim: $0.spokenName) } ?? triggerTitle)
-      .accessibilityValue(progress.map { Text($0.value, format: .share()) } ?? Text(verbatim: ""))
+      .accessibilityValue(
+        progress.map { Text(verbatim: goalProgressPercent($0.value)) } ?? Text(verbatim: "")
+      )
       // Main's says "current goal" only after a goal's name.
       .accessibilityHint(
         shownGoal == nil
@@ -753,7 +755,7 @@ struct GoalShare: View {
       if let level = progress.level, level != .unrecognized {
         Text(verbatim: level.rawValue)
       }
-      Text(progress.value, format: .share())
+      Text(verbatim: goalProgressPercent(progress.value))
     }
     .typeStyle(.meta.weight(.semibold).monospacedDigit())
     .foregroundStyle(.success)

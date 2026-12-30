@@ -13,7 +13,7 @@ final class LearnVisitTests: XCTestCase {
       "options": [["name": "English"], ["name": "Spanish"]],
     ])
     let visit = try await learnVisit(day, goal: .exam, holding: "createPlanExamChoice")
-    try await visit.activate(String(localized: "Choose", table: "Plan"))
+    try await visit.activate("Foreign language: which one will you take?")
     try await visit.activate("Spanish")
     try await visit.server.held.waitUntilHeld()
     let sheet = try XCTUnwrap(visit.window.rootViewController?.presentedViewController)

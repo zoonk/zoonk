@@ -35,13 +35,13 @@ extension PageStep {
 
 struct PageMissionRow: View {
   @Environment(SessionStore.self) private var session
-  @ScaledMetric(relativeTo: .body) private var size = MarkColumnMetrics.width
+  private let size = 24.0
   let mission: PageMission
   let open: () -> Void
   var body: some View {
     Button(action: open) {
-      ListRow(
-        Text("Your page", tableName: "People"),
+      LearnRow(
+        title: Text("Your page", tableName: "People"),
         description: mission.next.map { step in
           Text(verbatim: step.name)
         }
@@ -55,7 +55,7 @@ struct PageMissionRow: View {
             AccountAvatar(user: session.account?.user, size: size * 0.8)
           }
         }.frame(width: size, height: size).accessibilityHidden(true)
-      } trailing: {
+      } value: {
         Text("\(mission.done) of \(mission.steps.count)", tableName: "DesignSystem")
       }.disclosureChevron().paddedAsDividedRow()
     }.tint(.primary).padsItselfAsDividedRow()
@@ -63,6 +63,7 @@ struct PageMissionRow: View {
 }
 
 struct PageMissionSheet: View {
+  @Environment(LearnStore.self) private var learn
   @Environment(PeopleStore.self) private var people
   @Environment(\.dismiss) private var dismiss
   @State private var request = VisitRequest<Bool>()
@@ -83,16 +84,20 @@ struct PageMissionSheet: View {
           }.tint(step.key == mission.next ? .accentColor : .primary).disabled(
             step.isDone || request.isRunning)
         }
-        BusyButton(isBusy: request.isRunning) {
+        BusyButton(isBusy: request.isRunning, isRow: true) {
           request.run {
             await people.changePeople([.pageMission]) { client in
               _ = try await client.skipPageMission().noContent
             }
           } then: { saved in
-            if saved == true { dismiss() }
+            guard saved == true else { return }
+            learn.hidePageMission()
+            people.mission.update { _ in PageMission(steps: []) }
+            dismiss()
           }
         } label: {
           Text("Skip", tableName: "People", comment: "Dismiss the steps for filling your page.")
+            .frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
         }
         if request.outcome == false { PageIssueNote(issue: .failed) }
       }.navigationTitle(Text("Your page", tableName: "People")).toolbarTitleDisplayMode(.inline)
