@@ -9,7 +9,7 @@ import {
 import { getPassMark, hasPassedCheckpoint } from "../checkpoints/checkpoint-rules";
 import { markLearnerChanged } from "../learner/_utils/mark-learner-changed";
 import { readStageIds } from "../plans/path/saved-stage-ids";
-import { listStageGroups, listStages } from "../plans/path/stages";
+import { listNumberedStages, listStageGroups, listStages } from "../plans/path/stages";
 import { LEARNING_DAY_WHERE } from "../progress/progress-metrics";
 import { type BrainPowerReward } from "./milestone-reward";
 import {
@@ -93,14 +93,16 @@ async function countLanguageGroups(
   });
 
   const groups = plans.map((plan) =>
-    listStageGroups(listStages(readStageIds(plan))).map(({ closer, stages }) => {
-      const lessons = stages.flatMap((stage) => (stage.id === null ? [] : stage.lessons));
+    listStageGroups(listStages(readStageIds(plan))).flatMap(({ closer, stages }) => {
+      const lessons = listNumberedStages(stages).flatMap((stage) => stage.lessons);
 
-      return (
-        closer?.status !== "todo" &&
-        lessons.some((item) => item.status === "done") &&
-        lessons.every((item) => item.status !== "todo")
-      );
+      return lessons.length === 0
+        ? []
+        : [
+            closer?.status !== "todo" &&
+              lessons.some((item) => item.status === "done") &&
+              lessons.every((item) => item.status !== "todo"),
+          ];
     }),
   );
 

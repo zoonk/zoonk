@@ -150,10 +150,16 @@ type StudySetOptions = {
   written?: boolean;
 };
 
-/** One stage: three chapters' lessons, then its fight. */
+/** A stage for each of three chapters, then their fight. */
 async function writePath({ planId, rows }: { planId: string; rows: readonly LessonRow[] }) {
+  const chapterIds = [...new Set(rows.map(({ chapterId }) => chapterId))];
   const facts = { firstLessonKey: `lesson:${rows.at(-1)?.lessonId}` };
-  const items = [...rows, { facts, kind: "boss" as const, titleSnapshot: "" }];
+
+  const items = [
+    ...rows.map((row) => ({ ...row, stage: chapterIds.indexOf(row.chapterId) + 1 })),
+    { facts, kind: "boss" as const, stage: chapterIds.length, titleSnapshot: "" },
+  ];
+
   await Promise.all(items.map((item, position) => planItemFixture({ ...item, planId, position })));
 }
 
@@ -187,7 +193,7 @@ export async function createStudySet({
           chapters.map(({ lessons, skill }) => ({ ...skill, lessons: lessons.length })),
         ),
       },
-      inputsKey: legacy ? "path:e2e" : "stages:e2e",
+      inputsKey: legacy ? "path:e2e" : "stages:2:e2e",
       ...(legacyStart && {
         generatedAt: legacyStart,
         settings: {

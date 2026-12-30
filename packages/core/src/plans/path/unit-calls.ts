@@ -1,5 +1,28 @@
 import { type PathItem } from "./path-item";
+import { isAllSkipped } from "./path-stages";
 import { listStageGroups, listStages } from "./stages";
+
+type UnitLesson = Pick<PathItem, "chapterId" | "status">;
+
+/** The unit a call is about: the last one the learner still sees before it. */
+export function findCallUnit(lessons: readonly UnitLesson[]): string | null {
+  return lessons.findLast((lesson) => lesson.status !== "skipped")?.chapterId ?? null;
+}
+
+/**
+ * Whether the learner is still in the unit of the call after `before` once they're past `lessons`,
+ * so a call there would be the same conversation again.
+ */
+export function repeatsCall({
+  before,
+  lessons,
+}: {
+  before: readonly UnitLesson[];
+  lessons: readonly UnitLesson[];
+}): boolean {
+  const unit = findCallUnit(before);
+  return unit !== null && isAllSkipped(lessons.filter((lesson) => lesson.chapterId !== unit));
+}
 
 type Row = Pick<PathItem, "id" | "kind" | "lessons" | "stageId" | "status">;
 

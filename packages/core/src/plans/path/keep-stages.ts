@@ -305,8 +305,12 @@ function collectSections<Item extends ChapterLesson>({
       stages: runsOf(rows, (item) => places.get(item.key)?.stage).flatMap((own) => {
         const stage = own[0] && places.get(own[0].key)?.stage;
 
+        // A topic saved in slices can hold several units once it's written, and a stage teaches one.
         return stage
-          ? [{ id: stage.id, items: joinSlices(own) }]
+          ? runsOf(joinSlices(own), chapterKey).map((unit, index) => ({
+              id: index === 0 ? stage.id : null,
+              items: unit,
+            }))
           : cutLevels(own, { opens: sections.length === 0 && !group });
       }),
     });

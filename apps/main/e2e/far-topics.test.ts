@@ -54,7 +54,7 @@ async function createLearner() {
 
   await Promise.all([
     planItemFixture({ chapterId: chapter.id, planId: plan.id, position: 0, skillId: now.id }),
-    planItemFixture({ lessons: 12, planId: plan.id, position: 2, skillId: far.id }),
+    planItemFixture({ lessons: 12, planId: plan.id, position: 2, skillId: far.id, stageId: 2 }),
   ]);
 
   return { far, user };

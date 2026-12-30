@@ -9,7 +9,7 @@ import { commitPath } from "./path/commit-path";
 import { computePath } from "./path/compute-path";
 import { applyPathEdit } from "./path/edit-path";
 import { loadSkippedEntries } from "./path/load-skipped-entries";
-import { hasSavedPath } from "./path/path-key";
+import { hasShortStages } from "./path/path-key";
 import { type PlanState } from "./path/plan-state";
 import { type AddBack } from "./path/skipped-rows";
 import { withPlanRetry } from "./plan-conflict";
@@ -158,7 +158,7 @@ async function applyAddBack({
 async function findSavedPlan(goalId: string): Promise<OwnedPlan> {
   const owned = await findOwnedPlan({ goalId });
 
-  if (owned.status !== "ready" || hasSavedPath(owned.context.plan.inputsKey)) {
+  if (owned.status !== "ready" || hasShortStages(owned.context.plan.inputsKey)) {
     return owned;
   }
 

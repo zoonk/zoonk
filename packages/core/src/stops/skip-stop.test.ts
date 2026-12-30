@@ -1,10 +1,12 @@
-import { db, foundRow, matching, tables } from "@zoonk/db";
+import { db, eq, foundRow, matching, tables } from "@zoonk/db";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { describe, expect, it } from "vitest";
 import { freezeClock } from "../_test-utils/frozen-clock";
 import { claimCourseCertificate } from "../certificates/claim-course-certificate";
+import { loadMilestoneCounts } from "../milestones/award-milestones";
 import { refreshGoalPath } from "../plans/refresh-goal-path";
+import { readBlockPayload } from "../sessions/block-payload";
 import {
   PATH_NOW,
   PATH_ZONE,
@@ -136,6 +138,90 @@ describe(skipStop, () => {
     await refreshGoalPath({ goalId: goal.id });
 
     await expect(readNext(goal.id)).resolves.toMatchObject({ nextKey: callKey });
+  });
+
+  it("moves a call to the last unit left before it once its own is skipped, unless it's under way", async () => {
+    freezeClock(PATH_NOW);
+
+    const { goal, items, lessons, plan } = await pathGoalFixture({
+      chapters: ["Greetings", "Shopping", "Ordering"].map((title) => ({ lessons: 2, title })),
+      goal: { kind: "language", targetLanguage: "es" },
+    });
+
+    await subscriptionFixture({ referenceId: goal.userId });
+
+    const [shopping, ordering] = [2, 4].map((index) => pick(items, index).chapterId);
+    const callKey = `checkpoint:lesson:${pick(lessons, 4).id}`;
+
+    const openCall = async () => {
+      const { opening } = await startedStop({ goalId: goal.id, stopKey: callKey });
+      const id = opening.kind === "checkpoint" ? opening.blockId : "";
+      const block = foundRow(await db.query.studySessionBlocks.findFirst({ where: { id } }));
+      return { id, unit: readBlockPayload(block).checkpoint?.unitCall?.chapterId };
+    };
+
+    const skip = async (indexes: readonly number[]) => {
+      for (const index of indexes) {
+        // oxlint-disable-next-line no-await-in-loop -- One skip at a time, as a learner taps them.
+        await skippedStop({ goalId: goal.id, stopKey: `lesson:${pick(lessons, index).id}` });
+      }
+    };
+
+    await expect(openCall()).resolves.toMatchObject({ unit: ordering });
+
+    await skip([4, 5]);
+
+    const moved = await openCall();
+
+    expect(moved.unit).toBe(shopping);
+
+    await refreshGoalPath({ goalId: goal.id });
+
+    await expect(openCall()).resolves.toStrictEqual(moved);
+
+    await db
+      .update(tables.studySessionBlocks)
+      .set({ startedAt: PATH_NOW })
+      .where(eq(tables.studySessionBlocks.id, moved.id));
+
+    await skip([2, 3]);
+    await refreshGoalPath({ goalId: goal.id });
+
+    await expect(openCall()).resolves.toStrictEqual(moved);
+
+    const saved = await listItems(plan.id);
+
+    expect(saved.find(({ kind }) => kind === "checkpoint")).toMatchObject({ chapterId: shopping });
+  });
+
+  it("counts a language's last call left as the goal's end once every stage past it is skipped", async () => {
+    freezeClock(PATH_NOW);
+
+    const { goal, items, lessons } = await pathGoalFixture({
+      chapters: ["Greetings", "Numbers", "Café", "Market", "Station"].map((title) => ({
+        lessons: 1,
+        title,
+      })),
+      goal: { kind: "language", targetLanguage: "es" },
+    });
+
+    await Promise.all([
+      subscriptionFixture({ referenceId: goal.userId }),
+      // The first three units and the call after them.
+      settleItems({ ids: items.slice(0, 4).map(({ id }) => id) }),
+    ]);
+
+    await expect(loadMilestoneCounts(goal.userId)).resolves.toMatchObject({ finalStages: 0 });
+
+    for (const { id } of lessons.slice(3)) {
+      // oxlint-disable-next-line no-await-in-loop -- One skip at a time, as a learner taps them.
+      await skippedStop({ goalId: goal.id, stopKey: `lesson:${id}` });
+    }
+
+    await expect(loadMilestoneCounts(goal.userId)).resolves.toMatchObject({
+      finalStages: 1,
+      stages: 1,
+    });
   });
 
   it("names the next exam block by the subject it teaches once a whole subject is skipped", async () => {

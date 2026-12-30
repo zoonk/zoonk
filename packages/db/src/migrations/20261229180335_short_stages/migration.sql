@@ -5,7 +5,8 @@ ALTER TABLE "library_lessons" ADD COLUMN "set_title" text;
 CREATE INDEX "library_lessons_icon_id_idx" ON "library_lessons" ("icon_id") WHERE (icon_id IS NOT NULL);
 ALTER TABLE "library_lessons" ADD CONSTRAINT "library_lessons_icon_id_fkey" FOREIGN KEY ("icon_id") REFERENCES "lesson_icons"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
--- The stages of the paths saved so far, cut as core's `listOldStageIds` reads them.
+-- The stages of the paths saved so far, cut as core's `listOldStageIds` reads them. Their plans keep
+-- the older `inputs_key`, so core still cuts what's untouched again at the learner's next write.
 CREATE FUNCTION pg_temp.list_stage_sets()
 RETURNS TABLE (item_id uuid, plan_id uuid, run integer, stage_set integer, fight boolean)
 LANGUAGE plpgsql AS $$
@@ -108,10 +109,5 @@ UPDATE plan_items i
 SET stage_id = CASE WHEN named.keeps THEN i.stage ELSE named.stage_id END
 FROM listed JOIN named USING (stage_set)
 WHERE i.id = listed.item_id;
-
-UPDATE plans p
-SET inputs_key = 'stages:2:' || substr(p.inputs_key, 8),
-  last_stage = GREATEST(p.last_stage, (SELECT max(i.stage_id) FROM plan_items i WHERE i.plan_id = p.id))
-WHERE p.inputs_key LIKE 'stages:%';
 
 DROP FUNCTION pg_temp.list_stage_sets();

@@ -115,7 +115,7 @@ export async function reachedFightFixture({ itemsPerSkill }: { itemsPerSkill?: n
   await Promise.all([
     db
       .update(tables.planItems)
-      .set({ position: 5, stage: 2 })
+      .set({ position: 5, stage: 2, stageId: 2 })
       .where(eq(tables.planItems.id, foundRow(third).id)),
     db
       .update(tables.planItems)

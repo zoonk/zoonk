@@ -229,7 +229,11 @@ test("a long plan opens at the learner's stage, and going back keeps the list wh
   await Promise.all([
     planFixture({
       goalId: goal.id,
-      items: lessons.map((lesson, index) => ({ ...lesson, status: index < 30 ? "done" : "todo" })),
+      items: lessons.map((lesson, index) => ({
+        ...lesson,
+        stageId: index + 1,
+        status: index < 30 ? "done" : "todo",
+      })),
     }),
     learningProfileFixture({ activeGoalId: goal.id, userId: user.id }),
   ]);

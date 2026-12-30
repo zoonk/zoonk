@@ -11,7 +11,6 @@ import { type PlanContext } from "./_utils/plan-context";
 import { writePlanMetadata } from "./_utils/plan-metadata-write";
 import { revalidatePlanTags } from "./_utils/replan";
 import { readPathItem } from "./path/build-path";
-import { pathInputsKey } from "./path/compute-path";
 import { type LessonSubject, subjectsBySkill } from "./path/lesson-subject";
 import { type PathItem } from "./path/path-item";
 import { getLessonKey } from "./path/plan-units";
@@ -163,7 +162,6 @@ async function editLessons({
       .update(tables.plans)
       .set({
         inputVersion: sql`${tables.plans.inputVersion} + 1`,
-        inputsKey: pathInputsKey({ goal, items, state: { ...context.state, settings } }),
         settings,
         version: sql`${tables.plans.version} + 1`,
       })
