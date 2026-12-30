@@ -140,7 +140,10 @@ class LearnStore(
         }
 
     val practice =
-        cache.keyed<UUID?, Practice>(Audience.SignedIn, DOMAINS + DataDomain.SavedLessons + DataDomain.SavedMindMaps) { session, goalId ->
+        cache.keyed<UUID?, Practice>(
+            Audience.SignedIn,
+            DOMAINS + setOf(DataDomain.OwnMindMaps, DataDomain.SavedLessons, DataDomain.SavedMindMaps),
+        ) { session, goalId ->
             session?.let { api.practice(it, goalId) }
         }
 
