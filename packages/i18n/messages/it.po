@@ -1077,10 +1077,6 @@ msgctxt "IxHNMm"
 msgid "{arg1} start from the basics."
 msgstr "Per {arg1} il tuo piano parte dalle basi."
 
-msgctxt "J6-KDX"
-msgid "Skipped lessons"
-msgstr "Lezioni saltate"
-
 #. VoiceOver: the other person's line in a conversation
 msgctxt "JCFRn7"
 msgid "They say: {arg1}"
@@ -1784,11 +1780,6 @@ msgstr "Non puoi iniziare altri obiettivi oggi. Riprova domani o abbonati per co
 msgctxt "UsEhJG"
 msgid "Check your connection."
 msgstr "Controlla la connessione."
-
-#. All exam subjects
-msgctxt "UtD7AG"
-msgid "All"
-msgstr "Tutte"
 
 #. A mock exam of every test of an exam
 #. The option that takes every test of an exam of several tests. %1$d is how many.
@@ -3173,10 +3164,6 @@ msgstr "Carica la guida ufficiale per avere un piano in linea con l’esame."
 msgctxt "v2Hdvd"
 msgid "Purple"
 msgstr "Viola"
-
-msgctxt "v6JBbu"
-msgid "Units"
-msgstr "Unità"
 
 #. Loading failed
 msgctxt "v9PEe5"

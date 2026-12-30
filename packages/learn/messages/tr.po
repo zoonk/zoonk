@@ -515,7 +515,7 @@ msgctxt "XZKATH"
 msgid "This isn’t available here"
 msgstr "Burada kullanılamıyor"
 
-#. Beside a language goal's name: how much of its current level is done, such as “A1 27%”.
+#. [joined-parts] Beside a language goal's name: how much of its current level is done, such as “A1 27%”.
 #: src/_components/goal-percent.tsx
 msgctxt "cicA6O"
 msgid "{level} {percent}"
@@ -12587,11 +12587,11 @@ msgctxt "learnPage"
 msgid "Learn"
 msgstr "Öğren"
 
-#. The name of the app's page that lists what to practice: mistakes, mock exams, calls and past lessons.
+#. [noun] The name of the app's page that lists what to practice: mistakes, mock exams, calls and past lessons.
 #: src/shell/use-page-names.ts
 msgctxt "practicePage"
 msgid "Practice"
-msgstr "Çalışma"
+msgstr "Alıştırma"
 
 #. Read by screen readers for a bar with a part for each question of a test, its right ones filled.
 #: src/skill-test/question-meter.tsx

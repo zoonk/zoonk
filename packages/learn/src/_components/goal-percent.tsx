@@ -32,7 +32,7 @@ export function GoalPercent({
         {level
           ? t({
               description:
-                "Beside a language goal's name: how much of its current level is done, such as “A1 27%”.",
+                "[joined-parts] Beside a language goal's name: how much of its current level is done, such as “A1 27%”.",
               message: "{level} {percent}",
               values: { level, percent },
             })

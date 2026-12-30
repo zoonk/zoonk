@@ -64,7 +64,7 @@ enum AppTab: Hashable {
         "Learn", table: "Navigation", comment: "Tab with the next lesson and current stage")
     case .practice:
       LocalizedStringResource(
-        "Practice", table: "Navigation", comment: "Tab of things the learner can practice")
+        "Practice", table: "Navigation", comment: "[noun] Tab of things the learner can practice")
     case .buddy: BuddyKind.zuName
     case .search:
       LocalizedStringResource(

@@ -515,7 +515,7 @@ msgctxt "XZKATH"
 msgid "This isn’t available here"
 msgstr "Tego nie ma tutaj"
 
-#. Beside a language goal's name: how much of its current level is done, such as “A1 27%”.
+#. [joined-parts] Beside a language goal's name: how much of its current level is done, such as “A1 27%”.
 #: src/_components/goal-percent.tsx
 msgctxt "cicA6O"
 msgid "{level} {percent}"
@@ -5064,7 +5064,7 @@ msgstr "Twoje postępy"
 #: src/home/use-cover-words.ts
 msgctxt "b-rA5O"
 msgid "{count, plural, one {# question on what you’ve learned.} other {# questions on what you’ve learned.}}"
-msgstr "{count, plural, one {# pytanie o to, czego się uczysz.} few {# pytania o to, czego się uczysz.} many {# pytań o to, czego się uczysz.} other {# pytania o to, czego się uczysz.}}"
+msgstr "{count, plural, one {# pytanie o to, czego się uczysz.} few {# pytania o to, czego się uczysz.} many {# pytań o to, czego się uczysz.} other {# pytania o to, czego się uczysz.}}"
 
 #: src/language-aim/aim-picker.tsx
 #: src/language-aim/use-aim-words.ts
@@ -12323,7 +12323,7 @@ msgstr "{count, plural, one {ukończona lekcja} few {ukończone lekcje} many {uk
 #: src/session/story/story-stage-end.tsx
 msgctxt "0cqDhG"
 msgid "<percent></percent> of {goal} studied"
-msgstr "Przerobiono <percent></percent> materiału z {goal}"
+msgstr "Przerobiono <percent></percent> materiału z {goal}"
 
 #. Under a finished stage's title: how much of the goal the learner has done, such as “43% of Photography” or “26% of A1”. <percent></percent> is the number, drawn large.
 #: src/session/story/story-stage-end.tsx
@@ -12587,7 +12587,7 @@ msgctxt "learnPage"
 msgid "Learn"
 msgstr "Ucz się"
 
-#. The name of the app's page that lists what to practice: mistakes, mock exams, calls and past lessons.
+#. [noun] The name of the app's page that lists what to practice: mistakes, mock exams, calls and past lessons.
 #: src/shell/use-page-names.ts
 msgctxt "practicePage"
 msgid "Practice"
@@ -12993,7 +12993,7 @@ msgstr "Zarchiwizować ten cel?"
 #: src/stages/goal-actions.tsx
 msgctxt "WNMhjW"
 msgid "Archived goals leave Learn. What you learned stays in your progress."
-msgstr "Zarchiwizowane cele znikną z sekcji Nauka. Zdobyta wiedza pozostanie w twoich postępach."
+msgstr "Zarchiwizowane cele znikną z sekcji Nauka. Zdobyta wiedza pozostanie w twoich postępach."
 
 #: src/stages/goal-actions.tsx
 msgctxt "hrgo-E"

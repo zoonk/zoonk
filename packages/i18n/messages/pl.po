@@ -817,7 +817,7 @@ msgstr "Lekcje wróciły do twojego planu."
 #. After a percent, the course or language level it measures, such as 43% of Photography.
 msgctxt "CT1LSK"
 msgid "of {arg1}"
-msgstr "z {arg1}"
+msgstr "z {arg1}"
 
 msgctxt "CcxAq8"
 msgid "In your mock exams: {arg1} of {arg2} right when sure, {arg3} of {arg4} right when not sure."
@@ -1076,10 +1076,6 @@ msgstr "Prześlij oficjalny informator"
 msgctxt "IxHNMm"
 msgid "{arg1} start from the basics."
 msgstr "Nauka od podstaw: {arg1}."
-
-msgctxt "J6-KDX"
-msgid "Skipped lessons"
-msgstr "Pominięte lekcje"
 
 #. VoiceOver: the other person's line in a conversation
 msgctxt "JCFRn7"
@@ -1670,7 +1666,7 @@ msgstr "**{arg1}** z {arg2} pozostało"
 #. After the percent of the exam plan studied, such as 14.5% of ENEM 2027 studied.
 msgctxt "TJSlux"
 msgid "of {arg1} studied"
-msgstr "z {arg1} przerobiono"
+msgstr "z {arg1} przerobiono"
 
 #. VoiceOver action that moves a placed word one place earlier
 #. Screen reader action that moves a placed word one place earlier in the answer.
@@ -1784,11 +1780,6 @@ msgstr "Dziś nie dodasz już nowych celów. Kolejne dodasz jutro lub po wykupie
 msgctxt "UsEhJG"
 msgid "Check your connection."
 msgstr "Sprawdź połączenie z internetem."
-
-#. All exam subjects
-msgctxt "UtD7AG"
-msgid "All"
-msgstr "Wszystkie"
 
 #. A mock exam of every test of an exam
 #. The option that takes every test of an exam of several tests. %1$d is how many.
@@ -2208,7 +2199,7 @@ msgstr "Przejdź do Spryciarza"
 
 msgctxt "bYh-QP"
 msgid "Archived goals leave Learn and All stages. What you learned stays in your progress."
-msgstr "Zarchiwizowane cele znikają z sekcji Nauka i wszystkich etapów. To, czego się nauczono, pozostaje w postępach."
+msgstr "Zarchiwizowane cele znikają z sekcji Nauka i wszystkich etapów. To, czego się nauczono, pozostaje w postępach."
 
 #. Under “Your purchase went through”: Zoonk couldn't record the purchase yet, whether the connection or Zoonk failed, and retries when the app is opened again
 msgctxt "ba9-H7"
@@ -2658,7 +2649,7 @@ msgstr "nazwa użytkownika"
 #. Under a plan revealed before its exam's official documents were read
 msgctxt "isPMID"
 msgid "This plan follows the exam’s usual structure while we finish reading its official documents. If they change your plan, you’ll decide on Learn."
-msgstr "Ten plan opiera się na typowej strukturze egzaminu, dopóki nie skończymy czytać jego oficjalnych dokumentów. Jeśli zmienią twój plan, zdecydujesz w sekcji Nauka."
+msgstr "Ten plan opiera się na typowej strukturze egzaminu, dopóki nie skończymy czytać jego oficjalnych dokumentów. Jeśli zmienią twój plan, zdecydujesz w sekcji Nauka."
 
 #. Suggested text for sharing a course certificate: the course or its level (Python · Beginner), the lessons studied, then about how long they took, such as "41 hours"
 msgctxt "j-5DYg"
@@ -3174,10 +3165,6 @@ msgctxt "v2Hdvd"
 msgid "Purple"
 msgstr "Fioletowy"
 
-msgctxt "v6JBbu"
-msgid "Units"
-msgstr "Działy"
-
 #. Loading failed
 msgctxt "v9PEe5"
 msgid "Mock exams didn’t load"
@@ -3387,7 +3374,7 @@ msgstr "Przywróć zakupy"
 
 msgctxt "xr4thd"
 msgid "{arg1} of {arg2} studied"
-msgstr "Przerobiono {arg1} z {arg2}"
+msgstr "Przerobiono {arg1} z {arg2}"
 
 #. The right answer in words, under a wrong answer's verdict.
 msgctxt "xxStM1"

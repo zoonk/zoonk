@@ -7,7 +7,7 @@ extension PlanContext {
         "Units", table: "Plan",
         comment: "[course-units] The units of a language plan, listed in a sheet.")
       : LocalizedStringResource(
-        "Chapters", table: "Plan", comment: "Opens the chapters of the plan")
+        "Chapters", table: "Plan", comment: "[course-chapters] Opens the chapters of the plan")
   }
 }
 

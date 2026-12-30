@@ -5694,7 +5694,7 @@ msgstr "Révisions espacées : retiens ce que tu apprends | Zoonk"
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.3Rl5UI"
 msgid "A plan to {goal}: how far along its road they are, the next lesson with its picture, ready to start, and the lessons after it."
-msgstr "Un plan pour {goal} : sa progression, la prochaine leçon avec son illustration, prête à commencer, puis les leçons suivantes."
+msgstr "Un plan pour {goal} : sa progression, la prochaine leçon avec son illustration, prête à commencer, puis les leçons suivantes."
 
 #. On the Study plan page, over three goals, each with the plan it gets. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx
@@ -5727,7 +5727,7 @@ msgstr "Ton plan est divisé en phases courtes de quelques leçons, et la fin de
 #: src/components/marketing/pages/study-plan.tsx
 msgctxt "marketing.Tzj9MF"
 msgid "A plan in numbered stages down one line: the first ones done, the Trickster after a few of them, the next ones ahead, and the lessons it skipped."
-msgstr "Un plan composé de phases numérotées sur une ligne : les premières terminées, le Farceur après quelques phases, les suivantes ensuite, et les leçons sautées."
+msgstr "Un plan composé de phases numérotées sur une ligne : les premières terminées, le Farceur après quelques phases, les suivantes ensuite, et les leçons sautées."
 
 #. On the Study plan page: a test skips the lessons the learner knows. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx

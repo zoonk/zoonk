@@ -515,7 +515,7 @@ msgctxt "XZKATH"
 msgid "This isn’t available here"
 msgstr "Indisponible ici"
 
-#. Beside a language goal's name: how much of its current level is done, such as “A1 27%”.
+#. [joined-parts] Beside a language goal's name: how much of its current level is done, such as “A1 27%”.
 #: src/_components/goal-percent.tsx
 msgctxt "cicA6O"
 msgid "{level} {percent}"
@@ -1351,7 +1351,7 @@ msgstr "{count, plural, one {# question} other {# questions}}"
 #: src/_components/stop-copy.ts
 msgctxt "x0QO1R"
 msgid "“Think you know it? Show me.”"
-msgstr "« Tu crois que tu sais ? Montre-moi. »"
+msgstr "« Tu crois que tu sais ? Montre-moi. »"
 
 #: src/_components/stop-row.tsx
 #: src/onboarding/steps/reveal-body.tsx
@@ -9228,12 +9228,12 @@ msgstr "Tu as atteint ta limite de nouveaux objectifs"
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.EyYg-R"
 msgid "Pause one in All stages, or subscribe to study more at once."
-msgstr "Mets-en un en pause dans « Toutes les phases », ou abonne-toi pour étudier plusieurs plans à la fois."
+msgstr "Mets-en un en pause dans « Toutes les phases », ou abonne-toi pour étudier plusieurs plans à la fois."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.vgEt1I"
 msgid "Pause one in All stages to start another."
-msgstr "Mets-en un en pause dans « Toutes les phases » pour en commencer un autre."
+msgstr "Mets-en un en pause dans « Toutes les phases » pour en commencer un autre."
 
 #: src/onboarding/goal-errors.ts
 msgctxt "goalErrors.bfkD6F"
@@ -12587,7 +12587,7 @@ msgctxt "learnPage"
 msgid "Learn"
 msgstr "Apprendre"
 
-#. The name of the app's page that lists what to practice: mistakes, mock exams, calls and past lessons.
+#. [noun] The name of the app's page that lists what to practice: mistakes, mock exams, calls and past lessons.
 #: src/shell/use-page-names.ts
 msgctxt "practicePage"
 msgid "Practice"

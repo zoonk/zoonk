@@ -31,7 +31,7 @@ struct GoalStageList: View {
               .fixedSize()
           }
         } else {
-          Text("All", tableName: "Plan", comment: "All exam subjects")
+          Text("All", tableName: "Plan", comment: "[stages-filter] All exam subjects")
         }
       }
       .listRowSeparator(.hidden)

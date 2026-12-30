@@ -15,7 +15,7 @@ async function getPageName() {
 
   return t({
     description:
-      "The name of the app's page that lists what to practice: mistakes, mock exams, calls and past lessons.",
+      "[noun] The name of the app's page that lists what to practice: mistakes, mock exams, calls and past lessons.",
     id: "practicePage",
     message: "Practice",
   });

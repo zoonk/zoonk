@@ -1080,7 +1080,7 @@
       }
     },
     "Chapters" : {
-      "comment" : "Opens the chapters of the plan\nSection of a subject's chapters"
+      "comment" : "[course-chapters] Opens the chapters of the plan\n[course-chapters] Section of a subject's chapters"
     },
     "Check your connection and try again." : {
       "comment" : "Explains a failed load of the plan\nExplains a failed save"
@@ -2197,7 +2197,7 @@
     "Topics studied" : {},
     "Topics you already knew" : {},
     "All" : {
-      "comment" : "All exam subjects"
+      "comment" : "[stages-filter] All exam subjects"
     },
     "All stages" : {
       "comment" : "All stages in a learning goal"

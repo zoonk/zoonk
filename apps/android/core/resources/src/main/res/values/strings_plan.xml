@@ -78,6 +78,7 @@
     <string name="plan_up_next">Up next</string>
     <!-- [item-status] Status of an individual chapter or study step that was skipped. -->
     <string name="plan_skipped">Skipped</string>
+    <!-- [skipped-lessons] Opens the lessons a learner's plan leaves out, each with a button that adds it back. -->
     <string name="plan_skipped_lessons">Skipped lessons</string>
     <!-- [completion-status] Indicates that a learning item, task, or preparation step is finished. -->
     <string name="plan_done">Done</string>
@@ -467,5 +468,6 @@
     </plurals>
     <!-- Button on a row of the plan's "Skipped" fold: puts that lesson, chapter, subject or stage back in the plan. -->
     <string name="plan_add_back">Add back</string>
+    <!-- [course-units] The units of a language plan, listed in a sheet. -->
     <string name="plan_units">Units</string>
 </resources>
