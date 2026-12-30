@@ -84,9 +84,6 @@ class RemindersViewModel(
     var push by mutableStateOf<Boolean?>(null)
         private set
 
-    var movingPhone by mutableStateOf(false)
-        private set
-
     /** Android refused notifications when this page asked. */
     var blocked by mutableStateOf(false)
         private set
@@ -117,8 +114,12 @@ class RemindersViewModel(
     /** Push goes back on for the device the row names; with none chosen yet, this one is set up first. */
     fun turnOnPush(setUp: Boolean) {
         blocked = false
-        push = true
-        save({ push = null }) { if (setUp) reminders.turnOnPush(learner = askedBy) else reminders.update(pushOn = true, learner = askedBy) }
+        if (setUp) {
+            viewModelScope.launch { reminders.turnOnPush(learner = askedBy) }
+        } else {
+            push = true
+            save({ push = null }) { reminders.update(pushOn = true, learner = askedBy) }
+        }
     }
 
     fun turnOffPush() {
@@ -128,8 +129,7 @@ class RemindersViewModel(
 
     fun useThisPhone() {
         blocked = false
-        movingPhone = true
-        save({ movingPhone = false }) { reminders.useThisPhone(askedBy) }
+        viewModelScope.launch { reminders.useThisPhone(askedBy) }
     }
 
     fun blocked() {
@@ -359,7 +359,6 @@ internal fun PushRows(
                 viewModel.asked()
                 move()
             },
-            busy = viewModel.movingPhone,
             chevron = false,
         )
     }

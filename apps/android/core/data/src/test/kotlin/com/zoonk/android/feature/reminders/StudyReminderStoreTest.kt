@@ -7,8 +7,9 @@ import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.ApiException
 import com.zoonk.android.data.AppCache
 import com.zoonk.android.data.AuthenticatedSession
+import com.zoonk.android.data.DraftStore
+import com.zoonk.android.data.DraftsChange
 import com.zoonk.android.data.FakeSession
-import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.value
 import com.zoonk.api.models.PushPlatform
 import com.zoonk.api.models.StudyReminder
@@ -22,16 +23,17 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.async
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 
 private val ana = AuthenticatedSession("ana", "token-a", "local-a")
@@ -108,14 +110,21 @@ class StudyReminderStoreTest {
     private val api = FakeReminderApi()
     private val sessions = FakeSession(ana)
 
-    private fun TestScope.store(push: PushAddress) =
-        StudyReminderStore(
-            api,
-            AppCache(sessions, CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))),
-            push,
-            sessions,
-            language = { "pt" },
-        )
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private lateinit var drafts: DraftStore
+
+    /** A second store is the app opened again: the first one's drafts are closed. */
+    private suspend fun TestScope.store(push: PushAddress): StudyReminderStore {
+        val app = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
+        if (::drafts.isInitialized) drafts.follow { DraftsChange(next = null) }
+        drafts = DraftStore(folder.root, app, io = StandardTestDispatcher(testScheduler))
+        drafts.follow { DraftsChange(next = sessions.current?.accountId) }
+        return StudyReminderStore(api, AppCache(sessions, app), push, sessions, drafts, language = { "pt" })
+    }
+
+    private val remindMe = listOf("select fid-1 Pixel 9 android pt", "update pushOn=true emailOn=null time=20:30 pt")
 
     @Test
     fun `remind me selects this phone, then turns push on at the chosen time`() =
@@ -123,15 +132,65 @@ class StudyReminderStoreTest {
             val push = FakePush()
             val store = store(push)
 
-            val result = store.turnOnPush("20:30")
+            store.turnOnPush("20:30")
+            advanceUntilIdle()
 
-            assertEquals(
-                listOf("select fid-1 Pixel 9 android pt", "update pushOn=true emailOn=null time=20:30 pt"),
-                api.calls,
-            )
-            assertTrue(result is MutationResult.Done)
+            assertEquals(remindMe, api.calls)
             assertEquals(reminder(phone = "fid-1", pushOn = true, time = "20:30"), store.reminder.state.value.value)
             assertEquals("fid-1", push.token)
+        }
+
+    @Test
+    fun `a reminder asked for without a token shows at once and turns on when the app opens again`() =
+        runTest {
+            val offline = FakePush(registers = null)
+            val closed = store(offline)
+            closed.reminder.load()
+
+            closed.turnOnPush("20:30")
+            advanceUntilIdle()
+
+            assertEquals(emptyList<String>(), api.calls)
+            val shown = closed.reminder.state.value.value!!
+            assertTrue(shown.push.on && shown.time == "20:30" && closed.isThisPhone(shown))
+
+            store(FakePush()).finishPush()
+
+            assertEquals(remindMe, api.calls)
+        }
+
+    @Test
+    fun `a reminder that didn't save is sent again`() =
+        runTest {
+            val store = store(FakePush())
+            api.refuse = "update"
+            store.turnOnPush("20:30")
+            advanceUntilIdle()
+            api.refuse = null
+
+            store.finishPush()
+            store.finishPush()
+
+            assertEquals("once it saved, nothing is left to send", remindMe + remindMe, api.calls)
+            assertTrue(api.saved.push.on)
+        }
+
+    @Test
+    fun `a guest who signs up before the token arrives keeps the reminder`() =
+        runTest {
+            val push = FakePush().apply { registering = CompletableDeferred() }
+            val store = store(push)
+            store.turnOnPush("20:30")
+            runCurrent()
+
+            drafts.follow {
+                sessions.session = bia
+                DraftsChange(next = bia.accountId, moveFrom = ana.accountId)
+            }
+            push.registering?.complete(Unit)
+            advanceUntilIdle()
+
+            assertEquals(remindMe, api.calls)
         }
 
     @Test
@@ -139,50 +198,17 @@ class StudyReminderStoreTest {
         runTest {
             val push = FakePush().apply { registering = CompletableDeferred() }
             val store = store(push)
-
-            val setup = async { store.turnOnPush("20:30", learner = store.learner) }
+            store.turnOnPush("20:30")
             runCurrent()
-            sessions.session = bia
+
+            drafts.follow {
+                sessions.session = bia
+                DraftsChange(next = bia.accountId)
+            }
             push.registering?.complete(Unit)
+            advanceUntilIdle()
 
-            assertEquals(MutationResult.Obsolete, setup.await())
             assertEquals(emptyList<String>(), api.calls)
-            assertNull(push.token)
-        }
-
-    @Test
-    fun `leaving while this phone registers still turns reminders on`() =
-        runTest {
-            val push = FakePush().apply { registering = CompletableDeferred() }
-            val store = store(push)
-            val enabling = async { store.turnOnPush("20:30") }
-            runCurrent()
-            enabling.cancel()
-            push.registering?.complete(Unit)
-            runCurrent()
-
-            assertEquals("fid-1", push.token)
-            assertEquals(reminder(phone = "fid-1", pushOn = true, time = "20:30"), store.reminder.state.value.value)
-        }
-
-    @Test
-    fun `remind me saves nothing when this phone can't get pushes`() =
-        runTest {
-            val result = store(FakePush(registers = null)).turnOnPush("20:30")
-
-            assertTrue(result is MutationResult.Failed)
-            assertEquals(emptyList<String>(), api.calls)
-        }
-
-    @Test
-    fun `remind me leaves push off when this phone didn't save`() =
-        runTest {
-            api.refuse = "select"
-
-            val result = store(FakePush()).turnOnPush("20:30")
-
-            assertTrue(result is MutationResult.Failed)
-            assertEquals(listOf("select fid-1 Pixel 9 android pt"), api.calls)
         }
 
     @Test
@@ -204,11 +230,11 @@ class StudyReminderStoreTest {
             api.selectGate = selected
             val store = store(FakePush())
 
-            val enabling = async { store.turnOnPush() }
+            store.turnOnPush()
             runCurrent()
             store.update(pushOn = false)
             selected.complete(Unit)
-            enabling.await()
+            advanceUntilIdle()
 
             assertFalse("Last action was Push off; requests: ${api.calls}", api.saved.push.on)
         }

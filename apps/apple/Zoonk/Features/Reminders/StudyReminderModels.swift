@@ -4,6 +4,7 @@ import Foundation
 struct StudyReminder: Equatable, Sendable {
   struct Phone: Equatable, Sendable {
     let label: String
+    /// Empty for this phone while the system's token is on its way.
     let token: String
   }
 
