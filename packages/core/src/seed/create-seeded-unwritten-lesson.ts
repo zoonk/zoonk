@@ -21,8 +21,10 @@ async function findNextLesson({ goalId, now }: { goalId: string; now: Date }) {
 }
 
 /**
- * A private copy of the learner's next planned lesson with nothing written yet, in its place in the
- * plan and the day, so starting it starts a real writing run.
+ * The learner's next planned lesson as a private copy with nothing written yet, in its place in the
+ * plan and the day, so starting it starts a real writing run. It copies a written lesson, whose
+ * screens `finishSeededLessonWriting` gives it: when the next one is only an outline, the plan's
+ * first written one trades places with it.
  */
 export async function createSeededUnwrittenLesson({
   goalId,
@@ -37,17 +39,23 @@ export async function createSeededUnwrittenLesson({
   const lessonId = await findNextLesson({ goalId, now: pathNow });
 
   return db.transaction(async (tx) => {
-    const item = await tx.query.planItems.findFirst({
+    const planned = await tx.query.planItems.findMany({
       orderBy: { position: "asc" },
-      where: { kind: "lesson", lessonId, plan: { goalId }, status: "todo" },
+      where: { kind: "lesson", lessonId: { isNotNull: true }, plan: { goalId }, status: "todo" },
       with: { lesson: { with: { skills: true } } },
     });
 
-    if (!item?.lesson) {
-      throw new Error("--state lesson-writing needs a planned lesson. Try Pedro.");
+    const item = planned.find((candidate) => candidate.lessonId === lessonId);
+
+    const written = [item, ...planned].find(
+      (candidate) => candidate?.lesson?.contentStatus === "completed",
+    );
+
+    if (!item || !written?.lesson) {
+      throw new Error("--state lesson-writing needs a written lesson still to do. Try Pedro.");
     }
 
-    const { lesson } = item;
+    const { lesson } = written;
 
     await tx
       .insert(tables.lessons)
@@ -79,9 +87,18 @@ export async function createSeededUnwrittenLesson({
         .values(lesson.skills.map(({ skillId }) => ({ lessonId: id, skillId })));
     }
 
+    if (written.id !== item.id) {
+      await tx
+        .update(tables.planItems)
+        .set({ lessonId, skillId: item.skillId, titleSnapshot: item.titleSnapshot })
+        .where(eq(tables.planItems.id, written.id))
+        .returning({ id: tables.planItems.id })
+        .then(foundRow);
+    }
+
     await tx
       .update(tables.planItems)
-      .set({ lessonId: id })
+      .set({ lessonId: id, skillId: written.skillId, titleSnapshot: written.titleSnapshot })
       .where(eq(tables.planItems.id, item.id))
       .returning({ id: tables.planItems.id })
       .then(foundRow);
