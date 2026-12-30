@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.window.core.layout.WindowSizeClass
 import com.zoonk.android.R
 import com.zoonk.android.feature.brands.mark
 import com.zoonk.android.feature.exam.ExamChecklist
@@ -69,6 +70,7 @@ import com.zoonk.android.ui.components.gateSentence
 import com.zoonk.android.ui.components.limitWords
 import com.zoonk.android.ui.components.needsAccount
 import com.zoonk.android.ui.components.revealWhenShown
+import com.zoonk.android.ui.scaffold.windowAdaptiveInfo
 import com.zoonk.api.models.LearnerSummaryCompany
 import com.zoonk.api.models.StageCloser
 import com.zoonk.api.models.LearnCover as Turn
@@ -117,8 +119,10 @@ internal fun LearnStage(
         }
         Column(Modifier.pageItem()) {
             if (road != null) {
+                val wide = windowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
+                val type = MaterialTheme.typography
                 FlowRow(
-                    Modifier.fillMaxWidth().padding(bottom = 12.dp),
+                    Modifier.fillMaxWidth().padding(top = if (wide) 32.dp else 16.dp, bottom = 12.dp),
                     itemVerticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
@@ -132,7 +136,7 @@ internal fun LearnStage(
                             WholeWordsText(
                                 title,
                                 modifier = Modifier.semantics { heading() },
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                                style = if (wide) type.titleLarge else type.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                             )
                             stage?.subject?.let { Eyebrow(it, filled = true) }
                         }
@@ -146,13 +150,15 @@ internal fun LearnStage(
                     .orEmpty()
                     .mapNotNull { it.toPathStop() }
                     .filter { it.key != lead?.key }
-                    .sortedBy { it.isOver }
+                    .sortedBy { it.isLearned }
                     .map { stop ->
-                        val replay = stop.lessonId?.takeIf { stop.isOver }
+                        val replay = stop.lessonId?.takeIf { stop.isLearned }
                         StageLesson(
                             stopTitle(stop),
                             stop.picture,
-                            stop.isOver,
+                            stop.isLearned,
+                            kind = stop.kind.learnKind,
+                            busy = viewModel.pending == LearnTap.Stop(stop.key),
                             onClick =
                                 when {
                                     replay != null -> ({ actions.navigate(AppRoute.Lesson(replay.toString())) })
@@ -262,7 +268,7 @@ private fun StopCover(
         } else {
             null
         }
-    LearnCover(shown, action, second = skip, progress = stop.answeredShare.takeIf { active }) {
+    LearnCover(shown, action, second = skip, progress = stop.answeredShare.takeIf { active && it > 0 }) {
         OpeningWaitLine(wait)
         if (failed && !skipping) InlineFailure(stringResource(R.string.learn_open_failed), Modifier.revealWhenShown().padding(top = 8.dp))
     }
