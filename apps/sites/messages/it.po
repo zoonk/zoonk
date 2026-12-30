@@ -3059,6 +3059,11 @@ msgid "You’re already subscribed."
 msgstr "Hai già un abbonamento."
 
 #: src/components/dashboard/use-brand-action.ts
+msgctxt "wQ6R2U"
+msgid "Another page already uses this address."
+msgstr "Un’altra pagina usa già questo indirizzo."
+
+#: src/components/dashboard/use-brand-action.ts
 msgctxt "aE6NgL"
 msgid "Your page is already in this language."
 msgstr "La tua pagina è già in questa lingua."
