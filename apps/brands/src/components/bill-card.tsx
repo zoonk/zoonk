@@ -9,7 +9,17 @@ import { useExtracted } from "next-intl";
 import { useState } from "react";
 
 const NEW_LESSONS = 20;
-const LESSONS = { max: 3000, min: 100, start: 500, step: 100 };
+const FEWEST_LESSONS = 10;
+const MOST_LESSONS = 10_000;
+
+/** The slider's stops: tens, then hundreds, then thousands, so a small company's months aren't all at its start. */
+const STOPS = [
+  ...[10, 100, 1000].flatMap((size) => Array.from({ length: 9 }, (_, index) => (index + 1) * size)),
+  MOST_LESSONS,
+];
+
+/** The longest number the field takes: 999,999. */
+const MOST_DIGITS = 6;
 
 /**
  * What the slider changes, in the room its longest value takes: that one is in the same cell,
@@ -27,9 +37,11 @@ function Held({ children, longest }: { children: React.ReactNode; longest: React
 export function BillCard() {
   const t = useExtracted("bill");
   const locale = useAppLocale();
-  const [lessons, setLessons] = useState(LESSONS.start);
+  const [lessons, setLessons] = useState(FEWEST_LESSONS);
+  /** What the field holds while someone types in it, empty included. */
+  const [typed, setTyped] = useState<string | null>(null);
   const month = estimateBrandMonth({ finishedLessons: lessons, newLessons: NEW_LESSONS });
-  const longest = estimateBrandMonth({ finishedLessons: LESSONS.max, newLessons: NEW_LESSONS });
+  const longest = estimateBrandMonth({ finishedLessons: MOST_LESSONS, newLessons: NEW_LESSONS });
   const price = (cents: number) => formatPrice(cents, DEFAULT_CURRENCY, locale);
 
   const about = (cents: number) =>
@@ -39,36 +51,82 @@ export function BillCard() {
       values: { price: price(cents) },
     });
 
-  const finished = (count: number) =>
+  const amount = (count: number) =>
+    new Intl.NumberFormat(getFormattingLocale(locale)).format(count);
+
+  const completed = (count: number) =>
     t({
       description:
-        "Over a slider on the prices page: how many lessons people finish in a month. {amount} is the same number, written the language's way.",
-      message: "{count, plural, one {{amount} finished lesson} other {{amount} finished lessons}}",
-      values: { amount: new Intl.NumberFormat(getFormattingLocale(locale)).format(count), count },
+        "Over a slider on the prices page: how many lessons people complete in a month. {amount} is the same number, written the language's way, in a field to type another.",
+      message:
+        "{count, plural, one {{amount} completed lesson} other {{amount} completed lessons}}",
+      values: { amount: amount(count), count },
     });
+
+  const shown = typed ?? amount(lessons);
+
+  function type(value: string) {
+    const digits = value.replaceAll(/\D/gu, "").slice(0, MOST_DIGITS);
+    setTyped(digits);
+
+    if (digits) {
+      setLessons(Number(digits));
+    }
+  }
+
+  function slide(stop: number) {
+    setTyped(null);
+    setLessons(STOPS[stop] ?? FEWEST_LESSONS);
+  }
+
+  const field = (
+    <input
+      autoComplete="off"
+      className="brands-count"
+      inputMode="numeric"
+      onBlur={() => setTyped(null)}
+      onChange={(event) => type(event.target.value)}
+      onFocus={(event) => event.target.select()}
+      // Safari drops the selection when the mouse is let go.
+      onMouseUp={(event) => event.preventDefault()}
+      size={Math.max(shown.length, 1)}
+      type="text"
+      value={shown}
+    />
+  );
 
   return (
     <div className="st-card st-plan">
-      <div className="st-pn">
+      <div className="st-pn" data-markdown="skip">
         <h2>
-          <Held longest={<BigQuantity>{finished(LESSONS.max)}</BigQuantity>}>
-            <BigQuantity>{finished(lessons)}</BigQuantity>
+          <Held
+            longest={
+              <BigQuantity figure={<span className="brands-count">{amount(MOST_LESSONS)}</span>}>
+                {completed(MOST_LESSONS)}
+              </BigQuantity>
+            }
+          >
+            <label>
+              <BigQuantity figure={field}>{completed(lessons)}</BigQuantity>
+            </label>
           </Held>
         </h2>
       </div>
       <input
         aria-label={t({
           description: "Names the slider that changes an example month's bill, for screen readers.",
-          message: "Lessons finished in a month",
+          message: "Lessons completed in a month",
         })}
-        aria-valuetext={finished(lessons)}
+        aria-valuetext={completed(lessons)}
         className="st-range"
-        max={LESSONS.max}
-        min={LESSONS.min}
-        onChange={(event) => setLessons(event.target.valueAsNumber)}
-        step={LESSONS.step}
+        max={STOPS.length - 1}
+        min={0}
+        onChange={(event) => slide(event.target.valueAsNumber)}
         type="range"
-        value={lessons}
+        value={Math.max(
+          STOPS.findLastIndex((stop) => stop <= lessons),
+          0,
+        )}
       />
       <dl className="brands-lines brands-bill">
         <div>
@@ -83,8 +141,8 @@ export function BillCard() {
         <div>
           <dt>
             {t({
-              description: "On an example bill: lessons people finished this month.",
-              message: "Finished lessons",
+              description: "On an example bill: lessons people completed this month.",
+              message: "Completed lessons",
             })}
           </dt>
           <dd>

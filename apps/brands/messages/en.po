@@ -65,17 +65,17 @@ msgctxt "bill.1eqIqz"
 msgid "About {price}"
 msgstr "About {price}"
 
-#. Over a slider on the prices page: how many lessons people finish in a month. {amount} is the same number, written the language's way.
+#. Over a slider on the prices page: how many lessons people complete in a month. {amount} is the same number, written the language's way, in a field to type another.
 #: src/components/bill-card.tsx
-msgctxt "bill.XgyReP"
-msgid "{count, plural, one {{amount} finished lesson} other {{amount} finished lessons}}"
-msgstr "{count, plural, one {{amount} finished lesson} other {{amount} finished lessons}}"
+msgctxt "bill.dEy4WI"
+msgid "{count, plural, one {{amount} completed lesson} other {{amount} completed lessons}}"
+msgstr "{count, plural, one {{amount} completed lesson} other {{amount} completed lessons}}"
 
 #. Names the slider that changes an example month's bill, for screen readers.
 #: src/components/bill-card.tsx
-msgctxt "bill.lYRR9O"
-msgid "Lessons finished in a month"
-msgstr "Lessons finished in a month"
+msgctxt "bill.uogXLQ"
+msgid "Lessons completed in a month"
+msgstr "Lessons completed in a month"
 
 #. On an example bill: the company's page itself.
 #: src/components/bill-card.tsx
@@ -83,11 +83,11 @@ msgctxt "bill.Tgo-3c"
 msgid "Your page"
 msgstr "Your page"
 
-#. On an example bill: lessons people finished this month.
+#. On an example bill: lessons people completed this month.
 #: src/components/bill-card.tsx
-msgctxt "bill.KaZ7SU"
-msgid "Finished lessons"
-msgstr "Finished lessons"
+msgctxt "bill.odE1Ih"
+msgid "Completed lessons"
+msgstr "Completed lessons"
 
 #. On an example bill: the AI that wrote the month's new lessons. “We” is Zoonk: a lesson the company's own AI writes has no such cost. {count} is always 20.
 #: src/components/bill-card.tsx
