@@ -138,8 +138,12 @@ const PIECES: Piece[] = [
     relations: ["label-start", "mark-axis", "end-edge", "line", "helper"],
     web: {
       group: "[data-slot=stage-list]",
-      // A stage's picture ends its row.
-      parts: { ...LIST_PARTS, end: "[data-slot=lesson-icon], [data-slot=lesson-icon-drawing]" },
+      // A stage's picture ends its row, and the goal's date the last one.
+      parts: {
+        ...LIST_PARTS,
+        end: "[data-slot=lesson-icon], [data-slot=lesson-icon-drawing], [data-state=finish] [data-slot=list-row-trailing]",
+        value: "li:not([data-state=finish]) [data-slot=list-row-trailing]",
+      },
       rows: ":scope > li[data-state] > *",
     },
   },
