@@ -3,6 +3,7 @@ import {
   goalFixture,
   plannedSkills as graphSkills,
   planFixture,
+  planItemFixture,
 } from "@zoonk/testing/fixtures/goals";
 import { chapterSkillFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
@@ -239,7 +240,9 @@ describe("a language goal's aim", () => {
 
     const [meeting, cafe, street, weekend, bar, date, hotel] = chapters.map((entry) => ({
       id: entry.chapter.id,
+      lessons: entry.lessons,
       skill: entry.skill,
+      title: entry.chapter.title,
     }));
 
     // The café is taught before the start, and again twice after it.
@@ -275,6 +278,15 @@ describe("a language goal's aim", () => {
 
     mockSession(user.id);
 
+    await planItemFixture({
+      chapterId: meeting?.id,
+      completedAt: new Date(),
+      lessonId: meeting?.lessons[0]?.id,
+      planId: plan.id,
+      skillId: meeting?.skill.id,
+      status: "done",
+    });
+
     const readAhead = async () => {
       const items = await db.query.planItems.findMany({
         orderBy: { position: "asc" },
@@ -299,6 +311,13 @@ describe("a language goal's aim", () => {
     expect(skipped.map((row) => row.key)).toStrictEqual(
       [meeting, cafe, street].map((chapter) => `start:${chapter?.id}`),
     );
+
+    // The plan shows the chapter they began as studied, so what's left of it goes by its next lesson.
+    expect(skipped.map((row) => row.title)).toStrictEqual([
+      meeting?.lessons[1]?.title,
+      cafe?.title,
+      street?.title,
+    ]);
 
     await addBackToPlan({ goalId: goal.id, key: `start:${cafe?.id}` });
     await refreshGoalPath({ goalId: goal.id });
@@ -343,7 +362,8 @@ describe("a language goal's aim", () => {
 
     await expect(readAhead()).resolves.toStrictEqual([
       ...whole(cafe).slice(1),
-      ...whole(meeting, street, weekend, bar, date, hotel),
+      ...whole(meeting).slice(1),
+      ...whole(street, weekend, bar, date, hotel),
     ]);
   });
 
