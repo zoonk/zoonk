@@ -9,6 +9,7 @@ import {
 import { readContentFixMedia } from "@zoonk/core/content-fixes/media-schema";
 import { drawingOfScreens } from "@zoonk/core/library/drawings/drawing-of-screens";
 import { loadDrawing } from "@zoonk/core/library/drawings/load-lesson-drawing";
+import { toLessonIcon } from "@zoonk/core/library/icons/to-lesson-icon";
 import { type Filter, db, eq, tables } from "@zoonk/db";
 import { isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
@@ -222,7 +223,7 @@ async function loadPictures(changes: readonly StoredChange[]) {
       : [],
     shownIcons.length > 0
       ? db.query.lessonIcons.findMany({
-          columns: { id: true, url: true },
+          columns: { id: true, smallUrl: true, url: true },
           where: { id: { in: shownIcons } },
         })
       : [],
@@ -230,7 +231,10 @@ async function loadPictures(changes: readonly StoredChange[]) {
 
   return new Map([
     ...assets.map((asset) => [asset.id, asset] as const),
-    ...icons.flatMap(({ id, url }) => (url ? [[id, { alt: null, id, url }] as const] : [])),
+    ...icons.flatMap(({ id, ...urls }) => {
+      const url = toLessonIcon(urls)?.url;
+      return url ? [[id, { alt: null, id, url }] as const] : [];
+    }),
   ]);
 }
 

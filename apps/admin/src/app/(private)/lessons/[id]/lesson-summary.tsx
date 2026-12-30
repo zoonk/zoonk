@@ -95,17 +95,17 @@ export async function LessonDetails({ lesson }: { lesson: Lesson }) {
         <DetailField label="Learners can then">{lesson.canDo}</DetailField>
         <DetailField label="Cover line">{lesson.coverLine}</DetailField>
         <DetailField label="Cover picture">
-          {lesson.icon?.url && (
+          {lesson.cover?.picture && (
             <span className="flex items-baseline gap-2">
               <Image
                 alt=""
                 className="self-center"
                 height={20}
-                src={lesson.icon.url}
+                src={lesson.cover.picture.smallUrl}
                 unoptimized
                 width={20}
               />
-              {lesson.icon.name}
+              {lesson.cover.name}
             </span>
           )}
         </DetailField>

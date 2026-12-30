@@ -726,6 +726,7 @@
     "./library/icons/_utils/icon-files": "./src/library/icons/_utils/icon-files.ts",
     "./library/icons/lesson-icon-contract": "./src/library/icons/lesson-icon-contract.ts",
     "./library/icons/lesson-icon-library": "./src/library/icons/lesson-icon-library.ts",
+    "./library/icons/to-lesson-icon": "./src/library/icons/to-lesson-icon.ts",
     "./library/identity/resolve-library-identity": "./src/library/identity/resolve-library-identity.ts",
     "./library/identity/resolve-prepared-identities": "./src/library/identity/resolve-prepared-identities.ts",
     "./library/identity/text-search-query": "./src/library/identity/text-search-query.ts",

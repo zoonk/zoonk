@@ -1,5 +1,6 @@
 import "server-only";
 import { requireAdminRouteAccess } from "@/lib/admin-guard";
+import { toLessonIcon } from "@zoonk/core/library/icons/to-lesson-icon";
 import { CURRENT_STEPS } from "@zoonk/core/library/lessons/lesson-versions";
 import { count, db, eq, inArray, tables } from "@zoonk/db";
 
@@ -24,7 +25,7 @@ const libraryLessonInclude = {
       columns: { id: true, title: true },
       with: { homeCourse: { columns: { id: true, title: true } } },
     },
-    icon: { columns: { name: true, url: true } },
+    icon: { columns: { name: true, smallUrl: true, url: true } },
     owner: { columns: { email: true, id: true, name: true } },
     sentences: {
       orderBy: { position: "asc" },
@@ -93,7 +94,11 @@ export async function getLibraryLesson(lessonId: string) {
 
   return {
     answers: await countStepAnswers(stepIds),
-    lesson: { ...lesson, totals: { planItems, questionThreads, studyBlocks } },
+    lesson: {
+      ...lesson,
+      cover: lesson.icon && { name: lesson.icon.name, picture: toLessonIcon(lesson.icon) },
+      totals: { planItems, questionThreads, studyBlocks },
+    },
   };
 }
 
