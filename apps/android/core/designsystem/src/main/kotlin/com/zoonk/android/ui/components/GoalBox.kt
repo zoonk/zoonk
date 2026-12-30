@@ -117,6 +117,7 @@ private class PasteAsMaterial(
  * nothing typed focuses the words unless [canSubmitEmpty].
  */
 @Composable
+@Suppress("MainActionInPage") // The box's own send.
 fun GoalBox(
     state: TextFieldState,
     onSubmit: (String) -> Unit,
@@ -356,6 +357,7 @@ private fun MaterialWords(
  * line where there's room ([buttonBeside]).
  */
 @Composable
+@Suppress("MainActionInPage") // The field's own send.
 fun FinderField(
     state: TextFieldState,
     onSubmit: (String) -> Unit,

@@ -424,27 +424,25 @@ private fun PlanSetupLeft(
         PlanWaitsForSetup(goal, app, navigator, padding, paused, limited, isSaving, resume, selectGoal)
         return
     }
-    PlanStateColumn(padding) {
-        PlanTitleWithGoalMenu(goal, app, navigator)
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                text =
-                    stringResource(
-                        if (left ==
-                            OnboardingLeft.Test
-                        ) {
-                            R.string.placementtest_resume
-                        } else {
-                            R.string.placementtest_result_ready
-                        },
-                    ),
-                modifier = Modifier.semantics { heading() },
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Button(onClick = { navigator.open(AppRoute.GoalSetup(goal.id.toString())) }, modifier = Modifier.padding(top = 8.dp)) {
-                Text(stringResource(if (left == OnboardingLeft.Result) R.string.focustest_see_your_result else R.string.plan_continue))
+    PlanStateColumn(
+        padding,
+        bar = {
+            TaskActions { main ->
+                Button(onClick = { navigator.open(AppRoute.GoalSetup(goal.id.toString())) }, modifier = main) {
+                    Text(stringResource(if (left == OnboardingLeft.Result) R.string.focustest_see_your_result else R.string.plan_continue))
+                }
             }
-        }
+        },
+    ) {
+        PlanTitleWithGoalMenu(goal, app, navigator)
+        Text(
+            text =
+                stringResource(
+                    if (left == OnboardingLeft.Test) R.string.placementtest_resume else R.string.placementtest_result_ready,
+                ),
+            modifier = Modifier.semantics { heading() },
+            style = MaterialTheme.typography.titleMedium,
+        )
     }
 }
 

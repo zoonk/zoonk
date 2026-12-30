@@ -181,7 +181,6 @@ struct PagePublication: View {
             "Public pages are for people 18 and over. You can publish yours from this day.",
             tableName: "People", comment: "The date is shown beside this message.")
         }
-      } actions: {
         Button {
           feedback = true
         } label: {

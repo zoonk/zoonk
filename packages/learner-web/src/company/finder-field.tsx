@@ -83,6 +83,7 @@ export function FinderField({
         )}
       </ComposerBox>
       {isAsking && (
+        // oxlint-disable-next-line zoonk/main-action-in-bar -- The field's own button, under it where the field is too narrow to hold it.
         <EnterButton
           busy={box.sending}
           className="w-full lg:hidden"

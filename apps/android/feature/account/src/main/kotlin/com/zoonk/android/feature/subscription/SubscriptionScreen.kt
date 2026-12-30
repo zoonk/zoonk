@@ -405,9 +405,7 @@ internal fun CurrentPlan(
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (provider == GOOGLE) {
                 val manage = { openPlaySubscription(context) }
-                val label = @Composable { Text(stringResource(R.string.subscription_manage_google)) }
-                // Beside Play's own dialog, its page is for everything else, such as the card it charges.
-                if (change == null) Button(onClick = manage) { label() } else OutlinedButton(onClick = manage) { label() }
+                OutlinedButton(onClick = manage) { Text(stringResource(R.string.subscription_manage_google)) }
             } else {
                 OutlinedButton(onClick = { openWebPage(context, "https://apps.apple.com/account/subscriptions") }) {
                     Text(stringResource(R.string.subscription_manage_apple))

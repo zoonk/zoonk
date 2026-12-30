@@ -7459,16 +7459,6 @@ msgid "We couldn’t delete this map. Try again."
 msgstr "Non siamo riusciti a eliminare questa mappa. Riprova."
 
 #: src/mind-maps/own-mind-map-screen.tsx
-msgctxt "ti5XPN"
-msgid "We can’t make a map of that"
-msgstr "Non possiamo creare una mappa su questo argomento"
-
-#: src/mind-maps/own-mind-map-screen.tsx
-msgctxt "0vu3FJ"
-msgid "Try another topic."
-msgstr "Prova un altro argomento."
-
-#: src/mind-maps/own-mind-map-screen.tsx
 msgctxt "dBNZ9R"
 msgid "We couldn’t make this map"
 msgstr "Non siamo riusciti a creare questa mappa"
@@ -7477,6 +7467,16 @@ msgstr "Non siamo riusciti a creare questa mappa"
 msgctxt "ya3Qru"
 msgid "Something went wrong on our side. Try again."
 msgstr "Qualcosa è andato storto da parte nostra. Riprova."
+
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "ti5XPN"
+msgid "We can’t make a map of that"
+msgstr "Non possiamo creare una mappa su questo argomento"
+
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "0vu3FJ"
+msgid "Try another topic."
+msgstr "Prova un altro argomento."
 
 #. Under a mind map in the learner's list while it's still being made.
 #: src/mind-maps/own-mind-maps-list.tsx
@@ -8605,14 +8605,14 @@ msgid "It hasn’t been graded yet."
 msgstr "Non è ancora stato valutato."
 
 #: src/mock/mock-result-essays.tsx
-msgctxt "BtvKCA"
-msgid "Grade it"
-msgstr "Valuta"
-
-#: src/mock/mock-result-essays.tsx
 msgctxt "f31iBH"
 msgid "You left it blank."
 msgstr "Hai lasciato la risposta in bianco."
+
+#: src/mock/mock-result-essays.tsx
+msgctxt "BtvKCA"
+msgid "Grade it"
+msgstr "Valuta"
 
 #. Opens the feedback on one written answer of a mock exam, one part at a time.
 #: src/mock/mock-result-essays.tsx

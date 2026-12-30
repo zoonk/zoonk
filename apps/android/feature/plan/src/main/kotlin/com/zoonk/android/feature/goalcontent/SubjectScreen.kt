@@ -425,6 +425,7 @@ private fun returnsOn(actions: List<WrittenPracticeSubjectsInnerWriteActionsInne
  * every task the bar says when it returns instead of offering a tap that would be refused.
  */
 @Composable
+@Suppress("MainActionInPage") // Placed in the page's bar, with what stands in the way.
 private fun WriteButton(
     writeNow: WriteNow,
     written: WrittenPracticeSubjectsInner,

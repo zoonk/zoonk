@@ -1478,6 +1478,16 @@ msgctxt "publicFrame.sjzLbX"
 msgid "Accept"
 msgstr "Zaakceptuj"
 
+#: src/components/use-another-account.tsx
+msgctxt "useAnotherAccount.b1GSJE"
+msgid "Couldn’t log you out. Try again."
+msgstr "Nie udało się wylogować. Spróbuj ponownie."
+
+#: src/components/use-another-account.tsx
+msgctxt "useAnotherAccount.xULGyE"
+msgid "Use another account"
+msgstr "Użyj innego konta"
+
 #: src/components/use-load-failed.ts
 msgctxt "hjea_j"
 msgid "That didn’t load. Try again."
@@ -3173,11 +3183,6 @@ msgstr "Wstrzymano"
 msgctxt "Iqgfb9"
 msgid "Quick explanation"
 msgstr "Szybkie wyjaśnienie"
-
-#: src/today/today-page.tsx
-msgctxt "NXFDdl"
-msgid "Your next lessons, reviews and practice for your goal."
-msgstr "Twoje kolejne lekcje, powtórki i ćwiczenia związane z celem."
 
 #: src/today/today-setup.tsx
 msgctxt "TZTNNl"

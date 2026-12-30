@@ -219,17 +219,16 @@ msgctxt "hzSNj4"
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: src/app/[host]/[lang]/dashboard/not-found.tsx
+#: src/app/[host]/[lang]/dashboard/page.tsx
+msgctxt "WJuGNe"
+msgid "Your academy is live"
+msgstr "La tua accademia è online"
+
 #: src/app/[host]/[lang]/dashboard/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
 msgctxt "ejEGdx"
 msgid "Home"
 msgstr "Home"
-
-#: src/app/[host]/[lang]/dashboard/page.tsx
-msgctxt "WJuGNe"
-msgid "Your academy is live"
-msgstr "La tua accademia è online"
 
 #: src/app/[host]/[lang]/dashboard/people/[personId]/page.tsx
 #: src/components/dashboard/person-facts.tsx
@@ -483,15 +482,15 @@ msgid "Add a source"
 msgstr "Aggiungi una fonte"
 
 #: src/app/[host]/[lang]/error.tsx
-msgctxt "moTYVb"
-msgid "This page didn’t load"
-msgstr "Questa pagina non si è caricata"
-
-#: src/app/[host]/[lang]/error.tsx
 #: src/components/dashboard/courses/outline-state.tsx
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Riprova"
+
+#: src/app/[host]/[lang]/error.tsx
+msgctxt "moTYVb"
+msgid "This page didn’t load"
+msgstr "Questa pagina non si è caricata"
 
 #: src/app/[host]/[lang]/setup/layout.tsx
 #: src/components/private-bar.tsx
@@ -691,7 +690,6 @@ msgid "The page’s owner"
 msgstr "Proprietario della pagina"
 
 #: src/components/claim-owner.tsx
-#: src/components/dashboard/use-another-account.tsx
 msgctxt "xULGyE"
 msgid "Use another account"
 msgstr "Usa un altro account"
@@ -1658,14 +1656,11 @@ msgid "Expand sidebar"
 msgstr "Espandi la barra laterale"
 
 #: src/components/dashboard/dashboard-gate.tsx
-msgctxt "nhM4fA"
-msgid "Log in to manage {company}"
-msgstr "Accedi per gestire {company}"
-
-#: src/components/dashboard/dashboard-gate.tsx
-msgctxt "amt8B8"
-msgid "Only the team of {company} can open this page"
-msgstr "Solo il team di {company} può aprire questa pagina"
+#: src/components/setup/setup-gate.tsx
+#: src/components/site-menu.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "Accedi"
 
 #: src/components/dashboard/dashboard-gate.tsx
 #: src/components/setup/setup-gate.tsx
@@ -1674,11 +1669,14 @@ msgid "Ask an owner to invite you, or use the account they invited."
 msgstr "Chiedi a un proprietario di invitarti oppure usa l’account a cui ha mandato l’invito."
 
 #: src/components/dashboard/dashboard-gate.tsx
-#: src/components/setup/setup-gate.tsx
-#: src/components/site-menu.tsx
-msgctxt "odXlk8"
-msgid "Log in"
-msgstr "Accedi"
+msgctxt "nhM4fA"
+msgid "Log in to manage {company}"
+msgstr "Accedi per gestire {company}"
+
+#: src/components/dashboard/dashboard-gate.tsx
+msgctxt "amt8B8"
+msgid "Only the team of {company} can open this page"
+msgstr "Solo il team di {company} può aprire questa pagina"
 
 #: src/components/dashboard/export-people.tsx
 msgctxt "5q3qC0"
@@ -3043,11 +3041,6 @@ msgstr "Non abbiamo trovato una domanda che i clienti ripetono in questi ticket.
 msgctxt "tkOdfW"
 msgid "View problem"
 msgstr "Visualizza il problema"
-
-#: src/components/dashboard/use-another-account.tsx
-msgctxt "b1GSJE"
-msgid "Couldn’t log you out. Try again."
-msgstr "Non siamo riusciti a disconnetterti. Riprova."
 
 #: src/components/dashboard/use-brand-action.ts
 msgctxt "Xo33TH"

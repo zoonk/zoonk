@@ -7459,16 +7459,6 @@ msgid "We couldn’t delete this map. Try again."
 msgstr "Nie udało nam się usunąć tej mapy. Spróbuj ponownie."
 
 #: src/mind-maps/own-mind-map-screen.tsx
-msgctxt "ti5XPN"
-msgid "We can’t make a map of that"
-msgstr "Nie możemy utworzyć mapy na ten temat"
-
-#: src/mind-maps/own-mind-map-screen.tsx
-msgctxt "0vu3FJ"
-msgid "Try another topic."
-msgstr "Spróbuj innego tematu."
-
-#: src/mind-maps/own-mind-map-screen.tsx
 msgctxt "dBNZ9R"
 msgid "We couldn’t make this map"
 msgstr "Nie udało nam się utworzyć tej mapy"
@@ -7477,6 +7467,16 @@ msgstr "Nie udało nam się utworzyć tej mapy"
 msgctxt "ya3Qru"
 msgid "Something went wrong on our side. Try again."
 msgstr "Coś poszło nie tak. Spróbuj ponownie."
+
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "ti5XPN"
+msgid "We can’t make a map of that"
+msgstr "Nie możemy utworzyć mapy na ten temat"
+
+#: src/mind-maps/own-mind-map-screen.tsx
+msgctxt "0vu3FJ"
+msgid "Try another topic."
+msgstr "Spróbuj innego tematu."
 
 #. Under a mind map in the learner's list while it's still being made.
 #: src/mind-maps/own-mind-maps-list.tsx
@@ -8605,14 +8605,14 @@ msgid "It hasn’t been graded yet."
 msgstr "Wypracowanie nie zostało jeszcze ocenione."
 
 #: src/mock/mock-result-essays.tsx
-msgctxt "BtvKCA"
-msgid "Grade it"
-msgstr "Oceń"
-
-#: src/mock/mock-result-essays.tsx
 msgctxt "f31iBH"
 msgid "You left it blank."
 msgstr "Brak odpowiedzi."
+
+#: src/mock/mock-result-essays.tsx
+msgctxt "BtvKCA"
+msgid "Grade it"
+msgstr "Oceń"
 
 #. Opens the feedback on one written answer of a mock exam, one part at a time.
 #: src/mock/mock-result-essays.tsx

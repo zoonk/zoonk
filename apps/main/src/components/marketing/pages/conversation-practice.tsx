@@ -26,16 +26,18 @@ export async function getConversationPracticePage(): Promise<FeaturePageContent>
           <Scene height={720} phone={540} width={1440}>
             <Piece
               eager
-              alt={t(
-                "A practice call about renting a flat, with the landlord’s name and the situation.",
-              )}
+              alt={t({
+                description: "The landlord in the picture is a woman, Emma or Lucía.",
+                message:
+                  "A practice call about renting a flat, with the landlord’s name and the situation.",
+              })}
               at={[150, 130, 370, -7]}
               name="callIntro"
               phone={null}
             />
             <Cast
               eager
-              at={[180, 370, 290, -5]}
+              at={[180, 415, 290, -5]}
               layer={4}
               name="zu-wow"
               phone={[-22, 120, 125, -8]}

@@ -93,6 +93,7 @@ export function CertificateNameField({ save }: { save: SaveCertificateName }) {
           required
           value={name}
         />
+        {/* oxlint-disable-next-line zoonk/main-action-in-bar -- The field's own Save, at its end. */}
         <Button
           busy={pending}
           className="shrink-0"

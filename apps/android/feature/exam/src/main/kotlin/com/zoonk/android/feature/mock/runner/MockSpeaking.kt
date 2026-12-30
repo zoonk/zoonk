@@ -146,6 +146,7 @@ internal fun MockSpeaking(
 }
 
 @Composable
+@Suppress("MainActionInPage") // The next task's row starts it.
 private fun TaskRow(
     number: Int,
     task: SpeakingSectionTasksInner,

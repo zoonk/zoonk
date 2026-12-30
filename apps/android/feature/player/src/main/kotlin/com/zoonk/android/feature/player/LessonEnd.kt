@@ -31,7 +31,6 @@ import com.zoonk.android.feature.player.engine.LessonAction
 import com.zoonk.android.feature.player.engine.LessonPlayerState
 import com.zoonk.android.feature.player.engine.LessonRefusal
 import com.zoonk.android.feature.player.engine.score
-import com.zoonk.android.feature.player.steps.LessonMessage
 import com.zoonk.android.feature.player.steps.count
 import com.zoonk.android.feature.practice.SaveErrorText
 import com.zoonk.android.feature.story.momentBuddy
@@ -53,6 +52,7 @@ import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedCard
 import com.zoonk.android.ui.components.SavingProgressTitle
 import com.zoonk.android.ui.components.StepTitle
+import com.zoonk.android.ui.components.StopMessage
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.freeLessonReady
@@ -72,7 +72,7 @@ private fun AccessLayout(
     title: String,
     description: String?,
 ) {
-    LessonColumnBeforeFold { LessonMessage(icon, title, description) }
+    LessonColumnBeforeFold { StopMessage(icon, title, description) }
 }
 
 /** A refused run never dead-ends: each refusal says why here, and [lessonAccessBar] holds its way on (main's `LessonAccessScreen`). */

@@ -40,18 +40,7 @@ extension View {
 
   /// What's inside heads the page itself, so `barTitleAfterHero(_:)` adds no header.
   func headsPage() -> some View {
-    transformPreference(PageHeadKey.self) { $0.headsItself = true }
-  }
-
-  /// The page's one supporting line while a gate stands in its place, drawn under the title the
-  /// frame keeps (`barTitleAfterHero(_:)`).
-  @ViewBuilder
-  func described(by description: LocalizedStringResource?) -> some View {
-    if let description {
-      transformPreference(PageHeadKey.self) { $0.line = String(localized: description) }
-    } else {
-      self
-    }
+    preference(key: PageHeadKey.self, value: true)
   }
 
   /// Names the bar of a page its content heads, for VoiceOver and the next page's Back, without
@@ -77,11 +66,11 @@ private struct BarTitleAfterHero: ViewModifier {
     // the title's place, even an invisible one, takes the room the system Back uses for the
     // previous page's name.
     content
-      .backgroundPreferenceValue(PageHeadKey.self) { head in
-        if !head.headsItself {
+      .backgroundPreferenceValue(PageHeadKey.self) { headsItself in
+        if !headsItself {
           ZoonkList {
             Section {
-              PageHeader(title, supporting: head.line.map { Text($0) })
+              PageHeader(title)
                 .environment(\.isHeroTitleShown, .constant(true))
             }
           }
@@ -97,18 +86,11 @@ private struct BarTitleAfterHero: ViewModifier {
   }
 }
 
-private struct PageHead: Equatable {
-  var headsItself = false
-  var line: String?
-}
-
 private struct PageHeadKey: PreferenceKey {
-  static let defaultValue = PageHead()
+  static let defaultValue = false
 
-  static func reduce(value: inout PageHead, nextValue: () -> PageHead) {
-    let next = nextValue()
-    value.headsItself = value.headsItself || next.headsItself
-    value.line = value.line ?? next.line
+  static func reduce(value: inout Bool, nextValue: () -> Bool) {
+    value = value || nextValue()
   }
 }
 

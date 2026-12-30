@@ -58,7 +58,7 @@ export const SCREEN_PIECES = {
   lessonSketch: stage("lesson-sketch"),
   lessonSpeech: { screen: "lesson-speech", through: "[data-slot=interactive-step-layout]" },
   lessonSql: stage("lesson-sql"),
-  lessonStory: stage("lesson-story"),
+  lessonStory: { height: 670, screen: "lesson-story" },
   lessonTry: stage("lesson-try"),
   lessonWaves: drawn("lesson-waves"),
   lessonWordOfMouth: drawn("lesson-word-of-mouth"),

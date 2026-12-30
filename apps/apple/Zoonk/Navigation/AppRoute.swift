@@ -99,13 +99,16 @@ enum AppRoute: Hashable, Identifiable {
   enum Requirement {
     case none
     case resolvedSession
+    /// A session, a guest's included.
     case account
+    /// An account of their own: what it opens is kept for good or shown to others.
+    case ownAccount
     case history
     case followedGoal
 
     func isMet(by summary: LearnerSummary) -> Bool {
       switch self {
-      case .none, .resolvedSession, .account, .history: true
+      case .none, .resolvedSession, .account, .ownAccount, .history: true
       case .followedGoal: !summary.followedGoals.isEmpty
       }
     }
@@ -125,8 +128,7 @@ enum AppRoute: Hashable, Identifiable {
     }
   }
 
-  /// The catalog has its own signed-out view, and task screens bring their own gates (main's
-  /// `AuthGateScreen`).
+  /// The catalog has its own signed-out view.
   var requirement: Requirement {
     switch self {
     case .courseStart, .startGoal, .lesson, .planLink:
@@ -135,13 +137,17 @@ enum AppRoute: Hashable, Identifiable {
       .history
     case .subject, .exam, .mockChooser, .speaking:
       .followedGoal
+    case .ownPage, .ownProject, .ownDomain, .skillTest:
+      .ownAccount
     // Every learner makes maps of their own, whatever their goal.
-    case .skillTest, .chapter, .languageUnit, .mindMaps, .statistics, .collection, .ownMindMap,
-      .ownPage,
-      .ownProject,
-      .ownDomain:
+    case .chapter, .languageUnit, .mindMaps, .statistics, .collection, .ownMindMap,
+      .session, .questionBlock, .mistakePractice,
+      .testOut, .focusTest, .placementTest, .levelTest,
+      .challenge, .checkpoint, .essay, .writingAnswer, .mock, .mindMap, .mindMapStudy,
+      .pronunciation, .call, .conversation, .goalSetup, .explain:
       .account
-    default:
+    case .catalog, .course, .search, .brands, .brand, .brandCourse, .product, .job, .person,
+      .personProject, .personSkill, .publicMindMap, .sharedMindMap, .ask, .missionDone:
       .none
     }
   }

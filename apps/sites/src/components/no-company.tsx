@@ -2,10 +2,9 @@ import {
   NOT_FOUND_ICON,
   getNotFoundWords,
 } from "@zoonk/learner-web/components/learn/not-found-words";
-import { buttonVariants } from "@zoonk/ui/components/button";
-import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/frame-gutter-class";
+import { LearnerDocumentLink } from "@zoonk/learner-web/components/learner-document-link";
 import { ZoonkLogo } from "@zoonk/ui/components/zoonk-logo";
-import { cn } from "@zoonk/ui/lib/utils";
+import { StepScreen } from "@zoonk/ui/patterns/company-page/step-screen";
 import { BRANDS_URL } from "@zoonk/utils/url";
 import { getExtracted } from "next-intl/server";
 
@@ -14,21 +13,23 @@ export async function NoCompany() {
   const [t, { title }] = await Promise.all([getExtracted(), getNotFoundWords()]);
 
   return (
-    <div className={cn("flex min-h-dvh flex-col px-(--page-gutter)", FRAME_GUTTER_CLASS)}>
-      <header className="flex h-16 shrink-0 items-center">
-        <ZoonkLogo className="size-7" />
-      </header>
-      <main className="mx-auto flex w-full max-w-sm flex-1 flex-col items-start justify-center gap-6 pb-16">
-        {NOT_FOUND_ICON}
-        <h1 className="text-title">{title}</h1>
-        <a className={buttonVariants({ size: "lg" })} href={BRANDS_URL}>
+    <StepScreen
+      actions={
+        <LearnerDocumentLink href={BRANDS_URL}>
           {t({
             description:
               "On an address where no company has a page: opens the site where a company builds its own.",
             message: "Build an academy for your company",
           })}
-        </a>
-      </main>
-    </div>
+        </LearnerDocumentLink>
+      }
+      mark={<ZoonkLogo className="size-7" />}
+      title={
+        <span className="flex flex-col gap-4 *:[svg]:size-6">
+          {NOT_FOUND_ICON}
+          {title}
+        </span>
+      }
+    />
   );
 }

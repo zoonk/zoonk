@@ -121,7 +121,7 @@
   }
 
   /* A total too wide to sit beside its label goes under it, never over it. */
-  & > :last-child {
+  & > .brands-bill-total {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -261,8 +261,12 @@
       justify-content: space-between;
     }
 
-    &:has(+ :popover-open) svg {
-      rotate: 180deg;
+    &:has(+ :popover-open) {
+      --chevron-turn: 180deg;
+    }
+
+    & svg {
+      rotate: var(--chevron-turn, none);
     }
   }
 }
@@ -350,11 +354,11 @@
     @media (width < 64rem) {
       margin-block: 16px;
     }
+  }
 
-    & > a {
-      @apply hit-area;
-      position: relative;
-    }
+  & ul > li > :is(a:first-child, a:first-child ~ a) {
+    @apply hit-area;
+    position: relative;
   }
 
   & a {

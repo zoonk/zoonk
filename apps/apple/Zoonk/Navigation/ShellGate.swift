@@ -5,6 +5,8 @@ enum LearnerAccess {
   case unavailable
   case visitor
   case sessionEnded
+  /// Studying without an account, on a page that needs one.
+  case guest
   case loadingGoal
   case noGoal
   case allowed
@@ -32,7 +34,11 @@ enum LearnerAccess {
         return
       }
 
-      self = requirement.isMet(by: summary) ? .allowed : .noGoal
+      if requirement == .ownAccount, summary.identity.isAnonymous {
+        self = .guest
+      } else {
+        self = requirement.isMet(by: summary) ? .allowed : .noGoal
+      }
     }
   }
 }
@@ -43,25 +49,41 @@ struct ShellGate<Content: View>: View {
   @Environment(LearnerSummaryStore.self) private var learner
   @Environment(SessionStore.self) private var session
   @State private var goal = SentGoal(words: "")
+  /// A task the learner is in keeps its screen while they sign in: a guest's session ends just before
+  /// the account's arrives.
+  @State private var isTaskOpen = false
 
   let requirement: AppRoute.Requirement
-  let title: LocalizedStringResource
+  /// The page's own, which its gate keeps; none where the gate is a task's whole screen.
+  let title: LocalizedStringResource?
   var description: LocalizedStringResource?
   var startsGoalHere = false
   /// The page opens over everything, so its gate brings the close button its content would.
   var isTask = false
   @ViewBuilder let content: Content
 
-  var body: some View {
+  private var access: LearnerAccess {
     let access = LearnerAccess(
       session: session, summary: learner.summary.value, requirement: requirement)
+    let isSignedOut = access == .visitor || access == .sessionEnded
 
-    if isTask, access != .allowed, access != .loadingGoal {
-      NavigationStack {
-        gate(access).closesTask()
+    return isTaskOpen && isSignedOut && session.isWorking ? .allowed : access
+  }
+
+  var body: some View {
+    let access = access
+
+    Group {
+      if isTask, access != .allowed, access != .loadingGoal {
+        NavigationStack {
+          gate(access).closesTask()
+        }
+      } else {
+        gate(access)
       }
-    } else {
-      gate(access)
+    }
+    .onChange(of: isTask && access == .allowed, initial: true) { _, isOpen in
+      if isOpen { isTaskOpen = true }
     }
   }
 
@@ -72,29 +94,39 @@ struct ShellGate<Content: View>: View {
       GoalLoading()
     case .allowed:
       content
-    case .unavailable where requirement == .resolvedSession:
-      AccountUnavailable()
     case .unavailable:
       AccountUnavailable()
-        .barTitleAfterHero(String(localized: title))
-    case .restoring where requirement == .resolvedSession:
-      ProgressView()
+        .heading(title)
     case .restoring:
-      Color.clear
-        .barTitleAfterHero(String(localized: title))
-    case .visitor, .sessionEnded:
-      SignInGate(sessionEnded: access == .sessionEnded)
-        .described(by: description)
-        .lonePage()
-        .barTitleAfterHero(String(localized: title))
-    case .noGoal where startsGoalHere:
-      goalBox
-        .barTitleAfterHero(String(localized: title))
+      if title == nil {
+        ProgressView()
+      } else {
+        Color.clear
+          .heading(title)
+      }
+    case .visitor:
+      signInGate(.logIn)
+    case .sessionEnded:
+      signInGate(.logInAgain)
+    case .guest:
+      signInGate(.createAccount)
     case .noGoal:
-      startGoalGate
-        .lonePage()
-        .barTitleAfterHero(String(localized: title))
+      if let title {
+        Group {
+          if startsGoalHere {
+            goalBox(title)
+          } else {
+            startGoalGate(title)
+          }
+        }
+        .heading(title)
+      }
     }
+  }
+
+  private func signInGate(_ ask: SignInGate.Ask) -> some View {
+    SignInGate(ask: ask, page: title.map { .init($0, description) })
+      .heading(title)
   }
 
   private var goalDescription: Text {
@@ -104,26 +136,19 @@ struct ShellGate<Content: View>: View {
       comment: "Explains what starting a goal does, on a page that needs one")
   }
 
-  private var startGoalGate: some View {
-    ZoonkList {
-      Section {
-        PageHeader(title, supporting: goalDescription)
-      }
-      Section {
-        StopsLine(
-          stops: [
-            .init(.later), .init(.later), .init(.later, kind: .review),
-            .init(.later, kind: .challenge),
-          ],
-          next: 0,
-          label: Text(
-            "Start with a goal", tableName: "Navigation",
-            comment: "Title shown instead of a page that needs a goal, to a learner without one")
-        )
-        .padding(8)
-        .listRowBackground(Color.clear)
-        .listRowSeparator(.hidden)
-      }
+  private func startGoalGate(_ title: LocalizedStringResource) -> some View {
+    EmptyPage(title: title, description: goalDescription) {
+      StopsLine(
+        stops: [
+          .init(.later), .init(.later), .init(.later, kind: .review),
+          .init(.later, kind: .challenge),
+        ],
+        next: 0,
+        label: Text(
+          "Start with a goal", tableName: "Navigation",
+          comment: "Title shown instead of a page that needs a goal, to a learner without one")
+      )
+      .padding(8)
     }
     // Main's: the way on is the page's main action, in its bar.
     .bottomBar {
@@ -139,7 +164,7 @@ struct ShellGate<Content: View>: View {
   }
 
   /// The box, and under it the Plan's "More" with what needs no goal.
-  private var goalBox: some View {
+  private func goalBox(_ title: LocalizedStringResource) -> some View {
     ZoonkList {
       Section {
         PageHeader(title, supporting: goalDescription)
@@ -151,6 +176,17 @@ struct ShellGate<Content: View>: View {
       PlanNoGoalMoreSection()
     }
     .lonePage()
+  }
+}
+
+extension View {
+  @ViewBuilder
+  fileprivate func heading(_ title: LocalizedStringResource?) -> some View {
+    if let title {
+      barTitleAfterHero(String(localized: title))
+    } else {
+      self
+    }
   }
 }
 
@@ -192,42 +228,82 @@ private struct GoalLoading: View {
   }
 }
 
-/// Main's `AuthGate`.
+/// Main's `AuthGate`: under the title and line of the page it stands in, or, with no `page`, main's
+/// `AuthGateScreen`, a task's whole screen.
 struct SignInGate: View {
+  struct Page {
+    let title: LocalizedStringResource
+    let description: LocalizedStringResource?
+
+    init(_ title: LocalizedStringResource, _ description: LocalizedStringResource? = nil) {
+      self.title = title
+      self.description = description
+    }
+  }
+
+  /// Whom it speaks to: a visitor, a learner whose session ended, or a guest.
+  enum Ask {
+    case logIn
+    case logInAgain
+    case createAccount
+  }
+
   @Environment(AppRouter.self) private var router
 
-  let sessionEnded: Bool
+  let ask: Ask
+  var page: Page?
+
+  private var title: Text {
+    switch ask {
+    case .logIn:
+      Text(
+        "Log in to continue", tableName: "Navigation",
+        comment: "Title shown instead of a page that needs an account, to someone signed out")
+    case .logInAgain:
+      Text(
+        "You’ve been logged out", tableName: "Navigation",
+        comment:
+          "Title shown instead of a page that needs an account, to someone whose session ended")
+    case .createAccount:
+      Text(
+        "Create an account to use this page", tableName: "Navigation",
+        comment: "Title on a page that needs an account, for someone studying without one")
+    }
+  }
+
+  @ViewBuilder private var line: some View {
+    switch ask {
+    case .logIn:
+      EmptyView()
+    case .logInAgain:
+      Text(
+        "Log in to get back to your plan.", tableName: "Navigation",
+        comment: "Tells someone whose session ended that their plan is still in their account")
+    case .createAccount:
+      Text(
+        "Your plan and progress come with you.", tableName: "Navigation",
+        comment: "Under the title: what a guest had before keeps going once they create an account")
+    }
+  }
 
   var body: some View {
-    StateMessage {
-      Label {
-        sessionEnded
-          ? Text(
-            "You’ve been logged out", tableName: "Navigation",
-            comment:
-              "Title shown instead of a page that needs an account, to someone whose session ended")
-          : Text(
-            "Log in to continue", tableName: "Navigation",
-            comment: "Title shown instead of a page that needs an account, to someone signed out")
-      } icon: {
-        Image(systemName: "lock")
+    Group {
+      if let page {
+        // One line at most: the gate's own, or else the page's.
+        EmptyPage(
+          title: page.title, description: ask == .logIn ? page.description.map { Text($0) } : nil
+        ) {
+          EmptyMessage(title: title, systemImage: "lock") { line }
+        }
+      } else {
+        GateScreen(title: title, symbol: "lock") { line }
+          .lonePage()
+          .barName(title)
       }
-    } description: {
-      if sessionEnded {
-        Text(
-          "Log in to get back to your plan.", tableName: "Navigation",
-          comment: "Tells someone whose session ended that their plan is still in their account")
-      }
-    } actions: {
-      Button {
-        router.present(.signIn)
-      } label: {
-        Text("Log in", tableName: "Navigation", comment: "Opens sign-in")
-      }
-      .buttonStyle(.mainAction)
-
-      // Their plan is there: a second start would make a new one.
-      if !sessionEnded {
+    }
+    .bottomBar {
+      switch ask {
+      case .logIn:
         Button {
           router.showRoot(of: .today)
         } label: {
@@ -235,8 +311,31 @@ struct SignInGate: View {
             "Build my plan", tableName: "Navigation",
             comment: "Opens Today, where someone without an account starts a goal")
         }
-        .buttonStyle(.outline)
+        .quietAction()
+        logIn.buttonStyle(.mainAction).keyboardShortcut(.defaultAction)
+      // Their plan is there: a second start would make a new one.
+      case .logInAgain:
+        logIn.buttonStyle(.mainAction).keyboardShortcut(.defaultAction)
+      case .createAccount:
+        logIn.quietAction()
+        Button {
+          router.present(.signIn)
+        } label: {
+          Text(
+            "Create a free account", tableName: "Navigation",
+            comment: "Opens sign-up, for someone studying without an account")
+        }
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
       }
+    }
+  }
+
+  private var logIn: some View {
+    Button {
+      router.present(.signIn)
+    } label: {
+      Text("Log in", tableName: "Navigation", comment: "Opens sign-in")
     }
   }
 }

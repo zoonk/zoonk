@@ -33,7 +33,6 @@ import com.zoonk.android.feature.feedback.rememberSaveFailureReport
 import com.zoonk.android.feature.player.LessonColumnBeforeFold
 import com.zoonk.android.feature.player.LessonTitle
 import com.zoonk.android.feature.player.leaveTaskFor
-import com.zoonk.android.feature.player.steps.LessonMessage
 import com.zoonk.android.feature.practice.AnswerActions
 import com.zoonk.android.feature.practice.Draft
 import com.zoonk.android.feature.practice.DrillStage
@@ -69,6 +68,7 @@ import com.zoonk.android.navigation.TaskNotFound
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.StopMessage
 import com.zoonk.android.ui.components.TaskActionBar
 import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.UpdateButton
@@ -382,7 +382,7 @@ private fun NeedsUpdate(
     ) { padding ->
         Box(Modifier.padding(padding)) {
             LessonColumnBeforeFold {
-                LessonMessage(R.drawable.ic_mobile_arrow_down, stringResource(R.string.cannot_show_yet), description = null)
+                StopMessage(R.drawable.ic_mobile_arrow_down, stringResource(R.string.cannot_show_yet), description = null)
                 if (!state.unsaved) UpdateButton()
                 unsavedLine(state, first = R.string.mistakes_practice_not_marked)?.let {
                     Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)

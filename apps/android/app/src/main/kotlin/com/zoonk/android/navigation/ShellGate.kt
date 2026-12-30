@@ -14,6 +14,7 @@ import androidx.navigation3.runtime.NavKey
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.data.WithPageReads
+import com.zoonk.android.feature.certificates.CertificateRequirements
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.LineStop
@@ -53,7 +54,13 @@ fun ShellGate(
     RouteFrame(route, navigator) { padding ->
         when (access) {
             LearnerAccess.Visitor, LearnerAccess.SessionEnded -> {
-                SignInGate(ended = access == LearnerAccess.SessionEnded, navigator, padding)
+                SignInGate(
+                    ask = if (access == LearnerAccess.SessionEnded) GateAsk.LogInAgain else GateAsk.LogIn,
+                    navigator,
+                    padding,
+                    page = gatePage(route),
+                    intro = if (route == AppRoute.Certificates) ({ CertificateRequirements() }) else null,
+                )
             }
 
             LearnerAccess.Unavailable -> {
@@ -79,36 +86,148 @@ private fun StartGoalGate(
     navigator: AppNavigator,
     padding: PaddingValues,
 ) {
-    val title =
-        when (route) {
-            is AppRoute.TestOut -> R.string.placementtest_test
-            is AppRoute.FocusTest -> R.string.focustest_title
-            is AppRoute.PlacementTest -> R.string.placementtest_title
-            is AppRoute.LevelTest -> R.string.placementtest_any_language_level_title
-            is AppRoute.MindMap, is AppRoute.MindMapStudy -> R.string.navigation_mind_maps
-            is AppRoute.Speaking -> R.string.speaking_title
-            AppRoute.MockChooser -> R.string.mock_take_exam
-            else -> StudyPlace.entries.firstOrNull { it.isShowing(route) }?.label ?: R.string.navigation_plan
-        }
     GateMessage(
-        illustration = {
-            StopsLine(
-                stops =
-                    listOf(
-                        LineStop(LearnKind.Lesson),
-                        LineStop(LearnKind.Lesson),
-                        LineStop(LearnKind.Review),
-                        LineStop(LearnKind.Challenge),
-                    ),
-                next = 0,
-                label = stringResource(R.string.gate_start_goal_title),
-                modifier = Modifier.widthIn(max = 448.dp).padding(8.dp),
-            )
-        },
-        title = stringResource(title),
+        title =
+            stringResource(
+                when (route) {
+                    is AppRoute.TestOut -> R.string.placementtest_test
+                    is AppRoute.MindMapStudy -> R.string.navigation_mind_maps
+                    else -> gatePage(route)?.title ?: R.string.navigation_plan
+                },
+            ),
         description = stringResource(R.string.gate_start_goal_description),
         padding = padding,
-    ) { main ->
-        Button(onClick = { navigator.showRoot(AppTab.Today) }, modifier = main) { Text(stringResource(R.string.gate_start_goal)) }
+        action = { main ->
+            Button(onClick = { navigator.showRoot(AppTab.Today) }, modifier = main) { Text(stringResource(R.string.gate_start_goal)) }
+        },
+    ) {
+        StopsLine(
+            stops =
+                listOf(
+                    LineStop(LearnKind.Lesson),
+                    LineStop(LearnKind.Lesson),
+                    LineStop(LearnKind.Review),
+                    LineStop(LearnKind.Challenge),
+                ),
+            next = 0,
+            label = stringResource(R.string.gate_start_goal_title),
+            modifier = Modifier.widthIn(max = 448.dp).padding(8.dp),
+        )
     }
 }
+
+/** The title and line main keeps over [route]'s gate; none where the gate is a task's whole screen (`AuthGateScreen`). */
+private fun gatePage(route: AppRoute): GatePage? =
+    when (route) {
+        is AppRoute.FocusTest -> {
+            GatePage(R.string.focustest_title, R.string.gate_focus_test_description)
+        }
+
+        is AppRoute.PlacementTest -> {
+            GatePage(R.string.placementtest_title, R.string.gate_placement_test_description)
+        }
+
+        is AppRoute.LevelTest -> {
+            GatePage(R.string.placementtest_any_language_level_title, R.string.gate_level_test_description)
+        }
+
+        is AppRoute.MindMap, is AppRoute.MindMaps -> {
+            GatePage(R.string.navigation_mind_maps, R.string.gate_mind_maps_description)
+        }
+
+        is AppRoute.Speaking -> {
+            GatePage(R.string.navigation_speaking, R.string.gate_speaking_description)
+        }
+
+        is AppRoute.Exam -> {
+            GatePage(R.string.navigation_exam, R.string.gate_exam_description)
+        }
+
+        AppRoute.MockChooser -> {
+            GatePage(R.string.mock_take_exam, R.string.gate_mock_description)
+        }
+
+        AppRoute.Mistakes -> {
+            GatePage(R.string.navigation_mistakes, R.string.gate_mistakes_description)
+        }
+
+        is AppRoute.Lessons -> {
+            GatePage(R.string.navigation_lessons, R.string.gate_lessons_description)
+        }
+
+        is AppRoute.Chapter -> {
+            GatePage(R.string.gate_chapter_title, R.string.gate_chapter_description)
+        }
+
+        is AppRoute.LanguageUnit -> {
+            GatePage(R.string.gate_unit_title, R.string.gate_unit_description)
+        }
+
+        is AppRoute.Buddy -> {
+            GatePage(R.string.gate_buddy_title, R.string.gate_buddy_description)
+        }
+
+        is AppRoute.Person, is AppRoute.PersonProject -> {
+            GatePage(R.string.people_your_page, R.string.people_gate)
+        }
+
+        AppRoute.Collection -> {
+            GatePage(R.string.collection_title, R.string.gate_collection_description)
+        }
+
+        is AppRoute.GoalSetup -> {
+            GatePage(R.string.gate_setup_title, R.string.gate_setup_description)
+        }
+
+        AppRoute.Statistics -> {
+            GatePage(R.string.navigation_statistics)
+        }
+
+        AppRoute.StatsLevel -> {
+            GatePage(R.string.stats_level)
+        }
+
+        AppRoute.StatsEnergy -> {
+            GatePage(R.string.stats_energy)
+        }
+
+        AppRoute.StatsActivity -> {
+            GatePage(R.string.stats_activity)
+        }
+
+        AppRoute.StatsScore -> {
+            GatePage(R.string.stats_score)
+        }
+
+        AppRoute.StatsPatterns -> {
+            GatePage(R.string.stats_patterns)
+        }
+
+        AppRoute.Profile -> {
+            GatePage(R.string.settings_profile)
+        }
+
+        AppRoute.AboutYou, is AppRoute.ProfileQuestionEdit -> {
+            GatePage(R.string.profile_questions_title)
+        }
+
+        AppRoute.Reminders -> {
+            GatePage(R.string.reminders_title)
+        }
+
+        AppRoute.PrivacySettings -> {
+            GatePage(R.string.settings_privacy)
+        }
+
+        AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates -> {
+            GatePage(R.string.certificates_title)
+        }
+
+        is AppRoute.Plan, is AppRoute.Subject -> {
+            GatePage(R.string.navigation_plan, R.string.gate_plan_description)
+        }
+
+        else -> {
+            null
+        }
+    }

@@ -12,8 +12,21 @@ extension AppRoute {
     .failureScreen(failureScreen)
   }
 
-  private var gateTitle: LocalizedStringResource {
+  /// None where main's gate is a task's whole screen (`AuthGateScreen`).
+  private var gateTitle: LocalizedStringResource? {
     switch self {
+    case .subject:
+      AppTab.plan.title
+    case .mindMap:
+      AppTab.mindMaps.title
+    case .goalSetup:
+      LocalizedStringResource("Your plan", table: "Onboarding", comment: "Title of a new plan")
+    case .focusTest:
+      FocusTestCopy.name
+    case .placementTest:
+      LocalizedStringResource("Test what you know", table: "Onboarding")
+    case .levelTest:
+      LocalizedStringResource("Language level test", table: "Onboarding")
     case .chapter:
       LocalizedStringResource(
         "Chapter", table: "Navigation",
@@ -25,13 +38,13 @@ extension AppRoute {
     case .exam:
       LocalizedStringResource("Your exam", table: "Exam", comment: "Exam page title")
     case .mockChooser:
-      LocalizedStringResource("An extra mock exam", table: "Mock")
+      LocalizedStringResource(
+        "Take a mock exam", table: "Mock",
+        comment: "Title shown instead of the page that starts a mock exam until it can open")
     case .lessons:
       AppTab.lessons.title
     case .speaking:
       AppTab.speaking.title
-    case .ownMindMap:
-      AppTab.mindMaps.title
     case .collection:
       CollectionCopy.title
     case .ownPage, .ownProject:
@@ -39,7 +52,7 @@ extension AppRoute {
     case .ownDomain:
       LocalizedStringResource("Your address", table: "People")
     default:
-      studyTab?.title ?? AppTab.plan.title
+      studyTab?.title
     }
   }
 
@@ -56,7 +69,23 @@ extension AppRoute {
         "A unit of your language plan, with its lessons and how far you are.",
         table: "Navigation",
         comment: "What a language unit page shows, under its title until it can open")
-    case .mindMaps:
+    case .goalSetup:
+      LocalizedStringResource(
+        "Your lessons in order, a few at a time.", table: "Navigation",
+        comment: "What a new goal's setup makes, under its title until it can open")
+    case .focusTest:
+      LocalizedStringResource(
+        "Quick questions that find where your study time should go", table: "Navigation",
+        comment: "What the Focus test is, under its title until it can open")
+    case .placementTest:
+      LocalizedStringResource(
+        "Skip lessons you already know", table: "Navigation",
+        comment: "What a placement test is for, under its title until it can open")
+    case .levelTest:
+      LocalizedStringResource(
+        "Find your level and skip what you know", table: "Navigation",
+        comment: "What a language level test is for, under its title until it can open")
+    case .mindMaps, .mindMap:
       LocalizedStringResource(
         "Mind maps of any topic or your own notes, and of each chapter you study.",
         table: "Navigation",
@@ -99,7 +128,7 @@ extension AppRoute {
   }
 
   fileprivate static let planDescription = LocalizedStringResource(
-    "What you’ll study to reach your goal, and what it covers.", table: "Navigation",
+    "What you’ll study until your goal, and what it covers.", table: "Navigation",
     comment: "What the plan shows, under its title until it can open")
 
   @MainActor
@@ -244,7 +273,9 @@ extension AppTab {
       }
     case .buddy:
       ShellGate(
-        requirement: .account, title: title,
+        requirement: .account,
+        title: LocalizedStringResource(
+          "Your buddy", table: "Buddy", comment: "Title of the Buddy tab"),
         description: LocalizedStringResource(
           "Your buddy answers your questions and adjusts your plan.", table: "Navigation",
           comment: "What the buddy is for, under its title until someone logs in")

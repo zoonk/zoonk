@@ -219,17 +219,16 @@ msgctxt "hzSNj4"
 msgid "Dashboard"
 msgstr "대시보드"
 
-#: src/app/[host]/[lang]/dashboard/not-found.tsx
+#: src/app/[host]/[lang]/dashboard/page.tsx
+msgctxt "WJuGNe"
+msgid "Your academy is live"
+msgstr "아카데미가 공개됐어요"
+
 #: src/app/[host]/[lang]/dashboard/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
 msgctxt "ejEGdx"
 msgid "Home"
 msgstr "홈"
-
-#: src/app/[host]/[lang]/dashboard/page.tsx
-msgctxt "WJuGNe"
-msgid "Your academy is live"
-msgstr "아카데미가 공개됐어요"
 
 #: src/app/[host]/[lang]/dashboard/people/[personId]/page.tsx
 #: src/components/dashboard/person-facts.tsx
@@ -483,15 +482,15 @@ msgid "Add a source"
 msgstr "자료 추가"
 
 #: src/app/[host]/[lang]/error.tsx
-msgctxt "moTYVb"
-msgid "This page didn’t load"
-msgstr "페이지를 불러오지 못했어요"
-
-#: src/app/[host]/[lang]/error.tsx
 #: src/components/dashboard/courses/outline-state.tsx
 msgctxt "FazwRl"
 msgid "Try again"
 msgstr "다시 시도"
+
+#: src/app/[host]/[lang]/error.tsx
+msgctxt "moTYVb"
+msgid "This page didn’t load"
+msgstr "페이지를 불러오지 못했어요"
 
 #: src/app/[host]/[lang]/setup/layout.tsx
 #: src/components/private-bar.tsx
@@ -691,7 +690,6 @@ msgid "The page’s owner"
 msgstr "페이지 소유자"
 
 #: src/components/claim-owner.tsx
-#: src/components/dashboard/use-another-account.tsx
 msgctxt "xULGyE"
 msgid "Use another account"
 msgstr "다른 계정 사용하기"
@@ -1658,14 +1656,11 @@ msgid "Expand sidebar"
 msgstr "사이드바 펼치기"
 
 #: src/components/dashboard/dashboard-gate.tsx
-msgctxt "nhM4fA"
-msgid "Log in to manage {company}"
-msgstr "로그인해 {company} 관리하기"
-
-#: src/components/dashboard/dashboard-gate.tsx
-msgctxt "amt8B8"
-msgid "Only the team of {company} can open this page"
-msgstr "{company} 팀만 이 페이지를 열 수 있어요"
+#: src/components/setup/setup-gate.tsx
+#: src/components/site-menu.tsx
+msgctxt "odXlk8"
+msgid "Log in"
+msgstr "로그인"
 
 #: src/components/dashboard/dashboard-gate.tsx
 #: src/components/setup/setup-gate.tsx
@@ -1674,11 +1669,14 @@ msgid "Ask an owner to invite you, or use the account they invited."
 msgstr "소유자에게 초대를 요청하거나, 초대받은 계정으로 로그인해 보세요."
 
 #: src/components/dashboard/dashboard-gate.tsx
-#: src/components/setup/setup-gate.tsx
-#: src/components/site-menu.tsx
-msgctxt "odXlk8"
-msgid "Log in"
-msgstr "로그인"
+msgctxt "nhM4fA"
+msgid "Log in to manage {company}"
+msgstr "로그인해 {company} 관리하기"
+
+#: src/components/dashboard/dashboard-gate.tsx
+msgctxt "amt8B8"
+msgid "Only the team of {company} can open this page"
+msgstr "{company} 팀만 이 페이지를 열 수 있어요"
 
 #: src/components/dashboard/export-people.tsx
 msgctxt "5q3qC0"
@@ -3043,11 +3041,6 @@ msgstr "이 티켓에서 고객이 반복해서 묻는 질문을 찾지 못했�
 msgctxt "tkOdfW"
 msgid "View problem"
 msgstr "문제 보기"
-
-#: src/components/dashboard/use-another-account.tsx
-msgctxt "b1GSJE"
-msgid "Couldn’t log you out. Try again."
-msgstr "로그아웃하지 못했어요. 다시 시도해 보세요."
 
 #: src/components/dashboard/use-brand-action.ts
 msgctxt "Xo33TH"

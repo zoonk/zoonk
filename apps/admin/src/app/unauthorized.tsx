@@ -1,7 +1,7 @@
 import { AdminGateScreen } from "@/components/admin-gate-screen";
 import { LogoutButton } from "@/components/logout";
-import { LINK_CLASS } from "@/lib/link-class";
 import { getSession } from "@zoonk/core/users/get-session";
+import { QUIET_ACTION_LINK_CLASS } from "@zoonk/ui/components/quiet-action";
 import { MAIN_URL } from "@zoonk/utils/url";
 import { Suspense } from "react";
 
@@ -19,12 +19,12 @@ export default function Unauthorized() {
   return (
     <AdminGateScreen
       action={
-        <div className="flex flex-col items-center gap-4">
-          <LogoutButton />
-          <a className={`${LINK_CLASS} text-sm`} href={MAIN_URL}>
+        <>
+          <a className={QUIET_ACTION_LINK_CLASS} href={MAIN_URL}>
             Go to Zoonk
           </a>
-        </div>
+          <LogoutButton />
+        </>
       }
       title="This account can't open Admin"
     >

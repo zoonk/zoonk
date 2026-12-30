@@ -213,6 +213,7 @@ private fun PracticeIntro(
 }
 
 @Composable
+@Suppress("MainActionInPage") // Placed in a call's bar, under what stands in the way.
 internal fun CallAccess(
     page: CallPage?,
     refusal: CallStart?,

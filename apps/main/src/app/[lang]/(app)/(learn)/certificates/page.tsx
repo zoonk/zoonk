@@ -38,7 +38,7 @@ async function CertificatesContent() {
         <Page>
           <CertificatesHeader />
           <CertificateRequirements />
-          <AuthGate bar next="/certificates" />
+          <AuthGate next="/certificates" />
         </Page>
       </>
     );

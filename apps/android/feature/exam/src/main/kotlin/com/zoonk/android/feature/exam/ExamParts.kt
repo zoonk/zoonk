@@ -180,6 +180,7 @@ internal fun NoticeDatesCard(
 
 /** On the exam day and after it: the official result, on the exam's own scale, and whether they passed. */
 @Composable
+@Suppress("MainActionInPage") // Saves one section of a page that goes on under it.
 internal fun ExamResultSection(
     exam: ExamView,
     viewModel: ExamViewModel,

@@ -897,11 +897,6 @@ msgctxt "F5lSeB"
 msgid "Choose a call"
 msgstr "Sohbet seç"
 
-#. What the plan shows, under its title until it can open
-msgctxt "FFbfwY"
-msgid "What you’ll study to reach your goal, and what it covers."
-msgstr "Hedefine ulaşmak için neler çalışacağını ve planın neleri kapsadığını burada görebilirsin."
-
 #. Title when the public course catalog cannot be loaded.
 msgctxt "FR8umG"
 msgid "Courses are unavailable"
@@ -1217,10 +1212,6 @@ msgstr "Takıldığın her an yanında olan yapay zekâ destekli bir ders arkada
 msgctxt "LcGVaq"
 msgid "{count, plural, one {{arg1} question} other {{arg1} questions}}"
 msgstr "{count, plural, one {{arg1} soru} other {Toplam {arg1} soru}}"
-
-msgctxt "Lf6o_0"
-msgid "Speaking practice"
-msgstr "Konuşma pratiği"
 
 #. A minimum this mock couldn't check; the argument is like '60 points'
 msgctxt "Lh42u7"
@@ -2490,10 +2481,6 @@ msgctxt "ffOozV"
 msgid "About “{arg1}”"
 msgstr "“{arg1}” hakkında"
 
-msgctxt "flt2fw"
-msgid "An extra mock exam"
-msgstr "Ek bir deneme sınavı"
-
 #. No hints on the test.
 msgctxt "fmRTHk"
 msgid "Hints"
@@ -3181,11 +3168,6 @@ msgstr "Yakınlaştırmak için resmi açar."
 msgctxt "vTQ1bR"
 msgid "{count, plural, one {# mission done} other {# missions done}}"
 msgstr "{count, plural, one {# görev tamamlandı} other {# görev tamamlandı}}"
-
-#. What the mind maps page shows, under its title until it can open
-msgctxt "vbxemZ"
-msgid "Mind maps of any topic or your own notes, and of each chapter you study."
-msgstr "Her konuda, kendi notlarında ve çalıştığın her ünitede zihin haritaları."
 
 #. A mock exam's size when the exam's official guide doesn't state it
 #. %2$s is a duration, such as "4 hr".

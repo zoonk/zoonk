@@ -9,7 +9,10 @@ import {
 } from "@zoonk/core/auth/hooks/use-email-code";
 import { BusyContent, Button } from "@zoonk/ui/components/button";
 import { CODE_LENGTH, CodeInput } from "@zoonk/ui/components/code-input";
+import { EnterButton } from "@zoonk/ui/components/enter-button";
+import { InputError } from "@zoonk/ui/components/input";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
+import { QuietAction } from "@zoonk/ui/components/quiet-action";
 import { safeAsync } from "@zoonk/utils/error";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { KeyRoundIcon, MailIcon } from "lucide-react";
@@ -19,8 +22,12 @@ import { refreshPasskeysAction } from "./refresh-passkeys-action";
 
 type Person = { email: string; image?: string | null; name: string };
 
-/** Drawn as the page's or the sheet's own title. */
-type Title = React.ComponentType<{ children: React.ReactNode }>;
+/** The page's or the sheet's own title, body and bar, which holds Cancel, then the main action. */
+export type PasskeyStepParts = {
+  Actions: React.ComponentType<{ children: React.ReactNode; note?: React.ReactNode }>;
+  Content: React.ComponentType<{ children: React.ReactNode }>;
+  Title: React.ComponentType<{ children: React.ReactNode }>;
+};
 
 function useCodeWords() {
   const t = useExtracted("passkeys");
@@ -52,12 +59,12 @@ export function PasskeyEmailCode({
   email,
   onCancel,
   onSignedIn,
-  title: StepTitle,
+  parts: { Actions, Content, Title },
 }: {
   email: string;
   onCancel: () => void;
   onSignedIn: () => void;
-  title: Title;
+  parts: PasskeyStepParts;
 }) {
   const t = useExtracted("passkeys");
   const words = useCodeWords();
@@ -67,68 +74,81 @@ export function PasskeyEmailCode({
   const message = words.sending[code.sending] ?? words.checking[code.status];
 
   return (
-    <form className="flex flex-col gap-6" onSubmit={code.handleSubmit} ref={formRef}>
-      <div className="flex flex-col gap-3">
-        <MailIcon aria-hidden="true" className="size-5" />
-        <StepTitle>{t("Check your email")}</StepTitle>
-        <p className="wrap-anywhere">{t("Enter the code we sent to {email}.", { email })}</p>
-      </div>
+    <form className="contents" onSubmit={code.handleSubmit} ref={formRef}>
+      <Content>
+        <div className="flex flex-col gap-3">
+          <MailIcon aria-hidden="true" className="size-5" />
+          <div className="flex flex-col gap-2">
+            <Title>{t("Check your email")}</Title>
+            <p className="wrap-anywhere">{t("Enter the code we sent to {email}.", { email })}</p>
+          </div>
+        </div>
 
-      <div className="flex flex-col gap-2">
-        <CodeInput
-          aria-describedby={statusId}
-          aria-label={t("Code from the email")}
-          autoFocus
-          disabled={code.isCodeGone}
-          invalid={code.isInvalid}
-          key={code.codeRound}
-          onChange={code.setCode}
-          onComplete={() => formRef.current?.requestSubmit()}
-        />
-        <p
-          className={
-            code.sending === "sent"
-              ? "text-muted-foreground text-sm"
-              : "text-destructive-text text-sm"
-          }
-          id={statusId}
-          role="status"
-        >
-          {message}
-        </p>
-      </div>
-
-      <div className="flex flex-col gap-2">
-        {code.isCodeGone ? (
-          <Button
+        <div className="flex flex-col gap-2">
+          <CodeInput
+            aria-describedby={statusId}
+            aria-label={t("Code from the email")}
             autoFocus
-            busy={code.isSending}
-            onClick={code.sendNewCode}
-            size="lg"
-            type="button"
+            disabled={code.isCodeGone}
+            invalid={code.isInvalid}
+            key={code.codeRound}
+            onChange={code.setCode}
+            onComplete={() => formRef.current?.requestSubmit()}
+          />
+          <p
+            className={
+              code.sending === "sent"
+                ? "text-muted-foreground text-sm"
+                : "text-destructive-text text-sm"
+            }
+            id={statusId}
+            role="status"
           >
-            {t("Send a new code")}
-          </Button>
-        ) : (
-          <>
-            <Button busy={code.isChecking} disabled={!code.canSubmit} size="lg" type="submit">
-              {t("Verify")}
-            </Button>
+            {message}
+          </p>
+          {!code.isCodeGone && (
             <Button
               aria-disabled={!code.canSend || undefined}
+              className="self-start"
+              edge="start"
               onClick={code.canSend ? code.sendNewCode : undefined}
-              size="lg"
               type="button"
               variant="ghost"
             >
               <BusyContent>{t("Send again")}</BusyContent>
             </Button>
-          </>
-        )}
-        <Button onClick={onCancel} size="lg" type="button" variant="ghost">
+          )}
+        </div>
+      </Content>
+
+      <Actions>
+        <QuietAction onClick={onCancel} type="button">
           {t("Cancel")}
-        </Button>
-      </div>
+        </QuietAction>
+        {code.isCodeGone ? (
+          <EnterButton
+            autoFocus
+            busy={code.isSending}
+            key="resend"
+            onClick={code.sendNewCode}
+            size="xl"
+            type="button"
+          >
+            {t("Send a new code")}
+          </EnterButton>
+        ) : (
+          <EnterButton
+            busy={code.isChecking}
+            disabled={!code.canSubmit}
+            enter="host"
+            key="verify"
+            size="xl"
+            type="submit"
+          >
+            {t("Verify")}
+          </EnterButton>
+        )}
+      </Actions>
     </form>
   );
 }
@@ -137,15 +157,15 @@ function CreatePasskey({
   onAdded,
   onCancel,
   onCodeSent,
+  parts: { Actions, Content, Title },
   person,
-  title: StepTitle,
   use,
 }: {
   onAdded: () => void;
   onCancel: () => void;
   onCodeSent: () => void;
+  parts: PasskeyStepParts;
   person: Person;
-  title: Title;
   use: React.ReactNode;
 }) {
   const t = useExtracted("passkeys");
@@ -188,36 +208,34 @@ function CreatePasskey({
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3">
-        <KeyRoundIcon aria-hidden="true" className="size-5" />
-        <StepTitle>{t("Set up a passkey")}</StepTitle>
-      </div>
+    <>
+      <Content>
+        <div className="flex flex-col gap-3">
+          <KeyRoundIcon aria-hidden="true" className="size-5" />
+          <div className="flex flex-col gap-2">
+            <Title>{t("Set up a passkey")}</Title>
+            <p>{use}</p>
+          </div>
+        </div>
 
-      <div className="flex items-center gap-3">
-        <PersonAvatar person={person} size="default" />
-        <p className="min-w-0 text-sm wrap-anywhere">
-          <span className="block font-medium">{person.name}</span>
-          <span className="text-muted-foreground block">{person.email}</span>
-        </p>
-      </div>
-
-      <p>{use}</p>
-
-      <div className="flex flex-col gap-2">
-        <Button autoFocus busy={isPending} onClick={create} size="lg" type="button">
-          {t("Create passkey")}
-        </Button>
-        <Button onClick={onCancel} size="lg" type="button" variant="ghost">
-          {t("Cancel")}
-        </Button>
-        {problem && (
-          <p className="text-destructive-text text-sm" role="alert">
-            {problem}
+        <div className="flex items-center gap-3">
+          <PersonAvatar person={person} size="default" />
+          <p className="min-w-0 text-sm wrap-anywhere">
+            <span className="block font-medium">{person.name}</span>
+            <span className="text-muted-foreground block">{person.email}</span>
           </p>
-        )}
-      </div>
-    </div>
+        </div>
+      </Content>
+
+      <Actions note={problem && <InputError role="alert">{problem}</InputError>}>
+        <QuietAction onClick={onCancel} type="button">
+          {t("Cancel")}
+        </QuietAction>
+        <EnterButton autoFocus busy={isPending} onClick={create} size="xl" type="button">
+          {t("Create passkey")}
+        </EnterButton>
+      </Actions>
+    </>
   );
 }
 
@@ -230,15 +248,15 @@ export function PasskeySetup({
   needsCode = true,
   onAdded,
   onCancel,
+  parts,
   person,
-  title,
   use,
 }: {
   needsCode?: boolean;
   onAdded: () => void;
   onCancel: () => void;
+  parts: PasskeyStepParts;
   person: Person;
-  title: Title;
   /** What the passkey will do for them. */
   use: React.ReactNode;
 }) {
@@ -249,8 +267,8 @@ export function PasskeySetup({
       onAdded={onAdded}
       onCancel={onCancel}
       onCodeSent={() => setHasCode(false)}
+      parts={parts}
       person={person}
-      title={title}
       use={use}
     />
   ) : (
@@ -258,7 +276,7 @@ export function PasskeySetup({
       email={person.email}
       onCancel={onCancel}
       onSignedIn={() => setHasCode(true)}
-      title={title}
+      parts={parts}
     />
   );
 }

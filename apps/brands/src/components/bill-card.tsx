@@ -102,7 +102,7 @@ export function BillCard() {
           </dt>
           <dd>{about(month.ai)}</dd>
         </div>
-        <div>
+        <div className="brands-bill-total">
           <dt>
             {t({
               description: "On an example bill, beside the month's total.",

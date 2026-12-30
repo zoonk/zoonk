@@ -212,7 +212,7 @@ struct SettingsLoadingState<Value: Equatable & Sendable>: View {
     case .idle, .loading:
       ProgressView()
     case .failed:
-      StateMessage {
+      PageLoadFailure {
         Label {
           Text(
             "Couldn’t load this page", tableName: "Settings",
@@ -223,11 +223,8 @@ struct SettingsLoadingState<Value: Equatable & Sendable>: View {
       } description: {
         Text(
           "Check your connection and try again.", tableName: "Settings")
-      } actions: {
-        Button(action: retry) {
-          Text("Try again", tableName: "Settings", comment: "Retries loading a settings page")
-        }
-        .buttonStyle(.mainAction)
+      } retry: {
+        retry()
       }
     case .loaded, .empty:
       EmptyView()

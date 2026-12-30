@@ -225,6 +225,7 @@ internal fun PlanLine(startsHere: Boolean) {
  * "Try a lesson" where the page has one to scroll to, and the visitor's note under them.
  */
 @Composable
+@Suppress("MainActionInPage") // A public course's page, whose bar shows once this scrolled away.
 internal fun StartActions(
     app: AppContainer,
     navigator: AppNavigator,
@@ -420,6 +421,7 @@ internal fun FirstQuestion(
 }
 
 @Composable
+@Suppress("MainActionInPage") // A public lesson's page, whose bar shows once this scrolled away.
 private fun ContinueLesson(
     onContinue: () -> Unit,
     secondary: Boolean,

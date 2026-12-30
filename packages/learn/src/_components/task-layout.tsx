@@ -8,7 +8,7 @@ import { PageSectionTitle } from "./page";
 
 /** A column inside a task's body, such as a lesson step in mistake practice, is already in its gutter. */
 export const TASK_COLUMN_CLASS =
-  "max-w-column mx-auto w-full px-[16px] in-data-[slot=task-body]:px-0";
+  "task-column max-w-column mx-auto w-full px-[16px] in-data-[slot=task-body]:px-0";
 
 /**
  * A task's gutter: 16px, and the frame's inset from `lg` (`--spacing-frame`). Set on the bar's row and

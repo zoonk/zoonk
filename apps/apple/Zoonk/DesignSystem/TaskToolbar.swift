@@ -21,6 +21,16 @@ extension View {
     modifier(TaskTitleToolbar(title: title, name: name, reservesActions: reservesActions))
   }
 
+  /// Main's `StepsTitle`: a result's name in the bar's middle with its steps' dots under it.
+  @ViewBuilder
+  func stepsTitle(_ title: String?, dots: StepDots?) -> some View {
+    if let title {
+      modifier(TaskTitleToolbar(title: Text(title), name: Text(title), dots: dots))
+    } else {
+      taskProgressBar(dots)
+    }
+  }
+
   /// A task's close in its toolbar, the item the bar keeps when it runs out of room (iPhone Duo's
   /// short vertical bar can), so leaving never hides in the overflow menu.
   func taskClose<Close: View>(@ViewBuilder _ close: () -> Close) -> some View {
@@ -100,18 +110,23 @@ private struct TaskTitleToolbar: ViewModifier {
   /// What the system calls the screen (VoiceOver, the window, Back's menu): the title when it shows.
   let name: Text
   var reservesActions = false
+  var dots: StepDots?
 
   /// The bookmark and menu together, including the bar's padding.
   private var reservedSide: CGFloat { reservesActions ? 127 : 0 }
 
   /// Capped like the system's bar title: past it, a long press shows the whole title large.
   private func heading(_ title: Text) -> some View {
-    title
-      .typeStyle(.rowTitle)
-      .lineLimit(1)
-      .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-      .accessibilityAddTraits(.isHeader)
-      .accessibilityShowsLargeContentViewer { title }
+    VStack(spacing: 6) {
+      title
+        .typeStyle(.rowTitle)
+        .lineLimit(1)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityShowsLargeContentViewer { title }
+
+      dots
+    }
   }
 
   /// How far the title's room starts and ends from the screen's edges, in reading order.
@@ -165,6 +180,7 @@ private struct TaskTitleToolbar: ViewModifier {
       }
       // Takes the title item with it.
       .toolbar(removing: isToolbarVertical ? .title : nil)
+      .taskProgressBar(isToolbarVertical ? dots : nil)
   }
 }
 

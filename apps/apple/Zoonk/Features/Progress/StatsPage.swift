@@ -49,30 +49,16 @@ struct StatsContent<Value: Equatable & Sendable, Content: View>: View {
 }
 
 struct StatsEmpty: View {
-  @Environment(AppRouter.self) private var router
+  @Environment(\.statsSection) private var section
 
   var body: some View {
-    StateMessage {
-      Label {
-        Text(
-          "No statistics yet", tableName: "Progress")
-      } icon: {
-        Image(systemName: "chart.bar")
+    EmptyPage(title: section?.title ?? AppTab.statistics.title) {
+      EmptyMessage(
+        title: Text("No statistics yet", tableName: "Progress"), systemImage: "chart.bar"
+      ) {
+        Text("They show up after your first lesson.", tableName: "Progress")
       }
-    } description: {
-      Text(
-        "They show up after your first lesson.", tableName: "Progress")
-    } actions: {
-      Button {
-        router.showRoot(of: .today)
-      } label: {
-        Text(
-          "Today", tableName: "Progress"
-        )
-      }
-      .buttonStyle(.mainAction)
     }
-    .lonePage()
     .background(Color(.systemBackground))
   }
 }
