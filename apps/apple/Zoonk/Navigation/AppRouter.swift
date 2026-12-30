@@ -12,6 +12,8 @@ enum AppSheet: Hashable, Identifiable {
   case makeRoomForPlan(String)
   /// The box that makes a mind map, from the Mind maps page's "New map".
   case mindMapMaker
+  /// The lessons to play now, over the page or the wait that offered them.
+  case readyLessons(TriedLesson)
   /// Main's ⌘K palette over a task, which closing leaves where it was.
   case search
   case signIn
@@ -445,7 +447,13 @@ final class AppRouter {
     tasks = kept
   }
 
+  /// The lessons to play belong to the goal, or the learner, whose page offered them.
+  private func closeReadyLessons() {
+    if case .readyLessons = sheet { sheet = nil }
+  }
+
   func popToRoots() {
+    closeReadyLessons()
     pickedStageID = nil
     tasks = []
     stacks = [:]
@@ -456,6 +464,7 @@ final class AppRouter {
   /// the catalog it was found in, doesn't come back in place of its plan. The page the learner is
   /// on stays until they leave its tab.
   func activeGoalChanged() {
+    closeReadyLessons()
     pickedStageID = nil
     stacks = stacks.filter { $0.key == selectedTab }
     stacks[selectedTab]?.isFromEarlierGoal = true
