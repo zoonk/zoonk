@@ -2,7 +2,7 @@ import "server-only";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type BrandRefusal } from "../_utils/brand-actor";
 import { getBrandReader } from "../_utils/brand-reader";
-import { findAsk, listOpenAsks, toDraftAsk } from "./_utils/draft-ask-row";
+import { findAsk, listDraftedLanguages, listOpenAsks, toDraftAsk } from "./_utils/draft-ask-row";
 import { findOpenLanguages } from "./_utils/open-languages";
 import { type DraftAsk } from "./contract";
 
@@ -38,7 +38,7 @@ export async function listOpenDraftAsks(
   return { asks: asks.map((ask) => toDraftAsk(ask)), status: "ready" };
 }
 
-/** The page's languages a published lesson can still be drafted in. */
+/** The page's languages a published lesson isn't in, nor has a draft in. */
 export async function listOpenLanguages({
   lessonId,
   organizationId: asked,
@@ -48,7 +48,16 @@ export async function listOpenLanguages({
 }): Promise<string[]> {
   const reader = await getBrandReader(asked);
 
-  return reader.status === "ready" && isUuid(lessonId)
-    ? findOpenLanguages({ lessonId, organizationId: reader.organizationId })
-    : [];
+  if (reader.status !== "ready" || !isUuid(lessonId)) {
+    return [];
+  }
+
+  const place = { lessonId, organizationId: reader.organizationId };
+
+  const [open, drafted] = await Promise.all([
+    findOpenLanguages(place),
+    listDraftedLanguages(place),
+  ]);
+
+  return open.filter((language) => !drafted.includes(language));
 }

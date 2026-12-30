@@ -33,6 +33,29 @@ export async function listOpenAsks(organizationId: string): Promise<AskRow[]> {
   return rows.map((row) => toAskRow(row));
 }
 
+/** The languages a lesson has a draft in, or soon will. */
+export async function listDraftedLanguages({
+  lessonId,
+  organizationId,
+}: {
+  lessonId: string;
+  organizationId: string;
+}): Promise<string[]> {
+  const rows = await db.query.brandDraftAsks.findMany({
+    where: {
+      OR: [{ state: { in: ["reading", "cutting"] } }, { draftId: { isNotNull: true } }],
+      kind: "language",
+      organizationId,
+    },
+  });
+
+  return rows
+    .map((row) => toAskRow(row).input)
+    .flatMap((input) =>
+      input.kind === "language" && input.lessonId === lessonId ? [input.language] : [],
+    );
+}
+
 export function toDraftAsk({
   createdAt,
   draftId,

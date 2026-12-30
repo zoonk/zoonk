@@ -16,6 +16,8 @@ type PageCourse = {
   kind: AcademyCourseKind;
   language: string;
   organizationId: string;
+  /** The course it says in another language, which holds its place. */
+  originalId?: string;
   problemId?: string;
   productId: string;
 };
@@ -36,6 +38,27 @@ export async function answerProblem(
   return problem.course
     ? `That problem already has a lesson, "${problem.course.title}". Change that one, or leave problemId out.`
     : null;
+}
+
+/** The course another one says in one more language, or why it can't. */
+export async function findOriginal(
+  db: TransactionClient,
+  { language, originalId }: { language: string; originalId: string },
+): Promise<{ kind: AcademyCourseKind; productId?: string } | { problem: string }> {
+  const original = await db.query.academyCourses.findFirst({
+    where: { course: { archivedAt: { isNull: true } }, courseId: originalId },
+    with: { translations: { columns: { language: true } } },
+  });
+
+  if (!original?.kind) {
+    return {
+      problem: "originalId: name the lesson on the page that the others are translations of.",
+    };
+  }
+
+  return [original, ...original.translations].some((version) => version.language === language)
+    ? { problem: `That lesson is in ${language} already. Change that one instead.` }
+    : { kind: original.kind, ...(original.productId && { productId: original.productId }) };
 }
 
 /** The product a lesson is about: the one named, or the only one there is. */
@@ -88,16 +111,19 @@ export function describeLesson(screens: readonly { content?: Record<string, unkn
   return withoutBold(line ?? "").trim();
 }
 
-/** Puts a course on the company's page, last of its kind, as the answer to what someone asked. */
+/**
+ * Puts a course on the company's page, as the answer to what someone asked: last of its kind, or
+ * where the course it translates is.
+ */
 export async function placeOnPage(
   tx: TransactionClient,
-  { id: courseId, kind, language, organizationId, problemId, productId }: PageCourse,
+  { id: courseId, kind, language, organizationId, originalId, problemId, productId }: PageCourse,
 ): Promise<void> {
-  const last = await findLastPlace(tx, { kind, organizationId });
+  const place = originalId
+    ? { originalId }
+    : { kind, position: (await findLastPlace(tx, { kind, organizationId })) + 1, productId };
 
-  await tx
-    .insert(tables.academyCourses)
-    .values({ courseId, kind, language, position: last + 1, productId });
+  await tx.insert(tables.academyCourses).values({ ...place, courseId, language });
 
   if (problemId) {
     foundRow(

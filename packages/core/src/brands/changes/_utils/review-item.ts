@@ -27,6 +27,7 @@ export const FIELD_PARTS = [
   "line",
   "name",
   "origin",
+  "original",
   "pay",
   "payCurrency",
   "payMax",

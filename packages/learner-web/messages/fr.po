@@ -245,6 +245,12 @@ msgctxt "dM-p3_"
 msgid "From"
 msgstr "Source"
 
+#. In a change that adds a lesson to a company's page: the lesson it says in one more language.
+#: src/brands/review-words.ts
+msgctxt "qEB0E-"
+msgid "Translates"
+msgstr ""
+
 #. What a job pays.
 #: src/brands/review-words.ts
 msgctxt "lD3-8a"
