@@ -35,9 +35,11 @@ struct AccountDeletionView: View {
   var body: some View {
     content
       .barTitleAfterHero(
-        String(
-          localized: "Delete account", table: "Account",
-          comment: "Account deletion navigation title")
+        isDeleted
+          ? Self.deletedTitle
+          : String(
+            localized: "Delete account", table: "Account",
+            comment: "Account deletion navigation title")
       )
       .confirmationDialog(
         Text(
@@ -252,36 +254,26 @@ struct AccountDeletionView: View {
   }
 
   private var deletedContent: some View {
-    StateMessage {
-      Label {
-        accountDeleted
-      } icon: {
-        Image(systemName: "checkmark.circle")
+    GateScreen(title: Text(Self.deletedTitle), symbol: "checkmark.circle")
+      .headsPage()
+      .bottomBar {
+        Button(action: dismiss.callAsFunction) {
+          Text("Done", tableName: "Account", comment: "[button] Closes successful account deletion")
+        }
+        .buttonStyle(.mainAction)
+        .keyboardShortcut(.defaultAction)
       }
-    }
-    .bottomBar {
-      Button(action: dismiss.callAsFunction) {
-        Text("Done", tableName: "Account", comment: "[button] Closes successful account deletion")
-      }
-      .buttonStyle(.mainAction)
-      .keyboardShortcut(.defaultAction)
-    }
   }
 
   private var manualAppleRevocationContent: some View {
-    StateMessage {
-      Label {
-        accountDeleted
-      } icon: {
-        Image(systemName: "checkmark.circle")
-      }
-    } description: {
+    GateScreen(title: Text(Self.deletedTitle), symbol: "checkmark.circle") {
       Text(
         "To finish, remove Zoonk from Sign in with Apple.",
         tableName: "Account",
         comment:
           "Explains that Zoonk deletion succeeded but Apple authorization needs manual removal")
     }
+    .headsPage()
     .bottomBar {
       Button(action: dismiss.callAsFunction) {
         Text(
@@ -313,9 +305,12 @@ struct AccountDeletionView: View {
       "For your security, log in again, then delete your account.", tableName: "Account")
   }
 
-  private var accountDeleted: Text {
-    Text(
-      "Your account was deleted.", tableName: "Account")
+  private static var deletedTitle: String {
+    String(localized: "Your account was deleted.", table: "Account")
+  }
+
+  private var isDeleted: Bool {
+    phase == .deleted || phase == .deletedWithManualAppleRevocation
   }
 
   private var storeSubscriptionProvider: StoreSubscriptionProvider? {

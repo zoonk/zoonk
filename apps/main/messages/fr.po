@@ -547,9 +547,9 @@ msgid "We couldn’t find this map"
 msgstr "Impossible de trouver cette carte mentale"
 
 #: src/app/[lang]/(app)/(learn)/mind-maps/page.tsx
-msgctxt "VrVzoC"
-msgid "Each chapter’s ideas on one map, to review how they connect."
-msgstr "Les idées de chaque chapitre sur une carte pour revoir les liens entre elles."
+msgctxt "5AlwIX"
+msgid "Mind maps of any topic or your own notes, and of each chapter you study."
+msgstr "Des cartes mentales sur tous les sujets, à partir de tes notes ou de chaque chapitre que tu étudies."
 
 #: src/app/[lang]/(app)/(learn)/page/domain/own-domain-client.tsx
 msgctxt "aw3guc"

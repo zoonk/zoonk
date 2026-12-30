@@ -897,11 +897,6 @@ msgctxt "F5lSeB"
 msgid "Choose a call"
 msgstr "Scegli una conversazione"
 
-#. What the plan shows, under its title until it can open
-msgctxt "FFbfwY"
-msgid "What you’ll study to reach your goal, and what it covers."
-msgstr "Cosa studierai per raggiungere il tuo obiettivo e quali argomenti comprende."
-
 #. Title when the public course catalog cannot be loaded.
 msgctxt "FR8umG"
 msgid "Courses are unavailable"
@@ -1217,10 +1212,6 @@ msgstr "Un socio di studio con l’IA ogni volta che ti blocchi"
 msgctxt "LcGVaq"
 msgid "{count, plural, one {{arg1} question} other {{arg1} questions}}"
 msgstr "{count, plural, one {{arg1} domanda} many {{arg1} domande} other {{arg1} domande}}"
-
-msgctxt "Lf6o_0"
-msgid "Speaking practice"
-msgstr "Esercitazione orale"
 
 #. A minimum this mock couldn't check; the argument is like '60 points'
 msgctxt "Lh42u7"
@@ -2490,10 +2481,6 @@ msgctxt "ffOozV"
 msgid "About “{arg1}”"
 msgstr "Su “{arg1}”"
 
-msgctxt "flt2fw"
-msgid "An extra mock exam"
-msgstr "Una simulazione d’esame in più"
-
 #. No hints on the test.
 msgctxt "fmRTHk"
 msgid "Hints"
@@ -3181,11 +3168,6 @@ msgstr "Apre l’immagine per ingrandirla."
 msgctxt "vTQ1bR"
 msgid "{count, plural, one {# mission done} other {# missions done}}"
 msgstr "{count, plural, one {# missione completata} other {# missioni completate}}"
-
-#. What the mind maps page shows, under its title until it can open
-msgctxt "vbxemZ"
-msgid "Mind maps of any topic or your own notes, and of each chapter you study."
-msgstr "Mappe mentali su qualsiasi argomento o sui tuoi appunti, e su ogni capitolo che studi."
 
 #. A mock exam's size when the exam's official guide doesn't state it
 #. %2$s is a duration, such as "4 hr".

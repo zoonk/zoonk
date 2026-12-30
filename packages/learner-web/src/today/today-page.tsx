@@ -170,14 +170,7 @@ async function TodayFirstGoal({
 async function TodaySessionEnded() {
   const t = await getExtracted();
 
-  return (
-    <AuthGatePage
-      description={t("Your next lessons, reviews and practice for your goal.")}
-      ended
-      next="/today"
-      title={t("Today")}
-    />
-  );
+  return <AuthGatePage ended next="/today" title={t("Today")} />;
 }
 
 /**

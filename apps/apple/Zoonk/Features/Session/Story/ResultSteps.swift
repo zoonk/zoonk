@@ -232,6 +232,8 @@ struct ResultStepsPlace: Equatable {
 struct ResultSteps<FinalAction: View, FinalOptions: View>: View {
   let page: ResultPage
   let steps: [ResultStep]
+  /// What the result is of, in the bar over the dots.
+  var title: String?
   var ask: TutorScope?
   /// What the bar says over its buttons on every step, such as a save that didn't go through.
   var note: BarNote?
@@ -267,7 +269,7 @@ struct ResultSteps<FinalAction: View, FinalOptions: View>: View {
     let shownKey = current.shownKey(shapes, wide: isWide)
 
     panes
-      .taskProgressBar(dots(wide: isWide))
+      .stepsTitle(title, dots: dots(wide: isWide))
       .environment(\.resultStepHeading, $heading)
       .environment(
         \.resultStepsGoTo,
@@ -554,13 +556,15 @@ private struct ResultStepTitle: ViewModifier {
 
 extension ResultSteps where FinalOptions == EmptyView {
   init(
-    page: ResultPage, steps: [ResultStep], ask: TutorScope? = nil, note: BarNote? = nil,
+    page: ResultPage, steps: [ResultStep], title: String? = nil, ask: TutorScope? = nil,
+    note: BarNote? = nil,
     aside: AnyView? = nil, countsEarned: Bool = true, waits: Bool = false,
     leave: (() -> Void)? = nil, quietFinal: ((LocalizedStringResource) -> AnyView)? = nil,
     @ViewBuilder finalAction: @escaping () -> FinalAction
   ) {
     self.init(
-      page: page, steps: steps, ask: ask, note: note, aside: aside, countsEarned: countsEarned,
+      page: page, steps: steps, title: title, ask: ask, note: note, aside: aside,
+      countsEarned: countsEarned,
       waits: waits, leave: leave, quietFinal: quietFinal, finalAction: finalAction,
       finalOptions: { EmptyView() })
   }

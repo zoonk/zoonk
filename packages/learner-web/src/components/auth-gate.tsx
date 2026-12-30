@@ -163,7 +163,7 @@ export function GatedPage({
   title,
 }: {
   children: React.ReactNode;
-  description: string;
+  description?: string;
   title: string;
 }) {
   return (
@@ -171,7 +171,7 @@ export function GatedPage({
       <PageHeader>
         <PageHeaderContent>
           <PageTitle>{title}</PageTitle>
-          <PageSubtitle>{description}</PageSubtitle>
+          {description && <PageSubtitle>{description}</PageSubtitle>}
         </PageHeaderContent>
       </PageHeader>
 
@@ -216,15 +216,17 @@ export async function AuthGatePage({
   next,
   title,
 }: {
-  description: string;
+  description?: string;
   ended?: boolean;
   next: AppHref;
   title: string;
 }) {
   const gate = await readGate({ ended, next });
+  const words = await getGateWords(gate);
 
   return (
-    <GatedPage description={description} title={title}>
+    // One line at most: the gate's own, or else the page's.
+    <GatedPage description={words.description ? undefined : description} title={title}>
       <GateMessage className={GATE_UNDER_BAR_CLASS} gate={gate} />
 
       <GateBar gate={gate} />
