@@ -10,8 +10,8 @@ The same things from your AI, the [command line](/docs/command-line) (`npx zoonk
 | The words on your page, by language | `get_page` | `brand page` | `GET /page` |
 | The lessons on your page, in order | `get_page_lessons` | `brand page lessons` | `GET /academy` |
 | Your products | `list_products` | `brand products` | `GET /products` |
-| What customers struggle with, most common first | `list_problems` | `brand problems` | `GET /problems` |
-| One problem, and what people wrote about it | `get_problem` | `brand problem` | `GET /problems/{problemId}` |
+| What people ask, most asked first | `list_problems` | `brand problems` | `GET /problems` |
+| One thing people ask, and what answers it | `get_problem` | `brand problem` | `GET /problems/{problemId}` |
 | Your lessons and courses | `list_courses` | `brand courses` | `GET /courses` |
 | One course's chapters and lessons | `get_course` | `brand course` | `GET /courses/{courseId}` |
 | One lesson's screens | `get_lesson` | `brand lesson` | `GET /lessons/{lessonId}` |
@@ -21,7 +21,7 @@ The same things from your AI, the [command line](/docs/command-line) (`npx zoonk
 | Your job openings | `list_openings` | `brand openings` | `GET /openings` |
 | People who agreed you see them | `list_people` | `brand people` | `GET /people` |
 | One person, and how far they are | `get_person` | `brand person` | `GET /people/{personId}` |
-| How many people learn, week by week | `get_numbers` | `brand numbers` | `GET /numbers` |
+| How far people get in each lesson, and how many learn | `get_numbers` | `brand numbers` | `GET /numbers` |
 | This month's bill so far | `get_bill` | `brand bill` | `GET /bill` |
 | What can change, and how | `describe_changes` | `brand changes options` | `GET /change-options` |
 | What changes would do, storing nothing | `check_changes` | `brand changes check` | `POST /change-checks` |

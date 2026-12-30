@@ -1,0 +1,1 @@
+ALTER TABLE "brand_problems" ALTER COLUMN "answerable" DROP NOT NULL;

@@ -22,7 +22,12 @@ export const nextServer = { after: vi.fn() };
 export const nextHeaders = { cookies: vi.fn(), headers: vi.fn() };
 
 const getSession = vi.fn();
-export const session = { getLearnerSession: getSession, getMemberSession: vi.fn(), getSession };
+export const session = {
+  getLearnerSession: getSession,
+  getMemberSession: vi.fn(),
+  getSession,
+  getSiteAccount: vi.fn(),
+};
 
 export const dateContext = { getRequestProgressDateContext: vi.fn() };
 
@@ -195,6 +200,7 @@ export async function resetBoundaries(): Promise<void> {
     nextHeaders.cookies,
     nextHeaders.headers,
     session.getSession,
+    session.getSiteAccount,
     dateContext.getRequestProgressDateContext,
     analytics.trackServerEvent,
     analytics.trackSystemEvent,

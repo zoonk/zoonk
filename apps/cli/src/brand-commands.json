@@ -60,7 +60,7 @@
   {
     "arguments": [],
     "command": "problems",
-    "description": "What customers struggle with, the most common first: each problem in general words, with how many people brought it and whether a course answers it. Use days: 7 for this week and answered: false for the ones that still need a course.",
+    "description": "What people ask the company, the most asked first: what visitors sent from its page, its support tickets and the questions it typed, with the course that answers each. Use answered: false for the ones that still need a lesson.",
     "file": false,
     "method": "GET",
     "options": [
@@ -70,43 +70,25 @@
         "type": "boolean"
       },
       {
-        "about": "How many days back to count; 7 for this week",
-        "fallback": 30,
-        "name": "days",
-        "type": "integer"
-      },
-      {
         "fallback": 1,
         "name": "page",
         "type": "integer"
       }
     ],
     "path": "/problems",
-    "summary": "What customers struggle with, most common first"
+    "summary": "What people ask, most asked first"
   },
   {
     "arguments": [
       "problemId"
     ],
     "command": "problem",
-    "description": "One problem: the products that help with it, the course that answers it, and what people wrote, from those who agreed the company sees it.",
+    "description": "One thing people ask the company: how often, the products that help with it and the course that answers it.",
     "file": false,
     "method": "GET",
-    "options": [
-      {
-        "about": "How many days back to count; 7 for this week",
-        "fallback": 30,
-        "name": "days",
-        "type": "integer"
-      },
-      {
-        "fallback": 1,
-        "name": "page",
-        "type": "integer"
-      }
-    ],
+    "options": [],
     "path": "/problems/{problemId}",
-    "summary": "One problem, and what people wrote about it"
+    "summary": "One thing people ask, and what answers it"
   },
   {
     "arguments": [],
@@ -269,7 +251,7 @@
       "personId"
     ],
     "command": "person",
-    "description": "One person who agreed the company sees them: what they asked for, and how far they are in each thing they're learning. For someone who only follows it, their name and email.",
+    "description": "One person who agreed the company sees them: what they asked for, the lessons they finished on its page, and how far they are in each thing they're learning. For someone who only follows it, their name and email.",
     "file": false,
     "method": "GET",
     "options": [],
@@ -279,12 +261,19 @@
   {
     "arguments": [],
     "command": "numbers",
-    "description": "How the company's page is doing: how many people finished a lesson in each of the last eight weeks, the newest last, and how many people learn with it or follow it.",
+    "description": "How the company's page is doing: how far visitors get in each lesson over the last days, how many lessons people finished in each of the last eight weeks, the newest last, and how many people follow it or learn with it. The company's own team isn't in a lesson's numbers.",
     "file": false,
     "method": "GET",
-    "options": [],
+    "options": [
+      {
+        "about": "How many days back `lessons` counts; 7 for this week",
+        "fallback": 30,
+        "name": "days",
+        "type": "integer"
+      }
+    ],
     "path": "/numbers",
-    "summary": "How many people learn, week by week"
+    "summary": "How far people get in each lesson, and how many learn"
   },
   {
     "arguments": [],

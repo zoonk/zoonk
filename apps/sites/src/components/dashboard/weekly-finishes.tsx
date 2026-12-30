@@ -2,6 +2,7 @@
 
 import { type LearningWeek } from "@zoonk/core/brands/numbers/get-brand-home";
 import { PageSection } from "@zoonk/learn/_components/page";
+import { LearnLink } from "@zoonk/learn/learn-link";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import {
   ChartInspector,
@@ -15,11 +16,11 @@ import { useExtracted, useFormatter } from "next-intl";
 /** Where a week nobody finished anything still shows its place. */
 const EMPTY_PERCENT = 2;
 
-export function WeeklyFinishers({ weeks }: { weeks: LearningWeek[] }) {
+export function WeeklyFinishes({ weeks }: { weeks: LearningWeek[] }) {
   const t = useExtracted();
   const format = useFormatter();
-  const current = weeks.at(-1)?.people ?? 0;
-  const most = Math.max(1, ...weeks.map((week) => week.people));
+  const current = weeks.at(-1)?.finished ?? 0;
+  const most = Math.max(1, ...weeks.map((week) => week.finished));
   const lastWeek = t("Last 7 days");
 
   const toDay = (day: string) =>
@@ -29,9 +30,7 @@ export function WeeklyFinishers({ weeks }: { weeks: LearningWeek[] }) {
     (week, index) =>
       [
         index === weeks.length - 1 ? lastWeek : t("Week of {day}", { day: toDay(week.startsOn) }),
-        t("{people, plural, =0 {# people} one {# person} other {# people}}", {
-          people: week.people,
-        }),
+        t("{count, plural, one {# lesson} other {# lessons}}", { count: week.finished }),
       ] as const,
   );
 
@@ -40,15 +39,17 @@ export function WeeklyFinishers({ weeks }: { weeks: LearningWeek[] }) {
       <div className="flex flex-col gap-1">
         <BigQuantity className="text-2xl">{format.number(current)}</BigQuantity>
         <h2 className="text-muted-foreground text-sm">
-          {t(
-            "{people, plural, =0 {people finished a lesson in the last 7 days} one {person finished a lesson in the last 7 days} other {people finished a lesson in the last 7 days}}",
-            { people: current },
-          )}
+          <LearnLink className="soft-link hit-area relative" href="/dashboard/lessons">
+            {t(
+              "{count, plural, one {lesson finished in the last 7 days} other {lessons finished in the last 7 days}}",
+              { count: current },
+            )}
+          </LearnLink>
         </h2>
       </div>
       <ChartInspector defaultIndex={weeks.length - 1} details={details}>
         <ChartInspectorPoints
-          aria-label={t("People who finished a lesson, by week")}
+          aria-label={t("Lessons finished, by week")}
           className="flex h-24 items-end gap-2 sm:h-32 sm:gap-4"
         >
           {weeks.map((week, index) => (
@@ -64,7 +65,7 @@ export function WeeklyFinishers({ weeks }: { weeks: LearningWeek[] }) {
                     ? "bg-success"
                     : "bg-muted group-data-active/week:bg-surface-3",
                 )}
-                style={{ height: `${Math.max(EMPTY_PERCENT, (week.people / most) * 100)}%` }}
+                style={{ height: `${Math.max(EMPTY_PERCENT, (week.finished / most) * 100)}%` }}
               />
             </ChartInspectorPoint>
           ))}

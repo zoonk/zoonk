@@ -14,8 +14,8 @@ Use the tools of the MCP server at `https://api.zoonk.com/mcp`. When they're the
 ## Answer a question
 
 1. `get_company` first: it says which company you're in and what the person may do.
-2. "What did people ask for?" is `list_problems` with `days`, then `get_problem` for the words people used.
-3. "How are we doing?" is `get_numbers`.
+2. "What did people ask for?" is `list_problems`: what visitors typed is under `fromCustomer`, and `answered: false` leaves the ones that still need a lesson.
+3. "How are we doing?" is `get_numbers`, where `screens` shows where people leave a lesson.
 
 ## Change something
 
