@@ -142,7 +142,7 @@ private struct BrandPage: View {
               } icon: {
                 Image(systemName: "magnifyingglass")
               }
-            }.labelStyle(.iconOnly).buttonStyle(.outline)
+            }.labelStyle(.iconOnly).buttonStyle(.outline).controlSize(.large)
           }
           HorizontalScroll {
             HStack(spacing: 8) {
