@@ -680,7 +680,7 @@ describe(writeLanguageLessonDraft, () => {
       [savedRent.id]: "yatin",
     });
 
-    expect(sentence.romanization).toBe(`Yachin wa ikura desu ka ${key}`);
+    expect(sentence.romanization).toBe(`yachin wa ikura desu ka ${key}`);
 
     const next = await libraryLessonFixture({ language: "pt", targetLanguage: "ja" });
 

@@ -16,6 +16,8 @@ type KnownReading = { readingKey: string; romanization: string | null; word: str
 export type LanguageLessonInputs = {
   /** The words the chapter's earlier lessons taught, as they read there. */
   knownReadings?: KnownReading[];
+  /** How the band's earlier chapters spell their words in letters. */
+  knownSpellings?: Pick<KnownReading, "romanization" | "word">[];
   learnerLanguage: string;
   skillId: string | null;
   targetLanguage: string;
@@ -169,7 +171,7 @@ async function findChapterForms({
 }
 
 /** The words the band's earlier chapters taught, which this learner's own path may have skipped. */
-async function findBandWords(placement: Placement): Promise<string[]> {
+async function findBandWords(placement: Placement) {
   const chapter = placement?.chapter;
 
   if (!chapter) {
@@ -192,13 +194,13 @@ async function findBandWords(placement: Placement): Promise<string[]> {
         },
       },
     },
-    with: { word: { columns: { word: true } } },
+    with: { word: { columns: { romanization: true, word: true } } },
   });
 
-  return [...new Set(words.map((row) => row.word.word))];
+  return words.map((row) => row.word);
 }
 
-/** Whether the lesson's chapter opens a beginner course, and its number among the first five lessons. */
+/** Where the lesson's chapter sits in a beginner course, and its number among the first five lessons. */
 async function findOpening(
   placement: Placement,
 ): Promise<{ earlyChapter: boolean; firstLesson: number | null }> {
@@ -245,7 +247,7 @@ async function toInputs(
   const unit = lesson.homeChapter;
   const placement = await findPlacement(lesson);
 
-  const [{ knownReadings, ...forms }, knownWords, opening] = await Promise.all([
+  const [{ knownReadings, ...forms }, bandWords, opening] = await Promise.all([
     findChapterForms({ lesson, placement }),
     findBandWords(placement),
     findOpening(placement),
@@ -258,6 +260,7 @@ async function toInputs(
     lessonLevels.length > 0
       ? lessonLevels
       : (unit?.goalSkills ?? []).flatMap(({ skill }) => skill.cefrLevel ?? []);
+    knownSpellings: bandWords,
 
   return {
     knownReadings,
@@ -268,7 +271,7 @@ async function toInputs(
       ...forms,
       ...opening,
       chapterWords: [...new Set(knownReadings.map((row) => row.word))],
-      knownWords,
+      knownWords: [...new Set(bandWords.map(({ word }) => word))],
       learnerLanguage: lesson.language,
       lessonCanDo: lesson.canDo,
       lessonDescription: lesson.description,
