@@ -99,7 +99,7 @@ struct LearnStageView<Cover: View>: View {
       if let road {
         StageRoad(
           road: road.drawing(
-            buddy: buddy, title: view.goal.displayName, days: days, progress: view.progress?.value1),
+            buddy: buddy, title: view.goal.displayName, days: days, progress: view.progress),
           selected: selection?.number
         ) { place in
           switch place {

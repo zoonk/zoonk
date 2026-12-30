@@ -255,8 +255,8 @@ extension View {
   }
 
   /// For a page laid out across the whole room, such as Learn under its road.
-  func fillsPageRoom() -> some View {
-    environment(\.pageColumnFillsRoom, true)
+  func fillsPageRoom(_ fills: Bool = true) -> some View {
+    environment(\.pageColumnFillsRoom, fills)
   }
 
   /// As wide as the page's column, for what lines up with a page from outside a list, such as the

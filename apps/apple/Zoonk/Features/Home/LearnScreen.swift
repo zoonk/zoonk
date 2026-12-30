@@ -13,6 +13,16 @@ struct LearnScreen: View {
       .pageGoalSwitch()
       .hostsRevealStart()
       .barTitleAfterHero(String(localized: title))
+      .fillsPageRoom(fillsRoom)
+  }
+
+  /// While it loads too, so the title over it starts on the edge the road will.
+  private var fillsRoom: Bool {
+    if case .signedOut = session.state { return false }
+    switch store.learn.state {
+    case .idle, .loading, .loaded(.goal): return true
+    default: return false
+    }
   }
 
   /// A visitor's Learn is the app's front door, titled as main's `/start` is.
