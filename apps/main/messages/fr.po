@@ -546,6 +546,7 @@ msgid "This address can’t be used. Try another."
 msgstr "Cette adresse ne peut pas être utilisée. Essaie-en une autre."
 
 #: src/app/[lang]/(app)/(learn)/page/domain/own-domain-client.tsx
+#: src/app/[lang]/approve/[requestId]/action-words.tsx
 msgctxt "wQ6R2U"
 msgid "Another page already uses this address."
 msgstr "Une autre page utilise déjà cette adresse."
@@ -1712,6 +1713,11 @@ msgstr "Impossible d’envoyer un code. Réessaie."
 msgctxt "approve.4TJvmu"
 msgid "Wait a minute, then try again."
 msgstr "Attends une minute, puis réessaie."
+
+#: src/app/[lang]/approve/_components/approval-flow.tsx
+msgctxt "approve.wQ6R2U"
+msgid "Another page already uses this address."
+msgstr "Une autre page utilise déjà cette adresse."
 
 #: src/app/[lang]/approve/_components/approval-flow.tsx
 #: src/app/[lang]/approve/changes/[batchId]/make-media.tsx

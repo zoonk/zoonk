@@ -66,7 +66,6 @@ export const relations = defineRelations(tables, (r) => ({
     user: r.one.users({ alias: "blocker", from: r.blocks.userId, optional: false, to: r.users.id }),
   },
   brandAttachments: {
-    mediaAsset: r.one.mediaAssets({ from: r.brandAttachments.mediaAssetId, to: r.mediaAssets.id }),
     organization: r.one.organizations({
       from: r.brandAttachments.organizationId,
       optional: false,

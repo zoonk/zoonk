@@ -18,7 +18,7 @@ import { keepProductClaims } from "./brand-page-claims";
 import { decideBrandPage } from "./brand-page-policy";
 import { sourceKey } from "./generation";
 import { type BrandSite, readBrandSite } from "./read-brand-site";
-import { saveProducts } from "./save-products";
+import { saveProducts, toIdsByName } from "./save-products";
 import { startPages } from "./start-pages";
 
 /**
@@ -164,11 +164,11 @@ async function writeLines(
   ];
 
   const offered = await tx.query.products.findMany({
-    columns: { id: true, normalizedName: true },
+    columns: { aliases: true, id: true, normalizedName: true },
     where: { archivedAt: { isNull: true }, organizationId },
   });
 
-  const idOf = new Map(offered.map(({ id, normalizedName }) => [normalizedName, id]));
+  const idOf = toIdsByName(offered);
 
   const lines = pages.flatMap(({ language }) =>
     products.flatMap(({ lines: found, name }) => {

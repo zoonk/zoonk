@@ -1,58 +1,43 @@
+import { readyOrMissing } from "@/lib/dashboard-answer";
 import { toCompany } from "@/lib/site";
+import { listTeamProducts } from "@zoonk/core/brands/products/team-products";
 import { DASHBOARD_PATHS } from "@zoonk/core/brands/sites/dashboard-paths";
 import { type LiveSite, getSitePage } from "@zoonk/core/brands/sites/get-site";
-import { listSiteProducts } from "@zoonk/core/brands/sites/site-content";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
-import {
-  ListGroup,
-  ListRowContent,
-  ListRowDescription,
-  ListRowLeading,
-  ListRowLink,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
-import { PageSection, PageSectionTitle } from "@zoonk/learn/_components/page";
+import { PageSection, PageSectionHeader, PageSectionTitle } from "@zoonk/learn/_components/page";
 import { Link } from "@zoonk/learner-web/i18n/navigation";
 import { buttonVariants } from "@zoonk/ui/components/button";
-import { CompanyMark, ProductMark } from "@zoonk/ui/components/company-mark";
+import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { CompanyCard } from "@zoonk/ui/patterns/company-page/company-card";
 import { type SupportedLocale } from "@zoonk/utils/locale";
 import { PencilIcon } from "lucide-react";
 import { getExtracted } from "next-intl/server";
 import { Arrives } from "../arrives";
+import { AddProduct } from "../dashboard/products/add-product";
+import { ProductRows } from "../dashboard/products/product-rows";
 import { SetupScreen } from "./setup-screen";
 
-/** What it sells, by the picture its website shows each with. */
-async function Products({
-  language,
-  products,
-}: {
-  language: SupportedLocale;
-  products: Awaited<ReturnType<typeof listSiteProducts>>;
-}) {
-  const t = await getExtracted();
+/** What it sells, by the picture its website shows each with. Each opens where it's changed. */
+async function Products({ language }: { language: SupportedLocale }) {
+  const [t, page] = await Promise.all([
+    getExtracted(),
+    listTeamProducts({ language }).then(readyOrMissing),
+  ]);
+
+  const { names, pageId, products } = page;
 
   return (
     <PageSection>
-      <PageSectionTitle>
-        {t({
-          description: "Title over the names of a company's products and services.",
-          message: "What you sell",
-        })}
-      </PageSectionTitle>
-      <ListGroup>
-        {products.map(({ id, imageUrl, line, name }) => (
-          <ListRowLink href={`/dashboard/products/${id}`} key={id}>
-            <ListRowLeading>
-              <ProductMark className="size-14" image={imageUrl} name={name} />
-            </ListRowLeading>
-            <ListRowContent>
-              <ListRowTitle className="wrap-anywhere">{name}</ListRowTitle>
-              {line && <ListRowDescription lang={language}>{line}</ListRowDescription>}
-            </ListRowContent>
-          </ListRowLink>
-        ))}
-      </ListGroup>
+      <PageSectionHeader>
+        <PageSectionTitle>
+          {t({
+            description: "Title over the names of a company's products and services.",
+            message: "What you sell",
+          })}
+        </PageSectionTitle>
+        <AddProduct language={language} names={names} />
+      </PageSectionHeader>
+      {products.length > 0 && <ProductRows language={language} pageId={pageId} saved={products} />}
     </PageSection>
   );
 }
@@ -69,12 +54,9 @@ export async function FirstLesson({
   language: SupportedLocale;
   site: LiveSite;
 }) {
-  const place = { language, organizationId: site.organizationId };
-
-  const [t, page, products] = await Promise.all([
+  const [t, page] = await Promise.all([
     getExtracted(),
-    getSitePage(place),
-    listSiteProducts(place),
+    getSitePage({ language, organizationId: site.organizationId }),
   ]);
 
   return (
@@ -125,7 +107,7 @@ export async function FirstLesson({
           )}
         </CompanyCard>
 
-        {products.length > 0 && <Products language={language} products={products} />}
+        <Products language={language} />
       </Arrives>
     </SetupScreen>
   );

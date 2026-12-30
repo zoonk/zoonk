@@ -4,23 +4,31 @@ import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { cacheTag } from "next/cache";
 import { z } from "zod";
 import { brandTeamTag } from "../../cache/tags";
-import { addDomain, describeDomain, domainNameSchema, takeDomainDown } from "../../domains/connect";
+import { addDomain, describeDomain, takeDomainDown } from "../../domains/connect";
 import { finishDomain, refreshDomain } from "../../domains/lifecycle";
 import { getBrandActor } from "../_utils/brand-actor";
-import { defineBrandAction } from "../approvals/define-brand-action";
+import { type BrandActionProblem, defineBrandAction } from "../approvals/define-brand-action";
 import { withTeamLocked } from "../team/lock-team";
+
+/** Any other answer means the page shows something older than what's there. */
+const PROBLEMS: Partial<Record<Awaited<ReturnType<typeof addDomain>>, BrandActionProblem>> = {
+  invalid: "addressRefused",
+  taken: "domainTaken",
+};
 
 const gone = { problem: "gone", status: "refused" } as const;
 
 export const connectDomain = defineBrandAction({
-  input: z.strictObject({ hostname: domainNameSchema }),
+  input: z.strictObject({ hostname: z.string() }),
   role: "owner",
   async run({ organizationId }, { hostname }) {
     const added = await withTeamLocked(organizationId, (tx) =>
       addDomain(tx, { hostname, owner: { organizationId } }),
     );
 
-    return added === "added" ? { status: "done" } : gone;
+    return added === "added"
+      ? { status: "done" }
+      : { problem: PROBLEMS[added] ?? "gone", status: "refused" };
   },
 });
 

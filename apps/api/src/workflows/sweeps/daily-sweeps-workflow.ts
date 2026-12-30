@@ -54,6 +54,7 @@ import { startOwedExamWords } from "./exam-wording-sweep-workflow";
 import {
   checkLevelTestAnswersStep,
   countOpenReviewFlagsStep,
+  deleteExpiredAttachmentsStep,
   deleteRetiredStepsStep,
   failAbandonedCallsStep,
   listDueFreshnessTargetsStep,
@@ -238,6 +239,7 @@ function sweep() {
   return settleEach({
     abandonedAiCalls: failAbandonedCallsStep(),
     access: purgeExpiredAuthRecordsStep(),
+    brandAttachments: deleteExpiredAttachmentsStep(),
     brandDocumentChecks: checkOwedDocuments(),
     brandDocuments: readDueDocuments(),
     brandHandovers: sweepHandoversStep(),

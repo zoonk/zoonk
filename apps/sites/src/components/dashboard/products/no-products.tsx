@@ -1,18 +1,17 @@
-import { LearnLink } from "@zoonk/learn/learn-link";
-import { buttonVariants } from "@zoonk/ui/components/button";
 import {
   Empty,
   EmptyContent,
-  EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
 } from "@zoonk/ui/components/empty";
 import { PackageIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { AddProduct } from "./add-product";
 
-/** A company's products come from its website. */
-export function NoProducts() {
+export function NoProducts(
+  adds: Pick<React.ComponentProps<typeof AddProduct>, "language" | "names">,
+) {
   const t = useExtracted();
 
   return (
@@ -24,12 +23,9 @@ export function NoProducts() {
         <EmptyTitle>
           <h2>{t("No products yet")}</h2>
         </EmptyTitle>
-        <EmptyDescription>{t("We find them on your website.")}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <LearnLink className={buttonVariants()} href="/dashboard/sources/new">
-          {t("Add a website")}
-        </LearnLink>
+        <AddProduct variant="default" {...adds} />
       </EmptyContent>
     </Empty>
   );

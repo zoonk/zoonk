@@ -10,6 +10,7 @@ import { toRegistrableDomain } from "../../library/products/registrable-domain";
 import { isSamePage } from "../../library/products/site-addresses";
 import { decodePage } from "../../library/sources/decode-page";
 import { fetchDocument } from "../../library/sources/fetch-document";
+import { listChanged } from "../academy/team-courses";
 import { sitePageTags } from "../sites/get-site";
 import { PRODUCT_ORDER } from "./product-order";
 
@@ -113,11 +114,19 @@ export async function findProductPictures(organizationId: string): Promise<void>
     },
   });
 
-  if (!company || company.products.length === 0) {
+  if (!company) {
     return;
   }
 
-  const { domain, products, website } = company;
+  const { domain, website } = company;
+  // One the team took its picture off stays without it.
+  const changed = await listChanged(db, organizationId);
+  const products = company.products.filter(({ id }) => !changed.includes(id));
+
+  if (products.length === 0) {
+    return;
+  }
+
   const pictures = await listPictures({ products, website: website ?? `https://${domain}/` });
 
   await Promise.all(

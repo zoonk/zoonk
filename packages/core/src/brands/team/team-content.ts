@@ -199,6 +199,11 @@ export async function moveTeamContent(
     .set(data)
     .where(eq(tables.contentFixes.organizationId, from));
 
+  await tx
+    .update(tables.brandAttachments)
+    .set(data)
+    .where(eq(tables.brandAttachments.organizationId, from));
+
   if (!hides) {
     await endForAbsent(tx, { organizationId: to, userIds });
   }
@@ -241,6 +246,11 @@ export async function deleteTeamContent(
     .delete(tables.contentFixes)
     .where(eq(tables.contentFixes.organizationId, organizationId));
 
+  const attachments = await tx
+    .delete(tables.brandAttachments)
+    .where(eq(tables.brandAttachments.organizationId, organizationId))
+    .returning();
+
   await tx.delete(tables.items).where(matching.items(questionsOf(organizationId)));
   await tx.delete(tables.lessons).where(matching.lessons(own));
   await tx.delete(tables.chapters).where(matching.chapters(own));
@@ -255,7 +265,10 @@ export async function deleteTeamContent(
   await tx.delete(tables.sources).where(matching.sources(own));
 
   return {
-    files: documents.flatMap(({ replacementUrl, url }) => [url ?? [], replacementUrl ?? []].flat()),
+    files: [
+      ...documents.flatMap(({ replacementUrl, url }) => [url ?? [], replacementUrl ?? []].flat()),
+      ...attachments.flatMap(({ clipUrl, url }) => [url, clipUrl ?? []].flat()),
+    ],
     tags,
   };
 }

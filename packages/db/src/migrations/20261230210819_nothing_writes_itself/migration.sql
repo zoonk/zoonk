@@ -43,6 +43,12 @@ FROM (
           'before', CASE WHEN jsonb_typeof(field->'before') = 'object' THEN (field->'before') - 'about' ELSE field->'before' END
         ) ORDER BY field_place)
         FROM jsonb_array_elements(change->'fields') WITH ORDINALITY AS said (field, field_place)
+      ))
+      WHEN change->>'model' = 'Product' AND jsonb_typeof(change->'row'->'words') = 'object'
+        AND change->'row'->'words' <> '{}'
+      THEN jsonb_set(change, '{row,words}', (
+        SELECT jsonb_object_agg(language, words - 'about')
+        FROM jsonb_each(change->'row'->'words') AS said (language, words)
       )) ELSE change END
       ORDER BY place
     ) FILTER (WHERE change->>'model' <> 'ProductUse' AND change->>'op' <> 'setUses'),
@@ -52,6 +58,7 @@ FROM (
     jsonb_array_elements(old."changes") WITH ORDINALITY AS listed (change, place)
   WHERE old."changes" @> '[{"model": "ProductUse"}]' OR old."changes" @> '[{"op": "setUses"}]'
     OR old."changes" @> '[{"model": "ProductWord"}]'
+    OR old."changes" @> '[{"model": "Product", "op": "create"}]'
   GROUP BY old."id"
 ) kept
 WHERE fix."id" = kept."id";

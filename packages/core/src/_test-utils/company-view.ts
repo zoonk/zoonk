@@ -71,7 +71,7 @@ export async function readCompanyView({ organizationId }: Pick<CompanyWorld, "or
         },
       }),
       db.query.products.findMany({
-        columns: { description: true, name: true },
+        columns: { description: true, imageUrl: true, name: true },
         orderBy: PRODUCT_ORDER,
         where: { archivedAt: { isNull: true }, organizationId },
         with: { words: { columns: { language: true, line: true } } },

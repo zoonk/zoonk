@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type GetBlobResult, type PutBlobResult, get, head, put } from "@vercel/blob";
+import { type GetBlobResult, type PutBlobResult, del, get, head, put } from "@vercel/blob";
 import { vi } from "vitest";
 
 export function storedAt({ pathname, url }: { pathname: string; url: string }): PutBlobResult {
@@ -103,4 +103,12 @@ export function keepPrivateBlobsInMemory(
     const blob = blobs.get(pathname);
     return blob ? toGetResult({ ...blob, pathname }) : null;
   });
+
+  vi.mocked(del).mockImplementation(async (pathnames) => {
+    for (const pathname of [pathnames].flat()) {
+      blobs.delete(pathname);
+    }
+  });
+
+  return blobs;
 }

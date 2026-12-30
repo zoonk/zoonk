@@ -4,6 +4,7 @@ import { UsageKind as StoredUsageKind } from "./enums";
 export type {
   AnswerExplanation,
   Attempt,
+  BrandAttachment,
   BrandDocument,
   BrandHold,
   BrandLookup,
