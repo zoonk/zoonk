@@ -385,10 +385,7 @@ private struct LearnSetupWait: View {
                 // main-action-in-page -- The next lesson starts from under its picture.
                 .buttonStyle(.mainAction).keyboardShortcut(.defaultAction)
               } else if let limit {
-                LimitLogIn(limit: limit)
-                LimitWayOn(limit: limit)
-                  // main-action-in-page -- The next lesson's way on sits under its picture.
-                  .buttonStyle(.mainAction).keyboardShortcut(.defaultAction)
+                HeldCoverActions(limit: limit)
               }
             }
           }
