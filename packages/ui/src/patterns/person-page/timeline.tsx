@@ -7,7 +7,6 @@ type Kind = "school" | "work";
 /** Past a person's photo (`PERSON_MARK_CLASS`), where every word beside and under it starts. */
 export const PERSON_WORDS_CLASS = "sm:ps-29";
 
-/** Jobs, or schools, and what adds one more. */
 function Part({ add, roles }: { add?: React.ReactNode; roles: React.ReactNode[] }) {
   return (
     <div className="flex flex-col gap-6">
@@ -45,7 +44,7 @@ export function Timeline<Place extends { kind: Kind }, Role>({
   const [work, schools] = [draw("work"), draw("school")];
 
   return (
-    <div className={cn("flex flex-col gap-10 sm:gap-12", className)}>
+    <div className={cn("flex flex-col gap-10", className)}>
       {(work.length > 0 || add) && (
         <Part
           add={
@@ -78,7 +77,7 @@ export type PersonBrand = {
 
 /** On the link `renderPlace` draws. */
 export const PLACE_LINK_CLASS =
-  "group/place hit-area focus-visible:ring-ring/50 relative min-w-0 rounded-sm outline-none focus-visible:ring-[3px]";
+  "group hit-area focus-visible:ring-ring/50 relative min-w-0 rounded-sm outline-none focus-visible:ring-[3px]";
 
 /** Where it was: a linked company's own mark, or the first letter of its name, as tall as the line. */
 function PlaceName({ brand, name }: { brand: PersonBrand | null; name: string }) {
@@ -91,10 +90,7 @@ function PlaceName({ brand, name }: { brand: PersonBrand | null; name: string })
         logo={brand?.logo}
         name={name}
       />
-      <span
-        className="min-w-0 wrap-break-word group-hover/place:underline"
-        data-slot="timeline-place"
-      >
+      <span className="min-w-0 wrap-break-word group-hover:underline" data-slot="timeline-place">
         {name}
       </span>
     </span>
@@ -176,7 +172,7 @@ export function TimelineRole({
             </span>
             {years && (
               <span
-                className="ms-auto whitespace-nowrap tabular-nums sm:absolute sm:inset-s-0 sm:top-0 sm:leading-5.75"
+                className="ms-auto whitespace-nowrap tabular-nums sm:absolute sm:inset-s-0 sm:top-0 sm:leading-6"
                 data-slot="timeline-years"
               >
                 {years}

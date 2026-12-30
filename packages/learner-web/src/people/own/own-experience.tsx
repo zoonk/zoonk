@@ -16,9 +16,9 @@ import { type EditedRole } from "./role-sheet";
 
 type Place = OwnPage["experience"][number];
 
-/** Over the whole job, its years included, with its fill behind the words (craft E7). */
+/** The whole job's press and its fill, behind words that let a press through (craft E7). */
 const OPEN_JOB_CLASS = cn(
-  "after:-inset-x-bleed text-left outline-none after:absolute after:-inset-y-2 after:z-1",
+  "pointer-events-auto text-left outline-none",
   "before:-inset-x-bleed before:absolute before:-inset-y-2 before:-z-10 before:rounded-lg before:transition-colors",
   "hover:before:bg-muted/70 active:before:bg-muted focus-visible:before:ring-ring/50 focus-visible:before:ring-[3px] focus-visible:before:ring-inset",
 );
@@ -41,7 +41,7 @@ function OwnRole({
 
   return (
     <TimelineRole
-      className={cn("transition-opacity", !role.isShown && "opacity-50")}
+      className={cn("pointer-events-none transition-opacity", !role.isShown && "opacity-50")}
       end={<RowChevron />}
       place={place}
       renderTitle={(title) => (

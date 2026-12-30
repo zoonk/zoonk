@@ -10,7 +10,7 @@ export function RolePictures({ home, projects }: { home: string; projects: reado
         {projects.map(({ id, imageUrl, title }) => (
           <PersonLink
             aria-label={title}
-            className="press focus-visible:ring-ring/50 relative z-10 rounded-lg outline-none [--press-scale:0.98] focus-visible:ring-[3px]"
+            className="press focus-visible:ring-ring/50 pointer-events-auto rounded-lg outline-none [--press-scale:0.98] focus-visible:ring-[3px]"
             href={`${home}/projects/${id}`}
             key={id}
           >

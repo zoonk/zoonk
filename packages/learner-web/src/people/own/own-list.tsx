@@ -10,7 +10,6 @@ import { Button } from "@zoonk/ui/components/button";
 import { PlusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** Adds one more, or the first. */
 export function AddButton(
   props: Omit<React.ComponentProps<typeof Button>, "className" | "icon" | "variant">,
 ) {
