@@ -8,6 +8,7 @@ import {
 } from "@zoonk/learn/lessons/lessons-screen";
 import { useSearchParams } from "next/navigation";
 import { getLessonAgainHref } from "../lib/lessons/lesson-origin";
+import { MENU_URLS } from "../lib/menu-urls";
 import { saveLessonIn } from "../lib/saved-lessons/save-lesson";
 import { type LessonPage, useCompletedLessons } from "./use-completed-lessons";
 
@@ -15,7 +16,7 @@ const PAGE = "/lessons";
 const SAVED = "/lessons?tab=saved";
 
 const HREFS: LessonsHrefs = {
-  back: "/learn",
+  back: MENU_URLS.practice,
   completed: {
     group: (group) => (group ? `${PAGE}?${new URLSearchParams({ group })}` : PAGE),
     lesson: (lessonId) => getLessonAgainHref({ lessonId, origin: PAGE }),

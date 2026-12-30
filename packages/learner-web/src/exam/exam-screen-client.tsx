@@ -7,7 +7,7 @@ import { MockEntryButton, getMockEntryTarget } from "@zoonk/learn/mock/mock-entr
 import { getLocalTimeZone } from "@zoonk/utils/time-zone";
 import { useSearchParams } from "next/navigation";
 import { callHref } from "../lib/language/call-href";
-import { MOCK_ENTRY_HREFS } from "../lib/mocks/mock-entry-hrefs";
+import { EXAM_MOCK_HREFS } from "../lib/mocks/mock-entry-hrefs";
 import { changePlanAction } from "../plan/plan-actions";
 import { reportExamResultAction } from "./exam-actions";
 
@@ -36,7 +36,8 @@ export function ExamScreenClient({
     back: "/plan",
     callTask: (task) => callHref({ from: "exam", source: { goalId, kind: "examSpeaking", task } }),
     examTask: (conversationId) => `/conversation/${conversationId}?from=exam`,
-    mock: (blockId) => `/mock/${blockId}`,
+    mock: EXAM_MOCK_HREFS.mock,
+    newMock: EXAM_MOCK_HREFS.choose,
     speakingMock: callHref({ from: "exam", source: { goalId, kind: "speakingMock" } }),
     subject: (key) => `/plan/${encodeURIComponent(key)}?from=exam`,
   };
@@ -44,8 +45,8 @@ export function ExamScreenClient({
   const runningId = exam.runningMocks[0]?.id ?? null;
 
   const mockAction =
-    mocks && getMockEntryTarget({ hrefs: MOCK_ENTRY_HREFS, runningId, view: mocks }) ? (
-      <MockEntryButton hrefs={MOCK_ENTRY_HREFS} runningId={runningId} view={mocks} />
+    mocks && getMockEntryTarget({ hrefs: EXAM_MOCK_HREFS, runningId, view: mocks }) ? (
+      <MockEntryButton hrefs={EXAM_MOCK_HREFS} runningId={runningId} view={mocks} />
     ) : null;
 
   return (

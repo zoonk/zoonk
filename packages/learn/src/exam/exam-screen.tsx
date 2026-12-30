@@ -76,7 +76,7 @@ function ExamMoment() {
 
 function MocksRow({ entry }: { entry: boolean }) {
   const t = useExtracted();
-  const { exam } = useExamScreen();
+  const { exam, hrefs } = useExamScreen();
 
   if (!hasMockColumns(exam) && !entry) {
     return null;
@@ -106,7 +106,7 @@ function MocksRow({ entry }: { entry: boolean }) {
         {entry && (
           <LearnLink
             className={cn(buttonVariants({ size: "sm", variant: "outline" }), "self-start")}
-            href="/mock/new"
+            href={hrefs.newMock}
           >
             {t({
               description: "Opens the mock exam chooser, from the exam page.",

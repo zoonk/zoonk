@@ -7,6 +7,7 @@ import { type SpeakingPaperView } from "@zoonk/core/language/exam-speaking/speak
 import { SpeakingPracticeScreen } from "@zoonk/learn/language/exam-speaking/speaking-practice-screen";
 import { useSearchParams } from "next/navigation";
 import { callHref } from "../lib/language/call-href";
+import { MENU_URLS } from "../lib/menu-urls";
 import { loadCalls } from "./load-calls";
 
 export function SpeakingClient({
@@ -22,7 +23,7 @@ export function SpeakingClient({
 
   return (
     <SpeakingPracticeScreen
-      backHref="/learn"
+      backHref={MENU_URLS.practice}
       calls={calls}
       history={history}
       more={(cursor) => loadCalls({ cursor, goalId: calls.goalId })}

@@ -1,5 +1,4 @@
 import { getMockOptions } from "@zoonk/core/exams/mocks/get-mock-options";
-import { LearnPageBar } from "@zoonk/learn/shell/learn-bar";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { lang } from "next/root-params";
@@ -7,23 +6,12 @@ import { Suspense } from "react";
 import { DetailSkeleton } from "../components/learn/detail-skeleton";
 import { LearnNoGoal } from "../frame/learn-no-goal";
 import { redirect } from "../i18n/navigation";
+import { MockChooserBar } from "./mock-chooser-bar";
 import { MockChooserClient } from "./mock-chooser-client";
 
 export async function getMockChooserMetadata(): Promise<Metadata> {
   const t = await getExtracted();
   return { robots: { follow: false, index: false }, title: t("Mock exams") };
-}
-
-async function ChooserBar() {
-  const t = await getExtracted();
-
-  return (
-    <LearnPageBar
-      back={{ href: "/exam", label: t("Your exam") }}
-      listed="learner"
-      title={t("Mock exams")}
-    />
-  );
 }
 
 async function MockChooserContent() {
@@ -35,7 +23,7 @@ async function MockChooserContent() {
 
     return (
       <LearnNoGoal
-        bar={<ChooserBar />}
+        bar={<MockChooserBar />}
         description={t("Mock exam, timed like the real one")}
         next="/mock/new"
         title={t("Take a mock exam")}
@@ -59,12 +47,12 @@ async function MockChooserContent() {
     redirect({ href: "/exam", locale });
   }
 
-  return <MockChooserClient bar={<ChooserBar />} goalId={view.goalId} view={view} />;
+  return <MockChooserClient bar={<MockChooserBar />} goalId={view.goalId} view={view} />;
 }
 
 async function MockChooserSkeleton() {
   const t = await getExtracted();
-  return <DetailSkeleton bar={<ChooserBar />} bottomBar title={t("Mock exams")} />;
+  return <DetailSkeleton bar={<MockChooserBar />} bottomBar title={t("Mock exams")} />;
 }
 
 export function MockChooserPage() {
