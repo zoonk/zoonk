@@ -281,7 +281,13 @@ internal fun BackToStage(
     OutlinedButton(onClick = {
         actions.navigate(AppRoute.Learn)
     }, Modifier.padding(top = 24.dp), leadingIcon = { ButtonIcon(R.drawable.ic_chevron_left) }) {
-        Text(if (number != null) stringResource(R.string.learn_back_to_stage, number) else stringResource(R.string.learn_back_to_learn))
+        Text(
+            if (number != null) {
+                stringResource(R.string.learn_back_to_stage, number)
+            } else {
+                stringResource(R.string.learn_back_to_page, stringResource(R.string.navigation_learn))
+            },
+        )
     }
 }
 
