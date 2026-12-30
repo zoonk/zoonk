@@ -1,4 +1,5 @@
 import { type PathItem, isCloser } from "../../../plans/path/path-item";
+import { CLOSER_STATES } from "../../../plans/path/path-stages";
 import { type ChapterView } from "../chapter-contract";
 
 type PathRow = Pick<PathItem, "chapterId" | "kind" | "lessonId" | "status">;
@@ -24,13 +25,6 @@ export function orderByPlan<Lesson extends { id: string }>({
 
   return lessons.toSorted((one, other) => rank(one) - rank(other));
 }
-
-const CLOSER_STATES: Record<PathRow["status"], ChapterCloser["state"]> = {
-  done: "done",
-  skipped: "skipped",
-  testedOut: "done",
-  todo: "todo",
-};
 
 function toCloser({ item, lessonId }: { item: PathRow; lessonId: string }): ChapterCloser {
   return {

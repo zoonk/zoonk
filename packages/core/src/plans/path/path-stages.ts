@@ -35,12 +35,13 @@ export function isPathFinished(items: readonly Pick<PathItem, "kind" | "status">
   return items.some((item) => isPathLesson(item)) && !findNextItem(items);
 }
 
-const CLOSER_STATES: Record<PlanItemStatus, PathCloser["state"]> = {
+/** One a test made needless counts as done. */
+export const CLOSER_STATES = {
   done: "done",
   skipped: "skipped",
   testedOut: "done",
   todo: "todo",
-};
+} as const satisfies Record<PlanItemStatus, PathCloser["state"]>;
 
 const CLOSER_VIEWS: Record<CloserKind, PathCloser["kind"]> = {
   boss: "trickster",

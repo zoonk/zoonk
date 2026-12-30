@@ -4,7 +4,7 @@ import { type LessonCover, loadLessonCovers } from "../../library/lessons/lesson
 import { chapterKey } from "../path/chapter-turns";
 import { type LessonSubject, subjectsBySkill } from "../path/lesson-subject";
 import { type PathItem, isCloser } from "../path/path-item";
-import { findNextItem, isPathLesson } from "../path/path-stages";
+import { CLOSER_STATES, findNextItem, isPathLesson } from "../path/path-stages";
 import { type PlanGraph } from "../path/plan-state";
 import {
   type NumberedStage,
@@ -25,13 +25,6 @@ const ROAD_STAGES = 20;
 export const STORY_ROAD_STAGES = 9;
 /** Where the learner is on the road. */
 const ROAD_CENTER = 0.4;
-
-const CLOSER_STATES = {
-  done: "done",
-  skipped: "skipped",
-  testedOut: "done",
-  todo: "todo",
-} as const;
 
 /** A closer over lessons a test found known has nothing to ask, so the road leaves it out. */
 function toStageCloser({
