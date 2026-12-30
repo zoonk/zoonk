@@ -23,6 +23,7 @@ const SHOTS: Readonly<Record<string, Shot>> = {
   days: { daysLeft: 12, stages: getStages({ at: 17, total: TOTAL }), total: TOTAL },
   end: { stages: getStages({ at: 10, total: 11 }), total: 11 },
   finished: { stages: getStages({ at: 12, total: 11 }), total: 11 },
+  "finished-seen": { seen: 24, stages: getStages({ at: 29, total: TOTAL }), total: TOTAL },
   first: { stages: getStages({ at: 1, total: TOTAL }), total: TOTAL },
   high: { stages: getStages({ at: 117, total: 260 }), total: 260 },
   last: { stages: getStages({ at: 11.5, total: 11 }), total: 11 },

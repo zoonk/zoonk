@@ -68,10 +68,14 @@ export function getRoadStyle({
   reach: RoadReach;
 }): CSSPropertiesWithVariables {
   const { behind, flag } = reach;
-  const isArrived = buddy?.on === "flag";
+  const isArrived = buddy !== null && buddy.on === "flag";
   const middle = "var(--road-middle)";
   const step = "var(--road-step)";
-  const toFlag = isArrived ? "var(--road-beside)" : `${flag} * ${step}`;
+
+  const toFlag = isArrived
+    ? `(${buddy.offset} * ${step} + var(--road-beside))`
+    : `${flag} * ${step}`;
+
   const untilFlag = flag === null ? middle : `max(${middle}, ${FLAG_AT_END} - ${toFlag})`;
   const fromStart = `${getFirstPlace(places)} + ${behind} * ${step}`;
 

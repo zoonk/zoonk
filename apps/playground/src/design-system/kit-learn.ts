@@ -57,6 +57,7 @@ export const LEARN_KIT_PIECES = [
       { id: "end", label: "The end in reach" },
       { id: "last", label: "The last fight" },
       { id: "finished", label: "Finished" },
+      { id: "finished-seen", label: "Finished, another stage open" },
       { id: "high", label: "High numbers" },
       { id: "buddies", label: "Every buddy" },
       { id: "buddies-finished", label: "Every buddy at the flag" },

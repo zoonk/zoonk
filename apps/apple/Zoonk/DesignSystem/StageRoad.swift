@@ -244,11 +244,13 @@ private struct RoadLayout {
     let starts = marks.first?.id == .stage(1)
     // On a page a plan that fits whole goes from the page's edge to the flag at the other.
     let isWhole = arrival == nil && starts && !road.continues
-    let places = CGFloat(marks.count - (gap == nil ? 1 : 0))
-    let step = isWhole ? max(near, (edge - first) / max(1, places)) : near
+    // The buddy that arrived stands right beside the flag, not a place away.
+    let beside: CGFloat? = arrival == nil && road.current == .flag ? side * 0.75 : nil
+    let places = CGFloat(marks.count - (gap == nil || beside != nil ? 1 : 0))
+    let step = isWhole ? max(near, (edge - first - (beside ?? 0)) / max(1, places)) : near
     self.step = step
     let focus = selectedIndex ?? (arrival?.landed != nil ? from : nil) ?? current ?? 0
-    let space = gap == nil ? 0 : step * progress
+    let space = beside ?? (gap == nil ? 0 : step * progress)
     self.space = space
     let mid =
       arrival == nil && width < 640

@@ -72,6 +72,7 @@ struct LearnGoalView: View {
         }
       }
     }
+    .fillsPageRoom()
     .bottomBar(note: barNote) { EmptyView() }
     .onChange(of: router.pickedStageID) {
       tapTask.leave()

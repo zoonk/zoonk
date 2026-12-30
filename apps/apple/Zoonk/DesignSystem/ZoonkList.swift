@@ -251,6 +251,11 @@ extension View {
   /// For a sheet's root: its pages fill the sheet's width, less its margins, instead of keeping the
   /// page's column inside a sheet wider than it.
   func sheetColumn() -> some View {
+    fillsPageRoom()
+  }
+
+  /// For a page laid out across the whole room, such as Learn under its road.
+  func fillsPageRoom() -> some View {
     environment(\.pageColumnFillsRoom, true)
   }
 

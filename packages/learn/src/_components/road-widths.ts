@@ -17,7 +17,7 @@ const FROM = {
   em68: "hidden @min-[68em]/road:grid",
   em76: "hidden @min-[76em]/road:grid",
   em88: "hidden @min-[88em]/road:grid",
-  em98: "hidden @min-[98em]/road:grid",
+  em96: "hidden @min-[96em]/road:grid",
 } as const;
 
 const ALWAYS = "grid";
@@ -29,11 +29,11 @@ const WIDE = [FROM.em44, FROM.em52, FROM.em60, FROM.em68, FROM.em76, FROM.em88];
 
 const PLACES = {
   center: {
-    ahead: [ALWAYS, FROM.em26, FROM.em33, ...WIDE, FROM.em98],
+    ahead: [ALWAYS, FROM.em26, FROM.em33, ...WIDE, FROM.em96],
     behind: [ALWAYS, ALWAYS, FROM.em26, FROM.em33, ...WIDE],
   },
   fifths: {
-    ahead: [ALWAYS, FROM.em21, FROM.em28, ...WIDE, FROM.em98],
+    ahead: [ALWAYS, FROM.em21, FROM.em28, ...WIDE, FROM.em96],
     behind: [ALWAYS, FROM.em21, FROM.em34, FROM.em40, ...WIDE],
   },
 };
@@ -53,7 +53,7 @@ const FROM_START: Fits = [
   { places: 15, width: FROM.em68 },
   { places: 17, width: FROM.em76 },
   { places: 19, width: FROM.em88 },
-  { places: 21, width: FROM.em98 },
+  { places: 21, width: FROM.em96 },
 ];
 
 /** Counted back from the flag, where the road ends on the frame's edge. */
@@ -66,9 +66,9 @@ const FROM_FLAG: Fits = [
   { places: 13, width: FROM.em52 },
   { places: 15, width: FROM.em60 },
   { places: 17, width: FROM.em68 },
-  { places: 19, width: FROM.em76 },
+  { places: 18, width: FROM.em76 },
   { places: 20, width: FROM.em88 },
-  { places: 22, width: FROM.em98 },
+  { places: 22, width: FROM.em96 },
 ];
 
 function findWidth(fits: Fits, place: number): string | undefined {
@@ -81,7 +81,7 @@ export type RoadCenter = keyof typeof PLACES;
 export type RoadReach = { behind: number | null; flag: number | null };
 
 const WIDE_COUNT_CLASS =
-  "@min-[44em]/road:[--road-ahead:4] @min-[52em]/road:[--road-ahead:5] @min-[60em]/road:[--road-ahead:6] @min-[68em]/road:[--road-ahead:7] @min-[76em]/road:[--road-ahead:8] @min-[76em]/road:[--road-step-most:100cqw] @min-[88em]/road:[--road-ahead:9] @min-[98em]/road:[--road-ahead:10]";
+  "@min-[44em]/road:[--road-ahead:4] @min-[52em]/road:[--road-ahead:5] @min-[60em]/road:[--road-ahead:6] @min-[68em]/road:[--road-ahead:7] @min-[76em]/road:[--road-ahead:8] @min-[76em]/road:[--road-step-most:100cqw] @min-[88em]/road:[--road-ahead:9] @min-[96em]/road:[--road-ahead:10]";
 
 /** `fifths` puts the middle at two fifths of a phone's width; a wide road is centered either way. */
 export const ROAD_CENTER_CLASS = {
@@ -104,7 +104,7 @@ const DOTS_CLASS: Readonly<Record<string, string>> = {
   [FROM.em68]: "flex @min-[68em]/road:hidden",
   [FROM.em76]: "flex @min-[76em]/road:hidden",
   [FROM.em88]: "flex @min-[88em]/road:hidden",
-  [FROM.em98]: "flex @min-[98em]/road:hidden",
+  [FROM.em96]: "flex @min-[96em]/road:hidden",
 };
 
 /** The class that shows a place where there's room for it, or null when no road is that wide. */
