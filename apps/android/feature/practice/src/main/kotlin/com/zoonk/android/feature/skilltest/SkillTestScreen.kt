@@ -482,7 +482,7 @@ private fun TimeUp(
 ) {
     Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         StepTitle(stringResource(if (test.isOver) R.string.skilltest_time_up else R.string.skilltest_everything))
-        if (!test.owesAnswer) {
+        if (test.lost != null || (!test.owesAnswer && !test.openedOver)) {
             Text(
                 stringResource(
                     when (test.lost) {

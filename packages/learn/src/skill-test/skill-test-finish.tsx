@@ -14,9 +14,9 @@ export function SkillTestTimeUp({
   busy,
   exitHref,
   failures,
-  isSaved,
+  isOwed,
   isTimeUp,
-  lost,
+  lastSaved,
   onFinish,
   onRetry,
   view,
@@ -24,12 +24,12 @@ export function SkillTestTimeUp({
   busy: boolean;
   exitHref: string;
   failures: number;
-  /** False until the server has answered for what they sent last. */
-  isSaved: boolean;
+  /** The server hasn't answered yet for what they sent last. */
+  isOwed: boolean;
   /** False when everything was answered in time and only the result is left to open. */
   isTimeUp: boolean;
-  /** What reached the server too late to count. */
-  lost: SentPart | null;
+  /** Whether what they did last counts: the part that came too late, or null when it's not known. */
+  lastSaved: SentPart | "saved" | null;
   onFinish: () => void;
   onRetry: () => void;
   view: SkillTestView;
@@ -62,7 +62,7 @@ export function SkillTestTimeUp({
             <QuestionMainAction
               action="seeResult"
               busy={busy}
-              disabled={!isSaved}
+              disabled={isOwed}
               onPress={onFinish}
             />
           </QuestionActions>
@@ -81,7 +81,7 @@ export function SkillTestTimeUp({
                   message: "That’s everything",
                 })}
           </StepTitle>
-          {isSaved && <StepDetail>{lines[lost ?? "saved"]}</StepDetail>}
+          {lastSaved && <StepDetail>{lines[lastSaved]}</StepDetail>}
         </StepHeader>
       </StepCard>
     </TaskFrame>

@@ -5,7 +5,6 @@ import { deviceStorage, subscribeToDeviceStorage } from "../_utils/device-storag
 import { useOffline } from "../_utils/use-connection";
 
 const SAVE_AFTER_MS = 1500;
-const BEFORE_HYDRATION = Symbol("before hydration");
 
 function draftKey(id: string) {
   return `zoonk-skill-test-text-${id}`;
@@ -15,15 +14,13 @@ function readTextDraft(id: string) {
   return deviceStorage.get(draftKey(id));
 }
 
-/** The words this device has that no save took; undefined before hydration. */
+/** The words this device has that no save took. */
 export function useKeptText(id: string) {
-  const kept = useSyncExternalStore<string | null | typeof BEFORE_HYDRATION>(
+  return useSyncExternalStore(
     subscribeToDeviceStorage,
     () => readTextDraft(id),
-    () => BEFORE_HYDRATION,
+    () => null,
   );
-
-  return kept === BEFORE_HYDRATION ? undefined : kept;
 }
 
 /** What was sent never opens again. */

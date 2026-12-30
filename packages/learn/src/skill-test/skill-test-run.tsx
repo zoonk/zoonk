@@ -2,7 +2,7 @@
 
 import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useState } from "react";
 import { useOnReturn } from "../_utils/use-on-return";
 import { useTimeLeft } from "../_utils/use-time-left";
 import { createOnDemandTaskScreen } from "../shell/on-demand-task-screen";
@@ -64,6 +64,16 @@ function toDeadline({ dueAt, now }: SkillTestView) {
 /** The answer or the words sent last, until the server takes them: nothing is graded without them. */
 type Owed = { isSending: boolean; part: SentPart; send: () => Promise<SkillTestSaved | null> };
 
+/** Refused for good: a text once another was handed in or the time ran out, an answer only then. */
+function isRefused(part: SentPart, saved: SkillTestSaved | null) {
+  if (!saved || saved.isSaved) {
+    return false;
+  }
+
+  const { stage } = saved.view;
+  return stage === "finish" || (part === "text" && stage === "speaking");
+}
+
 function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial: SkillTestView }) {
   const [view, setView] = useState(initial);
   const [deadline, setDeadline] = useState(() => toDeadline(initial));
@@ -73,19 +83,9 @@ function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial
   const [isTimeUp, setIsTimeUp] = useState(false);
   const [finishing, setFinishing] = useState(false);
   const [failures, setFailures] = useState(0);
-  const [sent, setSent] = useState<Owed | null>(null);
+  const [owed, setOwed] = useState<Owed | null>(null);
   const [lost, setLost] = useState<SentPart | null>(null);
-  const kept = useKeptText(initial.id);
-  const opensOver = initial.stage === "finish";
-  /** Opened once the time was up, with words on this device to send first. */
-  const opensWithText = opensOver && Boolean(kept?.trim());
-
-  const owed =
-    sent ??
-    (opensWithText && lost === null
-      ? { isSending: true, part: "text" as const, send: () => actions.sendText(kept ?? "") }
-      : null);
-
+  const keptText = useKeptText(initial.id);
   const isOver = useTimeLeft({ deadline }) === 0;
 
   /** False when it didn't go through. */
@@ -107,13 +107,14 @@ function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial
     return next !== null;
   };
 
-  /** What came back for the last answer or words sent. False when they're still owed. */
-  const settle = ({ part, send }: Pick<Owed, "part" | "send">, saved: SkillTestSaved | null) => {
+  const handIn = async ({ part, send }: Pick<Owed, "part" | "send">) => {
+    setOwed({ isSending: true, part, send });
+    const saved = await quietly(send());
     const next = saved?.view ?? null;
     // Still on the text: the server's clock hadn't run out, so it counted too few words.
     const isTaken = keep(next) && !(view.stage === "writing" && next?.stage === "writing");
-    setSent(isTaken ? null : { isSending: false, part, send });
-    setLost(saved?.isSaved === false && next?.stage === "finish" ? part : null);
+    setOwed(isTaken ? null : { isSending: false, part, send });
+    setLost(isTaken && isRefused(part, saved) ? part : null);
     setFailures((count) => (isTaken ? 0 : count + 1));
 
     if (part === "text" && saved?.isSaved) {
@@ -123,24 +124,7 @@ function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial
     return isTaken;
   };
 
-  const handIn = async (next: Pick<Owed, "part" | "send">) => {
-    setSent({ ...next, isSending: true });
-    return settle(next, await quietly(next.send()));
-  };
-
   const sendText = (text: string) => handIn({ part: "text", send: () => actions.sendText(text) });
-
-  const sendKept = useEffectEvent(() => {
-    if (owed) {
-      void quietly(owed.send()).then((saved) => settle(owed, saved));
-    }
-  });
-
-  useEffect(() => {
-    if (opensWithText) {
-      sendKept();
-    }
-  }, [opensWithText]);
 
   const finish = async () => {
     setFinishing(true);
@@ -175,15 +159,22 @@ function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial
 
   const readAgain = () => void quietly(actions.read()).then(keep);
 
+  // Opened once the time was up, all it knows is what this device never sent.
+  const fromDevice = keptText?.trim() ? ("text" as const) : null;
+  const fromServer = owed === null ? ("saved" as const) : null;
+  const opened = initial.stage === "finish" ? fromDevice : fromServer;
+
   useOnReturn(() => {
     if (isTalking || finishing || owed?.isSending || view.result) {
       return;
     }
 
+    const isExpired = deadline !== null && Date.now() >= deadline;
+
     // A read would only say the time is up.
-    if (owed && (isTimeUp || view.stage === "finish")) {
+    if (isTimeUp && owed) {
       void handIn(owed);
-    } else {
+    } else if (isTimeUp || !isExpired || (view.stage !== "question" && view.stage !== "writing")) {
       readAgain();
     }
   });
@@ -210,11 +201,10 @@ function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial
     finishing,
     hasTalked,
     isOver,
-    isSaved: owed === null && (!opensOver || kept !== undefined),
     isSilent,
     isTalking,
     isTimeUp,
-    lost,
+    lastSaved: lost ?? opened,
     onOver: () => setIsTimeUp(true),
     onTalk: () => {
       setIsSilent(false);
@@ -229,7 +219,9 @@ function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial
     view,
     /** The time is up and nothing on screen still has something to send. */
     waitsForResult:
-      view.stage === "finish" || isTimeUp || (isOver && view.stage === "speaking" && !isTalking),
+      view.stage === "finish" ||
+      (isTimeUp && view.stage !== "paused") ||
+      (isOver && view.stage === "speaking" && !isTalking),
   };
 }
 
@@ -299,9 +291,9 @@ export function SkillTestRun({
         busy={finishing || test.owed?.isSending === true}
         exitHref={exitHref}
         failures={failures}
-        isSaved={test.isSaved}
+        isOwed={test.owed !== null}
         isTimeUp={isOver}
-        lost={test.lost}
+        lastSaved={test.lastSaved}
         onFinish={() => void test.finish()}
         onRetry={test.retryTimeUp}
         view={view}

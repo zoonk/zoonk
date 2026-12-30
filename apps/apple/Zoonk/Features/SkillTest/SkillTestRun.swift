@@ -54,6 +54,9 @@ struct SkillTestRun: View {
     _test = State(initialValue: initial)
     _deadline = State(initialValue: initial.deadline)
     _text = State(initialValue: initial.unsentText ?? initial.writing?.text ?? "")
+    if initial.stage == .finish, initial.unsentText?.pageWords.isEmpty == false {
+      _lost = State(initialValue: .text)
+    }
   }
 
   private var stopped: Bool { test.stage == .paused }
@@ -206,7 +209,8 @@ struct SkillTestRun: View {
           } else {
             Text("That’s everything", tableName: "SkillTest").typeStyle(.pageTitle)
           }
-          if owed == nil {
+          // Opened once the time was up, all it knows is what this phone never sent.
+          if lost != nil || (owed == nil && initial.stage != .finish) {
             savedLine.foregroundStyle(.mutedForeground)
           }
         }
@@ -351,7 +355,11 @@ struct SkillTestRun: View {
     if case .text(_, done: true) = failure, let failure {
       send(failure)
     } else if !locked {
-      send(expired ? owed.map { .text($0, done: true) } ?? .read : .read)
+      if expired, let owed {
+        send(.text(owed, done: true))
+      } else if !expired || !asking {
+        send(.read)
+      }
     }
   }
 
@@ -420,10 +428,10 @@ struct SkillTestRun: View {
           test.forgetText(words)
         }
       }
-      if !sent.isSaved, next.stage == .finish {
+      if !sent.isSaved {
         switch action {
-        case .answer: lost = .answer
-        case .text: lost = .text
+        case .answer where next.stage == .finish: lost = .answer
+        case .text where next.stage == .finish || next.stage == .speaking: lost = .text
         default: break
         }
       }
