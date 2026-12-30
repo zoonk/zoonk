@@ -219,7 +219,7 @@ fun ProfileHeader(
     }
 
     if (maxWidth >= CARDS_FROM) {
-        Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(MARK_GAP), verticalAlignment = Alignment.CenterVertically) {
             mark(companyMarkSize(wideMark))
             Column(Modifier.widthIn(max = BRAND_COLUMN_WIDTH), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 title()
@@ -322,6 +322,9 @@ fun LazyGridScope.empty(content: @Composable () -> Unit) =
 
 /** Main's `sm`: from here a page's header stands beside its mark and its courses are cards. */
 val CARDS_FROM = 600.dp
+
+/** Between a header's mark and the words beside it, on a wide page. */
+val MARK_GAP = 20.dp
 
 val FACT_ICON = 20.dp
 val FACT_ROOM = 4.dp

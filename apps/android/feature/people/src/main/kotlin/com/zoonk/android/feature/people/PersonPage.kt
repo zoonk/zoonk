@@ -93,9 +93,11 @@ internal fun PersonPage(
     ) { width ->
         when (tab) {
             PersonTab.Experience -> {
-                places(person.experience.map { it.shown() }) { place, role ->
-                    RoleWords(role, place) { navigator.open(AppRoute.Brand(it)) }
-                    RolePictures(role.projects) { navigator.open(AppRoute.PersonProject(username, it.id.toString())) }
+                places(person.experience.map { it.shown() }) { place, role, wordsStart ->
+                    RoleWords(role, place, wordsStart) { navigator.open(AppRoute.Brand(it)) }
+                    RolePictures(role.projects, Modifier.padding(start = wordsStart)) {
+                        navigator.open(AppRoute.PersonProject(username, it.id.toString()))
+                    }
                 }
             }
 

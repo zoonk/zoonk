@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.value
@@ -58,9 +59,11 @@ internal fun LazyGridScope.ownExperience(
         page.experience.map { it.shown() },
         pressRoom = PRESS_ROOM,
         add = { isSchool -> AddButton(if (isSchool) R.string.people_add_school else R.string.people_add_job) { add(isSchool) } },
-    ) { place, role ->
-        OwnRole(role, place) { pages.open(PageSheet.Role(role.id.toString(), isNew = false)) }
-        RolePictures(role.projects) { navigate(AppRoute.PersonProject(page.username, it.id.toString())) }
+    ) { place, role, wordsStart ->
+        OwnRole(role, place, wordsStart) { pages.open(PageSheet.Role(role.id.toString(), isNew = false)) }
+        RolePictures(role.projects, Modifier.padding(start = wordsStart)) {
+            navigate(AppRoute.PersonProject(page.username, it.id.toString()))
+        }
     }
 }
 
@@ -69,6 +72,7 @@ internal fun LazyGridScope.ownExperience(
 private fun OwnRole(
     role: ShownRole,
     place: ShownPlace,
+    wordsStart: Dp,
     onOpen: () -> Unit,
 ) = Row(
     Modifier
@@ -81,7 +85,7 @@ private fun OwnRole(
     horizontalArrangement = Arrangement.spacedBy(12.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
-    RoleWords(role, place, Modifier.weight(1f))
+    RoleWords(role, place, wordsStart, Modifier.weight(1f))
     ListRowChevron()
 }
 

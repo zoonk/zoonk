@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
@@ -46,6 +48,8 @@ import androidx.compose.ui.unit.em
 import androidx.core.graphics.get
 import com.zoonk.android.R
 import com.zoonk.android.feature.brands.BrandMark
+import com.zoonk.android.feature.brands.CARDS_FROM
+import com.zoonk.android.feature.brands.MARK_GAP
 import com.zoonk.android.feature.brands.wide
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.CompanyMark
@@ -112,19 +116,21 @@ internal fun LazyGridScope.places(
     pressRoom: Dp = 0.dp,
     /** On one's own page: what adds one more to each part. */
     add: (@Composable (isSchool: Boolean) -> Unit)? = null,
-    role: @Composable ColumnScope.(ShownPlace, ShownRole) -> Unit,
+    role: @Composable ColumnScope.(ShownPlace, ShownRole, wordsStart: Dp) -> Unit,
 ) {
     val (schools, work) = places.partition { it.isSchool }
     timeline(work, first = 24.dp, pressRoom, role)
     add?.let {
         wide(key = "add-job") {
-            FlowRow(
-                Modifier.padding(top = 24.dp - pressRoom),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                it(false)
-                if (schools.isEmpty()) it(true)
+            UnderPhoto { wordsStart ->
+                FlowRow(
+                    Modifier.padding(start = wordsStart, top = 24.dp - pressRoom),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    it(false)
+                    if (schools.isEmpty()) it(true)
+                }
             }
         }
     }
@@ -137,24 +143,38 @@ internal fun LazyGridScope.places(
         )
     }
     timeline(schools, first = 20.dp, pressRoom, role)
-    add?.let { wide(key = "add-school") { Box(Modifier.padding(top = 24.dp - pressRoom)) { it(true) } } }
+    add?.let {
+        wide(key = "add-school") {
+            UnderPhoto { wordsStart -> Box(Modifier.padding(start = wordsStart, top = 24.dp - pressRoom)) { it(true) } }
+        }
+    }
 }
+
+/**
+ * What's under a person's photo, told where the words beside it start: past the photo on a wide page, and at the page's
+ * edge on a phone's, whose words are under it (`ProfileHeader`).
+ */
+@Composable
+internal fun UnderPhoto(content: @Composable (wordsStart: Dp) -> Unit) =
+    BoxWithConstraints { content(if (maxWidth < CARDS_FROM) 0.dp else companyMarkSize(WIDE_PHOTO) + MARK_GAP) }
 
 private fun LazyGridScope.timeline(
     places: List<ShownPlace>,
     first: Dp,
     pressRoom: Dp,
-    role: @Composable ColumnScope.(ShownPlace, ShownRole) -> Unit,
+    role: @Composable ColumnScope.(ShownPlace, ShownRole, wordsStart: Dp) -> Unit,
 ) = itemsIndexed(
     places.flatMap { place -> place.roles.map { place to it } },
     key = { _, (_, each) -> "role-${each.id}" },
     span = { _, _ -> GridItemSpan(maxLineSpan) },
     contentType = { _, _ -> "role" },
 ) { index, (place, each) ->
-    Column(
-        Modifier.padding(top = if (index == 0) first - pressRoom else 20.dp - pressRoom * 2).widthIn(max = FORM_WIDTH),
-        verticalArrangement = Arrangement.spacedBy(10.dp - pressRoom),
-    ) { role(place, each) }
+    UnderPhoto { wordsStart ->
+        Column(
+            Modifier.padding(top = if (index == 0) first - pressRoom else 20.dp - pressRoom * 2).widthIn(max = FORM_WIDTH),
+            verticalArrangement = Arrangement.spacedBy(10.dp - pressRoom),
+        ) { role(place, each, wordsStart) }
+    }
 }
 
 internal val ProfileBrand.mark get() = BrandMark(name, logo, color)
@@ -190,36 +210,43 @@ private fun PlaceName(
     }
 }
 
-/** One job or course: its title, then where it was, with its years at the end. */
+/**
+ * One job or course: its title, then where it was. Its years have the photo's column where there's one ([wordsStart]), so
+ * its words start where the person's name does, and end the place's line where there isn't.
+ */
 @Composable
 internal fun RoleWords(
     role: ShownRole,
     place: ShownPlace,
+    wordsStart: Dp,
     modifier: Modifier = Modifier,
     /** Opens the place's page; null where the whole of it is pressed to change it. */
     onBrand: ((String) -> Unit)? = null,
-) = Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-    val years = role.years()
-    RoleTitle(role, place.name)
-    // A long name wraps beside the years. They go under it only when one of its words needs their room.
-    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End)) {
-        Box(Modifier.weight(1f)) { PlaceName(place, onBrand) }
-        years?.let {
-            Text(
+) = Row(modifier) {
+    val isWide = wordsStart > 0.dp
+    if (isWide) Box(Modifier.width(wordsStart).alignByBaseline()) { Years(role) }
+    Column(Modifier.weight(1f).alignByBaseline(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        RoleTitle(role, place.name)
+        // A long name wraps beside the years. They go under it only when one of its words needs their room.
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End)) {
+            Box(Modifier.weight(1f)) { PlaceName(place, onBrand) }
+            if (!isWide) Years(role)
+        }
+        role.line?.let {
+            ReadingText(
                 it,
+                Modifier.padding(top = 6.dp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
+                style = MaterialTheme.typography.bodyMedium,
             )
         }
     }
-    role.line?.let {
-        ReadingText(
-            it,
-            Modifier.padding(top = 6.dp),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    }
+}
+
+@Composable
+private fun Years(role: ShownRole) {
+    val years = role.years() ?: return
+    Text(years, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium.withTabularFigures())
 }
 
 /** The check follows the title's last word, whichever line that's on. */
@@ -279,10 +306,11 @@ private fun ShownRole.years(): String? {
 @Composable
 internal fun RolePictures(
     projects: List<ProjectPicture>,
+    modifier: Modifier = Modifier,
     onOpen: (ProjectPicture) -> Unit,
 ) {
     if (projects.isEmpty()) return
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         repeat(PICTURES_ACROSS) { index ->
             val project = projects.getOrNull(index)
             if (project == null) {

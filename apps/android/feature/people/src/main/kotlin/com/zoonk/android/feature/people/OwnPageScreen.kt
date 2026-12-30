@@ -476,31 +476,36 @@ private fun BrokenRules() {
 @Composable
 private fun CvWait(pages: OwnPageViewModel) {
     val run by pages.cvFollower.run.collectAsStateWithLifecycle()
-    Column(Modifier.padding(top = 24.dp).widthIn(max = FORM_WIDTH), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (pages.isSendingCv) {
-                CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-            } else {
-                MarkIcon(R.drawable.ic_description, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    UnderPhoto { wordsStart ->
+        Column(
+            Modifier.widthIn(max = FORM_WIDTH).padding(start = wordsStart, top = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (pages.isSendingCv) {
+                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                } else {
+                    MarkIcon(R.drawable.ic_description, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text(
+                    pages.cvName ?: stringResource(R.string.people_cv_yours),
+                    Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.MiddleEllipsis,
+                    style = MaterialTheme.typography.titleMedium,
+                )
             }
-            Text(
-                pages.cvName ?: stringResource(R.string.people_cv_yours),
-                Modifier.weight(1f),
-                maxLines = 1,
-                overflow = TextOverflow.MiddleEllipsis,
-                style = MaterialTheme.typography.titleMedium,
-            )
-        }
-        if (!pages.isSendingCv) {
-            GenerationWait(
-                GenerationKind.CvImport,
-                run,
-                onRetry =
-                    pages.cvFollower::retry.takeIf {
-                        run.failure ==
-                            GenerationFailure.Connection
-                    },
-            )
+            if (!pages.isSendingCv) {
+                GenerationWait(
+                    GenerationKind.CvImport,
+                    run,
+                    onRetry =
+                        pages.cvFollower::retry.takeIf {
+                            run.failure ==
+                                GenerationFailure.Connection
+                        },
+                )
+            }
         }
     }
 }
