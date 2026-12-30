@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.session
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -24,8 +26,17 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -69,6 +80,8 @@ import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.LessonIcon
+import kotlin.math.sin
+import androidx.compose.ui.graphics.drawscope.rotate as rotateDrawing
 
 data class Cover(
     val title: String,
@@ -190,7 +203,7 @@ fun LearnCover(
             contentAlignment = Alignment.BottomStart,
         ) {
             CoverArt(cover, Modifier.matchParentSize(), progress, size = 160.dp, width = CARD_ART, tilt = STICKER_TILT)
-            Column(Modifier.padding(start = 32.dp, top = 32.dp, end = CARD_ART, bottom = 32.dp)) {
+            Column(Modifier.padding(start = 32.dp, top = 32.dp, end = CARD_ART, bottom = 32.dp).widthIn(max = 512.dp)) {
                 CoverWords(cover, isCard = true)
                 Spacer(Modifier.height(20.dp))
                 if (action != null) CoverActions(action, second, least = 192.dp)
@@ -311,6 +324,7 @@ internal fun CoverArt(
             else -> kind.color.copy(alpha = 0.15f)
         }
     Box(modifier.background(tint)) {
+        if (width != null && !cover.held) CoverPaper(cover, Modifier.matchParentSize())
         Box(
             Modifier.align(Alignment.CenterEnd).then(if (width == null) Modifier.fillMaxWidth() else Modifier.width(width)),
             contentAlignment = Alignment.Center,
@@ -344,6 +358,76 @@ internal fun CoverArt(
             }
         }
         if (progress != null) Meter(progress, Modifier.align(Alignment.BottomCenter), height = 4.dp)
+    }
+}
+
+private val PAPER_STEP = 75.dp
+private const val PAPER_TILT = -12f
+
+/** Where a card's words end, how soon after them the paper is whole, and how soon before the picture it's gone. */
+private val WORDS_END = 480.dp
+private val PAPER_IN = 192.dp
+private val PAPER_OUT = 80.dp
+
+/** A narrower card has room for a copy or two, which look like smudges. */
+private val PAPER_LEAST_WIDTH = 960.dp
+
+/**
+ * A cover's own mark, over and over, as wrapping paper: faint, and only in the room a wide card has left between its
+ * words and its picture.
+ */
+@Composable
+private fun CoverPaper(
+    cover: Cover,
+    modifier: Modifier,
+) {
+    val mark = rememberGraphicsLayer()
+    val size = if (cover.picture == null) 46.dp else 60.dp
+    // Drawn once into its layer, which the paper then copies.
+    Box(Modifier.size(size).drawWithContent { mark.record { this@drawWithContent.drawContent() } }) {
+        val ink = MaterialTheme.colorScheme.tertiary
+        when (val kind = cover.kind) {
+            LearnKind.Challenge -> {
+                Trickster(Modifier.size(size), face = true)
+            }
+
+            null -> {
+                Icon(painterResource(R.drawable.ic_flag), null, Modifier.size(size), tint = ink)
+            }
+
+            LearnKind.Lesson -> {
+                cover.picture?.let { LessonIconImage(it, size, ink = ink) }
+                    ?: Icon(painterResource(kind.icon), null, Modifier.size(size), tint = ink)
+            }
+
+            else -> {
+                Icon(painterResource(kind.icon), null, Modifier.size(size), tint = kind.color)
+            }
+        }
+    }
+    Canvas(modifier.graphicsLayer(alpha = 0.18f, compositingStrategy = CompositingStrategy.Offscreen)) {
+        if (this.size.width < PAPER_LEAST_WIDTH.toPx()) return@Canvas
+        val end = this.size.width - CARD_ART.toPx()
+        val start = WORDS_END.toPx()
+        val step = PAPER_STEP.toPx()
+        // Tilted, the rows start before the card's corner and run past the opposite one.
+        val rise = sin(Math.toRadians(-PAPER_TILT.toDouble())).toFloat()
+        val columns = (-this.size.height * rise / step).toInt() - 1..(this.size.width / step).toInt() + 1
+        val rows = -1..((this.size.width * rise + this.size.height) / step).toInt() + 1
+        val inset = (step - size.toPx()) / 2
+        rotateDrawing(PAPER_TILT, Offset.Zero) {
+            for (row in rows) {
+                for (column in columns) {
+                    if ((row + column) % 2 == 0) translate(column * step + inset, row * step + inset) { drawLayer(mark) }
+                }
+            }
+        }
+        val clear = Color.Transparent
+        drawRect(
+            Brush.horizontalGradient(listOf(clear, Color.Black), start, start + PAPER_IN.toPx()),
+            blendMode = BlendMode.DstIn,
+        )
+        drawRect(Brush.horizontalGradient(listOf(Color.Black, clear), end - PAPER_OUT.toPx(), end), blendMode = BlendMode.DstIn)
     }
 }
 
