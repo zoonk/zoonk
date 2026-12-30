@@ -9,9 +9,15 @@ import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { emSquare } from "./em-square";
 import { FLAG_FROM, RoadLine, getFlagPosition, getPosition } from "./road-line";
 import { RoadMark } from "./road-mark";
-import { LARGE_DISC_SIZE } from "./road-marks";
 import { type RoadPlace, type RoadPlaces, type RoadStage, getRoadPlaces } from "./road-places";
-import { ROAD_CENTER_CLASS, type RoadCenter, getDotsClass, getPlaceClass } from "./road-widths";
+import { ANYWHERE, getDotSizes, getRoadReach, getRoadStyle } from "./road-reach";
+import {
+  ROAD_CENTER_CLASS,
+  type RoadCenter,
+  type RoadReach,
+  getDotsClass,
+  getPlaceClass,
+} from "./road-widths";
 
 export type { RoadPlace, RoadStage } from "./road-places";
 
@@ -45,22 +51,6 @@ const SIZE = {
   { center: RoadCenter; className: string; style: CSSPropertiesWithVariables }
 >;
 
-const STEP: CSSPropertiesWithVariables = {
-  "--road-step":
-    "min(4.25em, calc((100cqw - var(--road-center) - 5em - var(--road-gutter)) / var(--road-ahead)))",
-};
-
-const DOT_SIZES = ["0.4375em", "0.3125em", "0.25em"];
-
-/** The learner's place and what's next on its turn are larger, so the dots leave it room when it comes last. */
-function getDotSizes({ places }: RoadPlaces): readonly string[] {
-  const hasLargeAhead = places.some(
-    ({ closer, offset, stage }) => offset > 1 && (closer ?? stage).state === "now",
-  );
-
-  return hasLargeAhead ? DOT_SIZES.slice(1) : DOT_SIZES;
-}
-
 const FLAG_SIZE = 1.375;
 
 /** The marks fade out where the road runs on, and come into view from behind the dots. */
@@ -76,11 +66,13 @@ function RoadEnd({
   center,
   daysLeft,
   places,
+  reach,
 }: {
   arrives: boolean;
   center: RoadCenter;
   daysLeft?: number;
   places: RoadPlaces;
+  reach: RoadReach;
 }) {
   const t = useExtracted();
   const { buddy, flag } = places;
@@ -97,7 +89,7 @@ function RoadEnd({
         aria-hidden="true"
         className={cn(
           "bg-background *:bg-foreground/20 absolute inset-y-0 my-auto items-center *:rounded-full",
-          getDotsClass({ center, flag }),
+          getDotsClass({ center, flag, reach }),
         )}
         style={{
           gap: "0.4375em",
@@ -106,7 +98,7 @@ function RoadEnd({
           paddingInlineStart: "0.1875em",
         }}
       >
-        {getDotSizes(places).map((size) => (
+        {getDotSizes({ places, reach }).map((size) => (
           <span key={size} style={{ height: size, width: size }} />
         ))}
       </span>
@@ -140,14 +132,16 @@ function RoadBuddy({
   arrives,
   buddy,
   center,
+  reach,
   stands,
 }: {
   arrives: boolean;
   buddy: LearnBuddy | null;
   center: RoadCenter;
+  reach: RoadReach;
   stands: NonNullable<RoadPlaces["buddy"]>;
 }) {
-  const shown = getPlaceClass({ center, offset: stands.offset });
+  const shown = getPlaceClass({ center, offset: stands.offset, reach });
   const isOnRoad = stands.on !== "stage";
 
   const style: CSSPropertiesWithVariables = {
@@ -227,13 +221,14 @@ export function Road({
   const isOnRoad = places.buddy !== null && places.buddy.on !== "stage";
   // Where the buddy stands on the road, it and what it faces share the middle.
   const center = isOnRoad ? "fifths" : SIZE[size].center;
+  const reach = size === "page" ? getRoadReach(places) : ANYWHERE;
   const isPicture = !hrefFor;
 
   const marks = places.places.map((place) => {
     const { kind, offset, stage } = place;
     // As a picture, the road can run on under its faded edge; a link there couldn't be pressed.
     const room = isPicture && offset < 0 ? offset + 1 : offset;
-    const shown = getPlaceClass({ center, offset: room });
+    const shown = getPlaceClass({ center, offset: room, reach });
     const isLanded = landed === stage.id && kind === "stage";
 
     return (
@@ -269,7 +264,10 @@ export function Road({
       data-slot="road"
       style={SIZE[size].style}
     >
-      <div className={cn("absolute inset-0", ROAD_CENTER_CLASS[center])} style={STEP}>
+      <div
+        className={cn("absolute inset-0", ROAD_CENTER_CLASS[center])}
+        style={getRoadStyle({ places, reach })}
+      >
         <RoadLine arrives={moves} places={places} />
         <ol
           className="absolute inset-x-0 bottom-0 h-[4em]"
@@ -280,39 +278,39 @@ export function Road({
         >
           {marks}
         </ol>
-        <RoadEnd arrives={moves} center={center} daysLeft={daysLeft} places={places} />
+        <RoadEnd
+          arrives={moves}
+          center={center}
+          daysLeft={daysLeft}
+          places={places}
+          reach={reach}
+        />
         {places.buddy && (
-          <RoadBuddy arrives={moves} buddy={buddy} center={center} stands={places.buddy} />
+          <RoadBuddy
+            arrives={moves}
+            buddy={buddy}
+            center={center}
+            reach={reach}
+            stands={places.buddy}
+          />
         )}
       </div>
     </Frame>
   );
 }
 
-/** The road's line and the learner's place on it, before their plan is read. */
+/** The road's line, before the learner's plan says where on it they are. */
 export function RoadSkeleton({ className }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={cn(
-        "@container/road relative w-full shrink-0 overflow-x-clip",
-        SIZE.page.className,
-        className,
-      )}
+      className={cn("grid w-full shrink-0 items-end", SIZE.page.className, className)}
       data-slot="road-skeleton"
       style={SIZE.page.style}
     >
-      <div className={cn("absolute inset-0", ROAD_CENTER_CLASS[SIZE.page.center])}>
-        <span className="absolute inset-x-0 bottom-0 grid h-[4em] items-center">
-          <span className="bg-surface-3 h-[0.1875em]" />
-        </span>
-        <span
-          className="absolute bottom-0 grid h-[4em] w-0 place-items-center justify-center"
-          style={{ insetInlineStart: "var(--road-center)" }}
-        >
-          <span className="bg-surface-3 rounded-full" style={emSquare(LARGE_DISC_SIZE)} />
-        </span>
-      </div>
+      <span className="grid h-[4em] items-center">
+        <span className="bg-surface-3 h-[0.1875em]" />
+      </span>
     </div>
   );
 }

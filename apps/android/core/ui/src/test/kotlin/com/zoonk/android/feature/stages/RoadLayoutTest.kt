@@ -42,12 +42,24 @@ class RoadLayoutTest {
         val closer = RoadLayout(road, 640.dp, null, false)
         val finished = RoadLayout(road.copy(current = marks.size), 640.dp, null, false)
 
-        assertEquals(320.dp, closer.here)
+        assertEquals(616.dp, closer.flag)
         assertEquals(closer.here - closer.x(0), closer.x(1) - closer.here)
         assertTrue(finished.flag - finished.here in 24.dp..32.dp)
         val landing = RoadLayout(road.copy(current = marks.size), 390.dp, null, false, fromStage = 3)
         assertTrue(landing.travel > 0.dp)
         assertTrue(landing.flag - landing.here in 36.dp..48.dp)
+    }
+
+    @Test
+    fun thePagesRoadStartsOnTheEdgeAndItsFlagStaysAsTheBuddyWalksUpToIt() {
+        val marks = (1L..12L).map { RoadMark(it, "") }
+        val road = { current: Int -> RoadLayout(Road(marks, current, goal = "", reachesGoal = true), 390.dp, null, false) }
+
+        assertEquals(38.dp, road(0).here)
+        assertEquals(34.dp, road(1).x(0))
+        assertEquals(road(5).here, road(6).here)
+        assertEquals(setOf(366.dp), (0..12).map { road(it).flag }.toSet())
+        assertEquals(road(10).here + 66.dp, road(11).here)
     }
 
     @Test

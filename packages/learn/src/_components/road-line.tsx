@@ -2,7 +2,8 @@ import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type RoadPlaces } from "./road-places";
 
-const FLAG_AT_END = "calc(100cqw - var(--road-gutter) - 0.6875em)";
+/** Where the flag stands when the plan runs on past what fits. */
+export const FLAG_AT_END = "(100cqw - var(--road-gutter) - 0.6875em)";
 
 export function getPosition(offset: number): string {
   return `calc(var(--road-center) + ${offset} * var(--road-step))`;
@@ -11,7 +12,7 @@ export function getPosition(offset: number): string {
 /** Where the plan ends: a place of its own, or right beside the buddy that arrived. */
 export function getFlagPosition({ buddy, flag }: Pick<RoadPlaces, "buddy" | "flag">): string {
   if (flag === null) {
-    return FLAG_AT_END;
+    return `calc${FLAG_AT_END}`;
   }
 
   const place = getPosition(flag);

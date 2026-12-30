@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
@@ -103,6 +104,7 @@ internal class RoadLayout(
     large: Boolean,
     fromStage: Long? = null,
     tall: Boolean = fromStage != null,
+    margin: Dp = 16.dp,
 ) {
     private val story = fromStage != null
     val onRoad = road.marks.getOrNull(road.current)?.closer != null
@@ -126,24 +128,50 @@ internal class RoadLayout(
 
     private fun place(index: Int) = if (onRoad && index >= road.current) index + 1 else index
 
-    fun x(index: Int): Dp = anchor + step * (place(index) - focus)
-
-    val here = anchor + step * (road.current - focus)
-    val travel = if (from >= 0 && finished < 0) here - x(from) else 0.dp
     val target = if (large) 68.dp else 48.dp
-    private val finish = if (atGoal) here + (if (tall) 42.dp else 28.dp) else x(road.marks.size)
+    private val largeDisc = if (large) 64.dp else 44.dp
+    private val smallDisc = if (large) 56.dp else 36.dp
+    private val starts = road.marks.firstOrNull()?.stage == 1L
+    private val toFlag =
+        if (atGoal) {
+            step * (road.current - focus) + (if (tall) 42.dp else 28.dp)
+        } else {
+            step *
+                (place(road.marks.size) - focus)
+        }
+
+    /** On a page the road never starts after the page's edge, nor ends before the flag's. */
+    private val origin: Dp =
+        run {
+            val ends = if (road.reachesGoal) maxOf(anchor, width - target / 2 - toFlag) else anchor
+            val first = if (road.current == 0 || selected == 0) largeDisc else smallDisc
+            when {
+                story -> anchor
+                starts -> minOf(ends, margin + first / 2 + step * (focus - place(0)))
+                else -> ends
+            }
+        }
+
+    fun x(index: Int): Dp = origin + step * (place(index) - focus)
+
+    val here = origin + step * (road.current - focus)
+    val travel = if (from >= 0 && finished < 0) here - x(from) else 0.dp
+    private val finish = origin + toFlag
     val dots = !road.reachesGoal || finish > width - target / 2
     val flag = if (dots) width - target / 2 else finish
     val end = if (dots) flag - 40.dp else flag
-    val start = if (road.marks.firstOrNull()?.stage == 1L) x(0) else null
+    val start = if (starts) x(0) else null
 
-    /** The ring around the learner's place takes the first dot's room when that place comes last. */
-    val ringMeetsDots = x(road.current) in (end - target / 2 - 14.dp)..(end - target / 2 - 4.dp)
+    /** Where the last mark may stand: up to the second dot, since it takes the first one's room. */
+    val last = if (dots) minOf(end - target / 2 + 11.dp, flag - target) else end - target / 2 - 4.dp
 
     fun visible() =
         road.marks.indices.filter {
-            x(it) + maxOf(travel, 0.dp) >= target / 2 && x(it) + minOf(travel, 0.dp) <= end - target / 2 - 4.dp
+            x(it) + maxOf(travel, 0.dp) >= target / 2 && x(it) + minOf(travel, 0.dp) <= last
         }
+
+    val meetsDots =
+        visible().lastOrNull()?.let { x(it) + (if (it == road.current) largeDisc / 2 + 6.dp else smallDisc / 2) > end - 8.dp } == true
 }
 
 @Composable
@@ -163,11 +191,12 @@ internal fun RoadStrip(
     val colors = MaterialTheme.colorScheme
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val direction = if (rtl) -1f else 1f
+    val margin = pageMargin()
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val width = maxWidth
         val layout =
-            remember(road, width, selectedStage, large, fromStage, tall) {
-                RoadLayout(road, width, selectedStage, large, fromStage, tall)
+            remember(road, width, selectedStage, large, fromStage, tall, margin) {
+                RoadLayout(road, width, selectedStage, large, fromStage, tall, margin)
             }
         val half = layout.target / 2
         val travel = layout.travel
@@ -217,8 +246,8 @@ internal fun RoadStrip(
                                 val shift = if (layout.onRoad && index >= road.current) 0.dp else slide()
                                 translationX = direction * shift.toPx()
                                 val x = layout.x(index) + shift
-                                val right = if (layout.dots || layout.onRoad) layout.end else layout.end + shift
-                                alpha = (minOf(x - half + 4.dp, right - half - x) / 4.dp).coerceIn(0f, 1f)
+                                val last = if (layout.dots || layout.onRoad) layout.last else layout.last + shift
+                                alpha = (minOf(x - half, last - x) / 4.dp + 1f).coerceIn(0f, 1f)
                             }.size(layout.target)
                     Box(
                         position.roadTarget(name + suffix, chosen, onMark?.let { open -> mark.route?.let { { open(it) } } }),
@@ -238,7 +267,7 @@ internal fun RoadStrip(
                 ) {
                     Icon(painterResource(R.drawable.ic_flag), null, Modifier.size(24.dp), tint = colors.onSurface)
                 }
-                if (layout.here in half..(layout.end - half) || (layout.atGoal && !layout.dots)) {
+                if (layout.here in half..layout.last || (layout.atGoal && !layout.dots)) {
                     Box(
                         Modifier
                             .align(Alignment.BottomStart)
@@ -259,7 +288,6 @@ internal fun RoadStrip(
                 }
             }
             road.days?.let { days ->
-                val margin = pageMargin()
                 Text(
                     days,
                     Modifier
@@ -310,7 +338,7 @@ private fun RoadTrack(
                 )
             }
             if (layout.dots) {
-                for (i in (if (layout.ringMeetsDots) 1 else 0)..2) {
+                for (i in (if (layout.meetsDots) 1 else 0)..2) {
                     drawCircle(colors.onSurface.copy(alpha = 0.2f), (3.5f - i * 0.75f).dp.toPx(), Offset(dots + (i * 12).dp.toPx(), y))
                 }
             }
@@ -342,7 +370,9 @@ fun RoadSymbol(
     val colors = MaterialTheme.colorScheme
     val done = mark.done
     val closer = mark.closer
-    val active = current || chosen
+    // A stage ahead becomes the ring; one that's done keeps its check inside it.
+    val ring = chosen && !done
+    val active = current || ring
     val size =
         when {
             inList -> if (large && closer == null) 56.dp else 36.dp
@@ -356,18 +386,23 @@ fun RoadSymbol(
             RoadCloser.Call -> LearnKind.Conversation.color
             null -> colors.tertiary
         }
-    val filled = closer == null && (current || (done && !chosen))
+    val filled = closer == null && (current || done)
     val outline =
         when {
-            chosen && !current -> Modifier.border(2.dp, colors.onSurface, CircleShape)
+            ring && !current -> Modifier.border(2.dp, colors.onSurface, CircleShape)
             !filled && closer == null -> Modifier.border(1.dp, colors.onSurface.copy(alpha = 0.3f), CircleShape)
             else -> Modifier
         }
     Box(
         Modifier
             .size(size)
-            .drawBehind { if (current) drawCircle(halo.copy(alpha = 0.25f), size.toPx() / 2 + 6.dp.toPx()) }
-            .background(if (filled) colors.tertiary else colors.background, CircleShape)
+            .drawBehind {
+                if (current) drawCircle(halo.copy(alpha = 0.25f), size.toPx() / 2 + 6.dp.toPx())
+                if (chosen && done && !current) {
+                    drawCircle(colors.background, size.toPx() / 2 + 4.dp.toPx())
+                    drawCircle(colors.onSurface, size.toPx() / 2 + 3.dp.toPx(), style = Stroke(2.dp.toPx()))
+                }
+            }.background(if (filled) colors.tertiary else colors.background, CircleShape)
             .then(outline),
         contentAlignment = Alignment.Center,
     ) {
@@ -381,7 +416,7 @@ fun RoadSymbol(
                 Icon(painterResource(LearnKind.Conversation.icon), null, fade.size(20.dp), tint = halo)
             }
 
-            done && !chosen -> {
+            done -> {
                 Icon(painterResource(R.drawable.ic_check), null, Modifier.size(20.dp), tint = colors.background)
             }
 

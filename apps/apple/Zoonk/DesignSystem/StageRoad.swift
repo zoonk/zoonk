@@ -53,6 +53,7 @@ struct StageRoad: View {
   @Environment(\.colorSchemeContrast) private var contrast
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.dynamicTypeSize) private var size
+  @Environment(\.listRowGutter) private var gutter
   @ScaledMetric(relativeTo: .callout) private var diameter: CGFloat = 44
 
   private var side: CGFloat { min(58, max(arrival == nil ? 44 : 54, diameter)) }
@@ -65,7 +66,8 @@ struct StageRoad: View {
   var body: some View {
     GeometryReader { proxy in
       let layout = RoadLayout(
-        width: proxy.size.width, side: side, road: road, selected: selection, arrival: arrival)
+        width: proxy.size.width, side: side, gutter: gutter, road: road, selected: selection,
+        arrival: arrival)
 
       ZStack(alignment: .topLeading) {
         line(layout)
@@ -169,9 +171,10 @@ struct StageRoad: View {
 
   private func line(_ layout: RoadLayout) -> some View {
     let length = max(0, layout.end - layout.start)
-    let here = road.marks.firstIndex { $0.id == layout.here }.map(layout.x) ?? 0
-    // The ring around the learner's place takes the first dot's room when that place comes last.
-    let ringMeetsDots = here <= layout.last && here + side / 2 > layout.end - 6
+    let last = road.marks.indices.last { layout.x($0) <= layout.last } ?? 0
+    let reach = road.marks[last].id == layout.here ? side / 2 + 6 : side / 2 - 4
+    // A place that comes close to the dots takes the first one's room.
+    let meetsDots = layout.x(last) + reach > layout.end
     return Rectangle()
       .fill(.surface3)
       .frame(width: length, height: 3)
@@ -192,7 +195,7 @@ struct StageRoad: View {
       .overlay(alignment: .trailing) {
         if layout.more {
           HStack(spacing: 7) {
-            if !ringMeetsDots { Circle().frame(width: 7, height: 7) }
+            if !meetsDots { Circle().frame(width: 7, height: 7) }
             Circle().frame(width: 5, height: 5)
             Circle().frame(width: 4, height: 4)
           }
@@ -222,7 +225,7 @@ private struct RoadLayout {
   let end: CGFloat
 
   init(
-    width: CGFloat, side: CGFloat, road: StudyRoad, selected: StudyRoad.Place?,
+    width: CGFloat, side: CGFloat, gutter: CGFloat, road: StudyRoad, selected: StudyRoad.Place?,
     arrival: StageRoad.Arrival?
   ) {
     self.width = width
@@ -245,15 +248,25 @@ private struct RoadLayout {
       gap == focus ? min(width * (width < 640 ? 0.42 : 0.5), width - step - side - 50) : mid
     let target = CGFloat(focus) * step + ((gap ?? focus) < focus ? space : 0)
     let source = CGFloat(from ?? focus) * step
-    let origin = center - (source + (target - source) * progress)
-    self.origin = origin
-    let finish = origin + CGFloat(marks.count - 1) * step + space
+    let length = CGFloat(marks.count - 1) * step + space
     let edge = width - side / 2
+    let starts = marks.first?.id == .stage(1)
+    var origin = center - (source + (target - source) * progress)
+    // On a page the road never starts after the page's edge, nor ends before the flag's.
+    if arrival == nil {
+      if !road.continues { origin = max(origin, edge - length) }
+      if starts {
+        let first = current == 0 || selectedIndex == 0 ? side : side - 8
+        origin = min(origin, gutter + first / 2)
+      }
+    }
+    self.origin = origin
+    let finish = origin + length
     more = road.continues || finish - step > edge - side
     flag = more ? edge : min(edge, finish)
     end = flag - (more ? side / 4 + 39 : 8)
-    last = flag - (more ? 42 + side / 2 + 8 : side)
-    start = marks.first?.id == .stage(1) ? max(0, origin) : 0
+    last = flag - (more ? 32 + side / 2 : side)
+    start = starts ? max(0, origin) : 0
     here = progress < 1 ? nil : road.current
     let position: CGFloat? = current.map {
       origin + source + (CGFloat($0) * step - source) * progress
@@ -286,29 +299,37 @@ struct RoadMark: View {
   @Environment(\.colorSchemeContrast) private var contrast
 
   var body: some View {
-    let diameter = here || selected ? side : side - 8
+    // A stage ahead becomes the ring; one that's done keeps its check inside it.
+    let isRing = selected && !done
+    let diameter = here || isRing ? side : side - 8
     Group {
       if case .stage(let number) = mark.id {
         Group {
-          if done && !selected {
+          if done {
             Image(systemName: "checkmark").font(.system(size: diameter * 0.43, weight: .bold))
           } else {
             Text(verbatim: String(number))
               .typeStyle(
-                (here || selected ? TypeStyle.readoutTarget : .sectionTitle).monospacedDigit()
+                (here || isRing ? TypeStyle.readoutTarget : .sectionTitle).monospacedDigit()
               )
               .lineLimit(1).minimumScaleFactor(0.3)
               .padding(.horizontal, diameter * 0.14)
           }
         }
-        .foregroundStyle((here || done) && !selected ? .boxBackground : Color(.foreground))
+        .foregroundStyle(here || done ? .boxBackground : Color(.foreground))
         .frame(width: diameter, height: diameter)
-        .background((here || done) && !selected ? Color.success : .boxBackground, in: .circle)
+        .background(here || done ? Color.success : .boxBackground, in: .circle)
         .overlay {
-          if selected || !(here || done) {
+          if !(here || done) {
             Circle().strokeBorder(
-              Color(.foreground).opacity(selected || contrast == .increased ? 1 : 0.3),
-              lineWidth: selected ? 2 : 1)
+              Color(.foreground).opacity(isRing || contrast == .increased ? 1 : 0.3),
+              lineWidth: isRing ? 2 : 1)
+          }
+        }
+        .background {
+          if selected, done {
+            Circle().fill(.boxBackground).strokeBorder(Color(.foreground), lineWidth: 2)
+              .frame(width: side, height: side)
           }
         }
       } else {

@@ -16,7 +16,7 @@ export const HOP_LANDS_MS = HOP_LANDS_BEATS * BEAT_MS;
 
 const LANDS = { animationDelay: `${HOP_LANDS_MS}ms` };
 
-const DISC_SIZE = 2.25;
+export const DISC_SIZE = 2.25;
 export const LARGE_DISC_SIZE = 2.75;
 const CHECK_SIZE = 1.125;
 const LARGE_CHECK_SIZE = 1.375;
@@ -45,7 +45,14 @@ const DISC = {
     size: LARGE_DISC_SIZE,
     style: {},
   },
+  seenDone: {
+    className: "bg-success text-background",
+    size: DISC_SIZE,
+    style: { boxShadow: "0 0 0 2px var(--background), 0 0 0 4px var(--foreground)" },
+  },
 } as const;
+
+const CHECKED_LOOKS = new Set<keyof typeof DISC>(["done", "landed", "seenDone"]);
 
 /** From here a number is wider than its disc at the usual size. */
 export const WIDE_NUMBER = 1000;
@@ -88,7 +95,7 @@ export function StageDisc({
         ...(arrives && look !== "landed" && LANDS),
       }}
     >
-      {look === "done" || look === "landed" ? (
+      {CHECKED_LOOKS.has(look) ? (
         <CheckIcon
           aria-hidden="true"
           style={emSquare(look === "landed" ? LARGE_CHECK_SIZE : CHECK_SIZE)}
@@ -161,7 +168,11 @@ function getLook({
     return "landed";
   }
 
-  return isSeen && stage.state !== "now" ? "seen" : stage.state;
+  if (isSeen && stage.state !== "now") {
+    return stage.state === "done" ? "seenDone" : "seen";
+  }
+
+  return stage.state;
 }
 
 export function PlaceMark({
