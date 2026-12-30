@@ -1,0 +1,131 @@
+import { withoutBold } from "@zoonk/utils/bold-parts";
+import { type StepContentByKind } from "../../library/steps/contract/step-contract";
+import { toActionUrl } from "./action-address";
+import { type DraftScreen, type LessonDraft, type ScreenOf } from "./draft-contract";
+import { readBarValue } from "./draft-problems";
+
+type Explanation = { content: StepContentByKind["explanation"]; kind: "explanation" };
+type Guess = { content: StepContentByKind["hook"]; kind: "hook" };
+
+/** A screen as the player reads it, with the pictures it names by their ids. */
+export type WrittenScreen = (Explanation | Guess) & {
+  id: string;
+  /** By the option that shows it. */
+  optionPictures: Record<string, string>;
+  pictureId: string | null;
+};
+
+/** Nobody drew it, so `prompt` only tells one picture from another. */
+function toImage({ alt, line, pictureId }: { alt: string; line: string; pictureId: string }) {
+  return { alt: alt.trim() || withoutBold(line).trim() || pictureId, prompt: pictureId };
+}
+
+function writePicture(
+  { alt, frame, pictureId, ring, text }: ScreenOf<"picture">,
+  action: StepContentByKind["explanation"]["action"],
+): Explanation {
+  return {
+    content: {
+      ...(action && { action }),
+      ...(pictureId && {
+        image: toImage({ alt, line: text, pictureId }),
+        ...(frame && { frame }),
+        ...(ring && { ring }),
+      }),
+      text: text.trim(),
+    },
+    kind: "explanation",
+  };
+}
+
+function writeBars({ bars, source, text, unit }: ScreenOf<"bars">, language: string): Explanation {
+  return {
+    content: {
+      text: text.trim(),
+      visual: {
+        axisStart: null,
+        categories: bars.map(({ name }) => name.trim()),
+        categoryLabel: "",
+        chart: "bar",
+        kind: "chart",
+        series: [
+          { name: "", values: bars.map(({ value }) => readBarValue({ language, value }) ?? 0) },
+        ],
+        source: source.trim(),
+        title: withoutBold(text).trim(),
+        unit: unit.trim() || null,
+        valueLabel: "",
+      },
+    },
+    kind: "explanation",
+  };
+}
+
+const toWay = ({ goodFor, name, stopsAt }: ScreenOf<"compare">["ours"]) => ({
+  goodFor: goodFor.trim(),
+  name: name.trim(),
+  stopsAt: stopsAt.trim(),
+});
+
+function writeGuess(screen: ScreenOf<"try"> | ScreenOf<"which">): Guess {
+  return {
+    content: {
+      options: screen.options.map((option) => ({
+        id: option.id,
+        isCorrect: option.isCorrect,
+        ...("pictureId" in option &&
+          option.pictureId && {
+            picture: toImage({ ...option, line: option.text, pictureId: option.pictureId }),
+          }),
+        text: option.text.trim(),
+      })),
+      question: screen.question.trim(),
+      reveal: screen.reveal.trim(),
+      variant: "guess",
+    },
+    kind: "hook",
+  };
+}
+
+function writeScreen(
+  screen: DraftScreen,
+  { action, language }: { action: StepContentByKind["explanation"]["action"]; language: string },
+): Explanation | Guess {
+  switch (screen.type) {
+    case "picture":
+      return writePicture(screen, action);
+    case "bars":
+      return writeBars(screen, language);
+    case "compare":
+      return {
+        content: {
+          compare: { others: screen.others.map((way) => toWay(way)), ours: toWay(screen.ours) },
+          text: screen.text.trim(),
+        },
+        kind: "explanation",
+      };
+    case "try":
+    case "which":
+      return writeGuess(screen);
+    default:
+      return screen satisfies never;
+  }
+}
+
+/** What a draft without problems says, screen by screen. */
+export function toWrittenScreens({ action, language, screens }: LessonDraft): WrittenScreen[] {
+  const url = toActionUrl(action.url);
+  const button = url ? { label: action.label.trim(), url } : undefined;
+
+  return screens.map((screen, index) => ({
+    ...writeScreen(screen, { action: index === screens.length - 1 ? button : undefined, language }),
+    id: screen.id,
+    optionPictures:
+      screen.type === "which"
+        ? Object.fromEntries(
+            screen.options.flatMap(({ id, pictureId }) => (pictureId ? [[id, pictureId]] : [])),
+          )
+        : {},
+    pictureId: screen.type === "picture" ? screen.pictureId : null,
+  }));
+}

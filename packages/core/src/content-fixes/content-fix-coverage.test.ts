@@ -57,6 +57,7 @@ const NOT_FIXED: Record<string, string> = {
   BrandHandoverAgreement: SIGN_IN,
   BrandHandoverPerson: SIGN_IN,
   BrandHold: SIGN_IN,
+  BrandLessonDraft: COMPANY_OWN,
   BrandLookup: "Which brand a name people typed led to; the brand it made is fixed as one.",
   BrandPastAddress: COMPANY_OWN,
   BrandPeriod: SIGN_IN,

@@ -199,6 +199,11 @@ export async function moveTeamContent(
     .set(data)
     .where(eq(tables.contentFixes.organizationId, from));
 
+  await tx
+    .update(tables.brandLessonDrafts)
+    .set(data)
+    .where(eq(tables.brandLessonDrafts.organizationId, from));
+
   if (!hides) {
     await endForAbsent(tx, { organizationId: to, userIds });
   }
@@ -240,6 +245,10 @@ export async function deleteTeamContent(
   await tx
     .delete(tables.contentFixes)
     .where(eq(tables.contentFixes.organizationId, organizationId));
+
+  await tx
+    .delete(tables.brandLessonDrafts)
+    .where(eq(tables.brandLessonDrafts.organizationId, organizationId));
 
   await tx.delete(tables.items).where(matching.items(questionsOf(organizationId)));
   await tx.delete(tables.lessons).where(matching.lessons(own));
