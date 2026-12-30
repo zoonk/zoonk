@@ -114,6 +114,7 @@ async function loadPassed({
     // One the learner opened before stays in their plan while the rest of its chapter waits.
     const isPassed =
       lessons.some(({ id }) => !status.has(id)) && !broughtBack.has(chapter.chapterId);
+
     const isBegun = waiting.length < lessons.length;
 
     return own.length > 0 && isPassed
