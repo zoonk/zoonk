@@ -120,6 +120,7 @@ import com.zoonk.android.feature.stats.LevelButton
 import com.zoonk.android.feature.story.LocalStoryHost
 import com.zoonk.android.feature.tutor.LocalTutorDrawing
 import com.zoonk.android.feature.update.LocalAppUpdates
+import com.zoonk.android.feature.wait.ReadyLessonsHost
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppSection
@@ -249,13 +250,15 @@ fun ZoonkApp(
             val sendFeedback = rememberSendFeedback(app, "sidebar")
 
             SearchHost(app, navigator) {
-                AppShell(
-                    navigator,
-                    entryProvider,
-                    sendFeedback::open,
-                    summary = summary.value.takeIf { signedIn },
-                    visitor = visitor,
-                )
+                ReadyLessonsHost(app.readyLessons, navigator) {
+                    AppShell(
+                        navigator,
+                        entryProvider,
+                        sendFeedback::open,
+                        summary = summary.value.takeIf { signedIn },
+                        visitor = visitor,
+                    )
+                }
             }
         }
     }

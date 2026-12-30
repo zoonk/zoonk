@@ -284,6 +284,7 @@ struct UpNextActions: View {
       }
     }
     .buttonStyle(.mainAction)
+    .keyboardShortcut(.defaultAction)
     .disabled(isWaiting || skip?.isRunning == true)
   }
 }

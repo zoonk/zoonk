@@ -7,18 +7,27 @@ import {
   DrawerPopup,
   DrawerTitle,
   DrawerTrigger,
+  createDrawerHandle,
 } from "@zoonk/ui/components/drawer";
 import { RowChevron } from "@zoonk/ui/components/row-chevron";
 import { Spinner } from "@zoonk/ui/components/spinner";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { useRef } from "react";
 import { createOnDemandContent } from "../_components/on-demand-content";
 import { SheetHeader } from "../_components/sheet-header";
 import { SURFACE_CLASS } from "../_components/surface";
 import { TASK_MAIN_ACTION_CLASS } from "../_components/task-action-class";
-import { useReadyLessons } from "./ready-lessons-context";
+import { getTaskMainAction } from "../_utils/task-focus";
+import {
+  ReadyLessonsContext,
+  type ReadyLessonsOffer,
+  type ReadyLessonsSheetControl,
+  useReadyLessons,
+} from "./ready-lessons-context";
 
 const lessonList = createOnDemand(() => import("./ready-lesson-list"));
 
@@ -40,49 +49,87 @@ function useTryLessonWords(): string {
 }
 
 /**
- * The lessons anyone can play now, with search: a sheet on a phone, a dialog on a computer. Opened by
- * `children`, its one trigger; nothing where no lesson is ready in the learner's language.
+ * The lessons anyone can play now, with search: a sheet on a phone, a dialog on a computer. It shows
+ * what it was opened with, since a wait that ends takes both its button and its lessons away.
  */
-function ReadyLessonsSheet({ children }: { children: React.ReactElement }) {
+function ReadyLessonsSheet({ handle, opener }: ReadyLessonsSheetControl) {
   const t = useExtracted();
   const title = useTryLessonWords();
+
+  return (
+    <Drawer handle={handle}>
+      {({ payload: offer }) => (
+        <DrawerPopup
+          // Its wait can end under it, so closing goes to what took the opener's place, such as Start.
+          finalFocus={() => opener.current ?? getTaskMainAction() ?? true}
+          opensOnField={false}
+        >
+          <SheetHeader>
+            <DrawerTitle>{title}</DrawerTitle>
+            <DrawerDescription>
+              {t({
+                description:
+                  "Under the title of a list of real lessons that are already written, so they open at once.",
+                message: "These lessons are ready to play now, no waiting.",
+              })}
+            </DrawerDescription>
+          </SheetHeader>
+
+          {offer && (
+            <LessonList
+              fallback={
+                <div className="grid min-h-[50dvh] place-items-center">
+                  <Spinner aria-label={t("Loading")} />
+                </div>
+              }
+              render={({ ReadyLessonList }) => <ReadyLessonList {...offer} />}
+            />
+          )}
+        </DrawerPopup>
+      )}
+    </Drawer>
+  );
+}
+
+/**
+ * The lessons a page offers to play now. It holds their sheet, so put it around everything the page
+ * can turn into: the sheet stays open when the wait it was opened from ends.
+ */
+export function ReadyLessonsProvider({
+  children,
+  ...offer
+}: ReadyLessonsOffer & { children: React.ReactNode }) {
+  const handle = useFirstValue(() => createDrawerHandle<ReadyLessonsOffer>());
+  const opener = useRef<HTMLButtonElement>(null);
+
+  return (
+    <ReadyLessonsContext value={{ ...offer, sheet: { handle, opener } }}>
+      {children}
+      <ReadyLessonsSheet handle={handle} opener={opener} />
+    </ReadyLessonsContext>
+  );
+}
+
+/** Makes `children` open the lessons; nothing where none is ready in the learner's language. */
+function ReadyLessonsTrigger({ children }: { children: React.ReactElement }) {
   const lessons = useReadyLessons();
 
   if (!lessons) {
     return null;
   }
 
+  const { sheet, ...offer } = lessons;
+
   return (
-    <Drawer>
-      <DrawerTrigger
-        onFocus={preloadLessons}
-        onPointerDown={preloadLessons}
-        onPointerEnter={preloadLessons}
-        render={children}
-      />
-
-      <DrawerPopup opensOnField={false}>
-        <SheetHeader>
-          <DrawerTitle>{title}</DrawerTitle>
-          <DrawerDescription>
-            {t({
-              description:
-                "Under the title of a list of real lessons that are already written, so they open at once.",
-              message: "These lessons are ready to play now, no waiting.",
-            })}
-          </DrawerDescription>
-        </SheetHeader>
-
-        <LessonList
-          fallback={
-            <div className="grid min-h-[50dvh] place-items-center">
-              <Spinner aria-label={t("Loading")} />
-            </div>
-          }
-          render={({ ReadyLessonList }) => <ReadyLessonList {...lessons} />}
-        />
-      </DrawerPopup>
-    </Drawer>
+    <DrawerTrigger
+      handle={sheet.handle}
+      onFocus={preloadLessons}
+      onPointerDown={preloadLessons}
+      onPointerEnter={preloadLessons}
+      payload={offer}
+      ref={sheet.opener}
+      render={children}
+    />
   );
 }
 
@@ -91,7 +138,7 @@ export function TryLessonRow({ className }: { className?: string }) {
   const title = useTryLessonWords();
 
   return (
-    <ReadyLessonsSheet>
+    <ReadyLessonsTrigger>
       <button
         className={cn(
           SURFACE_CLASS,
@@ -110,7 +157,7 @@ export function TryLessonRow({ className }: { className?: string }) {
         <span className="flex-1 text-base font-medium">{title}</span>
         <RowChevron />
       </button>
-    </ReadyLessonsSheet>
+    </ReadyLessonsTrigger>
   );
 }
 
@@ -119,7 +166,7 @@ export function PlayLessonNowButton() {
   const t = useExtracted();
 
   return (
-    <ReadyLessonsSheet>
+    <ReadyLessonsTrigger>
       <Button
         className={TASK_MAIN_ACTION_CLASS}
         icon={<PlayIcon aria-hidden="true" />}
@@ -132,6 +179,6 @@ export function PlayLessonNowButton() {
           message: "Play a lesson now",
         })}
       </Button>
-    </ReadyLessonsSheet>
+    </ReadyLessonsTrigger>
   );
 }

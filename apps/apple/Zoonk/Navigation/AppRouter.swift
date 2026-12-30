@@ -12,6 +12,8 @@ enum AppSheet: Hashable, Identifiable {
   case makeRoomForPlan(String)
   /// The box that makes a mind map, from the Mind maps page's "New map".
   case mindMapMaker
+  /// The lessons to play now, over the page or the wait that offered them.
+  case readyLessons(TriedLesson)
   /// Main's ⌘K palette over a task, which closing leaves where it was.
   case search
   case signIn
