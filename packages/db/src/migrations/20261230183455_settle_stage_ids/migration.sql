@@ -37,6 +37,8 @@ FROM (
   WHERE s.plan ->> 'inputsKey' IS NULL OR s.plan ->> 'inputsKey' NOT LIKE 'stages:2:%'
 ) row;
 
+ANALYZE old_path_rows;
+
 CREATE FUNCTION pg_temp.list_stage_sets()
 RETURNS TABLE (path_id uuid, place bigint, run integer, stage_set integer, fight boolean)
 LANGUAGE plpgsql AS $$
@@ -136,9 +138,22 @@ LEFT JOIN listed USING (path_id, place)
 LEFT JOIN given USING (stage_set)
 WHERE old.stage IS NOT NULL;
 
+ANALYZE new_stage_ids;
+
+-- Most plans hold these ids already, and stay as they are.
+CREATE TEMP TABLE unsettled_plans ON COMMIT DROP AS
+SELECT new.plan_id, max(new.stage_id) AS last_stage
+FROM new_stage_ids new
+WHERE new.plan_id IN (
+  SELECT other.plan_id FROM new_stage_ids other
+  LEFT JOIN plan_items i ON i.plan_id = other.path_id AND i.position = other.place
+  WHERE i.id IS NULL OR i.stage_id IS DISTINCT FROM other.stage_id
+)
+GROUP BY new.plan_id;
+
 -- Without `stage`, v2.17.0 reads the ids saved here too, until the next release is live.
 UPDATE plan_items i SET stage = NULL, stage_id = new.stage_id
-FROM new_stage_ids new
+FROM new_stage_ids new JOIN unsettled_plans USING (plan_id)
 WHERE new.path_id = i.plan_id AND new.place = i.position;
 
 UPDATE plan_change_snapshots s SET plan = jsonb_set(s.plan, '{items}', moved.items)
@@ -156,9 +171,10 @@ FROM (
 ) moved
 WHERE moved.id = s.id;
 
--- So the plan never gives a stage an id one of these holds.
-UPDATE plans p SET last_stage = given.stage_id
-FROM (SELECT plan_id, max(stage_id) AS stage_id FROM new_stage_ids GROUP BY plan_id) given
-WHERE given.plan_id = p.id AND given.stage_id > p.last_stage;
+-- So the plan never gives a stage an id one of these holds. The version turns away a write that read the
+-- plan before this, which would put the old number back.
+UPDATE plans p SET last_stage = GREATEST(p.last_stage, new.last_stage), input_version = p.input_version + 1
+FROM unsettled_plans new
+WHERE new.plan_id = p.id;
 
 DROP FUNCTION pg_temp.list_stage_sets();

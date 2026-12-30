@@ -131,6 +131,7 @@ describe(changeChapterLessons, () => {
 
     expect(lessons).toHaveLength(30);
     expect(sizes[0]).toBe(9);
+    expect(sizes.reduce((total, size) => total + size, 0)).toBe(30);
     expect(Math.max(...sizes)).toBeLessThanOrEqual(14);
     expect(rows.filter((row) => row.kind === "boss")).toHaveLength(fights.length);
   });
