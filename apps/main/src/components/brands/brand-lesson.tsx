@@ -6,10 +6,13 @@ import {
 } from "@zoonk/learner-web/company/company-lesson-page";
 import { getLessonHref } from "@zoonk/learner-web/company/lesson-href";
 import { getLessonDescription } from "@zoonk/learner-web/company/lesson-words";
-import { getNotFoundMetadata } from "@zoonk/learner-web/components/errors/not-found-page";
+import {
+  NotFoundPage,
+  getNotFoundMetadata,
+} from "@zoonk/learner-web/components/errors/not-found-page";
+import { TaskNotFound } from "@zoonk/learner-web/components/learn/task-not-found";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { type Metadata } from "next";
-import { ProfileNotFound } from "./profile-page";
 
 type LessonParams = BrandParams & Promise<{ courseSlug: string; place?: string }>;
 
@@ -49,7 +52,11 @@ export async function BrandLesson({ params }: { params: LessonParams }) {
   const { brand, isHere, language, page } = await readLesson(params);
 
   if (!brand) {
-    return <ProfileNotFound />;
+    return (
+      <NotFoundPage>
+        <TaskNotFound />
+      </NotFoundPage>
+    );
   }
 
   const home = `/b/${brand.slug}`;
