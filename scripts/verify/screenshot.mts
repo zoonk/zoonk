@@ -13,6 +13,29 @@ export async function launchCaptureBrowser(browser: "chromium" | "webkit" = "chr
   return chromium.launch({ args: ["--disable-partial-raster"] });
 }
 
-export function screenshot(page: Page, options: Omit<PageScreenshotOptions, "animations"> = {}) {
-  return page.screenshot({ ...options, animations: "disabled" });
+/** The most device pixels Chromium draws in one picture's side. */
+const MAX_SIDE = 16_384;
+
+/** A page taller than one picture holds, such as a plan with a thousand stages, is cut at its end. */
+export async function screenshot(
+  page: Page,
+  options: Omit<PageScreenshotOptions, "animations"> = {},
+) {
+  const whole = options.fullPage
+    ? await page.evaluate(() => ({
+        height: document.documentElement.scrollHeight,
+        scale: window.devicePixelRatio,
+        width: document.documentElement.clientWidth,
+      }))
+    : null;
+
+  const height = whole && Math.floor(MAX_SIDE / whole.scale);
+
+  return page.screenshot({
+    ...options,
+    ...(whole && height && whole.height > height
+      ? { clip: { height, width: whole.width, x: 0, y: 0 } }
+      : {}),
+    animations: "disabled",
+  });
 }

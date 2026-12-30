@@ -1159,7 +1159,8 @@ export function readAlignment({
     type Kind = NonNullable<CaptureElement["kind"]>;
 
     const kindOf = (element: Element, box: Rect): Kind => {
-      if (element.matches("img, video, canvas, picture")) {
+      // A cover is a picture whose drawing sits on its own tint.
+      if (element.matches("img, video, canvas, picture, [data-slot=cover-picture]")) {
         return "picture";
       }
 
@@ -1961,6 +1962,11 @@ export function readAlignment({
       (child.matches("img, [data-device]") ||
         (child.matches("div") && child.childNodes.length === 0))
     ) {
+      return true;
+    }
+
+    // A road shows the places around the learner: the line, its dots and its flag say it goes on.
+    if (clip.closest("[data-slot=road]")) {
       return true;
     }
 
