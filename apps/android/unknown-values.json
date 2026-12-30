@@ -224,6 +224,7 @@
   "SharedMindMap.status",
   "SketchAssessment.subject",
   "SkillOutlineGeneration.status",
+  "SkillTestQuestion.screen.level",
   "Source.kind",
   "Source.visibility",
   "SpeakingPaperTask.mode",
