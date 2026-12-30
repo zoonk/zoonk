@@ -1,6 +1,5 @@
 import { FRAME_GUTTER_CLASS } from "@zoonk/ui/components/frame-gutter-class";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { Spinner } from "@zoonk/ui/components/spinner";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type ComponentProps, type ReactNode } from "react";
 
@@ -81,7 +80,7 @@ export function CompanyPageTitle({ children, end }: { children: ReactNode; end?:
   );
 }
 
-/** Courses listed together, all one size: four to a line on a computer, a list on a phone. */
+/** Lessons or courses listed together, all one size: four to a line on a computer, a list on a phone. */
 export const COURSE_GRID_CLASS =
   "grid gap-5 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-9 lg:grid-cols-3 xl:grid-cols-4";
 
@@ -90,22 +89,22 @@ export const COURSE_CARD_CLASS = "items-center gap-4 sm:flex-col sm:items-stretc
 export const COURSE_PICTURE_CLASS =
   "h-18 w-26 rounded-lg sm:aspect-3/2 sm:h-auto sm:w-full sm:rounded-xl";
 
-const FIRST_COURSES = ["one", "two", "three", "four", "five", "six", "seven", "eight"];
+const NEXT_LESSONS = ["one", "two", "three"];
 
-/** The room of the first courses, under what's being made while they're awaited. */
-export function CompanyPageCoursesRoom({ children }: { children?: ReactNode }) {
+/** The room of the page's lessons: the first with its picture large, then the ones listed under it. */
+function CompanyPageLessonsRoom() {
   return (
-    <div className="flex flex-col gap-6">
-      {children ? (
-        <ol aria-live="polite" className="flex max-w-full flex-col gap-4 text-base">
-          {children}
-        </ol>
-      ) : (
-        <Skeleton className="h-control w-full rounded-lg lg:w-92" />
-      )}
-      <div aria-hidden="true" className={COURSE_GRID_CLASS}>
-        {FIRST_COURSES.map((course) => (
-          <div className={cn("flex", COURSE_CARD_CLASS)} key={course}>
+    <div className="flex flex-col gap-10 lg:gap-12">
+      <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-10">
+        <Skeleton className="aspect-3/2 w-full rounded-xl" />
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-6 w-4/5 rounded-sm" />
+          <Skeleton className="h-3.5 w-12 rounded-sm" />
+        </div>
+      </div>
+      <div className={COURSE_GRID_CLASS}>
+        {NEXT_LESSONS.map((lesson) => (
+          <div className={cn("flex", COURSE_CARD_CLASS)} key={lesson}>
             <Skeleton className={cn("shrink-0", COURSE_PICTURE_CLASS)} />
             <div className="flex w-full flex-col gap-2">
               <Skeleton className="h-4 w-4/5 rounded-sm" />
@@ -115,30 +114,6 @@ export function CompanyPageCoursesRoom({ children }: { children?: ReactNode }) {
         ))}
       </div>
     </div>
-  );
-}
-
-/** One thing the page gets, with where it stands: `mark` once it's there, a spinner while it's made. */
-export function CompanyPageStep({
-  children,
-  current = false,
-  mark,
-}: {
-  children: ReactNode;
-  current?: boolean;
-  mark?: ReactNode;
-}) {
-  const waiting = current ? (
-    <Spinner aria-hidden="true" className="size-5" />
-  ) : (
-    <span aria-hidden="true" className="bg-foreground/20 size-2 rounded-full" />
-  );
-
-  return (
-    <li aria-current={current ? "step" : undefined} className="flex min-w-0 items-center gap-3">
-      <span className="flex size-5 shrink-0 items-center justify-center">{mark ?? waiting}</span>
-      <span className={cn("truncate", !current && "text-muted-foreground")}>{children}</span>
-    </li>
   );
 }
 
@@ -152,7 +127,7 @@ export function CompanyPageRoom({ bar }: { bar?: ReactNode }) {
       </CompanyPageHeader>
       <CompanyPageMain aria-hidden="true">
         <Skeleton className="mb-6 h-7 w-96 max-w-full rounded-md lg:mb-7 lg:h-8" />
-        <CompanyPageCoursesRoom />
+        <CompanyPageLessonsRoom />
       </CompanyPageMain>
     </CompanyPage>
   );
