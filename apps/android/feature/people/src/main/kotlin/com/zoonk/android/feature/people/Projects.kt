@@ -47,6 +47,7 @@ import com.zoonk.android.data.collectShown
 import com.zoonk.android.feature.brands.CARDS_FROM
 import com.zoonk.android.feature.brands.FACT_ROOM
 import com.zoonk.android.feature.brands.FacingLists
+import com.zoonk.android.feature.brands.VerifiedMark
 import com.zoonk.android.feature.brands.opens
 import com.zoonk.android.feature.brands.wide
 import com.zoonk.android.feature.onboarding.start.GoalErrorAlert
@@ -289,7 +290,10 @@ private fun MadeBy(
 ) {
     PersonPhoto(person.name, person.photoUrl, companyMarkSize(36.dp))
     Column {
-        Text(person.name, style = MaterialTheme.typography.titleSmall)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(person.name, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleSmall)
+            if (person.isVerified) VerifiedMark()
+        }
         person.now?.let { Text(it.title, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall) }
     }
 }

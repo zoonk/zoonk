@@ -24,12 +24,14 @@ struct PersonCard: View {
 
 struct PersonRows: View {
   let rows: [PeopleSchema.PersonSummary]
+  /// Search leaves the check to the page, for people as for companies.
+  var showsVerified = true
   var body: some View {
     ForEach(rows, id: \.username) { person in
       PageLink(route: .person(person.username)) {
         PersonCard(
           name: person.name, image: person.photoUrl,
-          line: person.now?.value1.title ?? person.line, isVerified: person.isVerified)
+          line: person.now?.value1.title ?? person.line, isVerified: showsVerified && person.isVerified)
       }.listRowSeparator(.hidden)
     }
   }
