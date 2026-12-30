@@ -9,13 +9,12 @@ import { opensOnUnwrittenPlan } from "../../goals/find-opening";
 import { findInstrumentChoice } from "../../goals/match-instrument";
 import { readGoalOpening } from "../../goals/read-goal-opening";
 import { LANGUAGE_REASON_VIEWS, toLanguageAimView } from "../../language/aims/language-aims";
-import { loadLanguageStart } from "../../language/levels/current-language-level";
 import { type OwnedGoal, findOwnedGoal, getAnswerTimeZone } from "../../learner/_utils/owned-goal";
 import { readLearningProfile } from "../../learner/facts/learning-profile";
 import { readProfileQuestionState } from "../../learner/facts/profile-questions";
 import { readReadingScripts } from "../../learner/facts/reading-scripts";
 import { readRecentCountries } from "../../learner/facts/recent-countries";
-import { isFirstLessonUnknown } from "../../plans/_utils/first-lesson-unknown";
+import { isFirstLessonComing, opensOnPlanLesson } from "../../plans/_utils/first-lesson-coming";
 import { readPlanReadiness } from "../../plans/_utils/plan-readiness";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { findLearningProfileView } from "../../profile/_utils/learning-profile-view";
@@ -153,15 +152,11 @@ async function readLessonWait({
   goal: Goal;
   planReadiness: Awaited<ReturnType<typeof readPlanReadiness>>;
 }): Promise<{ readiness: OnboardingView["planReadiness"]; waitsForPlan: boolean }> {
-  // A first lesson taken from the plan has no skill of its own, so the wait for it stays the plan's.
-  const isPlanFirst = async () =>
-    firstLesson
-      ? goal.kind === "language" && (await loadLanguageStart(goal)) === "A2"
-      : opensOnUnwrittenPlan({ ...goal, hasMaterial: false });
-
   const [isPending, waitsForPlan] = await Promise.all([
-    planReadiness?.ready ? isFirstLessonUnknown({ firstLesson, goal }) : true,
-    goal.openingSkill === null && isPlanFirst(),
+    planReadiness?.ready ? isFirstLessonComing({ firstLesson, goal }) : true,
+    firstLesson
+      ? opensOnPlanLesson(goal)
+      : goal.openingSkill === null && opensOnUnwrittenPlan({ ...goal, hasMaterial: false }),
   ]);
 
   return {

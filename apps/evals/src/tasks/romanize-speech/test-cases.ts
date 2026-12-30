@@ -49,6 +49,26 @@ export const TEST_CASES: TestCase<RomanizeSpeechExpected, RomanizeSpeechInput>[]
     userInput: { ...NAME, heard: "ああ、名前は何ですか?", language: "ja" },
   },
   {
+    expected: { sound: "iie, kekkō desu" },
+    id: "ja-long-vowel-the-line-lacks",
+    userInput: {
+      heard: "いいえ、結構です。",
+      language: "ja",
+      line: "はい、 おねがいします",
+      lineSound: "hai, onegaishimasu",
+    },
+  },
+  {
+    expected: { sound: "tōkyō-made ikura-desu-ka" },
+    id: "ja-long-vowels-in-a-place",
+    userInput: {
+      heard: "東京までいくらですか。",
+      language: "ja",
+      line: "えきまで いくらですか",
+      lineSound: "eki-made ikura-desu-ka",
+    },
+  },
+  {
     expected: { sound: "mul han jan juseyo" },
     id: "ko-another-word",
     userInput: {

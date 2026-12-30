@@ -96,7 +96,10 @@ function RecordAnswer({
 
   return (
     <>
-      <RecordCue prompt={micProblem ? null : undefined} recorder={recorder} />
+      <RecordCue
+        prompt={micProblem || problem === "noSpeech" ? null : undefined}
+        recorder={recorder}
+      />
 
       <div aria-live="polite" className="empty:hidden">
         {limit && <LessonHelpLimitNotice limit={limit} />}

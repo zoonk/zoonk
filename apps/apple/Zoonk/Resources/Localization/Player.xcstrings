@@ -715,6 +715,9 @@
     },
     "Show the sentence" : {
       "comment" : "Accessibility label of the button beside a sentence the learner has to say from memory. It shows the hidden sentence."
+    },
+    "Write in %@" : {
+      "comment" : "Asks a language learner to write a line, in the same tone as “Write your answer”. The placeholder is the language they're learning."
     }
   },
   "version" : "1.0"

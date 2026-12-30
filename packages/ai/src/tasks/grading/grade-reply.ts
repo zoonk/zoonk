@@ -13,7 +13,7 @@ import instructions from "./grade-reply.prompt.md";
 const EVALUATION_MODEL = "google/gemini-decision-2";
 
 /** Above every wrong reply in the eval, and below most right ones. */
-const RIGHT_AT = 0.3;
+const RIGHT_AT = 0.25;
 
 type ReplyLine = { speaker: "learner" | "partner"; text: string };
 
@@ -49,7 +49,8 @@ function toInput(input: GradeReplyInput): Record<string, string> {
     }),
     CUE: input.cue,
     EXAMPLE_REPLY: input.exampleReply,
-    REPLY: input.reply,
+    // A tile keeps the capital its own line opens with, and inside another order it read as a mistake.
+    REPLY: input.reply.toLocaleLowerCase(input.targetLanguage),
   };
 }
 

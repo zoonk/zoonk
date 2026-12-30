@@ -137,11 +137,10 @@ struct LessonAudioButton: View {
 /// Play and "Play slowly" right after a word, a letter or a line read aloud.
 struct LessonInlineAudio: View {
   let url: URL?
-  var takesKey = false
 
   var body: some View {
     HStack(spacing: 0) {
-      LessonAudioButton(url: url, style: .inline, takesKey: takesKey)
+      LessonAudioButton(url: url, style: .inline)
       LessonAudioButton(url: url, style: .inline, slow: true)
     }
   }
@@ -195,8 +194,6 @@ final class LessonPromptAudio {
   private(set) var failed: URL?
   private(set) var isSlow = false
   private(set) var prompt: URL?
-  /// The prompt the bar plays: nil for a line that has its sound beside it.
-  private(set) var barPrompt: URL?
   @ObservationIgnored private var task: Task<Void, Never>?
 
   /// The screen in view, or the prompt it shows, changed: the last prompt stops and this one plays
@@ -205,7 +202,6 @@ final class LessonPromptAudio {
   func enter(prompt: URL?, line: URL? = nil, isSaid: Bool = false, audio: LessonAudio) {
     stop(audio: audio)
     self.prompt = prompt ?? line
-    barPrompt = prompt
     failed = nil
 
     if let prompt = self.prompt, !isSaid {

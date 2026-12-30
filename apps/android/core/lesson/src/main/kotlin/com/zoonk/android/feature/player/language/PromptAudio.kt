@@ -38,6 +38,7 @@ import com.zoonk.android.feature.player.model.LessonStep
 import com.zoonk.android.feature.player.model.StepContent
 import com.zoonk.android.feature.player.model.StepKind
 import com.zoonk.android.feature.player.steps.StepActions
+import com.zoonk.android.feature.player.steps.isRecordingAnswer
 import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.TakeTaskBarKey
 import com.zoonk.android.ui.components.TaskBarKey
@@ -175,10 +176,7 @@ internal fun lineAudioUrl(
     }
 }
 
-/**
- * A line to say with its sound after it, which P plays too. It waits while the microphone is on ([recording]), or it would be in
- * the take.
- */
+/** A line to say with its sound after it, which waits while the microphone is on ([recording]), or it would be in the take. */
 @Composable
 internal fun LineSound(
     url: String,
@@ -186,7 +184,6 @@ internal fun LineSound(
     recording: Boolean,
 ) {
     LaunchedEffect(recording) { if (recording) prompt.cancel() }
-    TakeTaskBarKey(TaskBarKey.Sound, { prompt.toggle(url) }.takeUnless { recording })
     PromptAudioInlineButton(url, prompt, enabled = !recording)
 }
 
@@ -199,8 +196,8 @@ internal fun shownPromptUrl(
 
 /**
  * The bar's sound, between back and the main action, which P plays and pauses too, as on main: the word or letter a reading
- * screen shows, or the sentence a listening screen asks about, which stays quiet once the learner can't listen. Listening says
- * on its screen when its sentence didn't play and offers to play it again.
+ * screen shows, the line to say, or the sentence a listening screen asks about, which stays quiet once the learner can't listen.
+ * Listening says on its screen when its sentence didn't play and offers to play it again.
  */
 @Composable
 fun PromptAudioBarButton(
@@ -209,12 +206,16 @@ fun PromptAudioBarButton(
     actions: StepActions,
     prompt: PromptAudio,
 ) {
-    val url = shownPromptUrl(step, lesson, actions.cantTalk, actions.cantListen) ?: return
+    val url =
+        shownPromptUrl(step, lesson, actions.cantTalk, actions.cantListen)
+            ?: lineAudioUrl(step, lesson, actions.cantTalk, actions.cantListen)
+            ?: return
+    val recording = isRecordingAnswer(step, actions)
     val state = if (step.isReadStep) prompt.state else prompt.state.withoutFailure()
     val label = pronunciationLabel(state)
     val toggle = { prompt.toggle(url) }
-    TakeTaskBarKey(TaskBarKey.Sound, toggle)
-    OutlinedIconButton(onClick = toggle, modifier = Modifier.semantics { contentDescription = label }) {
+    TakeTaskBarKey(TaskBarKey.Sound, toggle.takeUnless { recording })
+    OutlinedIconButton(onClick = toggle, modifier = Modifier.semantics { contentDescription = label }, enabled = !recording) {
         SpeechStatusIcon(state) { PlayIcon() }
     }
 }

@@ -12,7 +12,9 @@ import {
   transcribeSpeech,
 } from "@zoonk/ai/tasks/language/transcribe-speech";
 import { safeAsync, withoutPayload } from "@zoonk/utils/error";
+import { hasLatinLetter, isWrittenInLatin, usesNonLatinScript } from "@zoonk/utils/languages";
 import { logWarning } from "@zoonk/utils/logger";
+import { getReadingScripts } from "@zoonk/utils/reading-script";
 import { toLineKey } from "../../../language/words/find-words";
 import { type SpokenAnswerMatch, matchSpokenAnswer, saysEveryWord } from "../spoken-answer-match";
 import { firstMatching } from "./first-matching";
@@ -119,6 +121,15 @@ async function toListener({
   };
 }
 
+/**
+ * Whether a listener wrote letters the language isn't written in: it spelled out sounds it couldn't
+ * place, so what they seem to say is a guess ("Anna Jenni death" for "Anna janai desu").
+ */
+function spellsOutSounds({ heard, language }: { heard: string; language: string }): boolean {
+  const isReadInLatin = !usesNonLatinScript(language) || getReadingScripts(language).length > 0;
+  return !isReadInLatin && hasLatinLetter(heard) && isWrittenInLatin(heard);
+}
+
 /** Listeners mostly write the same words, which are judged once. Undefined when nobody could tell. */
 class TranscriptJudge {
   private readonly ask: (transcript: string) => Promise<boolean>;
@@ -179,7 +190,13 @@ export async function listenToRecording({
     language,
   });
 
-  const meaning = fromMemory && new TranscriptJudge({ ask: fromMemory.saysTheMeaning, language });
+  const meaning =
+    fromMemory &&
+    new TranscriptJudge({
+      ask: async (heard) =>
+        !spellsOutSounds({ heard, language }) && fromMemory.saysTheMeaning(heard),
+      language,
+    });
 
   const asked = [transcribe(input), transcribe(input, NO_SPEECH_CHECK_MODEL), recognize(input)];
 

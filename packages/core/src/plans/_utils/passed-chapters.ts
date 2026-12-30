@@ -10,6 +10,8 @@ import { type PlanState } from "../path/plan-state";
 export type PassedChapter = {
   chapterId: string | null;
   lessons: number;
+  /** The first lesson left of a chapter the learner began, which their plan shows as studied. */
+  nextTitle: string | null;
   skillIds: string[];
   title: string;
 };
@@ -40,9 +42,10 @@ async function loadChaptersBefore({
           goalSkills: { columns: { skillId: true } },
           lessons: {
             columns: {},
+            orderBy: (row) => [asc(row.position)],
             with: {
               lesson: {
-                columns: { id: true, identityKey: true, setAsideAt: true },
+                columns: { id: true, identityKey: true, setAsideAt: true, title: true },
                 with: { skills: { columns: { skillId: true } } },
               },
             },
@@ -59,9 +62,7 @@ async function loadChaptersBefore({
 
     return {
       chapterId,
-      lessonIds: lessons.flatMap((lesson) =>
-        lesson.setAsideAt || isReadingLesson(lesson) ? [] : [lesson.id],
-      ),
+      lessons: lessons.filter((lesson) => !lesson.setAsideAt && !isReadingLesson(lesson)),
       level,
       skillIds: [...chapter.goalSkills, ...lessons.flatMap((lesson) => lesson.skills)].map(
         (tag) => tag.skillId,
@@ -106,15 +107,25 @@ async function loadPassed({
     settings.chapterMoves?.flatMap((move) => (move.to === "out" ? [] : move.chapterId)),
   );
 
-  const chapters = before.flatMap(({ lessonIds, skillIds, ...chapter }): Leveled[] => {
+  const chapters = before.flatMap(({ lessons, skillIds, ...chapter }): Leveled[] => {
     const own = [...new Set(skillIds)].filter((id) => planned.has(id));
-    const waiting = lessonIds.filter((id) => (status.get(id) ?? "skipped") === "skipped");
+    const waiting = lessons.filter(({ id }) => (status.get(id) ?? "skipped") === "skipped");
 
     // One the learner opened before stays in their plan while the rest of its chapter waits.
-    const isPassed = lessonIds.some((id) => !status.has(id)) && !broughtBack.has(chapter.chapterId);
+    const isPassed =
+      lessons.some(({ id }) => !status.has(id)) && !broughtBack.has(chapter.chapterId);
+
+    const isBegun = waiting.length < lessons.length;
 
     return own.length > 0 && isPassed
-      ? [{ ...chapter, lessons: waiting.length, skillIds: own }]
+      ? [
+          {
+            ...chapter,
+            lessons: waiting.length,
+            nextTitle: isBegun ? (waiting[0]?.title ?? null) : null,
+            skillIds: own,
+          },
+        ]
       : [];
   });
 
@@ -128,6 +139,7 @@ async function loadPassed({
             chapterId: null,
             lessons,
             level: levels.get(skillId) ?? null,
+            nextTitle: null,
             skillIds: [skillId],
             title: name,
           },

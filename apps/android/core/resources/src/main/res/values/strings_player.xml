@@ -100,6 +100,8 @@ Marks the learner's answer as wrong. -->
     <string name="player_enter_hint">Press Enter to check, Shift+Enter for a new line.</string>
     <string name="player_your_answer">Your answer</string>
     <string name="player_write_your_answer">Write your answer</string>
+    <!-- Asks a language learner to write a line, in the same tone as “Write your answer”. %1$s is the language they're learning. -->
+    <string name="player_write_in">Write in %1$s</string>
 
     <string name="player_wait_stopped">We couldn’t get this lesson ready</string>
     <!-- [start-button] Begins an activity, lesson, goal, or other learning flow. -->

@@ -7,7 +7,7 @@ import {
   inLearnerScript,
 } from "../language/reading-script/_utils/learner-script";
 import { readCurriculumRebuild } from "../learner/facts/curriculum-rebuild";
-import { isFirstLessonUnknown } from "./_utils/first-lesson-unknown";
+import { isFirstLessonComing } from "./_utils/first-lesson-coming";
 import { loadOwnedPlanContext } from "./_utils/owned-plan";
 import { buildPathView } from "./path/path-view";
 import { type PlanPathView } from "./plan-path-view-contract";
@@ -32,9 +32,7 @@ export async function getGoalPath(goalId: string): Promise<GoalPathResult> {
     goal.planRevealedAt ? false : readCurriculumRebuild(goal.userId, goalId),
     goal.planRevealedAt
       ? false
-      : readGoalOpening(goal).then(({ firstLesson }) =>
-          isFirstLessonUnknown({ firstLesson, goal }),
-        ),
+      : readGoalOpening(goal).then(({ firstLesson }) => isFirstLessonComing({ firstLesson, goal })),
   ]);
 
   for (const course of plan.productCourses ?? []) {

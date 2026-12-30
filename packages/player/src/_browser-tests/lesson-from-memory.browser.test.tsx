@@ -12,7 +12,8 @@ type GradeSpokenAnswer = NonNullable<LessonPlayerAdapters["gradeSpokenAnswer"]>;
 
 const LINE = "How much is the rent?";
 
-function sound() {
+/** The line's sound beside it, then the bar's. */
+function sounds() {
   return page.getByRole("button", { name: /^(?:Play|Pause) pronunciation/u });
 }
 
@@ -37,7 +38,7 @@ describe("a line said from memory", () => {
     await expect.element(page.getByRole("heading", { name: "Quanto é o aluguel?" })).toBeVisible();
 
     await expect.element(page.getByText(LINE)).not.toBeInTheDocument();
-    await expect.element(sound()).not.toBeInTheDocument();
+    await expect.element(sounds()).not.toBeInTheDocument();
 
     await sayIt();
 
@@ -51,12 +52,14 @@ describe("a line said from memory", () => {
     await page.getByRole("button", { name: "Show the sentence" }).click();
 
     await expect.element(page.getByText(LINE)).toBeVisible();
-    await expect.element(sound()).toBeEnabled();
+    await expect.element(sounds().nth(0)).toBeEnabled();
+    await expect.element(sounds().nth(1)).toBeEnabled();
 
     // The microphone would take the line's own sound for the learner's voice.
     await page.getByRole("button", { name: "Record" }).click();
 
-    await expect.element(sound()).toBeDisabled();
+    await expect.element(sounds().nth(0)).toBeDisabled();
+    await expect.element(sounds().nth(1)).toBeDisabled();
 
     await page.getByRole("button", { name: /^Stop/u }).click();
 

@@ -2,6 +2,7 @@
 
 import { AnswerDiffFix } from "@zoonk/learn/_components/answer-diff-parts";
 import { FeedbackLine } from "@zoonk/learn/_components/feedback-line";
+import { SoundInBar } from "@zoonk/learn/_components/main-action-slot";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
 import { keepSpacedMarks } from "@zoonk/utils/spaced-marks";
@@ -9,7 +10,7 @@ import { segmentWords } from "@zoonk/utils/string";
 import { EyeIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { Fragment } from "react";
-import { PromptAudioAfterText } from "../../components/prompt-audio-button";
+import { PromptAudioAfterText, PromptAudioButton } from "../../components/prompt-audio-button";
 import { QuestionText } from "../../components/question-text";
 import { usePromptAudio } from "../../player-audio-context";
 import { Transcript } from "../feedback/heard-transcript";
@@ -101,7 +102,8 @@ function MarkedLine({ result, text }: { result: LessonStepResult | undefined; te
 }
 
 /**
- * The line and its sound. The sound waits while the microphone is on, or it would be in the take.
+ * The line and its sound, which plays from the bar too, where a thumb already is. The sound waits
+ * while the microphone is on, or it would be in the take.
  */
 function SpokenLine({
   alsoCorrect = false,
@@ -139,7 +141,14 @@ function SpokenLine({
           line
         )}
       </Tag>
-      {audio && <PromptAudioAfterText audio={audio} disabled={recording} />}
+      {audio && (
+        <>
+          <PromptAudioAfterText audio={audio} disabled={recording} />
+          <SoundInBar>
+            <PromptAudioButton audio={audio} disabled={recording} variant="icon" />
+          </SoundInBar>
+        </>
+      )}
     </div>
   );
 }

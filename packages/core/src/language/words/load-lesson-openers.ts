@@ -14,11 +14,11 @@ import { orderDueWords, orderWordsTaughtToday } from "./pick-returning-lines";
 
 const MAX_OPENERS = 3;
 
-/** With nothing due, as on a first day, the next lesson goes on from the last with two of its lines. */
+/** With nothing due, as on a first day, the next lesson goes on from the last with two lines. */
 const MAX_FROM_TODAY = 2;
 
-/** So a lesson opened again after its first openers were answered doesn't start with three more. */
-async function countAnsweredOpeners({
+/** A lesson opened again goes on from the openers already answered. */
+async function findAnsweredOpeners({
   lessonId,
   since,
   userId,
@@ -26,7 +26,7 @@ async function countAnsweredOpeners({
   lessonId: string;
   since: Date;
   userId: string;
-}): Promise<number> {
+}): Promise<ReadonlySet<string | null>> {
   const answers = await db.query.attempts.findMany({
     columns: { stepId: true },
     where: {
@@ -36,7 +36,7 @@ async function countAnsweredOpeners({
     },
   });
 
-  return new Set(answers.map((answer) => answer.stepId)).size;
+  return new Set(answers.map((answer) => answer.stepId));
 }
 
 /**
@@ -77,7 +77,7 @@ export async function loadLessonOpeners({
   const since = getStartOfLocalDay({ localDate: today, timeZone });
 
   const [answered, lines] = await Promise.all([
-    countAnsweredOpeners({ lessonId, since, userId }),
+    findAnsweredOpeners({ lessonId, since, userId }),
     loadReturningLines({
       activeGoal: goal,
       ...(isAnyDue && { before: since }),
@@ -92,7 +92,8 @@ export async function loadLessonOpeners({
   const seed = `openers:${userId}:${today.toISOString()}`;
 
   const screens = await loadReturningScreens({
-    count: (isAnyDue ? MAX_OPENERS : MAX_FROM_TODAY) - answered,
+    // An answer moves a due word on. It leaves one taught today, so its line is picked again.
+    count: isAnyDue ? MAX_OPENERS - answered.size : MAX_FROM_TODAY,
     lines,
     seed,
     userId,
@@ -100,7 +101,7 @@ export async function loadLessonOpeners({
   });
 
   return inLearnerScript(
-    screens.map((screen) => screen.shown),
+    screens.map((screen) => screen.shown).filter((step) => !answered.has(step.id)),
     { language: targetLanguage, userId },
   );
 }

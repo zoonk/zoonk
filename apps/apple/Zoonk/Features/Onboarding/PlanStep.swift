@@ -223,7 +223,7 @@ private struct PlanWaitView: View {
       lesson = GuideStep(
         id: "lesson", state: .working, symbol: "book", title: lessonTitle(phase),
         detail: minutesLeft(seconds: seconds, share: share, since: started, at: date),
-        share: share)
+        share: share, turns: isLate(seconds: seconds, since: started, at: date))
       plan = .plan()
     case .lessonReady(let ready):
       lesson = GuideStep(
@@ -239,7 +239,7 @@ private struct PlanWaitView: View {
         id: "plan", state: .working, symbol: "map",
         title: phase == .notice ? noticeTitle : Text(SetupStrip<EmptyView>.building),
         detail: minutesLeft(seconds: seconds, share: share, since: started, at: date),
-        share: share)
+        share: share, turns: isLate(seconds: seconds, since: started, at: date))
     case .planReady:
       lesson = lessonRow(writtenTitle)
       plan = .plan(state: .current)
@@ -258,11 +258,11 @@ private struct PlanWaitView: View {
   }
 
   private func lessonTitle(_ phase: SetupWait.LessonPhase) -> Text {
-    switch phase {
-    case .notice: noticeTitle
-    case .preparing: Text(LocalizedStringResource.preparingLessonOne)
-    case .writing: Text(LocalizedStringResource.writingLessonOne)
-    }
+    phase == .notice ? noticeTitle : Text(LocalizedStringResource.writingLessonOne)
+  }
+
+  private func isLate(seconds: Double, since: Date, at date: Date) -> Bool {
+    date >= since.addingTimeInterval(seconds)
   }
 
   /// Past the usual time no number would be true, so the wait says that instead of nothing.

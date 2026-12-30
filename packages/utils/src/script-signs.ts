@@ -111,6 +111,11 @@ function takeApart({ script, text }: { script: string; text: string }): string {
     : text.normalize("NFC");
 }
 
+/** A text as its readers write it, with or without the marks that spell Arabic's short vowels. */
+export function withoutShortVowels(text: string): string {
+  return text.normalize("NFC").replaceAll(UNWRITTEN, "");
+}
+
 /**
  * What someone has to know to read a text: its letters and marks, a Chinese word whole, a Japanese
  * word's kanji together.
@@ -119,7 +124,7 @@ function takeApart({ script, text }: { script: string; text: string }): string {
  */
 export function listSigns({ language, text }: { language: string; text: string }): string[] {
   const script = getScript(language);
-  const written = text.toLowerCase().replaceAll(UNWRITTEN, "");
+  const written = withoutShortVowels(text.toLowerCase());
 
   if (WORD_SCRIPTS.has(script)) {
     return [...new Set(written.match(HAN))];
@@ -251,7 +256,15 @@ export function countBasicSignLessons(pair: {
   targetLanguage: string;
 }): number {
   const basic = listBasicSigns(pair.targetLanguage) ?? [];
-  return Math.min(countReadingLessons(pair), Math.ceil(basic.length / OPEN_ENDED_SIGNS));
+  const katakana = basic.filter((sign) => KATAKANA.test(sign)).length;
+
+  // Katakana starts in a lesson of its own, however few signs are left for the one before.
+  const lessons = [basic.length - katakana, katakana].reduce(
+    (total, signs) => total + Math.ceil(signs / OPEN_ENDED_SIGNS),
+    0,
+  );
+
+  return Math.min(countReadingLessons(pair), lessons);
 }
 
 export type ReadingLessonSigns = {

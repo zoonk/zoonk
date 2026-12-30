@@ -229,7 +229,7 @@ private struct LessonPlayerContent: View {
           LessonExplainView(shown: shown, store: store, recap: state.recap)
         } bar: {
           LessonActionBar(
-            store: store, state: state, step: step, promptAudio: store.promptAudio.barPrompt,
+            store: store, state: state, step: step, promptAudio: store.promptAudio.prompt,
             isInExplain: true)
         }
         .environment(store.work(for: step.id, round: state.rounds[step.id] ?? 0))

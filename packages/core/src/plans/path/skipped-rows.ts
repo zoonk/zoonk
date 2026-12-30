@@ -177,9 +177,12 @@ function listBasicEntries({
   ];
 }
 
-/** The chapters before a language learner's start, each coming back as the next one to study. */
+/**
+ * The chapters before a language learner's start, each coming back as the next one to study. One they
+ * began goes by its next lesson, since their plan shows the chapter itself as studied.
+ */
 function listBeforeStartEntries(passed: readonly PassedChapter[]): SkippedEntry[] {
-  return passed.map(({ chapterId, lessons, skillIds, title }) => ({
+  return passed.map(({ chapterId, lessons, nextTitle, skillIds, title }) => ({
     addBack: { chapterId, kind: "chapter", skillIds, title },
     row: {
       items: [],
@@ -187,7 +190,7 @@ function listBeforeStartEntries(passed: readonly PassedChapter[]): SkippedEntry[
       kind: "basic",
       lessons,
       number: null,
-      title,
+      title: nextTitle ?? title,
     },
   }));
 }

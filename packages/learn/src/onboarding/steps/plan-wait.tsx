@@ -74,6 +74,7 @@ function useWaitSteps({
     detail: timeLeft(lessonWait.minutes),
     icon: BookOpenIcon,
     key: "lesson",
+    moving: lessonWait.minutes === null,
     share: Math.min(lessonWait.value / 100, MOST_SHARE),
     state: "current",
     title: reading ? noticeTitle : t("Writing lesson 1"),
@@ -103,6 +104,7 @@ function useWaitSteps({
           detail: timeLeft(planWait.minutes),
           icon: MapIcon,
           key: "plan",
+          moving: planWait.minutes === null,
           share: Math.min(planWait.value / 100, MOST_SHARE),
           state: "current",
           title: reading ? noticeTitle : t("Building your plan"),
@@ -142,9 +144,7 @@ function useBuddyLine(wait: SetupWait): string | null {
 
   switch (wait.kind) {
     case "lesson":
-      return t(
-        "Only your first lesson takes a while. I’ll get your next lessons ready while you study.",
-      );
+      return t("Only your first lesson takes a while.");
     case "lessonReady":
       return t("Try your first lesson to see how it works.");
     case "plan":

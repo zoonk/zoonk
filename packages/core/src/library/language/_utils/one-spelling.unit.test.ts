@@ -69,6 +69,35 @@ describe(withOneSpelling, () => {
     ]);
   });
 
+  it("leaves a particle that ends in the vowel the next word starts with", () => {
+    expect(
+      spell({
+        chapter: { romanization: "onegaishimasu", text: "おねがいします" },
+        language: "ja",
+        lines: [{ romanization: "kōhī o onegai shimasu", text: "コーヒー を おねがい します" }],
+      }),
+    ).toStrictEqual(["コーヒー を おねがいします (kōhī o onegaishimasu)"]);
+  });
+
+  it.each([
+    ["th", { romanization: "maa", text: "มา" }, { romanization: "máa", text: "ม้า" }],
+    ["hi", { romanization: "kam", text: "कम" }, { romanization: "kām", text: "काम" }],
+  ])("keeps two words told apart by a mark or a long vowel (%s)", (language, chapter, other) => {
+    expect(spell({ chapter, language, lines: [other] })).toStrictEqual([
+      `${other.text} (${other.romanization})`,
+    ]);
+  });
+
+  it("spells a word one way wherever its mark is written", () => {
+    expect(
+      spell({
+        chapter: { romanization: "shukran", text: "شكرًا" },
+        language: "ar",
+        lines: [{ romanization: "šukran", text: "شكراً" }],
+      }),
+    ).toStrictEqual(["شكراً (shukran)"]);
+  });
+
   it("keeps two readings of one character apart", () => {
     expect(
       spell({

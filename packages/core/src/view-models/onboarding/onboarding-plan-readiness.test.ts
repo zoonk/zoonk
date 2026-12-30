@@ -35,6 +35,12 @@ async function readReadiness(goalId: string) {
   return view.onboarding.planReadiness;
 }
 
+/** What setup reads, and the plan by itself. */
+async function areReady(goalId: string) {
+  const [{ ready }, path] = await Promise.all([readReadiness(goalId), getGoalPath(goalId)]);
+  return [ready, path.status === "ready" && path.plan.ready];
+}
+
 describe("the onboarding view's plan readiness", () => {
   it("keeps a failed rebuild behind Try again rather than revealing its old graph", async () => {
     const { goal, library } = await setup();
@@ -76,25 +82,53 @@ describe("the onboarding view's plan readiness", () => {
     mockSession(user.id);
     await createSetUpGoalPlan({ goalId: goal.id, graph: library.graph });
 
-    const isReady = async () => {
-      const [{ ready }, path] = await Promise.all([readReadiness(goal.id), getGoalPath(goal.id)]);
-      return [ready, path.status === "ready" && path.plan.ready];
-    };
-
     vi.stubGlobal("zoonkOutlineRunReader", async () => true);
 
-    await expect(isReady()).resolves.toStrictEqual([false, false]);
+    await expect(areReady(goal.id)).resolves.toStrictEqual([false, false]);
 
     vi.stubGlobal("zoonkOutlineRunReader", async () => false);
 
-    await expect(isReady()).resolves.toStrictEqual([true, true]);
+    await expect(areReady(goal.id)).resolves.toStrictEqual([true, true]);
 
     vi.stubGlobal("zoonkOutlineRunReader", async () => true);
 
     const { id: openingLessonId } = await libraryLessonFixture({ contentStatus: "running" });
     await db.update(tables.goals).set({ openingLessonId }).where(eq(tables.goals.id, goal.id));
 
-    await expect(isReady()).resolves.toStrictEqual([true, true]);
+    await expect(areReady(goal.id)).resolves.toStrictEqual([true, true]);
+  });
+
+  it("isn't ready for a learner who already talks until the plan's own first lesson is written", async () => {
+    const [user, library, lesson] = await Promise.all([
+      userFixture(),
+      planLibraryFixture({ skills: [{ lessons: 2 }] }),
+      libraryLessonFixture({ contentStatus: "running" }),
+    ]);
+
+    const { goal } = await unplannedGoalFixture({
+      details: { level: "conversational" },
+      kind: "language",
+      planRevealedAt: null,
+      targetLanguage: "it",
+      userId: user.id,
+    });
+
+    mockSession(user.id);
+    await createSetUpGoalPlan({ goalId: goal.id, graph: library.graph });
+
+    await db
+      .update(tables.goals)
+      .set({ openingLessonId: lesson.id, openingSkill: null })
+      .where(eq(tables.goals.id, goal.id));
+
+    await expect(areReady(goal.id)).resolves.toStrictEqual([false, false]);
+
+    await db
+      .update(tables.lessons)
+      .set({ contentStatus: "completed" })
+      .where(eq(tables.lessons.id, lesson.id));
+
+    await expect(areReady(goal.id)).resolves.toStrictEqual([true, true]);
   });
 
   it("holds the old plan's reveal while its rebuild is owed or running", async () => {

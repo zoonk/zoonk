@@ -3,9 +3,14 @@ import {
   goalFixture,
   plannedSkills as graphSkills,
   planFixture,
+  planItemFixture,
 } from "@zoonk/testing/fixtures/goals";
 import { chapterSkillFixture } from "@zoonk/testing/fixtures/library-chapters";
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
+import {
+  studySessionBlockFixture,
+  studySessionFixture,
+} from "@zoonk/testing/fixtures/study-sessions";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
@@ -235,7 +240,9 @@ describe("a language goal's aim", () => {
 
     const [meeting, cafe, street, weekend, bar, date, hotel] = chapters.map((entry) => ({
       id: entry.chapter.id,
+      lessons: entry.lessons,
       skill: entry.skill,
+      title: entry.chapter.title,
     }));
 
     // The café is taught before the start, and again twice after it.
@@ -271,6 +278,15 @@ describe("a language goal's aim", () => {
 
     mockSession(user.id);
 
+    await planItemFixture({
+      chapterId: meeting?.id,
+      completedAt: new Date(),
+      lessonId: meeting?.lessons[0]?.id,
+      planId: plan.id,
+      skillId: meeting?.skill.id,
+      status: "done",
+    });
+
     const readAhead = async () => {
       const items = await db.query.planItems.findMany({
         orderBy: { position: "asc" },
@@ -296,6 +312,13 @@ describe("a language goal's aim", () => {
       [meeting, cafe, street].map((chapter) => `start:${chapter?.id}`),
     );
 
+    // The plan shows the chapter they began as studied, so what's left of it goes by its next lesson.
+    expect(skipped.map((row) => row.title)).toStrictEqual([
+      meeting?.lessons[1]?.title,
+      cafe?.title,
+      street?.title,
+    ]);
+
     await addBackToPlan({ goalId: goal.id, key: `start:${cafe?.id}` });
     await refreshGoalPath({ goalId: goal.id });
 
@@ -307,7 +330,7 @@ describe("a language goal's aim", () => {
       [meeting, street].map((chapter) => `start:${chapter?.id}`),
     );
 
-    // One added back in the middle of a chapter waits for it.
+    // One added back in the middle of a chapter waits for it, whose first lesson is only open.
     const underWay = foundRow(
       await db.query.planItems.findFirst({
         orderBy: { position: "asc" },
@@ -315,15 +338,31 @@ describe("a language goal's aim", () => {
       }),
     );
 
+    const session = await studySessionFixture({ goalId: goal.id, userId: user.id });
+
+    await studySessionBlockFixture({
+      payload: { planItemId: underWay.id },
+      sessionId: session.id,
+      startedAt: new Date(),
+      status: "active",
+    });
+
+    await addBackToPlan({ goalId: goal.id, key: `start:${street?.id}` });
+
+    await expect(readAhead()).resolves.toStrictEqual(
+      whole(cafe, street, weekend, bar, date, hotel),
+    );
+
     await db
       .update(tables.planItems)
       .set({ completedAt: new Date(), status: "done" })
       .where(eq(tables.planItems.id, underWay.id));
 
-    await addBackToPlan({ goalId: goal.id, key: `start:${street?.id}` });
+    await addBackToPlan({ goalId: goal.id, key: `start:${meeting?.id}` });
 
     await expect(readAhead()).resolves.toStrictEqual([
       ...whole(cafe).slice(1),
+      ...whole(meeting).slice(1),
       ...whole(street, weekend, bar, date, hotel),
     ]);
   });

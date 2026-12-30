@@ -573,9 +573,19 @@ struct LessonAnswerField: View {
   private var textStyle: TypeStyle { sizeClass == .regular ? .wideAnswer : .reading }
 
   private var prompt: Text {
-    isNumber
-      ? Text("Your answer", tableName: "Player")
-      : Text("Write your answer", tableName: "Player")
+    if isNumber {
+      return Text("Your answer", tableName: "Player")
+    }
+
+    guard let lessonLanguage else {
+      return Text("Write your answer", tableName: "Player")
+    }
+
+    return Text(
+      "Write in \(Locale.appLanguage.languageName(lessonLanguage))", tableName: "Player",
+      comment:
+        "Asks a language learner to write a line, in the same tone as “Write your answer”. The placeholder is the language they're learning."
+    )
   }
 
   var body: some View {
@@ -678,17 +688,15 @@ private struct SpokenAnswerStepView: View {
         targetText
       }
       if mode == .speak, !context.isLocked {
-        RecordCue(recorder: recordInBar?.recorder, isChecking: recordInBar?.isChecking == true)
+        RecordCue(
+          recorder: recordInBar?.recorder, isChecking: recordInBar?.isChecking == true,
+          prompt: recordInBar?.line == .noSpeech ? nil : RecordCue.sayIt)
       }
     }
     .lessonAnswerOption(answerOption, choose: switchTalking)
   }
 
-  /// It waits while the microphone is on, or it would be in the take.
-  private var isRecording: Bool {
-    guard let recorder = recordInBar?.recorder else { return false }
-    return recorder.status == .acquiring || recorder.isRecording
-  }
+  private var isRecording: Bool { recordInBar?.isRecording == true }
 
   private var sound: URL? {
     step.lineAudio(spokenMode: mode, isShown: context.result != nil || context.isHelped)
@@ -700,7 +708,7 @@ private struct SpokenAnswerStepView: View {
         MarkedLine(text: content.targetText, result: context.result)
           .typeStyle(.spokenSentence)
           .accessibilityAddTraits(.isHeader)
-        LessonInlineAudio(url: sound, takesKey: true)
+        LessonInlineAudio(url: sound)
           .disabled(isRecording)
       }
       if let romanization = content.romanization {
@@ -853,7 +861,7 @@ private struct LineFromMemory: View {
             } else {
               FeedbackLine.alsoCorrect(content.targetText.keepingWordsWhole).typeStyle(.lessonText)
             }
-            LessonInlineAudio(url: sound, takesKey: true)
+            LessonInlineAudio(url: sound)
               .disabled(isRecording)
           }
           if let romanization = content.romanization {

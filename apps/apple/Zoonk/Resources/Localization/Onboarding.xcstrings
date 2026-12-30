@@ -594,9 +594,6 @@
     "Only what’s new or hard" : {
       "comment" : "Level choice detail"
     },
-    "Only your first lesson takes a while. I’ll get your next lessons ready while you study." : {
-      "comment" : "The buddy while the learner's first lesson is written"
-    },
     "Opens your text" : {
       "comment" : "VoiceOver hint on a chip of pasted text in the goal box"
     },
@@ -1328,6 +1325,9 @@
     },
     "I speak it well" : {
       "comment" : "[spoken-level] An answer to how much of a language the learner already knows: the highest one."
+    },
+    "Only your first lesson takes a while." : {
+      "comment" : "The buddy while the learner's first lesson is written"
     }
   },
   "version" : "1.0"

@@ -503,6 +503,17 @@ describe(hearSpokenSentence, () => {
     expect(assessPronunciation).not.toHaveBeenCalled();
   });
 
+  it("tells how a Japanese line with its words turned around sounds", async () => {
+    transcribe("お願いします、もう一度。");
+    readsAloudAs("onegaishimasu, mōichido");
+    vi.mocked(changesLine).mockResolvedValue(true);
+
+    await expect(hearSpokenSentence(japanese)).resolves.toMatchObject({
+      match: { isCorrect: false },
+      transcriptRomanization: "onegaishimasu, mōichido",
+    });
+  });
+
   it("writes how a missed line sounds from the line itself when it has every word", async () => {
     transcribe("Меня зовут Анна.");
 
@@ -561,6 +572,23 @@ describe(hearSpokenSentence, () => {
         language: "it",
       }),
     ).resolves.toMatchObject({ match: { isCorrect: true } });
+  });
+
+  it("never reads a line's meaning in letters its language isn't written in", async () => {
+    const said = "はじめまして、私はアンナじゃないです。";
+    transcribers({ first: said, second: "Hazi Memash Tegwatashiwa, Anna Jenni death." });
+    readsAloudAs("hajimemashite, watashi-wa anna ja nai desu");
+    vi.mocked(changesLine).mockResolvedValue(true);
+
+    const result = await hearSpokenSentence({
+      ...recording,
+      expected: "はじめまして、 わたしは アンナです",
+      fromMemory: { otherLines: [], saysTheMeaning: async (heard) => heard !== said },
+      language: "ja",
+      romanization: "hajimemashite, watashi-wa anna-desu",
+    });
+
+    expect(result).toMatchObject({ match: { isCorrect: false }, transcript: said });
   });
 
   it.each([

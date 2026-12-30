@@ -2579,6 +2579,12 @@ msgctxt "cSoCkw"
 msgid "Just a guess, it doesn’t count"
 msgstr "Just a guess, it doesn’t count"
 
+#. Asks a language learner to write a line, in the same tone as “Write your answer”. {language} is the language they're learning.
+#: src/lesson/steps/lesson-answer-field.tsx
+msgctxt "Tnl8zd"
+msgid "Write in {language}"
+msgstr "Write in {language}"
+
 #: src/lesson/steps/lesson-answer-field.tsx
 msgctxt "YAXwBl"
 msgid "Write your answer"

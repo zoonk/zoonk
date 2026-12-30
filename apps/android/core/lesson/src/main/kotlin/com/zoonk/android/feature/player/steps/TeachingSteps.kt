@@ -139,6 +139,8 @@ import com.zoonk.android.ui.components.StackedCornerClearance
 import com.zoonk.android.ui.components.StepTitle
 import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.components.submitOnEnter
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.format.languageName
 import com.zoonk.android.ui.richtext.FeedbackLine
 import com.zoonk.android.ui.richtext.MathText
 import com.zoonk.android.ui.richtext.RichInlineText
@@ -797,8 +799,7 @@ internal fun SpokenAnswerView(
         return
     }
 
-    val recorder by voice.recorder.state.collectAsStateWithLifecycle()
-    val recording = recorder is VoiceRecorder.Status.Recording || recorder == VoiceRecorder.Status.Acquiring
+    val recording = isRecordingAnswer(step, actions)
     val sound: (@Composable () -> Unit)? =
         language.prompt?.let { prompt ->
             lineAudioUrl(step, state, actions.cantTalk, actions.cantListen)?.let { url -> { LineSound(url, prompt, recording) } }
@@ -861,6 +862,17 @@ private fun spokenVoice(
     step: LessonStep,
     actions: StepActions,
 ): VoiceAnswerModel = voiceAnswerModel("spoken:${step.id}") { recording -> actions.gradeSpoken(step.id, recording) }
+
+/** The microphone is on, or coming on, for a spoken screen's answer. */
+@Composable
+internal fun isRecordingAnswer(
+    step: LessonStep,
+    actions: StepActions,
+): Boolean {
+    if (step.content !is StepContent.SpokenAnswer) return false
+    val recorder by spokenVoice(step, actions).recorder.state.collectAsStateWithLifecycle()
+    return recorder is VoiceRecorder.Status.Recording || recorder == VoiceRecorder.Status.Acquiring
+}
 
 /** A spoken screen's Record and Stop, the bar's main action while the learner answers out loud; otherwise the bar keeps its Check. */
 @Composable
@@ -1036,7 +1048,12 @@ private fun AnswerField(
     readOnly: Boolean = state.phase != LessonPhase.Playing,
     writingLanguage: String? = null,
 ) {
-    val placeholder = stringResource(if (isNumber) R.string.player_your_answer else R.string.player_write_your_answer)
+    val placeholder =
+        when {
+            isNumber -> stringResource(R.string.player_your_answer)
+            writingLanguage != null -> stringResource(R.string.player_write_in, languageName(writingLanguage, currentLocale()))
+            else -> stringResource(R.string.player_write_your_answer)
+        }
     val wide = windowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
     val answerStyle = if (wide) MaterialTheme.zoonkType.wideAnswer else MaterialTheme.typography.bodyLarge
     val field = rememberTextFieldState(text)
