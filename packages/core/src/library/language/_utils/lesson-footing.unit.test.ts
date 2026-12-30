@@ -179,6 +179,25 @@ describe(listNameProblems, () => {
       expect.stringContaining("“Tom” is nobody"),
     ]);
   });
+
+  it("takes somebody new who says their own name in the lesson's chat", () => {
+    const content = thirdLesson({ names: { forms: [], learner: "Mia", other: "Tom" } });
+    const { conversation } = content;
+
+    const turns = conversation?.turns.map((turn, index) =>
+      index === 0 ? { ...turn, them: { ...turn.them, text: "Ich bin Tom." } } : turn,
+    );
+
+    expect(
+      listNameProblems({
+        content: {
+          ...content,
+          conversation: conversation && turns ? { ...conversation, turns } : null,
+        },
+        inputs,
+      }),
+    ).toStrictEqual([]);
+  });
 });
 
 describe(listUnshownLines, () => {

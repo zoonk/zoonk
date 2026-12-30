@@ -90,10 +90,15 @@ export async function loadLessonOpeners({
   ]);
 
   const seed = `openers:${userId}:${today.toISOString()}`;
+  const left = (isAnyDue ? MAX_OPENERS : MAX_FROM_TODAY) - answered.size;
+
+  if (left <= 0) {
+    return [];
+  }
 
   const screens = await loadReturningScreens({
     // An answer moves a due word on. It leaves one taught today, so its line is picked again.
-    count: isAnyDue ? MAX_OPENERS - answered.size : MAX_FROM_TODAY,
+    count: isAnyDue ? left : MAX_FROM_TODAY,
     lines,
     seed,
     userId,
@@ -101,7 +106,10 @@ export async function loadLessonOpeners({
   });
 
   return inLearnerScript(
-    screens.map((screen) => screen.shown).filter((step) => !answered.has(step.id)),
+    screens
+      .map((screen) => screen.shown)
+      .filter((step) => !answered.has(step.id))
+      .slice(0, left),
     { language: targetLanguage, userId },
   );
 }

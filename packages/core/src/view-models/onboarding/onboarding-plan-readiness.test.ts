@@ -98,38 +98,44 @@ describe("the onboarding view's plan readiness", () => {
     await expect(areReady(goal.id)).resolves.toStrictEqual([true, true]);
   });
 
-  it("isn't ready for a learner who already talks until the plan's own first lesson is written", async () => {
-    const [user, library, lesson] = await Promise.all([
-      userFixture(),
-      planLibraryFixture({ skills: [{ lessons: 2 }] }),
-      libraryLessonFixture({ contentStatus: "running" }),
-    ]);
+  it.each([
+    ["already talks", { level: "conversational" }],
+    ["finished their first chapter before", {}],
+  ])(
+    "isn't ready for a learner who %s until the plan's own first lesson is written",
+    async (_, details) => {
+      const [user, library, lesson] = await Promise.all([
+        userFixture(),
+        planLibraryFixture({ skills: [{ lessons: 2 }] }),
+        libraryLessonFixture({ contentStatus: "running" }),
+      ]);
 
-    const { goal } = await unplannedGoalFixture({
-      details: { level: "conversational" },
-      kind: "language",
-      planRevealedAt: null,
-      targetLanguage: "it",
-      userId: user.id,
-    });
+      const { goal } = await unplannedGoalFixture({
+        details,
+        kind: "language",
+        planRevealedAt: null,
+        targetLanguage: "it",
+        userId: user.id,
+      });
 
-    mockSession(user.id);
-    await createSetUpGoalPlan({ goalId: goal.id, graph: library.graph });
+      mockSession(user.id);
+      await createSetUpGoalPlan({ goalId: goal.id, graph: library.graph });
 
-    await db
-      .update(tables.goals)
-      .set({ openingLessonId: lesson.id, openingSkill: null })
-      .where(eq(tables.goals.id, goal.id));
+      await db
+        .update(tables.goals)
+        .set({ openingLessonId: lesson.id, openingSkill: null })
+        .where(eq(tables.goals.id, goal.id));
 
-    await expect(areReady(goal.id)).resolves.toStrictEqual([false, false]);
+      await expect(areReady(goal.id)).resolves.toStrictEqual([false, false]);
 
-    await db
-      .update(tables.lessons)
-      .set({ contentStatus: "completed" })
-      .where(eq(tables.lessons.id, lesson.id));
+      await db
+        .update(tables.lessons)
+        .set({ contentStatus: "completed" })
+        .where(eq(tables.lessons.id, lesson.id));
 
-    await expect(areReady(goal.id)).resolves.toStrictEqual([true, true]);
-  });
+      await expect(areReady(goal.id)).resolves.toStrictEqual([true, true]);
+    },
+  );
 
   it("holds the old plan's reveal while its rebuild is owed or running", async () => {
     const { goal, library } = await setup();

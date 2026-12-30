@@ -199,8 +199,9 @@ export function listLearnerNameProblems({ content, inputs }: FootingParams): str
 }
 
 /**
- * A newcomer's chapter is about two people, each with one name that stays as it's written: a form
- * that changes when somebody's called is one they'd meet before the name itself.
+ * A newcomer's lesson is about two people, each with one name that stays as it's written: a form
+ * that changes when somebody's called is one they'd meet before the name itself. The other person
+ * is somebody the chapter named, or somebody new who says who they are here.
  */
 export function listNameProblems({ content, inputs }: FootingParams): string[] {
   const { chapterLines = [], firstLesson, theirLines = [] } = inputs;
@@ -215,11 +216,13 @@ export function listNameProblems({ content, inputs }: FootingParams): string[] {
 
   const changed = forms.filter((form) => !people.some((name) => form.startsWith(name)));
 
+  const theirsHere = listChatTurns(content).map(({ them }) => them.text);
+
   const strangers = people.filter(
     (name) =>
       shownLines.length > 0 &&
       name !== getLearnerName(inputs.targetLanguage) &&
-      !shownLines.some((line) => line.includes(name)),
+      ![...shownLines, ...(name === other ? theirsHere : [])].some((line) => line.includes(name)),
   );
 
   // From the second lesson on, the learner says their own name only the way the chapter introduced them.
@@ -247,7 +250,7 @@ export function listNameProblems({ content, inputs }: FootingParams): string[] {
     ),
     ...strangers.map(
       (name) =>
-        `“${name}” is nobody the chapter's earlier lessons showed. Fix: the learner and the other person keep the names \`CHAPTER_LINES\` and \`THEIR_LINES\` give them, in every field that has one.`,
+        `“${name}” is nobody the chapter's earlier lessons showed. Fix: the learner and the other person keep the names \`CHAPTER_LINES\` and \`THEIR_LINES\` give them, in every field that has one, unless the lesson asks somebody new for theirs and they say it in \`conversation\`.`,
     ),
   ];
 }

@@ -1,7 +1,4 @@
-import {
-  comesBackAfterMiss,
-  owesReturn as owesScreenReturn,
-} from "@zoonk/core/lesson-player/lesson-run";
+import { awaitsReturn, comesBackAfterMiss } from "@zoonk/core/lesson-player/lesson-run";
 import {
   type LessonPlayerAnswer,
   type LessonRunAnswers,
@@ -50,27 +47,32 @@ export function returnsAs(
   return asked !== null && others.some((other) => other && readReturn(other) === asked);
 }
 
-/** `answers`: the ones the run has for this screen, oldest first. */
-export function owesReturn({
+/**
+ * Whether a missed screen has already been asked again, or null for one that never is. `answers`:
+ * the ones the run has for it, oldest first.
+ */
+export function readSecondTurn({
   answers,
   step,
   targetLanguage,
-}: Lesson & { answers: LessonRunAnswers; step: PlayableLibraryStep }): boolean {
+}: Lesson & { answers: LessonRunAnswers; step: PlayableLibraryStep }): "owed" | "played" | null {
   const tries = answers.filter((answer) => !answer.result.disputed);
   const [first] = tries;
 
-  if (!first || !(first.counted ?? first.result.checked) || isDrawnBoard(step)) {
-    return false;
-  }
-
   // Working through a practice without a score is no miss.
-  if (step.kind === "activity" && first.result.isCorrect) {
-    return false;
+  const isMiss =
+    first &&
+    (first.counted ?? first.result.checked) &&
+    !first.isCorrect &&
+    !(step.kind === "activity" && first.result.isCorrect);
+
+  if (!isMiss || !comesBack({ answer: first.answer, step, targetLanguage })) {
+    return null;
   }
 
-  return owesScreenReturn({
-    kind: step.kind,
-    targetLanguage,
-    tries: tries.map(({ answer, isCorrect }) => ({ ...readGiven({ answer, step }), isCorrect })),
-  });
+  return awaitsReturn(
+    tries.map(({ answer, isCorrect }) => ({ ...readGiven({ answer, step }), isCorrect })),
+  )
+    ? "owed"
+    : "played";
 }

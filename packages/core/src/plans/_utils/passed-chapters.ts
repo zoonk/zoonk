@@ -10,9 +10,8 @@ import { type PlanState } from "../path/plan-state";
 export type PassedChapter = {
   chapterId: string | null;
   lessons: number;
-  /** The first lesson left of a chapter the learner began, which their plan shows as studied. */
-  nextTitle: string | null;
   skillIds: string[];
+  /** One the learner began goes by its next lesson: their plan shows the chapter itself as studied. */
   title: string;
 };
 
@@ -122,8 +121,8 @@ async function loadPassed({
           {
             ...chapter,
             lessons: waiting.length,
-            nextTitle: isBegun ? (waiting[0]?.title ?? null) : null,
             skillIds: own,
+            title: (isBegun && waiting[0]?.title) || chapter.title,
           },
         ]
       : [];
@@ -139,7 +138,6 @@ async function loadPassed({
             chapterId: null,
             lessons,
             level: levels.get(skillId) ?? null,
-            nextTitle: null,
             skillIds: [skillId],
             title: name,
           },

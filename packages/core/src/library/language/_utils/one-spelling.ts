@@ -25,9 +25,11 @@ function toSound({ language, reading }: { language: string; reading: string }): 
   return WRITES_TONES.has(getBaseLanguage(language))
     ? letters
     : letters
+        // "sh" and "š" are one sound, never "s": Hebrew writes both with one letter.
+        .replaceAll(/s(?:h|\u030C)/gu, "ʃ")
         .replaceAll(/\p{M}/gu, "")
-        .replaceAll(/(?<=[dgkst])h/gu, "")
-        .replace(/^a(?=(?<sun>[dnrstz])\k<sun>)./u, "al")
+        .replaceAll(/(?<=[dgkt])h/gu, "")
+        .replace(/^a(?=(?<sun>[dnrstzʃ])\k<sun>)./u, "al")
         .replaceAll("o", "u")
         .replaceAll("e", "i")
         .replaceAll(/(?<vowel>[aiu])\k<vowel>/gu, "$<vowel>");

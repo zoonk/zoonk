@@ -66,6 +66,10 @@ describe(pickReadingSigns, () => {
           targetLanguage: language,
           writes: (lessons) => [...ahead, ...lessons.slice(ahead.length)],
         }),
+        takeCourse({
+          targetLanguage: language,
+          writes: ([first = 1, ...rest]) => [first, ...rest.slice(-1), ...rest.slice(0, -1)],
+        }),
       ];
 
       for (const lessons of courses) {
