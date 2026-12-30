@@ -4,23 +4,12 @@ import { PosterWall, Scene, back } from "@zoonk/ui/components/poster";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { SplitHero } from "@zoonk/ui/components/poster-hero";
 import { getExtracted } from "next-intl/server";
+import { describePlan } from "../describe-plan";
 import { type FeaturePageContent } from "../feature-page";
 import { HeroGoal } from "../hero-goal";
 import { getFeatureNames } from "../marketing-names";
 import { Cast, GoalWords, Piece, Poster, Prop } from "../poster-art";
 import { getFreeQuestion } from "./shared-questions";
-
-async function describePlan(goal: string) {
-  const t = await getExtracted("marketing");
-
-  return t({
-    description:
-      "Describes a picture of the app for screen readers: the lesson that comes next in a study plan.",
-    message:
-      "A plan to {goal}: the road with its numbered stages, and the next lesson with its picture.",
-    values: { goal },
-  });
-}
 
 async function NextLessonScene({ goal }: { goal: string }) {
   return (

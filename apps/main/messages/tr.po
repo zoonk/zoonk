@@ -3505,11 +3505,6 @@ msgid "Log in and your plan is there, on your phone, your tablet and your comput
 msgstr "Giriş yap, planın telefonunda, tabletinde ve bilgisayarında seni bekliyor."
 
 #: src/components/marketing/app-download/download-page.tsx
-msgctxt "marketing.mq5vIv"
-msgid "The next Spanish lesson in a study plan, with its picture."
-msgstr "Çalışma planındaki sıradaki İspanyolca dersi ve görseli."
-
-#: src/components/marketing/app-download/download-page.tsx
 msgctxt "marketing.PNfTCk"
 msgid "A practice call in Spanish on a phone."
 msgstr "Telefonda İspanyolca konuşma çalışması."
@@ -3543,6 +3538,12 @@ msgstr "App Store’dan indir"
 msgctxt "marketing.08jKoU"
 msgid "Get it on Google Play"
 msgstr "Google Play’den edin"
+
+#. Describes a picture of the app for screen readers: the lesson that comes next in a study plan.
+#: src/components/marketing/describe-plan.ts
+msgctxt "marketing.PwhEWz"
+msgid "A plan to {goal}: the road with its numbered stages, and the next lesson with its picture."
+msgstr "“{goal}” hedefi için bir plan: numaralı aşamaların yer aldığı yol ve görseliyle sıradaki ders."
 
 #: src/components/marketing/feature-page.tsx
 #: src/components/marketing/features-index.tsx
@@ -5690,12 +5691,6 @@ msgstr "<back>Bir kez öğrenirsin, sonra unutursun.</back> Biz tekrar hatırlat
 msgctxt "marketing.j0vKdM"
 msgid "Spaced review: remember what you learn | Zoonk"
 msgstr "Aralıklı tekrar: öğrendiklerini hatırla | Zoonk"
-
-#. Describes a picture of the app for screen readers: the lesson that comes next in a study plan.
-#: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing.PwhEWz"
-msgid "A plan to {goal}: the road with its numbered stages, and the next lesson with its picture."
-msgstr "{goal} hedefi için bir plan: numaralı aşamaların yer aldığı yol ve görseliyle sıradaki ders."
 
 #. On the Study plan page, over three goals, each with the plan it gets. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx

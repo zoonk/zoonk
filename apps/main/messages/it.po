@@ -3505,11 +3505,6 @@ msgid "Log in and your plan is there, on your phone, your tablet and your comput
 msgstr "Accedi e ritrova il tuo piano sul telefono, sul tablet e sul computer."
 
 #: src/components/marketing/app-download/download-page.tsx
-msgctxt "marketing.mq5vIv"
-msgid "The next Spanish lesson in a study plan, with its picture."
-msgstr "La prossima lezione di spagnolo in un piano di studio, con la sua immagine."
-
-#: src/components/marketing/app-download/download-page.tsx
 msgctxt "marketing.PNfTCk"
 msgid "A practice call in Spanish on a phone."
 msgstr "Una conversazione di allenamento in spagnolo sul telefono."
@@ -3543,6 +3538,12 @@ msgstr "Scarica sull’App Store"
 msgctxt "marketing.08jKoU"
 msgid "Get it on Google Play"
 msgstr "Scarica su Google Play"
+
+#. Describes a picture of the app for screen readers: the lesson that comes next in a study plan.
+#: src/components/marketing/describe-plan.ts
+msgctxt "marketing.PwhEWz"
+msgid "A plan to {goal}: the road with its numbered stages, and the next lesson with its picture."
+msgstr "Un piano per {goal}: il percorso con le fasi numerate e la prossima lezione, con la sua immagine."
 
 #: src/components/marketing/feature-page.tsx
 #: src/components/marketing/features-index.tsx
@@ -5690,12 +5691,6 @@ msgstr "<back>Lo impari una volta e poi svanisce.</back> Te lo riproponiamo."
 msgctxt "marketing.j0vKdM"
 msgid "Spaced review: remember what you learn | Zoonk"
 msgstr "Ripasso dilazionato: ricorda ciò che impari | Zoonk"
-
-#. Describes a picture of the app for screen readers: the lesson that comes next in a study plan.
-#: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing.PwhEWz"
-msgid "A plan to {goal}: the road with its numbered stages, and the next lesson with its picture."
-msgstr "Un piano per {goal}: il percorso con le fasi numerate e la prossima lezione, con la sua immagine."
 
 #. On the Study plan page, over three goals, each with the plan it gets. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx

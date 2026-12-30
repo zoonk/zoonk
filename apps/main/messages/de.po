@@ -3505,11 +3505,6 @@ msgid "Log in and your plan is there, on your phone, your tablet and your comput
 msgstr "Melde dich an und dein Plan ist auf deinem Handy, Tablet und Computer da."
 
 #: src/components/marketing/app-download/download-page.tsx
-msgctxt "marketing.mq5vIv"
-msgid "The next Spanish lesson in a study plan, with its picture."
-msgstr "Die nächste Spanischlektion in einem Lernplan, mit ihrem Bild."
-
-#: src/components/marketing/app-download/download-page.tsx
 msgctxt "marketing.PNfTCk"
 msgid "A practice call in Spanish on a phone."
 msgstr "Ein Übungsgespräch auf Spanisch am Handy."
@@ -3543,6 +3538,12 @@ msgstr "Im App Store laden"
 msgctxt "marketing.08jKoU"
 msgid "Get it on Google Play"
 msgstr "Bei Google Play herunterladen"
+
+#. Describes a picture of the app for screen readers: the lesson that comes next in a study plan.
+#: src/components/marketing/describe-plan.ts
+msgctxt "marketing.PwhEWz"
+msgid "A plan to {goal}: the road with its numbered stages, and the next lesson with its picture."
+msgstr "Ein Plan für das Ziel „{goal}“: der Weg mit seinen nummerierten Phasen und die nächste Lektion mit ihrem Bild."
 
 #: src/components/marketing/feature-page.tsx
 #: src/components/marketing/features-index.tsx
@@ -5690,12 +5691,6 @@ msgstr "<back>Einmal gelernt, verblasst es.</back> Wir holen es zurück."
 msgctxt "marketing.j0vKdM"
 msgid "Spaced review: remember what you learn | Zoonk"
 msgstr "Verteilte Wiederholung: Gelerntes behalten | Zoonk"
-
-#. Describes a picture of the app for screen readers: the lesson that comes next in a study plan.
-#: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing.PwhEWz"
-msgid "A plan to {goal}: the road with its numbered stages, and the next lesson with its picture."
-msgstr "Ein Plan für {goal}: der Weg mit seinen nummerierten Phasen und der nächsten Lektion mit ihrem Bild."
 
 #. On the Study plan page, over three goals, each with the plan it gets. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx

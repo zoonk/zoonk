@@ -3505,11 +3505,6 @@ msgid "Log in and your plan is there, on your phone, your tablet and your comput
 msgstr "Inicia sesión y encontrarás tu plan en tu celular, tu tableta y tu computadora."
 
 #: src/components/marketing/app-download/download-page.tsx
-msgctxt "marketing.mq5vIv"
-msgid "The next Spanish lesson in a study plan, with its picture."
-msgstr "La siguiente lección de español del plan de estudio, con su imagen."
-
-#: src/components/marketing/app-download/download-page.tsx
 msgctxt "marketing.PNfTCk"
 msgid "A practice call in Spanish on a phone."
 msgstr "Una práctica de conversación en español en un celular."
@@ -3543,6 +3538,12 @@ msgstr "Descargar en el App Store"
 msgctxt "marketing.08jKoU"
 msgid "Get it on Google Play"
 msgstr "Obtener en Google Play"
+
+#. Describes a picture of the app for screen readers: the lesson that comes next in a study plan.
+#: src/components/marketing/describe-plan.ts
+msgctxt "marketing.PwhEWz"
+msgid "A plan to {goal}: the road with its numbered stages, and the next lesson with its picture."
+msgstr "Un plan para {goal}: el recorrido con sus fases numeradas y la siguiente lección con su imagen."
 
 #: src/components/marketing/feature-page.tsx
 #: src/components/marketing/features-index.tsx
@@ -5690,12 +5691,6 @@ msgstr "<back>Lo aprendes una vez y se te olvida.</back> Te lo volvemos a enseñ
 msgctxt "marketing.j0vKdM"
 msgid "Spaced review: remember what you learn | Zoonk"
 msgstr "Repaso espaciado: recuerda lo que aprendes | Zoonk"
-
-#. Describes a picture of the app for screen readers: the lesson that comes next in a study plan.
-#: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing.PwhEWz"
-msgid "A plan to {goal}: the road with its numbered stages, and the next lesson with its picture."
-msgstr "Un plan para {goal}: el recorrido con sus fases numeradas y la siguiente lección con su imagen."
 
 #. On the Study plan page, over three goals, each with the plan it gets. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx

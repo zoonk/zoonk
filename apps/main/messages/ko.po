@@ -3505,11 +3505,6 @@ msgid "Log in and your plan is there, on your phone, your tablet and your comput
 msgstr "로그인하면 휴대폰, 태블릿, 컴퓨터에서 내 계획을 볼 수 있어요."
 
 #: src/components/marketing/app-download/download-page.tsx
-msgctxt "marketing.mq5vIv"
-msgid "The next Spanish lesson in a study plan, with its picture."
-msgstr "그림이 있는 스페인어 학습 계획의 다음 레슨."
-
-#: src/components/marketing/app-download/download-page.tsx
 msgctxt "marketing.PNfTCk"
 msgid "A practice call in Spanish on a phone."
 msgstr "휴대폰으로 스페인어 말하기 연습 대화를 하는 모습."
@@ -3543,6 +3538,12 @@ msgstr "App Store에서 다운로드"
 msgctxt "marketing.08jKoU"
 msgid "Get it on Google Play"
 msgstr "Google Play에서 다운로드"
+
+#. Describes a picture of the app for screen readers: the lesson that comes next in a study plan.
+#: src/components/marketing/describe-plan.ts
+msgctxt "marketing.PwhEWz"
+msgid "A plan to {goal}: the road with its numbered stages, and the next lesson with its picture."
+msgstr "“{goal}” 목표를 위한 계획: 번호가 붙은 단계가 이어지는 길과 그림이 있는 다음 레슨."
 
 #: src/components/marketing/feature-page.tsx
 #: src/components/marketing/features-index.tsx
@@ -5690,12 +5691,6 @@ msgstr "<back>한 번 배우면 잊혀 가요.</back> 다시 떠올릴 수 있�
 msgctxt "marketing.j0vKdM"
 msgid "Spaced review: remember what you learn | Zoonk"
 msgstr "간격을 둔 복습: 배운 내용을 기억하세요 | Zoonk"
-
-#. Describes a picture of the app for screen readers: the lesson that comes next in a study plan.
-#: src/components/marketing/pages/study-plan.tsx
-msgctxt "marketing.PwhEWz"
-msgid "A plan to {goal}: the road with its numbered stages, and the next lesson with its picture."
-msgstr "목표 {goal}까지 가는 계획: 번호가 붙은 단계가 이어지는 길과 그림이 있는 다음 레슨."
 
 #. On the Study plan page, over three goals, each with the plan it gets. <em> marks the part on its own line.
 #: src/components/marketing/pages/study-plan.tsx
