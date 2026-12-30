@@ -18,24 +18,32 @@ import {
 } from "@zoonk/ui/components/drawer";
 import { getLanguageName } from "@zoonk/utils/languages";
 import { useExtracted } from "next-intl";
+import { useState } from "react";
 import { useDraftPrice } from "./draft-price";
 import { DraftingProblemLine } from "./drafting-problem";
-import { DraftingWait } from "./drafting-wait";
 import { useDrafting } from "./use-drafting";
 
 function LanguageRows({
   languages,
   onPick,
+  writing,
 }: {
   languages: readonly string[];
   onPick: (language: string) => void;
+  /** The one being written now. */
+  writing: string | null;
 }) {
   const locale = useAppLocale();
 
   return (
     <ListGroup>
       {languages.map((language) => (
-        <ListRowButton key={language} onClick={() => onPick(language)}>
+        <ListRowButton
+          aria-busy={language === writing || undefined}
+          disabled={writing !== null}
+          key={language}
+          onClick={() => onPick(language)}
+        >
           <ListRowContent>
             <ListRowTitle>
               {getLanguageName({ targetLanguage: language, userLanguage: locale })}
@@ -60,6 +68,8 @@ export function LanguageDrawer({
   const t = useExtracted();
   const price = useDraftPrice({ cents: BRAND_PRICES.draftInLanguageAi, isFree: false });
   const { ask, state } = useDrafting();
+  const [picked, setPicked] = useState<string | null>(null);
+  const isWriting = state.phase !== "idle" && state.phase !== "failed";
 
   return (
     <Drawer onOpenChange={(isOpen) => !isOpen && onClose()} open>
@@ -76,18 +86,16 @@ export function LanguageDrawer({
           </DrawerDescription>
         </SheetHeader>
         <DrawerContent className="flex flex-col gap-4 pt-2 pb-6">
-          {state.phase === "idle" || state.phase === "failed" ? (
-            <>
-              <LanguageRows
-                languages={languages}
-                onPick={(language) => ask({ kind: "language", language, lessonId })}
-              />
-              {state.phase === "failed" && (
-                <DraftingProblemLine from="language" problem={state.problem} />
-              )}
-            </>
-          ) : (
-            <DraftingWait state={state} />
+          <LanguageRows
+            languages={languages}
+            onPick={(language) => {
+              setPicked(language);
+              ask({ kind: "language", language, lessonId });
+            }}
+            writing={isWriting ? picked : null}
+          />
+          {state.phase === "failed" && (
+            <DraftingProblemLine from="language" problem={state.problem} />
           )}
         </DrawerContent>
       </DrawerPopup>

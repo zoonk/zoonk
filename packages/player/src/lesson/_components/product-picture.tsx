@@ -14,7 +14,7 @@ import { useExtracted } from "next-intl";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "../../activities/_utils/use-reduced-motion";
-import { WHOLE_PICTURE, placeInFrame, placePicture } from "../_utils/picture-place";
+import { WHOLE_PICTURE, placePicture, placeRing } from "../_utils/picture-place";
 import { type PlayableStepImage } from "../lesson-player-types";
 import "./product-picture.css";
 
@@ -206,7 +206,7 @@ export function ProductPicture({
           aria-label={ringName ?? t("Press here to go on")}
           className="product-ring hit-area focus-visible:ring-ring/50 absolute rounded-lg outline-none focus-visible:ring-3"
           onClick={onPress}
-          style={placeInFrame({ area: ring, frame })}
+          style={placeRing({ area: ring, frame })}
           type="button"
         />
       )}
