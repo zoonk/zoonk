@@ -3492,9 +3492,11 @@ msgid "A lesson on sound waves in the iPhone app, with two waves that cancel out
 msgstr "Uma aula sobre ondas sonoras no app para iPhone, com duas ondas que se cancelam."
 
 #: src/components/marketing/app-download/download-page.tsx
-msgctxt "marketing.RRgO4I"
-msgid "A piano lesson in the Android app, just answered right."
-msgstr "Uma aula de piano no app para Android, com a resposta certa."
+#: src/components/marketing/features-wall.tsx
+#: src/components/marketing/pages/short-lessons.tsx
+msgctxt "marketing.dxRYMT"
+msgid "A lesson on the layers of Earth: match each number on the picture to its name."
+msgstr "Uma aula sobre as camadas da Terra: associe cada número da imagem ao nome correspondente."
 
 #. The download page's headline, over the App Store and Google Play buttons: Zoonk has an app for the visitor's phone. <em> marks the part on its own line.
 #: src/components/marketing/app-download/download-page.tsx
@@ -3520,9 +3522,12 @@ msgid "Today’s Spanish lessons in a study plan, the next one ready to open."
 msgstr "As aulas de espanhol de hoje no plano de estudos, com a próxima pronta para abrir."
 
 #: src/components/marketing/app-download/download-page.tsx
-msgctxt "marketing.PNfTCk"
-msgid "A practice call in Spanish on a phone."
-msgstr "Uma conversa de prática em espanhol no celular."
+#: src/components/marketing/features-wall.tsx
+#: src/components/marketing/pages/conversation-practice.tsx
+#: src/components/marketing/pages/hands-on-ideas.tsx
+msgctxt "marketing.D55qtO"
+msgid "A practice call in progress: both sides of the conversation so far."
+msgstr "Uma conversa de prática em andamento: os dois lados da conversa até agora."
 
 #: src/components/marketing/app-download/download-page.tsx
 msgctxt "marketing.AgVBGg"
@@ -3618,12 +3623,6 @@ msgid "Lessons you’ll actually finish."
 msgstr "Aulas que você realmente vai concluir."
 
 #: src/components/marketing/features-wall.tsx
-#: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.dxRYMT"
-msgid "A lesson on the layers of Earth: match each number on the picture to its name."
-msgstr "Uma aula sobre as camadas da Terra: associe cada número da imagem ao nome correspondente."
-
-#: src/components/marketing/features-wall.tsx
 msgctxt "marketing.h_s6L2"
 msgid "The personal tutor answering a question about the exercise on screen."
 msgstr "O professor particular respondendo a uma pergunta sobre o exercício na tela."
@@ -3675,13 +3674,6 @@ msgstr "Um pedido gravado, com a pergunta final sublinhada e o efeito dela expli
 msgctxt "marketing.vdLuVP"
 msgid "A question in a timed mock exam, with its clock at the top."
 msgstr "Uma questão de um simulado cronometrado, com o relógio na parte superior."
-
-#: src/components/marketing/features-wall.tsx
-#: src/components/marketing/pages/conversation-practice.tsx
-#: src/components/marketing/pages/hands-on-ideas.tsx
-msgctxt "marketing.D55qtO"
-msgid "A practice call in progress: both sides of the conversation so far."
-msgstr "Uma conversa de prática em andamento: os dois lados da conversa até agora."
 
 #: src/components/marketing/features-wall.tsx
 #: src/components/marketing/solutions/any-subject.tsx
@@ -4405,10 +4397,11 @@ msgctxt "marketing.3NQ7JK"
 msgid "Talk out loud with a character in the situations you’ll be in, and get feedback on what you said. Start free."
 msgstr "Fale em voz alta com um personagem em situações que você vai viver e receba feedback sobre o que disse. Comece grátis."
 
+#. The landlord in the picture is a woman, Emma or Lucía.
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.7umC1q"
 msgid "A practice call about renting a flat, with the landlord’s name and the situation."
-msgstr "Uma conversa de prática sobre aluguel de apartamento, com o nome do proprietário e a situação."
+msgstr "Uma conversa de prática sobre alugar um apartamento, com o nome da proprietária e a situação."
 
 #: src/components/marketing/pages/conversation-practice.tsx
 msgctxt "marketing.wPtulJ"
@@ -6305,11 +6298,12 @@ msgctxt "marketing.QrixiC"
 msgid "The words for the situations you’ll be in, and someone to say them to first."
 msgstr "As palavras para as situações que você vai viver e alguém com quem praticar antes."
 
+#. The landlord in the picture is a woman, Emma or Lucía.
 #: src/components/marketing/solutions-index.tsx
 #: src/components/marketing/solutions/language-learning.tsx
 msgctxt "marketing.CI9J48"
 msgid "A practice call with a landlord about a flat, and the learner’s turn to speak."
-msgstr "Uma conversa de prática com o dono de um apartamento, e a vez do aluno de falar."
+msgstr "Uma conversa de prática com a proprietária sobre um apartamento, e a vez de falar de quem está aprendendo."
 
 #: src/components/marketing/solutions-index.tsx
 msgctxt "marketing._p78yx"

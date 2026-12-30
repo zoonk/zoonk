@@ -58,9 +58,11 @@ async function LanguageHero() {
           </p>
           <Piece
             eager
-            alt={t(
-              "A practice call with a landlord about a flat, and the learner’s turn to speak.",
-            )}
+            alt={t({
+              description: "The landlord in the picture is a woman, Emma or Lucía.",
+              message:
+                "A practice call with a landlord about a flat, and the learner’s turn to speak.",
+            })}
             at={[205, 60, 415, 3]}
             layer={3}
             name="call"
@@ -160,7 +162,7 @@ export async function getLanguageLearningSolution(): Promise<SolutionContent> {
           "Call a character and talk it through. Then see what went well, and what to say next time.",
         ),
         scene: (
-          <Scene height={880} phone={620}>
+          <Scene height={930} phone={662}>
             <Piece
               alt={t("A practice call about to start, with who you’ll talk to and why.")}
               at={[-20, 90, 360, -5]}
@@ -170,10 +172,10 @@ export async function getLanguageLearningSolution(): Promise<SolutionContent> {
             <Cast at={[340, 130, 210, 8]} layer={1} name="zu-cheer" phone={[248, 60, 135, 8]} />
             <Piece
               alt={t("After a practice call: what the learner said, and a better way to say it.")}
-              at={[90, 370, 440, 2]}
+              at={[90, 420, 440, 2]}
               layer={3}
               name="callFeedback"
-              phone={[40, 230, 340, 2]}
+              phone={[40, 272, 340, 2]}
             />
           </Scene>
         ),
