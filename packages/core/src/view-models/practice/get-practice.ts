@@ -46,17 +46,20 @@ async function countLessons({
   return isListed ? { count } : null;
 }
 
+/** As the page's own tabs count them: the learner's, their chapters' and their lessons'. */
 async function countMindMaps(goal: Goal | null): Promise<number> {
   const [own, goals] = await Promise.all([
     listOwnMindMaps(),
     goal && hasChapterMindMaps(goal.kind) ? listGoalMindMaps({ goalId: goal.id }) : null,
   ]);
 
-  const chapters = goals?.status === "ready" ? goals.mindMaps.chapters : [];
+  const { chapters, lessonGroups } =
+    goals?.status === "ready" ? goals.mindMaps : { chapters: [], lessonGroups: [] };
 
   return (
     (own.status === "ready" ? own.mindMaps.length : 0) +
-    chapters.filter(({ status }) => status === "ready").length
+    chapters.filter(({ status }) => status === "ready").length +
+    lessonGroups.reduce((total, { count }) => total + count, 0)
   );
 }
 
