@@ -39,13 +39,11 @@ struct ProfileHeading<Mark: View, Facts: View>: View {
         mark
         HeroTitle(name, verified: verified)
       }
-      VStack(alignment: .leading, spacing: 8) {
-        if let line {
-          Text(verbatim: line).typeStyle(.lead).foregroundStyle(.mutedForeground).fixedSize(
-            horizontal: false, vertical: true)
-        }
-        ProfileFacts { facts }
+      if let line {
+        Text(verbatim: line).typeStyle(.lead).foregroundStyle(.mutedForeground).fixedSize(
+          horizontal: false, vertical: true)
       }
+      ProfileFacts { facts }
     }
     .listRowSeparator(.hidden).profileHeader()
   }
