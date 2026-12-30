@@ -1,6 +1,5 @@
 import "server-only";
 import { type Goal, db } from "@zoonk/db";
-import { loadLanguageStart } from "../../language/levels/current-language-level";
 import { readSavedPlan } from "../../learner/facts/saved-plan";
 import { isNextOutlinePending } from "../../lookahead/_utils/next-outline";
 import { readOutlineRun } from "../../lookahead/outline-run";
@@ -11,29 +10,21 @@ import { parsePlanGraph } from "../path/plan-state";
 
 type OpeningGoal = Pick<
   Goal,
-  | "details"
   | "generationRunId"
   | "id"
   | "kind"
   | "openingSkill"
   | "planRevealedAt"
   | "primaryCourseId"
-  | "targetLanguage"
   | "userId"
 >;
 
 /**
- * Whether the goal's first lesson is its plan's own, which has no skill of its own on the goal: a
- * language learner who starts past the first chapter. Internal: authorize the goal first.
+ * Whether a language goal's first lesson is its plan's own, as for someone who starts past the first
+ * chapter: only a lesson found before the plan is saved with a skill.
  */
-export async function opensOnPlanLesson(
-  goal: Pick<Goal, "details" | "kind" | "openingSkill" | "targetLanguage" | "userId">,
-): Promise<boolean> {
-  return (
-    goal.openingSkill === null &&
-    goal.kind === "language" &&
-    (await loadLanguageStart(goal)) === "A2"
-  );
+export function opensOnPlanLesson(goal: Pick<Goal, "kind" | "openingSkill">): boolean {
+  return goal.kind === "language" && goal.openingSkill === null;
 }
 
 /** The goal's own run starts its outlines a little after it saves the plan. */
