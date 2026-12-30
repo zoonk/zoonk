@@ -80,9 +80,8 @@ export function CompanyPageTitle({ children, end }: { children: ReactNode; end?:
   );
 }
 
-/** Lessons or courses listed together, all one size: four to a line on a computer, a list on a phone. */
-export const COURSE_GRID_CLASS =
-  "grid gap-5 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-9 lg:grid-cols-3 xl:grid-cols-4";
+/** Lessons or courses listed together: a list on a phone, two to a row from there on. A page shares out its own rows on a computer. */
+export const COURSE_GRID_CLASS = "grid gap-5 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-9 lg:grid-cols-3";
 
 export const COURSE_CARD_CLASS = "items-center gap-4 sm:flex-col sm:items-stretch sm:gap-3";
 
@@ -95,7 +94,7 @@ const NEXT_LESSONS = ["one", "two", "three"];
 function CompanyPageLessonsRoom() {
   return (
     <div className="flex flex-col gap-10 lg:gap-12">
-      <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-center lg:gap-10">
+      <div className="flex flex-col gap-3 lg:max-w-2xl">
         <Skeleton className="aspect-3/2 w-full rounded-xl" />
         <div className="flex flex-col gap-2">
           <Skeleton className="h-6 w-4/5 rounded-sm" />

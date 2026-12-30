@@ -25,7 +25,7 @@ function Picture({
     image && (
       <StillPicture
         alt={image.alt}
-        className="w-90 max-w-full"
+        className="w-96 max-w-full"
         isWhole
         picture={{ ...image, frame: frame ?? null }}
         ring={ring}

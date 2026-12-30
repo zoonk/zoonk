@@ -9,16 +9,16 @@ import { type CompanyCourse } from "@zoonk/core/brands/lessons/company-course";
 import { useAppLocale } from "@zoonk/learn/_utils/locale";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { COURSE_GRID_CLASS } from "@zoonk/ui/patterns/company-page/company-page";
 import { useExtracted } from "next-intl";
 import { useParams } from "next/navigation";
 import { useDeferredValue, useMemo, useState } from "react";
 import { AskCompany, SendToCompany } from "./ask-company";
+import { CardGrid } from "./card-grid";
 import { CourseCard } from "./course-card";
 import { CourseTopics } from "./course-topics";
 import { COURSES_WITH_TOPICS, findCourses, indexCourses, listCourseTopics } from "./find-courses";
 import { FinderField } from "./finder-field";
-import { LeadLessonCard, LessonCard } from "./lesson-card";
+import { BesideLessonCard, LeadLessonCard, LessonCard } from "./lesson-card";
 import { ProductPictures } from "./product-pictures";
 import { NoLessons } from "./profile-empties";
 import { StartOnZoonk } from "./start-on-zoonk";
@@ -75,7 +75,48 @@ function useOpenTopic(topics: readonly { id: string; slug: string }[]): string |
   return open?.id ?? null;
 }
 
-/** One product's lessons: why it's worth it, the first of them large, then how to use it. */
+/** On a computer, as many as the lead's height holds. */
+const MOST_BESIDE = 3;
+
+/** The first lesson large, the next few beside it on a computer, then the rest in full rows. */
+function LeadingLessons({ home, lessons }: { home: string; lessons: readonly CompanyCourse[] }) {
+  const [lead, ...others] = lessons;
+  const beside = others.slice(0, MOST_BESIDE);
+
+  if (!lead) {
+    return null;
+  }
+
+  return (
+    <div className="flex flex-col gap-8 lg:gap-10">
+      <div className="lead-lessons grid gap-8">
+        <LeadLessonCard course={lead} home={home} isAlone={beside.length === 0} isMain />
+        {beside.length > 0 && (
+          <ul className="grid content-start gap-5 sm:grid-cols-2 sm:gap-6">
+            {beside.map((course) => (
+              <li key={course.id}>
+                <BesideLessonCard count={beside.length} course={course} home={home} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <LessonGrid home={home} lessons={others.slice(MOST_BESIDE)} />
+    </div>
+  );
+}
+
+function LessonGrid({ home, lessons }: { home: string; lessons: readonly CompanyCourse[] }) {
+  return (
+    lessons.length > 0 && (
+      <CardGrid cards={lessons}>
+        {(course, inRow) => <LessonCard course={course} home={home} inRow={inRow} />}
+      </CardGrid>
+    )
+  );
+}
+
+/** One product's lessons: why it's worth it, then how to use it. The page's first is large. */
 function ProductPart({
   home,
   isFirst,
@@ -89,51 +130,26 @@ function ProductPart({
   name: string | null;
 }) {
   const t = useExtracted();
-  const [lead] = lessons;
-  const others = isFirst ? lessons.slice(1) : lessons;
-  const isLeadHowTo = isFirst && lead?.kind === "howTo";
-  const whys = others.filter(({ kind }) => kind === "why");
-  const howTos = others.filter(({ kind }) => kind === "howTo");
+  const whys = lessons.filter(({ kind }) => kind === "why");
+  const howTos = lessons.filter(({ kind }) => kind === "howTo");
   const Title = name ? "h3" : "h2";
-
-  const howToTitle = (
-    <Title className="text-section">
-      {t({
-        description:
-          "Over the lessons on a company's page that each teach one task with its product, such as “Send an invoice”. The titles under it finish the words.",
-        message: "How to",
-      })}
-    </Title>
-  );
-
-  const leadCard = isFirst && lead && <LeadLessonCard course={lead} home={home} isMain />;
+  const Whys = isFirst ? LeadingLessons : LessonGrid;
+  const HowTos = isFirst && whys.length === 0 ? LeadingLessons : LessonGrid;
 
   return (
-    <section aria-label={name ?? undefined} className="flex flex-col gap-8 lg:gap-10">
-      {name && <h2 className="text-section lg:text-title">{name}</h2>}
-      {!isLeadHowTo && leadCard}
-      {whys.length > 0 && (
-        <ul className={COURSE_GRID_CLASS}>
-          {whys.map((course) => (
-            <li key={course.id}>
-              <LessonCard course={course} home={home} />
-            </li>
-          ))}
-        </ul>
-      )}
-      {(isLeadHowTo || howTos.length > 0) && (
+    <section aria-label={name ?? undefined} className="flex flex-col gap-8 lg:gap-12">
+      {name && <h2 className="text-section lg:text-2xl lg:leading-8">{name}</h2>}
+      <Whys home={home} lessons={whys} />
+      {howTos.length > 0 && (
         <div className="flex flex-col gap-4 lg:gap-5">
-          {howToTitle}
-          {isLeadHowTo && leadCard}
-          {howTos.length > 0 && (
-            <ul className={cn(COURSE_GRID_CLASS, isLeadHowTo && "pt-4")}>
-              {howTos.map((course) => (
-                <li key={course.id}>
-                  <LessonCard course={course} home={home} />
-                </li>
-              ))}
-            </ul>
-          )}
+          <Title className="text-section">
+            {t({
+              description:
+                "Over the lessons on a company's page that each teach one task with its product, such as “Send an invoice”. The titles under it finish the words.",
+              message: "How to",
+            })}
+          </Title>
+          <HowTos home={home} lessons={howTos} />
         </div>
       )}
     </section>
@@ -159,13 +175,9 @@ function ZoonkCourses({
           })}
         </h2>
       )}
-      <ul className={COURSE_GRID_CLASS}>
-        {courses.map((course) => (
-          <li key={course.id}>
-            <CourseCard color={color} course={course} home={home} />
-          </li>
-        ))}
-      </ul>
+      <CardGrid cards={courses}>
+        {(course) => <CourseCard color={color} course={course} home={home} />}
+      </CardGrid>
     </section>
   );
 }
@@ -230,20 +242,21 @@ function Found({
     .size;
 
   return (
-    <ul className={COURSE_GRID_CLASS}>
-      {entries.map(({ course, id, lesson }) => (
-        <li key={id}>
+    <CardGrid cards={entries}>
+      {({ course, lesson }, inRow) => (
+        <>
           {lesson && (
             <LessonCard
               course={lesson}
               group={productCount > 1 ? lesson.product.name : undefined}
               home={home}
+              inRow={inRow}
             />
           )}
           {course && <CourseCard color={color} course={course} home={home} />}
-        </li>
-      ))}
-    </ul>
+        </>
+      )}
+    </CardGrid>
   );
 }
 
