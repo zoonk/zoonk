@@ -41,9 +41,12 @@ function countAdded(change: StoredChange): number {
     return 0;
   }
 
-  return change.model === "Course"
-    ? change.row.chapters.flatMap(({ lessons }) => lessons).length
-    : Number(change.model === "Lesson");
+  if (change.model === "Course") {
+    const { chapters, translationOf } = change.row;
+    return translationOf ? 0 : chapters.flatMap(({ lessons }) => lessons).length;
+  }
+
+  return Number(change.model === "Lesson");
 }
 
 type Fix = { changes: readonly StoredChange[]; unit: FixUnit };

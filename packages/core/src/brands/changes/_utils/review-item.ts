@@ -47,6 +47,7 @@ export const FIELD_PARTS = [
   "team",
   "title",
   "topic",
+  "translationOf",
   "website",
   "workMode",
 ] as const;

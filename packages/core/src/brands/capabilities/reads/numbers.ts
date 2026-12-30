@@ -2,9 +2,8 @@ import "server-only";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { getCompanyBill } from "../../billing/get-company-bill";
-import { countLessonNumbers } from "../../numbers/_utils/lesson-numbers";
+import { NUMBERS_DAYS, countLessonNumbers } from "../../numbers/_utils/lesson-numbers";
 import { countWeeklyFinishes } from "../../numbers/_utils/weekly-learners";
-import { NUMBERS_DAYS } from "../../numbers/get-lesson-numbers";
 import { countUnnamed, countViews } from "../../people/_utils/people-page";
 import { defineCapability } from "../define-capability";
 

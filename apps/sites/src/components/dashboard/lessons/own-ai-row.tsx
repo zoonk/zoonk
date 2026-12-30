@@ -7,12 +7,12 @@ import {
 import { BotIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 
-/** The other way to a new course, for whoever already works with an AI. */
+/** The other way to a new lesson, for whoever already works with an AI. */
 export function OwnAIRow() {
   const t = useExtracted();
 
   return (
-    <ListRowLink href="/dashboard/courses/new/your-ai">
+    <ListRowLink href="/dashboard/lessons/new/your-ai">
       <ListRowIcon>
         <BotIcon aria-hidden="true" />
       </ListRowIcon>
@@ -20,8 +20,8 @@ export function OwnAIRow() {
         <ListRowTitle>
           {t({
             description:
-              "On a company's New course page, under the box that has Zoonk write one. Opens what to ask their own AI, such as Claude.",
-            message: "Have your own AI write it",
+              "Title of the page with a request to paste into your own AI, such as Claude, so it makes a new lesson. “Ask” is asking it to do something, never asking it a question.",
+            message: "Ask your own AI",
           })}
         </ListRowTitle>
       </ListRowContent>

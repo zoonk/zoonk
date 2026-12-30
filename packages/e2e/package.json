@@ -15,6 +15,7 @@
     "./fixtures/users": "./src/fixtures/users.ts",
     "./full-prefetch": "./src/full-prefetch.ts",
     "./hydration": "./src/hydration.ts",
+    "./open-blobs": "./src/open-blobs.ts",
     "./page-translation": "./src/page-translation.ts",
     "./passkeys": "./src/passkeys.ts",
     "./unique-tag": "./src/unique-tag.ts"

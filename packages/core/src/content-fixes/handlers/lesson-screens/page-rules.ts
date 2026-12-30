@@ -1,7 +1,6 @@
 import { type AcademyCourseKind, type StepKind } from "@zoonk/db/enums";
-import { withoutBold } from "@zoonk/utils/bold-parts";
 import { MAX_COMPANY_SCREENS } from "../../../brands/lessons/contract";
-import { PAGE_LESSON_LIMITS } from "../../../brands/lessons/page-lesson-limits";
+import { PAGE_LESSON_LIMITS, countCharacters } from "../../../brands/lessons/page-lesson-limits";
 import {
   type StepContentByKind,
   safeParseStepContent,
@@ -41,15 +40,15 @@ function wordsProblems({
   path: string;
   text: string;
 }): string[] {
-  const words = withoutBold(text).trim();
+  const count = countCharacters(text);
 
-  if (words.includes("\n")) {
+  if (text.trim().includes("\n")) {
     return [`${path}: say it in one line, without lists or line breaks.`];
   }
 
-  return words.length > most
+  return count > most
     ? [
-        `${path}: ${String(words.length)} characters, and people read ${String(most)} at a glance. Say only what this picture shows, or split it into two screens.`,
+        `${path}: ${String(count)} characters, and people read ${String(most)} at a glance. Say only what this picture shows, or split it into two screens.`,
       ]
     : [];
 }

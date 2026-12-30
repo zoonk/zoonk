@@ -103,6 +103,11 @@ async function getPartWords(): Promise<ReviewWords["parts"]> {
     team: t({ description: "The team a job is in, such as Support.", message: "Team" }),
     title: t("Title"),
     topic: t("Topic"),
+    translationOf: t({
+      description:
+        "In a change that adds a lesson: over the name of the same lesson in another language.",
+      message: "Translation of",
+    }),
     website: t("Website"),
     workMode: t({
       description: "Whether a job is at the company's place, from home or both.",

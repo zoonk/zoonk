@@ -1,4 +1,4 @@
-import { db, foundRow } from "@zoonk/db";
+import { db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { subscriptionFixture } from "@zoonk/testing/fixtures/subscriptions";
 import { describe, expect, it, vi } from "vitest";
@@ -10,6 +10,7 @@ import {
 import { logInCommandLine, sendNoToken } from "../../_test-utils/brand-tool";
 import { HOW_TO_EXAMPLE, WHY_EXAMPLE } from "../../content-fixes/handlers/page-course-example";
 import { attachShots } from "../attachments/_test-utils/attachment-files";
+import { listCompanyCourses } from "../lessons/company-courses";
 import { getCompanyLesson } from "../lessons/get-company-lesson";
 import { approveBrandChanges } from "./decide-brand-changes";
 import { checkBrandChanges, proposeBrandChanges } from "./propose-brand-changes";
@@ -179,6 +180,51 @@ describe("a lesson for a company's page", () => {
     await expect(approve(theirs, await proposed(theirs, another))).resolves.toMatchObject({
       fixes: [{ status: "applied" }],
     });
+  });
+
+  it("stands in one place in every language it's in", async () => {
+    const theirs = await company();
+    const lesson = await lessonOf(theirs, HOW_TO_EXAMPLE);
+    await approve(theirs, await proposed(theirs, lesson));
+    const original = await findCourse(theirs, HOW_TO_EXAMPLE.title);
+
+    const translationOf = async (language: string) => {
+      const { create } = await lessonOf(theirs, HOW_TO_EXAMPLE);
+
+      return {
+        create: { ...create, language, title: `${language} title`, translationOf: original.id },
+        model: "Course",
+      };
+    };
+
+    const [first, second] = [await translationOf("pt"), await translationOf("pt")];
+    const waiting = [await proposed(theirs, first), await proposed(theirs, second)];
+
+    await expect(approve(theirs, waiting[0] ?? "")).resolves.toMatchObject({
+      fixes: [{ status: "applied" }],
+    });
+
+    const late = await approve(theirs, waiting[1] ?? "");
+
+    expect("fixes" in late ? late.fixes[0]?.status : late.status).not.toBe("applied");
+
+    await expect(propose(theirs, await translationOf("en"))).resolves.toMatchObject({
+      message: expect.stringContaining("in en already"),
+      status: "invalid",
+    });
+
+    const listIn = async (language: string) => {
+      const courses = await listCompanyCourses({ language, organizationId: theirs.organizationId });
+      return courses.map(({ title }) => title);
+    };
+
+    await db
+      .update(tables.brandSites)
+      .set({ languages: ["en", "pt"] })
+      .where(eq(tables.brandSites.organizationId, theirs.organizationId));
+
+    await expect(listIn("pt")).resolves.toStrictEqual(["pt title"]);
+    await expect(listIn("en")).resolves.toStrictEqual([HOW_TO_EXAMPLE.title]);
   });
 
   it("is never a quiz, a drawing or words our AI has to finish", async () => {

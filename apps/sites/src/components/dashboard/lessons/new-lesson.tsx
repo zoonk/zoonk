@@ -1,0 +1,305 @@
+"use client";
+
+import { startLessonDraftAction } from "@/lib/dashboard/lesson-actions";
+import { type LessonDraft, type LessonKind } from "@zoonk/core/brands/lesson-drafts/draft-contract";
+import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
+import { PicturePlace } from "@zoonk/editor/page-lesson/pick-picture";
+import { useFilesOnPage } from "@zoonk/editor/page-lesson/use-files-on-page";
+import { EnterButton } from "@zoonk/learn/_components/enter-button";
+import {
+  ListGroup,
+  ListRowButton,
+  ListRowContent,
+  ListRowLeading,
+  ListRowTitle,
+} from "@zoonk/learn/_components/list-group";
+import { useRouter } from "@zoonk/learner-web/i18n/navigation";
+import { noteAppWrite } from "@zoonk/learner-web/lib/http/app-write-ledger";
+import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
+import { ProductMark } from "@zoonk/ui/components/company-mark";
+import { Textarea } from "@zoonk/ui/components/textarea";
+import { showErrorToast } from "@zoonk/ui/components/toast";
+import { safeAsync } from "@zoonk/utils/error";
+import { useExtracted } from "next-intl";
+import { useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { DashboardChildPage } from "../dashboard-page";
+import { KindPicture } from "./kind-picture";
+import { OwnAIRow } from "./own-ai-row";
+import { leaveFiles } from "./picked-files";
+import { StepBack } from "./step-back";
+
+type Product = { id: string; imageUrl: string | null; name: string };
+
+const STEP_PARAM = "step";
+
+const STEPS = ["kind", "title", "product", "pictures"] as const;
+type Step = (typeof STEPS)[number];
+
+/** Each question is a step of its own in the browser's history, so Back goes to the one before. */
+function useStep(steps: readonly Step[]) {
+  const params = useSearchParams();
+  const step = steps.find((name) => name === params.get(STEP_PARAM)) ?? steps[0] ?? "kind";
+
+  return {
+    goOn: () => {
+      const next = new URLSearchParams(params);
+      next.set(STEP_PARAM, steps[steps.indexOf(step) + 1] ?? step);
+      globalThis.history.pushState(null, "", `?${next}`);
+    },
+    step,
+  };
+}
+
+const PRESS_CLASS =
+  "press focus-visible:ring-ring/50 hover:bg-muted/50 flex w-full flex-col gap-4 rounded-xl border p-3 pb-4 text-start outline-none [--press-scale:0.99] focus-visible:ring-3";
+
+function KindStep({ onPick }: { onPick: (kind: LessonKind) => void }) {
+  const t = useExtracted();
+
+  const kinds: { detail: string; kind: LessonKind; name: string }[] = [
+    {
+      detail: t("A problem they have, and your product solving it"),
+      kind: "why",
+      name: t({
+        description: "One of two kinds of lesson: why a company's product is worth it.",
+        message: "See why it’s worth it",
+      }),
+    },
+    {
+      detail: t("One task, step by step"),
+      kind: "howTo",
+      name: t({
+        description: "One of two kinds of lesson: how to do one thing with a company's product.",
+        message: "Do something with it",
+      }),
+    },
+  ];
+
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {kinds.map(({ detail, kind, name }) => (
+        <button className={PRESS_CLASS} key={kind} onClick={() => onPick(kind)} type="button">
+          <KindPicture kind={kind} />
+          <span className="flex flex-col gap-1 px-1">
+            <span className="text-base font-semibold">{name}</span>
+            <span className="text-muted-foreground text-sm">{detail}</span>
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function TitleStep({
+  kind,
+  onChange,
+  onDone,
+  title,
+}: {
+  kind: LessonKind;
+  onChange: (title: string) => void;
+  onDone: () => void;
+  title: string;
+}) {
+  const t = useExtracted();
+
+  const example =
+    kind === "why"
+      ? t({
+          description:
+            "Example of the name of a lesson that sells an invoicing product: a problem its customers know.",
+          message: "Get paid without chasing anyone",
+        })
+      : t({
+          description: "Example of the name of a lesson on how to do one thing with a product.",
+          message: "Send your first invoice",
+        });
+
+  return (
+    <>
+      <Textarea
+        aria-label={t({ description: "The name of a lesson.", message: "Name of the lesson" })}
+        autoComplete="off"
+        // oxlint-disable-next-line jsx-a11y/no-autofocus -- The screen's one question, which they just asked for.
+        autoFocus
+        className="text-lg"
+        maxLength={PAGE_LESSON_LIMITS.title}
+        onChange={(event) => onChange(event.target.value.replaceAll("\n", " "))}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+            event.preventDefault();
+
+            if (title.trim() !== "") {
+              onDone();
+            }
+          }
+        }}
+        placeholder={example}
+        rows={2}
+        value={title}
+      />
+      <BottomBar>
+        <BottomBarActions>
+          <EnterButton disabled={title.trim() === ""} onClick={onDone}>
+            {t("Continue")}
+          </EnterButton>
+        </BottomBarActions>
+      </BottomBar>
+    </>
+  );
+}
+
+function ProductStep({
+  onPick,
+  products,
+}: {
+  onPick: (id: string) => void;
+  products: readonly Product[];
+}) {
+  return (
+    <ListGroup>
+      {products.map(({ id, imageUrl, name }) => (
+        <ListRowButton key={id} onClick={() => onPick(id)}>
+          <ListRowLeading>
+            <ProductMark className="size-6" image={imageUrl} name={name} />
+          </ListRowLeading>
+          <ListRowContent>
+            <ListRowTitle>{name}</ListRowTitle>
+          </ListRowContent>
+        </ListRowButton>
+      ))}
+    </ListGroup>
+  );
+}
+
+function PicturesStep({
+  busy,
+  kind,
+  onFiles,
+}: {
+  busy: boolean;
+  kind: LessonKind;
+  onFiles: (files: File[]) => void;
+}) {
+  const t = useExtracted();
+  useFilesOnPage((files) => !busy && onFiles(files));
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PicturePlace
+        busy={busy}
+        multiple
+        onFiles={onFiles}
+        title={t("Add photos, screenshots or clips")}
+      >
+        {kind === "howTo"
+          ? t("Skip the obvious taps. Show what people wouldn’t guess.")
+          : t("In the order you’d tell it")}
+      </PicturePlace>
+      <ListGroup>
+        <OwnAIRow />
+      </ListGroup>
+    </div>
+  );
+}
+
+const NEW_ACTION: LessonDraft["action"] = { label: "", url: "" };
+
+/** One question a screen: what the lesson is for, what it's called, whose it is, and its pictures. */
+export function NewLesson({
+  asked,
+  language,
+  products,
+}: {
+  /** What people asked that it answers. */
+  asked: { id: string; title: string } | null;
+  language: string;
+  products: readonly Product[];
+}) {
+  const t = useExtracted();
+  const router = useRouter();
+  const [kind, setKind] = useState<LessonKind | null>(null);
+  const [title, setTitle] = useState(asked?.title.slice(0, PAGE_LESSON_LIMITS.title) ?? "");
+  const [productId, setProductId] = useState(products.length === 1 ? products[0]?.id : undefined);
+  const [isStarting, setIsStarting] = useState(false);
+
+  const steps = STEPS.filter((name) => name !== "product" || products.length > 1);
+  const { goOn, step: asks } = useStep(steps);
+  // Opened again at a later question, there are no answers to the ones before it.
+  const step = kind ? asks : "kind";
+
+  async function start(files: File[]) {
+    if (!kind) {
+      return;
+    }
+
+    setIsStarting(true);
+    const id = crypto.randomUUID();
+
+    const draft: LessonDraft = {
+      action: NEW_ACTION,
+      kind,
+      language,
+      problemId: asked?.id ?? null,
+      productId: productId ?? null,
+      screens: [],
+      title: title.trim(),
+    };
+
+    const { data } = await safeAsync(() => noteAppWrite(startLessonDraftAction({ draft, id })));
+
+    if (data?.status === "started") {
+      leaveFiles(id, files);
+      router.replace(`/dashboard/lessons/${id}`);
+      return;
+    }
+
+    setIsStarting(false);
+
+    showErrorToast(
+      data?.status === "subscriptionNeeded"
+        ? t("Subscribe to write and change lessons.")
+        : t("That didn’t work. Try again."),
+    );
+  }
+
+  const questions: Record<Step, string> = {
+    kind: t("What should people get from it?"),
+    pictures: kind === "why" ? t("Show your product doing it") : t("Show it being done"),
+    product: t("Which product?"),
+    title: kind === "why" ? t("What will be better for them?") : t("What will they be able to do?"),
+  };
+
+  return (
+    <DashboardChildPage
+      back={step === "kind" ? { href: "/dashboard/lessons", label: t("Lessons") } : <StepBack />}
+      measure="column"
+      title={questions[step]}
+    >
+      {step === "kind" && (
+        <KindStep
+          onPick={(picked) => {
+            setKind(picked);
+            goOn();
+          }}
+        />
+      )}
+      {step === "title" && kind && (
+        <TitleStep kind={kind} onChange={setTitle} onDone={goOn} title={title} />
+      )}
+      {step === "product" && (
+        <ProductStep
+          onPick={(id) => {
+            setProductId(id);
+            goOn();
+          }}
+          products={products}
+        />
+      )}
+      {step === "pictures" && kind && (
+        <PicturesStep busy={isStarting} kind={kind} onFiles={(files) => void start(files)} />
+      )}
+    </DashboardChildPage>
+  );
+}

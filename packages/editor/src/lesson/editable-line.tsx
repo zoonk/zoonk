@@ -127,7 +127,7 @@ function OpenLine({
   const t = useExtracted();
   const leave = useLeaveAfterPress(onClose);
 
-  const { isBold, pickedText, ref, save, toggle } = useBoldField({
+  const { isBold, pickedText, ref, toggle, typing } = useBoldField({
     language,
     onChange,
     value: text,
@@ -153,9 +153,9 @@ function OpenLine({
           text === "" &&
             "before:text-muted-foreground before:pointer-events-none before:float-left before:h-0 before:content-[attr(data-hint)]",
         )}
+        {...typing}
         contentEditable="plaintext-only"
         data-hint={hint}
-        onInput={(event) => save(event.currentTarget)}
         onKeyDown={(event) => {
           if (event.key === "Escape") {
             onChange(before);

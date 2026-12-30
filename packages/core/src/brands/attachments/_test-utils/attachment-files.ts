@@ -40,6 +40,8 @@ export async function clipOf(seconds: number): Promise<Buffer> {
 /** Every file a test sent or kept, as the real store has them all. */
 const store = { blobs: new Map<string, { bytes: Uint8Array; contentType: string }>() };
 
+export const storedFiles = () => store.blobs;
+
 /** What someone on `organizationId`'s team sent to our storage, one place for each file. */
 export function sendFiles<Name extends string>(
   organizationId: string,

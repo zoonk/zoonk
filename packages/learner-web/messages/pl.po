@@ -328,6 +328,12 @@ msgctxt "9a9-ww"
 msgid "Title"
 msgstr "Tytuł"
 
+#. In a change that adds a lesson: over the name of the same lesson in another language.
+#: src/brands/review-words.ts
+msgctxt "7UWjBw"
+msgid "Translation of"
+msgstr ""
+
 #: src/brands/review-words.ts
 msgctxt "JkLHGw"
 msgid "Website"

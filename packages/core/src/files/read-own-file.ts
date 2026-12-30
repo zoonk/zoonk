@@ -3,6 +3,7 @@ import { type Filter, db } from "@zoonk/db";
 import { escapeLike } from "@zoonk/db/utils";
 import { mediaResponse } from "@zoonk/utils/media-response";
 import { isOwnPrivateFile, isPrivateAudioPath } from "@zoonk/utils/user-blobs";
+import { getBrandActor } from "../brands/_utils/brand-actor";
 import { type LearnerScope, getLearnerScope } from "../learner/_utils/learner-scope";
 import { teamRowsVisibleTo } from "../library/_utils/content-organization";
 import { opensHere } from "../library/_utils/opens-here";
@@ -51,6 +52,15 @@ async function isTeamAttachment({ organizationId, pathname, userId }: FileReques
   });
 
   return Boolean(attachment);
+}
+
+/**
+ * A dashboard opens before its people join the company as learners, so whoever works there is known
+ * by their place on the team.
+ */
+async function isOpenToTeam(pathname: string): Promise<boolean> {
+  const actor = await getBrandActor({ role: "member" });
+  return actor.status === "ready" && isTeamAttachment({ ...actor, pathname });
 }
 
 /**
@@ -199,13 +209,10 @@ export async function readOwnFile({
   pathname: string;
 }): Promise<OwnFile> {
   const learner = await getLearnerScope();
+  const canRead = learner ? await canReadFile({ ...learner, pathname }) : false;
 
-  if (!learner) {
-    return { status: "unauthorized" };
-  }
-
-  if (!(await canReadFile({ ...learner, pathname }))) {
-    return { status: "notFound" };
+  if (!canRead && !(await isOpenToTeam(pathname))) {
+    return { status: learner ? "notFound" : "unauthorized" };
   }
 
   return readPrivateFile({ file: pathname, ifNoneMatch });

@@ -1,5 +1,5 @@
-import { AskYourAI, ThenAskYourAI } from "@/components/dashboard/courses/ask-your-ai";
 import { DashboardChildPage } from "@/components/dashboard/dashboard-page";
+import { AskYourAI, ThenAskYourAI } from "@/components/dashboard/lessons/ask-your-ai";
 import { getOwnToolKinds } from "@/components/dashboard/settings/tool-kinds";
 import { ToolList } from "@/components/dashboard/settings/tool-list";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
@@ -24,9 +24,9 @@ async function YourAI() {
 
   const words = t({
     description:
-      "What a person pastes into their own AI, such as Claude, to have it write a course. {company} is the company and {address} its page, like acme.zoonk.app.",
+      "What a person pastes into their own AI, such as Claude, to have it make a lesson. {company} is the company and {address} its page, like acme.zoonk.app.",
     message:
-      "Write a course for {company}’s Zoonk page, {address}. Look at what customers struggle with, our sources and the courses we already have, then suggest one and its lessons. Once I agree, write it and give me the link to approve it.",
+      "Make a lesson for {company}’s Zoonk page, {address}. Look at what people ask and the lessons we have, then suggest one. Once I agree, do that task in our product yourself, save a picture at each step, and give me the link to approve it.",
     values: { address: company.address, company: company.name },
   });
 
@@ -42,18 +42,18 @@ async function YourAI() {
   );
 }
 
-/** What to ask an AI the company already uses, so it writes the course. */
+/** What to ask an AI the company already uses, so it makes the lesson. */
 export default async function YourAIPage() {
   const t = await getExtracted();
 
   return (
     <DashboardChildPage
-      back={{ href: "/dashboard/courses/new", label: t("New course") }}
+      back={{ href: "/dashboard/lessons/new", label: t("New lesson") }}
       className="gap-10"
       measure="column"
       title={t({
         description:
-          "Title of the page with a request to paste into your own AI, such as Claude, so it writes a new course. “Ask” is asking it to do something, never asking it a question.",
+          "Title of the page with a request to paste into your own AI, such as Claude, so it makes a new lesson. “Ask” is asking it to do something, never asking it a question.",
         message: "Ask your own AI",
       })}
     >

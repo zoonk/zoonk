@@ -121,7 +121,7 @@ test("keeps what someone typed in a sheet that closes under them, until it's pub
   const { cookie, host, organization } = await ownCompany();
   await brandTopicFixture({ organizationId: organization.id, words: { en: "Getting paid" } });
   const origin = await visitSite({ cookie, host });
-  await page.goto(`${origin}/dashboard/courses`);
+  await page.goto(`${origin}/dashboard/lessons/arrange`);
 
   const add = page.getByRole("button", { exact: true, name: "Add a topic" });
   const sheet = page.getByRole("dialog", { name: "New topic" });
@@ -271,7 +271,7 @@ test("drags a course to the top of another topic and hides another, with the key
   );
 
   const origin = await visitSite({ cookie, host });
-  await page.goto(`${origin}/dashboard/courses`);
+  await page.goto(`${origin}/dashboard/lessons/arrange`);
 
   const rows = page.getByRole("list", { name: "Getting paid" }).getByRole("listitem");
   const said = page.locator("[data-slot=toast-title]");

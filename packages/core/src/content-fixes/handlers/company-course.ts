@@ -31,6 +31,7 @@ import {
   answerProblem,
   describeLesson,
   findLessonProduct,
+  findTranslated,
   placeOnPage,
   roomProblem,
 } from "./page-course";
@@ -65,6 +66,12 @@ const pageCourseFields = z.strictObject({
     .meta({ description: "What people asked that it answers, from list_problems" }),
   productId: productId.optional(),
   title: pageTitle,
+  translationOf: idSchema
+    .optional()
+    .meta({
+      description:
+        "The course on the page that this is the same lesson as, in another language: its placeId from get_page_lessons",
+    }),
 });
 
 const teamCourseFields = z.strictObject({
@@ -92,6 +99,8 @@ const courseRow = z.strictObject({
   kind: z.enum(AcademyCourseKind).optional(),
   problemId: idSchema.optional(),
   productId: idSchema.optional(),
+  /** It stands where this one does on the page. */
+  translationOf: idSchema.optional(),
 });
 
 type CourseRow = z.infer<typeof courseRow>;
@@ -119,8 +128,16 @@ async function preparePageCourse(
   fields: PageCourseFields,
   { allocated, organizationId, scope }: Company,
 ) {
-  const { kind, language, lessons, problemId, ...course } = fields;
-  const product = await findLessonProduct(db, { organizationId, productId: fields.productId });
+  const { kind, language, lessons, problemId, translationOf, ...course } = fields;
+
+  const product = translationOf
+    ? await findTranslated(db, {
+        ...fields,
+        isApproved: allocated !== undefined,
+        organizationId,
+        translationOf,
+      })
+    : await findLessonProduct(db, { organizationId, productId: fields.productId });
 
   if ("problem" in product) {
     return product;
@@ -128,7 +145,9 @@ async function preparePageCourse(
 
   const problem =
     (problemId ? await answerProblem(db, { language, problemId }) : null) ??
-    (allocated ? await roomProblem(db, { adds: lessons.length, organizationId }) : null);
+    (allocated && !translationOf
+      ? await roomProblem(db, { adds: lessons.length, organizationId })
+      : null);
 
   if (problem) {
     return { problem };
@@ -150,6 +169,7 @@ async function preparePageCourse(
       language,
       ...(problemId && { problemId }),
       productId: product.id,
+      ...(translationOf && { translationOf }),
     }),
   );
 }
@@ -230,7 +250,7 @@ export const courseCreate = createHandler({
       : prepareTeamCourse(db, fields, company);
   },
   row: courseRow,
-  rules: `A lesson on the company's page: create: { kind, title, language, lessons: [{ screens }], productId?, problemId? }. kind is why or howTo, and describe_changes with guide: why or howTo says how to make one: read it first. title is what people get, as they'd say it: "Send an invoice". Its last screen has action: { label, url }, which opens the product. Send one lesson; more than one, each with its own title, only when someone has to take them in order. A course only the company's team opens: create: { audience: "team", title, description, language, chapters, productId? }, up to 20 chapters with up to 10 lessons each. ${lessonRules} guide: lesson says how.`,
+  rules: `A lesson on the company's page: create: { kind, title, language, lessons: [{ screens }], productId?, problemId? }. kind is why or howTo, and describe_changes with guide: why or howTo says how to make one: read it first. title is what people get, as they'd say it: "Send an invoice". Its last screen has action: { label, url }, which opens the product. Send one lesson; more than one, each with its own title, only when someone has to take them in order. The same lesson in another language names the one that's on the page as translationOf, with the same kind and as many lessons, and stands in its place. A course only the company's team opens: create: { audience: "team", title, description, language, chapters, productId? }, up to 20 chapters with up to 10 lessons each. ${lessonRules} guide: lesson says how.`,
   table: "courses",
   toFields: toCourseFields,
   undo: courseArchive.undoCreate,
@@ -238,7 +258,7 @@ export const courseCreate = createHandler({
   write: async (tx, { id, organizationId, row }, context) => {
     await lockCourseHome({ homeId: organizationId, transaction: tx });
     const visibility = row.audience === "team" ? "private" : "public";
-    const { kind, language, problemId, title } = row;
+    const { kind, language, problemId, title, translationOf } = row;
 
     await tx.insert(tables.courses).values({
       ...companyProvenance(context),
@@ -272,6 +292,7 @@ export const courseCreate = createHandler({
         organizationId,
         problemId,
         productId: row.productId,
+        translationOf,
       });
     }
   },
