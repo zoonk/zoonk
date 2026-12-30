@@ -17,6 +17,7 @@ import {
   stepImageRequestSchema,
 } from "./content-schemas";
 import { grammarTipSchema } from "./grammar-tip-schema";
+import { compareSchema, pictureAreaSchema, productActionSchema } from "./product-screen-schemas";
 
 const MATH_TARGET = 300;
 
@@ -24,19 +25,33 @@ const mathSchema = aimForCharacters(z.string().min(1), MATH_TARGET);
 
 const visualSchema = lessonVisualSchema.optional();
 
+const guessOptionSchema = z
+  .object({
+    id: idSchema,
+    isCorrect: z.boolean(),
+    picture: pictureRequestSchema.optional(),
+    text: optionTextSchema,
+  })
+  .strict();
+
 export const hookContentSchema = z.discriminatedUnion("variant", [
   z
     .object({
       image: stepImageRequestSchema.optional(),
-      options: choiceOptionsSchema(
-        z.object({ id: idSchema, isCorrect: z.boolean(), text: optionTextSchema }).strict(),
-      ),
+      options: choiceOptionsSchema(guessOptionSchema),
       question: promptSchema,
       reveal: explanationSchema,
       variant: z.literal("guess"),
       visual: visualSchema,
     })
-    .strict(),
+    .strict()
+    .superRefine((content, context) => {
+      const issue = pictureOptionsIssue(content);
+
+      if (issue) {
+        context.addIssue({ code: "custom", message: issue, path: ["options"] });
+      }
+    }),
   z
     .object({
       drawn: drawnOpeningSchema.optional(),
@@ -65,16 +80,28 @@ const exampleLineSlotSchema = z
  */
 export const explanationContentSchema = z
   .object({
+    action: productActionSchema.optional(),
+    compare: compareSchema.optional(),
     drawn: drawnExplanationSchema.optional(),
     exampleLineSlot: exampleLineSlotSchema.optional(),
     explore: exploreActivitySchema.optional(),
+    frame: pictureAreaSchema
+      .optional()
+      .meta({ description: "The part of its picture the screen shows. Left out, all of it" }),
     image: stepImageRequestSchema.optional(),
+    ring: pictureAreaSchema
+      .optional()
+      .meta({ description: "What someone presses on the picture to go on" }),
     text: richTextSchema,
     tip: grammarTipSchema.optional(),
     title: promptSchema.optional(),
     visual: visualSchema,
   })
-  .strict();
+  .strict()
+  .refine(({ frame, image, ring }) => image !== undefined || !(frame ?? ring), {
+    error: "Needs a picture to frame or ring a part of",
+    path: ["image"],
+  });
 
 export const workedExampleContentSchema = z
   .object({
@@ -97,11 +124,11 @@ const checkOptionSchema = choiceOptionSchema
   .extend({ picture: pictureRequestSchema.optional() })
   .strict();
 
-type CheckOption = z.infer<typeof checkOptionSchema>;
+type PicturedOption = Pick<z.infer<typeof checkOptionSchema>, "picture" | "text">;
 
 function pictureOptionsIssue(content: {
   image?: unknown;
-  options: readonly CheckOption[];
+  options: readonly PicturedOption[];
   visual?: unknown;
 }): string | null {
   const pictured = content.options.filter((option) => option.picture).length;
@@ -127,14 +154,14 @@ function pictureOptionsIssue(content: {
     : null;
 }
 
-function namesItself(option: CheckOption): boolean {
+function namesItself(option: PicturedOption): boolean {
   const name = option.text.trim().toLocaleLowerCase();
   return name.length > 2 && (option.picture?.alt.toLocaleLowerCase().includes(name) ?? false);
 }
 
 function numberedOptionsIssue(content: {
   image?: { parts?: readonly string[] };
-  options: readonly CheckOption[];
+  options: readonly PicturedOption[];
 }): string | null {
   const count = content.image?.parts?.length;
 

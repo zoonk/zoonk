@@ -214,7 +214,7 @@ test("drags a course to the top of another topic and hides another, with the key
         .insert(tables.academyCourses)
         .values({
           courseId: course.id,
-          kind: "idea",
+          kind: "why",
           language: "en",
           line: `${title}, in one line.`,
           plan: [{ does: null, title: "Start" }],

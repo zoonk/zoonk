@@ -94,7 +94,7 @@ describe(listBrandsOwedWords, () => {
       .insert(tables.academyCourses)
       .values({
         courseId: course.id,
-        kind: "idea",
+        kind: "why",
         language: "en",
         line: "Collect a deposit, given away.",
         plan: [],

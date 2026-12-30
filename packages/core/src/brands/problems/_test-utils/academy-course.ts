@@ -7,7 +7,7 @@ export const PROMISED = ["Oil a clean chain", "Hear a worn chain", "Swap the cha
 
 /** A course on a company's page, with no lesson written. */
 export async function academyCourseFixture({
-  kind = "idea",
+  kind = "why",
   language = "en",
   organizationId,
   originalId,

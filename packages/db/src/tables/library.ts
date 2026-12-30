@@ -745,6 +745,8 @@ export const mediaAssets = pgTable(
      * its check passes it or replaces it, so the daily sweep checks one whose check never started.
      */
     checkOwedAt: timestamp("check_owed_at", { precision: 3 }),
+    /** The same picture moving, for one that shows how something is done: `durationMs` long, without sound. */
+    clipUrl: text("clip_url"),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
     durationMs: integer("duration_ms"),
     generatedAt: timestamp("generated_at", { precision: 3 })

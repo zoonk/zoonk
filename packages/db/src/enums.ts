@@ -156,9 +156,9 @@ export const BrandChargeKind = { ai: "ai", lesson: "lesson" } as const;
 export type BrandChargeKind = (typeof BrandChargeKind)[keyof typeof BrandChargeKind];
 
 export const AcademyCourseKind = {
-  /** Solves a problem its customers have. */
-  idea: "idea",
-  /** Teaches one product to someone who has it. */
+  /** Why its product is worth it, for someone deciding. */
+  why: "why",
+  /** How to do one thing with it, for someone who has it. */
   howTo: "howTo",
 } as const;
 export type AcademyCourseKind = (typeof AcademyCourseKind)[keyof typeof AcademyCourseKind];

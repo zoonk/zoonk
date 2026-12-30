@@ -63,7 +63,7 @@ export async function findLeadCourse(organizationId: string): Promise<string | n
       orderBy: (row) => [asc(row.position), asc(row.courseId)],
       where: {
         AND: [LISTED_COURSE, { course: { organizationId } }],
-        kind: "idea",
+        kind: "why",
         originalId: { isNull: true },
       },
     }),

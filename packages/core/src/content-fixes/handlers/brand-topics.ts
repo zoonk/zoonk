@@ -223,7 +223,7 @@ async function findTaken(
     columns: { brandTopicId: true, id: true },
     orderBy: { id: "asc" },
     where: {
-      academyCourse: { kind: "idea", originalId: { isNull: true } },
+      academyCourse: { kind: "why", originalId: { isNull: true } },
       id: { in: [...courseIds] },
       organizationId,
     },

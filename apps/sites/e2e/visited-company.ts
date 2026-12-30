@@ -56,7 +56,7 @@ export async function addCourse(
     .values({
       courseId: course.id,
       hiddenAt,
-      kind: "idea",
+      kind: "why",
       language: "en",
       line,
       plan: [{ does: null, title: "Find the loose wire" }],

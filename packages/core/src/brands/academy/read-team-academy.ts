@@ -113,7 +113,7 @@ export async function readTeamAcademy(place: {
       title,
     }));
 
-  const ideas = academy.courses.filter(({ kind }) => kind === "idea");
+  const ideas = academy.courses.filter(({ kind }) => kind === "why");
   const howTo = academy.courses.filter(({ kind }) => kind === "howTo");
 
   return {

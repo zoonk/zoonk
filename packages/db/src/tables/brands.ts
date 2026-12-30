@@ -285,7 +285,11 @@ export const brandProblems = pgTable(
     /** False when none of the company's products solves it; it still counts as asked. */
     answerable: boolean().notNull(),
     courseId: uuid("course_id"),
+    /** Times visitors sent it to the company in the same words. Nobody who did is kept. */
+    askCount: integer("ask_count").default(0).notNull(),
     createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    /** Its words are a visitor's own, as they sent them. */
+    fromVisitor: boolean("from_visitor").default(false).notNull(),
     generatedAt: timestamp("generated_at", { precision: 3 }),
     id: uuid()
       .default(sql`uuidv7()`)

@@ -75,7 +75,7 @@ export async function placeCourse(tx: TransactionClient, course: Placed): Promis
     return false;
   }
 
-  const kind = "idea" as const;
+  const kind = "why" as const;
 
   const [last, outline] = [
     await findLastPlace(tx, { kind, organizationId }),

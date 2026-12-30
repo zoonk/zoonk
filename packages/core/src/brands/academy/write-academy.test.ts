@@ -148,7 +148,7 @@ async function listCourses({
   organizationId: string;
 }) {
   const { courses } = await getAcademy({ language, organizationId });
-  return courses.filter(({ kind }) => kind === "idea");
+  return courses.filter(({ kind }) => kind === "why");
 }
 
 describe("writing a company's academy", () => {
@@ -432,7 +432,7 @@ describe("writing a company's academy", () => {
       .insert(tables.academyCourses)
       .values({
         courseId: original.id,
-        kind: "idea",
+        kind: "why",
         language: "pt",
         line: "Cobre antes do prazo.",
         plan: [],

@@ -236,7 +236,7 @@ export async function writeAcademy({
     .set({ brandTopicId: topicId("paid") })
     .where(eq(tables.courses.id, leadId));
 
-  const lead = { ...wordsIn(LEAD, MAIN), kind: "idea" as const, position: 0, productId };
+  const lead = { ...wordsIn(LEAD, MAIN), kind: "why" as const, position: 0, productId };
 
   await db
     .insert(tables.academyCourses)
@@ -250,7 +250,7 @@ export async function writeAcademy({
       language,
       ...place
     }: { language: SeedLanguage } & (
-      | { kind: "howTo" | "idea"; position: number; productId: string }
+      | { kind: "howTo" | "why"; position: number; productId: string }
       | { originalId: string }
     ),
   ): Promise<string> {
@@ -284,7 +284,7 @@ export async function writeAcademy({
   }
 
   const listed = [
-    ...IDEAS.map((course, index) => ({ course, kind: "idea" as const, position: index + 1 })),
+    ...IDEAS.map((course, index) => ({ course, kind: "why" as const, position: index + 1 })),
     ...HOW_TO.map((course, position) => ({ course, kind: "howTo" as const, position })),
   ];
 

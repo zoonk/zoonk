@@ -84,6 +84,21 @@ export type OptionPictureRequest = {
   screenText: string;
 };
 
+/** A question or a guess, whose options may be pictures. */
+function readChoice({ content, kind }: StepWithContent) {
+  if (kind === "check") {
+    const { data } = safeParseStepContent("check", content);
+    return data ?? null;
+  }
+
+  if (kind !== "hook") {
+    return null;
+  }
+
+  const { data } = safeParseStepContent("hook", content);
+  return data?.variant === "guess" ? { ...data, context: null } : null;
+}
+
 export function getOptionPictureRequests({
   content,
   kind,
@@ -108,19 +123,15 @@ export function getOptionPictureRequests({
     }
   }
 
-  if (kind !== "check") {
+  const asked = readChoice({ content, kind });
+
+  if (!asked) {
     return [];
   }
 
-  const parsed = safeParseStepContent("check", content);
+  const screenText = [asked.context, asked.question].filter(Boolean).join("\n");
 
-  if (!parsed.success) {
-    return [];
-  }
-
-  const screenText = [parsed.data.context, parsed.data.question].filter(Boolean).join("\n");
-
-  return parsed.data.options.flatMap((option) =>
+  return asked.options.flatMap((option) =>
     option.picture
       ? [
           {

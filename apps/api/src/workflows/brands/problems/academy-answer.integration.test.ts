@@ -34,7 +34,7 @@ async function startedCourse() {
     .insert(tables.academyCourses)
     .values({
       courseId: course.id,
-      kind: "idea",
+      kind: "why",
       language: "en",
       line: "A dirty chain wears out twice as fast.",
       plan: PROMISED.map((title) => ({ does: null, title })),

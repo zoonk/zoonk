@@ -58,7 +58,7 @@ async function oldPage() {
     .insert(tables.academyCourses)
     .values({
       courseId: course.id,
-      kind: "idea",
+      kind: "why",
       language: "en",
       line: "Ask before you start.",
       plan: [],

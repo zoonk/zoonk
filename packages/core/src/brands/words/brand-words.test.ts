@@ -57,7 +57,7 @@ async function company({ site }: { site?: Partial<BrandSite> } = {}) {
       .insert(tables.academyCourses)
       .values({
         courseId: row.id,
-        kind: "idea",
+        kind: "why",
         language: "en",
         line: `${title}, given away.`,
         plan: [],

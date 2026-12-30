@@ -66,6 +66,15 @@ export const relations = defineRelations(tables, (r) => ({
     }),
     user: r.one.users({ alias: "blocker", from: r.blocks.userId, optional: false, to: r.users.id }),
   },
+  brandAttachments: {
+    mediaAsset: r.one.mediaAssets({ from: r.brandAttachments.mediaAssetId, to: r.mediaAssets.id }),
+    organization: r.one.organizations({
+      from: r.brandAttachments.organizationId,
+      optional: false,
+      to: r.organizations.id,
+    }),
+    uploadedBy: r.one.users({ from: r.brandAttachments.uploadedById, to: r.users.id }),
+  },
   brandBillNotices: {
     period: r.one.brandPeriods({
       from: r.brandBillNotices.periodId,
@@ -119,6 +128,14 @@ export const relations = defineRelations(tables, (r) => ({
       to: r.brandDocumentSources.documentId,
     }),
   },
+  brandFinishes: {
+    organization: r.one.organizations({
+      from: r.brandFinishes.organizationId,
+      optional: false,
+      to: r.organizations.id,
+    }),
+    user: r.one.users({ from: r.brandFinishes.userId, optional: false, to: r.users.id }),
+  },
   brandGuestSpendDays: {
     organization: r.one.organizations({
       from: r.brandGuestSpendDays.organizationId,
@@ -170,6 +187,9 @@ export const relations = defineRelations(tables, (r) => ({
       optional: false,
       to: r.brandPeriods.id,
     }),
+  },
+  brandLessonDays: {
+    lesson: r.one.lessons({ from: r.brandLessonDays.lessonId, optional: false, to: r.lessons.id }),
   },
   brandOpenings: {
     course: r.one.courses({ from: r.brandOpenings.courseId, to: r.courses.id }),
@@ -260,6 +280,9 @@ export const relations = defineRelations(tables, (r) => ({
       from: r.brandProblems.id,
       to: r.brandProblemProducts.problemId,
     }),
+  },
+  brandScreenDays: {
+    step: r.one.steps({ from: r.brandScreenDays.stepId, optional: false, to: r.steps.id }),
   },
   brandSites: {
     organization: r.one.organizations({
@@ -807,6 +830,7 @@ export const relations = defineRelations(tables, (r) => ({
       from: r.lessons.id,
       to: r.studySessionBlocks.lessonId,
     }),
+    visitorDays: r.many.brandLessonDays({ from: r.lessons.id, to: r.brandLessonDays.lessonId }),
     words: r.many.lessonWords({ from: r.lessons.id, to: r.lessonWords.lessonId }),
   },
   liveCallConnections: {
@@ -1039,6 +1063,10 @@ export const relations = defineRelations(tables, (r) => ({
     brandGuestSpend: r.many.brandGuestSpendDays({
       from: r.organizations.id,
       to: r.brandGuestSpendDays.organizationId,
+    }),
+    brandFinishes: r.many.brandFinishes({
+      from: r.organizations.id,
+      to: r.brandFinishes.organizationId,
     }),
     brandHandovers: r.many.brandHandovers({
       from: r.organizations.id,
@@ -1439,6 +1467,7 @@ export const relations = defineRelations(tables, (r) => ({
     source: r.one.sources({ from: r.steps.sourceId, to: r.sources.id }),
     sources: r.many.stepSources({ from: r.steps.id, to: r.stepSources.stepId }),
     tutorFigures: r.many.tutorFigures({ from: r.steps.id, to: r.tutorFigures.stepId }),
+    visitorDays: r.many.brandScreenDays({ from: r.steps.id, to: r.brandScreenDays.stepId }),
     word: r.one.words({ from: r.steps.wordId, to: r.words.id }),
   },
   studyReminders: {
@@ -1539,6 +1568,7 @@ export const relations = defineRelations(tables, (r) => ({
       to: r.brandHandoverAgreements.userId,
     }),
     brandClaims: r.many.brandClaimDisputes({ from: r.users.id, to: r.brandClaimDisputes.userId }),
+    brandFinishes: r.many.brandFinishes({ from: r.users.id, to: r.brandFinishes.userId }),
     brandHandovers: r.many.brandHandoverPeople({
       from: r.users.id,
       to: r.brandHandoverPeople.userId,

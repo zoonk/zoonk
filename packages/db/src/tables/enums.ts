@@ -133,7 +133,7 @@ export const brandDocumentState = pgEnum("BrandDocumentState", BrandDocumentStat
 export const brandDocumentProblem = pgEnum("BrandDocumentProblem", BrandDocumentProblem);
 export const brandBillNoticeKind = pgEnum("BrandBillNoticeKind", BrandBillNoticeKind);
 export const brandChargeKind = pgEnum("BrandChargeKind", BrandChargeKind);
-export const academyCourseKind = pgEnum("AcademyCourseKind", AcademyCourseKind);
+export const academyCourseKind = namedEnum("AcademyCourseKind", AcademyCourseKind, { why: "idea" });
 export const certificateKind = namedEnum("CertificateKind", CertificateKind, {
   languageLevel: "language_level",
 });

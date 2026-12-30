@@ -121,7 +121,7 @@ async function nameRecords({ answer, organization, problem, product }: Company, 
     .insert(tables.academyCourses)
     .values({
       courseId: course.id,
-      kind: "idea",
+      kind: "why",
       language: "en",
       line: words,
       plan: [{ does: null, title: words }],

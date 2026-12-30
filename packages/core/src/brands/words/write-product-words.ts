@@ -112,7 +112,7 @@ async function listTaughtTopics({
   const topics = await db.query.brandTopics.findMany({
     ...topicsWithCourses({
       OR: [
-        { academyCourse: { hiddenAt: { isNull: true }, kind: "idea", productId: id } },
+        { academyCourse: { hiddenAt: { isNull: true }, kind: "why", productId: id } },
         { AND: [getZoonkCourseWhere(), { productId: id }] },
       ],
       archivedAt: { isNull: true },

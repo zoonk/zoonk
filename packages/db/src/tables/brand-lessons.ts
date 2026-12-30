@@ -1,0 +1,148 @@
+import { sql } from "drizzle-orm";
+import {
+  date,
+  foreignKey,
+  index,
+  integer,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
+import { organizations, users } from "./accounts";
+import { appNow } from "./column-types";
+import { lessons, mediaAssets, steps } from "./library";
+
+/** What visitors did with a page's lesson on one UTC day. It says nothing about who they were. */
+export const brandLessonDays = pgTable(
+  "brand_lesson_days",
+  {
+    day: date({ mode: "date" }).notNull(),
+    finished: integer().default(0).notNull(),
+    lessonId: uuid("lesson_id").notNull(),
+    opened: integer().default(0).notNull(),
+    /** Pressed its last screen's button, into the product. */
+    wentOn: integer("went_on").default(0).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.lessonId, t.day], name: "brand_lesson_days_pkey" }),
+    foreignKey({
+      columns: [t.lessonId],
+      foreignColumns: [lessons.id],
+      name: "brand_lesson_days_lesson_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+  ],
+);
+export type BrandLessonDay = typeof brandLessonDays.$inferSelect;
+
+/** How many visitors got as far as one screen of a page's lesson on one UTC day. */
+export const brandScreenDays = pgTable(
+  "brand_screen_days",
+  {
+    day: date({ mode: "date" }).notNull(),
+    reached: integer().default(0).notNull(),
+    stepId: uuid("step_id").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.stepId, t.day], name: "brand_screen_days_pkey" }),
+    foreignKey({
+      columns: [t.stepId],
+      foreignColumns: [steps.id],
+      name: "brand_screen_days_step_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+  ],
+);
+export type BrandScreenDay = typeof brandScreenDays.$inferSelect;
+
+/**
+ * The first time a person who shares their progress with a company finished one of its page's
+ * lessons. It outlives the lesson, which it keeps the title of.
+ */
+export const brandFinishes = pgTable(
+  "brand_finishes",
+  {
+    finishedAt: timestamp("finished_at", { precision: 3 }).notNull(),
+    lessonId: uuid("lesson_id").notNull(),
+    lessonTitle: text("lesson_title").notNull(),
+    organizationId: uuid("organization_id").notNull(),
+    userId: uuid("user_id").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.lessonId], name: "brand_finishes_pkey" }),
+    foreignKey({
+      columns: [t.organizationId],
+      foreignColumns: [organizations.id],
+      name: "brand_finishes_organization_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    foreignKey({
+      columns: [t.userId],
+      foreignColumns: [users.id],
+      name: "brand_finishes_user_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    index("brand_finishes_organization_id_finished_at_idx").on(t.organizationId, t.finishedAt),
+  ],
+);
+export type BrandFinish = typeof brandFinishes.$inferSelect;
+
+/**
+ * A real picture of a company's product, sent before it's on a screen. The files are private and
+ * never change, so what a person approves is what goes live. A lesson that takes it copies them.
+ */
+export const brandAttachments = pgTable(
+  "brand_attachments",
+  {
+    /** The same picture moving, for one sent as a video. */
+    clipDigest: text("clip_digest"),
+    clipUrl: text("clip_url"),
+    createdAt: timestamp("created_at", { precision: 3 }).defaultNow().$defaultFn(appNow).notNull(),
+    digest: text().notNull(),
+    durationMs: integer("duration_ms"),
+    height: integer().notNull(),
+    id: uuid()
+      .default(sql`uuidv7()`)
+      .primaryKey(),
+    /** The picture a lesson shows, once a change that uses it went live. */
+    mediaAssetId: uuid("media_asset_id"),
+    organizationId: uuid("organization_id").notNull(),
+    /** Who sent it. Null once their account is gone. */
+    uploadedById: uuid("uploaded_by_id"),
+    url: text().notNull(),
+    width: integer().notNull(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.mediaAssetId],
+      foreignColumns: [mediaAssets.id],
+      name: "brand_attachments_media_asset_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("set null"),
+    foreignKey({
+      columns: [t.organizationId],
+      foreignColumns: [organizations.id],
+      name: "brand_attachments_organization_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("cascade"),
+    foreignKey({
+      columns: [t.uploadedById],
+      foreignColumns: [users.id],
+      name: "brand_attachments_uploaded_by_id_fkey",
+    })
+      .onUpdate("cascade")
+      .onDelete("set null"),
+    index("brand_attachments_media_asset_id_idx").on(t.mediaAssetId),
+    index("brand_attachments_organization_id_created_at_idx").on(t.organizationId, t.createdAt),
+    index("brand_attachments_uploaded_by_id_idx").on(t.uploadedById),
+  ],
+);
+export type BrandAttachment = typeof brandAttachments.$inferSelect;

@@ -157,7 +157,7 @@ export async function getAcademy({
   const howTo = listed.filter(({ kind }) => kind === "howTo");
 
   const courses = [
-    ...listed.filter(({ kind }) => kind === "idea"),
+    ...listed.filter(({ kind }) => kind === "why"),
     ...products.flatMap(({ id }) => howTo.filter(({ product }) => product.id === id)),
   ];
 

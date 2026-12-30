@@ -357,7 +357,7 @@ describe("a page given to someone else", () => {
       });
 
     // Ones Zoonk wrote are theirs too once they reworded a lesson, or changed one question in it.
-    const place = { kind: "idea" as const, language: "en", line: "Ours.", plan: [] };
+    const place = { kind: "why" as const, language: "en", line: "Ours.", plan: [] };
 
     const [reworded, asked] = await Promise.all(
       ["Their lesson in ours", "Their question in ours"].map(async (title, index) => {

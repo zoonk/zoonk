@@ -39,7 +39,7 @@ export async function companyAcademy({
       .values({
         courseId: course.id,
         hiddenAt: hidden ? new Date() : null,
-        kind: "idea",
+        kind: "why",
         language: "en",
         line: `${title}, in one line.`,
         plan: ["Start", "Finish"].map((lesson) => ({ does: null, title: lesson })),

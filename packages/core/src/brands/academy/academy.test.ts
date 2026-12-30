@@ -79,10 +79,10 @@ async function academyFixture() {
   const show = async () => {
     const { courses } = await getAcademy(place);
 
-    const titlesOf = (wanted: "howTo" | "idea") =>
+    const titlesOf = (wanted: "howTo" | "why") =>
       courses.filter(({ kind }) => kind === wanted).map(({ title }) => title);
 
-    return { howTo: titlesOf("howTo"), ideas: titlesOf("idea") };
+    return { howTo: titlesOf("howTo"), ideas: titlesOf("why") };
   };
 
   return { add, name: product.name, place, product, show };

@@ -87,11 +87,7 @@ export async function openAcademy(
 
   const groups = await keepPlaces(tx, {
     groups: [
-      ...toIdeaGroups(ideas).map((courses) => ({
-        courses,
-        kind: "idea" as const,
-        productId: null,
-      })),
+      ...toIdeaGroups(ideas).map((courses) => ({ courses, kind: "why" as const, productId: null })),
       ...howTo.flatMap(({ courses, product }) => {
         const productId = products.get(product);
         return productId ? [{ courses, kind: "howTo" as const, productId }] : [];
