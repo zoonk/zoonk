@@ -198,6 +198,7 @@ describe(brandWordsWorkflow, () => {
     expect(hold?.settledAt).toStrictEqual(expect.any(Date));
     expect(payers.splice(0)).toStrictEqual([hold?.id, hold?.id]);
 
+
     await brandWordsWorkflow(free);
 
     expect(payers).toStrictEqual([undefined, undefined]);
