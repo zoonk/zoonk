@@ -2,7 +2,7 @@ import { type PublicPerson } from "@zoonk/core/people/public/contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { PersonPhoto } from "@zoonk/ui/patterns/person-page/person-photo";
 import { SocialLinks } from "@zoonk/ui/patterns/person-page/social-links";
-import { GlobeIcon } from "lucide-react";
+import { ProfileLink } from "../profile/profile-facts";
 import { PROFILE_MARK_CLASS, ProfileHeader } from "../profile/profile-header";
 import { PersonBelt } from "./person-belt";
 import { PersonHeadline } from "./person-headline";
@@ -27,13 +27,9 @@ export function PersonHeader({ person }: { person: PublicPerson }) {
             {place && <span>{place}</span>}
             {belt && <PersonBelt belt={belt} />}
             {site && (
-              <a
-                className="hover:text-foreground focus-visible:ring-ring/50 hit-area relative flex min-w-0 items-center gap-1.5 rounded-sm transition-colors outline-none focus-visible:ring-[3px]"
-                href={site.url}
-              >
-                <GlobeIcon aria-hidden="true" className="size-4 shrink-0" />
-                <span className="min-w-0 wrap-anywhere">{site.label}</span>
-              </a>
+              <ProfileLink globe href={site.url}>
+                {site.label}
+              </ProfileLink>
             )}
             {links.length > 0 && <SocialLinks links={links.map(({ url }) => url)} />}
           </>

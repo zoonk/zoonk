@@ -82,7 +82,6 @@
   margin-top: calc(26 * var(--u));
 }
 
-/* The two icons sit close together, and their 44px press areas grow apart instead of overlapping. */
 .blog-author {
   display: flex;
   align-items: center;
@@ -93,19 +92,9 @@
   }
 
   & > a {
+    @apply hit-area-nearest;
     width: 32px;
     height: 32px;
-
-    &:first-of-type::before {
-      right: 0;
-      left: auto;
-      translate: 0 -50%;
-    }
-
-    &:last-of-type::before {
-      left: 0;
-      translate: 0 -50%;
-    }
   }
 }
 

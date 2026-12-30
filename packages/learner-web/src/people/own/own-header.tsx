@@ -7,15 +7,13 @@ import { SocialLinks } from "@zoonk/ui/patterns/person-page/social-links";
 import { GlobeIcon, LockIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { Link } from "../../i18n/navigation";
+import { FACT_LINK_CLASS, PROFILE_FACTS_CLASS } from "../../profile/profile-facts";
 import { ProfileHeader } from "../../profile/profile-header";
 import { PersonBelt } from "../person-belt";
 import { PERSON_MARK_CLASS } from "../person-header";
 import { PersonHeadline } from "../person-headline";
 import { useOwnPage } from "./own-page-context";
 import { detailsSheet, photoSheet } from "./own-sheets";
-
-const ADDRESS_CLASS =
-  "hover:text-foreground focus-visible:ring-ring/50 hit-area relative flex min-w-0 items-center gap-1.5 rounded-sm transition-colors outline-none focus-visible:ring-[3px]";
 
 /** Where the page is: ours, then the person's own, which opens where it's set up. */
 function Addresses() {
@@ -28,12 +26,12 @@ function Addresses() {
   }
 
   return (
-    <span className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1.5">
+    <span className={PROFILE_FACTS_CLASS}>
       <span className="flex min-w-0 items-center gap-1.5">
         <ZoonkLogo aria-hidden="true" className="size-4 shrink-0" />
         <span className="truncate">{addresses.page.label}</span>
       </span>
-      <Link className={ADDRESS_CLASS} href="/page/domain">
+      <Link className={FACT_LINK_CLASS} href="/page/domain">
         <GlobeIcon aria-hidden="true" className="size-4 shrink-0" />
         <span className="truncate">
           {addresses.site?.label ??
@@ -82,7 +80,7 @@ export function OwnHeader({ onEdit, onPhoto }: { onEdit: () => void; onPhoto: ()
         page.line ?? (
           <button
             {...detailsSheet.opener}
-            className="hover:text-foreground focus-visible:ring-ring/50 hit-area relative rounded-sm transition-colors outline-none focus-visible:ring-[3px]"
+            className="hover:text-foreground focus-visible:ring-ring/50 hit-area-nearest relative rounded-sm transition-colors outline-none focus-visible:ring-[3px]"
             onClick={onEdit}
             type="button"
           >
