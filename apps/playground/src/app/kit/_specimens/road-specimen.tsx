@@ -33,7 +33,7 @@ const SHOTS: Readonly<Record<string, Shot>> = {
 };
 
 const KINDS: readonly BuddyKind[] = ["zu", "beep", "noodle", "otto"];
-const WIDTHS = ["320px", "390px", "640px", "1000px"] as const;
+const WIDTHS = ["320px", "390px", "640px", "1000px", "1900px"] as const;
 
 function hrefFor({ stage }: RoadPlace) {
   return `#stage-${stage.id}`;

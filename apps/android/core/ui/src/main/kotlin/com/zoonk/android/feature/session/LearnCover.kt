@@ -91,6 +91,8 @@ fun LearnCover(
 ) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val wide = maxWidth >= 560.dp
+        // The words keep the width they read well in, and the picture takes the rest.
+        val roomy = maxWidth >= 768.dp
         val words: @Composable () -> Unit = {
             WholeWordsText(
                 cover.title,
@@ -114,10 +116,9 @@ fun LearnCover(
         }
         if (wide) {
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-                CoverArt(cover, Modifier.width(272.dp).fillMaxHeight().clip(RoundedCornerShape(ZoonkRadius.xl)), progress)
+                CoverArt(cover, Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(ZoonkRadius.xl)), progress)
                 Column(
-                    Modifier
-                        .weight(1f)
+                    (if (roomy) Modifier.width(384.dp) else Modifier.weight(1f))
                         .heightIn(min = 208.dp)
                         .fillMaxHeight()
                         .padding(vertical = 6.dp),

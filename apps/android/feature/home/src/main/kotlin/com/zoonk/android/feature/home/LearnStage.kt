@@ -102,7 +102,7 @@ internal fun LearnStage(
     val road = picked?.road ?: day.road
     val lead = day.next?.toPathStop()?.takeIf { day.cover == Turn.STOP && picked == null }
     val all = { actions.navigate(AppRoute.Plan()) }
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxWidth()) {
         if (road != null) {
             val days =
                 day.countdown

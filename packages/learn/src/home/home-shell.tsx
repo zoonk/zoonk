@@ -1,7 +1,8 @@
 "use client";
 
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { Cover, CoverActions, CoverBody } from "../_components/cover";
+import { cn } from "@zoonk/ui/lib/utils";
+import { COVER_ART_CLASS, Cover, CoverActions, CoverBody } from "../_components/cover";
 import { Page } from "../_components/page";
 import { RoadSkeleton } from "../_components/road";
 import { PageWithAside } from "../shell/learn-shell";
@@ -11,7 +12,7 @@ import { StageHeadingSkeleton } from "./home-stage";
 function CoverSkeleton() {
   return (
     <Cover>
-      <Skeleton className="-mx-(--page-gutter,0px) h-[clamp(6.5rem,18dvh,9.5rem)] rounded-none @min-[32rem]/cover:mx-0 @min-[32rem]/cover:h-auto @min-[32rem]/cover:min-h-52 @min-[32rem]/cover:rounded-xl" />
+      <Skeleton className={cn("rounded-none", COVER_ART_CLASS)} />
       <CoverBody>
         <span className="flex h-6.5 items-center">
           <Skeleton className="h-4 w-48 rounded-sm" />

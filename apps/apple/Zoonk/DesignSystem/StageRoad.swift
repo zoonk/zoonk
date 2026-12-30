@@ -236,12 +236,17 @@ private struct RoadLayout {
     let edge = width - gutter - side / 4
     // A narrow phone still shows five places before the dots.
     let fifth = edge - 32 - side / 2
-    let step = min(side + 22, max(side + 18, (fifth - first) / 4))
-    self.step = step
+    let near = min(side + 22, max(side + 18, (fifth - first) / 4))
     let from = arrival.flatMap { arrival in marks.firstIndex { $0.id == .stage(arrival.from) } }
     let progress = CGFloat(arrival?.progress ?? 1)
     let gap: Int? = if case .stage = road.current { nil } else { current }
     self.gap = gap
+    let starts = marks.first?.id == .stage(1)
+    // On a page a plan that fits whole goes from the page's edge to the flag at the other.
+    let isWhole = arrival == nil && starts && !road.continues
+    let places = CGFloat(marks.count - (gap == nil ? 1 : 0))
+    let step = isWhole ? max(near, (edge - first) / max(1, places)) : near
+    self.step = step
     let focus = selectedIndex ?? (arrival?.landed != nil ? from : nil) ?? current ?? 0
     let space = gap == nil ? 0 : step * progress
     self.space = space
@@ -253,7 +258,6 @@ private struct RoadLayout {
     let target = CGFloat(focus) * step + ((gap ?? focus) < focus ? space : 0)
     let source = CGFloat(from ?? focus) * step
     let length = CGFloat(marks.count - 1) * step + space
-    let starts = marks.first?.id == .stage(1)
     var origin = center - (source + (target - source) * progress)
     // On a page the road never starts after the page's edge, nor ends before the flag's.
     if arrival == nil {

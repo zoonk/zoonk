@@ -1,7 +1,8 @@
 /**
  * How many places the road shows on each side of its center, by its own width, so the server draws
  * it right before any script runs. Widths are in the road's own `em`: what ends the road takes about 6 and
- * a place at least 3.5, 4 on a wide road. Tailwind only finds whole class names.
+ * a place at least 3.5, 4 on a wide road. Past the widest here the places spread out instead of growing
+ * in number. Tailwind only finds whole class names.
  */
 const FROM = {
   em21: "hidden @min-[21.5em]/road:grid",
@@ -15,6 +16,8 @@ const FROM = {
   em60: "hidden @min-[60em]/road:grid",
   em68: "hidden @min-[68em]/road:grid",
   em76: "hidden @min-[76em]/road:grid",
+  em88: "hidden @min-[88em]/road:grid",
+  em98: "hidden @min-[98em]/road:grid",
 } as const;
 
 const ALWAYS = "grid";
@@ -22,15 +25,15 @@ const ALWAYS = "grid";
 /** Narrowest first, so of two widths a place fits from, the earlier here is the one to use. */
 const WIDTHS: readonly string[] = [ALWAYS, ...Object.values(FROM)];
 
-const WIDE = [FROM.em44, FROM.em52, FROM.em60, FROM.em68, FROM.em76];
+const WIDE = [FROM.em44, FROM.em52, FROM.em60, FROM.em68, FROM.em76, FROM.em88];
 
 const PLACES = {
   center: {
-    ahead: [ALWAYS, FROM.em26, FROM.em33, ...WIDE],
+    ahead: [ALWAYS, FROM.em26, FROM.em33, ...WIDE, FROM.em98],
     behind: [ALWAYS, ALWAYS, FROM.em26, FROM.em33, ...WIDE],
   },
   fifths: {
-    ahead: [ALWAYS, FROM.em21, FROM.em28, ...WIDE],
+    ahead: [ALWAYS, FROM.em21, FROM.em28, ...WIDE, FROM.em98],
     behind: [ALWAYS, FROM.em21, FROM.em34, FROM.em40, ...WIDE],
   },
 };
@@ -45,10 +48,12 @@ const FROM_START: Fits = [
   { places: 7, width: FROM.em34 },
   { places: 8, width: FROM.em40 },
   { places: 9, width: FROM.em44 },
-  { places: 10, width: FROM.em52 },
-  { places: 11, width: FROM.em60 },
-  { places: 12, width: FROM.em68 },
-  { places: 13, width: FROM.em76 },
+  { places: 11, width: FROM.em52 },
+  { places: 13, width: FROM.em60 },
+  { places: 15, width: FROM.em68 },
+  { places: 17, width: FROM.em76 },
+  { places: 19, width: FROM.em88 },
+  { places: 21, width: FROM.em98 },
 ];
 
 /** Counted back from the flag, where the road ends on the frame's edge. */
@@ -62,6 +67,8 @@ const FROM_FLAG: Fits = [
   { places: 15, width: FROM.em60 },
   { places: 17, width: FROM.em68 },
   { places: 19, width: FROM.em76 },
+  { places: 20, width: FROM.em88 },
+  { places: 22, width: FROM.em98 },
 ];
 
 function findWidth(fits: Fits, place: number): string | undefined {
@@ -74,12 +81,12 @@ export type RoadCenter = keyof typeof PLACES;
 export type RoadReach = { behind: number | null; flag: number | null };
 
 const WIDE_COUNT_CLASS =
-  "@min-[44em]/road:[--road-ahead:4] @min-[52em]/road:[--road-ahead:5] @min-[60em]/road:[--road-ahead:6] @min-[68em]/road:[--road-ahead:7] @min-[76em]/road:[--road-ahead:8]";
+  "@min-[44em]/road:[--road-ahead:4] @min-[52em]/road:[--road-ahead:5] @min-[60em]/road:[--road-ahead:6] @min-[68em]/road:[--road-ahead:7] @min-[76em]/road:[--road-ahead:8] @min-[76em]/road:[--road-step-most:100cqw] @min-[88em]/road:[--road-ahead:9] @min-[98em]/road:[--road-ahead:10]";
 
 /** `fifths` puts the middle at two fifths of a phone's width; a wide road is centered either way. */
 export const ROAD_CENTER_CLASS = {
-  center: `[--road-middle:50cqw] [--road-ahead:1] @min-[26em]/road:[--road-ahead:2] @min-[33em]/road:[--road-ahead:3] ${WIDE_COUNT_CLASS}`,
-  fifths: `[--road-middle:42cqw] @min-[40em]/road:[--road-middle:50cqw] [--road-ahead:1] @min-[21.5em]/road:[--road-ahead:2] @min-[28.5em]/road:[--road-ahead:3] ${WIDE_COUNT_CLASS}`,
+  center: `[--road-step-most:4.25em] [--road-middle:50cqw] [--road-ahead:1] @min-[26em]/road:[--road-ahead:2] @min-[33em]/road:[--road-ahead:3] ${WIDE_COUNT_CLASS}`,
+  fifths: `[--road-step-most:4.25em] [--road-middle:42cqw] @min-[40em]/road:[--road-middle:50cqw] [--road-ahead:1] @min-[21.5em]/road:[--road-ahead:2] @min-[28.5em]/road:[--road-ahead:3] ${WIDE_COUNT_CLASS}`,
 } as const satisfies Record<RoadCenter, string>;
 
 /** The dots stand for places with no room, so they leave where the last one has it. */
@@ -96,6 +103,8 @@ const DOTS_CLASS: Readonly<Record<string, string>> = {
   [FROM.em60]: "flex @min-[60em]/road:hidden",
   [FROM.em68]: "flex @min-[68em]/road:hidden",
   [FROM.em76]: "flex @min-[76em]/road:hidden",
+  [FROM.em88]: "flex @min-[88em]/road:hidden",
+  [FROM.em98]: "flex @min-[98em]/road:hidden",
 };
 
 /** The class that shows a place where there's room for it, or null when no road is that wide. */

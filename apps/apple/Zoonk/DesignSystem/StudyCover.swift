@@ -93,9 +93,10 @@ struct NextCover<Actions: View>: View {
       if !stacks {
         HStack(spacing: 28) {
           cover.art.tile(height: 208, rounded: true, progress: progress)
-            .frame(width: 272)
+            .frame(minWidth: 272, idealWidth: 272, maxWidth: .infinity)
+          // The words keep the width they read well in, and the picture takes the rest.
           words(wide: true)
-            .frame(minWidth: 276, idealWidth: 276, maxWidth: .infinity, minHeight: 208)
+            .frame(minWidth: 276, idealWidth: 276, maxWidth: 384, minHeight: 208)
         }
       }
 
