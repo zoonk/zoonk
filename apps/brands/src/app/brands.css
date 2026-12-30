@@ -46,6 +46,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, calc(480 * var(--u))));
   justify-content: center;
+  align-items: start;
   gap: calc(20 * var(--u));
   margin-top: calc(56 * var(--u));
 
