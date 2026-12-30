@@ -5,7 +5,7 @@ import { FreshHome } from "@/components/dashboard/fresh-home";
 import { HomeCards } from "@/components/dashboard/home-cards";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { TopProblem } from "@/components/dashboard/top-problem";
-import { WeeklyFinishers } from "@/components/dashboard/weekly-finishers";
+import { WeeklyFinishes } from "@/components/dashboard/weekly-finishes";
 import { getAcademyName } from "@/lib/academy-name";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getMainLanguage } from "@/lib/site";
@@ -66,7 +66,7 @@ async function HomeContent() {
         />
         {topProblem && (
           <div className="max-w-column">
-            <TopProblem canWrite={subscribed} problem={topProblem} />
+            <TopProblem problem={topProblem} />
           </div>
         )}
         <HomeCards cards={cards} {...pictures} />
@@ -78,9 +78,9 @@ async function HomeContent() {
     <HomeFrame title={t("Home")}>
       <div className="max-w-column flex flex-col gap-10">
         <BillAlert />
-        {topProblem && <TopProblem canWrite={subscribed} problem={topProblem} />}
+        {topProblem && <TopProblem problem={topProblem} />}
         <WaitingRow />
-        <WeeklyFinishers weeks={weeks} />
+        <WeeklyFinishes weeks={weeks} />
         {!subscribed && <SubscribeInvite isOwner={person.role === "owner"} />}
       </div>
       <HomeCards cards={cards} {...pictures} />

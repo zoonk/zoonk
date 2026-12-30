@@ -3,6 +3,7 @@
 import {
   BookOpenIcon,
   BriefcaseIcon,
+  ChartNoAxesColumnIcon,
   HouseIcon,
   LibraryIcon,
   type LucideIcon,
@@ -29,10 +30,11 @@ export function useDashboardPages(): DashboardPage[] {
     {
       href: "/dashboard/problems",
       icon: MessageCircleQuestionIcon,
-      label: t("Problems"),
+      label: t("Questions"),
       tab: true,
     },
     { href: "/dashboard/courses", icon: BookOpenIcon, label: t("Courses"), tab: true },
+    { href: "/dashboard/numbers", icon: ChartNoAxesColumnIcon, label: t("Numbers"), tab: false },
     { href: "/dashboard/products", icon: PackageIcon, label: t("Products"), tab: false },
     {
       href: "/dashboard/sources",

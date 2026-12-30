@@ -219,6 +219,12 @@ msgctxt "hzSNj4"
 msgid "Dashboard"
 msgstr "Tableau de bord"
 
+#: src/app/[host]/[lang]/dashboard/numbers/page.tsx
+#: src/components/dashboard/dashboard-pages.ts
+msgctxt "YL6Hqs"
+msgid "Numbers"
+msgstr ""
+
 #: src/app/[host]/[lang]/dashboard/page.tsx
 msgctxt "WJuGNe"
 msgid "Your academy is live"
@@ -246,19 +252,9 @@ msgstr "{count, plural, one {# personne de plus n’a pas partagé son nom} othe
 #: src/app/[host]/[lang]/dashboard/problems/page.tsx
 #: src/app/[host]/[lang]/dashboard/problems/tickets/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
-msgctxt "3Ret8M"
-msgid "Problems"
-msgstr "Problèmes"
-
-#: src/app/[host]/[lang]/dashboard/problems/page.tsx
-msgctxt "vzZDNU"
-msgid "Needs a lesson"
-msgstr "Sans leçon"
-
-#: src/app/[host]/[lang]/dashboard/problems/page.tsx
-msgctxt "jBT2Gq"
-msgid "Has a lesson"
-msgstr "Avec une leçon"
+msgctxt "KV_9Hv"
+msgid "Questions"
+msgstr ""
 
 #: src/app/[host]/[lang]/dashboard/problems/tickets/page.tsx
 msgctxt "EqVBHq"
@@ -781,16 +777,6 @@ msgid "Add a tag to your home page"
 msgstr "Ajouter une balise à ta page d’accueil"
 
 #: src/components/dashboard/asked-count.tsx
-msgctxt "11DUhG"
-msgid "about {count, plural, one {# person} other {# people}}"
-msgstr "environ {count, plural, one {# personne} other {# personnes}}"
-
-#: src/components/dashboard/asked-count.tsx
-msgctxt "B3tW-p"
-msgid "{count, plural, =0 {# people} one {# person} other {# people}}"
-msgstr "{count, plural, =0 {# personne} one {# personne} other {# personnes}}"
-
-#: src/components/dashboard/asked-count.tsx
 msgctxt "Cifwbm"
 msgid "about {count, plural, one {# ticket} other {# tickets}}"
 msgstr "environ {count, plural, one {# ticket} other {# tickets}}"
@@ -801,14 +787,14 @@ msgid "{count, plural, one {# ticket} other {# tickets}}"
 msgstr "{count, plural, one {# ticket} other {# tickets}}"
 
 #: src/components/dashboard/asked-count.tsx
-msgctxt "RdBKUG"
-msgid "about {count, plural, one {# person or ticket} other {# people and tickets}}"
-msgstr "environ {count, plural, one {# personne ou ticket} other {# personnes et tickets}}"
+msgctxt "u719Gs"
+msgid "asked about {count, plural, one {# time} other {# times}}"
+msgstr ""
 
 #: src/components/dashboard/asked-count.tsx
-msgctxt "fsRH-J"
-msgid "{count, plural, one {# person or ticket} other {# people and tickets}}"
-msgstr "{count, plural, one {# personne ou ticket} other {# personnes et tickets}}"
+msgctxt "A8P-4U"
+msgid "asked {count, plural, one {# time} other {# times}}"
+msgstr ""
 
 #: src/components/dashboard/billing/bill-alert.tsx
 #: src/components/dashboard/billing/payment-failed.tsx
@@ -1065,11 +1051,6 @@ msgstr "Ces personnes ont-elles occupé ce poste ?"
 msgctxt "DZjxti"
 msgid "{people, plural, =0 {learners in the last 7 days} one {learner in the last 7 days} other {learners in the last 7 days}}"
 msgstr "{people, plural, =0 {apprenant au cours des 7 derniers jours} one {apprenant au cours des 7 derniers jours} other {apprenants au cours des 7 derniers jours}}"
-
-#: src/components/dashboard/counted-people.tsx
-msgctxt "xAI1X7"
-msgid "What they need help with"
-msgstr "Ce pour quoi ils ont besoin d’aide"
 
 #: src/components/dashboard/courses/add-part.tsx
 msgctxt "Q9xQT7"
@@ -1610,11 +1591,6 @@ msgctxt "wrUVr5"
 msgid "A change is waiting"
 msgstr "Une modification est en attente"
 
-#: src/components/dashboard/courses/write-course-button.tsx
-msgctxt "r-HwFl"
-msgid "Write a course"
-msgstr "Préparer un cours"
-
 #: src/components/dashboard/dashboard-account.tsx
 msgctxt "xLEKAC"
 msgid "Your companies"
@@ -1952,6 +1928,7 @@ msgstr "Supprimer « {title} »"
 
 #: src/components/dashboard/jobs/job-lines.tsx
 #: src/components/dashboard/people-list.tsx
+#: src/components/dashboard/weekly-finishes.tsx
 msgctxt "n7xPkB"
 msgid "{count, plural, one {# lesson} other {# lessons}}"
 msgstr "{count, plural, one {# leçon} other {# leçons}}"
@@ -2123,6 +2100,39 @@ msgctxt "lessonCourse"
 msgid "Course"
 msgstr "Cours"
 
+#: src/components/dashboard/lesson-numbers.tsx
+msgctxt "opJ3mJ"
+msgid "Screen {number}"
+msgstr ""
+
+#: src/components/dashboard/lesson-numbers.tsx
+msgctxt "PDmJA_"
+msgid "How many got to each screen of “{title}”"
+msgstr ""
+
+#. How many times people opened a lesson.
+#: src/components/dashboard/lesson-numbers.tsx
+msgctxt "Rh-mxB"
+msgid "{count, plural, other {# opened}}"
+msgstr ""
+
+#. How many times people got to the end of a lesson.
+#: src/components/dashboard/lesson-numbers.tsx
+msgctxt "gr4HmL"
+msgid "{count, plural, other {# finished}}"
+msgstr ""
+
+#. How many times people pressed the button at a lesson's end, which opens the company's product.
+#: src/components/dashboard/lesson-numbers.tsx
+msgctxt "iY_n1x"
+msgid "{count, plural, other {# went to your product}}"
+msgstr ""
+
+#: src/components/dashboard/lesson-numbers.tsx
+msgctxt "Rfvi9_"
+msgid "Last 30 days"
+msgstr ""
+
 #: src/components/dashboard/list-pages.tsx
 msgctxt "shDN4n"
 msgid "More pages"
@@ -2152,15 +2162,21 @@ msgctxt "k9hDFZ"
 msgid "Previous page"
 msgstr "Page précédente"
 
+#: src/components/dashboard/make-lesson.tsx
+#: src/components/dashboard/no-numbers.tsx
+msgctxt "yHNala"
+msgid "Make a lesson"
+msgstr ""
+
 #: src/components/dashboard/merge/merge-problem.tsx
 msgctxt "tkoDC3"
 msgid "Which one is it the same as?"
 msgstr "À quel autre problème correspond-il ?"
 
 #: src/components/dashboard/merge/merge-problem.tsx
-msgctxt "aDVpgV"
-msgid "Search problems"
-msgstr "Rechercher des problèmes"
+msgctxt "t0ssbi"
+msgid "Search questions"
+msgstr ""
 
 #: src/components/dashboard/merge/merge-problem.tsx
 msgctxt "VcxM-8"
@@ -2205,6 +2221,11 @@ msgstr "Compte aussi"
 msgctxt "I5NMJ8"
 msgid "More"
 msgstr "Autres options"
+
+#: src/components/dashboard/no-numbers.tsx
+msgctxt "MEKtYl"
+msgid "How far people get in your lessons shows here"
+msgstr ""
 
 #. After a large number, on a company's list of people: how many use its page without having shared their name. Their names show here once they do.
 #: src/components/dashboard/no-people.tsx
@@ -2311,6 +2332,12 @@ msgctxt "-eH89J"
 msgid "Since"
 msgstr "Depuis"
 
+#. On one person's page in a company's dashboard: over the lessons they finished.
+#: src/components/dashboard/person-finished.tsx
+msgctxt "EQpfkS"
+msgid "Finished"
+msgstr ""
+
 #. On one person's page in a company's dashboard: over the courses and plans they started.
 #: src/components/dashboard/person-learning.tsx
 msgctxt "snTCe-"
@@ -2321,22 +2348,6 @@ msgstr "Ses apprentissages"
 msgctxt "w8njG9"
 msgid "{done} of {total} lessons"
 msgstr "{done} leçons sur {total}"
-
-#: src/components/dashboard/problem-course.tsx
-#: src/components/dashboard/settings/language-switches.tsx
-msgctxt "4essyn"
-msgid "Being written"
-msgstr "En cours de préparation"
-
-#: src/components/dashboard/problem-group.tsx
-msgctxt "oce4E5"
-msgid "Pages of “{title}”"
-msgstr "Pages de « {title} »"
-
-#: src/components/dashboard/problem-words.tsx
-msgctxt "JzQxyB"
-msgid "In their words"
-msgstr "Avec leurs mots"
 
 #: src/components/dashboard/products/no-products.tsx
 msgctxt "txkmSX"
@@ -2455,6 +2466,11 @@ msgstr "Inviter"
 msgctxt "EFTSMc"
 msgid "Main"
 msgstr "Principale"
+
+#: src/components/dashboard/settings/language-switches.tsx
+msgctxt "4essyn"
+msgid "Being written"
+msgstr "En cours de préparation"
 
 #. Beside a language in a company's settings: how many people asked for help on its page in that language.
 #: src/components/dashboard/settings/language-switches.tsx
@@ -3037,11 +3053,6 @@ msgctxt "8kTMGp"
 msgid "We didn’t find a question customers repeat in these tickets."
 msgstr "Nous n’avons trouvé aucune question que les clients répètent dans ces tickets."
 
-#: src/components/dashboard/top-problem.tsx
-msgctxt "tkOdfW"
-msgid "View problem"
-msgstr "Voir le problème"
-
 #: src/components/dashboard/use-brand-action.ts
 msgctxt "Xo33TH"
 msgid "Only an owner or an admin can do this."
@@ -3074,30 +3085,25 @@ msgctxt "DIk9QX"
 msgid "“{name}” removed"
 msgstr "« {name} » supprimé"
 
-#: src/components/dashboard/weekly-finishers.tsx
+#: src/components/dashboard/weekly-finishes.tsx
 msgctxt "irFBKn"
 msgid "Last 7 days"
 msgstr "7 derniers jours"
 
-#: src/components/dashboard/weekly-finishers.tsx
+#: src/components/dashboard/weekly-finishes.tsx
 msgctxt "aSJ85-"
 msgid "Week of {day}"
 msgstr "Semaine du {day}"
 
-#: src/components/dashboard/weekly-finishers.tsx
-msgctxt "2T2jTI"
-msgid "{people, plural, =0 {# people} one {# person} other {# people}}"
-msgstr "{people, plural, =0 {# personne} one {# personne} other {# personnes}}"
+#: src/components/dashboard/weekly-finishes.tsx
+msgctxt "KPAwuv"
+msgid "{count, plural, one {lesson finished in the last 7 days} other {lessons finished in the last 7 days}}"
+msgstr ""
 
-#: src/components/dashboard/weekly-finishers.tsx
-msgctxt "2cXbbP"
-msgid "{people, plural, =0 {people finished a lesson in the last 7 days} one {person finished a lesson in the last 7 days} other {people finished a lesson in the last 7 days}}"
-msgstr "{people, plural, =0 {personne a terminé une leçon au cours des 7 derniers jours} one {personne a terminé une leçon au cours des 7 derniers jours} other {personnes ont terminé une leçon au cours des 7 derniers jours}}"
-
-#: src/components/dashboard/weekly-finishers.tsx
-msgctxt "smm-K1"
-msgid "People who finished a lesson, by week"
-msgstr "Personnes ayant terminé une leçon, par semaine"
+#: src/components/dashboard/weekly-finishes.tsx
+msgctxt "KaFs22"
+msgid "Lessons finished, by week"
+msgstr ""
 
 #. A color.
 #: src/components/dashboard/your-page/color-field.tsx
