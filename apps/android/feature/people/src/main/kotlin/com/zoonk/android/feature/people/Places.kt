@@ -111,11 +111,17 @@ internal fun LazyGridScope.places(
     navigate: (AppRoute) -> Unit,
     /** Between a place and what they did there; less where each role has room of its own to press. */
     roleGap: Dp = 4.dp,
+    /** On one's own page: what adds one more to each part, as an item of the grid. */
+    add: LazyGridScope.(isSchool: Boolean) -> Unit = {},
     role: @Composable ColumnScope.(ShownPlace, ShownRole) -> Unit,
 ) {
     val (schools, work) = places.partition { it.isSchool }
     timeline(work, navigate, roleGap, role)
-    if (schools.isEmpty()) return
+    add(false)
+    if (schools.isEmpty()) {
+        add(true)
+        return
+    }
     wide(key = "education") {
         WholeWordsText(
             stringResource(R.string.people_education),
@@ -124,6 +130,7 @@ internal fun LazyGridScope.places(
         )
     }
     timeline(schools, navigate, roleGap, role)
+    add(true)
 }
 
 private fun LazyGridScope.timeline(

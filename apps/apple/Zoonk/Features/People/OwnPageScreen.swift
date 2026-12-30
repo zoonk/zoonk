@@ -304,22 +304,12 @@ private struct OwnPageView: View {
       case .experience:
         let schools = page.experience.filter { $0.kind == .school }
         places(page.experience.filter { $0.kind != .school })
+        add(.job(nil), "briefcase", Text("Add your work", tableName: "People"))
         if !schools.isEmpty { EducationTitle() }
         places(schools)
-        if page.experience.isEmpty {
-          add(
-            .job(nil), "briefcase",
-            Text("Add your work", tableName: "People"))
-          add(
-            .school(nil), "graduationcap",
-            Text("Add a school", tableName: "People", comment: "Add education."))
-        } else {
-          add(
-            .job(nil), "plus",
-            Text(
-              "Add a job or school", tableName: "People",
-              comment: "Add another place to your experience."))
-        }
+        add(
+          .school(nil), "graduationcap",
+          Text("Add a school", tableName: "People", comment: "Add education."))
       case .projects:
         ForEach(page.projects, id: \.id) { project in
           VStack(alignment: .leading, spacing: 12) {

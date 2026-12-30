@@ -506,9 +506,6 @@
     "YYYY" : {
       "comment" : "Four digits of your birth year."
     },
-    "Add a job or school" : {
-      "comment" : "Add another place to your experience."
-    },
     "End date" : {
       "comment" : "When you finished."
     },

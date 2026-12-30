@@ -12,11 +12,14 @@ function Places(props: React.ComponentProps<"ol">) {
  * of time a degree reads as one more job.
  */
 export function Timeline<Place extends { kind: "school" | "work" }>({
+  add,
   children,
   className,
   education,
   places,
 }: {
+  /** On one's own page: what adds one more to each part. */
+  add?: { school: React.ReactNode; work: React.ReactNode };
   /** Draws one place. */
   children: (place: Place) => React.ReactNode;
   className?: string;
@@ -29,11 +32,24 @@ export function Timeline<Place extends { kind: "school" | "work" }>({
 
   return (
     <div className={cn("flex flex-col gap-12 sm:gap-16", className)}>
-      {work.length > 0 && <Places>{work.map((place) => children(place))}</Places>}
+      {(work.length > 0 || add) && (
+        <div className="flex flex-col gap-8 sm:gap-10">
+          {work.length > 0 && <Places>{work.map((place) => children(place))}</Places>}
+          {add && (
+            <div className="flex flex-col gap-5">
+              {add.work}
+              {schools.length === 0 && add.school}
+            </div>
+          )}
+        </div>
+      )}
       {schools.length > 0 && (
         <section className="flex flex-col gap-5 sm:gap-6">
           <h2 className="text-section">{education}</h2>
-          <Places>{schools.map((place) => children(place))}</Places>
+          <div className="flex flex-col gap-8 sm:gap-10">
+            <Places>{schools.map((place) => children(place))}</Places>
+            {add?.school}
+          </div>
         </section>
       )}
     </div>
