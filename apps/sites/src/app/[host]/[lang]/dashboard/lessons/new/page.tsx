@@ -19,7 +19,7 @@ async function readAsked(problemId: string | undefined) {
 }
 
 async function New({ searchParams }: Pick<Props, "searchParams">) {
-  const [query, t, { canAdd, page }, { person }] = await Promise.all([
+  const [query, t, { canAdd, page }, { person, subscribed }] = await Promise.all([
     searchParams,
     getExtracted(),
     listPageLessons().then(readyOrMissing),
@@ -41,6 +41,7 @@ async function New({ searchParams }: Pick<Props, "searchParams">) {
   return (
     <NewLesson
       asked={await readAsked(toSearchText(query.problem))}
+      isFree={!subscribed}
       language={page.language}
       products={page.products}
     />

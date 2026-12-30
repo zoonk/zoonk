@@ -14,6 +14,7 @@ import {
   EyeIcon,
   EyeOffIcon,
   HistoryIcon,
+  LanguagesIcon,
   ListIcon,
   SquareArrowOutUpRightIcon,
   Trash2Icon,
@@ -23,6 +24,7 @@ import { useState } from "react";
 import { ChangeMenu } from "../courses/change-menu";
 import { useChangeActions } from "../dashboard-context";
 import { useShowOnPage } from "../show-on-page";
+import { LanguageDrawer } from "./drafted/language-drawer";
 
 /** Throws the draft away, which one press brings back. */
 function useDropDraft({ course, draft, id }: EditedPageLesson) {
@@ -58,9 +60,12 @@ function useDropDraft({ course, draft, id }: EditedPageLesson) {
 
 /** What can be done with a whole lesson. */
 export function LessonMenu({
+  languages,
   lesson,
   placeId,
 }: {
+  /** The page's other languages it isn't in yet. */
+  languages: readonly string[];
   lesson: EditedPageLesson;
   placeId: string | null;
 }) {
@@ -68,6 +73,7 @@ export function LessonMenu({
   const router = useRouter();
   const actions = useChangeActions();
   const [showsHistory, setShowsHistory] = useState(false);
+  const [showsLanguages, setShowsLanguages] = useState(false);
   const { setShown } = useShowOnPage();
   const drop = useDropDraft(lesson);
   const { canEdit, course, draft, history, isEdited, place } = lesson;
@@ -78,7 +84,6 @@ export function LessonMenu({
         {course && !course.isHidden && (
           <DropdownMenuItem
             render={
-              // oxlint-disable-next-line jsx-a11y/anchor-has-content, jsx-a11y/control-has-associated-label -- Base UI puts the item's words in it.
               <a
                 href={`/lessons/${course.slug}${place > 1 ? `/${String(place)}` : ""}`}
                 rel="noreferrer"
@@ -97,6 +102,12 @@ export function LessonMenu({
               description: "Opens the few lessons that go in order with this one.",
               message: "All of the series",
             })}
+          </DropdownMenuItem>
+        )}
+        {languages.length > 0 && (
+          <DropdownMenuItem aria-haspopup="dialog" onClick={() => setShowsLanguages(true)}>
+            <LanguagesIcon aria-hidden="true" />
+            {t("Another language")}
           </DropdownMenuItem>
         )}
         {history.length > 0 && (
@@ -118,6 +129,13 @@ export function LessonMenu({
           </DropdownMenuItem>
         )}
       </ChangeMenu>
+      {showsLanguages && (
+        <LanguageDrawer
+          languages={languages}
+          lessonId={lesson.id}
+          onClose={() => setShowsLanguages(false)}
+        />
+      )}
       {showsHistory && (
         <Drawer onOpenChange={setShowsHistory} open>
           <DrawerPopup>
