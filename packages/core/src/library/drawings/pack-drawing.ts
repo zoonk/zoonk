@@ -117,7 +117,7 @@ function createPainter() {
     );
   };
 
-  return { colors: colors.items, put: colors.put, toShape };
+  return { addColor: colors.put, colors: colors.items, toShape };
 }
 
 function toMoves(
@@ -150,7 +150,7 @@ export async function packDrawing({
   const entries = Object.entries(drawing.places);
   const placeOf = new Map(entries.map(([key], index) => [key, index]));
   const flat = await stage.flatten(drawing.pictures);
-  const { colors, put, toShape } = createPainter();
+  const { addColor, colors, toShape } = createPainter();
   const shapes = shelf<DrawingShape>();
   const touched = new Set(entries.flatMap(([, { moves }]) => moves.map(({ id }) => id)));
 
@@ -164,7 +164,7 @@ export async function packDrawing({
     ),
   }));
 
-  const line = put(PLACE_LINE);
+  const line = addColor(PLACE_LINE);
 
   const book = drawingBookSchema.parse({
     colors,
