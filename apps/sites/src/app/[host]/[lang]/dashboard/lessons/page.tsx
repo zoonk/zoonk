@@ -1,5 +1,6 @@
 import { TeamCourses } from "@/components/dashboard/courses/team-courses";
 import { DashboardRootPage } from "@/components/dashboard/dashboard-page";
+import { OpenDraftAsks } from "@/components/dashboard/lessons/drafted/open-draft-asks";
 import { LessonLegend, LessonRow } from "@/components/dashboard/lessons/lesson-row";
 import { NoLessons } from "@/components/dashboard/lessons/no-lessons";
 import { PageMenu } from "@/components/dashboard/lessons/page-menu";
@@ -8,6 +9,7 @@ import { ListPages } from "@/components/dashboard/list-pages";
 import { PageLanguages } from "@/components/dashboard/your-page/page-languages";
 import { readyOrMissing, toPageNumber, toSearchText } from "@/lib/dashboard-answer";
 import { listTeamCourses } from "@zoonk/core/brands/courses/list-team-courses";
+import { listOpenDraftAsks } from "@zoonk/core/brands/draft-asks/get-draft-asks";
 import { listPageLessons } from "@zoonk/core/brands/lesson-drafts/list-page-lessons";
 import { listBrandProblems } from "@zoonk/core/brands/problems/list-brand-problems";
 import { EnterLink } from "@zoonk/learn/_components/enter-button";
@@ -24,11 +26,12 @@ const ASKED_SHOWN = 5;
 async function Lessons({ searchParams }: Pick<Props, "searchParams">) {
   const query = await searchParams;
 
-  const [t, { drafts, lessons, page }, { problems }, team] = await Promise.all([
+  const [t, { drafts, lessons, page }, { problems }, team, { asks }] = await Promise.all([
     getExtracted(),
     listPageLessons({ language: toSearchText(query.language) }).then(readyOrMissing),
     listBrandProblems({ waiting: true }).then(readyOrMissing),
     listTeamCourses({ page: toPageNumber(query.page) }).then(readyOrMissing),
+    listOpenDraftAsks().then(readyOrMissing),
   ]);
 
   const rows = [...lessons, ...drafts];
@@ -43,6 +46,7 @@ async function Lessons({ searchParams }: Pick<Props, "searchParams">) {
           language: code,
         }))}
       />
+      <OpenDraftAsks asks={asks} />
       {rows.length === 0 ? (
         <NoLessons />
       ) : (

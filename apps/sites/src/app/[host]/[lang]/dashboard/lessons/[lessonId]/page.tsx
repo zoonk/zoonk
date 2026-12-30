@@ -5,6 +5,7 @@ import { PublishedDrawer } from "@/components/dashboard/lessons/published-drawer
 import { PUBLISHED_PARAM } from "@/components/dashboard/lessons/published-param";
 import { SubscribeInvite } from "@/components/dashboard/subscribe-invite";
 import { readyOrMissing } from "@/lib/dashboard-answer";
+import { listOpenLanguages } from "@zoonk/core/brands/draft-asks/get-draft-asks";
 import { getLessonDraft } from "@zoonk/core/brands/lesson-drafts/get-lesson-draft";
 import { getBrandDashboard } from "@zoonk/core/brands/sites/get-dashboard";
 import { Page } from "@zoonk/learn/_components/page";
@@ -28,6 +29,7 @@ async function Lesson({ params, searchParams }: Props) {
   ]);
 
   const { canEdit, course, draft } = lesson;
+  const languages = course && canEdit ? await listOpenLanguages({ lessonId: lesson.id }) : [];
 
   // Made of something this editor has no place for, so the one that has opens it.
   if (!draft) {
@@ -37,7 +39,11 @@ async function Lesson({ params, searchParams }: Props) {
   return (
     <>
       <PageTopBar
-        actions={canEdit && <LessonMenu lesson={lesson} placeId={course?.placeId ?? null} />}
+        actions={
+          canEdit && (
+            <LessonMenu languages={languages} lesson={lesson} placeId={course?.placeId ?? null} />
+          )
+        }
         back={<DashboardBack href="/dashboard/lessons" label={t("Lessons")} />}
       />
       <Page>

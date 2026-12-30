@@ -965,6 +965,7 @@ msgstr "Toujours en ligne. Les apprenants utilisent leur propre formule Zoonk."
 #: src/components/dashboard/courses/study-course-bar.tsx
 #: src/components/dashboard/courses/use-write-course.ts
 #: src/components/dashboard/jobs/jobs-options.tsx
+#: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
 #: src/components/dashboard/lessons/lesson-menu.tsx
 #: src/components/dashboard/lessons/new-lesson.tsx
 #: src/components/dashboard/pictures/asked-pictures.tsx
@@ -2122,6 +2123,214 @@ msgctxt "lbr3Lq"
 msgid "Copy link"
 msgstr ""
 
+#. Where a price goes, for the first one.
+#: src/components/dashboard/lessons/drafted/draft-price.tsx
+msgctxt "tf1lIh"
+msgid "Free"
+msgstr ""
+
+#: src/components/dashboard/lessons/drafted/draft-rows.tsx
+#: src/components/dashboard/lessons/drafted/help-page.tsx
+#: src/components/dashboard/lessons/new-lesson.tsx
+msgctxt "aH_7vI"
+msgid "Film it once"
+msgstr ""
+
+#. {price} is an estimate, such as “About $0.10”, or “Free”.
+#: src/components/dashboard/lessons/drafted/draft-rows.tsx
+msgctxt "agYsXH"
+msgid "We cut your video into steps · {price}"
+msgstr ""
+
+#: src/components/dashboard/lessons/drafted/draft-rows.tsx
+msgctxt "9Q9FIe"
+msgid "Use a help page"
+msgstr ""
+
+#. A help page the company already has. {price} is an estimate, such as “About $0.05”, or “Free”.
+#: src/components/dashboard/lessons/drafted/draft-rows.tsx
+msgctxt "ekNpDz"
+msgid "Its pictures and steps become a draft · {price}"
+msgstr ""
+
+#: src/components/dashboard/lessons/drafted/drafting-problem.tsx
+msgctxt "pU_VB2"
+msgid "That didn’t work, and it cost nothing. Try again."
+msgstr ""
+
+#: src/components/dashboard/lessons/drafted/drafting-problem.tsx
+msgctxt "LvdvBc"
+msgid "Your monthly limit is full. An owner can raise it in Billing."
+msgstr ""
+
+#: src/components/dashboard/lessons/drafted/drafting-problem.tsx
+msgctxt "6s8YL5"
+msgid "That’s all for today. Try again tomorrow."
+msgstr ""
+
+#: src/components/dashboard/lessons/drafted/drafting-problem.tsx
+msgctxt "u2lweY"
+msgid "That page has no pictures to show. Film it once instead."
+msgstr ""
+
+#: src/components/dashboard/lessons/drafted/drafting-problem.tsx
+msgctxt "wb473Q"
+msgid "None of that page’s pictures show how to do it. Film it once instead."
+msgstr ""
+
+#: src/components/dashboard/lessons/drafted/drafting-problem.tsx
+msgctxt "2PfUir"
+msgid "We couldn’t see anything being done. Film your product in use, start to finish."
+msgstr ""
+
+#: src/components/dashboard/lessons/drafted/drafting-problem.tsx
+msgctxt "COwTtB"
+msgid "This is taking a while. Your draft will be in Lessons."
+msgstr ""
+
+#: src/components/dashboard/lessons/drafted/drafting-problem.tsx
+#: src/components/dashboard/lessons/new-lesson.tsx
+#: src/components/dashboard/subscribe-invite.tsx
+msgctxt "ClTZmv"
+msgid "Subscribe to write and change lessons."
+msgstr "Abonne-toi pour préparer et modifier des leçons."
+
+#: src/components/dashboard/lessons/drafted/drafting-problem.tsx
+msgctxt "Zlia9D"
+msgid "That’s over 3 minutes. Film just one thing."
+msgstr ""
+
+#: src/components/dashboard/lessons/drafted/drafting-problem.tsx
+msgctxt "ZjGEvm"
+msgid "We couldn’t open that page. It has to open for anyone, without signing in."
+msgstr ""
+
+#: src/components/dashboard/lessons/drafted/drafting-problem.tsx
+msgctxt "zMvXYw"
+msgid "We couldn’t open that video. Try another one."
+msgstr ""
+
+#: src/components/dashboard/lessons/drafted/drafting-problem.tsx
+msgctxt "GBDBSJ"
+msgid "This browser can’t open that video. Try another one."
+msgstr ""
+
+#: src/components/dashboard/lessons/drafted/drafting-wait.tsx
+msgctxt "CcfDwi"
+msgid "Taking the pictures"
+msgstr ""
+
+#. While a device goes through the video someone chose.
+#: src/components/dashboard/lessons/drafted/drafting-wait.tsx
+msgctxt "d7X14c"
+msgid "Going through your video"
+msgstr ""
+
+#. While our AI looks for the steps in a recording or a help page.
+#: src/components/dashboard/lessons/drafted/drafting-wait.tsx
+msgctxt "hAnfxB"
+msgid "Finding the steps"
+msgstr ""
+
+#: src/components/dashboard/lessons/drafted/film-it.tsx
+msgctxt "h1cPcf"
+msgid "We get still pictures from it, never the video."
+msgstr ""
+
+#: src/components/dashboard/lessons/drafted/film-it.tsx
+msgctxt "FXmN3g"
+msgid "Another video"
+msgstr ""
+
+#. Has our AI make the draft of a lesson. {price} is an estimate, such as “About $0.10”, or “Free”.
+#: src/components/dashboard/lessons/drafted/film-it.tsx
+#: src/components/dashboard/lessons/drafted/help-page.tsx
+msgctxt "IJR_w_"
+msgid "Make a draft · {price}"
+msgstr ""
+
+#: src/components/dashboard/lessons/drafted/help-page.tsx
+msgctxt "j3L5be"
+msgid "Address of the help page"
+msgstr ""
+
+#. Example of the address of a company's help page.
+#: src/components/dashboard/lessons/drafted/help-page.tsx
+msgctxt "MublgL"
+msgid "help.yoursite.com/send-an-invoice"
+msgstr ""
+
+#: src/components/dashboard/lessons/drafted/language-drawer.tsx
+#: src/components/dashboard/lessons/lesson-menu.tsx
+msgctxt "Tf2yMT"
+msgid "Another language"
+msgstr ""
+
+#. Before a lesson's words are written in another language. {price} is an estimate, such as “About $0.01”.
+#: src/components/dashboard/lessons/drafted/language-drawer.tsx
+msgctxt "suOmE2"
+msgid "The words change. What’s inside your pictures stays as it is. {price}"
+msgstr ""
+
+#. Above a button to choose a video again: our AI found the steps in it, and only that person's device has the pictures. {title} is a lesson's name.
+#: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
+msgctxt "XCYbxj"
+msgid "“{title}” needs its video again"
+msgstr ""
+
+#. Gives up on a draft that waits for its video.
+#: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
+msgctxt "Ah3B7w"
+msgid "Give up on this draft"
+msgstr ""
+
+#: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
+msgctxt "Du5_Sz"
+msgid "Choose the video"
+msgstr ""
+
+#: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
+msgctxt "0mWGXd"
+msgid "That’s another video. Choose the one you filmed."
+msgstr ""
+
+#. While our AI makes the draft of a lesson. {title} is its name.
+#: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
+msgctxt "Q21Ymp"
+msgid "Drafting “{title}”"
+msgstr ""
+
+#. While our AI makes the draft of a lesson nobody named yet.
+#: src/components/dashboard/lessons/drafted/open-draft-asks.tsx
+msgctxt "DJeIqb"
+msgid "Drafting a lesson"
+msgstr ""
+
+#: src/components/dashboard/lessons/drafted/pick-recording.tsx
+msgctxt "VGMchQ"
+msgid "Do one thing with it, start to finish. Up to 3 minutes."
+msgstr ""
+
+#: src/components/dashboard/lessons/drafted/pick-recording.tsx
+msgctxt "sCBCDq"
+msgid "Stop recording"
+msgstr ""
+
+#: src/components/dashboard/lessons/drafted/pick-recording.tsx
+msgctxt "UfRQgx"
+msgid "Record your screen"
+msgstr ""
+
+#: src/components/dashboard/lessons/drafted/pick-recording.tsx
+msgctxt "lzKbaw"
+msgid "Open the camera"
+msgstr ""
+
+#: src/components/dashboard/lessons/drafted/pick-recording.tsx
+msgctxt "pyoBYv"
+msgid "Choose a video"
+msgstr ""
+
 #: src/components/dashboard/lessons/lesson-menu.tsx
 msgctxt "9JNJ00"
 msgid "It says what’s on your page again"
@@ -2250,25 +2459,9 @@ msgid "Name of the lesson"
 msgstr ""
 
 #: src/components/dashboard/lessons/new-lesson.tsx
-msgctxt "J2x_rs"
-msgid "Add photos, screenshots or clips"
+msgctxt "LJK4VC"
+msgid "Which help page?"
 msgstr ""
-
-#: src/components/dashboard/lessons/new-lesson.tsx
-msgctxt "2oq87D"
-msgid "Skip the obvious taps. Show what people wouldn’t guess."
-msgstr ""
-
-#: src/components/dashboard/lessons/new-lesson.tsx
-msgctxt "J1nOLj"
-msgid "In the order you’d tell it"
-msgstr ""
-
-#: src/components/dashboard/lessons/new-lesson.tsx
-#: src/components/dashboard/subscribe-invite.tsx
-msgctxt "ClTZmv"
-msgid "Subscribe to write and change lessons."
-msgstr "Abonne-toi pour préparer et modifier des leçons."
 
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "VACq-V"
@@ -2314,6 +2507,21 @@ msgstr ""
 #: src/components/dashboard/make-lesson.tsx
 msgctxt "yHNala"
 msgid "Make a lesson"
+msgstr ""
+
+#: src/components/dashboard/lessons/pictures-step.tsx
+msgctxt "J2x_rs"
+msgid "Add photos, screenshots or clips"
+msgstr ""
+
+#: src/components/dashboard/lessons/pictures-step.tsx
+msgctxt "2oq87D"
+msgid "Skip the obvious taps. Show what people wouldn’t guess."
+msgstr ""
+
+#: src/components/dashboard/lessons/pictures-step.tsx
+msgctxt "J1nOLj"
+msgid "In the order you’d tell it"
 msgstr ""
 
 #: src/components/dashboard/lessons/published-drawer.tsx

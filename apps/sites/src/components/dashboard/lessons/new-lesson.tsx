@@ -3,8 +3,6 @@
 import { startLessonDraftAction } from "@/lib/dashboard/lesson-actions";
 import { type LessonDraft, type LessonKind } from "@zoonk/core/brands/lesson-drafts/draft-contract";
 import { PAGE_LESSON_LIMITS } from "@zoonk/core/brands/lessons/page-lesson-limits";
-import { PicturePlace } from "@zoonk/editor/page-lesson/pick-picture";
-import { useFilesOnPage } from "@zoonk/editor/page-lesson/use-files-on-page";
 import { EnterButton } from "@zoonk/learn/_components/enter-button";
 import {
   ListGroup,
@@ -24,9 +22,11 @@ import { useExtracted } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { DashboardChildPage } from "../dashboard-page";
+import { FilmIt } from "./drafted/film-it";
+import { HelpPage } from "./drafted/help-page";
 import { KindPicture } from "./kind-picture";
-import { OwnAIRow } from "./own-ai-row";
 import { leaveFiles } from "./picked-files";
+import { PicturesStep } from "./pictures-step";
 import { StepBack } from "./step-back";
 
 type Product = { id: string; imageUrl: string | null; name: string };
@@ -34,21 +34,26 @@ type Product = { id: string; imageUrl: string | null; name: string };
 const STEP_PARAM = "step";
 
 const STEPS = ["kind", "title", "product", "pictures"] as const;
-type Step = (typeof STEPS)[number];
+/** Other ways to the pictures, each a page of its own from there. */
+const DRAFTED_STEPS = ["film", "page"] as const;
+type Step = (typeof DRAFTED_STEPS | typeof STEPS)[number];
 
 /** Each question is a step of its own in the browser's history, so Back goes to the one before. */
 function useStep(steps: readonly Step[]) {
   const params = useSearchParams();
-  const step = steps.find((name) => name === params.get(STEP_PARAM)) ?? steps[0] ?? "kind";
 
-  return {
-    goOn: () => {
-      const next = new URLSearchParams(params);
-      next.set(STEP_PARAM, steps[steps.indexOf(step) + 1] ?? step);
-      globalThis.history.pushState(null, "", `?${next}`);
-    },
-    step,
+  const step =
+    [...steps, ...DRAFTED_STEPS].find((name) => name === params.get(STEP_PARAM)) ??
+    steps[0] ??
+    "kind";
+
+  const goTo = (name: Step) => {
+    const next = new URLSearchParams(params);
+    next.set(STEP_PARAM, name);
+    globalThis.history.pushState(null, "", `?${next}`);
   };
+
+  return { goOn: () => goTo(steps[steps.indexOf(step) + 1] ?? step), goTo, step };
 }
 
 const PRESS_CLASS =
@@ -121,7 +126,6 @@ function TitleStep({
       <Textarea
         aria-label={t({ description: "The name of a lesson.", message: "Name of the lesson" })}
         autoComplete="off"
-        // oxlint-disable-next-line jsx-a11y/no-autofocus -- The screen's one question, which they just asked for.
         autoFocus
         className="text-lg"
         maxLength={PAGE_LESSON_LIMITS.title}
@@ -173,47 +177,19 @@ function ProductStep({
   );
 }
 
-function PicturesStep({
-  busy,
-  kind,
-  onFiles,
-}: {
-  busy: boolean;
-  kind: LessonKind;
-  onFiles: (files: File[]) => void;
-}) {
-  const t = useExtracted();
-  useFilesOnPage((files) => !busy && onFiles(files));
-
-  return (
-    <div className="flex flex-col gap-6">
-      <PicturePlace
-        busy={busy}
-        multiple
-        onFiles={onFiles}
-        title={t("Add photos, screenshots or clips")}
-      >
-        {kind === "howTo"
-          ? t("Skip the obvious taps. Show what people wouldn’t guess.")
-          : t("In the order you’d tell it")}
-      </PicturePlace>
-      <ListGroup>
-        <OwnAIRow />
-      </ListGroup>
-    </div>
-  );
-}
-
 const NEW_ACTION: LessonDraft["action"] = { label: "", url: "" };
 
 /** One question a screen: what the lesson is for, what it's called, whose it is, and its pictures. */
 export function NewLesson({
   asked,
+  isFree,
   language,
   products,
 }: {
   /** What people asked that it answers. */
   asked: { id: string; title: string } | null;
+  /** The company has no plan, so this is the one lesson it makes for nothing. */
+  isFree: boolean;
   language: string;
   products: readonly Product[];
 }) {
@@ -225,7 +201,7 @@ export function NewLesson({
   const [isStarting, setIsStarting] = useState(false);
 
   const steps = STEPS.filter((name) => name !== "product" || products.length > 1);
-  const { goOn, step: asks } = useStep(steps);
+  const { goOn, goTo, step: asks } = useStep(steps);
   // Opened again at a later question, there are no answers to the ones before it.
   const step = kind ? asks : "kind";
 
@@ -264,8 +240,17 @@ export function NewLesson({
     );
   }
 
+  const place = {
+    language,
+    problemId: asked?.id ?? null,
+    productId: productId ?? null,
+    title: title.trim(),
+  };
+
   const questions: Record<Step, string> = {
+    film: t("Film it once"),
     kind: t("What should people get from it?"),
+    page: t("Which help page?"),
     pictures: kind === "why" ? t("Show your product doing it") : t("Show it being done"),
     product: t("Which product?"),
     title: kind === "why" ? t("What will be better for them?") : t("What will they be able to do?"),
@@ -298,8 +283,16 @@ export function NewLesson({
         />
       )}
       {step === "pictures" && kind && (
-        <PicturesStep busy={isStarting} kind={kind} onFiles={(files) => void start(files)} />
+        <PicturesStep
+          busy={isStarting}
+          isFree={isFree}
+          kind={kind}
+          onDrafted={goTo}
+          onFiles={(files) => void start(files)}
+        />
       )}
+      {step === "film" && <FilmIt isFree={isFree} place={place} />}
+      {step === "page" && <HelpPage isFree={isFree} onFilm={() => goTo("film")} place={place} />}
     </DashboardChildPage>
   );
 }

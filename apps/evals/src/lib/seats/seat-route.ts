@@ -6,7 +6,13 @@ import { recordCalls } from "../spend-meter";
 import { SEAT_TIER } from "../types";
 import { askClaudeSeat } from "./claude-seat";
 import { askCodexSeat } from "./codex-seat";
-import { type SeatAnswer, type SeatEffort, SeatLimitError, type SeatQuestion } from "./seat-client";
+import {
+  type SeatAnswer,
+  type SeatEffort,
+  SeatLimitError,
+  type SeatPart,
+  type SeatQuestion,
+} from "./seat-client";
 
 type WrapGenerate = NonNullable<LanguageModelMiddleware["wrapGenerate"]>;
 type WrapStream = NonNullable<LanguageModelMiddleware["wrapStream"]>;
@@ -99,15 +105,37 @@ export function runsOnSeat({
   return !paying.getStore() && toEffort({ modelId, reasoning: level }) !== null;
 }
 
-function toText(parts: { text?: string; type: string }[]): string | null {
-  return parts.every((part) => part.type === "text")
-    ? parts.map((part) => part.text ?? "").join("")
-    : null;
+/** What both clients open. */
+const PICTURE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+type UserPart = Extract<CallParams["prompt"][number], { role: "user" }>["content"][number];
+
+function toSeatPart(part: UserPart): SeatPart | null {
+  if (part.type === "text") {
+    return part.text;
+  }
+
+  const { data, mediaType } = part;
+
+  if (data.type !== "data" || !PICTURE_TYPES.has(mediaType)) {
+    return null;
+  }
+
+  return {
+    base64: typeof data.data === "string" ? data.data : Buffer.from(data.data).toString("base64"),
+    mediaType,
+  };
+}
+
+/** Null when it holds what no seat takes, such as a recording. */
+function toSeatParts(parts: readonly UserPart[]): SeatPart[] | null {
+  const taken = parts.map((part) => toSeatPart(part));
+  return taken.every((part) => part !== null) ? taken : null;
 }
 
 /**
- * The call as one question to a seat, or null when no seat can ask it as the API would: a picture, a
- * file, a tool, a conversation, or a level it doesn't match.
+ * The call as one question to a seat, or null when no seat can ask it as the API would: a
+ * recording or another file, a tool, a conversation, or a level it doesn't match.
  */
 function toSeatQuestion({
   modelId,
@@ -119,14 +147,14 @@ function toSeatQuestion({
   const effort = toEffort({ modelId, reasoning: params.reasoning });
   const turns = params.prompt.filter((message) => message.role !== "system");
   const [turn] = turns;
-  const prompt = turns.length === 1 && turn?.role === "user" ? toText(turn.content) : null;
+  const prompt = turns.length === 1 && turn?.role === "user" ? toSeatParts(turn.content) : null;
 
   const systemPrompt = params.prompt
     .flatMap((message) => (message.role === "system" ? [message.content] : []))
     .join("\n\n");
 
   // Without instructions of ours, a client uses its own.
-  if (!effort || !prompt || !systemPrompt || params.tools?.length) {
+  if (!effort || !prompt?.length || !systemPrompt || params.tools?.length) {
     return null;
   }
 

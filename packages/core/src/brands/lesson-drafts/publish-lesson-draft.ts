@@ -6,6 +6,7 @@ import { contentFixChangesSchema } from "../../content-fixes/contract";
 import { type BrandActor, getBrandActor } from "../_utils/brand-actor";
 import { type PublishAnswer, toPublishAnswer } from "../changes/publish-answer";
 import { publishBrandChanges } from "../changes/publish-brand-changes";
+import { findTranslated } from "../draft-asks/_utils/find-translated";
 import { cutPictures } from "./_utils/cut-pictures";
 import { toLessonEdits, toNewLesson } from "./_utils/draft-changes";
 import { toDraftRequestKey } from "./_utils/draft-request-key";
@@ -134,7 +135,8 @@ export async function publishLessonDraft({
       return { status: "invalid" };
     }
 
-    const answer = await publish(actor, { changes: [toNewLesson(cut)], saved });
+    const originalId = await findTranslated({ draftId: saved.id, organizationId });
+    const answer = await publish(actor, { changes: [toNewLesson(cut, originalId)], saved });
     const lessonId = "batchId" in answer ? await findMade(answer.batchId) : null;
     return { ...answer, ...(lessonId && { lessonId }) };
   }
