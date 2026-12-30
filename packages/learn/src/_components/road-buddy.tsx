@@ -10,9 +10,23 @@ import { getPosition } from "./road-line";
 import { type RoadPlaces } from "./road-places";
 import { type RoadCenter, type RoadReach, getPlaceClass } from "./road-widths";
 
+type Stands = NonNullable<RoadPlaces["buddy"]>;
+
+/** At the flag, right before it, or two places past the stage that's open, the page's edge can be near. */
+function isNearEdge({
+  reach: { behind, flag },
+  stands: { offset, on },
+}: {
+  reach: RoadReach;
+  stands: Stands;
+}): boolean {
+  const isFirst = behind !== null && behind + offset === 0;
+  return on === "flag" || offset > 1 || (flag === offset + 1 && !isFirst);
+}
+
 /**
  * The learner's buddy where they are on the road, saying how much of the goal is done: ahead of it,
- * or behind where the page's edge can be near, at the flag and while an earlier stage is open.
+ * or behind where there may be no room.
  */
 export function RoadBuddy({
   arrives,
@@ -27,11 +41,11 @@ export function RoadBuddy({
   center: RoadCenter;
   progress?: GoalNumber | null;
   reach: RoadReach;
-  stands: NonNullable<RoadPlaces["buddy"]>;
+  stands: Stands;
 }) {
   const shown = getPlaceClass({ center, offset: stands.offset, reach });
   const isOnRoad = stands.on !== "stage";
-  const isPercentBehind = stands.on === "flag" || stands.offset > 0;
+  const isPercentBehind = isNearEdge({ reach, stands });
 
   const style: CSSPropertiesWithVariables = {
     "--travel-y": isOnRoad ? "-1.225em" : "0.25em",
@@ -61,7 +75,7 @@ export function RoadBuddy({
             className="bg-success/15 absolute leading-none"
             progress={progress}
             style={{
-              [isPercentBehind ? "insetInlineEnd" : "insetInlineStart"]: "2em",
+              [isPercentBehind ? "insetInlineEnd" : "insetInlineStart"]: "2.3em",
               borderRadius: isPercentBehind ? "1em 1em 0.25em" : "1em 1em 1em 0.25em",
               bottom: "2.5em",
               fontSize: "0.875em",

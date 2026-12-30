@@ -68,7 +68,7 @@ import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.GoalNumber
 
 /** From the middle of the buddy to the number beside it. */
-private val BUDDY_SIDE = 28.dp
+private val BUDDY_SIDE = 32.dp
 
 /** The buddy's bubble, whose small corner is on the side it stands. */
 private val SAID_AHEAD = RoundedCornerShape(14.dp, 14.dp, 14.dp, 4.dp)
@@ -310,9 +310,9 @@ internal fun RoadStrip(
                         )
                     }
                     if (progress != null && progress.total > 0) {
-                        // The buddy says it: ahead of it, or behind where the page's edge can be near, at the flag and
-                        // while an earlier stage is open. The small corner is toward who says it.
-                        val behind = layout.atGoal || layout.selected in 0 until road.current
+                        // The buddy says it, ahead or, where the page's edge is near, behind. The small corner is toward
+                        // who says it.
+                        val behind = width - layout.here < 116.dp
                         val start = if (behind) 0.dp else layout.here + BUDDY_SIDE
                         Box(
                             Modifier
