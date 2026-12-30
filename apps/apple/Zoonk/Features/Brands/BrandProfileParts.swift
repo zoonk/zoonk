@@ -60,10 +60,11 @@ extension View {
 
 /// The quiet row under a name, on as many lines as it takes.
 struct ProfileFacts<Content: View>: View {
+  @ScaledMetric(relativeTo: .subheadline) private var rowSpacing = 6.0
   @ViewBuilder let content: Content
 
   var body: some View {
-    FlowLayout(spacing: 16, rowSpacing: 6) {
+    FlowLayout(spacing: 16, rowSpacing: rowSpacing) {
       ForEach(subviews: content) { fact in
         // Plain words take a tap too, or it would open the link on the line above them.
         fact.contentShape(NearestHitArea()).onTapGesture {}
