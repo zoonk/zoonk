@@ -319,10 +319,10 @@ One item in `moments`: a moment the learner will really be in, where they choose
 One fill-in-the-blank sentence on the tip, new and short, from the situation.
 {{/proficient}}
 {{#proficient}}
-Fresh sentences with a blank, none from the text: first one for each new item, in the order of `words`, whose `answer` is that item word for word, all of it inside the blank; then one on the tip. For each, choose the wrong words first: what someone at `LEVEL` might really say in the answer's place and shouldn't, such as a near-synonym or the same thing in another register, never the answer's opposite, which nobody has to weigh. Then write what somebody would really say there, in two short sentences when it takes them, so that what happened rules the wrong ones out. It never explains the answer: no definition of it, no opposite, no word that means the same ("He never gives in: he's [BLANK]", for "stubborn").
+Fresh sentences with a blank, none from the text: first one for each new item, in the order of `words`, whose `answer` is that item word for word, all of it inside the blank; then one on the tip. Each `template` is two short sentences: the first tells what happened or what somebody thinks, and the second, with the blank, is what's said about it. Think of the second first, with its answer and wrong options: things people really say in that very sentence, close in meaning or register, so that whoever reads it alone finds all of them right (never the answer's opposite, which nobody has to weigh). Then find the first: the one fact that makes only the answer true ("Two details still bother her, and she lists both. She finds the plan [BLANK] sound.": "largely", not "entirely" or "barely"). It gives that fact and never the answer's meaning: no definition, no opposite, no word that means the same ("He never gives in", before "He's [BLANK]", for "stubborn").
 {{/proficient}}
 
-- `question`: a short instruction in {{LEARNER_LANGUAGE}}, or `null` when the template is clear on its own.{{#proficient}} It never says what the answer means or does ("Pick the word that shows doubt").{{/proficient}} It calls what the learner picks a word or a phrase, never a "chunk", which is a teacher's word.
+- `question`: {{#proficient}}`null`.{{/proficient}}{{^proficient}}a short instruction in {{LEARNER_LANGUAGE}}, or `null` when the template is clear on its own. It calls what the learner picks a word or a phrase, never a "chunk", which is a teacher's word.{{/proficient}}
 - `template`: a {{TARGET_LANGUAGE}} sentence with exactly one `[BLANK]`.
 - `answer`: the one right {{TARGET_LANGUAGE}} word or words for the blank.
 {{#romanizeLines}}
@@ -332,7 +332,7 @@ Fresh sentences with a blank, none from the text: first one for each new item, i
 - `alsoRight`: see Wrong options. The app offers the other forms the tip marks and the lesson's words, so list each that would also make a correct sentence.
 {{/picksWrongOptions}}
 {{^picksWrongOptions}}
-- `distractors`: 2 or 3 real words a learner would wrongly pick: {{#proficient}}those wrong words. Each fits the blank by its grammar and is close in meaning, so only what the sentence says rules it out ("grundsätzlich" beside "ausnahmslos" and "letztlich", not beside "grundsätzlicher", nor beside "gestern", which nobody at this level would pick){{/proficient}}{{^proficient}}another form of the same word, or the wrong preposition{{/proficient}}. Each one is in a dictionary or a conjugation table, never an ending added to a word that takes none. Put each one in the blank and read the sentence: if it is correct in any reading (a passive, another tense, a different but valid meaning), replace it.
+- `distractors`: 2 or 3 real words a learner would wrongly pick: {{#proficient}}those wrong options ("grundsätzlich" beside "ausnahmslos" and "letztlich", not beside "grundsätzlicher", nor beside "gestern", which nobody at this level would pick). Each says another thing about the same matter ("have to cancel" or "have to think it over" beside "have to pass", never "bring a friend"). Cover the first sentence: each of them completes the second as well as the answer does. Uncover it: each is wrong.{{/proficient}}{{^proficient}}another form of the same word, or the wrong preposition. Each one is in a dictionary or a conjugation table, never an ending added to a word that takes none. Put each one in the blank and read the sentence: if it is correct in any reading (a passive, another tense, a different but valid meaning), replace it.{{/proficient}}
 {{/picksWrongOptions}}
 - `feedback`: one sentence in {{LEARNER_LANGUAGE}} on why the answer fits.
 
@@ -528,7 +528,7 @@ How to write each word's `pronunciation`. When {{LEARNER_LANGUAGE}} lacks a soun
 - Go through the names: the learner is the same person from the first screen to the last, and so is the other person.
 {{/picksWrongOptions}}
 {{^picksWrongOptions}}
-- Distractors are really wrong where they're used (try each one in place), and never appear in the answer they sit next to.
+- Distractors are really wrong where they're used (try each one in place{{#proficient}}, the whole `template` read{{/proficient}}), and never appear in the answer they sit next to.{{#proficient}} Read alone, the sentence with the blank is right with every one of them.{{/proficient}}
 {{/picksWrongOptions}}
 {{#reads}}
 - The text has a point, its question can't be answered by finding one word, and only one of its answers is right.
