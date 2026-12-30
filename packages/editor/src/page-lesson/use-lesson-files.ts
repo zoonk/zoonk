@@ -23,8 +23,7 @@ export function putPicture(
 ): LessonDraft {
   const change = (screen: DraftScreen): DraftScreen => {
     if (screen.type === "picture" && screen.id === place) {
-      // Another picture has nothing where the old one's ring and frame were.
-      return { ...screen, frame: null, pictureId, ring: null };
+      return { ...screen, pictureId };
     }
 
     return screen.type === "which"
@@ -39,6 +38,16 @@ export function putPicture(
 
   return { ...draft, screens: draft.screens.map((screen) => change(screen)) };
 }
+
+/** Another picture has nothing where the old one's ring and frame were. */
+const withoutAreas = (draft: LessonDraft, place: string): LessonDraft => ({
+  ...draft,
+  screens: draft.screens.map((screen) =>
+    screen.type === "picture" && screen.id === place
+      ? { ...screen, frame: null, ring: null }
+      : screen,
+  ),
+});
 
 /**
  * Takes what someone picked, dropped or pasted into the lesson: each a screen of its own, in order,
@@ -56,9 +65,15 @@ export function useLessonFiles({
 }) {
   const [waiting, setWaiting] = useState<readonly Waiting[]>([]);
 
+  /** Areas go as it's picked: while it's on its way, someone already rings the new one. */
+  function send(place: string, picked: Parameters<LessonPictures["send"]>[1]) {
+    update((now) => withoutAreas(now, place));
+    pictures.send(place, picked);
+  }
+
   function put(entries: readonly Waiting[]) {
     for (const { file, place } of entries.filter((entry) => !isVideo(entry.file))) {
-      pictures.send(place, { clip: null, file });
+      send(place, { clip: null, file });
     }
 
     const videos = entries.filter((entry) => isVideo(entry.file));
@@ -127,7 +142,7 @@ export function useLessonFiles({
       },
       onCut: ({ clip, still }: CutClip) => {
         if (waiting[0]) {
-          pictures.send(waiting[0].place, { clip, file: still.file });
+          send(waiting[0].place, { clip, file: still.file });
         }
 
         next();

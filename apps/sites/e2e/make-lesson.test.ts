@@ -9,6 +9,7 @@ const TITLE = "Send an invoice";
 const FIRST = "In two minutes you’ll have this.";
 const LAST = "Sent. You’ll know when it’s paid.";
 
+const player = (page: Page) => page.getByRole("main", { name: "Lesson content" });
 const line = (page: Page) => page.locator("[data-line-field]");
 
 /** Three pictures of a screen, each unlike the others. */
@@ -75,7 +76,7 @@ test("makes a lesson from three pictures, tries it, and a visitor takes it", asy
   await page.getByRole("textbox", { name: "Opens" }).fill("example.com/invoices");
   await page.getByRole("button", { name: "Try it" }).click();
 
-  await expect(page.getByText(FIRST)).toBeVisible();
+  await expect(player(page).getByText(FIRST)).toBeVisible();
 
   await page.goBack();
   await page.reload();
@@ -91,16 +92,16 @@ test("makes a lesson from three pictures, tries it, and a visitor takes it", asy
   const lesson = await visitor.newPage();
   await lesson.goto(`${origin}${await open.getAttribute("href")}`);
 
-  await expect(lesson.getByText(FIRST)).toBeVisible();
-  await expect(lesson.getByRole("img").first()).toBeVisible();
+  await expect(player(lesson).getByText(FIRST)).toBeVisible();
+  await expect(player(lesson).getByRole("img").first()).toBeVisible();
 
   await lesson.keyboard.press("Enter");
 
-  await expect(lesson.getByText("Press Send.")).toBeVisible();
+  await expect(player(lesson).getByText("Press Send.")).toBeVisible();
 
   await lesson.keyboard.press("Enter");
 
-  await expect(lesson.getByText(LAST)).toBeVisible();
+  await expect(player(lesson).getByText(LAST)).toBeVisible();
 
   await expect(lesson.getByRole("link", { name: "Open Invoices" })).toHaveAttribute(
     "href",

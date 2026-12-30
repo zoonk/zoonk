@@ -29,7 +29,7 @@ const ARROWS: Partial<Record<string, Point>> = {
 type Held = { area: PictureArea; corner: Corner | null; from: Point };
 
 const LOOKS = {
-  frame: "border-2 border-white shadow-[0_0_0_200vmax_rgb(0_0_0/0.55)] rounded-sm",
+  frame: "border-2 border-white rounded-sm",
   ring: "product-ring rounded-lg after:hidden",
 } as const;
 
