@@ -2,6 +2,28 @@ import SwiftUI
 
 extension Components.Schemas.GoalStageRow {
   var isCurrent: Bool { state == .current || closer?.value1.state == .current }
+  fileprivate var places: Int { closer == nil ? 1 : 2 }
+}
+
+/// Main's `foldFarPlaces`: a plan can have hundreds of stages, and seeing them all is seeing how much
+/// is left, so the ones far past where the list opens wait behind one row.
+private enum FarStages {
+  /// Places past where the list opens that stay in sight, on more than one screen.
+  static let shownAhead = 12
+  /// Fewer than this aren't worth a press.
+  static let leastFolded = 5
+
+  static func start(in rows: [Components.Schemas.GoalStageRow], opening: Int?) -> Int {
+    guard let opening else { return rows.count }
+    var ahead = rows[opening].closer?.value1.state == .current ? -1 : 0
+    var start = opening
+    while start < rows.count, ahead < shownAhead {
+      ahead += rows[start].places
+      start += 1
+    }
+    let left = rows[start...].reduce(0) { $0 + $1.places }
+    return left < leastFolded ? rows.count : start
+  }
 }
 
 struct GoalStageList<Notes: View>: View {
@@ -14,7 +36,10 @@ struct GoalStageList<Notes: View>: View {
   let open: (Row, Bool) -> Void
   @Binding var selected: String?
   @ViewBuilder let notes: () -> Notes
+  @State private var showsFar = false
   @Environment(\.stacksContent) private var stacked
+  @Environment(\.colorSchemeContrast) private var contrast
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   private var size: CGFloat { stacked ? 48 : 36 }
 
   private var rows: [Row] {
@@ -48,48 +73,102 @@ struct GoalStageList<Notes: View>: View {
       }
     }
     let visible = rows
-    let current = list.stages.first(where: \.isCurrent)
-    let opening = current.flatMap { here in visible.first { $0.number >= here.number } }
-    ForEach(visible, id: \.id) { row in
-      GoalStageListRow(
-        row: row, first: visible.first?.id == row.id, current: current?.number ?? .max,
-        showSubject: selected == nil, open: open
-      ) {
-        if opening?.id == row.id {
-          VStack(alignment: .leading, spacing: 12) { notes() }
-            .environment(\.isGridBlock, true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.leading, size + 16)
-            .background(alignment: .leading) {
-              if visible.first?.id != row.id || row.closer?.value1.state == .current {
-                Rectangle().fill(Color.success).frame(width: 3).frame(width: size)
-              }
-            }
+    let here = list.stages.first(where: \.isCurrent)?.number
+    let opening = here.flatMap { here in visible.firstIndex { $0.number >= here } }
+    let far = FarStages.start(in: visible, opening: opening)
+    let opensAt = opening.map { visible[$0].id }
+    ForEach(visible[..<far], id: \.id) { row in
+      stage(row, first: visible.first?.id == row.id, here: here, opens: opensAt == row.id)
+    }
+    if far < visible.count {
+      fold
+      if showsFar {
+        ForEach(visible[far...], id: \.id) { row in
+          stage(row, first: false, here: here, opens: false)
         }
       }
-      .id(row.id)
-      .listRowSeparator(.hidden)
-      .rowInsets(.all, 0)
     }
-    if selected == nil {
-      Group {
-        if let examDate {
-          Button(action: openDate) {
-            flag(
-              reached: current == nil,
-              date: examDate.label
-                ?? Text(
-                  "Add exam date", tableName: "Plan",
-                  comment: "Opens the picker for a missing exam date"))
-          }.buttonStyle(.plain)
-        } else {
-          flag(reached: current == nil, date: nil)
-        }
+    Group {
+      if let examDate {
+        Button(action: openDate) {
+          flag(
+            reached: here == nil,
+            date: examDate.label
+              ?? Text(
+                "Add exam date", tableName: "Plan",
+                comment: "Opens the picker for a missing exam date"))
+        }.buttonStyle(.plain)
+      } else {
+        flag(reached: here == nil, date: nil)
       }
-      .listRowSeparator(.hidden)
-      .rowInsets(.all, 0)
     }
+    .listRowSeparator(.hidden)
+    .rowInsets(.all, 0)
     if opening == nil { notes() }
+  }
+
+  private func stage(_ row: Row, first: Bool, here: Int?, opens: Bool) -> some View {
+    GoalStageListRow(
+      row: row, first: first, current: here ?? .max, showSubject: selected == nil, open: open
+    ) {
+      if opens {
+        VStack(alignment: .leading, spacing: 12) { notes() }
+          .environment(\.isGridBlock, true)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .padding(.leading, size + 16)
+          .background(alignment: .leading) {
+            if !first || row.closer?.value1.state == .current {
+              Rectangle().fill(Color.success).frame(width: 3).frame(width: size)
+            }
+          }
+      }
+    }
+    .id(row.id)
+    .listRowSeparator(.hidden)
+    .rowInsets(.all, 0)
+  }
+
+  /// The stages far ahead, as the road's dots draw them. Their number stays out: it would say how
+  /// much is left, never how far the learner has come.
+  private var fold: some View {
+    let words = Text(
+      "More stages", tableName: "Plan",
+      comment: "A row on the list of a plan's numbered stages: shows and hides the ones far ahead")
+    return Button {
+      withAnimation(reduceMotion ? nil : .default) { showsFar.toggle() }
+    } label: {
+      HStack(spacing: 16) {
+        VStack(spacing: 6) {
+          ForEach(0..<3, id: \.self) { _ in Circle().frame(width: 4, height: 4) }
+        }
+        .foregroundStyle(Color.studyTrack(contrast))
+        .padding(.vertical, 8)
+        .frame(width: size)
+        .background(.boxBackground)
+        .layoutPart(.mark)
+        words
+          .typeStyle(.rowTitle)
+          .foregroundStyle(.mutedForeground)
+          .multilineTextAlignment(.leading)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .layoutPart(.label, text: words)
+        DisclosureChevron(foldIsOpen: showsFar)
+      }
+      .frame(minHeight: 56)
+      .background(alignment: .leading) {
+        Rectangle().fill(.surface3).frame(width: 3).frame(width: size)
+      }
+      .contentShape(.rect)
+      .layoutRow(.stageList)
+    }
+    .buttonStyle(.plain)
+    .accessibilityValue(
+      showsFar
+        ? Text("Expanded", tableName: "DesignSystem", comment: "VoiceOver: a fold that is open")
+        : Text("Collapsed", tableName: "DesignSystem", comment: "VoiceOver: a fold that is closed")
+    )
+    .listRowSeparator(.hidden)
+    .rowInsets(.all, 0)
   }
 
   private func flag(reached: Bool, date: Text?) -> some View {

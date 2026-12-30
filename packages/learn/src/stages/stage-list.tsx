@@ -24,7 +24,7 @@ import { type StagePlace, type StageRow } from "./stage-rows";
 /** Where a row opens; null for a list that only shows a plan. */
 export type StageHref = (place: StagePlace) => string | null;
 
-const ROW_CLASS = "min-h-14 items-center gap-4";
+export const ROW_CLASS = "min-h-14 items-center gap-4";
 
 /** The learner's own row, on a tint under the line and the mark. */
 const HERE_CLASS =

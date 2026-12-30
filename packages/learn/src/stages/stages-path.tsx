@@ -1,7 +1,7 @@
 "use client";
 
 import { useExtracted } from "next-intl";
-import { Fragment, useDeferredValue } from "react";
+import { Fragment, useState, useTransition } from "react";
 import {
   ListRowBody,
   ListRowContent,
@@ -16,12 +16,14 @@ import { PlanSuggestionSlot } from "../plan/plan-suggestion";
 import { PlanTestedOutChange } from "../plan/tested-out-change-card";
 import { PendingRedos } from "./pending-redos";
 import { StageList, StageListEnd, StageListPlace, getPlaceKey } from "./stage-list";
+import { StageListFold } from "./stage-list-fold";
 import { StageListNote } from "./stage-list-note";
 import {
   type StagePlace,
   type StageRow,
   findHere,
   findOpening,
+  foldFarPlaces,
   listStagePlaces,
 } from "./stage-rows";
 import { type StagesLinks } from "./stages-links";
@@ -68,25 +70,6 @@ function GoalEnd({ isReached, onOpenDate }: { isReached: boolean; onOpenDate: ()
   );
 }
 
-/** Places past the learner's that the first paint draws, more than any screen shows. */
-const PLACES_AHEAD = 40;
-
-/**
- * An exam's plan can have a thousand stages, so the ones far ahead are drawn right after the first
- * paint: they're under everything on screen, and nothing moves when they come.
- */
-function useDrawnPlaces({
-  opening,
-  places,
-}: {
-  opening: StagePlace | undefined;
-  places: readonly StagePlace[];
-}): readonly StagePlace[] {
-  const isWhole = useDeferredValue(true, false);
-
-  return isWhole || !opening ? places : places.slice(0, places.indexOf(opening) + PLACES_AHEAD);
-}
-
 /**
  * Every stage of the plan down one line to the goal's flag, or one subject's. It opens where the
  * learner is, with what the plan asks of them there.
@@ -107,7 +90,9 @@ export function StagesPath({
   const shown = subject === null ? stages : stages.filter((stage) => stage.subject === subject);
   const places = listStagePlaces({ here, stages: shown });
   const opening = findOpening(places);
-  const drawn = useDrawnPlaces({ opening, places });
+  const { far, near } = foldFarPlaces({ opening, places });
+  const [showsFar, setShowsFar] = useState(false);
+  const [, startShowing] = useTransition();
   const opensAt = useOpensHere<HTMLLIElement>(subject);
 
   const notes = (
@@ -116,23 +101,31 @@ export function StagesPath({
     </StageListNote>
   );
 
+  const draw = (place: StagePlace) => (
+    <Fragment key={getPlaceKey(place)}>
+      {place === opening && notes}
+      <StageListPlace
+        hrefFor={links.place}
+        isFirst={place === places[0]}
+        place={place}
+        showSubject={subject === null}
+      />
+    </Fragment>
+  );
+
   return (
     <StageList className="pt-2">
-      {drawn.map((place, index) => (
-        <Fragment key={getPlaceKey(place)}>
-          {place === opening && notes}
-          <StageListPlace
-            hrefFor={links.place}
-            isFirst={index === 0}
-            place={place}
-            showSubject={subject === null}
-          />
-        </Fragment>
-      ))}
+      {near.map((place) => draw(place))}
 
-      {drawn.length === places.length && (
-        <GoalEnd isReached={here === null} onOpenDate={onOpenDate} />
+      {far.length > 0 && (
+        <StageListFold
+          isOpen={showsFar}
+          onToggle={() => startShowing(() => setShowsFar((shows) => !shows))}
+        />
       )}
+
+      {showsFar && far.map((place) => draw(place))}
+      <GoalEnd isReached={here === null} onOpenDate={onOpenDate} />
       {!opening && notes}
     </StageList>
   );

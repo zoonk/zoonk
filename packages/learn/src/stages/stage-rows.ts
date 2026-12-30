@@ -86,3 +86,28 @@ export function listStagePlaces({
 export function findOpening(places: readonly StagePlace[]): StagePlace | undefined {
   return places.find(({ isHere }) => isHere) ?? places.find(({ isReached }) => !isReached);
 }
+
+/** Places past where the list opens that stay in sight: what comes next, on more than one screen. */
+const SHOWN_AHEAD = 12;
+
+/** Fewer than this aren't worth a press. */
+const LEAST_FOLDED = 5;
+
+/**
+ * A plan can have hundreds of stages, and seeing them all is seeing how much is left. The ones far
+ * past where the list opens wait behind one row, from a stage on, never from what closes one.
+ */
+export function foldFarPlaces({
+  opening,
+  places,
+}: {
+  opening: StagePlace | undefined;
+  places: readonly StagePlace[];
+}): { far: readonly StagePlace[]; near: readonly StagePlace[] } {
+  const from = opening ? places.indexOf(opening) + SHOWN_AHEAD : places.length;
+  const cut = places.findIndex(({ kind }, index) => index >= from && kind === "stage");
+
+  return cut === -1 || places.length - cut < LEAST_FOLDED
+    ? { far: [], near: places }
+    : { far: places.slice(cut), near: places.slice(0, cut) };
+}

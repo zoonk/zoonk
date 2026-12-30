@@ -12326,11 +12326,17 @@ msgctxt "f5Skyj"
 msgid "<percent>{share}</percent> of {goal} studied"
 msgstr "<percent>{share}</percent> des Stoffs für {goal} gelernt"
 
-#. Under a finished stage's title: how much of the goal the learner has done, such as “43% of Photography done” or “26% of A1 done”. {share} is the number, drawn large: start with it where your language can, and attach no ending to it, since the number changes.
+#. Under a finished stage's title: how much of a language level the learner has done, such as “26% of A1 done”. {share} is the number, drawn large: start with it where your language can, and attach no ending to it, since the number changes.
 #: src/session/story/story-stage-end.tsx
-msgctxt "bFVHyG"
-msgid "<percent>{share}</percent> of {goal} done"
-msgstr "<percent>{share}</percent> von {goal} geschafft"
+msgctxt "mhq-_U"
+msgid "<percent>{share}</percent> of {level} done"
+msgstr "<percent>{share}</percent> von {level} geschafft"
+
+#. Under a finished stage's title: how much of what they set out to learn the learner has done, such as “43% of your goal”. {share} is the number, drawn large: start with it where your language can, and attach no ending to it, since the number changes.
+#: src/session/story/story-stage-end.tsx
+msgctxt "xtbpfz"
+msgid "<percent>{share}</percent> of your goal"
+msgstr "<percent>{share}</percent> deines Ziels"
 
 #. The learner finished one of the numbered parts of their plan.
 #: src/session/story/story-stage-end.tsx
@@ -13050,6 +13056,12 @@ msgstr "Alle"
 msgctxt "mC_jEc"
 msgid ", see all topics"
 msgstr ", alle Themen ansehen"
+
+#. A row on the list of a plan's numbered stages: shows and hides the ones far ahead.
+#: src/stages/stage-list-fold.tsx
+msgctxt "4ixmU5"
+msgid "More stages"
+msgstr "Weitere Phasen"
 
 #: src/stages/stage-list.tsx
 msgctxt "q1Nj4k"

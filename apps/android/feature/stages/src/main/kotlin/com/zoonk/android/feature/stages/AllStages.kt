@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -82,6 +83,29 @@ import com.zoonk.api.models.StageState
 import kotlinx.coroutines.launch
 
 internal enum class StagesSheet { Chapters, ExamDate, Skipped, Week, Standing }
+
+/** Places past where the list opens that stay in sight: what comes next, on more than one screen. */
+private const val SHOWN_AHEAD = 12
+
+/** Fewer than this aren't worth a press. */
+private const val LEAST_FOLDED = 5
+
+private val GoalStageRow.places get() = if (closer == null) 1 else 2
+
+/**
+ * Main's `foldFarPlaces`: a plan can have hundreds of stages, and seeing them all is seeing how much is
+ * left, so from the returned row on they wait behind one row.
+ */
+internal fun farStagesFrom(
+    rows: List<GoalStageRow>,
+    opening: Int,
+): Int {
+    if (opening !in rows.indices) return rows.size
+    var ahead = if (rows[opening].closer?.state == StageCloser.State.CURRENT) -1 else 0
+    var from = opening
+    while (from < rows.size && ahead < SHOWN_AHEAD) ahead += rows[from++].places
+    return if (rows.drop(from).sumOf { it.places } < LEAST_FOLDED) rows.size else from
+}
 
 @Composable
 internal fun AllStages(
@@ -159,6 +183,7 @@ private fun StageList(
 ) {
     TrackShown(AnalyticsEvent.StagesViewed)
     var filter by rememberSaveable(stages.goalId) { mutableStateOf<String?>(null) }
+    var showsFar by rememberSaveable(stages.goalId) { mutableStateOf(false) }
     val selected = stages.subjects.firstOrNull { it.name == filter }?.name
     val rows = stages.stages.filter { selected == null || it.subject == selected }
     Column(Modifier.fillMaxSize().padding(horizontal = pageMargin() - LIST_ITEM_INSET)) {
@@ -181,15 +206,13 @@ private fun StageList(
         val here = stages.stages.firstOrNull { it.state == StageState.CURRENT || it.closer?.state == StageCloser.State.CURRENT }
         key(stages.goalId, selected) {
             val opening = rows.indexOfFirst { here != null && it.number >= here.number }.takeIf { it >= 0 } ?: rows.size
+            val far = farStagesFrom(rows, opening)
             val state = rememberLazyListState((opening - 2).coerceAtLeast(0))
             val noteRoom = rememberBarNoteRoom(state)
             TrackBarEdge(state)
-            LazyColumn(
-                state = state,
-                modifier = Modifier.weight(1f).barNoteViewport(noteRoom),
-                contentPadding = PaddingValues(bottom = noteRoom.height),
-            ) {
-                items(rows, key = { it.id }, contentType = { "stage" }) { stage ->
+
+            fun LazyListScope.lines(lines: List<GoalStageRow>) =
+                items(lines, key = { it.id }, contentType = { "stage" }) { stage ->
                     val show = { open(if (stage == here) AppRoute.Learn else AppRoute.Stage(stage.id)) }
                     val reached = here == null || stage.number <= here.number
                     val atCloser = stage.closer?.state == StageCloser.State.CURRENT
@@ -207,6 +230,17 @@ private fun StageList(
                             closer.inStages()?.let { { open(it) } },
                         )
                     }
+                }
+
+            LazyColumn(
+                state = state,
+                modifier = Modifier.weight(1f).barNoteViewport(noteRoom),
+                contentPadding = PaddingValues(bottom = noteRoom.height),
+            ) {
+                lines(rows.subList(0, far))
+                if (far < rows.size) {
+                    item(key = "far", contentType = "far") { FarStages(width, showsFar) { showsFar = !showsFar } }
+                    if (showsFar) lines(rows.subList(far, rows.size))
                 }
                 item(key = "goal", contentType = "goal") {
                     ListRow(
@@ -349,6 +383,35 @@ private fun StageLine(
             },
         chevron = false,
         onClick = show,
+    )
+}
+
+/**
+ * The stages far ahead, as the road's dots draw them. Their number stays out: it would say how much is left,
+ * never how far the learner has come.
+ */
+@Composable
+private fun FarStages(
+    width: Dp,
+    open: Boolean,
+    toggle: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    ListRow(
+        modifier = Modifier.stageTrack(width, first = false, reached = false),
+        headline = { Text(stringResource(R.string.plan_far_stages), color = colors.onSurfaceVariant) },
+        leading = {
+            Column(
+                Modifier.width(width).background(colors.surface).padding(vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                repeat(3) { Spacer(Modifier.size(4.dp).background(colors.onSurface.copy(alpha = 0.2f), CircleShape)) }
+            }
+        },
+        leadingIsGlyph = false,
+        expanded = open,
+        onClick = toggle,
     )
 }
 
