@@ -1,5 +1,4 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { readDataGrids } from "@zoonk/core/library/data-tables/data-grids";
 import {
@@ -7,6 +6,7 @@ import {
   DOCX_CONTENT_TYPE,
   PDF_CONTENT_TYPE,
 } from "@zoonk/core/library/sources/source-limits";
+import { getOpenedFilesPath } from "./helpers/opened-files";
 
 const FOLDER = "../../packages/core/src/library/data-tables/_test-fixtures";
 
@@ -24,10 +24,6 @@ async function readFirstTable(name: string): Promise<string> {
 }
 
 const NAMED = /open-files (?<id>[\da-f-]{36}): (?<names>.+)/u;
-
-export function getOpenedFilesPath(id: string): string {
-  return join(tmpdir(), `zoonk-opened-files-${id}`);
-}
 
 /**
  * Saves the first table of each file the words name, for the test that named them to read. What opens

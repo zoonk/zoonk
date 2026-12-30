@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { readFile, rm } from "node:fs/promises";
 import { expect, test } from "@zoonk/e2e/fixtures";
 import { createBearerLearner } from "./helpers/bearer";
-import { getOpenedFilesPath } from "./open-files";
+import { getOpenedFilesPath } from "./helpers/opened-files";
 
 const baseURL = process.env.E2E_BASE_URL ?? "";
 const RUN_TIMEOUT_MS = 30_000;
