@@ -37,10 +37,7 @@ struct ProfileHeading<Mark: View, Facts: View>: View {
     VStack(alignment: .leading, spacing: 12) {
       AccessibilityStack(spacing: 16) {
         mark
-        HStack(spacing: 8) {
-          HeroTitle(name)
-          if verified { VerifiedMark() }
-        }.accessibilityElement(children: .combine)
+        HeroTitle(name, verified: verified)
       }
       if let line {
         Text(verbatim: line).typeStyle(.lead).foregroundStyle(.mutedForeground).fixedSize(

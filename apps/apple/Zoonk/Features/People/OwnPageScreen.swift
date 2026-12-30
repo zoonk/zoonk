@@ -122,7 +122,8 @@ private struct OwnPageView: View {
       Section {
         if page.state == .removed { RemovedPage(page: page) }
         PersonHeader(
-          name: page.name, photo: page.photoState == .needsUpload ? nil : page.photoUrl,
+          name: page.name, verified: page.isVerified,
+          photo: page.photoState == .needsUpload ? nil : page.photoUrl,
           headline: page.now?.value1, line: page.line, place: page.showsPlace ? page.place : nil,
           belt: page.showsBelt ? page.belt?.value1 : nil,
           links: page.links.filter(\.isShown).map(\.url), own: page
