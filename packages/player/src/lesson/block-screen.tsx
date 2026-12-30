@@ -6,6 +6,7 @@ import {
   MainActionSlot,
   MainActionSlotProvider,
   usePlacedMainActionNote,
+  usePlacedSound,
 } from "@zoonk/learn/_components/main-action-slot";
 import { QuestionActions, QuestionMainAction } from "@zoonk/learn/_components/question-actions";
 import { AnswersSaveError } from "@zoonk/learn/_components/save-error";
@@ -85,7 +86,7 @@ function BlockScreenAction({
   );
 }
 
-/** Rendered inside the slot's provider, whose note a recording places. */
+/** Rendered inside the slots' provider: a recording places its note, and a line its sound. */
 function BlockScreenBar({
   children,
   failures,
@@ -97,11 +98,13 @@ function BlockScreenBar({
 }) {
   const checkNote = useCheckNote({ checking: phase.kind === "checking" });
   const placedNote = usePlacedMainActionNote();
+  const sound = usePlacedSound();
 
   return (
     <TaskActionBar note={phase.kind === "failed" ? null : (checkNote ?? placedNote)}>
       {phase.kind === "failed" && <AnswersSaveError failures={failures} onRetry={phase.retry} />}
       <QuestionActions>
+        {sound}
         <MainActionSlot>{children}</MainActionSlot>
       </QuestionActions>
     </TaskActionBar>

@@ -7,7 +7,7 @@ import { enterPosition } from "./lesson-flow";
 import { restorePlace } from "./lesson-place";
 import { fromRunAnswer } from "./lesson-results";
 import { canSelfCorrect } from "./lesson-steps";
-import { owesReturn } from "./missed-steps";
+import { owesReturn, returnsAs } from "./missed-steps";
 import { omitKeys, pickKeys } from "./records";
 
 type ShownAnswer = { answer: LessonRunAnswers[number]; step: PlayableLibraryStep };
@@ -77,11 +77,13 @@ function getOwedReturns({
   queue: string[];
   state: Pick<LessonPlayerState, "steps" | "targetLanguage">;
 }): string[] {
-  return queue.filter((stepId) => {
+  const owed = queue.flatMap((stepId) => {
     const step = steps[stepId];
     const tries = answers.filter((answer) => answer.stepId === stepId);
-    return step && owesReturn({ answers: tries, step, targetLanguage });
+    return step && owesReturn({ answers: tries, step, targetLanguage }) ? [step] : [];
   });
+
+  return owed.filter((step, index) => !returnsAs(step, owed.slice(0, index))).map(({ id }) => id);
 }
 
 function getRetried(answers: LessonRunAnswers): string[] {

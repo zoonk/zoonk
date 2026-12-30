@@ -4,6 +4,7 @@ import { type PathChangeView } from "@zoonk/core/plans/plan-path-view-contract";
 import { cn } from "@zoonk/ui/lib/utils";
 import { ArrowDownIcon, ArrowUpIcon, CircleMinusIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
+import { QuietDisclosure } from "../_components/quiet-disclosure";
 
 export type MovedChaptersEffect = NonNullable<NonNullable<PathChangeView["effect"]>["chapters"]>;
 
@@ -37,29 +38,42 @@ function useMoveLabel() {
   };
 }
 
-function MovedRows({ move, titles }: { move: Move; titles: readonly string[] }) {
-  const t = useExtracted();
+function MovedChapter({ move, title }: { move: Move; title: string }) {
   const label = useMoveLabel()(move);
   const Mark = MARKS[move];
-  const more = titles.length - CHAPTERS_NAMED;
+
+  return (
+    <li className={cn("flex gap-3 py-2", move !== "next" && "text-muted-foreground")}>
+      <Mark aria-label={label} className="mt-0.5 size-4 shrink-0" role="img" />
+      <span className={cn("min-w-0 flex-1 wrap-break-word", move === "next" && "font-medium")}>
+        {title}
+      </span>
+    </li>
+  );
+}
+
+function MovedRows({ move, titles }: { move: Move; titles: readonly string[] }) {
+  const t = useExtracted();
+  const rest = titles.slice(CHAPTERS_NAMED);
 
   return (
     <>
       {titles.slice(0, CHAPTERS_NAMED).map((title) => (
-        <li
-          className={cn("flex gap-3 py-2", move !== "next" && "text-muted-foreground")}
-          key={title}
-        >
-          <Mark aria-label={label} className="mt-0.5 size-4 shrink-0" role="img" />
-          <span className={cn("min-w-0 flex-1 wrap-break-word", move === "next" && "font-medium")}>
-            {title}
-          </span>
-        </li>
+        <MovedChapter key={title} move={move} title={title} />
       ))}
-      {more > 0 && (
-        <li className="text-muted-foreground flex gap-3 py-2">
-          <span aria-hidden="true" className="size-4 shrink-0" />
-          {t("{count, plural, one {# more chapter} other {# more chapters}}", { count: more })}
+      {rest.length > 0 && (
+        <li className="py-2">
+          <QuietDisclosure
+            label={t("{count, plural, one {# more chapter} other {# more chapters}}", {
+              count: rest.length,
+            })}
+          >
+            <ul className="-mb-2 divide-y pt-2">
+              {rest.map((title) => (
+                <MovedChapter key={title} move={move} title={title} />
+              ))}
+            </ul>
+          </QuietDisclosure>
         </li>
       )}
     </>

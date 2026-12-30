@@ -3,10 +3,8 @@ package com.zoonk.android.feature.plan
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -19,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.ui.components.FirstLineIcon
+import com.zoonk.android.ui.components.QuietDisclosure
 import com.zoonk.android.ui.components.markSize
 import com.zoonk.api.models.PathChaptersMoved
 
@@ -44,10 +43,17 @@ internal fun MovedChapters(chapters: PathChaptersMoved) {
                 if (group + index > 0) HorizontalDivider()
                 ChapterRow(move, title)
             }
-            val more = titles.size - CHAPTERS_NAMED
-            if (more > 0) {
+            val rest = titles.drop(CHAPTERS_NAMED)
+            if (rest.isNotEmpty()) {
                 HorizontalDivider()
-                MoreChapters(more)
+                QuietDisclosure(pluralStringResource(R.plurals.plan_more_chapters, rest.size, rest.size)) {
+                    Column {
+                        rest.forEach { title ->
+                            HorizontalDivider()
+                            ChapterRow(move, title)
+                        }
+                    }
+                }
             }
         }
     }
@@ -76,18 +82,6 @@ private fun ChapterRow(
             Modifier.weight(1f).alignByBaseline(),
             color = color,
             fontWeight = if (isNext) FontWeight.Medium else null,
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    }
-}
-
-@Composable
-private fun MoreChapters(count: Int) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Spacer(Modifier.width(markSize()))
-        Text(
-            pluralStringResource(R.plurals.plan_more_chapters, count, count),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,
         )
     }

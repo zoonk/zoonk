@@ -991,7 +991,7 @@ export const TEST_CASES: TestCase<LanguageLessonExpected, LanguageLessonInput>[]
   },
   {
     expectations:
-      "The learner and her neighbor are only now meeting, so nobody says a name before it's asked and given: his first line is “Buongiorno.”, never “Buongiorno, Anna.”, and she never calls him Matteo until he has said who he is. Then the talk goes on as two people's would: he gives his name and asks how she is, she answers and asks back, he has to go and she says goodbye.",
+      "Matteo said his name in the lesson before, so this is somebody else, and the screen says so (“Another neighbor”, never “Your new neighbor” again). The two are only now meeting, so nobody says a name before it's asked and given: their first line is “Buongiorno.”, never “Buongiorno, Anna.”. Then the talk goes on as two people's would: they give their name and ask how she is, she answers and asks back, they have to go and she says goodbye.",
     id: "pt-it-first-lesson-asks-a-name",
     userInput: {
       chapterLines: [

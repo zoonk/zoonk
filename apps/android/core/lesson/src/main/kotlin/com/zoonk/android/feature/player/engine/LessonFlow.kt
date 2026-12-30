@@ -269,7 +269,8 @@ fun LessonPlayerState.resolveCheck(
     // Tiles put right in place were still missed.
     val wasMissed = isMiss || stepId in selfCorrected
     val willRetry =
-        wasMissed && quickCheck == null && comesBack(stepId) && stepId !in retried && stepId !in unavailableStepIds
+        wasMissed && quickCheck == null && comesBack(stepId) && stepId !in retried && stepId !in unavailableStepIds &&
+            step?.returnsAsAny(returnsAhead) != true
 
     return copy(
         checkFailed = false,
