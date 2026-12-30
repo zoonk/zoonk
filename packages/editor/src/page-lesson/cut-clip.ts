@@ -68,7 +68,7 @@ export async function cutClip({
       codec: "avc",
       fit: "contain",
       forceTranscode: true,
-      quality: new Quality(CLIP_BITRATE),
+      quality: new Quality({ bitrate: CLIP_BITRATE }),
       ...size,
     },
   });

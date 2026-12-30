@@ -66,7 +66,11 @@ export async function toSmallCopy({
   });
 
   const conversion = await Conversion.init({
-    audio: { forceTranscode: true, numberOfChannels: 1, quality: new Quality(VOICE_BITRATE) },
+    audio: {
+      forceTranscode: true,
+      numberOfChannels: 1,
+      quality: new Quality({ bitrate: VOICE_BITRATE }),
+    },
     input,
     output,
     showWarnings: false,
@@ -75,7 +79,7 @@ export async function toSmallCopy({
       fit: "contain",
       forceTranscode: true,
       frameRate: FRAMES_PER_SECOND,
-      quality: new Quality(VIDEO_BITRATE),
+      quality: new Quality({ bitrate: VIDEO_BITRATE }),
       ...toSize({ height: await track.getDisplayHeight(), width: await track.getDisplayWidth() }),
     },
   });
