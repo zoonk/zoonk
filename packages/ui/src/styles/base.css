@@ -159,6 +159,12 @@
   /* Browsers break Korean inside words by default; Korean wraps between them, at the spaces. */
   :lang(ko) {
     word-break: keep-all;
+  }
+
+  /* A spaced word kept whole (`keepSpacedMarks` for Japanese and Chinese) still breaks when it's wider than its line. */
+  :lang(ja),
+  :lang(ko),
+  :lang(zh) {
     overflow-wrap: break-word;
   }
 }

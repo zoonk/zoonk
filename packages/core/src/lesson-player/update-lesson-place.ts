@@ -17,11 +17,11 @@ import {
   type LessonPlaceInput,
   lessonPlaceInputSchema,
 } from "./lesson-place-contract";
-import { isAnswerableStep, isRetryStep } from "./lesson-run";
+import { canComeBack, isAnswerableStep } from "./lesson-run";
 
 export type LessonPlaceOutcome = { status: "updated" | "ignored" | "unauthorized" | "notFound" };
 
-type Screen = Pick<Step, "id" | "kind" | "content">;
+type Screen = Pick<Step, "id" | "kind" | "content"> & { targetLanguage: string | null };
 
 function fitsGuess(step: Screen | undefined, optionId: string | null) {
   const hook = step?.kind === "hook" && safeParseStepContent("hook", step.content).data;
@@ -49,7 +49,7 @@ function fitsExample(step: Screen | undefined, shown: number) {
 }
 
 function fitsView(place: Pick<LessonPlace, "draft" | "view" | "round">, step: Screen | undefined) {
-  if (!step || (place.round === 1 && !isRetryStep(step))) {
+  if (!step || (place.round === 1 && !canComeBack(step))) {
     return false;
   }
 
@@ -136,6 +136,7 @@ export async function updateLessonPlace({
       tx.query.steps.findFirst({
         columns: { version: true },
         where: { id: place.stepId, lessonId, staged: false },
+        with: { lesson: { columns: { targetLanguage: true } } },
       }),
       findSittingVersion({
         client: tx,
@@ -157,7 +158,14 @@ export async function updateLessonPlace({
       where: { lessonId, ...stepsOfVersion(placed.version) },
     });
 
-    if (!fitsLesson(place, steps)) {
+    const { targetLanguage } = placed.lesson;
+
+    if (
+      !fitsLesson(
+        place,
+        steps.map((step) => ({ ...step, targetLanguage })),
+      )
+    ) {
       return unchanged({ status: "ignored" });
     }
 

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { type AiGenerationContext } from "../../provenance/ai-generation-event";
 import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { fillPromptLanguages } from "../_utils/prompt-language";
+import { selectPromptVariants } from "../_utils/prompt-variants";
 import { runObjectTask } from "../_utils/run-object-task";
 import { getLessonCheckModels } from "../quality/lesson-check-models";
 import {
@@ -10,9 +11,12 @@ import {
   lessonIssuesSchema,
   toLessonIssue,
 } from "../quality/lesson-issues";
+import { fillLanguageBasics } from "./_utils/language-basics";
 import { fillRespellingRules } from "./_utils/respelling-rules";
-import { type LanguageLessonInputs, formatLanguageLessonInputs } from "./language-lesson";
+import { fillSpokenLimits } from "./_utils/spoken-limits";
 import promptTemplate from "./language-lesson-check.prompt.md";
+import { type LanguageLessonInputs, formatLanguageLessonInputs } from "./language-lesson-inputs";
+import { readStageRules } from "./language-lesson-stage";
 
 /**
  * At its default reasoning Opus misses some planted respelling slips, and at low it misses many; at
@@ -71,6 +75,7 @@ function toRespellingIssues({
 export type CheckLanguageLessonParams = LanguageLessonInputs & {
   /** Every screen as learners see it, in order. */
   screens: readonly { kind: string; content: unknown }[];
+  unshownLines?: readonly { forms: readonly string[]; line: string }[];
   writerModel: string;
   model?: string;
   serviceTier?: ServiceTier;
@@ -78,6 +83,15 @@ export type CheckLanguageLessonParams = LanguageLessonInputs & {
   reasoning?: Reasoning;
   analytics?: AiGenerationContext;
 };
+
+function formatUnshownLines(lines: CheckLanguageLessonParams["unshownLines"] = []): string {
+  return lines.length > 0
+    ? `
+UNSHOWN_FORMS:
+${lines.map(({ forms, line }) => `- “${line}”: ${forms.map((form) => `“${form}”`).join(", ")}`).join("\n")}
+`
+    : "";
+}
 
 export async function checkLanguageLesson(params: CheckLanguageLessonParams) {
   const {
@@ -91,13 +105,29 @@ export async function checkLanguageLesson(params: CheckLanguageLessonParams) {
   const reviewers = getLessonCheckModels({ kind: "language", writerModel: params.writerModel });
   const model = params.model ?? reviewers.model;
 
+  const { knowsBasics, maxSpoken, maxTheirWords, stage } = readStageRules(params);
+
+  const rules = selectPromptVariants({
+    template: promptTemplate,
+    variants: {
+      first: stage === "first",
+      knowsBasics,
+      proficient: stage === "proficient",
+      scene: params.scene ?? false,
+      shortTurns: maxTheirWords !== null,
+      unshownForms: Boolean(params.unshownLines?.length),
+    },
+  });
+
+  const template = fillSpokenLimits({
+    limits: maxSpoken,
+    template: fillLanguageBasics(rules).replaceAll("{{MAX_THEIR_WORDS}}", String(maxTheirWords)),
+  });
+
   const systemPrompt = fillPromptLanguages({
     learnerLanguage: params.learnerLanguage,
     targetLanguage: params.targetLanguage,
-    template: fillRespellingRules({
-      learnerLanguage: params.learnerLanguage,
-      template: promptTemplate,
-    }),
+    template: fillRespellingRules({ learnerLanguage: params.learnerLanguage, template }),
   });
 
   const numbered = screens.map((screen, index) => ({ screen: index + 1, ...screen }));
@@ -105,7 +135,7 @@ export async function checkLanguageLesson(params: CheckLanguageLessonParams) {
   const userPrompt = `${formatLanguageLessonInputs(params)}
 SCREENS:
 ${JSON.stringify(numbered, null, 1)}
-`;
+${formatUnshownLines(params.unshownLines)}`;
 
   const { provenance, result } = await runObjectTask({
     analytics,

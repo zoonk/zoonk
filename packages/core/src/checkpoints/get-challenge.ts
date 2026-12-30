@@ -1,5 +1,9 @@
 import { type StudySessionBlock } from "@zoonk/db";
 import "server-only";
+import {
+  getGoalContentLanguage,
+  inLearnerScript,
+} from "../language/reading-script/_utils/learner-script";
 import { countChallengeWins } from "../milestones/_utils/challenge-wins";
 import { listAvailableGlasses } from "../milestones/_utils/owned-glasses";
 import { readPathItem } from "../plans/path/build-path";
@@ -142,7 +146,7 @@ export async function getChallenge({
 
   const rematch = Boolean(lastResult && !lastResult.passed && status !== "done");
 
-  return {
+  const view: Extract<ChallengeResult, { status: "ready" }> = {
     challenge: {
       access: plusRequired ? "plusRequired" : "open",
       blockId,
@@ -166,4 +170,6 @@ export async function getChallenge({
     },
     status: "ready",
   };
+
+  return inLearnerScript(view, { language: getGoalContentLanguage(goal), userId });
 }

@@ -102,7 +102,6 @@ describe(writeLanguageStepEvidence, () => {
             startScore: 0,
             userId: user.id,
           },
-          word: null,
         }),
       );
 

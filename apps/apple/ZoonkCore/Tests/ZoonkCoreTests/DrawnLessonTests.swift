@@ -140,7 +140,9 @@ struct DrawnLessonTests {
     let answer = try #require(placing.answer)
     #expect(answer.pairs?[first.id] == wrong)
     #expect(isRight(answer, in: step) == false)
-    #expect(!step.isRetried, "nothing asks it again at the lesson's end")
+    #expect(
+      !step.comesBack(answer: .activity(answer), targetLanguage: nil),
+      "nothing asks it again at the lesson's end")
   }
 
   /// The state after leaving halfway: only what the place says, as the server hands it back.

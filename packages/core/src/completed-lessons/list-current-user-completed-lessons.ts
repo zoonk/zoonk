@@ -67,10 +67,16 @@ export async function listCurrentUserCompletedLessons(
 
   const [rows, groups, savedLessonIds] = await Promise.all([
     db
-      .execute<Omit<CompletedLesson, "available" | "group" | "saved"> & { skillIds: string[] }>(sql`
+      .execute<
+        Omit<CompletedLesson, "available" | "group" | "saved"> & {
+          skillIds: string[];
+          targetLanguage: string | null;
+        }
+      >(sql`
       SELECT
         latest.lesson_id AS "lessonId",
         latest.title,
+        latest.target_language AS "targetLanguage",
         chapter.title AS "chapterTitle",
         to_char(latest.local_date, 'YYYY-MM-DD') AS "finishedOn",
         ${
@@ -129,14 +135,24 @@ export async function listCurrentUserCompletedLessons(
         });
 
   const available = new Set(startable.map((lesson) => lesson.id));
+  const languages = new Map(rows.map((row) => [row.lessonId, row.targetLanguage]));
 
-  return inLearnerScript(
-    {
-      filter,
-      hasMore: listed.length > end,
-      lessons: page.map((lesson) => ({ ...lesson, available: available.has(lesson.lessonId) })),
-      status: "ready" as const,
-    },
-    { language: getGoalContentLanguage(goal), userId },
-  );
+  const [shownFilter, shownLessons] = await Promise.all([
+    inLearnerScript(filter, { language: getGoalContentLanguage(goal), userId }),
+    Promise.all(
+      page.map((lesson) =>
+        inLearnerScript(
+          { ...lesson, available: available.has(lesson.lessonId) },
+          { language: languages.get(lesson.lessonId) ?? null, userId },
+        ),
+      ),
+    ),
+  ]);
+
+  return {
+    filter: shownFilter,
+    hasMore: listed.length > end,
+    lessons: shownLessons,
+    status: "ready",
+  };
 }

@@ -11,6 +11,7 @@ import { brandFirstStopTask } from "./brand-first-stop/task";
 import { brandPageKindTask } from "./brand-page-kind/task";
 import { brandSiteKindTask } from "./brand-site-kind/task";
 import { callGoodbyeTask } from "./call-goodbye/task";
+import { changesLineTask } from "./changes-line/task";
 import { changingFactsTask } from "./changing-facts/task";
 import { checkAcademyLinesTask } from "./check-academy-lines/task";
 import { checkBrandAddressTask } from "./check-brand-address/task";
@@ -139,6 +140,7 @@ import { readSubjectTopicsTask } from "./read-subject-topics/task";
 import { readWrittenGradingTask } from "./read-written-grading/task";
 import { researchPlanTask } from "./research-plan/task";
 import { rewriteLessonLineTask } from "./rewrite-lesson-line/task";
+import { romanizeSpeechTask } from "./romanize-speech/task";
 import { sketchFeedbackTask } from "./sketch-feedback/task";
 import { skillGraphTask } from "./skill-graph/task";
 import { skillLessonOrderTask } from "./skill-lesson-order/task";
@@ -327,6 +329,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       sketchFeedbackTask,
       writingFeedbackTask,
       gradeReplyTask,
+      changesLineTask,
       gradeEssayTask,
       explainWrongAnswerTask,
       activityHintTask,
@@ -389,6 +392,7 @@ export const TASK_GROUPS: readonly { name: string; tasks: readonly RegisteredTas
       checkClipEndingTask,
       checkClipReadingTask,
       matchClipReadingTask,
+      romanizeSpeechTask,
       conversationScenarioTask,
       speakingMockScenarioTask,
       examSpeakingCardTask,

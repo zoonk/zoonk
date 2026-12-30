@@ -51,6 +51,8 @@ struct GuideStep: Identifiable {
   var detail: Text?
   /// How far a `working` step is.
   var share = 0.0
+  /// Its wait is past the usual time: the ring turns, since one almost full says almost done.
+  var turns = false
 }
 
 /// Main's `GuideSteps`: the steps as marks on one line down the column, done ones checked and
@@ -154,22 +156,13 @@ private struct GuideStepMark: View {
         .overlay { Circle().strokeBorder(Color.success, lineWidth: 2) }
         .background { Circle().strokeBorder(Color.success.opacity(0.15), lineWidth: 8).padding(-8) }
     case .working:
-      Image(systemName: step.symbol)
-        .font(.system(size: size * 0.4, weight: .medium))
-        .foregroundStyle(.successText)
-        .frame(width: size, height: size)
-        .background(Color(.systemBackground), in: .circle)
-        .overlay {
-          ZStack {
-            Circle().strokeBorder(Color.border, lineWidth: 3)
-            Circle()
-              .trim(from: 0, to: max(0.05, min(1, step.share)))
-              .stroke(Color.success, style: StrokeStyle(lineWidth: 3, lineCap: .round))
-              .rotationEffect(.degrees(-90))
-              .padding(1.5)
-              .animation(.linear(duration: 1), value: step.share)
-          }
-        }
+      GoalRing(share: max(0.05, min(1, step.share)), size: size, turns: step.turns) {
+        Image(systemName: step.symbol)
+          .font(.system(size: size * 0.4, weight: .medium))
+          .foregroundStyle(.successText)
+      }
+      .background(Color(.systemBackground), in: .circle)
+      .animation(.linear(duration: 1), value: step.share)
     case .later:
       Image(systemName: "minus")
         .font(.system(size: size * 0.4, weight: .medium))
@@ -324,6 +317,18 @@ enum OnboardingCopy {
       comment:
         "[mission-step] The step of the first mission that asks the optional questions shaping the plan."
     )
+  }
+
+  static var lessonOneTakesAWhile: LocalizedStringResource {
+    LocalizedStringResource(
+      "Only your first lesson takes a while.", table: "Onboarding",
+      comment: "The buddy while the learner's first lesson is written")
+  }
+
+  static var tryLessonOne: LocalizedStringResource {
+    LocalizedStringResource(
+      "Try your first lesson to see how it works.", table: "Onboarding",
+      comment: "The buddy once the learner's first lesson is ready")
   }
 
   static var lessonOne: LocalizedStringResource {

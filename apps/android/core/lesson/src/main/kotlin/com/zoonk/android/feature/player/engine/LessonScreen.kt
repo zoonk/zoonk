@@ -204,9 +204,13 @@ private fun LessonPlayerState.segments(index: Int): List<TaskSegment> {
 
 private val JUDGED = setOf(TaskSegment.Right, TaskSegment.Almost, TaskSegment.Wrong)
 
-/** How the lesson went. A drawn board asks about several things on one screen, so each of its first taps counts. */
+/** How the lesson's own screens went. A drawn board asks about several things on one screen, so each of its first taps counts. */
 fun LessonPlayerState.score(): MomentScore {
-    val answered = queue.indices.flatMap { segments(it) }.filter { it in JUDGED }
+    val answered =
+        queue.indices
+            .filterNot { queue[it] in openerIds }
+            .flatMap { segments(it) }
+            .filter { it in JUDGED }
     return MomentScore(answered = answered.size, correct = answered.count { it == TaskSegment.Right })
 }
 
@@ -224,7 +228,8 @@ fun LessonPlayerState.screen(): LessonScreen {
         segments = original?.segments() ?: segments(),
         canExplainFirst =
             isPlaying && step != null && step.practice == null && step.isQuestionStep && step.id !in answers &&
-                explanationsAfter().isNotEmpty(),
+                // An opener's idea was taught in its own lesson, so what follows it here explains another.
+                step.id !in openerIds && explanationsAfter().isNotEmpty(),
         canGoBack = original != null || (step != null && canGoBack),
         canGoForward =
             step != null && run !is LessonRun.Refused &&

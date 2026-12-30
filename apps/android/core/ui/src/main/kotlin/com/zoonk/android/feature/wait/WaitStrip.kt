@@ -58,21 +58,10 @@ import kotlin.math.ceil
 /** Short of full: a full ring means done. */
 private const val MOST_SHARE = 0.9f
 
-/** Past this the estimate is nearly spent, and a minute more would be a promise. */
-private const val LAST_SECONDS = 15
-
-private fun minutesLeft(
-    seconds: Int,
-    share: Float,
-): Int? {
-    val left = seconds * (1 - share.coerceIn(0f, 1f))
-    return if (left < LAST_SECONDS) null else ceil(left / 60).toInt()
-}
-
 /**
- * Main's `useMinutesLeft`: what's left of a wait that usually takes [seconds], read from its ring's [share]. The ring
- * only eases toward its end, so once the estimate has run out by the clock, [seconds] from [since] (the run's
- * start, or the screen's opening when there is none), no time is shown.
+ * Main's `useMinutesLeft`: what's left of a wait that usually takes [seconds], read from its ring's [share] and never
+ * under a minute. The ring only eases toward its end, so it's the clock that says the usual time has passed, [seconds]
+ * from [since] (the run's start, or the screen's opening when there is none): null from then on.
  */
 @Composable
 fun rememberMinutesLeft(
@@ -87,7 +76,8 @@ fun rememberMinutesLeft(
         delay(endsAt - System.currentTimeMillis())
         ranOut = true
     }
-    return if (ranOut) null else minutesLeft(seconds, share)
+    val left = ceil(seconds * (1 - share.coerceIn(0f, 1f)) / 60).toInt()
+    return if (ranOut) null else left.coerceAtLeast(1)
 }
 
 /** Main's `WaitPanel`: the strip's surface, with anything the strip offers under its line. */

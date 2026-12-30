@@ -1,14 +1,6 @@
 import "server-only";
-import {
-  type Course,
-  type CourseLevel,
-  type Lesson,
-  asc,
-  db,
-  matching,
-  sameAs,
-  tables,
-} from "@zoonk/db";
+import { type Course, type CourseLevel, asc, db, matching, sameAs, tables } from "@zoonk/db";
+import { loadLanguageStart } from "../language/levels/current-language-level";
 import {
   COURSE_ORGANIZATION_SELECT,
   getCourseContentOwner,
@@ -17,24 +9,10 @@ import { libraryRowsVisibleTo } from "../library/_utils/library-visibility";
 import { type CurriculumScope } from "../library/curriculum/curriculum-scope";
 import { type GoalOpeningSkill, goalOpeningSkillSchema } from "../library/curriculum/opening-graph";
 import { isInRequestScope } from "../library/identity/_utils/exact-match-scope";
-import { getDefaultLessonMinutes } from "../library/lessons/lesson-minutes";
 import { findChapterStart } from "./_utils/chapter-start";
+import { OPENING_LESSON, type OpeningLesson, toOpeningLesson } from "./_utils/opening-lesson";
 import { isOpeningStarted } from "./_utils/ready-opening";
-import { findOpening, hasLanguageBand } from "./find-opening";
-
-type OpeningLesson = { id: string; minutes: number; title: string };
-
-const OPENING_LESSON = {
-  estimatedMinutes: true,
-  id: true,
-  identityKey: true,
-  targetLanguage: true,
-  title: true,
-} as const;
-
-function toOpeningLesson(lesson: Pick<Lesson, keyof typeof OPENING_LESSON>): OpeningLesson {
-  return { id: lesson.id, minutes: getDefaultLessonMinutes(lesson), title: lesson.title };
-}
+import { findOpening, opensOnPlan } from "./find-opening";
 
 export type SavedGoalOpening = { lesson: OpeningLesson; skill: GoalOpeningSkill };
 
@@ -76,7 +54,7 @@ async function findSavedOpening(
   scope: OpeningScope,
 ): Promise<{ lessonId: string | null; saved: SavedGoalOpening | null }> {
   const goal = await db.query.goals.findFirst({
-    columns: { openingSkill: true, openingStartedAt: true },
+    columns: { openingSkill: true, openingStartedAt: true, userId: true },
     where: { audience: sameAs(scope.audience ?? null), id: goalId },
     with: { openingLesson: { columns: OPENING_LESSON } },
   });
@@ -85,7 +63,7 @@ async function findSavedOpening(
     return { lessonId: null, saved: null };
   }
 
-  const lesson = toOpeningLesson(goal.openingLesson);
+  const lesson = await toOpeningLesson(goal.openingLesson, goal.userId);
 
   // One taken from the goal's own plan, such as an exam's, has no skill.
   const skill = goal.openingSkill ? goalOpeningSkillSchema.parse(goal.openingSkill) : null;
@@ -354,10 +332,20 @@ export async function findGoalOpening(goalId: string): Promise<OpeningStart | nu
 }
 
 /** Internal workflow bridge: `goalId` must come from the goal's own run. */
-export async function hasGoalLanguageBand(goalId: string): Promise<boolean> {
+export async function opensGoalOnPlan(goalId: string): Promise<boolean> {
   const goal = await readOpeningGoal(goalId);
 
-  return Boolean(goal && (await hasLanguageBand(goal)));
+  return Boolean(goal && (await opensOnPlan(goal)));
+}
+
+/**
+ * Internal workflow bridge: whether the goal's plan starts inside its band, at the first situation
+ * tagged A2. `goalId` must come from the goal's own run.
+ */
+export async function startsInsideBand(goalId: string): Promise<boolean> {
+  const goal = await readOpeningGoal(goalId);
+
+  return goal?.kind === "language" && (await loadLanguageStart(goal)) === "A2";
 }
 
 /** Internal workflow bridge: `goalId` must come from the goal's own run. */
@@ -379,10 +367,10 @@ export async function readStartedGoalOpening(goalId: string): Promise<OpeningSta
 /** Internal workflow bridge: `goalId` must come from the goal's own run. */
 export async function readOpeningLesson(goalId: string): Promise<OpeningLesson | null> {
   const goal = await db.query.goals.findFirst({
-    columns: {},
+    columns: { userId: true },
     where: { id: goalId },
     with: { openingLesson: { columns: OPENING_LESSON } },
   });
 
-  return goal?.openingLesson ? toOpeningLesson(goal.openingLesson) : null;
+  return goal?.openingLesson ? toOpeningLesson(goal.openingLesson, goal.userId) : null;
 }

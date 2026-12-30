@@ -24,13 +24,16 @@ type StripProps = { run: GenerationRun | null };
 /** Lesson 1's ring and minutes left, timed from the run's first step or this screen's opening. */
 export function useLessonOneWait({
   goalKind,
+  preparationMinutes = null,
   run,
 }: {
   goalKind: GoalView["kind"];
+  /** The guide's own estimate, which wins when lesson 1 takes longer than its kind's usually does. */
+  preparationMinutes?: number | null;
   run: GenerationRun | null;
 }) {
   const opened = useMountTime().getTime();
-  const seconds = getLessonOneSeconds(goalKind);
+  const seconds = getLessonOneSeconds(goalKind, preparationMinutes);
   const since = getRunStartedAt(run) ?? opened;
 
   const value = useAnimatedProgress({

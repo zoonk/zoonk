@@ -28,19 +28,27 @@ async function mergeLearnedWord(
   tx: TransactionClient,
   { id, mergeInto, text }: Merge & { text: string },
 ) {
+  const isFresher = sql`
+    COALESCE(EXCLUDED.recalled_on, EXCLUDED.learned_at::date)
+      > COALESCE(learner_words.recalled_on, learner_words.learned_at::date)
+  `;
+
   // Guest linking moves these rows without locking the Word because this table has no foreign key.
   await tx.execute(sql`LOCK TABLE learner_words IN SHARE ROW EXCLUSIVE MODE`);
 
   await tx.execute(sql`
     WITH moved AS (
       DELETE FROM learner_words WHERE word_id = ${id}::uuid
-      RETURNING id, user_id, language, learned_at
+      RETURNING id, user_id, language, learned_at, stage, due_on, recalled_on
     )
-    INSERT INTO learner_words (id, user_id, language, word_id, text, learned_at)
-    SELECT id, user_id, language, ${mergeInto}::uuid, ${text}, learned_at FROM moved
+    INSERT INTO learner_words (id, user_id, language, word_id, text, learned_at, stage, due_on, recalled_on)
+    SELECT id, user_id, language, ${mergeInto}::uuid, ${text}, learned_at, stage, due_on, recalled_on FROM moved
     ORDER BY user_id
     ON CONFLICT (user_id, word_id) DO UPDATE
-    SET learned_at = LEAST(learner_words.learned_at, EXCLUDED.learned_at), text = EXCLUDED.text
+    SET learned_at = LEAST(learner_words.learned_at, EXCLUDED.learned_at), text = EXCLUDED.text,
+      stage = CASE WHEN ${isFresher} THEN EXCLUDED.stage ELSE learner_words.stage END,
+      due_on = CASE WHEN ${isFresher} THEN EXCLUDED.due_on ELSE learner_words.due_on END,
+      recalled_on = CASE WHEN ${isFresher} THEN EXCLUDED.recalled_on ELSE learner_words.recalled_on END
   `);
 
   await tx.execute(sql`

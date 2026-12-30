@@ -2,19 +2,30 @@ import { normalizeString } from "@zoonk/utils/string";
 import { findPlaceholderText } from "@zoonk/utils/text-flaws";
 import { toPlainLine } from "@zoonk/utils/text-repairs";
 import { uniqueBy } from "@zoonk/utils/unique-by";
-import { type z } from "zod";
 import { LESSON_SIZE, getMaxLessonMinutes } from "../../lesson-spec/lesson-spec-rules";
 import { type CourseLevel } from "./course-levels";
-import { type chapterSchema } from "./course-outline-schema";
+import { type RawOutlineChapter } from "./course-outline-schema";
 import { type OutlineAreaSkill, splitMixedAreaChapters } from "./outline-areas";
 
 const MAX_CHAPTER_TOOLS = 4;
 
-type OutlineChapter = z.infer<typeof chapterSchema>;
-type OutlineLesson = OutlineChapter["lessons"][number];
+type RawLesson = RawOutlineChapter["lessons"][number];
+
+type OutlineLesson = RawLesson & {
+  /**
+   * Where learners read signs of a script that's new to them, once the chapter's words are taught.
+   */
+  reading?: true;
+  scene?: true;
+};
+
+type OutlineChapter = Omit<RawOutlineChapter, "lessons" | "reading" | "scene"> & {
+  lessons: OutlineLesson[];
+};
+
 type OutlineTool = OutlineChapter["tools"][number];
 
-export type RawCourseOutline = { chapters: OutlineChapter[] };
+export type RawCourseOutline = { chapters: RawOutlineChapter[] };
 
 export type CourseOutline = { chapters: OutlineChapter[]; uncoveredSkillKeys: string[] };
 
@@ -46,13 +57,7 @@ function cleanTools(tools: readonly OutlineTool[]): OutlineTool[] {
     .slice(0, MAX_CHAPTER_TOOLS);
 }
 
-function normalizeLesson({
-  lesson,
-  level,
-}: {
-  lesson: OutlineLesson;
-  level: CourseLevel;
-}): OutlineLesson {
+function normalizeLesson({ lesson, level }: { lesson: RawLesson; level: CourseLevel }): RawLesson {
   const skills = cleanList(lesson.skills);
   const maxMinutes = getMaxLessonMinutes({ level, skillCount: skills.length });
 
@@ -68,22 +73,85 @@ function normalizeLesson({
   };
 }
 
-/** Required skills no chapter teaches are reported instead of silently lost. */
+const SCENE_MINUTES = 4;
+
+function toClosingLesson({
+  estimatedMinutes,
+  lesson: { canDo, description, title },
+}: {
+  estimatedMinutes: number;
+  lesson: NonNullable<RawOutlineChapter["reading"]>;
+}): OutlineLesson {
+  return {
+    canDo: cleanText(canDo),
+    description: cleanText(description),
+    estimatedMinutes,
+    skills: [],
+    title: cleanText(title),
+  };
+}
+
+/**
+ * What a language chapter ends with: a reading lesson while the script still has signs to teach,
+ * then its whole scene. Which chapters teach reading is the script's to say, not the model's: one
+ * it left without goes by the chapter's own words until its lesson is written.
+ */
+function listClosingLessons({
+  chapters,
+  index,
+  readingChapters,
+}: {
+  chapters: readonly RawOutlineChapter[];
+  index: number;
+  readingChapters: number;
+}): OutlineLesson[] {
+  const chapter = chapters[index];
+
+  const reading = chapter?.reading?.title
+    ? chapter.reading
+    : { canDo: "", description: chapter?.description ?? "", title: chapter?.title ?? "" };
+
+  return [
+    ...(index < readingChapters
+      ? [
+          {
+            ...toClosingLesson({ estimatedMinutes: LESSON_SIZE.minMinutes, lesson: reading }),
+            reading: true as const,
+          },
+        ]
+      : []),
+    ...(chapter?.scene
+      ? [
+          {
+            ...toClosingLesson({ estimatedMinutes: SCENE_MINUTES, lesson: chapter.scene }),
+            scene: true as const,
+          },
+        ]
+      : []),
+  ].filter((lesson) => lesson.title);
+}
+
+/**
+ * Required skills no chapter teaches are reported instead of silently lost. The first
+ * `readingChapters` chapters have a reading lesson.
+ */
 export function normalizeCourseOutline({
   level,
   raw,
+  readingChapters = 0,
   requiredSkillKeys,
   skillAreas = [],
 }: {
   level: CourseLevel;
   raw: RawCourseOutline;
+  readingChapters?: number;
   requiredSkillKeys: readonly string[];
   skillAreas?: readonly OutlineAreaSkill[];
 }): CourseOutline {
   const required = new Set(requiredSkillKeys);
 
-  const cleaned = raw.chapters.flatMap((chapter) => {
-    const lessons = chapter.lessons
+  const cleaned = raw.chapters.flatMap((chapter, index) => {
+    const lessons: OutlineLesson[] = chapter.lessons
       .map((lesson) => normalizeLesson({ lesson, level }))
       .filter((lesson) => lesson.title);
 
@@ -96,7 +164,10 @@ export function normalizeCourseOutline({
     return [
       {
         description: cleanText(chapter.description),
-        lessons,
+        lessons: [
+          ...lessons,
+          ...listClosingLessons({ chapters: raw.chapters, index, readingChapters }),
+        ],
         objectives: cleanList(chapter.objectives),
         skillKeys: [...new Set(chapter.skillKeys.map((key) => key.trim()))].filter((key) =>
           required.has(key),

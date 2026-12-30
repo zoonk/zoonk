@@ -712,6 +712,12 @@
     },
     "Everything’s in place" : {
       "comment" : "Once the learner has put every situation on the drawing it goes with, whatever they missed along the way."
+    },
+    "Show the sentence" : {
+      "comment" : "Accessibility label of the button beside a sentence the learner has to say from memory. It shows the hidden sentence."
+    },
+    "Write in %@" : {
+      "comment" : "Asks a language learner to write a line, in the same tone as “Write your answer”. The placeholder is the language they're learning."
     }
   },
   "version" : "1.0"

@@ -1,7 +1,6 @@
 "use client";
 
 import { useExtracted } from "next-intl";
-import { useState } from "react";
 import {
   QuestionActions,
   QuestionDontKnow,
@@ -16,12 +15,7 @@ import {
   DrillNote,
   DrillStartButton,
 } from "../../mistakes/drill/drill-intro";
-import {
-  type Drill,
-  type LessonHref,
-  isIdeaFirst,
-  offersNotSure,
-} from "../../mistakes/drill/drill-types";
+import { type LessonHref, isIdeaFirst, offersNotSure } from "../../mistakes/drill/drill-types";
 import { focusQuestion } from "../../questions/focus-question";
 import { ItemSetStimulus } from "../../questions/item-set-stimulus";
 import { useSpokenText } from "../../rich-text/use-spoken-text";
@@ -29,44 +23,16 @@ import {
   type StudyAnswerFeedback,
   type StudyBlockDetail,
   type StudyQuestion,
-  type StudyQuestionAnswer,
 } from "../session-types";
 import { type QuestionBlockPhase } from "./question-block-state";
 import { QuestionView, drawsOwnTitle, isNetScoredQuestion } from "./question-view";
 import { QuotedSource } from "./quoted-source";
+import { type useBlockDrill, type useDraftAnswer } from "./use-block-question-state";
 import { type useQuestionBlock } from "./use-question-block";
 
 const NOT_SURE = { dontKnow: true } as const;
 
 type Run = ReturnType<typeof useQuestionBlock>;
-
-type DrillStage = "idea" | "open";
-
-function getOpeningStage({ drill, first }: { drill: Drill | null; first: boolean }): DrillStage {
-  return first && isIdeaFirst(drill) ? "idea" : "open";
-}
-
-export function useBlockDrill({ detail, index }: { detail: StudyBlockDetail; index: number }) {
-  const question = detail.questions[index] ?? null;
-  const drill = question?.drill ?? null;
-  const first = drill !== null && detail.questions[index - 1]?.mistakeId !== question?.mistakeId;
-  const opening = { index, stage: getOpeningStage({ drill, first }) };
-  const [state, setState] = useState(opening);
-  const current = state.index === index ? state : opening;
-
-  if (state.index !== index) {
-    setState(opening);
-  }
-
-  return {
-    /** How many of the block's questions this drill brings back. */
-    count: detail.questions.filter((other) => other.mistakeId === question?.mistakeId).length,
-    drill,
-    first,
-    stage: current.stage,
-    start: () => setState({ ...current, stage: "open" }),
-  };
-}
 
 type BlockDrill = ReturnType<typeof useBlockDrill>;
 
@@ -133,18 +99,6 @@ function QuestionMaterial({
       <ItemSetStimulus continued={continued} set={question.set} />
     </TaskAsideContent>
   );
-}
-
-export function useDraftAnswer(index: number) {
-  const [draft, setDraft] = useState<{ answer: StudyQuestionAnswer | null; index: number }>({
-    answer: null,
-    index,
-  });
-
-  return {
-    answer: draft.index === index ? draft.answer : null,
-    set: (answer: StudyQuestionAnswer | null) => setDraft({ answer, index }),
-  };
 }
 
 type DraftAnswer = ReturnType<typeof useDraftAnswer>;

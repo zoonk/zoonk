@@ -139,6 +139,18 @@ sealed interface PlanOp {
         val skillIds: List<String>,
     ) : PlanOp
 
+    /**
+     * Chapters of a language course moved to `next`, `later` or `out`; what moves is in the change's effect. [easier] ones come
+     * back from before where the learner started.
+     */
+    data class MoveChapters(
+        val to: List<String>,
+        val easier: Boolean = false,
+    ) : PlanOp
+
+    /** An easier round over what the learner already met, before anything new. */
+    data object EasyRound : PlanOp
+
     data object Unknown : PlanOp
 
     companion object
@@ -261,6 +273,14 @@ fun PlanOp.Companion.of(json: JsonObject): PlanOp =
             PlanOp.Extras(json.strings("skillIds"))
         }
 
+        "moveChapters" -> {
+            PlanOp.MoveChapters(json.objects("moves").mapNotNull { it.string("to") }, easier = json.boolean("easier"))
+        }
+
+        "addEasyRound" -> {
+            PlanOp.EasyRound
+        }
+
         else -> {
             PlanOp.Unknown
         }
@@ -355,7 +375,8 @@ fun PlanOp.toOperation(): PathPlanOperation? =
 
         is PlanOp.AddSkills, PlanOp.FollowNotice, is PlanOp.NoticeDate, is PlanOp.ExamChoice,
         is PlanOp.Audience, is PlanOp.SkipAreas, is PlanOp.ReduceAreas, is PlanOp.AddMockTurns, is PlanOp.RemoveMockTurns,
-        is PlanOp.DifficultyBias, is PlanOp.AreaStart, is PlanOp.Extras, PlanOp.Unknown,
+        is PlanOp.DifficultyBias, is PlanOp.AreaStart, is PlanOp.Extras,
+        is PlanOp.MoveChapters, PlanOp.EasyRound, PlanOp.Unknown,
         -> {
             null
         }

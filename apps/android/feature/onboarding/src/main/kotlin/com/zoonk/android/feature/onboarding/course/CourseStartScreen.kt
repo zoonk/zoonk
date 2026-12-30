@@ -81,6 +81,7 @@ import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.theme.withTabularFigures
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.CourseChapter
+import com.zoonk.api.models.CourseResource
 import com.zoonk.api.models.InstrumentChoice
 import com.zoonk.api.models.LearnerSummaryGoal
 import kotlinx.coroutines.launch
@@ -271,6 +272,7 @@ private fun CourseStartForm(
                     onChange = vm::pick,
                     readOnly = vm.isStarting,
                     instrument = course.instrument,
+                    isLanguage = course.format == CourseResource.Format.LANGUAGE,
                 )
             }
         }

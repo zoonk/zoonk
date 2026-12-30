@@ -1789,12 +1789,12 @@ msgctxt "npIkqE"
 msgid "Start free, no account needed."
 msgstr "Inizia gratis, non serve un account."
 
-#: src/onboarding/course-start-screen.tsx
+#: src/onboarding/course-start-plan-preview.tsx
 msgctxt "8Dn3GJ"
 msgid "{chapters, plural, one {# chapter} other {# chapters}} · {lessons, plural, one {# lesson} other {# lessons}}"
 msgstr "{chapters, plural, one {# capitolo} other {# capitoli}} · {lessons, plural, one {# lezione} other {# lezioni}}"
 
-#: src/onboarding/course-start-screen.tsx
+#: src/onboarding/course-start-plan-preview.tsx
 msgctxt "Cr5XrH"
 msgid "{count, plural, one {and # more chapter} other {and # more chapters}}"
 msgstr "{count, plural, one {e # altro capitolo} other {e # altri capitoli}}"

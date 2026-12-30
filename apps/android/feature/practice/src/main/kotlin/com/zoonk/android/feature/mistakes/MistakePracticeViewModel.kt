@@ -459,6 +459,13 @@ class MistakePracticeViewModel(
         savePractice()
     }
 
+    /** Shows the line the learner was to come up with, which counts as help however they then answer it. */
+    fun showLine(stepId: String) =
+        mutableState.update { state ->
+            val lesson = state?.lesson?.takeIf { state.run.canAnswer } ?: return@update state
+            state.copy(lesson = lesson.copy(helped = (lesson.helped + stepId).distinct()))
+        }
+
     private fun savePractice() {
         val current = mutableState.value ?: return
         val task = current.read.tasks.getOrNull(current.run.index) as? MistakePracticeTask.Lesson ?: return
@@ -566,6 +573,7 @@ class MistakePracticeViewModel(
             spokenSent?.takeIf { it.first.contentEquals(recording.audio) }
                 ?: Triple(recording.audio, now() - shownAt, UUID.randomUUID()).also { spokenSent = it }
         if (!settleDisputesForSession()) return GradeOutcome.Obsolete
+        val spoken = task.step.content as? StepContent.SpokenAnswer
         val grade =
             store.speak(
                 key,
@@ -576,6 +584,7 @@ class MistakePracticeViewModel(
                 held.third,
                 current.answerIds,
                 held.second,
+                usedHelp = spoken?.fromMemory?.let { task.step.id in current.lesson?.helped.orEmpty() },
             )
         if (grade is MutationResult.Failed && grade.error == ApiError.NotFound) {
             refreshRound()
@@ -588,7 +597,6 @@ class MistakePracticeViewModel(
                     lessonFailed(recording = true)
                     GradeOutcome.Failed
                 } else {
-                    val spoken = task.step.content as? StepContent.SpokenAnswer
                     val result = spoken?.let { outcome.value.toStepResult(it.content.targetText).copy(isCorrect = feedback.isCorrect) }
                     lessonAnswered(task, feedback, result)
                     val dispute =

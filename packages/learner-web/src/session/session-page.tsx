@@ -37,13 +37,14 @@ import {
   readSessionStopParam,
   readStopWaitParam,
 } from "../lib/session/session-stop-param";
+import { LazySessionNext } from "./lazy-session-parts";
 import {
   getAskedRunId,
   getNextStopLesson,
   getNotWritten,
   readAskedLesson,
 } from "./next-stop-lesson";
-import { SessionBlockClient, SessionNextClient } from "./session-client";
+import { SessionBlockClient } from "./session-client";
 import { SESSION_EXIT_HREF } from "./session-exit";
 import { SessionSkeleton } from "./session-skeleton";
 
@@ -159,7 +160,7 @@ async function NextView({
   return (
     <SessionMain>
       <ReadyLessons firstPage={readyLessons} origin={{ goalId }}>
-        <SessionNextClient
+        <LazySessionNext
           {...facts}
           {...(wait && { generationId: typeof generation === "string" ? generation : null })}
           buddy={buddy}
@@ -251,7 +252,7 @@ async function SessionContent({ searchParams }: Pick<Props, "searchParams">) {
   if (!next || (next.status !== "study" && !getUpNext(next))) {
     return storyId ? (
       <SessionMain>
-        <SessionNextClient buddy={await getLearnerBuddy()} goalId={goalId} storyId={storyId} />
+        <LazySessionNext buddy={await getLearnerBuddy()} goalId={goalId} storyId={storyId} />
       </SessionMain>
     ) : (
       leaveToToday()

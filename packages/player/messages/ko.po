@@ -1927,21 +1927,6 @@ msgctxt "1UJq-y"
 msgid "{year} CE"
 msgstr "서기 {year}년"
 
-#: src/components/alphabet-step.tsx
-msgctxt "V08Uj0"
-msgid "In Latin letters"
-msgstr "로마자 표기"
-
-#: src/components/alphabet-step.tsx
-msgctxt "hd_Nz8"
-msgid "Hiragana"
-msgstr "히라가나"
-
-#: src/components/alphabet-step.tsx
-msgctxt "74gN_v"
-msgid "Katakana"
-msgstr "가타카나"
-
 #. [alphabet-step] A lesson step that teaches one letter of an alphabet.
 #: src/components/alphabet-step.tsx
 msgctxt "alphabetStep"
@@ -2330,6 +2315,11 @@ msgctxt "7-wGfI"
 msgid "We couldn’t explain it right now. Try again in a moment."
 msgstr "지금은 설명해 드릴 수 없어요. 잠시 후 다시 시도해 보세요."
 
+#: src/lesson/feedback/heard-transcript.tsx
+msgctxt "Jj2ROA"
+msgid "What we heard"
+msgstr "이렇게 들렸어요"
+
 #: src/lesson/feedback/lesson-key-points.tsx
 msgctxt "YO_0e_"
 msgid "{met} of {total, plural, =0 {# key points} one {# key point} other {# key points}}"
@@ -2339,11 +2329,6 @@ msgstr "{met}개 포함 · {total, plural, =0 {총 #개의 핵심 내용} other 
 msgctxt "D2EMZM"
 msgid "How to say {word}"
 msgstr "{word} 발음하는 법"
-
-#: src/lesson/feedback/lesson-spoken-words.tsx
-msgctxt "Jj2ROA"
-msgid "What we heard"
-msgstr "이렇게 들렸어요"
 
 #. Under “Not checked this time”: we corrected this lesson question while the learner was in the lesson, so their answer isn't graded either way.
 #: src/lesson/feedback/lesson-verdict.tsx
@@ -2425,25 +2410,6 @@ msgstr "다시 보내기"
 msgctxt "6LqE-z"
 msgid "Change your answer, then check it again."
 msgstr "답을 바꾼 다음 다시 확인해 보세요."
-
-#: src/lesson/lesson-aside.tsx
-#: src/lesson/steps/worked-example-content.tsx
-msgctxt "huCHmk"
-msgid "Steps"
-msgstr "풀이 과정"
-
-#: src/lesson/lesson-aside.tsx
-#: src/lesson/steps/worked-example-content.tsx
-msgctxt "ZpQ6us"
-msgid "Result"
-msgstr "결과"
-
-#. Heading of the panel that recaps the lesson, not a button.
-#: src/lesson/lesson-aside.tsx
-#: src/questions/tutor-dock.tsx
-msgctxt "C9sbYe"
-msgid "From the lesson"
-msgstr "레슨 내용"
 
 #: src/lesson/lesson-aside.tsx
 msgctxt "aEhjYg"
@@ -2547,6 +2513,25 @@ msgctxt "ZHEKO0"
 msgid "Lesson content"
 msgstr "레슨 내용"
 
+#: src/lesson/lesson-recap.tsx
+#: src/lesson/steps/worked-example-content.tsx
+msgctxt "huCHmk"
+msgid "Steps"
+msgstr "풀이 과정"
+
+#: src/lesson/lesson-recap.tsx
+#: src/lesson/steps/worked-example-content.tsx
+msgctxt "ZpQ6us"
+msgid "Result"
+msgstr "결과"
+
+#. Heading of the panel that recaps the lesson, not a button.
+#: src/lesson/lesson-recap.tsx
+#: src/questions/tutor-dock.tsx
+msgctxt "C9sbYe"
+msgid "From the lesson"
+msgstr "레슨 내용"
+
 #: src/lesson/lesson-screen-menu.tsx
 msgctxt "_fpJc0"
 msgid "Made with AI. It may contain mistakes."
@@ -2594,6 +2579,12 @@ msgctxt "cSoCkw"
 msgid "Just a guess, it doesn’t count"
 msgstr "예상일 뿐, 점수에는 반영되지 않아요"
 
+#. Asks a language learner to write a line, in the same tone as “Write your answer”. {language} is the language they're learning.
+#: src/lesson/steps/lesson-answer-field.tsx
+msgctxt "Tnl8zd"
+msgid "Write in {language}"
+msgstr "{language}로 써 주세요"
+
 #: src/lesson/steps/lesson-answer-field.tsx
 msgctxt "YAXwBl"
 msgid "Write your answer"
@@ -2620,6 +2611,12 @@ msgstr "이제 말할 수 있어요"
 msgctxt "2Ti7Hb"
 msgid "This device can’t record your voice."
 msgstr "이 기기에서는 음성을 녹음할 수 없어요."
+
+#. Button beside a sentence the learner has to say from memory. It shows the hidden sentence.
+#: src/lesson/steps/spoken-line.tsx
+msgctxt "kPYFKc"
+msgid "Show the sentence"
+msgstr "문장 보기"
 
 #: src/lesson/steps/summary-step.tsx
 msgctxt "RrCui3"

@@ -18,7 +18,7 @@
     "./api/placement-answer-route": "./src/api/placement-answer-route.ts",
     "./api/pronunciation-answer-route": "./src/api/pronunciation-answer-route.ts",
     "./api/release-route": "./src/api/release-route.ts",
-    "./api/say-it-answer-route": "./src/api/say-it-answer-route.ts",
+    "./api/screen-answer-route": "./src/api/screen-answer-route.ts",
     "./api/step-check-route": "./src/api/step-check-route.ts",
     "./api/study-answer-route": "./src/api/study-answer-route.ts",
     "./api/visitor-summary-route": "./src/api/visitor-summary-route.ts",

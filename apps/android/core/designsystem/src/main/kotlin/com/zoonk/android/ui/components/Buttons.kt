@@ -408,12 +408,15 @@ private fun ButtonSize.sidePadding(icon: Boolean): Dp =
     }
 
 /**
- * Material's icon button centers its 24dp glyph in a 48dp box. At the end or start of a row or a bar, the box gives
+ * Material's icon button centers its [glyph] in a 48dp box. At the end or start of a row or a bar, the box gives
  * up that blank room on [edge]'s side, so the glyph, which a learner sees, sits on the edge.
  */
-fun Modifier.iconButtonEdge(edge: ButtonEdge): Modifier =
+fun Modifier.iconButtonEdge(
+    edge: ButtonEdge,
+    glyph: Dp = 24.dp,
+): Modifier =
     layout { measurable, constraints ->
-        val pull = ICON_BUTTON_BLANK.roundToPx()
+        val pull = ((48.dp - glyph) / 2).roundToPx()
         val placeable = measurable.measure(constraints)
         layout(placeable.width - pull, placeable.height) { placeable.placeRelative(if (edge == ButtonEdge.Start) -pull else 0, 0) }
     }

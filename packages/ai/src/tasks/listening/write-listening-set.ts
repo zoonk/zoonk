@@ -5,7 +5,7 @@ import { type Reasoning, type ServiceTier } from "../../provider-options";
 import { formatCast } from "../_utils/cast";
 import { draftAgainWhenFlawed } from "../_utils/draft-again";
 import {
-  appendStoredScriptRule,
+  appendTargetLanguageRules,
   fillPromptLanguages,
   getPromptLanguageName,
 } from "../_utils/prompt-language";
@@ -145,7 +145,7 @@ function buildSystemPrompt({
 
   return fillPromptLanguages({
     learnerLanguage: params.language,
-    template: appendStoredScriptRule({ targetLanguage: params.scriptLanguage, template }),
+    template: appendTargetLanguageRules({ targetLanguage: params.scriptLanguage, template }),
   }).replaceAll("{{TARGET_LANGUAGE}}", getScriptLanguageName(params.scriptLanguage));
 }
 

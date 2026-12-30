@@ -244,8 +244,8 @@ const CYRILLIC = {
   script: "cirílico",
 } as const;
 
-/** Pass core's `getAlphabetIdentityKey` for the script; concurrent calls get one lesson. */
-export async function alphabetLessonFixture({ identityKey }: { identityKey: string }) {
+/** Pass core's `getReadingLessonKey` for the script; concurrent calls get one lesson. */
+export async function readingLessonFixture({ identityKey }: { identityKey: string }) {
   const { letters, script } = CYRILLIC;
   const title = `Seu primeiro ${script}`;
 

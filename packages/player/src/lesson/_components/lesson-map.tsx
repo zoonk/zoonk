@@ -78,7 +78,7 @@ function IdeaContent({ idea, number }: { idea: MapIdea; number: number }) {
           </span>
           {idea.label && (
             <span className="text-foreground text-sm leading-tight font-semibold tracking-tight text-balance wrap-break-word">
-              {idea.label}
+              {keepSpacedMarks(idea.label)}
             </span>
           )}
         </span>

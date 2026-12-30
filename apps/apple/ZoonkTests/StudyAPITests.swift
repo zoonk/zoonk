@@ -106,6 +106,46 @@ final class StudyAPITests: XCTestCase {
       ["640", "640", nil, nil])
   }
 
+  /// Without its run, an opener's take would count in the lesson it came from; without its block, a
+  /// Review's would count in none.
+  func testATakeNamesTheRunItOpensOrTheBlockItAnswersAndWhetherItsLineWasShown() async throws {
+    let transport = StudyRecordingTransport()
+    let api = VoiceAPI(clients: .test(transport))
+    let take = VoiceRecording(audio: Data([1]), durationMs: 800)
+    _ = try? await api.answerSpokenStep(
+      stepId: "step", studySessionId: "session", recording: take, token: "token",
+      openedRunId: "run", usedHelp: true)
+    _ = try? await api.answerSpokenStep(
+      stepId: "step", studySessionId: "session", recording: take, token: "token",
+      usedHelp: false, blockId: "block")
+
+    let fields = ["runId", "blockId", "mistakeId", "studySessionId", "attemptId", "usedHelp"]
+    XCTAssertEqual(
+      transport.sent.value.map { sent in fields.map { Self.formValue($0, in: sent.body) } },
+      [
+        ["run", nil, nil, "session", take.attemptId, "true"],
+        [nil, "block", nil, "session", take.attemptId, "false"],
+      ])
+  }
+
+  func testABlocksLessonScreenSendsItsAnswerForItsQuestion() async throws {
+    let transport = StudyRecordingTransport()
+    let api = PracticeAPI(clients: .test(transport))
+
+    for usedHelp in [true, false] {
+      _ = try? await api.answerBlockScreen(
+        token: "token", sessionId: "session", blockId: "block", itemId: "item",
+        answer: .reading(arrangedWords: ["is", "the"]), durationMs: 900, usedHelp: usedHelp)
+    }
+
+    let sent = transport.sent.value.map(\.json)
+    XCTAssertEqual(sent.first?["itemId"] as? String, "item")
+    XCTAssertEqual(
+      sent.first?["answer"] as? NSDictionary,
+      ["kind": "reading", "arrangedWords": ["is", "the"]])
+    XCTAssertEqual(sent.map { $0["usedHelp"] as? Bool }, [true, nil])
+  }
+
   func testASpokenMistakeUsesTheSameSkillRoundAsItsRecapAndTypedAnswer() async throws {
     let transport = StudyRecordingTransport()
     let clients = APIClientFactory.test(transport)

@@ -3,6 +3,11 @@ import { isDeepStrictEqual } from "node:util";
 import { type LessonScopeContext } from "@zoonk/ai/tasks/lessons/lesson-question-context";
 import { db, jsonAt } from "@zoonk/db";
 import { type LearnerScope } from "../../learner/_utils/learner-scope";
+import {
+  type BuiltAnswer,
+  asksModel,
+  isBuiltAnswer,
+} from "../../lesson-player/_utils/grade-lesson-answer";
 import { loadVisitRuns } from "../../lesson-player/_utils/lesson-runs";
 import { practiceAnswers } from "../../lesson-player/_utils/practice-answers";
 import { needsPrivateCheck } from "../../lesson-player/_utils/private-check";
@@ -10,7 +15,7 @@ import { toStoredAnswer } from "../../lesson-player/_utils/stored-answer";
 import { type LessonStepAnswer, lessonStepAnswerSchema } from "../../lesson-player/contract";
 import { gradeStepAnswer } from "../../lesson-player/grade-step-answer";
 import { type PlayableLibraryStep } from "../../lesson-player/playable-lesson";
-import { NOT_MISTAKE_PRACTICE } from "../../mistakes/practice-answer";
+import { ANSWERED_IN_PLACE } from "../../mistakes/practice-answer";
 
 type SnapshotAnswer = NonNullable<LessonScopeContext["answer"]>;
 
@@ -24,25 +29,27 @@ async function findLatestAttempt({ mistakeId, stepId, userId }: RecordedPlace) {
       userId,
       ...(mistakeId
         ? { RAW: (row) => jsonAt(row.answer, ["practiceMistakeId"]).eq(mistakeId) }
-        : { ...NOT_MISTAKE_PRACTICE, stepId }),
+        : { RAW: (row) => jsonAt(row.answer, ["practiceMistakeId"]).isNull(), stepId }),
     },
   });
 }
 
-/** Whether the grader that reads the cue accepted this reply, which code alone can't tell. */
-async function isAcceptedReply({
+/**
+ * The verdict a line built from tiles got, which code alone can't tell for one no listed answer
+ * matches. Undefined when no attempt saved it.
+ */
+async function findBuiltVerdict({
   answer,
   ...place
-}: RecordedPlace & { answer: Extract<LessonStepAnswer, { kind: "reply" }> }): Promise<boolean> {
+}: RecordedPlace & { answer: BuiltAnswer }): Promise<boolean | undefined> {
   const attempt = await findLatestAttempt(place);
   const saved = lessonStepAnswerSchema.safeParse(attempt?.answer);
 
-  return (
-    attempt?.isCorrect === true &&
-    saved.success &&
-    saved.data.kind === "reply" &&
+  return saved.success &&
+    saved.data.kind === answer.kind &&
     isDeepStrictEqual(saved.data.arrangedWords, answer.arrangedWords)
-  );
+    ? attempt?.isCorrect
+    : undefined;
 }
 
 /** Model-graded answers must use the recorded verdict the learner actually saw. */
@@ -107,7 +114,7 @@ export async function findPrivateCheck({
     .findFirst({
       columns: { answer: true, isCorrect: true },
       orderBy: { answeredAt: "desc" },
-      where: { ...NOT_MISTAKE_PRACTICE, answeredAt: { gte: since }, stepId, userId },
+      where: { ...ANSWERED_IN_PLACE, answeredAt: { gte: since }, stepId, userId },
     })
     .then((row) => row ?? null);
 }
@@ -181,13 +188,19 @@ export async function getAnswerContext({
     return null;
   }
 
+  const verdict =
+    graded.isCorrect || !isBuiltAnswer(stored)
+      ? graded.isCorrect
+      : await findBuiltVerdict({ answer: stored, mistakeId, stepId: step.id, userId });
+
+  const isUnchecked =
+    verdict === undefined &&
+    asksModel({ answer: stored, lesson: { language, targetLanguage }, step });
+
   return {
     correctAnswer: graded.correctAnswer,
     feedback: graded.feedback,
-    isCorrect:
-      graded.isCorrect ||
-      (stored.kind === "reply" &&
-        (await isAcceptedReply({ answer: stored, mistakeId, stepId: step.id, userId }))),
+    isCorrect: isUnchecked ? null : (verdict ?? false),
     selectedAnswer: graded.answerText,
   };
 }

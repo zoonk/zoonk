@@ -38,6 +38,14 @@ class QuestionRunTest {
     }
 
     @Test
+    fun aRunOpenedAgainGoesPastWhatWasAnsweredBefore() {
+        val questions = listOf(question("1"), question("2", AnsweredMark(true)), question("3"))
+        val next = QuestionRun.begin(questions).next(questions)
+        assertEquals(2, next.index)
+        assertEquals(RunPhase.Finishing, next.next(questions).phase)
+    }
+
+    @Test
     fun aMistakesIdeasComeFirstOnlyOnItsFirstQuestion() {
         val reteach = Drill(Drill.Kind.Reteach, Drill.Lesson("l", "Cells", listOf("ATP")))
         val questions = listOf(question("1", drill = reteach, mistakeId = "m"), question("2", drill = reteach, mistakeId = "m"))

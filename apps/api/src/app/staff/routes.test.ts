@@ -6,6 +6,7 @@ import { cliTokenFixture } from "../../../../../packages/auth/src/_test-utils/cl
 import { signInStaff, staffRequest } from "./_test-utils/requests";
 import { sendStaffAuthorization } from "./_test-utils/staff-authorization";
 import { POST as repairExamReading } from "./exam-reading-repair/route";
+import { POST as repairLanguageCourses } from "./language-course-repair/route";
 import { POST as repairLanguagePlanSizes } from "./language-plan-size-repair/route";
 import { POST as seedMindMapExamples } from "./mind-map-examples/route";
 import { GET as getModels } from "./models/route";
@@ -41,6 +42,11 @@ const routes = [
         }),
       ),
     path: "/staff/exam-reading-repair",
+  },
+  {
+    call: () =>
+      repairLanguageCourses(staffRequest({ body: {}, path: "/staff/language-course-repair" })),
+    path: "/staff/language-course-repair",
   },
   {
     // After the last possible id, so the page reads no plan.

@@ -31,6 +31,7 @@ const OPERATION_MESSAGES = {
   tooCloseToExam: "That day is too close to the exam for a mock exam",
   tooManyMocks: "This plan already has as many mock exams waiting as it can hold",
   unknownArea: "That area isn't in this plan",
+  unknownChapter: "That chapter isn't in this plan",
   unknownOption: "That option isn't one of the exam's choices",
 } as const satisfies Record<PlanChangeRefusal, string>;
 

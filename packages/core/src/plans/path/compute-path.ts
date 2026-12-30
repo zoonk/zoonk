@@ -2,7 +2,7 @@ import "server-only";
 import { type PathContext } from "../_utils/plan-context";
 import { hashKeyed } from "../_utils/plan-inputs-key";
 import { LEARN_KINDS } from "../path/plan-item-rules";
-import { type PlanState } from "../path/plan-state";
+import { type ChapterMove, type PlanState } from "../path/plan-state";
 import { type BuiltPath, buildPath, readPathItem } from "./build-path";
 import { loadPathInputs } from "./load-path-inputs";
 
@@ -10,12 +10,19 @@ export function hasSavedPath(inputsKey: string | null): boolean {
   return inputsKey?.startsWith("stages:") ?? false;
 }
 
-type EffectItem = Pick<BuiltPath["items"][number], "key" | "lessonId" | "lessons" | "skillId">;
+type EffectItem = Pick<
+  BuiltPath["items"][number],
+  "key" | "lessonId" | "lessons" | "skillId" | "status"
+>;
 
-/** A topic not outlined yet counts once, however many slices the path cuts it into. */
+/**
+ * A topic not outlined yet counts once, however many slices the path cuts it into. A lesson left
+ * out isn't in the plan, though its row stays to be added back.
+ */
 function sizeLessons(items: readonly EffectItem[]) {
-  const groups = Map.groupBy(items, (item) =>
-    item.lessonId ? item.key : (item.skillId ?? item.key),
+  const groups = Map.groupBy(
+    items.filter((item) => item.status !== "skipped"),
+    (item) => (item.lessonId ? item.key : (item.skillId ?? item.key)),
   );
 
   return new Map(
@@ -101,20 +108,30 @@ export function pathInputsKey({
 
 export async function computePath({
   context,
+  moving,
   now = new Date(),
   preview,
   relearnSkillIds,
-  state = context.state,
+  state: asked = context.state,
 }: {
   context: PathContext;
+  moving?: readonly ChapterMove[];
   now?: Date;
   /** A change's preview, which counts the quick lessons its save creates before they exist. */
   preview?: boolean;
   relearnSkillIds?: ReadonlySet<string>;
   state?: PlanState;
 }) {
+  // One added back waits for the chapter underway, so a lesson open in it isn't interrupted.
+  const interrupts = moving?.some((move) => !move.afterCurrent);
+
+  const state = interrupts
+    ? { ...asked, settings: { ...asked.settings, chaptersMovedAt: now.toISOString() } }
+    : asked;
+
   const loaded = await loadPathInputs({
     context,
+    moving,
     now,
     quickLessonStandIns: preview,
     relearnSkillIds,
@@ -131,7 +148,7 @@ export async function computePath({
     examSubjects: loaded.examSubjects,
     inputsKey: pathInputsKey({ goal: context.goal, items: built.items, state: saved }),
     reopenedItemIds: loaded.reopenedItemIds,
-    startedItemIds: loaded.startedItemIds,
+    startedItems: loaded.startedItems,
     state: saved,
   };
 }

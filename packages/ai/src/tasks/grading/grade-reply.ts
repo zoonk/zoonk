@@ -13,17 +13,19 @@ import instructions from "./grade-reply.prompt.md";
 const EVALUATION_MODEL = "google/gemini-decision-2";
 
 /** Above every wrong reply in the eval, and below most right ones. */
-const RIGHT_AT = 0.3;
+const RIGHT_AT = 0.25;
 
 type ReplyLine = { speaker: "learner" | "partner"; text: string };
 
 export type GradeReplyInput = {
   learnerLanguage: string;
+  /** The language the tiles are in. */
   targetLanguage: string;
-  /** Who the learner talks to, as the conversation names them. */
-  partner: string;
+  /** Who the learner talks to, as the conversation names them. A line on its own has neither. */
+  partner?: string;
   /** Every line the learner saw, through the partner's latest. */
-  conversation: readonly ReplyLine[];
+  conversation?: readonly ReplyLine[];
+  /** What to say: a conversation's cue, or a line's meaning. */
   cue: string;
   /** The lesson's model reply: without it, wrong replies passed. */
   exampleReply: string;
@@ -32,20 +34,23 @@ export type GradeReplyInput = {
 };
 
 function toInput(input: GradeReplyInput): Record<string, string> {
-  // oxlint-disable-next-line eslint/sort-keys -- The model reads who and where before the reply it judges.
+  // The model reads who and where before the reply it judges.
   return {
     LEARNER_LANGUAGE: getPromptLanguageName({ language: input.learnerLanguage }),
     PRACTICED_LANGUAGE: getPromptLanguageName({
       language: input.targetLanguage,
       userLanguage: input.learnerLanguage,
     }),
-    PARTNER: input.partner,
-    CONVERSATION: input.conversation
-      .map((line) => `${line.speaker === "partner" ? "PARTNER" : "LEARNER"}: ${line.text}`)
-      .join("\n"),
+    ...(input.partner && { PARTNER: input.partner }),
+    ...(input.conversation && {
+      CONVERSATION: input.conversation
+        .map((line) => `${line.speaker === "partner" ? "PARTNER" : "LEARNER"}: ${line.text}`)
+        .join("\n"),
+    }),
     CUE: input.cue,
     EXAMPLE_REPLY: input.exampleReply,
-    REPLY: input.reply,
+    // A tile keeps the capital its own line opens with, and inside another order it read as a mistake.
+    REPLY: input.reply.toLocaleLowerCase(input.targetLanguage),
   };
 }
 
@@ -66,8 +71,8 @@ export const gradeReplyClassifier = {
 type ReplyGrade = EvaluationRunDetails & { isCorrect: boolean; probability: number };
 
 /**
- * Whether a reply no listed answer matches is still right where the learner sent it. Throws when
- * the model doesn't answer, so the caller leaves the reply unchecked.
+ * Whether a line built from tiles that no listed answer matches is still right. Throws when the
+ * model doesn't answer, so the caller leaves it unchecked.
  */
 export async function gradeReply({
   analytics,

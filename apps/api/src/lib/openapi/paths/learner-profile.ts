@@ -60,7 +60,7 @@ export const learnerProfilePaths = {
   "/me/reading-scripts/{language}": {
     put: {
       description:
-        "The script the learner reads a language in, one of its `scriptChoices`. Every text of the language they receive afterwards, in lessons, goals, Today, reviews and calls, is written in it, and answers are accepted in either script. Reading Latin, a learner isn't offered the Cyrillic alphabet lesson, and the day's alphabet lesson leaves Today without counting as skipped; reading Cyrillic offers it again unless it was finished or skipped. Sending the saved script again changes nothing.",
+        "The script the learner reads a language in, one of its `scriptChoices`. Every text of the language they receive afterwards, in lessons, goals, Today, reviews and calls, is written in it, and answers are accepted in either script. Reading Latin, a learner's plan has no lessons on reading Cyrillic; reading Cyrillic brings back the ones they haven't done, unless they said they read it. Sending the saved script again changes nothing.",
       operationId: "setCurrentUserReadingScript",
       requestBody: jsonBody(readingScriptInputSchema),
       requestParams: { path: readingScriptPathParamsSchema },

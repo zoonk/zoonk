@@ -5,6 +5,7 @@ import { listOwed } from "../_test-utils/follow-ups";
 import { mockSession } from "../_test-utils/mock-session";
 import { planLibraryFixture, unplannedGoalFixture } from "./_test-utils/plan-library";
 import { seenQuote } from "./_test-utils/seen-quote";
+import { findPlanFirstLessonId } from "./_utils/plan-first-lesson";
 import * as replan from "./_utils/replan";
 import { changeGoalPath } from "./change-goal-plan";
 import { createGoalPath } from "./create-goal-plan";
@@ -66,8 +67,11 @@ function dieAfterCommit() {
 }
 
 async function expectOwedLessons({ goalId, userId }: { goalId: string; userId: string }) {
+  const lessonId = await findPlanFirstLessonId({ goalId });
+
   await expect(listOwed(userId)).resolves.toStrictEqual([
     { input: { goalId, lessonsAskedAt: NOW.getTime() }, key: goalId, kind: "prepareGoalLessons" },
+    { input: { lessonId }, key: lessonId, kind: "writeLesson" },
   ]);
 
   await expect(

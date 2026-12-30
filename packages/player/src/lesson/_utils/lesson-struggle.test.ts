@@ -17,7 +17,7 @@ function withSkill(step: PlayableLibraryStep, skillId: string): PlayableLibraryS
 function play(steps: PlayableLibraryStep[], actions: LessonPlayerAction[]) {
   return actions.reduce(
     (state, action) => lessonPlayerReducer(state, action),
-    createInitialState({ hasMap: false, id: "lesson", steps }),
+    createInitialState({ hasMap: false, id: "lesson", steps, targetLanguage: null }),
   );
 }
 

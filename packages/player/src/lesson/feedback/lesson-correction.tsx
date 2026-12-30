@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { diffAnswer, placeCorrections } from "../_utils/answer-diff";
 import { isDrawnBoard } from "../_utils/drawn-steps";
 import { LESSON_CONTENT_ID } from "../_utils/lesson-focus";
+import { isLanguageStep } from "../_utils/lesson-steps";
 import { type LessonStepResult, type PlayableLibraryStep } from "../lesson-player-types";
 import { type ShownVerdict } from "./lesson-verdict";
 
@@ -132,8 +133,8 @@ function getBarFeedback(shown: ShownVerdict) {
     return result.answerText === null ? result.feedback : null;
   }
 
-  // The lesson's reason explains its own reply; beside another right one it reads in Explain.
-  if (step.kind === "reply" && result.isCorrect && result.correctAnswer) {
+  // The note says what the learner just showed they know, or argues with another right line.
+  if (result.isCorrect && (isLanguageStep(step) || step.kind === "spokenAnswer")) {
     return null;
   }
 
@@ -149,6 +150,8 @@ export function useVisibleCorrection({ result, step }: ShownVerdict) {
     result.correctAnswer &&
     (step.kind === "check" ||
       step.kind === "hook" ||
+      step.kind === "multipleChoice" ||
+      step.kind === "translation" ||
       (step.kind === "activity" && step.content.check.kind === "choice"));
 
   useEffect(() => {
@@ -169,7 +172,8 @@ export function useVisibleCorrection({ result, step }: ShownVerdict) {
       !content ||
       !bar ||
       !row ||
-      option?.textContent?.replaceAll("\u00A0", " ") !== result.correctAnswer
+      option?.textContent?.replaceAll("\u00A0", " ").replaceAll("\u2060", "") !==
+        result.correctAnswer
     ) {
       return;
     }

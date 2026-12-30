@@ -97,6 +97,7 @@ struct TutorPlanChangeCard: View {
               change.status == .replaced ? Color.mutedForeground : Color(.foreground)
             )
             .typeStyle(.body.weight(.semibold))
+            .fixedSize(horizontal: false, vertical: true)
             .accessibilityValue(Text(statusLine ?? ""))
             .accessibilityFocused($isResultFocused)
 

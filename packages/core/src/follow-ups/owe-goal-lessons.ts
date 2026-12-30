@@ -34,7 +34,11 @@ export async function oweGoalLessons({
   });
 }
 
-/** For a write that moved where the plan starts, such as a placement; pass its transaction when it has one. */
+/**
+ * For a write that can move where the plan starts, such as a placement or a change the learner made:
+ * they open its first lesson next, so that one is written as fast as it can be. Pass the write's
+ * transaction when it has one.
+ */
 export async function owePlanStartLessons({
   db: client,
   goalId,

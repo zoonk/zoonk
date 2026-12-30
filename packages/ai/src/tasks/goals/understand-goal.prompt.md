@@ -79,8 +79,13 @@ Fields for each goal (when the text doesn't say, text and lists are empty, and a
 - With `MATERIAL`, `examName` only when `GOAL` names a public exam (an entrance exam, a certificate, a public-service exam). A school or class test on the material has no `examName`, `examDay` or `examTarget`, isn't `countryDependent`, and its date works like any deadline.
 {{/material}}
 - `nativeLanguage`: the code of the language the learner already speaks, only for `language` goals and only when they say it ("from Spanish" is `es`).
-- `level`: the level in the learner's own terms, when they give one ("A2", "beginner", "I studied it in college").
-- `ownLevel`: the same level as one of `none` (starting from nothing), `basic`, `intermediate` or `advanced`; null without a level.
+- `level`: the level in the learner's own terms, when they give one ("A2", "beginner", "I studied it in college"){{#wordsOnly}}, or for a language what they say they can or can't do with it ("I order food and ask the way", "I talk about my work"){{/wordsOnly}}.
+- `ownLevel`: the same level as one of `none` (starting from nothing), `basic`, `intermediate` or `advanced`; null without a level. A `language` goal also takes `conversational`, and what they say they can do decides it:
+  - `basic`: a few words or phrases, a few weeks of lessons, or lessons they forgot. No conversation yet.
+  - `conversational`: they get through a simple conversation, understand and answer simple things, or manage on a trip, or they say A2.
+  - `intermediate`: they talk about most everyday things, tell stories, give opinions or discuss topics such as the news or sports, even with many mistakes, or they say B1 or B2.
+  - `advanced`: they speak it well or fluently, or they say C1 or C2.
+  - Null when they only want to improve or speak better: that says nothing about what they can do.
 - `reason`: why, in a few words, when they say it: the audience they'll teach ("young people"), the competition they name ("programming olympiads") or another reason ("Moving to Toronto, Canada"). Never one that only repeats `purpose`, such as "Job interview" for an `interview` goal.
 {{#material}}
 - With `MATERIAL`, `reason` only when `GOAL` gives one. `GOAL` may be only a line the app wrote from the learner's choice ("Understand my material: chapter3.pdf"): never copy it into `reason` or `subject`, and read the names in it as file names, not facts about the learner.

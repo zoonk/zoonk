@@ -389,8 +389,11 @@ final class LessonPlayerStore {
     if !isAsked { screen = .loading }
 
     do {
+      forgetAnotherDaysWords()
       let revision = lessonResource.revision
-      if !refresh, identity != nil, case .ready(let cached) = lessonResource.value {
+      if !refresh, identity != nil, case .ready(let cached) = lessonResource.value,
+        cached.targetLanguage == nil || !lessonResource.isInvalidated
+      {
         showLesson(cached)
         if activated { beginStart() }
       }
@@ -448,6 +451,16 @@ final class LessonPlayerStore {
     }
   }
 
+  /// A language lesson opens with the words due back today, so a copy read ahead on another day is
+  /// read again, however recent.
+  private func forgetAnotherDaysWords() {
+    if case .ready(let cached) = lessonResource.value, cached.targetLanguage != nil,
+      let readOn = cached.readOn, readOn != choices.today()
+    {
+      lessonResource.invalidate()
+    }
+  }
+
   private func showLesson(_ lesson: PlayableLesson) {
     if screen != .playing { openedAt = .now }
     self.lesson = lesson
@@ -458,7 +471,9 @@ final class LessonPlayerStore {
     placings = [:]
     originalPractice = nil
     var state = LessonPlayerState(
-      lessonId: lesson.id, steps: playableSteps(of: lesson), hasMap: lesson.summary != nil)
+      lessonId: lesson.id, steps: playable(lesson.steps, of: lesson),
+      openers: firstAnswer == nil ? openers(of: lesson) : [],
+      hasMap: lesson.summary != nil, targetLanguage: lesson.targetLanguage)
     leaveOutDictation(&state)
     localPlace = nil
     heldOnDevice = session.account.map {
@@ -467,7 +482,9 @@ final class LessonPlayerStore {
         guestIds: lesson.guestIds)
     }
     let unsent = keptAnswers(lesson).map(\.runAnswer)
-    let known = lesson.resume.adding(held: unsent).filter { state.steps[$0.stepId] != nil }
+    let known = lesson.resume.adding(held: unsent, on: state.steps).filter {
+      state.steps[$0.stepId] != nil
+    }
     placeSaves = session.authenticatedSession.flatMap {
       LessonPlaceSaves(
         lessonId: lesson.id, identity: $0, cache: cache, api: api, defaults: defaults,
@@ -514,7 +531,7 @@ final class LessonPlayerStore {
   /// grades it as the learner saw it graded.
   private func stillCounts(_ answer: HeldAnswer, in lesson: PlayableLesson) -> Bool {
     guard answer.answeredAt.timeIntervalSinceNow > -7 * 86400,
-      let step = lesson.steps.first(where: { $0.id == answer.stepId })
+      let step = (lesson.steps + lesson.openers).first(where: { $0.id == answer.stepId })
     else { return false }
 
     if let grade = LessonGrading.grade(answer.answer, step: step) {
@@ -686,6 +703,11 @@ final class LessonPlayerStore {
     return state?.runId != nil && !Task.isCancelled
   }
 
+  /// The run a recording of this screen names: an opener's own lesson would take it for its own.
+  func openedRun(on stepId: String) -> String? {
+    state?.openerIds.contains(stepId) == true ? state?.runId : nil
+  }
+
   func ensureRunForAnswer() async -> Bool {
     let identity = identity
     guard await ensureRun() else { return false }
@@ -848,8 +870,13 @@ final class LessonPlayerStore {
   /// A screen this build can't play is passed with Continue and sent with the lesson's completion.
   var playable: (LessonStep) -> LessonStep = ActivityRendererRegistry.app.playable
 
-  private func playableSteps(of lesson: PlayableLesson) -> [LessonStep] {
-    lesson.steps.map { playable($0.drawable(on: drawing?.book, hasIcons: lesson.icons != nil)) }
+  private func playable(_ steps: [LessonStep], of lesson: PlayableLesson) -> [LessonStep] {
+    steps.map { playable($0.drawable(on: drawing?.book, hasIcons: lesson.icons != nil)) }
+  }
+
+  /// The lesson is whole without one this build can't play.
+  private func openers(of lesson: PlayableLesson) -> [LessonStep] {
+    playable(lesson.openers, of: lesson).filter { $0.kind != .unsupported }
   }
 
   /// The screen's own play on the drawing, kept while the lesson is open. One passed on an earlier
@@ -1333,7 +1360,7 @@ final class LessonPlayerStore {
   /// activity's held work goes too, so a checked one draws its answer in the new letters.
   private func showScript(of fresh: PlayableLesson) {
     lesson = fresh
-    state?.showWords(of: playableSteps(of: fresh))
+    state?.showWords(of: playable(fresh.steps + fresh.openers, of: fresh))
     works.removeAll()
   }
 
@@ -1493,7 +1520,9 @@ final class LessonPlayerStore {
         .onboardingProgressed(.firstAnswer(goalID: goalID, lessonID: lessonId), at: .now))
     }
 
-    if step.kind == .hook || (fromCatalog && firstAnswer == nil && state.position == 0) {
+    if step.kind == .hook
+      || (fromCatalog && firstAnswer == nil && step.id == state.lessonOrder.first)
+    {
       UsageAnalytics.track(.hookAnswered(lessonID: state.lessonId))
     }
 
@@ -1587,21 +1616,9 @@ final class LessonPlayerStore {
   }
 
   func resolveSpoken(_ verdict: SpokenAnswerVerdict, stepId: String) {
-    var result = LessonStepResult(
-      isCorrect: verdict.isCorrect, answerText: verdict.transcript, correctAnswer: nil,
-      feedback: verdict.feedback)
-    result.score = verdict.score
-    result.heard = verdict.heard
-    result.checked = verdict.checked
-    result.attemptId = verdict.attemptId
-
-    if case .spokenAnswer(let content, _) = state?.steps[stepId]?.content, !verdict.isCorrect,
-      verdict.checked
-    {
-      result.correctAnswer = content.targetText
-    }
-
-    state?.resolve(stepId, result: result, counts: verdict.checked)
+    guard let step = state?.steps[stepId] else { return }
+    state?.resolve(
+      stepId, result: LessonStepResult(verdict, on: step), counts: verdict.checked)
 
     if let dispute = verdict.dispute, let attemptId = verdict.attemptId,
       state?.results[stepId]?.attemptId == attemptId
@@ -1812,7 +1829,7 @@ final class LessonPlayerStore {
     let api = api
     let lessonId = lessonId
     let studySessionId = studySessionId
-    let skippedWritingStepIds = state?.skippedWritingStepIds ?? []
+    let skippedWritingStepIds = state?.skippedOwnWritingStepIds ?? []
     let unplayableStepIds = state?.unplayableStepIds ?? []
 
     let completed = await write(invalidating: [
@@ -1853,7 +1870,9 @@ final class LessonPlayerStore {
       if case .done(.success(let run)) = restarted, run.runId == runId {
         startClock(run)
         let steps: [LessonStep] =
-          if case .ready(let lesson) = lessonResource.value { playableSteps(of: lesson) } else {
+          if case .ready(let lesson) = lessonResource.value {
+            playable(lesson.steps, of: lesson)
+          } else {
             []
           }
         state?.resync(

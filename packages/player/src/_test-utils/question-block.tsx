@@ -1,10 +1,11 @@
 import { QuestionBlock } from "@zoonk/learn/session/question-block/question-block";
-import { type StudySayIt } from "@zoonk/learn/session/session-types";
+import { ScreenBlock } from "@zoonk/learn/session/question-block/screen-block";
+import { SpeechPlayerProvider } from "@zoonk/learn/speech/speech-player-provider";
 import { type ComponentProps } from "react";
 import { vi } from "vitest";
-import { useCanSayIt } from "../lesson/can-say-it";
-import { type SayItActions, SayItStep } from "../lesson/say-it-step";
+import { BlockScreen, type BlockScreenActions } from "../lesson/block-screen";
 import { renderLearnScreen } from "./learn-screen";
+import { speechClips } from "./speech-clips";
 
 type Props = ComponentProps<typeof QuestionBlock>;
 type Detail = Props["detail"];
@@ -103,7 +104,6 @@ export function openQuestionBlock({
         block: { ...BLOCK, ...block },
         hints: true,
         questions: [question],
-        sayIt: null,
         trueFalseLabels: "trueFalse",
       }}
       exitHref="/today"
@@ -113,43 +113,31 @@ export function openQuestionBlock({
   return { answer };
 }
 
-/** Offers the say-it only while this device can say it today, as the session page does. */
-function DeviceQuestionBlock({
-  renderSayIt,
-  ...props
-}: Omit<Props, "renderSayIt"> & { renderSayIt: NonNullable<Props["renderSayIt"]> }) {
-  const canSayIt = useCanSayIt();
-  return <QuestionBlock {...props} renderSayIt={canSayIt ? renderSayIt : undefined} />;
-}
-
-export function openSayItBlock({
+/** A block whose questions play on their lesson screens, as the session page draws it. */
+export function openScreenBlock({
   actions,
-  onAnswer,
   questions,
-  sayIt,
 }: {
-  actions: SayItActions;
-  onAnswer: Props["actions"]["answer"];
+  actions: BlockScreenActions;
   questions: Question[];
-  sayIt: StudySayIt;
 }) {
   const finish = vi.fn<Props["actions"]["finish"]>(() => Promise.withResolvers<never>().promise);
-  const answer = vi.fn(onAnswer);
 
   renderLearnScreen(
-    <DeviceQuestionBlock
-      actions={{ answer, continueSession: vi.fn(), finish, refresh: vi.fn() }}
-      detail={{
-        block: { ...BLOCK, questions: questions.length },
-        hints: true,
-        questions,
-        sayIt,
-        trueFalseLabels: "trueFalse",
-      }}
-      exitHref="/today"
-      renderSayIt={(props) => <SayItStep {...props} actions={actions} runCode={vi.fn()} />}
-    />,
+    <SpeechPlayerProvider voice={speechClips()}>
+      <ScreenBlock
+        actions={{ answer: vi.fn(), continueSession: vi.fn(), finish, refresh: vi.fn() }}
+        detail={{
+          block: { ...BLOCK, questions: questions.length },
+          hints: true,
+          questions,
+          trueFalseLabels: "trueFalse",
+        }}
+        exitHref="/today"
+        renderScreen={(props) => <BlockScreen {...props} actions={actions} runCode={vi.fn()} />}
+      />
+    </SpeechPlayerProvider>,
   );
 
-  return { answer, finish };
+  return { finish };
 }

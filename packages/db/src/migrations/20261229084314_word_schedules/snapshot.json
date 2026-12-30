@@ -1,0 +1,89 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "b204db9a-dcb2-45d7-ac37-9eeee3339e33",
+  "prevIds": ["1661f93e-db74-41c9-b369-55b30dd0a264"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "learner_words", "due_on"],
+      "writes": [
+        "s|col|public.learner_words.due_on",
+        "n|col|public.learner_words.due_on",
+        "e|col|public.learner_words.due_on"
+      ],
+      "reads": ["n|tbl|public.learner_words", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "learner_words", "recalled_on"],
+      "writes": [
+        "s|col|public.learner_words.recalled_on",
+        "n|col|public.learner_words.recalled_on",
+        "e|col|public.learner_words.recalled_on"
+      ],
+      "reads": ["n|tbl|public.learner_words", "n|sch|public"]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "learner_words", "stage"],
+      "writes": [
+        "s|col|public.learner_words.stage",
+        "n|col|public.learner_words.stage",
+        "e|col|public.learner_words.stage"
+      ],
+      "reads": ["n|tbl|public.learner_words", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "learner_words",
+        "name": "due_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "learner_words",
+        "name": "recalled_on",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "learner_words",
+        "name": "stage",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

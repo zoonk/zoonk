@@ -2,6 +2,7 @@
 
 import { useExtracted } from "next-intl";
 import { type ChangeEffect, useTopicNames } from "./change-names";
+import { MovedChapters } from "./moved-chapters";
 import { useAudienceText } from "./use-audience-text";
 
 /**
@@ -70,8 +71,20 @@ function LessonCounts({ effect }: { effect: ChangeEffect }) {
   );
 }
 
+/** The topics the lessons are from, unless the title over them already says so. */
+function LessonTopics({ title, topics }: { title?: string; topics: readonly string[] }) {
+  const names = useTopicNames()(topics);
+
+  if (names.length === 0 || title?.includes(names)) {
+    return null;
+  }
+
+  return <p className="text-muted-foreground text-compact leading-snug wrap-anywhere">{names}</p>;
+}
+
 /**
- * What a plan change does: the lessons it adds and takes out, and the topics they're from.
+ * What a plan change does: the chapters it moves, or the lessons it adds and takes out and the
+ * topics they're from.
  * `summary={false}` where the screen's own words already count the lessons.
  */
 export function PlanEffectDiff({
@@ -85,26 +98,23 @@ export function PlanEffectDiff({
   summary?: boolean;
   title?: string;
 }) {
-  const topicNames = useTopicNames();
   const audienceText = useAudienceText();
-  const topics = effect?.topics ?? [];
   const moves = effect !== null && effect.lessonsAdded + effect.lessonsRemoved > 0;
+  const chapters = effect?.chapters;
 
-  if (!repriced && !effect?.audience && !moves) {
+  if (!repriced && !effect?.audience && !moves && !chapters) {
     return null;
   }
 
-  const showLessons = moves && !effect.audience;
-  const names = topicNames(topics);
+  const showLessons = moves && !effect.audience && !chapters;
 
   return (
     <div className="flex flex-col gap-1" data-slot="plan-change-effect">
       {repriced && <RepricedLine changes={effect !== null} />}
       {effect?.audience && <p className="text-sm">{audienceText(effect.audience)}</p>}
+      {chapters && <MovedChapters chapters={chapters} />}
       {showLessons && summary && <LessonCounts effect={effect} />}
-      {showLessons && names.length > 0 && !title?.includes(names) && (
-        <p className="text-muted-foreground text-compact leading-snug wrap-anywhere">{names}</p>
-      )}
+      {showLessons && <LessonTopics title={title} topics={effect.topics ?? []} />}
     </div>
   );
 }

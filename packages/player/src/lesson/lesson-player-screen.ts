@@ -74,7 +74,7 @@ function getReadLabel(state: LessonPlayerState, step: PlayableLibraryStep): Ques
 const SELF_CHECKING: ReadonlySet<string> = new Set(["codeRunner", "codeTracer", "processOrder"]);
 
 /** A reply is sent; a board checked pair by pair or code the learner runs checks itself, so its action waits as Continue. */
-function getCheckLabel(step: PlayableLibraryStep): QuestionAction {
+export function getCheckLabel(step: PlayableLibraryStep): QuestionAction {
   if (step.kind === "activity" && step.content.check.kind === "explore") {
     return "seeResult";
   }
@@ -282,17 +282,24 @@ function getScreenActions(
   };
 }
 
+/** An opener's idea was taught in its own lesson, so what follows it here explains another. */
+function canExplainFirst(state: LessonPlayerState, step: PlayableLibraryStep): boolean {
+  return (
+    isQuestionStep(step) &&
+    !practicePlace(state, step) &&
+    !state.openerIds.includes(step.id) &&
+    !state.answers[step.id] &&
+    getExplanationsAfter(state).length > 0
+  );
+}
+
 export function getLessonScreen(state: LessonPlayerState): LessonScreen {
   const step = isAtEnd(state) ? null : getCurrentStep(state);
   const isPlaying = state.phase === "playing" && state.run.status !== "refused";
   const segments = getSegments(state);
 
   return {
-    canExplainFirst:
-      isPlaying &&
-      Boolean(step && isQuestionStep(step) && !practicePlace(state, step)) &&
-      !state.answers[step?.id ?? ""] &&
-      getExplanationsAfter(state).length > 0,
+    canExplainFirst: isPlaying && step !== null && canExplainFirst(state, step),
     ...getScreenActions(state, step),
     canKnowThis:
       isPlaying &&

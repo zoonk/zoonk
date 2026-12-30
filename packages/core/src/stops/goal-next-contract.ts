@@ -42,6 +42,13 @@ export const stopSchema = z
       .enum(["block", "stage"])
       .nullable()
       .meta({ description: "What ends with it; null for a stop that closes nothing" }),
+    easier: z
+      .boolean()
+      .optional()
+      .meta({
+        description:
+          "On the review the learner asked for when lessons felt too hard, which only goes back over their current chapter. Absent on every other stop",
+      }),
     fullPaper: z
       .boolean()
       .meta({ description: "A mock with the exam's real paper and clock; false for other stops" }),

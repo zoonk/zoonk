@@ -78,6 +78,7 @@ interface MistakesApi {
         answerIds: List<UUID>,
         timeZone: String,
         practiceDurationMs: Long,
+        usedHelp: Boolean?,
     ): SpokenAnswerGrade
 
     suspend fun finish(
@@ -138,6 +139,7 @@ class LiveMistakesApi(
         answerIds: List<UUID>,
         timeZone: String,
         practiceDurationMs: Long,
+        usedHelp: Boolean?,
     ) = perform {
         api.streamingClients(session).language.createSpokenAnswer(
             stepId = stepId,
@@ -158,6 +160,7 @@ class LiveMistakesApi(
                     kotlinx.serialization.builtins.ListSerializer(kotlinx.serialization.serializer<String>()),
                     answerIds.map(UUID::toString),
                 ),
+            usedHelp = usedHelp?.toString(),
         )
     }
 
@@ -286,6 +289,7 @@ class MistakesStore(
             )
         }
 
+    /** [usedHelp]: whether a line to say from memory was shown first; null for any other. */
     suspend fun speak(
         key: PracticeKey,
         roundId: UUID,
@@ -295,6 +299,7 @@ class MistakesStore(
         attemptId: UUID,
         answerIds: List<UUID>,
         practiceDurationMs: Long,
+        usedHelp: Boolean?,
     ): MutationResult<SpokenAnswerGrade> =
         cache.mutate(invalidating = PRACTICED, shows = ShownFailure.AnswersNotSent, explained = { it.isRecordingProblem }) { session ->
             api.speak(
@@ -308,6 +313,7 @@ class MistakesStore(
                 answerIds,
                 timeZone(),
                 practiceDurationMs,
+                usedHelp,
             )
         }
 

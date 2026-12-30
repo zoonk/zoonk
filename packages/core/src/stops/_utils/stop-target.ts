@@ -8,6 +8,7 @@ import {
   findCurrentBlock,
 } from "./current-block";
 import { type TurnState, readDatedMockKey } from "./dated-mocks";
+import { type EasyRound, findEasyRound, findEasyRoundBlock } from "./easy-round";
 import { type ActiveBlock, type PathFacts } from "./path-facts";
 import { type ReturningLesson, findReturningBlock, readReturningKey } from "./returning-lesson";
 
@@ -22,6 +23,8 @@ export type StopTarget =
   | (PathStop & { kind: "path" })
   | { kind: "longTask"; longTask: CurrentLongTask }
   | { active: ActiveBlock | null; kind: "returning"; returning: ReturningLesson }
+  /** What the learner asked for when their lessons felt too hard. */
+  | { active: ActiveBlock | null; kind: "easyRound"; round: EasyRound }
   | { kind: "changed" };
 
 export function findActiveBlock({
@@ -79,6 +82,16 @@ export function findStopTarget({
     return turn && (turn.status === "due" || turn.status === "active")
       ? { kind: "turn", turn }
       : { kind: "changed" };
+  }
+
+  const round = findEasyRound({ settings: facts.settings, stopKey });
+
+  if (round) {
+    return {
+      active: findEasyRoundBlock({ active: facts.active, round }),
+      kind: "easyRound",
+      round,
+    };
   }
 
   const returning = readReturningKey(stopKey);

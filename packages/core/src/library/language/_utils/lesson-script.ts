@@ -2,7 +2,10 @@ import {
   type LanguageLessonActivities,
   type LanguageLessonContent,
 } from "@zoonk/ai/tasks/language/language-lesson";
+import { readStageRules } from "@zoonk/ai/tasks/language/language-lesson-stage";
 import { segmentWords } from "@zoonk/utils/string";
+import { listChatTurns } from "./lesson-chats";
+import { type FootingParams } from "./lesson-footing";
 import { type Template } from "./place-language-activities";
 import { scriptProblem } from "./romanization";
 
@@ -32,7 +35,9 @@ function listConversationGroups(
   );
 }
 
-function tipScriptGroup(tip: LanguageLessonContent["tip"]): ScriptGroup {
+type LessonTip = NonNullable<LanguageLessonContent["tip"]>;
+
+function tipScriptGroup(tip: LessonTip): ScriptGroup {
   return {
     texts: tip.steps.flatMap(({ sentence, mistake }) =>
       mistake ? [sentence, mistake] : [sentence],
@@ -45,7 +50,7 @@ export function languageTipScriptProblem({
   tip,
 }: {
   targetLanguage: string;
-  tip: LanguageLessonContent["tip"];
+  tip: LessonTip;
 }): string | null {
   return scriptProblem({ language: targetLanguage, ...tipScriptGroup(tip) });
 }
@@ -64,8 +69,18 @@ function listScriptGroups(content: LanguageLessonContent): ScriptGroup[] {
       const choices = [item.answer, ...item.distractors];
       return { texts: [item.template.replace("[BLANK]", " "), ...choices], tiles: choices };
     }),
-    tipScriptGroup(content.tip),
-    { texts: content.writing.answers },
+    ...(content.tip ? [tipScriptGroup(content.tip)] : []),
+    ...(content.moments ?? []).map(({ answer, distractors }) => {
+      const choices = [answer, ...distractors];
+      return { texts: choices, tiles: choices };
+    }),
+    { texts: content.passage ? [content.passage.text] : [] },
+    {
+      texts: [
+        ...(content.writing?.answers ?? []),
+        ...(content.rewrites ?? []).flatMap(({ answers }) => answers),
+      ],
+    },
     ...listPatternTableGroups(content.patternTable),
   ];
 }
@@ -81,6 +96,26 @@ export function listLessonScriptProblems({
   return listScriptGroups(content).flatMap(
     (group) => scriptProblem({ language: targetLanguage, ...group }) ?? [],
   );
+}
+
+const KANJI = /\p{Script=Han}/u;
+
+export function listKanjiProblems({ content, inputs }: FootingParams): string[] {
+  const lines = [
+    ...content.words.map(({ word }) => word),
+    ...content.sentences.map(({ sentence }) => sentence),
+    ...(content.tip?.steps ?? []).map(({ sentence }) => sentence),
+    ...listChatTurns(content).flatMap(({ reply, them }) => [them.text, reply.sentence]),
+  ];
+
+  return readStageRules(inputs).kana
+    ? [...new Set(lines)]
+        .filter((line) => KANJI.test(line))
+        .map(
+          (line) =>
+            `“${line}” has kanji, and this learner is still learning kana. Fix: write it all in kana, in every field that has it.`,
+        )
+    : [];
 }
 
 /** The activities written for a published lesson that break its language's one stored script. */

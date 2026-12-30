@@ -74,9 +74,8 @@ async function teachLanguage({
 
   const steps = buildLanguageLessonSteps({
     content,
-    learnerLanguage: language,
+    place: { learnerLanguage: language, level: "B1", targetLanguage: "en" },
     sentenceIds: sentences.map((sentence) => sentence.id),
-    targetLanguage: "en",
     wordIds: words.map((word) => word.id),
   });
 

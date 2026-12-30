@@ -216,6 +216,7 @@ internal fun ColumnScope.LevelStep(
     pending: Boolean,
     onAnswer: (PathOnboardingAnswerInput) -> Unit,
     instrument: InstrumentChoice? = null,
+    isLanguage: Boolean = false,
 ) {
     var level by remember { mutableStateOf(initial) }
     val answer = { picked: LevelChoice ->
@@ -244,7 +245,14 @@ internal fun ColumnScope.LevelStep(
             )
         },
     ) {
-        LevelChoiceList(level, testMinutes, onChange = { level = it }, readOnly = pending, instrument = instrument)
+        LevelChoiceList(
+            level,
+            testMinutes,
+            onChange = { level = it },
+            readOnly = pending,
+            instrument = instrument,
+            isLanguage = isLanguage,
+        )
     }
 }
 
@@ -257,6 +265,8 @@ internal fun LevelChoiceList(
     readOnly: Boolean = false,
     /** What the learner will play, whose three answers take the place of what they know. */
     instrument: InstrumentChoice? = null,
+    /** A language asks what the learner can do with it. */
+    isLanguage: Boolean = false,
 ) {
     val label = stringResource(R.string.onboarding_level_label)
 
@@ -266,6 +276,19 @@ internal fun LevelChoiceList(
                 instrument.levelWords(level.value)?.let { Choice<LevelChoice>(LevelChoice.Own(level), stringResource(it)) }
             }
         ChoiceList(played, value, label, onChange = onChange, readOnly = readOnly)
+        return
+    }
+
+    val test =
+        Choice<LevelChoice>(
+            LevelChoice.QuickTest,
+            stringResource(R.string.onboarding_level_test),
+            stringResource(R.string.onboarding_level_test_description, formatMinutes(testMinutes, currentLocale())),
+        )
+
+    if (isLanguage) {
+        val spoken = SPOKEN_LEVELS.map { (level, words) -> Choice<LevelChoice>(LevelChoice.Own(level), stringResource(words)) }
+        ChoiceList(spoken + test, value, label, onChange = onChange, readOnly = readOnly)
         return
     }
 
@@ -291,14 +314,19 @@ internal fun LevelChoiceList(
                 stringResource(R.string.onboarding_level_advanced),
                 stringResource(R.string.onboarding_level_advanced_description),
             ),
-            Choice(
-                LevelChoice.QuickTest,
-                stringResource(R.string.onboarding_level_test),
-                stringResource(R.string.onboarding_level_test_description, formatMinutes(testMinutes, currentLocale())),
-            ),
+            test,
         )
     ChoiceList(choices, value, label, onChange = onChange, readOnly = readOnly)
 }
+
+private val SPOKEN_LEVELS =
+    listOf(
+        PathOnboardingAnswerInputLevel.Level.NONE to R.string.onboarding_level_none,
+        PathOnboardingAnswerInputLevel.Level.BASIC to R.string.onboarding_level_spoken_words,
+        PathOnboardingAnswerInputLevel.Level.CONVERSATIONAL to R.string.onboarding_level_spoken_simple,
+        PathOnboardingAnswerInputLevel.Level.INTERMEDIATE to R.string.onboarding_level_spoken_most,
+        PathOnboardingAnswerInputLevel.Level.ADVANCED to R.string.onboarding_level_spoken_well,
+    )
 
 private val PLAYED_LEVELS =
     listOf(

@@ -1,5 +1,6 @@
 import "server-only";
 import { type Goal, db } from "@zoonk/db";
+import { inLearnerScript } from "../language/reading-script/_utils/learner-script";
 import { hasFinishedLesson } from "../lesson-player/_utils/lesson-runs";
 import { getDefaultLessonMinutes } from "../library/lessons/lesson-minutes";
 import { type OnboardingFirstLesson } from "../view-models/onboarding/onboarding-contract";
@@ -64,7 +65,11 @@ export async function readGoalOpening(
         stopped: lesson.contentStatus === "failed" || lesson.setAsideAt !== null,
         written: lesson.contentStatus === "completed",
       }),
-      title: lesson.title,
+      title: await inLearnerScript(lesson.title, {
+        fresh: true,
+        language: lesson.targetLanguage,
+        userId,
+      }),
     },
     started: isOpeningStarted(goal) || finished,
   };

@@ -331,6 +331,8 @@ fun LessonPlayer(
 
                 override fun hint(stepId: String) = viewModel.dispatch(LessonAction.PracticeHint(stepId))
 
+                override fun showLine(stepId: String) = viewModel.dispatch(LessonAction.Hinted(stepId))
+
                 override fun editPractice(
                     stepId: String,
                     key: String,
@@ -1134,7 +1136,7 @@ private fun Notice(
         return
     }
 
-    if (screen.secondTry && state.phase == LessonPhase.Playing) {
+    if (screen.secondTry) {
         Eyebrow(text = stringResource(R.string.player_again), icon = R.drawable.ic_replay)
         return
     }

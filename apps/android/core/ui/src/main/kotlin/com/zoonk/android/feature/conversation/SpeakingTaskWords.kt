@@ -10,6 +10,7 @@ import com.zoonk.android.R
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatDuration
 import com.zoonk.android.ui.format.formatNumber
+import com.zoonk.android.ui.richtext.keepWordsWhole
 import com.zoonk.api.models.SpeakingPaperTask
 import kotlin.math.roundToLong
 
@@ -109,4 +110,4 @@ private val TASK_ACTIVITIES =
 fun inLanguage(
     text: String,
     language: String,
-) = buildAnnotatedString { withStyle(SpanStyle(localeList = LocaleList(language))) { append(text) } }
+) = buildAnnotatedString { withStyle(SpanStyle(localeList = LocaleList(language))) { append(keepWordsWhole(text)) } }

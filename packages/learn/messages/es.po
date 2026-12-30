@@ -344,7 +344,8 @@ msgstr "{days, plural, one {Queda aproximadamente # día} other {Quedan aproxima
 #: src/questions/test-out-result.tsx
 #: src/session/lesson-moment.tsx
 #: src/session/next-stop-bar.tsx
-#: src/session/question-block/question-block.tsx
+#: src/session/question-block/question-block-frame.tsx
+#: src/session/story/late-session-story.tsx
 #: src/session/story/result-story.tsx
 #: src/skill-test/skill-test-call-stopped.tsx
 #: src/syllabus/subject-write-bar.tsx
@@ -958,7 +959,7 @@ msgstr "Confirmar"
 
 #. [finish-button] Completes an activity, submits answers, or closes the summary.
 #: src/_components/question-actions.tsx
-#: src/session/question-block/block-finish-ready.tsx
+#: src/session/question-block/block-finish.tsx
 msgctxt "2O2sfp"
 msgid "Finish"
 msgstr "Finalizar"
@@ -1203,6 +1204,12 @@ msgstr "Saltar"
 msgctxt "cyR7Kh"
 msgid "Back"
 msgstr "Volver"
+
+#. The name of a study step: a short review a learner asked for after saying their lessons are too hard.
+#: src/_components/stop-copy.ts
+msgctxt "stepKinds.JU86y9"
+msgid "Easier round"
+msgstr "Repaso más fácil"
 
 #: src/_components/stop-copy.ts
 msgctxt "stepKinds.n1W87b"
@@ -2933,7 +2940,7 @@ msgstr "Ganó el Tramposo"
 #: src/mistakes/mistake-practice-run.tsx
 #: src/mock/mock-review-row.tsx
 #: src/questions/choice-questions-run.tsx
-#: src/session/question-block/question-block.tsx
+#: src/session/question-block/question-block-frame.tsx
 #: src/skill-test/skill-test-question.tsx
 #: src/skill-test/skill-test-writing.tsx
 #: src/writing/writing-feedback-menu.tsx
@@ -4284,6 +4291,7 @@ msgstr "Aún estamos preparando tu explicación."
 
 #: src/explain/explain-waiting.tsx
 #: src/mock/mock-frame.tsx
+#: src/onboarding/steps/plan-wait.tsx
 msgctxt "fL_sD1"
 msgid "This is taking longer than usual."
 msgstr "Esto está tardando más de lo habitual."
@@ -5097,6 +5105,7 @@ msgstr "Tu examen"
 
 #: src/journey/plan-sections.tsx
 #: src/mind-maps/not-made-yet.tsx
+#: src/plan-diff/moved-chapters.tsx
 #: src/syllabus/subject-chapters.tsx
 msgctxt "E7pYSQ"
 msgid "{count, plural, one {# more chapter} other {# more chapters}}"
@@ -6845,6 +6854,12 @@ msgstr "Oímos “{heard}”"
 msgctxt "ukxc4H"
 msgid "The sentence to say"
 msgstr "La oración que debes decir"
+
+#. Button that opens the word to say aloud again; “it” is that word.
+#: src/language/today/language-today-section.tsx
+msgctxt "qJ8L1l"
+msgid "Say it"
+msgstr "Decirla"
 
 #: src/language/today/language-today-section.tsx
 msgctxt "mEBzEG"
@@ -9536,6 +9551,18 @@ msgid "About {time} to prepare"
 msgstr "Aproximadamente {time} para preparar"
 
 #: src/onboarding/goal-overview.tsx
+#: src/onboarding/steps/plan-wait.tsx
+msgctxt "L8oQfC"
+msgid "Try your first lesson to see how it works."
+msgstr "Prueba tu primera lección para ver cómo funciona."
+
+#: src/onboarding/goal-overview.tsx
+#: src/onboarding/steps/plan-wait.tsx
+msgctxt "Yu_NZA"
+msgid "Only your first lesson takes a while."
+msgstr "Solo tu primera lección tarda un poco."
+
+#: src/onboarding/goal-overview.tsx
 msgctxt "wN6Jlw"
 msgid "I’m {name}, and I’ll use your answers to choose lessons that fit what you need to practice."
 msgstr "Soy {name} y usaré tus respuestas para elegir lecciones que se adapten a lo que necesitas practicar."
@@ -9892,6 +9919,30 @@ msgctxt "auT4A5"
 msgid "Nothing, I’m just starting"
 msgstr "Nada, apenas estoy empezando"
 
+#. [spoken-level] An answer to how much of a language the learner already knows: a few of its words, no conversation yet.
+#: src/onboarding/steps/level-choices.tsx
+msgctxt "UTG27r"
+msgid "A few words"
+msgstr "Sé algunas palabras"
+
+#. [spoken-level] An answer to how much of a language the learner already knows. More than a few words, less than talking about most things.
+#: src/onboarding/steps/level-choices.tsx
+msgctxt "ROXkF2"
+msgid "I can have a simple conversation"
+msgstr "Puedo tener una conversación sencilla"
+
+#. [spoken-level] An answer to how much of a language the learner already knows.
+#: src/onboarding/steps/level-choices.tsx
+msgctxt "tpcgmJ"
+msgid "I can talk about most things"
+msgstr "Puedo hablar de casi todo"
+
+#. [spoken-level] An answer to how much of a language the learner already knows: the highest one.
+#: src/onboarding/steps/level-choices.tsx
+msgctxt "vBA8NI"
+msgid "I speak it well"
+msgstr "Lo hablo bien"
+
 #: src/onboarding/steps/level-choices.tsx
 msgctxt "5PIxsI"
 msgid "Start at the beginning of the topic"
@@ -9961,16 +10012,6 @@ msgstr "Creando la lección 1"
 msgctxt "Rj4KjJ"
 msgid "Questions for later"
 msgstr "Preguntas para después"
-
-#: src/onboarding/steps/plan-wait.tsx
-msgctxt "HgA9pO"
-msgid "Only your first lesson takes a while. I’ll get your next lessons ready while you study."
-msgstr "Solo tu primera lección tarda un poco. Mientras estudias, prepararé las lecciones que siguen."
-
-#: src/onboarding/steps/plan-wait.tsx
-msgctxt "L8oQfC"
-msgid "Try your first lesson to see how it works."
-msgstr "Prueba tu primera lección para ver cómo funciona."
 
 #: src/onboarding/steps/plan-wait.tsx
 msgctxt "G8fPIa"
@@ -10441,6 +10482,24 @@ msgctxt "v5V1P2"
 msgid "{names} and {count, plural, one {# more topic} other {# more topics}}"
 msgstr "{names} y {count, plural, one {# tema más} other {# temas más}}"
 
+#. Screen reader label of a chapter a plan change puts first
+#: src/plan-diff/moved-chapters.tsx
+msgctxt "6fSJDV"
+msgid "Comes next"
+msgstr "Va después"
+
+#. Screen reader label of a chapter a plan change takes out
+#: src/plan-diff/moved-chapters.tsx
+msgctxt "sPaI7M"
+msgid "Leaves your plan"
+msgstr "Sale de tu plan"
+
+#. Screen reader label of a chapter a plan change puts after others
+#: src/plan-diff/moved-chapters.tsx
+msgctxt "wXqtdz"
+msgid "Comes later"
+msgstr "Va más adelante"
+
 #: src/plan-diff/plan-effect-diff.tsx
 msgctxt "LQ0aKb"
 msgid "Your plan changed since you saw this. Here’s what it does now."
@@ -10835,6 +10894,66 @@ msgstr "Esa fecha es posterior a la fecha oficial del examen, {date}."
 msgctxt "VDuR1W"
 msgid "The official exam date is {date}."
 msgstr "La fecha oficial del examen es el {date}."
+
+#. Over the chapters from before where the learner started that a plan change brings back and puts first, for a learner who found lessons too hard
+#: src/plan/use-chapter-words.ts
+msgctxt "2IBQgY"
+msgid "Easier chapters first?"
+msgstr "¿Primero los capítulos más fáciles?"
+
+#. Over the chapters from before where the learner started that a plan change brought back and put first, for a learner who found lessons too hard
+#: src/plan/use-chapter-words.ts
+msgctxt "2ALixV"
+msgid "Easier chapters come first now."
+msgstr "Ahora van primero los capítulos más fáciles."
+
+#. Over the chapters a plan change moves to later in the course
+#: src/plan/use-chapter-words.ts
+msgctxt "xwGTOv"
+msgid "Leave this for later?"
+msgstr "¿Dejar esto para después?"
+
+#. Over the chapters a plan change moved to later in the course
+#: src/plan/use-chapter-words.ts
+msgctxt "ZNvk4u"
+msgid "This comes later now."
+msgstr "Ahora esto va después."
+
+#. Over a list of the chapters a plan change puts first and the ones that wait
+#: src/plan/use-chapter-words.ts
+msgctxt "_-1Edt"
+msgid "Change what comes next?"
+msgstr "¿Cambiar lo que sigue?"
+
+#. Over a list of the chapters a plan change put first and the ones that wait
+#: src/plan/use-chapter-words.ts
+msgctxt "3euaYO"
+msgid "What comes next has changed."
+msgstr "Cambió lo que sigue."
+
+#. Over the chapters a plan change takes out of the learner's plan
+#: src/plan/use-chapter-words.ts
+msgctxt "g1k3xa"
+msgid "Take this out of your plan?"
+msgstr "¿Sacar esto de tu plan?"
+
+#. Over the chapters a plan change took out of the learner's plan
+#: src/plan/use-chapter-words.ts
+msgctxt "rVX5HX"
+msgid "This is out of your plan."
+msgstr "Esto queda fuera de tu plan."
+
+#. Asks a learner who found lessons too hard whether to go over what they already met, only recognizing and repeating, before anything new.
+#: src/plan/use-chapter-words.ts
+msgctxt "fZnp7F"
+msgid "An easier round first?"
+msgstr "¿Primero, un repaso más fácil?"
+
+#. After a learner asked for easier lessons: a round over what they already met now comes before anything new.
+#: src/plan/use-chapter-words.ts
+msgctxt "XATTwy"
+msgid "An easier round comes first."
+msgstr "Primero va un repaso más fácil."
 
 #. Asks whether to add topics to the learner's plan. {topics} lists their names, which are often actions themselves, such as “Memorize An-Nahl”, so they stay after the colon rather than inside the sentence.
 #: src/plan/use-operation-question.ts
@@ -12315,6 +12434,12 @@ msgstr "Esto ya lo sabías"
 msgctxt "_DUim9"
 msgid "Lesson complete"
 msgstr "Lección completada"
+
+#. The end of the short, easier review a learner asked for after saying their lessons are too hard.
+#: src/session/story/story-done.tsx
+msgctxt "qooJJd"
+msgid "Easier round complete"
+msgstr "Repaso más fácil completado"
 
 #: src/session/story/story-done.tsx
 msgctxt "dKe_N6"

@@ -236,6 +236,20 @@ private fun operationQuestion(op: PlanOp): String? =
             stringResource(if (op.skillIds.isEmpty()) R.string.plan_ask_remove_extras else R.string.plan_extra_offer_title)
         }
 
+        is PlanOp.MoveChapters -> {
+            when (destination(op)) {
+                "easier" -> stringResource(R.string.plan_ask_chapters_easier)
+                "next" -> stringResource(R.string.plan_ask_chapters_next)
+                "later" -> stringResource(R.string.plan_ask_chapters_later)
+                "out" -> stringResource(R.string.plan_ask_chapters_out)
+                else -> null
+            }
+        }
+
+        PlanOp.EasyRound -> {
+            stringResource(R.string.plan_ask_easy_round)
+        }
+
         else -> {
             null
         }
@@ -391,10 +405,30 @@ private fun operationStatement(op: PlanOp): String =
             )
         }
 
+        is PlanOp.MoveChapters -> {
+            stringResource(
+                when (destination(op)) {
+                    "easier" -> R.string.plan_change_chapters_easier
+                    "next" -> R.string.plan_change_chapters_next
+                    "later" -> R.string.plan_change_chapters_later
+                    "out" -> R.string.plan_change_chapters_out
+                    else -> R.string.plan_change_changed
+                },
+            )
+        }
+
+        PlanOp.EasyRound -> {
+            stringResource(R.string.plan_change_easy_round)
+        }
+
         PlanOp.Unknown -> {
             stringResource(R.string.plan_change_changed)
         }
     }
+
+/** Where the chapters go when all of them go one way, or that they're easier ones; what comes next leads any other mix. */
+private fun destination(op: PlanOp.MoveChapters): String? =
+    "easier".takeIf { op.easier } ?: "next".takeIf { it in op.to } ?: op.to.distinct().singleOrNull()
 
 @Composable
 private fun activityList(activities: List<String>): String =

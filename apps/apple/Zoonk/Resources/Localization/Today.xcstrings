@@ -557,6 +557,9 @@
     },
     "Try again" : {
       "comment" : "Opens the day's next step again"
+    },
+    "Say it" : {
+      "comment" : "Opens the word to say aloud again; \"it\" is the word"
     }
   },
   "version" : "1.0"

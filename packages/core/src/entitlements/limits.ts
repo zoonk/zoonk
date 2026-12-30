@@ -183,6 +183,9 @@ const COST_MICROS: Record<Exclude<UsageKind, "codeRun" | "conversation">, number
   upload: 30_000,
 };
 
+/** How many times a guest who starts over gets their goal's place back (`releaseGuestSetup`). */
+export const GUEST_START_OVERS = 2;
+
 const DAILY_SPEND_BUDGET_MICROS: Record<EntitlementTier, number> = {
   free: 10_500_000,
   guest: 2_970_000,

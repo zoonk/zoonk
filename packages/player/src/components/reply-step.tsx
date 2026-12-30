@@ -2,6 +2,7 @@
 
 import { parseStepContent } from "@zoonk/core/library/steps/contract/step-contract";
 import { type SerializedStep } from "@zoonk/core/player/contracts/prepare-lesson-data";
+import { type SentReply } from "@zoonk/core/player/contracts/sent-reply";
 import { CALL_MARK_CLASS } from "@zoonk/learn/language/conversation/conversation-parts";
 import { SLOW_RATE } from "@zoonk/learn/speech/speech-player-provider";
 import { useSpokenAudio } from "@zoonk/learn/speech/use-spoken-audio";
@@ -148,7 +149,7 @@ export function ReplyStep({
   result?: StepResult;
   selectedAnswer?: SelectedAnswer;
   /** What the learner sent on earlier turns, keyed by the reply the thread writes for each. */
-  sentReplies: ReadonlyMap<string, string>;
+  sentReplies: ReadonlyMap<string, SentReply>;
   step: SerializedStep;
 }) {
   const t = useExtracted();
@@ -158,13 +159,12 @@ export function ReplyStep({
     answer: step.sentence?.sentence ?? "",
     atRest: !isLocked && !result,
     reason: step.sentence?.explanation ?? "",
+    romanized: Boolean(step.sentence?.romanization),
   });
 
   const earlier = content.thread
     .slice(0, -1)
-    .map((line) =>
-      line.speaker === "you" ? { ...line, text: sentReplies.get(line.text) ?? line.text } : line,
-    );
+    .map((line) => (line.speaker === "you" ? { ...line, ...sentReplies.get(line.text) } : line));
 
   const newest = content.thread.at(-1);
 

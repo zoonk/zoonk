@@ -88,6 +88,14 @@ const COMMANDS = new Map<string, CommandSpec>([
     { arguments: "any", build: languagePlanSizeRepair, options: ["apply", "graph"] },
   ],
   [
+    "staff repair-language-courses",
+    {
+      arguments: 0,
+      build: (_args, { apply }) => post("/staff/language-course-repair", { apply: apply === true }),
+      options: ["apply"],
+    },
+  ],
+  [
     "staff write-sample-openings",
     { arguments: "any", build: sampleOpeningsCommand, options: ["apply"] },
   ],

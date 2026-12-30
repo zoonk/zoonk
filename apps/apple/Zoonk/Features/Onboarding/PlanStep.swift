@@ -187,13 +187,9 @@ private struct PlanWaitView: View {
     switch wait {
     case .stopped: nil
     case .lesson:
-      Text(
-        "Only your first lesson takes a while. I’ll get your next lessons ready while you study.",
-        tableName: "Onboarding", comment: "The buddy while the learner's first lesson is written")
+      Text(OnboardingCopy.lessonOneTakesAWhile)
     case .lessonReady:
-      Text(
-        "Try your first lesson to see how it works.", tableName: "Onboarding",
-        comment: "The buddy once the learner's first lesson is ready")
+      Text(OnboardingCopy.tryLessonOne)
     case .plan:
       Text(
         "I’m choosing what comes after your first lesson.", tableName: "Onboarding",
@@ -207,9 +203,12 @@ private struct PlanWaitView: View {
 
   private func steps(at date: Date) -> [GuideStep] {
     let guide = view.guide
-    let personalize: GuideStep =
-      guide.state(.personalize) == .later
-      ? .questionsLater : .personalize(guide, state: .done)
+    let personalize: GuideStep? =
+      switch guide.steps.first(where: { $0.key == .personalize })?.state {
+      case nil: nil
+      case .later: .questionsLater
+      case .some: .personalize(guide, state: .done)
+      }
     let writtenTitle = view.firstLesson?.value1.title
 
     let lesson: GuideStep
@@ -217,13 +216,14 @@ private struct PlanWaitView: View {
 
     switch wait {
     case .lesson(let phase):
-      let seconds = SetupWait.lessonOneSeconds(view.goal.kind)
+      let seconds = SetupWait.lessonOneSeconds(
+        view.goal.kind, preparationMinutes: guide.lesson.preparationMinutes)
       let started = run.wait.runStartedAt ?? since
       let share = WaitEstimate.share(since: started, seconds: seconds, at: date)
       lesson = GuideStep(
         id: "lesson", state: .working, symbol: "book", title: lessonTitle(phase),
         detail: minutesLeft(seconds: seconds, share: share, since: started, at: date),
-        share: share)
+        share: share, turns: isLate(seconds: seconds, since: started, at: date))
       plan = .plan()
     case .lessonReady(let ready):
       lesson = GuideStep(
@@ -239,7 +239,7 @@ private struct PlanWaitView: View {
         id: "plan", state: .working, symbol: "map",
         title: phase == .notice ? noticeTitle : Text(SetupStrip<EmptyView>.building),
         detail: minutesLeft(seconds: seconds, share: share, since: started, at: date),
-        share: share)
+        share: share, turns: isLate(seconds: seconds, since: started, at: date))
     case .planReady:
       lesson = lessonRow(writtenTitle)
       plan = .plan(state: .current)
@@ -248,7 +248,7 @@ private struct PlanWaitView: View {
       plan = .plan()
     }
 
-    return [.goal(guide), personalize, lesson, plan]
+    return [.goal(guide), personalize, lesson, plan].compactMap(\.self)
   }
 
   private func lessonRow(_ title: String?) -> GuideStep {
@@ -258,19 +258,25 @@ private struct PlanWaitView: View {
   }
 
   private func lessonTitle(_ phase: SetupWait.LessonPhase) -> Text {
-    switch phase {
-    case .notice: noticeTitle
-    case .preparing: Text(LocalizedStringResource.preparingLessonOne)
-    case .writing: Text(LocalizedStringResource.writingLessonOne)
-    }
+    phase == .notice ? noticeTitle : Text(LocalizedStringResource.writingLessonOne)
   }
 
-  private func minutesLeft(seconds: Double, share: Double, since: Date, at date: Date) -> Text? {
-    WaitEstimate.minutesLeft(seconds: seconds, share: share, since: since, at: date).map {
-      Text(
-        "About \(studyDuration(minutes: $0)) left", tableName: "Onboarding",
-        comment: "How long the step being written has left, such as About 1 min left")
+  private func isLate(seconds: Double, since: Date, at date: Date) -> Bool {
+    date >= since.addingTimeInterval(seconds)
+  }
+
+  /// Past the usual time no number would be true, so the wait says that instead of nothing.
+  private func minutesLeft(seconds: Double, share: Double, since: Date, at date: Date) -> Text {
+    guard
+      let minutes = WaitEstimate.minutesLeft(
+        seconds: seconds, share: share, since: since, at: date)
+    else {
+      return Text("This is taking longer than usual.", tableName: "Mock")
     }
+
+    return Text(
+      "About \(studyDuration(minutes: minutes)) left", tableName: "Onboarding",
+      comment: "How long the step being written has left, such as About 1 min left")
   }
 
   /// A press made before what came up could be seen was for what was there.

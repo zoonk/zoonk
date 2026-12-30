@@ -1,6 +1,8 @@
 import { isWorkFinished } from "../_utils/work-progress";
+import { type ChapterMoves } from "./chapter-moves";
 import { type ChapterLesson, type ChapterOrder, chapterKey } from "./chapter-turns";
 import { cutPathStages } from "./cut-path-stages";
+import { isReached } from "./keep-stages";
 import { type Closer, type SavedStop } from "./opening-chapters";
 import { type CloserKind, type PathItem, isCloser } from "./path-item";
 import { isStandIn } from "./plan-item-rules";
@@ -23,18 +25,25 @@ function isUnplaced(item: PathItem): boolean {
 
 function toSavedStops({
   courseLevels,
+  releasesStages,
   roundOf,
   saved,
   startedItemIds,
 }: {
   courseLevels: boolean;
+  releasesStages: boolean;
   roundOf: (item: PathItem) => number;
   saved: readonly PathItem[];
   startedItemIds: ReadonlySet<string>;
 }): SavedStop[] {
-  return saved.flatMap((item): SavedStop[] => {
+  return saved.flatMap((item, index): SavedStop[] => {
     const started = item.id !== null && startedItemIds.has(item.id);
-    const { key, stage, status } = item;
+    const { key, status } = item;
+
+    // The call a finished chapter still owes stays with it.
+    const owed = isCloser(item) && isReached({ status: saved[index - 1]?.status ?? "todo" });
+    const released = releasesStages && !owed && !isReached({ started, status });
+    const stage = released ? null : item.stage;
 
     if (isCloser(item)) {
       const firstLessonKey = item.facts?.firstLessonKey;
@@ -45,10 +54,34 @@ function toSavedStops({
     }
 
     const round = roundOf(item);
-    const lesson = toCutLesson({ ...item, round, ...(courseLevels && { courseLevel: round }) });
+
+    const lesson = toCutLesson({
+      ...item,
+      round,
+      stage,
+      ...(courseLevels && { courseLevel: round }),
+    });
 
     return [{ ...lesson, kind: "lesson", started }];
   });
+}
+
+/** The last stage the learner began and hadn't finished. */
+function findOpenStage({
+  saved,
+  startedItemIds,
+}: {
+  saved: readonly PathItem[];
+  startedItemIds: ReadonlySet<string>;
+}): number | null {
+  const lessons = saved.filter((item) => !isCloser(item));
+
+  const began = lessons.findLast(
+    ({ id, status }) => status === "done" || (id !== null && startedItemIds.has(id)),
+  );
+
+  const stage = began?.stage ?? null;
+  return lessons.some((item) => item.stage === stage && item.status === "todo") ? stage : null;
 }
 
 function findAnchor({
@@ -212,12 +245,15 @@ function toCloserItem({
 }
 
 export function placePathStages({
+  chapterMoves,
+  coursePlaces,
   lastStage = 0,
   lessons,
   oneStage,
   openingKey,
   order,
   prerequisites,
+  releasesStages = false,
   roundOf,
   saved,
   startedItemIds = new Set(),
@@ -235,17 +271,24 @@ export function placePathStages({
   startedItemIds?: ReadonlySet<string>;
   studiedSkillIds?: ReadonlySet<string>;
   unitCallMinutes?: number;
+  chapterMoves?: ChapterMoves;
+  coursePlaces?: ReadonlyMap<string, number>;
+  /** The learner is moving chapters: what they haven't reached leaves the stage that held it. */
+  releasesStages?: boolean;
 }): { items: PathItem[]; lastStage: number } {
   const courseLevels = lessons.some((lesson) => lesson.courseLevel !== undefined);
 
   const { blocks, maxStage } = cutPathStages({
+    chapterMoves,
+    coursePlaces,
     items: lessons.map((lesson) => toCutLesson(lesson)),
     maxStage: lastStage,
     oneStage,
+    openStage: releasesStages ? findOpenStage({ saved, startedItemIds }) : null,
     openingKey,
     order,
     prerequisites,
-    saved: toSavedStops({ courseLevels, roundOf, saved, startedItemIds }),
+    saved: toSavedStops({ courseLevels, releasesStages, roundOf, saved, startedItemIds }),
     studiedSkillIds,
   });
 

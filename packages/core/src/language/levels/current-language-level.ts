@@ -2,7 +2,13 @@ import "server-only";
 import { type Goal, type TransactionClient, db } from "@zoonk/db";
 import { formatCefrScore } from "@zoonk/utils/cefr";
 import { type JsonObject, isJsonObject } from "@zoonk/utils/json";
-import { getStatedLanguageScore, languagePlanningBand } from "../aims/language-aims";
+import {
+  type LanguageStart,
+  getLanguageStart,
+  getReachedScore,
+  getStartHours,
+  getStatedLanguageScore,
+} from "../aims/language-aims";
 import { readLevelTestDetails } from "../level-test/read-level-test-summary";
 import { TAP_ASSESSED_SKILLS, getMeasuredSkillScore } from "./skill-level-rules";
 
@@ -62,7 +68,7 @@ export async function loadCurrentLanguageLevel(
   const { planningStart } = readLevelTestDetails(goal);
 
   const start =
-    forPlanning && typeof planningStart === "number" ? Math.max(0, planningStart - 1) : null;
+    forPlanning && typeof planningStart === "number" ? getReachedScore(planningStart) : null;
 
   const stated = getStatedLanguageScore(details.level);
 
@@ -85,8 +91,21 @@ export async function loadCurrentLanguageLevel(
     return null;
   }
 
-  const weaker = Math.min(...scores);
-  return formatCefrScore(start === null ? weaker : languagePlanningBand(weaker));
+  return formatCefrScore(Math.min(...scores));
+}
+
+/**
+ * The level the goal's plan starts at, and its first lesson with it: a test's, moved by the lessons
+ * since, or else the one the learner said.
+ */
+export async function loadLanguageStart(
+  goal: Pick<Goal, "details" | "kind" | "targetLanguage" | "userId">,
+  { db: client = db }: { db?: TransactionClient } = {},
+): Promise<LanguageStart> {
+  const current = await loadCurrentLanguageLevel(goal, { db: client, forPlanning: true });
+  const details = isJsonObject(goal.details) ? goal.details : {};
+
+  return getLanguageStart(getStartHours(current ?? details.level) ?? 0);
 }
 
 export async function loadGoalLevelDetails(

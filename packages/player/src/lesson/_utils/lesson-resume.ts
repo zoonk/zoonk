@@ -1,19 +1,30 @@
 import { type LessonPlace } from "@zoonk/core/lesson-player/lesson-place-contract";
-import { isAnswerableStep } from "@zoonk/core/lesson-player/lesson-run";
+import { awaitsReturn, isAnswerableStep } from "@zoonk/core/lesson-player/lesson-run";
 import { type LessonPlayerState } from "../lesson-player-state";
 import { type LessonRunAnswers, type PlayableLibraryStep } from "../lesson-player-types";
-import { comesBackAfterMiss } from "./drawn-steps";
 import { finishScreens, isAtEnd } from "./lesson-end";
 import { enterPosition } from "./lesson-flow";
 import { restorePlace } from "./lesson-place";
 import { fromRunAnswer } from "./lesson-results";
 import { canSelfCorrect } from "./lesson-steps";
+import { readSecondTurn, returnsAs } from "./missed-steps";
 import { omitKeys, pickKeys } from "./records";
 
 type ShownAnswer = { answer: LessonRunAnswers[number]; step: PlayableLibraryStep };
 
-function isAfterRightAnswer(answer: LessonRunAnswers[number], earlier: LessonRunAnswers): boolean {
-  return earlier.some((other) => other.stepId === answer.stepId && other.isCorrect);
+/** Tiles put right in place still leave the screen its return at the end. */
+function isSettled(answer: LessonRunAnswers[number], earlier: LessonRunAnswers): boolean {
+  const tries = earlier.filter((other) => other.stepId === answer.stepId);
+
+  return (
+    tries.some((other) => other.isCorrect) &&
+    !awaitsReturn(
+      tries.map((other) => ({
+        answerKind: other.answer?.kind ?? null,
+        isCorrect: other.isCorrect,
+      })),
+    )
+  );
 }
 
 /** Saved, with only its reply lost. */
@@ -26,8 +37,8 @@ function isSaved(answer: LessonRunAnswers[number], saved: LessonRunAnswers): boo
 }
 
 /**
- * A held answer the run already has counts once. The server records nothing on a screen after its
- * right answer, so a held answer behind one never counts.
+ * A held answer the run already has counts once. The server records nothing on a screen once a
+ * right answer settles it, so a held answer behind one never counts.
  */
 export function addHeldAnswers(
   answers: LessonRunAnswers,
@@ -37,8 +48,7 @@ export function addHeldAnswers(
     ...answers,
     ...held.filter(
       (answer, index) =>
-        !isSaved(answer, answers) &&
-        !isAfterRightAnswer(answer, [...answers, ...held.slice(0, index)]),
+        !isSaved(answer, answers) && !isSettled(answer, [...answers, ...held.slice(0, index)]),
     ),
   ];
 }
@@ -58,28 +68,29 @@ export function getRunVerdicts(answers: LessonRunAnswers): Record<string, boolea
   );
 }
 
-function getMissedOnce({
+function getOwedReturns({
   answers,
   queue,
-  steps,
+  state: { steps, targetLanguage },
 }: {
   answers: LessonRunAnswers;
   queue: string[];
-  steps: LessonPlayerState["steps"];
+  state: Pick<LessonPlayerState, "steps" | "targetLanguage">;
 }): string[] {
-  return queue.filter((stepId) => {
+  const turns = queue.flatMap((stepId) => {
     const step = steps[stepId];
     const tries = answers.filter((answer) => answer.stepId === stepId);
-
-    return (
-      step &&
-      comesBackAfterMiss(step) &&
-      tries.length === 1 &&
-      (tries[0]?.counted ?? tries[0]?.result.checked) &&
-      !tries[0].isCorrect &&
-      !(step.kind === "activity" && tries[0].result.isCorrect)
-    );
+    return step ? [{ step, turn: readSecondTurn({ answers: tries, step, targetLanguage }) }] : [];
   });
+
+  const listTurns = (state: "owed" | "played") =>
+    turns.filter(({ turn }) => turn === state).map(({ step }) => step);
+
+  const [owed, played] = [listTurns("owed"), listTurns("played")];
+
+  return owed
+    .filter((step, index) => !returnsAs(step, [...played, ...owed.slice(0, index)]))
+    .map(({ id }) => id);
 }
 
 function getRetried(answers: LessonRunAnswers): string[] {
@@ -170,12 +181,12 @@ export function requeueRetries(
   answers: LessonRunAnswers,
 ): LessonPlayerState {
   const queue = state.queue.filter((stepId, index) => state.queue.indexOf(stepId) === index);
-  const missedOnce = getMissedOnce({ answers, queue, steps: state.steps });
+  const owed = getOwedReturns({ answers, queue, state });
 
   return {
     ...state,
-    queue: [...queue, ...missedOnce],
-    retried: [...getRetried(answers), ...missedOnce],
+    queue: [...queue, ...owed],
+    retried: [...new Set([...getRetried(answers), ...owed])],
   };
 }
 
@@ -223,14 +234,9 @@ export function mergeUntouched(
       index <= lesson.position || !untouched.includes(id) || lesson.queue.indexOf(id) === index,
   );
 
-  const missedOnce = getMissedOnce({
-    answers: saved,
-    queue: [...new Set(kept)],
-    steps: state.steps,
-  });
-
-  const owed = missedOnce.filter((id) => kept.indexOf(id) === kept.lastIndexOf(id));
-  const queue = [...kept, ...owed];
+  const owed = getOwedReturns({ answers: saved, queue: [...new Set(kept)], state });
+  const added = owed.filter((id) => kept.indexOf(id) === kept.lastIndexOf(id));
+  const queue = [...kept, ...added];
 
   const merged = restorePlace(
     {
@@ -244,7 +250,7 @@ export function mergeUntouched(
         ...new Set([
           ...state.retried.filter((id) => !untouched.includes(id)),
           ...getRetried(saved),
-          ...missedOnce,
+          ...owed,
         ]),
       ],
       revealed: restored.revealed,
@@ -302,6 +308,24 @@ function resumePracticeRetry(state: LessonPlayerState, answers: LessonRunAnswers
   return enterPosition({ ...state, firstAttempts, queue }, length);
 }
 
+/** Tiles the learner missed and left before putting them right. */
+function findUnfinishedFix(state: LessonPlayerState, answers: LessonRunAnswers): string | null {
+  const last = answers.at(-1);
+  const step = last && state.steps[last.stepId];
+
+  const isUnfinished =
+    last?.answer &&
+    step &&
+    state.queue.includes(step.id) &&
+    !last.isCorrect &&
+    (last.counted ?? last.result.checked) &&
+    !last.result.disputed &&
+    answers.filter((answer) => answer.stepId === step.id && !answer.result.disputed).length === 1 &&
+    canSelfCorrect({ answer: last.answer, step });
+
+  return isUnfinished ? step.id : null;
+}
+
 export function resumeLesson(
   state: LessonPlayerState,
   answers: LessonRunAnswers,
@@ -313,29 +337,28 @@ export function resumeLesson(
     return state;
   }
 
+  const restored = restoreAnswers(state, known);
+  const fixing = findUnfinishedFix(restored, known);
+
   const resumed = {
-    ...restorePlace(requeueRetries(restoreAnswers(state, known), known), place),
+    ...restorePlace(
+      requeueRetries(
+        restored,
+        known.filter((answer) => answer.stepId !== fixing),
+      ),
+      place,
+    ),
     firstVerdicts: getRunVerdicts(known),
   };
 
-  const last = known.at(-1);
-  const step = last && resumed.steps[last.stepId];
-  const index = last ? resumed.queue.indexOf(last.stepId) : -1;
-
-  if (
-    last?.answer &&
-    step &&
-    index >= 0 &&
-    !last.isCorrect &&
-    (last.counted ?? last.result.checked) &&
-    !last.result.disputed &&
-    !resumed.retried.includes(last.stepId) &&
-    canSelfCorrect({ answer: last.answer, step })
-  ) {
+  if (fixing) {
     return {
-      ...enterPosition({ ...resumed, results: omitKeys(resumed.results, [step.id]) }, index),
-      missedTry: resumed.results[step.id] ?? null,
-      selfCorrected: [step.id],
+      ...enterPosition(
+        { ...resumed, results: omitKeys(resumed.results, [fixing]) },
+        resumed.queue.indexOf(fixing),
+      ),
+      missedTry: resumed.results[fixing] ?? null,
+      selfCorrected: [fixing],
     };
   }
 

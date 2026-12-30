@@ -34,7 +34,7 @@ export function completedLessonRuns({
 
   return sql`
     SELECT run.ended_at, run.local_date, lesson.id AS lesson_id, lesson.title,
-      lesson.home_chapter_id
+      lesson.home_chapter_id, lesson.target_language
     FROM learning_events run
     JOIN library_lessons lesson ON lesson.id = (run.content_ids->>'lessonId')::uuid
     WHERE run.user_id = ${userId}

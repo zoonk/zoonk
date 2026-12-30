@@ -72,6 +72,23 @@ export function getCompanyCostMicros({
     : getEstimatedCostMicros({ generated, kind });
 }
 
+/** What a claim takes from the day of whoever makes it, on a company's site or not. */
+export function estimateCost({
+  company,
+  generated,
+  kind,
+  seconds,
+}: {
+  company: boolean;
+  generated: boolean;
+  kind: UsageKind;
+  seconds?: number;
+}): number {
+  return company
+    ? getCompanyCostMicros({ generated, kind })
+    : getEstimatedCostMicros({ generated, kind, seconds });
+}
+
 function listAiAsks({
   generated,
   kind,

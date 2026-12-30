@@ -38,6 +38,13 @@ const wonStageSchema = z.object(stageWonFields).meta({ id: "StudyStoryWonStage" 
 export const doneBeatSchema = beat.extend({
   brainPower: count,
   correct: count,
+  easier: z
+    .boolean()
+    .optional()
+    .meta({
+      description:
+        "The review was one the learner asked for when lessons felt too hard, as its block's `easier`. Absent otherwise",
+    }),
   kind: z.literal("done"),
   marks: z.array(z.enum(["right", "wrong", "partial", "skipped"])).optional(),
   mistakesFixed: count.optional(),

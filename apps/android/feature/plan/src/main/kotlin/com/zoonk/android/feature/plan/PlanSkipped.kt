@@ -67,7 +67,6 @@ private fun SkippedItem(
             title,
             row.key,
             edits,
-            value = if (group || row.lessons > 1) lessonCount(row.lessons.toInt()) else null,
             onClick = if (group) ({ open = !open }) else null,
             expanded = open.takeIf { group },
         )
@@ -85,7 +84,6 @@ private fun SkippedLine(
     title: String,
     key: String,
     edits: PlanEdits,
-    value: String? = null,
     onClick: (() -> Unit)? = null,
     expanded: Boolean? = null,
     indent: Boolean = false,
@@ -96,7 +94,6 @@ private fun SkippedLine(
         onClick = onClick,
         expanded = expanded,
         indent = if (indent) ROWS_INDENT else 0.dp,
-        meta = value?.let { { Text(it) } },
         supporting =
             if (edits.addBackFailure == key) {
                 { Text(stringResource(R.string.today_save_failed), color = MaterialTheme.colorScheme.error) }

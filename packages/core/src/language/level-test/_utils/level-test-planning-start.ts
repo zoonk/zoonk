@@ -1,5 +1,5 @@
-import { type CefrLevel } from "@zoonk/utils/cefr";
-import { languagePlanningBand } from "../../aims/language-aims";
+import { type CefrLevel, clampCefrScore } from "@zoonk/utils/cefr";
+import { A2_START, getPlanningStart } from "../../aims/language-aims";
 import { getBand, getLevelTestAssessment } from "../level-test-rules";
 import { getMean } from "./level-test-posterior";
 
@@ -12,10 +12,13 @@ const HALF_STEP = 0.5;
  */
 export function getLevelTestPlanningStart({
   input,
+  isConversational = false,
   skipped,
   stated,
 }: {
   input: Parameters<typeof getLevelTestAssessment>[0];
+  /** They said they hold a simple conversation. */
+  isConversational?: boolean;
   skipped: CefrLevel | undefined;
   /** The level the learner said, as the test read it; null when they said none. */
   stated: number | null;
@@ -41,12 +44,15 @@ export function getLevelTestPlanningStart({
   // The posterior estimates the level being studied. A supported statement names a level reached.
   const reached = Math.max(0, mean - 1);
   const claimed = stated === null ? 0 : getClaimedLevel({ finished, reached, stated });
-  const start = languagePlanningBand(Math.max(reached, claimed, skipped ? getBand(skipped) : 0));
+  const placed = getPlanningStart(Math.max(reached, claimed, skipped ? getBand(skipped) : 0));
+
+  // Only answers that miss A1 itself send them back to the greetings.
+  const start = isConversational && clampCefrScore(mean) > 0 ? Math.max(placed, A2_START) : placed;
 
   const planningStart =
     finished.length === assessment.length || stated === null
       ? start
-      : Math.min(start, languagePlanningBand(stated));
+      : Math.min(start, getPlanningStart(stated));
 
   return { planningStart, startingSkill: next?.mean === mean ? undefined : lowest.skill };
 }

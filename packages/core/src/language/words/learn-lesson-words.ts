@@ -1,0 +1,43 @@
+import "server-only";
+import { type TransactionClient, sql } from "@zoonk/db";
+import { getDateInTimeZone } from "@zoonk/utils/time-zone";
+import { startSchedule } from "./word-schedule";
+
+/**
+ * A finished lesson's words come back the next day, whether they were answered right or not. One
+ * learned before keeps the schedule it has, and gets its first when it never had any.
+ */
+export async function learnLessonWords(
+  tx: TransactionClient,
+  {
+    learnedAt,
+    stepIds,
+    timeZone,
+    userId,
+  }: {
+    learnedAt: Date;
+    /** The lesson's screens, of whichever version the learner played. */
+    stepIds: readonly string[];
+    timeZone: string;
+    userId: string;
+  },
+): Promise<void> {
+  const { dueOn } = startSchedule(getDateInTimeZone({ date: learnedAt, timeZone }));
+
+  // The key-share lock keeps a staff merge from deleting a word before its row here is saved.
+  await tx.execute(sql`
+    WITH taught AS (
+      SELECT word.id, word.word, word.target_language FROM words AS word
+      WHERE word.id IN (
+        SELECT step.word_id FROM library_steps AS step
+        WHERE step.id = ANY(${sql.param([...stepIds])}::uuid[])
+          AND step.kind IN ('vocabulary', 'translation')
+      )
+      ORDER BY word.id FOR KEY SHARE OF word
+    )
+    INSERT INTO learner_words (user_id, word_id, language, text, due_on)
+    SELECT ${userId}::uuid, id, target_language, word, ${dueOn}::date FROM taught
+    ON CONFLICT (user_id, word_id) DO UPDATE SET due_on = EXCLUDED.due_on
+    WHERE learner_words.due_on IS NULL
+  `);
+}

@@ -25,6 +25,7 @@ export const STORY_BUDDY_CLASS =
 type DoneFacts = {
   brainPower: number;
   correct: number;
+  easier?: boolean;
   marks?: Beat<"done">["marks"];
   mistakesFixed?: number;
   netScore: number | null;
@@ -34,9 +35,11 @@ type DoneFacts = {
 };
 
 function useDoneTitle({
+  easier,
   taskKind,
   testedOut,
 }: {
+  easier: boolean;
   taskKind: DoneFacts["taskKind"];
   testedOut: boolean;
 }) {
@@ -46,7 +49,13 @@ function useDoneTitle({
     case "learn":
       return testedOut ? t("You already knew this") : t("Lesson complete");
     case "review":
-      return t("Review complete");
+      return easier
+        ? t({
+            description:
+              "The end of the short, easier review a learner asked for after saying their lessons are too hard.",
+            message: "Easier round complete",
+          })
+        : t("Review complete");
     case "practice":
       return t("Practice complete");
     case "produce":
@@ -164,7 +173,11 @@ type DoneScreenProps = {
 };
 
 function TaskDone({ arrives, buddy, facts, testedOut }: DoneScreenProps) {
-  const title = useDoneTitle({ taskKind: facts.taskKind, testedOut });
+  const title = useDoneTitle({
+    easier: facts.easier === true,
+    taskKind: facts.taskKind,
+    testedOut,
+  });
 
   return (
     <>

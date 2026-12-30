@@ -98,9 +98,10 @@ private val OPENING_QUOTE_THEN_SPACE = Regex("(^|[^\\p{L}\\p{N}.,!?…])«[ \t]+
 /**
  * Main's `keepSpacedMarks`: French writes a space before ":", ";", "?", "!" and "»" and after "«", and a plain one can
  * leave the mark on another line than its words. This keeps the spaces a text has on the mark's line and adds none.
+ * A line's spaced Japanese or Chinese words stay whole too.
  */
 internal fun keepSpacedMarks(text: String): String =
-    text.replace(SPACE_BEFORE_MARK, NBSP).replace(OPENING_QUOTE_THEN_SPACE) { "${it.groupValues[1]}«$NBSP" }
+    keepWordsWhole(text.replace(SPACE_BEFORE_MARK, NBSP).replace(OPENING_QUOTE_THEN_SPACE) { "${it.groupValues[1]}«$NBSP" })
 
 /**
  * AI-written numbers set the way the learner's language prints them, so they match the readouts

@@ -5,7 +5,7 @@
   /// `=duelLost`: a lost Trickster fight. `=examCalendar`: the exam date sheet's empty calendar,
   /// open on an offered date's month. `=reviewNext`: a Review as Today's tile and as Up next.
   /// `=switches`: a settings switch on and off. `=alphabet`: the Plan's path under a language's
-  /// alphabet lesson, not yet skipped.
+  /// reading lessons, not yet skipped.
   enum DebugPlanStates {
     static let sections: Set<String> = [
       "finished", "finishedPlain", "finishedRelated", "duelLost", "examCalendar",

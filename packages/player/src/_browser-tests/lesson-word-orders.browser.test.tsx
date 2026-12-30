@@ -23,7 +23,6 @@ const RAINING = {
   distractors: ["piove", "treno"],
   explanation: EXPLANATION,
   id: crypto.randomUUID(),
-  ordersPending: false,
   otherSentenceOrders: ["Quando pioveva è arrivato l'autobus"],
   otherTranslationOrders: ["O ônibus chegou quando chovia."],
   romanization: null,
@@ -32,14 +31,13 @@ const RAINING = {
   translationDistractors: ["trem"],
 };
 
-function sentenceStep(kind: "listening" | "reading", ordersPending = false): PlayableLanguageStep {
+function sentenceStep(kind: "listening" | "reading", hasOrders = true): PlayableLanguageStep {
   const id = crypto.randomUUID();
 
   const sentence = {
     ...RAINING,
-    ordersPending,
-    otherSentenceOrders: ordersPending ? [] : RAINING.otherSentenceOrders,
-    otherTranslationOrders: ordersPending ? [] : RAINING.otherTranslationOrders,
+    otherSentenceOrders: hasOrders ? RAINING.otherSentenceOrders : [],
+    otherTranslationOrders: hasOrders ? RAINING.otherTranslationOrders : [],
   };
 
   const [exercise] = serializeExerciseSteps({
@@ -109,9 +107,8 @@ describe("word orders", () => {
       words.length,
     );
 
-    await expect.element(feedback.getByText(EXPLANATION)).toBeVisible();
-
     await expectOtherVersion(SENTENCE);
+    await expectCount(feedback.getByText(EXPLANATION), 0);
   });
 });
 
@@ -274,7 +271,7 @@ describe("pending word orders", () => {
   ])(
     "waits for the server to accept a missing $kind order (spoken fallback: $spoken)",
     async ({ kind, spoken, words }) => {
-      const localStep = sentenceStep(kind, true);
+      const localStep = sentenceStep(kind, false);
 
       const step = spoken
         ? { ...spokenAnswerStep(), id: localStep.id, listening: localStep.exercise }
@@ -317,7 +314,7 @@ describe("pending word orders", () => {
   );
 
   it("waits for a real reading miss before offering another try, and shows the answer after the second", async () => {
-    const step = sentenceStep("reading", true);
+    const step = sentenceStep("reading", false);
     const lesson = buildLesson([step], { language: "pt", targetLanguage: "it" });
     const server = localAdapters(lesson);
     const first = Promise.withResolvers<Awaited<ReturnType<LessonPlayerAdapters["checkStep"]>>>();
@@ -356,8 +353,8 @@ describe("pending word orders", () => {
     await expect.element(page.getByRole("button", { name: /^Continue/u })).toBeVisible();
   });
 
-  it("keeps a locally right answer instant while its orders are pending", async () => {
-    const lesson = buildLesson([sentenceStep("reading", true)]);
+  it("keeps a right answer instant", async () => {
+    const lesson = buildLesson([sentenceStep("reading", false)]);
     const reply = Promise.withResolvers<Awaited<ReturnType<LessonPlayerAdapters["checkStep"]>>>();
 
     renderLessonPlayer({
@@ -371,22 +368,8 @@ describe("pending word orders", () => {
     await expect.element(feedback.getByText("Correct!")).toBeVisible();
   });
 
-  it("keeps a non-pending local miss instant", async () => {
-    const lesson = buildLesson([sentenceStep("reading")]);
-    const reply = Promise.withResolvers<Awaited<ReturnType<LessonPlayerAdapters["checkStep"]>>>();
-
-    renderLessonPlayer({
-      adapters: buildAdapters(lesson, { checkStep: () => reply.promise }),
-      lesson,
-    });
-
-    await placeWords(["pioveva", "Quando", "l'autobus", "è", "arrivato"]);
-    await check.click();
-    await expectFirstMiss();
-  });
-
   it("keeps the words in place while the server checks them, and frees them if the check fails", async () => {
-    const lesson = buildLesson([sentenceStep("reading", true)], {
+    const lesson = buildLesson([sentenceStep("reading", false)], {
       language: "pt",
       targetLanguage: "it",
     });
@@ -421,7 +404,7 @@ describe("pending word orders", () => {
 
   describe("a slow or failed check", () => {
     it("uses a new attempt for rearranged words after a failed check and reuses it for unchanged words", async () => {
-      const lesson = buildLesson([sentenceStep("reading", true)], {
+      const lesson = buildLesson([sentenceStep("reading", false)], {
         language: "pt",
         targetLanguage: "it",
       });

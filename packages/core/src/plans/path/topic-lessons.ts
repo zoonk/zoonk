@@ -11,7 +11,10 @@ export type SkillLessonOrders = ReadonlyMap<string, readonly string[]>;
  */
 const SPARE_LESSONS = 2;
 
-/** A language situation keeps to its size, since a level's lessons are counted by it. */
+/**
+ * A language situation is always counted, so each lesson stays with the one it was settled under;
+ * its chapter still keeps a lesson or two over its size (`countKept`).
+ */
 export function getSpareLessons(goal: { kind: string }): number {
   return goal.kind === "language" ? 0 : SPARE_LESSONS;
 }
@@ -26,6 +29,13 @@ function compareCourseOrder(a: PlannerLesson, b: PlannerLesson): number {
     (a.courseOrder?.round ?? 0) - (b.courseOrder?.round ?? 0) ||
     (a.courseOrder?.position ?? 0) - (b.courseOrder?.position ?? 0)
   );
+}
+
+/**
+ * Cutting a chapter's last lesson or two would leave its scene out, so only a longer one is cut.
+ */
+function countKept({ lessons, written }: { lessons: number; written: number }): number {
+  return written <= lessons + SPARE_LESSONS ? Math.max(lessons, written) : lessons;
 }
 
 function listCountedSkills({
@@ -71,7 +81,8 @@ export function listOverfullTopics<Lesson extends PlannerLesson>({
  * the one the path assigns it to and is narrowed to it, so the path's own assignment of what's left
  * can't move it; a settled one counts for the topic the learner settled it under, even once it's
  * linked elsewhere, or another topic's credit would leave its own a lesson short. A topic a course
- * outlines is its chapter, so it stays whole.
+ * outlines is its chapter, so it stays whole, and so does every chapter from a language learner's
+ * start on (`whole`).
  */
 export function keepTopicLessons<Lesson extends PlannerLesson>({
   graph,
@@ -81,6 +92,7 @@ export function keepTopicLessons<Lesson extends PlannerLesson>({
   settings,
   spare = 0,
   startLessonId,
+  whole = false,
 }: {
   graph: PlanGraph;
   items: readonly Pick<ExistingPlanItem, "lessonId" | "skillId" | "status">[];
@@ -90,6 +102,7 @@ export function keepTopicLessons<Lesson extends PlannerLesson>({
   /** How far over its size a topic may run before the plan cuts it to its size. */
   spare?: number;
   startLessonId?: string | null;
+  whole?: boolean;
 }): Lesson[] {
   const settledUnder = new Map(
     items.flatMap((item) =>
@@ -112,7 +125,17 @@ export function keepTopicLessons<Lesson extends PlannerLesson>({
     return [...lessons];
   }
 
-  const room = new Map(counted.map((skill) => [skill.skillId, skill.lessons]));
+  const written = Map.groupBy(
+    pinned.filter((lesson) => !lesson.reading && !deeper.has(lesson.lessonId)),
+    (lesson) => assigned.get(lesson.lessonId),
+  );
+
+  const room = new Map(
+    counted.map(({ lessons: size, skillId }) => [
+      skillId,
+      whole ? Infinity : countKept({ lessons: size, written: written.get(skillId)?.length ?? 0 }),
+    ]),
+  );
 
   const places = new Map(
     counted.map(({ skillId }) => [
@@ -139,7 +162,7 @@ export function keepTopicLessons<Lesson extends PlannerLesson>({
         const skillId = assigned.get(lesson.lessonId) ?? "";
         const left = room.get(skillId);
 
-        if (left === undefined || deeper.has(lesson.lessonId)) {
+        if (left === undefined || lesson.reading || deeper.has(lesson.lessonId)) {
           return [];
         }
 

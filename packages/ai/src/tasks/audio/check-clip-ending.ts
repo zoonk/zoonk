@@ -8,7 +8,7 @@ import { runObjectTask } from "../_utils/run-object-task";
 import systemPrompt from "./check-clip-ending.prompt.md";
 
 /**
- * Nobody waits on this check, so accuracy decides and cost breaks the tie: in the
+ * A lesson waits on it only a few seconds, so accuracy decides and cost breaks the tie: in the
  * `check-clip-ending` eval, MiMo caught every addition with no false alarm for the least. It takes
  * no JSON schema, so it writes the answer from the prompt.
  */

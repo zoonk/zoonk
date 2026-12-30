@@ -1,0 +1,37 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "1c180aec-9749-4a37-b1a0-487df2608324",
+  "prevIds": ["b204db9a-dcb2-45d7-ac37-9eeee3339e33"],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": ["column", "public", "library_lessons", "reading_signs"],
+      "writes": [
+        "s|col|public.library_lessons.reading_signs",
+        "n|col|public.library_lessons.reading_signs",
+        "e|col|public.library_lessons.reading_signs"
+      ],
+      "reads": ["n|tbl|public.library_lessons", "n|sch|public"]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "library_lessons",
+        "name": "reading_signs",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

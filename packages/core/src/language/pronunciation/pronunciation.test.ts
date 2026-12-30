@@ -81,12 +81,16 @@ function mockHeard({ heard, word }: { heard: string; word: string }) {
   const transcript = sentenceOf(heard);
   mockTranscripts(transcript, transcript);
 
+  if (isCorrect) {
+    return;
+  }
+
   judgeHears({
     transcript,
     words: sentenceOf(word)
       .split(" ")
       .map((text) =>
-        text === word && !isCorrect
+        text === word
           ? { heard, issue: "sound", status: "different", text }
           : { heard: null, issue: null, status: "correct", text },
       ),
@@ -648,8 +652,8 @@ describe(answerPronunciationReview, () => {
     ).resolves.toMatchObject({ grade: { isCorrect: true }, status: "graded" });
   });
 
-  it("passes a matching transcript when the audio model fails, but never fails on spelling alone", async () => {
-    const { goal, user, word } = await learnerWithWord();
+  it("never fails a word on its spelling alone when the audio model is down", async () => {
+    const { goal, user, word } = await learnerWithWord("dock");
     const review = await pronunciationReviewFixture({ userId: user.id, wordId: word.id });
 
     const answer = (text: string) => {
@@ -670,7 +674,7 @@ describe(answerPronunciationReview, () => {
       });
     };
 
-    await expect(answer("hent")).rejects.toThrow("provider down");
+    await expect(answer("dog")).resolves.toMatchObject({ grade: { isCorrect: true } });
     await expect(answer(word.word)).resolves.toMatchObject({ grade: { isCorrect: true } });
 
     expect(transcribeSpeech).toHaveBeenCalledWith(expect.objectContaining({ language: "en" }));

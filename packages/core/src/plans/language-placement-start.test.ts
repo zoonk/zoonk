@@ -5,6 +5,7 @@ import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { describe, expect, it } from "vitest";
 import { mockSession } from "../_test-utils/mock-session";
 import { tapInLevelTest } from "../_test-utils/shown-choice";
+import { uniqueLanguage } from "../_test-utils/unique-language";
 import { answerLanguageLevelTest } from "../language/level-test/answer-language-level-test";
 import { finishLanguageLevelTest } from "../language/level-test/finish-language-level-test";
 import { startLanguageLevelTest } from "../language/level-test/start-language-level-test";
@@ -105,7 +106,7 @@ describe("the first lesson after language placement", () => {
         skills: bands.map((level) => ({ lessons: 1, level })),
       });
 
-      const pair = { language: `x${crypto.randomUUID().slice(0, 8)}`, targetLanguage: "ja" };
+      const pair = { language: uniqueLanguage(), targetLanguage: "ja" };
 
       const { goal, plan } = await unplannedGoalFixture({
         ...pair,

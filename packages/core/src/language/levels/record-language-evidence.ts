@@ -28,8 +28,6 @@ import {
 
 const SPOKEN_EVIDENCE_SCORE = 0.8;
 
-const WORD_STEP_KINDS = new Set<StepKind>(["translation", "vocabulary"]);
-
 export type SkillEvidence = {
   evidence: LevelEvidence;
   language: string;
@@ -96,11 +94,7 @@ export async function loadLanguageSkillEvidence({
   return { evidence, language, skill, startScore, userId };
 }
 
-export type LanguageStepEvidence = {
-  isCorrect: boolean;
-  skill: SkillEvidence;
-  word: { stepId?: string; wordId: string } | null;
-};
+export type LanguageStepEvidence = { isCorrect: boolean; skill: SkillEvidence };
 
 /** Callers must derive `userId` from the authenticated session. */
 export async function loadLanguageStepEvidence({
@@ -111,7 +105,7 @@ export async function loadLanguageStepEvidence({
 }: {
   isCorrect: boolean;
   lesson: { level: CourseLevel; targetLanguage: string | null };
-  step: { id?: string; kind: StepKind; wordId: string | null };
+  step: { kind: StepKind };
   userId: string;
 }): Promise<LanguageStepEvidence | null> {
   const language = lesson.targetLanguage;
@@ -121,8 +115,6 @@ export async function loadLanguageStepEvidence({
     return null;
   }
 
-  const { wordId } = step;
-  const learnsWord = isCorrect && wordId !== null && WORD_STEP_KINDS.has(step.kind);
   const startScore = await loadStartScore({ language, skill, userId });
 
   return {
@@ -134,45 +126,15 @@ export async function loadLanguageStepEvidence({
       startScore,
       userId,
     },
-    word: learnsWord ? { stepId: step.id, wordId } : null,
   };
 }
 
 export async function writeLanguageStepEvidence(
   tx: TransactionClient,
-  { isCorrect, skill, word }: LanguageStepEvidence,
+  { isCorrect, skill }: LanguageStepEvidence,
 ): Promise<void> {
   await addSkillEvidence(tx, skill);
   const { language, userId } = skill;
-
-  if (word) {
-    // Key-share locks keep a staff merge from deleting this word before the learned row is saved.
-    const [original] = (
-      await tx.execute<{ id: string; word: string }>(sql`
-      SELECT id, word FROM words WHERE id = ${word.wordId}::uuid FOR KEY SHARE
-    `)
-    ).rows;
-
-    const [current] =
-      original || !word.stepId
-        ? []
-        : (
-            await tx.execute<{ id: string; word: string }>(sql`
-          SELECT word.id, word.word FROM library_steps AS step
-          JOIN words AS word ON word.id = step.word_id
-          WHERE step.id = ${word.stepId}::uuid FOR KEY SHARE OF word
-        `)
-          ).rows;
-
-    const learned = original ?? current;
-
-    if (learned) {
-      await tx
-        .insert(tables.learnerWords)
-        .values({ language, text: learned.word, userId, wordId: learned.id })
-        .onConflictDoNothing();
-    }
-  }
 
   if (!isCorrect && (await isPatternCheckDue({ db: tx, language, userId }))) {
     await oweFollowUps({
@@ -261,7 +223,7 @@ export function loadSpokenAnswerEvidence({
   return loadLanguageStepEvidence({
     isCorrect: score >= SPOKEN_EVIDENCE_SCORE,
     lesson,
-    step: { kind: "spokenAnswer", wordId: null },
+    step: { kind: "spokenAnswer" },
     userId,
   });
 }

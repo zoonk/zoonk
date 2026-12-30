@@ -1,7 +1,7 @@
 import "server-only";
 import { asc, db } from "@zoonk/db";
 import { CURRENT_STEPS } from "../../lessons/lesson-versions";
-import { ALPHABET_IDENTITY_PREFIX } from "../alphabet/alphabet-identity";
+import { isReadingLesson } from "../reading/reading-lesson-identity";
 import { listStoredLanguageReviewScreens } from "./language-review-screens";
 
 export type StoredLanguageLesson = NonNullable<
@@ -14,8 +14,8 @@ export function findLanguageLessonSkip(lesson: StoredLanguageLesson | null): str
     return "Not a language lesson.";
   }
 
-  if (lesson.identityKey.startsWith(ALPHABET_IDENTITY_PREFIX)) {
-    return "An alphabet lesson.";
+  if (isReadingLesson(lesson)) {
+    return "A reading lesson.";
   }
 
   if (lesson.contentStatus !== "completed" || lesson.steps.length === 0) {

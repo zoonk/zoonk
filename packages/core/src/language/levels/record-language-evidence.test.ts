@@ -1,8 +1,6 @@
-import { db, eq, foundRow, tables } from "@zoonk/db";
+import { db, foundRow } from "@zoonk/db";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
-import { organizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { userFixture } from "@zoonk/testing/fixtures/users";
-import { wordFixture } from "@zoonk/testing/fixtures/words";
 import { describe, expect, it } from "vitest";
 import { loadLanguageStepEvidence, writeLanguageStepEvidence } from "./record-language-evidence";
 
@@ -37,7 +35,7 @@ describe(writeLanguageStepEvidence, () => {
     await recordEvidence({
       isCorrect: true,
       lesson: ENGLISH_BEGINNER,
-      step: { kind: "listening", wordId: null },
+      step: { kind: "listening" },
       userId: user.id,
     });
 
@@ -56,42 +54,8 @@ describe(writeLanguageStepEvidence, () => {
     });
   });
 
-  it("remembers a word learned once, whatever the answers", async () => {
-    const user = await learner();
-    const org = await organizationFixture();
-    const word = await wordFixture({ organizationId: org.id, targetLanguage: "en" });
-    const vocabulary = { kind: "vocabulary" as const, wordId: word.id };
-
-    await recordEvidence({
-      isCorrect: true,
-      lesson: ENGLISH_BEGINNER,
-      step: vocabulary,
-      userId: user.id,
-    });
-
-    await recordEvidence({
-      isCorrect: true,
-      lesson: ENGLISH_BEGINNER,
-      step: vocabulary,
-      userId: user.id,
-    });
-
-    await recordEvidence({
-      isCorrect: false,
-      lesson: ENGLISH_BEGINNER,
-      step: vocabulary,
-      userId: user.id,
-    });
-
-    await expect(
-      db.$count(tables.learnerWords, eq(tables.learnerWords.userId, user.id)),
-    ).resolves.toBe(1);
-  });
-
   it("counts every answer given at the same moment, even before the skill has a level", async () => {
     const user = await learner();
-    const org = await organizationFixture();
-    const word = await wordFixture({ organizationId: org.id, targetLanguage: "en" });
     const answers = 5;
 
     await Promise.all(
@@ -99,7 +63,7 @@ describe(writeLanguageStepEvidence, () => {
         recordEvidence({
           isCorrect: true,
           lesson: ENGLISH_BEGINNER,
-          step: { kind: "vocabulary", wordId: word.id },
+          step: { kind: "vocabulary" },
           userId: user.id,
         }),
       ),
@@ -108,9 +72,5 @@ describe(writeLanguageStepEvidence, () => {
     const levels = await db.query.languageSkillLevels.findMany({ where: { userId: user.id } });
 
     expect(levels).toMatchObject([{ windowCorrect: answers, windowTotal: answers }]);
-
-    await expect(
-      db.$count(tables.learnerWords, eq(tables.learnerWords.userId, user.id)),
-    ).resolves.toBe(1);
   });
 });

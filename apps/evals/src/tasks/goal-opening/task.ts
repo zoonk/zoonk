@@ -1,4 +1,5 @@
 import { isAboveBand } from "@/lib/course-levels";
+import { type SituationCheck, checkSituations } from "@/lib/language-course-checks";
 import { type Task, type TaskCodeChecks } from "@/lib/types";
 import { includesAny, usesAny } from "@/lib/words";
 import {
@@ -36,6 +37,41 @@ function findOffGoalLessons({
   ];
 }
 
+/** A language opens on a whole chapter: its band's first situation, closed by its scene. */
+function checkLanguageOpening({
+  input,
+  opening,
+}: {
+  input: GoalOpeningParams;
+  opening: GoalOpeningOutput;
+}): SituationCheck[] {
+  if (input.goalKind !== "language") {
+    return [];
+  }
+
+  const { lessons, title } = opening.chapter;
+  const parts = lessons.filter((lesson) => !lesson.reading);
+
+  return [
+    ...checkSituations({
+      opens: input.courseLevel === "beginner",
+      situations: [
+        {
+          lessonTexts: parts.map((lesson) => lesson.title),
+          lessons: parts.length,
+          level: input.courseLevel,
+          name: title,
+          text: title,
+        },
+      ],
+    }),
+    {
+      criterion: "shape",
+      problem: lessons.at(-1)?.scene ? null : `"${title}" doesn't end with its whole scene.`,
+    },
+  ];
+}
+
 /**
  * Every learner of the course meets the first skill in its band, whatever this learner's level, and
  * a focused goal opens on its own work.
@@ -47,7 +83,11 @@ const checkOpening: TaskCodeChecks<GoalOpeningExpected> = ({ output, testCase })
   const above = maxLevel !== undefined && isAboveBand({ level: skill.level, max: maxLevel });
   const offGoal = firstLessons ? findOffGoalLessons({ expected: firstLessons, opening }) : [];
 
+  const shape = checkLanguageOpening({ input: testCase.userInput as GoalOpeningParams, opening });
+  const misshapen = shape.filter(({ problem }) => problem !== null);
+
   const problems = [
+    ...misshapen.map(({ problem }) => problem ?? ""),
     ...(above ? [`"${skill.name}" sits in ${skill.level}, above ${maxLevel}.`] : []),
     ...offGoal,
   ];
@@ -55,11 +95,15 @@ const checkOpening: TaskCodeChecks<GoalOpeningExpected> = ({ output, testCase })
   return {
     criteria: [
       ...(above || offGoal.length > 0 ? ["firstSkill"] : []),
-      ...(offGoal.length > 0 ? ["firstChapter"] : []),
+      ...(offGoal.length > 0 || misshapen.length > 0 ? ["firstChapter"] : []),
     ],
-    passed: (above ? 0 : 1) + (firstLessons && offGoal.length === 0 ? 1 : 0),
+    passed:
+      (above ? 0 : 1) +
+      (firstLessons && offGoal.length === 0 ? 1 : 0) +
+      shape.length -
+      misshapen.length,
     problems,
-    total: firstLessons ? 2 : 1,
+    total: (firstLessons ? 2 : 1) + shape.length,
   };
 };
 

@@ -32,7 +32,6 @@ import { getChapterMindMapToken, getMindMapRequestToken } from "../mind-maps/map
 import { mindMapRequestWorkflow } from "../mind-maps/mind-map-request-workflow";
 import { startRoleBrands } from "../people/role-brands-workflow";
 import { layPlanOut } from "../plans/topic-lessons";
-import { alphabetReviewWorkflow } from "../quality/alphabet-review-workflow";
 import { startResearchUploadAnswer } from "../research/answer-research-upload-workflow";
 import {
   examNoticePlansWorkflow,
@@ -232,11 +231,6 @@ async function startFollowUp(followUp: OwedFollowUp): Promise<unknown> {
       const { mockId } = followUp.input;
       const writing = { kind: "speakingPaper", mockId, userId } as const;
       await startOnce(callContentWorkflow, [writing], getCallWritingKey(writing));
-      return;
-    }
-    case "reviewAlphabetLesson": {
-      const analytics = { distinctId: userId };
-      await start(alphabetReviewWorkflow, [{ ...followUp.input, analytics }]);
       return;
     }
     case "repairExamGraphPlans": {

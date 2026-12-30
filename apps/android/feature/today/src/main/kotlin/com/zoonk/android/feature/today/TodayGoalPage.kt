@@ -161,7 +161,8 @@ fun TodayGoalPage(
         )
     val model = remember(read, poll.stalled) { TodayModel(read, poll.stalled) }
     if (!switching && !navigator.isTaskOpen) {
-        LaunchedEffect(model.writtenLessons) {
+        // Each read of the day follows what can change a lesson's opening screens: a new day, a lesson finished, a Review.
+        LaunchedEffect(model.writtenLessons, read) {
             model.writtenLessons.forEach { id -> launch { loadLesson(id) } }
         }
     }

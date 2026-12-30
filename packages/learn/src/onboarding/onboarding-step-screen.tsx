@@ -114,6 +114,7 @@ function QuestionStepScreen({
           {...props}
           initialLevel={startLevel(start)}
           instrument={view.instrument}
+          isLanguage={view.goal.kind === "language"}
           testMinutes={view.quickTestMinutes}
         />
       );

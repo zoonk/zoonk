@@ -1,0 +1,390 @@
+import { randomUUID } from "node:crypto";
+import { del } from "@vercel/blob";
+import { voiceClipWithModel } from "@zoonk/ai/tasks/audio/voice-clip-with-model";
+import {
+  type AlphabetLessonContent,
+  fixAlphabetLesson,
+} from "@zoonk/ai/tasks/language/alphabet-lesson";
+import { checkLessonQuality } from "@zoonk/ai/tasks/quality/lesson-quality-check";
+import { asc, db, eq, foundRow, matching, tables } from "@zoonk/db";
+import { taskResult } from "@zoonk/testing/task-result";
+import { safeAsync } from "@zoonk/utils/error";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { mockClipVoice } from "../../../../../packages/core/src/audio/_test-utils/clip-voice";
+import {
+  CYRILLIC,
+  publishCyrillic,
+  writtenCyrillic,
+} from "../_test-utils/published-reading-lesson";
+import { serveStoredFiles } from "../_test-utils/stored-files";
+import * as initialSteps from "../language/steps/reading-lesson-steps";
+import { publishReadingLesson } from "../lessons/publish-reading-lesson";
+import { readingReviewWorkflow } from "./reading-review-workflow";
+import * as reviewSteps from "./steps/reading-review-steps";
+
+const WORDS = [{ romanization: "khorosho", translation: "bem", word: "хорошо" }];
+
+const SILENT_H = { problem: "The h of “hora” is silent.", screen: 2 } as const;
+
+const X_CARD = 2;
+
+function contentsBesideX(steps: readonly { content: unknown }[]): unknown[] {
+  return steps.flatMap((step, position) => (position === X_CARD ? [] : [step.content]));
+}
+
+function audioUrlOf(content: unknown): unknown {
+  return content && typeof content === "object" && "audioUrl" in content ? content.audioUrl : null;
+}
+
+function review(issues: { problem: string; screen: number | null }[]) {
+  return taskResult({
+    issues: issues.map((issue) => ({ ...issue, fix: "Compare it with the r of “rato”." })),
+  });
+}
+
+function fixX(changes: Partial<AlphabetLessonContent["letters"][number]>) {
+  vi.mocked(fixAlphabetLesson).mockImplementation(async ({ lesson }) =>
+    taskResult(
+      {
+        ...lesson,
+        letters: lesson.letters.map((letter) =>
+          letter.symbol === "х" ? { ...letter, ...changes } : letter,
+        ),
+      },
+      { model: "openai/gpt-6-luna-fix" },
+    ),
+  );
+}
+
+function readSteps(lessonId: string) {
+  return db.query.steps.findMany({
+    orderBy: (row) => [asc(row.version), asc(row.position)],
+    where: { lessonId },
+  });
+}
+
+async function expectSetAside(lessonId: string) {
+  const [lesson, steps] = await Promise.all([
+    db.query.lessons.findFirst({ where: { id: lessonId } }).then(foundRow),
+    readSteps(lessonId),
+  ]);
+
+  expect(lesson).toMatchObject({ contentStatus: "failed", setAsideAt: expect.any(Date) });
+  expect(steps.every((step) => step.version === 1 && step.retiredAt === null)).toBe(true);
+}
+
+describe(readingReviewWorkflow, () => {
+  beforeEach(() => {
+    serveStoredFiles();
+
+    mockClipVoice();
+  });
+
+  it.each(["lost", "failed", "committed"] as const)(
+    "settles a %s first save against the cards that survived",
+    async (outcome) => {
+      const { lessonId, workflowRunId, written } = await writtenCyrillic();
+      // Simulate the workflow losing a step result after commit or exhausting its save attempts.
+      const publish = initialSteps.saveReadingLessonStep;
+
+      const save = vi
+        .spyOn(initialSteps, "saveReadingLessonStep")
+        .mockImplementationOnce(async (input) => {
+          if (outcome === "failed") {
+            throw new Error("Save failed");
+          }
+
+          if (outcome === "lost") {
+            await db
+              .update(tables.lessons)
+              .set({ contentRunId: randomUUID() })
+              .where(eq(tables.lessons.id, input.lessonId));
+          } else {
+            await publish(input);
+          }
+
+          return publish(input);
+        });
+
+      const run = publishReadingLesson({
+        input: { lessonId, workflowRunId },
+        stage: { analytics: { contentScope: "shared" }, status: "readingDrafted", written },
+      });
+
+      const { error } = await safeAsync(() => run);
+
+      expect(error?.message).toBe(outcome === "failed" ? "Save failed" : undefined);
+
+      const urls = Object.values(save.mock.calls[0]?.[0].audioUrls ?? {});
+
+      expect(urls).toHaveLength(4);
+
+      expect(new Set(vi.mocked(del).mock.calls.flat())).toStrictEqual(
+        new Set(outcome === "committed" ? [] : urls),
+      );
+    },
+  );
+
+  it.each(["lost", "failed", "committed"] as const)(
+    "settles a %s review save without deleting saved clips",
+    async (outcome) => {
+      const { lessonId } = await publishCyrillic();
+
+      vi.mocked(checkLessonQuality).mockResolvedValue(review([SILENT_H]));
+
+      fixX({ audioText: "хо", pronunciation: "Como o r de “rato”, mais áspero; ouça хо (kho)." });
+      const publish = reviewSteps.publishReadingFixStep;
+
+      const save = vi
+        .spyOn(reviewSteps, "publishReadingFixStep")
+        .mockImplementationOnce(async (input) => {
+          if (outcome === "failed") {
+            throw new Error("Save failed");
+          }
+
+          await publish(
+            outcome === "lost"
+              ? { ...input, audioUrls: { хо: "https://blob.test/winner" } }
+              : input,
+          );
+
+          if (outcome === "committed") {
+            await db
+              .update(tables.steps)
+              .set({ retiredAt: new Date() })
+              .where(matching.steps({ lessonId, version: 2 }));
+
+            throw new Error("Result lost");
+          }
+
+          return publish(input);
+        });
+
+      const run = readingReviewWorkflow({ lessonId, version: 1, words: WORDS });
+      const { data, error } = await safeAsync(() => run);
+      const results = { committed: "Result lost", failed: "Save failed", lost: "replaced" };
+
+      expect(error?.message ?? data).toBe(results[outcome]);
+
+      const urls = Object.values(save.mock.calls[0]?.[0].audioUrls ?? {});
+
+      expect(urls).toHaveLength(1);
+      expect(vi.mocked(del).mock.calls.flat()).toStrictEqual(outcome === "committed" ? [] : urls);
+    },
+  );
+
+  it("keeps a published lesson whose review finds nothing wrong", async () => {
+    const { lessonId } = await publishCyrillic();
+
+    vi.mocked(checkLessonQuality).mockResolvedValue(review([]));
+
+    await expect(readingReviewWorkflow({ lessonId, version: 1, words: WORDS })).resolves.toBe(
+      "passed",
+    );
+
+    await expect(
+      db.query.lessonQualityDecisions.findMany({ where: { lessonId, phase: "firstReview" } }),
+    ).resolves.toMatchObject([{ outcome: "passed", reviewerRunId: expect.any(String) }]);
+
+    expect(checkLessonQuality).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        alphabet: { words: WORDS },
+        courseTitle: "Russian",
+        serviceTier: "flex",
+        writerModel: "openai/gpt-6-luna",
+      }),
+    );
+
+    expect(fixAlphabetLesson).not.toHaveBeenCalled();
+
+    const steps = await readSteps(lessonId);
+
+    expect(steps.every((step) => step.version === 1 && step.retiredAt === null)).toBe(true);
+  });
+
+  it("leaves a lesson whose reviewed version was replaced", async () => {
+    const { lessonId } = await publishCyrillic();
+
+    await expect(readingReviewWorkflow({ lessonId, version: 2, words: WORDS })).resolves.toBe(
+      "replaced",
+    );
+
+    expect(checkLessonQuality).not.toHaveBeenCalled();
+  });
+
+  it("publishes a fix of the flagged letter as the lesson's next version, re-voicing only its new audio", async () => {
+    const { lessonId } = await publishCyrillic();
+    const published = await readSteps(lessonId);
+
+    vi.mocked(checkLessonQuality).mockResolvedValue(review([SILENT_H]));
+
+    fixX({ audioText: "хо", pronunciation: "Como o r de “rato”, mais áspero; ouça хо (kho)." });
+
+    await expect(readingReviewWorkflow({ lessonId, version: 1, words: WORDS })).resolves.toBe(
+      "republished",
+    );
+
+    expect(fixAlphabetLesson).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        problems: [
+          {
+            problem: "The h of “hora” is silent. Fix: Compare it with the r of “rato”.",
+            screen: 2,
+            source: "review",
+          },
+        ],
+        serviceTier: "flex",
+        targetLanguage: "ru",
+        words: WORDS,
+      }),
+    );
+
+    expect(vi.mocked(voiceClipWithModel).mock.calls.map(([input]) => input.text)).toStrictEqual([
+      "хо",
+    ]);
+
+    const [lesson, steps] = await Promise.all([
+      db.query.lessons.findFirst({ where: { id: lessonId } }).then(foundRow),
+      readSteps(lessonId),
+    ]);
+
+    const current = steps.filter((step) => step.retiredAt === null);
+
+    expect(lesson.contentStatus).toBe("completed");
+    expect(steps.filter((step) => step.version === 1).every((step) => step.retiredAt)).toBe(true);
+    expect(current.map((step) => step.version)).toStrictEqual(published.map(() => 2));
+
+    expect(current.map((step) => step.model)).toStrictEqual(
+      published.map((_, position) =>
+        position === X_CARD ? "openai/gpt-6-luna-fix" : "openai/gpt-6-luna",
+      ),
+    );
+
+    expect(current[X_CARD]?.content).toMatchObject({
+      audioText: "хо",
+      pronunciation: "Como o r de “rato”, mais áspero; ouça хо (kho).",
+    });
+
+    expect(audioUrlOf(current[X_CARD]?.content)).not.toBe(audioUrlOf(published[X_CARD]?.content));
+    expect(contentsBesideX(current)).toStrictEqual(contentsBesideX(published));
+  });
+
+  it("keeps a staff correction approved while the fix was being written, neither replacing nor setting it aside", async () => {
+    const { lessonId } = await publishCyrillic();
+    const published = await readSteps(lessonId);
+    const card = published[X_CARD];
+
+    if (!card) {
+      throw new Error("Expected the х card");
+    }
+
+    const corrected = { ...(card.content as object), pronunciation: "Como o r de “rato”." };
+
+    vi.mocked(checkLessonQuality).mockResolvedValue(review([SILENT_H]));
+
+    vi.mocked(fixAlphabetLesson).mockImplementation(async ({ lesson }) => {
+      await db.update(tables.steps).set({ content: corrected }).where(eq(tables.steps.id, card.id));
+      return taskResult({ ...lesson, title: "Letras russas" }, { model: "openai/gpt-6-luna" });
+    });
+
+    await expect(readingReviewWorkflow({ lessonId, version: 1, words: WORDS })).resolves.toBe(
+      "replaced",
+    );
+
+    const [lesson, steps] = await Promise.all([
+      db.query.lessons.findFirst({ where: { id: lessonId } }).then(foundRow),
+      readSteps(lessonId),
+    ]);
+
+    expect(lesson).toMatchObject({ contentStatus: "completed", setAsideAt: null });
+    expect(steps.every((step) => step.version === 1 && step.retiredAt === null)).toBe(true);
+    expect(steps[X_CARD]?.content).toStrictEqual(corrected);
+  });
+
+  it("publishes a fix of the whole lesson's words and keeps every letter card", async () => {
+    const { lessonId } = await publishCyrillic();
+    const published = await readSteps(lessonId);
+
+    const words = {
+      canDo: "Leia e pronuncie в, х, о e к sozinhas.",
+      title: "Quatro letras russas",
+    };
+
+    vi.mocked(checkLessonQuality).mockResolvedValue(
+      review([{ problem: "The title promises more letters.", screen: null }]),
+    );
+
+    vi.mocked(fixAlphabetLesson).mockImplementation(async ({ lesson }) =>
+      taskResult({ ...lesson, ...words }),
+    );
+
+    await expect(readingReviewWorkflow({ lessonId, version: 1, words: WORDS })).resolves.toBe(
+      "republished",
+    );
+
+    expect(voiceClipWithModel).not.toHaveBeenCalled();
+
+    const [lesson, steps] = await Promise.all([
+      db.query.lessons.findFirst({ where: { id: lessonId } }).then(foundRow),
+      readSteps(lessonId),
+    ]);
+
+    const current = steps.filter((step) => step.retiredAt === null);
+
+    expect(lesson).toMatchObject({ ...words, description: CYRILLIC.description });
+    expect(current.map((step) => step.version)).toStrictEqual(published.map(() => 2));
+
+    expect(current.map((step) => step.content)).toStrictEqual(
+      published.map((step) => step.content),
+    );
+  });
+
+  it("keeps a lesson its writer finds right after all", async () => {
+    const { lessonId } = await publishCyrillic();
+
+    vi.mocked(checkLessonQuality).mockResolvedValue(review([SILENT_H]));
+
+    vi.mocked(fixAlphabetLesson).mockImplementation(async ({ lesson }) =>
+      taskResult(lesson, { model: "openai/gpt-6-luna" }),
+    );
+
+    await expect(readingReviewWorkflow({ lessonId, version: 1, words: WORDS })).resolves.toBe(
+      "passed",
+    );
+
+    const lesson = foundRow(await db.query.lessons.findFirst({ where: { id: lessonId } }));
+
+    expect(lesson).toMatchObject({ contentStatus: "completed", setAsideAt: null });
+    expect(voiceClipWithModel).not.toHaveBeenCalled();
+  });
+
+  it("takes a wrong lesson out of play when its fix can't be voiced", async () => {
+    const { lessonId } = await publishCyrillic();
+
+    vi.mocked(checkLessonQuality).mockResolvedValue(review([SILENT_H]));
+
+    fixX({ audioText: "хо", pronunciation: "Como o r de “rato”, mais áspero; ouça хо (kho)." });
+
+    vi.mocked(voiceClipWithModel).mockResolvedValue({ reason: "TTS failed", status: "rejected" });
+
+    await expect(readingReviewWorkflow({ lessonId, version: 1, words: WORDS })).rejects.toThrow();
+
+    await expectSetAside(lessonId);
+  });
+
+  it("takes a wrong lesson out of play when its fix fails the lesson's checks", async () => {
+    const { lessonId } = await publishCyrillic();
+
+    vi.mocked(checkLessonQuality).mockResolvedValue(review([SILENT_H]));
+
+    fixX({ pronunciation: "Como o r de “rato”; ouça ха (kha).", readingAid: "  " });
+
+    await expect(readingReviewWorkflow({ lessonId, version: 1, words: WORDS })).resolves.toBe(
+      "setAside",
+    );
+
+    expect(voiceClipWithModel).not.toHaveBeenCalled();
+
+    await expectSetAside(lessonId);
+  });
+});

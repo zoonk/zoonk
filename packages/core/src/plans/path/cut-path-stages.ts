@@ -1,30 +1,11 @@
-import { chunk } from "@zoonk/utils/chunk";
+import { type ChapterMoves, moveChapters } from "./chapter-moves";
 import { type ChapterLesson, type ChapterOrder, chapterKey } from "./chapter-turns";
+import { BLOCKS_PER_STAGE, cutLevel, fillStage } from "./cut-level";
 import { type CutPathStage, type LessonBlock, isReached, keepStages } from "./keep-stages";
 import { type Slice, lessonBlocks, runsOf } from "./lesson-blocks";
-import { type Closer, type SavedStop, listOpeningChapters } from "./opening-chapters";
-import { orderStageChapters } from "./order-stage-chapters";
+import { type Closer, type SavedStop } from "./opening-chapters";
+import { orderFromFirst } from "./order-from-first";
 import { isAllSkipped } from "./path-stages";
-
-const BLOCKS_PER_STAGE = 3;
-
-/** Lessons of one course level, in path order, cut into blocks and the blocks into stages. */
-export function cutLevel<Item extends ChapterLesson>(items: Slice<Item>[]): CutPathStage<Item>[] {
-  const stages = chunk(lessonBlocks(items), BLOCKS_PER_STAGE);
-  const tail = stages.pop();
-  const previous = stages.at(-1);
-
-  if (previous && tail?.length === 1) {
-    previous.push(...tail);
-  } else if (tail) {
-    stages.push(tail);
-  }
-
-  return stages.map((blocks) => ({
-    blocks: blocks.map((lessons) => ({ items: lessons })),
-    id: null,
-  }));
-}
 
 /**
  * A closer is to do while a lesson it covers is, and never asked for when a test found them all
@@ -145,10 +126,15 @@ type StageInput<Item> = {
   oneStage?: boolean;
   /** The goal's lesson 1, which the learner may already be playing: it opens the path. */
   openingKey?: string | null;
+  /** A stage the learner is in that gave up its other lessons, which the next ones take the place of. */
+  openStage?: number | null;
   saved: readonly SavedStop[];
   prerequisites: ReadonlyMap<string, readonly string[]>;
   order: ChapterOrder;
   maxStage?: number;
+  /** The chapters the learner moved, which wait for nothing they build on. */
+  chapterMoves?: ChapterMoves;
+  coursePlaces?: ReadonlyMap<string, number>;
   studiedSkillIds?: ReadonlySet<string>;
 };
 
@@ -167,61 +153,13 @@ function cutOneStage<Item extends ChapterLesson>({
   return blocks.length > 0 ? [{ blocks, id }] : [];
 }
 
-function listOpening<Item extends ChapterLesson>({
-  first,
-  items,
-  order,
-  saved: { fixed, stops },
-}: Pick<StageInput<Item>, "items" | "order"> & {
-  first: Item | undefined;
-  saved: { fixed: ReadonlySet<number>; stops: readonly SavedStop[] };
-}) {
-  if (first) {
-    return [{ key: chapterKey(first), round: first.round }];
-  }
-
-  // Turns between subjects come out the same however far the learner is; following the chapters
-  // they began would change whose turn is next.
-  return order.kind === "mixed" ? [] : listOpeningChapters({ items, kept: fixed, saved: stops });
-}
-
-function orderFromFirst<Item extends ChapterLesson>({
-  first,
-  items,
-  order,
-  prerequisites,
-  saved,
-  studiedSkillIds,
-}: Pick<StageInput<Item>, "items" | "order" | "prerequisites" | "studiedSkillIds"> & {
-  first: Item | undefined;
-  saved: { fixed: ReadonlySet<number>; stops: readonly SavedStop[] };
-}): Item[] {
-  const opening = listOpening({ first, items, order, saved });
-  const rest = items.filter((item) => item !== first);
-  const input = { opening, order, prerequisites, studiedSkillIds };
-
-  if (!first) {
-    return orderStageChapters({ ...input, items });
-  }
-
-  if (order.kind !== "mixed") {
-    return [first, ...orderStageChapters({ ...input, items: rest })];
-  }
-
-  // It counts in its subject's first block, so the next subject comes right after that block.
-  const path = orderStageChapters({
-    ...input,
-    items: [first, ...rest],
-    placed: new Set([first.key]),
-  });
-
-  return [first, ...path.filter((item) => item !== first)];
-}
-
 function buildStages<Item extends ChapterLesson>({
+  chapterMoves,
+  coursePlaces,
   items,
   oneStage = false,
   openingKey,
+  openStage = null,
   order,
   prerequisites,
   saved,
@@ -233,13 +171,18 @@ function buildStages<Item extends ChapterLesson>({
 
   const first = items.find((item) => item.key === openingKey);
 
-  const ordered = orderFromFirst({
-    first,
-    items,
-    order,
-    prerequisites,
-    saved: { fixed, stops: saved },
-    studiedSkillIds,
+  const { ahead, items: ordered } = moveChapters({
+    chapterMoves,
+    items: orderFromFirst({
+      coursePlaces,
+      first,
+      items,
+      order,
+      prerequisites,
+      saved: { fixed, stops: saved },
+      studiedSkillIds,
+    }),
+    started: new Set(saved.flatMap((stop) => (stop.started ? [stop.key] : []))),
   });
 
   if (oneStage) {
@@ -255,18 +198,30 @@ function buildStages<Item extends ChapterLesson>({
   const sliced = levels(ordered).flatMap((level) => lessonBlocks(level).flat());
 
   const sections = keepStages({
+    ahead,
     fixed,
     items: sliced,
     most: BLOCKS_PER_STAGE + 1,
-    opening: first?.key ?? null,
+    opening: ahead.size > 0 ? null : (first?.key ?? null),
     prerequisites,
     saved,
     studiedSkillIds,
   });
 
-  return sections.flatMap(
-    ({ items: rows, stage }) => stage ?? levels(rows).flatMap((level) => cutLevel(level)),
-  );
+  const open = sections.findIndex(({ stage }) => stage !== null && stage.id === openStage);
+
+  return sections.flatMap(({ items: rows, stage }, index) => {
+    const next = sections[index + 1];
+    const previous = sections[index - 1]?.stage;
+
+    if (stage) {
+      return index === open && next?.stage === null
+        ? fillStage({ items: next.items, stage })
+        : stage;
+    }
+
+    return previous && index - 1 === open ? [] : levels(rows).flatMap((level) => cutLevel(level));
+  });
 }
 
 /**
@@ -302,9 +257,12 @@ function getCloserKind({
 }
 
 export function cutPathStages<Item extends ChapterLesson>({
+  chapterMoves,
+  coursePlaces,
   items,
   oneStage,
   openingKey,
+  openStage,
   saved,
   prerequisites,
   order,
@@ -321,8 +279,11 @@ export function cutPathStages<Item extends ChapterLesson>({
   }
 
   const stages = buildStages({
+    chapterMoves,
+    coursePlaces,
     items,
     oneStage,
+    openStage,
     openingKey,
     order,
     prerequisites,

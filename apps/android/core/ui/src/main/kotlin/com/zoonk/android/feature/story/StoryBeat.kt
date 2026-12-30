@@ -61,6 +61,8 @@ sealed interface StoryBeat {
         val stage: PathStageView? = null,
         /** The stage's lessons done before this activity. */
         val stageBefore: Int = 0,
+        /** The review was one the learner asked for when lessons felt too hard. */
+        val easier: Boolean = false,
     ) : StoryBeat {
         /** A lesson that moved its stage on shows the stage. */
         val movedStage: Boolean get() = stage != null && stage.lessonsDone > stageBefore
@@ -362,6 +364,7 @@ private fun StudyStoryBeatDone.toBeat(): StoryBeat.Done? {
         mistakesFixed = mistakesFixed?.toInt() ?: 0,
         stage = stage?.toView(),
         stageBefore = stage?.before?.toInt() ?: 0,
+        easier = easier == true,
     )
 }
 

@@ -20,8 +20,9 @@ extension LessonPlayerEngine {
 
     let isChecked = phase == .feedback && currentResult != nil
 
-    // Nothing offers help with a try on a tool before it's made.
-    guard question.handsOn == nil || isChecked else { return nil }
+    // Nothing offers help with a try on a tool before it's made, and what a language lesson explains
+    // is made of the lines its questions ask the learner to remember.
+    guard isChecked || (question.handsOn == nil && targetLanguage == nil) else { return nil }
 
     let read = queue[..<position].compactMap { steps[$0] }.filter(\.isRecapped)
       .sorted { $0.position < $1.position }
