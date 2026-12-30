@@ -24,3 +24,8 @@ export function getCourseHref({
     ? `${home}/courses/${slug}`
     : getLessonHref({ courseSlug: slug, home, place: 1 });
 }
+
+/** Zoonk's own course about the company's product, in the catalog. */
+export function getZoonkCourseHref({ home, slug }: { home: string; slug: string }): string {
+  return `${home}/c/${slug}`;
+}

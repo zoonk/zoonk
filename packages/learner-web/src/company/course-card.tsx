@@ -7,6 +7,7 @@ import {
 } from "@zoonk/ui/patterns/company-page/company-page";
 import { useExtracted } from "next-intl";
 import { Link } from "../i18n/navigation";
+import { getZoonkCourseHref } from "./lesson-href";
 
 /**
  * Its box is there before the picture is, lit like one on the company's own color, so a card looks
@@ -75,7 +76,6 @@ export function CourseCard({
   home: string;
 }) {
   const t = useExtracted();
-  const href: string = `${home}/c/${slug}`;
 
   const facts = [
     group,
@@ -84,7 +84,10 @@ export function CourseCard({
   ].filter(Boolean);
 
   return (
-    <Link className={cn(PROFILE_CARD_LINK_CLASS, COURSE_CARD_CLASS)} href={href}>
+    <Link
+      className={cn(PROFILE_CARD_LINK_CLASS, COURSE_CARD_CLASS)}
+      href={getZoonkCourseHref({ home, slug })}
+    >
       <CoursePicture className={COURSE_PICTURE_CLASS} color={color} imageUrl={imageUrl} />
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className={cn(PROFILE_CARD_TITLE_CLASS, "text-pretty")}>{title}</span>

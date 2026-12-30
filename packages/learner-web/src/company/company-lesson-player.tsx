@@ -15,16 +15,20 @@ import { LearnLink } from "@zoonk/learn/learn-link";
 import { UntrackedLearnProvider } from "@zoonk/learn/learn-provider";
 import { goBackOnClick } from "@zoonk/learn/shell/app-history";
 import { UpcomingProductPicture } from "@zoonk/player/lesson/_components/product-picture";
-import { useLessonPlayer } from "@zoonk/player/lesson/lesson-player-context";
+import {
+  type LessonPlayerSlots,
+  useLessonPlayer,
+} from "@zoonk/player/lesson/lesson-player-context";
 import { LessonPlayerProvider } from "@zoonk/player/lesson/lesson-player-provider";
 import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
 import { PREVIEW_LEARNER_ID, localAdapters } from "@zoonk/player/preview/preview-lesson";
 import { VisitChoicesProvider } from "@zoonk/player/preview/visit-choices";
 import { buttonVariants } from "@zoonk/ui/components/button";
+import { useFirstValue } from "@zoonk/ui/hooks/use-first-value";
 import { cn } from "@zoonk/ui/lib/utils";
 import { useExtracted } from "next-intl";
 import { useRouter } from "next/navigation";
-import { Activity, useEffect, useEffectEvent, useMemo, useState } from "react";
+import { Activity, useEffect, useEffectEvent, useMemo } from "react";
 import { LearnerProvider } from "../components/learn/learner-provider";
 import { Link } from "../i18n/navigation";
 import { useLearnerSummary } from "../lib/learner/use-learner-summary";
@@ -183,16 +187,34 @@ function LessonEnd({ children, title }: { children: React.ReactNode; title: stri
   );
 }
 
-function LessonVisit({ company, counts, home, lesson, next, nextCover }: CompanyLessonPlayerProps) {
+function usePageSlots({
+  company,
+  home,
+  lesson: { title },
+  next,
+  visit,
+}: Pick<CompanyLessonPlayerProps, "company" | "home" | "lesson" | "next"> & {
+  visit: Visit | null;
+}): LessonPlayerSlots {
+  const productNext = <NextLink company={company} home={home} next={next} />;
+
+  return {
+    completion: () => <LessonEnd title={title}>{productNext}</LessonEnd>,
+    completionKeepsHeader: true,
+    onProductOpen: visit?.goOn,
+    productNext,
+  };
+}
+
+function LessonVisit(props: CompanyLessonPlayerProps) {
+  const { company, counts, home, lesson, nextCover } = props;
   const pageHref = home || "/";
 
-  const [visit] = useState(() =>
+  const visit = useFirstValue(() =>
     counts ? createLessonVisit({ brandSlug: company.slug, lessonId: lesson.id }) : null,
   );
 
   const adapters = useMemo(() => localAdapters(lesson), [lesson]);
-
-  const productNext = <NextLink company={company} home={home} next={next} />;
 
   return (
     <LessonPlayerProvider
@@ -208,12 +230,7 @@ function LessonVisit({ company, counts, home, lesson, next, nextCover }: Company
         seePlan: () => pageHref,
         signUp: pageHref,
       }}
-      slots={{
-        completion: () => <LessonEnd title={lesson.title}>{productNext}</LessonEnd>,
-        completionKeepsHeader: true,
-        onProductOpen: visit?.goOn,
-        productNext,
-      }}
+      slots={usePageSlots({ ...props, visit })}
       viewer={{ learnerId: PREVIEW_LEARNER_ID }}
     >
       <LessonPlayerShell />

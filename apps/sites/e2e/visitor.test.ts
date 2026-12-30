@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { instant } from "@next/playwright";
 import { type LessonVisitInput } from "@zoonk/core/brands/lessons/contract";
 import { db, eq, foundRow, matching, tables } from "@zoonk/db";
-import { attachFile } from "@zoonk/e2e/attach-file";
 import { waitForFullPrefetch } from "@zoonk/e2e/full-prefetch";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { PRODUCT_ACTION, RINGED, pageCourseFixture } from "@zoonk/testing/fixtures/page-lessons";
@@ -11,8 +10,6 @@ import { MS_PER_MINUTE } from "@zoonk/utils/date";
 import { createAccount } from "./site-account";
 import { expect, test } from "./test";
 import { subscribeCompany, visitedCompany } from "./visited-company";
-
-const RUN_TIMEOUT_MS = 30_000;
 
 test("a visitor taps through a lesson on the real product, to the company's button and the next one", async ({
   page,

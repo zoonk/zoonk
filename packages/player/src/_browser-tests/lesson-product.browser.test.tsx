@@ -3,12 +3,13 @@ import { page, userEvent } from "vitest/browser";
 import { expectAccessibleScreen } from "../_test-utils/accessibility";
 import { renderLessonPlayer } from "../_test-utils/render-lesson-player";
 import { buildLesson } from "../preview/preview-lesson";
-import { explanationStep, inlineImage, teachingStep } from "../preview/preview-steps";
+import { PreviewLink } from "../preview/preview-link";
+import { contentStep, explanationStep, inlineImage } from "../preview/preview-steps";
 
 const image = { alt: "The call, with Help under it", prompt: "The call" };
 const shown = { image: inlineImage({ alt: image.alt }) };
 
-const guessStep = teachingStep("hook", {
+const guessStep = contentStep("hook", {
   content: {
     options: [
       { id: "a", isCorrect: true, text: "The tucked one" },
@@ -101,13 +102,18 @@ describe("a company's lesson on its own product", () => {
     renderLessonPlayer({
       isPageLesson: true,
       lesson,
-      slots: { onProductOpen, productNext: <a href="/next">Next: another one</a> },
+      slots: {
+        onProductOpen,
+        productNext: <PreviewLink href="/next">Next: another one</PreviewLink>,
+      },
     });
 
     await expect
       .element(page.getByRole("heading", { name: "Which one stays closed?" }))
       .toBeVisible();
+
     await expect.element(page.getByText("Just a guess, it doesn’t count")).not.toBeInTheDocument();
+
     await expect
       .element(page.getByRole("button", { name: "Screen options" }))
       .not.toBeInTheDocument();

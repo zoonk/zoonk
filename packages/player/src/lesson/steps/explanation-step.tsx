@@ -34,16 +34,48 @@ export function ExplanationStepView({ step }: LessonStepViewProps<StepOf<"explan
   );
 }
 
+function ExplanationWords({ step: { content, marks } }: { step: StepOf<"explanation"> }) {
+  const { isPageLesson } = useLessonPlayerConfig();
+  const highlighter = useTermHighlighter();
+  const { compare, text, tip, title, visual } = content;
+
+  if (tip) {
+    return (
+      <>
+        {title && <LessonStepHeading>{title}</LessonStepHeading>}
+        <GrammarTipSteps tip={tip} />
+      </>
+    );
+  }
+
+  // Over bars or ways compared, a company's one line is what they say.
+  if (isPageLesson && !title && (visual ?? compare)) {
+    return <QuestionTitle text={text} />;
+  }
+
+  return (
+    <>
+      {title && <LessonStepHeading>{title}</LessonStepHeading>}
+      <MarkedText
+        className={cn(
+          LESSON_BODY_CLASS,
+          // A phone's screenshot is narrower than a computer's column, so its line stands under it.
+          isPageLesson ? "sm:text-center" : highlighter,
+        )}
+        marks={marks}
+        text={text}
+      />
+    </>
+  );
+}
+
 function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
   const { content, marks } = step;
   const cornerIcon = hasExampleFrame({ marks, text: content.text }) ? null : marks?.icon;
   const hasPicture = useHasStepPicture(step);
   const { isPageLesson } = useLessonPlayerConfig();
-  // Over bars or ways compared, a company's one line is what they say.
-  const isOneLine = isPageLesson && !content.title && Boolean(content.visual ?? content.compare);
   const ideaId = useId();
   const spoken = useSpokenText();
-  const highlighter = useTermHighlighter();
   const idea = content.title ? `${content.title}\n\n${content.text}` : content.text;
   const applied = use(AppliedFigures).find((item) => item.stepId === step.id);
   const explored = !applied && content.explore ? content.explore : null;
@@ -55,20 +87,7 @@ function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
         support={
           <div className="flow-root w-full" data-slot="lesson-text">
             {cornerIcon && <CornerIcon className="-me-2 -mt-1 mb-2" icon={cornerIcon} />}
-            {content.title && <LessonStepHeading>{content.title}</LessonStepHeading>}
-            {content.tip && <GrammarTipSteps tip={content.tip} />}
-            {isOneLine && <QuestionTitle text={content.text} />}
-            {!content.tip && !isOneLine && (
-              <MarkedText
-                className={cn(
-                  LESSON_BODY_CLASS,
-                  // A phone's screenshot is narrower than a computer's column, so its line stands under it.
-                  isPageLesson ? "sm:text-center" : highlighter,
-                )}
-                marks={marks}
-                text={content.text}
-              />
-            )}
+            <ExplanationWords step={step} />
           </div>
         }
       >

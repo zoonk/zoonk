@@ -1,21 +1,12 @@
 import "server-only";
 import { getGoalsCacheTag } from "@zoonk/core/cache/tags";
 import { getLearnerSession } from "@zoonk/core/users/get-session";
-import {
-  type GoalLimit,
-  type StartUnderstandingOutcome,
-} from "@zoonk/learn/onboarding/onboarding-actions";
+import { type GoalLimit } from "@zoonk/learn/onboarding/onboarding-actions";
 import { httpStatus } from "@zoonk/utils/http-status";
 import { getString, isJsonObject } from "@zoonk/utils/json";
 import { updateTag } from "next/cache";
 import { type LearnerApiResponse } from "../lib/api/learner-api";
-import { readRefusedLimit } from "../lib/api/refused-limit";
 import { toGoalStartFailure } from "../lib/goals/goal-limit-reason";
-
-type Refusal = Exclude<
-  StartUnderstandingOutcome,
-  { status: "materialUnavailable" | "started" | "startFailed" }
->;
 
 /** A goal limit keeps its reason, so the screen says what would make room for the plan. */
 export type PlanOutcome =
@@ -35,23 +26,6 @@ export function readErrorDetails(body: unknown) {
   const error = isJsonObject(body) ? body.error : null;
   const details = isJsonObject(error) ? error.details : null;
   return { code: getString(error, "code"), details: isJsonObject(details) ? details : null };
-}
-
-function toRefusal({ json, status }: LearnerApiResponse): Refusal {
-  const limit = readRefusedLimit({ body: json, status: status ?? 0 });
-
-  if (!limit) {
-    return { status: "failed" };
-  }
-
-  return limit.status === "limitReached"
-    ? {
-        availableAt: "availableAt" in limit ? (limit.availableAt ?? null) : null,
-        period: limit.period ?? "day",
-        status: "limitReached",
-        tier: limit.tier,
-      }
-    : limit;
 }
 
 /**

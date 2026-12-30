@@ -321,6 +321,55 @@ export const COMPANY_COURSES: PageCourse[] = [
   },
 ];
 
+/** Names a row of the seeded company, so writing it again finds it. */
+type CompanyId = (row: string) => string;
+
+async function writeScreen({
+  companyId,
+  db,
+  id,
+  language,
+  lessonId,
+  position,
+  screen: { alt, content, kind = "explanation", picture },
+}: {
+  companyId: CompanyId;
+  db: TransactionClient;
+  id: string;
+  language: SeedLanguage;
+  lessonId: string;
+  position: number;
+  screen: Screen;
+}) {
+  const drawn = picture?.(language);
+  const mediaAssetId = drawn ? companyId(`picture:${id}`) : null;
+
+  if (drawn && mediaAssetId) {
+    const asset = { ...drawn, kind: "image" as const, ...SEED_PROVENANCE };
+
+    await db
+      .insert(tables.mediaAssets)
+      .values({ ...asset, id: mediaAssetId, reuseKey: mediaAssetId })
+      .onConflictDoUpdate({ set: asset, target: tables.mediaAssets.id });
+  }
+
+  const image = alt && { image: { alt: alt.in(language), prompt: alt.in(language) } };
+
+  const step = {
+    content: { ...localizeObject(content, language), ...image },
+    kind,
+    lessonId,
+    mediaAssetId,
+    position,
+    ...SEED_PROVENANCE,
+  };
+
+  await db
+    .insert(tables.steps)
+    .values({ ...step, id })
+    .onConflictDoUpdate({ set: step, target: tables.steps.id });
+}
+
 /** What the page's visitors open: lessons made of the company's own screens, in both its languages. */
 export async function writeCompanyLessons({
   companyId,
@@ -328,53 +377,11 @@ export async function writeCompanyLessons({
   organizationId,
   productId,
 }: {
-  companyId: (row: string) => string;
+  companyId: CompanyId;
   db: TransactionClient;
   organizationId: string;
   productId: string;
 }): Promise<void> {
-  async function writeScreen({
-    id,
-    language,
-    lessonId,
-    position,
-    screen: { alt, content, kind = "explanation", picture },
-  }: {
-    id: string;
-    language: SeedLanguage;
-    lessonId: string;
-    position: number;
-    screen: Screen;
-  }) {
-    const drawn = picture?.(language);
-    const mediaAssetId = drawn ? companyId(`picture:${id}`) : null;
-
-    if (drawn && mediaAssetId) {
-      const asset = { ...drawn, kind: "image" as const, ...SEED_PROVENANCE };
-
-      await db
-        .insert(tables.mediaAssets)
-        .values({ ...asset, id: mediaAssetId, reuseKey: mediaAssetId })
-        .onConflictDoUpdate({ set: asset, target: tables.mediaAssets.id });
-    }
-
-    const image = alt && { image: { alt: alt.in(language), prompt: alt.in(language) } };
-
-    const step = {
-      content: { ...localizeObject(content, language), ...image },
-      kind,
-      lessonId,
-      mediaAssetId,
-      position,
-      ...SEED_PROVENANCE,
-    };
-
-    await db
-      .insert(tables.steps)
-      .values({ ...step, id })
-      .onConflictDoUpdate({ set: step, target: tables.steps.id });
-  }
-
   async function writeCourse({
     course: { key, kind, lessons, title: name },
     language,
@@ -448,6 +455,8 @@ export async function writeCompanyLessons({
         await Promise.all(
           screens.map((screen, place) =>
             writeScreen({
+              companyId,
+              db,
               id: companyId(`page-screen:${key}:${index}:${place}:${language}`),
               language,
               lessonId,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cropToRatio, WHOLE_PICTURE, placeInFrame, placePicture } from "./picture-place";
+import { WHOLE_PICTURE, cropToRatio, placeInFrame, placePicture } from "./picture-place";
 
 describe(placePicture, () => {
   it("fills the box with the part the screen shows", () => {

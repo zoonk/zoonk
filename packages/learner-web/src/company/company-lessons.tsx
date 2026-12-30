@@ -200,6 +200,7 @@ function NothingYet({ home, products, website }: Page) {
     <div className="flex flex-col gap-8">
       <ProductPictures home={home} products={products} />
       {website && (
+        // oxlint-disable-next-line zoonk/main-action-in-bar -- With no lesson yet, its website is all the page leads to, and it stands under the products it sells.
         <a
           className={cn(buttonVariants({ size: "lg" }), "w-full sm:w-auto sm:self-start")}
           href={`https://${website}`}
