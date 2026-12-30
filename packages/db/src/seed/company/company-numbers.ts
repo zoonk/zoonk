@@ -25,14 +25,22 @@ export async function writeCompanyNumbers(
   db: TransactionClient,
   {
     companyId,
-    courseId,
+    courseIds,
     now,
     organizationId,
-  }: { companyId: (row: string) => string; courseId: string; now: Date; organizationId: string },
+  }: {
+    companyId: (row: string) => string;
+    courseIds: readonly string[];
+    now: Date;
+    organizationId: string;
+  },
 ): Promise<void> {
   const placed = await db.query.chapterLessons.findMany({
     orderBy: { position: "asc" },
-    where: { chapter: { courses: { courseId } }, lesson: { contentStatus: "completed" } },
+    where: {
+      chapter: { courses: { courseId: { in: [...courseIds] } } },
+      lesson: { contentStatus: "completed" },
+    },
     with: {
       lesson: {
         columns: { id: true, title: true },

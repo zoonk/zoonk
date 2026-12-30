@@ -370,7 +370,7 @@ async function writeScreen({
     .onConflictDoUpdate({ set: step, target: tables.steps.id });
 }
 
-/** What the page's visitors open: lessons made of the company's own screens, in both its languages. */
+/** What the page's visitors open: lessons made of the company's own screens, in both its languages. Its main language's courses, by id. */
 export async function writeCompanyLessons({
   companyId,
   db,
@@ -381,7 +381,7 @@ export async function writeCompanyLessons({
   db: TransactionClient;
   organizationId: string;
   productId: string;
-}): Promise<void> {
+}): Promise<string[]> {
   async function writeCourse({
     course: { key, kind, lessons, title: name },
     language,
@@ -390,7 +390,7 @@ export async function writeCompanyLessons({
     course: PageCourse;
     language: SeedLanguage;
     position: number;
-  }): Promise<void> {
+  }): Promise<string> {
     const id = companyId(`page-course:${key}:${language}`);
     const chapterId = companyId(`page-chapter:${key}:${language}`);
     const title = name.in(language);
@@ -480,18 +480,22 @@ export async function writeCompanyLessons({
       .insert(tables.academyCourses)
       .values({ ...listed, courseId: id })
       .onConflictDoUpdate({ set: listed, target: tables.academyCourses.courseId });
+
+    return id;
   }
 
-  await Promise.all(
+  return Promise.all(
     COMPANY_COURSES.map(async (course, position) => {
       // A translation stands on its original, which has to be there first.
-      await writeCourse({ course, language: MAIN, position });
+      const id = await writeCourse({ course, language: MAIN, position });
 
       await Promise.all(
         SEED_LANGUAGES.filter((language) => language !== MAIN).map((language) =>
           writeCourse({ course, language, position }),
         ),
       );
+
+      return id;
     }),
   );
 }

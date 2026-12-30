@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { SITE_COOKIE } from "@zoonk/core/brands/sites/request";
-import { db, foundRow } from "@zoonk/db";
+import { db, foundRow, tables } from "@zoonk/db";
+import { pageCourseFixture } from "@zoonk/testing/fixtures/page-lessons";
 import { isLearnerOperation } from "../src/lib/learner-api";
 import { type Call, callAll, describeCalls } from "./call-api";
 import { forgetElsewhere } from "./forget-elsewhere";
@@ -234,3 +235,49 @@ for (const { persona, state } of LEARNERS) {
     expect(withStudyElsewhere).toStrictEqual(without);
   });
 }
+
+test("a visit through a company's site counts for the lesson's own company, which never learns who made it", async ({
+  baseURL,
+  request,
+}) => {
+  const [here, elsewhere] = await Promise.all([openCompany(), openCompany()]);
+  const { persona, state } = LEARNERS[0];
+  const { cookies, subdomain, userId } = await personaAccount({ at: here, persona, state });
+
+  const [mine, theirs] = await Promise.all(
+    [here, elsewhere].map(({ organization, product }) =>
+      pageCourseFixture({ organizationId: organization.id, productId: product.id }),
+    ),
+  );
+
+  // They share their progress with both, but only the company whose site they're on may hear of it here.
+  await db
+    .insert(tables.brandPeople)
+    .values({ consentedAt: new Date(), organizationId: elsewhere.organization.id, userId });
+
+  const visit = async (brand: typeof here, lessonId = "") => {
+    const response = await request.post(
+      `${baseURL}/v1/brands/${brand.organization.slug}/lessons/${lessonId}/visits`,
+      {
+        data: { finished: true, opened: true },
+        headers: { cookie: cookies, host: subdomain, origin: `http://${subdomain}` },
+      },
+    );
+
+    return response.status();
+  };
+
+  const [myLesson, theirLesson] = [mine, theirs].map((course) => course?.lessons[0]?.id);
+
+  await expect(visit(here, theirLesson)).resolves.toBe(404);
+  await expect(visit(here, myLesson)).resolves.toBe(204);
+  await expect(visit(elsewhere, theirLesson)).resolves.toBe(204);
+
+  await expect(
+    db.query.brandLessonDays.findMany({ where: { lessonId: theirLesson } }),
+  ).resolves.toMatchObject([{ finished: 1, opened: 1 }]);
+
+  await expect(db.query.brandFinishes.findMany({ where: { userId } })).resolves.toMatchObject([
+    { lessonId: myLesson },
+  ]);
+});

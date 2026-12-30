@@ -113,13 +113,13 @@ describe("zoonk brand", () => {
   it("sends what was typed, and nothing when it can't be right", async () => {
     const { run, sent } = await companyLine(["halden-bikes"]);
 
-    await run("brand", "problems", "--days", "7", "--answered=false");
+    await run("brand", "problems", "--page", "2", "--answered=false");
 
-    expect(sent.at(-1)?.url).toBe("/v1/companies/halden-bikes/problems?answered=false&days=7");
+    expect(sent.at(-1)?.url).toBe("/v1/companies/halden-bikes/problems?answered=false&page=2");
 
     const before = sent.length;
 
-    await expect(run("brand", "numbers", "--days", "7")).resolves.toMatchObject({ code: 2 });
+    await expect(run("brand", "numbers", "--weeks", "7")).resolves.toMatchObject({ code: 2 });
     await expect(run("brand", "course")).resolves.toMatchObject({ code: 2 });
     await expect(run("brand", "approve", "1")).resolves.toMatchObject({ code: 2 });
 
