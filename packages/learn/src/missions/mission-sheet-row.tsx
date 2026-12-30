@@ -69,8 +69,12 @@ export function MissionSheetRow<Sheet>({
         onPointerEnter={() => void sheet.load()}
       >
         <ListRowLeading>
-          <MissionsRing className="size-6 shrink-0" missions={{ done, total }} moment={false}>
-            {art}
+          <MissionsRing
+            className="@container size-6 shrink-0"
+            missions={{ done, total }}
+            moment={false}
+          >
+            <span className="grid size-[75cqw] place-items-center">{art}</span>
           </MissionsRing>
         </ListRowLeading>
         <ListRowBody>

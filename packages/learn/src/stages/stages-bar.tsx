@@ -82,7 +82,7 @@ export function StagesBar({
       heading={
         <>
           <h1
-            className="line-clamp-2 min-w-0 text-base leading-tight font-semibold tracking-tight text-pretty wrap-anywhere outline-none"
+            className="line-clamp-2 min-w-0 text-base leading-tight font-semibold tracking-tight text-balance wrap-anywhere outline-none"
             id={PLAN_TITLE_ID}
             tabIndex={-1}
           >

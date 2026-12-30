@@ -144,6 +144,7 @@ test.describe("A block of lessons", () => {
     await skipped.getByRole("button", { name: "Add back" }).click();
 
     await expect(skipped).toHaveCount(0);
+
     await current.getByRole("link").click();
 
     await expect(findLearnCover(page, lesson.title)).toBeVisible();

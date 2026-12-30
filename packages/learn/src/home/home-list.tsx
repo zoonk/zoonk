@@ -63,6 +63,9 @@ const LIST_CLASS =
 
 const ROW_CLASS = "border-t empty:hidden";
 
+/** Beside the stage a row's ring is as wide as the missions' marks, so their words start on one edge. */
+const ASIDE_ROWS_CLASS = "empty:hidden **:data-[slot=missions-ring]:size-4";
+
 function useLessonsLeftWords() {
   const t = useExtracted();
 
@@ -232,7 +235,7 @@ function HomeMissions({ full = false }: { full?: boolean }) {
       <OnboardingMissionsRow buddy={buddy} links={onboarding} missions={learn.onboardingMissions} />
     );
 
-    return full ? <ListGroup>{row}</ListGroup> : row;
+    return full ? <ListGroup className={ASIDE_ROWS_CLASS}>{row}</ListGroup> : row;
   }
 
   if (learn.dailyMissionsTomorrow) {
@@ -299,7 +302,7 @@ export function HomeAside() {
   return (
     <>
       <HomeMissions full />
-      <ListGroup className="empty:hidden">
+      <ListGroup className={ASIDE_ROWS_CLASS}>
         <HomePageMission />
       </ListGroup>
       <WeekDaysSection days={days} today={today}>
