@@ -117,7 +117,7 @@ function HorizontalScroll({
             SCROLL_BUTTON_CLASS,
             controls === "beside"
               ? "relative order-first size-(--control-height)"
-              : "left-[var(--scroll-button-inset,var(--scroll-inset,0px))]",
+              : "left-(--scroll-button-inset,var(--scroll-inset,0px))",
           )}
           onClick={() => scroll("left")}
           type="button"
@@ -133,7 +133,7 @@ function HorizontalScroll({
             SCROLL_BUTTON_CLASS,
             controls === "beside"
               ? "relative size-(--control-height)"
-              : "right-[var(--scroll-button-inset,var(--scroll-inset,0px))]",
+              : "right-(--scroll-button-inset,var(--scroll-inset,0px))",
           )}
           onClick={() => scroll("right")}
           type="button"
