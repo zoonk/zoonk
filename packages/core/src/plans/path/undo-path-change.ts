@@ -168,10 +168,7 @@ export async function undoPathChange({
   change: PlanChange;
   context: PlanContext;
 }) {
-  const snapshot = await loadPlanSnapshot({
-    changeId: change.id,
-    lastStage: context.plan.lastStage,
-  });
+  const snapshot = await loadPlanSnapshot(change.id);
 
   if (!snapshot || !(await canRestore(snapshot))) {
     return false;

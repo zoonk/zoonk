@@ -146,9 +146,9 @@ describe("placement Undo restores the plan", () => {
 
     await refreshTestedOutPlan({ goalId: goal.id, userId: user.id });
 
-    await expect(
-      loadPlanSnapshot({ changeId: finished.completion.changeId, lastStage: 0 }),
-    ).resolves.toMatchObject({ state: { graph: before.graph } });
+    await expect(loadPlanSnapshot(finished.completion.changeId)).resolves.toMatchObject({
+      state: { graph: before.graph },
+    });
 
     await expect(
       decidePathChange({

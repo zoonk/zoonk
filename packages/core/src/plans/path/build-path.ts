@@ -14,7 +14,6 @@ import { joinSettled } from "./join-settled";
 import { type LessonSubject, subjectsBySkill } from "./lesson-subject";
 import { type PathItem, getItemKey, isCloser } from "./path-item";
 import { type BuiltLesson, placePathStages } from "./place-path-stages";
-import { isRetiredCheckpoint } from "./saved-stage-ids";
 import { putOpeningFirst } from "./start-lesson";
 import { type TeachingInput, buildTeachingQueue } from "./teaching-queue";
 
@@ -56,6 +55,11 @@ type Teaching = {
   prerequisites: ReadonlyMap<string, readonly string[]>;
   roundOf: (item: PathItem) => number;
 };
+
+/** An older plan's weekly challenge, which has no place on the path. */
+function isRetiredCheckpoint({ facts, kind }: Pick<PathItem, "facts" | "kind">): boolean {
+  return kind === "checkpoint" && !facts?.unitCall && !facts?.firstLessonKey;
+}
 
 export function readPathItem(item: ExistingPlanItem): PathItem | null {
   const { chapterId, completedAt, id, kind, lessonId, skillId, stageId, status } = item;
