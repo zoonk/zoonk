@@ -1,9 +1,9 @@
 "use client";
 
-import { StageList, StageListEnd, StageListPlace } from "@zoonk/learn/stages/stage-list";
-import { type StageRow, findHere, listStagePlaces } from "@zoonk/learn/stages/stage-rows";
+import { type StageRow } from "@zoonk/learn/stages/stage-rows";
 import { useExtracted } from "next-intl";
 import { PlanFrame } from "./brand-frame";
+import { DemoPlanPath } from "./demo-plan-path";
 
 const LESSONS = 3;
 
@@ -38,20 +38,9 @@ export function JobPlan() {
 
   return (
     <PlanFrame>
-      <StageList>
-        {listStagePlaces({ here: findHere(stages), stages }).map((place, index) => (
-          <StageListPlace
-            hrefFor={() => null}
-            isFirst={index === 0}
-            key={place.stage.id}
-            place={place}
-            showSubject={false}
-          />
-        ))}
-        <StageListEnd isReached={false}>
-          <span className="text-sm font-medium">{t("Developer Support Engineer")}</span>
-        </StageListEnd>
-      </StageList>
+      <DemoPlanPath stages={stages}>
+        <span className="text-sm font-medium">{t("Developer Support Engineer")}</span>
+      </DemoPlanPath>
     </PlanFrame>
   );
 }

@@ -159,7 +159,7 @@ export function SkippedSheet({
   );
 }
 
-export function SkippedList({ rows }: { rows: readonly SkippedRow[] }) {
+function SkippedList({ rows }: { rows: readonly SkippedRow[] }) {
   return (
     <ListGroup as="ul" data-slot="plan-skipped">
       {rows.map((row) => (

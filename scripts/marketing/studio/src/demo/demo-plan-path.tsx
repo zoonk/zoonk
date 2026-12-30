@@ -8,8 +8,14 @@ import {
 } from "@zoonk/learn/stages/stage-list";
 import { type StageRow, findHere, listStagePlaces } from "@zoonk/learn/stages/stage-rows";
 
-/** A plan as All stages draws it: its stages down one line to the goal's flag. */
-export function DemoPlanPath({ stages }: { stages: readonly StageRow[] }) {
+/** A plan as All stages draws it: its stages down one line to the goal's flag, `children` beside it. */
+export function DemoPlanPath({
+  children = null,
+  stages,
+}: {
+  children?: React.ReactNode;
+  stages: readonly StageRow[];
+}) {
   return (
     <StageList>
       {listStagePlaces({ here: findHere(stages), stages }).map((place, index) => (
@@ -21,7 +27,7 @@ export function DemoPlanPath({ stages }: { stages: readonly StageRow[] }) {
           showSubject={false}
         />
       ))}
-      <StageListEnd isReached={false}>{null}</StageListEnd>
+      <StageListEnd isReached={false}>{children}</StageListEnd>
     </StageList>
   );
 }
