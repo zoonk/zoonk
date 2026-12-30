@@ -16,7 +16,7 @@ import { blueprintStructure } from "../../../packages/core/src/library/exams/_te
 import { pressArrived } from "./arrived-action";
 import { type Page, expect, test } from "./fixtures";
 import { followRun } from "./generation-run";
-import { stopTest, testQuestion } from "./onboarding-fixtures";
+import { stopTest, testQuestion, writeSkillLesson } from "./onboarding-fixtures";
 import { refuseStartAfterWait } from "./refused-start";
 
 const CITATION = { passage: "passage", sourceId: "notice" };
@@ -58,9 +58,10 @@ async function mapExamGoal({
   });
 
   await Promise.all([
-    ...skills.map((skill, position) =>
-      planItemFixture({ planId: plan.id, position, skillId: skill.id }),
-    ),
+    ...skills.map(async (skill, position) => {
+      const lessonId = await writeSkillLesson({ skillId: skill.id, title: skill.name });
+      return planItemFixture({ lessonId, planId: plan.id, position, skillId: skill.id });
+    }),
     ...skills.flatMap((skill) =>
       Array.from({ length: written ? QUESTIONS_PER_SUBJECT : 0 }, () =>
         itemFixture({ content: choiceItemContent(), examBlueprintId, skillId: skill.id }),
@@ -274,9 +275,7 @@ test.describe("An exam's Focus test in onboarding", () => {
     await stopTest(page);
     await page.getByRole("button", { exact: true, name: "Continue" }).click();
 
-    await expect(
-      page.getByRole("heading", { level: 1, name: "Choosing your first lessons" }),
-    ).toBeVisible();
+    await expect(page.getByRole("link", { exact: true, name: "Start lesson 1" })).toBeVisible();
 
     const saved = await loadSaved({ goalId: goal.id, userId: noProgressUser.id });
 
