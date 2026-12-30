@@ -55,6 +55,20 @@ function OwnRole({
   );
 }
 
+/** Adds one more under the jobs or schools that are there. */
+function AddButton({ onClick, title }: { onClick: () => void; title: string }) {
+  return (
+    <Button
+      {...roleSheet.opener}
+      icon={<PlusIcon aria-hidden="true" />}
+      onClick={onClick}
+      variant="outline"
+    >
+      {title}
+    </Button>
+  );
+}
+
 export function OwnExperience() {
   const t = useExtracted();
   const { page } = useOwnPage();
@@ -62,22 +76,30 @@ export function OwnExperience() {
   const [edited, setEdited] = useState<EditedRole | null>(null);
   roleSheet.useLoadAfterPage();
 
-  const addJob = t({
-    description: "Over the fields of a job somebody has or had, on their own page.",
-    message: "Add your work",
-  });
+  const addJob = {
+    onClick: () => setEdited({ kind: "work", place: null, role: null }),
+    title: t({
+      description: "Over the fields of a job somebody has or had, on their own page.",
+      message: "Add your work",
+    }),
+  };
 
-  const addSchool = t({
-    description: "Over the fields of a school or course, on one's own page.",
-    message: "Add a school",
-  });
-
-  const add = (kind: EditedRole["kind"]) => setEdited({ kind, place: null, role: null });
+  const addSchool = {
+    onClick: () => setEdited({ kind: "school", place: null, role: null }),
+    title: t({
+      description: "Over the fields of a school or course, on one's own page.",
+      message: "Add a school",
+    }),
+  };
 
   return (
-    <div className="max-w-form flex w-full flex-col gap-8 sm:gap-10">
-      {page.experience.length > 0 && (
-        <Timeline education={education} places={page.experience}>
+    <div className="max-w-form w-full">
+      {page.experience.length > 0 ? (
+        <Timeline
+          add={{ school: <AddButton {...addSchool} />, work: <AddButton {...addJob} /> }}
+          education={education}
+          places={page.experience}
+        >
           {({ place, role }) => (
             <OwnRole
               key={role.id}
@@ -87,34 +109,10 @@ export function OwnExperience() {
             />
           )}
         </Timeline>
-      )}
-      {page.experience.length > 0 ? (
-        <Button
-          {...roleSheet.opener}
-          className="self-start sm:ms-29"
-          icon={<PlusIcon aria-hidden="true" />}
-          onClick={() => add("work")}
-          variant="outline"
-        >
-          {t({
-            description: "On one's own page, under the jobs and schools that are there.",
-            message: "Add a job or school",
-          })}
-        </Button>
       ) : (
         <div className="flex flex-col gap-5">
-          <AddTile
-            {...roleSheet.opener}
-            icon={BriefcaseIcon}
-            onClick={() => add("work")}
-            title={addJob}
-          />
-          <AddTile
-            {...roleSheet.opener}
-            icon={GraduationCapIcon}
-            onClick={() => add("school")}
-            title={addSchool}
-          />
+          <AddTile {...roleSheet.opener} {...addJob} icon={BriefcaseIcon} />
+          <AddTile {...roleSheet.opener} {...addSchool} icon={GraduationCapIcon} />
         </div>
       )}
       {edited && (

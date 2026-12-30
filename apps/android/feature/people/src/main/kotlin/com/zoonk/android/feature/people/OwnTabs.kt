@@ -61,21 +61,24 @@ internal fun LazyGridScope.ownExperience(
     pages: OwnPageViewModel,
     navigate: (AppRoute) -> Unit,
 ) {
-    places(page.experience.map { it.shown() }, navigate, roleGap = 0.dp) { place, role ->
+    fun open(isSchool: Boolean) = pages.open(PageSheet.Role(PageSheet.newId(), isNew = true, isSchool = isSchool))
+    places(
+        page.experience.map { it.shown() },
+        navigate,
+        roleGap = 0.dp,
+        add = { isSchool ->
+            wide(key = "add-${if (isSchool) "school" else "job"}") {
+                val room = Modifier.padding(top = 16.dp)
+                if (isSchool) {
+                    AddTile(R.string.people_add_school, R.drawable.ic_school, room) { open(isSchool = true) }
+                } else {
+                    AddTile(R.string.people_add_job, R.drawable.ic_work, room) { open(isSchool = false) }
+                }
+            }
+        },
+    ) { place, role ->
         OwnRole(role, place.name) { pages.open(PageSheet.Role(role.id.toString(), isNew = false)) }
         RolePictures(role.projects) { navigate(AppRoute.PersonProject(page.username, it.id.toString())) }
-    }
-
-    fun add(isSchool: Boolean) = pages.open(PageSheet.Role(PageSheet.newId(), isNew = true, isSchool = isSchool))
-    wide(key = "add-place") {
-        if (page.experience.isEmpty()) {
-            Column(Modifier.padding(top = 16.dp)) {
-                AddTile(R.string.people_add_job, R.drawable.ic_work) { add(isSchool = false) }
-                AddTile(R.string.people_add_school, R.drawable.ic_school) { add(isSchool = true) }
-            }
-        } else {
-            AddTile(R.string.people_add_job_or_school, R.drawable.ic_add, Modifier.padding(top = 24.dp)) { add(isSchool = false) }
-        }
     }
 }
 
@@ -120,7 +123,7 @@ private fun AddTile(
         contentAlignment = Alignment.Center,
     ) { MarkIcon(icon, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
     Text(stringResource(title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
-    if (icon != R.drawable.ic_add) ListRowPlus()
+    ListRowPlus()
 }
 
 internal fun LazyGridScope.ownProjects(

@@ -4,8 +4,14 @@ import { CompanyMark } from "../../components/company-mark";
 
 type Kind = "school" | "work";
 
-function Roles(props: React.ComponentProps<"ol">) {
-  return <ol className="flex flex-col gap-5 sm:gap-6" {...props} />;
+/** Jobs, or schools, and what adds one more, which starts where their words do. */
+function Part({ add, roles }: { add?: React.ReactNode; roles: React.ReactNode[] }) {
+  return (
+    <div className="flex flex-col gap-6">
+      {roles.length > 0 && <ol className="flex flex-col gap-5 sm:gap-6">{roles}</ol>}
+      {add && <div className="flex flex-wrap gap-2 sm:ps-29">{add}</div>}
+    </div>
+  );
 }
 
 /**
@@ -13,11 +19,14 @@ function Roles(props: React.ComponentProps<"ol">) {
  * of time a degree reads as one more job.
  */
 export function Timeline<Place extends { kind: Kind }, Role>({
+  add,
   children,
   className,
   education,
   places,
 }: {
+  /** On one's own page: what adds one more to each part. */
+  add?: { school: React.ReactNode; work: React.ReactNode };
   /** Draws one job or course. */
   children: (row: { place: Place; role: Role }) => React.ReactNode;
   className?: string;
@@ -34,11 +43,23 @@ export function Timeline<Place extends { kind: Kind }, Role>({
 
   return (
     <div className={cn("flex flex-col gap-10 sm:gap-12", className)}>
-      {work.length > 0 && <Roles>{work}</Roles>}
+      {(work.length > 0 || add) && (
+        <Part
+          add={
+            add && (
+              <>
+                {add.work}
+                {schools.length === 0 && add.school}
+              </>
+            )
+          }
+          roles={work}
+        />
+      )}
       {schools.length > 0 && (
         <section className="flex flex-col gap-5">
           <h2 className="text-section">{education}</h2>
-          <Roles>{schools}</Roles>
+          <Part add={add?.school} roles={schools} />
         </section>
       )}
     </div>
