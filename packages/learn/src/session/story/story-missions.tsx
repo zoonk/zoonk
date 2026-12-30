@@ -45,9 +45,7 @@ function MissionDisc({
       className={cn(
         "flex shrink-0 items-center justify-center rounded-full",
         DISC_SIZE[size],
-        done
-          ? "bg-brain text-background"
-          : "ring-brain/40 ring-2 ring-inset",
+        done ? "bg-brain text-background" : "ring-brain/40 ring-2 ring-inset",
         done && isNew && NEW_HALO,
         done && isNew && arrives && "animate-settle",
       )}
