@@ -8,13 +8,15 @@ These rules win over the [voice](voice.md), the [platforms](platforms.md) and th
 
 **One find, in at most 400 characters, code included,** in either language. People read it between two other posts, so each line has to earn its place:
 
-1. **The trap or the gain,** as the reader would meet it in their own work, with the one number that shows its size (a before and after is one). "You can find a missing index with 50 rows in the table" is theirs; "we fixed our orders query" is ours.
-2. **The fix,** as code or a step they can copy.
-3. **The cause or the way to check their own code,** in a sentence, when the fix makes no sense without it.
+1. **What we made better, and by how much.** The first words say what we did and what someone does or waits for when they feel it, then the before and after, then the size it was measured at: "We made searching long documents up to 900x faster (7.8 s → 8 ms for 40,000 paragraphs)". Use time when there is one, not a count of what the computer did. When it only shows at a large size, that size's numbers are the ones to give, with "up to". A find with no gain opens with the trap as the reader would meet it: "You can find a missing index with 50 rows in the table".
+2. **The cause,** in a sentence, with the code that shows it.
+3. **The fix,** as code or a step they can copy.
+
+A number from a demo page built for the post never stands in for the gain in our app: it goes on a card.
 
 **The pictures hold the rest:** how it works, the other results, the same thing in a popular tool such as Tailwind, how to look for it, how to keep it from coming back. Someone curious swipes; everyone else already has the tip. The text never describes them; only its code and its number appear in both.
 
-**To shorten a draft, take things out;** don't squeeze the same facts into denser sentences. Out go the second result, the special cases, how we found it, the test's setup and any sentence that explains the one before it. When two finds are left, they're two posts.
+**To shorten a draft, take things out;** don't squeeze the same facts into denser sentences. The gain, the cause and the fix stay. Out go the other results, the special cases, how we found it, the test's setup and any sentence that explains the one before it. When two finds are left, they're two posts.
 
 **It's a tip, not news about the app.** Say "our app" and leave out Zoonk's name, its features and what its learners gain. So nothing waits for a release: a merged fix can be posted today. A feature is the one case that shows the app: let people see it work, then tell what was hard about building it. Keep dollar amounts and billed counts out, as in [anything public](../../../guides/public-github.md).
 
@@ -45,7 +47,13 @@ Keep the script beside the pictures, so the next person can run it.
 
 ## The tone
 
-A developer telling another what they found:
+A developer telling another what they found. Something we made faster:
+
+> We made searching long documents up to 900x faster (7.8 s → 8 ms for 40,000 paragraphs).
+>
+> We joined all the previous paragraphs just to get their length: O(n²). Now we keep a running total.
+
+A strange thing we ran into, in each language:
 
 > Every time we uploaded our Android app, a robot asked our AI to write it a study plan.
 >
