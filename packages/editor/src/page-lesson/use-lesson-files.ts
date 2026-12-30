@@ -48,6 +48,7 @@ export function useFilesOnPage(onFiles: (files: File[]) => void) {
   const take = useEffectEvent((event: ClipboardEvent | DragEvent) => {
     const files =
       event instanceof DragEvent ? event.dataTransfer?.files : event.clipboardData?.files;
+
     const media = listMedia(files ?? []);
     const isFields = event.target instanceof HTMLInputElement && event.target.type === "file";
 

@@ -9,9 +9,8 @@ import { useExtracted } from "next-intl";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { AddMenu } from "./add-menu";
 import { ClipDrawer } from "./clip-drawer";
-import { EndPicture } from "./end-picture";
-import { EndScreen } from "./end-screen";
 import { LengthNote } from "./length-note";
+import { LessonEnd } from "./lesson-end";
 import { END, LessonStrip } from "./lesson-strip";
 import { MakerBar } from "./maker-bar";
 import { type AddedKind, newScreen, placeScreens } from "./new-screen";
@@ -21,7 +20,7 @@ import { ScreenEditor } from "./screen-editor";
 import { ScreenMenu } from "./screen-menu";
 import { TitleField } from "./title-field";
 import { type Published, useDraftPublish } from "./use-draft-publish";
-import { putPicture, useLessonFiles, useFilesOnPage } from "./use-lesson-files";
+import { putPicture, useFilesOnPage, useLessonFiles } from "./use-lesson-files";
 import { usePlace, useScreenMoves } from "./use-lesson-place";
 import { usePictures } from "./use-pictures";
 import { useTell } from "./use-problems";
@@ -175,37 +174,6 @@ function CurrentScreen({ maker, onEnter }: { maker: MakerState; onEnter: () => v
   );
 }
 
-function LessonEnd({ maker }: { maker: MakerState }) {
-  const t = useExtracted();
-
-  const {
-    pictures,
-    publish: { isAsked, problems },
-    written: { draft, edit, theirsAt },
-  } = maker;
-
-  const last = draft.screens.at(-1);
-
-  return (
-    <div className="max-w-column flex w-full flex-col gap-5">
-      <h2 className="text-section">{t("Where does it lead?")}</h2>
-      {last?.type === "picture" && (
-        <EndPicture
-          frame={last.frame}
-          label={draft.action.label}
-          picture={pictures.at(last.id, last.pictureId).picture}
-        />
-      )}
-      <EndScreen
-        action={draft.action}
-        onChange={(action) => edit({ action })}
-        tell={useTell({ asked: isAsked, problems, screenId: null })}
-        theirsAt={theirsAt}
-      />
-    </div>
-  );
-}
-
 function Bar({
   lesson: { course, id, isEdited },
   maker,
@@ -300,7 +268,9 @@ function Maker({ onTry, started, ...props }: MakerProps & { started: KeptDraft }
               );
             }}
           />
-          {screens.length > 0 && !screen && <LessonEnd maker={maker} />}
+          {screens.length > 0 && !screen && (
+            <LessonEnd pictures={maker.pictures} publish={publish} written={written} />
+          )}
         </fieldset>
       </div>
       {canEdit && screens.length > 0 && (
