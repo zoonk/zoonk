@@ -102,8 +102,6 @@ struct AppTabView: View {
       } label: {
         TabLabel(tab: .learn)
       }
-      // What comes next, in the sidebar only; a tab bar would show it as an alert.
-      .badge(nextBadge)
 
       if showsSidebarPlaces {
         TabSection {
@@ -202,11 +200,6 @@ struct AppTabView: View {
     return titles.reduce(70 + icons) { width, title in
       width + (title as NSString).size(withAttributes: [.font: font]).width.rounded(.up) + 32
     }
-  }
-
-  private var nextBadge: Text? {
-    tabBarPlacement == .sidebar
-      ? learner.summary.value?.next.map { Text(verbatim: $0.kind.learnKind.name) } : nil
   }
 
   /// The Practice and Statistics places are a learner's own pages, so someone logged out gets none,
