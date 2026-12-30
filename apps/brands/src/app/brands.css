@@ -1,4 +1,4 @@
-/* What only the companies' site has: its wordmark, a company's mark, and the two price cards. */
+/* What only the companies' site has: its wordmark, the two price cards and the guide. */
 
 .brands-home {
   @apply hit-area;
@@ -15,24 +15,6 @@
 
   &:focus-visible {
     box-shadow: 0 0 0 2px var(--st-accent);
-  }
-}
-
-.brands-mark {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  aspect-ratio: 1;
-  border-radius: 22%;
-  color: #fff;
-
-  @media (prefers-color-scheme: dark) {
-    box-shadow: inset 0 0 0 1px #ffffff26;
-  }
-
-  & svg {
-    width: 56%;
-    height: 56%;
   }
 }
 
@@ -565,86 +547,4 @@
 .st .brands-or {
   color: var(--st-ink);
   font-weight: 600;
-}
-
-/* A chat with the company's own AI, drawn in the design's pixels like the pieces around it. */
-.brands-chat {
-  display: flex;
-  flex-direction: column;
-  gap: calc(16 * var(--u));
-  padding: calc(28 * var(--u));
-  border-radius: calc(32 * var(--u));
-  background: var(--st-surface);
-  color: var(--st-ink);
-  font-size: calc(17 * var(--u));
-  line-height: 1.45;
-  letter-spacing: -0.01em;
-}
-
-.brands-chat-ask {
-  align-self: flex-end;
-  max-width: 88%;
-  padding: calc(14 * var(--u)) calc(18 * var(--u));
-  border-radius: calc(22 * var(--u)) calc(22 * var(--u)) calc(6 * var(--u));
-  background: var(--st-fill);
-}
-
-/* The lessons it wrote, numbered as a course's are. */
-.brands-chat-lessons {
-  counter-reset: lesson;
-  border: 1px solid var(--st-line);
-  border-radius: calc(18 * var(--u));
-  font-weight: 600;
-
-  & li {
-    display: flex;
-    gap: calc(14 * var(--u));
-    padding: calc(12 * var(--u)) calc(18 * var(--u));
-
-    & + li {
-      border-top: 1px solid var(--st-line);
-    }
-
-    &::before {
-      counter-increment: lesson;
-      content: counter(lesson);
-      color: var(--st-accent);
-      font-variant-numeric: tabular-nums;
-    }
-  }
-}
-
-.brands-chat-change {
-  display: flex;
-  flex-direction: column;
-  gap: calc(6 * var(--u));
-  padding: calc(16 * var(--u)) calc(18 * var(--u));
-  border: 1px solid var(--st-line);
-  border-radius: calc(18 * var(--u));
-
-  & del {
-    color: var(--st-muted);
-  }
-
-  & ins {
-    font-weight: 600;
-    text-decoration: none;
-  }
-}
-
-.brands-chat-approve {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: calc(8 * var(--u));
-  height: calc(52 * var(--u));
-  border-radius: calc(16 * var(--u));
-  background: var(--st-go);
-  color: var(--st-go-ink);
-  font-weight: 600;
-
-  & svg {
-    width: calc(20 * var(--u));
-    height: calc(20 * var(--u));
-  }
 }

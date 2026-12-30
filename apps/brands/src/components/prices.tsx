@@ -1,5 +1,6 @@
 import { useAppLocale } from "@/i18n/use-app-locale";
-import { useBrandPriceLines } from "@zoonk/brand-prices/price-lines";
+import { BRAND_PRICES } from "@zoonk/brand-prices/amounts";
+import { useBrandPriceLines, useEstimatedPrice } from "@zoonk/brand-prices/price-lines";
 import { Field, Headline, em } from "@zoonk/ui/components/poster-field";
 import { SUPPORTED_LOCALES } from "@zoonk/utils/locale";
 import { CheckIcon } from "lucide-react";
@@ -13,29 +14,48 @@ const SHORT_PRICE = 4;
 
 function PriceCard() {
   const t = useExtracted();
-  const { ai, lesson, month } = useBrandPriceLines(useAppLocale());
+  const locale = useAppLocale();
+  const estimate = useEstimatedPrice(locale);
+  const { lesson, month } = useBrandPriceLines(locale);
+
+  const draft = {
+    name: t({
+      description:
+        "On a company's prices: AI turns the company's video of a task into the draft of a lesson.",
+      message: "Each video AI turns into a lesson",
+    }),
+    note: t({
+      description:
+        "Under the price of having AI make a lesson from a video. Nothing is made until somebody at the company presses.",
+      message: "Only when you press for it, and you see the price first",
+    }),
+    price: estimate(BRAND_PRICES.draftFromRecordingAi),
+  };
 
   const included = [
     t({
       description:
-        "On the prices card, what a company's plan buys first: the company pays for the lessons, so its customers don't.",
-      message: "Lessons your customers don’t pay for",
-    }),
-    t({
-      description: "On the prices card, what a company gets: no limit on learners.",
-      message: "As many people as you like",
-    }),
-    t({
-      description: "On the prices card, what a company gets.",
-      message: "Courses from your website and docs",
-    }),
-    t({
-      description: "On the prices card, what a company gets to see about its learners.",
-      message: "Names, emails, questions and progress",
+        "On the prices card, what a company's plan has: no limit on its lessons or on who opens them.",
+      message: "As many lessons and people as you like",
     }),
     t({
       description:
-        "On the prices card, what a company gets: its own AI, such as Claude or ChatGPT, can write lessons and change its page.",
+        "On the prices card: whoever learns on a company's page never pays and needs no account.",
+      message: "People pay nothing and need no account",
+    }),
+    t({
+      description:
+        "On the prices card, what a company sees about each of its lessons: how many people opened it, got to each screen and went on to its product.",
+      message: "Where people stop, and what they ask for",
+    }),
+    t({
+      description:
+        "On the prices card, what a company sees about the people who agreed to share that with it.",
+      message: "Names and emails of people who share them",
+    }),
+    t({
+      description:
+        "On the prices card, what a company gets: its own AI, such as Claude or ChatGPT, can make lessons and change its page.",
       message: "Lessons and changes from your own AI",
     }),
     t({
@@ -54,7 +74,7 @@ function PriceCard() {
         <span className="st-price-per">{month.per}</span>
       </p>
       <dl className="brands-lines">
-        {[lesson, ai].map((line) => (
+        {[lesson, draft].map((line) => (
           <div key={line.name}>
             <dt>{line.name}</dt>
             <dd>{line.price}</dd>
@@ -65,7 +85,7 @@ function PriceCard() {
       <StartLink id={WEBSITE_AGAIN_ID}>
         {t({
           description:
-            "[begin] The button that reads the website a company typed, the first step to its academy.",
+            "[begin] The button that reads the website a company typed, the first step to its page.",
           id: "startAcademy",
           message: "Start",
         })}

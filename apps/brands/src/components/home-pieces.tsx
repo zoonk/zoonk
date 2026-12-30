@@ -1,14 +1,35 @@
 import { Scene } from "@zoonk/ui/components/poster";
-import { Cast, Mark, Piece } from "./pieces";
+import { useExtracted } from "next-intl";
+import { Piece } from "./pieces";
 
 export function HeroPieces() {
+  const t = useExtracted();
+
   return (
-    <Scene height={940} phone={330} width={1440}>
-      <Piece at={[-60, 190, 300, -9]} eager name="roastery" phone={[-70, 40, 190, -9]} />
-      <Piece at={[1200, 170, 300, 9]} eager name="robots" phone={[270, 30, 190, 9]} />
-      <Mark at={[1120, 700, 120, 9]} company="bikes" layer={4} phone={null} />
-      <Mark at={[1050, 545, 104, -10]} company="booking" layer={4} phone={null} />
-      <Cast at={[270, 640, 190, -6]} eager layer={5} name="zu-cheer" phone={[128, 60, 140, 0]} />
+    <Scene height={760} phone={520}>
+      <Piece
+        alt={t({
+          description: "Describes a picture for people who can't see it.",
+          message:
+            "A roastery’s lesson: a photo of a coffee bag, with a ring on the clip to press.",
+        })}
+        at={[-10, 90, 290, -7]}
+        eager
+        name="freshBag"
+        phone={[-24, 60, 200, -7]}
+      />
+      <Piece
+        alt={t({
+          description: "Describes a picture for people who can't see it.",
+          message:
+            "A booking app’s lesson: its real screen, with a ring on the switch to turn on and one line that says so.",
+        })}
+        at={[222, 20, 370, 3]}
+        eager
+        layer={3}
+        name="reminders"
+        phone={[124, 10, 262, 3]}
+      />
     </Scene>
   );
 }

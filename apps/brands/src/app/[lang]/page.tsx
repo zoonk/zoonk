@@ -1,7 +1,7 @@
-import { AIIdea } from "@/components/home-ai-idea";
 import { HiringIdea, ProfileIdea } from "@/components/home-company-ideas";
 import { HomeExamples } from "@/components/home-examples";
-import { CoursesIdea, DocsIdea, PeopleIdea, ProblemIdea, StuckIdea } from "@/components/home-ideas";
+import { HowToIdea, NumbersIdea, WhyIdea } from "@/components/home-lesson-ideas";
+import { AIIdea, FilmIdea, PicturesIdea } from "@/components/home-making-ideas";
 import { HeroPieces } from "@/components/home-pieces";
 import { Prices } from "@/components/prices";
 import { HOW_ID, WEBSITE_ID } from "@/components/section-ids";
@@ -10,7 +10,7 @@ import { WebsiteBox } from "@/components/website-box";
 import { getPageMetadata } from "@/lib/page-metadata";
 import { JsonLd } from "@zoonk/ui/components/json-ld";
 import { em } from "@zoonk/ui/components/poster-field";
-import { CenterHero } from "@zoonk/ui/components/poster-hero";
+import { SplitHero } from "@zoonk/ui/components/poster-hero";
 import { BRANDS_URL, SITE_URL } from "@zoonk/utils/url";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
@@ -30,13 +30,13 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t({
       description: "The companies' site in search results: what it is and what a company gets.",
       message:
-        "Type your company’s website and get an academy: courses on your customers’ problems and on how to use your products. See it before you pay.",
+        "Turn your own pictures into short lessons that show what your product does and how to use it. People open them with no account. See your page before you pay.",
     }),
     href: "/",
     title: {
       absolute: t({
         description: "The companies' site's title in search results and the browser tab.",
-        message: "Zoonk for Brands: turn your website into an academy",
+        message: "Zoonk for Brands: short lessons that show your product working",
       }),
     },
   });
@@ -48,27 +48,32 @@ export default async function HomePage() {
   return (
     <SitePage tone="blue">
       <JsonLd items={[SITE_JSON_LD]} />
-      <CenterHero
-        behind={<HeroPieces />}
-        foot={260}
-        height={900}
+      <SplitHero
+        clip
+        lead={t({
+          description:
+            "Under “Show your product working.” The lessons are on the company's own page and made of its photos and screenshots.",
+          message:
+            "Short lessons made of your own pictures. People see why it’s worth it and how to use it.",
+        })}
+        scene={<HeroPieces />}
         title={t.rich({
           description:
-            "The companies' site's headline: what a company does, then what it gets, a place where its customers learn. <em> marks the part on its own line.",
-          message: "Type your website. <em>Get your academy.</em>",
+            "The companies' site's headline: what a company gets to do, show its product doing its job. <em> marks the part on its own line.",
+          message: "Show your product <em>working.</em>",
           values: { em },
         })}
         tone="blue"
       >
         <WebsiteBox id={WEBSITE_ID} />
-      </CenterHero>
+      </SplitHero>
       <div className="scroll-mt-10" id={HOW_ID}>
-        <CoursesIdea />
-        <ProblemIdea />
-        <DocsIdea />
+        <WhyIdea />
+        <HowToIdea />
+        <PicturesIdea />
         <AIIdea />
-        <StuckIdea />
-        <PeopleIdea />
+        <FilmIdea />
+        <NumbersIdea />
         <HiringIdea />
         <ProfileIdea />
       </div>
