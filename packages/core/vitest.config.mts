@@ -44,12 +44,7 @@ const TABLE_LOCK_TESTS = globSync("src/**/*.test.ts", {
   ),
 );
 
-const SERIAL_DATABASE_TESTS = [
-  MISSION_COMPLETION_TEST,
-  // The repair reads and rewrites every active language plan, including other tests' fixtures.
-  "src/staff/repair-language-plan-sizes.test.ts",
-  ...TABLE_LOCK_TESTS,
-];
+const SERIAL_DATABASE_TESTS = [MISSION_COMPLETION_TEST, ...TABLE_LOCK_TESTS];
 
 /** Reads the Library as the seed wrote it, before other files' courses and goals join its shelves. */
 const SEED_READ_TEST = "src/catalog/seeded-sample-lessons.test.ts";
