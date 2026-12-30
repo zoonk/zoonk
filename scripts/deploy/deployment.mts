@@ -351,13 +351,14 @@ export async function deploy(target: Target): Promise<void> {
   const project = getProject("main");
   const env = getAppEnv({ access, project, target, urls });
 
-  const builds = [1, 2, 3].flatMap(() => [
-    { label: "copy", turbo: "" },
-    { label: "no copy", turbo: "--cache=local:,remote:" },
-  ]);
+  // One that starts from nothing, like a release, and one that isn't forced, like a repeat preview.
+  const builds = [
+    { continues: false, label: "values, forced", turbo: "" },
+    { continues: true, label: "values, repeat", turbo: "" },
+  ];
 
   await Promise.allSettled(
-    builds.map(async ({ label, turbo }) => {
+    builds.map(async ({ continues, label, turbo }) => {
       const response = await vercel({
         body: {
           build: { env: { ...env, ...getBuildEnv({ saves: false }), LAB_TURBO: turbo } },
@@ -374,7 +375,7 @@ export async function deploy(target: Target): Promise<void> {
         },
         method: "POST",
         path: "/v13/deployments",
-        query: { forceNew: "1" },
+        query: { forceNew: "1", ...(continues ? { withCache: "1" } : {}) },
       });
 
       const { id } = z.object({ id: z.string() }).parse(response);
