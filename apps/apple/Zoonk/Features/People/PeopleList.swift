@@ -31,7 +31,8 @@ struct PersonRows: View {
       PageLink(route: .person(person.username)) {
         PersonCard(
           name: person.name, image: person.photoUrl,
-          line: person.now?.value1.title ?? person.line, isVerified: showsVerified && person.isVerified)
+          line: person.now?.value1.title ?? person.line,
+          isVerified: showsVerified && person.isVerified)
       }.listRowSeparator(.hidden)
     }
   }
