@@ -1,5 +1,6 @@
 import { KIT_PIECES } from "@/design-system/kit";
 import { HorizontalScroll } from "@zoonk/ui/components/horizontal-scroll";
+import { TAB_SCROLL_ROW_CLASS } from "@zoonk/ui/components/tab-class";
 import { cn } from "@zoonk/ui/lib/utils";
 import { type Metadata } from "next";
 import Link from "next/link";
@@ -60,11 +61,11 @@ async function Kit({ searchParams }: Pick<PageProps<"/kit">, "searchParams">) {
 
         <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
           <HorizontalScroll
-            className="-mx-4 -my-1.5 max-w-[calc(100%+2rem)] min-w-0 [--scroll-inset:--spacing(4)]"
+            className={cn(TAB_SCROLL_ROW_CLASS, "max-w-[calc(100%+2rem)] min-w-0")}
             labels={{ left: "Scroll left", right: "Scroll right" }}
           >
             <TabNav
-              className="mx-0 w-max min-w-full px-1.5 py-1.5"
+              className="mx-0 w-max min-w-full px-(--scroll-inset)"
               label="State"
               options={piece.states.map((option) => ({
                 href: kitHref({ device, piece: piece.id, state: option.id }),
