@@ -3886,3 +3886,55 @@ msgstr ""
 msgctxt "NMpRRu"
 msgid "Only the owner of {website} can make its page"
 msgstr ""
+
+#. Title of the page where someone adds pictures their AI asked them for.
+#: src/app/[host]/[lang]/dashboard/pictures/[askId]/page.tsx
+msgctxt "vj6MUR"
+msgid "Pictures for your lesson"
+msgstr ""
+
+#: src/components/dashboard/pictures/asked-pictures.tsx
+msgctxt "SKcwv_"
+msgid "Keep the clip to 10 seconds and 8 MB."
+msgstr ""
+
+#: src/components/dashboard/pictures/asked-pictures.tsx
+msgctxt "s-jBnt"
+msgid "We couldn’t open that clip. Try an MP4."
+msgstr ""
+
+#: src/components/dashboard/pictures/asked-pictures.tsx
+msgctxt "W0YVqt"
+msgid "Your company sent many pictures today. Try again tomorrow."
+msgstr ""
+
+#. Beside a picture their AI already has.
+#: src/components/dashboard/pictures/asked-pictures.tsx
+msgctxt "gcuDcH"
+msgid "Sent"
+msgstr ""
+
+#: src/components/dashboard/pictures/asked-pictures.tsx
+msgctxt "UnzLRK"
+msgid "Change the picture for “{shows}”"
+msgstr ""
+
+#: src/components/dashboard/pictures/asked-pictures.tsx
+msgctxt "mfHjAA"
+msgid "Choose the picture for “{shows}”"
+msgstr ""
+
+#: src/components/dashboard/pictures/asked-pictures.tsx
+msgctxt "BY343C"
+msgid "Change"
+msgstr ""
+
+#: src/components/dashboard/pictures/asked-pictures.tsx
+msgctxt "P_Mtqo"
+msgid "Your AI has them all. Tell it you’re done."
+msgstr ""
+
+#: src/components/dashboard/pictures/asked-pictures.tsx
+msgctxt "6FaWd9"
+msgid "{count, plural, =0 {Send} one {Send # picture} other {Send # pictures}}"
+msgstr ""

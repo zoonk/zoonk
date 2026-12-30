@@ -337,7 +337,7 @@
     },
     "/companies/{company}/page": {
       "get": {
-        "description": "The words on the company's page, one entry per language: the line under its name. Its courses and topics are in get_academy, and what it says of each product in list_products.",
+        "description": "The words on the company's page, one entry per language: the line under its name. Its lessons and topics are in get_page_lessons, and what it says of each product in list_products.",
         "operationId": "get_page",
         "security": [
           {
@@ -451,8 +451,8 @@
     },
     "/companies/{company}/academy": {
       "get": {
-        "description": "The courses on the company's page: the ones for what customers want to do, by topic, then how to use each product, and the ones the company hid. Read it before changing their order, topic, words or whether they show.",
-        "operationId": "get_academy",
+        "description": "The lessons on the company's page, in its order: why its products are worth it, by topic, then how to use each product, and the ones the company hid. Each is a course here, with one lesson as a rule. Read it before changing their order, topic, name or whether they show.",
+        "operationId": "get_page_lessons",
         "security": [
           {
             "oauth": [
@@ -460,7 +460,7 @@
             ]
           }
         ],
-        "summary": "Your page's courses",
+        "summary": "Your page's lessons",
         "parameters": [
           {
             "in": "path",
@@ -484,7 +484,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Your page's courses",
+            "description": "Your page's lessons",
             "content": {
               "application/json": {
                 "schema": {
@@ -738,16 +738,6 @@
           },
           "401": {
             "description": "No token, or one that ended",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "402": {
-            "description": "The company has no active plan",
             "content": {
               "application/json": {
                 "schema": {
@@ -1375,7 +1365,7 @@
     },
     "/companies/{company}/courses": {
       "get": {
-        "description": "The company's courses, newest first, with how many people started each. Read one with get_course before changing it.",
+        "description": "The company's lessons on its page, each one a course here, and the courses its team opens, newest first. get_course gives the ids of what's in one.",
         "operationId": "list_courses",
         "security": [
           {
@@ -1384,7 +1374,7 @@
             ]
           }
         ],
-        "summary": "Courses",
+        "summary": "Lessons and courses",
         "parameters": [
           {
             "in": "path",
@@ -1419,7 +1409,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Courses",
+            "description": "Lessons and courses",
             "content": {
               "application/json": {
                 "schema": {
@@ -1451,6 +1441,21 @@
                             "type": "string",
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "kind": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "why",
+                                  "howTo"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "A lesson on the page: why it's worth it, or howTo for one task. null for a course that isn't on it"
                           },
                           "language": {
                             "type": "string"
@@ -1494,6 +1499,7 @@
                           "audience",
                           "description",
                           "id",
+                          "kind",
                           "language",
                           "productId",
                           "title",
@@ -1633,6 +1639,21 @@
                       "format": "uuid",
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                     },
+                    "kind": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "why",
+                            "howTo"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "A lesson on the page: why it's worth it, or howTo for one task. null for a course that isn't on it"
+                    },
                     "language": {
                       "type": "string"
                     },
@@ -1720,6 +1741,7 @@
                     "audience",
                     "description",
                     "id",
+                    "kind",
                     "language",
                     "productId",
                     "title",

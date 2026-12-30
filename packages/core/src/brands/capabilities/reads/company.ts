@@ -133,7 +133,7 @@ export const getCompany = defineCapability({
 export const getPage = defineCapability({
   command: "page",
   description:
-    "The words on the company's page, one entry per language: the line under its name. Its courses and topics are in get_academy, and what it says of each product in list_products.",
+    "The words on the company's page, one entry per language: the line under its name. Its lessons and topics are in get_page_lessons, and what it says of each product in list_products.",
   effect: "read",
   input: z.strictObject({}),
   name: "get_page",

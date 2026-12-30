@@ -1,5 +1,6 @@
 import "server-only";
 import { type Filter, and, asc, db, eq, tables } from "@zoonk/db";
+import { AcademyCourseKind } from "@zoonk/db/enums";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { readSavedLessonMap } from "../../../library/lessons/lesson-map";
@@ -26,6 +27,13 @@ const courseFields = {
   audience: audienceSchema,
   description: z.string().nullable(),
   id: uuidSchema(),
+  kind: z
+    .enum(AcademyCourseKind)
+    .nullable()
+    .meta({
+      description:
+        "A lesson on the page: why it's worth it, or howTo for one task. null for a course that isn't on it",
+    }),
   language: z.string(),
   productId: uuidSchema().nullable(),
   title: z.string(),
@@ -40,7 +48,14 @@ function companyCourses(actor: BrandActor) {
   } satisfies Filter<"courses">;
 }
 
+const WITH_KIND = {
+  academyCourse: { columns: { kind: true }, with: { original: { columns: { kind: true } } } },
+} as const;
+
+type Kind = AcademyCourseKind | null;
+
 function toCourse(course: {
+  academyCourse: { kind: Kind; original: { kind: Kind } | null } | null;
   archivedAt: Date | null;
   description: string | null;
   id: string;
@@ -54,6 +69,7 @@ function toCourse(course: {
     audience: course.visibility === "private" ? ("team" as const) : ("public" as const),
     description: course.description,
     id: course.id,
+    kind: course.academyCourse?.kind ?? course.academyCourse?.original?.kind ?? null,
     language: course.language,
     productId: course.productId,
     title: course.title,
@@ -63,7 +79,7 @@ function toCourse(course: {
 export const listCourses = defineCapability({
   command: "courses",
   description:
-    "The company's courses, newest first, with how many people started each. Read one with get_course before changing it.",
+    "The company's lessons on its page, each one a course here, and the courses its team opens, newest first. get_course gives the ids of what's in one.",
   effect: "read",
   input: z.strictObject({
     archived: z.boolean().default(false).meta({ description: "true: the archived ones" }),
@@ -107,7 +123,7 @@ export const listCourses = defineCapability({
         ...companyCourses(actor),
         archivedAt: archived ? { isNotNull: true } : { isNull: true },
       },
-      with: { courseChapters: { columns: { chapterId: true } } },
+      with: { ...WITH_KIND, courseChapters: { columns: { chapterId: true } } },
       ...readPage(page),
     });
 
@@ -125,8 +141,8 @@ export const listCourses = defineCapability({
       status: "ok",
     };
   },
-  summary: "Your courses, and how many people started each",
-  title: "Courses",
+  summary: "Your lessons and courses",
+  title: "Lessons and courses",
 });
 
 const outlinedLesson = z.object({
@@ -165,6 +181,7 @@ export const getCourse = defineCapability({
     const course = await db.query.courses.findFirst({
       where: { ...companyCourses(actor), id: courseId },
       with: {
+        ...WITH_KIND,
         courseChapters: {
           orderBy: (row) => [asc(row.level), asc(row.position)],
           where: {

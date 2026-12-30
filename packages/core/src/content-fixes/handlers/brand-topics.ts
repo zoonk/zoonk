@@ -202,7 +202,7 @@ const newTopicFields = z.strictObject({
   courseIds: z
     .array(idSchema)
     .default([])
-    .meta({ description: "placeIds from get_academy of the ideas to put on it" }),
+    .meta({ description: "placeIds from get_page_lessons of the ideas to put on it" }),
   names,
 });
 

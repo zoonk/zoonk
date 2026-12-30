@@ -12,7 +12,7 @@
   {
     "arguments": [],
     "command": "page",
-    "description": "The words on the company's page, one entry per language: the line under its name. Its courses and topics are in get_academy, and what it says of each product in list_products.",
+    "description": "The words on the company's page, one entry per language: the line under its name. Its lessons and topics are in get_page_lessons, and what it says of each product in list_products.",
     "file": false,
     "method": "GET",
     "options": [],
@@ -21,8 +21,8 @@
   },
   {
     "arguments": [],
-    "command": "academy",
-    "description": "The courses on the company's page: the ones for what customers want to do, by topic, then how to use each product, and the ones the company hid. Read it before changing their order, topic, words or whether they show.",
+    "command": "page lessons",
+    "description": "The lessons on the company's page, in its order: why its products are worth it, by topic, then how to use each product, and the ones the company hid. Each is a course here, with one lesson as a rule. Read it before changing their order, topic, name or whether they show.",
     "file": false,
     "method": "GET",
     "options": [
@@ -33,7 +33,7 @@
       }
     ],
     "path": "/academy",
-    "summary": "The courses on your page, in order"
+    "summary": "The lessons on your page, in order"
   },
   {
     "arguments": [],
@@ -93,7 +93,7 @@
   {
     "arguments": [],
     "command": "courses",
-    "description": "The company's courses, newest first, with how many people started each. Read one with get_course before changing it.",
+    "description": "The company's lessons on its page, each one a course here, and the courses its team opens, newest first. get_course gives the ids of what's in one.",
     "file": false,
     "method": "GET",
     "options": [
@@ -110,7 +110,7 @@
       }
     ],
     "path": "/courses",
-    "summary": "Your courses, and how many people started each"
+    "summary": "Your lessons and courses"
   },
   {
     "arguments": [

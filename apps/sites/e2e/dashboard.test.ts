@@ -7,6 +7,7 @@ import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { goalFixture } from "@zoonk/testing/fixtures/goals";
 import { brandTopicFixture } from "@zoonk/testing/fixtures/products";
 import { userFixture } from "@zoonk/testing/fixtures/users";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { type Account, CURRENT, ELSEWHERE, siteAccount } from "./site-account";
 import { fillRoute, siteRoutes } from "./site-routes";
 import { expect, test } from "./test";
@@ -164,7 +165,18 @@ async function nameRecords({ answer, organization, problem, product }: Company, 
     userId: learner.id,
   });
 
+  const askId = randomUUID();
+
+  await db
+    .insert(tables.verifications)
+    .values({
+      expiresAt: new Date(Date.now() + MS_PER_DAY),
+      identifier: `brand-pictures:${askId}`,
+      value: JSON.stringify({ organizationId, pictures: [{ id: randomUUID(), shows: words }] }),
+    });
+
   return {
+    askId,
     batchId: fix.batchId,
     courseId,
     jobId: opening.id,

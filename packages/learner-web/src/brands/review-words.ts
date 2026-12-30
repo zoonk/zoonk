@@ -54,8 +54,7 @@ async function getPartWords(): Promise<ReviewWords["parts"]> {
       message: "Highlighted",
     }),
     kind: t({
-      description:
-        "[lesson-kind] Over who a company's lesson is for: “People deciding” or “People who have it”.",
+      description: "Over who a company's lesson is for: “People deciding” or “People who have it”.",
       message: "Who it’s for",
     }),
     language: t({
@@ -233,11 +232,11 @@ export async function getReviewWords(): Promise<ReviewWords> {
       },
       kind: {
         howTo: t({
-          description: "[lesson-kind] A lesson for people who have the company's product.",
+          description: "A lesson for people who have the company's product.",
           message: "People who have it",
         }),
         why: t({
-          description: "[lesson-kind] A lesson for people deciding if they want the product.",
+          description: "A lesson for people deciding if they want the product.",
           message: "People deciding",
         }),
       },

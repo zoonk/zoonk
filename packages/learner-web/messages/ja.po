@@ -205,7 +205,7 @@ msgctxt "Qa6Aho"
 msgid "Highlighted"
 msgstr "強調表示"
 
-#. [lesson-kind] Over who a company's lesson is for: “People deciding” or “People who have it”.
+#. Over who a company's lesson is for: “People deciding” or “People who have it”.
 #: src/brands/review-words.ts
 msgctxt "nsF93G"
 msgid "Who it’s for"
@@ -669,13 +669,13 @@ msgctxt "ahBCor"
 msgid "Temporary"
 msgstr "有期雇用"
 
-#. [lesson-kind] A lesson for people who have the company's product.
+#. A lesson for people who have the company's product.
 #: src/brands/review-words.ts
 msgctxt "CzuD6g"
 msgid "People who have it"
 msgstr ""
 
-#. [lesson-kind] A lesson for people deciding if they want the product.
+#. A lesson for people deciding if they want the product.
 #: src/brands/review-words.ts
 msgctxt "BDKpdZ"
 msgid "People deciding"

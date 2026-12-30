@@ -30,8 +30,6 @@ export async function pageLesson({
         courseId: course.id,
         kind: "howTo",
         language: course.language,
-        line: title,
-        plan: [],
         position: 0,
         productId: product.id,
       }),

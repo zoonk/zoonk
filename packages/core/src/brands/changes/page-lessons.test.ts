@@ -24,6 +24,12 @@ type Example = {
   title: string;
 };
 
+/** New words for a lesson's first screen, whichever kind it is. */
+const REWORDED: Partial<Record<string, object>> = {
+  explanation: { text: "Rosa gets **this**." },
+  hook: { reveal: "31 days, against 9." },
+};
+
 /** A company that pays nothing, whose page anyone can open, and an admin of it. */
 async function company() {
   const site = await brandSiteFixture({ site: { state: "ready" } });
@@ -132,24 +138,45 @@ describe("a lesson for a company's page", () => {
     });
 
     const waiting = [await proposed(theirs, first), await proposed(theirs, second)];
-    await approve(theirs, waiting[0] ?? "");
+    const key = await signInWithPasskey(theirs.user);
+    const { organizationId } = theirs;
 
-    await expect(approve(theirs, waiting[1] ?? "")).rejects.toThrow("subscriptionNeeded");
+    const signed = [
+      await signBrandChanges({ batchId: waiting[0] ?? "", key, organizationId }),
+      await signBrandChanges({ batchId: waiting[1] ?? "", key, organizationId }),
+    ];
 
-    const { homeChapters } = await findCourse(theirs, HOW_TO_EXAMPLE.title);
+    const decided = await Promise.all(signed.map((approval) => approveBrandChanges(approval)));
+    const statuses = decided.map((one) => ("fixes" in one ? one.fixes[0]?.status : one.status));
+
+    expect(statuses.filter((status) => status === "applied")).toHaveLength(1);
+
+    const course = foundRow(
+      await db.query.courses.findFirst({
+        where: { academyCourse: true, organizationId },
+        with: { homeChapters: { with: { homeLessons: { with: { steps: true } } } } },
+      }),
+    );
+
+    const { homeChapters } = course;
     const [step] = homeChapters.flatMap(({ homeLessons }) => homeLessons[0]?.steps ?? []);
 
     const reword = {
       id: step?.id,
       model: "Step",
-      set: { content: { ...(step?.content as object), text: "Rosa gets **this**." } },
+      set: { content: { ...(step?.content as object), ...REWORDED[step?.kind ?? ""] } },
     };
 
     await expect(propose(theirs, reword)).resolves.toMatchObject({ status: "proposed" });
 
-    await subscriptionFixture({ plan: "brand", referenceId: theirs.organizationId });
+    await subscriptionFixture({ plan: "brand", referenceId: organizationId });
 
-    await expect(approve(theirs, waiting[1] ?? "")).resolves.toMatchObject({
+    const another = await lessonOf(
+      theirs,
+      course.title === HOW_TO_EXAMPLE.title ? WHY_EXAMPLE : HOW_TO_EXAMPLE,
+    );
+
+    await expect(approve(theirs, await proposed(theirs, another))).resolves.toMatchObject({
       fixes: [{ status: "applied" }],
     });
   });

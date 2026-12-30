@@ -8,11 +8,11 @@ The same things from your AI, the [command line](/docs/command-line) (`npx zoonk
 | --- | --- | --- | --- |
 | Your company's page, plan and links | `get_company` | `brand show` | `GET` |
 | The words on your page, by language | `get_page` | `brand page` | `GET /page` |
-| The courses on your page, in order | `get_academy` | `brand academy` | `GET /academy` |
+| The lessons on your page, in order | `get_page_lessons` | `brand page lessons` | `GET /academy` |
 | Your products | `list_products` | `brand products` | `GET /products` |
 | What people ask, most asked first | `list_problems` | `brand problems` | `GET /problems` |
 | One thing people ask, and what answers it | `get_problem` | `brand problem` | `GET /problems/{problemId}` |
-| Your courses, and how many people started each | `list_courses` | `brand courses` | `GET /courses` |
+| Your lessons and courses | `list_courses` | `brand courses` | `GET /courses` |
 | One course's chapters and lessons | `get_course` | `brand course` | `GET /courses/{courseId}` |
 | One lesson's screens | `get_lesson` | `brand lesson` | `GET /lessons/{lessonId}` |
 | One lesson's practice questions | `list_lesson_questions` | `brand lesson questions` | `GET /lessons/{lessonId}/questions` |

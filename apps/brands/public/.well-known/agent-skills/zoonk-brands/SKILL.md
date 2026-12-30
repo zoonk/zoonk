@@ -19,7 +19,7 @@ Use the tools of the MCP server at `https://api.zoonk.com/mcp`. When they're the
 
 ## Change something
 
-1. Find it: `list_courses`, then `get_course` and `get_lesson`. Never guess an id.
+1. Find it: `get_page_lessons` for what the page shows and in which order, then `get_course` and `get_lesson`. Never guess an id.
 2. `describe_changes` for the models you'll touch. A lesson's screen is a `Step`.
 3. A change sends whole fields, so start from the text that's there now and keep what the person didn't ask to change.
 4. `check_changes` when you're unsure, with the same input.
