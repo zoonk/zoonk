@@ -135,11 +135,6 @@ msgctxt "0xaxwl"
 msgid "answered"
 msgstr "beantwortet"
 
-#. What Learn is for, above the way to log back in after a session ended
-msgctxt "10sowU"
-msgid "Your next lessons, reviews and practice for your goal."
-msgstr "Deine nächsten Lektionen, Wiederholungen und Übungen für dein Ziel."
-
 #. Over a missed idea's lesson, before its questions come back.
 msgctxt "19FYER"
 msgid "{count, plural, one {# question to redo} other {# questions to redo}}"
@@ -2597,11 +2592,6 @@ msgstr "Gelb"
 msgctxt "i040n-"
 msgid "Purchase couldn’t be verified"
 msgstr "Kauf konnte nicht überprüft werden"
-
-#. Opens the word to say aloud again; "it" is the word
-msgctxt "i2o4w_"
-msgid "Say it"
-msgstr "Aussprechen"
 
 #. Read by TalkBack on the top bar's goal button; %1$s is the goal's title.
 msgctxt "i8M5cY"

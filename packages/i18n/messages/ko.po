@@ -135,11 +135,6 @@ msgctxt "0xaxwl"
 msgid "answered"
 msgstr "답안 작성 완료"
 
-#. What Learn is for, above the way to log back in after a session ended
-msgctxt "10sowU"
-msgid "Your next lessons, reviews and practice for your goal."
-msgstr "목표에 맞는 다음 레슨과 복습, 연습이에요."
-
 #. Over a missed idea's lesson, before its questions come back.
 msgctxt "19FYER"
 msgid "{count, plural, one {# question to redo} other {# questions to redo}}"
@@ -2597,11 +2592,6 @@ msgstr "노란띠"
 msgctxt "i040n-"
 msgid "Purchase couldn’t be verified"
 msgstr "구매 내역을 확인하지 못했어요"
-
-#. Opens the word to say aloud again; "it" is the word
-msgctxt "i2o4w_"
-msgid "Say it"
-msgstr "소리 내어 말하기"
 
 #. Read by TalkBack on the top bar's goal button; %1$s is the goal's title.
 msgctxt "i8M5cY"
