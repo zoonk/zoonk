@@ -23,4 +23,4 @@ Take all that pass and none that don't: a quiet day has no post, and padding one
 
 ## Leave out
 
-[What can't go public](../../../guides/public-github.md), a security problem someone could still use, how our limits and defenses can be passed, and a product we haven't announced. The technique behind one of those can often be told without it.
+[What can't go public](../../../guides/public-github.md), a security problem someone could still use, and how our limits and defenses can be passed. The technique behind one of those can often be told without it. A product we haven't announced can be shown.
