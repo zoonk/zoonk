@@ -50,7 +50,7 @@ import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.CompanyMark
 import com.zoonk.android.ui.components.LetterMark
 import com.zoonk.android.ui.components.ReadingText
-import com.zoonk.android.ui.components.SectionHeader
+import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.companyMarkSize
 import com.zoonk.android.ui.components.markLetter
 import com.zoonk.android.ui.format.currentLocale
@@ -117,7 +117,11 @@ internal fun LazyGridScope.places(
     timeline(work, navigate, roleGap, role)
     if (schools.isEmpty()) return
     wide(key = "education") {
-        SectionHeader(stringResource(R.string.people_education), Modifier.padding(top = if (work.isEmpty()) 24.dp else 48.dp))
+        WholeWordsText(
+            stringResource(R.string.people_education),
+            MaterialTheme.typography.titleLarge,
+            Modifier.padding(top = if (work.isEmpty()) 24.dp else 48.dp).semantics { heading() },
+        )
     }
     timeline(schools, navigate, roleGap, role)
 }
