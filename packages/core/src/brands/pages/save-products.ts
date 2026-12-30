@@ -2,7 +2,8 @@ import { type TransactionClient, tables } from "@zoonk/db";
 import { pickAvailableSlug, toSlug } from "@zoonk/utils/string";
 import { toNameKey } from "../../library/products/product-keys";
 import { type ProductLine } from "../products/product-lines";
-import { type PageToPublish } from "./generation";
+import { type FoundProducts, type PageRun } from "./generation";
+import { type BrandSite } from "./read-brand-site";
 
 /** A new page's products and its line about each, in the website's order. One we knew keeps its row. */
 export async function saveProducts(
@@ -12,7 +13,7 @@ export async function saveProducts(
     products: found,
     provenance,
     site,
-  }: Pick<PageToPublish, "organizationId" | "products" | "provenance" | "site">,
+  }: FoundProducts & Pick<PageRun, "organizationId"> & { site: Pick<BrandSite, "url"> },
   { sourceId, websiteDocumentId }: { sourceId: string; websiteDocumentId: string },
 ): Promise<ProductLine[]> {
   const products = await tx.query.products.findMany({ where: { organizationId } });

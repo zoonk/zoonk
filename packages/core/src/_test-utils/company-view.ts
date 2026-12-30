@@ -14,7 +14,7 @@ export async function readCompanyView({ organizationId }: Pick<CompanyWorld, "or
           columns: { links: true, name: true },
           where: { id: organizationId },
           with: {
-            brandPages: { columns: { example: true, line: true }, orderBy: { language: "asc" } },
+            brandPages: { columns: { line: true }, orderBy: { language: "asc" } },
             brandSite: { columns: { color: true, languages: true } },
             // One without a course too, which only the team sees.
             brandTopics: {
@@ -74,17 +74,7 @@ export async function readCompanyView({ organizationId }: Pick<CompanyWorld, "or
         columns: { description: true, name: true },
         orderBy: PRODUCT_ORDER,
         where: { archivedAt: { isNull: true }, organizationId },
-        with: {
-          uses: {
-            columns: {},
-            orderBy: { position: "asc" },
-            with: {
-              topic: { columns: {}, with: { words: { columns: { name: true } } } },
-              words: { columns: { language: true, line: true, title: true } },
-            },
-          },
-          words: { columns: { about: true, language: true, line: true } },
-        },
+        with: { words: { columns: { language: true, line: true } } },
       }),
       db.query.brandDocuments.findMany({
         columns: { title: true },

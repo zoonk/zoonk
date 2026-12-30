@@ -9,8 +9,7 @@ import { toProvenanceData } from "../../library/_utils/library-rows";
 import { lockBrandProducts } from "../../library/products/brand-lock";
 import { toNameKey } from "../../library/products/product-keys";
 import { approveStaffWrite } from "../../staff/staff-write-approval";
-import { oweAcademy } from "../academy/owe-academy";
-import { clearUntouchedCourses, listChanged } from "../academy/team-courses";
+import { listChanged } from "../academy/team-courses";
 import { type ProductLine } from "../products/product-lines";
 import { placeProducts, putFirst } from "../products/product-order";
 import { sitePageTags } from "../sites/get-site";
@@ -23,8 +22,8 @@ import { saveProducts } from "./save-products";
 import { startPages } from "./start-pages";
 
 /**
- * Staff ask for a page's products and courses to be found and written again. The page stays up as it
- * is until they are.
+ * Staff ask for a page's products to be found again. The page stays up as it is until they are, and its
+ * lessons stay.
  */
 export async function remakeBrandPage({
   approval,
@@ -187,15 +186,10 @@ async function writeLines(
   const added = saved.map(({ productId }) => productId).filter((id) => !had.has(id));
 
   await placeProducts(tx, { arrange: (all) => putFirst(added, all), organizationId });
-
-  await tx
-    .update(tables.brandPages)
-    .set({ line: null })
-    .where(matching.brandPages({ editedAt: { isNull: true }, organizationId }));
 }
 
 /**
- * Puts what was found in the place of what our earlier reading did, and owes the courses again.
+ * Puts what was found in the place of what our earlier reading did.
  * False when the page was taken down or moved to another website meanwhile.
  */
 export async function swapProducts({
@@ -267,18 +261,6 @@ export async function swapProducts({
     await offerWhatWasFound(tx, { found: saved.map(({ productId }) => productId), organizationId });
 
     await writeLines(tx, { organizationId, products, saved });
-    await clearUntouchedCourses(tx, organizationId);
-
-    const offered = await tx.query.products.findMany({
-      columns: { id: true },
-      where: { archivedAt: { isNull: true }, organizationId },
-    });
-
-    await tx
-      .delete(tables.academyWrites)
-      .where(matching.academyWrites({ product: { organizationId } }));
-
-    await oweAcademy(tx, { organizationId, productIds: offered.map(({ id }) => id) });
     return true;
   });
 

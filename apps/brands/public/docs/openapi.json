@@ -337,7 +337,7 @@
     },
     "/companies/{company}/page": {
       "get": {
-        "description": "The words on the company's page, one entry per language: the line under its name and an example answer. Its courses and topics are in get_academy, and what it says of each product in list_products.",
+        "description": "The words on the company's page, one entry per language: the line under its name. Its courses and topics are in get_academy, and what it says of each product in list_products.",
         "operationId": "get_page",
         "security": [
           {
@@ -372,9 +372,6 @@
                       "items": {
                         "type": "object",
                         "properties": {
-                          "example": {
-                            "type": "string"
-                          },
                           "id": {
                             "type": "string",
                             "format": "uuid",
@@ -393,7 +390,6 @@
                           }
                         },
                         "required": [
-                          "example",
                           "id",
                           "language",
                           "line"
@@ -795,7 +791,7 @@
     },
     "/companies/{company}/products": {
       "get": {
-        "description": "The company's products in its page's order, with the ids other tools take, what the page says of each and what people do with it.",
+        "description": "The company's products in its page's order, with the ids other tools take and what the page says of each.",
         "operationId": "list_products",
         "security": [
           {
@@ -881,65 +877,6 @@
                           "name": {
                             "type": "string"
                           },
-                          "uses": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "id": {
-                                  "type": "string",
-                                  "format": "uuid",
-                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                                  "description": "The ProductUse id"
-                                },
-                                "topicId": {
-                                  "anyOf": [
-                                    {
-                                      "type": "string",
-                                      "format": "uuid",
-                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                                    },
-                                    {
-                                      "type": "null"
-                                    }
-                                  ],
-                                  "description": "The BrandTopic whose courses about this product teach it"
-                                },
-                                "words": {
-                                  "type": "object",
-                                  "propertyNames": {
-                                    "type": "string"
-                                  },
-                                  "additionalProperties": {
-                                    "type": "object",
-                                    "properties": {
-                                      "line": {
-                                        "type": [
-                                          "string",
-                                          "null"
-                                        ]
-                                      },
-                                      "title": {
-                                        "type": "string"
-                                      }
-                                    },
-                                    "required": [
-                                      "line",
-                                      "title"
-                                    ],
-                                    "additionalProperties": false
-                                  }
-                                }
-                              },
-                              "required": [
-                                "id",
-                                "topicId",
-                                "words"
-                              ],
-                              "additionalProperties": false
-                            },
-                            "description": "What people do with it, by language, in its page's order"
-                          },
                           "website": {
                             "type": "string"
                           },
@@ -951,18 +888,11 @@
                             "additionalProperties": {
                               "type": "object",
                               "properties": {
-                                "about": {
-                                  "type": [
-                                    "string",
-                                    "null"
-                                  ]
-                                },
                                 "line": {
                                   "type": "string"
                                 }
                               },
                               "required": [
-                                "about",
                                 "line"
                               ],
                               "additionalProperties": false
@@ -975,7 +905,6 @@
                           "description",
                           "id",
                           "name",
-                          "uses",
                           "website",
                           "words"
                         ],
@@ -5835,7 +5764,7 @@
     },
     "/companies/{company}/page/languages": {
       "post": {
-        "description": "Prepares the company's page in one more language, which Zoonk writes from its website. Nothing changes until the person this connection belongs to approves it with a passkey at approveAt: always give them that link.",
+        "description": "Prepares the company's page in one more language, for about a cent: Zoonk translates the line under its name, its products' lines and its topics, never a lesson. Nothing changes until the person this connection belongs to approves it with a passkey at approveAt: always give them that link.",
         "operationId": "prepare_page_language",
         "security": [
           {

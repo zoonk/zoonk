@@ -79,10 +79,6 @@ export async function takeTeamWordsOff(
   await tx.delete(tables.brandTopics).where(matching.brandTopics({ id: changed, organizationId }));
 
   await tx
-    .delete(tables.productUses)
-    .where(matching.productUses({ id: changed, product: { organizationId } }));
-
-  await tx
     .delete(tables.productWords)
     .where(matching.productWords({ editedAt: { isNotNull: true }, product: { organizationId } }));
 
@@ -102,70 +98,7 @@ export async function takeTeamWordsOff(
   if (edited > 0) {
     await tx
       .update(tables.brandPages)
-      .set({ editedAt: null, example: "", line: null })
+      .set({ editedAt: null, line: null })
       .where(eq(tables.brandPages.organizationId, organizationId));
   }
-}
-
-const UNSTARTED = {
-  goals: false,
-  outlineStatus: "pending",
-  starts: false,
-} satisfies Filter<"courses">;
-
-const TOUCHED = { OR: [TEAM_WORDS, { NOT: UNSTARTED }] } satisfies Filter<"courses">;
-
-/** The courses the team put in order, by hand or by its AI. */
-async function listOrdered(tx: TransactionClient, organizationId: string): Promise<string[]> {
-  const ordered = (
-    await tx.execute<{ id: string }>(sql`
-    SELECT DISTINCT course.id FROM content_fixes, jsonb_array_elements(changes) change,
-      jsonb_array_elements(change->'fields') field, jsonb_array_elements_text(field->'after') course (id)
-    WHERE organization_id = ${organizationId}::uuid AND status = 'applied'
-      AND change->>'model' = 'BrandPage' AND change->>'op' = 'setCourses'
-  `)
-  ).rows;
-
-  return ordered.map(({ id }) => id);
-}
-
-/**
- * Makes room for a company's courses to be written again. One that someone started, or that the
- * company changed, hid or put in order, stays in every language, and so does a topic the company
- * named, with every course on it.
- */
-export async function clearUntouchedCourses(
-  tx: TransactionClient,
-  organizationId: string,
-): Promise<void> {
-  const [changed, ordered] = [
-    await listChanged(tx, organizationId),
-    await listOrdered(tx, organizationId),
-  ];
-
-  const untouched = await tx.query.academyCourses.findMany({
-    columns: { courseId: true },
-    where: {
-      NOT: { OR: [{ course: TOUCHED }, { translations: { course: TOUCHED } }] },
-      course: {
-        OR: [{ brandTopicId: { isNull: true } }, { brandTopicId: { notIn: [...changed] } }],
-        organizationId,
-      },
-      courseId: { notIn: [...changed, ...ordered] },
-      hiddenAt: { isNull: true },
-      originalId: { isNull: true },
-    },
-    with: { translations: { columns: { courseId: true } } },
-  });
-
-  const ids = untouched.flatMap(({ courseId, translations }) => [
-    courseId,
-    ...translations.map((translation) => translation.courseId),
-  ]);
-
-  await tx.delete(tables.courses).where(matching.courses({ id: { in: [...ids] } }));
-
-  await tx
-    .delete(tables.brandTopics)
-    .where(matching.brandTopics({ courses: false, id: { notIn: [...changed] }, organizationId }));
 }

@@ -502,11 +502,6 @@ describe("a page given to someone else", () => {
         .returning()
         .then(foundRow),
       db
-        .insert(tables.academyWrites)
-        .values({ language: "en", productId: product.id, status: "completed" })
-        .returning()
-        .then(foundRow),
-      db
         .update(tables.brandProblems)
         .set({ ticketCount: 4 })
         .where(eq(tables.brandProblems.organizationId, organizationId)),
@@ -519,7 +514,7 @@ describe("a page given to someone else", () => {
       .values({ documentId: file.id, sourceId: readFile.id });
 
     const read = async () => {
-      const [lesson, question, site, documents, courses, asked, writes] = await Promise.all([
+      const [lesson, question, site, documents, courses, asked] = await Promise.all([
         db.$count(
           tables.lessons,
           matching.lessons({ id: written?.lesson.id ?? "", organizationId }),
@@ -532,7 +527,6 @@ describe("a page given to someone else", () => {
           tables.brandProblems,
           matching.brandProblems({ organizationId, ticketCount: { gt: 0 } }),
         ),
-        db.$count(tables.academyWrites, matching.academyWrites({ product: { organizationId } })),
       ]);
 
       return {
@@ -542,7 +536,6 @@ describe("a page given to someone else", () => {
         lesson,
         question,
         state: site.state,
-        writes,
       };
     };
 
@@ -554,8 +547,7 @@ describe("a page given to someone else", () => {
       files: [],
       lesson: 0,
       question: 0,
-      state: "found",
-      writes: 0,
+      state: "draft",
     });
 
     // A copy kept from before still names the company the new owner runs.

@@ -110194,7 +110194,8 @@
           },
           "about": {
             "nullable": true,
-            "description": "A short text on what it is, or null until it's written",
+            "deprecated": true,
+            "description": "Always null: `line` says what it is",
             "type": "string"
           },
           "brand": {
@@ -110240,7 +110241,8 @@
             "items": {
               "$ref": "#/components/schemas/BrandProductUse"
             },
-            "description": "What people do with it"
+            "deprecated": true,
+            "description": "Always empty"
           },
           "website": {
             "type": "string",

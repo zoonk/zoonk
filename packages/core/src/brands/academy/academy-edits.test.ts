@@ -4,15 +4,12 @@ import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import { describe, expect, it } from "vitest";
 import { brandMemberFixture, signInAs } from "../../_test-utils/brand-member";
 import { type CompanyWorld, companyWorld } from "../../_test-utils/company-world";
-import { generatedProvenance } from "../../_test-utils/generated-provenance";
 import { publishBrandChanges, undoBrandChanges } from "../changes/publish-brand-changes";
 import { publishEdits } from "../changes/publish-edits";
 import { getAcademyCourse } from "./get-academy";
 import { getBrandAcademy } from "./get-brand-academy";
-import { type ClaimedCourse } from "./keep-academy-claims";
 import { placeCourse } from "./place-course";
 import { readTeamAcademy } from "./read-team-academy";
-import { openAcademy, saveAcademyGroup } from "./save-academy";
 
 /** Someone on the team, in a company that doesn't pay unless `paid`. */
 async function team({ paid = false }: { paid?: boolean } = {}) {
@@ -67,48 +64,19 @@ function own({ organizationId, page }: CompanyWorld) {
   return { change, reorder, show, undo };
 }
 
-/** Courses written for customers, whose place is kept until `save` puts them there. */
-async function write({
+/** Puts another course the company has on its page, last. */
+async function place({
   organizationId,
   product,
-  titles,
-}: Pick<CompanyWorld, "organizationId" | "product"> & { titles: readonly string[] }) {
-  const courses: ClaimedCourse[] = titles.map((title) => ({
-    lessons: [],
-    line: `${title}.`,
-    picture: "",
-    product: product.name,
-    question: null,
-    title,
-  }));
+  title,
+}: Pick<CompanyWorld, "organizationId" | "product"> & { title: string }) {
+  const course = await courseFixture({ isPublished: false, organizationId, title });
 
-  const place = { language: "en", organizationId };
-
-  const groups = await db.transaction((tx) =>
-    openAcademy(tx, {
-      ...place,
-      academy: { example: "", howTo: [], ideas: courses, promise: "" },
-      products: new Map([[product.name, product.id]]),
-    }),
+  await db.transaction((tx) =>
+    placeCourse(tx, { ...course, organizationId, productId: product.id }),
   );
 
-  const [group] = groups;
-
-  if (!group) {
-    throw new Error("Expected a group");
-  }
-
-  const save = () =>
-    db.transaction((tx) =>
-      saveAcademyGroup(tx, {
-        ...place,
-        group,
-        products: new Map([[product.name, product.id]]),
-        provenance: generatedProvenance({ generatedAt: new Date() }),
-      }),
-    );
-
-  return { ids: group.courses.map(({ id }) => id), save };
+  return course;
 }
 
 const hide = (id: string) => ({ hide: true, id, model: "AcademyCourse" });
@@ -138,8 +106,7 @@ describe("a company putting its page right", () => {
     const { academy, change, organizationId, product, reorder, show } = await team();
     const { hidden, last, lead } = academy.courses;
 
-    const { save } = await write({ organizationId, product, titles: ["New"] });
-    await save();
+    await place({ organizationId, product, title: "New" });
 
     await change(hide(lead.id));
 
@@ -220,32 +187,18 @@ describe("a company putting its page right", () => {
     await expect(show()).resolves.toStrictEqual(before);
   });
 
-  it("keeps each course once, in the company's order, when a group is saved again", async () => {
-    const { organizationId, product, reorder, show } = await team();
-    const { ids, save } = await write({ organizationId, product, titles: ["New", "Newer"] });
-    const saved = await save();
-
-    await expect(reorder(ids, ids.toReversed())).resolves.toMatchObject({ status: "published" });
-    await expect(save()).resolves.toStrictEqual(saved);
-
-    await expect(show()).resolves.toMatchObject({
-      loose: ["Newer", "New"],
-      topics: [["Ask for a deposit", "Say no kindly"], ["Close the month"]],
-    });
-  });
-
-  it("reorders courses that took one place while others were being written", async () => {
+  it("reorders courses that took one place at once", async () => {
     const { organizationId, page, product } = await team();
-    const { save } = await write({ organizationId, product, titles: ["Written"] });
 
-    // It goes last, where the course still being written was to go.
-    const added = await courseFixture({ isPublished: false, organizationId });
+    const [one, other] = [
+      await place({ organizationId, product, title: "One" }),
+      await place({ organizationId, product, title: "Other" }),
+    ];
 
-    await db.transaction((tx) =>
-      placeCourse(tx, { ...added, organizationId, productId: product.id }),
-    );
-
-    await save();
+    await db
+      .update(tables.academyCourses)
+      .set({ position: 9 })
+      .where(matching.academyCourses({ courseId: { in: [one.id, other.id] } }));
 
     const { ideas } = await readTeamAcademy({ language: "en", organizationId });
 

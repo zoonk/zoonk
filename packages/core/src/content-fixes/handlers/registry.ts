@@ -38,10 +38,10 @@ import { lessonSentenceSet, lessonWordSet } from "./lesson-vocabulary";
 import { levelTestSet } from "./level-test";
 import { mindMapSet } from "./mind-map";
 import { openingLineCourses } from "./opening-line-courses";
-import { pageCourseOrder, pageProductOrder, pageTopicOrder, productUseOrder } from "./page-orders";
+import { pageCourseOrder, pageProductOrder, pageTopicOrder } from "./page-orders";
 import { stepAttachPicture, stepDetachPicture } from "./pictures";
 import { explanationSet, itemRetire, itemUnretire } from "./practice";
-import { productUseCreate, productUseRemoval, productUseSet, productWordSet } from "./product-page";
+import { productWordSet } from "./product-page";
 import { pronunciationSet } from "./pronunciation";
 import { stepSetOptions } from "./screen-options";
 import { stepSet } from "./screens";
@@ -173,11 +173,6 @@ export const FIX_HANDLERS = [
   pageTopicOrder,
   pageProductOrder,
   productWordSet,
-  productUseCreate,
-  productUseSet,
-  productUseRemoval.remove,
-  productUseRemoval.putBack,
-  productUseOrder,
   buddyAnswerCreate,
   buddyAnswerRemoval.remove,
   buddyAnswerRemoval.putBack,

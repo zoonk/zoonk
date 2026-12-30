@@ -202,7 +202,7 @@ export const brandProductSchema = brandProductSummarySchema
     about: z
       .string()
       .nullable()
-      .meta({ description: "A short text on what it is, or null until it's written" }),
+      .meta({ deprecated: true, description: "Always null: `line` says what it is" }),
     brand: brandSummarySchema,
     companyCourses: z
       .array(companyCourseSchema)
@@ -215,7 +215,7 @@ export const brandProductSchema = brandProductSummarySchema
       .array(uuidSchema())
       .meta({ description: "Which of `courses` teach how to use it, in the order to take them" }),
     updates: z.array(productUpdateSchema).meta({ description: "Its releases, newest first" }),
-    uses: z.array(productUseSchema).meta({ description: "What people do with it" }),
+    uses: z.array(productUseSchema).meta({ deprecated: true, description: "Always empty" }),
     website: z.string().meta({ description: "Its own page on the web" }),
   })
   .meta({ id: "BrandProduct" });
