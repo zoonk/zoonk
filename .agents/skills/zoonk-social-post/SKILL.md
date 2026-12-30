@@ -9,7 +9,7 @@ A Zoonk post sounds like a person showing a friend something cool: what it is, w
 
 Read [voice](references/voice.md) before drafting and [platforms](references/platforms.md) before choosing lengths, sizes and link placement. Follow [copywriting](../copywriting/SKILL.md) for copy craft and run its [AI tells](../copywriting/references/ai-tells.md) self-check on every draft; this skill only adds what is Zoonk's own.
 
-A post about something we found, fixed or made faster in our own code speaks to other developers, not learners. It has its own story, proof, accounts and pictures: write it as [engineering posts](references/engineering-posts.md) says, and use the workflow below from step 7.
+A post about something we found, fixed or made faster in our own code speaks to other developers, not learners. It has its own story, proof, accounts and pictures: write it as [engineering posts](references/engineering-posts.md) says, and use the workflow below from step 7. To find them in a day of work, start from [what to share](references/daily-finds.md).
 
 A profile's cover, bio and other fields follow [profiles](references/profiles.md) instead of the workflow below.
 

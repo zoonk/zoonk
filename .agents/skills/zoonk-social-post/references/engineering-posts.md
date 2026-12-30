@@ -1,6 +1,6 @@
 # Engineering posts
 
-An engineering post tells other developers something we learned while building: a trap we fell into, the cause of a strange bug, something we made faster. It goes out from the owner's personal accounts, where people come for the tip and don't care about Zoonk. It works when a developer who has never heard of Zoonk understands it on its own and can check their own code the same day.
+An engineering post tells other people who build software something we learned: a trap we fell into, the cause of a strange bug, something we made faster, a way we help agents check their own work, a prompt that fixed a problem. It goes out from the owner's personal accounts, where people come for the tip and don't care about Zoonk. It works when a developer who has never heard of Zoonk understands it on its own and can check their own code the same day.
 
 These rules win over the [voice](voice.md), the [platforms](platforms.md) and the AI tells where they differ: technical words instead of everyday ones, no learner example, no link, and arrows between measured values.
 
@@ -16,14 +16,18 @@ The whole story, in the order the reader needs it:
 
 Leave out a part only when there's nothing true to put in it.
 
-**It's a tip, not news about the app.** Say "our app" and leave out Zoonk's name, its features and what its learners gain. So nothing waits for a release: a merged fix can be posted today. Keep dollar amounts and billed counts out, as in [anything public](../../../guides/public-github.md).
+**It's a tip, not news about the app.** Say "our app" and leave out Zoonk's name, its features and what its learners gain. So nothing waits for a release: a merged fix can be posted today. A feature is the one case that shows the app: let people see it work, then tell what was hard about building it. Keep dollar amounts and billed counts out, as in [anything public](../../../guides/public-github.md).
 
 ## Where it goes
 
 - **X in English and Threads in Portuguese,** never both languages on one. Not LinkedIn or Instagram.
-- **On X, one post,** as long as the explanation needs, with every picture attached in the story's order. It takes up to 20.
-- **On Threads, a thread,** since the app stops a message at 500 characters: one step per message, each with its own picture and each making sense alone, since people see one without the others.
-- **One picture per step,** horizontal, from the [card tool](../../zoonk-video/references/numbers-cards.md): a chart for the result, a code card for the cause, the fix or a check. No vertical version.
+- **On X, one post,** as long as the explanation needs, with every picture attached in the story's order. It takes up to 20 photos, or one video.
+- **On Threads, a thread,** since the app stops a message at 500 characters: one step per message, each with its own media and each making sense alone, since people see one without the others.
+- **Media that shows the point,** always horizontal, one for each step that has something to show:
+  - Something that moves, or that a person uses, such as a new feature: a silent clip of the real thing, 5 to 20 seconds, starting on the interesting moment ([capturing videos](../../zoonk-commit/references/capture.md)).
+  - A small change on a screen: screenshots, before and after when there is a before, cropped to the part that matters.
+  - A number: a chart from the [card tool](../../zoonk-video/references/numbers-cards.md).
+  - A cause, a fix, a check or a prompt: a code card from the same tool.
 - **Code goes in the text too,** with an empty line around a snippet. X shows no code formatting, so there it's set in Unicode's monospace letters (𝚕𝚒𝚔𝚎 𝚝𝚑𝚒𝚜): write the draft with Markdown backticks, inline code included, and `node .agents/skills/zoonk-social-post/x-code.mjs <draft>` prints the post. Those letters don't run when pasted and a screen reader may skip them, so every snippet is also in a picture, with the plain code in its alt text. On Threads code stays plain, to fit its limit.
 - **No link in the text,** to the repository, the pull request or zoonk.com. The pictures carry zoonk.com beside the logo.
 
