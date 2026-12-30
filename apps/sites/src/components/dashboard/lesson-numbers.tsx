@@ -33,7 +33,7 @@ function ScreensChart({ lesson: { opened, screens, title } }: { lesson: LessonNu
       >
         {screens.map(({ reached, stepId }, index) => (
           <ChartInspectorPoint
-            className="group/screen flex h-full min-w-0 flex-1 items-end"
+            className="group/screen flex h-full max-w-8 min-w-0 flex-1 items-end"
             index={index}
             key={stepId}
           >

@@ -2,6 +2,7 @@
 
 import { type LearningWeek } from "@zoonk/core/brands/numbers/get-brand-home";
 import { PageSection } from "@zoonk/learn/_components/page";
+import { LearnLink } from "@zoonk/learn/learn-link";
 import { BigQuantity } from "@zoonk/ui/components/big-quantity";
 import {
   ChartInspector,
@@ -38,10 +39,12 @@ export function WeeklyFinishes({ weeks }: { weeks: LearningWeek[] }) {
       <div className="flex flex-col gap-1">
         <BigQuantity className="text-2xl">{format.number(current)}</BigQuantity>
         <h2 className="text-muted-foreground text-sm">
-          {t(
-            "{count, plural, one {lesson finished in the last 7 days} other {lessons finished in the last 7 days}}",
-            { count: current },
-          )}
+          <LearnLink className="soft-link hit-area relative" href="/dashboard/numbers">
+            {t(
+              "{count, plural, one {lesson finished in the last 7 days} other {lessons finished in the last 7 days}}",
+              { count: current },
+            )}
+          </LearnLink>
         </h2>
       </div>
       <ChartInspector defaultIndex={weeks.length - 1} details={details}>
