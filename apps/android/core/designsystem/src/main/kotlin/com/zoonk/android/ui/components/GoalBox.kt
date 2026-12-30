@@ -75,7 +75,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -352,81 +351,6 @@ private fun MaterialWords(
 )
 
 /**
- * Main's `FinderField`: one field that finds as someone types and asks with the same words. [leading] is the paperclip,
- * and [submitLabel]'s button shows once there's something to send ([canSubmit]): under the field, or at the end of its
- * line where there's room ([buttonBeside]).
- */
-@Composable
-@Suppress("MainActionInPage") // The field's own send.
-fun FinderField(
-    state: TextFieldState,
-    onSubmit: (String) -> Unit,
-    placeholder: String,
-    submitLabel: String,
-    canSubmit: Boolean,
-    isSubmitting: Boolean,
-    buttonBeside: Boolean,
-    modifier: Modifier = Modifier,
-    focusRequester: FocusRequester = remember { FocusRequester() },
-    leading: (@Composable () -> Unit)? = null,
-    attachments: (@Composable () -> Unit)? = null,
-    onPasteMaterial: ((PastedMaterial) -> Boolean)? = null,
-    onReceiveFiles: ((List<Uri>) -> Unit)? = null,
-    maxLength: Int = MAX_GOAL_LENGTH,
-) {
-    val colors = MaterialTheme.colorScheme
-    val words = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface)
-    val input = rememberMaterialInput(state, isSubmitting, maxLength, onPasteMaterial, onReceiveFiles)
-    val submit = { if (canSubmit && !isSubmitting) onSubmit(state.text.trim().toString()) }
-
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        GoalPanel(input.focused, Modifier.fillMaxWidth()) {
-            Column {
-                Row(Modifier.heightIn(min = FINDER_HEIGHT).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    MarkIcon(R.drawable.ic_search, size = 20.dp, tint = colors.onSurfaceVariant)
-                    Box(Modifier.weight(1f).padding(horizontal = 8.dp, vertical = WORDS_PADDING)) {
-                        MaterialWords(input, submit, placeholder, words, FINDER_LINES, focusRequester) { field ->
-                            Box(contentAlignment = Alignment.CenterStart) {
-                                if (state.text.isEmpty()) {
-                                    Text(
-                                        placeholder,
-                                        color = colors.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        style = words,
-                                    )
-                                }
-                                CharactersLeftBeside(input.left, singleLine = false, lineStyle = words, words = {
-                                    EditorViewport(input.scroll, words.lineHeight, field)
-                                })
-                            }
-                        }
-                    }
-                    leading?.let {
-                        CompositionLocalProvider(
-                            LocalContentColor provides colors.onSurfaceVariant,
-                            LocalControlsBesideWords provides true,
-                        ) { it() }
-                    }
-                    if (buttonBeside && canSubmit) {
-                        Button(
-                            submit,
-                            Modifier.padding(end = PANEL_ROOM),
-                            busy = isSubmitting,
-                            size = ButtonSize.Small,
-                        ) { Text(submitLabel) }
-                    }
-                }
-                attachments?.let { Box(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) { it() } }
-            }
-        }
-        if (!buttonBeside && canSubmit) {
-            Button(submit, Modifier.fillMaxWidth(), busy = isSubmitting, size = ButtonSize.Large) { Text(submitLabel) }
-        }
-    }
-}
-
-/**
  * What's pasted, dropped or sent by the keyboard before any of it reaches the words. Pictures go to [files] as material.
  * Text pasted from the clipboard or dropped is classified whole, against the words it would replace, before the
  * limit fits anything: a long text or a lone link goes to [paste], so a paste is never cut at the limit.
@@ -685,10 +609,6 @@ private val GOAL_LINE_HEIGHT = 24.sp
 private val WORDS_PADDING = 10.dp
 private val PANEL_ROOM = 6.dp
 private const val QUESTION_LINES = 6
-private const val FINDER_LINES = 4
-
-/** A field's height, as Material's own text field and this app's others. */
-private val FINDER_HEIGHT = 48.dp
 private val LABEL_GAP = 8.dp
 private val WORDS_END = 10.dp
 private const val INLINE_LABEL_SHARE = 0.4f

@@ -8,7 +8,7 @@ import {
 } from "@zoonk/learn/_components/picture-box";
 import { Button } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { OWN_FILES_WEB_PATH, getPrivateBlobPathname, toOwnFileUrl } from "@zoonk/utils/user-blobs";
+import { OWN_FILES_WEB_PATH, isPrivateFileUrl, toOwnFileUrl } from "@zoonk/utils/user-blobs";
 import { PauseIcon, PlayIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import Image from "next/image";
@@ -132,7 +132,7 @@ function Still({
       sizes={getSizes(frame)}
       src={toUrl(image.url)}
       style={placePicture(frame)}
-      unoptimized={getPrivateBlobPathname(image.url) !== null}
+      unoptimized={isPrivateFileUrl(image.url)}
       width={width}
     />
   );

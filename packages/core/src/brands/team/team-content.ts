@@ -200,6 +200,11 @@ export async function moveTeamContent(
     .where(eq(tables.contentFixes.organizationId, from));
 
   await tx
+    .update(tables.brandLessonDrafts)
+    .set(data)
+    .where(eq(tables.brandLessonDrafts.organizationId, from));
+
+  await tx
     .update(tables.brandAttachments)
     .set(data)
     .where(eq(tables.brandAttachments.organizationId, from));
@@ -245,6 +250,10 @@ export async function deleteTeamContent(
   await tx
     .delete(tables.contentFixes)
     .where(eq(tables.contentFixes.organizationId, organizationId));
+
+  await tx
+    .delete(tables.brandLessonDrafts)
+    .where(eq(tables.brandLessonDrafts.organizationId, organizationId));
 
   const attachments = await tx
     .delete(tables.brandAttachments)

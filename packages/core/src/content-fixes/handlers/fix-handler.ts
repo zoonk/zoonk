@@ -1,6 +1,7 @@
 import { type TransactionClient } from "@zoonk/db";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
+import { type AttachedCopies } from "../../brands/attachments/_utils/attached-copies";
 import { type COMPANY_WRITER, type STAFF_WRITER } from "../../library/courses/whole-course";
 import { companyLinkProblem } from "../_utils/company-links";
 import { companyRowProblem } from "../_utils/company-rows";
@@ -34,6 +35,8 @@ export const planRootsSchema = z.object({
 export type PlanRoots = z.infer<typeof planRootsSchema>;
 
 export type FixContext = {
+  /** The real pictures it takes, copied where its readers can open them. */
+  copies: AttachedCopies;
   /** Who approved it, whom the work it leads to is owed to. Absent while an undo is prepared. */
   deciderId?: string;
   fixId: string;

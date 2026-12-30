@@ -2054,12 +2054,6 @@ msgctxt "QRccCM"
 msgid "Page not found"
 msgstr "ページが見つかりません"
 
-#. In the list of what a company sees about someone: what they asked for help with on its page.
-#: src/app/[lang]/continue/page.tsx
-msgctxt "t84KFp"
-msgid "What you ask {brand} for"
-msgstr "{brand}に頼んだこと"
-
 #. In the list of what a company sees about someone: which of its jobs they're getting ready for.
 #: src/app/[lang]/continue/page.tsx
 msgctxt "yE9Ib9"

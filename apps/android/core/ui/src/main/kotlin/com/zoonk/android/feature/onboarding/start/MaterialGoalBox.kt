@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.onboarding.start
 
-import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,9 +20,7 @@ import androidx.lifecycle.viewmodel.compose.SavedStateHandleSaveableApi
 import androidx.lifecycle.viewmodel.compose.saveable
 import com.zoonk.android.data.KeyedResources
 import com.zoonk.android.data.Visit
-import com.zoonk.android.feature.onboarding.AttachedSource
 import com.zoonk.android.feature.onboarding.MAX_GOAL_LENGTH
-import com.zoonk.android.feature.onboarding.MaterialKind
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.PastedMaterial
 import com.zoonk.android.feature.onboarding.PickedFile
@@ -36,11 +33,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /**
- * A goal box anyone adds material to, a guest included, as the mind map maker's and a company's: the words, what's picked,
+ * A goal box anyone adds material to, a guest included, as the mind map maker's: the words, what's picked,
  * pasted or dropped into it, and sending them together. What's past a guest's bounds stays as a chip that says so and is
  * never sent. [send] gets the words and the ids of all that's in the box, once it's all added; it runs in the host's
  * [scope]. The words and the material survive the process, kept in [handle] under [key]; what's on its way doesn't, since a
- * restore is a new visit. [sentWords] and [sent] open the box with an earlier send, to change it.
+ * restore is a new visit.
  */
 @OptIn(SavedStateHandleSaveableApi::class)
 @Stable
@@ -50,14 +47,12 @@ class MaterialBox(
     key: String,
     private val scope: CoroutineScope,
     visit: Visit,
-    sentWords: String = "",
-    sent: List<AttachedSource> = emptyList(),
     capacity: Int = MAX_GOAL_SOURCES,
     private val send: suspend (words: String, sourceIds: List<String>, language: String) -> Unit,
 ) {
-    val words = handle.saveable(key = "${key}Words", saver = TextFieldState.Saver) { TextFieldState(sentWords) }
+    val words = handle.saveable(key = "${key}Words", saver = TextFieldState.Saver) { TextFieldState() }
 
-    private var savedMaterial by handle.saved(key = "${key}Material") { sent.map(::keptChip) }
+    private var savedMaterial by handle.saved(key = "${key}Material") { emptyList<KeptChip>() }
 
     val composer =
         MaterialComposer(material, scope, visit, capacity, restored = savedMaterial, onSaved = { savedMaterial = it })
@@ -162,8 +157,6 @@ class MaterialBox(
     fun close() = composer.close()
 }
 
-private fun keptChip(source: AttachedSource) = KeptChip(source.id, source.kind ?: MaterialKind.File, source.title, source)
-
 /** [box] drawn: the goal box, what shows under it, and the sheet a pasted text opens. [error] says why the last send went nowhere. */
 @Composable
 fun MaterialGoalBox(
@@ -178,43 +171,6 @@ fun MaterialGoalBox(
     guest: Boolean = false,
     allowance: AllowanceResponse? = null,
     error: @Composable () -> Unit,
-) = MaterialField(box, sources, navigate, modifier, guest, allowance, error) { field ->
-    GoalBox(
-        state = box.words,
-        onSubmit = { field.submit() },
-        canSubmitEmpty = box.composer.hasSendable,
-        isSubmitting = box.isBusy,
-        leading = field.attach,
-        attachments = field.chips,
-        onPasteMaterial = field.paste,
-        onReceiveFiles = field.receive,
-        placeholder = placeholder,
-        label = label,
-        submitLabel = submitLabel,
-        note = note,
-    )
-}
-
-/** What a field that draws a [MaterialBox] takes from it; [attach] is null at the upload limit, and [chips] with nothing added. */
-class MaterialFieldParts(
-    val submit: () -> Unit,
-    val attach: (@Composable () -> Unit)?,
-    val chips: (@Composable () -> Unit)?,
-    val paste: (PastedMaterial) -> Boolean,
-    val receive: (List<Uri>) -> Unit,
-)
-
-/** [box] drawn as any [field]: what shows under it, and the sheet a pasted text opens. */
-@Composable
-fun MaterialField(
-    box: MaterialBox,
-    sources: KeyedResources<String, Source>,
-    navigate: (AppRoute) -> Unit,
-    modifier: Modifier = Modifier,
-    guest: Boolean = false,
-    allowance: AllowanceResponse? = null,
-    error: @Composable () -> Unit,
-    field: @Composable (MaterialFieldParts) -> Unit,
 ) {
     val language = currentLocale().language
     val composer = box.composer
@@ -226,34 +182,39 @@ fun MaterialField(
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         val shown = followedChips(sources, composer.chips, box.gone)
-        field(
-            MaterialFieldParts(
-                submit = { box.submit(language) },
-                attach =
-                    if (canUpload) {
-                        {
-                            AttachButton(
-                                onFile = { file, preview -> box.addFile(file, language, preview, guest) },
-                                enabled = !composer.isFull,
-                            )
+        GoalBox(
+            state = box.words,
+            onSubmit = { box.submit(language) },
+            canSubmitEmpty = composer.hasSendable,
+            isSubmitting = box.isBusy,
+            leading =
+                if (canUpload) {
+                    {
+                        AttachButton(
+                            onFile = { file, preview -> box.addFile(file, language, preview, guest) },
+                            enabled = !composer.isFull,
+                        )
+                    }
+                } else {
+                    null
+                },
+            attachments =
+                if (shown.isNotEmpty()) {
+                    {
+                        Box {
+                            MaterialChips(shown, onRemove = box::remove, onOpen = { openText = it })
+                            ComposerAnnouncements(composer)
                         }
-                    } else {
-                        null
-                    },
-                chips =
-                    if (shown.isNotEmpty()) {
-                        {
-                            Box {
-                                MaterialChips(shown, onRemove = box::remove, onOpen = { openText = it })
-                                ComposerAnnouncements(composer)
-                            }
-                        }
-                    } else {
-                        null
-                    },
-                paste = { box.paste(it, canUpload, language) },
-                receive = receive,
-            ),
+                    }
+                } else {
+                    null
+                },
+            onPasteMaterial = { box.paste(it, canUpload, language) },
+            onReceiveFiles = receive,
+            placeholder = placeholder,
+            label = label,
+            submitLabel = submitLabel,
+            note = note,
         )
 
         box.held?.let { held ->

@@ -9,7 +9,6 @@ import {
   PEOPLE_VIEWS,
   type PlanName,
   namedPeople,
-  sharedRequests,
   toSharedAccount,
 } from "../../people/_utils/named-people";
 import { countNamedPeople, listPeople as listNamedPeople } from "../../people/_utils/people-page";
@@ -23,7 +22,6 @@ import { nextPageSchema, pageSchema, toNextPage } from "../_utils/pages";
 import { defineCapability } from "../define-capability";
 
 const MAX_SEARCH = 100;
-const MAX_WROTE = 50;
 
 const listedCustomer = z.object({
   email: z.string(),
@@ -34,7 +32,6 @@ const listedCustomer = z.object({
 const customer = z.object({ email: z.string(), name: z.string(), username: z.string().nullable() });
 
 const learningTitle = z.object({ title: z.string() });
-const ownWords = z.object({ words: z.string() });
 
 function nameOf({ title }: PlanName): string {
   return title ?? "A personal plan";
@@ -95,7 +92,7 @@ export const listPeople = defineCapability({
 export const getPerson = defineCapability({
   command: "person",
   description:
-    "One person who agreed the company sees them: what they asked for, the lessons they finished on its page, and how far they are in each thing they're learning. For someone who only follows it, their name and email.",
+    "One person who agreed the company sees them: the lessons they finished on its page, and how far they are in each thing they're learning. For someone who only follows it, their name and email.",
   effect: "read",
   input: z.strictObject({ personId: uuidSchema() }),
   name: "get_person",
@@ -115,13 +112,6 @@ export const getPerson = defineCapability({
       }),
     ),
     notice: customerNoticeSchema,
-    wrote: z.array(
-      z.object({
-        [CUSTOMER_TEXT_KEY]: ownWords,
-        at: z.iso.datetime(),
-        problemId: uuidSchema().nullable(),
-      }),
-    ),
   }),
   path: "/people/{personId}",
   role: "member",
@@ -140,15 +130,10 @@ export const getPerson = defineCapability({
       return { message: "No one who agreed to be seen has that id.", status: "notFound" };
     }
 
-    const [lessons, finished, learning, drafts] = await Promise.all([
+    const [lessons, finished, learning] = await Promise.all([
       countFinishedLessons({ organizationId, seesTeam, userIds: [personId] }),
       listPageFinishes({ organizationId, userId: personId }),
       listLearning({ organizationId, seesTeam, userId: personId }),
-      db.query.onboardingDrafts.findMany({
-        limit: MAX_WROTE,
-        orderBy: { id: "desc" },
-        where: { ...sharedRequests(organizationId), prompt: { ne: "" }, userId: personId },
-      }),
     ]);
 
     const { email, name, username } = toSharedAccount(person);
@@ -170,11 +155,6 @@ export const getPerson = defineCapability({
           total,
         })),
         notice: CUSTOMER_TEXT_NOTICE,
-        wrote: drafts.map((draft) => ({
-          [CUSTOMER_TEXT_KEY]: { words: draft.prompt },
-          at: draft.createdAt.toISOString(),
-          problemId: draft.brandProblemId,
-        })),
       },
       status: "ok",
     };

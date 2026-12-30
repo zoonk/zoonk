@@ -58,7 +58,7 @@ internal fun ColumnScope.JobUnderstood(
     val language = currentLocale().language
     val plan =
         viewModel(key = "job-${job.brandSlug}-${job.slug}") {
-            CompanyPlanViewModel(createSavedStateHandle()) { agreed, _ -> app.brandRequests.prepare(job, agreed, language) }
+            CompanyPlanViewModel(createSavedStateHandle()) { agreed, _ -> app.jobPlans.prepare(job, agreed, language) }
         }
     CompanyPlanVisit(plan, named.company.mark, isHiring = true, app, navigator)
     val isOpen = named.opening.isOpen && plan.stop != CompanyPlanStop.Closed

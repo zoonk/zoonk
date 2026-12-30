@@ -3,12 +3,10 @@
 Your AI suggests. A person on your team decides.
 
 1. Your AI suggests a change and gives you a link. Nothing on your page changes.
-2. An admin or an owner opens the link and reads what was there and what would be.
+2. An admin or an owner opens the link and sees what was there and what would be: every picture and word of a lesson, as your customers will.
 3. They approve it with a passkey, or turn it down.
 
 The first time, Zoonk emails you a code and sets up the passkey. That's your fingerprint, your face or your device's PIN.
-
-If a suggestion needs a new picture or recording, nothing is made at first. The page says what's needed and about what it costs. Press to have it made, see the real one, then approve.
 
 Your monthly limit, paying for applicants and a new language for your page work the same way: your AI prepares it, and the link shows exactly what will happen and what it costs. Only you can open that link, for a day.
 

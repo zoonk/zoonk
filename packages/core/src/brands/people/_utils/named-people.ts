@@ -13,8 +13,9 @@ export function sharesLearning(organizationId: string): Filter<"brandPeople"> {
 
 /**
  * People who accepted that this company sees their name and email, by learning with it or by
- * following it or a product of its. Nobody else is ever named. A follower shared only those two: everything about what
- * someone learns is read through `sharedGoals` and `sharedRequests`, which leave followers out.
+ * following it or a product of its. Nobody else is ever named. A follower shared only those two: what
+ * someone learns is read through `sharedGoals`, which leaves followers out. What anyone typed is never
+ * read beside their name.
  */
 export function namedPeople({
   openingId,
@@ -49,11 +50,6 @@ export function namedPeople({
 
 /** The plans someone lets this company see. */
 export function sharedGoals(organizationId: string): Filter<"goals"> {
-  return { organizationId, user: { brandPeople: sharesLearning(organizationId) } };
-}
-
-/** What someone asked, for the people who let this company see it. */
-export function sharedRequests(organizationId: string): Filter<"onboardingDrafts"> {
   return { organizationId, user: { brandPeople: sharesLearning(organizationId) } };
 }
 

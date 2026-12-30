@@ -216,6 +216,16 @@ Marks the learner's answer as wrong. -->
     <string name="player_increase">Increase %1$s</string>
     <!-- Over what works well in a text the learner wrote or said. -->
     <string name="player_this_works">This works</string>
+    <!-- [navigation-action] Advance to the next question, screen, map, or suggestion. -->
+    <string name="player_next">Next</string>
+    <string name="player_press_here">Press here to go on</string>
+    <!-- [play-clip] Starts a short silent video -->
+    <string name="player_clip_play">Play</string>
+    <string name="player_clip_pause">Pause</string>
+    <!-- Read by screen readers before what one way of doing something does well. -->
+    <string name="player_way_good_for">Good for:</string>
+    <!-- Read by screen readers before where one way of doing something falls short. -->
+    <string name="player_way_stops_at">Stops at:</string>
     <!-- Over the one thing to improve in a text the learner wrote or said. -->
     <string name="player_one_thing_to_change">One thing to change</string>
 </resources>

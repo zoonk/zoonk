@@ -1,13 +1,22 @@
 import "server-only";
 import { type ContentFixUnit, type Filter, db } from "@zoonk/db";
 import { collectJsonStrings, isJsonObject } from "@zoonk/utils/json";
+import { OWN_FILES_WEB_PATH, toOwnFileUrl } from "@zoonk/utils/user-blobs";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type StoredChange } from "../../../content-fixes/contract";
 import { type BrandActor, DASHBOARD_CLIENT } from "../../_utils/brand-actor";
 import { contentSeenBy } from "../../_utils/team-only";
 import { readScreenTexts } from "./screen-lines";
 
-export type ReviewPicture = { alt: string | null; url: string };
+/** Read by the team, so its files are at an address only they can open. */
+export type ReviewPicture = {
+  alt: string | null;
+  /** The same picture moving. */
+  clipUrl: string | null;
+  height: number | null;
+  url: string;
+  width: number | null;
+};
 
 export type ReviewNames = {
   /** What the screen or the question says that an answer, an explanation or a drawing sits beside, by either's id. */
@@ -46,6 +55,49 @@ async function loadTopicNames({
   });
 
   return topics.flatMap(({ id, words }) => words.map(({ name }): [string, string] => [id, name]));
+}
+
+function toUrl(url: string): string {
+  return toOwnFileUrl({ baseUrl: OWN_FILES_WEB_PATH, url });
+}
+
+function toTeamPicture(picture: ReviewPicture): ReviewPicture {
+  return {
+    ...picture,
+    clipUrl: picture.clipUrl && toUrl(picture.clipUrl),
+    url: toUrl(picture.url),
+  };
+}
+
+/** Pictures by id: the ones lessons show, and the company's own that no lesson shows yet. */
+async function loadPictures({
+  ids,
+  organizationId,
+}: {
+  ids: readonly string[];
+  organizationId: string;
+}): Promise<Map<string, ReviewPicture>> {
+  if (ids.length === 0) {
+    return new Map();
+  }
+
+  const id = { in: [...ids] };
+
+  const [sent, live] = await Promise.all([
+    db.query.brandAttachments.findMany({ where: { id, organizationId } }),
+    db.query.mediaAssets.findMany({
+      columns: { alt: true, clipUrl: true, height: true, id: true, url: true, width: true },
+      where: { id },
+    }),
+  ]);
+
+  return new Map([
+    ...sent.map(
+      ({ clipUrl, height, id: pictureId, url, width }) =>
+        [pictureId, toTeamPicture({ alt: null, clipUrl, height, url, width })] as const,
+    ),
+    ...live.map(({ id: pictureId, ...picture }) => [pictureId, toTeamPicture(picture)] as const),
+  ]);
 }
 
 /** An AI is never told a visitor's words as if they were the company's. */
@@ -97,7 +149,6 @@ export async function loadReviewNames({
     openings,
     problems,
     steps,
-    pictures,
     items,
     sources,
     skills,
@@ -130,7 +181,6 @@ export async function loadReviewNames({
         tutorFigures: { columns: { id: true }, where },
       },
     }),
-    db.query.mediaAssets.findMany({ columns: { alt: true, id: true, url: true }, where }),
     db.query.items.findMany({
       columns: { content: true, id: true },
       where: { OR: [where, { answerExplanations: where }], organizationId },
@@ -163,15 +213,10 @@ export async function loadReviewNames({
     loadTopicNames({ ids, organizationId }),
   ]);
 
-  const stepPictures = steps.flatMap((step) => step.mediaAssetId ?? []);
-
-  const shown =
-    stepPictures.length > 0
-      ? await db.query.mediaAssets.findMany({
-          columns: { alt: true, id: true, url: true },
-          where: { id: { in: [...stepPictures] } },
-        })
-      : [];
+  const pictures = await loadPictures({
+    ids: [...ids, ...steps.flatMap((step) => step.mediaAssetId ?? [])],
+    organizationId,
+  });
 
   const beside = steps.flatMap((step) => {
     const [opening] = readScreenTexts(step.content);
@@ -196,7 +241,7 @@ export async function loadReviewNames({
     lines: new Map(
       courses.flatMap(({ description, id }) => (description ? [[id, description]] : [])),
     ),
-    pictures: new Map([...pictures, ...shown].map(({ alt, id, url }) => [id, { alt, url }])),
+    pictures,
     questions: new Map(items.map(({ content, id }) => [id, content])),
     screens: new Map(
       steps.map(({ id, mediaAssetId, position }) => [id, { mediaAssetId, position }]),

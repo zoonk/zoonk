@@ -1,7 +1,9 @@
 import { isDeepStrictEqual } from "node:util";
-import { type TransactionClient } from "@zoonk/db";
+import { type AcademyCourseKind, type TransactionClient } from "@zoonk/db";
+import { COMPANY_WRITER } from "../../../library/courses/whole-course";
 import { type FixScope } from "../../_utils/fix-scope";
-import { type ScreenSnapshot, type StoredScreens } from "./schema";
+import { listPictureIds } from "./attachments";
+import { type ScreenList, type ScreenSnapshot, type StoredScreens } from "./schema";
 
 /** What a lesson may show: public material, and a company's private material in its team's lessons. */
 export function readableByItsLearners({ scope, teamOnly }: { scope: FixScope; teamOnly: boolean }) {
@@ -10,29 +12,78 @@ export function readableByItsLearners({ scope, teamOnly }: { scope: FixScope; te
     : { visibility: "public" as const };
 }
 
+type Checked = Pick<StoredScreens, "after" | "attached" | "before"> & {
+  list?: ScreenList;
+  page?: AcademyCourseKind | null;
+  problems: string[];
+  scope: FixScope;
+  teamOnly: boolean;
+};
+
+/** Each picture is one the company just sent, one the lesson had, or a checked one its readers may see. */
+async function checkPictures(
+  db: TransactionClient,
+  { after, attached = [], before, list, page, problems, scope, teamOnly }: Checked,
+) {
+  const sent = new Set(attached.map(({ id }) => id));
+
+  const ids = after.screens
+    .flatMap((screen) => listPictureIds(screen))
+    .filter((id) => !sent.has(id));
+
+  const found =
+    ids.length > 0
+      ? await db.query.mediaAssets.findMany({
+          columns: { checkOwedAt: true, id: true, model: true },
+          where: {
+            id: { in: ids },
+            kind: "image",
+            ownerId: { isNull: true },
+            ...readableByItsLearners({ scope, teamOnly }),
+          },
+        })
+      : [];
+
+  const kept = new Set(before.screens.flatMap((screen) => listPictureIds(screen)));
+
+  const usable = new Set([
+    ...sent,
+    ...found.flatMap(({ checkOwedAt, id }) => (kept.has(id) || checkOwedAt === null ? [id] : [])),
+  ]);
+
+  const drawn = new Set(
+    page ? found.flatMap(({ id, model }) => (model === COMPANY_WRITER ? [] : [id])) : [],
+  );
+
+  for (const [index, screen] of after.screens.entries()) {
+    if (listPictureIds(screen).some((id) => drawn.has(id))) {
+      problems.push(
+        `screens[${String(index)}].mediaAssetId: our AI drew this one, and a lesson on your page shows the real product. Attach a picture you took.`,
+      );
+    }
+
+    if (!listPictureIds(screen).every((id) => usable.has(id))) {
+      const path = `screens[${String(index)}]`;
+
+      problems.push(
+        list?.screens[index]?.attachment
+          ? `${path}.attachment: there's no such picture. Attach it again and use the id that answers.`
+          : `${path}.mediaAssetId: choose an existing public picture that has passed its check.`,
+      );
+    }
+  }
+}
+
 export async function checkScreenReferences(
   db: TransactionClient,
   {
-    before,
-    after,
     mediaLinks = [],
     newItems,
-    problems,
-    scope,
-    teamOnly,
-  }: Pick<StoredScreens, "before" | "after" | "newItems"> & {
-    mediaLinks?: StoredScreens["mediaLinks"];
-    problems: string[];
-    scope: FixScope;
-    teamOnly: boolean;
-  },
+    ...checked
+  }: Checked & Pick<StoredScreens, "mediaLinks" | "newItems">,
 ) {
+  const { after, problems, scope, teamOnly } = checked;
   const readable = readableByItsLearners({ scope, teamOnly });
-
-  const mediaIds = after.screens.flatMap((screen) => [
-    ...(screen.mediaAssetId ? [screen.mediaAssetId] : []),
-    ...screen.optionPictures.map(({ mediaAssetId }) => mediaAssetId),
-  ]);
 
   const sourceIds = after.screens.flatMap((screen) => [
     ...(screen.sourceId ? [screen.sourceId] : []),
@@ -43,18 +94,7 @@ export async function checkScreenReferences(
     itemId && !newItems.some(({ id }) => id === itemId) ? [itemId] : [],
   );
 
-  const [media, sources, items, words, sentences] = await Promise.all([
-    mediaIds.length > 0
-      ? db.query.mediaAssets.findMany({
-          columns: { checkOwedAt: true, id: true },
-          where: {
-            id: { in: [...mediaIds] },
-            kind: "image",
-            ownerId: { isNull: true },
-            ...readable,
-          },
-        })
-      : [],
+  const [sources, items, words, sentences] = await Promise.all([
     sourceIds.length > 0
       ? db.query.sources.findMany({
           columns: { id: true },
@@ -70,29 +110,11 @@ export async function checkScreenReferences(
     after.sentences.length > 0
       ? db.query.sentences.findMany({ where: { id: { in: after.sentences.map(({ id }) => id) } } })
       : [],
+    checkPictures(db, checked),
   ]);
-
-  const keptMedia = new Set(
-    before.screens.flatMap((screen) => [
-      screen.mediaAssetId,
-      ...screen.optionPictures.map(({ mediaAssetId }) => mediaAssetId),
-    ]),
-  );
 
   for (const [index, screen] of after.screens.entries()) {
     const path = `screens[${String(index)}]`;
-
-    if (
-      [screen.mediaAssetId, ...screen.optionPictures.map((row) => row.mediaAssetId)].some(
-        (id) =>
-          id &&
-          !media.some((row) => row.id === id && (keptMedia.has(id) || row.checkOwedAt === null)),
-      )
-    ) {
-      problems.push(
-        `${path}.mediaAssetId: choose an existing public picture that has passed its check.`,
-      );
-    }
 
     if (
       [screen.sourceId, ...screen.sources.map((row) => row.sourceId)].some(

@@ -5,10 +5,8 @@ import {
   type PreviewAnswer,
   type PreviewCheck,
 } from "@zoonk/core/brands/courses/lesson-preview";
-import { LearnLink } from "@zoonk/learn/learn-link";
 import { UntrackedLearnProvider } from "@zoonk/learn/learn-provider";
 import { StoryHostProvider } from "@zoonk/learn/session/story/story-host";
-import { goBackOnClick } from "@zoonk/learn/shell/app-history";
 import { SpeechPlayerProvider } from "@zoonk/learn/speech/speech-player-provider";
 import { LessonPlayerProvider } from "@zoonk/player/lesson/lesson-player-provider";
 import { LessonPlayerShell } from "@zoonk/player/lesson/lesson-player-shell";
@@ -24,6 +22,7 @@ import { type LessonTutorWords } from "@zoonk/player/questions/tutor-suggestion-
 import { useExtracted } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
+import { ReturnLink } from "./return-link";
 
 export type CheckPreviewAnswer = (answer: PreviewAnswer) => Promise<PreviewCheck>;
 
@@ -33,19 +32,6 @@ type PreviewProps = {
   preview: LessonPreview;
   words: LessonTutorWords;
 };
-
-/** Goes back to the editor as they left it, instead of opening it again from its top. */
-function ReturnLink({ onClick, ...props }: React.ComponentProps<typeof LearnLink>) {
-  return (
-    <LearnLink
-      {...props}
-      onClick={(event) => {
-        onClick?.(event);
-        goBackOnClick(event);
-      }}
-    />
-  );
-}
 
 function usePreviewAdapters({
   check,

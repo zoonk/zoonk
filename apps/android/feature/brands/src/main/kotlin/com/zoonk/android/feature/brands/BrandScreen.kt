@@ -16,14 +16,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
+import com.zoonk.android.app.openWebPage
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.feature.people.PeopleList
@@ -31,12 +31,14 @@ import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
 import com.zoonk.android.navigation.BrandTab
+import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.CompanyMark
 import com.zoonk.android.ui.components.CountTab
 import com.zoonk.android.ui.components.EmptyState
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.ProductMark
+import com.zoonk.android.ui.components.TaskActions
 import com.zoonk.android.ui.components.companyMarkSize
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.format.currentLocale
@@ -47,7 +49,7 @@ import com.zoonk.api.models.BrandProductSummary
 import com.zoonk.api.models.BrandProfile
 import kotlinx.coroutines.launch
 
-/** Main's page of one brand: who it is, then its courses, products, jobs and people, all always there. */
+/** Main's page of one brand: who it is, then its lessons, products, jobs and people, all always there. */
 @Composable
 fun BrandScreen(
     route: AppRoute.Brand,
@@ -71,17 +73,21 @@ internal fun BrandProfileScreen(
     brand: BrandProfile,
     app: AppContainer,
     navigator: AppNavigator,
-    opensOn: BrandTab = BrandTab.Courses,
+    opensOn: BrandTab = BrandTab.Lessons,
     topic: String? = null,
 ) {
     var tab by rememberSaveable { mutableStateOf(opensOn) }
-    val finder = rememberCourseFinder(brand, app, topic)
+    val finder = rememberCourseFinder(brand.companyCourses, brand.allCourses, brand.topics, topic)
+    val ask = rememberAskCompany(brand.slug, app)
+    val finished by app.finishedLessons.ids.collectAsStateWithLifecycle()
+    val look = CardLook(brand.color, finished) { navigator.open(it.route(brand.slug)) }
+    val site = brand.domain.takeIf { tab == BrandTab.Lessons && finder.entries.isEmpty() && brand.products.isNotEmpty() }
     val jobs = openJobs(brand.slug, brand.hasJobs, app)
     val people = rememberPeople(PeopleList.Company(brand.slug), isShown = tab == BrandTab.People, app)
 
     ProfilePage(
         name = brand.name,
-        tabs = BrandTab.entries.map { CountTab(it.label()) },
+        tabs = BrandTab.entries.map { CountTab(it.label(brand.isClaimed)) },
         tab = tab.ordinal,
         onTab = { tab = BrandTab.entries[it] },
         onBack = { navigator.back() },
@@ -92,13 +98,32 @@ internal fun BrandProfileScreen(
             when (tab) {
                 BrandTab.Products -> productColumns(it)
                 BrandTab.People -> peopleColumns(it)
-                BrandTab.Courses, BrandTab.Jobs -> courseColumns(it)
+                BrandTab.Lessons, BrandTab.Jobs -> courseColumns(it)
             }
         },
+        bottomBar = site?.let { { VisitSite(it) } },
     ) { width ->
         when (tab) {
-            BrandTab.Courses -> {
-                courses(brand, finder, width, app, navigator)
+            BrandTab.Lessons -> {
+                companyLessons(
+                    finder,
+                    look,
+                    width,
+                    nothingYet = {
+                        if (brand.products.isEmpty()) {
+                            noLessons()
+                        } else {
+                            productPictures(brand.products, width) { navigator.open(AppRoute.Product(brand.slug, it.slug)) }
+                        }
+                    },
+                ) { WantedAction(brand, finder.words, ask, navigator) }
+                if (finder.words.isEmpty()) {
+                    wide(key = "ask") {
+                        Box(Modifier.padding(top = 40.dp)) {
+                            if (brand.isClaimed) AskCompany(brand.name, ask) else StartOnZoonk(navigator)
+                        }
+                    }
+                }
             }
 
             BrandTab.Products -> {
@@ -122,11 +147,22 @@ internal fun BrandProfileScreen(
     }
 }
 
+/** A company that teaches nothing yet: its own website is the way on. */
 @Composable
-private fun BrandTab.label(): String =
+private fun VisitSite(domain: String) {
+    val context = LocalContext.current
+    TaskActions { main ->
+        Button(onClick = { openWebPage(context, "https://$domain") }, modifier = main) {
+            Text(stringResource(R.string.brands_visit, domain))
+        }
+    }
+}
+
+@Composable
+private fun BrandTab.label(isClaimed: Boolean): String =
     stringResource(
         when (this) {
-            BrandTab.Courses -> R.string.brands_courses
+            BrandTab.Lessons -> if (isClaimed) R.string.brands_lessons else R.string.brands_courses
             BrandTab.Products -> R.string.brands_products_tab
             BrandTab.Jobs -> R.string.brands_jobs
             BrandTab.People -> R.string.brands_people
@@ -155,31 +191,6 @@ private fun BrandHeader(brand: BrandProfile) {
                 }
             },
     )
-}
-
-private fun LazyGridScope.courses(
-    brand: BrandProfile,
-    finder: CourseFinder,
-    width: Dp,
-    app: AppContainer,
-    navigator: AppNavigator,
-) {
-    wide(key = "finder") {
-        Box(Modifier.padding(top = 20.dp, bottom = 16.dp)) { CourseFinderBar(finder, width, app, navigator) }
-    }
-    val shown = finder.courses
-    if (shown.isEmpty()) {
-        wide(key = "none") {
-            Text(
-                stringResource(if (finder.isSearching) R.string.brands_course_not_found else R.string.brands_courses_empty),
-                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-    } else {
-        courseCards("courses", shown, brand.color, courseColumns(width)) { navigator.open(it.route(brand.slug)) }
-    }
 }
 
 /** What a company makes, each by its picture, its name and what it's for. */

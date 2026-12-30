@@ -8,7 +8,7 @@ import kotlinx.serialization.Transient
 enum class BrandTab(
     val path: String?,
 ) {
-    Courses(null),
+    Lessons(null),
     Products("products"),
     Jobs("jobs"),
     People("people"),
@@ -18,7 +18,7 @@ enum class BrandTab(
 enum class ProductTab(
     val path: String?,
 ) {
-    About(null),
+    Lessons(null),
     Updates("updates"),
     Jobs("jobs"),
     People("people"),
@@ -204,7 +204,7 @@ sealed interface AppRoute : NavKey {
     @Serializable
     data class Brand(
         val slug: String,
-        val tab: BrandTab = BrandTab.Courses,
+        val tab: BrandTab = BrandTab.Lessons,
         val topic: String? = null,
     ) : AppRoute
 
@@ -212,13 +212,22 @@ sealed interface AppRoute : NavKey {
     data class Product(
         val brandSlug: String,
         val slug: String,
-        val tab: ProductTab = ProductTab.About,
+        val tab: ProductTab = ProductTab.Lessons,
     ) : AppRoute
 
+    /** A few of a company's lessons that go in order. */
     @Serializable
-    data class BrandCourse(
+    data class BrandSeries(
         val brandSlug: String,
         val slug: String,
+    ) : AppRoute
+
+    /** The lesson at [place], from 1, of what a company teaches at [courseSlug]. */
+    @Serializable
+    data class CompanyLesson(
+        val brandSlug: String,
+        val courseSlug: String,
+        val place: Int = 1,
     ) : AppRoute
 
     @Serializable
@@ -244,12 +253,6 @@ sealed interface AppRoute : NavKey {
     data class PersonProject(
         val username: String?,
         val projectId: String,
-    ) : AppRoute
-
-    /** What the learner brought to a company from its page, answered with what it makes. */
-    @Serializable
-    data class Ask(
-        val requestId: String,
     ) : AppRoute
 
     @Serializable
@@ -636,7 +639,7 @@ val AppRoute.presentation: Presentation
             AppRoute.MockChooser, is AppRoute.MindMaps, AppRoute.Mistakes, is AppRoute.Lessons,
             is AppRoute.Speaking, AppRoute.Collection,
             AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates,
-            AppRoute.Brands, is AppRoute.Brand, is AppRoute.Product, is AppRoute.BrandCourse, is AppRoute.Job,
+            AppRoute.Brands, is AppRoute.Brand, is AppRoute.Product, is AppRoute.BrandSeries, is AppRoute.Job,
             is AppRoute.Person, is AppRoute.PersonProject,
             -> Presentation.Push
 
@@ -662,7 +665,7 @@ val AppRoute.presentation: Presentation
             is AppRoute.Checkpoint, is AppRoute.Essay, is AppRoute.WritingAnswer, is AppRoute.Mock, is AppRoute.MindMap,
             is AppRoute.MindMapStudy, is AppRoute.OwnMindMap, is AppRoute.PublicMindMap, is AppRoute.SharedMindMap,
             is AppRoute.Pronunciation, is AppRoute.Call, is AppRoute.Conversation, is AppRoute.Explain,
-            is AppRoute.PlanLink, AppRoute.Login, is AppRoute.MissionDone, is AppRoute.Ask,
+            is AppRoute.PlanLink, AppRoute.Login, is AppRoute.MissionDone, is AppRoute.CompanyLesson,
             -> Presentation.Task
 
             is AppRoute.WebPage -> Presentation.Web
@@ -693,7 +696,7 @@ val AppRoute.requirement: Requirement
             is AppRoute.Checkpoint, is AppRoute.Essay, is AppRoute.WritingAnswer, is AppRoute.Mock, is AppRoute.Pronunciation,
             is AppRoute.Call, is AppRoute.Conversation, is AppRoute.Explain,
             AppRoute.Certificates, is AppRoute.Certificate, is AppRoute.ClaimedCertificates, is AppRoute.MissionDone,
-            is AppRoute.Ask, is AppRoute.SkillTest,
+            is AppRoute.SkillTest,
             -> Requirement.Account
 
             is AppRoute.Person -> if (username == null) Requirement.Account else Requirement.None
@@ -702,6 +705,10 @@ val AppRoute.requirement: Requirement
 
             else -> Requirement.None
         }
+
+/** The page a task belongs to, which a link from outside the app opens under it, so closing the task leads there. */
+val AppRoute.pageBeneath: AppRoute?
+    get() = (this as? AppRoute.CompanyLesson)?.let { AppRoute.Brand(it.brandSlug) }
 
 val AppRoute.section: AppSection?
     get() = (presentation as? Presentation.Section)?.section

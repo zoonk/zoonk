@@ -7,7 +7,7 @@ import { getBillPeriod, listCharges, payingCompany } from "../../_test-utils/com
 import { mockGuestSession, mockSession, mockSiteAccount } from "../../_test-utils/mock-session";
 import { agreeWith, pageLesson } from "../../_test-utils/page-lesson";
 import { FINISHED_LESSON_MICROS, PERSON_DAY_FINISHES } from "../billing/_utils/bill-amounts";
-import { getLessonNumbers } from "../numbers/get-lesson-numbers";
+import { NUMBERS_DAYS, countLessonNumbers } from "../numbers/_utils/lesson-numbers";
 import { giveBrandPage, returnToTeam } from "../pages/give-page";
 import { getBrandPerson } from "../people/get-brand-person";
 import { listBrandPeople } from "../people/list-brand-people";
@@ -46,7 +46,7 @@ const readDay = (lessonId: string) => db.query.brandLessonDays.findFirst({ where
 describe(countLessonVisit, () => {
   it("counts what visitors do at once, each screen once a call, and the company reads how far they got", async () => {
     const company = await companyWithLesson();
-    const { course, lesson, organizationId, owner, steps } = company;
+    const { course, lesson, organizationId, steps } = company;
     const [first = "", last = "", ...unseen] = steps.map(({ id }) => id);
 
     const answers = await Promise.all([
@@ -63,27 +63,24 @@ describe(countLessonVisit, () => {
 
     expect(new Set(answers.map(({ status }) => status))).toStrictEqual(new Set(["counted"]));
 
-    await signInAs(owner);
-
-    await expect(getLessonNumbers({ organizationId })).resolves.toStrictEqual({
-      lessons: [
-        {
-          courseId: course.id,
-          finished: 1,
-          language: "en",
-          lessonId: lesson.id,
-          opened: 6,
-          screens: [
-            { reached: 7, stepId: first },
-            { reached: 6, stepId: last },
-            ...unseen.map((stepId) => ({ reached: 0, stepId })),
-          ],
-          title: lesson.title,
-          wentOn: 1,
-        },
-      ],
-      status: "ready",
-    });
+    await expect(
+      countLessonNumbers({ days: NUMBERS_DAYS, now: new Date(), organizationId }),
+    ).resolves.toStrictEqual([
+      {
+        courseId: course.id,
+        finished: 1,
+        language: "en",
+        lessonId: lesson.id,
+        opened: 6,
+        screens: [
+          { reached: 7, stepId: first },
+          { reached: 6, stepId: last },
+          ...unseen.map((stepId) => ({ reached: 0, stepId })),
+        ],
+        title: lesson.title,
+        wentOn: 1,
+      },
+    ]);
   });
 
   it("counts nothing of the company's own team, or on a page that isn't live", async () => {

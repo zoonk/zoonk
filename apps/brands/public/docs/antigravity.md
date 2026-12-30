@@ -26,6 +26,6 @@ If you don't see **MCP Servers**, switch from the Knowledge Work layout.
 These are examples of what you can say to Antigravity:
 
 > - What did customers struggle with this week?
-> - Write a course for the most common problem.
+> - Make a lesson on sending an invoice. Use the demo account.
 
 Next: [what you can ask](/docs/asking).

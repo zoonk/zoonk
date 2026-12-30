@@ -1,13 +1,14 @@
 import {
   type ReviewItem,
   type ReviewLine,
-  type ReviewPicture,
+  type ScreenPicture,
 } from "@zoonk/core/brands/changes/get-brand-change-review";
 import { cn } from "@zoonk/ui/lib/utils";
 import { CheckIcon, EyeOffIcon, XIcon } from "lucide-react";
 import { ChangedText } from "./changed-text";
 import { Labeled, Note } from "./labeled";
 import { type ReviewWords } from "./review-words";
+import { ReviewedPicture } from "./reviewed-picture";
 
 type Screen = Extract<ReviewItem, { kind: "screen" }>;
 
@@ -85,25 +86,31 @@ function PictureSide({
 }: {
   /** What happens to it; null for one that stays. */
   label: string | null;
-  picture: ReviewPicture;
+  picture: ScreenPicture;
 }) {
   return (
     <figure className="flex flex-col gap-1">
       {label && <figcaption className="text-muted-foreground text-xs">{label}</figcaption>}
-      {/* oxlint-disable-next-line nextjs/no-img-element -- A stored lesson picture, already sized; the package has no Next.js. */}
-      <img alt={picture.alt ?? ""} className="w-full rounded-xl border" src={picture.url} />
+      <ReviewedPicture picture={picture} />
     </figure>
   );
 }
 
+/** Moving its ring or showing another part of it changes what people see, though the file is the same. */
+function isShownAsBefore(after: ScreenPicture, before: ScreenPicture | null): boolean {
+  return JSON.stringify(after) === JSON.stringify(before);
+}
+
 function PictureChange({
+  isNew,
   picture: { after, before },
   words,
 }: {
+  isNew: boolean;
   picture: Screen["picture"];
   words: ReviewWords;
 }) {
-  if (after && after.url === before?.url) {
+  if (after && (isNew || isShownAsBefore(after, before))) {
     return <PictureSide label={null} picture={after} />;
   }
 
@@ -134,7 +141,7 @@ export function ScreenChange({
   item: Screen;
   words: ReviewWords;
 }) {
-  const { facts, hasUnseen, lines, picture } = item;
+  const { facts, hasUnseen, lines, optionPictures, picture } = item;
   const note = isNewLesson ? null : getScreenNote(item, words);
 
   return (
@@ -153,7 +160,16 @@ export function ScreenChange({
           <ScreenLine line={line} words={words} />
         </div>
       ))}
-      <PictureChange picture={picture} words={words} />
+      <PictureChange isNew={isNewLesson} picture={picture} words={words} />
+      {optionPictures.length > 0 && (
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {optionPictures.map(({ option, picture: shown }) => (
+            <li key={option}>
+              <PictureSide label={option} picture={{ ...shown, frame: null, ring: null }} />
+            </li>
+          ))}
+        </ul>
+      )}
       {facts.map(({ after, before, part }) => (
         <Labeled key={`${part}${after ?? before ?? ""}`} label={words.parts[part]}>
           <p className="wrap-anywhere whitespace-pre-line">

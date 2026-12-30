@@ -1,0 +1,410 @@
+package com.zoonk.android.feature.brands
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.zoonk.android.R
+import com.zoonk.android.app.AppContainer
+import com.zoonk.android.app.openProduct
+import com.zoonk.android.data.ApiError
+import com.zoonk.android.data.LoadState
+import com.zoonk.android.data.collectShown
+import com.zoonk.android.data.value
+import com.zoonk.android.feature.player.LessonStepActions
+import com.zoonk.android.feature.player.PreloadPictures
+import com.zoonk.android.feature.player.RingedNextButton
+import com.zoonk.android.feature.player.Verdict
+import com.zoonk.android.feature.player.model.StepContent
+import com.zoonk.android.feature.player.pictureUrls
+import com.zoonk.android.feature.player.turnsScreens
+import com.zoonk.android.navigation.AppNavigator
+import com.zoonk.android.navigation.AppRoute
+import com.zoonk.android.ui.components.Button
+import com.zoonk.android.ui.components.DoneMark
+import com.zoonk.android.ui.components.LoadFailedMessage
+import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.PageLoading
+import com.zoonk.android.ui.components.StepTitle
+import com.zoonk.android.ui.components.TaskActionBar
+import com.zoonk.android.ui.components.TaskSegment
+import com.zoonk.android.ui.components.TaskSegments
+import com.zoonk.android.ui.components.VerdictBar
+import com.zoonk.android.ui.components.VerdictHeader
+import com.zoonk.android.ui.components.VerdictReason
+import com.zoonk.android.ui.components.enterHint
+import com.zoonk.android.ui.components.focusOnShow
+import com.zoonk.android.ui.components.pickIndex
+import com.zoonk.android.ui.components.screenKeys
+import com.zoonk.android.ui.components.taskColumn
+import com.zoonk.android.ui.format.currentLocale
+import com.zoonk.android.ui.scaffold.PageSpan
+import com.zoonk.android.ui.scaffold.SpreadScreen
+import com.zoonk.android.ui.scaffold.TaskScaffold
+import com.zoonk.android.ui.scaffold.TrackBarEdge
+import com.zoonk.android.ui.scaffold.leadingPage
+import com.zoonk.android.ui.scaffold.leadingPageScroll
+import com.zoonk.android.ui.scaffold.onPageSpan
+import com.zoonk.android.ui.scaffold.spreadFold
+import kotlinx.coroutines.launch
+
+/** Main's `CompanyLessonPlayer`: a lesson on a company's page, playing at once for anyone, a screen at a time. */
+@Composable
+fun CompanyLessonScreen(
+    route: AppRoute.CompanyLesson,
+    app: AppContainer,
+    navigator: AppNavigator,
+) {
+    val address = PageLessonAddress(route.brandSlug, route.courseSlug, route.place, currentLocale().language)
+    val resource = app.brands.lesson[address]
+    val state by resource.collectShown()
+    val scope = rememberCoroutineScope()
+
+    when (val shown = state) {
+        is LoadState.Loaded -> {
+            val model =
+                viewModel(key = address.toString()) {
+                    CompanyLessonViewModel(shown.value, address, createSavedStateHandle(), app.brands, app.finishedLessons)
+                }
+            CompanyLessonPlayer(
+                model,
+                onClose = navigator::closeTask,
+                onNext = {
+                    navigator.closeTask()
+                    navigator.open(it)
+                },
+            )
+        }
+
+        LoadState.Idle, LoadState.Loading -> {
+            TaskScaffold(onClose = navigator::closeTask) { PageLoading(Modifier.padding(it)) }
+        }
+
+        LoadState.Empty, LoadState.Failed(ApiError.NotFound) -> {
+            // A lesson that left the company's page opens what the company has instead, since its address may be on a poster.
+            LaunchedEffect(Unit) {
+                navigator.closeTask()
+                navigator.open(AppRoute.Brand(route.brandSlug))
+            }
+        }
+
+        is LoadState.Failed -> {
+            TaskScaffold(onClose = navigator::closeTask) {
+                LoadFailedMessage(onRetry = { scope.launch { resource.refresh() } }, Modifier.padding(it))
+            }
+        }
+    }
+}
+
+@Composable
+internal fun CompanyLessonPlayer(
+    model: CompanyLessonViewModel,
+    onClose: () -> Unit,
+    onNext: (AppRoute.CompanyLesson) -> Unit,
+) {
+    val context = LocalContext.current
+    val step = model.step
+    val goToProduct: () -> Unit = {
+        model.action?.let {
+            model.openProduct()
+            openProduct(context, it.url.toString())
+        }
+    }
+    val nextLesson = model.lesson.next
+    val goNext = {
+        if (nextLesson == null) {
+            onClose()
+        } else {
+            onNext(AppRoute.CompanyLesson(model.lesson.companySlug, nextLesson.courseSlug, nextLesson.place.toInt()))
+        }
+    }
+
+    LifecycleStartEffect(model) { onStopOrDispose { model.leave() } }
+    Preload(model)
+
+    SpreadScreen(result = model.isOver, spreads = step?.image != null) {
+        TaskScaffold(
+            onClose = onClose,
+            modifier =
+                Modifier
+                    .semantics { paneTitle = model.lesson.title }
+                    .screenKeys { event ->
+                        when (event.key) {
+                            Key.Enter, Key.NumPadEnter -> {
+                                when (model.move) {
+                                    LessonMove.OpenProduct -> goToProduct()
+                                    LessonMove.Leave -> goNext()
+                                    else -> model.goOn()
+                                }
+                                true
+                            }
+
+                            Key.DirectionLeft -> {
+                                model.goBack()
+                                true
+                            }
+
+                            Key.DirectionRight -> {
+                                if (model.turnsForward) model.goOn()
+                                true
+                            }
+
+                            Key.Escape -> {
+                                onClose()
+                                true
+                            }
+
+                            else -> {
+                                model.pickAt(event.key.pickIndex())
+                            }
+                        }
+                    },
+            title = { LessonProgress(model) },
+            bottomBar = {
+                TaskActionBar {
+                    LessonStepActions(onBack = model::goBack, backEnabled = model.position > 0) { main ->
+                        LessonActions(model, goToProduct, goNext, main)
+                    }
+                }
+            },
+            barBand = guessBand(model),
+            barTone = guessVerdict(model)?.tone,
+            barArrives = true,
+        ) { padding ->
+            LessonPages(model, Modifier.padding(padding))
+        }
+    }
+}
+
+/** A swipe goes on only past a screen with nothing left to do on it. */
+private val CompanyLessonViewModel.turnsForward get() = move == LessonMove.Continue || move == LessonMove.PassRing
+
+private fun CompanyLessonViewModel.pickAt(index: Int?): Boolean {
+    val guess = (step?.content as? StepContent.Guess)?.content ?: return false
+    val option = index?.let(guess.options::getOrNull) ?: return false
+    pick(option.id.takeIf { it != pick })
+    return true
+}
+
+@Composable
+private fun LessonActions(
+    model: CompanyLessonViewModel,
+    goToProduct: () -> Unit,
+    goNext: () -> Unit,
+    modifier: Modifier,
+) {
+    when (model.move) {
+        LessonMove.OpenProduct -> {
+            NextLessonButton(model.lesson, goNext)
+            Button(onClick = goToProduct, modifier = modifier, trailingIcon = enterHint()) { Text(model.action?.label.orEmpty()) }
+        }
+
+        LessonMove.Leave -> {
+            NextLessonButton(model.lesson, goNext, modifier)
+        }
+
+        LessonMove.PassRing -> {
+            RingedNextButton(model::goOn, modifier)
+        }
+
+        LessonMove.SeeAnswer -> {
+            Button(onClick = model::goOn, modifier = modifier, trailingIcon = enterHint()) {
+                Text(stringResource(R.string.player_action_see_answer))
+            }
+        }
+
+        LessonMove.Continue -> {
+            Button(onClick = model::goOn, modifier = modifier, trailingIcon = enterHint()) {
+                Text(stringResource(R.string.player_action_continue))
+            }
+        }
+    }
+}
+
+@Composable
+private fun NextLessonButton(
+    lesson: PageLesson,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) = OutlinedButton(onClick, modifier) {
+    val next = lesson.next
+    Text(
+        if (next == null) {
+            stringResource(R.string.brands_lesson_more_from, lesson.company.name)
+        } else {
+            stringResource(R.string.brands_lesson_next, next.title)
+        },
+    )
+}
+
+/** Its pictures load ahead: this lesson's, then what the next one opens on. */
+@Composable
+private fun Preload(model: CompanyLessonViewModel) {
+    val next =
+        model.next
+            ?.state
+            ?.collectAsStateWithLifecycle()
+            ?.value
+            ?.value
+    val ahead =
+        model.lesson.steps
+            .drop(model.position + 1)
+            .take(SCREENS_AHEAD) + listOfNotNull(next?.steps?.firstOrNull())
+    PreloadPictures(ahead.flatMap { it.pictureUrls })
+}
+
+private const val SCREENS_AHEAD = 2
+
+@Composable
+private fun LessonProgress(model: CompanyLessonViewModel) {
+    if (model.isOver) return
+    val done = model.position + if (model.showsAnswer) 1 else 0
+    TaskSegments(
+        model.lesson.steps.indices.map { index ->
+            when {
+                index < done -> TaskSegment.Done
+                index == model.position -> TaskSegment.Current
+                else -> TaskSegment.Ahead
+            }
+        },
+        Modifier.widthIn(max = PROGRESS_WIDTH),
+        contentDescription = stringResource(R.string.player_progress),
+        done = done,
+    )
+}
+
+private val PROGRESS_WIDTH = 352.dp
+
+/** Whether a guess was right, once its answer shows; null on any other screen. */
+private fun guessVerdict(model: CompanyLessonViewModel): Verdict? {
+    val guess = (model.step?.content as? StepContent.Guess)?.content?.takeIf { model.showsAnswer } ?: return null
+    return if (guess.options.find { it.id == model.pick }?.isCorrect == true) Verdict.GuessRight else Verdict.Guess
+}
+
+private fun guessBand(model: CompanyLessonViewModel): (@Composable () -> Unit)? {
+    val verdict = guessVerdict(model) ?: return null
+    val reveal = (model.step?.content as? StepContent.Guess)?.content?.reveal ?: return null
+    return {
+        VerdictBar(verdict.tone) {
+            VerdictHeader(stringResource(verdict.label))
+            VerdictReason(reveal)
+        }
+    }
+}
+
+/** One screen in one column, or across an unfolded book's fold: what it shows on one page and what it says or asks on the other. */
+@Composable
+private fun LessonPages(
+    model: CompanyLessonViewModel,
+    modifier: Modifier,
+) {
+    var span by remember { mutableStateOf<PageSpan?>(null) }
+    BoxWithConstraints(
+        modifier
+            .fillMaxSize()
+            .onPageSpan { span = it }
+            .turnsScreens(
+                onBack = model::goBack.takeIf { model.position > 0 },
+                onForward = model::goOn.takeIf { model.turnsForward },
+            ),
+    ) {
+        val step = model.step
+        if (step == null) {
+            LessonOver(model.lesson.title)
+            return@BoxWithConstraints
+        }
+        val fold = spreadFold(maxWidth, span)
+        val view = CompanyStepView(room = maxHeight - PAGE_PADDING * 2, isWide = maxWidth >= CARDS_FROM)
+
+        key(step.id) {
+            val scroll = rememberScrollState()
+            val turnScroll = rememberScrollState()
+            TrackBarEdge(column = scroll, turn = turnScroll)
+
+            if (fold == null) {
+                Box(Modifier.fillMaxSize().verticalScroll(scroll).focusOnShow(step.id), contentAlignment = Alignment.TopCenter) {
+                    Box(Modifier.taskColumn().padding(vertical = PAGE_PADDING)) {
+                        CompanyStep(step, CompanyStepPart.Whole, view, model.pick, model.showsAnswer, model::pick, model::goOn)
+                    }
+                }
+            } else {
+                Box(
+                    Modifier
+                        .width(fold.start)
+                        .leadingPage()
+                        .leadingPageScroll(scroll)
+                        .focusOnShow(step.id)
+                        .wrapContentWidth(Alignment.End)
+                        .taskColumn()
+                        .padding(vertical = PAGE_PADDING),
+                ) {
+                    CompanyStep(step, CompanyStepPart.Shown, view, model.pick, model.showsAnswer, model::pick, model::goOn)
+                }
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(start = fold.end)
+                        .semantics { isTraversalGroup = true }
+                        .verticalScroll(turnScroll)
+                        .wrapContentWidth(Alignment.Start)
+                        .taskColumn()
+                        .padding(vertical = PAGE_PADDING),
+                ) {
+                    CompanyStep(step, CompanyStepPart.Said, view, model.pick, model.showsAnswer, model::pick, model::goOn)
+                }
+            }
+        }
+    }
+}
+
+private val PAGE_PADDING = 16.dp
+
+/** The end of a lesson whose last screen has no button into the product. */
+@Composable
+private fun LessonOver(title: String) =
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .wrapContentWidth()
+            .taskColumn()
+            .padding(vertical = PAGE_PADDING),
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        DoneMark(Modifier.size(48.dp))
+        StepTitle(title, Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+    }

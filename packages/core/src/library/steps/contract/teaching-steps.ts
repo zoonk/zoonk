@@ -145,10 +145,6 @@ function pictureOptionsIssue(content: {
     return `A question shows at most ${String(MAX_PICTURE_OPTIONS)} pictures`;
   }
 
-  if (content.options.some((option) => namesItself(option))) {
-    return "A picture's description says what it looks like without naming the option";
-  }
-
   return content.image || content.visual
     ? "A question whose options are pictures has no other picture or visual"
     : null;
@@ -157,6 +153,13 @@ function pictureOptionsIssue(content: {
 function namesItself(option: PicturedOption): boolean {
   const name = option.text.trim().toLocaleLowerCase();
   return name.length > 2 && (option.picture?.alt.toLocaleLowerCase().includes(name) ?? false);
+}
+
+/** In a guess nobody grades, a picture nobody described goes by its option's words. */
+function givenAwayIssue({ options }: { options: readonly PicturedOption[] }): string | null {
+  return options.some((option) => namesItself(option))
+    ? "A picture's description says what it looks like without naming the option"
+    : null;
 }
 
 function numberedOptionsIssue(content: {
@@ -190,7 +193,11 @@ export const checkContentSchema = z
   })
   .strict()
   .superRefine((content, context) => {
-    for (const issue of [pictureOptionsIssue(content), numberedOptionsIssue(content)]) {
+    for (const issue of [
+      pictureOptionsIssue(content),
+      givenAwayIssue(content),
+      numberedOptionsIssue(content),
+    ]) {
       if (issue) {
         context.addIssue({ code: "custom", message: issue, path: ["options"] });
       }

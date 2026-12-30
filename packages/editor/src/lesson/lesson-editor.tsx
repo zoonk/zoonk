@@ -163,6 +163,7 @@ function Editor({
   started: LessonDraft;
 }) {
   const t = useExtracted();
+  const actions = useLessonActions();
   const written = useLessonDraft({ lesson, started });
   const { discard, draft, isChanged, update } = written;
 
@@ -231,7 +232,7 @@ function Editor({
             </PracticeQuestions>
           )}
           <OtherWays coursePath={coursePath} lessons={lesson.otherWays} />
-          <LessonHistory canUndo={canEdit} history={lesson.history} />
+          <LessonHistory actions={actions} canUndo={canEdit} history={lesson.history} />
         </div>
       </div>
       {mayEdit && (
