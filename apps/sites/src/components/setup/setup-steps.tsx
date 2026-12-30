@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 
 /*
- * What a company's page shows before it has an academy. A Client Component a server page draws comes
+ * What a company's site shows before it has a page. A Client Component a server page draws comes
  * with every visit to that page, so these load only where they're drawn.
  */
 

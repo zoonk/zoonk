@@ -15,9 +15,9 @@ import { Suspense } from "react";
 const PROBLEMS_SHOWN = 5;
 
 async function NewCourse() {
-  const [{ person, subscribed }, { waiting }] = await Promise.all([
+  const [{ person, subscribed }, { problems }] = await Promise.all([
     getBrandDashboard().then(readyOrMissing),
-    listBrandProblems().then(readyOrMissing),
+    listBrandProblems({ waiting: true }).then(readyOrMissing),
   ]);
 
   return (
@@ -33,7 +33,7 @@ async function NewCourse() {
       ) : (
         <SubscribeInvite isMain isOwner={person.role === "owner"} reason="edit" />
       )}
-      <PeopleAskFor problems={waiting.problems.slice(0, PROBLEMS_SHOWN)} />
+      <PeopleAskFor problems={problems.slice(0, PROBLEMS_SHOWN)} />
     </>
   );
 }

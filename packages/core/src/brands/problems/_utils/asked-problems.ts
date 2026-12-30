@@ -1,80 +1,78 @@
 import { type SQL, db, sql } from "@zoonk/db";
-import { isCustomerSql } from "../../_utils/team-only";
 import { problemRoots } from "./merged-problems";
 
+/** What people ask a company, by how often: the most asked first. */
 export type AskedProblem = {
-  /** A course on the page has its lessons listed, written or not. */
-  hasLesson: boolean;
+  /** Times visitors sent it from the company's page. */
+  asks: number;
+  /** Its title is a visitor's own words. */
+  fromVisitor: boolean;
   id: string;
-  /** Its lessons are being named now. */
-  isWriting: boolean;
   language: string;
-  /** People who brought it, guests included and the team left out. */
-  people: number;
+  /** The course that answers it, on the page or not. */
+  lesson: { courseId: string; isOnPage: boolean; title: string } | null;
+  /** Support tickets the company sent about it, and questions it typed. */
   tickets: number;
   title: string;
 };
 
-/** A problem as the dashboard's lists show it: what it is and how often it came up. */
-export type ProblemSummary = Omit<AskedProblem, "hasLesson" | "isWriting">;
-
 /**
- * Every problem of a company's, asked or not, with how often it was. Problems merged into another
- * count under it, each person once. `since` counts only the people who asked from then on.
+ * Every problem of a company's with how often it was asked, which is never for the ones it only
+ * teaches. Those merged into another count under it, and one's answer is the other's too.
  */
-export function countedProblems(organizationId: string, since?: Date): SQL {
-  const asked = sql`organization_id = ${organizationId}::uuid ${since ? sql`AND created_at >= ${since}` : sql``}`;
-
+export function countedProblems(organizationId: string): SQL {
   return sql`
     SELECT
       problem.id,
       problem.language,
       problem.title,
+      problem.from_visitor AS "fromVisitor",
+      sum(part.ask_count)::int AS asks,
       sum(part.ticket_count)::int AS tickets,
-      COALESCE(asking.people, 0) AS people,
-      bool_or(EXISTS (
-        SELECT 1 FROM course_chapters placed
-        JOIN chapter_lessons taught ON taught.chapter_id = placed.chapter_id
-        WHERE placed.course_id = part.course_id
-      ) OR listed.course_id IS NOT NULL) AS "hasLesson",
-      COALESCE(bool_or(
-        answer.outline_status IN ('pending', 'running') AND listed.course_id IS NULL
-      ), false) AS "isWriting"
+      (
+        array_agg(
+          jsonb_build_object(
+            'courseId', answer.id,
+            'isOnPage', placed.course_id IS NOT NULL AND COALESCE(original.hidden_at, placed.hidden_at) IS NULL,
+            'title', answer.title
+          )
+          ORDER BY part.id = problem.id DESC, part.id
+        ) FILTER (WHERE answer.id IS NOT NULL)
+      )[1] AS lesson
     FROM (${problemRoots(organizationId)}) root
     JOIN brand_problems problem ON problem.id = root.root_id
     JOIN brand_problems part ON part.id = root.id
-    LEFT JOIN courses answer ON answer.id = part.course_id
-    LEFT JOIN academy_courses listed ON listed.course_id = part.course_id
-    LEFT JOIN (
-      SELECT root.root_id, count(DISTINCT asked.user_id)::int AS people
-      FROM (
-        SELECT brand_problem_id, user_id FROM goals WHERE ${asked}
-        UNION
-        SELECT brand_problem_id, user_id FROM onboarding_drafts WHERE ${asked}
-      ) asked
-      JOIN (${problemRoots(organizationId)}) root ON root.id = asked.brand_problem_id
-      WHERE ${isCustomerSql({ organizationId, userId: sql`asked.user_id` })}
-      GROUP BY root.root_id
-    ) asking ON asking.root_id = problem.id
-    GROUP BY problem.id, asking.people
+    LEFT JOIN courses answer
+      ON answer.id = part.course_id
+      AND answer.archived_at IS NULL
+      AND EXISTS (
+        SELECT 1 FROM course_chapters chapter
+        JOIN chapter_lessons taught ON taught.chapter_id = chapter.chapter_id
+        WHERE chapter.course_id = answer.id
+      )
+    LEFT JOIN academy_courses placed ON placed.course_id = answer.id
+    LEFT JOIN academy_courses original ON original.course_id = placed.original_id
+    GROUP BY problem.id
   `;
 }
 
-/** The ones someone asked, so a suggestion nobody picked isn't there. */
-export function askedProblems(organizationId: string, since?: Date): SQL {
+/** The ones somebody asked. */
+export function askedProblems(organizationId: string): SQL {
   return sql`
-    SELECT * FROM (${countedProblems(organizationId, since)}) counted
-    WHERE tickets > 0 OR people > 0
+    SELECT * FROM (${countedProblems(organizationId)}) counted WHERE asks > 0 OR tickets > 0
   `;
 }
 
-/** The one most people have that no lesson answers, now or soon. */
+/** A sort of `askedProblems`, the same wherever they're listed. */
+export const MOST_ASKED: SQL = sql`asks + tickets DESC, id`;
+
+/** The one asked most that no lesson answers. */
 export async function findTopProblem(organizationId: string): Promise<AskedProblem | null> {
   const [top] = (
     await db.execute<AskedProblem>(sql`
     SELECT * FROM (${askedProblems(organizationId)}) asked
-    WHERE NOT "hasLesson" AND NOT "isWriting"
-    ORDER BY people + tickets DESC, id
+    WHERE lesson IS NULL
+    ORDER BY ${MOST_ASKED}
     LIMIT 1
   `)
   ).rows;

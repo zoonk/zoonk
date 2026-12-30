@@ -1,0 +1,114 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "2b9e7c78-0e0f-4ab5-9c95-75059ff8e3b0",
+  "prevIds": [
+    "ab19ac40-ee48-43e8-87c8-c527a65d69c0",
+    "0c9bed8c-8e06-4270-bb44-d798ae5f2e8e",
+    "53407209-83c0-4ee8-b2f1-9c63c65c3665"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_fk",
+      "statementTarget": ["table", "public", "academy_courses"],
+      "writes": [
+        "s|fk|public.academy_courses.academy_courses_asked_id_fkey",
+        "n|fk|public.academy_courses.academy_courses_asked_id_fkey",
+        "e|fk|public.academy_courses.academy_courses_asked_id_fkey",
+        "n|con|public.academy_courses.academy_courses_asked_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.academy_courses",
+        "n|sch|public",
+        "e|col|public.academy_courses.asked_id"
+      ]
+    },
+    {
+      "statementType": "drop_fk",
+      "statementTarget": ["table", "public", "onboarding_drafts"],
+      "writes": [
+        "s|fk|public.onboarding_drafts.onboarding_drafts_brand_hold_id_fkey",
+        "n|fk|public.onboarding_drafts.onboarding_drafts_brand_hold_id_fkey",
+        "e|fk|public.onboarding_drafts.onboarding_drafts_brand_hold_id_fkey",
+        "n|con|public.onboarding_drafts.onboarding_drafts_brand_hold_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.onboarding_drafts",
+        "n|sch|public",
+        "e|col|public.onboarding_drafts.brand_hold_id"
+      ]
+    },
+    {
+      "statementType": "drop_index",
+      "statementTarget": ["index", "public", "academy_courses", "academy_courses_asked_id_idx"],
+      "writes": [
+        "s|idx|public.academy_courses_asked_id_idx",
+        "n|idx|public.academy_courses_asked_id_idx",
+        "e|idx|public.academy_courses_asked_id_idx",
+        "n|rel|public.academy_courses_asked_id_idx"
+      ],
+      "reads": [
+        "e|tbl|public.academy_courses",
+        "n|sch|public",
+        "e|col|public.academy_courses.asked_id"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "academy_courses", "line"],
+      "writes": ["s|colprop|public.academy_courses.line.notNull"],
+      "reads": [
+        "n|tbl|public.academy_courses",
+        "n|sch|public",
+        "n|col|public.academy_courses.line"
+      ],
+      "sqlHash": "88d6cd2a445523e5"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "academy_courses", "plan"],
+      "writes": ["s|colprop|public.academy_courses.plan.notNull"],
+      "reads": [
+        "n|tbl|public.academy_courses",
+        "n|sch|public",
+        "n|col|public.academy_courses.plan"
+      ],
+      "sqlHash": "e138d42441040766"
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": ["column", "public", "brand_pages", "example"],
+      "writes": ["s|colprop|public.brand_pages.example.notNull"],
+      "reads": ["n|tbl|public.brand_pages", "n|sch|public", "n|col|public.brand_pages.example"],
+      "sqlHash": "02d35ee9bd96fd70"
+    }
+  ],
+  "deltas": [
+    { "op": "drop", "key": "indexes\u0000[\"public\",\"academy_courses_asked_id_idx\"]" },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"academy_courses\",\"academy_courses_asked_id_fkey\"]"
+    },
+    {
+      "op": "drop",
+      "key": "fks\u0000[\"public\",\"onboarding_drafts\",\"onboarding_drafts_brand_hold_id_fkey\"]"
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"academy_courses\",\"line\"]",
+      "set": { "notNull": false }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"academy_courses\",\"plan\"]",
+      "set": { "notNull": false }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"brand_pages\",\"example\"]",
+      "set": { "notNull": false }
+    }
+  ]
+}

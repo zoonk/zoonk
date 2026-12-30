@@ -22,7 +22,12 @@ export const nextServer = { after: vi.fn() };
 export const nextHeaders = { cookies: vi.fn(), headers: vi.fn() };
 
 const getSession = vi.fn();
-export const session = { getLearnerSession: getSession, getMemberSession: vi.fn(), getSession };
+export const session = {
+  getLearnerSession: getSession,
+  getMemberSession: vi.fn(),
+  getSession,
+  getSiteAccount: vi.fn(),
+};
 
 export const dateContext = { getRequestProgressDateContext: vi.fn() };
 
@@ -60,16 +65,9 @@ export const boundaries = {
     joinListeningParts: vi.fn(),
     voiceListeningPart: vi.fn(),
   },
-  "@zoonk/ai/tasks/brands/brand-course-picture": { drawBrandCoursePicture: vi.fn() },
-  "@zoonk/ai/tasks/brands/check-academy-lines": { checkAcademyLines: vi.fn() },
-  "@zoonk/ai/tasks/brands/describe-course-pictures": { describeCoursePictures: vi.fn() },
-  "@zoonk/ai/tasks/brands/describe-product": { describeProduct: vi.fn() },
   "@zoonk/ai/tasks/brands/find-changed-lessons": { findChangedLessons: vi.fn() },
-  "@zoonk/ai/tasks/brands/organize-academy": { organizeAcademy: vi.fn() },
   "@zoonk/ai/tasks/brands/pick-company-pages": { pickCompanyPages: vi.fn() },
-  "@zoonk/ai/tasks/brands/translate-academy": { translateAcademy: vi.fn() },
-  "@zoonk/ai/tasks/brands/write-academy-lessons": { writeAcademyLessons: vi.fn() },
-  "@zoonk/ai/tasks/brands/write-brand-academy": { writeBrandAcademy: vi.fn() },
+  "@zoonk/ai/tasks/brands/translate-brand-page": { translateBrandPage: vi.fn() },
   "@zoonk/ai/tasks/brands/write-brand-culture": { writeBrandCulture: vi.fn() },
   "@zoonk/ai/tasks/brands/write-opening-path": { writeOpeningPath: vi.fn() },
   "@zoonk/ai/tasks/brands/write-team-path": { writeTeamPath: vi.fn() },
@@ -202,6 +200,7 @@ export async function resetBoundaries(): Promise<void> {
     nextHeaders.cookies,
     nextHeaders.headers,
     session.getSession,
+    session.getSiteAccount,
     dateContext.getRequestProgressDateContext,
     analytics.trackServerEvent,
     analytics.trackSystemEvent,

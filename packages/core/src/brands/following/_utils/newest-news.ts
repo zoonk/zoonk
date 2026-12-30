@@ -5,8 +5,10 @@ import {
   listReleaseNews,
   toReleaseTitle,
 } from "../../../library/products/release-news";
+import { LISTED_COURSE } from "../../academy/listed-course";
 import { type BrandNews } from "../../directory/contract";
 import { getProductCourseWhere } from "../../directory/product-course";
+import { LIVE_PAGE } from "../../lessons/page-lesson-where";
 
 /** Whose news: a brand's, or one product's. */
 type NewsOwner = "organizationId" | "productId";
@@ -54,6 +56,7 @@ async function findNewestReleases({ ids, language, now, of }: Asked) {
         {
           courseId: lesson?.courseId ?? course?.id ?? null,
           courseSlug: lesson?.courseSlug ?? course?.slug ?? null,
+          lessonSlug: null,
           openingSlug: null,
           publishedAt: release.releasedAt.toISOString(),
           title: lesson?.title ?? toReleaseTitle(release),
@@ -63,6 +66,7 @@ async function findNewestReleases({ ids, language, now, of }: Asked) {
   );
 }
 
+/** Zoonk's own courses about it: what a company teaches itself is a lesson of its page. */
 async function findNewestCourses({ ids, language, of }: Asked) {
   const { createdAt, id, slug, title } = tables.courses;
   const owner = tables.courses[of];
@@ -70,7 +74,11 @@ async function findNewestCourses({ ids, language, of }: Asked) {
   const courses = await db
     .selectDistinctOn([owner], { createdAt, id, owner, slug, title })
     .from(tables.courses)
-    .where(matching.courses({ AND: [getProductCourseWhere(language), { [of]: { in: ids } }] }))
+    .where(
+      matching.courses({
+        AND: [getProductCourseWhere(language), { academyCourse: false, [of]: { in: ids } }],
+      }),
+    )
     .orderBy(owner, desc(createdAt), desc(id));
 
   return new Map(
@@ -79,8 +87,54 @@ async function findNewestCourses({ ids, language, of }: Asked) {
       {
         courseId: course.id,
         courseSlug: course.slug,
+        lessonSlug: null,
         openingSlug: null,
         publishedAt: course.createdAt.toISOString(),
+        title: course.title,
+      },
+    ]),
+  );
+}
+
+/** Each one's newest lesson on the company's page, in the reader's language. A series opens at its start. */
+async function findNewestLessons({ ids, language, of }: Asked) {
+  const listed = await db.query.academyCourses.findMany({
+    columns: { createdAt: true, productId: true },
+    orderBy: (row) => [desc(row.createdAt), desc(row.courseId)],
+    where: {
+      AND: [
+        LISTED_COURSE,
+        {
+          course: {
+            courseChapters: { chapter: { lessons: { lesson: { contentStatus: "completed" } } } },
+            organization: LIVE_PAGE,
+          },
+          language,
+        },
+        of === "organizationId"
+          ? { course: { organizationId: { in: ids } } }
+          : { OR: [{ productId: { in: ids } }, { original: { productId: { in: ids } } }] },
+      ],
+    },
+    with: {
+      course: { columns: { organizationId: true, slug: true, title: true } },
+      original: { columns: { productId: true } },
+    },
+  });
+
+  const newest = firstOfEach(listed, ({ course, original, productId }) =>
+    of === "organizationId" ? course.organizationId : (original?.productId ?? productId),
+  );
+
+  return new Map(
+    [...newest].map(([id, { course, createdAt }]): [string | null, BrandNews] => [
+      id,
+      {
+        courseId: null,
+        courseSlug: null,
+        lessonSlug: course.slug,
+        openingSlug: null,
+        publishedAt: createdAt.toISOString(),
         title: course.title,
       },
     ]),
@@ -106,6 +160,7 @@ async function findNewestJobs({ ids, of }: Asked) {
       {
         courseId: null,
         courseSlug: null,
+        lessonSlug: null,
         openingSlug: job.slug,
         publishedAt: job.createdAt.toISOString(),
         title: job.title,
@@ -114,13 +169,14 @@ async function findNewestJobs({ ids, of }: Asked) {
   );
 }
 
-/** Each one's newest course, release that's already out, or job, by its id. */
+/** Each one's newest lesson, course, release that's already out, or job, by its id. */
 export async function findNewestNews(asked: Asked): Promise<Map<string, BrandNews>> {
   if (asked.ids.length === 0) {
     return new Map();
   }
 
-  const [courses, releases, jobs] = await Promise.all([
+  const [lessons, courses, releases, jobs] = await Promise.all([
+    findNewestLessons(asked),
     findNewestCourses(asked),
     findNewestReleases(asked),
     findNewestJobs(asked),
@@ -128,7 +184,7 @@ export async function findNewestNews(asked: Asked): Promise<Map<string, BrandNew
 
   return new Map(
     asked.ids.flatMap((id): [string, BrandNews][] => {
-      const [newest] = [courses.get(id), releases.get(id), jobs.get(id)]
+      const [newest] = [lessons.get(id), courses.get(id), releases.get(id), jobs.get(id)]
         .filter((news) => news !== undefined)
         .toSorted((one, other) => other.publishedAt.localeCompare(one.publishedAt));
 

@@ -7,7 +7,7 @@ export const PEOPLE_VIEWS = ["everyone", "following", "team", "jobs"] as const;
 export type PeopleView = (typeof PEOPLE_VIEWS)[number];
 
 /** They accepted that this company sees who they are and what they learn with it. */
-function sharesLearning(organizationId: string): Filter<"brandPeople"> {
+export function sharesLearning(organizationId: string): Filter<"brandPeople"> {
   return { consentedAt: { isNotNull: true }, organizationId };
 }
 

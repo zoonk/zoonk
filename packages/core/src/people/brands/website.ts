@@ -5,11 +5,11 @@ import { findRoleBrand } from "@zoonk/ai/tasks/research/find-role-brand";
 import { db, tables } from "@zoonk/db";
 import { getPublicSuffix } from "tldts";
 import { getPublicBrandWhere } from "../../brands/directory/list-brands";
+import { saveFoundLinks } from "../../brands/links/save-found-links";
 import { companyAddress } from "../../brands/pages/address";
 import { isTrueLine } from "../../brands/pages/brand-page-claims";
 import { decideBrandPage } from "../../brands/pages/brand-page-policy";
 import { type BrandSite, readBrandSite } from "../../brands/pages/read-brand-site";
-import { saveFoundLinks } from "../../brands/words/save-found-links";
 import { saveBrand } from "../../library/products/save-brand";
 import { type Lookup } from "./matches";
 

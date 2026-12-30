@@ -3,7 +3,7 @@ import { type ContentFixUnit, type Filter, db } from "@zoonk/db";
 import { collectJsonStrings, isJsonObject } from "@zoonk/utils/json";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type StoredChange } from "../../../content-fixes/contract";
-import { type BrandActor } from "../../_utils/brand-actor";
+import { type BrandActor, DASHBOARD_CLIENT } from "../../_utils/brand-actor";
 import { contentSeenBy } from "../../_utils/team-only";
 import { readScreenTexts } from "./screen-lines";
 
@@ -31,33 +31,35 @@ function readQuestionText(content: unknown): string | null {
   return typeof asked === "string" ? asked : (readScreenTexts(content)[0] ?? null);
 }
 
-/** The topics of the company's page and what people do with its products, each by a name it has. */
-async function loadPageNames({
+/** The topics of the company's page, each by a name it has. */
+async function loadTopicNames({
   ids,
   organizationId,
 }: {
   ids: readonly string[];
   organizationId: string;
 }): Promise<[string, string][]> {
-  const id = { in: [...ids] };
+  const topics = await db.query.brandTopics.findMany({
+    columns: { id: true },
+    where: { id: { in: [...ids] }, organizationId },
+    with: { words: { columns: { name: true }, limit: 1, orderBy: { language: "asc" } } },
+  });
 
-  const [topics, uses] = await Promise.all([
-    db.query.brandTopics.findMany({
-      columns: { id: true },
-      where: { id, organizationId },
-      with: { words: { columns: { name: true }, limit: 1, orderBy: { language: "asc" } } },
-    }),
-    db.query.productUses.findMany({
-      columns: { id: true },
-      where: { id, product: { organizationId } },
-      with: { words: { columns: { title: true }, limit: 1, orderBy: { language: "asc" } } },
-    }),
-  ]);
+  return topics.flatMap(({ id, words }) => words.map(({ name }): [string, string] => [id, name]));
+}
 
-  return [
-    ...topics.flatMap((topic) => topic.words.map(({ name }): [string, string] => [topic.id, name])),
-    ...uses.flatMap((use) => use.words.map(({ title }): [string, string] => [use.id, title])),
-  ];
+/** An AI is never told a visitor's words as if they were the company's. */
+function findProblemNames({
+  own,
+  viewer: { clientId },
+}: {
+  own: Filter<"brandProblems">;
+  viewer: Pick<BrandActor, "clientId">;
+}) {
+  return db.query.brandProblems.findMany({
+    columns: { id: true, title: true },
+    where: { ...own, ...(clientId !== DASHBOARD_CLIENT && { fromVisitor: false }) },
+  });
 }
 
 /** Every name and picture the changes refer to, read among the company's own rows only. */
@@ -70,7 +72,7 @@ export async function loadReviewNames({
   changes: readonly StoredChange[];
   organizationId: string;
   units: readonly { unit: ContentFixUnit; unitId: string }[];
-  viewer: Pick<BrandActor, "seesTeam">;
+  viewer: Pick<BrandActor, "clientId" | "seesTeam">;
 }): Promise<ReviewNames> {
   const ids = [
     ...new Set([
@@ -99,19 +101,18 @@ export async function loadReviewNames({
     items,
     sources,
     skills,
-    pageNames,
+    topicNames,
   ] = await Promise.all([
     db.query.courses.findMany({
       columns: { description: true, id: true, title: true },
       where: own,
-      with: { academyCourse: { columns: { line: true } } },
     }),
     db.query.chapters.findMany({ columns: { id: true, title: true }, where: own }),
     db.query.lessons.findMany({ columns: { id: true, title: true }, where: own }),
     db.query.products.findMany({ columns: { id: true, name: true }, where: own }),
     db.query.brandDocuments.findMany({ columns: { id: true, title: true }, where: own }),
     db.query.brandOpenings.findMany({ columns: { id: true, title: true }, where: own }),
-    db.query.brandProblems.findMany({ columns: { id: true, title: true }, where: own }),
+    findProblemNames({ own, viewer }),
     db.query.steps.findMany({
       columns: { content: true, id: true, mediaAssetId: true, position: true },
       where: {
@@ -159,7 +160,7 @@ export async function loadReviewNames({
       where: { ...ownLesson, skillId: { in: [...ids] } },
       with: { lesson: { columns: { title: true } } },
     }),
-    loadPageNames({ ids, organizationId }),
+    loadTopicNames({ ids, organizationId }),
   ]);
 
   const stepPictures = steps.flatMap((step) => step.mediaAssetId ?? []);
@@ -193,10 +194,7 @@ export async function loadReviewNames({
       items.flatMap(({ id, skill }) => skill.lessons.map(({ lesson }) => [id, lesson.title])),
     ),
     lines: new Map(
-      courses.flatMap(({ academyCourse, description, id }) => {
-        const line = academyCourse?.line ?? description;
-        return line ? [[id, line]] : [];
-      }),
+      courses.flatMap(({ description, id }) => (description ? [[id, description]] : [])),
     ),
     pictures: new Map([...pictures, ...shown].map(({ alt, id, url }) => [id, { alt, url }])),
     questions: new Map(items.map(({ content, id }) => [id, content])),
@@ -216,7 +214,7 @@ export async function loadReviewNames({
         ...sources,
       ].map((row): [string, string] => [row.id, row.title]),
       ...products.map((row): [string, string] => [row.id, row.name]),
-      ...pageNames,
+      ...topicNames,
     ]),
   };
 }

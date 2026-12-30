@@ -1,6 +1,5 @@
 import { listOwedBrandPages } from "@zoonk/core/brands/pages/resume-page";
 import { settle, settleEach } from "../../_shared/workflow-report";
-import { startLostAcademies } from "../academy/start-academy";
 import { sendOwedMailStep } from "../steps/setup-mail-steps";
 import { startBrandPage } from "./start";
 
@@ -18,11 +17,7 @@ async function startLostPages() {
   );
 }
 
-/** Pages whose writing was lost, ones still owed their courses, and ones their company left halfway. */
+/** Pages whose reading or translation was lost, and ones their company left halfway. */
 export async function startOwedBrandPages() {
-  await settleEach({
-    academies: startLostAcademies(),
-    mails: sendOwedMailStep(),
-    pages: startLostPages(),
-  });
+  await settleEach({ mails: sendOwedMailStep(), pages: startLostPages() });
 }

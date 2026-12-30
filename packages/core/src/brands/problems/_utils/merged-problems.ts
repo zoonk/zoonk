@@ -1,5 +1,4 @@
 import { type SQL, type TransactionClient, db, sql } from "@zoonk/db";
-import { ANSWERED_PROBLEM } from "./answered-problem";
 
 /** Each of a company's problems with the one it counts under: itself, or the end of its merges. */
 export function problemRoots(organizationId: string): SQL {
@@ -33,24 +32,4 @@ export async function listMergeSteps(
   ).rows;
 
   return steps.map((step) => step.id);
-}
-
-/**
- * Where what someone new brings goes: the problem everyone's counts under, or, while that one has no
- * answer, the nearest that has. A merge never takes an answer away from a customer.
- */
-export async function findAnsweringProblemId(problemId: string): Promise<string> {
-  const steps = await listMergeSteps(problemId);
-
-  if (steps.length < 2) {
-    return problemId;
-  }
-
-  const answered = await db.query.brandProblems.findMany({
-    columns: { id: true },
-    where: { ...ANSWERED_PROBLEM, id: { in: [...steps] } },
-  });
-
-  const ids = new Set(answered.map((problem) => problem.id));
-  return steps.findLast((id) => ids.has(id)) ?? problemId;
 }

@@ -33,6 +33,10 @@ async function createBrandRequest(
     input: { language, words: words.slice(0, MAX_ASK_WORDS) },
   });
 
+  if (sent.status === "empty") {
+    return materialUnavailableError(sourceIds ?? []);
+  }
+
   if (sent.status !== "sent") {
     return accessError(sent.status);
   }
