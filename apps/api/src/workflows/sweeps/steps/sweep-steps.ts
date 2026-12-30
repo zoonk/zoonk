@@ -1,6 +1,7 @@
 import { failAbandonedCalls } from "@zoonk/core/ai-calls/fail-abandoned-calls";
 import { purgeExpiredAuthRecords } from "@zoonk/core/auth/purge-expired-auth-records";
 import { purgeExpiredVerifications } from "@zoonk/core/auth/purge-expired-verifications";
+import { deleteExpiredAttachments } from "@zoonk/core/brands/attachments/delete-expired-attachments";
 import { sweepHandovers } from "@zoonk/core/brands/pages/handovers";
 import { purgeEvaluationRuns } from "@zoonk/core/evaluation-runs/purge-evaluation-runs";
 import { deleteInactiveGuests } from "@zoonk/core/guests/delete-inactive-guests";
@@ -147,6 +148,12 @@ export async function deleteRetiredStepsStep(): Promise<number> {
   "use step";
 
   return deleteRetiredSteps();
+}
+
+export async function deleteExpiredAttachmentsStep(): Promise<number> {
+  "use step";
+
+  return deleteExpiredAttachments();
 }
 
 export async function purgeExpiredVerificationsStep(): Promise<number> {

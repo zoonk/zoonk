@@ -145,6 +145,51 @@ test("keeps what someone typed in a sheet that closes under them, until it's pub
   await expect(title).toHaveValue("");
 });
 
+test("adds a product by hand, and puts it back once it's removed", async ({ page, visitSite }) => {
+  const { cookie, host, organization } = await ownCompany();
+  const origin = await visitSite({ cookie, host });
+  await page.goto(`${origin}/dashboard/products`);
+
+  const add = page.getByRole("button", { exact: true, name: "Add" });
+  const sheet = page.getByRole("dialog", { name: "New product" });
+  const name = sheet.getByRole("textbox", { exact: true, name: "Name" });
+  const receipts = page.getByRole("link", { name: "Papertrail Receipts" });
+  const title = page.getByRole("heading", { level: 1, name: "Papertrail Receipts" });
+
+  await add.click();
+  await name.fill("Papertrail Receipts");
+  await sheet.getByRole("textbox", { name: "Line under its name" }).fill("A photo is enough.");
+  await sheet.getByRole("button", { exact: true, name: "Add" }).click();
+
+  await expect(title).toBeVisible();
+
+  await expect
+    .poll(() =>
+      db.query.products.findFirst({
+        where: { name: "Papertrail Receipts", organizationId: organization.id },
+      }),
+    )
+    .toMatchObject({ archivedAt: null, description: "A photo is enough." });
+
+  await page.goto(`${origin}/dashboard/products`);
+  await add.click();
+  await name.fill("papertrail receipts");
+
+  await expect(sheet.getByText("You already have a product with this name.")).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await receipts.click();
+  await page.getByRole("button", { name: "Remove product" }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: "Products" })).toBeVisible();
+  await expect(receipts).toBeHidden();
+
+  await page.getByRole("button", { name: "Removed products" }).click();
+  await page.getByRole("button", { name: "Put “Papertrail Receipts” back" }).click();
+
+  await expect(receipts).toBeVisible();
+});
+
 test("adds a job from another posting's list, a line each, with the place typed as its row is pressed", async ({
   page,
   visitSite,

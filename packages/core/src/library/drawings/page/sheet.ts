@@ -94,10 +94,15 @@ function withPictures(markup: string): string {
   );
 }
 
+/** A mark that ends some words stays beside the last of them, never alone on the next line. */
+function withMarksKept(markup: string): string {
+  return markup.replaceAll(/(?<=[^\s>])\s+(?=[✓✔✗✘✕✖×]\s*<)/gu, "\u00A0");
+}
+
 function sheetOf(items: readonly Shown[], { columns, width = PANEL.width }: Layout): string {
   const figures = items.map(
     ({ label, markup }, index) =>
-      `<figure><div data-picture="${String(index)}" style="width:${String(width)}px">${withPictures(markup)}</div>${label ? `<figcaption class="text-muted-foreground text-xs">${escapeHtml(label)}</figcaption>` : ""}</figure>`,
+      `<figure><div data-picture="${String(index)}" style="width:${String(width)}px">${withPictures(withMarksKept(markup))}</div>${label ? `<figcaption class="text-muted-foreground text-xs">${escapeHtml(label)}</figcaption>` : ""}</figure>`,
   );
 
   return `<div id="sheet" style="grid-template-columns:repeat(${String(columns)},${String(width + EDGE * 2)}px)">${figures.join("")}</div>`;

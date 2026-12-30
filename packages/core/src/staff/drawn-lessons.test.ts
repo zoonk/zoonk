@@ -21,6 +21,7 @@ import {
 } from "../library/drawings/_test-utils/drawn-lesson";
 import { fakeStage } from "../library/drawings/_test-utils/fake-stage";
 import { drawingBookSchema } from "../library/drawings/drawing-contract";
+import { readSavedLessonMap } from "../library/lessons/lesson-map";
 import { checkStaffDrawnLesson, getStaffDrawnLesson, markDrawnLessonGood } from "./drawn-lesson";
 import { listDrawnLessonsToFix } from "./drawn-lessons-to-fix";
 
@@ -281,12 +282,30 @@ describe(getStaffDrawnLesson, () => {
       })
       .where(matching.lessonDrawings({ id: drawingId }));
 
+    const { summary } = foundRow(
+      await db.query.lessons.findFirst({ columns: { summary: true }, where: { id: lesson.id } }),
+    );
+
+    const map = foundRow(readSavedLessonMap(summary));
+    const part = { height: 31, width: 41, x: 3, y: 5 };
+
+    const ideas = map.ideas.map((idea) => ({
+      ...idea,
+      ...(idea.cases && { cases: idea.cases.map((one) => ({ ...one, part })) }),
+    }));
+
+    await db
+      .update(tables.lessons)
+      .set({ summary: { ...map, ideas } })
+      .where(matching.lessons({ id: lesson.id }));
+
     const shoot = vi.spyOn(fakeStage, "shoot");
     await getStaffDrawnLesson({ lessonId: lesson.id });
     const shown = shoot.mock.calls.flatMap(([items]) => items).filter(({ markup }) => markup);
 
     expect(shown.length).toBeGreaterThan(0);
     expect(shown.every(({ markup }) => markup.includes("#123456"))).toBe(true);
+    expect(shown.filter(({ markup }) => markup.includes('viewBox="3 5 41 31"'))).toHaveLength(2);
   });
 
   it("answers that a lesson without a drawing has none", async () => {

@@ -8,7 +8,7 @@ import { MS_PER_DAY } from "@zoonk/utils/date";
 import { describe, expect, it, vi } from "vitest";
 import { pressAsOwner, signInAs } from "../_test-utils/brand-member";
 import { getBrandDomain } from "../brands/domains/actions";
-import { customHostname } from "../brands/pages/address";
+import { customAddress } from "../brands/pages/address";
 import { findLiveSite } from "../brands/sites/get-site";
 import {
   checkOwnDomain,
@@ -235,6 +235,7 @@ describe("Custom domains", () => {
     await signInAs(user);
 
     await expect(connectOwnDomain(hostname)).resolves.toStrictEqual({ status: "unpaid" });
+    await expect(connectOwnDomain("ana.zoonk.com")).resolves.toStrictEqual({ status: "invalid" });
 
     const subscription = await subscriptionFixture({ plan: "plus", referenceId: userId });
 
@@ -309,7 +310,8 @@ describe("Custom domains", () => {
     for (const host of [
       "zoonk.app",
       "zoonk.com",
-      "a.zoonk.com",
+      "www.zoonk.com",
+      "a.b.zoonk.com",
       "a.zoonk.dev",
       "ana.zoonk.me",
       "other.vercel.app",
@@ -320,9 +322,9 @@ describe("Custom domains", () => {
       "127.0.0.1",
       "a.localhost",
     ]) {
-      expect(customHostname(host)).toBeNull();
+      expect(customAddress(host)).toBeNull();
     }
 
-    expect(customHostname("LEARN.Elmpond.com.")).toBe("learn.elmpond.com");
+    expect(customAddress("LEARN.Elmpond.com.")?.hostname).toBe("learn.elmpond.com");
   });
 });

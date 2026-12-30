@@ -41,7 +41,7 @@ export const brandPaths = {
   "/brands": {
     get: {
       description:
-        "Brands with courses, products or jobs. A search also finds public pages without them. Subscribers come first, then other companies that run their pages, then the rest, each group by name.",
+        "Every brand with a public page. Subscribers come first, then other companies that run their pages, then the rest, each group by name.",
       operationId: "listBrands",
       requestParams: { query: brandListQuerySchema },
       responses: {
