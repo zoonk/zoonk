@@ -137,6 +137,7 @@ export const getPage = defineCapability({
   effect: "read",
   input: z.strictObject({}),
   name: "get_page",
+  open: true,
   output: z.object({
     pages: z.array(
       z.object({

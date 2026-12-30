@@ -55,6 +55,7 @@ export const listProducts = defineCapability({
   effect: "read",
   input: listInput,
   name: "list_products",
+  open: true,
   output: z.object({
     nextPage: nextPageSchema,
     products: z.array(

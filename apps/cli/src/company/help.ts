@@ -53,6 +53,7 @@ export const COMPANY_HELP = `Usage: zoonk <command>
 What your company has on Zoonk, and suggestions for it:
 
 ${BRAND_COMMANDS.map((command) => listCommand(command)).join("\n")}
+  brand upload <picture...>         Send pictures of your product, for a lesson
 
   zoonk brand <command> --help      What one command takes
 

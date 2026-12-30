@@ -8,6 +8,7 @@ import {
   withdrawChanges,
 } from "./changes";
 import { describeChanges } from "./describe-changes";
+import { addPicture, askForPicturesTool, attachPicture, createPictureUpload } from "./pictures";
 import {
   prepareMonthlyLimit,
   preparePageAddress,
@@ -56,8 +57,16 @@ export const BRAND_CAPABILITIES = [
   getChanges,
   undoChanges,
   withdrawChanges,
+  attachPicture,
+  askForPicturesTool,
   prepareMonthlyLimit,
   preparePayForApplicants,
   preparePageLanguage,
   preparePageAddress,
 ] as const;
+
+/**
+ * Two steps of the API that `zoonk brand upload` takes. No AI's app gets them as tools: the first
+ * answers with a way into our storage.
+ */
+export const UPLOAD_CAPABILITIES = [createPictureUpload, addPicture] as const;

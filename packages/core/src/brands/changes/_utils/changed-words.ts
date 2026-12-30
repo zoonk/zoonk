@@ -124,6 +124,14 @@ export function readChangeKind(
   return readScreenKind(items.filter((item) => item.kind === "screen"));
 }
 
+const FACT_KINDS = {
+  alt: "picture",
+  button: "screen",
+  drawing: "picture",
+  highlight: "highlight",
+  source: "source",
+} as const;
+
 /** Whether screens only joined or left, or what changed on one beside its words. */
 function readScreenKind(
   screens: readonly Extract<ReviewItem, { kind: "screen" }>[],
@@ -141,7 +149,7 @@ function readScreenKind(
   const [fact] = screens.flatMap(({ facts }) => facts);
 
   if (fact) {
-    return fact.part === "drawing" ? "picture" : fact.part;
+    return FACT_KINDS[fact.part];
   }
 
   return screens.some(({ hasUnseen }) => hasUnseen) ? "screen" : null;

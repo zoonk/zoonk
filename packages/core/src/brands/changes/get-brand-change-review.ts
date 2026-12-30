@@ -32,8 +32,7 @@ import { loadReviewNames } from "./_utils/review-names";
 import { digestReview } from "./decide-brand-changes";
 
 export type { NewMedia } from "./_utils/new-media";
-export type { ReviewItem, ReviewPart } from "./_utils/review-item";
-export type { ReviewPicture } from "./_utils/review-names";
+export type { ReviewItem, ReviewPart, ScreenPicture } from "./_utils/review-item";
 export type { ReviewLine } from "./_utils/screen-lines";
 
 export type ReviewedChange = {

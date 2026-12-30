@@ -145,6 +145,7 @@ export const COMPANY_CHANGES: Record<string, (world: CompanyWorld) => object> = 
   "Course archive": ({ courseId }) => ({ archive: true, id: courseId, model: "Course" }),
   "Course create": ({ product }) => ({
     create: {
+      audience: "team",
       chapters: [{ description: "Before you send it.", lessons: [lesson], title: "First invoice" }],
       description: "Everything about a first invoice.",
       language: "en",

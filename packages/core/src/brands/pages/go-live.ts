@@ -1,7 +1,6 @@
 import "server-only";
 import { db, matching, tables } from "@zoonk/db";
 import { revalidateCourseContent } from "../../cache/revalidate-course-content";
-import { COMPANY_WRITER } from "../../library/courses/whole-course";
 import { getBrandActor } from "../_utils/brand-actor";
 import { LISTED_COURSE } from "../academy/listed-course";
 import { isStillOwner, lockTeam } from "../team/lock-team";
@@ -82,19 +81,6 @@ export async function goLive({
     if (count === 0) {
       return { status: "changed" as const };
     }
-
-    // What the company wrote meanwhile joins zoonk.com's catalog with its page.
-    await tx
-      .update(tables.courses)
-      .set({ isPublished: true })
-      .where(
-        matching.courses({
-          archivedAt: { isNull: true },
-          model: COMPANY_WRITER,
-          organizationId,
-          visibility: "public",
-        }),
-      );
 
     return { status: "live" as const, tags: await moveAddress({ organizationId, slug, tx }) };
   });

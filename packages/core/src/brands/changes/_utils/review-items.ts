@@ -6,6 +6,7 @@ import { isCoverField } from "../../../content-fixes/handlers/lesson-cover-field
 import { createdItems } from "./created-items";
 import { createdPart } from "./created-parts";
 import { toFieldItem } from "./field-item";
+import { toScreenPicture } from "./product-screen";
 import { type ReviewItem, type ReviewPart } from "./review-item";
 import { type ReviewNames } from "./review-names";
 import { lessonScreenItems, questionItems, screenItem } from "./review-screens";
@@ -82,7 +83,11 @@ function pictureItem(
     hasUnseen: false,
     kind: "screen",
     lines: [],
-    picture: { after: isAttached ? picture : null, before: isAttached ? null : picture },
+    optionPictures: [],
+    picture: {
+      after: isAttached ? toScreenPicture(picture, null) : null,
+      before: isAttached ? null : toScreenPicture(picture, null),
+    },
     position: (names.screens.get(change.id)?.position ?? 0) + 1,
     was: null,
   };

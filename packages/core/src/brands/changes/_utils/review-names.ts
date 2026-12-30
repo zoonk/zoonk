@@ -1,17 +1,21 @@
 import "server-only";
 import { type ContentFixUnit, type Filter, db } from "@zoonk/db";
 import { collectJsonStrings, isJsonObject } from "@zoonk/utils/json";
+import { OWN_FILES_WEB_PATH, toOwnFileUrl } from "@zoonk/utils/user-blobs";
 import { isUuid } from "@zoonk/utils/uuid";
 import { type StoredChange } from "../../../content-fixes/contract";
 import { type BrandActor } from "../../_utils/brand-actor";
 import { contentSeenBy } from "../../_utils/team-only";
 import { readScreenTexts } from "./screen-lines";
 
+/** Read by the team, so its files are at an address only they can open. */
 export type ReviewPicture = {
   alt: string | null;
   /** The same picture moving. */
   clipUrl: string | null;
+  height: number | null;
   url: string;
+  width: number | null;
 };
 
 export type ReviewNames = {
@@ -65,6 +69,18 @@ async function loadPageNames({
   ];
 }
 
+function toUrl(url: string): string {
+  return toOwnFileUrl({ baseUrl: OWN_FILES_WEB_PATH, url });
+}
+
+function toTeamPicture(picture: ReviewPicture): ReviewPicture {
+  return {
+    ...picture,
+    clipUrl: picture.clipUrl && toUrl(picture.clipUrl),
+    url: toUrl(picture.url),
+  };
+}
+
 /** Pictures by id: the ones lessons show, and the company's own that no lesson shows yet. */
 async function loadPictures({
   ids,
@@ -82,14 +98,17 @@ async function loadPictures({
   const [sent, live] = await Promise.all([
     db.query.brandAttachments.findMany({ where: { id, organizationId } }),
     db.query.mediaAssets.findMany({
-      columns: { alt: true, clipUrl: true, id: true, url: true },
+      columns: { alt: true, clipUrl: true, height: true, id: true, url: true, width: true },
       where: { id },
     }),
   ]);
 
   return new Map([
-    ...sent.map((row) => [row.id, { alt: null, clipUrl: row.clipUrl, url: row.url }] as const),
-    ...live.map(({ id: pictureId, ...picture }) => [pictureId, picture] as const),
+    ...sent.map(
+      ({ clipUrl, height, id: pictureId, url, width }) =>
+        [pictureId, toTeamPicture({ alt: null, clipUrl, height, url, width })] as const,
+    ),
+    ...live.map(({ id: pictureId, ...picture }) => [pictureId, toTeamPicture(picture)] as const),
   ]);
 }
 
