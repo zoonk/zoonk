@@ -60,7 +60,11 @@ function WrittenExplanation({ step }: { step: StepOf<"explanation"> }) {
             {isOneLine && <QuestionTitle text={content.text} />}
             {!content.tip && !isOneLine && (
               <MarkedText
-                className={cn(LESSON_BODY_CLASS, !isPageLesson && highlighter)}
+                className={cn(
+                  LESSON_BODY_CLASS,
+                  // A phone's screenshot is narrower than a computer's column, so its line stands under it.
+                  isPageLesson ? "sm:text-center" : highlighter,
+                )}
                 marks={marks}
                 text={content.text}
               />

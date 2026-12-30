@@ -4,6 +4,8 @@ import { cn } from "@zoonk/ui/lib/utils";
 import { DataNote } from "../_components/data-note";
 import { useFormatVisualValue } from "./_utils/use-format-visual-value";
 
+const WHOLE_PERCENT = 100;
+
 /** One value for each thing compared, none under zero, which a row's name and its number say whole. */
 export function isPlainChart({ chart, series }: ChartVisual): boolean {
   return chart === "bar" && series.length === 1 && !series[0]?.values.some((value) => value < 0);
@@ -23,6 +25,8 @@ export function PlainBars({
   const format = useFormatVisualValue();
   const values = series[0]?.values ?? [];
   const largest = Math.max(0, ...values);
+  // The track behind a share is the whole it's a share of.
+  const whole = unit === "%" ? Math.max(WHOLE_PERCENT, largest) : largest;
 
   return (
     <div className={cn("flex w-full flex-col gap-3", className)} data-slot="plain-bars">
@@ -42,7 +46,7 @@ export function PlainBars({
               <Meter className="col-span-2 h-2.5">
                 <MeterFill
                   className={value === largest ? "bg-(--viz-accent)" : "bg-muted-foreground/45"}
-                  share={largest > 0 ? value / largest : 0}
+                  share={whole > 0 ? value / whole : 0}
                 />
               </Meter>
             </li>

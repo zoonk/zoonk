@@ -5,8 +5,11 @@ import { getLessonDescription, getStepWords } from "./lesson-words";
 
 const SCHEMA_CONTEXT = "https://schema.org";
 
-const getImage = (step: PlayableLibraryLesson["steps"][number]) =>
-  "image" in step ? step.image?.url : undefined;
+/** Only a picture at an address of its own, which a search engine can ask for. */
+function getImage(step: PlayableLibraryLesson["steps"][number]): string | undefined {
+  const url = "image" in step ? step.image?.url : undefined;
+  return url?.startsWith("https:") ? url : undefined;
+}
 
 /** The lesson as search engines read it: how to do one thing, step by step, or why it's worth it. */
 export function getLessonJsonLd({

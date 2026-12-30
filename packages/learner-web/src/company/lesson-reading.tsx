@@ -54,7 +54,7 @@ function Explanation({ step: { content, image } }: { step: StepOf<"explanation">
         </p>
       )}
       {compare && (
-        <dl>
+        <dl className="flex flex-col gap-3">
           {[...compare.others, compare.ours].map(({ goodFor, name, stopsAt }) => (
             <div key={name}>
               <dt className="font-medium">{name}</dt>

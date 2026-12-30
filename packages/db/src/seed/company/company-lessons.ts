@@ -16,7 +16,12 @@ const MAIN = "en";
 
 type Picture = ReturnType<typeof reminder>;
 
-type Screen = { alt?: Localized; content: LocalizedObject; kind?: "hook"; picture?: Picture };
+type Screen = {
+  alt?: Localized;
+  content: LocalizedObject;
+  kind?: "explanation" | "hook";
+  picture?: Picture;
+};
 
 type PageLesson = { screens: Screen[]; title: Localized };
 
