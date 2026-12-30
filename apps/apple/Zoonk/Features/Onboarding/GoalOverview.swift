@@ -61,7 +61,8 @@ struct GoalOverview: View {
 
   @Environment(LearnerSummaryStore.self) private var learner
 
-  private var isLessonReady: Bool { guide.lesson.state == .ready }
+  /// Nothing is written before it can be tried: it's ready, or a limit answers the try.
+  private var isLessonReady: Bool { guide.lesson.state == .ready || guide.lesson.hold != nil }
   /// Required questions left have no way around them: Continue asks them first.
   private var asks: Bool { guide.asksAnything || guide.requiredLeft }
 

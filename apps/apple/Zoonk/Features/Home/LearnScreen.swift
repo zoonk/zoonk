@@ -340,8 +340,9 @@ private struct LearnPreparing: View {
   }
 }
 
-/// Main's `LearnPreparing`: lesson 1's strip with "Play a lesson now" while it's written, or lesson 1
-/// ready with "Start lesson 1". Nothing opens by itself.
+/// Main's `HomePreparing`: lesson 1 as the cover, with its strip and "Play a lesson now" under it
+/// while it's written, "Start" once it's ready, or a limit's way on while one holds it. Nothing opens
+/// by itself.
 private struct LearnSetupWait: View {
   let view: GoalOnboarding
   let run: FollowedRun
@@ -352,37 +353,49 @@ private struct LearnSetupWait: View {
   @State private var arrivedAt: Date?
 
   var body: some View {
-    let wait = SetupWait(firstLesson: firstLesson, plan: .none, stop: run.failure)
+    let limit = view.lessonLimit()
+    let wait = SetupWait(
+      firstLesson: firstLesson, plan: .none, stop: run.failure, limit: limit)
     let ready: GenerationWait.FirstLesson? =
       if case .lessonReady(let lesson) = wait { lesson } else { nil }
+    let waits = ready == nil && limit == nil
+    let cover = cover(ready ?? firstLesson, limit: limit)
 
     ZoonkList {
       Section {
-        VStack(alignment: .leading, spacing: 6) {
-          PageHeader(LearnTitle.learn)
-          AllStagesLink()
+        VStack(alignment: .leading, spacing: 0) {
+          LearnHeading {
+            if cover == nil {
+              Spacer(minLength: 0)
+            } else {
+              Text(OnboardingCopy.lessonOne)
+                .typeStyle(.snugReading.weight(.semibold))
+                .accessibilityAddTraits(.isHeader)
+            }
+          }
+
+          if let cover {
+            NextCover(cover: cover) {
+              if let ready {
+                Button {
+                  start(ready)
+                } label: {
+                  Text("Start", tableName: "Session")
+                }
+                // main-action-in-page -- The next lesson starts from under its picture.
+                .buttonStyle(.mainAction).keyboardShortcut(.defaultAction)
+              } else if let limit {
+                LimitLogIn(limit: limit)
+                LimitWayOn(limit: limit)
+                  // main-action-in-page -- The next lesson's way on sits under its picture.
+                  .buttonStyle(.mainAction).keyboardShortcut(.defaultAction)
+              }
+            }
+          }
         }
       }.listRowSeparator(.hidden)
 
-      if let ready {
-        Section {
-          let first = view.firstLesson?.value1
-          let saved = first?.id == ready.id ? first : nil
-          NextCover(
-            cover: StudyCover(
-              art: saved?.picture.map { .icon($0.url) } ?? .lesson(nil),
-              title: ready.title, line: saved?.line ?? "")
-          ) {
-            Button {
-              start(ready)
-            } label: {
-              Text("Start", tableName: "Session")
-            }
-            // main-action-in-page -- The next lesson starts from under its picture.
-            .buttonStyle(.mainAction).keyboardShortcut(.defaultAction)
-          }
-        }.listRowSeparator(.hidden)
-      } else {
+      if waits {
         Section {
           SetupStrip(wait: wait, goalKind: view.goal.kind, run: run, startLesson: start)
         }
@@ -390,7 +403,7 @@ private struct LearnSetupWait: View {
       }
     }
     .bottomBar {
-      if ready == nil {
+      if waits {
         PlayLessonNowButton(goalID: view.goal.id)
       }
     }
@@ -401,6 +414,20 @@ private struct LearnSetupWait: View {
       guard isReady, openedReady == false else { return }
       arrivedAt = .now
       announcePolitely(String(localized: .lessonOneReady))
+    }
+  }
+
+  /// Nil while nobody knows which lesson it is, unless a limit holds it anyway.
+  private func cover(_ lesson: GenerationWait.FirstLesson?, limit: HelpLimit?) -> StudyCover? {
+    let read = view.firstLesson?.value1
+    let saved = read?.id == lesson?.id ? read : nil
+    let unnamed = limit == nil ? nil : String(localized: OnboardingCopy.lessonOne)
+
+    return (lesson?.title ?? unnamed).map { title in
+      StudyCover(
+        art: saved?.picture.map { .icon($0.url, held: limit != nil) }
+          ?? .lesson(nil, held: limit != nil),
+        title: title, line: limit?.heldLessonLine ?? saved?.line ?? "")
     }
   }
 
