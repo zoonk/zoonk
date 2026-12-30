@@ -301,6 +301,7 @@
     "ProfileQuestionView.status",
     "QuestionEntry.kind",
     "SkillTestQuestion.format",
+    "SkillTestQuestion.screen.level",
     "SkillTestQuestion.unit.position",
     "StudyBlock.capsules.format",
     "StudyBlockDetail.questions.format",
