@@ -74,7 +74,7 @@ interface PushAddress {
     /** The phone's name, as the learner knows it. */
     val label: String
 
-    /** Sets up push here and returns FCM's token now; null when it can't (no Firebase configuration, offline). */
+    /** Sets up push here and returns FCM's token now; null when it can't (no Firebase configuration, offline, notifications off). */
     suspend fun register(): String?
 
     /** The server took [token] for this installation. */
@@ -137,7 +137,12 @@ class StudyReminderStore(
             settings.withLock {
                 learner?.let(::request)?.let { request ->
                     if (pushOn == false) request.remove()
-                    if (time != null) request.value.first()?.let { request.save(it.copy(time = time)) }
+                    if (time != null) {
+                        request.value.first()?.let {
+                            request.save(it.copy(time = time))
+                            cache.scope.launch { finishPush() }
+                        }
+                    }
                 }
                 patch(learner, time = time, emailOn = emailOn, pushOn = pushOn)
             }
@@ -173,30 +178,23 @@ class StudyReminderStore(
         finishing.withLock {
             if (asked() == null) return@withLock
             val token = push.register() ?: return@withLock
-            while (true) {
-                val learner = sessions.current ?: break
-                val request = request(learner)
-                val asked = request.value.first() ?: break
-                if (!send(learner, request, asked, token) && sessions.current == learner) break
-            }
+            val learner = sessions.current ?: return@withLock
+            val request = request(learner)
+            request.value.first()?.let { send(learner, request, it, token) }
         }
 
-    /** False when it has to wait for another try. */
     private suspend fun send(
         learner: AuthenticatedSession,
         request: DraftHandle<PushRequest>,
         asked: PushRequest,
         token: String,
-    ): Boolean {
-        if (save(learner, shows = null) { session -> api.selectPhone(session, phone(token)) } !is MutationResult.Done) return false
+    ) {
+        if (save(learner, shows = null) { session -> api.selectPhone(session, phone(token)) } !is MutationResult.Done) return
         push.save(token)
-        return settings.withLock {
-            val isWanted = request.value.first() == asked
-            if (isWanted && asked.turnsOn && patch(learner, time = asked.time, pushOn = true, shows = null) !is MutationResult.Done) {
-                return@withLock false
-            }
-            if (isWanted) request.remove()
-            true
+        settings.withLock {
+            if (request.value.first() != asked) return
+            if (asked.turnsOn && patch(learner, time = asked.time, pushOn = true, shows = null) !is MutationResult.Done) return
+            request.remove()
         }
     }
 

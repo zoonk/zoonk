@@ -111,15 +111,16 @@ class RemindersViewModel(
         askedBy = reminders.learner
     }
 
-    /** Push goes back on for the device the row names; with none chosen yet, this one is set up first. */
-    fun turnOnPush(setUp: Boolean) {
+    fun turnOnPushHere() {
         blocked = false
-        if (setUp) {
-            viewModelScope.launch { reminders.turnOnPush(learner = askedBy) }
-        } else {
-            push = true
-            save({ push = null }) { reminders.update(pushOn = true, learner = askedBy) }
-        }
+        push = null
+        viewModelScope.launch { reminders.turnOnPush(learner = askedBy) }
+    }
+
+    fun turnOnPushOnTheOtherPhone() {
+        blocked = false
+        push = true
+        save({ push = null }) { reminders.update(pushOn = true, learner = askedBy) }
     }
 
     fun turnOffPush() {
@@ -334,7 +335,7 @@ internal fun PushRows(
     val context = LocalContext.current
     val canShow = rememberCanShowReminders()
     val phone = reminder.push.phone
-    val turnOn = rememberReminderPermission { allowed -> if (allowed) viewModel.turnOnPush(setUp = phone == null) else viewModel.blocked() }
+    val turnOn = rememberReminderPermission { allowed -> if (allowed) viewModel.turnOnPushHere() else viewModel.blocked() }
     val move = rememberReminderPermission { allowed -> if (allowed) viewModel.useThisPhone() else viewModel.blocked() }
     val on = viewModel.push ?: reminder.push.on
 
@@ -346,7 +347,7 @@ internal fun PushRows(
             viewModel.asked()
             when {
                 !it -> viewModel.turnOffPush()
-                phone != null && !thisPhone -> viewModel.turnOnPush(setUp = false)
+                phone != null && !thisPhone -> viewModel.turnOnPushOnTheOtherPhone()
                 else -> turnOn()
             }
         },

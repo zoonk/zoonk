@@ -22,7 +22,7 @@ final class StudyRemindersStore {
   @ObservationIgnored private let requests: PushRequests
   @ObservationIgnored private let saves: QueuedSaves<StudyReminder>
   @ObservationIgnored private let newsletterSaves: QueuedSaves<Bool>
-  @ObservationIgnored private var finishing: Task<Void, Never>?
+  @ObservationIgnored private(set) var finishing: Task<Void, Never>?
 
   init(
     api: any StudyRemindersAPIClient, cache: AppCache, push: any PushAccess,
@@ -210,7 +210,8 @@ final class StudyRemindersStore {
   /// The token can take minutes, so what to send is read after it, and again after each write: by
   /// then the learner may have signed up, signed out, or turned push off.
   private func sendRequests() async {
-    guard let token = await push.deviceToken() else {
+    // A phone that can't show reminders never takes them from one that can.
+    guard let token = await push.deviceToken(), await push.isAuthorized() else {
       return
     }
 

@@ -127,20 +127,6 @@ class StudyReminderStoreTest {
     private val remindMe = listOf("select fid-1 Pixel 9 android pt", "update pushOn=true emailOn=null time=20:30 pt")
 
     @Test
-    fun `remind me selects this phone, then turns push on at the chosen time`() =
-        runTest {
-            val push = FakePush()
-            val store = store(push)
-
-            store.turnOnPush("20:30")
-            advanceUntilIdle()
-
-            assertEquals(remindMe, api.calls)
-            assertEquals(reminder(phone = "fid-1", pushOn = true, time = "20:30"), store.reminder.state.value.value)
-            assertEquals("fid-1", push.token)
-        }
-
-    @Test
     fun `a reminder asked for without a token shows at once and turns on when the app opens again`() =
         runTest {
             val offline = FakePush(registers = null)
@@ -154,9 +140,14 @@ class StudyReminderStoreTest {
             val shown = closed.reminder.state.value.value!!
             assertTrue(shown.push.on && shown.time == "20:30" && closed.isThisPhone(shown))
 
-            store(FakePush()).finishPush()
+            val push = FakePush()
+            val reopened = store(push)
+            reopened.reminder.load()
+            reopened.finishPush()
 
             assertEquals(remindMe, api.calls)
+            assertEquals(reminder(phone = "fid-1", pushOn = true, time = "20:30"), reopened.reminder.state.value.value)
+            assertEquals("fid-1", push.token)
         }
 
     @Test
@@ -176,40 +167,30 @@ class StudyReminderStoreTest {
         }
 
     @Test
-    fun `a guest who signs up before the token arrives keeps the reminder`() =
-        runTest {
-            val push = FakePush().apply { registering = CompletableDeferred() }
-            val store = store(push)
-            store.turnOnPush("20:30")
-            runCurrent()
-
-            drafts.follow {
-                sessions.session = bia
-                DraftsChange(next = bia.accountId, moveFrom = ana.accountId)
-            }
-            push.registering?.complete(Unit)
-            advanceUntilIdle()
-
-            assertEquals(remindMe, api.calls)
-        }
+    fun `a guest who signs up before the token arrives keeps the reminder`() = askThenSwitch(moveFrom = ana.accountId, sent = remindMe)
 
     @Test
-    fun `push setup writes nothing for a learner who wasn't the one who asked`() =
-        runTest {
-            val push = FakePush().apply { registering = CompletableDeferred() }
-            val store = store(push)
-            store.turnOnPush("20:30")
-            runCurrent()
+    fun `push setup writes nothing for a learner who wasn't the one who asked`() = askThenSwitch(moveFrom = null, sent = emptyList())
 
-            drafts.follow {
-                sessions.session = bia
-                DraftsChange(next = bia.accountId)
-            }
-            push.registering?.complete(Unit)
-            advanceUntilIdle()
+    /** Ana asks, and Bia is signed in by the time the token arrives. */
+    private fun askThenSwitch(
+        moveFrom: String?,
+        sent: List<String>,
+    ) = runTest {
+        val push = FakePush().apply { registering = CompletableDeferred() }
+        val store = store(push)
+        store.turnOnPush("20:30")
+        runCurrent()
 
-            assertEquals(emptyList<String>(), api.calls)
+        drafts.follow {
+            sessions.session = bia
+            DraftsChange(next = bia.accountId, moveFrom = moveFrom)
         }
+        push.registering?.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(sent, api.calls)
+    }
 
     @Test
     fun `a new token takes over only when the old one was the learner's phone`() =

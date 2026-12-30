@@ -34,31 +34,38 @@ final class StudyRemindersTests: XCTestCase {
       api: api, cache: AppCache(session: context.session), push: PushStub(token: "phone"),
       defaults: context.defaults)
     reopened.finishPush()
+    await reopened.finishing?.value
 
-    try await waitForWrites(["select a phone", "update a 20:30 push true"], on: api)
+    let writes = await api.writes
+    XCTAssertEqual(writes, ["select a phone", "update a 20:30 push true"])
     registration.open()
   }
 
   func testAReminderThatDidntSaveIsSentAgain() async throws {
     let api = RemindersAPIStub(failedUpdates: 1)
     let store = try await makeStore(api: api, push: PushStub(token: "phone"))
-    let attempt = ["select a phone", "update a 20:30 push true"]
     _ = await store.turnOnPush(at: "20:30")
-    try await waitForWrites(attempt, on: api)
+    await store.finishing?.value
 
-    // What coming back to the app does, once the first try has ended.
-    try await waitForWrites(attempt + attempt, on: api) { store.finishPush() }
+    store.finishPush()
+    await store.finishing?.value
+
+    let writes = await api.writes
+    let attempt = ["select a phone", "update a 20:30 push true"]
+    XCTAssertEqual(writes, attempt + attempt)
   }
 
   func testAGuestWhoSignsUpBeforeTheTokenArrivesKeepsTheReminder() async throws {
     let api = RemindersAPIStub()
-    let (context, registration) = try await waitForToken(askedBy: "guest", api: api)
+    let (store, context, registration) = try await waitForToken(askedBy: "guest", api: api)
 
     let failure = await context.session.signInWithEmailCode(email: "b@zoonk.test", code: "123456")
     XCTAssertNil(failure)
     registration.open()
+    await store.finishing?.value
 
-    try await waitForWrites(["select b phone", "update b 20:30 push true"], on: api)
+    let writes = await api.writes
+    XCTAssertEqual(writes, ["select b phone", "update b 20:30 push true"])
   }
 
   func testSettingsTurnsPushOnForThisPhoneOnlyWithPermission() async throws {
@@ -80,13 +87,13 @@ final class StudyRemindersTests: XCTestCase {
 
   func testRegistrationStartedByACannotEnablePushForB() async throws {
     let api = RemindersAPIStub()
-    let (context, registration) = try await waitForToken(askedBy: "a", api: api)
+    let (store, context, registration) = try await waitForToken(askedBy: "a", api: api)
 
     try context.credentials.save("b")
     await context.session.reconcileSynchronizedCredential()
     XCTAssertEqual(context.session.authenticatedSession?.bearerToken, "b")
     registration.open()
-    try await settle()
+    await store.finishing?.value
 
     let writes = await api.writes
     XCTAssertEqual(writes, [], "A's pending setup must not select a phone or enable push for B")
@@ -123,7 +130,7 @@ final class StudyRemindersTests: XCTestCase {
     await context.session.reconcileSynchronizedCredential()
     XCTAssertEqual(context.session.authenticatedSession?.bearerToken, "b")
     selection.open()
-    try await settle()
+    await store.finishing?.value
 
     let writes = await api.writes
     XCTAssertEqual(
@@ -143,7 +150,7 @@ final class StudyRemindersTests: XCTestCase {
 
     await store.change(StudyReminderChange(pushOn: false))
     selection.open()
-    try await settle()
+    await store.finishing?.value
 
     let writes = await api.writes
     XCTAssertEqual(
@@ -159,7 +166,7 @@ final class StudyRemindersTests: XCTestCase {
       api: api, cache: AppCache(session: context.session), push: PushStub(token: "new-token"),
       defaults: context.defaults)
     _ = await store.useThisPhone()
-    try await waitForWrites(["select b new-token"], on: api)
+    await store.finishing?.value
 
     try context.credentials.save("a")
     await context.session.reconcileSynchronizedCredential()
@@ -208,7 +215,7 @@ final class StudyRemindersTests: XCTestCase {
 
   /// "Remind me" was pressed and the system hasn't given its token yet.
   private func waitForToken(askedBy learner: String, api: RemindersAPIStub) async throws -> (
-    context: Context, registration: TestGate
+    store: StudyRemindersStore, context: Context, registration: TestGate
   ) {
     let context = try await context(token: learner)
     let registration = TestGate()
@@ -217,21 +224,7 @@ final class StudyRemindersTests: XCTestCase {
       push: PushStub(token: "phone", registration: registration), defaults: context.defaults)
     _ = await store.turnOnPush(at: "20:30")
     try await registration.waitUntilHeld()
-    return (context, registration)
-  }
-
-  private func waitForWrites(
-    _ expected: [String], on api: RemindersAPIStub, asking: @escaping () -> Void = {}
-  ) async throws {
-    try await waitForTestCondition("The server never got \(expected)") {
-      asking()
-      return await api.writes == expected
-    }
-  }
-
-  /// Long enough for a write that must not go out to have gone out.
-  private func settle() async throws {
-    try await Task.sleep(for: .milliseconds(200))
+    return (store, context, registration)
   }
 
   private func makeStore(api: RemindersAPIStub, push: PushStub) async throws
