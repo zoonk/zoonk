@@ -8,7 +8,7 @@ export type ScreenOnDrawing = { book: DrawingBook; content: object };
 /** A shape no element of the program owns has a number for a name, which another program counts anew. */
 const UNNAMED = "~";
 
-function createLooks({ colors, height, pictures, places, shapes }: DrawingBook) {
+function createLooks({ colors, pictures, places, shapes }: DrawingBook) {
   const inkOf = (index: number | undefined) => (index === undefined ? null : colors[index]);
 
   const paint = (shape: DrawingShape) => ({
@@ -27,12 +27,20 @@ function createLooks({ colors, height, pictures, places, shapes }: DrawingBook) 
       return shape ? [paint(shape)] : [];
     });
 
+  /** Where a finger finds it, before the film and where the film leaves it. */
+  const spotsOf = (id: string, at: number) =>
+    [places[at]?.picture ?? 0, places[at]?.film.at(-1)?.picture ?? 0].map(
+      (index) => pictures[index]?.spots.find((spot) => spot.id === id) ?? null,
+    );
+
   const movesAt = (at: number, moves: JsonValue | undefined) =>
     (places[at]?.moves ?? [])
       .filter(({ id }) => !Array.isArray(moves) || moves.includes(id))
       .map((move) => ({
+        id: move.id,
         kind: move.kind,
         label: move.label,
+        spots: spotsOf(move.id, at),
         stops: move.kind === "tap" ? [{ label: "", to: move.to }] : move.stops,
       }));
 
@@ -54,7 +62,6 @@ function createLooks({ colors, height, pictures, places, shapes }: DrawingBook) 
       return JSON.stringify(
         place && {
           film: place.film.map((frame) => ({ ...frame, picture: pictureOf(frame.picture) })),
-          height,
           label: place.label,
           picture: pictureOf(place.picture),
         },
@@ -62,10 +69,6 @@ function createLooks({ colors, height, pictures, places, shapes }: DrawingBook) 
     },
     movesAt,
     reach,
-    spotsAt: (at: number, moves: JsonValue | undefined) =>
-      (pictures[places[at]?.picture ?? -1]?.spots ?? []).filter(
-        ({ id }) => !Array.isArray(moves) || moves.includes(id),
-      ),
     wordOf: (id: JsonValue): string => {
       const shape = shapes.find((one) => one.id === id);
       return shape?.kind === "text" ? shape.text : "";
@@ -110,15 +113,10 @@ function wayOf(drawn: JsonValue | undefined, looks: Looks): JsonValue {
         .map((place) =>
           JSON.stringify([
             looks.lookOf(place),
-            looks.spotsAt(place, drawn.moves),
             looks
               .movesAt(place, drawn.moves)
-              .map(({ kind, label, stops }) =>
-                JSON.stringify([
-                  kind,
-                  label,
-                  stops.map((stop) => [stop.label, looks.lookOf(stop.to)]),
-                ]),
+              .map(({ stops, ...move }) =>
+                JSON.stringify([move, stops.map((stop) => [stop.label, looks.lookOf(stop.to)])]),
               )
               .toSorted(),
           ]),
@@ -129,7 +127,15 @@ function wayOf(drawn: JsonValue | undefined, looks: Looks): JsonValue {
 
 function readScreen({ book, content }: ScreenOnDrawing): JsonValue | null {
   const looks = createLooks(book);
-  return isJsonObject(content) ? [unfold(content, looks), wayOf(content.drawn, looks)] : null;
+
+  if (!isJsonObject(content)) {
+    return null;
+  }
+
+  const { drawn } = content;
+  // A small copy on the map or the board is as high as its part, whatever the drawing's height.
+  const height = isJsonObject(drawn) && "drawing" in drawn ? book.height : null;
+  return [unfold(content, looks), wayOf(drawn, looks), height];
 }
 
 /** Whether a learner would read and see the same on both, though one's drawing was made again. */
