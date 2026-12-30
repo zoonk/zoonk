@@ -46,13 +46,6 @@ struct StageRoad: View {
     return place == road.current ? nil : place
   }
 
-  private var opensEarlier: Bool {
-    guard let selection, let open = road.marks.firstIndex(where: { $0.id == selection }),
-      let current = road.marks.firstIndex(where: { $0.id == road.current })
-    else { return false }
-    return open < current
-  }
-
   struct Arrival {
     let from: Int
     let progress: Double
@@ -127,16 +120,25 @@ struct StageRoad: View {
           .position(x: x, y: axis - layout.above)
 
           if let percent = road.percent {
-            // Level with the buddy's face: ahead of it, or behind where the page's edge can be near, at
-            // the flag and while an earlier stage is open.
-            let isBehind = road.current == .flag || opensEarlier
+            // The buddy says it, ahead or, where the page's edge is near, behind. The small corner is
+            // toward who says it.
+            let isBehind = layout.width - x < 116
             Text(verbatim: percent)
-              .typeStyle(.snugReading.weight(.semibold).monospacedDigit())
+              .typeStyle(.verdictWord.weight(.semibold).monospacedDigit())
               .foregroundStyle(Color.successText)
               .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+              .padding(.horizontal, 10)
+              .padding(.vertical, 5)
+              .background(
+                Color.success.opacity(0.15),
+                in: UnevenRoundedRectangle(
+                  topLeadingRadius: Radius.xl, bottomLeadingRadius: isBehind ? Radius.xl : 4,
+                  bottomTrailingRadius: isBehind ? 4 : Radius.xl, topTrailingRadius: Radius.xl,
+                  style: .continuous)
+              )
               .fixedSize()
               .frame(width: 0, alignment: isBehind ? .trailing : .leading)
-              .position(x: x + (isBehind ? -30 : 30), y: axis - layout.above - 48)
+              .position(x: x + (isBehind ? -32 : 32), y: axis - layout.above - 49)
           }
         }
       }

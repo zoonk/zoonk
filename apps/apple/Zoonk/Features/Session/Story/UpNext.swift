@@ -309,7 +309,7 @@ struct UpNextCover: View {
 
   var body: some View {
     Stage(title: cover.title) {
-      cover.art.tile(height: 176, rounded: true, side: 128)
+      cover.art.tile(height: 176)
         .frame(maxWidth: 256)
     } readouts: {
       Text(verbatim: cover.line)

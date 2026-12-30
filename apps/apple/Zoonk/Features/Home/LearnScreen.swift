@@ -378,18 +378,20 @@ private struct LearnSetupWait: View {
         Section {
           let first = view.firstLesson?.value1
           let saved = first?.id == ready.id ? first : nil
-          NextCover(
-            cover: StudyCover(
-              art: saved?.picture.map { .icon($0.url) } ?? .lesson(nil),
-              title: ready.title, line: saved?.line ?? "")
-          ) {
-            Button {
-              start(ready)
-            } label: {
-              Text("Start", tableName: "Session")
+          CoverShelf {
+            NextCover(
+              cover: StudyCover(
+                art: saved?.picture.map { .icon($0.url) } ?? .lesson(nil),
+                title: ready.title, line: saved?.line ?? "")
+            ) {
+              Button {
+                start(ready)
+              } label: {
+                Text("Start", tableName: "Session")
+              }
+              // main-action-in-page -- The next lesson starts from under its picture.
+              .buttonStyle(.mainAction).keyboardShortcut(.defaultAction)
             }
-            // main-action-in-page -- The next lesson starts from under its picture.
-            .buttonStyle(.mainAction).keyboardShortcut(.defaultAction)
           }
         }.listRowSeparator(.hidden)
       } else {

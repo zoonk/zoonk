@@ -87,6 +87,20 @@ struct LearnStageView<Cover: View>: View {
 
   private var road: Components.Schemas.Road? { picked?.road ?? view.road }
   private var stage: LearnStage? { pick == nil ? view.stage : picked?.stage }
+  /// What the shelf's lessons stand for: the stage's, or a finished goal's fights still to win.
+  private var stops: [GoalStop] {
+    let isCovered = pick == nil && [.stop, .finished].contains(view.shownCover)
+    let stops = stage?.stops ?? (pick == nil ? view.shownFinish?.fights : nil) ?? []
+    return stops.filter { !isCovered || $0.key != view.coverStop?.key }
+  }
+  private var lessons: [StageLessons.Lesson] {
+    if let stage { return stage.lessons(stops) }
+    return stops.map {
+      .init(
+        id: $0.key, title: $0.displayTitle, art: $0.coverArt, done: false,
+        detail: $0.stage.map(PathStage.name))
+    }
+  }
   private var days: String? {
     guard let countdown = view.countdown, (2...30).contains(countdown.daysLeft) else { return nil }
     return String(
@@ -151,23 +165,11 @@ struct LearnStageView<Cover: View>: View {
         case .failed: GoalLoadFailure { await pick.refresh() }
         case .loaded, .empty: EmptyView()
         }
-      } else {
-        cover()
-      }
-      if let stage {
-        let rows = stage.stops.filter {
-          pick != nil || $0.key != view.coverStop?.key || view.shownCover != .stop
-        }
-        let lessons = stage.lessons(rows)
         if !lessons.isEmpty {
-          StageLessons(lessons: lessons, busy: busy) { lesson in
-            if let stop = rows.first(where: { $0.key == lesson.id }) {
-              open(stop)
-            } else {
-              replay(StopPlace(goalID: view.goal.id, stopKey: lesson.id))
-            }
-          }.padding(.top, pick == nil ? 16 : 0)
+          CoverShelf(lessons: lessons, busy: busy, open: start) { EmptyView() }
         }
+      } else {
+        CoverShelf(lessons: lessons, busy: busy, open: start) { cover() }
       }
       if pick != nil {
         Button {
@@ -195,6 +197,14 @@ struct LearnStageView<Cover: View>: View {
       }
     }
     .fixedSize(horizontal: false, vertical: true)
+  }
+
+  private func start(_ lesson: StageLessons.Lesson) {
+    if let stop = stops.first(where: { $0.key == lesson.id }) {
+      open(stop)
+    } else {
+      replay(StopPlace(goalID: view.goal.id, stopKey: lesson.id))
+    }
   }
 
   private func name(_ stage: LearnStage) -> some View {

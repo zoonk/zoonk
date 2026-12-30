@@ -54,26 +54,149 @@ struct StudyCover {
       }
     }
 
-    @MainActor func tile(
-      height: CGFloat, rounded: Bool, progress: Double? = nil, side: CGFloat = 112
-    )
-      -> some View
-    {
+    /// A lesson's picture is a sticker, put down by hand on its cover.
+    @MainActor @ViewBuilder fileprivate func onCover(side: CGFloat) -> some View {
+      switch self {
+      case .icon, .lesson(.some, _): mark(side: side).rotationEffect(.degrees(6))
+      case .lesson(nil, false): LessonPlaceholder(side: side, tint: .success)
+      default: mark(side: side)
+      }
+    }
+
+    @MainActor func tile(height: CGFloat) -> some View {
       tint
         .frame(height: height)
-        .overlay { mark(side: min(side, height * 0.82)) }
+        .overlay { mark(side: min(128, height * 0.82)) }
+        .clipShape(.rect(cornerRadius: Radius.xl, style: .continuous))
+    }
+
+    /// Behind a cover's words, or over them on a phone, with how far the lesson got along its edge.
+    @MainActor fileprivate func face(
+      side: CGFloat, width: CGFloat? = nil, progress: Double?
+    ) -> some View {
+      tint
+        .overlay(alignment: .trailing) {
+          onCover(side: side).frame(maxWidth: width ?? .infinity)
+        }
         .overlay(alignment: .bottom) {
           if let progress {
             Meter(value: progress, height: 4)
           }
         }
-        .clipShape(.rect(cornerRadius: rounded ? Radius.xl : 0, style: .continuous))
     }
   }
 
   let art: Art
   let title: String
   let line: String
+}
+
+extension EnvironmentValues {
+  /// A cover is one card where its shelf has room.
+  @Entry fileprivate var isCoverCard = false
+}
+
+/// What's next with the rest of its stage. On a phone the lessons are rows under the cover; where
+/// there's room each is a card, beside the cover when they all fit there and in a row under it when
+/// they don't.
+struct CoverShelf<Cover: View>: View {
+  var lessons: [StageLessons.Lesson] = []
+  var busy: String?
+  var open: (StageLessons.Lesson) -> Void = { _ in }
+  @ViewBuilder let cover: () -> Cover
+
+  @Environment(\.stacksContent) private var stacks
+  private var hasCover: Bool { Cover.self != EmptyView.self }
+
+  var body: some View {
+    ViewThatFits(in: .horizontal) {
+      if !stacks {
+        ShelfLayout(hasCover: hasCover) {
+          if hasCover {
+            VStack(spacing: 0) { cover() }.environment(\.isCoverCard, true)
+          }
+          LessonCards(lessons: lessons, busy: busy, open: open)
+        }
+        // A row pads what follows it by itself; a card doesn't.
+        .padding(.bottom, 12)
+        .frame(minWidth: 512, idealWidth: 512, maxWidth: .infinity)
+      }
+
+      VStack(spacing: 16) {
+        cover()
+        if !lessons.isEmpty {
+          StageLessons(lessons: lessons, busy: busy, open: open)
+        }
+      }
+    }
+  }
+}
+
+/// The cover first, then the lessons. Past the least each needs, the cover grows as two of them do.
+private struct ShelfLayout: Layout {
+  private typealias Row = (items: [(view: LayoutSubview, width: CGFloat)], height: CGFloat)
+
+  let hasCover: Bool
+
+  private static let gap: CGFloat = 16
+  private static let cover: CGFloat = 480
+  private static let beside: CGFloat = 168
+  /// Four still make one row on the narrowest shelf.
+  private static let under: CGFloat = 116
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    let width = proposal.width ?? 0
+    let rows = rows(in: width, subviews)
+    let gaps = Self.gap * CGFloat(max(0, rows.count - 1))
+    return CGSize(width: width, height: rows.reduce(gaps) { $0 + $1.height })
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    var y = bounds.minY
+    for row in rows(in: bounds.width, subviews) {
+      var x = bounds.minX
+      for item in row.items {
+        item.view.place(
+          at: CGPoint(x: x, y: y),
+          proposal: ProposedViewSize(width: item.width, height: row.height))
+        x += item.width + Self.gap
+      }
+      y += row.height + Self.gap
+    }
+  }
+
+  private func rows(in width: CGFloat, _ subviews: Subviews) -> [Row] {
+    let cards = Array(subviews.dropFirst(hasCover ? 1 : 0))
+    let count = CGFloat(cards.count)
+    guard hasCover, let cover = subviews.first else { return grid(cards, in: width) }
+
+    let spare = width - Self.cover - count * (Self.beside + Self.gap)
+    guard !cards.isEmpty, spare >= 0 else {
+      return [row([(cover, width)])] + grid(cards, in: width)
+    }
+
+    let share = spare / (count + 2)
+    return [row([(cover, Self.cover + share * 2)] + cards.map { ($0, Self.beside + share) })]
+  }
+
+  private func grid(_ cards: [LayoutSubview], in width: CGFloat) -> [Row] {
+    guard !cards.isEmpty else { return [] }
+    let fit = Int((width + Self.gap) / (Self.under + Self.gap))
+    let columns = max(1, min(cards.count, fit))
+    let part = (width - Self.gap * CGFloat(columns - 1)) / CGFloat(columns)
+    return stride(from: 0, to: cards.count, by: columns).map { start in
+      row(cards[start..<min(start + columns, cards.count)].map { ($0, part) })
+    }
+  }
+
+  private func row(_ items: [(view: LayoutSubview, width: CGFloat)]) -> Row {
+    let heights = items.map {
+      $0.view.sizeThatFits(ProposedViewSize(width: $0.width, height: nil)).height
+    }
+    return (items, heights.max() ?? 0)
+  }
 }
 
 struct NextCover<Actions: View>: View {
@@ -84,24 +207,25 @@ struct NextCover<Actions: View>: View {
   @ViewBuilder let actions: () -> Actions
 
   @Environment(\.windowHeight) private var windowHeight
-  @Environment(\.stacksContent) private var stacks
+  @Environment(\.isCoverCard) private var isCard
   @Environment(\.listRowGutter) private var gutter
   @Environment(\.dynamicTypeSize) private var size
 
-  var body: some View {
-    ViewThatFits(in: .horizontal) {
-      if !stacks {
-        HStack(spacing: 28) {
-          cover.art.tile(height: 208, rounded: true, progress: progress)
-            .frame(minWidth: 272, idealWidth: 272, maxWidth: .infinity)
-          // The words keep the width they read well in, and the picture takes the rest.
-          words(wide: true)
-            .frame(minWidth: 276, idealWidth: 276, maxWidth: 384, minHeight: 208)
-        }
-      }
+  /// The picture's part of the card.
+  private static var artWidth: CGFloat { 208 }
 
+  var body: some View {
+    if isCard {
+      // The words stand on the card's lower edge, so the action keeps its place whatever the name's length.
+      words(wide: true)
+        .padding(EdgeInsets(top: 32, leading: 32, bottom: 32, trailing: Self.artWidth))
+        .frame(maxWidth: .infinity, minHeight: 224, maxHeight: .infinity, alignment: .bottomLeading)
+        .background { cover.art.face(side: 160, width: Self.artWidth, progress: progress) }
+        .clipShape(.rect(cornerRadius: Radius.xl, style: .continuous))
+    } else {
       VStack(spacing: 16) {
-        cover.art.tile(height: height, rounded: false, progress: progress)
+        cover.art.face(side: min(112, height * 0.82), progress: progress)
+          .frame(height: height)
           .padding(.horizontal, -gutter)
         words(wide: false)
       }
@@ -114,7 +238,7 @@ struct NextCover<Actions: View>: View {
   }
 
   private func words(wide: Bool) -> some View {
-    let title: TypeStyle = wide ? .section : .stepHeading
+    let title: TypeStyle = wide ? .coverTitle : .stepHeading
     // At the largest sizes the line goes under the buttons, so the main one stays on the first screen.
     let buttonsFirst = size.isAccessibilitySize
     return VStack(alignment: .leading, spacing: wide ? 8 : 4) {
@@ -126,12 +250,10 @@ struct NextCover<Actions: View>: View {
         .layoutBlock(.heading, text: Text(verbatim: cover.title))
       if !buttonsFirst { line(wide: wide) }
 
-      if wide { Spacer(minLength: 0) }
-
-      EqualButtonRow(spacing: 10) { actions() }
+      EqualButtonRow(spacing: 10, leastWidth: wide ? 192 : nil) { actions() }
         .controlSize(.large)
         .minimumScaleFactor(0.8)
-        .padding(.top, wide ? 0 : 10)
+        .padding(.top, wide ? 12 : 10)
 
       if let failure {
         FailureLine(message: failure).typeStyle(.note).padding(.top, 4)
@@ -139,15 +261,14 @@ struct NextCover<Actions: View>: View {
       if buttonsFirst, !cover.line.isEmpty { line(wide: wide).padding(.top, 12) }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(.vertical, wide ? 6 : 0)
-    .fixedSize(horizontal: false, vertical: !wide)
+    .fixedSize(horizontal: false, vertical: true)
   }
 
   private func line(wide: Bool) -> some View {
     Text(verbatim: cover.line)
-      .typeStyle(wide ? .lessonContext : .smallPassage)
+      .typeStyle(wide ? .snugReading : .smallPassage)
       .foregroundStyle(.mutedForeground)
-      .lineLimit(2...(size > .large ? 12 : wide ? 3 : 2))
+      .lineLimit((wide ? 1 : 2)...(size > .large ? 12 : wide ? 3 : 2))
       .fixedSize(horizontal: false, vertical: true)
   }
 }
@@ -160,6 +281,29 @@ struct StageLessons: View {
     let title: String
     let art: StudyCover.Art
     let done: Bool
+    /// At the row's end, such as the stage a fight left to win follows.
+    var detail: String?
+
+    @MainActor func picture(side: CGFloat) -> some View {
+      Group {
+        if case .lesson(let picture?, _) = art {
+          picture.image(inColor: done)
+        } else if case .icon(let url, _) = art {
+          LessonArt(url: url, inColor: done, side: side)
+        } else {
+          art.mark(side: side)
+        }
+      }
+      .frame(width: side, height: side)
+    }
+
+    @MainActor @ViewBuilder var end: some View {
+      if done {
+        RowSymbol("checkmark").foregroundStyle(.success).accessibilityHidden(true)
+      } else if let detail {
+        Text(verbatim: detail).typeStyle(.data).foregroundStyle(.mutedForeground)
+      }
+    }
   }
 
   let lessons: [Lesson]
@@ -172,21 +316,11 @@ struct StageLessons: View {
   var body: some View {
     VStack(spacing: 0) {
       ForEach(lessons) { lesson in
-        Button {
-          open(lesson)
-        } label: {
+        LessonButton(lesson: lesson, open: open) {
           row(lesson)
             .coveredBySpinner(busy == lesson.id, alignment: .trailing)
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(verbatim: lesson.title))
-        .accessibilityValue(
-          lesson.done
-            ? Text(
-              "Done", tableName: "Plan",
-              comment: "[completion-status] Spoken state of a lesson done")
-            : Text(verbatim: ""))
       }
     }
     .layoutBlock(.rows(.listGroup))
@@ -195,18 +329,9 @@ struct StageLessons: View {
   private func row(_ lesson: Lesson) -> some View {
     let cap = TypeStyle.rowTitle.uiFont(size, legibility: legibility).capHeight
     return MarkedRow(stackedSpacing: 8) {
-      Group {
-        if case .lesson(let picture?, _) = lesson.art {
-          picture.image(inColor: lesson.done)
-        } else if case .icon(let url, _) = lesson.art {
-          LessonArt(url: url, inColor: lesson.done, side: Self.markSize)
-        } else {
-          lesson.art.mark(side: Self.markSize)
-        }
-      }
-      .frame(width: Self.markSize, height: Self.markSize)
-      .layoutPart(.mark)
-      .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + cap / 2 }
+      lesson.picture(side: Self.markSize)
+        .layoutPart(.mark)
+        .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + cap / 2 }
     } content: {
       Text(verbatim: lesson.title)
         .layoutPart(.label, text: Text(verbatim: lesson.title))
@@ -216,8 +341,8 @@ struct StageLessons: View {
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
     } end: {
-      if lesson.done {
-        RowSymbol("checkmark").foregroundStyle(.success).layoutPart(.end).accessibilityHidden(true)
+      if lesson.done || lesson.detail != nil {
+        lesson.end.layoutPart(lesson.done ? .end : .value)
       }
     }
     .padding(.vertical, 8)
@@ -225,13 +350,79 @@ struct StageLessons: View {
   }
 }
 
+private struct LessonButton<Label: View>: View {
+  let lesson: StageLessons.Lesson
+  let open: (StageLessons.Lesson) -> Void
+  @ViewBuilder let label: Label
+
+  var body: some View {
+    Button {
+      open(lesson)
+    } label: {
+      label
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(Text(verbatim: lesson.title))
+    .accessibilityValue(
+      lesson.done
+        ? Text(
+          "Done", tableName: "Plan",
+          comment: "[completion-status] Spoken state of a lesson done")
+        : Text(verbatim: lesson.detail ?? ""))
+  }
+}
+
+/// Each lesson as a card: its picture, its name and, in the corner, what its row has at its end.
+private struct LessonCards: View {
+  let lessons: [StageLessons.Lesson]
+  let busy: String?
+  let open: (StageLessons.Lesson) -> Void
+
+  var body: some View {
+    ForEach(lessons) { lesson in
+      LessonButton(lesson: lesson, open: open) {
+        VStack(spacing: 18) {
+          lesson.picture(side: 96)
+          name(lesson)
+        }
+        .padding(EdgeInsets(top: 32, leading: 12, bottom: 24, trailing: 12))
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .overlay(alignment: .topTrailing) {
+          // A lesson that's waiting has nothing there for the spinner to cover.
+          ZStack(alignment: .trailing) {
+            Color.clear.frame(width: 16, height: 16)
+            lesson.end
+          }
+          .coveredBySpinner(busy == lesson.id, alignment: .trailing)
+          .padding(14)
+        }
+        .background(
+          Color.muted.opacity(0.7), in: .rect(cornerRadius: Radius.xl, style: .continuous)
+        )
+        .contentShape(.rect(cornerRadius: Radius.xl, style: .continuous))
+      }
+    }
+  }
+
+  private func name(_ lesson: StageLessons.Lesson) -> some View {
+    let style: TypeStyle = lesson.done ? .body : .rowTitle
+    return Text(verbatim: lesson.title)
+      .typeStyle(style)
+      .wholeWords(lesson.title, in: style, alignment: .center, balanced: true)
+      .foregroundStyle(lesson.done ? .mutedForeground : Color(.foreground))
+      .multilineTextAlignment(.center)
+      .fixedSize(horizontal: false, vertical: true)
+  }
+}
+
 private struct LessonPlaceholder: View {
   let side: CGFloat
+  var tint: Color = .mutedForeground
 
   var body: some View {
     Image(systemName: LearnKind.lesson.systemImage)
       .resizable().scaledToFit().frame(width: side / 2, height: side / 2)
-      .foregroundStyle(.mutedForeground).accessibilityHidden(true)
+      .foregroundStyle(tint).accessibilityHidden(true)
   }
 }
 

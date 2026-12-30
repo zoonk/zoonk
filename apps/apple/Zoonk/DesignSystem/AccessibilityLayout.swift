@@ -121,10 +121,12 @@ struct EqualButtonRow<Content: View>: View {
   @Environment(\.stacksContent) private var isStacked
 
   var spacing: CGFloat = 8
+  /// Where the row doesn't fill its width: the least it takes, and past it only what its labels need.
+  var leastWidth: CGFloat?
   @ViewBuilder let content: Content
 
   var body: some View {
-    EqualRowLayout(spacing: spacing, isStacked: isStacked) { content }
+    EqualRowLayout(spacing: spacing, leastWidth: leastWidth, isStacked: isStacked) { content }
       .buttonSizing(.flexible)
       .controlsShareHeight()
   }
@@ -132,10 +134,12 @@ struct EqualButtonRow<Content: View>: View {
 
 private struct EqualRowLayout: Layout {
   let spacing: CGFloat
+  let leastWidth: CGFloat?
   let isStacked: Bool
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-    let width = proposal.width ?? subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+    let room = proposal.width ?? subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+    let width = width(in: room, subviews)
 
     if let part = part(of: width, subviews) {
       return CGSize(width: width, height: rowHeight(part, subviews))
@@ -172,9 +176,16 @@ private struct EqualRowLayout: Layout {
     }
   }
 
+  private func width(in room: CGFloat, _ subviews: Subviews) -> CGFloat {
+    guard let leastWidth, leastWidth < room else { return room }
+    return stride(from: leastWidth, to: room, by: 24).first {
+      part(of: $0, in: room, subviews) != nil
+    } ?? room
+  }
+
   /// Each button's part of the row, or nil when a label takes more lines in its part than on a
   /// line of its own. A button's ideal width can't say: its label reports the stacked size.
-  private func part(of width: CGFloat, _ subviews: Subviews) -> CGFloat? {
+  private func part(of width: CGFloat, in room: CGFloat? = nil, _ subviews: Subviews) -> CGFloat? {
     guard !isStacked, !subviews.isEmpty else {
       return nil
     }
@@ -183,7 +194,7 @@ private struct EqualRowLayout: Layout {
     let part = (width - spacing * (count - 1)) / count
     let wraps = subviews.contains {
       $0.sizeThatFits(ProposedViewSize(width: part, height: nil)).height
-        > $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height
+        > $0.sizeThatFits(ProposedViewSize(width: room ?? width, height: nil)).height
     }
 
     return wraps ? nil : part
