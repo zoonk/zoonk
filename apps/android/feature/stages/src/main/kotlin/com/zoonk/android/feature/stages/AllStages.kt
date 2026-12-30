@@ -2,9 +2,11 @@ package com.zoonk.android.feature.stages
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,8 +20,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -49,7 +49,6 @@ import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.feedback.FeedbackSheet
 import com.zoonk.android.feature.session.LessonPicture
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.ButtonSize
@@ -58,24 +57,29 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.OutlinedIconButton
 import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.SelectionChip
 import com.zoonk.android.ui.components.fadingHorizontalScroll
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatPercent
+import com.zoonk.android.ui.scaffold.BarNoteRoom
 import com.zoonk.android.ui.scaffold.PageScaffold
+import com.zoonk.android.ui.scaffold.TrackBarEdge
+import com.zoonk.android.ui.scaffold.barNoteInPage
+import com.zoonk.android.ui.scaffold.barNoteViewport
 import com.zoonk.android.ui.scaffold.centeredColumn
 import com.zoonk.android.ui.scaffold.pageMargin
+import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
 import com.zoonk.android.ui.theme.isLargeText
 import com.zoonk.api.models.GoalStageRow
 import com.zoonk.api.models.GoalStages
-import com.zoonk.api.models.LearnerSummaryGoal
 import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.StageCloser
 import com.zoonk.api.models.StageState
 import kotlinx.coroutines.launch
 
-internal const val PLAN_DETAILS = "details"
+internal enum class StagesSheet { Chapters, ExamDate, Skipped, Week, Standing }
 
 @Composable
 internal fun AllStages(
@@ -84,11 +88,10 @@ internal fun AllStages(
     syllabus: PathSyllabus?,
     links: PlanLinks,
     back: () -> Unit,
-    atLimit: Boolean,
-    saving: Boolean,
-    status: (LearnerSummaryGoal.Status) -> Unit,
-    rename: GoalRename,
-    report: FeedbackSheet?,
+    menu: @Composable () -> Unit,
+    notes: @Composable () -> Unit,
+    bar: @Composable (BarNoteRoom) -> Unit,
+    standing: (() -> Unit)?,
     adjust: (() -> Unit)?,
     examDate: (() -> Unit)?,
 ) {
@@ -105,37 +108,48 @@ internal fun AllStages(
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.titleMedium,
             )
-            stages?.progress?.let { GoalShareMark(it) }
+            stages?.progress?.let {
+                Box(if (standing != null) Modifier.clickable(onClick = standing).padding(vertical = 12.dp) else Modifier) {
+                    GoalShareMark(it)
+                }
+            }
         }
     }, actions = {
-        adjust?.let { OutlinedButton(onClick = it, size = ButtonSize.Small) { Text(stringResource(R.string.plan_adjust_plan)) } }
-        GoalMenu(page.goal, atLimit, saving, status, rename) { closing ->
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.plan_details)) },
-                onClick = closing { links.open(AppRoute.Plan(PLAN_DETAILS)) },
-            )
-            examDate?.let { DropdownMenuItem(text = { Text(stringResource(R.string.plan_exam_date)) }, onClick = closing(it)) }
-            PlanItems(page, links, report, true, closing)
-            HorizontalDivider()
+        adjust?.let {
+            val label = stringResource(R.string.plan_adjust_plan)
+            if (isLargeText()) {
+                OutlinedIconButton(onClick = it, size = ButtonSize.Small) {
+                    Icon(painterResource(R.drawable.ic_tune), contentDescription = label)
+                }
+            } else {
+                OutlinedButton(onClick = it, size = ButtonSize.Small) { Text(label) }
+            }
         }
+        menu()
     }) { padding ->
-        Box(Modifier.padding(padding).centeredColumn(640.dp)) {
-            when {
-                stages != null -> StageList(stages, page, syllabus, links::open, examDate)
-                read is LoadState.Failed || read is LoadState.Empty -> LoadFailedMessage(onRetry = { scope.launch { resource.refresh() } })
-                else -> PageLoading()
+        Column(Modifier.padding(padding).centeredColumn(640.dp)) {
+            if (stages != null) {
+                StageList(stages, page, syllabus, links::open, examDate, notes, bar)
+            } else {
+                if (read is LoadState.Failed || read is LoadState.Empty) {
+                    LoadFailedMessage(onRetry = { scope.launch { resource.refresh() } })
+                } else {
+                    PageLoading()
+                }
             }
         }
     }
 }
 
 @Composable
-internal fun StageList(
+private fun StageList(
     stages: GoalStages,
     page: PlanPageState,
     syllabus: PathSyllabus?,
     open: (AppRoute) -> Unit,
     examDate: (() -> Unit)?,
+    notes: @Composable () -> Unit,
+    bar: @Composable (BarNoteRoom) -> Unit,
 ) {
     TrackShown(AnalyticsEvent.StagesViewed)
     var filter by rememberSaveable(stages.goalId) { mutableStateOf<String?>(null) }
@@ -162,20 +176,28 @@ internal fun StageList(
         key(stages.goalId, selected) {
             val opening = rows.indexOfFirst { here != null && it.number >= here.number }.takeIf { it >= 0 } ?: rows.size
             val state = rememberLazyListState((opening - 2).coerceAtLeast(0))
-            LazyColumn(state = state) {
+            val noteRoom = rememberBarNoteRoom(state)
+            TrackBarEdge(state)
+            LazyColumn(
+                state = state,
+                modifier = Modifier.weight(1f).barNoteViewport(noteRoom),
+                contentPadding = PaddingValues(bottom = noteRoom.height),
+            ) {
                 items(rows, key = { it.id }, contentType = { "stage" }) { stage ->
                     val show = { open(if (stage == here) AppRoute.Learn else AppRoute.Stage(stage.id)) }
                     val reached = here == null || stage.number <= here.number
+                    if (stage == here && selected == null) Column(Modifier.padding(horizontal = LIST_ITEM_INSET)) { notes() }
                     StageLine(stage, null, width, stage == rows.first(), reached, selected == null, show)
                     stage.closer?.let { closer ->
-                        StageLine(stage, closer, width, false, reached && stage.state != StageState.CURRENT, false) {
-                            val fight = closer.planItemId
-                            if (closer.kind == StageCloser.Kind.TRICKSTER && fight != null) {
-                                open(AppRoute.Challenge(fight.toString()))
-                            } else {
-                                show()
-                            }
-                        }
+                        StageLine(
+                            stage,
+                            closer,
+                            width,
+                            false,
+                            reached && stage.state != StageState.CURRENT,
+                            false,
+                            closer.inStages()?.let { { open(it) } },
+                        )
                     }
                 }
                 item(key = "goal", contentType = "goal") {
@@ -193,7 +215,12 @@ internal fun StageList(
                         onClick = examDate,
                     )
                 }
+                if (here == null && selected == null) {
+                    item(key = "notes") { Column(Modifier.padding(horizontal = LIST_ITEM_INSET)) { notes() } }
+                }
+                barNoteInPage(noteRoom)
             }
+            bar(noteRoom)
         }
     }
 }
@@ -225,7 +252,7 @@ private fun StageLine(
     first: Boolean,
     reached: Boolean,
     showSubject: Boolean,
-    show: () -> Unit,
+    show: (() -> Unit)?,
 ) {
     val current = if (closer == null) stage.state == StageState.CURRENT else closer.state == StageCloser.State.CURRENT
     val done = if (closer == null) stage.state == StageState.DONE else closer.state == StageCloser.State.DONE
@@ -304,19 +331,24 @@ private fun StageLine(
 
 @Composable
 private fun StageRange(stage: GoalStageRow) {
+    val done = stage.state == StageState.DONE
     val colors = MaterialTheme.colorScheme
     Column(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 72.dp)
-            .background(colors.surface, CircleShape)
-            .border(1.dp, colors.onSurface.copy(alpha = 0.3f), CircleShape)
+            .background(if (done) colors.tertiary else colors.surface, CircleShape)
+            .then(if (done) Modifier else Modifier.border(1.dp, colors.onSurface.copy(alpha = 0.3f), CircleShape))
             .padding(vertical = 8.dp),
         verticalArrangement = Arrangement.SpaceBetween,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        RoadNumber(stage.number)
-        Spacer(Modifier.size(3.dp, 12.dp).background(colors.onSurface.copy(alpha = 0.2f), CircleShape))
-        RoadNumber(stage.lastNumber)
+        RoadNumber(stage.number, filled = done)
+        if (done) {
+            Icon(painterResource(R.drawable.ic_check), null, Modifier.size(16.dp), tint = colors.background)
+        } else {
+            Spacer(Modifier.size(3.dp, 12.dp).background(colors.onSurface.copy(alpha = 0.2f), CircleShape))
+        }
+        RoadNumber(stage.lastNumber, filled = done)
     }
 }

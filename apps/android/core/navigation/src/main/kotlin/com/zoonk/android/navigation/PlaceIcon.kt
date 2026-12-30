@@ -8,7 +8,7 @@ enum class PlaceIcon(
     @param:DrawableRes val icon: Int,
     @param:DrawableRes val selectedIcon: Int,
 ) {
-    Learn(R.drawable.ic_map, R.drawable.ic_map_filled),
+    Learn(R.drawable.ic_route, R.drawable.ic_route_filled),
 
     Practice(R.drawable.ic_fitness_center, R.drawable.ic_fitness_center),
 

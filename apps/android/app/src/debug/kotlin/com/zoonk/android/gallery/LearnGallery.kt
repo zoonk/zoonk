@@ -28,6 +28,7 @@ import com.zoonk.android.feature.stages.RoadMark
 import com.zoonk.android.feature.stages.StageRoad
 import com.zoonk.android.feature.story.LessonDone
 import com.zoonk.android.feature.story.StageEnd
+import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.BuddyLook
 import com.zoonk.android.ui.components.Belt
@@ -80,7 +81,15 @@ private fun road(
                         12 -> "Portraits in daylight"
                         else -> "Light and shadow"
                     }
-                add(RoadMark(n.toLong(), title, done = finished || n < stage || (n == stage && closer != null)))
+                add(
+                    RoadMark(
+                        n.toLong(),
+                        title,
+                        route = AppRoute.Stage(n.toLong()),
+                        done =
+                            finished || n < stage || (n == stage && closer != null),
+                    ),
+                )
                 if (n % 3 == 0) {
                     val name = if (closer == RoadCloser.Call) call.title else fight.title
                     add(RoadMark(n.toLong(), name, closer ?: RoadCloser.Trickster, done = finished || n < stage))
@@ -101,7 +110,7 @@ private fun RoadSample(
     StageRoad(
         road,
         buddy,
-        onMark = { selected = it.stage.takeIf { n -> n != road.marks.getOrNull(road.current)?.stage } },
+        onMark = { selected = (it as? AppRoute.Stage)?.stageId?.takeIf { n -> n != road.marks.getOrNull(road.current)?.stage } },
         onGoal = { selected = null },
         modifier = Modifier.bleed(pageMargin()),
         selectedStage = selected,

@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoonk.android.R
+import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.ActReaction
 import com.zoonk.android.ui.characters.BuddyAct
 import com.zoonk.android.ui.characters.BuddyExpression
@@ -69,6 +70,7 @@ data class RoadMark(
     val title: String,
     val closer: RoadCloser? = null,
     val done: Boolean = false,
+    val route: AppRoute? = null,
 )
 
 data class Road(
@@ -86,7 +88,7 @@ data class Road(
 fun StageRoad(
     road: Road,
     buddy: BuddyLook,
-    onMark: (RoadMark) -> Unit,
+    onMark: (AppRoute) -> Unit,
     onGoal: () -> Unit,
     modifier: Modifier = Modifier,
     selectedStage: Long? = null,
@@ -100,6 +102,7 @@ internal class RoadLayout(
     selectedStage: Long?,
     large: Boolean,
     fromStage: Long? = null,
+    tall: Boolean = fromStage != null,
 ) {
     private val story = fromStage != null
     val onRoad = road.marks.getOrNull(road.current)?.closer != null
@@ -128,8 +131,9 @@ internal class RoadLayout(
     val here = anchor + step * (road.current - focus)
     val travel = if (from >= 0 && finished < 0) here - x(from) else 0.dp
     val target = if (large) 68.dp else 48.dp
-    val dots = !road.reachesGoal || x(road.marks.size) > width - target / 2
-    val flag = if (dots) width - target / 2 else x(road.marks.size)
+    private val finish = if (atGoal) here + (if (tall) 42.dp else 28.dp) else x(road.marks.size)
+    val dots = !road.reachesGoal || finish > width - target / 2
+    val flag = if (dots) width - target / 2 else finish
     val end = if (dots) flag - 40.dp else flag
     val start = if (road.marks.firstOrNull()?.stage == 1L) x(0) else null
 
@@ -145,7 +149,7 @@ internal fun RoadStrip(
     buddy: BuddyLook,
     modifier: Modifier = Modifier,
     selectedStage: Long? = null,
-    onMark: ((RoadMark) -> Unit)? = null,
+    onMark: ((AppRoute) -> Unit)? = null,
     onGoal: (() -> Unit)? = null,
     fromStage: Long? = null,
     jump: () -> Float = { 1f },
@@ -158,7 +162,10 @@ internal fun RoadStrip(
     val direction = if (rtl) -1f else 1f
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val width = maxWidth
-        val layout = remember(road, width, selectedStage, large, fromStage) { RoadLayout(road, width, selectedStage, large, fromStage) }
+        val layout =
+            remember(road, width, selectedStage, large, fromStage, tall) {
+                RoadLayout(road, width, selectedStage, large, fromStage, tall)
+            }
         val half = layout.target / 2
         val travel = layout.travel
         val landed by remember(jump) { derivedStateOf { jump() >= 1f } }
@@ -211,7 +218,7 @@ internal fun RoadStrip(
                                 alpha = (minOf(x - half + 4.dp, right - half - x) / 4.dp).coerceIn(0f, 1f)
                             }.size(layout.target)
                     Box(
-                        position.roadTarget(name + suffix, chosen, onMark?.let { { it(mark) } }),
+                        position.roadTarget(name + suffix, chosen, onMark?.let { open -> mark.route?.let { { open(it) } } }),
                         contentAlignment = Alignment.Center,
                     ) {
                         RoadSymbol(mark, (current && landed) || finished, chosen, large)
@@ -235,7 +242,7 @@ internal fun RoadStrip(
                             .offset(layout.here - width / 2, -below - feet)
                             .fillMaxWidth()
                             .graphicsLayer {
-                                translationY = if (layout.onRoad) feet.toPx() * jump() else 0f
+                                translationY = if (layout.onRoad || layout.atGoal) feet.toPx() * jump() else 0f
                             },
                         contentAlignment = Alignment.BottomCenter,
                     ) {
@@ -285,12 +292,12 @@ private fun RoadTrack(
                 ?.toPx()
                 ?.coerceAtLeast(0f) ?: 0f
         val end = (if (layout.dots || layout.onRoad) layout.end else layout.end + shift).toPx()
-        val here = layout.here.toPx().coerceIn(0f, end)
+        val here = if (layout.atGoal) end else layout.here.toPx().coerceIn(0f, end)
         val stroke = 3.dp.toPx()
         scale(direction, 1f) {
             drawLine(colors.surfaceContainerHighest, Offset(start, y), Offset(end, y), stroke)
             if (here > start) {
-                val fade = if (start == 0f) colors.tertiary.copy(alpha = 0f) else colors.tertiary
+                val fade = if (start == 0f && !layout.atGoal) colors.tertiary.copy(alpha = 0f) else colors.tertiary
                 drawLine(
                     Brush.horizontalGradient(listOf(fade, colors.tertiary), endX = 40.dp.toPx()),
                     Offset(start, y),
@@ -385,14 +392,14 @@ fun RoadSymbol(
 fun RoadNumber(
     number: Long,
     active: Boolean = false,
-    current: Boolean = false,
+    filled: Boolean = false,
 ) {
     val style = if (active) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall
     Text(
         formatNumber(number.toDouble(), currentLocale()),
         Modifier.padding(horizontal = 2.dp),
         style = style.withTabularFigures().copy(fontWeight = FontWeight.SemiBold),
-        color = if (current) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface,
+        color = if (filled) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface,
         maxLines = 1,
         autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = style.fontSize),
     )

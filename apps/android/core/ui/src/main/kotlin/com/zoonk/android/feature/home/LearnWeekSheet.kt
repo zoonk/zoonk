@@ -67,12 +67,14 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.toJavaLocalDate
 import kotlin.math.ceil
 
+fun StudyWeek.studiedWeek() = StudiedWeek(days.map { StudiedDay(it.date, it.studied) }, today)
+
 /**
  * Main's `LearnWeekSheet`: the week behind Learn's row. Its time, each day's share of it, then a row for each thing it
  * added. [recap] is read when the sheet opens, never with Learn.
  */
 @Composable
-internal fun LearnWeekSheet(
+fun LearnWeekSheet(
     week: StudyWeek,
     recap: Resource<WeeklyRecap>?,
     onCollection: () -> Unit,
@@ -90,7 +92,7 @@ internal fun LearnWeekSheet(
 
 /** The sheet's parts for one [state] of its summary, apart from who reads it. */
 @Composable
-internal fun LearnWeek(
+fun LearnWeek(
     week: StudyWeek,
     state: LoadState<WeeklyRecap>,
     onCollection: () -> Unit,

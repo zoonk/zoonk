@@ -1,24 +1,15 @@
 package com.zoonk.android.feature.stages
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -29,17 +20,20 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
 import com.zoonk.android.app.AppSnackbars
-import com.zoonk.android.app.LocalNavigationSuiteType
 import com.zoonk.android.app.shell.rememberGoalSelection
+import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
-import com.zoonk.android.feature.feedback.FeedbackSheet
 import com.zoonk.android.feature.feedback.FeedbackTarget
 import com.zoonk.android.feature.feedback.rememberReportProblem
 import com.zoonk.android.feature.goalcontent.PlanSyllabusSection
 import com.zoonk.android.feature.goalcontent.WriteNow
 import com.zoonk.android.feature.goalcontent.hasSubjectPages
 import com.zoonk.android.feature.goalcontent.rememberWriteNow
+import com.zoonk.android.feature.home.LearnRead
+import com.zoonk.android.feature.home.LearnWeekSheet
+import com.zoonk.android.feature.home.daysThisWeek
+import com.zoonk.android.feature.home.studiedWeek
 import com.zoonk.android.feature.language.AlphabetRow
 import com.zoonk.android.feature.language.alphabetSkip
 import com.zoonk.android.feature.tutor.TutorPlanChange
@@ -49,21 +43,18 @@ import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.LIST_ITEM_INSET
+import com.zoonk.android.ui.components.ListDivider
+import com.zoonk.android.ui.components.LoadFailedMessage
 import com.zoonk.android.ui.components.OpeningDay
+import com.zoonk.android.ui.components.PageLoading
 import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.components.TaskActions
+import com.zoonk.android.ui.components.TitledSheet
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.rememberOpeningDay
 import com.zoonk.android.ui.scaffold.BarError
 import com.zoonk.android.ui.scaffold.BarNoteRoom
 import com.zoonk.android.ui.scaffold.BottomBar
-import com.zoonk.android.ui.scaffold.PageScaffold
-import com.zoonk.android.ui.scaffold.PageWithSupportingPane
-import com.zoonk.android.ui.scaffold.TrackBarEdge
-import com.zoonk.android.ui.scaffold.barNoteInPage
-import com.zoonk.android.ui.scaffold.barNoteViewport
-import com.zoonk.android.ui.scaffold.pageMargin
-import com.zoonk.android.ui.scaffold.rememberBarNoteRoom
 import com.zoonk.api.models.FeedbackSubmissionContext
 import com.zoonk.api.models.GoalPreparation
 import com.zoonk.api.models.GoalProgress
@@ -73,6 +64,7 @@ import com.zoonk.api.models.PathChapter
 import com.zoonk.api.models.PathSyllabus
 import com.zoonk.api.models.Plan
 import com.zoonk.api.models.PlanChange
+import kotlinx.coroutines.launch
 import kotlin.math.min
 import kotlin.time.toJavaInstant
 
@@ -85,8 +77,8 @@ class PlanLinks(
     private val leaving: () -> Unit = {},
 ) : PathListLinks {
     val hasExam: Boolean get() = page.isExam
-    val hasMindMaps: Boolean get() = page.summary.places.mindMaps
-    val hasLessons: Boolean get() = page.summary.places.lessons
+
+    fun certificates(codes: List<String>) = open(codes.singleOrNull()?.let { AppRoute.Certificate(it) } ?: AppRoute.Certificates)
 
     fun chapter(chapterId: String) =
         open(
@@ -167,12 +159,10 @@ internal fun PlanPage(
     focus: String?,
 ) {
     val syllabus by app.plans.syllabus[page.goal.id].collectShown()
-    val details = focus == PLAN_DETAILS || page.isPaused
+    var sheet by rememberSaveable(page.goal.id) { mutableStateOf<StagesSheet?>(null) }
     val isLanguage = page.goal.kind == LearnerSummaryGoal.Kind.LANGUAGE
     val standing =
-        if (!details) {
-            null
-        } else if (isLanguage) {
+        if (isLanguage) {
             app.languageProgress.progress[page.goal.id]
                 .collectShown()
                 .value.value
@@ -187,7 +177,7 @@ internal fun PlanPage(
             )
         }
     val alphabet =
-        if (details && isLanguage) {
+        if (sheet == StagesSheet.Chapters && isLanguage) {
             app.alphabet.units[page.goal.id]
                 .collectShown()
                 .value.value
@@ -199,7 +189,7 @@ internal fun PlanPage(
     val renameDialog by viewModel.rename.collectAsStateWithLifecycle()
     val nextLevel = viewModel.nextLevel
     val end =
-        if (details && (page.plan.state == Plan.State.FINISHED || page.isExam)) {
+        if (page.plan.state == Plan.State.FINISHED || page.isExam) {
             app.plans.end[page.goal.id]
                 .collectShown()
                 .value.value
@@ -207,14 +197,10 @@ internal fun PlanPage(
             null
         }
     val claim = viewModel(key = "certificate-claim-${page.goal.id}") { CertificateClaimModel(app.certificates, page.goal.id) }
-    val openCertificates = { codes: List<String> ->
-        navigator.open(codes.singleOrNull()?.let { AppRoute.Certificate(it) } ?: AppRoute.Certificates)
-    }
     VisitOf(claim.visit)
     val skip = if (isLanguage) alphabetSkip(page.goal.id, app.alphabet) else null
     skip?.let { VisitOf(it.visit) }
     ActOn(claim.opened, navigator::open)
-    val focusTest = page.plan.focusTest
     val editorPage = remember(page.goal, page.plan) { page.editorState() }
     var editing by rememberSaveable {
         mutableStateOf(
@@ -231,8 +217,6 @@ internal fun PlanPage(
         )
     }
     var choosingFocus by rememberSaveable { mutableStateOf(focus == CHOOSE_FOCUS) }
-    // Kept above the page's frames, so the sheet stays on top when turning the phone swaps them.
-    var pickingExamDate by rememberSaveable(page.goal.id) { mutableStateOf(false) }
     val links = PlanLinks(navigator, page, farTopics::open, rememberWriteNow(app, page.goal.id, navigator))
     val edits =
         planEdits(viewModel, onCreateAccount = {
@@ -258,73 +242,143 @@ internal fun PlanPage(
         } else {
             null
         }
-    if (!details) {
-        AllStages(
-            app,
-            page,
-            syllabus.value,
-            links,
-            {
-                navigator.back()
+    val slot =
+        SlotHost(
+            nextLevel = nextLevel,
+            onKeepGoing = viewModel::keepGoing,
+            certificates = end?.certificates,
+            claimingCertificate = claim.claiming,
+            claimFailed = claim.failed,
+            onCertificate = {
+                val certificates = end?.certificates
+                when {
+                    certificates == null -> {}
+
+                    certificates.unclaimed.isNotEmpty() -> {
+                        claim.claim()
+                    }
+
+                    else -> {
+                        links.certificates(certificates.earned.map { it.code })
+                    }
+                }
             },
-            viewModel.resumeFailure == ResumeFailure.GoalLimit,
-            isSaving,
-            viewModel::setStatus,
-            rename,
-            report,
-            adjust?.takeIf { page.plan.state != Plan.State.FINISHED }?.let { { it(null) } },
-            page.plan.examDate?.let { { pickingExamDate = true } },
         )
-    } else {
-        PageScaffold(onBack = { navigator.back() }) { padding ->
-            Box(Modifier.padding(padding)) {
-                PlanContent(
-                    page = page,
-                    rebuild = rebuild,
-                    standing = standing,
-                    alphabet = alphabet?.let { shown -> skip?.let { { AlphabetRow(shown, page.goal.id, it, navigator::open) } } },
-                    focusTest =
-                        focusTest?.let { { PlanFocusTestRow(it, links::focusTest) } }
-                            ?: page.plan.placementTest?.takeIf { it.isShown() }?.let { test ->
-                                { PlanPlacementTestRow(test, page.goal.targetLanguage) { links.placementTest(test.isLanguage) } }
-                            },
-                    structure = syllabus.value?.takeIf { it.hasSubjectPages },
-                    links = links,
-                    isSaving = isSaving,
-                    onSetStatus = viewModel::setStatus,
-                    resumeFailure = viewModel.resumeFailure,
-                    onSwitchGoal = rememberGoalSelection(app),
-                    rename = rename,
-                    report = report,
-                    onAdjust = adjust,
-                    onExamDate = { pickingExamDate = true },
-                    edits = edits,
-                    slot =
-                        SlotHost(
-                            nextLevel = nextLevel,
-                            onKeepGoing = viewModel::keepGoing,
-                            certificates = end?.certificates,
-                            claimingCertificate = claim.claiming,
-                            claimFailed = claim.failed,
-                            onCertificate = {
-                                val certificates = end?.certificates
-                                when {
-                                    certificates == null -> {}
+    val structure = syllabus.value?.takeIf { it.hasSubjectPages }
+    val products =
+        page.plan.productCourses
+            .orEmpty()
+            .filter { it.chapters.isNotEmpty() }
+    val hasChapters = products.isNotEmpty() || page.plan.stages.any { it.chapters.isNotEmpty() } || structure != null
+    val onSwitchGoal = rememberGoalSelection(app)
+    val exam = page.plan.examDate
+    val examOver =
+        page.isExam && page.plan.state == null && page.plan.keepsStudying != true &&
+            (exam?.over == true || rememberOpeningDay(exam?.overAt?.toJavaInstant()) == OpeningDay.Open)
+    AllStages(
+        app,
+        page,
+        syllabus.value,
+        links,
+        back = { navigator.back() },
+        menu = {
+            GoalMenu(page.goal, viewModel.resumeFailure == ResumeFailure.GoalLimit, isSaving, viewModel::setStatus, rename) { closing ->
+                PlanItems(
+                    page,
+                    links,
+                    report,
+                    hasChapters,
+                    end
+                        ?.certificates
+                        ?.earned
+                        .orEmpty()
+                        .map { it.code },
+                    { sheet = it },
+                    closing,
+                )
+                HorizontalDivider()
+            }
+        },
+        notes = {
+            PlanNotes(page, links, edits, slot, viewModel.slotState, rebuild)
+        },
+        bar = { room ->
+            if (page.isPaused) {
+                ResumeGoalBar(page.summary.goals, onSwitchGoal, isSaving, viewModel.resumeFailure, room) {
+                    viewModel.setStatus(LearnerSummaryGoal.Status.ACTIVE)
+                }
+            } else if (examOver) {
+                ExamOverBar(page, edits, archiving = isSaving, onArchive = { viewModel.setStatus(LearnerSummaryGoal.Status.ARCHIVED) })
+            }
+        },
+        standing = standing?.let { { sheet = StagesSheet.Standing } },
+        adjust = adjust?.takeIf { page.plan.state != Plan.State.FINISHED }?.let { { it(null) } },
+        examDate = page.plan.examDate?.let { { sheet = StagesSheet.ExamDate } },
+    )
 
-                                    certificates.unclaimed.isNotEmpty() -> {
-                                        claim.claim()
-                                    }
+    val close = { sheet = null }
+    val leaving = links.closing(close)
+    when (sheet) {
+        StagesSheet.Chapters -> {
+            TitledSheet(chaptersTitle(page), onDismiss = close) {
+                adjust?.let { open ->
+                    PlanAudienceRow(page.goal.audience, {
+                        close()
+                        open(PlanSection.Audience)
+                    }, Modifier.bleed(LIST_ITEM_INSET))
+                }
+                alphabet?.let { shown -> skip?.let { AlphabetRow(shown, page.goal.id, it, leaving::open) } }
+                products.forEach { ProductCourseSection(it, leaving) }
+                val chapters = remember(page.plan.stages) { planChapters(page.plan.stages.flatMap { it.chapters }) }
+                Column(Modifier.bleed(LIST_ITEM_INSET)) {
+                    chapters.forEachIndexed { index, chapter ->
+                        if (index > 0) ListDivider()
+                        PathChapterRow(chapter, leaving, indent = 0.dp)
+                    }
+                }
+                structure?.let {
+                    PlanSyllabusSection(
+                        it,
+                        onOpenSubject = leaving::subject,
+                        choices = page.plan.examChoices,
+                        modifier = Modifier.bleed(LIST_ITEM_INSET),
+                    )
+                }
+            }
+        }
 
-                                    else -> {
-                                        openCertificates(certificates.earned.map { it.code })
-                                    }
-                                }
-                            },
-                        ),
-                    slotState = viewModel.slotState,
+        StagesSheet.Skipped -> {
+            if (page.plan.skipped.rows
+                    .isNotEmpty()
+            ) {
+                TitledSheet(stringResource(R.string.plan_skipped_lessons), onDismiss = close) {
+                    PlanSkippedSection(page.plan.skipped, edits)
+                }
+            }
+        }
+
+        StagesSheet.Standing -> {
+            standing?.let { StandingSheet(page, it, leaving, close) }
+        }
+
+        StagesSheet.Week -> {
+            StagesWeek(app, page, leaving, close)
+        }
+
+        StagesSheet.ExamDate -> {
+            page.plan.examDate?.let { examDate ->
+                ExamDateSheet(
+                    examDate,
+                    onPick = { date ->
+                        close()
+                        edits.change(PlanPart.Date, listOf(PlanOp.TargetDate(date)), PlanAsker.SaysFailure)
+                    },
+                    onDismiss = close,
                 )
             }
         }
+
+        null -> {}
     }
 
     if (editing) {
@@ -333,17 +387,6 @@ internal fun PlanPage(
             edits = edits,
             section = editingAt,
             onDismiss = { editing = false },
-        )
-    }
-
-    page.plan.examDate?.takeIf { pickingExamDate }?.let { examDate ->
-        ExamDateSheet(
-            examDate,
-            onPick = { date ->
-                pickingExamDate = false
-                edits.change(PlanPart.Date, listOf(PlanOp.TargetDate(date)), PlanAsker.SaysFailure)
-            },
-            onDismiss = { pickingExamDate = false },
         )
     }
 
@@ -377,217 +420,113 @@ private const val ADJUST_AUDIENCE = "audience"
 private const val CHOOSE_FOCUS = "choose"
 
 @Composable
-internal fun PlanContent(
+internal fun chaptersTitle(page: PlanPageState) =
+    stringResource(if (page.goal.kind == LearnerSummaryGoal.Kind.LANGUAGE) R.string.plan_units else R.string.goalcontent_chapters)
+
+internal fun planChapters(chapters: List<PathChapter>): List<PathChapter> =
+    chapters
+        .groupBy { chapter ->
+            if (chapter.skills.isNotEmpty()) "known" else chapter.chapterId?.toString() ?: chapter.skillId?.toString() ?: chapter.key
+        }.map { (id, parts) ->
+            parts.first().copy(
+                key = id,
+                lessonsDone = parts.sumOf { it.lessonsDone },
+                lessonsTotal = parts.sumOf { it.lessonsTotal },
+                lessonsKnown = parts.sumOf { it.lessonsKnown ?: 0L },
+                skills = parts.flatMap { it.skills },
+                cells = null,
+                subject = null,
+                state =
+                    when {
+                        parts.any { it.state == PathChapter.State.CURRENT } -> PathChapter.State.CURRENT
+                        parts.all { it.state == PathChapter.State.DONE } -> PathChapter.State.DONE
+                        else -> PathChapter.State.UPCOMING
+                    },
+            )
+        }
+
+@Composable
+private fun StagesWeek(
+    app: AppContainer,
     page: PlanPageState,
-    standing: Standing?,
-    structure: PathSyllabus?,
     links: PlanLinks,
-    isSaving: Boolean,
-    onSetStatus: (LearnerSummaryGoal.Status) -> Unit,
-    resumeFailure: ResumeFailure? = null,
-    onSwitchGoal: (LearnerSummaryGoal) -> Unit = {},
-    rename: GoalRename? = null,
-    report: FeedbackSheet? = null,
-    onAdjust: ((PlanSection?) -> Unit)? = null,
-    onExamDate: (() -> Unit)? = null,
-    edits: PlanEdits = PlanEdits(),
-    slot: SlotHost = SlotHost(),
-    slotState: SlotState = remember { SlotState() },
-    alphabet: (@Composable () -> Unit)? = null,
-    focusTest: (@Composable () -> Unit)? = null,
-    rebuild: RebuildNotice? = null,
+    close: () -> Unit,
 ) {
-    // A finished plan has nothing left to adjust: its offer is what comes next.
-    val adjusts = onAdjust?.takeIf { page.plan.state != Plan.State.FINISHED }
-    val adjust = adjusts?.let { { it(null) } }
-    val adjustAudience = adjusts?.let { { it(PlanSection.Audience) } }
-    // The app's page margin, which its bottom bar keeps too, so the bar's buttons line up with the page.
-    val margin = pageMargin()
-    val standingOpened = rememberSaveable(page.goal.id) { mutableStateOf(false) }
-    val examPicks = key(page.goal.id) { page.plan.examChoices.associate { choice -> choice.group to rememberExamChoicePicks(choice) } }
-    val suggestion =
-        @Composable { layout: SuggestionLayout ->
-            PlanSuggestionSlot(
-                page = page,
-                edits = edits,
-                links = links,
-                layout = layout,
-                host = slot,
-                state = slotState,
-                examPicks = examPicks,
-            )
-        }
+    val state by app.home.learn.collectShown()
+    val scope = rememberCoroutineScope()
+    val week = (state.value as? LearnRead.Day)?.takeIf { it.learn.goal.id == page.goal.id }?.week
+    val studied = remember(week) { week?.studiedWeek() }
+    val title = studied?.let { daysThisWeek(it) } ?: stringResource(R.string.learn_week_title)
+    TitledSheet(title, onDismiss = close) {
+        when {
+            week != null -> {
+                LearnWeekSheet(week, app.recap.weeklyRecap[page.goal.id to week.today]) { links.open(AppRoute.Collection) }
+            }
 
-    val hasSuggestion = hasSlotItem(page, edits, slot, slotState)
-    val exam = page.plan.examDate
-    val examOver =
-        page.isExam && page.plan.state == null && page.plan.keepsStudying != true &&
-            (exam?.over == true || rememberOpeningDay(exam?.overAt?.toJavaInstant()) == OpeningDay.Open)
-    // The drawer lists them where there's one, as main's sidebar does from `lg`.
-    val withoutDrawer = LocalNavigationSuiteType.current != NavigationSuiteType.NavigationDrawer
-    val lessonsRow = links.hasLessons && withoutDrawer
-    val mindMapsRow = links.hasMindMaps && withoutDrawer
-    val summary =
-        @Composable { suggested: (@Composable () -> Unit)? ->
-            PlanSummary(
-                page,
-                standing,
-                links,
-                standingOpened,
-                onAudience = adjustAudience,
-                onExamDate = onExamDate,
-                suggestion = suggested,
-            )
+            state is LoadState.Failed || state is LoadState.Empty || state.value != null -> {
+                LoadFailedMessage(onRetry = { scope.launch { app.home.learn.refresh() } })
+            }
+
+            else -> {
+                PageLoading()
+            }
         }
-    val more =
-        @Composable {
-            MoreSection(
-                links::open,
-                lessons = lessonsRow,
-                mindMaps = mindMapsRow,
-                exam = withoutDrawer && links.hasExam,
-                tests = focusTest,
-            )
+    }
+}
+
+@Composable
+private fun PlanNotes(
+    page: PlanPageState,
+    links: PlanLinks,
+    edits: PlanEdits,
+    slot: SlotHost,
+    slotState: SlotState,
+    rebuild: RebuildNotice?,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        rebuild?.let { PlanRebuildNotice(it, edits.isPending(PlanPart.Rebuild), edits.retryRebuild, edits.createAccount) }
+        val decisions =
+            edits.outcomes.proposals.value
+                .orEmpty()
+        val answers = decisions.values.map { it.change }
+        (answers + page.plan.buddyProposals.orEmpty()).distinctBy { it.id }.forEach { proposal ->
+            key(proposal.id) {
+                val state = decisions[proposal.id]
+                TutorPlanChange(
+                    change = proposal,
+                    deciding = state?.deciding == true,
+                    failed = state?.failed == true,
+                    repriced = state?.repriced == true,
+                    live = true,
+                    lessonId = null,
+                    onDecide = { edits.decideProposal(proposal, it) },
+                )
+            }
         }
-    val list = rememberLazyListState()
-    val main =
-        @Composable { asideBeside: Boolean ->
-            val noteRoom = rememberBarNoteRoom(list)
-            TrackBarEdge(list)
-            Column(Modifier.fillMaxSize()) {
-                Box(Modifier.weight(1f)) {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize().barNoteViewport(noteRoom),
-                        state = list,
-                        contentPadding = PaddingValues(start = margin, end = margin, top = 8.dp, bottom = 32.dp + noteRoom.height),
-                        verticalArrangement = Arrangement.spacedBy(24.dp),
-                    ) {
-                        item(key = "header", contentType = "header") {
-                            PlanHeader(
-                                page = page,
-                                links = links,
-                                atGoalLimit = resumeFailure == ResumeFailure.GoalLimit,
-                                isSaving = isSaving,
-                                onSetStatus = onSetStatus,
-                                rename = rename,
-                                report = report,
-                                onAdjust = adjust,
-                                examInMenu = asideBeside && !withoutDrawer,
-                            )
-                        }
-                        rebuild?.let { notice ->
-                            item(key = "rebuild", contentType = "notice") {
-                                PlanRebuildNotice(notice, edits.isPending(PlanPart.Rebuild), edits.retryRebuild, edits.createAccount)
-                            }
-                        }
-                        val decisions =
-                            edits.outcomes.proposals.value
-                                .orEmpty()
-                        val answers = decisions.values.map { it.change }
-                        (answers + page.plan.buddyProposals.orEmpty()).distinctBy { it.id }.forEach { proposal ->
-                            item(key = proposal.id, contentType = "buddy-proposal") {
-                                val state = decisions[proposal.id]
-                                TutorPlanChange(
-                                    change = proposal,
-                                    deciding = state?.deciding == true,
-                                    failed = state?.failed == true,
-                                    repriced = state?.repriced == true,
-                                    live = true,
-                                    lessonId = null,
-                                    onDecide = { edits.decideProposal(proposal, it) },
-                                )
-                            }
-                        }
-                        val testedOut =
-                            page.plan.changes
-                                .firstOrNull { it.kind == "testedOut" }
-                                ?.asPlanChange()
-                        if (testedOut != null && (testedOut.canUndo || testedOut.status == PlanChange.Status.UNDONE)) {
-                            item(key = testedOut.id, contentType = "tested-out-change") {
-                                val state = edits.changes[testedOut.id]
-                                TestedOutChangeCard(
-                                    change = testedOut,
-                                    undone = state?.undone == true,
-                                    saving = state?.undoing == true,
-                                    failed = state?.undoFailed == true,
-                                    refused = state?.undoRefused == true,
-                                    onUndo = { edits.undo(testedOut) },
-                                )
-                            }
-                        }
-                        // The exam-over question sits in the page's pane with its answers, the page's bar, never across panes.
-                        if (asideBeside && examOver && hasSuggestion) {
-                            item(key = "suggestion", contentType = "suggestion") { suggestion(SuggestionLayout.Panel) }
-                        }
-                        if (!asideBeside) {
-                            item(key = "summary", contentType = "summary") {
-                                summary(if (hasSuggestion) ({ suggestion(SuggestionLayout.Line) }) else null)
-                            }
-                        }
-                        if (!page.plan.pendingRedos.isNullOrEmpty()) {
-                            item(key = "lesson-redos", contentType = "lesson-redos") { PendingRedoSection(page) }
-                        }
-                        page.plan.productCourses.orEmpty().filter { it.chapters.isNotEmpty() }.forEach { product ->
-                            item(key = "product-${product.courseId}", contentType = "product") { ProductCourseSection(product, links) }
-                        }
-                        if (page.plan.stages.isNotEmpty()) {
-                            item(key = "path", contentType = "path") { PathSection(page, links, alphabet = alphabet) }
-                        }
-                        if (structure != null) {
-                            item(key = "structure", contentType = "structure") {
-                                PlanSyllabusSection(
-                                    structure,
-                                    onOpenSubject = links::subject,
-                                    choices = page.plan.examChoices,
-                                    modifier = Modifier.bleed(LIST_ITEM_INSET),
-                                )
-                            }
-                        }
-                        if (page.plan.skipped.rows
-                                .isNotEmpty()
-                        ) {
-                            item(key = "skipped", contentType = "skipped") { PlanSkippedSection(page.plan.skipped, edits) }
-                        }
-                        if (!asideBeside) {
-                            item(key = "more", contentType = "more") {
-                                more()
-                            }
-                        }
-                        barNoteInPage(noteRoom)
-                    }
-                }
-                if (page.isPaused) {
-                    ResumeGoalBar(
-                        goals = page.summary.goals,
-                        onSwitchGoal = onSwitchGoal,
-                        busy = isSaving,
-                        failure = resumeFailure,
-                        noteRoom = noteRoom,
-                    ) {
-                        onSetStatus(LearnerSummaryGoal.Status.ACTIVE)
-                    }
-                } else if (examOver) {
-                    ExamOverBar(page, edits, archiving = isSaving, onArchive = { onSetStatus(LearnerSummaryGoal.Status.ARCHIVED) })
-                }
+        val testedOut =
+            page.plan.changes
+                .firstOrNull { it.kind == "testedOut" }
+                ?.asPlanChange()
+        if (testedOut != null && (testedOut.canUndo || testedOut.status == PlanChange.Status.UNDONE)) {
+            key(testedOut.id) {
+                val state = edits.changes[testedOut.id]
+                TestedOutChangeCard(
+                    change = testedOut,
+                    undone = state?.undone == true,
+                    saving = state?.undoing == true,
+                    failed = state?.undoFailed == true,
+                    refused = state?.undoRefused == true,
+                    onUndo = { edits.undo(testedOut) },
+                )
             }
         }
 
-    PageWithSupportingPane(
-        panesTouch = true,
-        supportingPane = {
-            Row {
-                VerticalDivider()
-                Column(
-                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(margin),
-                    verticalArrangement = Arrangement.spacedBy(32.dp),
-                ) {
-                    summary(if (!examOver) ({ suggestion(SuggestionLayout.Panel) }) else null)
-                    more()
-                }
-            }
-        },
-        mainPane = main,
-    )
+        if (hasSlotItem(page, edits, slot, slotState)) {
+            val picks = page.plan.examChoices.associate { choice -> choice.group to rememberExamChoicePicks(choice) }
+            PlanSuggestionSlot(page, edits, links, SuggestionLayout.Line, slot, slotState, picks)
+        }
+        if (!page.plan.pendingRedos.isNullOrEmpty()) PendingRedoSection(page)
+    }
 }
 
 @Composable

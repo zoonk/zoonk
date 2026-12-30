@@ -78,8 +78,7 @@
     <string name="plan_up_next">Up next</string>
     <!-- [item-status] Status of an individual chapter or study step that was skipped. -->
     <string name="plan_skipped">Skipped</string>
-    <!-- [skipped-fold] Title of the list of skipped lessons at the end of a learner's plan, beside how many lessons it holds. -->
-    <string name="plan_skipped_fold">Skipped</string>
+    <string name="plan_skipped_lessons">Skipped lessons</string>
     <!-- [completion-status] Indicates that a learning item, task, or preparation step is finished. -->
     <string name="plan_done">Done</string>
     <plurals name="plan_skills_you_know">
@@ -114,7 +113,6 @@
     <string name="plan_more">More</string>
     <!-- [citations] Opens where an exam’s numbers come from, for someone who wants to check. -->
     <string name="plan_sources">Sources</string>
-    <string name="plan_mind_maps">Mind maps</string>
 
     <string name="plan_exam_date">Exam date</string>
     <string name="plan_mock_exams">Mock exams</string>
@@ -440,8 +438,6 @@
     <string name="plan_exam_day_about">Exam day: about %1$s</string>
     <!-- The value of the exam date row while the exam's date isn't known. -->
     <string name="plan_exam_date_not_set">Not set</string>
-    <!-- [status] Under the plan's top while the learner's goal is paused. -->
-    <string name="plan_paused">Paused</string>
     <!-- Lessons a change adds to the learner's plan, as a signed count. -->
     <plurals name="plan_effect_lessons_added">
         <item quantity="one">+%d lesson</item>
@@ -471,5 +467,5 @@
     </plurals>
     <!-- Button on a row of the plan's "Skipped" fold: puts that lesson, chapter, subject or stage back in the plan. -->
     <string name="plan_add_back">Add back</string>
-    <string name="plan_details">Plan details</string>
+    <string name="plan_units">Units</string>
 </resources>

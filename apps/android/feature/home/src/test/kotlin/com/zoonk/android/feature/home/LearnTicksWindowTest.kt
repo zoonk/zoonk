@@ -71,7 +71,7 @@ class LearnTicksWindowTest {
                 take = 2,
             )
         open(learnResponse("mid-stage").copy(quiet = LearnQuietRow(LearnQuietRow.Kind.EXAM_CHOICE, null), examChoice = choice))
-        rule.onNodeWithText(appString(R.string.learn_exam_choice_choose)).performClick()
+        rule.onNodeWithText(appString(R.string.plan_exam_choice_question_several, choice.group)).performClick()
         staysTicked("Law", "Economics")
     }
 

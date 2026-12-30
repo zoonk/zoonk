@@ -9,7 +9,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -25,8 +24,6 @@ import com.zoonk.android.feature.missions.OnboardingMissionActions
 import com.zoonk.android.feature.session.MissionOpens
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.characters.BuddyLook
-import com.zoonk.android.ui.components.LocalSuggestionListGap
-import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.components.focusMoveTarget
 import com.zoonk.android.ui.components.rememberMoveFocus
 import com.zoonk.android.ui.scaffold.pageMargin
@@ -57,7 +54,8 @@ internal fun rememberLearnSheets(model: LearnModel): LearnSheets {
 internal class LearnAsideState(
     val buddy: BuddyLook,
     val buddyName: String,
-    val notice: @Composable (SuggestionLayout, onDismissed: () -> Unit) -> Unit,
+    val unfinished: @Composable () -> Unit,
+    val notice: @Composable (onDismissed: () -> Unit) -> Unit,
     val pronunciation: LanguageTodayPronunciation?,
     val sheets: LearnSheets,
     val canStart: () -> Boolean,
@@ -84,11 +82,13 @@ internal fun LearnList(
     val status = remember { FocusRequester() }
     val moveFocus = rememberMoveFocus()
     Column(modifier) {
-        CompositionLocalProvider(LocalSuggestionListGap provides 28.dp) {
-            LearnRow { aside.notice(SuggestionLayout.Line) { moveFocus(status) } }
-        }
+        LearnRow { aside.unfinished() }
+        LearnRow { aside.notice { moveFocus(status) } }
         Column(Modifier.focusMoveTarget(status)) {
-            if (!beside) LearnRow { LearnMissions(model, aside, full = false) }
+            if (!beside) {
+                LearnRow { LearnMissions(model, aside, full = false) }
+                LearnRow { LearnPageMission(model, aside, besideLessons = true) }
+            }
             LearnRow { QuietRow(model, aside) }
         }
     }
@@ -114,6 +114,7 @@ internal fun LearnAsidePane(
         verticalArrangement = Arrangement.spacedBy(36.dp),
     ) {
         LearnMissions(model, aside, full = true)
+        LearnPageMission(model, aside, besideLessons = false)
         LearnWeekRow(model.read.week, aside.weeklyRecap, Modifier, aside.navigate, aside.sheets.week, full = true)
     }
 }

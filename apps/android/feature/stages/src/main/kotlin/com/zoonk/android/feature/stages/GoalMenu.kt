@@ -1,9 +1,7 @@
 package com.zoonk.android.feature.stages
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -18,7 +16,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -27,7 +24,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.feature.catalog.label
 import com.zoonk.android.feature.feedback.FeedbackSheet
@@ -36,54 +32,12 @@ import com.zoonk.android.navigation.AppLink
 import com.zoonk.android.ui.characters.BuddyKind
 import com.zoonk.android.ui.characters.buddyName
 import com.zoonk.android.ui.components.AlertDialog
-import com.zoonk.android.ui.components.ButtonEdge
-import com.zoonk.android.ui.components.ButtonSize
 import com.zoonk.android.ui.components.DropdownMenu
 import com.zoonk.android.ui.components.MoreButton
-import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.OutlinedTextField
-import com.zoonk.android.ui.components.PageTitleRow
 import com.zoonk.android.ui.components.TextButton
-import com.zoonk.android.ui.components.iconButtonEdge
 import com.zoonk.android.ui.shareLink
 import com.zoonk.api.models.LearnerSummaryGoal
-
-@Composable
-internal fun PlanHeader(
-    page: PlanPageState,
-    links: PlanLinks,
-    atGoalLimit: Boolean,
-    isSaving: Boolean,
-    onSetStatus: (LearnerSummaryGoal.Status) -> Unit,
-    rename: GoalRename? = null,
-    report: FeedbackSheet? = null,
-    onAdjust: (() -> Unit)? = null,
-    /** Beside the aside the page has no More section, so the menu says "About the exam"; otherwise More's row does. */
-    examInMenu: Boolean = false,
-) {
-    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        PageTitleRow(stringResource(R.string.plan_details), verticalAlignment = Alignment.CenterVertically) {
-            onAdjust?.let {
-                OutlinedButton(
-                    onClick = it,
-                    Modifier.weight(1f, fill = false),
-                    size = ButtonSize.Small,
-                ) { Text(stringResource(R.string.plan_adjust_plan)) }
-            }
-            GoalMenu(page.goal, atGoalLimit, isSaving, onSetStatus, rename, Modifier.iconButtonEdge(ButtonEdge.End)) { closing ->
-                PlanItems(page, links, report, examInMenu, closing)
-                HorizontalDivider()
-            }
-        }
-        page.plan.productCourses?.firstOrNull { it.courseId == page.plan.course?.courseId }?.let { product ->
-            Text(
-                product.release.label(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
-    }
-}
 
 /**
  * The goal's own actions (rename, pause or resume, archive), which the Plan offers before its plan
@@ -192,7 +146,9 @@ internal fun PlanItems(
     page: PlanPageState,
     links: PlanLinks,
     report: FeedbackSheet?,
-    examInMenu: Boolean,
+    hasChapters: Boolean,
+    certificates: List<String>,
+    open: (StagesSheet) -> Unit,
     closing: (() -> Unit) -> () -> Unit,
 ) {
     val context = LocalContext.current
@@ -200,7 +156,7 @@ internal fun PlanItems(
     val libraryCourse = page.libraryCourse
     val buddy = page.summary.buddy
 
-    val exam = links.hasExam && examInMenu
+    val exam = links.hasExam
     if (exam) MenuItem(R.drawable.ic_school, stringResource(R.string.plan_about_exam), closing(links::exam))
     libraryCourse?.let { course ->
         MenuItem(
@@ -209,7 +165,39 @@ internal fun PlanItems(
             closing { links.course(course.courseId.toString()) },
         )
     }
-    if (exam || libraryCourse != null) HorizontalDivider()
+    if (hasChapters) {
+        MenuItem(R.drawable.ic_menu_book, chaptersTitle(page), closing { open(StagesSheet.Chapters) })
+    }
+    if (page.plan.examDate != null) {
+        MenuItem(R.drawable.ic_calendar_month, stringResource(R.string.plan_exam_date), closing { open(StagesSheet.ExamDate) })
+    }
+    val skipped =
+        page.plan.skipped.rows
+            .isNotEmpty()
+    if (skipped) {
+        MenuItem(R.drawable.ic_skip_next, stringResource(R.string.plan_skipped_lessons), closing { open(StagesSheet.Skipped) })
+    }
+    val placement = page.plan.placementTest?.takeIf { it.isShown() }
+    placement?.let { test ->
+        PlanPlacementTestRow(test, page.goal.targetLanguage, inMenu = true, onOpen = closing { links.placementTest(test.isLanguage) })
+    }
+    page.plan.focusTest?.let { FocusTestItem(it, closing(links::focusTest)) }
+    if (certificates.isNotEmpty()) {
+        MenuItem(
+            R.drawable.ic_workspace_premium,
+            stringResource(if (certificates.size > 1) R.string.certificates_view_several else R.string.certificates_view),
+            closing { links.certificates(certificates) },
+        )
+    }
+    if (exam || libraryCourse != null || hasChapters || page.plan.examDate != null || skipped ||
+        placement != null || page.plan.focusTest != null || certificates.isNotEmpty()
+    ) {
+        HorizontalDivider()
+    }
+
+    if (!page.isPaused) {
+        MenuItem(R.drawable.ic_event_available, stringResource(R.string.learn_week_title), closing { open(StagesSheet.Week) })
+    }
 
     // A course a company keeps for its own team has no link to share; an API that doesn't say has one.
     if (page.plan.shareable != false) {
@@ -264,14 +252,16 @@ private fun GoalItems(
 }
 
 @Composable
-private fun MenuItem(
+internal fun MenuItem(
     @DrawableRes icon: Int,
     text: String,
     onClick: () -> Unit,
     enabled: Boolean = true,
+    end: String? = null,
 ) {
     DropdownMenuItem(
         text = { Text(text) },
+        trailingIcon = end?.let { { Text(it, style = MaterialTheme.typography.labelSmall) } },
         onClick = onClick,
         enabled = enabled,
         leadingIcon = { Icon(painterResource(icon), contentDescription = null) },

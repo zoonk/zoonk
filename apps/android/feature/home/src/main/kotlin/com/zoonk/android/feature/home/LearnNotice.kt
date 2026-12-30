@@ -23,7 +23,6 @@ import com.zoonk.android.ui.components.SuggestionHeader
 import com.zoonk.android.ui.components.SuggestionLayout
 import com.zoonk.android.ui.components.SuggestionMainAction
 import com.zoonk.android.ui.components.SuggestionMark
-import com.zoonk.android.ui.components.SuggestionOpen
 import com.zoonk.android.ui.components.SuggestionResult
 import com.zoonk.android.ui.components.SuggestionSaveError
 import com.zoonk.android.ui.format.currentLocale
@@ -57,7 +56,6 @@ internal class LearnNoticeTicks(
 @Composable
 internal fun LearnNotice(
     state: LearnNoticeState,
-    layout: SuggestionLayout,
     onDismissed: () -> Unit = {},
 ) {
     val read = state.read
@@ -71,7 +69,7 @@ internal fun LearnNotice(
 
     when (hold?.kind ?: picked) {
         LearnQuietRow.Kind.EXAM_CHOICE -> {
-            ExamChoiceNotice(state, layout)
+            ExamChoiceNotice(state)
         }
 
         LearnQuietRow.Kind.REBUILD -> {
@@ -80,11 +78,11 @@ internal fun LearnNotice(
 
         LearnQuietRow.Kind.FOCUS_TEST -> {
             val dismissed = viewModel.focusTestDismissed?.takeIf { it.visit == read.noticeVisit() }
-            (read.learn.focusTest ?: dismissed?.test)?.let { FocusTestNotice(it, dismissed != null, state, layout) }
+            (read.learn.focusTest ?: dismissed?.test)?.let { FocusTestNotice(it, dismissed != null, state) }
         }
 
         LearnQuietRow.Kind.SOURCE_CHANGE -> {
-            read.learn.sourceChange?.let { SourceChangeNotice(it, layout) }
+            read.learn.sourceChange?.let { SourceChangeNotice(it) }
         }
 
         LearnQuietRow.Kind.UPLOAD_REQUEST -> {
@@ -94,7 +92,6 @@ internal fun LearnNotice(
                     read.learn.uploadRequest,
                     it,
                     viewModel.visit,
-                    layout,
                     onCreateAccount = { state.navigate(AppRoute.Login) },
                     onSubscribe = { state.navigate(AppRoute.Subscription) },
                     onDismissed = onDismissed,
@@ -116,10 +113,7 @@ internal fun LearnNotice(
 
 /** Equal options, so one under the other in their order, never one as the main answer. */
 @Composable
-private fun ExamChoiceNotice(
-    state: LearnNoticeState,
-    layout: SuggestionLayout,
-) {
+private fun ExamChoiceNotice(state: LearnNoticeState) {
     val viewModel = state.viewModel
     val label = stringResource(R.string.learn_notice_exam_choice)
     val mark = SuggestionMark.Symbol(R.drawable.ic_signpost)
@@ -146,7 +140,7 @@ private fun ExamChoiceNotice(
         Suggestion(
             label = label,
             summary = sentence,
-            layout = layout,
+            layout = SuggestionLayout.Row,
             mark = mark,
             answered = true,
             failed = viewModel.examChoiceFailedOn == state.read.noticeVisit(),
@@ -166,9 +160,8 @@ private fun ExamChoiceNotice(
     Suggestion(
         label = label,
         summary = question,
-        layout = layout,
+        layout = SuggestionLayout.Row,
         mark = mark,
-        lineAction = { SuggestionOpen(stringResource(R.string.learn_exam_choice_choose)) },
     ) {
         SuggestionHeader(question)
         ExamChoiceDescription(choice)
@@ -197,7 +190,6 @@ private fun FocusTestNotice(
     test: TodayFocusTest,
     dismissed: Boolean,
     state: LearnNoticeState,
-    layout: SuggestionLayout,
 ) {
     val viewModel = state.viewModel
     val result = if (dismissed) stringResource(R.string.focustest_suggestion_dismissed) else null
@@ -206,10 +198,10 @@ private fun FocusTestNotice(
     Suggestion(
         label = stringResource(R.string.focustest_title),
         summary = result ?: stringResource(R.string.focustest_suggestion_line),
-        layout = layout,
+        layout = SuggestionLayout.Row,
         mark = SuggestionMark.Symbol(R.drawable.ic_my_location),
         answered = result != null,
-        lineAction = if (result != null) null else ({ SuggestionOpen() }),
+        lineAction = null,
     ) {
         SuggestionHeader(stringResource(R.string.focustest_find_focus))
         if (result != null) {

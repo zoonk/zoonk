@@ -48,6 +48,7 @@ import com.zoonk.android.ui.components.LearnKind
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.Meter
 import com.zoonk.android.ui.components.OutlinedButton
+import com.zoonk.android.ui.components.ROW_PICTURE_SIZE
 import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.bleed
 import com.zoonk.android.ui.components.color
@@ -230,7 +231,7 @@ fun LessonPicture(
             painterResource(LearnKind.Lesson.icon),
             null,
             Modifier.size(minOf(size, 56.dp)),
-            tint = if (outline) ink else MaterialTheme.colorScheme.tertiary,
+            tint = LearnKind.Lesson.color,
         )
     } else {
         LessonIconImage(picture, size, ink = ink.takeIf { outline })
@@ -255,7 +256,7 @@ fun StageRows(
                 headline = {
                     Text(lesson.title, color = if (lesson.done) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified)
                 },
-                leading = { LessonPicture(lesson.picture, 32.dp, !lesson.done) },
+                leading = { LessonPicture(lesson.picture, ROW_PICTURE_SIZE, !lesson.done) },
                 leadingIsGlyph = false,
                 stateDescription = if (lesson.done) stringResource(R.string.plan_done) else null,
                 trailing =
