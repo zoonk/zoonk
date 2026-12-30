@@ -1,6 +1,5 @@
 package com.zoonk.android.feature.people
 
-import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -9,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,14 +24,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.value
 import com.zoonk.android.feature.brands.BRAND_COLUMN_WIDTH
 import com.zoonk.android.feature.brands.PRESS_ROOM
-import com.zoonk.android.feature.brands.opens
 import com.zoonk.android.feature.brands.rows
 import com.zoonk.android.feature.brands.wide
 import com.zoonk.android.navigation.AppRoute
@@ -43,14 +39,10 @@ import com.zoonk.android.ui.components.LIST_ITEM_INSET
 import com.zoonk.android.ui.components.ListDivider
 import com.zoonk.android.ui.components.ListRow
 import com.zoonk.android.ui.components.ListRowChevron
-import com.zoonk.android.ui.components.ListRowPlus
 import com.zoonk.android.ui.components.MarkIcon
-import com.zoonk.android.ui.components.OnFirstLine
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.Switch
 import com.zoonk.android.ui.components.bleed
-import com.zoonk.android.ui.components.companyMarkSize
-import com.zoonk.android.ui.components.dashedBorder
 import com.zoonk.android.ui.components.listRowDescription
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.api.models.OwnPage
@@ -61,23 +53,13 @@ internal fun LazyGridScope.ownExperience(
     pages: OwnPageViewModel,
     navigate: (AppRoute) -> Unit,
 ) {
-    fun open(isSchool: Boolean) = pages.open(PageSheet.Role(PageSheet.newId(), isNew = true, isSchool = isSchool))
+    fun add(isSchool: Boolean) = pages.open(PageSheet.Role(PageSheet.newId(), isNew = true, isSchool = isSchool))
     places(
         page.experience.map { it.shown() },
-        navigate,
-        roleGap = 0.dp,
-        add = { isSchool ->
-            wide(key = "add-${if (isSchool) "school" else "job"}") {
-                val room = Modifier.padding(top = 16.dp)
-                if (isSchool) {
-                    AddTile(R.string.people_add_school, R.drawable.ic_school, room) { open(isSchool = true) }
-                } else {
-                    AddTile(R.string.people_add_job, R.drawable.ic_work, room) { open(isSchool = false) }
-                }
-            }
-        },
+        pressRoom = PRESS_ROOM,
+        add = { isSchool -> AddButton(if (isSchool) R.string.people_add_school else R.string.people_add_job) { add(isSchool) } },
     ) { place, role ->
-        OwnRole(role, place.name) { pages.open(PageSheet.Role(role.id.toString(), isNew = false)) }
+        OwnRole(role, place) { pages.open(PageSheet.Role(role.id.toString(), isNew = false)) }
         RolePictures(role.projects) { navigate(AppRoute.PersonProject(page.username, it.id.toString())) }
     }
 }
@@ -86,7 +68,7 @@ internal fun LazyGridScope.ownExperience(
 @Composable
 private fun OwnRole(
     role: ShownRole,
-    company: String,
+    place: ShownPlace,
     onOpen: () -> Unit,
 ) = Row(
     Modifier
@@ -94,37 +76,29 @@ private fun OwnRole(
         .bleed(PRESS_ROOM)
         .clip(RoundedCornerShape(ZoonkRadius.lg))
         .clickable(role = Role.Button, onClick = onOpen)
-        .padding(horizontal = PRESS_ROOM, vertical = 4.dp)
+        .padding(PRESS_ROOM)
         .alpha(if (role.isShown) 1f else HIDDEN_ALPHA),
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+    verticalAlignment = Alignment.CenterVertically,
 ) {
-    RoleWords(role, company, Modifier.weight(1f))
-    OnFirstLine(MaterialTheme.typography.titleMedium) { ListRowChevron() }
+    RoleWords(role, place, Modifier.weight(1f))
+    ListRowChevron()
+}
+
+@Composable
+private fun AddButton(
+    @StringRes title: Int,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) = OutlinedButton(onClick = onClick, modifier = modifier, leadingIcon = { ButtonIcon(R.drawable.ic_add) }) {
+    Text(stringResource(title))
 }
 
 /** The first of its kind, in the place a list of them starts. */
-private fun LazyGridScope.first(tile: @Composable () -> Unit) = wide(key = "add-first") { Box(Modifier.padding(top = 16.dp)) { tile() } }
-
-/** Something to add, in the shape it takes once it's there. */
-@Composable
-private fun AddTile(
+private fun LazyGridScope.addFirst(
     @StringRes title: Int,
-    @DrawableRes icon: Int,
-    modifier: Modifier = Modifier,
     onClick: () -> Unit,
-) = Row(
-    modifier.widthIn(max = FORM_WIDTH).opens(onClick),
-    horizontalArrangement = Arrangement.spacedBy(16.dp),
-    verticalAlignment = Alignment.CenterVertically,
-) {
-    val size = companyMarkSize(PLACE_MARK)
-    Box(
-        Modifier.size(size).dashedBorder(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(size * PLACE_CORNER_SHARE)),
-        contentAlignment = Alignment.Center,
-    ) { MarkIcon(icon, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
-    Text(stringResource(title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
-    ListRowPlus()
-}
+) = wide(key = "add-first") { AddButton(title, Modifier.padding(top = 16.dp), onClick) }
 
 internal fun LazyGridScope.ownProjects(
     page: OwnPage,
@@ -134,7 +108,7 @@ internal fun LazyGridScope.ownProjects(
 ) {
     fun add() = pages.open(PageSheet.Project(PageSheet.newId(), isNew = true))
     if (page.projects.isEmpty()) {
-        first { AddTile(R.string.people_add_project, R.drawable.ic_image, onClick = ::add) }
+        addFirst(R.string.people_add_project, ::add)
         return
     }
     projects(
@@ -142,11 +116,7 @@ internal fun LazyGridScope.ownProjects(
         across,
         end = { project -> RowSwitch(project.title, project.isShown) { pages.show(PageSection.Projects, project.id, it) } },
     ) { navigate(AppRoute.PersonProject(page.username, it.id.toString())) }
-    wide(key = "add-project") {
-        OutlinedButton(onClick = ::add, modifier = Modifier.padding(top = 28.dp), leadingIcon = { ButtonIcon(R.drawable.ic_add) }) {
-            Text(stringResource(R.string.people_add_project))
-        }
-    }
+    wide(key = "add-project") { AddButton(R.string.people_add_project, Modifier.padding(top = 28.dp), ::add) }
 }
 
 internal fun LazyGridScope.ownSkills(
@@ -155,7 +125,7 @@ internal fun LazyGridScope.ownSkills(
 ) {
     fun add() = pages.open(PageSheet.Skill(PageSheet.newId(), isNew = true))
     if (page.skills.isEmpty()) {
-        first { AddTile(R.string.people_add_skill, R.drawable.ic_hardware, onClick = ::add) }
+        addFirst(R.string.people_add_skill, ::add)
         return
     }
     wide(key = "on-your-page") { OnYourPage() }
@@ -177,7 +147,7 @@ internal fun LazyGridScope.ownInterests(
     pages: OwnPageViewModel,
 ) {
     if (page.interests.isEmpty()) {
-        first { AddTile(R.string.people_add_interest, R.drawable.ic_favorite) { pages.open(PageSheet.AddInterest) } }
+        addFirst(R.string.people_add_interest) { pages.open(PageSheet.AddInterest) }
         return
     }
     wide(key = "on-your-page") { OnYourPage() }

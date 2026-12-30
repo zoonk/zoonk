@@ -3,6 +3,7 @@ package com.zoonk.android.feature.people
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
@@ -23,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
@@ -45,7 +47,6 @@ import androidx.core.graphics.get
 import com.zoonk.android.R
 import com.zoonk.android.feature.brands.BrandMark
 import com.zoonk.android.feature.brands.wide
-import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Button
 import com.zoonk.android.ui.components.CompanyMark
 import com.zoonk.android.ui.components.LetterMark
@@ -57,7 +58,6 @@ import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.format.formatNumber
 import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.withTabularFigures
-import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.OwnPlace
 import com.zoonk.api.models.ProfileBrand
 import com.zoonk.api.models.ProfileDate
@@ -108,116 +108,117 @@ internal fun OwnPlace.shown() =
  */
 internal fun LazyGridScope.places(
     places: List<ShownPlace>,
-    navigate: (AppRoute) -> Unit,
-    /** Between a place and what they did there; less where each role has room of its own to press. */
-    roleGap: Dp = 4.dp,
-    /** On one's own page: what adds one more to each part, as an item of the grid. */
-    add: LazyGridScope.(isSchool: Boolean) -> Unit = {},
+    /** What each one has over and under it to press, out of the room between them. */
+    pressRoom: Dp = 0.dp,
+    /** On one's own page: what adds one more to each part. */
+    add: (@Composable (isSchool: Boolean) -> Unit)? = null,
     role: @Composable ColumnScope.(ShownPlace, ShownRole) -> Unit,
 ) {
     val (schools, work) = places.partition { it.isSchool }
-    timeline(work, navigate, roleGap, role)
-    add(false)
-    if (schools.isEmpty()) {
-        add(true)
-        return
+    timeline(work, first = 24.dp, pressRoom, role)
+    add?.let {
+        wide(key = "add-job") {
+            FlowRow(
+                Modifier.padding(top = 24.dp - pressRoom),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                it(false)
+                if (schools.isEmpty()) it(true)
+            }
+        }
     }
+    if (schools.isEmpty()) return
     wide(key = "education") {
         WholeWordsText(
             stringResource(R.string.people_education),
             MaterialTheme.typography.titleLarge,
-            Modifier.padding(top = if (work.isEmpty()) 24.dp else 48.dp).semantics { heading() },
+            Modifier.padding(top = if (work.isEmpty() && add == null) 24.dp else 40.dp).semantics { heading() },
         )
     }
-    timeline(schools, navigate, roleGap, role)
-    add(true)
+    timeline(schools, first = 20.dp, pressRoom, role)
+    add?.let { wide(key = "add-school") { Box(Modifier.padding(top = 24.dp - pressRoom)) { it(true) } } }
 }
 
 private fun LazyGridScope.timeline(
     places: List<ShownPlace>,
-    navigate: (AppRoute) -> Unit,
-    roleGap: Dp,
+    first: Dp,
+    pressRoom: Dp,
     role: @Composable ColumnScope.(ShownPlace, ShownRole) -> Unit,
 ) = itemsIndexed(
-    places,
-    key = { index, place -> "place-${place.roles.firstOrNull()?.id ?: index}" },
+    places.flatMap { place -> place.roles.map { place to it } },
+    key = { _, (_, each) -> "role-${each.id}" },
     span = { _, _ -> GridItemSpan(maxLineSpan) },
-    contentType = { _, _ -> "place" },
-) { index, place ->
-    Row(
-        Modifier.padding(top = if (index == 0) 24.dp else 32.dp).widthIn(max = FORM_WIDTH),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        PlaceMark(place)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(roleGap)) {
-            PlaceName(place) { navigate(AppRoute.Brand(it)) }
-            Column(verticalArrangement = Arrangement.spacedBy(20.dp + roleGap)) {
-                place.roles.forEach { each -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { role(place, each) } }
-            }
-        }
-    }
-}
-
-/** A linked company's own mark, or the first letter of the place's name. */
-@Composable
-private fun PlaceMark(place: ShownPlace) {
-    val size = companyMarkSize(PLACE_MARK)
-    val brand = place.brand
-    if (brand == null) {
-        LetterMark(
-            markLetter(place.name),
-            size,
-            PLACE_LETTER_SHARE,
-            MaterialTheme.colorScheme.onSurfaceVariant,
-            MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-            Modifier.clip(RoundedCornerShape(size * PLACE_CORNER_SHARE)).background(MaterialTheme.colorScheme.surfaceContainerHigh),
-        )
-    } else {
-        CompanyMark(brand.mark, size = size)
-    }
+    contentType = { _, _ -> "role" },
+) { index, (place, each) ->
+    Column(
+        Modifier.padding(top = if (index == 0) first - pressRoom else 20.dp - pressRoom * 2).widthIn(max = FORM_WIDTH),
+        verticalArrangement = Arrangement.spacedBy(10.dp - pressRoom),
+    ) { role(place, each) }
 }
 
 internal val ProfileBrand.mark get() = BrandMark(name, logo, color)
 
+/** Where it was: a linked company's own mark, or the first letter of its name, as tall as the line. */
 @Composable
 private fun PlaceName(
     place: ShownPlace,
-    onBrand: (String) -> Unit,
+    onBrand: ((String) -> Unit)?,
 ) {
     val brand = place.brand
-    Text(
-        place.name,
-        if (brand == null) {
+    val opens =
+        if (brand == null || onBrand == null) {
             Modifier
         } else {
             Modifier.clip(RoundedCornerShape(ZoonkRadius.sm)).clickable(role = Role.Button) { onBrand(brand.slug) }
-        },
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-    )
+        }
+    Row(opens, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val size = companyMarkSize(PLACE_MARK)
+        if (brand == null) {
+            LetterMark(
+                markLetter(place.name),
+                size,
+                PLACE_LETTER_SHARE,
+                MaterialTheme.colorScheme.onSurfaceVariant,
+                MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                Modifier.clip(RoundedCornerShape(size * PLACE_CORNER_SHARE)).background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            )
+        } else {
+            CompanyMark(brand.mark, size = size)
+        }
+        Text(place.name, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+    }
 }
 
-/** One job or course. Its years sit at the end, and go under a title too long to share its line. */
+/** One job or course: its title, then where it was, with its years at the end. */
 @Composable
 internal fun RoleWords(
     role: ShownRole,
-    company: String,
+    place: ShownPlace,
     modifier: Modifier = Modifier,
+    /** Opens the place's page; null where the whole of it is pressed to change it. */
+    onBrand: ((String) -> Unit)? = null,
 ) = Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
     val years = role.years()
-    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        RoleTitle(role, company, Modifier.alignByBaseline().padding(end = 12.dp))
+    RoleTitle(role, place.name)
+    // A long name wraps beside the years. They go under it only when one of its words needs their room.
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End)) {
+        Box(Modifier.weight(1f)) { PlaceName(place, onBrand) }
         years?.let {
             Text(
                 it,
-                Modifier.alignByBaseline(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.zoonkType.data.withTabularFigures(),
+                style = MaterialTheme.typography.bodyMedium.withTabularFigures(),
             )
         }
     }
     role.line?.let {
-        ReadingText(it, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        ReadingText(
+            it,
+            Modifier.padding(top = 6.dp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }
 
@@ -226,11 +227,10 @@ internal fun RoleWords(
 private fun RoleTitle(
     role: ShownRole,
     company: String,
-    modifier: Modifier,
 ) {
-    val style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+    val style = MaterialTheme.typography.titleMedium
     if (!role.isConfirmed) {
-        Text(role.title, modifier.semantics { heading() }, style = style)
+        Text(role.title, Modifier.semantics { heading() }, style = style)
         return
     }
     val confirmed = stringResource(R.string.people_confirmed_by, company)
@@ -241,7 +241,7 @@ private fun RoleTitle(
             append(NO_BREAK_SPACE)
             appendInlineContent(CHECK, confirmed)
         },
-        modifier.semantics { heading() },
+        Modifier.semantics { heading() },
         inlineContent =
             mapOf(
                 CHECK to
@@ -304,9 +304,11 @@ internal fun RolePictures(
 /** Main's `max-w-form`. */
 internal val FORM_WIDTH = 640.dp
 
-internal val PLACE_MARK = 48.dp
-internal const val PLACE_CORNER_SHARE = 0.22f
-private const val PLACE_LETTER_SHARE = 0.36f
+private val PLACE_MARK = 20.dp
+private const val PLACE_CORNER_SHARE = 0.22f
+
+/** One letter, large enough to read at this size, as `CompanyMark`'s own. */
+private const val PLACE_LETTER_SHARE = 0.66f
 private const val PICTURES_ACROSS = 3
 private const val CHECK = "check"
 private const val NO_BREAK_SPACE = "\u00A0"

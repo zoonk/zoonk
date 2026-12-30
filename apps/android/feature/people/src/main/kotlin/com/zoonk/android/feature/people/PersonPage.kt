@@ -93,8 +93,8 @@ internal fun PersonPage(
     ) { width ->
         when (tab) {
             PersonTab.Experience -> {
-                places(person.experience.map { it.shown() }, navigator::open) { place, role ->
-                    RoleWords(role, place.name)
+                places(person.experience.map { it.shown() }) { place, role ->
+                    RoleWords(role, place) { navigator.open(AppRoute.Brand(it)) }
                     RolePictures(role.projects) { navigator.open(AppRoute.PersonProject(username, it.id.toString())) }
                 }
             }

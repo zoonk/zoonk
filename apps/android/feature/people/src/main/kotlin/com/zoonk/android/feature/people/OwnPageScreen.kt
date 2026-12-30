@@ -82,7 +82,6 @@ import com.zoonk.android.ui.components.MoreButton
 import com.zoonk.android.ui.components.OnFirstLine
 import com.zoonk.android.ui.components.OutlinedButton
 import com.zoonk.android.ui.components.TaskActions
-import com.zoonk.android.ui.components.companyMarkSize
 import com.zoonk.android.ui.components.statusLink
 import com.zoonk.android.ui.format.currentLocale
 import com.zoonk.android.ui.scaffold.ResourceScaffold
@@ -478,28 +477,18 @@ private fun BrokenRules() {
 private fun CvWait(pages: OwnPageViewModel) {
     val run by pages.cvFollower.run.collectAsStateWithLifecycle()
     Column(Modifier.padding(top = 24.dp).widthIn(max = FORM_WIDTH), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier
-                    .size(companyMarkSize(PLACE_MARK))
-                    .background(
-                        MaterialTheme.colorScheme.surfaceContainerHigh,
-                        RoundedCornerShape(companyMarkSize(PLACE_MARK) * PLACE_CORNER_SHARE),
-                    ),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (pages.isSendingCv) {
-                    CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                } else {
-                    MarkIcon(R.drawable.ic_description, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (pages.isSendingCv) {
+                CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+            } else {
+                MarkIcon(R.drawable.ic_description, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text(
                 pages.cvName ?: stringResource(R.string.people_cv_yours),
                 Modifier.weight(1f),
                 maxLines = 1,
                 overflow = TextOverflow.MiddleEllipsis,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                style = MaterialTheme.typography.titleMedium,
             )
         }
         if (!pages.isSendingCv) {
