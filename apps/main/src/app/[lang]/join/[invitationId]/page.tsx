@@ -2,13 +2,12 @@ import { AccountFrame } from "@/components/account/account-frame";
 import { getTeamInvitation } from "@zoonk/core/brands/team/invitations";
 import { type BrandRole } from "@zoonk/core/brands/team/roles";
 import { getSession } from "@zoonk/core/users/get-session";
+import { UseAnotherAccount } from "@zoonk/learner-web/components/use-another-account";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { redirect } from "@zoonk/learner-web/i18n/navigation";
 import { getLoginPath, loginHref } from "@zoonk/learner-web/lib/auth/login-href";
-import { buttonVariants } from "@zoonk/ui/components/button";
 import { CompanyMark } from "@zoonk/ui/components/company-mark";
 import { Skeleton } from "@zoonk/ui/components/skeleton";
-import { PendingLink } from "@zoonk/ui/patterns/links/pending-link";
 import { type Metadata } from "next";
 import { getExtracted } from "next-intl/server";
 import { Suspense } from "react";
@@ -46,12 +45,7 @@ async function Invitation({ params }: Props) {
             email: session.user.email,
           })}
         </p>
-        <PendingLink
-          className={buttonVariants({ size: "lg" })}
-          href={getLoginPath({ locale, next })}
-        >
-          {t("Use another account")}
-        </PendingLink>
+        <UseAnotherAccount loginHref={getLoginPath({ locale, next })} variant="default" />
       </AccountFrame>
     );
   }

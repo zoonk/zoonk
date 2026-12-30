@@ -4,10 +4,16 @@ import { db } from "@zoonk/db";
 import { headers } from "next/headers";
 import { getSession } from "../../users/get-session";
 import { saveConsent } from "./_utils/save-consent";
-import { findLiveSite } from "./get-site";
+import { findTeamSite } from "./get-site";
+import { isPrivateSite } from "./private-site";
+import { isMember } from "./site-auth";
 
-export async function getSiteConsent(hostname: string) {
-  const [account, site] = await Promise.all([getSession(), findLiveSite(hostname)]);
+/**
+ * `askedOf` is who the company's site has logged in. Zoonk.com keeps its own login, which can be
+ * another account of theirs: a yes from that one would share the wrong person and open nothing.
+ */
+export async function getSiteConsent(hostname: string, askedOf?: string | null) {
+  const [account, site] = await Promise.all([getSession(), findTeamSite(hostname)]);
 
   if (!site) {
     return null;
@@ -17,8 +23,22 @@ export async function getSiteConsent(hostname: string) {
     return { status: "login" as const };
   }
 
+  if (askedOf && account.user.id !== askedOf) {
+    return {
+      company: isPrivateSite(site)
+        ? { color: null, logo: null, name: site.website ?? site.hostname }
+        : { color: site.color, logo: site.logo, name: site.name },
+      status: "otherAccount" as const,
+      user: account.user,
+    };
+  }
+
   const userId = account.user.id;
   const { organizationId } = site;
+
+  if (isPrivateSite(site) && !(await isMember({ organizationId, userId }))) {
+    return null;
+  }
 
   const [user, person, opening] = await Promise.all([
     db.query.users.findFirst({

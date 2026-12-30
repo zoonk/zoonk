@@ -15,7 +15,12 @@ import { getActiveGoalId } from "../../goals/get-active-goal-id";
 import { listCurrentUserGoalPaths } from "../../goals/list-current-user-goals";
 import { getOwnedGoal } from "../../learner/get-owned-goal";
 import { updateLearningProfile } from "../../profile/update-learning-profile";
-import { getLearnerSession, getMemberSession, getSession } from "../../users/get-session";
+import {
+  getLearnerSession,
+  getMemberSession,
+  getSession,
+  needsSiteConsent,
+} from "../../users/get-session";
 import { listSharedCompanies, stopSharingWithCompany } from "../following/company-sharing";
 import { getMyCompanies } from "./companies";
 import { continueToSite, getSiteConsent } from "./consent";
@@ -214,9 +219,15 @@ describe("Company boundaries", () => {
     visit(hostname);
 
     await expect(getLearnerSession()).resolves.toBeNull();
+    await expect(needsSiteConsent()).resolves.toBe(true);
     await expect(getMemberSession()).resolves.toMatchObject({ site: { organizationId } });
 
     visit("www.zoonk.com");
+
+    // Zoonk.com is on another account of theirs, which must not be the one that agrees.
+    await expect(getSiteConsent(hostname, randomUUID())).resolves.toMatchObject({
+      status: "otherAccount",
+    });
 
     await expect(
       continueToSite({ confirmation: { organizationId, userId: randomUUID() }, hostname }),
@@ -233,6 +244,7 @@ describe("Company boundaries", () => {
     visit(hostname);
 
     await expect(getLearnerSession()).resolves.toMatchObject({ site: { organizationId } });
+    await expect(needsSiteConsent()).resolves.toBe(false);
 
     // A company's site can neither read who else they share with nor take it back.
     await expect(listSharedCompanies()).resolves.toStrictEqual({ status: "unauthorized" });
