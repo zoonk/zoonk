@@ -33,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -103,18 +104,20 @@ private val TriedSaver =
 
 /**
  * The window's one sheet of ready lessons, over whichever screen offered them, so it stays open when that screen's wait
- * ends and takes its button away. It closes as the window goes anywhere.
+ * ends and takes its button away. It closes as the window goes anywhere, or shows another goal ([activeGoalId]).
  */
 @Composable
 fun ReadyLessonsHost(
     store: ReadyLessonStore,
     navigator: AppNavigator,
+    activeGoalId: String?,
     content: @Composable () -> Unit,
 ) {
+    val goal by rememberUpdatedState(activeGoalId)
     var tried by rememberSaveable(stateSaver = TriedSaver) { mutableStateOf<AppRoute.Lesson.Tried?>(null) }
     val open = remember { { from: AppRoute.Lesson.Tried -> tried = from } }
     CompositionLocalProvider(LocalOpenReadyLessons provides open, content)
-    LaunchedEffect(navigator) { snapshotFlow { navigator.currentRoute }.drop(1).collect { tried = null } }
+    LaunchedEffect(navigator) { snapshotFlow { navigator.currentRoute to goal }.drop(1).collect { tried = null } }
     tried?.let { from ->
         ReadyLessonsSheet(
             store,
@@ -127,22 +130,22 @@ fun ReadyLessonsHost(
 
 /** The ready lessons under a goal box: a row plays its lesson with no goal and no account, and its end says where it fits. */
 @Composable
-fun rememberEntryTries(app: AppContainer): TryLessons = rememberTries(app, AppRoute.Lesson.Tried())
+fun rememberEntryTries(app: AppContainer): TryLessons = rememberTries(app.readyLessons, AppRoute.Lesson.Tried())
 
 /** The ready lessons while [goalId] waits: one counts for that goal, and its end leads back. */
 @Composable
 fun rememberGoalTries(
     app: AppContainer,
     goalId: String,
-): TryLessons = rememberTries(app, AppRoute.Lesson.Tried(goalId))
+): TryLessons = rememberTries(app.readyLessons, AppRoute.Lesson.Tried(goalId))
 
 @Composable
-private fun rememberTries(
-    app: AppContainer,
+fun rememberTries(
+    store: ReadyLessonStore,
     from: AppRoute.Lesson.Tried,
 ): TryLessons {
     val open = LocalOpenReadyLessons.current
-    return remember(app, from, open) { TryLessons(app.readyLessons, open = { open(from) }, goalId = from.goalId) }
+    return remember(store, from, open) { TryLessons(store, open = { open(from) }, goalId = from.goalId) }
 }
 
 /**

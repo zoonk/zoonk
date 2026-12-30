@@ -67,7 +67,7 @@ export async function HomeSetup({ banner, goalId }: { banner: React.ReactNode; g
 
   // Around both, so the lessons opened while the plan is made stay open once it's ready.
   return (
-    <ReadyLessons firstPage={readyLessons} origin={{ goalId: goal.id, home: true }}>
+    <ReadyLessons firstPage={readyLessons} key={goal.id} origin={{ goalId: goal.id, home: true }}>
       {plan ? (
         <HomeReveal
           banner={banner}

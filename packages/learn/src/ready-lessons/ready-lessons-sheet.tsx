@@ -22,6 +22,7 @@ import { SheetHeader } from "../_components/sheet-header";
 import { SURFACE_CLASS } from "../_components/surface";
 import { TASK_MAIN_ACTION_CLASS } from "../_components/task-action-class";
 import { getTaskMainAction } from "../_utils/task-focus";
+import { usePageVisit } from "../_utils/use-page-visit";
 import {
   ReadyLessonsContext,
   type ReadyLessonsOffer,
@@ -55,9 +56,11 @@ function useTryLessonWords(): string {
 function ReadyLessonsSheet({ handle, opener }: ReadyLessonsSheetControl) {
   const t = useExtracted();
   const title = useTryLessonWords();
+  // Back from a lesson picked here returns to the page, not to the list.
+  const { visit } = usePageVisit();
 
   return (
-    <Drawer handle={handle}>
+    <Drawer handle={handle} key={visit}>
       {({ payload: offer }) => (
         <DrawerPopup
           // Its wait can end under it, so closing goes to what took the opener's place, such as Start.

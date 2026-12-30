@@ -167,7 +167,7 @@ async function NextView({
 
   return (
     <SessionMain>
-      <ReadyLessons firstPage={readyLessons} origin={{ goalId }}>
+      <ReadyLessons firstPage={readyLessons} key={goalId} origin={{ goalId }}>
         <LazySessionNext
           {...facts}
           {...(wait && { generationId: typeof generation === "string" ? generation : null })}

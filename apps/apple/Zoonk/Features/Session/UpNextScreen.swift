@@ -6,6 +6,8 @@ struct UpNextScreen: View {
   @Environment(PlanStore.self) private var plans
   @Environment(StudySessionStore.self) private var store
   @Environment(LearnStore.self) private var home
+  @Environment(OnboardingStore.self) private var onboarding
+  @Environment(ReadyLessonsStore.self) private var readyLessons
   @Environment(\.scenePhase) private var scenePhase
 
   let goalID: String
@@ -34,7 +36,8 @@ struct UpNextScreen: View {
   @State private var connections = 0
   @State private var waitedFor: String?
   @State private var isReviewIntroOpen = false
-  @State private var writtenAt: ContinuousClock.Instant?
+  /// When Start, or Try again, took the place of another button in the bar.
+  @State private var replacedAt: ContinuousClock.Instant?
 
   private var next: StudyNext {
     if let came, came.from == read { came.next } else { read }
@@ -72,22 +75,27 @@ struct UpNextScreen: View {
 
   private func content(_ stop: GoalStop, readiness: StopReadiness, limit: HelpLimit?) -> some View {
     let isWriting = readiness == .writing
+    let offersLessons = isWriting && offersLessons(stop)
+    let offersMeanwhile =
+      isWriting && limit == nil && (offersLessons || alternative(to: stop) != nil)
 
     // The session never opens the lesson on its own: Start takes the place of what the wait offered.
     return NextStopWait(
       dots: story?.dots,
-      goalID: goalID, lessonID: stop.kind == .lesson ? stop.lessonId : nil,
-      isWaiting: isWriting, note: note
+      goalID: goalID, isWaiting: isWriting, note: note
     ) {
       StopTileMark(
         kind: stop.learnKind, failed: limit == nil && readiness == .failed,
         writing: limit == nil ? shownWriting(stop, readiness: readiness) : nil)
     } upNext: {
       words(stop, readiness: readiness, limit: limit)
-    } actions: { offersLessons in
+    } actions: {
       actions(stop, readiness: readiness, limit: limit, offersLessons: offersLessons)
         .disabled(moving.isRunning)
     }
+    .loads(
+      isWriting ? firstLessonSetup(stop).map { [$0] } ?? [] : [], refreshable: false
+    )
     .taskThroughPush(
       id: FollowedStop(
         key: stop.key, writing: writing(stop), waits: waits, returns: returns,
@@ -102,8 +110,10 @@ struct UpNextScreen: View {
       if writing { waitedFor = stop.key }
     }
     .onChange(of: isWrittenWhileWaiting(stop)) { _, written in
-      writtenAt = written ? .now : nil
       if written, stop.kind == .lesson { announceWritten() }
+    }
+    .onChange(of: offersMeanwhile) { _, offers in
+      replacedAt = offers ? nil : .now
     }
     .announcesStatus(refusedLine(stop, readiness: readiness))
     .studySkipOptions(
@@ -349,9 +359,10 @@ struct UpNextScreen: View {
   ) -> some View {
     if limit == nil, readiness == .ready || readiness == .failed {
       UpNextActions(
-        stop: stop, back: story?.back, isBusy: isStarting(stop), failed: readiness == .failed
+        stop: stop, back: story?.back, isBusy: isStarting(stop), failed: readiness == .failed,
+        arrivedAt: replacedAt
       ) {
-        if !SecondTap.cameUnseen(at: writtenAt) { start(stop) }
+        start(stop)
       }
     } else {
       if let back = story?.back {
@@ -437,6 +448,19 @@ struct UpNextScreen: View {
   /// offered.
   private func isWrittenWhileWaiting(_ stop: GoalStop) -> Bool {
     waitedFor == stop.key && readiness(stop) == .ready
+  }
+
+  /// Only the goal's lesson 1 offers the ready lessons while it's written, never a later one.
+  private func offersLessons(_ stop: GoalStop) -> Bool {
+    guard let lessonID = stop.lessonId,
+      firstLessonSetup(stop)?.value?.firstLesson?.value1.id == lessonID
+    else { return false }
+
+    return readyLessons.lessons(ReadyLessonsQuery(goalID: goalID)).state != .empty
+  }
+
+  private func firstLessonSetup(_ stop: GoalStop) -> Resource<GoalOnboarding>? {
+    stop.kind == .lesson && stop.lessonId != nil ? onboarding.onboarding(goalID: goalID) : nil
   }
 
   private func isStarting(_ stop: GoalStop) -> Bool {
@@ -610,16 +634,11 @@ private struct StopSteps {
 private struct NextStopWait<Tile: View, UpNext: View, Actions: View>: View {
   let dots: StepDots?
   let goalID: String?
-  let lessonID: String?
   let isWaiting: Bool
   let note: BarNote?
   @ViewBuilder let tile: () -> Tile
   @ViewBuilder let upNext: () -> UpNext
-  /// Told whether the wait has lessons that are ready to play.
-  @ViewBuilder let actions: (_ offersLessons: Bool) -> Actions
-
-  @Environment(OnboardingStore.self) private var onboarding
-  @Environment(ReadyLessonsStore.self) private var readyLessons
+  @ViewBuilder let actions: () -> Actions
 
   var body: some View {
     // One column as main's; at a hinge the stop's tile takes the page before it, its words the other.
@@ -631,33 +650,15 @@ private struct NextStopWait<Tile: View, UpNext: View, Actions: View>: View {
         upNext()
       }
       .environment(\.stagePage, .words)
-      .bottomBar(note: note) { actions(offersLessons) }
+      .bottomBar(note: note) { actions() }
     } single: {
       StageList {
         upNext()
       }
-      .bottomBar(note: note) { actions(offersLessons) }
+      .bottomBar(note: note) { actions() }
     }
     .taskProgressBar(dots)
-    .loads(firstLessonSetup.map { [$0] } ?? [], refreshable: false)
     .measuresWait(surface: "nextStop", contentKind: "lesson", isActive: isWaiting, goalID: goalID)
-  }
-
-  /// Only the goal's lesson 1 offers the ready lessons while it's written, never a later one.
-  private var firstLessonSetup: Resource<GoalOnboarding>? {
-    guard isWaiting, let goalID, lessonID != nil else {
-      return nil
-    }
-
-    return onboarding.onboarding(goalID: goalID)
-  }
-
-  private var offersLessons: Bool {
-    guard let goalID, let lessonID,
-      firstLessonSetup?.value?.firstLesson?.value1.id == lessonID
-    else { return false }
-
-    return readyLessons.lessons(ReadyLessonsQuery(goalID: goalID)).state != .empty
   }
 }
 

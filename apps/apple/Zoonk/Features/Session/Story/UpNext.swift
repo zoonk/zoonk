@@ -247,6 +247,8 @@ struct UpNextActions: View {
   var failed = false
   /// The stop is being written: Start keeps its place, disabled, so nothing moves when it's ready.
   var isWaiting = false
+  /// When these took the place of another button, whose late press must not land on them.
+  var arrivedAt: ContinuousClock.Instant?
   let start: () -> Void
 
   var body: some View {
@@ -259,7 +261,7 @@ struct UpNextActions: View {
     }
 
     if failed, let skip {
-      BusyButton(isBusy: skip.isRunning, action: skip.run) {
+      BusyButton(isBusy: skip.isRunning, action: { press(skip.run) }) {
         Text(
           "Skip", tableName: "Home",
           comment: "Leaves out a long task, such as a mock exam, and goes on to the next lessons.")
@@ -268,7 +270,7 @@ struct UpNextActions: View {
       .disabled(isBusy)
     }
 
-    BusyButton(isBusy: isBusy, action: start) {
+    BusyButton(isBusy: isBusy, action: { press(start) }) {
       if failed {
         Text(
           "Try again", tableName: "Session",
@@ -286,6 +288,10 @@ struct UpNextActions: View {
     .buttonStyle(.mainAction)
     .keyboardShortcut(.defaultAction)
     .disabled(isWaiting || skip?.isRunning == true)
+  }
+
+  private func press(_ action: () -> Void) {
+    if !SecondTap.cameUnseen(at: arrivedAt) { action() }
   }
 }
 
