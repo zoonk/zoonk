@@ -1,55 +1,39 @@
-import { db, eq, foundRow, tables } from "@zoonk/db";
-import { attachFile } from "@zoonk/e2e/attach-file";
+import { db, tables } from "@zoonk/db";
 import { expectHydrated } from "@zoonk/e2e/hydration";
 import { uniqueTag } from "@zoonk/e2e/unique-tag";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
+import { PRODUCT_ACTION, RINGED, pageCourseFixture } from "@zoonk/testing/fixtures/page-lessons";
 import { brandFixture, productFixture } from "@zoonk/testing/fixtures/products";
+import { MS_PER_DAY } from "@zoonk/utils/date";
 import { expect, test } from "./fixtures";
 
-const PHOTO = {
-  buffer: Buffer.from(
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
-    "base64",
-  ),
-  mimeType: "image/png",
-  name: "chain.png",
-};
-
-test("a visitor brings a photo to a company, and a send that fails loses neither it nor their words", async ({
+test("a visitor plays a company's lesson from its page on zoonk.com, and is back on the page after", async ({
   page,
 }) => {
-  const { organization } = await brandSiteFixture({ name: `Halden Bikes ${uniqueTag()}` });
-  const isSite = eq(tables.brandSites.organizationId, organization.id);
-  const words = "stop my chain slipping on hills";
-  const box = page.getByRole("textbox", { name: "What do you want to do?" });
-  const material = page.getByRole("list", { name: "Your material" });
-  const send = page.getByRole("button", { name: "Build my plan" });
+  const name = `Halden Lamps ${uniqueTag()}`;
+  const { organization, product } = await brandSiteFixture({ name });
+
+  await pageCourseFixture({
+    organizationId: organization.id,
+    productId: product.id,
+    title: "Turn on a lamp",
+  });
 
   await page.goto(`/b/${organization.slug}`);
-  await expectHydrated(box);
-  await attachFile({ file: PHOTO, page, text: "A worn bike chain" });
-  await box.fill(words);
+  await page.getByRole("link", { name: /Turn on a lamp/u }).click();
+  await page.waitForURL(`**/b/${organization.slug}/lessons/*`);
+  await page.getByRole("button", { exact: true, name: RINGED }).click();
 
-  await expect(material).toContainText("chain");
-
-  await db.update(tables.brandSites).set({ removedAt: new Date() }).where(isSite);
-  await send.click();
-
-  await expect(page.getByRole("region", { name: "Courses" }).getByRole("alert")).toBeVisible();
-  await expect(box).toHaveValue(words);
-  await expect(material).toContainText("chain");
-
-  await db.update(tables.brandSites).set({ removedAt: null }).where(isSite);
-  await send.click();
-
-  await expect(page).toHaveURL(/\/ask\/[0-9a-f-]{36}$/u);
-
-  const request = foundRow(
-    await db.query.onboardingDrafts.findFirst({ where: { organizationId: organization.id } }),
+  await expect(page.getByRole("link", { name: PRODUCT_ACTION.label })).toHaveAttribute(
+    "href",
+    PRODUCT_ACTION.url,
   );
 
-  expect(request).toMatchObject({ prompt: words, sourceIds: [expect.any(String)] });
+  await page.getByRole("link", { name: `More from ${name}` }).click();
+  await page.waitForURL(`**/b/${organization.slug}`);
+
+  await expect(page.getByRole("link", { name: /Turn on a lamp.*Finished/u })).toBeVisible();
 });
 
 test("someone follows a company and one of its products, and finds both first on the list", async ({
@@ -67,6 +51,8 @@ test("someone follows a company and one of its products, and finds both first on
 
   await page.getByRole("link", { exact: true, name: "Products" }).click();
   await page.getByRole("link", { name: product.name }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: product.name })).toBeVisible();
 
   await page.getByRole("button", { name: `Follow ${product.name}` }).click();
 
@@ -92,6 +78,35 @@ test("someone follows a company and one of its products, and finds both first on
 
   await expect(followed).toHaveCount(0);
   await expect(page.getByText("“no such brand” isn’t here yet.")).toBeVisible();
+});
+
+test("a new lesson of a company someone follows opens from their list, ready to play", async ({
+  authenticatedPage: page,
+  withProgressUser,
+}) => {
+  const name = `Moss Lamps ${uniqueTag()}`;
+  const { organization, product } = await brandSiteFixture({ name });
+
+  await Promise.all([
+    db
+      .insert(tables.follows)
+      .values({
+        followedAt: new Date(Date.now() - MS_PER_DAY),
+        organizationId: organization.id,
+        userId: withProgressUser.id,
+      }),
+    pageCourseFixture({
+      organizationId: organization.id,
+      productId: product.id,
+      title: "Turn on a lamp",
+    }),
+  ]);
+
+  await page.goto("/brands");
+  await page.getByRole("link", { name: /Turn on a lamp/u }).click();
+  await page.waitForURL(`**/b/${organization.slug}/lessons/*`);
+
+  await expect(page.getByRole("button", { exact: true, name: RINGED })).toBeVisible();
 });
 
 test("a visitor opens each part of a company nobody claimed, and learns whose courses they are", async ({

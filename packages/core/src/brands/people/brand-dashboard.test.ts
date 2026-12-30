@@ -296,7 +296,8 @@ describe("what a company reads about its learners", () => {
     });
 
     expect(JSON.stringify(people)).not.toContain(ben.user.email);
-    expect(agreed).toMatchObject({ person: { wants: "Nobody pays me" }, status: "ready" });
+    expect(agreed.status).toBe("ready");
+    expect(JSON.stringify(agreed)).not.toContain("Nobody pays me");
     expect(silent).toStrictEqual({ status: "notFound" });
 
     await db
@@ -343,7 +344,7 @@ describe("what a company reads about its learners", () => {
     });
 
     expect(person).toMatchObject({
-      person: { email: user.email, followsOnly: true, learning: [], lessons: 0, wants: null },
+      person: { email: user.email, followsOnly: true, learning: [], lessons: 0 },
     });
 
     expect(jobs).toMatchObject({ people: [] });

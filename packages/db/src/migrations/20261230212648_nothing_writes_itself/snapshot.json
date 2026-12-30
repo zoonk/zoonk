@@ -11,11 +11,7 @@
   "footprints": [
     {
       "statementType": "drop_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "academy_courses"
-      ],
+      "statementTarget": ["table", "public", "academy_courses"],
       "writes": [
         "s|fk|public.academy_courses.academy_courses_asked_id_fkey",
         "n|fk|public.academy_courses.academy_courses_asked_id_fkey",
@@ -30,11 +26,7 @@
     },
     {
       "statementType": "drop_fk",
-      "statementTarget": [
-        "table",
-        "public",
-        "onboarding_drafts"
-      ],
+      "statementTarget": ["table", "public", "onboarding_drafts"],
       "writes": [
         "s|fk|public.onboarding_drafts.onboarding_drafts_brand_hold_id_fkey",
         "n|fk|public.onboarding_drafts.onboarding_drafts_brand_hold_id_fkey",
@@ -49,12 +41,7 @@
     },
     {
       "statementType": "drop_index",
-      "statementTarget": [
-        "index",
-        "public",
-        "academy_courses",
-        "academy_courses_asked_id_idx"
-      ],
+      "statementTarget": ["index", "public", "academy_courses", "academy_courses_asked_id_idx"],
       "writes": [
         "s|idx|public.academy_courses_asked_id_idx",
         "n|idx|public.academy_courses_asked_id_idx",
@@ -70,15 +57,8 @@
     },
     {
       "statementType": "alter_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "academy_courses",
-        "line"
-      ],
-      "writes": [
-        "s|colprop|public.academy_courses.line.notNull"
-      ],
+      "statementTarget": ["column", "public", "academy_courses", "line"],
+      "writes": ["s|colprop|public.academy_courses.line.notNull"],
       "reads": [
         "n|tbl|public.academy_courses",
         "n|sch|public",
@@ -88,15 +68,8 @@
     },
     {
       "statementType": "alter_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "academy_courses",
-        "plan"
-      ],
-      "writes": [
-        "s|colprop|public.academy_courses.plan.notNull"
-      ],
+      "statementTarget": ["column", "public", "academy_courses", "plan"],
+      "writes": ["s|colprop|public.academy_courses.plan.notNull"],
       "reads": [
         "n|tbl|public.academy_courses",
         "n|sch|public",
@@ -106,28 +79,14 @@
     },
     {
       "statementType": "alter_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "brand_pages",
-        "example"
-      ],
-      "writes": [
-        "s|colprop|public.brand_pages.example.notNull"
-      ],
-      "reads": [
-        "n|tbl|public.brand_pages",
-        "n|sch|public",
-        "n|col|public.brand_pages.example"
-      ],
+      "statementTarget": ["column", "public", "brand_pages", "example"],
+      "writes": ["s|colprop|public.brand_pages.example.notNull"],
+      "reads": ["n|tbl|public.brand_pages", "n|sch|public", "n|col|public.brand_pages.example"],
       "sqlHash": "02d35ee9bd96fd70"
     }
   ],
   "deltas": [
-    {
-      "op": "drop",
-      "key": "indexes\u0000[\"public\",\"academy_courses_asked_id_idx\"]"
-    },
+    { "op": "drop", "key": "indexes\u0000[\"public\",\"academy_courses_asked_id_idx\"]" },
     {
       "op": "drop",
       "key": "fks\u0000[\"public\",\"academy_courses\",\"academy_courses_asked_id_fkey\"]"
@@ -139,23 +98,17 @@
     {
       "op": "alter",
       "key": "columns\u0000[\"public\",\"academy_courses\",\"line\"]",
-      "set": {
-        "notNull": false
-      }
+      "set": { "notNull": false }
     },
     {
       "op": "alter",
       "key": "columns\u0000[\"public\",\"academy_courses\",\"plan\"]",
-      "set": {
-        "notNull": false
-      }
+      "set": { "notNull": false }
     },
     {
       "op": "alter",
       "key": "columns\u0000[\"public\",\"brand_pages\",\"example\"]",
-      "set": {
-        "notNull": false
-      }
+      "set": { "notNull": false }
     }
   ]
 }

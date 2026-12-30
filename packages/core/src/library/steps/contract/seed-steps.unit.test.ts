@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { localizeObject } from "../../../../../db/src/seed/_utils/localize";
+import { SEED_LANGUAGES, localizeObject } from "../../../../../db/src/seed/_utils/localize";
+import { COMPANY_COURSES } from "../../../../../db/src/seed/company/company-lessons";
 import { enemCourse } from "../../../../../db/src/seed/library/enem/enem-course";
 import { censoLiteracyTable } from "../../../../../db/src/seed/library/enem/enem-data-tables";
 import { englishCourse } from "../../../../../db/src/seed/library/english/english-course";
@@ -31,9 +32,24 @@ const seededSteps = courses.flatMap((course) =>
     ),
 );
 
+const companySteps = COMPANY_COURSES.flatMap(({ key, lessons }) =>
+  lessons.flatMap(({ screens }) =>
+    screens.flatMap(({ alt, content, kind = "explanation" as const }, position) =>
+      SEED_LANGUAGES.map((language) => ({
+        content: {
+          ...localizeObject(content, language),
+          ...(alt && { image: { alt: alt.in(language), prompt: alt.in(language) } }),
+        },
+        kind,
+        name: `${key} screen ${String(position)} (${language})`,
+      })),
+    ),
+  ),
+);
+
 describe("seeded lesson steps", () => {
   it("follow the step contract, which the player needs to show them", () => {
-    const issues = seededSteps.flatMap(({ content, kind, name }) => {
+    const issues = [...seededSteps, ...companySteps].flatMap(({ content, kind, name }) => {
       const result = safeParseStepContent(kind, content);
       return result.success ? [] : [`${name}: ${describeContentIssues(result.error).join("; ")}`];
     });

@@ -142,7 +142,11 @@ function readScreenKind(
     return change === "added" ? "created" : "removed";
   }
 
-  if (screens.some(({ picture }) => picture.after?.url !== picture.before?.url)) {
+  if (
+    screens.some(({ optionPictures, picture }) =>
+      [picture, ...optionPictures].some(({ after, before }) => after?.url !== before?.url),
+    )
+  ) {
     return "picture";
   }
 

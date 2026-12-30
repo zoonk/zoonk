@@ -7,7 +7,7 @@ import { getExtracted } from "next-intl/server";
 
 type Props = LayoutProps<"/[lang]/b/[brandSlug]">;
 
-/** A company on zoonk.com: who it is, then its courses, products, jobs and people, all always there. */
+/** A company on zoonk.com: who it is, then its lessons, products, jobs and people, all always there. */
 export default async function BrandLayout({ children, params }: Props) {
   const [t, { brand, language }] = await Promise.all([getExtracted(), readBrand(params)]);
 
@@ -33,7 +33,7 @@ export default async function BrandLayout({ children, params }: Props) {
         brandJsonLd({ brand, url }),
       ]}
       tabs={[
-        { href: path, label: t("Courses"), segment: null },
+        { href: path, label: brand.isClaimed ? t("Lessons") : t("Courses"), segment: null },
         { href: `${path}/products`, label: t("Products"), segment: "products" },
       ]}
     >

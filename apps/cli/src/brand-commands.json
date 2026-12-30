@@ -251,7 +251,7 @@
       "personId"
     ],
     "command": "person",
-    "description": "One person who agreed the company sees them: what they asked for, the lessons they finished on its page, and how far they are in each thing they're learning. For someone who only follows it, their name and email.",
+    "description": "One person who agreed the company sees them: the lessons they finished on its page, and how far they are in each thing they're learning. For someone who only follows it, their name and email.",
     "file": false,
     "method": "GET",
     "options": [],

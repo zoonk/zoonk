@@ -7,9 +7,11 @@ import { LessonVisual } from "@zoonk/learn/visuals/lesson-visual";
 import { WaysCompared } from "@zoonk/player/lesson/_components/ways-compared";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { cn } from "@zoonk/ui/lib/utils";
-import { AccessibilityIcon, CheckIcon, EyeOffIcon, XIcon } from "lucide-react";
+import { CheckIcon, EyeOffIcon, XIcon } from "lucide-react";
 import { ChangedText } from "./changed-text";
 import { Labeled, Note } from "./labeled";
+import { OptionPictures } from "./option-pictures";
+import { ReadAloud } from "./read-aloud";
 import { type ReviewWords } from "./review-words";
 import { ReviewedPicture } from "./reviewed-picture";
 
@@ -134,89 +136,92 @@ function getScreenNote({ change, was }: Screen, words: ReviewWords): string | nu
   return was === null ? null : words.moved;
 }
 
-/** What a picture says to someone who can't see it. */
-function ReadAloud({ children, words }: { children: React.ReactNode; words: ReviewWords }) {
-  return (
-    <p className="text-muted-foreground flex gap-2 text-sm">
-      <AccessibilityIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-      <span className="sr-only">{words.parts.alt}</span>
-      <span className="min-w-0 wrap-anywhere">{children}</span>
-    </p>
-  );
-}
-
-function OptionPicture({
-  picture,
-  words,
-}: Pick<Screen["optionPictures"][number], "picture"> & { words: ReviewWords }) {
-  return (
-    <div className="mt-2 flex flex-col gap-2 ps-6.5">
-      <ReviewedPicture picture={{ ...picture, frame: null, ring: null }} />
-      {picture.alt && <ReadAloud words={words}>{picture.alt}</ReadAloud>}
-    </div>
-  );
-}
-
 /** What people read on a screen, in the order they meet it, each option over its picture. */
 function ScreenLines({
+  isNew,
   item: { lines, optionPictures },
   words,
 }: {
+  isNew: boolean;
   item: Pick<Screen, "lines" | "optionPictures">;
   words: ReviewWords;
 }) {
-  const pictureOf = ({ after, role }: ReviewLine) =>
-    role === "answer" ? optionPictures.find(({ option }) => option === after)?.picture : undefined;
+  const answers = lines.filter(({ role }) => role === "answer");
 
-  return lines.map((line, index) => {
-    const picture = pictureOf(line);
-    const above = lines[index - 1];
+  const optionOf = (line: ReviewLine | undefined) =>
+    optionPictures.find(({ index }) => line !== undefined && answers[index] === line);
 
-    return (
-      <div
-        className={cn(
-          line.role === "text" &&
-            above?.role === "answer" &&
-            !pictureOf(above) &&
-            "text-muted-foreground -mt-2 ps-6.5 text-sm",
-        )}
-        // oxlint-disable-next-line react/no-array-index-key -- a screen's lines never reorder
-        key={index}
-      >
-        <ScreenLine line={line} words={words} />
-        {picture && <OptionPicture picture={picture} words={words} />}
-      </div>
-    );
-  });
+  const unplaced = optionPictures.filter(({ index }) => !answers[index]);
+
+  return (
+    <>
+      {lines.map((line, index) => {
+        const option = optionOf(line);
+        const above = lines[index - 1];
+
+        return (
+          <div
+            className={cn(
+              line.role === "text" &&
+                above?.role === "answer" &&
+                !optionOf(above) &&
+                "text-muted-foreground -mt-2 ps-6.5 text-sm",
+            )}
+            // oxlint-disable-next-line react/no-array-index-key -- a screen's lines never reorder
+            key={index}
+          >
+            <ScreenLine line={line} words={words} />
+            {option && <OptionPictures isNew={isNew} option={option} words={words} />}
+          </div>
+        );
+      })}
+      {unplaced.map((option) => (
+        <OptionPictures isNew={isNew} key={option.index} option={option} words={words} />
+      ))}
+    </>
+  );
 }
 
 type Figure = NonNullable<Screen["figure"]["after"]>;
 
-function FigureSide({ figure: { chart, compare }, note }: { figure: Figure; note: string | null }) {
+function FigureSide({
+  figure: { chart, compare },
+  isPage,
+  note,
+}: {
+  figure: Figure;
+  isPage: boolean;
+  note: string | null;
+}) {
   return (
     <div className="flex flex-col gap-1.5">
       {note && <p className="text-muted-foreground text-xs">{note}</p>}
-      <LessonVisual visual={chart} />
+      <LessonVisual isPlain={isPage} visual={chart} />
       {compare && <WaysCompared compare={compare} />}
     </div>
   );
 }
 
 function FigureChange({
-  figure: { after, before },
+  item: {
+    figure: { after, before },
+    isPage,
+  },
   isNew,
   words: { screens },
 }: {
-  figure: Screen["figure"];
   isNew: boolean;
+  item: Pick<Screen, "figure" | "isPage">;
   words: ReviewWords;
 }) {
   const isSame = JSON.stringify(after) === JSON.stringify(before);
 
   return (
     <>
-      {before && !isSame && <FigureSide figure={before} note={screens.removed} />}
-      {after && <FigureSide figure={after} note={isNew || isSame ? null : screens.added} />}
+      {before && !isSame && <FigureSide figure={before} isPage={isPage} note={screens.removed} />}
+      {after && (
+        <FigureSide figure={after} isPage={isPage} note={isNew || isSame ? null : screens.added} />
+      )}
     </>
   );
 }
@@ -270,9 +275,9 @@ export function ScreenChange({
   item: Screen;
   words: ReviewWords;
 }) {
-  const { button, facts, figure, hasUnseen, isProduct, picture } = item;
+  const { button, facts, hasUnseen, isProduct, picture } = item;
   const note = isNewLesson ? null : getScreenNote(item, words);
-  const read = <ScreenLines item={item} words={words} />;
+  const read = <ScreenLines isNew={isNewLesson} item={item} words={words} />;
 
   return (
     <div className="flex flex-col gap-3">
@@ -280,7 +285,7 @@ export function ScreenChange({
       {!isProduct && read}
       <PictureChange isNew={isNewLesson} picture={picture} words={words} />
       {isProduct && read}
-      <FigureChange figure={figure} isNew={isNewLesson} words={words} />
+      <FigureChange item={item} isNew={isNewLesson} words={words} />
       <ButtonChange button={button} isNew={isNewLesson} words={words} />
       {facts.map(({ after, before, part }) => {
         const text = <ChangedText after={after} before={isNewLesson ? after : before} />;

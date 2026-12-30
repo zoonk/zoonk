@@ -12,15 +12,8 @@
   "footprints": [
     {
       "statementType": "alter_column",
-      "statementTarget": [
-        "column",
-        "public",
-        "brand_problems",
-        "answerable"
-      ],
-      "writes": [
-        "s|colprop|public.brand_problems.answerable.notNull"
-      ],
+      "statementTarget": ["column", "public", "brand_problems", "answerable"],
+      "writes": ["s|colprop|public.brand_problems.answerable.notNull"],
       "reads": [
         "n|tbl|public.brand_problems",
         "n|sch|public",
@@ -33,9 +26,7 @@
     {
       "op": "alter",
       "key": "columns\u0000[\"public\",\"brand_problems\",\"answerable\"]",
-      "set": {
-        "notNull": false
-      }
+      "set": { "notNull": false }
     }
   ]
 }

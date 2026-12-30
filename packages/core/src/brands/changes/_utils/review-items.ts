@@ -67,6 +67,7 @@ function pictureItem(
     facts: [],
     figure: { after: null, before: null },
     hasUnseen: false,
+    isPage: false,
     isProduct: false,
     kind: "screen",
     lines: [],
@@ -271,6 +272,7 @@ function fieldItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
         screenItem({
           after: field.after,
           before: field.before,
+          isPage: names.onPage.has(change.id),
           names,
           pictures: { after: pictureId, before: pictureId },
           position: (screen?.position ?? 0) + 1,

@@ -1,13 +1,10 @@
 import "server-only";
-import { db, desc } from "@zoonk/db";
-import { escapeLike } from "@zoonk/db/utils";
 import { normalizeString } from "@zoonk/utils/string";
 import { cacheLife, cacheTag } from "next/cache";
 import { siteTag } from "../../cache/tags";
-import { getAcademy } from "../academy/get-academy";
 import { readPageParts } from "../directory/_utils/page-parts";
 import { type ProductParts, readProductParts } from "../directory/_utils/product-parts";
-import { PUBLIC_ANSWER } from "../problems/_utils/answered-problem";
+import { listCompanyCourses } from "../lessons/company-courses";
 import { listCompanyProducts } from "../products/list-company-products";
 
 type Place = { language: string; organizationId: string };
@@ -46,40 +43,33 @@ export async function getSiteProduct({
 
 const SEARCH_LIMIT = 5;
 
-/** A company's products, its courses and its written lessons, by name. */
+/** A company's products and what it teaches about them, by name. */
 export async function searchSite({ language, organizationId, query }: Place & { query: string }) {
   const words = normalizeString(query);
 
   if (!words) {
-    return { courses: [], lessons: [], products: [] };
+    return { lessons: [], products: [] };
   }
 
-  const [products, academy, lessons] = await Promise.all([
+  const [products, courses] = await Promise.all([
     listSiteProducts({ language, organizationId }),
-    getAcademy({ language, organizationId }),
-    db.query.lessons.findMany({
-      columns: { id: true, title: true },
-      limit: SEARCH_LIMIT,
-      orderBy: (row) => [desc(row.createdAt), desc(row.id)],
-      where: {
-        contentStatus: "completed",
-        homeChapter: { homeCourse: { ...PUBLIC_ANSWER, archivedAt: { isNull: true } } },
-        language,
-        normalizedTitle: { like: `%${escapeLike(words)}%` },
-        organizationId,
-        visibility: "public",
-      },
-    }),
+    listCompanyCourses({ language, organizationId }),
   ]);
 
   const matches = <Row>(rows: readonly Row[], name: (row: Row) => string) =>
     rows.filter((row) => normalizeString(name(row)).includes(words)).slice(0, SEARCH_LIMIT);
 
+  const lessons = courses.flatMap((course) =>
+    course.lessons.map(({ id, title }, index) => ({
+      courseSlug: course.slug,
+      id,
+      place: index + 1,
+      title: course.lessons.length > 1 ? title : course.title,
+    })),
+  );
+
   return {
-    courses: matches(academy.courses, (course) => `${course.title} ${course.line}`).map(
-      ({ id, slug, title }) => ({ id, slug, title }),
-    ),
-    lessons,
+    lessons: matches(lessons, ({ title }) => title),
     products: matches(products, (product) => `${product.name} ${product.line ?? ""}`),
   };
 }

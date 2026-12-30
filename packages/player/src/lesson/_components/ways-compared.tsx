@@ -50,7 +50,7 @@ function Way({ isOurs = false, way }: { isOurs?: boolean; way: Compare["ours"] }
 /** Each way someone does this today with what it's good for and where it stops, and the company's last. */
 export function WaysCompared({ compare: { others, ours } }: { compare: Compare }) {
   return (
-    <ul className="w-full" data-slot="ways-compared">
+    <ul className="bg-card w-full rounded-xl border p-4 sm:p-5" data-slot="ways-compared">
       {others.map((way) => (
         <Way key={way.name} way={way} />
       ))}

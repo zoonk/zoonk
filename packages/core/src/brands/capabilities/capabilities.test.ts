@@ -1103,7 +1103,6 @@ describe("who a company sees", () => {
       finishedLessons: 0,
       following: true,
       learning: [],
-      wrote: [],
     });
   });
 
