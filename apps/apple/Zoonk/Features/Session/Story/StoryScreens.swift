@@ -385,14 +385,18 @@ private struct MissionDiscs: View {
         .settles(delay: isNew ? .beat + Double(index) * .stagger : 0, from: isNew ? 0.5 : 1)
     } else {
       Group {
-        if mission.kind == .askBuddy {
+        switch mission.kind {
+        case .askBuddy:
           BuddyFace(kind: facts.buddy.kind, glasses: facts.buddy.glasses)
-        } else {
+        case .challenge:
+          TricksterCharacter(faceOnly: true)
+            .frame(width: size * 0.45, height: size * 0.45)
+        default:
           Image(systemName: mission.kind.learnKind.systemImage)
             .font(.system(size: size * 0.38, weight: .medium))
+            .foregroundStyle(mission.kind.learnKind.color)
         }
       }
-      .foregroundStyle(.brainText)
       .frame(width: size, height: size)
       .overlay {
         Circle().strokeBorder(Color.brain.opacity(0.4), lineWidth: 2)

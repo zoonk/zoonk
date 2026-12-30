@@ -47,7 +47,7 @@ function MissionDisc({
         DISC_SIZE[size],
         done
           ? "bg-brain text-background"
-          : "text-brain-text ring-brain/40 ring-2 ring-inset **:data-[slot=kind-mark]:text-current",
+          : "ring-brain/40 ring-2 ring-inset",
         done && isNew && NEW_HALO,
         done && isNew && arrives && "animate-settle",
       )}
