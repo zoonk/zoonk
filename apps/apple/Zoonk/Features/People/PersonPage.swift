@@ -290,7 +290,7 @@ struct EducationTitle: View {
   }
 
   var body: some View {
-    SectionTitle(Self.name).rowInsets(.top, 24).listRowSeparator(.hidden)
+    SectionTitle(Self.name, role: .section).rowInsets(.top, 24).listRowSeparator(.hidden)
   }
 }
 
