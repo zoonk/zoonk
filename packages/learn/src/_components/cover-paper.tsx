@@ -6,14 +6,15 @@ const FIRST = 14;
 /** The second copy stands half a step on, so the copies never line up in columns. */
 const PLACES = [FIRST, FIRST + STEP / 2];
 const FADE = 5;
+/** A narrower card has room for a copy or two, which look like smudges. */
+const LEAST_WIDTH = 60;
 
-/** It comes in after the words and is gone before the picture, so a card with no room between has none. */
+/** It comes in after the words and is gone before the picture. */
 const STYLE: React.CSSProperties = {
   maskComposite: "intersect",
   maskImage: `linear-gradient(to right, transparent 30rem, #000 42rem), linear-gradient(to left, transparent ${COVER_ART_WIDTH}rem, #000 ${COVER_ART_WIDTH + FADE}rem)`,
   opacity: 0.18,
-  // A phone's picture has no room beside it.
-  width: "min(100%, var(--cover-room, 0rem) * 999)",
+  width: `clamp(0px, (100% - ${LEAST_WIDTH}rem) * 9999, 100%)`,
 };
 
 /**
