@@ -575,7 +575,7 @@ describe("saving answers", () => {
 
   it.each([
     ["a link", false],
-    ["a tap on Today", true],
+    ["a tap on Learn", true],
   ])("brings back a typed answer never graded, opened from %s", async (_, fromToday) => {
     const typed = "Because it's probably around there";
     const writing = teachingStep("typedAnswer");

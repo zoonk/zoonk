@@ -223,7 +223,7 @@ export function readWords(): PageText {
 export type PageKind = "app" | "long-form" | "marketing";
 
 const LONG_FORM_PATH =
-  /^(?:\/[a-z]{2})?\/(?:commercial-disclosure|learn|privacy|terms)(?:[/?#]|$)|\/l\/[^/?#]+\/?(?:[?#]|$)/u;
+  /^(?:\/[a-z]{2})?\/(?:commercial-disclosure|learn\/[^/?#]+|privacy|terms)(?:[/?#]|$)|\/l\/[^/?#]+\/?(?:[?#]|$)/u;
 
 const MARKETING_PATH =
   /^(?:\/[a-z]{2})?(?:\/?(?:[?#]|$)|\/(?:b|blog|c|courses|features|plan-link|pricing|solutions)(?:[/?#]|$))/u;

@@ -16,6 +16,7 @@ struct LearnerSummary: Equatable, Sendable {
   /// changes a goal's days left), the subscription's next change or the session's end.
   let nextChangeAt: Date
   let places: LearnerPlaces
+  var progress: Components.Schemas.GoalNumber? = nil
   let readAt: Date
   let tier: LearnerTier
   let timeZone: String?
@@ -34,7 +35,7 @@ struct LearnerNext: Equatable, Sendable {
   let number: Int?
   let title: String?
 
-  /// Today's name for it.
+  /// Learn's name for it.
   var displayTitle: String {
     GoalStop.name(kind: kind, title: title, number: number, isEasier: isEasier)
   }
@@ -51,7 +52,7 @@ struct LearnerGoal: Equatable, Identifiable, Sendable {
   /// The level of the goal's next lesson in that course, where its page opens the outline.
   var courseLevel: CourseLevel? = nil
   let id: String
-  /// Questions are left before its plan is set, so continuing it opens its setup instead of Today.
+  /// Questions are left before its plan is set, so continuing it opens its setup instead of Learn.
   var isSettingUp = false
   let kind: Kind
   /// The language the goal is studied in, which its country picker names countries in.
@@ -361,6 +362,7 @@ func makeLearnerSummary(_ summary: Components.Schemas.LearnerSummary) -> Learner
       mindMaps: summary.places.mindMaps,
       mistakes: summary.places.mistakes,
       speaking: summary.places.speaking),
+    progress: summary.progress?.value1,
     readAt: dateFromEpochMilliseconds(summary.readAt),
     tier: LearnerTier(rawValue: summary.tier.rawValue) ?? .free,
     timeZone: summary.timeZone,

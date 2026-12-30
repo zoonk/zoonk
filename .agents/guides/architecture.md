@@ -17,7 +17,7 @@ Each package's code imports only the ones listed before it; the one exception is
 - `ui`: the design system's components, patterns, hooks, styles and interaction helpers ([boundary](../../AGENTS.md#architecture-shared-by-all-workspaces), [README](../../packages/ui/README.md)).
 - `auth`: Better Auth's setup, sessions, accounts and subscriptions.
 - `core`: every business rule, permission check, read, write, admission and follow-up ([core](../../packages/core/AGENTS.md)). Apps call it; it never imports an app. What others may see of a person, and every change to someone's own page, follows [people's pages](people-pages.md).
-- `learn`: the learner's screens (Today, Plan, Progress, exams, onboarding and the rest) as components that render core's view models; an app injects routes, auth and data ([README](../../packages/learn/README.md)).
+- `learn`: the learner's screens (Learn, All stages, Practice, Progress, exams, onboarding and the rest) as components that render core's view models; an app injects routes, auth and data ([README](../../packages/learn/README.md)).
 - `player`: the lesson player that runs a lesson's screens ([README](../../packages/player/README.md)).
 - `review`: a content change before and after, and the bar that decides on it. Admin, Zoonk's approval page and a company's dashboard pass in their own words and actions.
 - `learner-web`: what a Next.js app needs to serve `learn`'s and `player`'s screens: their route views, Server Actions, browser session, navigation and words. Main and `sites` mount them; each keeps its route files and says what's its own with `LearnerSiteProvider`.

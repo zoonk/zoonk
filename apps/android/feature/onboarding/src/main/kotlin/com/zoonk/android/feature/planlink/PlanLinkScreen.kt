@@ -28,7 +28,6 @@ import com.zoonk.android.app.shell.MakeRoomContent
 import com.zoonk.android.app.shell.MakeRoomSheet
 import com.zoonk.android.app.shell.heldGoals
 import com.zoonk.android.data.AnalyticsEvent
-import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.LoadState
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.SessionState
@@ -44,11 +43,12 @@ import com.zoonk.android.feature.onboarding.goalLimitMessage
 import com.zoonk.android.feature.onboarding.goalStartLimit
 import com.zoonk.android.feature.onboarding.lifted
 import com.zoonk.android.feature.onboarding.start.AccountActions
-import com.zoonk.android.feature.plan.SharedPlanPath
-import com.zoonk.android.feature.plan.SharedPlanReadout
+import com.zoonk.android.feature.stages.SharedPlanPath
+import com.zoonk.android.feature.stages.SharedPlanReadout
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.navigation.AppTab
+import com.zoonk.android.navigation.PageFailure
 import com.zoonk.android.ui.ActOn
 import com.zoonk.android.ui.VisitOf
 import com.zoonk.android.ui.components.Button
@@ -134,7 +134,7 @@ internal fun PlanLinkScreen(
         if (goal.isNew) {
             navigator.open(AppRoute.GoalSetup(goal.goalId, personalize = true))
         } else {
-            navigator.showRoot(AppTab.Plan)
+            navigator.openLink(AppRoute.Plan())
         }
         navigator.celebrate(goal.missions)
     }
@@ -148,7 +148,7 @@ internal fun PlanLinkScreen(
     val limit = (vm.failure as? CourseStartFailure.Limit)?.reason?.takeUnless { GoalError.Limit(it).lifted() }
 
     if (room == null && vm.roomOpen) LaunchedEffect(vm.pausing) { vm.closeRoom() }
-    LaunchedEffect(link?.owner) { if (link?.owner != null) navigator.showRoot(AppTab.Plan) }
+    LaunchedEffect(link?.owner) { if (link?.owner != null) navigator.openLink(AppRoute.Plan()) }
 
     PageScaffold(
         onBack = navigator::back,
@@ -164,7 +164,7 @@ internal fun PlanLinkScreen(
                         LimitBar(
                             limit,
                             onSubscribe = { navigator.open(AppRoute.Subscription) },
-                            onOpenPlan = { navigator.showRoot(AppTab.Plan) },
+                            onOpenPlan = { navigator.openLink(AppRoute.Plan()) },
                         )
                     } else {
                         Button(busy = vm.isStarting, modifier = Modifier.fillMaxWidth(), onClick = {
@@ -242,15 +242,11 @@ internal fun PlanLinkScreen(
             }
 
             is LoadState.Failed -> {
-                if (shown.error == ApiError.NotFound) {
-                    NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Today) }, Modifier.padding(padding))
-                } else {
-                    LoadFailedMessage(onRetry = { scope.launch { resource.refresh() } }, modifier = Modifier.padding(padding))
-                }
+                PageFailure(shown.error, navigator, Modifier.padding(padding)) { scope.launch { resource.refresh() } }
             }
 
             LoadState.Empty -> {
-                NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Today) }, Modifier.padding(padding))
+                NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Learn) }, Modifier.padding(padding))
             }
 
             LoadState.Idle, LoadState.Loading -> {

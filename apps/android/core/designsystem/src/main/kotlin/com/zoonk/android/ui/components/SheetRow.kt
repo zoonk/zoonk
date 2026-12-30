@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.zoonk.android.ui.theme.zoonkType
 
 /**
- * Main's `SheetRow`: a row that opens a sheet titled [title], as Today's limit, missions and week rows do. [row] draws
+ * Main's `SheetRow`: a row that opens a sheet titled [title], as Learn's limit, missions and week rows do. [row] draws
  * the row with the tap it's given; [footer] is the sheet's one action, pinned under what scrolls. A row that unfolding
  * moves to another pane takes its [opened] from above the panes, so its sheet stays open.
  */

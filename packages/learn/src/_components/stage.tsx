@@ -60,7 +60,7 @@ export function StageObject({ className, ...props }: React.ComponentProps<"div">
 }
 
 /**
- * `as` is `h2` where the stage sits under a page's own title, such as a finished goal's Today: a
+ * `as` is `h2` where the stage sits under a page's own title, such as a finished goal's Learn: a
  * block's title there, a size under the page's.
  */
 export function StageTitle({
@@ -72,7 +72,7 @@ export function StageTitle({
   return (
     <Heading
       className={cn(
-        "row-start-4 mt-6 max-w-full wrap-anywhere outline-none lg:mt-10 [@media(height<36em)]:mt-3 [[data-slot=stage-kicker]~&]:mt-3",
+        "row-start-4 mt-6 max-w-full wrap-anywhere hyphens-auto outline-none [hyphenate-limit-chars:12] lg:mt-10 [@media(height<36em)]:mt-3 [[data-slot=stage-kicker]~&]:mt-3",
         Heading === "h1"
           ? "text-title lg:text-5xl lg:leading-[1.1] lg:tracking-[-0.03em]"
           : "text-section text-balance",

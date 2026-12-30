@@ -64,11 +64,13 @@ describe(getPathOnboarding, () => {
 
     await expect(readFirstLesson(none?.id ?? "")).resolves.toBeNull();
 
+    const cover = { line: writing.description, minutes: 4, picture: null };
+
     await expect(Promise.all(goals.map((goal) => readFirstLesson(goal.id)))).resolves.toStrictEqual(
       [
-        { id: writing.id, minutes: 4, status: "writing", title: "Why birds sing at dawn" },
-        { id: ready.id, minutes: 4, status: "ready", title: ready.title },
-        { id: setAside.id, minutes: 4, status: "stopped", title: setAside.title },
+        { ...cover, id: writing.id, status: "writing", title: "Why birds sing at dawn" },
+        { ...cover, id: ready.id, status: "ready", title: ready.title },
+        { ...cover, id: setAside.id, status: "stopped", title: setAside.title },
       ],
     );
   });

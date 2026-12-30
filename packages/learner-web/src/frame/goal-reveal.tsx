@@ -15,7 +15,7 @@ import { WEB_ONBOARDING_ACTIONS } from "../onboarding/onboarding-client-actions"
 type PlanRevealProps = React.ComponentProps<typeof PlanReveal>;
 
 /**
- * Today and Plan while the plan waits to be shown: the plan's reveal itself, in the tab's frame, so
+ * Learn and All stages while the plan waits to be shown: the plan's reveal itself, in the tab's frame, so
  * the first lesson is one press away. Starting ends the reveal.
  */
 export function GoalReveal({
@@ -26,7 +26,7 @@ export function GoalReveal({
   questionsLeft,
   readyLessons,
   titled,
-  toToday,
+  toLearn,
   userId,
 }: {
   goal: PlanRevealProps["goal"];
@@ -37,19 +37,19 @@ export function GoalReveal({
   readyLessons: ReadyLessonsPage;
   /** The header holds the page's title. */
   titled?: boolean;
-  toToday: () => void;
+  toLearn: () => void;
   userId: string;
 }) {
   const router = useRouter();
   const startStop = useOpenStop(userId);
   const openFailed = useStepOpenFailedToast();
-  const place = { goalId: goal.id, today: true };
+  const place = { goalId: goal.id, home: true };
 
-  // The save already ended the reveal, so a step that then fails to open is started again from Today.
+  // The save already ended the reveal, so a step that then fails to open is started again from Learn.
   const openStop: OpenStop = async (stop) => {
     if (!(await startStop(stop))) {
       openFailed();
-      toToday();
+      toLearn();
     }
 
     return true;
@@ -71,7 +71,7 @@ export function GoalReveal({
             openStop={openStop}
             run={null}
             subject={goal.displayName}
-            toToday={toToday}
+            toLearn={toLearn}
           />
         </ReadyLessons>
       </OnboardingFrame>

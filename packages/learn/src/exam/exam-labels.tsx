@@ -47,7 +47,7 @@ export function useExamDayText() {
   };
 }
 
-/** An estimated day reads "~", as the Plan writes it, and has no weekday anyone knows yet. */
+/** An estimated day reads "~", as All stages writes it, and has no weekday anyone knows yet. */
 export function useExamDayDate() {
   const t = useExtracted();
   const formatPlanDate = useFormatPlanDate();

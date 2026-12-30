@@ -79,7 +79,7 @@ class EssayViewModelTest {
 
         suspend fun TestScope.open(): EssayViewModel {
             advanceUntilIdle()
-            val viewModel = EssayViewModel(ESSAY_BLOCK, ESSAY_SESSION, store, kept, { AppRoute.Today }, app, network, clock)
+            val viewModel = EssayViewModel(ESSAY_BLOCK, ESSAY_SESSION, store, kept, { AppRoute.Learn }, app, network, clock)
             viewModel.essay.load()
             viewModel.arrive((viewModel.essay.state.value as LoadState.Loaded<*>).value as Essay)
             advanceUntilIdle()

@@ -1,3 +1,4 @@
+import { describePlan } from "@/components/marketing/describe-plan";
 import { MarketingQuestions } from "@/components/marketing/marketing-questions";
 import {
   type MarketingQuestion,
@@ -96,7 +97,7 @@ async function DownloadHero() {
 }
 
 async function EveryScreenIdea() {
-  const t = await getExtracted("marketing");
+  const [t, goals] = await Promise.all([getExtracted("marketing"), getExampleGoals()]);
 
   return (
     <IdeaField
@@ -111,18 +112,18 @@ async function EveryScreenIdea() {
       scene={
         <Scene height={800} phone={500}>
           <Piece
-            alt={t("Today’s Spanish lessons in a study plan, the next one ready to open.")}
+            alt={await describePlan(goals["language-learning"])}
             at={[-10, 170, 440, -3]}
             name="planLanguage"
             phone={[14, 40, 280, -3]}
           />
           <Piece
             alt={t("A practice call in progress: both sides of the conversation so far.")}
-            at={[330, 90, 270, 5]}
+            at={[316, 90, 270, 5]}
             device="iphone"
             layer={3}
             name="call"
-            phone={[210, 110, 164, 5]}
+            phone={[210, 96, 164, 5]}
           />
           <Cast at={[425, 590, 190, 6]} layer={4} name="zu-happy" phone={[262, 392, 112, 6]} />
         </Scene>

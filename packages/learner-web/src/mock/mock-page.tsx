@@ -57,7 +57,7 @@ async function MockContent({ params, searchParams }: Props) {
 
   const continueHref = mock.sessionId
     ? getSessionBlockReturn({ query, sessionId: mock.sessionId }).continueHref
-    : "/today";
+    : "/learn";
 
   const answersHrefs = Object.fromEntries(
     mock.essays.map(({ itemId, writing }) => [

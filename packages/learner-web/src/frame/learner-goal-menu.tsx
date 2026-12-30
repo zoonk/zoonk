@@ -84,7 +84,11 @@ export function LearnerGoalMenu({
       explanationHref="/explain"
       exploreHref={places.courses}
       goalRoom={goalRoom}
-      goals={toSwitcherGoals(goals).map((goal) => (company ? { ...goal, company: null } : goal))}
+      goals={toSwitcherGoals(goals).map((goal) => ({
+        ...goal,
+        company: company ? null : goal.company,
+        progress: goal.id === summary.activeGoalId ? summary.progress : null,
+      }))}
       hasAccount={!summary.identity.isAnonymous}
       newGoalHref={company ? homeHref : "/start"}
       onSelect={switchGoal}

@@ -204,7 +204,7 @@ internal fun essayViewModel(
             api.read.sessionId,
             store,
             null,
-            { AppRoute.Today },
+            { AppRoute.Learn },
             CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
         )
     runBlocking { viewModel.essay.refresh() }

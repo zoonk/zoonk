@@ -12,7 +12,7 @@ struct LessonEndSlot {
 struct LessonCompletionView: View {
   @Environment(AppRouter.self) private var router
   @Environment(OnboardingStore.self) private var onboarding
-  @Environment(TodayStore.self) private var today
+  @Environment(LearnStore.self) private var home
   @Environment(\.lessonPlayerRoutes) private var routes
   @State private var showsSaveReport = false
   let completion: LessonPlayerState.Completion
@@ -376,7 +376,7 @@ struct LessonCompletionView: View {
     seeing.run {
       do {
         let missions = try await onboarding.markPlanRevealed(goalID: lead.goalID)
-        today.show(missions)
+        home.show(missions)
         return .seen(missions)
       } catch {
         return .notSaved
@@ -1185,7 +1185,7 @@ private struct LessonWaitAlternative: View {
     case .ReadyAlternativeReview(let review):
       Text(
         "Review \(review.dueSkills) ideas", tableName: "Player",
-        comment: "Opens Today, where the ideas due for review are: ready while a lesson is written")
+        comment: "Opens Learn, where the ideas due for review are: ready while a lesson is written")
     }
   }
 
@@ -1196,7 +1196,7 @@ private struct LessonWaitAlternative: View {
       router.dismissTask()
       router.open(.lesson(lessonId: lesson.lessonId))
     case .ReadyAlternativeReview:
-      router.showRoot(of: .today)
+      router.showRoot(of: .learn)
     }
   }
 }

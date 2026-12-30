@@ -132,7 +132,7 @@ export function usePlacementTest({
   canStart: boolean;
   host: PlacementTestHost;
   initial?: PlacementOutcome | null;
-  /** Leaves the test: onboarding goes on with setup, the Plan is read again. False when it didn't. */
+  /** Leaves the test: onboarding goes on with setup, All stages is read again. False when it didn't. */
   onLeave: (attemptId?: string) => Promise<boolean>;
   /** The run building the course, in onboarding: a wait for it stops checking once it stops. */
   run: GenerationRun | null;

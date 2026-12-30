@@ -23,7 +23,7 @@ async function Paused() {
   ]);
 
   if (!pause) {
-    return redirect({ href: "/today", locale: await getAppLocale() });
+    return redirect({ href: "/learn", locale: await getAppLocale() });
   }
 
   const { backAt, lessonsLeft } = pause;

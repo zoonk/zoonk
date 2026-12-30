@@ -239,7 +239,7 @@ test.describe("Library lesson player", () => {
         .last()
         .click();
 
-      expect(new URL((await login).url()).searchParams.get("next")).toBe("/pt/today");
+      expect(new URL((await login).url()).searchParams.get("next")).toBe("/pt/learn");
 
       await expect(db.query.studyReminders.findFirst({ where: { userId } })).resolves.toMatchObject(
         { emailOn: true, locale: "pt", time: "06:45" },

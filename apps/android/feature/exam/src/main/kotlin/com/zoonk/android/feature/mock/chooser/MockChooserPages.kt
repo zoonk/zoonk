@@ -26,7 +26,7 @@ import com.zoonk.android.data.AnalyticsEvent
 import com.zoonk.android.data.TrackShown
 import com.zoonk.android.feature.mock.MockPreparingNote
 import com.zoonk.android.feature.mock.MockSummaryRow
-import com.zoonk.android.feature.plan.WhileShown
+import com.zoonk.android.feature.stages.WhileShown
 import com.zoonk.android.feature.subscription.GateWords
 import com.zoonk.android.feature.subscription.LogInAction
 import com.zoonk.android.feature.writing.choiceAction
@@ -109,7 +109,7 @@ internal fun PracticeChooser(
             }
 
             pickedChoice != null || preparing -> {
-                navigator.showRoot(AppTab.Today)
+                navigator.showRoot(AppTab.Learn)
             }
 
             option != null && !busy && !blocked -> {

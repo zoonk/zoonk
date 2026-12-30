@@ -9,6 +9,7 @@ import { useLearnRoutes } from "../learn-context";
 import { LearnLink } from "../learn-link";
 import { goBackOnClick } from "./app-history";
 import { NO_WAY_BACK, type NoWayBack } from "./learn-shell";
+import { usePageNames } from "./use-page-names";
 
 /** `PageTopBar`'s height: a title above this line is under the bar. */
 const BAR_HEIGHT_PX = 65;
@@ -51,24 +52,24 @@ function useTitleScrolledAway(bar: React.RefObject<HTMLElement | null>) {
   return away;
 }
 
-/** A tab's name when `href` is the tab's page. */
-function useTabName(href: string): string | undefined {
+/** The name of the page at `href`, when it's one the app gives a name of its own. */
+function usePageName(href: string): string | undefined {
   const t = useExtracted();
   const routes = useLearnRoutes();
+  const { learn, practice, stages } = usePageNames();
 
-  if (href === routes.today) {
-    return t("Today");
+  switch (href) {
+    case routes.learn:
+      return learn;
+    case routes.practice:
+      return practice;
+    case routes.stages:
+      return stages;
+    case routes.buddy:
+      return t("Buddy");
+    default:
+      return undefined;
   }
-
-  if (href === routes.journey) {
-    return t("Plan");
-  }
-
-  if (href === routes.buddy) {
-    return t("Buddy");
-  }
-
-  return undefined;
 }
 
 /** Whose sidebar lists the page, which the sidebar then leads to from `lg`. */
@@ -96,11 +97,12 @@ function LearnBackLink({
 }) {
   const t = useExtracted();
   const ref = useEscapeClick<HTMLAnchorElement>();
-  const tabName = useTabName(href);
+  const pageName = usePageName(href);
+  const { learn } = usePageNames();
   const routes = useLearnRoutes();
-  const ownName = label || tabName;
-  const name = ownName ?? t("Today");
-  const destination = ownName ? href : routes.today;
+  const ownName = label || pageName;
+  const name = ownName ?? learn;
+  const destination = ownName ? href : routes.learn;
 
   return (
     <BackLink
@@ -122,9 +124,11 @@ function LearnBackLink({
 export function LearnPageBar({
   back,
   children,
+  heading,
   listed,
   root = false,
   title,
+  under,
 }: {
   back: { href: string; label?: string };
   /**
@@ -133,17 +137,23 @@ export function LearnPageBar({
    * title's end (`LearnTitleEnd`).
    */
   children?: React.ReactNode;
+  /** The page's own title, for a page whose content starts right under its bar. */
+  heading?: React.ReactNode;
   listed?: ListedBy;
   root?: boolean | "tab";
   title?: string;
+  /** A row that stays with the bar, such as filters over a long list. */
+  under?: React.ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const titleAway = useTitleScrolledAway(ref);
   const hidden = noWayBack([listed, root === "tab" ? "tabs" : root && "learner"]);
+  const isNamed = Boolean(heading) || Boolean(title && titleAway);
 
   return (
     <PageTopBar
-      className={hidden.bare}
+      // Text set large sends the actions to a line of their own rather than squeeze the title away.
+      className={cn(hidden.bare, heading && "[--bar-start-min:6.5rem]")}
       // `data-title-away` (`group-data-title-away/page-bar`) lets an action give way to the page's
       // name on a phone, as a visitor's links (hidden) do.
       actions={
@@ -163,11 +173,13 @@ export function LearnPageBar({
           <LearnBackLink
             className={cn(
               hidden.back,
-              title && titleAway && "*:data-[slot=back-link-label]:sr-only [&]:shrink-0 [&]:pe-0",
+              isNamed && "*:data-[slot=back-link-label]:sr-only [&]:shrink-0 [&]:pe-0",
             )}
             href={back.href}
             label={back.label}
           />
+
+          {heading && <div className="-ms-2 flex min-w-0 items-center gap-2.5">{heading}</div>}
 
           {title && titleAway && (
             <span
@@ -180,6 +192,7 @@ export function LearnPageBar({
         </>
       }
       ref={ref}
+      under={under}
     />
   );
 }
@@ -201,7 +214,7 @@ export function LearnTitleEnd({ children }: { children: React.ReactNode }) {
 
 /**
  * The bar over a section's pages (settings, statistics, the catalog). `root` is the section's
- * first page, whose way back is Today; `sectionTabs` is one of the pages its own tabs lead
+ * first page, whose way back is Learn; `sectionTabs` is one of the pages its own tabs lead
  * between, which from `md` needs no way back to the first.
  */
 export function LearnSectionBar({

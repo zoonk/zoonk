@@ -11,7 +11,7 @@ import {
   chooseExamOptionAction,
   decidePlanAction,
   previewPlanChangeAction,
-} from "./journey-actions";
+} from "./plan-actions";
 
 export function usePlanActions(goalId: string): PlanActions {
   const router = useRouter();

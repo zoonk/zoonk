@@ -62,7 +62,7 @@ fun BrandScreen(
         state,
         onBack = { navigator.back() },
         onRetry = { scope.launch { profile.refresh() } },
-        onGoHome = { navigator.showRoot(AppTab.Today) },
+        onGoHome = { navigator.showRoot(AppTab.Learn) },
     ) { BrandProfileScreen(it, app, navigator, route.tab, route.topic) }
 }
 

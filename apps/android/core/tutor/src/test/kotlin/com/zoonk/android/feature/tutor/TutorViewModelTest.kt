@@ -20,7 +20,7 @@ import com.zoonk.android.feature.onboarding.GoalError
 import com.zoonk.android.feature.onboarding.Refusal
 import com.zoonk.android.feature.onboarding.WriteOutcome
 import com.zoonk.android.feature.onboarding.readingDraft
-import com.zoonk.android.feature.plan.planChange
+import com.zoonk.android.feature.stages.planChange
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.Limit
 import com.zoonk.android.ui.components.LimitPeriod
@@ -197,10 +197,10 @@ internal class TutorViewModelTest : TutorFixture() {
 
             answer = CompletableDeferred()
             vm.openBlock("turn-2", BLOCK)
-            answer.complete(MutationResult.Done(AppRoute.Today))
+            answer.complete(MutationResult.Done(AppRoute.Learn))
             advanceUntilIdle()
             act()
-            assertEquals(listOf<AppRoute>(AppRoute.Today), routes)
+            assertEquals(listOf<AppRoute>(AppRoute.Learn), routes)
             assertNull(vm.blockNotice)
             assertFalse(vm.isOpeningBlock)
 
@@ -211,7 +211,7 @@ internal class TutorViewModelTest : TutorFixture() {
             answer.complete(MutationResult.Done(AppRoute.Exam()))
             advanceUntilIdle()
             act()
-            assertEquals("a step that opens after the learner left leads nowhere", listOf<AppRoute>(AppRoute.Today), routes)
+            assertEquals("a step that opens after the learner left leads nowhere", listOf<AppRoute>(AppRoute.Learn), routes)
 
             answer = CompletableDeferred()
             vm.openBlock("turn-2", BLOCK)

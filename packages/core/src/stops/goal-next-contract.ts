@@ -1,16 +1,10 @@
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
 import { nextLevelOfferSchema } from "../goals/next-level-offer-contract";
+import { lessonIconSchema } from "../library/icons/lesson-icon-contract";
 import { pathStageSchema } from "../plans/path-stage-contract";
 import { studyNextHoldSchema } from "../sessions/next-hold-contract";
-
-export const stopKindSchema = z
-  .enum(["lesson", "practice", "trickster", "call", "mock", "essay", "test", "review", "mistakes"])
-  .meta({
-    description:
-      "`practice`: a set to play, which closes an instrument course's blocks. `trickster`: the Trickster's fight. `call`: a language unit's call, for a learner with Plus. `test`: an all-topic test, where the learner's plan has no mocks. `review`: a word match when meanings are due in a language course, a question on each topic the plan took as known that no answer has confirmed yet, and the skills due for review. `mistakes`: ten of the goal's own mistakes from earlier days, asked again",
-    id: "GoalStopKind",
-  });
+import { stopKindSchema } from "./stop-kind-contract";
 
 export const stopSchema = z
   .object({
@@ -41,7 +35,10 @@ export const stopSchema = z
     closes: z
       .enum(["block", "stage"])
       .nullable()
-      .meta({ description: "What ends with it; null for a stop that closes nothing" }),
+      .meta({
+        description:
+          "`stage` for a fight, a call or a set to play. Null for every other stop. `block` is never sent",
+      }),
     easier: z
       .boolean()
       .optional()
@@ -62,6 +59,13 @@ export const stopSchema = z
       }),
     kind: stopKindSchema,
     lessonId: uuidSchema().nullable(),
+    line: z
+      .string()
+      .nullable()
+      .meta({
+        description:
+          "What a lesson is about or a call's situation, in a sentence that makes someone want to open it. Null for every other stop, and until its lesson or its situation is written",
+      }),
     minutes: z
       .int()
       .positive()
@@ -90,6 +94,7 @@ export const stopSchema = z
       })
       .meta({ id: "GoalStopPaper" })
       .optional(),
+    picture: lessonIconSchema,
     planItemId: uuidSchema()
       .nullable()
       .meta({
@@ -115,7 +120,8 @@ export const stopSchema = z
       .positive()
       .nullable()
       .meta({
-        description: "The Trickster's fight's: the stage it ends. Null for every other stop",
+        description:
+          "The Trickster's fight's: the number of the stage it follows. Null for every other stop",
       }),
     status: z
       .enum(["later", "todo", "active", "done", "skipped", "known"])
@@ -147,7 +153,7 @@ const studyBlockViewSchema = z
       .enum(["lessons", "longTask"])
       .meta({
         description:
-          "`lessons`: up to four lessons of one chapter and the stop that closes them. `longTask`: one mock, test or essay",
+          "`lessons`: a stage's lessons and what follows them, if anything does. `longTask`: one mock, test or essay",
       }),
     stops: z
       .array(stopSchema)
@@ -163,11 +169,11 @@ const studyBlockViewSchema = z
     title: z
       .string()
       .nullable()
-      .meta({ description: "The chapter or topic it teaches. Null for a long task" }),
+      .meta({ description: "Its stage's name, as `GET /learn` gives it. Null for a long task" }),
   })
   .meta({ id: "GoalBlock" });
 
-const examLineSchema = z
+export const examLineSchema = z
   .object({
     daysLeft: z
       .int()
@@ -219,7 +225,7 @@ export const goalNextSchema = z
           .nullable()
           .meta({
             description:
-              "The `key` of the stop that comes next: one under way, then the dated mock, then the day's mistakes, then its review once it's due, then the first one to do. A lesson that can't start now keeps its place and carries why in `hold` or `wait`",
+              "The `key` of the stop that comes next: one under way, then the dated mock, then the day's review once it's due, then the first one to do. The day's mistakes are never it. A lesson that can't start now keeps its place and carries why in `hold` or `wait`",
           }),
         returning: stopSchema
           .nullable()

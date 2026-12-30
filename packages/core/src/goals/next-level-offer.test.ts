@@ -21,7 +21,7 @@ async function finishedGoal() {
 
   await db
     .update(tables.plans)
-    .set({ inputsKey: "stages:saved" })
+    .set({ inputsKey: "stages:2:saved" })
     .where(eq(tables.plans.id, fixture.plan.id));
 
   mockSession(user.id);
@@ -141,7 +141,7 @@ describe(loadNextLevelOffer, () => {
     });
   });
 
-  it("offers the whole field beside the question on Plan, Today and the last lesson", async () => {
+  it("offers the whole field beside the question on All stages, Learn and the last lesson", async () => {
     const { course, goal, organization } = await finishedGoal();
     const title = "Energy levels in an atom";
 

@@ -41,7 +41,7 @@ type GoalScope = {
 
 const SECONDS_PER_MINUTE = 60;
 
-/** A stop's own start, as Today's row starts it; one that opens later is offered with no door. */
+/** A stop's own start, as Learn's row starts it; one that opens later is offered with no door. */
 function stopOffer({ goalId, stop }: { goalId: string; stop: GoalStop | undefined }): Offer {
   if (!stop || stop.status === "later") {
     return {};
@@ -161,7 +161,7 @@ async function loadStopOffers(scope: GoalScope): Promise<Offers> {
   const left = listStopsLeft(next);
   const offer = (stop: GoalStop | undefined) => stopOffer({ goalId: goal.id, stop });
   const writing = left.find((stop) => stop.kind === "essay");
-  const upNext = [next.mistakes, ...left].find((stop) => stop?.key === next.nextKey);
+  const upNext = left.find((stop) => stop.key === next.nextKey);
 
   const today: Offer = upNext ? { actionable: upNext.hold === null, opens: { kind: "today" } } : {};
 

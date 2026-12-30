@@ -22,7 +22,7 @@ async function finishedBlock(facts: (goalId: string) => Partial<StoryFacts>) {
 
   await db
     .update(tables.plans)
-    .set({ inputsKey: "stages:saved" })
+    .set({ inputsKey: "stages:2:saved" })
     .where(eq(tables.plans.id, plan.id));
 
   const session = await studySessionFixture({ goalId: goal.id, userId: user.id });
@@ -63,6 +63,7 @@ const FINISHED_BLOCK = {
   kind: "block",
   lessonsDone: 2,
   nextKind: null,
+  stage: null,
   stops: [
     { kind: "lesson", status: "done" },
     { kind: "lesson", status: "known" },

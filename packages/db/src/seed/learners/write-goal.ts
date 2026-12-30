@@ -1,5 +1,13 @@
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
-import { type TransactionClient, eq, foundRow, matching, sql, tables } from "../../index";
+import {
+  type PlanItemKind,
+  type TransactionClient,
+  eq,
+  foundRow,
+  matching,
+  sql,
+  tables,
+} from "../../index";
 import { daysFrom, localDayFrom } from "../_utils/dates";
 import { localizeObject, localizeText } from "../_utils/localize";
 import { SEED_PROVENANCE } from "../_utils/provenance";
@@ -94,6 +102,42 @@ function writtenContent(scope: LearnerScope, { item, lesson }: WrittenItem) {
   return { chapterId: found.chapterId, lessonId: found.id, titleSnapshot: found.title };
 }
 
+type PlacedRow = { facts: { firstLessonKey: string } | null; stageId: number | null };
+
+function isCloser({ kind }: { kind: PlanItemKind }): boolean {
+  return kind === "boss" || kind === "checkpoint";
+}
+
+/**
+ * A fight the persona already won, or a call it held, keeps the lessons it was about, a stage for
+ * each chapter's. Core cuts the rest of the path.
+ */
+function placeClosers(
+  rows: readonly { chapterId: string | null; kind: PlanItemKind; lessonId: string | null }[],
+): PlacedRow[] {
+  const lastCloser = rows.findLastIndex((row) => isCloser(row));
+  const stage = { chapterId: "", firstLessonKey: "", id: 0 };
+
+  return rows.map(({ chapterId, kind, lessonId }, index) => {
+    if (index > lastCloser) {
+      return { facts: null, stageId: null };
+    }
+
+    if (isCloser({ kind })) {
+      stage.chapterId = "";
+      return { facts: { firstLessonKey: stage.firstLessonKey }, stageId: stage.id };
+    }
+
+    if (chapterId !== stage.chapterId) {
+      stage.chapterId = chapterId ?? "";
+      stage.firstLessonKey = `lesson:${lessonId}`;
+      stage.id += 1;
+    }
+
+    return { facts: null, stageId: stage.id };
+  });
+}
+
 /** Every run plans the rest again, so the items it doesn't write go. */
 async function writePlanItems(
   scope: LearnerScope,
@@ -110,19 +154,27 @@ async function writePlanItems(
     .set({ position: sql`${tables.planItems.position} + ${POSITION_OFFSET}` })
     .where(eq(tables.planItems.planId, planId));
 
+  const rows = written.map((entry) => ({
+    ...writtenContent(scope, entry),
+    kind: entry.lesson ? ("lesson" as const) : entry.item.kind,
+  }));
+
+  const placed = placeClosers(rows);
+
   await Promise.all(
     written.map((entry, position) => {
       const { day, id, item } = entry;
       const isDone = item.status === "done" || item.status === "testedOut";
 
       const data = {
-        ...writtenContent(scope, entry),
+        ...foundRow(rows[position]),
+        ...foundRow(placed[position]),
         completedAt: isDone ? daysFrom(scope.now, day) : null,
-        kind: entry.lesson ? ("lesson" as const) : item.kind,
         lessons: null,
         planId,
         position,
         skillId: null,
+        stage: null,
         status: item.status,
       };
 
@@ -152,7 +204,7 @@ async function writePlanChanges(
   }));
 
   // The persona's plan is the seed's: changes the app made to it since the last run go with it,
-  // or Today keeps announcing them.
+  // or Learn keeps announcing them.
   await scope.db
     .delete(tables.planChanges)
     .where(matching.planChanges({ id: { notIn: changes.map((entry) => entry.id) }, planId }));

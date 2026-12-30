@@ -63,6 +63,8 @@ data class GenerationFirstLesson(
     val ready: Boolean = false,
     val done: Boolean = false,
     val stopped: Boolean = false,
+    val line: String? = null,
+    val picture: com.zoonk.api.models.LessonIcon? = null,
 )
 
 interface GenerationSource {
@@ -399,6 +401,8 @@ fun GenerationFirstLesson?.withRead(
             read.id.toString(),
             read.title,
             read.minutes.toInt(),
+            line = read.line,
+            picture = read.picture,
             ready = read.status.value == "ready",
             done =
                 read.status.value == "done",
@@ -406,6 +410,6 @@ fun GenerationFirstLesson?.withRead(
         )
     if (this == null || read.id.toString() != id) return saved
     if (saved.done || saved.ready) return saved
-    if (done || ready) return this
+    if (done || ready) return saved.copy(done = done, ready = ready, stopped = false)
     return saved
 }

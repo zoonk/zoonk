@@ -6,7 +6,7 @@ import { SHORT_TITLES, createWrittenExamGoal, startWrittenQuestion } from "./wri
 const DRAFT = "Internal control is done by each branch over its own acts.";
 
 test.describe("Written exam practice", () => {
-  test("Today's tap starts the written question, and its draft follows the learner to another device", async ({
+  test("Learn's tap starts the written question, and its draft follows the learner to another device", async ({
     browser,
   }) => {
     const learner = await createWrittenExamGoal();
@@ -48,7 +48,7 @@ test.describe("Written exam practice", () => {
       const other = await openAs(browser, learner.user);
 
       try {
-        await other.goto("/today");
+        await other.goto("/learn");
 
         await other
           .getByRole("main")
@@ -86,7 +86,7 @@ test.describe("Written exam practice", () => {
 
     try {
       // The run's model never answers in E2E, so the question stays in writing.
-      await waiting.goto("/today");
+      await waiting.goto("/learn");
       await waiting.getByRole("main").getByRole("button", { exact: true, name: "Start" }).click();
 
       await expect(waiting).toHaveURL(/\/session\?.*writing=essay/u);

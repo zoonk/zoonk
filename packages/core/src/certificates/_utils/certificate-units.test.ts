@@ -30,7 +30,7 @@ function lesson({
     level,
     minutes: 5,
     skillId: chapterId ? `${chapterId}-skill` : null,
-    stage,
+    stageId: stage,
     status,
   };
 }
@@ -127,6 +127,17 @@ function finished(list: ReturnType<typeof units>) {
   return list.filter((unit) => unit.finished).map((unit) => unit.key);
 }
 
+function fourStages(last: PlanItem["status"]): CertifiableItem[] {
+  return [
+    lesson({ chapterId: "a", stage: 1 }),
+    lesson({ chapterId: "b", stage: 2 }),
+    lesson({ chapterId: "c", stage: 3 }),
+    item("boss", { stage: 3 }),
+    lesson({ chapterId: "d", stage: 4 }),
+    item("boss", { stage: 4, status: last }),
+  ];
+}
+
 describe(listCertificateUnits, () => {
   it("certifies each whole level its plan finishes, and no plan certificate when they cover it", () => {
     const list = units();
@@ -140,9 +151,9 @@ describe(listCertificateUnits, () => {
     expect(finished(list)).toStrictEqual(["course:overview", "course:beginner"]);
   });
 
-  it("finishes a level mid-plan once its stage's fight is won", () => {
+  it("finishes a level mid-plan once its fight is won", () => {
     const items = TWO_LEVELS.items.map((entry) =>
-      entry.stage === 2 ? { ...entry, completedAt: null, status: "todo" as const } : entry,
+      entry.stageId === 2 ? { ...entry, completedAt: null, status: "todo" as const } : entry,
     );
 
     expect(finished(units({ items }))).toStrictEqual(["course:overview"]);
@@ -152,6 +163,17 @@ describe(listCertificateUnits, () => {
     );
 
     expect(finished(units({ items: challengeLeft }))).toStrictEqual([]);
+  });
+
+  it("certifies a level of several stages by the one fight after them, and by every fight it has", () => {
+    const chapters = ["a", "b", "c", "d"].map((id) => chapter(id));
+
+    expect(finished(units({ chapters, items: fourStages("done") }))).toStrictEqual([
+      "course:beginner",
+    ]);
+
+    expect(finished(units({ chapters, items: fourStages("skipped") }))).toStrictEqual([]);
+    expect(finished(units({ chapters, items: fourStages("done").slice(0, -1) }))).toStrictEqual([]);
   });
 
   it("requires half the lessons studied and a won challenge even at ten of ten done", () => {
@@ -174,7 +196,7 @@ describe(listCertificateUnits, () => {
 
   it("certifies nothing tested out without one lesson studied", () => {
     const items = TWO_LEVELS.items.map((entry) =>
-      entry.kind === "lesson" && entry.stage === 1
+      entry.kind === "lesson" && entry.stageId === 1
         ? { ...entry, status: "testedOut" as const }
         : entry,
     );
@@ -190,7 +212,7 @@ describe(listCertificateUnits, () => {
 
   it("needs half of its skills' lessons studied, written or not, not half of what the plan kept", () => {
     const items = TWO_LEVELS.items.map((entry) =>
-      entry.stage === 2 && entry.kind === "lesson" ? { ...entry, skillId: "waves" } : entry,
+      entry.stageId === 2 && entry.kind === "lesson" ? { ...entry, skillId: "waves" } : entry,
     );
 
     const taught = Array.from({ length: 3 }, () => ({

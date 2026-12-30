@@ -91,10 +91,10 @@ Where code goes is in [AGENTS.md](AGENTS.md#scope-and-architecture). What a feat
 - `feature/conversation/`: live calls and speaking practice.
 - `feature/exam/`: also mocks and essays.
 - `feature/onboarding/`: also the goal switcher and the Focus test.
-- `feature/plan/`: also goal content, language units and mind maps.
+- `feature/stages/`: also goal content, language units and mind maps.
 - `feature/player/`: also explanations and pronunciation reviews.
 - `feature/practice/`: also checkpoints, challenges, test-outs, patterns and mistakes.
-- `feature/today/`: also the session screen, buddy and recap.
+- `feature/home/`: also the session screen, buddy and recap.
 
 Each module adds a compile, a lint run and a test JVM of its own, so a few small shared pieces go in `core/ui/` rather than in a new module.
 

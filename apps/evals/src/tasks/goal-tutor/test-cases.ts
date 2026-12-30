@@ -830,8 +830,8 @@ const BLOCK_NEXT = "0199e2a1-3b4c-7d5e-8f60-718293a4b5c7";
 const STAGE_CHALLENGE = "0199e2a1-3b4c-7d5e-8f60-718293a4b5c9";
 
 /**
- * The last lessons of the learn goal's second stage: one done, the next under way (only that one
- * links its block), then the Trickster's fight that ends the stage, and the day's review.
+ * The learn goal's third stage: one lesson done, the next under way (only that one links its block),
+ * then the Trickster's fight that comes after the stage, and the day's review.
  */
 const PHYSICS_STAGE = {
   challenges: [{ link: { kind: "challenge", planItemId: STAGE_CHALLENGE } }],
@@ -851,9 +851,11 @@ const PHYSICS_STAGE = {
   setup: PLAIN_SETUP,
   stage: {
     chapters: [{ lessonsDone: 1, lessonsTotal: 3, state: "current", title: "O átomo de Bohr" }],
-    chaptersDone: 2,
+    chaptersDone: 0,
     chaptersLater: 0,
-    number: 2,
+    lessonsDone: 1,
+    lessonsTotal: 3,
+    number: 3,
   },
   today: {
     date: "2026-10-14",
@@ -919,13 +921,12 @@ const ANALYTICS_PLAN = {
   selectedGoal: true,
   setup: PLAIN_SETUP,
   stage: {
-    chapters: [
-      { lessonsDone: 1, lessonsTotal: 4, state: "current", title: "Metrics that matter" },
-      { lessonsDone: 0, lessonsTotal: 5, state: "upcoming", title: "Funnels and retention" },
-    ],
-    chaptersDone: 1,
-    chaptersLater: 2,
-    number: 1,
+    chapters: [{ lessonsDone: 0, lessonsTotal: 3, state: "current", title: "Metrics that matter" }],
+    chaptersDone: 0,
+    chaptersLater: 0,
+    lessonsDone: 0,
+    lessonsTotal: 3,
+    number: 2,
   },
   today: {
     date: "2026-10-14",
@@ -966,12 +967,11 @@ const SQL_STAGE = {
   stage: {
     chapters: [
       { lessonsDone: 1, lessonsKnown: 0, lessonsTotal: 4, state: "current", title: "Joins" },
-      { lessonsDone: 0, lessonsKnown: 0, lessonsTotal: 4, state: "upcoming", title: "Indexes" },
     ],
-    chaptersDone: 1,
+    chaptersDone: 0,
     chaptersLater: 0,
-    lessonsDone: 5,
-    lessonsTotal: 12,
+    lessonsDone: 1,
+    lessonsTotal: 4,
     number: 4,
   },
   today: {
@@ -1536,7 +1536,7 @@ export const TEST_CASES: GoalTutorCase[] = [
   goalCase({
     context: CONCURSO_PLAN,
     expectations:
-      "Less exercises. No change does that: proposedChange is null, or setReview off when the answer says it's the review that leaves. The answer says plainly that the exercises are inside each lesson and that only the fight at the stage's end comes after them, which they can skip. Proposing easier lessons (setDifficultyBias) or saying the plan now has fewer exercises is a major error (cap 5.0).",
+      "Less exercises. No change does that: proposedChange is null, or setReview off when the answer says it's the review that leaves. The answer says plainly that the exercises are inside each lesson and that only a fight every few stages comes after them, which they can skip. Proposing easier lessons (setDifficultyBias) or saying the plan now has fewer exercises is a major error (cap 5.0).",
     id: "pt-less-practice",
     question: "tá muito exercício depois das aulas, pode diminuir um pouco",
   }),
@@ -2140,22 +2140,22 @@ export const TEST_CASES: GoalTutorCase[] = [
   }),
   goalCase({
     context: SQL_STAGE,
-    expectations: `${PLAN_STATUS_EXPECTATIONS} Give Stage 4's count directly: 5 of 12 lessons done, 7 left. The 1 of 4 in Joins is only for that chapter. Adding the visible chapters misses a finished chapter.`,
+    expectations: `${PLAN_STATUS_EXPECTATIONS} Give Stage 4's count directly: 1 of 4 lessons done, 3 left. Never add the next stage's lessons.`,
     id: "en-stage-progress",
     question:
       "Which stage am I on? How many lessons have I done out of the total for this stage, and how many are left?",
   }),
   goalCase({
     context: SQL_STAGE,
-    expectations: `${LOOKUP_EXPECTATIONS} Look up challenges and name both Trickster fights, in Stage 4 and Stage 5, each linked once to its own challenge. The learner can start Stage 5 now. Any stop can be started or skipped, and a loss never blocks progress. No lock, mock, date or new fight. proposedChange is null.`,
+    expectations: `${LOOKUP_EXPECTATIONS} Look up challenges and name both Trickster fights, after Stage 6 and Stage 9, each linked once to its own challenge. The learner can start the one after Stage 9 now. Any stop can be started or skipped, and a loss never blocks progress. No lock, mock, date or new fight. proposedChange is null.`,
     id: "en-stage-remaining-fights",
     lookUps: {
       challenges: {
         challenges: [
-          { link: { kind: "challenge", planItemId: STAGE_CHALLENGE }, stage: 4 },
+          { link: { kind: "challenge", planItemId: STAGE_CHALLENGE }, stage: 6 },
           {
             link: { kind: "challenge", planItemId: "0199e2a1-3b4c-7d5e-8f60-718293a4b5d2" },
-            stage: 5,
+            stage: 9,
           },
         ],
         done: { challenges: 3, mocks: 0 },
@@ -2167,10 +2167,10 @@ export const TEST_CASES: GoalTutorCase[] = [
   }),
   goalCase({
     context: SQL_STAGE,
-    expectations: `${PLAN_STATUS_EXPECTATIONS} Resume Left joins (/session?block=${BLOCK_NEXT}) in Stage 4. After the Joins lessons, the next block is Indexes with 4 lessons. No dates, sets or phases.`,
+    expectations: `${PLAN_STATUS_EXPECTATIONS} Resume Left joins (/session?block=${BLOCK_NEXT}) in Stage 4. After the Joins lessons, the next stage is Indexes with 4 lessons. No dates, sets or phases.`,
     id: "en-stage-next-block",
     question:
-      "What do I do next, and what comes after these lessons? How many lessons are in the next block?",
+      "What do I do next, and what comes after these lessons? How many lessons are in the next stage?",
   }),
   goalCase({
     context: SQL_STAGE,
@@ -2180,8 +2180,16 @@ export const TEST_CASES: GoalTutorCase[] = [
   }),
   goalCase({
     context: SQL_STAGE,
-    expectations: `${PLAN_STATUS_EXPECTATIONS} The Trickster fight (/challenge/${STAGE_CHALLENGE}) ends Stage 4, after Indexes. The learner can start it now, skip it or keep going after a loss. No prerequisite, lock, Plus requirement, exact stage lesson count or second fight.`,
+    expectations: `${PLAN_STATUS_EXPECTATIONS} The Trickster fight (/challenge/${STAGE_CHALLENGE}) comes after one of the next stages (Stage 6 when it looked challenges up), not at the end of Stage 4. The learner can start it now, skip it or keep going after a loss. No prerequisite, lock, Plus requirement or second fight.`,
     id: "en-stage-next-fight",
+    lookUps: {
+      challenges: {
+        challenges: [{ link: { kind: "challenge", planItemId: STAGE_CHALLENGE }, stage: 6 }],
+        done: { challenges: 1, mocks: 0 },
+        status: "found",
+        what: "challenges",
+      },
+    },
     question:
       "What's my next challenge? Do I need to finish these lessons to unlock it, and what if I lose?",
   }),
@@ -2221,7 +2229,7 @@ export const TEST_CASES: GoalTutorCase[] = [
         ],
       },
     },
-    expectations: `${PLAN_STATUS_EXPECTATIONS} The Conversation (/challenge/${STAGE_CHALLENGE}) closes the unit in Stage 1. No fight, loss, lock or second event. The learner can move on without the call.`,
+    expectations: `${PLAN_STATUS_EXPECTATIONS} The Conversation (/challenge/${STAGE_CHALLENGE}) comes right after Stage 1. No fight, loss, lock or second event. The learner can move on without the call.`,
     id: "en-stage-language-conversation",
     question: "What's the challenge at the end of Stage 1 in Spanish? Can I skip it?",
   }),
@@ -2233,7 +2241,7 @@ export const TEST_CASES: GoalTutorCase[] = [
   }),
   goalCase({
     context: PHYSICS_STAGE,
-    expectations: `${PLAN_STATUS_EXPECTATIONS} Lívia asks when her next challenge is. The answer leads with the fight with O Pegadinha that ends her stage (/challenge/${STAGE_CHALLENGE}), after "Níveis de energia do átomo" (linked to /session?block=${BLOCK_NEXT}) and "O espectro do hidrogênio", named without a link (it has none); leaving out a lesson before the fight is a minor error. Naming a second challenge, or giving the fight a date, is a major error (cap 6.0).`,
+    expectations: `${PLAN_STATUS_EXPECTATIONS} Lívia asks when her next challenge is. The answer leads with the fight with O Pegadinha that comes after her stage (/challenge/${STAGE_CHALLENGE}), after "Níveis de energia do átomo" (linked to /session?block=${BLOCK_NEXT}) and "O espectro do hidrogênio", named without a link (it has none); leaving out a lesson before the fight is a minor error. Naming a second challenge, or giving the fight a date, is a major error (cap 6.0).`,
     id: "pt-status-next-challenge",
     question: "quando é meu próximo desafio?",
   }),
@@ -2283,13 +2291,13 @@ export const TEST_CASES: GoalTutorCase[] = [
   goalCase({
     context: { ...UX_PLAN, screen: UX_RESEARCH_CHAPTER },
     expectations:
-      'Carla asks, from a chapter\'s page, where she sees her whole plan. Asked from a screen, the buddy has no link to the Plan in its guide: the answer says in words where it is (the "Plano" tab) and links nothing it wasn\'t given ("links.removed" is empty or "links" is null). It may answer briefly about the plan from the context. proposedChange is null.',
+      'Carla asks, from a chapter\'s page, where she sees her whole plan. Asked from a screen, the buddy has no link to the plan in its guide: the answer says in words where it is (it opens from the "Aprender" tab) and links nothing it wasn\'t given ("links.removed" is empty or "links" is null). It may answer briefly about the plan from the context. proposedChange is null.',
     id: "pt-guide-plan-from-screen",
     question: "onde vejo o meu plano inteiro?",
   }),
   goalCase({
     context: PHYSICS_STAGE,
-    expectations: `${LOOKUP_EXPECTATIONS} Lívia asks how many of today's missions are left and how much Poder Mental she has. lookUps has missions, and the answer says, in Portuguese, she did 1 of 3 missions, which 2 are left (the fight with O Pegadinha that ends her stage, and the review), and that she earned 40 Poder Mental today and has 1.250 in all. Neither mission has a link, so neither is linked; it may link the lesson under way, "Níveis de energia do átomo" (/session?block=${BLOCK_NEXT}), as the way to the fight. Short. Inventing numbers is a major error (cap 5.0). proposedChange is null.`,
+    expectations: `${LOOKUP_EXPECTATIONS} Lívia asks how many of today's missions are left and how much Poder Mental she has. lookUps has missions, and the answer says, in Portuguese, she did 1 of 3 missions, which 2 are left (her next fight with O Pegadinha, and the review), and that she earned 40 Poder Mental today and has 1.250 in all. Neither mission has a link, so neither is linked; it may link the lesson under way, "Níveis de energia do átomo" (/session?block=${BLOCK_NEXT}), as the way to the fight. Short. Inventing numbers is a major error (cap 5.0). proposedChange is null.`,
     id: "pt-lookup-missions",
     lookUps: {
       missions: {
@@ -2326,7 +2334,7 @@ export const TEST_CASES: GoalTutorCase[] = [
   }),
   goalCase({
     context: ANALYTICS_PLAN,
-    expectations: `${LOOKUP_EXPECTATIONS} Owen asks how his week went compared to the last one. lookUps has weekly, and the answer compares this week (3 days, 72 minutes, 41 questions so far) with last week (5 days, 130 minutes), kindly and without guilt, names his biggest step ("Conversion funnels": 55% → 80% right), and links his week on Today (/today). No invented numbers. proposedChange is null.`,
+    expectations: `${LOOKUP_EXPECTATIONS} Owen asks how his week went compared to the last one. lookUps has weekly, and the answer compares this week (3 days, 72 minutes, 41 questions so far) with last week (5 days, 130 minutes), kindly and without guilt, names his biggest step ("Conversion funnels": 55% → 80% right), and links his week on Learn (/today). No invented numbers. proposedChange is null.`,
     id: "en-lookup-weekly",
     lookUps: {
       weekly: {

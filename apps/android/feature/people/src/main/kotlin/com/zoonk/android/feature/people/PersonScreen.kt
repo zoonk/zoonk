@@ -30,7 +30,6 @@ import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.android.ui.scaffold.ResourceScaffold
 import com.zoonk.android.ui.scaffold.pagePadding
 import com.zoonk.android.ui.scaffold.pageTitle
-import com.zoonk.api.models.Today
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -82,7 +81,7 @@ private fun WithPerson(
         state,
         onBack = { navigator.back() },
         onRetry = { scope.launch { page.refresh() } },
-        onGoHome = { navigator.showRoot(AppTab.Today) },
+        onGoHome = { navigator.showRoot(AppTab.Learn) },
     ) {
         when (it) {
             PersonAtAddress.Own -> own()

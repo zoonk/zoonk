@@ -80,7 +80,7 @@ fun MissionStepRow(
     isFaint: Boolean = false,
     end: @Composable () -> Unit,
 ) {
-    val doneLabel = stringResource(R.string.today_step_done)
+    val doneLabel = stringResource(R.string.learn_step_done)
     Row(
         Modifier
             .fillMaxWidth()

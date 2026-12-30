@@ -9,6 +9,7 @@ import {
   languageAimViewSchema,
   languageReasonViewSchema,
 } from "../../language/aims/language-aim-schemas";
+import { lessonIconSchema } from "../../library/icons/lesson-icon-contract";
 import { onboardingMissionsSchema } from "../../onboarding-missions/onboarding-missions-contract";
 import { PROFILE_QUESTIONS } from "../../profile/questions/profile-question-rules";
 import { profileQuestionsResponseSchema } from "../../profile/questions/profile-question-view-schemas";
@@ -51,7 +52,15 @@ const dateProblemSchema = z
 export const onboardingFirstLessonSchema = z
   .object({
     id: uuidSchema().meta({ description: "Open it at GET /v1/library/lessons/{lessonId}" }),
+    line: z
+      .string()
+      .nullable()
+      .meta({
+        description:
+          "What the lesson is about, in a sentence that makes someone want to open it; null while only its title is known",
+      }),
     minutes: z.int().positive().meta({ description: "How long the lesson takes" }),
+    picture: lessonIconSchema,
     status: z
       .enum(["done", "ready", "stopped", "writing"])
       .meta({
@@ -189,7 +198,7 @@ export const onboardingViewSchema = z
       .boolean()
       .meta({
         description:
-          "The learner pressed the plan reveal's action (`POST /goals/{goalId}/plan-reveal/views`). While false, `GET /me/onboarding-resume` brings the goal back and Today answers `preparing`, and a reveal the learner's own tap opened plays its moment once; a reveal opened at launch, again or by Back shows its end state",
+          "The learner pressed the plan reveal's action (`POST /goals/{goalId}/plan-reveal/views`). While false, `GET /me/onboarding-resume` brings the goal back and Learn answers `preparing`, and a reveal the learner's own tap opened plays its moment once; a reveal opened at launch, again or by Back shows its end state",
       }),
     profile: profileQuestionsResponseSchema,
     quickTestMinutes: z

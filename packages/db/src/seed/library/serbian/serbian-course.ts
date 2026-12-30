@@ -1,5 +1,6 @@
 import { en } from "../../_utils/localize";
 import { outlineLesson, skill } from "../content";
+import { serbianCovers } from "../covers/serbian-covers";
 import { type SeedChapter, type SeedCourse } from "../types";
 import { askANameLesson } from "./lessons/ask-a-name";
 import { didntUnderstandLesson } from "./lessons/didnt-understand";
@@ -52,6 +53,7 @@ const serbianUnits: SeedChapter[] = [
 export const serbianCourse: SeedCourse = {
   category: "languages",
   chapters: serbianUnits,
+  covers: serbianCovers,
   description: en(
     "Serbian for everyday life, from the first hello to finding your way in Belgrade.",
   ),

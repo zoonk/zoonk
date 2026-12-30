@@ -90,19 +90,21 @@ function getBand(level: CefrLevel): number {
   return Math.floor(CEFR_LEVELS.indexOf(level) / LEVELS_PER_BAND);
 }
 
-function isTodo(item: LevelItem): boolean {
+function isTodo(item: Pick<LevelItem, "status">): boolean {
   return getWorkProgress(item.status) === "todo";
 }
 
-type LevelItems = Pick<PlanLevel, "items" | "level">;
+type LevelItems<Item = LevelItem> = { items: Item[]; level: CefrLevel };
 
-function groupByLevel({
+type PlacedItem = Pick<LevelItem, "kind" | "lessonId" | "skillId">;
+
+function groupByLevel<Item extends PlacedItem>({
   items,
   place,
 }: {
-  items: readonly LevelItem[];
-  place: (item: LevelItem) => Placement | null;
-}): LevelItems[] {
+  items: readonly Item[];
+  place: (item: Item) => Placement | null;
+}): LevelItems<Item>[] {
   const lessons = items.filter((item) => item.kind === "lesson");
 
   return CEFR_LEVELS.map((level) => ({
@@ -112,15 +114,15 @@ function groupByLevel({
 }
 
 /** Each CEFR level's lesson items, in plan order. */
-export function groupLevelItems({
+export function groupLevelItems<Item extends PlacedItem>({
   items,
   scope,
   skills,
 }: {
-  items: readonly LevelItem[];
+  items: readonly Item[];
   scope: Pick<PlanScope, "lessons">;
   skills: ReadonlyMap<string, LevelSkill>;
-}): LevelItems[] {
+}): LevelItems<Item>[] {
   return groupByLevel({ items, place: placeItems({ scope, skills }).place });
 }
 
@@ -176,7 +178,7 @@ export function listPlanLevels({
   });
 }
 
-function isPlanned(item: LevelItem): boolean {
+function isPlanned(item: Pick<LevelItem, "status">): boolean {
   return getWorkProgress(item.status) !== "setAside";
 }
 
@@ -187,15 +189,23 @@ function isHalfFinished(items: readonly LevelItem[]): boolean {
   return finished > 0 && finished * 2 >= countLessons(planned);
 }
 
-/**
- * The lowest level with lessons still to do, or the highest the plan holds once none are left, with
- * a "+" once half of that level's lessons in the plan are finished: finishing B1+ earns B1.
- */
-export function getPlanLevelLabel(levels: readonly LevelItems[]): string | null {
+/** The lowest level with lessons still to do, or the highest the plan holds once none are left. */
+export function findCurrentLevel<Item extends Pick<LevelItem, "status">>(
+  levels: readonly LevelItems<Item>[],
+): LevelItems<Item> | null {
   const planned = levels.filter((entry) => entry.items.some((item) => isPlanned(item)));
 
-  const current =
-    planned.find((entry) => entry.items.some((item) => isTodo(item))) ?? planned.at(-1);
+  return (
+    planned.find((entry) => entry.items.some((item) => isTodo(item))) ?? planned.at(-1) ?? null
+  );
+}
+
+/**
+ * The plan's current level, with a "+" once half of its lessons in the plan are finished:
+ * finishing B1+ earns B1.
+ */
+export function getPlanLevelLabel(levels: readonly LevelItems[]): string | null {
+  const current = findCurrentLevel(levels);
 
   if (!current) {
     return null;

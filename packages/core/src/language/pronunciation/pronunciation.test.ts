@@ -809,7 +809,7 @@ describe(finishPronunciationRound, () => {
   });
 });
 
-describe("the pronunciation row on a language goal's Today", () => {
+describe("the pronunciation row on a language goal's Learn", () => {
   it("names the first due words and counts them all", async () => {
     const { goal, user, word } = await learnerWithWord();
 

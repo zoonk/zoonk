@@ -38,27 +38,29 @@ struct AppTabView: View {
         }
         learner.rememberBuddyTab()
       }
-      .onChange(of: isStudyShown) {
-        if !isStudyShown {
-          // Let TabView finish writing back Today's old path before moving the place onto it.
+      .onChange(of: showsSidebarPlaces) {
+        if !showsSidebarPlaces {
+          // Let TabView finish writing back Learn's old path before moving the place onto it.
           Task { @MainActor in
-            if !isStudyShown {
+            if !showsSidebarPlaces {
               router.leaveStudyTab(keepingPlace: true)
             }
           }
         }
       }
-      .onChange(of: studyTabs) {
-        if AppTab.study.contains(router.selectedTab), !studyTabs.contains(router.selectedTab) {
+      .onChange(of: practiceTabs) {
+        if AppTab.practicePlaces.contains(router.selectedTab),
+          !practiceTabs.contains(router.selectedTab)
+        {
           router.leaveStudyTab(keepingPlace: false)
         }
       }
-      .onChange(of: isStudyShown ? Set(studyTabs + AppTab.stats) : [], initial: true) {
+      .onChange(of: showsSidebarPlaces ? Set(practiceTabs + AppTab.stats) : [], initial: true) {
         router.sidebarTabs = $1
       }
       .onChange(of: router.selectedTab) { _, tab in
-        if isVisitor, tab != .today {
-          router.selectedTab = .today
+        if isVisitor, tab != .learn {
+          router.selectedTab = .learn
 
           if tab == .search {
             router.open(.search)
@@ -76,10 +78,10 @@ struct AppTabView: View {
   }
 
   /// As on main, someone without a session gets no tabs: each would only ask them to log in. Their
-  /// frame is Today, whose bar has search, the catalog, the prices and the way in.
+  /// frame is Learn, whose bar has search, the catalog, the prices and the way in.
   @ViewBuilder private var frame: some View {
     if isVisitor {
-      TabRoot(tab: .today, tabBarPlacement: $tabBarPlacement)
+      TabRoot(tab: .learn, tabBarPlacement: $tabBarPlacement)
     } else {
       tabs
     }
@@ -94,21 +96,32 @@ struct AppTabView: View {
   }
 
   private var tabs: some View {
-    @Bindable var router = router
-
-    return TabView(selection: $router.selectedTab) {
-      Tab(value: AppTab.today) {
-        TabRoot(tab: .today, tabBarPlacement: $tabBarPlacement)
+    TabView(selection: Binding(get: { router.selectedTab }, set: router.select)) {
+      Tab(value: AppTab.learn) {
+        TabRoot(tab: .learn, tabBarPlacement: $tabBarPlacement)
       } label: {
-        TabLabel(tab: .today)
+        TabLabel(tab: .learn)
       }
-      // What comes next, in the sidebar only; a tab bar would show it as an alert.
-      .badge(nextBadge)
 
-      Tab(value: AppTab.plan) {
-        TabRoot(tab: .plan, tabBarPlacement: $tabBarPlacement)
-      } label: {
-        TabLabel(tab: .plan)
+      if showsSidebarPlaces {
+        TabSection {
+          ForEach(practiceTabs, id: \.self) { tab in
+            Tab(value: tab) {
+              TabRoot(tab: tab, tabBarPlacement: $tabBarPlacement)
+            } label: {
+              TabLabel(tab: tab)
+            }
+          }
+        } header: {
+          Text(AppTab.practice.title)
+        }
+        .defaultVisibility(.hidden, for: .tabBar)
+      } else {
+        Tab(value: AppTab.practice) {
+          TabRoot(tab: .practice, tabBarPlacement: $tabBarPlacement)
+        } label: {
+          TabLabel(tab: .practice)
+        }
       }
 
       Tab(value: AppTab.buddy) {
@@ -126,20 +139,7 @@ struct AppTabView: View {
         TabRoot(tab: .search, tabBarPlacement: $tabBarPlacement)
       }
 
-      if isStudyShown {
-        TabSection {
-          ForEach(studyTabs, id: \.self) { tab in
-            Tab(value: tab) {
-              TabRoot(tab: tab, tabBarPlacement: $tabBarPlacement)
-            } label: {
-              TabLabel(tab: tab)
-            }
-          }
-        } header: {
-          Text(studyTitle)
-        }
-        .defaultVisibility(.hidden, for: .tabBar)
-
+      if showsSidebarPlaces {
         TabSection {
           ForEach(AppTab.stats, id: \.self) { tab in
             Tab(value: tab) {
@@ -180,11 +180,6 @@ struct AppTabView: View {
     }
   }
 
-  private var studyTitle: LocalizedStringResource {
-    LocalizedStringResource(
-      "Study", table: "Navigation", comment: "Sidebar section with the study places")
-  }
-
   /// How wide the tabs are where they sit in the top bar: the system centers them there but says
   /// neither their width nor the room it leaves beside them. As iOS 27.2 lays them out, their
   /// titles and the sidebar and search icons at the ends follow the text size from large to extra
@@ -194,11 +189,11 @@ struct AppTabView: View {
     let body = UIFont.preferredFont(
       forTextStyle: .body, compatibleWith: UITraitCollection(preferredContentSizeCategory: size))
     let font = UIFont.systemFont(ofSize: body.pointSize, weight: .medium)
-    var titles = [AppTab.today, .plan].map { String(localized: $0.title) }
+    var titles = [AppTab.learn, .practice].map { String(localized: $0.title) }
     titles.append(learner.buddyTabName)
 
-    if isStudyShown {
-      titles += [studyTitle, AppTab.statistics.title].map { String(localized: $0) }
+    if showsSidebarPlaces {
+      titles.append(String(localized: AppTab.statistics.title))
     }
 
     let icons = body.pointSize * 2.5
@@ -207,19 +202,14 @@ struct AppTabView: View {
     }
   }
 
-  private var nextBadge: Text? {
-    tabBarPlacement == .sidebar
-      ? learner.summary.value?.next.map { Text(verbatim: $0.kind.learnKind.name) } : nil
-  }
-
-  /// The Study and Statistics places are a learner's own pages, so someone logged out gets none,
+  /// The Practice and Statistics places are a learner's own pages, so someone logged out gets none,
   /// as on main.
-  private var isStudyShown: Bool {
+  private var showsSidebarPlaces: Bool {
     !isVisitor && tabBarPlacement?.listsStudyPlaces == true
   }
 
-  private var studyTabs: [AppTab] {
-    AppTab.listedStudy(for: learner.summary.value?.places, showing: router.selectedTab)
+  private var practiceTabs: [AppTab] {
+    AppTab.listedPractice(for: learner.summary.value?.places, showing: router.selectedTab)
   }
 }
 
@@ -264,11 +254,11 @@ private struct TabLabel: View {
   }
 }
 
-/// Main's buddy tab: the buddy's face in today's missions ring. A tab item takes only an image, so
+/// Main's buddy tab: the buddy's face in home's missions ring. A tab item takes only an image, so
 /// the face is drawn into one, in the tab bar's color scheme.
 private struct BuddyTabIcon: View {
   @Environment(LearnerSummaryStore.self) private var learner
-  @Environment(TodayStore.self) private var today
+  @Environment(LearnStore.self) private var home
   @Environment(\.colorScheme) private var colorScheme
   @Environment(\.displayScale) private var displayScale
 
@@ -282,7 +272,7 @@ private struct BuddyTabIcon: View {
 
   private var rendered: UIImage? {
     let missions =
-      today.view?.missions ?? []
+      home.view?.missions ?? []
 
     let renderer = ImageRenderer(
       content: MissionsRing(done: missions.count(where: \.isDone), total: missions.count) {
@@ -361,7 +351,7 @@ struct AppSheetView: View {
       case .signInAfterLesson:
         AccountSheet(signsIn: true) {
           router.sheet = nil
-          router.showRoot(of: .today)
+          router.showRoot(of: .learn)
         }
       case .subscription:
         SubscriptionScreen()

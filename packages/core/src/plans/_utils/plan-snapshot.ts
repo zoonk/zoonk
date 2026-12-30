@@ -10,6 +10,7 @@ import {
   parsePlanSettings,
   planStateSchema,
 } from "../path/plan-state";
+import { readStageIds } from "../path/saved-stage-ids";
 import { type ContextPlanItem, type PlanContext } from "./plan-context";
 import { planItemFactsSchema, readPlanItemFacts } from "./plan-item-facts";
 
@@ -22,7 +23,9 @@ const snapshotItemSchema = z.object({
   lessonId: z.string().nullable(),
   lessons: z.int().nullable(),
   skillId: z.string().nullable(),
+  /** Only snapshots of the release before `stageId` hold it. */
   stage: z.int().nullable().default(null),
+  stageId: z.int().nullable().default(null),
   status: z.enum(PlanItemStatus),
   titleSnapshot: z.string(),
 });
@@ -55,7 +58,7 @@ function toPlanSnapshot(context: PlanContext) {
       lessonId: item.lessonId,
       lessons: item.lessons ?? null,
       skillId: item.skillId,
-      stage: item.stage,
+      stageId: item.stageId,
       status: item.status,
       titleSnapshot: item.titleSnapshot,
     })),
@@ -78,14 +81,18 @@ export async function savePlanSnapshot({
   await tx.insert(tables.planChangeSnapshots).values({ changeId, plan: toPlanSnapshot(context) });
 }
 
-export function parsePlanSnapshot(value: unknown): PlanSnapshot | null {
+export function parsePlanSnapshot(
+  value: unknown,
+  { lastStage }: { lastStage: number },
+): PlanSnapshot | null {
   const parsed = planSnapshotSchema.safeParse(value);
 
   if (!parsed.success) {
     return null;
   }
 
-  const { items, state, ...plan } = parsed.data;
+  const { items: saved, state, ...plan } = parsed.data;
+  const items = readStageIds({ inputsKey: plan.inputsKey, items: saved, lastStage });
   const graph = parsePlanGraph(state.graph);
 
   return {

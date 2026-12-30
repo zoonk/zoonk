@@ -17,7 +17,7 @@ export function MissionDoneScreen({
   soundsEnabled: boolean;
 }) {
   const { track } = useLearnAnalytics();
-  const { today } = useLearnRoutes();
+  const { learn } = useLearnRoutes();
 
   return (
     <>
@@ -31,7 +31,7 @@ export function MissionDoneScreen({
 
       <Story
         beats={beats}
-        exitHref={today}
+        exitHref={learn}
         facts={{ buddy, testedOut: false }}
         headless
         key={beats[0]?.id}

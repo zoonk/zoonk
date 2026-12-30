@@ -138,7 +138,7 @@ export async function StatsOverview() {
       {!studied && (
         <BottomBar>
           <BottomBarActions>
-            <EnterLink href={MENU_URLS.today}>{t("Start a lesson")}</EnterLink>
+            <EnterLink href={MENU_URLS.learn}>{t("Start a lesson")}</EnterLink>
           </BottomBarActions>
         </BottomBar>
       )}

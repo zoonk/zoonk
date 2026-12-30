@@ -143,10 +143,10 @@ async function StepsContent({ params, searchParams }: Props) {
   // A planner failure must not block the earlier answers.
   const opensOnPlan = (onboarding.steps[0] ?? "plan") === "plan";
 
-  // A plan is revealed once: with nothing left to ask, its goal lives on Today. See plan counts it
+  // A plan is revealed once: with nothing left to ask, its goal lives on Learn. See plan counts it
   // seen as it opens it, so the reveal that press opens still shows.
   if (onboarding.planRevealed && opensOnPlan && !tailor && query[REVEAL_PARAM] !== "true") {
-    redirect({ href: "/today", locale: lang });
+    redirect({ href: "/learn", locale: lang });
   }
 
   const [initialPlan, readyLessons] = await Promise.all([
@@ -155,7 +155,7 @@ async function StepsContent({ params, searchParams }: Props) {
   ]);
 
   return (
-    <OnboardingPage backHref="/today">
+    <OnboardingPage backHref="/learn">
       <StepsClient
         initialPlan={initialPlan}
         initialTest={toInitialTest(result)}
@@ -176,7 +176,7 @@ export function OnboardingStepsPage(props: Props) {
   return (
     <Suspense
       fallback={
-        <OnboardingPage backHref="/today">
+        <OnboardingPage backHref="/learn">
           <StepsSkeleton />
         </OnboardingPage>
       }

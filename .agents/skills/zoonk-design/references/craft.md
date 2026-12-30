@@ -302,7 +302,7 @@ No rail, aside or panel is drawn with nothing in it.
 
 ### D4. One strongest thing
 
-Each surface has one enabled filled button at most, its main action. A surface is the page, or a dialog, sheet or side panel over it; the page's aside and the cards in it or in the page (a suggestion, a proposed plan change) are part of the page. A suggestion's answer is filled in its sheet and in its panel on a page with no main action of its own; beside a page that has one (Today's "Start") it is outline, so the page's action stays the strongest thing on the screen (`useMainActionVariant`). A notice's buttons are outline wherever the page has a main action. A disabled filled button isn't a choice yet, so it doesn't count; once the screen's main action is enabled, an activity's own action steps down to outline (the rhythm tapper's "Try again" beside Check). A media control (the notation player's Play) and a composer's send, a control of its input, aren't the screen's action and aren't counted, however dark they're drawn, so the tutor's proposed plan change keeps its filled answer beside the field. Around them, buttons step down: outline, then ghost.
+Each surface has one enabled filled button at most, its main action. A surface is the page, or a dialog, sheet or side panel over it; the page's aside and the cards in it or in the page (a suggestion, a proposed plan change) are part of the page. A suggestion's answer is filled in its sheet and in its panel on a page with no main action of its own; beside a page that has one (Learn's "Start") it is outline, so the page's action stays the strongest thing on the screen (`useMainActionVariant`). A notice's buttons are outline wherever the page has a main action. A disabled filled button isn't a choice yet, so it doesn't count; once the screen's main action is enabled, an activity's own action steps down to outline (the rhythm tapper's "Try again" beside Check). A media control (the notation player's Play) and a composer's send, a control of its input, aren't the screen's action and aren't counted, however dark they're drawn, so the tutor's proposed plan change keeps its filled answer beside the field. Around them, buttons step down: outline, then ghost.
 
 - **Check.** Count them on the top surface (`one-filled`).
 
@@ -500,7 +500,8 @@ Each is one named place where a rule above doesn't hold, by the user's decision.
 - A code's boxes (a sign-in or account code) are 56px tall, a little taller than wide, in two groups of three that together are as wide as the button under them, not field-height squares (Z1).
 - Tables in Admin and evals keep their roomier cells; they aren't tightened to a list row's height (D1).
 - With a fine pointer a control is 36px; the bottom bar and touch keep 44px (Z1, Z3).
-- A row on Today that counts toward a mission keeps its small violet target (it isn't a paid mark, R4).
+- What's next on Learn (`CoverFrame`, `NextCover`) keeps its button under its picture (R2).
+- A row on Learn that counts toward a mission keeps its small violet target (it isn't a paid mark, R4).
 - Where plans are compared (pricing, the subscription page), a plan is named ("Plus"); the action still reads "Subscribe" (R4).
 - A tool's own page fills the tool's button first and "Build my plan" last (D4).
 - A test's way to end early (the course test, the level test, the Focus test) lives in the sheet its ✕ opens and reads "Stop and use my answers": leaving early keeps the answers given so far, and the label has to say so, since "Stop" alone reads as losing them ([buttons are verbs](words.md)).

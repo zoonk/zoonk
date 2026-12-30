@@ -58,20 +58,14 @@ struct StoryBeatScreen: View {
   var body: some View {
     switch beat {
     case .done(let done):
-      if let stage = done.movedStage, !facts.testedOut {
-        StoryLessonStageScreen(stage: stage, brainPower: done.brainPower)
+      if let moved = done.movedStage, let total = moved.goalLessonsDone, !facts.testedOut {
+        let path = moved.stage
+        LessonDoneStage(
+          number: path.number,
+          lessons: (0..<path.lessonsTotal).map { .init($0 < path.lessonsDone ? .done : .later) },
+          lessonsDone: total, brainPower: done.brainPower)
       } else {
         StoryDoneScreen(done: done, facts: facts, arrives: arrives)
-      }
-    case .duelOutcome(let duel) where duel.won && duel.completes != nil:
-      if let stage = duel.completes {
-        PathStageComplete(stage: stage) {
-          CharacterActor(
-            art: TricksterArt(cracks: 2), expression: .defeated,
-            reaction: arrives ? ActReaction(act: .defeat) : nil
-          )
-          .frame(width: DuelArtSize.object, height: DuelArtSize.object)
-        }
       }
     case .duelOutcome(let duel):
       DuelShowdown(
@@ -95,7 +89,16 @@ struct StoryBeatScreen: View {
     case .week(let beat):
       StoryWeekScreen(week: beat.week, ask: ask)
     case .block(let beat):
-      StoryBlockScreen(beat: beat, arrives: arrives)
+      if let end = beat.stage {
+        StageEnd(
+          number: end.number,
+          road: end.road.drawing(buddy: facts.buddy, title: end.goal.displayName),
+          before: end.goal.before, after: end.goal.after,
+          whole: end.goal.kind == "exam"
+            ? .exam(end.goal.displayName) : end.goal.level.map { .level($0) } ?? .goal)
+      } else {
+        StoryBlockScreen(beat: beat, arrives: arrives)
+      }
     case .stageWon(let beat):
       PathStageComplete(stage: beat.stage) {
         StoryBuddy(look: facts.buddy, reaction: arrives ? ActReaction(act: .cheer) : nil)
@@ -104,39 +107,6 @@ struct StoryBeatScreen: View {
       NextLevelStage(offer: beat.offer, arrives: arrives)
     case .onboardingMission(let moment):
       MissionMomentStage(moment: moment, arrives: arrives)
-    }
-  }
-}
-
-/// A lesson's part of its stage filling, and how far that leaves the stage's end.
-private struct StoryLessonStageScreen: View {
-  let stage: StoryBeat.LessonStage
-  let brainPower: Int
-
-  var body: some View {
-    let path = stage.stage
-
-    Stage(
-      title: path.lessonsDone < path.lessonsTotal
-        ? path.lessonsToEnd
-        : String(localized: "Lesson complete", table: "Session", comment: "A lesson's end.")
-    ) {
-      VStack(spacing: 24) {
-        Text(verbatim: path.name)
-          .stageSmallLabel()
-          .foregroundStyle(.mutedForeground)
-          .accessibilityLabel(Text(verbatim: path.spoken))
-
-        PathStageBar(stage: path, size: .story, before: stage.before)
-          .frame(maxWidth: 480)
-      }
-      .padding(.horizontal, 8)
-    } readouts: {
-      if brainPower > 0 {
-        StageReadouts {
-          StageBrainPower(points: brainPower, isSmall: true)
-        }
-      }
     }
   }
 }
@@ -364,11 +334,11 @@ private struct StoryMissionsScreen: View {
   var body: some View {
     let names = missions.justDone.map { $0.name(buddy: facts.buddyName) }
 
-    Stage(title: names.count == 1 ? names[0] : severalDone) {
+    Stage(title: names.count == 1 ? oneDone : severalDone) {
       MissionDiscs(
         missions: missions, facts: facts, size: missions.offered.count > 3 ? 44 : 64)
     } readouts: {
-      Text(names.count == 1 ? oneDone : names.formatted(.list(type: .and)))
+      Text(names.formatted(.list(type: .and)))
         .stageLabel()
         .foregroundStyle(.mutedForeground)
         .multilineTextAlignment(.center)
@@ -378,7 +348,7 @@ private struct StoryMissionsScreen: View {
   private var oneDone: String {
     String(
       localized: "Mission done", table: "Session",
-      comment: "Under the name of the mission the task just finished.")
+      comment: "Over the name of the mission the task just finished.")
   }
 
   private var severalDone: String {
@@ -422,14 +392,18 @@ private struct MissionDiscs: View {
         .settles(delay: isNew ? .beat + Double(index) * .stagger : 0, from: isNew ? 0.5 : 1)
     } else {
       Group {
-        if mission.kind == .askBuddy {
+        switch mission.kind {
+        case .askBuddy:
           BuddyFace(kind: facts.buddy.kind, glasses: facts.buddy.glasses)
-        } else {
+        case .challenge:
+          TricksterCharacter(faceOnly: true)
+            .frame(width: size * 0.45, height: size * 0.45)
+        default:
           Image(systemName: mission.kind.learnKind.systemImage)
             .font(.system(size: size * 0.38, weight: .medium))
+            .foregroundStyle(mission.kind.learnKind.color)
         }
       }
-      .foregroundStyle(.brainText)
       .frame(width: size, height: size)
       .overlay {
         Circle().strokeBorder(Color.brain.opacity(0.4), lineWidth: 2)
@@ -659,7 +633,7 @@ struct PathStageComplete<Object: View>: View {
       title: LocalizedStringResource(
         "Stage \(stage.number) complete", table: "Session", locale: .appLanguage,
         comment:
-          "The learner finished one of the numbered parts of their plan, each about ten lessons long."
+          "The learner finished one of the numbered parts of their plan."
       )
     ) {
       object

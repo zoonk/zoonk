@@ -504,7 +504,7 @@ fun ProfileQuestionScreen(
             }
 
             loaded != null -> {
-                NotFoundMessage(onGoHome = { navigator.showRoot(com.zoonk.android.navigation.AppTab.Today) })
+                NotFoundMessage(onGoHome = { navigator.showRoot(com.zoonk.android.navigation.AppTab.Learn) })
             }
 
             editorState is LoadState.Failed -> {

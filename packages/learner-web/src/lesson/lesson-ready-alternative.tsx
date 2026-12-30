@@ -29,7 +29,7 @@ export function ReadyLesson({ alternative }: { alternative: ReadyAlternative }) 
         })}
       </PageSectionTitle>
 
-      <ListRowLink href={isLesson ? `/learn/${alternative.lessonId}` : "/today"}>
+      <ListRowLink href={isLesson ? `/learn/${alternative.lessonId}` : "/learn"}>
         <ListRowLeading className="size-4 justify-center">
           <KindMark kind={isLesson ? "lesson" : "review"} />
         </ListRowLeading>

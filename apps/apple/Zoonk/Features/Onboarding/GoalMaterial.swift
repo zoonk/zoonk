@@ -210,7 +210,7 @@ struct MaterialBox<Send: View>: View {
       Text(AttachedSource.untitled)
     } else {
       Text(
-        "Paste the text, or attach a file", tableName: "Today",
+        "Paste the text, or attach a file", tableName: "Home",
         comment: "Placeholder for adding or replacing a goal's material")
     }
   }

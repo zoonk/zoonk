@@ -237,7 +237,7 @@ export type OnboardingActions = {
     question: string;
     sourceIds: string[];
   }) => Promise<MaterialQuestionOutcome>;
-  /** Ends onboarding: until it's saved, Today and resume bring the learner back to the reveal. */
+  /** Ends onboarding: until it's saved, Learn and resume bring the learner back to the reveal. */
   /** Null when it wasn't saved; the first press can finish an onboarding mission. */
   markPlanRevealed: (
     goalId: string,
@@ -274,7 +274,7 @@ export type GoalOpens =
 export type OnboardingNavigation = {
   /**
    * Drops the pages the browser kept: they were read before this setup changed the goal and its
-   * plan, so Today would open on what they showed.
+   * plan, so Learn would open on what they showed.
    */
   refreshPages: () => void;
   /** Replaces the page, so the archived goal's isn't kept in history. */
@@ -288,5 +288,5 @@ export type OnboardingNavigation = {
   toStart: () => void;
   toGoal: (goalId: string, opens: GoalOpens, card?: ConfirmedCard) => void;
   toTailor: (goalId: string) => void;
-  toToday: () => void;
+  toLearn: () => void;
 };

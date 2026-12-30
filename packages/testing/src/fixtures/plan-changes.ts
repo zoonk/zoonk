@@ -27,7 +27,7 @@ async function snapshotPlan(planId: string) {
       lessons: item.lessons,
       minutes: item.minutes,
       skillId: item.skillId,
-      stage: item.stage,
+      stageId: item.stageId,
       status: item.status,
       titleSnapshot: item.titleSnapshot,
     })),

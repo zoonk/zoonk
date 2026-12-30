@@ -26,7 +26,7 @@ async function readPlanRow(goalId: string) {
   return result.plan.placementTest;
 }
 
-/** Vitest has no private Next cache. Keep the Plan until a write expires a tag from the real read. */
+/** Vitest has no private Next cache. Keep the plan until a write expires a tag from the real read. */
 async function cachedPlanRow(goalId: string, userId: string) {
   vi.mocked(cacheTag).mockClear();
   const row = await readPlanRow(goalId);
@@ -42,7 +42,7 @@ async function cachedPlanRow(goalId: string, userId: string) {
       : Promise.resolve(row);
 }
 
-describe("returning to the Plan after answering a test question", () => {
+describe("returning to All stages after answering a test question", () => {
   it("shows the next question of the course test", async () => {
     const user = await userFixture();
 

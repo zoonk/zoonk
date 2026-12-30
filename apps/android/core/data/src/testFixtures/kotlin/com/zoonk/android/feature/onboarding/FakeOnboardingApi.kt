@@ -36,11 +36,11 @@ import com.zoonk.api.models.PlacementLength
 import com.zoonk.api.models.PlanLink
 import com.zoonk.api.models.PlanLinkStartInput
 import com.zoonk.api.models.ReleaseConfirmedSetupInput
+import com.zoonk.api.models.ResearchUploadRequest
 import com.zoonk.api.models.Source
 import com.zoonk.api.models.SourceReadStatus
 import com.zoonk.api.models.StartMaterial
 import com.zoonk.api.models.StartMaterialInput
-import com.zoonk.api.models.TodayUploadRequest
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -122,7 +122,7 @@ internal fun goalCreated(): GoalCreateResponse =
 const val UPLOAD_ID = "8c1d2e3f-4a5b-4c6d-9e7f-8a9b0c1d2e3f"
 
 /** With [unreadable], the ask came back because nothing could be read in the upload of that title. */
-fun uploadAskOf(unreadable: String? = null): TodayUploadRequest =
+fun uploadAskOf(unreadable: String? = null): ResearchUploadRequest =
     ApiJson.decodeFromString(
         """
         {"examDocument":"notice","goalId":"$GOAL_ID","goalKind":"exam","language":"pt","reason":"noOfficialSource",

@@ -115,7 +115,7 @@ function Subject({
           goalId="store"
           markRevealed={() => Promise.resolve(true)}
           openStop={() => Promise.resolve(true)}
-          toToday={() => null}
+          toLearn={() => null}
           revealed={{
             next: selected.next,
             plan: { examDate: null, examDocument: "notice", notice: null, ready: true, stages: [] },

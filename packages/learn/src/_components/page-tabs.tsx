@@ -9,6 +9,7 @@ import {
   TAB_SCROLL_ROW_CLASS,
 } from "@zoonk/ui/components/tab-class";
 import { cn } from "@zoonk/ui/lib/utils";
+import { ChevronRightIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { LearnLink } from "../learn-link";
 import { TAB_ROW_GAP_CLASS } from "./page";
@@ -73,18 +74,26 @@ export function PageTab({
   current,
   href,
   onSelect,
+  opens,
   row = false,
 }: {
   children: React.ReactNode;
-  /** How many the tab holds, after its name; none when the page's readout already says. */
-  count?: number;
+  /**
+   * How many the tab holds, or how much of it is done, after its name; none when the page's readout
+   * already says.
+   */
+  count?: number | string;
   current: boolean;
   href: string;
   /** Shows the tab on the page itself, which already holds every tab, instead of loading `href`. */
   onSelect?: () => void;
+  /** What the tab leads on to once it's current, which its chevron says. */
+  opens?: { href: string; label: string };
   /** A row of `PageTabsColumn`: its count ends the row. */
   row?: boolean;
 }) {
+  const leadsOn = current ? opens : undefined;
+
   return (
     <li
       className="[--tab-edge:min(25cqi,max(64px,2.25rem))] first:[--tab-start:var(--scroll-inset)] last:[--tab-end:var(--scroll-inset)]"
@@ -100,24 +109,31 @@ export function PageTab({
                 "px-bleed h-auto min-h-7.5 max-w-[calc(100cqi-var(--tab-start,var(--tab-edge))-var(--tab-end,var(--tab-edge)))] wrap-anywhere whitespace-normal",
               )
         }
-        href={href}
+        href={leadsOn?.href ?? href}
         onNavigate={
-          onSelect &&
-          ((event) => {
-            event.preventDefault();
+          onSelect && !leadsOn
+            ? (event) => {
+                event.preventDefault();
 
-            if (!current) {
-              onSelect();
-            }
-          })
+                if (!current) {
+                  onSelect();
+                }
+              }
+            : undefined
         }
-        prefetch={!onSelect}
+        prefetch={!onSelect || Boolean(leadsOn)}
       >
         {row ? <span className="truncate">{children}</span> : children}
         {count !== undefined && (
           <span className={row ? TAB_ROW_COUNT_CLASS : "shrink-0 font-mono text-xs tabular-nums"}>
             {count}
           </span>
+        )}
+        {leadsOn && (
+          <>
+            <span className="sr-only">{leadsOn.label}</span>
+            <ChevronRightIcon aria-hidden="true" className="-me-1" />
+          </>
         )}
       </LearnLink>
     </li>

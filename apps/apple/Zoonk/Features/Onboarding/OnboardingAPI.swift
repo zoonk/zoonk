@@ -32,7 +32,7 @@ extension GoalOnboarding {
     languageAim.flatMap { try? PracticeJSON.recode($0, as: LanguageAimView.self) }
   }
 
-  /// A plan is revealed once: with nothing left to ask, its goal lives on Today. A question the
+  /// A plan is revealed once: with nothing left to ask, its goal lives on Learn. A question the
   /// server still asks, such as a shared plan's country, keeps setup open, as on main.
   func livesOnToday(tailor: Bool) -> Bool {
     planRevealed && (steps.first ?? .plan) == .plan && !tailor

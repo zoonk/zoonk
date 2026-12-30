@@ -234,15 +234,22 @@ async function openChapterFromMission({ page, userId }: { page: Page; userId: st
       .onConflictDoUpdate({ set: { resolvedAt: null }, target: tables.onboardingMissions.userId }),
   ]);
 
-  await page.goto("/today");
-  await page.getByRole("button", { name: /^Missions/u }).click();
+  await page.goto("/learn");
+
+  await page
+    .getByRole("button", { name: /^(?:Missions|First steps|Courses|Study tools)/u })
+    .click();
+
   const sheet = page.getByRole("dialog", { name: "Missions" });
   await sheet.getByRole("button", { name: /^Courses/u }).click();
   await sheet.getByText("Take a chapter test").click();
 
-  await expect(page).toHaveURL(/\/plan$/u);
+  await expect(page).toHaveURL(/\/plan\?focus=chapters$/u);
 
-  await page.getByRole("link", { name: /Percent basics/u }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("link", { name: /Percent basics/u })
+    .click();
 }
 
 test.describe("A chapter's test", () => {

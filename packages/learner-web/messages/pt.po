@@ -374,6 +374,7 @@ msgctxt "jobAsksCompany"
 msgid "You ask for"
 msgstr "O que você pede"
 
+#. [course-chapters] Names the part of a course a company's change is in.
 #: src/brands/review-words.ts
 msgctxt "Do1Pfd"
 msgid "Chapters"
@@ -884,14 +885,14 @@ msgctxt "2yz8Wb"
 msgid "The Trickster"
 msgstr "O Pegadinha"
 
+#. The name of the app's home, where the learner's next lesson is. A verb.
 #: src/checkpoint/checkpoint-page.tsx
 #: src/components/learn/not-found-words.tsx
+#: src/home/home-page.tsx
 #: src/session/session-page.tsx
-#: src/today/today-goal-paused.tsx
-#: src/today/today-page.tsx
-msgctxt "zWgbGg"
-msgid "Today"
-msgstr "Hoje"
+msgctxt "learnPage"
+msgid "Learn"
+msgstr "Aprender"
 
 #: src/company/course-card.tsx
 #: src/company/job-sections.tsx
@@ -1443,6 +1444,16 @@ msgctxt "d12dsY"
 msgid "This page isn’t here"
 msgstr "Esta página não existe"
 
+#: src/components/learn/stages-page-bar.tsx
+#: src/plan/missing-subject.tsx
+#: src/plan/stages-no-goal.tsx
+#: src/plan/stages-page.tsx
+#: src/plan/subject-data.tsx
+#: src/plan/subject-page.tsx
+msgctxt "1dhGuO"
+msgid "All stages"
+msgstr "Todas as fases"
+
 #: src/components/learn/upload-request-client.tsx
 msgctxt "Hv1OVQ"
 msgid "Your plan needs a document"
@@ -1505,7 +1516,8 @@ msgstr "Prática de escrita"
 
 #: src/exam/exam-page.tsx
 #: src/frame/learner-sections.tsx
-#: src/mock/mock-chooser-page.tsx
+#: src/mock/mock-chooser-bar.tsx
+#: src/plan/subject-screen-client.tsx
 msgctxt "9HjIgh"
 msgid "Your exam"
 msgstr "Sua prova"
@@ -1547,7 +1559,7 @@ msgid "Skip to content"
 msgstr "Pular para o conteúdo"
 
 #: src/frame/learn-no-goal.tsx
-#: src/plan/plan-no-goal.tsx
+#: src/plan/stages-no-goal.tsx
 msgctxt "gvxNIt"
 msgid "Tell us what you want to learn, and we’ll plan your lessons until you get there."
 msgstr "Conte para a gente o que você quer aprender, e a gente planeja suas aulas até você chegar lá."
@@ -1559,8 +1571,8 @@ msgstr "Comece com um objetivo"
 
 #. Under the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot.
 #: src/frame/learn-no-goal.tsx
+#: src/home/home-goal-paused.tsx
 #: src/onboarding/course-start-screen.tsx
-#: src/today/today-goal-paused.tsx
 msgctxt "Q25Oon"
 msgid "New goal"
 msgstr "Novo objetivo"
@@ -1635,11 +1647,6 @@ msgctxt "cSY-ZN"
 msgid "Your lessons"
 msgstr "Suas aulas"
 
-#: src/frame/learner-sections.tsx
-msgctxt "UTFsoN"
-msgid "Study"
-msgstr "Estudar"
-
 #: src/frame/stats-pages.ts
 #: src/skill-test/own-skill-sheet.tsx
 msgctxt "y1Qr81"
@@ -1666,6 +1673,71 @@ msgstr "Respostas certas"
 msgctxt "BCauSf"
 msgid "Patterns"
 msgstr "Padrões"
+
+#: src/home/home-goal-paused.tsx
+msgctxt "PcSnMu"
+msgid "You finished your {goal} goal."
+msgstr "Você concluiu seu objetivo de {goal}."
+
+#. [status] Learn's title while the learner's goal is paused.
+#: src/home/home-goal-paused.tsx
+msgctxt "C2iTEH"
+msgid "Paused"
+msgstr "Em pausa"
+
+#: src/home/home-page.tsx
+msgctxt "Iqgfb9"
+msgid "Quick explanation"
+msgstr "Explicação rápida"
+
+#: src/home/home-page.tsx
+#: src/home/home-setup.tsx
+#: src/lesson/wait-lesson-player.tsx
+#: src/onboarding/course-start-screen.tsx
+#: src/people/own/username-step.tsx
+msgctxt "acrOoz"
+msgid "Continue"
+msgstr "Continuar"
+
+#: src/home/home-setup.tsx
+msgctxt "TZTNNl"
+msgid "See your result"
+msgstr "Ver seu resultado"
+
+#: src/home/home-setup.tsx
+msgctxt "1OPoDO"
+msgid "Your test result is ready"
+msgstr "O resultado do seu teste está pronto"
+
+#: src/home/home-setup.tsx
+msgctxt "G9nQHt"
+msgid "Continue your test"
+msgstr "Continuar seu teste"
+
+#: src/home/reminder-goal-notice.tsx
+msgctxt "GdIZ3t"
+msgid "Your study reminder was for {goal}."
+msgstr "Seu lembrete de estudo era para {goal}."
+
+#: src/home/reminder-goal-notice.tsx
+msgctxt "n1Whvj"
+msgid "Switch"
+msgstr "Trocar"
+
+#: src/home/reminder-goal-notice.tsx
+msgctxt "o1VjoE"
+msgid "We couldn’t switch goals. Try again."
+msgstr "Não conseguimos trocar de objetivo. Tente de novo."
+
+#: src/home/unfinished-goal-row.tsx
+msgctxt "_pSoTA"
+msgid "A goal you started"
+msgstr "Um objetivo que você começou"
+
+#: src/home/unfinished-goal-row.tsx
+msgctxt "NEmX0O"
+msgid "You didn’t finish setting this up."
+msgstr "Você não terminou de criar este objetivo."
 
 #: src/lesson/guest-lesson-player.tsx
 msgctxt "iRb1ZD"
@@ -1709,16 +1781,6 @@ msgctxt "iCO2M8"
 msgid "Writing lesson 1"
 msgstr "Criando a aula 1"
 
-#: src/lesson/wait-lesson-player.tsx
-#: src/onboarding/course-start-screen.tsx
-#: src/people/own/username-step.tsx
-#: src/today/today-page.tsx
-#: src/today/today-setup.tsx
-#: src/today/unfinished-goal-link.tsx
-msgctxt "acrOoz"
-msgid "Continue"
-msgstr "Continuar"
-
 #: src/lib/belt-label.ts
 msgctxt "_6Vlf7"
 msgid "{color, select, white {White belt} yellow {Yellow belt} orange {Orange belt} green {Green belt} blue {Blue belt} purple {Purple belt} brown {Brown belt} red {Red belt} gray {Gray belt} black {Black belt} other {Belt}}"
@@ -1752,6 +1814,7 @@ msgctxt "iY3_pj"
 msgid "The questions you got wrong, why, and practice until you get them right."
 msgstr "As perguntas que você errou, por que errou e prática até acertar."
 
+#: src/mock/mock-chooser-bar.tsx
 #: src/mock/mock-chooser-page.tsx
 msgctxt "zP4GPk"
 msgid "Mock exams"
@@ -2998,26 +3061,22 @@ msgctxt "9dC4eV"
 msgid "A unit of your language plan, with its lessons and how far you are."
 msgstr "Uma unidade do seu plano de idiomas, com as aulas e seu progresso."
 
-#: src/plan/missing-subject.tsx
-#: src/plan/plan-no-goal.tsx
-#: src/plan/plan-page.tsx
-#: src/plan/plan-skeleton.tsx
-#: src/plan/subject-data.tsx
-#: src/plan/subject-page.tsx
-msgctxt "fz0z4c"
-msgid "Plan"
-msgstr "Plano"
-
-#: src/plan/plan-no-goal.tsx
+#: src/plan/stages-no-goal.tsx
 #: src/plan/subject-page.tsx
 msgctxt "u5_tO9"
 msgid "What you’ll study until your goal, and what it covers."
 msgstr "O que você vai estudar até alcançar seu objetivo e o que ele abrange."
 
-#: src/plan/plan-skeleton.tsx
-msgctxt "wRaHK-"
-msgid "Your plan at a glance"
-msgstr "Resumo do seu plano"
+#. [noun] The name of the app's page that lists what to practice: mistakes, mock exams, calls and past lessons.
+#: src/practice/practice-page.tsx
+msgctxt "practicePage"
+msgid "Practice"
+msgstr "Prática"
+
+#: src/practice/practice-page.tsx
+msgctxt "eELVuB"
+msgid "Your mistakes, past lessons and mind maps, to go back to anytime."
+msgstr "Seus erros, aulas anteriores e mapas mentais para consultar quando quiser."
 
 #. Read by screen readers for the blue check after a company's name: Zoonk checked that the page is the company's own.
 #: src/profile/verified-mark.tsx
@@ -3152,62 +3211,6 @@ msgstr "Este capítulo"
 msgctxt "ZP9lOu"
 msgid "{language} {level}"
 msgstr "{language} {level}"
-
-#: src/today/reminder-goal-notice.tsx
-msgctxt "GdIZ3t"
-msgid "Your study reminder was for {goal}."
-msgstr "Seu lembrete de estudo era para {goal}."
-
-#: src/today/reminder-goal-notice.tsx
-msgctxt "n1Whvj"
-msgid "Switch"
-msgstr "Trocar"
-
-#: src/today/reminder-goal-notice.tsx
-msgctxt "o1VjoE"
-msgid "We couldn’t switch goals. Try again."
-msgstr "Não conseguimos trocar de objetivo. Tente de novo."
-
-#: src/today/today-goal-paused.tsx
-msgctxt "PcSnMu"
-msgid "You finished your {goal} goal."
-msgstr "Você concluiu seu objetivo de {goal}."
-
-#. [status] Today's title while the learner's goal is paused.
-#: src/today/today-goal-paused.tsx
-msgctxt "C2iTEH"
-msgid "Paused"
-msgstr "Em pausa"
-
-#: src/today/today-page.tsx
-msgctxt "Iqgfb9"
-msgid "Quick explanation"
-msgstr "Explicação rápida"
-
-#: src/today/today-setup.tsx
-msgctxt "TZTNNl"
-msgid "See your result"
-msgstr "Ver seu resultado"
-
-#: src/today/today-setup.tsx
-msgctxt "1OPoDO"
-msgid "Your test result is ready"
-msgstr "O resultado do seu teste está pronto"
-
-#: src/today/today-setup.tsx
-msgctxt "G9nQHt"
-msgid "Continue your test"
-msgstr "Continuar seu teste"
-
-#: src/today/unfinished-goal-notice.tsx
-msgctxt "_pSoTA"
-msgid "A goal you started"
-msgstr "Um objetivo que você começou"
-
-#: src/today/unfinished-goal-notice.tsx
-msgctxt "NEmX0O"
-msgid "You didn’t finish setting this up."
-msgstr "Você não terminou de criar este objetivo."
 
 #: src/your-lessons/lessons-page.tsx
 msgctxt "6i9xFK"

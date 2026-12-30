@@ -62,7 +62,7 @@ test.describe("Learning tabs frame", () => {
     const { second, user } = await createTwoGoalLearner();
     const page = await openAs(browser, user);
 
-    await page.goto("/today");
+    await page.goto("/learn");
 
     const switchGoal = page.getByRole("button", { name: /^Bake sourdough bread.*Switch goal$/u });
     await switchGoal.click();
@@ -86,13 +86,13 @@ test.describe("Learning tabs frame", () => {
     const page = await openAs(browser, user);
     const bars = await refuseLearnerBars(page);
 
-    await page.goto("/today");
+    await page.goto("/learn");
 
     await expect.poll(bars.refused).toBeGreaterThan(0);
 
-    await page.getByRole("link", { exact: true, name: "Plan" }).click();
+    await page.getByRole("link", { exact: true, name: "Zu" }).click();
 
-    await expect(page).toHaveURL(/\/plan$/u);
+    await expect(page).toHaveURL(/\/buddy$/u);
 
     const refusedBefore = bars.refused();
 
@@ -114,6 +114,7 @@ test.describe("Learning tabs frame", () => {
 
     await expect(page.locator("html[data-same-page]")).toBeAttached();
 
+    await page.unrouteAll({ behavior: "ignoreErrors" });
     await page.context().close();
   });
 

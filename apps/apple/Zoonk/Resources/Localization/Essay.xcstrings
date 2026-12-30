@@ -221,7 +221,7 @@
       "comment" : "The heading over the language errors of a written answer, each shown with its correction."
     },
     "Done" : {
-      "comment" : "[button] Leaves a finished written task for Today"
+      "comment" : "[button] Leaves a finished written task for Learn"
     },
     "Empty answer" : {
       "comment" : "A draft the learner cleared."

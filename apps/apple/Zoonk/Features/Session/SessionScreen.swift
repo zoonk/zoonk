@@ -43,7 +43,7 @@ struct SessionScreen: View {
 
 private struct SessionContent: View {
   @Environment(AppRouter.self) private var router
-  @Environment(TodayStore.self) private var today
+  @Environment(LearnStore.self) private var home
 
   var body: some View {
     let playback = router.playback
@@ -57,15 +57,15 @@ private struct SessionContent: View {
     } else {
       // Only here: a bar without its title also drops the dots a story puts in its place.
       upNext
-        .loads(today.today)
+        .loads(home.learn)
         .barName(Text(title))
     }
   }
 
   /// What the block teaches. A dated mock and the day's mistakes aren't part of the block.
   private var title: String {
-    guard case .loaded(.goal(let view)) = today.sessionState(for: router.playback.shownStop),
-      let next = view.next.open,
+    guard case .loaded(.goal(let view)) = home.sessionState(for: router.playback.shownStop),
+      let next = view.sessionNext.open,
       let stop = next.startableStop(router.playback.shownStop?.stopKey) ?? next.next,
       !next.isOwn(stop)
     else { return "" }
@@ -73,12 +73,12 @@ private struct SessionContent: View {
     return next.block.title ?? ""
   }
 
-  /// Drawn from Today, which a task closing over this screen reads again.
+  /// Drawn from Learn, which a task closing over this screen reads again.
   @ViewBuilder
   private var upNext: some View {
-    switch today.sessionState(for: router.playback.shownStop) {
+    switch home.sessionState(for: router.playback.shownStop) {
     case .loaded(.goal(let view)):
-      if let next = view.next.open {
+      if let next = view.sessionNext.open {
         UpNextScreen(
           goalID: view.goal.id, read: next,
           stopKey: router.playback.shownStop.flatMap {
@@ -97,7 +97,7 @@ private struct SessionContent: View {
   }
 }
 
-/// Today says what there is to do when no stop is free to start.
+/// Learn says what there is to do when no stop is free to start.
 private struct NothingNext: View {
   @Environment(AppRouter.self) private var router
   @Environment(\.isCoveredByTask) private var isCovered
@@ -105,13 +105,13 @@ private struct NothingNext: View {
   var body: some View {
     Color.clear
       .onChange(of: isCovered, initial: true) { _, covered in
-        if !covered { router.openStudy(.today) }
+        if !covered { router.openStudy(.learn) }
       }
   }
 }
 
 private struct SessionLoadFailure: View {
-  @Environment(TodayStore.self) private var today
+  @Environment(LearnStore.self) private var home
 
   var body: some View {
     PageLoadFailure(inBar: true) {
@@ -121,13 +121,13 @@ private struct SessionLoadFailure: View {
         Image(systemName: "wifi.exclamationmark")
       }
     } retry: {
-      await today.today.refresh()
+      await home.learn.refresh()
     }
   }
 }
 
 /// The story after a task. It ends on Up next, drawn from what the task's result says comes next;
-/// with nothing free to start, its last Continue goes to Today.
+/// with nothing free to start, its last Continue goes to Learn.
 struct SessionStory: View {
   @Environment(AppRouter.self) private var router
 
@@ -167,7 +167,7 @@ struct SessionStory: View {
       menu: menu,
       onDone: {
         onLeave?()
-        router.openStudy(.today)
+        router.openStudy(.learn)
       })
   }
 
@@ -180,7 +180,7 @@ struct SessionStory: View {
 /// A task finished earlier: its story still and silent, then what comes next.
 private struct SessionStoryReadback: View {
   @Environment(StudySessionStore.self) private var store
-  @Environment(TodayStore.self) private var today
+  @Environment(LearnStore.self) private var home
 
   let block: StudyBlockPlace
 
@@ -203,7 +203,7 @@ private struct SessionStoryReadback: View {
   private func told(_ beats: [StoryBeat]) -> some View {
     SessionStory(
       story: ToldStory(
-        id: block.blockID, beats: beats, goalID: today.view?.goal.id, next: today.view?.next),
+        id: block.blockID, beats: beats, goalID: home.view?.goal.id, next: home.view?.sessionNext),
       live: false)
   }
 }

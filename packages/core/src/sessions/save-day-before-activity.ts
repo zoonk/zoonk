@@ -40,7 +40,7 @@ export async function saveDayBeforeActivity({
   timeZone,
   userId,
 }: LearnerScope & {
-  /** The goal the request says the activity is for; without one, the goal Today shows. */
+  /** The goal the request says the activity is for; without one, the goal Learn shows. */
   goalId?: string;
   /** The language a drill, a round or a call is in; null for one in no goal's language. */
   language?: string | null;

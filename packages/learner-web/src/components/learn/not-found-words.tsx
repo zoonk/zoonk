@@ -9,7 +9,11 @@ export async function getNotFoundWords() {
   return {
     description: t("The link may be old or mistyped."),
     home: t("Go to the home page"),
+    learn: t({
+      description: "The name of the app's home, where the learner's next lesson is. A verb.",
+      id: "learnPage",
+      message: "Learn",
+    }),
     title: t("This page isn’t here"),
-    today: t("Today"),
   };
 }

@@ -198,7 +198,7 @@ class MistakePracticeViewModel(
 
     override val canRetry: Boolean get() = sent != null
 
-    /** A day's block ends on Today and is done there: it never offers to go again. */
+    /** A day's block ends on Learn and is done there: it never offers to go again. */
     val practicesAgain: Boolean get() = key.blockId == null
 
     /** Only from a read made since the last answer: a kept one may hold mistakes this run already fixed. */

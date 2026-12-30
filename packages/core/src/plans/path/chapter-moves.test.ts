@@ -180,15 +180,21 @@ describe("the learner's own order of chapters", () => {
     const items = await db.query.planItems.findMany({
       orderBy: { position: "asc" },
       where: { kind: "lesson", planId },
+      with: { chapter: { columns: { title: true } } },
     });
 
-    const [studied, ...ahead] = items;
+    const stages = [...Map.groupBy(items, (item) => item.stageId).values()];
 
-    expect(studied?.status).toBe("done");
-
-    expect(ahead.slice(0, 5).map((item) => item.stage)).toStrictEqual(
-      ahead.slice(0, 5).map(() => studied?.stage),
-    );
+    // The first stage keeps its two lessons: the one studied, and the first of the chapter asked for.
+    expect(
+      stages.map((own) => own.map((item) => `${item.chapter?.title} (${item.status})`)),
+    ).toStrictEqual([
+      ["Meet someone (done)", "Order a drink (todo)"],
+      ["Order a drink (todo)", "Order a drink (todo)"],
+      ["Meet someone (todo)", "Meet someone (todo)"],
+      Array.from({ length: 3 }, () => "Say your address (todo)"),
+      Array.from({ length: 3 }, () => "Tell a story (todo)"),
+    ]);
 
     await expect(loadMilestoneCounts(userId)).resolves.toMatchObject({ stages: 0 });
   });

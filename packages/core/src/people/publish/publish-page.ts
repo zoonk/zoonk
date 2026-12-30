@@ -124,7 +124,7 @@ export async function publishOwnPage(input: PagePublicationInput): Promise<Publi
   const refusal = await findRefusal({ input, userId: owner.userId });
 
   if (refusal) {
-    // What they answered about their age is asked no more, on their page and on Today.
+    // What they answered about their age is asked no more, on their page and on Learn.
     revalidateCacheTags([getPersonCacheTag(owner.userId)]);
     return refusal;
   }

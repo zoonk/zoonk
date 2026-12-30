@@ -15,7 +15,7 @@ export function PersonBlocked({ name, username }: { name: string; username: stri
 
   return (
     <>
-      <LearnPageBar back={{ href: "/today" }} />
+      <LearnPageBar back={{ href: "/learn" }} />
       <Page>
         <div className="flex flex-col gap-4 lg:flex-1 lg:items-center lg:justify-center lg:text-center">
           <BanIcon aria-hidden="true" className="text-muted-foreground size-6" />

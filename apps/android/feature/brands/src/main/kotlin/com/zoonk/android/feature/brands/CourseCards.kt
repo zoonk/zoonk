@@ -19,7 +19,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import com.zoonk.android.feature.plan.lessonCount
+import com.zoonk.android.feature.stages.lessonCount
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.BrandCoursePicture
 import com.zoonk.android.ui.format.currentLocale

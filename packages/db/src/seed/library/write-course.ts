@@ -31,6 +31,7 @@ type CourseContext = {
   courseId: string;
   language: SeedLanguage;
   db: TransactionClient;
+  pictureIds: ReadonlyMap<string, string>;
   sentenceIds: ReadonlyMap<string, string>;
   skillIds: SkillIds;
   wordIds: ReadonlyMap<string, string>;
@@ -142,6 +143,17 @@ async function writeSteps(
   }, SEED_TRANSACTION);
 }
 
+function coverOf({ course, language, pictureIds }: CourseContext, lesson: SeedLesson) {
+  const cover = course.covers[lesson.key];
+  const iconId = cover && pictureIds.get(cover.picture);
+
+  if (!iconId) {
+    throw new Error(`Seed lesson "${lesson.key}" has no cover, or its picture isn't in the seed.`);
+  }
+
+  return { coverLine: cover.line.in(language), iconId, setTitle: cover.setTitle.in(language) };
+}
+
 function validateLessonVocabulary(lesson: SeedLesson) {
   const words = new Set(lesson.steps?.map((step) => step.word));
   const sentences = new Set(lesson.steps?.map((step) => step.sentence));
@@ -245,6 +257,7 @@ async function writeLesson(
       : null;
 
   const outline = {
+    ...coverOf(context, lesson),
     description: lesson.description.in(language),
     homeChapterId,
     identityKey: buildLessonIdentityKey({
@@ -502,11 +515,14 @@ export async function writeLibraryCourse({
   company,
   course,
   organizationId,
+  pictureIds,
   db,
 }: {
   company?: SeedCompanyCourse;
   course: SeedCourse;
   organizationId: string;
+  /** From `writeLessonPictures`. */
+  pictureIds: ReadonlyMap<string, string>;
   db: TransactionClient;
 }): Promise<void> {
   const lessons = course.chapters.flatMap((chapter) => chapter.lessons);
@@ -534,7 +550,14 @@ export async function writeLibraryCourse({
         writeVocabulary({ ...base, organizationId }),
       ]);
 
-      const context: CourseContext = { ...base, company, courseId, skillIds, ...vocabulary };
+      const context: CourseContext = {
+        ...base,
+        company,
+        courseId,
+        pictureIds,
+        skillIds,
+        ...vocabulary,
+      };
 
       await Promise.all([
         ...course.chapters.map((chapter) => writeChapter(context, chapter)),

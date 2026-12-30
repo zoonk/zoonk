@@ -187,7 +187,7 @@ export function StepsFlow({
   };
 
   const required = state.view.required.includes(state.current);
-  // One goal has one name: the one the choice, Today and the Plan show.
+  // One goal has one name: the one the choice, Learn and All stages show.
   const subject = state.view.goal.displayName;
   const profile = useProfileStepState(shown);
   const asksProfile = isProfileQuestion(state.current);
@@ -266,7 +266,7 @@ export function StepsFlow({
               run={generation}
               step={state.current}
               subject={subject}
-              toToday={navigation.toToday}
+              toLearn={navigation.toLearn}
               view={shown.view}
             />
           )}

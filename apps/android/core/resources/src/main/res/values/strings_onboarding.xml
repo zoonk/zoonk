@@ -30,7 +30,7 @@
     <string name="onboarding_goals_at_once_title">That’s all the goals you can study at once</string>
     <!-- Under the dashed slot of the goal or course the learner tried to start, beside the goals that fill every slot. -->
     <string name="onboarding_new_goal_slot">New goal</string>
-    <string name="onboarding_goals_at_once_line">Pause one in your Plan, or subscribe to study more at once.</string>
+    <string name="onboarding_goals_at_once_line">Pause one in All stages, or subscribe to study more at once.</string>
     <string name="onboarding_create_account">Create a free account</string>
 
     <!-- The wait while a typed goal is read. -->

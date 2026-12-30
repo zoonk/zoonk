@@ -234,7 +234,7 @@ test.describe("Goals typed together beyond the goals the free plan follows at on
     const { draft, user } = await createLearnerWithWaitingGoal();
     const page = await openAs(browser, user);
 
-    await page.goto("/today");
+    await page.goto("/learn");
 
     const switcher = page.getByRole("button", { name: /^Learn English.*Switch goal$/u });
     await switcher.click();
@@ -270,7 +270,7 @@ test.describe("Goals typed together beyond the goals the free plan follows at on
     const { draft, english, user } = await createLearnerWithWaitingGoal();
     const page = await openAs(browser, user);
 
-    await page.goto("/today");
+    await page.goto("/learn");
 
     const switcher = page.getByRole("button", { name: /^Learn English.*Switch goal$/u });
     await switcher.click();
@@ -318,7 +318,7 @@ test.describe("Goals typed together beyond the goals the free plan follows at on
     await planFixture({ goalId: brought.id });
 
     const page = await openAs(browser, user);
-    await page.goto("/today");
+    await page.goto("/learn");
 
     const switcher = page.getByRole("button", { name: /^Learn English.*Switch goal$/u });
     await switcher.click();

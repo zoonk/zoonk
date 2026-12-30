@@ -18,7 +18,7 @@ function toGoalWithNext({ goal, next }: { goal: Goal; next: GoalNext | null }): 
     return [];
   }
 
-  const stops = [next.mistakes, ...next.block.stops, next.review];
+  const stops = [...next.block.stops, next.review];
   const stop = stops.find((shown) => shown?.key === next.nextKey);
 
   if (!stop) {

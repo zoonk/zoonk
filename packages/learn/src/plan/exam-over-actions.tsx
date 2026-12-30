@@ -6,8 +6,8 @@ import { ArchiveIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
 import { EnterButton } from "../_components/enter-button";
 import { TASK_WRAPPING_ACTION_CLASS } from "../_components/task-layout";
-import { ArchiveGoal } from "../journey/archive-goal";
-import { type GoalStatusControl } from "../journey/goal-actions";
+import { ArchiveGoal } from "../stages/archive-goal";
+import { type GoalStatusControl } from "../stages/goal-actions";
 import { STUDY_AFTER_EXAM } from "./plan-full-course";
 import { usePlanChange } from "./use-plan-change";
 
@@ -15,7 +15,7 @@ import { usePlanChange } from "./use-plan-change";
  * An exam whose date passed with lessons left, answered in a bar: archive the goal (it asks first),
  * or keep studying, the main action. Either answer ends the state, so nothing remembers it was asked.
  */
-export function ExamOverActions({
+function ExamOverActions({
   keeping,
   onArchive,
   onKeepStudying,
@@ -53,7 +53,7 @@ export function ExamOverActions({
   );
 }
 
-/** The Plan's bar after its exam: the same answers as Today's, and a failed save in the toast. */
+/** All stages' bar after its exam: the same answers as Learn's, and a failed save in the toast. */
 export function PlanExamOverBar({ goalStatus }: { goalStatus: GoalStatusControl }) {
   const { change, isPending } = usePlanChange();
 

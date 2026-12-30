@@ -31,6 +31,7 @@ import com.zoonk.android.R
 import com.zoonk.android.data.AuthenticatedSession
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
+import com.zoonk.android.feature.home.daysThisWeek
 import com.zoonk.android.feature.reminders.StudyReminderStore
 import com.zoonk.android.feature.reminders.nearestQuarterHour
 import com.zoonk.android.feature.reminders.openNotificationSettings
@@ -38,7 +39,6 @@ import com.zoonk.android.feature.reminders.rememberCanShowReminders
 import com.zoonk.android.feature.reminders.rememberReminderPermission
 import com.zoonk.android.feature.reminders.reminderTime
 import com.zoonk.android.feature.reminders.reminderZone
-import com.zoonk.android.feature.today.daysThisWeek
 import com.zoonk.android.ui.components.MarkIcon
 import com.zoonk.android.ui.components.MutedText
 import com.zoonk.android.ui.components.Readout

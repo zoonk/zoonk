@@ -61,7 +61,7 @@ import com.zoonk.android.feature.brands.ProfileHeader
 import com.zoonk.android.feature.brands.ProfilePage
 import com.zoonk.android.feature.brands.wide
 import com.zoonk.android.feature.onboarding.start.picked
-import com.zoonk.android.feature.plan.WhileShown
+import com.zoonk.android.feature.stages.WhileShown
 import com.zoonk.android.navigation.AppLink
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
@@ -91,7 +91,6 @@ import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.api.models.LearnerSummary
 import com.zoonk.api.models.OwnAddresses
 import com.zoonk.api.models.OwnPage
-import com.zoonk.api.models.Today
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
@@ -132,7 +131,7 @@ internal fun OwnPageFrame(
         state,
         onBack = { navigator.back() },
         onRetry = { scope.launch { app.ownPage.page.refresh() } },
-        onGoHome = { navigator.showRoot(AppTab.Today) },
+        onGoHome = { navigator.showRoot(AppTab.Learn) },
     ) { page ->
         content(page, pages)
         OwnPageSheets(page, pages, app, navigator)

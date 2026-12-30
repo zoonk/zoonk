@@ -4,6 +4,7 @@ import Observation
 @MainActor
 @Observable
 final class PeopleStore {
+  let mission: Resource<PageMission>
   let own: Resource<OwnPage>
   let share: Resource<PeopleSchema.OwnShare>
   let domain: Resource<PeopleSchema.OwnDomainState>
@@ -46,6 +47,11 @@ final class PeopleStore {
       cache.resource(audience: .signedIn, domains: domains) { session in
         guard let token = session?.bearerToken else { return nil }
         return try await read(token)
+      }
+    }
+    mission = privateRead([.pageMission]) { token in
+      try await api.clients.perform(token: token) { client in
+        try PracticeJSON.recode(try await client.getPageMission().ok.body.json.pageMission)
       }
     }
     own = privateRead([.userSession, .userSubscription, .certificates, .myPage]) {

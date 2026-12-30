@@ -71,7 +71,7 @@ internal fun LessonStory(
 
     if (ending.inSession) {
         val next = remember(result) { result.studyBlock?.storyNext }
-        val goOn = { exits.replace(next?.route ?: AppRoute.Today) }
+        val goOn = { exits.replace(next?.route ?: AppRoute.Learn) }
         Story(
             beats = beats,
             live = true,

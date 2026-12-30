@@ -17,12 +17,12 @@ struct FocusTestCheckpoint: View {
   /// How the learner answered the proposal on this visit.
   @State private var decision: PlanChangeDecision?
   /// The change as the answer left it, which says whether it can still be undone.
-  @State private var answered: TodayView.PlanChange?
+  @State private var answered: LearnView.PlanChange?
   @State private var deciding: PlanChangeDecision?
   @State private var proposalSave = VisitRequest<Bool>()
   private var decideFailed: Bool { proposalSave.outcome == false }
   /// An accept that found today's numbers differ: the proposal again, with them.
-  @State private var repriced: TodayView.PlanChange?
+  @State private var repriced: LearnView.PlanChange?
   @State private var sheet: Sheet?
   @State private var sheetExit: SheetExit?
 
@@ -64,7 +64,7 @@ struct FocusTestCheckpoint: View {
   }
 
   /// The focus the test proposes for a plan that's already there, until the learner answers it.
-  private var waitingProposal: TodayView.PlanChange? {
+  private var waitingProposal: LearnView.PlanChange? {
     guard host == .plan, decision == nil, focus?.state == .proposed,
       let proposal = repriced ?? focus?.proposal, proposal.canApply
     else {
@@ -75,7 +75,7 @@ struct FocusTestCheckpoint: View {
   }
 
   /// Main's `FocusProposal`: a question, so its answers are the screen's buttons.
-  private func proposalScreen(_ proposal: TodayView.PlanChange) -> some View {
+  private func proposalScreen(_ proposal: LearnView.PlanChange) -> some View {
     ZoonkList {
       StepHeader(
         subject: String(localized: FocusTestCopy.name),
@@ -406,7 +406,7 @@ struct FocusTestCheckpoint: View {
     }
   }
 
-  private func decide(_ status: PlanChangeDecision, on change: TodayView.PlanChange) {
+  private func decide(_ status: PlanChangeDecision, on change: LearnView.PlanChange) {
     guard deciding == nil else {
       return
     }

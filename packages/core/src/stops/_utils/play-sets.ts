@@ -1,7 +1,9 @@
 import "server-only";
 import { type Goal, asc, db } from "@zoonk/db";
 import { type InstrumentId } from "../../library/instruments/play-contract";
+import { loadStageTitles } from "../../plans/_utils/stage-view";
 import { type PathItem } from "../../plans/path/path-item";
+import { listStages } from "../../plans/path/stages";
 import {
   type BuiltPlaySet,
   type PickedPart,
@@ -14,7 +16,6 @@ import {
 import { getReviewHorizon } from "../../sessions/_utils/load-review-capsules";
 import { getPlanSkillIds } from "../../sessions/_utils/review-skills";
 import { type BlockPayload, toBlockPayload } from "../../sessions/block-payload";
-import { loadBlockTitle } from "./block-title";
 import { loadLessonSkillIds } from "./lesson-skills";
 import { type PathFacts } from "./path-facts";
 import { getPlanInstrument } from "./plan-instrument";
@@ -23,7 +24,7 @@ import { type PathStop } from "./stop-target";
 
 const REVIEW_PARTS = 3;
 const PRACTICE_PARTS = 4;
-const PARTS_BEFORE_TUNE = 2;
+const PARTS_BEFORE_TUNE = PRACTICE_PARTS - 1;
 
 type PlayDay = { facts: PathFacts; goal: Goal };
 
@@ -95,15 +96,9 @@ async function loadLessonSkills({
 async function pickStopParts({
   goal,
   instrument,
-  stop: { block, item, stage },
+  stop: { stage },
 }: Pick<PlayDay, "goal"> & { instrument: InstrumentId; stop: PathStop }): Promise<PickedPart[]> {
-  if (stage.end?.key !== item.key) {
-    const skills = await loadLessonSkills({ goal, instrument, lessons: block.lessons });
-    return pickEach(leastHeardFirst(skills).slice(0, PRACTICE_PARTS));
-  }
-
-  const lessons = stage.items.filter((row) => row.kind === "lesson");
-  const skills = await loadLessonSkills({ goal, instrument, lessons });
+  const skills = await loadLessonSkills({ goal, instrument, lessons: stage.lessons });
   const tune = findStageTune(skills);
   const before = leastHeardFirst(skills.filter((skill) => skill !== tune?.skill));
 
@@ -129,22 +124,22 @@ export async function buildPlayPractice({
   });
 }
 
-/** Closes a block with a set mixing its lessons' parts, and a stage with its tune. */
+/** Closes a stage with a set mixing its lessons' parts, ending in its tune. */
 export async function planPlayStop({
   facts,
   goal,
   stop,
 }: PlayDay & { stop: PathStop }): Promise<StopBlockPlan> {
-  const { block, item } = stop;
+  const { item, stage } = stop;
   const instrument = getPlanInstrument(facts);
 
   if (!instrument) {
     return { status: "gone" };
   }
 
-  const [picked, title] = await Promise.all([
+  const [picked, [title]] = await Promise.all([
     pickStopParts({ goal, instrument, stop }),
-    loadBlockTitle({ block, client: db, facts }),
+    loadStageTitles({ graph: facts.graph, shown: [stage], stages: listStages(facts.items) }),
   ]);
 
   const set = buildPlaySet({ instrument, language: goal.language, picked });
@@ -156,7 +151,12 @@ export async function planPlayStop({
           estimatedMinutes: set.minutes,
           kind: "practice",
           lessonId: null,
-          payload: { ...toPlayPayload(set), planItemId: item.id, planItemKey: item.key, title },
+          payload: {
+            ...toPlayPayload(set),
+            planItemId: item.id,
+            planItemKey: item.key,
+            title: title || null,
+          },
         },
         starts: true,
         status: "ready",

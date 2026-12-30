@@ -5,6 +5,8 @@ import { parseStepContent } from "../steps/contract/step-contract";
 import { type LessonWords, type MethodLesson, type MethodPart, type MethodWords } from "./contract";
 import { findInstrument } from "./find-instrument";
 import { type InstrumentPicture, findInstrumentPicture } from "./instrument-pictures";
+import { listLessonPictures } from "./lesson-pictures";
+import { type LessonKey } from "./method/lesson-keys";
 import { methodOf } from "./method/method-of";
 import { type InstrumentId, type PlayFields } from "./play-contract";
 import { methodWords } from "./words/method-words";
@@ -18,6 +20,10 @@ type LessonStep = {
 export type InstrumentLesson = {
   canDo: string;
   key: string;
+  /** Names in the icon library, best first: its cover shows the first one that's drawn. */
+  pictures: readonly string[];
+  /** What the stage it starts is called, where its chapter makes more than one. */
+  setTitle: string | null;
   skill: string;
   steps: LessonStep[];
   title: string;
@@ -40,6 +46,9 @@ export type InstrumentCourseContent = {
 };
 
 const VERSION_LENGTH = 16;
+
+/** A plan opens on a stage of two lessons, so its first chapter makes two, and these start the second. */
+const SECOND_STAGE_STARTS = new Set<LessonKey>(["jump", "third-note"]);
 
 function versionOf(content: unknown): string {
   return `method:${createHash("sha256").update(JSON.stringify(content)).digest("hex").slice(0, VERSION_LENGTH)}`;
@@ -136,7 +145,14 @@ function toLesson({
   ];
 
   const content = { canDo: said.canDo, skill: said.skill, steps, title: said.title };
-  return { ...content, key: lesson.key, version: versionOf(content) };
+
+  return {
+    ...content,
+    key: lesson.key,
+    pictures: listLessonPictures({ instrument, key: lesson.key }),
+    setTitle: SECOND_STAGE_STARTS.has(lesson.key) ? words.secondStage : null,
+    version: versionOf(content),
+  };
 }
 
 /** An instrument's whole course in one language, written by code. Null for one without a method. */

@@ -29,9 +29,9 @@ export function PageMissionRow({
     <MissionSheetRow
       art={
         person?.image ? (
-          <PersonAvatar className="size-3" person={person} />
+          <PersonAvatar className="size-full" person={person} />
         ) : (
-          <UserRoundIcon aria-hidden="true" className="text-muted-foreground size-2.5" />
+          <UserRoundIcon aria-hidden="true" className="text-muted-foreground size-7/12" />
         )
       }
       done={mission.steps.filter(({ isDone }) => isDone).length}

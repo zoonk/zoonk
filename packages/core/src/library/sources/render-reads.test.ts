@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { signedInCourseGoal } from "../../view-models/_test-utils/course-goal";
 import { listGoalChangeNotices } from "./source-change-notices";
 
-describe("Today source supporting reads", () => {
+describe("Learn source supporting reads", () => {
   it("reads change notices without writing", async () => {
     const { goal } = await signedInCourseGoal();
 

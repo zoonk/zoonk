@@ -229,6 +229,17 @@ struct PracticeAPI: Sendable {
     }
   }
 
+  func practice(token: String, goalID: String?) async throws -> Components.Schemas.Practice {
+    try await clients.perform(token: token) { client in
+      switch try await client.getPractice(query: .init(goalId: goalID)) {
+      case .ok(let response): return try response.body.json
+      case .unauthorized: throw APIError.unauthorized
+      case .notFound: throw APIError.notFound
+      default: throw APIError.unavailable
+      }
+    }
+  }
+
   func mistakes(token: String, goalId: String?, status: MistakeListStatus, cursor: String?)
     async throws
     -> Components.Schemas.MistakeList

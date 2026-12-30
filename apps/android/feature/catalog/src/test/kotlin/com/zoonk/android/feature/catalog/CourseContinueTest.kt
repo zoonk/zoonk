@@ -12,7 +12,7 @@ import org.junit.Test
 import java.util.UUID
 
 /**
- * A course's Continue switches to its goal in the app's scope, then Today opens, on the visit that tapped: a
+ * A course's Continue switches to its goal in the app's scope, then Learn opens, on the visit that tapped: a
  * recreation while it saves is the same visit; leaving the page first owes it nothing.
  */
 @OptIn(ExperimentalCoroutinesApi::class)

@@ -7,8 +7,9 @@ import { todayResponseSchema } from "../schemas/today";
 export const todayPaths = {
   "/today": {
     get: {
+      deprecated: true,
       description:
-        "What comes next, the goal's missions and the learner-local week. The active goal is used when no goal is specified. The read uses `timeZone` when supplied and makes no changes.",
+        "For apps built from v2.13.0; `GET /learn` replaces it. What comes next, the goal's missions and the learner-local week. The active goal is used when no goal is specified. The read uses `timeZone` when supplied and makes no changes.",
       operationId: "getToday",
       requestParams: { query: todayStudySessionInputSchema },
       responses: {

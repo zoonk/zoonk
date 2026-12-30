@@ -68,7 +68,7 @@ fun ProductScreen(
         state,
         onBack = { navigator.back() },
         onRetry = { scope.launch { product.refresh() } },
-        onGoHome = { navigator.showRoot(AppTab.Today) },
+        onGoHome = { navigator.showRoot(AppTab.Learn) },
     ) { ProductPage(it, app, navigator, route.tab) }
 }
 

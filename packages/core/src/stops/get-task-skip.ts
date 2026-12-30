@@ -30,7 +30,7 @@ async function readActivePath({ goalId, timeZone }: GoalInput) {
 
 function findShownBlock(facts: PathFacts) {
   const current = findCurrentBlock(facts);
-  return current.kind === "lessons" ? getShownBlock(current.block) : null;
+  return current.kind === "lessons" ? getShownBlock(current.stage) : null;
 }
 
 /**
@@ -70,9 +70,9 @@ export async function getCloserSkip({
   "use cache: private";
 
   const path = await readActivePath(input);
-  const item = path && findShownBlock(path.facts)?.closer;
+  const item = path && findShownBlock(path.facts)?.closers.find(({ id }) => id === planItemId);
 
-  if (!item || item.id !== planItemId || !isCloser(item) || !canSkipCloser(item)) {
+  if (!item || !isCloser(item) || !canSkipCloser(item)) {
     return null;
   }
 

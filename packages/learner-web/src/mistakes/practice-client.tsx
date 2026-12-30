@@ -44,7 +44,7 @@ type PracticeScope = { blockId?: string; mockId?: string; skillId?: string };
 
 /**
  * A link opens practice with the mistakes ready now; Back and forward keep the screen as it was. A
- * day's block (`blockId`) plays the mistakes it holds and ends back on Today. A mock's run names
+ * day's block (`blockId`) plays the mistakes it holds and ends back on Learn. A mock's run names
  * only the mock: its goal is the sitting's, whichever goal is current.
  */
 export function MistakePracticeClient({

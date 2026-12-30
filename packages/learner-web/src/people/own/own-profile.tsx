@@ -258,7 +258,7 @@ function OwnScreen({ children, share }: { children: React.ReactNode; share: OwnS
 
   return (
     <>
-      <LearnPageBar back={{ href: "/today" }} title={page.name}>
+      <LearnPageBar back={{ href: "/learn" }} title={page.name}>
         <OwnActions
           editButton={editButton}
           hasShare={isPublic && share !== null}

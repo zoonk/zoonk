@@ -205,9 +205,9 @@ test.describe("Onboarding from a typed goal", () => {
 
     await reachGoalOverview(page);
 
-    await page.getByRole("link", { exact: true, name: "Plan" }).click();
+    await page.getByRole("link", { exact: true, name: "Mistakes notebook" }).click();
 
-    await expect(page).toHaveURL(/\/plan$/u);
+    await expect(page).toHaveURL(/\/mistakes$/u);
 
     await page.getByRole("link", { exact: true, name: "Level" }).click();
 
@@ -224,7 +224,7 @@ test.describe("Onboarding from a typed goal", () => {
 
     await page.goBack();
 
-    await expect(page).toHaveURL(/\/plan$/u);
+    await expect(page).toHaveURL(/\/mistakes$/u);
 
     await page.goBack();
 
@@ -533,15 +533,15 @@ test.describe("Onboarding from a typed goal", () => {
       memoryEnabled: true,
     });
 
-    // Its plan was seen, so Today opens on the plan's day, not on its reveal again.
-    await page.goto("/today");
+    // Its plan was seen, so Learn opens on the plan's day, not on its reveal again.
+    await page.goto("/learn");
 
-    await expect(page).toHaveURL(/\/today$/u);
+    await expect(page).toHaveURL(/\/learn$/u);
     await expect(planReveal(page)).toBeHidden();
   });
 });
 
-test("a learner who starts another goal from Today lands on it, never on the goal before it, and the next new goal starts empty", async ({
+test("a learner who starts another goal from Learn lands on it, never on the goal before it, and the next new goal starts empty", async ({
   browser,
 }) => {
   const user = await createE2EUser(getBaseURL());
@@ -562,7 +562,7 @@ test("a learner who starts another goal from Today lands on it, never on the goa
   ]);
 
   const page = await openAs(browser, user);
-  await page.goto("/today");
+  await page.goto("/learn");
 
   await expect(page.getByRole("main").getByText(previousLesson).first()).toBeVisible();
 
@@ -621,7 +621,7 @@ test("a learner who starts another goal from Today lands on it, never on the goa
 
   await page.getByRole("button", { exact: true, name: "Continue" }).press("Enter");
 
-  await expect(page).toHaveURL(/\/today$/u);
+  await expect(page).toHaveURL(/\/learn$/u);
 
   const newSwitcher = page.getByRole("button", { name: /^Quantum physics.*Switch goal$/u });
 

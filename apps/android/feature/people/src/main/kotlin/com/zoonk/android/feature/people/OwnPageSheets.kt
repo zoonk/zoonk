@@ -33,7 +33,6 @@ import com.zoonk.android.ui.components.TextButton
 import com.zoonk.android.ui.scaffold.PageScaffold
 import com.zoonk.api.models.FeedbackSubmissionContext
 import com.zoonk.api.models.OwnPage
-import com.zoonk.api.models.Today
 import java.util.UUID
 
 /** Over whichever tab is open. */
@@ -105,7 +104,7 @@ internal fun OwnProjectScreen(
         if (project == null) {
             if (wasThere) LaunchedEffect(Unit) { navigator.back() }
             PageScaffold(onBack = { navigator.back() }) { padding ->
-                if (!wasThere) NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Today) }, Modifier.padding(padding))
+                if (!wasThere) NotFoundMessage(onGoHome = { navigator.showRoot(AppTab.Learn) }, Modifier.padding(padding))
             }
             return@OwnPageFrame
         }

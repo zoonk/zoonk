@@ -74,7 +74,7 @@ async function seedUnderstood({ userId }: SeedContext) {
 
 async function seedPaused({ userId }: SeedContext) {
   await db.update(tables.goals).set({ status: "paused" }).where(eq(tables.goals.userId, userId));
-  return "/today";
+  return "/learn";
 }
 
 async function seedFailedPlan({ goal }: SeedContext) {

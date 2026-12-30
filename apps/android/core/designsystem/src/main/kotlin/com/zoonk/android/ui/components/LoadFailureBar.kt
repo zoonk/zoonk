@@ -34,7 +34,7 @@ private val LocalStatusAction = compositionLocalOf<StatusAction?> { null }
 
 /**
  * A page's status (a load that failed, a page that's missing) uses its screen's action slot only when the screen has no
- * main action of its own: "Update", else "Try again", else "Today", as main's error and not-found pages put them in the bar.
+ * main action of its own: "Update", else "Try again", else "Learn", as main's error and not-found pages put them in the bar.
  */
 @Composable
 fun WithStatusAction(
@@ -114,7 +114,7 @@ fun LoadFailureRetry(
     }
 }
 
-/** A missing page's way on, "Today" unless [label] says where else: in the page's bar where it's free, else under the message. */
+/** A missing page's way on, "Learn" unless [label] says where else: in the page's bar where it's free, else under the message. */
 @Composable
 fun NotFoundGoHome(
     onGoHome: () -> Unit,

@@ -67,6 +67,13 @@ val LearnKind.color: Color
             LearnKind.MindMap -> MaterialTheme.zoonk.kindMindMap
         }
 
+val ROW_PICTURE_SIZE = 32.dp
+
+@Composable
+fun RowPicture(content: @Composable () -> Unit) {
+    Box(Modifier.size(ROW_PICTURE_SIZE), contentAlignment = Alignment.Center) { content() }
+}
+
 /** Only where kinds sit side by side; a list of one kind shows each row's `StatusMark`. */
 @Composable
 fun KindMark(

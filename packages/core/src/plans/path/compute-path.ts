@@ -5,10 +5,7 @@ import { LEARN_KINDS } from "../path/plan-item-rules";
 import { type ChapterMove, type PlanState } from "../path/plan-state";
 import { type BuiltPath, buildPath, readPathItem } from "./build-path";
 import { loadPathInputs } from "./load-path-inputs";
-
-export function hasSavedPath(inputsKey: string | null): boolean {
-  return inputsKey?.startsWith("stages:") ?? false;
-}
+import { PATH_KEY } from "./path-key";
 
 type EffectItem = Pick<
   BuiltPath["items"][number],
@@ -86,7 +83,7 @@ export function getPathEffect({
   };
 }
 
-export function pathInputsKey({
+function pathInputsKey({
   goal,
   items,
   state,
@@ -95,7 +92,7 @@ export function pathInputsKey({
   items: BuiltPath["items"];
   state: PlanState;
 }) {
-  return `stages:${hashKeyed({
+  return `${PATH_KEY}${hashKeyed({
     aim: state.goal.aim,
     date: goal.kind === "exam" ? state.goal.targetDate : null,
     graph: state.graph,

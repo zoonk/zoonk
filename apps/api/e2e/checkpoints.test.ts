@@ -78,7 +78,13 @@ async function createGoalAtBoss(
             titleSnapshot: lesson.title,
           };
         }),
-        { kind: "boss" as const, position: SKILL_NAMES.length, stage: 1, titleSnapshot: "" },
+        {
+          facts: { firstLessonKey: `lesson:${lessons[1]?.id}` },
+          kind: "boss" as const,
+          position: SKILL_NAMES.length,
+          stage: 1,
+          titleSnapshot: "",
+        },
       ],
     }),
   ]);

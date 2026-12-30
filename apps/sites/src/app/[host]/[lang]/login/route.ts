@@ -30,7 +30,7 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/[host
   }
 
   const locale = getSupportedLocaleFromLanguage(lang);
-  const next = getLoginReturnPath(request) ?? "/today";
+  const next = getLoginReturnPath(request) ?? "/learn";
 
   const error = readLoginError(request.nextUrl.searchParams);
   const learner = await getLearnerSession();

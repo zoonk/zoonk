@@ -163,7 +163,7 @@ final class StudyRemindersTests: XCTestCase {
     XCTAssertNil(StudyReminderTap(["type": "study_reminder"]))
 
     let router = AppRouter()
-    router.select(.plan)
+    router.select(.practice)
     router.open(.session)
     var switched: [String] = []
 
@@ -173,7 +173,7 @@ final class StudyRemindersTests: XCTestCase {
     }
 
     XCTAssertEqual(switched, ["goal-2"])
-    XCTAssertEqual(router.selectedTab, .today, "a failed switch still opens Today")
+    XCTAssertEqual(router.selectedTab, .learn, "a failed switch still opens Today")
     XCTAssertEqual(router.tasks, [])
   }
 

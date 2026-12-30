@@ -105,7 +105,7 @@ export function PlanReveal({
   planRevealed,
   run,
   subject,
-  toToday,
+  toLearn,
 }: {
   actions: Pick<OnboardingActions, "getPlan" | "markPlanRevealed">;
   /** Whom the plan's lessons are written for; the plan is read again when it changes. */
@@ -122,7 +122,7 @@ export function PlanReveal({
   planRevealed?: boolean;
   run: GenerationRun | null;
   subject: string;
-  toToday: () => void;
+  toLearn: () => void;
 }) {
   const { plan, poll, revealed } = useRevealedPlan({
     actions,
@@ -152,7 +152,7 @@ export function PlanReveal({
     return <StepLoading />;
   }
 
-  // Today waits for this: until it's saved, Today sends the learner back here.
+  // Learn waits for this: until it's saved, Learn sends the learner back here.
   const markRevealed = async (): Promise<boolean> => {
     const { data: saved } = await safeAsync(() => actions.markPlanRevealed(goal.id));
     return Boolean(saved);
@@ -167,7 +167,7 @@ export function PlanReveal({
         onTailor={onTailor}
         openStop={openStop}
         revealed={revealed}
-        toToday={toToday}
+        toLearn={toLearn}
       />
     );
   }

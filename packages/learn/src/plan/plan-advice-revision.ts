@@ -6,7 +6,7 @@ type AdvisedPlan = Pick<
 >;
 
 /**
- * What the Plan's answers about its prerequisites (the recommendation, what a pick changes) are
+ * What All stages' answers about its prerequisites (the recommendation, what a pick changes) are
  * worked out from. The plan's id is in it, since another goal's plan can look the same and need
  * another answer; refreshes that change none of these keep the answers.
  */

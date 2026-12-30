@@ -32,7 +32,10 @@ async function selectedCheckpointFixture() {
     throw new Error("Expected the actual selected Plan");
   }
 
-  expect(result.plan.stages[0]?.end).toMatchObject({ kind: "trickster", planItemId: null });
+  expect(result.plan.stages.find(({ end }) => end)?.end).toMatchObject({
+    kind: "trickster",
+    planItemId: null,
+  });
 
   return { ...fixture, view: result.plan };
 }

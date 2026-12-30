@@ -39,7 +39,7 @@ const SCENES: Readonly<Record<FeatureSlug, ReactNode>> = {
     </>
   ),
   "spaced-review": <Piece at={[25, 215, 300, -2]} name="lessonReview" phone={[25, 205, 300, -2]} />,
-  "study-plan": <Piece at={[25, 210, 300, 2]} name="planPhysics" phone={[25, 200, 300, 2]} />,
+  "study-plan": <Piece at={[25, 205, 300, 2]} name="stagePhysics" phone={[40, 188, 270, 2]} />,
   "study-reminders": (
     <>
       <Piece at={[15, 215, 320, -3]} name="reminders" phone={[15, 205, 320, -3]} />

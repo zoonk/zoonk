@@ -194,7 +194,7 @@ async function FreshCourseStart({ locale, ...view }: CourseStartViewProps & { lo
 
   if (existing) {
     redirect({
-      href: existing.inOnboarding || !existing.isActive ? `/start/${existing.goalId}` : "/today",
+      href: existing.inOnboarding || !existing.isActive ? `/start/${existing.goalId}` : "/learn",
       locale,
     });
   }
@@ -219,7 +219,7 @@ async function CourseStartContent({ params, searchParams }: Props) {
 
   if (existing) {
     redirect({
-      href: existing.inOnboarding || !existing.isActive ? `/start/${existing.goalId}` : "/today",
+      href: existing.inOnboarding || !existing.isActive ? `/start/${existing.goalId}` : "/learn",
       locale: lang,
     });
   }

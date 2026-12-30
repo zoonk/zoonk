@@ -121,7 +121,7 @@ fun lessonAccessBar(
         when (refusal) {
             // ✕ already leaves, so a lesson that isn't there offers the way on.
             LessonRefusal.NotFound -> {
-                R.string.not_found_go_home to { exits.replace(AppRoute.Today) }
+                R.string.not_found_go_home to { exits.replace(AppRoute.Learn) }
             }
 
             LessonRefusal.Failed -> {

@@ -10,6 +10,7 @@ import { closeStepStream } from "../_shared/stream-status";
 import { settle } from "../_shared/workflow-report";
 import { waitForGoalAnswer } from "../brands/problems/start-answer";
 import { findHoldStep } from "../brands/steps/hold-steps";
+import { startGoalCovers } from "../lessons/lesson-covers-workflow";
 import { startExamPages } from "../pages/start-exam-pages";
 import { updateCoursesBehind } from "../products/product-releases";
 import { ensureExamWords } from "../research/steps/exam-words-steps";
@@ -138,6 +139,7 @@ async function prepareExistingPlan({
       { last: true },
     );
 
+    await startGoalCovers({ goalId, platform: context.analytics.platform });
     await reconcileRestartedResearch({ context, inputs, researchId });
     return { goalId, speculativeLessonIds: [], status: "ready" };
   }

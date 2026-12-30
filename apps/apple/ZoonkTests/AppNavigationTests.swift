@@ -32,8 +32,12 @@ final class AppNavigationTests: XCTestCase {
         "https://www.zoonk.com/call?kind=personal&goalId=\(goal)&scenarioId=\(scenario)",
         .route(.call(.personal(goalId: goal, scenarioId: scenario)))
       ),
-      ("https://www.zoonk.com/today", .tab(.today)),
-      ("https://www.zoonk.com/pt/plan", .tab(.plan)),
+      ("https://www.zoonk.com/today", .tab(.learn)),
+      ("https://www.zoonk.com/pt/plan", .route(.stages())),
+      ("https://www.zoonk.com/plan?focus=chapters", .route(.stages(chapters: true))),
+      ("https://www.zoonk.com/learn", .tab(.learn)),
+      ("https://www.zoonk.com/de/learn?stage=18", .stage(18)),
+      ("https://www.zoonk.com/practice", .tab(.practice)),
       ("https://www.zoonk.com/pt/buddy/earlier-questions?cursor=old", .tab(.buddy)),
       ("https://www.zoonk.com/buddy", .tab(.buddy)),
       ("https://www.zoonk.com/pt/mind-maps/study?view=lessons", .route(.mindMaps())),
@@ -126,7 +130,6 @@ final class AppNavigationTests: XCTestCase {
       "https://www.zoonk.com/b/bikes/c/fix-a-chain/ch/start/l/tools",
       "https://zoonk.com/@ana/skills/s/extra",
       "https://www.zoonk.com/pricing",
-      "https://www.zoonk.com/learn",
       "https://www.zoonk.com/content/chapters/c1/extra",
       "https://www.zoonk.com/buddy/not-a-conversation",
       "https://www.zoonk.com/mind-maps/not-a-map",
@@ -183,7 +186,7 @@ final class AppNavigationTests: XCTestCase {
     }
 
     let rematch = AppRouter()
-    rematch.select(.plan)
+    rematch.select(.practice)
     rematch.open(.checkpoint(blockId: "b1"))
     rematch.open(.challenge(planItemId: "p1"))
     rematch.leaveTask()
@@ -234,23 +237,30 @@ final class AppNavigationTests: XCTestCase {
   @MainActor
   func testAnotherGoalLeavesOnlyThePageOnScreen() {
     let router = AppRouter()
+    router.open(.stages())
+    router.open(link: .stage(18))
+    XCTAssertTrue(router.path(for: .learn).wrappedValue.isEmpty)
+    XCTAssertEqual(router.pickedStageID, 18)
+
     router.open(.exam())
-    router.select(.plan)
+    router.select(.practice)
     router.open(.catalog)
     router.activeGoalChanged()
+    XCTAssertNil(router.pickedStageID)
 
-    XCTAssertTrue(router.path(for: .today).wrappedValue.isEmpty)
-    XCTAssertEqual(router.path(for: .plan).wrappedValue.count, 1, "The page on screen closed")
+    XCTAssertTrue(router.path(for: .learn).wrappedValue.isEmpty)
+    XCTAssertEqual(router.path(for: .practice).wrappedValue.count, 1, "The page on screen closed")
 
-    router.select(.today)
-    router.select(.plan)
-    XCTAssertTrue(router.path(for: .plan).wrappedValue.isEmpty)
+    router.select(.learn)
+    router.select(.practice)
+    XCTAssertTrue(router.path(for: .practice).wrappedValue.isEmpty)
 
     router.open(.catalog)
-    router.select(.today)
-    router.select(.plan)
+    router.select(.learn)
+    router.select(.practice)
     XCTAssertEqual(
-      router.path(for: .plan).wrappedValue.count, 1, "A page opened since is this goal's to keep")
+      router.path(for: .practice).wrappedValue.count, 1,
+      "A page opened since is this goal's to keep")
   }
 
   /// A page under a full-screen task never disappears, so what it asked for ends with the visit.
@@ -266,7 +276,7 @@ final class AppNavigationTests: XCTestCase {
       await held.wait()
       return "archived"
     } then: { _ in
-      router.showRoot(of: .today)
+      router.showRoot(of: .learn)
     }
     router.open(.lesson(lessonId: "l1"))
     try await waitForTestCondition("The page's request outlived its visit") { !request.isRunning }
@@ -298,10 +308,10 @@ final class AppNavigationTests: XCTestCase {
       clients: .live(baseURL: URL(string: "https://api.zoonk.test")!),
       cache: AppCache(session: session), session: session)
 
-    for tab in [AppTab.plan, .buddy] {
+    for tab in [AppTab.practice, .buddy] {
       let router = AppRouter()
       router.select(tab)
-      if tab == .plan {
+      if tab == .practice {
         router.open(.subject(subjectKey: "biology"))
         router.present(
           .tutor(.subject(goalId: "g", subjectKey: "biology", module: false), quote: nil))
@@ -309,8 +319,8 @@ final class AppNavigationTests: XCTestCase {
 
       TutorPlaces.routed(by: router, onboarding: onboarding).open(.chooseFocus(goalId: "g"))
 
-      XCTAssertEqual(router.selectedTab, .plan)
-      XCTAssertTrue(router.path(for: .plan).wrappedValue.isEmpty)
+      XCTAssertEqual(router.selectedTab, .learn)
+      XCTAssertEqual(router.path(for: .learn).wrappedValue.count, 1)
       XCTAssertEqual(router.sheet(presentedBy: 0).wrappedValue, .chooseFocus(goalId: "g"))
     }
   }

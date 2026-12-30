@@ -29,6 +29,6 @@ export const pageMissionResponseSchema = z
   .object({
     pageMission: pageMissionSchema
       .nullable()
-      .meta({ description: "Null when there's nothing to offer, as on Today" }),
+      .meta({ description: "Null when there's nothing to offer, as on Learn" }),
   })
   .meta({ id: "PageMissionResponse" });

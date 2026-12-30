@@ -17,6 +17,7 @@ import { reasonAnswerSchema } from "../../language/aims/language-aim-schemas";
 import { type OnboardingLanguageAim } from "../../language/aims/language-aims";
 import { answerTimeZoneSchema as timeZoneSchema } from "../../learner/contract";
 import { statedLevelSchema } from "../../learner/placement/placement-contract";
+import { type LessonIcon } from "../../library/icons/lesson-icon-contract";
 import { type SourceReadStatus } from "../../library/sources/source-contract";
 import { type NoSitting } from "../../plans/plan-view-contract";
 import { learningProfileUpdateSchema } from "../../profile/learning-profile-contract";
@@ -194,7 +195,9 @@ export type OnboardingDateProblem =
  */
 export type OnboardingFirstLesson = {
   id: string;
+  line: string | null;
   minutes: number;
+  picture: LessonIcon | null;
   status: "done" | "ready" | "stopped" | "writing";
   title: string;
 };

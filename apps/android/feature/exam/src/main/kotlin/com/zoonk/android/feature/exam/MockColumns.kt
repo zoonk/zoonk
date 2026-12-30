@@ -49,8 +49,8 @@ import com.zoonk.android.R
 import com.zoonk.android.feature.mock.mockDate
 import com.zoonk.android.feature.mock.mockSubject
 import com.zoonk.android.feature.mock.mockTitle
-import com.zoonk.android.feature.plan.formatPlanDate
-import com.zoonk.android.feature.plan.isInAnotherYear
+import com.zoonk.android.feature.stages.formatPlanDate
+import com.zoonk.android.feature.stages.isInAnotherYear
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.components.SectionHeader

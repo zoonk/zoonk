@@ -35,14 +35,11 @@ import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
 import com.zoonk.android.data.collectShown
 import com.zoonk.android.data.value
+import com.zoonk.android.feature.home.StopRow
+import com.zoonk.android.feature.home.StopRows
 import com.zoonk.android.feature.missions.celebrate
 import com.zoonk.android.feature.onboarding.OnboardingStore
 import com.zoonk.android.feature.onboarding.WriteOutcome
-import com.zoonk.android.feature.plan.PLAN_REBUILD_REFRESH
-import com.zoonk.android.feature.plan.PathStageList
-import com.zoonk.android.feature.plan.PlanStore
-import com.zoonk.android.feature.plan.WhileShown
-import com.zoonk.android.feature.plan.planGoal
 import com.zoonk.android.feature.session.GoalNextView
 import com.zoonk.android.feature.session.GoalStopStore
 import com.zoonk.android.feature.session.PathStop
@@ -52,8 +49,11 @@ import com.zoonk.android.feature.session.StopStatus
 import com.zoonk.android.feature.session.lineStop
 import com.zoonk.android.feature.session.ref
 import com.zoonk.android.feature.session.setProgressWords
-import com.zoonk.android.feature.today.StopRow
-import com.zoonk.android.feature.today.StopRows
+import com.zoonk.android.feature.stages.PLAN_REBUILD_REFRESH
+import com.zoonk.android.feature.stages.PathStageList
+import com.zoonk.android.feature.stages.PlanStore
+import com.zoonk.android.feature.stages.WhileShown
+import com.zoonk.android.feature.stages.planGoal
 import com.zoonk.android.navigation.AppNavigator
 import com.zoonk.android.navigation.AppRoute
 import com.zoonk.android.ui.ActOn
@@ -79,7 +79,7 @@ import com.zoonk.api.models.Plan
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** Where a reveal leads: Today, and [step] over it when Start opened the plan's first stop. */
+/** Where a reveal leads: Learn, and [step] over it when Start opened the plan's first stop. */
 internal data class Revealed(
     val step: AppRoute? = null,
     /** The missions after the plan was marked seen, naming one that finished. */
@@ -87,11 +87,11 @@ internal data class Revealed(
 )
 
 /**
- * What the reveal reaches outside its page, from the app's container: Today read again before it's shown, and the goal's
- * sets, whose first stop Start opens. Without [stops] the reveal has no first set and Start leads to Today.
+ * What the reveal reaches outside its page, from the app's container: Learn read again before it's shown, and the goal's
+ * sets, whose first stop Start opens. Without [stops] the reveal has no first set and Start leads to Learn.
  */
 class RevealDoors(
-    val prepareToday: suspend () -> Unit = {},
+    val prepareLearn: suspend () -> Unit = {},
     val stops: GoalStopStore? = null,
 )
 
@@ -99,9 +99,9 @@ class RevealDoors(
 enum class RevealFailure { Save, Open }
 
 /**
- * The reveal's Start, on whichever screen shows it (the setup's last step, or Today): it marks the plan seen, starts the
- * first set's stop and reads Today again, then leads there, while the visit that asked lasts. It belongs to the screen,
- * not to the reveal on it: Today drops the reveal as soon as the plan is marked seen.
+ * The reveal's Start, on whichever screen shows it (the setup's last step, or Learn): it marks the plan seen, starts the
+ * first set's stop and reads Learn again, then leads there, while the visit that asked lasts. It belongs to the screen,
+ * not to the reveal on it: Learn drops the reveal as soon as the plan is marked seen.
  */
 class RevealViewModel internal constructor(
     private val store: OnboardingStore,
@@ -136,7 +136,7 @@ class RevealViewModel internal constructor(
         }
     }
 
-    /** [stop] is the first set's stop Start opens; without it (or the goal's sets), the reveal leads to Today. */
+    /** [stop] is the first set's stop Start opens; without it (or the goal's sets), the reveal leads to Learn. */
     internal fun start(
         goalId: String,
         stop: StopRef?,
@@ -169,7 +169,7 @@ class RevealViewModel internal constructor(
     ) {
         val stops = doors.stops
         if (stop == null || stops == null) {
-            doors.prepareToday()
+            doors.prepareLearn()
             revealed.send(started, Revealed(missions = missions))
             return
         }
@@ -177,7 +177,7 @@ class RevealViewModel internal constructor(
             is MutationResult.Done -> {
                 // A stop that changed shows the set it's in now, for the next press.
                 (result.value as? StopStart.Open)?.let {
-                    doors.prepareToday()
+                    doors.prepareLearn()
                     revealed.send(started, Revealed(it.route, missions))
                 }
             }
@@ -209,13 +209,13 @@ fun rememberReveal(
     return reveal
 }
 
-/** Where a reveal leads once its page's visit acts on it: Today, and the stop it opened over it. */
+/** Where a reveal leads once its page's visit acts on it: Learn, and the stop it opened over it. */
 internal fun leadToRevealed(
     navigator: AppNavigator,
     revealed: Revealed,
 ) {
     navigator.closeSection()
-    navigator.open(AppRoute.Today)
+    navigator.open(AppRoute.Learn)
     revealed.step?.let(navigator::open)
     // A mission the reveal finished plays first; its Continue uncovers the stop Start opened.
     navigator.celebrate(revealed.missions)
@@ -246,7 +246,7 @@ private fun GoalNextView.Study.firstKey() = block.stops.firstOrNull()?.key
  * Main's `keepShownStops`: the stops the reveal showed first, with each one's latest state. A block that gains stops
  * while the learner looks keeps the ones they saw, so nothing moves under them. Start follows the latest next stop, so a
  * lesson finished elsewhere meanwhile is never the one it opens; with none of the shown stops left to start, it leads to
- * Today.
+ * Learn.
  */
 internal fun keepShownStops(
     shown: GoalNextView?,
@@ -275,7 +275,7 @@ fun rememberRevealShown(
     onTailor: (() -> Unit)? = null,
 ): RevealShown {
     FollowRevealRebuild(goal, plans, stops)
-    // Without the goal's sets (a host with none), Start leads to Today.
+    // Without the goal's sets (a host with none), Start leads to Learn.
     val resource = stops?.next?.get(goal.id)
     val nextState = resource?.collectShown()?.value ?: LoadState.Empty
     var shownNext by remember(goal.id) { mutableStateOf<GoalNextView?>(null) }
@@ -326,7 +326,7 @@ private fun FollowRevealRebuild(
 
 /**
  * Main's `RevealBody`: the plan's first screen. Its first set as a line of stops, "Your plan is ready" with the goal's name
- * ([goalName], none on Today and Plan, whose switcher names it), the set's lessons with the one Start opens highlighted,
+ * ([goalName], none on Learn and Plan, whose switcher names it), the set's lessons with the one Start opens highlighted,
  * and what the rest of the plan holds behind one row ([pathInline]; beside the column, a pane holds it). Under the page's
  * own title ([titled]) it heads a section.
  */
@@ -467,7 +467,7 @@ fun RevealShown.barNote(): (@Composable () -> Unit)? =
 @Composable
 private fun RevealFailureLine(failure: RevealFailure) {
     Text(
-        stringResource(if (failure == RevealFailure.Save) R.string.onboarding_save_failed else R.string.today_step_open_failed),
+        stringResource(if (failure == RevealFailure.Save) R.string.onboarding_save_failed else R.string.learn_step_open_failed),
         color = MaterialTheme.colorScheme.error,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
     )
@@ -483,7 +483,7 @@ fun RevealPathPane(shown: RevealShown) {
     }
 }
 
-/** A tab's reveal Start, for the goal it shows: Today read again and the first stop started from the app's container. */
+/** A tab's reveal Start, for the goal it shows: Learn read again and the first stop started from the app's container. */
 @Composable
 fun rememberTabReveal(
     app: AppContainer,
@@ -492,14 +492,14 @@ fun rememberTabReveal(
     val summary by app.learnerSummary.summary.collectShown()
     return rememberReveal(
         app.onboarding,
-        RevealDoors({ app.today.today.refresh() }, app.goalStops),
+        RevealDoors({ app.home.learn.refresh() }, app.goalStops),
         navigator,
         key = "reveal-${summary.value?.planGoal?.id}",
     )
 }
 
 /**
- * Today and Plan for a goal whose plan is ready but not seen yet: the reveal itself in the tab's [frame], laid out as the
+ * Learn and Plan for a goal whose plan is ready but not seen yet: the reveal itself in the tab's [frame], laid out as the
  * setup's at every width, so one press ends it and opens the first lesson. Until the plan is read, or while an exam's
  * documents are still read, [fallback] shows. [reveal] is the tab's own ([rememberTabReveal]), and [titled] says its frame
  * holds the page's title.

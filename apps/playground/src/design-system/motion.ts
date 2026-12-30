@@ -226,6 +226,15 @@ export const MOTION_PATTERNS: readonly MotionPattern[] = [
       "Done's answer marks, Energy's battery, the set's line of stops, the missions' track: only where the moment knows where it was, never from a guessed start.",
   },
   {
+    communicates: "I moved on, from there to here.",
+    how: "`animate-travel` from `--travel-x`: the road moves one place back under the buddy while its hop has it off the ground, so the buddy leaves and lands with its own parts. The number under it counts from where it lands.",
+    id: "travel",
+    reduced: "The buddy stands on its new place from the first frame.",
+    tier: "beat",
+    title: "The road moving on",
+    where: "The end of a stage, on the road, once.",
+  },
+  {
     communicates: "This one is rare.",
     how: "`Burst`: eight sparks out of one point and gone, in the moment's own color, on its last beat.",
     id: "burst",

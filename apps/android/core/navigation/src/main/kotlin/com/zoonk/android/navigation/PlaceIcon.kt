@@ -8,11 +8,9 @@ enum class PlaceIcon(
     @param:DrawableRes val icon: Int,
     @param:DrawableRes val selectedIcon: Int,
 ) {
-    /** lucide Sun, SF sun.max. */
-    Today(R.drawable.ic_sunny, R.drawable.ic_sunny_filled),
+    Learn(R.drawable.ic_route, R.drawable.ic_route_filled),
 
-    /** lucide Map, SF map. */
-    Plan(R.drawable.ic_map, R.drawable.ic_map_filled),
+    Practice(R.drawable.ic_fitness_center, R.drawable.ic_fitness_center),
 
     /** lucide Smile, SF face.smiling: the buddy's tab until the summary says which buddy it is. */
     Buddy(R.drawable.ic_mood, R.drawable.ic_mood_filled),

@@ -9,7 +9,7 @@ import { FirstShape } from "./first-shape";
  * then. Leaving before the HTML has all arrived makes React report the parts still to come as failed.
  */
 export async function OpenPlan() {
-  const plan = getPathname({ href: "/today", locale: await getAppLocale() });
+  const plan = getPathname({ href: "/learn", locale: await getAppLocale() });
 
   return (
     <>

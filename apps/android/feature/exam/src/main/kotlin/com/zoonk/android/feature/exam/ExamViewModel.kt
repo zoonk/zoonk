@@ -7,8 +7,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zoonk.android.data.MutationResult
 import com.zoonk.android.data.Visit
-import com.zoonk.android.feature.plan.PlanOp
-import com.zoonk.android.feature.plan.PlanStore
+import com.zoonk.android.feature.stages.PlanOp
+import com.zoonk.android.feature.stages.PlanStore
 import com.zoonk.api.models.ExamResult
 import com.zoonk.api.models.ExamResultInput
 import com.zoonk.api.models.PathChangeResult

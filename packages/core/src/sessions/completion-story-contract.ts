@@ -1,5 +1,6 @@
-import { StudyBlockKind } from "@zoonk/db/enums";
+import { GoalKind, StudyBlockKind } from "@zoonk/db/enums";
 import { BELT_COLORS_ORDER } from "@zoonk/utils/belt-level";
+import { CEFR_LEVELS } from "@zoonk/utils/cefr";
 import { DAYS_PER_WEEK } from "@zoonk/utils/date";
 import { uuidSchema } from "@zoonk/utils/uuid-schema";
 import { z } from "zod";
@@ -7,11 +8,13 @@ import { ownedCertificateFactsSchema } from "../certificates/certificate-contrac
 import { nextLevelOfferSchema } from "../goals/next-level-offer-contract";
 import { brainPowerRewardSchema } from "../milestones/milestone-reward";
 import { pathStageSchema } from "../plans/path-stage-contract";
-import { stopKindSchema } from "../stops/goal-next-contract";
+import { roadSchema, stageNumberSchema } from "../plans/stage-contract";
+import { stopKindSchema } from "../stops/stop-kind-contract";
 import { missionSchema } from "./mission-contract";
 import { MISSION_KINDS } from "./missions/catalog";
 
 const count = z.int().nonnegative();
+const shareSchema = z.number().min(0).max(1);
 const beat = z.object({ id: z.string() });
 
 const award = beat.extend({
@@ -20,17 +23,19 @@ const award = beat.extend({
 });
 
 const stageWonFields = {
-  brainPower: count.meta({ description: "Brain Power the stage's stops earned, added up" }),
-  lessonsDone: count.meta({ description: "Lessons studied in it, without the known ones" }),
+  brainPower: count.meta({ description: "Brain Power the lessons and the fight earned, added up" }),
+  lessonsDone: count.meta({
+    description: "Lessons studied since the fight before, without the known ones",
+  }),
   next: z
     .object({
       lessons: z.int().positive(),
       number: z.int().positive(),
-      title: z.string().meta({ description: "The first chapter or topic still to study in it" }),
+      title: z.string().meta({ description: "What the stage is called" }),
     })
     .nullable()
-    .meta({ description: "The stage that follows; null after the last one" }),
-  number: z.int().positive(),
+    .meta({ description: "The next stage with a lesson to do; null when none is left" }),
+  number: stageNumberSchema,
 };
 
 const wonStageSchema = z.object(stageWonFields).meta({ id: "StudyStoryWonStage" });
@@ -50,7 +55,16 @@ export const doneBeatSchema = beat.extend({
   mistakesFixed: count.optional(),
   netScore: z.int().nullable(),
   stage: pathStageSchema
-    .extend({ before: count.meta({ description: "`lessonsDone` before this activity" }) })
+    .extend({
+      before: count.meta({ description: "`lessonsDone` before this activity" }),
+      goalLessonsDone: count
+        .nullable()
+        .default(null)
+        .meta({
+          description:
+            "Lessons studied or known in the whole goal, this one included. Null in a story told before they were counted",
+        }),
+    })
     .meta({ id: "StudyStoryStage" })
     .nullable()
     .default(null)
@@ -70,7 +84,8 @@ export const duelOutcomeBeatSchema = beat.extend({
     .nullable()
     .default(null)
     .meta({
-      description: "The stage this win completed; null for a loss and for one already over",
+      description:
+        "What this win ended: every stage since the fight before, by the last one's number. Null for a loss and for a fight won before its lessons are over",
     }),
   correct: count,
   kind: z.literal("duelOutcome"),
@@ -79,6 +94,29 @@ export const duelOutcomeBeatSchema = beat.extend({
   wins: count.optional(),
 });
 
+const stageEndSchema = z
+  .object({
+    goal: z
+      .object({
+        after: shareSchema.meta({ description: "The share of its lessons done with this stage" }),
+        before: shareSchema.meta({ description: "The same without what was studied in it" }),
+        displayName: z.string(),
+        kind: z.enum(GoalKind),
+        level: z
+          .enum(CEFR_LEVELS)
+          .nullable()
+          .meta({
+            description:
+              "A language goal's: the level this stage teaches, whose lessons alone are counted. Null for every other goal, and when its lessons have no level",
+          }),
+      })
+      .meta({ id: "StudyStoryGoalShare" }),
+    number: stageNumberSchema,
+    road: roadSchema,
+  })
+  .meta({ id: "StudyStoryStageEnd" });
+
+/** The last lesson of a stage, or of a quick explanation: the fight or the call after it isn't awaited. */
 export const blockBeatSchema = beat.extend({
   brainPower: count.meta({ description: "Brain Power the block's stops earned, added up" }),
   kind: z.literal("block"),
@@ -86,21 +124,30 @@ export const blockBeatSchema = beat.extend({
   nextKind: stopKindSchema
     .nullable()
     .meta({ description: "The kind of the stop that comes next; null when nothing is left" }),
+  stage: stageEndSchema
+    .nullable()
+    .default(null)
+    .meta({
+      description:
+        "The stage it finished, with the goal's road and share as they stood then: `road.current` is where the learner goes next, an earlier stage when this one was studied out of order. Null for a quick explanation, and in a story told before short stages",
+    }),
   stops: z.array(
     z
       .object({ kind: stopKindSchema, status: z.enum(["done", "skipped", "known"]) })
       .meta({ id: "StudyStoryStop" }),
   ),
-  title: z.string().nullable().meta({ description: "The chapter or topic it taught" }),
+  title: z.string().nullable().meta({ description: "What the stage is called" }),
 });
 
-export const stageWonBeatSchema = beat.extend({
-  ...stageWonFields,
-  by: z
-    .enum(["call", "practice", "lesson"])
-    .meta({ description: "What completed it; a fight's win says it on its own beat" }),
-  kind: z.literal("stageWon"),
-});
+export const stageWonBeatSchema = beat
+  .extend({
+    ...stageWonFields,
+    by: z
+      .enum(["call", "practice", "lesson"])
+      .meta({ description: "What completed it; a fight's win says it on its own beat" }),
+    kind: z.literal("stageWon"),
+  })
+  .meta({ description: "Only in stories told before short stages: a stage ends on its `block`" });
 
 export const weekBeatSchema = beat.extend({
   days: z

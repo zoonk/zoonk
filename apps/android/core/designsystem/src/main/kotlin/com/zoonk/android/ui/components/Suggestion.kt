@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -57,14 +56,7 @@ import com.zoonk.android.ui.theme.balanced
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 
-/** A line that opens its content in a sheet (beside nothing), or its content in full (beside the page). */
-enum class SuggestionLayout { Line, Panel }
-
-/**
- * Set where a list of rows follows the notice, to the gap the page keeps above that list. A [NoticeListRow] joins the
- * list as its first row, over a divider; a suggestion keeps the gap (main's `TodayStatusRows`).
- */
-val LocalSuggestionListGap = staticCompositionLocalOf<Dp?> { null }
+enum class SuggestionLayout { Line, Panel, Row }
 
 sealed interface SuggestionMark {
     /** Something new to know or decide. */
@@ -80,7 +72,8 @@ sealed interface SuggestionMark {
 /**
  * Main's `Suggestion`: one thing to know or decide. As a [SuggestionLayout.Line] it shows [summary]
  * and [lineAction], by default "View", which opens [content] in a bottom sheet titled [label]; as a
- * [SuggestionLayout.Panel] it shows [content] in full. Once [answered], [summary] is the answer's
+ * [SuggestionLayout.Row] the whole row opens the sheet. A [SuggestionLayout.Panel] shows [content]
+ * in full. Once [answered], [summary] is the answer's
  * result, read out when it shows, an open sheet closes, and a keyboard's or screen reader's focus
  * moves to it, as the control they used is gone. While [failed], a line reads [failure] in
  * place of [summary], as main's does when its [lineAction] didn't save.
@@ -104,8 +97,20 @@ fun Suggestion(
 
     CompositionLocalProvider(LocalFrame provides frame) {
         when (layout) {
-            SuggestionLayout.Line -> {
-                SuggestionLine(summary, answered, failure.takeIf { failed }, modifier.belowList(), lineAction)
+            SuggestionLayout.Line, SuggestionLayout.Row -> {
+                if (layout == SuggestionLayout.Row) {
+                    ListRow(
+                        modifier = modifier.bleed(LIST_ITEM_INSET),
+                        headline = { if (answered) SuggestionResult(summary) else Text(summary) },
+                        supporting = if (failed) ({ SuggestionSaveError(failure) }) else null,
+                        leading = { RowPicture { Mark(PANEL_MARK) } },
+                        leadingIsGlyph = false,
+                        onClick = if (answered) null else frame.open,
+                        trailing = if (answered) lineAction else null,
+                    )
+                } else {
+                    SuggestionLine(summary, answered, failure.takeIf { failed }, modifier, lineAction)
+                }
                 if (held.open) SuggestionSheet(label, onClose = held::close, onFocus = { moveFocus(frame.sheetFocus) }, content)
             }
 
@@ -131,13 +136,13 @@ fun Suggestion(
                     }
                 if (framing == Framing.Own) {
                     Surface(
-                        modifier.belowList().fillMaxWidth(),
+                        modifier.fillMaxWidth(),
                         shape = MaterialTheme.shapes.large,
                         border = frameBorder(),
                         content = panel,
                     )
                 } else {
-                    Box(modifier.belowList().fillMaxWidth()) { panel() }
+                    Box(modifier.fillMaxWidth()) { panel() }
                 }
             }
         }
@@ -145,7 +150,7 @@ fun Suggestion(
 }
 
 /**
- * Main's `TodaySuggestionCard`: [card], a [SuggestionHeader] over its reason and the actions, beside the mark in one frame
+ * Main's `LearnSuggestionCard`: [card], a [SuggestionHeader] over its reason and the actions, beside the mark in one frame
  * at every width. Once [answered], focus moves to the card's [SuggestionResult].
  */
 @Composable
@@ -160,7 +165,7 @@ fun SuggestionCard(
     val focus = { held.moveFocus(frame.focus) }
 
     CompositionLocalProvider(LocalFrame provides frame) {
-        Surface(modifier.belowList().fillMaxWidth(), shape = MaterialTheme.shapes.large, border = frameBorder()) {
+        Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large, border = frameBorder()) {
             CompositionLocalProvider(LocalPresentation provides Presentation.Card) {
                 Row(Modifier.padding(NOTICE_PADDING), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Box(Modifier.height(lineHeight(MaterialTheme.typography.titleSmall)), contentAlignment = Alignment.Center) {
@@ -277,7 +282,7 @@ fun SuggestionActions(content: @Composable () -> Unit) {
 
 /**
  * Main's `useMainActionVariant`: the main answer of a suggestion on a page whose bar holds the page's own main
- * action (Today). It fills its sheet, and is outlined on Today's card or a wide screen's side panel so it never competes
+ * action (Learn). It fills its sheet, and is outlined on Learn's card or a wide screen's side panel so it never competes
  * with the bar.
  */
 @Composable
@@ -408,26 +413,6 @@ private fun SuggestionLine(
         }
     }
 }
-
-/** A notice that is one row of its own, such as new lessons on their way: it joins the list under it over a divider. */
-@Composable
-fun NoticeListRow(
-    modifier: Modifier = Modifier,
-    content: @Composable (Modifier) -> Unit,
-) {
-    if (LocalSuggestionListGap.current == null) {
-        content(modifier)
-        return
-    }
-
-    Column(modifier) {
-        content(Modifier)
-        HorizontalDivider()
-    }
-}
-
-@Composable
-private fun Modifier.belowList(): Modifier = LocalSuggestionListGap.current?.let { padding(bottom = it) } ?: this
 
 /**
  * The mark, the summary and the action side by side, the action at the end while it leaves the summary half the room

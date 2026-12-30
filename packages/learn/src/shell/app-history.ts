@@ -89,6 +89,21 @@ export function markAppEntry(section?: string): void {
   tabStorage.set(APP_ENTRIES_KEY, JSON.stringify({ ...marks, [entry.key]: { path, section } }));
 }
 
+/**
+ * Shows another view of the page, the one at `href`'s query, without loading it. The address keeps
+ * its own path, which carries the learner's language.
+ */
+export function showView(href: string, how: "push" | "replace" = "push"): void {
+  const { pathname } = globalThis.location;
+  const address = `${pathname}${new URL(href, globalThis.location.href).search}`;
+
+  if (how === "replace") {
+    globalThis.history.replaceState(null, "", address);
+  } else {
+    globalThis.history.pushState(null, "", address);
+  }
+}
+
 /** Returns whether it went back; otherwise the link navigates. */
 export function goBackTo(href: string): boolean {
   const navigation = getNavigation();

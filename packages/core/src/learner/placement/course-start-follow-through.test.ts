@@ -13,6 +13,7 @@ import { pickItemInBlock } from "../../_test-utils/shown-choice";
 import {
   UNIT_PLAN_SELECT,
   loadCertificateUnits,
+  toUnitPlan,
 } from "../../certificates/_utils/load-certificate-units";
 import { getGoalPath } from "../../plans/get-goal-plan";
 import { decidePathChange } from "../../plans/path/decide-path-change";
@@ -73,7 +74,7 @@ describe("course placement after completion", () => {
     const result = {
       course: { done: 0, lessons: 5, skipped: 4 },
       nextLesson: { id: planItems[4]!.lessonId },
-      stage: 1,
+      stage: 3,
     };
 
     expect(finished.completion.result).toMatchObject(result);
@@ -277,7 +278,7 @@ describe("course placement after completion", () => {
         await db.query.plans.findFirst({ ...UNIT_PLAN_SELECT, where: { id: plan.id } }),
       );
 
-      return loadCertificateUnits({ goal, plan: saved });
+      return loadCertificateUnits({ goal, plan: toUnitPlan(saved) });
     };
 
     const item = await itemFixture({ content: choiceItemContent(), skillId });

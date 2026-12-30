@@ -1,8 +1,6 @@
 "use client";
 
 import { cn } from "@zoonk/ui/lib/utils";
-import { getMonthYearParts } from "@zoonk/utils/date-format";
-import { useAppLocale } from "../_utils/locale";
 
 const READOUT_SIZE = {
   line: { figure: "text-2xl leading-tight", root: "gap-1" },
@@ -44,21 +42,5 @@ export function Readout({
         {label}
       </span>
     </div>
-  );
-}
-
-/** The month big, its year small with its own unit ("2026년"), in the locale's order. */
-export function MonthYear({ isoDate }: { isoDate: string }) {
-  const locale = useAppLocale();
-
-  return getMonthYearParts({ isoDate, locale }).map((part, index) =>
-    part.small ? (
-      // oxlint-disable-next-line react/no-array-index-key -- the parts are fixed for this date
-      <span className="text-muted-foreground text-compact font-medium tracking-normal" key={index}>
-        {part.text}
-      </span>
-    ) : (
-      part.text
-    ),
   );
 }

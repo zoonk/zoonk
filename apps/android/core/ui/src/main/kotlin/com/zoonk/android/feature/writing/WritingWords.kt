@@ -83,12 +83,12 @@ fun choiceAction(choiceGroups: List<String>): String =
     stringResource(R.string.essay_choose_groups, formatList(choiceGroups, currentLocale()))
 
 /**
- * Today asks the exam's open choices ("which one will you take?"), so a written task waiting for
+ * Learn asks the exam's open choices ("which one will you take?"), so a written task waiting for
  * one leads there, beside what can still be written. [task] names the one question that waits when
  * others don't. When every task waits, the choice is the main action.
  */
 @Composable
-fun ChooseOnToday(
+fun ChooseOnLearn(
     choiceGroups: List<String>,
     onChoose: () -> Unit,
     task: String? = null,

@@ -6,5 +6,5 @@ import com.zoonk.android.navigation.AppTab
 
 fun AppNavigator.leaveTaskFor(route: AppRoute) {
     closeTask()
-    if (route == AppRoute.Today) showRoot(AppTab.Today) else open(route)
+    if (route == AppRoute.Learn) showRoot(AppTab.Learn) else open(route)
 }

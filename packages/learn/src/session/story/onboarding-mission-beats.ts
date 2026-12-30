@@ -2,7 +2,7 @@ import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onb
 import { getCurrentMission } from "../../missions/onboarding-mission-links";
 import { type StoryBeat } from "./story-beats";
 
-/** One screen per mission a write finished, naming the one Today's row goes on to, never on a read. */
+/** One screen per mission a write finished, naming the one Learn's row goes on to, never on a read. */
 export function getOnboardingMissionBeats(
   onboardingMissions: OnboardingMissionsView | null | undefined,
 ): StoryBeat[] {

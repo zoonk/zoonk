@@ -345,12 +345,12 @@ private var aboutYouTitle: LocalizedStringResource {
 
 struct AboutYouQuestionView: View {
   let question: ProfileQuestion
-  /// Opened from Today for this goal: Skip saves it as skipped there, so Today asks the next one.
+  /// Opened from Learn for this goal: Skip saves it as skipped there, so Learn asks the next one.
   var skipsForGoal: String?
 
   @Environment(SettingsStore.self) private var settings
   @Environment(OnboardingStore.self) private var onboarding
-  @Environment(TodayStore.self) private var today
+  @Environment(LearnStore.self) private var home
   @Environment(\.dismiss) private var dismiss
   @State private var draft: ProfileDraft?
   @State private var saving = VisitRequest<Bool>()
@@ -439,7 +439,7 @@ struct AboutYouQuestionView: View {
 
   private func leave() {
     if skipsForGoal != nil {
-      Task { await today.today.refresh() }
+      Task { await home.learn.refresh() }
     }
 
     dismiss()

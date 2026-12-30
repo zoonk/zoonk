@@ -142,7 +142,7 @@ export const ownPagePaths = {
   "/me/page/mission": {
     get: {
       description:
-        "What's left to fill on one's own page, for someone without a study goal. With one, Today's `pageMission` says the same.",
+        "What's left to fill on one's own page, for someone without a study goal. With one, Learn's `pageMission` says the same.",
       operationId: "getPageMission",
       responses: { "200": jsonResponse(pageMissionResponseSchema, "What's left"), ...readErrors },
       summary: "Get what's left to fill on one's own page",
@@ -151,7 +151,7 @@ export const ownPagePaths = {
   "/me/page/mission/skips": {
     post: {
       description:
-        "Stops offering to fill one's own page, for good: Today's `pageMission` is null from then on. The page stays as it is. Safe to repeat.",
+        "Stops offering to fill one's own page, for good: Learn's `pageMission` is null from then on. The page stays as it is. Safe to repeat.",
       operationId: "skipPageMission",
       responses: { "204": { description: "Skipped" }, ...readErrors },
       summary: "Skip filling one's own page",

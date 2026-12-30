@@ -17,11 +17,12 @@ extension TypeStyle {
 
 /// Main's stage at `lg`: a regular width and height, where the stage's type and room grow. A page of
 /// an open book is as wide as a phone.
-private struct StageWidth: DynamicProperty {
+struct StageWidth: DynamicProperty {
   @Environment(\.horizontalSizeClass) private var width
   @Environment(\.verticalSizeClass) private var height
   @Environment(\.isPaneSplit) private var isPaneSplit
 
+  var smallReadout: TypeStyle { isWide ? .wideSmallStageReadout : .readout }
   var isWide: Bool { width == .regular && height == .regular && !isPaneSplit }
 }
 
@@ -58,11 +59,6 @@ extension View {
   /// A quiet name over a stage's object, such as "Stage 4" over its bar: 14, 16 on a wide stage.
   func stageSmallLabel() -> some View {
     modifier(StageIsWide { $0 ? .reading : .body })
-  }
-
-  /// A stage readout that follows the object rather than leading: 24 on a phone, 32 on a wide stage.
-  func stageSmallReadoutStyle() -> some View {
-    modifier(StageIsWide { $0 ? .wideSmallStageReadout : .readout })
   }
 }
 
@@ -330,7 +326,7 @@ private struct StageRooms: Layout {
 /// Main's stage `Readout`: a drawn value over its words.
 struct StageReadout<Value: View>: View {
   let label: Text
-  /// A value set at `stageSmallReadoutStyle`, which needs no room for a full readout.
+  /// A small value needs no room for a full readout.
   var small = false
   @ViewBuilder let value: Value
 
@@ -399,6 +395,7 @@ func isShortStage(_ windowHeight: CGFloat) -> Bool {
 }
 
 struct StageBrainPower: View {
+  private let stage = StageWidth()
   let points: Int
   /// After a lesson, where the stage's bar is the object: 24 on a phone.
   var isSmall = false
@@ -411,7 +408,7 @@ struct StageBrainPower: View {
     ) {
       Group {
         if isSmall {
-          EarnedNumber(value: points).stageSmallReadoutStyle()
+          EarnedNumber(value: points).typeStyle(stage.smallReadout)
         } else {
           EarnedNumber(value: points).stageReadoutStyle()
         }
@@ -454,20 +451,16 @@ struct StageStartWords: View {
   var value: Text?
   let title: Text
   let titleWords: String?
-  /// Under a page's own title, such as a finished goal's Today, the title is a block's, a size
-  /// under the page's, as main's is.
-  var isUnderTitle = false
   var line: String?
 
   init(
-    chip: Text? = nil, value: Text? = nil, title: some PageTitleSource, isUnderTitle: Bool = false,
+    chip: Text? = nil, value: Text? = nil, title: some PageTitleSource,
     line: String? = nil
   ) {
     self.chip = chip
     self.value = value
     self.title = title.pageTitleText
     self.titleWords = title.pageTitleWords
-    self.isUnderTitle = isUnderTitle
     self.line = line
   }
 
@@ -488,17 +481,9 @@ struct StageStartWords: View {
         }
       }
 
-      Group {
-        if isUnderTitle {
-          title
-            .typeStyle(.section)
-            .wholeWords(titleWords, in: .section, balanced: true)
-        } else {
-          title
-            .stageTitle(titleWords)
-        }
-      }
-      .accessibilityAddTraits(.isHeader)
+      title
+        .stageTitle(titleWords)
+        .accessibilityAddTraits(.isHeader)
 
       if let line {
         Text(verbatim: line)

@@ -30,6 +30,12 @@ export const goalPathParamsSchema = z
   .object({ goalId: uuidSchema().meta({ description: "Goal ID" }) })
   .meta({ id: "GoalPathParams" });
 
+export const goalStagePathParamsSchema = goalPathParamsSchema
+  .extend({
+    stageId: z.coerce.number().int().positive().meta({ description: "A stage's `id` in the goal" }),
+  })
+  .meta({ id: "GoalStagePathParams" });
+
 export const goalBuddyConversationPathParamsSchema = goalPathParamsSchema
   .extend({
     conversationId: uuidSchema().meta({
@@ -99,7 +105,7 @@ export const goalSkillPathParamsSchema = goalPathParamsSchema
   .extend({
     skillId: uuidSchema().meta({
       description:
-        "A skill of the goal's plan: a far topic's `skillId` on the Journey or the syllabus",
+        "A skill of the goal's plan: a far topic's `skillId` in the plan or the syllabus",
     }),
   })
   .meta({ id: "GoalSkillPathParams" });

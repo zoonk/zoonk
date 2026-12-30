@@ -18,7 +18,6 @@ import {
   CompletedLessonsView,
   type CompletedList,
   GroupTabs,
-  showView,
   useGroupsTitle,
 } from "../completed-lessons/completed-lessons-view";
 import { useLearnRoutes } from "../learn-context";
@@ -28,6 +27,7 @@ import {
   type SaveLesson,
   useLessonSaves,
 } from "../saved-lessons/use-lesson-saves";
+import { showView } from "../shell/app-history";
 import { LearnPageBar } from "../shell/learn-bar";
 
 export type LessonsTab = "completed" | "saved";
@@ -210,7 +210,7 @@ export function LessonsScreen({
   tab: LessonsTab | null;
 }) {
   const t = useExtracted();
-  const { today } = useLearnRoutes();
+  const { learn } = useLearnRoutes();
   const groupsTitle = useGroupsTitle(filter?.kind ?? "subjects");
   const current = save && tab === "saved" ? "saved" : "completed";
   const tones = getGroupTones(filter);
@@ -255,7 +255,7 @@ export function LessonsScreen({
         completed.length === 0 && (
           <BottomBar>
             <BottomBarActions>
-              <EnterLink href={today}>{t("Continue learning")}</EnterLink>
+              <EnterLink href={learn}>{t("Continue learning")}</EnterLink>
             </BottomBarActions>
           </BottomBar>
         )

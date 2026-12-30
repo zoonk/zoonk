@@ -3589,20 +3589,9 @@ msgid "Terms"
 msgstr "Regulamin"
 
 #: src/components/site-menu.tsx
-#: src/components/site-palette-dialog.tsx
-msgctxt "zWgbGg"
-msgid "Today"
-msgstr "Dziś"
-
-#: src/components/site-menu.tsx
 msgctxt "tKMlOc"
 msgid "Menu"
 msgstr "Menu"
-
-#: src/components/site-palette-dialog.tsx
-msgctxt "fz0z4c"
-msgid "Plan"
-msgstr "Plan"
 
 #: src/components/site-palette-dialog.tsx
 msgctxt "g3GlDw"

@@ -58,7 +58,7 @@ enum FailureScreen: String, Sendable {
     session, settings, speaking, start, stats, subscription, support
   case skillTest = "skill-test"
   case testOut = "test-out"
-  case today
+  case practice
 }
 
 struct ShownFailureReport: Equatable, Sendable {
@@ -77,7 +77,7 @@ struct ShownFailureReport: Equatable, Sendable {
 /// refused without reporting it. One issue per kind and screen, as main's are, and nothing while the
 /// device is offline. Release builds send it (`ErrorReporting.start()`); elsewhere it goes nowhere.
 struct ShownFailures: Equatable {
-  var screen = FailureScreen.today
+  var screen = FailureScreen.learn
   var isOnline: @MainActor @Sendable () -> Bool = { true }
   var failedRequests: @Sendable () -> [FailedRequest] = { [] }
   var send: @MainActor (ShownFailureReport) -> Void = { _ in }
@@ -142,7 +142,7 @@ private struct ShownFailureReporting: ViewModifier {
 extension AppRoute {
   var failureScreen: FailureScreen {
     switch self {
-    case .subject: .plan
+    case .stages, .subject: .plan
     case .chapter, .languageUnit: .content
     case .mindMaps, .mindMap, .mindMapStudy, .ownMindMap: .mindMaps
     case .publicMindMap: .map
@@ -182,12 +182,12 @@ extension AppRoute {
 extension AppTab {
   var failureScreen: FailureScreen {
     switch self {
-    case .today: .today
-    case .plan: .plan
+    case .learn: .learn
+    case .practice: .practice
     case .buddy: .buddy
     case .search: .search
     case .stats(let section): section.failureScreen
-    default: studyRoute?.failureScreen ?? .today
+    default: studyRoute?.failureScreen ?? .learn
     }
   }
 }

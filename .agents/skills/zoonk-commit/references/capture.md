@@ -7,9 +7,9 @@ How to take the proof a PR shows ([show the change](show-the-change.md)): both s
 `pnpm pr:prove` runs the same capture or measurement on the base (the merge base with `origin/main`) and on this branch's commit, then writes `tmp/pr-media/media.md`, a draft for **Proof**. Nothing is taken by hand, so it works before or after you edit. Commit the change first, since the proof names the commit each side ran. The base runs in a checkout the command keeps warm for its next run, so only the first run is slow.
 
 ```sh
-pnpm pr:prove /today /plan --email <learner>@zoonk.test                    # a screen
+pnpm pr:prove /learn /plan --email <learner>@zoonk.test                    # a screen
 pnpm pr:prove --steps tmp/pr-media/steps.mts --video --viewports phone    # a screen behind taps, or a flow
-pnpm pr:prove --measure /today --email <learner>@zoonk.test                # page numbers
+pnpm pr:prove --measure /learn --email <learner>@zoonk.test                # page numbers
 pnpm pr:prove / /dashboard --app sites --email company-owner@zoonk.test    # a company's page and dashboard
 ```
 
@@ -25,7 +25,7 @@ pnpm pr:prove / /dashboard --app sites --email company-owner@zoonk.test    # a c
 `pr:prove` runs it on both sides; run it yourself to retake one side, such as the after side once a read's finding is fixed. A run replaces the whole side, so a retake passes the same paths or steps and learner as the first run:
 
 ```sh
-pnpm pr:capture after /today /plan --email <learner>@zoonk.test
+pnpm pr:capture after /learn /plan --email <learner>@zoonk.test
 ```
 
 Each run shoots every path on a phone and a laptop in light mode (`--viewports`; `--schemes light,dark` when colors change), replaces `tmp/pr-media/<side>/` and rewrites `tmp/pr-media/media.md`. For a screen behind taps, or a video (`--video`), write the steps once and pass them to both runs, such as `pnpm pr:capture after --steps tmp/pr-media/steps.mts --video --viewports phone`:
@@ -33,7 +33,7 @@ Each run shoots every path on a phone and a laptop in light mode (`--viewports`;
 ```ts
 // tmp/pr-media/steps.mts
 export default async function steps({ page, shot }) {
-  await page.goto("/today");
+  await page.goto("/learn");
   await shot("today");
   await page.getByRole("button", { name: "Start" }).click();
   await shot("first question");

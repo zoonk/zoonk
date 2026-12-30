@@ -11,7 +11,7 @@ describe(getRequestProgressDateContext, () => {
     vi.setSystemTime(new Date("2026-07-12T12:00:00Z"));
   });
 
-  it("dates progress in the active goal's stored zone, as Today does", async () => {
+  it("dates progress in the active goal's stored zone, as Learn does", async () => {
     const user = await userFixture();
     const goal = await goalFixture({ timezone: "Pacific/Kiritimati", userId: user.id });
     await learningProfileFixture({ activeGoalId: goal.id, userId: user.id });

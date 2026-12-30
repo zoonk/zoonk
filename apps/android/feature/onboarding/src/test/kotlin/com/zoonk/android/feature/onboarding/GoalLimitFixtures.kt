@@ -1,6 +1,6 @@
 package com.zoonk.android.feature.onboarding
 
-import com.zoonk.android.feature.plan.learnerSummary
+import com.zoonk.android.feature.stages.learnerSummary
 import com.zoonk.api.ApiJson
 import com.zoonk.api.models.AllowanceResponse
 import com.zoonk.api.models.LearnerSummaryGoal

@@ -44,7 +44,7 @@ fun rememberStoryHost(
             },
             reminders = app.reminders,
             keepGoing = app.plans::keepGoing,
-            openNextLevel = { navigator.showRoot(AppTab.Today) },
+            openNextLevel = { navigator.showRoot(AppTab.Learn) },
         )
     }
 }

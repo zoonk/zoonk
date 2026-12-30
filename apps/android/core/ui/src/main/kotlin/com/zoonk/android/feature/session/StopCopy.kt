@@ -73,7 +73,7 @@ fun stopTitle(stop: PathStop): String =
         stopTitle(stop.kind, stop.title, stop.number, stop.easier)
     }
 
-/** A stop's own title, or the name Today's row gives a stop that has none (Review, Practice, the Trickster, a mock). */
+/** A stop's own title, or the name Learn's row gives a stop that has none (Review, Practice, the Trickster, a mock). */
 @Composable
 fun stopTitle(
     kind: StopKind,

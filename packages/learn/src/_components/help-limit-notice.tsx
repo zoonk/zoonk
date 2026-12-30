@@ -1,6 +1,7 @@
 "use client";
 
 import { type EntitlementTier } from "@zoonk/core/entitlements/contract";
+import { type HeldStart } from "@zoonk/core/sessions/next-hold-contract";
 import { useExtracted } from "next-intl";
 import { type ReactNode } from "react";
 import {
@@ -249,6 +250,13 @@ export function useLessonLimitWords(limit: LessonLimit): LimitWords {
   });
 
   return ready ? { opened: true, title: t("Your next free lesson is ready") } : words;
+}
+
+/** The cap a goal's read holds a lesson with, as a refused start would say it. */
+export function toLessonLimit({ limit: { availableAt, period, tier } }: HeldStart): LessonLimit {
+  return period === "rolling30Days"
+    ? { availableAt, period, status: "limitReached", tier }
+    : { status: "limitReached", tier };
 }
 
 function useMindMapRefusalWords(limit: MindMapLimit): LimitWords {

@@ -15,7 +15,13 @@ const SITE_THAT_SELLS_NOTHING: React.ComponentProps<typeof LearnProvider>["adapt
     </a>
   ),
   loadCountries: async () => [],
-  routes: { buddy: "/buddy", journey: "/plan", signUp: "/login", today: "/today" },
+  routes: {
+    buddy: "/buddy",
+    learn: "/learn",
+    practice: "/practice",
+    signUp: "/login",
+    stages: "/plan",
+  },
 };
 
 const LIMIT = {

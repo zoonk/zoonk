@@ -18,6 +18,8 @@ import { getCourseGoalIds } from "../../goals/_utils/find-course-goal";
 import { loadGoalCountryViews } from "../../goals/_utils/goal-country-views";
 import { type PlanNextFacts, loadPlanNextFacts } from "../../goals/_utils/plan-next-facts";
 import { hasReadyMistakes } from "../../mistakes/mistake-availability";
+import { readGoalNumber } from "../../plans/_utils/goal-number";
+import { readPathItems } from "../../plans/path/path-items";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { countMissions } from "../../sessions/missions";
 import { type GoalAgenda } from "../../stops/goal-next-contract";
@@ -82,8 +84,8 @@ function toSummaryNext(next: GoalAgenda | null): LearnerSummaryNext | null {
     return null;
   }
 
-  const { block, mistakes, nextKey, review } = next;
-  const stop = [mistakes, review, ...block.stops].find((shown) => shown?.key === nextKey);
+  const { block, nextKey, review } = next;
+  const stop = [review, ...block.stops].find((shown) => shown?.key === nextKey);
 
   return stop
     ? {
@@ -95,6 +97,15 @@ function toSummaryNext(next: GoalAgenda | null): LearnerSummaryNext | null {
         title: stop.title,
       }
     : null;
+}
+
+async function loadProgress(goal: Goal | null): Promise<LearnerSummary["progress"]> {
+  if (!goal || goal.kind === "explain") {
+    return null;
+  }
+
+  const items = await readPathItems(goal.userId, goal.id);
+  return items && items.length > 0 ? readGoalNumber({ goal, items }) : null;
 }
 
 async function loadSummaryGoals({
@@ -191,13 +202,15 @@ export async function getLearnerSummary(deviceZone?: string): Promise<LearnerSum
   const timeZone = await getStudyTimeZone({ goal: activeGoal, now, timeZone: deviceZone });
   const localDate = getDateInTimeZone({ date: now, timeZone });
 
-  const [subscription, everywhere, { listed, nextFacts }, day, mistakes] = await Promise.all([
-    isAnonymous || session.site ? null : getActiveSubscription(),
-    loadLearnerFacts(userId, toIsoDate(localDate)),
-    loadSummaryGoals({ activeGoalId, goals, now, profile, userId }),
-    readGoalDay({ goal: activeGoal, timeZone }),
-    hasReadyMistakes({ goalId: activeGoal?.id, userId }),
-  ]);
+  const [subscription, everywhere, { listed, nextFacts }, day, mistakes, progress] =
+    await Promise.all([
+      isAnonymous || session.site ? null : getActiveSubscription(),
+      loadLearnerFacts(userId, toIsoDate(localDate)),
+      loadSummaryGoals({ activeGoalId, goals, now, profile, userId }),
+      readGoalDay({ goal: activeGoal, timeZone }),
+      hasReadyMistakes({ goalId: activeGoal?.id, userId }),
+      loadProgress(activeGoal),
+    ]);
 
   const ownGoalIds = new Set(goals.map((goal) => goal.id));
 
@@ -251,6 +264,7 @@ export async function getLearnerSummary(deviceZone?: string): Promise<LearnerSum
       timeZone,
     }),
     places: getPlaces({ activeGoal, facts, goal: current, mistakes }),
+    progress,
     readAt: now.getTime(),
     soundsEnabled: profile?.soundsEnabled ?? true,
     tier,

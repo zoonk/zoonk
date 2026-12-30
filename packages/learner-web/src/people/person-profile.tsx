@@ -17,7 +17,7 @@ function getPersonBack({ isVisitor, now }: Pick<PublicPerson, "now"> & { isVisit
     return { href: `/b/${now.brand.slug}/people`, label: now.brand.name };
   }
 
-  return isVisitor ? { href: "/", label: "Zoonk" } : { href: "/today" };
+  return isVisitor ? { href: "/", label: "Zoonk" } : { href: "/learn" };
 }
 
 /** Somebody else's page. It stays as a reader goes between its tabs. */

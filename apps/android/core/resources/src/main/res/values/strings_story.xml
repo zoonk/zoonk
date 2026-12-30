@@ -54,8 +54,21 @@
     <string name="story_reminder_push">Daily push reminder</string>
     <!-- [day-status] What TalkBack says for tomorrow in the week, as in "Thursday: reminder". -->
     <string name="story_reminder_day">reminder</string>
-    <!-- The learner finished one of the numbered parts of their plan, each about ten lessons long. -->
+    <!-- The learner finished one of the numbered parts of their plan. -->
     <string name="story_stage_complete" tools:ignore="PluralsCandidate">Stage %1$d complete</string>
+    <string name="story_road_call" tools:ignore="PluralsCandidate">Call, after Stage %1$d</string>
+    <string name="story_road_trickster" tools:ignore="PluralsCandidate">The Trickster, after Stage %1$d</string>
+    <string name="story_fight">Fight</string>
+    <!-- Under a finished stage’s title, how much of the exam’s content the learner has studied. %1$s is the percent, drawn large, and %2$s the exam name. -->
+    <string name="story_exam_share">%1$s of %2$s studied</string>
+    <!-- Under a finished stage’s title, how much of a language level the learner has done. %1$s is the percent, drawn large, and %2$s the level, such as A1. -->
+    <string name="story_level_share">%1$s of %2$s done</string>
+    <!-- Under a finished stage’s title, how much of what they set out to learn the learner has done. %1$s is the percent, drawn large. -->
+    <string name="story_goal_share">%1$s of your goal</string>
+    <plurals name="story_goal_lessons_done">
+        <item quantity="one">%1$s lesson done</item>
+        <item quantity="other">%1$s lessons done</item>
+    </plurals>
     <!-- Under a large number: how many lessons the learner finished in a group of lessons. The number isn't in this text. -->
     <plurals name="story_lessons_done" tools:ignore="ImpliedQuantity">
         <item quantity="one">lesson done</item>
@@ -71,13 +84,5 @@
     <!-- Goes on with the finished subject at its next level. -->
     <string name="story_next_level_keep_going">Keep going</string>
     <!-- After a finished lesson: how many lessons are left before the quiz duel against the Trickster that ends this part of the plan. -->
-    <plurals name="story_lessons_to_trickster">
-        <item quantity="one">%d lesson to the Trickster</item>
-        <item quantity="other">%d lessons to the Trickster</item>
-    </plurals>
     <!-- After a finished lesson: how many lessons are left in this part of the plan. -->
-    <plurals name="story_lessons_left">
-        <item quantity="one">%d lesson left</item>
-        <item quantity="other">%d lessons left</item>
-    </plurals>
 </resources>

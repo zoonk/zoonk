@@ -18,6 +18,7 @@ import { waitForMaterialReading } from "../research/wait-for-material-reading";
 import { waitForLessonBefore, writeLessonAfter } from "./chapter-order";
 import { drawAndWriteLesson } from "./draw-lesson";
 import { type LessonContentResult, getLessonContentHookToken } from "./lesson-content-result";
+import { startGoalCovers } from "./lesson-covers-workflow";
 import { drawMarkedLesson, markAndDraw } from "./mark-and-draw";
 import { reviewLanguageDraft } from "./publish-language-draft";
 import { publishReadingLesson } from "./publish-reading-lesson";
@@ -326,7 +327,20 @@ async function openLesson({
   return completeLessonContentStep({ lessonId, workflowRunId });
 }
 
+/** Planning it can split it into several lessons or rename it, whether its writing then ends well. */
 async function writeAndPublish(run: LessonRun): Promise<LessonContentResult> {
+  const { analytics, planGoalId } = run.input;
+
+  try {
+    return await publishLesson(run);
+  } finally {
+    if (planGoalId) {
+      await startGoalCovers({ goalId: planGoalId, platform: analytics?.platform });
+    }
+  }
+}
+
+async function publishLesson(run: LessonRun): Promise<LessonContentResult> {
   const { analytics, forExam, lessonId } = run.input;
   const outcome = await orEndFailed(run, () => planAndWrite(run));
 

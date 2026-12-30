@@ -24,7 +24,7 @@ export const TYPE_ROLES: readonly TypeRole[] = [
   {
     className: "text-title",
     name: "Title",
-    sample: "Today",
+    sample: "Practice",
     use: "An app page's or a task's title (`PageTitle`, `DetailTitle`).",
   },
   {

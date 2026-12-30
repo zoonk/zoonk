@@ -53,8 +53,10 @@ export async function createSeededUnwrittenLesson({
       .insert(tables.lessons)
       .values({
         canDo: lesson.canDo,
+        coverLine: lesson.coverLine,
         description: lesson.description,
         estimatedMinutes: lesson.estimatedMinutes,
+        iconId: lesson.iconId,
         id,
         identityKey: scopeIdentityKey({ key: `persona-unwritten:${id}`, ownerId: userId }),
         language: lesson.language,
@@ -64,6 +66,7 @@ export async function createSeededUnwrittenLesson({
         ownerId: userId,
         promptVersion: lesson.promptVersion,
         runId: lesson.runId,
+        setTitle: lesson.setTitle,
         slug: lesson.slug,
         targetLanguage: lesson.targetLanguage,
         title: lesson.title,

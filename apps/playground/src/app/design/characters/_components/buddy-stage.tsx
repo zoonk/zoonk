@@ -15,6 +15,7 @@ const ACTS: readonly { label: string; name: BuddyActName; start: BuddyExpression
   { label: "Cheer", name: "cheer", start: "happy" },
   { label: "Surprise", name: "surprise", start: "neutral" },
   { label: "Proud", name: "proud", start: "happy" },
+  { label: "Hop", name: "hop", start: "happy" },
 ];
 
 const KINDS = BUDDY_KINDS.map(({ kind, name }) => ({ label: name, value: kind }));

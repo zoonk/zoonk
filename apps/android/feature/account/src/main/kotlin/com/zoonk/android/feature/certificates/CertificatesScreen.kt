@@ -78,7 +78,7 @@ fun CertificatesScreen(
             if (empty) {
                 {
                     TaskActions { main ->
-                        Button(onClick = { navigator.showRoot(AppTab.Today) }, modifier = main) {
+                        Button(onClick = { navigator.showRoot(AppTab.Learn) }, modifier = main) {
                             Text(stringResource(R.string.certificates_continue_learning))
                         }
                     }

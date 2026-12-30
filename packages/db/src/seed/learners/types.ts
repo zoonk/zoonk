@@ -173,7 +173,7 @@ export type SeedLearner = {
   attempts: SeedAttempt[];
   /**
    * The first `finished` blocks are done and, when `started`, the next one begun. Null before the
-   * learner opens Today, when the app builds it.
+   * learner opens Learn, when the app builds it.
    */
   session: { finished: number; started?: boolean } | null;
   history: SeedHistory;
