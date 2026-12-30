@@ -16,6 +16,13 @@ struct StudyCover {
       }
     }
 
+    private var isHeld: Bool {
+      switch self {
+      case .lesson(_, let held), .icon(_, let held): held
+      case .activity, .finish: false
+      }
+    }
+
     private var tint: Color {
       switch self {
       case .lesson(_, true), .icon(_, true): .muted
@@ -25,12 +32,13 @@ struct StudyCover {
       }
     }
 
-    @MainActor @ViewBuilder func mark(side: CGFloat) -> some View {
+    @MainActor @ViewBuilder
+    func mark(side: CGFloat, placeholder: Color = .mutedForeground) -> some View {
       switch self {
       case .icon(let url, let held):
-        LessonArt(url: url, inColor: !held, side: side)
+        LessonArt(url: url, inColor: !held, side: side, placeholder: placeholder)
       case .lesson(nil, _):
-        LessonPlaceholder(side: side)
+        LessonPlaceholder(side: side, color: placeholder)
       case .lesson(let picture?, let held):
         picture.image(inColor: !held)
           .frame(width: side, height: side)
@@ -61,7 +69,9 @@ struct StudyCover {
     {
       tint
         .frame(height: height)
-        .overlay { mark(side: min(side, height * 0.82)) }
+        .overlay {
+          mark(side: min(side, height * 0.82), placeholder: isHeld ? .mutedForeground : hue)
+        }
         .overlay(alignment: .bottom) {
           if let progress {
             Meter(value: progress, height: 4)
@@ -226,11 +236,12 @@ struct StageLessons: View {
 
 private struct LessonPlaceholder: View {
   let side: CGFloat
+  let color: Color
 
   var body: some View {
     Image(systemName: LearnKind.lesson.systemImage)
       .resizable().scaledToFit().frame(width: side / 2, height: side / 2)
-      .foregroundStyle(.mutedForeground).accessibilityHidden(true)
+      .foregroundStyle(color).accessibilityHidden(true)
   }
 }
 
@@ -238,6 +249,7 @@ struct LessonArt: View {
   let url: String
   let inColor: Bool
   let side: CGFloat
+  var placeholder: Color = .mutedForeground
   @Environment(\.imageLoader) private var loader
   @State private var loaded: (url: String, picture: LessonPicture)?
 
@@ -248,7 +260,7 @@ struct LessonArt: View {
       {
         picture.image(inColor: inColor)
       } else {
-        LessonPlaceholder(side: side)
+        LessonPlaceholder(side: side, color: placeholder)
       }
     }
     .frame(width: side, height: side)

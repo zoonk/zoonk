@@ -251,20 +251,21 @@ extension GuideStep {
     return [asks, optional].joinedFacts()
   }
 
-  /// Lesson 1: its title once written, else about how long it takes.
-  static func lesson(_ guide: OnboardingGuide, title: String?, state: State) -> GuideStep {
+  /// Lesson 1: its title once it can be tried, else about how long it takes.
+  static func lesson(_ guide: OnboardingGuide, isReady: Bool, state: State) -> GuideStep {
     let detail: Text? =
-      if let minutes = guide.lesson.preparationMinutes, title == nil {
-        Text(
-          "About \(studyDuration(minutes: minutes)) to prepare", tableName: "Onboarding",
-          comment: "How long the learner's first lesson takes to prepare, such as About 2 min")
+      if isReady {
+        guide.lesson.title.map { Text(verbatim: $0) }
       } else {
-        title.map { Text(verbatim: $0) }
+        guide.lesson.preparationMinutes.map { minutes in
+          Text(
+            "About \(studyDuration(minutes: minutes)) to prepare", tableName: "Onboarding",
+            comment: "How long the learner's first lesson takes to prepare, such as About 2 min")
+        }
       }
 
     return GuideStep(
-      id: "lesson", state: state,
-      symbol: title == nil ? "clock" : "play",
+      id: "lesson", state: state, symbol: isReady ? "play" : "clock",
       title: Text(OnboardingCopy.lessonOne), detail: detail)
   }
 

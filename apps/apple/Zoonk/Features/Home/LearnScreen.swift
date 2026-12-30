@@ -389,15 +389,13 @@ private struct LearnSetupWait: View {
               }
             }
           }
+
+          if waits {
+            SetupStrip(wait: wait, goalKind: view.goal.kind, run: run, startLesson: start)
+              .padding(.top, cover == nil ? 0 : 4)
+          }
         }
       }.listRowSeparator(.hidden)
-
-      if waits {
-        Section {
-          SetupStrip(wait: wait, goalKind: view.goal.kind, run: run, startLesson: start)
-        }
-        .listRowSeparator(.hidden)
-      }
     }
     .bottomBar {
       if waits {

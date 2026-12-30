@@ -130,8 +130,7 @@ struct GoalOverview: View {
   }
 
   private var steps: [GuideStep] {
-    let lesson = GuideStep.lesson(
-      guide, title: isLessonReady ? guide.lesson.title : nil, state: asks ? .todo : .current)
+    let lesson = GuideStep.lesson(guide, isReady: isLessonReady, state: asks ? .todo : .current)
     let personalize = GuideStep.personalize(guide, state: guide.requiredLeft ? .todo : .current)
 
     guard guide.firstGoal else {
