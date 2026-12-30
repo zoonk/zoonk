@@ -7,7 +7,7 @@
   gap: inherit;
 }
 
-.question-reading > [data-slot="question-source"] {
+.question-source {
   display: none;
 }
 
@@ -33,7 +33,7 @@
   [data-slot="lesson-player"]
 ) {
   @variant has-question-spread {
-    :is(
+    .task-column:is(
       [data-slot="task-header-progress"],
       [data-slot="task-header-segments"],
       [data-slot="mock-meta"],
@@ -46,34 +46,41 @@
       margin-inline-end: 50%;
     }
 
-    [data-slot="player-content-frame"]:has([data-slot="lesson-spoken-words"]),
-    [data-slot="bottom-bar"] {
+    .task-column[data-slot="player-content-frame"]:has([data-slot="lesson-spoken-words"]),
+    .bottom-bar {
       width: min(50%, 40rem);
       margin-inline: 50% 0;
     }
 
-    /* What holds the pages takes the room the bar leaves, so the page read beside it starts from there. */
-    :is(:has(.question-pages), .question-pages) {
-      flex-grow: 1;
-    }
-
-    /* What follows the pages is the answers' page's; where the text comes from ends the other one. */
-    .question-pages ~ * {
-      margin-inline-start: 50%;
-    }
-
-    [data-slot="lesson-citation"] {
+    /* Where the text comes from ends its page. */
+    .task-column[data-slot="lesson-citation"] {
       display: none;
     }
 
-    .question-reading > [data-slot="question-source"] {
+    .question-source {
       display: block;
       order: 1;
     }
 
     @container bottom-bar (width < 20rem) {
-      :is([data-slot="question-dont-know"], [data-slot="question-main-action"]) {
+      .question-answer-action {
         padding-inline: 8px;
+      }
+    }
+  }
+
+  /* What holds the pages takes the room the bar leaves, so the page read beside it starts from there. */
+  & * {
+    @variant has-question-spread {
+      flex-grow: 1;
+    }
+  }
+
+  /* What follows the pages is the answers' page's. */
+  & .question-pages {
+    @variant question-pages-apart {
+      & ~ * {
+        margin-inline-start: 50%;
       }
     }
   }

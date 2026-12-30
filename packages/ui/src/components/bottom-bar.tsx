@@ -122,7 +122,7 @@ function BottomBarActions({
         </div>
       )}
       {secondary && (
-        <div className="contents" data-slot="bottom-bar-secondary">
+        <div className="bar-secondary contents" data-slot="bottom-bar-secondary">
           {secondary}
         </div>
       )}

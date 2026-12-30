@@ -3,7 +3,7 @@
  * and edges. `globals.css` adds what the apps draw. A small site that draws none of it imports this
  * alone, so its visitors don't download the rest.
  */
-@layer theme, base, components, utilities;
+@layer theme, base, components, utilities, forced-ink;
 
 @import "./theme.css";
 @import "tailwindcss/preflight.css" layer(base);
@@ -132,7 +132,7 @@
       [data-slot="command-input"]:focus-visible:not([aria-activedescendant])
     ),
     :root:has([data-slot="command-input"]:focus-visible)
-      :is([data-slot="command-item"][data-highlighted], [role="option"][data-active]) {
+      :is(.group\/command-item[data-highlighted], .group\/country[data-active]) {
       outline: 2px solid Highlight !important;
       outline-offset: 1px;
     }
@@ -160,6 +160,20 @@
   :lang(ko) {
     word-break: keep-all;
     overflow-wrap: break-word;
+  }
+}
+
+/*
+ * Everything inside a `forced-fill` control takes its ink and shows its fill, over any color of its
+ * own. Outside one the properties are unset, and `revert-layer` leaves each element as if this layer
+ * weren't here, which only holds while nothing else is in it.
+ */
+@layer forced-ink {
+  @media (forced-colors: active) {
+    :not([class*="forced-fill"]) {
+      background-color: var(--forced-fill, revert-layer) !important;
+      color: var(--forced-ink, revert-layer) !important;
+    }
   }
 }
 

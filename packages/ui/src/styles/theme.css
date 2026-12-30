@@ -36,19 +36,17 @@
 
 @utility forced-fill {
   @media (forced-colors: active) {
-    /* An id's weight, over the state's own hover and contrast styles. */
+    /* An id's weight, over the state's own hover and contrast styles. What's inside takes the two properties in `base.css`. */
     &:not(#_) {
+      --forced-ink: HighlightText;
+      --forced-fill: transparent;
+
       outline-offset: 2px;
       border-color: Highlight;
       background-color: Highlight;
       box-shadow: none;
       color: HighlightText;
       forced-color-adjust: none;
-    }
-
-    &:not(#_) * {
-      background-color: transparent;
-      color: inherit;
     }
   }
 }
@@ -156,7 +154,7 @@
   }
 
   @media (width >= 35rem) and (height >= 480px) and (orientation: landscape) and (pointer: coarse) {
-    &:where(:has(.question-pages[data-fills-page]:not([hidden] *, [data-screen-hidden] *)) *) {
+    :where(:has(.question-pages[data-fills-page]:not([hidden] *, [data-screen-hidden] *))) & {
       @slot;
     }
   }
@@ -475,7 +473,7 @@
           &:has(> [data-size^="icon"]) {
             gap: 4px;
 
-            & > .contents > :is([data-size^="icon"], [data-slot="question-ask"]) {
+            & > .contents > :is([data-size^="icon"], .question-ask) {
               width: 44px;
             }
 
@@ -543,16 +541,16 @@
           min-height: 44px;
         }
 
-        & > [data-enter]:has(> [data-slot="key-hint"]) {
+        & > [data-enter] {
           & > [data-slot="key-hint"] {
             display: none;
+
+            & ~ [data-slot="busy-spinner"] {
+              display: flex;
+            }
           }
 
-          & > [data-slot="busy-spinner"] {
-            display: flex;
-          }
-
-          &:is([aria-busy="true"], [data-held], :has([data-busy])) > [data-slot="busy-content"] {
+          &:is([aria-busy="true"], [data-held], :has([data-busy])) > .busy-content {
             opacity: 0;
           }
         }
@@ -579,7 +577,7 @@
       > .contents > [data-size^="icon"]
     ),
     &[data-stack-secondary] {
-      & > [data-slot="bottom-bar-secondary"]:not(:empty) {
+      & > .bar-secondary:not(:empty) {
         display: flex;
         width: 100%;
         flex-direction: column;

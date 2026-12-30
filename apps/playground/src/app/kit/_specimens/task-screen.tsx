@@ -63,7 +63,7 @@ export function AskBuddy() {
   return (
     <Button
       aria-label="Ask Zu"
-      className="with-aside:hidden h-11 shrink-0 max-lg:w-11 max-lg:px-0"
+      className="question-ask with-aside:hidden h-11 shrink-0 max-lg:w-11 max-lg:px-0"
       data-slot="question-ask"
       size="lg"
       variant="outline"

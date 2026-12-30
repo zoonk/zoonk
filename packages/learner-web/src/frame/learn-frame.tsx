@@ -1,6 +1,7 @@
 import {
   FRAME_COLUMN_CLASS,
   LearnShell,
+  LearnShellAround,
   LearnShellContent,
   LearnSkipLink,
 } from "@zoonk/learn/shell/learn-shell";
@@ -54,8 +55,8 @@ function LearnTopBar({ visitor }: { visitor: React.ReactNode }) {
  * paint's, before the path is known (`TabRootOnly`).
  */
 const FRAME_BAR_VAR_CLASS = cn(
-  "[--frame-bar:0px] [&:has(>[data-slot=learn-frame-bar])]:[--frame-bar:calc(0.75rem+1px)]",
-  "[&:has(>div>[data-slot=learn-frame-bar]):not(:has([data-slot=learn-shell-main]_[data-slot=page-top-bar]))]:[--frame-bar:calc(0.75rem+1px)]",
+  "[--frame-bar:0px] [&:has(>*>[data-slot=learn-frame-bar])]:[--frame-bar:calc(0.75rem+1px)]",
+  "[&:has(>*>div>[data-slot=learn-frame-bar]):not(:has([data-slot=learn-shell-main]_[data-slot=page-top-bar]))]:[--frame-bar:calc(0.75rem+1px)]",
 );
 
 function LearnFrameProviders({ children }: { children: React.ReactNode }) {
@@ -87,15 +88,21 @@ export function LearnFrame({
   return (
     <LearnFrameProviders>
       <LearnShell className="overflow-x-clip">
-        <SkipToContent />
-        <LearnAppSidebar tabs={<LearnSideTabs />} visitorStart={visitor.start} />
+        <LearnShellAround>
+          <SkipToContent />
+          <LearnAppSidebar tabs={<LearnSideTabs />} visitorStart={visitor.start} />
+        </LearnShellAround>
 
         <LearnShellContent className={FRAME_BAR_VAR_CLASS}>
-          {bar}
-          <UsageDataNotice className={FRAME_COLUMN_CLASS} />
-          <LearnTopBar visitor={visitor.bar} />
+          <LearnShellAround>
+            {bar}
+            <UsageDataNotice className={FRAME_COLUMN_CLASS} />
+            <LearnTopBar visitor={visitor.bar} />
+          </LearnShellAround>
           <LearnFrameMain>{children}</LearnFrameMain>
-          <LearnBottomTabs />
+          <LearnShellAround>
+            <LearnBottomTabs />
+          </LearnShellAround>
         </LearnShellContent>
 
         <AppPageHistory />
