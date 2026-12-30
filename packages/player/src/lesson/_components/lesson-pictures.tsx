@@ -202,8 +202,8 @@ function getProductParts(step: PlayableLibraryStep) {
     return {};
   }
 
-  const { frame, ring, text } = step.content;
-  return { frame, ring, ringName: getRingName(text) };
+  const { action, frame, ring, text } = step.content;
+  return { frame, isLast: Boolean(action), ring, ringName: getRingName(text) };
 }
 
 /** Every picture on a company's page is one of its product. A learner's own lesson has one here and there. */

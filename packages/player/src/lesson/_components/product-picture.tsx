@@ -18,9 +18,14 @@ import { WHOLE_PICTURE, placeInFrame, placePicture } from "../_utils/picture-pla
 import { type PlayableStepImage } from "../lesson-player-types";
 import "./product-picture.css";
 
-/** The picture is the lesson, and a phone's screen is tall: it takes all the room its one line leaves. */
-const HEIGHT_CLASS =
-  "[--picture-max-h:68dvh] max-sm:[--picture-max-h:clamp(8.75rem,calc(100dvh_-_17rem),68dvh)]";
+/**
+ * The picture is the lesson, and a phone's screen is tall: it takes all the room its one line and
+ * the bar leave. The last screen's bar has a second button.
+ */
+const HEIGHT_CLASS = {
+  last: "[--picture-max-h:68dvh] max-sm:[--picture-max-h:clamp(8.75rem,calc(100dvh_-_20.25rem),68dvh)]",
+  step: "[--picture-max-h:68dvh] max-sm:[--picture-max-h:clamp(8.75rem,calc(100dvh_-_17rem),68dvh)]",
+} as const;
 
 const PHONE_WIDTH = 100;
 const COLUMN_WIDTH = 560;
@@ -156,6 +161,7 @@ export function UpcomingProductPicture({
 export function ProductPicture({
   frame = WHOLE_PICTURE,
   image,
+  isLast = false,
   onPress,
   priority = false,
   ring,
@@ -163,6 +169,8 @@ export function ProductPicture({
 }: {
   frame?: PictureArea;
   image: PlayableStepImage;
+  /** The screen that leads into the product. */
+  isLast?: boolean;
   onPress: () => void;
   priority?: boolean;
   ring?: PictureArea;
@@ -177,7 +185,7 @@ export function ProductPicture({
       className={cn(
         "bg-muted/40 relative overflow-hidden rounded-xl border",
         PICTURE_BOX_CLASS,
-        HEIGHT_CLASS,
+        HEIGHT_CLASS[isLast ? "last" : "step"],
       )}
       data-slot="product-picture"
       style={pictureBoxStyle({ height: height * frame.height, width: width * frame.width })}
