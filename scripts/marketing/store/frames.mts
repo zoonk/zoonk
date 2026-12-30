@@ -16,11 +16,11 @@ export const STORE_FRAMES = {
   default: [
     "plan",
     "lesson",
+    "progress",
     "tutor",
     "exam",
     "work",
     "speaking",
-    "earth",
     "motion",
     "mock",
     "duel",

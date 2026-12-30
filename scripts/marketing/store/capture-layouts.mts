@@ -13,6 +13,30 @@ export function spreadOnly(key: string) {
   return key === "duelWide" || key === "timed" || key.startsWith("query.");
 }
 
+const MOMENTS = [
+  { from: "trickster-art", to: "stage-readouts" },
+  { from: "buddy", to: "stage-label" },
+  { from: "stage-heading", to: "cover-actions" },
+] as const;
+
+/** Where a won fight, a finished stage or the next lesson starts and ends, in any language. */
+export async function findMoment(page: Page) {
+  return page.evaluate((moments) => {
+    for (const { from, to } of moments) {
+      const [start, end] = [from, to].map((slot) =>
+        document.querySelector(`[data-slot="${slot}"]`)?.getBoundingClientRect(),
+      );
+
+      if (start && end) {
+        const y = Math.max(0, Math.floor(start.top) - 20);
+        return { height: Math.ceil(end.bottom) + 20 - y, y };
+      }
+    }
+
+    return null;
+  }, MOMENTS);
+}
+
 const covers = new Set(["intro", "call", "reply", "solution"]);
 
 function frame(name: string, spread: boolean) {
@@ -23,10 +47,12 @@ function frame(name: string, spread: boolean) {
   const width = 720;
 
   switch (name) {
+    case "stage":
+    case "next":
+    case "win":
+      return { height: 900, width: 500 };
     case "duel":
       return { height: 524, width: 500 };
-    case "win":
-      return { height: 610, width };
     case "mock":
       return { height: 756, width };
     case "result":
@@ -108,6 +134,12 @@ async function fit(page: Page, name: string, width: number, spread: boolean) {
       blank: { height: height - crop.height, y: crop.height - crop.foot },
       clip: { height, width, x: 0, y: 0 },
     };
+  }
+
+  const moment = await findMoment(page);
+
+  if (moment) {
+    return { blank: null, clip: { ...moment, width, x: 0 } };
   }
 
   return { blank: null, clip: crop ? { height: crop.height, width, x: 0, y: crop.y } : undefined };

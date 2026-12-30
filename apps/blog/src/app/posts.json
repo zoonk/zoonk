@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026/zoonk-2-17",
+    "date": "2026-12-30",
+    "title": "Zoonk 2.17: see how far you've come",
+    "authorId": "will",
+    "tone": "peach",
+    "poster": ["See how far", "you've come"],
+    "buddy": "wow",
+    "screens": [
+      { "name": "stage-complete", "from": 270, "to": 570 },
+      { "name": "learn", "from": 80, "to": 540 }
+    ]
+  },
+  {
     "id": "2026/iphone-and-android",
     "date": "2026-12-28",
     "title": "Zoonk is now on iPhone and Android",
