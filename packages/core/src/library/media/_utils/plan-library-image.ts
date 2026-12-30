@@ -57,9 +57,13 @@ export async function planLibraryImageScene({
   return parts.length > 0 ? { ...planned, labels: numberLabels(parts) } : planned;
 }
 
+const KEEP_DETAILS =
+  "Keep every detail above that ALT leaves out. When it shows several things and ALT describes only one of them, draw that one alone.";
+
 /**
- * A picture that fails its check usually followed a plan that contradicts its alt, so redrawing
- * that plan fails the same way. Labels stay as they were: screens and questions point at them.
+ * A question's alt leaves out its answer on purpose, so the scene that failed is the only place
+ * left that says what the picture must show. Labels stay as they were: screens and questions point
+ * at them.
  */
 export async function planSceneAgain({
   alt,
@@ -79,7 +83,7 @@ export async function planSceneAgain({
     findings,
     language,
     model,
-    request: alt ?? describeImageScene(scene),
+    request: `${describeImageScene(scene)}\n${KEEP_DETAILS}`,
     textAllowed: scene.labels.length > 0,
     useFallback,
   });

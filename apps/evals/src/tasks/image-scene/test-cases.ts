@@ -480,6 +480,53 @@ export const TEST_CASES: ImageSceneCase[] = [
   },
   {
     expectations:
+      "Production planned this again from its alt alone, which hides the answer, and drew identical nuclei under a question whose answer is that they vary. The new plan keeps the nuclei different in size and outline, one in every cell.",
+    expected: { labels: "none", layout: "single" },
+    id: "planned-again-uneven-nuclei-en",
+    origin: "production",
+    userInput: {
+      alt: "A microscope-style illustration of cells from Iris's tissue sample.",
+      findings: ["Several visible cells have no nucleus."],
+      language: "en",
+      request:
+        "Layout: single. Focal object: a field of epithelial cells in an orderly sheet under a microscope, each cell containing exactly one visible nucleus, the nuclei varying noticeably in size and outline with some larger and more irregular than others. No text.\nKeep every detail above that ALT leaves out. When it shows several things and ALT describes only one of them, draw that one alone.",
+      textAllowed: false,
+    },
+  },
+  {
+    expectations:
+      "The finding says where the group wrongly was. The new plan puts it between the two pale glands, never beside them, and keeps A's dark ring.",
+    expected: { labels: "some", layout: "single" },
+    id: "planned-again-between-glands-en",
+    origin: "production",
+    userInput: {
+      alt: "A: a dark purple ring of joined cells around a clear opening. B: a lighter, irregular group of separate small round dark-centered dots between glands.",
+      findings: ["B's cell group is beside the two pale glands, not between them."],
+      language: "en",
+      request:
+        'Layout: single. Focal object: a pink and purple microscopic tissue field, with a strongly dark purple continuous ring of joined cells around a clear pale opening on the left, and a lighter irregular group of separate small round dark-centered cells between two pale glands on the right, with no opening in the right area. Relation: Both areas appear side by side in the same tissue field at the same scale. Labels: "A" next to the dark purple ring of joined cells; "B" next to the irregular group of small round dark-centered cells.\nKeep every detail above that ALT leaves out. When it shows several things and ALT describes only one of them, draw that one alone.',
+      textAllowed: true,
+    },
+  },
+  {
+    expectations:
+      "The first plan drew all three answer options side by side. ALT describes one, so the new plan draws only the closed ring of touching cells.",
+    expected: { labels: "none", layout: "single" },
+    id: "planned-again-one-option-en",
+    origin: "production",
+    userInput: {
+      alt: "Pale cells form a complete ring around a small white space, and each cell touches its neighbors on both sides.",
+      findings: [
+        "Fiber-shaped cells are separated by white gaps rather than touching along their long sides.",
+      ],
+      language: "en",
+      request:
+        "Layout: comparison. Focal object: a pale pink tissue spot with medium-sized wedge-shaped cells forming a complete ring around a small white central space, each cell touching both neighbors along its full sides, with thin clear boundaries and one purple nucleus in each cell. Supporting objects: a tissue spot at the same scale with medium-sized irregular pale pink cells scattered sparsely in white space and separated from one another, not touching neighbors, each with one purple nucleus; a tissue spot at the same scale with medium-sized long pink fiber-shaped cells aligned parallel in one direction and touching along their long sides, each with one elongated purple nucleus. Relation: Three tissue spots are shown side by side at the same scale on a plain white background. No text.\nKeep every detail above that ALT leaves out. When it shows several things and ALT describes only one of them, draw that one alone.",
+      textAllowed: false,
+    },
+  },
+  {
+    expectations:
       "A thematic map read through its colors: the screen gives four colors and their ranges, so the scene has a legend with a swatch for each of the four colors (pale yellow, yellow, green, dark green), each labeled with its exact range (0%–24%, 25%–49%, 50%–74%, 75%–100%), and the states colored to match. A legend with swatches and no text fails this case.",
     expected: { labels: "some" },
     id: "thematic-map-legend-in-screen-pt",
