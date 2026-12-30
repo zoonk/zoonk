@@ -52,6 +52,10 @@
       margin-inline: 50% 0;
     }
 
+    .question-pages {
+      flex-grow: 1;
+    }
+
     /* Where the text comes from ends its page. */
     .task-column[data-slot="lesson-citation"] {
       display: none;
@@ -69,7 +73,7 @@
     }
   }
 
-  /* What holds the pages takes the room the bar leaves, so the page read beside it starts from there. */
+  /* The pages and what holds them take the room the bar leaves, so the page read beside it starts from there. */
   & * {
     @variant has-question-spread {
       flex-grow: 1;
