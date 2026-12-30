@@ -7,7 +7,7 @@ import { StepCard, StepDetail, StepHeader, StepTitle } from "../_components/step
 import { ClockFace } from "../_components/task-clock";
 import { TaskFrame } from "../shell/task-frame";
 import { useSkillTestProgress } from "./skill-test-frame";
-import { type SkillTestView } from "./skill-test-types";
+import { type SentPart, type SkillTestView } from "./skill-test-types";
 
 /** The clock ran out, here or while they were away: the result waits for what they sent last. */
 export function SkillTestTimeUp({
@@ -16,6 +16,7 @@ export function SkillTestTimeUp({
   failures,
   isSaved,
   isTimeUp,
+  lost,
   onFinish,
   onRetry,
   view,
@@ -23,15 +24,31 @@ export function SkillTestTimeUp({
   busy: boolean;
   exitHref: string;
   failures: number;
-  /** False until the server has what they sent last. */
+  /** False until the server has answered for what they sent last. */
   isSaved: boolean;
   /** False when everything was answered in time and only the result is left to open. */
   isTimeUp: boolean;
+  /** What reached the server too late to count. */
+  lost: SentPart | null;
   onFinish: () => void;
   onRetry: () => void;
   view: SkillTestView;
 }) {
   const t = useExtracted();
+
+  const lines = {
+    answer: t({
+      description: "Under “Time’s up”: the last answer in a test arrived after its time ended.",
+      message: "Your last answer wasn’t saved.",
+    }),
+    saved: t("Your answers are saved."),
+    text: t({
+      description:
+        "Under “Time’s up”: the last words somebody wrote in a test's text arrived after its time ended. What they wrote before that is saved.",
+      message: "Your last changes weren’t saved.",
+    }),
+  };
+
   const progress = useSkillTestProgress(view, { isComplete: !isTimeUp });
 
   return (
@@ -64,7 +81,7 @@ export function SkillTestTimeUp({
                   message: "That’s everything",
                 })}
           </StepTitle>
-          {isSaved && <StepDetail>{t("Your answers are saved.")}</StepDetail>}
+          {isSaved && <StepDetail>{lines[lost ?? "saved"]}</StepDetail>}
         </StepHeader>
       </StepCard>
     </TaskFrame>

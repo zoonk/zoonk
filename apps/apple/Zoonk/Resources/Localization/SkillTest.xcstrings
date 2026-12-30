@@ -139,6 +139,12 @@
     },
     "This test needs a subscription" : {
       "comment" : "Over Subscribe, once a free learner pressed Start."
+    },
+    "Your last answer wasn’t saved." : {
+      "comment" : "Under “Time’s up”: the last answer in a test arrived after its time ended."
+    },
+    "Your last changes weren’t saved." : {
+      "comment" : "Under “Time’s up”: the last words somebody wrote in a test's text arrived after its time ended. What they wrote before that is saved."
     }
   },
   "version" : "1.0"

@@ -2,7 +2,7 @@
 
 import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
-import { useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { useOnReturn } from "../_utils/use-on-return";
 import { useTimeLeft } from "../_utils/use-time-left";
 import { createOnDemandTaskScreen } from "../shell/on-demand-task-screen";
@@ -10,11 +10,13 @@ import { SkillTestTimeUp } from "./skill-test-finish";
 import { SkillTestPaused } from "./skill-test-paused";
 import { SkillTestQuestion } from "./skill-test-question";
 import {
+  type SentPart,
   type SkillTestActions,
   type SkillTestPerson,
+  type SkillTestSaved,
   type SkillTestView,
 } from "./skill-test-types";
-import { forgetTextDraft } from "./use-text-draft";
+import { forgetTextDraft, useKeptText } from "./use-text-draft";
 
 /** The questions come first, so what's after them loads after the page and is in before they end. */
 const endScreen = createOnDemand(() => import("./skill-test-end"));
@@ -60,7 +62,7 @@ function toDeadline({ dueAt, now }: SkillTestView) {
 }
 
 /** The answer or the words sent last, until the server takes them: nothing is graded without them. */
-type Owed = { isSending: boolean; send: () => Promise<SkillTestView | null> };
+type Owed = { isSending: boolean; part: SentPart; send: () => Promise<SkillTestSaved | null> };
 
 function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial: SkillTestView }) {
   const [view, setView] = useState(initial);
@@ -71,7 +73,19 @@ function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial
   const [isTimeUp, setIsTimeUp] = useState(false);
   const [finishing, setFinishing] = useState(false);
   const [failures, setFailures] = useState(0);
-  const [owed, setOwed] = useState<Owed | null>(null);
+  const [sent, setSent] = useState<Owed | null>(null);
+  const [lost, setLost] = useState<SentPart | null>(null);
+  const kept = useKeptText(initial.id);
+  const opensOver = initial.stage === "finish";
+  /** Opened once the time was up, with words on this device to send first. */
+  const opensWithText = opensOver && Boolean(kept?.trim());
+
+  const owed =
+    sent ??
+    (opensWithText && lost === null
+      ? { isSending: true, part: "text" as const, send: () => actions.sendText(kept ?? "") }
+      : null);
+
   const isOver = useTimeLeft({ deadline }) === 0;
 
   /** False when it didn't go through. */
@@ -84,20 +98,49 @@ function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial
         setDeadline(toDeadline(next));
         setIsTimeUp(false);
       }
+
+      if (next.result) {
+        forgetTextDraft(next.id);
+      }
     }
 
     return next !== null;
   };
 
-  const handIn = async (send: Owed["send"]) => {
-    setOwed({ isSending: true, send });
-    const next = await quietly(send());
+  /** What came back for the last answer or words sent. False when they're still owed. */
+  const settle = ({ part, send }: Pick<Owed, "part" | "send">, saved: SkillTestSaved | null) => {
+    const next = saved?.view ?? null;
     // Still on the text: the server's clock hadn't run out, so it counted too few words.
     const isTaken = keep(next) && !(view.stage === "writing" && next?.stage === "writing");
-    setOwed(isTaken ? null : { isSending: false, send });
+    setSent(isTaken ? null : { isSending: false, part, send });
+    setLost(saved?.isSaved === false && next?.stage === "finish" ? part : null);
     setFailures((count) => (isTaken ? 0 : count + 1));
+
+    if (part === "text" && saved?.isSaved) {
+      forgetTextDraft(view.id);
+    }
+
     return isTaken;
   };
+
+  const handIn = async (next: Pick<Owed, "part" | "send">) => {
+    setSent({ ...next, isSending: true });
+    return settle(next, await quietly(next.send()));
+  };
+
+  const sendText = (text: string) => handIn({ part: "text", send: () => actions.sendText(text) });
+
+  const sendKept = useEffectEvent(() => {
+    if (owed) {
+      void quietly(owed.send()).then((saved) => settle(owed, saved));
+    }
+  });
+
+  useEffect(() => {
+    if (opensWithText) {
+      sendKept();
+    }
+  }, [opensWithText]);
 
   const finish = async () => {
     setFinishing(true);
@@ -138,8 +181,8 @@ function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial
     }
 
     // A read would only say the time is up.
-    if (isTimeUp && owed) {
-      void handIn(owed.send);
+    if (owed && (isTimeUp || view.stage === "finish")) {
+      void handIn(owed);
     } else {
       readAgain();
     }
@@ -148,10 +191,14 @@ function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial
   return {
     /** The last answer opens the result with it, on the button that sent it. */
     answer: (answer: Parameters<SkillTestActions["answer"]>[0]) =>
-      handIn(async () => {
-        const next = await actions.answer(answer);
-        const isLast = next?.stage === "finish" && !isOver;
-        return isLast ? ((await quietly(finishSitting(actions))) ?? next) : next;
+      handIn({
+        part: "answer",
+        send: async () => {
+          const saved = await actions.answer(answer);
+          const isLast = saved?.isSaved && saved.view.stage === "finish" && !isOver;
+          const finished = isLast ? await quietly(finishSitting(actions)) : null;
+          return finished ? { isSaved: true, view: finished } : saved;
+        },
       }),
     deadline,
     endTalk: async (wasLive: boolean) => {
@@ -163,9 +210,11 @@ function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial
     finishing,
     hasTalked,
     isOver,
+    isSaved: owed === null && (!opensOver || kept !== undefined),
     isSilent,
     isTalking,
     isTimeUp,
+    lost,
     onOver: () => setIsTimeUp(true),
     onTalk: () => {
       setIsSilent(false);
@@ -175,16 +224,8 @@ function useSkillTest({ actions, initial }: { actions: SkillTestActions; initial
     readAgain,
     resume: async () => keep(await quietly(actions.resume())),
     retryFinish: () => void (hasTalked ? sendTalk() : finish()),
-    retryTimeUp: () => void (owed ? handIn(owed.send) : finish()),
-    sendText: async (text: string) => {
-      const isTaken = await handIn(() => actions.sendText(text));
-
-      if (isTaken) {
-        forgetTextDraft(view.id);
-      }
-
-      return isTaken;
-    },
+    retryTimeUp: () => void (owed ? handIn(owed) : finish()),
+    sendText,
     view,
     /** The time is up and nothing on screen still has something to send. */
     waitsForResult:
@@ -258,8 +299,9 @@ export function SkillTestRun({
         busy={finishing || test.owed?.isSending === true}
         exitHref={exitHref}
         failures={failures}
-        isSaved={test.owed === null}
+        isSaved={test.isSaved}
         isTimeUp={isOver}
+        lost={test.lost}
         onFinish={() => void test.finish()}
         onRetry={test.retryTimeUp}
         view={view}

@@ -484,7 +484,13 @@ private fun TimeUp(
         StepTitle(stringResource(if (test.isOver) R.string.skilltest_time_up else R.string.skilltest_everything))
         if (!test.owesAnswer) {
             Text(
-                stringResource(R.string.skilltest_saved),
+                stringResource(
+                    when (test.lost) {
+                        LostPart.Answer -> R.string.skilltest_answer_lost
+                        LostPart.Text -> R.string.skilltest_text_lost
+                        null -> R.string.skilltest_saved
+                    },
+                ),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyLarge,
             )

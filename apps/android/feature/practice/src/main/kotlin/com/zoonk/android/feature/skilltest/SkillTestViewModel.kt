@@ -35,6 +35,9 @@ internal class SentAnswer(
     val durationMs: Long,
 )
 
+/** What reached the server too late to count. */
+internal enum class LostPart { Answer, Text }
+
 internal enum class SittingPart { Opening, Question, Writing, Talk, Pause, Result }
 
 /**
@@ -115,6 +118,9 @@ internal class SkillTestViewModel(
     /** The answer or the text they last sent hasn't been taken yet, so nothing is graded without it. */
     val owesAnswer get() = unsent != null || owesText
 
+    var lost by mutableStateOf<LostPart?>(null)
+        private set
+
     private var unsaved = false
 
     /** Which edit the text is at, so only the save that has its last one lets go of what this device keeps. */
@@ -156,6 +162,8 @@ internal class SkillTestViewModel(
                 SittingAnswer.NotFound -> openFailure = ApiError.NotFound
             }
             busy = null
+            // The time ran out while they were away, with words here that no save took.
+            if (owesText) sendWords()
         }
     }
 
@@ -177,6 +185,8 @@ internal class SkillTestViewModel(
         if (before?.result == null && next.result != null) isNews = before != null
         // The call that stopped the clock is still on screen, to be made again.
         sitting = next.copy(conversation = next.conversation ?: before?.conversation)
+        if (before == null && next.stage == SkillTest.Stage.FINISH) restoreLastWords()
+        if (next.result != null) draft?.remove()
         if (before == null || before.dueAt != next.dueAt) setClock(next)
         if (next.next?.itemId != before?.next?.itemId) {
             questionClock.restart()
@@ -258,7 +268,8 @@ internal class SkillTestViewModel(
         val sent = unsent ?: return
         begin(SittingPart.Question)
         val answered = store.answer(id, sent.itemId, sent.answer, sent.durationMs)
-        val isLast = (answered as? SittingAnswer.Read)?.sitting?.stage == SkillTest.Stage.FINISH && !isOver
+        if (answered.isTooLate) lost = LostPart.Answer
+        val isLast = (answered as? SittingAnswer.Read)?.sitting?.stage == SkillTest.Stage.FINISH && !answered.isTooLate && !isOver
         val finished = if (isLast) finishSitting() as? SittingAnswer.Read else null
         done(keep(finished ?: answered))
     }
@@ -282,6 +293,13 @@ internal class SkillTestViewModel(
         val onDevice = draft?.value?.first()
         unsaved = onDevice != null && onDevice != saved
         text = if (unsaved) onDevice else saved
+    }
+
+    private suspend fun restoreLastWords() {
+        val onDevice = draft?.value?.first()
+        if (onDevice.isNullOrBlank()) return
+        text = onDevice
+        owesText = true
     }
 
     /** Kept on this device at once, and saved where any device finds it once they stop typing. */
@@ -324,11 +342,11 @@ internal class SkillTestViewModel(
         saving?.cancel()
         owesText = true
         begin(SittingPart.Writing)
-        val isTaken = keep(store.handInText(id, words)) && sitting?.stage != SkillTest.Stage.WRITING
-        if (isTaken) {
-            owesText = false
-            settleText()
-        }
+        val answer = store.handInText(id, words)
+        val isTaken = keep(answer) && sitting?.stage != SkillTest.Stage.WRITING
+        if (isTaken) owesText = false
+        if (answer.isTooLate) lost = LostPart.Text
+        if ((answer as? SittingAnswer.Read)?.isSaved == true) settleText()
         done(isTaken)
     }
 
@@ -438,6 +456,9 @@ internal class SkillTestViewModel(
             if (isShown) shown.send(started, Unit) else notShown.send(started, Unit)
         }
     }
+
+    private val SittingAnswer.isTooLate
+        get() = this is SittingAnswer.Read && !isSaved && sitting.stage == SkillTest.Stage.FINISH
 
     private companion object {
         val SAVE_AFTER = 1.5.seconds

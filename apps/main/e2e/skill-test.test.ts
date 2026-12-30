@@ -1,6 +1,7 @@
 import { db, eq, foundRow, tables } from "@zoonk/db";
 import { getBaseURL } from "@zoonk/e2e/fixtures/base-url";
 import { createE2EUser } from "@zoonk/e2e/fixtures/users";
+import { expectHydrated } from "@zoonk/e2e/hydration";
 import { courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   courseChapterFixture,
@@ -13,7 +14,8 @@ import {
 } from "@zoonk/testing/fixtures/library-lessons";
 import { aiOrganizationFixture } from "@zoonk/testing/fixtures/orgs";
 import { choiceItemContent, itemFixture, skillFixture } from "@zoonk/testing/fixtures/skills";
-import { type Page, expect, test } from "./fixtures";
+import { MS_PER_MINUTE } from "@zoonk/utils/date";
+import { type Browser, type Page, expect, test } from "./fixtures";
 import { openAs } from "./study-flow";
 
 const BANK = 48;
@@ -110,6 +112,46 @@ async function answerUntilLast({ isCorrect, userId }: { isCorrect: boolean; user
   );
 }
 
+/** Makes it a language's test on its text, with the questions before it done. */
+async function skipToText(userId: string) {
+  const sitting = await findSitting(userId);
+  const first = foundRow(sitting.questions[0]);
+
+  await Promise.all([
+    db
+      .update(tables.items)
+      .set({ content: { ...choiceItemContent(), writingPrompt: "Write to a friend." } })
+      .where(eq(tables.items.id, first.id)),
+    db
+      .update(tables.skillTests)
+      .set({
+        courseId: null,
+        courseLevel: null,
+        kind: "languageLevel",
+        level: "A2",
+        questions: [first],
+        targetLanguage: "es",
+      })
+      .where(eq(tables.skillTests.id, sitting.id)),
+    db
+      .insert(tables.attempts)
+      .values({
+        answer: { selectedIndex: 0 },
+        durationMs: 1000,
+        focusTestId: sitting.id,
+        fromLesson: false,
+        hour: 0,
+        isCorrect: true,
+        isPlacement: true,
+        itemId: first.id,
+        localDate: new Date(),
+        userId,
+      }),
+  ]);
+
+  return sitting;
+}
+
 const LAST_SECONDS_MS = 8000;
 
 /** Opens the sitting again with only its last seconds left. */
@@ -122,7 +164,7 @@ async function openLastSeconds(page: Page, { id }: { id: string }) {
   await page.reload();
 }
 
-/** The connection is down as the time runs out, then back. */
+/** The connection goes down before the time runs out. */
 async function runOutOffline(page: Page) {
   await page.context().setOffline(true);
 
@@ -133,7 +175,28 @@ async function runOutOffline(page: Page) {
   await expect(page.getByRole("alert").filter({ hasText: "Connection lost" })).toBeVisible();
   await expect(page.getByText("Your answers are saved.")).toBeHidden();
   await expect(page.getByRole("button", { name: "See result" })).toBeDisabled();
+}
 
+/** Somebody's last words, written with no connection as the time ran out. */
+async function writeOffline(browser: Browser) {
+  const { start, user } = await createTestTaker();
+  const page = await openAs(browser, user);
+
+  await startTest(page, start);
+  const sitting = await skipToText(user.id);
+  await openLastSeconds(page, sitting);
+  const field = page.getByRole("textbox", { name: "Your answer" });
+
+  await expectHydrated(field);
+
+  await page.context().setOffline(true);
+  await field.fill("Hola Ana, ven el sábado");
+  await runOutOffline(page);
+
+  return { page, sitting };
+}
+
+async function comeBackInTime(page: Page) {
   await page.context().setOffline(false);
 
   await expect(page.getByText("Your answers are saved.")).toBeVisible();
@@ -222,6 +285,7 @@ test.describe("A skill's test", () => {
     await openLastSeconds(page, await findSitting(user.id));
     await page.getByRole("radio", { exact: true, name: "Right answer" }).click();
     await runOutOffline(page);
+    await comeBackInTime(page);
     await page.getByRole("button", { name: "See result" }).click();
 
     await expect(page.getByRole("heading", { level: 1, name: "You passed" })).toBeVisible();
@@ -231,59 +295,34 @@ test.describe("A skill's test", () => {
   test("keeps the last words written as the time ran out with no connection", async ({
     browser,
   }) => {
-    const { start, user } = await createTestTaker();
-    const page = await openAs(browser, user);
-
-    await startTest(page, start);
-    const sitting = await findSitting(user.id);
-    const first = foundRow(sitting.questions[0]);
-
-    // A language's test on its text, with the questions before it done.
-    await Promise.all([
-      db
-        .update(tables.items)
-        .set({ content: { ...choiceItemContent(), writingPrompt: "Write to a friend." } })
-        .where(eq(tables.items.id, first.id)),
-      db
-        .update(tables.skillTests)
-        .set({
-          courseId: null,
-          courseLevel: null,
-          kind: "languageLevel",
-          level: "A2",
-          questions: [first],
-          targetLanguage: "es",
-        })
-        .where(eq(tables.skillTests.id, sitting.id)),
-      db
-        .insert(tables.attempts)
-        .values({
-          answer: { selectedIndex: 0 },
-          durationMs: 1000,
-          focusTestId: sitting.id,
-          fromLesson: false,
-          hour: 0,
-          isCorrect: true,
-          isPlacement: true,
-          itemId: first.id,
-          localDate: new Date(),
-          userId: user.id,
-        }),
-    ]);
-
-    await openLastSeconds(page, sitting);
-    const field = page.getByRole("textbox", { name: "Your answer" });
-
-    await expect(field).toBeEditable();
-
-    await page.context().setOffline(true);
-    await field.fill("Hola Ana, ven el sábado");
-    await runOutOffline(page);
+    const { page, sitting } = await writeOffline(browser);
+    await comeBackInTime(page);
 
     await expect(
       db.query.attempts.findFirst({ where: { focusTestId: sitting.id, itemId: { isNull: true } } }),
     ).resolves.toMatchObject({
       answer: { isDone: true, kind: "writing", text: "Hola Ana, ven el sábado" },
     });
+  });
+
+  test("never says the last words were saved when they came back too late", async ({ browser }) => {
+    const { page, sitting } = await writeOffline(browser);
+
+    await db
+      .update(tables.skillTests)
+      .set({ dueAt: new Date(Date.now() - MS_PER_MINUTE) })
+      .where(eq(tables.skillTests.id, sitting.id));
+
+    await page.context().setOffline(false);
+    const lost = page.getByText("Your last changes weren’t saved.");
+
+    await expect(lost).toBeVisible();
+    await expect(page.getByText("Your answers are saved.")).toBeHidden();
+
+    // Opened again, it knows no better.
+    await page.reload();
+
+    await expect(lost).toBeVisible();
+    await expect(page.getByText("Your answers are saved.")).toBeHidden();
   });
 });
