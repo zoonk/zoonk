@@ -48,7 +48,7 @@ test("a visitor taps through a lesson on the real product, to the company's butt
   const screens = await db.query.steps.findMany({
     columns: { id: true },
     orderBy: { position: "asc" },
-    where: { lessonId: first.lessons[0]?.id },
+    where: { lessonId: foundRow(first.lessons[0]).id },
   });
 
   await expect

@@ -199,7 +199,7 @@ msgstr "Panel"
 #: src/components/dashboard/lessons/page-menu.tsx
 msgctxt "NhP0F6"
 msgid "Order and topics"
-msgstr "Kolejność i tematy"
+msgstr "Kolejność i tematy"
 
 #: src/app/[host]/[lang]/dashboard/lessons/new/page.tsx
 #: src/app/[host]/[lang]/dashboard/lessons/new/your-ai/page.tsx
@@ -220,7 +220,7 @@ msgstr "Co ludzie mają dzięki temu zyskać?"
 #: src/app/[host]/[lang]/dashboard/lessons/new/your-ai/page.tsx
 msgctxt "oP3OI1"
 msgid "Make a lesson for {company}’s Zoonk page, {address}. Look at what people ask and the lessons we have, then suggest one. Once I agree, do that task in our product yourself, save a picture at each step, and give me the link to approve it."
-msgstr "Przygotuj lekcję na stronie Zoonk firmy {company} ({address}). Sprawdź, o co pytają ludzie i jakie mamy lekcje, a potem zaproponuj jedną. Gdy się zgodzę, wykonaj to zadanie w naszym produkcie, zapisuj obraz każdego kroku i podaj mi link do zatwierdzenia."
+msgstr "Przygotuj lekcję na stronie Zoonk firmy {company} ({address}). Sprawdź, o co pytają ludzie i jakie mamy lekcje, a potem zaproponuj jedną. Gdy się zgodzę, wykonaj to zadanie w naszym produkcie, zapisuj obraz każdego kroku i podaj mi link do zatwierdzenia."
 
 #. Title of the page with a request to paste into your own AI, such as Claude, so it makes a new lesson. “Ask” is asking it to do something, never asking it a question.
 #: src/app/[host]/[lang]/dashboard/lessons/new/your-ai/page.tsx
@@ -270,7 +270,7 @@ msgstr "Obrazy do lekcji"
 #: src/app/[host]/[lang]/dashboard/problems/tickets/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
 #: src/components/dashboard/lessons/people-asked.tsx
-msgctxt "KV_9Hv"
+msgctxt "askedQuestions"
 msgid "Questions"
 msgstr "Pytania"
 
@@ -2037,7 +2037,7 @@ msgstr "Użyj strony pomocy"
 #: src/components/dashboard/lessons/drafted/draft-rows.tsx
 msgctxt "ekNpDz"
 msgid "Its pictures and steps become a draft · {price}"
-msgstr "Jej obrazy i kroki staną się wersją roboczą · {price}"
+msgstr "Jej obrazy i kroki staną się wersją roboczą · {price}"
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "pU_VB2"
@@ -2047,7 +2047,7 @@ msgstr "Nie udało się, ale nic za to nie płacisz. Spróbuj ponownie."
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "LvdvBc"
 msgid "Your monthly limit is full. An owner can raise it in Billing."
-msgstr "Miesięczny limit został wykorzystany. Właściciel może go zwiększyć w sekcji Rozliczenia."
+msgstr "Miesięczny limit został wykorzystany. Właściciel może go zwiększyć w sekcji Rozliczenia."
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "6s8YL5"
@@ -2062,17 +2062,17 @@ msgstr "Na tej stronie nie ma obrazów do pokazania. Nagraj to raz."
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "wb473Q"
 msgid "None of that page’s pictures show how to do it. Film it once instead."
-msgstr "Żaden z obrazów na tej stronie nie pokazuje, jak to zrobić. Nagraj to raz."
+msgstr "Żaden z obrazów na tej stronie nie pokazuje, jak to zrobić. Nagraj to raz."
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "2PfUir"
 msgid "We couldn’t see anything being done. Film your product in use, start to finish."
-msgstr "Nie udało nam się zobaczyć, jak coś się robi. Nagraj swój produkt w użyciu od początku do końca."
+msgstr "Nie udało nam się zobaczyć, jak coś się robi. Nagraj swój produkt w użyciu od początku do końca."
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 msgctxt "COwTtB"
 msgid "This is taking a while. Your draft will be in Lessons."
-msgstr "To trochę trwa. Wersja robocza pojawi się w sekcji Lekcje."
+msgstr "To trochę trwa. Wersja robocza pojawi się w sekcji Lekcje."
 
 #: src/components/dashboard/lessons/drafted/drafting-problem.tsx
 #: src/components/dashboard/lessons/new-lesson.tsx
@@ -2121,7 +2121,7 @@ msgstr "Szukamy kolejnych kroków"
 #: src/components/dashboard/lessons/drafted/film-it.tsx
 msgctxt "h1cPcf"
 msgid "We get still pictures from it, never the video."
-msgstr "Wyodrębniamy z niego nieruchome obrazy, nigdy całe nagranie."
+msgstr "Wyodrębniamy z niego nieruchome obrazy, nigdy całe nagranie."
 
 #: src/components/dashboard/lessons/drafted/film-it.tsx
 msgctxt "FXmN3g"
@@ -2307,7 +2307,7 @@ msgstr "Ostatnie 30 dni"
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "qyeB6-"
 msgid "A problem they have, and your product solving it"
-msgstr "Problem, z którym się mierzą, i produkt, który go rozwiązuje"
+msgstr "Problem, z którym się mierzą, i produkt, który go rozwiązuje"
 
 #. One of two kinds of lesson: why a company's product is worth it.
 #: src/components/dashboard/lessons/new-lesson.tsx
@@ -2324,7 +2324,7 @@ msgstr "Jedno zadanie, krok po kroku"
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "1rslFv"
 msgid "Do something with it"
-msgstr "Zrób coś z tym produktem"
+msgstr "Zrób coś z tym produktem"
 
 #. Example of the name of a lesson that sells an invoicing product: a problem its customers know.
 #: src/components/dashboard/lessons/new-lesson.tsx
@@ -2367,7 +2367,7 @@ msgstr "Który produkt?"
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "zTZTWz"
 msgid "What will be better for them?"
-msgstr "Co się u nich poprawi?"
+msgstr "Co się u nich poprawi?"
 
 #: src/components/dashboard/lessons/new-lesson.tsx
 msgctxt "hYivb3"
@@ -2408,7 +2408,7 @@ msgstr "Pomiń oczywiste naciśnięcia. Pokaż, czego inni by się nie domyślil
 #: src/components/dashboard/lessons/pictures-step.tsx
 msgctxt "J1nOLj"
 msgid "In the order you’d tell it"
-msgstr "W takiej kolejności, w jakiej byś o tym opowiedział"
+msgstr "W takiej kolejności, w jakiej byś o tym opowiedział"
 
 #: src/components/dashboard/lessons/published-drawer.tsx
 #: src/components/dashboard/show-on-page.tsx
@@ -2715,7 +2715,7 @@ msgstr "Ten obraz ma ponad 4 MB. Wybierz mniejszy."
 #: src/components/dashboard/pictures/asked-pictures.tsx
 msgctxt "SKcwv_"
 msgid "Keep the clip to 10 seconds and 8 MB."
-msgstr "Klip może mieć maksymalnie 10 sek. i 8 MB."
+msgstr "Klip może mieć maksymalnie 10 sek. i 8 MB."
 
 #: src/components/dashboard/pictures/asked-pictures.tsx
 msgctxt "s-jBnt"
@@ -2904,7 +2904,7 @@ msgstr "W trakcie przygotowania"
 #: src/components/dashboard/settings/language-switches.tsx
 msgctxt "HmlL7u"
 msgid "{times, plural, one {# question in this language} other {# questions in this language}}"
-msgstr "{times, plural, one {# pytanie w tym języku} few {# pytania w tym języku} many {# pytań w tym języku} other {# pytania w tym języku}}"
+msgstr "{times, plural, one {# pytanie w tym języku} few {# pytania w tym języku} many {# pytań w tym języku} other {# pytania w tym języku}}"
 
 #: src/components/dashboard/settings/outside-tool-row.tsx
 msgctxt "sqZ1KN"
@@ -3514,7 +3514,7 @@ msgstr "Tydzień od {day}"
 #: src/components/dashboard/weekly-finishes.tsx
 msgctxt "KPAwuv"
 msgid "{count, plural, one {lesson finished in the last 7 days} other {lessons finished in the last 7 days}}"
-msgstr "{count, plural, one {ukończona lekcja w ciągu ostatnich 7 dni} few {ukończone lekcje w ciągu ostatnich 7 dni} many {ukończonych lekcji w ciągu ostatnich 7 dni} other {ukończonej lekcji w ciągu ostatnich 7 dni}}"
+msgstr "{count, plural, one {ukończona lekcja w ciągu ostatnich 7 dni} few {ukończone lekcje w ciągu ostatnich 7 dni} many {ukończonych lekcji w ciągu ostatnich 7 dni} other {ukończonej lekcji w ciągu ostatnich 7 dni}}"
 
 #: src/components/dashboard/weekly-finishes.tsx
 msgctxt "KaFs22"

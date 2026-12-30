@@ -270,7 +270,7 @@ msgstr "레슨 이미지"
 #: src/app/[host]/[lang]/dashboard/problems/tickets/page.tsx
 #: src/components/dashboard/dashboard-pages.ts
 #: src/components/dashboard/lessons/people-asked.tsx
-msgctxt "KV_9Hv"
+msgctxt "askedQuestions"
 msgid "Questions"
 msgstr "질문"
 

@@ -4,6 +4,7 @@ import { type BrandRefusal, getBrandActor } from "../_utils/brand-actor";
 import { findAsk } from "./_utils/draft-ask-row";
 import { failDraftAsk } from "./draft-work";
 
+// copied-on-purpose: it shares only who may drop something with `dropLessonDraft`.
 /** Gives up on a recording nobody will choose again. A draft it already became stays. */
 export async function dropDraftAsk({
   id,

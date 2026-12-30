@@ -130,7 +130,7 @@ describe(publishLessonDraft, () => {
     expect(screen?.content).not.toHaveProperty("frame");
 
     await expect(
-      db.query.mediaAssets.findFirst({ where: { id: pictureIds[0] } }),
+      db.query.mediaAssets.findFirst({ where: { id: { in: pictureIds.slice(0, 1) } } }),
     ).resolves.toBeUndefined();
 
     const shown = storedFiles().get(asset.url);

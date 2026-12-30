@@ -1098,12 +1098,12 @@ msgstr "À lire après"
 #: src/page-lesson/length-note.tsx
 msgctxt "Tk4UTJ"
 msgid "Most people stop after {count} screens. Is there one they’d know without?"
-msgstr "La plupart des gens s’arrêtent après {count} écrans. Y en a-t-il un qu’ils connaissent déjà ?"
+msgstr "La plupart des gens s’arrêtent après {count} écrans. Y en a-t-il un qu’ils connaissent déjà ?"
 
 #: src/page-lesson/lesson-end.tsx
 msgctxt "fSjW7w"
 msgid "Where does it lead?"
-msgstr "Où mène-t-elle ?"
+msgstr "Où mène-t-elle ?"
 
 #. A screen of a lesson, by its {name}, and how many times people got that far in it.
 #: src/page-lesson/lesson-strip.tsx
@@ -1239,7 +1239,7 @@ msgstr "Un rappel fait plus que doubler le nombre de paiements à temps."
 #: src/page-lesson/screen-editor.tsx
 msgctxt "vJUDf3"
 msgid "What do the bars say?"
-msgstr "Que montrent les barres ?"
+msgstr "Que montrent les barres ?"
 
 #. Example of the line over a comparison of ways to get invoices paid.
 #: src/page-lesson/screen-editor.tsx
@@ -1251,31 +1251,31 @@ msgstr "Deux façons de se faire payer"
 #: src/page-lesson/screen-editor.tsx
 msgctxt "n0NnTt"
 msgid "What are you comparing?"
-msgstr "Que compares-tu ?"
+msgstr "Que compares-tu ?"
 
 #. Example of a surprising question that opens a lesson on why an invoicing product is worth it.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "kkmGQV"
 msgid "How many invoices get paid late?"
-msgstr "Combien de factures sont payées en retard ?"
+msgstr "Combien de factures sont payées en retard ?"
 
 #. Asks for a question that opens a lesson, with an answer people don't expect.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "FCVT-u"
 msgid "What would surprise them?"
-msgstr "Qu’est-ce qui les surprendrait ?"
+msgstr "Qu’est-ce qui les surprendrait ?"
 
 #. Example of a question whose answers are two pictures of an invoice.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "ASIoq0"
 msgid "Which one gets paid sooner?"
-msgstr "Laquelle est réglée le plus tôt ?"
+msgstr "Laquelle est réglée le plus tôt ?"
 
 #. Asks for a question whose answers are two pictures, one of them right.
 #: src/page-lesson/screen-editor.tsx
 msgctxt "CLKboW"
 msgid "What do people get wrong?"
-msgstr "Qu’est-ce que les gens comprennent mal ?"
+msgstr "Qu’est-ce que les gens comprennent mal ?"
 
 #: src/page-lesson/screen-menu.tsx
 msgctxt "_v3JMp"
@@ -1384,7 +1384,7 @@ msgstr "Écran {place}"
 #: src/page-lesson/use-screen-words.ts
 msgctxt "-SoX2M"
 msgid "In two minutes you’ll have this: an invoice your client can pay."
-msgstr "En deux minutes, tu auras ça : une facture que ton client pourra payer."
+msgstr "En deux minutes, tu auras ça : une facture que ton client pourra payer."
 
 #. Asks what the first picture of a how-to lesson shows: the finished thing people will have.
 #: src/page-lesson/use-screen-words.ts
@@ -1504,12 +1504,12 @@ msgstr "Trop long à lire d’un coup d’œil. Raccourcis."
 #: src/page-lesson/use-screen-words.ts
 msgctxt "EJt_Q7"
 msgid "Take some out: a lesson has {count} screens at most."
-msgstr "Retire-en quelques-uns : une leçon peut compter au maximum {count} écrans."
+msgstr "Retire-en quelques-uns : une leçon peut compter au maximum {count} écrans."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "F0KIBM"
 msgid "Show your product more: at most three screens can go without a picture."
-msgstr "Montre davantage ton produit : au maximum trois écrans peuvent ne pas avoir d’image."
+msgstr "Montre davantage ton produit : au maximum trois écrans peuvent ne pas avoir d’image."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "iH3ueA"

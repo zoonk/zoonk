@@ -914,12 +914,12 @@ msgstr "Obrazy lub klipy"
 #: src/page-lesson/area-box.tsx
 msgctxt "A1v-71"
 msgid "Arrows move it. Shift and arrows change its size. Delete takes it off."
-msgstr "Strzałki przesuwają zaznaczenie. Shift i strzałki zmieniają jego rozmiar. Delete je usuwa."
+msgstr "Strzałki przesuwają zaznaczenie. Shift i strzałki zmieniają jego rozmiar. Delete je usuwa."
 
 #: src/page-lesson/area-box.tsx
 msgctxt "B8__ZL"
 msgid "Arrows move it. Shift and arrows change its size."
-msgstr "Strzałki przesuwają zaznaczenie. Shift i strzałki zmieniają jego rozmiar."
+msgstr "Strzałki przesuwają zaznaczenie. Shift i strzałki zmieniają jego rozmiar."
 
 #: src/page-lesson/bars-screen.tsx
 msgctxt "8WiA-A"
@@ -930,7 +930,7 @@ msgstr "Nazwa słupka {place}"
 #: src/page-lesson/bars-screen.tsx
 msgctxt "NQ13zL"
 msgid "With reminders"
-msgstr "Z przypomnieniami"
+msgstr "Z przypomnieniami"
 
 #. Example of another bar's name in a chart, before a number.
 #: src/page-lesson/bars-screen.tsx
@@ -957,7 +957,7 @@ msgstr "Dodaj słupek"
 #: src/page-lesson/bars-screen.tsx
 msgctxt "Nd2Jcu"
 msgid "Who counted, and when?"
-msgstr "Kto i kiedy policzył?"
+msgstr "Kto i kiedy policzył?"
 
 #. Example of where a company's numbers in a chart come from.
 #: src/page-lesson/bars-screen.tsx
@@ -980,7 +980,7 @@ msgstr "Koniec klipu"
 #: src/page-lesson/clip-drawer.tsx
 msgctxt "u4CfXk"
 msgid "This browser can’t cut that video. Try another one, or a screenshot."
-msgstr "Ta przeglądarka nie może przyciąć tego filmu. Spróbuj z innym albo użyj zrzutu ekranu."
+msgstr "Ta przeglądarka nie może przyciąć tego filmu. Spróbuj z innym albo użyj zrzutu ekranu."
 
 #: src/page-lesson/clip-drawer.tsx
 msgctxt "4pExlZ"
@@ -1022,7 +1022,7 @@ msgstr "Gdzie przestaje pomagać"
 #: src/page-lesson/compare-screen.tsx
 msgctxt "UMDwFm"
 msgid "Free, and you know it already"
-msgstr "Za darmo i już to znasz"
+msgstr "Za darmo i już to znasz"
 
 #. In a comparison of ways to get invoices paid, the example of another way to do it.
 #: src/page-lesson/compare-screen.tsx
@@ -1142,7 +1142,7 @@ msgstr "Wypróbuj"
 #: src/page-lesson/maker-bar.tsx
 msgctxt "q4TuIv"
 msgid "Not saved yet. We’ll keep trying, and this device has it meanwhile."
-msgstr "Jeszcze nie zapisano. Będziemy próbować dalej, a na tym urządzeniu jest już kopia."
+msgstr "Jeszcze nie zapisano. Będziemy próbować dalej, a na tym urządzeniu jest już kopia."
 
 #. [navigation-action] Goes to a list's next page.
 #: src/page-lesson/maker-bar.tsx
@@ -1163,7 +1163,7 @@ msgstr "Pomiń oczywiste naciśnięcia. Pokaż, czego inni by się nie domyślil
 #: src/page-lesson/page-lesson-editor.tsx
 msgctxt "J1nOLj"
 msgid "In the order you’d tell it"
-msgstr "W takiej kolejności, w jakiej byś o tym opowiedział"
+msgstr "W takiej kolejności, w jakiej byś o tym opowiedział"
 
 #: src/page-lesson/pick-picture.tsx
 msgctxt "ppoJwV"
@@ -1362,7 +1362,7 @@ msgstr "Usuń odpowiedź {place}"
 #: src/page-lesson/try-screen.tsx
 msgctxt "xtWa-T"
 msgid "About half. Most of them only needed a nudge."
-msgstr "Mniej więcej połowa. Większość z nich wystarczyło lekko ponaglić."
+msgstr "Mniej więcej połowa. Większość z nich wystarczyło lekko ponaglić."
 
 #: src/page-lesson/use-lesson-place.ts
 msgctxt "-EzTFR"
@@ -1408,7 +1408,7 @@ msgstr "Co mają teraz?"
 #: src/page-lesson/use-screen-words.ts
 msgctxt "iBUpCS"
 msgid "Pick who pays, then press Send."
-msgstr "Wybierz, kto płaci, a potem naciśnij „Wyślij”."
+msgstr "Wybierz, kto płaci, a potem naciśnij „Wyślij”."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "ZWeCgQ"
@@ -1419,7 +1419,7 @@ msgstr "Co tu robią?"
 #: src/page-lesson/use-screen-words.ts
 msgctxt "RiQt1G"
 msgid "Friday again, and three clients still haven’t paid."
-msgstr "Znowu piątek, a trzech klientów nadal nie zapłaciło."
+msgstr "Znowu piątek, a trzech klientów nadal nie zapłaciło."
 
 #. Asks for the first line of a lesson on why a product is worth it: the problem people have without it.
 #: src/page-lesson/use-screen-words.ts
@@ -1443,7 +1443,7 @@ msgstr "Jak teraz wygląda sytuacja?"
 #: src/page-lesson/use-screen-words.ts
 msgctxt "8HbP2r"
 msgid "Reminders go out on their own, so you never have to ask."
-msgstr "Przypomnienia wysyłają się same, więc nie musisz o nic prosić."
+msgstr "Przypomnienia wysyłają się same, więc nie musisz o nic prosić."
 
 #. Asks for a middle line of a lesson on why a product is worth it: what the product does here.
 #: src/page-lesson/use-screen-words.ts
@@ -1514,7 +1514,7 @@ msgstr "Pokaż więcej swojego produktu: najwyżej trzy ekrany mogą nie mieć i
 #: src/page-lesson/use-screen-words.ts
 msgctxt "iH3ueA"
 msgid "This kind of lesson doesn’t have one of these. Take it out."
-msgstr "W tym rodzaju lekcji nie ma takiego elementu. Usuń go."
+msgstr "W tym rodzaju lekcji nie ma takiego elementu. Usuń go."
 
 #. Marks one of two pictures as the right one.
 #: src/page-lesson/which-screen.tsx

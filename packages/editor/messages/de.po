@@ -1469,7 +1469,7 @@ msgstr "Gib eine Webadresse, E-Mail-Adresse oder Telefonnummer ein."
 #: src/page-lesson/use-screen-words.ts
 msgctxt "LVPDRZ"
 msgid "Type a number, like 35%."
-msgstr "Gib eine Zahl ein, zum Beispiel 35 %."
+msgstr "Gib eine Zahl ein, zum Beispiel 35 %."
 
 #: src/page-lesson/use-screen-words.ts
 msgctxt "ORxgk1"
