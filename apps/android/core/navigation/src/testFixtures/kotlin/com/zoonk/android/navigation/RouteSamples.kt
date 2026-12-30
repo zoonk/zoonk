@@ -10,6 +10,7 @@ val routeSamples: List<AppRoute> =
         AppRoute.Subject("biology"),
         AppRoute.Brands,
         AppRoute.Brand("halden-bikes"),
+        AppRoute.Product("halden-bikes", "rain-bike"),
         AppRoute.BrandCourse("halden-bikes", "quiet-chain"),
         AppRoute.Job("halden-bikes", "workshop-mechanic"),
         AppRoute.Ask("request-1"),
@@ -48,6 +49,9 @@ val routeSamples: List<AppRoute> =
         AppRoute.CatalogCourse("course-1"),
         AppRoute.CatalogChapter("chapter-1", courseId = "course-1"),
         AppRoute.CatalogLesson("lesson-1", chapterId = "chapter-1", courseId = "course-1"),
+        AppRoute.Person("ana_souza", PersonTab.Skills),
+        AppRoute.Person(step = PageStep.Line),
+        AppRoute.PersonProject("ana_souza", "d0000000-0000-4000-8000-000000000001"),
         AppRoute.StartGoal(),
         AppRoute.GoalSetup("goal-1"),
         AppRoute.CourseStart("course-1"),
@@ -56,6 +60,7 @@ val routeSamples: List<AppRoute> =
         AppRoute.Lesson("lesson-1"),
         AppRoute.MistakePractice(),
         AppRoute.TestOut(testOutId = "test-out-1"),
+        AppRoute.SkillTest(skillTestId = "test-1"),
         AppRoute.FocusTest(),
         AppRoute.PlacementTest(),
         AppRoute.LevelTest(),
@@ -84,6 +89,7 @@ val routeSamples: List<AppRoute> =
         AppRoute.Terms,
         AppRoute.Blog,
         AppRoute.FairUse,
+        AppRoute.PageRules,
     )
 
 /** Read from the sealed interface, so a route added without a sample fails the tests. */

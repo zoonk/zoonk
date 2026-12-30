@@ -12,9 +12,11 @@ public enum AccountAPIError: Error, Equatable, Sendable {
   case invalidAppStorePurchase
   case invalidResponse
   case network
+  case passkeyDeleted
   case rateLimited
   case reauthenticationRequired
   case unauthorized
+  case nameRefused
   case usernameTaken
   case validation
 }
@@ -33,7 +35,10 @@ public protocol AccountAPIClient {
   func signInWithEmailCode(email: String, code: String, guestToken: String?) async throws -> String
   func signInAsGuest() async throws -> String
   func signInWithGoogle(idToken: String, guestToken: String?) async throws -> String
+  func signInWithPasskey(_ responseJson: String, attemptToken: String, guestToken: String?)
+    async throws -> String
   func signOut(token: String) async throws
+  func startPasskeySignIn() async throws -> PasskeyAttempt
   func synchronizeAppleSubscription(
     token: String,
     signedTransaction: String

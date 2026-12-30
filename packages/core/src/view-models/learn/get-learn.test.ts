@@ -127,6 +127,15 @@ describe(getLearn, () => {
       "How shares work",
       "Picking dividend payers",
     ]);
+
+    await expect(getToday({ goalId: goal.id })).resolves.toMatchObject({
+      today: {
+        next: {
+          block: { title: "Owning a piece" },
+          following: { lessons: 4, title: "How shares work" },
+        },
+      },
+    });
   });
 
   it("stands before the Trickster on his turn, with the stage's lessons done", async () => {
@@ -272,6 +281,44 @@ describe(getGoalStages, () => {
       ["3-3", 4, "trickster"],
       ["4-4", 3, null],
       ["5-5", 3, "trickster"],
+    ]);
+  });
+
+  it("says a name once for neighbors that are done too, and never folds one with a lesson left", async () => {
+    freezeClock(PATH_NOW);
+
+    const { goal, items } = await pathGoalFixture({
+      chapters: [
+        { lessons: 2, title: "Bars" },
+        { lessons: 8, title: "Two means" },
+      ],
+    });
+
+    const lessonIds = items.filter(({ kind }) => kind === "lesson").map(({ id }) => id);
+
+    const known = (count: number) =>
+      settleItems({ ids: lessonIds.slice(0, count), status: "testedOut" });
+
+    const readRows = async () =>
+      (await readStages(goal.id)).stages.map((stage) => [
+        `${stage.number}-${stage.lastNumber}`,
+        stage.state,
+        stage.lessonsDone,
+      ]);
+
+    await known(7);
+
+    await expect(readRows()).resolves.toStrictEqual([
+      ["1-1", "done", 2],
+      ["2-2", "done", 4],
+      ["3-3", "current", 1],
+    ]);
+
+    await known(10);
+
+    await expect(readRows()).resolves.toStrictEqual([
+      ["1-1", "done", 2],
+      ["2-3", "done", 8],
     ]);
   });
 

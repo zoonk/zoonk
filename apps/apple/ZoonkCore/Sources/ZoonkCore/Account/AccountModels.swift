@@ -156,6 +156,10 @@ public enum EmailCodeDelivery: Equatable, Sendable {
   /// Nothing to say here: the session ended or changed meanwhile.
   case dropped
   case failed(AccountFailure)
+
+  public var failure: AccountFailure? {
+    if case .failed(let failure) = self { failure } else { nil }
+  }
 }
 
 public enum AccountSessionState: Equatable, Sendable {
@@ -187,7 +191,7 @@ public enum ProfileSave: Equatable, Sendable {
   }
 }
 
-public enum AccountFailure: Equatable, Sendable {
+public enum AccountFailure: Hashable, Sendable {
   /// Sign in with Apple needs an Apple Account on the device, which Apple's own prompt asks for.
   case appleAccountRequired
   case emailCodeDelivery
@@ -202,9 +206,18 @@ public enum AccountFailure: Equatable, Sendable {
   case lockedCode
   case invalidEmail
   case network
+  /// The device already has a passkey for this account.
+  case passkeyAlreadyAdded
+  /// A passkey wasn't added or deleted.
+  case passkeyChange
+  /// The passkey they logged in with was deleted from its account.
+  case passkeyDeleted
+  /// None of the account's passkeys confirmed a change, and nothing else can.
+  case passkeyUnconfirmed
   case rateLimited
   case signIn
   case signOut
+  case nameRefused
   case usernameTaken
   case validation
 }

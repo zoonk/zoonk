@@ -14,12 +14,17 @@ export function registerFollowUpRuns(): void {
     return findActiveMapRun(map);
   });
 
-  registerFollowUpStarter(async (userId) => {
+  registerFollowUpStarter(async (work) => {
+    if ("pageRemovalId" in work) {
+      const { startPageRemoval } = await import("../people/page-removal-workflow");
+      return startPageRemoval(work.pageRemovalId);
+    }
+
     const [{ startOnce }, { followUpsWorkflow, getFollowUpsToken }] = await Promise.all([
       import("../_shared/run-token"),
       import("./follow-ups-workflow"),
     ]);
 
-    return startOnce(followUpsWorkflow, [{ userId }], getFollowUpsToken(userId));
+    return startOnce(followUpsWorkflow, [work], getFollowUpsToken(work.userId));
   });
 }

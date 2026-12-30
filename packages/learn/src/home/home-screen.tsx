@@ -178,6 +178,7 @@ export function HomeScreen({
   hostRows,
   learn,
   news = null,
+  person,
   picked = null,
   readAt,
   rereading = false,
@@ -190,6 +191,7 @@ export function HomeScreen({
   hostRows: HomeHostRows;
   learn: GoalLearnView;
   news?: React.ReactNode;
+  person: { image: string | null; name: string } | null;
   picked?: HomePickedStage | null;
   readAt: number;
   rereading?: boolean;
@@ -209,7 +211,7 @@ export function HomeScreen({
   useRereadWhenLessonsReturn({ learn, reread: actions.reread });
 
   return (
-    <HomeContext value={{ actions, buddy, hostRows, learn, rereading }}>
+    <HomeContext value={{ actions, buddy, hostRows, learn, person, rereading }}>
       <HomePage
         banner={banner}
         list={<HomeList news={news} unfinishedGoal={unfinishedGoal} />}

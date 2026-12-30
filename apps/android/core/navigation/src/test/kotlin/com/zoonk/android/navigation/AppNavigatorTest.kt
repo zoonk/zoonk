@@ -44,6 +44,16 @@ class AppNavigatorTest {
     }
 
     @Test
+    fun aPassedTestShowsItsSkillOnThePageItWasOpenedFrom() {
+        navigator.open(AppRoute.Person())
+        navigator.open(AppRoute.SkillTest(skillTestId = "test-1"))
+        navigator.open(AppRoute.Person(tab = PersonTab.Skills))
+
+        assertEquals(listOf(AppRoute.Learn, AppRoute.Person(tab = PersonTab.Skills)), stack(AppTab.Learn))
+        assertFalse(navigator.isTaskOpen)
+    }
+
+    @Test
     fun speakingOpenedAtItsNextTaskFromACallIsTheSpeakingPageAlreadyOpen() {
         navigator.open(AppRoute.Speaking())
         navigator.open(AppRoute.Conversation("conversation-1"))

@@ -7,19 +7,15 @@ import { type ProgressCelebration } from "@zoonk/core/sessions/progress-celebrat
 import { NOTHING_REACHED } from "@zoonk/core/sessions/reached";
 import { CelebrationScope } from "@zoonk/ui/hooks/use-celebration";
 import { createOnDemand } from "@zoonk/ui/lib/on-demand";
-import { afterPageLoad } from "@zoonk/utils/after-page-load";
 import { LEFT, untilNavigation } from "@zoonk/utils/page-visit";
 import { useExtracted } from "next-intl";
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { createOnDemandTaskScreen } from "../shell/on-demand-task-screen";
-import {
-  type ChoiceQuestionAnswer,
-  type ChoiceQuestionView,
-  ChoiceQuestionsRun,
-} from "./choice-questions-run";
+import { ChoiceQuestionsRun } from "./choice-questions-run";
 import { ItemSetStimulus } from "./item-set-stimulus";
 import { useTestOutAside, useTestOutRule } from "./test-out-aside";
+import { type ChoiceQuestionAnswer, type ChoiceQuestionView } from "./test-question";
 
 /** The questions come first, so the result's code loads after the page and is in before they end. */
 const testOutResult = createOnDemand(() => import("./test-out-result"));
@@ -132,9 +128,7 @@ export function TestOutRun({
 
   const [isPending, startTransition] = useTransition();
 
-  useEffect(() => {
-    void afterPageLoad().then(() => testOutResult.load());
-  }, []);
+  testOutResult.useLoadAfterPage();
 
   const finish = () =>
     startTransition(async () => {

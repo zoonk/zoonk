@@ -26,6 +26,7 @@ export const STILL_HOME_ACTIONS: HomeActions = {
   newGoalHref: "#",
   open: () => ({ href: "#" }),
   openStage: () => null,
+  pageMission: { hrefOf: () => "#", skip: nothing },
   prepare: nothing,
   readLesson: () => Promise.resolve(null),
   readStageAhead: () => null,

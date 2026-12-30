@@ -133,10 +133,9 @@ msgid "Temporary emails don’t work. Use another."
 msgstr "Los correos temporales no funcionan. Usa otro."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
-#: src/app/auth/[locale]/login/social-login.tsx
-msgctxt "MRfZ5L"
-msgid "We couldn’t log you in. Try again."
-msgstr "No pudimos iniciar sesión. Inténtalo de nuevo."
+msgctxt "cKqq4z"
+msgid "We couldn’t send a code. Try again."
+msgstr "No pudimos enviar un código. Inténtalo de nuevo."
 
 #: src/app/auth/[locale]/login/email-login-form.tsx
 msgctxt "TBZNYA"
@@ -184,6 +183,12 @@ msgctxt "FazwRl"
 msgid "Try again"
 msgstr "Reintentar"
 
+#. A small mark on one of the login buttons: the one this person logged in with last time.
+#: src/app/auth/[locale]/login/last-used.tsx
+msgctxt "iQhFxR"
+msgid "Last used"
+msgstr "Último método usado"
+
 #: src/app/auth/[locale]/login/login-screen.tsx
 msgctxt "B04QDm"
 msgid "Logging in took too long. Try again."
@@ -199,6 +204,22 @@ msgctxt "V3Izs2"
 msgid "By continuing, you agree to our <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>."
 msgstr "Al continuar, aceptas nuestros <terms>Términos de servicio</terms> y nuestra <privacy>Política de privacidad</privacy>."
 
+#: src/app/auth/[locale]/login/passkey-login.tsx
+msgctxt "c4g19v"
+msgid "That passkey was deleted. Log in another way."
+msgstr "Se eliminó esa llave de acceso. Inicia sesión de otra forma."
+
+#: src/app/auth/[locale]/login/passkey-login.tsx
+#: src/app/auth/[locale]/login/social-login.tsx
+msgctxt "MRfZ5L"
+msgid "We couldn’t log you in. Try again."
+msgstr "No pudimos iniciar sesión. Inténtalo de nuevo."
+
+#: src/app/auth/[locale]/login/passkey-login.tsx
+msgctxt "HqSoDC"
+msgid "Log in with passkey"
+msgstr "Iniciar sesión con llave de acceso"
+
 #: src/app/auth/[locale]/login/social-login.tsx
 msgctxt "FJ6r9E"
 msgid "Continue with Google"
@@ -213,6 +234,33 @@ msgstr "Continuar con Apple"
 msgctxt "xNDAQj"
 msgid "Enter the code we sent to <address>{email}</address>."
 msgstr "Ingresa el código que enviamos a <address>{email}</address>."
+
+#: src/app/auth/[locale]/passkey/create-passkey.tsx
+msgctxt "TzDg9w"
+msgid "That didn’t work. Try again in a moment."
+msgstr "No funcionó. Inténtalo de nuevo en un momento."
+
+#: src/app/auth/[locale]/passkey/create-passkey.tsx
+msgctxt "_4tOwT"
+msgid "Skip"
+msgstr "Saltar"
+
+#: src/app/auth/[locale]/passkey/create-passkey.tsx
+msgctxt "M1PHRw"
+msgid "Create passkey"
+msgstr "Crear llave de acceso"
+
+#. A title that invites the learner, right after signing up, to set up a passkey.
+#: src/app/auth/[locale]/passkey/passkey-screen.tsx
+msgctxt "gtIoJq"
+msgid "Log in faster next time"
+msgstr "Inicia sesión más rápido la próxima vez"
+
+#. Under “Log in faster next time”, telling the learner how: with a passkey, right after signing up. A sentence that addresses them.
+#: src/app/auth/[locale]/passkey/passkey-screen.tsx
+msgctxt "2HSbwD"
+msgid "Use your face, fingerprint or screen lock."
+msgstr "Usa tu rostro, huella digital o bloqueo de pantalla."
 
 #: src/app/auth/[locale]/setup/setup-form.tsx
 msgctxt "3r-8pk"
@@ -239,6 +287,36 @@ msgstr "¿Cómo quieres que te llamemos?"
 msgctxt "CjpGzJ"
 msgid "Create your profile"
 msgstr "Crea tu perfil"
+
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "R76cpj"
+msgid "{username} is already taken"
+msgstr "{username} ya está en uso"
+
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "dJOFyo"
+msgid "3–30 characters. Letters a–z, numbers, and underscores only."
+msgstr "De 3 a 30 caracteres. Solo letras a–z, números y guiones bajos."
+
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "9N4_rz"
+msgid "{username} is available"
+msgstr "{username} está disponible"
+
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "JCIgkj"
+msgid "Username"
+msgstr "Nombre de usuario"
+
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "_uOlza"
+msgid "This username can’t be a web address"
+msgstr "Este nombre de usuario no puede ser una dirección web"
+
+#: src/app/auth/[locale]/setup/setup-username.tsx
+msgctxt "vpxZRA"
+msgid "With a subscription"
+msgstr "Con una suscripción"
 
 #: src/app/auth/[locale]/untrusted-origin/page.tsx
 msgctxt "__q7P3"

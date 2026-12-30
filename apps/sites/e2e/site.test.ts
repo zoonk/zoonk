@@ -137,7 +137,7 @@ test("refuses an expired domain's cookie and an unknown host", async ({ request,
 
   expect(await active.text()).toContain(account.userId);
 
-  await db.delete(tables.brandDomains).where(eq(tables.brandDomains.id, account.site.domainId));
+  await db.delete(tables.siteDomains).where(eq(tables.siteDomains.id, account.site.domainId));
   const removed = await read(host);
   const unknown = await read("unknown.example");
 

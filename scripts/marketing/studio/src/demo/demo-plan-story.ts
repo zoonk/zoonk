@@ -1,4 +1,3 @@
-import { type MorePlans } from "@/components/demo/demo-plans-story";
 import "server-only";
 import { getExampleGoals } from "@/lib/public/examples/example-goals";
 import { type ExampleLessons } from "@/lib/public/examples/example-set";
@@ -10,11 +9,19 @@ import { type GoalLearnView } from "@zoonk/core/view-models/learn/get-learn";
 import { learnViewSchema } from "@zoonk/core/view-models/learn/learn-contract";
 import { getAppLocale } from "@zoonk/learner-web/i18n/locale";
 import { getExtracted } from "next-intl/server";
+import { getSolutionCovers } from "./demo-plan-covers";
 
 /** A plan's next lessons, as the learner's Learn shows them: done, next, after. */
-type DemoPlan = { goal: string; lessons: ExampleLessons };
+export type DemoPlan = {
+  goal: string;
+  lessons: ExampleLessons;
+  /** What makes someone open the next one. */
+  line: string;
+  /** Each lesson's drawing, by its file in Main's `lesson-icons`. */
+  pictures: readonly [string, string, string];
+};
 
-type PlanSolution = Exclude<SolutionSlug, "exam-prep">;
+export type PlanSolution = Exclude<SolutionSlug, "exam-prep">;
 
 /** What ends the stage: its fight or a language unit's call. */
 type DemoStageEnd = "call" | "trickster";
@@ -32,12 +39,12 @@ function isLongTask(end: DemoSetEnd | undefined): end is DemoLongTask {
 /**
  * The Learn every platform's tests draw (core's `learn.json`, a learner partway through a stage),
  * with this example's lessons in it: the first done, the second next, the third after it. `end`
- * closes the stage with a unit's call, or puts a mock or an essay first, as Learn does once one is
- * due. `stageEnd` is what closes a group: a language plan's ends with a call. `mistakes` offers the
+ * puts a mock or an essay first, as Learn does once one is due, or finishes the lessons, with the
+ * unit's call next. `stageEnd` is what closes a group: a language plan's ends with a call. `mistakes` offers the
  * day's ten mistakes under the stage.
  */
 export function toLearn(
-  { goal, lessons }: DemoPlan,
+  { goal, lessons, line, pictures }: DemoPlan,
   {
     end,
     mistakes = false,
@@ -51,20 +58,20 @@ export function toLearn(
     stageEnd?: DemoStageEnd;
   } = {},
 ): GoalLearnView {
-  const base = learnViewSchema.parse(fixtures[mistakes ? "mistakes-waiting" : "mid-stage"]);
+  const kind = mistakes ? "mistakes-waiting" : "mid-stage";
+  const base = learnViewSchema.parse(fixtures[end === "call" ? "call-next" : kind]);
   const { road, stage } = base;
 
   if (!road || !stage) {
     throw new Error("The Learn fixture has no stage on a road");
   }
 
-  // An example's lessons have no pictures of their own, and the fixture's are another subject's.
   const stops = stage.stops
     .slice(0, lessons.titles.length)
     .map((stop, index) => ({
       ...stop,
-      line: null,
-      picture: null,
+      line: stop.key === base.next?.key ? line : null,
+      picture: toPicture(pictures[index]),
       summary: null,
       title: lessons.titles[index] ?? stop.title,
     }));
@@ -75,18 +82,33 @@ export function toLearn(
     title: item.id === stage.id ? lessons.title : item.title,
   }));
 
+  const findNext = (): GoalStop | null => {
+    if (isLongTask(end)) {
+      return longTaskStop(end, mockQuestions);
+    }
+
+    return end === "call"
+      ? base.next && { ...base.next, line }
+      : (stops.find(({ key }) => key === base.next?.key) ?? null);
+  };
+
   return {
     ...base,
     allowance: null,
     exam: null,
     goal: { ...base.goal, displayName: goal, title: goal },
-    next: isLongTask(end)
-      ? longTaskStop(end, mockQuestions)
-      : (stops.find(({ key }) => key === base.next?.key) ?? null),
+    missions: [],
+    next: findNext(),
     road: { ...road, stages: closers },
     stage: { ...stage, stops, title: lessons.title },
     uploadRequest: null,
   };
+}
+
+function toPicture(name: string | undefined): GoalStop["picture"] {
+  return name
+    ? { smallUrl: `/lesson-icons/${name}-96.webp`, url: `/lesson-icons/${name}-256.webp` }
+    : null;
 }
 
 /**
@@ -224,44 +246,7 @@ export async function getSolutionPlan(slug: PlanSolution): Promise<DemoPlan> {
     },
   };
 
-  return { goal: goals[slug], lessons: plans[slug] };
-}
+  const covers = await getSolutionCovers();
 
-export async function getExamPlan(kind: "essay" | "exam"): Promise<DemoPlan> {
-  const locale = await getAppLocale();
-  const { exam, writing } = getLocaleExampleSet(locale);
-  return kind === "essay" ? writing : exam;
-}
-/** The plan a file starts: its chapter, the next lessons from it, then the chapter after. */
-export async function getMaterialPlan(goal: string, title: string): Promise<MorePlans[number]> {
-  const t = await getExtracted("marketing");
-
-  return {
-    goal,
-    lessons: {
-      next: t({
-        description:
-          "A lesson's title in an example study plan built from a biology file, on a public page.",
-        message: "How cells divide",
-      }),
-      title,
-      titles: [
-        t({
-          description:
-            "A lesson's title in an example study plan built from a biology file, on a public page.",
-          message: "What a cell is made of",
-        }),
-        t({
-          description:
-            "A lesson's title in an example study plan built from a biology file, on a public page.",
-          message: "The cell membrane",
-        }),
-        t({
-          description:
-            "A lesson's title in an example study plan built from a biology file, on a public page.",
-          message: "How cells get energy",
-        }),
-      ],
-    },
-  };
+  return { goal: goals[slug], lessons: plans[slug], ...covers[slug] };
 }

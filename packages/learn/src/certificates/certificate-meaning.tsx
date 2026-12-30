@@ -8,6 +8,16 @@ function useMeaning(facts: CertificateFacts): string[] {
   const t = useExtracted();
   const nameNote = t("Names aren’t checked against an ID.");
 
+  const tested = facts.testedAt
+    ? [
+        t({
+          description:
+            "On a certificate for finishing a level's lessons, when its owner also passed the level's test.",
+          message: "And for passing its test alone, with a time limit and no hints.",
+        }),
+      ]
+    : [];
+
   if (facts.kind === "languageLevel") {
     const cefr = t(
       "Levels are aligned with the CEFR, the Common European Framework of Reference for Languages. This is not an official exam result.",
@@ -15,6 +25,7 @@ function useMeaning(facts: CertificateFacts): string[] {
 
     return [
       t("For finishing this level, studying at least half of its lessons."),
+      ...tested,
       `${cefr} ${nameNote}`,
     ];
   }
@@ -23,6 +34,7 @@ function useMeaning(facts: CertificateFacts): string[] {
     facts.courseLevel
       ? t("For finishing every lesson and quiz of this level.")
       : t("For finishing every lesson and quiz of this plan."),
+    ...tested,
     `${t("A record of completion on Zoonk, not academic credit.")} ${nameNote}`,
   ];
 }

@@ -133,7 +133,7 @@ describe("language view models", () => {
   });
 
   it.each(["lesson", "unit"] as const)(
-    "reads a rental lesson that also teaches an A1 skill through its %s at A1 on Today, and its unit as A1–A2",
+    "reads a rental lesson that also teaches an A1 skill through its %s at A1 on Learn, and its unit as A1–A2",
     async (link) => {
       const setup = await languageGoalFixture();
       const { goal, items, renting, skills, user } = setup;
@@ -483,7 +483,7 @@ describe("language view models", () => {
     ]);
   });
 
-  it("adds the plan's level to Today, and offers no exam's speaking to a goal that names none", async () => {
+  it("adds the plan's level to Learn, and offers no exam's speaking to a goal that names none", async () => {
     const setup = await languageGoalFixture();
     const { goal, user } = setup;
     mockSession(user.id);

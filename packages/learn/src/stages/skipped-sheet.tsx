@@ -14,11 +14,10 @@ import { useExtracted } from "next-intl";
 import {
   LIST_ROW_CLASS,
   ListGroup,
-  ListRowBody,
   ListRowChevronSpace,
   ListRowContent,
+  ListRowDescription,
   ListRowTitle,
-  ListRowTrailing,
   ROW_FOLD_CLASS,
 } from "../_components/list-group";
 import { ChangeSaveError } from "../_components/save-error";
@@ -74,10 +73,13 @@ function SkippedLine({ children, itemKey }: { children: React.ReactNode; itemKey
 const GROUP_TRIGGER_CLASS =
   "focus-visible:ring-ring/50 flex min-w-0 flex-1 items-center gap-3 rounded-lg text-left outline-none focus-visible:ring-[3px]";
 
-function SkippedTitle({ children }: { children: React.ReactNode }) {
+function SkippedTitle({ children, lessons = 1 }: { children: React.ReactNode; lessons?: number }) {
+  const lessonCount = useLessonCount();
+
   return (
     <ListRowContent>
       <ListRowTitle className="text-muted-foreground wrap-anywhere">{children}</ListRowTitle>
+      {lessons > 1 && <ListRowDescription>{lessonCount(lessons)}</ListRowDescription>}
     </ListRowContent>
   );
 }
@@ -93,16 +95,11 @@ function SkippedLesson({ item }: { item: SkippedRow["items"][number] }) {
 }
 
 function SkippedGroup({ row, title }: { row: SkippedRow; title: string }) {
-  const lessonCount = useLessonCount();
-
   return (
     <Collapsible>
       <SkippedLine itemKey={row.key}>
         <CollapsibleTrigger className={GROUP_TRIGGER_CLASS}>
-          <ListRowBody>
-            <SkippedTitle>{title}</SkippedTitle>
-            <ListRowTrailing>{lessonCount(row.lessons)}</ListRowTrailing>
-          </ListRowBody>
+          <SkippedTitle lessons={row.lessons}>{title}</SkippedTitle>
           <FoldChevron />
         </CollapsibleTrigger>
       </SkippedLine>
@@ -119,7 +116,6 @@ function SkippedGroup({ row, title }: { row: SkippedRow; title: string }) {
 }
 
 function SkippedItem({ row }: { row: SkippedRow }) {
-  const lessonCount = useLessonCount();
   const stageName = usePathStageName();
   const title = row.title ?? stageName(row.number ?? 0);
 
@@ -129,10 +125,7 @@ function SkippedItem({ row }: { row: SkippedRow }) {
 
   return (
     <SkippedLine itemKey={row.key}>
-      <ListRowBody>
-        <SkippedTitle>{title}</SkippedTitle>
-        {row.lessons > 1 && <ListRowTrailing>{lessonCount(row.lessons)}</ListRowTrailing>}
-      </ListRowBody>
+      <SkippedTitle lessons={row.lessons}>{title}</SkippedTitle>
       <ListRowChevronSpace />
     </SkippedLine>
   );

@@ -111,6 +111,18 @@ export async function getFeatureNames(locale?: string): Promise<Record<FeatureSl
         message: "Mock exams",
       }),
     },
+    "personal-page": {
+      line: t({
+        description:
+          "The one line under Personal page in menus and cards: what somebody's own page shows other people.",
+        message: "Your work and what you can do",
+      }),
+      name: t({
+        description:
+          "A feature's name, as people search for it: a page about one person, for others to open. A web page, not a settings profile.",
+        message: "Personal page",
+      }),
+    },
     "personal-tutor": {
       line: t({
         description:
@@ -146,7 +158,7 @@ export async function getFeatureNames(locale?: string): Promise<Record<FeatureSl
       line: t("A rival to beat along the way"),
       name: t({
         description:
-          "A page about the Trickster, a rival the learner fights at the end of each stage of a plan.",
+          "A page about the Trickster, a rival the learner fights every few stages of a plan.",
         message: "The Trickster",
       }),
     },

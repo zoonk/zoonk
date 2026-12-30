@@ -26,6 +26,7 @@ include(
     ":feature:conversation",
     ":feature:exam",
     ":feature:onboarding",
+    ":feature:people",
     ":feature:stages",
     ":feature:practice",
     ":feature:player",

@@ -39,6 +39,7 @@ const movedPageRedirects = localePrefixes.flatMap((prefix) => [
     source: `${prefix}/settings/${page}`,
   })),
   { destination: `${prefix}/buddy`, permanent: true, source: `${prefix}/buddy/earlier-questions` },
+  { destination: `${prefix}/brands`, permanent: true, source: `${prefix}/following` },
   { destination: `${prefix}/lessons`, permanent: true, source: `${prefix}/completed-lessons` },
   { destination: `${prefix}/learn`, permanent: true, source: `${prefix}/logbook` },
   { destination: `${prefix}/mistakes`, permanent: true, source: `${prefix}/pattern/:pattern` },
@@ -61,6 +62,15 @@ const copyRouteRedirects = localePrefixes.map((prefix) => ({
   source: `${prefix}/copy/b/:page*`,
 }));
 
+/** `/@name` is rewritten to one of these, which have no address of their own. */
+const personRouteRedirects = localePrefixes.flatMap((prefix) =>
+  ["people", "readers"].map((route) => ({
+    destination: `${prefix}/@:username/:page*`,
+    permanent: true,
+    source: `${prefix}/${route}/:username/:page*`,
+  })),
+);
+
 /** Link previews made before share cards moved still hold their old addresses. */
 const oldShareCardRedirects = localePrefixes.flatMap((prefix) => [
   { destination: `${prefix}/share-card`, permanent: true, source: `${prefix}/opengraph-image` },
@@ -81,11 +91,15 @@ const unsubscribePageHeaders = localePrefixes.map((prefix) => ({
 }));
 
 /**
- * Local pictures are optimized without a query string, except the example mind maps, which are
- * asked for by their content's hash so a redrawn file at the same path isn't served from the cache.
+ * Only the files in `public`: a copy of a person's share card would outlive their page. They're
+ * optimized without a query string, except the example mind maps, which are asked for by their
+ * content's hash so a redrawn file at the same path isn't served from the cache.
  */
 const localImagePatterns = [
-  { pathname: "/**", search: "" },
+  ...["catalog", "instruments", "marketing"].map((folder) => ({
+    pathname: `/${folder}/**`,
+    search: "",
+  })),
   ...Object.values(exampleMapPictures)
     .flatMap((maps): ({ url: string; version: string } | null)[] => Object.values(maps))
     .filter((picture) => picture !== null)
@@ -129,6 +143,7 @@ const nextConfig: NextConfig = {
     ...movedPageRedirects,
     ...oldShareCardRedirects,
     ...copyRouteRedirects,
+    ...personRouteRedirects,
   ],
   rewrites: async () => {
     const { beforeFiles, ...rewrites } = await learner.nextConfig.rewrites();

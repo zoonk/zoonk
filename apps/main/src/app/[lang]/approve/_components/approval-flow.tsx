@@ -1,6 +1,6 @@
 "use client";
 
-import { FirstPasskey } from "@/components/passkeys/first-passkey";
+import { PasskeySetup } from "@/components/passkeys/passkey-setup";
 import { type PasskeyAssertion } from "@zoonk/auth/passkeys/passkey-approval-contract";
 import { needsCodeForPasskey } from "@zoonk/auth/passkeys/passkey-client";
 import { sendEmailCode } from "@zoonk/core/auth/hooks/use-email-code";
@@ -147,7 +147,7 @@ export function ApprovalFlow({
   if (setup) {
     return (
       <div className="mx-auto w-full max-w-sm">
-        <FirstPasskey
+        <PasskeySetup
           needsCode={setup.needsCode}
           onAdded={() => {
             setCanSign(true);
@@ -156,6 +156,7 @@ export function ApprovalFlow({
           onCancel={() => setSetup(null)}
           person={person}
           title={StepTitle}
+          use={t("You’ll use it on zoonk.com to approve changes.")}
         />
       </div>
     );

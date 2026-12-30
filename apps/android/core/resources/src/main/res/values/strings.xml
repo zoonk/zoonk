@@ -142,4 +142,6 @@ Title of the panel that explains a checked answer in full. -->
     </plurals>
     <!-- Said once when a text field reaches its length limit, so nothing more can be typed. -->
     <string name="field_no_characters_left">No characters left</string>
+    <!-- The page that says this app may use the login page's passkeys, which password managers read. -->
+    <string name="asset_statements" translatable="false">[{\"include\": \"https://api.zoonk.com/.well-known/assetlinks.json\"}]</string>
 </resources>

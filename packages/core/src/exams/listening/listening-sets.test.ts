@@ -41,13 +41,13 @@ async function partSet({
   createdAt,
   exam,
   id,
-  mockOnly,
+  heldFor,
   voiced = true,
 }: {
   createdAt?: Date;
   exam: ListeningExam;
   id?: string;
-  mockOnly?: boolean;
+  heldFor?: "mock" | "test" | null;
   voiced?: boolean;
 }) {
   const [skill, media] = await Promise.all([skillFixture(), voiced ? mediaAssetFixture() : null]);
@@ -60,10 +60,10 @@ async function partSet({
     },
     createdAt,
     examBlueprintId: exam.blueprintId,
+    heldFor,
     id,
     language: exam.language,
     mediaAssetId: media?.id ?? null,
-    mockOnly,
   });
 
   const item = foundRow(
@@ -78,8 +78,8 @@ async function partSet({
           statement: "x",
         },
         format: "trueFalse",
+        heldFor,
         language: exam.language,
-        mockOnly,
         model: "test",
         promptVersion: "test",
         runId: randomUUID(),
@@ -182,7 +182,7 @@ describe(pickListeningSets, () => {
     const part = { ...firstPart(exam), count: 1 };
 
     const [newer, older, fresh] = await Promise.all(
-      Array.from({ length: 3 }, () => partSet({ exam, mockOnly: true })),
+      Array.from({ length: 3 }, () => partSet({ exam, heldFor: "mock" })),
     );
 
     if (!newer || !older || !fresh) {
@@ -215,8 +215,8 @@ describe(pickListeningSets, () => {
 
     const picks = await pickListeningSets({
       examBlueprintId: exam.blueprintId,
+      heldFor: "mock",
       language: exam.language,
-      mockOnly: true,
       parts: [part, part, part, part],
       reuse: true,
       scriptLanguage: exam.scriptLanguage,

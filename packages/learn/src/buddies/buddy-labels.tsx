@@ -82,25 +82,21 @@ export function BuddyGlassesHowToEarn({
     case "star":
       return t({
         description:
-          "How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages.",
-        message: "Beat your first stage",
+          "How the learner earns a pair of glasses. Their plan's lessons lead to a fight against the Trickster or, in a language, to a call; either one counts.",
+        message: "Beat the Trickster or reach a call",
       });
     case "aviator":
       return t({
         description:
-          "How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages.",
-        message: "Beat 5 stages",
+          "How the learner earns a pair of glasses. Their plan's lessons lead to fights against the Trickster or, in a language, to calls; both count toward the 5.",
+        message: "Beat the Trickster or reach a call 5 times",
       });
     case "catEye":
       return t("Study on 7 different days");
     case "retro":
       return t("Finish 50 reviews");
     case "monocle":
-      return t({
-        description:
-          "How the learner earns a pair of glasses. Beating a stage is a game's word: the plan is a path of numbered stages.",
-        message: "Beat your plan’s last stage",
-      });
+      return t("Finish your plan");
     case "diamond":
       return t("Ask {buddy} your first question", { buddy: buddyName });
     case "heart":

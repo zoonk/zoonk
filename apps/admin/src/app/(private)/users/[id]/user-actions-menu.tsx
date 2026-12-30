@@ -6,23 +6,32 @@ import { DropdownMenuItem } from "@zoonk/ui/components/dropdown-menu";
 import { Input } from "@zoonk/ui/components/input";
 import { Label } from "@zoonk/ui/components/label";
 import { Textarea } from "@zoonk/ui/components/textarea";
-import { BanIcon, ChartNoAxesColumnIcon, LogOutIcon, UserCheckIcon } from "lucide-react";
+import {
+  BanIcon,
+  CalendarXIcon,
+  ChartNoAxesColumnIcon,
+  LogOutIcon,
+  UserCheckIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { banUserAction } from "./_actions/ban-user";
+import { clearBirthYearAction } from "./_actions/clear-birth-year";
 import { revokeSessionsAction } from "./_actions/revoke-sessions";
 import { unbanUserAction } from "./_actions/unban-user";
 import { updateUserAnalyticsDisabledAction } from "./_actions/update-user-analytics-disabled";
 
-type UserDialog = "analytics" | "ban" | "signOut" | "unban";
+type UserDialog = "analytics" | "ban" | "birthYear" | "signOut" | "unban";
 
 export function UserActionsMenu({
   analyticsDisabled,
   banned,
+  hasBirthYear,
   userId,
   userName,
 }: {
   analyticsDisabled: boolean;
   banned: boolean;
+  hasBirthYear: boolean;
   userId: string;
   userName: string;
 }) {
@@ -47,6 +56,13 @@ export function UserActionsMenu({
           <ChartNoAxesColumnIcon aria-hidden="true" />
           {analyticsDisabled ? "Include in analytics" : "Exclude from analytics"}
         </DropdownMenuItem>
+
+        {hasBirthYear && (
+          <DropdownMenuItem onClick={() => setDialog("birthYear")}>
+            <CalendarXIcon aria-hidden="true" />
+            Clear the year they gave
+          </DropdownMenuItem>
+        )}
 
         {banned ? (
           <DropdownMenuItem onClick={() => setDialog("unban")}>
@@ -88,6 +104,16 @@ export function UserActionsMenu({
       >
         {userField}
         <input name="analyticsDisabled" type="hidden" value={String(!analyticsDisabled)} />
+      </AdminConfirmDialog>
+
+      <AdminConfirmDialog
+        {...dialogProps("birthYear")}
+        action={clearBirthYearAction}
+        confirmLabel="Clear"
+        description="For someone who typed the wrong birth year. They're asked again when they publish their page."
+        title={`Clear the birth year ${userName} gave?`}
+      >
+        {userField}
       </AdminConfirmDialog>
 
       <AdminConfirmDialog

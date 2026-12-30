@@ -17,7 +17,7 @@ import { getCertificatesCacheTag, getUserSubscriptionCacheTag } from "../cache/t
 import { type FollowUp } from "../follow-ups/follow-up-contract";
 import { oweFollowUps } from "../follow-ups/owe-follow-ups";
 import { unchanged, writeLearnerChange } from "../learner/_utils/write-learner-change";
-import { owePlusMocks } from "./owe-plus-mocks";
+import { owePlusEnd, owePlusStart } from "./owe-plus-change";
 import { StoreSubscriptionChangedError } from "./store-subscription-changed-error";
 import { updateSubscriptionVersion } from "./update-subscription-version";
 
@@ -201,14 +201,20 @@ async function findPlusSettlements(
   tx: TransactionClient,
   { chain, existing }: { chain: Subscription | undefined; existing: Subscription | undefined },
 ): Promise<FollowUp[]> {
+  const hadPlus = existing !== undefined && isActiveStoreSubscription(existing);
+
   if (!chain || !isActiveStoreSubscription(chain)) {
+    if (hadPlus) {
+      await owePlusEnd(tx, existing.referenceId);
+    }
+
     return [];
   }
 
-  const startsPlus = !existing || !isActiveStoreSubscription(existing);
+  const startsPlus = !hadPlus;
 
   if (startsPlus) {
-    await owePlusMocks(tx, chain.referenceId);
+    await owePlusStart(tx, chain.referenceId);
   }
 
   const { orderBy, where } = getActiveSubscriptionQuery({
@@ -328,12 +334,16 @@ export async function endStoreSubscription(subscription: Subscription) {
 
   const ended = await writeLearnerChange(
     { planInputs: true, userId: subscription.referenceId },
-    (tx) =>
-      updateSubscriptionVersion(tx, {
+    async (tx) => {
+      const saved = await updateSubscriptionVersion(tx, {
         data: getEndedData({ endedAt, signedAt: endedAt }),
         id: subscription.id,
         signedAt: subscription.providerSignedAt,
-      }),
+      });
+
+      await owePlusEnd(tx, subscription.referenceId);
+      return saved;
+    },
   );
 
   revalidateCacheTags([getUserSubscriptionCacheTag(subscription.referenceId)]);

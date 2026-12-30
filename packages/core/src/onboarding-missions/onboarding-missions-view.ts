@@ -29,7 +29,7 @@ type ViewInput = {
   userId: string;
 };
 
-/** Only for replies that play a celebration. Today and plan reveals need the whole view. */
+/** Only for replies that play a celebration. Learn and plan reveals need the whole view. */
 export function loadFinishedOnboardingMissions(
   input: ViewInput & { finished: readonly OnboardingMissionKey[] },
 ) {

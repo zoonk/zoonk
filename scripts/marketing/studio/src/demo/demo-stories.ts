@@ -1,4 +1,3 @@
-import { getMorePlans } from "@/components/demo/demo-plans-story";
 import "server-only";
 import { type DemoUnderstoodStory, getUnderstoodStory } from "@/components/demo/demo-study-story";
 import { type CertificateFacts } from "@zoonk/core/certificates/certificate-contract";
@@ -19,9 +18,10 @@ import { getDiscountLesson } from "./demo-lesson-practice";
 import { getCustomersLesson, getLightLesson, getSqlLesson } from "./demo-lesson-stories";
 import { getMindMapsStory } from "./demo-mind-maps-story";
 import { type DemoMockStory, getMockStory } from "./demo-mock";
+import { getCallPlan, getCostsPlan, getExamPlan, getMaterialPlan } from "./demo-other-plans";
 import { getPercentScreens, getReviewLesson } from "./demo-percent-story";
 import { type DemoPlanPathStory, getPlanPathStory } from "./demo-plan-path-story";
-import { getExamPlan, getMaterialPlan, getSolutionPlan, toLearn } from "./demo-plan-story";
+import { getSolutionPlan, toLearn } from "./demo-plan-story";
 import {
   type DemoLevelStory,
   type DemoReviewStory,
@@ -142,10 +142,7 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
   "mock-result": async () => ({ kind: "mock", mock: await getMockStory() }),
   "mock-review": async () => ({ kind: "mockReview", review: await getMockReviewStory() }),
   notebook: async () => ({ kind: "notebook", notebook: await getNotebookStory() }),
-  "plan-call": async () => ({
-    kind: "plan",
-    learn: toLearn(await getSolutionPlan("language-learning"), { end: "call" }),
-  }),
+  "plan-call": async () => ({ kind: "plan", learn: toLearn(await getCallPlan(), { end: "call" }) }),
   "plan-career-change": async () => ({
     kind: "plan",
     learn: toLearn(await getSolutionPlan("career-change")),
@@ -168,10 +165,10 @@ const STORIES: Readonly<Record<DemoScreen, () => Promise<DemoStory>>> = {
     learn: toLearn(await getSolutionPlan("learn-anything")),
   }),
   "plan-material": getMaterialPlanStory,
-  "plan-mistakes": async () => {
-    const [, plan] = await getMorePlans("grow-your-business");
-    return { kind: "plan", learn: toLearn(plan, { mistakes: true }) };
-  },
+  "plan-mistakes": async () => ({
+    kind: "plan",
+    learn: toLearn(await getCostsPlan(), { mistakes: true }),
+  }),
   "plan-mock": async () => {
     const [plan, mock] = await Promise.all([getExamPlan("exam"), getMockStory()]);
 

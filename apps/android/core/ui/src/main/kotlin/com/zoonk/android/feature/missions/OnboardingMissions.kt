@@ -1,7 +1,6 @@
 package com.zoonk.android.feature.missions
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,15 +8,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -33,14 +27,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.zoonk.android.R
 import com.zoonk.android.data.Visit
@@ -65,7 +57,6 @@ import com.zoonk.android.ui.components.WholeWordsText
 import com.zoonk.android.ui.components.fadingVerticalScroll
 import com.zoonk.android.ui.components.glyphScale
 import com.zoonk.android.ui.scaffold.CloseButton
-import com.zoonk.android.ui.theme.ZoonkRadius
 import com.zoonk.android.ui.theme.zoonk
 import com.zoonk.android.ui.theme.zoonkType
 import com.zoonk.api.models.OnboardingMission
@@ -422,7 +413,7 @@ private fun MissionHeader(
         Modifier
             .fillMaxWidth()
             .clickable(enabled = !busy, role = Role.Button, onClick = onToggle)
-            .alpha(if (skipped) SKIPPED_ALPHA else 1f)
+            .alpha(if (skipped) FAINT_ALPHA else 1f)
             .padding(vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -455,38 +446,6 @@ private fun MissionHeader(
 }
 
 @Composable
-private fun MissionDashes(
-    done: Int,
-    total: Int,
-) {
-    val brain = MaterialTheme.zoonk.brain
-    val track = MaterialTheme.colorScheme.surfaceContainerHighest
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        repeat(total) { index ->
-            Box(
-                Modifier
-                    .weight(1f)
-                    .height(6.dp)
-                    .clip(CircleShape)
-                    .background(if (index < done) brain else track),
-            )
-        }
-    }
-}
-
-@Composable
-private fun CheckDisc() {
-    Box(Modifier.size(24.dp * glyphScale()).clip(CircleShape).background(MaterialTheme.zoonk.brain), contentAlignment = Alignment.Center) {
-        Icon(
-            painterResource(R.drawable.ic_check),
-            contentDescription = null,
-            Modifier.size(14.dp * glyphScale()),
-            tint = MaterialTheme.colorScheme.surface,
-        )
-    }
-}
-
-@Composable
 private fun ColumnScope.MissionSteps(
     mission: OnboardingMission,
     missions: OnboardingMissions,
@@ -501,7 +460,6 @@ private fun ColumnScope.MissionSteps(
             ?.takeIf { it.mission.value == mission.key.value }
             ?.step
             ?.value
-    val doneLabel = stringResource(R.string.learn_step_done)
     mission.steps.forEach { step ->
         val key = step.key.value
         val done = step.state == OnboardingStep.State.DONE
@@ -510,54 +468,31 @@ private fun ColumnScope.MissionSteps(
         val blocked = if (done || skipped) null else blockedLine(step, mission.key.value)
         val skippable = pickingStep && !done && !skipped
         val tinted = key == next && !pickingStep
-        val shape = RoundedCornerShape(ZoonkRadius.xl)
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(vertical = 2.dp)
-                .clip(shape)
-                .then(if (tinted) Modifier.background(MaterialTheme.zoonk.brain.copy(alpha = TINT_ALPHA)) else Modifier)
-                .then(
-                    when {
-                        skippable -> {
-                            Modifier.clickable(enabled = !actions.busy, role = Role.Button) {
-                                onPicked()
-                                actions.skip(listOf(key))
-                            }
+        MissionStepRow(
+            label = onboardingStepName(key, buddyName),
+            icon = if (skippable) R.drawable.ic_skip_next else stepIcon(key),
+            isDone = done,
+            isNext = tinted,
+            isFaint = skipped || blocked != null,
+            enabled = !actions.busy,
+            onClick =
+                when {
+                    skippable -> {
+                        {
+                            onPicked()
+                            actions.skip(listOf(key))
                         }
+                    }
 
-                        target != null -> {
-                            Modifier.clickable(enabled = !actions.busy, role = Role.Button) { open(target) }
-                        }
+                    target != null -> {
+                        { open(target) }
+                    }
 
-                        else -> {
-                            Modifier
-                        }
-                    },
-                ).semantics { if (done) stateDescription = doneLabel }
-                .heightIn(min = 52.dp)
-                .padding(horizontal = 8.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                    else -> {
+                        null
+                    }
+                },
         ) {
-            Box(Modifier.width(28.dp * glyphScale()), contentAlignment = Alignment.Center) {
-                if (done) {
-                    CheckDisc()
-                } else {
-                    Icon(
-                        painterResource(if (skippable) R.drawable.ic_skip_next else stepIcon(key)),
-                        contentDescription = null,
-                        Modifier.size(22.dp * glyphScale()),
-                        tint = if (tinted) MaterialTheme.zoonk.brainText else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            Text(
-                onboardingStepName(key, buddyName),
-                Modifier.weight(1f).alpha(if (skipped || blocked != null) SKIPPED_ALPHA else 1f),
-                color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                style = if (tinted) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyLarge,
-            )
             when {
                 // A skipped mission comes back whole, from its foot; a step skipped alone comes back here.
                 skipped && mission.state != OnboardingMission.State.SKIPPED -> {
@@ -603,8 +538,6 @@ private fun ColumnScope.MissionSteps(
 }
 
 private val SHEET_MARGIN = 24.dp
-private const val SKIPPED_ALPHA = 0.5f
-private const val TINT_ALPHA = 0.1f
 
 /**
  * Main's `usePlayMissionDone`: one screen for each onboarding mission a write finished, over the screen on top. Call it

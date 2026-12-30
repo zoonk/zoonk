@@ -37,15 +37,45 @@ export async function publishEditAction(edit: Unchecked<SeenEdit>) {
   return refreshWhenNew(await publishEdits({ edits: [edit] }));
 }
 
-/** Adds, archives, hides or shows something, which replaces nobody's words. */
+/**
+ * Changes a part of the company's page: its topics, what people do with a product, or an order. The
+ * screen checks what's typed, so a refusal means a teammate took away what this person still saw.
+ */
+export async function publishPagePartAction(
+  input: Unchecked<{
+    /** One change in several edits, which goes live whole or not at all. */
+    asOne?: boolean;
+    edits: readonly SeenEdit[];
+  }>,
+) {
+  const parsed = z.object({ asOne: z.boolean().optional(), edits: z.json() }).safeParse(input);
+
+  if (!parsed.success) {
+    return { status: "invalid" } satisfies PublishAnswer;
+  }
+
+  const answer = await publishEdits({ asOne: parsed.data.asOne, edits: parsed.data.edits });
+  return refreshWhenNew(answer.status === "invalid" ? { status: "changed" } : answer);
+}
+
+/** The same for several rows someone changed on one screen, live together. */
+export async function publishEditsAction(edits: Unchecked<SeenEdit[]>) {
+  return refreshWhenNew(await publishEdits({ edits }));
+}
+
+/** Adds, archives, hides or shows something, which replaces nobody's words, once for each `requestKey`. */
 export async function publishChangeAction(
   change: Unchecked<
     | { archive: true; id: string; model: string }
     | { create: object; model: string }
     | { hide?: true; id: string; model: "AcademyCourse"; show?: true }
   >,
+  requestKey: Unchecked<string>,
 ) {
-  const result = await publishBrandChanges({ input: { fixes: [{ changes: [change] }] } });
+  const result = await publishBrandChanges({
+    input: { fixes: [{ changes: [change] }], requestKey },
+  });
+
   return refreshWhenNew(toPublishAnswer(result));
 }
 
@@ -73,7 +103,9 @@ export async function finishChangeAction(batchId: Unchecked<string>) {
     : ({ status: "invalid" } as const);
 }
 
-export async function undoChangeAction(target: Unchecked<{ batchId: string } | { fixId: string }>) {
+export async function undoChangeAction(
+  target: Unchecked<({ batchId: string } | { fixId: string }) & { requestKey: string }>,
+) {
   return refreshWhenNew(toPublishAnswer(await undoBrandChanges({ input: target })));
 }
 

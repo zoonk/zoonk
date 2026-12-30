@@ -47,13 +47,13 @@ async function hasListeningToPrepare({ goalId, userId }: ReadyAccess): Promise<b
   return Boolean(toPrepare && toPrepare.parts.length > 0);
 }
 
-export async function requestGuestLessonStep({
+export async function requestPlanLessonStep({
   lessonId,
   userId,
 }: {
   lessonId: string;
   userId: string;
-}): Promise<{ forExam: boolean } | null> {
+}): Promise<boolean> {
   "use step";
 
   const writing = await requestLiveLessonWriting({
@@ -61,7 +61,7 @@ export async function requestGuestLessonStep({
     request: () => requestLessonGenerationFor({ lessonId, userId }),
   });
 
-  return writing.status === "start" ? { forExam: writing.forExam } : null;
+  return writing.status === "start";
 }
 
 async function readAccessStep(request: SessionPreparationRequest): Promise<Access> {

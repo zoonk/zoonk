@@ -360,6 +360,15 @@ private fun rememberSearchGroups(
         } else {
             null
         }
+    val people =
+        if (reading) {
+            app.people.search[settled]
+                .collectShown()
+                .value.value
+                .orEmpty()
+        } else {
+            emptyList()
+        }
     val syllabus =
         if (reading && activeGoalId != null) {
             app.plans.syllabus[activeGoalId]
@@ -376,6 +385,7 @@ private fun rememberSearchGroups(
             summary = value,
             signedIn = session !is SessionState.SignedOut,
             catalog = catalog,
+            people = people,
             syllabus = syllabus,
             mocks = mocks,
         ),

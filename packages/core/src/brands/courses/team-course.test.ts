@@ -89,6 +89,7 @@ const NO_TEAM_WORDS: Record<string, readonly string[]> = {
     "learning_events.content_ids",
     "learning_events.place",
     "memory_facts.source_ref",
+    "skill_tests.questions",
     "sources.reuse_policy",
   ],
   "What they wrote, answered or uploaded": [
@@ -99,6 +100,7 @@ const NO_TEAM_WORDS: Record<string, readonly string[]> = {
     "memory_facts.profile_answer",
     "onboarding_drafts.clarifications",
     "onboarding_drafts.understanding",
+    "skill_tests.heard",
     "sources.structure",
   ],
 };

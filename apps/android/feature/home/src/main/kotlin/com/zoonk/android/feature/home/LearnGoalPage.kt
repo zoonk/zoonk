@@ -87,6 +87,8 @@ internal class LearnModel(
     /** The next lessons are being made ready now. */
     val preparing = (read.next as? GoalNextView.Preparing)?.writing == true && !waitEnded
 
+    val pageMission = learn.pageMission?.known()
+
     /** The free lessons left, from three left; null for a learner with no cap to plan around. */
     val allowance = learn.allowance.shownAllowance(AllowanceItem.Kind.LESSON_START)
 
@@ -144,6 +146,8 @@ fun LearnGoalPage(
     /** Something new from a brand the learner follows. */
     news: FollowedBrand? = null,
     onOpenNews: (FollowedBrand) -> Unit = {},
+    /** The page Learn offers to fill; null without an account. */
+    page: PageOffer? = null,
 ) {
     val poll =
         pollWhile(
@@ -264,6 +268,7 @@ fun LearnGoalPage(
                 pending = { viewModel.pending },
                 failed = { viewModel.failed },
                 navigate = navigator::open,
+                page = page,
                 missions =
                     OnboardingMissionActions(
                         open = openStep,
@@ -277,6 +282,7 @@ fun LearnGoalPage(
             )
 
         LearnOnboardingMissionsSheet(model, aside)
+        LearnPageMissionSheet(model, aside)
 
         // While a switch is on its way the page still shows the previous goal; a tap would open its lesson.
         PageWithSupportingPane(

@@ -1,9 +1,9 @@
 import { DashboardChildPage, PendingTitle } from "@/components/dashboard/dashboard-page";
 import { PersonFacts } from "@/components/dashboard/person-facts";
 import { PersonLearningList } from "@/components/dashboard/person-learning";
-import { RowsSkeleton } from "@/components/dashboard/rows-skeleton";
 import { readyOrMissing } from "@/lib/dashboard-answer";
 import { getBrandPerson } from "@zoonk/core/brands/people/get-brand-person";
+import { RowsSkeleton } from "@zoonk/learner-web/components/rows-skeleton";
 import { buttonVariants } from "@zoonk/ui/components/button";
 import { PersonAvatar } from "@zoonk/ui/components/person-avatar";
 import { MailIcon } from "lucide-react";

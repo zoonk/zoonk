@@ -107,10 +107,18 @@ function moveBrandPeople(context: GuestLinkContext) {
     update: sql`
       consented_at = COALESCE(brand_people.consented_at, EXCLUDED.consented_at),
       follow_agreed_at = COALESCE(brand_people.follow_agreed_at, EXCLUDED.follow_agreed_at),
-      followed_at = COALESCE(brand_people.followed_at, EXCLUDED.followed_at),
-      news_seen_at = GREATEST(brand_people.news_seen_at, EXCLUDED.news_seen_at),
       current_goal_id = COALESCE(EXCLUDED.current_goal_id, brand_people.current_goal_id),
       updated_at = now()`,
+  });
+}
+
+function moveFollows(context: GuestLinkContext) {
+  const { follows } = tables;
+
+  return moveRows(context, {
+    key: [follows.organizationId, follows.productId, follows.personId, follows.handoverId],
+    table: follows,
+    update: sql`seen_at = GREATEST(follows.seen_at, EXCLUDED.seen_at)`,
   });
 }
 
@@ -132,6 +140,7 @@ const ACCOUNT_ROW_STAYS = [
   { key: [tables.savedLessons.lessonId], table: tables.savedLessons },
   { key: [tables.learnerLanguages.language], table: tables.learnerLanguages },
   { key: [tables.mockItemUses.itemId], table: tables.mockItemUses },
+  { key: [tables.blocks.blockedId], table: tables.blocks },
 ];
 
 export async function moveKeyedRows(context: GuestLinkContext) {
@@ -148,4 +157,5 @@ export async function moveKeyedRows(context: GuestLinkContext) {
   await moveWordMeaningReviews(context);
   await movePronunciationReviews(context);
   await moveBrandPeople(context);
+  await moveFollows(context);
 }

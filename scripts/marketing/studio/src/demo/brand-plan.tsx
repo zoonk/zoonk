@@ -1,61 +1,57 @@
 "use client";
 
-import {
-  ListGroup,
-  ListRow,
-  ListRowContent,
-  ListRowIcon,
-  ListRowLeading,
-  ListRowTitle,
-} from "@zoonk/learn/_components/list-group";
-import { PageTitle } from "@zoonk/learn/_components/page";
-import { DoneMark, StatusMark } from "@zoonk/learn/_components/status-mark";
-import { cn } from "@zoonk/ui/lib/utils";
-import { FlagIcon } from "lucide-react";
+import { StageList, StageListEnd, StageListPlace } from "@zoonk/learn/stages/stage-list";
+import { type StageRow, findHere, listStagePlaces } from "@zoonk/learn/stages/stage-rows";
 import { useExtracted } from "next-intl";
-import { type ReactNode } from "react";
 import { PlanFrame } from "./brand-frame";
 
-function PlanRow({ children, state }: { children: ReactNode; state: "current" | "done" | "todo" }) {
-  return (
-    <ListRow aria-current={state === "current" ? "step" : undefined}>
-      <ListRowLeading>
-        {state === "done" ? (
-          <DoneMark className="size-4" />
-        ) : (
-          <StatusMark status={state === "current" ? "next" : "todo"} />
-        )}
-      </ListRowLeading>
-      <ListRowContent>
-        <ListRowTitle className={cn(state === "done" && "text-muted-foreground")}>
-          {children}
-        </ListRowTitle>
-      </ListRowContent>
-    </ListRow>
-  );
-}
+const LESSONS = 3;
 
+/** A person's plan for a job, as All stages draws it: its stages down one line to the job. */
 export function JobPlan() {
   const t = useExtracted("brandDemo");
 
+  const titles = [
+    t("How app subscriptions work"),
+    t("What your product does"),
+    t("Find out why a purchase failed"),
+    t("Answer an upset developer"),
+    t("Practice interview"),
+  ];
+
+  const stages = titles.map((title, index): StageRow => {
+    const number = index + 1;
+
+    return {
+      closer: null,
+      id: number,
+      lastNumber: number,
+      lessonsDone: Math.max(0, LESSONS - index * 2),
+      lessonsTotal: LESSONS,
+      number,
+      picture: null,
+      state: (["done", "current"] as const)[index] ?? "todo",
+      subject: null,
+      title,
+    };
+  });
+
   return (
     <PlanFrame>
-      <PageTitle>{t("Plan")}</PageTitle>
-      <ListGroup>
-        <PlanRow state="done">{t("How app subscriptions work")}</PlanRow>
-        <PlanRow state="current">{t("What your product does")}</PlanRow>
-        <PlanRow state="todo">{t("Find out why a purchase failed")}</PlanRow>
-        <PlanRow state="todo">{t("Answer an upset developer")}</PlanRow>
-        <PlanRow state="todo">{t("Practice interview")}</PlanRow>
-        <ListRow>
-          <ListRowIcon>
-            <FlagIcon aria-hidden="true" className="text-foreground" />
-          </ListRowIcon>
-          <ListRowContent>
-            <ListRowTitle>{t("Developer Support Engineer")}</ListRowTitle>
-          </ListRowContent>
-        </ListRow>
-      </ListGroup>
+      <StageList>
+        {listStagePlaces({ here: findHere(stages), stages }).map((place, index) => (
+          <StageListPlace
+            hrefFor={() => null}
+            isFirst={index === 0}
+            key={place.stage.id}
+            place={place}
+            showSubject={false}
+          />
+        ))}
+        <StageListEnd isReached={false}>
+          <span className="text-sm font-medium">{t("Developer Support Engineer")}</span>
+        </StageListEnd>
+      </StageList>
     </PlanFrame>
   );
 }

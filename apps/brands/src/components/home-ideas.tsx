@@ -74,7 +74,8 @@ export function ProblemIdea() {
           <Piece
             alt={t({
               description: "Describes a picture for people who can't see it.",
-              message: "The box at the end of a bike shop’s academy, with a photo attached.",
+              message:
+                "A bike shop’s academy, where someone typed their problem and added a photo.",
             })}
             at={[10, 60, 330, -4]}
             cut={440}
@@ -211,52 +212,6 @@ export function PeopleIdea() {
         </Scene>
       }
       tone="paper"
-    />
-  );
-}
-
-export function HiringIdea() {
-  const t = useExtracted();
-
-  return (
-    <IdeaField
-      headline={t.rich({
-        description:
-          "On the companies' site: people prepare for a company's job openings on its page, so they already know its product. <em> marks the part on its own line.",
-        message: "Hire people who <em>already know it.</em>",
-        values: { em },
-      })}
-      lead={t({
-        description: "Under “Hire people who already know it.”",
-        message:
-          "Each opening comes with a plan to get ready for it, so people arrive knowing your product.",
-      })}
-      scene={
-        <Scene height={860} phone={600}>
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message: "A job opening on a company’s page.",
-            })}
-            at={[20, 80, 330, -4]}
-            cut={590}
-            name="job"
-            phone={[16, 20, 215, -4]}
-          />
-          <Piece
-            alt={t({
-              description: "Describes a picture for people who can't see it.",
-              message: "The plan to get ready for it, ending in a practice interview.",
-            })}
-            at={[270, 220, 330, 4]}
-            cut={515}
-            layer={3}
-            name="jobPlan"
-            phone={[158, 150, 215, 4]}
-          />
-        </Scene>
-      }
-      tone="mint"
     />
   );
 }

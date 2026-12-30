@@ -10,11 +10,9 @@ export function UserAvatarMenu({ publicBar = false }: { publicBar?: boolean }) {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={t("User menu")}
-        className="focus-visible:border-ring focus-visible:ring-ring/50 held-pressed:ring-muted hit-area held-pressed:ring-4 relative size-7 shrink-0 rounded-full focus-visible:ring-[3px]"
-      >
+      <DropdownMenuTrigger className="focus-visible:border-ring focus-visible:ring-ring/50 held-pressed:ring-muted hit-area held-pressed:ring-4 relative size-7 shrink-0 rounded-full focus-visible:ring-[3px]">
         <LearnerAvatar />
+        <span className="sr-only">{t("User menu")}</span>
       </DropdownMenuTrigger>
 
       <UserDropdownMenu publicBar={publicBar} />

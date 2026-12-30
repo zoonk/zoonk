@@ -317,4 +317,5 @@ private fun rememberStackEntries(
 private fun AppRoute.isSamePage(other: AppRoute): Boolean =
     this == other ||
         (this is AppRoute.Speaking && other is AppRoute.Speaking) ||
+        (this is AppRoute.Person && other is AppRoute.Person && username == other.username) ||
         (this is AppRoute.Essay && other is AppRoute.Essay && blockId == other.blockId)

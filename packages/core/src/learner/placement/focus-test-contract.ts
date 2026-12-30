@@ -224,7 +224,7 @@ export const focusTestControlsInputSchema = z
   .object({
     suggestion: z
       .enum(["dismissed"])
-      .meta({ description: "Today stops suggesting the test for this goal" }),
+      .meta({ description: "Learn stops suggesting the test for this goal" }),
   })
   .strict()
   .meta({ id: "FocusTestControlsInput" });

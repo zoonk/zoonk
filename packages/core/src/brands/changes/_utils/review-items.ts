@@ -4,65 +4,30 @@ import { z } from "zod";
 import { type StoredChange } from "../../../content-fixes/contract";
 import { createdItems } from "./created-items";
 import { createdPart } from "./created-parts";
-import { FIELD_PARTS, type ReviewItem, type ReviewPart } from "./review-item";
+import { toFieldItem } from "./field-item";
+import { type ReviewItem, type ReviewPart } from "./review-item";
 import { type ReviewNames } from "./review-names";
 import { lessonScreenItems, questionItems, screenItem } from "./review-screens";
 import { archivedProducts, foundLines } from "./review-websites";
-import { changesLine, readScreen } from "./screen-lines";
 
-const PARTS: ReadonlySet<string> = new Set(FIELD_PARTS);
+const saidSchema = z
+  .object({ about: z.string().nullish(), line: z.string().nullish(), title: z.string().nullish() })
+  .nullable();
 
-function isPart(field: string): field is ReviewPart {
-  return PARTS.has(field);
-}
+/** What a page says of a product, or of something people do with it, in one language. */
+function saidItems(before: unknown, after: unknown): ReviewItem[] {
+  const [was, is] = [saidSchema.parse(before ?? null), saidSchema.parse(after ?? null)];
 
-function isPlain(value: unknown): value is string | null {
-  return value === null || typeof value === "string";
-}
+  const parts = [
+    ["title", "title"],
+    ["line", "line"],
+    ["about", "description"],
+  ] as const;
 
-function toFieldItem(field: string, before: unknown, after: unknown): ReviewItem[] {
-  const part = isPart(field) ? field : null;
-
-  if (field === "languages") {
-    const listed = z.array(z.string());
-
-    return [
-      { after: listed.parse(after), before: listed.parse(before), kind: "list", of: "languages" },
-    ];
-  }
-
-  if (isPlain(before) && isPlain(after)) {
-    return [{ after, before, kind: "field", part }];
-  }
-
-  const { drawing, hasUnseen, lines } = readScreen({ after, before });
-  const changed = lines.filter((line) => changesLine(line));
-
-  return [
-    ...changed.map((line) => ({
-      after: line.after,
-      before: line.before,
-      kind: "field" as const,
-      part,
-    })),
-    ...(drawing || hasUnseen || changed.length === 0 ? [{ kind: "unseen" as const }] : []),
-  ];
-}
-
-function lineOf(value: unknown): { line: string; productId: string }[] {
-  return (Array.isArray(value) ? value : []).flatMap((entry) =>
-    isJsonObject(entry) && typeof entry.line === "string" && typeof entry.productId === "string"
-      ? [{ line: entry.line, productId: entry.productId }]
-      : [],
-  );
-}
-
-/** Each product's line, told by its name, and the order when only that changed. */
-function productLineItems(before: unknown, after: unknown, names: ReviewNames): ReviewItem[] {
-  const [was, is] = [lineOf(before), lineOf(after)];
-  const nameOf = ({ productId }: { productId: string }) => names.titles.get(productId) ?? "";
-  const reads = (lines: typeof was) => lines.map((entry) => `${nameOf(entry)}: ${entry.line}`);
-  return [{ after: reads(is), before: reads(was), kind: "list", of: "products" }];
+  return parts.flatMap(([field, part]) => {
+    const [old, now] = [was?.[field] ?? null, is?.[field] ?? null];
+    return old === now ? [] : [{ after: now, before: old, kind: "field" as const, part }];
+  });
 }
 
 function idsOf(value: unknown): string[] {
@@ -75,7 +40,20 @@ function idsOf(value: unknown): string[] {
   });
 }
 
-const LISTS = { setChapters: "chapters", setCourses: "courses", setLessons: "lessons" } as const;
+const LISTS = {
+  setChapters: "chapters",
+  setCourses: "courses",
+  setLessons: "lessons",
+  setProducts: "products",
+  setTopics: "topics",
+  setUses: "uses",
+} as const;
+
+function isOrder(
+  change: StoredChange,
+): change is Extract<StoredChange, { op: keyof typeof LISTS }> {
+  return Object.hasOwn(LISTS, change.op);
+}
 
 function releaseItem({
   comparison: { release, whatsNew },
@@ -161,7 +139,7 @@ export function toReviewItems(change: StoredChange, names: ReviewNames): ReviewI
       : [{ change: "shown", kind: "presence" }, ...told(names.lines.get(change.id), "line")];
   }
 
-  if (change.op === "setChapters" || change.op === "setCourses" || change.op === "setLessons") {
+  if (isOrder(change)) {
     return orderItems(change, names);
   }
 
@@ -249,7 +227,10 @@ const FOUND_BY_US = {
   restorePictures: true,
   roots: true,
   row: true,
+  skills: true,
   sourceFamilyId: true,
+  state: true,
+  undoes: true,
   unit: true,
 } satisfies Record<Exclude<StoredPart<WithFields>, "answers" | "picture">, true>;
 
@@ -309,9 +290,33 @@ function fieldItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
       return [{ into: nameOf(field.after), kind: "merge", was: nameOf(field.before) }];
     }
 
-    // A group's name is kept by language, which isn't what the field says.
-    if (change.model === "AcademyShelf") {
-      return toFieldItem("shelf", field.before, field.after);
+    if (field.field === "productIds") {
+      const nameAll = (ids: unknown) => idsOf(ids).flatMap((id) => names.titles.get(id) ?? []);
+
+      return [
+        {
+          after: nameAll(field.after),
+          before: nameAll(field.before),
+          kind: "list",
+          of: "products",
+        },
+      ];
+    }
+
+    if (field.field === "topicId") {
+      const nameOf = (id: unknown) =>
+        typeof id === "string" ? (names.titles.get(id) ?? "") : null;
+
+      return toFieldItem("brandTopic", nameOf(field.before), nameOf(field.after));
+    }
+
+    // These are kept by language, which isn't what the field says.
+    if (change.model === "BrandTopic") {
+      return toFieldItem("brandTopic", field.before, field.after);
+    }
+
+    if (change.model === "ProductUse" || change.model === "ProductWord") {
+      return saidItems(field.before, field.after);
     }
 
     // A bare name under a lesson's title would read as the lesson's own.
@@ -319,9 +324,7 @@ function fieldItems(change: StoredChange, names: ReviewNames): ReviewItem[] {
       return toFieldItem("topic", field.before, field.after);
     }
 
-    return field.field === "productLines"
-      ? productLineItems(field.before, field.after, names)
-      : toFieldItem(field.field, field.before, field.after);
+    return toFieldItem(field.field, field.before, field.after);
   });
 
   return [

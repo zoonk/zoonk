@@ -16,7 +16,6 @@ import { SEED_TRANSACTION } from "../_utils/seed-transaction";
 import { buildLessonSpec } from "./lesson-spec";
 import { libraryIds } from "./library-ids";
 import { type SeedChapter, type SeedCourse, type SeedLesson } from "./types";
-import { writeLessonPictures } from "./write-lesson-pictures";
 import { writeLevelTest } from "./write-level-test";
 import { type SkillIds, skillIdOf, writeItems, writeSkills, writeVocabulary } from "./write-skills";
 
@@ -510,15 +509,16 @@ export async function writeLibraryCourse({
   company,
   course,
   organizationId,
+  pictureIds,
   db,
 }: {
   company?: SeedCompanyCourse;
   course: SeedCourse;
   organizationId: string;
+  /** From `writeLessonPictures`. */
+  pictureIds: ReadonlyMap<string, string>;
   db: TransactionClient;
 }): Promise<void> {
-  const pictureIds = await writeLessonPictures({ courses: [course], db });
-
   const lessons = course.chapters.flatMap((chapter) => chapter.lessons);
 
   [...lessons, ...(course.explanations ?? [])].forEach((lesson) =>

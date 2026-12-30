@@ -73,7 +73,7 @@ function toOpenings(lessons: readonly PathItem[]): PageOpening[] {
   );
 }
 
-/** What Today would show first on a plan nobody has touched. */
+/** What Learn would show first on a plan nobody has touched. */
 async function openPath({
   course,
   examChoices,

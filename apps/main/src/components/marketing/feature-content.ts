@@ -11,6 +11,7 @@ import { getHandsOnPracticePage } from "./pages/hands-on-practice";
 import { getMindMapsPage } from "./pages/mind-maps";
 import { getMistakeReviewPage } from "./pages/mistake-review";
 import { getMockExamsPage } from "./pages/mock-exams";
+import { getPersonalPagePage } from "./pages/personal-page";
 import { getPersonalTutorPage } from "./pages/personal-tutor";
 import { getShortLessonsPage } from "./pages/short-lessons";
 import { getSkipWhatYouKnowPage } from "./pages/skip-what-you-know";
@@ -28,6 +29,7 @@ export const FEATURE_CONTENT: Readonly<Record<FeatureSlug, () => Promise<Feature
   "mind-maps": getMindMapsPage,
   "mistake-review": getMistakeReviewPage,
   "mock-exams": getMockExamsPage,
+  "personal-page": getPersonalPagePage,
   "personal-tutor": getPersonalTutorPage,
   "short-lessons": getShortLessonsPage,
   "skip-what-you-know": getSkipWhatYouKnowPage,

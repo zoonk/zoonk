@@ -24,17 +24,22 @@ export type ListedPerson = {
 };
 
 export async function countUnnamed(organizationId: string): Promise<number> {
+  const followers = sql`
+    SELECT follow.user_id FROM follows follow LEFT JOIN products product ON product.id = follow.product_id
+    WHERE COALESCE(follow.organization_id, product.organization_id) = ${organizationId}::uuid
+      AND follow.handover_id IS NULL
+  `;
+
   const [row] = (
     await db.execute<{ people: number }>(sql`
     SELECT count(*)::int AS people FROM (
       SELECT user_id FROM goals WHERE organization_id = ${organizationId}::uuid
       UNION
-      SELECT user_id FROM brand_people
-      WHERE organization_id = ${organizationId}::uuid AND followed_at IS NOT NULL
+      ${followers}
       EXCEPT
       SELECT user_id FROM brand_people
       WHERE organization_id = ${organizationId}::uuid
-        AND (consented_at IS NOT NULL OR (follow_agreed_at IS NOT NULL AND followed_at IS NOT NULL))
+        AND (consented_at IS NOT NULL OR (follow_agreed_at IS NOT NULL AND user_id IN (${followers})))
     ) unnamed
   `)
   ).rows;

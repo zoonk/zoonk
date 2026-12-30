@@ -280,20 +280,31 @@ describe("exam answer formats in practice", () => {
   });
 
   it("asks the model about a typed word sent many times at once no more than its daily cap", async () => {
-    vi.mocked(gradeTypedAnswer).mockResolvedValue({
-      data: {
-        corrections: [],
-        feedback: "Not the past of go.",
-        isCorrect: false,
-        keyPoints: [],
-        method: "model",
-        score: 0,
-        spelling: null,
-      },
-      provenance: null,
-      systemPrompt: "",
-      usage: null,
-      userPrompt: "",
+    const lastAsked = Promise.withResolvers<null>();
+
+    // Answered at once, the first replies are saved before the last answers ask.
+    vi.mocked(gradeTypedAnswer).mockImplementation(async () => {
+      if (vi.mocked(gradeTypedAnswer).mock.calls.length === 5) {
+        lastAsked.resolve(null);
+      }
+
+      await lastAsked.promise;
+
+      return {
+        data: {
+          corrections: [],
+          feedback: "Not the past of go.",
+          isCorrect: false,
+          keyPoints: [],
+          method: "model",
+          score: 0,
+          spelling: null,
+        },
+        provenance: null,
+        systemPrompt: "",
+        usage: null,
+        userPrompt: "",
+      };
     });
 
     const { itemIds, ref } = await practiceBlock([{ content: TYPED_WORD, format: "typed" }]);

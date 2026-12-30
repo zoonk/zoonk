@@ -15,14 +15,14 @@ async function describePlan(goal: string) {
 
   return t({
     description:
-      "Describes a picture of the app for screen readers: today's lessons in a study plan.",
+      "Describes a picture of the app for screen readers: the lesson that comes next in a study plan.",
     message:
-      "Today in a plan to {goal}: how far along its stage is, then its lessons, one done, the next ready and a review among them, and what comes after.",
+      "A plan to {goal}: how far along its road they are, the next lesson with its picture, ready to start, and the lessons after it.",
     values: { goal },
   });
 }
 
-async function TodayScene({ goal }: { goal: string }) {
+async function NextLessonScene({ goal }: { goal: string }) {
   return (
     <Scene height={900} phone={646}>
       <Cast at={[-30, 40, 270, -9]} layer={1} name="zu-happy" phone={[4, 0, 150, -8]} />
@@ -121,7 +121,7 @@ export async function getStudyPlanPage(): Promise<FeaturePageContent> {
     ),
     hero: (
       <SplitHero
-        scene={<TodayScene goal={goals["exam-prep"]} />}
+        scene={<NextLessonScene goal={goals["exam-prep"]} />}
         title={t.rich({
           description: "The Study plan page's headline. <em> marks the part on its own line.",
           message: "Know what to <em>study today.</em>",
@@ -146,13 +146,13 @@ export async function getStudyPlanPage(): Promise<FeaturePageContent> {
         }),
         id: "path",
         lead: t(
-          "Your plan comes in short stages of about ten lessons, so the end of the next one is never far. Nothing is locked, and a lesson you skip waits at the end, ready to add back.",
+          "Your plan comes in short stages of a few lessons, so the end of the next one is never far. Nothing is locked, and a lesson you skip waits for you, ready to add back.",
         ),
         scene: (
           <Scene height={820} phone={540}>
             <Piece
               alt={t(
-                "A plan in numbered stages: the first done, the second open on its topics and the Trickster that ends it, the next ones ahead, and the lessons it skipped.",
+                "A plan in numbered stages down one line: the first ones done, the Trickster after a few of them, the next ones ahead, and the lessons it skipped.",
               )}
               at={[10, 110, 440, -3]}
               name="planPath"

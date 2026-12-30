@@ -1,4 +1,5 @@
 import { AuthPageFrame } from "@/components/auth-page-frame";
+import { LoginHintScript } from "@/components/login-hint-script";
 import { getAuthPageLocale } from "@/i18n/page-locale";
 import {
   HeldPressScript,
@@ -35,11 +36,12 @@ export default async function AuthLayout({ children }: LayoutProps<"/auth/[local
   const [t, appLocale] = await Promise.all([getExtracted(), getAuthPageLocale()]);
 
   return (
-    <html className={FONT_VARIABLES} lang={appLocale}>
+    <html className={FONT_VARIABLES} lang={appLocale} suppressHydrationWarning>
       <head>
         <KeepTypingScript />
         <HeldPressScript />
         <PendingLinkScript />
+        <LoginHintScript />
       </head>
       <body className="bg-background font-sans antialiased">
         <NextIntlClientProvider>

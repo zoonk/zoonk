@@ -180,6 +180,7 @@ msgstr "Ha una lezione"
 
 #: src/demo/brand-dashboard.tsx
 #: src/demo/brand-frame.tsx
+#: src/demo/brand-profile.tsx
 msgctxt "brandDemo.Tpy00S"
 msgid "People"
 msgstr "Persone"
@@ -279,6 +280,7 @@ msgid "Your bike shop"
 msgstr "Il tuo negozio di biciclette"
 
 #: src/demo/brand-frame.tsx
+#: src/demo/brand-profile.tsx
 msgctxt "brandDemo.XTQiEh"
 msgid "Your booking app"
 msgstr "La tua app per le prenotazioni"
@@ -300,11 +302,17 @@ msgid "Your robots"
 msgstr "I tuoi robot"
 
 #: src/demo/brand-frame.tsx
+msgctxt "brandDemo.odXlk8"
+msgid "Log in"
+msgstr "Accedi"
+
+#: src/demo/brand-frame.tsx
 msgctxt "brandDemo.ejEGdx"
 msgid "Home"
 msgstr "Home"
 
 #: src/demo/brand-frame.tsx
+#: src/demo/brand-profile.tsx
 msgctxt "brandDemo.R85gsW"
 msgid "Courses"
 msgstr "Corsi"
@@ -315,36 +323,19 @@ msgid "More"
 msgstr "Altro"
 
 #: src/demo/brand-frame.tsx
-msgctxt "brandDemo.zWgbGg"
-msgid "Today"
-msgstr "Oggi"
-
-#: src/demo/brand-frame.tsx
-#: src/demo/brand-plan.tsx
-msgctxt "brandDemo.fz0z4c"
-msgid "Plan"
-msgstr "Piano"
-
-#: src/demo/brand-frame.tsx
 msgctxt "brandDemo.xmcVZ0"
 msgid "Search"
 msgstr "Cerca"
 
 #: src/demo/brand-frame.tsx
+msgctxt "brandDemo.uS3qEu"
+msgid "What do you want to do?"
+msgstr "Cosa vuoi fare?"
+
+#: src/demo/brand-frame.tsx
 msgctxt "brandDemo.UTU-oM"
 msgid "Build my plan"
 msgstr "Crea il mio piano"
-
-#. The title of an example page: the visitor's own academy.
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.8Q42cN"
-msgid "Your Academy"
-msgstr "La tua accademia"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.1GvxNf"
-msgid "Brew it stronger. The ice is part of your water."
-msgstr "Preparalo più forte. Il ghiaccio conta come acqua."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.IwG5N0"
@@ -352,19 +343,9 @@ msgid "Iced coffee that isn’t watery"
 msgstr "Caffè freddo che non sa d’acqua"
 
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.JIrnwP"
-msgid "Sour means it’s under-brewed. Grind finer first."
-msgstr "Se è acido, è poco estratto. Prima macina più fine."
-
-#: src/demo/brand-pages.tsx
 msgctxt "brandDemo.F9tk2m"
 msgid "Why today’s cup tastes sour"
 msgstr "Perché il caffè di oggi è acido"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.BG2-cG"
-msgid "Keep the bag shut and out of the fridge."
-msgstr "Tieni il sacchetto chiuso e fuori dal frigo."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.pYpuL8"
@@ -377,29 +358,14 @@ msgid "Fresh coffee, and how to brew it at home."
 msgstr "Caffè fresco e come prepararlo a casa."
 
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.ettKmz"
-msgid "One tray lasts minutes. Count how many a night needs."
-msgstr "Un vassoio dura pochi minuti. Conta quanti ne servono per una notte."
-
-#: src/demo/brand-pages.tsx
 msgctxt "brandDemo.xIZJzJ"
 msgid "Keep a machine running all night"
 msgstr "Far lavorare una macchina tutta la notte"
 
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.1lFnf7"
-msgid "Move the base before you buy a longer arm."
-msgstr "Sposta la base prima di comprare un braccio più lungo."
-
-#: src/demo/brand-pages.tsx
 msgctxt "brandDemo.sJShii"
 msgid "The arm can’t reach the second box"
 msgstr "Il braccio non arriva alla seconda scatola"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.6kPtKa"
-msgid "Rubber fingers hold with less force than steel ones."
-msgstr "Le dita in gomma tengono con meno forza di quelle in acciaio."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.R_zPQe"
@@ -412,19 +378,9 @@ msgid "Robot arms for small factories, and how to put them to work."
 msgstr "Bracci robotici per piccole fabbriche e come metterli al lavoro."
 
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.HlgEAK"
-msgid "Remind them the day before, while they can still move it."
-msgstr "Ricordaglielo il giorno prima, quando possono ancora spostarlo."
-
-#: src/demo/brand-pages.tsx
 msgctxt "brandDemo.Ww0nna"
 msgid "Clients who don’t show up"
 msgstr "Clienti che non si presentano"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.XyrHly"
-msgid "Show your hours in their time, not yours."
-msgstr "Mostra i tuoi orari nel loro fuso, non nel tuo."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.e1UrqY"
@@ -432,24 +388,15 @@ msgid "Get booked by clients in other cities"
 msgstr "Farsi prenotare da clienti di altre città"
 
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.36rbMU"
-msgid "Block the break first, then open the rest of the day."
-msgstr "Prima blocca la pausa, poi apri il resto della giornata."
-
-#: src/demo/brand-pages.tsx
 msgctxt "brandDemo.AWnM4b"
 msgid "Stop working through lunch"
 msgstr "Basta lavorare in pausa pranzo"
 
 #: src/demo/brand-pages.tsx
+#: src/demo/brand-profile.tsx
 msgctxt "brandDemo.KqtelU"
 msgid "A booking page for people who work by the hour."
 msgstr "Una pagina di prenotazione per chi lavora a ore."
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.cqG62o"
-msgid "Ease off the pedals for one turn as you shift."
-msgstr "Quando cambi, alleggerisci la pedalata per un giro."
 
 #: src/demo/brand-pages.tsx
 msgctxt "brandDemo.DyfdsT"
@@ -457,34 +404,9 @@ msgid "Shift before the hill, not on it"
 msgstr "Cambia prima della salita, non durante"
 
 #: src/demo/brand-pages.tsx
-msgctxt "brandDemo.VEQN10"
-msgid "Find what’s in the tire first, or it goes flat again."
-msgstr "Trova prima cosa c’è nella gomma, o si bucherà di nuovo."
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.sw4MsJ"
-msgid "Fix a flat without a shop"
-msgstr "Ripara una foratura senza officina"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.hYmq2D"
-msgid "Clean the rim or the disc before you buy new pads."
-msgstr "Pulisci il cerchio o il disco prima di comprare pastiglie nuove."
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.W49SrD"
-msgid "Brakes that scream in the rain"
-msgstr "Freni che stridono sotto la pioggia"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.L-7uUM"
-msgid "Something else in mind?"
-msgstr "Hai in mente qualcos’altro?"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.lnZvgd"
-msgid "I want to"
-msgstr "Voglio"
+msgctxt "brandDemo.REIuQp"
+msgid "Bikes for getting around town, and how to keep them rolling."
+msgstr "Biciclette per spostarsi in città e mantenerle in funzione."
 
 #. A photo's file name.
 #: src/demo/brand-pages.tsx
@@ -558,57 +480,6 @@ msgctxt "brandDemo.ew4ad3"
 msgid "Swap it at home"
 msgstr "Sostituiscila a casa"
 
-#: src/demo/brand-pages.tsx
-#: src/demo/brand-plan.tsx
-msgctxt "brandDemo.TY987a"
-msgid "Developer Support Engineer"
-msgstr "Ingegnere di supporto per sviluppatori"
-
-#. Where a job is done.
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.ujaB7H"
-msgid "Where"
-msgstr "Dove"
-
-#. A job done from home.
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.JJBzhX"
-msgid "Remote"
-msgstr "Da remoto"
-
-#. The team a job is in.
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.wsUmh9"
-msgid "Team"
-msgstr "Team"
-
-#. A company's customer support team.
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.HqRNN8"
-msgid "Support"
-msgstr "Assistenza clienti"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.x6gKF7"
-msgid "What you’d do"
-msgstr "Cosa faresti"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.ft0TQM"
-msgid "Answer app developers"
-msgstr "Rispondere agli sviluppatori di app"
-
-#: src/demo/brand-pages.tsx
-#: src/demo/brand-plan.tsx
-msgctxt "brandDemo.HhGO2o"
-msgid "Find out why a purchase failed"
-msgstr "Scoprire perché un acquisto non è andato a buon fine"
-
-#: src/demo/brand-pages.tsx
-msgctxt "brandDemo.jhePPC"
-msgid "Turn answers into docs"
-msgstr "Trasformare le risposte in documentazione"
-
 #: src/demo/brand-plan.tsx
 msgctxt "brandDemo.QU002v"
 msgid "How app subscriptions work"
@@ -620,6 +491,12 @@ msgid "What your product does"
 msgstr "Cosa fa il tuo prodotto"
 
 #: src/demo/brand-plan.tsx
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.HhGO2o"
+msgid "Find out why a purchase failed"
+msgstr "Scoprire perché un acquisto non è andato a buon fine"
+
+#: src/demo/brand-plan.tsx
 msgctxt "brandDemo.AVa5HE"
 msgid "Answer an upset developer"
 msgstr "Rispondere a uno sviluppatore arrabbiato"
@@ -628,6 +505,116 @@ msgstr "Rispondere a uno sviluppatore arrabbiato"
 msgctxt "brandDemo.TalwEL"
 msgid "Practice interview"
 msgstr "Colloquio di prova"
+
+#: src/demo/brand-plan.tsx
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.TY987a"
+msgid "Developer Support Engineer"
+msgstr "Ingegnere di supporto per sviluppatori"
+
+#. Something a software company asks of whoever helps its developers.
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.QJ1QWJ"
+msgid "Read a failed purchase’s log"
+msgstr "Leggere il log di un acquisto non riuscito"
+
+#. Something a software company asks of whoever helps its developers.
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.3LRV9L"
+msgid "Explain refunds in plain words"
+msgstr "Spiegare i rimborsi con parole semplici"
+
+#. Something a software company asks of whoever helps its developers.
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.b5I3ST"
+msgid "Two years of helping customers"
+msgstr "Due anni di assistenza clienti"
+
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.ft0TQM"
+msgid "Answer app developers"
+msgstr "Rispondere agli sviluppatori di app"
+
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.jhePPC"
+msgid "Turn answers into docs"
+msgstr "Trasformare le risposte in documentazione"
+
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.7NFfmz"
+msgid "Products"
+msgstr "Prodotti"
+
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.9AcATF"
+msgid "Jobs"
+msgstr "Offerte di lavoro"
+
+#. A made-up web address of a company's site. Keep it as it is.
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.4CBhGW"
+msgid "yourbookingapp.com"
+msgstr "yourbookingapp.com"
+
+#. What a booking app's booking page is for, on the company's page.
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.RlVfnn"
+msgid "Clients pick a free hour without calling"
+msgstr "I clienti scelgono un orario libero senza telefonare"
+
+#. A booking app's product.
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.216jvz"
+msgid "Booking page"
+msgstr "Pagina di prenotazione"
+
+#. What a booking app's reminders are for, on the company's page.
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.bvhqf1"
+msgid "Fewer people forget they booked"
+msgstr "Meno persone dimenticano di aver prenotato"
+
+#. A booking app's product.
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.-vBFap"
+msgid "Reminders"
+msgstr "Promemoria"
+
+#. What a booking app's deposits are for, on the company's page.
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.G4-5td"
+msgid "Get paid something before the day"
+msgstr "Incassa un acconto prima dell’appuntamento"
+
+#. A booking app's product: part of the price paid in advance.
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.5M13hW"
+msgid "Deposits"
+msgstr "Acconti"
+
+#. Somebody's job at a booking app.
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.OlNhFg"
+msgid "Product designer"
+msgstr "Designer di prodotto"
+
+#. Somebody's job at a booking app.
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.Jahf7l"
+msgid "Customer support"
+msgstr "Assistenza clienti"
+
+#. Somebody's job at a booking app.
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.UsBJP-"
+msgid "Software developer"
+msgstr "Sviluppatore software"
+
+#. Somebody's job at a booking app.
+#: src/demo/brand-profile.tsx
+msgctxt "brandDemo.c8nvms"
+msgid "Sales"
+msgstr "Vendite"
 
 #. Beside Zoonk's logo, which stands for the name: together they read “Zoonk for brands”, our service for companies.
 #: src/demo/brand-share-card.tsx
@@ -1730,6 +1717,54 @@ msgctxt "marketing.33AQNC"
 msgid "Mock exam 2"
 msgstr "Simulazione d’esame 2"
 
+#. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
+#: src/demo/demo-other-plans.ts
+msgctxt "marketing.UBYf2B"
+msgid "Where most people lose points, and how to keep yours."
+msgstr ""
+
+#. The one line under a practice call in an example study plan on a public page: who the learner talks to and what they have to get done.
+#: src/demo/demo-other-plans.ts
+msgctxt "marketing.bebi3p"
+msgid "A taxi driver asks where you’re going. Tell them, and agree on a price."
+msgstr ""
+
+#. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
+#: src/demo/demo-other-plans.ts
+msgctxt "marketing.ssdCCz"
+msgid "The rent is due even when nobody comes in to eat."
+msgstr ""
+
+#. A lesson's title in an example study plan built from a biology file, on a public page.
+#: src/demo/demo-other-plans.ts
+msgctxt "marketing.bU8fmA"
+msgid "How cells divide"
+msgstr "Come si dividono le cellule"
+
+#. A lesson's title in an example study plan built from a biology file, on a public page.
+#: src/demo/demo-other-plans.ts
+msgctxt "marketing.UPxUtg"
+msgid "What a cell is made of"
+msgstr "Da cosa è fatta una cellula"
+
+#. A lesson's title in an example study plan built from a biology file, on a public page.
+#: src/demo/demo-other-plans.ts
+msgctxt "marketing.J4xVh3"
+msgid "The cell membrane"
+msgstr "La membrana cellulare"
+
+#. A lesson's title in an example study plan built from a biology file, on a public page.
+#: src/demo/demo-other-plans.ts
+msgctxt "marketing.FgDa4v"
+msgid "How cells get energy"
+msgstr "Come le cellule ricavano energia"
+
+#. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
+#: src/demo/demo-other-plans.ts
+msgctxt "marketing.LFEDcD"
+msgid "It keeps the cell together, and still lets the right things in."
+msgstr ""
+
 #. A short lesson's explanation on a public page, next to a bar chart of sales by month. Keep the numbers.
 #: src/demo/demo-percent-story.ts
 msgctxt "marketing.UdeahS"
@@ -1827,6 +1862,36 @@ msgctxt "marketing.exampleReviewTitle"
 msgid "Review"
 msgstr "Ripasso"
 
+#. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
+#: src/demo/demo-plan-covers.ts
+msgctxt "marketing.zbAPGr"
+msgid "A customer never ordered. Should they still be on your list?"
+msgstr ""
+
+#. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
+#: src/demo/demo-plan-covers.ts
+msgctxt "marketing.amV_fv"
+msgid "They’re already asking someone. Find out where."
+msgstr ""
+
+#. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
+#: src/demo/demo-plan-covers.ts
+msgctxt "marketing.tpFy68"
+msgid "The machine only takes coins. Ask at the counter."
+msgstr ""
+
+#. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
+#: src/demo/demo-plan-covers.ts
+msgctxt "marketing.887yDg"
+msgid "Why does a dim blue light do what a bright red one can’t?"
+msgstr ""
+
+#. The one line under a lesson's title in an example study plan on a public page: a concrete scene or problem from the lesson, that makes someone want to open it.
+#: src/demo/demo-plan-covers.ts
+msgctxt "marketing.oBlhoV"
+msgid "Three equations look like a mess. Clear them one row at a time."
+msgstr ""
+
 #. A lesson's title in an example study plan on a public page.
 #: src/demo/demo-plan-story.ts
 msgctxt "marketing.IM75eU"
@@ -1917,30 +1982,6 @@ msgstr "Riduzione per righe"
 msgctxt "marketing.9jhpp5"
 msgid "When there’s no solution"
 msgstr "Quando non c’è soluzione"
-
-#. A lesson's title in an example study plan built from a biology file, on a public page.
-#: src/demo/demo-plan-story.ts
-msgctxt "marketing.bU8fmA"
-msgid "How cells divide"
-msgstr "Come si dividono le cellule"
-
-#. A lesson's title in an example study plan built from a biology file, on a public page.
-#: src/demo/demo-plan-story.ts
-msgctxt "marketing.UPxUtg"
-msgid "What a cell is made of"
-msgstr "Da cosa è fatta una cellula"
-
-#. A lesson's title in an example study plan built from a biology file, on a public page.
-#: src/demo/demo-plan-story.ts
-msgctxt "marketing.J4xVh3"
-msgid "The cell membrane"
-msgstr "La membrana cellulare"
-
-#. A lesson's title in an example study plan built from a biology file, on a public page.
-#: src/demo/demo-plan-story.ts
-msgctxt "marketing.FgDa4v"
-msgid "How cells get energy"
-msgstr "Come le cellule ricavano energia"
 
 #. Why an answer is right, in an example practice exam's review on a public page.
 #: src/demo/demo-practice-story.ts
@@ -2304,3 +2345,178 @@ msgstr "Chiaro e corretto. Con una persona che non conosci, una forma verbale pi
 msgctxt "marketing.vZa8Q4"
 msgid "Soften the request"
 msgstr "Rendi la richiesta più gentile"
+
+#. Something a grocery company asks a data analyst to be able to do.
+#: src/demo/person-demo.tsx
+msgctxt "personDemo.LNgvhK"
+msgid "Get answers from a database"
+msgstr "Ottenere risposte da un database"
+
+#. Something a grocery company asks a data analyst to be able to do.
+#: src/demo/person-demo.tsx
+msgctxt "personDemo.aYaKE7"
+msgid "Draw a chart anyone can read"
+msgstr "Creare un grafico leggibile da tutti"
+
+#. Something a grocery company asks a data analyst to be able to do.
+#: src/demo/person-demo.tsx
+msgctxt "personDemo.Wdh3lh"
+msgid "Compare stores fairly"
+msgstr "Confrontare equamente i punti vendita"
+
+#. Something a grocery company asks a data analyst to be able to do.
+#: src/demo/person-demo.tsx
+msgctxt "personDemo.E4uk1Z"
+msgid "Predict next week’s sales"
+msgstr "Prevedere le vendite della prossima settimana"
+
+#. What somebody would do in a data analyst's job at a grocery company.
+#: src/demo/person-demo.tsx
+msgctxt "personDemo.rrTRAK"
+msgid "Find out why a product stops selling"
+msgstr "Scoprire perché un prodotto non si vende più"
+
+#. A job somebody has.
+#: src/demo/person-demo.tsx
+#: src/demo/person-story.ts
+msgctxt "personDemo.EV-GCl"
+msgid "Data analyst"
+msgstr "Analista dei dati"
+
+#. Under “Which shelves go empty first”, somebody's own work on their page.
+#: src/demo/person-story.ts
+msgctxt "personDemo.Naf3SM"
+msgid "One shop, drawn from what it sold"
+msgstr "Un negozio raccontato da ciò che vendeva"
+
+#. Something an invented data analyst at a grocery store made, on their page.
+#: src/demo/person-story.ts
+msgctxt "personDemo._VgKbZ"
+msgid "Which shelves go empty first"
+msgstr "Quali scaffali si svuotano per primi"
+
+#. Under “Ice cream and warm weeks”, somebody's own work on their page.
+#: src/demo/person-story.ts
+msgctxt "personDemo.r1UxdJ"
+msgid "A year of sales beside the weather"
+msgstr "Un anno di vendite a confronto con il meteo"
+
+#. Something an invented data analyst at a grocery store made, on their page: a chart of how the weather changes ice cream sales.
+#: src/demo/person-story.ts
+msgctxt "personDemo.d0I1mO"
+msgid "Ice cream and warm weeks"
+msgstr "Gelati e settimane calde"
+
+#. Under “A faster stock count”, somebody's own work on their page.
+#: src/demo/person-story.ts
+msgctxt "personDemo.iqrmw6"
+msgid "A sheet that took the clipboard’s place"
+msgstr "Un foglio che ha sostituito la clipboard"
+
+#. Something an invented data analyst at a grocery store made, on their page.
+#: src/demo/person-story.ts
+msgctxt "personDemo.7_wHZV"
+msgid "A faster stock count"
+msgstr "Un inventario più rapido"
+
+#. Something somebody can do, on their page.
+#: src/demo/person-story.ts
+msgctxt "personDemo.H3eDAS"
+msgid "Statistics"
+msgstr "Statistica"
+
+#. Something somebody can do, on their page: drawing charts from numbers.
+#: src/demo/person-story.ts
+msgctxt "personDemo.yoPqZM"
+msgid "Charts people can read"
+msgstr "Grafici chiari per tutti"
+
+#. Something somebody can do, on their page: counting what a store has.
+#: src/demo/person-story.ts
+msgctxt "personDemo.Jgn6rg"
+msgid "Stock counts"
+msgstr "Conteggio delle scorte"
+
+#. What somebody likes to read.
+#: src/demo/person-story.ts
+msgctxt "personDemo.kN3vYe"
+msgid "Detective novels"
+msgstr "Romanzi gialli"
+
+#. What somebody likes to listen to.
+#: src/demo/person-story.ts
+msgctxt "personDemo.bTTRfm"
+msgid "Old jazz records"
+msgstr "Dischi jazz d’epoca"
+
+#. What somebody likes to play.
+#: src/demo/person-story.ts
+msgctxt "personDemo.FdF0hA"
+msgid "Chess in the park"
+msgstr "Scacchi al parco"
+
+#. What somebody likes to do.
+#: src/demo/person-story.ts
+msgctxt "personDemo.c0Ix2q"
+msgid "Baking bread on Sundays"
+msgstr "Preparare il pane la domenica"
+
+#. The example person's username in the address of their page, made from the name you gave “Sam Rivera”: lowercase letters without accents, no spaces.
+#: src/demo/person-story.ts
+msgctxt "personDemo.U7xOHh"
+msgid "samrivera"
+msgstr "lucarossi"
+
+#. What an invented data analyst at a grocery store says of their job.
+#: src/demo/person-story.ts
+msgctxt "personDemo.1H7p3m"
+msgid "Finds out what sells where, and why."
+msgstr "Scopre cosa vende, dove e perché."
+
+#. What somebody who ran a grocery store's evening shift says of that job.
+#: src/demo/person-story.ts
+msgctxt "personDemo.lRO6Q6"
+msgid "Ran the evening team and the stock count."
+msgstr "Gestiva il turno serale e il conteggio delle scorte."
+
+#. A job somebody had in a store.
+#: src/demo/person-story.ts
+msgctxt "personDemo.7L2Yqg"
+msgid "Shift manager"
+msgstr "Responsabile del turno"
+
+#. What somebody studied: running a store.
+#: src/demo/person-story.ts
+msgctxt "personDemo.VR80zy"
+msgid "Retail management"
+msgstr "Gestione di un punto vendita"
+
+#. What an invented data analyst at a grocery store says about themselves.
+#: src/demo/person-story.ts
+msgctxt "personDemo.V677D3"
+msgid "I work out why shelves go empty."
+msgstr "Capisco perché gli scaffali si svuotano."
+
+#. What a test of SQL covered.
+#: src/demo/person-story.ts
+msgctxt "personDemo.y33eHl"
+msgid "Joining tables"
+msgstr "Unire tabelle"
+
+#. What a test of SQL covered.
+#: src/demo/person-story.ts
+msgctxt "personDemo.U4C774"
+msgid "Grouping and totals"
+msgstr "Raggruppamenti e totali"
+
+#. What a test of SQL covered.
+#: src/demo/person-story.ts
+msgctxt "personDemo.zkKLfp"
+msgid "Queries inside queries"
+msgstr "Query annidate"
+
+#. What a test of SQL covered.
+#: src/demo/person-story.ts
+msgctxt "personDemo.b8TEqr"
+msgid "Dates and gaps"
+msgstr "Date e intervalli"

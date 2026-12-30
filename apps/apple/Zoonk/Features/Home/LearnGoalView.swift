@@ -429,6 +429,10 @@ struct LearnGoalView: View {
           close(then: .subscribe)
         }
       }
+    case .page:
+      if let mission = view.pageMission {
+        PageMissionSheet(mission: mission) { step in close(then: .open(.ownPage(step: step))) }
+      }
     case .missions:
       if let missions = view.onboardingMissions, !missions.areOver {
         OnboardingMissionsSheet(
@@ -473,6 +477,7 @@ struct LearnGoalView: View {
       return notice == .focusTest && focusTestDismissal.outcome != true && focusTestOffer != nil
     case .limit:
       return view.allowance?.shown(.lessonStart) != nil
+    case .page: return view.pageMission != nil
     case .missions:
       if let missions = view.onboardingMissions, !missions.areOver { return true }
       return !view.dailyMissionsTomorrow && !view.missions.isEmpty

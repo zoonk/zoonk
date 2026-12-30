@@ -630,7 +630,7 @@ export const sourceUploads = pgTable(
 export type SourceUpload = typeof sourceUploads.$inferSelect;
 
 /**
- * Stored once per change, not per learner: Today reads the notices of the learner's goal. `fields`
+ * Stored once per change, not per learner: Learn reads the notices of the learner's goal. `fields`
  * lists the blueprint paths that changed.
  */
 export const sourceChangeNotices = pgTable(

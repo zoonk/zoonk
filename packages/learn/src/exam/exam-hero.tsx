@@ -4,9 +4,9 @@ import { FINAL_STRETCH_DAYS } from "@zoonk/core/exams/final-stretch/final-stretc
 import { type ExamDay } from "@zoonk/core/exams/view/exam-view-contract";
 import { DateLeaf } from "@zoonk/ui/components/date-leaf";
 import { DetailFacts, DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { useExtracted } from "next-intl";
 import { DetailsDrawer } from "../_components/details-drawer";
-import { FactSegments } from "../_components/task-meta";
 import { useFormatIsoDate, useIsoToday } from "../_utils/iso-date";
 import { toLabelCase } from "../_utils/label-case";
 import { useAppLocale } from "../_utils/locale";

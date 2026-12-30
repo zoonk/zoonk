@@ -289,7 +289,7 @@ describe("the day's Review", () => {
     });
   });
 
-  it("waits behind the day's lesson with its questions on Today, and the summary counts the same missions", async () => {
+  it("waits behind the day's lesson with its questions on Learn, and the summary counts the same missions", async () => {
     freezeClock(PATH_NOW);
     const fixture = await reviewFixture();
     const { goal, lessons, user } = fixture;

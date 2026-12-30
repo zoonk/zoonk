@@ -256,7 +256,7 @@ function openMission(key: "courses" | "studyTools", total: number) {
 }
 
 describe(getOnboardingMissionBeats, () => {
-  it("names the mission Today goes on to, the current goal's first, not the list's first open", () => {
+  it("names the mission Learn goes on to, the current goal's first, not the list's first open", () => {
     const beats = getOnboardingMissionBeats({
       finished: ["firstSteps"],
       missions: [

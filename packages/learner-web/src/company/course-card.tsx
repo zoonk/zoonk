@@ -1,9 +1,12 @@
 import { type BrandCourse } from "@zoonk/core/brands/directory/contract";
 import { type CSSPropertiesWithVariables } from "@zoonk/ui/lib/css-variables";
 import { cn } from "@zoonk/ui/lib/utils";
+import {
+  COURSE_CARD_CLASS,
+  COURSE_PICTURE_CLASS,
+} from "@zoonk/ui/patterns/company-page/company-page";
+import { useExtracted } from "next-intl";
 import { type AppRoute, Link } from "../i18n/navigation";
-
-type CardCourse = Pick<BrandCourse, "imageUrl" | "line" | "title">;
 
 /**
  * Its box is there before the picture is, lit like one on the company's own color, so a card looks
@@ -19,8 +22,8 @@ export function CoursePicture({
   color: string | null;
   imageUrl: string | null;
   /**
-   * The page's one large picture, which comes first. React asks for every other picture as soon as
-   * a link to its page is prefetched, unless it's low priority, so one course would load them all.
+   * The page's first picture. React asks for every other picture as soon as a link to its page is
+   * prefetched, unless it's low priority, so one page would load them all.
    */
   isMain?: boolean;
 }) {
@@ -51,78 +54,69 @@ export function CoursePicture({
   );
 }
 
-const LINK_CLASS =
+export const PROFILE_CARD_LINK_CLASS =
   "group focus-visible:ring-ring/50 press ring-offset-background flex rounded-xl ring-offset-4 outline-none [--press-scale:0.99] focus-visible:ring-[3px]";
 
-export const COURSE_TITLE_CLASS =
-  "leading-snug font-semibold tracking-tight wrap-anywhere decoration-1 underline-offset-4 group-hover:underline";
+export const PROFILE_CARD_TITLE_CLASS =
+  "text-reading leading-snug font-semibold tracking-tight wrap-anywhere decoration-1 underline-offset-4 group-hover:underline";
 
-/** A course's address, below where the app keeps a company's courses. */
-export function toCourseHref({
+/** `home` is where the app keeps the company's pages: `/b/acme`, or nothing on its own site. */
+export function getCourseHref({
   course,
-  coursesPath,
+  home,
 }: {
-  course: Pick<BrandCourse, "slug">;
-  coursesPath: string;
+  course: Pick<BrandCourse, "byZoonk" | "slug">;
+  home: string;
 }): string {
-  return `${coursesPath}/${course.slug}`;
+  return `${home}/${course.byZoonk ? "c" : "courses"}/${course.slug}`;
 }
 
-const CARD_CLASS = {
-  lead: "h-full flex-col gap-4 lg:flex-col-reverse lg:gap-5",
-  row: "items-center gap-4 lg:gap-6",
-  small: "items-center gap-4 lg:flex-col lg:items-stretch lg:gap-3",
-};
-
-const PICTURE_CLASS = {
-  lead: "aspect-3/2 w-full lg:grow",
-  row: "size-24 lg:aspect-3/2 lg:h-auto lg:w-56",
-  small: "size-24 lg:aspect-3/2 lg:h-auto lg:w-full",
-};
-
-/**
- * A course on a company's page, wherever it's drawn. `lead` is a group's one large thing,
- * its words over its picture on a computer, where they'd fall below the first screen. The small
- * one has its picture beside the words on a phone and over them on a computer, and `row` keeps it
- * beside them on both, for a group too short to fill a line of cards.
- */
+/** A course wherever a company or a product lists it: beside its picture on a phone, under it on a computer. */
 export function CourseCard<const Href extends string>({
   color,
   course,
-  eyebrow,
+  group,
   href,
-  size = "small",
+  isMain = false,
+  step,
 }: {
   color: string | null;
-  course: CardCourse;
-  /** What the course is about, where its group doesn't say. */
-  eyebrow?: string;
+  course: Pick<BrandCourse, "imageUrl" | "lessonCount" | "title">;
+  /** Its topic or its product, where the list around it doesn't say. */
+  group?: string;
   href: AppRoute<Href>;
-  size?: keyof typeof CARD_CLASS;
+  isMain?: boolean;
+  /** Its place among courses taken in order. */
+  step?: number;
 }) {
-  const lead = size === "lead";
+  const t = useExtracted();
+
+  const facts = [
+    group,
+    course.lessonCount !== null &&
+      t("{count, plural, one {# lesson} other {# lessons}}", { count: course.lessonCount }),
+  ].filter(Boolean);
 
   return (
-    <Link className={cn(LINK_CLASS, CARD_CLASS[size])} href={href}>
+    <Link className={cn(PROFILE_CARD_LINK_CLASS, COURSE_CARD_CLASS)} href={href}>
       <CoursePicture
-        className={PICTURE_CLASS[size]}
+        className={COURSE_PICTURE_CLASS}
         color={color}
         imageUrl={course.imageUrl}
-        isMain={lead}
+        isMain={isMain}
       />
-      <span className={cn("flex min-w-0 flex-col", lead ? "gap-1.5" : "gap-1")}>
-        {eyebrow && <span className="text-muted-foreground text-sm font-medium">{eyebrow}</span>}
-        <span
-          className={cn(
-            COURSE_TITLE_CLASS,
-            lead ? "text-2xl text-balance lg:text-3xl" : "text-base lg:text-lg",
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className={cn(PROFILE_CARD_TITLE_CLASS, "text-pretty")}>
+          {step !== undefined && (
+            <span className="text-muted-foreground me-2 inline-block font-mono text-sm font-normal tabular-nums">
+              {step}
+            </span>
           )}
-        >
           {course.title}
         </span>
-        <span className={cn("text-muted-foreground text-sm", lead && "text-base lg:text-lg")}>
-          {course.line}
-        </span>
+        {facts.length > 0 && (
+          <span className="text-muted-foreground text-compact">{facts.join(" · ")}</span>
+        )}
       </span>
     </Link>
   );

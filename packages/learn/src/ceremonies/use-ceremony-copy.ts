@@ -30,8 +30,8 @@ function useGlassesCopy(glasses: BuddyGlasses | null): CeremonyCopy {
       return {
         detail: t({
           description:
-            "What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.",
-          message: "For beating your first stage.",
+            "What earned the learner's new glasses. Their plan's lessons lead to a fight against the Trickster or, in a language, to a call; either one counts.",
+          message: "For beating the Trickster or reaching a call.",
         }),
         title: t("Star glasses!"),
       };
@@ -39,8 +39,8 @@ function useGlassesCopy(glasses: BuddyGlasses | null): CeremonyCopy {
       return {
         detail: t({
           description:
-            "What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.",
-          message: "For beating 5 stages.",
+            "What earned the learner's new glasses. Their plan's lessons lead to fights against the Trickster or, in a language, to calls; both count toward the 5.",
+          message: "For beating the Trickster or reaching a call 5 times.",
         }),
         title: t("Aviator glasses!"),
       };
@@ -49,14 +49,7 @@ function useGlassesCopy(glasses: BuddyGlasses | null): CeremonyCopy {
     case "retro":
       return { detail: t("For finishing 50 reviews."), title: t("Retro glasses!") };
     case "monocle":
-      return {
-        detail: t({
-          description:
-            "What earned the learner's new glasses. Beating a stage is a game's word: the plan is a path of numbered stages.",
-          message: "For beating your plan’s last stage.",
-        }),
-        title: t("A monocle!"),
-      };
+      return { detail: t("For finishing your plan."), title: t("A monocle!") };
     case "diamond":
       return { detail: t("For asking your first question."), title: t("Diamond glasses!") };
     case "heart":

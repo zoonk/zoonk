@@ -1,0 +1,16 @@
+export const ownPageErrorCodes = {
+  accountNeeded: "ACCOUNT_REQUIRED",
+  birthMonthNeeded: "BIRTH_MONTH_REQUIRED",
+  birthYearNeeded: "BIRTH_YEAR_REQUIRED",
+  codeExpired: "CODE_EXPIRED",
+  codeWrong: "CODE_WRONG",
+  notWorkEmail: "NOT_A_WORK_EMAIL",
+  pageFull: "PAGE_FULL",
+  pageRemoved: "PAGE_REMOVED",
+  pictureRefused: "PICTURE_REFUSED",
+  pictureUnreadable: "PICTURE_UNREADABLE",
+  tooManyCodes: "TOO_MANY_CODES",
+  tooYoung: "TOO_YOUNG",
+  usernameNeeded: "USERNAME_REQUIRED",
+  wordsRefused: "WORDS_REFUSED",
+} as const;

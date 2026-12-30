@@ -29,7 +29,6 @@ async function company({
     .values(
       Object.entries(titles).map(([slug, title]) => ({
         applyUrl: "https://halden.example/apply",
-        asks: { en: ["Answer riders"] },
         organizationId: organization.id,
         slug,
         status: slug === "closed" ? ("closed" as const) : ("open" as const),
@@ -57,7 +56,7 @@ describe(findNamedOpening, () => {
 
     await expect(find(name.toUpperCase(), "support engineer")).resolves.toMatchObject({
       company: { name },
-      opening: { asks: ["Answer riders"], slug: "support" },
+      opening: { slug: "support" },
     });
 
     await expect(find(name, "Workshop Mechanic")).resolves.toBeNull();

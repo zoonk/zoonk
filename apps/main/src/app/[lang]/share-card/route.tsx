@@ -1,12 +1,11 @@
 import { NARROW_EM, ShareCardField, TitleHalf } from "@/lib/metadata/catalog-opengraph-image";
 import { OpenGraphLogo } from "@/lib/metadata/open-graph-logo";
-import { getOpenGraphTitleWeight } from "@/lib/metadata/open-graph-title-weight";
 import { PAPER_COLORS } from "@/lib/metadata/paper-palette";
 import { ShareCardFigure } from "@/lib/metadata/share-card-art";
 import { OWN_PICTURES_RENDERER, SHARE_CARD_SIZE } from "@/lib/metadata/share-card-image";
 import { keepEm, splitMarkedTitle } from "@/lib/metadata/share-card-title";
 import { SHARE_CARD_TONES } from "@/lib/metadata/share-card-tones";
-import { satoriFonts } from "@zoonk/core/images/satori-fonts";
+import { SATORI_TITLE_WEIGHT, satoriFonts } from "@zoonk/core/images/satori-fonts";
 import { routing } from "@zoonk/learner-web/i18n/routing";
 import { countEms } from "@zoonk/learner-web/lib/open-graph/text-size";
 import { DEFAULT_LOCALE, isValidLocale } from "@zoonk/utils/locale";
@@ -62,7 +61,7 @@ function GoalField({ action, example, lead }: { action: string; example: string;
         style={{
           flexShrink: 0,
           fontSize: size,
-          fontWeight: getOpenGraphTitleWeight(lead),
+          fontWeight: SATORI_TITLE_WEIGHT,
           letterSpacing: "-0.03em",
           whiteSpace: "nowrap",
         }}
@@ -138,7 +137,7 @@ export async function GET(_request: Request, { params }: RouteContext<"/[lang]/s
           display: "flex",
           flexDirection: "column",
           fontSize: 112,
-          fontWeight: getOpenGraphTitleWeight(`${question.lead}${question.accent ?? ""}`),
+          fontWeight: SATORI_TITLE_WEIGHT,
           // Two lines end above the character, however wide a language makes them.
           height: 338,
           justifyContent: "center",

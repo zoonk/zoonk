@@ -4,6 +4,7 @@ import { getLessonGenerationStates } from "../library/generation/lesson-generati
 import { type PathItem } from "../plans/path/path-item";
 import { isPathLesson } from "../plans/path/path-stages";
 import { type Stage, listStages } from "../plans/path/stages";
+import { prepareBank } from "../skill-tests/prepare-bank";
 import { findBlockPlace, findCurrentBlock } from "../stops/_utils/current-block";
 import { getDueLongTask } from "../stops/_utils/due-long-task";
 import { type PathFacts, countStudied, loadPathFacts } from "../stops/_utils/path-facts";
@@ -31,6 +32,7 @@ export type GoalPreparation = SessionPreparation & {
   mockAhead: boolean;
   /** Written or not, the lessons a learner sees named and pictured now or soon. */
   shownLessonIds: string[];
+  testBank?: NonNullable<Awaited<ReturnType<typeof prepareBank>>>;
 };
 
 const NOTHING_AHEAD: GoalPreparation = {
@@ -148,9 +150,14 @@ export async function listGoalPreparation({
   const next = listNextLessons({ facts, stage: current }).slice(0, guest ? 1 : undefined);
   const shown = [current, ...ahead].flatMap((stage) => stage?.lessons ?? []);
   const plannedLessonIds = [...new Set(next.flatMap((item) => item.lessonId ?? []))];
-  const states = await getLessonGenerationStates(plannedLessonIds);
+
+  const [states, bank] = await Promise.all([
+    getLessonGenerationStates(plannedLessonIds),
+    guest ? null : prepareBank(goal, facts.items),
+  ]);
 
   return {
+    ...(bank && { testBank: bank }),
     forExam: goal.kind === "exam",
     // A guest's next lesson goes through its request, which can also retry a failed run.
     lessonIds: guest ? plannedLessonIds : filterUnwritten({ lessonIds: plannedLessonIds, states }),

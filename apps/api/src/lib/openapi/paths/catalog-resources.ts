@@ -1,14 +1,13 @@
 import {
   catalogLessonQuerySchema,
   catalogLessonSchema,
-  catalogSearchQuerySchema,
-  catalogSearchResponseSchema,
   chapterCourseContextQuerySchema,
   chapterLessonListResponseSchema,
   chapterResourceSchema,
   courseChapterListResponseSchema,
   courseResourceSchema,
 } from "../schemas/catalog-resources";
+import { catalogSearchQuerySchema, catalogSearchResponseSchema } from "../schemas/catalog-search";
 import {
   chapterPathParamsSchema,
   coursePathParamsSchema,
@@ -45,7 +44,7 @@ export const catalogResourcePaths = {
       responses: {
         "200": jsonResponse(
           catalogSearchResponseSchema,
-          "Bounded matching course and chapter resources",
+          "Bounded matching brands, products, courses and chapters",
         ),
         "400": validationErrorResponse,
       },

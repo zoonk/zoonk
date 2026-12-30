@@ -2,6 +2,7 @@
 
 import { TricksterFace } from "@zoonk/ui/components/trickster-face";
 import { cn } from "@zoonk/ui/lib/utils";
+import { CheckIcon } from "lucide-react";
 import { KindIcon } from "../_components/kind-tile";
 import { RoadCloserMark, StageDisc, WIDE_NUMBER } from "../_components/road-marks";
 import { type StagePlace, type StageRow } from "./stage-rows";
@@ -35,18 +36,25 @@ export function Line({
   );
 }
 
-/** Neighbors ahead that share a name, as one long place on the road from the first to the last. */
-function RunDisc({ first, last }: { first: number; last: number }) {
+/** Neighbors that share a name, as one long place on the road from the first to the last. */
+function RunDisc({ first, isDone, last }: { first: number; isDone: boolean; last: number }) {
   return (
     <span
       className={cn(
-        "bg-background ring-foreground/30 contrast-more:ring-foreground relative my-2.5 grid min-h-18 w-9 place-items-center content-between rounded-full py-2 font-semibold tabular-nums ring-1 ring-inset",
+        "relative my-2.5 grid min-h-18 w-9 place-items-center content-between rounded-full py-2 font-semibold tabular-nums forced-colors:border",
+        isDone
+          ? "bg-success text-background"
+          : "bg-background ring-foreground/30 contrast-more:ring-foreground ring-1 ring-inset",
         last < WIDE_NUMBER ? "text-compact" : "text-xs tracking-tight",
       )}
       data-slot="list-row-leading"
     >
       <span>{first}</span>
-      <span className="bg-foreground/20 h-3 w-[3px] rounded-full" />
+      {isDone ? (
+        <CheckIcon className="size-4" />
+      ) : (
+        <span className="bg-foreground/20 h-3 w-[3px] rounded-full" />
+      )}
       <span>{last}</span>
     </span>
   );
@@ -54,7 +62,7 @@ function RunDisc({ first, last }: { first: number; last: number }) {
 
 export function StageMark({ isHere, stage }: { isHere: boolean; stage: StageRow }) {
   if (stage.lastNumber > stage.number) {
-    return <RunDisc first={stage.number} last={stage.lastNumber} />;
+    return <RunDisc first={stage.number} isDone={stage.state === "done"} last={stage.lastNumber} />;
   }
 
   const ahead = stage.state === "done" ? "done" : "ahead";

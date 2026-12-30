@@ -564,44 +564,34 @@ describe("guest company linking", () => {
     await db.insert(tables.brandPeople).values([
       { consentedAt: OLDER, organizationId: shared.id, userId: accountId },
       { currentGoalId: goal.id, organizationId: shared.id, userId: guestId },
-      { followedAt: OLDER, newsSeenAt: OLDER, organizationId: onlyGuest.id, userId: guestId },
+    ]);
+
+    await db.insert(tables.follows).values([
+      { followedAt: OLDER, organizationId: shared.id, seenAt: null, userId: accountId },
+      { followedAt: NEWER, organizationId: shared.id, seenAt: NEWER, userId: guestId },
+      { followedAt: OLDER, organizationId: onlyGuest.id, seenAt: OLDER, userId: guestId },
     ]);
 
     await linkGuestAccount({ account: { id: accountId }, guestUserId: guestId });
 
     const people = await db.query.brandPeople.findMany({
-      columns: {
-        consentedAt: true,
-        currentGoalId: true,
-        followedAt: true,
-        newsSeenAt: true,
-        organizationId: true,
-      },
+      columns: { consentedAt: true, currentGoalId: true, organizationId: true },
       where: { userId: accountId },
     });
 
-    expect(new Map(people.map((person) => [person.organizationId, person]))).toStrictEqual(
+    expect(people).toStrictEqual([
+      { consentedAt: OLDER, currentGoalId: goal.id, organizationId: shared.id },
+    ]);
+
+    const follows = await db.query.follows.findMany({
+      columns: { followedAt: true, organizationId: true, seenAt: true },
+      where: { userId: accountId },
+    });
+
+    expect(new Map(follows.map((follow) => [follow.organizationId, follow]))).toStrictEqual(
       new Map([
-        [
-          shared.id,
-          {
-            consentedAt: OLDER,
-            currentGoalId: goal.id,
-            followedAt: null,
-            newsSeenAt: null,
-            organizationId: shared.id,
-          },
-        ],
-        [
-          onlyGuest.id,
-          {
-            consentedAt: null,
-            currentGoalId: null,
-            followedAt: OLDER,
-            newsSeenAt: OLDER,
-            organizationId: onlyGuest.id,
-          },
-        ],
+        [shared.id, { followedAt: OLDER, organizationId: shared.id, seenAt: NEWER }],
+        [onlyGuest.id, { followedAt: OLDER, organizationId: onlyGuest.id, seenAt: OLDER }],
       ]),
     );
   });

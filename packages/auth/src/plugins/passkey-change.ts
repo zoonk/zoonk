@@ -1,85 +1,57 @@
-import { isJsonObject } from "@zoonk/utils/json";
+import { type PasskeyOptions } from "@better-auth/passkey";
 import { type BetterAuthPlugin } from "better-auth";
+import { APIError, createAuthEndpoint, sensitiveSessionMiddleware } from "better-auth/api";
 import {
-  APIError,
-  createAuthEndpoint,
-  createAuthMiddleware,
-  sessionMiddleware,
-} from "better-auth/api";
-import {
-  allowFirstPasskey,
   confirmPasskeyChange,
-  createPasskeyChangeOptions,
-  mayAddFirstPasskey,
+  deleteConfirmedPasskey,
   spendPasskeyConfirmation,
+  startPasskeyChange,
 } from "../passkeys/passkey-change";
 import {
   PASSKEY_CHANGE_ERROR_CODES,
   passkeyChangeApprovalSchema,
   passkeyChangeSchema,
+  passkeyDeletionSchema,
 } from "../passkeys/passkey-change-contract";
-import { requireWebSession } from "../request-guards/web-session";
 
-const REGISTRATION_STEPS = {
-  "/passkey/generate-register-options": "add",
-  "/passkey/verify-registration": "register",
-} as const;
-
-function isRegistrationPath(path?: string): path is keyof typeof REGISTRATION_STEPS {
-  return path !== undefined && path in REGISTRATION_STEPS;
+function confirmationRequired() {
+  return new APIError("FORBIDDEN", {
+    code: PASSKEY_CHANGE_ERROR_CODES.confirmationRequired,
+    message: "Confirm with a passkey you already have, or with a code we email you.",
+  });
 }
-
-function readStep(context: { body?: unknown; path?: string }) {
-  if (isRegistrationPath(context.path)) {
-    return REGISTRATION_STEPS[context.path];
-  }
-
-  const id = isJsonObject(context.body) ? context.body.id : null;
-  return typeof id === "string" ? (`delete:${id}` as const) : null;
-}
-
-const requireConfirmation = createAuthMiddleware(async (context) => {
-  const session = await requireWebSession(context);
-  const step = readStep(context);
-
-  // The passkey plugin's own endpoint answers a malformed body.
-  if (!step) {
-    return;
-  }
-
-  if (
-    !(await spendPasskeyConfirmation({
-      sessionId: session.session.id,
-      step,
-      userId: session.user.id,
-    }))
-  ) {
-    throw new APIError("FORBIDDEN", {
-      code: PASSKEY_CHANGE_ERROR_CODES.confirmationRequired,
-      message:
-        "Confirm with a passkey you already have, or with a code we email for your first one.",
-    });
-  }
-});
-
-const allowFirstAfterCode = createAuthMiddleware(async (context) => {
-  const { newSession } = context.context;
-
-  if (newSession) {
-    await allowFirstPasskey({ sessionId: newSession.session.id, userId: newSession.user.id });
-  }
-});
 
 /**
- * Adding or deleting a passkey takes a confirmation from an existing one, which only the person
- * holding it can give. An account's first passkey takes a code just sent to its email.
+ * Better Auth would ask for a session from the last day, and an app's lasts for months. This asks
+ * for more, of the session it's about to save the passkey for: a confirmation only the person can
+ * give. A hook before the request would see the cookie's session, while a token beside it decides
+ * whose passkey is saved.
+ */
+export const confirmedRegistration = {
+  afterVerification: async ({ ctx, user }) => {
+    const sessionId = ctx.context.session?.session.id;
+
+    if (
+      !sessionId ||
+      !(await spendPasskeyConfirmation({ sessionId, step: "add", userId: user.id }))
+    ) {
+      throw confirmationRequired();
+    }
+  },
+  requireSession: false,
+} satisfies PasskeyOptions["registration"];
+
+/**
+ * Adding or deleting a passkey takes a confirmation that only the person can give: one of their
+ * passkeys, or a code just sent to their email. Someone who approves changes with theirs gives the
+ * code only for a first one.
  */
 export function passkeyChangePlugin() {
   return {
     endpoints: {
       confirmPasskeyChange: createAuthEndpoint(
         "/passkey-change/approval",
-        { body: passkeyChangeApprovalSchema, method: "POST", use: [sessionMiddleware] },
+        { body: passkeyChangeApprovalSchema, method: "POST", use: [sensitiveSessionMiddleware] },
         async (context) => {
           const confirmed = await confirmPasskeyChange({
             ...context.body,
@@ -97,36 +69,42 @@ export function passkeyChangePlugin() {
           return context.json({ confirmed });
         },
       ),
-      createPasskeyChangeOptions: createAuthEndpoint(
-        "/passkey-change/options",
-        { body: passkeyChangeSchema, method: "POST", use: [sessionMiddleware] },
+      deleteConfirmedPasskey: createAuthEndpoint(
+        "/passkey-change/delete",
+        { body: passkeyDeletionSchema, method: "POST", use: [sensitiveSessionMiddleware] },
         async (context) => {
           const { session, user } = context.context.session;
-          const owner = { sessionId: session.id, userId: user.id };
-          const options = await createPasskeyChangeOptions({ ...owner, change: context.body });
+
+          const outcome = await deleteConfirmedPasskey({
+            passkeyId: context.body.passkeyId,
+            sessionId: session.id,
+            userId: user.id,
+          });
+
+          if (outcome.status === "unconfirmed") {
+            throw confirmationRequired();
+          }
 
           return context.json({
-            /** Without a passkey to confirm with, only a code we email can, unless one just did. */
-            codeNeeded: !options && !(await mayAddFirstPasskey(owner)),
-            options,
+            deletedPasskey: outcome.status === "deleted" ? outcome.deletedPasskey : null,
           });
         },
       ),
-    },
-    hooks: {
-      after: [
-        {
-          handler: allowFirstAfterCode,
-          matcher: (context) => context.path === "/sign-in/email-otp",
+      startPasskeyChange: createAuthEndpoint(
+        "/passkey-change/options",
+        { body: passkeyChangeSchema, method: "POST", use: [sensitiveSessionMiddleware] },
+        async (context) => {
+          const { session, user } = context.context.session;
+
+          return context.json(
+            await startPasskeyChange({
+              change: context.body,
+              sessionId: session.id,
+              userId: user.id,
+            }),
+          );
         },
-      ],
-      before: [
-        {
-          handler: requireConfirmation,
-          matcher: (context) =>
-            isRegistrationPath(context.path) || context.path === "/passkey/delete-passkey",
-        },
-      ],
+      ),
     },
     id: "passkey-change",
   } satisfies BetterAuthPlugin;

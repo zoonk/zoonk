@@ -82,7 +82,7 @@ export async function getMistakeReviewPage(): Promise<FeaturePageContent> {
           <Scene height={820} phone={560}>
             <Piece
               alt={t(
-                "Today in a study plan, with mistakes from earlier days before the next lessons.",
+                "A study plan, with mistakes from earlier days to practice beside the next lessons.",
               )}
               at={[10, 110, 440, 3]}
               name="planMistakes"

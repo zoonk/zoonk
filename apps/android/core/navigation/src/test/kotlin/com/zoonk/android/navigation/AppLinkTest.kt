@@ -41,8 +41,21 @@ class AppLinkTest {
             "/brands" to AppRoute.Brands,
             "/following" to AppRoute.Brands,
             "/pt/b/halden-bikes" to AppRoute.Brand("halden-bikes"),
+            "/b/halden-bikes/jobs" to AppRoute.Brand("halden-bikes", BrandTab.Jobs),
+            "/pt/b/halden-bikes/topics/repairs" to AppRoute.Brand("halden-bikes", topic = "repairs"),
+            "/b/halden-bikes/products/rain-bike" to AppRoute.Product("halden-bikes", "rain-bike"),
+            "/b/halden-bikes/products/rain-bike/updates" to AppRoute.Product("halden-bikes", "rain-bike", ProductTab.Updates),
             "/b/halden-bikes/courses/quiet-chain" to AppRoute.BrandCourse("halden-bikes", "quiet-chain"),
             "/b/halden-bikes/jobs/workshop-mechanic" to AppRoute.Job("halden-bikes", "workshop-mechanic"),
+            "/pt/@Ana_Souza" to AppRoute.Person("ana_souza"),
+            "/@ana_souza/projects" to AppRoute.Person("ana_souza", PersonTab.Projects),
+            "/@ana_souza/projects/D0000000-0000-4000-8000-000000000001" to
+                AppRoute.PersonProject("ana_souza", "d0000000-0000-4000-8000-000000000001"),
+            "/@ana_souza/skills/d0000000-0000-4000-8000-000000000001" to
+                AppRoute.Person("ana_souza", PersonTab.Skills, skillId = "d0000000-0000-4000-8000-000000000001"),
+            "/page" to AppRoute.Person(),
+            "/pt/page?do=photo" to AppRoute.Person(step = PageStep.Photo),
+            "/page/interests" to AppRoute.Person(tab = PersonTab.Interests),
             "/ask/request-1" to AppRoute.Ask("request-1"),
             "/mistakes" to AppRoute.Mistakes,
             "/lessons" to AppRoute.Lessons(),
@@ -103,6 +116,10 @@ class AppLinkTest {
             "/pattern/pattern-1" to AppRoute.Mistakes,
             "/test-out/test-out-1" to AppRoute.TestOut(testOutId = "test-out-1"),
             "/test-out/test-out-1?session=session-1" to AppRoute.TestOut(testOutId = "test-out-1", sessionId = "session-1"),
+            "/skill-test/test-1" to AppRoute.SkillTest(skillTestId = "test-1"),
+            "/skill-test?course=course-1&level=beginner&skill=skill-1&run=run-1" to
+                AppRoute.SkillTest(courseId = "course-1", level = "beginner", profileSkillId = "skill-1", run = "run-1"),
+            "/skill-test?language=es&level=B1" to AppRoute.SkillTest(targetLanguage = "es", level = "B1"),
             "/focus-test" to AppRoute.FocusTest(),
             "/focus-test?goal=goal-1" to AppRoute.FocusTest("goal-1"),
             "/placement-test" to AppRoute.PlacementTest(),
@@ -142,8 +159,9 @@ class AppLinkTest {
             AppRoute.CatalogCourse::class.java,
             AppRoute.CatalogChapter::class.java,
             AppRoute.CatalogLesson::class.java,
-            // A section of the terms, which links open as the terms.
+            // Sections of the terms, which links open as the terms.
             AppRoute.FairUse::class.java,
+            AppRoute.PageRules::class.java,
             // Main credits its dependencies on the web; the app lists its own.
             AppRoute.Licenses::class.java,
             AppRoute.ClaimedCertificates::class.java,

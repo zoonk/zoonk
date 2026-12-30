@@ -1,7 +1,8 @@
 import SwiftUI
 
 extension CompanyPlanStart {
-  /// What a job's bar says over its actions: what starting does, or what stopped it.
+  /// What a job's bar says over its actions: what stopped the plan, or who pays and what the company
+  /// learns if someone prepares.
   func note(for job: BrandJob, at company: Brand) -> BarNote? {
     switch stop {
     case .subscribe:
@@ -14,6 +15,8 @@ extension CompanyPlanStart {
     case .error(let error):
       error.companyNote
     case .closed, .gone:
+      nil
+    case nil where !job.isSharedWithCompany:
       nil
     case nil where job.isPaidByCompany:
       BarNote(
@@ -78,7 +81,7 @@ struct OpenJobsButton: View {
   var body: some View {
     if store.jobs(brandSlug: company.slug).value?.contains(where: { $0.slug != job.slug }) == true {
       Button {
-        router.open(.brand(slug: company.slug))
+        router.open(.brand(slug: company.slug, tab: .jobs))
       } label: {
         Text(
           "See open jobs", tableName: "Brands",

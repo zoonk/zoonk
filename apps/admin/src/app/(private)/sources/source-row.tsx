@@ -6,7 +6,7 @@ import { type ListedSource } from "@/data/sources/list-sources";
 import { getAdminTimeZone } from "@/lib/admin-time-zone";
 import { capitalize, formatCount, formatDate } from "@/lib/format";
 import { languageName } from "@/lib/language-filter";
-import { FactSegments } from "@zoonk/learn/_components/task-meta";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { TableCell } from "@zoonk/ui/components/table";
 import { FACT_SEPARATOR } from "@zoonk/utils/facts";
 

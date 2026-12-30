@@ -153,6 +153,7 @@ msgctxt "kUtq62"
 msgid "No fingers"
 msgstr "Aucun doigt"
 
+#. [play-sound] A button that plays a sound.
 #: src/activities/_components/listen-action.tsx
 #: src/activities/notation-player/notation-player-activity.tsx
 #: src/lesson/steps/spoken-answer-step.tsx
@@ -625,6 +626,7 @@ msgctxt "I-ece6"
 msgid "Empty line"
 msgstr "Ligne vide"
 
+#. [line-was-read] For screen readers: the program already read this line of its input.
 #: src/activities/code-tracer/tracer-parts.tsx
 msgctxt "filwqD"
 msgid "Read"

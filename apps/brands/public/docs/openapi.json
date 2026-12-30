@@ -141,7 +141,7 @@
                       "type": "string",
                       "format": "uuid",
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                      "description": "The Organization id, to change name, website, description"
+                      "description": "The Organization id, to change name, website, description, links"
                     },
                     "isLive": {
                       "type": "boolean",
@@ -225,6 +225,20 @@
                     "slug": {
                       "type": "string"
                     },
+                    "socialLinks": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Its pages on social networks in the order shown, Organization's links. null until Zoonk looks for them"
+                    },
                     "subscribed": {
                       "type": "boolean"
                     },
@@ -266,6 +280,7 @@
                     "paysForApplicants",
                     "seesTeamOnly",
                     "slug",
+                    "socialLinks",
                     "subscribed",
                     "url",
                     "waitingChanges",
@@ -322,7 +337,7 @@
     },
     "/companies/{company}/page": {
       "get": {
-        "description": "The words on the company's page, one entry per language: the line under its name, an example answer and each product's line. Its courses are in get_academy.",
+        "description": "The words on the company's page, one entry per language: the line under its name and an example answer. Its courses and topics are in get_academy, and what it says of each product in list_products.",
         "operationId": "get_page",
         "security": [
           {
@@ -364,7 +379,7 @@
                             "type": "string",
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                            "description": "The BrandPage id"
+                            "description": "The BrandPage id, which also puts its courses, topics and products in order"
                           },
                           "language": {
                             "type": "string"
@@ -375,35 +390,13 @@
                               "string",
                               "null"
                             ]
-                          },
-                          "productLines": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "line": {
-                                  "type": "string"
-                                },
-                                "productId": {
-                                  "type": "string",
-                                  "format": "uuid",
-                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                                }
-                              },
-                              "required": [
-                                "line",
-                                "productId"
-                              ],
-                              "additionalProperties": false
-                            }
                           }
                         },
                         "required": [
                           "example",
                           "id",
                           "language",
-                          "line",
-                          "productLines"
+                          "line"
                         ],
                         "additionalProperties": false
                       }
@@ -472,7 +465,7 @@
     },
     "/companies/{company}/academy": {
       "get": {
-        "description": "The courses on the company's page in the page's order: a group for each kind of customer, how to use each product after the group it's for, a few first courses together at the end, and the ones the company hid. Read it before changing their order, words or whether they show.",
+        "description": "The courses on the company's page: the ones for what customers want to do, by topic, then how to use each product, and the ones the company hid. Read it before changing their order, topic, words or whether they show.",
         "operationId": "get_academy",
         "security": [
           {
@@ -511,7 +504,46 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "firstCourses": {
+                    "hidden": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "description": "The AcademyCourse id to change its title or line, and what get_course takes"
+                          },
+                          "line": {
+                            "type": "string"
+                          },
+                          "placeId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "description": "The id hide, show, setCourses and a change of topicId take: the course in the page's main language, whose place every language follows"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string",
+                            "format": "uri",
+                            "description": "Its address, which never changes"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "line",
+                          "placeId",
+                          "title",
+                          "url"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "howTo": {
                       "type": "array",
                       "items": {
                         "type": "object",
@@ -534,7 +566,7 @@
                                   "type": "string",
                                   "format": "uuid",
                                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                                  "description": "The id hide, show and setCourses take: the course in the page's main language, whose place every language follows"
+                                  "description": "The id hide, show, setCourses and a change of topicId take: the course in the page's main language, whose place every language follows"
                                 },
                                 "title": {
                                   "type": "string"
@@ -555,12 +587,6 @@
                               "additionalProperties": false
                             }
                           },
-                          "groupId": {
-                            "type": "string",
-                            "format": "uuid",
-                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                            "description": "The AcademyShelf id. setCourses orders one list at a time"
-                          },
                           "product": {
                             "type": "string"
                           },
@@ -572,179 +598,16 @@
                         },
                         "required": [
                           "courses",
-                          "groupId",
                           "product",
                           "productId"
                         ],
                         "additionalProperties": false
-                      },
-                      "description": "Under “Get started”: how to use a product with one or two courses"
-                    },
-                    "groups": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "courses": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "courses": {
-                                  "type": "array",
-                                  "items": {
-                                    "type": "object",
-                                    "properties": {
-                                      "id": {
-                                        "type": "string",
-                                        "format": "uuid",
-                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                                        "description": "The AcademyCourse id to change its title or line, and what get_course takes"
-                                      },
-                                      "line": {
-                                        "type": "string"
-                                      },
-                                      "placeId": {
-                                        "type": "string",
-                                        "format": "uuid",
-                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                                        "description": "The id hide, show and setCourses take: the course in the page's main language, whose place every language follows"
-                                      },
-                                      "title": {
-                                        "type": "string"
-                                      },
-                                      "url": {
-                                        "type": "string",
-                                        "format": "uri",
-                                        "description": "Its address, which never changes"
-                                      }
-                                    },
-                                    "required": [
-                                      "id",
-                                      "line",
-                                      "placeId",
-                                      "title",
-                                      "url"
-                                    ],
-                                    "additionalProperties": false
-                                  }
-                                },
-                                "groupId": {
-                                  "type": "string",
-                                  "format": "uuid",
-                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                                  "description": "The AcademyShelf id. setCourses orders one list at a time"
-                                },
-                                "product": {
-                                  "type": "string"
-                                },
-                                "productId": {
-                                  "type": "string",
-                                  "format": "uuid",
-                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                                }
-                              },
-                              "required": [
-                                "courses",
-                                "groupId",
-                                "product",
-                                "productId"
-                              ],
-                              "additionalProperties": false
-                            }
-                          },
-                          "howTo": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "courses": {
-                                  "type": "array",
-                                  "items": {
-                                    "type": "object",
-                                    "properties": {
-                                      "id": {
-                                        "type": "string",
-                                        "format": "uuid",
-                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                                        "description": "The AcademyCourse id to change its title or line, and what get_course takes"
-                                      },
-                                      "line": {
-                                        "type": "string"
-                                      },
-                                      "placeId": {
-                                        "type": "string",
-                                        "format": "uuid",
-                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                                        "description": "The id hide, show and setCourses take: the course in the page's main language, whose place every language follows"
-                                      },
-                                      "title": {
-                                        "type": "string"
-                                      },
-                                      "url": {
-                                        "type": "string",
-                                        "format": "uri",
-                                        "description": "Its address, which never changes"
-                                      }
-                                    },
-                                    "required": [
-                                      "id",
-                                      "line",
-                                      "placeId",
-                                      "title",
-                                      "url"
-                                    ],
-                                    "additionalProperties": false
-                                  }
-                                },
-                                "groupId": {
-                                  "type": "string",
-                                  "format": "uuid",
-                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                                  "description": "The AcademyShelf id. setCourses orders one list at a time"
-                                },
-                                "product": {
-                                  "type": "string"
-                                },
-                                "productId": {
-                                  "type": "string",
-                                  "format": "uuid",
-                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
-                                }
-                              },
-                              "required": [
-                                "courses",
-                                "groupId",
-                                "product",
-                                "productId"
-                              ],
-                              "additionalProperties": false
-                            },
-                            "description": "A numbered list for each product"
-                          },
-                          "id": {
-                            "type": "string",
-                            "format": "uuid",
-                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                            "description": "The AcademyShelf id, to change its name"
-                          },
-                          "name": {
-                            "type": [
-                              "string",
-                              "null"
-                            ]
-                          }
-                        },
-                        "required": [
-                          "courses",
-                          "howTo",
-                          "id",
-                          "name"
-                        ],
-                        "additionalProperties": false
                       }
                     },
-                    "hidden": {
+                    "language": {
+                      "type": "string"
+                    },
+                    "noTopic": {
                       "type": "array",
                       "items": {
                         "type": "object",
@@ -762,7 +625,7 @@
                             "type": "string",
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
-                            "description": "The id hide, show and setCourses take: the course in the page's main language, whose place every language follows"
+                            "description": "The id hide, show, setCourses and a change of topicId take: the course in the page's main language, whose place every language follows"
                           },
                           "title": {
                             "type": "string"
@@ -781,17 +644,96 @@
                           "url"
                         ],
                         "additionalProperties": false
-                      }
+                      },
+                      "description": "Ideas on no topic yet"
                     },
-                    "language": {
-                      "type": "string"
+                    "pageId": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "The BrandPage id setCourses and setTopics take. Ideas are one list, whichever topic each is on"
+                    },
+                    "topics": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "courses": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                  "description": "The AcademyCourse id to change its title or line, and what get_course takes"
+                                },
+                                "line": {
+                                  "type": "string"
+                                },
+                                "placeId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                  "description": "The id hide, show, setCourses and a change of topicId take: the course in the page's main language, whose place every language follows"
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "url": {
+                                  "type": "string",
+                                  "format": "uri",
+                                  "description": "Its address, which never changes"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "line",
+                                "placeId",
+                                "title",
+                                "url"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                            "description": "The BrandTopic id, to change its name"
+                          },
+                          "name": {
+                            "description": "null until it's written in this language",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "courses",
+                          "id",
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
-                    "firstCourses",
-                    "groups",
                     "hidden",
-                    "language"
+                    "howTo",
+                    "language",
+                    "noTopic",
+                    "pageId",
+                    "topics"
                   ],
                   "additionalProperties": false
                 }
@@ -853,7 +795,7 @@
     },
     "/companies/{company}/products": {
       "get": {
-        "description": "The company's products, with the ids other tools take.",
+        "description": "The company's products in its page's order, with the ids other tools take, what the page says of each and what people do with it.",
         "operationId": "list_products",
         "security": [
           {
@@ -939,8 +881,93 @@
                           "name": {
                             "type": "string"
                           },
+                          "uses": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                                  "description": "The ProductUse id"
+                                },
+                                "topicId": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "The BrandTopic whose courses about this product teach it"
+                                },
+                                "words": {
+                                  "type": "object",
+                                  "propertyNames": {
+                                    "type": "string"
+                                  },
+                                  "additionalProperties": {
+                                    "type": "object",
+                                    "properties": {
+                                      "line": {
+                                        "type": [
+                                          "string",
+                                          "null"
+                                        ]
+                                      },
+                                      "title": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "line",
+                                      "title"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "topicId",
+                                "words"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "What people do with it, by language, in its page's order"
+                          },
                           "website": {
                             "type": "string"
+                          },
+                          "words": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string"
+                            },
+                            "additionalProperties": {
+                              "type": "object",
+                              "properties": {
+                                "about": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "line": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "about",
+                                "line"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "What the page says of it, by language: ProductWord"
                           }
                         },
                         "required": [
@@ -948,7 +975,9 @@
                           "description",
                           "id",
                           "name",
-                          "website"
+                          "uses",
+                          "website",
+                          "words"
                         ],
                         "additionalProperties": false
                       }
@@ -3191,12 +3220,89 @@
                           "applyUrl": {
                             "type": "string"
                           },
+                          "closesOn": {
+                            "description": "The last day to apply",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "employment": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "fullTime",
+                                  "partTime",
+                                  "contract",
+                                  "internship",
+                                  "temporary"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "id": {
                             "type": "string",
                             "format": "uuid",
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
+                          "language": {
+                            "description": "The one `sections` are in, which the company wrote it in",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "pay": {
+                            "description": "In the posting's words",
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "payCurrency": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "payMax": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "payMin": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "payPeriod": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "hour",
+                                  "month",
+                                  "year"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
                           "place": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "postedOn": {
                             "type": [
                               "string",
                               "null"
@@ -3207,6 +3313,67 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991,
                             "description": "People who made a plan for it"
+                          },
+                          "productIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            }
+                          },
+                          "requirements": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "text": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "text"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "description": "The lines of `asks` and `plus`, with the id an OpeningLine's `setCourses` takes to say which of your courses teach one"
+                          },
+                          "sections": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string",
+                              "enum": [
+                                "about",
+                                "does",
+                                "asks",
+                                "plus",
+                                "offers",
+                                "steps",
+                                "company"
+                              ]
+                            },
+                            "additionalProperties": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "about",
+                              "does",
+                              "asks",
+                              "plus",
+                              "offers",
+                              "steps",
+                              "company"
+                            ],
+                            "description": "What its page says, line by line, as `set` takes it back. A posting is read within a day of its page changing"
                           },
                           "status": {
                             "type": "string",
@@ -3223,17 +3390,45 @@
                           },
                           "title": {
                             "type": "string"
+                          },
+                          "workMode": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "onSite",
+                                  "hybrid",
+                                  "remote"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
                           "applicantsKnow",
                           "applyUrl",
+                          "closesOn",
+                          "employment",
                           "id",
+                          "language",
+                          "pay",
+                          "payCurrency",
+                          "payMax",
+                          "payMin",
+                          "payPeriod",
                           "place",
+                          "postedOn",
                           "preparing",
+                          "productIds",
+                          "requirements",
+                          "sections",
                           "status",
                           "team",
-                          "title"
+                          "title",
+                          "workMode"
                         ],
                         "additionalProperties": false
                       }

@@ -9,6 +9,7 @@ import {
   matching,
   tables,
 } from "@zoonk/db";
+import { certificateFixture } from "@zoonk/testing/fixtures/certificates";
 import { courseCategoryFixture, courseFixture } from "@zoonk/testing/fixtures/courses";
 import {
   goalFixture,
@@ -31,6 +32,7 @@ import { playableLessonFixture } from "@zoonk/testing/fixtures/playable-lessons"
 import { skillFixture } from "@zoonk/testing/fixtures/skills";
 import { userFixture } from "@zoonk/testing/fixtures/users";
 import { describe, expect, it } from "vitest";
+import { listOwed } from "../_test-utils/follow-ups";
 import { mockSession } from "../_test-utils/mock-session";
 import { startCourseWithPlan } from "../goals/_test-utils/start-course-with-plan";
 import { testOutKnownPlanItems } from "../learner/_utils/test-out-known-plan-items";
@@ -238,6 +240,38 @@ describe("course certificates", () => {
         },
       ],
     });
+  });
+
+  it("tells a public page that shows its test what the lessons added", async () => {
+    const fixture = await courseGoal();
+    const userId = fixture.user.id;
+
+    const tested = await certificateFixture({
+      completedOn: null,
+      courseId: fixture.course.id,
+      issuedAt: null,
+      key: `${fixture.course.id}:beginner`,
+      testedAt: new Date("2026-11-01T12:00:00Z"),
+      userId,
+    });
+
+    await db
+      .insert(tables.profiles)
+      .values({ language: "en", publishedAt: new Date("2026-11-01T12:00:00Z"), userId });
+
+    await db
+      .insert(tables.profileSkills)
+      .values({ certificateId: tested.id, isShown: true, position: 0, showsTest: true, userId });
+
+    await finishLesson(fixture);
+
+    await expect(listCertificates(userId)).resolves.toMatchObject([
+      { completedOn: expect.any(Date), id: tested.id },
+    ]);
+
+    const owed = await listOwed(userId);
+
+    expect(owed.map(({ kind }) => kind)).toContain("expirePersonPage");
   });
 
   it("keeps that the course was for professionals, even once the course is gone", async () => {
@@ -724,6 +758,7 @@ describe("a certificate as anyone sees it", () => {
       "minutes",
       "recipientName",
       "targetLanguage",
+      "testedAt",
       "title",
       "topics",
     ]);

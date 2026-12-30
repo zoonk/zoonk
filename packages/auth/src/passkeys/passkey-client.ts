@@ -3,6 +3,7 @@ import { createAuthClient } from "better-auth/client";
 import { InferServerPlugin as inferServerPlugin } from "better-auth/client/plugins";
 import { type auth } from "../auth";
 import { BETTER_AUTH_BASE_PATH } from "../config";
+import { getDeviceName } from "./device-name";
 import { type PasskeyChange } from "./passkey-change-contract";
 
 const client = createAuthClient({
@@ -11,29 +12,30 @@ const client = createAuthClient({
 });
 
 /**
- * `codeNeeded`: an account's first passkey needs a sign-in with an emailed code in the last few
- * minutes. `signInAgain`: adding one needs a session started in the last day. `notConfirmed`: an
- * existing passkey didn't confirm the change, which every change after the first passkey needs.
+ * `codeNeeded`: the change needs a login with an emailed code in the last few minutes.
+ * `codeWorks`: an existing passkey didn't confirm it, and such a login would. `notConfirmed`: it
+ * didn't, and nothing else can. `outdated`: this browser is too old to add one from this page.
  */
 export type PasskeyChangeFailure =
   | "alreadyAdded"
   | "cancelled"
   | "codeNeeded"
+  | "codeWorks"
   | "failed"
   | "notConfirmed"
-  | "signInAgain";
-
-export type AddedPasskey = { createdAt: Date; id: string; name: string | null };
+  | "outdated";
 
 const FAILURES_BY_CODE: Partial<Record<string, PasskeyChangeFailure>> = {
   ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED: "alreadyAdded",
   ERROR_CEREMONY_ABORTED: "cancelled",
   PASSKEY_CONFIRMATION_REQUIRED: "notConfirmed",
-  SESSION_NOT_FRESH: "signInAgain",
 };
 
+/** A person who closes the browser's prompt, or leaves it too long, gets WebAuthn's "not allowed". */
 function toFailure(error: unknown): PasskeyChangeFailure {
-  return FAILURES_BY_CODE[getString(error, "code") ?? ""] ?? "failed";
+  return getString(error, "name") === "NotAllowedError"
+    ? "cancelled"
+    : (FAILURES_BY_CODE[getString(error, "code") ?? ""] ?? "failed");
 }
 
 async function confirmChange(change: PasskeyChange) {
@@ -47,59 +49,64 @@ async function confirmChange(change: PasskeyChange) {
     return { failure: "failed" } as const;
   }
 
-  if (!started.data.options) {
-    return { isFirst: true, prompts };
+  if (change.action === "add" && !(await prompts.canRegister())) {
+    return { failure: "outdated" } as const;
   }
 
-  const assertion = await prompts.sign(started.data.options);
+  const { codeNeeded, codeWorks, options } = started.data;
 
-  if (!assertion) {
-    return { failure: "notConfirmed" } as const;
+  if (codeNeeded) {
+    return { failure: "codeNeeded" } as const;
   }
 
-  const confirmed = await client.passkeyChange.approval({ assertion, change });
-  return confirmed.data ? { isFirst: false, prompts } : ({ failure: "notConfirmed" } as const);
+  if (!options) {
+    return { prompts };
+  }
+
+  const assertion = await prompts.sign(options);
+  const confirmed = assertion && (await client.passkeyChange.approval({ assertion, change }));
+
+  return confirmed?.data
+    ? { prompts }
+    : ({ failure: codeWorks ? "codeWorks" : "notConfirmed" } as const);
 }
 
-/**
- * Whether this account's first passkey waits for a code we email. It doesn't right after signing in
- * with one, which proved the same mailbox for this session.
- */
+/** Whether adding a passkey waits for a code we email, which a login with one just now spares. */
 export async function needsCodeForPasskey(): Promise<boolean> {
   const started = await client.passkeyChange.options({ action: "add" });
   return started.data?.codeNeeded ?? true;
 }
 
-export async function addPasskey(): Promise<
-  { passkey: AddedPasskey; status: "added" } | { status: PasskeyChangeFailure }
-> {
-  const result = await confirmChange({ action: "add" });
-
-  if (result.failure) {
-    return { status: result.failure };
-  }
-
-  const added = await result.prompts.register();
-
-  if (!added.data) {
-    const failure = toFailure(added.error);
-    const needsCode = result.isFirst && (failure === "notConfirmed" || failure === "signInAgain");
-    return { status: needsCode ? "codeNeeded" : failure };
-  }
-
-  const { createdAt, id, name } = added.data;
-  return { passkey: { createdAt, id, name: name ?? null }, status: "added" };
-}
-
-export async function deletePasskey(id: string): Promise<PasskeyChangeFailure | "deleted"> {
-  const { failure } = await confirmChange({ action: "delete", passkeyId: id });
+export async function addPasskey(): Promise<PasskeyChangeFailure | "added"> {
+  const { failure, prompts } = await confirmChange({ action: "add" });
 
   if (failure) {
     return failure;
   }
 
-  const deleted = await client.passkey.deletePasskey({ id });
-  return deleted.data ? "deleted" : toFailure(deleted.error);
+  const { error } = await prompts.register({ name: getDeviceName() ?? undefined });
+  return error ? toFailure(error) : "added";
+}
+
+export async function deletePasskey(id: string): Promise<PasskeyChangeFailure | "deleted"> {
+  const { failure, prompts } = await confirmChange({ action: "delete", passkeyId: id });
+
+  if (failure) {
+    return failure;
+  }
+
+  const deleted = await client.passkeyChange.delete({ passkeyId: id });
+
+  if (!deleted.data) {
+    return toFailure(deleted.error);
+  }
+
+  if (deleted.data.deletedPasskey) {
+    // Never waited for: a password manager that takes its time would keep the page busy.
+    void prompts.forget(deleted.data.deletedPasskey);
+  }
+
+  return "deleted";
 }
 
 export async function renamePasskey({

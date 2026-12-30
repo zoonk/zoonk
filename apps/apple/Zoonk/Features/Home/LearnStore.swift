@@ -31,7 +31,8 @@ final class LearnStore {
     learn = cache.resource(
       audience: .signedIn,
       domains: [
-        .allowance, .goals, .learningProfile, .userProgress, .userSession, .userSubscription,
+        .allowance, .goals, .learningProfile, .pageMission, .userProgress, .userSession,
+        .userSubscription,
       ]
     ) { session in
       guard let session else {

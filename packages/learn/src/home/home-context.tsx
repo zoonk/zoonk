@@ -8,6 +8,7 @@ import { createContext, use } from "react";
 import { type StopOpen } from "../_components/stop-row";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
 import { type MissionLinks } from "../missions/mission-links";
+import { type PageMissionLinks } from "../missions/page-mission-links";
 import { type LessonReadiness } from "../session/session-types";
 import { type StartStop } from "../session/set-stops";
 import { type NextCourse, type NextLevel } from "../session/story/story-next-level";
@@ -36,6 +37,7 @@ export type HomeActions = {
   lessonAgainHref: (lessonId: string) => string;
   missionLinks: MissionLinks;
   newGoalHref: string;
+  pageMission: PageMissionLinks;
   /** A written lesson opens its page at once; any other stop starts first. */
   open: (stop: GoalStop) => StopOpen;
   /** Shows a stage on this page, at its address. */
@@ -75,6 +77,8 @@ type HomeValue = {
   buddy: LearnBuddy | null;
   hostRows: HomeHostRows;
   learn: GoalLearnView;
+  /** Whose Learn it is. Null where the host doesn't say. */
+  person: { image: string | null; name: string } | null;
   /** Learn is being read again after something the learner did. */
   rereading: boolean;
 };

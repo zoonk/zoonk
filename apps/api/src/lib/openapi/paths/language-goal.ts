@@ -132,14 +132,14 @@ export const languageGoalPaths = {
   "/goals/{goalId}/language-today": {
     get: {
       description:
-        "What Today adds for a language goal: the level across skills with the target (shown instead of preparation), the mispronounced words due to be said again, and the speaking tasks of the exam the goal names in its language, if any.",
+        "What Learn adds for a language goal: the level across skills with the target (shown instead of preparation), the mispronounced words due to be said again, and the speaking tasks of the exam the goal names in its language, if any.",
       operationId: "getLanguageToday",
       requestParams: { path: goalPathParamsSchema },
       responses: {
-        "200": jsonResponse(languageTodayViewSchema, "Today's language cards"),
+        "200": jsonResponse(languageTodayViewSchema, "Learn's language cards"),
         ...readErrors,
       },
-      summary: "Get Today's language cards",
+      summary: "Get Learn's language cards",
     },
   },
   "/goals/{goalId}/language-units": {

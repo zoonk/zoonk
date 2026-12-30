@@ -76,8 +76,12 @@ test ui-test: api-client
 test-core:
 	$(if $(CI),,node ../../scripts/dev/queue.mts )swift test $(if $(CI),,-j "$$(node -e 'import("./scripts/xcodebuild-args.mts").then(({computeXcodeJobs})=>process.stdout.write(String(computeXcodeJobs())))')" )--package-path ZoonkCore $(if $(ONLY_TESTING),--filter "$(ONLY_TESTING)")
 
+# A caller that names its own result bundle, as CI does, reads the failures from it.
+MAC_RESULTS := $(if $(findstring -resultBundlePath,$(XCODEBUILD_ARGUMENTS)),,DerivedData/Make/Logs/Test/mac-$(shell uuidgen).xcresult)
+MAC_RESULT_ARGUMENTS := $(if $(MAC_RESULTS),-resultBundlePath $(MAC_RESULTS))
+OR_PRINT_FAILURES := $(if $(MAC_RESULTS),|| { node scripts/test-failures.mts $(MAC_RESULTS); exit 1; })
 MAC_DESTINATION := -destination "platform=macOS,variant=Mac Catalyst"
-test-mac: MAC_TEST_ACTION := test
+test-mac: MAC_TEST_ACTION := $(MAC_RESULT_ARGUMENTS) test $(OR_PRINT_FAILURES)
 build-mac-tests: MAC_TEST_ACTION := build-for-testing
 test-mac build-mac-tests run-mac-tests: ONLY_TESTING ?= ZoonkTests
 test-mac build-mac-tests: api-client
@@ -89,7 +93,7 @@ test-mac build-mac-tests: api-client
 # xcodebuild resolves every package again before the first test.
 run-mac-tests:
 	xcodebuild -quiet test-without-building -xctestrun $(wildcard DerivedData/Make/Build/Products/$(UNIT_TEST_SCHEME)*.xctestrun) \
-		$(MAC_DESTINATION) $(MAC_TEST_LIMITS) $(XCODEBUILD_ARGUMENTS)
+		$(MAC_DESTINATION) $(MAC_TEST_LIMITS) $(MAC_RESULT_ARGUMENTS) $(XCODEBUILD_ARGUMENTS) $(OR_PRINT_FAILURES)
 
 SWIFT_FORMAT := xcrun swift-format
 

@@ -86,9 +86,7 @@ export async function getWritingFeedbackPage(): Promise<FeaturePageContent> {
         scene: (
           <Scene height={700} phone={420}>
             <Piece
-              alt={t(
-                "Today in an exam plan, partway through a stage, with an essay to write up next.",
-              )}
+              alt={t("An exam plan, partway through a stage, with an essay to write up next.")}
               at={[20, 150, 500, 3]}
               name="planEssay"
               phone={[20, 40, 350, 3]}

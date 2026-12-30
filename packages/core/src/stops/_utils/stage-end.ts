@@ -8,6 +8,7 @@ import {
   getStageTitle,
   listRoadStages,
   loadStageCards,
+  loadStageTitles,
   toRoad,
 } from "../../plans/_utils/stage-view";
 import { countLessonProgress } from "../../plans/_utils/work-progress";
@@ -215,24 +216,16 @@ export async function toWonStages({
     .slice(stages.indexOf(last) + 1)
     .find(({ lessons, number }) => number !== null && !isOver(lessons));
 
+  const [title] = next
+    ? await loadStageTitles({ client: tx, graph: facts.graph, shown: [next], stages })
+    : [];
+
   return {
     brainPower: await sumBrainPower({ goal, items: rows, tx }),
     lessonsDone: countStudiedLessons(rows),
     next:
       next && next.number !== null
-        ? {
-            lessons: next.lessonsTotal,
-            number: next.number,
-            title: getStageTitle({
-              cards: await loadStageCards({
-                client: tx,
-                graph: facts.graph,
-                shown: [next],
-                stages,
-              }),
-              lessons: next.lessons,
-            }),
-          }
+        ? { lessons: next.lessonsTotal, number: next.number, title: title ?? "" }
         : null,
     number: last.number,
   };

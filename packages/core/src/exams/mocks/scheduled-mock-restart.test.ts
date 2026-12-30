@@ -25,7 +25,7 @@ describe("starting a mock linked to a study block", () => {
     await db
       .update(tables.items)
       .set({ retiredAt: SESSION_NOW })
-      .where(matching.items({ examBlueprintId: sameAs(goal.examBlueprintId), mockOnly: true }));
+      .where(matching.items({ examBlueprintId: sameAs(goal.examBlueprintId), heldFor: "mock" }));
 
     vi.setSystemTime(SESSION_NOW.getTime() + 90 * MS_PER_MINUTE);
 

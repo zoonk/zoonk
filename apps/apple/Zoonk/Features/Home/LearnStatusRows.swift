@@ -7,6 +7,7 @@ enum LearnSheet: Identifiable {
   case examMoment
   case focusTest
   case limit
+  case page
   case missions
   case upload
   case week

@@ -1,5 +1,6 @@
 package com.zoonk.android.feature.stages
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -90,18 +91,22 @@ fun rangeRows(
 
 @Composable
 fun levelLabel(code: String): String {
-    val name =
-        when (code) {
-            "A1" -> R.string.catalog_level_beginner
-            "A2" -> R.string.placementtest_elementary
-            "B1" -> R.string.catalog_level_intermediate
-            "B2" -> R.string.placementtest_upper_intermediate
-            "C1" -> R.string.catalog_level_advanced
-            "C2" -> R.string.placementtest_proficient
-            else -> return code
-        }
+    val name = levelName(code) ?: return code
     return "$code (${stringResource(name)})"
 }
+
+/** What a language level is called: "A1" is "Beginner". */
+@StringRes
+fun levelName(code: String): Int? =
+    when (code) {
+        "A1" -> R.string.catalog_level_beginner
+        "A2" -> R.string.placementtest_elementary
+        "B1" -> R.string.catalog_level_intermediate
+        "B2" -> R.string.placementtest_upper_intermediate
+        "C1" -> R.string.catalog_level_advanced
+        "C2" -> R.string.placementtest_proficient
+        else -> null
+    }
 
 @Composable
 private fun RangeMeter(

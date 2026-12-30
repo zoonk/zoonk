@@ -1,28 +1,18 @@
 "use client";
 
 import { type OnboardingMissionsView } from "@zoonk/core/onboarding-missions/onboarding-missions-contract";
-import { Drawer, DrawerPopup, DrawerTrigger } from "@zoonk/ui/components/drawer";
+import { createOnDemand } from "@zoonk/ui/lib/on-demand";
 import { CalendarCheckIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import {
-  ListRow,
-  ListRowBody,
-  ListRowButton,
-  ListRowContent,
-  ListRowDescription,
-  ListRowIcon,
-  ListRowLeading,
-  ListRowTitle,
-  ListRowTrailing,
-} from "../_components/list-group";
-import { useCountOf } from "../_utils/count-of";
+import { ListRow, ListRowContent, ListRowIcon, ListRowTitle } from "../_components/list-group";
 import { BuddyArt } from "../buddies/buddy-art";
-import { MissionsRing } from "../buddies/missions-ring";
 import { type LearnBuddy } from "../buddies/use-buddy-name";
+import { MissionSheetRow } from "./mission-sheet-row";
 import { type OnboardingMissionLinks, getCurrentMission } from "./onboarding-mission-links";
 import { useMissionName } from "./onboarding-mission-name";
 import { useStepName } from "./onboarding-mission-words";
-import { OnboardingMissionsSheet } from "./onboarding-missions-sheet";
+
+const missionsSheet = createOnDemand(() => import("./onboarding-missions-sheet"));
 
 export function OnboardingMissionsRow({
   buddy,
@@ -33,7 +23,6 @@ export function OnboardingMissionsRow({
   links: OnboardingMissionLinks;
   missions: OnboardingMissionsView;
 }) {
-  const countOf = useCountOf();
   const missionName = useMissionName();
   const stepName = useStepName(buddy);
   const current = getCurrentMission(missions);
@@ -43,34 +32,18 @@ export function OnboardingMissionsRow({
   }
 
   return (
-    <Drawer>
-      <DrawerTrigger render={<ListRowButton />}>
-        <ListRowLeading>
-          <MissionsRing
-            className="size-6 shrink-0"
-            missions={{ done: current.done, total: current.total }}
-            moment={false}
-          >
-            <BuddyArt buddy={buddy} className="size-4.5" view="face" />
-          </MissionsRing>
-        </ListRowLeading>
-        <ListRowBody>
-          <ListRowContent>
-            <ListRowTitle>{missionName(current.key)}</ListRowTitle>
-            {missions.next && (
-              <ListRowDescription>{stepName(missions.next.step)}</ListRowDescription>
-            )}
-          </ListRowContent>
-          <ListRowTrailing className="font-mono tabular-nums">
-            {countOf(current.done, current.total)}
-          </ListRowTrailing>
-        </ListRowBody>
-      </DrawerTrigger>
-
-      <DrawerPopup>
-        <OnboardingMissionsSheet buddy={buddy} links={links} missions={missions} />
-      </DrawerPopup>
-    </Drawer>
+    <MissionSheetRow
+      art={<BuddyArt buddy={buddy} className="size-full" view="face" />}
+      done={current.done}
+      next={missions.next && stepName(missions.next.step)}
+      sheet={missionsSheet}
+      title={missionName(current.key)}
+      total={current.total}
+    >
+      {({ OnboardingMissionsSheet }, sheet) => (
+        <OnboardingMissionsSheet {...sheet} buddy={buddy} links={links} missions={missions} />
+      )}
+    </MissionSheetRow>
   );
 }
 

@@ -173,7 +173,7 @@ struct DroppedCallView: View {
 }
 
 /// Each refusal's words, on its own screen or as why a dropped call can't go on.
-private enum CallRefusal {
+enum CallRefusal {
   /// For a limit whose day has come, that the call time is back.
   static func title(_ failure: LiveCall.Failure, limit: HelpLimit?, now: Date) -> Text? {
     switch failure {

@@ -144,7 +144,10 @@ test.describe("A block of lessons", () => {
     await skipped.getByRole("button", { name: "Add back" }).click();
 
     await expect(skipped).toHaveCount(0);
-    await expect(current).toContainText("0 of 3");
+
+    await current.getByRole("link").click();
+
+    await expect(findLearnCover(page, lesson.title)).toBeVisible();
   });
 
   test("a tap on a lesson another device already skipped opens the lesson that was tapped", async ({

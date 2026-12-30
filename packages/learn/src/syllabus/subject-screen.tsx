@@ -3,6 +3,7 @@
 import { type SyllabusView } from "@zoonk/core/view-models/syllabus/syllabus-contract";
 import { BottomBar, BottomBarActions } from "@zoonk/ui/components/bottom-bar";
 import { DetailFacts, DetailHero, DetailHeroText, DetailTitle } from "@zoonk/ui/components/detail";
+import { FactSegments } from "@zoonk/ui/components/fact-segments";
 import { useExtracted } from "next-intl";
 import {
   DetailAside,
@@ -10,7 +11,6 @@ import {
   DetailContinueLink,
   DetailLayout,
 } from "../_components/detail-page";
-import { FactSegments } from "../_components/task-meta";
 import { useSubjectScore } from "../exam/use-subject-score";
 import { ReportProblemMenu } from "../feedback/content-feedback-menu";
 import { LearnPageBar } from "../shell/learn-bar";

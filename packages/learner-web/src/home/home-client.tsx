@@ -13,6 +13,7 @@ import { currentVisit } from "@zoonk/utils/page-visit";
 import { useCallback, useTransition } from "react";
 import { useLearnerSite } from "../components/learn/learner-site";
 import { UploadRequestClient } from "../components/learn/upload-request-client";
+import { useFrameLearner } from "../components/learner/learner-seed-provider";
 import { getCourseHref } from "../data/courses/course-href";
 import { retryGoalRebuildAction } from "../frame/goal-status-action";
 import { useRouter } from "../i18n/navigation";
@@ -22,7 +23,7 @@ import { RebuildFollower } from "../lib/goals/rebuild-follower";
 import { useReportTabMissions } from "../lib/learn/tab-missions-provider";
 import { useRefreshOnPlanChange } from "../lib/learn/use-refresh-on-plan-change";
 import { getLessonAgainHref } from "../lib/lessons/lesson-origin";
-import { getMenu } from "../lib/menu";
+import { MENU_URLS } from "../lib/menu-urls";
 import { readLessonReadiness } from "../lib/session/read-lesson-readiness";
 import { readWeeklyRecap } from "../lib/session/read-weekly-recap";
 import { answerHere, openingHere } from "../lib/session/tap-answer";
@@ -39,6 +40,7 @@ import {
 import { CompanyLessonsNotice } from "./company-lessons-notice";
 import { type HomeData } from "./home-view";
 import { getStageHref } from "./stage-param";
+import { usePageMissionLinks } from "./use-page-mission-links";
 import { openStage, usePickedStage } from "./use-picked-stage";
 import { toHostUpload, useUploadAnswer } from "./use-upload-answer";
 import { writtenLessonHref } from "./written-lesson-href";
@@ -150,6 +152,7 @@ export function HomeClient({
   unfinishedGoal: React.ReactNode;
 }) {
   const router = useRouter();
+  const learner = useFrameLearner();
   const [rereading, startReread] = useTransition();
   const refresh = useCallback(() => startReread(() => router.refresh()), [router]);
   const { learn } = data;
@@ -182,6 +185,7 @@ export function HomeClient({
     },
   });
 
+  const pageMission = usePageMissionLinks();
   const uploadAnswer = useUploadAnswer();
   const acceptNextLevel = useAcceptNextLevel();
 
@@ -203,7 +207,7 @@ export function HomeClient({
           ...focusTestActions,
           acceptNextLevel,
           chooseExamOption: (input) => hear(chooseExamOptionAction(goalId, input)),
-          collectionHref: getMenu("collection").url,
+          collectionHref: MENU_URLS.collection,
           courseHref: getCourseHref,
           examHref: "/exam",
           keepStudying: async () => {
@@ -224,6 +228,7 @@ export function HomeClient({
           newGoalHref: company ? homeHref : "/start",
           open: (stop) => toStopOpen({ learn, picked: picked?.view, start: taps.start, stop }),
           openStage,
+          pageMission,
           prepare: taps.prepare,
           readLesson: readLessonReadiness,
           readStageAhead: readAhead,
@@ -249,6 +254,7 @@ export function HomeClient({
         hostRows={toHostRows({ ...uploadAnswer, data })}
         learn={learn}
         news={news}
+        person={learner.status === "ready" ? learner.summary.account : null}
         picked={picked}
         readAt={readAt}
         rereading={rereading}

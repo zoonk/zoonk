@@ -138,6 +138,7 @@ Marks the learner's answer as wrong. -->
     <string name="player_word_heard_as">%1$s (heard as %2$s)</string>
     <string name="player_how_to_say">How to say %1$s</string>
     <string name="player_sounds_like">sounds like %1$s</string>
+    <!-- [play-sound] A button that plays a sound. -->
     <string name="player_listen">Listen</string>
     <string name="player_slowly">Slowly</string>
     <!-- [button] Closes the player or its result once the learner has finished. -->

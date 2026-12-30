@@ -306,7 +306,7 @@ describe("the buddy's conversation", () => {
     await expect.element(page.getByText("Thinking…")).not.toBeInTheDocument();
   });
 
-  it("links the app only once the answer's saved text arrives, and opens a block as Today does", async () => {
+  it("links the app only once the answer's saved text arrives, and opens a block as Learn does", async () => {
     const api = stubTutorApi({ lesson: buildLesson([teachingStep("check")]) });
     const stream = tutorAnswerStream();
     api.next("answer", () => Promise.resolve(stream.response));

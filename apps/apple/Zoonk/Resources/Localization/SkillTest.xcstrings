@@ -1,0 +1,145 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld to pass" : {
+      "comment" : "How many correct answers pass a test."
+    },
+    "Allow the microphone. The test ends with a call." : {},
+    "Back" : {},
+    "Checking your writing and speaking" : {},
+    "Connection lost" : {},
+    "End the call now?" : {},
+    "Go on" : {},
+    "Keep going" : {},
+    "Keep talking" : {},
+    "Leave the test?" : {},
+    "More time" : {
+      "comment" : "Switch to double the test time."
+    },
+    "New questions" : {},
+    "Not now" : {},
+    "On your own. Once you start, the clock runs." : {
+      "comment" : "Take the test without help. The clock runs from Start."
+    },
+    "Part %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Part %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Pick a level to test" : {},
+    "Read and listen" : {},
+    "See result" : {},
+    "Show on my page" : {},
+    "Show where you used it" : {},
+    "skill to go" : {
+      "comment" : "[under-its-number] The count is already shown above this label."
+    },
+    "skills to go" : {
+      "comment" : "[under-its-number] The count is already shown above this label."
+    },
+    "Start" : {
+      "comment" : "[start-button] Start the test."
+    },
+    "Start learning" : {},
+    "Take the test" : {
+      "comment" : "Opens the test of someone’s skill."
+    },
+    "Talk" : {
+      "comment" : "Spoken part of a language test."
+    },
+    "That didn’t go through. Try again in a moment." : {},
+    "That’s everything" : {},
+    "The clock keeps running. Come back before it ends to go on." : {},
+    "Time’s up" : {},
+    "topic to go" : {
+      "comment" : "[under-its-number] The count is already shown above this label."
+    },
+    "topics to go" : {
+      "comment" : "[under-its-number] The count is already shown above this label."
+    },
+    "We had a problem, so your time stopped." : {},
+    "Write" : {
+      "comment" : "Writing part of a language test."
+    },
+    "You can’t call again, and there’s still time to talk." : {},
+    "You passed" : {},
+    "Your answers are saved." : {},
+    "Your next try" : {},
+    "Your text is kept on this device." : {},
+    "Your time is stopped. Come back any time to finish it." : {},
+    "Call again to go on from where you were." : {},
+    "Check your microphone, then call again." : {},
+    "Finish here" : {},
+    "We didn’t hear you" : {},
+    "What you said so far counts." : {},
+    "Your call time is up" : {},
+    "%lld of at least %lld words" : {
+      "comment" : "Under a text somebody writes in a test: how many words it has so far, and the fewest it needs.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of at least %#@total@"
+          },
+          "substitutions" : {
+            "total" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg word"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "new",
+                      "value" : "%arg words"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "At least %lld words" : {
+      "comment" : "Beside “Write”, before a test: how long the text has to be.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "At least %lld word"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "new",
+                  "value" : "At least %lld words"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Pass for a <check></check> on your page" : {
+      "comment" : "On the one test a skill has: what passing gives. <check></check> is a check mark."
+    },
+    "This test needs a subscription" : {
+      "comment" : "Over Subscribe, once a free learner pressed Start."
+    }
+  },
+  "version" : "1.0"
+}

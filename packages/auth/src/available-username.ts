@@ -19,12 +19,17 @@ export async function findAvailableUsername(email: string): Promise<string | nul
     ),
   ].filter((candidate) => isUsernameAllowed(candidate));
 
-  const taken = await db.query.users.findMany({
+  const isCandidate = {
     columns: { username: true },
-    where: { username: { in: [...candidates] } },
-  });
+    where: { username: { in: candidates } },
+  } as const;
 
-  const takenUsernames = new Set(taken.map((user) => user.username));
+  const taken = await Promise.all([
+    db.query.users.findMany(isCandidate),
+    db.query.pastUsernames.findMany(isCandidate),
+  ]);
+
+  const takenUsernames = new Set(taken.flat().map((row) => row.username));
 
   return candidates.find((candidate) => !takenUsernames.has(candidate)) ?? null;
 }

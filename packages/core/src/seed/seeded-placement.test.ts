@@ -83,7 +83,7 @@ function languageCourse(): SeedCourse {
 
 async function reseed(course: SeedCourse) {
   const organization = await organizationFixture();
-  await writeLibraryCourse({ course, db, organizationId: organization.id });
+  await writeLibraryCourse({ course, db, organizationId: organization.id, pictureIds: new Map() });
 }
 
 describe("a reseed of a language course's level test", () => {

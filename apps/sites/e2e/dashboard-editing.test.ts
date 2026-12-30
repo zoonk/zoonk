@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type Page, type Route } from "@playwright/test";
 import { type Filter, db, eq, foundRow, tables } from "@zoonk/db";
 import { brandSiteFixture } from "@zoonk/testing/fixtures/brands";
+import { brandTopicFixture } from "@zoonk/testing/fixtures/products";
 import { siteAccount } from "./site-account";
 import { expect, test } from "./test";
 import { subscribeCompany } from "./visited-company";
@@ -71,16 +72,16 @@ test("keeps what someone typed when a teammate changed it first, and takes no ed
   page,
   visitSite,
 }) => {
-  const { cookie, host, page: words } = await ownCompany();
+  const { cookie, host, organization, page: words } = await ownCompany();
   const origin = await visitSite({ cookie, host });
   await page.goto(`${origin}/dashboard/settings/page`);
 
   const line = page.getByRole("textbox", { name: "Line under your name" });
-  const example = page.getByRole("textbox", { name: "Example answer" });
+  const name = page.getByRole("textbox", { exact: true, name: "Name" });
   const publish = page.getByRole("button", { name: "Publish" });
 
   await line.fill("Which bill is late?");
-  await example.fill("chase a late bill");
+  await name.fill("Papertrail Books");
 
   await db
     .update(tables.brandPages)
@@ -91,7 +92,7 @@ test("keeps what someone typed when a teammate changed it first, and takes no ed
   await publish.click();
 
   await expect(line).toBeDisabled();
-  await expect(example).toBeDisabled();
+  await expect(name).toBeDisabled();
 
   letGo();
 
@@ -100,7 +101,11 @@ test("keeps what someone typed when a teammate changed it first, and takes no ed
 
   await expect
     .poll(() => db.query.brandPages.findFirst({ where: { id: words.id } }).then(foundRow))
-    .toMatchObject({ example: "chase a late bill", line: "Who owes you money?" });
+    .toMatchObject({ line: "Who owes you money?" });
+
+  await expect
+    .poll(() => db.query.organizations.findFirst({ where: { id: organization.id } }))
+    .toMatchObject({ name: "Papertrail Books" });
 
   await publish.click();
 
@@ -109,7 +114,74 @@ test("keeps what someone typed when a teammate changed it first, and takes no ed
     .toMatchObject({ line: "Which bill is late?" });
 });
 
-test("puts a course first by dragging and hides another, with the keyboard alone, before any plan", async ({
+test("keeps what someone typed in a sheet that closes under them, until it's published", async ({
+  page,
+  visitSite,
+}) => {
+  const { cookie, host, product } = await ownCompany();
+  const origin = await visitSite({ cookie, host });
+  await page.goto(`${origin}/dashboard/products/${product.id}`);
+
+  const add = page.getByRole("button", { exact: true, name: "Add" });
+  const title = page.getByRole("textbox", { name: "What they do" });
+  await add.click();
+  await title.fill("Track overdue payments");
+  await page.getByRole("textbox", { name: "How it helps" }).fill("See who needs a reminder.");
+  await page.keyboard.press("Escape");
+
+  await expect(title).toBeHidden();
+  await expect(add).toBeFocused();
+
+  await add.click();
+
+  await expect(title).toHaveValue("Track overdue payments");
+
+  await page.getByRole("button", { name: "Publish" }).click();
+
+  await expect(page.getByRole("button", { name: "Track overdue payments" })).toBeVisible();
+
+  await add.click();
+
+  await expect(title).toHaveValue("");
+});
+
+test("adds a job from another posting's list, a line each, with the place typed as its row is pressed", async ({
+  page,
+  visitSite,
+}) => {
+  const { cookie, host } = await ownCompany();
+  const origin = await visitSite({ cookie, host });
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto(`${origin}/dashboard/jobs/new`);
+
+  await page.getByRole("textbox", { name: "Job title" }).fill("Bookkeeper");
+  await page.getByRole("textbox", { name: "Where people apply" }).fill("papertrail.example/jobs");
+  await page.getByText("Add a place").click();
+  await page.keyboard.type("Porto, Portugal");
+
+  await page
+    .locator("section", { has: page.getByRole("heading", { name: "What they’ll do" }) })
+    .getByRole("button", { name: "Add a line" })
+    .click();
+
+  await page.evaluate(() =>
+    navigator.clipboard.writeText("- Close the books each month\n- Match payments to invoices"),
+  );
+
+  await page.keyboard.press("ControlOrMeta+V");
+  await page.getByRole("button", { name: "Add job" }).click();
+  await page.getByRole("link", { name: "Bookkeeper Porto, Portugal" }).click();
+
+  await expect(
+    page.getByRole("button", { exact: true, name: "Close the books each month" }),
+  ).toBeVisible();
+
+  await expect(
+    page.getByRole("button", { exact: true, name: "Match payments to invoices" }),
+  ).toBeVisible();
+});
+
+test("drags a course to the top of another topic and hides another, with the keyboard alone, before any plan", async ({
   page,
   visitSite,
 }) => {
@@ -117,11 +189,9 @@ test("puts a course first by dragging and hides another, with the keyboard alone
   const organizationId = organization.id;
   await db.delete(tables.subscriptions).where(eq(tables.subscriptions.referenceId, organizationId));
 
-  const shelf = foundRow(
-    await db.insert(tables.academyShelves).values({ organizationId, position: 0 }).returning(),
-  );
-
+  const topic = await brandTopicFixture({ organizationId, words: { en: "Getting paid" } });
   const titles = ["Ask for a deposit", "Say no kindly", "Close the month"];
+  const alone = titles.length - 1;
 
   await Promise.all(
     titles.map(async (title, position) => {
@@ -129,6 +199,7 @@ test("puts a course first by dragging and hides another, with the keyboard alone
         await db
           .insert(tables.courses)
           .values({
+            brandTopicId: position === alone ? null : topic.id,
             language: "en",
             normalizedTitle: title,
             organizationId,
@@ -149,7 +220,6 @@ test("puts a course first by dragging and hides another, with the keyboard alone
           plan: [{ does: null, title: "Start" }],
           position,
           productId: product.id,
-          shelfId: shelf.id,
         });
     }),
   );
@@ -157,10 +227,10 @@ test("puts a course first by dragging and hides another, with the keyboard alone
   const origin = await visitSite({ cookie, host });
   await page.goto(`${origin}/dashboard/courses`);
 
-  const rows = page.getByRole("list", { name: "Courses" }).getByRole("listitem");
+  const rows = page.getByRole("list", { name: "Getting paid" }).getByRole("listitem");
   const said = page.locator("[data-slot=toast-title]");
 
-  await expect(rows).toHaveCount(titles.length);
+  await expect(rows).toHaveCount(alone);
 
   const grip = page.getByRole("button", { name: "Move “Close the month”" });
 
@@ -169,20 +239,21 @@ test("puts a course first by dragging and hides another, with the keyboard alone
   await grip.focus();
   await page.keyboard.press("Space");
 
-  await expect(page.getByText("Close the month is over position 3")).toBeAttached();
+  await expect(page.getByText("Close the month is over position 1 of No topic")).toBeAttached();
 
   // A key sent within milliseconds of the pickup is dropped. One more at the top changes nothing.
   await expect(async () => {
     await page.keyboard.press("ArrowUp");
 
-    await expect(page.getByText("Close the month is over position 1")).toBeAttached({
-      timeout: 500,
-    });
+    await expect(page.getByText("Close the month is over position 1 of Getting paid")).toBeAttached(
+      { timeout: 500 },
+    );
   }).toPass();
 
   await page.keyboard.press("Space");
 
-  await expect(said.first()).toHaveText("New order saved");
+  await expect(said.first()).toHaveText("Moved to Getting paid");
+  await expect(rows).toHaveCount(titles.length);
   await expect(rows.first()).toContainText("Close the month");
 
   await page.getByRole("button", { name: "Change “Say no kindly”" }).focus();
@@ -197,12 +268,12 @@ test("puts a course first by dragging and hides another, with the keyboard alone
       db.query.academyCourses.findMany({
         columns: { hiddenAt: true },
         orderBy: { position: "asc" },
-        where: { shelfId: shelf.id },
-        with: { course: { columns: { title: true } } },
+        where: { course: { organizationId }, position: { isNotNull: true } },
+        with: { course: { columns: { brandTopicId: true, title: true } } },
       }),
     )
     .toMatchObject([
-      { course: { title: "Close the month" }, hiddenAt: null },
+      { course: { brandTopicId: topic.id, title: "Close the month" }, hiddenAt: null },
       { course: { title: "Ask for a deposit" }, hiddenAt: null },
       { course: { title: "Say no kindly" }, hiddenAt: expect.any(Date) },
     ]);

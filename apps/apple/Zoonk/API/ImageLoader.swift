@@ -30,6 +30,7 @@ final class ImageLoader {
   private let filesURL: URL
   private let cache = NSCache<NSString, UIImage>()
   private var inFlight: [String: Task<UIImage?, Never>] = [:]
+  private var sessions = 0
 
   init(apiBaseURL: URL, fetch: @escaping Fetch) {
     self.fetch = fetch
@@ -95,7 +96,13 @@ final class ImageLoader {
       await Self.download(request, maxPixelSize: maxPixelSize, fetch: fetch)
     }
     inFlight[key] = task
+    let session = sessions
     let image = await task.value
+
+    guard session == sessions else {
+      return image
+    }
+
     inFlight[key] = nil
 
     if let image {
@@ -103,6 +110,15 @@ final class ImageLoader {
     }
 
     return image
+  }
+
+  /// Leaves none of a session's pictures on the device. What someone hides on their own page has a
+  /// public address, so it's kept as any public picture until their session ends.
+  func forgetPictures() {
+    sessions += 1
+    inFlight = [:]
+    cache.removeAllObjects()
+    URLCache.shared.removeAllCachedResponses()
   }
 
   /// What the picture is kept under: a private picture's key holds its session, so another session

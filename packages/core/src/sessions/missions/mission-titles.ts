@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "@zoonk/db";
-import { getStageTitle, loadStageCards } from "../../plans/_utils/stage-view";
+import { loadStageTitles } from "../../plans/_utils/stage-view";
 import { type PathItem } from "../../plans/path/path-item";
 import { listStages } from "../../plans/path/stages";
 import { type MissionPick } from "./catalog";
@@ -19,13 +19,11 @@ async function loadStageName({
     lessons.some(({ lessonId }) => lessonId && pick.anchor.lessonIds?.includes(lessonId)),
   );
 
-  return (
-    stage &&
-    getStageTitle({
-      cards: await loadStageCards({ graph: { skills: [] }, shown: [stage], stages }),
-      lessons: stage.lessons,
-    })
-  );
+  const [title] = stage
+    ? await loadStageTitles({ graph: { skills: [] }, shown: [stage], stages })
+    : [];
+
+  return title;
 }
 
 /** Language unit titles may require the library because their plan skills do not carry them. */

@@ -1,7 +1,9 @@
 import "server-only";
 import { type Goal, asc, db } from "@zoonk/db";
 import { type InstrumentId } from "../../library/instruments/play-contract";
+import { loadStageTitles } from "../../plans/_utils/stage-view";
 import { type PathItem } from "../../plans/path/path-item";
+import { listStages } from "../../plans/path/stages";
 import {
   type BuiltPlaySet,
   type PickedPart,
@@ -14,7 +16,6 @@ import {
 import { getReviewHorizon } from "../../sessions/_utils/load-review-capsules";
 import { getPlanSkillIds } from "../../sessions/_utils/review-skills";
 import { type BlockPayload, toBlockPayload } from "../../sessions/block-payload";
-import { loadBlockTitle } from "./block-title";
 import { loadLessonSkillIds } from "./lesson-skills";
 import { type PathFacts } from "./path-facts";
 import { getPlanInstrument } from "./plan-instrument";
@@ -136,9 +137,9 @@ export async function planPlayStop({
     return { status: "gone" };
   }
 
-  const [picked, title] = await Promise.all([
+  const [picked, [title]] = await Promise.all([
     pickStopParts({ goal, instrument, stop }),
-    loadBlockTitle({ block: stage, client: db, facts }),
+    loadStageTitles({ graph: facts.graph, shown: [stage], stages: listStages(facts.items) }),
   ]);
 
   const set = buildPlaySet({ instrument, language: goal.language, picked });
@@ -150,7 +151,12 @@ export async function planPlayStop({
           estimatedMinutes: set.minutes,
           kind: "practice",
           lessonId: null,
-          payload: { ...toPlayPayload(set), planItemId: item.id, planItemKey: item.key, title },
+          payload: {
+            ...toPlayPayload(set),
+            planItemId: item.id,
+            planItemKey: item.key,
+            title: title || null,
+          },
         },
         starts: true,
         status: "ready",

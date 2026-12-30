@@ -6,9 +6,7 @@ import { SIDEBAR_ITEM_CLASS } from "@zoonk/ui/components/sidebar";
 import { BarSearch, SidebarSearch, SidebarTooltip } from "@zoonk/ui/components/sidebar-toggle";
 import { MessageSquareIcon } from "lucide-react";
 import { useExtracted } from "next-intl";
-import { type SitePlace, useLearnerSite } from "../components/learn/learner-site";
-import { getMenu } from "../lib/menu";
-import { SidebarLink, type SidebarLinkProps, type StudyMenu } from "./sidebar-link";
+import { useLearnerSite } from "../components/learn/learner-site";
 
 export function LearnSidebarSearch() {
   const t = useExtracted();
@@ -65,16 +63,4 @@ export function LearnSidebarFeedback() {
       </button>
     </SidebarTooltip>
   );
-}
-
-export function LearnSidebarLink({ menu, ...props }: { label: string; menu: StudyMenu }) {
-  return <SidebarLink {...props} href={getMenu(menu).url} menu={menu} />;
-}
-
-/** A page this site has nowhere to send someone for gets no row. */
-export function LearnSidebarPlace(
-  props: Omit<SidebarLinkProps, "href" | "menu"> & { menu: SitePlace },
-) {
-  const href = useLearnerSite().places[props.menu];
-  return href ? <SidebarLink {...props} href={href} /> : null;
 }

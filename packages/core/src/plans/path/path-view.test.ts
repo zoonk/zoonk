@@ -92,7 +92,7 @@ describe(getGoalPath, () => {
     expect(after.result).toMatchObject({ plan: { numbers: fields.numbers }, status: "ready" });
   });
 
-  it("lists every stop of the path in its order, and starts where Today does", async () => {
+  it("lists every stop of the path in its order, and starts where Learn does", async () => {
     freezeClock(PATH_NOW);
 
     const { goal, items, plan } = await pathGoalFixture({

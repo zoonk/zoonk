@@ -28,7 +28,7 @@ export const MOMENTS: readonly Moment[] = [
   {
     id: "missions",
     summary:
-      "On Today, the buddy wears the day's missions as a ring, one arc each. The last one closes the ring in violet, with no screen of its own.",
+      "On Learn, the buddy wears the day's missions as a ring, one arc each. The last one closes the ring in violet, with no screen of its own.",
     title: "The missions' ring",
     where: "`MissionsRing`, in `MissionsRow` beside how many are done.",
   },

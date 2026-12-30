@@ -13,6 +13,7 @@ import { readTodayFocusTest } from "../../learner/placement/focus-test-summary";
 import { toGoalUploadRequest } from "../../library/sources/goal-upload-request";
 import { listGoalChangeNotices } from "../../library/sources/source-change-notices";
 import { loadOnboardingMissionsView } from "../../onboarding-missions/onboarding-missions-view";
+import { loadPageMission } from "../../people/mission/load-page-mission";
 import { readPathItems } from "../../plans/path/path-items";
 import { toIsoDate } from "../../plans/path/plan-date";
 import { listStages } from "../../plans/path/stages";
@@ -108,9 +109,10 @@ export async function loadGoalDay({
     return null;
   }
 
-  const [onboardingMissions, dailyMissionsTomorrow] = await Promise.all([
+  const [onboardingMissions, dailyMissionsTomorrow, pageMission] = await Promise.all([
     loadOnboardingMissionsView({ goalId: id, stops: next, userId }),
     endedOnboardingToday({ goal, now }),
+    loadPageMission({ now, userId }),
   ]);
 
   return {
@@ -123,6 +125,7 @@ export async function loadGoalDay({
       goal: { displayName, examDocument: getExamDocument(goal), id, kind, title },
       missions: toGoalMissions({ goalId: id, next, picks }),
       onboardingMissions,
+      pageMission,
       userId,
       week,
     },

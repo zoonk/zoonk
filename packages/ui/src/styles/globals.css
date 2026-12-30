@@ -1,24 +1,10 @@
 @layer theme, base, components, utilities;
 
-@import "./theme.css";
-@import "tailwindcss/preflight.css" layer(base);
-@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "./base.css";
 @import "./math.css";
 
 /* What `scroll-fade` animates, and `shimmer`'s still version. They sit here, since every sheet that generates classes imports `theme.css` and would repeat them. */
 @property --scroll-fade-b {
-  syntax: "<length-percentage>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --scroll-fade-s {
-  syntax: "<length-percentage>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --scroll-fade-e {
   syntax: "<length-percentage>";
   inherits: false;
   initial-value: 0px;
@@ -55,11 +41,7 @@
   inherits: false;
 }
 
-/* What each token means and where it goes: `apps/playground/src/design-system/color.ts`. */
 :root {
-  --radius: 0.625rem;
-  --press-scale: 0.97;
-
   /*
    * What a page's frame tells the pieces that reach its edges (the page top's bar, the bottom
    * bar): its side padding, its bottom padding, the height of what it docks under the page (a
@@ -102,18 +84,12 @@
     --row-pad: 0.4375rem;
   }
 
-  --background: var(--color-white);
-  --foreground: oklch(0.185 0.004 286);
   --card: var(--color-white);
   --card-foreground: oklch(0.185 0.004 286);
   --popover: var(--color-white);
   --popover-foreground: oklch(0.185 0.004 286);
-  --primary: oklch(0.185 0.004 286);
-  --primary-foreground: oklch(0.985 0.001 106);
   --secondary: oklch(0.96 0.002 106);
   --secondary-foreground: oklch(0.185 0.004 286);
-  --muted: oklch(0.96 0.002 106);
-  --muted-foreground: oklch(0.505 0.012 286);
   --faint: oklch(0.54 0.012 286);
   --surface-3: oklch(0.939 0.004 106.5);
   --accent: oklch(0.96 0.002 106);
@@ -126,12 +102,8 @@
   --selected-tint: color-mix(in srgb, var(--selected) 6%, transparent);
   --warning: oklch(0.74 0.14 70);
   --warning-text: oklch(0.482 0.11 60);
-  --success: oklch(0.66 0.14 252);
   --success-text: oklch(0.476 0.15 255);
   --ground: oklch(0.975 0.0015 106);
-  --border: oklch(0 0 0 / 7%);
-  --input: oklch(0 0 0 / 13%);
-  --ring: var(--color-primary);
   --energy: oklch(0.782 0.158 72.3);
   --brain: oklch(0.64 0.17 293);
   --brain-text: oklch(0.494 0.19 293);
@@ -180,15 +152,10 @@
 
 @media (prefers-color-scheme: light) and (prefers-contrast: more) {
   :root {
-    --foreground: var(--color-black);
     --card-foreground: var(--color-black);
     --popover-foreground: var(--color-black);
-    --primary: var(--color-black);
-    --primary-foreground: var(--color-white);
     --secondary: var(--color-neutral-200);
     --secondary-foreground: var(--color-black);
-    --muted: var(--color-neutral-200);
-    --muted-foreground: var(--color-neutral-700);
     --faint: oklch(0.405 0 0);
     --surface-3: var(--color-neutral-300);
     --accent: var(--color-neutral-200);
@@ -198,11 +165,8 @@
     --selected-tint: var(--color-neutral-300);
     --warning: var(--color-amber-800);
     --warning-text: oklch(0.421874 0.118216 46.201);
-    --success: var(--color-blue-800);
     --success-text: var(--success);
     --ground: var(--color-neutral-100);
-    --border: var(--color-neutral-950);
-    --input: var(--color-neutral-950);
     --energy: var(--color-amber-700);
     --brain: var(--color-violet-800);
     --brain-text: var(--brain);
@@ -231,18 +195,12 @@
 
 :root {
   @variant dark {
-    --background: oklch(0.145 0.0025 286);
-    --foreground: oklch(0.94 0.003 286);
     --card: oklch(0.178 0.004 286);
     --card-foreground: oklch(0.94 0.003 286);
     --popover: oklch(0.195 0.004 286);
     --popover-foreground: oklch(0.94 0.003 286);
-    --primary: oklch(0.94 0.003 286);
-    --primary-foreground: oklch(0.145 0.0025 286);
     --secondary: oklch(0.225 0.005 286);
     --secondary-foreground: oklch(0.94 0.003 286);
-    --muted: oklch(0.225 0.005 286);
-    --muted-foreground: oklch(0.653 0.015 286);
     --faint: oklch(0.615 0.016 286);
     --surface-3: oklch(0.245 0.008 285.8);
     --accent: oklch(0.225 0.005 286);
@@ -252,11 +210,8 @@
     --selected-tint: color-mix(in srgb, var(--selected) 9%, transparent);
     --warning: oklch(0.83 0.12 80);
     --warning-text: var(--warning);
-    --success: oklch(0.77 0.11 248);
     --success-text: var(--success);
     --ground: oklch(0.16 0.003 286);
-    --border: oklch(1 0 0 / 7.5%);
-    --input: oklch(1 0 0 / 13%);
     --brain: oklch(0.75 0.13 293);
     --brain-text: oklch(0.83 0.09 293);
     --kind-review: oklch(0.83 0.11 80);
@@ -289,18 +244,12 @@
 :root {
   @variant dark {
     @media (prefers-contrast: more) {
-      --background: var(--color-black);
-      --foreground: var(--color-white);
       --card: var(--color-black);
       --card-foreground: var(--color-white);
       --popover: var(--color-black);
       --popover-foreground: var(--color-white);
-      --primary: var(--color-white);
-      --primary-foreground: var(--color-black);
       --secondary: var(--color-neutral-700);
       --secondary-foreground: var(--color-white);
-      --muted: var(--color-neutral-800);
-      --muted-foreground: oklch(0.78 0 0);
       --faint: oklch(0.76 0 0);
       --surface-3: oklch(0.29 0 0);
       --accent: var(--color-neutral-700);
@@ -310,11 +259,8 @@
       --selected-tint: oklch(0.29 0 0);
       --warning: var(--color-amber-300);
       --warning-text: var(--color-amber-50);
-      --success: var(--color-blue-200);
       --success-text: var(--color-blue-50);
       --ground: var(--color-neutral-900);
-      --border: var(--color-neutral-50);
-      --input: var(--color-neutral-50);
       --energy: var(--color-amber-200);
       --brain: var(--color-violet-200);
       --brain-text: var(--color-violet-50);
@@ -479,7 +425,6 @@
     --animate-draw: none;
     --animate-dip: none;
     --animate-travel: none;
-    --press-scale: 1;
   }
 
   *,
@@ -497,10 +442,6 @@
 }
 
 @layer base {
-  :root {
-    color-scheme: light dark;
-  }
-
   /* An app page that gets shorter drops its scrollbar: with its room kept, nothing beside it moves. */
   :root:has([data-slot="learn-shell"], [data-slot="public-page"]):not(:has([data-task-layer])) {
     scrollbar-gutter: stable;
@@ -550,69 +491,6 @@
     }
   }
 
-  * {
-    @apply border-border outline-ring/50;
-  }
-
-  /*
-   * An element with nothing in it is a drawing made of its fill (a meter's part, a chart's bar, a
-   * dot), which forced colors would paint as the page. It keeps its own colors there, as an SVG does.
-   */
-  @media (forced-colors: active) {
-    :is(div, span):empty {
-      forced-color-adjust: none;
-    }
-  }
-
-  /*
-   * Forced colors (Windows' contrast themes) drop every shadow, and a focus ring is one, so there
-   * focus is an outline, over a control's own `outline-none`. It goes where the ring would: on the
-   * box around a see-through control or a grouped field, the code field's next slot, the row a
-   * search's arrow keys are on, and inside an edge that would cut it. A title or a region that only
-   * a script focuses, and that draws no ring, stays bare.
-   */
-  @media (forced-colors: active) {
-    :focus-visible:not(
-      [tabindex="-1"]:not([class*="focus-visible:"]),
-      [data-slot="input-group-control"],
-      [data-slot="input-otp"],
-      [data-slot="command-input"],
-      [class*="focus-within:ring-ring"] *
-    ),
-    [class*="focus-within:ring-ring"]:focus-within,
-    :has(> :is(.sr-only, .opacity-0, .opacity-0\!):focus-visible),
-    :has(> :is(.opacity-0, .opacity-0\!) :focus-visible),
-    [data-slot="input-group"]:has([data-slot="input-group-control"]:focus-visible),
-    [data-slot="slider-thumb"]:has(:focus-visible),
-    [data-slot="input-otp-slot"][data-active="true"],
-    [data-slot="command-search-field"]:has(
-      [data-slot="command-input"]:focus-visible:not([aria-activedescendant])
-    ),
-    :root:has([data-slot="command-input"]:focus-visible)
-      :is([data-slot="command-item"][data-highlighted], [role="option"][data-active]) {
-      outline: 2px solid Highlight !important;
-      outline-offset: 1px;
-    }
-
-    [class*="focus-visible:ring-inset"],
-    [class*="focus-within:ring-inset"] {
-      outline-offset: -2px !important;
-    }
-  }
-
-  /* Every line of text avoids leaving a word alone on its last line; titles' type roles balance theirs instead. */
-  body {
-    @apply bg-background text-foreground;
-    letter-spacing: -0.006em;
-    text-wrap-style: pretty;
-  }
-
-  /* Preflight sets bold text to `bolder`, which is 700; the heaviest weight here is 600. */
-  b,
-  strong {
-    @apply font-semibold;
-  }
-
   /* The browser draws its own filled calendar on a date field; this is Lucide's, in the muted tone. */
   input[type="date"]::-webkit-calendar-picker-indicator {
     background: var(--muted-foreground);
@@ -624,12 +502,6 @@
   /* An empty date field shows its format where a text field shows a placeholder, so in its tone. */
   input[type="date"][value=""] {
     color: var(--muted-foreground);
-  }
-
-  /* Browsers break Korean inside words by default; Korean wraps between them, at the spaces. */
-  :lang(ko) {
-    word-break: keep-all;
-    overflow-wrap: break-word;
   }
 }
 
@@ -730,8 +602,4 @@
       --edge-under: 3rem;
     }
   }
-}
-
-::selection {
-  @apply bg-primary text-primary-foreground;
 }
