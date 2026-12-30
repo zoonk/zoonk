@@ -129,18 +129,18 @@ export async function getWritingIdea(): Promise<ToolIdea> {
     }),
     lead: t("Write a few lines of your own. We mark one and tell you what it does to a reader."),
     scene: (
-      <Scene height={820} phone={540}>
+      <Scene height={900} phone={640}>
         <Piece
           alt={t("The first lines of a story, with the last one underlined and explained.")}
-          at={[60, 120, 460, 3]}
+          at={[80, 80, 430, 3]}
           name="lessonStory"
-          phone={[22, 40, 340, 2]}
+          phone={[28, 30, 320, 2]}
         />
         <Prop
-          at={[-90, 530, 240, -8]}
-          layer={4}
+          at={[400, -10, 220, 8]}
+          layer={1}
           name="creative-writing"
-          phone={[4, 380, 130, -8]}
+          phone={[262, -52, 124, 8]}
         />
       </Scene>
     ),

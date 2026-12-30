@@ -3488,9 +3488,11 @@ msgid "A lesson on sound waves in the iPhone app, with two waves that cancel out
 msgstr "Uma aula sobre ondas sonoras no app para iPhone, com duas ondas que se cancelam."
 
 #: src/components/marketing/app-download/download-page.tsx
-msgctxt "marketing.RRgO4I"
-msgid "A piano lesson in the Android app, just answered right."
-msgstr "Uma aula de piano no app para Android, com a resposta certa."
+#: src/components/marketing/features-wall.tsx
+#: src/components/marketing/pages/short-lessons.tsx
+msgctxt "marketing.dxRYMT"
+msgid "A lesson on the layers of Earth: match each number on the picture to its name."
+msgstr "Uma aula sobre as camadas da Terra: associe cada número da imagem ao nome correspondente."
 
 #. The download page's headline, over the App Store and Google Play buttons: Zoonk has an app for the visitor's phone. <em> marks the part on its own line.
 #: src/components/marketing/app-download/download-page.tsx
@@ -3612,12 +3614,6 @@ msgstr "Um lembrete por e-mail programado para o horário que você escolheu."
 msgctxt "marketing.Lwp2hg"
 msgid "Lessons you’ll actually finish."
 msgstr "Aulas que você realmente vai concluir."
-
-#: src/components/marketing/features-wall.tsx
-#: src/components/marketing/pages/short-lessons.tsx
-msgctxt "marketing.dxRYMT"
-msgid "A lesson on the layers of Earth: match each number on the picture to its name."
-msgstr "Uma aula sobre as camadas da Terra: associe cada número da imagem ao nome correspondente."
 
 #: src/components/marketing/features-wall.tsx
 msgctxt "marketing.h_s6L2"

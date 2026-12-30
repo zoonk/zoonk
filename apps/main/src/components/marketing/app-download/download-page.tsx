@@ -67,13 +67,15 @@ async function DownloadHero() {
             phone={[186, 70, 210, 7]}
           />
           <Piece
-            alt={t("A piano lesson in the Android app, just answered right.")}
-            at={[45, 60, 330, -6]}
+            alt={t(
+              "A lesson on the layers of Earth: match each number on the picture to its name.",
+            )}
+            at={[45, 40, 310, -6]}
             device="android"
             eager
             layer={3}
-            name="piano"
-            phone={[14, 28, 214, -6]}
+            name="earth"
+            phone={[14, 28, 206, -6]}
           />
         </Scene>
       }

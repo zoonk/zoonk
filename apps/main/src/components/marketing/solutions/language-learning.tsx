@@ -160,7 +160,7 @@ export async function getLanguageLearningSolution(): Promise<SolutionContent> {
           "Call a character and talk it through. Then see what went well, and what to say next time.",
         ),
         scene: (
-          <Scene height={880} phone={620}>
+          <Scene height={905} phone={645}>
             <Piece
               alt={t("A practice call about to start, with who you’ll talk to and why.")}
               at={[-20, 90, 360, -5]}
@@ -170,10 +170,10 @@ export async function getLanguageLearningSolution(): Promise<SolutionContent> {
             <Cast at={[340, 130, 210, 8]} layer={1} name="zu-cheer" phone={[248, 60, 135, 8]} />
             <Piece
               alt={t("After a practice call: what the learner said, and a better way to say it.")}
-              at={[90, 370, 440, 2]}
+              at={[90, 395, 440, 2]}
               layer={3}
               name="callFeedback"
-              phone={[40, 230, 340, 2]}
+              phone={[40, 255, 340, 2]}
             />
           </Scene>
         ),
