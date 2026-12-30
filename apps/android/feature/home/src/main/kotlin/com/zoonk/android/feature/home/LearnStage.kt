@@ -95,11 +95,13 @@ internal fun LearnStage(
                     ?.toInt()
                     ?.takeIf { it > 1 }
                     ?.let { pluralStringResource(R.plurals.learn_days, it, it) }
-            StageRoad(road.toRoad(day.goal.displayName, days), buddy, onMark = { mark ->
-                road.stages.firstOrNull { it.number == mark.stage }?.let {
-                    actions.navigate(if (it.id == road.current?.id) AppRoute.Learn else AppRoute.Stage(it.id))
-                }
-            }, onGoal = all, selectedStage = picked?.stage?.number)
+            StageRoad(
+                road.toRoad(day.goal.displayName, days),
+                buddy,
+                onMark = actions.navigate,
+                onGoal = all,
+                selectedStage = picked?.stage?.number,
+            )
         }
         Column(Modifier.pageItem()) {
             if (road != null) {

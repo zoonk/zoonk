@@ -36,7 +36,7 @@ internal fun focusTestLine(summary: FocusTestSummary): String =
     }
 
 @Composable
-internal fun PlanFocusTestRow(
+internal fun FocusTestItem(
     summary: FocusTestSummary,
     onOpen: () -> Unit,
 ) {
@@ -46,7 +46,7 @@ internal fun PlanFocusTestRow(
             FocusTestSummary.State.CHECKED -> stringResource(R.string.plan_test_result)
             else -> null
         }
-    TestRow(R.drawable.ic_my_location, stringResource(R.string.focustest_title), end, onOpen)
+    TestRow(R.drawable.ic_my_location, stringResource(R.string.focustest_title), end, onOpen, inMenu = true)
 }
 
 @Composable
@@ -55,7 +55,12 @@ private fun TestRow(
     title: String,
     end: String?,
     onOpen: () -> Unit,
+    inMenu: Boolean,
 ) {
+    if (inMenu) {
+        MenuItem(icon, title, onOpen, end = end)
+        return
+    }
     ListRow(
         headline = { Text(title) },
         onClick = onOpen,
@@ -100,6 +105,7 @@ fun PlanPlacementTest.isShown(): Boolean =
 internal fun PlanPlacementTestRow(
     test: PlanPlacementTest,
     language: String?,
+    inMenu: Boolean = false,
     onOpen: () -> Unit,
 ) {
     val result = stringResource(R.string.plan_test_result)
@@ -128,5 +134,6 @@ internal fun PlanPlacementTestRow(
         if (test.isLanguage) levelTestName(language) else stringResource(R.string.placementtest_title),
         end,
         onOpen,
+        inMenu,
     )
 }

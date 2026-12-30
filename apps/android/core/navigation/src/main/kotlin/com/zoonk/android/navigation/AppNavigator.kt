@@ -205,6 +205,11 @@ class AppNavigator(
      */
     fun activeGoalChanged() {
         AppTab.entries.filter { it != selectedTab }.forEach { tab -> popTo(stack(tab), size = 1) }
+        if (currentStack.any { it is AppRoute.Stage }) {
+            popTo(currentStack, size = 1)
+            leaveFor(AppTab.Learn)
+            return
+        }
         earlierGoalTab.value = selectedTab
     }
 

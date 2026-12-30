@@ -15,7 +15,6 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,7 +36,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zoonk.android.R
 import com.zoonk.android.app.AppContainer
-import com.zoonk.android.app.LocalNavigationSuiteType
 import com.zoonk.android.app.shell.rememberGoalSelection
 import com.zoonk.android.data.ApiError
 import com.zoonk.android.data.GenerationKind
@@ -261,7 +259,7 @@ private fun ReadyPlan(
             pulled = true
             scope.launch {
                 resource.refresh()
-                if (focus != PLAN_DETAILS) app.home.stages[goal.id].refresh()
+                app.home.stages[goal.id].refresh()
                 pulled = false
             }
         },
@@ -610,15 +608,6 @@ private fun PlanNoGoal(
             )
             GoalErrorAlert(sender.error, navigator::open)
             TryLessonEntry(lessons, Modifier.padding(top = 24.dp), enabled = !sender.isSending)
-            if (LocalNavigationSuiteType.current != NavigationSuiteType.NavigationDrawer) {
-                MoreSection(
-                    navigator::open,
-                    lessons = false,
-                    mindMaps = true,
-                    exam = false,
-                    modifier = Modifier.padding(top = 24.dp),
-                )
-            }
         }
     }
 }

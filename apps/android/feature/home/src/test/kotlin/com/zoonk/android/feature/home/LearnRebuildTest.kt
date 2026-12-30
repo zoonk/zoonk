@@ -49,7 +49,6 @@ class LearnRebuildTest {
         learn = learn.copy(rebuild = Learn.Rebuild.FAILED)
         rule.waitForIdle()
 
-        openRetry()
         rule.onNodeWithText(appString(R.string.plan_try_again)).assertExists()
     }
 
@@ -78,7 +77,6 @@ class LearnRebuildTest {
             learn = learn.copy(goal = learn.goal.copy(id = UUID.fromString("5f0c1f7e-0d3a-4c55-9d1e-6f1b0a3c2d01")))
         }
 
-        openRetry()
         rule.onNodeWithText(appString(R.string.plan_try_again)).assertIsEnabled()
         rule.runOnIdle { response.complete("run") }
         rule.onNodeWithText(appString(R.string.plan_try_again)).assertIsEnabled()
@@ -110,11 +108,6 @@ class LearnRebuildTest {
         rule.onNodeWithText(appString(R.string.country_rebuild_failed_title)).assertDoesNotExist()
     }
 
-    private fun openRetry() {
-        rule.onNodeWithText(appString(R.string.plan_try_again)).assertDoesNotExist()
-        rule.onNodeWithText(appString(R.string.country_rebuild_failed_title)).performClick()
-    }
-
     private fun learn(
         response: CompletableDeferred<String>? = null,
         read: () -> Learn,
@@ -124,7 +117,6 @@ class LearnRebuildTest {
             val state = LearnNoticeState(read().toRead(), settled = true, viewModel = viewModel, navigate = {})
             ZoonkTheme { LearnNotice(state) }
         }
-        openRetry()
         return viewModel
     }
 
