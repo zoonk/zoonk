@@ -44,7 +44,7 @@ export function ProfileHeader({
           <>
             {/* Joined to the last word, so the check never starts a line alone. */}
             {"\u00A0"}
-            <VerifiedMark className="inline-block -translate-y-0.5 align-middle" />
+            <VerifiedMark className="inline-block -translate-y-0.75 align-middle" />
           </>
         )}
       </h1>
